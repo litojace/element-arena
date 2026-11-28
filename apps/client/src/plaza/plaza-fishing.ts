@@ -816,7 +816,7 @@ export function fishBook(book: Record<string, number> | undefined) {
       r = PLAZA_FISH_RARITY[f.rarity],
       when =
         f.time === "night" ? "Night only" : f.time === "day" ? "Day only" : "";
-    return `<li class="pz-fish${known ? "" : " unknown"}" data-fish="${f.id}" style="--rar:${r.color}">${fishArt(f, known)}<b>${known ? esc(f.name) : "???"}</b><small><span class="rar">${r.name}</span>${known ? ` · ${esc(f.element)}` : ""}</small><small>${!known ? when || "Not caught yet" : book![f.id] ? `Caught ×${book![f.id]}` : "Caught"}</small>${known ? "" : `<small class="first">1st catch +${r.firstCoins} coins</small>`}</li>`;
+    return `<li class="pz-fish${known ? "" : " unknown"}" data-fish="${f.id}" data-rarity="${f.rarity}" style="--rar:${r.color}">${fishArt(f, known)}<b>${known ? esc(f.name) : "???"}</b><small><span class="rar">${r.name}</span>${known ? ` · ${esc(f.element)}` : ""}</small><small>${!known ? when || "Not caught yet" : book![f.id] ? `Caught ×${book![f.id]}` : "Caught"}</small>${known ? "" : `<small class="first">1st catch +${r.firstCoins} coins</small>`}</li>`;
   }).join("");
   return { caught, total: PLAZA_FISH.length, html: cards };
 }
@@ -824,5 +824,5 @@ export function fishBook(book: Record<string, number> | undefined) {
  * its first-catch coins when it is new to the book. */
 export function catchCard(f: PlazaFish, first = false) {
   const r = PLAZA_FISH_RARITY[f.rarity];
-  return `<div class="pz-catch-card${first ? " new" : ""}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? '<span class="badge">NEW</span>' : ""}${fishArt(f, true)}<small>${first ? "First catch!" : "You caught"}</small><b>${esc(f.name)}</b><span class="meta"><i>${r.name}</i> · ${esc(f.element)}</span>${first ? `<em>+${r.firstCoins} coins</em>` : ""}</div>`;
+  return `<div class="pz-catch-card${first ? " new" : ""}" data-rarity="${f.rarity}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? '<span class="badge">NEW</span>' : ""}${fishArt(f, true)}<small>${first ? "First catch!" : "You caught"}</small><b>${esc(f.name)}</b><span class="meta"><i>${r.name}</i> · ${esc(f.element)}</span>${first ? `<em>+${r.firstCoins} coins</em>` : ""}</div>`;
 }

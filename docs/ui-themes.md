@@ -282,7 +282,9 @@ game was yellow):
   dangerous or important it is, but it must not contradict the look").
   Colour goes only where it means something: an element (its `--el-*`
   colour), a rarity (the five `--r-*`, as in `title-tier.ts`), how serious a
-  word is, or a state. Body copy stays ink or cream. The roles of the look's
+  word is, or a state. The Plaza's fish use the same five plus their own
+  Uncommon green, `#4fbf86`, between Common and Rare in lightness
+  (`rarity.css`, `poster-fish-rarity.spec.ts`). Body copy stays ink or cream. The roles of the look's
   own colours: cream is what is chosen; gold is what to press and coins,
   and progress on ink only (gold on cream is about 1.2:1); red is the level
   badge, a sale, leaving and danger. One exception: the loading screen's

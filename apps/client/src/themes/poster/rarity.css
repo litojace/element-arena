@@ -1,7 +1,8 @@
 /* Rarity in its own colour wherever it is a choice or a picture (owner, 27
    Nov 2026: colour where it means something). The five colours are the
    Shop's and the titles' (ui/tokens.css --r-*, as cosmetic-tier.ts
-   TIER_COLORS); nothing here adds one. Slice D.
+   TIER_COLORS); nothing here adds one but the fish's Uncommon (at the
+   end). Slice D.
 
    - The Shop's rarity filter: each chip carries its tier's diamond; a
      pressed chip is filled with its tier (Mythical: the foil), the words
@@ -63,4 +64,41 @@
     [aria-current="true"]
   ) {
   box-shadow: inset 0 -3px 0 var(--r-mythic);
+}
+
+/* The Plaza's fish (the Fish book and the card a catch pops up): their
+   rarity in the Shop's and the titles' colours, so a rare fish and a rare
+   skin read the same (coordinator for the owner, 28 Nov 2026). Fish have a
+   tier the Shop lacks, Uncommon: a green whose lightness sits between
+   Common's grey and Rare's blue, ink on it 8.4:1. The colour is on the
+   mark and the edge; the words stay cream. plaza-fishing.ts sets
+   data-rarity beside the old look's own --rar, which it writes inline
+   (style="--rar:…"), so these four need !important to win; the canvas's
+   fish on the line keep the shared table's colours. */
+:root[data-ui="poster"] .plaza-layer [data-rarity="common"] {
+  --rar: var(--r-common) !important;
+}
+:root[data-ui="poster"] .plaza-layer [data-rarity="uncommon"] {
+  --rar: #4fbf86 !important;
+}
+:root[data-ui="poster"] .plaza-layer [data-rarity="rare"] {
+  --rar: var(--r-rare) !important;
+}
+:root[data-ui="poster"] .plaza-layer [data-rarity="legendary"] {
+  --rar: var(--r-legendary) !important;
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish .rar,
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .meta i {
+  color: var(--paper);
+}
+:root[data-ui="poster"] .plaza-layer .pz-fish .rar::before,
+:root[data-ui="poster"] .plaza-layer .pz-catch-card .meta i::before {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.35em;
+  background: var(--rar);
+  box-shadow: 0 0 0 1.5px var(--ink);
+  transform: rotate(45deg) translateY(-0.08em);
 }
