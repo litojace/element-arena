@@ -73,18 +73,27 @@
    Common's grey and Rare's blue, ink on it 8.4:1. The colour is on the
    mark and the edge; the words stay cream. plaza-fishing.ts sets
    data-rarity beside the old look's own --rar, which it writes inline
-   (style="--rar:…"), so these four need !important to win; the canvas's
+   (style="--rar:…"), so these four need !important to win. Only the
+   fish's two cards: the Plaza's other rarity tiles keep theirs. The canvas's
    fish on the line keep the shared table's colours. */
-:root[data-ui="poster"] .plaza-layer [data-rarity="common"] {
+:root[data-ui="poster"]
+  .plaza-layer
+  :is(.pz-fish, .pz-catch-card)[data-rarity="common"] {
   --rar: var(--r-common) !important;
 }
-:root[data-ui="poster"] .plaza-layer [data-rarity="uncommon"] {
+:root[data-ui="poster"]
+  .plaza-layer
+  :is(.pz-fish, .pz-catch-card)[data-rarity="uncommon"] {
   --rar: #4fbf86 !important;
 }
-:root[data-ui="poster"] .plaza-layer [data-rarity="rare"] {
+:root[data-ui="poster"]
+  .plaza-layer
+  :is(.pz-fish, .pz-catch-card)[data-rarity="rare"] {
   --rar: var(--r-rare) !important;
 }
-:root[data-ui="poster"] .plaza-layer [data-rarity="legendary"] {
+:root[data-ui="poster"]
+  .plaza-layer
+  :is(.pz-fish, .pz-catch-card)[data-rarity="legendary"] {
   --rar: var(--r-legendary) !important;
 }
 :root[data-ui="poster"] .plaza-layer .pz-fish .rar,
