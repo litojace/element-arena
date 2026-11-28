@@ -225,6 +225,7 @@ import { fighterArt, fighterAvatar, scopeIds } from "./fighter-art";
 import { fighterSkillColor, wornArt } from "./skins/skin-art";
 import { drawCollectionAura } from "./skins/collection-fx";
 import { battleAuraScale } from "./shop-preview-layout";
+import { lowHealthNow } from "./low-health";
 import { GROUND_FLAT, footprintScale, groundDrop } from "./ground";
 import { colourPreview } from "./colour-preview";
 import { stadiumCrowd } from "./stadium";
@@ -6460,6 +6461,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   aimPoint = { x: 800, y: 450 };
   /** Presentation clock (ms): pauses during hit-stop; rigs and auras use it. */
   feelClock = 0;
+  /** Your own fighter is low on health (low-health.ts), kept between frames. */
+  lowHealth = false;
   /** performance.now() until which fighters freeze (hit-stop). */
   stopUntil = 0;
   /** Fighter id → performance.now() until which it flashes white. */
@@ -9063,19 +9066,35 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         (48 - jump * 0.2) * wide,
         (48 * GROUND_FLAT - jump * 0.1) * wide,
       );
-      g.lineStyle(
-        2,
-        p.id === myId
-          ? 0xffffff
-          : serverPlayer.echo
-            ? 0xff5d6c
-            : isTeams()
-              ? teamOf(p) === myTeam
-                ? 0x5ab0ff
-                : 0xff5d6c
-              : c.color,
-        (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
-      ).strokeEllipse(x, feetY, 72, groundHeight(72));
+      // Your own fighter low on health (low-health.ts): its ring turns a
+      // thick red band. The equipped aura is drawn after, over it.
+      if (p.id === myId)
+        this.lowHealth = lowHealthNow(
+          this.lowHealth,
+          serverPlayer.hp,
+          fullHealth(state, serverPlayer),
+        );
+      if (p.id === myId && this.lowHealth)
+        g.lineStyle(4, 0xff2e4d, 0.95 * shown).strokeEllipse(
+          x,
+          feetY,
+          76,
+          groundHeight(76),
+        );
+      else
+        g.lineStyle(
+          2,
+          p.id === myId
+            ? 0xffffff
+            : serverPlayer.echo
+              ? 0xff5d6c
+              : isTeams()
+                ? teamOf(p) === myTeam
+                  ? 0x5ab0ff
+                  : 0xff5d6c
+                : c.color,
+          (isTeams() || serverPlayer.echo ? 0.8 : 0.55) * shown,
+        ).strokeEllipse(x, feetY, 72, groundHeight(72));
       if (serverPlayer.echo && serverPlayer.hp > 0 && shown >= 1) {
         // An Echo: a violet ring (the captain's doubled) and a dark wisp
         // under it, through the effects engine (Low's budget sees it).
@@ -9653,6 +9672,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
               (isTeams() && teamOf(p) === myTeam)
             ? "ally"
             : "enemy",
+        p.id === myId && this.lowHealth,
       );
       // Canvas pixels → CSS pixels for the HTML nameplates.
       const css = this.scale.zoom;

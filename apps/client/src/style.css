@@ -2589,10 +2589,31 @@ body.battle-still .spectator {
   background: linear-gradient(#ffffff33, transparent), var(--health-color);
   transform-origin: left center;
 }
+/* Your own fighter low on health (low-health.ts): a square "!" just
+   before the bar, beside it, so the bar keeps its colour and the plate its
+   size (it is placed, not laid out). Half the bar (38 px), a 5 px gap and
+   its own 14 px. */
+.battle-nameplate .fighter-low {
+  position: absolute;
+  left: 50%;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-left: -57px;
+  background: #ff2e4d;
+  color: #0d0d0f;
+  font: 900 11px/1 sans-serif;
+  box-shadow: 0 0 0 1.5px #0d0d0f;
+}
 @media (max-height: 500px) {
   .battle-nameplate .fighter-health {
     width: 64px;
     height: 9px;
+  }
+  .battle-nameplate .fighter-low {
+    margin-left: -51px;
   }
 }
 .player-nameplate[hidden],
