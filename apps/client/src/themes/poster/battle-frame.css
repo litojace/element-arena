@@ -17,3 +17,14 @@
   background: var(--ink);
   box-shadow: none;
 }
+
+/* Your own fighter low on health (low-health.ts, style.css): the square
+   "!" in the look's red with an ink mark and Poster's hard drop. Static. */
+:root[data-ui="poster"] .battle-nameplate .fighter-low {
+  background: var(--sev-danger, var(--hot));
+  color: var(--ink);
+  font: 400 12px/1 var(--font-display);
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    2px 2px 0 1.5px var(--ink);
+}

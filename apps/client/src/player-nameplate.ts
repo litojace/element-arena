@@ -77,6 +77,7 @@ export function updateNameplateHealth(
   hp: number,
   maxHp: number,
   relation: "self" | "ally" | "enemy",
+  low = false,
 ) {
   let track = el.children[2] as HTMLElement | undefined;
   if (!track) {
@@ -104,4 +105,23 @@ export function updateNameplateHealth(
   const fill = track.firstElementChild as HTMLElement;
   const amount = `scaleX(${Math.round((current / maximum) * 10000) / 10000})`;
   if (fill.style.transform !== amount) fill.style.transform = amount;
+  // Your own fighter low on health (low-health.ts): a square "!" before
+  // the bar. It is there only while low: the plate moves every frame and
+  // Chromium restyles all its children each time, a hidden one too (one
+  // element more per restyle, measured 28 Nov 2026), so a healthy plate
+  // has none. It comes and goes twice a crossing, not every frame. Kept
+  // by plate, not by place: a quick-chat bubble joins the plate too.
+  const mark = lowMarks.get(el);
+  if (low && !mark) {
+    const made = document.createElement("span");
+    made.className = "fighter-low";
+    made.setAttribute("aria-hidden", "true");
+    made.textContent = "!";
+    el.append(made);
+    lowMarks.set(el, made);
+  } else if (!low && mark) {
+    mark.remove();
+    lowMarks.delete(el);
+  }
 }
+const lowMarks = new WeakMap<HTMLElement, HTMLElement>();
