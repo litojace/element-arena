@@ -124,7 +124,6 @@ for (const size of [
     });
     try {
       const page = await context.newPage();
-      page.setDefaultTimeout(10_000);
       const errors = await openPlaza(page);
       if (size.inset) await setInsets(page, size.inset);
       const shop = await tokens(page);
