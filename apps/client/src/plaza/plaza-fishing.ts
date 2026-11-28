@@ -36,6 +36,7 @@ import {
   type PlazaFightRarity,
 } from "../../../../packages/shared/src/plaza-fight";
 import { fishArt } from "./plaza-fish-art";
+import { FISH_TIER_COLOR } from "./fish-tier-color";
 import { buzz } from "../game-feel";
 
 export const FISH_SPOT = PLAZA_SPOTS.find((s) => s.id === "fish")!;
@@ -678,7 +679,7 @@ export function createFishing(deps: FishingDeps) {
           g.ellipse(B.x, B.y + 2, 10 + s * 36, 4 + s * 12, 0, 0, 7);
           g.stroke();
         }
-        g.fillStyle = PLAZA_FISH_RARITY[leapFish.rarity].color;
+        g.fillStyle = FISH_TIER_COLOR[leapFish.rarity];
         for (let i = 0; i < 5; i++) {
           const a = clock * 6 + (i * Math.PI * 2) / 5,
             r = 30 + Math.sin(clock * 9 + i) * 4;

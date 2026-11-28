@@ -25,6 +25,7 @@
  */
 import { PLAZA_FISH_RARITY } from "../../../../packages/shared/src/plaza";
 import type { FightView } from "./plaza-fishing";
+import { FISH_TIER_COLOR } from "./fish-tier-color";
 
 /** Where the gauge stands (CSS px in the scene): over the Leave button. */
 export interface FightRoom {
@@ -475,7 +476,10 @@ export function createFightView() {
       last = time;
       const hz = h * HZ,
         R = PLAZA_FISH_RARITY[v.rarity],
-        rar = R.color;
+        rar = R.color,
+        // The tier as a signal (the reel's hub, the "how close" bar), in
+        // the Shop's colours; the body above keeps the table's (art).
+        tier = FISH_TIER_COLOR[v.rarity];
       g.save();
       if (k < 1) {
         g.globalAlpha = k;
@@ -986,7 +990,7 @@ export function createFightView() {
       g.strokeStyle = "#2a2f3a";
       g.lineWidth = 3;
       g.stroke();
-      g.fillStyle = mix(rar, "#ffffff", 0.2);
+      g.fillStyle = mix(tier, "#ffffff", 0.2);
       g.beginPath();
       g.arc(0, 0, 13, 0, 7);
       g.fill();
@@ -1084,7 +1088,7 @@ export function createFightView() {
       g.beginPath();
       g.roundRect(px - 2, gy0 - 4, 12, gy1 - gy0 + 8, 6);
       g.fill();
-      g.fillStyle = rar;
+      g.fillStyle = tier;
       const ph = (gy1 - gy0) * v.progress;
       g.beginPath();
       g.roundRect(px, gy1 - ph, 8, ph, 4);

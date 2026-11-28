@@ -74,8 +74,9 @@
    mark and the edge; the words stay cream. plaza-fishing.ts sets
    data-rarity beside the old look's own --rar, which it writes inline
    (style="--rar:…"), so these four need !important to win. Only the
-   fish's two cards: the Plaza's other rarity tiles keep theirs. The canvas's
-   fish on the line keep the shared table's colours. */
+   fish's two cards: the Plaza's other rarity tiles keep theirs. The canvas
+   signals the tier in the same colours (plaza/fish-tier-color.ts); its
+   fish's bodies keep the shared table's. */
 :root[data-ui="poster"]
   .plaza-layer
   :is(.pz-fish, .pz-catch-card)[data-rarity="common"] {
