@@ -1,10 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
 import { openHub, pushUntilBattle, openPlayPanel, createRoom } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 test("profiles a four-player PvP snapshot/render stream", async ({
   browser,

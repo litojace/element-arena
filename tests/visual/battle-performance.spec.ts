@@ -12,10 +12,6 @@ import {
   createRoom,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Repeatable client performance scenarios (Chromium + CDP):
