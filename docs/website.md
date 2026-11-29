@@ -292,29 +292,43 @@ follows the device until the reader presses play. `tests/unit/reduced-motion.tes
 covers `apps/client` only. When Low Power Mode refuses to start a loop
 (`NotAllowedError`), the switch shows play, and a tap starts it.
 
-### The Plaza and its pond (owner, 27 Nov)
+### The Plaza (owner, 29 Nov)
 
-"Merge the Plaza intro into the fishing feature, for fun": the Plaza is one
-place on the page, where you hang out and fish together. Its card in Ways
-to play ("Hang out & fish") links to its own band, `#plaza`, in Water's
-blue: the words, how fishing goes in three steps (cast; wait, the bobber
-nibbles first; reel, rarer fish fight harder: `plaza-fishing.ts`,
-`plaza-fight.ts`), a real moment at the pond, three numbers and the Fish
-book.
+"Instead of only fishing, introduce all of the Plaza's small features; no
+fish list or fishing steps, players find those in the game", then "give
+each part its own picture and turn through them on their own, like the
+parts above" (this replaces 27 Nov's "merge the Plaza intro into fishing").
+The Plaza is one place on the page: its card in Ways to play ("Hang out &
+play") links to its own band, `#plaza`, in Water's blue: the words (walk,
+dash, jump, bounce pads, emotes and pair emotes, a player's card: title,
+add friend, invite to party; day and night by the player's clock), a
+picture for each place on the Plaza's map turning like the Shop's
+spotlight, three numbers.
 
-- **The picture** is the game: `scripts/site-clips/plaza.spec.ts` walks the
-  player to the dock with two friends on the path, casts, and takes the
-  bite (the scene without its buttons); `make-scenes.py` cuts the card's
-  picture and the band's from it (`img/modes/plaza-*`, `img/plaza/pond-*`).
-- **The Fish book** is written by `gen-data.ts` from `PLAZA_FISH`, with the
-  game's own drawings (`plaza-fish-art.ts`, as `img/fish/*.svg`): Common and
-  Uncommon fish in their colours with their element, Rare and Legendary
-  ones as the shadow and "???" the game's book shows until they are caught,
-  with when they bite. The page never names them (`site.test.ts` fails if it
-  does, or when a fish, its rarity, element or hours change in the game).
-  The numbers (fish in the pond, by day only, by night only) and the title
-  for filling the book (`PLAZA_FISH_TITLE`) come from the same data.
-- No word of what a catch pays (no amounts of the game's money).
+- **The places** are written by `gen-data.ts` from `PLAZA_PLACES`, the list
+  the game's Plaza map shows, in the map's order: each place's picture with
+  its name and its map card's line under it, and a pick (thumbnail and
+  name, the map pin's short name where it has one). A place added to the
+  game shows here on the next run (its pictures from `make-scenes.py`);
+  `site.test.ts` fails when the page and the game's list differ, or a
+  picture is missing.
+- **Turning** is the Shop spotlight's code (`turning()` in `site.js`): the
+  next place every 7 s while the band is on screen, the page in view and
+  motion on, a bar filling under the pick on show; for good once the reader
+  picks. Four picks to a row (two even rows); on a phone held sideways the
+  picture sits beside its picker so both fit the short screen.
+- **The numbers** come from the Plaza's rules: players in each Plaza
+  (`PLAZA.capacity`), minutes between Orb Showers (`ORB_SHOWER.everyMs`),
+  quests every day (`PLAZA_QUESTS`).
+- **The pictures** are the game: `scripts/site-clips/plaza.spec.ts` takes
+  one per place ("plaza place <id>": the player at the place's own spot,
+  made-up players doing what it is for, enough of them that the townsfolk
+  walk out and none stands over a name, TOP DASH with made-up laps), the
+  pond's from "plaza fishing", the Ways to play card's from "plaza square";
+  `make-scenes.py` names the frame picked by eye for each and cuts it 3:2
+  round the player (`img/plaza/<id>-*`, `img/modes/plaza-*`).
+- No fishing lesson, no Fish book, and no word of what a quest pays (no
+  amounts of the game's money).
 
 ### Raid bosses
 
@@ -483,6 +497,7 @@ with the champions' new moves; merge the Plaza intro into fishing, for fun):
       against the owner's move rules
 - [x] The Plaza band: hang out and fish, the pond's picture, the Fish book
       from the game's data and drawings; the Plaza card points to it
+      (replaced 29 Nov: a picture for every place on the Plaza's map, turning)
 
 Round 5 (owner, 27 Nov: the website in Poster, professional, today's panel
 transitions; no amounts of the game's money; skins with their full effects

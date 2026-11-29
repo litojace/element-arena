@@ -1214,194 +1214,166 @@ body::before {
   }
 }
 
-/* ---------- The Plaza and its pond ---------- */
-/* Hanging out and fishing as one place (owner, 27 Nov). The band takes
+/* ---------- The Plaza ---------- */
+/* Everything the Plaza has, not how to fish (owner, 29 Nov). The band takes
    Water's blue as its colour, as a champion's panel takes its element's:
-   the title's key words, the numbers and the button. */
-.pond {
+   the title's key words, the places' edges, the numbers and the button. */
+.plaza {
   --brand: var(--el-water);
   --el: var(--el-water);
 }
-.pond-top {
+.plaza-top {
   align-items: center;
 }
 @media (min-width: 900px) {
-  .pond-top {
+  .plaza-top {
     grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
   }
-  .pond-top .head {
+  .plaza-top .head {
     margin-bottom: 0;
   }
 }
-/* Cast, wait, reel: three numbered blocks. */
-.pond-steps {
+/* A picture for each place on the Plaza's map, one at a time, turning on
+   its own like the Shop's spotlight (owner, 29 Nov): the frame holds the
+   place on show with its name and line under the picture, and the picker
+   below has every place's thumbnail and name. */
+.plaza-show {
   display: grid;
-  gap: 10px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: step;
-  max-width: 34em;
+  gap: 14px;
+  min-width: 0;
 }
-.pond-steps li {
-  position: relative;
-  min-height: 44px;
-  padding: 10px 14px 10px 58px;
-  background: var(--ink-2);
-  color: var(--dim);
-  counter-increment: step;
-}
-.pond-steps li::before {
-  content: counter(step);
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 44px;
-  display: grid;
-  place-items: center;
-  background: var(--brand);
-  color: var(--ink);
-  font: 400 1.5rem/1 var(--display);
-}
-.pond-steps b {
-  color: var(--paper);
-  font: 400 1.1rem/1 var(--display);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-/* The pond itself, framed: a real moment from the game. */
-.pond-shot {
-  position: relative;
+.plaza-stage {
   margin: 0 10px 10px 0;
   border: 4px solid var(--brand);
   box-shadow: 10px 10px 0 var(--hot);
   background: var(--ink);
 }
-.pond-shot img {
+.plaza-scene {
+  margin: 0;
+}
+.plaza-scene img {
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
-.pond-tag {
-  position: absolute;
-  right: -8px;
-  top: -16px;
-  padding: 7px 12px 6px;
-  background: var(--hot-fill);
-  color: var(--paper);
-  font: 400 1.15rem/1 var(--display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transform: rotate(4deg);
-  box-shadow: 4px 4px 0 var(--ink);
+.plaza-scene figcaption {
+  display: grid;
+  gap: 2px;
+  min-height: 64px;
+  align-content: center;
+  padding: 10px 14px;
+  background: var(--ink-2);
+  border-top: 4px solid var(--brand);
 }
-.pond-facts {
+.plaza-scene b {
+  color: var(--paper);
+  font: 400 1.35rem/1.05 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.plaza-scene span {
+  color: var(--dim);
+  line-height: 1.35;
+}
+/* Four to a row: the map's eight places in two even rows. */
+.plaza-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+/* A phone held sideways: the picture beside its picker, so the place on
+   show and the picks fit the short screen together. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .plaza-show {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .plaza-picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.plaza-pick {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 0 8px;
+  border: 0;
+  background: var(--ink-2);
+  color: var(--dim);
+  font: 400 0.9rem/1.1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out),
+    color 0.18s;
+}
+.plaza-pick img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-bottom: 3px solid var(--brand);
+}
+.plaza-pick span {
+  padding: 0 4px;
+  text-wrap: balance;
+}
+.plaza-pick:hover {
+  color: var(--paper);
+  transform: translateY(-3px);
+}
+.plaza-pick[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--brand);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 0 var(--hot);
+}
+.plaza-pick[aria-selected="true"] img {
+  border-color: var(--ink);
+}
+/* A bar fills under the place on show while the pictures turn. */
+.plaza-pick[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(var(--turn, 1));
+}
+.plaza-facts {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: clamp(30px, 5vw, 48px);
 }
-.pond-facts li {
+.plaza-facts li {
   display: grid;
   gap: 4px;
   align-content: start;
   padding-left: 12px;
   border-left: 4px solid var(--brand);
 }
-.pond-facts b {
+.plaza-facts b {
   font: 400 clamp(2.4rem, 7vw, 3.8rem) / 0.9 var(--display);
   color: var(--brand);
+  font-variant-numeric: tabular-nums;
 }
-.pond-facts span {
+.plaza-facts span {
   color: var(--dim);
   font: 400 0.95rem/1.2 var(--display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.fish-head {
-  display: grid;
-  gap: 8px;
-  margin: clamp(30px, 5vw, 48px) 0 18px;
-  max-width: 46em;
-}
-.fish-head h3 {
-  font-size: clamp(1.9rem, 5vw, 2.6rem);
-}
-.fish-head p {
-  color: var(--dim);
-}
-.fish-head p b {
-  color: var(--brand);
-  font-weight: 700;
-}
-/* The Fish book: every fish in the pond, the game's own drawings. Three to
-   a row on a phone, eight on a desk. */
-.fish-book {
-  display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(clamp(100px, 11vw, 128px), 1fr)
-  );
-  gap: 8px;
-}
-.fish {
-  --el: var(--el-water);
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 3px;
-  padding: 0 6px 10px;
-  background: var(--ink-2);
-  text-align: center;
-}
-.fish img {
-  width: calc(100% + 12px);
-  max-width: none;
-  margin: 0 -6px 5px;
-  padding: 8px 10px;
-  aspect-ratio: 8 / 5;
-  background: #0b2533;
-  border-bottom: 3px solid var(--el);
-}
-.fish b {
-  font: 400 1.05rem/1.05 var(--display);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-.fish small {
-  color: var(--dim);
-  font-size: 0.875rem;
-  line-height: 1.25;
-}
-.fish .fish-el {
-  color: var(--el-text);
-  font-weight: 600;
-}
-.fish.r-rare {
-  --el: #5fb3ff;
-}
-.fish.r-legendary {
-  --el: var(--r-legendary);
-}
-/* Not caught yet: the game's shadow of the fish and its "???". */
-.fish.unknown img {
-  background: var(--ink);
-}
-.fish.unknown b {
-  color: var(--el);
-  letter-spacing: 0.12em;
-}
-.fish-when {
-  margin-top: 3px;
-  padding: 3px 6px 2px;
-  background: var(--paper);
-  color: var(--ink);
-  font: 400 0.875rem/1.1 var(--display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-.pond-cta {
+.plaza-cta {
   margin-top: 26px;
 }
 
@@ -2388,8 +2360,10 @@ body::before {
   animation: slash 0.55s var(--ease-snap) both;
 }
 :root:not([data-motion="paused"])
-  .shop-show.turning
-  .shop-pick[aria-selected="true"]::after {
+  :is(
+    .shop-show.turning .shop-pick,
+    .plaza-show.turning .plaza-pick
+  )[aria-selected="true"]::after {
   animation: turn-bar var(--turn-ms, 7000ms) linear both;
 }
 :root:not([data-motion="paused"]) .hero-in > * {
@@ -2404,6 +2378,7 @@ body::before {
 :root:not([data-motion="paused"]) .hero-in > :nth-child(n + 4) {
   animation-delay: 0.21s;
 }
+:root:not([data-motion="paused"]) .plaza-scene.enter,
 :root:not([data-motion="paused"]) .move.pop,
 :root:not([data-motion="paused"]) .enter .raid-tx > *,
 :root:not([data-motion="paused"]) .enter .spot-tx > * {
@@ -2435,8 +2410,7 @@ body::before {
       .stores > li,
       .raid-week,
       .shop-show,
-      .pond-shot,
-      .fish-book > li
+      .plaza-show
     ) {
     animation: rise linear both;
     animation-timeline: view();

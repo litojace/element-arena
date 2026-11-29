@@ -23,11 +23,11 @@ import {
 } from "../../../packages/shared/src/shop";
 import { CHARACTERS } from "../../../packages/shared/src/index";
 import {
-  PLAZA_FISH,
-  PLAZA_FISH_RARITY,
-  PLAZA_FISH_TITLE,
+  ORB_SHOWER,
+  PLAZA,
+  PLAZA_PLACES,
+  PLAZA_QUESTS,
 } from "../../../packages/shared/src/plaza";
-import { fishArt } from "../../client/src/plaza/plaza-fish-art";
 import {
   RAID_BOSSES,
   RAID_BOSS_ORDER,
@@ -291,44 +291,48 @@ for (const [name, markup] of [
   );
 writeFileSync(indexPath, page3);
 
-// The Plaza's pond (index.html, between the fish markers, and the numbers
-// between the pond markers): the Fish book as the game shows it to a new
-// angler. Common and Uncommon fish are drawn in their colours (the game's
-// own drawings, img/fish/); Rare and Legendary ones are the shadow and the
-// "???" the game's Fish book shows until you catch them, with when they
-// bite, so the page leaves them to find. No word of what a catch pays.
-const fishDir = path.join(site, "img/fish");
-mkdirSync(fishDir, { recursive: true });
-const WHEN = { day: "Day only", night: "Night only" } as const;
-const fishCards = PLAZA_FISH.map((f) => {
-  const known = f.rarity === "common" || f.rarity === "uncommon";
-  const file = known ? f.id : `unknown-${f.shape}`;
-  writeFileSync(
-    path.join(fishDir, `${file}.svg`),
-    fishArt(f, known).replace(
-      "<svg ",
-      '<svg xmlns="http://www.w3.org/2000/svg" ',
-    ) + "\n",
-  );
-  const when = f.time ? `<span class="fish-when">${WHEN[f.time]}</span>` : "";
-  return `<li class="fish r-${f.rarity}${known ? "" : " unknown"}"${known ? ` style="--el: var(--el-${f.element.toLowerCase()})"` : ""}>
-  <img src="img/fish/${file}.svg" alt="" width="128" height="80" loading="lazy" decoding="async" />
-  <b>${known ? esc(f.name) : "???"}</b>
-  <small>${PLAZA_FISH_RARITY[f.rarity].name}</small>${known ? `\n  <small class="fish-el">${f.element}</small>` : ""}
-  ${when}
-</li>`;
+// The Plaza (index.html): a picture for each place on the Plaza's map,
+// shown one at a time and turning on its own like the Shop's spotlight
+// (owner, 29 Nov), between the places markers; its picker between the
+// place-picks markers; three numbers from its rules between the plaza
+// markers. Names and lines are the game's map card's (PLAZA_PLACES); the
+// pictures are make-scenes.py's (img/plaza/<id>-*). No word of what a
+// quest pays.
+const placeAlt: Record<string, string> = {
+  fountain:
+    "Players around the Plaza's fountain waving and dancing as orbs fall in an Orb Shower",
+  runway:
+    "A player poses on the Runway's stage while the crowd below cheers, their name up on the big screen",
+  photo:
+    "A polaroid from the Photo Spot: Blaze with Rin and Kai, ready to save to the album",
+  cafe: "Players at the Volt Boba truck, with its free drink sign",
+  pitch: "Players and the ball on the Orb Ball pitch",
+  track: "Runners in the Dash Track's lane at the start line",
+  leader: "The TOP DASH board with this week's fastest laps beside the track",
+  pond: "A player fishing from the dock as the bobber dips, two friends behind",
+};
+const places = PLAZA_PLACES.map((p, i) => {
+  const lazy = i ? ' loading="lazy"' : "";
+  return `<figure class="plaza-scene" id="place-${p.id}" role="tabpanel" aria-labelledby="pick-place-${p.id}"${i ? " hidden" : ""}>
+  <picture>
+    <source type="image/avif" srcset="img/plaza/${p.id}-640.avif 640w, img/plaza/${p.id}-1280.avif 1280w" sizes="(min-width: 900px) 640px, 100vw" />
+    <img src="img/plaza/${p.id}-640.webp" srcset="img/plaza/${p.id}-640.webp 640w, img/plaza/${p.id}-1280.webp 1280w" sizes="(min-width: 900px) 640px, 100vw" alt="${esc(placeAlt[p.id] ?? p.blurb)}" width="1280" height="853"${lazy} decoding="async" />
+  </picture>
+  <figcaption><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></figcaption>
+</figure>`;
 }).join("\n");
-const timed = (t: "day" | "night") =>
-  PLAZA_FISH.filter((f) => f.time === t).length;
-const pondFacts = `<li><b>${PLAZA_FISH.length}</b><span>fish in the pond</span></li>
-<li><b>${timed("day")}</b><span>bite by day only</span></li>
-<li><b>${timed("night")}</b><span>bite by night only</span></li>`;
-const pondTitle = `Catch every fish in the book and the title <b>${esc(PLAZA_FISH_TITLE.name)}</b> is yours.`;
+const placePicks = PLAZA_PLACES.map(
+  (p, i) =>
+    `<button type="button" class="plaza-pick" role="tab" id="pick-place-${p.id}" aria-controls="place-${p.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/plaza/${p.id}-thumb.webp" alt="" width="240" height="160" loading="lazy" decoding="async" /><span>${esc(p.pin ?? p.name)}</span></button>`,
+).join("\n");
+const plazaFacts = `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li>
+<li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li>
+<li><b>${PLAZA_QUESTS.length}</b><span>quests every day</span></li>`;
 let page4 = readFileSync(indexPath, "utf8");
 for (const [name, markup] of [
-  ["fish", fishCards],
-  ["pond", pondFacts],
-  ["angler", pondTitle],
+  ["places", places],
+  ["place-picks", placePicks],
+  ["plaza", plazaFacts],
 ] as const)
   page4 = page4.replace(
     new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(\\s*<!-- ${name}:end -->)`),

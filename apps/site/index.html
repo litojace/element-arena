@@ -1435,7 +1435,7 @@
                     img/modes/plaza-800.webp 800w
                   "
                   sizes="(min-width: 1000px) 380px, (min-width: 640px) 50vw, 100vw"
-                  alt="The Plaza in the game: a player fishing from the dock with two friends beside them"
+                  alt="The Plaza in the game: players around the fountain, waving and dancing, as orbs fall"
                   width="800"
                   height="450"
                   loading="lazy"
@@ -1443,10 +1443,10 @@
                 />
               </picture>
               <h3>The Plaza</h3>
-              <p class="count">Hang out &amp; fish</p>
+              <p class="count">Hang out &amp; play</p>
               <p>
-                Meet other players between matches, show off your look, then
-                <a href="#plaza">fish the pond together</a>.
+                Meet other players between matches, show off your look and
+                <a href="#plaza">play around the Plaza together</a>.
               </p>
             </li>
           </ul>
@@ -1984,372 +1984,461 @@
         </div>
       </section>
 
-      <section class="band pond" id="plaza" aria-labelledby="plaza-title">
+      <section class="band plaza" id="plaza" aria-labelledby="plaza-title">
         <div class="wrap">
-          <div class="split pond-top">
+          <div class="split plaza-top">
             <header class="head" data-n="04">
               <p class="eyebrow">The Plaza</p>
               <h2 id="plaza-title">
-                Hang out. <span class="hi">Go fishing.</span>
+                Hang out. <span class="hi">Play around.</span>
               </h2>
               <p class="sub">
-                Between matches, the Plaza is where everyone meets. Walk around,
-                wave, dance, show off your look and add a friend. Then head for
-                the pond and fish side by side.
+                Between matches, the Plaza is where everyone meets. Walk, dash
+                and jump, take a bounce pad up high, wave, dance or high-five a
+                friend. Tap anyone to see their title, add them as a friend or
+                invite them to your party. Day and night follow your own clock.
               </p>
-              <ol class="pond-steps" aria-label="How fishing works">
-                <li><b>Cast</b> your line from the dock.</li>
-                <li>
-                  <b>Wait</b> for the bobber to dip. It nibbles first: tap too
-                  soon and the fish is gone.
-                </li>
-                <li>
-                  <b>Reel</b> it in. Rarer fish fight harder, so give line when
-                  it pulls.
-                </li>
-              </ol>
             </header>
-            <figure class="pond-shot">
-              <picture>
-                <source
-                  type="image/avif"
-                  srcset="
-                    img/plaza/pond-640.avif   640w,
-                    img/plaza/pond-1280.avif 1280w
-                  "
-                  sizes="(min-width: 900px) 640px, 100vw"
-                />
-                <img
-                  src="img/plaza/pond-640.webp"
-                  srcset="
-                    img/plaza/pond-640.webp   640w,
-                    img/plaza/pond-1280.webp 1280w
-                  "
-                  sizes="(min-width: 900px) 640px, 100vw"
-                  alt="The Plaza's pond in the game: Blaze fishes from the dock as the bobber dips, with Nova and Kai on the path and two ducks on the water"
-                  width="1280"
-                  height="853"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </picture>
-              <figcaption class="pond-tag">It's biting!</figcaption>
-            </figure>
+            <div class="plaza-show">
+              <div class="plaza-stage">
+                <!-- places:start -->
+                <figure
+                  class="plaza-scene"
+                  id="place-fountain"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-fountain"
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/fountain-640.avif   640w,
+                        img/plaza/fountain-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/fountain-640.webp"
+                      srcset="
+                        img/plaza/fountain-640.webp   640w,
+                        img/plaza/fountain-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="Players around the Plaza's fountain waving and dancing as orbs fall in an Orb Shower"
+                      width="1280"
+                      height="853"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>Fountain</b><span>Toss gift boxes, catch orbs</span>
+                  </figcaption>
+                </figure>
+                <figure
+                  class="plaza-scene"
+                  id="place-runway"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-runway"
+                  hidden
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/runway-640.avif   640w,
+                        img/plaza/runway-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/runway-640.webp"
+                      srcset="
+                        img/plaza/runway-640.webp   640w,
+                        img/plaza/runway-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="A player poses on the Runway's stage while the crowd below cheers, their name up on the big screen"
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>Runway</b><span>Show off your skin, collect cheers</span>
+                  </figcaption>
+                </figure>
+                <figure
+                  class="plaza-scene"
+                  id="place-photo"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-photo"
+                  hidden
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/photo-640.avif   640w,
+                        img/plaza/photo-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/photo-640.webp"
+                      srcset="
+                        img/plaza/photo-640.webp   640w,
+                        img/plaza/photo-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="A polaroid from the Photo Spot: Blaze with Rin and Kai, ready to save to the album"
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>Photo Spot</b><span>Take a photo for your album</span>
+                  </figcaption>
+                </figure>
+                <figure
+                  class="plaza-scene"
+                  id="place-cafe"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-cafe"
+                  hidden
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/cafe-640.avif   640w,
+                        img/plaza/cafe-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/cafe-640.webp"
+                      srcset="
+                        img/plaza/cafe-640.webp   640w,
+                        img/plaza/cafe-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="Players at the Volt Boba truck, with its free drink sign"
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>Volt Boba</b><span>A free drink: 30 s of speed</span>
+                  </figcaption>
+                </figure>
+                <figure
+                  class="plaza-scene"
+                  id="place-pitch"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-pitch"
+                  hidden
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/pitch-640.avif   640w,
+                        img/plaza/pitch-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/pitch-640.webp"
+                      srcset="
+                        img/plaza/pitch-640.webp   640w,
+                        img/plaza/pitch-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="Players and the ball on the Orb Ball pitch"
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>Orb Ball pitch</b><span>Kick the ball into a goal</span>
+                  </figcaption>
+                </figure>
+                <figure
+                  class="plaza-scene"
+                  id="place-track"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-track"
+                  hidden
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/track-640.avif   640w,
+                        img/plaza/track-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/track-640.webp"
+                      srcset="
+                        img/plaza/track-640.webp   640w,
+                        img/plaza/track-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="Runners in the Dash Track's lane at the start line"
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>Dash Track</b><span>Run laps, jump the hurdles</span>
+                  </figcaption>
+                </figure>
+                <figure
+                  class="plaza-scene"
+                  id="place-leader"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-leader"
+                  hidden
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/leader-640.avif   640w,
+                        img/plaza/leader-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/leader-640.webp"
+                      srcset="
+                        img/plaza/leader-640.webp   640w,
+                        img/plaza/leader-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="The TOP DASH board with this week's fastest laps beside the track"
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>TOP DASH board</b><span>This week's fastest laps</span>
+                  </figcaption>
+                </figure>
+                <figure
+                  class="plaza-scene"
+                  id="place-pond"
+                  role="tabpanel"
+                  aria-labelledby="pick-place-pond"
+                  hidden
+                >
+                  <picture>
+                    <source
+                      type="image/avif"
+                      srcset="
+                        img/plaza/pond-640.avif   640w,
+                        img/plaza/pond-1280.avif 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                    />
+                    <img
+                      src="img/plaza/pond-640.webp"
+                      srcset="
+                        img/plaza/pond-640.webp   640w,
+                        img/plaza/pond-1280.webp 1280w
+                      "
+                      sizes="(min-width: 900px) 640px, 100vw"
+                      alt="A player fishing from the dock as the bobber dips, two friends behind"
+                      width="1280"
+                      height="853"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                  <figcaption>
+                    <b>Fishing pond</b
+                    ><span>Cast a line, fill the Fish book</span>
+                  </figcaption>
+                </figure>
+                <!-- places:end -->
+              </div>
+              <div
+                class="plaza-picks"
+                role="tablist"
+                aria-label="Places in the Plaza"
+              >
+                <!-- place-picks:start -->
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-fountain"
+                  aria-controls="place-fountain"
+                  aria-selected="true"
+                  tabindex="0"
+                >
+                  <img
+                    src="img/plaza/fountain-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>Fountain</span>
+                </button>
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-runway"
+                  aria-controls="place-runway"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="img/plaza/runway-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>Runway</span>
+                </button>
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-photo"
+                  aria-controls="place-photo"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="img/plaza/photo-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>Photo Spot</span>
+                </button>
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-cafe"
+                  aria-controls="place-cafe"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="img/plaza/cafe-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>Volt Boba</span>
+                </button>
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-pitch"
+                  aria-controls="place-pitch"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="img/plaza/pitch-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>Orb Ball pitch</span>
+                </button>
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-track"
+                  aria-controls="place-track"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="img/plaza/track-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>Dash Track</span>
+                </button>
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-leader"
+                  aria-controls="place-leader"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="img/plaza/leader-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>TOP DASH</span>
+                </button>
+                <button
+                  type="button"
+                  class="plaza-pick"
+                  role="tab"
+                  id="pick-place-pond"
+                  aria-controls="place-pond"
+                  aria-selected="false"
+                  tabindex="-1"
+                >
+                  <img
+                    src="img/plaza/pond-thumb.webp"
+                    alt=""
+                    width="240"
+                    height="160"
+                    loading="lazy"
+                    decoding="async"
+                  /><span>Fishing pond</span>
+                </button>
+                <!-- place-picks:end -->
+              </div>
+            </div>
           </div>
-          <ul class="pond-facts" aria-label="The pond at a glance">
-            <!-- pond:start -->
-            <li><b>22</b><span>fish in the pond</span></li>
-            <li><b>3</b><span>bite by day only</span></li>
-            <li><b>6</b><span>bite by night only</span></li>
-            <!-- pond:end -->
+          <ul class="plaza-facts" aria-label="The Plaza at a glance">
+            <!-- plaza:start -->
+            <li><b>40</b><span>players in each Plaza</span></li>
+            <li><b>15</b><span>min between Orb Showers</span></li>
+            <li><b>6</b><span>quests every day</span></li>
+            <!-- plaza:end -->
           </ul>
-          <div class="fish-head">
-            <h3>The Fish book</h3>
-            <p>
-              One fish for every mood of the nine elements. The Plaza keeps your
-              own clock, so some only bite by day and some only at night. The
-              rarest stay a mystery until you land them.
-              <!-- angler:start -->
-              Catch every fish in the book and the title <b>Master Angler</b> is
-              yours.
-              <!-- angler:end -->
-            </p>
-          </div>
-          <ul class="fish-book">
-            <!-- fish:start -->
-            <li class="fish r-common" style="--el: var(--el-fire)">
-              <img
-                src="img/fish/ember-minnow.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Ember Minnow</b>
-              <small>Common</small>
-              <small class="fish-el">Fire</small>
-            </li>
-            <li class="fish r-common" style="--el: var(--el-water)">
-              <img
-                src="img/fish/tide-guppy.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Tide Guppy</b>
-              <small>Common</small>
-              <small class="fish-el">Water</small>
-            </li>
-            <li class="fish r-common" style="--el: var(--el-earth)">
-              <img
-                src="img/fish/pebble-carp.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Pebble Carp</b>
-              <small>Common</small>
-              <small class="fish-el">Earth</small>
-            </li>
-            <li class="fish r-common" style="--el: var(--el-nature)">
-              <img
-                src="img/fish/reed-perch.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Reed Perch</b>
-              <small>Common</small>
-              <small class="fish-el">Nature</small>
-            </li>
-            <li class="fish r-common" style="--el: var(--el-electric)">
-              <img
-                src="img/fish/volt-shiner.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Volt Shiner</b>
-              <small>Common</small>
-              <small class="fish-el">Electric</small>
-            </li>
-            <li class="fish r-common" style="--el: var(--el-light)">
-              <img
-                src="img/fish/dawn-dace.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Dawn Dace</b>
-              <small>Common</small>
-              <small class="fish-el">Light</small>
-              <span class="fish-when">Day only</span>
-            </li>
-            <li class="fish r-common" style="--el: var(--el-shadow)">
-              <img
-                src="img/fish/dusk-loach.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Dusk Loach</b>
-              <small>Common</small>
-              <small class="fish-el">Shadow</small>
-              <span class="fish-when">Night only</span>
-            </li>
-            <li class="fish r-common" style="--el: var(--el-psychic)">
-              <img
-                src="img/fish/dream-darter.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Dream Darter</b>
-              <small>Common</small>
-              <small class="fish-el">Psychic</small>
-            </li>
-            <li class="fish r-uncommon" style="--el: var(--el-electric)">
-              <img
-                src="img/fish/zap-eel.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Zap Eel</b>
-              <small>Uncommon</small>
-              <small class="fish-el">Electric</small>
-            </li>
-            <li class="fish r-uncommon" style="--el: var(--el-light)">
-              <img
-                src="img/fish/sunscale-koi.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Sunscale Koi</b>
-              <small>Uncommon</small>
-              <small class="fish-el">Light</small>
-              <span class="fish-when">Day only</span>
-            </li>
-            <li class="fish r-uncommon" style="--el: var(--el-shadow)">
-              <img
-                src="img/fish/gloom-catfish.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Gloom Catfish</b>
-              <small>Uncommon</small>
-              <small class="fish-el">Shadow</small>
-              <span class="fish-when">Night only</span>
-            </li>
-            <li class="fish r-uncommon" style="--el: var(--el-water)">
-              <img
-                src="img/fish/bubble-puffer.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Bubble Puffer</b>
-              <small>Uncommon</small>
-              <small class="fish-el">Water</small>
-            </li>
-            <li class="fish r-uncommon" style="--el: var(--el-earth)">
-              <img
-                src="img/fish/rust-trout.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Rust Trout</b>
-              <small>Uncommon</small>
-              <small class="fish-el">Earth</small>
-            </li>
-            <li class="fish r-uncommon" style="--el: var(--el-nature)">
-              <img
-                src="img/fish/thorn-puffer.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Thorn Puffer</b>
-              <small>Uncommon</small>
-              <small class="fish-el">Nature</small>
-            </li>
-            <li class="fish r-uncommon" style="--el: var(--el-aura)">
-              <img
-                src="img/fish/glow-tetra.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>Glow Tetra</b>
-              <small>Uncommon</small>
-              <small class="fish-el">Aura</small>
-              <span class="fish-when">Night only</span>
-            </li>
-            <li class="fish r-rare unknown">
-              <img
-                src="img/fish/unknown-betta.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>???</b>
-              <small>Rare</small>
-            </li>
-            <li class="fish r-rare unknown">
-              <img
-                src="img/fish/unknown-angel.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>???</b>
-              <small>Rare</small>
-            </li>
-            <li class="fish r-rare unknown">
-              <img
-                src="img/fish/unknown-lantern.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>???</b>
-              <small>Rare</small>
-              <span class="fish-when">Night only</span>
-            </li>
-            <li class="fish r-rare unknown">
-              <img
-                src="img/fish/unknown-ray.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>???</b>
-              <small>Rare</small>
-            </li>
-            <li class="fish r-rare unknown">
-              <img
-                src="img/fish/unknown-ray.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>???</b>
-              <small>Rare</small>
-              <span class="fish-when">Night only</span>
-            </li>
-            <li class="fish r-legendary unknown">
-              <img
-                src="img/fish/unknown-sturgeon.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>???</b>
-              <small>Legendary</small>
-              <span class="fish-when">Night only</span>
-            </li>
-            <li class="fish r-legendary unknown">
-              <img
-                src="img/fish/unknown-marlin.svg"
-                alt=""
-                width="128"
-                height="80"
-                loading="lazy"
-                decoding="async"
-              />
-              <b>???</b>
-              <small>Legendary</small>
-              <span class="fish-when">Day only</span>
-            </li>
-            <!-- fish:end -->
-          </ul>
-          <div class="cta pond-cta">
+          <div class="cta plaza-cta">
             <a class="btn btn-play" href="https://play.elementarenausa.com/"
-              >Go fishing
+              >Visit the Plaza
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
           </div>

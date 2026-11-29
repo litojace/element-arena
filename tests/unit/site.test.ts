@@ -9,9 +9,10 @@ import {
 } from "../../packages/shared/src/raid";
 import { siteChampions } from "../../apps/site/tools/champion-data";
 import {
-  PLAZA_FISH,
-  PLAZA_FISH_RARITY,
-  PLAZA_FISH_TITLE,
+  ORB_SHOWER,
+  PLAZA,
+  PLAZA_PLACES,
+  PLAZA_QUESTS,
 } from "../../packages/shared/src/plaza";
 import {
   CHAMPION_SKINS,
@@ -231,42 +232,51 @@ describe("website", () => {
     }
   });
 
-  it("its Fish book is the Plaza pond's, as a new angler sees it (npx tsx apps/site/tools/gen-data.ts)", () => {
-    const flat = flatHtml();
-    const cards = [
+  it("its Plaza band has a picture for every place on the Plaza's map, with the game's own names and lines (npx tsx apps/site/tools/gen-data.ts)", () => {
+    // Attributes one space apart, wherever Prettier broke the tag.
+    const flat = flatHtml().replace(/\s+/g, " ").replace(/ >/g, ">");
+    // Every place, in the map's order: its picture, the name and line its
+    // map card writes, and a pick with its thumbnail (owner, 29 Nov: all the
+    // Plaza has, each with its own picture, turning like the Shop's).
+    const scenes = [
       ...flat.matchAll(
-        /<li class="fish r-(\w+)( unknown)?"[^>]*><img src="img\/fish\/([\w-]+)\.svg"[^>]*\/><b>([^<]+)<\/b><small>(\w+)<\/small>(?:<small class="fish-el">(\w+)<\/small>)?(?:<span class="fish-when">([\w ]+)<\/span>)?<\/li>/g,
+        /<figure class="plaza-scene" id="place-([\w-]+)"[^>]*>[\s\S]*?<img src="img\/plaza\/([\w-]+)-640\.webp"[\s\S]*?<figcaption><b>([^<]+)<\/b><span>([^<]+)<\/span><\/figcaption><\/figure>/g,
       ),
     ];
-    // Every fish in the pond, in the book's order.
-    expect(cards).toHaveLength(PLAZA_FISH.length);
-    cards.forEach(
-      ([, rarity, unknown, file, name, rarityName, element, when], i) => {
-        const f = PLAZA_FISH[i];
-        expect(rarity, f.id).toBe(f.rarity);
-        expect(rarityName, f.id).toBe(PLAZA_FISH_RARITY[f.rarity].name);
-        expect(when, f.id).toBe(
-          f.time ? { day: "Day only", night: "Night only" }[f.time] : undefined,
-        );
-        // Rare and Legendary fish stay the game's "???" and shadow: the page
-        // never gives their names or colours away.
-        const known = f.rarity === "common" || f.rarity === "uncommon";
-        expect(!unknown, f.id).toBe(known);
-        expect(name, f.id).toBe(known ? f.name : "???");
-        expect(element, f.id).toBe(known ? f.element : undefined);
-        expect(file, f.id).toBe(known ? f.id : `unknown-${f.shape}`);
-        if (!known) expect(html, f.id).not.toContain(f.name);
-        expect(existsSync(path.join(SITE, `img/fish/${file}.svg`)), file).toBe(
-          true,
-        );
-      },
+    expect(
+      scenes.map(([, id, file, name, blurb]) => [id, file, name, blurb]),
+    ).toEqual(PLAZA_PLACES.map((p) => [p.id, p.id, p.name, p.blurb]));
+    // Only the first shows before the reader or the turn picks another.
+    scenes.forEach(([tag], i) =>
+      expect(/^<figure[^>]* hidden>/.test(tag), tag.slice(0, 60)).toBe(i > 0),
     );
-    // The numbers beside it, and the title for filling the book.
-    const timed = (t: string) => PLAZA_FISH.filter((f) => f.time === t).length;
+    const picks = [
+      ...flat.matchAll(
+        /<button type="button" class="plaza-pick" role="tab" id="pick-place-([\w-]+)" aria-controls="place-\1" aria-selected="(true|false)"[^>]*><img src="img\/plaza\/\1-thumb\.webp"[^>]*\/><span>([^<]+)<\/span><\/button>/g,
+      ),
+    ];
+    expect(picks.map(([, id, on, name]) => [id, on, name])).toEqual(
+      PLAZA_PLACES.map((p, i) => [p.id, String(i === 0), p.pin ?? p.name]),
+    );
+    for (const p of PLAZA_PLACES)
+      for (const f of [
+        "640.webp",
+        "640.avif",
+        "1280.webp",
+        "1280.avif",
+        "thumb.webp",
+      ])
+        expect(
+          existsSync(path.join(SITE, `img/plaza/${p.id}-${f}`)),
+          `${p.id}-${f}`,
+        ).toBe(true);
+    // The numbers beside it, from the Plaza's rules.
     expect(flat).toContain(
-      `<li><b>${PLAZA_FISH.length}</b><span>fish in the pond</span></li><li><b>${timed("day")}</b><span>bite by day only</span></li><li><b>${timed("night")}</b><span>bite by night only</span></li>`,
+      `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li><li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li><li><b>${PLAZA_QUESTS.length}</b><span>quests every day</span></li>`,
     );
-    expect(html).toContain(`<b>${PLAZA_FISH_TITLE.name}</b>`);
+    // No fishing lesson and no Fish book: players find those in the game.
+    expect(flat).not.toMatch(/class="(pond-steps|fish-book)"/);
+    expect(existsSync(path.join(SITE, "img/fish"))).toBe(false);
   });
 
   it("never names an amount of the game's money (owner, 27 Nov)", () => {

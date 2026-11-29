@@ -74,7 +74,7 @@
       /* No storage: for this visit only. */
     }
     showMotion();
-    if (shop) shop.turn();
+    turners.forEach((turn) => turn());
   });
   calm.addEventListener?.("change", () => {
     if (saved()) return;
@@ -293,48 +293,48 @@
     });
   }
 
-  /* ---------- The Shop spotlight: pick a piece; it turns on its own ---------- */
-  const shopPicks = $$(".shop-picks .shop-pick");
-  let shop = null;
-  if (shopPicks.length) {
-    const show = $(".shop-show");
-    const wrap = $(".spot-wrap");
-    const spots = shopPicks.map((b) =>
-      $(`#${b.getAttribute("aria-controls")}`),
-    );
+  /* ---------- Turning pickers: pick one; they turn on their own ---------- */
+  // The Shop spotlight and the Plaza's places: tabs over panels, the next
+  // panel every few seconds while the picker is on screen, the page in view
+  // and motion on; for good once the reader picks. A reader's pick cuts in
+  // with a view transition; the turn on its own uses the CSS entrance, so it
+  // never captures the page while the reader is scrolling past. `wrap` and
+  // `name` are the panel's frame and its view-transition name; `shown`
+  // runs as a panel comes on (`now`) and once it is in.
+  const turners = [];
+  const turning = ({ show, pickSel, wrap, name, shown = () => {} }) => {
+    const picks = $$(pickSel, show);
+    if (!picks.length) return;
+    const box = picks[0].parentElement;
+    const panels = picks.map((b) => $(`#${b.getAttribute("aria-controls")}`));
     const TURN = 7000;
     let at = 0;
     let timer = 0;
     let stopped = false;
     let visible = false;
-    // A reader's pick cuts in with a view transition; the turn on its own
-    // uses the CSS entrance, so it never captures the page while the reader
-    // is scrolling past.
     const pick = (i, focus = false, auto = false) => {
-      at = (i + spots.length) % spots.length;
+      at = (i + panels.length) % panels.length;
       const update = () => {
-        shopPicks.forEach((b, j) => {
+        picks.forEach((b, j) => {
           b.setAttribute("aria-selected", String(j === at));
           b.tabIndex = j === at ? 0 : -1;
-          spots[j].hidden = j !== at;
-          spots[j].classList.remove("enter");
+          panels[j].hidden = j !== at;
+          panels[j].classList.remove("enter");
         });
-        syncVideos();
+        shown(panels[at], true);
       };
       (auto
         ? (update(), Promise.resolve(false))
-        : transition("cut", update, [[wrap, "spot"]])
+        : transition("cut", update, [[wrap, name]])
       ).then((animated) => {
         if (!animated && !paused) {
-          void spots[at].offsetWidth; // restart the entrance
-          spots[at].classList.add("enter");
+          void panels[at].offsetWidth; // restart the entrance
+          panels[at].classList.add("enter");
         }
-        slash($(".stage", spots[at]));
+        shown(panels[at], false);
       });
-      if (focus) shopPicks[at].focus();
+      if (focus) picks[at].focus();
     };
-    // Turning: the next piece every few seconds while the spotlight is on
-    // screen, the page in view and motion on; for good once the reader picks.
     const turn = () => {
       const on = visible && !document.hidden && !paused && !stopped;
       clearInterval(timer);
@@ -344,7 +344,7 @@
       show.style.setProperty("--turn-ms", `${TURN}ms`);
       timer = setInterval(() => {
         pick(at + 1, false, true);
-        // Restart the bar under the new piece.
+        // Restart the bar under the new one.
         show.classList.remove("turning");
         void show.offsetWidth;
         show.classList.add("turning");
@@ -354,36 +354,52 @@
       stopped = true;
       turn();
     };
-    shop = { turn };
+    turners.push(turn);
     if ("IntersectionObserver" in window)
       new IntersectionObserver((entries) => {
         visible = entries.some((e) => e.isIntersecting);
         turn();
       }).observe(show);
     document.addEventListener("visibilitychange", turn);
-    $(".shop-picks").addEventListener("click", (e) => {
-      const b = e.target.closest(".shop-pick");
+    box.addEventListener("click", (e) => {
+      const b = e.target.closest(pickSel);
       if (!b) return;
       stop();
-      if (b.getAttribute("aria-selected") !== "true")
-        pick(shopPicks.indexOf(b));
+      if (b.getAttribute("aria-selected") !== "true") pick(picks.indexOf(b));
     });
-    $(".shop-picks").addEventListener("keydown", (e) => {
-      const i = shopPicks.indexOf(document.activeElement);
+    box.addEventListener("keydown", (e) => {
+      const i = picks.indexOf(document.activeElement);
       if (i < 0) return;
-      const n = shopPicks.length;
       const to = {
         ArrowRight: i + 1,
         ArrowLeft: i - 1,
         Home: 0,
-        End: n - 1,
+        End: picks.length - 1,
       }[e.key];
       if (to === undefined) return;
       e.preventDefault();
       stop();
       pick(to, true);
     });
-  }
+  };
+  const shopShow = $(".shop-show");
+  if (shopShow)
+    turning({
+      show: shopShow,
+      pickSel: ".shop-pick",
+      wrap: $(".spot-wrap"),
+      name: "spot",
+      // The look's loop plays as it comes on, and its stage slashes in.
+      shown: (panel, now) => (now ? syncVideos() : slash($(".stage", panel))),
+    });
+  const plazaShow = $(".plaza-show");
+  if (plazaShow)
+    turning({
+      show: plazaShow,
+      pickSel: ".plaza-pick",
+      wrap: $(".plaza-stage"),
+      name: "spot",
+    });
 
   /* ---------- Champion panel ---------- */
   const dialog = $("#champ");
