@@ -22,6 +22,15 @@
 :root[data-ui="poster"] .ui-tag.is-mark {
   background: var(--ui-accent);
   color: var(--ui-accent-ink);
+  /* Poster's display type, small: the body font's heavy capitals in a big
+     block looked coarse beside the name (owner, 28 Nov: "chữ YOU nhìn thô
+     quá"; they chose this, option 1 of five). */
+  padding: 2px 5px 1px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(11px * var(--text-scale, 1));
+  letter-spacing: 0.06em;
+  line-height: 1;
 }
 
 /* The Lobby's cards: Journey's tier and today's missions */
