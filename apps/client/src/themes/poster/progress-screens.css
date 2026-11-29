@@ -62,3 +62,9 @@
   content: "◆";
   margin-right: 5px;
 }
+
+/* Text colour (tokens.css, --tx-*): the season road's next tier says what
+   it pays in the coins' gold; the tiers after it stay quiet. */
+:root[data-ui="poster"] .journey-tier.is-next em {
+  color: var(--tx-coin);
+}

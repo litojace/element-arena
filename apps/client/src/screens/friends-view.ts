@@ -525,8 +525,9 @@ function blockedRow(p: { id: string; name: string }, view: FriendsView) {
   });
 }
 
-const kicker = (text: string, n: number, dim = false) =>
-  `<li class="fr-kicker${dim ? " is-dim" : ""}"><span class="ui-kicker">${esc(text)} · ${n}</span></li>`;
+/** A list's heading. `online`: the friends online now (Poster reads it green). */
+const kicker = (text: string, n: number, dim = false, online = false) =>
+  `<li class="fr-kicker${dim ? " is-dim" : ""}${online ? " is-online" : ""}"><span class="ui-kicker">${esc(text)} · ${n}</span></li>`;
 
 function friendsTab(d: FriendsData, view: FriendsView, now: number) {
   const list = d.list!;
@@ -544,7 +545,7 @@ function friendsTab(d: FriendsData, view: FriendsView, now: number) {
         attrs: { "data-friend-add-open": true },
       }),
     )}`;
-  return `<ul class="fr-list">${requests}${online.length ? kicker("Online", online.length) : ""}${online.map((f) => friendRow(f, d, view, now)).join("")}${offline.length ? kicker("Offline", offline.length, true) : ""}${offline.map((f) => friendRow(f, d, view, now)).join("")}</ul>`;
+  return `<ul class="fr-list">${requests}${online.length ? kicker("Online", online.length, false, true) : ""}${online.map((f) => friendRow(f, d, view, now)).join("")}${offline.length ? kicker("Offline", offline.length, true) : ""}${offline.map((f) => friendRow(f, d, view, now)).join("")}</ul>`;
 }
 function requestsTab(d: FriendsData, view: FriendsView) {
   const list = d.list!;
