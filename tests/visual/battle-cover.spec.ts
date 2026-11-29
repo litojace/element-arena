@@ -9,6 +9,10 @@ import {
   snap,
   startPractice,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /**
  * Loading covers on the way into a fight (docs/loading-screens.md): the

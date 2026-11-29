@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub, snap, hubMenu } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The harness account wears a Voltkit skin. The still artwork must step aside
 // once the animated (skinned) fighter is drawn, or the fighter shows twice.

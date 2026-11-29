@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, skipTour, snap } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // 2v2 and Free-for-all on your own (docs/pvp-plan.md, "Bots fill in"): the
 // mode menu lists them for a lone player and says bots fill in; PLAY opens
