@@ -31,6 +31,10 @@ const HURDLE_COST = 12;
 interface Grid {
   free: Uint8Array;
   cost: Float32Array;
+  /** Which connected patch of free cells each cell is in (-1: not free). */
+  zone: Int32Array;
+  /** The largest patch: the Plaza you walk about in. */
+  main: number;
 }
 let grid: Grid | undefined;
 
@@ -61,7 +65,46 @@ function build(): Grid {
       free[i] = standable(x, y) ? 1 : 0;
       cost[i] = nearHurdle(x, y) ? HURDLE_COST : 0;
     }
-  return { free, cost };
+  // Patches of free cells joined by the steps the search takes. A lone
+  // free cell between two props (one at 1572, 1188) is a patch of its own:
+  // starting the search there, every click found no way.
+  const zone = new Int32Array(COLS * ROWS).fill(-1),
+    sizes: number[] = [];
+  for (let s = 0; s < zone.length; s++) {
+    if (!free[s] || zone[s] >= 0) continue;
+    const id = sizes.length,
+      stack = [s];
+    let n = 0;
+    zone[s] = id;
+    while (stack.length) {
+      const i = stack.pop()!;
+      n++;
+      eachStep(free, i, (j) => {
+        if (zone[j] < 0) {
+          zone[j] = id;
+          stack.push(j);
+        }
+      });
+    }
+    sizes.push(n);
+  }
+  return { free, cost, zone, main: sizes.indexOf(Math.max(...sizes)) };
+}
+/** Each free cell one step from i (no cutting a corner past a blocked one). */
+function eachStep(free: Uint8Array, i: number, fn: (j: number) => void) {
+  const c = i % COLS,
+    r = Math.floor(i / COLS);
+  for (let dr = -1; dr <= 1; dr++)
+    for (let dc = -1; dc <= 1; dc++) {
+      if (!dr && !dc) continue;
+      const cc = c + dc,
+        rr = r + dr;
+      if (cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS) continue;
+      const j = rr * COLS + cc;
+      if (!free[j]) continue;
+      if (dr && dc && (!free[r * COLS + cc] || !free[rr * COLS + c])) continue;
+      fn(j);
+    }
 }
 const cellOf = (x: number, y: number) => ({
   c: Math.max(0, Math.min(COLS - 1, Math.floor(x / PATH_CELL))),
@@ -71,19 +114,34 @@ const centre = (i: number) => ({
   x: ((i % COLS) + 0.5) * PATH_CELL,
   y: (Math.floor(i / COLS) + 0.5) * PATH_CELL,
 });
-/** The free cell nearest (x, y), searching outward. */
-function nearestFree(g: Grid, x: number, y: number) {
+/**
+ * The free cell of patch `zone` nearest (x, y), searching outward ring by
+ * ring (and one ring past the first find: a ring's corner is farther than
+ * the next ring's sides).
+ */
+function nearestFree(g: Grid, x: number, y: number, zone: number) {
   const { c, r } = cellOf(x, y);
-  for (let k = 0; k < Math.max(COLS, ROWS); k++)
+  let found = -1,
+    best = Infinity,
+    last = Math.max(COLS, ROWS);
+  for (let k = 0; k <= last; k++)
     for (let dr = -k; dr <= k; dr++)
       for (let dc = -k; dc <= k; dc++) {
         if (Math.max(Math.abs(dr), Math.abs(dc)) !== k) continue;
         const rr = r + dr,
           cc = c + dc;
         if (rr < 0 || cc < 0 || rr >= ROWS || cc >= COLS) continue;
-        if (g.free[rr * COLS + cc]) return rr * COLS + cc;
+        const i = rr * COLS + cc;
+        if (g.zone[i] !== zone) continue;
+        const p = centre(i),
+          d = Math.hypot(p.x - x, p.y - y);
+        if (d < best) {
+          best = d;
+          found = i;
+          last = Math.min(last, k + 1);
+        }
       }
-  return -1;
+  return found;
 }
 /** A straight walk from a to b stays on free ground, off the hurdles. */
 function clear(
@@ -100,6 +158,12 @@ function clear(
       i = r * COLS + c;
     if (!g.free[i] || g.cost[i] > 0) return false;
   }
+  // A cell is free by its centre, but a prop's edge can still reach into
+  // it: the line itself must be ground you can stand on all along, or
+  // pulling the corners tight cut through the edge and you stuck there.
+  for (let k = 1; k < n; k++)
+    if (!standable(a.x + ((b.x - a.x) * k) / n, a.y + ((b.y - a.y) * k) / n))
+      return false;
   return true;
 }
 
@@ -161,12 +225,16 @@ export function plazaPath(
 ): { x: number; y: number }[] {
   const g = (grid ??= build());
   const goal = standable(to.x, to.y) ? { x: to.x, y: to.y } : null;
-  const gi = nearestFree(g, to.x, to.y);
-  const si = nearestFree(g, from.x, from.y);
+  // Start on the walkable Plaza (not a lone cell by a prop), and end in
+  // the same patch, so the search can always join them.
+  const si = nearestFree(g, from.x, from.y, g.main);
+  const gi = si < 0 ? -1 : nearestFree(g, to.x, to.y, g.zone[si]);
   if (gi < 0 || si < 0) return [];
   const end = goal ?? centre(gi);
-  // Straight there: no search needed.
-  if (clear(g, from, end)) return [end];
+  // Straight there, or so near it's the same cell: no search needed. (In
+  // one cell the search below finds no cells to walk through: a click a
+  // step away by a prop or a hurdle showed "no way".)
+  if (si === gi || clear(g, from, end)) return [end];
   const N = COLS * ROWS;
   const best = new Float32Array(N).fill(Infinity),
     prev = new Int32Array(N).fill(-1),
@@ -186,27 +254,17 @@ export function plazaPath(
     if (done[i]) continue;
     done[i] = 1;
     if (i === gi) break;
-    const c = i % COLS,
-      r = Math.floor(i / COLS);
-    for (let dr = -1; dr <= 1; dr++)
-      for (let dc = -1; dc <= 1; dc++) {
-        if (!dr && !dc) continue;
-        const cc = c + dc,
-          rr = r + dr;
-        if (cc < 0 || rr < 0 || cc >= COLS || rr >= ROWS) continue;
-        const j = rr * COLS + cc;
-        if (!g.free[j] || done[j]) continue;
-        // No cutting a corner past a blocked cell.
-        if (dr && dc && (!g.free[r * COLS + cc] || !g.free[rr * COLS + c]))
-          continue;
-        const step = (dr && dc ? Math.SQRT2 : 1) + g.cost[j];
-        const nb = best[i] + step;
-        if (nb < best[j]) {
-          best[j] = nb;
-          prev[j] = i;
-          open.push(j, nb + h(j));
-        }
+    eachStep(g.free, i, (j) => {
+      if (done[j]) return;
+      const diagonal =
+        j % COLS !== i % COLS && Math.floor(j / COLS) !== Math.floor(i / COLS);
+      const nb = best[i] + (diagonal ? Math.SQRT2 : 1) + g.cost[j];
+      if (nb < best[j]) {
+        best[j] = nb;
+        prev[j] = i;
+        open.push(j, nb + h(j));
       }
+    });
   }
   if (!done[gi]) return [];
   const cells: { x: number; y: number }[] = [];
