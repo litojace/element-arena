@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub, openPlayPanel, openPlaza, pushUntilBattle, snap, startPractice } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Settings → Graphics (Auto / High / Low) and Auto's own switch.
 const canvas = (page: import("@playwright/test").Page) =>

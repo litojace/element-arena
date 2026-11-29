@@ -5,6 +5,10 @@ import {
   openPlayPanel,
   startPractice,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 async function mount(page: Page) {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));

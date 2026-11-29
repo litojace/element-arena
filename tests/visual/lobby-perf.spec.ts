@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { box, inside, openLobby, snap } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Five taps on Settings → Graphics' title: the frame-rate read-out
 // (perf-hud.ts), a small table over every screen, off again with its ×. It found the owner's iPhone running
