@@ -87,3 +87,60 @@ export function formSubmitButton(form: HTMLFormElement) {
       element instanceof HTMLButtonElement && element.type === "submit",
   )!;
 }
+
+/** Fields a player types into (not checkboxes, sliders or buttons). */
+const TYPED =
+  'textarea, [contenteditable=""], [contenteditable="true"], input:not([type]), input[type="text"], input[type="search"], input[type="email"], input[type="number"], input[type="password"], input[type="tel"], input[type="url"]';
+
+/** Whether a point lies outside the dialog's box (on its backdrop). */
+export function outsideDialog(dialog: Element, x: number, y: number) {
+  const r = dialog.getBoundingClientRect();
+  return x < r.left || x > r.right || y < r.top || y > r.bottom;
+}
+
+/**
+ * What a tap outside the open dialog does (owner, 29 Nov: every panel the
+ * same way): "close", as its × does; "blur" while a field is being typed
+ * into (the first tap only puts the keyboard away); "keep" while a field
+ * holds text the player typed, so a stray tap never loses it.
+ */
+export function outsideTapAction(dialog: Element): "close" | "keep" | "blur" {
+  const fields = Array.from(dialog.querySelectorAll<HTMLElement>(TYPED));
+  if (fields.some((f) => f === document.activeElement)) return "blur";
+  const typed = fields.some((f) =>
+    f instanceof HTMLInputElement || f instanceof HTMLTextAreaElement
+      ? f.value !== f.defaultValue
+      : false,
+  );
+  return typed ? "keep" : "close";
+}
+
+/**
+ * A tap on the backdrop closes the game's dialog through its × button, so
+ * each screen's own close handler runs (Settings, the menu-open input
+ * guard), as a controller's B button does (home-navigation.ts). The press
+ * must also start outside: a text selection dragged out of the dialog is
+ * not a tap outside it.
+ */
+export function closeOnOutsideTap(dialog: HTMLDialogElement) {
+  let pressedOutside = false;
+  dialog.addEventListener("pointerdown", (event) => {
+    pressedOutside =
+      event.target === dialog &&
+      outsideDialog(dialog, event.clientX, event.clientY);
+  });
+  dialog.addEventListener("click", (event) => {
+    const outside =
+      pressedOutside &&
+      event.target === dialog &&
+      outsideDialog(dialog, event.clientX, event.clientY);
+    pressedOutside = false;
+    if (!outside || !dialog.open) return;
+    const action = outsideTapAction(dialog);
+    if (action === "blur") (document.activeElement as HTMLElement).blur();
+    if (action !== "close") return;
+    const close = dialog.querySelector<HTMLButtonElement>("#close-dialog");
+    if (close) close.click();
+    else dialog.close();
+  });
+}
