@@ -24,7 +24,8 @@ onPlayersLook();
  * the tab's (for where its ink can't be told from the tab's corners).
  */
 /** The lowest WCAG contrast of a rank (`.rk-name > small`, as painted: its
- *  text fill) against the first opaque background at or above its row,
+ *  text fill) against the first opaque background at or above it (its own
+ *  label, or its row),
  *  over every row the selector matches. */
 async function rankContrast(page: Page, row: string): Promise<number> {
   return page.evaluate((sel) => {
@@ -42,7 +43,7 @@ async function rankContrast(page: Page, row: string): Promise<number> {
       const small = rowEl.querySelector(".rk-name > small");
       if (!small) continue;
       const fill = rgb(getComputedStyle(small).webkitTextFillColor);
-      let el: Element | null = rowEl;
+      let el: Element | null = small;
       let bg = { r: 0, g: 0, b: 0, a: 0 };
       while (el && bg.a < 1) {
         bg = rgb(getComputedStyle(el).backgroundColor);
@@ -344,9 +345,10 @@ for (const size of SIZES)
       await expect(panel.locator(".rk-list .rk-row")).toHaveCount(4);
       await expect(pinned.locator(".rk-place")).toContainText("2");
       await expect(panel.locator(".rk-list .rk-row.is-me")).toHaveCount(1);
-      // Ranks read on every row: in the list (dark rows, the tier's colour)
-      // and pinned (a light block, ink). A rule once inked your list row
-      // too, and "Spark II" all but vanished (owner's screenshot, 28 Nov).
+      // Ranks read on every row, in the tier's colour: on the list's dark
+      // rows, and on an ink label in the pinned row's light block. A rule
+      // once inked your list row, and "Spark II" all but vanished (owner's
+      // screenshot, 28 Nov).
       // Every rank in the list wears its tier's colour; each must read.
       for (const sel of [".rk-list .rk-row", ".rk-pin .rk-row"]) {
         const contrast = await rankContrast(page, sel);
@@ -354,7 +356,11 @@ for (const size of SIZES)
       }
       // A rank's name wears its tier's colour (owner, 28 Nov), not cream.
       const tinted = await page.evaluate(() =>
-        [...document.querySelectorAll(".rk-list .rk-row .rk-name > small")]
+        [
+          ...document.querySelectorAll(
+            ".rk-list .rk-row .rk-name > small, .rk-pin .rk-row .rk-name > small",
+          ),
+        ]
           .filter((el) => el.getAttribute("style")?.includes("#"))
           .map((el) => {
             const cs = getComputedStyle(el);

@@ -1104,9 +1104,9 @@
   color: var(--ink);
   border-top: 0;
 }
-:root[data-ui="poster"] .rk-pin > .rk-row * {
-  /* The rank's name carries its colour inline; on the element-coloured row
-     it has to be ink to read. */
+:root[data-ui="poster"] .rk-pin > .rk-row :not(.rk-name > small) {
+  /* Ink on the light row. The rank keeps its tier's colour (set inline) on
+     its own ink label (progress-screens.css). */
   color: var(--ink) !important;
 }
 :root[data-ui="poster"] .rk-pin .rk-place {

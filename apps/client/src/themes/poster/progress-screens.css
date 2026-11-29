@@ -57,11 +57,16 @@
 :root[data-ui="poster"] .pf-rank-tag {
   border-left: 4px solid currentColor;
 }
-/* Your pinned row under the board is a light block: its rank reads in ink.
-   Your row inside the list stays dark, so its rank keeps its tier's colour
-   (ink there all but vanished: owner's screenshot, 28 Nov). */
+/* Your pinned row under the board is a light block: its rank sits on a
+   small ink label, as the Lobby's rank chip, so it keeps its tier's colour
+   there too (owner, 28 Nov: "thêm khung tô đen giống lobby thì sẽ hiện đúng
+   màu rank"). Your row inside the list is dark already. */
 :root[data-ui="poster"] .rk-pin > .rk-row .rk-name > small {
-  -webkit-text-fill-color: var(--ink);
+  justify-self: start;
+  width: fit-content;
+  max-width: 100%;
+  padding: 1px 6px;
+  background: var(--ink);
 }
 /* The Profile's Ranked tile: the same diamond before the rank. */
 :root[data-ui="poster"] .pf-mini-row > b[style]::before {
