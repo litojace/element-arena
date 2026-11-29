@@ -6,6 +6,10 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // A deploy replaces the server (docs/server-updates.md). Render puts the new
 // server in front about two minutes before it stops the old one; the old one
@@ -37,6 +41,32 @@ const toastFits = (page: Page) =>
       clipped:
         el.scrollWidth > el.clientWidth + 1 ||
         el.scrollHeight > el.clientHeight + 1,
+    };
+  });
+/** Whether the toast covers the skills, and which footer notes it covers
+ * while they show, and whether it lies in the footer row. */
+const toastClear = (page: Page) =>
+  page.evaluate(() => {
+    const t = document.querySelector("#toast")!.getBoundingClientRect();
+    const over = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return (
+        r.width > 0 &&
+        r.left < t.right &&
+        r.right > t.left &&
+        r.top < t.bottom &&
+        r.bottom > t.top
+      );
+    };
+    const f = document.querySelector(".battle-footer")!.getBoundingClientRect();
+    return {
+      inFooter: t.top >= f.top - 0.5 && t.bottom <= f.bottom + 0.5,
+      skills: over(document.querySelector("#abilities")!),
+      notes: [...document.querySelectorAll(".battle-footer > span")]
+        .filter(
+          (el) => getComputedStyle(el).visibility !== "hidden" && over(el),
+        )
+        .map((el) => el.id),
     };
   });
 async function raid(page: Page) {
@@ -105,8 +135,36 @@ for (const size of SIZES)
     await expect(toast).toContainText(
       "Update: the server restarts in about 5\u00a0min. Finish your match, then update.",
     );
-    expect(await toastFits(page)).toEqual({ inside: true, clipped: false });
+    // Measured once it has risen into place (its 20 px slide up, slow on
+    // CI's renderer: a fixed 0.5 s still caught it mid-slide there).
+    await expect
+      .poll(() => toastFits(page))
+      .toEqual({ inside: true, clipped: false });
+    if (
+      !(await page.evaluate(() =>
+        document.body.classList.contains("touch-mode"),
+      ))
+    ) {
+      // In the footer row, clear of the skills, with the row's notes
+      // stepped aside: lower it cut through the keyboard hints' line.
+      await expect
+        .poll(() => toastClear(page))
+        .toEqual({
+          inFooter: true,
+          skills: false,
+          notes: [],
+        });
+    }
     await snap(page, info, `server-update-countdown-${size.name}`);
+    if (
+      !(await page.evaluate(() =>
+        document.body.classList.contains("touch-mode"),
+      ))
+    )
+      // Gone after its 4.5 s: the hints are back.
+      await expect(page.locator("#control-hints")).toBeVisible({
+        timeout: 6000,
+      });
 
     // Said once: the same notice again (a refused request) adds nothing.
     await clearToast(page);
@@ -119,7 +177,9 @@ for (const size of SIZES)
     await expect(toast).toContainText(
       "The server restarted for the update before your match ended.",
     );
-    expect(await toastFits(page)).toEqual({ inside: true, clipped: false });
+    await expect
+      .poll(() => toastFits(page))
+      .toEqual({ inside: true, clipped: false });
     await snap(page, info, `server-update-closing-${size.name}`);
     expect(errors).toEqual([]);
   });

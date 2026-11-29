@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { askReducedMotion, openHub } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Tab switches in hub screens (ui/motion.ts, playTabSwitch, wired once in
 // ui/hub-panel.ts for every screen): like big games' menus, the head and the

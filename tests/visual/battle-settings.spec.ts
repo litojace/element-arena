@@ -7,6 +7,10 @@ import {
   startPractice,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 test("one corner gear opens Settings and the separate Practice panel on a short phone", async ({
   browser,

@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { box, inside, openHub, snap } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 async function exposeAccount(page: Page) {
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {

@@ -67,7 +67,16 @@ Profile, Missions, Match history, panel-scroll, phone-fit, text-collisions),
 in #581; slice 3, the match screens (the results sheets, the battle badge,
 rooms, the party flow, the Reveal), in #601; slice 4a, the raids, in #607; slice 4b, the Spire, the rank road and
 the rewards, in #632; slice 5, the Plaza (the HUD, fishing, the Album, the
-map, pairs, the network, the update ask), next. `ui-theme.spec.ts` sets
+map, pairs, the network, the update ask), in #754; slice 6, the title,
+sign-in and account, chat, the battle's settings and chat, the Lobby's
+quips, cover and update notes, in #756; slice 7, around a fight (Quick
+Match and fill, the loading and coach, the cover, nameplates, watching a
+room, the Storm Twins' HUD, share cards, the server waking); slice 8, the
+app around it (iOS and iPad, the domain move, memory across screens, the
+admin panel, touch aiming and targets), and slice 9, cosmetics (fashion
+and costume fit, the catalogue, frames and their reach, level cosmetics,
+the shop preview, the Lobby fighter's rig), after those.
+`ui-theme.spec.ts` sets
 its look itself and tests the pin; it moves with the PR that removes it.
 
 **The budgets measure Poster** (27 Nov 2026): `battle-style-budget`,

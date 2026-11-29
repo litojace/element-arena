@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { hubMenu, openLobby } from "./helpers";
 import { shopServer } from "./shop-server";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // WebKit can start Scene.create before Game.isRunning, after the host's
 // only initial ResizeObserver notification. Check the very first model,

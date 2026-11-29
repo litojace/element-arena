@@ -10,6 +10,10 @@ import {
   pickRoomMode,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The Journey's Lv 55–100 cosmetics (migration 051): each one in the
 // Wardrobe, in the Journey and worn in a real match, on a desktop and

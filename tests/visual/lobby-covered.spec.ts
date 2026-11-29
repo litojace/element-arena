@@ -1,6 +1,10 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
 import { playersLook } from "./players-look";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The Lobby holds still behind what covers it (lobby.css): under a full hub
 // panel the parts it covers (data-ui-covered) pause whatever moves in them,
@@ -40,13 +44,46 @@ const moving = async (page: Page) =>
     .filter((m) => m.state === "running")
     .map((m) => m.what);
 
+/** Every CSS animation in the Lobby that runs for ever. */
+const lobbyLoops = (page: Page) =>
+  page.evaluate(() => {
+    const layer = document.querySelector(".lobby-layer")!;
+    return document
+      .getAnimations()
+      .filter((a): a is CSSAnimation => {
+        const target = (a.effect as KeyframeEffect | null)?.target;
+        return (
+          a instanceof CSSAnimation &&
+          !!target &&
+          layer.contains(target) &&
+          a.effect?.getTiming().iterations === Infinity
+        );
+      })
+      .map((a) => {
+        const t = (a.effect as KeyframeEffect).target!;
+        return `${a.animationName} on ${t.id ? `#${t.id}` : `.${t.classList[0]}`}`;
+      });
+  });
+/** `what` never runs while `ms` pass (sampled every 100 ms). */
+async function neverRuns(page: Page, what: string, ms = 6000) {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    expect(await moving(page)).not.toContain(what);
+    await page.waitForTimeout(100);
+  }
+}
+
 test("nothing in the Lobby moves under a screen or behind a dialog, and it moves again after", async ({
   page,
 }) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 844, height: 390 });
-  // The harness's look (classic) has the loops to watch: PLAY's glow and
-  // sweep, on pseudo-elements. A spinning badge stands for whatever a
-  // cosmetic might animate in the Lobby's stage.
+  // Poster runs no loop for ever in the Lobby (docs/ui-themes.md): PLAY's
+  // glint is one 0.7 s sweep about every 5 s, on a pseudo-element, put on
+  // by glint.ts. A spinning badge stands for whatever a cosmetic might
+  // animate in the Lobby's stage.
+  const glint = "poster-glint on #lobby-play::after";
+  const spin = "lobby-idle on .test-spin";
   const errors = await openLobby(page);
   await page.evaluate(() => {
     const spin = document.createElement("i");
@@ -55,45 +92,44 @@ test("nothing in the Lobby moves under a screen or behind a dialog, and it moves
       "position:absolute;width:4px;height:4px;animation:lobby-idle 1s infinite";
     document.querySelector(".lobby-layer .lobby-stage")!.append(spin);
   });
-  const loops = [
-    "lobby-play-glow on .lobby-play::before",
-    "lobby-play-sweep on #lobby-play::after",
-    "lobby-idle on .test-spin",
-  ];
-  await expect.poll(() => moving(page)).toEqual(expect.arrayContaining(loops));
+  const glints = () =>
+    expect
+      .poll(() => moving(page), { timeout: 12_000, intervals: [100] })
+      .toContain(glint);
+  await expect.poll(() => moving(page)).toContain(spin);
+  await glints();
+  expect(await lobbyLoops(page)).toEqual([spin]);
 
-  // A full panel covers the Lobby: everything under it is paused.
+  // A full panel covers the Lobby: everything under it is paused, and
+  // PLAY does not glint.
   await page.click('.lobby-rail [data-lobby-action="fighters"]');
   await expect(
     page.locator(".ui-panel-host:not([data-ui-parked]) .roster-room"),
   ).toBeVisible();
   await expect.poll(() => moving(page)).toEqual([]);
-  expect((await lobbyMotion(page)).map((m) => m.what)).toEqual(
-    expect.arrayContaining(loops),
-  );
+  expect((await lobbyMotion(page)).map((m) => m.what)).toContain(spin);
+  await neverRuns(page, glint);
   // Closed: it moves again.
   await page
     .locator(".ui-panel-host:not([data-ui-parked]) [data-ui-close]")
     .click();
   await expect(page.locator(".lobby-layer")).not.toHaveClass(/is-covered/);
-  await expect.poll(() => moving(page)).toEqual(expect.arrayContaining(loops));
+  await expect.poll(() => moving(page)).toContain(spin);
+  await glints();
 
   // The game's dialog (Settings and the others draw in it): the Lobby's
-  // own animations pause.
+  // own animations pause, PLAY's glint with them.
   await page.evaluate(() =>
     document.querySelector<HTMLDialogElement>("dialog")!.showModal(),
   );
   await expect(page.locator(".lobby-layer")).toHaveClass(/is-covered/);
-  await expect
-    .poll(async () =>
-      (await moving(page)).filter((m) => loops.slice(0, 2).includes(m)),
-    )
-    .toEqual([]);
+  await neverRuns(page, glint);
   await page.evaluate(() =>
     document.querySelector<HTMLDialogElement>("dialog")!.close(),
   );
   await expect(page.locator(".lobby-layer")).not.toHaveClass(/is-covered/);
-  await expect.poll(() => moving(page)).toEqual(expect.arrayContaining(loops));
+  await expect.poll(() => moving(page)).toContain(spin);
+  await glints();
   expect(errors).toEqual([]);
 });
 

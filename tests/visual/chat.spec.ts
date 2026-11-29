@@ -8,6 +8,10 @@ import {
   inside,
 } from "./helpers";
 import { playersLook } from "./players-look";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /**
  * In-game chat on phones (chat/chat-ui.ts, docs/chat-plan.md):

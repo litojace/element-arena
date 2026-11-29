@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openLobby } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The looping lights on pseudo-elements stop on Low graphics and with Reduce
 // motion (ui/light-effects.css). The rule listed `.lobby-play::before` and a

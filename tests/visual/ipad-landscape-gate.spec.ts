@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // An iPad Pro 13" (1032×1376 points) in Safari, whose toolbars leave about
 // 1290 upright. With a Magic Keyboard or trackpad attached, Safari reports a
@@ -19,7 +23,7 @@ const touchPoints = () =>
     get: () => 5,
   });
 
-test("an upright iPad with a trackpad sees the turn-sideways cover", async ({
+test("an upright iPad with a trackpad reads the title, and the Lobby asks to turn sideways", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -36,10 +40,18 @@ test("an upright iPad with a trackpad sees the turn-sideways cover", async ({
       ),
     ).toBe(true);
     await expect(page.locator("html")).toHaveClass(/ipad-gate/);
+    // Poster lets the title and the account screens be read upright
+    // (themes/poster/onboarding.css, body.gate-active); the playfield and
+    // the Lobby still ask for landscape.
     const gate = page.locator("#rotate-gate");
+    await expect(page.locator("body")).toHaveClass(/\bgate-active\b/);
+    await expect(gate).toBeHidden();
+    const errors = await openHub(page);
+    await expect(page.locator("body")).not.toHaveClass(/\bgate-active\b/);
     await expect(gate).toBeVisible();
     const box = await gate.boundingBox();
     expect(box).toEqual({ x: 0, y: 0, width: 1032, height: 1290 });
+    expect(errors).toEqual([]);
   } finally {
     await context.close();
   }

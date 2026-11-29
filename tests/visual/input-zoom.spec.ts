@@ -1,4 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /**
  * iOS Safari zooms into any focused text field under 16px and keeps the page
