@@ -25,7 +25,7 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 - **The Plaza**: a shared playground for up to 40 players: bounce pads, a stage, a ball pitch, a dash track, a photo spot, gifts and daily quests. Players wear their title over their name, and the harder the title was to earn (Common to Mythical), the more special it looks.
 - **Shop and cosmetics**: hundreds of champion skins in five rarities and themed collections, bought with coins you earn by playing.
 - **Missions, levels and ranks**: daily missions, player levels 1 to 100 with a seasonal reward journey, a rank road to climb, achievements, titles and mastery badges.
-- **Friends**: friend codes, invites, chat, and watching a friend's match live.
+- **Friends and parties**: friend codes, chat, and watching a friend's match live. Invite up to three friends into your party, or ask to join theirs; the party follows its leader into each room, and the leader can hand the lead to someone else.
 
 <p align="center">
   <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Shifting Ruins: Pyranda's ultimate lands in a ring of fire on the red team while its blue teammate Glacelle stays close.">

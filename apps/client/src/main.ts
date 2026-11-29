@@ -451,6 +451,7 @@ import {
   matchReportReplySchema,
   partyRoomSchema,
   partyStateSchema,
+  inviteWithdrawnSchema,
   inviteDeclinedSchema,
   partyKickedSchema,
   type PartyState,
@@ -2361,6 +2362,17 @@ const roomInvites = new RoomInvites({
     void (invite.mode === "party"
       ? request("party-decline", { code: invite.code })
       : request("room-invite-decline", { fromId: invite.fromId })),
+  // A friend asked to join your party: Accept brings them onto your stage.
+  answerAsk: async (ask, accept) => {
+    const reply = await request("party-ask-answer", {
+      fromId: ask.fromId,
+      accept,
+      character: selected,
+    });
+    if (accept && !reply.ok)
+      toast(reply.error ?? "That request has expired.", "error");
+    return reply.ok;
+  },
 });
 /** Your party on the Lobby (hub redesign phase 2b), or null. */
 let party: PartyState = null;
@@ -2470,6 +2482,29 @@ async function kickFromParty(playerId: string) {
       : (reply.error ?? "Couldn't remove them."),
     reply.ok ? "ok" : "error",
   );
+}
+/** The leader hands the lead to a member (Lead on their seat). */
+async function promoteInParty(playerId: string) {
+  const name = party?.members.find((m) => m.id === playerId)?.name ?? "They";
+  const reply = await request("party-promote", { playerId });
+  toast(
+    reply.ok
+      ? `${name} leads the party now.`
+      : (reply.error ?? "Couldn't hand over the lead."),
+    reply.ok ? "ok" : "error",
+  );
+}
+/**
+ * Ask to join a friend's party (Friends: Ask to join). The friend answers;
+ * an Accept brings you onto their Lobby stage (party-ask-accepted).
+ */
+async function askToJoinParty(playerId: string) {
+  if (!accountsUI.ensurePlayer())
+    return { ok: false, error: "Log in to join a party." };
+  if (myId) return { ok: false, error: "Leave your room first." };
+  const reply = await request("party-ask", { playerId, character: selected });
+  if (reply.ok) partyCharacterSent = selected;
+  return reply;
 }
 async function acceptParty(code: string) {
   if (!accountsUI.ensurePlayer()) return false;
@@ -3524,6 +3559,7 @@ function syncLobby(want: boolean, park = false) {
       onPlay: (mode) => void lobbyPlay(mode),
       onStep: stepHomeFighter,
       onKick: (id) => void kickFromParty(id),
+      onPromote: (id) => void promoteInParty(id),
       onLocked: (feature) => void tellLocked(feature),
       firstMatchDone: (() => {
         const g = guide.view();
@@ -5287,6 +5323,24 @@ socket.on("party-kicked", (data: unknown) => {
       ? `${parsed.data.by} removed you from the party.`
       : "You were removed from the party.",
   );
+});
+// An invitation that can't be taken any more (its party filled or ended).
+socket.on("invite-withdrawn", (data: unknown) => {
+  const parsed = inviteWithdrawnSchema.safeParse(data);
+  if (parsed.success) roomInvites.withdraw(parsed.data.code);
+});
+// A friend asks to join your party; and the answers to your own asks.
+socket.on("party-ask", (data: unknown) => roomInvites.receiveAsk(data));
+socket.on("party-ask-declined", (data: unknown) => {
+  const parsed = inviteDeclinedSchema.safeParse(data);
+  if (!parsed.success) return;
+  toast(`${parsed.data.name} can't take you into their party right now.`);
+});
+socket.on("party-ask-accepted", (data: unknown) => {
+  const parsed = inviteDeclinedSchema.safeParse(data);
+  if (!parsed.success) return;
+  toast(`You joined ${parsed.data.name}'s party.`, "ok");
+  if (!myId && !watching) setHubScene("lobby");
 });
 socket.on("invite-declined", (data: unknown) => {
   const parsed = inviteDeclinedSchema.safeParse(data);
@@ -10316,6 +10370,7 @@ accountsUI = new AccountUI({
       inRoom: !!myId,
     };
   },
+  askToJoin: (playerId) => askToJoinParty(playerId),
   inviteToParty: async (playerId) => {
     const reply = await request("party-invite", {
       playerId,

@@ -1,5 +1,7 @@
 import {
+  partyAskSchema,
   roomInviteSchema,
+  type PartyAsk,
   type RoomInvite,
 } from "../../../packages/shared/src/accounts";
 import { iconLabel } from "./menu-icons";
@@ -21,9 +23,13 @@ const modeName = {
   party: "Party",
 };
 
+/** A friend asking to join your party, waiting in the same queue. */
+type AskNotice = PartyAsk & { mode: "ask"; code: "" };
+type Notice = RoomInvite | AskNotice;
+
 /** Invitations never interrupt a battle or replace an open social/settings screen. */
 export class RoomInvites {
-  private queue: RoomInvite[] = [];
+  private queue: Notice[] = [];
   private root = document.createElement("aside");
   private expiry?: ReturnType<typeof setTimeout>;
   private joining = false;
@@ -38,6 +44,8 @@ export class RoomInvites {
       /** Declined: the sender's Invite button can be used again. */
       decline?: (invite: RoomInvite) => void;
       join: (code: string, mode: RoomInvite["mode"]) => Promise<boolean>;
+      /** Answer a friend's request to join your party; true once done. */
+      answerAsk?: (ask: PartyAsk, accept: boolean) => Promise<boolean>;
     },
   ) {
     this.root.className = "room-invite-notice";
@@ -63,11 +71,37 @@ export class RoomInvites {
       parsed.data.expiresAt > now + 120000
     )
       return;
-    const invite = parsed.data;
+    this.add(parsed.data);
+  }
+  /** A friend asks to join your party (party-ask). */
+  receiveAsk(data: unknown) {
+    const parsed = partyAskSchema.safeParse(data),
+      now = Date.now();
+    if (
+      !parsed.success ||
+      !this.hooks.accountId() ||
+      parsed.data.fromId === this.hooks.accountId() ||
+      parsed.data.expiresAt <= now ||
+      parsed.data.expiresAt > now + 120000
+    )
+      return;
+    this.add({ ...parsed.data, mode: "ask", code: "" });
+  }
+  /** An invitation nobody can take any more (its party filled or ended). */
+  withdraw(code: string) {
+    const before = this.queue.length;
     this.queue = this.queue.filter(
-      (item) => item.expiresAt > now && item.fromId !== invite.fromId,
+      (item) => item.mode === "ask" || item.code !== code,
     );
-    this.queue.push(invite);
+    // The notice on screen stays put while its Join is on its way.
+    if (this.queue.length !== before && !this.joining) this.render();
+  }
+  private add(notice: Notice) {
+    const now = Date.now();
+    this.queue = this.queue.filter(
+      (item) => item.expiresAt > now && item.fromId !== notice.fromId,
+    );
+    this.queue.push(notice);
     this.queue = this.queue.slice(0, 4);
     this.render();
   }
@@ -90,6 +124,7 @@ export class RoomInvites {
       return;
     }
     this.root.hidden = false;
+    if (invite.mode === "ask") return this.renderAsk(invite);
     const party = invite.mode === "party",
       joinLabel = party ? "Join party" : "Join room";
     this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("friends", party ? "Party invitation" : "Room invitation")}${this.queue.length > 1 ? `<small>${this.queue.length} waiting</small>` : ""}</div><p><b>${escape(invite.name)}</b> ${party ? (invite.leader ? `invited you to <b>${escape(invite.leader)}</b>'s party` : "invited you to their party") : "invited you to play"}</p><span class="room-invite-mode">${party ? "Stand together in the Lobby, then play" : `${modeName[invite.mode]} · ${invite.code}`}</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", "Decline")}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("enter", joinLabel)}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
@@ -143,6 +178,41 @@ export class RoomInvites {
     this.expiry = setTimeout(
       () => this.render(),
       Math.max(1, invite.expiresAt - Date.now()),
+    );
+  }
+  /** A friend's request to join your party: Decline or Accept. */
+  private renderAsk(ask: AskNotice) {
+    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("friends", "Join request")}${this.queue.length > 1 ? `<small>${this.queue.length} waiting</small>` : ""}</div><p><b>${escape(ask.name)}</b> wants to join your party</p><span class="room-invite-mode">They'll stand with you in the Lobby</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", "Decline")}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("check", "Accept")}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
+    const accept =
+        this.root.querySelector<HTMLButtonElement>("[data-invite-join]")!,
+      decline = this.root.querySelector<HTMLButtonElement>(
+        "[data-invite-decline]",
+      )!;
+    decline.onclick = () => {
+      if (this.joining) return;
+      this.queue.shift();
+      void this.hooks.answerAsk?.(ask, false);
+      this.render();
+    };
+    accept.onclick = async () => {
+      if (this.joining) return;
+      if (ask.expiresAt <= Date.now()) return this.render();
+      this.joining = true;
+      accept.disabled = decline.disabled = true;
+      accept.textContent = "Accepting…";
+      try {
+        // Done, or no longer open (a toast says why): either way gone.
+        await this.hooks.answerAsk?.(ask, true);
+        this.queue = this.queue.filter((item) => item !== ask);
+      } finally {
+        this.joining = false;
+        this.render();
+      }
+    };
+    this.mount();
+    this.expiry = setTimeout(
+      () => this.render(),
+      Math.max(1, ask.expiresAt - Date.now()),
     );
   }
 }

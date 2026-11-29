@@ -512,6 +512,8 @@ export const friendSchema = z.object({
     .optional(),
   room: z.string().nullable().optional(),
   joinable: z.boolean().optional(),
+  /** In a Lobby party of two or more: how many (friends may ask to join). */
+  partySize: z.number().int().min(2).max(4).optional(),
   fighter: z.string().nullable().optional(),
   /** Public equipped appearance, never owned inventory. */
   look: publicLookSchema.optional(),
@@ -607,6 +609,20 @@ export const inviteDeclinedSchema = z
   .object({ playerId: z.string().uuid(), name: z.string().min(1).max(20) })
   .strict();
 export type PartyState = z.infer<typeof partyStateSchema>;
+/** A friend asks to join your party (party-ask). */
+export const partyAskSchema = z
+  .object({
+    id: z.string().uuid(),
+    fromId: z.string().uuid(),
+    name: z.string().min(1).max(20),
+    expiresAt: z.number().finite(),
+  })
+  .strict();
+export type PartyAsk = z.infer<typeof partyAskSchema>;
+/** An invitation that can't be taken any more (the party filled or ended). */
+export const inviteWithdrawnSchema = z
+  .object({ code: z.string().regex(/^[A-Z0-9]{6}$/), fromId: z.string() })
+  .strict();
 export const partyRoomSchema = z
   .object({
     code: z.string().regex(/^[A-Z0-9]{6}$/),

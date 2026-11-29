@@ -932,6 +932,11 @@ export function createArenaServer(
     for (const member of party.members)
       for (const s of accountSockets(member.id))
         s.emit("party", ended ? null : partyView(party));
+    // Invitations nobody can take any more (the party filled up or ended):
+    // their notices go away instead of failing on Join.
+    for (const gone of parties.takeWithdrawn())
+      for (const s of accountSockets(gone.toId))
+        s.emit("invite-withdrawn", { code: gone.code, fromId: gone.fromId });
   };
   /** Only the latest load per account may land (a newer save wins). */
   const partyAppearanceLoads = new Map<string, symbol>();
@@ -1198,6 +1203,10 @@ export function createArenaServer(
           !!arena &&
           arena.phase === "lobby" &&
           arena.players.length < arena.size,
+        // In a party of two or more: friends may ask to join it.
+        ...((parties.of(accountId)?.members.length ?? 0) > 1
+          ? { partySize: parties.of(accountId)!.members.length }
+          : {}),
       };
     },
     (target) => {
@@ -2578,11 +2587,17 @@ export function createArenaServer(
         chat.drop(`party:${result.disbanded.code}`);
       } else emitParty(result.party);
     };
-    /** Back online: your party shows you again, and this tab sees it. */
+    /**
+     * Back online: your party shows you again, and this tab sees it. Not in
+     * one (your place lapsed while you were away, or the server restarted
+     * since): this tab is told, so it doesn't keep showing an old party.
+     */
     const rejoinParty = () => {
       const id = account()?.id;
-      const back = id ? parties.back(id) : undefined;
+      if (!id) return;
+      const back = parties.back(id);
       if (back) emitParty(back.party);
+      else socket.emit("party", null);
     };
     rejoinParty();
     socket.on("party-leave", (_data: unknown, cb: unknown) => {
@@ -2607,6 +2622,121 @@ export function createArenaServer(
         emitParty(result.disbanded, true);
         chat.drop(`party:${result.disbanded.code}`);
       } else emitParty(result.party);
+      reply(cb, { ok: true });
+    });
+    // The leader hands the lead to another member ("Promote").
+    socket.on("party-promote", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const playerId = (data as { playerId?: unknown } | null)?.playerId;
+      if (typeof playerId !== "string") return fail(cb, "Choose a player.");
+      const result = parties.promote(account()!.id, playerId, (id, code) =>
+        [...sessions.values()].some(
+          (s) => s.accountId === id && s.code === code,
+        ),
+      );
+      if (!result.ok) return fail(cb, result.error);
+      emitParty(result.party);
+      reply(cb, { ok: true });
+    });
+    // Ask to join a friend's party: the friend answers (Accept / Decline).
+    socket.on("party-ask", async (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const parsed = partyInviteRequestSchema.safeParse(data);
+      if (!parsed.success || !knownCharacter(parsed.data.character))
+        return fail(cb, "Choose a friend.");
+      const me = account()!,
+        targetId = parsed.data.playerId;
+      if (getSession(socket.id) || inRoom(me.id))
+        return fail(cb, "Leave your room first.");
+      const key = `ask:${me.id}:${targetId}`;
+      if (roomInvitesPending.has(key))
+        return fail(cb, "Already asked. Give your friend a moment.");
+      roomInvitesPending.add(key);
+      try {
+        const list = friendsSchema.parse(
+          await accounts.rpc(socket.data.accessToken, "arena_friends", {}),
+        );
+        if (targetId === me.id || !list.friends.some((f) => f.id === targetId))
+          return fail(cb, "You can only ask someone on your friends list.");
+        const targets = accountSockets(targetId);
+        if (!targets.length) return fail(cb, "Your friend is offline.");
+        if (inRoom(targetId))
+          return fail(cb, "Your friend is in a room. Join it from Friends.");
+        if (!socket.connected || getSession(socket.id))
+          return fail(cb, "Try again.");
+        const theirs = parties.of(targetId);
+        if (
+          (theirs?.members ?? [{ id: targetId }]).some((m) =>
+            chat.blocks(m.id, me.id),
+          )
+        )
+          return fail(cb, "You can't join this party.");
+        const result = parties.ask(
+          memberOf(parsed.data.character),
+          targetId,
+          Date.now(),
+        );
+        if (!result.ok) return fail(cb, result.error);
+        for (const target of targets)
+          target.emit("party-ask", {
+            id: randomUUID(),
+            fromId: me.id,
+            name: me.displayName,
+            expiresAt: result.expiresAt,
+          });
+        reply(cb, { ok: true });
+      } catch {
+        fail(cb, "Couldn't check your friends. Try again.");
+      } finally {
+        roomInvitesPending.delete(key);
+      }
+    });
+    socket.on("party-ask-answer", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const { fromId, accept, character } = (data ?? {}) as {
+        fromId?: unknown;
+        accept?: unknown;
+        character?: unknown;
+      };
+      if (typeof fromId !== "string" || typeof accept !== "boolean")
+        return fail(cb, "This request has expired.");
+      const me = account()!;
+      const ask = parties.answer(me.id, fromId, Date.now(), accept);
+      if (!ask) return fail(cb, "This request has expired.");
+      const tell = (event: string, payload: unknown) => {
+        for (const s of accountSockets(fromId)) s.emit(event, payload);
+      };
+      if (!accept) {
+        tell("party-ask-declined", { playerId: me.id, name: me.displayName });
+        return reply(cb, { ok: true });
+      }
+      const asker = accountSockets(fromId);
+      if (!asker.length) return fail(cb, `${ask.from.name} went offline.`);
+      if (inRoom(fromId)) return fail(cb, `${ask.from.name} is in a room now.`);
+      const mine = parties.of(me.id);
+      if (
+        (mine?.members ?? [{ id: me.id }]).some((m) =>
+          chat.blocks(m.id, fromId),
+        )
+      )
+        return fail(cb, "They can't join this party.");
+      const fighter =
+        mine?.members.find((m) => m.id === me.id)?.character ??
+        (typeof character === "string" && knownCharacter(character)
+          ? character
+          : "voltkit");
+      const result = parties.link(memberOf(fighter), ask.from);
+      if (!result.ok) return fail(cb, result.error);
+      if (result.disbanded) emitParty(result.disbanded, true);
+      else if (result.left) emitParty(result.left);
+      emitParty(result.party);
+      tell("party-ask-accepted", { playerId: me.id, name: me.displayName });
+      void loadPartyAppearance(fromId, asker[0].data.accessToken);
+      if (!parties.appearanceOf(me.id))
+        void loadPartyAppearance(me.id, socket.data.accessToken);
       reply(cb, { ok: true });
     });
     socket.on("party-character", (data: unknown) => {
