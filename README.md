@@ -1,9 +1,12 @@
 # Match reports
 
-Newest report: 2026-11-28 04:40 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-11-29 05:02 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-11-29 05:02**, voltkit against wombolder (bot, normal) (match `faykic`):
+  - 6.7 unexplained jumps a minute: the phone's prediction disagrees with the server for no reason. Reproduce with `npx tsx scripts/perf/correction-sim.ts 120 35 voltkit wombolder`.
+  - Wi-Fi held the phone's inputs 118.6 times a minute (up to 8 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-11-28 04:40**, cindrake against duskveil (bot, normal) (match `mnysxk`):
   - 2 hit(s) landed while you were drawn over 24 px away (largest 28 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 152.9 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
@@ -169,14 +172,12 @@ Newest report: 2026-11-28 04:40 UTC. From the game server's log (`scripts/perf/e
   - Wi-Fi held the phone's inputs 107.4 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-11-24 03:08**, pangrove against gloomshade (raid boss) (match `hxnkjy`):
   - Wi-Fi held the phone's inputs 70.6 times a minute (up to 7 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 03:06**, pangrove against mossloth (bot, hard) (match `qdtadt`):
-  - 5 hit(s) landed while you were drawn over 24 px away (largest 171 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 47.8 times a minute (up to 10 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 05:02 | `faykic` | duel vs bot | voltkit | wombolder (bot, normal) | 69 ms 🟢 (76) | 169 ms | 0.1% | 30.1/min (max 185 px), ⚠️ 6.7 unexplained | 0 | 115 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 54ccaad |
 | 2026-11-28 04:40 | `mnysxk` | duel vs bot | cindrake | duskveil (bot, normal) | 58 ms 🟢 (63) | 147 ms | 0.0% | 50.4/min (max 65 px) | ⚠️ 2 (max 28 px) | 72 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 1df7c26 |
 | 2026-11-28 04:38 | `5ma79o` | duel vs bot | cindrake | duskveil (bot, normal) | 62 ms 🟢 (71) | 150 ms | 0.0% | 53.1/min (max 65 px) | ⚠️ 6 (max 53 px) | 66 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 1df7c26 |
 | 2026-11-28 03:17 | `4hmc5z` | duel vs bot | tidefin | coilemur (bot, normal) | 61 ms 🟢 (63) | 159 ms | 0.0% | 46.2/min (max 224 px), ⚠️ 1.4 unexplained | ⚠️ 2 (max 221 px) | 92 ms | 58.8 | 0.3% | high (auto) | ios app, 4 cores, 59 Hz | b7d3684 |
@@ -226,12 +227,12 @@ Newest report: 2026-11-28 04:40 UTC. From the game server's log (`scripts/perf/e
 | 2026-11-24 05:34 | `i5lp8a` | duel vs bot | pangrove | sunbara (bot, hard) | 58 ms 🟢 (62) | 156 ms | 0.0% | 73.2/min (max 167 px) | ⚠️ 7 (max 70 px) | 88 ms | 58.8 | 0.4% | high (auto) | ios, 4 cores, 59 Hz | b75cbdf |
 | 2026-11-24 05:32 | `zlmf57` | raid | pangrove | gloomshade (raid boss) | 59 ms 🟢 (65) | 163 ms | 0.0% | 8.2/min (max 111 px) | ⚠️ 2 (max 47 px) | 90 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b75cbdf |
 | 2026-11-24 03:08 | `hxnkjy` | raid | pangrove | gloomshade (raid boss) | 49 ms 🟢 (96) | 179 ms | 0.5% | 16.8/min (max 101 px) | 0 | 63 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | 12c52c0 |
-| 2026-11-24 03:06 | `qdtadt` | duel vs bot | pangrove | mossloth (bot, hard) | 45 ms 🟢 (48) | 147 ms | 0.1% | 60.2/min (max 568 px) | ⚠️ 5 (max 171 px) | 56 ms | 58.8 | 1.0% | high (auto) | ios, 4 cores, 59 Hz | 12c52c0 |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | 1 | 1 | 69 ms | 69 ms | 169 ms | 30.1 | 115 ms | 58.8 | 0.0% | 0 |
 | 2026-11-28 | 6 | 6 | 58 ms | 62 ms | 144 ms | 49.4 | 66 ms | 58.8 | 0.0% | 0 |
 | 2026-11-26 | 12 | 12 | 77 ms | 134 ms | 184 ms | 41.1 | 100 ms | 58.1 | 2.7% | 9 transport close, 2 client namespace disconnect, 1 server namespace disconnect |
 | 2026-11-25 | 7 | 7 | 68 ms | 100 ms | 179 ms | 28.9 | 104 ms | 58.8 | 0.0% | 3 client namespace disconnect, 1 server namespace disconnect |
