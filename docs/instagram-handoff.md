@@ -44,6 +44,14 @@ PT:
    account's task off (old account: scheduled task "Element Arena
    Instagram", trig_01KnrQeNbNsuY7s2u9BhbXob).
 
+**Done on the new account (Sat 28 Nov, about 5:30 PM PT,
+https://claude.ai/code/session_01DkYiJq6wmCqywHpo3htGQA):** steps 1–3.
+The token is saved on the new account's ELEMENT_ARENA environment; `list`
+showed the plan and "@elementarena.usa: 0 posts", and `check
+11-home-screen` passed. The posting task is "Element Arena Instagram",
+trig_016d3iHL6ieK2WYjYjksdMbW (minute 52, new session each firing, push
+on). Step 4 is left to the owner, on the old account.
+
 ## State on 28 Nov
 
 - **Repository:** litojace/element-arena (also litojace/2D-POKEMON).
@@ -121,7 +129,7 @@ Watch main instead: `git log` on `apps/client` since the last change to
 >    - a bug report or a problem with the game: reply with a short thank-you (e.g. that it's been passed on to the team, and that in the game the gear (⚙), then Help, then Report a problem works too), and put the player's words, the post and a link in the report for the owner.
 >    - spam, scams, links to other sites, insults, harassment: hide with `publish.mjs hide <comment-id>`.
 >    - complaints, payments or purchases, accounts, personal data, someone who seems to be a child sharing personal details, press, business or partnership offers, anything legal or about security, or anything you're unsure of: don't reply; put it in the report for the owner.
->    Never promise dates, prizes, giveaways or features, never name or compare with another game or company, never mention money amounts.
+>      Never promise dates, prizes, giveaways or features, never name or compare with another game or company, never mention money amounts.
 > 4. On Sundays at the 5:52 PM run, add a week's report: `NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs list`, followers, and each post's likes and comments (`curl -sS "https://graph.facebook.com/v23.0/17841460513990684/media?fields=caption,like_count,comments_count,permalink,timestamp"`; the cloud's proxy adds the token), and reach (`curl -sS "https://graph.facebook.com/v23.0/17841460513990684/insights?metric=reach&period=day"`).
 > 5. If fewer than five days of planned items remain after now (see `list`), say that the next two weeks' plan is due and that the owner can ask a session to make it.
 >
