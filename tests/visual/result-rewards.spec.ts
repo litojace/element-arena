@@ -239,7 +239,8 @@ for (const size of SIZES) {
       await snap(page, info, `rewards-win-${name}`);
       // Each reward in its resource's colour (themes/poster/sheets.css):
       // coins gold, the season its own colour, mastery its tier's, on the
-      // icon and the news block; the tier's name cream.
+      // icon, the news block and the tier's name (as a rank's name wears its
+      // tier's colour, #745; text colour, docs/ui-themes.md).
       const hex = (h: string) =>
         [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
       const look = await page.evaluate(() => {
@@ -282,7 +283,7 @@ for (const size of SIZES) {
         seasonNews: season,
         masteryIcon: bronze,
         masteryNews: bronze,
-        tierName: [244, 234, 213],
+        tierName: bronze,
       });
       // The middle's edges fade where more is hidden past them (audit
       // A06-A08: a line cut by the foot read as broken): taller than the

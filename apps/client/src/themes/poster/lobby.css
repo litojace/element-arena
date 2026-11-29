@@ -125,7 +125,8 @@
 }
 /* The balance changes in place: tabular figures (kit.css, "numbers"). */
 :root[data-ui="poster"] body.hub-active .coin-chip b {
-  color: var(--paper);
+  /* Coins read in their gold (tokens.css, --tx-coin). */
+  color: var(--tx-coin);
   font-family: var(--font-body);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -1001,4 +1002,15 @@
   padding: 0;
   background: none;
   color: rgba(13, 13, 15, 0.62) !important;
+}
+
+/* Text colour (tokens.css, --tx-*): the Journey card's next reward ("Tier
+   5: Ember Festival frame") reads in the coins' gold, its darker twin for
+   the cream card. The Daily Spark line under it keeps its ink label. */
+:root[data-ui="poster"]
+  .lobby-layer
+  #lobby-journey-card
+  > small:not(.lobby-spark) {
+  color: var(--tx-coin-paper);
+  font-weight: 700;
 }

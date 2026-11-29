@@ -506,6 +506,27 @@
   font-family: var(--font-display);
   font-weight: 400;
 }
+/* Text colour (tokens.css, --tx-*): a price or a coin amount on a panel's
+   ink reads in the coins' gold; the struck-out old price stays grey. On a
+   button the price is part of the label and keeps the button's ink. */
+:root[data-ui="poster"]
+  :is(.ui-panel, #arena-overlay)
+  .ui-price
+  > span:not(.sr-only) {
+  color: var(--tx-coin);
+}
+:root[data-ui="poster"] .ui-btn .ui-price > span:not(.sr-only) {
+  color: inherit;
+}
+/* A countdown that isn't urgent reads in the time colour; a limited
+   offer's (fighters-shop.css) and one under an hour (.is-soon, the
+   Journey) in the urgent red. */
+:root[data-ui="poster"] .ui-timer {
+  color: var(--tx-time);
+}
+:root[data-ui="poster"] .ui-timer.is-soon {
+  color: var(--tx-hot);
+}
 /* A skin set's card is narrow: a sale's struck-out price goes on its own
    small line above the price you pay, which fits whole beside its coin
    (text-collisions.spec: "79,200" ran out of the card at 667 and 844). */

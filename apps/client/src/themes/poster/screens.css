@@ -1286,6 +1286,25 @@
   color: var(--el);
   font-weight: 400;
 }
+/* Text colour (tokens.css, --tx-*): the level's coins in gold, what it
+   unlocked (milestones, features) in the violet of what is new. */
+:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-levelup b + span {
+  color: var(--tx-coin);
+}
+:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-levelup span + span {
+  color: var(--tx-new);
+}
+/* The XP a match gave, and its season XP, in the time-and-XP blue. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay
+  :is([data-rw="xp"], [data-rw="season"])
+  .rw-gain {
+  color: var(--tx-time);
+}
+/* Friends: the online count's kicker in the green of who is online. */
+:root[data-ui="poster"] .fr-kicker.is-online .ui-kicker {
+  color: var(--tx-ok);
+}
 :root[data-ui="poster"] #arena-overlay#arena-overlay .rw-gift {
   color: var(--ink);
   font-weight: 700;

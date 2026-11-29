@@ -68,6 +68,29 @@
      ink on --el: 4.6:1 on Shadow. */
   --hot-fill: #e0143a;
   --on-el-dim: rgba(13, 13, 15, 0.88);
+  /* Words that carry a meaning (owner, 28-29 Nov 2026: "more colour in
+     text than plain cream, above all what needs the player's attention";
+     docs/ui-themes.md, "Text colour"). Five meanings, learnt once; body
+     copy stays cream or ink. Each has a darker twin for cream cards. The
+     colour goes on the number or key word, never a paragraph.
+     - coin: coins, prices, rewards (the gold of what to press).
+     - hot: urgent: a limited offer's clock, time almost up.
+     - ok: done, online, joinable (severity's green).
+     - new: new, unlocked, an event (the NEW badge's violet, lifted).
+     - time: a countdown that isn't urgent, and XP.
+     On ink each holds 4.5:1 or more against the lightest panel ink
+     (--ink-3); each -paper twin 4.5:1 or more on cream
+     (tests/visual/poster-text-colour.spec.ts). */
+  --tx-coin: var(--gold);
+  --tx-coin-paper: #7a5200;
+  --tx-hot: #ff5268;
+  --tx-hot-paper: #b8122d;
+  --tx-ok: #3ee07a;
+  --tx-ok-paper: #166a33;
+  --tx-new: #b39bff;
+  --tx-new-paper: #5b36d1;
+  --tx-time: #5fd0ff;
+  --tx-time-paper: #00648a;
   /* Anton has one weight: never let the browser fake a bold of it. */
   font-synthesis: none;
   --font-display: "Anton", "Arial Narrow", sans-serif;

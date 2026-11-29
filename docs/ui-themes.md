@@ -318,3 +318,35 @@ game was yellow):
     (`confirmModal`); the battle clock's `data-clock` is `ring` (amber, a
     sign before RING CLOSING) or `low` (the last 10 seconds, red).
     `tests/visual/severity.spec.ts` measures them on the real surfaces.
+- **Text colour** (owner, 28 Nov 2026: "more colour in text than plain
+  cream, above all what needs the player's attention, should stand out or
+  feel lively"; 29 Nov, from a demo of a light and a strong version: "the
+  light one"). Five meanings, as tokens in `tokens.css`, so players learn
+  them once. Each has a darker `-paper` twin for words on a cream card.
+
+  | Token       | Means                                          | On ink (`--ink-3`) | Twin on cream    |
+  | ----------- | ---------------------------------------------- | ------------------ | ---------------- |
+  | `--tx-coin` | coins, prices, rewards (the gold)              | 10.2:1             | `#7a5200`, 5.8:1 |
+  | `--tx-hot`  | urgent: a limited offer's clock, the last hour | 4.5:1              | `#b8122d`, 5.6:1 |
+  | `--tx-ok`   | done, online, joinable                         | 8.3:1              | `#166a33`, 5.6:1 |
+  | `--tx-new`  | new, unlocked, an event                        | 6.2:1              | `#5b36d1`, 6.1:1 |
+  | `--tx-time` | a countdown that isn't urgent, and XP          | 8.1:1              | `#00648a`, 5.5:1 |
+  - **The light version:** the colour goes on numbers and key words only;
+    headings, labels and body copy stay cream or ink. Today: every price
+    and coin amount on a panel (`kit.css`; a price on a button keeps the
+    button's ink, a struck-out price stays grey) and the top bar's balance
+    are gold; the Journey card's next reward is the gold's twin; countdowns
+    (`.ui-timer`) are blue, red for the Shop's deal of the day and for a
+    Journey clock in its last hour (`journey-view.ts` marks it `is-soon`);
+    a mission's XP and a match's XP and season XP are blue; Missions' done
+    count and Friends' "Online" kicker (`fr-kicker is-online`) are green;
+    the result's level-up line has its coins gold and what it unlocked
+    violet; the Plaza's next-event countdown is blue.
+  - **Ranks and tiers wear their colour in words**: a rank's name (#745)
+    and a mastery tier's name on the result (`--rw-mark`, `sheets.css`).
+    Elements and rarities keep their own colours, and warnings keep
+    severity's amber with its sign.
+  - A new word that means one of these takes its token, not a new colour;
+    a sixth meaning is a change to this list first.
+    `tests/visual/poster-text-colour.spec.ts` holds the palette to AA and
+    checks the Lobby, the Shop and the Journey.
