@@ -9,10 +9,6 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The party's health in a raid (raid-party.ts, owner, 20 Nov 2026): each
 // ally's name over a plain bar, top left, so a party sees who needs help

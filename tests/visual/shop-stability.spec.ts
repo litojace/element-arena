@@ -7,10 +7,6 @@ import {
   startPractice,
 } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The fitting room (UI remodel step 2) refreshes in place: a fresh copy of
 // your coins and items must not restart the live fighter, reload pictures,

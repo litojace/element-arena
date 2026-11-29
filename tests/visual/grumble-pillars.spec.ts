@@ -6,10 +6,6 @@ import {
   snap,
   createRoom,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Grumblecrag's pillars are drawn like the painted cave
 // (raid-grumble-pillars.ts): one atlas drawn while the battle scene is

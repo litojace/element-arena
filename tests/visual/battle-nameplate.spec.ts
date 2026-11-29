@@ -7,10 +7,6 @@ import {
   skipTour,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The fighters' nameplates in a battle (main.ts, player-nameplate.ts).
 test("a round starts every bar full, even when this app's health table is out of date; plates sit under the touch buttons", async ({

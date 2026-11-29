@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, pushUntilBattle, snap, openPlayPanel, createRoom } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in

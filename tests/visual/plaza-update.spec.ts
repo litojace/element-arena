@@ -6,10 +6,6 @@ import {
   PLAZA_SPOTS,
   trackPoint,
 } from "../../packages/shared/src/plaza";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The update ask in the Plaza waits as it does in the Lobby (pwa.ts reads
 // the Plaza's data-hub-busy): not over the map, the album, a typed chat

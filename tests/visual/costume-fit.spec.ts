@@ -1,8 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Costumes (the modern collections, Nova Vanguard, Sky Pirates) are drawn in
 // play from per-part crops of the art (animation/assets.ts). Two checks:

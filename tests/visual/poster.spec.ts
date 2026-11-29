@@ -1,18 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { box, hubMenu, inside, openHub, skipTour, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The Poster look (apps/client/src/themes/poster): one sweep of the Lobby,
 // the hub's screens and Settings with the look on, at the sizes the game is
-// checked at. It is shown through `?ui=poster`, as a look that is not ready
-// yet is; the rest of the visual suite runs the look underneath.
-const withPoster = (page: Page) =>
-  page.addInitScript(() => {
-    if (!location.search) history.replaceState(null, "", "/?ui=poster");
-  });
+// checked at.
 /** Elements (by selector) whose words are cut short ("…"). */
 const cutOff = (page: Page, selectors: string[]) =>
   page.evaluate(
@@ -57,7 +48,6 @@ for (const size of SIZES) {
     try {
       const page = await context.newPage();
       await skipTour(page);
-      await withPoster(page);
       const errors = await openHub(page);
       if (size.inset)
         await page.evaluate((inset) => {
@@ -333,7 +323,6 @@ for (const size of [
         };
         w.__accountPatch = { title: null, titleColor: null };
       });
-      await withPoster(page);
       const errors = await openHub(page);
       await page.evaluate(() => document.fonts.ready);
       await snap(page, info, `poster-locks-${size.width}x${size.height}`);
@@ -419,7 +408,6 @@ for (const size of [
     try {
       const page = await context.newPage();
       await skipTour(page);
-      await withPoster(page);
       const errors = await openHub(page);
       await page.evaluate(() => document.fonts.ready);
       await snap(page, info, `poster-invite-${size.width}x${size.height}`);
@@ -554,7 +542,6 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
   try {
     const page = await context.newPage();
     await skipTour(page);
-    await withPoster(page);
     const errors = await openHub(page);
     await page.evaluate(() => document.fonts.ready);
     const colours = () =>

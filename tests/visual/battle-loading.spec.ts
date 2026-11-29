@@ -1,10 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openHub, openPlayPanel, createRoom } from "./helpers";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 test("the briefing holds I'm ready until the arena has loaded, and loads only the room's fighters", async ({
   page,

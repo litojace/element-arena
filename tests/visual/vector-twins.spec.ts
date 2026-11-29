@@ -1,8 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The Storm Twins are vector art (boss-vector-twins.ts, boss-vector-twins-rig.ts),
 // like Tidewyrm (vector-tide.spec.ts): one atlas per phase holds both twins'

@@ -8,10 +8,6 @@ import {
   startPractice,
 } from "./helpers";
 import { LARGE_IPAD_PIXEL_BUDGET } from "../../apps/client/src/render-budget";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 const iphone = {
   viewport: { width: 844, height: 390 },

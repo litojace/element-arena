@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hubMenu, openHub, openPlaza, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The iOS app runs full screen on iPads too (docs/ios-app.md), always
 // landscape. iPadOS's web view says it is a Mac with five touch points, as

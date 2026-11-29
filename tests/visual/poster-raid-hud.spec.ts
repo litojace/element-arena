@@ -1,9 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createRoom, openHub, openPlayPanel, pushUntilBattle } from "./helpers";
-import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
-
-onPlayersLook();
 
 // A raid's and a Spire floor's HUD in Poster: the clock under the gear is
 // bare digits (cream Anton with an ink stroke, no pill), as the Plaza's

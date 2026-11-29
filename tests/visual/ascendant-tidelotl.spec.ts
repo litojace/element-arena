@@ -6,10 +6,6 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Ascendant Tidelotl (the Spire's twentieth floor, Tidewyrm's id) in the
 // real raid scene: its own pair of atlases, painted once (abyssal skin with

@@ -7,10 +7,6 @@ import {
   pickRoomMode,
   createRoom,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * The target button on phones (touch-controls.ts, mobile-input.ts): at the

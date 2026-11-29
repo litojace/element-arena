@@ -5,10 +5,6 @@ import {
   pushUntilBattle,
   startPractice,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // A large iPad (long side 1180 pt or more, 4 GB or more) draws the hub's
 // scenes and battles at its screen's 2x, as a desktop does; iPhones and

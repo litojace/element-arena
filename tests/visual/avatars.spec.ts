@@ -8,10 +8,6 @@ import {
   snap,
 } from "./helpers";
 import { layoutProblems } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Avatars (docs/hidden-picks.md, "Avatars"): who a player is, wherever they
 // are. The player card's Avatar tab picks one of the library's 52 (saved at
