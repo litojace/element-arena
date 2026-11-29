@@ -4,8 +4,8 @@
  * state, and where each drawn piece goes on screen this frame
  * (`twinPlacements`). boss-vector-twins-rig.ts draws the pieces once into an
  * atlas and moves images to these placements; the briefing diagram draws the
- * same placements onto a canvas. Ported from the approved demo rig
- * (demos/boss-faces/src/twins-rig.js).
+ * same placements onto a canvas. Ported from the approved demo rig (the
+ * demos/boss-faces pages, removed 29 Nov 2026).
  *
  * A twin's bell is its head: the face is built on the bell by the shared
  * construction (boss-vector-face.ts; docs/boss-face-drawing.md). There is no
