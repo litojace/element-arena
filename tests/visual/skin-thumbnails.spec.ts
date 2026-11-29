@@ -200,9 +200,11 @@ for (const dpr of [2, 3])
       const lookShot = await page.screenshot({ clip: lookTile });
       expect(sharpness(lookShot) / sharpness(inlineShot)).toBeGreaterThan(0.97);
       expect(blockDiff(inlineShot, lookShot)).toBeLessThan(24);
-      // As sharp as the SVGs (1.5× bitmaps measured within 1% at 2× and 3×;
-      // bitmaps at their shown size were 2–4% softer), and the same picture.
-      expect(sharpness(bitmapShot) / sharpness(svgShot)).toBeGreaterThan(0.98);
+      // As sharp as the SVGs, and the same picture. In Poster (29 Nov 2026)
+      // 1.5× bitmaps measured 1.004 and 0.998 of the SVGs here at 2× and 3×,
+      // and 0.977 on CI's software renderer; bitmaps at their shown size
+      // (1×) measured 0.967 and 0.970 here, which this still fails.
+      expect(sharpness(bitmapShot) / sharpness(svgShot)).toBeGreaterThan(0.972);
       expect(differing(svgShot, bitmapShot, dpr - 1)).toBeLessThan(0.0012);
 
       // Built again (another tab and back), the screen takes the bitmaps at
