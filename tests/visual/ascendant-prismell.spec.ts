@@ -7,6 +7,10 @@ import {
   snap,
 } from "./helpers";
 import { ASCENDANT_PRISMELL as A } from "../../packages/shared/src/raid";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Ascendant Prismell (the Spire's fiftieth floor, Prismatail's id) in the
 // real raid scene, on phones first: its two new attacks must be readable

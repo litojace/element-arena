@@ -1,4 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Inkpurr (Gloomshade's look) is drawn by boss-inkpurr-rig.ts: every piece is
 // painted once into one atlas when the scene is created, then posed every

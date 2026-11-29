@@ -6,6 +6,10 @@ import {
   snap,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Cragmuff's attacks in the real raid scene use the vector boss demo's
 // effects (grumble-attack-fx.ts), not the shared rings and spell flipbook:
