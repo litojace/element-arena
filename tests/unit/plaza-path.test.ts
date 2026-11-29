@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  PLAZA,
   PLAZA_FOUNTAIN,
   PLAZA_HOUSES,
   PLAZA_POND,
@@ -95,6 +96,58 @@ describe("Plaza: a click finds its way", () => {
     expect(Math.hypot(end.x - PLAZA_POND.x, end.y - PLAZA_POND.y)).toBeLessThan(
       PLAZA_POND.rx + 40,
     );
+  });
+
+  // Found by walking thousands of random clicks (29 Nov): each of these
+  // showed the red "no way" cross, or stuck against a prop's edge.
+  const found: [string, P, P][] = [
+    // Both in one grid cell whose centre is in a prop: the search found no
+    // cells to walk through.
+    ["a step away, by a prop", { x: 2145, y: 330 }, { x: 2149, y: 325 }],
+    [
+      "into the next cell, by a prop",
+      { x: 1651.9, y: 1487.6 },
+      { x: 1665.9, y: 1493.9 },
+    ],
+    // The nearest free cell to the start was a lone one between two props,
+    // joined to nothing: every click from there found no way.
+    ["from beside a lone free cell", { x: 1567, y: 1217 }, { x: 2573, y: 405 }],
+    // The tightened corner cut through the edge of a prop whose cell's
+    // centre was clear.
+    ["past a prop's edge", { x: 1723, y: 1549 }, { x: 2412, y: 990 }],
+  ];
+  for (const [name, from, to] of found)
+    it(`gets there ${name}`, () => {
+      expect(standable(from.x, from.y), "start").toBe(true);
+      expect(standable(to.x, to.y), "goal").toBe(true);
+      expect(plazaPath(from, to).length).toBeGreaterThan(0);
+      expect(walk(from, to, true).left).toBeLessThan(12);
+    });
+
+  it("gets there from anywhere you stand to anywhere you click", () => {
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const spot = (): P => {
+      for (;;) {
+        const p = { x: rnd() * PLAZA.width, y: rnd() * PLAZA.height };
+        if (standable(p.x, p.y)) return p;
+      }
+    };
+    const missed: string[] = [];
+    for (let i = 0; i < 300; i++) {
+      const from = spot(),
+        to =
+          i % 3
+            ? spot()
+            : {
+                x: from.x + (rnd() - 0.5) * 40,
+                y: from.y + (rnd() - 0.5) * 40,
+              };
+      if (!standable(to.x, to.y)) continue;
+      const left = walk(from, to, true, 60).left;
+      if (left > 12) missed.push(JSON.stringify({ from, to, left }));
+    }
+    expect(missed).toEqual([]);
   });
 
   it("is quick enough for a click", () => {
