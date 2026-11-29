@@ -613,12 +613,10 @@ body::before {
 }
 
 /* ---------- Hero gallery: the game's loading paintings in turn ----------
-   (owner, 29 Nov). Every painting fills the frame; the one on show fades
-   in over the last and drifts slowly closer. The gallery's paintings are
-   cut around their fighters (tools/make-images.py, GALLERY), so they sit
-   in the middle of every frame shape; a raid boss, taller than the frame,
-   is shown from the height of its face (--y on the slide). The first
-   keeps its own framing above. */
+   (owner, 29 Nov). The one on show fades in over the last and drifts a
+   little closer. The first keeps its own framing above; the others fill
+   the frame, scaled just enough to cover it, never more (owner: "zoom in
+   just enough to fill the frame", no blur at the sides). */
 .hero-slide {
   position: absolute;
   inset: 0;
@@ -635,16 +633,11 @@ body::before {
   opacity: 1;
   transition: none;
 }
+/* Each fills the frame, scaled just enough to cover it (the frame is
+   wider than a painting, so its whole width shows); --y is how far down
+   the painting the frame sits. */
 .hero-art .hero-slide:not(.hero-slide-first) img {
   object-position: 50% var(--y, 50%);
-}
-/* A fighter near the top right (the free-for-alls): shown from a little
-   higher where the stickers sit in that corner (phones), so they never
-   cover a face. Wide screens put the stickers on the top left. */
-@media (max-width: 899px), (max-height: 500px) {
-  .hero-art .hero-slide[data-high] img {
-    object-position: 50% 28%;
-  }
 }
 :root:not([data-motion="paused"]) .hero-slide.is-on img,
 :root:not([data-motion="paused"]) .hero-slide.was-on img {
@@ -658,7 +651,7 @@ body::before {
     transform: scale(1);
   }
   to {
-    transform: scale(1.07);
+    transform: scale(1.04);
   }
 }
 /* Without the script there is one painting and nothing to step through. */

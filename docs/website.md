@@ -397,8 +397,7 @@ from the build machine, so this is from what they are known to do):
   under it, on phones and desktops alike; no word covers a creature.
 - The hero's gallery (owner, 29 Nov: "the loading paintings are lovely",
   then "there are more paintings"): after the hero painting, the game's
-  loading paintings and the seven raid bosses' splash paintings take turns
-  in the same frame (14 more, a fighters' scene then a boss), one every 6.5 s while the hero is on screen, the tab in view
+  other 12 loading paintings take turns in the same frame, one every 6.5 s while the hero is on screen, the tab in view
   and motion on; each fades in and drifts slowly closer. Previous and next
   buttons (and a sideways swipe) step at once; the pause switch at its
   bottom left stops it. A painting downloads only just before its turn
@@ -464,19 +463,11 @@ which skips the larger widths without it). The master is not in the repo
 (about 10 MB). Held upright, the hero's `sizes` asks for about 1.1 screen
 heights, so a phone picks a copy wide enough for the crop.
 
-The gallery's paintings (`img/gallery/`) are cut by `make-images.py`
-(`GALLERY`; `make-images.py gallery` remakes only them) so their fighters
-sit in the middle of the frame (owner, 29 Nov): each is cut to 1.8:1, the
-frame's tallest shape, around the fighters' middle, and a group standing
-off to one side is brought nearer the middle by cutting up to a fifth of
-the width. The calm paintings whose pair stands far to the left (aurora,
-moonlit ruins, sky harbour, vanguard hill, picnic) would need a 2x zoom or
-more, and go soft, so they are left out. The free-for-alls with a fighter
-near the top right are shown from a little higher on phones
-(`data-high`), where the stickers sit in that corner. The raid bosses' splash
-paintings (`boss-<id>`, from `raid-splash/<id>.webp`) are cut the same
-way; a boss is taller than the frame, so each slide carries the height of
-its face (`style="--y: …"`, the vertical object-position).
+The gallery's paintings (`img/gallery/`, `make-images.py gallery`) are
+the game's loading paintings, whole and uncut; the page scales each just
+enough to fill the hero frame (owner, 29 Nov: no zooming in to the
+fighters, no blur at the sides), so a painting's whole width shows and its
+fighters stand where they were painted.
 
 ## Preview locally
 
