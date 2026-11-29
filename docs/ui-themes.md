@@ -222,7 +222,10 @@ game was yellow):
     the clock, the fishing count), the top bar's chat and gear, the ‹ ›
     beside the Lobby fighter and on the Fighters stage, and a raid's or a
     Spire floor's clock under the gear (cream Anton digits with the ink
-    stroke, no pill). Beside the boss's name, its phase (or the floor's
+    stroke, no pill), the front door's MENU (its gear and word, on the
+    title and sign-in screens; the tools it opens stay on their ink
+    panel), and the room's chat in a match and over a whole-screen sheet
+    (a raid's briefing and results, a round's break). Beside the boss's name, its phase (or the floor's
     wave) is a square ink label with cream words, never under 11 px.
   - **On a scene that is always light, ink:** the Lobby's stage is always
     its element colour, and every element colour is light, where cream
@@ -239,7 +242,8 @@ game was yellow):
     44 px (with `phone-fit.css`'s reach on a phone) and nothing beside it
     moves.
   - **Blocks stay** for what is not an icon on a scene: menus, panels and
-    dialogs (ink blocks), the touch controls in a fight, currency (the coin
+    dialogs (ink blocks; the gear and Close on a panel's masthead, as the
+    chat drawer's, are the panel's own blocks), the touch controls in a fight, currency (the coin
     pill), counters and cards, and calls to action (PLAY, Buy). An icon
     beside its word on a stage on a desktop (Entrance, Victory) is a text
     button, and stays a block.
