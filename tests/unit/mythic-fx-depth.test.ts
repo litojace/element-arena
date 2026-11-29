@@ -6,6 +6,7 @@ import {
 } from "../../apps/client/src/skins/skin-fx";
 import { SKIN_ART } from "../../apps/client/src/skins/skin-art";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
+import { MENU_GROUND_FLAT } from "../../apps/client/src/ground";
 
 function graphics() {
   const paths: { x: number; y: number }[][] = [];
@@ -29,9 +30,9 @@ function graphics() {
 for (const [skin, flat] of [
   ["tidefin-moontide", undefined],
   ["cindrake-sunforged", undefined],
-  // The menus' floor, flatter than the court (GROUND_FLAT, ground.ts).
-  ["tidefin-moontide", 18 / 48],
-  ["cindrake-sunforged", 18 / 48],
+  // The menus' floor, flatter than the court (MENU_GROUND_FLAT, ground.ts).
+  ["tidefin-moontide", MENU_GROUND_FLAT],
+  ["cindrake-sunforged", MENU_GROUND_FLAT],
 ] as const) {
   it(`${skin} puts each ring's far arc and rising particles behind the fighter (flat ${flat ?? "arena"})`, () => {
     const front = graphics(),

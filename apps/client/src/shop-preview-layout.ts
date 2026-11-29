@@ -1,4 +1,4 @@
-import { GROUND_FLAT } from "./ground";
+import { MENU_GROUND_FLAT } from "./ground";
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { auraScale } from "./aura-size";
 /** Shared framing for the static loading art and the battle rig. */
@@ -107,7 +107,7 @@ export function previewViewBox(
 // The aura's size is set in one place for the whole game (aura-size.ts).
 export { AURA_ART_SCALE, battleAuraScale } from "./aura-size";
 /**
- * Auras lie on the same plane as the shadow (GROUND_FLAT), sized to the
+ * Auras lie on the same plane as the shadow (MENU_GROUND_FLAT), sized to the
  * fighter as in the Lobby (AURA_ART_SCALE), and the whole projected aura
  * stays inside the frame.
  */
@@ -117,7 +117,7 @@ export function previewAuraScale(
     y: number;
     scale: number;
   },
-  flat: number = GROUND_FLAT,
+  flat: number = MENU_GROUND_FLAT,
 ) {
   const feet = frame.y + WORLD_ART.fighterFeet * frame.scale;
   return Math.min(

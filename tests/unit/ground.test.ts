@@ -5,11 +5,15 @@ import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { creatureSvg } from "../../apps/client/src/creature-design";
 import { menuShadow } from "../../apps/client/src/fighter-art";
 import {
+  BATTLE_GROUND_FLAT,
   FOOTPRINT,
-  GROUND_FLAT,
+  MENU_GROUND_FLAT,
+  MENU_GROUND_WIDE,
   footprint,
   footprintScale,
   groundDrop,
+  menuFootprint,
+  menuFootprintScale,
 } from "../../apps/client/src/ground";
 import { PLAZA_AURA_FLAT } from "../../apps/client/src/plaza/plaza-cosmetics";
 
@@ -17,26 +21,42 @@ import { PLAZA_AURA_FLAT } from "../../apps/client/src/plaza/plaza-cosmetics";
  * One ground rule for every view (ground.ts; owner, 27 and 28 Nov 2026): a
  * champion's shadow and aura are one ellipse under its body, the same shape
  * for every champion, floaters included, sized by its footprint and placed
- * at its ground point; and every view uses the battle's flatness, from one
- * constant, so it is changed in one place.
+ * at its ground point. Its shape comes from two sets of numbers in
+ * ground.ts: the battle's (PvP, raids, the Spire, and the Plaza, also seen
+ * from above) and a flatter one for the menus' stages (owner, 29 Nov 2026:
+ * "option A, 0.2, the same for the Lobby, Shop and Wardrobe; keep PvP and
+ * the Plaza at 0.375").
  */
 const SRC = join(__dirname, "../../apps/client/src");
 const read = (file: string) => readFileSync(join(SRC, file), "utf8");
 
 describe("the ground a champion stands on", () => {
-  it("is the battle's shape: 48 wide to 18 high", () => {
-    expect(GROUND_FLAT).toBe(18 / 48);
+  it("is the battle's shape in battle and the Plaza (48 wide to 18 high), 0.2 on the menus", () => {
+    expect(BATTLE_GROUND_FLAT).toBe(18 / 48);
+    expect(MENU_GROUND_FLAT).toBe(0.2);
+    expect(MENU_GROUND_WIDE).toBeGreaterThan(0);
+    expect(MENU_GROUND_WIDE).toBeLessThanOrEqual(1);
+    for (const id of FIGHTER_IDS) {
+      expect(menuFootprint(id)).toBeCloseTo(
+        footprint(id) * MENU_GROUND_WIDE,
+        9,
+      );
+      expect(menuFootprintScale(id)).toBeCloseTo(
+        footprintScale(id) * MENU_GROUND_WIDE,
+        9,
+      );
+    }
   });
   it("is the same shape for every champion, floaters and standers alike", () => {
     const shapes = new Set(
       FIGHTER_IDS.map((id) => {
         const s = menuShadow(id);
         expect(s.cx).toBe(100);
-        expect(s.rx).toBe(footprint(id));
+        expect(s.rx).toBe(menuFootprint(id));
         return (s.ry / s.rx).toFixed(6);
       }),
     );
-    expect([...shapes]).toEqual([GROUND_FLAT.toFixed(6)]);
+    expect([...shapes]).toEqual([MENU_GROUND_FLAT.toFixed(6)]);
   });
   it("is the menu art's own shadow too (cards, VS screen, results, the runner)", () => {
     for (const id of FIGHTER_IDS)
@@ -47,8 +67,8 @@ describe("the ground a champion stands on", () => {
         );
         expect(m, `${id} ${dir}`).not.toBeNull();
         const [, , cy, rx, ry] = m!.map(Number);
-        expect(ry / rx).toBeCloseTo(GROUND_FLAT, 6);
-        expect(rx).toBe(footprint(id));
+        expect(ry / rx).toBeCloseTo(MENU_GROUND_FLAT, 6);
+        expect(rx).toBeCloseTo(menuFootprint(id), 6);
         expect(cy).toBeCloseTo(menuShadow(id).cy, 6);
       }
   });
@@ -66,49 +86,56 @@ describe("the ground a champion stands on", () => {
       expect(footprintScale(id)).toBeLessThanOrEqual(1.25);
     }
   });
-  it("has one flatness in the Plaza and battle, and the Shop's own shadow is the champion's ellipse", () => {
-    expect(PLAZA_AURA_FLAT).toBe(GROUND_FLAT);
+  it("has the battle's flatness in the Plaza, and the Shop's own shadow is the champion's ellipse", () => {
+    expect(PLAZA_AURA_FLAT).toBe(BATTLE_GROUND_FLAT);
     const preview = read("shop-preview.ts");
     const floor = preview.slice(
       preview.indexOf("paintFloor() {"),
       preview.indexOf("update(_time"),
     );
-    expect(floor).toContain("footprint(champion)");
-    expect(floor).toContain("width * GROUND_FLAT");
+    expect(floor).toContain("menuFootprint(champion)");
+    expect(floor).toContain("width * MENU_GROUND_FLAT");
   });
   it("is read from ground.ts by every view, never from a champion's name or a number of its own", () => {
     const views = [
-      "main.ts",
       "shop-preview.ts",
       "shop-preview-layout.ts",
       "fighter-art.ts",
       "creature-design.ts",
       "cosmetic-fx-preview.ts",
-      "plaza/plaza-scene.ts",
-      "plaza/plaza-cosmetics.ts",
     ];
     for (const file of views) {
       const src = read(file);
-      expect(src, file).toContain("GROUND_FLAT");
-      // No view keeps a flatness of its own for a champion's ground.
+      // The menus' stages: the menus' ground, never the battle's.
+      expect(src, file).toContain("MENU_GROUND_FLAT");
+      expect(src, file).not.toContain("BATTLE_GROUND_FLAT");
+      // No view keeps a flatness or a width of its own for a champion's ground.
       expect(src, file).not.toMatch(/\b18 \/ 48\b|\b26 \/ 128\b/);
-      expect(src, file).not.toMatch(
-        /MENU_GROUND_FLAT|SHOP_GROUND_FLAT|SHADOW_FLAT/,
-      );
+      expect(src, file).not.toMatch(/SHOP_GROUND_FLAT|SHADOW_FLAT/);
+      expect(src, file).not.toMatch(/\bfootprint(Scale)?\(/);
     }
     const preview = read("shop-preview.ts");
-    expect(preview).toContain("flat = GROUND_FLAT");
+    expect(preview).toContain("flat = MENU_GROUND_FLAT");
+    expect(preview).toContain("menuFootprintScale(champion)");
     expect(preview).not.toMatch(/flat = shadow\.ry \/ shadow\.rx/);
     expect(preview).toContain("groundDrop(champion)");
     const battle = read("main.ts");
     expect(battle).toContain("groundDrop(p.character)");
     expect(battle).toContain("footprintScale(p.character)");
-    expect(battle).toContain("48 * GROUND_FLAT");
+    // Battle (PvP, raids, the Spire) keeps the court's shape and size.
+    expect(battle).toContain("48 * BATTLE_GROUND_FLAT");
+    expect(battle).not.toMatch(/MENU_GROUND|menuFootprint/);
+    expect(battle).not.toMatch(/\b18 \/ 48\b/);
+    // The Plaza, seen from above like the court: the battle's ground.
     const plaza = read("plaza/plaza-scene.ts");
     expect(plaza).toContain("plazaGround(b.character)");
-    expect(plaza).toContain("24 * GROUND_FLAT");
+    expect(plaza).toContain("24 * BATTLE_GROUND_FLAT");
     const worn = read("plaza/plaza-cosmetics.ts");
     expect(worn).toContain("plazaGround(b.character)");
+    expect(worn).toContain("PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT");
+    expect(worn).toContain("footprintScale(known)");
+    for (const src of [plaza, worn])
+      expect(src).not.toMatch(/MENU_GROUND|menuFootprint|\b18 \/ 48\b/);
     // The menu art's shadow has no floater branch.
     const art = read("fighter-art.ts");
     const shadow = art.slice(
