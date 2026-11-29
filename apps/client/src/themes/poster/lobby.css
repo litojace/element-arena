@@ -265,23 +265,35 @@
   box-shadow: none;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot {
-  background: transparent;
-  border: 3px solid var(--ink);
-  border-radius: 4px;
-  transform: rotate(-4deg);
-  color: var(--ink);
+  /* An open seat: a bare plus and word on the stage, no card
+     (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: "do the INVITE
+     tiles"). The tilted card covered the fighter's big name and read as a
+     second panel. In ink, not the scene icons' cream: the stage is always
+     its element colour, and every one is light, where cream reads at
+     1.0-2.4:1 and ink at 5.2:1 or more (poster-contrast.spec). The box
+     stays, a 44 px target where it was; under a finger the seat's dashed
+     outline shows where the friend will stand. */
+  border: 0;
+  border-radius: 0;
+  background: none;
   box-shadow: none;
-  /* Solid, so a seat that reaches the slab still reads as one card. */
-  background: color-mix(in srgb, var(--fighter, var(--gold)) 65%, #fff);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-slot small {
-  font: 800 calc(11px * var(--text-scale, 1)) / 1 var(--font-body);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-slot:is(:hover, :focus-visible) {
+  outline: 3px dashed var(--ink);
+  outline-offset: -3px;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot span {
-  color: var(--ink);
+  color: inherit;
+  font: 800 clamp(32px, calc(var(--seat) * 0.46), 46px) / 0.8 var(--font-body);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-slot small {
+  color: inherit;
+  font: 400
+    calc(clamp(11px, calc(var(--seat) * 0.16), 15px) * var(--text-scale, 1)) /
+    1.1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 /* A seat too small for its word shows the plus alone: on the shortest
    phones (844 x 280, 568 x 320) the seat is 44 px, "INVITE" is 40 px of ink

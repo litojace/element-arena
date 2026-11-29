@@ -224,6 +224,12 @@ game was yellow):
     Spire floor's clock under the gear (cream Anton digits with the ink
     stroke, no pill). Beside the boss's name, its phase (or the floor's
     wave) is a square ink label with cream words, never under 11 px.
+  - **On a scene that is always light, ink:** the Lobby's stage is always
+    its element colour, and every element colour is light, where cream
+    words read at 1.0–2.4:1 (`poster-contrast.spec.ts` doesn't count the
+    outline). So the Lobby's invite seats are a bare plus and word in ink,
+    no card, no outline (5.2:1 or more); under a finger the seat's dashed
+    outline shows (owner, 29 Nov: "do the INVITE tiles").
   - **One recipe** (`tokens.css`): `--bare-ink` (cream), `--bare-hot`
     (gold), `--bare-icon-edge` (the outline, a `filter` for an icon),
     `--bare-word-edge` (the same as a `text-shadow` for words) and
