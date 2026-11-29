@@ -135,9 +135,11 @@ for (const size of SIZES)
     await expect(toast).toContainText(
       "Update: the server restarts in about 5\u00a0min. Finish your match, then update.",
     );
-    // Measured once it has risen into place (its 20 px slide up).
-    await page.waitForTimeout(500);
-    expect(await toastFits(page)).toEqual({ inside: true, clipped: false });
+    // Measured once it has risen into place (its 20 px slide up, slow on
+    // CI's renderer: a fixed 0.5 s still caught it mid-slide there).
+    await expect
+      .poll(() => toastFits(page))
+      .toEqual({ inside: true, clipped: false });
     if (
       !(await page.evaluate(() =>
         document.body.classList.contains("touch-mode"),
@@ -145,11 +147,13 @@ for (const size of SIZES)
     ) {
       // In the footer row, clear of the skills, with the row's notes
       // stepped aside: lower it cut through the keyboard hints' line.
-      expect(await toastClear(page)).toEqual({
-        inFooter: true,
-        skills: false,
-        notes: [],
-      });
+      await expect
+        .poll(() => toastClear(page))
+        .toEqual({
+          inFooter: true,
+          skills: false,
+          notes: [],
+        });
     }
     await snap(page, info, `server-update-countdown-${size.name}`);
     if (
@@ -173,8 +177,9 @@ for (const size of SIZES)
     await expect(toast).toContainText(
       "The server restarted for the update before your match ended.",
     );
-    await page.waitForTimeout(500);
-    expect(await toastFits(page)).toEqual({ inside: true, clipped: false });
+    await expect
+      .poll(() => toastFits(page))
+      .toEqual({ inside: true, clipped: false });
     await snap(page, info, `server-update-closing-${size.name}`);
     expect(errors).toEqual([]);
   });
