@@ -612,20 +612,42 @@ test("at a frame every 0.5 s the fight keeps to real time", async ({
   // time, as the frame left it. Read when the test looked instead, the clock
   // was up to a frame behind plus however late CI drew that frame (failed
   // on CI by 0.2-0.3 s with the game on time, #398 and #402).
-  await page.waitForTimeout(3000);
-  const logged: { at: number; t: number }[] = await page.evaluate(
-    () => (window as any).__fightFrames,
-  );
   // The frames the Plaza stepped (its clock moved): a frame it skipped (its
   // frame cap, a busy machine) leaves the clock where it was, and the next
   // step makes up that time.
-  const frames = logged.filter((f, i) => i === 0 || f.t !== logged[i - 1].t);
-  expect(frames.length, "the fight was on when frames slowed").toBeGreaterThan(
-    1,
-  );
+  type Frame = { at: number; t: number };
+  const stepped = (logged: Frame[]) =>
+    logged.filter((f, i) => i === 0 || f.t !== logged[i - 1].t);
   // Each step moves the clock by the real time since the last one (moveDt),
   // up to 1 s: a gap longer than that (a busy machine; frames 1.1-1.6 s apart
   // were seen locally) gives 1 s, on purpose.
+  const realOf = (frames: Frame[]) => {
+    let real = 0;
+    for (let i = 1; i < frames.length; i++)
+      real += Math.min(1, frames[i].at - frames[i - 1].at);
+    return real;
+  };
+  // Watch until the stepped frames cover 1.5 s, or the fight is over (left
+  // slack, the fish swims off at about 1.9 s of its clock). A fixed 3 s was
+  // too short on a starved CI runner, which stepped only two frames in it
+  // (judged on 1 s and 0.88 s, 29 Nov, #769).
+  let frames: Frame[] = [];
+  await expect
+    .poll(
+      async () => {
+        const seen = await page.evaluate(() => {
+          const w = window as any;
+          return { log: w.__fightFrames, on: !!w.__plaza?.fishingMode?.fight };
+        });
+        frames = stepped(seen.log);
+        return realOf(frames) >= 1.5 || !seen.on;
+      },
+      { timeout: 30_000, intervals: [250] },
+    )
+    .toBe(true);
+  expect(frames.length, "the fight was on when frames slowed").toBeGreaterThan(
+    1,
+  );
   let real = 0,
     clock = 0;
   for (let i = 1; i < frames.length; i++) {
