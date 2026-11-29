@@ -13,6 +13,7 @@ const canvas = (page: import("@playwright/test").Page) =>
   });
 
 test("Auto switches a slow device to Low and remembers it", async ({ browser }) => {
+  test.setTimeout(150_000);
   // This machine draws on the CPU at a few frames a second: a slow device.
   const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
   try {
@@ -37,7 +38,37 @@ test("Auto switches a slow device to Low and remembers it", async ({ browser }) 
       };
       requestAnimationFrame(burn);
     });
-    await expect(host).toHaveAttribute("data-graphics", "low", { timeout: 30_000 });
+    // Two steps, each about 12 s of slow frames (graphics-quality.ts): first
+    // back to 1.5x (where the Plaza is drawn sharper), then Low. On CI's
+    // renderer the two together ran past 30 s.
+    try {
+      await expect(host).toHaveAttribute("data-graphics", "low", { timeout: 60_000 });
+    } catch (e) {
+      console.log(
+        "AUTO_DIAG",
+        JSON.stringify(
+          await page.evaluate(() => ({
+            storage: Object.fromEntries(
+              Object.keys(localStorage)
+                .filter((k) => k.startsWith("ea-"))
+                .map((k) => [k, localStorage.getItem(k)]),
+            ),
+            covers: [
+              "dialog[open]",
+              ".home-drawer:not([hidden])",
+              ".plaza-layer .pz-album:not([hidden])",
+              ".plaza-layer > .ui-panel-host:not([data-ui-leaving])",
+            ].filter((sel) => document.querySelector(sel)),
+            hidden: document.hidden,
+            canvas: (() => {
+              const c = document.querySelector(".plaza-layer #pz-cv") as HTMLCanvasElement;
+              return [c.width, c.height, c.clientWidth, c.clientHeight];
+            })(),
+          })),
+        ),
+      );
+      throw e;
+    }
     await page.evaluate(() => ((window as any).__busy = false));
     expect(await page.evaluate(() => localStorage.getItem("ea-graphics-auto"))).toBe("low");
     // It says where and how slow (Settings, the frame-rate read-out).
