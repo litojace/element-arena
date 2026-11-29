@@ -6,10 +6,6 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // LomDom's own Astrabun vanished mid-raid on an iPhone Home Screen app
 // (22 Nov 2026): nameplate, ring and shadow drawn, body not, after the page

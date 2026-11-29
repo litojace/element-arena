@@ -5,10 +5,6 @@ import {
   pushUntilBattle,
   startPractice,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 for (const mobile of [false, true])
   test(`${mobile ? "installed iPhone" : "Retina desktop"} smooths battle fighters`, async ({

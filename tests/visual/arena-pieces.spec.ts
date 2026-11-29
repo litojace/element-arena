@@ -6,10 +6,6 @@ import {
   snap,
   createRoom,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Gloomshade's Lantern Yard and the Storm Twins' conductor ring draw their
 // pieces as images from one atlas each (raid-piece-stage.ts): lantern posts,

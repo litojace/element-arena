@@ -1,12 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { box, openLobby, skipTour } from "./helpers";
-import { onPlayersLook } from "./players-look";
 
 // Every notification indicator in the Plaza's shape (owner, 28 Nov 2026):
 // themes/poster/badges.css. Counts and dots are red squares with an ink
 // edge and a hard shadow; news is a violet square with a white ✦.
-onPlayersLook();
-
 /** Shows every kind on the Lobby (the fake server has nothing waiting). */
 const showAll = (page: Page) =>
   page.evaluate(() => {

@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { openHub, settle, skipTour } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-onPlayersLook();
 
 // A raid boss's line (its blurb, up to 225 letters) sat on the boss page's
 // masthead beside All bosses, cut to one line with "…" on a desktop. It is

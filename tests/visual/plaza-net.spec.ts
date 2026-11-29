@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /*
  * The Plaza over a phone's network (plaza-net.ts): with 80 ms each way, the
@@ -130,7 +126,11 @@ test("the ball you run into moves at once, ahead of you, on an 80 ms network", a
     // Never into the ball's middle: at most one of your frame's steps
     // inside its edge (40 px), however long a frame is (before: 0–2 px).
     expect(r.gap, all).toBeGreaterThan(40 - r.step - 1);
-    expect(r.gap, all).toBeGreaterThan(15);
+    // And well clear of its middle at any frame rate a phone plays at (down
+    // to 5 fps: a step of 48 px at 240 px/s). A starved CI runner draws a
+    // frame a second (steps of 110-280 px, 29 Nov, #769): you then land
+    // anywhere in one step, and only the check above can hold.
+    if (r.step <= 48) expect(r.gap, all).toBeGreaterThan(15);
   }
   expect(errors).toEqual([]);
 });

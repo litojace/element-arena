@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, skipTour, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Short dialogs are as wide as what they hold (themes/poster/dialogs.css,
 // audit W01–W04, owner 27 Nov: "Invite a friend" spanned a phone held

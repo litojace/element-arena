@@ -12,10 +12,6 @@ import {
   EMBERWING as E,
 } from "../../packages/shared/src/raid";
 import { SHELTER_MARK } from "../../apps/client/src/ascendant-lumiwick-art";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Ascendant Lumiwick (the Spire's sixtieth floor, Emberwing's id) in the
 // real raid scene, on phones first: its two new attacks must be readable

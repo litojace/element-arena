@@ -1,10 +1,6 @@
 import { expect, test, type Page, type Locator } from "@playwright/test";
 import { askReducedMotion, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Poster's title screen (owner, 27 Nov 2026): one compact MENU keeps the four tools, and the cover's sunburst turns once in 100 s. That turn is the

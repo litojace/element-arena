@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { openHub } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // iPhone and iPad Safari lift the page to show the field the on-screen
 // keyboard is for, and often leave it lifted when the keyboard closes: the

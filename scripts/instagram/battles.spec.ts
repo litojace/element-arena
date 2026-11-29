@@ -16,15 +16,13 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
 import {
   createRoom,
+  lookShown,
   openHub,
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
-import { lookShown, onPlayersLook } from "../../tests/visual/players-look";
 import { setInsets } from "../../tests/visual/ui-measure";
 import { SCENES, TICKS, stage, step } from "../site-clips/scenes";
-
-onPlayersLook();
 
 const OUT = "instagram-clips/battles";
 /** An iPhone Pro Max held sideways: its safe areas (points). */

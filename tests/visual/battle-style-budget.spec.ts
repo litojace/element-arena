@@ -1,7 +1,12 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
-import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
-import { lookAsked, lookShown, playersLook } from "./players-look";
+import {
+  createRoom,
+  lookShown,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+} from "./helpers";
 
 /**
  * How much of the page the browser restyles while two players fight.
@@ -23,9 +28,9 @@ import { lookAsked, lookShown, playersLook } from "./players-look";
  * write that makes a new node each time (`textContent =`), or a rule that
  * widens what each change restyles, fails here.
  * Elements per second is printed, not judged: it follows the frame rate.
- * Measured in the look players have (players-look.ts), Poster since 27 Nov
- * 2026: median 4, p90 16, the largest 59 in three runs out of three, and the
- * same in the look underneath (VISUAL_UI=classic: 4, 16, 59 to 61).
+ * Measured in Poster, the look players have: median 4, p90 16, the largest
+ * 59 in three runs out of three (27 Nov 2026; the look the game had before
+ * gave 4, 16, 59 to 61).
  * STYLE_BUDGET_MEASURE=1 prints the numbers without judging.
  */
 const LIMITS = {
@@ -57,7 +62,6 @@ async function measureDuel(browser: Browser) {
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     });
-    await playersLook(page);
     const errors = await openHub(page);
     const look = await lookShown(page);
     await page.evaluate(async () => {
@@ -163,7 +167,7 @@ test("a duel restyles only the elements that change", async ({
   test.setTimeout(150_000);
   const r = await measureDuel(browser);
   console.log("STYLE_BUDGET", JSON.stringify({ ...r, errors: undefined }));
-  expect(r.look, "the look measured").toBe(lookAsked());
+  expect(r.look, "the look measured").toBe("poster");
   expect(r.recalcs, "style recalculations traced").toBeGreaterThan(20);
   if (MEASURE) return;
   expect(

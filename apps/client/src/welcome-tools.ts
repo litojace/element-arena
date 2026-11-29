@@ -3,8 +3,6 @@ import { menuIcon } from "./menu-icons";
 /** The front door's disclosure owns its listeners, including across rerenders. */
 export function welcomeTools(navClass: string, buttons: string): string {
   const nav = `<nav class="${navClass}" id="welcome-tools-actions" aria-label="Quick options">${buttons}</nav>`;
-  // The old look stays intact while its visual specs move to Poster.
-  if (document.documentElement.dataset.ui !== "poster") return nav;
   if (!customElements.get("welcome-tools")) {
     customElements.define(
       "welcome-tools",

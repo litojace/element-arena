@@ -1,6 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { openHub } from "./helpers";
-import { playersLook } from "./players-look";
 
 // The page around the court in the look players have
 // (themes/poster/battle-frame.css): ink, the frame square with an ink rim.
@@ -20,7 +19,6 @@ for (const touch of [false, true])
       hasTouch: touch,
     });
     try {
-      await playersLook(context);
       const page = await context.newPage();
       const errors = await openHub(page);
       const look = await page.evaluate((touch) => {

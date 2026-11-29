@@ -5,10 +5,6 @@ import {
   pushUntilBattle,
   startPractice,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // A 120 Hz phone: the battle draws about 60 frames a second (frame-cap.ts).
 // The browser here refreshes at 60 Hz, so a 120 Hz screen is faked: every

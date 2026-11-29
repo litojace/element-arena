@@ -2,8 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
 
 // Lighter menus on weak devices (ui/light-effects.css): at Low graphics the
-// hub has no backdrop blur and no decorative loops; with reduced motion the
-// loops stop; at High the look stays.
+// hub has no backdrop blur and no decorative loops. Poster has neither at
+// High graphics either.
 const PHONE = { width: 844, height: 390 };
 
 /** What still blurs, and which endless animations run, outside a battle. */
@@ -94,7 +94,9 @@ test("Low graphics: the hub has no blur and no decorative loops", async ({
     await page.waitForTimeout(800);
     expect((await effects(page)).blurred, "the Plaza").toEqual([]);
     // Choosing High in Settings brings the look back at once.
-    await page.evaluate(() => document.getElementById("home-settings")!.click());
+    await page.evaluate(() =>
+      document.getElementById("home-settings")!.click(),
+    );
     await page.click('#dialog [data-graphics="high"]');
     await expect(page.locator("html")).toHaveAttribute(
       "data-ui-effects",
@@ -106,12 +108,15 @@ test("Low graphics: the hub has no blur and no decorative loops", async ({
   }
 });
 
-test("High graphics keeps the glass and PLAY's glow; reduced motion stops the loops", async ({
+test("High graphics in Poster: nothing blurs and no decorative loop runs, with reduced motion too", async ({
   browser,
 }) => {
+  // The look underneath kept its glass and PLAY's endless glow at High; it
+  // was removed on 29 Nov 2026. Poster has neither (its PLAY glint is timed
+  // single sweeps, not a loop: tests/unit/glint.test.ts).
   test.setTimeout(120_000);
-  {
-    const { context, page, errors } = await phone(browser, "high");
+  for (const motion of ["no-preference", "reduce"] as const) {
+    const { context, page, errors } = await phone(browser, "high", motion);
     try {
       await expect(page.locator("html")).toHaveAttribute(
         "data-ui-effects",
@@ -119,20 +124,8 @@ test("High graphics keeps the glass and PLAY's glow; reduced motion stops the lo
       );
       await page.waitForTimeout(800);
       const e = await effects(page);
-      expect(e.blurred).toContain("nav#hub-scenes.hub-scenes");
-      expect(e.loops.some((l) => l.includes("lobby-play-glow"))).toBe(true);
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  }
-  {
-    const { context, page, errors } = await phone(browser, "high", "reduce");
-    try {
-      await page.waitForTimeout(800);
-      const e = await effects(page);
-      expect(e.blurred).toContain("nav#hub-scenes.hub-scenes");
-      expect(e.loops).toEqual([]);
+      expect(e.blurred, motion).toEqual([]);
+      expect(e.loops, motion).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

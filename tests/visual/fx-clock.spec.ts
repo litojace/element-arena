@@ -6,10 +6,6 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 test("Low expires cosmetic particles by elapsed time and shows a fresh burst after a hitch", async ({
   browser,

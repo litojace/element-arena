@@ -2,10 +2,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import { CHAMPION_QUIPS } from "../../apps/client/src/lobby-quips";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Tap your fighter in the Lobby (lobby-quips.ts): it moves and says a
 // random line in a bubble over its head.

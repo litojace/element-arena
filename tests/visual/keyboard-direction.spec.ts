@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { openHub, pushUntilBattle, openPlayPanel, startPractice } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Opposite directions held together: the key pressed last wins. Holding A
 // and then pressing D used to cancel to a standstill until A was released.

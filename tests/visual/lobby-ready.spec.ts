@@ -1,5 +1,4 @@
 import { expect, test, type Page } from "@playwright/test";
-import { onPlayersLook } from "./players-look";
 
 /**
  * Every Lobby panel is ready the moment the curtain lifts (owner, 28 Nov:
@@ -18,8 +17,6 @@ import { onPlayersLook } from "./players-look";
  * slowed 4× and at desktop, on a slow and a quick connection. What the PR
  * reports came from it.
  */
-onPlayersLook();
-
 const ACCOUNT = "11111111-1111-4111-8111-111111111111";
 /** A slow phone connection's round trip, for each API answer. */
 const API_DELAY_MS = 600;

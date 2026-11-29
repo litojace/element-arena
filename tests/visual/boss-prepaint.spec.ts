@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // While the player waits in a raid room, the boss's atlas is painted ahead
 // (boss-prepaint.ts), so the battle doesn't paint it behind the loading

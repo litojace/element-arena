@@ -17,9 +17,6 @@ test("Poster: a dialog's total rule is one line, its line names stay whole, the 
   });
   try {
     const page = await context.newPage();
-    await page.addInitScript(() => {
-      if (!location.search) history.replaceState(null, "", "/?ui=poster");
-    });
     const errors = await openHub(page);
     const look = await page.evaluate(() => {
       const host = document.createElement("div");

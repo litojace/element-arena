@@ -8,10 +8,6 @@ import {
   startPractice,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The chat opened over a match's results (owner, 27 Nov 2026, an iPhone
 // after a win against a bot): its tabs, field and Send floated on the
