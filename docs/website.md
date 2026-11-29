@@ -467,7 +467,8 @@ The gallery's paintings (`img/gallery/`, `make-images.py gallery`) are
 the game's loading paintings, whole and uncut; the page scales each just
 enough to fill the hero frame (owner, 29 Nov: no zooming in to the
 fighters, no blur at the sides), so a painting's whole width shows and its
-fighters stand where they were painted.
+fighters stand where they were painted. Each slide's `--y` (its vertical
+object-position) keeps its fighters' heads and feet in the frame.
 
 ## Preview locally
 
