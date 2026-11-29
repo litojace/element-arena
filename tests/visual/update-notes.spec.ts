@@ -8,10 +8,6 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // A deploy during a match (docs/server-updates.md): the game's toast says the
 // server restarts soon, and the update note says "Update after this match".

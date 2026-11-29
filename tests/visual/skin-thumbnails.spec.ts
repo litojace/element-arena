@@ -22,15 +22,44 @@ function sharpness(png: Buffer) {
     }
   return sum / (w * h);
 }
-/** Share of channel values more than `by` apart. */
-function differing(a: Buffer, b: Buffer, by = 24) {
-  const A = decodePng(a).data,
-    B = decodePng(b).data;
-  let n = 0;
-  for (let i = 0; i < A.length; i++) if (Math.abs(A[i] - B[i]) > by) n++;
-  return n / A.length;
+/**
+ * Share of channel values more than `by` apart from every value within
+ * `reach` device pixels of the same place in the other picture, the larger
+ * of the two ways round. Blind to the small shift of thin, dark outlines
+ * between an SVG drawn in place and a bitmap of it scaled down (up to about
+ * half a CSS pixel: one device pixel at 2×, two at 3×). Compared value by
+ * value instead, 0.66% of Poster's grid differed by more than 24 at 2×
+ * (0.10% in the look the game had before; 29 Nov 2026). Not blind to a
+ * missing or recoloured part: a 15 px square blanked on one figure gave
+ * 0.18% here, against 0.06% for the real pictures.
+ */
+function differing(a: Buffer, b: Buffer, reach: number, by = 24) {
+  const A = decodePng(a),
+    B = decodePng(b);
+  const one = (P: typeof A, Q: typeof A) => {
+    const { width: w, height: h } = P;
+    let n = 0;
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++)
+        for (let k = 0; k < 3; k++) {
+          const v = P.data[(y * w + x) * 4 + k];
+          let best = 255;
+          for (let dy = -reach; dy <= reach && best > by; dy++)
+            for (let dx = -reach; dx <= reach; dx++) {
+              const yy = y + dy,
+                xx = x + dx;
+              if (yy < 0 || xx < 0 || yy >= h || xx >= w) continue;
+              best = Math.min(
+                best,
+                Math.abs(v - Q.data[(yy * w + xx) * 4 + k]),
+              );
+            }
+          if (best > by) n++;
+        }
+    return n / (w * h * 3);
+  };
+  return Math.max(one(A, B), one(B, A));
 }
-
 /**
  * Largest difference of 8×8 block averages (0–255): blind to the half-pixel
  * shift of edges between inline SVG and any picture of it (the browser's own
@@ -174,7 +203,7 @@ for (const dpr of [2, 3])
       // As sharp as the SVGs (1.5× bitmaps measured within 1% at 2× and 3×;
       // bitmaps at their shown size were 2–4% softer), and the same picture.
       expect(sharpness(bitmapShot) / sharpness(svgShot)).toBeGreaterThan(0.98);
-      expect(differing(svgShot, bitmapShot)).toBeLessThan(0.002);
+      expect(differing(svgShot, bitmapShot, dpr - 1)).toBeLessThan(0.0012);
 
       // Built again (another tab and back), the screen takes the bitmaps at
       // once: already decoded, in the same task as the tap.

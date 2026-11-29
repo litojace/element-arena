@@ -14,10 +14,6 @@ import {
   layoutProblems,
   setInsets,
 } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // UI remodel step 5 (docs/ui-remodel/PLAN.md): the raid room and the PvP
 // rooms in one frame, as the owner approved (images/mockups/room-*.webp).

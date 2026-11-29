@@ -51,13 +51,13 @@ branches. For Spire updates, follow [the content guide](docs/spire-content-guide
 **One look: Poster** (owner, 27 Nov). Every player gets Poster
 ([docs/ui-themes.md](docs/ui-themes.md)), so new or changed UI is styled in
 `apps/client/src/themes/poster/`, every selector under
-`:root[data-ui="poster"]`, and judged in Poster. The look the game had before
-stays underneath until the visual suite has moved to Poster; ask the owner
-before removing it. Specs moved so far call `onPlayersLook()`
-(`tests/visual/players-look.ts`); the harness pins the rest to the old look,
-so take your screenshots in Poster (`VISUAL_UI=poster`, or
-`VITE_VISUAL_LOOK=poster` for a whole run). Poster's computed colours can
-come back as `oklch(…)`: resolve them through a canvas before comparing RGB.
+`:root[data-ui="poster"]`, and judged in Poster. It is the only look: the
+look the game had before is gone from the code (owner, 29 Nov), and the
+whole visual suite runs in Poster. The shared stylesheets Poster sits on
+(`style.css`, `ui/`, `screens/`) still hold rules from that look, which
+Poster overrides; when you find one Poster always overrides, delete it.
+Poster's computed colours can come back as `oklch(…)`: resolve them through
+a canvas before comparing RGB.
 
 **Look at every UI change before calling it done** (owner, 22 Nov): take
 screenshots (`VISUAL_SHOTS=<folder>`, or a page.screenshot) at a small

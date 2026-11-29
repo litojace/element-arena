@@ -6,10 +6,6 @@ import {
   snap,
   createRoom,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Prismell, the prism-shelled snail (the "prismatail" raid), in the real raid
 // scene: its atlas is painted once when the scene starts, and each frame only

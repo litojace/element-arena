@@ -7,10 +7,6 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Prismatail's Turn mirror / Look away on phones (owner, 24 Nov 2026): two

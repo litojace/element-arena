@@ -1,11 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hubMenu, openLobby, skipTour } from "./helpers";
-import { onPlayersLook } from "./players-look";
 
 // Rarity in its own colour where it is a choice or a picture (owner, 27 Nov
 // 2026): themes/poster/rarity.css, the Shop's five colours (--r-*).
-onPlayersLook();
-
 type Rgb = [number, number, number];
 const lum = (c: Rgb) => {
   const f = (v: number) => {

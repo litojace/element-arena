@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hubMenu, openHub, skipTour, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Text colour (owner, 28-29 Nov 2026: "more colour in text than plain
 // cream, above all what needs the player's attention"; they chose the

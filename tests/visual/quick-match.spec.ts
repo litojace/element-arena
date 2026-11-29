@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, skipTour, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Quick Match (quick-match.ts, docs/pvp-plan.md item 1): for a player past
 // the coached first match, PLAY defaults to Quick Match; the search sheet

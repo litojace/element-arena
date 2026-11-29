@@ -9,10 +9,6 @@ import {
   PLAZA_TRACK,
   trackPoint,
 } from "../../packages/shared/src/plaza";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Hub redesign phase 3: the new Plaza. The harness runs the real PlazaWorld
 // in the page (harness/plaza-sim.ts) in place of the game server.

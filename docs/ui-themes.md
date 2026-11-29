@@ -9,83 +9,72 @@ poster". Showcase, the look picker, Settings' Look row and the "asked" flags
 are gone from the code (pull request #564; Poster went live with #553). The approved screenshots and the demo CSS are on the
 branch `claude/ecstatic-shannon-3ieyzd`, `docs/ui-remodel/themes-demo/`.
 
+On 29 Nov 2026 the owner agreed to remove the look the game had before,
+which had stayed underneath Poster while the visual suite moved over ("Đồng
+ý xoá giao diện cũ"). Poster is now the only look the code can show.
+
 Code: `apps/client/src/ui-theme.ts`, `themes/poster/`. Tests:
 `tests/unit/ui-theme.test.ts`, `tests/visual/ui-theme.spec.ts`,
 `tests/visual/poster.spec.ts`.
 
 ## How the look is shown
 
-- The page carries `<html data-ui="poster">`. No attribute is the look the
-  game had before, which stays underneath Poster until the visual suite has
-  moved to Poster. **Ask the owner before removing it.**
+- The page carries `<html data-ui="poster">`, always. `?ui=` in the address
+  and `ea-ui` on the device are no longer read; `applyUiTheme()` forgets an
+  `ea-ui` a tester or the visual suite left behind.
 - `applyUiTheme()` runs first thing in `main.ts`. Poster's stylesheet ships
   in the game's own script, so it goes into `<style id="ui-theme-css">` and
   the attribute is set before the first frame.
 - It is not an inline script in `index.html`: those are allowed by hash in
   the Content-Security-Policy and in Render's headers.
 - The Lobby fighter's element colour (`setUiElementColour`, which the
-  Lobby keeps in step). The look underneath draws its accents with it, as
-  `--el` on `:root`. Poster's chrome has colours of its own (`fixedChrome`,
-  below), so for Poster it is `--fighter`, written by one rule in
-  `<style id="ui-fighter-colour">` on the few places that still show it
-  (`FIGHTER_COLOUR_HOSTS`: the Lobby, the raid room, the battle's sheets)
-  and never on the root: a custom property on the root restyles every
-  element on the page at each fighter switch. `--ui-coin` and
-  `--ui-coin-deep` are the coins' own gold.
-- **The revert** is one line: `DEFAULT_UI_THEME = null` in `ui-theme.ts`
-  puts every player back on the look underneath.
+  Lobby keeps in step). Poster's chrome has colours of its own, so it is
+  `--fighter`, written by one rule in `<style id="ui-fighter-colour">` on
+  the few places that still show it (`FIGHTER_COLOUR_HOSTS`: the Lobby, the
+  raid room, the battle's sheets) and never on the root: a custom property
+  on the root restyles every element on the page at each fighter switch.
+  `--ui-coin` and `--ui-coin-deep` are the coins' own gold.
 
-| Address       | What it does, for one page load |
-| ------------- | ------------------------------- |
-| `?ui=poster`  | Shows Poster                    |
-| `?ui=classic` | Shows the look underneath       |
+## What is left of the look underneath
 
-`ea-ui` on the device can hold `classic` (the look underneath); players
-have no way to set it. Anything else saved there (a tester's `showcase`)
-gets Poster.
+Poster is a layer of rules over the shared stylesheets (`style.css`,
+`ui/`, `screens/`, each screen's CSS), which were that look's. Those keep
+the layout Poster builds on, and also rules Poster overrides everywhere (the
+glass tokens and their blur, PLAY's endless glow, `--el` accents). They do
+no harm, but they are dead weight: when you find a rule Poster always
+overrides, delete it, and check the screens it touched in Poster.
 
-## The visual suite still measures the look underneath
+## The visual suite runs in Poster
 
-Its 200 files were written against that look's sizes and places, so the
-harness saves `ea-ui=classic` for its page (`tests/visual/harness/look-asked.ts`,
-the first thing its page loads) and they run as before. What checks Poster
-today: `poster.spec.ts` (the Lobby, five screens, Settings, a new player's
-locks, at four sizes), `ui-theme.spec.ts` (the default, from the first
-frame), and any spec run with `VISUAL_UI=poster` (`helpers.ts`).
-`VITE_VISUAL_LOOK=poster`, set where the harness's server starts, runs the
-whole suite on Poster. Moving the suite to Poster, spec by spec, is under
-way: a spec that has moved calls `onPlayersLook()` once at its top
-(`tests/visual/players-look.ts`), which drops the pin (`window.__lookDefault`)
-for every page its tests open, contexts they make themselves included.
-`players-look.ts` is not the shared harness, so a moved spec keeps its pull
-request in the fast lane. Slice 1, a new player's flows (welcome, the guest
-warning, the tour, feature unlocks, getting started, the first PvP match,
-the daily gift, dialogs, the startup curtain and recovery, the Journey, the
-Lobby and its safe areas, poster), moved in #569; slice 2, the hub screens
-(the Shop and fitting room, the roster, raids, Ranks and Friends, the
-Profile, Missions, Match history, panel-scroll, phone-fit, text-collisions),
-in #581; slice 3, the match screens (the results sheets, the battle badge,
-rooms, the party flow, the Reveal), in #601; slice 4a, the raids, in #607; slice 4b, the Spire, the rank road and
-the rewards, in #632; slice 5, the Plaza (the HUD, fishing, the Album, the
-map, pairs, the network, the update ask), in #754; slice 6, the title,
-sign-in and account, chat, the battle's settings and chat, the Lobby's
-quips, cover and update notes, in #756; slice 7, around a fight (Quick
-Match and fill, the loading and coach, the cover, nameplates, watching a
-room, the Storm Twins' HUD, share cards, the server waking); slice 8, the
-app around it (iOS and iPad, the domain move, memory across screens, the
-admin panel, touch aiming and targets), and slice 9, cosmetics (fashion
-and costume fit, the catalogue, frames and their reach, level cosmetics,
-the shop preview, the Lobby fighter's rig), after those.
-`ui-theme.spec.ts` sets
-its look itself and tests the pin; it moves with the PR that removes it.
+Every spec runs in Poster, as players see the game: the harness no longer
+pins a look (`tests/visual/harness/look-asked.ts` and
+`tests/visual/players-look.ts` are gone, with `VISUAL_UI` and
+`VITE_VISUAL_LOOK`). The suite moved spec by spec first:
+
+- slice 1, a new player's flows, in #569;
+- slice 2, the hub screens, in #581;
+- slice 3, the match screens, in #601;
+- slice 4a, the raids, in #607, and 4b, the Spire, the rank road and the
+  rewards, in #632;
+- slice 5, the Plaza, in #754;
+- slice 6, the title, sign-in, account and chat, in #756;
+- slices 7 to 13 (around a fight, the app around it, cosmetics, the bosses
+  and raids on the canvas, the battle's core) in #759 to #767.
+
+The rest moved with the look's removal: the timing and budget specs, and
+`skin-thumbnails`, whose "same picture" check now allows the one-pixel
+shift of outlines between an SVG and its bitmap. The checks that only
+measured the look underneath went with it:
+
+- `glass-readability` is gone;
+- `glass` keeps its phone layout checks;
+- `light-effects` and `ui-foundation` now check that Poster blurs nothing
+  and runs no decorative loop.
 
 **The budgets measure Poster** (27 Nov 2026): `battle-style-budget`,
-`match-flow-budget` and `panel-open-budget` call `playersLook(page)`
-(`tests/visual/players-look.ts`) and fail if the page shows another look, so
-CI counts what players' phones pay for. `PLAYERS_LOOK` there follows
-`DEFAULT_UI_THEME` (`tests/unit/ui-theme.test.ts` holds them together: the
-revert changes both). `VISUAL_UI=classic` still measures the look
-underneath, to compare. Measured side by side before the switch, on the
+`match-flow-budget` and `panel-open-budget` check `lookShown(page)`
+(`tests/visual/helpers.ts`) and fail if the page shows no Poster, so CI
+counts what players' phones pay for. Measured side by side before the switch, on the
 cloud container: a duel restyles 4 elements per recalculation at the
 median, 16 at p90 and 59 at most in Poster (three runs), 4 / 16 / 59 to 61
 underneath; a match reads the layout 0 times per frame in both; a repeat
@@ -142,8 +131,9 @@ battle canvas, which no look touches) and the frame-rate profiles
     the only settings where those screens rest, there is no glint.
 - Fonts are self-hosted woff2 (latin and Vietnamese subsets) with their OFL
   licence files, inside the folder (`font-src 'self'` is already allowed).
-- Markup Poster needs that the look underneath doesn't goes into the shared
-  markup, hidden by default, and Poster shows it.
+- Markup Poster added while the look underneath was still there sits in the
+  shared markup, hidden by default, and Poster shows it. New markup can
+  simply be shown.
 
 Checks for a change: the screens at 667×375, 844×390, 852×393 with the
 island inset and desktop, looked at box by box; `battle-style-budget` and

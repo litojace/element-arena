@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
-
-onPlayersLook();
 
 test("the illustrated grips stay on the panel through resizes and form changes", async ({
   page,

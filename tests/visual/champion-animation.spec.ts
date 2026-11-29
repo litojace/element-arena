@@ -2,10 +2,6 @@ import { expect, test } from "@playwright/test";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { REAR_ARMS_MIRRORED } from "../../apps/client/src/creature-profile";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 /**
  * A prop that stands up from the near paw (Astrabun's mallet, Tidefin's
  * blade) is painted on that arm: raised overhead or turned inward, it would

@@ -7,10 +7,6 @@ import {
   startPractice,
   skipTour,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The first match's coach (battle-coach.ts): a new player's match against a
 // bot shows one line at a time (move, attack, skill, dash, the goal), each

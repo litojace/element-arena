@@ -70,8 +70,8 @@ The first command records, in Poster:
   the ultimate charged, each button saved as it looks in battle, for the
   champion spotlights (owner, 28 Nov: show what the skill buttons look
   like);
-- **the three Mythical skins** in the game's fitting room at Stage III, in Poster
-  (the spec calls `onPlayersLook()`), frame by frame on the page's own clock
+- **the three Mythical skins** in the game's fitting room at Stage III, in Poster,
+  frame by frame on the page's own clock
   (about 6 minutes): standing, then each one's Entrance, Victory and
   Ultimate with their effects as the game draws them;
 - `music.spec.ts` renders the game's own hub music (the tune the Shop plays)

@@ -1,9 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The Plaza photo album (docs/hub-redesign/PLAN.md): "Save to album" on the
 // polaroid keeps the photo in this browser's IndexedDB, the newest 30. Each

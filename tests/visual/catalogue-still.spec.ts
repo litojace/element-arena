@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, snap } from "./helpers";
 import { exposeAccount, shopServer } from "./shop-server";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The Shop and Wardrobe catalogue keeps still to spare phones' GPUs: each
 // effect tile draws one chosen moment of its effect and frames rest in their

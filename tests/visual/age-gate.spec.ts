@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The neutral age question before a new account (age-gate.ts, privacy
 // policy "Children"): under 13 is refused and remembered on the device; 13

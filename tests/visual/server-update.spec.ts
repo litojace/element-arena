@@ -6,10 +6,6 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // A deploy replaces the server (docs/server-updates.md). Render puts the new
 // server in front about two minutes before it stops the old one; the old one

@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Open beta (owner, 28 Nov 2026; open-beta.ts, docs/open-beta.md): the web

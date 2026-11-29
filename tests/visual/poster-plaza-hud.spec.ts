@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The Plaza's round HUD buttons (Map, the gift box, Album, Plaza today) are
 // bare icons in the world, like the battle's corner icons (themes/poster/
