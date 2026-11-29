@@ -23,8 +23,9 @@ onPlayersLook();
  * A tab's label in the middle of the tab, by the label's own box against
  * the tab's (for where its ink can't be told from the tab's corners).
  */
-/** WCAG contrast of a row's rank (`.rk-name > small`, as painted: its
- *  text fill) against the first opaque background at or above the row. */
+/** The lowest WCAG contrast of a rank (`.rk-name > small`, as painted: its
+ *  text fill) against the first opaque background at or above its row,
+ *  over every row the selector matches. */
 async function rankContrast(page: Page, row: string): Promise<number> {
   return page.evaluate((sel) => {
     const rgb = (c: string) => {
@@ -36,17 +37,21 @@ async function rankContrast(page: Page, row: string): Promise<number> {
         .map((v) => v / 255)
         .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
         .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
-    const rowEl = document.querySelector(sel)!;
-    const small = rowEl.querySelector(".rk-name > small")!;
-    const fill = rgb(getComputedStyle(small).webkitTextFillColor);
-    let el: Element | null = rowEl;
-    let bg = { r: 0, g: 0, b: 0, a: 0 };
-    while (el && bg.a < 1) {
-      bg = rgb(getComputedStyle(el).backgroundColor);
-      el = el.parentElement;
+    let lowest = Infinity;
+    for (const rowEl of document.querySelectorAll(sel)) {
+      const small = rowEl.querySelector(".rk-name > small");
+      if (!small) continue;
+      const fill = rgb(getComputedStyle(small).webkitTextFillColor);
+      let el: Element | null = rowEl;
+      let bg = { r: 0, g: 0, b: 0, a: 0 };
+      while (el && bg.a < 1) {
+        bg = rgb(getComputedStyle(el).backgroundColor);
+        el = el.parentElement;
+      }
+      const [hi, lo] = [lum(fill), lum(bg)].sort((x, y) => y - x);
+      lowest = Math.min(lowest, (hi + 0.05) / (lo + 0.05));
     }
-    const [hi, lo] = [lum(fill), lum(bg)].sort((x, y) => y - x);
-    return (hi + 0.05) / (lo + 0.05);
+    return lowest;
   }, row);
 }
 
@@ -339,13 +344,27 @@ for (const size of SIZES)
       await expect(panel.locator(".rk-list .rk-row")).toHaveCount(4);
       await expect(pinned.locator(".rk-place")).toContainText("2");
       await expect(panel.locator(".rk-list .rk-row.is-me")).toHaveCount(1);
-      // Your rank reads on your rows: in the list (a dark row) and pinned
-      // (a light block). A rule once inked it on both, so on the list's
-      // dark row "Spark II" all but vanished (owner's screenshot, 28 Nov).
-      for (const sel of [".rk-list .rk-row.is-me", ".rk-pin .rk-row"]) {
+      // Ranks read on every row: in the list (dark rows, the tier's colour)
+      // and pinned (a light block, ink). A rule once inked your list row
+      // too, and "Spark II" all but vanished (owner's screenshot, 28 Nov).
+      // Every rank in the list wears its tier's colour; each must read.
+      for (const sel of [".rk-list .rk-row", ".rk-pin .rk-row"]) {
         const contrast = await rankContrast(page, sel);
         expect(contrast, `${sel}: rank against its row`).toBeGreaterThan(4.5);
       }
+      // A rank's name wears its tier's colour (owner, 28 Nov), not cream.
+      const tinted = await page.evaluate(() =>
+        [...document.querySelectorAll(".rk-list .rk-row .rk-name > small")]
+          .filter((el) => el.getAttribute("style")?.includes("#"))
+          .map((el) => {
+            const cs = getComputedStyle(el);
+            return cs.webkitTextFillColor === cs.color;
+          }),
+      );
+      expect(tinted.length, "rows with a tier").toBeGreaterThan(0);
+      expect(tinted.every(Boolean), "every rank in its tier's colour").toBe(
+        true,
+      );
       await expect(panel.locator(".rk-list .rk-row").nth(3)).toContainText(
         "Placing · 3 to go",
       );
