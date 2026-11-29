@@ -49,6 +49,35 @@ async function connect(page: Page) {
     )
     .toBe(true);
 }
+/**
+ * MENU is the front door's settings: a bare gear and word on the cover
+ * (docs/ui-themes.md, "Bare icons"; owner, 28 Nov), no block behind it,
+ * still a 44 px box to tap.
+ */
+async function expectBareMenu(menu: Locator) {
+  const r = (await menu.boundingBox())!;
+  expect(r.width).toBeGreaterThanOrEqual(44);
+  expect(r.height).toBeGreaterThanOrEqual(44);
+  expect(
+    await menu.evaluate((b) => {
+      const c = getComputedStyle(b);
+      const icon = getComputedStyle(b.querySelector("svg")!);
+      return {
+        background: c.backgroundColor,
+        border: c.borderTopWidth,
+        shadow: c.boxShadow,
+        iconEdge: icon.filter.includes("drop-shadow"),
+        wordEdge: c.textShadow !== "none",
+      };
+    }),
+  ).toEqual({
+    background: "rgba(0, 0, 0, 0)",
+    border: "0px",
+    shadow: "none",
+    iconEdge: true,
+    wordEdge: true,
+  });
+}
 /** The rays' layer: how it is animated, and whether it covers the screen. */
 const rays = (page: Page) =>
   page.evaluate(() => {
@@ -141,6 +170,7 @@ for (const size of SIZES)
       // Four tools live behind one compact, finger-sized disclosure.
       const menu = page.locator(".quick-menu-trigger");
       await expect(menu).toHaveAttribute("aria-expanded", "false");
+      await expectBareMenu(menu);
       await expect(page.locator(".title-quick")).toBeHidden();
       await menu.click();
       await expect(page.locator("[data-gate-quick]")).toHaveCount(4);
@@ -244,6 +274,7 @@ for (const size of SIZES)
       if (size.island) await setInsets(page, ISLAND);
       const menu = page.locator(".quick-menu-trigger");
       await expect(page.locator(".gate-quick")).toBeHidden();
+      await expectBareMenu(menu);
       await menu.click();
       for (const tool of await page.locator("[data-gate-quick]").all()) {
         const r = (await tool.boundingBox())!;

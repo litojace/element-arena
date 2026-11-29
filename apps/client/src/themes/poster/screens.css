@@ -296,11 +296,6 @@
   font-family: var(--font-body);
   font-weight: 800;
 }
-:root[data-ui="poster"] body.battle-active .chat-button {
-  border-radius: 0;
-  background: var(--ink);
-  border: 0;
-}
 /* The battle's two corner buttons, chat and the gear: bare icons, with no
    block behind them (owner, 27 Nov 2026: the ink squares covered the
    playfield's corners, and an iPhone's rounded screen corner cut the
@@ -748,15 +743,42 @@
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-safety > p {
   color: #d6d5dc;
 }
-/* Chat over a whole-screen sheet: the old look's bare gold icon sat on the
-   element colour and vanished (a raid briefing). An ink square, as in the
-   battle, reads on every sheet. */
+/* The room's chat in a match (a round's break, the rites) and either chat
+   over a whole-screen sheet (a raid's briefing and results, a match's
+   results): a bare icon, as the battle's (docs/ui-themes.md, "Bare
+   icons"; owner, 28 Nov: "wherever a settings or chat button is left").
+   The old look's bare gold icon sat on the element colour and vanished;
+   cream with the ink outline reads on the element colour and on ink. The
+   box keeps its 44 px; gold under a finger or while the chat is open. */
 :root[data-ui="poster"]
-  body.battle-active[data-battle-overlay="sheet"]
+  body.battle-active
   :is(#chat-button#chat-button, #battle-chat#battle-chat) {
+  border: 0 solid transparent;
   border-radius: 0;
-  background: var(--ink);
-  color: var(--el-text);
+  background: none;
+  box-shadow: none;
+  color: var(--bare-ink);
+}
+:root[data-ui="poster"]
+  body.battle-active
+  :is(#chat-button#chat-button, #battle-chat#battle-chat)
+  > svg {
+  width: 28px;
+  height: 28px;
+  color: inherit;
+  opacity: 1;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"]
+  body.battle-active
+  :is(#chat-button#chat-button, #battle-chat#battle-chat):is(
+    :hover,
+    :focus-visible,
+    [aria-expanded="true"]
+  ) {
+  border: 0 solid transparent;
+  background: none;
+  color: var(--bare-hot);
 }
 /* ── raid room ── */
 /* The column keeps its 1 px frame, unseen: the room's chat button is placed
