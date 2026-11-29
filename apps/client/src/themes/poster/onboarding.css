@@ -693,6 +693,32 @@
   block-size: 20px;
   color: var(--ink);
 }
+/* MENU, the front door's settings: a bare gear and word on the cover, as
+   the hub's gear (docs/ui-themes.md, "Bare icons"; owner, 28 Nov: "wherever
+   a settings or chat button is left, switch it so it all matches"). No
+   gold block: cream with the ink outline reads on the gold rays and on the
+   ink slab. The box keeps its 108 x 44 px; gold under a finger or open.
+   The tools it opens stay on their ink panel (a menu stays a block). */
+:root[data-ui="poster"] .welcome-gate .quick-menu-trigger {
+  gap: 8px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--bare-ink);
+  font-size: 17px;
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .welcome-gate .quick-menu-trigger .menu-option-icon {
+  inline-size: 28px;
+  block-size: 28px;
+  color: inherit;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"]
+  .welcome-gate
+  .quick-menu-trigger:is(:hover, :focus-visible, [aria-expanded="true"]) {
+  color: var(--bare-hot);
+}
 :root[data-ui="poster"] .welcome-gate .quick-menu-shell .title-quick,
 :root[data-ui="poster"] .welcome-gate .quick-menu-shell .gate-quick {
   display: none;

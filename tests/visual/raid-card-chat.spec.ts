@@ -96,9 +96,9 @@ for (const phone of [
 // (#battle is no stacking context there, as it is on a phone). The old look
 // draws the room banner's bare gold icon, no disc (match-sheet.css; owner,
 // 24 Nov 2026); on Poster's element-colour sheet a gold icon vanished, so
-// Poster draws it on an ink square (themes/poster/screens.css). Either way
-// the icon stands at 3:1 against what is behind it (WCAG's for graphics),
-// with no outline.
+// Poster draws it as a bare icon, cream with an ink outline
+// (themes/poster/screens.css; owner, 28 Nov). Either way the icon, or its
+// outline, stands at 3:1 against what is behind it (WCAG's for graphics).
 for (const device of [
   { name: "phone", width: 667, height: 375, touch: true },
   { name: "desktop", width: 1280, height: 720, touch: false },
@@ -169,14 +169,29 @@ for (const device of [
                   : rgba(
                       card ? getComputedStyle(card).backgroundColor : "#000",
                     );
-              const icon = rgba(
-                getComputedStyle(b.querySelector("svg") ?? b).color,
+              const svg = b.querySelector("svg") ?? b;
+              const icon = rgba(getComputedStyle(svg).color);
+              const ratio = (a: number[], z: number[]) => {
+                const [hi, lo] = [lum(a), lum(z)].sort((x, y) => y - x);
+                return (hi + 0.05) / (lo + 0.05);
+              };
+              // Poster's bare icon (docs/ui-themes.md, "Bare icons"): cream
+              // drawn with an ink outline, so on a light sheet the outline
+              // is what stands out. Its colour is the first drop-shadow's.
+              const edge = /drop-shadow\(([^)]*\))/.exec(
+                getComputedStyle(svg).filter,
               );
-              const [hi, lo] = [lum(icon), lum(back)].sort((x, y) => y - x);
+              const outline = edge
+                ? rgba(edge[1].replace(/\s+-?[\d.]+px.*$/, ""))
+                : null;
               return {
                 onTop: !!top && b.contains(top),
                 border: getComputedStyle(b).borderTopColor,
-                iconContrast: (hi + 0.05) / (lo + 0.05) >= 3,
+                iconContrast:
+                  Math.max(
+                    ratio(icon, back),
+                    outline ? ratio(outline, back) : 0,
+                  ) >= 3,
               };
             }, button),
           )
