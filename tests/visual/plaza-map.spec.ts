@@ -6,6 +6,10 @@ import {
   PLAZA_QUESTS,
   plazaPlaceOf,
 } from "../../packages/shared/src/plaza";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /*
  * The Plaza map (plaza-map.ts): a Map button and the map board by the

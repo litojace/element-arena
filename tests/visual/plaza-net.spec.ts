@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /*
  * The Plaza over a phone's network (plaza-net.ts): with 80 ms each way, the

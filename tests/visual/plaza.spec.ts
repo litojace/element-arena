@@ -9,6 +9,10 @@ import {
   PLAZA_TRACK,
   trackPoint,
 } from "../../packages/shared/src/plaza";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Hub redesign phase 3: the new Plaza. The harness runs the real PlazaWorld
 // in the page (harness/plaza-sim.ts) in place of the game server.
@@ -134,20 +138,22 @@ for (const viewport of [
         if (gapB < mb + 30)
           expect(gapB, `${b.name} bottom margin`).toBeCloseTo(mb, 0);
       }
-      // Today's quests: a round button like the round buttons over Jump
-      // (the Lobby rail's Missions), under the player card on phones and
-      // under the clock on desktop.
+      // Today's quests: one of the Plaza's bare icons with its word under
+      // it (Poster's plaza.css, owner 28 Nov), the same box as Map beside
+      // it, under the player card on phones and under the clock on desktop.
       const card = all.find((b) => b.name === "profile")!,
         clock = all.find((b) => b.name === "clock")!,
         quests = all.find((b) => b.name === "quests")!,
-        round = await page
-          .locator("#pz-map-btn")
-          .evaluate((el) => el.getBoundingClientRect().width);
-      expect(quests.w, "quests round").toBeCloseTo(quests.h, 0);
-      expect(quests.w, "as big as the other round buttons").toBeCloseTo(
-        round,
-        0,
-      );
+        map = await page.locator("#pz-map-btn").evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          return { w: r.width, h: r.height };
+        });
+      expect(quests.w, "as wide as Map").toBeCloseTo(map.w, 0);
+      expect(quests.h, "as tall as Map").toBeCloseTo(map.h, 0);
+      expect(
+        Math.min(quests.w, quests.h),
+        "a 44 px target",
+      ).toBeGreaterThanOrEqual(44);
       if (phone) {
         expect(quests.x, "quests under the card").toBeCloseTo(card.x, 0);
         expect(quests.y).toBeGreaterThan(card.y + card.h);
