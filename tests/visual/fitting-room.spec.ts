@@ -738,6 +738,64 @@ for (const size of [SIZES[0], SIZES[2]])
     }
   });
 
+// Where the fighter stands on a phone's stage (owner, 29 Nov): in the
+// middle, unless the right-hand rail has buttons beside its body (a
+// Mythical's Ultimate and awakening stages), when it stands in the room left
+// of the rail. Moved left with only Entrance and Victory in the corner above
+// its head, it just looked off-centre.
+for (const size of [
+  { name: "667x375", width: 667, height: 375 },
+  SIZES[2],
+  SIZES[3],
+])
+  test(`the fighter stands in the stage's middle unless the rail is beside it at ${size.name}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      // The fighter's centre against the stage's, in px (left is negative).
+      const offset = async (mythical: boolean) => {
+        const page = await context.newPage();
+        // Voltkit wears the harness's Mythical (Storm Revenant), or its own
+        // look.
+        await shopServer(page, mythical ? {} : { cleared: ["voltkit"] });
+        const errors = await openLobby(page);
+        if (size.name.endsWith("island")) await setInsets(page, ISLAND);
+        await page.click('.lobby-rail [data-lobby-action="shop"]');
+        await expect(page.locator(".fit-live")).toBeVisible();
+        await expect(page.locator(".fit-awaken .ui-btn")).toHaveCount(
+          mythical ? 3 : 0,
+        );
+        await expect(page.locator(".fit-plays .ui-btn")).toHaveCount(
+          mythical ? 3 : 2,
+        );
+        await settle(page);
+        const dx = await page.evaluate(() => {
+          const stage = document
+            .querySelector(".fit-stage")!
+            .getBoundingClientRect();
+          const host = document
+            .querySelector(".fit-stage > .shop-live-stage")!
+            .getBoundingClientRect();
+          return host.left + host.width / 2 - (stage.left + stage.width / 2);
+        });
+        expect(errors).toEqual([]);
+        await page.close();
+        return dx;
+      };
+      expect(Math.abs(await offset(false)), "in the middle").toBeLessThan(1);
+      // Half the rail (48 px) to the left.
+      expect(await offset(true), "left of the rail").toBeCloseTo(-24, 0);
+    } finally {
+      await context.close();
+    }
+  });
+
 // A Shop opened again while the last one was still sliding away (a fast
 // close-and-reopen; on CI's slow runner, frame-level-preview.spec.ts does
 // it) got a new screen, and then the old one was parked for the next open

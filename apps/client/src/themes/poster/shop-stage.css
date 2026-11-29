@@ -24,9 +24,15 @@
     /* The rail: 40 px of buttons and the 8 px they stand in from the edge. */
     --fit-rail: 48px;
   }
+  /* The fighter stands in the room left of the rail only when the rail
+     has buttons beside its body (a Mythical's Ultimate and awakening
+     stages: has-tall-rail, fitting-room-view.ts). With Entrance and
+     Victory alone, small icons in the corner above its head, it stands in
+     the middle of the stage: moved over it only looked off-centre (owner,
+     29 Nov). */
   :root[data-ui="poster"]
     .fit-room
-    .fit-stage
+    .fit-stage.has-tall-rail
     > .shop-live-stage:not(.is-frame) {
     left: calc(50% - var(--fit-rail) / 2);
   }
