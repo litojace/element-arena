@@ -154,13 +154,21 @@ for (const size of SIZES)
       const { slot, aim, hud, buttons } = JSON.parse(last) as Awaited<
         ReturnType<typeof boxes>
       >;
-      // Left of the target button, level with it or above, under the clock,
-      // clear of every cluster button with room for the names below.
+      // Left of the target button, level with it or above, clear of the
+      // clock (beside it on a squat screen, where Poster's clock reaches
+      // lower than the pair's top: it overlapped nothing there), and clear
+      // of every cluster button with room for the names below.
       expect(slot.x + slot.width).toBeLessThanOrEqual(aim.x);
       expect(slot.y + slot.height / 2).toBeLessThanOrEqual(
         aim.y + aim.height / 2 + 1,
       );
-      expect(slot.y).toBeGreaterThanOrEqual(hud.y + hud.height);
+      expect(
+        slot.x < hud.x + hud.width &&
+          slot.x + slot.width > hud.x &&
+          slot.y < hud.y + hud.height &&
+          slot.y + slot.height > hud.y,
+        "clear of the clock",
+      ).toBe(false);
       for (const b of buttons)
         expect(
           slot.x < b.x + b.width &&
