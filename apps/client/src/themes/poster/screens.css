@@ -1099,18 +1099,17 @@
     letter-spacing: 0.06em;
   }
 }
+/* Your row, pinned under the board: a lighter ink than the list's rows,
+   with your tier's colour as its left edge (owner, 28 Nov: the rank reads
+   in its own colour, no label). Every tier colour clears 5:1 on --ink-3. */
 :root[data-ui="poster"] .rk-pin > .rk-row {
-  background: var(--el);
-  color: var(--ink);
+  background: var(--ink-3);
+  color: var(--paper);
   border-top: 0;
-}
-:root[data-ui="poster"] .rk-pin > .rk-row * {
-  /* The rank's name carries its colour inline; on the element-coloured row
-     it has to be ink to read. */
-  color: var(--ink) !important;
+  box-shadow: inset 4px 0 0 var(--rank, var(--paper));
 }
 :root[data-ui="poster"] .rk-pin .rk-place {
-  color: var(--ink);
+  color: var(--paper);
 }
 /* settings controls */
 :root[data-ui="poster"]
