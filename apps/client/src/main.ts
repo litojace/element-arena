@@ -151,7 +151,7 @@ import { raidTargets } from "./raid-targets";
 import { prismatailAim } from "./prismatail-controls";
 import { dreamRuneKey } from "./somnara-controls";
 import { battleMusic } from "./battle-music";
-import { setDialogContent } from "./dialog";
+import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import {
@@ -6401,6 +6401,8 @@ $<HTMLDialogElement>("dialog").addEventListener("close", () => {
   settingsOpen = false;
   menuOpen = false;
 });
+/** A tap outside the dialog closes it, as its × does (dialog.ts). */
+closeOnOutsideTap($<HTMLDialogElement>("dialog"));
 document.addEventListener("keydown", (e) => {
   if (
     e.code === "Escape" &&
