@@ -749,7 +749,9 @@
    icons"; owner, 28 Nov: "wherever a settings or chat button is left").
    The old look's bare gold icon sat on the element colour and vanished;
    cream with the ink outline reads on the element colour and on ink. The
-   box keeps its 44 px; gold under a finger or while the chat is open. */
+   box keeps its size (40 px over a sheet on a phone; phone-fit.css's
+   ::after reaches 44 for a finger); gold under a finger or while the chat
+   is open. */
 :root[data-ui="poster"]
   body.battle-active
   :is(#chat-button#chat-button, #battle-chat#battle-chat) {
