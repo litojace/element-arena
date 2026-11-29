@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { openLobby, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The Lobby's fighter moves with the same live rig as the Fighters roster
 // (shop-preview.ts, "selection" framing), laid over its still artwork.

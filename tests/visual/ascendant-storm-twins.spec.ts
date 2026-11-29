@@ -16,6 +16,10 @@ import {
   TWIN_BADGE,
   shortCount,
 } from "../../apps/client/src/ascendant-storm-twins-art";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Ascendant Storm Twins (the Spire's seventieth floor) in the real raid
 // scene, on phones first: its two new attacks must be readable and nothing

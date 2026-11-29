@@ -5,6 +5,10 @@ import {
   pushUntilBattle,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // An older iPhone ends a page that holds too much memory (a white screen,
 // then a reload). The battle keeps its budget small there: a 1.5× canvas,

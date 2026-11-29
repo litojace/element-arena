@@ -1,8 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { hubMenu, openLobby, skipTour } from "./helpers";
+import { onPlayersLook } from "./players-look";
 
 // An element in its own colour wherever it means the element (owner, 27 Nov
 // 2026): themes/poster/elements.css, with the game's own --el-* colours.
+onPlayersLook();
+
 type Rgb = [number, number, number];
 const lum = (c: Rgb) => {
   const f = (v: number) => {

@@ -6,6 +6,10 @@ import {
   openPlayPanel,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 for (const viewport of [
   { width: 844, height: 390 },

@@ -26,6 +26,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
+import { playersLook } from "../../tests/visual/players-look";
 
 const OUT = "site-clips/skins";
 /** The fitting room's showcase cycle (shop-preview.ts: clock % 4400). */
@@ -138,6 +139,7 @@ const animationTime = (page: Page) =>
   );
 
 async function open(page: Page, clip: Clip) {
+  await playersLook(page);
   await page.clock.install();
   await exposeAccount(page);
   // The Classic look: nothing the harness's account wears on this fighter.

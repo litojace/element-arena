@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // An iPad Pro 13" (1032×1376 points) in Safari, whose toolbars leave about
 // 1290 upright. With a Magic Keyboard or trackpad attached, Safari reports a

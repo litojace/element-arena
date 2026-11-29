@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /**
  * Shots are drawn on your timeline (apps/client/src/networking/timeline-lead.ts):

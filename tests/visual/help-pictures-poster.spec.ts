@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openHub, skipTour, snap } from "./helpers";
+import { playersLook } from "./players-look";
 
 // How to play's pictures in the look players have
 // (themes/poster/help-pictures.css): an ink court with a faint grid, no
@@ -18,6 +19,7 @@ for (const size of [
       hasTouch: true,
     });
     try {
+      await playersLook(context);
       const page = await context.newPage();
       await skipTour(page);
       const errors = await openHub(page);

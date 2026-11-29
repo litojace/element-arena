@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, skipTour } from "./helpers";
+import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
+
+onPlayersLook();
 
 // The Lobby's Today cards in Poster (owner, 27 Nov 2026: "A, the sticker,
 // with the motion pack"; themes/poster/lobby.css):

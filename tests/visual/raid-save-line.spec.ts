@@ -7,6 +7,11 @@ import {
   skipTour,
   snap,
 } from "./helpers";
+import { playersLook } from "./players-look";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // A raid's results say whether the clear was saved, on an ink strip. The
 // words are cream in every state: on a win sheet "Saving your rewards…"
@@ -25,6 +30,7 @@ test("a raid's save line reads in cream, its state on the edge", async ({
     hasTouch: true,
   });
   try {
+    await playersLook(context);
     const page = await context.newPage();
     await skipTour(page);
     const errors = await openHub(page);

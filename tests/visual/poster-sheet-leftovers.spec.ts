@@ -29,6 +29,9 @@ test("Poster's sheets: reward news, the XP block, the places and the solo warnin
   });
   try {
     const page = await context.newPage();
+    await page.addInitScript(() => {
+      if (!location.search) history.replaceState(null, "", "/?ui=poster");
+    });
     const errors = await openHub(page);
     const look = await page.evaluate(() => {
       const ov = document.getElementById("arena-overlay")!;

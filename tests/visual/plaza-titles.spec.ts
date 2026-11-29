@@ -1,11 +1,14 @@
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
+import { onPlayersLook } from "./players-look";
 import { MY_TITLE, TITLE_CROWD, titleCrowd } from "./plaza-title-crowd";
 import { titleTier } from "../../packages/shared/src/title-tier";
 
 // A player's title shows over their name in the Plaza, in a look that
 // grows with its tier (plaza-title-art.ts, title-tier.ts).
+onPlayersLook();
+
 /** A clear stretch of the square, away from the fountain and the stalls. */
 const SPOT = { x: 1180, y: 1010 };
 

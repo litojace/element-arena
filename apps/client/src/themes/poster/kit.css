@@ -217,12 +217,6 @@
    "PIN" with its star). The label gives that last space back. */
 :root[data-ui="poster"] .ui-btn > span {
   margin-right: calc(-1 * var(--btn-tracking));
-  /* Anton's capitals sit high in their line (1–1.5 px on a phone's REVERT,
-     29 Nov; 1.5 px on a desktop's DECLINE before): the label's box is its
-     capitals alone, so the button centres what the eye reads. A browser
-     without text-box (before Chrome 133 and Safari 18.2) keeps the label
-     where it was. */
-  text-box: trim-both cap alphabetic;
 }
 /* The primary button: a slanted gold block with a hot-red offset shadow
    (gold is what to press). The slant is drawn behind the button (::before); the

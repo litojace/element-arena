@@ -1,8 +1,11 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
+import { onPlayersLook } from "./players-look";
 
 // Players get Poster, on iPads too (CLAUDE.md, "One look").
+onPlayersLook();
+
 // On the Plaza, the header's avatar opens your card over the Plaza: you
 // stay where you are (it used to send you back to the Lobby, owner 24 Nov).
 // The controls you play with (Dash, Jump, the stick, fishing's buttons)

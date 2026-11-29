@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { openHub } from "./helpers";
+import { playersLook } from "./players-look";
 
 // The results' Change fighter grid in the look players have
 // (themes/poster/fighter-picker.css): each fighter's name is the display
@@ -24,6 +25,7 @@ for (const size of [
       hasTouch: true,
     });
     try {
+      await playersLook(context);
       const page = await context.newPage();
       const errors = await openHub(page);
       const names = await page.evaluate(

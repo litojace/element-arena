@@ -20,6 +20,11 @@ const SIZES = [
   { width: 1024, height: 768, phone: false },
 ];
 
+const withPoster = (page: Page) =>
+  page.addInitScript(() => {
+    if (!location.search) history.replaceState(null, "", "/?ui=poster");
+  });
+
 /** The screen on top: tab rows are looked for inside it. */
 const TOP = ".ui-panel-host:not([data-ui-parked]) > .ui-panel";
 
@@ -124,6 +129,7 @@ for (const size of SIZES) {
     try {
       const page = await context.newPage();
       await skipTour(page);
+      await withPoster(page);
       const errors = await openHub(page);
       if (size.inset) await setInsets(page, size.inset);
       await page.evaluate(() => document.fonts.ready);

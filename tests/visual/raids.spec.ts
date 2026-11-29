@@ -10,6 +10,10 @@ import {
   layoutProblems,
   setInsets,
 } from "./ui-measure";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // UI remodel step 5 (docs/ui-remodel/PLAN.md): the boss list and a boss's
 // page, a panel inside the Lobby. Measured at the four review sizes with the

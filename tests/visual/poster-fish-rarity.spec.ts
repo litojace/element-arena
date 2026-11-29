@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, settle, snap } from "./helpers";
+import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
 import { PLAZA_FISH } from "../../packages/shared/src/plaza";
 
@@ -8,6 +9,7 @@ import { PLAZA_FISH } from "../../packages/shared/src/plaza";
 // (ui/tokens.css --r-*), plus the fish's own Uncommon, a green between
 // Common and Rare. The colour is on the edge and a diamond mark; the
 // rarity's word is cream (coordinator for the owner, 28 Nov 2026).
+onPlayersLook();
 const TIERS = ["common", "uncommon", "rare", "legendary"] as const;
 const TOKEN: Record<string, string | null> = {
   common: "--r-common",

@@ -2,13 +2,13 @@ import { expect, test, type Page } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
 import { battlePerfSchema } from "../../packages/shared/src/connection";
 import {
-  lookShown,
   openHub,
   openPlayPanel,
   pushUntilBattle,
   snap,
   createRoom,
 } from "./helpers";
+import { lookAsked, lookShown, playersLook } from "./players-look";
 
 /**
  * A match in its real order — dressed fighters from the first snapshot, the
@@ -24,7 +24,8 @@ import {
  * - when the match ends, one performance report goes to the server
  *   ("battle-perf", battle-perf.ts), and it is valid.
  *
- * In Poster: its HUD is the one players' phones lay out and read.
+ * In the look players have (players-look.ts): its HUD is the one their
+ * phones lay out and read.
  *
  * Counted, not timed: this machine draws on the CPU. A scenario that
  * swaps fighters in mid-fight would load art mid-fight by design, so the
@@ -128,9 +129,10 @@ for (const quality of ["high", "low"] as const)
         (q) => localStorage.setItem("ea-graphics", q),
         quality,
       );
+      await playersLook(page);
       const errors = await openHub(page);
       const look = await lookShown(page);
-      expect(look, "the look measured").toBe("poster");
+      expect(look, "the look measured").toBe(lookAsked());
       // A dressed four-player match, in its briefing from the first snapshot.
       // The four kits with the most glow light (effect-budget.spec.ts: each
       // one's heaviest cast 0.36-0.47 screens), so the fight is as crowded

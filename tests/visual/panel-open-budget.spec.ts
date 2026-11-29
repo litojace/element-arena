@@ -1,5 +1,6 @@
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
-import { lookShown, openHub } from "./helpers";
+import { openHub } from "./helpers";
+import { lookAsked, lookShown, playersLook } from "./players-look";
 
 /**
  * Opening a screen again must not start it from scratch (the owner's
@@ -18,7 +19,8 @@ import { lookShown, openHub } from "./helpers";
  *   (see openFrames).
  *
  * A phone held sideways (956×440, an iPhone's landscape screen), touch,
- * in Poster: its panels are the ones players' phones build and lay out.
+ * in the look players have (players-look.ts): its panels are the ones
+ * their phones build and lay out.
  * Mostly counted, not timed: this machine draws on the CPU. The timed limit
  * is loose; what it guards against took two to three times as long.
  * It times work, not how long a frame lasts. On CI's runner every Lobby
@@ -653,9 +655,10 @@ test("a screen opened again shows what it had: no new requests, no rebuild, no l
       w.__spire = { best: 3, zones: [] };
     });
     await page.addInitScript(instrument);
+    await playersLook(page);
     const errors = await openHub(page);
     const look = await lookShown(page);
-    expect(look, "the look measured").toBe("poster");
+    expect(look, "the look measured").toBe(lookAsked());
     await watchRequests(page);
     // Code the hub loads once in quiet moments after it opens (the other
     // worlds, the screens' own code): loaded before measuring, so a load

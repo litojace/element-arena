@@ -7,6 +7,10 @@ import {
   createRoom,
 } from "./helpers";
 import { decodePng } from "./png";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /*
  * Prismatail turns the mirrors that carried the light when an exposure

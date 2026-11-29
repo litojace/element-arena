@@ -14,6 +14,7 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
+import { playersLook } from "../../tests/visual/players-look";
 import { openLobby, openPlaza } from "../../tests/visual/helpers";
 import { INSET, middayZone, phone, player } from "../app-store/scenes";
 
@@ -258,6 +259,7 @@ for (const s of SCREENS.filter(
     });
     try {
       if (s.at) await context.clock.install({ time: s.at() });
+      await playersLook(context);
       const page = await context.newPage();
       await player(page);
       await s.init?.(page);

@@ -1,12 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { box, inside, openHub, snap } from "./helpers";
+import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
 
 // Settings → Reduce motion (apps/client/src/reduced-motion.ts): the game's
 // own switch, off by default. The device's accessibility setting no longer
 // decides anything (owner, 27 Nov 2026: full motion whatever the phone
 // says; before, an iPhone with Reduce Motion on got a much stiller game
-// without being told).
+// without being told). In the look players have.
+onPlayersLook();
+
 /** What the page says about motion: the root's mark, the stored choice. */
 const motion = (page: import("@playwright/test").Page) =>
   page.evaluate(() => ({

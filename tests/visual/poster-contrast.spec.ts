@@ -199,6 +199,9 @@ test("Poster: words keep AA contrast in every element colour", async ({
   test.setTimeout(600_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
+  await page.addInitScript(() => {
+    if (!location.search) history.replaceState(null, "", "/?ui=poster");
+  });
   await openHub(page);
   await page.evaluate(() => document.fonts.ready);
   const failures: string[] = [];

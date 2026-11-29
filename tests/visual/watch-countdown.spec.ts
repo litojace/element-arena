@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { lookShown, openHub, openPlayPanel, snap } from "./helpers";
+import { openHub, openPlayPanel, snap } from "./helpers";
+import { lookShown, onPlayersLook } from "./players-look";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
 
 /**
@@ -10,6 +11,8 @@ import { ISLAND, setInsets, type Insets } from "./ui-measure";
  * used to keep the old card: main.ts marked the overlay .is-countdown for
  * players only, and renderWatchOverlay draws every mode a watcher sees.
  */
+onPlayersLook();
+
 const SIZES: {
   name: string;
   width: number;

@@ -7,8 +7,12 @@ import {
   snap,
   startPractice,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
 import { SEASON_THEMES, seasonTheme } from "../../packages/shared/src/journey";
 import { MASTERY_TIERS } from "../../packages/shared/src/accounts";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The result sheet's celebration (result-rewards.ts): after a match, tiles
 // show what it gave you (XP with LEVEL UP, rank, season, mastery, coins),

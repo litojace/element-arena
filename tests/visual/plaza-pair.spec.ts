@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { PLAZA_EMOTES, PLAZA_FLAG } from "../../packages/shared/src/plaza";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Pair emotes from a player's card, and the action button on a touch
 // screen, on the narrowest phone in landscape. The harness runs the

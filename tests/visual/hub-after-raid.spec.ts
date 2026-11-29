@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub, pushUntilBattle, hubMenu } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // After a raid the hub comes back: closing Raids shows the Lobby, and its
 // buttons work.

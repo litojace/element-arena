@@ -4,6 +4,10 @@ import { ISLAND, setInsets } from "./ui-measure";
 import { exposeAccount, shopServer } from "./shop-server";
 import { CHARACTERS } from "@arena/shared";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The collections added from 25 Nov 2026 (docs/shop-new-items.md).
 // Skins: each champion's skin previews on the Shop's stage and can be

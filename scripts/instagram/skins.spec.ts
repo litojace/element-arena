@@ -12,8 +12,12 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { lookShown, openHub } from "../../tests/visual/helpers";
+import { openHub } from "../../tests/visual/helpers";
 import { exposeAccount, shopServer } from "../../tests/visual/shop-server";
+import { lookShown, onPlayersLook } from "../../tests/visual/players-look";
+
+// The look players have (Poster), not the one the harness pins for older specs.
+onPlayersLook();
 
 const OUT = "instagram-clips";
 const FPS = 30;

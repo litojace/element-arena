@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, hubMenu, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // More bare controls (docs/ui-themes.md, "Bare icons"; owner, 29 Nov:
 // "INVITE B, coin F, compare B, server C"):

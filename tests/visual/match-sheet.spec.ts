@@ -8,6 +8,10 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Every mode opens and ends in the PvP Reveal's style (match-sheet.css,
 // owner 22 Nov 2026): the raid and Spire briefings ("I'm ready"), the break

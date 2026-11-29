@@ -15,6 +15,9 @@ const SIZES = [
 ];
 
 async function open(page: Page) {
+  await page.addInitScript(() => {
+    if (!location.search) history.replaceState(null, "", "/?ui=poster");
+  });
   await shopServer(page);
   return openLobby(page);
 }

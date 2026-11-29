@@ -5,6 +5,10 @@ import {
   pushUntilBattle,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // An older iPhone (2–3 GB) ends a page that holds too much memory: a white
 // screen, then a reload. Canvases are the hub's biggest holdings, so on an

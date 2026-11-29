@@ -6,6 +6,10 @@ import {
   snap,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Snoozaku, the dream-eating baku (the "somnara" raid), in the real raid
 // scene on the Cloud Deck: its atlas is painted once when the scene starts,

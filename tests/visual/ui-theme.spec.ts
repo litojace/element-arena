@@ -1,15 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, skipTour } from "./helpers";
 
-// The game's look (ui-theme.ts): Poster, the only one. Showcase, the picker
-// and Settings' Look row went on 27 Nov 2026, the look underneath on 29 Nov
-// (the checks below guard against their return). Poster itself:
-// poster.spec.ts.
+// The game's look (ui-theme.ts). Since 27 Nov 2026 every player gets Poster;
+// Showcase, the picker and Settings' Look row are gone from the code (the
+// checks for them below guard against their return). The rest of
+// the suite runs on the look underneath, which the harness pins
+// (harness/look-asked.ts); these tests undo that with `__lookDefault` to see
+// what a player sees. Poster itself: poster.spec.ts.
 /** The page's address gains a query before the game reads it. */
 const withQuery = (page: Page, query: string) =>
   page.addInitScript((q) => {
     if (!location.search) history.replaceState(null, "", `/${q}`);
   }, query);
+/** As a player's device: no look pinned by the harness. */
+const asPlayer = (page: Page) =>
+  page.addInitScript(() => ((window as any).__lookDefault = true));
 async function newPlayer(page: Page) {
   await page.addInitScript(() => {
     const w = window as any;
@@ -45,6 +50,7 @@ test.describe("phone", () => {
     page,
   }) => {
     await newPlayer(page);
+    await asPlayer(page);
     // The look is on the page before the game draws anything: read it the
     // moment the game's markup first appears.
     await page.addInitScript(() => {
@@ -67,9 +73,7 @@ test.describe("phone", () => {
     await page.waitForTimeout(1500);
     await expect(picker(page)).toHaveCount(0);
     // One look: Settings has nothing to choose.
-    await page.evaluate(() =>
-      document.getElementById("home-settings")!.click(),
-    );
+    await page.evaluate(() => document.getElementById("home-settings")!.click());
     await expect(page.locator("#dialog .settings-screen")).toBeVisible();
     await expect(page.locator("#dialog .st-look")).toHaveCount(0);
     // Nothing was saved for it: the default is the game's, not the device's.
@@ -77,26 +81,38 @@ test.describe("phone", () => {
     expect(errors).toEqual([]);
   });
 
-  test("an account that was here before gets Poster too, with no dialog; a saved look, or the address, changes nothing", async ({
+  test("an account that was here before gets Poster too, with no dialog; a saved look that is gone falls to it", async ({
     page,
-    browser,
   }) => {
     await skipTour(page);
+    await asPlayer(page);
     await page.addInitScript(() => {
       try {
-        localStorage.setItem("ea-ui", "classic");
+        localStorage.setItem("ea-ui", "showcase");
       } catch {
         /* No storage. */
       }
     });
     const errors = await openHub(page);
     expect(await look(page)).toBe("poster");
-    // What the look underneath (and a tester's Showcase) left is forgotten.
-    expect(await page.evaluate(() => localStorage.getItem("ea-ui"))).toBeNull();
     await page.waitForTimeout(1500);
     await expect(picker(page)).toHaveCount(0);
     expect(errors).toEqual([]);
-    for (const query of ["?ui=classic", "?ui=showcase"]) {
+  });
+
+  test("the suite's own Lobby keeps the look underneath, and ?ui= still shows either for one page load", async ({
+    page,
+    browser,
+  }) => {
+    await skipTour(page);
+    const errors = await openHub(page);
+    expect(await look(page)).toBeNull();
+    await expect(page.locator("#ui-theme-css")).toHaveCount(0);
+    expect(errors).toEqual([]);
+    for (const [query, want] of [
+      ["?ui=classic", null],
+      ["?ui=poster", "poster"],
+    ] as const) {
       const context = await browser.newContext({
         viewport: { width: 844, height: 390 },
         isMobile: true,
@@ -105,10 +121,11 @@ test.describe("phone", () => {
       try {
         const other = await context.newPage();
         await skipTour(other);
+        // ?ui=classic over a player's default; ?ui=poster over the pin.
+        if (want === null) await asPlayer(other);
         await withQuery(other, query);
         const more = await openHub(other);
-        expect(await look(other), query).toBe("poster");
-        await expect(other.locator("#ui-theme-css")).toHaveCount(1);
+        expect(await look(other), query).toBe(want);
         expect(more).toEqual([]);
       } finally {
         await context.close();
@@ -116,33 +133,29 @@ test.describe("phone", () => {
     }
   });
 
-  test("the Lobby fighter's colour reaches only the places that show it, and coins stay gold", async ({
+  test("--el follows the Lobby fighter's element colour, and coins stay gold", async ({
     page,
   }) => {
     await skipTour(page);
     const errors = await openHub(page);
     const colours = () =>
       page.evaluate(() => ({
-        // Never on the root: a custom property there restyles every element.
         el: document.documentElement.style.getPropertyValue("--el"),
-        sheet: document.getElementById("ui-fighter-colour")?.textContent ?? "",
-        lobby: getComputedStyle(document.querySelector(".lobby-layer")!)
-          .getPropertyValue("--fighter")
-          .trim(),
+        fighter: document
+          .getElementById("lobby-fighter")!
+          .style.getPropertyValue("--element"),
       }));
     const first = await colours();
-    expect(first.el).toBe("");
-    expect(first.sheet).toMatch(/--fighter:#[0-9a-f]{3,8}/i);
-    expect(first.lobby).toMatch(/^#[0-9a-f]{3,8}$/i);
+    expect(first.el).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(first.el).toBe(first.fighter);
     await page.evaluate(() =>
       document
         .querySelector<HTMLElement>('.lobby-step[data-lobby-step="1"]')!
         .click(),
     );
-    await expect
-      .poll(async () => (await colours()).lobby)
-      .not.toBe(first.lobby);
-    expect((await colours()).el).toBe("");
+    await expect.poll(async () => (await colours()).el).not.toBe(first.el);
+    const next = await colours();
+    expect(next.el).toBe(next.fighter);
     // A look may re-point the accent; the coin in the top bar doesn't follow.
     const coin = () =>
       page.evaluate(() => {
@@ -150,7 +163,7 @@ test.describe("phone", () => {
         return icon ? getComputedStyle(icon).color : null;
       });
     const gold = await coin();
-    expect(gold).not.toBeNull();
+    expect(gold).toBe("rgb(255, 214, 91)");
     await page.evaluate(() =>
       document.documentElement.style.setProperty("--ui-accent", "#3aa0ff"),
     );

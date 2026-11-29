@@ -7,9 +7,12 @@ import {
   settle,
 } from "./helpers";
 import { fileURLToPath } from "node:url";
+import { onPlayersLook } from "./players-look";
 
 // One scale for how serious a word is (owner, 27 Nov 2026: colour by danger
 // and importance, without breaking the look): themes/poster/severity.css.
+onPlayersLook();
+
 type Rgb = [number, number, number];
 const lum = (c: Rgb) => {
   const f = (v: number) => {

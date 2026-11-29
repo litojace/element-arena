@@ -1,20 +1,65 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import {
-  UI_THEME,
-  UI_THEME_CSS,
+  DEFAULT_UI_THEME,
+  UI_THEMES,
+  getUiTheme,
+  readUiQuery,
   resetUiThemeForTests,
+  resolveUiTheme,
 } from "../../apps/client/src/ui-theme";
+import { PLAYERS_LOOK } from "../visual/players-look";
 
-// The game's look (ui-theme.ts): Poster, the only one, and the rules its
-// folder keeps. In the page: tests/visual/ui-theme.spec.ts.
-afterEach(() => resetUiThemeForTests());
+// The game's look (ui-theme.ts): Poster for every player, the look
+// underneath kept for the visual tests, and the rules a theme's folder
+// keeps. In the page: tests/visual/ui-theme.spec.ts.
+const store = new Map<string, string>();
+(globalThis as { localStorage?: unknown }).localStorage = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => void store.set(k, v),
+  removeItem: (k: string) => void store.delete(k),
+};
+afterEach(() => {
+  store.clear();
+  resetUiThemeForTests();
+});
+
+const plain = readUiQuery("");
+
+describe("the address", () => {
+  it("reads ?ui=", () => {
+    expect(readUiQuery("?ui=poster")).toEqual({ ui: "poster" });
+    expect(readUiQuery("?ui=classic").ui).toBe("classic");
+    expect(readUiQuery("?ui=showcase").ui).toBeUndefined();
+    expect(readUiQuery("?ui=nonsense").ui).toBeUndefined();
+    expect(readUiQuery("?x=1")).toEqual({ ui: undefined });
+  });
+});
+
+describe("which look shows", () => {
+  it("is Poster with nothing saved, and the look underneath when there is no default", () => {
+    expect(resolveUiTheme(null, plain)).toBe("poster");
+    expect(resolveUiTheme(null, plain, UI_THEMES, null)).toBeNull();
+  });
+  it('a saved "classic" keeps the look underneath (the visual tests pin it)', () => {
+    expect(resolveUiTheme("classic", plain)).toBeNull();
+    expect(resolveUiTheme("classic", readUiQuery("?ui=poster"))).toBe("poster");
+  });
+  it("a saved look that is gone (a tester's Showcase) gets Poster", () => {
+    expect(resolveUiTheme("showcase", plain)).toBe("poster");
+    expect(resolveUiTheme("old-name", plain)).toBe("poster");
+  });
+  it("the address wins for a page load", () => {
+    expect(resolveUiTheme("poster", readUiQuery("?ui=classic"))).toBeNull();
+    expect(
+      resolveUiTheme(null, readUiQuery("?ui=poster"), UI_THEMES, null),
+    ).toBe("poster");
+  });
+});
 
 describe("the look as shipped", () => {
-  it("is Poster alone: Showcase, the picker and the look underneath are gone", () => {
-    expect(UI_THEME).toBe("poster");
-    // It ships in the game's own script: no chunk to wait for at startup.
-    expect(typeof UI_THEME_CSS).toBe("string");
+  it("is Poster alone: Showcase and the picker are gone", () => {
+    expect(UI_THEMES.map((t) => t.id)).toEqual(["poster"]);
     for (const gone of [
       "themes/showcase/index.ts",
       "ui-theme-picker.ts",
@@ -24,18 +69,24 @@ describe("the look as shipped", () => {
         existsSync(new URL(`../../apps/client/src/${gone}`, import.meta.url)),
         gone,
       ).toBe(false);
-    // Nothing reads ?ui= or a saved look any more, and the visual suite
-    // has no look to pin.
-    const src = readFileSync(
-      new URL("../../apps/client/src/ui-theme.ts", import.meta.url),
-      "utf8",
-    );
-    expect(src).not.toMatch(/classic|URLSearchParams|getItem/);
-    for (const gone of [
-      "../visual/harness/look-asked.ts",
-      "../visual/players-look.ts",
-    ])
-      expect(existsSync(new URL(gone, import.meta.url)), gone).toBe(false);
+  });
+  it("every player gets Poster, with nothing saved and nothing in the address", () => {
+    resetUiThemeForTests("");
+    expect(DEFAULT_UI_THEME).toBe("poster");
+    expect(getUiTheme()).toBe("poster");
+    // It ships in the game's own script: no chunk to wait for at startup.
+    expect(typeof UI_THEMES[0].css).toBe("string");
+    store.set("ea-ui", "showcase");
+    expect(getUiTheme()).toBe("poster");
+    store.set("ea-ui", "classic");
+    expect(getUiTheme()).toBeNull();
+  });
+  it("the budget specs measure the look every player gets", () => {
+    // tests/visual/players-look.ts: the battle and panel budgets run in
+    // this look. Changing the default (or reverting it to null, the look
+    // underneath) means changing PLAYERS_LOOK in the same pull request, or
+    // the budgets would go on measuring a look players no longer have.
+    expect(PLAYERS_LOOK).toBe(DEFAULT_UI_THEME ?? "classic");
   });
 
   const dir = (id: string) =>
@@ -86,7 +137,7 @@ describe("the look as shipped", () => {
       ),
     ).toEqual([':root[data-ui="p"] .a, .b', ".e"]);
   });
-  for (const t of [{ id: UI_THEME }])
+  for (const t of UI_THEMES)
     it(`${t.id}: every selector sits under :root[data-ui="${t.id}"]`, () => {
       expect(cssFiles(t.id).length).toBeGreaterThan(0);
       const scope = `:root[data-ui="${t.id}"]`;
@@ -119,4 +170,8 @@ describe("the look as shipped", () => {
             );
       }
     });
+  it("each look's stylesheet loads as text", async () => {
+    for (const t of UI_THEMES)
+      expect(typeof (await t.load()).css).toBe("string");
+  });
 });

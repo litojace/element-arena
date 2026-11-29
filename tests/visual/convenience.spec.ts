@@ -10,6 +10,10 @@ import {
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { KAI, KAI_FRIEND, kaiHistory, myHistory } from "./history-fixture";
 import { CHARACTERS } from "../../packages/shared/src/index";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Five conveniences (22 Nov 2026): Change fighter and a losing-streak note
 // on a bot match's results, Your skills in Settings, Solo test's switches

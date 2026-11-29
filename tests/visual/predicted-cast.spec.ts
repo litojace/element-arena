@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, pushUntilBattle, openPlayPanel, startPractice } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Predicted casts: your own skill starts on the key press, not one network
 // round trip later. The offline harness never sends the server's "cast"

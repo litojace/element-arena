@@ -6,7 +6,10 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
+
+onPlayersLook();
 
 // Your own fighter low on health (low-health.ts): a square "!" before its
 // health bar, which keeps its colour, and a red ring on the canvas. On

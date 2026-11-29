@@ -1,15 +1,103 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { box, hubMenu, openLobby, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
-// What stayed of the glass look's checks once the look the game had before
-// was removed (29 Nov 2026): one knob scales every text size, and on a
-// phone the toast stays off an open panel, a split panel's tabs share the
-// "‹ Back" row, and the hub's screens scroll less. Poster's own surfaces:
-// poster.spec.ts and the poster-* specs.
+// One glass look for every menu (ui/tokens.css --glass-*, applied by
+// ui/aero.css and ui/components.css): panels, sheets, dialogs, the Play
+// drawer and the toast read the same tokens as the Lobby, so changing a
+// token changes all of them. Plus two phone layout rules that came with it:
+// the toast stays off an open panel, and a split panel's tabs share the
+// "‹ Back" row.
 const PHONE = { width: 852, height: 393 };
 
-test.describe("the hub on a phone", () => {
+const bg = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => getComputedStyle(el).backgroundColor);
+const rim = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => getComputedStyle(el).borderTopColor);
+const setToken = (page: Page, name: string, value: string) =>
+  page.evaluate(
+    ([n, v]) => document.documentElement.style.setProperty(n, v),
+    [name, value],
+  );
+
+test.describe("glass", () => {
+  test("every surface reads the glass tokens", async ({ page }, info) => {
+    await page.setViewportSize(PHONE);
+    await openLobby(page);
+    await setInsets(page, ISLAND);
+
+    // A sheet, then a split panel's main column.
+    await hubMenu(page, "missions");
+    const sheet = ".ui-panel.missions-sheet";
+    await expect(page.locator(sheet)).toBeVisible();
+    expect(await bg(page, sheet)).toBe("rgba(12, 18, 35, 0.7)");
+    expect(await rim(page, sheet)).toBe("rgba(226, 200, 140, 0.42)");
+    // Change the token once: the open sheet follows.
+    await setToken(page, "--glass-regular", "rgba(1, 2, 3, 0.5)");
+    expect(await bg(page, sheet)).toBe("rgba(1, 2, 3, 0.5)");
+    await setToken(page, "--glass-rim", "rgb(0, 128, 0)");
+    expect(await rim(page, sheet)).toBe("rgb(0, 128, 0)");
+    await page.evaluate(() =>
+      document.documentElement.removeAttribute("style"),
+    );
+    await setInsets(page, ISLAND);
+    await snap(page, info, "glass-sheet");
+
+    await hubMenu(page, "raids");
+    await page.click('[data-raid-card="grumblecrag"]');
+    const main = ".rh-room .ui-split-main";
+    await expect(page.locator(main)).toBeVisible();
+    expect(await bg(page, main)).toBe("rgba(12, 18, 35, 0.7)");
+    // Cards inside are see-through too, not solid navy blocks.
+    expect(await bg(page, ".rh-seat")).toBe("rgba(70, 100, 180, 0.14)");
+    await page.click("[data-ui-close]");
+
+    // An old-style dialog (Settings): thick glass and the same rim.
+    await page.evaluate(() => document.getElementById("home-settings")!.click());
+    const dialog = "dialog[open]";
+    await expect(page.locator(dialog)).toBeVisible();
+    expect(await bg(page, dialog)).toBe("rgba(11, 16, 32, 0.88)");
+    expect(await rim(page, dialog)).toBe("rgba(226, 200, 140, 0.42)");
+    await setToken(page, "--glass-thick", "rgba(9, 9, 9, 0.6)");
+    expect(await bg(page, dialog)).toBe("rgba(9, 9, 9, 0.6)");
+    // Its dim lets the scene show (it was 80 % black).
+    expect(
+      await page
+        .locator(dialog)
+        .evaluate((el) => getComputedStyle(el, "::backdrop").backgroundColor),
+    ).toBe("rgba(4, 8, 20, 0.5)");
+  });
+
+  test("the Lobby's rail is one glass capsule, the open screen gold", async ({
+    page,
+  }) => {
+    await page.setViewportSize(PHONE);
+    await openLobby(page);
+    const rail = ".lobby-rail";
+    expect(await bg(page, rail)).toBe("rgba(13, 20, 38, 0.62)");
+    expect(await rim(page, rail)).toBe("rgba(226, 200, 140, 0.42)");
+    // Its buttons have no box of their own…
+    expect(await bg(page, `${rail} button`)).toBe("rgba(0, 0, 0, 0)");
+    // …and every one sits inside the capsule.
+    const outer = await box(page, rail);
+    for (const b of await page.locator(`${rail} button`).all()) {
+      const r = (await b.boundingBox())!;
+      expect(r.x).toBeGreaterThanOrEqual(outer.x);
+      expect(r.x + r.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5);
+    }
+    await hubMenu(page, "missions");
+    // Once its colour change (0.15 s) has run.
+    await expect
+      .poll(() => bg(page, `${rail} [aria-current="page"]`))
+      .toBe("rgb(255, 214, 91)");
+  });
+
   test("one knob scales every text size", async ({ page }) => {
     await page.setViewportSize(PHONE);
     await openLobby(page);
@@ -37,6 +125,21 @@ test.describe("the hub on a phone", () => {
     const after = await sizes();
     for (let i = 0; i < probes.length; i++)
       expect(after[i], probes[i]).toBeCloseTo(before[i] * 1.5, 0);
+  });
+
+  test("Low graphics: no blur, a deeper tint", async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
+    await page.setViewportSize(PHONE);
+    await openLobby(page);
+    await hubMenu(page, "missions");
+    const sheet = ".ui-panel.missions-sheet";
+    await expect(page.locator(sheet)).toHaveAttribute("data-graphics", "low");
+    expect(await bg(page, sheet)).toBe("rgba(12, 18, 34, 0.94)");
+    expect(
+      await page
+        .locator(sheet)
+        .evaluate((el) => getComputedStyle(el).backdropFilter),
+    ).toBe("none");
   });
 
   test("the toast stays off an open panel on a phone", async ({
@@ -108,7 +211,7 @@ test.describe("the hub on a phone", () => {
 
 // Shorter screens on a phone held sideways (MOBILE-GLASS.md, "What changed").
 test.describe("phone: less scrolling", () => {
-  test("the Shop folds its empty action bar and shows three tiles a row", async ({
+  test("the Shop folds its empty action bar and shows four tiles a row", async ({
     page,
   }, info) => {
     await page.setViewportSize(PHONE);
@@ -125,8 +228,7 @@ test.describe("phone: less scrolling", () => {
       .evaluate(
         (el) => getComputedStyle(el).gridTemplateColumns.split(" ").length,
       );
-    // Poster's tiles are larger: three a row (four in the look underneath).
-    expect(cols).toBe(3);
+    expect(cols).toBe(4);
     // A pick brings the bar back, Buy in it.
     await page.click('[data-ui-section="today"]');
     await page.click(".fit-deal");

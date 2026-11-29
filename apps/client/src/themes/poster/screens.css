@@ -895,6 +895,14 @@
     align-items: stretch;
   }
 }
+/* Anton's capitals sit high in their line: 1.5 px on a desktop's DECLINE,
+   which the 22 px tab row's stray half pixel had been hiding from the
+   centring check. The label's box is its capitals alone, so the button
+   centres what the eye reads. A browser without text-box (before Chrome
+   133 and Safari 18.2) keeps the label where it was. */
+:root[data-ui="poster"] .friends-sheet .ui-btn > span {
+  text-box: trim-both cap alphabetic;
+}
 /* A tab's count: a chip of the masthead's lighter ink with cream words;
    the chosen tab's cream block keeps the kit's chip. */
 :root[data-ui="poster"]

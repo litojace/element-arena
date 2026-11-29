@@ -6,6 +6,10 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Ascendant Snoozaku (the Spire's fortieth floor, Somnara's id) in the real
 // raid scene, on phones first: its two new attacks must be readable and

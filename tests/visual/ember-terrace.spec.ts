@@ -6,6 +6,10 @@ import {
   snap,
   createRoom,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Emberwing's Sky Terrace is drawn like the painted lava terrace
 // (raid-emberwing-terrace.ts): one atlas drawn while the battle scene is

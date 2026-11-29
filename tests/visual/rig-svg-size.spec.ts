@@ -4,6 +4,10 @@ import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { rigAssets } from "../../apps/client/src/animation/assets";
 import { sizedRigSvg } from "../../apps/client/src/animation/rig-textures";
 import { openLobby } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Rig parts sized in their own SVG text (rig-textures.ts sizedRigSvg) come
 // out pixel for pixel as Phaser's SVG loader made them: it parsed each part,

@@ -8,6 +8,10 @@ import {
   openPlayPanel,
   startPractice,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // A short visible viewport includes Safari's expanded address/tab bars.
 for (const size of [

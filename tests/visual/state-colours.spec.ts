@@ -1,9 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, skipTour } from "./helpers";
+import { onPlayersLook } from "./players-look";
 
 // State in its colour (owner, 27 Nov 2026): themes/poster/state.css. New is
 // one colour everywhere; progress on a cream card is ink, not red; a friend
 // who is here has the presence dot's green edge.
+onPlayersLook();
+
 type Rgb = [number, number, number];
 const lum = (c: Rgb) => {
   const f = (v: number) => {

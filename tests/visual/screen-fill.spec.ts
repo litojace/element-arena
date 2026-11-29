@@ -1,5 +1,9 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The Plaza fills the screen on any shape: an ultrawide monitor,
 // a tall window, a desktop, a phone. When the map is smaller than the view,

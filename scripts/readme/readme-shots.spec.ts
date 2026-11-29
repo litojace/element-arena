@@ -9,6 +9,7 @@
  */
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
+import { playersLook } from "../../tests/visual/players-look";
 import { openLobby, openPlaza } from "../../tests/visual/helpers";
 import {
   INSET,
@@ -110,10 +111,11 @@ for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
       timezoneId: middayZone(),
     });
     try {
+      await playersLook(context);
       const page = await context.newPage();
       await player(page);
       await scene.capture(page);
-      // Poster, the look players have.
+      // The look players have, never the look underneath.
       expect(
         await page.evaluate(() => document.documentElement.dataset.ui),
       ).toBe("poster");

@@ -15,6 +15,9 @@ const SIZES = [
 ];
 
 async function openShop(page: Page) {
+  await page.addInitScript(() => {
+    if (!location.search) history.replaceState(null, "", "/?ui=poster");
+  });
   const errors = await openLobby(page);
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   await expect(page.locator(".fit-room[data-fit-mode='shop']")).toBeVisible();

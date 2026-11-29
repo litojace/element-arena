@@ -20,6 +20,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { openPlaza } from "../../tests/visual/helpers";
+import { playersLook } from "../../tests/visual/players-look";
 import {
   PLAZA_PLACES,
   PLAZA_SPOTS,
@@ -85,6 +86,7 @@ test("plaza square", async ({ browser }) => {
     time: Math.ceil(Date.now() / 900_000) * 900_000 + 20_000,
   });
   const page = await context.newPage();
+  await playersLook(page);
   await player(page);
   await openPlaza(page);
   await page.evaluate(
@@ -266,6 +268,7 @@ for (const place of PLAZA_PLACES.filter((p) => PLACE_SHOTS[p.id]))
         time: Math.ceil(Date.now() / 900_000) * 900_000 + 20_000,
       });
     const page = await context.newPage();
+    await playersLook(page);
     await player(page);
     await madeUpBoard(page);
     await openPlaza(page);
@@ -327,6 +330,7 @@ test("plaza fishing", async ({ browser }) => {
     deviceScaleFactor: 2,
   });
   const page = await context.newPage();
+  await playersLook(page);
   await openPlaza(page);
   mkdirSync(OUT, { recursive: true });
   const shot = async (name: string) => {

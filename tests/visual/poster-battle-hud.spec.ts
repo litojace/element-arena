@@ -1,6 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createRoom, openHub, openPlayPanel, pushUntilBattle } from "./helpers";
+import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
+
+onPlayersLook();
 
 // Poster's battle HUD has no navy left (themes/poster/battle-hud.css): the
 // battle's glass token is ink with no hairline, so the score badge's box,
