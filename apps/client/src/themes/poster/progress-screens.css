@@ -74,8 +74,10 @@
 :root[data-ui="poster"] .lobby-layer .lobby-rank-chip[style*="--rank"] > span {
   color: var(--paper);
 }
-/* Your own row on the board is a cream block: its rank reads in ink. */
-:root[data-ui="poster"] .rk-row:is(.is-me, .is-pinned) .rk-name > small {
+/* Your pinned row under the board is a light block: its rank reads in ink.
+   Your row inside the list stays dark, so its rank keeps the cream-grey
+   above (ink there all but vanished: owner's screenshot, 28 Nov). */
+:root[data-ui="poster"] .rk-pin > .rk-row .rk-name > small {
   -webkit-text-fill-color: var(--ink);
 }
 /* The Profile's Ranked tile: the same diamond before the rank. */
