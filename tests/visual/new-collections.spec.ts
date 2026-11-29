@@ -4,6 +4,10 @@ import { ISLAND, setInsets } from "./ui-measure";
 import { exposeAccount, shopServer } from "./shop-server";
 import { CHARACTERS } from "@arena/shared";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The collections added from 25 Nov 2026 (docs/shop-new-items.md).
 // Skins: each champion's skin previews on the Shop's stage and can be
@@ -217,11 +221,15 @@ for (const size of SIZES.filter(
         }
         if (item.id === "rainbow-entrance") {
           // The arch (DRAWN_ENTRANCES): its green band spans the tile's
-          // picture (0.45 of the whole tile), and most of the stage (a
-          // phone's narrow stage cuts its feet).
+          // picture (about 0.7 of it in either look; Poster's phone tiles
+          // keep a smaller picture, 0.25 of the whole tile), and most of
+          // the stage (a phone's narrow stage cuts its feet).
           expect(
-            await greenSpan(page, await tile.screenshot()),
-          ).toBeGreaterThan(0.35);
+            await greenSpan(
+              page,
+              await tile.locator(".shop-look-preview").screenshot(),
+            ),
+          ).toBeGreaterThan(0.55);
           // The stage shows the arch for only about a second and a half of
           // its 4.4 s cycle, and its clock runs slower than real time on a
           // slow renderer (CI's): sampling it at random missed every arch
