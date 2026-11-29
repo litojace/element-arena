@@ -401,6 +401,112 @@
       name: "spot",
     });
 
+  /* ---------- Hero gallery: the loading paintings in turn ---------- */
+  // The hero painting first, then the game's other loading paintings, one
+  // every few seconds while the hero is on screen, the page in view and
+  // motion on. A painting is downloaded only just before its turn (its
+  // data-src/data-srcset become real), and shown only once it has decoded,
+  // so a slow phone never fades into an empty frame. Previous and next (or
+  // a swipe) step at once and start the wait again.
+  const heroArt = $(".hero-art");
+  const heroSlides = heroArt ? $$(".hero-slide", heroArt) : [];
+  if (heroSlides.length > 1) {
+    const HOLD = 6500;
+    const atLabel = $(".hero-at", heroArt);
+    $(".hero-of", heroArt).textContent = String(heroSlides.length);
+    let at = 0;
+    let timer = 0;
+    let visible = true;
+    let step = 0; // the latest step, so a late decode can't jump back
+    const fetchSlide = (slide) => {
+      if (slide.ready) return slide.ready;
+      for (const el of $$("[data-srcset]", slide)) {
+        el.srcset = el.dataset.srcset;
+        el.removeAttribute("data-srcset");
+      }
+      const img = $("img", slide);
+      if (img.dataset.src) {
+        img.src = img.dataset.src;
+        img.removeAttribute("data-src");
+      }
+      slide.ready = (img.decode ? img.decode() : Promise.resolve()).catch(
+        () => {},
+      );
+      return slide.ready;
+    };
+    const wait = () => {
+      clearTimeout(timer);
+      timer = 0;
+      const on = visible && !document.hidden && !paused;
+      heroArt.classList.remove("turning");
+      if (!on) return;
+      heroArt.style.setProperty("--turn-ms", `${HOLD}ms`);
+      void heroArt.offsetWidth; // restart the bar
+      heroArt.classList.add("turning");
+      timer = setTimeout(() => go(at + 1), HOLD);
+    };
+    const go = (to) => {
+      const n = heroSlides.length;
+      const next = ((to % n) + n) % n;
+      if (next === at) return;
+      const mine = ++step;
+      fetchSlide(heroSlides[next]).then(() => {
+        if (mine !== step) return;
+        const from = heroSlides[at];
+        const into = heroSlides[next];
+        for (const sl of heroSlides) sl.classList.remove("was-on");
+        from.classList.remove("is-on");
+        from.classList.add("was-on");
+        from.setAttribute("aria-hidden", "true");
+        into.removeAttribute("aria-hidden");
+        void into.offsetWidth; // start its fade and drift afresh
+        into.classList.add("is-on");
+        at = next;
+        atLabel.textContent = String(at + 1);
+        // The next one downloads while this one is on show.
+        fetchSlide(heroSlides[(at + 1) % n]);
+        setTimeout(() => {
+          if (mine === step) from.classList.remove("was-on");
+        }, 1200);
+        wait();
+      });
+    };
+    turners.push(wait);
+    if ("IntersectionObserver" in window)
+      new IntersectionObserver((entries) => {
+        visible = entries.some((e) => e.isIntersecting);
+        wait();
+      }).observe(heroArt);
+    document.addEventListener("visibilitychange", wait);
+    heroArt.addEventListener("click", (e) => {
+      const b = e.target.closest(".hero-step");
+      if (b) go(at + Number(b.dataset.turn));
+    });
+    // A sideways swipe on the painting steps too; an upright one scrolls.
+    let x0 = null;
+    let y0 = 0;
+    heroArt.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" || e.target.closest("button")) return;
+      x0 = e.clientX;
+      y0 = e.clientY;
+    });
+    heroArt.addEventListener("pointerup", (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      const dy = e.clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5)
+        go(at + (dx < 0 ? 1 : -1));
+    });
+    heroArt.addEventListener("pointercancel", () => (x0 = null));
+    // The second painting comes once the page has loaded, never before the
+    // hero, so it doesn't slow the first paint.
+    const warm = () => setTimeout(() => fetchSlide(heroSlides[1]), 600);
+    if (document.readyState === "complete") warm();
+    else addEventListener("load", warm, { once: true });
+    wait();
+  }
+
   /* ---------- Champion panel ---------- */
   const dialog = $("#champ");
   if (!dialog || !dialog.showModal) return;
