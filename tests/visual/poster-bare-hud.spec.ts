@@ -1,0 +1,169 @@
+import { expect, test, type Page } from "@playwright/test";
+import { openLobby, hubMenu, snap } from "./helpers";
+import { ISLAND, setInsets } from "./ui-measure";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
+
+// More bare controls (docs/ui-themes.md, "Bare icons"; owner, 29 Nov:
+// "INVITE B, coin F, compare B, server C"):
+// - the top bar's balance: no ink pill. On the Lobby (and the Shop over it)
+//   the number is ink, since the ground is always a light element colour;
+//   on the Plaza it is the coin's gold with the ink edge. The button stays
+//   a 44 px target.
+// - the Shop stage's Hold to compare: a bare icon and word, no block.
+// - the title cover's server line: ink words with no chip.
+const SIZES = [
+  { width: 667, height: 375, phone: true, island: false },
+  { width: 844, height: 390, phone: true, island: false },
+  { width: 852, height: 393, phone: true, island: true },
+  { width: 1440, height: 900, phone: false, island: false },
+];
+const label = (s: (typeof SIZES)[number]) =>
+  `${s.width}x${s.height}${s.island ? "-island" : ""}`;
+
+/** The resolved colour of a CSS colour (Poster's come back as oklch()). */
+const style = (page: Page, sel: string) =>
+  page.evaluate((sel) => {
+    const rgb = (c: string) => {
+      const cx = document.createElement("canvas").getContext("2d")!;
+      cx.fillStyle = c;
+      cx.fillRect(0, 0, 1, 1);
+      return [...cx.getImageData(0, 0, 1, 1).data].slice(0, 3).join(",");
+    };
+    const el = document.querySelector(sel)!;
+    const c = getComputedStyle(el);
+    const root = getComputedStyle(document.documentElement);
+    const r = el.getBoundingClientRect();
+    return {
+      background: c.backgroundColor,
+      border: c.borderTopWidth,
+      borderColor: c.borderTopColor,
+      hit: parseFloat(getComputedStyle(el, "::after").height) || 0,
+      shadow: c.boxShadow,
+      color: rgb(c.color),
+      ink: rgb(root.getPropertyValue("--ink").trim()),
+      coin: rgb(root.getPropertyValue("--tx-coin").trim()),
+      edge: c.textShadow !== "none",
+      w: r.width,
+      h: r.height,
+    };
+  }, sel);
+
+for (const size of SIZES)
+  test(`Poster bare HUD at ${label(size)}: the balance, Hold to compare`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openLobby(page);
+      if (size.island) await setInsets(page, ISLAND);
+
+      // The Lobby: the pill gone, the number in ink, the button a finger big.
+      const pill = await style(page, "#account-coins > .coin-chip");
+      expect(pill.background).toBe("rgba(0, 0, 0, 0)");
+      expect(pill.shadow).toBe("none");
+      const lobby = await style(page, "#account-coins .coin-chip b");
+      expect(lobby.color).toBe(lobby.ink);
+      // A finger's tap on a phone: the box is 34 px and phone-fit.css's
+      // ::after reaches 44 (max(100%, 44px), centred), unchanged by the pill
+      // going. A desktop's mouse has the 40 px box, as before.
+      const tap = await page.evaluate(() => {
+        const b = document.getElementById("account-coins")!;
+        const chip = b.querySelector(".coin-chip")!;
+        const r = b.getBoundingClientRect();
+        const after = getComputedStyle(chip, "::after");
+        const reach =
+          after.content === "none" ? 0 : parseFloat(after.height) || 0;
+        const c = chip.getBoundingClientRect();
+        const x = r.left + r.width / 2;
+        const mid = c.top + c.height / 2;
+        const on = (y: number) => b.contains(document.elementFromPoint(x, y));
+        return {
+          w: r.width,
+          h: Math.max(r.height, reach),
+          above: on(Math.max(mid - Math.max(r.height, reach) / 2 + 1, 1)),
+          below: on(mid + Math.max(r.height, reach) / 2 - 1),
+        };
+      });
+      expect(tap.w).toBeGreaterThanOrEqual(44);
+      expect(tap.h, JSON.stringify(tap)).toBeGreaterThanOrEqual(
+        size.phone ? 44 : 40,
+      );
+      expect(tap.above && tap.below, JSON.stringify(tap)).toBe(true);
+      await snap(page, info, `bare-coin-lobby-${label(size)}`);
+
+      // The Shop over the Lobby: still ink; Hold to compare bare.
+      await hubMenu(page, "shop");
+      const compare = page.locator(".fit-stage [data-preview-compare]");
+      await expect(compare).toBeVisible({ timeout: 15_000 });
+      expect((await style(page, "#account-coins .coin-chip b")).color).toBe(
+        lobby.ink,
+      );
+      const hold = await style(page, ".fit-stage [data-preview-compare]");
+      expect(hold.background).toBe("rgba(0, 0, 0, 0)");
+      expect(hold.borderColor).toBe("rgba(0, 0, 0, 0)");
+      expect(hold.edge).toBe(true);
+      // A phone's finger: the button's hit area (components.css, ::after).
+      if (size.phone) expect(hold.hit).toBeGreaterThanOrEqual(44);
+      await snap(page, info, `bare-compare-${label(size)}`);
+      await page.keyboard.press("Escape");
+
+      // The Plaza: the number in the coin's gold with the ink edge.
+      await page.click('#hub-scenes [data-hub-scene="plaza"]');
+      await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
+      await expect
+        .poll(
+          async () => (await style(page, "#account-coins .coin-chip b")).color,
+        )
+        .toBe(lobby.coin);
+      expect((await style(page, "#account-coins .coin-chip b")).edge).toBe(
+        true,
+      );
+      await snap(page, info, `bare-coin-plaza-${label(size)}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+test("Poster title: the server line is bare ink on the cover", async ({
+  browser,
+}, info) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      (window as any).__showTitle = true;
+      try {
+        localStorage.setItem("ea-hub-scene", "lobby");
+      } catch {
+        /* No storage. */
+      }
+    });
+    await page.goto("/");
+    await expect(page.locator("[data-title-card]")).toBeVisible({
+      timeout: 30_000,
+    });
+    await expect(page.locator("#server-startup")).toHaveCount(0, {
+      timeout: 60_000,
+    });
+    const line = await style(page, ".welcome-gate .title-status");
+    expect(line.background).toBe("rgba(0, 0, 0, 0)");
+    expect(line.color).toBe(line.ink);
+    await snap(page, info, "bare-server-line-844x390");
+  } finally {
+    await context.close();
+  }
+});

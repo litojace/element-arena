@@ -1571,6 +1571,20 @@
   color: var(--paper);
   text-shadow: none;
 }
+/* The server line on the title cover: bare, no ink chip (owner, 29 Nov:
+   option C). Ink words on the gold rays (cream failed AA there, and its
+   outline blurred at this size); the dot keeps its colour with an ink
+   ring. */
+:root[data-ui="poster"] .welcome-gate .title-status {
+  background: none;
+  color: var(--ink);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  word-spacing: 0.15em;
+}
+:root[data-ui="poster"] .welcome-gate .title-status .title-dot {
+  box-shadow: 0 0 0 2px var(--ink);
+}
 /* The version: quiet words in the body face, here and under the sign-in
    screen's quick buttons (it was Anton, as loud as a label). */
 :root[data-ui="poster"] :is(.title-build, .gate-build) {

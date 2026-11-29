@@ -132,6 +132,53 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
 }
+/* The balance, bare: the coin and the number on the top bar with no ink
+   pill (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option F). The
+   button keeps its 44 px box. On the Lobby (and the Shop and every screen
+   over it) the bar stands on the element colour, always light, where gold
+   or cream words fail AA (poster-contrast.spec), so the number is ink; the
+   coin beside it stays gold with the ink outline and says what it is. On
+   the Plaza the bar stands on the scene, light and dark, so the number is
+   the coin's gold with the bare ink edge. (The ids and classes outweigh
+   ui/aero.css's glass and its Low graphics rule.) */
+:root[data-ui="poster"] body.hub-active #account-coins > .coin-chip {
+  gap: 6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  /* What it holds inherits this (its screen reader's "coins" too). */
+  color: var(--ink);
+}
+:root[data-ui="poster"] body.hub-active.hub-plaza #account-coins > .coin-chip {
+  color: var(--tx-coin);
+}
+:root[data-ui="poster"]
+  body.hub-active
+  #account-coins
+  .coin-chip
+  :is(.button-icon, .button-icon svg) {
+  width: 24px;
+  height: 24px;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"] body.hub-active #account-coins .coin-chip b {
+  color: var(--ink);
+  font-size: calc(19px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] body.hub-active.hub-plaza #account-coins .coin-chip b {
+  color: var(--tx-coin);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"]
+  body.hub-active
+  #account-coins:is(:hover, :focus-visible)
+  .coin-chip
+  b {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
 /* The top bar's chat and gear: bare icons on the scene (docs/ui-themes.md,
    "Bare icons"; owner, 28 Nov), as the battle's corner icons and the
    Plaza's are: no ink square, the icon cream with the ink outline and a

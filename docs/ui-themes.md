@@ -232,7 +232,15 @@ game was yellow):
     words read at 1.0–2.4:1 (`poster-contrast.spec.ts` doesn't count the
     outline). So the Lobby's invite seats are a bare plus and word in ink,
     no card, no outline (5.2:1 or more); under a finger the seat's dashed
-    outline shows (owner, 29 Nov: "do the INVITE tiles").
+    outline shows (owner, 29 Nov: "do the INVITE tiles"). The same goes
+    for the top bar's balance (owner, 29 Nov: option F): no pill, the coin
+    gold with the ink outline, the number ink on the Lobby and every
+    screen over it (`#7a5200`, the coin's dark twin, passed on only three
+    of the nine element colours), and the coin's gold with the ink edge on
+    the Plaza (`body.hub-plaza`), whose scene is light and dark. And the
+    title cover's server line is ink words with no chip (on the gold
+    rays). On a dark scene the cream recipe holds: the Shop stage's Hold
+    to compare is a bare icon and word.
   - **One recipe** (`tokens.css`): `--bare-ink` (cream), `--bare-hot`
     (gold), `--bare-icon-edge` (the outline, a `filter` for an icon),
     `--bare-word-edge` (the same as a `text-shadow` for words) and
@@ -243,8 +251,8 @@ game was yellow):
     moves.
   - **Blocks stay** for what is not an icon on a scene: menus, panels and
     dialogs (ink blocks; the gear and Close on a panel's masthead, as the
-    chat drawer's, are the panel's own blocks), the touch controls in a fight, currency (the coin
-    pill), counters and cards, and calls to action (PLAY, Buy). An icon
+    chat drawer's, are the panel's own blocks), the touch controls in a fight, prices
+    and counters on panels and cards, and calls to action (PLAY, Buy). An icon
     beside its word on a stage on a desktop (Entrance, Victory) is a text
     button, and stays a block.
   - **The battle's glass is ink** (`battle-hud.css`): in a match Poster sets
@@ -340,8 +348,9 @@ game was yellow):
   - **The light version:** the colour goes on numbers and key words only;
     headings, labels and body copy stay cream or ink. Today: every price
     and coin amount on a panel (`kit.css`; a price on a button keeps the
-    button's ink, a struck-out price stays grey) and the top bar's balance
-    are gold; the Journey card's next reward is the gold's twin; countdowns
+    button's ink, a struck-out price stays grey) are gold, and so is the
+    top bar's balance on the Plaza (on the Lobby and the screens over it
+    the bare balance's number is ink beside its gold coin: "Bare icons"); the Journey card's next reward is the gold's twin; countdowns
     (`.ui-timer`) are blue, red for the Shop's deal of the day and for a
     Journey clock in its last hour (`journey-view.ts` marks it `is-soon`);
     a mission's XP and a match's XP and season XP are blue; Missions' done
