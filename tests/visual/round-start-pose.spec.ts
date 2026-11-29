@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { createRoom, openLobby, openPlayPanel } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Between rounds nobody moves: the countdown before a round shows each
 // fighter's greeting, never a run on the spot (owner, 20 Nov 2026: your

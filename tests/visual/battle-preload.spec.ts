@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // What a battle needs is ready behind the loading screen, not on its first
 // frames: the Shop skins the fighters wear (a rig used to ask for them on
