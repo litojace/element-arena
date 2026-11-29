@@ -524,6 +524,7 @@ import "./settings-screen.css";
 import { fighterPickerMarkup } from "./fighter-picker";
 import "./result-extras.css";
 import { partyInviteRow } from "./screens/friends-view";
+import { partySheetMarkup, readyOf } from "./party-sheet";
 import { applyUiTheme } from "./ui-theme";
 // The player's look (ui-theme.ts), before anything is drawn.
 void applyUiTheme();
@@ -2362,6 +2363,12 @@ const roomInvites = new RoomInvites({
     void (invite.mode === "party"
       ? request("party-decline", { code: invite.code })
       : request("room-invite-decline", { fromId: invite.fromId })),
+  // Your leader's ready check: Ready or Not ready.
+  answerReady: async (ready) => {
+    const reply = await request("party-ready", { ready });
+    if (!reply.ok) toast(reply.error ?? "The ready check is over.", "warn");
+    return reply.ok;
+  },
   // A friend asked to join your party: Accept brings them onto your stage.
   answerAsk: async (ask, accept) => {
     const reply = await request("party-ask-answer", {
@@ -2504,6 +2511,8 @@ async function askToJoinParty(playerId: string) {
   if (myId) return { ok: false, error: "Leave your room first." };
   const reply = await request("party-ask", { playerId, character: selected });
   if (reply.ok) partyCharacterSent = selected;
+  // An open party: you're in it already (the party state follows).
+  if (reply.joined && !watching) setHubScene("lobby");
   return reply;
 }
 async function acceptParty(code: string) {
@@ -2541,6 +2550,96 @@ function syncPartyInviteDialog() {
       if (button.innerHTML !== state.label) button.innerHTML = state.label;
       button.disabled = state.off;
     });
+}
+/**
+ * The Party sheet (a tap on the party bar): members and their ready ticks,
+ * who can join (the leader picks), Invite and the ready check.
+ */
+function showPartySheet() {
+  const me = accountsUI.account?.id;
+  if (!party || party.members.length < 2 || !me) return;
+  partySheetShown = partySheetMarkup(party, me);
+  dialog(partySheetShown);
+  wirePartySheet();
+}
+/** The open Party sheet's markup (its heading moves to the dialog's bar). */
+let partySheetShown = "";
+/** Redraw an open Party sheet when the party changes (or close it). */
+function syncPartySheet() {
+  // A closed dialog keeps its last screen in the page: only an open sheet.
+  if (
+    !$<HTMLDialogElement>("dialog").open ||
+    !document.getElementById("party-sheet")
+  )
+    return;
+  const me = accountsUI.account?.id;
+  if (!party || party.members.length < 2 || !me) {
+    $<HTMLDialogElement>("dialog").close();
+    return;
+  }
+  const next = partySheetMarkup(party, me);
+  if (next === partySheetShown) return;
+  partySheetShown = next;
+  dialog(next);
+  wirePartySheet();
+}
+function wirePartySheet() {
+  const sheet = document.getElementById("party-sheet");
+  if (!sheet) return;
+  sheet.onclick = async (event) => {
+    const t = (event.target as Element).closest<HTMLButtonElement>("button");
+    if (!t || t.disabled) return;
+    const privacy = t.dataset.uiPartyPrivacy;
+    if (privacy) {
+      if (privacy === (party?.privacy ?? "ask")) return;
+      const reply = await request("party-privacy", { privacy });
+      if (!reply.ok)
+        toast(reply.error ?? "Couldn't change who can join.", "error");
+      return;
+    }
+    const act = t.dataset.partySheet;
+    if (act === "invite") void showPartyInvite();
+    else if (act === "ready-check") {
+      t.disabled = true;
+      const reply = await request("party-ready-check");
+      if (!reply.ok) {
+        toast(reply.error ?? "Couldn't start a ready check.", "error");
+        t.disabled = false;
+      }
+    }
+  };
+}
+/** The ready check as this tab last saw it: its prompt and its result. */
+let readySeen: { until: number; done: boolean } | undefined;
+/**
+ * Follow the party's ready check: a member who hasn't answered gets the
+ * prompt; the leader hears how it ended.
+ */
+function syncReadyCheck() {
+  const me = accountsUI.account?.id;
+  const check = party?.check;
+  if (!party || !check || !me) {
+    roomInvites.withdrawReady();
+    readySeen = undefined;
+    return;
+  }
+  const leader = party.members.find((m) => m.id === party!.leader);
+  if (!check.done && !(me in check.answers))
+    roomInvites.receiveReady({
+      name: leader?.name ?? "Your leader",
+      expiresAt: check.until + (Date.now() - serverNow()),
+    });
+  else roomInvites.withdrawReady();
+  const ended = check.done && readySeen?.done === false;
+  readySeen = { until: check.until, done: check.done };
+  if (!ended || party.leader !== me) return;
+  const notReady = party.members.filter((m) => check.answers[m.id] !== true);
+  toast(
+    notReady.length
+      ? `Not ready: ${notReady.map((m) => m.name).join(", ")}.`
+      : "Everyone's ready. Press PLAY!",
+    notReady.length ? "warn" : "ok",
+  );
 }
 /** Invite a friend into your party: online friends, one tap each. */
 async function showPartyInvite() {
@@ -3258,6 +3357,7 @@ function lobbyView() {
     skin: m.skin ?? null,
     look: m.look ?? {},
     ...(m.away ? { away: true } : {}),
+    ...(party?.check ? { ready: readyOf(party, m.id) } : {}),
   });
   // In someone else's party the leader stands in the middle, as on every
   // member's screen, and you stand beside them (your seat first).
@@ -3275,6 +3375,7 @@ function lobbyView() {
     skin: accountsUI.economy?.looks?.[selected] ?? null,
     look: accountsUI.raidLook ?? {},
     you: true,
+    ...(party?.check && me ? { ready: readyOf(party, me) } : {}),
   };
   return {
     character: selected,
@@ -3636,6 +3737,7 @@ function lobbyAction(action: LobbyAction) {
   else if (action === "ranks") openRanks();
   else if (action === "invite") void showPartyInvite();
   else if (action === "leave-party") void request("party-leave");
+  else if (action === "party") showPartySheet();
   else if (action === "party-room") void followPartyRoom(undefined, true);
   else void accountsUI.showFriends();
 }
@@ -5315,6 +5417,8 @@ socket.on("party", (data: unknown) => {
   syncHub();
   accountsUI.refreshRaids();
   invitesChanged();
+  syncPartySheet();
+  syncReadyCheck();
 });
 socket.on("party-kicked", (data: unknown) => {
   const parsed = partyKickedSchema.safeParse(data);

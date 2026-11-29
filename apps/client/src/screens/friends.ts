@@ -17,7 +17,7 @@ import "./friends.css";
  * answer; the list refreshes itself every 15 s while the sheet is open and
  * when the server says it changed.
  */
-type Reply = { ok: boolean; error?: string };
+type Reply = { ok: boolean; error?: string; joined?: boolean };
 export interface FriendsHooks {
   data(): FriendsData;
   /** Reload the friends list; resolves once data() has it. */
@@ -162,6 +162,8 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
         error: "Parties are unavailable.",
       };
       if (!reply.ok) throw new Error(reply.error ?? "Couldn't ask. Try again.");
+      // An open party takes you at once; otherwise your friend answers.
+      if (reply.joined) return "You joined the party.";
       invited.set(id, Date.now() + INVITED_MS);
       setTimeout(render, INVITED_MS + 50);
       return "Asked. Your friend will answer on their screen.";

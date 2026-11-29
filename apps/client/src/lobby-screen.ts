@@ -217,6 +217,7 @@ export type LobbyAction =
   | "friends"
   | "invite"
   | "leave-party"
+  | "party"
   | "party-room"
   | "guide"
   | "spire"
@@ -279,6 +280,8 @@ export interface LobbyPartyMember {
   kickable?: boolean;
   /** Their connection dropped; the party keeps their place a while. */
   away?: boolean;
+  /** Their answer to a ready check: ready, not, or waiting (null). */
+  ready?: boolean | null;
 }
 export interface LobbyView {
   character: CharacterId;
@@ -407,7 +410,18 @@ export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
     : member.kickable && member.id
       ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${escape(member.name)}: party options"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="Make ${escape(member.name)} the party leader"><b aria-hidden="true">♛</b>Lead</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="Remove ${escape(member.name)} from the party">Kick</button></span>`
       : "";
-  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle">${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? "You" : escape(member.name)}${member.away ? '<small class="lobby-away">· reconnecting</small>' : ""}</figcaption></figure>`;
+  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle">${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? "You" : escape(member.name)}${member.away ? '<small class="lobby-away">· reconnecting</small>' : ""}${readyMark(member.ready)}</figcaption></figure>`;
+}
+/** A ready check's answer beside a seat's name: ✓, ✗ or … (waiting). */
+function readyMark(ready: boolean | null | undefined) {
+  if (ready === undefined) return "";
+  const [mark, word, cls] =
+    ready === true
+      ? ["✓", "ready", "is-ready"]
+      : ready === false
+        ? ["✗", "not ready", "is-not-ready"]
+        : ["…", "waiting for an answer", "is-waiting"];
+  return `<b class="lobby-ready ${cls}" role="img" aria-label="${word}">${mark}</b>`;
 }
 /** The Journey card: season tier, the next cosmetic, today's Daily Spark. */
 export function journeyCard(j: Journey | undefined) {
@@ -515,7 +529,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
   ).join("")}</nav>
 <section class="lobby-stage" aria-label="Your fighter">
-  <div class="lobby-party-bar" id="lobby-party-bar" hidden><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", "Rejoin room")}</button><button type="button" data-lobby-action="leave-party">${iconLabel("leave", "Leave party")}</button></div>
+  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="Your party: who's in it, who can join, ready check"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", "Rejoin room")}</button><button type="button" data-lobby-action="leave-party">${iconLabel("leave", "Leave party")}</button></div>
   <div class="lobby-party">
     <div class="lobby-slot-wrap" id="lobby-slot-0"></div>
     <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle"></div><span class="lobby-floor" aria-hidden="true"></span><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="Poke your fighter" title="Poke your fighter"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>

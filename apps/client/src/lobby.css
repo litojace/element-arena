@@ -888,6 +888,20 @@
   opacity: 0.5;
   filter: grayscale(0.6);
 }
+/* A ready check's answer beside a seat's name. */
+.lobby-ready {
+  margin-left: 5px;
+  font-weight: 800;
+}
+.lobby-ready.is-ready {
+  color: var(--ui-ok, #3ecf8e);
+}
+.lobby-ready.is-not-ready {
+  color: var(--ui-danger, #e5484d);
+}
+.lobby-ready.is-waiting {
+  opacity: 0.75;
+}
 .lobby-away {
   font-weight: 600;
   opacity: 0.8;
@@ -901,6 +915,20 @@
   content: "";
   position: absolute;
   inset: -9px -3px;
+}
+/* The party itself (faces and size): a tap opens the Party sheet. */
+.lobby-party-bar .lobby-party-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.lobby-party-more {
+  font-size: 0.85em;
+  opacity: 0.75;
 }
 .lobby-party-bar .lobby-rejoin {
   background: var(--ui-accent);
@@ -1879,6 +1907,34 @@ body.hub-active #account-coins > * {
   margin: 12px 0 0;
   padding: 0;
   list-style: none;
+}
+/* The Party sheet (party-sheet.ts): members with their ready ticks, who
+   can join, Invite and Ready check. */
+.party-sheet .party-members .ui-row.is-away {
+  opacity: 0.6;
+}
+.party-crown {
+  margin-right: 4px;
+  color: var(--ui-accent);
+  font-style: normal;
+}
+.party-sheet .party-members {
+  gap: 6px;
+  margin-top: 4px;
+}
+.party-sheet-label {
+  margin: 12px 0 6px;
+  font-size: calc(13px * var(--text-scale, 1));
+}
+.party-sheet .ui-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.party-sheet .ui-seg > button {
+  min-height: 44px;
+}
+.party-privacy-hint {
+  margin: 6px 0 10px;
 }
 /* One width for Invite, Invited and In party: the buttons end in one
    column, and a button doesn't change size when you tap it. */

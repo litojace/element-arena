@@ -254,7 +254,9 @@ type Hooks = {
   /** Invite a friend to your Lobby party (the server answers). */
   inviteToParty?: (id: string) => Promise<{ ok: boolean; error?: string }>;
   /** Ask to join a friend's party (Friends: Ask to join). */
-  askToJoin?: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  askToJoin?: (
+    id: string,
+  ) => Promise<{ ok: boolean; error?: string; joined?: boolean }>;
   /**
    * Friends with an invitation from you still open (party or room): every
    * Invite button says Invited until they answer or it expires.
@@ -2115,8 +2117,9 @@ export class AccountUI {
     // It opens on the list it showed last (Recent loads again when picked).
     this.friendsData = { ...this.friendsData, recent: null };
     const fresh = () => this.account?.id === accountId;
-    const ok = (reply: { ok: boolean; error?: string } | undefined) =>
-      reply ?? { ok: false, error: "Invites are unavailable here." };
+    const ok = (
+      reply: { ok: boolean; error?: string; joined?: boolean } | undefined,
+    ) => reply ?? { ok: false, error: "Invites are unavailable here." };
     this.friendsScreen = openFriends({
       host,
       pins: readPinnedFriends(accountId),

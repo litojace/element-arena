@@ -25,7 +25,15 @@ const modeName = {
 
 /** A friend asking to join your party, waiting in the same queue. */
 type AskNotice = PartyAsk & { mode: "ask"; code: "" };
-type Notice = RoomInvite | AskNotice;
+/** Your leader's ready check, waiting for your answer. */
+type ReadyNotice = {
+  mode: "ready";
+  code: "";
+  fromId: "";
+  name: string;
+  expiresAt: number;
+};
+type Notice = RoomInvite | AskNotice | ReadyNotice;
 
 /** Invitations never interrupt a battle or replace an open social/settings screen. */
 export class RoomInvites {
@@ -46,6 +54,8 @@ export class RoomInvites {
       join: (code: string, mode: RoomInvite["mode"]) => Promise<boolean>;
       /** Answer a friend's request to join your party; true once done. */
       answerAsk?: (ask: PartyAsk, accept: boolean) => Promise<boolean>;
+      /** Answer your leader's ready check; true once sent. */
+      answerReady?: (ready: boolean) => Promise<boolean>;
     },
   ) {
     this.root.className = "room-invite-notice";
@@ -87,11 +97,31 @@ export class RoomInvites {
       return;
     this.add({ ...parsed.data, mode: "ask", code: "" });
   }
+  /**
+   * Your leader's ready check: it goes first in the queue (it is over in
+   * seconds) and replaces an earlier one.
+   */
+  receiveReady(check: { name: string; expiresAt: number }) {
+    const open = this.queue.find((n) => n.mode === "ready");
+    if (open && open.expiresAt === check.expiresAt) return;
+    this.queue = [
+      { mode: "ready", code: "", fromId: "", ...check },
+      ...this.queue.filter((n) => n.mode !== "ready"),
+    ];
+    this.render();
+  }
+  /** The ready check ended, or you answered it. */
+  withdrawReady() {
+    if (!this.queue.some((n) => n.mode === "ready")) return;
+    this.queue = this.queue.filter((n) => n.mode !== "ready");
+    if (!this.joining) this.render();
+  }
   /** An invitation nobody can take any more (its party filled or ended). */
   withdraw(code: string) {
     const before = this.queue.length;
     this.queue = this.queue.filter(
-      (item) => item.mode === "ask" || item.code !== code,
+      (item) =>
+        item.mode === "ask" || item.mode === "ready" || item.code !== code,
     );
     // The notice on screen stays put while its Join is on its way.
     if (this.queue.length !== before && !this.joining) this.render();
@@ -125,6 +155,7 @@ export class RoomInvites {
     }
     this.root.hidden = false;
     if (invite.mode === "ask") return this.renderAsk(invite);
+    if (invite.mode === "ready") return this.renderReady(invite);
     const party = invite.mode === "party",
       joinLabel = party ? "Join party" : "Join room";
     this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("friends", party ? "Party invitation" : "Room invitation")}${this.queue.length > 1 ? `<small>${this.queue.length} waiting</small>` : ""}</div><p><b>${escape(invite.name)}</b> ${party ? (invite.leader ? `invited you to <b>${escape(invite.leader)}</b>'s party` : "invited you to their party") : "invited you to play"}</p><span class="room-invite-mode">${party ? "Stand together in the Lobby, then play" : `${modeName[invite.mode]} · ${invite.code}`}</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", "Decline")}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("enter", joinLabel)}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
@@ -179,6 +210,41 @@ export class RoomInvites {
       () => this.render(),
       Math.max(1, invite.expiresAt - Date.now()),
     );
+  }
+  /** Your leader's ready check: Not ready or Ready, with the seconds left. */
+  private renderReady(check: ReadyNotice) {
+    const seconds = () =>
+      Math.max(0, Math.ceil((check.expiresAt - Date.now()) / 1000));
+    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("check", "Ready check")}<small class="room-invite-clock">${seconds()} s</small></div><p><b>${escape(check.name)}</b> asks if you're ready to play</p><span class="room-invite-mode">Answer before the time runs out</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", "Not ready")}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("check", "Ready")}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
+    const clock = this.root.querySelector<HTMLElement>(".room-invite-clock")!;
+    const answer = async (ready: boolean) => {
+      if (this.joining) return;
+      this.joining = true;
+      this.root
+        .querySelectorAll<HTMLButtonElement>("button")
+        .forEach((b) => (b.disabled = true));
+      try {
+        await this.hooks.answerReady?.(ready);
+      } finally {
+        this.joining = false;
+        this.queue = this.queue.filter((n) => n !== check);
+        this.render();
+      }
+    };
+    this.root.querySelector<HTMLButtonElement>(
+      "[data-invite-decline]",
+    )!.onclick = () => void answer(false);
+    this.root.querySelector<HTMLButtonElement>("[data-invite-join]")!.onclick =
+      () => void answer(true);
+    this.mount();
+    // The seconds count down; at zero the notice goes (time ran out).
+    const tick = () => {
+      if (this.queue[0] !== check) return;
+      if (check.expiresAt <= Date.now()) return this.render();
+      clock.textContent = `${seconds()} s`;
+      this.expiry = setTimeout(tick, 250);
+    };
+    this.expiry = setTimeout(tick, 250);
   }
   /** A friend's request to join your party: Decline or Accept. */
   private renderAsk(ask: AskNotice) {

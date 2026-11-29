@@ -3382,6 +3382,8 @@ export interface Reply {
   token?: string;
   id?: string;
   code?: string;
+  /** "party-ask" into an open party: you joined it at once. */
+  joined?: boolean;
   /** Plaza joins: your walker id in it. */
   me?: number;
   /** Plaza joins: which Plaza copy (with `me`). */
