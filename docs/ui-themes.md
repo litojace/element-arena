@@ -79,7 +79,7 @@ level cosmetics, the shop preview, the Lobby fighter's rig), in #761;
 `frame-level-preview` with the fitting room's fix, in #762;
 `new-collections`, in #763; slice 12, the bosses and raids on the canvas,
 in #765; slice 13, the battle's core (arenas, the input clock, rigs,
-predicted casts, snapshots); and slice 14, the timing and budget specs
+predicted casts, snapshots), in #767; and slice 14, the timing and budget specs
 (the battle and PvP profiles, the effect budget, graphics quality, UI
 motion, touch recovery, cosmetic displays, the Lobby's frame rate).
 
