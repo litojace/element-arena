@@ -492,7 +492,21 @@ test("on a slow device a Go walk stops where it was going", async ({
     const p = PLAZA_PLACES.find((x) => x.id === id)!;
     await page.click("#pz-map-btn");
     await longestFrame();
+    const from = await server();
     await page.locator(`.pz-map-list [data-place="${id}"]`).click();
+    // The walk under way first: on a starved CI runner it began more than a
+    // second after the tap, and four still looks at the start were taken
+    // for its end (675 px short of the pond, the longest frame 283 ms,
+    // 29 Nov, #769).
+    await expect
+      .poll(
+        async () => {
+          const b = await server();
+          return Math.hypot(b.x - from.x, b.y - from.y);
+        },
+        { timeout: 30_000, message: `${id}: the walk starts` },
+      )
+      .toBeGreaterThan(12);
     // Until the server's copy stands still (four looks in a row).
     let last = await server(),
       still = 0;
