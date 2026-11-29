@@ -1,6 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, settle, snap } from "./helpers";
-import { playersLook } from "./players-look";
 
 // A player's card, Plaza today and the Plaza map on a phone, in the look
 // players have (themes/poster/plaza-lists.css). The card's labels each sit
@@ -61,7 +60,6 @@ for (const size of [
       hasTouch: true,
     });
     try {
-      await playersLook(context);
       const page = await context.newPage();
       const errors = await openPlaza(page);
       const name = `${size.width}x${size.height}`;

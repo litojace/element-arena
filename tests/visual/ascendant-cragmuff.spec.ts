@@ -6,10 +6,6 @@ import {
   snap,
   createRoom,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Ascendant Cragmuff (the Spire's tenth floor) in the real raid scene: its
 // own atlas, painted once (obsidian fleece, magma crystals, a crest of

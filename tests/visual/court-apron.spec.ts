@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { openHub, pushUntilBattle, snap, openPlayPanel, createRoom } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 for(const size of [{width:844,height:390},{width:844,height:280}]) {
   test(`mobile camera reveals themed foreground at the lower court edge ${size.height}`,async({browser},info)=>{

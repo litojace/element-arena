@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { box, openLobby, snap } from "./helpers";
 import { ISLAND, closeSpot, layoutProblems, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // UI remodel step 4 (docs/ui-remodel/PLAN.md): Missions, the hub's first
 // sheet. The Lobby beside it stays live: the fighter keeps moving, PLAY

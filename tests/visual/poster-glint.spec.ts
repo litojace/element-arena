@@ -1,8 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { askReducedMotion, hubMenu, openHub, skipTour } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-onPlayersLook();
 
 // Poster's glint on the two calls to action that matter, the Lobby's PLAY
 // and the title's "Tap to start" (owner, 27 Nov 2026: "give the important

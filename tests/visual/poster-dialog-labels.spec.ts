@@ -3,7 +3,6 @@ import { fileURLToPath } from "node:url";
 import { openHub, settle, snap } from "./helpers";
 import { exposeAccount } from "./shop-server";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
 
 // The words in a form read in Poster's greys, not the look underneath's
 // blue-greys (style.css: `dialog label` and `.room-panel label` #c1cfe4,
@@ -13,8 +12,6 @@ import { onPlayersLook } from "./players-look";
 //
 // Every text in a label is checked for a blue cast (blue over red by more
 // than 10 of 255), so any of the old blue-greys fails, not one hex value.
-onPlayersLook();
-
 const DIM = [184, 184, 192];
 const CREAM = [244, 234, 213];
 const dialogTs = fileURLToPath(

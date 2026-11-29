@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, openPlayPanel, snap } from "./helpers";
 import { inkOffset } from "./tag-ink";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Watching a room (main.ts renderWatchOverlay, chat/battle-chat.ts,

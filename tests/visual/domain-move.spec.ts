@@ -2,10 +2,6 @@ import { expect, test } from "@playwright/test";
 import { centred } from "./ui-checks";
 import { fileURLToPath } from "node:url";
 import { openHub, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 

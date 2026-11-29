@@ -1,10 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { box, inside, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 async function coldServer(page: Page) {
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {

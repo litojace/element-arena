@@ -2,10 +2,6 @@ import { expect, test } from "@playwright/test";
 import { RULES } from "../../packages/shared/src/index";
 import { INPUT_CLOCK } from "../../apps/client/src/battle-input-clock";
 import { openHub, openPlayPanel, createRoom, pushUntilBattle } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 test("input deadlines survive stopped rendering, quick taps and battle lifecycle changes", async ({
   browser,

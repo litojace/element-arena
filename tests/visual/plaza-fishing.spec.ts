@@ -8,10 +8,6 @@ import {
   PLAZA_POND,
   PLAZA_SPOTS,
 } from "../../packages/shared/src/plaza";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Fishing mode at the pond: the round Fish button at the dock opens it (the
 // camera comes in close, fishing's own buttons replace the walking ones),

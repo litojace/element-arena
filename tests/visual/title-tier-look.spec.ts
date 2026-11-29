@@ -1,13 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
-import { onPlayersLook } from "./players-look";
 import { titleTier } from "../../packages/shared/src/title-tier";
 
 // A title wears its tier's lettering wherever a player's name and title
 // show (title-tag.ts): the Lobby's corner and the Profile, as over heads in
 // the Plaza (plaza-titles.spec.ts). No plate or frame anywhere.
-onPlayersLook();
-
 const TITLES: [string, string][] = [
   ["First Victory", "#9ee6a8"],
   ["Cragbreaker", "#e5bc73"],

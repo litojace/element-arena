@@ -7,11 +7,6 @@ import {
   createRoom,
   inside,
 } from "./helpers";
-import { playersLook } from "./players-look";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * In-game chat on phones (chat/chat-ui.ts, docs/chat-plan.md):
@@ -977,7 +972,6 @@ for (const size of [
     try {
       // In the look players have: the rest of this file still measures the
       // look underneath, where this note is a sentence in pink.
-      await playersLook(context);
       const page = await context.newPage();
       const errors = await openHub(page);
       await page.evaluate(
@@ -1041,7 +1035,6 @@ for (const size of [
       hasTouch: true,
     });
     try {
-      await playersLook(context);
       const page = await context.newPage();
       const errors = await openHub(page);
       await page.evaluate(

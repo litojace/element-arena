@@ -6,10 +6,6 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Ascendant Inkpurr (the Spire's thirtieth floor, Gloomshade's id) in the
 // real raid scene, on phones first: its two new attacks' warnings must be on

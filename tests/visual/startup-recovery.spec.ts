@@ -1,8 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 for (const resource of ["main.ts", "style.css"]) {
   test(`failed ${resource} shows recovery instead of a bare white rotate page`, async ({

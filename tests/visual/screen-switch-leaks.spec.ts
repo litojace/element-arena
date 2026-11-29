@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Switching Lobby → Plaza for a while must not pile anything
 // up: each screen stops and lets go of what it started when it is left.

@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
 import { exposeAccount } from "./shop-server";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // A long press on a phone is a game action (hold to compare in the Shop),
 // never the phone's text selection or Copy menu (owner, 6 Nov

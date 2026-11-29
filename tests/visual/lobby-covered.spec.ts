@@ -1,10 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
-import { playersLook } from "./players-look";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The Lobby holds still behind what covers it (lobby.css): under a full hub
 // panel the parts it covers (data-ui-covered) pause whatever moves in them,
@@ -161,7 +156,6 @@ test("a full screen's repeat open and its close restyle the Lobby once", async (
 }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 844, height: 390 });
-  await playersLook(page);
   const errors = await openLobby(page);
   const shown = (sel: string) =>
     page.locator(`.ui-panel-host:not([data-ui-parked]) ${sel}`).first();
