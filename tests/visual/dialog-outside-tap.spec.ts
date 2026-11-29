@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // A tap outside the game's dialog closes it, as its × does, on every screen
 // that opens in it (owner, 29 Nov: Invite a friend stayed open when tapped

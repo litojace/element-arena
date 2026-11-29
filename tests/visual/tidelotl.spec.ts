@@ -6,10 +6,6 @@ import {
   snap,
   createRoom,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Tidewyrm is drawn as Tidelotl, the axolotl (boss-tidelotl.ts,
 // boss-tidelotl-rig.ts): its pieces are painted once into two atlases when

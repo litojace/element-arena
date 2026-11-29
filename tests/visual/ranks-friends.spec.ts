@@ -9,10 +9,6 @@ import {
   spills,
 } from "./ui-checks";
 import { ISLAND, closeSpot, layoutProblems, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // UI remodel step 6 (docs/ui-remodel/PLAN.md): Ranks (a panel) and Friends
 // (a sheet beside the live Lobby). Measured at the five review sizes with

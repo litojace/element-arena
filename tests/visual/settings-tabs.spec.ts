@@ -9,10 +9,6 @@ import {
   startPractice,
 } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The gear opens Settings (owner, 28 Nov 2026: its menu of nine went):
 // four tabs on the masthead after the title, Game, Help, Account and About,

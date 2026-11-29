@@ -17,9 +17,6 @@ const SIZE = { width: 844, height: 390 };
 
 async function start(page: Page, room: () => void) {
   await skipTour(page);
-  await page.addInitScript(() => {
-    if (!location.search) history.replaceState(null, "", "/?ui=poster");
-  });
   const errors = await openHub(page);
   await page.evaluate(room);
   await openPlayPanel(page);

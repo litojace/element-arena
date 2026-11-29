@@ -324,7 +324,8 @@ for (const size of SIZES)
       await page.locator(".ui-sheet .ui-close").click();
       await expect(page.locator(".ui-sheet")).toHaveCount(0);
 
-      // Settings → Graphics → Low: panels drop the blur behind them.
+      // Poster blurs nothing behind a panel, at High graphics or Low (the
+      // look underneath blurred at High; removed 29 Nov 2026).
       const blur = await page.evaluate(() => {
         const w = window as any;
         const read = () =>
@@ -341,7 +342,7 @@ for (const size of SIZES)
         document.querySelector<HTMLElement>(".ui-panel .ui-close")!.click();
         return { high, low };
       });
-      expect(blur.high).toContain("blur");
+      expect(blur.high).toBe("none");
       expect(blur.low).toEqual(["low", "none"]);
 
       // The purchase confirmation: Escape or Cancel says no, Buy says yes.

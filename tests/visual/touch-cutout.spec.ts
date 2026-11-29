@@ -5,10 +5,6 @@ import {
   pushUntilBattle,
   startPractice,
 } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // In a battle on a phone held sideways, the touch controls sit closer to
 // the edges than the safe area (style.css, "Big phones"), but never over the

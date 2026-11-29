@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
 import { box, inside, openHub, pushUntilBattle, snap, openPlayPanel, createRoom, startPractice } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 const COURTS = ["classic", "tide-pools", "ember-forge", "shifting-ruins"] as const;
 const SIZES = [

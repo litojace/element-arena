@@ -9,9 +9,6 @@ import { hubMenu, openHub, skipTour } from "./helpers";
 test("Poster: numbers in columns line up", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
-  await page.addInitScript(() => {
-    if (!location.search) history.replaceState(null, "", "/?ui=poster");
-  });
   const errors = await openHub(page);
   await page.evaluate(() => document.fonts.ready);
   // The coins in the header change in place.

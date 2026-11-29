@@ -4,10 +4,6 @@ import { fileURLToPath } from "node:url";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Share card as a picture to keep (owner, 25 Nov 2026): Share opens the

@@ -1,10 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Shots are drawn on your timeline (apps/client/src/networking/timeline-lead.ts):
@@ -162,7 +158,13 @@ test("your shot's blast plays when it reaches a still target, once", async ({
         },
       ];
       w.__push();
-      await new Promise((r) => setTimeout(r, 450));
+      // It reaches p2's edge in about 0.15 s of flight. Up to 3 s for the
+      // frames that fly it: a starved CI runner drew none for a second at a
+      // time, and a fixed 0.45 s judged before the shot got there (29 Nov,
+      // #769). The server's impact below still comes after.
+      const t0 = performance.now();
+      while (!w.__impacts.length && performance.now() - t0 < 3000)
+        await new Promise((r) => setTimeout(r, 50));
       const early = (w.__impacts as unknown[]).length;
       // The server's impact for it, a round trip later.
       w.__snap.projectiles = [];

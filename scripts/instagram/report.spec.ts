@@ -12,10 +12,8 @@
  */
 import { expect, test } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { openHub } from "../../tests/visual/helpers";
-import { lookShown, onPlayersLook } from "../../tests/visual/players-look";
+import { lookShown, openHub } from "../../tests/visual/helpers";
 
-onPlayersLook();
 const OUT = "instagram-clips/report";
 
 test("report a problem", async ({ browser }) => {

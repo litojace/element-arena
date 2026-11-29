@@ -1,9 +1,5 @@
 import { expect, test, type CDPSession, type Page } from "@playwright/test";
 import { openHub, openPlayPanel, createRoom, pushUntilBattle } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * A press's wait from the touch to its handler (battle-perf.ts,

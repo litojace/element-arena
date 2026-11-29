@@ -1,11 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { openLobby, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
 
-// In the look players have (players-look.ts): the mode box is white there,
 // and the levels' colours have to read on it.
-onPlayersLook();
-
 // The bot's levels in the Lobby's mode menu (lobby-screen.ts AI_LEVELS):
 // each level's name in its colour (green, amber, red) with 1 to 3 pips, so
 // it reads without the colour too, and a line of its own under it.

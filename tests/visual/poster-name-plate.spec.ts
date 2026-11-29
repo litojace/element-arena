@@ -1,9 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { hubMenu, openHub, skipTour } from "./helpers";
-import { onPlayersLook } from "./players-look";
 import { ISLAND, setInsets } from "./ui-measure";
-
-onPlayersLook();
 
 // The Lobby's name plate shows every fighter's name whole (owner's rule: no
 // "…" on what matters). In Poster's wider face the look underneath's 150 px

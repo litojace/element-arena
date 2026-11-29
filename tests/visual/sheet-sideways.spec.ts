@@ -10,10 +10,6 @@ import {
 } from "./helpers";
 import { finger, sideways } from "./scroll-sweep";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The match's opening and closing sheets (the raid and Spire briefings,
 // every mode's results) scroll up and down only. A raid's results once

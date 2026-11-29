@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ROWS } from "../../apps/client/src/ui/scroll-rows";
 import { hubMenu, openHub, openPlaza, snap } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // Rows that scroll sideways share one behaviour (ui/scroll-rows.ts): an edge
 // fades where more is hidden past it, and they never scroll up and down.

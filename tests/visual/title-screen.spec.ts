@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { box, inside, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /** The title screen, as on a fresh launch (title-skip.ts skips it elsewhere). */
 async function openTitle(page: Page) {
