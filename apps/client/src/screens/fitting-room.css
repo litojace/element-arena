@@ -131,8 +131,12 @@
   background: none;
   box-shadow: none;
 }
+/* As high as the stage leaves room for, too (its host is a size container,
+   cosmetic-review.css): on a short phone (844 x 280) 70% of a wide stage
+   made the portrait taller than its host, under the stars' row, and the
+   frame's stars fell off the screen (Poster's wider stage, 29 Nov 2026). */
 .fit-frame-avatar {
-  width: min(70%, 260px);
+  width: min(70%, 260px, 80cqh);
   aspect-ratio: 1;
   margin: auto;
 }
