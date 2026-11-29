@@ -39,6 +39,7 @@ const tokens = (page: Page) =>
       const root = getComputedStyle(document.documentElement);
       const v = (name: string) => rgb(root.getPropertyValue(name).trim());
       const out: Record<string, number[]> = {
+        ink: v("--ink"),
         ink3: v("--ink-3"),
         paper: v("--paper"),
       };
@@ -106,9 +107,11 @@ test("Poster's text colours: AA on ink and, as their twins, on cream; each where
         [sel, resolver.toString()] as const,
       );
 
-    // The Lobby: the balance in gold, the Journey card's next reward in the
-    // gold's twin for its cream card.
-    expect(await colourOf("body.hub-active .coin-chip b")).toEqual(t.coin);
+    // The Lobby: the balance stands bare on the always-light element colour,
+    // so its number is ink beside the gold coin (owner, 29 Nov: option F;
+    // on the Plaza it is gold: poster-bare-hud.spec.ts). The Journey card's next reward in
+    // the gold's twin for its cream card.
+    expect(await colourOf("body.hub-active .coin-chip b")).toEqual(t.ink);
     expect(
       await colourOf("#lobby-journey-card > small:not(.lobby-spark)"),
     ).toEqual(t["coin-paper"]);

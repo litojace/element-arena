@@ -209,3 +209,40 @@
     padding-inline: 2px;
   }
 }
+
+/* Hold to compare, on the stage: a bare icon and word, no block
+   (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option B). The stage is
+   dark art, where cream with the ink outline reads; the button keeps its
+   box. Gold while held, under a finger or with focus. */
+:root[data-ui="poster"] .fit-stage .fit-stage-tools [data-preview-compare] {
+  border-color: transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"]
+  .fit-stage
+  .fit-stage-tools
+  [data-preview-compare]
+  > svg {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"]
+  .fit-stage
+  .fit-stage-tools
+  [data-preview-compare]:is(
+    [aria-pressed="true"],
+    :hover,
+    :focus-visible,
+    :active
+  ) {
+  background: none;
+  color: var(--bare-hot);
+}
