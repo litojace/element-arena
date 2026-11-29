@@ -414,8 +414,10 @@ for (const size of [
         expect(b.taps, where).toBe(true);
         expect(b.inside, where).toBe(true);
       }
-      // A finished match is a whole-screen sheet: the chat is an ink square
-      // there, so it reads on a win's sheet in any fighter's colour.
+      // A finished match is a whole-screen sheet: the battle's chat hides
+      // and the room's chat (#chat-button) stands over the sheet, a bare
+      // cream icon with its ink outline like the battle's (#750, owner
+      // 28 Nov), so it reads on a win's sheet in any fighter's colour.
       await push(
         page,
         `s.phase = "finished"; s.winner = "me"; s.matchId = "m1"; s.scores = { me: 3, p2: 1 };`,
@@ -424,8 +426,19 @@ for (const size of [
         /\bis-victory\b/,
       );
       await page.waitForTimeout(500);
-      const chat = (await buttons()).find((b) => b.sel === "#battle-chat")!;
-      expect(chat.background, JSON.stringify(chat)).toBe("rgb(13, 13, 15)");
+      const chat = await page.locator("#chat-button").evaluate((el) => {
+        const c = getComputedStyle(el),
+          r = el.getBoundingClientRect();
+        return {
+          shown: c.display !== "none" && r.width > 0 && r.height > 0,
+          background: c.backgroundColor,
+          colour: c.color,
+        };
+      });
+      await expect(page.locator("#battle-chat")).toBeHidden();
+      expect(chat.shown, JSON.stringify(chat)).toBe(true);
+      expect(chat.background, JSON.stringify(chat)).toBe("rgba(0, 0, 0, 0)");
+      expect(chat.colour, JSON.stringify(chat)).toBe("rgb(244, 234, 213)");
       expect(errors).toEqual([]);
     } finally {
       await context.close();
