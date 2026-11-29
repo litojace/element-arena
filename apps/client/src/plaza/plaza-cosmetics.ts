@@ -49,12 +49,7 @@ import {
 import { rigEntrance, rigVictory } from "../skins/rig-piece-fx";
 import { wornArt } from "../skins/skin-art";
 import { auraScale } from "../aura-size";
-import {
-  MENU_GROUND_FLAT,
-  MENU_GROUND_WIDE,
-  groundDrop,
-  menuFootprintScale,
-} from "../ground";
+import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
@@ -80,8 +75,11 @@ export const PLAZA_PX_PER_ART = PLAZA_SPRITE_PX / ART_W;
  */
 export const PLAZA_AURA_BOOST = 1.35;
 export const PLAZA_AURA_SCALE = auraScale(PLAZA_PX_PER_ART) * PLAZA_AURA_BOOST;
-/** The ground's flatness outside battle (ground.ts): shadow and aura alike. */
-export const PLAZA_AURA_FLAT = MENU_GROUND_FLAT;
+/**
+ * The Plaza's ground is seen from above, as the court is: the battle's
+ * flatness (ground.ts), shadow and aura alike.
+ */
+export const PLAZA_AURA_FLAT = BATTLE_GROUND_FLAT;
 /**
  * A champion's ground on the Plaza (ground.ts): how far below the feet its
  * shadow and aura sit (Plaza px), and how much wider they are than the
@@ -91,7 +89,7 @@ export const plazaGround = (id?: string | null) => {
   const known = id && id in CHARACTERS ? (id as CharacterId) : undefined;
   return {
     drop: known ? groundDrop(known) * PLAZA_PX_PER_ART : 0,
-    wide: known ? menuFootprintScale(known) : MENU_GROUND_WIDE,
+    wide: known ? footprintScale(known) : 1,
   };
 };
 /** Colors' scale (Plaza px per rig unit; a rig unit is two art units). */

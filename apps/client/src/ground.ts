@@ -12,14 +12,15 @@ import type { CharacterId } from "@arena/shared";
  *   lower by `groundDrop` for the few whose art reaches below it;
  * - its width follows the champion's `footprint`;
  * - its shape comes from two sets of numbers, and only two:
- *   - BATTLE_GROUND_FLAT in a battle (PvP, raids and the Spire: the court,
- *     seen from above);
- *   - MENU_GROUND_FLAT and MENU_GROUND_WIDE everywhere else: the Lobby, the
- *     Fighters page, the Shop and Wardrobe, the Plaza, the menu art's own
- *     shadow (cards, the VS screen, results, the loading runner) and the
- *     cosmetic previews. The owner (28 Nov 2026) first had every view take
- *     the battle's shape, then found it too wide outside PvP: "keep this
- *     size in PvP, make it narrower everywhere else".
+ *   - BATTLE_GROUND_FLAT where the ground is seen from above: battles (PvP,
+ *     raids and the Spire) and the Plaza;
+ *   - MENU_GROUND_FLAT and MENU_GROUND_WIDE on the menus' stages, seen from
+ *     the front: the Lobby, the Fighters page, the Shop and Wardrobe, the
+ *     menu art's own shadow (cards, the VS screen, results, the loading
+ *     runner) and the cosmetic previews.
+ *   The owner (28 Nov 2026) first had every view take the battle's shape,
+ *   then found it too wide on the menus (29 Nov: "option A, 0.2, the same
+ *   for the Lobby, Shop and Wardrobe; keep PvP and the Plaza at 0.375").
  * A champion that floats keeps the same ellipse: only its body hovers above
  * it (HOVERING in creature-design.ts).
  *
@@ -28,18 +29,19 @@ import type { CharacterId } from "@arena/shared";
  */
 
 /**
- * Height over width of a champion's shadow and aura in battle: the court's
- * 48 × 18 shadow.
+ * Height over width of a champion's shadow and aura in battle and on the
+ * Plaza: the court's 48 × 18 shadow.
  */
 export const BATTLE_GROUND_FLAT = 18 / 48;
 /**
- * Height over width of a champion's shadow and aura outside battle: the
- * menus' flatter floor (their camera looks at the champion from the front).
+ * Height over width of a champion's shadow and aura on the menus' stages:
+ * flatter, as their camera looks at the champion from the front (owner's
+ * choice, 29 Nov 2026).
  */
-export const MENU_GROUND_FLAT = 26 / 128;
+export const MENU_GROUND_FLAT = 0.2;
 /**
- * How wide a champion's shadow and aura are outside battle, against the
- * battle's (1 = as wide).
+ * How wide a champion's shadow and aura are on the menus' stages, against
+ * the battle's (1 = as wide).
  */
 export const MENU_GROUND_WIDE = 1;
 /** The standard footprint: half the shadow's width, in art units. */
@@ -73,9 +75,9 @@ export const groundDrop = (id: CharacterId) => DROP[id] ?? 0;
 export const footprint = (id: CharacterId) => WIDE[id] ?? FOOTPRINT;
 /** This champion's footprint against the standard one (scales its aura). */
 export const footprintScale = (id: CharacterId) => footprint(id) / FOOTPRINT;
-/** Half the width of this champion's shadow outside battle (art units). */
+/** Half the width of this champion's shadow on the menus' stages (art units). */
 export const menuFootprint = (id: CharacterId) =>
   footprint(id) * MENU_GROUND_WIDE;
-/** This champion's aura and shadow scale outside battle. */
+/** This champion's aura and shadow scale on the menus' stages. */
 export const menuFootprintScale = (id: CharacterId) =>
   footprintScale(id) * MENU_GROUND_WIDE;
