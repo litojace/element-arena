@@ -616,8 +616,9 @@ body::before {
    (owner, 29 Nov). Every painting fills the frame; the one on show fades
    in over the last and drifts slowly closer. The gallery's paintings are
    cut around their fighters (tools/make-images.py, GALLERY), so they sit
-   in the middle of every frame shape; the first keeps its own framing
-   above. */
+   in the middle of every frame shape; a raid boss, taller than the frame,
+   is shown from the height of its face (--y on the slide). The first
+   keeps its own framing above. */
 .hero-slide {
   position: absolute;
   inset: 0;
@@ -635,7 +636,7 @@ body::before {
   transition: none;
 }
 .hero-art .hero-slide:not(.hero-slide-first) img {
-  object-position: 50% 50%;
+  object-position: 50% var(--y, 50%);
 }
 /* A fighter near the top right (the free-for-alls): shown from a little
    higher where the stickers sit in that corner (phones), so they never

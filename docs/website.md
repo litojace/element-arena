@@ -395,9 +395,10 @@ from the build machine, so this is from what they are known to do):
 - The hero (owner, 26 Nov: "the words cover the art"): the painting is a
   band of its own, cut to the two fighters and the beam, and the words sit
   under it, on phones and desktops alike; no word covers a creature.
-- The hero's gallery (owner, 29 Nov: "the loading paintings are lovely"):
-  after the hero painting, the game's loading paintings take turns in the
-  same frame, one every 6.5 s while the hero is on screen, the tab in view
+- The hero's gallery (owner, 29 Nov: "the loading paintings are lovely",
+  then "there are more paintings"): after the hero painting, the game's
+  loading paintings and the seven raid bosses' splash paintings take turns
+  in the same frame (14 more, a fighters' scene then a boss), one every 6.5 s while the hero is on screen, the tab in view
   and motion on; each fades in and drifts slowly closer. Previous and next
   buttons (and a sideways swipe) step at once; the pause switch at its
   bottom left stops it. A painting downloads only just before its turn
@@ -472,7 +473,10 @@ the width. The calm paintings whose pair stands far to the left (aurora,
 moonlit ruins, sky harbour, vanguard hill, picnic) would need a 2x zoom or
 more, and go soft, so they are left out. The free-for-alls with a fighter
 near the top right are shown from a little higher on phones
-(`data-high`), where the stickers sit in that corner.
+(`data-high`), where the stickers sit in that corner. The raid bosses' splash
+paintings (`boss-<id>`, from `raid-splash/<id>.webp`) are cut the same
+way; a boss is taller than the frame, so each slide carries the height of
+its face (`style="--y: …"`, the vertical object-position).
 
 ## Preview locally
 

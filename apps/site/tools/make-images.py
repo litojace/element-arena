@@ -39,15 +39,25 @@ HEROES = {
 # is 1.8:1, the hero frame's tallest shape, so nothing it shows is lost.
 # Paintings whose fighters stand far to one side (the calm aurora,
 # moonlit ruins, sky harbour, vanguard hill and picnic) can't be centred
-# without zooming 2x or more, so they stay out.
+# without zooming 2x or more, so they stay out. The raid bosses' splash
+# paintings (owner, 29 Nov: "there are more paintings") take turns with
+# them; a boss is taller than the cut, so index.html shows each from the
+# height of its face (--y on the slide).
 GALLERY = {
     "duel-corsairs": (0.48, 0.36, 1),
+    "boss-emberwing": (0.45, 0.33, 1),
     "rest-market": (0.49, 0.45, 1),
+    "boss-tidewyrm": (0.55, 0.36, 1),
     "ffa-ember-forge": (0.54, 0.39, 1),
+    "boss-gloomshade": (0.48, 0.33, 1),
     "rest-hoi-an": (0.36, 0.47, 1.25),
+    "boss-prismatail": (0.47, 0.42, 1),
     "ffa-tide-pools": (0.505, 0.40, 1),
+    "boss-somnara": (0.52, 0.36, 1),
     "rest-ring-toss": (0.605, 0.42, 1.2),
+    "boss-grumblecrag": (0.45, 0.42, 1),
     "ffa-shifting-ruins": (0.52, 0.43, 1),
+    "boss-storm-twins": (0.48, 0.41, 1),
 }
 GALLERY_ASPECT = 1.8
 BOSSES = ["grumblecrag", "tidewyrm", "gloomshade", "somnara", "prismatail", "emberwing", "storm-twins"]
@@ -79,7 +89,12 @@ def gallery():
     out = OUT / "gallery"
     shutil.rmtree(out, ignore_errors=True)
     for name, (cx, cy, zoom) in GALLERY.items():
-        im = Image.open(ART / f"loading-art/startup-art-{name}.webp").convert("RGB")
+        src = (
+            ART / f"raid-splash/{name[5:]}.webp"
+            if name.startswith("boss-")
+            else ART / f"loading-art/startup-art-{name}.webp"
+        )
+        im = Image.open(src).convert("RGB")
         cut = gallery_cut(im, cx, cy, zoom)
         # The cut's own width (no upscaling) and a phone-sized copy.
         for w in (960, cut.width):
