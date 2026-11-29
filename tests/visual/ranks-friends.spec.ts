@@ -24,8 +24,7 @@ onPlayersLook();
  * the tab's (for where its ink can't be told from the tab's corners).
  */
 /** The lowest WCAG contrast of a rank (`.rk-name > small`, as painted: its
- *  text fill) against the first opaque background at or above it (its own
- *  label, or its row),
+ *  text fill) against the first opaque background at or above it (its row),
  *  over every row the selector matches. */
 async function rankContrast(page: Page, row: string): Promise<number> {
   return page.evaluate((sel) => {
@@ -346,7 +345,7 @@ for (const size of SIZES)
       await expect(pinned.locator(".rk-place")).toContainText("2");
       await expect(panel.locator(".rk-list .rk-row.is-me")).toHaveCount(1);
       // Ranks read on every row, in the tier's colour: on the list's dark
-      // rows, and on an ink label in the pinned row's light block. A rule
+      // rows, and on the pinned row's lighter ink. A rule
       // once inked your list row, and "Spark II" all but vanished (owner's
       // screenshot, 28 Nov).
       // Every rank in the list wears its tier's colour; each must read.
