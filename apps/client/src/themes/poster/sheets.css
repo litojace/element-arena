@@ -507,7 +507,9 @@
   #arena-overlay#arena-overlay
   .rw-tile.has-mark
   .rw-tier {
-  color: var(--paper);
+  /* The mastery tier's name wears its tier's colour, as a rank's name does
+     (#745; MASTERY_TIERS' colours are light, 4.5:1 or more on the ink). */
+  color: var(--rw-mark);
 }
 /* A bot match's XP (journey-result-xp, adventure-ui.ts): an ink block,
    the level a square in the element colour, the bar flat, and the level-up

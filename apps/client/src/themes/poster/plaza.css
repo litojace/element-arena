@@ -33,7 +33,8 @@
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
 }
 :root[data-ui="poster"] .plaza-layer .pz-event.soon b {
-  color: var(--el);
+  /* The countdown to the next event in the time colour (tokens.css). */
+  color: var(--tx-time);
 }
 :root[data-ui="poster"] .plaza-layer .pz-feed div {
   border: 0;

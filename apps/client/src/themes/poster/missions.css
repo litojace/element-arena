@@ -80,3 +80,12 @@
 :root[data-ui="poster"] .missions-gift .ui-kicker {
   color: var(--gold, #ffd65b);
 }
+
+/* Text colour (tokens.css, --tx-*): how many are done reads green, a
+   mission's XP in the time-and-XP blue (its coins are gold, kit.css). */
+:root[data-ui="poster"] .missions-sum b.ui-num {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .missions-pay > span:not([class]) {
+  color: var(--tx-time);
+}

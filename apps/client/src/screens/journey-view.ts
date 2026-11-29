@@ -40,7 +40,14 @@ import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import type { Economy } from "../../../../packages/shared/src/shop";
 import { menuIcon } from "../menu-icons";
 import { itemPicture, picksCountdown } from "../shop-ui";
-import { seasonCountdown, serverDay, weeklyCountdown } from "../ui/countdown";
+import {
+  nextPacificWeekAt,
+  seasonCountdown,
+  seasonEndsAt,
+  serverDay,
+  weeklyCountdown,
+} from "../ui/countdown";
+import { serverNow } from "../server-clock";
 import {
   actionBar,
   actions,
@@ -59,6 +66,16 @@ export const JOURNEY_TABS: [JourneyTab, string][] = [
   ["levels", "Levels"],
   ["arcade", "Weekly arcade"],
 ];
+
+/** A countdown; within its last hour it is marked `is-soon` (Poster reads
+ * it in the urgent red, docs/ui-themes.md "Text colour"). */
+const countdownTimer = (text: string, endsAt: number, now = serverNow()) => {
+  const t = timer(text);
+  return endsAt - now < 3_600_000
+    ? t.replace('class="ui-timer"', 'class="ui-timer is-soon"')
+    : t;
+};
+
 /** Season XP each weekly goal pays (the server's amount). */
 export const WEEKLY_GOAL_XP = 250;
 
@@ -196,7 +213,7 @@ function banner(tab: "season" | "levels", d: JourneyData) {
   );
   const main =
     tab === "season"
-      ? `<span class="journey-row"><b class="ui-h">${esc(s.theme.name)}</b><span class="ui-num journey-tier-count">Tier ${s.tier} / ${s.rules.tiers}</span></span>${bar(s.into, s.rules.tierXp, { label: "Season tier progress", color: "linear-gradient(90deg, var(--season), var(--season-2))", thick: true })}<span class="journey-row"><small class="ui-note">${s.tier >= s.rules.tiers ? `All ${s.rules.tiers} tiers earned` : `${num(s.into)} / ${num(s.rules.tierXp)} XP to tier ${s.tier + 1}`}</small>${timer(`Ends in ${seasonCountdown(s.id)}`)}</span>`
+      ? `<span class="journey-row"><b class="ui-h">${esc(s.theme.name)}</b><span class="ui-num journey-tier-count">Tier ${s.tier} / ${s.rules.tiers}</span></span>${bar(s.into, s.rules.tierXp, { label: "Season tier progress", color: "linear-gradient(90deg, var(--season), var(--season-2))", thick: true })}<span class="journey-row"><small class="ui-note">${s.tier >= s.rules.tiers ? `All ${s.rules.tiers} tiers earned` : `${num(s.into)} / ${num(s.rules.tierXp)} XP to tier ${s.tier + 1}`}</small>${countdownTimer(`Ends in ${seasonCountdown(s.id)}`, seasonEndsAt(s.id))}</span>`
       : (() => {
           const next = nextMilestones(p.level, 1)[0];
           return `<span class="journey-row"><b class="ui-h">${p.level === MAX_PLAYER_LEVEL ? "Element Master" : "Your next adventure"}</b><span class="ui-num journey-tier-count">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : "Max level"}</span></span>${bar(p.percent, 100, { label: `Player level ${p.level} progress`, color: "var(--ui-accent)", thick: true })}<span class="journey-row"><small class="ui-note">${next ? `Next milestone · Level ${next.level} · ${milestoneNames(next).map(esc).join(" + ")}` : "Every milestone earned. Seasons keep bringing new rewards."}</small></span>`;
@@ -268,7 +285,7 @@ function seasonBody(view: JourneyView, d: JourneyData) {
   const j = d.economy?.journey;
   const s = seasonState(j);
   const road = seasonRoad(j);
-  return `${notice(d)}${banner("season", d)}<div class="journey-section"><h3 class="ui-h">Season road</h3><small class="ui-note">${s.rules.tiers} tiers · ${s.rules.itemTiers.length} cosmetics · every tier pays ${SEASON_TIER_COINS} coins</small></div><div class="journey-road" role="list" aria-label="Season road, tier ${s.tier} of ${s.rules.tiers}" tabindex="0" data-journey-road>${road.map((t) => seasonTier(t, view, d)).join("")}</div><div class="journey-two"><section aria-label="Weekly goals"><div class="journey-section journey-goals-head"><h3 class="ui-h">Weekly goals</h3><small class="ui-note journey-goal-xp">+${WEEKLY_GOAL_XP} XP each</small>${timer(`Resets in ${weeklyCountdown()}`)}</div><div class="journey-goals">${goals(j)}</div></section>${levelRoad(view, d)}</div><p class="ui-note">All earned account XP also advances this season. Rewards are added automatically; earned cosmetics stay yours. Repeated cosmetics from a returning theme pay 100 extra coins.</p>`;
+  return `${notice(d)}${banner("season", d)}<div class="journey-section"><h3 class="ui-h">Season road</h3><small class="ui-note">${s.rules.tiers} tiers · ${s.rules.itemTiers.length} cosmetics · every tier pays ${SEASON_TIER_COINS} coins</small></div><div class="journey-road" role="list" aria-label="Season road, tier ${s.tier} of ${s.rules.tiers}" tabindex="0" data-journey-road>${road.map((t) => seasonTier(t, view, d)).join("")}</div><div class="journey-two"><section aria-label="Weekly goals"><div class="journey-section journey-goals-head"><h3 class="ui-h">Weekly goals</h3><small class="ui-note journey-goal-xp">+${WEEKLY_GOAL_XP} XP each</small>${countdownTimer(`Resets in ${weeklyCountdown()}`, nextPacificWeekAt())}</div><div class="journey-goals">${goals(j)}</div></section>${levelRoad(view, d)}</div><p class="ui-note">All earned account XP also advances this season. Rewards are added automatically; earned cosmetics stay yours. Repeated cosmetics from a returning theme pay 100 extra coins.</p>`;
 }
 
 function levelsBody(view: JourneyView, d: JourneyData) {
@@ -309,7 +326,7 @@ function arcadeBody() {
       : a.id === "meteor-mayhem"
         ? "Watch the sky"
         : "Unleash your ultimate";
-  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">This week's arcade</span><h3 class="ui-title">${esc(a.event.name)}</h3><p>${esc(a.event.text)}</p>${timer(`Ends in ${weeklyCountdown()}`)}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">Make your move</h3><p>${esc(a.event.tip)}</p></article><article><h3 class="ui-h">Play your way</h3><p>Challenge an AI opponent, share a private 1v1 code, or bring three friends for 2v2. Arcade earns XP and weekly-goal progress. PvP rating stays separate.</p></article></div>`;
+  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">This week's arcade</span><h3 class="ui-title">${esc(a.event.name)}</h3><p>${esc(a.event.text)}</p>${countdownTimer(`Ends in ${weeklyCountdown()}`, nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">Make your move</h3><p>${esc(a.event.tip)}</p></article><article><h3 class="ui-h">Play your way</h3><p>Challenge an AI opponent, share a private 1v1 code, or bring three friends for 2v2. Arcade earns XP and weekly-goal progress. PvP rating stays separate.</p></article></div>`;
 }
 
 /* ---------------------------------------------------------- action bar */
