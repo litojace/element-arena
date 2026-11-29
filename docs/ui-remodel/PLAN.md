@@ -13,7 +13,7 @@ owner's go.
 - Screens before the remodel, all four sizes (1440×900, 1280×720, 844×390,
   and 852×393 with a simulated Dynamic Island and home indicator): removed in
   Nov 2026, in git history under `docs/ui-remodel/images/before/`.
-- Mockups: [`images/mockups/`](images/mockups/), and side by side with today
+- Mockups: [`images/mockups/`](images/mockups/) (the rest are in git history, removed 29 Nov 2026), and side by side with today
   in [`images/compare/`](images/compare/).
 - The mockup page itself: [`mockup/`](mockup/). It imports the real client
   modules, so every fighter, skin, price, boss and rule in it is the game's
@@ -134,7 +134,7 @@ The target designs and what they borrow are in "Screens" below.
 
 Left: today at 1440×900 and on an iPhone-sized 852×393 with the Dynamic
 Island. Right: the proposal at the same sizes. Every mockup at 1440×900,
-1280×720 and 852×393 is in [`images/mockups/`](images/mockups/).
+1280×720 and 852×393 is in git history (removed 29 Nov 2026) under `images/mockups/`.
 
 | Screen         | Now and proposed                                                 |
 | -------------- | ---------------------------------------------------------------- |
@@ -405,7 +405,7 @@ fix any failure in a follow-up push. Say in the report which visual tests
 had passed at push time.
 
 | #   | Pull request                   | Ships                                                                                                                                                                                                                                                                                                                                                                                   | Deletes                                                                                                                                                 |
-| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | 1   | Design foundation              | `ui/tokens.css`, `ui/components.css`, the component functions, the panel/sheet shell that keeps the HUD and rail visible, and the server's clock: every `/api` answer carries `X-Server-Time`, and one `serverNow()` feeds every hub timer. The measuring helper for the visual tests (below). Fixes the "Open Menu → Friends" toast. No screen changes look yet, apart from the shell. | The old dialog sizing and Close rules once every screen uses the shell (the rest go with their screens).                                                |
 | 2   | Fitting room (Shop + Wardrobe) | `screens/fitting-room.ts` + `.css`: stage, Shop                                                                                                                                                                                                                                                                                                                                         | Wardrobe, all four Shop tabs, six Wardrobe slots, unowned items in the Wardrobe, the purchase confirmation, Low graphics path. Existing endpoints only. | Shop, Shop preview, rarity and Missions-card rules in `style.css`; `mobile-store.css`; `wardrobe.css`; `shop-preview-layout.ts` if unused. |
 | 3   | Roster                         | `screens/roster.ts` + `.css`: grid, filters, sort, fighter detail, shared with the room's fighter picker.                                                                                                                                                                                                                                                                               | Roster and champion-selection rules in `style.css`; `champion-selection.css`; `mobile-panels.css` parts for the picker.                                 |
@@ -494,7 +494,7 @@ phone panel.
 
 Before and after: [Shop](images/step2/shop.webp),
 [Wardrobe](images/step2/wardrobe.webp); every size in
-[`images/step2/`](images/step2/).
+git history (removed 29 Nov 2026), under `images/step2/`.
 
 - `apps/client/src/screens/fitting-room-view.ts` (markup and rules, no DOM)
   and `screens/fitting-room.ts` (behaviour) + `fitting-room.css` (layout
@@ -583,7 +583,7 @@ Before and after: [Shop](images/step2/shop.webp),
 
 Before and after: [roster](images/step3/roster.webp),
 [fighter detail](images/step3/fighter.webp); every size in
-[`images/step3/`](images/step3/).
+git history (removed 29 Nov 2026), under `images/step3/`.
 
 - `apps/client/src/screens/roster-view.ts` (markup and rules) and
   `screens/roster.ts` (behaviour) + `roster.css`. The rail's Fighters
@@ -633,7 +633,7 @@ Before and after: [roster](images/step3/roster.webp),
 
 Before and after: [Missions](images/step4/missions.webp),
 [Journey](images/step4/journey.webp); every size in
-[`images/step4/`](images/step4/).
+git history (removed 29 Nov 2026), under `images/step4/`.
 
 - `apps/client/src/screens/missions-view.ts` and `journey-view.ts` (markup
   and rules, no DOM), `missions.ts` and `journey.ts` (behaviour), and
@@ -725,7 +725,7 @@ Before and after: [Missions](images/step4/missions.webp),
 Before and after: [Raid Hall](images/step5/raids.webp),
 [boss page](images/step5/boss.webp), [briefing](images/step5/briefing.webp),
 [results](images/step5/results.webp); every size in
-[`images/step5/`](images/step5/). Part 1 is everything but the raid room,
+git history (removed 29 Nov 2026), under `images/step5/`. Part 1 is everything but the raid room,
 which waits for the owner's look at its mockup (above).
 
 - `apps/client/src/screens/raid-hall-view.ts` (markup and rules, no DOM),
@@ -1045,7 +1045,7 @@ drag, does not move. Test: `touch-recovery.spec.ts`.
 As approved on 4 Nov (`images/mockups/room-*.webp`): the raid room and the
 private 1v1, 2v2 and free-for-all rooms share one frame. Before and after:
 [raid room](images/step5/room.webp); every size, raid and 2v2, in
-[`images/step5/`](images/step5/) (`room-*.webp`).
+git history (removed 29 Nov 2026), under `images/step5/` (`room-*.webp`).
 
 - `apps/client/src/screens/room-view.ts` (the seats column: markup and
   rules) and `room.css`; `main.ts` (`renderRoom`) gathers the room's data,
@@ -1204,7 +1204,7 @@ see below). Not verified: a real phone, and Safari's engine.
 
 Before and after: [Ranks](images/step6/ranks.webp),
 [Friends](images/step6/friends.webp); every size and state in
-[`images/step6/`](images/step6/).
+git history (removed 29 Nov 2026), under `images/step6/`.
 
 - **Two read-only endpoints** (decision 4), in `apps/server/src/social.ts`
   with the routes in `accounts.ts`:
@@ -1352,7 +1352,7 @@ Before and after: [Ranks](images/step6/ranks.webp),
 
 Before and after: [profile](images/step7/profile.webp), the
 [share card](images/step7/share-card.webp); every size in
-[`images/step7/`](images/step7/).
+git history (removed 29 Nov 2026), under `images/step7/`.
 
 - `apps/client/src/screens/profile-view.ts` (markup and rules, no DOM),
   `profile.ts` (behaviour), `profile.css` (layout only) and
