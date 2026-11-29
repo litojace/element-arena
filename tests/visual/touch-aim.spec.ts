@@ -6,6 +6,10 @@ import {
   pushUntilBattle,
   snap,
 } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 /**
  * Drag-to-aim on phones (touch-aim.ts, owner 26 Nov 2026): a quick tap on

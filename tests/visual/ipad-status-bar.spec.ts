@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, openPlaza, snap } from "./helpers";
 import { setInsets } from "./ui-measure";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // An iPad Pro 13" home-screen app held sideways (1376×1032): iPadOS keeps
 // its status bar (the clock, the app's name, wifi, battery) over the top
