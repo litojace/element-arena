@@ -1610,6 +1610,24 @@ body.battle-active.touch-mode #toast {
   bottom: calc(var(--safe-bottom) + 38px);
   max-width: calc(100vw - var(--toast-l) - var(--toast-r));
 }
+/* A fight on a desktop: in the footer row (battle-dock.css, 44 px), whose
+   two notes (the keyboard hints and the mode) step aside while it shows
+   (toast() in main.ts marks the footer). It sat 24 px up, across the
+   court's edge and through the hints' line, "Dash · SPACE Jump" cut in
+   half (29 Nov 2026); a row higher is the skills'. 9 px up centres its
+   34 px in the row. As wide as its words (up to max-width): from the
+   middle, it otherwise wrapped at half the window, and two lines at
+   667 px rose into the skills. */
+body.battle-active:not(.touch-mode):not([data-battle-overlay]) #toast {
+  bottom: calc(var(--safe-bottom) + 9px);
+  width: max-content;
+  box-sizing: border-box;
+}
+body.battle-active:not(.touch-mode):not([data-battle-overlay])
+  .battle-footer.has-toast
+  > span {
+  visibility: hidden;
+}
 /* A whole-screen sheet (the Reveal, the break, the rites, the results:
    overlay.ts marks body[data-battle-overlay]) has its buttons along the bottom, where
    the toast covered Rematch, Change fighter and Share result (play., 844 x

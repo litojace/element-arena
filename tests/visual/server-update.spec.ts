@@ -43,6 +43,32 @@ const toastFits = (page: Page) =>
         el.scrollHeight > el.clientHeight + 1,
     };
   });
+/** Whether the toast covers the skills, and which footer notes it covers
+ * while they show, and whether it lies in the footer row. */
+const toastClear = (page: Page) =>
+  page.evaluate(() => {
+    const t = document.querySelector("#toast")!.getBoundingClientRect();
+    const over = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return (
+        r.width > 0 &&
+        r.left < t.right &&
+        r.right > t.left &&
+        r.top < t.bottom &&
+        r.bottom > t.top
+      );
+    };
+    const f = document.querySelector(".battle-footer")!.getBoundingClientRect();
+    return {
+      inFooter: t.top >= f.top - 0.5 && t.bottom <= f.bottom + 0.5,
+      skills: over(document.querySelector("#abilities")!),
+      notes: [...document.querySelectorAll(".battle-footer > span")]
+        .filter(
+          (el) => getComputedStyle(el).visibility !== "hidden" && over(el),
+        )
+        .map((el) => el.id),
+    };
+  });
 async function raid(page: Page) {
   await page.evaluate(() =>
     (window as any).__room("raid", {
@@ -109,8 +135,32 @@ for (const size of SIZES)
     await expect(toast).toContainText(
       "Update: the server restarts in about 5\u00a0min. Finish your match, then update.",
     );
+    // Measured once it has risen into place (its 20 px slide up).
+    await page.waitForTimeout(500);
     expect(await toastFits(page)).toEqual({ inside: true, clipped: false });
+    if (
+      !(await page.evaluate(() =>
+        document.body.classList.contains("touch-mode"),
+      ))
+    ) {
+      // In the footer row, clear of the skills, with the row's notes
+      // stepped aside: lower it cut through the keyboard hints' line.
+      expect(await toastClear(page)).toEqual({
+        inFooter: true,
+        skills: false,
+        notes: [],
+      });
+    }
     await snap(page, info, `server-update-countdown-${size.name}`);
+    if (
+      !(await page.evaluate(() =>
+        document.body.classList.contains("touch-mode"),
+      ))
+    )
+      // Gone after its 4.5 s: the hints are back.
+      await expect(page.locator("#control-hints")).toBeVisible({
+        timeout: 6000,
+      });
 
     // Said once: the same notice again (a refused request) adds nothing.
     await clearToast(page);
@@ -123,6 +173,7 @@ for (const size of SIZES)
     await expect(toast).toContainText(
       "The server restarted for the update before your match ended.",
     );
+    await page.waitForTimeout(500);
     expect(await toastFits(page)).toEqual({ inside: true, clipped: false });
     await snap(page, info, `server-update-closing-${size.name}`);
     expect(errors).toEqual([]);

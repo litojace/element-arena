@@ -1124,12 +1124,16 @@ function toast(message: string, kind?: ToastKind) {
   else delete $("toast").dataset.kind;
   $("toast").textContent = message;
   $("toast").classList.add("show");
+  // In a desktop fight the toast sits in the footer row: its notes step
+  // aside (ui/components.css).
+  const footer = document.querySelector(".battle-footer");
+  footer?.classList.add("has-toast");
   // A newer toast keeps its whole time (an older one's timer hid it early).
   clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(
-    () => $("toast").classList.remove("show"),
-    4500,
-  );
+  toastTimer = window.setTimeout(() => {
+    $("toast").classList.remove("show");
+    footer?.classList.remove("has-toast");
+  }, 4500);
 }
 /** Ask the server; `quiet`: a background read that never shows a toast. */
 function request(
