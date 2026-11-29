@@ -21,13 +21,24 @@ test("Auto switches a slow device to Low and remembers it", async ({ browser }) 
     const errors = await openPlaza(page);
     const host = page.locator(".plaza-layer");
     await expect(host).toHaveAttribute("data-graphics", "high");
-    // Slow it whatever the machine: a CI runner that draws the Plaza at 60
-    // fps (one did, 29 Nov 2026) is no slow device, and Auto rightly kept
-    // High there.
-    const cdp = await context.newCDPSession(page);
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    // Slow it whatever the machine: each frame spends 40 ms in script, as
+    // on a slow phone. A CI runner draws Poster's Plaza at 60 fps (29 Nov
+    // 2026: no glass blur over the canvas any more), so Auto rightly kept
+    // High there, and a 6x CPU throttle didn't slow the drawing, which
+    // runs outside the page's thread.
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__busy = true;
+      const burn = () => {
+        if (!w.__busy) return;
+        const t = performance.now();
+        while (performance.now() - t < 40);
+        requestAnimationFrame(burn);
+      };
+      requestAnimationFrame(burn);
+    });
     await expect(host).toHaveAttribute("data-graphics", "low", { timeout: 30_000 });
-    await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await page.evaluate(() => ((window as any).__busy = false));
     expect(await page.evaluate(() => localStorage.getItem("ea-graphics-auto"))).toBe("low");
     // It says where and how slow (Settings, the frame-rate read-out).
     expect(await page.evaluate(() => localStorage.getItem("ea-graphics-auto-why"))).toMatch(/^Plaza ran at \d+ fps$/);
