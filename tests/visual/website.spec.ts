@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { PLAZA_PLACES } from "../../packages/shared/src/plaza";
 
 // The website (apps/site, docs/website.md): static files apart from the
 // game. The harness serves the game, so these tests serve the site from the
@@ -402,13 +403,13 @@ test.describe("website", () => {
     expect(b.right).toBeLessThanOrEqual(art!.x + art!.width);
   });
 
-  // The Plaza is one place on the page (owner, 27 Nov): its card in Ways to
-  // play leads to its band, where hanging out and fishing are told together.
+  // The Plaza is one place on the page: its card in Ways to play leads to
+  // its band, which shows all the Plaza has (owner, 29 Nov), not how to fish.
   for (const [w, h] of [
     [390, 844],
     [667, 375],
   ])
-    test(`the Plaza's card leads to the pond and its Fish book, ${w}x${h}`, async ({
+    test(`the Plaza's card leads to its band and every place in it, ${w}x${h}`, async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
@@ -417,13 +418,12 @@ test.describe("website", () => {
       await page.locator(".modes a[href='#plaza']").click();
       const band = page.locator("#plaza");
       await expect(band.locator("h2")).toBeInViewport();
-      await expect(band.locator("h2")).toContainText("Go fishing");
-      // The pond's picture and every fish are drawn, none wider than the
-      // page, and no card's words are cut.
-      const fish = band.locator(".fish-book .fish");
-      await expect(fish).toHaveCount(22);
-      await band.locator(".fish-book").scrollIntoViewIfNeeded();
-      await fish.last().scrollIntoViewIfNeeded();
+      await expect(band.locator("h2")).toContainText("Play around");
+      // The square's picture is drawn, every place is listed, none wider
+      // than the page, and no place's words are cut.
+      const places = band.locator(".plaza-places li");
+      await expect(places).toHaveCount(PLAZA_PLACES.length);
+      await places.last().scrollIntoViewIfNeeded();
       const drawn = await band.locator("img").evaluateAll((imgs) =>
         Promise.all(
           (imgs as HTMLImageElement[]).map(async (img) => {
@@ -434,16 +434,27 @@ test.describe("website", () => {
         ),
       );
       expect(drawn.every(Boolean), "a picture did not load").toBe(true);
-      const cut = await fish.evaluateAll((cards) =>
+      const cut = await places.evaluateAll((cards) =>
         cards
           .filter((c) =>
-            [...c.querySelectorAll("b, small, span")].some(
+            [...c.querySelectorAll("b, span")].some(
               (el) => el.scrollWidth > el.clientWidth + 1,
             ),
           )
           .map((c) => c.textContent?.trim().slice(0, 30)),
       );
       expect(cut).toEqual([]);
+      // Blocks side by side in a row are one height.
+      const rows = await places.evaluateAll((cards) => {
+        const byTop = new Map<number, number[]>();
+        for (const c of cards) {
+          const r = c.getBoundingClientRect();
+          const top = Math.round(r.top);
+          byTop.set(top, [...(byTop.get(top) ?? []), Math.round(r.height)]);
+        }
+        return [...byTop.values()].filter((hs) => new Set(hs).size > 1);
+      });
+      expect(rows, "a row's places differ in height").toEqual([]);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth - innerWidth,
