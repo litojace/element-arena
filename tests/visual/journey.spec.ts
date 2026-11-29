@@ -109,6 +109,39 @@ for (const size of SIZES)
       const errors = await openLobby(page);
       const inset = size.island ? ISLAND : undefined;
       if (inset) await setInsets(page, inset);
+      // The Journey card's Daily Spark line reads on the card (tall screens
+      // show it; phones hide it). Its pale gold vanished on Poster's cream
+      // card (owner's screenshot, 28 Nov): it is gold on an ink label now.
+      const spark = await page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>(
+          "#lobby-journey-card .lobby-spark",
+        );
+        if (!el || !el.getClientRects().length) return null;
+        const rgb = (c: string) => c.match(/[\d.]+/g)!.map(Number);
+        const lum = (c: number[]) =>
+          c
+            .slice(0, 3)
+            .map((v) => v / 255)
+            .map((v) =>
+              v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+            )
+            .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+        let bg = [0, 0, 0, 0];
+        for (
+          let n: Element | null = el;
+          n && (bg[3] ?? 1) < 1;
+          n = n.parentElement
+        ) {
+          bg = rgb(getComputedStyle(n).backgroundColor);
+          if (bg.length < 4) bg.push(1);
+        }
+        const [hi, lo] = [lum(rgb(getComputedStyle(el).color)), lum(bg)].sort(
+          (x, y) => y - x,
+        );
+        return (hi + 0.05) / (lo + 0.05);
+      });
+      if (spark !== null)
+        expect(spark, "Daily Spark against the card").toBeGreaterThan(4.5);
       await page.click("#lobby-journey-card");
       const room = page.locator(".journey-room");
       await expect(room).toHaveAttribute("data-journey-tab", "season");
