@@ -404,7 +404,8 @@ test.describe("website", () => {
   });
 
   // The Plaza is one place on the page: its card in Ways to play leads to
-  // its band, which shows all the Plaza has (owner, 29 Nov), not how to fish.
+  // its band, which has a picture for each place on the Plaza's map, one at
+  // a time, turning on its own like the Shop's spotlight (owner, 29 Nov).
   for (const [w, h] of [
     [390, 844],
     [667, 375],
@@ -419,11 +420,12 @@ test.describe("website", () => {
       const band = page.locator("#plaza");
       await expect(band.locator("h2")).toBeInViewport();
       await expect(band.locator("h2")).toContainText("Play around");
-      // The square's picture is drawn, every place is listed, none wider
-      // than the page, and no place's words are cut.
-      const places = band.locator(".plaza-places li");
-      await expect(places).toHaveCount(PLAZA_PLACES.length);
-      await places.last().scrollIntoViewIfNeeded();
+      // One pick and one picture per place; the first on show.
+      const picks = band.locator(".plaza-pick");
+      await expect(picks).toHaveCount(PLAZA_PLACES.length);
+      await expect(band.locator(".plaza-scene:not([hidden])")).toHaveCount(1);
+      await expect(band.locator("#place-fountain")).toBeVisible();
+      await picks.last().scrollIntoViewIfNeeded();
       const drawn = await band.locator("img").evaluateAll((imgs) =>
         Promise.all(
           (imgs as HTMLImageElement[]).map(async (img) => {
@@ -434,36 +436,68 @@ test.describe("website", () => {
         ),
       );
       expect(drawn.every(Boolean), "a picture did not load").toBe(true);
-      const cut = await places.evaluateAll((cards) =>
-        cards
-          .filter((c) =>
-            [...c.querySelectorAll("b, span")].some(
-              (el) => el.scrollWidth > el.clientWidth + 1,
-            ),
-          )
-          .map((c) => c.textContent?.trim().slice(0, 30)),
+      // Every pick a finger high, its name whole, a row one height.
+      const sizes = await picks.evaluateAll((els) =>
+        els.map((el) => {
+          const r = el.getBoundingClientRect();
+          const name = el.querySelector("span")!;
+          return {
+            top: Math.round(r.top),
+            h: Math.round(r.height),
+            cut: name.scrollWidth > name.clientWidth + 1,
+          };
+        }),
       );
-      expect(cut).toEqual([]);
-      // Blocks side by side in a row are one height.
-      const rows = await places.evaluateAll((cards) => {
-        const byTop = new Map<number, number[]>();
-        for (const c of cards) {
-          const r = c.getBoundingClientRect();
-          const top = Math.round(r.top);
-          byTop.set(top, [...(byTop.get(top) ?? []), Math.round(r.height)]);
-        }
-        return [...byTop.values()].filter((hs) => new Set(hs).size > 1);
-      });
-      expect(rows, "a row's places differ in height").toEqual([]);
+      for (const s of sizes) {
+        expect(s.h).toBeGreaterThanOrEqual(44);
+        expect(s.cut).toBe(false);
+      }
+      const rows = new Map<number, Set<number>>();
+      for (const s of sizes)
+        rows.set(s.top, (rows.get(s.top) ?? new Set()).add(s.h));
+      expect([...rows.values()].every((hs) => hs.size === 1)).toBe(true);
+      // A pick shows its place: its picture, name and line.
+      const pond = PLAZA_PLACES.at(-1)!;
+      await picks.last().click();
+      const scene = band.locator(`#place-${pond.id}`);
+      await expect(scene).toBeVisible();
+      await expect(scene.locator("figcaption")).toContainText(pond.blurb);
+      await expect(band.locator(".plaza-scene:not([hidden])")).toHaveCount(1);
+      await expect(picks.last()).toHaveAttribute("aria-selected", "true");
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth - innerWidth,
         ),
       ).toBeLessThanOrEqual(0);
-      // Its Play button is a finger high.
       const go = await band.locator(".btn-play").boundingBox();
       expect(go!.height).toBeGreaterThanOrEqual(44);
     });
+
+  test("the Plaza's places turn on their own while on screen, and stop for good once the reader picks", async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openSite(page);
+    // Motion on (a device asking for less starts paused).
+    await page.evaluate(() => {
+      if (document.documentElement.dataset.motion === "paused")
+        (document.querySelector("[data-motion-toggle]") as HTMLElement).click();
+    });
+    const show = page.locator(".plaza-show");
+    await show.scrollIntoViewIfNeeded();
+    await expect(show).toHaveClass(/turning/);
+    const picks = page.locator(".plaza-pick");
+    await expect(picks.nth(0)).toHaveAttribute("aria-selected", "true");
+    await page.clock.runFor(7100);
+    await expect(picks.nth(1)).toHaveAttribute("aria-selected", "true");
+    await expect(page.locator(`#place-${PLAZA_PLACES[1].id}`)).toBeVisible();
+    // The reader picks: it stays there.
+    await picks.nth(4).click();
+    await expect(show).not.toHaveClass(/turning/);
+    await page.clock.runFor(15_000);
+    await expect(picks.nth(4)).toHaveAttribute("aria-selected", "true");
+  });
 
   test("a device asking for less motion starts paused; the switch plays", async ({
     page,

@@ -1233,71 +1233,121 @@ body::before {
     margin-bottom: 0;
   }
 }
-/* The square itself, framed: a real moment from the game. */
-.plaza-shot {
-  position: relative;
+/* A picture for each place on the Plaza's map, one at a time, turning on
+   its own like the Shop's spotlight (owner, 29 Nov): the frame holds the
+   place on show with its name and line under the picture, and the picker
+   below has every place's thumbnail and name. */
+.plaza-show {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.plaza-stage {
   margin: 0 10px 10px 0;
   border: 4px solid var(--brand);
   box-shadow: 10px 10px 0 var(--hot);
   background: var(--ink);
 }
-.plaza-shot img {
+.plaza-scene {
+  margin: 0;
+}
+.plaza-scene img {
   width: 100%;
   height: auto;
   aspect-ratio: 3 / 2;
   object-fit: cover;
 }
-.plaza-tag {
-  position: absolute;
-  right: -8px;
-  top: -16px;
-  padding: 7px 12px 6px;
-  background: var(--hot-fill);
-  color: var(--paper);
-  font: 400 1.15rem/1 var(--display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transform: rotate(4deg);
-  box-shadow: 4px 4px 0 var(--ink);
-}
-/* Its places, as the game's map names them: one block each, the name in
-   Anton over its line. One column on a phone held upright, two on one
-   held sideways, four on a desk (the map's eight places fill every row);
-   every block in a row the same height. */
-.plaza-places {
+.plaza-scene figcaption {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
-  margin-top: clamp(30px, 5vw, 48px);
-}
-@media (min-width: 560px) {
-  .plaza-places {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (min-width: 1100px) {
-  .plaza-places {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-.plaza-places li {
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  min-height: 44px;
-  padding: 12px 14px;
+  gap: 2px;
+  min-height: 64px;
+  align-content: center;
+  padding: 10px 14px;
   background: var(--ink-2);
-  border-left: 4px solid var(--brand);
+  border-top: 4px solid var(--brand);
 }
-.plaza-places b {
+.plaza-scene b {
   color: var(--paper);
-  font: 400 1.2rem/1.05 var(--display);
+  font: 400 1.35rem/1.05 var(--display);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
-.plaza-places span {
+.plaza-scene span {
   color: var(--dim);
   line-height: 1.35;
+}
+/* Four to a row: the map's eight places in two even rows. */
+.plaza-picks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+/* A phone held sideways: the picture beside its picker, so the place on
+   show and the picks fit the short screen together. */
+@media (min-width: 640px) and (max-width: 899px) {
+  .plaza-show {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+  .plaza-picks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.plaza-pick {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 0 8px;
+  border: 0;
+  background: var(--ink-2);
+  color: var(--dim);
+  font: 400 0.9rem/1.1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--ease-out),
+    box-shadow 0.18s var(--ease-out),
+    color 0.18s;
+}
+.plaza-pick img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-bottom: 3px solid var(--brand);
+}
+.plaza-pick span {
+  padding: 0 4px;
+  text-wrap: balance;
+}
+.plaza-pick:hover {
+  color: var(--paper);
+  transform: translateY(-3px);
+}
+.plaza-pick[aria-selected="true"] {
+  color: var(--ink);
+  background: var(--brand);
+  transform: translateY(-4px);
+  box-shadow: 0 4px 0 var(--hot);
+}
+.plaza-pick[aria-selected="true"] img {
+  border-color: var(--ink);
+}
+/* A bar fills under the place on show while the pictures turn. */
+.plaza-pick[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 4px;
+  background: var(--ink);
+  transform-origin: left;
+  transform: scaleX(var(--turn, 1));
 }
 .plaza-facts {
   display: grid;
@@ -2310,8 +2360,10 @@ body::before {
   animation: slash 0.55s var(--ease-snap) both;
 }
 :root:not([data-motion="paused"])
-  .shop-show.turning
-  .shop-pick[aria-selected="true"]::after {
+  :is(
+    .shop-show.turning .shop-pick,
+    .plaza-show.turning .plaza-pick
+  )[aria-selected="true"]::after {
   animation: turn-bar var(--turn-ms, 7000ms) linear both;
 }
 :root:not([data-motion="paused"]) .hero-in > * {
@@ -2326,6 +2378,7 @@ body::before {
 :root:not([data-motion="paused"]) .hero-in > :nth-child(n + 4) {
   animation-delay: 0.21s;
 }
+:root:not([data-motion="paused"]) .plaza-scene.enter,
 :root:not([data-motion="paused"]) .move.pop,
 :root:not([data-motion="paused"]) .enter .raid-tx > *,
 :root:not([data-motion="paused"]) .enter .spot-tx > * {
@@ -2357,8 +2410,7 @@ body::before {
       .stores > li,
       .raid-week,
       .shop-show,
-      .plaza-shot,
-      .plaza-places > li
+      .plaza-show
     ) {
     animation: rise linear both;
     animation-timeline: view();

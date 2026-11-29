@@ -295,30 +295,38 @@ covers `apps/client` only. When Low Power Mode refuses to start a loop
 ### The Plaza (owner, 29 Nov)
 
 "Instead of only fishing, introduce all of the Plaza's small features; no
-fish list or fishing steps, players find those in the game" (this replaces
-27 Nov's "merge the Plaza intro into fishing"). The Plaza is one place on
-the page: its card in Ways to play ("Hang out & play") links to its own
-band, `#plaza`, in Water's blue: the words (walk, dash, jump, bounce pads,
-emotes and pair emotes, a player's card: title, add friend, invite to
-party; day and night by the player's clock), a real moment on the square,
-every place on the Plaza's map, three numbers.
+fish list or fishing steps, players find those in the game", then "give
+each part its own picture and turn through them on their own, like the
+parts above" (this replaces 27 Nov's "merge the Plaza intro into fishing").
+The Plaza is one place on the page: its card in Ways to play ("Hang out &
+play") links to its own band, `#plaza`, in Water's blue: the words (walk,
+dash, jump, bounce pads, emotes and pair emotes, a player's card: title,
+add friend, invite to party; day and night by the player's clock), a
+picture for each place on the Plaza's map turning like the Shop's
+spotlight, three numbers.
 
 - **The places** are written by `gen-data.ts` from `PLAZA_PLACES`, the list
-  the game's Plaza map shows, each with its map card's line, in the map's
-  order. A place added to the game shows here on the next run;
-  `site.test.ts` fails when the page and the game's list differ. One column
-  on a phone held upright, two held sideways, four on a desk (eight places
-  fill every row).
+  the game's Plaza map shows, in the map's order: each place's picture with
+  its name and its map card's line under it, and a pick (thumbnail and
+  name, the map pin's short name where it has one). A place added to the
+  game shows here on the next run (its pictures from `make-scenes.py`);
+  `site.test.ts` fails when the page and the game's list differ, or a
+  picture is missing.
+- **Turning** is the Shop spotlight's code (`turning()` in `site.js`): the
+  next place every 7 s while the band is on screen, the page in view and
+  motion on, a bar filling under the pick on show; for good once the reader
+  picks. Four picks to a row (two even rows); on a phone held sideways the
+  picture sits beside its picker so both fit the short screen.
 - **The numbers** come from the Plaza's rules: players in each Plaza
   (`PLAZA.capacity`), minutes between Orb Showers (`ORB_SHOWER.everyMs`),
   quests every day (`PLAZA_QUESTS`).
-- **The picture** is the game: `scripts/site-clips/plaza.spec.ts` ("plaza
-  square") puts made-up players around the fountain at midday during an
-  Orb Shower, some waving or dancing, one on a bounce pad, enough of them
-  that the townsfolk walk out and none stands over a name, and takes a few
-  frames without the buttons; `make-scenes.py` cuts the card's picture and
-  the band's from the frame it names (`img/modes/plaza-*`,
-  `img/plaza/square-*`).
+- **The pictures** are the game: `scripts/site-clips/plaza.spec.ts` takes
+  one per place ("plaza place <id>": the player at the place's own spot,
+  made-up players doing what it is for, enough of them that the townsfolk
+  walk out and none stands over a name, TOP DASH with made-up laps), the
+  pond's from "plaza fishing", the Ways to play card's from "plaza square";
+  `make-scenes.py` names the frame picked by eye for each and cuts it 3:2
+  round the player (`img/plaza/<id>-*`, `img/modes/plaza-*`).
 - No fishing lesson, no Fish book, and no word of what a quest pays (no
   amounts of the game's money).
 
@@ -489,7 +497,7 @@ with the champions' new moves; merge the Plaza intro into fishing, for fun):
       against the owner's move rules
 - [x] The Plaza band: hang out and fish, the pond's picture, the Fish book
       from the game's data and drawings; the Plaza card points to it
-      (replaced 29 Nov: every place on the Plaza's map, the square's picture)
+      (replaced 29 Nov: a picture for every place on the Plaza's map, turning)
 
 Round 5 (owner, 27 Nov: the website in Poster, professional, today's panel
 transitions; no amounts of the game's money; skins with their full effects

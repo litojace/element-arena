@@ -232,16 +232,44 @@ describe("website", () => {
     }
   });
 
-  it("its Plaza band shows every place on the Plaza's map, with the game's own lines (npx tsx apps/site/tools/gen-data.ts)", () => {
-    const flat = flatHtml();
-    // Every place, in the map's order, with the line its map card writes
-    // (owner, 29 Nov: all the Plaza has, not how to fish).
-    const places = [
-      ...flat.matchAll(/<li><b>([^<]+)<\/b><span>([^<]+)<\/span><\/li>/g),
-    ].filter(([, name]) => PLAZA_PLACES.some((p) => p.name === name));
-    expect(places.map(([, name, blurb]) => [name, blurb])).toEqual(
-      PLAZA_PLACES.map((p) => [p.name, p.blurb]),
+  it("its Plaza band has a picture for every place on the Plaza's map, with the game's own names and lines (npx tsx apps/site/tools/gen-data.ts)", () => {
+    // Attributes one space apart, wherever Prettier broke the tag.
+    const flat = flatHtml().replace(/\s+/g, " ").replace(/ >/g, ">");
+    // Every place, in the map's order: its picture, the name and line its
+    // map card writes, and a pick with its thumbnail (owner, 29 Nov: all the
+    // Plaza has, each with its own picture, turning like the Shop's).
+    const scenes = [
+      ...flat.matchAll(
+        /<figure class="plaza-scene" id="place-([\w-]+)"[^>]*>[\s\S]*?<img src="img\/plaza\/([\w-]+)-640\.webp"[\s\S]*?<figcaption><b>([^<]+)<\/b><span>([^<]+)<\/span><\/figcaption><\/figure>/g,
+      ),
+    ];
+    expect(
+      scenes.map(([, id, file, name, blurb]) => [id, file, name, blurb]),
+    ).toEqual(PLAZA_PLACES.map((p) => [p.id, p.id, p.name, p.blurb]));
+    // Only the first shows before the reader or the turn picks another.
+    scenes.forEach(([tag], i) =>
+      expect(/^<figure[^>]* hidden>/.test(tag), tag.slice(0, 60)).toBe(i > 0),
     );
+    const picks = [
+      ...flat.matchAll(
+        /<button type="button" class="plaza-pick" role="tab" id="pick-place-([\w-]+)" aria-controls="place-\1" aria-selected="(true|false)"[^>]*><img src="img\/plaza\/\1-thumb\.webp"[^>]*\/><span>([^<]+)<\/span><\/button>/g,
+      ),
+    ];
+    expect(picks.map(([, id, on, name]) => [id, on, name])).toEqual(
+      PLAZA_PLACES.map((p, i) => [p.id, String(i === 0), p.pin ?? p.name]),
+    );
+    for (const p of PLAZA_PLACES)
+      for (const f of [
+        "640.webp",
+        "640.avif",
+        "1280.webp",
+        "1280.avif",
+        "thumb.webp",
+      ])
+        expect(
+          existsSync(path.join(SITE, `img/plaza/${p.id}-${f}`)),
+          `${p.id}-${f}`,
+        ).toBe(true);
     // The numbers beside it, from the Plaza's rules.
     expect(flat).toContain(
       `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li><li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li><li><b>${PLAZA_QUESTS.length}</b><span>quests every day</span></li>`,

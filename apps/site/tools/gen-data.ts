@@ -291,13 +291,39 @@ for (const [name, markup] of [
   );
 writeFileSync(indexPath, page3);
 
-// The Plaza (index.html, between the places markers, and the numbers
-// between the plaza markers): every place on the Plaza's map with its own
-// line, as the game's map card writes them (PLAZA_PLACES), and three numbers
-// from its rules (owner, 29 Nov: show all the Plaza has, not how to fish).
-// No word of what a quest pays.
-const places = PLAZA_PLACES.map(
-  (p) => `<li><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></li>`,
+// The Plaza (index.html): a picture for each place on the Plaza's map,
+// shown one at a time and turning on its own like the Shop's spotlight
+// (owner, 29 Nov), between the places markers; its picker between the
+// place-picks markers; three numbers from its rules between the plaza
+// markers. Names and lines are the game's map card's (PLAZA_PLACES); the
+// pictures are make-scenes.py's (img/plaza/<id>-*). No word of what a
+// quest pays.
+const placeAlt: Record<string, string> = {
+  fountain:
+    "Players around the Plaza's fountain waving and dancing as orbs fall in an Orb Shower",
+  runway:
+    "A player poses on the Runway's stage while the crowd below cheers, their name up on the big screen",
+  photo:
+    "A polaroid from the Photo Spot: Blaze with Rin and Kai, ready to save to the album",
+  cafe: "Players at the Volt Boba truck, with its free drink sign",
+  pitch: "Players and the ball on the Orb Ball pitch",
+  track: "Runners in the Dash Track's lane at the start line",
+  leader: "The TOP DASH board with this week's fastest laps beside the track",
+  pond: "A player fishing from the dock as the bobber dips, two friends behind",
+};
+const places = PLAZA_PLACES.map((p, i) => {
+  const lazy = i ? ' loading="lazy"' : "";
+  return `<figure class="plaza-scene" id="place-${p.id}" role="tabpanel" aria-labelledby="pick-place-${p.id}"${i ? " hidden" : ""}>
+  <picture>
+    <source type="image/avif" srcset="img/plaza/${p.id}-640.avif 640w, img/plaza/${p.id}-1280.avif 1280w" sizes="(min-width: 900px) 640px, 100vw" />
+    <img src="img/plaza/${p.id}-640.webp" srcset="img/plaza/${p.id}-640.webp 640w, img/plaza/${p.id}-1280.webp 1280w" sizes="(min-width: 900px) 640px, 100vw" alt="${esc(placeAlt[p.id] ?? p.blurb)}" width="1280" height="853"${lazy} decoding="async" />
+  </picture>
+  <figcaption><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></figcaption>
+</figure>`;
+}).join("\n");
+const placePicks = PLAZA_PLACES.map(
+  (p, i) =>
+    `<button type="button" class="plaza-pick" role="tab" id="pick-place-${p.id}" aria-controls="place-${p.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/plaza/${p.id}-thumb.webp" alt="" width="240" height="160" loading="lazy" decoding="async" /><span>${esc(p.pin ?? p.name)}</span></button>`,
 ).join("\n");
 const plazaFacts = `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li>
 <li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li>
@@ -305,6 +331,7 @@ const plazaFacts = `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</spa
 let page4 = readFileSync(indexPath, "utf8");
 for (const [name, markup] of [
   ["places", places],
+  ["place-picks", placePicks],
   ["plaza", plazaFacts],
 ] as const)
   page4 = page4.replace(

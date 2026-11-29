@@ -6,10 +6,13 @@
  *   scene without its buttons, a few frames a moment apart
  *   (site-clips/plaza/square-NN.png). make-scenes.py cuts the Plaza band's
  *   picture and the Ways to play card from the frame it names.
+ * - "plaza place <id>": one picture for each place on the Plaza's map
+ *   (PLAZA_PLACES), the player at the place with made-up players doing what
+ *   it is for (site-clips/plaza/place-<id>-NN.png); the website's Plaza
+ *   band turns through them (owner, 29 Nov). The pond's is "plaza fishing".
  * - "plaza fishing": the pond, with two friends on the path behind the
  *   angler: the line out, then the bite (wait.png, bite.png, and each
- *   without the fishing buttons, -clean). Not on the page since the Plaza
- *   band shows the whole Plaza (owner, 29 Nov); kept for other uses.
+ *   without the fishing buttons, -clean): the pond's picture.
  *
  *   npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/plaza.spec.ts
  *   python3 apps/site/tools/make-scenes.py
@@ -18,7 +21,12 @@ import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { openPlaza } from "../../tests/visual/helpers";
 import { playersLook } from "../../tests/visual/players-look";
-import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
+import {
+  PLAZA_PLACES,
+  PLAZA_SPOTS,
+  PLAZA_STAGE,
+  trackPoint,
+} from "../../packages/shared/src/plaza";
 import { middayZone, player } from "../app-store/scenes";
 
 const OUT = "site-clips/plaza";
@@ -29,7 +37,10 @@ const act = (page: Page) => page.locator("#pz-fish-act");
 
 /** What the scene hides: the Plaza's and the hub's buttons, and toasts. */
 const CLEAN =
-  "#pz-fishhud, .pz-hud, #hub-scenes, #account-profile, #account-coins, .header-menu, .chat-button, #home-settings, #toast { visibility: hidden !important; }";
+  "#pz-fishhud, .pz-hud, #hub-scenes, #account-profile, #account-coins, .header-menu, .chat-button, #home-settings, #toast { visibility: hidden !important; }" +
+  // The Photo Spot's polaroid is the moment itself: shown though the HUD
+  // around it is hidden.
+  " #pz-photo { visibility: visible !important; }";
 
 /**
  * Made-up players around the fountain (never a real account), placed by the
@@ -117,6 +128,200 @@ test("plaza square", async ({ browser }) => {
   }
   await context.close();
 });
+
+/**
+ * One picture per place. The player stands at the place's own spot (where
+ * the Plaza map's Go walks you); `crowd` are made-up players placed from
+ * there (dx, dy), some with an emote; `act` does the place's thing. Everyone
+ * not in the shot waits far off, so ten are in the Plaza and every
+ * townsperson walks out (townsfolkFor): none stands over a name.
+ */
+type Walker = [
+  name: string,
+  character: string,
+  dx: number,
+  dy: number,
+  title: string | null,
+  emote: string | null,
+];
+type PlaceShot = {
+  crowd: Walker[];
+  /** Absolute places instead of offsets (the track's lane). */
+  at?: { x: number; y: number }[];
+  /** Start the page's clock 20 s into an Orb Shower. */
+  shower?: boolean;
+  /** The crowd jumps before each frame (the track's hurdles). */
+  jump?: boolean;
+  act?: (page: Page) => Promise<void>;
+};
+const interact = async (page: Page) => {
+  await expect(page.locator("#pz-interact")).toBeVisible({ timeout: 30_000 });
+  await page.click("#pz-interact");
+};
+/**
+ * TOP DASH as made-up players' laps: the harness's board names its own
+ * account ("tester"), which must not show on the website. Before the page
+ * loads, so the Plaza reads this one.
+ */
+const madeUpBoard = (page: Page) =>
+  page.addInitScript(() => {
+    let progress: any;
+    Object.defineProperty(window, "__plazaProgress", {
+      configurable: true,
+      get: () => progress,
+      set: (v) => {
+        progress = v && {
+          ...v,
+          bestLapMs: 6480,
+          board: [
+            { name: "Kai", ms: 5940 },
+            { name: "Rin", ms: 6120 },
+            { name: "Blaze", ms: 6480, me: true },
+            { name: "Zap", ms: 6910 },
+          ],
+        };
+      },
+    });
+  });
+const lane = (deg: number, k = 0.5) => trackPoint((deg * Math.PI) / 180, k);
+const PLACE_SHOTS: Record<string, PlaceShot> = {
+  fountain: {
+    shower: true,
+    crowd: [
+      ["Rin", "tidefin", -190, -40, "Master Angler", "👋"],
+      ["Kai", "voltkit", 110, -10, "Tempest", "💃"],
+      ["Zap", "lumoth", 205, 80, "First Victory", null],
+      ["Hoot", "glacelle", -120, 110, "Legend", "❤️"],
+    ],
+    // Nova tosses a gift box onto the square: its orbs spill out among the
+    // shower's.
+    act: async (page) => {
+      await page.evaluate(() => (window as any).__plazaOtherGift(1240, 960));
+    },
+  },
+  runway: {
+    // Moss poses on the stage; the crowd below cheers.
+    crowd: [
+      ["Moss", "cindrake", 0, PLAZA_STAGE.y0 + 55 - 572, "Echo Breaker", null],
+      ["Rin", "tidefin", -150, -10, "Master Angler", "🔥"],
+      ["Kai", "voltkit", 140, -20, "Tempest", "👏"],
+      ["Hoot", "glacelle", -90, 70, "Legend", "❤️"],
+      ["Zap", "lumoth", 100, 70, null, "👏"],
+    ],
+  },
+  photo: {
+    crowd: [
+      ["Rin", "tidefin", -70, 10, "Master Angler", null],
+      ["Kai", "voltkit", 70, 10, "Tempest", null],
+    ],
+    act: async (page) => {
+      await interact(page);
+      await expect(page.locator("#pz-photo .polaroid")).toBeVisible();
+      await page.waitForTimeout(800);
+    },
+  },
+  cafe: {
+    crowd: [
+      ["Sunny", "halcyra", -120, 40, "Mountain Conqueror", "😎"],
+      ["Ink", "shadopus", 110, 50, null, null],
+    ],
+    act: async (page) => {
+      await interact(page);
+      await page.waitForTimeout(600);
+    },
+  },
+  pitch: {
+    crowd: [
+      ["Kai", "voltkit", -160, -60, "Tempest", null],
+      ["Moss", "cindrake", 140, 40, "Echo Breaker", null],
+      ["Zap", "lumoth", -40, 120, null, "GG"],
+    ],
+  },
+  track: {
+    crowd: [
+      ["Kai", "voltkit", 0, 0, "Tempest", null],
+      ["Rin", "tidefin", 0, 0, null, null],
+      ["Zap", "lumoth", 0, 0, null, null],
+    ],
+    // Three runners in the lane near the first hurdle, leaping.
+    at: [lane(-40), lane(-55, 0.3), lane(-70, 0.7)],
+    jump: true,
+  },
+  leader: {
+    crowd: [
+      ["Kai", "voltkit", 90, 20, "Tempest", "🔥"],
+      ["Sunny", "halcyra", -80, 40, null, null],
+    ],
+  },
+};
+for (const place of PLAZA_PLACES.filter((p) => PLACE_SHOTS[p.id]))
+  test(`plaza place ${place.id}`, async ({ browser }) => {
+    test.setTimeout(300_000);
+    const shotOf = PLACE_SHOTS[place.id];
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 720 },
+      deviceScaleFactor: 2,
+      timezoneId: middayZone(),
+    });
+    if (shotOf.shower)
+      await context.clock.install({
+        time: Math.ceil(Date.now() / 900_000) * 900_000 + 20_000,
+      });
+    const page = await context.newPage();
+    await playersLook(page);
+    await player(page);
+    await madeUpBoard(page);
+    await openPlaza(page);
+    await page.evaluate(
+      ({ place, crowd, at }) => {
+        const w = window as any;
+        w.__plazaPosition(place.x, place.y);
+        // Nine others in all: those in the shot, the rest far off.
+        const all = [...crowd];
+        for (let i = all.length; i < 9; i++)
+          all.push([`Away ${i}`, "voltkit", 0, 0, null, null]);
+        all.forEach(([name, character, dx, dy, title], i) => {
+          const id = `crowd-${i}`;
+          w.__plazaWorld.join(id, `acct-${id}`, {
+            name,
+            title,
+            titleColor: title ? "#ffcf66" : null,
+            level: 12,
+            character,
+            skin: null,
+          });
+          const spot =
+            i >= crowd.length
+              ? { x: 2600 - i * 30, y: 120 }
+              : (at?.[i] ?? { x: place.x + dx, y: place.y + dy });
+          Object.assign(w.__plazaWorld.bodyOf(id), spot);
+        });
+      },
+      { place, crowd: shotOf.crowd, at: shotOf.at },
+    );
+    await page.waitForTimeout(12_000);
+    await shotOf.act?.(page);
+    await page.addStyleTag({ content: CLEAN });
+    mkdirSync(OUT, { recursive: true });
+    for (let f = 0; f < 4; f++) {
+      await page.evaluate(
+        ({ crowd, jump }) => {
+          const w = window as any;
+          crowd.forEach(([, , , , , emote], i) => {
+            if (emote) w.__plazaWorld.emote(`crowd-${i}`, emote, Date.now());
+            if (jump) w.__plazaWorld.jump(`crowd-${i}`);
+          });
+        },
+        { crowd: shotOf.crowd, jump: !!shotOf.jump },
+      );
+      // Mid-air for a jump (0.65 s), else time for the bubbles to pop up.
+      await page.waitForTimeout(shotOf.jump ? 300 : 900);
+      await page.screenshot({
+        path: `${OUT}/place-${place.id}-${String(f).padStart(2, "0")}.png`,
+      });
+    }
+    await context.close();
+  });
 
 test("plaza fishing", async ({ browser }) => {
   test.setTimeout(600_000);
