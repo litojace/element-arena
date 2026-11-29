@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub, pushUntilBattle, openPlayPanel, createRoom } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 test("live PvP hits do not freeze everyone and unchanged nameplates keep their text nodes", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });

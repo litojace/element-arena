@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, openPlayPanel, createRoom } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // In the menus and in a room, the fighters' rig layers are rasterized ahead
 // (fighter-prepaint.ts), so the battle hands them to WebGL instead of
