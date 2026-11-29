@@ -146,12 +146,6 @@ export function price(n: number, was?: number) {
 export type TagKind = "default" | "new" | "mark" | "ok" | "sale" | "lock";
 export const tag = (text: string, kind: TagKind = "default") =>
   `<span class="ui-tag${kind === "default" ? "" : ` is-${kind}`}">${esc(text)}</span>`;
-export const badge = (n: number) =>
-  n > 0
-    ? `<i class="ui-badge" aria-label="${n} new">${n > 99 ? "99+" : n}</i>`
-    : "";
-export const dot = (label = "New") =>
-  `<i class="ui-dot" role="img" aria-label="${esc(label)}"></i>`;
 
 export type RarityName =
   "common" | "rare" | "epic" | "legendary" | "mythical" | "mythic";

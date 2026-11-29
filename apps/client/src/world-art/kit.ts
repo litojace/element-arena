@@ -224,24 +224,6 @@ export function blob(
   c.fillRect(x - r, y - r, r * 2, r * 2);
 }
 
-/** A cast shadow under a shape: the path, offset away from the light, blurred. */
-export function dropShadow(
-  c: Ctx,
-  draw: () => void,
-  dx: number,
-  dy: number,
-  blur: number,
-  alpha: number,
-) {
-  c.save();
-  c.shadowColor = `rgba(0,0,0,${alpha})`;
-  c.shadowBlur = blur;
-  c.shadowOffsetX = dx;
-  c.shadowOffsetY = dy;
-  draw();
-  c.restore();
-}
-
 // ───────────────────────────── floors ─────────────────────────────
 
 export interface FlagstoneStyle {

@@ -128,7 +128,3 @@ export function lumiwickGuideImage(exposed = false, paint = true) {
     core: core as readonly [number, number],
   };
 }
-/** Forget the drawn guide pictures (tests). */
-export function resetLumiwickGuide() {
-  guides = {};
-}

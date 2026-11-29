@@ -1,14 +1,18 @@
 import { svgMarkup } from "./svg-markup";
 import { describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
-import { CHAMPION_SKINS } from "../../../packages/shared/src/shop";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import {
   creatureLayers,
   creatureSvg,
   MOODS,
   type Mood,
-} from "../src/creature-design";
-import { rigAssets, rigKey, rigAnchorsFor } from "../src/animation/assets";
+} from "../../apps/client/src/creature-design";
+import {
+  rigAssets,
+  rigKey,
+  rigAnchorsFor,
+} from "../../apps/client/src/animation/assets";
 
 const directions = ["left", "right"] as const;
 describe("complete articulated champion profiles", () => {

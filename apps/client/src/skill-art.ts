@@ -189,15 +189,6 @@ const leaf = (
   rib = "#1f4626",
 ) =>
   `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M0 -10 Q8 -1 0 10 Q-8 -1 0 -10Z" fill="${fill}" stroke="${rib}" stroke-width="${n(1.3 / s)}"/><path d="M0 -7 V7.5" stroke="${rib}" stroke-width="${n(1 / s)}" opacity=".5"/></g>`;
-/** A curved thorn pointing along `rot` degrees. */
-const thorn = (
-  x: number,
-  y: number,
-  s: number,
-  rot: number,
-  fill = "#c7e88a",
-) =>
-  `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})"><path d="M-9 -3 Q0 -2 10 0 Q0 2 -9 3 Q-11 0 -9 -3Z" fill="${fill}" stroke="#1f4626" stroke-width="${n(1.2 / s)}"/></g>`;
 /** A winding root through the points (thick, bark-brown with a lit edge). */
 const root = (pts: [number, number][], w: number) => {
   let d = `M${pts[0][0]} ${pts[0][1]}`;

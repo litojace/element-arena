@@ -46,38 +46,3 @@ export function clearInvite() {
     /* optional */
   }
 }
-
-/**
- * Share a room: the phone's share sheet when there is one, else the
- * clipboard. Resolves to what happened so the UI can say so.
- */
-export async function shareInvite(
-  code: string,
-  origin = location.origin,
-): Promise<"shared" | "copied" | "failed"> {
-  const url = inviteUrl(origin, code);
-  const text = `Join my Element Arena room ${code}`;
-  const nav = navigator as Navigator & {
-    share?: (data: ShareData) => Promise<void>;
-    canShare?: (data: ShareData) => boolean;
-  };
-  const coarse =
-    typeof matchMedia !== "undefined" &&
-    matchMedia("(pointer: coarse)").matches;
-  if (coarse && nav.share && (nav.canShare?.({ url }) ?? true)) {
-    try {
-      await nav.share({ title: "Element Arena", text, url });
-      return "shared";
-    } catch (error) {
-      // The player closed the sheet: that's not a failure worth a fallback.
-      if (error instanceof DOMException && error.name === "AbortError")
-        return "shared";
-    }
-  }
-  try {
-    await navigator.clipboard.writeText(url);
-    return "copied";
-  } catch {
-    return "failed";
-  }
-}

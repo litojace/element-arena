@@ -1,4 +1,4 @@
-import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { type CharacterId } from "@arena/shared";
 import {
   creatureSvg,
   proportioned,
@@ -54,7 +54,3 @@ export function runnerMarkup(id: CharacterId, look?: SkinLook | null) {
 /** Which drawing a fighter and its look need: redrawn only when it changes. */
 export const runnerKey = (id: CharacterId, look?: SkinLook | null) =>
   `${id}:${look?.skin ?? ""}:${look?.stage ?? ""}`;
-
-/** A fighter id read from storage or the address: a real one, or Voltkit. */
-export const runnerFighter = (id: string | null | undefined): CharacterId =>
-  id && Object.hasOwn(CHARACTERS, id) ? (id as CharacterId) : "voltkit";

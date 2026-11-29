@@ -9,7 +9,6 @@ const WHITE = 0xffffff;
 const SQ = 0.82;
 type CastFn = NonNullable<FxKit["cast"]>[string];
 type ZoneFn = NonNullable<FxKit["zone"]>[string];
-type WindupFn = NonNullable<FxKit["windup"]>[string];
 type ImpactFn = NonNullable<FxKit["impact"]>[string];
 const then =
   <A extends unknown[]>(
@@ -346,7 +345,6 @@ const tremor: CastFn = (scene, a, x, y, _angle, _color, shot) => {
 // falls and bounces, smoke and dust that roll and settle, marks left on the
 // floor, things pulled in or blown away.
 type BeamFn = NonNullable<FxKit["beam"]>[string];
-type ProjectileFn = NonNullable<FxKit["projectile"]>[string];
 type Fx = ReturnType<typeof fxFor>;
 const ring = (n: number, f: (a: number, i: number) => void) => {
   for (let i = 0; i < n; i++) f((i / n) * TAU, i);

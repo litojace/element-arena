@@ -26,33 +26,28 @@ import {
   drawSomnaraWarning,
   drawSomnara,
 } from "./raid-somnara-art";
-import { iconLabel, menuIcon } from "./menu-icons";
+import { menuIcon } from "./menu-icons";
 import { actions as uiActions, button as uiButton } from "./ui/components";
 import { readyButton, type ArenaLoad } from "./briefing-ready";
 import "./screens/raid-cards.css";
 import "./screens/raid-rites.css";
 import { paintRaidParty } from "./raid-party";
-import { raidContributions, raidGoals } from "./raid-presentation";
+import { raidContributions } from "./raid-presentation";
 import { paintRaidHud, raidHudView } from "./raid-hud";
 import type Phaser from "phaser";
 import type { LayerAt } from "./raid-layers";
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import {
   RAID_RITE_PICKS,
-  RAID,
   RAID_ATTACKS,
-  raidAttacksOf,
   raidChapters,
   raidPerksOf,
   raidPingLabel,
-  type RaidBossId,
   RAID_PINGS,
   RAID_RITES,
   RAID_TRAITS,
-  RAID_BOSSES,
   isRaider,
   type RaidAttack,
-  type RaidLoadout,
   type RaidPingKind,
   type RaidProgress,
   raidBossName,
@@ -82,7 +77,6 @@ import {
 } from "./raid-gloomshade-art";
 import {
   setOverlayMarkup,
-  LIVE_SECONDS,
   LIVE_COUNTDOWN,
   LIVE_NUMBER,
   fillLiveSeconds,
@@ -868,7 +862,6 @@ function raidControls(
   me: Fighter,
   request: (event: string, data?: unknown) => Promise<unknown>,
 ) {
-  const r = state.raid!;
   // The arena frame holds the game canvas (#game).
   const frame = document.getElementById("game")?.parentElement;
   if (!frame) return;
@@ -877,13 +870,4 @@ function raidControls(
   renderStormTargets(state, frame);
   // The team signals (Stack, Revive, Bait…) are in the battle's quick chat
   // (chat/battle-chat.ts); Z, X and C still send them from a keyboard.
-}
-export function pingIcon(kind: RaidPingKind) {
-  const path =
-    kind === "stack"
-      ? '<path d="M12 4v7m-4-3 4 4 4-4M5 16a7 3 0 0 0 14 0"/>'
-      : kind === "revive"
-        ? '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>'
-        : '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/>';
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
 }

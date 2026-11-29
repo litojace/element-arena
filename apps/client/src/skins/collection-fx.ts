@@ -1,4 +1,4 @@
-import { WORLD_ART, groundHeight } from "../../../../packages/shared/src/world-art";
+import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { JOURNEY_ITEM_BY_ID } from "../../../../packages/shared/src/journey";
 import type Phaser from "phaser";
 import type { FxParticle } from "./skin-fx";

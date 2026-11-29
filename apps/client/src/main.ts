@@ -221,7 +221,7 @@ import {
   fillLiveSeconds,
   fillLiveCountdown,
 } from "./overlay";
-import { fighterArt, fighterAvatar, scopeIds } from "./fighter-art";
+import { fighterArt, scopeIds } from "./fighter-art";
 import { fighterSkillColor, wornArt } from "./skins/skin-art";
 import { drawCollectionAura } from "./skins/collection-fx";
 import { battleAuraScale } from "./shop-preview-layout";
@@ -302,7 +302,6 @@ import {
   kitOf,
   cycloneBlades,
   skillReady,
-  normalize,
   unpackSnapshot,
   MetaCache,
   type SnapshotMeta,
@@ -335,12 +334,7 @@ import {
 } from "./networking/timeline-lead";
 import { rankChip, rankChipKey, rankNews } from "./rank-chip";
 import { AccountUI } from "./accounts";
-import {
-  avatarOfPlayer,
-  framedAvatar,
-  identityPortrait,
-  portraitAvatar,
-} from "./portraits";
+import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
   curtainCovers,
   waitForServer,
@@ -2634,11 +2628,6 @@ async function stopWatching(notice?: string) {
 /** Turbo (an arcade week's rule): skills recharge faster (cooldown displays). */
 function cooldownScale() {
   return state?.mutators?.includes("turbo") ? MUTATOR_RULES.turboCooldown : 1;
-}
-/** "two" / "three": round wins needed under this room's rules (arcade). */
-function roundWord() {
-  const n = roundsNeeded(state?.mutators, state?.introRounds);
-  return ["zero", "one", "two", "three", "four"][n] ?? String(n);
 }
 /** An arcade week's rules on the briefing card, if any. */
 function partyRulesNote() {
@@ -8492,7 +8481,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this.labels.delete(id);
         this.positions.delete(id);
       }
-    const pad = pollPad();
+    pollPad();
     this.keepTargetLock();
     if (!this.canControl()) {
       this.clearActions();

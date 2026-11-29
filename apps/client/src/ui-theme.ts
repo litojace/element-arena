@@ -58,8 +58,6 @@ export const UI_THEMES: readonly UiTheme[] = [
 const KEY = "ea-ui";
 /** Sent on `document` after the look has changed. */
 export const UI_THEME_EVENT = "ea-ui-theme-change";
-/** The fighter's element colour before a Lobby has set one (the game's gold). */
-export const DEFAULT_ELEMENT_COLOUR = "#ffd65b";
 
 function read(key: string) {
   try {
@@ -109,13 +107,6 @@ export function resolveUiTheme(
 }
 export function getUiTheme(): UiThemeId | null {
   return resolveUiTheme(read(KEY), pageQuery());
-}
-
-/** The look on the page now (what applyUiTheme last finished). */
-export function shownUiTheme(): UiThemeId | null {
-  return typeof document === "undefined"
-    ? null
-    : (themeById(document.documentElement.dataset.ui)?.id ?? null);
 }
 
 let applying = 0;

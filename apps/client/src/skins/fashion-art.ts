@@ -9,18 +9,6 @@ import { creaturePalette } from "../creature-palette";
 import { EPIC_REPLACED_PROPS } from "./epic-materials";
 import { ABYSSAL_TEAM } from "./collection-colours";
 
-const blend = (a: string, b: string, t: number) =>
-  "#" +
-  [1, 3, 5]
-    .map((i) =>
-      Math.round(
-        parseInt(a.slice(i, i + 2), 16) * (1 - t) +
-          parseInt(b.slice(i, i + 2), 16) * t,
-      )
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("");
 const color = (hex: string) => parseInt(hex.slice(1), 16);
 const toHsl = (hex: string): [number, number, number] => {
   const [r, g, b] = [1, 3, 5].map(

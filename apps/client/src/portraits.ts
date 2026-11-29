@@ -108,9 +108,6 @@ export function avatarSrc(id: string | null | undefined) {
   const known = knownAvatar(id);
   return photoIdOf(known) ? serverUrl(avatarUrl(known)) : avatarUrl(known);
 }
-/** Any player's avatar picture by account id (the server redirects to it). */
-export const avatarOfPlayer = (accountId: string) =>
-  serverUrl(`/api/avatar/of/${encodeURIComponent(accountId)}`);
 const serverUrl = (path: string) =>
   new URL(path, import.meta.env.VITE_SERVER_URL || location.origin).href;
 

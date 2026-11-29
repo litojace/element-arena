@@ -44,7 +44,6 @@ const depth = (p: { x: number; y: number; z: number }) =>
 export type TwinIndex = 0 | 1;
 /** Piece name prefixes: Fizz (gold) and Crackle (blue). */
 export const TWIN_PRE = ["fz", "ck"] as const;
-export const TWIN_NAMES = ["Fizz", "Crackle"] as const;
 
 // ───────────────────────── the face: construction ─────────────────────────
 /** The bell's half-width at its rim. */
@@ -138,13 +137,6 @@ const specFor = (i: TwinIndex) => {
 export const TWIN_FACES = [makeFace(specFor(0)), makeFace(specFor(1))] as const;
 
 // ───────────────────────── the pose ─────────────────────────
-export type TwinAttack =
-  | "link-beam"
-  | "chain-lightning"
-  | "static-field"
-  | "twin-rush"
-  | "polarity"
-  | "thunderclap";
 export interface TwinCue {
   twin: TwinIndex;
   clock: number;
@@ -1199,8 +1191,4 @@ export function twinsGuideImage(exposed = false, paint = true) {
     core: cores[0],
     cores,
   };
-}
-/** Forget the drawn guide pictures (tests). */
-export function resetTwinsGuide() {
-  guideUrls = {};
 }

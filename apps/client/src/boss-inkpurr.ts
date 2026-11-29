@@ -329,7 +329,6 @@ export interface Placement {
   glow?: boolean;
 }
 type Mat = [number, number, number, number, number, number];
-const I: Mat = [1, 0, 0, 1, 0, 0];
 const mul = (m: Mat, n: Mat): Mat => [
   m[0] * n[0] + m[2] * n[1],
   m[1] * n[0] + m[3] * n[1],
@@ -802,12 +801,7 @@ export function inkGuideImage(exposed = false, paint = true) {
     core: [cx + placed.core.x * k, cy + placed.core.y * k] as const,
   };
 }
-/** Forget the drawn guide pictures (tests). */
-export function resetInkGuide() {
-  guideUrls = {};
-}
 /** Which drawn view and mirror a facing uses (tests). */
 export const inkView = (facing: number) =>
   FACING[facing] as { v: number; m: boolean };
-export const INK_VIEWS = VIEWS.length;
 export { makeView, SH };

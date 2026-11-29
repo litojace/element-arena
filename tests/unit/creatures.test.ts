@@ -1,4 +1,4 @@
-import { svgMarkup } from "../../apps/client/tests/svg-markup";
+import { svgMarkup } from "./svg-markup";
 import { expect, it } from "vitest";
 import {
   CHARACTERS,

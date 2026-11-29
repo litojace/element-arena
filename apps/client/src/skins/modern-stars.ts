@@ -12,10 +12,6 @@ const RED = "#c8323a",
   CREAM = "#f7f1e1",
   GOLD = "#f2c14e";
 const cx = (k: Kit) => k.C + k.side * 3;
-const band = (k: Kit, y: number, w: number, fill: string, h = 7) => {
-  const x = k.hx + k.side * 2;
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
 function starD(x: number, y: number, r: number, n = 5, inner = 0.45) {
   let d = "";
   for (let i = 0; i < n * 2; i++) {

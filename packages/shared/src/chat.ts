@@ -18,13 +18,6 @@
  * the other team can't read); room: everyone in the room, both teams.
  */
 export type ChatChannel = "party" | "team" | "room" | "place" | "friend";
-export const CHAT_CHANNELS: readonly ChatChannel[] = [
-  "party",
-  "team",
-  "room",
-  "place",
-  "friend",
-];
 
 /** free: type and quick chat; quick: quick chat only; off: nothing shown. */
 export type ChatMode = "free" | "quick" | "off";

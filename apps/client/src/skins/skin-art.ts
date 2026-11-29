@@ -1451,10 +1451,6 @@ function newAccessorySvg(a: Accessory, id: CharacterId, dir: Facing, p: Palette)
   return [];
 }
 
-/** The look a skin gives a champion at an Awakening stage. */
-export function skinArt(skinId: string | null | undefined) {
-  return skinId ? SKIN_ART[skinId] : undefined;
-}
 /** A worn skin's art, only when it was made for the champion being played. */
 export function wornArt(
   champion: string,

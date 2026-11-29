@@ -58,8 +58,6 @@ const rigs = new WeakMap<Phaser.GameObjects.Graphics, Map<string, Rig>>();
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 export const INK_ATLAS = "inkpurr-atlas";
 const frames = new WeakMap<Phaser.Scene, Record<string, InkFrame>>();
-/** Bytes held by the last atlas drawn (tests, the perf overlay). */
-export let inkAtlasBytes = 0;
 
 /** Draw the atlas now (when the battle scene is created), not on the first frame. */
 export const prewarmAtlas = (scene: Phaser.Scene) => {
@@ -76,7 +74,6 @@ function atlas(scene: Phaser.Scene) {
   if (known && scene.textures.exists(INK_ATLAS)) return known;
   if (scene.textures.exists(INK_ATLAS)) scene.textures.remove(INK_ATLAS);
   const built = takePrepainted("gloomshade", inkAtlas);
-  inkAtlasBytes = built.bytes;
   // A plain image source (canvas-texture.ts): no pixel read-back each frame.
   const texture = addCanvasTexture(scene.textures, INK_ATLAS, built.canvas);
   for (const [name, f] of Object.entries(built.frames))

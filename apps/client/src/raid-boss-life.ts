@@ -1,4 +1,3 @@
-import type Phaser from "phaser";
 import { BossPerformance } from "./boss-performance";
 import { BossFacing } from "./boss-facing";
 import type { Fighter, Snapshot } from "@arena/shared";
@@ -116,33 +115,4 @@ export function bossLife(
     group.set(key, life);
   }
   return life.sample(state, boss, clock, reduced);
-}
-
-/** Small expressive eyes, with a soft lid rather than a flashing on/off blink. */
-export function bossEye(
-  g: Phaser.GameObjects.Graphics,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  pose: BossLifePose,
-  color: number,
-  alpha = 1,
-) {
-  const open = Math.max(0.06, 1 - pose.blink),
-    height = h * open;
-  g.fillStyle(0x14213b, alpha).fillEllipse(x, y, w + 3, height + 3);
-  g.fillStyle(color, alpha).fillEllipse(
-    x + pose.lookX * 1.5,
-    y + pose.lookY,
-    w - 3,
-    Math.max(1, height - 1),
-  );
-  if (open > 0.3)
-    g.fillStyle(0xffffff, alpha * 0.95).fillEllipse(
-      x - w * 0.13,
-      y - height * 0.22,
-      w * 0.23,
-      height * 0.22,
-    );
 }

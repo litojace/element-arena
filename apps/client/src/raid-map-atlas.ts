@@ -158,13 +158,6 @@ export function mapAtlas(
   atlases.set(key, atlas);
   return atlas;
 }
-/** What has been built (for tests and the report). */
-export function mapAtlasInfo(key: string) {
-  const a = atlases.get(key);
-  return (
-    a && { width: a.width, height: a.height, k: a.k, pieces: a.spots.size }
-  );
-}
 
 // ---------------------------------------------------------------- Quality
 let low = false;
@@ -281,11 +274,6 @@ export function beginMapFrame(
 export function mapLayers(g: Phaser.GameObjects.Graphics) {
   const rig = rigs.get(g);
   return rig && rig.frame === g.scene?.game.loop.frame ? rig : undefined;
-}
-/** Every image placed this frame on `g` (for tests). */
-export function mapImagesDrawn(g: Phaser.GameObjects.Graphics) {
-  const rig = mapLayers(g);
-  return rig ? rig.under.n + rig.over.n + rig.top.n : 0;
 }
 
 function createRig(g: Phaser.GameObjects.Graphics): MapLayers {

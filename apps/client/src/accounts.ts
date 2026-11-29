@@ -45,7 +45,6 @@ import type { Economy } from "../../../packages/shared/src/shop";
 import type { DailyGiftState } from "../../../packages/shared/src/daily-gifts";
 import { noteSeenRewards } from "./reward-reveal";
 import {
-  pacificDate,
   bossClears,
   frameStars,
   raidLookOf,
@@ -77,7 +76,6 @@ import {
   type RecentPlayer,
   progressSchema,
   friendsSchema,
-  friendCode,
   SERVER_TIME_HEADER,
   type Friend,
   blockedListSchema,
@@ -91,7 +89,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import type { AdminPanel, AdminView } from "./admin-panel";
 import "./admin-panel.css";
 import { openProfile, type ProfileScreen } from "./screens/profile";
-import { openFriendCard, type FriendCardScreen } from "./screens/friend-card";
+import { openFriendCard } from "./screens/friend-card";
 import type { HistoryQuery } from "./screens/match-history";
 import type { ProfileData } from "./screens/profile-view";
 import { openRanks, type RanksScreen } from "./screens/ranks";
@@ -2234,7 +2232,6 @@ export class AccountUI {
   private isFriend(id: string) {
     return !!this.friendsData.list?.friends.some((f) => f.id === id);
   }
-  private friendCard?: FriendCardScreen;
   /**
    * A friend's player card and matches. From Friends it has a way back
    * there; from a match board it opens on its own.
@@ -2250,7 +2247,7 @@ export class AccountUI {
       return;
     }
     this.toLobbyScreen();
-    this.friendCard = openFriendCard({
+    openFriendCard({
       person,
       history: (q) => {
         if (this.account?.id !== accountId)
@@ -2262,7 +2259,6 @@ export class AccountUI {
       back: fromFriends ? () => void this.showFriends() : undefined,
       isFriend: (other) => this.isFriend(other),
       open: (other) => void this.showFriendCard(other, fromFriends),
-      onClose: () => (this.friendCard = undefined),
     });
   }
   /**

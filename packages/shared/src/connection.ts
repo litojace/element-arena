@@ -58,7 +58,6 @@ export const battleLoadSchema = z
     app: z.boolean().optional(),
   })
   .strict();
-export type BattleLoad = z.infer<typeof battleLoadSchema>;
 
 /**
  * A fighter's art found blank in battle and loaded again (rig-health.ts in
@@ -90,7 +89,6 @@ export const battleArtSchema = z
     app: z.boolean().optional(),
   })
   .strict();
-export type BattleArt = z.infer<typeof battleArtSchema>;
 
 /**
  * How smoothly a match ran on a player's device, sent once at its end as
@@ -278,4 +276,3 @@ export const battlePerfSchema = z
       .optional(),
   })
   .strict();
-export type BattlePerf = z.infer<typeof battlePerfSchema>;

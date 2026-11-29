@@ -7,7 +7,6 @@ import { HEAD } from "./skin-art";
 import { vanguardOutfit } from "./vanguard-equipment";
 import { VANGUARD_DESIGNS } from "./vanguard-art";
 export { VANGUARD_DESIGNS as HERO_PREVIEWS } from "./vanguard-art";
-export type HeroChampion = CharacterId;
 export function heroOutfit(id: CharacterId, dir: Facing) {
   return vanguardOutfit(id, dir, VANGUARD_DESIGNS[id], HEAD[id][dir]);
 }

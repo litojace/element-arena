@@ -1,4 +1,4 @@
-import { svgMarkup } from "../../apps/client/tests/svg-markup";
+import { svgMarkup } from "./svg-markup";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CHARACTERS, type CharacterId } from "@arena/shared";

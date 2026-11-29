@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { plazaOutfitKey } from "../src/plaza/plaza-outfit";
-import type { RaidLoadout } from "../../../packages/shared/src/raid";
+import { plazaOutfitKey } from "../../apps/client/src/plaza/plaza-outfit";
+import type { RaidLoadout } from "../../packages/shared/src/raid";
 it("notices changes in every wardrobe slot even when the selected champion stays the same", () => {
   const old = plazaOutfitKey("auralynx", null, {});
   for (const slot of ["skin", "aura", "entrance", "victory", "frame"] as const)

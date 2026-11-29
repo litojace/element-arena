@@ -22,29 +22,6 @@ export const CARNIVAL_TEXTILES = {
   mossloth: ["#a263c3", "#704489"],
 } as const satisfies Record<CharacterId, readonly [string, string]>;
 
-/** Bright new body colors pair with a single costume hue. Small details
- * share warm gold across the collection instead of extra rainbow accents. */
-export const CARNIVAL_CREATURES = {
-  voltkit: ["#a58be8", "#ffe19a"],
-  cindrake: ["#59c5b3", "#ffe19a"],
-  tidefin: ["#f0a18b", "#ffe19a"],
-  auralynx: ["#f2c76f", "#ffe19a"],
-  lumoth: ["#e59bcf", "#ffe19a"],
-  mystowl: ["#69c6cb", "#ffe19a"],
-  terradon: ["#9daee8", "#ffe19a"],
-  duskveil: ["#5bbab4", "#ffe19a"],
-  coilemur: ["#e6b19e", "#ffe19a"],
-  pyranda: ["#c3a3e9", "#ffe19a"],
-  glacelle: ["#f0b0b5", "#ffe19a"],
-  halcyra: ["#e59bc6", "#ffe19a"],
-  sunbara: ["#8dd8bd", "#ffe19a"],
-  astrabun: ["#87cbea", "#ffe19a"],
-  wombolder: ["#b6a5e4", "#ffe19a"],
-  shadopus: ["#f0c087", "#ffe19a"],
-  pangrove: ["#eba4b2", "#ffe19a"],
-  mossloth: ["#c9a3e7", "#ffe19a"],
-} as const satisfies Record<CharacterId, readonly [string, string]>;
-
 /** Single-source replacement policy: remove old props before drawing a new
  * equipment set. Organic ears, beaks and plants remain their own anatomy. */
 export const EPIC_REPLACED_PROPS: readonly CharacterId[] = [

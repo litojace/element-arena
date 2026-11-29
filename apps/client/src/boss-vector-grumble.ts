@@ -5,7 +5,6 @@
  * (This file once held Grumblecrag's stone golem; Cragmuff, the ram that
  * replaced it, lives in boss-cragmuff*.ts.)
  */
-type Ctx = CanvasRenderingContext2D;
 const TAU = Math.PI * 2;
 
 // ───────────────────────── palettes ─────────────────────────
@@ -62,21 +61,6 @@ export const CRYSTAL: Record<
     glow: 0xff6e28,
   },
 };
-export const EYE: Record<Phase, number> = {
-  1: 0xffcd5a,
-  2: 0xffb446,
-  3: 0xffecaa,
-};
-/** A soft white glow (tinted and added on top in battle). */
-export function drawGlow(ctx: Ctx, size: number) {
-  const r = size / 2;
-  const g = ctx.createRadialGradient(r, r, 0, r, r, r);
-  g.addColorStop(0, "rgba(255,255,255,0.85)");
-  g.addColorStop(0.35, "rgba(255,255,255,0.35)");
-  g.addColorStop(1, "rgba(255,255,255,0)");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-}
 
 /** The eight ways the boss faces: index 0 towards the camera, 2 screen right. */
 export const FACINGS = 8;
@@ -101,9 +85,4 @@ export function nextFacing(angle: number, previous?: number) {
 export function turnToward(from: number, to: number, dt: number, rate = 16) {
   const d = wrap(to - from);
   return from + d * Math.min(1, dt * rate);
-}
-/** Radians from `bodyYaw` to where the boss looks (screen direction x, y). */
-export function lookFrom(bodyYaw: number, x: number, y: number) {
-  if (!x && !y) return 0;
-  return wrap(Math.atan2(x, y) - bodyYaw);
 }

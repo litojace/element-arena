@@ -51,7 +51,6 @@ import {
   maxHealth,
   useObstacles,
   type Ability,
-  type CharacterId,
   type Fighter,
   type Input,
   type Rect,

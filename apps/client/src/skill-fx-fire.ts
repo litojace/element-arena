@@ -81,7 +81,6 @@ function cinderSnap(
   const origin = at?.() ?? { x: x0, y: y0 },
     { x, y } = origin;
   const fx = fxFor(scene),
-    cy = y - 10,
     spread = Math.min(Math.PI * 0.95, Math.acos(a.arc ?? 0.35)),
     range = a.range;
   for (let i = 0; i < 3; i++) {

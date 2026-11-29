@@ -330,35 +330,6 @@ export function paintingDensity(q: number) {
 }
 
 // ── painted marks ──
-function leafPath(
-  x: number,
-  y: number,
-  tx: number,
-  ty: number,
-  w: number,
-  bend = 0,
-) {
-  const dx = tx - x,
-    dy = ty - y,
-    L = Math.hypot(dx, dy) || 1e-3;
-  const ux = dx / L,
-    uy = dy / L,
-    nx = -uy,
-    ny = ux;
-  const pt = (a: number, b: number): [number, number] => [
-    x + ux * a * L + nx * (b + bend * Math.sin(a * Math.PI) * L),
-    y + uy * a * L + ny * (b + bend * Math.sin(a * Math.PI) * L),
-  ];
-  const p = new Path2D();
-  const M = (q: [number, number]) => p.moveTo(q[0], q[1]);
-  const B = (a: [number, number], b: [number, number], c: [number, number]) =>
-    p.bezierCurveTo(a[0], a[1], b[0], b[1], c[0], c[1]);
-  M(pt(0, -w * 0.55));
-  B(pt(0.35, -w * 1.05), pt(0.92, -w * 1.0), pt(1, 0));
-  B(pt(0.92, w * 1.0), pt(0.35, w * 1.05), pt(0, w * 0.55));
-  p.closePath();
-  return p;
-}
 /** Blur a few strokes while painting (radius in rig px). */
 let hasFilter: boolean | undefined;
 function soft(ctx: Ctx, px: number, fn: () => void) {

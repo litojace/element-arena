@@ -275,7 +275,7 @@ function groundRing(
   alpha: number,
   lineWidth: number,
 ) {
-  const { x, sc, g, under } = ctx;
+  const { x, g, under } = ctx;
   const cy = groundY(ctx),
     rx = width / 2,
     ry = (width * groundFlat(ctx)) / 2;

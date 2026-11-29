@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createRaidArena } from "../../server/src/raid-bosses";
-import { BossLife } from "../src/raid-boss-life";
-import { bossSkinPoint, type BossWarp } from "../src/boss-soft-mesh";
+import { createRaidArena } from "../../apps/server/src/raid-bosses";
+import { BossLife } from "../../apps/client/src/raid-boss-life";
+import {
+  bossSkinPoint,
+  type BossWarp,
+} from "../../apps/client/src/boss-soft-mesh";
 const setup = () => {
   const arena = createRaidArena("ACT", "emberwing");
   arena.add("hero", "Hero");

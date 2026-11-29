@@ -13,7 +13,6 @@ import { healthTrail } from "./raid-health-trail";
 import { twinBars, type TwinBarView } from "./storm-twins-controls";
 import { raidCue } from "./raid-presentation";
 import {
-  RAID_BOSSES,
   prismRelayHold,
   raidBossName,
 } from "../../../packages/shared/src/raid";

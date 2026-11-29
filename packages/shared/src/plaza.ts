@@ -109,18 +109,6 @@ export const PLAZA_TREATS = [
   { id: "lollipop", name: "a lollipop", color: "#8fd7ff" },
   { id: "cookie", name: "a cookie", color: "#d9a066" },
 ] as const;
-export type PlazaTreatId = (typeof PLAZA_TREATS)[number]["id"];
-export const PLAZA_TREAT_BY_ID: Record<string, (typeof PLAZA_TREATS)[number]> =
-  Object.fromEntries(PLAZA_TREATS.map((t) => [t.id, t]));
-/** A treat thrown in the Plaza, sent to everyone in that Plaza copy. */
-export interface PlazaTreat {
-  /** The thrower's walker id. */
-  id: number;
-  /** Which treat (PLAZA_TREATS). */
-  treat: string;
-  x: number;
-  y: number;
-}
 
 export const PLAZA_SQUARE = { x: 1350, y: 900, rx: 372, ry: 246 } as const;
 /**

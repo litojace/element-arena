@@ -4,7 +4,6 @@ import { fxFor, type Fx } from "./fx-engine";
 import {
   TAU,
   ease,
-  hash,
   type FxKit,
   type G,
   type Shot,
@@ -65,20 +64,6 @@ const pollen = (fx: Fx, x: number, y: number, n: number, color = LEAF_LIGHT) =>
     life: [0.5, 1.1],
     size: [1, 1.8],
     drag: 2,
-  });
-const sapDrops = (fx: Fx, x: number, y: number, n: number) =>
-  fx.burst({
-    x,
-    y,
-    z: 14,
-    count: n,
-    kind: "drop",
-    color: [SAP, 0xffe9a8],
-    speed: [30, 110],
-    up: [60, 160],
-    life: [0.4, 0.8],
-    size: [1.6, 2.6],
-    grav: 600,
   });
 
 /** A leaf (or leaf scale) on graphics `g`, pointing along `rot`. */

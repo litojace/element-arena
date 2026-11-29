@@ -73,7 +73,6 @@ const deckAtlas = (scene: Phaser.Scene, quiet: number) =>
 export function prewarmCloudDeck(scene: Phaser.Scene, state: Snapshot) {
   if (state.raid?.boss === "somnara") deckAtlas(scene, quietRadiusFor(state));
 }
-export const cloudDeckAtlasKey = deckKey;
 
 // ---------------------------------------------------------------- Steps
 /** The pad whose entry radius holds (x, y), as the server's padAt. */

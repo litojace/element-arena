@@ -31,10 +31,6 @@ export const ROWS = [
 
 const room = (row: HTMLElement) => row.scrollWidth - row.clientWidth;
 
-/** Mark the edges of `row` that have more past them. */
-export function fadeRow(row: HTMLElement) {
-  fadeRows([row]);
-}
 /**
  * Mark many rows' edges: all measured first, then all marked, so a mark
  * never makes the browser restyle and lay out again before the next row is

@@ -275,7 +275,6 @@ const DETAILS: Details = {
   sunbara(k) {
     const x = k.hx + k.side * 3,
       y = k.ht + 16;
-    const w = k.side ? 30 : 38;
     // The macaw feather, tucked into the band on the far side of the orange.
     const feather = (fx: number, fy: number, d: number) =>
       k.path(`M${fx} ${fy}Q${fx + d * 4} ${fy - 16} ${fx + d * 18} ${fy - 30}Q${fx + d * 12} ${fy - 14} ${fx + d * 3} ${fy + 1}Z`, "#e8322a", k.ink, 0.8) +

@@ -56,9 +56,6 @@ export function prewarmLumiwick(scene: Phaser.Scene) {
 export const prepaintLumiwick = () => keepPrepainted("emberwing", lumiAtlas);
 /** The last battle's atlas if it's still in memory (a rematch), else a new one. */
 const lumiAtlas = () => paintedLumiwickAtlas() ?? paintLumiwickAtlas();
-/** The atlas's size in bytes (RGBA), once painted. */
-export const lumiwickAtlasBytes = (scene: Phaser.Scene) =>
-  atlases.get(scene.textures)?.bytes ?? 0;
 function atlas(scene: Phaser.Scene) {
   const known = atlases.get(scene.textures);
   if (known && scene.textures.exists(LUMI_ATLAS)) return known.frames;

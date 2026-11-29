@@ -80,12 +80,6 @@ function ramp(R: Ramp, t: number): RGB {
     }
   return hex(R[R.length - 1][1]);
 }
-const R_PAPER: Ramp = [
-  [0, "#9c4f22"],
-  [0.35, "#dc9350"],
-  [0.7, "#ffd7a0"],
-  [1, "#fff4dc"],
-];
 const R_TRIM: Ramp = [
   [0, "#6a1606"],
   [0.45, "#c43614"],
@@ -1354,7 +1348,6 @@ const QUAL = {
   heat: 0.5,
   fx: 0.9,
 };
-export const LUMI_ATLAS_BUDGET = 8 * 1024 * 1024;
 const BODY_BOX: [number, number, number, number] = [
   -L_R - 14,
   yS(L_TOP) - 12,
