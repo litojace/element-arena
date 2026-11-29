@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openLobby } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The fighter you last picked is kept with your account (migration 108),
 // so logging in on another device starts on it.
