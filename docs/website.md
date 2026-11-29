@@ -395,6 +395,18 @@ from the build machine, so this is from what they are known to do):
 - The hero (owner, 26 Nov: "the words cover the art"): the painting is a
   band of its own, cut to the two fighters and the beam, and the words sit
   under it, on phones and desktops alike; no word covers a creature.
+- The hero's gallery (owner, 29 Nov: "the loading paintings are lovely",
+  then "there are more paintings"): after the hero painting, the game's
+  other 12 loading paintings take turns in the same frame, one every 6.5 s while the hero is on screen, the tab in view
+  and motion on; each fades in and drifts slowly closer. Previous and next
+  buttons (and a sideways swipe) step at once; the pause switch at its
+  bottom left stops it. A painting downloads only just before its turn
+  (`data-src`/`data-srcset`), and shows only once decoded. Without the
+  script it is the hero painting alone.
+- Play now (owner, 29 Nov: "make it stand out"): every Play link has a glow
+  that breathes behind it and a streak of light that crosses it every few
+  seconds; both stop with the pause switch. The account page's form
+  buttons stay still.
 - Avoided for speed: autoplay video heroes, preloading every skin or clip,
   canvas/WebGL scroll engines, framework bundles. Motion here moves
   transform and opacity only, scroll reveals start readable, and the pause
@@ -450,6 +462,13 @@ from that master (`HERO_MASTER=<png> python3 apps/site/tools/make-images.py`,
 which skips the larger widths without it). The master is not in the repo
 (about 10 MB). Held upright, the hero's `sizes` asks for about 1.1 screen
 heights, so a phone picks a copy wide enough for the crop.
+
+The gallery's paintings (`img/gallery/`, `make-images.py gallery`) are
+the game's loading paintings, whole and uncut; the page scales each just
+enough to fill the hero frame (owner, 29 Nov: no zooming in to the
+fighters, no blur at the sides), so a painting's whole width shows and its
+fighters stand where they were painted. Each slide's `--y` (its vertical
+object-position) keeps its fighters' heads and feet in the frame.
 
 ## Preview locally
 

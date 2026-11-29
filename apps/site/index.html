@@ -108,33 +108,283 @@
       <section class="hero" id="top" aria-labelledby="hero-title">
         <p class="hero-word" aria-hidden="true">Element Arena</p>
         <div class="hero-frame">
-          <picture class="hero-art">
-            <source
-              type="image/avif"
-              srcset="
-                img/hero-dusk-960.avif   960w,
-                img/hero-dusk-1536.avif 1536w,
-                img/hero-dusk-2048.avif 2048w,
-                img/hero-dusk-2560.avif 2560w
-              "
-              sizes="100vw"
-            />
-            <img
-              src="img/hero-dusk-960.webp"
-              srcset="
-                img/hero-dusk-960.webp   960w,
-                img/hero-dusk-1536.webp 1536w,
-                img/hero-dusk-2048.webp 2048w,
-                img/hero-dusk-2560.webp 2560w
-              "
-              sizes="100vw"
-              width="1536"
-              height="1024"
-              alt="Coilemur dodges a beam of light from Halcyra in a coliseum at sunset"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </picture>
+          <!-- The hero's gallery: the game's loading paintings, one after
+               another (site.js, "Hero gallery"). Only the first is in the
+               page's first load; the next is fetched just before its turn. -->
+          <div
+            class="hero-art"
+            role="group"
+            aria-roledescription="carousel"
+            aria-label="Paintings from the game"
+          >
+            <picture class="hero-slide hero-slide-first is-on">
+              <source
+                type="image/avif"
+                srcset="
+                  img/hero-dusk-960.avif   960w,
+                  img/hero-dusk-1536.avif 1536w,
+                  img/hero-dusk-2048.avif 2048w,
+                  img/hero-dusk-2560.avif 2560w
+                "
+                sizes="100vw"
+              />
+              <img
+                src="img/hero-dusk-960.webp"
+                srcset="
+                  img/hero-dusk-960.webp   960w,
+                  img/hero-dusk-1536.webp 1536w,
+                  img/hero-dusk-2048.webp 2048w,
+                  img/hero-dusk-2560.webp 2560w
+                "
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Coilemur dodges a beam of light from Halcyra in a coliseum at sunset"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 15%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/duel-corsairs-960.avif 960w, img/gallery/duel-corsairs-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/duel-corsairs-960.webp"
+                data-srcset="img/gallery/duel-corsairs-960.webp 960w, img/gallery/duel-corsairs-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Voltkit and Tidefin, dressed as sky pirates, clash lightning against water in a coliseum at sunset"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 50%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-sky-harbour-960.avif 960w, img/gallery/rest-sky-harbour-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-sky-harbour-960.webp"
+                data-srcset="img/gallery/rest-sky-harbour-960.webp 960w, img/gallery/rest-sky-harbour-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Sunbara and Astrabun, dressed as sky pirates, rest on a dock above floating islands"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 23%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/ffa-ember-forge-960.avif 960w, img/gallery/ffa-ember-forge-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/ffa-ember-forge-960.webp"
+                data-srcset="img/gallery/ffa-ember-forge-960.webp 960w, img/gallery/ffa-ember-forge-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Cindrake, Wombolder, Tidefin and Duskveil brawl among fire pits in the Ember Forge"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 50%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-hoi-an-960.avif 960w, img/gallery/rest-hoi-an-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-hoi-an-960.webp"
+                data-srcset="img/gallery/rest-hoi-an-960.webp 960w, img/gallery/rest-hoi-an-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Mossloth and Lumoth rest by a lantern-lit canal in an old riverside town"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 27%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/ffa-tide-pools-960.avif 960w, img/gallery/ffa-tide-pools-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/ffa-tide-pools-960.webp"
+                data-srcset="img/gallery/ffa-tide-pools-960.webp 960w, img/gallery/ffa-tide-pools-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Glacelle, Shadopus, Pangrove and Halcyra battle around a whirlpool on the beach"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 34%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-aurora-960.avif 960w, img/gallery/rest-aurora-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-aurora-960.webp"
+                data-srcset="img/gallery/rest-aurora-960.webp 960w, img/gallery/rest-aurora-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Halcyra and Auralynx watch the northern lights over a snowy lake"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 34%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/ffa-shifting-ruins-960.avif 960w, img/gallery/ffa-shifting-ruins-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/ffa-shifting-ruins-960.webp"
+                data-srcset="img/gallery/ffa-shifting-ruins-960.webp 960w, img/gallery/ffa-shifting-ruins-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Coilemur, Pyranda, Auralynx and Astrabun unleash their ultimates in sunlit ruins"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 38%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-market-960.avif 960w, img/gallery/rest-market-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-market-960.webp"
+                data-srcset="img/gallery/rest-market-960.webp 960w, img/gallery/rest-market-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Mossloth, Sunbara and Lumoth shop for fruit at a sunny market stall"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 31%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-moonlit-ruins-960.avif 960w, img/gallery/rest-moonlit-ruins-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-moonlit-ruins-960.webp"
+                data-srcset="img/gallery/rest-moonlit-ruins-960.webp 960w, img/gallery/rest-moonlit-ruins-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Lumoth and Duskveil rest by a moonlit pool in overgrown ruins"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 34%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-ring-toss-960.avif 960w, img/gallery/rest-ring-toss-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-ring-toss-960.webp"
+                data-srcset="img/gallery/rest-ring-toss-960.webp 960w, img/gallery/rest-ring-toss-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Voltkit and Astrabun play ring toss at a seaside fair at dusk"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 78%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-vanguard-hill-960.avif 960w, img/gallery/rest-vanguard-hill-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-vanguard-hill-960.webp"
+                data-srcset="img/gallery/rest-vanguard-hill-960.webp 960w, img/gallery/rest-vanguard-hill-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Terradon and Glacelle rest under a tree above a valley at sunset"
+                decoding="async"
+              />
+            </picture>
+            <picture class="hero-slide" aria-hidden="true" style="--y: 55%">
+              <source
+                type="image/avif"
+                data-srcset="img/gallery/rest-picnic-960.avif 960w, img/gallery/rest-picnic-1536.avif 1536w"
+                sizes="100vw"
+              />
+              <img
+                data-src="img/gallery/rest-picnic-960.webp"
+                data-srcset="img/gallery/rest-picnic-960.webp 960w, img/gallery/rest-picnic-1536.webp 1536w"
+                sizes="100vw"
+                width="1536"
+                height="1024"
+                alt="Terradon and Glacelle have a picnic on a meadow and fly a kite"
+                decoding="async"
+              />
+            </picture>
+            <button
+              type="button"
+              class="motion"
+              data-motion-toggle
+              aria-label="Pause motion"
+            >
+              <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" /></svg
+              ><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5l11 7-11 7z" fill="currentColor" />
+              </svg>
+            </button>
+            <div class="hero-nav">
+              <button
+                type="button"
+                class="hero-step"
+                data-turn="-1"
+                aria-label="Previous painting"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M15 5l-7 7 7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  />
+                </svg>
+              </button>
+              <p class="hero-count">
+                <span class="hero-at">1</span> / <span class="hero-of">13</span
+                ><span class="hero-bar" aria-hidden="true"></span>
+              </p>
+              <button
+                type="button"
+                class="hero-step"
+                data-turn="1"
+                aria-label="Next painting"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M9 5l7 7-7 7"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="3"
+                  />
+                </svg>
+              </button>
+            </div>
+          </div>
           <p class="stickers">
             <span class="sticker">Free to play</span>
             <span class="sticker beta">Open beta</span>

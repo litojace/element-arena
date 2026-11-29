@@ -30,6 +30,24 @@ HERO_MASTER = os.environ.get("HERO_MASTER")
 HEROES = {
     "hero-dusk": Path(HERO_MASTER) if HERO_MASTER else ART / "loading-art/startup-art-duel-skyline-lance.webp"
 }
+# The hero's gallery: the game's loading paintings, shown in turn after the
+# hero (index.html, .hero-slide), whole: the page scales each just enough
+# to fill the frame (owner, 29 Nov). The numbers record where the fighters'
+# middle is, as a share of the painting's width.
+GALLERY = {
+    "duel-corsairs": 0.48,
+    "rest-sky-harbour": 0.23,
+    "ffa-ember-forge": 0.54,
+    "rest-hoi-an": 0.355,
+    "ffa-tide-pools": 0.505,
+    "rest-aurora": 0.285,
+    "ffa-shifting-ruins": 0.525,
+    "rest-market": 0.49,
+    "rest-moonlit-ruins": 0.27,
+    "rest-ring-toss": 0.605,
+    "rest-vanguard-hill": 0.30,
+    "rest-picnic": 0.36,
+}
 BOSSES = ["grumblecrag", "tidewyrm", "gloomshade", "somnara", "prismatail", "emberwing", "storm-twins"]
 # Real gameplay captures (docs/app-store-screenshots.md): the Mobile
 # section's phone shows the duel.
@@ -46,7 +64,18 @@ def fit_width(im: Image.Image, w: int) -> Image.Image:
     return im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
 
 
+def gallery():
+    out = OUT / "gallery"
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    for name in GALLERY:
+        im = Image.open(ART / f"loading-art/startup-art-{name}.webp").convert("RGB")
+        for w in (960, im.width):
+            save(fit_width(im, w) if w != im.width else im, out / f"{name}-{w}", webp_q=80, avif_q=58)
+
+
 def main():
+    gallery()
     for name, src in HEROES.items():
         im = Image.open(src).convert("RGB")
         for w in (960, 1536, 2048, 2560):
@@ -86,4 +115,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    # `make-images.py gallery` remakes only the hero's gallery.
+    gallery() if sys.argv[1:] == ["gallery"] else main()

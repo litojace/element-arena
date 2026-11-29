@@ -612,6 +612,209 @@ body::before {
   }
 }
 
+/* ---------- Hero gallery: the game's loading paintings in turn ----------
+   (owner, 29 Nov). The one on show fades in over the last and drifts a
+   little closer. The first keeps its own framing above; the others fill
+   the frame, scaled just enough to cover it, never more (owner: "zoom in
+   just enough to fill the frame", no blur at the sides). */
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  display: block;
+  opacity: 0;
+  transition: opacity 1.1s var(--ease-out);
+}
+.hero-slide.is-on {
+  z-index: 1;
+  opacity: 1;
+}
+/* The one leaving stays under the one arriving until the fade is done. */
+.hero-slide.was-on {
+  opacity: 1;
+  transition: none;
+}
+/* Each fills the frame, scaled just enough to cover it (the frame is
+   wider than a painting, so its whole width shows); --y is how far down
+   the painting the frame sits. */
+.hero-art .hero-slide:not(.hero-slide-first) img {
+  object-position: 50% var(--y, 50%);
+}
+:root:not([data-motion="paused"]) .hero-slide.is-on img,
+:root:not([data-motion="paused"]) .hero-slide.was-on img {
+  animation: hero-drift 9s linear both;
+}
+:root[data-motion="paused"] .hero-slide {
+  transition: none;
+}
+@keyframes hero-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+/* Without the script there is one painting and nothing to step through. */
+:root:not(.js) .hero-nav,
+:root:not(.js) .hero-art > .motion {
+  display: none;
+}
+.hero-art {
+  touch-action: pan-y;
+}
+.hero-art > .motion {
+  z-index: 3;
+  left: 12px;
+  bottom: 12px;
+  box-shadow: 3px 3px 0 var(--brand);
+}
+/* Previous, where it is (with the time to the next as a bar), next. */
+.hero-nav {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: stretch;
+  height: 44px;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 var(--brand);
+}
+.hero-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.hero-step svg {
+  width: 20px;
+  height: 20px;
+}
+.hero-step:hover,
+.hero-step:focus-visible {
+  background: var(--brand);
+  color: var(--ink);
+}
+.hero-count {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  margin: 0;
+  padding: 0 6px;
+  font: 400 1.05rem/1 var(--display);
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  gap: 0.3em;
+}
+.hero-bar {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  height: 3px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+:root:not([data-motion="paused"]) .hero-art.turning .hero-bar {
+  animation: turn-bar var(--turn-ms, 6500ms) linear both;
+}
+/* Wide screens: the controls sit inside the ink frame's edge. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .hero-nav,
+  .hero-art > .motion {
+    bottom: 14px;
+  }
+  .hero-nav {
+    right: 14px;
+  }
+  .hero-art > .motion {
+    left: 14px;
+  }
+}
+
+/* ---------- Play now: a light that runs over it ----------
+   (owner, 29 Nov: "make PLAY NOW stand out"). Links only: the account
+   page's form buttons stay still. A glow breathes behind the
+   button and a streak of light sweeps across it every few seconds; both
+   are compositor work (opacity, transform) or a small repaint, and both
+   stop with the page's pause switch. */
+a.btn-play {
+  --glow: var(--brand);
+  overflow: visible;
+}
+.hero a.btn-play {
+  --glow: var(--hot);
+}
+a.btn-play::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  background: var(--glow);
+  filter: blur(12px);
+  opacity: 0.45;
+  pointer-events: none;
+}
+a.btn-play::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgba(255, 255, 255, 0.6) 50%,
+      transparent 62%
+    )
+    no-repeat;
+  background-size: 260% 100%;
+  background-position: 115% 0;
+  pointer-events: none;
+}
+.hero a.btn-play::after {
+  background-image: linear-gradient(
+    105deg,
+    transparent 38%,
+    rgba(255, 216, 74, 0.55) 50%,
+    transparent 62%
+  );
+}
+:root:not([data-motion="paused"]) a.btn-play::before {
+  animation: play-glow 2.4s ease-in-out infinite;
+}
+:root:not([data-motion="paused"]) a.btn-play::after {
+  animation: play-shine 3.6s var(--ease-snap) infinite;
+}
+a.btn-play:hover::before,
+a.btn-play:focus-visible::before {
+  opacity: 0.95;
+}
+@keyframes play-glow {
+  50% {
+    opacity: 0.95;
+    transform: scale(1.06);
+  }
+}
+/* The streak (a quarter of the button wide) crosses from just off the
+   left edge to just off the right, then rests. */
+@keyframes play-shine {
+  0%,
+  60% {
+    background-position: 115% 0;
+  }
+  100% {
+    background-position: -15% 0;
+  }
+}
+
 /* ---------- Bands ---------- */
 .band {
   position: relative;

@@ -403,6 +403,83 @@ test.describe("website", () => {
     expect(b.right).toBeLessThanOrEqual(art!.x + art!.width);
   });
 
+  // The hero is a gallery of the game's loading paintings (owner, 29 Nov):
+  // it turns on its own while motion is on, steps with its buttons, and
+  // downloads a painting only just before its turn.
+  for (const [w, h] of [
+    [390, 844],
+    [852, 393],
+    [1280, 720],
+  ])
+    test(`the hero turns through the loading paintings, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      const art = page.locator(".hero-art");
+      const slides = art.locator(".hero-slide");
+      const n = await slides.count();
+      expect(n).toBeGreaterThan(4);
+      await expect(art.locator(".hero-count")).toHaveText(`1 / ${n}`);
+      await expect(slides.first()).toHaveClass(/is-on/);
+      // Turning on its own (the bar under the count runs).
+      await expect(art).toHaveClass(/turning/);
+      // Nothing past the next painting has been downloaded.
+      const fetched = () =>
+        slides.evaluateAll((els) =>
+          els.map((el) => !!el.querySelector("img")!.getAttribute("src")),
+        );
+      expect((await fetched()).slice(2)).not.toContain(true);
+      // Next shows the second painting, and fetches the third.
+      await art.locator('[data-turn="1"]').click();
+      await expect(slides.nth(1)).toHaveClass(/is-on/);
+      await expect(art.locator(".hero-at")).toHaveText("2");
+      await expect(slides.nth(1)).not.toHaveAttribute("aria-hidden", "true");
+      await expect(slides.first()).toHaveAttribute("aria-hidden", "true");
+      await expect.poll(async () => (await fetched())[2]).toBe(true);
+      expect((await fetched()).slice(3)).not.toContain(true);
+      // Back twice wraps round to the last.
+      await art.locator('[data-turn="-1"]').click();
+      await expect(art.locator(".hero-at")).toHaveText("1");
+      await art.locator('[data-turn="-1"]').click();
+      await expect(art.locator(".hero-at")).toHaveText(String(n));
+      await expect(slides.last()).toHaveClass(/is-on/);
+      // Pausing motion stops the turning; the buttons still step.
+      await art.locator(".motion").click();
+      await expect(art).not.toHaveClass(/turning/);
+      await art.locator('[data-turn="1"]').click();
+      await expect(art.locator(".hero-at")).toHaveText("1");
+      // Every control a thumb's size, inside the painting, clear of the
+      // stickers and of each other.
+      await settle(page);
+      const frame = (await art.boundingBox())!;
+      const boxes = await page
+        .locator(".hero-art .hero-step, .hero-art > .motion, .hero .sticker")
+        .evaluateAll((els) =>
+          els.map((el) => ({
+            c: el.className,
+            ...el.getBoundingClientRect().toJSON(),
+          })),
+        );
+      for (const b of boxes.filter((b) => !b.c.includes("sticker"))) {
+        expect(b.width, b.c).toBeGreaterThanOrEqual(44);
+        expect(b.height, b.c).toBeGreaterThanOrEqual(44);
+        expect(b.left).toBeGreaterThanOrEqual(frame.x);
+        expect(b.right).toBeLessThanOrEqual(frame.x + frame.width + 0.5);
+        expect(b.bottom).toBeLessThanOrEqual(frame.y + frame.height + 0.5);
+      }
+      for (const [i, a] of boxes.entries())
+        for (const b of boxes.slice(i + 1)) {
+          const apart =
+            a.right <= b.left ||
+            b.right <= a.left ||
+            a.bottom <= b.top ||
+            b.bottom <= a.top;
+          expect(apart, `${a.c} / ${b.c}`).toBe(true);
+        }
+      expect(errors).toEqual([]);
+    });
+
   // The Plaza is one place on the page: its card in Ways to play leads to
   // its band, which has a picture for each place on the Plaza's map, one at
   // a time, turning on its own like the Shop's spotlight (owner, 29 Nov).
