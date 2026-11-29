@@ -16,7 +16,12 @@ import { SKINS } from "./animation/cosmetics";
 import { drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { menuShadow } from "./fighter-art";
-import { GROUND_FLAT, footprint, footprintScale, groundDrop } from "./ground";
+import {
+  MENU_GROUND_FLAT,
+  groundDrop,
+  menuFootprint,
+  menuFootprintScale,
+} from "./ground";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotionQuery } from "./reduced-motion";
 import { previewDensity } from "./render-budget";
@@ -622,14 +627,14 @@ export function mountShopPreview(
       // (ground.ts) as the Lobby and the still art draw it. The rig draws
       // an art unit at half the framing's scale.
       const art = framing.scale / 2,
-        width = 2 * footprint(champion) * art;
+        width = 2 * menuFootprint(champion) * art;
       this.floor
         .fillStyle(0x040d20, 0.4)
         .fillEllipse(
           framing.x,
           feet + groundDrop(champion) * art,
           width,
-          width * GROUND_FLAT,
+          width * MENU_GROUND_FLAT,
         );
     }
     update(_time: number, delta: number) {
@@ -687,7 +692,7 @@ export function mountShopPreview(
       let auraScale = previewAuraScale(framing),
         auraX = x,
         auraY = y + WORLD_ART.fighterFeet * framing.scale,
-        flat = GROUND_FLAT,
+        flat = MENU_GROUND_FLAT,
         lift: number | undefined;
       if (selection) {
         const shadow = menuShadow(champion);
@@ -696,12 +701,12 @@ export function mountShopPreview(
         // fighter's shadow.
         auraX = (shadow.cx + 20) * 2;
         auraY = (shadow.cy + 40) * 2;
-        auraScale = auraSizeFor(2) * footprintScale(champion);
+        auraScale = auraSizeFor(2) * menuFootprintScale(champion);
         lift = 0;
       } else {
         // The Shop's stage: the same ground point and footprint.
         auraY += (groundDrop(champion) * framing.scale) / 2;
-        auraScale *= footprintScale(champion);
+        auraScale *= menuFootprintScale(champion);
       }
       this.aura.setScale(auraScale);
       this.auraFront.setScale(auraScale);

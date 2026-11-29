@@ -226,7 +226,7 @@ import { fighterSkillColor, wornArt } from "./skins/skin-art";
 import { drawCollectionAura } from "./skins/collection-fx";
 import { battleAuraScale } from "./shop-preview-layout";
 import { lowHealthNow } from "./low-health";
-import { GROUND_FLAT, footprintScale, groundDrop } from "./ground";
+import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "./ground";
 import { colourPreview } from "./colour-preview";
 import { stadiumCrowd } from "./stadium";
 import {
@@ -9064,7 +9064,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         x,
         feetY,
         (48 - jump * 0.2) * wide,
-        (48 * GROUND_FLAT - jump * 0.1) * wide,
+        (48 * BATTLE_GROUND_FLAT - jump * 0.1) * wide,
       );
       // Your own fighter low on health (low-health.ts): its ring turns a
       // thick red band. The equipped aura is drawn after, over it.
@@ -9228,7 +9228,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             _time,
             reducedMotion,
             rig.front,
-            GROUND_FLAT,
+            BATTLE_GROUND_FLAT,
             0,
           );
           for (const layer of layers) layer.restore();

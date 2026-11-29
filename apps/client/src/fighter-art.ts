@@ -7,7 +7,7 @@ import {
   proportioned,
   type SkinLook,
 } from "./creature-design";
-import { GROUND_FLAT } from "./ground";
+import { MENU_GROUND_FLAT } from "./ground";
 
 /**
  * The menu art's contact shadow (SVG art units), for anything on its plane:
@@ -32,7 +32,7 @@ export function withSoftGround(svg: string, id: CharacterId) {
     : [left, 200 - left]
         .map(
           (x) =>
-            `<ellipse cx="${x}" cy="${feet}" rx="9" ry="${9 * GROUND_FLAT}" fill="url(#home-contact)"/>`,
+            `<ellipse cx="${x}" cy="${feet}" rx="9" ry="${9 * MENU_GROUND_FLAT}" fill="url(#home-contact)"/>`,
         )
         .join("");
   return svg

@@ -15,7 +15,7 @@ import {
 } from "./creature-palette";
 import { pyrandaMarks } from "./champion-markings";
 import type { CharacterId } from "@arena/shared";
-import { GROUND_FLAT, footprint, groundDrop } from "./ground";
+import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
 import { awakeningSvg } from "./skins/mythic-art";
 import { UNDER } from "./skins/rare-fashion";
@@ -109,15 +109,15 @@ export function proportioned(part: CreaturePart, x: number, y: number) {
 }
 /**
  * A champion's ground ellipse in art units (ground.ts): centred under the
- * body at its ground point, as wide as its footprint, as flat as every
- * other view's. The menu art's own shadow and the Lobby's both use it.
+ * body at its ground point, as wide and as flat as every view outside
+ * battle draws it (MENU_GROUND_WIDE, MENU_GROUND_FLAT). The menu art's own shadow and the Lobby's both use it.
  */
 export function groundEllipse(id: CharacterId) {
   const pawY = id === "terradon" ? 172 : id === "cindrake" ? 172 : 171;
   const pawX = id === "terradon" ? 65 : id === "cindrake" ? 78 : 80;
   const feet = proportioned("legL", pawX, pawY)[1];
-  const rx = footprint(id);
-  return { cx: 100, cy: feet + groundDrop(id), rx, ry: rx * GROUND_FLAT };
+  const rx = menuFootprint(id);
+  return { cx: 100, cy: feet + groundDrop(id), rx, ry: rx * MENU_GROUND_FLAT };
 }
 /** Head-and-shoulders crop, centred on the face, for small round avatars. */
 export const AVATAR_VIEWBOX = "22 -8 156 156";
