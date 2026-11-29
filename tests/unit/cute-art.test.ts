@@ -1,4 +1,4 @@
-import { svgMarkup } from "../../apps/client/tests/svg-markup";
+import { svgMarkup } from "./svg-markup";
 import { describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
 import {
@@ -7,7 +7,11 @@ import {
   creatureSvg,
   proportioned,
 } from "../../apps/client/src/creature-design";
-import { partsFor, rigAnchors, rigAssets } from "../../apps/client/src/animation/assets";
+import {
+  partsFor,
+  rigAnchors,
+  rigAssets,
+} from "../../apps/client/src/animation/assets";
 import { ANIMATED_CRESTS } from "../../apps/client/src/creature-design";
 import { rosterDetail, rosterGrid } from "./roster-markup";
 describe("cute proportions", () => {

@@ -1,4 +1,4 @@
-import { svgMarkup } from "../../apps/client/tests/svg-markup";
+import { svgMarkup } from "./svg-markup";
 import { describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
 import {

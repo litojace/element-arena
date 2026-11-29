@@ -228,7 +228,7 @@ function prismell(c: Ctx) {
  * catching the light.
  */
 function cragmuff(c: Ctx) {
-  const { g, x, y, t } = c;
+  const { g, t } = c;
   // Stones, then their moss, each in one colour pass.
   const stones = Array.from({ length: 8 }, (_, i) =>
     onGround(c, (i / 8) * TAU + 0.2, 50),

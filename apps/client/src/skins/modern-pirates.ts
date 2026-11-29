@@ -321,7 +321,6 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
   auralynx(k) {
     const coatC = "#26285a",
       star = "#bfe8ff";
-    const c = cx(k);
     const cape = (y0: number, y1: number) => k.path(`M${k.L - 4} ${y0}Q${k.C} ${y0 - 6} ${k.R + 4} ${y0}L${k.R + 6} ${y1}Q${k.C + 12} ${y1 + 5} ${k.C} ${y1}Q${k.C - 12} ${y1 + 5} ${k.L - 6} ${y1}Z`, "#3a3c7a", k.ink, 0.9);
     const dots = (y0: number, n: number) => Array.from({ length: n }, (_, i) => k.lume("chase", k.path(k.star(k.L + 4 + ((k.R - k.L - 8) * i) / (n - 1), y0 + (i % 2 ? 7 : 3), 2.2, 4), star, "none"), i, star)).join("");
     if (k.back) backUnder(k, coatC, cape(k.T - 2, k.T + 18) + dots(k.T + 2, 5));
@@ -371,7 +370,6 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     const iron = "#4a5260",
       navy = "#1f2a48",
       rivet = "#ffcf7a";
-    const c = cx(k);
     if (k.back) {
       // Iron straps across the shell, rivets lit in a run.
       const ys = [k.T + 16, k.T + 38];
@@ -400,7 +398,6 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     const blue = "#2f5d8c",
       rope = "#c8a26a",
       lamp = "#ffcf5a";
-    const c = cx(k);
     const ropeLine = (x0: number, y0: number, x1: number, y1: number) =>
       k.line(`M${x0} ${y0}L${x1} ${y1}`, "#8a6a3a", 6) + k.line(`M${x0} ${y0}L${x1} ${y1}`, rope, 4.4) +
       `<path d="M${x0} ${y0}L${x1} ${y1}" stroke="#8a6a3a" stroke-width="4.4" stroke-dasharray="1 3" fill="none"/>` +

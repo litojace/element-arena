@@ -2,18 +2,16 @@
 
 This is a recipe. Follow it top to bottom to give a 2.5D vector raid boss a
 head and face that turn through the 8 facings without warping. It was worked
-out on six bosses; Tidewyrm's head in `apps/client/src/boss-vector-tide.ts` is
-the reference to copy from, and `demos/boss-faces/` holds a demo, a checker
-and proof images for all six.
+out on six bosses; the Storm Twins in `apps/client/src/boss-vector-twins.ts`
+are the worked example still in the game. (The demo pages, checker and proof
+images that once sat in `demos/boss-faces/` were removed on 29 Nov 2026; Step 6
+lists the checks to write as a unit test.)
 
-| File                                    | Use it for                                                        |
-| --------------------------------------- | ----------------------------------------------------------------- |
-| `apps/client/src/boss-vector-face.ts`   | the shared construction: `makeFace`, `headView`, `drawEye`        |
-| `apps/client/src/boss-vector-tide.ts`   | a complete worked example in the game (search for `THE HEAD`)     |
-| `demos/boss-faces/src/kit.js`           | the same construction in plain JS, for prototyping a boss quickly |
-| `demos/boss-faces/src/<boss>-rig.js`    | five more worked examples (cat, whale, two birds, jellyfish)      |
-| `demos/boss-faces/tools/check-face.cjs` | the rule checker                                                  |
-| `demos/boss-faces/tools/shots.cjs`      | renders close-ups to look at                                      |
+| File                                   | Use it for                                                        |
+| -------------------------------------- | ----------------------------------------------------------------- |
+| `apps/client/src/boss-vector-face.ts`  | the shared construction: `makeFace`, `headView`, `drawEye`        |
+| `apps/client/src/boss-vector-twins.ts` | a complete worked example in the game (a twin's bell is its head) |
+| `tests/unit/boss-vector-twins.test.ts` | unit tests of a face per view and through the facings             |
 
 ## The one idea
 
@@ -266,10 +264,10 @@ highlights sit on the same side of both eyes.
 
 ## Step 6. Check
 
-1. `node demos/boss-faces/tools/check-face.cjs` (or the same checks as a unit
-   test, as in `tests/unit/boss-vector-tide.test.ts`). It sweeps every half
-   degree of yaw, the extremes of nod and roll, and every look and mouth, and
-   fails if:
+1. Write the rule checks as a unit test (`tests/unit/boss-vector-twins.test.ts`
+   has some for the Storm Twins: a face per view, no flicker through the
+   facings). The test should sweep every half degree of yaw, the extremes of
+   nod and roll, and every look and mouth, and fail if:
    - a piece is missing;
    - a face shows from behind;
    - an eye leaves the eye line or the outline;

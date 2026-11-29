@@ -711,7 +711,6 @@ export function createFishing(deps: FishingDeps) {
     return { x, y };
   }
 }
-export type Fishing = ReturnType<typeof createFishing>;
 
 function drawBobber(
   g: CanvasRenderingContext2D,

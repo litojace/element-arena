@@ -8,13 +8,6 @@ import type { CharacterId } from "./index.js";
 import type { RaidSlot } from "./raid.js";
 
 export type Rarity = "common" | "rare" | "epic" | "legendary" | "mythical";
-export const RARITIES: Rarity[] = [
-  "common",
-  "rare",
-  "epic",
-  "legendary",
-  "mythical",
-];
 export const RARITY_NAMES: Record<Rarity, string> = {
   common: "Common",
   rare: "Rare",
@@ -2278,10 +2271,6 @@ export function shopPrice(
     : LOOK_ITEM_BY_ID[id]?.price;
   if (base === undefined) return null;
   return id === deal ? round10(base * (1 - COINS.pickDiscount)) : base;
-}
-/** The rarity of any shop item (sets have none). */
-export function shopRarity(id: string): Rarity | null {
-  return CHAMPION_SKIN_BY_ID[id]?.rarity ?? LOOK_ITEM_BY_ID[id]?.rarity ?? null;
 }
 
 /** A Mythical's Awakening stage from its progress. */

@@ -9,8 +9,6 @@
 
 /** How many photos the album keeps. */
 export const ALBUM_LIMIT = 30;
-/** The photo's size in pixels (the polaroid's canvas). */
-export const PHOTO_SIZE = { width: 640, height: 420 } as const;
 /** The grid's copy: twice its largest cell (128 × 84 CSS pixels). */
 export const THUMB_SIZE = { width: 256, height: 168 } as const;
 

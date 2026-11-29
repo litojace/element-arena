@@ -68,7 +68,6 @@ const points = new WeakMap<Phaser.Scene, PrismellPoints>();
 /** The rig's latest heart and shell (raid-prismatail-art.ts records them each frame). */
 export const notePrismell = (scene: Phaser.Scene, p: PrismellPoints) =>
   points.set(scene, p);
-export const prismellPoints = (scene: Phaser.Scene) => points.get(scene);
 
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const TAU = Math.PI * 2;

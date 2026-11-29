@@ -4,7 +4,6 @@ import { noteTidelotl } from "./tidelotl-attack-fx";
 import { lowGraphics } from "./graphics-quality";
 import { groundHeight } from "../../../packages/shared/src/world-art";
 import { bossLife } from "./raid-boss-life";
-import { bossSurface } from "./boss-materials";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import { TIDEWYRM, type RaidWarning } from "../../../packages/shared/src/raid";
@@ -29,14 +28,10 @@ import { paintAscendantTideAura } from "./boss-spell-art";
  * only fills pulse, so the danger boundary never moves.
  */
 type G = Phaser.GameObjects.Graphics;
-const SEAFOAM = 0x8ff0d8,
-  TEAL = 0x2fb7a6,
-  DEEP = 0x13606b,
-  PEARL = 0xfff3f8,
+const DEEP = 0x13606b,
   PEARL_GLOW = 0xbff6ff,
   FIN = 0xffa8c8,
   DANGER = 0xff4059,
-  EDGE = 0xff8c99,
   WATER = 0x7fe9ff;
 
 interface Drop {
@@ -115,7 +110,6 @@ const islandRadius = (state: Snapshot) =>
 export function prewarmLagoon(scene: Phaser.Scene, state: Snapshot) {
   if (state.raid?.boss === "tidewyrm") lagoonAtlas(scene, islandRadius(state));
 }
-export const lagoonAtlasKey = lagoonKey;
 
 /** How long Tidelotl is seen sinking when it dives, before only its shadow shows. */
 const DIVE_SECONDS = 0.5;

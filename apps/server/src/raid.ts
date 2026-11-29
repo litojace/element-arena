@@ -28,7 +28,6 @@ import {
   GRUMBLECRAG,
   RAID,
   RAID_BOSSES,
-  RAID_ATTACKS,
   raidChapters,
   raidTraitFor,
   ritesFor,

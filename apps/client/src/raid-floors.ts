@@ -40,8 +40,6 @@ export const RAID_FLOORS = [
   "cloud-deck",
 ] as const;
 export type RaidFloorId = (typeof RAID_FLOORS)[number];
-export const isRaidFloor = (id: string): id is RaidFloorId =>
-  (RAID_FLOORS as readonly string[]).includes(id);
 
 export function paintRaidFloor(c: Ctx, id: RaidFloorId) {
   if (id === "lagoon") lagoon(c);

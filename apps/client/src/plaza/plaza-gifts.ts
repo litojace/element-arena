@@ -11,7 +11,6 @@
  * reduced motion spray a fraction of the confetti and no glow.
  */
 import {
-  ORB_SHOWER,
   PLAZA_GIFT,
   type PlazaGift,
   type PlazaGiftGone,
@@ -576,9 +575,6 @@ export function drawConfetti(g: CanvasRenderingContext2D, f: any) {
   }
   g.restore();
 }
-
-/** An orb from a box counts like a shower orb (PLAZA ORB_SHOWER caps). */
-export const GIFT_ORB_DAY_CAP = ORB_SHOWER.perDay;
 
 /** The flash as a box bursts open: a soft disc of light, swelling and fading. */
 export function drawFlash(g: CanvasRenderingContext2D, f: any) {

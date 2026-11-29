@@ -5,7 +5,6 @@ import {
   setHudText,
   sweepPercent,
 } from "./hud-dom";
-import { iconLabel, menuIcon } from "./menu-icons";
 import { lockLandscape } from "./orientation";
 import { stadiumBands } from "./stadium";
 import { abilityIcon } from "./ability-icons";

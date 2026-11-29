@@ -452,5 +452,3 @@ export function paintSkyTerrace(
   rig.drawn = rig.used;
   return true;
 }
-/** Images the terrace placed last frame (tests and perf notes). */
-export const terraceImages = (g: G) => rigs.get(g)?.drawn ?? 0;

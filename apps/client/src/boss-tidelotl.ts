@@ -1611,7 +1611,3 @@ export function tidelotlGuideImage(exposed = false, paint = true) {
     core,
   };
 }
-/** Forget the drawn pictures (tests). */
-export function resetTidelotlGuide() {
-  guideUrls = {};
-}

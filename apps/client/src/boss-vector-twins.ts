@@ -4,8 +4,8 @@
  * state, and where each drawn piece goes on screen this frame
  * (`twinPlacements`). boss-vector-twins-rig.ts draws the pieces once into an
  * atlas and moves images to these placements; the briefing diagram draws the
- * same placements onto a canvas. Ported from the approved demo rig
- * (demos/boss-faces/src/twins-rig.js).
+ * same placements onto a canvas. Ported from the approved demo rig (the
+ * demos/boss-faces pages, removed 29 Nov 2026).
  *
  * A twin's bell is its head: the face is built on the bell by the shared
  * construction (boss-vector-face.ts; docs/boss-face-drawing.md). There is no
@@ -44,7 +44,6 @@ const depth = (p: { x: number; y: number; z: number }) =>
 export type TwinIndex = 0 | 1;
 /** Piece name prefixes: Fizz (gold) and Crackle (blue). */
 export const TWIN_PRE = ["fz", "ck"] as const;
-export const TWIN_NAMES = ["Fizz", "Crackle"] as const;
 
 // ───────────────────────── the face: construction ─────────────────────────
 /** The bell's half-width at its rim. */
@@ -138,13 +137,6 @@ const specFor = (i: TwinIndex) => {
 export const TWIN_FACES = [makeFace(specFor(0)), makeFace(specFor(1))] as const;
 
 // ───────────────────────── the pose ─────────────────────────
-export type TwinAttack =
-  | "link-beam"
-  | "chain-lightning"
-  | "static-field"
-  | "twin-rush"
-  | "polarity"
-  | "thunderclap";
 export interface TwinCue {
   twin: TwinIndex;
   clock: number;
@@ -1199,8 +1191,4 @@ export function twinsGuideImage(exposed = false, paint = true) {
     core: cores[0],
     cores,
   };
-}
-/** Forget the drawn guide pictures (tests). */
-export function resetTwinsGuide() {
-  guideUrls = {};
 }

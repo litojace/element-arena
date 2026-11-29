@@ -13,10 +13,8 @@ import "./modern-stars";
  */
 const RED = "#c8323a",
   NAVY = "#1f2f5c",
-  CREAM = "#f7f1e1",
   GOLD = "#f2c14e",
   GOLD_D = "#b8823a",
-  GOLD_L = "#fff3a8",
   SILVER = "#e4e8ef",
   SILVER_D = "#9aa4b8";
 

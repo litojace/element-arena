@@ -299,7 +299,6 @@ export const matchReportReplySchema = z.object({
   achievements: z.array(z.string()),
   rating: ratingSchema.optional(),
 });
-export type HeadToHead = z.infer<typeof recordSchema>;
 export type MatchReportReply = z.infer<typeof matchReportReplySchema>;
 export const progressSchema = z.object({
   matches: z.number(),
@@ -402,7 +401,6 @@ export const recentPlayersSchema = z.object({
   players: z.array(recentPlayerSchema),
 });
 export type RecentPlayer = z.infer<typeof recentPlayerSchema>;
-export type RecentPlayers = z.infer<typeof recentPlayersSchema>;
 
 /**
  * Match history (docs/match-history.md): one page of a player's matches,
@@ -678,7 +676,6 @@ export const RANK_TIERS = [
     coins: 1000,
   },
 ] as const;
-export type RankTier = (typeof RANK_TIERS)[number];
 /** A tier's steps, lowest first. */
 export const RANK_STEPS = ["III", "II", "I"] as const;
 export interface Rank {

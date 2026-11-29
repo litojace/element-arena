@@ -950,15 +950,6 @@
   border: 2px solid var(--ui-bg-0);
   font-style: normal;
 }
-.ui-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--ui-danger);
-  box-shadow: 0 0 0 2px var(--ui-bg-0);
-  display: inline-block;
-  flex: none;
-}
 .ui-tag {
   display: inline-flex;
   align-items: center;

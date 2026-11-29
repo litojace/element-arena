@@ -1080,8 +1080,7 @@ const viet: Record<CharacterId, Signature> = {
 
 // ---- Stars & Stripes: each champion's American figure, summoned on its ultimate. ----
 const RED = 0xc8323a,
-  NAVY = 0x1f2f5c,
-  CREAMY = 0xf7f1e1;
+  NAVY = 0x1f2f5c;
 /** A five-point star as points. */
 const starPts = (x: number, y: number, r: number, squash = 1, rot = 0) =>
   Array.from({ length: 10 }, (_, i) => {

@@ -70,11 +70,7 @@ import { paintAscendantInkAuras } from "./boss-spell-art";
  * and only its crescent tail flickers.
  */
 type G = Phaser.GameObjects.Graphics;
-const NIGHT = 0x070914,
-  SHADE = 0x2b2245,
-  SHADE_TOP = 0x4a3d72,
-  SHADE_EDGE = 0x18122b,
-  EYE = 0xfff3c4,
+const SHADE_EDGE = 0x18122b,
   MOON = 0xffd65b,
   LAMP = 0xffd27a,
   LAMP_HOT = 0xfff1c2,

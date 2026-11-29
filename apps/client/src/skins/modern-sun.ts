@@ -993,12 +993,6 @@ export const SUN: Record<CharacterId, Design> = {
   // Obelisk Builder: a linen kilt under a leather harness, a gold pyramid
   // pectoral, a striped headcloth in sandstone and lapis.
   terradon(k) {
-    const harness = (y0: number) =>
-      k.line(
-        `M${k.L + 2} ${y0}L${k.R - 2} ${k.B - 12}M${k.R - 2} ${y0}L${k.L + 2} ${k.B - 12}`,
-        "#6e4a24",
-        3,
-      );
     if (k.back) {
       // The kilt under the shell; the leather harness straps round the shell,
       // a gold sun boss where they cross.

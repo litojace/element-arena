@@ -1,7 +1,6 @@
 import {
   CHARACTERS,
   RULES,
-  move,
   normalize,
   useObstacles,
   type Ability,

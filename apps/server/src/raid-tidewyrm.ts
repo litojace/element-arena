@@ -697,7 +697,6 @@ export class TidewyrmArena extends RaidArena {
       this.hitBy = undefined;
       this.waveHits.set(wave.id, hit);
     }
-    const before = (r.waves ?? []).length;
     r.waves = (r.waves ?? []).filter((w) => {
       const end = w.axis === "x" ? W : H;
       const gone = w.dir > 0 ? w.pos - w.width > end : w.pos + w.width < 0;

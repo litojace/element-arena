@@ -1,5 +1,4 @@
 import {
-  CHARACTERS,
   RULES,
   normalize,
   useObstacles,
@@ -11,7 +10,6 @@ import {
 } from "../../../packages/shared/src/index.js";
 import {
   DREAM_RUNES,
-  DREAM_RUNE_NAMES,
   SOMNARA,
   quietZoneAt,
   somnaraPattern,

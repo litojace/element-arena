@@ -48,8 +48,6 @@ interface Rig {
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
 const frames = new Map<string, Frame>();
-/** Bytes held by the atlas (for the budget checks). */
-export let snoozakuAtlasBytes = 0;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
@@ -63,7 +61,6 @@ function atlas(scene: Phaser.Scene) {
     pieces: Record<string, Frame & { sx: number; sy: number }>;
   };
   const canvas = A.pages[0];
-  snoozakuAtlasBytes = canvas.width * canvas.height * 4;
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, SNOOZAKU_ATLAS, canvas);
   for (const [name, p] of Object.entries(A.pieces)) {

@@ -126,8 +126,7 @@ function boulderSwipe(
   // Start where the caster is drawn (not the server position it was cast from).
   const origin = at?.() ?? { x: x0, y: y0 },
     { x, y } = origin;
-  const fx = fxFor(scene),
-    cy = y - 8;
+  const fx = fxFor(scene);
   const hx = x + Math.cos(angle) * a.range * 0.7,
     hy = y + Math.sin(angle) * a.range * 0.6;
   rocks(fx, hx, hy, 10, [120, 300], [80, 260], {
@@ -450,7 +449,6 @@ function rumpBump(
   const origin = at?.() ?? { x: x0, y: y0 },
     { x, y } = origin;
   const fx = fxFor(scene),
-    cy = y - 10,
     spread = Math.min(Math.PI * 0.95, Math.acos(a.arc ?? 0.15)),
     hx = x + Math.cos(angle) * a.range * 0.6,
     hy = y + Math.sin(angle) * a.range * 0.5;

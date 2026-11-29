@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { raidCameraView } from "../src/raid-camera";
-import { screenToWorld } from "../src/follow-camera";
+import { raidCameraView } from "../../apps/client/src/raid-camera";
+import { screenToWorld } from "../../apps/client/src/follow-camera";
 
 it.each([
   [1440, 900, 70],

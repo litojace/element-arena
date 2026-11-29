@@ -210,7 +210,6 @@ const DETAILS: Details = {
   // cross gets medic's wings, and from behind the band ties in a knot with
   // two tails.
   pyranda(k) {
-    const L = VANGUARD_LOOK.pyranda;
     const by = k.ht + 16;
     const wing = (x: number, y: number, s: number) => k.path(`M${x + s * 4.5} ${y - 1}Q${x + s * 11} ${y - 10} ${x + s * 17} ${y - 7}Q${x + s * 13} ${y - 4.5} ${x + s * 14} ${y - 2.5}Q${x + s * 9} ${y - 1.5} ${x + s * 4.5} ${y + 2}Z`, "#ffffff", k.ink, 0.7) +
       k.line(`M${x + s * 8} ${y - 1}l${s * 4} -4M${x + s * 10} ${y + 0.2}l${s * 4} -3.4`, "#9ab0b8", 0.6);

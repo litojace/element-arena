@@ -664,7 +664,3 @@ export function cragmuffGuideImage(exposed = false, paint = true) {
     core: [cx + GUIDE_GEM.x * k, groundY + GUIDE_GEM.y * k] as [number, number],
   };
 }
-/** Forget the drawn guide pictures (tests). */
-export function resetCragmuffGuide() {
-  guideUrls = {};
-}

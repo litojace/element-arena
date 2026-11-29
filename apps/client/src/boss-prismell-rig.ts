@@ -43,8 +43,6 @@ interface Rig {
 }
 const rigs = new WeakMap<Phaser.GameObjects.Graphics, Rig>();
 const frames = new Map<string, PrismellFrame>();
-/** Bytes held by the atlas (for the budget checks). */
-export let prismellAtlasBytes = 0;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
@@ -57,7 +55,6 @@ export const prepaintAtlas = () =>
 function atlas(scene: Phaser.Scene) {
   if (scene.textures.exists(PRISMELL_ATLAS)) return PRISMELL_ATLAS;
   const A = takePrepainted("prismatail", paintPrismellAtlas);
-  prismellAtlasBytes = A.bytes;
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, PRISMELL_ATLAS, A.canvas);
   for (const [name, f] of Object.entries(A.frames)) {

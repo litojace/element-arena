@@ -1410,8 +1410,6 @@ export const SPIRE_FLOORS: Record<number, SpireFloor> = {
     boss: "storm-twins",
   },
 };
-export const spireFloor = (floor: number): SpireFloor | undefined =>
-  SPIRE_FLOORS[floor];
 export const spireZoneOf = (floor: number) =>
   Math.floor((Math.max(1, floor) - 1) / SPIRE_ZONE_FLOORS) + 1;
 /** The checkpoint a climb starts from after reaching `floor`: the zone's first floor. */

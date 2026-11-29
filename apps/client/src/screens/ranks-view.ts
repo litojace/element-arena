@@ -14,7 +14,6 @@ import { avatarImage } from "../portraits";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import {
   PLACEMENT_MATCHES,
-  RANKS,
   RANK_STEPS,
   RANK_TIERS,
   rankColor,

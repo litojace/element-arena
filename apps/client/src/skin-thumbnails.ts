@@ -482,6 +482,3 @@ function show(key: string) {
     if (bitmap) showBitmap(el, key, bitmap);
   }
 }
-
-/** What's painted now (tests): `${key}@${ppu}:${mx}:${my}`. */
-export const thumbnailBitmaps = () => [...bitmaps.keys()];

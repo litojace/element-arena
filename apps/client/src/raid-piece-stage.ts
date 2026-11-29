@@ -83,11 +83,6 @@ interface AtlasInfo {
   height: number;
 }
 const atlases = new Map<string, AtlasInfo>();
-/** Size of an atlas built in this page (texture px), for tests and notes. */
-export const atlasSize = (key: string) => {
-  const a = atlases.get(key);
-  return a ? { width: a.width, height: a.height } : undefined;
-};
 /**
  * The atlas texture `key`, painted once: built now if it is missing. Frames
  * are named after the pieces (and their slices).

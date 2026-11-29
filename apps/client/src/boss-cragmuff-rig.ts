@@ -64,8 +64,6 @@ const frames: Record<CragmuffLookId, Map<string, Frame>> = {
   raid: new Map(),
   ascendant: new Map(),
 };
-/** Bytes held by the last atlas made (for the budget checks). */
-export let cragmuffAtlasBytes = 0;
 const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 
 /** Paint the atlas now (while the battle loads), not on the first frame. */
@@ -87,7 +85,6 @@ function atlas(scene: Phaser.Scene, look: CragmuffLookId) {
   if (scene.textures.exists(key) && frames[look].size) return key;
   const A = takePrepainted(prepaintKey(look), paintAtlas(look));
   const canvas: HTMLCanvasElement = A.pages[0];
-  cragmuffAtlasBytes = canvas.width * canvas.height * 4;
   if (scene.textures.exists(key)) scene.textures.remove(key);
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, key, canvas);

@@ -195,24 +195,6 @@ function contact(
   c.fillStyle = g;
   c.fillRect(x - 6, y, w + 12, depth);
 }
-/** Warm light from a flame: brightness falls off roughly with distance squared. */
-function lightPool(c: Ctx, x: number, y: number, r: number, a: number) {
-  const g = c.createRadialGradient(x, y, 0, x, y, r);
-  for (const [t, f] of [
-    [0, 1],
-    [0.25, 0.42],
-    [0.5, 0.16],
-    [0.75, 0.05],
-    [1, 0],
-  ] as const)
-    g.addColorStop(t, `rgba(255,190,110,${a * f})`);
-  c.save();
-  c.globalCompositeOperation = "screen";
-  c.fillStyle = g;
-  gEll(c, x, y, r);
-  c.fill();
-  c.restore();
-}
 
 // ─────────────────────────── Courts ───────────────────────────
 

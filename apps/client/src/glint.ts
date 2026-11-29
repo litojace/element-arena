@@ -119,4 +119,3 @@ if (page) {
 
 export const watchGlint = glint.watch;
 export const wakeGlint = () => glint.wake();
-export const glintRunning = glint.running;

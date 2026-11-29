@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { createRaidArena } from "../../server/src/raid-bosses";
-import { BossFacing, bossView } from "../src/boss-facing";
-import { BossLife } from "../src/raid-boss-life";
+import { createRaidArena } from "../../apps/server/src/raid-bosses";
+import { BossFacing, bossView } from "../../apps/client/src/boss-facing";
+import { BossLife } from "../../apps/client/src/raid-boss-life";
 import {
   BOSS_DIRECTIONS,
   bossDirectionalFrame,
   type BossArtMode,
-} from "../src/boss-directions";
-import type { RaidBossId } from "../../../packages/shared/src/raid-roster";
+} from "../../apps/client/src/boss-directions";
+import type { RaidBossId } from "../../packages/shared/src/raid-roster";
 const setup = () => {
   const arena = createRaidArena("TURN", "emberwing");
   arena.add("hero", "Hero");

@@ -36,13 +36,6 @@
   box-shadow: var(--badge-edge);
 }
 
-/* dot */
-:root[data-ui="poster"] .ui-dot {
-  border-radius: 0;
-  background: var(--hot-fill);
-  box-shadow: var(--badge-edge);
-}
-
 /* news: the violet square with a white ✦ */
 :root[data-ui="poster"] .lobby-badge.is-new {
   min-width: 14px;

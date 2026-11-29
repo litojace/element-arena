@@ -2,7 +2,6 @@ import {
   creatureProfile,
   profileViewBox,
   profilePartOrder,
-  profileFaceOrder,
   PROFILE_HEAD_WIDTH,
   PROFILE_FACE_PARTS,
   REAR_ARMS_MIRRORED,
@@ -123,8 +122,6 @@ export function groundEllipse(id: CharacterId) {
 export const AVATAR_VIEWBOX = "22 -8 156 156";
 /** The whole creature (big head included) fits this box; cards use it by default. */
 export const CREATURE_VIEWBOX = "0 -12 200 202";
-/** Fighters still waiting for authored art. Every current fighter has a design. */
-export const PLACEHOLDER_FIGHTERS: CharacterId[] = [];
 type Palette = CreaturePalette;
 export { creaturePalette };
 /** Mirror the x coordinates of an absolute-command SVG path around x = 100. */

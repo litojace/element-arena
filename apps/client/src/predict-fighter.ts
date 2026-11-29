@@ -1,5 +1,4 @@
 import {
-  CHARACTERS,
   CURRENT_HOLD,
   ULT_SLOT,
   advanceMovement,
