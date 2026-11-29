@@ -5,6 +5,7 @@ import {
 } from "../../packages/shared/src/accounts";
 import {
   canInviteFriend,
+  canAskToJoin,
   canInviteToParty,
   canJoinFriend,
   canWatchFriend,
@@ -145,6 +146,39 @@ describe("one action per friend", () => {
         data({ party: { size: 2, ids: ["town", "me"], leader: true } }),
       ),
     ).toContain(">In party<");
+  });
+  it("asks to join a free friend's party when you have none of your own", () => {
+    const menu = list.friends.find((f) => f.id === "menu")!;
+    const inParty = { ...menu, partySize: 2 };
+    const alone = { size: 1, ids: [], leader: true };
+    expect(friendAction(inParty, data())).toBe("ask");
+    expect(friendStatus(inParty, now)).toBe("In a party · 2/4");
+    // Your own party of two: you invite them instead.
+    expect(
+      friendAction(
+        inParty,
+        data({ party: { size: 2, ids: ["me", "x"], leader: true } }),
+      ),
+    ).toBe("invite");
+    // A full party, a room or a match: no Ask.
+    expect(canAskToJoin({ ...inParty, partySize: 4 }, alone)).toBe(false);
+    expect(canAskToJoin({ ...inParty, room: "ROOM09" }, alone)).toBe(false);
+    expect(canAskToJoin({ ...inParty, activity: "match" }, alone)).toBe(false);
+    expect(canAskToJoin({ ...inParty, online: false }, alone)).toBe(false);
+    // Alone (no party): Invite, as before.
+    expect(friendAction(menu, data())).toBe("invite");
+    const withParty = { ...list, friends: [inParty] };
+    expect(markup(view(), data({ list: withParty }))).toContain(
+      'data-friend-ask="menu"',
+    );
+    const asked = markup(
+      view({ invited: new Set(["menu"]) }),
+      data({ list: withParty }),
+    );
+    expect(asked).toContain("<span>Asked</span>");
+    expect(asked).toMatch(
+      /data-friend-ask="menu"[^>]*disabled|disabled[^>]*data-friend-ask="menu"/,
+    );
   });
   it("in a private room, invites free online friends into it and nothing else", () => {
     const room = { code: "ROOM42", canCreate: false, canInvite: true };

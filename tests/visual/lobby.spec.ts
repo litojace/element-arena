@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, openPlayPanel, snap } from "./helpers";
+import { openLobby, openPlayPanel, settle, snap } from "./helpers";
 import { shopServer } from "./shop-server";
 import { onPlayersLook } from "./players-look";
 
@@ -933,7 +933,7 @@ test("a member's stage wears everyone's own skin, Awakening stage and look", asy
 
 test("the leader removes a member with Kick, and members may invite too", async ({
   browser,
-}) => {
+}, info) => {
   const context = await browser.newContext({
     viewport: { width: 844, height: 390 },
     isMobile: true,
@@ -1005,6 +1005,31 @@ test("the leader removes a member with Kick, and members may invite too", async 
         ),
       )
       .toEqual(["party-kick", { playerId: kai }]);
+    // Lead sits beside Kick, the same size, and hands over the lead.
+    await kaiSeat.locator("[data-lobby-member]").click();
+    const lead = kaiSeat.locator("[data-lobby-promote]");
+    await expect(lead).toBeVisible();
+    await settle(page);
+    const [leadBox, kickBox] = [
+      await lead.boundingBox(),
+      await kick.boundingBox(),
+    ];
+    // One column: Lead over Kick, one width, one left edge.
+    expect(Math.abs(leadBox!.height - kickBox!.height)).toBeLessThan(1);
+    expect(Math.abs(leadBox!.width - kickBox!.width)).toBeLessThan(1);
+    expect(Math.abs(leadBox!.x - kickBox!.x)).toBeLessThan(1);
+    expect(leadBox!.y + leadBox!.height).toBeLessThanOrEqual(kickBox!.y);
+    await snap(page, info, "lobby-seat-lead-kick");
+    await lead.click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (window as any).__requests.find(
+            ([ev]: [string]) => ev === "party-promote",
+          ),
+        ),
+      )
+      .toEqual(["party-promote", { playerId: kai }]);
     // A member: no Kick on anyone, and an open seat to invite into.
     await fire(kai);
     await expect(
@@ -1033,6 +1058,41 @@ test("the leader removes a member with Kick, and members may invite too", async 
     await expect(page.locator(".room-invite-notice")).toContainText(
       "Bo invited you to Rae's party",
     );
+    // That party filled up meanwhile: the notice goes away by itself.
+    await page.evaluate(() =>
+      (window as any).__sock.fire("invite-withdrawn", {
+        code: "PARTY9",
+        fromId: "66666666-6666-4666-8666-666666666666",
+      }),
+    );
+    await expect(page.locator(".room-invite-notice")).toBeHidden();
+    // A friend asks to join: Accept answers the server with your fighter.
+    await page.evaluate(() =>
+      (window as any).__sock.fire("party-ask", {
+        id: "99999999-9999-4999-8999-999999999999",
+        fromId: "77777777-7777-4777-8777-777777777777",
+        name: "Rae",
+        expiresAt: Date.now() + 60000,
+      }),
+    );
+    const notice = page.locator(".room-invite-notice");
+    await expect(notice).toContainText("Rae wants to join your party");
+    await settle(page);
+    await snap(page, info, "party-join-request");
+    await notice.locator("[data-invite-join]").click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (window as any).__requests.find(
+            ([ev]: [string]) => ev === "party-ask-answer",
+          ),
+        ),
+      )
+      .toMatchObject([
+        "party-ask-answer",
+        { fromId: "77777777-7777-4777-8777-777777777777", accept: true },
+      ]);
+    await expect(notice).toBeHidden();
     expect(errors).toEqual([]);
   } finally {
     await context.close();

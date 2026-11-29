@@ -37,6 +37,8 @@ export interface FriendsHooks {
   /** A friend's player card and match history. */
   card?(id: string): void;
   inviteToParty(id: string): Promise<Reply>;
+  /** Ask to join a friend's party; they answer on their screen. */
+  askToJoin?(id: string): Promise<Reply>;
   inviteToRoom(id: string): Promise<Reply>;
   join(code: string): void;
   watch(code: string): void;
@@ -152,6 +154,18 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
     } catch {
       say(`Your friend code is ${code}.`);
     }
+  }
+  async function ask(id: string) {
+    await act(id, async () => {
+      const reply = (await hooks.askToJoin?.(id)) ?? {
+        ok: false,
+        error: "Parties are unavailable.",
+      };
+      if (!reply.ok) throw new Error(reply.error ?? "Couldn't ask. Try again.");
+      invited.set(id, Date.now() + INVITED_MS);
+      setTimeout(render, INVITED_MS + 50);
+      return "Asked. Your friend will answer on their screen.";
+    });
   }
   async function invite(id: string, room: boolean) {
     await act(id, async () => {
@@ -279,6 +293,7 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
       const id = d.friendAddId;
       void act(id, () => hooks.request({ playerId: id }));
     } else if (d.friendInvite) void invite(d.friendInvite, false);
+    else if (d.friendAsk) void ask(d.friendAsk);
     else if (d.friendRoomInvite) void invite(d.friendRoomInvite, true);
     else if (d.friendJoin) {
       const code = d.friendJoin;

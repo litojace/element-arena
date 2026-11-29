@@ -136,7 +136,9 @@ export function friendStatus(f: Friend, now = serverNow()) {
     case "town":
       return "In the Plaza";
     default:
-      return "In the Lobby";
+      return f.partySize
+        ? `In a party · ${f.partySize}/${PARTY_MAX}`
+        : "In the Lobby";
   }
 }
 /** The status dot's colour. */
@@ -172,8 +174,23 @@ export const canInviteToParty = (f: Friend, party: FriendsParty) =>
     f.activity !== "practice" &&
     !party.ids.includes(f.id)
   );
+/**
+ * Into a friend's Lobby party ("Ask to join", as in most team games): you
+ * have no party of your own yet, theirs has room, and they are free.
+ */
+export const canAskToJoin = (f: Friend, party: FriendsParty) =>
+  !!(
+    party.size <= 1 &&
+    f.online &&
+    f.partySize &&
+    f.partySize < PARTY_MAX &&
+    !f.room &&
+    f.activity !== "match" &&
+    f.activity !== "practice" &&
+    !party.ids.includes(f.id)
+  );
 export type FriendAction =
-  "invite-room" | "invite" | "join" | "watch" | "party" | "in-room";
+  "invite-room" | "invite" | "ask" | "join" | "watch" | "party" | "in-room";
 /** A friend's one action, the most useful first. */
 export function friendAction(f: Friend, d: FriendsData): FriendAction | null {
   if (d.room) {
@@ -183,6 +200,7 @@ export function friendAction(f: Friend, d: FriendsData): FriendAction | null {
   if (d.party.ids.includes(f.id)) return "party";
   if (canJoinFriend(f)) return "join";
   if (canWatchFriend(f)) return "watch";
+  if (canAskToJoin(f, d.party)) return "ask";
   if (canInviteToParty(f, d.party)) return "invite";
   return null;
 }
@@ -319,6 +337,20 @@ function actionButton(a: FriendAction | null, f: Friend, view: FriendsView) {
           [a === "invite" ? "data-friend-invite" : "data-friend-room-invite"]:
             f.id,
           "aria-label": `${invited ? "Invited" : "Invite"} ${f.name} to your ${a === "invite" ? "party" : "room"}`,
+        },
+      });
+    case "ask":
+      // "Join" (it asks: the friend answers), as Join Party in most team
+      // games; the row's status says it is a party, and every row's
+      // button shares one width, which "Ask to join" overflows.
+      return button(invited ? "Asked" : "Join", {
+        size: "s",
+        kind: invited ? "default" : "primary",
+        icon: invited ? "check" : "enter",
+        disabled: busy || invited,
+        attrs: {
+          "data-friend-ask": f.id,
+          "aria-label": `${invited ? "Asked to join" : "Ask to join"} ${f.name}'s party`,
         },
       });
     case "join":

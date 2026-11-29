@@ -253,6 +253,8 @@ type Hooks = {
   };
   /** Invite a friend to your Lobby party (the server answers). */
   inviteToParty?: (id: string) => Promise<{ ok: boolean; error?: string }>;
+  /** Ask to join a friend's party (Friends: Ask to join). */
+  askToJoin?: (id: string) => Promise<{ ok: boolean; error?: string }>;
   /**
    * Friends with an invitation from you still open (party or room): every
    * Invite button says Invited until they answer or it expires.
@@ -2201,6 +2203,7 @@ export class AccountUI {
       message: (id, name) => this.hooks.messageFriend?.(id, name),
       card: (id) => this.showFriendCard(id, true),
       inviteToParty: async (id) => ok(await this.hooks.inviteToParty?.(id)),
+      askToJoin: async (id) => ok(await this.hooks.askToJoin?.(id)),
       inviteToRoom: async (id) => ok(await this.hooks.inviteFriend?.(id)),
       join: (code) => this.hooks.joinRoom?.(code),
       watch: (code) => this.hooks.watchRoom?.(code),

@@ -92,6 +92,30 @@ Stars): it is the lasting unit and rooms come and go under it.
   next room. Nobody joins a party with someone either of them blocked
   (the invite is refused without saying why).
 
+- **Ask to join, Lead, and loose ends (29 Nov).** Played through with
+  simulated players (`tests/multiplayer/party.test.ts`), the party gained
+  what Fortnite, Valorant and League of Legends players expect, and lost
+  three bugs:
+  - **Join a friend's party.** A friend in a party of two or three shows
+    "In a party · 2/4" in Friends with **Join**, when you have no party of
+    your own. It asks: the friend gets a **Join request** (Decline /
+    Accept) and an Accept puts you in their party (`party-ask`,
+    `party-ask-answer`). A friend alone who accepts starts a party with
+    you. Blocks, rooms and a full party are refused as for invitations.
+  - **Lead.** On the leader's stage a tap on a member's seat shows
+    **Lead** above **Kick**: Lead hands them the lead (`party-promote`).
+    The party's room stays its room only if the new leader sits in it.
+    Someone reconnecting can't be given the lead.
+  - Fixed: after a **Decline**, the sender's Invite button read Invite
+    again but pressing it said "Invite already sent" for 30 s; now it
+    sends.
+  - Fixed: a phone back after its place lapsed (over 60 s away), or any
+    tab after a server restart, kept showing the old party. Every new
+    connection is now told its party, or that it has none.
+  - Fixed: when a party filled up or ended, the other open invitations
+    stayed on their friends' screens and failed on Join. They are now
+    taken back (`invite-withdrawn`) and the leader's list empties.
+
 No database migration: parties stay in the server's memory. Tests:
 `tests/multiplayer/party.test.ts` (drop and return, the party's room,
 room invitation → party, Decline) and `tests/visual/lobby.spec.ts`

@@ -275,7 +275,7 @@ export interface LobbyPartyMember {
   you?: boolean;
   /** Their account id (for Kick). */
   id?: string;
-  /** You lead and may remove them: a tap on their seat offers Kick. */
+  /** You lead: a tap on their seat offers Lead (Promote) and Kick. */
   kickable?: boolean;
   /** Their connection dropped; the party keeps their place a while. */
   away?: boolean;
@@ -327,6 +327,8 @@ export interface LobbyOptions {
   onStep(direction: -1 | 1): void;
   /** The leader confirmed Kick on a member's seat. */
   onKick?(id: string): void;
+  /** The leader handed the lead to a member (Lead on their seat). */
+  onPromote?(id: string): void;
   /** A tap on something still locked at your level: say when it opens. */
   onLocked?(feature: Feature): void;
   reduced: boolean;
@@ -396,12 +398,14 @@ export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
   const skin = member.skin ?? null;
   const label = `${member.you ? "You" : escape(member.name)}${member.leader ? ", party leader" : ""}${member.away ? ", reconnecting" : ""}`;
   // Your own seat beside the leader: a tap opens Fighters to change it.
-  // A member's seat on the leader's stage: a tap offers Kick, a second
-  // tap on it removes them (lobby-screen.ts arms one seat at a time).
+  // A member's seat on the leader's stage: a tap offers Lead (hand them
+  // the lead, as "Promote" in most team games) and Kick; a tap on either
+  // does it (lobby-screen.ts arms one seat at a time). Someone
+  // reconnecting can't take the lead, so only Kick shows for them.
   const tap = member.you
     ? `<button type="button" class="lobby-member-tap" data-lobby-action="fighters" aria-label="Change your fighter" title="Change your fighter"></button>`
     : member.kickable && member.id
-      ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${escape(member.name)}: party options"></button><button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="Remove ${escape(member.name)} from the party">Kick</button>`
+      ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${escape(member.name)}: party options"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="Make ${escape(member.name)} the party leader"><b aria-hidden="true">♛</b>Lead</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="Remove ${escape(member.name)} from the party">Kick</button></span>`
       : "";
   return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle">${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? "You" : escape(member.name)}${member.away ? '<small class="lobby-away">· reconnecting</small>' : ""}</figcaption></figure>`;
 }
@@ -710,6 +714,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (kick) {
       disarm();
       return options.onKick?.(kick.dataset.lobbyKick!);
+    }
+    const promote = target.closest<HTMLElement>("[data-lobby-promote]");
+    if (promote) {
+      disarm();
+      return options.onPromote?.(promote.dataset.lobbyPromote!);
     }
     const seat = target.closest<HTMLElement>("[data-lobby-member]");
     if (seat) {

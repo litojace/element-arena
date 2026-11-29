@@ -50,6 +50,18 @@ interface Invite {
   toId: string;
   expiresAt: number;
 }
+/** A friend asked to join a party (most team games: "Ask to join"). */
+interface JoinRequest {
+  from: PartyMember;
+  toId: string;
+  expiresAt: number;
+}
+/** An invitation taken back before its friend answered it. */
+export interface Withdrawn {
+  code: string;
+  fromId: string;
+  toId: string;
+}
 type Result<T> = { ok: true } & T;
 type Failure = { ok: false; error: string };
 const CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -62,6 +74,14 @@ export class Parties {
   private appearances = new Map<string, PartyAppearance>();
   /** Members whose connection dropped, and when their place lapses. */
   private away = new Map<string, number>();
+  /** "friend:asker" → an open request to join that friend's party. */
+  private requests = new Map<string, JoinRequest>();
+  /**
+   * Invitations that can no longer be accepted (the party filled up or
+   * ended) since the last `takeWithdrawn()`: their friends are told, so
+   * their notice goes away instead of failing on Join.
+   */
+  private withdrawn: Withdrawn[] = [];
 
   of(accountId: string) {
     const code = this.byAccount.get(accountId);
@@ -84,6 +104,24 @@ export class Parties {
         this.invites.delete(key);
     for (const [key, until] of this.cooldowns)
       if (until <= now) this.cooldowns.delete(key);
+    for (const [key, ask] of this.requests)
+      if (ask.expiresAt <= now) this.requests.delete(key);
+  }
+  /** Drop a party's open invitations, noting them as withdrawn. */
+  private withdraw(code: string) {
+    for (const [key, invite] of this.invites)
+      if (invite.code === code) {
+        this.invites.delete(key);
+        this.withdrawn.push({
+          code,
+          fromId: invite.fromId,
+          toId: invite.toId,
+        });
+      }
+  }
+  /** Invitations withdrawn since the last call (each told once). */
+  takeWithdrawn() {
+    return this.withdrawn.splice(0);
   }
   /** Invitations this party has out (who, and until when). */
   pending(code: string, now: number) {
@@ -140,12 +178,75 @@ export class Parties {
     party.members.push({ ...member });
     this.byAccount.set(member.id, party.code);
     this.invites.delete(`${party.code}:${member.id}`);
+    if (party.members.length >= PARTY_SIZE) this.withdraw(party.code);
     return {
       ok: true,
       party,
       left: previous?.party,
       disbanded: previous?.disbanded,
     };
+  }
+  /**
+   * The leader hands the lead to another member (most team games:
+   * "Promote"). The party's room stays the party's only when the new
+   * leader sits in it (`seatedIn`).
+   */
+  promote(
+    leaderId: string,
+    memberId: string,
+    seatedIn: (accountId: string, code: string) => boolean,
+  ): Result<{ party: Party }> | Failure {
+    const party = this.of(leaderId);
+    if (!party || party.leader !== leaderId)
+      return { ok: false, error: "Only the party leader can do that." };
+    if (memberId === leaderId || !party.members.some((m) => m.id === memberId))
+      return { ok: false, error: "That player isn't in your party." };
+    if (this.away.has(memberId))
+      return { ok: false, error: "They're reconnecting. Try again soon." };
+    party.leader = memberId;
+    if (party.room && !seatedIn(memberId, party.room.code)) delete party.room;
+    return { ok: true, party };
+  }
+  /**
+   * Ask to join a friend's party (or to start one with them). Callers
+   * check friendship, rooms and blocks first.
+   */
+  ask(
+    from: PartyMember,
+    toId: string,
+    now: number,
+  ): Result<{ expiresAt: number }> | Failure {
+    this.prune(now);
+    if (toId === from.id) return { ok: false, error: "Ask a friend." };
+    const theirs = this.of(toId);
+    if (theirs?.members.some((m) => m.id === from.id))
+      return { ok: false, error: "You're already in that party." };
+    if (theirs && theirs.members.length >= PARTY_SIZE)
+      return { ok: false, error: "That party is full." };
+    const key = `ask:${from.id}:${toId}`;
+    if (this.cooldowns.has(key))
+      return { ok: false, error: "Already asked. Give your friend a moment." };
+    if (this.cooldowns.size >= 2000)
+      return { ok: false, error: "Try again in a moment." };
+    const expiresAt = now + PARTY_INVITE_MS;
+    this.requests.set(`${toId}:${from.id}`, {
+      from: { ...from },
+      toId,
+      expiresAt,
+    });
+    this.cooldowns.set(key, now + PARTY_INVITE_COOLDOWN_MS);
+    return { ok: true, expiresAt };
+  }
+  /**
+   * Answer a request to join: returns it (and forgets it) while it is
+   * open. A Decline lets the asker ask again at once.
+   */
+  answer(toId: string, fromId: string, now: number, accept: boolean) {
+    this.prune(now);
+    const ask = this.requests.get(`${toId}:${fromId}`);
+    this.requests.delete(`${toId}:${fromId}`);
+    if (ask && !accept) this.cooldowns.delete(`ask:${fromId}:${toId}`);
+    return ask;
   }
   /**
    * The leader removes a member. Returns the party left (or ended, when
@@ -235,6 +336,7 @@ export class Parties {
     party.members.push({ ...member });
     this.byAccount.set(member.id, code);
     this.invites.delete(`${code}:${member.id}`);
+    if (party.members.length >= PARTY_SIZE) this.withdraw(code);
     return {
       ok: true,
       party,
@@ -242,9 +344,11 @@ export class Parties {
       disbanded: previous?.disbanded,
     };
   }
+  /** Turn an invitation down: the sender may invite again at once. */
   decline(accountId: string, code: string) {
     const invite = this.invites.get(`${code}:${accountId}`);
     this.invites.delete(`${code}:${accountId}`);
+    if (invite) this.cooldowns.delete(`${invite.fromId}:${accountId}`);
     return invite;
   }
   /**
@@ -272,8 +376,7 @@ export class Parties {
         this.away.delete(m.id);
       }
       this.parties.delete(party.code);
-      for (const [key, invite] of this.invites)
-        if (invite.code === party.code) this.invites.delete(key);
+      this.withdraw(party.code);
       return { party, disbanded: party };
     }
     return { party };

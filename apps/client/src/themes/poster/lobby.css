@@ -1074,3 +1074,25 @@
   color: var(--tx-coin-paper);
   font-weight: 700;
 }
+/* Lead and Kick on a member's seat (the leader's stage): Lead is the ink
+   pill with a gold crown, like the "♛ You" tag under your fighter; the two
+   share one face and one size. */
+:root[data-ui="poster"] .lobby-layer .lobby-seat-acts {
+  bottom: calc(var(--floor) - var(--seat) * 0.09 - 28px);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-seat-acts .lobby-promote,
+:root[data-ui="poster"] .lobby-layer .lobby-seat-acts .lobby-kick {
+  min-width: 64px;
+  height: 28px;
+  border-radius: 0;
+  font: 400 calc(13px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-seat-acts .lobby-promote {
+  background: var(--ink);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-seat-acts .lobby-promote b {
+  color: var(--gold);
+}

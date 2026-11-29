@@ -131,7 +131,7 @@ it("forms a party from a friend's invitation and shows everyone's fighter", asyn
   ).toBe("lumoth");
   // Strangers get nothing.
   expect(f.x.invites).toEqual([]);
-  expect(f.x.parties).toEqual([]);
+  expect(f.x.parties.filter(Boolean)).toEqual([]);
 });
 
 it("shows each member in the skin and look saved on their own account", async () => {
@@ -424,7 +424,7 @@ it("makes a party of a room invitation, so the friends stay together after it", 
     (await request(f.x.s, "join", { name: "X", code: other.code })).ok,
   ).toBe(true);
   await settle();
-  expect(f.x.parties).toEqual([]);
+  expect(f.x.parties.filter(Boolean)).toEqual([]);
 });
 
 it("tells the sender about a Decline and lists the party's open invitations", async () => {
@@ -572,5 +572,300 @@ it("keeps someone out of a party with a member they blocked", async () => {
   expect(sent).toMatchObject({
     ok: false,
     error: "Your friend can't join this party.",
+  });
+});
+
+// Nov 29: fixes and upgrades found by playing it through with simulated
+// players (re-invite after Decline, a party that outlived its server, a
+// notice for a party that filled, Promote and Ask to join).
+async function trio(f: Awaited<ReturnType<typeof setup>>) {
+  await pairUp(f);
+  await request(f.a.s, "party-invite", {
+    playerId: f.third.account.id,
+    character: "voltkit",
+  });
+  await settle();
+  await request(f.c.s, "party-accept", {
+    code: f.c.invites.at(-1)!.code,
+    character: "lumoth",
+  });
+  await settle();
+}
+
+it("lets the sender invite again right after a Decline", async () => {
+  const f = await setup();
+  const invite = () =>
+    request(f.a.s, "party-invite", {
+      playerId: f.pal.account.id,
+      character: "voltkit",
+    });
+  expect((await invite()).ok).toBe(true);
+  await settle();
+  await request(f.b.s, "party-decline", { code: f.b.invites.at(-1)!.code });
+  await settle();
+  // The button reads Invite again, so pressing it must work...
+  expect((await invite()).ok).toBe(true);
+  // ...while a second press without a Decline still waits.
+  expect(await invite()).toMatchObject({ ok: false });
+});
+
+it("tells a returning tab it has no party once its place lapsed", async () => {
+  const f = await setup({ partyAwayMs: 40 });
+  await pairUp(f);
+  f.b.s.disconnect();
+  await vi.waitFor(() => expect(f.a.parties.at(-1)).toBeNull());
+  // The phone's old screen still shows the party; the new connection says
+  // there is none (as after a server restart).
+  const again = await f.connect(f.pal.token);
+  await vi.waitFor(() => expect(again.parties).toEqual([null]));
+});
+
+it("withdraws invitations nobody can take once the party fills or ends", async () => {
+  const f = await setup();
+  const fourth = f.accounts.add(false);
+  const fifth = f.accounts.add(false);
+  const rpc = f.accounts.provider.rpc;
+  const everyone = [f.lead, f.pal, f.third, fourth, fifth];
+  f.accounts.provider.rpc = async (token, name, args) =>
+    name === "arena_friends" && token === f.lead.token
+      ? {
+          code: "ABCDEF12",
+          friends: everyone
+            .filter((p) => p !== f.lead)
+            .map((p) => ({ id: p.account.id, name: p.account.displayName })),
+          incoming: [],
+          outgoing: [],
+        }
+      : rpc(token, name, args);
+  const d = await f.connect(fourth.token),
+    e = await f.connect(fifth.token);
+  const withdrawn: unknown[] = [];
+  e.s.on("invite-withdrawn", (w) => withdrawn.push(w));
+  for (const id of [f.pal, f.third, fourth, fifth].map((p) => p.account.id))
+    expect(
+      (
+        await request(f.a.s, "party-invite", {
+          playerId: id,
+          character: "voltkit",
+        })
+      ).ok,
+    ).toBe(true);
+  await settle();
+  for (const who of [f.b, f.c, d])
+    await request(who.s, "party-accept", {
+      code: who.invites.at(-1)!.code,
+      character: "voltkit",
+    });
+  // Four in the party: the fifth's notice goes away, and the leader's
+  // list of open invitations is empty.
+  await vi.waitFor(() => {
+    expect(withdrawn).toEqual([
+      { code: e.invites.at(-1)!.code, fromId: f.lead.account.id },
+    ]);
+    expect(f.a.parties.at(-1)!.invites).toEqual([]);
+  });
+  // A party that ends takes its invitations back too.
+  const solo = await setup();
+  const gone: unknown[] = [];
+  solo.b.s.on("invite-withdrawn", (w) => gone.push(w));
+  await request(solo.a.s, "party-invite", {
+    playerId: solo.pal.account.id,
+    character: "voltkit",
+  });
+  await settle();
+  await request(solo.a.s, "party-leave");
+  await vi.waitFor(() => expect(gone).toHaveLength(1));
+});
+
+it("lets the leader hand the lead to a member, and only to one online", async () => {
+  const f = await setup({ partyAwayMs: 5_000 });
+  await trio(f);
+  // A member can't promote; the leader can't promote a stranger.
+  expect(
+    (await request(f.b.s, "party-promote", { playerId: f.pal.account.id })).ok,
+  ).toBe(false);
+  expect(
+    (await request(f.a.s, "party-promote", { playerId: f.stranger.account.id }))
+      .ok,
+  ).toBe(false);
+  // The leader's room stays the party's only if the new leader sits in it.
+  const room = await request(f.a.s, "create", { name: "Lead", mode: "teams" });
+  expect((await request(f.a.s, "party-room")).ok).toBe(true);
+  await vi.waitFor(() =>
+    expect(f.b.parties.at(-1)?.room?.code).toBe(room.code),
+  );
+  expect(
+    (await request(f.a.s, "party-promote", { playerId: f.pal.account.id })).ok,
+  ).toBe(true);
+  await vi.waitFor(() => {
+    for (const who of [f.a, f.b, f.c]) {
+      expect(who.parties.at(-1)!.leader).toBe(f.pal.account.id);
+      expect(who.parties.at(-1)!.room).toBeNull();
+    }
+  });
+  // The old leader is a member now: no more Kick.
+  expect(
+    (await request(f.a.s, "party-kick", { playerId: f.third.account.id })).ok,
+  ).toBe(false);
+  // Someone reconnecting can't be handed the lead.
+  f.c.s.disconnect();
+  await vi.waitFor(() =>
+    expect(
+      f.b.parties.at(-1)!.members.find((m) => m.id === f.third.account.id)
+        ?.away,
+    ).toBe(true),
+  );
+  expect(
+    await request(f.b.s, "party-promote", { playerId: f.third.account.id }),
+  ).toMatchObject({ ok: false });
+  // The room stays when the new leader sits in it.
+  await request(f.a.s, "leave", {});
+  const own = await request(f.b.s, "create", { name: "Pal", mode: "duel" });
+  expect((await request(f.b.s, "party-room")).ok).toBe(true);
+  expect(
+    (await request(f.a.s, "join", { name: "Lead", code: own.code })).ok,
+  ).toBe(true);
+  expect(
+    (await request(f.b.s, "party-promote", { playerId: f.lead.account.id })).ok,
+  ).toBe(true);
+  await vi.waitFor(() => {
+    expect(f.a.parties.at(-1)!.leader).toBe(f.lead.account.id);
+    expect(f.a.parties.at(-1)!.room?.code).toBe(own.code);
+  });
+});
+
+it("lets a friend ask to join a party, and the asked friend answer", async () => {
+  const f = await setup();
+  await pairUp(f);
+  const asks: unknown[] = [],
+    declined: unknown[] = [],
+    accepted: unknown[] = [];
+  f.b.s.on("party-ask", (d) => asks.push(d));
+  f.c.s.on("party-ask-declined", (d) => declined.push(d));
+  f.c.s.on("party-ask-accepted", (d) => accepted.push(d));
+  // The third (friends with the leader, not the pal) can't ask the pal.
+  expect(
+    await request(f.c.s, "party-ask", {
+      playerId: f.pal.account.id,
+      character: "lumoth",
+    }),
+  ).toMatchObject({ ok: false });
+  // Nobody asks themselves.
+  expect(
+    (
+      await request(f.c.s, "party-ask", {
+        playerId: f.third.account.id,
+        character: "lumoth",
+      })
+    ).ok,
+  ).toBe(false);
+  // The third asks the leader; the pal (a member) is not asked.
+  const leadAsks: { fromId: string; name: string }[] = [];
+  f.a.s.on("party-ask", (d) => leadAsks.push(d));
+  const ask = () =>
+    request(f.c.s, "party-ask", {
+      playerId: f.lead.account.id,
+      character: "lumoth",
+    });
+  expect((await ask()).ok).toBe(true);
+  await settle();
+  expect(leadAsks.at(-1)).toMatchObject({
+    fromId: f.third.account.id,
+    name: f.third.account.displayName,
+  });
+  expect(asks).toEqual([]);
+  // Asking again at once waits; a Decline lets them ask again.
+  expect((await ask()).ok).toBe(false);
+  expect(
+    (
+      await request(f.a.s, "party-ask-answer", {
+        fromId: f.third.account.id,
+        accept: false,
+      })
+    ).ok,
+  ).toBe(true);
+  await vi.waitFor(() =>
+    expect(declined.at(-1)).toMatchObject({ playerId: f.lead.account.id }),
+  );
+  expect((await ask()).ok).toBe(true);
+  await settle();
+  expect(
+    (
+      await request(f.a.s, "party-ask-answer", {
+        fromId: f.third.account.id,
+        accept: true,
+      })
+    ).ok,
+  ).toBe(true);
+  await vi.waitFor(() => {
+    expect(accepted.at(-1)).toMatchObject({ playerId: f.lead.account.id });
+    const party = f.c.parties.at(-1)!;
+    expect(party.leader).toBe(f.lead.account.id);
+    expect(party.members.map((m) => [m.id, m.character])).toEqual([
+      [f.lead.account.id, "voltkit"],
+      [f.pal.account.id, "tidefin"],
+      [f.third.account.id, "lumoth"],
+    ]);
+  });
+  // An answered request can't be used twice.
+  expect(
+    (
+      await request(f.a.s, "party-ask-answer", {
+        fromId: f.third.account.id,
+        accept: true,
+      })
+    ).ok,
+  ).toBe(false);
+});
+
+it("starts a party when a friend alone accepts a request, and refuses a full one", async () => {
+  const f = await setup();
+  // Alone on the Lobby: the leader accepts the pal's request; the party is
+  // the leader's.
+  await request(f.b.s, "party-ask", {
+    playerId: f.lead.account.id,
+    character: "tidefin",
+  });
+  await settle();
+  expect(
+    (
+      await request(f.a.s, "party-ask-answer", {
+        fromId: f.pal.account.id,
+        accept: true,
+        character: "voltkit",
+      })
+    ).ok,
+  ).toBe(true);
+  await vi.waitFor(() => {
+    const party = f.b.parties.at(-1)!;
+    expect(party.leader).toBe(f.lead.account.id);
+    expect(party.members.map((m) => [m.id, m.character])).toEqual([
+      [f.lead.account.id, "voltkit"],
+      [f.pal.account.id, "tidefin"],
+    ]);
+  });
+  // An asker who opened a room meanwhile is not pulled out of it.
+  await request(f.c.s, "party-ask", {
+    playerId: f.lead.account.id,
+    character: "lumoth",
+  });
+  await settle();
+  await request(f.c.s, "create", { name: "Third", mode: "duel" });
+  expect(
+    await request(f.a.s, "party-ask-answer", {
+      fromId: f.third.account.id,
+      accept: true,
+    }),
+  ).toMatchObject({ ok: false });
+  // Asking into a full party is refused at once.
+  const parties = new Parties();
+  const member = (id: string) => ({ id, name: id, character: "voltkit" });
+  for (let i = 1; i < PARTY_SIZE; i++) {
+    parties.invite(member("lead"), `p${i}`, 0);
+    parties.accept(member(`p${i}`), parties.of("lead")!.code, 0);
+  }
+  expect(parties.ask(member("late"), "lead", 0)).toMatchObject({
+    ok: false,
+    error: "That party is full.",
   });
 });
