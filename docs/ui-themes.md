@@ -69,7 +69,10 @@ rooms, the party flow, the Reveal), in #601; slice 4a, the raids, in #607; slice
 the rewards, in #632; slice 5, the Plaza (the HUD, fishing, the Album, the
 map, pairs, the network, the update ask), in #754; slice 6, the title,
 sign-in and account, chat, the battle's settings and chat, the Lobby's
-quips, cover and update notes, next. `ui-theme.spec.ts` sets
+quips, cover and update notes, in #756; slice 7, around a fight (Quick
+Match and fill, the loading and coach, the cover, nameplates, watching a
+room, the Storm Twins' HUD, share cards, the server waking), next.
+`ui-theme.spec.ts` sets
 its look itself and tests the pin; it moves with the PR that removes it.
 
 **The budgets measure Poster** (27 Nov 2026): `battle-style-budget`,

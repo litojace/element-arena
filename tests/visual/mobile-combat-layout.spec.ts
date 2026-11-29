@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub, pushUntilBattle, snap, openPlayPanel, createRoom } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 for (const size of [{width:844,height:390},{width:932,height:430},{width:956,height:440},{width:844,height:280}]) {
   test(`approved mobile combat arc fits ${size.width}x${size.height}`, async ({browser},info) => {
