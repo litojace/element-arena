@@ -23,6 +23,33 @@ onPlayersLook();
  * A tab's label in the middle of the tab, by the label's own box against
  * the tab's (for where its ink can't be told from the tab's corners).
  */
+/** WCAG contrast of a row's rank (`.rk-name > small`, as painted: its
+ *  text fill) against the first opaque background at or above the row. */
+async function rankContrast(page: Page, row: string): Promise<number> {
+  return page.evaluate((sel) => {
+    const rgb = (c: string) => {
+      const m = c.match(/[\d.]+/g)!.map(Number);
+      return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 };
+    };
+    const lum = (c: { r: number; g: number; b: number }) =>
+      [c.r, c.g, c.b]
+        .map((v) => v / 255)
+        .map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+        .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const rowEl = document.querySelector(sel)!;
+    const small = rowEl.querySelector(".rk-name > small")!;
+    const fill = rgb(getComputedStyle(small).webkitTextFillColor);
+    let el: Element | null = rowEl;
+    let bg = { r: 0, g: 0, b: 0, a: 0 };
+    while (el && bg.a < 1) {
+      bg = rgb(getComputedStyle(el).backgroundColor);
+      el = el.parentElement;
+    }
+    const [hi, lo] = [lum(fill), lum(bg)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  }, row);
+}
+
 async function labelCentred(page: Page, selector: string, label: string) {
   const off = await page.locator(selector).evaluate((e) => {
     const r = document.createRange();
@@ -312,6 +339,13 @@ for (const size of SIZES)
       await expect(panel.locator(".rk-list .rk-row")).toHaveCount(4);
       await expect(pinned.locator(".rk-place")).toContainText("2");
       await expect(panel.locator(".rk-list .rk-row.is-me")).toHaveCount(1);
+      // Your rank reads on your rows: in the list (a dark row) and pinned
+      // (a light block). A rule once inked it on both, so on the list's
+      // dark row "Spark II" all but vanished (owner's screenshot, 28 Nov).
+      for (const sel of [".rk-list .rk-row.is-me", ".rk-pin .rk-row"]) {
+        const contrast = await rankContrast(page, sel);
+        expect(contrast, `${sel}: rank against its row`).toBeGreaterThan(4.5);
+      }
       await expect(panel.locator(".rk-list .rk-row").nth(3)).toContainText(
         "Placing · 3 to go",
       );
