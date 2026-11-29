@@ -42,8 +42,32 @@ export interface Party {
    * on the Lobby follow it, and one who stepped out can rejoin it.
    */
   room?: { code: string; mode: PartyRoomMode };
+  /**
+   * Who can join (the leader sets it, as Fortnite's party privacy):
+   * "open", friends join at once; "ask" (the default), friends ask and a
+   * member answers; "closed", invitations only.
+   */
+  privacy?: PartyPrivacy;
+  /** A ready check the leader started (League of Legends, Valorant). */
+  check?: ReadyCheck;
 }
 export type PartyRoomMode = "duel" | "teams" | "ffa" | "raid";
+export type PartyPrivacy = "open" | "ask" | "closed";
+export const PARTY_PRIVACY: readonly PartyPrivacy[] = ["open", "ask", "closed"];
+export interface ReadyCheck {
+  /** Tells one check from the next (timers compare it). */
+  id: number;
+  /** Until when members can answer. */
+  until: number;
+  /** Each member's answer so far (the leader is ready). */
+  answers: Record<string, boolean>;
+  /** Everyone answered, or time ran out (no answer: not ready). */
+  done?: boolean;
+}
+/** How long members have to answer a ready check. */
+export const READY_CHECK_MS = 20_000;
+/** How long a finished check's ticks stay on the stage. */
+export const READY_CHECK_SHOWN_MS = 6_000;
 interface Invite {
   code: string;
   fromId: string;
@@ -369,6 +393,7 @@ export class Parties {
       ).id;
       delete party.room;
     }
+    this.settleCheck(party);
     if (party.members.length <= 1) {
       for (const m of party.members) {
         this.byAccount.delete(m.id);
@@ -380,6 +405,87 @@ export class Parties {
       return { party, disbanded: party };
     }
     return { party };
+  }
+  /** The leader sets who can join. */
+  setPrivacy(
+    leaderId: string,
+    privacy: PartyPrivacy,
+  ): Result<{ party: Party }> | Failure {
+    const party = this.of(leaderId);
+    if (!party || party.leader !== leaderId)
+      return { ok: false, error: "Only the party leader can do that." };
+    if (!PARTY_PRIVACY.includes(privacy))
+      return { ok: false, error: "Choose who can join." };
+    party.privacy = privacy;
+    return { ok: true, party };
+  }
+  /** Who can join this player's party (none: not in a party). */
+  privacyOf(accountId: string): PartyPrivacy | undefined {
+    const party = this.of(accountId);
+    return party ? (party.privacy ?? "ask") : undefined;
+  }
+  private checks = 0;
+  /**
+   * The leader asks the party if everyone is ready. Members reconnecting
+   * count as not ready straight away.
+   */
+  startCheck(
+    leaderId: string,
+    now: number,
+    ms = READY_CHECK_MS,
+  ): Result<{ party: Party }> | Failure {
+    const party = this.of(leaderId);
+    if (!party || party.leader !== leaderId)
+      return { ok: false, error: "Only the party leader can do that." };
+    if (party.members.length < 2)
+      return { ok: false, error: "Invite a friend first." };
+    if (party.check && !party.check.done && party.check.until > now)
+      return { ok: false, error: "A ready check is already on." };
+    const answers: Record<string, boolean> = { [leaderId]: true };
+    for (const m of party.members)
+      if (this.away.has(m.id)) answers[m.id] = false;
+    party.check = { id: ++this.checks, until: now + ms, answers };
+    this.settleCheck(party);
+    return { ok: true, party };
+  }
+  /** A member answers the ready check. */
+  answerCheck(
+    accountId: string,
+    ready: boolean,
+    now: number,
+  ): Result<{ party: Party }> | Failure {
+    const party = this.of(accountId);
+    const check = party?.check;
+    if (!party || !check || check.done || check.until <= now)
+      return { ok: false, error: "The ready check is over." };
+    check.answers[accountId] = ready;
+    this.settleCheck(party);
+    return { ok: true, party };
+  }
+  /** Time is up: whoever didn't answer is not ready. */
+  finishCheck(code: string, id: number) {
+    const party = this.parties.get(code);
+    const check = party?.check;
+    if (!party || !check || check.id !== id || check.done) return undefined;
+    for (const m of party.members)
+      if (!(m.id in check.answers)) check.answers[m.id] = false;
+    check.done = true;
+    return party;
+  }
+  /** Take a finished check off the stage. */
+  clearCheck(code: string, id: number) {
+    const party = this.parties.get(code);
+    if (!party?.check || party.check.id !== id) return undefined;
+    delete party.check;
+    return party;
+  }
+  /** Everyone in the party answered: the check is done. */
+  private settleCheck(party: Party) {
+    const check = party.check;
+    if (!check || check.done) return;
+    for (const id of Object.keys(check.answers))
+      if (!party.members.some((m) => m.id === id)) delete check.answers[id];
+    if (party.members.every((m) => m.id in check.answers)) check.done = true;
   }
   /** A member's saved appearance, as loaded from their account. */
   appearanceOf(accountId: string) {

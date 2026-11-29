@@ -24,7 +24,13 @@ const request = (s: Socket, event: string, data: unknown = {}) =>
   new Promise<Reply>((resolve) => s.emit(event, data, resolve));
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
-async function setup(options: { partyAwayMs?: number } = {}) {
+async function setup(
+  options: {
+    partyAwayMs?: number;
+    readyCheckMs?: number;
+    readyCheckShownMs?: number;
+  } = {},
+) {
   const accounts = fakeAccounts(),
     lead = accounts.add(false),
     pal = accounts.add(false),
@@ -51,6 +57,8 @@ async function setup(options: { partyAwayMs?: number } = {}) {
     accounts: accounts.provider,
     autoTick: false,
     partyAwayMs: options.partyAwayMs ?? 60,
+    readyCheckMs: options.readyCheckMs,
+    readyCheckShownMs: options.readyCheckShownMs,
   });
   await new Promise<void>((r) => server!.http.listen(0, "127.0.0.1", r));
   const url = `http://127.0.0.1:${(server.http.address() as { port: number }).port}`;
@@ -868,4 +876,107 @@ it("starts a party when a friend alone accepts a request, and refuses a full one
     ok: false,
     error: "That party is full.",
   });
+});
+
+// Who can join (open / ask / invite-only) and the ready check.
+it("lets the leader choose who can join: open, ask or invitations only", async () => {
+  const f = await setup();
+  await pairUp(f);
+  // Only the leader sets it; the default is "ask".
+  expect(f.a.parties.at(-1)!.privacy).toBe("ask");
+  expect((await request(f.b.s, "party-privacy", { privacy: "open" })).ok).toBe(
+    false,
+  );
+  expect(
+    (await request(f.a.s, "party-privacy", { privacy: "public" })).ok,
+  ).toBe(false);
+  // Open: the third (the leader's friend) joins at once, nobody answers.
+  expect((await request(f.a.s, "party-privacy", { privacy: "open" })).ok).toBe(
+    true,
+  );
+  await vi.waitFor(() => expect(f.b.parties.at(-1)!.privacy).toBe("open"));
+  const asked: unknown[] = [];
+  f.a.s.on("party-ask", (d) => asked.push(d));
+  const joined = await request(f.c.s, "party-ask", {
+    playerId: f.lead.account.id,
+    character: "lumoth",
+  });
+  expect(joined).toMatchObject({ ok: true, joined: true });
+  await vi.waitFor(() =>
+    expect(f.c.parties.at(-1)!.members.map((m) => m.id)).toEqual([
+      f.lead.account.id,
+      f.pal.account.id,
+      f.third.account.id,
+    ]),
+  );
+  expect(asked).toEqual([]);
+  // Invitations only: nobody may ask; invitations still work.
+  await request(f.a.s, "party-kick", { playerId: f.third.account.id });
+  expect(
+    (await request(f.a.s, "party-privacy", { privacy: "closed" })).ok,
+  ).toBe(true);
+  await settle();
+  expect(
+    await request(f.c.s, "party-ask", {
+      playerId: f.lead.account.id,
+      character: "lumoth",
+    }),
+  ).toMatchObject({ ok: false, error: "That party is invite-only." });
+  expect(
+    (
+      await request(f.a.s, "party-invite", {
+        playerId: f.third.account.id,
+        character: "voltkit",
+      })
+    ).ok,
+  ).toBe(true);
+});
+
+it("runs a ready check: everyone answers, or time runs out", async () => {
+  const f = await setup({ readyCheckMs: 400, readyCheckShownMs: 150 });
+  await trio(f);
+  // Only the leader starts one, and only one at a time.
+  expect((await request(f.b.s, "party-ready-check")).ok).toBe(false);
+  expect((await request(f.a.s, "party-ready-check")).ok).toBe(true);
+  expect((await request(f.a.s, "party-ready-check")).ok).toBe(false);
+  await vi.waitFor(() =>
+    expect(f.b.parties.at(-1)!.check).toMatchObject({
+      answers: { [f.lead.account.id]: true },
+      done: false,
+    }),
+  );
+  expect((await request(f.b.s, "party-ready", { ready: true })).ok).toBe(true);
+  expect((await request(f.c.s, "party-ready", { ready: false })).ok).toBe(true);
+  // Everyone answered: done, with each answer, then off the stage.
+  await vi.waitFor(() =>
+    expect(f.a.parties.at(-1)!.check).toMatchObject({
+      done: true,
+      answers: {
+        [f.lead.account.id]: true,
+        [f.pal.account.id]: true,
+        [f.third.account.id]: false,
+      },
+    }),
+  );
+  expect((await request(f.b.s, "party-ready", { ready: true })).ok).toBe(false);
+  await vi.waitFor(() => expect(f.a.parties.at(-1)!.check).toBeUndefined());
+  // A second where nobody answers: when time is up they count as not ready.
+  expect((await request(f.a.s, "party-ready-check")).ok).toBe(true);
+  await vi.waitFor(() =>
+    expect(f.c.parties.at(-1)!.check).toMatchObject({
+      done: true,
+      answers: { [f.pal.account.id]: false, [f.third.account.id]: false },
+    }),
+  );
+  await vi.waitFor(() => expect(f.a.parties.at(-1)!.check).toBeUndefined());
+  // A third: the last one still to answer leaves, so the check is done.
+  expect((await request(f.a.s, "party-ready-check")).ok).toBe(true);
+  await request(f.b.s, "party-ready", { ready: true });
+  await request(f.c.s, "party-leave");
+  await vi.waitFor(() =>
+    expect(f.a.parties.at(-1)!.check).toMatchObject({
+      done: true,
+      answers: { [f.pal.account.id]: true },
+    }),
+  );
 });

@@ -153,6 +153,9 @@ describe("one action per friend", () => {
     const alone = { size: 1, ids: [], leader: true };
     expect(friendAction(inParty, data())).toBe("ask");
     expect(friendStatus(inParty, now)).toBe("In a party · 2/4");
+    expect(friendStatus({ ...inParty, partyOpen: true }, now)).toBe(
+      "Open party · 2/4",
+    );
     // Your own party of two: you invite them instead.
     expect(
       friendAction(

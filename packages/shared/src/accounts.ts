@@ -514,6 +514,8 @@ export const friendSchema = z.object({
   joinable: z.boolean().optional(),
   /** In a Lobby party of two or more: how many (friends may ask to join). */
   partySize: z.number().int().min(2).max(4).optional(),
+  /** That party is open: friends join at once, without asking. */
+  partyOpen: z.boolean().optional(),
   fighter: z.string().nullable().optional(),
   /** Public equipped appearance, never owned inventory. */
   look: publicLookSchema.optional(),
@@ -597,6 +599,16 @@ export const partyStateSchema = z
         z.object({ id: z.string().uuid(), expiresAt: z.number().finite() }),
       )
       .max(16)
+      .optional(),
+    /** Who can join: friends at once, friends who ask, or invitations only. */
+    privacy: z.enum(["open", "ask", "closed"]).optional(),
+    /** A ready check: until when, each member's answer, and whether it ended. */
+    check: z
+      .object({
+        until: z.number().finite(),
+        answers: z.record(z.string(), z.boolean()),
+        done: z.boolean(),
+      })
       .optional(),
   })
   .nullable();

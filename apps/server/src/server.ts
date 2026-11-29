@@ -92,9 +92,13 @@ import {
 } from "../../../packages/shared/src/plaza.js";
 import {
   PARTY_AWAY_MS,
+  PARTY_PRIVACY,
   Parties,
+  READY_CHECK_MS,
+  READY_CHECK_SHOWN_MS,
   type Party,
   type PartyAppearance,
+  type PartyPrivacy,
 } from "./party.js";
 import { ChatReports, reportContext } from "./chat-moderation.js";
 import {
@@ -280,6 +284,9 @@ export function createArenaServer(
     reconnectMs?: number;
     /** How long a party keeps a member whose connection dropped (party.ts). */
     partyAwayMs?: number;
+    /** A party ready check's answer time, and how long its ticks show. */
+    readyCheckMs?: number;
+    readyCheckShownMs?: number;
     /**
      * Typed chat lines on (quick chat is always on). Defaults to the
      * CHAT_FREE_TEXT environment switch ("on"); off until reporting ships
@@ -642,6 +649,8 @@ export function createArenaServer(
   const roomInvitesOut = new Map<string, { code: string; expiresAt: number }>();
   const parties = new Parties();
   const partyAwayMs = options.partyAwayMs ?? PARTY_AWAY_MS;
+  const readyCheckMs = options.readyCheckMs ?? READY_CHECK_MS;
+  const readyCheckShownMs = options.readyCheckShownMs ?? READY_CHECK_SHOWN_MS;
   /** Pending checks on members whose connection dropped. */
   const partyAwayTimers = new Set<ReturnType<typeof setTimeout>>();
   /** In-game chat (docs/chat-plan.md): party and room channels. */
@@ -927,7 +936,49 @@ export function createArenaServer(
     // The room the party plays in (the leader's), and who was invited.
     room: party.room ?? null,
     invites: parties.pending(party.code, Date.now()),
+    privacy: party.privacy ?? "ask",
+    ...(party.check
+      ? {
+          check: {
+            until: party.check.until,
+            answers: party.check.answers,
+            done: !!party.check.done,
+          },
+        }
+      : {}),
   });
+  /**
+   * A ready check's timers: it ends when time is up (no answer: not ready),
+   * and its ticks leave the stage a few seconds after it ends.
+   */
+  const readyCheckTimers = new Set<ReturnType<typeof setTimeout>>();
+  const later = (ms: number, run: () => void) => {
+    const timer = setTimeout(() => {
+      readyCheckTimers.delete(timer);
+      run();
+    }, ms);
+    timer.unref?.();
+    readyCheckTimers.add(timer);
+  };
+  const clearCheckLater = (party: Party) => {
+    const check = party.check;
+    if (!check?.done) return;
+    later(readyCheckShownMs, () => {
+      const left = parties.clearCheck(party.code, check.id);
+      if (left) emitParty(left);
+    });
+  };
+  const watchCheck = (party: Party) => {
+    const check = party.check;
+    if (!check) return;
+    if (check.done) return clearCheckLater(party);
+    later(Math.max(0, check.until - Date.now()), () => {
+      const ended = parties.finishCheck(party.code, check.id);
+      if (!ended) return;
+      emitParty(ended);
+      clearCheckLater(ended);
+    });
+  };
   const emitParty = (party: Party, ended = false) => {
     for (const member of party.members)
       for (const s of accountSockets(member.id))
@@ -1203,9 +1254,16 @@ export function createArenaServer(
           !!arena &&
           arena.phase === "lobby" &&
           arena.players.length < arena.size,
-        // In a party of two or more: friends may ask to join it.
-        ...((parties.of(accountId)?.members.length ?? 0) > 1
-          ? { partySize: parties.of(accountId)!.members.length }
+        // In a party of two or more that takes friends (not invite-only):
+        // they may join it ("open") or ask to.
+        ...((parties.of(accountId)?.members.length ?? 0) > 1 &&
+        parties.privacyOf(accountId) !== "closed"
+          ? {
+              partySize: parties.of(accountId)!.members.length,
+              ...(parties.privacyOf(accountId) === "open"
+                ? { partyOpen: true }
+                : {}),
+            }
           : {}),
       };
     },
@@ -2585,7 +2643,11 @@ export function createArenaServer(
       if (result.disbanded) {
         emitParty(result.disbanded, true);
         chat.drop(`party:${result.disbanded.code}`);
-      } else emitParty(result.party);
+      } else {
+        emitParty(result.party);
+        // The last one still to answer a ready check left: it's done.
+        clearCheckLater(result.party);
+      }
     };
     /**
      * Back online: your party shows you again, and this tab sees it. Not in
@@ -2621,7 +2683,10 @@ export function createArenaServer(
       if (result.disbanded) {
         emitParty(result.disbanded, true);
         chat.drop(`party:${result.disbanded.code}`);
-      } else emitParty(result.party);
+      } else {
+        emitParty(result.party);
+        clearCheckLater(result.party);
+      }
       reply(cb, { ok: true });
     });
     // The leader hands the lead to another member ("Promote").
@@ -2637,6 +2702,43 @@ export function createArenaServer(
       );
       if (!result.ok) return fail(cb, result.error);
       emitParty(result.party);
+      reply(cb, { ok: true });
+    });
+    // The leader sets who can join: open, ask (the default) or invite-only.
+    socket.on("party-privacy", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const privacy = (data as { privacy?: unknown } | null)?.privacy;
+      if (!PARTY_PRIVACY.includes(privacy as PartyPrivacy))
+        return fail(cb, "Choose who can join.");
+      const result = parties.setPrivacy(account()!.id, privacy as PartyPrivacy);
+      if (!result.ok) return fail(cb, result.error);
+      emitParty(result.party);
+      reply(cb, { ok: true });
+    });
+    // A ready check: the leader asks, each member answers Ready / Not ready.
+    socket.on("party-ready-check", (_data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const result = parties.startCheck(
+        account()!.id,
+        Date.now(),
+        readyCheckMs,
+      );
+      if (!result.ok) return fail(cb, result.error);
+      emitParty(result.party);
+      watchCheck(result.party);
+      reply(cb, { ok: true });
+    });
+    socket.on("party-ready", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(20)) return fail(cb, "Too many requests.");
+      const ready = (data as { ready?: unknown } | null)?.ready;
+      if (typeof ready !== "boolean") return fail(cb, "Ready or not?");
+      const result = parties.answerCheck(account()!.id, ready, Date.now());
+      if (!result.ok) return fail(cb, result.error);
+      emitParty(result.party);
+      clearCheckLater(result.party);
       reply(cb, { ok: true });
     });
     // Ask to join a friend's party: the friend answers (Accept / Decline).
@@ -2673,6 +2775,21 @@ export function createArenaServer(
           )
         )
           return fail(cb, "You can't join this party.");
+        if (theirs && (theirs.privacy ?? "ask") === "closed")
+          return fail(cb, "That party is invite-only.");
+        // An open party: friends join at once, nobody needs to answer.
+        if (theirs && theirs.privacy === "open") {
+          const joined = parties.link(
+            theirs.members.find((m) => m.id === targetId)!,
+            memberOf(parsed.data.character),
+          );
+          if (!joined.ok) return fail(cb, joined.error);
+          if (joined.disbanded) emitParty(joined.disbanded, true);
+          else if (joined.left) emitParty(joined.left);
+          emitParty(joined.party);
+          void loadPartyAppearance(me.id, socket.data.accessToken);
+          return reply(cb, { ok: true, joined: true });
+        }
         const result = parties.ask(
           memberOf(parsed.data.character),
           targetId,
@@ -4837,6 +4954,7 @@ export function createArenaServer(
       if (supersedeTimer) clearInterval(supersedeTimer);
       timer?.stop();
       for (const check of partyAwayTimers) clearTimeout(check);
+      for (const timer of readyCheckTimers) clearTimeout(timer);
       if (plazaTimer) clearInterval(plazaTimer);
       if (accountTimer) clearInterval(accountTimer);
       if (diagnosticsTimer) clearInterval(diagnosticsTimer);

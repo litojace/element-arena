@@ -108,6 +108,14 @@
   justify-content: center;
   min-width: 11em;
 }
+/* The party (faces and size) opens the Party sheet: it reads as the bar's
+   label, not as a third button beside Rejoin and Leave. */
+:root[data-ui="poster"] .lobby-layer .lobby-party-bar .lobby-party-open {
+  min-width: 0;
+  justify-content: flex-start;
+  background: none;
+  color: var(--paper);
+}
 :root[data-ui="poster"] .lobby-layer .lobby-party-bar .lobby-rejoin {
   background: var(--ink-3);
   color: var(--paper);

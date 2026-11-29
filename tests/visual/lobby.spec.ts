@@ -2001,3 +2001,132 @@ test("Join or watch: Join is the filled main button and Close is a square", asyn
     }
   }
 });
+
+test("the Party sheet: who can join, a ready check and its answers", async ({
+  browser,
+}, info) => {
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openLobby(page);
+    const me = "11111111-1111-4111-8111-111111111111",
+      kai = "44444444-4444-4444-8444-444444444444",
+      bo = "66666666-6666-4666-8666-666666666666";
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__requests = [];
+      w.__reply = (ev: string, data: unknown) => {
+        w.__requests.push([ev, data]);
+        return { ok: true };
+      };
+    });
+    const sent = (event: string) =>
+      page.evaluate(
+        (event) =>
+          (window as any).__requests.find(([ev]: [string]) => ev === event),
+        event,
+      );
+    const fire = (leader: string, extra: Record<string, unknown> = {}) =>
+      page.evaluate(
+        ([me, kai, bo, leader, extra]) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTY8",
+            leader,
+            members: [
+              { id: me, name: "tester", character: "voltkit" },
+              { id: kai, name: "Kai", character: "tidefin" },
+              { id: bo, name: "Bo", character: "lumoth" },
+            ],
+            room: null,
+            invites: [],
+            ...(extra as object),
+          }),
+        [me, kai, bo, leader, extra] as const,
+      );
+    // Leading: the party bar opens the sheet; you choose who can join.
+    await fire(me);
+    await page.locator(".lobby-party-open").click();
+    const sheet = page.locator("#party-sheet");
+    await expect(sheet).toBeVisible();
+    await expect(page.locator("#dialog")).toContainText("Your party · 3/4");
+    await expect(
+      sheet.locator('[data-ui-party-privacy="ask"]'),
+    ).toHaveAttribute("aria-pressed", "true");
+    await settle(page);
+    await snap(page, info, "party-sheet-leader");
+    await sheet.locator('[data-ui-party-privacy="open"]').click();
+    await expect
+      .poll(() => sent("party-privacy"))
+      .toEqual(["party-privacy", { privacy: "open" }]);
+    // The server's answer redraws the open sheet.
+    await fire(me, { privacy: "open" });
+    await expect(
+      sheet.locator('[data-ui-party-privacy="open"]'),
+    ).toHaveAttribute("aria-pressed", "true");
+    await sheet.locator('[data-party-sheet="ready-check"]').click();
+    await expect.poll(() => sent("party-ready-check")).toBeTruthy();
+    // The check is on: Kai answered, Bo hasn't yet.
+    await fire(me, {
+      privacy: "open",
+      check: {
+        until: Date.now() + 20000,
+        answers: { [me]: true, [kai]: true },
+        done: false,
+      },
+    });
+    await expect(sheet).toContainText("Waiting…");
+    await expect(
+      sheet.locator('[data-party-sheet="ready-check"]'),
+    ).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+    await expect(page.locator("#lobby-slot-0 .lobby-ready")).toHaveText("✓");
+    await expect(page.locator("#lobby-slot-1 .lobby-ready")).toHaveText("…");
+    await settle(page);
+    await snap(page, info, "party-ready-seats");
+    // Bo says no: the leader hears who isn't ready.
+    await fire(me, {
+      privacy: "open",
+      check: {
+        until: Date.now() + 20000,
+        answers: { [me]: true, [kai]: true, [bo]: false },
+        done: true,
+      },
+    });
+    await expect(page.locator("#toast")).toContainText("Not ready: Bo.");
+    // A member: the leader's check asks you, with Ready and Not ready.
+    await fire(kai, {
+      check: {
+        until: Date.now() + 20000,
+        answers: { [kai]: true },
+        done: false,
+      },
+    });
+    const notice = page.locator(".room-invite-notice");
+    // A closed sheet stays closed when the party changes.
+    await expect(page.locator("#dialog")).not.toBeVisible();
+    await expect(notice).toContainText("Kai asks if you're ready to play");
+    await settle(page);
+    await snap(page, info, "party-ready-prompt");
+    await notice.locator("[data-invite-join]").click();
+    await expect
+      .poll(() => sent("party-ready"))
+      .toEqual(["party-ready", { ready: true }]);
+    await expect(notice).toBeHidden();
+    // A member sees who can join, but only the leader changes it.
+    await page.locator(".lobby-party-open").click();
+    await expect(
+      page.locator('#party-sheet [data-ui-party-privacy="closed"]'),
+    ).toBeDisabled();
+    await expect(page.locator("#party-sheet")).toContainText(
+      "The leader chooses.",
+    );
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

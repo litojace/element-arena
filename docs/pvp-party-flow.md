@@ -116,6 +116,30 @@ Stars): it is the lasting unit and rooms come and go under it.
     stayed on their friends' screens and failed on Join. They are now
     taken back (`invite-withdrawn`) and the leader's list empties.
 
+- **Who can join, and the ready check (29 Nov, the owner's go-ahead).**
+  A tap on the party bar (faces and "Party · n/4", with a ▾) opens the
+  **Party sheet**: each member with their ready state, **Who can join**,
+  **Invite** and, for the leader, **Ready check**. Leave party stays on
+  the bar (one control per job).
+  - **Who can join** (Fortnite's party privacy): **Open**, friends join
+    straight from Friends ("Open party · 2/4", Join puts them in at once);
+    **Ask first**, the default and the behaviour before, a member accepts
+    each request; **Invite only**, Friends shows no Join and a request is
+    refused ("That party is invite-only."). Only the leader changes it
+    (`party-privacy`); members see it.
+  - **Ready check** (League of Legends, Valorant): the leader asks
+    (`party-ready-check`), each member gets a **Ready check** notice with
+    a countdown and answers **Ready** / **Not ready** (`party-ready`).
+    Answers show as ✓ / ✗ / … beside each seat's name and in the sheet. It
+    ends when everyone answered, when the last one still to answer leaves,
+    or after 20 s (no answer: not ready); the leader hears "Everyone's
+    ready. Press PLAY!" or who isn't, and the ticks leave 6 s later. A
+    member reconnecting counts as not ready at once. It never starts a
+    game by itself: PLAY stays the leader's.
+  - Fixed on the way: a closed dialog kept the sheet in the page, so the
+    next party update opened it again over the Lobby; only an open sheet
+    is redrawn now.
+
 No database migration: parties stay in the server's memory. Tests:
 `tests/multiplayer/party.test.ts` (drop and return, the party's room,
 room invitation → party, Decline) and `tests/visual/lobby.spec.ts`

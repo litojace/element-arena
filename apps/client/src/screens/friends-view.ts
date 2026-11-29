@@ -137,7 +137,7 @@ export function friendStatus(f: Friend, now = serverNow()) {
       return "In the Plaza";
     default:
       return f.partySize
-        ? `In a party · ${f.partySize}/${PARTY_MAX}`
+        ? `${f.partyOpen ? "Open party" : "In a party"} · ${f.partySize}/${PARTY_MAX}`
         : "In the Lobby";
   }
 }
