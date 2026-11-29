@@ -1,9 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 // The hub's UI motion (ui/motion.ts): a screen slides in from the rail and
 // its contents arrive one after another; the Lobby's stage glides aside for

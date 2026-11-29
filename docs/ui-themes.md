@@ -71,33 +71,13 @@ map, pairs, the network, the update ask), in #754; slice 6, the title,
 sign-in and account, chat, the battle's settings and chat, the Lobby's
 quips, cover and update notes, in #756; slice 7, around a fight (Quick
 Match and fill, the loading and coach, the cover, nameplates, watching a
-room, the Storm Twins' HUD, share cards, the server waking), in #759;
-slice 8, the app around it (iOS and iPad, the domain move, memory across
-screens, the admin panel, touch aiming and targets), in #760; slice 9,
-cosmetics (fashion and costume fit, the catalogue, frames and their reach,
-level cosmetics, the shop preview, the Lobby fighter's rig), in #761;
-`frame-level-preview` with the fitting room's fix, in #762;
-`new-collections`, in #763; slice 12, the bosses and raids on the canvas,
-in #765; slice 13, the battle's core (arenas, the input clock, rigs,
-predicted casts, snapshots), in #767; and slice 14, the timing and budget specs
-(the battle and PvP profiles, the effect budget, graphics quality, UI
-motion, touch recovery, cosmetic displays, the Lobby's frame rate).
-
-Not moved, on purpose:
-
-- `glass`, `glass-readability`, `light-effects` and `ui-foundation` test
-  the look underneath itself (its glass, its blur, PLAY's endless glow),
-  which Poster doesn't have: they go with it.
-- `website` is the website, not the game.
-- `skin-thumbnails`: in Poster a Roster skin's bitmap differs from its SVG
-  by about 10 levels a pixel on the figure (1.6 in the look underneath),
-  so "the same picture" fails. Ruled out (29 Nov 2026): a shift (per
-  picture, up to one device pixel), the scale (both looks draw 283 px into
-  about 163), the background's contrast, and a fade still running. Not
-  found yet; the thresholds stay until it is.
-
-`ui-theme.spec.ts` sets its look itself and tests the pin; it moves with
-the PR that removes it.
+room, the Storm Twins' HUD, share cards, the server waking); slice 8, the
+app around it (iOS and iPad, the domain move, memory across screens, the
+admin panel, touch aiming and targets), and slice 9, cosmetics (fashion
+and costume fit, the catalogue, frames and their reach, level cosmetics,
+the shop preview, the Lobby fighter's rig), after those.
+`ui-theme.spec.ts` sets
+its look itself and tests the pin; it moves with the PR that removes it.
 
 **The budgets measure Poster** (27 Nov 2026): `battle-style-budget`,
 `match-flow-budget` and `panel-open-budget` call `playersLook(page)`

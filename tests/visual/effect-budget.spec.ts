@@ -1,10 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { CHARACTERS, type CharacterId } from "../../packages/shared/src/index";
 import { openHub, openPlayPanel, pushUntilBattle, createRoom } from "./helpers";
-import { onPlayersLook } from "./players-look";
-
-// In the look players have (players-look.ts).
-onPlayersLook();
 
 /**
  * Effect budget: no champion's skills may ask the GPU for much more than
