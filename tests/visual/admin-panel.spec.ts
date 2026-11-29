@@ -2,6 +2,10 @@ import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { exposeAccount } from "./shop-server";
 import { ISLAND, setInsets, type Insets } from "./ui-measure";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // The Admin panel (apps/client/src/admin-panel.ts): five sections in the
 // dialog's tab bar, phones held sideways first. The admin API is faked in the

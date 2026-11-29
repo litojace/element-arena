@@ -71,7 +71,9 @@ map, pairs, the network, the update ask), in #754; slice 6, the title,
 sign-in and account, chat, the battle's settings and chat, the Lobby's
 quips, cover and update notes, in #756; slice 7, around a fight (Quick
 Match and fill, the loading and coach, the cover, nameplates, watching a
-room, the Storm Twins' HUD, share cards, the server waking), next.
+room, the Storm Twins' HUD, share cards, the server waking); slice 8, the
+app around it (iOS and iPad, the domain move, memory across screens, the
+admin panel, touch aiming and targets), after it.
 `ui-theme.spec.ts` sets
 its look itself and tests the pin; it moves with the PR that removes it.
 
