@@ -3,6 +3,10 @@ import { RAID_COSMETICS } from "../../packages/shared/src/raid";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 import { REWARD_ITEMS } from "../../packages/shared/src/journey";
 import { openLobby } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // How far each portrait frame reaches beyond its portrait (ring, crest,
 // ornaments, boss stars), as a share of the portrait's width. The player

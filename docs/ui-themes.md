@@ -73,7 +73,9 @@ quips, cover and update notes, in #756; slice 7, around a fight (Quick
 Match and fill, the loading and coach, the cover, nameplates, watching a
 room, the Storm Twins' HUD, share cards, the server waking); slice 8, the
 app around it (iOS and iPad, the domain move, memory across screens, the
-admin panel, touch aiming and targets), after it.
+admin panel, touch aiming and targets), and slice 9, cosmetics (fashion
+and costume fit, the catalogue, frames and their reach, level cosmetics,
+the shop preview, the Lobby fighter's rig), after those.
 `ui-theme.spec.ts` sets
 its look itself and tests the pin; it moves with the PR that removes it.
 
