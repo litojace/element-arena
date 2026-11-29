@@ -134,7 +134,8 @@
 }
 /* The balance, bare: the coin and the number on the top bar with no ink
    pill (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option F). The
-   button keeps its 44 px box. On the Lobby (and the Shop and every screen
+   button keeps its size (34 px on a phone, where phone-fit.css's ::after
+   reaches 44 for a finger; 40 px on a desktop). On the Lobby (and the Shop and every screen
    over it) the bar stands on the element colour, always light, where gold
    or cream words fail AA (poster-contrast.spec), so the number is ink; the
    coin beside it stays gold with the ink outline and says what it is. On
