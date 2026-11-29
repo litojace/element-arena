@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby } from "./helpers";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // A phone waking up after an hour reconnects with its old token; the server
 // refuses it (or closes the connection when no fresh token comes in time),

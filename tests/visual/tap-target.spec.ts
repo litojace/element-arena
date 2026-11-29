@@ -8,6 +8,10 @@ import {
 } from "./helpers";
 import { decodePng } from "./png";
 import { RETICLE_RX, RETICLE_RY } from "../../apps/client/src/target-lock";
+import { onPlayersLook } from "./players-look";
+
+// In the look players have (players-look.ts).
+onPlayersLook();
 
 // Phones aim at the nearest enemy. To aim at another one, tap it on the
 // court (tap it again for automatic aiming). There is no target row: the
