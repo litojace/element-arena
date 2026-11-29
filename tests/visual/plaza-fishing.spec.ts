@@ -601,13 +601,17 @@ test("at a frame every 0.5 s the fight keeps to real time", async ({
   await expect.poll(() => phase(page)).toBe("wait");
   await page.evaluate(() => (window as any).__plazaBiteNow());
   await expect.poll(() => phase(page), { intervals: [50] }).toBe("bite");
-  await page.keyboard.press("e");
-  await expect.poll(() => phase(page), { intervals: [50] }).toBe("fight");
+  // Frames slow from before the hook, so the whole fight is watched: left
+  // slack, the fish swims off at about 1.9 s of its clock, and a CI runner
+  // could spend most of that between the hook and a later switch (judged
+  // on 0.72 s, 29 Nov, #769).
   await page.evaluate(() => {
     const w = window as any;
     w.__fightFrames = [];
     w.__slowFrames = true;
   });
+  await page.keyboard.press("e");
+  await expect.poll(() => phase(page), { intervals: [50] }).toBe("fight");
   // The fight's own clock (seconds since hooked) against each slow frame's
   // time, as the frame left it. Read when the test looked instead, the clock
   // was up to a frame behind plus however late CI drew that frame (failed
@@ -627,10 +631,9 @@ test("at a frame every 0.5 s the fight keeps to real time", async ({
       real += Math.min(1, frames[i].at - frames[i - 1].at);
     return real;
   };
-  // Watch until the stepped frames cover 1.5 s, or the fight is over (left
-  // slack, the fish swims off at about 1.9 s of its clock). A fixed 3 s was
-  // too short on a starved CI runner, which stepped only two frames in it
-  // (judged on 1 s and 0.88 s, 29 Nov, #769).
+  // Watch until the stepped frames cover 1.5 s, or the fight is over. A
+  // fixed 3 s was too short on a starved CI runner, which stepped only two
+  // frames in it (judged on 1 s and 0.88 s, 29 Nov, #769).
   let frames: Frame[] = [];
   await expect
     .poll(

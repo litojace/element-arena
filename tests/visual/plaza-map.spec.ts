@@ -465,24 +465,55 @@ test("on a slow device a Go walk stops where it was going", async ({
       const b = (window as any).__plazaWorld.bodyOf("local");
       return { x: b.x, y: b.y };
     });
+  // The longest frame during each walk: a CI runner can stall for seconds
+  // now and then (frames of 1.1 s at its 90th percentile and longer ones,
+  // 29 Nov, #769), and a frame longer than the one measured above carries
+  // you further, on the server too. The bound is one frame's walk at the
+  // longest frame the walk had, never less than the measured one.
+  const longestFrame = () =>
+    page.evaluate(() => {
+      const w = window as any;
+      const m = w.__walkFrame ?? 0;
+      w.__walkFrame = 0;
+      return m;
+    });
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__walkFrame = 0;
+    let last = performance.now();
+    const f = (t: number) => {
+      w.__walkFrame = Math.max(w.__walkFrame, t - last);
+      last = t;
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+  });
   for (const id of ["pond", "cafe"]) {
     const p = PLAZA_PLACES.find((x) => x.id === id)!;
     await page.click("#pz-map-btn");
+    await longestFrame();
     await page.locator(`.pz-map-list [data-place="${id}"]`).click();
     // Until the server's copy stands still (four looks in a row).
     let last = await server(),
       still = 0;
+    const trail: string[] = [];
     for (let i = 0; i < 160 && still < 4; i++) {
       await page.waitForTimeout(250);
       const b = await server();
       still = Math.hypot(b.x - last.x, b.y - last.y) < 1 ? still + 1 : 0;
       last = b;
+      if (i % 8 === 0) trail.push(`${Math.round(b.x)},${Math.round(b.y)}`);
     }
-    expect(still, id).toBe(4);
-    expect(
-      Math.hypot(last.x - p.x, last.y - p.y),
-      `${id} (page at ${Math.round(fps)} fps, slowed ${rate.toFixed(1)}x to ${Math.round(slowFps)} fps, slow frames ${Math.round(slowFrameMs)} ms, bound ${Math.round(bound)} px)`,
-    ).toBeLessThan(bound);
+    const longest = await longestFrame();
+    const walkBound = Math.max(
+      bound,
+      (PLAZA.speed * (boosted ? PLAZA.boba.speed : 1) * longest) / 1000 + 8,
+    );
+    const said = `${id} (page at ${Math.round(fps)} fps, slowed ${rate.toFixed(1)}x to ${Math.round(slowFps)} fps, slow frames ${Math.round(slowFrameMs)} ms, longest in the walk ${Math.round(longest)} ms, bound ${Math.round(walkBound)} px; the server's copy every 2 s: ${trail.join(" ")})`;
+    expect(still, said).toBe(4);
+    expect(Math.hypot(last.x - p.x, last.y - p.y), said).toBeLessThan(
+      walkBound,
+    );
   }
   expect(errors).toEqual([]);
 });
