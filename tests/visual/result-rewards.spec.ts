@@ -567,12 +567,13 @@ test("reduced motion shows the end state at once", async ({ browser }) => {
 });
 
 // Equip now (owner, 30 Nov 2026): a cosmetic the match reached, here season
-// tier 5's frame, goes straight on from the result sheet.
+// tier 5's frame, is handed over on the reward card once the sheet lands,
+// as games do; the sheet itself stays as it was.
 for (const size of [
   { width: 667, height: 375 },
   { width: 1440, height: 900 },
 ]) {
-  test(`a cosmetic the match reached has Equip now (${size.width}x${size.height})`, async ({
+  test(`a cosmetic the match reached comes on the reward card (${size.width}x${size.height})`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
@@ -592,8 +593,7 @@ for (const size of [
         window.fetch = async (input, init) => {
           const url = String(input instanceof Request ? input.url : input);
           if (url.includes("/api/raids/equip")) {
-            const q = JSON.parse(String(init?.body));
-            w.__equips.push(q);
+            w.__equips.push(JSON.parse(String(init?.body)));
             return Response.json({ ok: true });
           }
           return fetch(input, init);
@@ -601,68 +601,62 @@ for (const size of [
       });
       await finish(page, { won: true, rated: true });
       await saved(page);
-      const frame = `${SEASON_THEMES[seasonTheme("2026-11")].name} frame`;
-      const rows = page.locator(".rw-wear li");
-      await expect(rows).toHaveCount(1);
-      await expect(rows.first()).toContainText(frame);
-      const equip = rows.first().locator("[data-rw-equip]");
-      await expect(equip).toHaveText("Equip now");
-      await page.evaluate(() => {
-        for (const a of document.getAnimations())
-          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+      const theme = seasonTheme("2026-11");
+      const card = page.locator("#reward-reveal");
+      await expect(card.locator(".reveal-card")).toHaveClass(/is-flipped/, {
+        timeout: 10_000,
       });
-      // The row and its button whole, inside the sheet, a finger tall.
-      const sheet = (await page.locator(".action-overlay").boundingBox())!;
+      await expect(card.locator(".reveal-name")).toHaveText(
+        `${SEASON_THEMES[theme].name} frame`,
+      );
+      await expect(card.locator(".reveal-slot")).toHaveText("Portrait frame");
+      await expect(card.locator(".reveal-source")).toHaveText(
+        "Season tier 5 reward",
+      );
+      await expect(card.locator(".reveal-art [data-cosmetic]")).toBeVisible();
+      const equip = card.getByRole("button", { name: "Equip now" });
+      await expect(equip).toBeFocused();
+      // The card and its buttons on screen, a finger tall.
       for (const b of [
-        (await rows.first().boundingBox())!,
+        (await card.locator(".reveal-card").boundingBox())!,
         (await equip.boundingBox())!,
+        (await card.locator(".reveal-next").boundingBox())!,
       ]) {
-        expect(b.x).toBeGreaterThanOrEqual(sheet.x - 1);
-        expect(b.x + b.width).toBeLessThanOrEqual(sheet.x + sheet.width + 1);
+        expect(b.y).toBeGreaterThanOrEqual(0);
+        expect(b.y + b.height).toBeLessThanOrEqual(size.height);
       }
       expect((await equip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      expect(
-        await rows
-          .first()
-          .locator(".rw-wear-name")
-          .evaluate((e) => e.scrollWidth - e.clientWidth),
-      ).toBeLessThanOrEqual(1);
-      // Under the score, on screen without a scroll, even on a small phone.
-      const shown = (await equip.boundingBox())!;
-      expect(shown.y).toBeGreaterThanOrEqual(0);
-      expect(shown.y + shown.height).toBeLessThanOrEqual(size.height);
-      expect(
-        await equip.evaluate((b) => {
-          const r = b.getBoundingClientRect();
-          const top = document.elementFromPoint(
-            r.left + r.width / 2,
-            r.top + r.height / 2,
-          );
-          return !!top && b.contains(top);
-        }),
-        "nothing covers Equip now",
-      ).toBe(true);
-      // The frame itself is shown before it is put on, and says what it is.
-      const art = rows.first().locator(".rw-wear-art");
-      await expect(art.locator("[data-cosmetic], img").first()).toBeVisible();
-      expect((await art.boundingBox())!.width).toBeGreaterThanOrEqual(44);
-      await expect(rows.first().locator(".rw-wear-name small")).toHaveText(
-        "New Frame",
-      );
-      await snap(page, info, `rewards-equip-${size.width}x${size.height}`);
+      await snap(page, info, `rewards-card-${size.width}x${size.height}`);
       await equip.click();
-      await expect(rows.first().locator(".rw-equip")).toHaveText("Equipped");
-      await expect(rows.first().locator(".rw-equip")).toBeDisabled();
+      await expect(
+        card.getByRole("button", { name: "Equipped ✓" }),
+      ).toBeDisabled();
       expect(await page.evaluate(() => (window as any).__equips)).toEqual([
-        { slot: "frame", item: `season-${seasonTheme("2026-11")}-frame` },
+        { slot: "frame", item: `season-${theme}-frame` },
       ]);
-      // It stays Equipped when the sheet is drawn again.
+      await card.locator(".reveal-next").click();
+      await expect(card).toHaveCount(0);
+      // Once per result: the sheet drawn again doesn't bring it back.
       await page.evaluate(() => (window as any).__push());
-      await expect(rows.first().locator(".rw-equip")).toHaveText("Equipped");
-      await snap(page, info, `rewards-equipped-${size.width}x${size.height}`);
+      await page.waitForTimeout(2500);
+      await expect(card).toHaveCount(0);
+      await expect(page.locator(".action-overlay h2")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
     }
   });
 }
+
+test("a match that reached no cosmetic shows no reward card", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await prepare(page);
+  const errors = await openHub(page);
+  await finish(page, { won: true, rated: true });
+  await saved(page);
+  await page.waitForTimeout(2500);
+  await expect(page.locator("#reward-reveal")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});

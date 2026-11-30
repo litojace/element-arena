@@ -1287,36 +1287,6 @@
 :root[data-ui="poster"] #arena-overlay#arena-overlay .rw-levelup span + span {
   color: var(--tx-new);
 }
-/* A cosmetic the match reached (Equip now): an ink strip like the level
-   line's, its sparkle and "New" in the violet of what is new. */
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-wear li {
-  background: var(--ink);
-  color: var(--paper);
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-wear-name small {
-  color: var(--tx-new);
-}
-:root[data-ui="poster"] #arena-overlay#arena-overlay .rw-wear-art {
-  border: 2px solid var(--tx-new);
-  background: var(--ink-2);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay
-  .rw-wear
-  .rw-equip.is-worn:disabled {
-  /* Done, not unavailable: green words on the strip, no greyed block. */
-  opacity: 1;
-  border-color: transparent;
-  background: transparent;
-  box-shadow: none;
-  color: var(--tx-ok);
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay
-  .rw-wear
-  .rw-equip.is-worn:disabled::before {
-  display: none;
-}
 /* The XP a match gave, and its season XP, in the time-and-XP blue. */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay

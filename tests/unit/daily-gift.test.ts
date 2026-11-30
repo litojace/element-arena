@@ -13,6 +13,7 @@ import {
   dayAfter,
   giftLabel,
   giftMarkup,
+  giftReveal,
   tomorrowGift,
 } from "../../apps/client/src/daily-gift";
 import { rewardsMarkup } from "../../apps/client/src/result-rewards";
@@ -154,32 +155,15 @@ describe("the dialog's words", () => {
     expect(html).toContain("Day 7: Firefly aura, taken");
     expect(html).toContain("Tomorrow: 50 coins");
   });
-  it("a cosmetic just taken offers Equip now, when it can be worn", () => {
-    const aura = { coins: 0, xp: 0, item: "firefly-aura" };
-    const taken = state({ day: 7, claimed: true, weeks: 1, ownsItem: true });
-    const html = giftMarkup(taken, aura, true);
-    expect(html).toContain("data-gift-wear");
-    expect(html).toContain("Equip now");
-    expect(html.match(/<button/g)).toHaveLength(2);
-    // Its picture, when there is one, comes with it.
-    expect(giftMarkup(taken, aura, true, "<svg></svg>")).toContain(
-      '<span class="gift-prize" aria-hidden="true"><svg></svg></span>',
-    );
-    expect(html).not.toContain("gift-prize");
-    // No way to wear it, coins, or the calendar looked at later: Got it alone.
-    expect(giftMarkup(taken, aura)).not.toContain("data-gift-wear");
-    expect(
-      giftMarkup(
-        state({ day: 3, claimed: true }),
-        {
-          coins: 75,
-          xp: 0,
-          item: null,
-        },
-        true,
-      ),
-    ).not.toContain("data-gift-wear");
-    expect(giftMarkup(taken, undefined, true)).not.toContain("data-gift-wear");
+  it("a cosmetic just taken goes to the reward card; coins and XP don't", () => {
+    expect(giftReveal("firefly-aura", 7)).toEqual({
+      id: "firefly-aura",
+      slot: LOOK_ITEM_BY_ID["firefly-aura"].slot,
+      name: "Firefly aura",
+      source: "Daily gift · Day 7",
+    });
+    expect(giftReveal(null, 3)).toBeUndefined();
+    expect(giftReveal("no-such-item", 7)).toBeUndefined();
   });
 });
 

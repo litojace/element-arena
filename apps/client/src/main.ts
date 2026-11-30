@@ -390,11 +390,8 @@ import {
   type BotLevelId,
 } from "./bot-ladder";
 import { createCoach } from "./battle-coach";
-import {
-  JOURNEY_ITEM_BY_ID,
-  playerLevel,
-} from "../../../packages/shared/src/journey";
-import { itemPicture } from "./shop-ui";
+import { playerLevel } from "../../../packages/shared/src/journey";
+import { xpAward } from "./adventure-ui";
 import { openRoster, type RosterScreen } from "./screens/roster";
 import type { RosterData } from "./screens/roster-view";
 import { showRewardReveal, takeNewRewards } from "./reward-reveal";
@@ -448,6 +445,7 @@ import {
   fighterHop,
   rewardsMarkup,
   syncRewardMotion,
+  wonReveal,
 } from "./result-rewards";
 import { fighterPortrait } from "./fighter-art";
 import { avatar } from "./ui/components";
@@ -3536,8 +3534,11 @@ function showGift(claimNow = false) {
     state: gift.state,
     claimNow: claimNow && !gift.state.claimed,
     // Equip now on a cosmetic just taken (the shared appearance route).
-    wear: (slot, item) => accountsUI.wearLook(slot, item),
-    picture: (item) => itemPicture(item, selected, `gift-${item}`),
+    // Day 7's cosmetic: the reward card, with Equip now (reward-reveal.ts).
+    reveal: (item) =>
+      showRewardReveal([item], selected, document.body, (r) =>
+        accountsUI.wearLook(r.slot as RaidSlot, r.id),
+      ),
     claim: async () => {
       try {
         const claim = dailyGiftClaimSchema.parse(
@@ -4366,22 +4367,30 @@ let coinsAtStart: { key: string; balance: number } | undefined;
 let resultSerial = 0;
 let resultShowing = false;
 /**
- * Equip now on the result sheet (result-rewards.ts): the cosmetics this
- * result has put on and is putting on. The sheet is drawn again and again,
- * so the buttons' state lives here, for one result at a time.
+ * Cosmetics a result reached (a level milestone, a season tier's piece)
+ * are handed over on the reward reveal, once per result (result-rewards.ts
+ * wonReveal, reward-reveal.ts): the key of the result already shown.
  */
-const resultWear = {
-  key: "",
-  worn: new Set<string>(),
-  busy: new Set<string>(),
-};
-function resultWearFor(key: string) {
-  if (resultWear.key !== key) {
-    resultWear.key = key;
-    resultWear.worn.clear();
-    resultWear.busy.clear();
-  }
-  return resultWear;
+let revealedFor = "";
+function revealWon(champion: CharacterId) {
+  if (!state?.matchId || state.arcade || !accountsUI.account) return;
+  const key = `${state.code}:${resultSerial}`;
+  if (revealedFor === key) return;
+  const journey = accountsUI.economy?.journey;
+  const award = xpAward(journey, `match:${state.matchId}`);
+  // The XP isn't saved yet: a later drawing of the sheet tries again.
+  if (!journey || !award) return;
+  revealedFor = key;
+  const items = wonReveal(journey, award);
+  // Let the result sheet land first, as after a raid clear.
+  if (items.length)
+    setTimeout(
+      () =>
+        void showRewardReveal(items, champion, document.body, (r) =>
+          accountsUI.wearLook(r.slot as RaidSlot, r.id),
+        ),
+      1800,
+    );
 }
 function markMatchStart() {
   if (!state || !myId) return;
@@ -5091,12 +5100,6 @@ function renderBattle() {
               : undefined,
           coins: matchCoins(),
           gift: giftNote(),
-          wear: accountsUI.account
-            ? {
-                ...resultWearFor(`${state.code}:${resultSerial}`),
-                champion: me.character,
-              }
-            : undefined,
         }) +
         recapMarkup(state, myId) +
         recordsMarkup(record, friendIds, {
@@ -5167,6 +5170,7 @@ function renderBattle() {
     // as the XP, the rank and a rematch's "ready" arrive).
     if (redrawn && finished)
       syncRewardMotion(overlay, `${state.code}:${resultSerial}`);
+    if (finished) revealWon(me.character);
     fillLiveSeconds(
       overlay,
       state.phase === "paused" ? state.pauseRemaining : state.remaining,
@@ -5197,31 +5201,6 @@ function renderBattle() {
           await leave();
           void lobbyPlay(`bot-${level}` as LobbyMode);
         };
-      // Equip now on a cosmetic the match reached (the appearance route).
-      document
-        .querySelectorAll<HTMLButtonElement>("[data-rw-equip]")
-        .forEach((b) => {
-          b.onclick = async () => {
-            const id = b.dataset.rwEquip!;
-            const slot = JOURNEY_ITEM_BY_ID[id]?.slot;
-            const wear = resultWear;
-            if (!slot || wear.busy.has(id)) return;
-            wear.busy.add(id);
-            if (state?.phase === "finished") renderBattle();
-            try {
-              await accountsUI.wearLook(slot, id);
-              wear.worn.add(id);
-            } catch {
-              toast(
-                "Couldn't equip it right now. Try again, or use the Wardrobe.",
-                "error",
-              );
-            } finally {
-              wear.busy.delete(id);
-              if (state?.phase === "finished") renderBattle();
-            }
-          };
-        });
       document
         .querySelectorAll<HTMLButtonElement>("[data-add-friend]")
         .forEach((b) => {

@@ -100,11 +100,17 @@ for (const size of [
     await expect(page.locator(".reveal-name")).toHaveText(
       "Mountainborn entrance",
     );
-    // The buttons fit on a short landscape phone too.
+    // The buttons fit on a short landscape phone too, one size side by side
+    // and a finger tall.
+    const pair = [];
     for (const b of [wear, page.locator(".reveal-next")]) {
       const r = (await b.boundingBox())!;
       expect(r.y + r.height).toBeLessThanOrEqual(size.height);
+      expect(r.height).toBeGreaterThanOrEqual(44);
+      pair.push(r);
     }
+    expect(Math.abs(pair[0].width - pair[1].width)).toBeLessThan(1.5);
+    expect(Math.abs(pair[0].y - pair[1].y)).toBeLessThan(1);
     await page.waitForTimeout(1300);
     await snap(page, info, `reward-wear-${size.width}`);
     // A failure says so and lets you try again.

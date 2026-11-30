@@ -4,6 +4,7 @@ import {
   RAID_REWARDS,
   type RaidProgress,
   type RaidReward,
+  type RaidSlot,
 } from "../../../packages/shared/src/raid";
 import { itemPicture } from "./shop-ui";
 import { tierChip } from "./tier-chip";
@@ -72,26 +73,59 @@ const escape = (s: string) =>
       ]!,
   );
 
-export function rewardCard(r: RaidReward, champion: CharacterId) {
+/**
+ * Anything the reveal can show: a raid reward, or a cosmetic won another
+ * way (the daily gift's day 7, a level milestone, a season tier), with where
+ * it came from in words and its colour.
+ */
+export interface RevealItem {
+  id: string;
+  slot: RaidSlot | "title";
+  name: string;
+  /** Where it came from: "Cragmuff · Clear 3 times", "Level 10 reward". */
+  source: string;
+  color?: string;
+}
+/** A raid reward as the reveal shows it: its boss and its goal. */
+export function raidRevealItem(r: RaidReward): RevealItem {
   const boss = r.boss ? RAID_BOSSES[r.boss] : undefined;
+  return {
+    id: r.id,
+    slot: r.slot,
+    name: r.name,
+    source: `${boss ? boss.name : "Boss raids"} · ${r.goal}`,
+    color: boss?.color,
+  };
+}
+const asReveal = (r: RaidReward | RevealItem): RevealItem =>
+  "rule" in r ? raidRevealItem(r) : r;
+
+export function rewardCard(
+  item: RaidReward | RevealItem,
+  champion: CharacterId,
+) {
+  const r = asReveal(item);
   const art =
     r.slot === "title"
       ? `<span class="reveal-title-art">${escape(r.name)}</span>`
       : itemPicture(r.id, champion, `reveal-${r.id}`);
-  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${boss?.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${SLOT_LABEL[r.slot] ?? r.slot}</span>${r.slot === "title" ? "" : tierChip(r.id)}<span class="reveal-art">${art}</span><b class="reveal-name">${escape(r.name)}</b><small class="reveal-source">${boss ? escape(boss.name) : "Boss raids"} · ${escape(r.goal)}</small></div></div>`;
+  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${SLOT_LABEL[r.slot] ?? r.slot}</span>${r.slot === "title" ? "" : tierChip(r.id)}<span class="reveal-art">${art}</span><b class="reveal-name">${escape(r.name)}</b><small class="reveal-source">${escape(r.source)}</small></div></div>`;
 }
 
 /**
- * Show the new rewards one card at a time. Resolves when dismissed. With
- * `wear`, an appearance reward offers "Equip now" (titles are worn from
- * the profile).
+ * Show the new rewards one card at a time, the way games hand over what you
+ * won: the item big, what it is and where it came from, then Equip now
+ * beside Later. Resolves when dismissed. With `wear`, an appearance reward
+ * offers Equip now (titles are worn from the profile). Raid rewards, and any
+ * other cosmetic (RevealItem), use the same card.
  */
 export function showRewardReveal(
-  rewards: RaidReward[],
+  items: (RaidReward | RevealItem)[],
   champion: CharacterId,
   host: HTMLElement = document.body,
-  wear?: (reward: RaidReward) => Promise<void>,
+  wear?: (reward: RevealItem) => Promise<void>,
 ) {
+  const rewards = items.map(asReveal);
   if (!rewards.length) return Promise.resolve();
   document.getElementById("reward-reveal")?.remove();
   const root = document.createElement("div");

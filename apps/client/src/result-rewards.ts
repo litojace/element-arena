@@ -36,9 +36,8 @@ import {
   type Rating,
 } from "../../../packages/shared/src/accounts";
 import { esc } from "./ui/components";
-import { iconLabel, menuIcon, type IconName } from "./menu-icons";
-import { itemPicture } from "./shop-ui";
-import type { CharacterId } from "@arena/shared";
+import { menuIcon, type IconName } from "./menu-icons";
+import type { RevealItem } from "./reward-reveal";
 import { unlocksBetween } from "./feature-unlocks";
 import { xpAward, type XpAward } from "./adventure-ui";
 import "./result-rewards.css";
@@ -61,17 +60,6 @@ export interface RewardFacts {
   still?: boolean;
   /** The daily gift, in a line: tomorrow's, or today's still waiting. */
   gift?: string;
-  /**
-   * Equip now for each cosmetic the match reached (a level milestone, a
-   * season tier's piece): what is already on, and what is being put on.
-   * Absent (no account to wear it): the sheet only names them.
-   */
-  wear?: {
-    worn: ReadonlySet<string>;
-    busy: ReadonlySet<string>;
-    /** The fighter you played: the pictures show the item on it. */
-    champion: CharacterId;
-  };
 }
 
 const num = (n: number) => n.toLocaleString("en-US");
@@ -324,31 +312,36 @@ export function wonItems(j: Journey, a: XpAward): string[] {
   }
   return [...level, ...season].filter((id) => JOURNEY_ITEM_BY_ID[id]);
 }
-/** What a slot's piece is called, over its name. */
-const SLOT_WORD: Record<string, string> = {
-  skin: "Colors",
-  frame: "Frame",
-  aura: "Aura",
-  entrance: "Entrance",
-  victory: "Victory pose",
-};
 /**
- * A row per cosmetic reached: its picture on your fighter, what it is and
- * its name, and Equip now (or Equipped): seen before it is put on. It
- * leads the rewards, under the score, so a phone shows it without a scroll.
+ * The cosmetics this award reached, as the reward reveal shows them (the
+ * same card as a raid reward's, with Equip now): where each came from, in
+ * its own colour.
  */
-export function wearMarkup(items: string[], wear: RewardFacts["wear"]) {
-  if (!items.length || !wear) return "";
-  const row = (id: string) => {
-    const name = esc(JOURNEY_ITEM_BY_ID[id].name);
-    const busy = wear.busy.has(id);
-    const action = wear.worn.has(id)
-      ? `<button type="button" class="secondary btn-secondary rw-equip is-worn" disabled>${iconLabel("check", "Equipped")}</button>`
-      : `<button type="button" class="secondary btn-secondary rw-equip" data-rw-equip="${esc(id)}"${busy ? " disabled" : ""} aria-label="Equip ${name}">${iconLabel("wardrobe", busy ? "Equipping…" : "Equip now")}</button>`;
-    const kind = SLOT_WORD[JOURNEY_ITEM_BY_ID[id].slot] ?? "Cosmetic";
-    return `<li><span class="rw-wear-art" aria-hidden="true">${itemPicture(id, wear.champion, `rw-${id}`)}</span><span class="rw-wear-name"><small>New ${esc(kind)}</small>${name}</span>${action}</li>`;
-  };
-  return `<ul class="rw-wear" data-rw="wear" aria-label="New cosmetics">${items.map(row).join("")}</ul>`;
+export function wonReveal(j: Journey, a: XpAward): RevealItem[] {
+  const levels = new Map<string, number>(
+    LEVEL_MILESTONES.filter((m) => m.item).map((m) => [m.item!, m.level]),
+  );
+  const rules = seasonRules(j.season);
+  return wonItems(j, a).map((id) => {
+    const item = JOURNEY_ITEM_BY_ID[id];
+    const level = levels.get(id);
+    const tier =
+      level === undefined
+        ? rules.itemTiers.find(
+            (t) => seasonReward(t, j.season.id, rules).item === id,
+          )
+        : undefined;
+    return {
+      id,
+      slot: item.slot,
+      name: item.name,
+      source:
+        level !== undefined
+          ? `Level ${level} reward`
+          : `Season tier ${tier} reward`,
+      color: item.color,
+    };
+  });
 }
 
 /** Confetti: a fixed scatter (the same every time: markup must not change). */
@@ -376,7 +369,7 @@ export function rewardsMarkup(f: RewardFacts) {
   const pending = a
     ? ""
     : `<p class="rw-pending" role="status">${f.status === "saved" && !f.eligible ? "No XP earned · finish at least 20 seconds of active play to qualify." : f.status === "unavailable" ? "XP could not be saved. Check your connection and database update." : "Updating your XP…"}</p>`;
-  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="What this match earned">${a ? wearMarkup(wonItems(f.journey, a), f.wear) : ""}${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
+  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="What this match earned">${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
 }
 
 /**

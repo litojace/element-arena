@@ -10,7 +10,7 @@ import {
   rewardsMarkup,
   seasonTile,
   syncRewardMotion,
-  wearMarkup,
+  wonReveal,
   wonItems,
   xpBreakdown,
   xpTile,
@@ -430,38 +430,18 @@ describe("Equip now on what the match reached", () => {
     // A title milestone (level 5) and a tier with no piece: nothing to wear.
     expect(wonItems(journey(0, [], 900), award(4, 5))).toEqual([]);
   });
-  it("a row each, Equip now or Equipped, and none without an account", () => {
-    const busy = new Set<string>();
-    const html = wearMarkup(["wayfarer-frame"], {
-      worn: new Set(),
-      busy,
-      champion: "voltkit",
+  it("hands each over on the reward card, saying where it came from", () => {
+    const items = wonReveal(journey(0, [], 4100), award(9, 10));
+    expect(items.map((i) => i.source)).toEqual([
+      "Level 10 reward",
+      "Season tier 5 reward",
+    ]);
+    expect(items[0]).toMatchObject({
+      id: "wayfarer-frame",
+      slot: "frame",
+      name: "Wayfarer frame",
     });
-    expect(html).toContain('data-rw-equip="wayfarer-frame"');
-    expect(html).toContain("Equip now");
-    // Its picture and what it is come before the button.
-    expect(html).toContain("rw-wear-art");
-    expect(html).toContain("New Frame");
-    expect(html.indexOf("rw-wear-art")).toBeLessThan(
-      html.indexOf("Equip now"),
-    );
-    expect(
-      wearMarkup(["wayfarer-frame"], {
-        worn: new Set(["wayfarer-frame"]),
-        busy,
-        champion: "voltkit",
-      }),
-    ).toContain("Equipped");
-    expect(
-      wearMarkup(["wayfarer-frame"], {
-        worn: new Set(),
-        busy: new Set(["wayfarer-frame"]),
-        champion: "voltkit",
-      }),
-    ).toContain("Equipping…");
-    expect(wearMarkup(["wayfarer-frame"], undefined)).toBe("");
-    expect(wearMarkup([], { worn: new Set(), busy, champion: "voltkit" })).toBe(
-      "",
-    );
+    expect(items[1].slot).toBe("frame");
+    expect(items.every((i) => i.color)).toBe(true);
   });
 });
