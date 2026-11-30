@@ -1,0 +1,362 @@
+/* Poster on the daily gift (daily-gift.ts; daily-gift.css lays it out).
+   The dialog was ink and grey with one gold edge on today's tile (owner,
+   30 Nov: "more colour and motion"). Now:
+   - Each gift has its colour, the one the game already gives it: coins
+     gold (--tx-coin), XP blue (--tx-time), a cosmetic violet (--tx-new).
+     A tile carries it on a 3 px top edge, a wash behind its icon, the icon
+     and the amount.
+   - Today's tile, waiting, is filled gold with a hard red offset shadow;
+     its icon bobs, a shine crosses it and its glow breathes.
+   - Day 7's cosmetic twinkles and its violet glow pulses.
+   - Taken days fade and show a green tick.
+   - The dialog wears a gold and red stripe across its top; the row comes
+     in one tile after another; Claim's button shines.
+   - Taking it: today's tile pops and flashes, twelve bits of confetti in
+     the three gift colours fly out, the title springs in, in gold.
+   Under Reduce motion nothing moves and the confetti isn't drawn; the
+   colours stay. Nothing here reads layout, and no :has(). */
+:root[data-ui="poster"] .gift-modal {
+  position: relative;
+}
+:root[data-ui="poster"] .gift-modal::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--gold) 0 10px,
+    var(--hot-fill) 10px 20px
+  );
+  background-size: 28.28px 6px;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .gift-modal .ui-kicker {
+  color: var(--gold);
+}
+:root[data-ui="poster"] .gift-modal.is-claimed .ui-title {
+  color: var(--gold);
+  text-shadow: 2px 2px 0 var(--hot-fill);
+}
+:root[data-ui="poster"] .gift-modal.is-claimed .gift-sub {
+  color: var(--tx-time);
+}
+
+/* ── the days ── */
+:root[data-ui="poster"] .gift-day {
+  --gc: var(--tx-coin);
+  position: relative;
+  border: 0;
+  border-top: 3px solid var(--gc);
+  background:
+    radial-gradient(
+      circle at 50% 46%,
+      color-mix(in srgb, var(--gc) 24%, transparent),
+      transparent 62%
+    ),
+    var(--ink-1);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gc) 30%, transparent);
+}
+:root[data-ui="poster"] .gift-day.is-xp {
+  --gc: var(--tx-time);
+}
+:root[data-ui="poster"] .gift-day.is-item {
+  --gc: var(--tx-new);
+}
+:root[data-ui="poster"] .gift-day small {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] :is(.gift-day-art, .gift-day b) {
+  color: var(--gc);
+}
+:root[data-ui="poster"] .gift-day.is-taken {
+  opacity: 0.55;
+}
+/* The icon takes its tile's colour (menu icons default to --accent). */
+:root[data-ui="poster"] .gift-day-art svg {
+  color: inherit;
+  opacity: 1;
+}
+:root[data-ui="poster"] .gift-day.is-taken .gift-day-art {
+  color: var(--tx-ok);
+}
+/* Today, waiting: gold, red-shadowed, alive. */
+:root[data-ui="poster"] .gift-day.is-today:not(.is-taken) {
+  overflow: hidden;
+  border-top-color: var(--paper);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--gold) 92%, white),
+    var(--gold)
+  );
+  box-shadow: 3px 3px 0 var(--hot-fill);
+  animation: gift-breathe 1.8s ease-in-out infinite;
+}
+:root[data-ui="poster"]
+  .gift-day.is-today:not(.is-taken)
+  :is(small, b, .gift-day-art) {
+  color: var(--ink);
+}
+:root[data-ui="poster"] .gift-day.is-today:not(.is-taken) .gift-day-art {
+  animation: gift-bob 1.2s ease-in-out infinite;
+}
+:root[data-ui="poster"] .gift-day.is-today:not(.is-taken)::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 40%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.75),
+    transparent
+  );
+  transform: skewX(-18deg);
+  animation: gift-shine 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+/* Today, just taken: bright, its tick green on a green wash. */
+:root[data-ui="poster"] .gift-day.is-today.is-taken {
+  opacity: 1;
+  --gc: var(--tx-ok);
+  box-shadow:
+    inset 0 0 0 1px var(--tx-ok),
+    0 0 14px color-mix(in srgb, var(--tx-ok) 45%, transparent);
+}
+/* The week's cosmetic, still to come: it twinkles. */
+:root[data-ui="poster"] .gift-day.is-item:not(.is-taken) {
+  animation: gift-violet 2.2s ease-in-out infinite;
+}
+:root[data-ui="poster"] .gift-day.is-item:not(.is-taken) .gift-day-art {
+  animation: gift-twinkle 1.6s ease-in-out infinite;
+}
+
+/* The row comes in, one tile after another. */
+:root[data-ui="poster"] .gift-modal:not(.is-claimed) .gift-day {
+  animation-name: gift-in;
+  animation-duration: 0.36s;
+  animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  animation-delay: calc(var(--i, 0) * 45ms + 80ms);
+  animation-fill-mode: both;
+  animation-iteration-count: 1;
+}
+:root[data-ui="poster"] .gift-modal:not(.is-claimed) .gift-day.is-today {
+  animation:
+    gift-in 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.3)
+      calc(var(--i, 0) * 45ms + 80ms) both,
+    gift-breathe 1.8s ease-in-out 0.8s infinite;
+}
+:root[data-ui="poster"]
+  .gift-modal:not(.is-claimed)
+  .gift-day.is-item:not(.is-taken) {
+  animation:
+    gift-in 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.3)
+      calc(var(--i, 0) * 45ms + 80ms) both,
+    gift-violet 2.2s ease-in-out 0.8s infinite;
+}
+
+/* Claim's button: a shine across it now and then. */
+:root[data-ui="poster"] .gift-modal [data-gift-claim] {
+  position: relative;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .gift-modal [data-gift-claim]::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -50%;
+  width: 34%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+  transform: skewX(-18deg);
+  animation: gift-shine 2.6s ease-in-out 1.3s infinite;
+  pointer-events: none;
+}
+
+/* ── taking it ── */
+:root[data-ui="poster"] .gift-day.is-fresh {
+  overflow: visible;
+  z-index: 1;
+  animation: gift-take 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+:root[data-ui="poster"] .gift-day.is-fresh .gift-day-art {
+  animation: gift-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6) 0.1s both;
+}
+:root[data-ui="poster"] .gift-modal.is-claimed .ui-title {
+  animation: gift-title 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+:root[data-ui="poster"] .gift-burst {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .gift-burst i {
+  position: absolute;
+  left: -3px;
+  top: -5px;
+  width: 6px;
+  height: 10px;
+  background: var(--tx-coin);
+  opacity: 0;
+  animation: gift-confetti 0.8s cubic-bezier(0.15, 0.7, 0.4, 1) 0.08s both;
+}
+:root[data-ui="poster"] .gift-burst i:nth-child(3n + 2) {
+  background: var(--tx-time);
+}
+:root[data-ui="poster"] .gift-burst i:nth-child(3n) {
+  background: var(--hot);
+  width: 8px;
+  height: 8px;
+}
+
+@keyframes gift-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gift-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  25% {
+    transform: translateY(-3px) rotate(-8deg);
+  }
+  50% {
+    transform: translateY(0) rotate(0);
+  }
+  75% {
+    transform: translateY(-3px) rotate(8deg);
+  }
+}
+@keyframes gift-breathe {
+  0%,
+  100% {
+    box-shadow:
+      3px 3px 0 var(--hot-fill),
+      0 0 0 0 color-mix(in srgb, var(--gold) 0%, transparent);
+  }
+  50% {
+    box-shadow:
+      3px 3px 0 var(--hot-fill),
+      0 0 16px 2px color-mix(in srgb, var(--gold) 60%, transparent);
+  }
+}
+@keyframes gift-violet {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 1px
+      color-mix(in srgb, var(--tx-new) 30%, transparent);
+  }
+  50% {
+    box-shadow:
+      inset 0 0 0 1px var(--tx-new),
+      0 0 14px color-mix(in srgb, var(--tx-new) 55%, transparent);
+  }
+}
+@keyframes gift-twinkle {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+    filter: brightness(1);
+  }
+  50% {
+    transform: scale(1.18) rotate(45deg);
+    filter: brightness(1.5);
+  }
+}
+@keyframes gift-shine {
+  0%,
+  55% {
+    left: -60%;
+  }
+  100% {
+    left: 130%;
+  }
+}
+@keyframes gift-take {
+  0% {
+    transform: scale(1);
+    background-color: var(--paper);
+  }
+  35% {
+    transform: scale(1.14);
+    filter: brightness(1.6);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes gift-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gift-title {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes gift-confetti {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(0) rotate(0);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-58px) rotate(260deg);
+  }
+}
+
+/* Reduce motion (Settings): the colours stay, nothing moves. Weighed to
+   beat every animated rule above (the heaviest, day 7 coming in, is five
+   classes deep). */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .gift-scrim
+  .gift-modal
+  :is(.gift-day, .gift-day-art).gift-day-art.gift-day-art,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .gift-scrim
+  .gift-modal
+  .gift-day.gift-day.gift-day,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .gift-scrim
+  .gift-modal.gift-modal
+  .ui-title {
+  animation: none;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .gift-burst,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .gift-scrim
+  .gift-day.gift-day::after,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .gift-scrim
+  .gift-modal
+  [data-gift-claim]::after {
+  display: none;
+}
