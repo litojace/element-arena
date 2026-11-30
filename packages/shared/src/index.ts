@@ -1267,7 +1267,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     description:
       "A sleepy boulder tortoise who moves the ground itself: raises stone pillars, shakes the court and wakes as a walking mountain.",
     color: 0xc79a5b,
-    health: 196,
+    health: 186,
     speed: 222,
     basic: basic(
       "boulder-swipe",

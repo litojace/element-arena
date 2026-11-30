@@ -20,6 +20,13 @@ const DUST = 0xc4a678;
 const DARK = 0x6b5640;
 const ROCK = [0x8a7a66, 0x6e604f, 0xa8977d];
 const LEAF = 0x9be07a;
+/** Bedrock Pillar: the court's block stone, and its warning crack. */
+const STONE_TOP = 0xece8dc;
+const STONE_FACE = 0xd3ccb8;
+const STONE_LINE = 0xa39b86;
+const STONE_EDGE = 0x6f6857;
+const MOSS = 0x7fb052;
+const WARN = 0xffc857;
 
 /** Dust puffs that roll outward and settle. */
 const dust = (
@@ -249,19 +256,31 @@ function bedrockPillar(g: G, z: Zone, progress: number, now: number) {
     life = delay + (z.ability.duration || 4),
     since = progress * life - delay;
   if (since < 0) {
-    // The crack it rises from: the square it will stand on, splitting and
-    // brightening as the moment comes (step off it).
-    const k = 1 + since / Math.max(delay, 0.01);
-    g.fillStyle(DARK, 0.18 + 0.22 * k).fillRect(x - s, y - s, s * 2, s * 2);
-    g.lineStyle(3, SAND, 0.5 + 0.5 * k).strokeRect(x - s, y - s, s * 2, s * 2);
-    for (let i = 0; i < 4; i++) {
-      const ang = (i * TAU) / 4 + 0.6 + hash(z.id + i) * 0.5,
-        len = s * (0.5 + 0.9 * k);
-      g.lineStyle(2.5, DARK, 0.8).lineBetween(
+    // The crack it rises from: the square it will stand on, outlined in a
+    // warning amber that brightens and splits as the moment comes.
+    const k = 1 + since / Math.max(delay, 0.01),
+      pulse = 0.75 + 0.25 * Math.sin(now / 60);
+    g.fillStyle(0x2e2418, 0.35 + 0.25 * k).fillRect(x - s, y - s, s * 2, s * 2);
+    g.lineStyle(4, WARN, (0.7 + 0.3 * k) * pulse).strokeRect(
+      x - s,
+      y - s,
+      s * 2,
+      s * 2,
+    );
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * TAU) / 5 + 0.4 + hash(z.id + i) * 0.5,
+        len = Math.min(s * 1.25, s * (0.45 + 0.9 * k));
+      g.lineStyle(3, 0x1f170e, 0.9).lineBetween(
         x,
         y,
-        x + Math.cos(ang) * Math.min(len, s * 1.3),
-        y + Math.sin(ang) * Math.min(len, s * 1.3),
+        x + Math.cos(ang) * len,
+        y + Math.sin(ang) * len,
+      );
+      g.lineStyle(1.5, WARN, 0.8 * k).lineBetween(
+        x,
+        y,
+        x + Math.cos(ang) * len * 0.8,
+        y + Math.sin(ang) * len * 0.8,
       );
     }
     return;
@@ -278,7 +297,7 @@ function bedrockPillar(g: G, z: Zone, progress: number, now: number) {
       y,
       r: s * 1.7,
       color: DARK,
-      life: (z.ability.duration || 4) + 1,
+      life: life + 1,
     });
     fx.shake(140, 0.005);
   });
@@ -286,36 +305,49 @@ function bedrockPillar(g: G, z: Zone, progress: number, now: number) {
     fx.trail(`bc${z.id}`, 999, () =>
       rocks(fx, x, y - tall / 2, 10, [60, 200], [80, 220], { size: [3, 6] }),
     );
-  // Its footprint: the top face is the square the server blocks, lifted.
+  // Cut from the court's own stone (its blocks: pale, brick-coursed, mossy
+  // on top), on the solid layer (the floor's tint stays off it). Its top
+  // face is the square the server blocks, lifted.
   const top = y - s - tall,
     depth = s * 2,
     face = Math.max(tall, 6);
-  g.fillStyle(0x000000, 0.28).fillEllipse(x + 4, y + s * 0.7, s * 2.5, s);
-  // Front face (darker), then the top (lit), then edges and cracks.
-  g.fillStyle(ROCK[1], 1).fillRect(x - s, top + depth, s * 2, face);
-  g.fillStyle(ROCK[0], 1).fillRect(x - s, top + depth, s * 0.55, face);
-  g.fillStyle(ROCK[2], 1).fillRect(x - s, top, s * 2, depth);
-  g.lineStyle(3, DARK, 0.9).strokeRect(x - s, top, s * 2, depth + face);
-  g.lineStyle(2, DARK, 0.6).lineBetween(x - s, top + depth, x + s, top + depth);
-  // Cracks on the front and moss on the top edge.
-  for (let i = 0; i < 3; i++) {
-    const cx = x - s * 0.6 + i * s * 0.6 + (hash(z.id + i) - 0.5) * 8;
-    g.lineStyle(2, DARK, 0.5).lineBetween(
-      cx,
-      top + depth + 4,
-      cx + (hash(i * 7 + z.id) - 0.5) * 14,
-      top + depth + face * 0.7,
-    );
+  fx.solid
+    .fillStyle(0x000000, 0.25)
+    .fillEllipse(x + 4, y + s * 0.75, s * 2.5, s);
+  fx.solid.fillStyle(STONE_FACE, 1).fillRect(x - s, top + depth, s * 2, face);
+  for (let row = 1; row * 14 < face; row++) {
+    const ry = top + depth + row * 14;
+    fx.solid.lineStyle(1.5, STONE_LINE, 0.8).lineBetween(x - s, ry, x + s, ry);
+    for (let c = 0; c < 3; c++) {
+      const cx = x - s + ((c + (row % 2 ? 0.5 : 0)) * s * 2) / 3;
+      if (cx > x - s && cx < x + s) fx.solid.lineBetween(cx, ry - 14, cx, ry);
+    }
   }
-  for (let i = 0; i < 5; i++) {
-    const mx = x - s + (i + 0.5) * ((s * 2) / 5);
-    g.fillStyle(LEAF, 0.9).fillEllipse(
-      mx,
-      top + 3 + Math.sin(now / 900 + i) * 0.6,
-      12,
-      6,
+  fx.solid.fillStyle(STONE_TOP, 1).fillRect(x - s, top, s * 2, depth);
+  fx.solid
+    .lineStyle(1.5, STONE_LINE, 0.6)
+    .lineBetween(
+      x - s * 0.3,
+      top + depth * 0.3,
+      x + s * 0.2,
+      top + depth * 0.6,
     );
+  fx.solid
+    .lineStyle(2.5, STONE_EDGE, 1)
+    .strokeRect(x - s, top, s * 2, depth + face);
+  fx.solid
+    .lineStyle(2, STONE_EDGE, 0.8)
+    .lineBetween(x - s, top + depth, x + s, top + depth);
+  // Moss along the top edge, a strand hanging down the front.
+  for (let i = 0; i < 6; i++) {
+    const mx = x - s + (i + 0.5) * ((s * 2) / 6);
+    fx.solid
+      .fillStyle(MOSS, 1)
+      .fillEllipse(mx, top + depth - 1 + Math.sin(now / 900 + i) * 0.5, 11, 6);
   }
+  fx.solid
+    .fillStyle(MOSS, 1)
+    .fillRect(x - s * 0.55, top + depth, 3, face * 0.45);
 }
 
 /** Aftershock, at the cast: Terradon stamps and the quake rolls out. */
@@ -365,10 +397,10 @@ function aftershock(g: G, z: Zone, progress: number, now: number) {
       (age % (z.ability.tickInterval ?? 0.5)) / (z.ability.tickInterval ?? 0.5),
     jolt = fx.reduced ? 0 : Math.sin(now / 28) * 2.5 * (1 - beat);
   fx.floorSolid
-    .lineStyle(5, DARK, 0.4 * fade)
+    .lineStyle(6, DARK, 0.55 * fade)
     .strokeEllipse(x + jolt, y, r * 2, r * 2 * 0.82);
   fx.floorSolid
-    .lineStyle(2, SAND, 0.55 * fade)
+    .lineStyle(3, SAND, 0.75 * fade)
     .strokeEllipse(x + jolt, y, r * 2 - 10, (r * 2 - 10) * 0.82);
   // Cracks across the rim.
   for (let i = 0; i < 16; i++) {
