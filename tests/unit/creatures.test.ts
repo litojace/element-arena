@@ -46,7 +46,7 @@ it("pins roster health (champion balance overhaul) and movement speeds", () => {
     auralynx: [170, 235],
     lumoth: [141, 265],
     mystowl: [138, 255],
-    terradon: [196, 222],
+    terradon: [186, 222],
     duskveil: [148, 260],
     coilemur: [150, 250],
     pyranda: [152, 235],
