@@ -113,9 +113,7 @@
    by; at 78% (and faintly even at 95%) a tag behind showed through its
    small text. */
 .plaza-layer .pz-event.soon {
-  background: #0b1020;
   box-shadow: none;
-  border: 1px solid #ffffff26;
 }
 .plaza-layer .pz-timer {
   position: absolute;
@@ -209,8 +207,6 @@
   padding: 0.35em 0.7em 0.35em 0.35em;
   border-radius: 12px;
   font-size: 0.84em;
-  background: #0b1020b0;
-  border: 1px solid #ffffff1c;
   animation: pz-feedin 0.35s var(--ease-out);
   transition: opacity 0.6s;
 }
@@ -446,13 +442,9 @@
 .plaza-layer .pz-interact {
   width: auto;
   height: 3.4em;
-  border-radius: 999px;
   padding: 0 1.2em;
   font-size: 1em;
-  background: linear-gradient(180deg, #7ff0a2, #2fb45c);
-  color: #062b12;
   border-color: #fff8;
-  box-shadow: 0 5px 0 #1d7a3c;
   align-self: center;
   white-space: nowrap;
   display: flex;
@@ -462,8 +454,6 @@
 .plaza-layer .pz-interact kbd {
   font-family: var(--body);
   font-size: 0.8em;
-  background: #062b1222;
-  border-radius: 5px;
   padding: 0 0.4em;
 }
 /* No browser gesture starts on the joystick: with a thumb on it, a second
@@ -945,7 +935,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   /* Under the event pill, like the Orb Shower timer. */
   top: calc(var(--hud-row2) + 44px + var(--hud-gap));
   transform: translateX(-50%);
-  width: 19em;
   max-width: calc(100% - 24px);
   border-radius: 16px;
   padding: 0.7em 0.8em;
@@ -968,7 +957,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer .pz-card .pc-h img {
   width: 2.6em;
   height: 2.6em;
-  border-radius: 50%;
   background: #1a2547;
   object-fit: cover;
   object-position: 50% 15%;
@@ -987,7 +975,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer .pz-card .x {
   border: 0;
   background: none;
-  color: var(--dim);
   cursor: pointer;
   font-size: 1em;
   min-width: 32px;
@@ -1000,17 +987,10 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer .pz-card .pc-acts button {
   border: 0;
-  border-radius: 10px;
   padding: 0.55em 0.4em;
   font-weight: 800;
   cursor: pointer;
-  background: #1a2547;
   color: #fff;
-  min-height: 40px;
-}
-.plaza-layer .pz-card .pc-acts button[data-pc="party"] {
-  background: var(--btn-primary-bg);
-  color: var(--ui-accent-ink);
 }
 .plaza-layer .pz-card .pc-acts button:disabled {
   opacity: 0.5;
@@ -1020,17 +1000,12 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   margin-top: 6px;
 }
 .plaza-layer .pz-card .pc-safety button {
-  min-height: 34px;
   padding: 0.4em;
-  background: transparent;
-  border: 1px solid #ffffff2e;
-  color: #c9d3ea;
   font-weight: 700;
   font-size: 0.9em;
 }
 .plaza-layer .pz-card .pc-safety .pc-block {
   border-color: #ff6b6b80;
-  color: #ff9b9b;
 }
 /* Pair emotes (a high five, a hug, a dance): one compact row of three. */
 .plaza-layer .pz-card .pc-pair {
@@ -1039,14 +1014,11 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer .pz-card .pc-pair button {
   min-height: 36px;
-  padding: 0.3em 0.25em;
-  font-size: 0.82em;
   line-height: 1.1;
   background: #24305a;
 }
 .plaza-layer .pz-card .pc-emo {
   display: block;
-  font-size: 1.15em;
 }
 /* Someone asks you for a pair emote: where the card opens, for a few seconds. */
 .plaza-layer .pz-ask {
@@ -1083,8 +1055,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   font: inherit;
   font-weight: 800;
   cursor: pointer;
-  background: var(--btn-primary-bg);
-  color: var(--ui-accent-ink);
 }
 .plaza-layer .pz-ask .x {
   border: 0;
@@ -1183,37 +1153,18 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer :where(.pz) .polaroid .acts > * {
   box-sizing: border-box;
   display: block;
-  height: 40px;
   min-width: 0;
   min-height: 0;
   margin: 0;
   padding: 0 8px;
   border: 0;
-  border-radius: 10px;
-  font-family: var(--body, var(--font-body));
   font-size: calc(14px * var(--text-scale, 1));
-  font-weight: 800;
-  line-height: 40px;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  background: #1a2547;
-  color: #fff;
-}
-.plaza-layer :where(.pz) .polaroid .acts > .pz-main {
-  background: var(--ui-accent);
-  color: var(--ui-accent-ink);
-}
-.plaza-layer :where(.pz) .polaroid .acts > .pz-delete {
-  background: #3b1d2c;
-  color: #ffc2c9;
-}
-.plaza-layer :where(.pz) .polaroid .acts > .pz-delete[data-sure="1"] {
-  background: #e5484d;
-  color: #fff;
 }
 .plaza-layer :where(.pz) .polaroid .acts > :disabled {
   opacity: 0.6;
@@ -1397,9 +1348,7 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   justify-items: center;
   gap: 0.35em;
   padding: 1.1em 1.4em;
-  border: 1px solid #ffffff26;
   border-radius: 16px;
-  background: #121a33;
   box-shadow: 0 10px 30px #0008;
   text-align: center;
 }
@@ -1562,7 +1511,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   line-height: 1.25;
 }
 .plaza-layer .pz-fish .rar {
-  color: var(--rar);
   font-weight: 700;
 }
 .plaza-layer .pz-fish.unknown b {
@@ -1955,10 +1903,7 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   gap: 2px;
   min-width: 13em;
   padding: 10px 22px 12px;
-  border: 1px solid #ffffff30;
-  border-top: 4px solid var(--rar);
   border-radius: 16px;
-  background: #0d1428f2;
   box-shadow: 0 14px 40px #000a;
   text-align: center;
   white-space: nowrap;
@@ -2207,12 +2152,7 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   aspect-ratio: 27 / 17;
   max-width: 64vw;
   align-self: center;
-  border-radius: 12px;
   overflow: hidden;
-  box-shadow:
-    0 0 0 3px #c98d52,
-    0 0 0 5px #4e2c12,
-    0 10px 30px #0008;
   background: #4f9a3c;
 }
 .plaza-layer .pz-map-view canvas {
@@ -2332,18 +2272,13 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   grid-template-columns: 30px minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  min-height: 0;
   padding: 6px 8px;
-  border: 1px solid #ffffff1f;
-  border-radius: 10px;
-  background: #ffffff0a;
   color: #fff;
   text-align: left;
   cursor: pointer;
 }
 .plaza-layer .pz-map-list button.quest {
   border-color: #ffd65b66;
-  background: #ffd65b12;
 }
 .plaza-layer .pz-map-list button:hover,
 .plaza-layer .pz-map-list button:focus-visible {
@@ -2388,9 +2323,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer .pz-map-list i {
   padding: 0.25em 0.7em;
-  border-radius: 999px;
-  background: var(--btn-primary-bg, #ffd65b);
-  color: var(--ui-accent-ink, #1a1206);
   font-style: normal;
   font-weight: 800;
   font-size: calc(12px * var(--text-scale, 1));
@@ -2571,7 +2503,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   );
   display: flex;
   flex-direction: column;
-  border-radius: 16px;
   font-size: calc(13px * var(--text-scale, 1));
   transform-origin: top right;
   animation: pz-qopen 0.18s var(--ease-out, ease-out);
@@ -2623,8 +2554,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 }
 .plaza-layer .pz-qpanel h5 .n {
   padding: 0.1em 0.5em;
-  border-radius: 999px;
-  background: #ffffff1a;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
@@ -2653,12 +2582,8 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: #ffffff14;
   color: #fff;
   font-size: 14px;
   line-height: 1;
@@ -2684,11 +2609,9 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   align-items: center;
   gap: 0.65em;
   width: 100%;
-  min-height: 3.2em;
   box-sizing: border-box;
   padding: 0.35em 0.5em;
   border: 0;
-  border-radius: 10px;
   background: none;
   color: inherit;
   font: inherit;
@@ -2713,9 +2636,6 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
   place-items: center;
   width: 2.3em;
   height: 2.3em;
-  border-radius: 50%;
-  background: #ffffff12;
-  border: 1px solid #ffffff1f;
 }
 .plaza-layer .pz-q .ic .ico {
   width: 1.3em;
@@ -2740,15 +2660,12 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer .pz-q .bar {
   flex: 1;
   height: 4px;
-  border-radius: 2px;
-  background: #ffffff1a;
   overflow: hidden;
 }
 .plaza-layer .pz-q .bar i {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--ui-ok), #b6f36b);
 }
 .plaza-layer .pz-q .pg small {
   flex: none;

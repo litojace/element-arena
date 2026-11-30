@@ -36,8 +36,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #ffe390;
-  font-weight: 700;
 }
 .room-invite-heading .button-icon {
   width: 18px;
@@ -45,14 +43,12 @@
 }
 .room-invite-heading > small {
   margin-left: auto;
-  color: #afc2db;
   font-size: calc(11px * var(--text-scale, 1));
 }
 .room-invite-notice p {
   margin: 10px 0 3px;
 }
 .room-invite-mode {
-  color: #afc2db;
   font-size: calc(12px * var(--text-scale, 1));
 }
 .room-invite-actions {
@@ -70,7 +66,6 @@
 .room-invite-status {
   display: block;
   margin-top: 8px;
-  color: #ffd88e;
   font-size: calc(12px * var(--text-scale, 1));
 }
 .room-invite-status:empty {

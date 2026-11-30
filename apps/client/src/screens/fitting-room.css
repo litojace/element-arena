@@ -380,7 +380,6 @@
   margin-top: 4px;
 }
 .fit-warning {
-  color: var(--ui-warn);
   font-size: var(--fs-small);
 }
 .fit-filters {
@@ -492,19 +491,6 @@
   padding: 10px;
   border-radius: var(--rad-lg);
   border: 2px solid var(--ui-accent);
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--ui-accent) 14.9%, transparent),
-    var(--ui-bg-1) 55%
-  );
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--ui-accent) 20%, transparent),
-    var(--shadow-1);
-}
-.fit-deal[aria-pressed="true"] {
-  box-shadow:
-    0 0 0 2px var(--ui-accent),
-    var(--shadow-1);
 }
 .fit-deal-art {
   height: 160px;
@@ -572,13 +558,7 @@
   padding: 10px 16px 10px 10px;
   text-align: left;
   border-radius: var(--rad-lg);
-  border: 1px solid color-mix(in srgb, var(--r) 60%, transparent);
   /* The set's own rarity (its rarest piece), not purple for every set. */
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--r) 20%, var(--ui-bg-1)),
-    var(--ui-bg-1) 60%
-  );
 }
 .fit-bundle[data-rarity="legendary"],
 .fit-bundle[data-rarity="mythical"] {

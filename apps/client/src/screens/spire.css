@@ -117,9 +117,6 @@
 .sp-zone.is-on {
   border-color: color-mix(in srgb, var(--zone) 80%, transparent);
   background: color-mix(in srgb, var(--zone) 20%, var(--ui-bg-1));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--zone) 55%, transparent),
-    0 0 12px color-mix(in srgb, var(--zone) 28%, transparent);
 }
 .sp-zone:disabled {
   cursor: default;
@@ -232,10 +229,6 @@
   border: 1px solid var(--ui-line);
   background: var(--fill-card);
 }
-.sp-floor.is-next {
-  border-color: color-mix(in srgb, var(--boss) 65%, transparent);
-  background: color-mix(in srgb, var(--boss) 12%, var(--ui-bg-1));
-}
 .sp-floor.is-locked,
 .sp-floor.is-soon {
   opacity: 0.72;
@@ -245,7 +238,6 @@
   font-size: calc(22px * var(--text-scale, 1));
   font-weight: 800;
   text-align: center;
-  color: var(--boss);
 }
 .sp-floor-main {
   display: grid;
@@ -265,9 +257,6 @@
 }
 .sp-floor-state {
   color: var(--ui-dim);
-}
-.sp-floor.is-next .sp-floor-state {
-  color: var(--boss);
 }
 .sp-reward {
   display: flex;
@@ -309,8 +298,6 @@
   gap: 10px;
   align-items: start;
   padding: 10px 12px;
-  border-radius: var(--rad-md);
-  border: 1px solid color-mix(in srgb, var(--boss) 30%, transparent);
   background: var(--fill-card);
 }
 .sp-blessing-icon {
@@ -318,9 +305,7 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 50%;
   color: var(--boss);
-  background: color-mix(in srgb, var(--boss) 16%, transparent);
 }
 .sp-blessing-icon svg {
   width: 22px;
@@ -332,7 +317,6 @@
   min-width: 0;
 }
 .sp-stacks {
-  color: var(--boss);
   font-size: calc(12px * var(--text-scale, 1));
 }
 
@@ -430,10 +414,6 @@
   display: grid;
   gap: 6px;
   padding: 12px;
-  border: 1px solid #c3a4ff66;
-  border-radius: var(--rad-md);
-  background: #11152bd9;
-  color: #ede4ff;
 }
 .sp-ascent .sp-stat {
   display: flex;
@@ -447,7 +427,6 @@
 .sp-ascent .sp-stat b small {
   font: inherit;
   font-size: 14px;
-  color: #c9b8e7;
 }
 .sp-ascent > small {
   font-size: 12px;
@@ -511,9 +490,6 @@
   display: grid;
   gap: 6px;
   padding: 12px;
-  border: 1px solid #b391ed66;
-  border-radius: var(--rad-md);
-  background: linear-gradient(120deg, #7c54b52e, #18233777);
 }
 .sp-preview-heading {
   display: flex;
@@ -593,10 +569,6 @@
   overflow-x: auto;
   overflow-y: hidden;
   padding: 4px 5px;
-  border: 1px solid #a89ac32e;
-  border-radius: 12px;
-  background: linear-gradient(180deg, #34304b66, #0e142699);
-  box-shadow: inset 0 1px 0 #ffffff07;
   scrollbar-width: thin;
   scrollbar-color: #8c72b955 transparent;
 }
@@ -640,10 +612,6 @@
   box-sizing: border-box;
   border: 1px solid #6f718c;
   border-radius: 50%;
-  background: linear-gradient(145deg, #34374c, #181d31 75%);
-  box-shadow:
-    inset 0 1px 1px #ffffff18,
-    0 2px 3px #06091366;
   transition:
     border-color var(--dur-1),
     background var(--dur-1);
@@ -682,27 +650,11 @@
 }
 .sp-milestone.is-done .sp-node {
   border-color: #6fbca7;
-  background: linear-gradient(145deg, #356b67, #1e3c45);
 }
 .sp-milestone.is-done .sp-node-crest {
   color: #aff4d9;
   border-color: #6fbca7;
   background: #244d4b;
-}
-.sp-milestone.is-done .sp-route-link {
-  background: linear-gradient(90deg, #78d2b7, #8f87c1);
-  box-shadow: 0 0 4px #8ed6c322;
-}
-.sp-milestone.is-next .sp-node {
-  border-color: #c5a1ff;
-  color: #f8f0ff;
-  background: linear-gradient(145deg, #7850ad, #44365f);
-  box-shadow:
-    0 0 8px #b285ed44,
-    inset 0 1px 1px #ffffff33;
-}
-.sp-milestone.is-next .sp-node-caption {
-  color: #dcc2ff;
 }
 .sp-milestone.is-elite .sp-node {
   border-radius: 9px;
@@ -720,7 +672,6 @@
 .sp-milestone.is-boss .sp-node {
   border-radius: 9px 9px 14px 14px;
   border-color: #c6a064;
-  background: linear-gradient(145deg, #5a483e, #2e2737);
   color: #ffe3a4;
 }
 .sp-milestone.is-boss .sp-node-crest,
@@ -743,9 +694,6 @@
   outline: 2px solid #e1cbff;
   outline-offset: 2px;
   color: #fff;
-  box-shadow:
-    0 0 10px #b68be955,
-    inset 0 1px 1px #ffffff22;
 }
 .sp-milestone[aria-pressed="true"] .sp-node-caption {
   color: #f3e8ff;

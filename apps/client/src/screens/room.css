@@ -54,9 +54,6 @@
   flex-direction: column;
   gap: var(--sp-3);
   padding: var(--sp-3);
-  border-radius: var(--rad-xl);
-  border: 1px solid var(--glass-rim);
-  background: var(--glass-regular);
   -webkit-backdrop-filter: var(--glass-blur-panel);
   backdrop-filter: var(--glass-blur-panel);
   overflow: hidden;
@@ -79,7 +76,6 @@
   position: relative;
   flex: none;
   height: 176px;
-  border-radius: var(--rad-lg);
   overflow: hidden;
   border: 1px solid
     color-mix(in srgb, var(--el, var(--ui-accent)) 45%, transparent);
@@ -195,9 +191,6 @@
   gap: 10px;
   min-height: 58px;
   padding: 6px 10px 6px 7px;
-  border-radius: var(--rad-md);
-  border: 1px solid var(--ui-line);
-  background: var(--fill-card);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -211,7 +204,6 @@
     color-mix(in srgb, var(--ui-accent) 16%, transparent),
     color-mix(in srgb, var(--ui-accent) 5%, transparent) 70%
   );
-  box-shadow: inset 3px 0 0 var(--ui-accent);
 }
 .room-seat.is-away {
   opacity: 0.62;
@@ -220,7 +212,6 @@
   grid-template-columns: auto minmax(0, 1fr);
   border-style: dashed;
   border-color: var(--ui-line-2);
-  background: transparent;
 }
 button.room-seat.is-open {
   cursor: pointer;
@@ -314,7 +305,6 @@ button.room-seat.is-open:focus-visible {
   .room-seats {
     gap: 6px;
     padding: 6px;
-    border-radius: var(--rad-lg);
   }
   .room-seats-body {
     gap: 6px;
@@ -452,7 +442,6 @@ button.room-seat.is-open:focus-visible {
   display: block;
   line-height: 1;
   /* The display font's "?" sits a little low in its box (measured). */
-  transform: translateY(-0.04em);
 }
 .room-pick.is-hidden.is-locked {
   color: var(--ui-warn);

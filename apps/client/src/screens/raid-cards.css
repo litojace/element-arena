@@ -389,8 +389,6 @@ body.touch-mode.chat-corner #arena-overlay > .rc-card {
 }
 .rc-save {
   padding: 8px 12px;
-  border-radius: var(--rad-md);
-  border: 1px solid var(--ui-line);
   background: var(--fill-card);
   color: var(--ui-dim);
   font-size: var(--fs-small);

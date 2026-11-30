@@ -410,7 +410,6 @@
     grid-row: 1;
     grid-column: 1;
     align-items: stretch;
-    border-bottom: 0;
   }
   .friends-sheet > .ui-panel-head > .fr-add-toggle {
     grid-row: 1;

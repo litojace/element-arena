@@ -15,9 +15,6 @@
 .rh-notes:empty {
   display: none;
 }
-.rh-note.is-problem {
-  color: #ffb4bc;
-}
 /* Seven vertical boss cards, four to a row on desktop: two rows. A row is half the hall's height (no scrolling on a tall screen)
    but never squatter than 1 : 1.15, so the cards stay portrait and the
    hall scrolls a little on a short one. */
@@ -155,13 +152,6 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    #0b102099 0%,
-    transparent 22%,
-    transparent 52%,
-    #0b1020f2 88%
-  );
   pointer-events: none;
 }
 .rh-card.is-locked .rh-card-art img,
@@ -236,8 +226,6 @@
 .rh-stars {
   flex: none;
   padding: 2px 6px;
-  border-radius: var(--rad-pill, 999px);
-  background: #0b1020b3;
   color: var(--ui-accent);
   letter-spacing: 1px;
   font-size: calc(14px * var(--text-scale, 1));

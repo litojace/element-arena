@@ -101,10 +101,6 @@
 .plaza-layer .pz-act.big {
   border-color: transparent;
 }
-.plaza-layer .pz-interact {
-  background: #4fd27a;
-  box-shadow: none;
-}
 .lobby-layer .lobby-play-button:active {
   transform: scale(0.97);
   box-shadow: none;
@@ -152,9 +148,6 @@
 /* The rail button of the screen that is open is solid gold with a dark
    icon and label, as the scene switch shows the scene you are in; a second
    tap on it closes the screen (lobby-screen.ts). */
-.lobby-layer .lobby-rail button[aria-current="page"] {
-  background: var(--ui-accent);
-}
 .lobby-layer .lobby-rail button[aria-current="page"] :is(svg, span) {
   color: var(--ui-accent-ink);
 }

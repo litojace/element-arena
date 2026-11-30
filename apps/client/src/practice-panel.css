@@ -67,10 +67,6 @@ body.battle-active.touch-mode #practice-controls .practice-panel.pp {
   flex: none;
   width: 34px;
   height: 34px;
-  border-radius: 50%;
-  color: var(--ui-accent);
-  background: color-mix(in srgb, var(--ui-accent) 14%, transparent);
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 35%, transparent);
 }
 .pp-icon > svg {
   width: 20px;
@@ -85,9 +81,6 @@ body.battle-active.touch-mode #practice-controls .practice-panel.pp {
   min-height: 36px;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--ui-line-2);
-  border-radius: 50%;
-  background: var(--ui-bg-2);
   color: var(--ui-text);
   font-size: 20px;
   line-height: 1;
