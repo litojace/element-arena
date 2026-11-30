@@ -2,7 +2,6 @@ import {
   CHARACTERS,
   RULES,
   normalize,
-  useObstacles,
   type Ability,
   type Fighter,
   type Input,
@@ -114,8 +113,7 @@ export class GloomshadeArena extends RaidArena {
     this.lastSpot.clear();
   }
   /** Lanterns are posts you walk up to, not walls. */
-  override walls() {
-    useObstacles([]);
+  override courtWalls() {
     return [];
   }
   protected override alwaysExposed() {

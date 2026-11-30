@@ -1202,7 +1202,7 @@ export const RAID_BOSS_PERKS: Partial<
       text: "While your double is out, the dive ripple follows it instead of you.",
     },
     terradon: {
-      skill: "Tremor",
+      skill: "Aftershock",
       text: "Pops every bubble nearby and frees a raider from a Bubble Prison.",
     },
     coilemur: {

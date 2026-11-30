@@ -6,6 +6,7 @@ import {
   COMBOS,
   hazardAbility,
   obstaclesAt,
+  pillarRect,
   shiftingUp,
   useObstacles,
   useSpeedScale,
@@ -70,6 +71,7 @@ import {
   type Snapshot,
   type StatusKind,
   type Zone,
+  type Rect,
   MOSS,
   PLATES,
   cycloneBlades,
@@ -114,6 +116,8 @@ const UNREFRACTED: AbilityKind[] = [
 ];
 /** A rush hits whoever it touches within this gap (px) between the two bodies. */
 const RUSH_CONTACT = 10;
+const within = (v: number, lo: number, hi: number) =>
+  Math.max(lo, Math.min(hi, v));
 /** A pull leaves this gap (px) between the two bodies. */
 const PULL_GAP = 6;
 /**
@@ -245,6 +249,13 @@ export class Arena {
   >();
   /** Magma Leap: leaps in the air, by fighter id, landing when they end. */
   private leaps = new Map<string, { until: number; ability: Ability }>();
+  /** Aftershock: where each enemy on the shaking ground stood at its last tick. */
+  private quakes = new Map<
+    number,
+    { at: number; where: Map<string, { x: number; y: number }> }
+  >();
+  /** Mountain Wake: when each "trampler>enemy" pair may trample again. */
+  private trampled = new Map<string, number>();
   /** Riptide Wave: when each enemy a wave reached stops being carried (`zone:fighter`). */
   private carried = new Map<string, number>();
   /** Riptide Wave: waves that have sent their second wall (and second walls). */
@@ -943,6 +954,8 @@ export class Arena {
   status(p: Fighter, kind: StatusKind, duration: number, by?: string) {
     // Underground, harmful statuses (and combo marks) can't reach it.
     if (this.burrowed(p) && (DEBUFFS.includes(kind) || kind === "mark")) return;
+    // A walking mountain (Mountain Wake) can't be slowed.
+    if (kind === "slow" && this.has(p, "giant")) return;
     if (["stun", "freeze", "paralysis"].includes(kind)) {
       if (this.time < p.immuneUntil) return;
       p.immuneUntil = this.time + duration + STATUS_RULES.crowdControlImmunity;
@@ -1322,7 +1335,11 @@ export class Arena {
     );
   }
   hitRadius(p: Fighter) {
-    return p.raidBoss ? 70 : RULES.radius;
+    if (p.raidBoss) return 70;
+    // Mountain Wake: half again as big, so half again as easy to hit.
+    return this.has(p, "giant")
+      ? RULES.radius * STATUS_RULES.giantSize
+      : RULES.radius;
   }
   /** Enemy is in front of `p` within `range` and the cosine threshold `arc`. */
   inArc(p: Fighter, enemy: Fighter, range: number, arc: number) {
@@ -2075,6 +2092,8 @@ export class Arena {
         }
       }
     }
+    if (a.kind === "pillar" && this.zones.length < RULES.maxZones)
+      this.raisePillar(p, a, angle, color);
     if (a.kind === "cage" && this.zones.length < RULES.maxZones) {
       // Crystal Cage: whoever is inside stays in, whoever is outside stays out.
       const R = a.radius,
@@ -2333,6 +2352,8 @@ export class Arena {
         a.status ? (a.statusDuration ?? a.duration) : a.duration,
       );
       if (a.glide) p.jumpUntil = Math.max(p.jumpUntil, this.time + a.duration);
+      // Mountain Wake: no knockback or pull moves a mountain.
+      if (a.giant) this.status(p, "brace", a.statusDuration ?? a.duration);
       if (a.pop) {
         // Takeoff pop: shoves nearby enemies away (knockback pushes from the caster) and slows them.
         // (The client draws the pop as part of the glide's own cast effect.)
@@ -2391,11 +2412,24 @@ export class Arena {
   arenaTime() {
     return this.phase === "playing" ? this.time - this.hazardClock : -1;
   }
-  /** Walls right now; also makes them the ones collision uses. */
+  /** The court's own walls right now (modes with other courts override this). */
+  courtWalls(): readonly Rect[] {
+    return obstaclesAt(this.arenaId, this.arenaTime());
+  }
+  /**
+   * Walls right now, the court's and any Bedrock Pillar standing; also makes
+   * them the ones collision uses.
+   */
   walls() {
-    const list = obstaclesAt(this.arenaId, this.arenaTime());
+    const court = this.courtWalls();
+    const pillars = this.zones.filter(
+      (z) => z.ability.kind === "pillar" && z.until > this.time,
+    );
+    const list = pillars.length
+      ? [...court, ...pillars.map(pillarRect)]
+      : court;
     useObstacles(list);
-    return list;
+    return list as Rect[];
   }
   /** Hazards, the shifting wall and the pools' slow, once per tick. */
   stepArena(dt: number) {
@@ -2815,6 +2849,114 @@ export class Arena {
           this.lineClear(p, e)
         )
           this.damage(e, a.damage, p.id, a);
+    }
+  }
+  /**
+   * Bedrock Pillar: a square of stone at the aim. Whoever stands there is
+   * pushed off (enemies are hurt), and shots inside it stop; from then on it
+   * is a wall (walls()).
+   */
+  private raisePillar(p: Fighter, a: Ability, angle: number, color: number) {
+    const aim = p.lastInput;
+    const distance = Math.min(
+      a.range,
+      Math.hypot(aim.aimX - p.x, aim.aimY - p.y),
+    );
+    const zone: Zone = {
+      id: ++this.serial,
+      owner: p.id,
+      x: within(p.x + Math.cos(angle) * distance, 0, RULES.width),
+      y: within(p.y + Math.sin(angle) * distance, 0, RULES.height),
+      radius: (a.pillar?.size ?? 76) / 2,
+      until: this.time + a.duration,
+      nextTick: this.time + a.duration,
+      ability: a,
+      color,
+      born: this.time,
+    };
+    this.zones.push(zone);
+    const rect = pillarRect(zone);
+    const enemies = this.enemiesOf(p);
+    for (const q of this.players) {
+      if (q.hp <= 0 || q.out || q.raidBoss) continue;
+      const on =
+        Math.hypot(
+          q.x - within(q.x, rect.x, rect.x + rect.w),
+          q.y - within(q.y, rect.y, rect.y + rect.h),
+        ) < this.hitRadius(q);
+      if (!on) continue;
+      pushOut(q, rect, this.hitRadius(q));
+      if (enemies.includes(q)) this.damage(q, a.damage, p.id, a);
+    }
+    this.projectiles = this.projectiles.filter(
+      (pr) =>
+        pr.x < rect.x ||
+        pr.x > rect.x + rect.w ||
+        pr.y < rect.y ||
+        pr.y > rect.y + rect.h,
+    );
+    this.walls();
+  }
+  /**
+   * Aftershock: every `tickInterval`, enemies on the shaking ground who moved
+   * more than `quake.move` px since the last tick are hurt and slowed; one
+   * who dashed or jumped is stunned instead. Standing still is safe.
+   */
+  private stepQuake(zone: Zone) {
+    const a = zone.ability;
+    const quake = a.quake!;
+    let seen = this.quakes.get(zone.id);
+    const tick = this.time >= zone.nextTick;
+    if (!seen) {
+      seen = { at: this.time, where: new Map() };
+      this.quakes.set(zone.id, seen);
+    }
+    if (tick) zone.nextTick += a.tickInterval ?? 0.5;
+    if (zone.until <= this.time) this.quakes.delete(zone.id);
+    const since = seen.at;
+    for (const enemy of this.enemiesOfOwner(zone.owner)) {
+      if (enemy.hp <= 0 || enemy.out) continue;
+      const was = seen.where.get(enemy.id);
+      const inside =
+        Math.hypot(enemy.x - zone.x, enemy.y - zone.y) <
+        zone.radius + this.hitRadius(enemy);
+      if (!was) {
+        if (inside) seen.where.set(enemy.id, { x: enemy.x, y: enemy.y });
+        continue;
+      }
+      if (!tick) continue;
+      seen.where.set(enemy.id, { x: enemy.x, y: enemy.y });
+      if (!inside) continue;
+      const leapt = enemy.dashUntil > since || enemy.jumpUntil > since;
+      const moved = Math.hypot(enemy.x - was.x, enemy.y - was.y) > quake.move;
+      if (leapt)
+        this.damage(enemy, a.damage, zone.owner, {
+          ...a,
+          status: "stun",
+          statusDuration: quake.stun,
+        });
+      else if (moved) this.damage(enemy, a.damage, zone.owner, a);
+    }
+    if (tick) seen.at = this.time;
+  }
+  /** Mountain Wake: enemies a walking mountain walks into are trampled. */
+  private stepGiants() {
+    for (const p of this.players) {
+      if (p.hp <= 0 || p.out || !this.has(p, "giant")) continue;
+      const a = this.kit(p).skills.find((k) => k.giant);
+      if (!a) continue;
+      for (const e of this.enemiesOf(p)) {
+        if (e.hp <= 0 || e.out) continue;
+        const key = `${p.id}>${e.id}`;
+        if ((this.trampled.get(key) ?? -Infinity) > this.time) continue;
+        if (
+          Math.hypot(e.x - p.x, e.y - p.y) >
+          this.hitRadius(e) + this.hitRadius(p) + RUSH_CONTACT
+        )
+          continue;
+        this.trampled.set(key, this.time + (a.giant?.every ?? 1));
+        this.damage(e, a.damage, p.id, { ...a, status: undefined });
+      }
     }
   }
   /**
@@ -3742,6 +3884,7 @@ export class Arena {
     }
     this.stepRushes();
     this.stepSurfs();
+    this.stepGiants();
     this.stepLeaps();
     this.stepCyclones();
     // Time bubbles slow the shots of whoever they work against.
@@ -3942,6 +4085,11 @@ export class Arena {
           zone.y = owner.y;
         }
       }
+      if (zone.ability.quake) {
+        this.stepQuake(zone);
+        continue;
+      }
+      if (zone.ability.kind === "pillar") continue;
       if (this.time >= zone.nextTick && zone.ability.turret) {
         zone.nextTick += zone.ability.tickInterval ?? 0.5;
         this.fireTurret(zone);
@@ -4290,8 +4438,9 @@ function triggers(h: Hazard, before: number, t: number) {
 function pushOut(
   p: { x: number; y: number },
   r: { x: number; y: number; w: number; h: number },
+  radius = RULES.radius,
 ) {
-  const pad = RULES.radius + 2;
+  const pad = radius + 2;
   if (
     p.x < r.x - pad ||
     p.x > r.x + r.w + pad ||

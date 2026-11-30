@@ -6,7 +6,6 @@ import {
   type Point,
 } from "./raid-boss-aim.js";
 import {
-  useObstacles,
   RULES,
   normalize,
   type Fighter,
@@ -101,8 +100,7 @@ export class PrismatailArena extends RaidArena {
   protected override alwaysExposed() {
     return false;
   }
-  override walls() {
-    useObstacles([]);
+  override courtWalls() {
     return [];
   }
   protected override pattern() {

@@ -1,7 +1,6 @@
 import {
   RULES,
   normalize,
-  useObstacles,
   type Ability,
   type Fighter,
   type Input,
@@ -84,8 +83,7 @@ export class SomnaraArena extends RaidArena {
   protected override alwaysExposed() {
     return false;
   }
-  override walls() {
-    useObstacles([]);
+  override courtWalls() {
     return [];
   }
   protected override setupArena() {

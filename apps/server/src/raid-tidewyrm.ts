@@ -3,7 +3,6 @@ import {
   RULES,
   move,
   normalize,
-  useObstacles,
   type Ability,
   type Fighter,
   type Input,
@@ -107,8 +106,7 @@ export class TidewyrmArena extends RaidArena {
     this.sinkAt = Infinity;
   }
   /** Islands are walkable ground, not walls. */
-  override walls() {
-    useObstacles([]);
+  override courtWalls() {
     return [];
   }
   /** Chapter 3 does not open its core by itself: strand it. */
@@ -986,8 +984,9 @@ export class TidewyrmArena extends RaidArena {
   }
   override cast(p: Fighter, a: Ability, ex = false) {
     super.cast(p, a, ex);
-    // Terradon's Tremor pops every bubble nearby and frees a Prison.
-    if (a.id === "tremor" && !p.raidBoss) {
+    // Terradon's Aftershock (Tremor before 30 Nov 2026) pops every bubble
+    // nearby and frees a Prison.
+    if (a.id === "aftershock" && !p.raidBoss) {
       const r = this.raid;
       r.bubbles = (r.bubbles ?? []).filter(
         (b) => Math.hypot(b.x - p.x, b.y - p.y) > 260,

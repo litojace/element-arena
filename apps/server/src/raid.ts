@@ -11,14 +11,15 @@ const randomInt = (max: number) => {
 import { Arena } from "./simulation.js";
 import {
   CHARACTERS,
+  TREMOR,
   OBSTACLES,
   RULES,
   blankInput,
   blocked,
   move,
   normalize,
-  useObstacles,
   type Ability,
+  type Rect,
   type CharacterId,
   type Fighter,
   type Input,
@@ -458,10 +459,8 @@ export class RaidArena extends Arena {
   protected hasRite(p: Fighter, id: RaidRite) {
     return this.raid.rites[p.id]?.includes(id);
   }
-  override walls() {
-    const list = OBSTACLES.filter((_, i) => !this.raid?.pillars[i]?.broken);
-    useObstacles(list);
-    return list;
+  override courtWalls(): readonly Rect[] {
+    return OBSTACLES.filter((_, i) => !this.raid?.pillars[i]?.broken);
   }
   override damageLimit(target: Fighter) {
     if (target.raidBoss && this.raid.phase < 3)
@@ -1805,7 +1804,7 @@ export class RaidArena extends Arena {
       }
       this.hitBy = w.kind;
       const ability = {
-        ...CHARACTERS.terradon.skills[3],
+        ...TREMOR,
         ground: w.kind === "slam",
         knockback: 0,
       };

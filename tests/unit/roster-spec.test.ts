@@ -98,10 +98,10 @@ const ROSTER: Record<
     role: "Defensive tank",
     basic: ["Boulder Swipe", 600],
     skills: [
-      ["Shell Bash", 8],
+      ["Bedrock Pillar", 8],
       ["Shell Up", 16],
-      ["Mud Mire", 15],
-      ["Tremor", 20],
+      ["Aftershock", 14],
+      ["Mountain Wake", 20],
     ],
   },
   duskveil: {
