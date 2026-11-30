@@ -6,7 +6,6 @@
    ========================================================================== */
 .journey-room .ui-panel-head .ui-tabs {
   flex: 0 1 auto;
-  margin-left: auto;
 }
 .journey-row {
   display: flex;
@@ -75,12 +74,6 @@
   gap: 18px;
   padding: 14px 16px;
   border-radius: var(--rad-lg);
-  border: 1px solid color-mix(in srgb, var(--season) 40%, transparent);
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--season) 18%, transparent),
-    var(--ui-bg-1) 65%
-  );
 }
 .journey-banner > .ui-ring {
   --size: 74px;
@@ -419,13 +412,6 @@ button.journey-prize {
   gap: var(--sp-4);
   align-items: center;
   padding: 18px;
-  border-radius: var(--rad-lg);
-  border: 1px solid color-mix(in srgb, var(--arcade) 45%, transparent);
-  background: linear-gradient(
-    110deg,
-    color-mix(in srgb, var(--arcade) 20%, transparent),
-    var(--ui-bg-1) 70%
-  );
 }
 .journey-arcade-text {
   display: grid;
@@ -437,13 +423,6 @@ button.journey-prize {
   place-items: center;
   gap: 6px;
   height: 140px;
-  border-radius: var(--rad-md);
-  background: radial-gradient(
-    circle at 50% 45%,
-    color-mix(in srgb, var(--arcade) 45%, transparent),
-    transparent 70%
-  );
-  color: var(--arcade);
   text-align: center;
 }
 .journey-arcade-art span {

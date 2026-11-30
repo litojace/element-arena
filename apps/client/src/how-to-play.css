@@ -13,9 +13,7 @@
   z-index: 1;
   background: var(--ui-bg-0);
   /* Covers the dialog's top padding too, so nothing peeks above the tabs. */
-  box-shadow: 0 -20px 0 var(--ui-bg-0);
   display: flex;
-  gap: 6px;
   overflow-x: auto;
   overflow-y: hidden;
   scrollbar-width: none;
@@ -28,20 +26,11 @@
 }
 .htp-tabs button {
   flex: 0 0 auto;
-  min-height: 40px;
-  padding: 0 14px;
-  border: 1px solid var(--ui-line-2);
-  border-radius: var(--rad-pill);
-  background: var(--ui-bg-2);
-  color: var(--ui-dim);
-  font: 700 var(--fs-body) / 1 var(--font-body);
   white-space: nowrap;
   cursor: pointer;
 }
 .htp-tabs button[aria-selected="true"] {
   border-color: var(--ui-accent);
-  background: var(--ui-accent);
-  color: var(--ui-accent-ink);
 }
 .htp-body {
   min-width: 0;

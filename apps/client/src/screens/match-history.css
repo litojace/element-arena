@@ -105,8 +105,6 @@
 .mh-row {
   --mh: var(--mh-draw);
   border-radius: var(--rad-md);
-  background: color-mix(in srgb, var(--mh) 9%, var(--fill-card));
-  border: 1px solid color-mix(in srgb, var(--mh) 30%, var(--ui-line));
   box-shadow: inset 4px 0 0 var(--mh);
   min-width: 0;
   overflow: hidden;

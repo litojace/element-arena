@@ -12,7 +12,6 @@
   --lobby-gutter: max(14px, var(--safe-left, 0px));
   --lobby-gutter-r: max(14px, var(--safe-right, 0px));
   --lobby-bottom: max(14px, var(--safe-bottom, 0px));
-  --lobby-rail: 60px;
   /* A rail button's height. */
   --lobby-rail-btn: 56px;
   --lobby-cards: 272px;
@@ -24,9 +23,6 @@
   inset: 0;
   z-index: var(--z-hub);
   overflow: hidden;
-  color: var(--ui-text);
-  font-family: var(--font-body);
-  background: #0b1020;
 }
 /* Not inside a hub screen (ui/hub-panel.ts): shared components keep their
    own font and colour. :where() keeps this rule's specificity as it was. */
@@ -54,27 +50,11 @@
 }
 /* The fighter's name behind the stage: only a look that shows it draws it
    (themes/poster). */
-.lobby-bigname {
-  display: none;
-}
 .lobby-layer::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(
-      42% 46% at 50% 62%,
-      color-mix(in srgb, var(--ui-accent) 14%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(
-      180deg,
-      rgba(11, 16, 32, 0.6),
-      rgba(11, 16, 32, 0) 24%,
-      rgba(11, 16, 32, 0) 68%,
-      rgba(11, 16, 32, 0.7)
-    );
 }
 .lobby-layer > :not(.lobby-backdrop) {
   position: absolute;
@@ -1027,19 +1007,14 @@
   display: none;
 }
 .lobby-layer .lobby-card.lobby-spire-card {
-  grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
   column-gap: 10px;
-  border-color: rgba(190, 160, 255, 0.7);
   background-image: linear-gradient(
     135deg,
     rgba(124, 77, 255, 0.55),
     rgba(76, 38, 160, 0.5) 55%,
     rgba(196, 92, 255, 0.4)
   );
-  box-shadow:
-    0 0 14px rgba(150, 100, 255, 0.35),
-    inset 0 1px 0 rgba(235, 220, 255, 0.25);
 }
 .lobby-layer .lobby-card.lobby-spire-card:is(:hover, :focus-visible) {
   border-color: #e4d6ff;
@@ -1087,7 +1062,6 @@
    at 390 px tall. */
 @media (max-height: 500px) {
   .lobby-layer .lobby-card.lobby-spire-card {
-    grid-template-columns: 26px minmax(0, 1fr);
     column-gap: 8px;
     padding-block: 5px;
   }
@@ -1114,21 +1088,13 @@
   }
 }
 .lobby-badge.is-new {
-  min-width: 12px;
-  width: 12px;
-  height: 12px;
   padding: 0;
   top: -4px;
   left: calc(100% - 4px);
-  background: radial-gradient(circle at 35% 30%, #efe8ff, #b69cff 45%, #8a63f5);
-  box-shadow:
-    0 0 0 1.5px rgba(11, 16, 32, 0.9),
-    0 0 10px 3px rgba(185, 135, 255, 0.95);
 }
 /* Something new in the Spire: its halo is violet and glows, and the dot
    rests with its glow. */
 .lobby-badge.is-new::after {
-  border-color: rgba(214, 192, 255, 0.95);
   box-shadow: 0 0 8px 3px rgba(180, 130, 255, 0.9);
 }
 @keyframes lobby-badge-ping {
@@ -1433,7 +1399,6 @@
     --lobby-top: calc(var(--hub-card-h) + 22px + var(--hub-drop, 0px));
     /* Wide enough for a small label under each icon ("Missions"): the
        stage beside it had room to spare (owner, 18 Nov). */
-    --lobby-rail: 56px;
     --lobby-rail-btn: 44px;
     --lobby-cards: 196px;
   }
@@ -1571,9 +1536,6 @@
 /* The shortest (320 px): two columns of full-size buttons. --lobby-rail is
    the whole rail's width, so the stage and the panels move over with it. */
 @media (max-height: 340px) {
-  .lobby-layer {
-    --lobby-rail: 76px;
-  }
   /* Two columns of 36 px: no room for the labels (aria-label names them). */
   .lobby-rail span {
     display: none;
@@ -1674,12 +1636,7 @@
   z-index: var(--z-hud-top);
   display: inline-flex;
   gap: 2px;
-  padding: 4px;
-  border: 1px solid rgba(139, 174, 229, 0.25);
-  border-radius: 999px;
-  background: rgba(14, 26, 49, 0.84);
   backdrop-filter: blur(6px);
-  transform: translateX(-50%);
   pointer-events: auto;
 }
 .hub-scenes[hidden] {
@@ -1789,9 +1746,6 @@ body.hub-active #account-profile .nav-level {
   width: 46px;
   height: var(--hub-card-row);
   padding: 0;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--ui-accent) 14%, transparent);
-  color: var(--ui-accent);
   font: 800 calc(13px * var(--text-scale, 1))/1 var(--font-display);
   font-variant-numeric: tabular-nums;
 }
@@ -1812,7 +1766,6 @@ body.hub-active #account-coins > * {
 @media (max-height: 500px) {
   .hub-scenes {
     top: max(8px, calc(var(--safe-top, 0px) + 4px));
-    padding: 3px;
   }
   .hub-scenes button {
     width: 64px;
@@ -1884,16 +1837,6 @@ body.hub-active #account-coins > * {
   width: 64px;
   height: 34px;
   padding: 0;
-  border: 1px solid rgba(139, 174, 229, 0.35);
-  border-radius: 999px;
-  background: rgba(14, 26, 49, 0.9);
-  color: var(--ui-dim);
-  font-weight: 700;
-}
-.prefs-switch[aria-checked="true"] {
-  border-color: var(--ui-accent);
-  background: var(--ui-accent);
-  color: var(--ui-accent-ink);
 }
 .prefs-switch:disabled {
   opacity: 0.5;

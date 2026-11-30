@@ -52,7 +52,6 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  border-radius: var(--rad-md) 0 0 var(--rad-md);
 }
 .missions-main:focus-visible {
   outline: 2px solid var(--ui-accent);
@@ -91,10 +90,6 @@
   font-size: calc(15px * var(--text-scale, 1));
 }
 .missions-diff {
-  padding: 1px 6px;
-  border-radius: 5px;
-  background: color-mix(in srgb, var(--tier) 16%, transparent);
-  color: var(--tier);
   font-size: var(--fs-micro);
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -172,16 +167,8 @@
   place-items: center;
   width: 46px;
   height: 18px;
-  border: 1px solid var(--ui-accent);
-  background: transparent;
-  color: var(--ui-accent);
   font-size: calc(11px * var(--text-scale, 1));
   font-style: normal;
-  font-weight: 800;
-}
-.missions-streak-days i.is-pay.is-on {
-  background: var(--ui-accent);
-  color: var(--ui-accent-ink);
 }
 /* The daily gift on top (giftCard in missions-view.ts): its words, the
    seven days as a track under them, and Claim or Calendar at the end. */
@@ -228,9 +215,6 @@
 }
 .missions-gift-days > li.is-taken {
   background: var(--ui-accent);
-}
-.missions-gift-days > li.is-today:not(.is-taken) {
-  box-shadow: inset 0 0 0 2px var(--ui-accent);
 }
 .missions-gift-open {
   grid-area: action;

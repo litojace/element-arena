@@ -31,10 +31,7 @@
 }
 .roster-sort select {
   height: var(--ctl-s);
-  border-radius: var(--rad-sm);
   background: var(--fill-card);
-  color: var(--ui-text);
-  border: 1px solid var(--ui-line-2);
   padding: 0 8px;
   font: inherit;
 }
@@ -383,9 +380,6 @@
   min-width: 26px;
   height: 22px;
   padding: 0 4px;
-  border-radius: 6px;
-  background: var(--fill-well);
-  border: 1px solid var(--ui-line-2);
   display: grid;
   place-items: center;
 }
@@ -425,21 +419,14 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: var(--rad-md);
-  border: 1px dashed var(--ui-line-2);
-  background: var(--fill-card);
   min-width: 0;
 }
 .roster-combo-tag {
   font-family: var(--font-display);
-  font-weight: 800;
   font-size: calc(11px * var(--text-scale, 1));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 3px 6px;
-  border-radius: 6px;
-  color: var(--ui-accent);
-  border: 1px solid var(--ui-accent);
 }
 .roster-combo-text {
   display: grid;
@@ -775,9 +762,7 @@
   flex: none;
   width: 24px;
   height: 24px;
-  border-radius: var(--rad-pill);
   /* As .ui-element: the colour, tinted, behind a solid glyph. */
-  background: color-mix(in srgb, currentColor 22%, transparent);
 }
 .roster-range-badge svg {
   width: 14px;

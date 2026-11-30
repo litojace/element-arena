@@ -55,9 +55,6 @@
   flex: 0 0 200px;
   margin: 0;
 }
-.framed-dialog .st-graphics .prefs-choice > button {
-  min-height: 32px;
-}
 .st-note {
   margin: 0 0 4px;
   color: var(--ui-dim);
@@ -140,9 +137,6 @@
 .st-list > .st-server + .st-row + .st-row {
   border-top: 0;
 }
-.st-server .st-value {
-  color: var(--ui-warn, #ffb86b);
-}
 .st-value {
   flex: none;
   color: var(--ui-text);
@@ -176,10 +170,8 @@
   }
   .st-graphics .prefs-choice {
     flex-basis: 180px;
-    padding: 2px;
   }
   .framed-dialog .st-graphics .prefs-choice > button {
-    min-height: 28px;
     padding: 3px 6px;
     font-size: var(--fs-small);
   }

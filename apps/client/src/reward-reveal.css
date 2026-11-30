@@ -44,34 +44,15 @@
   align-content: center;
   gap: 8px;
   padding: 14px;
-  border: 2px solid var(--reveal);
-  border-radius: 18px;
   backface-visibility: hidden;
   transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .reveal-back {
-  background: repeating-linear-gradient(
-    45deg,
-    #142240,
-    #142240 10px,
-    #182a4e 10px,
-    #182a4e 20px
-  );
   color: var(--reveal);
   font: 800 calc(72px * var(--text-scale, 1))/1 var(--display, sans-serif);
 }
 .reveal-front {
   transform: rotateY(180deg);
-  background:
-    radial-gradient(
-      circle at 50% 35%,
-      color-mix(in srgb, var(--reveal) 35%, transparent),
-      transparent 65%
-    ),
-    linear-gradient(180deg, #1c2b4f, #0d1630);
-  box-shadow:
-    0 0 24px color-mix(in srgb, var(--reveal) 55%, transparent),
-    inset 0 0 0 1px #ffffff14;
   text-align: center;
 }
 .reveal-card.is-flipped .reveal-back {
@@ -109,9 +90,6 @@
 }
 .reveal-slot {
   padding: 2px 10px;
-  border-radius: 999px;
-  background: #0a1222cc;
-  color: #e9cf95;
   font: 700 calc(10px * var(--text-scale, 1))/16px var(--body, sans-serif);
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -150,7 +128,6 @@
   font: 800 calc(18px * var(--text-scale, 1))/1.15 var(--display, sans-serif);
 }
 .reveal-source {
-  color: #b0c2dd;
   font-size: calc(12px * var(--text-scale, 1));
 }
 /* "Wear it now" beside Later / Next. */

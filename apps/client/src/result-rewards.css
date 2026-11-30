@@ -117,9 +117,6 @@
   font-style: normal;
 }
 /* A mastery tier's name in its tier's colour (the tile's --rw-mark). */
-#arena-overlay#arena-overlay .rw-tile.has-mark .rw-tier {
-  color: var(--rw-mark);
-}
 #arena-overlay#arena-overlay .rw-value small {
   margin-left: 4px;
   font: 500 calc(12px * var(--text-scale, 1))/1 var(--font-body);
@@ -171,13 +168,9 @@
   top: 6px;
   right: 8px;
   padding: 3px 8px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--ui-accent-hi), var(--ui-accent));
-  color: #1a1404;
   font: 800 calc(12px * var(--text-scale, 1))/1 var(--font-display);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  box-shadow: 0 0 14px color-mix(in srgb, var(--ui-accent) 60%, transparent);
   animation: rw-burst 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
   animation-delay: calc(var(--i, 0) * var(--rw-step) + 1.5s);
 }
@@ -190,9 +183,6 @@
     calc(var(--i, 0) * var(--rw-step) + 0.55s),
     calc(var(--i, 0) * var(--rw-step) + 1.4s);
 }
-#arena-overlay#arena-overlay .rw-tile.has-burst {
-  border-color: color-mix(in srgb, var(--ui-accent) 55%, transparent);
-}
 
 /* What the level gave: one line under the tiles. */
 #arena-overlay#arena-overlay .rw-levelup {
@@ -203,12 +193,8 @@
   gap: 4px 10px;
   margin: 0;
   padding: 7px 12px;
-  border: 1px solid color-mix(in srgb, var(--ui-accent) 55%, transparent);
-  border-radius: var(--rad-md);
-  background: #ffd65b14;
   font-size: calc(13px * var(--text-scale, 1));
   line-height: 1.25;
-  color: var(--ui-text);
   animation: rw-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
   animation-delay: 1.9s;
 }
@@ -216,7 +202,6 @@
   font: 800 calc(15px * var(--text-scale, 1))/1 var(--font-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ui-accent-hi);
 }
 #arena-overlay#arena-overlay .rw-levelup span + span::before {
   content: "·";
@@ -232,7 +217,6 @@
   margin: 0;
   font-size: calc(12px * var(--text-scale, 1));
   line-height: 1.3;
-  color: var(--ui-dim);
 }
 #arena-overlay#arena-overlay .rw-gift svg {
   flex: none;

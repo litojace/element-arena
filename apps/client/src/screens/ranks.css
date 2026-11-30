@@ -28,13 +28,6 @@
   gap: 6px;
   min-height: 0;
   padding: var(--sp-4);
-  border-radius: var(--rad-lg);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--rank) 14%, var(--ui-bg-1)),
-    var(--ui-bg-1) 60%
-  );
-  border: 1px solid color-mix(in srgb, var(--rank) 40%, transparent);
   overflow: hidden auto;
   overscroll-behavior: contain;
   text-align: center;
@@ -89,10 +82,6 @@
   min-height: 24px;
   margin: 2px 0 0;
   padding: 3px 10px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--rank) 50%, transparent);
-  background: color-mix(in srgb, var(--rank) 14%, transparent);
-  color: var(--ui-text);
   font-size: var(--fs-small);
   font-weight: 700;
   line-height: 1.2;
@@ -275,7 +264,6 @@
   gap: 8px;
   height: 30px;
   padding-bottom: 2px;
-  border-radius: 8px;
   border: 1px solid var(--ui-line-2);
   font-style: normal;
   line-height: 1;
@@ -329,11 +317,6 @@
   place-items: center;
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-}
-.rk-tier.is-earned .rk-got {
-  background: color-mix(in srgb, var(--ui-ok) 18%, transparent);
-  color: var(--ui-ok);
 }
 .rk-got > svg {
   width: 14px;
@@ -369,13 +352,10 @@
 }
 .rk-head {
   height: 34px;
-  font-family: var(--font-display);
-  font-weight: 700;
   font-size: var(--fs-small);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--ui-dim);
-  background: var(--fill-card);
 }
 .rk-head > span:first-child {
   text-align: center;
@@ -514,11 +494,6 @@
 /* Your row, pinned under the board wherever you stand. */
 .rk-pin > .rk-row {
   height: 56px;
-  border-top: 2px solid var(--ui-accent);
-  background: #1d2648;
-}
-.rk-pin .rk-place {
-  color: var(--ui-accent);
 }
 
 /* A short desktop window (720 px): the card fits whole without scrolling. */
@@ -646,7 +621,6 @@
   .rk-steps > i {
     height: 18px;
     padding-bottom: 0;
-    border-radius: 5px;
   }
   .rk-steps > i > b {
     font-size: var(--fs-micro);
