@@ -46,7 +46,7 @@ const BESPOKE = new Set([
   "tremor",
   "landslide",
   "skyline-lance",
-  "sanctuary",
+  "sunlink",
   "full-moon",
   "leaf-storm",
   "overgrowth",

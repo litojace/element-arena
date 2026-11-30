@@ -599,7 +599,7 @@ the Raid Hub's guide and the raid briefing read them from there.
 **Sunbara** (3)
 
 - **Grumblecrag:** a fallen ally inside Warm Spring is revived twice as fast.
-- **Gloomshade:** Warm Spring and Sanctuary cleanse curses from allies inside.
+- **Gloomshade:** Warm Spring cleanses curses from allies inside it, Sunlink from the ally it holds (Sanctuary until 30 Nov 2026).
 - **Somnara:** Warm Spring wakes sleepers inside it (as any ally's zone does)
   and keeps them from going Drowsy.
 

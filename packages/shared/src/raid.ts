@@ -1248,8 +1248,8 @@ export const RAID_BOSS_PERKS: Partial<
       text: "A mortar landing on a dark lantern relights it.",
     },
     sunbara: {
-      skill: "Warm Spring and Sanctuary",
-      text: "Allies inside your spring or glade are cleansed of curses.",
+      skill: "Warm Spring and Sunlink",
+      text: "Allies inside your spring, or held by your Sunlink, are cleansed of curses.",
     },
     wombolder: {
       skill: "Landslide",

@@ -2363,33 +2363,31 @@ const art: Record<string, { el: Element; draw: () => string }> = {
       star(104, 42, 6, "#fff6c2") +
       star(64, 16, 5, "#fff6c2"),
   },
-  Sanctuary: {
+  Sunlink: {
     el: "light",
     draw: () =>
-      // A sunny glade under a dome of light, healing drifting up.
-      floorGlow("light", 64, 94, 58, 20) +
-      `<ellipse cx="64" cy="94" rx="50" ry="15" fill="#1f5a3c"/>` +
-      `<ellipse cx="64" cy="94" rx="50" ry="15" fill="none" stroke="${L.accent[2]}" stroke-width="2.2"/>` +
-      `<path d="M14 94 A50 64 0 0 1 114 94" fill="url(#sa-glow-light)" opacity=".7"/>` +
-      `<path d="M14 94 A50 64 0 0 1 114 94" fill="none" stroke="${L.accent[2]}" stroke-width="2" stroke-dasharray="5 5" opacity=".8"/>` +
-      [
-        [30, 96],
-        [48, 104],
-        [80, 104],
-        [98, 96],
-        [64, 86],
-      ]
-        .map(
-          ([x, y]) =>
-            `<path d="M${x - 2} ${y} Q${x - 4} ${y - 6} ${x - 8} ${y - 10} M${x} ${y} Q${x} ${y - 8} ${x + 1} ${y - 14} M${x + 2} ${y} Q${x + 4} ${y - 6} ${x + 8} ${y - 9}" fill="none" stroke="${L.accent[1]}" stroke-width="2.4" stroke-linecap="round"/>`,
-        )
-        .join("") +
-      `<circle cx="40" cy="84" r="3" fill="#ffe066"/><circle cx="90" cy="86" r="3" fill="#fff6c2"/>` +
-      halo("light", 64, 30, 22) +
-      `<circle cx="64" cy="30" r="9" fill="#ffe066"/><circle cx="64" cy="30" r="6" fill="#fff6c2"/>` +
-      plus(40, 60, 7, "#7dffb0") +
-      plus(88, 54, 8, "#7dffb0") +
-      plus(64, 70, 5, "#7dffb0", 0.8),
+      // A ray of sun arcing from Sunbara's yuzu to a teammate far off, who
+      // stands in a halo with healing rising. Drawn high: the button's
+      // label covers the bottom.
+      floorGlow("light", 96, 74, 30, 10) +
+      `<ellipse cx="96" cy="74" rx="20" ry="6" fill="none" stroke="#ffe066" stroke-width="2.6"/>` +
+      `<path d="M30 52 Q60 -4 92 40" fill="none" stroke="#4a3a18" stroke-width="11" stroke-linecap="round" opacity=".35"/>` +
+      `<path d="M30 52 Q60 -4 92 40" fill="none" stroke="${L.accent[1]}" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M30 52 Q60 -4 92 40" fill="none" stroke="#fff6c2" stroke-width="2.6" stroke-linecap="round"/>` +
+      star(48, 22, 6, "#fff6c2") +
+      star(72, 20, 5, "#ffe066") +
+      `<circle cx="96" cy="52" r="11" fill="#fff6c2" stroke="#ffe066" stroke-width="2.4"/>` +
+      `<path d="M83 72 Q96 58 109 72Z" fill="#fff6c2" stroke="#ffe066" stroke-width="2.4" stroke-linejoin="round"/>` +
+      yuzu(28, 62, 14) +
+      plus(116, 30, 7, "#7dffb0") +
+      plus(112, 88, 5, "#7dffb0", 0.8) +
+      sparks(
+        [
+          [14, 30, 1.3],
+          [20, 96, 1.2],
+        ],
+        L.accent[2],
+      ),
   },
 
   // Astrabun · Psychic

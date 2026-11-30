@@ -218,7 +218,7 @@ export const CHAMPION_QUIPS: Record<CharacterId, readonly Quip[]> = {
     q("skill0", "Yuzu? Fresh from my head."),
     q("jump", "Sunshine power, activate!"),
     q("wave", "Did you drink water today?"),
-    q("skill3", "Sanctuary! Everyone's safe here."),
+    q("skill3", "Sunlink! I've got you, wherever you are."),
   ],
   astrabun: [
     q("skill0", "Hop hop! I'm on the moon!"),

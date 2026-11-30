@@ -52,7 +52,7 @@ it("pins roster health (champion balance overhaul) and movement speeds", () => {
     pyranda: [152, 235],
     glacelle: [158, 255],
     halcyra: [141, 260],
-    sunbara: [190, 240],
+    sunbara: [203, 240],
     astrabun: [132, 262],
     wombolder: [173, 232],
     shadopus: [132, 278],

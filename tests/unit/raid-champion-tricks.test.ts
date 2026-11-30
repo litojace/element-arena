@@ -100,8 +100,9 @@ describe("Grumblecrag tricks", () => {
     const progress = (spring: boolean) => {
       const a = arena("grumblecrag", ["sunbara", "voltkit"]);
       const [p, fallen] = [hero(a, 0), hero(a, 1)];
-      Object.assign(p, { x: 300, y: 450 });
       Object.assign(fallen, { x: 360, y: 450 });
+      // The spring goes down at the aim: on the fallen ally.
+      aim(p, 360, 450, { x: 300, y: 450 });
       down(a, fallen);
       if (spring) a.cast(p, skill("sunbara", "warm-spring"));
       run(a, 0.6);
@@ -300,12 +301,12 @@ describe("Gloomshade tricks", () => {
     a.tick(1 / 30);
     expect(lantern.lit).toBe(true);
   });
-  for (const id of ["warm-spring", "sanctuary"])
-    it(`Sunbara's ${id} cleanses curses from allies inside it`, () => {
+  for (const id of ["warm-spring", "sunlink"])
+    it(`Sunbara's ${id} cleanses curses from the ally it is cast on, from afar`, () => {
       const a = arena<GloomshadeArena>("gloomshade", ["sunbara", "voltkit"]);
       const [p, cursed] = [hero(a, 0), hero(a, 1)];
-      Object.assign(p, { x: 800, y: 450 });
-      Object.assign(cursed, { x: 860, y: 450 });
+      Object.assign(cursed, { x: 1200, y: 450 });
+      aim(p, 1200, 450, { x: 800, y: 450 });
       a.raid.curses = { [cursed.id]: { stacks: 2, hauntedUntil: 0 } };
       a.cast(p, skill("sunbara", id));
       a.tick(1 / 30);
@@ -487,8 +488,9 @@ describe("Somnara tricks", () => {
   it("Sunbara's Warm Spring wakes sleepers and keeps them from going Drowsy", () => {
     const a = arena<SomnaraArena>("somnara", ["sunbara", "voltkit"]);
     const [p, sleeper] = [hero(a, 0), hero(a, 1)];
-    Object.assign(p, { x: 800, y: 450 });
+    // Cast from afar: the spring goes down at the aim, under the sleeper.
     Object.assign(sleeper, { x: 860, y: 450 });
+    aim(p, 860, 450, { x: 400, y: 450 });
     for (let i = 0; i < S.drowsy.stacks; i++) drowsy(a, sleeper);
     expect(a.has(sleeper, "sleep")).toBe(true);
     a.cast(p, skill("sunbara", "warm-spring"));

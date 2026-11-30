@@ -501,6 +501,17 @@ export type AbilityKind =
    * px/s for `duration`, hitting like a zone every `tickInterval`.
    */
   | "steer";
+/**
+ * Cast for one's own side: a healing zone placed at the aim (Warm Spring) or
+ * Sunlink. With no cursor (a phone, a controller) they aim at a teammate.
+ */
+export const allySkill = (
+  a:
+    Pick<Ability, "kind" | "heal" | "damage" | "follow" | "tether"> | undefined,
+) =>
+  !!a &&
+  ((a.kind === "zone" && !!a.heal && !a.damage && !a.follow) ||
+    (a.kind === "tether" && !!a.tether?.ally));
 /** Strikes in front of the caster, within `range` and `arc` (raids treat them alike). */
 export const STRIKE_KINDS: AbilityKind[] = ["melee", "pound", "clamp", "throw"];
 /** Rings round the caster, within `radius` (raids treat them alike). */
@@ -591,6 +602,12 @@ export interface Ability {
   tether?: {
     tick: number;
     breakRange: number;
+    /**
+     * Sunlink: the stream locks onto the ally nearest the aim (the caster
+     * itself if none is in reach, at `selfHeal`) and heals `heal` a tick
+     * instead of hurting.
+     */
+    ally?: boolean;
     /** Seconds the caster runs faster from the cast (Live Wire: to chase). */
     haste?: number;
     yank?: {
@@ -1735,9 +1752,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Light",
     role: "Support",
     description:
-      "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals the whole team.",
+      "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals teammates from afar.",
     color: 0xffc26b,
-    health: 190,
+    health: 203,
     speed: 240,
     basic: basic(
       "sunseed",
@@ -1766,15 +1783,17 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         0,
         12,
-        "Open a warm spring at your feet for 3.5 seconds. Allies inside heal 4 HP every half second; Sunbara heals half that.",
+        "Open a warm spring at the aim (up to 600 px) for 3.5 seconds: drop it under a teammate. Allies inside heal 5 HP every half second; Sunbara heals half that.",
+        // At the aim, not at Sunbara's feet (30 Nov): teammates rarely stood
+        // beside Sunbara, so its springs mostly healed Sunbara itself.
         {
           radius: 130,
-          range: 0,
+          range: 600,
           duration: 3.5,
           tickDelay: 0.25,
           tickInterval: 0.5,
           knockback: 0,
-          heal: 4,
+          heal: 5,
           selfHeal: 0.5,
         },
       ),
@@ -1788,24 +1807,24 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         { radius: 150, knockback: 80, status: "stun", statusDuration: 0.5 },
       ),
       ability(
-        "sanctuary",
-        "Sanctuary",
-        "zone",
+        "sunlink",
+        "Sunlink",
+        "tether",
         0,
         20,
-        "For 4 seconds a sunny glade follows you: allies inside heal 7 HP every half second (Sunbara half that), enemies inside are slowed.",
+        "Lock a ray of sunlight onto the ally nearest the aim (up to 650 px): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 800 px away or out of sight. With no ally in reach, Sunbara links itself, healing three quarters as much.",
+        // Replaced Sanctuary (30 Nov): a glade round Sunbara healed allies
+        // only if they stood in it, so most of its healing went to Sunbara.
+        // Its own link heals three quarters: in a duel Sunlink stands in for
+        // the glade's heal and slow. At half the Expert bot's duels fell
+        // about 9 points; in full the Hard bot's rose to 68%.
         {
-          radius: 220,
-          range: 0,
-          follow: true,
+          range: 650,
           duration: 4,
-          tickDelay: 0.25,
-          tickInterval: 0.5,
           knockback: 0,
-          heal: 7,
-          selfHeal: 0.5,
-          status: "slow",
-          statusDuration: 0.6,
+          heal: 3,
+          selfHeal: 0.75,
+          tether: { tick: 0.25, breakRange: 800, ally: true },
         },
       ),
     ],
@@ -2501,7 +2520,7 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
   pyranda: 0.993,
   glacelle: 0.947,
   halcyra: 1.053,
-  sunbara: 1.052,
+  sunbara: 0.93,
   astrabun: 0.992,
   wombolder: 0.902,
   shadopus: 1.014,
@@ -2530,7 +2549,7 @@ export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
   pyranda: 0.817,
   glacelle: 0.915,
   halcyra: 0.835,
-  sunbara: 0.914,
+  sunbara: 0.792,
   astrabun: 1.113,
   wombolder: 1.069,
   shadopus: 1.102,
@@ -2555,7 +2574,7 @@ export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
   pyranda: 0.827,
   glacelle: 0.91,
   halcyra: 0.774,
-  sunbara: 0.878,
+  sunbara: 0.8,
   astrabun: 1.21,
   wombolder: 1.185,
   shadopus: 1.151,
@@ -4307,15 +4326,15 @@ export const RITES: Rite[] = [
     "major",
     "warm-spring",
     "Hot Spring",
-    "Warm Spring heals allies 6 per tick instead of 4.",
-    { set: { heal: 6 } },
+    "Warm Spring heals allies 7 per tick instead of 5.",
+    { set: { heal: 7 } },
   ),
   rite(
     "sunbara",
     "major",
-    "sanctuary",
+    "sunlink",
     "Long Summer",
-    "Sanctuary lasts 5.5s instead of 4s.",
+    "Sunlink lasts 5.5s instead of 4s.",
     { set: { duration: 5.5 } },
   ),
   rite(

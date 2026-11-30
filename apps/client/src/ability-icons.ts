@@ -226,7 +226,7 @@ const rosterIconSources: Record<string, string> = {
   "Yuzu Toss": "Wild Bloom",
   "Warm Spring": "Root Garden",
   Daybreak: "Solar Bloom",
-  Sanctuary: "Verdant Guard",
+  Sunlink: "Verdant Guard",
   "Mallet Bop": "Bough Bash",
   "Mochi Pound": "Stone Knuckle",
   "Sticky Mochi": "Bramble Seed",

@@ -119,7 +119,7 @@ describe("special skills", () => {
       "halcyon-rewind",
       "ink-cloud",
       "warm-spring",
-      "sanctuary",
+      "sunlink",
       // Sloth Time and Lazy Swap slow and move, they don't hurt.
       "sloth-time",
       "lazy-swap",

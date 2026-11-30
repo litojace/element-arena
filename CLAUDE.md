@@ -298,6 +298,21 @@ must stay within what we already ship. Details and measurements:
   `?perf=1` shows the same numbers over the battle, for a player to
   screenshot.
 
+## Balancing champions and skills: measure with the Expert bot
+
+The owner's players are skilled (owner, 30 Nov): balance a new champion, a
+new or changed skill, or a stat change with the **Expert** bot (the
+balance-only `expert` level, `EXPERT_PROFILE` in `apps/server/src/bot.ts`),
+not Hard or Normal alone. Run Expert first, then Hard as a check (Hard is
+what players meet in bot matches), and compare against `origin/main`
+measured the same way (a worktree of main), so the change is what moves.
+Targets (docs/balance-overhaul.md, "Sixth pass"): Expert within about
+35–65% and Hard within about 42–58% in duels; in 2v2 and free-for-all,
+near the fair rate. Tools: `scripts/balance/round-robin.ts` (`expert` level,
+`RR_ONLY=<id>` for one champion's pairings), `scripts/balance/tune.ts`,
+`scripts/balance/tune-teams.ts`. Put the Expert and Hard numbers, before and
+after, in the PR.
+
 ## Database migrations reach production on their own
 
 A push to `main` that adds a file in `supabase/migrations/` applies it to the

@@ -1928,28 +1928,43 @@ export class Arena {
     if (a.kind === "tether") {
       // Live Wire: Coilemur runs faster to chase, wire or no wire.
       if (a.tether?.haste) this.status(p, "haste", a.tether.haste);
-      // The enemy nearest the aim, within reach and in sight.
+      // The enemy nearest the aim, within reach and in sight (Sunlink: the
+      // ally nearest it, or the caster itself if none is in reach).
       const aim = { x: p.lastInput.aimX, y: p.lastInput.aimY };
-      const target = enemies
-        .filter(
-          (e) =>
-            e.hp > 0 &&
-            // A stealthed enemy can't be picked out (Ink Cloud).
-            !this.has(e, "stealth") &&
-            Math.hypot(e.x - p.x, e.y - p.y) <= a.range + this.hitRadius(e) &&
-            this.lineClear(p, e),
-        )
-        .sort(
-          (m, n) =>
-            Math.hypot(m.x - aim.x, m.y - aim.y) -
-            Math.hypot(n.x - aim.x, n.y - aim.y),
-        )[0];
+      const team = this.teamOf(p);
+      const pool = a.tether?.ally
+        ? this.players.filter(
+            (o) =>
+              o !== p &&
+              !o.raidBoss &&
+              this.teamOf(o) === team &&
+              Math.hypot(o.x - p.x, o.y - p.y) <= a.range + this.hitRadius(o) &&
+              this.lineClear(p, o),
+          )
+        : enemies;
+      const target =
+        pool
+          .filter(
+            (e) =>
+              e.hp > 0 &&
+              // A stealthed enemy can't be picked out (Ink Cloud).
+              !this.has(e, "stealth") &&
+              Math.hypot(e.x - p.x, e.y - p.y) <= a.range + this.hitRadius(e) &&
+              this.lineClear(p, e),
+          )
+          .sort(
+            (m, n) =>
+              Math.hypot(m.x - aim.x, m.y - aim.y) -
+              Math.hypot(n.x - aim.x, n.y - aim.y),
+          )[0] ?? (a.tether?.ally ? p : undefined);
       const slot = this.kit(p).skills.findIndex((k) => k.id === a.id);
       if (target)
         p.tether = {
           target: target.id,
           until: this.time + a.duration,
-          nextTick: this.time + (a.tether?.tick ?? 0.25),
+          // Sunlink heals at once (the stream's first tick lands at the end
+          // of this step), a stream that hurts a tick later.
+          nextTick: this.time + (a.tether?.ally ? 0 : (a.tether?.tick ?? 0.25)),
           skill: slot,
         };
       else if (slot >= 0 && slot !== ULT_SLOT && !a.tether?.haste)
@@ -2541,20 +2556,36 @@ export class Arena {
     const t = p.tether!;
     const a = this.kit(p).skills[t.skill];
     const target = this.players.find((q) => q.id === t.target);
+    const ally = !!a?.tether?.ally;
     if (
       !a ||
       !target ||
       target.hp <= 0 ||
       target.out ||
-      // Slipping into stealth snaps the stream: it can't see its target.
-      this.has(target, "stealth") ||
+      // Slipping into stealth snaps the stream: it can't see its target
+      // (an ally's, Sunlink, it still can).
+      (!ally && this.has(target, "stealth")) ||
       disabled ||
       this.time >= t.until ||
-      Math.hypot(target.x - p.x, target.y - p.y) >
-        (a.tether?.breakRange ?? 470) + this.hitRadius(target) ||
-      !this.lineClear(p, target)
+      (target !== p &&
+        (Math.hypot(target.x - p.x, target.y - p.y) >
+          (a.tether?.breakRange ?? 470) + this.hitRadius(target) ||
+          !this.lineClear(p, target)))
     ) {
       p.tether = undefined;
+      return;
+    }
+    if (ally) {
+      // Sunlink: a tick of healing (the caster's own link at `selfHeal`).
+      if (this.time >= t.nextTick) {
+        t.nextTick += a.tether?.tick ?? 0.25;
+        if (this.phase === "playing")
+          this.heal(
+            target,
+            (a.heal ?? 0) * (target === p ? (a.selfHeal ?? 1) : 1),
+            a.id,
+          );
+      }
       return;
     }
     const yank = a.tether?.yank;

@@ -667,9 +667,9 @@
     "name": "Sunbara",
     "element": "Light",
     "role": "Support",
-    "description": "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals the whole team.",
+    "description": "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals teammates from afar.",
     "color": "#ffc26b",
-    "health": 190,
+    "health": 203,
     "speed": 240,
     "reach": 620,
     "basic": {
@@ -689,7 +689,7 @@
       },
       {
         "name": "Warm Spring",
-        "description": "Open a warm spring at your feet for 3.5 seconds. Allies inside heal 4 HP every half second; Sunbara heals half that.",
+        "description": "Open a warm spring at the aim (up to 12 m) for 3.5 seconds: drop it under a teammate. Allies inside heal 5 HP every half second; Sunbara heals half that.",
         "kind": "zone",
         "damage": 0,
         "cooldown": 12
@@ -704,12 +704,11 @@
       }
     ],
     "ultimate": {
-      "name": "Sanctuary",
-      "description": "For 4 seconds a sunny glade follows you: allies inside heal 7 HP every half second (Sunbara half that), enemies inside are slowed.",
-      "kind": "zone",
+      "name": "Sunlink",
+      "description": "Lock a ray of sunlight onto the ally nearest the aim (up to 13 m): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 16 m away or out of sight. With no ally in reach, Sunbara links itself, healing three quarters as much.",
+      "kind": "tether",
       "damage": 0,
-      "cooldown": 20,
-      "status": "slow"
+      "cooldown": 20
     },
     "skins": [
       {
