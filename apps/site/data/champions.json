@@ -705,7 +705,7 @@
     ],
     "ultimate": {
       "name": "Sunlink",
-      "description": "Lock a ray of sunlight onto the ally nearest the aim (up to 13 m): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 16 m away or out of sight. With no ally in reach, Sunbara links itself.",
+      "description": "Lock a ray of sunlight onto the ally nearest the aim (up to 13 m): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 16 m away or out of sight. With no ally in reach, Sunbara links itself, healing three quarters as much.",
       "kind": "tether",
       "damage": 0,
       "cooldown": 20

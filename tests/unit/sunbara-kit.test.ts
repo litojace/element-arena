@@ -105,7 +105,7 @@ describe("Sunlink", () => {
     a.cast(me, skill("sunlink"));
     expect(me.tether?.target).toBe(mate.id);
   });
-  it("links Sunbara itself, at full healing, with no ally in reach", () => {
+  it("links Sunbara itself, at three quarters of the healing, with no ally in reach", () => {
     const { a, me, mate } = teams();
     place(me, 300, Y, 700, Y);
     place(mate, 1500, 700);
@@ -113,7 +113,7 @@ describe("Sunlink", () => {
     a.cast(me, skill("sunlink"));
     expect(me.tether?.target).toBe(me.id);
     ticks(a, 30 * 5);
-    expect(me.hp).toBeCloseTo(60 + 16 * 3, 0);
+    expect(me.hp).toBeCloseTo(60 + 16 * 2.25, 0);
   });
 });
 
