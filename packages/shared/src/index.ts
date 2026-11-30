@@ -1812,15 +1812,17 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "tether",
         0,
         20,
-        "Lock a ray of sunlight onto the ally nearest the aim (up to 650 px): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 800 px away or out of sight. With no ally in reach, Sunbara links itself for half that.",
+        "Lock a ray of sunlight onto the ally nearest the aim (up to 650 px): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 800 px away or out of sight. With no ally in reach, Sunbara links itself.",
         // Replaced Sanctuary (30 Nov): a glade round Sunbara healed allies
         // only if they stood in it, so most of its healing went to Sunbara.
+        // Its own link heals in full: in a duel Sunlink has to stand in for
+        // the glade's heal and slow (with a half-strength self link the
+        // Expert bot's duels fell about 9 points against the same rivals).
         {
           range: 650,
           duration: 4,
           knockback: 0,
           heal: 3,
-          selfHeal: 0.5,
           tether: { tick: 0.25, breakRange: 800, ally: true },
         },
       ),

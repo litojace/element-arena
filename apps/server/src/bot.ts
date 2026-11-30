@@ -1722,15 +1722,16 @@ export class BotBrain {
           if (s.threatened && s.hpRatio < 0.65) score = 17;
           break;
         case "tether":
-          // Sunlink: onto whoever on its side needs healing most (itself
-          // only when hurt and pressed: its own link heals half).
+          // Sunlink: onto whoever on its side needs healing most; itself
+          // once hurt with the enemy about (its ultimate, so a teammate in
+          // need comes first).
           if (a.tether?.ally) {
             const pick = this.allyToHeal(arena, me, a.range * 0.9);
             if (
               pick &&
               (pick !== me
                 ? this.healthShare(arena, pick) < 0.7
-                : s.hpRatio < 0.5 && s.threatened)
+                : s.hpRatio < 0.7 && (s.threatened || s.sight))
             ) {
               score = pick !== me ? 34 : 20;
               who = pick;
@@ -1984,7 +1985,8 @@ export class BotBrain {
   /**
    * Warm Spring and Sunlink: the fighter on its side (itself included) most
    * in need of healing within `reach` and in sight. A teammate comes first
-   * at the same health: its heals give itself only half.
+   * at the same health: Warm Spring gives itself only half, and the
+   * ultimate is better spent on a teammate.
    */
   private allyToHeal(arena: Arena, me: Fighter, reach: number) {
     const team = arena.teamOf(me);

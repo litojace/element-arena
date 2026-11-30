@@ -669,7 +669,7 @@
     "role": "Support",
     "description": "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals teammates from afar.",
     "color": "#ffc26b",
-    "health": 190,
+    "health": 203,
     "speed": 240,
     "reach": 620,
     "basic": {
@@ -705,7 +705,7 @@
     ],
     "ultimate": {
       "name": "Sunlink",
-      "description": "Lock a ray of sunlight onto the ally nearest the aim (up to 13 m): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 16 m away or out of sight. With no ally in reach, Sunbara links itself for half that.",
+      "description": "Lock a ray of sunlight onto the ally nearest the aim (up to 13 m): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 16 m away or out of sight. With no ally in reach, Sunbara links itself.",
       "kind": "tether",
       "damage": 0,
       "cooldown": 20
