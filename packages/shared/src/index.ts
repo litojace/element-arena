@@ -2520,7 +2520,7 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
   pyranda: 0.993,
   glacelle: 0.947,
   halcyra: 1.053,
-  sunbara: 0.97,
+  sunbara: 0.93,
   astrabun: 0.992,
   wombolder: 0.902,
   shadopus: 1.014,
