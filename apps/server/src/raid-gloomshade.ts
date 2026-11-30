@@ -632,9 +632,15 @@ export class GloomshadeArena extends RaidArena {
             l,
             this.heroes().find((p) => p.id === z.owner),
           );
-    // Sunbara's springs wash curses off the allies inside them.
+    // Sunbara's springs wash curses off the allies inside them, and its
+    // Sunlink off the ally it holds.
+    const linked = new Set(
+      this.heroes()
+        .filter((q) => q.character === "sunbara" && q.tether)
+        .map((q) => q.tether!.target),
+    );
     for (const p of this.heroes())
-      if (p.hp > 0 && this.inSpring(p, "warm-spring", "sanctuary"))
+      if (p.hp > 0 && (this.inSpring(p, "warm-spring") || linked.has(p.id)))
         this.cleanse(p);
     // Lamplighter: lantern light heals 1% a second (more in later chapters).
     for (const p of this.heroes())

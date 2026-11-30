@@ -663,29 +663,6 @@ const lancePhysics: BeamFn = (scene, _a, x, y, tx, ty) => {
   }
   rocks(fx, tx, ty, 10, [80, 240], [2, 3.6], [0xdff4ff, 0x8ff6ff, 0x8a7a64]);
 };
-/** Sanctuary: warm light, petals and pollen drifting up, sparkles rising. */
-const sanctuaryPhysics: ZoneFn = (g, z) => {
-  const fx = fxFor(g.scene),
-    r = z.radius;
-  fx.trail(`sa-petal${z.id}`, 0.05, () => {
-    const aa = Math.random() * TAU,
-      d = Math.sqrt(Math.random()) * r;
-    fx.burst({
-      x: z.x + Math.cos(aa) * d,
-      y: z.y + Math.sin(aa) * d * SQ,
-      z: 2,
-      count: 1,
-      kind: Math.random() < 0.5 ? "debris" : "mote",
-      color: [0xffd76a, 0xfff6d6, 0x9be07a, 0xffb0c8],
-      speed: [4, 20],
-      up: [30, 70],
-      life: [1.2, 1.8],
-      size: [1.4, 2.6],
-      grav: -8,
-      drag: 1.4,
-    });
-  });
-};
 /** Full Moon: a crater, moon dust billowing, rocks thrown out. */
 const fullMoonPhysics: ImpactFn = (scene, a, x, y) => {
   const fx = fxFor(scene),
@@ -714,7 +691,6 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
   cast.landslide = then(cast.landslide, landslideDig);
   impact.landslide = then(impact.landslide, landslidePhysics);
   beam["skyline-lance"] = then(beam["skyline-lance"], lancePhysics);
-  zone.sanctuary = then(zone.sanctuary, sanctuaryPhysics);
   impact["full-moon"] = then(impact["full-moon"], fullMoonPhysics);
   return { ...kit, cast, zone, windup, impact, beam, projectile };
 }

@@ -71,6 +71,7 @@ import {
   courtDirection,
   drawAimGuide,
   pickNear,
+  SKILL_INPUT_BUFFER,
   type AimSpec,
 } from "./touch-aim";
 import {
@@ -300,6 +301,7 @@ import {
   RITE_BY_ID,
   RITE_RULES,
   kitOf,
+  allySkill,
   cycloneBlades,
   skillReady,
   unpackSnapshot,
@@ -2154,6 +2156,37 @@ function visibleEnemies(from: { x: number; y: number }, myself: Fighter) {
         Math.hypot(a.x - from.x, a.y - from.y) -
         Math.hypot(b.x - from.x, b.y - from.y),
     );
+}
+/**
+ * Warm Spring and Sunlink with no cursor (a tap on a phone, a controller):
+ * the teammate most in need of healing within `reach`, or the caster when
+ * nobody nearer needs it more (a teammate first at the same health: the
+ * caster's own share is half). Mirrors the bots' pick (apps/server/src/bot.ts).
+ */
+function allyToHeal(me: Fighter, reach: number): Fighter {
+  const s = state;
+  if (!s) return me;
+  const team = teamOf(me);
+  const share = (p: Fighter) => p.hp / Math.max(1, fullHealth(s, p));
+  let best = me,
+    need = share(me) + 0.15;
+  for (const p of s.players) {
+    if (
+      p.id === me.id ||
+      teamOf(p) !== team ||
+      p.hp <= 0 ||
+      p.out ||
+      p.raidBoss ||
+      Math.hypot(p.x - me.x, p.y - me.y) > reach
+    )
+      continue;
+    const n = share(p);
+    if (n < need) {
+      need = n;
+      best = p;
+    }
+  }
+  return best;
 }
 type RoomMode = "duel" | "teams" | "ffa" | "raid";
 let roomMode: RoomMode = (() => {
@@ -7129,10 +7162,22 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     else if (usingPad) aimAt = this.aimPoint;
     else if (controlPrefs().aimAssist && skill < 0)
       aimAt = assistAim(aimAt, bodies ?? enemies);
+    // Warm Spring and Sunlink tapped on a phone (or cast on a controller)
+    // go to a teammate, not the enemy, for as long as the cast reads the aim.
+    const healAim = this.healAim(local, skill, touch.enabled || usingPad);
+    if (healAim) aimAt = healAim;
     // A skill dragged on a phone aims where it was dragged, for as long as
     // its cast reads the aim (touch-aim.ts).
     const dragged = touch.enabled
-      ? this.draggedAim(local, extra ?? enemies)
+      ? this.draggedAim(
+          local,
+          touch.drag &&
+            allySkill(
+              kitOf(local.character, local.rites).skills[touch.drag.slot],
+            )
+            ? this.allyTargets(local)
+            : (extra ?? enemies),
+        )
       : undefined;
     if (dragged) aimAt = dragged;
     const stormAim = state ? stormTarget(state, local.id) : undefined;
@@ -7197,6 +7242,46 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       (bodies ? bodies[0] : enemies[0]);
     return { enemies, extra, bodies, target };
   }
+  /** Warm Spring or Sunlink cast with no cursor: whom, and until when (ms). */
+  private healHold?: { slot: number; for: string; until: number };
+  /**
+   * The aim of Warm Spring or Sunlink cast with no cursor (allyToHeal):
+   * picked when the skill is pressed and kept on that fighter while the cast
+   * can still read it (a buffered press). Undefined for anything else.
+   */
+  private healAim(me: Fighter, skill: number, noCursor: boolean) {
+    const now = performance.now();
+    if (skill >= 0) {
+      const a = kitOf(me.character, me.rites).skills[skill];
+      this.healHold =
+        noCursor && a && allySkill(a)
+          ? {
+              slot: skill,
+              for: allyToHeal(me, a.range).id,
+              until: now + (SKILL_INPUT_BUFFER + a.cast + 0.15) * 1000,
+            }
+          : undefined;
+    }
+    const hold = this.healHold;
+    if (!hold || now > hold.until) {
+      this.healHold = undefined;
+      return undefined;
+    }
+    const who = state?.players.find((p) => p.id === hold.for);
+    return who && who.hp > 0 ? { x: who.x, y: who.y } : undefined;
+  }
+  /** Teammates a dragged ally skill can pick (Sunlink), the caster last. */
+  private allyTargets(me: Fighter): Targetable[] {
+    const team = teamOf(me);
+    return (state?.players ?? []).filter(
+      (p) =>
+        p.id !== me.id &&
+        teamOf(p) === team &&
+        p.hp > 0 &&
+        !p.out &&
+        !p.raidBoss,
+    );
+  }
   /** The drag being honoured: its aim, for `steps` more inputs. */
   private dragged?: {
     from: NonNullable<TouchControls["drag"]>;
@@ -7252,7 +7337,14 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     if (!guide || !spec || spec.kind === "self") return;
     const drawn = this.positions.get(me.id);
     const from = { x: drawn?.x ?? me.x, y: drawn?.y ?? me.y };
-    const { enemies, extra, target } = this.aimTargets(me);
+    const aims = this.aimTargets(me);
+    // Warm Spring and Sunlink: a tap goes to a teammate (healAim), and a
+    // drag picks among teammates.
+    const ally = allySkill(kitOf(me.character, me.rites).skills[guide.slot]);
+    const target = ally ? allyToHeal(me, spec.range) : aims.target;
+    const candidates = ally
+      ? this.allyTargets(me)
+      : (aims.extra ?? aims.enemies);
     const view = this.aimView;
     let at: { x: number; y: number };
     if (guide.firm)
@@ -7281,7 +7373,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       spec.kind !== "target"
         ? undefined
         : guide.firm
-          ? pickNear<Targetable>(extra ?? enemies, at, from, spec.range)
+          ? pickNear<Targetable>(candidates, at, from, spec.range)
           : target;
     drawAimGuide(g, spec, from, at, {
       firm: guide.firm,
@@ -9596,11 +9688,28 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             reducedMotion,
           );
       }
-      // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire.
-      const wire =
+      // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
+      // Sunlink: the ray of sun to the ally it heals.
+      const linked =
         serverPlayer.tether &&
-        CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether?.yank;
-      if (serverPlayer.tether && wire) {
+        CHARACTERS[p.character].skills[serverPlayer.tether.skill]?.tether;
+      const wire = linked?.yank;
+      if (serverPlayer.tether && linked?.ally) {
+        const to =
+          serverPlayer.tether.target === p.id
+            ? { x, y: y - jump }
+            : this.positions.get(serverPlayer.tether.target);
+        if (to)
+          kit.drawSunlink(
+            this,
+            x,
+            y - jump,
+            to.x,
+            to.y,
+            reducedMotion ? 0 : _time,
+            CHARACTERS[p.character].color,
+          );
+      } else if (serverPlayer.tether && wire) {
         const to = this.positions.get(serverPlayer.tether.target);
         if (to)
           kit.drawLiveWire(

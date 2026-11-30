@@ -746,6 +746,8 @@ export class BotBrain {
   private nextDaze = 0;
   private dazed = false;
   private wantSkill = -1;
+  /** Where an ally skill (Warm Spring, Sunlink) goes: the fighter it is for. */
+  private healFor?: Fighter;
   /** Projectile ids already judged (dodge or not) so it decides once per shot. */
   private judged = new Map<number, boolean>();
   private cloneDecision?: { until: number; fooled: boolean };
@@ -1404,6 +1406,16 @@ export class BotBrain {
         }
       }
     }
+    // An ally skill (Warm Spring, Sunlink) goes to the fighter it is for,
+    // a little ahead of where it is walking.
+    const healFor =
+      this.wantSkill >= 0 && skillReady(me, this.wantSkill, t)
+        ? this.healFor
+        : undefined;
+    if (healFor && healFor.hp > 0) {
+      ax = healFor.x + healFor.vx * 0.25;
+      ay = healFor.y + healFor.vy * 0.25;
+    }
     input.aimX = clamp(ax, 0, RULES.width);
     input.aimY = clamp(ay, 0, RULES.height);
     // ---- Attack.
@@ -1648,11 +1660,14 @@ export class BotBrain {
         ? this.profile.smartUltimate
         : (this.profile.pvpSmartUltimate ?? this.profile.smartUltimate);
     let best = -1,
-      bestScore = 0;
+      bestScore = 0,
+      healFor: Fighter | undefined;
     skills.forEach((a: Ability, i) => {
       if (!skillReady(me, i, t)) return;
       if (this.profile.unknownKinds?.includes(a.kind)) return;
       let score = 0;
+      // An ally skill's fighter (Warm Spring, Sunlink): who it is cast for.
+      let who: Fighter | undefined;
       const reach = (range: number) => s.dist <= range;
       switch (a.kind) {
         case "projectile":
@@ -1707,9 +1722,23 @@ export class BotBrain {
           if (s.threatened && s.hpRatio < 0.65) score = 17;
           break;
         case "tether":
+          // Sunlink: onto whoever on its side needs healing most (itself
+          // only when hurt and pressed: its own link heals half).
+          if (a.tether?.ally) {
+            const pick = this.allyToHeal(arena, me, a.range * 0.9);
+            if (
+              pick &&
+              (pick !== me
+                ? this.healthShare(arena, pick) < 0.7
+                : s.hpRatio < 0.5 && s.threatened)
+            ) {
+              score = pick !== me ? 34 : 20;
+              who = pick;
+            }
+          }
           // Live Wire: wire a target that keeps its distance (it can't run
           // off any more); one already up close needs it less.
-          if (a.tether?.yank) {
+          else if (a.tether?.yank) {
             // Well inside its reach: the wind-up gives the target time to
             // step out, and a wire that finds nobody is wasted.
             if (s.sight && reach(a.range * 0.8)) score = s.dist > 140 ? 22 : 10;
@@ -1853,11 +1882,22 @@ export class BotBrain {
           break;
         case "zone":
           if (a.heal) {
-            // A spring that follows (Sanctuary) is worth a big hit in the
-            // thick of a fight; one left behind (Warm Spring) is a breather
-            // for when hurt and under pressure.
+            // A spring that follows is worth a big hit in the thick of a
+            // fight. One cast at the aim (Warm Spring) goes under a hurt
+            // teammate; on itself it is a breather for when hurt and pressed.
             if (a.follow) {
               if (s.sight && reach(a.radius + RULES.radius * 0.5)) score = 33;
+            } else if (a.range > 0) {
+              const pick = this.allyToHeal(arena, me, a.range);
+              if (
+                pick &&
+                (pick !== me
+                  ? this.healthShare(arena, pick) < 0.8
+                  : s.hpRatio < 0.8 && s.threatened)
+              ) {
+                score = pick !== me ? 22 : 18;
+                who = pick;
+              }
             } else if (s.hpRatio < 0.8 && s.threatened) score = 18;
           } else if (a.follow) {
             if (reach(a.radius * 0.9)) score = a.damage * 5;
@@ -1910,8 +1950,9 @@ export class BotBrain {
         hasMark(combo.self ? me : enemy, me.id, t)
       )
         score *= 1.6;
-      // The ultimate (last slot): clever bots save it for a finish or an opening.
-      if (i === skills.length - 1 && smart) {
+      // The ultimate (last slot): clever bots save it for a finish or an
+      // opening (a heal goes out when someone needs it).
+      if (i === skills.length - 1 && smart && !who) {
         const opening =
           s.enemyDisabled ||
           s.enemyRatio < 0.55 ||
@@ -1926,13 +1967,44 @@ export class BotBrain {
       if (score > bestScore) {
         bestScore = score;
         best = i;
+        healFor = who;
       }
     });
     if (best >= 0 && this.random() < this.profile.skillUse) {
       void target;
+      this.healFor = healFor;
       return best;
     }
     return -1;
+  }
+  /** Health left, as a share of the most this fighter can have. */
+  private healthShare(arena: Arena, p: Fighter) {
+    return p.hp / maxHealth(p.character, arena.mode, arena.players.length);
+  }
+  /**
+   * Warm Spring and Sunlink: the fighter on its side (itself included) most
+   * in need of healing within `reach` and in sight. A teammate comes first
+   * at the same health: its heals give itself only half.
+   */
+  private allyToHeal(arena: Arena, me: Fighter, reach: number) {
+    const team = arena.teamOf(me);
+    let best: Fighter | undefined,
+      need = Infinity;
+    for (const o of arena.players) {
+      if (o.hp <= 0 || o.out || o.raidBoss || arena.teamOf(o) !== team)
+        continue;
+      if (
+        o !== me &&
+        (Math.hypot(o.x - me.x, o.y - me.y) > reach || !arena.lineClear(me, o))
+      )
+        continue;
+      const n = this.healthShare(arena, o) + (o === me ? 0.15 : 0);
+      if (n < need) {
+        need = n;
+        best = o;
+      }
+    }
+    return best;
   }
 }
 

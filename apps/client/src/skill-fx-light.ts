@@ -806,116 +806,117 @@ function daybreak(
   });
 }
 
-// ───────────── Sanctuary ─────────────
+// ───────────── Sunlink ─────────────
 /**
- * A sunny glade that follows Sunbara (the zone's own position each frame):
- * grass and flowers out to the radius, shafts of sun, pollen, heal pluses.
- * Enemies are slowed inside, shown by petals drifting along the rim. Opens
- * with the ultimate's screen-wide moment.
+ * Sunlink opens: a sunrise over Sunbara's head and a ring of glitter, with
+ * the ultimate's screen-wide moment. The ray itself is drawn each frame
+ * while the server holds the link (drawSunlink).
  */
-function sanctuary(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    { x, y } = z,
-    c = z.color,
-    dur = z.ability.duration || 1,
-    t = progress * dur,
-    grow = ease(Math.min(1, t / 0.35)),
-    fade = progress > 0.9 ? (1 - progress) / 0.1 : 1,
-    a = fade,
-    rr = r * grow;
-  fx.trail(`sct${z.id}`, 999, () => {
-    fx.ultimate(GOLD, 900);
-    fx.shake(160, 0.004);
-    glitter(fx, x, y, 40, c, 2);
-    fx.burst({
-      x,
-      y,
-      z: 20,
-      count: 26,
-      kind: "mote",
-      color: [0xffb3c8, CREAM, LEAF],
-      speed: [r * 0.8, r * 1.8],
-      up: [80, 220],
-      life: [0.9, 1.6],
-      size: [1.6, 2.6],
-      grav: 60,
-      drag: 1.6,
+function sunlinkCast(
+  scene: Phaser.Scene,
+  _a: Ability,
+  x: number,
+  y: number,
+  _angle: number,
+  color: number,
+  shot: Shot,
+) {
+  const fx = fxFor(scene);
+  fx.ultimate(GOLD, 900);
+  glitter(fx, x, y, 20, color, 1.4);
+  shot(fx.reduced ? 200 : 520, (k) => {
+    const rise = ease(Math.min(1, k * 2));
+    fx.glow(x, y - 30 - rise * 30, 50 * (1 - k * 0.3), GOLD, 0.7 * (1 - k));
+    fx.glow(x, y - 30 - rise * 30, 20, CREAM, 0.8 * (1 - k));
+  });
+}
+
+/**
+ * Sunlink: a ray of sunlight from the yuzu on Sunbara's head to the ally it
+ * heals, drawn each frame while the server holds the link. Little suns ride
+ * it to the ally, a warm halo turns under the ally's feet and pluses rise
+ * from them. Linked to itself (no ally in reach), the halo turns under
+ * Sunbara alone.
+ */
+export function drawSunlink(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  tx: number,
+  ty: number,
+  now: number,
+  color: number,
+) {
+  const fx = fxFor(scene),
+    self = Math.hypot(tx - x, ty - y) < 4,
+    // From the yuzu on its head to the ally's chest.
+    sx = x,
+    sy = y - 46,
+    ex = tx,
+    ey = ty - 20,
+    pulse = 0.8 + 0.2 * Math.sin(now / 160);
+  if (!self) {
+    const len = Math.hypot(ex - sx, ey - sy) || 1,
+      // A ray of light bows gently upward, like a rainbow's arc.
+      lift = Math.min(36, len * 0.1);
+    const at = (t: number) => ({
+      x: sx + (ex - sx) * t,
+      y: sy + (ey - sy) * t - Math.sin(t * Math.PI) * lift,
     });
-  });
-  // The glade opening: a sunlit shockwave out to the real radius.
-  if (t < 0.6) {
-    const k = t / 0.6;
-    fx.shockwave(x, y, r * ease(k), k, GOLD, 14);
-    fx.glow(x, y - 40, 90, 0xffffff, 0.7 * (1 - k));
-  }
-  // Grass and warm light on the floor.
-  fx.floorSolid
-    .fillStyle(0x4f8a3a, 0.16 * a)
-    .fillEllipse(x, y, rr * 2, rr * 2 * SQ);
-  fx.floorSolid
-    .fillStyle(LEAF, 0.14 * a)
-    .fillEllipse(x, y, rr * 1.6, rr * 1.6 * SQ);
-  fx.glow(x, y, rr * 1.05, GOLD, 0.32 * a, true);
-  fx.floor.lineStyle(3, GOLD, 0.6 * a).strokeEllipse(x, y, rr * 2, rr * 2 * SQ);
-  // Grass tufts and flowers around the rim (they travel with the glade).
-  const n = Math.max(14, Math.round(rr / 10));
-  for (let i = 0; i < n; i++) {
-    const ang = (i * TAU) / n + hash(z.id + i) * 0.15,
-      d = rr * (0.92 + hash(i * 3) * 0.1),
-      px = x + Math.cos(ang) * d,
-      py = y + Math.sin(ang) * d * SQ,
-      sway = Math.sin(now / 500 + i) * 2;
-    fx.floorSolid.lineStyle(2, 0x3f7a2c, 0.9 * a);
-    for (const off of [-4, 0, 4])
-      fx.floorSolid.lineBetween(
-        px + off,
-        py,
-        px + off * 1.4 + sway,
-        py - 9 - Math.abs(off),
-      );
-    if (i % 3 === 0) {
-      const fc = i % 2 ? 0xfff6d6 : 0xffb3c8;
-      for (let p = 0; p < 5; p++) {
-        const pa = (p * TAU) / 5 + now / 1500;
-        fx.floorSolid
-          .fillStyle(fc, 0.95 * a)
-          .fillCircle(
-            px + sway + Math.cos(pa) * 3.2,
-            py - 11 + Math.sin(pa) * 3.2,
-            2.4,
-          );
-      }
-      fx.floorSolid.fillStyle(YUZU, a).fillCircle(px + sway, py - 11, 2);
+    const N = 14;
+    for (let i = 0; i < N; i++) {
+      const p1 = at(i / N),
+        p2 = at((i + 1) / N);
+      // A dark edge so the gold reads on bright floors, then the ray, then
+      // its white heart.
+      fx.solid.lineStyle(14, INK, 0.25).lineBetween(p1.x, p1.y, p2.x, p2.y);
+      fx.solid
+        .lineStyle(9, GOLD, 0.85 * pulse)
+        .lineBetween(p1.x, p1.y, p2.x, p2.y);
+      fx.solid.lineStyle(3.5, CREAM, 0.95).lineBetween(p1.x, p1.y, p2.x, p2.y);
     }
+    // Little suns riding the ray toward the ally.
+    for (let i = 0; i < 4; i++) {
+      const t = (now / 650 + i / 4) % 1,
+        q = at(t);
+      twinkle(
+        fx,
+        q.x,
+        q.y,
+        6 + 2 * Math.sin(t * Math.PI),
+        GOLD,
+        0.95,
+        now / 300,
+      );
+    }
+    fx.glow(sx, sy, 22, GOLD, 0.55 * pulse);
   }
-  // Shafts of sunlight swaying across the glade.
-  for (let i = 0; i < 5; i++) {
-    const ang = (i * TAU) / 5 + now / 4000 + z.id,
-      d = rr * (0.25 + hash(i * 11) * 0.5),
-      px = x + Math.cos(ang) * d,
-      py = y + Math.sin(ang) * d * SQ,
-      pulse = 0.7 + 0.3 * Math.sin(now / 350 + i * 1.7);
-    fx.glow(px + 18, py - 70, 34, GOLD, 0.28 * a * pulse, false, 3.4);
-    fx.glow(px + 18, py - 70, 14, CREAM, 0.3 * a * pulse, false, 4.5);
-    fx.glow(px, py, 30, GOLD, 0.35 * a * pulse, true);
+  // A halo of sun turning round the ally's feet, and its glow.
+  const r = self ? 30 : 34;
+  fx.glow(tx, ty, r * 1.3, color, 0.35 * pulse, true);
+  fx.floor.lineStyle(3, GOLD, 0.8).strokeEllipse(tx, ty, r * 2, r * 2 * SQ);
+  for (let i = 0; i < 6; i++) {
+    const ang = (i * TAU) / 6 + now / 700;
+    fx.floorSolid
+      .fillStyle(i % 2 ? CREAM : YUZU, 0.9)
+      .fillCircle(tx + Math.cos(ang) * r, ty + Math.sin(ang) * r * SQ, 2.6);
   }
-  // Petals circling the rim: the slowing edge.
-  for (let i = 0; i < 10; i++) {
-    const ang = (i * TAU) / 10 + now / 1800,
-      px = x + Math.cos(ang) * rr * 0.97,
-      py =
-        y + Math.sin(ang) * rr * 0.97 * SQ - 16 - Math.sin(now / 300 + i) * 5;
-    fx.solid
-      .fillStyle(i % 2 ? 0xffb3c8 : CREAM, 0.85 * a)
-      .fillEllipse(px, py, 7, 3.5);
+  // Pluses rising off the ally, one every quarter second (the heal ticks).
+  const tick = Math.floor(now / 250),
+    phase = (now % 250) / 250;
+  for (let i = 0; i < 2; i++) {
+    const seed = tick * 7 + i,
+      k = (phase + i * 0.5) % 1,
+      ang = hash(seed) * TAU;
+    healPlus(
+      fx,
+      tx + Math.cos(ang) * 16,
+      ty - 30 - k * 36,
+      6,
+      i % 2 ? LEAF : GOLD,
+      k < 0.15 ? k / 0.15 : 1 - (k - 0.15) / 0.85,
+    );
   }
-  fx.trail(`scp${z.id}`, 0.05, () => {
-    const ang = Math.random() * TAU,
-      d = Math.sqrt(Math.random()) * rr;
-    glitter(fx, x + Math.cos(ang) * d, y + Math.sin(ang) * d * SQ, 1, c, 0.4);
-  });
-  healTicks(fx, z, progress, GOLD, 6);
 }
 
 export const lightKit: FxKit = {
@@ -925,7 +926,7 @@ export const lightKit: FxKit = {
     sunseed,
     "yuzu-toss": yuzuToss,
   },
-  zone: { "warm-spring": warmSpring, sanctuary },
+  zone: { "warm-spring": warmSpring },
   cast: {
     glint: lightCast,
     "wing-dust": lightCast,
@@ -935,7 +936,7 @@ export const lightKit: FxKit = {
     "yuzu-toss": yuzuCast,
     "warm-spring": springCast,
     daybreak,
-    sanctuary: springCast,
+    sunlink: sunlinkCast,
   },
   impact: {
     glint: starImpact,

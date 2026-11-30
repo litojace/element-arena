@@ -11,7 +11,7 @@ Each kit borrows a proven mechanic idea from another game (credited in
 | Pyranda   | Fire     | Artillery        | Red panda         | Lobbed chestnut mortars, Toasted combo           |
 | Glacelle  | Water    | Frost controller | Sea angel         | Slows, then freezes: the only true Freeze        |
 | Halcyra   | Aura     | Marksman         | Kingfisher        | Up to 50% more damage at long range (`farBonus`) |
-| Sunbara   | Light    | Support          | Capybara          | Healing springs: full to allies, half to itself  |
+| Sunbara   | Light    | Support          | Capybara          | Heals at range: Warm Spring at the aim, Sunlink  |
 | Astrabun  | Psychic  | Blink duelist    | Moon rabbit       | Moon Hop blink, Moonlit self combo               |
 | Wombolder | Earth    | Charger          | Wombat            | Burrow Rush charge, extra damage into walls      |
 | Shadopus  | Shadow   | Stealth assassin | Octopus           | Ink Cloud stealth, first hit out of it +40%      |

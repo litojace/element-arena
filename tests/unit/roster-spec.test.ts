@@ -173,7 +173,7 @@ const ROSTER: Record<
       ["Yuzu Toss", 7],
       ["Warm Spring", 12],
       ["Daybreak", 15],
-      ["Sanctuary", 20],
+      ["Sunlink", 20],
     ],
   },
   astrabun: {
