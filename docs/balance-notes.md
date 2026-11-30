@@ -2,13 +2,14 @@
 
 The history of balance passes: new champions, the "every kit its own" and skill-revolution waves, and the health and attack-speed passes. Newest first. Moved here from the README (27 Nov 2026). The numbers in `packages/shared/src/index.ts` are the truth; these notes say why they are what they are. Back to the [README](../README.md).
 
-**Sunbara heals from afar (30 November 2026).** Sunbara's heals reached its teammates only when they stood at its feet, which in real matches they rarely do: in bot 2v2s about three quarters of its healing went to Sunbara itself. **Warm Spring** now opens at the aim (up to 600 px, heal 5 a tick, was 4 at its feet), and **Sunlink** replaces Sanctuary: a ray of sunlight locked onto the ally nearest the aim that heals it 3 HP every quarter second for 4 seconds wherever it goes (it snaps beyond 800 px or out of sight). With no ally in reach Sunbara links itself, at three quarters. Health 190 → 203, 2v2 factor 1.052 → 0.93. Healing that reaches the ally in an Expert 2v2: about 101 → 122 HP a match. Sunbara's win rates, main → now (Expert bots first, as for every balance change since 30 Nov; duels 20–40 games a pairing, 2v2 150 matches, FFA 400 matches a difficulty):
+**Sunbara heals from afar (30 November 2026).** Sunbara's heals reached its teammates only when they stood at its feet, which in real matches they rarely do: in bot 2v2s about three quarters of its healing went to Sunbara itself. **Warm Spring** now opens at the aim (up to 600 px, heal 5 a tick, was 4 at its feet), and **Sunlink** replaces Sanctuary: a ray of sunlight locked onto the ally nearest the aim that heals it 3 HP every quarter second for 4 seconds wherever it goes (it snaps beyond 800 px or out of sight). With no ally in reach Sunbara links itself, at three quarters. Health 190 → 203; 2v2 factor 1.052 → 0.93; free-for-all factors 0.914 → 0.792 (four players) and 0.878 → 0.8 (three), since with no ally Sunlink always links Sunbara itself. Healing that reaches the ally in an Expert 2v2: about 101 → 122 HP a match. Sunbara's win rates, main → now (Expert bots first, as for every balance change since 30 Nov; duels 20–40 games a pairing, 2v2 150 matches, FFA 400 matches a difficulty):
 
-| Mode | Expert | Hard |
-| --- | --- | --- |
-| Duel | 37.5% → 37.4% | 46.8% → 57.9% |
-| 2v2 (fair 50%) | 55.3% → 44.7% | 65.3% → 50.0% |
-| FFA (fair 25%, Hard and Normal) | — | FFA_PLACEHOLDER |
+| Mode                                           | Expert        | Hard          |
+| ---------------------------------------------- | ------------- | ------------- |
+| Duel                                           | 37.5% → 37.4% | 46.8% → 57.9% |
+| 2v2 (fair 50%)                                 | 55.3% → 44.7% | 65.3% → 50.0% |
+| FFA, four players (fair 25%; Hard and Normal)  | —             | 28.4% → 29.9% |
+| FFA, three players (fair 33%; Hard and Normal) | —             | 33.7% now     |
 
 Sanctuary also slowed enemies near Sunbara, and that slow carried its duels: with a half-strength self link the Expert bot's duels fell about 9 points against the same rivals, and in full the Hard bot's rose to 68%. Three quarters keeps both inside the targets, though the Hard duel sits near the top of its 42–58% band.
 
