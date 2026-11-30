@@ -886,9 +886,9 @@
     "name": "Terradon",
     "element": "Earth",
     "role": "Defensive tank",
-    "description": "A sleepy boulder tortoise. Huge health pool, crushing swings and a shell to hide in; make them come to you.",
+    "description": "A sleepy boulder tortoise who moves the ground itself: raises stone pillars, shakes the court and wakes as a walking mountain.",
     "color": "#c79a5b",
-    "health": 196,
+    "health": 186,
     "speed": 222,
     "reach": 150,
     "basic": {
@@ -900,12 +900,11 @@
     },
     "skills": [
       {
-        "name": "Shell Bash",
-        "description": "Ram with the front of the shell: big knockback and a brief stun. No dash.",
-        "kind": "melee",
-        "damage": 30,
-        "cooldown": 8,
-        "status": "stun"
+        "name": "Bedrock Pillar",
+        "description": "The ground cracks at the aim (up to 9 m) and, 0.4 seconds later, a stone pillar rises there for 4 seconds: no one can walk, shoot or see through it. An enemy still on the spot takes 12 damage and is pushed off.",
+        "kind": "pillar",
+        "damage": 12,
+        "cooldown": 9
       },
       {
         "name": "Shell Up",
@@ -916,20 +915,21 @@
         "status": "shell"
       },
       {
-        "name": "Mud Mire",
-        "description": "Stomp a patch of sticky mud that heavily slows enemies in it. Too sticky to jump out of.",
+        "name": "Aftershock",
+        "description": "The ground within 6.4 m of Terradon shakes for 3 seconds. Every half second, enemies on it who moved take 6 damage and are slowed; one who dashed or jumped is stunned instead. Stand still and it can't touch you.",
         "kind": "zone",
-        "damage": 0,
-        "cooldown": 15,
+        "damage": 6,
+        "cooldown": 14,
         "status": "slow"
       }
     ],
     "ultimate": {
-      "name": "Tremor",
-      "description": "Slam the ground for a large shockwave.",
-      "kind": "nova",
-      "damage": 36,
-      "cooldown": 20
+      "name": "Mountain Wake",
+      "description": "Grow into a walking mountain for 4 seconds: 40% faster, half again as big, and no slow or knockback moves you. Enemies you walk into take 18 damage and are thrown aside, once a second each.",
+      "kind": "buff",
+      "damage": 18,
+      "cooldown": 20,
+      "status": "giant"
     },
     "skins": [
       {

@@ -555,7 +555,7 @@ the Raid Hub's guide and the raid briefing read them from there.
 **Terradon** (3)
 
 - **Grumblecrag:** its shell stops a charge.
-- **Tidewyrm:** Tremor pops all bubbles nearby and frees a Prison.
+- **Tidewyrm:** Aftershock (Tremor before 30 Nov 2026) pops all bubbles nearby and frees a Prison.
 - **Storm Twins:** Shell Up's closed shell is immune to Polarity.
 
 **Duskveil** (4)
@@ -1213,7 +1213,7 @@ _Ultimate_ (a Mythical's stage III ultimate, cast every few seconds).
 | Common                     | Granite              | Speckled grey                                                                                                                                                                          |
 | Rare · Garden              | **Bonsai**           | A tiny bonsai tree on its shell; leaves fall on dash                                                                                                                                   |
 | Rare · Winter              | **Snowball**         | Snow-covered shell, knitted scarf; puffs of snow on hits                                                                                                                               |
-| Epic · Arcade              | **Geode**            | Shell cracks show glowing amethyst. Tremor bursts with crystal shards, hits sparkle violet, and the crystals pulse while it sleeps                                                     |
+| Epic · Arcade              | **Geode**            | Shell cracks show glowing amethyst. Its pillars and quakes burst with crystal shards, hits sparkle violet, and the crystals pulse while it sleeps                                      |
 | **Mythical · Void Knight** | **Obsidian Bulwark** | Black steel, acid-green runes; ram horns and obsidian crystals take the sprout's place; at II the shell grows obsidian spikes instead of a cape. Stages as in “The Void Knights” above |
 
 #### Duskveil (hooded lantern wisp, Shadow)

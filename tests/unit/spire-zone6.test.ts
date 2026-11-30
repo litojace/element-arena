@@ -14,6 +14,8 @@ import {
   blocked,
   maxHealth,
   useObstacles,
+  pillarRect,
+  pillarRisesAt,
   type Ability,
   type CharacterId,
   type Fighter,
@@ -767,7 +769,18 @@ describe("the elite (floor 55): Lumiwick's dive", () => {
             const shown = w.at - (w.startedAt ?? w.at);
             if (shown < RAID_TELEGRAPH_FLOOR - EPS)
               problems.push(`${w.kind} on screen ${shown.toFixed(2)} s`);
-            a.walls();
+            // The walls the lane was laid against: a Bedrock Pillar a raider
+            // raises in it afterwards blocks the dive (counterplay), it
+            // doesn't make the warning lie.
+            const laid = w.startedAt ?? w.at;
+            useObstacles([
+              ...a.courtWalls(),
+              ...a.zones
+                .filter(
+                  (z) => z.ability.kind === "pillar" && pillarRisesAt(z) < laid,
+                )
+                .map(pillarRect),
+            ]);
             for (const p of along(w)) {
               if (spireUnderControls(p.x, p.y, w.radius)) {
                 problems.push(`a lane under the controls at ${p.x},${p.y}`);

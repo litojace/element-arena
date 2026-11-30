@@ -455,19 +455,6 @@ export function drawZone(
       );
       return;
     }
-    case "mud-mire": {
-      for (let i = 0; i < 9; i++) {
-        const aa = (i * TAU) / 9 + t * 0.4,
-          d = r * (0.35 + hash(z.id + i) * 0.45);
-        g.fillStyle(i % 2 ? 0xe2c79c : 0xcfb184, 0.32 * fade).fillCircle(
-          z.x + Math.cos(aa) * d,
-          z.y + Math.sin(aa) * d * 0.8,
-          r * (0.32 + hash(i * 3 + z.id) * 0.15),
-        );
-      }
-      g.lineStyle(2, 0xe2c79c, 0.55 * fade).strokeCircle(z.x, z.y, r);
-      return;
-    }
     default:
       g.fillStyle(c, 0.12 * fade).fillCircle(z.x, z.y, r);
       g.lineStyle(3, c, 0.7 * fade).strokeCircle(z.x, z.y, r);

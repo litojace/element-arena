@@ -170,7 +170,13 @@ export type StatusKind =
   /** Grounded (Sticky Mochi): it can't dash or jump. */
   | "grounded"
   /** Combo setup: primed for the marker's payoff skill (`by` = the marker). */
-  | "mark";
+  | "mark"
+  /**
+   * A walking mountain (Mountain Wake): faster (`giantSpeed`), half again as
+   * big to hit, and no slow or knockback moves it; enemies it walks into are
+   * trampled.
+   */
+  | "giant";
 /** Statuses that count as harmful (the Shadow team-up gift, bots' targeting). */
 export const DEBUFFS: StatusKind[] = [
   "burn",
@@ -200,6 +206,10 @@ export const STATUS_RULES = {
   burnInterval: 0.5,
   slowMultiplier: 0.55,
   hasteMultiplier: 1.3,
+  /** Mountain Wake's walking speed (× the champion's own). */
+  giantSpeed: 1.4,
+  /** Mountain Wake's size: its hit radius and how big it is drawn (×). */
+  giantSize: 1.5,
   /** Damage multiplier while Facet Guard is active. */
   counterReduction: 0.5,
   counterReflection: 0.2,
@@ -500,7 +510,13 @@ export type AbilityKind =
    * A zone at the aim that moves toward the caster's aim at `steer.speed`
    * px/s for `duration`, hitting like a zone every `tickInterval`.
    */
-  | "steer";
+  | "steer"
+  /**
+   * A square stone pillar (`pillar.size` px a side) at the aim, up to
+   * `range` px, for `duration`: a wall for walking, shots and sight. Anyone
+   * standing there is pushed off; enemies take `damage` and `status`.
+   */
+  | "pillar";
 /**
  * Cast for one's own side: a healing zone placed at the aim (Warm Spring) or
  * Sunlink. With no cursor (a phone, a controller) they aim at a teammate.
@@ -652,6 +668,19 @@ export interface Ability {
   platesSpent?: number;
   /** Cage: the ring closes in to `shrinkTo` px over its duration. */
   cage?: { shrinkTo: number };
+  /** Pillar (Bedrock Pillar): its side, px. */
+  pillar?: { size: number };
+  /**
+   * Quake (Aftershock): a zone that hurts only enemies who moved more than
+   * `move` px since its last tick; one who dashed or jumped is stunned for
+   * `stun` seconds instead of slowed.
+   */
+  quake?: { move: number; stun: number };
+  /**
+   * Giant (Mountain Wake, a buff with status "giant"): enemies walked into
+   * take `damage` and `knockback`, at most once every `every` seconds each.
+   */
+  giant?: { every: number };
   /** Rest: when it ends, a shockwave round the fighter (damage, radius, knockback). */
   burst?: { damage: number; radius: number; knockback: number };
   /**
@@ -1236,9 +1265,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Earth",
     role: "Defensive tank",
     description:
-      "A sleepy boulder tortoise. Huge health pool, crushing swings and a shell to hide in; make them come to you.",
+      "A sleepy boulder tortoise who moves the ground itself: raises stone pillars, shakes the court and wakes as a walking mountain.",
     color: 0xc79a5b,
-    health: 196,
+    health: 186,
     speed: 222,
     basic: basic(
       "boulder-swipe",
@@ -1251,18 +1280,23 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     ),
     skills: [
       ability(
-        "shell-bash",
-        "Shell Bash",
-        "melee",
-        30,
-        8,
-        "Ram with the front of the shell: big knockback and a brief stun. No dash.",
+        "bedrock-pillar",
+        "Bedrock Pillar",
+        "pillar",
+        12,
+        9,
+        "The ground cracks at the aim (up to 450 px) and, 0.4 seconds later, a stone pillar rises there for 4 seconds: no one can walk, shoot or see through it. An enemy still on the spot takes 12 damage and is pushed off.",
+        // Reworked 30 Nov 2026 (in place of Shell Bash): Terradon, the
+        // slowest champion and the only brawler with no way to close a gap,
+        // now shapes the court instead, cutting off a kiter's way out or a
+        // sniper's line.
         {
-          range: 150,
-          arc: 0.1,
-          knockback: 160,
-          status: "stun",
-          statusDuration: 0.5,
+          range: 450,
+          duration: 4,
+          // The crack it rises from shows this long first (a dodge).
+          tickDelay: 0.4,
+          knockback: 0,
+          pillar: { size: 76 },
         },
       ),
       ability(
@@ -1280,29 +1314,40 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         },
       ),
       ability(
-        "mud-mire",
-        "Mud Mire",
+        "aftershock",
+        "Aftershock",
         "zone",
-        0,
-        15,
-        "Stomp a patch of sticky mud that heavily slows enemies in it. Too sticky to jump out of.",
+        6,
+        14,
+        "The ground within 320 px of Terradon shakes for 3 seconds. Every half second, enemies on it who moved take 6 damage and are slowed; one who dashed or jumped is stunned instead. Stand still and it can't touch you.",
+        // In place of Mud Mire (30 Nov 2026).
         {
-          radius: 150,
+          radius: 320,
+          range: 0,
+          follow: true,
           duration: 3,
-          range: 400,
+          tickDelay: 0.5,
+          tickInterval: 0.5,
           knockback: 0,
           status: "slow",
-          statusDuration: 1.2,
+          statusDuration: 0.6,
+          quake: { move: 50, stun: 0.6 },
         },
       ),
       ability(
-        "tremor",
-        "Tremor",
-        "nova",
-        36,
+        "mountain-wake",
+        "Mountain Wake",
+        "buff",
+        18,
         20,
-        "Slam the ground for a large shockwave.",
-        { radius: 230, cast: 0.5, ground: true, knockback: 140 },
+        "Grow into a walking mountain for 4 seconds: 40% faster, half again as big, and no slow or knockback moves you. Enemies you walk into take 18 damage and are thrown aside, once a second each.",
+        // In place of Tremor (30 Nov 2026): a way to reach the fight.
+        {
+          duration: 4,
+          status: "giant",
+          knockback: 220,
+          giant: { every: 1 },
+        },
       ),
     ],
   },
@@ -2292,6 +2337,20 @@ export const PRACTICE_GRID: Ability = {
  * buttons. A self combo whose payoff is a projectile (Charged: Static Lance)
  * carries the mark on the shot, since the shot lands after the cast.
  */
+/**
+ * Cragmuff's ground slams (raids): Terradon's Tremor before its rework (30
+ * Nov 2026). The raids' slams, twin slams and fissures hit with this, so
+ * their jump rule and hit effects stay as they were.
+ */
+export const TREMOR = ability(
+  "tremor",
+  "Tremor",
+  "nova",
+  36,
+  20,
+  "Slam the ground for a large shockwave.",
+  { radius: 230, cast: 0.5, ground: true, knockback: 140 },
+);
 export interface Combo {
   /** What the mark is called on screen. */
   name: string;
@@ -2351,13 +2410,14 @@ export const COMBOS: Record<CharacterId, Combo> = {
     text: "Hush dazes. Mind Maze deals 40% more to Dazed targets.",
   },
   terradon: {
-    name: "Mired",
-    setup: "mud-mire",
-    payoff: "shell-bash",
-    window: 2.5,
-    damage: 1.25,
-    knockback: 1.5,
-    text: "Mud Mire bogs enemies down. Shell Bash hits Mired targets 25% harder and further.",
+    name: "Shaken",
+    setup: "aftershock",
+    payoff: "bedrock-pillar",
+    window: 3,
+    damage: 1.3,
+    status: "root",
+    statusDuration: 1,
+    text: "Aftershock shakes enemies. A Bedrock Pillar rising under a Shaken enemy deals 30% more and roots it for 1 second.",
   },
   lumoth: {
     name: "Kindled",
@@ -2514,7 +2574,7 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
   auralynx: 0.853,
   lumoth: 1.062,
   mystowl: 0.987,
-  terradon: 0.911,
+  terradon: 0.823,
   duskveil: 1.064,
   coilemur: 0.936,
   pyranda: 0.993,
@@ -2543,7 +2603,7 @@ export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
   auralynx: 1.02,
   lumoth: 0.936,
   mystowl: 0.861,
-  terradon: 0.959,
+  terradon: 1.017,
   duskveil: 0.898,
   coilemur: 1.149,
   pyranda: 0.817,
@@ -2568,7 +2628,7 @@ export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
   auralynx: 1.17,
   lumoth: 0.824,
   mystowl: 0.832,
-  terradon: 1.069,
+  terradon: 1.007,
   duskveil: 0.826,
   coilemur: 1.2,
   pyranda: 0.827,
@@ -3602,6 +3662,7 @@ function stepMovement(
       if (s.kind === "slow" || s.kind === "paralysis")
         modifier *= STATUS_RULES.slowMultiplier;
       if (s.kind === "haste") modifier *= STATUS_RULES.hasteMultiplier;
+      if (s.kind === "giant") modifier *= STATUS_RULES.giantSpeed;
       if (s.kind === "root") modifier = 0;
       // Sloth Time works only inside its bubble (`tx`, `ty`, radius
       // `amount`): step out of it and you are at full speed at once.
@@ -4014,10 +4075,10 @@ export const RITES: Rite[] = [
   rite(
     "terradon",
     "minor",
-    "shell-bash",
-    "Long Bash",
-    "Shell Bash reaches 20% further.",
-    { mul: { range: 1.2 } },
+    "bedrock-pillar",
+    "Tall Stone",
+    "Bedrock Pillar stands 6s instead of 4s.",
+    { set: { duration: 6 } },
   ),
   rite(
     "terradon",
@@ -4027,9 +4088,14 @@ export const RITES: Rite[] = [
     "Shell Up regrows 27 HP instead of 21.",
     { set: { heal: 9 } },
   ),
-  rite("terradon", "minor", "mud-mire", "Deep Mud", "Mud Mire is 20% wider.", {
-    mul: { radius: 1.2 },
-  }),
+  rite(
+    "terradon",
+    "minor",
+    "aftershock",
+    "Wide Quake",
+    "Aftershock reaches 20% further.",
+    { mul: { radius: 1.2 } },
+  ),
   rite(
     "terradon",
     "minor",
@@ -4041,18 +4107,18 @@ export const RITES: Rite[] = [
   rite(
     "terradon",
     "major",
-    "tremor",
-    "Quick Quake",
-    "Tremor charges in 0.25s instead of 0.5s.",
-    { set: { cast: 0.25 } },
+    "mountain-wake",
+    "Old Mountain",
+    "Mountain Wake lasts 5.5s instead of 4s.",
+    { set: { duration: 5.5 } },
   ),
   rite(
     "terradon",
     "major",
-    "mud-mire",
-    "Sinking Mud",
-    "Mud Mire also deals 4 damage per tick.",
-    { set: { damage: 4 } },
+    "aftershock",
+    "Deep Fault",
+    "Aftershock hits movers for 8 instead of 6.",
+    { set: { damage: 8 } },
   ),
   rite(
     "duskveil",
@@ -4833,6 +4899,18 @@ export function shiftingRisesIn(arena: ArenaDef, t: number) {
   const cycle = s.up + s.down;
   return cycle - (t % cycle);
 }
+/** The square a Bedrock Pillar stands on (its zone's `radius` is half a side). */
+export function pillarRect(z: Pick<Zone, "x" | "y" | "radius">): Rect {
+  return {
+    x: z.x - z.radius,
+    y: z.y - z.radius,
+    w: z.radius * 2,
+    h: z.radius * 2,
+  };
+}
+/** When a Bedrock Pillar rises out of its crack (server seconds). */
+export const pillarRisesAt = (z: Pick<Zone, "born" | "ability">) =>
+  (z.born ?? 0) + (z.ability.tickDelay ?? 0);
 /** The walls of `arena` at `t` seconds into the round. */
 export function obstaclesAt(id: ArenaId | undefined, t: number): Rect[] {
   const arena = ARENAS[id ?? "classic"];

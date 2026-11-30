@@ -8,7 +8,6 @@ import {
   type Point,
 } from "./raid-boss-aim.js";
 import {
-  useObstacles,
   normalize,
   RULES,
   blankInput,
@@ -121,8 +120,7 @@ export class StormTwinsArena extends RaidArena {
       y: Math.max(140, Math.min(760, p.y + d.y * 190)),
     };
   }
-  override walls() {
-    useObstacles([]);
+  override courtWalls() {
     return [];
   }
   override hitRadius(p: Fighter) {

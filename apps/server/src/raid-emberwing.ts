@@ -2,7 +2,6 @@ import { RaidArena } from "./raid.js";
 import { leadPoint } from "./raid-boss-aim.js";
 import { gustBlow } from "../../../packages/shared/src/raid-volley.js";
 import {
-  useObstacles,
   normalize,
   move,
   RULES,
@@ -93,8 +92,7 @@ export class EmberwingArena extends RaidArena {
   protected kindler(_index: number, occupants: Fighter[]): Fighter | undefined {
     return occupants.find((p) => this.hasRite(p, "fireproof")) ?? occupants[0];
   }
-  override walls() {
-    useObstacles([]);
+  override courtWalls() {
     return [];
   }
   protected override pattern() {

@@ -1003,7 +1003,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "geode",
     "Geode",
     "epic",
-    "Cracks of glowing amethyst; crystal Tremor",
+    "Cracks of glowing amethyst; crystal pillars and quakes",
     "arcade",
   ),
   skin(

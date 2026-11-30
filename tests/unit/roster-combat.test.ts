@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation";
 import {
   CHARACTERS,
+  TREMOR,
   FIGHTER_IDS,
   RULES,
   STATUS_RULES,
@@ -113,7 +114,10 @@ describe("special skills", () => {
       "kindle",
       "wing-cloak",
       "shell-up",
-      "mud-mire",
+      // Aftershock hurts only enemies who move, and Mountain Wake only those
+      // it walks into (terradon-kit.test.ts).
+      "aftershock",
+      "mountain-wake",
       // Guards, decoys, stealth and healing springs deal no damage.
       // Halcyon Rewind moves and heals; it doesn't hurt.
       "halcyon-rewind",
@@ -169,7 +173,7 @@ describe("special skills", () => {
     expect(q.x).toBeGreaterThan(700);
     // A ground attack misses while gliding.
     const hp = p.hp;
-    arena.damage(p, 30, q.id, CHARACTERS.terradon.skills[3]);
+    arena.damage(p, 30, q.id, TREMOR);
     expect(p.hp).toBe(hp);
   });
   it("Tide Double leaves a decoy, hastes Tidefin and regrows a little health", () => {
@@ -241,7 +245,7 @@ describe("special skills", () => {
   it("jumping avoids grounded skills such as Tremor and Riptide Wave", () => {
     const { arena, p, q } = duel("terradon", "voltkit");
     q.jumpUntil = 99;
-    arena.cast(p, CHARACTERS.terradon.skills[3]);
+    arena.cast(p, TREMOR);
     arena.damage(q, 20, p.id, CHARACTERS.tidefin.skills[3]);
     expect(q.hp).toBe(CHARACTERS.voltkit.health);
   });

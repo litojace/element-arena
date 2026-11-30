@@ -49,11 +49,9 @@ import {
   SPARK_TRAIL,
   blocked,
   maxHealth,
-  useObstacles,
   type Ability,
   type Fighter,
   type Input,
-  type Rect,
 } from "../../../packages/shared/src/index.js";
 import {
   ASCENDANT_LUMIWICK,
@@ -329,11 +327,8 @@ export function SpireRules<B extends RaidClass>(Base: B) {
      * layout and the stairs (packages/shared/src/spire-court.ts, which the
      * client predicts and paints with). The boss floor keeps its raid's walls.
      */
-    override walls() {
-      const list = spireCourtWalls(this.spire?.state);
-      if (!list) return super.walls();
-      useObstacles(list);
-      return list as Rect[];
+    override courtWalls() {
+      return spireCourtWalls(this.spire?.state) ?? super.courtWalls();
     }
     /** On the Spire's court the orbs lie where its floor's layout puts them (off the cover). */
     override orbSpots() {

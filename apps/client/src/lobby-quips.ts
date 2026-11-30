@@ -157,7 +157,7 @@ export const CHAMPION_QUIPS: Record<CharacterId, readonly Quip[]> = {
     q("victory", "Slow and steady wins the match."),
     q("basic", "Bonk."),
     q("wave", "Come to me. I'm not moving."),
-    q("skill3", "Tremor! That was a yawn, mostly."),
+    q("skill3", "Mountain Wake! Now who's small?"),
     q("jump", "I jumped! ...Did I jump?"),
   ],
   duskveil: [

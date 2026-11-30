@@ -20,6 +20,13 @@ const DUST = 0xc4a678;
 const DARK = 0x6b5640;
 const ROCK = [0x8a7a66, 0x6e604f, 0xa8977d];
 const LEAF = 0x9be07a;
+/** Bedrock Pillar: the court's block stone, and its warning crack. */
+const STONE_TOP = 0xece8dc;
+const STONE_FACE = 0xd3ccb8;
+const STONE_LINE = 0xa39b86;
+const STONE_EDGE = 0x6f6857;
+const MOSS = 0x7fb052;
+const WARN = 0xffc857;
 
 /** Dust puffs that roll outward and settle. */
 const dust = (
@@ -143,41 +150,6 @@ function boulderSwipe(
   });
 }
 
-function shellSlam(
-  scene: Phaser.Scene,
-  a: Ability,
-  x0: number,
-  y0: number,
-  angle: number,
-  color: number,
-  shot: Shot,
-  at?: Follow,
-) {
-  // Start where the caster is drawn (not the server position it was cast from).
-  const origin = at?.() ?? { x: x0, y: y0 },
-    { x, y } = origin;
-  const fx = fxFor(scene),
-    hx = x + Math.cos(angle) * a.range * 0.55,
-    hy = y + Math.sin(angle) * a.range * 0.45;
-  rocks(fx, hx, hy, 18, [100, 340], [180, 420], { size: [3.5, 7] });
-  dust(fx, hx, hy, 14, [120, 260], { size: [12, 22] });
-  fx.decal({ kind: "crack", x: hx, y: hy, r: 60, color, life: 3 });
-  fx.shake(200, 0.006);
-  shot(fx.reduced ? 200 : 480, (k) => {
-    // The strike stays on the caster while it moves.
-    const { x, y } = at?.() ?? origin;
-    sweep(fx, x, y - 8, a, angle, Math.min(1, k * 1.6), color, 16);
-    // Ground ring kicked up by the impact.
-    const rr = 30 + ease(k) * 90;
-    fx.floorSolid
-      .lineStyle(10 * (1 - k), DARK, 0.25 * (1 - k))
-      .strokeEllipse(hx, hy, rr * 2, rr * 2 * 0.62);
-    fx.floorSolid
-      .lineStyle(6 * (1 - k), SAND, 0.7 * (1 - k))
-      .strokeEllipse(hx, hy, rr * 2, rr * 2 * 0.62);
-  });
-}
-
 /**
  * Shell Up: Terradon pulls into its shell (the rig hides everything else).
  * A hard, mossy shimmer of shell plates closes over it, and green motes rise
@@ -240,175 +212,262 @@ function shellUp(
       }),
     );
 }
-function dustCloud(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    r = z.radius,
-    x = z.x,
-    y = z.y,
-    fade = progress > 0.8 ? (1 - progress) / 0.2 : Math.min(1, progress / 0.08);
-  fx.trail(`dc${z.id}`, 999, () => {
-    dust(fx, x, y, 16, [120, 260], { size: [14, 24] });
-    fx.decal({
-      kind: "wet",
-      x,
-      y,
-      r: r * 0.95,
-      color: DUST,
-      life: (z.ability.duration ?? 3) + 1.5,
-    });
-  });
-  g.fillStyle(DUST, 0.12 * fade).fillEllipse(x, y, r * 2, r * 2 * 0.82);
-  // Billowing body: overlapping puffs slowly turning, darker at the base.
-  for (let i = 0; i < 14; i++) {
-    const a0 = (i * TAU) / 14 + now / 2600 + hash(z.id + i) * 0.6,
-      d = r * (0.25 + hash(i * 3 + z.id) * 0.6),
-      px = x + Math.cos(a0) * d,
-      py = y + Math.sin(a0) * d * 0.78 - 10 - hash(i + 9) * 22,
-      pr =
-        r * (0.28 + hash(i * 7) * 0.16) * (1 + Math.sin(now / 700 + i) * 0.06);
-    fx.soft(px, py + 10, pr * 1.1, DARK, 0.18 * fade, 0.7);
-    fx.soft(px, py, pr, i % 2 ? SAND : DUST, 0.42 * fade, 0.8);
-  }
-  fx.trail(`dm${z.id}`, 0.06, () => {
-    const a0 = Math.random() * TAU,
-      d = Math.sqrt(Math.random()) * r;
-    fx.burst({
-      x: x + Math.cos(a0) * d,
-      y: y + Math.sin(a0) * d * 0.8,
-      count: 1,
-      kind: "mote",
-      color: [0xf2e2bf, SAND],
-      speed: [10, 30],
-      up: [10, 40],
-      life: [0.8, 1.4],
-      size: [1, 1.8],
-      drag: 1.5,
-    });
-  });
-  fx.floorSolid
-    .lineStyle(2, DARK, 0.3 * fade)
-    .strokeEllipse(x, y, r * 2, r * 2 * 0.82);
-}
-
-function tremorWindup(
-  g: G,
-  a: Ability,
-  x: number,
-  y: number,
-  _angle: number,
-  _ax: number,
-  _ay: number,
-  color: number,
-  k: number,
-  now: number,
-) {
-  const fx = fxFor(g.scene),
-    r = a.radius;
-  g.fillStyle(DARK, 0.06 + k * 0.1).fillEllipse(x, y, r * 2, r * 2 * 0.82);
-  fx.floorSolid
-    .lineStyle(3, DARK, 0.5)
-    .strokeEllipse(x, y, r * 2, r * 2 * 0.82);
-  // Cracks spreading out to the edge of the real area.
-  fx.floorSolid.lineStyle(2.5, 0x2a2016, 0.6);
-  for (let i = 0; i < 9; i++) {
-    const ang = (i * TAU) / 9 + hash(i) * 0.4;
-    let px = x,
-      py = y;
-    const reach = r * k;
-    for (let s = 1; s <= 4; s++) {
-      const rr = (reach * s) / 4,
-        j = (hash(i * 9 + s) - 0.5) * 0.5;
-      const nx = x + Math.cos(ang + j) * rr,
-        ny = y + Math.sin(ang + j) * rr * 0.82;
-      fx.floorSolid.lineBetween(px, py, nx, ny);
-      px = nx;
-      py = ny;
-    }
-  }
-  // Pebbles hop as the ground rumbles.
-  fx.trail(`tw${Math.round(x)}`, 0.05, () => {
-    const ang = Math.random() * TAU,
-      d = Math.random() * r * k;
-    rocks(
-      fx,
-      x + Math.cos(ang) * d,
-      y + Math.sin(ang) * d * 0.82,
-      1,
-      [0, 30],
-      [80, 160],
-      { size: [1.5, 3] },
-    );
-  });
-  if (!fx.reduced && Math.floor(now / 60) % 2 === 0)
-    g.scene.cameras.main.shake(60, 0.0012 * k, false);
-  void color;
-}
-
-function tremor(
+/**
+ * Bedrock Pillar, at the cast: Terradon stamps, and a crack runs from its
+ * feet toward the aim where the pillar rises (the pillar is the zone).
+ */
+function pillarStamp(
   scene: Phaser.Scene,
   a: Ability,
   x: number,
   y: number,
-  color: number,
+  angle: number,
+  _color: number,
   shot: Shot,
 ) {
+  const fx = fxFor(scene);
+  dust(fx, x, y + 10, 6, [60, 140], { size: [10, 16] });
+  fx.shake(120, 0.004);
+  shot(fx.reduced ? 120 : 260, (k) => {
+    const d = a.range * ease(k);
+    fx.floorSolid
+      .lineStyle(5 * (1 - k * 0.6), DARK, 0.55 * (1 - k))
+      .lineBetween(
+        x,
+        y + 10,
+        x + Math.cos(angle) * d,
+        y + 10 + Math.sin(angle) * d * 0.82,
+      );
+  });
+}
+
+/**
+ * Bedrock Pillar: a block of mossy stone that thrusts up out of a crack,
+ * stands (a wall: nothing walks or shoots through it) and crumbles back.
+ * Its footprint is the square the server blocks (pillarRect); the block is
+ * drawn rising from it, a top face and a front face.
+ */
+function bedrockPillar(g: G, z: Zone, progress: number, now: number) {
+  const fx = fxFor(g.scene),
+    s = z.radius,
+    x = z.x,
+    y = z.y,
+    delay = z.ability.tickDelay ?? 0,
+    life = delay + (z.ability.duration || 4),
+    since = progress * life - delay;
+  if (since < 0) {
+    // The crack it rises from: the square it will stand on, outlined in a
+    // warning amber that brightens and splits as the moment comes.
+    const k = 1 + since / Math.max(delay, 0.01),
+      pulse = 0.75 + 0.25 * Math.sin(now / 60);
+    g.fillStyle(0x2e2418, 0.35 + 0.25 * k).fillRect(x - s, y - s, s * 2, s * 2);
+    g.lineStyle(4, WARN, (0.7 + 0.3 * k) * pulse).strokeRect(
+      x - s,
+      y - s,
+      s * 2,
+      s * 2,
+    );
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * TAU) / 5 + 0.4 + hash(z.id + i) * 0.5,
+        len = Math.min(s * 1.25, s * (0.45 + 0.9 * k));
+      g.lineStyle(3, 0x1f170e, 0.9).lineBetween(
+        x,
+        y,
+        x + Math.cos(ang) * len,
+        y + Math.sin(ang) * len,
+      );
+      g.lineStyle(1.5, WARN, 0.8 * k).lineBetween(
+        x,
+        y,
+        x + Math.cos(ang) * len * 0.8,
+        y + Math.sin(ang) * len * 0.8,
+      );
+    }
+    return;
+  }
+  const rise = ease(Math.min(1, since / 0.16)),
+    crumble = progress > 0.93 ? (progress - 0.93) / 0.07 : 0,
+    tall = 70 * rise * (1 - crumble * 0.85);
+  fx.trail(`bp${z.id}`, 999, () => {
+    rocks(fx, x, y, 14, [120, 320], [200, 420], { size: [3, 6] });
+    dust(fx, x, y, 10, [120, 240], { size: [12, 20] });
+    fx.decal({
+      kind: "crack",
+      x,
+      y,
+      r: s * 1.7,
+      color: DARK,
+      life: life + 1,
+    });
+    fx.shake(140, 0.005);
+  });
+  if (crumble > 0)
+    fx.trail(`bc${z.id}`, 999, () =>
+      rocks(fx, x, y - tall / 2, 10, [60, 200], [80, 220], { size: [3, 6] }),
+    );
+  // Cut from the court's own stone (its blocks: pale, brick-coursed, mossy
+  // on top), on the solid layer (the floor's tint stays off it). Its top
+  // face is the square the server blocks, lifted.
+  const top = y - s - tall,
+    depth = s * 2,
+    face = Math.max(tall, 6);
+  fx.solid
+    .fillStyle(0x000000, 0.25)
+    .fillEllipse(x + 4, y + s * 0.75, s * 2.5, s);
+  fx.solid.fillStyle(STONE_FACE, 1).fillRect(x - s, top + depth, s * 2, face);
+  for (let row = 1; row * 14 < face; row++) {
+    const ry = top + depth + row * 14;
+    fx.solid.lineStyle(1.5, STONE_LINE, 0.8).lineBetween(x - s, ry, x + s, ry);
+    for (let c = 0; c < 3; c++) {
+      const cx = x - s + ((c + (row % 2 ? 0.5 : 0)) * s * 2) / 3;
+      if (cx > x - s && cx < x + s) fx.solid.lineBetween(cx, ry - 14, cx, ry);
+    }
+  }
+  fx.solid.fillStyle(STONE_TOP, 1).fillRect(x - s, top, s * 2, depth);
+  fx.solid
+    .lineStyle(1.5, STONE_LINE, 0.6)
+    .lineBetween(
+      x - s * 0.3,
+      top + depth * 0.3,
+      x + s * 0.2,
+      top + depth * 0.6,
+    );
+  fx.solid
+    .lineStyle(2.5, STONE_EDGE, 1)
+    .strokeRect(x - s, top, s * 2, depth + face);
+  fx.solid
+    .lineStyle(2, STONE_EDGE, 0.8)
+    .lineBetween(x - s, top + depth, x + s, top + depth);
+  // Moss along the top edge, a strand hanging down the front.
+  for (let i = 0; i < 6; i++) {
+    const mx = x - s + (i + 0.5) * ((s * 2) / 6);
+    fx.solid
+      .fillStyle(MOSS, 1)
+      .fillEllipse(mx, top + depth - 1 + Math.sin(now / 900 + i) * 0.5, 11, 6);
+  }
+  fx.solid
+    .fillStyle(MOSS, 1)
+    .fillRect(x - s * 0.55, top + depth, 3, face * 0.45);
+}
+
+/** Aftershock, at the cast: Terradon stamps and the quake rolls out. */
+function aftershockStamp(
+  scene: Phaser.Scene,
+  a: Ability,
+  x0: number,
+  y0: number,
+  _angle: number,
+  color: number,
+  shot: Shot,
+  at?: Follow,
+) {
+  const origin = at?.() ?? { x: x0, y: y0 };
   const fx = fxFor(scene),
     r = a.radius;
-  fx.decal({ kind: "crack", x, y, r: r * 0.95, color, life: 4.5 });
-  fx.decal({ kind: "scorch", x, y, r: r * 0.35, color: DARK, life: 3.5 });
-  rocks(fx, x, y, 34, [140, 520], [220, 560], { size: [3, 6] });
-  // (The ultimates layer rolls a dust wall out too: this cloud is lighter.)
-  dust(fx, x, y, 12, [220, 420], { size: [12, 22] });
-  fx.shake(320, 0.009);
-  // Rock spikes that thrust up around the ring and sink back.
-  const spikes = Array.from({ length: 12 }, (_, i) => {
-    const ang = (i * TAU) / 12 + hash(i * 5) * 0.3,
-      d = r * (0.45 + hash(i) * 0.45);
-    return {
-      x: x + Math.cos(ang) * d,
-      y: y + Math.sin(ang) * d * 0.82,
-      h: 26 + hash(i * 3) * 26,
-      w: 9 + hash(i * 7) * 6,
-      delay: (d / r) * 0.25,
-    };
+  rocks(fx, origin.x, origin.y, 16, [120, 360], [200, 460], { size: [3, 6] });
+  dust(fx, origin.x, origin.y, 10, [160, 320], { size: [12, 20] });
+  fx.decal({ kind: "crack", x: origin.x, y: origin.y, r: 70, color, life: 3 });
+  fx.shake(240, 0.007);
+  shot(fx.reduced ? 200 : 520, (k) => {
+    const { x, y } = at?.() ?? origin;
+    const wave = r * ease(k);
+    fx.floorSolid
+      .lineStyle(12 * (1 - k), DARK, 0.3 * (1 - k))
+      .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
+    fx.floorSolid
+      .lineStyle(6 * (1 - k), SAND, 0.7 * (1 - k))
+      .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
   });
-  shot(fx.reduced ? 300 : 900, (k) => {
-    const wave = r * ease(Math.min(1, k * 1.8));
+}
+
+/**
+ * Aftershock: the ground round Terradon shakes. A cracked rim marks how far
+ * it reaches, and a tremor ring runs out from Terradon every half second (when
+ * it hurts whoever moved). Only lines and a few motes: it is large.
+ */
+function aftershock(g: G, z: Zone, progress: number, now: number) {
+  const fx = fxFor(g.scene),
+    r = z.radius,
+    x = z.x,
+    y = z.y,
+    fade =
+      progress > 0.88 ? (1 - progress) / 0.12 : Math.min(1, progress / 0.06),
+    age = progress * (z.ability.duration || 3),
+    beat =
+      (age % (z.ability.tickInterval ?? 0.5)) / (z.ability.tickInterval ?? 0.5),
+    jolt = fx.reduced ? 0 : Math.sin(now / 28) * 2.5 * (1 - beat);
+  fx.floorSolid
+    .lineStyle(6, DARK, 0.55 * fade)
+    .strokeEllipse(x + jolt, y, r * 2, r * 2 * 0.82);
+  fx.floorSolid
+    .lineStyle(3, SAND, 0.75 * fade)
+    .strokeEllipse(x + jolt, y, r * 2 - 10, (r * 2 - 10) * 0.82);
+  // Cracks across the rim.
+  for (let i = 0; i < 16; i++) {
+    const ang = (i * TAU) / 16 + hash(z.id + i) * 0.2,
+      cx = x + Math.cos(ang) * r,
+      cy = y + Math.sin(ang) * r * 0.82,
+      len = 14 + hash(i * 3) * 12;
     fx.floorSolid
-      .lineStyle(16 * (1 - k), DARK, 0.3 * (1 - k))
+      .lineStyle(3, DARK, 0.45 * fade)
+      .lineBetween(
+        cx - Math.cos(ang) * len,
+        cy - Math.sin(ang) * len * 0.82,
+        cx + Math.cos(ang) * len * 0.5 + jolt,
+        cy + Math.sin(ang) * len * 0.41,
+      );
+  }
+  // The tremor ring of this beat.
+  const ring = r * ease(beat);
+  fx.floorSolid
+    .lineStyle(8 * (1 - beat), SAND, 0.5 * (1 - beat) * fade)
+    .strokeEllipse(x, y, ring * 2, ring * 2 * 0.82);
+  fx.trail(`as${z.id}`, 0.12, () => {
+    const ang = Math.random() * TAU;
+    dust(fx, x + Math.cos(ang) * r, y + Math.sin(ang) * r * 0.82, 1, [10, 40], {
+      size: [8, 12],
+    });
+  });
+}
+
+/**
+ * Mountain Wake: Terradon heaves up into a walking mountain. Rocks burst off
+ * the ground and a ring of dust rolls out; the rig grows half again as big
+ * (main.ts) while it lasts.
+ */
+function mountainWake(
+  scene: Phaser.Scene,
+  _a: Ability,
+  x0: number,
+  y0: number,
+  _angle: number,
+  color: number,
+  shot: Shot,
+  at?: Follow,
+) {
+  const origin = at?.() ?? { x: x0, y: y0 };
+  const fx = fxFor(scene);
+  fx.ultimate(color, 900);
+  rocks(fx, origin.x, origin.y, 26, [140, 460], [260, 620], { size: [3.5, 7] });
+  dust(fx, origin.x, origin.y, 14, [200, 380], { size: [14, 24] });
+  fx.decal({
+    kind: "crack",
+    x: origin.x,
+    y: origin.y,
+    r: 110,
+    color: DARK,
+    life: 4,
+  });
+  fx.shake(360, 0.01);
+  shot(fx.reduced ? 250 : 700, (k) => {
+    const { x, y } = at?.() ?? origin;
+    const wave = 40 + 200 * ease(k);
+    fx.floorSolid
+      .lineStyle(14 * (1 - k), DARK, 0.3 * (1 - k))
       .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
     fx.floorSolid
-      .lineStyle(8 * (1 - k), SAND, 0.75 * (1 - k))
+      .lineStyle(7 * (1 - k), SAND, 0.75 * (1 - k))
       .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
-    for (const s of spikes) {
-      const kk = Math.max(0, Math.min(1, (k - s.delay) / 0.5));
-      if (kk <= 0 || kk >= 1) continue;
-      const up = kk < 0.25 ? ease(kk / 0.25) : 1 - (kk - 0.25) / 0.75,
-        h = s.h * up;
-      fx.solid
-        .fillStyle(0x000000, 0.22)
-        .fillEllipse(s.x, s.y + 2, s.w * 2.4, s.w);
-      fx.solid
-        .fillStyle(ROCK[1], 1)
-        .fillTriangle(
-          s.x - s.w,
-          s.y,
-          s.x + s.w,
-          s.y,
-          s.x + s.w * 0.15,
-          s.y - h,
-        );
-      fx.solid
-        .fillStyle(ROCK[2], 1)
-        .fillTriangle(
-          s.x - s.w,
-          s.y,
-          s.x + s.w * 0.15,
-          s.y - h,
-          s.x - s.w * 0.1,
-          s.y,
-        );
-    }
   });
 }
 
@@ -1103,13 +1162,13 @@ export const earthKit: FxKit = {
     landslide: (scene, a, x, y, angle, color, shot) =>
       burrowCharge(scene, a, x, y, angle, color, shot, true),
     "boulder-swipe": boulderSwipe,
-    "shell-bash": shellSlam,
+    "bedrock-pillar": pillarStamp,
     "shell-up": shellUp,
-    tremor: (scene, a, x, y, _angle, color, shot) =>
-      tremor(scene, a, x, y, color, shot),
+    aftershock: aftershockStamp,
+    "mountain-wake": mountainWake,
   },
-  zone: { "mud-mire": dustCloud },
-  windup: { tremor: tremorWindup, landslide: landslideWindup },
+  zone: { "bedrock-pillar": bedrockPillar, aftershock },
+  windup: { landslide: landslideWindup },
   impact: {
     "shell-up": shellBurst,
     "burrow-rush": rushContact,

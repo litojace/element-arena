@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation.js";
 import {
   CHARACTERS,
+  TREMOR,
   COMBOS,
   RULES,
   ULT_SLOT,
@@ -53,7 +54,7 @@ describe("Magma Leap (Cindrake)", () => {
     // In the air on the way: a ground attack misses.
     expect(me.jumpUntil).toBeGreaterThan(a.time);
     const mine = me.hp;
-    a.damage(me, 30, them.id, CHARACTERS.terradon.skills[3]);
+    a.damage(me, 30, them.id, TREMOR);
     expect(me.hp).toBe(mine);
     seconds(a, 0.5);
     expect(me.x).toBeGreaterThan(540);

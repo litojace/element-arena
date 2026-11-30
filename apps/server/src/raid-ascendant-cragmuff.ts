@@ -27,7 +27,7 @@
  */
 import { RaidArena, raidJitter } from "./raid.js";
 import {
-  CHARACTERS,
+  TREMOR,
   RULES,
   normalize,
   type Fighter,
@@ -280,7 +280,7 @@ export function AscendantCragmuffRules<B extends RaidClass>(Base: B) {
       if (w.kind === "twin-slam" || w.kind === "fissure") {
         this.hitBy = w.kind;
         const ability = {
-          ...CHARACTERS.terradon.skills[3],
+          ...TREMOR,
           // A ring is jumped; the fissure is walked off.
           ground: w.kind === "twin-slam",
           knockback: 0,
