@@ -1027,7 +1027,20 @@ export function AscendantLumiwickRules<B extends EmberClass>(Base: B) {
           return;
         }
       }
+      const was = { x: boss.x, y: boss.y };
       super.bossStep(dt, boss);
+      // Nor does an open heart go in under the controls: its sway would step
+      // in and glide out frame after frame, and a dive stops at their edge
+      // (its lane keeps short of them too: keepLaneClear).
+      if (
+        (r.exposedUntil > this.time || !!r.permanentGround) &&
+        lumiUnderControls(boss.x, boss.y, A.heartClear) &&
+        !lumiUnderControls(was.x, was.y, A.heartClear)
+      ) {
+        boss.x = was.x;
+        boss.y = was.y;
+        if (this.charging) this.charging.until = this.time;
+      }
     }
 
     // -------------------------------------------------------- Habit aim

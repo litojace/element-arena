@@ -168,6 +168,24 @@ export function previewShape(
       });
       break;
     case "steer":
+    case "pillar": {
+      // Bedrock Pillar: the square of stone at the aim (as on the server).
+      const d = Math.min(
+          ability.range,
+          Math.hypot(aim.x - from.x, aim.y - from.y),
+        ),
+        x = from.x + Math.cos(angle) * d,
+        y = from.y + Math.sin(angle) * d,
+        h = (ability.pillar?.size ?? 76) / 2;
+      shape.polygons.push([
+        { x: x - h, y: y - h },
+        { x: x + h, y: y - h },
+        { x: x + h, y: y + h },
+        { x: x - h, y: y + h },
+      ]);
+      shape.rings.push({ x: from.x, y: from.y, r: ability.range });
+      break;
+    }
     case "zone": {
       const distance = ability.follow
         ? 0

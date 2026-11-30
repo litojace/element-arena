@@ -1283,9 +1283,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "bedrock-pillar",
         "Bedrock Pillar",
         "pillar",
-        18,
-        8,
-        "Raise a stone pillar at the aim (up to 450 px) for 4 seconds: no one can walk, shoot or see through it. An enemy standing on the spot takes 18 damage and is pushed off.",
+        12,
+        9,
+        "Raise a stone pillar at the aim (up to 450 px) for 4 seconds: no one can walk, shoot or see through it. An enemy standing on the spot takes 12 damage and is pushed off.",
         // Reworked 30 Nov 2026 (in place of Shell Bash): Terradon, the
         // slowest champion and the only brawler with no way to close a gap,
         // now shapes the court instead, cutting off a kiter's way out or a
@@ -1310,12 +1310,12 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "aftershock",
         "Aftershock",
         "zone",
-        7,
+        6,
         14,
-        "The ground within 380 px of Terradon shakes for 3 seconds. Every half second, enemies on it who moved take 7 damage and are slowed; one who dashed or jumped is stunned instead. Stand still and it can't touch you.",
+        "The ground within 320 px of Terradon shakes for 3 seconds. Every half second, enemies on it who moved take 6 damage and are slowed; one who dashed or jumped is stunned instead. Stand still and it can't touch you.",
         // In place of Mud Mire (30 Nov 2026).
         {
-          radius: 380,
+          radius: 320,
           range: 0,
           follow: true,
           duration: 3,
@@ -1331,9 +1331,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "mountain-wake",
         "Mountain Wake",
         "buff",
+        18,
         20,
-        20,
-        "Grow into a walking mountain for 4 seconds: 40% faster, half again as big, and no slow or knockback moves you. Enemies you walk into take 20 damage and are thrown aside, once a second each.",
+        "Grow into a walking mountain for 4 seconds: 40% faster, half again as big, and no slow or knockback moves you. Enemies you walk into take 18 damage and are thrown aside, once a second each.",
         // In place of Tremor (30 Nov 2026): a way to reach the fight.
         {
           duration: 4,
@@ -4110,8 +4110,8 @@ export const RITES: Rite[] = [
     "major",
     "aftershock",
     "Deep Fault",
-    "Aftershock hits movers for 10 instead of 7.",
-    { set: { damage: 10 } },
+    "Aftershock hits movers for 8 instead of 6.",
+    { set: { damage: 8 } },
   ),
   rite(
     "duskveil",

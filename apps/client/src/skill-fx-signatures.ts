@@ -661,41 +661,6 @@ const boulderSwipe: CastFn = (scene, a, x, y, angle) => {
   dust(fx, tx, ty, 4, [30, 90], { angle, spread: 1 });
   fx.decal({ kind: "crack", x: tx, y: ty, r: 16, color: 0x5a4a3a, life: 2.4 });
 };
-const mudMire: ZoneFn = (g, z) => {
-  const fx = fxFor(g.scene),
-    r = z.radius;
-  // The mud lies wet; bubbles swell and pop, flicking little gobs up.
-  fx.trail(`sig-mud-mark${z.id}`, 999, () =>
-    fx.decal({
-      kind: "wet",
-      x: z.x,
-      y: z.y,
-      r: r * 0.85,
-      color: 0x5a3e22,
-      life: z.ability.duration + 1,
-    }),
-  );
-  fx.trail(`sig-mud${z.id}`, 0.22, () => {
-    const t = Math.random() * TAU,
-      d = Math.sqrt(Math.random()) * r * 0.8,
-      bx = z.x + Math.cos(t) * d,
-      by = z.y + Math.sin(t) * d * SQ;
-    splash(fx, bx, by, 3, MUD, 0.35, { z: 1 });
-    fx.soft(bx, by, 6, 0x8a6238, 0.5, 0.6);
-  });
-};
-const shellBash: CastFn = (scene, a, x, y, angle) => {
-  const fx = fxFor(scene),
-    [tx, ty] = tip(x, y, angle, (a.range || 150) * 0.6);
-  // A hard shell meets the ground: a thump of dust and chips knocked loose.
-  ring(8, (t) =>
-    dust(fx, tx + Math.cos(t) * 10, ty + Math.sin(t) * 6, 1, [50, 90], {
-      angle: t,
-      spread: 0.2,
-    }),
-  );
-  chunks(fx, tx, ty, 5, [0x9a8a6a, 0x6f655a, 0xd8c8a0], [60, 160], [1.4, 2.6]);
-};
 const shellUp: CastFn = (scene, _a, x, y) => {
   const fx = fxFor(scene);
   // It drops into its shell: dust puffs out round the rim and loose
@@ -1432,8 +1397,6 @@ const SIGNATURES: Record<string, Sig> = {
   "coil-swipe": { cast: coilSwipe },
   "magnet-lash": { projectile: magnetTrail, impact: magnetHit },
   "boulder-swipe": { cast: boulderSwipe },
-  "mud-mire": { zone: mudMire },
-  "shell-bash": { cast: shellBash },
   "shell-up": { cast: shellUp },
   "burrow-rush": { cast: burrowRush, impact: burrowLand },
   "rump-bump": { cast: rumpBump },

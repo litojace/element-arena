@@ -72,8 +72,36 @@ describe("Bedrock Pillar", () => {
     place(them, 600, Y);
     const hp = them.hp;
     a.cast(me, skill("bedrock-pillar"));
-    expect(hp - them.hp).toBe(18);
+    expect(hp - them.hp).toBe(12);
     expect(blocked(them.x, them.y)).toBe(false);
+  });
+  it("never pushes anyone out of the court, and breaks when there is no room", () => {
+    // By the right edge: pushed left, onto the court, never past its edge.
+    const { a, me, them } = duel();
+    place(me, RULES.width - 400, Y, RULES.width - 30, Y);
+    place(them, RULES.width - 40, Y);
+    a.cast(me, skill("bedrock-pillar"));
+    expect(a.zones.some((z) => z.ability.id === "bedrock-pillar")).toBe(true);
+    expect(them.x).toBeLessThan(RULES.width - RULES.radius);
+    expect(blocked(them.x, them.y)).toBe(false);
+    // In the top left corner, two pillars already standing to its right and
+    // below: no open side to step to, so the third breaks; the enemy stays
+    // where it was (and is still hurt).
+    const c = duel();
+    const raise = (x: number, y: number) => {
+      place(c.me, 400, 400, x, y);
+      c.a.cast(c.me, skill("bedrock-pillar"));
+    };
+    place(c.them, 1400, 800);
+    raise(150, 40);
+    raise(40, 150);
+    const walls = c.a.walls().length;
+    place(c.them, 40, 40);
+    const hp = c.them.hp;
+    raise(40, 40);
+    expect(c.a.walls().length).toBe(walls);
+    expect([c.them.x, c.them.y]).toEqual([40, 40]);
+    expect(hp - c.them.hp).toBe(12);
   });
   it("stops a shot that would cross it", () => {
     const { a, me, them } = duel();
@@ -109,7 +137,7 @@ describe("Aftershock", () => {
       them.y += 6;
       a.tick();
     }
-    expect(hp - them.hp).toBe(7);
+    expect(hp - them.hp).toBe(6);
     expect(a.has(them, "slow")).toBe(true);
     // Marked for the combo.
     expect(them.statuses.some((s) => s.kind === "mark")).toBe(true);
@@ -127,7 +155,7 @@ describe("Aftershock", () => {
   it("stops at its edge, and moves with Terradon", () => {
     const { a, me, them } = duel();
     place(me, 300, Y);
-    place(them, 300 + 380 + RULES.radius + 40, Y);
+    place(them, 300 + 320 + RULES.radius + 40, Y);
     a.cast(me, skill("aftershock"));
     const hp = them.hp;
     for (let i = 0; i < 16; i++) {
@@ -161,7 +189,7 @@ describe("Shaken", () => {
     place(me, me.x, me.y, them.x, them.y);
     const hp = them.hp;
     a.cast(me, skill("bedrock-pillar"));
-    expect(hp - them.hp).toBeCloseTo(18 * 1.3, 0);
+    expect(hp - them.hp).toBeCloseTo(12 * 1.3, 0);
     expect(a.has(them, "root")).toBe(true);
   });
 });
@@ -197,14 +225,14 @@ describe("Mountain Wake", () => {
     a.cast(me, skill("mountain-wake"));
     a.tick();
     const hp = 0 + them.hp;
-    expect(CHARACTERS.voltkit.health - hp).toBe(20);
+    expect(CHARACTERS.voltkit.health - hp).toBe(18);
     // Back in contact at once: no second trample until a second has passed.
     place(them, 340, Y);
     ticks(a, 10);
     expect(them.hp).toBe(hp);
     place(them, me.x + 40, Y);
     ticks(a, 25);
-    expect(them.hp).toBe(hp - 20);
+    expect(them.hp).toBe(hp - 18);
   });
 });
 

@@ -36,6 +36,7 @@ const EXPECTED: Record<string, AimKind> = {
   timewarp: "point",
   lure: "point",
   garden: "point",
+  pillar: "point",
   steer: "point",
   blink: "point",
   leap: "point",

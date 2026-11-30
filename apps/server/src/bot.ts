@@ -559,6 +559,7 @@ const BOT_SKILL_KIND_LIST = [
   "leap",
   "creep",
   "garden",
+  "pillar",
   "lure",
   "trail",
   "steer",
@@ -1713,6 +1714,13 @@ export class BotBrain {
             score = 18;
           break;
         }
+        case "pillar":
+          // Bedrock Pillar: up under an enemy in reach (it is pushed off and
+          // hurt; Shaken, it is rooted). Worth more on a kiter, which it
+          // cuts off.
+          if (s.sight && s.dist < a.range)
+            score = a.damage + (s.dist > 220 ? 8 : 0);
+          break;
         case "taunt":
           // Grudge Thump: drag whoever is close into a brawl.
           if (s.sight && reach(a.radius)) score = 18 + a.damage;

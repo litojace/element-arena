@@ -138,6 +138,8 @@ describe("battle effects", () => {
                                           // Wave B: a creeping storm, a garden.
                                           "creep",
                                           "garden",
+                                          // Terradon's stone pillar (30 Nov 2026).
+                                          "pillar",
                                         ].includes(a.kind)
                                       ? a.id in effectKit.cast &&
                                         a.id in effectKit.zone

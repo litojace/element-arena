@@ -98,7 +98,7 @@ const ROSTER: Record<
     role: "Defensive tank",
     basic: ["Boulder Swipe", 600],
     skills: [
-      ["Bedrock Pillar", 8],
+      ["Bedrock Pillar", 9],
       ["Shell Up", 16],
       ["Aftershock", 14],
       ["Mountain Wake", 20],

@@ -292,6 +292,7 @@ import {
   DEBUFFS,
   hazardIn,
   obstaclesAt,
+  pillarRect,
   shiftingRisesIn,
   shiftingUp,
   currentObstacles,
@@ -1170,8 +1171,9 @@ function request(
 }
 function prepareBattlePrediction() {
   if (!state) return;
-  // Walls for prediction (the Shifting Ruins block comes and goes) and the floor.
-  useObstacles(
+  // Walls for prediction (the Shifting Ruins block comes and goes, a Bedrock
+  // Pillar stands for a few seconds) and the floor.
+  const court =
     state.raid
       ? (spireCourtWalls(state.raid.spire) ??
           (state.arena === "lagoon" ||
@@ -1182,8 +1184,9 @@ function prepareBattlePrediction() {
           state.arena === "conductor-ring"
             ? []
             : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
-      : obstaclesAt(state.arena, arenaClock()),
-  );
+      : obstaclesAt(state.arena, arenaClock());
+  const pillars = state.zones.filter((z) => z.ability.kind === "pillar");
+  useObstacles(pillars.length ? [...court, ...pillars.map(pillarRect)] : court);
   useSpeedScale(state.mutators?.includes("speed") ? MUTATOR_RULES.speed : 1);
 }
 function identity(reply: Reply) {
@@ -9328,9 +9331,19 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       }
       // The Spire's elite captain stands bigger than a champion (its hit
       // area grows the same on the server: SpireArena.hitRadius).
+      // Mountain Wake: half again as big while it lasts, shrinking back over
+      // its last quarter second (the server's hit area grows the same).
+      const wake = serverPlayer.statuses.find(
+        (s) => s.kind === "giant" && s.until > serverTime,
+      );
       const giant =
         (state.mutators?.includes("giants") ? MUTATOR_RULES.giants : 1) *
-        (serverPlayer.elite ? SPIRE_PARTY.eliteScale : 1);
+        (serverPlayer.elite ? SPIRE_PARTY.eliteScale : 1) *
+        (wake
+          ? 1 +
+            (STATUS_RULES.giantSize - 1) *
+              Math.min(1, (wake.until - serverTime) / 0.25)
+          : 1);
       // The champion's ground point and footprint (ground.ts), as in the
       // menus: a rig unit is two art units.
       const wide = footprintScale(p.character);
@@ -9691,6 +9704,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           float: 0xe8e0ff,
           confuse: 0xff9de2,
           mark: 0xffffff,
+          giant: 0xc79a5b,
         };
         g.fillStyle(colors[s.kind]).fillCircle(
           x - 18 + i * 10,

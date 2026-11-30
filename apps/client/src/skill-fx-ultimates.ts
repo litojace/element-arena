@@ -19,16 +19,6 @@ const then =
     base?.(...a);
     extra(...a);
   };
-/** Run `fn` once per call site and moment (for set pieces inside a shot). */
-const onceAt = () => {
-  const done = new Set<number>();
-  return (key: number, fn: () => void) => {
-    if (!done.has(key)) {
-      done.add(key);
-      fn();
-    }
-  };
-};
 
 // ───────────── Cindrake · Sunfire Pillar: sun sigil, sunbeam, molten pool ─────────────
 const sunfire: ZoneFn = (g, z, progress, now) => {
@@ -198,147 +188,6 @@ const thought: ZoneFn = (g, z, progress, now) => {
   void now;
 };
 
-// ───────────── Terradon · Tremor: rock pillars, dust wall, falling boulders ─────────────
-const tremor: CastFn = (scene, a, x, y, _angle, _color, shot) => {
-  const fx = fxFor(scene),
-    r = a.radius,
-    once = onceAt();
-  fx.ultimate(0xd9bf8f, 900);
-  const pillars = Array.from({ length: 6 }, (_, i) => {
-    const ang = (i * TAU) / 6 + 0.5,
-      d = r * (0.5 + hash(i * 7) * 0.3);
-    return {
-      x: x + Math.cos(ang) * d,
-      y: y + Math.sin(ang) * d * SQ,
-      h: 60 + hash(i) * 40,
-      w: 16 + hash(i * 3) * 8,
-      at: (d / r) * 0.3,
-    };
-  });
-  const boulders = Array.from({ length: 4 }, (_, i) => {
-    const ang = hash(x + i * 11) * TAU,
-      d = r * (0.3 + hash(y + i) * 0.6);
-    return {
-      x: x + Math.cos(ang) * d,
-      y: y + Math.sin(ang) * d * SQ,
-      at: 0.25 + i * 0.1,
-      size: 12 + hash(i * 13) * 8,
-    };
-  });
-  shot(fx.reduced ? 360 : 1300, (k) => {
-    for (const p of pillars) {
-      const kk = (k - p.at) / 0.6;
-      if (kk <= 0 || kk >= 1) continue;
-      const up =
-          kk < 0.2 ? ease(kk / 0.2) : kk < 0.7 ? 1 : 1 - (kk - 0.7) / 0.3,
-        h = p.h * up;
-      fx.solid
-        .fillStyle(0x000000, 0.25)
-        .fillEllipse(p.x + 8, p.y + 3, p.w * 2.8, p.w);
-      fx.solid.fillStyle(0x6e604f, 1).fillPoints(
-        [
-          { x: p.x - p.w, y: p.y },
-          { x: p.x - p.w * 0.6, y: p.y - h },
-          { x: p.x + p.w * 0.2, y: p.y - h - 8 },
-          { x: p.x, y: p.y + 4 },
-        ],
-        true,
-      );
-      fx.solid.fillStyle(0xa8977d, 1).fillPoints(
-        [
-          { x: p.x, y: p.y + 4 },
-          { x: p.x + p.w * 0.2, y: p.y - h - 8 },
-          { x: p.x + p.w * 0.7, y: p.y - h + 4 },
-          { x: p.x + p.w, y: p.y },
-        ],
-        true,
-      );
-      fx.solid
-        .lineStyle(2, 0x3b2f24, 0.6)
-        .lineBetween(
-          p.x - p.w * 0.3,
-          p.y - h * 0.3,
-          p.x + p.w * 0.1,
-          p.y - h * 0.55,
-        );
-    }
-    // A wall of dust rolling outward past the ring.
-    const wall = r * (0.4 + ease(Math.min(1, k * 1.4)) * 0.85);
-    const dust = Math.max(0, 1 - k * 1.1);
-    for (let i = 0; i < 18; i++) {
-      const ang = (i * TAU) / 18 + hash(i) * 0.2;
-      fx.soft(
-        x + Math.cos(ang) * wall,
-        y + Math.sin(ang) * wall * SQ - 10,
-        22 + hash(i * 5) * 10,
-        0xd9bf8f,
-        0.55 * dust,
-        0.8,
-      );
-    }
-    // Boulders dropping in from above, each landing with a thud.
-    for (const [i, b] of boulders.entries()) {
-      const kk = (k - b.at) / 0.18;
-      if (kk < 0) continue;
-      if (kk >= 1) {
-        once(i, () => {
-          fx.burst({
-            x: b.x,
-            y: b.y,
-            count: 10,
-            kind: "debris",
-            color: [0x8a7a66, 0x6e604f, 0xa8977d],
-            speed: [60, 200],
-            up: [100, 260],
-            life: [0.6, 1],
-            size: [2.5, 4.5],
-            grav: 1100,
-          });
-          fx.burst({
-            x: b.x,
-            y: b.y,
-            z: 4,
-            count: 5,
-            kind: "smoke",
-            color: [0xd9bf8f, 0xc4a678],
-            speed: [40, 120],
-            up: [10, 40],
-            life: [0.6, 1],
-            size: [10, 16],
-            drag: 3,
-          });
-          fx.decal({
-            kind: "crack",
-            x: b.x,
-            y: b.y,
-            r: 34,
-            color: 0x6b5640,
-            life: 3,
-          });
-          fx.shake(80, 0.004);
-        });
-        continue;
-      }
-      const height = (1 - kk * kk) * 420;
-      fx.solid
-        .fillStyle(0x000000, 0.12 + kk * 0.2)
-        .fillEllipse(
-          b.x,
-          b.y + 2,
-          b.size * 2.4 * (0.5 + kk * 0.5),
-          b.size * (0.5 + kk * 0.5),
-        );
-      fx.solid.fillStyle(0x6e604f, 1).fillCircle(b.x, b.y - height, b.size);
-      fx.solid
-        .fillStyle(0xa8977d, 1)
-        .fillCircle(
-          b.x - b.size * 0.25,
-          b.y - height - b.size * 0.25,
-          b.size * 0.6,
-        );
-    }
-  });
-};
 
 // ───────────── Second pass: the physical side of every older ultimate ─────────────
 // Each set piece above gets what it would really throw about: debris that
@@ -559,14 +408,6 @@ const stormPhysics: ZoneFn = (g, z, progress) => {
     });
   });
 };
-/** Tremor: radiating cracks, boulders lobbed up, a dust wall rolling out. */
-const tremorPhysics: CastFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.radius;
-  fx.decal({ kind: "crack", x, y, r: r * 0.7, color: 0x6b5640, life: 5 });
-  rocks(fx, x, y, 24, [80, r * 1.2], [3, 6]);
-  dustRing(fx, x, y, r);
-};
 /** Landslide: dirt sprays from the burrow, then the eruption flings boulders. */
 const landslideDig: CastFn = (scene, _a, x, y, angle) => {
   const fx = fxFor(scene);
@@ -680,14 +521,12 @@ export function withUltimates(kit: Required<FxKit>): Required<FxKit> {
     beam = { ...kit.beam },
     projectile = { ...kit.projectile };
   cast["crystal-cage"] = then(kit.cast["crystal-cage"], cage);
-  cast.tremor = then(kit.cast.tremor, tremor);
   zone["sunfire-pillar"] = then(kit.zone["sunfire-pillar"], sunfire);
   zone["mind-maze"] = then(kit.zone["mind-maze"], thought);
   // The physical side of every older ultimate.
   zone.electromagnet = then(zone.electromagnet, electromagnetPhysics);
   zone.whiteout = then(zone.whiteout, whiteoutPhysics);
   zone["chestnut-storm"] = then(zone["chestnut-storm"], stormPhysics);
-  cast.tremor = then(cast.tremor, tremorPhysics);
   cast.landslide = then(cast.landslide, landslideDig);
   impact.landslide = then(impact.landslide, landslidePhysics);
   beam["skyline-lance"] = then(beam["skyline-lance"], lancePhysics);

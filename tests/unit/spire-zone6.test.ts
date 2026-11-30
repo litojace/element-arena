@@ -14,6 +14,7 @@ import {
   blocked,
   maxHealth,
   useObstacles,
+  pillarRect,
   type Ability,
   type CharacterId,
   type Fighter,
@@ -746,9 +747,12 @@ describe("the elite (floor 55): Lumiwick's dive", () => {
       let biggest = 0;
       const R = EMBERWING.dive.width + RULES.radius;
       const hp = new Map<string, number>();
+      // 120 s, not 90: in 90 s how many dives come was down to the seed (3 of
+      // 24 seeds saw fewer than 7 on main, 30 Nov 2026); 120 s sees at least
+      // 7 on every one.
       run(
         a,
-        90,
+        120,
         () => {
           const elite = a.boss();
           if (elite) elite.hp = Math.max(elite.hp, a.raid.maxHp * 0.6);
@@ -767,7 +771,18 @@ describe("the elite (floor 55): Lumiwick's dive", () => {
             const shown = w.at - (w.startedAt ?? w.at);
             if (shown < RAID_TELEGRAPH_FLOOR - EPS)
               problems.push(`${w.kind} on screen ${shown.toFixed(2)} s`);
-            a.walls();
+            // The walls the lane was laid against: a Bedrock Pillar a raider
+            // raises in it afterwards blocks the dive (counterplay), it
+            // doesn't make the warning lie.
+            const laid = w.startedAt ?? w.at;
+            useObstacles([
+              ...a.courtWalls(),
+              ...a.zones
+                .filter(
+                  (z) => z.ability.kind === "pillar" && (z.born ?? 0) < laid,
+                )
+                .map(pillarRect),
+            ]);
             for (const p of along(w)) {
               if (spireUnderControls(p.x, p.y, w.radius)) {
                 problems.push(`a lane under the controls at ${p.x},${p.y}`);

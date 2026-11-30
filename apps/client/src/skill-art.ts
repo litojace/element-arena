@@ -1393,24 +1393,35 @@ const art: Record<string, { el: Element; draw: () => string }> = {
         R.accent[2],
       ),
   },
-  "Shell Bash": {
+  "Bedrock Pillar": {
     el: "earth",
     draw: () =>
-      floorGlow("earth", 64, 100, 52, 14) +
-      // A heavy shell crashing down, stars of a stun.
-      `<path d="M30 84 Q30 40 64 36 Q98 40 98 84Z" fill="url(#sa-up-earth)"/>` +
-      `<path d="M30 84 Q30 40 64 36 Q98 40 98 84Z" fill="none" stroke="${R.accent[2]}" stroke-width="2.4"/>` +
-      `<g fill="none" stroke="${R.accent[0]}" stroke-width="2"><path d="M64 36 V84 M44 46 L52 84 M84 46 L76 84 M34 64 H94"/></g>` +
-      `<path d="M20 98 L34 86 L94 86 L108 98" fill="none" stroke="${R.accent[2]}" stroke-width="3" stroke-linecap="round"/>` +
+      floorGlow("earth", 64, 92, 50, 14) +
+      // A block of mossy stone thrust up out of a crack, rocks flying off.
+      `<ellipse cx="64" cy="92" rx="46" ry="12" fill="${R.bg[1]}"/>` +
       glow(
-        `M14 96 L4 90 M114 96 L124 90 M24 104 L14 108 M104 104 L114 108`,
+        `M18 94 L36 88 L48 94 M80 94 L94 88 L110 94`,
         R.accent[2],
-        2,
+        2.4,
         R.accent[1],
       ) +
-      glint(44, 22, 6, "#fff3c0") +
-      glint(64, 14, 7, "#fff3c0") +
-      glint(84, 22, 6, "#fff3c0"),
+      `<path d="M42 40 H86 V90 H42Z" fill="url(#sa-up-earth)"/>` +
+      `<path d="M42 40 L50 30 H94 L86 40Z" fill="${R.accent[1]}"/>` +
+      `<path d="M86 40 L94 30 V80 L86 90Z" fill="${R.accent[0]}"/>` +
+      `<path d="M42 40 H86 V90 H42Z M42 40 L50 30 H94 L86 40 M86 40 L94 30 V80 L86 90" fill="none" stroke="${R.accent[2]}" stroke-width="2.2" stroke-linejoin="round"/>` +
+      `<path d="M56 48 L60 62 L54 74 M72 52 L70 66 L76 80" fill="none" stroke="${R.bg[2]}" stroke-width="2" opacity=".7"/>` +
+      `<path d="M48 31 Q58 26 66 30 Q76 25 90 31 L86 35 H52Z" fill="#6fae4f"/>` +
+      [
+        [26, 52, 6],
+        [104, 46, 7],
+        [32, 30, 5],
+        [100, 18, 5],
+      ]
+        .map(
+          ([x, y, r], k) =>
+            `<path d="M${x - r} ${y} L${x - r * 0.3} ${y - r} L${x + r} ${y - r * 0.5} L${x + r * 0.6} ${y + r} L${x - r * 0.6} ${y + r * 0.8}Z" fill="${k % 2 ? R.accent[0] : R.accent[1]}" stroke="${R.accent[2]}" stroke-width="1.2"/>`,
+        )
+        .join(""),
   },
   "Shell Up": {
     el: "earth",
@@ -1424,66 +1435,55 @@ const art: Record<string, { el: Element; draw: () => string }> = {
       `<path d="M36 52 Q48 40 64 42 Q80 40 92 52 Q80 48 64 50 Q48 48 36 52Z" fill="#6fae4f"/>` +
       `<g fill="#7dffb0"><path d="M14 40 h4 v-4 h4 v4 h4 v4 h-4 v4 h-4 v-4 h-4Z"/><path d="M104 28 h3 v-3 h3 v3 h3 v3 h-3 v3 h-3 v-3 h-3Z" opacity=".75"/></g>`,
   },
-  "Mud Mire": {
+  Aftershock: {
     el: "earth",
     draw: () =>
-      // A patch of sticky mud with a footprint sinking into it.
-      floorGlow("earth", 64, 80, 54, 26, 0.7) +
-      `<ellipse cx="64" cy="80" rx="50" ry="24" fill="${R.bg[1]}"/>` +
-      `<ellipse cx="64" cy="78" rx="44" ry="19" fill="${R.accent[0]}"/>` +
-      [
-        [40, 76, 9, 5],
-        [70, 70, 11, 6],
-        [86, 86, 8, 4],
-        [52, 90, 7, 3.5],
-      ]
-        .map(
-          ([x, y, rx, ry]) =>
-            `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${R.accent[1]}" opacity=".55"/>`,
-        )
-        .join("") +
-      `<circle cx="60" cy="66" r="4" fill="none" stroke="${R.accent[2]}" stroke-width="1.6" opacity=".8"/><circle cx="82" cy="78" r="3" fill="none" stroke="${R.accent[2]}" stroke-width="1.4" opacity=".7"/>` +
-      `<path d="M48 54 Q46 42 52 36 Q58 42 56 54Z M62 50 Q62 38 68 34 Q72 42 68 52Z" fill="${R.accent[1]}" opacity=".9"/>` +
-      `<path d="M30 50 L40 58 M98 50 L88 58" stroke="${R.accent[2]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>` +
-      sparks(
-        [
-          [22, 44, 1.4],
-          [112, 92, 1.3],
-          [30, 104, 1.2],
-        ],
-        R.accent[2],
-      ),
-  },
-  Tremor: {
-    el: "earth",
-    draw: () =>
-      floorGlow("earth", 64, 84, 58, 22) +
-      // The ground splitting in a star of cracks, rocks thrown up.
-      `<ellipse cx="64" cy="86" rx="52" ry="20" fill="${R.bg[1]}"/>` +
-      glow(
-        `M64 86 L40 78 L18 82 M64 86 L54 100 L34 108 M64 86 L82 100 L100 108 M64 86 L88 76 L110 80 M64 86 L66 72`,
-        R.accent[2],
-        2.6,
-        R.accent[1],
-      ) +
+      floorGlow("earth", 64, 74, 58, 26) +
+      // The ground shaking in rings round a stamp, cracks across the rim and
+      // a runner caught by the jolt.
+      `<ellipse cx="64" cy="74" rx="56" ry="26" fill="${R.bg[1]}"/>` +
       [0, 1, 2]
         .map(
           (k) =>
-            `<ellipse cx="64" cy="86" rx="${20 + k * 14}" ry="${7 + k * 5}" fill="none" stroke="${R.accent[1]}" stroke-width="${2.4 - k * 0.6}" opacity="${0.8 - k * 0.2}"/>`,
+            `<ellipse cx="64" cy="74" rx="${16 + k * 17}" ry="${7 + k * 8}" fill="none" stroke="${R.accent[1]}" stroke-width="${3 - k * 0.7}" opacity="${0.9 - k * 0.2}"/>`,
         )
         .join("") +
+      glow(
+        `M10 70 L18 66 L14 60 M118 70 L110 66 L114 60 M30 96 L36 90 L32 84 M98 96 L92 90 L96 84`,
+        R.accent[2],
+        2.4,
+        R.accent[1],
+      ) +
+      `<path d="M58 74 L64 60 L70 74Z" fill="${R.accent[2]}"/>` +
+      // The runner: a little figure mid-stride, jolted (zigzag over it).
+      `<circle cx="96" cy="34" r="6" fill="${R.accent[0]}" stroke="${R.accent[2]}" stroke-width="1.4"/>` +
+      `<path d="M96 40 L94 52 M94 52 L88 60 M94 52 L102 58 M95 44 L88 48 M95 44 L104 42" fill="none" stroke="${R.accent[2]}" stroke-width="2.4" stroke-linecap="round"/>` +
+      glow(`M84 22 L90 18 L94 24 L100 18 L106 24`, "#fff3c0", 2, R.accent[1]),
+  },
+  "Mountain Wake": {
+    el: "earth",
+    draw: () =>
+      halo("earth", 64, 56, 48, 0.8) +
+      // Terradon risen as a walking mountain: a peak with a shell's plates,
+      // the sapling on top, dust rolling from its feet.
+      `<path d="M14 92 L46 34 L58 50 L70 22 L114 92Z" fill="url(#sa-up-earth)"/>` +
+      `<path d="M14 92 L46 34 L58 50 L70 22 L114 92" fill="none" stroke="${R.accent[2]}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<path d="M40 70 L52 60 L64 66 L64 80 L50 86 Z M64 66 L78 58 L90 68 L86 82 L64 80" fill="none" stroke="${R.bg[2]}" stroke-width="2.2" stroke-linejoin="round" opacity=".7"/>` +
+      `<path d="M70 22 L70 10 M70 14 Q62 8 58 12 Q64 16 70 14 M70 12 Q78 4 84 8 Q78 14 70 12" fill="#6fae4f" stroke="#6fae4f" stroke-width="2"/>` +
+      `<path d="M54 52 L62 46 L70 22 L78 42 Z" fill="#fff3c0" opacity=".35"/>` +
       [
-        [40, 44, 9],
-        [86, 38, 11],
-        [64, 24, 7],
-        [104, 56, 6],
-        [24, 58, 6],
+        [20, 96, 9],
+        [44, 100, 11],
+        [84, 100, 11],
+        [108, 96, 9],
       ]
         .map(
-          ([x, y, r], i) =>
-            `<path d="M${x - r} ${y} L${x - r * 0.4} ${y - r} L${x + r * 0.7} ${y - r * 0.8} L${x + r} ${y + r * 0.2} L${x + r * 0.3} ${y + r} L${x - r * 0.7} ${y + r * 0.7}Z" fill="${i % 2 ? R.accent[0] : R.accent[1]}" stroke="${R.accent[2]}" stroke-width="1.2"/>`,
+          ([x, y, r]) =>
+            `<circle cx="${x}" cy="${y}" r="${r}" fill="${R.accent[0]}" opacity=".45"/>`,
         )
-        .join(""),
+        .join("") +
+      glint(30, 30, 6, "#fff3c0") +
+      glint(100, 36, 5, "#fff3c0"),
   },
 
   // Duskveil · Shadow

@@ -2422,9 +2422,36 @@ export class Arena {
    */
   walls() {
     const court = this.courtWalls();
-    const pillars = this.zones.filter(
+    let pillars = this.zones.filter(
       (z) => z.ability.kind === "pillar" && z.until > this.time,
     );
+    // A raid boss is too big for a pillar: one it walks or dives into breaks
+    // (it never trips a boss's charge off its warned lane).
+    if (pillars.length)
+      for (const b of this.players) {
+        if (!b.raidBoss || b.hp <= 0 || b.out) continue;
+        const reach = this.hitRadius(b) + 12;
+        for (const z of pillars) {
+          const r = pillarRect(z);
+          if (
+            Math.hypot(
+              b.x - within(b.x, r.x, r.x + r.w),
+              b.y - within(b.y, r.y, r.y + r.h),
+            ) < reach
+          ) {
+            z.until = this.time;
+            this.event(
+              "burst",
+              z,
+              z.color,
+              z.radius * 2,
+              z.owner,
+              z.ability.id,
+            );
+          }
+        }
+        pillars = pillars.filter((z) => z.until > this.time);
+      }
     const list = pillars.length
       ? [...court, ...pillars.map(pillarRect)]
       : court;
@@ -2877,16 +2904,42 @@ export class Arena {
     this.zones.push(zone);
     const rect = pillarRect(zone);
     const enemies = this.enemiesOf(p);
-    for (const q of this.players) {
-      if (q.hp <= 0 || q.out || q.raidBoss) continue;
-      const on =
-        Math.hypot(
-          q.x - within(q.x, rect.x, rect.x + rect.w),
-          q.y - within(q.y, rect.y, rect.y + rect.h),
-        ) < this.hitRadius(q);
-      if (!on) continue;
-      pushOut(q, rect, this.hitRadius(q));
+    const on = (q: Fighter) =>
+      Math.hypot(
+        q.x - within(q.x, rect.x, rect.x + rect.w),
+        q.y - within(q.y, rect.y, rect.y + rect.h),
+      ) < this.hitRadius(q);
+    // A raid boss is too big to push: the pillar breaks on it (it still
+    // takes the hit), so it is never stuck inside a wall.
+    const boss = this.players.find(
+      (q) => q.raidBoss && q.hp > 0 && !q.out && on(q),
+    );
+    if (boss) {
+      zone.until = this.time;
+      if (enemies.includes(boss)) this.damage(boss, a.damage, p.id, a);
+      this.event("burst", zone, color, zone.radius * 2, p.id, a.id);
+      return;
+    }
+    // Everyone on the spot steps off to open ground; if someone has nowhere
+    // to go (a corner, between walls), the pillar breaks instead.
+    this.walls();
+    const standing = this.players.filter((q) => q.hp > 0 && !q.out && on(q));
+    const to = standing.map((q) => {
+      const r = this.hitRadius(q),
+        spot = { x: q.x, y: q.y };
+      return pushOut(spot, rect, r, (x, y) => !blocked(x, y, r))
+        ? spot
+        : undefined;
+    });
+    if (to.some((s) => !s)) zone.until = this.time;
+    standing.forEach((q, i) => {
+      const spot = to[i];
+      if (spot && zone.until > this.time) Object.assign(q, spot);
       if (enemies.includes(q)) this.damage(q, a.damage, p.id, a);
+    });
+    if (zone.until <= this.time) {
+      this.event("burst", zone, color, zone.radius * 2, p.id, a.id);
+      return;
     }
     this.projectiles = this.projectiles.filter(
       (pr) =>
@@ -2929,6 +2982,13 @@ export class Arena {
       if (!inside) continue;
       const leapt = enemy.dashUntil > since || enemy.jumpUntil > since;
       const moved = Math.hypot(enemy.x - was.x, enemy.y - was.y) > quake.move;
+      // A raid boss is always on the move: the quake only hurts it (slowed
+      // or staggered every half second, its attacks would lose their pace).
+      if (enemy.raidBoss) {
+        if (moved || leapt)
+          this.damage(enemy, a.damage, zone.owner, { ...a, status: undefined });
+        continue;
+      }
       if (leapt)
         this.damage(enemy, a.damage, zone.owner, {
           ...a,
@@ -4435,10 +4495,16 @@ function triggers(h: Hazard, before: number, t: number) {
   return t >= h.offset && count(t) > count(before);
 }
 /** Move `p` to the nearest point just outside `r` (a wall rising under it). */
+/**
+ * Shove `p` off the rectangle to its nearest side. With `clear`, only to a
+ * side where it can stand (a Bedrock Pillar by the court's edge must not push
+ * anyone out of the court); false when there is none.
+ */
 function pushOut(
   p: { x: number; y: number },
   r: { x: number; y: number; w: number; h: number },
   radius = RULES.radius,
+  clear?: (x: number, y: number) => boolean,
 ) {
   const pad = radius + 2;
   if (
@@ -4447,13 +4513,16 @@ function pushOut(
     p.y < r.y - pad ||
     p.y > r.y + r.h + pad
   )
-    return;
+    return true;
   const options = [
     { x: r.x - pad, y: p.y, d: p.x - (r.x - pad) },
     { x: r.x + r.w + pad, y: p.y, d: r.x + r.w + pad - p.x },
     { x: p.x, y: r.y - pad, d: p.y - (r.y - pad) },
     { x: p.x, y: r.y + r.h + pad, d: r.y + r.h + pad - p.y },
   ].sort((a, b) => a.d - b.d);
-  p.x = options[0].x;
-  p.y = options[0].y;
+  const to = clear ? options.find((o) => clear(o.x, o.y)) : options[0];
+  if (!to) return false;
+  p.x = to.x;
+  p.y = to.y;
+  return true;
 }
