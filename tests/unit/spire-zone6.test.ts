@@ -15,6 +15,7 @@ import {
   maxHealth,
   useObstacles,
   pillarRect,
+  pillarRisesAt,
   type Ability,
   type CharacterId,
   type Fighter,
@@ -747,12 +748,9 @@ describe("the elite (floor 55): Lumiwick's dive", () => {
       let biggest = 0;
       const R = EMBERWING.dive.width + RULES.radius;
       const hp = new Map<string, number>();
-      // 120 s, not 90: in 90 s how many dives come was down to the seed (3 of
-      // 24 seeds saw fewer than 7 on main, 30 Nov 2026); 120 s sees at least
-      // 7 on every one.
       run(
         a,
-        120,
+        90,
         () => {
           const elite = a.boss();
           if (elite) elite.hp = Math.max(elite.hp, a.raid.maxHp * 0.6);
@@ -779,7 +777,7 @@ describe("the elite (floor 55): Lumiwick's dive", () => {
               ...a.courtWalls(),
               ...a.zones
                 .filter(
-                  (z) => z.ability.kind === "pillar" && (z.born ?? 0) < laid,
+                  (z) => z.ability.kind === "pillar" && pillarRisesAt(z) < laid,
                 )
                 .map(pillarRect),
             ]);

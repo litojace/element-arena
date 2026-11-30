@@ -40,6 +40,8 @@ const skill = (id: string) =>
   CHARACTERS.terradon.skills.find((k) => k.id === id)!;
 /** Open ground on the classic arena's top row. */
 const Y = 150;
+/** Bedrock Pillar rises 0.4 s after it is cast (its crack shows first). */
+const rise = (a: Arena) => ticks(a, 13);
 
 describe("Bedrock Pillar", () => {
   it("rises at the aim, up to 450 px, and is a wall until it crumbles", () => {
@@ -50,6 +52,10 @@ describe("Bedrock Pillar", () => {
     a.cast(me, skill("bedrock-pillar"));
     const pillar = a.zones.find((z) => z.ability.id === "bedrock-pillar")!;
     expect(pillar.x).toBeCloseTo(600);
+    // Only a crack at first: no wall yet.
+    expect(a.walls()).toBe(court);
+    expect(blocked(600, Y)).toBe(false);
+    rise(a);
     expect(a.walls()).toHaveLength(court.length + 1);
     // Nobody can stand in it, and nothing sees or shoots through it.
     expect(blocked(600, Y)).toBe(true);
@@ -72,8 +78,20 @@ describe("Bedrock Pillar", () => {
     place(them, 600, Y);
     const hp = them.hp;
     a.cast(me, skill("bedrock-pillar"));
+    expect(them.hp).toBe(hp);
+    rise(a);
     expect(hp - them.hp).toBe(12);
     expect(blocked(them.x, them.y)).toBe(false);
+  });
+  it("misses an enemy who steps off the crack in time", () => {
+    const { a, me, them } = duel();
+    place(me, 300, Y, 600, Y);
+    place(them, 600, Y);
+    const hp = them.hp;
+    a.cast(me, skill("bedrock-pillar"));
+    place(them, 600, Y + 120);
+    rise(a);
+    expect(them.hp).toBe(hp);
   });
   it("never pushes anyone out of the court, and breaks when there is no room", () => {
     // By the right edge: pushed left, onto the court, never past its edge.
@@ -81,6 +99,7 @@ describe("Bedrock Pillar", () => {
     place(me, RULES.width - 400, Y, RULES.width - 30, Y);
     place(them, RULES.width - 40, Y);
     a.cast(me, skill("bedrock-pillar"));
+    rise(a);
     expect(a.zones.some((z) => z.ability.id === "bedrock-pillar")).toBe(true);
     expect(them.x).toBeLessThan(RULES.width - RULES.radius);
     expect(blocked(them.x, them.y)).toBe(false);
@@ -91,6 +110,7 @@ describe("Bedrock Pillar", () => {
     const raise = (x: number, y: number) => {
       place(c.me, 400, 400, x, y);
       c.a.cast(c.me, skill("bedrock-pillar"));
+      rise(c.a);
     };
     place(c.them, 1400, 800);
     raise(150, 40);
@@ -108,6 +128,7 @@ describe("Bedrock Pillar", () => {
     place(me, 300, Y, 600, Y);
     place(them, 900, Y, 300, Y);
     a.cast(me, skill("bedrock-pillar"));
+    rise(a);
     const hp = me.hp;
     // Voltkit's basic attack, aimed straight at Terradon behind the pillar.
     a.cast(them, CHARACTERS.voltkit.basic);
@@ -189,6 +210,7 @@ describe("Shaken", () => {
     place(me, me.x, me.y, them.x, them.y);
     const hp = them.hp;
     a.cast(me, skill("bedrock-pillar"));
+    rise(a);
     expect(hp - them.hp).toBeCloseTo(12 * 1.3, 0);
     expect(a.has(them, "root")).toBe(true);
   });

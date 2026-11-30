@@ -293,6 +293,7 @@ import {
   hazardIn,
   obstaclesAt,
   pillarRect,
+  pillarRisesAt,
   shiftingRisesIn,
   shiftingUp,
   currentObstacles,
@@ -1173,19 +1174,21 @@ function prepareBattlePrediction() {
   if (!state) return;
   // Walls for prediction (the Shifting Ruins block comes and goes, a Bedrock
   // Pillar stands for a few seconds) and the floor.
-  const court =
-    state.raid
-      ? (spireCourtWalls(state.raid.spire) ??
-          (state.arena === "lagoon" ||
-          state.arena === "lantern-yard" ||
-          state.arena === "cloud-deck" ||
-          state.arena === "sun-atrium" ||
-          state.arena === "sky-terrace" ||
-          state.arena === "conductor-ring"
-            ? []
-            : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
-      : obstaclesAt(state.arena, arenaClock());
-  const pillars = state.zones.filter((z) => z.ability.kind === "pillar");
+  const court = state.raid
+    ? (spireCourtWalls(state.raid.spire) ??
+      (state.arena === "lagoon" ||
+      state.arena === "lantern-yard" ||
+      state.arena === "cloud-deck" ||
+      state.arena === "sun-atrium" ||
+      state.arena === "sky-terrace" ||
+      state.arena === "conductor-ring"
+        ? []
+        : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
+    : obstaclesAt(state.arena, arenaClock());
+  // (a pillar walls the way only once it has risen out of its crack).
+  const pillars = state.zones.filter(
+    (z) => z.ability.kind === "pillar" && pillarRisesAt(z) <= state!.time,
+  );
   useObstacles(pillars.length ? [...court, ...pillars.map(pillarRect)] : court);
   useSpeedScale(state.mutators?.includes("speed") ? MUTATOR_RULES.speed : 1);
 }

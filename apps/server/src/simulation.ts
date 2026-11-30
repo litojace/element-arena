@@ -7,6 +7,7 @@ import {
   hazardAbility,
   obstaclesAt,
   pillarRect,
+  pillarRisesAt,
   shiftingUp,
   useObstacles,
   useSpeedScale,
@@ -2423,7 +2424,10 @@ export class Arena {
   walls() {
     const court = this.courtWalls();
     let pillars = this.zones.filter(
-      (z) => z.ability.kind === "pillar" && z.until > this.time,
+      (z) =>
+        z.ability.kind === "pillar" &&
+        z.until > this.time &&
+        pillarRisesAt(z) <= this.time + 1e-9,
     );
     // A raid boss is too big for a pillar: one it walks or dives into breaks
     // (it never trips a boss's charge off its warned lane).
@@ -2879,9 +2883,9 @@ export class Arena {
     }
   }
   /**
-   * Bedrock Pillar: a square of stone at the aim. Whoever stands there is
-   * pushed off (enemies are hurt), and shots inside it stop; from then on it
-   * is a wall (walls()).
+   * Bedrock Pillar, cast: the ground cracks at the aim; the pillar rises
+   * there `tickDelay` later (risePillar, from the zone loop). Its zone's
+   * `nextTick` is when it rises, then its end.
    */
   private raisePillar(p: Fighter, a: Ability, angle: number, color: number) {
     const aim = p.lastInput;
@@ -2889,21 +2893,33 @@ export class Arena {
       a.range,
       Math.hypot(aim.aimX - p.x, aim.aimY - p.y),
     );
+    const delay = a.tickDelay ?? 0;
     const zone: Zone = {
       id: ++this.serial,
       owner: p.id,
       x: within(p.x + Math.cos(angle) * distance, 0, RULES.width),
       y: within(p.y + Math.sin(angle) * distance, 0, RULES.height),
       radius: (a.pillar?.size ?? 76) / 2,
-      until: this.time + a.duration,
-      nextTick: this.time + a.duration,
+      until: this.time + delay + a.duration,
+      nextTick: this.time + delay,
       ability: a,
       color,
       born: this.time,
     };
     this.zones.push(zone);
+    if (delay <= 0) this.risePillar(zone);
+  }
+  /**
+   * Bedrock Pillar, rising: whoever stands there is pushed off (enemies are
+   * hurt), and shots inside it stop; from then on it is a wall (walls()).
+   */
+  private risePillar(zone: Zone) {
+    const a = zone.ability,
+      color = zone.color;
+    zone.nextTick = zone.until;
+    const p = { id: zone.owner };
     const rect = pillarRect(zone);
-    const enemies = this.enemiesOf(p);
+    const enemies = this.enemiesOfOwner(zone.owner);
     const on = (q: Fighter) =>
       Math.hypot(
         q.x - within(q.x, rect.x, rect.x + rect.w),
@@ -4149,7 +4165,12 @@ export class Arena {
         this.stepQuake(zone);
         continue;
       }
-      if (zone.ability.kind === "pillar") continue;
+      if (zone.ability.kind === "pillar") {
+        // Rises out of its crack once (then nextTick is its end).
+        if (this.time >= zone.nextTick && zone.nextTick < zone.until)
+          this.risePillar(zone);
+        continue;
+      }
       if (this.time >= zone.nextTick && zone.ability.turret) {
         zone.nextTick += zone.ability.tickInterval ?? 0.5;
         this.fireTurret(zone);

@@ -28,6 +28,7 @@ import {
   type Zone,
   type Rect,
   RING_KINDS,
+  pillarRisesAt,
 } from "../../../packages/shared/src/index.js";
 import type { Arena } from "./simulation.js";
 import { LOOK_EVERY, lookAhead } from "./bot-lookahead.js";
@@ -615,6 +616,11 @@ export function hostileZone(arena: Arena, me: Fighter, z: Zone) {
  */
 export function markOf(z: Zone) {
   const a = z.ability;
+  // Bedrock Pillar's crack: step off it before the pillar rises.
+  if (a.kind === "pillar")
+    return a.tickDelay
+      ? { r: z.radius * 1.42, at: pillarRisesAt(z), pull: 0 }
+      : undefined;
   if (a.kind === "lure")
     return Number.isFinite(z.nextTick)
       ? { r: a.explosion ?? 140, at: z.nextTick, pull: a.lure?.speed ?? 150 }

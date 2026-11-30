@@ -901,7 +901,7 @@
     "skills": [
       {
         "name": "Bedrock Pillar",
-        "description": "Raise a stone pillar at the aim (up to 9 m) for 4 seconds: no one can walk, shoot or see through it. An enemy standing on the spot takes 12 damage and is pushed off.",
+        "description": "The ground cracks at the aim (up to 9 m) and, 0.4 seconds later, a stone pillar rises there for 4 seconds: no one can walk, shoot or see through it. An enemy still on the spot takes 12 damage and is pushed off.",
         "kind": "pillar",
         "damage": 12,
         "cooldown": 9

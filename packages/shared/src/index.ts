@@ -1285,12 +1285,19 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "pillar",
         12,
         9,
-        "Raise a stone pillar at the aim (up to 450 px) for 4 seconds: no one can walk, shoot or see through it. An enemy standing on the spot takes 12 damage and is pushed off.",
+        "The ground cracks at the aim (up to 450 px) and, 0.4 seconds later, a stone pillar rises there for 4 seconds: no one can walk, shoot or see through it. An enemy still on the spot takes 12 damage and is pushed off.",
         // Reworked 30 Nov 2026 (in place of Shell Bash): Terradon, the
         // slowest champion and the only brawler with no way to close a gap,
         // now shapes the court instead, cutting off a kiter's way out or a
         // sniper's line.
-        { range: 450, duration: 4, knockback: 0, pillar: { size: 76 } },
+        {
+          range: 450,
+          duration: 4,
+          // The crack it rises from shows this long first (a dodge).
+          tickDelay: 0.4,
+          knockback: 0,
+          pillar: { size: 76 },
+        },
       ),
       ability(
         "shell-up",
@@ -4901,6 +4908,9 @@ export function pillarRect(z: Pick<Zone, "x" | "y" | "radius">): Rect {
     h: z.radius * 2,
   };
 }
+/** When a Bedrock Pillar rises out of its crack (server seconds). */
+export const pillarRisesAt = (z: Pick<Zone, "born" | "ability">) =>
+  (z.born ?? 0) + (z.ability.tickDelay ?? 0);
 /** The walls of `arena` at `t` seconds into the round. */
 export function obstaclesAt(id: ArenaId | undefined, t: number): Rect[] {
   const arena = ARENAS[id ?? "classic"];

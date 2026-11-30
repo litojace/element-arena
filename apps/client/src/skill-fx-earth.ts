@@ -245,8 +245,28 @@ function bedrockPillar(g: G, z: Zone, progress: number, now: number) {
     s = z.radius,
     x = z.x,
     y = z.y,
-    age = progress * (z.ability.duration || 4),
-    rise = ease(Math.min(1, age / 0.16)),
+    delay = z.ability.tickDelay ?? 0,
+    life = delay + (z.ability.duration || 4),
+    since = progress * life - delay;
+  if (since < 0) {
+    // The crack it rises from: the square it will stand on, splitting and
+    // brightening as the moment comes (step off it).
+    const k = 1 + since / Math.max(delay, 0.01);
+    g.fillStyle(DARK, 0.18 + 0.22 * k).fillRect(x - s, y - s, s * 2, s * 2);
+    g.lineStyle(3, SAND, 0.5 + 0.5 * k).strokeRect(x - s, y - s, s * 2, s * 2);
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * TAU) / 4 + 0.6 + hash(z.id + i) * 0.5,
+        len = s * (0.5 + 0.9 * k);
+      g.lineStyle(2.5, DARK, 0.8).lineBetween(
+        x,
+        y,
+        x + Math.cos(ang) * Math.min(len, s * 1.3),
+        y + Math.sin(ang) * Math.min(len, s * 1.3),
+      );
+    }
+    return;
+  }
+  const rise = ease(Math.min(1, since / 0.16)),
     crumble = progress > 0.93 ? (progress - 0.93) / 0.07 : 0,
     tall = 70 * rise * (1 - crumble * 0.85);
   fx.trail(`bp${z.id}`, 999, () => {
@@ -338,9 +358,11 @@ function aftershock(g: G, z: Zone, progress: number, now: number) {
     r = z.radius,
     x = z.x,
     y = z.y,
-    fade = progress > 0.88 ? (1 - progress) / 0.12 : Math.min(1, progress / 0.06),
+    fade =
+      progress > 0.88 ? (1 - progress) / 0.12 : Math.min(1, progress / 0.06),
     age = progress * (z.ability.duration || 3),
-    beat = (age % (z.ability.tickInterval ?? 0.5)) / (z.ability.tickInterval ?? 0.5),
+    beat =
+      (age % (z.ability.tickInterval ?? 0.5)) / (z.ability.tickInterval ?? 0.5),
     jolt = fx.reduced ? 0 : Math.sin(now / 28) * 2.5 * (1 - beat);
   fx.floorSolid
     .lineStyle(5, DARK, 0.4 * fade)
