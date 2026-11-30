@@ -15,11 +15,14 @@ import {
   type DailyGiftState,
 } from "../../../packages/shared/src/daily-gifts";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
+import type { RevealItem } from "./reward-reveal";
 import { actions, button, esc } from "./ui/components";
 import { menuIcon } from "./menu-icons";
 import { enter, fadeIn, leave } from "./ui/motion";
 import "./daily-gift.css";
 
+/** Confetti bits in the burst when today's gift is taken. */
+const BURST = 12;
 type Given = { coins: number; xp: number; item: string | null };
 const itemName = (id: string) => LOOK_ITEM_BY_ID[id]?.name ?? "A cosmetic";
 /** A gift in words: "75 coins", "150 XP", "Firefly aura". */
@@ -40,6 +43,24 @@ export function tomorrowGift(s: DailyGiftState) {
   return { day, ...giftOn(day, s) };
 }
 
+/**
+ * A cosmetic just taken, as the reward reveal hands it over (the card a raid
+ * reward gets, with Equip now): undefined for coins and XP.
+ */
+export function giftReveal(
+  item: string | null | undefined,
+  day: number,
+): RevealItem | undefined {
+  const look = item ? LOOK_ITEM_BY_ID[item] : undefined;
+  if (!look) return undefined;
+  return {
+    id: look.id,
+    slot: look.slot,
+    name: look.name,
+    source: `Daily gift · Day ${day}`,
+  };
+}
+
 /** One day's tile: its number, a picture of what it gives, and how much. */
 function dayTile(day: number, s: DailyGiftState, given?: Given) {
   // Today's tile, just taken, shows what it gave (the first week's aura,
@@ -49,7 +70,10 @@ function dayTile(day: number, s: DailyGiftState, given?: Given) {
   const today = day === s.day;
   const picture = g.item ? "sparkle" : g.xp ? "star" : "coin";
   const amount = g.item ? "Aura" : g.xp ? `${g.xp} XP` : String(g.coins);
-  return `<li class="gift-day${taken ? " is-taken" : ""}${today ? " is-today" : ""}${g.item ? " is-item" : ""}" aria-label="Day ${day}: ${esc(giftLabel(g))}${taken ? ", taken" : today ? ", today" : ""}"${today ? ' aria-current="date"' : ""}><small>Day ${day}</small><span class="gift-day-art" aria-hidden="true">${menuIcon(taken ? "check" : picture)}</span><b>${esc(amount)}</b></li>`;
+  // Its kind (coins, XP, a cosmetic) sets the tile's colour in the theme;
+  // --i staggers the row's entrance.
+  const kind = g.item ? "is-item" : g.xp ? "is-xp" : "is-coins";
+  return `<li class="gift-day ${kind}${taken ? " is-taken" : ""}${today ? " is-today" : ""}" style="--i:${day - 1}" aria-label="Day ${day}: ${esc(giftLabel(g))}${taken ? ", taken" : today ? ", today" : ""}"${today ? ' aria-current="date"' : ""}><small>Day ${day}</small><span class="gift-day-art" aria-hidden="true">${menuIcon(taken ? "check" : picture)}</span><b>${esc(amount)}</b></li>`;
 }
 
 /** The dialog for a calendar: waiting to be claimed, or already taken today. */
@@ -98,6 +122,11 @@ export interface GiftDialogOptions {
    * today gave and what tomorrow's is, one tap instead of two.
    */
   claimNow?: boolean;
+  /**
+   * Hand over a cosmetic just taken (the first week's day 7) on the reward
+   * reveal, with Equip now; the calendar waits under it.
+   */
+  reveal?(item: RevealItem): Promise<void>;
 }
 export interface GiftDialog {
   readonly open: boolean;
@@ -108,6 +137,7 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
   let state = o.state;
   let open = true;
   let busy = false;
+  let revealing = false;
   const returnFocus = document.activeElement as HTMLElement | null;
   const scrim = document.createElement("div");
   // data-ui-confirm: the hub treats it as a dialog in front (the tour and
@@ -159,10 +189,33 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
     if (typeof result === "string") return draw(undefined, result);
     state = result;
     draw(result.given);
-    scrim.querySelector(".gift-day.is-today")?.classList.add("is-fresh");
+    const fresh = scrim.querySelector(".gift-day.is-today");
+    fresh?.classList.add("is-fresh");
+    // A burst of confetti from the tile just taken (CSS draws and moves it;
+    // the theme hides it under Reduce motion).
+    fresh?.insertAdjacentHTML(
+      "beforeend",
+      `<span class="gift-burst" aria-hidden="true">${Array.from(
+        { length: BURST },
+        (_, i) => `<i style="--a:${(360 / BURST) * i}deg"></i>`,
+      ).join("")}</span>`,
+    );
+    // A cosmetic: the reward card, after the tile's pop and its confetti.
+    const item = giftReveal(result.given.item, result.day);
+    if (item && o.reveal) {
+      revealing = true;
+      await new Promise((r) => setTimeout(r, 700));
+      if (open) await o.reveal(item).catch(() => {});
+      revealing = false;
+      if (open)
+        scrim
+          .querySelector<HTMLElement>("[data-gift-close]")
+          ?.focus({ preventScroll: true });
+    }
   };
   const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "Escape") return;
+    // The reward reveal is in front: Escape isn't the calendar's.
+    if (event.key !== "Escape" || revealing) return;
     event.preventDefault();
     event.stopPropagation();
     close();

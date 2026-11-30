@@ -10,6 +10,8 @@ import {
   rewardsMarkup,
   seasonTile,
   syncRewardMotion,
+  wonReveal,
+  wonItems,
   xpBreakdown,
   xpTile,
 } from "../../apps/client/src/result-rewards";
@@ -402,5 +404,44 @@ describe("the records line under it", () => {
     expect(trimmed).not.toContain("rating-change");
     expect(trimmed).not.toContain("data-add-friend");
     expect(trimmed).toContain("You vs Kai");
+  });
+});
+
+describe("Equip now on what the match reached", () => {
+  const award = (before: number, after: number, gained = 250) =>
+    ({
+      run: gained,
+      firstWin: 0,
+      missions: 0,
+      spark: 0,
+      gained,
+      xpBefore: 0,
+      xpAfter: 0,
+      before,
+      after,
+    }) as const;
+  it("names a level milestone's cosmetic and a season tier's piece", () => {
+    // Level 9 to 10: the Wayfarer frame; season 3,850 to 4,100: tier 5.
+    const j = journey(0, [], 4100);
+    const items = wonItems(j, award(9, 10));
+    expect(items[0]).toBe("wayfarer-frame");
+    expect(items[1]).toMatch(/^season-[a-z]+-frame$/);
+    expect(items).toHaveLength(2);
+    // A title milestone (level 5) and a tier with no piece: nothing to wear.
+    expect(wonItems(journey(0, [], 900), award(4, 5))).toEqual([]);
+  });
+  it("hands each over on the reward card, saying where it came from", () => {
+    const items = wonReveal(journey(0, [], 4100), award(9, 10));
+    expect(items.map((i) => i.source)).toEqual([
+      "Level 10 reward",
+      "Season tier 5 reward",
+    ]);
+    expect(items[0]).toMatchObject({
+      id: "wayfarer-frame",
+      slot: "frame",
+      name: "Wayfarer frame",
+    });
+    expect(items[1].slot).toBe("frame");
+    expect(items.every((i) => i.color)).toBe(true);
   });
 });

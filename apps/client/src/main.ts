@@ -393,6 +393,7 @@ import {
 } from "./bot-ladder";
 import { createCoach } from "./battle-coach";
 import { playerLevel } from "../../../packages/shared/src/journey";
+import { xpAward } from "./adventure-ui";
 import { openRoster, type RosterScreen } from "./screens/roster";
 import type { RosterData } from "./screens/roster-view";
 import { showRewardReveal, takeNewRewards } from "./reward-reveal";
@@ -446,6 +447,7 @@ import {
   fighterHop,
   rewardsMarkup,
   syncRewardMotion,
+  wonReveal,
 } from "./result-rewards";
 import { fighterPortrait } from "./fighter-art";
 import { avatar } from "./ui/components";
@@ -3564,6 +3566,12 @@ function showGift(claimNow = false) {
   giftDialog = openGiftDialog({
     state: gift.state,
     claimNow: claimNow && !gift.state.claimed,
+    // Equip now on a cosmetic just taken (the shared appearance route).
+    // Day 7's cosmetic: the reward card, with Equip now (reward-reveal.ts).
+    reveal: (item) =>
+      showRewardReveal([item], selected, document.body, (r) =>
+        accountsUI.wearLook(r.slot as RaidSlot, r.id),
+      ),
     claim: async () => {
       try {
         const claim = dailyGiftClaimSchema.parse(
@@ -4391,6 +4399,32 @@ let coinsAtStart: { key: string; balance: number } | undefined;
 /** Counts results shown: each one's celebration is timed from its own start. */
 let resultSerial = 0;
 let resultShowing = false;
+/**
+ * Cosmetics a result reached (a level milestone, a season tier's piece)
+ * are handed over on the reward reveal, once per result (result-rewards.ts
+ * wonReveal, reward-reveal.ts): the key of the result already shown.
+ */
+let revealedFor = "";
+function revealWon(champion: CharacterId) {
+  if (!state?.matchId || state.arcade || !accountsUI.account) return;
+  const key = `${state.code}:${resultSerial}`;
+  if (revealedFor === key) return;
+  const journey = accountsUI.economy?.journey;
+  const award = xpAward(journey, `match:${state.matchId}`);
+  // The XP isn't saved yet: a later drawing of the sheet tries again.
+  if (!journey || !award) return;
+  revealedFor = key;
+  const items = wonReveal(journey, award);
+  // Let the result sheet land first, as after a raid clear.
+  if (items.length)
+    setTimeout(
+      () =>
+        void showRewardReveal(items, champion, document.body, (r) =>
+          accountsUI.wearLook(r.slot as RaidSlot, r.id),
+        ),
+      1800,
+    );
+}
 function markMatchStart() {
   if (!state || !myId) return;
   const finished = state.phase === "finished";
@@ -5169,6 +5203,7 @@ function renderBattle() {
     // as the XP, the rank and a rematch's "ready" arrive).
     if (redrawn && finished)
       syncRewardMotion(overlay, `${state.code}:${resultSerial}`);
+    if (finished) revealWon(me.character);
     fillLiveSeconds(
       overlay,
       state.phase === "paused" ? state.pauseRemaining : state.remaining,

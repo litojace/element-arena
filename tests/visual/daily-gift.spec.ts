@@ -265,6 +265,48 @@ test("the seventh day of a first week gives the aura; a second week's pays coins
   await expect(modal.locator(".ui-title")).toHaveText("Day 7: +Firefly aura");
   // Tomorrow is day 1 of the next week.
   await expect(modal.locator(".gift-sub")).toHaveText("Tomorrow: 50 coins");
+  // The aura is handed over on the reward card, as games do (owner, 30 Nov
+  // 2026): the item big, what it is, where it came from, Equip now first.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__equips = [];
+    w.__wearFails = true;
+    const fetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("/api/raids/equip")) {
+        if (w.__wearFails) throw new Error("offline");
+        w.__equips.push(JSON.parse(String(init?.body)));
+        return Response.json({ ok: true });
+      }
+      return fetch(input, init);
+    };
+  });
+  const card = page.locator("#reward-reveal");
+  await expect(card.locator(".reveal-card")).toHaveClass(/is-flipped/);
+  await expect(card.locator(".reveal-name")).toHaveText("Firefly aura");
+  await expect(card.locator(".reveal-slot")).toHaveText("Aura");
+  await expect(card.locator(".reveal-source")).toHaveText("Daily gift · Day 7");
+  await expect(card.locator(".reveal-art [data-cosmetic]")).toBeVisible();
+  const equip = card.getByRole("button", { name: "Equip now" });
+  await expect(equip).toBeFocused();
+  await expect(card.locator(".reveal-next")).toHaveText("Later");
+  // Escape is the card's moment, not the calendar's.
+  await page.keyboard.press("Escape");
+  await expect(modal).toBeVisible();
+  await snap(page, info, "gift-day7-card-844x390");
+  await equip.click();
+  await expect(card.locator(".reveal-hint")).toContainText("Couldn't equip");
+  await page.evaluate(() => ((window as any).__wearFails = false));
+  await equip.click();
+  await expect(card.getByRole("button", { name: "Equipped ✓" })).toBeDisabled();
+  expect(await page.evaluate(() => (window as any).__equips)).toEqual([
+    { slot: "aura", item: "firefly-aura" },
+  ]);
+  // Done: back to the calendar, its Got it ready.
+  await card.locator(".reveal-next").click();
+  await expect(card).toHaveCount(0);
+  await expect(modal.locator("[data-gift-close]")).toBeFocused();
   await snap(page, info, "gift-day7-844x390");
   expect(errors).toEqual([]);
 });

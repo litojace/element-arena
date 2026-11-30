@@ -16,7 +16,7 @@ import { MASTERY_TIERS } from "../../packages/shared/src/accounts";
 // and Add friend sits beside it.
 const AT = "2026-11-26T20:00:00Z";
 /** A journey whose last match was `ref`: 250 XP, from level 1 to level 3. */
-const journey = (ref: string, xp = 260) => ({
+const journey = (ref: string, xp = 260, seasonXp = 900) => ({
   xp,
   recent: [
     { ref, amount: 75, source: "match", at: AT },
@@ -26,7 +26,7 @@ const journey = (ref: string, xp = 260) => ({
   ],
   season: {
     id: "2026-11",
-    xp: 900,
+    xp: seasonXp,
     week: "2026-W48",
     goals: {},
     completed: [],
@@ -37,7 +37,7 @@ const journey = (ref: string, xp = 260) => ({
   spark: { day: "2026-11-26", used: 125, limit: 500 },
   unlocked: [],
 });
-async function prepare(page: Page, o: { xp?: number } = {}) {
+async function prepare(page: Page, o: { xp?: number; seasonXp?: number } = {}) {
   await skipTour(page);
   await page.addInitScript(
     ({ journey }) => {
@@ -65,7 +65,7 @@ async function prepare(page: Page, o: { xp?: number } = {}) {
         /* No storage. */
       }
     },
-    { journey: journey("match:rw-test", o.xp) },
+    { journey: journey("match:rw-test", o.xp, o.seasonXp) },
   );
 }
 /** A duel that just ended (the harness's practice room, made a match). */
@@ -564,4 +564,99 @@ test("reduced motion shows the end state at once", async ({ browser }) => {
   } finally {
     await context.close();
   }
+});
+
+// Equip now (owner, 30 Nov 2026): a cosmetic the match reached, here season
+// tier 5's frame, is handed over on the reward card once the sheet lands,
+// as games do; the sheet itself stays as it was.
+for (const size of [
+  { width: 667, height: 375 },
+  { width: 1440, height: 900 },
+]) {
+  test(`a cosmetic the match reached comes on the reward card (${size.width}x${size.height})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: size,
+      isMobile: size.width < 1000,
+      hasTouch: size.width < 1000,
+    });
+    try {
+      const page = await context.newPage();
+      // 250 season XP from 3,850 to 4,100: tier 4 to tier 5.
+      await prepare(page, { seasonXp: 4100 });
+      const errors = await openHub(page);
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__equips = [];
+        const fetch = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const url = String(input instanceof Request ? input.url : input);
+          if (url.includes("/api/raids/equip")) {
+            w.__equips.push(JSON.parse(String(init?.body)));
+            return Response.json({ ok: true });
+          }
+          return fetch(input, init);
+        };
+      });
+      await finish(page, { won: true, rated: true });
+      await saved(page);
+      const theme = seasonTheme("2026-11");
+      const card = page.locator("#reward-reveal");
+      await expect(card.locator(".reveal-card")).toHaveClass(/is-flipped/, {
+        timeout: 10_000,
+      });
+      await expect(card.locator(".reveal-name")).toHaveText(
+        `${SEASON_THEMES[theme].name} frame`,
+      );
+      await expect(card.locator(".reveal-slot")).toHaveText("Portrait frame");
+      await expect(card.locator(".reveal-source")).toHaveText(
+        "Season tier 5 reward",
+      );
+      await expect(card.locator(".reveal-art [data-cosmetic]")).toBeVisible();
+      const equip = card.getByRole("button", { name: "Equip now" });
+      await expect(equip).toBeFocused();
+      // The card and its buttons on screen, a finger tall.
+      for (const b of [
+        (await card.locator(".reveal-card").boundingBox())!,
+        (await equip.boundingBox())!,
+        (await card.locator(".reveal-next").boundingBox())!,
+      ]) {
+        expect(b.y).toBeGreaterThanOrEqual(0);
+        expect(b.y + b.height).toBeLessThanOrEqual(size.height);
+      }
+      expect((await equip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await snap(page, info, `rewards-card-${size.width}x${size.height}`);
+      await equip.click();
+      await expect(
+        card.getByRole("button", { name: "Equipped ✓" }),
+      ).toBeDisabled();
+      expect(await page.evaluate(() => (window as any).__equips)).toEqual([
+        { slot: "frame", item: `season-${theme}-frame` },
+      ]);
+      await card.locator(".reveal-next").click();
+      await expect(card).toHaveCount(0);
+      // Once per result: the sheet drawn again doesn't bring it back.
+      await page.evaluate(() => (window as any).__push());
+      await page.waitForTimeout(2500);
+      await expect(card).toHaveCount(0);
+      await expect(page.locator(".action-overlay h2")).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("a match that reached no cosmetic shows no reward card", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await prepare(page);
+  const errors = await openHub(page);
+  await finish(page, { won: true, rated: true });
+  await saved(page);
+  await page.waitForTimeout(2500);
+  await expect(page.locator("#reward-reveal")).toHaveCount(0);
+  expect(errors).toEqual([]);
 });

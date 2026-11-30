@@ -59,7 +59,7 @@ for (const size of [
     await expect(page.locator("#reward-reveal")).toHaveCount(0);
   });
 
-// "Wear it now": an appearance reward goes straight onto your fighter; a
+// "Equip now": an appearance reward goes straight onto your fighter; a
 // title (worn from the profile) doesn't offer it.
 for (const size of [
   { width: 932, height: 430 },
@@ -95,30 +95,38 @@ for (const size of [
         },
       );
     }, path);
-    const wear = page.getByRole("button", { name: "Wear it now" });
+    const wear = page.getByRole("button", { name: "Equip now" });
     await expect(wear).toBeFocused();
     await expect(page.locator(".reveal-name")).toHaveText(
       "Mountainborn entrance",
     );
-    // The buttons fit on a short landscape phone too.
+    // The buttons fit on a short landscape phone too, one size side by side
+    // and a finger tall.
+    const pair = [];
     for (const b of [wear, page.locator(".reveal-next")]) {
       const r = (await b.boundingBox())!;
       expect(r.y + r.height).toBeLessThanOrEqual(size.height);
+      expect(r.height).toBeGreaterThanOrEqual(44);
+      pair.push(r);
     }
+    expect(Math.abs(pair[0].width - pair[1].width)).toBeLessThan(1.5);
+    expect(Math.abs(pair[0].y - pair[1].y)).toBeLessThan(1);
     await page.waitForTimeout(1300);
     await snap(page, info, `reward-wear-${size.width}`);
     // A failure says so and lets you try again.
     await wear.click();
-    await expect(page.locator(".reveal-hint")).toContainText("Couldn't wear");
+    await expect(page.locator(".reveal-hint")).toContainText("Couldn't equip");
     await expect(wear).toBeEnabled();
     await page.evaluate(() => ((window as any).__wearFails = false));
     await wear.click();
-    await expect(page.getByRole("button", { name: "Worn ✓" })).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Equipped ✓" }),
+    ).toBeDisabled();
     expect(await page.evaluate(() => (window as any).__worn)).toEqual([
       "mountainborn",
     ]);
     await page.getByRole("button", { name: "Next reward" }).click();
-    // A title: no "Wear it now".
+    // A title: no "Equip now".
     await expect(page.locator(".reveal-name")).toHaveText("Cragbreaker");
     await expect(page.locator(".reveal-wear")).toHaveCount(0);
     await page.getByRole("button", { name: "Awesome!" }).click();

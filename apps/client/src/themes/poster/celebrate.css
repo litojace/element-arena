@@ -1,0 +1,165 @@
+/* Poster's celebrations: colour and motion on the moments a player is given
+   something (owner, 30 Nov: "where else in the game needs colour and
+   motion, do it too"). The daily gift has its own file (daily-gift.css).
+
+   The "Unlocked" sheet (feature-unlocks.ts, a shared confirm modal): its
+   icon was a grey square on grey. Now the icon sits on a gold block with a
+   red offset shadow, a comic sunburst swings round behind it, and the block
+   springs in as the sheet opens; what opens next reads in the time blue.
+
+   The reward reveal (reward-reveal.ts): the card flipped over a plain
+   glow. Now a sunburst in the reward's colour swings round behind the landed card,
+   a shine crosses its face once, and the eyebrow reads in gold.
+
+   Each motion plays once and rests (in Poster nothing runs for ever:
+   docs/ui-themes.md). Under Reduce motion nothing turns, springs or shines; the colours and the
+   still sunburst stay. Transform and opacity only, no layout reads, no
+   :has(); none of it is in battle. */
+
+/* ── the Unlocked sheet ── */
+:root[data-ui="poster"] .unlock-art {
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  animation: celebrate-spring 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.5) 0.12s both;
+}
+/* The gold block under the icon. */
+:root[data-ui="poster"] .unlock-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 2px solid var(--ink);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--gold) 80%, white),
+    var(--gold) 55%
+  );
+  box-shadow: 5px 5px 0 var(--hot-fill);
+}
+/* The sunburst behind it, fading out at its edge. */
+:root[data-ui="poster"] .unlock-art::before {
+  content: "";
+  position: absolute;
+  inset: -55%;
+  z-index: -2;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--gold) 55%, transparent) 0 9deg,
+    transparent 9deg 24deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+  animation: celebrate-turn 6s cubic-bezier(0.2, 0.6, 0.3, 1) 0.2s both;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .unlock-art svg {
+  color: var(--ink);
+  opacity: 1;
+  animation: celebrate-wiggle 0.7s ease-in-out 0.6s both;
+}
+:root[data-ui="poster"] .ui-ledger .unlock-next {
+  color: var(--tx-time);
+}
+
+/* ── the reward reveal ── */
+:root[data-ui="poster"] .reveal-eyebrow {
+  color: var(--gold);
+}
+:root[data-ui="poster"] .reveal-card.is-flipped::before {
+  content: "";
+  position: absolute;
+  inset: -42%;
+  z-index: -2;
+  background: repeating-conic-gradient(
+    color-mix(in srgb, var(--reveal) 45%, transparent) 0 8deg,
+    transparent 8deg 22deg
+  );
+  -webkit-mask: radial-gradient(circle, #000 25%, transparent 68%);
+  mask: radial-gradient(circle, #000 25%, transparent 68%);
+  animation:
+    celebrate-in 0.6s ease-out 0.4s both,
+    celebrate-turn 6s cubic-bezier(0.2, 0.6, 0.3, 1) 0.4s both;
+  pointer-events: none;
+}
+/* A shine across the face as it lands. */
+:root[data-ui="poster"] .reveal-front {
+  overflow: hidden;
+}
+:root[data-ui="poster"] .reveal-card.is-flipped .reveal-front::after {
+  content: "";
+  position: absolute;
+  inset: -10% auto -10% -70%;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+  transform: skewX(-18deg);
+  animation: celebrate-shine 0.9s ease-in-out 0.65s both;
+  pointer-events: none;
+}
+
+@keyframes celebrate-spring {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes celebrate-wiggle {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-12deg) scale(1.1);
+  }
+  60% {
+    transform: rotate(9deg) scale(1.05);
+  }
+}
+@keyframes celebrate-turn {
+  from {
+    transform: rotate(-40deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes celebrate-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes celebrate-shine {
+  from {
+    left: -70%;
+  }
+  to {
+    left: 130%;
+  }
+}
+
+/* Reduce motion (Settings): still sunbursts, no springing or shine. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  :is(.unlock-art, .unlock-art svg) {
+  animation: none;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .unlock-art::before,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .reveal-card.is-flipped::before {
+  animation: none;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .reveal-card.is-flipped
+  .reveal-front::after {
+  display: none;
+}
