@@ -13,8 +13,11 @@
      in one tile after another; Claim's button shines.
    - Taking it: today's tile pops and flashes, twelve bits of confetti in
      the three gift colours fly out, the title springs in, in gold.
-   Under Reduce motion nothing moves and the confetti isn't drawn; the
-   colours stay. Nothing here reads layout, and no :has(). */
+   Every motion plays a few times, about five seconds, then rests: in
+   Poster nothing runs for ever (docs/ui-themes.md; a looping animation
+   keeps the browser drawing frames). Under Reduce motion nothing moves and
+   the confetti isn't drawn; the colours stay. Nothing here reads layout,
+   and no :has(). */
 :root[data-ui="poster"] .gift-modal {
   position: relative;
 }
@@ -90,7 +93,7 @@
     var(--gold)
   );
   box-shadow: 3px 3px 0 var(--hot-fill);
-  animation: gift-breathe 1.8s ease-in-out infinite;
+  animation: gift-breathe 1.8s ease-in-out 3;
 }
 :root[data-ui="poster"]
   .gift-day.is-today:not(.is-taken)
@@ -98,7 +101,7 @@
   color: var(--ink);
 }
 :root[data-ui="poster"] .gift-day.is-today:not(.is-taken) .gift-day-art {
-  animation: gift-bob 1.2s ease-in-out infinite;
+  animation: gift-bob 1.2s ease-in-out 4;
 }
 :root[data-ui="poster"] .gift-day.is-today:not(.is-taken)::after {
   content: "";
@@ -112,7 +115,7 @@
     transparent
   );
   transform: skewX(-18deg);
-  animation: gift-shine 2.6s ease-in-out infinite;
+  animation: gift-shine 2.6s ease-in-out 2;
   pointer-events: none;
 }
 /* Today, just taken: bright, its tick green on a green wash. */
@@ -125,10 +128,10 @@
 }
 /* The week's cosmetic, still to come: it twinkles. */
 :root[data-ui="poster"] .gift-day.is-item:not(.is-taken) {
-  animation: gift-violet 2.2s ease-in-out infinite;
+  animation: gift-violet 2.2s ease-in-out 3;
 }
 :root[data-ui="poster"] .gift-day.is-item:not(.is-taken) .gift-day-art {
-  animation: gift-twinkle 1.6s ease-in-out infinite;
+  animation: gift-twinkle 1.6s ease-in-out 3;
 }
 
 /* The row comes in, one tile after another. */
@@ -144,7 +147,7 @@
   animation:
     gift-in 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.3)
       calc(var(--i, 0) * 45ms + 80ms) both,
-    gift-breathe 1.8s ease-in-out 0.8s infinite;
+    gift-breathe 1.8s ease-in-out 0.8s 3;
 }
 :root[data-ui="poster"]
   .gift-modal:not(.is-claimed)
@@ -152,7 +155,7 @@
   animation:
     gift-in 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.3)
       calc(var(--i, 0) * 45ms + 80ms) both,
-    gift-violet 2.2s ease-in-out 0.8s infinite;
+    gift-violet 2.2s ease-in-out 0.8s 3;
 }
 
 /* Claim's button: a shine across it now and then. */
@@ -172,7 +175,7 @@
     transparent
   );
   transform: skewX(-18deg);
-  animation: gift-shine 2.6s ease-in-out 1.3s infinite;
+  animation: gift-shine 2.6s ease-in-out 1.3s 2;
   pointer-events: none;
 }
 
