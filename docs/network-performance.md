@@ -417,11 +417,30 @@ to the `perf-reports` branch every three hours
 workflow for an update now): `README.md` lists the latest matches (ping,
 lead, frame rate, stutter, graphics level, device) and sums up each day,
 and `reports/<day>.jsonl` keeps every report. Render keeps logs for a few
-days only, so the branch is the long-term record. It needs a
+days only, so the branch is the long-term record of what can be public. It needs a
 `RENDER_API_KEY` repository secret. The repository is public, so only the
 fields listed in `KEEP` (`scripts/perf/export-perf-reports.mjs`) are
 written: never an account, a name or a room code
 (`tests/unit/perf-reports.test.ts`).
+
+**Kept in the database too** (30 Nov 2026): the game server also saves each
+report, every field the log line has, to `arena_perf_reports` (migration
+`20261130090000_perf_reports.sql`, `recordPerf` in
+`apps/server/src/accounts.ts`). It does not depend on Render's log API (which
+answered 503 on 30 Nov, so an export run failed) or on its week of logs, and it
+is private: only the service role can read it. Reports go after 180 days.
+A failed save is logged once per server process as
+`arena-perf-store-failed`; the `arena-perf` line is written either way. Read
+it in the Supabase SQL editor, for example the last week's Android matches:
+
+```sql
+select created_at, report->>'mode' as mode, report->>'fps' as fps,
+       report->>'jank' as jank, report->>'quality' as quality,
+       report->>'cores' as cores, report->>'build' as build
+from arena_perf_reports
+where report->>'os' = 'android' and created_at > now() - interval '7 days'
+order by created_at desc;
+```
 
 The README opens with **Needs attention**: each recent match with
 something a player would notice (slow connection, late updates, slow

@@ -292,8 +292,11 @@ must stay within what we already ship. Details and measurements:
   events whose id it has passed, so a fresh count silently hides casts.
 - **Real phones:** the server logs one `arena-perf` line per match (frame
   rate, slowest frames, stutter share, graphics level, device memory and
-  cores; no account). Opening the game with `?perf=1` shows the same numbers
-  over the battle, for a player to screenshot.
+  cores; no account) and keeps it for 180 days in the database
+  (`arena_perf_reports`, readable with the service role:
+  `docs/network-performance.md` section 10). Opening the game with
+  `?perf=1` shows the same numbers over the battle, for a player to
+  screenshot.
 
 ## Database migrations reach production on their own
 
