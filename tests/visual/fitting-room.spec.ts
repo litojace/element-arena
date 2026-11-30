@@ -104,6 +104,19 @@ for (const size of SIZES)
       const buy = await box(page, "[data-fit-buy]");
       expect(inside(buy, foot)).toBe(true);
       expect(foot.x + foot.width - (buy.x + buy.width)).toBeLessThan(20);
+      // Buy's price is in the button's ink, not the panel's coin gold: gold
+      // on the gold button hid the number (owner, 30 Nov 2026).
+      const ink = await page.evaluate(() => {
+        const b = document.querySelector("[data-fit-buy]")!;
+        const n = b.querySelector(".ui-price > span:not(.sr-only)")!;
+        return {
+          text: n.textContent?.trim() ?? "",
+          price: getComputedStyle(n).color,
+          button: getComputedStyle(b).color,
+        };
+      });
+      expect(ink.text).toMatch(/\d/);
+      expect(ink.price).toBe(ink.button);
       // Close: one size, one spot, as on every screen (step 1).
       expect(await closeSpot(page)).toEqual([
         size.phone
