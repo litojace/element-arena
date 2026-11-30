@@ -390,7 +390,11 @@ import {
   type BotLevelId,
 } from "./bot-ladder";
 import { createCoach } from "./battle-coach";
-import { playerLevel } from "../../../packages/shared/src/journey";
+import {
+  JOURNEY_ITEM_BY_ID,
+  playerLevel,
+} from "../../../packages/shared/src/journey";
+import { itemPicture } from "./shop-ui";
 import { openRoster, type RosterScreen } from "./screens/roster";
 import type { RosterData } from "./screens/roster-view";
 import { showRewardReveal, takeNewRewards } from "./reward-reveal";
@@ -3531,6 +3535,9 @@ function showGift(claimNow = false) {
   giftDialog = openGiftDialog({
     state: gift.state,
     claimNow: claimNow && !gift.state.claimed,
+    // Equip now on a cosmetic just taken (the shared appearance route).
+    wear: (slot, item) => accountsUI.wearLook(slot, item),
+    picture: (item) => itemPicture(item, selected, `gift-${item}`),
     claim: async () => {
       try {
         const claim = dailyGiftClaimSchema.parse(
@@ -4358,6 +4365,24 @@ let coinsAtStart: { key: string; balance: number } | undefined;
 /** Counts results shown: each one's celebration is timed from its own start. */
 let resultSerial = 0;
 let resultShowing = false;
+/**
+ * Equip now on the result sheet (result-rewards.ts): the cosmetics this
+ * result has put on and is putting on. The sheet is drawn again and again,
+ * so the buttons' state lives here, for one result at a time.
+ */
+const resultWear = {
+  key: "",
+  worn: new Set<string>(),
+  busy: new Set<string>(),
+};
+function resultWearFor(key: string) {
+  if (resultWear.key !== key) {
+    resultWear.key = key;
+    resultWear.worn.clear();
+    resultWear.busy.clear();
+  }
+  return resultWear;
+}
 function markMatchStart() {
   if (!state || !myId) return;
   const finished = state.phase === "finished";
@@ -5066,6 +5091,12 @@ function renderBattle() {
               : undefined,
           coins: matchCoins(),
           gift: giftNote(),
+          wear: accountsUI.account
+            ? {
+                ...resultWearFor(`${state.code}:${resultSerial}`),
+                champion: me.character,
+              }
+            : undefined,
         }) +
         recapMarkup(state, myId) +
         recordsMarkup(record, friendIds, {
@@ -5166,6 +5197,31 @@ function renderBattle() {
           await leave();
           void lobbyPlay(`bot-${level}` as LobbyMode);
         };
+      // Equip now on a cosmetic the match reached (the appearance route).
+      document
+        .querySelectorAll<HTMLButtonElement>("[data-rw-equip]")
+        .forEach((b) => {
+          b.onclick = async () => {
+            const id = b.dataset.rwEquip!;
+            const slot = JOURNEY_ITEM_BY_ID[id]?.slot;
+            const wear = resultWear;
+            if (!slot || wear.busy.has(id)) return;
+            wear.busy.add(id);
+            if (state?.phase === "finished") renderBattle();
+            try {
+              await accountsUI.wearLook(slot, id);
+              wear.worn.add(id);
+            } catch {
+              toast(
+                "Couldn't equip it right now. Try again, or use the Wardrobe.",
+                "error",
+              );
+            } finally {
+              wear.busy.delete(id);
+              if (state?.phase === "finished") renderBattle();
+            }
+          };
+        });
       document
         .querySelectorAll<HTMLButtonElement>("[data-add-friend]")
         .forEach((b) => {

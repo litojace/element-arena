@@ -16,7 +16,7 @@ import { MASTERY_TIERS } from "../../packages/shared/src/accounts";
 // and Add friend sits beside it.
 const AT = "2026-11-26T20:00:00Z";
 /** A journey whose last match was `ref`: 250 XP, from level 1 to level 3. */
-const journey = (ref: string, xp = 260) => ({
+const journey = (ref: string, xp = 260, seasonXp = 900) => ({
   xp,
   recent: [
     { ref, amount: 75, source: "match", at: AT },
@@ -26,7 +26,7 @@ const journey = (ref: string, xp = 260) => ({
   ],
   season: {
     id: "2026-11",
-    xp: 900,
+    xp: seasonXp,
     week: "2026-W48",
     goals: {},
     completed: [],
@@ -37,7 +37,7 @@ const journey = (ref: string, xp = 260) => ({
   spark: { day: "2026-11-26", used: 125, limit: 500 },
   unlocked: [],
 });
-async function prepare(page: Page, o: { xp?: number } = {}) {
+async function prepare(page: Page, o: { xp?: number; seasonXp?: number } = {}) {
   await skipTour(page);
   await page.addInitScript(
     ({ journey }) => {
@@ -65,7 +65,7 @@ async function prepare(page: Page, o: { xp?: number } = {}) {
         /* No storage. */
       }
     },
-    { journey: journey("match:rw-test", o.xp) },
+    { journey: journey("match:rw-test", o.xp, o.seasonXp) },
   );
 }
 /** A duel that just ended (the harness's practice room, made a match). */
@@ -565,3 +565,104 @@ test("reduced motion shows the end state at once", async ({ browser }) => {
     await context.close();
   }
 });
+
+// Equip now (owner, 30 Nov 2026): a cosmetic the match reached, here season
+// tier 5's frame, goes straight on from the result sheet.
+for (const size of [
+  { width: 667, height: 375 },
+  { width: 1440, height: 900 },
+]) {
+  test(`a cosmetic the match reached has Equip now (${size.width}x${size.height})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: size,
+      isMobile: size.width < 1000,
+      hasTouch: size.width < 1000,
+    });
+    try {
+      const page = await context.newPage();
+      // 250 season XP from 3,850 to 4,100: tier 4 to tier 5.
+      await prepare(page, { seasonXp: 4100 });
+      const errors = await openHub(page);
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__equips = [];
+        const fetch = window.fetch.bind(window);
+        window.fetch = async (input, init) => {
+          const url = String(input instanceof Request ? input.url : input);
+          if (url.includes("/api/raids/equip")) {
+            const q = JSON.parse(String(init?.body));
+            w.__equips.push(q);
+            return Response.json({ ok: true });
+          }
+          return fetch(input, init);
+        };
+      });
+      await finish(page, { won: true, rated: true });
+      await saved(page);
+      const frame = `${SEASON_THEMES[seasonTheme("2026-11")].name} frame`;
+      const rows = page.locator(".rw-wear li");
+      await expect(rows).toHaveCount(1);
+      await expect(rows.first()).toContainText(frame);
+      const equip = rows.first().locator("[data-rw-equip]");
+      await expect(equip).toHaveText("Equip now");
+      await page.evaluate(() => {
+        for (const a of document.getAnimations())
+          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+      });
+      // The row and its button whole, inside the sheet, a finger tall.
+      const sheet = (await page.locator(".action-overlay").boundingBox())!;
+      for (const b of [
+        (await rows.first().boundingBox())!,
+        (await equip.boundingBox())!,
+      ]) {
+        expect(b.x).toBeGreaterThanOrEqual(sheet.x - 1);
+        expect(b.x + b.width).toBeLessThanOrEqual(sheet.x + sheet.width + 1);
+      }
+      expect((await equip.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(
+        await rows
+          .first()
+          .locator(".rw-wear-name")
+          .evaluate((e) => e.scrollWidth - e.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      // Under the score, on screen without a scroll, even on a small phone.
+      const shown = (await equip.boundingBox())!;
+      expect(shown.y).toBeGreaterThanOrEqual(0);
+      expect(shown.y + shown.height).toBeLessThanOrEqual(size.height);
+      expect(
+        await equip.evaluate((b) => {
+          const r = b.getBoundingClientRect();
+          const top = document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          );
+          return !!top && b.contains(top);
+        }),
+        "nothing covers Equip now",
+      ).toBe(true);
+      // The frame itself is shown before it is put on, and says what it is.
+      const art = rows.first().locator(".rw-wear-art");
+      await expect(art.locator("[data-cosmetic], img").first()).toBeVisible();
+      expect((await art.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+      await expect(rows.first().locator(".rw-wear-name small")).toHaveText(
+        "New Frame",
+      );
+      await snap(page, info, `rewards-equip-${size.width}x${size.height}`);
+      await equip.click();
+      await expect(rows.first().locator(".rw-equip")).toHaveText("Equipped");
+      await expect(rows.first().locator(".rw-equip")).toBeDisabled();
+      expect(await page.evaluate(() => (window as any).__equips)).toEqual([
+        { slot: "frame", item: `season-${seasonTheme("2026-11")}-frame` },
+      ]);
+      // It stays Equipped when the sheet is drawn again.
+      await page.evaluate(() => (window as any).__push());
+      await expect(rows.first().locator(".rw-equip")).toHaveText("Equipped");
+      await snap(page, info, `rewards-equipped-${size.width}x${size.height}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}

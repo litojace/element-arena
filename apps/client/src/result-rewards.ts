@@ -15,12 +15,14 @@
  * state at once.
  */
 import {
+  JOURNEY_ITEM_BY_ID,
   LEVEL_MILESTONES,
   levelUpCoins,
   MAX_PLAYER_LEVEL,
   milestoneNames,
   playerLevel,
   SEASON_THEMES,
+  seasonReward,
   seasonRules,
   seasonTheme,
   type Journey,
@@ -34,7 +36,9 @@ import {
   type Rating,
 } from "../../../packages/shared/src/accounts";
 import { esc } from "./ui/components";
-import { menuIcon, type IconName } from "./menu-icons";
+import { iconLabel, menuIcon, type IconName } from "./menu-icons";
+import { itemPicture } from "./shop-ui";
+import type { CharacterId } from "@arena/shared";
 import { unlocksBetween } from "./feature-unlocks";
 import { xpAward, type XpAward } from "./adventure-ui";
 import "./result-rewards.css";
@@ -57,6 +61,17 @@ export interface RewardFacts {
   still?: boolean;
   /** The daily gift, in a line: tomorrow's, or today's still waiting. */
   gift?: string;
+  /**
+   * Equip now for each cosmetic the match reached (a level milestone, a
+   * season tier's piece): what is already on, and what is being put on.
+   * Absent (no account to wear it): the sheet only names them.
+   */
+  wear?: {
+    worn: ReadonlySet<string>;
+    busy: ReadonlySet<string>;
+    /** The fighter you played: the pictures show the item on it. */
+    champion: CharacterId;
+  };
 }
 
 const num = (n: number) => n.toLocaleString("en-US");
@@ -286,6 +301,56 @@ export function levelUpLine(a: XpAward) {
   return `<p class="rw-levelup" data-rw="levelup"><b>Level ${a.after}</b>${parts.map((p) => `<span>${esc(p)}</span>`).join("")}</p>`;
 }
 
+/**
+ * The cosmetics this award reached, in the order they came: the level
+ * milestones it passed, then the season tiers' pieces (the tier math is the
+ * season tile's). Each is yours from then on, so it can go straight on.
+ */
+export function wonItems(j: Journey, a: XpAward): string[] {
+  const level = LEVEL_MILESTONES.filter(
+    (m) => m.item && m.level > a.before && m.level <= a.after,
+  ).map((m) => m.item!);
+  const rules = seasonRules(j.season);
+  const tierOf = (xp: number) =>
+    Math.min(rules.tiers, Math.floor(Math.max(0, xp) / rules.tierXp));
+  const season: string[] = [];
+  for (
+    let t = tierOf(j.season.xp - a.gained) + 1;
+    t <= tierOf(j.season.xp);
+    t++
+  ) {
+    const item = seasonReward(t, j.season.id, rules).item;
+    if (item) season.push(item);
+  }
+  return [...level, ...season].filter((id) => JOURNEY_ITEM_BY_ID[id]);
+}
+/** What a slot's piece is called, over its name. */
+const SLOT_WORD: Record<string, string> = {
+  skin: "Colors",
+  frame: "Frame",
+  aura: "Aura",
+  entrance: "Entrance",
+  victory: "Victory pose",
+};
+/**
+ * A row per cosmetic reached: its picture on your fighter, what it is and
+ * its name, and Equip now (or Equipped): seen before it is put on. It
+ * leads the rewards, under the score, so a phone shows it without a scroll.
+ */
+export function wearMarkup(items: string[], wear: RewardFacts["wear"]) {
+  if (!items.length || !wear) return "";
+  const row = (id: string) => {
+    const name = esc(JOURNEY_ITEM_BY_ID[id].name);
+    const busy = wear.busy.has(id);
+    const action = wear.worn.has(id)
+      ? `<button type="button" class="secondary btn-secondary rw-equip is-worn" disabled>${iconLabel("check", "Equipped")}</button>`
+      : `<button type="button" class="secondary btn-secondary rw-equip" data-rw-equip="${esc(id)}"${busy ? " disabled" : ""} aria-label="Equip ${name}">${iconLabel("wardrobe", busy ? "Equipping…" : "Equip now")}</button>`;
+    const kind = SLOT_WORD[JOURNEY_ITEM_BY_ID[id].slot] ?? "Cosmetic";
+    return `<li><span class="rw-wear-art" aria-hidden="true">${itemPicture(id, wear.champion, `rw-${id}`)}</span><span class="rw-wear-name"><small>New ${esc(kind)}</small>${name}</span>${action}</li>`;
+  };
+  return `<ul class="rw-wear" data-rw="wear" aria-label="New cosmetics">${items.map(row).join("")}</ul>`;
+}
+
 /** Confetti: a fixed scatter (the same every time: markup must not change). */
 const CONFETTI = Array.from({ length: 22 }, (_, i) => {
   const x = (i * 37 + 11) % 100,
@@ -311,7 +376,7 @@ export function rewardsMarkup(f: RewardFacts) {
   const pending = a
     ? ""
     : `<p class="rw-pending" role="status">${f.status === "saved" && !f.eligible ? "No XP earned · finish at least 20 seconds of active play to qualify." : f.status === "unavailable" ? "XP could not be saved. Check your connection and database update." : "Updating your XP…"}</p>`;
-  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="What this match earned">${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
+  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="What this match earned">${a ? wearMarkup(wonItems(f.journey, a), f.wear) : ""}${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
 }
 
 /**

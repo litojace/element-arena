@@ -83,7 +83,7 @@ export function rewardCard(r: RaidReward, champion: CharacterId) {
 
 /**
  * Show the new rewards one card at a time. Resolves when dismissed. With
- * `wear`, an appearance reward offers "Wear it now" (titles are worn from
+ * `wear`, an appearance reward offers "Equip now" (titles are worn from
  * the profile).
  */
 export function showRewardReveal(
@@ -106,7 +106,7 @@ export function showRewardReveal(
       const r = rewards[index];
       const last = index === rewards.length - 1;
       const wearable = !!wear && r.slot !== "title";
-      root.innerHTML = `<div class="reveal-stage"><p class="reveal-eyebrow">New reward unlocked${rewards.length > 1 ? ` · ${index + 1} of ${rewards.length}` : ""}</p>${rewardCard(r, champion)}<div class="reveal-actions">${wearable ? `<button type="button" class="primary reveal-wear">${iconLabel("wardrobe", "Wear it now")}</button>` : ""}<button type="button" class="${wearable ? "secondary" : "primary"} reveal-next">${last ? (wearable ? "Later" : "Awesome!") : "Next reward"}</button></div><p class="reveal-hint" role="status">${r.slot === "title" ? "Equip it from your profile." : wearable ? "Or wear it later in the Wardrobe." : "Equip it in the Wardrobe."}</p></div>`;
+      root.innerHTML = `<div class="reveal-stage"><p class="reveal-eyebrow">New reward unlocked${rewards.length > 1 ? ` · ${index + 1} of ${rewards.length}` : ""}</p>${rewardCard(r, champion)}<div class="reveal-actions">${wearable ? `<button type="button" class="primary reveal-wear">${iconLabel("wardrobe", "Equip now")}</button>` : ""}<button type="button" class="${wearable ? "secondary" : "primary"} reveal-next">${last ? (wearable ? "Later" : "Awesome!") : "Next reward"}</button></div><p class="reveal-hint" role="status">${r.slot === "title" ? "Equip it from your profile." : wearable ? "Or equip it later in the Wardrobe." : "Equip it in the Wardrobe."}</p></div>`;
       // Flip on the next frame so the turn animates.
       requestAnimationFrame(() =>
         root.querySelector(".reveal-card")?.classList.add("is-flipped"),
@@ -118,19 +118,19 @@ export function showRewardReveal(
         wearButton.onclick = async () => {
           const hint = root.querySelector(".reveal-hint")!;
           wearButton.disabled = true;
-          wearButton.textContent = "Wearing…";
+          wearButton.textContent = "Equipping…";
           try {
             await wear(r);
-            wearButton.textContent = "Worn ✓";
-            hint.textContent = "It's on: it shows on all your fighters.";
+            wearButton.textContent = "Equipped ✓";
+            hint.textContent = "Equipped: it shows on all your fighters.";
             button.textContent = last ? "Awesome!" : "Next reward";
             button.className = "primary reveal-next";
             button.focus({ preventScroll: true });
           } catch {
             wearButton.disabled = false;
-            wearButton.textContent = "Wear it now";
+            wearButton.textContent = "Equip now";
             hint.textContent =
-              "Couldn't wear it right now. Try again, or use the Wardrobe.";
+              "Couldn't equip it right now. Try again, or use the Wardrobe.";
           }
         };
       button.onclick = () => {

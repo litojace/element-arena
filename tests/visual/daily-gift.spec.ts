@@ -265,7 +265,70 @@ test("the seventh day of a first week gives the aura; a second week's pays coins
   await expect(modal.locator(".ui-title")).toHaveText("Day 7: +Firefly aura");
   // Tomorrow is day 1 of the next week.
   await expect(modal.locator(".gift-sub")).toHaveText("Tomorrow: 50 coins");
+  // Equip now (owner, 30 Nov 2026): the aura goes straight on, beside Got it.
+  const equip = modal.locator("[data-gift-wear]");
+  await expect(equip).toHaveText("Equip now");
+  await expect(equip).toBeFocused();
+  await expect(modal.locator("button")).toHaveCount(2);
+  // The aura itself, top right: seen before Equip now is pressed, clear of
+  // the words.
+  const prize = modal.locator(".gift-prize");
+  await expect(prize.locator("[data-cosmetic], img").first()).toBeVisible();
+  await settle(page);
+  const pic = (await prize.boundingBox())!;
+  for (const words of [".ui-kicker", ".ui-title", ".gift-sub"]) {
+    const w = await modal.locator(words).evaluate((e) => {
+      const r = document.createRange();
+      r.selectNodeContents(e);
+      const b = r.getBoundingClientRect();
+      return { right: b.right, bottom: b.bottom, top: b.top };
+    });
+    const beside = w.right <= pic.x || w.top >= pic.y + pic.height;
+    expect(beside, `${words} clear of the picture`).toBe(true);
+  }
+  const [got, eq] = [
+    (await modal.locator("[data-gift-close]").boundingBox())!,
+    (await equip.boundingBox())!,
+  ];
+  // One size, one row, a finger tall.
+  expect(Math.abs(got.width - eq.width)).toBeLessThan(1.5);
+  expect(Math.abs(got.y - eq.y)).toBeLessThan(1);
+  expect(eq.height).toBeGreaterThanOrEqual(44);
   await snap(page, info, "gift-day7-844x390");
+  // Refused once (offline), then worn.
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__equips = [];
+    w.__wearFails = true;
+    const fetch = window.fetch.bind(window);
+    window.fetch = async (input, init) => {
+      const url = String(input instanceof Request ? input.url : input);
+      if (url.includes("/api/raids/equip")) {
+        if (w.__wearFails) throw new Error("offline");
+        w.__equips.push(JSON.parse(String(init?.body)));
+        return Response.json({ ok: true });
+      }
+      return fetch(input, init);
+    };
+  });
+  await equip.click();
+  await expect(modal.locator(".gift-problem")).toContainText(
+    "Couldn't equip it",
+  );
+  await expect(equip).toBeEnabled();
+  await page.evaluate(() => ((window as any).__wearFails = false));
+  await equip.click();
+  await expect(modal.locator(".gift-worn")).toHaveText(
+    "Equipped: it shows on all your fighters.",
+  );
+  await expect(modal.locator(".gift-problem")).toHaveCount(0);
+  await expect(modal.locator("[data-gift-wear]")).toHaveCount(0);
+  await expect(modal.locator("[data-gift-close]")).toHaveClass(/is-primary/);
+  await expect(modal.locator("[data-gift-close]")).toBeFocused();
+  expect(await page.evaluate(() => (window as any).__equips)).toEqual([
+    { slot: "aura", item: "firefly-aura" },
+  ]);
+  await snap(page, info, "gift-day7-equipped-844x390");
   expect(errors).toEqual([]);
 });
 

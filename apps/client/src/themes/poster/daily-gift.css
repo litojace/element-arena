@@ -45,6 +45,46 @@
   color: var(--tx-time);
 }
 
+/* The cosmetic just taken, on your Lobby fighter, top right: what Equip
+   now puts on, seen before it is pressed. The words keep clear of it. */
+:root[data-ui="poster"] .gift-prize {
+  position: absolute;
+  top: 16px;
+  right: 18px;
+  z-index: 1;
+  width: 68px;
+  height: 68px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid var(--tx-new);
+  background: var(--ink-2);
+  box-shadow: 4px 4px 0 var(--hot-fill);
+  animation: gift-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6) 0.15s both;
+}
+:root[data-ui="poster"] .gift-prize > * {
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .gift-modal.has-prize .ui-modal-body {
+  padding-right: 100px;
+}
+/* Equipped (Equip now on a cosmetic just taken): a green tick and line. */
+:root[data-ui="poster"] .gift-worn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--tx-ok);
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+:root[data-ui="poster"] .gift-worn svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+}
+
 /* ── the days ── */
 :root[data-ui="poster"] .gift-day {
   --gc: var(--tx-coin);
@@ -350,7 +390,8 @@
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .gift-scrim
   .gift-modal.gift-modal
-  .ui-title {
+  .ui-title,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .gift-scrim .gift-prize {
   animation: none;
 }
 :root[data-ui="poster"]:where([data-motion="reduced"]) .gift-burst,

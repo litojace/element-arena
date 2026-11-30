@@ -15,6 +15,7 @@ import {
   type DailyGiftState,
 } from "../../../packages/shared/src/daily-gifts";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
+import type { RaidSlot } from "../../../packages/shared/src/raid";
 import { actions, button, esc } from "./ui/components";
 import { menuIcon } from "./menu-icons";
 import { enter, fadeIn, leave } from "./ui/motion";
@@ -57,8 +58,22 @@ function dayTile(day: number, s: DailyGiftState, given?: Given) {
   return `<li class="gift-day ${kind}${taken ? " is-taken" : ""}${today ? " is-today" : ""}" style="--i:${day - 1}" aria-label="Day ${day}: ${esc(giftLabel(g))}${taken ? ", taken" : today ? ", today" : ""}"${today ? ' aria-current="date"' : ""}><small>Day ${day}</small><span class="gift-day-art" aria-hidden="true">${menuIcon(taken ? "check" : picture)}</span><b>${esc(amount)}</b></li>`;
 }
 
-/** The dialog for a calendar: waiting to be claimed, or already taken today. */
-export function giftMarkup(s: DailyGiftState, given?: Given) {
+/** The appearance slot a gift's cosmetic goes in, if it is one. */
+export const giftSlot = (item: string | null | undefined) =>
+  item ? LOOK_ITEM_BY_ID[item]?.slot : undefined;
+
+/**
+ * The dialog for a calendar: waiting to be claimed, or already taken today.
+ * With `wearable`, a cosmetic just taken offers Equip now beside Got it;
+ * `picture` is its picture (markup), shown top right so the player sees
+ * what Equip now puts on before pressing it.
+ */
+export function giftMarkup(
+  s: DailyGiftState,
+  given?: Given,
+  wearable = false,
+  picture = "",
+) {
   const today = giftOn(s.day, s);
   const next = tomorrowGift(s);
   const last = DAILY_GIFTS[DAILY_GIFT_DAYS - 1];
@@ -74,22 +89,36 @@ export function giftMarkup(s: DailyGiftState, given?: Given) {
   const days = Array.from({ length: DAILY_GIFT_DAYS }, (_, i) =>
     dayTile(i + 1, s, given),
   ).join("");
-  const buttons = s.claimed
+  const equip = s.claimed && wearable && !!giftSlot(given?.item);
+  const prize =
+    s.claimed && given?.item && picture
+      ? `<span class="gift-prize" aria-hidden="true">${picture}</span>`
+      : "";
+  const buttons = equip
     ? actions(
-        button("Got it", {
+        button("Got it", { attrs: { "data-gift-close": true } }),
+        button("Equip now", {
           kind: "primary",
-          attrs: { "data-gift-close": true },
+          icon: "wardrobe",
+          attrs: { "data-gift-wear": true },
         }),
       )
-    : actions(
-        button("Later", { attrs: { "data-gift-close": true } }),
-        button("Claim", {
-          kind: "primary",
-          icon: "check",
-          attrs: { "data-gift-claim": true },
-        }),
-      );
-  return `<div class="ui-modal gift-modal${s.claimed ? " is-claimed" : ""}" role="dialog" aria-modal="true" aria-label="Daily gift"><div class="ui-modal-body"><span class="ui-kicker">Daily gift · Day ${s.day} of ${DAILY_GIFT_DAYS}</span><b class="ui-title">${esc(title)}</b><span class="ui-modal-sub gift-sub">${esc(sub)}</span><ol class="gift-days">${days}</ol><small class="gift-rule">Miss a day and your row still goes on. Miss two and it starts again.</small></div>${buttons}</div>`;
+    : s.claimed
+      ? actions(
+          button("Got it", {
+            kind: "primary",
+            attrs: { "data-gift-close": true },
+          }),
+        )
+      : actions(
+          button("Later", { attrs: { "data-gift-close": true } }),
+          button("Claim", {
+            kind: "primary",
+            icon: "check",
+            attrs: { "data-gift-claim": true },
+          }),
+        );
+  return `<div class="ui-modal gift-modal${s.claimed ? " is-claimed" : ""}${prize ? " has-prize" : ""}" role="dialog" aria-modal="true" aria-label="Daily gift">${prize}<div class="ui-modal-body"><span class="ui-kicker">Daily gift · Day ${s.day} of ${DAILY_GIFT_DAYS}</span><b class="ui-title">${esc(title)}</b><span class="ui-modal-sub gift-sub">${esc(sub)}</span><ol class="gift-days">${days}</ol><small class="gift-rule">Miss a day and your row still goes on. Miss two and it starts again.</small></div>${buttons}</div>`;
 }
 
 export interface GiftDialogOptions {
@@ -103,6 +132,13 @@ export interface GiftDialogOptions {
    * today gave and what tomorrow's is, one tap instead of two.
    */
   claimNow?: boolean;
+  /**
+   * Wear a cosmetic just taken (the first week's day 7) in its slot; the
+   * server checks it is yours. Without it there is no Equip now.
+   */
+  wear?(slot: RaidSlot, item: string): Promise<void>;
+  /** A cosmetic's picture (markup), on the fighter in the Lobby. */
+  picture?(item: string): string;
 }
 export interface GiftDialog {
   readonly open: boolean;
@@ -120,8 +156,14 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
   scrim.className = "ui-scrim gift-scrim";
   scrim.setAttribute("data-ui-confirm", "");
   scrim.setAttribute("data-gift", "");
+  let taken: Given | undefined;
   const draw = (given?: Given, note = "") => {
-    scrim.innerHTML = giftMarkup(state, given);
+    scrim.innerHTML = giftMarkup(
+      state,
+      given,
+      !!o.wear,
+      given?.item && o.picture ? o.picture(given.item) : "",
+    );
     if (note)
       scrim
         .querySelector(".gift-rule")!
@@ -129,9 +171,11 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
           "beforebegin",
           `<p class="gift-problem" role="alert">${esc(note)}</p>`,
         );
-    // The main button: Claim while it waits, Got it once taken.
+    // The main button: Claim while it waits, Equip now for a cosmetic just
+    // taken, Got it otherwise.
     (
       scrim.querySelector<HTMLElement>("[data-gift-claim]") ??
+      scrim.querySelector<HTMLElement>("[data-gift-wear]") ??
       scrim.querySelector<HTMLElement>("[data-gift-close]")
     )?.focus({ preventScroll: true });
   };
@@ -163,6 +207,7 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
     if (!open) return;
     if (typeof result === "string") return draw(undefined, result);
     state = result;
+    taken = result.given;
     draw(result.given);
     const fresh = scrim.querySelector(".gift-day.is-today");
     fresh?.classList.add("is-fresh");
@@ -176,6 +221,44 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
       ).join("")}</span>`,
     );
   };
+  // Equip now: wear it, then Got it is the one button left.
+  let wearing = false;
+  const wear = async (b: HTMLButtonElement) => {
+    const item = taken?.item;
+    const slot = giftSlot(item);
+    if (wearing || !o.wear || !item || !slot) return;
+    wearing = true;
+    b.disabled = true;
+    scrim.querySelector(".gift-problem")?.remove();
+    const label = b.querySelector("span");
+    if (label) label.textContent = "Equipping…";
+    try {
+      await o.wear(slot, item);
+      if (!open) return;
+      b.remove();
+      const got = scrim.querySelector<HTMLElement>("[data-gift-close]");
+      got?.classList.add("is-primary");
+      got?.focus({ preventScroll: true });
+      scrim
+        .querySelector(".gift-rule")
+        ?.insertAdjacentHTML(
+          "beforebegin",
+          `<p class="gift-worn" role="status">${menuIcon("check")}<span>Equipped: it shows on all your fighters.</span></p>`,
+        );
+    } catch {
+      if (!open) return;
+      b.disabled = false;
+      if (label) label.textContent = "Equip now";
+      scrim
+        .querySelector(".gift-rule")
+        ?.insertAdjacentHTML(
+          "beforebegin",
+          `<p class="gift-problem" role="alert">Couldn't equip it right now. Try again, or use the Wardrobe.</p>`,
+        );
+    } finally {
+      wearing = false;
+    }
+  };
   const onKey = (event: KeyboardEvent) => {
     if (event.key !== "Escape") return;
     event.preventDefault();
@@ -184,7 +267,9 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
   };
   scrim.addEventListener("click", (event) => {
     const t = event.target as Element;
-    if (t.closest("[data-gift-claim]")) void claim();
+    const wearButton = t.closest<HTMLButtonElement>("[data-gift-wear]");
+    if (wearButton) void wear(wearButton);
+    else if (t.closest("[data-gift-claim]")) void claim();
     else if (t === scrim || t.closest("[data-gift-close]")) close();
   });
   document.addEventListener("keydown", onKey, true);
