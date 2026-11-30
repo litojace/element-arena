@@ -137,6 +137,12 @@ export interface AccountProvider {
   friendMessages?: FriendMessageStore;
   /** Devices to notify of friends' messages (migration 20261116100000). */
   pushDevices?: PushStore;
+  /**
+   * Keep one battle performance report, the `arena-perf` log line's details
+   * (migration 20261130090000). Technical numbers only, no account. Fails
+   * (throws) until the migration runs; the log line is written either way.
+   */
+  recordPerf?(report: Record<string, unknown>): Promise<void>;
   rpc(
     token: string,
     name: string,
@@ -336,6 +342,10 @@ export function createAccountProvider(): AccountProvider {
         });
         if (r.error) throw new Error(r.error.message);
       },
+    },
+    async recordPerf(report) {
+      const r = await admin().rpc("arena_perf_save", { p_report: report });
+      if (r.error) throw new Error(r.error.message);
     },
     pushDevices: {
       async save(player, d) {

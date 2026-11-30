@@ -375,6 +375,8 @@ export function createArenaServer(
     options.accounts ?? createAccountProvider(),
     inflight,
   );
+  /** A performance report couldn't be kept: said once per process. */
+  let perfStoreWarned = false;
   /**
    * A deploy is replacing this server (drain, below): matches already running
    * play on to the end, and no new ones start here.
@@ -4574,7 +4576,7 @@ export function createArenaServer(
         if (!result.success) return;
         socket.data.perfReports = sent + 1;
         const bot = [...a.bots.values()][0];
-        connectionLog("arena-perf", {
+        const report = {
           ...result.data,
           mode: a.mode,
           players: a.players.length,
@@ -4597,6 +4599,16 @@ export function createArenaServer(
           // (Arena.inputStats: held ticks, late and burst steps, folds).
           arena: a.arenaId,
           ...(a.inputStats(id) ?? {}),
+        };
+        connectionLog("arena-perf", report);
+        // Kept for 180 days as well (Render keeps the log about a week).
+        // Never waited for; a failure (the table not made yet) is said once.
+        accounts.recordPerf?.(report).catch((error: unknown) => {
+          if (perfStoreWarned) return;
+          perfStoreWarned = true;
+          connectionLog("arena-perf-store-failed", {
+            error: String((error as Error)?.message ?? error).slice(0, 200),
+          });
         });
       }),
     );
