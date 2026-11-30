@@ -13,6 +13,7 @@ import {
   dayAfter,
   giftLabel,
   giftMarkup,
+  giftReveal,
   tomorrowGift,
 } from "../../apps/client/src/daily-gift";
 import { rewardsMarkup } from "../../apps/client/src/result-rewards";
@@ -153,6 +154,16 @@ describe("the dialog's words", () => {
     expect(html).toContain("Day 7: +Firefly aura");
     expect(html).toContain("Day 7: Firefly aura, taken");
     expect(html).toContain("Tomorrow: 50 coins");
+  });
+  it("a cosmetic just taken goes to the reward card; coins and XP don't", () => {
+    expect(giftReveal("firefly-aura", 7)).toEqual({
+      id: "firefly-aura",
+      slot: LOOK_ITEM_BY_ID["firefly-aura"].slot,
+      name: "Firefly aura",
+      source: "Daily gift · Day 7",
+    });
+    expect(giftReveal(null, 3)).toBeUndefined();
+    expect(giftReveal("no-such-item", 7)).toBeUndefined();
   });
 });
 

@@ -426,6 +426,17 @@
 :root[data-ui="poster"] .reveal-actions button {
   text-transform: uppercase;
 }
+/* Equip now and Later (or Next reward) side by side: one size, the wider
+   label's, so the pair reads as one set. */
+:root[data-ui="poster"] .reveal-actions {
+  display: grid;
+  grid-auto-columns: minmax(150px, 1fr);
+  grid-auto-flow: column;
+}
+:root[data-ui="poster"] .reveal-actions button {
+  min-height: 44px;
+  margin: 0;
+}
 
 /* ── Briefing and results details (audit D10, D12, D13; 27 Nov 2026) ── */
 /* A briefing step's title and a Spire wave's label in Anton capitals, as

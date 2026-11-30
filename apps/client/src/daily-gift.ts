@@ -15,6 +15,7 @@ import {
   type DailyGiftState,
 } from "../../../packages/shared/src/daily-gifts";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
+import type { RevealItem } from "./reward-reveal";
 import { actions, button, esc } from "./ui/components";
 import { menuIcon } from "./menu-icons";
 import { enter, fadeIn, leave } from "./ui/motion";
@@ -40,6 +41,24 @@ export const dayAfter = (day: number) => (day >= DAILY_GIFT_DAYS ? 1 : day + 1);
 export function tomorrowGift(s: DailyGiftState) {
   const day = dayAfter(s.day);
   return { day, ...giftOn(day, s) };
+}
+
+/**
+ * A cosmetic just taken, as the reward reveal hands it over (the card a raid
+ * reward gets, with Equip now): undefined for coins and XP.
+ */
+export function giftReveal(
+  item: string | null | undefined,
+  day: number,
+): RevealItem | undefined {
+  const look = item ? LOOK_ITEM_BY_ID[item] : undefined;
+  if (!look) return undefined;
+  return {
+    id: look.id,
+    slot: look.slot,
+    name: look.name,
+    source: `Daily gift · Day ${day}`,
+  };
 }
 
 /** One day's tile: its number, a picture of what it gives, and how much. */
@@ -103,6 +122,11 @@ export interface GiftDialogOptions {
    * today gave and what tomorrow's is, one tap instead of two.
    */
   claimNow?: boolean;
+  /**
+   * Hand over a cosmetic just taken (the first week's day 7) on the reward
+   * reveal, with Equip now; the calendar waits under it.
+   */
+  reveal?(item: RevealItem): Promise<void>;
 }
 export interface GiftDialog {
   readonly open: boolean;
@@ -113,6 +137,7 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
   let state = o.state;
   let open = true;
   let busy = false;
+  let revealing = false;
   const returnFocus = document.activeElement as HTMLElement | null;
   const scrim = document.createElement("div");
   // data-ui-confirm: the hub treats it as a dialog in front (the tour and
@@ -175,9 +200,22 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
         (_, i) => `<i style="--a:${(360 / BURST) * i}deg"></i>`,
       ).join("")}</span>`,
     );
+    // A cosmetic: the reward card, after the tile's pop and its confetti.
+    const item = giftReveal(result.given.item, result.day);
+    if (item && o.reveal) {
+      revealing = true;
+      await new Promise((r) => setTimeout(r, 700));
+      if (open) await o.reveal(item).catch(() => {});
+      revealing = false;
+      if (open)
+        scrim
+          .querySelector<HTMLElement>("[data-gift-close]")
+          ?.focus({ preventScroll: true });
+    }
   };
   const onKey = (event: KeyboardEvent) => {
-    if (event.key !== "Escape") return;
+    // The reward reveal is in front: Escape isn't the calendar's.
+    if (event.key !== "Escape" || revealing) return;
     event.preventDefault();
     event.stopPropagation();
     close();
