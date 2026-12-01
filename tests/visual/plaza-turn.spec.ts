@@ -9,22 +9,55 @@ import { openPlaza, snap } from "./helpers";
 const me = (page: Page) =>
   page.evaluate(() => {
     const P = (window as any).__plaza.P;
-    const painted = P.img?.views?.get(P.view)?.sprite;
-    return {
-      view: P.view as string,
-      face: P.face as number,
-      // The view's own picture is what is drawn, not the front's.
-      painted: P.view === "down" ? !!P.img?.sprite : !!painted,
-    };
+    return { view: P.view as string, face: P.face as number };
   });
+/**
+ * Every view (and the way it faced) your fighter showed since the last
+ * call, and whether a view's own picture got painted. Recorded each frame
+ * in the page: on CI's slow renderer a walk can end at a wall before a
+ * poll looks, and the fighter then faces the camera again.
+ */
+const watchViews = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as any;
+    w.__views = new Set();
+    if (w.__viewWatch) return;
+    w.__viewWatch = true;
+    const look = () => {
+      const P = w.__plaza.P;
+      w.__views.add(`${P.view}:${P.face}`);
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+const seen = (page: Page, view: string) =>
+  page.evaluate((view) => {
+    const w = window as any,
+      P = w.__plaza.P;
+    return {
+      views: [...w.__views] as string[],
+      // The view's own picture, not the front's (kept once painted).
+      painted:
+        view === "down" ? !!P.img?.sprite : !!P.img?.views?.get(view)?.sprite,
+    };
+  }, view);
 
 async function walk(page: Page, key: string, view: string, face?: number) {
+  await watchViews(page);
   await page.keyboard.down(key);
   await expect
-    .poll(async () => {
-      const m = await me(page);
-      return m.view === view && m.painted && (face == null || m.face === face);
-    })
+    .poll(
+      async () => {
+        const s = await seen(page, view);
+        return (
+          s.painted &&
+          s.views.some((v) =>
+            face == null ? v.startsWith(`${view}:`) : v === `${view}:${face}`,
+          )
+        );
+      },
+      { timeout: 30_000 },
+    )
     .toBe(true);
 }
 
@@ -43,6 +76,11 @@ for (const size of [
     // Standing: the front, as before.
     expect((await me(page)).view).toBe("down");
 
+    // Up the open path south of the fountain (walking into it stops you).
+    await page.evaluate(() => (window as any).__plazaPosition(1350, 1560));
+    await expect
+      .poll(() => page.evaluate(() => Math.round((window as any).__plaza.P.y)))
+      .toBeGreaterThan(1500);
     await walk(page, "w", "up");
     await snap(page, info, `plaza-turn-up-${size.width}`);
     await page.keyboard.up("w");
