@@ -3411,7 +3411,11 @@ export function packSnapshot(
     })),
   };
 }
-function ownedAbility(s: WireSnapshot, owner: string, id: string): Ability {
+function ownedAbility(
+  s: WireSnapshot,
+  owner: string,
+  id: string,
+): Ability | undefined {
   const p = s.players.find((q) => q.id === owner);
   const character = p && normalizeCharacterId(p.character);
   return (
@@ -3443,14 +3447,19 @@ export function unpackSnapshot(s: WireSnapshot, cache?: MetaCache): Snapshot {
       } as Fighter;
     }),
     // Owners' rites can change an ability (e.g. a wider blast): use their kit.
-    projectiles: s.projectiles.map(({ abilityId, ...pr }) => ({
-      ...pr,
-      ability: ownedAbility(s, pr.owner, abilityId),
-    })),
-    zones: s.zones.map(({ abilityId, ...zone }) => ({
-      ...zone,
-      ability: ownedAbility(s, zone.owner, abilityId),
-    })),
+    // An ability this build doesn't know (a skill added on the server after
+    // the app was built: the iPhone app carries its own copy of the client)
+    // is left out, not drawn as undefined: one such zone threw in the
+    // battle scene's update, and Phaser stops its loop at the first throw,
+    // so the screen froze while inputs still went out (1 Dec 2026).
+    projectiles: s.projectiles.flatMap(({ abilityId, ...pr }) => {
+      const ability = ownedAbility(s, pr.owner, abilityId);
+      return ability ? [{ ...pr, ability }] : [];
+    }),
+    zones: s.zones.flatMap(({ abilityId, ...zone }) => {
+      const ability = ownedAbility(s, zone.owner, abilityId);
+      return ability ? [{ ...zone, ability }] : [];
+    }),
   };
 }
 export interface Reply {
