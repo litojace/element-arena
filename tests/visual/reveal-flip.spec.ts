@@ -41,6 +41,8 @@ for (const mode of ["duel", "ffa"] as const)
         rewinds: [] as string[],
         undecoded: null as null | string[],
         redrawn: 0,
+        midRedraws: 0,
+        renamed: false,
       };
       const last = new Map<number, number>();
       let cards: Element[] = [];
@@ -48,10 +50,12 @@ for (const mode of ["duel", "ffa"] as const)
         const now = Array.from(
           document.querySelectorAll("#arena-overlay .rv-card"),
         );
-        if (cards.length && now.length && now[0] !== cards[0])
-          w.__flip.redrawn++;
-        cards = now;
         const turning = now.some((c) => c.matches(".vs-flip:not(.is-waiting)"));
+        if (cards.length && now.length && now[0] !== cards[0]) {
+          w.__flip.redrawn++;
+          if (turning) w.__flip.midRedraws++;
+        }
+        cards = now;
         if (turning && !w.__flip.undecoded)
           w.__flip.undecoded = now.flatMap((card, i) => {
             const bg = getComputedStyle(
@@ -85,10 +89,20 @@ for (const mode of ["duel", "ffa"] as const)
             );
           last.set(i, t);
         });
+        // Mid-flip (the first frame the cards are seen turning, judged here
+        // on the page so a slow renderer can't miss it), something on the
+        // cards changes, a name, so the Reveal is drawn again: the cards
+        // must carry on from where they were.
+        if (turning && !w.__flip.renamed) {
+          w.__flip.renamed = true;
+          w.__snap.players.find((p: any) => p.id === "p2").name =
+            "Kai the Second";
+          w.__push();
+        }
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
-      // Snapshots keep coming while the cards turn, and someone gets ready.
+      // Snapshots keep coming while the cards turn.
       w.__flipPush = setInterval(() => w.__push(), 1000 / 30);
     });
     await page.evaluate(() => {
@@ -99,14 +113,6 @@ for (const mode of ["duel", "ffa"] as const)
     await expect(
       page.locator("#arena-overlay .vs-flip:not(.is-waiting)").first(),
     ).toBeAttached({ timeout: 30_000 });
-    await page.waitForTimeout(400);
-    // Mid-flip, something on the cards changes (a name), so the Reveal is
-    // drawn again: the cards must carry on from where they were.
-    await page.evaluate(() => {
-      const w = window as any;
-      w.__snap.players.find((p: any) => p.id === "p2").name = "Kai the Second";
-      w.__push();
-    });
     await expect(page.locator("#arena-overlay .vs-flip")).toHaveCount(0, {
       timeout: 15_000,
     });
@@ -119,7 +125,7 @@ for (const mode of ["duel", "ffa"] as const)
     await expect(page.locator("#arena-overlay .rv-card")).toHaveCount(
       mode === "duel" ? 2 : 4,
     );
-    expect(flip.redrawn, "drawn again mid-flip").toBeGreaterThanOrEqual(3);
+    expect(flip.midRedraws, "drawn again mid-flip").toBeGreaterThanOrEqual(1);
     expect(flip.rewinds, "a flip went back").toEqual([]);
     expect(
       flip.undecoded,
