@@ -3,6 +3,7 @@ import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { openPlaza } from "./plaza-scene";
+import type { PlazaView } from "./plaza-view";
 
 /**
  * The Plaza scene of the hub (hub redesign phase 3): the typed entry point
@@ -29,6 +30,8 @@ export interface PlazaScreenOptions {
     flat?: boolean,
     /** The Skin slot's palette (ignored under a champion skin). */
     colour?: string | null,
+    /** Which way it faces (plaza-view.ts); the front when left out. */
+    view?: PlazaView,
   ): string;
   skinName(skin: string): string | null;
   fighterName(character: string): string;

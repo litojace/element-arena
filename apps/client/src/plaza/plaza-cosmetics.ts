@@ -52,6 +52,7 @@ import { auraScale } from "../aura-size";
 import { BATTLE_GROUND_FLAT, footprintScale, groundDrop } from "../ground";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { CREATURE_VIEWBOX, type CreaturePart } from "../creature-design";
+import type { PlazaView } from "./plaza-view";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 
 type G = Phaser.GameObjects.Graphics;
@@ -131,6 +132,8 @@ export interface Wearer {
   stun?: number;
   /** How far the walk lifts the picture this frame (px). */
   bob?: number;
+  /** The view drawn: front, back or side (plaza-view.ts). */
+  view?: PlazaView;
   /** The champion, whose skins are its own. */
   character?: string;
   /** A champion skin (wins over Colors). */
@@ -423,7 +426,9 @@ function skinFx(g: Ctx, b: Wearer, o: WornOptions) {
         ambient: !!o.full && !o.low,
         mount: (_part: CreaturePart, ax: number, ay: number) =>
           artPoint(b, ax, ay),
-        facing: "down",
+        // The view the Plaza draws (plaza-view.ts): marks on the art sit
+        // where that view has them; artPoint mirrors them with the sprite.
+        facing: b.view ?? "down",
         flat: PLAZA_AURA_FLAT,
       },
       art,

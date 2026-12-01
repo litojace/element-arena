@@ -150,3 +150,16 @@ export async function bakeSprite(
   drop.width = drop.height = 0;
   return handOver(keep);
 }
+
+/**
+ * A back or side view (plaza-view.ts) of a fighter whose front was baked
+ * with bakeSprite: the check above already told whether this browser
+ * draws the masks (it is the renderer, not the drawing), so a view is
+ * painted once, full or flat, with nothing read back.
+ */
+export async function bakeView(
+  /** The view's image URL, full or flat (only the one needed is drawn). */
+  art: (flat: boolean) => string,
+): Promise<CanvasImageSource> {
+  return handOver(paint(await load(art(flatOnly))));
+}

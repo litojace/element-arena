@@ -1,0 +1,71 @@
+import { bossView, type BossView } from "../boss-facing";
+
+/**
+ * Which way a fighter in the Plaza shows itself: its face walking down the
+ * screen, its back walking up, its side walking across (owner, 1 Dec). The
+ * art is the battle's own turnaround (creature-design.ts draws every
+ * champion and skin from the front, back and left); the Plaza mirrors the
+ * left view for the right, as it always mirrored the front by `face`.
+ *
+ * Only how someone moves decides it, on each player's own screen, so the
+ * server and older apps see nothing new. Standing still for a moment turns
+ * the fighter back to the camera, so people talking, posing for a photo,
+ * fishing or high-fiving show their faces as before.
+ */
+export type PlazaView = "down" | "up" | "left";
+
+/** Slower than this (px/s) counts as standing: interpolation's drift and
+ * the last steps of a stop don't turn anyone (walking is PLAZA.speed, 240). */
+export const PLAZA_VIEW_MOVING = 40;
+/** Seconds standing still before a fighter faces the camera again. */
+export const PLAZA_VIEW_SETTLE = 0.6;
+/** Seconds a new heading must wait after the last turn (no flicker). */
+export const PLAZA_VIEW_TURN = 0.12;
+
+export interface PlazaViewState {
+  vx?: number;
+  vy?: number;
+  /** The heading shown (screen-space, like a raid boss's). */
+  heading?: BossView;
+  /** Seconds since the last turn, and standing still. */
+  turnT?: number;
+  stillT?: number;
+}
+
+/**
+ * Advance one body's heading by `dt` seconds of its velocity. `hold` keeps
+ * it facing the camera (a paired emote, a dance: art made for the front).
+ */
+export function stepPlazaView(
+  b: PlazaViewState,
+  dt: number,
+  hold = false,
+): PlazaView {
+  b.turnT = (b.turnT ?? 0) + dt;
+  const vx = b.vx ?? 0,
+    vy = b.vy ?? 0;
+  if (hold) {
+    b.heading = "front";
+    b.stillT = PLAZA_VIEW_SETTLE;
+  } else if (Math.hypot(vx, vy) >= PLAZA_VIEW_MOVING) {
+    b.stillT = 0;
+    const next = bossView(vx, vy, b.heading);
+    if (next !== b.heading && b.turnT >= PLAZA_VIEW_TURN) {
+      b.heading = next;
+      b.turnT = 0;
+    }
+  } else {
+    b.stillT = (b.stillT ?? 0) + dt;
+    if (b.stillT >= PLAZA_VIEW_SETTLE) b.heading = "front";
+  }
+  return plazaView(b.heading);
+}
+
+/** The art a heading shows: both sides are the left view, mirrored by face. */
+export function plazaView(heading: BossView | undefined): PlazaView {
+  return heading === "back"
+    ? "up"
+    : heading === "left" || heading === "right"
+      ? "left"
+      : "down";
+}

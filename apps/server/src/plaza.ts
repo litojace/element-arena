@@ -17,6 +17,9 @@ import {
   PLAZA_GIFT,
   PLAZA_HURDLES,
   PLAZA_LAP_RUN,
+  PLAZA_BOARD,
+  PLAZA_FOUNTAIN,
+  PLAZA_PADS,
   PLAZA_PAIR,
   PLAZA_PAIR_EMOTES,
   PLAZA_PHOTO,
@@ -248,6 +251,19 @@ interface Folk {
   leaving: boolean;
   /** Seconds spent pushing against something without getting anywhere. */
   stuck: number;
+  /** The emote is a pair emote someone asked them for (PLAZA_FLAG.pair). */
+  pair: boolean;
+  /** Players they have noticed (walker key → ms), greeted at most every
+   * FOLK_SOCIAL.greetEvery. */
+  met: Map<string, number>;
+  /** An emote they are about to answer with, when (ms) and to whom. */
+  reply: { emote: PlazaEmote; at: number; key: string } | null;
+  /** When they last answered (ms), and the newest player emote they have
+   * heard (its time, ms): older ones aren't answered again. */
+  replied: number;
+  heard: number;
+  /** A pair emote a player asked them for: it starts at `at` (ms). */
+  asked: { key: string; kind: number; at: number } | null;
 }
 interface Copy {
   id: number;
@@ -297,7 +313,9 @@ export type PlazaEvent =
   | { type: "fish"; key: string; note: PlazaFishNote }
   | { type: "news"; plaza: number; news: PlazaNews }
   | { type: "orbs"; plaza: number; orbs: PlazaOrbs }
-  | { type: "giftGone"; plaza: number; gone: PlazaGiftGone };
+  | { type: "giftGone"; plaza: number; gone: PlazaGiftGone }
+  /** A townsperson took a pair emote `key` asked for: tell them. */
+  | { type: "pair"; key: string; start: PlazaPairStart };
 
 /** The pitch bots, blue side then red, named as the townsfolk are: a role,
  * not "Blue Bot" or "Red Bot" ("Red Bot scored a goal" read as a test). */
@@ -391,6 +409,67 @@ export const TOWNSFOLK: readonly {
 /** Townsfolk in a copy: all of them for one player, one fewer for each more. */
 export const townsfolkFor = (players: number) =>
   Math.max(0, Math.min(TOWNSFOLK.length, TOWNSFOLK.length - (players - 1)));
+/**
+ * How the townsfolk behave around players (owner, 1 Dec: "smarter and more
+ * interactive, like real players"). They notice who comes near and wave,
+ * answer an emote with one of their own after a moment's thought, wander
+ * over to say hi to someone standing about, visit the Plaza's sights (the
+ * bounce pads, the fountain, the map board, the stage), dash on long
+ * walks, and take a high five, a hug or a dance when asked. Delays are
+ * a person's: nobody answers in the same step.
+ */
+export const FOLK_SOCIAL = {
+  /** A player this near (px) is noticed, and this far an emote is heard. */
+  notice: 150,
+  hear: 260,
+  /** The same player is greeted again only after this (ms). */
+  greetEvery: 90_000,
+  /** How likely a noticed player gets a greeting (not everyone waves). */
+  greetChance: 0.75,
+  /** An answer comes this long after the emote (ms), at most one per
+   * `replyEvery` (ms), so a stream of emotes isn't parroted. */
+  replyDelay: [450, 1300] as const,
+  replyEvery: 2500,
+  /** A pair emote they were asked for starts after this (ms). */
+  pairDelay: [600, 1300] as const,
+  /** How a stroller picks where next: over to a player standing about, or
+   * a sight, else anywhere in the square. */
+  visitPlayer: 0.3,
+  visitSight: 0.4,
+  /** Standing about: slower than this (px/s). */
+  idleSpeed: 20,
+  /** A dash on the way, per second, when the walk is longer than `far` (px). */
+  dashRate: 0.25,
+  far: 380,
+} as const;
+/** What a townsperson answers each emote with (picked at random). */
+export const FOLK_REPLIES: Record<PlazaEmote, readonly PlazaEmote[]> = {
+  "👋": ["👋", "👋", "😎"],
+  "❤️": ["❤️", "❤️", "😎"],
+  "😂": ["😂", "😂", "👏"],
+  GG: ["GG", "GG", "👏"],
+  "🔥": ["🔥", "👏"],
+  "👏": ["😎", "❤️", "👏"],
+  "💃": ["💃"],
+  "😎": ["😎", "🔥", "👏"],
+};
+/** How each kind of townsperson says hello. */
+const FOLK_GREETING: Record<FolkAi, PlazaEmote> = {
+  wander: "👋",
+  runway: "😎",
+  track: "👋",
+  dance: "💃",
+  cafe: "👋",
+  photo: "👏",
+};
+/** The Plaza's sights a stroller visits, where they stand to look. */
+const FOLK_SIGHTS: readonly { x: number; y: number }[] = [
+  ...PLAZA_PADS.map(([x, y]) => ({ x, y })),
+  { x: PLAZA_FOUNTAIN.x - 60, y: PLAZA_FOUNTAIN.y + PLAZA_FOUNTAIN.ry + 70 },
+  { x: PLAZA_FOUNTAIN.x + 90, y: PLAZA_FOUNTAIN.y - PLAZA_FOUNTAIN.ry - 40 },
+  { x: PLAZA_BOARD.x + 10, y: PLAZA_BOARD.y + 55 },
+  { x: 1350, y: 700 },
+];
 /** The runway walk: up the catwalk, pose on the stage, back down. */
 const RUNWAY_STEPS = (side: number) =>
   [
@@ -634,6 +713,12 @@ export class PlazaWorld {
         emoteUntil: 0,
         leaving: false,
         stuck: 0,
+        pair: false,
+        met: new Map(),
+        reply: null,
+        replied: -Infinity,
+        heard: -Infinity,
+        asked: null,
       });
     }
   }
@@ -862,7 +947,8 @@ export class PlazaWorld {
     now: number,
     blocked: (a: string, b: string) => boolean = () => false,
   ):
-    { ok: true; to: string; ask: PlazaPairAsk } | { ok: false; error: string } {
+    | { ok: true; to: string | null; ask: PlazaPairAsk }
+    | { ok: false; error: string } {
     const v = this.visitors.get(key);
     if (!v) return { ok: false, error: "Not in the Plaza." };
     const index = PLAZA_PAIR_EMOTES.findIndex((p) => p.id === kind);
@@ -872,6 +958,11 @@ export class PlazaWorld {
     const t = [...this.visitors.values()].find(
       (o) => o.plaza === v.plaza && o.profile.id === to,
     );
+    const c = this.copies.get(v.plaza),
+      folk = !t && c?.folk.find((f) => f.profile.id === to);
+    if (folk) return this.askFolk(v, folk, index, now);
+    if (!t && c?.bots.some((b) => b.profile.id === to))
+      return { ok: false, error: "They're busy with the match." };
     if (!t || t === v || blocked(v.accountId, t.accountId))
       return { ok: false, error: "They can't be asked right now." };
     if (now - v.lastAsk < PLAZA_PAIR.askEvery * 1000)
@@ -893,6 +984,39 @@ export class PlazaWorld {
         from: v.profile.id,
         name: v.profile.name,
         kind: PLAZA_PAIR_EMOTES[index].id,
+        ms: PLAZA_PAIR.askSeconds * 1000,
+      },
+    };
+  }
+  /**
+   * A player asks a townsperson for a pair emote: they say yes, as a friendly
+   * player would, after a moment (FOLK_SOCIAL.pairDelay), unless they are on
+   * their way out or busy with someone else. The same limits as asking a
+   * player: near enough, one request every PLAZA_PAIR.askEvery seconds.
+   */
+  private askFolk(v: Visitor, f: Folk, kind: number, now: number) {
+    if (now - v.lastAsk < PLAZA_PAIR.askEvery * 1000)
+      return {
+        ok: false as const,
+        error: "Wait a moment before asking again.",
+      };
+    if (f.leaving)
+      return { ok: false as const, error: "They're on their way out." };
+    if (f.asked || (f.pair && f.emote))
+      return { ok: false as const, error: "They're answering someone else." };
+    if (Math.hypot(f.body.x - v.body.x, f.body.y - v.body.y) > PLAZA_PAIR.reach)
+      return { ok: false as const, error: "Walk a little closer first." };
+    v.lastAsk = now;
+    const [lo, hi] = FOLK_SOCIAL.pairDelay;
+    f.asked = { key: v.key, kind, at: now + lo + this.random() * (hi - lo) };
+    f.reply = null;
+    return {
+      ok: true as const,
+      to: null,
+      ask: {
+        from: v.profile.id,
+        name: v.profile.name,
+        kind: PLAZA_PAIR_EMOTES[kind].id,
         ms: PLAZA_PAIR.askSeconds * 1000,
       },
     };
@@ -1335,8 +1459,12 @@ export class PlazaWorld {
     separateBodies(c.bots.map((b) => b.body));
     this.syncFolk(c, players.length);
     for (const f of c.folk) {
-      if (f.emote && now >= f.emoteUntil) f.emote = 0;
-      const stick = this.folkStick(f, dt, now);
+      if (f.emote && now >= f.emoteUntil) {
+        f.emote = 0;
+        f.pair = false;
+      }
+      this.folkSocial(c, f, players, now, events);
+      const stick = this.folkStick(f, dt, now, players);
       plazaStep(f.body, stick, dt);
       // Walking into a wall, a house or the fountain: try somewhere else.
       if (
@@ -1389,11 +1517,134 @@ export class PlazaWorld {
   /** A townsperson's emote, seen by everyone in the copy. */
   private folkEmote(f: Folk, e: (typeof PLAZA_EMOTES)[number], now: number) {
     f.emote = emoteIndex(e);
+    f.pair = false;
     f.emoteUntil = now + PLAZA.emoteSeconds * 1000;
+  }
+  /** Turn a townsperson to face a player (only while standing: walking
+   * turns them the way they go). */
+  private folkFace(f: Folk, v: Visitor) {
+    f.body.face = v.body.x >= f.body.x ? 1 : -1;
+  }
+  /**
+   * What a townsperson does about the players near them, before their own
+   * day's plan (folkStick): a pair emote they were asked for, an answer to
+   * an emote, a hello to someone who just came near (FOLK_SOCIAL).
+   * Joggers and a model mid-walk wave without stopping, as people do.
+   */
+  private folkSocial(
+    c: Copy,
+    f: Folk,
+    players: Visitor[],
+    now: number,
+    events: PlazaEvent[],
+  ) {
+    if (f.leaving) {
+      f.asked = null;
+      f.reply = null;
+      return;
+    }
+    const b = f.body,
+      far = (v: Visitor) => Math.hypot(v.body.x - b.x, v.body.y - b.y),
+      busy = f.ai === "track" || (f.ai === "runway" && f.wait <= 0),
+      pause = (s: number) => {
+        if (!busy) f.wait = Math.max(f.wait, s);
+      };
+    if (f.asked) {
+      const v = this.visitors.get(f.asked.key);
+      if (
+        !v ||
+        v.plaza !== c.id ||
+        far(v) > PLAZA_PAIR.reach + PLAZA_PAIR.slack
+      ) {
+        f.asked = null;
+        return;
+      }
+      // Stop and turn to them while they get ready (runners too: they
+      // were asked).
+      f.wait = Math.max(f.wait, 0.3);
+      this.folkFace(f, v);
+      if (now < f.asked.at) return;
+      const pair = PLAZA_PAIR_EMOTES[f.asked.kind],
+        emote = emoteIndex(pair.emote),
+        until = now + PLAZA_PAIR.playSeconds * 1000;
+      f.asked = null;
+      f.emote = emote;
+      f.pair = true;
+      f.emoteUntil = until;
+      f.wait = PLAZA_PAIR.playSeconds + 0.5;
+      v.emote = emote;
+      v.pair = true;
+      v.emoteUntil = until;
+      v.lastEmote = now;
+      v.body.face = b.x >= v.body.x ? 1 : -1;
+      events.push({
+        type: "pair",
+        key: v.key,
+        start: { kind: pair.id, a: v.profile.id, b: f.profile.id },
+      });
+      return;
+    }
+    if (f.reply && now >= f.reply.at) {
+      const v = this.visitors.get(f.reply.key);
+      if (v && !busy) this.folkFace(f, v);
+      this.folkEmote(f, f.reply.emote, now);
+      f.reply = null;
+      f.replied = now;
+    }
+    // Emotes from players near them that they haven't heard yet (a pair
+    // emote is between those two: not answered).
+    let newest = f.heard;
+    for (const v of players) {
+      newest = Math.max(newest, v.lastEmote);
+      if (
+        v.emote &&
+        !v.pair &&
+        v.lastEmote > f.heard &&
+        far(v) < FOLK_SOCIAL.hear &&
+        !f.reply &&
+        now - f.replied > FOLK_SOCIAL.replyEvery
+      ) {
+        const said = PLAZA_EMOTES[v.emote - 1],
+          answers = FOLK_REPLIES[said],
+          [lo, hi] = FOLK_SOCIAL.replyDelay,
+          at = now + lo + this.random() * (hi - lo);
+        f.reply = {
+          emote:
+            f.ai === "dance"
+              ? "💃"
+              : answers[Math.floor(this.random() * answers.length)],
+          at,
+          key: v.key,
+        };
+        // Someone who waves first doesn't need a hello as well.
+        f.met.set(v.key, now);
+        pause((at - now) / 1000 + 1.2);
+      }
+    }
+    f.heard = newest;
+    // Someone just came near: a hello now and then (not to everyone).
+    for (const v of players) {
+      if (far(v) >= FOLK_SOCIAL.notice) continue;
+      const seen = f.met.get(v.key);
+      if (seen !== undefined && now - seen < FOLK_SOCIAL.greetEvery) continue;
+      f.met.set(v.key, now);
+      if (f.reply || f.emote || this.random() >= FOLK_SOCIAL.greetChance)
+        continue;
+      const [lo, hi] = FOLK_SOCIAL.replyDelay,
+        at = now + lo + this.random() * (hi - lo);
+      f.reply = { emote: FOLK_GREETING[f.ai], at, key: v.key };
+      pause((at - now) / 1000 + 1.4);
+      if (!busy) this.folkFace(f, v);
+      break;
+    }
+    // Forget people long gone, so the list stays small.
+    if (f.met.size > 40)
+      for (const [key, at] of f.met)
+        if (now - at > FOLK_SOCIAL.greetEvery) f.met.delete(key);
   }
   /** Townsfolk brains, after the prototype's (no orb chasing: they can't
    * catch orbs, and no news: they never post as players do). */
-  private folkStick(f: Folk, dt: number, now: number) {
+  private folkStick(f: Folk, dt: number, now: number, players: Visitor[]) {
     const b = f.body,
       toward = (x: number, y: number) => {
         const dx = x - b.x,
@@ -1409,12 +1660,7 @@ export class PlazaWorld {
     switch (f.ai) {
       case "wander": {
         if (f.tx === null) {
-          const a = this.random() * Math.PI * 2,
-            r = 0.45 + this.random() * 0.5,
-            p = plazaCollide({
-              x: PLAZA_SQUARE.x + Math.cos(a) * PLAZA_SQUARE.rx * r,
-              y: PLAZA_SQUARE.y + Math.sin(a) * PLAZA_SQUARE.ry * r,
-            });
+          const p = this.folkDestination(f, players, now);
           f.tx = p.x;
           f.ty = p.y;
         }
@@ -1422,16 +1668,25 @@ export class PlazaWorld {
         if (d.d < 10) {
           f.tx = null;
           f.wait = 1 + this.random() * 3;
-          if (this.random() < 0.35)
+          // A little life when nobody is near to talk to (with someone
+          // near, folkSocial does the talking).
+          const alone = !players.some(
+            (v) =>
+              Math.hypot(v.body.x - b.x, v.body.y - b.y) < FOLK_SOCIAL.hear,
+          );
+          if (alone && this.random() < 0.2)
             this.folkEmote(
               f,
-              (["👋", "😂", "GG", "🔥", "❤️", "😎"] as const)[
-                Math.floor(this.random() * 6)
-              ],
+              (["😎", "🔥", "😂"] as const)[Math.floor(this.random() * 3)],
               now,
             );
           if (this.random() < 0.2) plazaJump(b);
-        }
+        } else if (
+          d.d > FOLK_SOCIAL.far &&
+          this.random() < FOLK_SOCIAL.dashRate * dt
+        )
+          // Late for something, as players are: a dash on a long walk.
+          plazaDash(b, d);
         return d;
       }
       case "runway": {
@@ -1501,6 +1756,44 @@ export class PlazaWorld {
         return d;
       }
     }
+  }
+  /**
+   * Where a stroller heads next: over to a player standing about whom they
+   * haven't said hello to lately (to stand beside them), one of the
+   * Plaza's sights, or anywhere in the square.
+   */
+  private folkDestination(f: Folk, players: Visitor[], now: number) {
+    const roll = this.random();
+    if (roll < FOLK_SOCIAL.visitPlayer) {
+      const idle = players.filter((v) => {
+        const met = f.met.get(v.key);
+        return (
+          v.body.speed < FOLK_SOCIAL.idleSpeed &&
+          !v.line &&
+          Math.hypot(v.body.x - PLAZA_SQUARE.x, v.body.y - PLAZA_SQUARE.y) <
+            PLAZA_SQUARE.rx * 1.6 &&
+          (met === undefined || now - met >= FOLK_SOCIAL.greetEvery)
+        );
+      });
+      if (idle.length) {
+        const v = idle[Math.floor(this.random() * idle.length)],
+          side = f.body.x < v.body.x ? -1 : 1;
+        return plazaCollide({ x: v.body.x + side * 75, y: v.body.y + 10 });
+      }
+    }
+    if (roll < FOLK_SOCIAL.visitPlayer + FOLK_SOCIAL.visitSight) {
+      const s = FOLK_SIGHTS[Math.floor(this.random() * FOLK_SIGHTS.length)];
+      return plazaCollide({
+        x: s.x + (this.random() - 0.5) * 40,
+        y: s.y + (this.random() - 0.5) * 20,
+      });
+    }
+    const a = this.random() * Math.PI * 2,
+      r = 0.45 + this.random() * 0.5;
+    return plazaCollide({
+      x: PLAZA_SQUARE.x + Math.cos(a) * PLAZA_SQUARE.rx * r,
+      y: PLAZA_SQUARE.y + Math.sin(a) * PLAZA_SQUARE.ry * r,
+    });
   }
   /** The teammate nearer the ball chases it (a near tie goes to the first,
    * so they don't swap every step). */
@@ -1718,7 +2011,15 @@ export class PlazaWorld {
         );
     for (const b of c.bots) if (see(b.body)) add(b.body, b.profile, 1, 0, true);
     for (const f of c.folk)
-      if (see(f.body)) add(f.body, f.profile, 1, f.emote, true);
+      if (see(f.body))
+        add(
+          f.body,
+          f.profile,
+          1,
+          f.emote,
+          true,
+          f.pair && f.emote ? PLAZA_FLAG.pair : 0,
+        );
     const pitchInView =
       Math.abs((PLAZA_PITCH.x0 + PLAZA_PITCH.x1) / 2 - me.body.x) <
         PLAZA.view.w / 2 + 400 &&

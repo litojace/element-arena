@@ -3308,11 +3308,11 @@ function syncPlaza(want: boolean, hub = want) {
     victory: accountsUI.raidLook?.victory ?? null,
     reduced: reducedMotion,
     low: plazaLow,
-    art: (character, worn, flat, colour) => {
+    art: (character, worn, flat, colour, view) => {
       const id = (
         Object.hasOwn(CHARACTERS, character) ? character : "voltkit"
       ) as CharacterId;
-      const svg = fighterArt(id, undefined, worn, flat);
+      const svg = fighterArt(id, undefined, worn, flat, view);
       // The Skin slot's palette shows unless a champion skin is worn, the
       // same rule as battle and portraits (portraits.ts).
       return (

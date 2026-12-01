@@ -127,7 +127,8 @@ import {
   photoDay,
   pictureName,
 } from "./plaza-album";
-import { bakeSprite } from "./plaza-sprite";
+import { bakeSprite, bakeView } from "./plaza-sprite";
+import { stepPlazaView } from "./plaza-view";
 import "./plaza.css";
 import { iconButton } from "../ui/components";
 import { fadeIn } from "../ui/motion";
@@ -1307,9 +1308,36 @@ export function openPlaza(options) {
         (sprite) => (im.sprite = sprite),
         () => {},
       );
+      // The back and side views, painted the first time someone shows them
+      // (plaza-view.ts): most fighters on screen stand facing the camera.
+      im.views = new Map();
+      im.look = [character, skin, colour];
       art.set(key, im);
     }
     return im;
+  };
+  // Views started painting this frame: each is an SVG drawn into a bitmap
+  // (bakeView), so a crowd turning at once spreads that over a few frames.
+  let viewPaints = 0;
+  /** What to draw for a body this frame: its view's sprite, or the front
+   *  until that one is painted (also when the view can't be painted). */
+  const spriteOf = (b) => {
+    const im = b.img;
+    if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
+    let v = im.views.get(b.view);
+    if (!v) {
+      if (viewPaints >= 1) return im.sprite;
+      viewPaints++;
+      v = { sprite: null };
+      im.views.set(b.view, v);
+      const [character, skin, colour] = im.look,
+        view = b.view;
+      bakeView((flat) => options.art(character, skin, flat, colour, view)).then(
+        (sprite) => (v.sprite = sprite),
+        () => {},
+      );
+    }
+    return v.sprite ?? im.sprite;
   };
   const decorate = (b) =>
     Object.assign(b, {
@@ -2078,16 +2106,14 @@ export function openPlaza(options) {
   cv.addEventListener("pointerdown", (e) => {
     start();
     screen.focus({ preventScroll: true });
-    // Tap someone to see who they are (and befriend or invite them).
+    // Tap someone to see who they are (and befriend or invite them); a
+    // townsperson's card only has the pair emotes (they say yes).
     const w = toWorld(e.clientX, e.clientY),
       who = [...others.values()].find(
         (b) =>
-          !b.bot &&
-          Math.abs(b.x - w.x) < 40 &&
-          w.y > b.y - b.z - 84 &&
-          w.y < b.y + 12,
+          Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
       );
-    if (who) return showCard(who);
+    if (who) return who.bot ? showBotCard(who) : showCard(who);
     hideCard();
     // Fishing: the playground doesn't take you anywhere (Leave does).
     if (fishing.active) return;
@@ -2222,7 +2248,20 @@ export function openPlaza(options) {
     const card = $("pz-card");
     // Who they are: their avatar (docs/hidden-picks.md, "Avatars").
     const photo = photoIdOf(p.avatar);
-    card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? `Lv ${p.level}` : ""}</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}<div class="pc-acts pc-pair">${PLAZA_PAIR_EMOTES.map((e) => `<button type="button" data-pc="pair" data-kind="${e.id}"><span class="pc-emo" aria-hidden="true">${e.icon}</span>${e.label}</button>`).join("")}</div><div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", "Add friend")}</button><button type="button" data-pc="party">${iconLabel("friends", "Invite to party")}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", "Report picture")}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", "Report")}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", "Block")}</button></div>`;
+    card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? `Lv ${p.level}` : ""}</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", "Add friend")}</button><button type="button" data-pc="party">${iconLabel("friends", "Invite to party")}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", "Report picture")}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", "Report")}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", "Block")}</button></div>`;
+    card.hidden = false;
+  }
+  const pairButtons = () =>
+    `<div class="pc-acts pc-pair">${PLAZA_PAIR_EMOTES.map((e) => `<button type="button" data-pc="pair" data-kind="${e.id}"><span class="pc-emo" aria-hidden="true">${e.icon}</span>${e.label}</button>`).join("")}</div>`;
+  /** A townsperson's card: who they are (their fighter, not an account)
+   *  and the pair emotes, which they take (apps/server/src/plaza.ts,
+   *  FOLK_SOCIAL). No friend, party, report or block: nobody plays them. */
+  function showBotCard(b) {
+    const p = profiles.get(b.id);
+    if (!p) return;
+    cardFor = p;
+    const card = $("pz-card");
+    card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>Plaza local</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${pairButtons()}`;
     card.hidden = false;
   }
   function hideCard() {
@@ -4609,7 +4648,7 @@ export function openPlaza(options) {
         g.stroke();
       }
     }
-    const sp = im?.sprite;
+    const sp = spriteOf(b);
     if (!sp) return;
     const { bob, rot, sq } = bodyPose(b, time);
     b.bob = bob;
@@ -5197,7 +5236,7 @@ export function openPlaza(options) {
     });
     g.globalCompositeOperation = "source-over";
     for (const b of [...stars].sort((a, c) => a.y - c.y)) {
-      const sp = b.img?.sprite;
+      const sp = spriteOf(b);
       if (!sp) continue;
       const { bob, rot, sq } = bodyPose(b, time);
       g.globalAlpha = 0.6 * n;
@@ -6307,10 +6346,14 @@ export function openPlaza(options) {
         if (b.dash && Math.random() < 0.8)
           b.trail.push({ x: px, y: py, z: b.z, t: 0 });
       }
+      viewPaints = 0;
       for (const b of BODIES()) {
         if (b.emoteT > 0) b.emoteT -= dt;
         if (b.dance > 0) b.dance -= dt;
         if (b.pairT > 0) b.pairT -= dt;
+        // Face, back or side by how they move; a high five, a hug and a
+        // dance keep the front their animation was made for.
+        b.view = stepPlazaView(b, dt, b.pairT > 0 || b.dance > 0);
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
       }
@@ -6572,12 +6615,8 @@ export function openPlaza(options) {
     .loadProgress()
     .then(setProgress)
     .catch(() => {});
-  // Animals look alive even before the first server update.
-  const chatter = setInterval(() => {
-    if (!running || reduced) return;
-    const b = pick([...others.values()].filter((o) => o.bot));
-    if (b && Math.random() < 0.4) showEmote(b, pick(["👋", "GG", "🔥", "😎"]));
-  }, 4000);
+  // (The bots' random emotes, drawn here and different on every screen, are
+  // gone: the townsfolk emote on the server now, at the players near them.)
 
   let away = false;
   return {
@@ -6655,7 +6694,6 @@ export function openPlaza(options) {
       setPerfSource("plaza", undefined);
       running = false;
       cancelAnimationFrame(raf);
-      clearInterval(chatter);
       clearInterval(thawCheck);
       coverWatch.disconnect();
       thaw.disconnect();
