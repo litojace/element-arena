@@ -2571,7 +2571,7 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * Retuned again for the second round of smarter bots (2026-11-22).
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 1.054,
+  voltkit: 1,
   cindrake: 0.974,
   tidefin: 1.062,
   auralynx: 0.853,
