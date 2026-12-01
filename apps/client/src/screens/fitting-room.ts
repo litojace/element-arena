@@ -12,7 +12,7 @@ import { lowGraphics } from "../graphics-quality";
 import type { ShopPreviewHandle } from "../shop-preview";
 import { itemPicture } from "../shop-ui";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
-import { price, rarityTag } from "../ui/components";
+import { price, rarityTag, shardPrice } from "../ui/components";
 import { parse, patch } from "../ui/patch";
 import { fitDrop, previewViewBox, SHOP_PREVIEW } from "../shop-preview-layout";
 import {
@@ -120,7 +120,7 @@ export interface FittingRoomHooks {
     stage?: number,
   ): Promise<void>;
   equipLook(slot: RaidSlot, item: string | null): Promise<void>;
-  /** Make this fighter your Lobby fighter (Mythic Trials count its wins). */
+  /** Make this fighter your Lobby fighter (it collects its Void Shards). */
   playAs(champion: CharacterId): void;
   /** Open daily missions (they pay coins). */
   missions(): void;
@@ -491,22 +491,38 @@ export function openFittingRoom(
           .join("")}</span>`
       : itemPicture(id, skin?.champion ?? view.champion, `fit-confirm-${id}`);
     const answer = askConfirm({
-      kicker: "Confirm purchase",
+      kicker: p.shards ? "Unlock with Void Shards" : "Confirm purchase",
       title: set?.name ?? item?.name ?? id,
       sub: set
         ? `<span class="ui-note">${setNote(id)}</span>`
         : `${rarityTag(rarityOf(id))}<span class="ui-note">${item?.source ?? ""}</span>`,
       art,
-      lines: [
-        ["Price", price(p.price, p.was)],
-        ["Your coins", p.unlimited ? "Unlimited" : price(p.balance)],
-      ],
-      total: ["After", p.unlimited ? "Unlimited" : price(p.after)],
+      // A Mythical spends its fighter's Void Shards, not coins.
+      lines: p.shards
+        ? [
+            ["Void Shards", shardPrice(p.shards.need)],
+            [
+              `${skin ? CHARACTERS[skin.champion].name : "Your"} shards`,
+              p.unlimited ? "Unlimited" : shardPrice(p.shards.have),
+            ],
+          ]
+        : [
+            ["Price", price(p.price, p.was)],
+            ["Your coins", p.unlimited ? "Unlimited" : price(p.balance)],
+          ],
+      total: p.shards
+        ? [
+            "After",
+            p.unlimited
+              ? "Unlimited"
+              : shardPrice(p.shards.have - p.shards.need),
+          ]
+        : ["After", p.unlimited ? "Unlimited" : price(p.after)],
       extra: set
         ? `<p class="ui-note">20% off the ${isSkinBundle(id) ? "skins" : "pieces"} you don't own yet.</p>`
         : `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> Wear it now</label>${p.unlimited ? '<p class="ui-note">Testing: purchases don\'t spend coins.</p>' : ""}`,
-      confirm: "Buy",
-      confirmAfter: price(p.price),
+      confirm: p.shards ? "Unlock" : "Buy",
+      confirmAfter: p.shards ? shardPrice(p.shards.need) : price(p.price),
     });
     // The confirmation is on the page now; note the "Wear it now" box.
     const box = document.querySelector<HTMLInputElement>(
@@ -681,7 +697,7 @@ export function openFittingRoom(
       const c = d.fitPlayAs as CharacterId;
       hooks.playAs(c);
       hooks.notify(
-        `You play as ${CHARACTERS[c].name}. Wins with them count for the Mythic Trial.`,
+        `You play as ${CHARACTERS[c].name}. Raids, the Spire and matches with them collect their Void Shards.`,
       );
       return;
     } else if (d.fitRetry !== undefined) return hooks.retry();

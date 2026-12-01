@@ -252,3 +252,24 @@
   background: none;
   color: var(--bare-hot);
 }
+
+/* Void Shards (MYTHIC_SHARDS; components.ts shardPrice): what a Mythical
+   costs instead of coins. A violet gem where coins have a gold disc, the
+   same size, so a price reads the same either way. */
+:root[data-ui="poster"] .ui-shard {
+  width: 0.78em;
+  height: 0.78em;
+  margin: 0 0.11em;
+  flex: none;
+  display: inline-block;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: linear-gradient(135deg, #f6e3ff, #b06cff 45%, #5b1fa8);
+  box-shadow: inset 0 0 0 1.5px #3b0f73;
+}
+/* Mythic Hall's fighter row: enough shards to unlock (gold), beside the
+   owned mark (mythic) and the ring for shards under way. */
+:root[data-ui="poster"] .fit-fighter-mark.is-ready {
+  background: #ffd65b;
+  box-shadow: 0 0 0 1.5px #8a6410;
+}

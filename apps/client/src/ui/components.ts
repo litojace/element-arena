@@ -140,6 +140,10 @@ const number = (n: number) => n.toLocaleString("en-US");
 export function price(n: number, was?: number) {
   return `<span class="ui-price"><i class="ui-coin" aria-hidden="true"></i>${was !== undefined && was !== n ? `<s><span class="sr-only">was </span>${number(was)}</s>` : ""}<span>${number(n)}<span class="sr-only"> coins</span></span></span>`;
 }
+/** Void Shards (MYTHIC_SHARDS): what a Mythical costs instead of coins. */
+export function shardPrice(n: number, of?: number) {
+  return `<span class="ui-price is-shards"><i class="ui-shard" aria-hidden="true"></i><span>${number(n)}${of !== undefined ? `/${number(of)}` : ""}<span class="sr-only"> Void Shards</span></span></span>`;
+}
 /** "new": something new (one colour everywhere: the Spire's violet in
  *  Poster); "mark": a highlight that isn't news (You on a ladder, your
  *  level). */
@@ -222,7 +226,7 @@ export interface TileOptions {
   name: string;
   sub?: string;
   rarity?: RarityName;
-  /** The bottom line: a price(), "Owned", trial progress… (markup). */
+  /** The bottom line: a price(), "Owned", Void Shards so far… (markup). */
   foot?: string;
   footKind?: "default" | "ok" | "trial" | "dim";
   /** A corner tag (markup from tag()). */

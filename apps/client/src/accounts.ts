@@ -41,7 +41,7 @@ import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
 import { openMissions, type MissionsScreen } from "./screens/missions";
-import type { Economy } from "../../../packages/shared/src/shop";
+import { MYTHIC_SHARDS, type Economy } from "../../../packages/shared/src/shop";
 import type { DailyGiftState } from "../../../packages/shared/src/daily-gifts";
 import { noteSeenRewards } from "./reward-reveal";
 import {
@@ -1554,11 +1554,14 @@ export class AccountUI {
     try {
       const economy = (await this.fetchCopy("/api/economy")) as Economy;
       if (version !== this.generation) return;
+      const before = this.economy;
       this.economy = economy;
       this.renderNav();
       this.hooks.onChange();
       this.fittingRoom?.refresh();
       this.missionsScreen?.refresh();
+      const gained = shardsGained(before, economy);
+      if (gained) this.hooks.notify(gained, "ok");
     } catch {
       /* Shop storage needs migration 010. */
     }
@@ -2562,4 +2565,30 @@ export class AccountUI {
     }
     await this.adminPanel.show(changes);
   }
+}
+
+/**
+ * "+10 Void Shards · Voltkit 120/300" after a raid, a Spire floor or a match
+ * (MYTHIC_SHARDS), or null when no fighter collected any. Compared with the
+ * economy before, so a first load or a purchase says nothing.
+ */
+export function shardsGained(
+  before: Economy | undefined,
+  after: Economy,
+): string | null {
+  if (!before?.shards || !after.shards) return null;
+  const lines = (Object.keys(after.shards) as CharacterId[])
+    .map((c) => ({
+      c,
+      have: after.shards![c] ?? 0,
+      got: (after.shards![c] ?? 0) - (before.shards![c] ?? 0),
+    }))
+    .filter((x) => x.got > 0 && CHARACTERS[x.c]);
+  if (!lines.length) return null;
+  return lines
+    .map(
+      (x) =>
+        `+${x.got} Void Shards · ${CHARACTERS[x.c].name} ${Math.min(x.have, MYTHIC_SHARDS.need)}/${MYTHIC_SHARDS.need}${x.have >= MYTHIC_SHARDS.need ? ": Mythical ready to unlock" : ""}`,
+    )
+    .join(" · ");
 }

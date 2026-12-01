@@ -48,6 +48,9 @@ const API: Record<string, unknown> = {
       deal: "cindrake-blue-flame",
     },
     trialWins: { voltkit: 30 },
+    // Void Shards (MYTHIC_SHARDS): Lumoth ready to unlock, Cindrake on the way.
+    shards: { lumoth: 300, cindrake: 120 },
+    shardsToday: { raid: 18, pvp: 4 },
     awakening: { "voltkit-stormcrown": { wins: 31, peril3: false, stage: 2 } },
     // A skin is worn on purpose: the fighter select must still show one fighter.
     looks: { voltkit: { skin: "voltkit-stormcrown", stage: 2 } },

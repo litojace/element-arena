@@ -151,7 +151,7 @@ it("keeps a collection frame someone already earned when new skins join it", asy
   expect(await frame()).toBe(1);
 });
 
-it("gates a new champion's Mythical behind its 30-win Mythic Trial", async () => {
+it("gates a new champion's Mythical behind its 300 Void Shards", async () => {
   await owner(
     "insert into public.arena_wallets(player_id, balance) values ($1, 20000) on conflict (player_id) do update set balance = 20000",
     [player],
@@ -160,8 +160,9 @@ it("gates a new champion's Mythical behind its 30-win Mythic Trial", async () =>
   await expect(
     db.query("select public.arena_buy_item('shadopus-nebula')"),
   ).rejects.toThrow();
+  // Void Shards unlock it (migration 20261202090000), not trial wins.
   await owner(
-    "insert into public.arena_champion_wins(player_id, champion, wins) values ($1, 'shadopus', 30) on conflict (player_id, champion) do update set wins = 30",
+    "insert into public.arena_mythic_shards(player_id, champion, shards) values ($1, 'shadopus', 300) on conflict (player_id, champion) do update set shards = 300",
     [player],
   );
   await login();

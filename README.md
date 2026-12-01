@@ -23,7 +23,7 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 - **Co-op raids**: 1 to 4 players against seven giant bosses, each with its own phases, attacks to read and dodge, and cosmetic rewards.
 - **The Spire**: a 70-floor climb for up to 4 players in seven zones, each with an elite halfway up and an Ascendant raid boss at the top.
 - **The Plaza**: a shared playground for up to 40 players: bounce pads, a stage, a ball pitch, a dash track, a photo spot, gifts and daily quests. Players wear their title over their name, and the harder the title was to earn (Common to Mythical), the more special it looks.
-- **Shop and cosmetics**: hundreds of champion skins in five rarities and themed collections, bought with coins you earn by playing.
+- **Shop and cosmetics**: hundreds of champion skins in five rarities and themed collections, bought with coins you earn by playing. Each fighter's Mythical unlocks with 300 Void Shards that the fighter collects in raids (the most), new Spire floors and matches against players.
 - **Missions, levels and ranks**: daily missions, player levels 1 to 100 with a seasonal reward journey, a rank road to climb, achievements, titles and mastery badges.
 - **Friends and parties**: friend codes, chat, and watching a friend's match live. Invite up to three friends into your party, or join theirs; the party follows its leader into each room. The leader chooses who can join (open, ask first, or invite only), runs a ready check, and can hand the lead to someone else.
 
