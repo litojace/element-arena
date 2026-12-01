@@ -40,6 +40,7 @@ import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import path from "node:path";
 import { Server } from "socket.io";
 import {
+  ABILITY_IDS,
   characterSchema,
   identitySchema,
   inputSchema,
@@ -2275,6 +2276,9 @@ export function createArenaServer(
     void loadChatBlocks(socket);
     // Whether typed lines are on, so the chat box shows the right state.
     socket.emit("chat-config", { freeText: chat.freeText });
+    // Every ability this server knows: an iPhone app built before a new
+    // skill says it is out of date (apps/client/src/app-outdated.ts).
+    socket.emit("game-content", { abilities: ABILITY_IDS });
     const signedIn = socket.data.account as Account | undefined;
     if (signedIn && !signedIn.guest)
       void presenceHistory.touch(signedIn.id, socket.data.accessToken);

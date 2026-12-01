@@ -236,6 +236,7 @@ import {
   setupPWA,
   showFullscreenHelp,
 } from "./pwa";
+import { AppOutdated } from "./app-outdated";
 import {
   INSTAGRAM_URL,
   PRIVACY_URL,
@@ -294,6 +295,7 @@ import {
   obstaclesAt,
   pillarRect,
   pillarRisesAt,
+  ABILITY_IDS,
   shiftingRisesIn,
   shiftingUp,
   currentObstacles,
@@ -676,6 +678,17 @@ const lobbySelection = new LobbySelection();
 const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
   autoConnect: false,
   auth: { accessToken: null, ...SNAPSHOT_AUTH },
+});
+// The iPhone app, built before a skill the server now has: "A newer
+// version is out", once, in the Lobby or the Plaza (app-outdated.ts).
+const appOutdated = new AppOutdated({
+  native: isNativeApp,
+  known: new Set(ABILITY_IDS),
+  canShow: () =>
+    document.body.classList.contains("hub-active") &&
+    !$<HTMLDialogElement>("dialog").open &&
+    !document.querySelector(".ui-panel-host:not([data-ui-parked])"),
+  show: (markup) => dialog(markup),
 });
 let accountsUI: AccountUI;
 /** The server's key for notifications (null: it sends none). */
@@ -1626,6 +1639,10 @@ window.addEventListener("pagehide", stopControls);
 window.addEventListener("pageshow", stopControls);
 document.addEventListener("visibilitychange", stopControls);
 const pwa = setupPWA(() => state?.phase, dialog, toast);
+socket.on("game-content", (data: unknown) => appOutdated.heard(data));
+$<HTMLDialogElement>("dialog").addEventListener("close", () =>
+  appOutdated.sync(),
+);
 wireRotateGate();
 watchRotation();
 watchNotchInsets();
@@ -3358,6 +3375,7 @@ function syncHubScenes(hub: boolean) {
   nav.hidden = !hub;
   document.body.classList.toggle("hub-active", hub);
   if (!hub) return;
+  appOutdated.sync();
   const markup = sceneSwitchMarkup(hubScene, levelNow());
   if (nav.innerHTML !== markup) nav.innerHTML = markup;
   // Centred, or between the player card and the pills on narrow phones.
