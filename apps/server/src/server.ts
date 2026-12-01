@@ -1844,6 +1844,7 @@ export function createArenaServer(
             quick: quickRooms.get(arena) ?? null,
             intro: arena.introRounds ?? null,
             mode: arena.mode,
+            rounds: arena.scores[p.id] ?? 0,
             knockedOut: (p.stats.knocked ?? 0) > 0,
             skillUses: p.stats.skills,
             ults: p.stats.ults ?? 0,

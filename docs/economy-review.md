@@ -11,6 +11,9 @@
 > tháng 12. Migration `20261121200000_season_thirty_by_800.sql` đổi luật, và nếu
 > lỡ chạy sau khi mùa 30 bậc đã bắt đầu thì trả bù các bậc người chơi được nâng
 > lên (`tests/integration/season-thirty-by-800.test.ts`).
+>
+> **Cập nhật 1/12/2026:** thưởng PvP đổi thành thắng 20, thua 10 (thua FFA có
+> thắng một ván: 14), 15 trận có xu mỗi ngày: xem [pvp-rewards.md](pvp-rewards.md).
 
 Tài liệu này chỉ đọc số. Không đổi giá, không ghi gì vào database. Các truy vấn
 đều là `SELECT` trên production (project `zrmbdtvuriiikvwcvqfj`), chỉ lấy số

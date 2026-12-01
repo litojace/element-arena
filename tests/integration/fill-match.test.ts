@@ -313,5 +313,13 @@ for (const mode of ["teams", "ffa"] as const)
     for (const b of bots) expect(b.stats.dealt).toBeGreaterThan(0);
     // The player's match is filed for them, as a bot match.
     await expect.poll(() => receipts.length).toBe(1);
-    expect(receipts[0].players[0]).toMatchObject({ mode, botLevel: "normal" });
+    // With the rounds the player's side won: a free-for-all loss that took
+    // one pays more against people (migration 20261201120000).
+    const me = arena.players.find((p) => !arena.bots.has(p.id))!;
+    expect(receipts[0].players[0]).toMatchObject({
+      mode,
+      botLevel: "normal",
+      rounds: arena.scores[me.id],
+    });
+    expect(Number.isInteger(receipts[0].players[0].rounds)).toBe(true);
   }, 120_000);

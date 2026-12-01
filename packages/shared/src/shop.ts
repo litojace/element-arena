@@ -1933,6 +1933,12 @@ export const LOOK_ITEM_BY_ID = Object.fromEntries(
   LOOK_ITEMS.map((i) => [i.id, i]),
 ) as Record<string, LookItem>;
 
+/**
+ * XP for a match against people, as COINS' PvP pay (migration
+ * 20261201120000). A bot match is 25, win or lose.
+ */
+export const PVP_XP = { win: 100, loss: 60, ffaRound: 75, bot: 25 } as const;
+
 /** Daily slots: two missions per tier; the database owns assignment and rewards. */
 export const DAILY_MISSION_COUNT = 6;
 
@@ -1941,10 +1947,18 @@ export const COINS = {
   /** Raid clear by Peril (index = Peril; raids are always Peril 3 now). */
   raidClear: [0, 30, 45, 60],
   dailyFirstClear: 50,
-  pvpWin: 15,
-  pvpLoss: 6,
+  /**
+   * A match against people (at least two humans, no bots), any mode:
+   * win, loss, and a free-for-all loss that took at least one round.
+   * Migration 20261201120000 (docs/pvp-rewards.md); the database pays it.
+   */
+  pvpWin: 20,
+  pvpLoss: 10,
+  pvpFfaRound: 14,
+  /** Quick Match's stand-in bot: a win, under the same daily cap. */
+  quickBotWin: 5,
   raidClearsPaidPerDay: 5,
-  pvpMatchesPaidPerDay: 10,
+  pvpMatchesPaidPerDay: 15,
   /** Shorter matches (mostly idle) pay nothing. */
   minActiveSeconds: 20,
   allMissionsBonus: 50,
@@ -2164,6 +2178,11 @@ export interface ActivityPlayer {
    */
   intro?: number | null;
   mode: string;
+  /**
+   * Rounds this player's side won. A free-for-all loss that took one pays
+   * more than one that took none (migration 20261201120000).
+   */
+  rounds?: number;
   knockedOut: boolean;
   skillUses: number;
   ults: number;

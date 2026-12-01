@@ -111,7 +111,8 @@ it("starts at level one and exposes only the caller’s XP", async () => {
 });
 it("awards verified PvP, AI, raid and partial-raid XP once per result", async () => {
   for (const [kind, fields, amount] of [
-    ["match", { won: true }, 75],
+    // A PvP win (migration 20261201120000).
+    ["match", { won: true }, 100],
     ["match", { vsPeople: false, botLevel: "easy" }, 25],
     ["raid", { raid: { cleared: true, peril: 3 } }, 200],
     ["raid", { raid: { cleared: false, phaseReached: 2 } }, 40],
