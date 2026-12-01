@@ -3054,8 +3054,9 @@ export function openPlaza(options) {
   });
 
   /* ---------- your movement ---------- */
-  /** How long the last frame took (s, up to 0.5): the next is likely as
-   *  long, and the stick you send now is played that long. */
+  /** How long the last frame really took (s, up to 5): the next is likely
+   *  as long, and the stick you send now is played that long, by the
+   *  server too (it plays real time; your step is capped at 1 s). */
   let frameDt = 1 / 60,
     /** How much of full speed the walk's stick asks for (1 but near a turn). */
     steerK = 1;
@@ -3088,7 +3089,10 @@ export function openPlaza(options) {
       performance.now() - replannedAt > 1000
     )
       walkTo(routeEnd);
-    if (!x && !y && target) {
+    // A turn passed hands the frame on to the next part of the way, in this
+    // same frame: the stick used to be still for the frame that reached a
+    // turn, which a slow device held for a second or more (#791).
+    for (let hop = 0; hop < 4 && !x && !y && target; hop++) {
       const dx = target.x - P.x,
         dy = target.y - P.y,
         d = Math.hypot(dx, dy);
@@ -3117,10 +3121,14 @@ export function openPlaza(options) {
       } else {
         // Slower as you come in, so a long frame (a slow device, under 20
         // fps) doesn't carry you past the turn and back again: the stick
-        // is held for the whole frame, by the browser and the server.
+        // is held for the whole frame, by the browser and the server. Half
+        // the way left per frame, not all of it: the server walks a frame
+        // behind where you see yourself, and aiming for all of it with
+        // frames a second or more apart swung you past and back for good
+        // (#791). At 60 fps that is the last few px, and unseen.
         const reach =
             PLAZA.speed * (P.boost > 0 ? PLAZA.boba.speed : 1) * frameDt,
-          k = reach > d ? d / reach : 1;
+          k = 2 * reach > d ? d / (2 * reach) : 1;
         steerK = k;
         x = (dx / d) * k;
         y = (dy / d) * k;
@@ -6072,7 +6080,7 @@ export function openPlaza(options) {
     // browser had you while the server's copy walked on (past the dock's
     // end on a slow CI runner), and every correction pulled you after it.
     const moveDt = Math.max(0, Math.min(1, (now - last) / 1000));
-    frameDt = Math.max(1 / 120, moveDt);
+    frameDt = Math.max(1 / 120, Math.min(5, (now - last) / 1000));
     last = now;
     T = now / 1000;
     if (!ready) return;
