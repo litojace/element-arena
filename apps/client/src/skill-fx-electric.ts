@@ -293,11 +293,13 @@ export function drawRodLine(
     sy = y - 26,
     ex = tx,
     ey = ty - 46;
+  const len = Math.hypot(ex - sx, ey - sy);
   if (!live) {
-    const n = Math.max(2, Math.floor(Math.hypot(ex - sx, ey - sy) / 18));
+    // Out of reach or behind a wall: a dotted thread, clearly not live.
+    const n = Math.max(2, Math.floor(len / 16));
     for (let i = 0; i < n; i += 2)
       fx.solid
-        .lineStyle(2, color, 0.35)
+        .lineStyle(3, color, 0.6)
         .lineBetween(
           sx + ((ex - sx) * i) / n,
           sy + ((ey - sy) * i) / n,
@@ -306,22 +308,25 @@ export function drawRodLine(
         );
     return;
   }
-  const seed = Math.floor(now / 60);
+  // Live: a dark core so it reads on any floor, and the bolt crackling along
+  // it in short spans (so it never strays far from the line that hits).
   fx.solid.lineStyle(6, 0x0d1430, 0.4).lineBetween(sx, sy, ex, ey);
-  fx.bolt(sx, sy, ex, ey, color, {
-    width: 3,
-    jag: 0.25,
-    branches: 1,
-    seed,
-    alpha: 0.95,
-  });
-  fx.bolt(sx, sy, ex, ey, WHITE, {
-    width: 1.3,
-    jag: 0.2,
-    branches: 0,
-    seed: seed + 3,
-    alpha: 0.9,
-  });
+  fx.solid.lineStyle(2, PALE, 0.8).lineBetween(sx, sy, ex, ey);
+  const spans = Math.max(1, Math.round(len / 110)),
+    seed = Math.floor(now / 60);
+  for (let i = 0; i < spans; i++) {
+    const ax = sx + ((ex - sx) * i) / spans,
+      ay = sy + ((ey - sy) * i) / spans,
+      bx = sx + ((ex - sx) * (i + 1)) / spans,
+      by = sy + ((ey - sy) * (i + 1)) / spans;
+    fx.bolt(ax, ay, bx, by, color, {
+      width: 3,
+      jag: 0.22,
+      branches: 0,
+      seed: seed + i * 13,
+      alpha: 0.95,
+    });
+  }
   fx.glow(sx, sy, 12, PALE, 0.45);
 }
 

@@ -826,9 +826,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "lightning-rod",
         "Lightning Rod",
         "zone",
-        6,
+        8,
         10,
-        "Plant a lightning rod at the aim (up to 450 px) for 3 seconds: a crackling line runs from you to it, and every enemy the line crosses takes 6 and is paralysed for a moment (each at most every half second). Run, glide and circle to sweep it through them. Walls cut the line, and it fades while you are more than 750 px away.",
+        "Plant a lightning rod at the aim (up to 450 px) for 3 seconds: a crackling line runs from you to it, and every enemy the line crosses takes 8 and is paralysed for a moment (each at most every half second). Run, glide and circle to sweep it through them. Walls cut the line, and it fades while you are more than 750 px away.",
         // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
         // zaps few players noticed. The face of the game gets a skill that
         // rewards moving well.
@@ -3869,8 +3869,8 @@ export const RITES: Rite[] = [
     "major",
     "lightning-rod",
     "High Voltage",
-    "Lightning Rod's line hits for 9 instead of 6.",
-    { set: { damage: 9 } },
+    "Lightning Rod's line hits for 11 instead of 8.",
+    { set: { damage: 11 } },
   ),
   rite(
     "cindrake",
