@@ -29,6 +29,7 @@ async function walk(page: Page, key: string, view: string, face?: number) {
 }
 
 for (const size of [
+  { width: 667, height: 375 },
   { width: 844, height: 390 },
   { width: 1440, height: 900 },
 ]) {
