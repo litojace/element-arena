@@ -180,7 +180,8 @@ const POSTS = [
     ],
   },
   // The 30 Nov update's champions (owner, 1 Dec: "the game has a few new
-  // updates"): Terradon reworked (#787), Sunbara heals teammates (#786).
+  // updates"): Terradon reworked (#787; Shell Ricochet in place of Bedrock
+  // Pillar, #803), Sunbara heals teammates (#786).
   {
     id: 14,
     name: "terradon",
@@ -188,7 +189,7 @@ const POSTS = [
     champion: "terradon",
     eyebrow: "Reworked · Champion spotlight",
     moves: [
-      ["Bedrock Pillar", "A stone pillar rises at the aim and blocks it all."],
+      ["Shell Ricochet", "Shoot off in your shell and bounce off the walls."],
       ["Shell Up", "Tuck in, take less damage, then burst out and shove."],
       [
         "Aftershock",
