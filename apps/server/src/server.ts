@@ -129,6 +129,7 @@ import {
   BOT_LABELS,
   type BotDifficulty,
 } from "./bot.js";
+import { APP_STORE_URL, appStoreLookup } from "./app-store.js";
 /** The result screen's Rematch, optionally with another fighter (bot matches). */
 const rematchSchema = z
   .object({ character: characterSchema.optional() })
@@ -334,8 +335,17 @@ export function createArenaServer(
     snapshotDelta?: boolean;
     /** How long a drain waits for a finished match to be filed (10 s). */
     reportGraceMs?: number;
+    /**
+     * The iPhone app's version on the App Store (app-store.ts), sent to each
+     * client so an app that is behind can offer the update. Defaults to
+     * Apple's lookup on a live server (autoTick); none (null) in tests.
+     */
+    appStoreVersion?: () => Promise<string | null>;
   } = {},
 ) {
+  const appStoreVersion =
+    options.appStoreVersion ??
+    (options.autoTick === false ? async () => null : appStoreLookup());
   const connectionLog =
     options.connectionLog ??
     (options.autoTick === false
@@ -2280,6 +2290,11 @@ export function createArenaServer(
     // Every ability this server knows: an iPhone app built before a new
     // skill says it is out of date (apps/client/src/app-outdated.ts).
     socket.emit("game-content", { abilities: ABILITY_IDS });
+    // And the app's version on the App Store, with where to get it.
+    void appStoreVersion().then((version) => {
+      if (socket.connected)
+        socket.emit("app-store", { version, url: APP_STORE_URL });
+    });
     const signedIn = socket.data.account as Account | undefined;
     if (signedIn && !signedIn.guest)
       void presenceHistory.touch(signedIn.id, socket.data.accessToken);
