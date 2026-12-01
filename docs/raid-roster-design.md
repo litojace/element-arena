@@ -512,7 +512,7 @@ the Raid Hub's guide and the raid briefing read them from there.
 
 - **Tidewyrm:** Static Lance on a Stranded boss adds +15 stagger (water
   conducts).
-- **Gloomshade:** Ball Lightning's burst lights the area for 3 s and shows
+- **Gloomshade:** Lightning Rod (Ball Lightning before 1 Dec 2026) lights the ground round the rod for 3 s and shows
   true shadows.
 - **Storm Twins:** absorbs Chain Lightning: no jump, +15 ultimate charge.
 

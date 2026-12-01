@@ -95,7 +95,7 @@ export const CHAMPION_QUIPS: Record<CharacterId, readonly Quip[]> = {
     q("jump", "Wheee! I'm gliding! Sort of."),
     q("hurt", "Careful, my antennae are charged!"),
     q("victory", "Fully charged. One hundred percent."),
-    q("skill1", "Want to see a ball of lightning?"),
+    q("skill1", "Lightning rod! Step on the line, I dare you."),
     q("wave", "My fur's all fluffy. Static day."),
     q("basic", "Pew pew! Long range, baby."),
     q("jump", "I'm the fastest. Probably."),

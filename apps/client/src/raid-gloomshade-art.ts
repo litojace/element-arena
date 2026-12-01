@@ -382,7 +382,7 @@ function paintYard(
   // The snuff's red edge, exactly at the reach.
   for (const [i] of snuffs)
     floor.put(A, `snuffEdge${reach}`, lanterns[i].x, lanterns[i].y);
-  // Ball Lightning's patches of light: cool white, fading out.
+  // Lightning Rod's patches of light: cool white, fading out.
   for (const b of r.lights ?? []) {
     const left = b.until - t;
     // (Nightfall's lingering pools: ascendant-inkpurr-art.ts.)

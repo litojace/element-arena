@@ -1416,6 +1416,17 @@ export class BotBrain {
       ax = healFor.x + healFor.vx * 0.25;
       ay = healFor.y + healFor.vy * 0.25;
     }
+    // Lightning Rod goes down past the target, so the line crosses it.
+    const rodding =
+      this.wantSkill >= 0 && skillReady(me, this.wantSkill, t)
+        ? arena.kit(me).skills[this.wantSkill]
+        : undefined;
+    if (rodding?.rod) {
+      const d = Math.hypot(target.x - me.x, target.y - me.y) || 1;
+      const past = Math.min(rodding.range, d + 140);
+      ax = me.x + ((target.x - me.x) / d) * past;
+      ay = me.y + ((target.y - me.y) / d) * past;
+    }
     input.aimX = clamp(ax, 0, RULES.width);
     input.aimY = clamp(ay, 0, RULES.height);
     // ---- Attack.
@@ -1903,6 +1914,10 @@ export class BotBrain {
             } else if (s.hpRatio < 0.8 && s.threatened) score = 18;
           } else if (a.follow) {
             if (reach(a.radius * 0.9)) score = a.damage * 5;
+          } else if (a.rod) {
+            // Lightning Rod: planted past the target, its line runs through
+            // it (and keeps hitting while the bot keeps it there).
+            if (s.sight && reach(a.range)) score = a.damage * 4;
           } else if (reach(a.range))
             // A lantern (turret) keeps shooting: worth about five wisps.
             score =

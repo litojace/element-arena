@@ -121,7 +121,7 @@ describe("shots on your timeline", () => {
     const reach = 24 + r;
     expect(Math.hypot(near.x - 420, near.y - 310)).toBeCloseTo(reach, 6);
     expect(near.remaining).toBeCloseTo(600 - (near.x - 300), 6);
-    // Ball Lightning's aura shots fly through fighters.
+    // Aura shots (ones that zap as they fly) fly through fighters.
     const aura = shot({ ability: { ...CHARACTERS.voltkit.basic, aura: true } });
     expect(leadProjectile(aura, 0.3, [], 1, targets).x).toBeCloseTo(570, 6);
     // Already touching one: it stays where the snapshot had it.

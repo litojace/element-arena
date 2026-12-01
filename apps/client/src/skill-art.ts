@@ -481,68 +481,36 @@ const art: Record<string, { el: Element; draw: () => string }> = {
         E.accent[2],
       ),
   },
-  "Ball Lightning": {
+  "Lightning Rod": {
     el: "electric",
     draw: () =>
-      `<g opacity=".35"><circle cx="34" cy="86" r="9" fill="${E.accent[1]}"/><circle cx="22" cy="96" r="6" fill="${E.accent[1]}"/></g>` +
-      halo("electric", 68, 60, 50) +
-      `<circle cx="68" cy="60" r="28" fill="url(#sa-orb-electric)"/>` +
-      `<circle cx="68" cy="60" r="28" fill="none" stroke="${E.hot}" stroke-opacity=".5" stroke-width="1.5"/>` +
+      halo("electric", 64, 56, 48, 0.7) +
+      // An iron rod in a scorched ring, a bolt crackling from it back to the
+      // caster's corner, and a figure caught on the line.
+      `<ellipse cx="96" cy="92" rx="16" ry="6" fill="${E.bg[1]}"/>` +
+      `<path d="M96 92 V34" stroke="#1a1f33" stroke-width="7" stroke-linecap="round"/>` +
+      `<path d="M95 90 V36" stroke="#8d99b8" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<ellipse cx="96" cy="46" rx="8" ry="3.5" fill="none" stroke="#1a1f33" stroke-width="2.5"/>` +
+      `<circle cx="96" cy="32" r="5" fill="#fff"/>` +
       glow(
         bolt(
           [
-            [58, 42],
-            [70, 58],
-            [62, 66],
-            [76, 80],
+            [96, 32],
+            [76, 46],
+            [58, 52],
+            [40, 66],
+            [22, 74],
           ],
-          2.5,
+          3,
           5,
         ),
         "#fff",
-        2,
+        2.4,
         E.accent[2],
       ) +
-      [
-        [
-          [92, 48],
-          [104, 40],
-          [112, 30],
-        ],
-        [
-          [92, 74],
-          [104, 84],
-          [110, 96],
-        ],
-        [
-          [44, 74],
-          [32, 84],
-          [28, 98],
-        ],
-        [
-          [46, 44],
-          [34, 34],
-          [32, 22],
-        ],
-      ]
-        .map((pts, i) =>
-          glow(
-            bolt(pts as [number, number][], 3, i + 2),
-            E.accent[2],
-            2,
-            E.accent[1],
-          ),
-        )
-        .join("") +
-      `<ellipse cx="58" cy="47" rx="8" ry="5" fill="#fff" opacity=".55" transform="rotate(-30 58 47)"/>` +
-      sparks(
-        [
-          [112, 62, 1.6],
-          [18, 56, 1.4],
-          [88, 112, 1.5],
-        ],
-        E.accent[2],
-      ),
+      `<circle cx="58" cy="40" r="6" fill="${E.accent[0]}" stroke="#1a1f33" stroke-width="1.4"/>` +
+      `<path d="M58 46 L56 58 M56 58 L50 66 M56 58 L62 64" stroke="#1a1f33" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M48 30 L52 24 M66 28 L64 22 M70 36 L76 34" stroke="${E.hot}" stroke-width="2" stroke-linecap="round"/>`,
   },
   "Practice Grid": {
     el: "electric",

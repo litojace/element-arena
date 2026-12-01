@@ -53,7 +53,7 @@ export {
 export { installGraphicsRenderer } from "./graphics-render";
 export { drawLeafStorm, plateFx } from "./skill-fx-nature";
 export { drawSiphon } from "./skill-fx-water";
-export { drawLiveWire } from "./skill-fx-electric";
+export { drawLiveWire, drawRodLine } from "./skill-fx-electric";
 export { drawSunlink } from "./skill-fx-light";
 export { drawPreview, previewShape } from "./skill-preview";
 export { prepareSurfaceTextures, surfaceBurst } from "./court-surface-fx";

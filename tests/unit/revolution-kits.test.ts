@@ -122,31 +122,6 @@ describe("Riptide Wave (Tidefin)", () => {
   });
 });
 
-describe("Ball Lightning (Voltkit)", () => {
-  it("flies through enemies, zapping them, and bursts at the end of its flight", () => {
-    const a = arena("voltkit");
-    const [me, them] = a.players;
-    place(me, 300, Y, 1200, Y);
-    place(them, 520, Y + 60);
-    const hp = them.hp;
-    a.cast(me, skill("voltkit", "ball-lightning"));
-    seconds(a, 0.6);
-    const zaps = a.events.filter(
-      (e) => e.kind === "beam" && e.abilityId === "ball-lightning",
-    ).length;
-    expect(zaps).toBeGreaterThanOrEqual(2);
-    expect(hp - them.hp).toBeGreaterThan(0);
-    // Still flying past it.
-    expect(a.projectiles.some((p) => p.ability.id === "ball-lightning")).toBe(
-      true,
-    );
-    seconds(a, 1.5);
-    expect(a.projectiles.some((p) => p.ability.id === "ball-lightning")).toBe(
-      false,
-    );
-  });
-});
-
 describe("Thunderstorm (Voltkit)", () => {
   it("strikes an enemy anywhere with every bolt, and a stealthed one never", () => {
     for (const stealthed of [false, true]) {

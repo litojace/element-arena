@@ -146,6 +146,7 @@ import {
   isRaider,
   raidBossName,
 } from "../../../packages/shared/src/raid";
+import { segmentClear } from "../../../packages/shared/src/raid-volley";
 import { arcadeWeek, ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
 import { stormTarget } from "./storm-twins-controls";
 import { raidTargets } from "./raid-targets";
@@ -9810,6 +9811,25 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             serverPlayer.cyclone.until - serverTime,
             reducedMotion,
           );
+      }
+      // Lightning Rod: the line from this fighter to each rod it planted
+      // (faint while out of reach or behind a wall, as on the server).
+      for (const z of state.zones) {
+        const rod = z.ability.rod;
+        if (!rod || z.owner !== p.id) continue;
+        const live =
+          Math.hypot(z.x - x, z.y - y) <= rod.reach &&
+          segmentClear({ x, y }, z);
+        kit.drawRodLine(
+          this,
+          x,
+          y - jump,
+          z.x,
+          z.y,
+          reducedMotion ? 0 : _time,
+          CHARACTERS[p.character].color,
+          live,
+        );
       }
       // Gill Siphon: the stream to the enemy it holds; Live Wire: the wire;
       // Sunlink: the ray of sun to the ally it heals.

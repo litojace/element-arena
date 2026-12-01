@@ -115,6 +115,14 @@ const UNREFRACTED: AbilityKind[] = [
 ];
 /** A rush hits whoever it touches within this gap (px) between the two bodies. */
 const RUSH_CONTACT = 10;
+/** How far `p` is from the segment `a`–`b` (px). */
+function segmentGap(a: Vec, b: Vec, p: Vec) {
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    len = dx * dx + dy * dy || 1,
+    t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len));
+  return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+}
 /** A pull leaves this gap (px) between the two bodies. */
 const PULL_GAP = 6;
 /**
@@ -251,6 +259,8 @@ export class Arena {
     number,
     { at: number; where: Map<string, { x: number; y: number }> }
   >();
+  /** Lightning Rod: when its line last hit each enemy, by rod. */
+  private rodHits = new Map<number, Map<string, number>>();
   /** Mountain Wake: when each "trampler>enemy" pair may trample again. */
   private trampled = new Map<string, number>();
   /** Riptide Wave: when each enemy a wave reached stops being carried (`zone:fighter`). */
@@ -2892,6 +2902,40 @@ export class Arena {
     }
     if (tick) seen.at = this.time;
   }
+  /**
+   * Lightning Rod: the line from its owner to the rod hits each enemy it
+   * crosses, at most every `rod.every` seconds, while the owner is in reach
+   * and no wall is in between.
+   */
+  private stepRod(zone: Zone) {
+    const a = zone.ability,
+      rod = a.rod!;
+    let hits = this.rodHits.get(zone.id);
+    if (!hits) this.rodHits.set(zone.id, (hits = new Map()));
+    if (zone.until <= this.time) {
+      this.rodHits.delete(zone.id);
+      return;
+    }
+    const owner = this.players.find((p) => p.id === zone.owner);
+    if (!owner || owner.hp <= 0 || owner.out) return;
+    if (
+      Math.hypot(zone.x - owner.x, zone.y - owner.y) > rod.reach ||
+      !this.lineClear(owner, zone)
+    )
+      return;
+    for (const e of this.enemiesOf(owner)) {
+      if (e.hp <= 0 || e.out) continue;
+      if ((hits.get(e.id) ?? -Infinity) + rod.every > this.time + 1e-9)
+        continue;
+      if (
+        segmentGap(owner, zone, e) >= rod.width + this.hitRadius(e) ||
+        !this.lineClear(owner, e)
+      )
+        continue;
+      hits.set(e.id, this.time);
+      this.damage(e, a.damage, owner.id, a);
+    }
+  }
   /** Mountain Wake: enemies a walking mountain walks into are trampled. */
   private stepGiants() {
     for (const p of this.players) {
@@ -4031,6 +4075,10 @@ export class Arena {
               trigger + this.hitRadius(e),
         );
         if (stepped) this.bloomSeed(zone, seedStage(zone, this.time));
+        continue;
+      }
+      if (zone.ability.rod) {
+        this.stepRod(zone);
         continue;
       }
       if (zone.ability.follow) {

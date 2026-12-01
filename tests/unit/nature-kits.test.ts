@@ -43,7 +43,8 @@ const Y = 150;
 
 describe("Pangrove's armour plates", () => {
   const hit: Ability = {
-    ...skill("voltkit", "ball-lightning"),
+    ...skill("voltkit", "static-lance"),
+    status: undefined,
     explosion: 0,
     knockback: 0,
   };
@@ -171,7 +172,7 @@ describe("Tunnel", () => {
     dig(a, me);
     expect(a.burrowed(me)).toBe(true);
     const hp = me.hp;
-    a.damage(me, 30, "them", skill("voltkit", "ball-lightning"));
+    a.damage(me, 30, "them", skill("voltkit", "static-lance"));
     a.status(me, "stun", 1, "them");
     expect(me.hp).toBe(hp);
     expect(a.has(me, "stun")).toBe(false);

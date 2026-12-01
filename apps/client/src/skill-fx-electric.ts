@@ -110,79 +110,6 @@ export function electricProjectile(g: G, pr: Projectile, now: number): boolean {
     );
     return true;
   }
-  if (a.id === "ball-lightning") {
-    const bob = Math.sin(now / 140 + pr.id) * 3,
-      oy = y - 10 + bob,
-      seed = pr.id * 17 + Math.floor(now / 55);
-    // Shadow and light on the floor below a hovering orb.
-    fx.solid.fillStyle(0x000000, 0.22).fillEllipse(x, y + 20, r * 2.2, r * 0.8);
-    fx.glow(x, y + 20, r * 3.4, c, 0.35, true);
-    fx.glow(x, oy, r * 3.2, c, 0.32);
-    // Plasma body: a solid, shaded sphere so it reads on any floor.
-    fx.solid.fillStyle(0x2a1d52, 0.45).fillCircle(x, oy, r * 1.08);
-    fx.solid.fillStyle(c, 0.85).fillCircle(x, oy, r);
-    fx.solid
-      .fillStyle(PALE, 0.9)
-      .fillCircle(x - r * 0.12, oy - r * 0.12, r * 0.62);
-    fx.solid
-      .fillStyle(WHITE, 1)
-      .fillCircle(x - r * 0.18, oy - r * 0.18, r * 0.3);
-    fx.g
-      .lineStyle(2, BLUE, 0.6)
-      .strokeCircle(x, oy, r * (1 + Math.sin(now / 60) * 0.06));
-    // Plasma surface: arcs leap from the core to the edge and beyond.
-    for (let i = 0; i < 4; i++) {
-      const ang = hash(seed + i * 3) * TAU,
-        reach = r * (1.05 + hash(seed - i) * 0.9);
-      fx.bolt(x, oy, x + Math.cos(ang) * reach, oy + Math.sin(ang) * reach, c, {
-        width: 1.6,
-        jag: 0.4,
-        depth: 3,
-        seed: seed + i * 7,
-      });
-    }
-    // Every so often an arc grounds itself, scattering sparks on the floor.
-    if (hash(Math.floor(now / 220) + pr.id) > 0.55) {
-      const gx = x + (hash(seed) - 0.5) * r * 3,
-        gy = y + 22 + hash(seed + 1) * 10;
-      fx.bolt(x, oy + r * 0.6, gx, gy, c, {
-        width: 1.4,
-        jag: 0.35,
-        depth: 3,
-        seed,
-      });
-      fx.trail(`g${pr.id}${Math.floor(now / 220)}`, 1, () =>
-        fx.burst({
-          x: gx,
-          y: gy,
-          count: 5,
-          kind: "spark",
-          color: [c, WHITE],
-          speed: [40, 140],
-          up: [60, 200],
-          life: [0.2, 0.4],
-          size: [1, 1.5],
-          grav: 900,
-        }),
-      );
-    }
-    fx.trail(`p${pr.id}`, 0.04, () =>
-      fx.burst({
-        x,
-        y,
-        z: 10 - bob,
-        count: 1,
-        kind: "mote",
-        color: [c, BLUE],
-        speed: [10, 40],
-        up: [10, 40],
-        life: [0.3, 0.6],
-        size: [1, 2],
-        drag: 2,
-      }),
-    );
-    return true;
-  }
   return false;
 }
 
@@ -293,63 +220,111 @@ export function stormGrid(g: G, z: Zone, progress: number, now: number) {
   });
 }
 
-// ───────────── Ball Lightning burst, casts and hits ─────────────
-export function ballLightningImpact(
-  scene: Phaser.Scene,
-  a: Ability,
-  x: number,
-  y: number,
-  color: number,
-  shot: (ms: number, draw: (k: number) => void) => void,
-) {
-  const fx = fxFor(scene),
-    blast = a.explosion ?? 100;
-  fx.burst({
-    x,
-    y,
-    z: 12,
-    count: 44,
-    kind: "spark",
-    color: [color, WHITE, PALE],
-    speed: [180, 520],
-    up: [80, 360],
-    life: [0.35, 0.8],
-    size: [1.2, 2],
-    grav: 1000,
-    drag: 1.8,
-  });
-  fx.decal({ kind: "scorch", x, y, r: blast * 0.55, color, life: 4 });
-  fx.shake(130, 0.0035);
-  shot(fx.reduced ? 200 : 480, (k) => {
-    fx.glow(x, y - 10, blast * 1.2, PALE, 0.8 * Math.max(0, 1 - k / 0.16));
-    fx.glow(x, y - 10, blast, color, 0.55 * (1 - k));
-    fx.glow(x, y, blast * 1.1, color, 0.5 * (1 - k), true);
-    fx.shockwave(x, y, blast * ease(Math.min(1, k * 2)), k, color, 10);
-    const seed = Math.floor((k * 480) / 40);
-    for (let i = 0; i < 7; i++) {
-      const ang = (i * TAU) / 7 + hash(i) * 0.6;
-      fx.bolt(
-        x,
-        y - 10,
-        x + Math.cos(ang) * blast,
-        y + Math.sin(ang) * blast * 0.82,
-        color,
-        {
-          width: 2 * (1 - k) + 0.6,
-          jag: 0.3,
-          branches: 1,
-          seed: seed * 7 + i,
-          alpha: 1 - k,
-        },
-      );
-    }
-  });
-}
-
 /**
  * Static Glide: the takeoff pop (a crackling ring out to pop.radius, which is
  * how far it shoves) and sparks shaken off the glider membranes.
  */
+/**
+ * Lightning Rod: a dark iron rod in a scorched ring, its tip glowing and
+ * spitting the odd spark. The line to Voltkit is drawn with Voltkit
+ * (drawRodLine, main.ts), from where Voltkit is drawn.
+ */
+function lightningRod(g: G, z: Zone, progress: number, now: number) {
+  const fx = fxFor(g.scene),
+    x = z.x,
+    y = z.y,
+    rise = Math.min(1, progress * 12),
+    fade = progress > 0.9 ? (1 - progress) / 0.1 : 1,
+    tall = 46 * rise,
+    tip = y - tall;
+  fx.trail(`rod${z.id}`, 999, () => {
+    fx.decal({ kind: "scorch", x, y, r: 26, color: BLUE, life: 3.5 });
+    fx.burst({
+      x,
+      y: tip,
+      z: 10,
+      count: 8,
+      kind: "spark",
+      color: [WHITE, BLUE, PALE],
+      speed: [60, 180],
+      up: [80, 200],
+      life: [0.25, 0.5],
+      size: [0.9, 1.5],
+      grav: 1000,
+      bounce: 0.3,
+    });
+  });
+  fx.solid.fillStyle(0x000000, 0.25).fillEllipse(x + 3, y + 3, 26, 9);
+  fx.solid.lineStyle(7, 0x1a1f33, fade).lineBetween(x, y, x, tip);
+  fx.solid.lineStyle(3, 0x8d99b8, fade).lineBetween(x - 1, y - 2, x - 1, tip);
+  fx.solid.lineStyle(3, 0x1a1f33, fade).strokeEllipse(x, tip + 10, 14, 6);
+  fx.glow(x, tip, 16, PALE, 0.7 * fade);
+  fx.solid.fillStyle(WHITE, fade).fillCircle(x, tip, 3.5);
+  if (Math.sin(now / 90 + z.id) > 0.92)
+    fx.bolt(x, tip, x + (hashOf(z.id, now) - 0.5) * 30, tip - 12, BLUE, {
+      width: 1.2,
+      jag: 0.4,
+      branches: 0,
+      alpha: 0.8 * fade,
+    });
+}
+const hashOf = (id: number, now: number) =>
+  (((Math.sin(id * 12.9898 + Math.floor(now / 90) * 78.233) * 43758.5453) % 1) +
+    1) %
+  1;
+
+/**
+ * Lightning Rod's line, from Voltkit (where it is drawn) to the rod's tip.
+ * Live, a forked bolt crackles along it; out of reach or behind a wall it is
+ * a faint dotted thread, so the player sees why it isn't hitting.
+ */
+export function drawRodLine(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  tx: number,
+  ty: number,
+  now: number,
+  color: number,
+  live: boolean,
+) {
+  const fx = fxFor(scene),
+    sx = x,
+    sy = y - 26,
+    ex = tx,
+    ey = ty - 46;
+  if (!live) {
+    const n = Math.max(2, Math.floor(Math.hypot(ex - sx, ey - sy) / 18));
+    for (let i = 0; i < n; i += 2)
+      fx.solid
+        .lineStyle(2, color, 0.35)
+        .lineBetween(
+          sx + ((ex - sx) * i) / n,
+          sy + ((ey - sy) * i) / n,
+          sx + ((ex - sx) * (i + 1)) / n,
+          sy + ((ey - sy) * (i + 1)) / n,
+        );
+    return;
+  }
+  const seed = Math.floor(now / 60);
+  fx.solid.lineStyle(6, 0x0d1430, 0.4).lineBetween(sx, sy, ex, ey);
+  fx.bolt(sx, sy, ex, ey, color, {
+    width: 3,
+    jag: 0.25,
+    branches: 1,
+    seed,
+    alpha: 0.95,
+  });
+  fx.bolt(sx, sy, ex, ey, WHITE, {
+    width: 1.3,
+    jag: 0.2,
+    branches: 0,
+    seed: seed + 3,
+    alpha: 0.9,
+  });
+  fx.glow(sx, sy, 12, PALE, 0.45);
+}
+
 function staticGlide(
   scene: Phaser.Scene,
   a: Ability,
@@ -1175,11 +1150,11 @@ export const electricKit: FxKit = {
   projectile: {
     "spark-dart": (g, pr, now) => void electricProjectile(g, pr, now),
     "static-lance": (g, pr, now) => void electricProjectile(g, pr, now),
-    "ball-lightning": (g, pr, now) => void electricProjectile(g, pr, now),
     "magnet-lash": magnetLash,
   },
   zone: {
     "practice-grid": stormGrid,
+    "lightning-rod": lightningRod,
     "spark-trail": sparkTrail,
     electromagnet,
   },
@@ -1191,7 +1166,7 @@ export const electricKit: FxKit = {
   cast: {
     "spark-dart": electricCast,
     "static-lance": electricCast,
-    "ball-lightning": electricCast,
+    "lightning-rod": electricCast,
     "static-glide": staticGlide,
     "coil-swipe": coilSwipe,
     "static-clamp": staticClamp,
@@ -1199,7 +1174,6 @@ export const electricKit: FxKit = {
     "live-wire": electricCast,
   },
   impact: {
-    "ball-lightning": ballLightningImpact,
     "spark-dart": fizzle,
     "static-lance": fizzle,
     "magnet-lash": magnetLashImpact,

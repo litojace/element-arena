@@ -20,8 +20,9 @@ it("gives every rite its skill's own icon and an effect badge", () => {
     expect(html).toContain("rite-badge");
   }
   // Majors that change how a move works read as a new move or effect.
-  const thunder = RITES.find((r) => r.name === "Thunderhead")!;
-  expect(riteEffect(thunder)).toBe("transform");
+  expect(riteEffect(RITES.find((r) => r.name === "High Voltage")!)).toBe(
+    "damage",
+  );
   const mindLock = RITES.find((r) => r.name === "Mind Lock")!;
   expect(riteEffect(mindLock)).toBe("status");
   // A lantern that shoots twice as often reads as more shots.
