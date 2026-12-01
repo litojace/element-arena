@@ -267,6 +267,41 @@ test("Lock in works on the fighter you came with from the Lobby", async ({
   expect(errors).toEqual([]);
 });
 
+// Owner, 1 Dec 2026: players picked a fighter on the Lobby, came into a
+// room, pressed Ready at once and played Voltkit. The room keeps the Lobby's
+// fighter in every mode: on the seat, on the picker's card, and for Ready.
+for (const kind of ["duel", "teams", "ffa", "raid"] as const)
+  test(`the ${kind} room keeps the Lobby's fighter for Ready`, async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem("arena-featured-fighter", "pangrove"),
+    );
+    const errors = await openHub(page);
+    await enterRoom(page, kind);
+    const picker = page.locator(".room-screen .roster-room");
+    // A few snapshots, as the server sends them while you settle in.
+    for (let i = 0; i < 3; i++)
+      await page.evaluate(() => (window as any).__push());
+    await expect(
+      picker.locator('[data-roster-card="pangrove"]'),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      page.locator(".room-seats [data-me] .room-seat-fighter"),
+    ).toContainText("Pangrove");
+    await page.click("#ready");
+    await expect(page.locator("#ready")).toContainText("Cancel ready");
+    const me = await page.evaluate(
+      () =>
+        (window as any).__snap.players.find((p: any) => p.id === "me")
+          .character,
+    );
+    expect(me).toBe("pangrove");
+    expect(await events(page, "browse")).not.toContain("voltkit");
+    expect(await events(page, "select")).not.toContain("voltkit");
+    expect(errors).toEqual([]);
+  });
+
 test("a free-for-all room's open seats invite friends", async ({ page }) => {
   const errors = await openHub(page);
   await enterRoom(page, "ffa");

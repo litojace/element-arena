@@ -197,7 +197,7 @@ import { OPEN_BETA } from "./open-beta";
 import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
 import type { RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
-import { LobbySelection } from "./lobby-selection";
+import { LobbySelection, shownPick } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import type { FighterVisual } from "./animation/pipeline";
 import { rigAssets, skinSuffix } from "./animation/assets";
@@ -5690,7 +5690,10 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
     else renderBattle();
     return;
   }
-  selected = lobbySelection.reconcile(me.character, state.phase === "lobby");
+  selected = lobbySelection.reconcile(
+    shownPick(state, me, selected),
+    state.phase === "lobby",
+  );
   if (state.phase === "lobby") syncFlair(me);
   seq = Math.max(seq, me.ack);
   pending = pending.filter((i) => i.seq > me.ack);
