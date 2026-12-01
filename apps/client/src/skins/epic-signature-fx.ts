@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { groundHalfRing } from "./ground-arc";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -93,15 +94,10 @@ const poly = (cx: number, cy: number, r: number, n: number, rot: number, squash 
 /** A curve sampled from a function of u in [0, 1]. */
 const curve = (n: number, fn: (u: number) => { x: number; y: number }) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
 /** A flat ring on the ground plane round (x, y): its far half behind the
- * fighter, its near half in front. */
+ * fighter, its near half in front, closed up at the sides (ground-arc.ts). */
 const flatRing = (f: Frame, x: number, y: number, rx: number, ry: number, c: number, a: number, lw: number, segs = 10) => {
-  for (const front of [false, true]) {
-    const pts = curve(segs, (u) => {
-      const ang = (front ? 0 : Math.PI) + u * Math.PI;
-      return { x: x + Math.cos(ang) * rx, y: y + Math.sin(ang) * ry };
-    });
-    on(f, front).lineStyle(lw, c, a).strokePoints(pts);
-  }
+  for (const front of [false, true])
+    on(f, front).lineStyle(lw, c, a).strokePoints(groundHalfRing(x, y, rx, ry, front, segs));
 };
 /** A ground ellipse centred on the feet, wholly behind the fighter. */
 const groundEllipse = (f: Frame, w: number, c: number, a: number, lw = 1.4, x = f.x) =>
@@ -2001,6 +1997,14 @@ const markPts = (x: number, y: number, r: number, n: number, inner: number, rot:
  * a function of time only. "rim" (while the motif is out): 6 calls;
  * compact: 10; full: at most 25.
  */
+/**
+ * How long one turn round the Legendary aura's rim takes (ms): the comets,
+ * and the collection's marks. The owner found them a little slow (1 Dec
+ * 2026: 2.2 s and 9 s before).
+ */
+export const LEGEND_COMET_MS = 1800;
+export const LEGEND_MARKS_MS = 6000;
+
 function legendaryAura(f: Frame, collection: string, mode: "rim" | "compact" | "full") {
   const full = mode === "full";
   const { s, t } = f;
@@ -2017,8 +2021,9 @@ function legendaryAura(f: Frame, collection: string, mode: "rim" | "compact" | "
   const heads: { x: number; y: number; front: boolean }[] = [];
   f.under.lineStyle(2 * s, f.c, 0.7);
   for (let i = 0; i < comets; i++) {
-    const a = (t / 2200) * TAU + i * Math.PI;
-    f.under.strokePoints(curve(6, (u) => {
+    const a = (t / LEGEND_COMET_MS) * TAU + i * Math.PI;
+    // Round enough to follow the rim's bend at the sides (one call still).
+    f.under.strokePoints(curve(16, (u) => {
       const b = a - 0.9 * (1 - u);
       return { x: f.x + Math.cos(b) * rx, y: f.ground + Math.sin(b) * ry };
     }));
@@ -2029,7 +2034,7 @@ function legendaryAura(f: Frame, collection: string, mode: "rim" | "compact" | "
   // The collection's marks, turning slowly on the rim.
   const mark = AURA_MARKS[collection] ?? AURA_MARKS["nova-vanguard"];
   const colors = mark.colors ?? [f.c];
-  const rot = (t / 9000) * TAU;
+  const rot = (t / LEGEND_MARKS_MS) * TAU;
   colors.forEach((c, ci) => {
     f.under.fillStyle(c, 0.95);
     for (let i = ci; i < 4; i += colors.length) {
