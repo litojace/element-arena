@@ -20,6 +20,7 @@ import {
   LOOK_ITEMS,
   LOOK_ITEM_BY_ID,
   MISSION_COINS,
+  BOUNTY,
   MYTHIC_SHARDS,
   MYTHIC_TRIAL_WINS,
   RARITY_NAMES,
@@ -63,6 +64,7 @@ import { creatureSvg, type SkinLook } from "../creature-design";
 import { colourPreview, hasColourPalette } from "../colour-preview";
 import { previewViewBox } from "../shop-preview-layout";
 import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
+import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
 import { stageLight } from "../stage-light";
 import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
@@ -1151,7 +1153,7 @@ function mythicBody(view: FitView, d: FitData) {
   );
   const intro = e.mythicTesting
     ? '<p class="ui-note">Testing: every Mythical and Awakening stage is open.</p>'
-    : `<p class="ui-note">${shardsHow(e)} Wear it to awaken it: Stage II at ${AWAKENING.stage2Wins} wins, Stage III at ${AWAKENING.stage3Wins} wins and a raid clear.</p>`;
+    : shardsIntro(e);
   return `${intro}${collectionReward("void", view, d)}${filters(view, skins.length, false, "Mythical")}${
     skins.length
       ? grid(skins.map((s) => mythicTile(s.id, view, d)).join(""))
@@ -1193,11 +1195,9 @@ function mythicPick(view: FitView, d: FitData) {
     (s) => s.rarity === "mythical" && e.owned.includes(s.id),
   ).length;
   const all = CHAMPION_SKINS.filter((s) => s.rarity === "mythical").length;
-  const intro = `<p class="ui-note">${
-    e.mythicTesting
-      ? "Testing: every Mythical and Awakening stage is open."
-      : `One Mythical per fighter · ${have}/${all} yours. ${MYTHIC_SHARDS.need} of its fighter's Void Shards unlock one: raids give the most.`
-  }</p>`;
+  const intro = e.mythicTesting
+    ? '<p class="ui-note">Testing: every Mythical and Awakening stage is open.</p>'
+    : shardsIntro(e, `${have}/${all} yours`);
   const m = mythicOf(view.champion);
   if (!m)
     return `${intro}${row}${emptyState(
@@ -1240,27 +1240,62 @@ function mythicStages(id: string, e: Economy) {
     shardLocked(id, e)
       ? bar(shards, MYTHIC_SHARDS.need, {
           label: `Void Shards: ${shards} of ${MYTHIC_SHARDS.need}`,
-        }) + shardsTodayNote(e)
+        })
       : ""
   }</div>`;
 }
 /**
- * How a fighter collects Void Shards, and what today's caps leave
- * (MYTHIC_SHARDS): raids first, then the Spire and matches.
+ * Mythic Hall's one line (owner, 1 Dec: the paragraph was too much to
+ * read): what unlocks a Mythical, and How to earn, which opens the details
+ * (shardsGuide, in a dialog: fitting-room.ts).
  */
-function shardsHow(e: Economy) {
-  const t = e.shardsToday;
-  const today = t
-    ? ` Today ${t.raid}/${MYTHIC_SHARDS.raidPerDay} from raids, ${t.pvp}/${MYTHIC_SHARDS.pvpPerDay} from matches.`
-    : "";
-  return `Each fighter's Mythical unlocks with ${MYTHIC_SHARDS.need} Void Shards, collected by playing that fighter: raid clears ${MYTHIC_SHARDS.raid[0]}–${MYTHIC_SHARDS.raid[2]} by the boss's stars (+${MYTHIC_SHARDS.party} in a party), new Spire floors ${MYTHIC_SHARDS.spireFloor} (a boss floor ${MYTHIC_SHARDS.spireBoss}), matches against players ${MYTHIC_SHARDS.pvpWin} a win and ${MYTHIC_SHARDS.pvpLoss} a loss.${today}`;
+function shardsIntro(e: Economy, owned?: string) {
+  const mine = CHAMPION_SKINS.filter(
+    (s) => s.rarity === "mythical" && e.owned.includes(s.id),
+  ).length;
+  const all = CHAMPION_SKINS.filter((s) => s.rarity === "mythical").length;
+  return `<div class="fit-shards-intro"><p class="ui-note">${shardPrice(MYTHIC_SHARDS.need)} of a fighter's Void Shards unlock its Mythical · ${esc(owned ?? `${mine}/${all} yours`)}</p>${button("How to earn", { icon: "help", size: "s", attrs: { "data-fit-shards-help": true } })}</div>`;
 }
-/** Today's shards under each cap, under a locked Mythical's bar. */
-function shardsTodayNote(e: Economy) {
+/**
+ * How a fighter collects Void Shards (MYTHIC_SHARDS, GOLDEN_HOUR, BOUNTY,
+ * MASTERY_REWARDS) and today's caps: the lines of the How to earn dialog.
+ */
+export function shardsGuide(e: Economy) {
+  const [a, , c] = MYTHIC_SHARDS.raid;
   const t = e.shardsToday;
-  return t
-    ? `<small class="ui-note">Today: ${t.raid}/${MYTHIC_SHARDS.raidPerDay} from raids · ${t.pvp}/${MYTHIC_SHARDS.pvpPerDay} from matches${e.goldenHour ? ` · Golden Hour ${t.golden ?? 0}/${GOLDEN_HOUR.shardsPerDay} more` : ""} · new Spire floors any time</small>`
-    : "";
+  return {
+    lines: [
+      [
+        "Raid clear (by the boss's stars)",
+        `${a}–${c}, +${MYTHIC_SHARDS.party} in a party`,
+      ],
+      ["Raid lost after a minute", `${MYTHIC_SHARDS.raidTry}`],
+      [
+        "New Spire floor",
+        `${MYTHIC_SHARDS.spireFloor}, a boss floor ${MYTHIC_SHARDS.spireBoss}`,
+      ],
+      [
+        "Match against players",
+        `${MYTHIC_SHARDS.pvpWin} a win, ${MYTHIC_SHARDS.pvpLoss} a loss`,
+      ],
+      [
+        "Golden Hour (Fri–Sun, 6–9 PM PT)",
+        `Matches pay ${GOLDEN_HOUR.shards}×`,
+      ],
+      ["Ending a streak's bounty", `Up to ${BOUNTY.shardsMax}`],
+      [
+        "Mastery Silver, Gold, Crystal",
+        `${MASTERY_REWARDS.Silver.shards}, ${MASTERY_REWARDS.Gold.shards}, ${MASTERY_REWARDS.Crystal.shards}`,
+      ],
+    ] as [string, string][],
+    total: [
+      "Today",
+      t
+        ? `Raids ${t.raid}/${MYTHIC_SHARDS.raidPerDay} · matches ${t.pvp}/${MYTHIC_SHARDS.pvpPerDay}`
+        : `Raids up to ${MYTHIC_SHARDS.raidPerDay} · matches up to ${MYTHIC_SHARDS.pvpPerDay}`,
+    ] as [string, string],
+    note: `Shards belong to the fighter you play. Wear its Mythical to awaken it: Stage II at ${AWAKENING.stage2Wins} wins, Stage III at ${AWAKENING.stage3Wins} wins and a raid clear.`,
+  };
 }
 function mythicTile(id: string, view: FitView, d: FitData) {
   const e = d.economy!;

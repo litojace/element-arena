@@ -25,6 +25,7 @@ import {
   ownedFor,
   pendingChanges,
   purchase,
+  shardsGuide,
   rarityOf,
   reachedStage,
   stageOutfit,
@@ -172,6 +173,7 @@ const FOCUS_KEYS = [
   "data-fit-save",
   "data-fit-sort",
   "data-fit-revert",
+  "data-fit-shards-help",
 ];
 
 export function openFittingRoom(
@@ -693,7 +695,31 @@ export function openFittingRoom(
       });
     } else if (d.fitSave !== undefined) return void work(t, save);
     else if (d.fitMissions !== undefined) return hooks.missions();
-    else if (d.fitPlayAs) {
+    else if (d.fitShardsHelp !== undefined) {
+      // How to earn Void Shards (shardsGuide): a dialog, so Mythic Hall
+      // keeps one line (owner, 1 Dec). Its action: play the fighter shown.
+      const e = data().economy;
+      if (!e) return;
+      const g = shardsGuide(e),
+        c = view.champion;
+      void askConfirm({
+        kicker: "Void Shards",
+        title: "How to earn them",
+        lines: g.lines,
+        total: g.total,
+        extra: `<p class="ui-note">${g.note}</p>`,
+        cancel: "Close",
+        confirm: `Play as ${CHARACTERS[c].name}`,
+        confirmIcon: "enter",
+      }).then((yes) => {
+        if (!yes || closed) return;
+        hooks.playAs(c);
+        hooks.notify(
+          `You play as ${CHARACTERS[c].name}. Raids, the Spire and matches with them collect their Void Shards.`,
+        );
+      });
+      return;
+    } else if (d.fitPlayAs) {
       const c = d.fitPlayAs as CharacterId;
       hooks.playAs(c);
       hooks.notify(

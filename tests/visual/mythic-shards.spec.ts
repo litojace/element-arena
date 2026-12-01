@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openLobby, settle, snap } from "./helpers";
+import { box, openLobby, settle, snap } from "./helpers";
 import { shopServer } from "./shop-server";
 
 /*
@@ -30,6 +30,26 @@ for (const size of [
       await page.locator(`[data-ui-item="${skin}"]`).first().click();
       await settle(page);
     };
+    // One line and How to earn, not a paragraph (owner, 1 Dec).
+    const intro = page.locator(".fit-shards-intro");
+    await expect(intro).toBeVisible();
+    expect((await box(page, ".fit-shards-intro .ui-note")).height).toBeLessThan(
+      60,
+    );
+    const how = page.locator("[data-fit-shards-help]");
+    expect(
+      (await box(page, "[data-fit-shards-help]")).height,
+    ).toBeGreaterThanOrEqual(44);
+    await how.click();
+    const guide = page.locator("[data-ui-confirm]");
+    await expect(guide).toContainText("How to earn them");
+    await expect(guide).toContainText("Raid clear");
+    await expect(guide).toContainText("Golden Hour");
+    await expect(guide).toContainText("Raids 18/50");
+    await settle(page);
+    await snap(page, info, `mythic-shards-guide-${size.name}`);
+    await guide.locator("[data-ui-cancel]").click();
+    await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
     // On the way: its shards, and Play as, not Unlock or a coin price.
     await choose("cindrake", "cindrake-sunforged");
     const body = page.locator("[data-fit-region=body]");
