@@ -606,8 +606,15 @@ test("with frames a second apart a Go walk still ends at its place", async ({
     .toBeGreaterThan(12);
   const { still, last, trail } = await settled(page, server);
   const off = Math.hypot(last.x - p.x, last.y - p.y);
-  expect(still, trail.join(" ")).toBe(true);
-  expect(off, trail.join(" ")).toBeLessThan(60);
+  // Before the fix the walk never stood still (the swing). Where it stops:
+  // no finer than one frame's walk at the longest frame, as the test above
+  // has it (CI's starved renderer ended 61 and 161 px off, 1 Dec, #794;
+  // 20-33 px here).
+  const longest = await page.evaluate(() => (window as any).__walkFrame);
+  const bound = Math.max(60, (PLAZA.speed * longest) / 1000 + 8);
+  const said = `${Math.round(off)} px off, longest frame ${Math.round(longest)} ms, bound ${Math.round(bound)} px: ${trail.join(" ")}`;
+  expect(still, said).toBe(true);
+  expect(off, said).toBeLessThan(bound);
   await page.evaluate(() => ((window as any).__slowFrames = false));
   expect(errors).toEqual([]);
 });
