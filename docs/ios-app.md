@@ -207,6 +207,26 @@ iOS 26 SDK) and Node 22.
    - swiping up from the bottom during a match needs a second swipe to go
      Home, and there is no Split View or Slide Over window from the dock.
 
+## Xcode Cloud
+
+Xcode Cloud builds the app on Apple's Macs on each push to `main` (the
+"App | Default | Build - iOS" check on GitHub). It only clones the repo, so
+`apps/client/ios/App/ci_scripts/ci_post_clone.sh` does what steps 1 and 3
+above do on a Mac: installs Node 22, runs `npm ci` and `npm run ios:build`.
+Until it existed (1 Dec 2026), every build stopped at "Could not resolve
+package dependencies": `CapApp-SPM/Package.swift` points at the Capacitor
+packages in `node_modules`.
+
+The settings from step 2 go in App Store Connect instead of a file: the app
+→ **Xcode Cloud** → **Manage Workflows** → the workflow → **Environment** →
+**Environment Variables**: `VITE_SERVER_URL`, `VITE_SITE_URL`,
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (tick **Secret**) and
+`VITE_APPLE_SIGN_IN` = `on`. Without them the build stops at
+`scripts/check-native-env.mjs`, which names what is missing.
+
+The script must stay executable in git (`git ls-files -s` shows `100755`):
+Xcode Cloud skips a script it can't run.
+
 ## TestFlight and the App Store
 
 1. In [App Store Connect](https://appstoreconnect.apple.com/), create the
