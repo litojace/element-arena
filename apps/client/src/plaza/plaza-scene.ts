@@ -125,7 +125,8 @@ import {
   photoDay,
   pictureName,
 } from "./plaza-album";
-import { bakeSprite } from "./plaza-sprite";
+import { bakeSprite, bakeView } from "./plaza-sprite";
+import { stepPlazaView } from "./plaza-view";
 import "./plaza.css";
 import { iconButton } from "../ui/components";
 import { fadeIn } from "../ui/motion";
@@ -1305,9 +1306,36 @@ export function openPlaza(options) {
         (sprite) => (im.sprite = sprite),
         () => {},
       );
+      // The back and side views, painted the first time someone shows them
+      // (plaza-view.ts): most fighters on screen stand facing the camera.
+      im.views = new Map();
+      im.look = [character, skin, colour];
       art.set(key, im);
     }
     return im;
+  };
+  // Views started painting this frame: each is an SVG drawn into a bitmap
+  // (bakeView), so a crowd turning at once spreads that over a few frames.
+  let viewPaints = 0;
+  /** What to draw for a body this frame: its view's sprite, or the front
+   *  until that one is painted (also when the view can't be painted). */
+  const spriteOf = (b) => {
+    const im = b.img;
+    if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
+    let v = im.views.get(b.view);
+    if (!v) {
+      if (viewPaints >= 1) return im.sprite;
+      viewPaints++;
+      v = { sprite: null };
+      im.views.set(b.view, v);
+      const [character, skin, colour] = im.look,
+        view = b.view;
+      bakeView((flat) => options.art(character, skin, flat, colour, view)).then(
+        (sprite) => (v.sprite = sprite),
+        () => {},
+      );
+    }
+    return v.sprite ?? im.sprite;
   };
   const decorate = (b) =>
     Object.assign(b, {
@@ -4525,7 +4553,7 @@ export function openPlaza(options) {
         g.stroke();
       }
     }
-    const sp = im?.sprite;
+    const sp = spriteOf(b);
     if (!sp) return;
     const { bob, rot, sq } = bodyPose(b, time);
     b.bob = bob;
@@ -5113,7 +5141,7 @@ export function openPlaza(options) {
     });
     g.globalCompositeOperation = "source-over";
     for (const b of [...stars].sort((a, c) => a.y - c.y)) {
-      const sp = b.img?.sprite;
+      const sp = spriteOf(b);
       if (!sp) continue;
       const { bob, rot, sq } = bodyPose(b, time);
       g.globalAlpha = 0.6 * n;
@@ -6223,10 +6251,14 @@ export function openPlaza(options) {
         if (b.dash && Math.random() < 0.8)
           b.trail.push({ x: px, y: py, z: b.z, t: 0 });
       }
+      viewPaints = 0;
       for (const b of BODIES()) {
         if (b.emoteT > 0) b.emoteT -= dt;
         if (b.dance > 0) b.dance -= dt;
         if (b.pairT > 0) b.pairT -= dt;
+        // Face, back or side by how they move; a high five, a hug and a
+        // dance keep the front their animation was made for.
+        b.view = stepPlazaView(b, dt, b.pairT > 0 || b.dance > 0);
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
       }
