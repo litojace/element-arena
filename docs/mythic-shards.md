@@ -137,12 +137,34 @@ thắng liên tiếp có cái để khoe, người khác có lý do để "săn"
 - **Chưa làm:** hiện ngọn lửa trên tên trong trận. Việc này đụng tới HUD trận
   (phải giữ trận mượt trên máy yếu), nên để PR sau.
 
-## 8. Bước tiếp theo đã đề xuất (chưa làm)
+## 8. Thưởng Thông thạo tướng (Mastery)
 
-1. **Thưởng Thông thạo tướng:** đang làm (mục 9).
-2. **Phần thưởng mùa rank mỗi tháng:** khung hoặc huy hiệu theo bậc cao nhất đạt
-   được trong tháng (rank road chỉ trả xu một lần, nên leo lại mỗi tháng không
-   được gì).
-3. **Độ thông thạo tướng (Mastery):** cấp theo từng tướng từ PvP, có huy hiệu
-   và thêm mảnh.
-4. Rương PvP theo tuần, thưởng trận thắng đầu trong ngày, đồ PvP theo mùa.
+Chủ game duyệt đề xuất ngày 1/12. Huy hiệu Thông thạo đã có từ trước (Bronze
+5 trận với một tướng, Silver 15, Gold 30, Crystal 60), nhưng chưa có thưởng.
+Giờ mỗi bậc **trả một lần cho mỗi tướng**, ngay khi trận đạt bậc được ghi lại
+(trigger trên `arena_match_players`):
+
+| Bậc     | Thưởng                                                      |
+| ------- | ----------------------------------------------------------- |
+| Bronze  | 50 xu                                                       |
+| Silver  | 100 xu + 10 Void Shards của tướng đó                        |
+| Gold    | 150 xu + 20 Void Shards                                     |
+| Crystal | 250 xu + 30 Void Shards + danh hiệu "‹Tướng› Master" (Epic) |
+
+- Shared: `MASTERY_REWARDS` trong `packages/shared/src/accounts.ts`.
+  Migration: `20261202093000_mastery_rewards.sql`. Danh hiệu ở bậc Epic, vì
+  thời gian chơi kiếm được, không cần kỹ năng (`title-tier.ts`).
+- **Trận đã chơi được trả bù:** ngày 1/12 có 8 người chơi với 24 tướng đạt
+  Bronze và 9 tướng đạt Silver, tổng khoảng 2.100 xu và 90 mảnh.
+- Ô Mastery trên màn kết quả trận ghi bậc tiếp theo trả gì ("Silver at 15:
+  100 coins"), và trận vừa đạt bậc thì ghi "+50 coins".
+- Mọi trận đều tính, kể cả trận với bot (như huy hiệu trước giờ). Thưởng chỉ
+  một lần cho mỗi tướng, nên đánh bot cũng không cày được mãi.
+
+## 9. Bước tiếp theo đã đề xuất (chưa làm)
+
+1. **Phần thưởng mùa rank mỗi tháng:** khung hoặc huy hiệu theo bậc cao nhất đạt
+   được trong tháng.
+2. **Ngọn lửa chuỗi thắng trên tên trong trận** (đụng tới HUD trận).
+3. Đối thủ truyền kiếp, vinh danh sau trận, pha hay nhất ngày trên màn LED ở
+   Plaza, giải đấu mini cuối tuần.

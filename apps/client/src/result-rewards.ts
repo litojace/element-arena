@@ -32,6 +32,7 @@ import {
   RANKS,
   masteryTier,
   nextMastery,
+  masteryRewardText,
   rankColor,
   type Rating,
 } from "../../../packages/shared/src/accounts";
@@ -241,7 +242,13 @@ export function masteryTile(m: { fighter: string; matches: number }): Tile {
         ? `${num(m.matches)} matches, ${next.name} at ${next.matches}`
         : `${num(m.matches)} matches, the top tier`,
     ),
-    note: next ? `${next.name} at ${next.matches} matches` : "The top tier",
+    // What the next tier pays (MASTERY_REWARDS), and what this one paid.
+    // (A reward of its own, paid by the database: not in the Coins tile.)
+    note: reached
+      ? `${tier.name} reward: ${masteryRewardText(tier.name)}`
+      : next
+        ? `${next.name} at ${next.matches}: ${masteryRewardText(next.name)}`
+        : "The top tier",
     burst: reached ? tier.name : undefined,
     mark: tier?.color,
   };
