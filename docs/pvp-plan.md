@@ -1,7 +1,8 @@
 # PvP audit and plan (19 Nov 2026)
 
-Element Arena is now PvP-first. The Farm and Bistro are being removed on
-`claude/remove-farm`, so this audit ignores them. It is an audit and a
+Element Arena is now PvP-first. The Farm and Bistro were being removed on
+`claude/remove-farm` when this was written (done, Nov 2026), so this audit
+ignores them. It is an audit and a
 ranked plan, not a rewrite. Every claim cites code or a measurement made
 for this audit; what could not be checked is listed in §6.
 

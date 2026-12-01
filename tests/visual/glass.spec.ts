@@ -106,7 +106,7 @@ test.describe("the hub on a phone", () => {
   });
 });
 
-// Shorter screens on a phone held sideways (MOBILE-GLASS.md, "What changed").
+// Shorter screens on a phone held sideways (the 16 Nov 2026 phone pass).
 test.describe("phone: less scrolling", () => {
   test("the Shop folds its empty action bar and shows three tiles a row", async ({
     page,
