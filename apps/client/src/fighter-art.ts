@@ -137,18 +137,53 @@ export function svgBackdrop(
   let kept = backdrops.get(key);
   if (!kept) {
     const markup = svg();
-    kept = {
-      url: URL.createObjectURL(new Blob([markup], { type: "image/svg+xml" })),
+    const url = URL.createObjectURL(
+      new Blob([markup], { type: "image/svg+xml" }),
+    );
+    const picture: Backdrop = {
+      url,
       viewBox:
         markup.match(/<svg [^>]*viewBox="([^"]*)"/)?.[1] ?? "0 0 200 200",
+      decoded: false,
+      ready: Promise.resolve(),
     };
+    // Drawn and decoded ahead of showing (backdropReady): a card that turns
+    // over to a picture still decoding shows an empty face for a frame.
+    if (typeof Image === "function") {
+      const img = new Image();
+      img.src = url;
+      picture.ready = img
+        .decode()
+        .catch(() => {})
+        .then(() => {
+          picture.decoded = true;
+        });
+    } else picture.decoded = true;
+    kept = picture;
     backdrops.set(key, kept);
   }
   // Which picture it shows (what the art is dressed in), for tests and tools.
   const picture = key.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${kept.viewBox}" role="img" data-fighter="${id}" data-picture="${picture}" aria-label="${CHARACTERS[id].name}" style="background:url(${kept.url}) 50% 50% / contain no-repeat"></svg>`;
 }
-const backdrops = new Map<string, { url: string; viewBox: string }>();
+interface Backdrop {
+  url: string;
+  viewBox: string;
+  /** The picture is decoded: shown, it paints in the same frame. */
+  decoded: boolean;
+  ready: Promise<void>;
+}
+const backdrops = new Map<string, Backdrop>();
+/**
+ * Whether svgBackdrop's picture for `key` is decoded (true where pictures
+ * aren't used). Not yet: `then` runs once it is.
+ */
+export function backdropReady(key: string, then?: () => void) {
+  const kept = backdrops.get(key);
+  if (!kept || kept.decoded) return true;
+  if (then) void kept.ready.then(then);
+  return false;
+}
 /** fighterAvatar's portrait as a picture (svgPicture). */
 export function fighterPortrait(id: CharacterId, look?: SkinLook | null) {
   return svgPicture(
