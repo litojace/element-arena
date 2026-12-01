@@ -3364,6 +3364,12 @@ const abilities = Object.fromEntries(
   ].map((a) => [a.id, a]),
 );
 /**
+ * Every ability id this build knows. The server sends its list on connecting
+ * ("game-content"), so an iPhone app built before a new skill can tell it
+ * is out of date (apps/client/src/app-outdated.ts).
+ */
+export const ABILITY_IDS: readonly string[] = Object.keys(abilities);
+/**
  * Snapshot for the wire. Without options every fighter is sent in full (as
  * older clients and tests expect). With `compact`, appearance moves to the
  * optional `meta` block (see snapshot-meta.ts) and positions are rounded.
