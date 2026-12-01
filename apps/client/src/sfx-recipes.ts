@@ -278,7 +278,6 @@ export const KIND_GESTURES: Record<AbilityKind, GestureId> = {
   gaze: "field",
   cage: "field",
   garden: "field",
-  pillar: "field",
   lure: "field",
   screen: "field",
   wave: "field",

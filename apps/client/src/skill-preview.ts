@@ -1,6 +1,47 @@
 import { RULES, blinkLanding, blocked, type Ability } from "@arena/shared";
 
 /**
+ * Shell Ricochet's path: a server tick at a time, as shared movement does,
+ * bouncing off a wall while it has bounces left (else sliding along it).
+ */
+function ricochetLegs(from: Point, angle: number, ability: Ability) {
+  const legs: { from: Point; angle: number; length: number }[] = [];
+  const step = ability.speed / RULES.tick;
+  let x = from.x,
+    y = from.y,
+    vx = Math.cos(angle) * step,
+    vy = Math.sin(angle) * step,
+    left = ability.ricochet?.bounces ?? 0,
+    start = { x, y };
+  const close = () => {
+    const length = Math.hypot(x - start.x, y - start.y);
+    if (length > 1)
+      legs.push({
+        from: start,
+        angle: Math.atan2(y - start.y, x - start.x),
+        length,
+      });
+    start = { x, y };
+  };
+  for (let d = 0; d < ability.range; d += step) {
+    if (left > 0 && blocked(x + vx, y)) {
+      close();
+      vx = -vx;
+      left--;
+    }
+    if (left > 0 && blocked(x, y + vy)) {
+      close();
+      vy = -vy;
+      left--;
+    }
+    if (!blocked(x + vx, y)) x += vx;
+    if (!blocked(x, y + vy)) y += vy;
+  }
+  close();
+  return legs;
+}
+
+/**
  * Aim preview: the area a skill will cover if released now, drawn on the
  * ground in world units. Shapes mirror the server's hit rules (range, radius,
  * arc, barrage spread, zone placement), so what you see is what can hit.
@@ -97,10 +138,14 @@ export function previewShape(
       break;
     }
     case "surf":
-      // River Dash: its whole length, as wide as the body it carries.
-      shape.polygons.push(
-        lane(from, angle, ability.range, (RULES.radius + 10) * 2),
-      );
+      // River Dash: its whole length, as wide as the body it carries. Shell
+      // Ricochet: each leg of its path off the walls.
+      for (const leg of ability.ricochet
+        ? ricochetLegs(from, angle, ability)
+        : [{ from, angle, length: ability.range }])
+        shape.polygons.push(
+          lane(leg.from, leg.angle, leg.length, (RULES.radius + 10) * 2),
+        );
       break;
     case "wave":
       // Riptide Wave: the wall of water's full width, across the court.
@@ -168,24 +213,6 @@ export function previewShape(
       });
       break;
     case "steer":
-    case "pillar": {
-      // Bedrock Pillar: the square of stone at the aim (as on the server).
-      const d = Math.min(
-          ability.range,
-          Math.hypot(aim.x - from.x, aim.y - from.y),
-        ),
-        x = from.x + Math.cos(angle) * d,
-        y = from.y + Math.sin(angle) * d,
-        h = (ability.pillar?.size ?? 76) / 2;
-      shape.polygons.push([
-        { x: x - h, y: y - h },
-        { x: x + h, y: y - h },
-        { x: x + h, y: y + h },
-        { x: x - h, y: y + h },
-      ]);
-      shape.rings.push({ x: from.x, y: from.y, r: ability.range });
-      break;
-    }
     case "zone": {
       const distance = ability.follow
         ? 0

@@ -64,7 +64,6 @@ const SELF = new Set<string>([
 ]);
 const POINT = new Set<string>([
   "zone",
-  "pillar",
   "seedling",
   "timewarp",
   "lure",
