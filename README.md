@@ -1,9 +1,11 @@
 # Match reports
 
-Newest report: 2026-11-29 11:57 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-01 05:11 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-01 05:11**, voltkit against halcyra (bot, normal) (match `fg3c8n`):
+  - Wi-Fi held the phone's inputs 153.8 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-11-29 11:57**, voltkit against grumblecrag (raid boss) (match `63ceji`):
   - Wi-Fi held the phone's inputs 39.8 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-11-29 05:02**, voltkit against wombolder (bot, normal) (match `faykic`):
@@ -161,22 +163,15 @@ Newest report: 2026-11-29 11:57 UTC. From the game server's log (`scripts/perf/e
   - Wi-Fi held the phone's inputs 23.5 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-11-24 11:18**, sunbara against voltkit (bot, hard) (match `3f6ifu`):
   - Wi-Fi held the phone's inputs 18.4 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 06:34**, sunbara against mystowl (bot, hard) (match `9vsydt`):
-  - Wi-Fi held the phone's inputs 44.2 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 05:36**, pangrove against grumblecrag (raid boss) (match `c1hrhd`):
-  - 1 hit(s) landed while you were drawn over 24 px away (largest 28 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 88.8 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 05:34**, pangrove against sunbara (bot, hard) (match `i5lp8a`):
-  - 7 hit(s) landed while you were drawn over 24 px away (largest 70 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 186.1 times a minute (up to 9 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 05:32**, pangrove against gloomshade (raid boss) (match `zlmf57`):
-  - 2 hit(s) landed while you were drawn over 24 px away (largest 47 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 107.4 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 05:11 | `fg3c8n` | duel vs bot | voltkit | halcyra (bot, normal) | 51 ms 🟢 (55) | 145 ms | 0.0% | 15.4/min (max 67 px), ⚠️ 1.2 unexplained | 0 | 61 ms | 54.9 | 0.3% | high (auto) | windows, 12 cores, 16 GB, 164 Hz | bd7c9c6 |
+| 2026-12-01 05:08 | `7xrg7g` | duel vs bot | shadopus | sunbara (bot, easy) | 37 ms 🟢 (40) | 145 ms | 0.0% | 29.5/min (max 65 px) | 0 | 63 ms | 54.9 | 0.1% | high (auto) | windows, 12 cores, 16 GB, 164 Hz | bd7c9c6 |
+| 2026-12-01 05:06 | `qshxfw` | duel vs bot | shadopus | sunbara (bot, easy) | 38 ms 🟢 (40) | 143 ms | 0.0% | 34.3/min (max 79 px) | 0 | 65 ms | 54.9 | 0.0% | high (auto) | windows, 12 cores, 16 GB, 164 Hz | bd7c9c6 |
+| 2026-12-01 05:05 | `z1ithx` | duel vs bot | shadopus | sunbara (bot, easy) | 39 ms 🟢 (47) | 143 ms | 0.0% | 16.1/min (max 65 px) | 0 | 56 ms | 54.9 | 1.7% | high (auto) | windows, 12 cores, 16 GB, 164 Hz | bd7c9c6 |
 | 2026-11-29 11:57 | `63ceji` | raid | voltkit | grumblecrag (raid boss) | 53 ms 🟢 (56) | 140 ms | 0.0% | 0/min | 0 | 61 ms | 58.8 | 0.1% | high (auto) | ios, 4 cores, 59 Hz | 1432599 |
 | 2026-11-29 05:02 | `faykic` | duel vs bot | voltkit | wombolder (bot, normal) | 69 ms 🟢 (76) | 169 ms | 0.1% | 30.1/min (max 185 px), ⚠️ 6.7 unexplained | 0 | 115 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 54ccaad |
 | 2026-11-28 04:40 | `mnysxk` | duel vs bot | cindrake | duskveil (bot, normal) | 58 ms 🟢 (63) | 147 ms | 0.0% | 50.4/min (max 65 px) | ⚠️ 2 (max 28 px) | 72 ms | 58.8 | 0.0% | high (auto) | ios app, 4 cores, 59 Hz | 1df7c26 |
@@ -223,15 +218,12 @@ Newest report: 2026-11-29 11:57 UTC. From the game server's log (`scripts/perf/e
 | 2026-11-24 21:03 | `qztuxv` | duel | cindrake | voltkit | 108 ms 🟡 (157) | 218 ms | 0.2% | 21.8/min (max 161 px), ⚠️ 0.3 unexplained | ⚠️ 3 (max 72 px) | 104 ms | 50.5 | 27.5% | low (auto) | android, 9 cores, 8 GB, 60 Hz | e4c7bde |
 | 2026-11-24 21:03 | `qztuxv` | duel | voltkit | cindrake | 50 ms 🟢 (54) | 145 ms | 0.0% | 4.3/min (max 80 px) | ⚠️ 2 (max 68 px) | 64 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | e4c7bde |
 | 2026-11-24 11:18 | `3f6ifu` | duel vs bot | sunbara | voltkit (bot, hard) | 50 ms 🟢 (55) | 142 ms | 0.0% | 48.7/min (max 67 px) | 0 | 63 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | 4781acc |
-| 2026-11-24 06:34 | `9vsydt` | duel vs bot | sunbara | mystowl (bot, hard) | 55 ms 🟢 (60) | 165 ms | 0.0% | 30.9/min (max 160 px), ⚠️ 1.8 unexplained | 0 | 72 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | d7b44b0 |
-| 2026-11-24 05:36 | `c1hrhd` | raid | pangrove | grumblecrag (raid boss) | 55 ms 🟢 (131) | 153 ms | 0.0% | 13.6/min (max 119 px) | ⚠️ 1 (max 28 px) | 69 ms | 58.8 | 0.1% | high (auto) | ios, 4 cores, 59 Hz | b75cbdf |
-| 2026-11-24 05:34 | `i5lp8a` | duel vs bot | pangrove | sunbara (bot, hard) | 58 ms 🟢 (62) | 156 ms | 0.0% | 73.2/min (max 167 px) | ⚠️ 7 (max 70 px) | 88 ms | 58.8 | 0.4% | high (auto) | ios, 4 cores, 59 Hz | b75cbdf |
-| 2026-11-24 05:32 | `zlmf57` | raid | pangrove | gloomshade (raid boss) | 59 ms 🟢 (65) | 163 ms | 0.0% | 8.2/min (max 111 px) | ⚠️ 2 (max 47 px) | 90 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b75cbdf |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 | 4 | 1 | 38 ms | 51 ms | 143 ms | 16.1 | 61 ms | 54.9 | 0.1% | 2 client namespace disconnect |
 | 2026-11-29 | 2 | 2 | 53 ms | 69 ms | 140 ms | 0 | 61 ms | 58.8 | 0.0% | 0 |
 | 2026-11-28 | 6 | 6 | 58 ms | 62 ms | 144 ms | 49.4 | 66 ms | 58.8 | 0.0% | 0 |
 | 2026-11-26 | 12 | 12 | 77 ms | 134 ms | 184 ms | 41.1 | 100 ms | 58.1 | 2.7% | 9 transport close, 2 client namespace disconnect, 1 server namespace disconnect |
