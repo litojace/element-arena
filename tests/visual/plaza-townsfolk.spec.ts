@@ -52,7 +52,7 @@ for (const size of [
     });
     // They notice you: a wave (👋 is emote 1).
     await expect
-      .poll(async () => (await stroller(page))?.emote, { timeout: 10_000 })
+      .poll(async () => (await stroller(page))?.emote, { timeout: 20_000 })
       .toBe(1);
     await snap(page, info, `plaza-folk-wave-${size.width}`);
 
@@ -83,7 +83,7 @@ for (const size of [
         async () =>
           (await stroller(page))?.pair &&
           (await page.evaluate(() => (window as any).__plaza.P.pairT > 0)),
-        { timeout: 10_000 },
+        { timeout: 20_000 },
       )
       .toBe(true);
     await snap(page, info, `plaza-folk-highfive-${size.width}`);

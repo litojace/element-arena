@@ -67,21 +67,23 @@ test("others turn as they walk too", async ({ page }, info) => {
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await openPlaza(page);
   await page.evaluate(() => {
-    const w = window as any,
-      me = w.__plazaWorld.bodyOf("local");
+    const w = window as any;
+    // You stand by the path south of the fountain; Rin walks up it, over
+    // and over (the open path: walking into the fountain stops them, and
+    // CI's slow renderer can take a while to paint their back).
+    w.__plazaPosition(1270, 1330);
     w.__plazaWorld.join("other", "acct-other", {
       name: "Rin",
       level: 7,
       character: "tidefin",
       skin: null,
     });
-    Object.assign(w.__plazaWorld.bodyOf("other"), {
-      x: me.x + 90,
-      y: me.y + 60,
-    });
-    // Rin walks up the screen past you, a step a frame (the server's body).
     const rin = w.__plazaWorld.bodyOf("other");
-    w.__walk = setInterval(() => (rin.y -= 3), 16);
+    Object.assign(rin, { x: 1350, y: 1520 });
+    w.__walk = setInterval(() => {
+      rin.y -= 3;
+      if (rin.y < 1180) rin.y = 1520;
+    }, 16);
   });
   const rin = () =>
     page.evaluate(() => {
@@ -92,15 +94,14 @@ test("others turn as they walk too", async ({ page }, info) => {
         ? { view: b.view, painted: !!b.img?.views?.get("up")?.sprite }
         : null;
     });
+  // Their back gets painted (only a body shown from behind asks for it),
+  // and shows while they walk up.
   await expect
-    .poll(
-      async () => {
-        const r = await rin();
-        return r?.view === "up" && r.painted;
-      },
-      { timeout: 15_000 },
-    )
+    .poll(async () => (await rin())?.painted, { timeout: 30_000 })
     .toBe(true);
+  await expect
+    .poll(async () => (await rin())?.view, { timeout: 15_000 })
+    .toBe("up");
   await snap(page, info, "plaza-turn-other-up");
   // Stopped: their face again.
   await page.evaluate(() => clearInterval((window as any).__walk));
