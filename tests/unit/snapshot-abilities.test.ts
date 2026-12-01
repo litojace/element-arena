@@ -64,3 +64,55 @@ it("rebuilds every champion's moves from their ids in a snapshot", () => {
     );
   }
 });
+
+/**
+ * The iPhone app carries its own copy of the client, built on the day it
+ * was installed; the server moves on. A skill added after that build (30
+ * Nov: Terradon's Bedrock Pillar) reached a 29 Nov app as an id it had
+ * never heard of, came back as `ability: undefined`, and the battle scene
+ * threw on it every frame: Phaser stops its loop at the first throw, so the
+ * screen froze while the fighter kept moving for everyone else (1 Dec
+ * 2026). An id this build doesn't know is now left out of the snapshot.
+ */
+it("leaves out projectiles and zones whose ability this build doesn't know", () => {
+  const a = new Arena("WIRE");
+  const p = a.add("p", "P", "terradon");
+  a.start();
+  const known = CHARACTERS.terradon.skills[0];
+  const snap = a.snapshot();
+  const shot = {
+    owner: p.id,
+    x: 100,
+    y: 100,
+    vx: 1,
+    vy: 0,
+    remaining: 10,
+    color: 0,
+  };
+  const zone = {
+    owner: p.id,
+    x: 100,
+    y: 100,
+    radius: 50,
+    until: 9,
+    nextTick: 1,
+    color: 0,
+  };
+  snap.projectiles = [
+    { ...shot, id: 1, ability: known },
+    { ...shot, id: 2, ability: { ...known, id: "a-skill-from-tomorrow" } },
+  ];
+  snap.zones = [
+    { ...zone, id: 3, ability: known },
+    { ...zone, id: 4, ability: { ...known, id: "a-skill-from-tomorrow" } },
+  ];
+  for (const wire of [
+    packSnapshot(snap),
+    packSnapshot(snap, { compact: true, metaRev: 1 }),
+  ]) {
+    const back = unpackSnapshot(JSON.parse(JSON.stringify(wire)));
+    expect(back.projectiles.map((pr) => pr.id)).toEqual([1]);
+    expect(back.zones.map((z) => z.id)).toEqual([3]);
+    expect(back.zones[0].ability).toEqual(known);
+  }
+});
