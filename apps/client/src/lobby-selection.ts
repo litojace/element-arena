@@ -1,4 +1,22 @@
-import type { CharacterId } from "@arena/shared";
+import type { CharacterId, Fighter, Snapshot } from "@arena/shared";
+import { picksHidden } from "../../../packages/shared/src/pick-rules";
+
+/**
+ * The fighter a snapshot says is yours on show. In a PvP lobby a pick that
+ * is not locked in is the one being looked at (`browse`): the server's
+ * `character` is then only its default (Voltkit) or an earlier lock, and
+ * taking it put players who pressed Ready at once on Voltkit, not the
+ * fighter they came with from the Lobby (owner, 1 Dec 2026). Before the
+ * server has the room's first `browse`, the local choice stands.
+ */
+export function shownPick(
+  room: Pick<Snapshot, "mode" | "phase" | "practice">,
+  me: Pick<Fighter, "character" | "browse" | "locked">,
+  local: CharacterId,
+): CharacterId {
+  if (!picksHidden(room) || me.locked) return me.character;
+  return me.browse ?? local;
+}
 
 /** Keep the latest local choice visible until an authoritative snapshot agrees. */
 export class LobbySelection {
