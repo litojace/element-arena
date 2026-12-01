@@ -82,6 +82,8 @@ import {
   segmentDistance,
   trackPolar,
   plazaPathGap,
+  PLAZA_GIFT,
+  plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
 import {
   fountainBasin,
@@ -1665,6 +1667,32 @@ export function openPlaza(options) {
     progress = p;
     if (typeof p.gifts === "number") setGifts(p.gifts);
     let paid = false;
+    // Gift boxes (PLAZA_GIFT): thanks for orbs others caught from yours, a
+    // lucky coin orb, a whole Orb Shower caught.
+    if (before) {
+      const thanks = plazaThanksCoins(p.giftThanks ?? 0),
+        thanked = plazaThanksCoins(before.giftThanks ?? 0);
+      if (thanks > thanked) {
+        feed(
+          null,
+          `Thanks for sharing your gifts · +${thanks - thanked} ${I("coin", "coin")}`,
+        );
+        pzToast(`Thanks for sharing! +${thanks - thanked} coins`);
+        paid = true;
+      }
+      if ((p.lucky ?? 0) > (before.lucky ?? 0)) {
+        feed(
+          null,
+          `Lucky coin orb · +${PLAZA_GIFT.luckyCoins} ${I("coin", "coin")}`,
+        );
+        pzToast(`Lucky coin! +${PLAZA_GIFT.luckyCoins} coins`);
+        paid = true;
+      }
+      if ((p.showerGifts ?? 0) > (before.showerGifts ?? 0)) {
+        feed(null, `Orb Shower caught in full · <b>+1 gift box</b>`);
+        pzToast("You caught the whole Orb Shower! +1 gift box");
+      }
+    }
     if (before)
       for (const x of PLAZA_QUESTS)
         if (p.quests[x.id]?.done && !before.quests[x.id]?.done) {
@@ -2769,6 +2797,31 @@ export function openPlaza(options) {
     giftsLeft = Math.max(0, n | 0);
     $("pz-treats").textContent = giftsLeft > 99 ? "99+" : String(giftsLeft);
     $("pz-treat").classList.toggle("empty", giftsLeft < 1);
+    if (giftsLeft > 0) giftHint();
+  }
+  /** Once per device, with boxes to toss: what they are for (How to play,
+   * Plaza & friends, has the rest). */
+  let giftHinted = false;
+  function giftHint() {
+    if (giftHinted) return;
+    giftHinted = true;
+    try {
+      if (localStorage.getItem("ea-plaza-gift-hint") === "1") return;
+      localStorage.setItem("ea-plaza-gift-hint", "1");
+    } catch {
+      return;
+    }
+    setTimeout(() => {
+      if (!layer.isConnected) return;
+      feed(
+        null,
+        `${I("gift")} <b>Gift boxes:</b> toss one for the players near you. You earn coins when they catch its orbs!`,
+      );
+      // Phones show no feed.
+      pzToast(
+        "Toss gift boxes to players near you: you earn coins when they catch the orbs!",
+      );
+    }, 3500);
   }
   function tossGift() {
     if (giftBusy) return;
@@ -2784,9 +2837,11 @@ export function openPlaza(options) {
       if (!r?.ok)
         return pzToast(r?.error ?? "Gift boxes can't be tossed right now.");
       pzToast(
-        r.golden
-          ? "A golden gift box! Everyone, grab the orbs!"
-          : "Gift box tossed! Its orbs are for everyone nearby.",
+        r.rainbow
+          ? "A rainbow gift box! Everyone near it sparkles!"
+          : r.golden
+            ? "A golden gift box! Everyone, grab the orbs!"
+            : "Gift box tossed! Its orbs are for everyone nearby.",
       );
     });
   }
@@ -2796,8 +2851,18 @@ export function openPlaza(options) {
     now: () => serverNow(),
     low: () => low,
     reduced: () => reduced,
-    caught: (x, y) => {
-      if ((progress?.orbsToday ?? 0) < ORB_SHOWER.perDay)
+    caught: (x, y, lucky) => {
+      if (lucky)
+        FX.push({
+          text: "Lucky coin!",
+          icon: "coin",
+          x,
+          y: y - 40,
+          t: 0,
+          life: 1.2,
+          small: 1,
+        });
+      else if ((progress?.orbsToday ?? 0) < ORB_SHOWER.perDay)
         FX.push({
           text: "+1",
           icon: "orb",
@@ -2808,7 +2873,26 @@ export function openPlaza(options) {
           small: 1,
         });
     },
+    posOf: (id) => {
+      const b = id === meId ? P : others.get(id);
+      return b ? { x: b.x, y: b.y } : null;
+    },
+    bodies: () => [
+      { id: meId, x: P.x, y: P.y },
+      ...[...others].map(([id, b]) => ({ id, x: b.x, y: b.y })),
+    ],
+    thanked: (who, gift) => {
+      feed(who, `<b>${esc(nameOf(who))}</b> caught your gift!`);
+      // Phones show no feed: a toast for the box's first catch.
+      if (!toastedGifts.has(gift)) {
+        toastedGifts.add(gift);
+        if (toastedGifts.size > 20)
+          toastedGifts.delete(toastedGifts.values().next().value);
+        pzToast(`${nameOf(who)} caught your gift!`);
+      }
+    },
   });
+  const toastedGifts = new Set();
   const onGift = (g) => gifts.add(g);
   const onGiftList = (list) => {
     if (Array.isArray(list)) for (const g of list) gifts.add(g);
@@ -5480,7 +5564,7 @@ export function openPlaza(options) {
       );
       g.stroke();
     });
-    gifts.shadows(g);
+    gifts.shadows(g, time);
     // orbs shadows
     ev.orbs.forEach((o) => {
       g.fillStyle = "rgba(0,0,0,.25)";
@@ -6712,6 +6796,10 @@ export function openPlaza(options) {
       },
       /** Gift boxes in the air or open, and confetti flying (tests). */
       gifts: () => gifts.list(),
+      /** Sparkling from a rainbow box (profile id; tests). */
+      sparkling: (id) => gifts.sparkling(id),
+      /** The feed's lines, newest first (tests). */
+      feed: () => [...$("pz-feed").children].map((d) => d.textContent),
       /** Why the Plaza might not be moving on (tests' failure reports):
        * asleep, covered, how long since a snapshot, and you as drawn. */
       health: () => ({

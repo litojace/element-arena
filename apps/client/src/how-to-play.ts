@@ -17,6 +17,7 @@ import {
   RAID_RITE_OFFER,
   RAID_RITE_PICKS,
 } from "../../../packages/shared/src/raid";
+import { ORB_SHOWER, PLAZA_GIFT } from "../../../packages/shared/src/plaza";
 import { esc } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import { helpArt, type HelpArt } from "./illustrated-help";
@@ -225,6 +226,16 @@ export const HELP_TOPICS: HelpTopic[] = [
         icon: "home",
         text: "Walk around with other players, emote and chat. Plaza Today has small daily quests (a goal, a lap, catching falling orbs) that pay coins.",
         go: { to: "plaza", label: "Go to the Plaza" },
+      },
+      {
+        title: "Gift boxes",
+        icon: "sparkle",
+        text: `In the Plaza, tap the gift button (T) to toss a box: its orbs are for the players near you. Every ${PLAZA_GIFT.thanksEvery} they catch pay you ${PLAZA_GIFT.thanksCoins} coins (up to ${PLAZA_GIFT.thanksCoinsDaily} a day). You get ${PLAZA_GIFT.freeDaily} a day; quests and rare fish earn more.`,
+      },
+      {
+        title: "Catch the orbs",
+        icon: "coin",
+        text: `Walk over other players' gift orbs. A gold coin orb pays ${PLAZA_GIFT.luckyCoins} coins (${PLAZA_GIFT.luckyDaily} a day). Catch all ${ORB_SHOWER.perShower} orbs of an Orb Shower for a free gift box. A rare rainbow box makes everyone near it sparkle.`,
       },
       {
         title: "Friends and parties",

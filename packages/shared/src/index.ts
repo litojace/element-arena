@@ -3490,8 +3490,9 @@ export interface Reply {
   me?: number;
   /** Plaza joins: which Plaza copy (with `me`). */
   plaza?: number;
-  /** A Plaza gift box (PLAZA_GIFT): golden or not, and how many are left today. */
+  /** A Plaza gift box (PLAZA_GIFT): golden, rainbow or neither, and how many are left today. */
   golden?: boolean;
+  rainbow?: boolean;
   gifts?: number;
   /** A message to a friend: kept (read later), or only shown live. */
   kept?: boolean;

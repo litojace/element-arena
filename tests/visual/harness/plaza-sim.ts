@@ -55,7 +55,12 @@ w.__plazaGiftsThrown = [] as boolean[];
 w.__plazaGolden = false;
 /** Tests: a gift box tossed by someone else (profile `by`, standing at
  * x0, y0), as the server would send it. */
-w.__plazaOtherGift = (x0: number, y0: number, golden = false) => {
+w.__plazaOtherGift = (
+  x0: number,
+  y0: number,
+  golden = false,
+  rainbow = false,
+) => {
   const other = world.join("gift-other", "acct-gift-other", {
     name: "Nova",
     title: null,
@@ -70,7 +75,7 @@ w.__plazaOtherGift = (x0: number, y0: number, golden = false) => {
     lastX: 1,
     lastY: 0,
   });
-  const t = world.throwGift("gift-other", golden, Date.now());
+  const t = world.throwGift("gift-other", golden, Date.now(), rainbow);
   if (t) w.__sock?.fire("plaza-gift", t.gift);
   return other.profile.id;
 };
