@@ -2,7 +2,12 @@ import { PGlite } from "@electric-sql/pglite";
 import { randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, beforeAll, expect, it } from "vitest";
-import { PLAZA_GIFT, plazaGiftsLeft } from "../../packages/shared/src/plaza";
+import {
+  ORB_SHOWER,
+  PLAZA_GIFT,
+  plazaGiftsLeft,
+  plazaThanksCoins,
+} from "../../packages/shared/src/plaza";
 
 // Migration 20261123120000_plaza_gifts: gift boxes in place of the treats.
 // PLAZA_GIFT.freeDaily a Pacific day, one more per Plaza quest paid today,
@@ -11,7 +16,20 @@ import { PLAZA_GIFT, plazaGiftsLeft } from "../../packages/shared/src/plaza";
 let db: PGlite;
 const ana = "00000000-0000-4000-8000-000000000461",
   ben = "00000000-0000-4000-8000-000000000462",
-  banned = "00000000-0000-4000-8000-000000000463";
+  banned = "00000000-0000-4000-8000-000000000463",
+  cai = "00000000-0000-4000-8000-000000000464",
+  dee = "00000000-0000-4000-8000-000000000465";
+const coins = async (id: string, reason: string) => {
+  await db.exec("reset role");
+  return Number(
+    (
+      await db.query<{ n: string }>(
+        "select coalesce(sum(amount),0) n from public.arena_coin_ledger where player_id=$1 and reason=$2",
+        [id, reason],
+      )
+    ).rows[0].n,
+  );
+};
 const login = (id: string) =>
   db.exec(
     `reset role;select set_config('request.jwt.claim.sub','${id}',false);set role authenticated`,
@@ -51,6 +69,8 @@ beforeAll(async () => {
     [ana, "Ana"],
     [ben, "Ben"],
     [banned, "Banned"],
+    [cai, "Cai"],
+    [dee, "Dee"],
   ]) {
     await db.exec(
       `reset role;insert into auth.users values('${id}','{"display_name":"${name}"}')`,
@@ -119,4 +139,72 @@ it("refuses players who are suspended or signed out", async () => {
   await expect(
     db.query("select public.arena_plaza_gift($1::uuid)", [randomUUID()]),
   ).rejects.toThrow(/Not signed in/);
+});
+
+// Migration 20261201150000_plaza_gift_fun: thanks, lucky coin orbs, and a
+// box for a whole Orb Shower.
+it("thanks the thrower: coins for every few orbs others catch, capped a day", async () => {
+  let state: any;
+  for (let i = 1; i <= 60; i++)
+    state = await record({ player: cai, kind: "thanks" });
+  expect(state.giftThanks).toBe(60);
+  expect(await coins(cai, "plaza-gift-thanks")).toBe(
+    PLAZA_GIFT.thanksCoinsDaily,
+  );
+  expect(plazaThanksCoins(60)).toBe(PLAZA_GIFT.thanksCoinsDaily);
+  expect(plazaThanksCoins(PLAZA_GIFT.thanksEvery * 2 - 1)).toBe(
+    PLAZA_GIFT.thanksCoins,
+  );
+});
+
+it("pays a lucky coin orb once per orb, a few a day", async () => {
+  const ref = (n: number) => `1764000000-${n}`;
+  await record({ player: dee, kind: "orb", ref: ref(11), lucky: true });
+  // The same orb again pays nothing more.
+  let state = await record({
+    player: dee,
+    kind: "orb",
+    ref: ref(11),
+    lucky: true,
+  });
+  expect(state.lucky).toBe(1);
+  for (let i = 2; i <= PLAZA_GIFT.luckyDaily + 2; i++)
+    state = await record({
+      player: dee,
+      kind: "orb",
+      ref: `17640000${10 + i}-${i}1`,
+      lucky: true,
+    });
+  expect(state.lucky).toBe(PLAZA_GIFT.luckyDaily);
+  expect(await coins(dee, "plaza-lucky-orb")).toBe(
+    PLAZA_GIFT.luckyCoins * PLAZA_GIFT.luckyDaily,
+  );
+  // An orb that isn't lucky pays no coins.
+  await record({ player: dee, kind: "orb", ref: "1764000099-1" });
+  expect(await coins(dee, "plaza-lucky-orb")).toBe(
+    PLAZA_GIFT.luckyCoins * PLAZA_GIFT.luckyDaily,
+  );
+});
+
+it("gives a box for catching a whole Orb Shower, at most a few a day", async () => {
+  // Gift orbs from one toss never earn it, even ten of them (they finish
+  // the orbs quest, whose own box comes with it).
+  let state: any;
+  for (let i = 1; i <= ORB_SHOWER.perShower; i++)
+    state = await record({ player: cai, kind: "orb", ref: `1764000500-${i}` });
+  expect(state.showerGifts).toBe(0);
+  const start = await gifts(cai);
+  for (let s = 0; s < PLAZA_GIFT.showerDaily + 1; s++)
+    for (let i = 1; i <= ORB_SHOWER.perShower + 1; i++)
+      state = await record({
+        player: cai,
+        kind: "orb",
+        ref: `2940000${s}-${i}`,
+        shower: true,
+      });
+  expect(state.showerGifts).toBe(PLAZA_GIFT.showerDaily);
+  expect(await gifts(cai)).toBe(start + PLAZA_GIFT.showerDaily);
+  expect(plazaGiftsLeft(0, 0, 0, 5)).toBe(
+    PLAZA_GIFT.freeDaily + PLAZA_GIFT.showerDaily,
+  );
 });

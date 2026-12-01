@@ -4425,15 +4425,38 @@ export function createArenaServer(
             gifts: r?.left ?? 0,
           });
         }
-        // On the Plaza's own clock (its last step), as its orbs are.
-        const thrown = plaza.throwGift(
-          socket.id,
-          Math.random() < PLAZA_GIFT.goldenChance,
-        );
-        if (thrown) toPlaza(thrown.plaza, "plaza-gift", thrown.gift);
+        // On the Plaza's own clock (its last step), as its orbs are. One
+        // roll: rainbow (rare), else golden, else plain.
+        const roll = Math.random(),
+          rainbow = roll < PLAZA_GIFT.rainbowChance,
+          thrown = plaza.throwGift(
+            socket.id,
+            !rainbow &&
+              roll < PLAZA_GIFT.rainbowChance + PLAZA_GIFT.goldenChance,
+            undefined,
+            rainbow,
+          );
+        if (thrown) {
+          toPlaza(thrown.plaza, "plaza-gift", thrown.gift);
+          // Engagement, for the owner: boxes tossed (orbs caught from them
+          // are arena_plaza_days.gift_thanks).
+          console.log(
+            "plaza-gift",
+            JSON.stringify({
+              kind: thrown.gift.rainbow
+                ? "rainbow"
+                : thrown.gift.golden
+                  ? "golden"
+                  : "plain",
+              lucky: !!thrown.gift.lucky,
+              players: plaza.mates(socket.id).length,
+            }),
+          );
+        }
         reply(cb, {
           ok: true,
           golden: !!thrown?.gift.golden,
+          rainbow: !!thrown?.gift.rainbow,
           gifts: r.left ?? 0,
         });
       } catch (error) {
@@ -4747,8 +4770,11 @@ export function createArenaServer(
    * so caps hold and the newest progress reaches the browser last.
    */
   const plazaQueue = new Map<string, Promise<void>>();
-  const recordPlaza = (key: string, event: Omit<PlazaRecord, "player">) => {
-    const player = plaza.accountOf(key);
+  const recordPlaza = (
+    key: string,
+    event: Omit<PlazaRecord, "player">,
+    player = plaza.accountOf(key),
+  ) => {
     if (!player || !accounts.recordPlaza) return;
     const run = (plazaQueue.get(player) ?? Promise.resolve())
       .then(() => accounts.recordPlaza!({ player, ...event }))
@@ -4769,8 +4795,18 @@ export function createArenaServer(
         io.sockets.sockets.get(key)?.emit(event, data);
   };
   const plazaEvent = (e: PlazaEvent) => {
-    if (e.type === "orb") recordPlaza(e.key, { kind: "orb", ref: e.ref });
-    else if (e.type === "goal") recordPlaza(e.key, { kind: "goal" });
+    if (e.type === "orb") {
+      recordPlaza(e.key, {
+        kind: "orb",
+        ref: e.ref,
+        ...(e.shower ? { shower: true } : {}),
+        ...(e.lucky ? { lucky: true } : {}),
+      });
+      // The thrower's thanks, on their account's queue (they may have left
+      // the Plaza: their progress then waits for their next visit).
+      if (e.thanks)
+        recordPlaza(e.thanks.key, { kind: "thanks" }, e.thanks.account);
+    } else if (e.type === "goal") recordPlaza(e.key, { kind: "goal" });
     else if (e.type === "lap")
       recordPlaza(e.key, {
         kind: "lap",

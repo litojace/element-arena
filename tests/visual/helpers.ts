@@ -86,9 +86,13 @@ export async function openLobby(page: Page) {
 }
 
 /** The hub's Plaza tab (the harness runs the real PlazaWorld in the page). */
-export async function openPlaza(page: Page) {
+export async function openPlaza(page: Page, { giftHint = false } = {}) {
   const errors = await openLobby(page);
-  await page.evaluate(() => localStorage.setItem("ea-plaza-help", "1"));
+  await page.evaluate((giftHint) => {
+    localStorage.setItem("ea-plaza-help", "1");
+    // The gift boxes' once-a-device line in the feed: only where asked for.
+    if (!giftHint) localStorage.setItem("ea-plaza-gift-hint", "1");
+  }, giftHint);
   await page.click('#hub-scenes [data-hub-scene="plaza"]');
   await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
   await expect

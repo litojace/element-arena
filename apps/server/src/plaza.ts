@@ -265,15 +265,26 @@ interface Copy {
   emptySince: number | null;
 }
 /** A gift box in a copy: the thrower's key (who can't catch its orbs) and
- * the orbs still lying there. */
+ * account (thanked when others do), and the orbs still lying there. */
 interface CopyGift {
   gift: Omit<PlazaGift, "orbs">;
   byKey: string;
+  byAccount: string | null;
   orbs: Map<number, { x: number; y: number }>;
 }
 /** What happened this step, for server.ts to pay and announce. */
 export type PlazaEvent =
-  | { type: "orb"; key: string; ref: string }
+  | {
+      type: "orb";
+      key: string;
+      ref: string;
+      /** An Orb Shower's orb (all of one shower earns a gift box). */
+      shower?: boolean;
+      /** A gift box's lucky coin orb. */
+      lucky?: boolean;
+      /** A gift box's orb: its thrower, to thank (another account). */
+      thanks?: { account: string; key: string };
+    }
   | { type: "goal"; key: string }
   | {
       type: "lap";
@@ -962,6 +973,7 @@ export class PlazaWorld {
     key: string,
     golden: boolean,
     now = this.clock || Date.now(),
+    rainbow = false,
   ): { plaza: number; gift: PlazaGift } | undefined {
     const v = this.visitors.get(key),
       c = v && this.copies.get(v.plaza);
@@ -982,7 +994,7 @@ export class PlazaWorld {
       y: b.y + dy * PLAZA_GIFT.reach * 0.75,
     });
     const id = this.nextGift++,
-      n = golden ? PLAZA_GIFT.goldenOrbs : PLAZA_GIFT.orbs,
+      n = golden || rainbow ? PLAZA_GIFT.goldenOrbs : PLAZA_GIFT.orbs,
       turn = this.random() * Math.PI * 2,
       orbs = new Map<number, { x: number; y: number }>();
     for (let i = 1; i <= n; i++) {
@@ -994,6 +1006,11 @@ export class PlazaWorld {
         });
       orbs.set(i, { x: Math.round(spot.x), y: Math.round(spot.y) });
     }
+    // A lucky coin orb: in golden and rainbow boxes always, else sometimes.
+    const lucky =
+      golden || rainbow || this.random() < PLAZA_GIFT.luckyChance
+        ? 1 + Math.floor(this.random() * n)
+        : undefined;
     const gift = {
       id,
       by: v.profile.id,
@@ -1002,9 +1019,16 @@ export class PlazaWorld {
       x: Math.round(land.x),
       y: Math.round(land.y),
       at: now,
-      golden,
+      golden: golden && !rainbow,
+      ...(rainbow ? { rainbow: true } : {}),
+      ...(lucky ? { lucky } : {}),
     };
-    c.gifts.set(id, { gift, byKey: key, orbs });
+    c.gifts.set(id, {
+      gift,
+      byKey: key,
+      byAccount: v.accountId ?? null,
+      orbs,
+    });
     return { plaza: c.id, gift: this.giftView(c.gifts.get(id)!) };
   }
   private giftView(g: CopyGift): PlazaGift {
@@ -1048,10 +1072,18 @@ export class PlazaWorld {
         if (!v) continue;
         g.orbs.delete(orb);
         gone.push([id, orb, v.profile.id]);
+        // Thanks go to the thrower's account, from another account only
+        // (the Plaza's bots and townsfolk never catch).
+        const thanks =
+          g.byAccount && v.accountId && v.accountId !== g.byAccount
+            ? { account: g.byAccount, key: g.byKey }
+            : undefined;
         events.push({
           type: "orb",
           key: v.key,
           ref: `${Math.floor(g.gift.at / 1000)}-${id * 10 + orb}`,
+          ...(g.gift.lucky === orb ? { lucky: true } : {}),
+          ...(thanks ? { thanks } : {}),
         });
       }
       if (!g.orbs.size) c.gifts.delete(id);
@@ -1606,7 +1638,12 @@ export class PlazaWorld {
       v.orbs.set(s.key, caught);
       if (v.orbs.size > 4) v.orbs.delete(v.orbs.keys().next().value!);
       if (caught <= ORB_SHOWER.perShower)
-        events.push({ type: "orb", key: v.key, ref: `${s.key}-${orb.id}` });
+        events.push({
+          type: "orb",
+          key: v.key,
+          ref: `${s.key}-${orb.id}`,
+          shower: true,
+        });
     }
     if (add.length || gone.length)
       events.push({
