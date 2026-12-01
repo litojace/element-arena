@@ -2264,8 +2264,10 @@ export interface Economy {
   trialWins: Partial<Record<CharacterId, number>>;
   /** Void Shards per champion (MYTHIC_SHARDS), from migration 20261202090000. */
   shards?: Partial<Record<CharacterId, number>>;
-  /** Shards collected today under each cap (raids, matches). */
-  shardsToday?: { raid: number; pvp: number };
+  /** Shards collected today under each cap (raids, matches, Golden Hour). */
+  shardsToday?: { raid: number; pvp: number; golden?: number };
+  /** Golden Hour is on (golden-hour.ts): matches against people pay twice. */
+  goldenHour?: boolean;
   /** Awakening progress per owned Mythical. */
   awakening: Record<string, { wins: number; peril3: boolean; stage: number }>;
   /** Equipped champion skins. */

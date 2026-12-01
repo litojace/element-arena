@@ -5,7 +5,7 @@
 > Tướng gom mảnh khi được chơi: **raid là nguồn chính**, rồi Spire, rồi trận PvP.
 > Chủ game muốn đổi Mythical sang mảnh ghép kiếm từ boss và Spire để người chơi
 > đánh boss nhiều hơn, và giao cho session tự nghiên cứu và chốt các điểm còn
-> mở (1/12). Migration `20261202090000_mythic_void_shards.sql`; con số dùng
+> mở (1/12). Migration `20261202090000_void_shards_golden_hour.sql`; con số dùng
 > chung ở `MYTHIC_SHARDS` (`packages/shared/src/shop.ts`).
 
 Chỉ đọc số tổng hợp trên production (`SELECT`, không tên, email hay id người
@@ -92,7 +92,31 @@ Test: `tests/integration/mythic-shards.test.ts` (luật trên cơ sở dữ li�
 `tests/unit/mythic-shards.test.ts` (Shop và thông báo),
 `tests/visual/mythic-shards.spec.ts` (Mythic Hall ở 667×375, 844×390, 1440×900).
 
-## 6. Bước tiếp theo đã đề xuất (chưa làm)
+## 6. Giờ Vàng (Golden Hour)
+
+Chủ game duyệt đề xuất ngày 1/12. Mục đích là **dồn người chơi vào cùng
+một giờ**: với ít người chơi, đây là cách để vào trận gặp người thật thay vì bot.
+
+- **Thứ 6, 7, CN, 6–9 giờ tối giờ Pacific.** Shared: `GOLDEN_HOUR` trong
+  `packages/shared/src/golden-hour.ts`. Database: `arena_golden_hour()`. Test
+  so hai bên ở nhiều thời điểm, kể cả hai lần đổi giờ.
+- **Trận với người được gấp đôi xu:** thêm một dòng `golden` bằng đúng số xu của
+  dòng `pvp`. Chỉ áp dụng cho trận có xu, nên vẫn trong trần 15 trận có xu mỗi
+  ngày.
+- **Trận với người được gấp đôi mảnh:** thêm một lần cấp `golden`, có trần riêng
+  30 mảnh mỗi ngày, cộng thêm vào trần 15 thường.
+- Raid và Spire giữ nguyên. Raid vốn đã là nguồn mảnh chính, Giờ Vàng dành cho
+  PvP.
+- **Lobby:** một nhãn dán ở góc trên nút chọn chế độ, hiện từ 3 tiếng trước khi
+  bắt đầu ("Golden Hour in 1:30", nền đen chữ vàng) và trong lúc diễn ra
+  ("Golden Hour 2× · 1:50", nền vàng). Nhãn nằm ngoài cột nút nên không ép nút
+  chọn chế độ, và không đè lên thẻ nào. Mythic Hall ghi thêm số mảnh Giờ Vàng
+  hôm nay.
+- **Chưa làm:** gửi thông báo đẩy khi Giờ Vàng bắt đầu. Admin có thể gửi bằng
+  thông báo có sẵn (Admin → Announce); tự động gửi mỗi tuần thì cần chủ game
+  đồng ý, vì nó tới máy của mọi người chơi.
+
+## 7. Bước tiếp theo đã đề xuất (chưa làm)
 
 1. **Phần thưởng mùa rank mỗi tháng:** khung hoặc huy hiệu theo bậc cao nhất đạt
    được trong tháng (rank road chỉ trả xu một lần, nên leo lại mỗi tháng không

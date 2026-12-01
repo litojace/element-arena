@@ -20,6 +20,12 @@
 --   - Trial wins already earned become shards: 10 a win (a finished trial
 --     is a full 300).
 --
+-- Golden Hour (the same day, owner: "ok làm theo đề xuất"): Friday,
+-- Saturday and Sunday, 6 to 9 PM Pacific, a match against people pays twice
+-- the coins (a second ledger row, 'golden', under the usual paid-match cap)
+-- and twice the shards (up to 30 a day of their own). A fixed time gathers
+-- the few players there are, so a match finds people rather than bots.
+--
 -- The numbers are arena_mythic_shard_rule(), kept equal to MYTHIC_SHARDS in
 -- packages/shared/src/shop.ts (tests/integration/mythic-shards.test.ts).
 -- arena_champion_wins keeps counting (older apps read it as trialWins).
@@ -68,7 +74,15 @@ language sql immutable as $$
     when 'spireFloor' then 2
     when 'spireBoss' then 8
     when 'trialWin' then 10
+    when 'goldenPerDay' then 30
   end;
+$$;
+-- Golden Hour (GOLDEN_HOUR in packages/shared/src/golden-hour.ts): Friday,
+-- Saturday and Sunday, 18:00 to 20:59 Pacific.
+create or replace function public.arena_golden_hour(t timestamptz default now()) returns boolean
+language sql stable as $$
+  select extract(isodow from t at time zone 'America/Los_Angeles') in (5, 6, 7)
+     and extract(hour from t at time zone 'America/Los_Angeles') between 18 and 20;
 $$;
 -- A boss's stars (RAID_ROSTER in packages/shared/src/raid-roster.ts); an
 -- unknown or missing boss (an older game server) counts as two.
@@ -123,6 +137,7 @@ begin
     set shards = least(need, public.arena_mythic_shards.shards + excluded.shards);
   return got;
 end; $$;
+revoke all on function public.arena_golden_hour(timestamptz) from public, anon, authenticated, service_role;
 revoke all on function public.arena_mythic_shard_rule(text), public.arena_mythic_raid_stars(text),
   public.arena_grant_shards(uuid, text, integer, text, text, date, integer)
   from public, anon, authenticated, service_role;
@@ -173,6 +188,8 @@ create or replace function public.arena_record_activity(p jsonb) returns void
 language plpgsql security definer set search_path = public as $$
 declare
   pl jsonb; pid uuid; ch text; raid jsonb; active numeric; amount integer;
+  golden boolean = public.arena_golden_hour();
+  paid integer;
   rid text = p->>'id';
   k text = p->>'kind';
   d date = (p->>'day')::date;
@@ -208,6 +225,15 @@ begin
         case when coalesce((pl->>'won')::boolean, false) then 'pvpWin' else 'pvpLoss' end);
       perform public.arena_grant_shards(pid, ch, amount, 'pvp', rid, d,
         public.arena_mythic_shard_rule('pvpPerDay'));
+      if golden then
+        -- Golden Hour: the shards again (their own cap), and the coins
+        -- again if the match paid any (the usual cap of paid matches).
+        perform public.arena_grant_shards(pid, ch, amount, 'golden', rid, d,
+          public.arena_mythic_shard_rule('goldenPerDay'));
+        select l.amount into paid from public.arena_coin_ledger l
+         where l.player_id = pid and l.reason = 'pvp' and l.ref = rid;
+        if paid > 0 then perform public.arena_grant(pid, paid, 'golden', rid, d); end if;
+      end if;
     end if;
   end loop;
 end; $$;
@@ -306,7 +332,10 @@ begin
       'raid', coalesce((select sum(amount) from public.arena_mythic_shard_ledger
         where player_id = me and day = d and reason = 'raid' and amount > 0), 0),
       'pvp', coalesce((select sum(amount) from public.arena_mythic_shard_ledger
-        where player_id = me and day = d and reason = 'pvp' and amount > 0), 0)));
+        where player_id = me and day = d and reason = 'pvp' and amount > 0), 0),
+      'golden', coalesce((select sum(amount) from public.arena_mythic_shard_ledger
+        where player_id = me and day = d and reason = 'golden' and amount > 0), 0)),
+    'goldenHour', public.arena_golden_hour());
 end; $$;
 
 -- 8. Trial wins already earned become shards, once (10 a win, a finished

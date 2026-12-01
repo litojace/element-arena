@@ -20,6 +20,10 @@ import type { ShopPreviewHandle } from "./shop-preview";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
 import { elementIcon } from "./element-icons";
 import { picksCountdown } from "./shop-ui";
+import {
+  GOLDEN_HOUR,
+  goldenHour,
+} from "../../../packages/shared/src/golden-hour";
 import "./lobby.css";
 import { fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
@@ -555,6 +559,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   ).join(
     "",
   )}<button type="button" role="menuitem" class="lobby-mode-more" data-lobby-action="more-play">${menuIcon("enter")}<span><b>Join or watch</b><small>Room code, name and more</small></span></button></div>
+  <p class="lobby-golden" id="lobby-golden" role="status" title="Golden Hour: Friday to Sunday, 6 to 9 PM Pacific. Matches against players pay twice the coins and Void Shards." hidden></p>
   <button type="button" class="lobby-mode" id="lobby-mode" aria-haspopup="menu" aria-expanded="false" aria-controls="lobby-mode-menu">${modeButton(mode)}</button>
   <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span>PLAY</span></button>
 </div>`;
@@ -564,6 +569,25 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.body.classList.add("hub-screen");
   const $ = <T extends HTMLElement>(id: string) =>
     layer.querySelector<T>(`#${id}`)!;
+  // Golden Hour (golden-hour.ts): a sticker on PLAY from a few hours before
+  // it starts to its end, with the time left. Text only, a few times a
+  // minute.
+  const goldenEl = $("lobby-golden");
+  const showGolden = () => {
+    const now = Date.now(),
+      g = goldenHour(now),
+      left = (g.on ? g.endsAt! : g.nextAt!) - now,
+      show = g.on || left <= GOLDEN_HOUR.soonHours * 3_600_000;
+    goldenEl.hidden = !show;
+    goldenEl.classList.toggle("is-on", g.on);
+    if (!show) return;
+    const text = g.on
+      ? `Golden Hour ${GOLDEN_HOUR.coins}× · ${goldenClock(left)}`
+      : `Golden Hour in ${goldenClock(left)}`;
+    if (goldenEl.textContent !== text) goldenEl.textContent = text;
+  };
+  showGolden();
+  const goldenTimer = setInterval(showGolden, 15_000);
   const menu = $("lobby-mode-menu"),
     modeToggle = $<HTMLButtonElement>("lobby-mode");
   const setMenu = (open: boolean) => {
@@ -1295,6 +1319,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     },
     close(options = {}) {
       closed = true;
+      clearInterval(goldenTimer);
       arrived();
       cancelAnimationFrame(revealFrame);
       releaseParkedLobbyRig();
@@ -1328,4 +1353,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       document.body.classList.remove("hub-screen");
     },
   };
+}
+
+/** Time left as h:mm (whole minutes, rounded up). */
+export function goldenClock(ms: number) {
+  const minutes = Math.max(1, Math.ceil(ms / 60_000));
+  return `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, "0")}`;
 }

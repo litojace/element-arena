@@ -1096,3 +1096,35 @@
 :root[data-ui="poster"] .lobby-layer .lobby-seat-acts .lobby-promote b {
   color: var(--gold);
 }
+
+/* Golden Hour (golden-hour.ts; lobby-screen.ts showGolden): a strip over
+   the mode and PLAY from a few hours before it starts to its end. Ink and
+   gold while it waits, gold and ink while it's on, leaning like PLAY. It
+   sits in the gap over the mode button, outside the stack: in it, it
+   squeezed the mode button's hint into "…". */
+:root[data-ui="poster"] .lobby-layer .lobby-golden {
+  position: absolute;
+  right: 6px;
+  bottom: calc(100% + 6px);
+  margin: 0;
+  padding: 5px 10px 4px;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--ink);
+  color: var(--gold);
+  font: 400 calc(15px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transform: skewX(-10deg);
+  box-shadow: 3px 3px 0 var(--hot);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-golden[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-golden.is-on {
+  background: var(--gold);
+  color: var(--ink);
+}

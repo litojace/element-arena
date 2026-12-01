@@ -3,6 +3,10 @@ import { readFile, readdir } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
 import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
+import {
+  GOLDEN_HOUR,
+  goldenHourOn,
+} from "../../packages/shared/src/golden-hour";
 
 // Mythicals unlock with Void Shards (migration 20261202090000,
 // docs/mythic-shards.md): a champion collects them from raids (by the
@@ -129,6 +133,7 @@ it("uses the numbers the client shows", async () => {
       )
     ).rows[0].v;
   expect(await rule("need")).toBe(MYTHIC_SHARDS.need);
+  expect(await rule("goldenPerDay")).toBe(GOLDEN_HOUR.shardsPerDay);
   for (const [i, n] of MYTHIC_SHARDS.raid.entries())
     expect(await rule(`raid${i + 1}`)).toBe(n);
   for (const k of [
@@ -201,6 +206,7 @@ it("raids pay at most 50 a day", async () => {
   expect((await economy()).shardsToday).toEqual({
     raid: MYTHIC_SHARDS.raidPerDay,
     pvp: 0,
+    golden: 0,
   });
 });
 
@@ -290,7 +296,7 @@ it("a champion stops collecting at 300", async () => {
 
 it("turned trial wins into shards once: 10 a win, a finished trial in full", async () => {
   const sql = await readFile(
-    "supabase/migrations/20261202090000_mythic_void_shards.sql",
+    "supabase/migrations/20261202090000_void_shards_golden_hour.sql",
     "utf8",
   );
   await db.exec(
@@ -306,4 +312,60 @@ it("turned trial wins into shards once: 10 a win, a finished trial in full", asy
   await db.exec(
     `begin;delete from public.arena_mythic_shard_ledger where player_id='${ana}';delete from public.arena_mythic_shards where player_id='${ana}';delete from public.arena_champion_wins where player_id='${ana}';commit;begin`,
   );
+});
+
+it("Golden Hour is Friday to Sunday, 6 to 9 PM Pacific, as the Lobby shows it", async () => {
+  // Around both clock changes, weekdays and the hour's edges.
+  const at = [
+    "2026-12-04T17:59:00-08:00", // Fri 5:59 PM: no
+    "2026-12-04T18:00:00-08:00", // Fri 6 PM: yes
+    "2026-12-05T20:59:00-08:00", // Sat 8:59 PM: yes
+    "2026-12-05T21:00:00-08:00", // Sat 9 PM: no
+    "2026-12-06T19:30:00-08:00", // Sun: yes
+    "2026-12-07T19:30:00-08:00", // Mon: no
+    "2026-12-03T19:30:00-08:00", // Thu: no
+    "2027-03-14T18:30:00-07:00", // Sun, daylight time: yes
+    "2027-03-12T18:30:00-08:00", // Fri, before the change: yes
+    "2027-11-07T20:30:00-08:00", // Sun, back to standard time: yes
+    "2026-12-05T02:30:00Z", // Fri 6:30 PM Pacific, as UTC: yes
+  ];
+  for (const t of at) {
+    const db0 = (
+      await db.query<{ v: boolean }>(
+        "select public.arena_golden_hour($1::timestamptz) v",
+        [t],
+      )
+    ).rows[0].v;
+    expect(db0, t).toBe(goldenHourOn(Date.parse(t)));
+  }
+});
+
+it("in Golden Hour a match against people pays twice the coins and shards", async () => {
+  // Golden Hour now (inside this test's transaction only).
+  await db.exec(
+    "create or replace function public.arena_golden_hour(t timestamptz default now()) returns boolean language sql stable as $$ select true $$",
+  );
+  const m = await duel(true);
+  await record(m);
+  await record(m);
+  expect(await shards()).toBe(MYTHIC_SHARDS.pvpWin * GOLDEN_HOUR.shards);
+  const coins = (
+    await db.query<{ reason: string; amount: number }>(
+      "select reason, amount from public.arena_coin_ledger where player_id=$1 and reason in ('pvp','golden') order by reason",
+      [ana],
+    )
+  ).rows;
+  expect(coins).toEqual([
+    { reason: "golden", amount: 20 },
+    { reason: "pvp", amount: 20 },
+  ]);
+  // Golden Hour's own shard cap: 30 more than the usual 15.
+  for (let i = 0; i < 12; i++) await record(await duel(true));
+  expect(await shards()).toBe(
+    MYTHIC_SHARDS.pvpPerDay + GOLDEN_HOUR.shardsPerDay,
+  );
+  expect((await economy()).goldenHour).toBe(true);
+  // Raids are the same as any time.
+  await record(await raid([raider(bo, { character: "cindrake" })]));
+  expect(await shards(bo, "cindrake")).toBe(MYTHIC_SHARDS.raid[0]);
 });

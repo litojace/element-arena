@@ -62,6 +62,7 @@ import { fighterAvatar, fighterPortrait, scopeIds } from "../fighter-art";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { colourPreview, hasColourPalette } from "../colour-preview";
 import { previewViewBox } from "../shop-preview-layout";
+import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
 import { stageLight } from "../stage-light";
 import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
@@ -1258,7 +1259,7 @@ function shardsHow(e: Economy) {
 function shardsTodayNote(e: Economy) {
   const t = e.shardsToday;
   return t
-    ? `<small class="ui-note">Today: ${t.raid}/${MYTHIC_SHARDS.raidPerDay} from raids · ${t.pvp}/${MYTHIC_SHARDS.pvpPerDay} from matches · new Spire floors any time</small>`
+    ? `<small class="ui-note">Today: ${t.raid}/${MYTHIC_SHARDS.raidPerDay} from raids · ${t.pvp}/${MYTHIC_SHARDS.pvpPerDay} from matches${e.goldenHour ? ` · Golden Hour ${t.golden ?? 0}/${GOLDEN_HOUR.shardsPerDay} more` : ""} · new Spire floors any time</small>`
     : "";
 }
 function mythicTile(id: string, view: FitView, d: FitData) {
