@@ -709,6 +709,227 @@ function howto(id, phone) {
   return out;
 }
 
+/*
+ * Post 16, "How to play" (owner, 1 Dec: controls, how to use skills, basic
+ * tactics, where health and energy come from in each mode): a carousel of
+ * eight slides and a story. Every number is the game's (packages/shared
+ * RULES, ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, ARENAS' tips); the
+ * pictures are guide.spec.ts's (the real client and simulation) and the
+ * kit's buttons (kit.spec.ts, CHAMP=pyranda). GUIDE=1 makes only these.
+ */
+const GUIDE = "instagram-clips/guide";
+/** Where each numbered control is, from guide.spec.ts's boxes. */
+const GUIDE_MARKS = [
+  ["move", 1],
+  ["attack", 2],
+  ["skill2", 3],
+  ["ultimate", 4],
+  ["dash", 5],
+  ["jump", 6],
+  ["target", 7],
+];
+const GUIDE_CSS = `
+.land { aspect-ratio: 2868 / 1320; max-width: 100%; border: 12px solid var(--ink); border-radius: 40px; overflow: hidden; box-shadow: 14px 14px 0 rgba(0,0,0,.35); background: var(--ink); position: relative; flex: none; }
+.land img { width: 100%; height: 100%; display: block; }
+.mark { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 50%; background: var(--hot); color: #fff; font: 400 28px/44px Anton; text-align: center; box-shadow: 0 0 0 4px #fff, 3px 5px 0 4px rgba(0,0,0,.35); }
+ol.pts, ul.pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pts li { display: grid; grid-template-columns: 54px 1fr; gap: 16px; align-items: center; background: #fff; border: 4px solid var(--ink); padding: 10px 16px; box-shadow: 7px 7px 0 rgba(0,0,0,.3); font: 600 27px/1.25 Archivo; color: #222228; }
+.pts li > i { font-style: normal; width: 54px; height: 54px; border-radius: 50%; background: var(--ink); color: var(--el); font: 400 32px/54px Anton; text-align: center; }
+.pts li b { font-weight: 800; color: var(--ink); }
+.small { font: 600 24px/1.3 Archivo; color: var(--ink); }
+.small b { font-weight: 800; }
+p b { font-weight: 800; }
+h1 { font-size: 104px; }
+`;
+/** A phone screen as large as the room the words leave, up to `w` wide:
+ * sized by its height, so it shrinks rather than run into the words. */
+const shotTag = (file, w, marks = "") =>
+  `<div class="land" style="height:min(100%, ${Math.round((w * 1320) / 2868) + 24}px)"><img src="${url(`${GUIDE}/${file}`)}">${marks}</div>`;
+const pts = (rows, tag = "ul") =>
+  `<${tag} class="pts">${rows.map(([n, t]) => `<li><i>${n}</i><span>${t}</span></li>`).join("")}</${tag}>`;
+
+function guideSlides(id) {
+  const boxes = JSON.parse(readFileSync(at(`${GUIDE}/controls.json`), "utf8"));
+  // Each number on its control's top-left edge, so the control shows.
+  const marks = GUIDE_MARKS.map(([k, n]) => {
+    const [x, y, size] = boxes[k];
+    const r = (size / 2) * 0.72;
+    return `<span class="mark" style="left:${(x - r) * 100}%;top:${(y - (r * 2868) / 1320) * 100}%">${n}</span>`;
+  }).join("");
+  const kit = [0, 1, 2, 3]
+    .map(
+      (i) =>
+        `<div class="key"><img src="${url(`instagram-clips/kit/pyranda/${i}.png`)}"><b>${i < 3 ? `Skill ${i + 1}` : "Ultimate"}</b></div>`,
+    )
+    .join("");
+  const slide = (n, el, head, middle, foot, css = "") => [
+    `${id}-${n}-feed.jpg`,
+    "feed",
+    `<div class="halftone"></div>` +
+      flow("feed", head, middle, foot, GUIDE_CSS + css),
+    el,
+  ];
+  const cover = (size) =>
+    `<div class="halftone"></div>` +
+    flow(
+      size,
+      `<div class="chip">Beginner's guide · swipe →</div><h1>How to play.</h1>`,
+      shotTag("controls.png", size === "story" ? 900 : 880),
+      `<p>Controls, skills, health and energy orbs, the ring, every mode and five habits that win. <b>Save it for your first match.</b></p>`,
+      GUIDE_CSS + (size === "story" ? `h1 { font-size: 130px; }` : ""),
+    );
+  return [
+    [`${id}-1-feed.jpg`, "feed", cover("feed"), EL.electric],
+    slide(
+      2,
+      EL.water,
+      `<div class="chip">1 · Controls</div><h1>Move. Aim. Fire.</h1>`,
+      shotTag("controls.png", 880, marks),
+      pts(
+        [
+          [1, "<b>Joystick:</b> move"],
+          [2, "<b>Attack:</b> no cooldown, hold to keep firing"],
+          [
+            3,
+            "<b>Skills:</b> tap to hit the nearest enemy, or hold and drag to aim",
+          ],
+          [4, "<b>Ultimate:</b> ready when its meter is full"],
+          [5, "<b>Dash:</b> a quick dodge, every 3 s"],
+          [6, "<b>Jump:</b> hop over attacks on the ground"],
+          [7, "<b>Target:</b> tap to lock onto an enemy"],
+        ],
+        "ol",
+      ) +
+        `<div class="small"><b>On a computer:</b> WASD move · mouse aim · click attack · Q E R skills · F ultimate · right&#8209;click dash · Space jump</div>`,
+      // Two columns, so the screen keeps its size.
+      `.foot { gap: 10px; } .pts { grid-template-columns: 1fr 1fr; gap: 8px; } .pts li { padding: 6px 12px; font-size: 22px; line-height: 1.2; grid-template-columns: 40px 1fr; gap: 12px; } .pts li:last-child { grid-column: span 2; } .pts li > i { width: 40px; height: 40px; font-size: 24px; line-height: 40px; } h1 { font-size: 96px; } .small { font-size: 22px; }`,
+    ),
+    slide(
+      3,
+      EL.fire,
+      `<div class="chip">2 · Skills</div><h1>Land hits. Charge up.</h1>`,
+      `<div class="kit">${kit}</div>`,
+      pts([
+        ["1", "<b>Every basic hit</b> brings your skills back sooner."],
+        [
+          "2",
+          "<b>Three skills</b> on cooldowns: each button counts down until it's ready.",
+        ],
+        [
+          "3",
+          "<b>The ultimate</b> charges as you deal damage, and as you take it. Lost a round? You start the next one with a head start.",
+        ],
+        [
+          "EX",
+          "<b>Tap the ultimate at a third full</b> and your next skill hits 35% harder and 20% wider, for that third.",
+        ],
+      ]),
+      `.kit { display: flex; gap: 26px; justify-content: center; } .key { display: grid; justify-items: center; gap: 10px; } .key img { width: 170px; height: 170px; object-fit: cover; border-radius: 50%; } .key b { font: 400 30px/1 Anton; text-transform: uppercase; background: var(--ink); color: #fff; padding: 6px 12px; } .pts li > i { font-size: 26px; }`,
+    ),
+    slide(
+      4,
+      EL.nature,
+      `<div class="chip">3 · Orbs</div><h1>Health and energy.</h1>`,
+      `<div class="land court" style="height:min(100%, 520px)"><img src="${url(`${GUIDE}/orbs.png`)}"><span class="tag" style="left:50%;top:13%">Orb spot</span><span class="tag" style="left:50%;top:87%">Orb spot</span></div>`,
+      pts([
+        [
+          "+",
+          "<b>Green</b> heals 25% of your health. <b>Gold</b> fills 35% of your ultimate. They take turns, green first.",
+        ],
+        [
+          "18s",
+          "<b>12 s</b> into a round comes the first, then one every <b>18 s</b>, always at the top or bottom of the court's middle.",
+        ],
+        [
+          "1v1",
+          "<b>Duels:</b> one at a time, switching sides. <b>2v2, free-for-all and raids:</b> one at each spot.",
+        ],
+        [
+          "MAX",
+          "Full health? You walk through a green one, and it waits for whoever needs it.",
+        ],
+      ]),
+      `.court { aspect-ratio: 16 / 9; } .court img { width: 116%; height: auto; margin: -6.5% 0 0 -8%; } .tag { position: absolute; transform: translate(-50%, -50%); background: var(--ink); color: #7dffb0; font: 400 26px/1 Anton; text-transform: uppercase; padding: 6px 12px; } .pts li > i { font-size: 24px; }`,
+    ),
+    slide(
+      5,
+      "#ff8a7a",
+      `<div class="chip">4 · Rounds</div><h1>Beat the ring.</h1>`,
+      shotTag("ring.png", 880),
+      pts([
+        ["3", "<b>A round lasts 3 minutes.</b> Win 3 rounds to win the match."],
+        [
+          "!",
+          "<b>In the last minute</b> the ring closes in on the centre. Outside it you lose 14 health every second.",
+        ],
+        [
+          "GO",
+          "<b>Get to the middle early</b>, and make your rival cross the red.",
+        ],
+      ]),
+    ),
+    slide(
+      6,
+      EL.psychic,
+      `<div class="chip">5 · Modes</div><h1>Pick your fight.</h1>`,
+      ``,
+      pts([
+        [
+          "1v1",
+          "<b>Duel:</b> one rival, first to 3 rounds. Bait their dash, then land your big one.",
+        ],
+        [
+          "2v2",
+          "<b>Teams:</b> stay close to your partner. You both deal 10% more, and each gives the other a gift from their element: Water heals, Earth shrugs off knockback, Electric fires faster. Your attacks never hurt your partner.",
+        ],
+        [
+          "FFA",
+          "<b>Free-for-all:</b> 3 or 4 players, last one standing. Let the others trade hits, then pick your moment.",
+        ],
+        [
+          "CO-OP",
+          "<b>Raids and the Spire:</b> 1 to 4 players against bosses. Watch the wind-ups and learn each boss's trick.",
+        ],
+      ]),
+      `.mid { display: none; } .pts { gap: 16px; } .pts li { grid-template-columns: 110px 1fr; font-size: 29px; padding: 16px 18px; } .pts li > i { width: 110px; height: auto; border-radius: 0; padding: 12px 0; font-size: 34px; line-height: 1; }`,
+    ),
+    slide(
+      7,
+      EL.aura,
+      `<div class="chip">6 · Tips</div><h1>Five habits that win.</h1>`,
+      ``,
+      pts(
+        [
+          [1, "<b>Keep moving.</b> A fighter standing still is an easy hit."],
+          [2, "<b>Save your dash</b> for the big hits, not for walking."],
+          [
+            3,
+            "<b>Jump</b> attacks on the ground, and Ember Forge's vents (they glow first).",
+          ],
+          [
+            4,
+            "<b>Be at an orb spot when it's due:</b> 12 s into the round, then every 18 s.",
+          ],
+          [
+            5,
+            "<b>Use cover and know the arena:</b> stone blocks stop shots, Tide Pools surges every 7 s, Shifting Ruins' centre block sinks and rises.",
+          ],
+        ],
+        "ol",
+      ),
+      `.mid { display: none; } .pts { gap: 16px; } .pts li { font-size: 30px; padding: 16px 18px; grid-template-columns: 64px 1fr; } .pts li > i { width: 64px; height: 64px; line-height: 64px; font-size: 38px; }`,
+    ),
+    slide(
+      8,
+      EL.electric,
+      `<div class="chip">Your turn</div><h1>Now go win one.</h1>`,
+      `<div class="land" style="height:min(100%, 430px)"><img src="${url(HOWTO_SHOTS.done.file)}"></div>`,
+      `<p>Open beta, free in your browser on phone, tablet or computer. Questions? Ask in the comments.</p>${PLAY}`,
+    ),
+    [`${id}-story.jpg`, "story", cover("story"), EL.electric],
+  ];
+}
+
 const LAYOUTS = {
   art: artPost,
   shot: shotPost,
@@ -765,6 +986,19 @@ if (!only || process.env.HOWTO) {
       await shoot(page, html, [w, h], path.join(OUT, file));
     }
     console.log("how-to: 7 slides, 6 stories");
+  }
+}
+// How to play (GUIDE=1 makes only it), once guide.spec.ts has run.
+if (!only || process.env.GUIDE) {
+  if (!existsSync(at(`${GUIDE}/controls.json`)))
+    console.warn("skipped How to play: run guide.spec.ts first");
+  else {
+    for (const [file, size, body, el] of guideSlides("16-how-to-play")) {
+      const [w, h] = SIZES[size];
+      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
+      await shoot(page, html, [w, h], path.join(OUT, file));
+    }
+    console.log("how to play: 8 slides, 1 story");
   }
 }
 for (const post of POSTS) {

@@ -103,6 +103,22 @@
       "image": "03-roster-story.jpg"
     },
     {
+      "id": "16-how-to-play",
+      "at": "2026-12-02T11:40:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "16-how-to-play-1-feed.jpg",
+        "16-how-to-play-2-feed.jpg",
+        "16-how-to-play-3-feed.jpg",
+        "16-how-to-play-4-feed.jpg",
+        "16-how-to-play-5-feed.jpg",
+        "16-how-to-play-6-feed.jpg",
+        "16-how-to-play-7-feed.jpg",
+        "16-how-to-play-8-feed.jpg"
+      ],
+      "caption": "How to play Element Arena 🎮 Save this one!\n\nSwipe for the basics:\n1️⃣ Controls: joystick to move, the big button attacks (hold to keep firing). Tap a skill to hit the nearest enemy, or hold and drag to aim. Dash dodges, jump hops over attacks on the ground.\n2️⃣ Skills: every basic hit brings your skills back sooner. Your ultimate charges as you deal and take damage. Tap it at a third full for an EX skill: 35% harder, 20% wider.\n3️⃣ Orbs: green heals 25%, gold fills 35% of your ultimate. The first comes 12 s into a round, then one every 18 s, at the top or bottom of the court's middle.\n4️⃣ Rounds: 3 minutes each, first to 3 wins. In the last minute the ring closes in: outside it you lose health fast.\n5️⃣ Modes: duels, 2v2 (stay close to your partner for bonus damage and an element gift), free-for-all, raids and the Spire.\n6️⃣ Tips: keep moving, save your dash, be at the orb spot on time.\n\nOpen beta, free in your browser on phone, tablet or computer. Link in bio. Questions? Ask below 👇\n\n#ElementArena #howtoplay #indiegame #mobilegame #pvp"
+    },
+    {
       "id": "04-raid-lumiwick",
       "at": "2026-12-02T17:40:00-08:00",
       "kind": "feed",
@@ -114,6 +130,12 @@
       "at": "2026-12-03T11:40:00-08:00",
       "kind": "story",
       "image": "04-raid-lumiwick-story.jpg"
+    },
+    {
+      "id": "16-how-to-play-story",
+      "at": "2026-12-03T11:40:00-08:00",
+      "kind": "story",
+      "image": "16-how-to-play-story.jpg"
     },
     {
       "id": "12-plaza",

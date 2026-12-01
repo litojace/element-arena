@@ -136,16 +136,17 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 `apps/site/social/` were last made at the commit that last changed them
 (`git log -1 -- apps/site/social/<file>`).
 
-| Post                                                                 | Shows of the game                                                                            | Retake with                                         |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| 2 Duels, 5 Teams, 7 Free-for-all, 9 Spire, 11's cover and last slide | a real battle, whole screen: court, fighters, effects, HUD and touch controls                | `battles.spec.ts`, then pick the frame again by eye |
-| 3 Roster                                                             | the fighters' drawings, names and elements (packages/shared)                                 | `make-posts.mjs`                                    |
-| 6 Pyranda, 14 Terradon, 15 Sunbara (champion spotlights)             | the drawing, and each skill's button as a phone shows it in battle (owner, 28 Nov)           | `CHAMP=<id>` `kit.spec.ts`, then `make-posts.mjs`   |
-| 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                        | `skins.spec.ts`, `make-reel.py`                     |
-| 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                              | `report.spec.ts`, then `make-posts.mjs`             |
-| 11 Play it like an app                                               | the app icon, and Safari's steps (iOS, not the game)                                         | `HOWTO=1 make-posts.mjs`; new iOS: new screenshots  |
-| 12 Plaza, 13 Friends                                                 | the Plaza (made-up players placed by world coordinates), the Friends sheet (made-up friends) | `screens.spec.ts`, then pick the frame again by eye |
-| 1 Welcome, 4 Lumiwick                                                | paintings only                                                                               | `make-posts.mjs`                                    |
+| Post                                                                 | Shows of the game                                                                            | Retake with                                                                           |
+| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| 2 Duels, 5 Teams, 7 Free-for-all, 9 Spire, 11's cover and last slide | a real battle, whole screen: court, fighters, effects, HUD and touch controls                | `battles.spec.ts`, then pick the frame again by eye                                   |
+| 3 Roster                                                             | the fighters' drawings, names and elements (packages/shared)                                 | `make-posts.mjs`                                                                      |
+| 6 Pyranda, 14 Terradon, 15 Sunbara (champion spotlights)             | the drawing, and each skill's button as a phone shows it in battle (owner, 28 Nov)           | `CHAMP=<id>` `kit.spec.ts`, then `make-posts.mjs`                                     |
+| 16 How to play (carousel and story)                                  | a duel's controls (numbered from their boxes), 2v2's orb spots, the ring; Pyranda's buttons  | `guide.spec.ts`, `CHAMP=pyranda` `kit.spec.ts`, then `POSTS=0 GUIDE=1 make-posts.mjs` |
+| 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                        | `skins.spec.ts`, `make-reel.py`                                                       |
+| 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                              | `report.spec.ts`, then `make-posts.mjs`                                               |
+| 11 Play it like an app                                               | the app icon, and Safari's steps (iOS, not the game)                                         | `HOWTO=1 make-posts.mjs`; new iOS: new screenshots                                    |
+| 12 Plaza, 13 Friends                                                 | the Plaza (made-up players placed by world coordinates), the Friends sheet (made-up friends) | `screens.spec.ts`, then pick the frame again by eye                                   |
+| 1 Welcome, 4 Lumiwick                                                | paintings only                                                                               | `make-posts.mjs`                                                                      |
 
 Every post's frame copies Poster (colours, fonts, slabs: the CSS in
 `make-posts.mjs`), and captions name places in the game: when Poster's
@@ -231,6 +232,7 @@ point to the link in bio.
 | Mon 30 Nov, 5:40 PM | 2. Duels                  |
 | Mon 30 Nov, 5:40 PM | 11. Play it like an app   |
 | Tue 1 Dec, 5:40 PM  | 3. The roster             |
+| Wed 2 Dec, 11:40 AM | 16. How to play           |
 | Wed 2 Dec, 5:40 PM  | 4. Raid boss: Lumiwick    |
 | Thu 3 Dec, 5:40 PM  | 12. The Plaza             |
 | Fri 4 Dec, 5:40 PM  | 10. Found a bug? Tell us  |
@@ -248,6 +250,12 @@ Launch day's three go out in this order, a minute or so apart, so the grid
 player needs first (the owner: friends keep asking how). Its six stories
 go up right after (5:45 PM), before any other story; the welcome and duels
 stories follow the next morning, and the roster gets its own day.
+
+Post 16, How to play (owner, 1 Dec: controls, how to use skills, basic
+tactics, where health and energy come from in each mode), goes out at
+lunchtime on 2 Dec, beside the evening's raid post, so the players launch
+week brings find it early. Every number on it is the game's (RULES,
+ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, the arenas' tips).
 
 Added 1 Dec (owner: "the game has a few new updates"): 14 and 15 spotlight
 the champions the 30 Nov update changed (Terradon reworked, #787; Sunbara
