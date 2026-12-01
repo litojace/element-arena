@@ -71,15 +71,19 @@ for (const [skin, flat] of [
     for (let i = 0; i < front.paths.length; i++) {
       const near = front.paths[i],
         far = back.paths[i];
-      expect(near.length).toBe(33);
-      expect(far.length).toBe(33);
+      // 32 segments and a short tangent piece at each end (ground-arc.ts).
+      expect(near.length).toBe(35);
+      expect(far.length).toBe(35);
       expect(near.every((p) => p.y >= groundY - 1e-8)).toBe(true);
       expect(far.every((p) => p.y <= groundY + 1e-8)).toBe(true);
       const rx = Math.abs(near[0].x - near.at(-1)!.x) / 2;
       const ry = Math.max(...near.map((p) => p.y)) - groundY;
       expect(ry / rx).toBeCloseTo(ground, 3);
-      expect(near.at(-1)!.x).toBeCloseTo(far[0].x);
-      expect(far.at(-1)!.x).toBeCloseTo(near[0].x);
+      // The halves meet exactly at the sides, both ends leaving upright.
+      expect(near.at(-1)).toEqual(far[0]);
+      expect(far.at(-1)).toEqual(near[0]);
+      expect(near[1].x).toBe(near[0].x);
+      expect(far[1].x).toBe(far[0].x);
     }
     expect(particles.length).toBeGreaterThan(0);
     // The Void Knights' smoke rises behind them.

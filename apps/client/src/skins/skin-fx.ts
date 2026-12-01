@@ -6,6 +6,7 @@ import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import type Phaser from "phaser";
 import { hexToNumber, type SkinArt, type Trail } from "./skin-art";
 import { VOID_KNIGHTS } from "./mythic-art";
+import { groundHalfRing } from "./ground-arc";
 
 /**
  * In-game extras for Shop skins, drawn by the rig each frame: dash trails
@@ -279,16 +280,13 @@ function groundRing(
   const cy = groundY(ctx),
     rx = width / 2,
     ry = (width * groundFlat(ctx)) / 2;
-  for (let half = 0; half < 2; half++) {
-    const layer = half === 0 ? g : under;
+  // Near half in front, far half behind, closed up at the sides.
+  for (const near of [true, false]) {
+    const layer = near ? g : under;
     layer.lineStyle(lineWidth, color, alpha).beginPath();
-    for (let i = 0; i <= 32; i++) {
-      const a = half * Math.PI + (i / 32) * Math.PI;
-      const px = x + Math.cos(a) * rx,
-        py = cy + Math.sin(a) * ry;
-      if (i === 0) layer.moveTo(px, py);
-      else layer.lineTo(px, py);
-    }
+    groundHalfRing(x, cy, rx, ry, near, 32).forEach((p, i) =>
+      i ? layer.lineTo(p.x, p.y) : layer.moveTo(p.x, p.y),
+    );
     layer.strokePath();
   }
 }
