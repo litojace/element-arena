@@ -227,6 +227,15 @@ The settings from step 2 go in App Store Connect instead of a file: the app
 The script must stay executable in git (`git ls-files -s` shows `100755`):
 Xcode Cloud skips a script it can't run.
 
+Xcode Cloud also builds with automatic Swift package resolution off, so the
+Swift packages' versions are pinned in
+`App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`
+(only `capacitor-swift-pm`; the plugins are local packages in
+`node_modules`). After a Capacitor update changes the version in
+`CapApp-SPM/Package.swift`, let Xcode update that file (File → Packages →
+Resolve Package Versions) and commit it. Until then the script tries to
+resolve it on Xcode Cloud itself.
+
 ## TestFlight and the App Store
 
 1. In [App Store Connect](https://appstoreconnect.apple.com/), create the
