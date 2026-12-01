@@ -1,5 +1,5 @@
 {
   "private": true,
   "type": "commonjs",
-  "description": "Hub redesign prototype sources (CommonJS): app/numbers.js writes ../NUMBERS.md."
+  "description": "Hub redesign prototype sources (CommonJS), kept for the code comments that point to them."
 }

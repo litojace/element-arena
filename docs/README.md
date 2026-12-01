@@ -61,8 +61,8 @@ the code on `main`, the code wins. Docs in Vietnamese are marked (vi).
 - [Plaza rewards](plaza-economy.md): the Plaza's daily quests and gift boxes.
 - [Mission audit](mission-audit.md): every daily mission checked end to end.
 - [New player funnel](player-funnel.md): how many new accounts play and come back.
-- [Hub redesign](hub-redesign/README.md): the Lobby and Plaza design handoff (its Farm parts are removed).
-- [Hub redesign plan](hub-redesign/PLAN.md) and [tuning numbers](hub-redesign/NUMBERS.md): how the handoff was built (the Farm numbers are history).
+- [Hub redesign](hub-redesign/README.md): the Lobby, Plaza and Journey design handoff.
+- [Hub redesign plan](hub-redesign/PLAN.md) and [tuning numbers](hub-redesign/NUMBERS.md): how the handoff was built, and the Journey's numbers.
 
 ## Shop and cosmetics
 
@@ -78,7 +78,6 @@ the code on `main`, the code wins. Docs in Vietnamese are marked (vi).
 
 - [The game's look: Poster](ui-themes.md): the one look every player has.
 - [UI remodel plan](ui-remodel/PLAN.md): the 3 Nov 2026 remodel of every screen outside matches (an earlier look).
-- [One glass look](ui-remodel/MOBILE-GLASS.md): the 16 Nov 2026 phone pass (an earlier look, before Poster).
 - [Loading screens](loading-screens.md): the startup curtain.
 - [Loading art prompts](loading-art-prompts.md): briefs for the loading paintings.
 - [Login background study](login-background-study.md): art direction for the login.
