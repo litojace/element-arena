@@ -6,6 +6,12 @@
  * nearby to catch. A golden box (PLAZA_GIFT.goldenChance) shines, sprays
  * gold and spills twice the orbs.
  *
+ * Fun parts (owner, 1 Dec 2026): a box may hold a lucky coin orb (drawn as a
+ * gold coin; its catcher gets coins). When someone catches an orb from a
+ * box, a heart flies from the catch to its thrower. A rare rainbow box
+ * leaves everyone near it sparkling for PLAZA_GIFT.auraMs (only to look at:
+ * a ring of colour at their feet and a twinkle now and then).
+ *
  * The server decides everything (where it lands, its orbs, who caught
  * which); this file only plays it, on the server's clock. Low graphics and
  * reduced motion spray a fraction of the confetti and no glow.
@@ -35,6 +41,17 @@ const CONFETTI = [
   "#ff9b4a",
 ];
 const GOLD_CONFETTI = ["#ffcf3d", "#fff3b0", "#ffb020", "#ffffff", "#ff4f6a"];
+const RAINBOW = [
+  "#ff5a6e",
+  "#ff9b4a",
+  "#ffd65b",
+  "#7cc95a",
+  "#5fb3ff",
+  "#b88cff",
+];
+const RAINBOW_BOX: [string, string, string] = ["#b88cff", "#ffffff", "#5fb3ff"];
+/** A lucky coin orb's colour. */
+const LUCKY = "#ffcf3d";
 const ORB_COLORS = ["#ffd65b", "#8fd7ff", "#ff9bd2", "#a8f07a", "#c9a3ff"];
 /** The box's flight: how high its arc peaks (px). */
 const ARC = 150;
@@ -81,8 +98,15 @@ export interface GiftHost {
   now: () => number;
   low: () => boolean;
   reduced: () => boolean;
-  /** You caught an orb from a box (the scene shows the +1). */
-  caught: (x: number, y: number) => void;
+  /** You caught an orb from a box (the scene shows the +1); `lucky` for
+   * its lucky coin orb. */
+  caught: (x: number, y: number, lucky: boolean) => void;
+  /** Where a player stands now (profile id), if in view. */
+  posOf: (id: number) => { x: number; y: number } | null;
+  /** Everyone in view: profile id and where they stand. */
+  bodies: () => { id: number; x: number; y: number }[];
+  /** Someone caught an orb from your box (once per box and catcher). */
+  thanked: (catcher: number, gift: number) => void;
 }
 
 const pick = <T>(list: T[], n: number) => list[Math.abs(n) % list.length];
@@ -90,6 +114,11 @@ const ease = (t: number) => 1 - (1 - t) * (1 - t);
 
 export class PlazaGifts {
   private gifts = new Map<number, Gift>();
+  /** Who sparkles from a rainbow box: profile id → until (server ms). */
+  private auras = new Map<number, number>();
+  /** Feed lines said: "<gift>:<catcher>", one each (the box's last ones). */
+  private thanks = new Set<string>();
+  private nextTwinkle = 0;
   constructor(private host: GiftHost) {}
 
   /** A box tossed (or already lying here when you arrived). */
@@ -100,7 +129,12 @@ export class PlazaGifts {
       orbs.set(id, {
         x,
         y,
-        c: pick(ORB_COLORS, g.id * 7 + id),
+        c:
+          g.lucky === id
+            ? LUCKY
+            : g.rainbow
+              ? pick(RAINBOW, id)
+              : pick(ORB_COLORS, g.id * 7 + id),
         landed: false,
       });
     const age = this.host.now() - g.at;
@@ -108,7 +142,7 @@ export class PlazaGifts {
     this.gifts.set(g.id, {
       g,
       orbs,
-      colors: g.golden ? GOLD : pick(BOXES, g.id),
+      colors: g.rainbow ? RAINBOW_BOX : g.golden ? GOLD : pick(BOXES, g.id),
       // Arrived after it opened: no burst again, the orbs already out.
       landed: late,
       opened: late,
@@ -129,9 +163,35 @@ export class PlazaGifts {
       if (!gift || !orb) continue;
       gift.orbs.delete(orbId);
       if (!who) continue;
-      this.sparkle(orb.x, orb.y, orb.c, 8);
-      if (who === this.host.me()) this.host.caught(orb.x, orb.y);
+      const lucky = gift.g.lucky === orbId;
+      this.sparkle(orb.x, orb.y, orb.c, lucky ? 14 : 8);
+      if (who === this.host.me()) this.host.caught(orb.x, orb.y, lucky);
+      if (who === gift.g.by) continue;
+      // A thank-you: a heart from the catch to the thrower.
+      const to = this.host.posOf(gift.g.by);
+      if (to)
+        this.host.fx.push({
+          heart: 1,
+          x: orb.x,
+          y: orb.y,
+          z: 20,
+          tx: to.x,
+          ty: to.y,
+          t: 0,
+          life: 0.9,
+        });
+      const key = `${giftId}:${who}`;
+      if (gift.g.by === this.host.me() && !this.thanks.has(key)) {
+        this.thanks.add(key);
+        if (this.thanks.size > 40)
+          this.thanks.delete(this.thanks.values().next().value!);
+        this.host.thanked(who, giftId);
+      }
     }
+  }
+  /** Is this player sparkling from a rainbow box? (tests) */
+  sparkling(id: number) {
+    return (this.auras.get(id) ?? 0) > this.host.now();
   }
 
   /** How many boxes are in the air or open (tests). */
@@ -142,7 +202,10 @@ export class PlazaGifts {
   list() {
     return [...this.gifts.values()].map((b) => ({
       id: b.g.id,
+      by: b.g.by,
       golden: b.g.golden,
+      rainbow: !!b.g.rainbow,
+      lucky: b.g.lucky ?? null,
       landed: b.landed,
       opened: b.opened,
       orbs: [...b.orbs].map(([id, o]) => [id, o.x, o.y]),
@@ -155,6 +218,7 @@ export class PlazaGifts {
   /** One frame: move the boxes and orbs on, and play landings and openings. */
   update() {
     const now = this.host.now();
+    this.twinkle(now);
     for (const [id, b] of this.gifts) {
       const g = b.g,
         age = (b.age = now - g.at);
@@ -221,9 +285,10 @@ export class PlazaGifts {
   /** The big moment: the lid flies, confetti and ribbons, a shockwave. */
   private open(b: Gift) {
     const fx = this.host.fx,
-      golden = b.g.golden,
+      rainbow = !!b.g.rainbow,
+      golden = b.g.golden || rainbow,
       cut = this.host.reduced() ? 4 : this.host.low() ? 2 : 1,
-      colors = golden ? GOLD_CONFETTI : CONFETTI;
+      colors = rainbow ? RAINBOW : b.g.golden ? GOLD_CONFETTI : CONFETTI;
     const x = b.x,
       y = b.y;
     fx.push({ ring: 1, x, y, t: 0, life: 0.6, c: b.colors[0] });
@@ -237,7 +302,13 @@ export class PlazaGifts {
         t: 0,
         life: 0.5,
       });
-    if (golden) {
+    if (rainbow)
+      fx.push(
+        { ring: 1, x, y, t: -0.12, life: 0.75, c: RAINBOW[0] },
+        { ring: 1, x, y, t: -0.24, life: 0.9, c: RAINBOW[2] },
+        { ring: 1, x, y, t: -0.36, life: 1.05, c: RAINBOW[4] },
+      );
+    else if (golden) {
       fx.push(
         { ring: 1, x, y, t: -0.12, life: 0.75, c: "#ffcf3d" },
         { ring: 1, x, y, t: -0.24, life: 0.9, c: "#fff3b0" },
@@ -289,13 +360,48 @@ export class PlazaGifts {
     // Last, so it is drawn over the confetti, and above the spray.
     if (golden)
       fx.push({
-        text: "Golden gift!",
+        text: rainbow ? "Rainbow gift!" : "Golden gift!",
         x,
-        y: y - 130,
+        // Under the event chip on a small phone at 130.
+        y: y - 105,
         t: 0,
         life: 1.6,
         small: 1,
       });
+    // A rainbow box: everyone near it sparkles for a while (the server's
+    // clock, so a late arrival sees the same end).
+    if (rainbow) {
+      const until = b.g.at + PLAZA_GIFT.flightMs + PLAZA_GIFT.openMs;
+      for (const p of this.host.bodies())
+        if (Math.hypot(p.x - x, p.y - y) < PLAZA_GIFT.rainbowReach)
+          this.auras.set(p.id, until + PLAZA_GIFT.auraMs);
+    }
+  }
+
+  /** Now and then, a twinkle over each sparkling player (none with reduced
+   * motion: the ring at their feet stays). */
+  private twinkle(now: number) {
+    if (!this.auras.size) return;
+    for (const [id, until] of this.auras)
+      if (until <= now) this.auras.delete(id);
+    if (this.host.reduced() || now < this.nextTwinkle) return;
+    this.nextTwinkle = now + (this.host.low() ? 900 : 450);
+    for (const id of this.auras.keys()) {
+      const p = this.host.posOf(id);
+      if (!p) continue;
+      this.host.fx.push({
+        g: "✦",
+        x: p.x + (Math.random() - 0.5) * 50,
+        y: p.y,
+        z: 30 + Math.random() * 60,
+        vx: 0,
+        vy: 0,
+        vz: 40,
+        t: 0,
+        life: 0.8,
+        c: pick(RAINBOW, Math.floor(Math.random() * 6)),
+      });
+    }
   }
 
   private sparkle(x: number, y: number, c: string, n: number) {
@@ -317,8 +423,29 @@ export class PlazaGifts {
     }
   }
 
-  /** Ground shadows under boxes in the air and orbs (before the depth pass). */
-  shadows(g: CanvasRenderingContext2D) {
+  /** Ground shadows under boxes in the air and orbs, and the sparkling
+   * players' rings of colour (before the depth pass). */
+  shadows(g: CanvasRenderingContext2D, time = 0) {
+    if (this.auras.size) {
+      const now = this.host.now();
+      for (const [id, until] of this.auras) {
+        const p = this.host.posOf(id);
+        if (!p || until <= now) continue;
+        // Fades over its last 3 s; turns slowly (still with reduced motion).
+        const a = Math.min(1, (until - now) / 3000),
+          turn = this.host.reduced() ? 0 : time * 1.5;
+        g.lineWidth = 4;
+        for (let i = 0; i < RAINBOW.length; i++) {
+          const s = turn + (i / RAINBOW.length) * Math.PI * 2;
+          g.strokeStyle = RAINBOW[i];
+          g.globalAlpha = 0.75 * a;
+          g.beginPath();
+          g.ellipse(p.x, p.y, 30, 11, 0, s, s + Math.PI / 3);
+          g.stroke();
+        }
+        g.globalAlpha = 1;
+      }
+    }
     for (const b of this.gifts.values()) {
       const alpha = this.fade(b);
       if (alpha <= 0) continue;
@@ -345,7 +472,7 @@ export class PlazaGifts {
   ) {
     for (const b of this.gifts.values()) {
       const alpha = this.fade(b);
-      if (b.g.golden && !b.opened)
+      if ((b.g.golden || b.g.rainbow) && !b.opened)
         glow(b.x, b.y - 18 - b.z, 60, "255,214,90", 0.7 * n * alpha);
       if (b.opened)
         for (const o of b.orbs.values()) {
@@ -374,14 +501,17 @@ export class PlazaGifts {
           draw: (g, time) => this.drawBox(g, b, time, this.boxAlpha(b)),
         });
       if (!b.opened) continue;
-      for (const o of b.orbs.values()) {
+      for (const [id, o] of b.orbs) {
         const p = this.orbAt(b, o);
         out.push({
           x: p.x,
           y: p.y,
           z: p.z,
           name: "gift-orb",
-          draw: (g, time) => drawOrb(g, p.x, p.y, p.z, o.c, time, alpha),
+          draw: (g, time) =>
+            b.g.lucky === id
+              ? drawCoin(g, p.x, p.y, p.z, time, alpha)
+              : drawOrb(g, p.x, p.y, p.z, o.c, time, alpha),
         });
       }
     }
@@ -424,7 +554,7 @@ export class PlazaGifts {
     g.translate(b.x, b.y - b.z - 13 * BOX_SCALE);
     g.rotate(b.spin);
     g.scale(BOX_SCALE, BOX_SCALE);
-    if (b.g.golden && !this.host.low()) {
+    if ((b.g.golden || b.g.rainbow) && !this.host.low()) {
       // A soft shine round a golden box.
       const pulse = 0.55 + 0.25 * Math.sin(time * 6);
       const gr = g.createRadialGradient(0, -2, 4, 0, -2, 40);
@@ -517,6 +647,40 @@ function drawOrb(
   g.fillStyle = "#fff";
   g.beginPath();
   g.arc(x, y, 6, 0, 7);
+  g.fill();
+  g.globalAlpha = 1;
+}
+
+/** A lucky coin orb: a spinning gold coin with a soft shine. */
+function drawCoin(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y0: number,
+  z: number,
+  time: number,
+  alpha: number,
+) {
+  const y = y0 - 24 - z + Math.sin(time * 5 + x) * 3,
+    w = Math.max(0.2, Math.abs(Math.cos(time * 3 + x))),
+    gr = g.createRadialGradient(x, y, 2, x, y, 26);
+  gr.addColorStop(0, "rgba(255,240,170,.9)");
+  gr.addColorStop(1, "rgba(255,207,61,0)");
+  g.globalAlpha = alpha;
+  g.fillStyle = gr;
+  g.beginPath();
+  g.arc(x, y, 26, 0, 7);
+  g.fill();
+  g.fillStyle = "#c99417";
+  g.beginPath();
+  g.ellipse(x, y, 11 * w, 11, 0, 0, 7);
+  g.fill();
+  g.fillStyle = LUCKY;
+  g.beginPath();
+  g.ellipse(x, y, 9 * w, 9, 0, 0, 7);
+  g.fill();
+  g.fillStyle = "#fff3b0";
+  g.beginPath();
+  g.ellipse(x - 2 * w, y - 3, 3 * w, 3, 0, 0, 7);
   g.fill();
   g.globalAlpha = 1;
 }

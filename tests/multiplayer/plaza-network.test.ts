@@ -254,8 +254,11 @@ it("tosses a gift box for everyone in your Plaza, one at a time, and its orbs ar
     PLAZA_GIFT.reach * 0.5,
   );
   expect(gift.orbs).toHaveLength(
-    gift.golden ? PLAZA_GIFT.goldenOrbs : PLAZA_GIFT.orbs,
+    gift.golden || gift.rainbow ? PLAZA_GIFT.goldenOrbs : PLAZA_GIFT.orbs,
   );
+  // A lucky coin orb, when it has one, is one of its orbs.
+  if (gift.lucky !== undefined)
+    expect(gift.orbs.map(([id]) => id)).toContain(gift.lucky);
   // Too soon: refused before the database is asked.
   expect(await emit(ann.socket, "plaza-gift")).toEqual({
     ok: false,
@@ -276,7 +279,24 @@ it("tosses a gift box for everyone in your Plaza, one at a time, and its orbs ar
   expect(ben.seen.giftGone).toEqual(ann.seen.giftGone);
   const orbRecords = records.filter((e) => e.kind === "orb");
   expect(orbRecords.length).toBeGreaterThan(0);
-  for (const e of orbRecords) expect(e.ref).toMatch(/^[0-9]{6,12}-[0-9]{1,9}$/);
+  for (const e of orbRecords) {
+    expect(e.ref).toMatch(/^[0-9]{6,12}-[0-9]{1,9}$/);
+    // A gift's orb is no Orb Shower's; lucky only for its lucky orb.
+    expect(e.shower).toBeUndefined();
+  }
+  expect(orbRecords.filter((e) => e.lucky).length).toBe(
+    gift.lucky !== undefined &&
+      ann.seen.giftGone.some(
+        ([g, o, who]) => g === gift.id && o === gift.lucky && who,
+      )
+      ? 1
+      : 0,
+  );
+  // The thrower is thanked once per orb the others caught.
+  const thrower = server!.plaza.accountOf(ann.socket.id!);
+  const thanks = records.filter((e) => e.kind === "thanks");
+  expect(thanks.length).toBe(orbRecords.length);
+  for (const e of thanks) expect(e.player).toBe(thrower);
   // What nobody catches fades away.
   await ticks(Math.ceil(PLAZA_GIFT.lastsMs / 50));
   const gone = new Set(ann.seen.giftGone.map(([, o]) => o));

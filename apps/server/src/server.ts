@@ -129,6 +129,7 @@ import {
   BOT_LABELS,
   type BotDifficulty,
 } from "./bot.js";
+import { APP_STORE_URL, appStoreLookup } from "./app-store.js";
 /** The result screen's Rematch, optionally with another fighter (bot matches). */
 const rematchSchema = z
   .object({ character: characterSchema.optional() })
@@ -334,8 +335,17 @@ export function createArenaServer(
     snapshotDelta?: boolean;
     /** How long a drain waits for a finished match to be filed (10 s). */
     reportGraceMs?: number;
+    /**
+     * The iPhone app's version on the App Store (app-store.ts), sent to each
+     * client so an app that is behind can offer the update. Defaults to
+     * Apple's lookup on a live server (autoTick); none (null) in tests.
+     */
+    appStoreVersion?: () => Promise<string | null>;
   } = {},
 ) {
+  const appStoreVersion =
+    options.appStoreVersion ??
+    (options.autoTick === false ? async () => null : appStoreLookup());
   const connectionLog =
     options.connectionLog ??
     (options.autoTick === false
@@ -2282,6 +2292,11 @@ export function createArenaServer(
     // Every ability this server knows: an iPhone app built before a new
     // skill says it is out of date (apps/client/src/app-outdated.ts).
     socket.emit("game-content", { abilities: ABILITY_IDS });
+    // And the app's version on the App Store, with where to get it.
+    void appStoreVersion().then((version) => {
+      if (socket.connected)
+        socket.emit("app-store", { version, url: APP_STORE_URL });
+    });
     const signedIn = socket.data.account as Account | undefined;
     if (signedIn && !signedIn.guest)
       void presenceHistory.touch(signedIn.id, socket.data.accessToken);
@@ -4379,7 +4394,8 @@ export function createArenaServer(
         pairBlocked,
       );
       if (!r.ok) return fail(cb, r.error);
-      io.sockets.sockets.get(r.to)?.emit("plaza-pair-ask", r.ask);
+      // A townsperson answers on the server (no socket to ask).
+      if (r.to) io.sockets.sockets.get(r.to)?.emit("plaza-pair-ask", r.ask);
       reply(cb, { ok: true });
     });
     socket.on("plaza-pair-answer", (data: unknown, cb: unknown) => {
@@ -4427,15 +4443,38 @@ export function createArenaServer(
             gifts: r?.left ?? 0,
           });
         }
-        // On the Plaza's own clock (its last step), as its orbs are.
-        const thrown = plaza.throwGift(
-          socket.id,
-          Math.random() < PLAZA_GIFT.goldenChance,
-        );
-        if (thrown) toPlaza(thrown.plaza, "plaza-gift", thrown.gift);
+        // On the Plaza's own clock (its last step), as its orbs are. One
+        // roll: rainbow (rare), else golden, else plain.
+        const roll = Math.random(),
+          rainbow = roll < PLAZA_GIFT.rainbowChance,
+          thrown = plaza.throwGift(
+            socket.id,
+            !rainbow &&
+              roll < PLAZA_GIFT.rainbowChance + PLAZA_GIFT.goldenChance,
+            undefined,
+            rainbow,
+          );
+        if (thrown) {
+          toPlaza(thrown.plaza, "plaza-gift", thrown.gift);
+          // Engagement, for the owner: boxes tossed (orbs caught from them
+          // are arena_plaza_days.gift_thanks).
+          console.log(
+            "plaza-gift",
+            JSON.stringify({
+              kind: thrown.gift.rainbow
+                ? "rainbow"
+                : thrown.gift.golden
+                  ? "golden"
+                  : "plain",
+              lucky: !!thrown.gift.lucky,
+              players: plaza.mates(socket.id).length,
+            }),
+          );
+        }
         reply(cb, {
           ok: true,
           golden: !!thrown?.gift.golden,
+          rainbow: !!thrown?.gift.rainbow,
           gifts: r.left ?? 0,
         });
       } catch (error) {
@@ -4749,8 +4788,11 @@ export function createArenaServer(
    * so caps hold and the newest progress reaches the browser last.
    */
   const plazaQueue = new Map<string, Promise<void>>();
-  const recordPlaza = (key: string, event: Omit<PlazaRecord, "player">) => {
-    const player = plaza.accountOf(key);
+  const recordPlaza = (
+    key: string,
+    event: Omit<PlazaRecord, "player">,
+    player = plaza.accountOf(key),
+  ) => {
     if (!player || !accounts.recordPlaza) return;
     const run = (plazaQueue.get(player) ?? Promise.resolve())
       .then(() => accounts.recordPlaza!({ player, ...event }))
@@ -4771,8 +4813,18 @@ export function createArenaServer(
         io.sockets.sockets.get(key)?.emit(event, data);
   };
   const plazaEvent = (e: PlazaEvent) => {
-    if (e.type === "orb") recordPlaza(e.key, { kind: "orb", ref: e.ref });
-    else if (e.type === "goal") recordPlaza(e.key, { kind: "goal" });
+    if (e.type === "orb") {
+      recordPlaza(e.key, {
+        kind: "orb",
+        ref: e.ref,
+        ...(e.shower ? { shower: true } : {}),
+        ...(e.lucky ? { lucky: true } : {}),
+      });
+      // The thrower's thanks, on their account's queue (they may have left
+      // the Plaza: their progress then waits for their next visit).
+      if (e.thanks)
+        recordPlaza(e.thanks.key, { kind: "thanks" }, e.thanks.account);
+    } else if (e.type === "goal") recordPlaza(e.key, { kind: "goal" });
     else if (e.type === "lap")
       recordPlaza(e.key, {
         kind: "lap",
@@ -4785,6 +4837,8 @@ export function createArenaServer(
       io.sockets.sockets.get(e.key)?.emit("plaza-fish", e.note);
     else if (e.type === "news") toPlaza(e.plaza, "plaza-news", e.news);
     else if (e.type === "giftGone") toPlaza(e.plaza, "plaza-gift-gone", e.gone);
+    else if (e.type === "pair")
+      io.sockets.sockets.get(e.key)?.emit("plaza-pair", e.start);
     else toPlaza(e.plaza, "plaza-orbs", e.orbs);
   };
   /** Move everyone in the Plaza, run the pitch and the orbs, send each player what is near. */

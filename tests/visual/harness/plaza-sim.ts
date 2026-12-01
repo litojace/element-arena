@@ -55,7 +55,12 @@ w.__plazaGiftsThrown = [] as boolean[];
 w.__plazaGolden = false;
 /** Tests: a gift box tossed by someone else (profile `by`, standing at
  * x0, y0), as the server would send it. */
-w.__plazaOtherGift = (x0: number, y0: number, golden = false) => {
+w.__plazaOtherGift = (
+  x0: number,
+  y0: number,
+  golden = false,
+  rainbow = false,
+) => {
   const other = world.join("gift-other", "acct-gift-other", {
     name: "Nova",
     title: null,
@@ -70,7 +75,7 @@ w.__plazaOtherGift = (x0: number, y0: number, golden = false) => {
     lastX: 1,
     lastY: 0,
   });
-  const t = world.throwGift("gift-other", golden, Date.now());
+  const t = world.throwGift("gift-other", golden, Date.now(), rainbow);
   if (t) w.__sock?.fire("plaza-gift", t.gift);
   return other.profile.id;
 };
@@ -118,7 +123,8 @@ const handle = (ev: string, data: any) => {
   if (ev === "plaza-pair-ask") {
     const r = world.pairAsk(ME, data?.to, data?.kind, Date.now());
     if (!r.ok) return r;
-    (w.__plazaPairAsks ??= []).push({ to: r.to, ...r.ask });
+    // A townsperson (to: null) answers on its own, in the world's step.
+    if (r.to) (w.__plazaPairAsks ??= []).push({ to: r.to, ...r.ask });
     return { ok: true };
   }
   if (ev === "plaza-pair-answer") {
@@ -217,6 +223,9 @@ function fire(e: ReturnType<PlazaWorld["step"]>[number]) {
   else if (e.type === "orbs") w.__sock?.fire("plaza-orbs", e.orbs);
   else if (e.type === "fish") w.__sock?.fire("plaza-fish", e.note);
   else if (e.type === "giftGone") w.__sock?.fire("plaza-gift-gone", e.gone);
+  // A townsperson took your pair emote (only yours: ME plays here).
+  else if (e.type === "pair" && e.key === ME)
+    w.__sock?.fire("plaza-pair", e.start);
   // A gift orb caught: the database counts it toward the orbs quest.
   else if (e.type === "orb")
     w.__plazaOrbRefs = [...(w.__plazaOrbRefs ?? []), e.ref];

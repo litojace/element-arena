@@ -739,7 +739,7 @@ test("a gift box flies, bursts open, and its orbs are for the others", async ({
   expect(errors).toEqual([]);
 });
 
-test("townsfolk keep a quiet Plaza lively, marked as bots, with no card", async ({
+test("townsfolk keep a quiet Plaza lively, marked as bots, with an NPC's card", async ({
   page,
 }, info) => {
   test.setTimeout(120_000);
@@ -768,8 +768,9 @@ test("townsfolk keep a quiet Plaza lively, marked as bots, with no card", async 
   expect(world.population).toBe(1);
   expect(world.folk.length).toBeGreaterThanOrEqual(8);
   expect(world.folk.every(Boolean)).toBe(true);
-  // Tapping one opens no player card (no Add friend for an NPC). Stand
-  // below the dancer, so they're mid-screen and not under the top bar.
+  // Tapping one opens their card with the pair emotes only: no Add friend,
+  // party, report or block for an NPC (plaza-townsfolk.spec.ts plays one).
+  // Stand below the dancer, so they're mid-screen and not under the top bar.
   await page.evaluate(() => (window as any).__plazaPosition(1480, 840));
   // The page takes the server's move a moment later (up to ~4 s here), then
   // its camera eases over, slowly on a CPU renderer and sometimes pausing a
@@ -807,10 +808,19 @@ test("townsfolk keep a quiet Plaza lively, marked as bots, with no card", async 
     ),
   ).toBe("pz-cv");
   await page.mouse.click(spot.x, spot.y);
-  await page.waitForTimeout(300);
-  await expect(page.locator("#pz-card")).toBeHidden();
-  await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
+  const card = page.locator("#pz-card");
+  await expect(card).toBeVisible();
+  await expect(card).toContainText("Dancer");
+  await expect(card.locator('[data-pc="pair"]')).toHaveCount(3);
+  await expect(
+    card.locator(
+      '[data-pc="friend"], [data-pc="party"], [data-pc="report"], [data-pc="block"]',
+    ),
+  ).toHaveCount(0);
   await snap(page, info, "plaza-townsfolk");
+  await card.locator('[data-pc="close"]').click();
+  await expect(card).toBeHidden();
+  await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
   expect(errors).toEqual([]);
 });
 

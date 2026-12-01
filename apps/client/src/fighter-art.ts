@@ -8,6 +8,7 @@ import {
   type SkinLook,
 } from "./creature-design";
 import { MENU_GROUND_FLAT } from "./ground";
+import type { Facing } from "./animation/controller";
 
 /**
  * The menu art's contact shadow (SVG art units), for anything on its plane:
@@ -74,16 +75,11 @@ export function fighterArt(
   look?: SkinLook | null,
   /** Without masked overlays (see creatureLayers). */
   flat = false,
+  /** Which way it faces: the front, or the back and side the battle shows
+   * (the Plaza turns fighters with how they walk, plaza-view.ts). */
+  dir: Facing = "down",
 ) {
-  return creatureSvg(
-    id,
-    "down",
-    undefined,
-    viewBox,
-    "normal",
-    look,
-    flat,
-  ).replace(
+  return creatureSvg(id, dir, undefined, viewBox, "normal", look, flat).replace(
     "<svg ",
     `<svg role="img" data-fighter="${id}" aria-label="${CHARACTERS[id].name}" `,
   );

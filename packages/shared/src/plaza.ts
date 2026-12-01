@@ -70,19 +70,51 @@ export const PLAZA_GIFT = {
   goldenChance: 0.1,
   /** Orbs lie this long before they fade (ms after the toss). */
   lastsMs: 14_000,
+  /**
+   * Thanks (owner, 1 Dec 2026; migration 20261201150000_plaza_gift_fun.sql):
+   * every `thanksEvery` orbs others catch from your boxes pay you
+   * `thanksCoins`, at most `thanksCoinsDaily` a Pacific day.
+   */
+  thanksEvery: 5,
+  thanksCoins: 2,
+  thanksCoinsDaily: 20,
+  /** How often a box holds a lucky coin orb (golden and rainbow ones always
+   * do): its catcher gets `luckyCoins`, at most `luckyDaily` times a day. */
+  luckyChance: 0.25,
+  luckyCoins: 5,
+  luckyDaily: 3,
+  /** A rainbow box (instead of a golden one): golden's orbs, and everyone
+   * within `rainbowReach` px when it opens sparkles for `auraMs` (only to
+   * look at). */
+  rainbowChance: 0.02,
+  rainbowReach: 260,
+  auraMs: 60_000,
+  /** Catching all ORB_SHOWER.perShower orbs of one Orb Shower earns a box,
+   * at most this many a day. */
+  showerDaily: 2,
 } as const;
 /** Gift boxes a player may still toss today. */
 export function plazaGiftsLeft(
   questsDone: number,
   fish: number,
   thrown: number,
+  showers = 0,
 ) {
   return Math.max(
     0,
     PLAZA_GIFT.freeDaily +
       questsDone * PLAZA_GIFT.perQuest +
-      Math.min(fish, PLAZA_GIFT.fishDaily) -
+      Math.min(fish, PLAZA_GIFT.fishDaily) +
+      Math.min(showers, PLAZA_GIFT.showerDaily) -
       thrown,
+  );
+}
+/** Coins the thanks have paid after `n` orbs from your boxes were caught. */
+export function plazaThanksCoins(n: number) {
+  return Math.min(
+    PLAZA_GIFT.thanksCoinsDaily,
+    Math.floor(Math.max(0, n) / PLAZA_GIFT.thanksEvery) *
+      PLAZA_GIFT.thanksCoins,
   );
 }
 /** A gift box in flight or open: who tossed it (profile id), from and to,
@@ -97,6 +129,10 @@ export interface PlazaGift {
   at: number;
   golden: boolean;
   orbs: [number, number, number][];
+  /** A rainbow box (PLAZA_GIFT.rainbowChance; older servers: none). */
+  rainbow?: boolean;
+  /** Its lucky coin orb's id, if it has one (PLAZA_GIFT.luckyChance). */
+  lucky?: number;
 }
 /** Orbs gone from a gift box: [gift id, orb id, who caught it (0 = nobody)]. */
 export type PlazaGiftGone = [number, number, number][];
@@ -2108,6 +2144,12 @@ export interface PlazaProgress {
   fishTitle?: boolean;
   /** Gift boxes still to toss today (PLAZA_GIFT; older databases: none). */
   gifts?: number;
+  /** Orbs others caught from your boxes today (PLAZA_GIFT.thanksEvery). */
+  giftThanks?: number;
+  /** Lucky coin orbs that paid today (PLAZA_GIFT.luckyDaily). */
+  lucky?: number;
+  /** Gift boxes earned today by catching a whole Orb Shower. */
+  showerGifts?: number;
   bestLapMs: number | null;
   board: { name: string; ms: number; me?: boolean }[];
 }
@@ -2119,7 +2161,7 @@ export type PlazaNews =
 /** What the game server reports to the database (arena_plaza_record). */
 export interface PlazaRecord {
   player: string;
-  kind: "orb" | "goal" | "lap" | "cheers" | "photo" | "fish";
+  kind: "orb" | "goal" | "lap" | "cheers" | "photo" | "fish" | "thanks";
   /** Orbs: "<shower>-<orb id>"; fish: the fish's id (PLAZA_FISH). */
   ref?: string;
   /** Laps: the time in ms. */
@@ -2135,4 +2177,8 @@ export interface PlazaRecord {
   bookSize?: number;
   /** Fish: a Rare or Legendary one, which earns a gift box (PLAZA_GIFT). */
   gift?: boolean;
+  /** Orbs: an Orb Shower's (its 10th that counts earns a gift box). */
+  shower?: boolean;
+  /** Orbs: a gift box's lucky coin orb (PLAZA_GIFT.luckyCoins). */
+  lucky?: boolean;
 }

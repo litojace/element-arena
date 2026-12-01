@@ -267,6 +267,9 @@ describe("the Plaza world", () => {
       for (const e of world.step(DT, now)) {
         if (e.type === "orb") {
           expect(e.key).toBe("s1");
+          // A shower's orb (all of them earn a gift box), never thanked.
+          expect(e.shower).toBe(true);
+          expect(e.thanks).toBeUndefined();
           orbEvents.push(e.ref);
         }
         if (e.type === "orbs") {
