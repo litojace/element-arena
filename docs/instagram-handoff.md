@@ -114,7 +114,7 @@ Watch main instead: `git log` on `apps/client` since the last change to
   says so when fewer than five days remain.
 - **More champion spotlights:** `CHAMP=<id>` with `kit.spec.ts` captures a
   champion's skill buttons. Add a `champion` post in `make-posts.mjs` like
-  Pyranda's.
+  Pyranda's (Terradon and Sunbara added 1 Dec, posts 14 and 15).
 
 ## Posting task (prompt)
 
