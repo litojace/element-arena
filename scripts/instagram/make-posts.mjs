@@ -179,6 +179,43 @@ const POSTS = [
       ["Chestnut Storm", "Ultimate: five blasts march across the arena."],
     ],
   },
+  // The 30 Nov update's champions (owner, 1 Dec: "the game has a few new
+  // updates"): Terradon reworked (#787), Sunbara heals teammates (#786).
+  {
+    id: 14,
+    name: "terradon",
+    kind: "champion",
+    champion: "terradon",
+    eyebrow: "Reworked · Champion spotlight",
+    moves: [
+      ["Bedrock Pillar", "A stone pillar rises at the aim and blocks it all."],
+      ["Shell Up", "Tuck in, take less damage, then burst out and shove."],
+      [
+        "Aftershock",
+        "The ground shakes: move and you slow, dash and you stun.",
+      ],
+      [
+        "Mountain Wake",
+        "Ultimate: a walking mountain that throws enemies aside.",
+      ],
+    ],
+  },
+  {
+    id: 15,
+    name: "sunbara",
+    kind: "champion",
+    champion: "sunbara",
+    eyebrow: "New kit · Champion spotlight",
+    moves: [
+      ["Yuzu Toss", "A bursting yuzu that heals Sunbara as it hits."],
+      ["Warm Spring", "A warm spring at the aim heals allies standing in it."],
+      ["Daybreak", "A flash of morning light that stuns enemies nearby."],
+      [
+        "Sunlink",
+        "Ultimate: a ray of sunlight that heals an ally on the move.",
+      ],
+    ],
+  },
   {
     id: 7,
     name: "free-for-all",

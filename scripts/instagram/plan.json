@@ -146,13 +146,26 @@
       "at": "2026-12-05T17:40:00-08:00",
       "kind": "feed",
       "image": "13-friends-feed.jpg",
-      "caption": "Bring your friends. 👯\n\nShare your friend code, invite them to your room, jump into theirs, or watch their match live, all from the Lobby. Then team up in 2v2, or settle it in a duel.\n\nOpen beta, free in your browser on phone, tablet or computer. Tag the friend you're bringing. 👇\n\n#ElementArena #indiegame #mobilegame #pvp #browsergame"
+      "caption": "Bring your friends. 👯\n\nShare your friend code, invite them to your room, jump into theirs, or watch their match live, all from the Lobby. Party up with up to three friends: the party follows its leader into every room, and the leader picks who can join and runs a ready check. Then team up in 2v2, or settle it in a duel.\n\nOpen beta, free in your browser on phone, tablet or computer. Tag the friend you're bringing. 👇\n\n#ElementArena #indiegame #mobilegame #pvp #browsergame"
     },
     {
       "id": "13-friends-story",
       "at": "2026-12-06T11:40:00-08:00",
       "kind": "story",
       "image": "13-friends-story.jpg"
+    },
+    {
+      "id": "14-terradon",
+      "at": "2026-12-06T17:40:00-08:00",
+      "kind": "feed",
+      "image": "14-terradon-feed.jpg",
+      "caption": "Champion spotlight: Terradon, reworked 🪨\n\nA sleepy boulder tortoise who moves the ground itself. New this week: it raises stone pillars, shakes the court and wakes as a walking mountain.\n\n🗿 Bedrock Pillar: a stone pillar rises at the aim and blocks it all\n🐢 Shell Up: tuck in, take less damage, then burst out and shove\n🌋 Aftershock: the ground shakes. Move and you slow, dash and you stun\n⛰️ Mountain Wake (ultimate): a walking mountain that throws enemies aside\n\nOpen beta, free in your browser. Link in bio.\n\n#ElementArena #indiegame #mobilegame #characterdesign #pvp"
+    },
+    {
+      "id": "14-terradon-story",
+      "at": "2026-12-07T11:40:00-08:00",
+      "kind": "story",
+      "image": "14-terradon-story.jpg"
     },
     {
       "id": "05-teams",
@@ -166,6 +179,19 @@
       "at": "2026-12-08T11:40:00-08:00",
       "kind": "story",
       "image": "05-teams-story.jpg"
+    },
+    {
+      "id": "15-sunbara",
+      "at": "2026-12-08T17:40:00-08:00",
+      "kind": "feed",
+      "image": "15-sunbara-feed.jpg",
+      "caption": "Champion spotlight: Sunbara, now a healer ☀️\n\nA capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend, and now it heals teammates from afar.\n\n🍊 Yuzu Toss: a bursting yuzu that heals Sunbara as it hits\n♨️ Warm Spring: a warm spring at the aim heals allies standing in it\n🌅 Daybreak: a flash of morning light that stuns enemies nearby\n🔆 Sunlink (ultimate): a ray of sunlight that keeps healing an ally on the move\n\nWho's your 2v2 partner? Tag them. 👇\n\n#ElementArena #indiegame #mobilegame #characterdesign #pvp"
+    },
+    {
+      "id": "15-sunbara-story",
+      "at": "2026-12-09T11:40:00-08:00",
+      "kind": "story",
+      "image": "15-sunbara-story.jpg"
     },
     {
       "id": "06-pyranda",
