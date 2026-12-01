@@ -237,7 +237,7 @@ describe("Snuff Out and the lanterns", () => {
     a.raid.trait = "moonlit";
     expect(a.lit(edge.x, edge.y)).toBe(true);
   });
-  it("lights a patch of floor where Voltkit's Ball Lightning lands", () => {
+  it("lights a patch of floor round Voltkit's Lightning Rod", () => {
     const a = gloom();
     park(a);
     const p = place(a, "p0", 800, 800);
@@ -245,7 +245,7 @@ describe("Snuff Out and the lanterns", () => {
     expect(a.lit(1100, 800)).toBe(false);
     a.cast(
       p,
-      CHARACTERS.voltkit.skills.find((s) => s.id === "ball-lightning")!,
+      CHARACTERS.voltkit.skills.find((s) => s.id === "lightning-rod")!,
     );
     expect(a.lit(1100, 800)).toBe(true);
     run(a, GLOOMSHADE.sparkLight + 0.2);

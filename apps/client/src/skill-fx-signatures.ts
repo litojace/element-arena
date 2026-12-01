@@ -509,31 +509,6 @@ const zap: ImpactFn = (scene, a, x, y) => {
     life: 2.2,
   });
 };
-const ballTrail = shed(0.03, (fx, x, y) => {
-  // Sparks spin off the ball in every direction.
-  const aa = Math.random() * TAU;
-  sparks(fx, x, y, 1, SPARK, 0.6, { angle: aa, spread: 0.2, z: 18 });
-});
-const ballBurst: ImpactFn = (scene, a, x, y) => {
-  const fx = fxFor(scene),
-    r = a.explosion ?? 100;
-  sparks(fx, x, y, 22, SPARK, 1.3);
-  fx.burst({
-    x,
-    y,
-    z: 16,
-    count: 6,
-    kind: "smoke",
-    color: [0x6a7488, 0x9aa4b8],
-    speed: [20, r * 0.6],
-    up: [30, 70],
-    life: [0.8, 1.3],
-    size: [12, 20],
-    grav: -18,
-    drag: 1.4,
-  });
-  fx.decal({ kind: "scorch", x, y, r: r * 0.5, color: 0x9fe8ff, life: 3 });
-};
 const staticGlide: CastFn = (scene, _a, x, y) => {
   const fx = fxFor(scene);
   // Charged up: static crackles off the fur and stands motes on end.
@@ -1392,7 +1367,6 @@ const SIGNATURES: Record<string, Sig> = {
   // Electric
   "spark-dart": { projectile: sparkTrail, impact: zap },
   "static-lance": { projectile: sparkTrail, impact: zap },
-  "ball-lightning": { projectile: ballTrail, impact: ballBurst },
   "static-glide": { cast: staticGlide },
   "coil-swipe": { cast: coilSwipe },
   "magnet-lash": { projectile: magnetTrail, impact: magnetHit },

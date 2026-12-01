@@ -892,7 +892,7 @@ export const GLOOMSHADE = {
   streakGap: 1,
   /** Live raids, a party of 3+: faster attacks and a shorter exposure. */
   party: { cadence: 0.8, expose: 0.8 },
-  /** Voltkit's Ball Lightning lights its landing spot this long. */
+  /** Voltkit's Lightning Rod lights the ground round it this long (as long as it stands, without the Tall Rod rite). */
   sparkLight: 3,
   /** Mystowl's Third-Eye Ray and Duskveil's Haunted Lantern reveal the real one. */
   revealRay: 4,
@@ -1228,8 +1228,8 @@ export const RAID_BOSS_PERKS: Partial<
   },
   gloomshade: {
     voltkit: {
-      skill: "Ball Lightning",
-      text: "Lights up where it bursts for 3 seconds, showing true shadows.",
+      skill: "Lightning Rod",
+      text: "Lights up the ground round the rod while it stands, showing true shadows.",
     },
     lumoth: {
       skill: "Radiant Flare",
@@ -2671,7 +2671,7 @@ export interface RaidState {
   decoys?: { id: number; x: number; y: number }[];
   /** Creeping Curse stacks per raider, and who is Haunted until when. */
   curses?: Record<string, { stacks: number; hauntedUntil: number }>;
-  /** Short-lived light (Voltkit's Ball Lightning; `moon`: Nightfall's pools). */
+  /** Short-lived light (Voltkit's Lightning Rod; `moon`: Nightfall's pools). */
   lights?: {
     x: number;
     y: number;

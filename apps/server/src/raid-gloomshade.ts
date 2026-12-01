@@ -897,19 +897,21 @@ export class GloomshadeArena extends RaidArena {
     const r = this.raid,
       boss = this.boss();
     const aim = { x: p.lastInput.aimX, y: p.lastInput.aimY };
-    // Voltkit's Ball Lightning lights its landing spot.
-    if (a.id === "ball-lightning") {
-      const d = normalize(aim.x - p.x || 1, aim.y - p.y),
-        reach = Math.min(Math.hypot(aim.x - p.x, aim.y - p.y), 600);
-      r.lights = [
-        ...(r.lights ?? []),
-        {
-          x: p.x + d.x * reach,
-          y: p.y + d.y * reach,
-          radius: 160,
-          until: this.time + G.sparkLight,
-        },
-      ];
+    // Voltkit's Lightning Rod lights the ground round it while it stands.
+    if (a.id === "lightning-rod") {
+      const rod = [...this.zones]
+        .reverse()
+        .find((z) => z.owner === p.id && z.ability.id === a.id);
+      if (rod)
+        r.lights = [
+          ...(r.lights ?? []),
+          {
+            x: rod.x,
+            y: rod.y,
+            radius: 160,
+            until: this.time + G.sparkLight,
+          },
+        ];
     }
     // Lumoth's Radiant Flare relights lanterns and cleanses curses nearby.
     if (a.id === "radiant-flare") {

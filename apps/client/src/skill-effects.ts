@@ -219,26 +219,6 @@ export function drawProjectile(
       g.fillStyle(WHITE).fillCircle(pr.x, pr.y, r * 0.55);
       return;
     }
-    case "ball-lightning": {
-      g.fillStyle(c, 0.18).fillCircle(pr.x, pr.y, r * 1.9);
-      g.fillStyle(c, 0.85).fillCircle(pr.x, pr.y, r);
-      g.fillStyle(WHITE, 0.9).fillCircle(pr.x, pr.y, r * 0.45);
-      g.lineStyle(2, WHITE, 0.85);
-      for (let i = 0; i < 4; i++) {
-        const aa = t * 5 + i * (TAU / 4) + hash(seed + i);
-        zigzag(
-          g,
-          pr.x + Math.cos(aa) * r * 0.6,
-          pr.y + Math.sin(aa) * r * 0.6,
-          pr.x + Math.cos(aa) * r * 1.8,
-          pr.y + Math.sin(aa) * r * 1.8,
-          3,
-          4,
-          seed + i * 5,
-        );
-      }
-      return;
-    }
     case "tide-needle": {
       const len = 30;
       const bx = pr.x - Math.cos(angle) * len,
@@ -694,22 +674,6 @@ export function playImpact(
           y,
           blast * Math.min(1, k * 2),
         );
-        if (a.id === "ball-lightning") {
-          g.lineStyle(2.5, WHITE, 1 - k);
-          for (let i = 0; i < 7; i++) {
-            const aa = (i * TAU) / 7;
-            zigzag(
-              g,
-              x,
-              y,
-              x + Math.cos(aa) * blast,
-              y + Math.sin(aa) * blast,
-              4,
-              8,
-              i * 9 + Math.floor(k * 5),
-            );
-          }
-        }
       },
       3,
     );

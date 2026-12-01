@@ -217,6 +217,9 @@ export function previewShape(
       const distance = ability.follow
         ? 0
         : Math.min(ability.range, Math.hypot(aim.x - from.x, aim.y - from.y));
+      // Lightning Rod: the line it will run from you to the rod.
+      if (ability.rod && distance > 1)
+        shape.polygons.push(lane(from, angle, distance, ability.rod.width * 2));
       shape.discs.push({
         x: from.x + Math.cos(angle) * distance,
         y: from.y + Math.sin(angle) * distance,

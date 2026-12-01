@@ -167,7 +167,7 @@ const universal: Record<string, string> = {
 const rosterIconSources: Record<string, string> = {
   "Spark Dart": "Spark",
   "Static Lance": "Arc Pulse",
-  "Ball Lightning": "Charge Orb",
+  "Lightning Rod": "Charge Orb",
   "Static Glide": "Slipstream",
   Thunderstorm: "Overcharge",
   "Practice Grid": "Livewire Field",

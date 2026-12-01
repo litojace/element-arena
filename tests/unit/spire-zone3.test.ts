@@ -439,7 +439,7 @@ describe("the elite (floor 25): Inkpurr's Grasping Hands", () => {
     volt.lastInput = { ...volt.lastInput, aimX: 900, aimY: 400 };
     a.cast(
       volt,
-      CHARACTERS.voltkit.skills.find((s) => s.id === "ball-lightning")!,
+      CHARACTERS.voltkit.skills.find((s) => s.id === "lightning-rod")!,
     );
     expect(a.raid.lights).toEqual([]);
   });

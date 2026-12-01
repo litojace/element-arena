@@ -59,7 +59,8 @@ describe("stone cover", () => {
     Object.assign(p, { x: 400, y: 300 });
     Object.assign(q, { x: 605, y: 300 });
     arena.cast(p, {
-      ...CHARACTERS.voltkit.skills[1],
+      ...CHARACTERS.voltkit.skills[0],
+      status: undefined,
       speed: 20000,
       explosion: 240,
     });

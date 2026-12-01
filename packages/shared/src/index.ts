@@ -663,6 +663,13 @@ export interface Ability {
   /** Cage: the ring closes in to `shrinkTo` px over its duration. */
   cage?: { shrinkTo: number };
   /**
+   * Lightning Rod: a zone at the aim that strikes nothing itself; a line from
+   * its owner to it hits each enemy it crosses (within `width` px) at most
+   * every `every` seconds, while the owner is within `reach` px and no wall
+   * is in between.
+   */
+  rod?: { width: number; every: number; reach: number };
+  /**
    * Surf that ricochets (Shell Ricochet): off a wall the dash bounces, up to
    * `bounces` times, instead of sliding along it.
    */
@@ -816,21 +823,23 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         { speed: 1500, radius: 12, status: "paralysis", statusDuration: 0.6 },
       ),
       ability(
-        "ball-lightning",
-        "Ball Lightning",
-        "projectile",
+        "lightning-rod",
+        "Lightning Rod",
+        "zone",
         8,
         10,
-        "A slow electric orb that flies through enemies, zapping the nearest one within 150 px for 3 every 0.3 seconds, then bursts at the end of its flight for 8. Every zap and the burst slow for a moment, and it deals 30% more to enemies already slowed, stunned or otherwise hindered: stay near it and each zap hurts more.",
+        "Plant a lightning rod at the aim (up to 450 px) for 3 seconds: a crackling line runs from you to it, and every enemy the line crosses takes 8 and is paralysed for a moment (each at most every half second). Run, glide and circle to sweep it through them. Walls cut the line, and it fades while you are more than 750 px away.",
+        // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
+        // zaps few players noticed. The face of the game gets a skill that
+        // rewards moving well.
         {
-          speed: 360,
-          range: 640,
-          radius: 22,
-          explosion: 100,
-          bonusVsStatus: 1.3,
-          status: "slow",
-          statusDuration: 0.3,
-          aura: { radius: 150, tick: 0.3, damage: 3 },
+          range: 450,
+          radius: 18,
+          duration: 3,
+          knockback: 0,
+          status: "paralysis",
+          statusDuration: 0.4,
+          rod: { width: 16, every: 0.5, reach: 750 },
         },
       ),
       ability(
@@ -2562,7 +2571,7 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * Retuned again for the second round of smarter bots (2026-11-22).
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 1.054,
+  voltkit: 1,
   cindrake: 0.974,
   tidefin: 1.062,
   auralynx: 0.853,
@@ -3826,10 +3835,10 @@ export const RITES: Rite[] = [
   rite(
     "voltkit",
     "minor",
-    "ball-lightning",
-    "Big Ball",
-    "Ball Lightning's blast is 30% wider.",
-    { mul: { explosion: 1.3 } },
+    "lightning-rod",
+    "Tall Rod",
+    "Lightning Rod stands 4s instead of 3s.",
+    { set: { duration: 4 } },
   ),
   rite(
     "voltkit",
@@ -3858,10 +3867,10 @@ export const RITES: Rite[] = [
   rite(
     "voltkit",
     "major",
-    "ball-lightning",
-    "Thunderhead",
-    "Ball Lightning becomes three orbs of 10 damage with smaller blasts.",
-    { set: { kind: "barrage", count: 3, damage: 10, explosion: 70 } },
+    "lightning-rod",
+    "High Voltage",
+    "Lightning Rod's line hits for 11 instead of 8.",
+    { set: { damage: 11 } },
   ),
   rite(
     "cindrake",

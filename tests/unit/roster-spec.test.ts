@@ -27,7 +27,7 @@ const ROSTER: Record<
     basic: ["Spark Dart", 270],
     skills: [
       ["Static Lance", 8],
-      ["Ball Lightning", 10],
+      ["Lightning Rod", 10],
       ["Static Glide", 12],
       ["Thunderstorm", 20],
     ],

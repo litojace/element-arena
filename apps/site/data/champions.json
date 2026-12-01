@@ -26,12 +26,12 @@
         "status": "paralysis"
       },
       {
-        "name": "Ball Lightning",
-        "description": "A slow electric orb that flies through enemies, zapping the nearest one within 3 m for 3 every 0.3 seconds, then bursts at the end of its flight for 8. Every zap and the burst slow for a moment, and it deals 30% more to enemies already slowed, stunned or otherwise hindered: stay near it and each zap hurts more.",
-        "kind": "projectile",
+        "name": "Lightning Rod",
+        "description": "Plant a lightning rod at the aim (up to 9 m) for 3 seconds: a crackling line runs from you to it, and every enemy the line crosses takes 8 and is paralysed for a moment (each at most every half second). Run, glide and circle to sweep it through them. Walls cut the line, and it fades while you are more than 15 m away.",
+        "kind": "zone",
         "damage": 8,
         "cooldown": 10,
-        "status": "slow"
+        "status": "paralysis"
       },
       {
         "name": "Static Glide",

@@ -285,32 +285,6 @@ const waveCast: NonNullable<FxKit["cast"]>[string] = (
   });
 };
 
-// ───────────── Voltkit · Ball Lightning's zaps ─────────────
-function ballZap(
-  scene: Phaser.Scene,
-  _a: Ability,
-  x: number,
-  y: number,
-  tx: number,
-  ty: number,
-  color: number,
-  shot: Shot,
-) {
-  const fx = fxFor(scene),
-    seed = Math.floor(Math.random() * 1000);
-  shot(fx.reduced ? 100 : 200, (k) => {
-    const fade = 1 - k;
-    fx.bolt(x, y - 10, tx, ty - 18, color, {
-      width: 2.6 * fade + 0.6,
-      jag: 0.3,
-      branches: 1,
-      seed: seed + Math.floor(k * 4),
-      alpha: fade,
-    });
-    fx.glow(tx, ty - 18, 22, color, 0.6 * fade);
-  });
-}
-
 // ───────────── Voltkit · Thunderstorm ─────────────
 function stormWindup(
   g: G,
@@ -984,5 +958,5 @@ export const revolutionKit: FxKit = {
     "sticky-mochi": mochiSplat,
   },
   projectile: { "sticky-mochi": stickyMochi },
-  beam: { "ball-lightning": ballZap },
+  beam: {},
 };
