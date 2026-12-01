@@ -1316,9 +1316,35 @@ export function openPlaza(options) {
     }
     return im;
   };
-  // Views started painting this frame: each is an SVG drawn into a bitmap
-  // (bakeView), so a crowd turning at once spreads that over a few frames.
-  let viewPaints = 0;
+  // Back and side views wait their turn: one painted at a time, when the
+  // page is idle. Each is an SVG drawn into a bitmap on the main thread; a
+  // crowd turning at once (the townsfolk on their rounds) painted several
+  // back to back, frames a CPU-drawn canvas (CI, an old phone) can't spare:
+  // the fishing fight's slow-frame test and the Photo Spot's ran out of
+  // time on CI after #809.
+  const viewQueue = [];
+  let viewBusy = false;
+  const whenIdle = (fn) =>
+    typeof requestIdleCallback === "function"
+      ? requestIdleCallback(fn, { timeout: 1500 })
+      : setTimeout(fn, 60);
+  const paintNextView = () => {
+    if (viewBusy || !running) return;
+    const job = viewQueue.shift();
+    if (!job) return;
+    viewBusy = true;
+    whenIdle(() =>
+      bakeView(job.art)
+        .then(
+          (sprite) => (job.v.sprite = sprite),
+          () => {},
+        )
+        .finally(() => {
+          viewBusy = false;
+          paintNextView();
+        }),
+    );
+  };
   /** What to draw for a body this frame: its view's sprite, or the front
    *  until that one is painted (also when the view can't be painted). */
   const spriteOf = (b) => {
@@ -1326,16 +1352,15 @@ export function openPlaza(options) {
     if (!im?.sprite || !b.view || b.view === "down") return im?.sprite;
     let v = im.views.get(b.view);
     if (!v) {
-      if (viewPaints >= 1) return im.sprite;
-      viewPaints++;
       v = { sprite: null };
       im.views.set(b.view, v);
       const [character, skin, colour] = im.look,
         view = b.view;
-      bakeView((flat) => options.art(character, skin, flat, colour, view)).then(
-        (sprite) => (v.sprite = sprite),
-        () => {},
-      );
+      viewQueue.push({
+        v,
+        art: (flat) => options.art(character, skin, flat, colour, view),
+      });
+      paintNextView();
     }
     return v.sprite ?? im.sprite;
   };
@@ -6346,7 +6371,6 @@ export function openPlaza(options) {
         if (b.dash && Math.random() < 0.8)
           b.trail.push({ x: px, y: py, z: b.z, t: 0 });
       }
-      viewPaints = 0;
       for (const b of BODIES()) {
         if (b.emoteT > 0) b.emoteT -= dt;
         if (b.dance > 0) b.dance -= dt;
@@ -6658,6 +6682,8 @@ export function openPlaza(options) {
       }
       layer.style.display = "";
       running = true;
+      // Views that waited while the Plaza was hidden.
+      paintNextView();
       frozen = false;
       layer.dataset.frozen = "false";
       last = performance.now();
