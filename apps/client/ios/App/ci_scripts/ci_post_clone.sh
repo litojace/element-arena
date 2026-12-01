@@ -21,3 +21,11 @@ node --version
 cd "${CI_PRIMARY_REPOSITORY_PATH:-$(cd "$(dirname "$0")/../../../../.." && pwd)}"
 npm ci --include=dev --no-audit --no-fund
 npm run ios:build
+
+# Xcode Cloud builds with automatic package resolution off, so the Swift
+# packages' versions must be pinned in Package.resolved (committed under
+# App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm). Resolving here
+# refreshes it if `cap sync` changed Package.swift (a Capacitor update); if
+# Xcode refuses, the committed file is used as it is.
+xcodebuild -resolvePackageDependencies -project apps/client/ios/App/App.xcodeproj ||
+  echo "warning: package resolution failed; building with the committed Package.resolved"
