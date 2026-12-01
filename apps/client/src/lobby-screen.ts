@@ -10,7 +10,7 @@ import {
   sparkLeft,
   type Journey,
 } from "../../../packages/shared/src/journey";
-import type { Economy } from "../../../packages/shared/src/shop";
+import { bountyFor, type Economy } from "../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
 import { iconLabel, menuIcon } from "./menu-icons";
 import { fighterStageArt, wornSkin } from "./fighter-selection";
@@ -542,7 +542,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   </div>
   <div class="lobby-nameplate">
     <button type="button" class="lobby-step" data-lobby-step="-1" aria-label="Previous fighter">‹</button>
-    <div class="lobby-name"><h2 id="lobby-fighter-name"></h2><span class="lobby-name-tags"><span class="element-pill" id="lobby-fighter-element"></span><small class="lobby-host-name" id="lobby-host-name"></small><span class="lobby-rank-chip" id="lobby-rank-chip" role="img" hidden></span></span></div>
+    <div class="lobby-name"><h2 id="lobby-fighter-name"></h2><span class="lobby-name-tags"><span class="element-pill" id="lobby-fighter-element"></span><small class="lobby-host-name" id="lobby-host-name"></small><span class="lobby-rank-chip" id="lobby-rank-chip" role="img" hidden></span><span class="lobby-streak-chip" id="lobby-streak-chip" hidden></span></span></div>
     <button type="button" class="lobby-step" data-lobby-step="1" aria-label="Next fighter">›</button>
   </div>
 </section>
@@ -1175,6 +1175,20 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         chip.style.setProperty("--rank", rank?.color ?? "");
         if (rank) chip.setAttribute("aria-label", rank.label);
         else chip.removeAttribute("aria-label");
+      }
+      // Your win streak against people (BOUNTY): from 2 in a row, and the
+      // bounty on you from 3. Not under a leader's fighter.
+      const streak = host ? 0 : (view.economy?.pvpStreak?.now ?? 0);
+      const streakChip = $("lobby-streak-chip");
+      streakChip.hidden = streak < 2;
+      if (streak >= 2) {
+        const text = `Streak ${streak}`;
+        if (streakChip.textContent !== text) streakChip.textContent = text;
+        const b = bountyFor(streak);
+        streakChip.classList.toggle("is-wanted", b.coins > 0);
+        streakChip.title = b.coins
+          ? `${streak} wins in a row against players. Bounty on you: ${b.coins} coins and ${b.shards} Void Shards to whoever beats you.`
+          : `${streak} wins in a row against players. One more and there's a bounty on you.`;
       }
       layer.querySelector(".lobby-name")!.classList.toggle("is-host", !!crown);
       $("lobby-fighter").classList.toggle("is-host", !!host);

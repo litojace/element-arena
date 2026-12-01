@@ -1,7 +1,11 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
-import { MYTHIC_SHARDS } from "../../packages/shared/src/shop";
+import {
+  BOUNTY,
+  MYTHIC_SHARDS,
+  bountyFor,
+} from "../../packages/shared/src/shop";
 import { RAID_BOSSES } from "../../packages/shared/src/raid-roster";
 import {
   GOLDEN_HOUR,
@@ -134,6 +138,11 @@ it("uses the numbers the client shows", async () => {
     ).rows[0].v;
   expect(await rule("need")).toBe(MYTHIC_SHARDS.need);
   expect(await rule("goldenPerDay")).toBe(GOLDEN_HOUR.shardsPerDay);
+  expect(await rule("bountyFrom")).toBe(BOUNTY.from);
+  expect(await rule("bountyCoinsPerWin")).toBe(BOUNTY.coinsPerWin);
+  expect(await rule("bountyCoinsMax")).toBe(BOUNTY.coinsMax);
+  expect(await rule("bountyShardsMax")).toBe(BOUNTY.shardsMax);
+  expect(await rule("bountyCoinsPerDay")).toBe(BOUNTY.coinsPerDay);
   for (const [i, n] of MYTHIC_SHARDS.raid.entries())
     expect(await rule(`raid${i + 1}`)).toBe(n);
   for (const k of [
@@ -296,7 +305,7 @@ it("a champion stops collecting at 300", async () => {
 
 it("turned trial wins into shards once: 10 a win, a finished trial in full", async () => {
   const sql = await readFile(
-    "supabase/migrations/20261202090000_void_shards_golden_hour.sql",
+    "supabase/migrations/20261202090000_rewards_shards_golden_streaks.sql",
     "utf8",
   );
   await db.exec(
@@ -368,4 +377,73 @@ it("in Golden Hour a match against people pays twice the coins and shards", asyn
   // Raids are the same as any time.
   await record(await raid([raider(bo, { character: "cindrake" })]));
   expect(await shards(bo, "cindrake")).toBe(MYTHIC_SHARDS.raid[0]);
+});
+
+it("wins in a row make a streak; beating someone on 3 or more collects the bounty", async () => {
+  const streak = async (id: string) =>
+    (
+      await db.query<{ streak: number; best: number }>(
+        "select streak, best from public.arena_pvp_streaks where player_id=$1",
+        [id],
+      )
+    ).rows[0] ?? { streak: 0, best: 0 };
+  const bounty = async (id: string) =>
+    (
+      await db.query<{ amount: number }>(
+        "select amount from public.arena_coin_ledger where player_id=$1 and reason='bounty' order by id",
+        [id],
+      )
+    ).rows.map((r) => r.amount);
+  // Bo wins 4 in a row (a receipt sent twice counts once).
+  for (let i = 0; i < 4; i++) {
+    const m = await duel(false);
+    await record(m);
+    await record(m);
+  }
+  expect(await streak(bo)).toEqual({ streak: 4, best: 4 });
+  expect(await streak(ana)).toEqual({ streak: 0, best: 0 });
+  expect((await economy(bo)).pvpStreak).toEqual({ now: 4, best: 4 });
+  // Ana ends it: Bo's bounty (4 wins: 40 coins, 4 shards) is hers.
+  const before = await shards();
+  const end = await duel(true);
+  await record(end);
+  await record(end);
+  expect(await bounty(ana)).toEqual([bountyFor(4).coins]);
+  expect(await shards()).toBe(
+    before + MYTHIC_SHARDS.pvpWin + bountyFor(4).shards,
+  );
+  expect(await streak(bo)).toEqual({ streak: 0, best: 4 });
+  expect(await streak(ana)).toEqual({ streak: 1, best: 1 });
+  expect((await economy()).bountyToday).toBe(40);
+  // Two wins in a row are no bounty yet.
+  await record(await duel(false));
+  await record(await duel(false));
+  await record(await duel(true));
+  expect(await bounty(ana)).toEqual([40]);
+});
+
+it("bounties are capped: 50 a match, 150 a day", async () => {
+  await db.exec(
+    `reset role;insert into public.arena_pvp_streaks(player_id,streak,best) values ('${bo}',9,9)`,
+  );
+  const paid: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    await db.exec(
+      `reset role;update public.arena_pvp_streaks set streak=9 where player_id='${bo}'`,
+    );
+    await record(await duel(true));
+  }
+  paid.push(
+    ...(
+      await db.query<{ amount: number }>(
+        "select amount from public.arena_coin_ledger where player_id=$1 and reason='bounty' order by id",
+        [ana],
+      )
+    ).rows.map((r) => r.amount),
+  );
+  expect(paid).toEqual([
+    BOUNTY.coinsMax,
+    BOUNTY.coinsMax,
+    BOUNTY.coinsPerDay - 2 * BOUNTY.coinsMax,
+  ]);
 });

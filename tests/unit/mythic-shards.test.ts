@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { MYTHIC_SHARDS, type Economy } from "../../packages/shared/src/shop";
-import { shardsGained } from "../../apps/client/src/accounts";
+import {
+  BOUNTY,
+  MYTHIC_SHARDS,
+  bountyFor,
+  type Economy,
+} from "../../packages/shared/src/shop";
+import { shardsGained, streakNews } from "../../apps/client/src/accounts";
 import {
   purchase,
   shardLocked,
@@ -76,5 +81,27 @@ describe("Void Shards in the Shop", () => {
     expect(shardsGained(before, before)).toBeNull();
     // Spending them on the unlock is not news.
     expect(shardsGained(before, economy({ shards: {} }))).toBeNull();
+  });
+});
+
+describe("win streaks and bounties", () => {
+  it("say a bounty collected, or one put on you, after a match", () => {
+    const at = (now: number, bountyToday = 0) =>
+      economy({ pvpStreak: { now, best: now }, bountyToday });
+    expect(streakNews(at(1), at(1, 40))).toBe("Bounty claimed: +40 coins");
+    expect(streakNews(at(2), at(3))).toBe(
+      "3 wins in a row! Bounty on you: 30 coins",
+    );
+    expect(streakNews(at(1), at(2))).toBeNull();
+    expect(streakNews(at(3), at(0))).toBeNull();
+    expect(streakNews(undefined, at(5))).toBeNull();
+  });
+  it("price a streak's bounty: from 3 wins, at most 50 coins and 5 shards", () => {
+    expect(bountyFor(2)).toEqual({ coins: 0, shards: 0 });
+    expect(bountyFor(3)).toEqual({ coins: 30, shards: 3 });
+    expect(bountyFor(9)).toEqual({
+      coins: BOUNTY.coinsMax,
+      shards: BOUNTY.shardsMax,
+    });
   });
 });

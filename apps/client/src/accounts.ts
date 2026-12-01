@@ -41,7 +41,12 @@ import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
 import { openMissions, type MissionsScreen } from "./screens/missions";
-import { MYTHIC_SHARDS, type Economy } from "../../../packages/shared/src/shop";
+import {
+  BOUNTY,
+  MYTHIC_SHARDS,
+  bountyFor,
+  type Economy,
+} from "../../../packages/shared/src/shop";
 import type { DailyGiftState } from "../../../packages/shared/src/daily-gifts";
 import { noteSeenRewards } from "./reward-reveal";
 import {
@@ -1562,6 +1567,8 @@ export class AccountUI {
       this.missionsScreen?.refresh();
       const gained = shardsGained(before, economy);
       if (gained) this.hooks.notify(gained, "ok");
+      const news = streakNews(before, economy);
+      if (news) this.hooks.notify(news, "ok");
     } catch {
       /* Shop storage needs migration 010. */
     }
@@ -2591,4 +2598,23 @@ export function shardsGained(
         `+${x.got} Void Shards · ${CHARACTERS[x.c].name} ${Math.min(x.have, MYTHIC_SHARDS.need)}/${MYTHIC_SHARDS.need}${x.have >= MYTHIC_SHARDS.need ? ": Mythical ready to unlock" : ""}`,
     )
     .join(" · ");
+}
+
+/**
+ * A bounty collected, or a streak that just put one on you (BOUNTY), after
+ * a match: null when neither (and on a first load).
+ */
+export function streakNews(
+  before: Economy | undefined,
+  after: Economy,
+): string | null {
+  if (!before?.pvpStreak || !after.pvpStreak) return null;
+  const got = (after.bountyToday ?? 0) - (before.bountyToday ?? 0);
+  if (got > 0) return `Bounty claimed: +${got} coins`;
+  const now = after.pvpStreak.now;
+  if (now > before.pvpStreak.now && now >= BOUNTY.from) {
+    const b = bountyFor(now);
+    return `${now} wins in a row! Bounty on you: ${b.coins} coins`;
+  }
+  return null;
 }

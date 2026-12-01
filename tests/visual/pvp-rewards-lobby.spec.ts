@@ -99,3 +99,43 @@ for (const size of SIZES)
       await snap(page, info, `golden-hour-${c.name}-${size.name}`);
       expect(errors).toEqual([]);
     });
+
+/*
+ * Your win streak beside the rank (BOUNTY): from 2 wins in a row, in the
+ * hot colour once there's a bounty on you (3 or more).
+ */
+for (const size of SIZES)
+  test(`the streak chip beside the rank (${size.name})`, async ({
+    page,
+  }, info) => {
+    await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({
+        response,
+        body: `${await response.text()}
+const streakFetch = window.fetch.bind(window);
+window.fetch = async (input, init) => {
+  const r = await streakFetch(input, init);
+  if (!String(input).endsWith("/api/economy")) return r;
+  const body = await r.clone().json();
+  body.pvpStreak = { now: 4, best: 6 };
+  return Response.json(body);
+};`,
+      });
+    });
+    const errors = await open(page, "2026-12-08T12:00:00-08:00", size);
+    const chip = page.locator("#lobby-streak-chip");
+    await expect(chip).toBeVisible();
+    await expect(chip).toHaveText("Streak 4");
+    await expect(chip).toHaveClass(/is-wanted/);
+    await expect(chip).toHaveAttribute("title", /Bounty on you: 40 coins/);
+    // On the nameplate's row, inside the screen, over nothing else.
+    const c = await box(page, "#lobby-streak-chip");
+    for (const other of ["#lobby-fighter-element", "#lobby-rank-chip"]) {
+      if (!(await page.locator(other).isVisible())) continue;
+      expect(overlaps(c, await box(page, other)), other).toBe(false);
+    }
+    expect(c.x + c.width).toBeLessThanOrEqual(size.width);
+    await snap(page, info, `streak-chip-${size.name}`);
+    expect(errors).toEqual([]);
+  });

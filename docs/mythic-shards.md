@@ -5,7 +5,7 @@
 > Tướng gom mảnh khi được chơi: **raid là nguồn chính**, rồi Spire, rồi trận PvP.
 > Chủ game muốn đổi Mythical sang mảnh ghép kiếm từ boss và Spire để người chơi
 > đánh boss nhiều hơn, và giao cho session tự nghiên cứu và chốt các điểm còn
-> mở (1/12). Migration `20261202090000_void_shards_golden_hour.sql`; con số dùng
+> mở (1/12). Migration `20261202090000_rewards_shards_golden_streaks.sql`; con số dùng
 > chung ở `MYTHIC_SHARDS` (`packages/shared/src/shop.ts`).
 
 Chỉ đọc số tổng hợp trên production (`SELECT`, không tên, email hay id người
@@ -116,11 +116,33 @@ một giờ**: với ít người chơi, đây là cách để vào trận gặp
   thông báo có sẵn (Admin → Announce); tự động gửi mỗi tuần thì cần chủ game
   đồng ý, vì nó tới máy của mọi người chơi.
 
-## 7. Bước tiếp theo đã đề xuất (chưa làm)
+## 7. Chuỗi thắng và truy nã
 
-1. **Phần thưởng mùa rank mỗi tháng:** khung hoặc huy hiệu theo bậc cao nhất đạt
+Chủ game duyệt đề xuất ngày 1/12. Ý tưởng lấy từ thể loại battle arena: người
+thắng liên tiếp có cái để khoe, người khác có lý do để "săn" họ.
+
+- **Chuỗi thắng:** thắng liên tiếp trận với người (có tài khoản, chơi 20 giây trở
+  lên, không bỏ trận). Thua thì về 0. Lưu cả chuỗi dài nhất (`arena_pvp_streaks`).
+  Mỗi biên nhận trận chỉ được tính một lần (`arena_pvp_streak_receipts`).
+- **Truy nã:** chuỗi 3 trận trở lên là bị truy nã. Ai thắng người đó nhận
+  **10 xu cho mỗi trận trong chuỗi của họ** (tối đa 50 xu một trận, tối đa 150 xu
+  một ngày) và **số mảnh bằng độ dài chuỗi** (tối đa 5) cho tướng đang chơi.
+  Trong trận 2v2 hay FFA, mỗi người thắng nhận phần thưởng theo chuỗi dài nhất
+  trong số người thua. Shared: `BOUNTY`, `bountyFor` trong
+  `packages/shared/src/shop.ts`; database: `arena_pvp_streak_step`.
+- **Lobby:** chip "Streak 4" cạnh chip rank, hiện từ 2 trận thắng liên tiếp.
+  Chip chuyển màu đỏ khi đang bị truy nã; di chuột vào thì thấy tiền truy nã.
+- **Thông báo sau trận:** "Bounty claimed: +40 coins", hoặc "3 wins in a row!
+  Bounty on you: 30 coins".
+- **Chưa làm:** hiện ngọn lửa trên tên trong trận. Việc này đụng tới HUD trận
+  (phải giữ trận mượt trên máy yếu), nên để PR sau.
+
+## 8. Bước tiếp theo đã đề xuất (chưa làm)
+
+1. **Thưởng Thông thạo tướng:** đang làm (mục 9).
+2. **Phần thưởng mùa rank mỗi tháng:** khung hoặc huy hiệu theo bậc cao nhất đạt
    được trong tháng (rank road chỉ trả xu một lần, nên leo lại mỗi tháng không
    được gì).
-2. **Độ thông thạo tướng (Mastery):** cấp theo từng tướng từ PvP, có huy hiệu
+3. **Độ thông thạo tướng (Mastery):** cấp theo từng tướng từ PvP, có huy hiệu
    và thêm mảnh.
-3. Rương PvP theo tuần, thưởng trận thắng đầu trong ngày, đồ PvP theo mùa.
+4. Rương PvP theo tuần, thưởng trận thắng đầu trong ngày, đồ PvP theo mùa.
