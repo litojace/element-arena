@@ -45,6 +45,9 @@ const GAME = "https://play.elementarenausa.com/";
 /** The game's Instagram (docs/instagram.md). */
 const INSTAGRAM = "https://www.instagram.com/elementarena.usa/";
 
+/** The site's config (tools/write-config.mjs): written at deploy, not in the repo. */
+const DEPLOY_CONFIG = "/config.js";
+
 const flatHtml = () => html.replace(/>\s+/g, ">").replace(/\s+</g, "<");
 
 function files(dir: string): string[] {
@@ -62,7 +65,10 @@ describe("website", () => {
         m[1].split(",").map((s) => s.trim().split(/\s+/)[0]),
       ),
       ...[...css.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]),
-    ].filter((r) => !/^(https?:|mailto:|#)/.test(r));
+    ]
+      .filter((r) => !/^(https?:|mailto:|#)/.test(r))
+      // Written at deploy by tools/write-config.mjs, never committed.
+      .filter((r) => r !== DEPLOY_CONFIG);
     expect(refs.length).toBeGreaterThan(40);
     for (const r of refs)
       expect(existsSync(path.join(SITE, r.replace(/^\//, ""))), r).toBe(true);
@@ -336,16 +342,17 @@ describe("website", () => {
       expect(page).toMatch(/<a class="home" href="\/">/);
       // Every file the website's copy loads is on the website.
       for (const [, ref] of page.matchAll(/(?:src|href)="(\/[^"#]*)"/g))
-        expect(
-          existsSync(
-            path.join(
-              SITE,
-              ref.replace(/^\//, ""),
-              ref.endsWith("/") ? "index.html" : "",
+        if (ref !== DEPLOY_CONFIG)
+          expect(
+            existsSync(
+              path.join(
+                SITE,
+                ref.replace(/^\//, ""),
+                ref.endsWith("/") ? "index.html" : "",
+              ),
             ),
-          ),
-          `${name}: ${ref}`,
-        ).toBe(true);
+            `${name}: ${ref}`,
+          ).toBe(true);
     }
     for (const [, font] of readFileSync(
       path.join(SITE, "legal.css"),
@@ -357,11 +364,46 @@ describe("website", () => {
     expect(html).toContain('href="/privacy/"');
   });
 
-  it("the account page's script is built from its source (node apps/site/tools/build-account.mjs)", async () => {
-    const { bundleAccount } =
+  it("the account and stats pages' scripts are built from their source (node apps/site/tools/build-account.mjs)", async () => {
+    const { bundleAccount, bundleStats } =
       await import("../../apps/site/tools/build-account.mjs");
     expect(readFileSync(path.join(SITE, "account/account.js"), "utf8")).toBe(
       await bundleAccount(),
+    );
+    expect(readFileSync(path.join(SITE, "stats/stats.js"), "utf8")).toBe(
+      await bundleStats(),
+    );
+  });
+
+  it("every public page counts its visit, and the stats page stays out of search (visit.js)", () => {
+    for (const page of [
+      "index.html",
+      "account/index.html",
+      "privacy/index.html",
+      "support/index.html",
+    ]) {
+      const text = readFileSync(path.join(SITE, page), "utf8");
+      const config = text.indexOf('<script src="/config.js"');
+      const visit = text.indexOf('<script src="/visit.js" defer>');
+      expect(config, page).toBeGreaterThan(-1);
+      // After config.js, which holds the database's public address.
+      expect(visit, page).toBeGreaterThan(config);
+    }
+    // The game's own Privacy and Support pages count nothing.
+    for (const name of ["privacy", "support"])
+      expect(
+        readFileSync(
+          path.resolve(__dirname, `../../apps/client/public/${name}.html`),
+          "utf8",
+        ),
+      ).not.toContain("visit.js");
+    const stats = readFileSync(path.join(SITE, "stats/index.html"), "utf8");
+    expect(stats).toContain(
+      '<meta name="robots" content="noindex, nofollow" />',
+    );
+    expect(stats).not.toContain("visit.js");
+    expect(readFileSync(path.join(SITE, "sitemap.xml"), "utf8")).not.toContain(
+      "/stats/",
     );
   });
 });
