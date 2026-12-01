@@ -11,6 +11,7 @@ beforeEach(async () => {
   server = createArenaServer({
     accounts: fakeAccounts().provider,
     autoTick: false,
+    appStoreVersion: async () => "1.4",
   });
   await new Promise<void>((r) => server.http.listen(0, "127.0.0.1", r));
 });
@@ -31,4 +32,17 @@ it("sends every ability id it knows on connecting", async () => {
   expect(sent.abilities).toEqual([...ABILITY_IDS]);
   // Small enough to send on every connection.
   expect(JSON.stringify(sent).length).toBeLessThan(8000);
+});
+
+it("sends the App Store's version of the app and where to get it", async () => {
+  const { port } = server.http.address() as { port: number };
+  socket = io(`http://127.0.0.1:${port}`, {
+    transports: ["websocket"],
+    reconnection: false,
+  });
+  const sent = await new Promise<unknown>((r) => socket!.once("app-store", r));
+  expect(sent).toEqual({
+    version: "1.4",
+    url: "https://apps.apple.com/app/id6834571864",
+  });
 });

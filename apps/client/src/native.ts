@@ -44,6 +44,22 @@ export function loadDeviceInfo() {
 export const nativeDeviceInfo = () => deviceInfo;
 
 /**
+ * This app's version as the App Store knows it (CFBundleShortVersionString,
+ * "1.0"), to compare with the store's (app-outdated.ts); undefined in a
+ * browser. The visual harness, standing in for the app in a dev build,
+ * sets window.__appVersion instead.
+ */
+export async function installedAppVersion(): Promise<string | undefined> {
+  const fake = import.meta.env.DEV
+    ? (window as { __appVersion?: string }).__appVersion
+    : undefined;
+  if (fake) return fake;
+  if (!Capacitor.isNativePlatform()) return undefined;
+  const { App } = await import("@capacitor/app");
+  return (await App.getInfo()).version;
+}
+
+/**
  * The privacy policy (public/privacy.html). The app's own pages live at
  * capacitor://localhost, so it links to the website's copy, which opens in
  * Safari; the website links to its own.

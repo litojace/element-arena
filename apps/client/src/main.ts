@@ -251,6 +251,7 @@ import {
   loadDeviceInfo,
   nativeDeviceInfo,
   nativePlatform,
+  installedAppVersion,
   setupNativeShell,
 } from "./native";
 import {
@@ -683,16 +684,32 @@ const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
   autoConnect: false,
   auth: { accessToken: null, ...SNAPSHOT_AUTH },
 });
-// The iPhone app, built before a skill the server now has: "A newer
-// version is out", once, in the Lobby or the Plaza (app-outdated.ts).
+// The iPhone app behind the App Store ("A new version is out", with
+// Update), or behind the server with nothing newer to install yet ("An
+// update is on its way"): once, in the Lobby or the Plaza (app-outdated.ts).
 const appOutdated = new AppOutdated({
   native: isNativeApp,
+  ios: () => nativePlatform() === "ios",
+  installedVersion: installedAppVersion,
   known: new Set(ABILITY_IDS),
   canShow: () =>
     document.body.classList.contains("hub-active") &&
     !$<HTMLDialogElement>("dialog").open &&
     !document.querySelector(".ui-panel-host:not([data-ui-parked])"),
-  show: (markup) => dialog(markup),
+  show: (notice) => {
+    dialog(notice.markup);
+    if (notice.kind !== "store") return;
+    const close = () => {
+      $<HTMLDialogElement>("dialog").close();
+      menuOpen = false;
+    };
+    // The game's App Store page opens in the App Store app.
+    $("app-update-store").onclick = () => {
+      window.open(notice.url, "_blank", "noopener");
+      close();
+    };
+    $("app-update-later").onclick = close;
+  },
 });
 let accountsUI: AccountUI;
 /** The server's key for notifications (null: it sends none). */
@@ -1639,6 +1656,7 @@ window.addEventListener("pageshow", stopControls);
 document.addEventListener("visibilitychange", stopControls);
 const pwa = setupPWA(() => state?.phase, dialog, toast);
 socket.on("game-content", (data: unknown) => appOutdated.heard(data));
+socket.on("app-store", (data: unknown) => appOutdated.heardStore(data));
 $<HTMLDialogElement>("dialog").addEventListener("close", () =>
   appOutdated.sync(),
 );

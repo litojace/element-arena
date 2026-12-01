@@ -236,6 +236,45 @@ Swift packages' versions are pinned in
 Resolve Package Versions) and commit it. Until then the script tries to
 resolve it on Xcode Cloud itself.
 
+### TestFlight from Xcode Cloud
+
+The "Default" workflow only builds. To have each push to `main` reach the
+testers on TestFlight, in App Store Connect → the app → **Xcode Cloud** →
+**Manage Workflows** → **Default**:
+
+1. **Actions → +** → **Archive**, platform **iOS**, deployment preparation
+   **TestFlight and App Store**.
+2. **Post-Actions → +** → **TestFlight Internal Testing**, and pick a group
+   of testers (create one under **TestFlight → Internal Testing** first:
+   people in the App Store Connect team).
+3. Save. The next push to `main` archives and uploads; the build reaches
+   TestFlight after Apple processes it (often 10–30 minutes), and testers
+   get a notification from the TestFlight app.
+
+Xcode Cloud numbers its builds itself, so every upload has a higher build
+number without editing the project. The **version** (1.0, 1.1…) is still
+`MARKETING_VERSION` in the project: raise it for each App Store release,
+since the in-app update notice compares it (below).
+
+## The update notice
+
+The app carries its own copy of the game, so it falls behind the server
+until the player installs a newer one. On connecting, the server sends the
+App Store's version of the app (`apps/server/src/app-store.ts`, from
+Apple's public lookup, kept 15 minutes) and the skills it knows. Once a
+launch, in the Lobby or the Plaza (`apps/client/src/app-outdated.ts`):
+
+- the App Store has a higher version than the app: **"A new version is
+  out"** with **Update**, which opens the game's App Store page, and
+  **Later**;
+- the server has skills the app lacks, but the store has nothing newer (the
+  update is in review, or the game isn't on the store yet): **"An update is
+  on its way"**, with no button.
+
+Apple's lookup can take some hours after a release to show the new version.
+TestFlight builds get the same notices; TestFlight itself tells testers
+about new builds.
+
 ## TestFlight and the App Store
 
 1. In [App Store Connect](https://appstoreconnect.apple.com/), create the
