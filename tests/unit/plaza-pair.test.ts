@@ -135,18 +135,18 @@ describe("pair emotes (server)", () => {
     expect(r).toEqual({ ok: false, error: "That request has ended." });
     expect(walker(world, "b", "a")[6]).toBe(0);
   });
-  it("never asks yourself, a bot, a stranger to your copy, or someone far away", () => {
+  it("never asks yourself, a pitch bot, a stranger to your copy, or someone far away", () => {
     const world = two();
     const aId = world.profileOf("a")!.id,
       bId = world.profileOf("b")!.id;
     expect(world.pairAsk("a", aId, "highfive", QUIET).ok).toBe(false);
-    const bot = world
-      .view("a")!
-      .state.walkers.find((w) => w[5] & PLAZA_FLAG.bot)!;
+    // The pitch bots are busy playing (the townsfolk say yes:
+    // plaza-townsfolk.test.ts).
+    const bot = (world as any).copies.get(1).bots[0];
     expect(bot).toBeDefined();
-    expect(world.pairAsk("a", bot[0], "highfive", QUIET)).toEqual({
+    expect(world.pairAsk("a", bot.profile.id, "highfive", QUIET)).toEqual({
       ok: false,
-      error: "They can't be asked right now.",
+      error: "They're busy with the match.",
     });
     expect(world.pairAsk("a", 9999, "highfive", QUIET).ok).toBe(false);
     expect(world.pairAsk("a", bId, "wave", QUIET)).toEqual({

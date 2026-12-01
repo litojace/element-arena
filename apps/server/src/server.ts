@@ -4377,7 +4377,8 @@ export function createArenaServer(
         pairBlocked,
       );
       if (!r.ok) return fail(cb, r.error);
-      io.sockets.sockets.get(r.to)?.emit("plaza-pair-ask", r.ask);
+      // A townsperson answers on the server (no socket to ask).
+      if (r.to) io.sockets.sockets.get(r.to)?.emit("plaza-pair-ask", r.ask);
       reply(cb, { ok: true });
     });
     socket.on("plaza-pair-answer", (data: unknown, cb: unknown) => {
@@ -4783,6 +4784,8 @@ export function createArenaServer(
       io.sockets.sockets.get(e.key)?.emit("plaza-fish", e.note);
     else if (e.type === "news") toPlaza(e.plaza, "plaza-news", e.news);
     else if (e.type === "giftGone") toPlaza(e.plaza, "plaza-gift-gone", e.gone);
+    else if (e.type === "pair")
+      io.sockets.sockets.get(e.key)?.emit("plaza-pair", e.start);
     else toPlaza(e.plaza, "plaza-orbs", e.orbs);
   };
   /** Move everyone in the Plaza, run the pitch and the orbs, send each player what is near. */
