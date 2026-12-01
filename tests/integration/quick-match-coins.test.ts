@@ -85,9 +85,9 @@ it("menu bot matches, losses and abandoned matches pay no PvP coins", async () =
   expect(await pvpCoins()).toEqual([]);
 });
 
-it("shares the PvP cap of 10 paid matches a day", async () => {
-  for (let i = 0; i < 12; i++) await record(await receipt());
-  expect(await pvpCoins()).toHaveLength(10);
+it("shares the PvP cap of 15 paid matches a day (20261201120000)", async () => {
+  for (let i = 0; i < 17; i++) await record(await receipt());
+  expect(await pvpCoins()).toHaveLength(15);
 });
 
 it("still records missions and XP through the earlier function", async () => {

@@ -209,7 +209,7 @@ describe("the Missions sheet", () => {
   });
   it("tells how many coins today's raids and real matches still pay", () => {
     expect(html(economy())).toContain(
-      "raid clears 1/5 paid, matches against players 3/10 paid",
+      "raid clears 1/5 paid, matches against players 3/15 paid",
     );
   });
 });
