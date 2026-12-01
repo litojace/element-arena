@@ -8,6 +8,7 @@ import {
   TREMOR,
   blankInput,
   blocked,
+  useObstacles,
   type CharacterId,
   type Fighter,
 } from "../../packages/shared/src/index.js";
@@ -229,4 +230,18 @@ it("Cragmuff's raid slams still hit with the old Tremor", () => {
     ground: true,
   });
   expect(CHARACTERS.terradon.skills.some((k) => k.id === "tremor")).toBe(false);
+});
+
+it("Shell Ricochet's aim preview shows each leg of its path off the walls", async () => {
+  const { previewShape } = await import("../../apps/client/src/skill-preview");
+  const roll = CHARACTERS.terradon.skills.find(
+    (k) => k.id === "shell-ricochet",
+  )!;
+  useObstacles([]);
+  // Up into the top edge from near it: a short leg up, then back down.
+  const shape = previewShape(roll, { x: 300, y: 120 }, { x: 300, y: 0 });
+  expect(shape.polygons.length).toBe(2);
+  // In the open, one straight lane as long as the roll.
+  const open = previewShape(roll, { x: 300, y: 450 }, { x: 900, y: 450 });
+  expect(open.polygons.length).toBe(1);
 });
