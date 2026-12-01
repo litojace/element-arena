@@ -1,5 +1,6 @@
 import type Phaser from "phaser";
 import { sparkle } from "./skin-fx";
+import { auraTurn } from "./aura-turn";
 
 /**
  * The raid bosses' auras, each in its boss's own look since the bosses were
@@ -46,13 +47,14 @@ function orbit(
   c: Ctx,
   n: number,
   rx: number,
-  speed: number,
+  _legacySpeed: number,
   up: number,
   draw: Item,
   phase = 0,
 ) {
   for (let i = 0; i < n; i++) {
-    const a = c.t / speed + (i / n) * TAU + phase;
+    // Every aura turns at one speed (aura-turn.ts).
+    const a = auraTurn(c.t) + (i / n) * TAU + phase;
     const near = Math.sin(a);
     draw(
       c.front && near > 0 ? c.front : c.g,
@@ -404,7 +406,7 @@ function snoozaku(c: Ctx) {
   const { g, x, y, t, flat } = c;
   g.lineStyle(1.2, 0xc9a3ff, 0.45).strokeEllipse(x, y, 100, 100 * flat);
   const lit = c.reduced ? -1 : Math.floor(t / 450) % RUNES.length;
-  const turn = c.reduced ? 0 : t / 14000;
+  const turn = c.reduced ? 0 : auraTurn(t);
   RUNES.forEach((rune, i) => {
     const p = onGround(c, turn + (i / RUNES.length) * TAU, 48);
     const on = i === lit,

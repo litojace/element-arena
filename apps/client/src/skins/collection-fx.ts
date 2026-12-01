@@ -6,6 +6,7 @@ import { sparkle } from "./skin-fx";
 import { auraFlourish, entranceFlourish, victoryFlourish } from "./tier-fx";
 import { RAID_DRAWN_ENTRANCES, type DrawnEntrance } from "./raid-entrance-fx";
 import { drawRaidAura } from "./raid-aura-fx";
+import { auraTurn } from "./aura-turn";
 import { drawRaidVictory, drawRaidVictoryBackdrop } from "./raid-victory-fx";
 
 /**
@@ -41,12 +42,13 @@ export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, n
     n: number,
     rx: number,
     _legacyRy: number,
-    speed: number,
+    _legacySpeed: number,
     draw: (gg: G, px: number, py: number, i: number, a: number, d: number, f: number) => void,
     itemLift = lift,
   ) => {
     for (let i = 0; i < n; i++) {
-      const a = t / speed + (i / n) * TAU;
+      // Every aura turns at one speed (aura-turn.ts).
+      const a = auraTurn(t) + (i / n) * TAU;
       const near = Math.sin(a);
       draw(
         front && near > 0 ? front : g,
@@ -62,7 +64,7 @@ export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, n
   if (id === "solar-aura") {
     // Lv 80: a sun on the ground. A blazing ring, corona rays turning round
     // it (long gold and short orange in turn) and three small suns in orbit.
-    const turn = t / 2600;
+    const turn = auraTurn(t);
     const pulse = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 420);
     g.fillStyle(0xffb347, 0.2 + 0.08 * pulse).fillEllipse(x, y, 96, groundHeight(96));
     // The long rays reach past the Mythical prismatic rings (radius 52–60).
@@ -268,7 +270,7 @@ export function drawCollectionAuraBase(g: G, id: string, x: number, y: number, n
     case "rune-aura": {
       // A magic circle on the ground: two gold rings with runes between
       // them, turning slowly, and four violet sparks circling above it.
-      const turn = t / 9000;
+      const turn = auraTurn(t);
       const k = reduced ? 0.5 : 0.5 + 0.5 * Math.sin(now / 700);
       g.fillStyle(0x6a3aff, 0.2 + 0.08 * k).fillEllipse(x, y, 108, groundHeight(108));
       g.lineStyle(2.4, 0xffd36b, 0.95).strokeEllipse(x, y, 108, groundHeight(108));

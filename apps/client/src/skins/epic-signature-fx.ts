@@ -3,6 +3,7 @@ import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { groundHalfRing } from "./ground-arc";
+import { auraTurn } from "./aura-turn";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -1997,13 +1998,9 @@ const markPts = (x: number, y: number, r: number, n: number, inner: number, rot:
  * a function of time only. "rim" (while the motif is out): 6 calls;
  * compact: 10; full: at most 25.
  */
-/**
- * How long one turn round the Legendary aura's rim takes (ms): the comets,
- * and the collection's marks. The owner found them a little slow (1 Dec
- * 2026: 2.2 s and 9 s before).
- */
-export const LEGEND_COMET_MS = 1800;
-export const LEGEND_MARKS_MS = 6000;
+/** How long a comet takes round the Legendary aura's rim (ms). Its marks
+ * turn at every aura's speed (aura-turn.ts). */
+const LEGEND_COMET_MS = 2200;
 
 function legendaryAura(f: Frame, collection: string, mode: "rim" | "compact" | "full") {
   const full = mode === "full";
@@ -2034,7 +2031,7 @@ function legendaryAura(f: Frame, collection: string, mode: "rim" | "compact" | "
   // The collection's marks, turning slowly on the rim.
   const mark = AURA_MARKS[collection] ?? AURA_MARKS["nova-vanguard"];
   const colors = mark.colors ?? [f.c];
-  const rot = (t / LEGEND_MARKS_MS) * TAU;
+  const rot = auraTurn(t);
   colors.forEach((c, ci) => {
     f.under.fillStyle(c, 0.95);
     for (let i = ci; i < 4; i += colors.length) {
