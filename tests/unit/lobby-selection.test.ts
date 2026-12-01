@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { LobbySelection } from "../../apps/client/src/lobby-selection";
+import {
+  LobbySelection,
+  shownPick,
+} from "../../apps/client/src/lobby-selection";
 
 it("keeps a pending choice through stale snapshots", () => {
   const selection = new LobbySelection();
@@ -26,4 +29,44 @@ it("uses the authoritative fighter when a match starts or the room resets", () =
   selection.choose("tidefin");
   selection.reset();
   expect(selection.reconcile("voltkit", true)).toBe("voltkit");
+});
+
+// Owner, 1 Dec 2026: Ready straight after coming into a PvP room played
+// Voltkit (the server's placeholder), not the Lobby's fighter.
+it("shows the Lobby's fighter in a PvP lobby until a pick is locked in", () => {
+  const room = { mode: "duel", phase: "lobby", practice: null } as const;
+  const fresh = { character: "voltkit", locked: undefined } as const;
+  // Before the server has your browse: the local choice stands.
+  expect(shownPick(room, fresh, "pangrove")).toBe("pangrove");
+  // The server's browse is what's on show.
+  expect(shownPick(room, { ...fresh, browse: "tidefin" }, "pangrove")).toBe(
+    "tidefin",
+  );
+  // Locked in: the server's pick.
+  expect(
+    shownPick(room, { character: "cindrake", locked: true }, "pangrove"),
+  ).toBe("cindrake");
+  for (const mode of ["teams", "ffa"] as const)
+    expect(shownPick({ ...room, mode }, fresh, "pangrove")).toBe("pangrove");
+  // Raids (open picks), practice and a match under way: the server's pick.
+  expect(shownPick({ ...room, mode: "raid" }, fresh, "pangrove")).toBe(
+    "voltkit",
+  );
+  expect(
+    shownPick(
+      {
+        ...room,
+        practice: { unlimitedCooldowns: false, targetAttacks: false },
+      },
+      fresh,
+      "pangrove",
+    ),
+  ).toBe("voltkit");
+  expect(
+    shownPick(
+      { ...room, phase: "playing" },
+      { character: "voltkit" },
+      "x" as never,
+    ),
+  ).toBe("voltkit");
 });
