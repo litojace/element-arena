@@ -222,7 +222,12 @@ import {
   fillLiveSeconds,
   fillLiveCountdown,
 } from "./overlay";
-import { fighterArt, scopeIds } from "./fighter-art";
+import {
+  backdropReady,
+  fighterArt,
+  scopeIds,
+  svgBackdrop,
+} from "./fighter-art";
 import { fighterSkillColor, wornArt } from "./skins/skin-art";
 import { drawCollectionAura } from "./skins/collection-fx";
 import { battleAuraScale } from "./shop-preview-layout";
@@ -1911,14 +1916,17 @@ async function reportPhoto(photo: string, name: string) {
   }
 }
 /**
- * The briefing's reveal: when it started, for the match on show. The
- * overlay's markup is set again whenever it changes (someone is ready, the
- * arena has loaded), so each card's flip carries a delay counted from the
- * reveal's start: a card drawn again goes on from where it was, never
- * turns back over. Delays move in 200 ms steps (the markup changes that
- * often, only while cards are turning); once all have turned, no flip.
- * While the arena loads the cards wait face down ("wait"): the reveal
- * starts when "I'm ready" lights up, when the phone is free to animate.
+ * The briefing's reveal: when it started, for the match on show. Each
+ * card's flip has a fixed delay (its turn in the row), and the overlay's
+ * markup stays the same while the cards turn. When it is set again anyway
+ * (someone is ready), syncRevealFlip sets the new cards' animations to the
+ * reveal's own clock, so a card drawn again goes on from exactly where it
+ * was. (Delays used to move in 200 ms steps, redrawing the cards five
+ * times a second and setting each back by up to 200 ms: a face half turned
+ * vanished and came back, a blink, 1 Dec 2026.) Once all have turned, no
+ * flip. While the arena loads, or the fighters' pictures decode, the cards
+ * wait face down ("wait"): the reveal starts when every face is ready to
+ * paint and the phone is free to animate.
  */
 let vsRevealKey = "";
 let vsRevealAt = 0;
@@ -1936,12 +1944,27 @@ function vsReveal(
     vsRevealKey = key;
     vsRevealAt = performance.now();
   }
-  const elapsed = Math.floor((performance.now() - vsRevealAt) / 200) * 200;
+  const elapsed = performance.now() - vsRevealAt;
+  // A frame's grace past the last card's end, so it lands before the cards
+  // are drawn without their flips.
   const last =
-    VS_FLIP_FIRST + (s.players.length - 1) * VS_FLIP_STEP + VS_FLIP_MS;
+    VS_FLIP_FIRST + (s.players.length - 1) * VS_FLIP_STEP + VS_FLIP_MS + 100;
   if (elapsed > last) return undefined;
-  return (i: number) => VS_FLIP_FIRST + i * VS_FLIP_STEP - elapsed;
+  return (i: number) => VS_FLIP_FIRST + i * VS_FLIP_STEP;
 }
+/** New Reveal cards take up their flips at the reveal's own time. */
+function syncRevealFlip(root: HTMLElement) {
+  if (!root.querySelector(".vs-flip:not(.is-waiting)")) return;
+  const now = performance.now() - vsRevealAt;
+  for (const a of root.getAnimations({ subtree: true }))
+    if (
+      a instanceof CSSAnimation &&
+      (a.animationName === "vs-front-in" || a.animationName === "vs-back-out")
+    )
+      a.currentTime = now;
+}
+/** Reveal pictures still decoding, each redrawing the Reveal once ready. */
+const revealArtWaiting = new Set<string>();
 /**
  * Draw the Reveal again just after its last card has turned over, so
  * "I'm ready" lights up then even if no snapshot arrives at that moment.
@@ -4985,13 +5008,41 @@ function renderBattle() {
       const loading = arenaLoading(state);
       // Each fighter dressed as their Wardrobe shows: the skin, else their
       // Colors; no element aura, as in the roster and the Lobby.
-      const vsArt = (p: Fighter) => {
+      // As one picture each, drawn and decoded before the cards turn: the
+      // inline art (thousands of elements) was first painted at the very
+      // moment its card turned over, and the face showed empty for a frame.
+      const arts = new Map<string, string>();
+      let decoding = false;
+      for (const p of state.players) {
         const skin = skinOf(p, p.character);
         const palette = skin ? "" : (identityOf(p).raidLook?.skin ?? "");
-        const art = fighterArt(p.character, undefined, skin);
-        return palette ? colourPreview(art, palette) : art;
-      };
-      const flips = vsReveal(state, loading);
+        const art = () => {
+          const drawn = fighterArt(p.character, undefined, skin);
+          return palette ? colourPreview(drawn, palette) : drawn;
+        };
+        const key = `reveal ${p.character} ${JSON.stringify(skin ?? null)} ${palette}`;
+        arts.set(
+          p.id,
+          svgBackdrop(key, art, p.character, () =>
+            scopeIds(art(), `vs${state!.players.indexOf(p)}`),
+          ),
+        );
+        // Still decoding: draw the Reveal again once it is (once per picture).
+        const ready = backdropReady(
+          key,
+          revealArtWaiting.has(key)
+            ? undefined
+            : () => {
+                revealArtWaiting.delete(key);
+                if (state?.phase === "briefing" && !state.raid) renderBattle();
+              },
+        );
+        if (!ready) {
+          revealArtWaiting.add(key);
+          decoding = true;
+        }
+      }
+      const flips = vsReveal(state, loading || decoding);
       let order = 0;
       const card = (p: Fighter) => {
         const delay = flips?.(order++);
@@ -4999,7 +5050,7 @@ function renderBattle() {
         const waiting = delay === "wait";
         const c = CHARACTERS[p.character];
         const you = p.id === myId;
-        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${scopeIds(vsArt(p), `vs${state!.players.indexOf(p)}`)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(c.element)} · ${escape(c.role)}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? '<i class="rv-you">You</i>' : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
+        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(c.element)} · ${escape(c.role)}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? '<i class="rv-you">You</i>' : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
       };
       const mine = (p: Fighter) => teamOf(p) === teamOf(me);
       const youFirst = (list: Fighter[]) =>
@@ -5055,7 +5106,7 @@ function renderBattle() {
       // you see who you face before you can start. Lights up when the last
       // card lands (scheduleRevealEnd draws the Reveal again then).
       const flipping = !!flips && !loading;
-      if (flipping) scheduleRevealEnd(state.players.length);
+      if (flipping && !decoding) scheduleRevealEnd(state.players.length);
       const progress = arenaProgress(state);
       const readyCount = state.instructionsReady.length;
       const status = loading
@@ -5227,6 +5278,7 @@ function renderBattle() {
     // as the XP, the rank and a rematch's "ready" arrive).
     if (redrawn && finished)
       syncRewardMotion(overlay, `${state.code}:${resultSerial}`);
+    if (redrawn && state.phase === "briefing") syncRevealFlip(overlay);
     if (finished) revealWon(me.character);
     fillLiveSeconds(
       overlay,
