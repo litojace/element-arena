@@ -405,6 +405,32 @@ test("on a phone, moving the joystick takes back a Go walk", async ({
   }
 });
 
+/**
+ * Until the server's copy stands still: no move for a second, or for twice
+ * the longest frame so far if that is longer (a frame of 1.3 s once put four
+ * still looks 250 ms apart between two frames, and the walk was taken for
+ * over before it was, #791). Needs `window.__walkFrame` (the longest frame).
+ */
+async function settled(
+  page: Page,
+  server: () => Promise<{ x: number; y: number }>,
+) {
+  let last = await server(),
+    stillFor = 0,
+    still = false;
+  const trail: string[] = [];
+  for (let i = 0; i < 280 && !still; i++) {
+    await page.waitForTimeout(250);
+    const b = await server();
+    const frame = await page.evaluate(() => (window as any).__walkFrame ?? 0);
+    stillFor = Math.hypot(b.x - last.x, b.y - last.y) < 1 ? stillFor + 250 : 0;
+    still = stillFor >= Math.max(1000, 2 * frame);
+    last = b;
+    if (i % 8 === 0) trail.push(`${Math.round(b.x)},${Math.round(b.y)}`);
+  }
+  return { still, last, trail };
+}
+
 // A device under 20 fps: the browser moved you only 0.05 s a frame while
 // the server moved you for the time that really passed, so a Go walk
 // stopped late on the server and its copy walked on past the place (40-66
@@ -503,27 +529,85 @@ test("on a slow device a Go walk stops where it was going", async ({
         { timeout: 30_000, message: `${id}: the walk starts` },
       )
       .toBeGreaterThan(12);
-    // Until the server's copy stands still (four looks in a row).
-    let last = await server(),
-      still = 0;
-    const trail: string[] = [];
-    for (let i = 0; i < 160 && still < 4; i++) {
-      await page.waitForTimeout(250);
-      const b = await server();
-      still = Math.hypot(b.x - last.x, b.y - last.y) < 1 ? still + 1 : 0;
-      last = b;
-      if (i % 8 === 0) trail.push(`${Math.round(b.x)},${Math.round(b.y)}`);
-    }
+    const { still, last, trail } = await settled(page, server);
     const longest = await longestFrame();
     const walkBound = Math.max(
       bound,
       (PLAZA.speed * (boosted ? PLAZA.boba.speed : 1) * longest) / 1000 + 8,
     );
     const said = `${id} (page at ${Math.round(fps)} fps, slowed ${rate.toFixed(1)}x to ${Math.round(slowFps)} fps, slow frames ${Math.round(slowFrameMs)} ms, longest in the walk ${Math.round(longest)} ms, bound ${Math.round(walkBound)} px; the server's copy every 2 s: ${trail.join(" ")})`;
-    expect(still, said).toBe(4);
+    expect(still, said).toBe(true);
     expect(Math.hypot(last.x - p.x, last.y - p.y), said).toBeLessThan(
       walkBound,
     );
   }
+  expect(errors).toEqual([]);
+});
+
+// Frames a second or more apart (a CI runner starved for seconds: #791):
+// the walk used to swing past each turn and back for good, the server a
+// frame behind where the browser saw you, and to stand still for a frame
+// at each turn. Animation frames held to one every 0.9-1.7 s, the in-page
+// server on its timers as usual.
+test("with frames a second apart a Go walk still ends at its place", async ({
+  page,
+}) => {
+  test.setTimeout(150_000);
+  await page.addInitScript(() => {
+    const w = window as any,
+      raf = window.requestAnimationFrame.bind(window);
+    let queue: FrameRequestCallback[] = [],
+      next = 0,
+      n = 0;
+    window.requestAnimationFrame = (cb) => {
+      if (!w.__slowFrames) return raf(cb);
+      queue.push(cb);
+      return 0;
+    };
+    setInterval(() => {
+      if (!w.__slowFrames || !queue.length || performance.now() < next) return;
+      // 0.9, 1.3, 1.7, 1.1, 1.5 s, and round again.
+      next = performance.now() + 900 + ((n++ * 400) % 1000);
+      const due = queue;
+      queue = [];
+      raf((t) => due.forEach((cb) => cb(t)));
+    }, 5);
+  });
+  const errors = await openPlaza(page);
+  const server = () =>
+    page.evaluate(() => {
+      const b = (window as any).__plazaWorld.bodyOf("local");
+      return { x: b.x, y: b.y };
+    });
+  const p = PLAZA_PLACES.find((x) => x.id === "pond")!;
+  await page.click("#pz-map-btn");
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__walkFrame = 0;
+    let last = performance.now();
+    const f = (t: number) => {
+      w.__walkFrame = Math.max(w.__walkFrame, t - last);
+      last = t;
+      requestAnimationFrame(f);
+    };
+    requestAnimationFrame(f);
+    w.__slowFrames = true;
+  });
+  const from = await server();
+  await page.locator('.pz-map-list [data-place="pond"]').click();
+  await expect
+    .poll(
+      async () => {
+        const b = await server();
+        return Math.hypot(b.x - from.x, b.y - from.y);
+      },
+      { timeout: 30_000 },
+    )
+    .toBeGreaterThan(12);
+  const { still, last, trail } = await settled(page, server);
+  const off = Math.hypot(last.x - p.x, last.y - p.y);
+  expect(still, trail.join(" ")).toBe(true);
+  expect(off, trail.join(" ")).toBeLessThan(60);
+  await page.evaluate(() => ((window as any).__slowFrames = false));
   expect(errors).toEqual([]);
 });
