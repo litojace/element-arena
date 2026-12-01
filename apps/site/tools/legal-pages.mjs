@@ -37,6 +37,11 @@ export function sitePage(html) {
       .replaceAll(/href="\/(support|privacy)\.html(#[^"]*)?"/g, 'href="/$1/$2"')
       .replaceAll("/icons/arena-192.png", "/icon-192.png")
       .replaceAll("/icons/apple-touch-icon.png", "/apple-touch-icon.png")
+      // The website counts its page views (visit.js); the game's copies don't.
+      .replace(
+        "</head>",
+        '  <script src="/config.js" defer></script>\n    <script src="/visit.js" defer></script>\n  </head>',
+      )
   );
 }
 /** The website's copy of the pages' stylesheet: the same, with this site's paths. */

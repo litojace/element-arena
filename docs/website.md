@@ -371,6 +371,49 @@ them. The words are the owner's to change: Privacy is legal text.
 sideways scroll and 44 px controls at 390 × 844, 667 × 375 and
 1440 × 900, with every question open.
 
+## Visit counts and the stats page (owner, 1 Dec)
+
+The owner asked to see how many people visit the website. Render keeps no
+request counts or logs for a Static Site, so the site counts its own visits,
+without an outside analytics service (the Privacy page says so: "no outside
+analytics services", and "Website visits" under Technical information).
+
+- **Counting:** `visit.js`, after `/config.js`, on every public page (Home,
+  Account, and Privacy and Support through `tools/legal-pages.mjs`; the
+  game's own copies of those two count nothing). When a page opens it calls
+  `site_visit_record(path, source, new_today)` in the game's Supabase
+  (migration `20261201090000_site_visits.sql`) with the public key; the
+  live CSP's `connect-src` already allows the Supabase host. `source` is the
+  `?utm_source=` tag, else the referring site's host (`internal` from this
+  site's own pages, empty for direct). The device keeps only the Pacific day
+  it last counted (`ea-visit-day`), so a visitor counts once a day per
+  browser. Only on `elementarenausa.com` and `www.`, never in an automated
+  browser (`navigator.webdriver`), so tests and local copies count nothing.
+- **What is kept:** `site_visit_days`, one row per Pacific day, page and
+  source, with views and visitors: no account, IP address, cookie or id.
+  Paths and sources that don't look like ours fold into `/(other)` and
+  `other`, and a day keeps at most 300 rows. Anyone can add counts (the page
+  has no sign-in), so a determined person could inflate them; nobody but an
+  admin can read them, and nobody can read the table directly.
+- **Reading them:** `elementarenausa.com/stats/` (`stats/index.html`,
+  `src/stats.ts` bundled to `stats/stats.js` by `tools/build-account.mjs`),
+  `noindex` and out of the sitemap. It uses the session the account page and
+  the game share; signed out, it sends you to `/account/`. The database
+  answers `site_visit_stats(days)` only for an account in `arena_admins`.
+  It shows visitors today, visitors and page views over 7, 30 or 90 days, a
+  bar per day (hover or focus a bar for its numbers), and the top pages and
+  sources.
+- **Campaign links:** add `?utm_source=<name>` to a link you share (for
+  example `https://elementarenausa.com/?utm_source=instagram`) and its
+  visits show under that name: Instagram's in-app browser usually sends no
+  referrer, so they would otherwise count as direct.
+- **SQL instead:** in Supabase's SQL editor,
+  `select day, sum(visitors), sum(views) from site_visit_days group by day order by day desc;`
+- **Tests:** `tests/integration/site-visits.test.ts` (counts, admin only,
+  junk and the day's cap), `tests/visual/website-stats.spec.ts` (what each
+  page sends, and the stats page at phone and desktop sizes) and
+  `tests/unit/site.test.ts` (every page loads it; the bundle is current).
+
 ## What we took from big games' sites
 
 Patterns (no art, text or branding copied; the live sites could not be opened

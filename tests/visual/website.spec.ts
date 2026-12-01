@@ -55,6 +55,13 @@ async function openSite(
     const url = new URL(route.request().url());
     let file = path.join(SITE, decodeURIComponent(url.pathname));
     if (file.endsWith("/")) file = path.join(file, "index.html");
+    // config.js is written at deploy (tools/write-config.mjs): without its
+    // values, as here, the site's pages run without accounts or counting.
+    if (url.pathname === "/config.js" && !existsSync(file))
+      return route.fulfill({
+        body: "window.EA_CONFIG = {};",
+        headers: { "content-type": "text/javascript" },
+      });
     if (!file.startsWith(SITE) || !existsSync(file))
       return route.fulfill({ status: 404, body: "" });
     const headers = {
