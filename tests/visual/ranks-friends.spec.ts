@@ -258,7 +258,8 @@ for (const size of SIZES)
       await expect(pinned).toContainText("Flare III");
       if (!size.phone)
         await expect(panel.locator(".ui-kicker")).toHaveText(
-          /^Season · November 2026 · ends in \d+ d \d+ h$/,
+          // The season is the current month, so match any month name.
+          /^Season · [A-Z][a-z]+ \d{4} · ends in \d+ d \d+ h$/,
         );
       await settled(page, ".ranks-panel");
       expect(await closeSpot(page)).toEqual([
