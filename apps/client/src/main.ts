@@ -298,8 +298,6 @@ import {
   DEBUFFS,
   hazardIn,
   obstaclesAt,
-  pillarRect,
-  pillarRisesAt,
   ABILITY_IDS,
   shiftingRisesIn,
   shiftingUp,
@@ -1190,8 +1188,7 @@ function request(
 }
 function prepareBattlePrediction() {
   if (!state) return;
-  // Walls for prediction (the Shifting Ruins block comes and goes, a Bedrock
-  // Pillar stands for a few seconds) and the floor.
+  // Walls for prediction (the Shifting Ruins block comes and goes) and the floor.
   const court = state.raid
     ? (spireCourtWalls(state.raid.spire) ??
       (state.arena === "lagoon" ||
@@ -1203,11 +1200,7 @@ function prepareBattlePrediction() {
         ? []
         : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
     : obstaclesAt(state.arena, arenaClock());
-  // (a pillar walls the way only once it has risen out of its crack).
-  const pillars = state.zones.filter(
-    (z) => z.ability.kind === "pillar" && pillarRisesAt(z) <= state!.time,
-  );
-  useObstacles(pillars.length ? [...court, ...pillars.map(pillarRect)] : court);
+  useObstacles(court);
   useSpeedScale(state.mutators?.includes("speed") ? MUTATOR_RULES.speed : 1);
 }
 function identity(reply: Reply) {
@@ -9356,9 +9349,14 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         // A glide spreads the glider membranes (the dash pose).
         dash: (live && serverPlayer.dashUntil > state.time) || isGliding,
         jump: live && serverPlayer.jumpUntil > state.time && !isGliding,
-        shell: serverPlayer.statuses.some(
-          (s) => s.kind === "shell" && s.until > serverTime,
-        ),
+        // Shell Up, or Shell Ricochet's roll: tucked into the shell.
+        shell:
+          serverPlayer.statuses.some(
+            (s) => s.kind === "shell" && s.until > serverTime,
+          ) ||
+          (!!serverPlayer.ricochet &&
+            serverPlayer.ricochet.until > serverTime &&
+            serverPlayer.dashUntil > serverTime),
         // Underground (Tunnel): only its mound of dirt shows, churning as it goes.
         mound:
           serverPlayer.burrow && serverPlayer.burrow.until > serverTime

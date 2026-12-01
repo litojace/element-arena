@@ -28,7 +28,6 @@ import {
   type Zone,
   type Rect,
   RING_KINDS,
-  pillarRisesAt,
 } from "../../../packages/shared/src/index.js";
 import type { Arena } from "./simulation.js";
 import { LOOK_EVERY, lookAhead } from "./bot-lookahead.js";
@@ -560,7 +559,6 @@ const BOT_SKILL_KIND_LIST = [
   "leap",
   "creep",
   "garden",
-  "pillar",
   "lure",
   "trail",
   "steer",
@@ -616,11 +614,6 @@ export function hostileZone(arena: Arena, me: Fighter, z: Zone) {
  */
 export function markOf(z: Zone) {
   const a = z.ability;
-  // Bedrock Pillar's crack: step off it before the pillar rises.
-  if (a.kind === "pillar")
-    return a.tickDelay
-      ? { r: z.radius * 1.42, at: pillarRisesAt(z), pull: 0 }
-      : undefined;
   if (a.kind === "lure")
     return Number.isFinite(z.nextTick)
       ? { r: a.explosion ?? 140, at: z.nextTick, pull: a.lure?.speed ?? 150 }
@@ -1720,13 +1713,6 @@ export class BotBrain {
             score = 18;
           break;
         }
-        case "pillar":
-          // Bedrock Pillar: up under an enemy in reach (it is pushed off and
-          // hurt; Shaken, it is rooted). Worth more on a kiter, which it
-          // cuts off.
-          if (s.sight && s.dist < a.range)
-            score = a.damage + (s.dist > 220 ? 8 : 0);
-          break;
         case "taunt":
           // Grudge Thump: drag whoever is close into a brawl.
           if (s.sight && reach(a.radius)) score = 18 + a.damage;
@@ -1780,9 +1766,10 @@ export class BotBrain {
           if (s.sight && reach(a.radius * 0.75)) score = a.damage + 18;
           break;
         case "surf":
-          // River Dash: through the target (and on past it).
+          // River Dash: through the target (and on past it). Shell Ricochet
+          // is Terradon's way in: worth more the farther off its target is.
           if (s.sight && s.dist > 50 && reach(a.range * 0.9))
-            score = 18 + a.damage;
+            score = 18 + a.damage + (a.ricochet && s.dist > 250 ? 10 : 0);
           break;
         case "wave":
           // Riptide Wave crosses the court: anywhere along the aim will do.

@@ -33,7 +33,7 @@ const BESPOKE = new Set([
   "kraken-grasp",
   "crystal-cage",
   // Terradon's rework (30 Nov 2026) draws its own rock and dust.
-  "bedrock-pillar",
+  "shell-ricochet",
   "aftershock",
   "mountain-wake",
   "sticky-mochi",

@@ -510,13 +510,7 @@ export type AbilityKind =
    * A zone at the aim that moves toward the caster's aim at `steer.speed`
    * px/s for `duration`, hitting like a zone every `tickInterval`.
    */
-  | "steer"
-  /**
-   * A square stone pillar (`pillar.size` px a side) at the aim, up to
-   * `range` px, for `duration`: a wall for walking, shots and sight. Anyone
-   * standing there is pushed off; enemies take `damage` and `status`.
-   */
-  | "pillar";
+  | "steer";
 /**
  * Cast for one's own side: a healing zone placed at the aim (Warm Spring) or
  * Sunlink. With no cursor (a phone, a controller) they aim at a teammate.
@@ -668,8 +662,11 @@ export interface Ability {
   platesSpent?: number;
   /** Cage: the ring closes in to `shrinkTo` px over its duration. */
   cage?: { shrinkTo: number };
-  /** Pillar (Bedrock Pillar): its side, px. */
-  pillar?: { size: number };
+  /**
+   * Surf that ricochets (Shell Ricochet): off a wall the dash bounces, up to
+   * `bounces` times, instead of sliding along it.
+   */
+  ricochet?: { bounces: number };
   /**
    * Quake (Aftershock): a zone that hurts only enemies who moved more than
    * `move` px since its last tick; one who dashed or jumped is stunned for
@@ -1265,7 +1262,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Earth",
     role: "Defensive tank",
     description:
-      "A sleepy boulder tortoise who moves the ground itself: raises stone pillars, shakes the court and wakes as a walking mountain.",
+      "A sleepy boulder tortoise who moves the ground itself: ricochets off the walls in its shell, shakes the court and wakes as a walking mountain.",
     color: 0xc79a5b,
     health: 186,
     speed: 222,
@@ -1280,23 +1277,20 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     ),
     skills: [
       ability(
-        "bedrock-pillar",
-        "Bedrock Pillar",
-        "pillar",
-        12,
-        9,
-        "The ground cracks at the aim (up to 450 px) and, 0.4 seconds later, a stone pillar rises there for 4 seconds: no one can walk, shoot or see through it. An enemy still on the spot takes 12 damage and is pushed off.",
-        // Reworked 30 Nov 2026 (in place of Shell Bash): Terradon, the
-        // slowest champion and the only brawler with no way to close a gap,
-        // now shapes the court instead, cutting off a kiter's way out or a
-        // sniper's line.
+        "shell-ricochet",
+        "Shell Ricochet",
+        "surf",
+        16,
+        8,
+        "Tuck into your shell and shoot 750 px along your aim, bouncing off up to 2 walls: each enemy you hit takes 16 and is knocked aside. No knockback moves you on the way.",
+        // In place of Bedrock Pillar (1 Dec 2026), which itself replaced
+        // Shell Bash: the slowest champion's way into a fight, and one no
+        // one else has (its angle off the walls is the skill).
         {
-          range: 450,
-          duration: 4,
-          // The crack it rises from shows this long first (a dodge).
-          tickDelay: 0.4,
-          knockback: 0,
-          pillar: { size: 76 },
+          range: 750,
+          speed: 1100,
+          knockback: 140,
+          ricochet: { bounces: 2 },
         },
       ),
       ability(
@@ -2412,12 +2406,12 @@ export const COMBOS: Record<CharacterId, Combo> = {
   terradon: {
     name: "Shaken",
     setup: "aftershock",
-    payoff: "bedrock-pillar",
+    payoff: "shell-ricochet",
     window: 3,
     damage: 1.3,
-    status: "root",
-    statusDuration: 1,
-    text: "Aftershock shakes enemies. A Bedrock Pillar rising under a Shaken enemy deals 30% more and roots it for 1 second.",
+    status: "stun",
+    statusDuration: 0.8,
+    text: "Aftershock shakes enemies. Shell Ricochet hits a Shaken enemy 30% harder and stuns it for 0.8 seconds.",
   },
   lumoth: {
     name: "Kindled",
@@ -2603,7 +2597,7 @@ export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
   auralynx: 1.02,
   lumoth: 0.936,
   mystowl: 0.861,
-  terradon: 1.017,
+  terradon: 0.95,
   duskveil: 0.898,
   coilemur: 1.149,
   pyranda: 0.817,
@@ -2933,6 +2927,11 @@ export interface Fighter extends Vec {
   jumpUntil: number;
   dashX: number;
   dashY: number;
+  /**
+   * Shell Ricochet: bounces left off walls until `until` (the end of its
+   * dash); later dashes slide as usual.
+   */
+  ricochet?: { left: number; until: number };
   statuses: Status[];
   immuneUntil: number;
   recoveryUntil: number;
@@ -3696,6 +3695,18 @@ function stepMovement(
     // get out of the bubble.
     p.vx = p.dashX;
     p.vy = p.dashY;
+    // Shell Ricochet: off a wall the dash bounces instead of sliding.
+    const r = p.ricochet;
+    if (r && time < r.until && r.left > 0) {
+      if (blocked(p.x + p.vx * dt, p.y)) {
+        p.dashX = p.vx = -p.vx;
+        r.left--;
+      }
+      if (r.left > 0 && blocked(p.x, p.y + p.vy * dt)) {
+        p.dashY = p.vy = -p.vy;
+        r.left--;
+      }
+    }
   } else {
     // Sliding (Black Ice): almost no grip, so it slides and turns slowly.
     const grip = p.statuses.some((s) => s.kind === "float" && s.until > time)
@@ -4090,10 +4101,10 @@ export const RITES: Rite[] = [
   rite(
     "terradon",
     "minor",
-    "bedrock-pillar",
-    "Tall Stone",
-    "Bedrock Pillar stands 6s instead of 4s.",
-    { set: { duration: 6 } },
+    "shell-ricochet",
+    "Long Roll",
+    "Shell Ricochet rolls 950 px instead of 750 px.",
+    { set: { range: 950 } },
   ),
   rite(
     "terradon",
@@ -4914,18 +4925,6 @@ export function shiftingRisesIn(arena: ArenaDef, t: number) {
   const cycle = s.up + s.down;
   return cycle - (t % cycle);
 }
-/** The square a Bedrock Pillar stands on (its zone's `radius` is half a side). */
-export function pillarRect(z: Pick<Zone, "x" | "y" | "radius">): Rect {
-  return {
-    x: z.x - z.radius,
-    y: z.y - z.radius,
-    w: z.radius * 2,
-    h: z.radius * 2,
-  };
-}
-/** When a Bedrock Pillar rises out of its crack (server seconds). */
-export const pillarRisesAt = (z: Pick<Zone, "born" | "ability">) =>
-  (z.born ?? 0) + (z.ability.tickDelay ?? 0);
 /** The walls of `arena` at `t` seconds into the round. */
 export function obstaclesAt(id: ArenaId | undefined, t: number): Rect[] {
   const arena = ARENAS[id ?? "classic"];

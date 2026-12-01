@@ -20,13 +20,6 @@ const DUST = 0xc4a678;
 const DARK = 0x6b5640;
 const ROCK = [0x8a7a66, 0x6e604f, 0xa8977d];
 const LEAF = 0x9be07a;
-/** Bedrock Pillar: the court's block stone, and its warning crack. */
-const STONE_TOP = 0xece8dc;
-const STONE_FACE = 0xd3ccb8;
-const STONE_LINE = 0xa39b86;
-const STONE_EDGE = 0x6f6857;
-const MOSS = 0x7fb052;
-const WARN = 0xffc857;
 
 /** Dust puffs that roll outward and settle. */
 const dust = (
@@ -213,141 +206,55 @@ function shellUp(
     );
 }
 /**
- * Bedrock Pillar, at the cast: Terradon stamps, and a crack runs from its
- * feet toward the aim where the pillar rises (the pillar is the zone).
+ * Shell Ricochet: Terradon, tucked in its shell (the rig), shoots off with a
+ * kick of dust; while it rolls, grit sprays from under the shell and a
+ * shower of chips flies wherever it turns off a wall.
  */
-function pillarStamp(
+function shellRicochet(
   scene: Phaser.Scene,
   a: Ability,
-  x: number,
-  y: number,
+  x0: number,
+  y0: number,
   angle: number,
   _color: number,
   shot: Shot,
+  at?: Follow,
 ) {
-  const fx = fxFor(scene);
-  dust(fx, x, y + 10, 6, [60, 140], { size: [10, 16] });
-  fx.shake(120, 0.004);
-  shot(fx.reduced ? 120 : 260, (k) => {
-    const d = a.range * ease(k);
+  const fx = fxFor(scene),
+    origin = at?.() ?? { x: x0, y: y0 },
+    ms = (a.range / Math.max(1, a.speed)) * 1000;
+  dust(fx, origin.x, origin.y + 8, 8, [80, 200], {
+    angle: angle + Math.PI,
+    spread: 1.2,
+    size: [10, 16],
+  });
+  fx.shake(100, 0.004);
+  let last = { ...origin },
+    heading = angle;
+  shot(fx.reduced ? Math.min(ms, 300) : ms, () => {
+    const now = at?.() ?? origin,
+      dx = now.x - last.x,
+      dy = now.y - last.y;
+    if (Math.hypot(dx, dy) < 2) return;
+    const dir = Math.atan2(dy, dx);
+    // Off a wall: chips fly from where it turned.
+    if (
+      Math.abs(Math.atan2(Math.sin(dir - heading), Math.cos(dir - heading))) > 1
+    )
+      rocks(fx, now.x, now.y, 8, [80, 240], [120, 260], { size: [2.5, 5] });
+    heading = dir;
+    fx.trail(`sr${Math.round(origin.x)}`, 0.05, () =>
+      dust(fx, now.x, now.y + 10, 1, [20, 60], {
+        angle: dir + Math.PI,
+        spread: 0.8,
+        size: [8, 12],
+      }),
+    );
     fx.floorSolid
-      .lineStyle(5 * (1 - k * 0.6), DARK, 0.55 * (1 - k))
-      .lineBetween(
-        x,
-        y + 10,
-        x + Math.cos(angle) * d,
-        y + 10 + Math.sin(angle) * d * 0.82,
-      );
+      .lineStyle(5, DARK, 0.35)
+      .lineBetween(last.x, last.y + 12, now.x, now.y + 12);
+    last = { ...now };
   });
-}
-
-/**
- * Bedrock Pillar: a block of mossy stone that thrusts up out of a crack,
- * stands (a wall: nothing walks or shoots through it) and crumbles back.
- * Its footprint is the square the server blocks (pillarRect); the block is
- * drawn rising from it, a top face and a front face.
- */
-function bedrockPillar(g: G, z: Zone, progress: number, now: number) {
-  const fx = fxFor(g.scene),
-    s = z.radius,
-    x = z.x,
-    y = z.y,
-    delay = z.ability.tickDelay ?? 0,
-    life = delay + (z.ability.duration || 4),
-    since = progress * life - delay;
-  if (since < 0) {
-    // The crack it rises from: the square it will stand on, outlined in a
-    // warning amber that brightens and splits as the moment comes.
-    const k = 1 + since / Math.max(delay, 0.01),
-      pulse = 0.75 + 0.25 * Math.sin(now / 60);
-    g.fillStyle(0x2e2418, 0.35 + 0.25 * k).fillRect(x - s, y - s, s * 2, s * 2);
-    g.lineStyle(4, WARN, (0.7 + 0.3 * k) * pulse).strokeRect(
-      x - s,
-      y - s,
-      s * 2,
-      s * 2,
-    );
-    for (let i = 0; i < 5; i++) {
-      const ang = (i * TAU) / 5 + 0.4 + hash(z.id + i) * 0.5,
-        len = Math.min(s * 1.25, s * (0.45 + 0.9 * k));
-      g.lineStyle(3, 0x1f170e, 0.9).lineBetween(
-        x,
-        y,
-        x + Math.cos(ang) * len,
-        y + Math.sin(ang) * len,
-      );
-      g.lineStyle(1.5, WARN, 0.8 * k).lineBetween(
-        x,
-        y,
-        x + Math.cos(ang) * len * 0.8,
-        y + Math.sin(ang) * len * 0.8,
-      );
-    }
-    return;
-  }
-  const rise = ease(Math.min(1, since / 0.16)),
-    crumble = progress > 0.93 ? (progress - 0.93) / 0.07 : 0,
-    tall = 70 * rise * (1 - crumble * 0.85);
-  fx.trail(`bp${z.id}`, 999, () => {
-    rocks(fx, x, y, 14, [120, 320], [200, 420], { size: [3, 6] });
-    dust(fx, x, y, 10, [120, 240], { size: [12, 20] });
-    fx.decal({
-      kind: "crack",
-      x,
-      y,
-      r: s * 1.7,
-      color: DARK,
-      life: life + 1,
-    });
-    fx.shake(140, 0.005);
-  });
-  if (crumble > 0)
-    fx.trail(`bc${z.id}`, 999, () =>
-      rocks(fx, x, y - tall / 2, 10, [60, 200], [80, 220], { size: [3, 6] }),
-    );
-  // Cut from the court's own stone (its blocks: pale, brick-coursed, mossy
-  // on top), on the solid layer (the floor's tint stays off it). Its top
-  // face is the square the server blocks, lifted.
-  const top = y - s - tall,
-    depth = s * 2,
-    face = Math.max(tall, 6);
-  fx.solid
-    .fillStyle(0x000000, 0.25)
-    .fillEllipse(x + 4, y + s * 0.75, s * 2.5, s);
-  fx.solid.fillStyle(STONE_FACE, 1).fillRect(x - s, top + depth, s * 2, face);
-  for (let row = 1; row * 14 < face; row++) {
-    const ry = top + depth + row * 14;
-    fx.solid.lineStyle(1.5, STONE_LINE, 0.8).lineBetween(x - s, ry, x + s, ry);
-    for (let c = 0; c < 3; c++) {
-      const cx = x - s + ((c + (row % 2 ? 0.5 : 0)) * s * 2) / 3;
-      if (cx > x - s && cx < x + s) fx.solid.lineBetween(cx, ry - 14, cx, ry);
-    }
-  }
-  fx.solid.fillStyle(STONE_TOP, 1).fillRect(x - s, top, s * 2, depth);
-  fx.solid
-    .lineStyle(1.5, STONE_LINE, 0.6)
-    .lineBetween(
-      x - s * 0.3,
-      top + depth * 0.3,
-      x + s * 0.2,
-      top + depth * 0.6,
-    );
-  fx.solid
-    .lineStyle(2.5, STONE_EDGE, 1)
-    .strokeRect(x - s, top, s * 2, depth + face);
-  fx.solid
-    .lineStyle(2, STONE_EDGE, 0.8)
-    .lineBetween(x - s, top + depth, x + s, top + depth);
-  // Moss along the top edge, a strand hanging down the front.
-  for (let i = 0; i < 6; i++) {
-    const mx = x - s + (i + 0.5) * ((s * 2) / 6);
-    fx.solid
-      .fillStyle(MOSS, 1)
-      .fillEllipse(mx, top + depth - 1 + Math.sin(now / 900 + i) * 0.5, 11, 6);
-  }
-  fx.solid
-    .fillStyle(MOSS, 1)
-    .fillRect(x - s * 0.55, top + depth, 3, face * 0.45);
 }
 
 /** Aftershock, at the cast: Terradon stamps and the quake rolls out. */
@@ -1162,12 +1069,12 @@ export const earthKit: FxKit = {
     landslide: (scene, a, x, y, angle, color, shot) =>
       burrowCharge(scene, a, x, y, angle, color, shot, true),
     "boulder-swipe": boulderSwipe,
-    "bedrock-pillar": pillarStamp,
+    "shell-ricochet": shellRicochet,
     "shell-up": shellUp,
     aftershock: aftershockStamp,
     "mountain-wake": mountainWake,
   },
-  zone: { "bedrock-pillar": bedrockPillar, aftershock },
+  zone: { aftershock },
   windup: { landslide: landslideWindup },
   impact: {
     "shell-up": shellBurst,

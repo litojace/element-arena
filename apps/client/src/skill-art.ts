@@ -1393,33 +1393,27 @@ const art: Record<string, { el: Element; draw: () => string }> = {
         R.accent[2],
       ),
   },
-  "Bedrock Pillar": {
+  "Shell Ricochet": {
     el: "earth",
     draw: () =>
-      floorGlow("earth", 64, 92, 50, 14) +
-      // A block of mossy stone thrust up out of a crack, rocks flying off.
-      `<ellipse cx="64" cy="92" rx="46" ry="12" fill="${R.bg[1]}"/>` +
-      glow(
-        `M18 94 L36 88 L48 94 M80 94 L94 88 L110 94`,
-        R.accent[2],
-        2.4,
-        R.accent[1],
-      ) +
-      `<path d="M42 40 H86 V90 H42Z" fill="url(#sa-up-earth)"/>` +
-      `<path d="M42 40 L50 30 H94 L86 40Z" fill="${R.accent[1]}"/>` +
-      `<path d="M86 40 L94 30 V80 L86 90Z" fill="${R.accent[0]}"/>` +
-      `<path d="M42 40 H86 V90 H42Z M42 40 L50 30 H94 L86 40 M86 40 L94 30 V80 L86 90" fill="none" stroke="${R.accent[2]}" stroke-width="2.2" stroke-linejoin="round"/>` +
-      `<path d="M56 48 L60 62 L54 74 M72 52 L70 66 L76 80" fill="none" stroke="${R.bg[2]}" stroke-width="2" opacity=".7"/>` +
-      `<path d="M48 31 Q58 26 66 30 Q76 25 90 31 L86 35 H52Z" fill="#6fae4f"/>` +
+      floorGlow("earth", 64, 90, 50, 14) +
+      // A tortoise shell shooting off a wall: its zigzag path, chips where
+      // it turned, speed lines behind it.
+      `<path d="M10 30 V96" stroke="${R.bg[2]}" stroke-width="5" stroke-linecap="round"/>` +
+      glow(`M100 26 L14 58 L96 92`, R.accent[1], 3, R.accent[2]) +
+      `<g transform="translate(92 88) rotate(24)"><ellipse cx="0" cy="0" rx="22" ry="17" fill="url(#sa-up-earth)"/>` +
+      `<path d="M-22 0 Q-20 -17 0 -17 Q20 -17 22 0" fill="none" stroke="${R.accent[2]}" stroke-width="2.4"/>` +
+      `<path d="M-9 -9 L0 -13 L9 -9 L9 0 L0 4 L-9 0Z" fill="none" stroke="${R.bg[2]}" stroke-width="2" stroke-linejoin="round" opacity=".75"/>` +
+      `<path d="M-14 -13 Q0 -22 14 -13" fill="none" stroke="#6fae4f" stroke-width="3" stroke-linecap="round"/></g>` +
+      `<path d="M100 26 L112 20 M98 32 L114 32 M62 104 L74 104 M58 110 L70 110" stroke="${R.accent[2]}" stroke-width="2" stroke-linecap="round" opacity=".7"/>` +
       [
-        [26, 52, 6],
-        [104, 46, 7],
-        [32, 30, 5],
-        [100, 18, 5],
+        [18, 50, 4],
+        [20, 66, 3.5],
+        [26, 56, 3],
       ]
         .map(
           ([x, y, r], k) =>
-            `<path d="M${x - r} ${y} L${x - r * 0.3} ${y - r} L${x + r} ${y - r * 0.5} L${x + r * 0.6} ${y + r} L${x - r * 0.6} ${y + r * 0.8}Z" fill="${k % 2 ? R.accent[0] : R.accent[1]}" stroke="${R.accent[2]}" stroke-width="1.2"/>`,
+            `<path d="M${x - r} ${y} L${x} ${y - r} L${x + r} ${y - r * 0.3} L${x + r * 0.5} ${y + r} Z" fill="${k % 2 ? R.accent[0] : R.accent[1]}" stroke="${R.accent[2]}" stroke-width="1"/>`,
         )
         .join(""),
   },

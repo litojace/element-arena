@@ -196,7 +196,7 @@ const rosterIconSources: Record<string, string> = {
   "Wing Cloak": "Verdant Guard",
   "Mind Maze": "Wild Bloom",
   "Boulder Swipe": "Bough Bash",
-  "Bedrock Pillar": "Boulder Charge",
+  "Shell Ricochet": "Boulder Charge",
   "Shell Up": "Mineral Guard",
   Aftershock: "Faultline",
   "Mountain Wake": "Seismic Crown",

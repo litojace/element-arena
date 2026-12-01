@@ -6,8 +6,6 @@ import {
   COMBOS,
   hazardAbility,
   obstaclesAt,
-  pillarRect,
-  pillarRisesAt,
   shiftingUp,
   useObstacles,
   useSpeedScale,
@@ -117,8 +115,6 @@ const UNREFRACTED: AbilityKind[] = [
 ];
 /** A rush hits whoever it touches within this gap (px) between the two bodies. */
 const RUSH_CONTACT = 10;
-const within = (v: number, lo: number, hi: number) =>
-  Math.max(lo, Math.min(hi, v));
 /** A pull leaves this gap (px) between the two bodies. */
 const PULL_GAP = 6;
 /**
@@ -2093,8 +2089,6 @@ export class Arena {
         }
       }
     }
-    if (a.kind === "pillar" && this.zones.length < RULES.maxZones)
-      this.raisePillar(p, a, angle, color);
     if (a.kind === "cage" && this.zones.length < RULES.maxZones) {
       // Crystal Cage: whoever is inside stays in, whoever is outside stays out.
       const R = a.radius,
@@ -2132,6 +2126,12 @@ export class Arena {
       p.dashX = Math.cos(angle) * a.speed;
       p.dashY = Math.sin(angle) * a.speed;
       p.dashUntil = this.time + seconds;
+      // Shell Ricochet: bounces off walls on the way (shared movement), and
+      // no knockback moves the shell.
+      if (a.ricochet) {
+        p.ricochet = { left: a.ricochet.bounces, until: this.time + seconds };
+        this.status(p, "brace", seconds);
+      }
       p.recoveryUntil = Math.max(p.recoveryUntil, this.time + seconds);
       this.rushes.delete(p.id);
       this.surfs.set(p.id, {
@@ -2417,48 +2417,9 @@ export class Arena {
   courtWalls(): readonly Rect[] {
     return obstaclesAt(this.arenaId, this.arenaTime());
   }
-  /**
-   * Walls right now, the court's and any Bedrock Pillar standing; also makes
-   * them the ones collision uses.
-   */
+  /** Walls right now; also makes them the ones collision uses. */
   walls() {
-    const court = this.courtWalls();
-    let pillars = this.zones.filter(
-      (z) =>
-        z.ability.kind === "pillar" &&
-        z.until > this.time &&
-        pillarRisesAt(z) <= this.time + 1e-9,
-    );
-    // A raid boss is too big for a pillar: one it walks or dives into breaks
-    // (it never trips a boss's charge off its warned lane).
-    if (pillars.length)
-      for (const b of this.players) {
-        if (!b.raidBoss || b.hp <= 0 || b.out) continue;
-        const reach = this.hitRadius(b) + 12;
-        for (const z of pillars) {
-          const r = pillarRect(z);
-          if (
-            Math.hypot(
-              b.x - within(b.x, r.x, r.x + r.w),
-              b.y - within(b.y, r.y, r.y + r.h),
-            ) < reach
-          ) {
-            z.until = this.time;
-            this.event(
-              "burst",
-              z,
-              z.color,
-              z.radius * 2,
-              z.owner,
-              z.ability.id,
-            );
-          }
-        }
-        pillars = pillars.filter((z) => z.until > this.time);
-      }
-    const list = pillars.length
-      ? [...court, ...pillars.map(pillarRect)]
-      : court;
+    const list = this.courtWalls();
     useObstacles(list);
     return list as Rect[];
   }
@@ -2883,90 +2844,6 @@ export class Arena {
     }
   }
   /**
-   * Bedrock Pillar, cast: the ground cracks at the aim; the pillar rises
-   * there `tickDelay` later (risePillar, from the zone loop). Its zone's
-   * `nextTick` is when it rises, then its end.
-   */
-  private raisePillar(p: Fighter, a: Ability, angle: number, color: number) {
-    const aim = p.lastInput;
-    const distance = Math.min(
-      a.range,
-      Math.hypot(aim.aimX - p.x, aim.aimY - p.y),
-    );
-    const delay = a.tickDelay ?? 0;
-    const zone: Zone = {
-      id: ++this.serial,
-      owner: p.id,
-      x: within(p.x + Math.cos(angle) * distance, 0, RULES.width),
-      y: within(p.y + Math.sin(angle) * distance, 0, RULES.height),
-      radius: (a.pillar?.size ?? 76) / 2,
-      until: this.time + delay + a.duration,
-      nextTick: this.time + delay,
-      ability: a,
-      color,
-      born: this.time,
-    };
-    this.zones.push(zone);
-    if (delay <= 0) this.risePillar(zone);
-  }
-  /**
-   * Bedrock Pillar, rising: whoever stands there is pushed off (enemies are
-   * hurt), and shots inside it stop; from then on it is a wall (walls()).
-   */
-  private risePillar(zone: Zone) {
-    const a = zone.ability,
-      color = zone.color;
-    zone.nextTick = zone.until;
-    const p = { id: zone.owner };
-    const rect = pillarRect(zone);
-    const enemies = this.enemiesOfOwner(zone.owner);
-    const on = (q: Fighter) =>
-      Math.hypot(
-        q.x - within(q.x, rect.x, rect.x + rect.w),
-        q.y - within(q.y, rect.y, rect.y + rect.h),
-      ) < this.hitRadius(q);
-    // A raid boss is too big to push: the pillar breaks on it (it still
-    // takes the hit), so it is never stuck inside a wall.
-    const boss = this.players.find(
-      (q) => q.raidBoss && q.hp > 0 && !q.out && on(q),
-    );
-    if (boss) {
-      zone.until = this.time;
-      if (enemies.includes(boss)) this.damage(boss, a.damage, p.id, a);
-      this.event("burst", zone, color, zone.radius * 2, p.id, a.id);
-      return;
-    }
-    // Everyone on the spot steps off to open ground; if someone has nowhere
-    // to go (a corner, between walls), the pillar breaks instead.
-    this.walls();
-    const standing = this.players.filter((q) => q.hp > 0 && !q.out && on(q));
-    const to = standing.map((q) => {
-      const r = this.hitRadius(q),
-        spot = { x: q.x, y: q.y };
-      return pushOut(spot, rect, r, (x, y) => !blocked(x, y, r))
-        ? spot
-        : undefined;
-    });
-    if (to.some((s) => !s)) zone.until = this.time;
-    standing.forEach((q, i) => {
-      const spot = to[i];
-      if (spot && zone.until > this.time) Object.assign(q, spot);
-      if (enemies.includes(q)) this.damage(q, a.damage, p.id, a);
-    });
-    if (zone.until <= this.time) {
-      this.event("burst", zone, color, zone.radius * 2, p.id, a.id);
-      return;
-    }
-    this.projectiles = this.projectiles.filter(
-      (pr) =>
-        pr.x < rect.x ||
-        pr.x > rect.x + rect.w ||
-        pr.y < rect.y ||
-        pr.y > rect.y + rect.h,
-    );
-    this.walls();
-  }
-  /**
    * Aftershock: every `tickInterval`, enemies on the shaking ground who moved
    * more than `quake.move` px since the last tick are hurt and slowed; one
    * who dashed or jumped is stunned instead. Standing still is safe.
@@ -3060,7 +2937,7 @@ export class Arena {
         );
     zone.until = end ? this.time : zone.until;
   }
-  /** River Dash: whoever the dashing body passes is hit once; the dash's end refunds the cooldown. */
+  /** River Dash and Shell Ricochet: whoever the dashing body passes is hit once; River Dash's end refunds the cooldown. */
   private stepSurfs() {
     if (!this.surfs.size) return;
     for (const [id, surf] of this.surfs) {
@@ -3081,6 +2958,8 @@ export class Arena {
         }
       if (this.time < surf.until - 1e-9) continue;
       this.surfs.delete(id);
+      // Shell Ricochet: its bounces end with its dash.
+      p.ricochet = undefined;
       // Went through someone: the cooldown drops to the refund.
       if (surf.hit.size && surf.slot >= 0 && surf.ability.surf)
         p.cooldowns[surf.slot] = Math.min(
@@ -4165,12 +4044,6 @@ export class Arena {
         this.stepQuake(zone);
         continue;
       }
-      if (zone.ability.kind === "pillar") {
-        // Rises out of its crack once (then nextTick is its end).
-        if (this.time >= zone.nextTick && zone.nextTick < zone.until)
-          this.risePillar(zone);
-        continue;
-      }
       if (this.time >= zone.nextTick && zone.ability.turret) {
         zone.nextTick += zone.ability.tickInterval ?? 0.5;
         this.fireTurret(zone);
@@ -4516,34 +4389,24 @@ function triggers(h: Hazard, before: number, t: number) {
   return t >= h.offset && count(t) > count(before);
 }
 /** Move `p` to the nearest point just outside `r` (a wall rising under it). */
-/**
- * Shove `p` off the rectangle to its nearest side. With `clear`, only to a
- * side where it can stand (a Bedrock Pillar by the court's edge must not push
- * anyone out of the court); false when there is none.
- */
 function pushOut(
   p: { x: number; y: number },
   r: { x: number; y: number; w: number; h: number },
-  radius = RULES.radius,
-  clear?: (x: number, y: number) => boolean,
 ) {
-  const pad = radius + 2;
+  const pad = RULES.radius + 2;
   if (
     p.x < r.x - pad ||
     p.x > r.x + r.w + pad ||
     p.y < r.y - pad ||
     p.y > r.y + r.h + pad
   )
-    return true;
+    return;
   const options = [
     { x: r.x - pad, y: p.y, d: p.x - (r.x - pad) },
     { x: r.x + r.w + pad, y: p.y, d: r.x + r.w + pad - p.x },
     { x: p.x, y: r.y - pad, d: p.y - (r.y - pad) },
     { x: p.x, y: r.y + r.h + pad, d: r.y + r.h + pad - p.y },
   ].sort((a, b) => a.d - b.d);
-  const to = clear ? options.find((o) => clear(o.x, o.y)) : options[0];
-  if (!to) return false;
-  p.x = to.x;
-  p.y = to.y;
-  return true;
+  p.x = options[0].x;
+  p.y = options[0].y;
 }

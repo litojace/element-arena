@@ -886,7 +886,7 @@
     "name": "Terradon",
     "element": "Earth",
     "role": "Defensive tank",
-    "description": "A sleepy boulder tortoise who moves the ground itself: raises stone pillars, shakes the court and wakes as a walking mountain.",
+    "description": "A sleepy boulder tortoise who moves the ground itself: ricochets off the walls in its shell, shakes the court and wakes as a walking mountain.",
     "color": "#c79a5b",
     "health": 186,
     "speed": 222,
@@ -900,11 +900,11 @@
     },
     "skills": [
       {
-        "name": "Bedrock Pillar",
-        "description": "The ground cracks at the aim (up to 9 m) and, 0.4 seconds later, a stone pillar rises there for 4 seconds: no one can walk, shoot or see through it. An enemy still on the spot takes 12 damage and is pushed off.",
-        "kind": "pillar",
-        "damage": 12,
-        "cooldown": 9
+        "name": "Shell Ricochet",
+        "description": "Tuck into your shell and shoot 15 m along your aim, bouncing off up to 2 walls: each enemy you hit takes 16 and is knocked aside. No knockback moves you on the way.",
+        "kind": "surf",
+        "damage": 16,
+        "cooldown": 8
       },
       {
         "name": "Shell Up",

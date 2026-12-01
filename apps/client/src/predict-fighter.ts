@@ -94,6 +94,9 @@ function castMove(
     p.dashY = Math.sin(p.angle) * a.speed;
     p.dashUntil = time + seconds;
     p.recoveryUntil = Math.max(p.recoveryUntil, time + seconds);
+    // Shell Ricochet: it bounces off walls on the way (shared movement).
+    if (a.ricochet)
+      p.ricochet = { left: a.ricochet.bounces, until: time + seconds };
   }
 }
 

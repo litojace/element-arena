@@ -8,12 +8,14 @@ import {
   TREMOR,
   blankInput,
   blocked,
+  useObstacles,
   type CharacterId,
   type Fighter,
 } from "../../packages/shared/src/index.js";
 
-// Terradon's rework (30 Nov 2026): Bedrock Pillar, Aftershock and Mountain
-// Wake in place of Shell Bash, Mud Mire and Tremor. It was the slowest
+// Terradon's rework (30 Nov 2026): Aftershock and Mountain Wake in place of
+// Mud Mire and Tremor, and (1 Dec) Shell Ricochet in place of Shell Bash.
+// It was the slowest
 // champion and the only brawler with no way to close a gap, and hardly anyone
 // played it; now it shapes the court, punishes running and walks in as a
 // mountain.
@@ -40,100 +42,61 @@ const skill = (id: string) =>
   CHARACTERS.terradon.skills.find((k) => k.id === id)!;
 /** Open ground on the classic arena's top row. */
 const Y = 150;
-/** Bedrock Pillar rises 0.4 s after it is cast (its crack shows first). */
-const rise = (a: Arena) => ticks(a, 13);
 
-describe("Bedrock Pillar", () => {
-  it("rises at the aim, up to 450 px, and is a wall until it crumbles", () => {
+describe("Shell Ricochet", () => {
+  it("shoots along the aim and hits each enemy it passes once", () => {
     const { a, me, them } = duel();
-    place(me, 300, Y, 600, Y);
-    place(them, 1400, 900);
-    const court = a.walls();
-    a.cast(me, skill("bedrock-pillar"));
-    const pillar = a.zones.find((z) => z.ability.id === "bedrock-pillar")!;
-    expect(pillar.x).toBeCloseTo(600);
-    // Only a crack at first: no wall yet.
-    expect(a.walls()).toBe(court);
-    expect(blocked(600, Y)).toBe(false);
-    rise(a);
-    expect(a.walls()).toHaveLength(court.length + 1);
-    // Nobody can stand in it, and nothing sees or shoots through it.
-    expect(blocked(600, Y)).toBe(true);
-    expect(a.lineClear({ x: 500, y: Y }, { x: 700, y: Y })).toBe(false);
-    ticks(a, 30 * 4 + 2);
-    expect(a.zones.some((z) => z.ability.id === "bedrock-pillar")).toBe(false);
-    // Gone: the court's own walls again (the same list, not a copy).
-    expect(a.walls()).toBe(court);
-    expect(blocked(600, Y)).toBe(false);
-  });
-  it("stops at 450 px when aimed farther", () => {
-    const { a, me } = duel();
-    place(me, 300, Y, 1500, Y);
-    a.cast(me, skill("bedrock-pillar"));
-    expect(a.zones[0].x).toBeCloseTo(750);
-  });
-  it("pushes an enemy standing on the spot off it and hurts it", () => {
-    const { a, me, them } = duel();
-    place(me, 300, Y, 600, Y);
-    place(them, 600, Y);
+    place(me, 300, Y, 700, Y);
+    place(them, 500, Y);
     const hp = them.hp;
-    a.cast(me, skill("bedrock-pillar"));
-    expect(them.hp).toBe(hp);
-    rise(a);
-    expect(hp - them.hp).toBe(12);
-    expect(blocked(them.x, them.y)).toBe(false);
-  });
-  it("misses an enemy who steps off the crack in time", () => {
-    const { a, me, them } = duel();
-    place(me, 300, Y, 600, Y);
-    place(them, 600, Y);
-    const hp = them.hp;
-    a.cast(me, skill("bedrock-pillar"));
-    place(them, 600, Y + 120);
-    rise(a);
-    expect(them.hp).toBe(hp);
-  });
-  it("never pushes anyone out of the court, and breaks when there is no room", () => {
-    // By the right edge: pushed left, onto the court, never past its edge.
-    const { a, me, them } = duel();
-    place(me, RULES.width - 400, Y, RULES.width - 30, Y);
-    place(them, RULES.width - 40, Y);
-    a.cast(me, skill("bedrock-pillar"));
-    rise(a);
-    expect(a.zones.some((z) => z.ability.id === "bedrock-pillar")).toBe(true);
-    expect(them.x).toBeLessThan(RULES.width - RULES.radius);
-    expect(blocked(them.x, them.y)).toBe(false);
-    // In the top left corner, two pillars already standing to its right and
-    // below: no open side to step to, so the third breaks; the enemy stays
-    // where it was (and is still hurt).
-    const c = duel();
-    const raise = (x: number, y: number) => {
-      place(c.me, 400, 400, x, y);
-      c.a.cast(c.me, skill("bedrock-pillar"));
-      rise(c.a);
-    };
-    place(c.them, 1400, 800);
-    raise(150, 40);
-    raise(40, 150);
-    const walls = c.a.walls().length;
-    place(c.them, 40, 40);
-    const hp = c.them.hp;
-    raise(40, 40);
-    expect(c.a.walls().length).toBe(walls);
-    expect([c.them.x, c.them.y]).toEqual([40, 40]);
-    expect(hp - c.them.hp).toBe(12);
-  });
-  it("stops a shot that would cross it", () => {
-    const { a, me, them } = duel();
-    place(me, 300, Y, 600, Y);
-    place(them, 900, Y, 300, Y);
-    a.cast(me, skill("bedrock-pillar"));
-    rise(a);
-    const hp = me.hp;
-    // Voltkit's basic attack, aimed straight at Terradon behind the pillar.
-    a.cast(them, CHARACTERS.voltkit.basic);
+    a.cast(me, skill("shell-ricochet"));
+    expect(me.ricochet?.left).toBe(2);
+    expect(a.has(me, "brace")).toBe(true);
     ticks(a, 30);
-    expect(me.hp).toBe(hp);
+    expect(hp - them.hp).toBe(16);
+    expect(me.x).toBeGreaterThan(700);
+    // Its bounces end with its dash.
+    expect(me.ricochet).toBeUndefined();
+  });
+  it("bounces off a wall instead of sliding along it", () => {
+    const { a, me, them } = duel();
+    place(them, 1400, 800);
+    // Straight up from near the top edge: off the court's edge and back down.
+    place(me, 300, 120, 300, 0);
+    a.cast(me, skill("shell-ricochet"));
+    let lowest = me.y;
+    for (let i = 0; i < 30; i++) {
+      a.tick();
+      lowest = Math.min(lowest, me.y);
+    }
+    expect(lowest).toBeLessThan(80);
+    expect(me.y).toBeGreaterThan(300);
+    expect(me.ricochet).toBeUndefined();
+  });
+  it("bounces only as often as it may, then slides", () => {
+    const { a, me, them } = duel();
+    place(them, 1400, 800);
+    // Squeezed between the top edge and nowhere to go: two bounces, then
+    // a plain dash that stops against the edge.
+    place(me, 300, 120, 300, 0);
+    a.cast(me, { ...skill("shell-ricochet"), ricochet: { bounces: 0 } });
+    ticks(a, 30);
+    expect(me.y).toBeLessThan(120);
+  });
+  it("a later dash slides as usual", () => {
+    const { a, me, them } = duel();
+    place(them, 1400, 800);
+    place(me, 300, 120, 300, 0);
+    a.cast(me, skill("shell-ricochet"));
+    ticks(a, 30);
+    // An old ricochet left on the fighter would make this dash bounce.
+    me.ricochet = { left: 2, until: a.time - 0.01 };
+    place(me, 300, 120, 300, 0);
+    me.dashX = 0;
+    me.dashY = -900;
+    me.dashUntil = a.time + 0.4;
+    ticks(a, 12);
+    expect(me.y).toBeLessThan(120);
   });
 });
 
@@ -191,11 +154,11 @@ describe("Aftershock", () => {
 });
 
 describe("Shaken", () => {
-  it("a pillar rising under a Shaken enemy hits 30% harder and roots it", () => {
+  it("Shell Ricochet hits a Shaken enemy 30% harder and stuns it", () => {
     expect(COMBOS.terradon).toMatchObject({
       setup: "aftershock",
-      payoff: "bedrock-pillar",
-      status: "root",
+      payoff: "shell-ricochet",
+      status: "stun",
     });
     const { a, me, them } = duel();
     place(me, 300, Y);
@@ -209,10 +172,10 @@ describe("Shaken", () => {
     me.cooldowns.fill(0);
     place(me, me.x, me.y, them.x, them.y);
     const hp = them.hp;
-    a.cast(me, skill("bedrock-pillar"));
-    rise(a);
-    expect(hp - them.hp).toBeCloseTo(12 * 1.3, 0);
-    expect(a.has(them, "root")).toBe(true);
+    a.cast(me, skill("shell-ricochet"));
+    for (let i = 0; i < 20 && them.hp === hp; i++) a.tick();
+    expect(hp - them.hp).toBeCloseTo(16 * 1.3, 0);
+    expect(a.has(them, "stun")).toBe(true);
   });
 });
 
@@ -267,4 +230,18 @@ it("Cragmuff's raid slams still hit with the old Tremor", () => {
     ground: true,
   });
   expect(CHARACTERS.terradon.skills.some((k) => k.id === "tremor")).toBe(false);
+});
+
+it("Shell Ricochet's aim preview shows each leg of its path off the walls", async () => {
+  const { previewShape } = await import("../../apps/client/src/skill-preview");
+  const roll = CHARACTERS.terradon.skills.find(
+    (k) => k.id === "shell-ricochet",
+  )!;
+  useObstacles([]);
+  // Up into the top edge from near it: a short leg up, then back down.
+  const shape = previewShape(roll, { x: 300, y: 120 }, { x: 300, y: 0 });
+  expect(shape.polygons.length).toBe(2);
+  // In the open, one straight lane as long as the roll.
+  const open = previewShape(roll, { x: 300, y: 450 }, { x: 900, y: 450 });
+  expect(open.polygons.length).toBe(1);
 });
