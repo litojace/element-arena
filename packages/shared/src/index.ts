@@ -2597,7 +2597,7 @@ export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
   auralynx: 1.02,
   lumoth: 0.936,
   mystowl: 0.861,
-  terradon: 1.017,
+  terradon: 0.95,
   duskveil: 0.898,
   coilemur: 1.149,
   pyranda: 0.817,
