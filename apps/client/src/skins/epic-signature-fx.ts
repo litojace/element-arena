@@ -2,6 +2,7 @@ import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
+import { groundHalfRing } from "./ground-arc";
 
 /**
  * Signature effects for the Legendary skins: each Nova Vanguard suit and
@@ -93,15 +94,10 @@ const poly = (cx: number, cy: number, r: number, n: number, rot: number, squash 
 /** A curve sampled from a function of u in [0, 1]. */
 const curve = (n: number, fn: (u: number) => { x: number; y: number }) => Array.from({ length: n + 1 }, (_, i) => fn(i / n));
 /** A flat ring on the ground plane round (x, y): its far half behind the
- * fighter, its near half in front. */
+ * fighter, its near half in front, closed up at the sides (ground-arc.ts). */
 const flatRing = (f: Frame, x: number, y: number, rx: number, ry: number, c: number, a: number, lw: number, segs = 10) => {
-  for (const front of [false, true]) {
-    const pts = curve(segs, (u) => {
-      const ang = (front ? 0 : Math.PI) + u * Math.PI;
-      return { x: x + Math.cos(ang) * rx, y: y + Math.sin(ang) * ry };
-    });
-    on(f, front).lineStyle(lw, c, a).strokePoints(pts);
-  }
+  for (const front of [false, true])
+    on(f, front).lineStyle(lw, c, a).strokePoints(groundHalfRing(x, y, rx, ry, front, segs));
 };
 /** A ground ellipse centred on the feet, wholly behind the fighter. */
 const groundEllipse = (f: Frame, w: number, c: number, a: number, lw = 1.4, x = f.x) =>
@@ -2018,7 +2014,8 @@ function legendaryAura(f: Frame, collection: string, mode: "rim" | "compact" | "
   f.under.lineStyle(2 * s, f.c, 0.7);
   for (let i = 0; i < comets; i++) {
     const a = (t / 2200) * TAU + i * Math.PI;
-    f.under.strokePoints(curve(6, (u) => {
+    // Round enough to follow the rim's bend at the sides (one call still).
+    f.under.strokePoints(curve(16, (u) => {
       const b = a - 0.9 * (1 - u);
       return { x: f.x + Math.cos(b) * rx, y: f.ground + Math.sin(b) * ry };
     }));
