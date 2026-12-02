@@ -30,6 +30,13 @@ const TEMPEST = {
   placementLeft: 0,
   next: { name: "Tempest II", at: 1250 },
   shield: true,
+  // Season rewards (migration 20261202110000): Tempest this month, and the
+  // badges of two months before.
+  seasonBest: 4,
+  seasons: [
+    { season: "2026-11", tier: 4 },
+    { season: "2026-10", tier: 3 },
+  ],
 };
 /** Total XP at the start of a level (packages/shared/src/journey.ts). */
 const XP = { 1: 0, 6: 750 } as const;
@@ -553,3 +560,46 @@ test("beside an open sheet on a phone the name stands alone; the chip comes back
     await context.close();
   }
 });
+
+/*
+ * The Season tab (migration 20261202110000): this month's best tier and
+ * what it pays at the month's end, your season badges, and every tier's
+ * coins, without spilling at any size.
+ */
+for (const size of SIZES)
+  test(`the Season tab: this month's reward and your badges at ${size.name}`, async ({
+    browser,
+  }, info) => {
+    const { context, page } = await page0(browser, size);
+    try {
+      await player(page);
+      const errors = await openLobby(page);
+      if (size.island) await setInsets(page, ISLAND);
+      await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      const panel = page.locator(".ranks-panel");
+      await expect(panel).toBeVisible();
+      await panel.locator('[data-ui-scope="season"]').click();
+      const season = panel.locator("[data-ranks-season]");
+      await expect(season).toBeVisible();
+      await expect(season.locator(".rk-season-line")).toContainText("Tempest");
+      await expect(season.locator(".rk-season-line")).toContainText(
+        "150 coins",
+      );
+      const badges = season.locator(".rk-season-badges li");
+      await expect(badges).toHaveCount(2);
+      await expect(badges.first()).toContainText("Nov 2026");
+      await expect(season.locator(".rk-season-rewards li")).toHaveCount(6);
+      await settled(page, ".ranks-panel");
+      expect(
+        await layoutProblems(page, {
+          inset: size.island ? ISLAND : undefined,
+          phone: size.phone,
+        }),
+      ).toEqual([]);
+      expect(await spills(page, ".ranks-panel")).toEqual([]);
+      await snap(page, info, `rank-season-${size.name}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

@@ -107,3 +107,33 @@ Code: `packages/shared/src/accounts.ts` (`RANK_TIERS`, `rankAt`),
 `tests/integration/rank-road.test.ts`, `tests/integration/ratings.test.ts`,
 `tests/unit/rank-chip.test.ts`, `tests/unit/ranks.test.ts`,
 `tests/visual/rank-road.spec.ts`.
+
+## Season rewards
+
+Owner, 1 Dec 2026 ("làm luôn những việc tiếp theo"). Each month was a
+fresh race with nothing at its end: a tier's coins come once, ever. Now,
+when a month (UTC, as the reset) ends, every ranked player gets that
+month's **season badge** for the best tier they reached in it (their best
+rating after a match that month), and coins:
+
+| Tier    | Coins |
+| ------- | ----: |
+| Sprout  |     0 |
+| Spark   |    50 |
+| Flare   |   100 |
+| Tempest |   150 |
+| Prism   |   250 |
+| Nova    |   400 |
+| Legend  |   600 |
+
+- The month's reset (`arena_season_reset`) pays the month that ended,
+  then moves ratings back as before (`arena_award_season`, migration
+  `20261202110000_rank_seasons.sql`; `SEASON_REWARD_COINS` in
+  `packages/shared/src/accounts.ts`, tests/integration/rank-seasons.test.ts).
+  A badge row per player and month: never paid twice.
+- November 2026, the road's first month, was paid as the migration ran.
+- Ranks has a **Season** tab: the month and its countdown, this month's
+  best tier and what it will pay, your season badges, and every tier's
+  coins. The road and the card had no room for it on a phone.
+- `arena_rating_of` adds `seasonBest` (this month's best tier so far) and
+  `seasons` (the last twelve badges).
