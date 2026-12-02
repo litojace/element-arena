@@ -337,6 +337,28 @@ it("checks HTTP authorization, payloads, origin and title ownership RPC paths", 
   };
   expect(await tiers()).toEqual({});
   accounts.provider.rpc = rpc;
+  // The public title catalogue's colours, for reward previews: names and
+  // colours only, anything that is not a colour dropped, a failed read
+  // not kept (the next request asks again).
+  const colors = async () =>
+    (
+      await fetch(`${url}/api/title-colors`, {
+        headers: { Authorization: `Bearer ${player.token}` },
+      })
+    ).json();
+  expect((await fetch(`${url}/api/title-colors`)).status).toBe(401);
+  const titleColors = accounts.provider.titleColors;
+  accounts.provider.titleColors = async () => {
+    throw new Error("storage down");
+  };
+  expect(await colors()).toEqual({});
+  accounts.provider.titleColors = async () => ({
+    Founder: "#ffd65b",
+    Odd: "red",
+    Broken: "#12345",
+  });
+  expect(await colors()).toEqual({ Founder: "#ffd65b" });
+  accounts.provider.titleColors = titleColors;
   expect(
     (
       await fetch(`${url}/api/admin/players/suspend`, {

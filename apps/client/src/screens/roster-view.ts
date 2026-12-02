@@ -15,7 +15,13 @@ import {
   ULT_SLOT,
   type CharacterId,
 } from "@arena/shared";
-import { CHAMPION_SKINS } from "../../../../packages/shared/src/shop";
+import {
+  CHAMPION_SKINS,
+  CHAMPION_SKIN_BY_ID,
+  MYTHIC_SHARDS,
+  skinPrice,
+} from "../../../../packages/shared/src/shop";
+import { itemFacts, type ItemPreview } from "../item-preview";
 import {
   RAID_BOSSES,
   RAID_BOSS_PERKS,
@@ -486,8 +492,67 @@ function skinsTab(view: RosterView, d: RosterData) {
   ) =>
     // A word of 13 letters or more ("Chrysanthemum") is a size smaller on
     // a phone (roster.css): no line break makes it fit there.
-    `<span class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? "Wearing" : have ? "Owned" : "In the Shop"}</small></span>`;
+    // A tap opens the look's large preview (item-preview.ts).
+    `<button type="button" class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}" data-roster-look="${esc(id)}" aria-haspopup="dialog"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? "Wearing" : have ? "Owned" : "In the Shop"}</small></button>`;
   return `<p class="ui-note">${looksOwned(c, d.owned).have} of ${skins.length + 1} looks owned. Try them all on in the Shop and Wardrobe.</p><div class="roster-looks">${tile("original", "Original look", originalLook(c, "roster-look-original"), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
+}
+/**
+ * One of a fighter's looks in the large preview (item-preview.ts): the
+ * fighter wearing it, its rarity, what it is, where it comes from and
+ * whether it is yours. "original" is the fighter's own look.
+ */
+export function rosterLookPreview(
+  c: CharacterId,
+  id: string,
+  d: Pick<RosterData, "owned" | "looks">,
+): ItemPreview | null {
+  const f = CHARACTERS[c];
+  const worn = d.looks[c]?.skin;
+  if (id === "original")
+    return {
+      art: { html: originalLook(c, "item-preview-original") },
+      kicker: `${f.name} · Look`,
+      name: "Original look",
+      kind: "Look",
+      facts: [
+        {
+          label: "What it is",
+          text: `${f.name} as they first came to the arena`,
+        },
+        { label: "How to get it", text: "Every fighter has it from the start" },
+      ],
+      state: worn
+        ? { key: "owned", text: "Owned" }
+        : { key: "worn", text: "Wearing it" },
+    };
+  const skin = CHAMPION_SKIN_BY_ID[id];
+  if (!skin || skin.champion !== c) return null;
+  const facts = itemFacts(id);
+  const have = d.owned.includes(id);
+  return {
+    art: { cosmetic: id, champion: c },
+    kicker: `${f.name} · Skin`,
+    name: skin.name,
+    kind: "Skin",
+    rarity: facts.rarity,
+    facts: [
+      { label: "What it is", text: skin.description },
+      {
+        label: "How to get it",
+        // A Mythical unlocks with Void Shards, never coins (shop.ts).
+        text:
+          skin.rarity === "mythical"
+            ? `Collect ${MYTHIC_SHARDS.need} Void Shards with ${f.name}: raids, the Spire and matches against players`
+            : `In the Shop, for ${skinPrice(skin).toLocaleString("en-US")} coins`,
+      },
+    ],
+    state:
+      worn === id
+        ? { key: "worn", text: "Wearing it" }
+        : have
+          ? { key: "owned", text: "Owned" }
+          : { key: "locked", text: "Not owned yet" },
+  };
 }
 function detailMarkup(view: RosterView, d: RosterData) {
   const c = view.focus;

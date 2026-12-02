@@ -275,6 +275,17 @@ export function openRaids(
         preventScroll: true,
       });
       rewardPreview = openItemPreview(spireFloorPreview(view, hooks.data()));
+    } else if (d.spireFloorOpen) {
+      // A row of the Floors tab: that floor's large preview, the ascent's
+      // pick unchanged.
+      rewardPreview = openItemPreview(
+        spireFloorPreview(
+          view,
+          hooks.data(),
+          undefined,
+          Number(d.spireFloorOpen),
+        ),
+      );
     } else if (d.uiSpireTab) {
       view.spireTab = d.uiSpireTab as SpireTab;
       // Only the tab's contents change: patched in; the hub panel glides
