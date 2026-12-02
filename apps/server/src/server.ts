@@ -91,6 +91,7 @@ import {
   PLAZA_FISH_RARITY,
   type PlazaRecord,
 } from "../../../packages/shared/src/plaza.js";
+import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
 import {
   PARTY_AWAY_MS,
   PARTY_PRIVACY,
@@ -225,6 +226,7 @@ import type { Request, Response, NextFunction } from "express";
 import {
   AnnouncementPush,
   FriendPush,
+  GoldenHourPush,
   validDevice,
   webPushSender,
   type PushSender,
@@ -435,6 +437,28 @@ export function createArenaServer(
     pushSender && accounts.pushDevices
       ? new AnnouncementPush(accounts.pushDevices, pushSender)
       : null;
+  // Golden Hour's notification to game-news devices as it starts
+  // (push.ts GoldenHourPush), checked each minute.
+  const goldenPush =
+    announcePush && accounts.pushDevices && options.autoTick !== false
+      ? new GoldenHourPush(
+          accounts.pushDevices,
+          announcePush,
+          goldenHour,
+          undefined,
+          (details) => connectionLog("arena-golden-push", details),
+        )
+      : null;
+  if (goldenPush)
+    setInterval(
+      () =>
+        void goldenPush
+          .tick()
+          .catch((error: unknown) =>
+            connectionLog("arena-golden-push", { error: String(error) }),
+          ),
+      60_000,
+    ).unref();
   const fighterAppearance = new FighterAppearance(accounts);
   const portraitChoice = new PortraitChoice(accounts);
   /**

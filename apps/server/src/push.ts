@@ -14,6 +14,7 @@
  *   PUSH_VAPID_PRIVATE_KEY): then the client offers nothing.
  */
 import webpush from "web-push";
+import { GOLDEN_HOUR } from "../../../packages/shared/src/golden-hour.js";
 
 /** A device to notify, as the browser's PushSubscription gives it. */
 export interface PushDevice {
@@ -32,6 +33,9 @@ export interface PushStore {
   newsPage?(after: string, limit: number): Promise<PushDevice[]>;
   /** How many devices want game news. */
   newsCount?(): Promise<number>;
+  /** Claim this Pacific day's Golden Hour notification: true for the one
+   *  caller that may send it (migration 20261202100000). */
+  claimGolden?(day: string): Promise<boolean>;
 }
 export type PushResult = "sent" | "gone" | "failed";
 export interface PushSender {
@@ -248,10 +252,15 @@ export class AnnouncementPush {
     message: string;
     tone: string;
   }): Promise<AnnouncementPushResult> {
-    const result = { sent: 0, gone: 0, failed: 0 };
-    if (!this.store.newsPage || this.sentIds.has(a.id)) return result;
+    if (!this.store.newsPage || this.sentIds.has(a.id))
+      return { sent: 0, gone: 0, failed: 0 };
     this.sentIds.add(a.id);
-    const payload = JSON.stringify(announcementPayload(a));
+    return this.broadcast(JSON.stringify(announcementPayload(a)));
+  }
+  /** Any game-news payload to every device that wants game news. */
+  async broadcast(payload: string): Promise<AnnouncementPushResult> {
+    const result = { sent: 0, gone: 0, failed: 0 };
+    if (!this.store.newsPage) return result;
     let after = "";
     for (;;) {
       const devices = await this.store.newsPage(after, this.page);
@@ -272,4 +281,64 @@ export class AnnouncementPush {
     }
     return result;
   }
+}
+
+/**
+ * Golden Hour's notification (packages/shared/src/golden-hour.ts; owner,
+ * 1 Dec 2026): when it starts, one to every device that wants game news,
+ * shown as an announcement is (sw.ts). Each Golden Hour is claimed in the
+ * database first (claimGolden), so two servers or a restart send it once,
+ * and only in its first `lateMs`: a server that starts at 8 PM says nothing.
+ */
+export class GoldenHourPush {
+  /** The last Golden Hour this server looked at (its start, ms). */
+  private seen = 0;
+  constructor(
+    private store: PushStore,
+    private announce: Pick<AnnouncementPush, "broadcast" | "available">,
+    private golden: (at: number) => { on: boolean; endsAt: number | null },
+    private lateMs = 30 * 60_000,
+    private log: (details: Record<string, unknown>) => void = () => {},
+  ) {}
+  /** Check now (a minute's timer calls this). */
+  async tick(now = Date.now()) {
+    const g = this.golden(now);
+    if (
+      !g.on ||
+      !g.endsAt ||
+      !this.store.claimGolden ||
+      !this.announce.available
+    )
+      return null;
+    // Golden Hour lasts GOLDEN_HOUR's hours: its start, from its end.
+    const start = g.endsAt - GOLDEN_SPAN_MS;
+    if (start === this.seen || now - start > this.lateMs) return null;
+    this.seen = start;
+    const day = pacificDay(start);
+    if (!(await this.store.claimGolden(day))) return null;
+    const result = await this.announce.broadcast(
+      JSON.stringify(goldenPayload(day)),
+    );
+    this.log({ day, ...result });
+    return result;
+  }
+}
+/** Golden Hour's length (6 to 9 PM). */
+export const GOLDEN_SPAN_MS = (GOLDEN_HOUR.end - GOLDEN_HOUR.start) * 3_600_000;
+const PACIFIC_DAY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Los_Angeles",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+/** The Pacific calendar day of a moment, as YYYY-MM-DD. */
+export const pacificDay = (at: number) => PACIFIC_DAY.format(new Date(at));
+/** What Golden Hour's notification says (an announcement to sw.ts). */
+export function goldenPayload(day: string): AnnouncementPushPayload {
+  return {
+    kind: "announcement",
+    title: "Element Arena · Golden Hour",
+    body: "Golden Hour is on until 9 PM Pacific: matches against players pay twice the coins and Void Shards.",
+    tag: `golden-${day}`,
+  };
 }

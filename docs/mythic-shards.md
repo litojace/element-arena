@@ -112,9 +112,16 @@ một giờ**: với ít người chơi, đây là cách để vào trận gặp
   ("Golden Hour 2× · 1:50", nền vàng). Nhãn nằm ngoài cột nút nên không ép nút
   chọn chế độ, và không đè lên thẻ nào. Mythic Hall ghi thêm số mảnh Giờ Vàng
   hôm nay.
-- **Chưa làm:** gửi thông báo đẩy khi Giờ Vàng bắt đầu. Admin có thể gửi bằng
-  thông báo có sẵn (Admin → Announce); tự động gửi mỗi tuần thì cần chủ game
-  đồng ý, vì nó tới máy của mọi người chơi.
+- **Thông báo đẩy khi Giờ Vàng bắt đầu.** Chủ game đồng ý ("Có") ngày 1/12.
+  Game server kiểm tra mỗi phút; khi Giờ Vàng bắt đầu thì gửi một thông báo
+  ("Element Arena · Golden Hour") tới **các máy đã bật game news**, giống
+  thông báo của Admin → Announce, nên người chơi tắt game news thì không nhận.
+  Mỗi Giờ Vàng được "giành quyền gửi" trong database trước
+  (`arena_claim_golden_push`, migration `20261202100000_golden_hour_push.sql`),
+  nên hai server hay server khởi động lại cũng chỉ gửi một lần. Server nào bắt
+  đầu chạy trễ hơn 30 phút sau giờ bắt đầu thì không gửi. Code:
+  `GoldenHourPush` trong `apps/server/src/push.ts`. Hiện chỉ là thông báo
+  web; app iOS chưa có khoá APNs nên chưa nhận.
 
 ## 7. Chuỗi thắng và truy nã
 
