@@ -129,6 +129,12 @@ import {
 } from "./plaza-album";
 import { bakeSprite, bakeView } from "./plaza-sprite";
 import { stepPlazaView } from "./plaza-view";
+import {
+  PLAY_OF_DAY,
+  playOfDayHeading,
+  playOfDayMode,
+  playOfDaySchema,
+} from "../../../../packages/shared/src/play-of-day";
 import "./plaza.css";
 import { iconButton } from "../ui/components";
 import { fadeIn } from "../ui/motion";
@@ -2929,6 +2935,14 @@ export function openPlaza(options) {
   socket.on("plaza-gift", onGift);
   socket.on("plaza-gifts", onGiftList);
   socket.on("plaza-gift-gone", onGiftGone);
+  // The LED wall's play of the day (migration 20261202160000): sent as you
+  // arrive and whenever it changes; null takes it down.
+  let potd = null;
+  const onPotd = (p) => {
+    const r = playOfDaySchema.safeParse(p);
+    potd = r.success ? r.data : null;
+  };
+  socket.on("plaza-potd", onPotd);
   let bobaBusy = false;
   function buyTea() {
     if (P.boost > 0) return pzToast("Your boba boost is still active");
@@ -3789,6 +3803,8 @@ export function openPlaza(options) {
   }
   /** The screen's words, painted again only when they change. */
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
+  /** What the wall shows: "star", "best" (the play of the day) or "idle". */
+  let ledShown = "idle";
   function drawLED(g, time) {
     const { x0, x1, y0, y1 } = LED,
       w = x1 - x0,
@@ -3811,15 +3827,52 @@ export function openPlaza(options) {
     GFX.blit(g, ledShade(w, h), x0, y0);
     const star = runwayOn ? P : [...others.values()].find((n) => inRunway(n));
     const spr = star?.img?.sprite;
+    // With no one on the runway and no Orb Shower, the wall takes turns
+    // between its own screen and the play of the day (PLAY_OF_DAY.showMs).
+    const best =
+      !(star && spr) &&
+      !ev.on &&
+      potd &&
+      Math.floor((time * 1000) / PLAY_OF_DAY.showMs) % 2 === 1
+        ? potd
+        : null;
+    const bestSpr = best ? imageFor(best.character, null).sprite : null;
     const words =
       star && spr
         ? `star|${star.name}|${starSkin(star)}|${star.me ? claps : ""}|${ICON_IMG("heart").complete}`
-        : `idle|${ev.on}`;
+        : best
+          ? `best|${best.name}|${best.character}|${best.kos}|${best.mode}|${best.span}|${bestSpr ? bestSpr.width : 0}`
+          : `idle|${ev.on}`;
+    ledShown = words.slice(0, words.indexOf("|"));
     // (Painted again once the fonts have loaded, too.)
     const pic = ledPic(
       `${words}|${spr ? spr.width : 0}|${document.fonts?.status}`,
       (q) => {
-        if (star && spr) {
+        if (best) {
+          // The fighter, then who, and what they did.
+          if (bestSpr) q.drawImage(bestSpr, 20, 6, h * 0.99, h * 1.0);
+          const room = w - h - 54;
+          q.textAlign = "left";
+          q.fillStyle = "#ff9bd2";
+          q.font = "800 16px 'DM Sans', sans-serif";
+          q.fillText(playOfDayHeading(best.span), h + 34, 40);
+          q.fillStyle = "#fff";
+          // The whole name, smaller if it must be (20 letters at most).
+          let size = 46;
+          const name = String(best.name).toUpperCase();
+          do {
+            q.font = `800 ${size}px 'Barlow Condensed', sans-serif`;
+          } while (q.measureText(name).width > room && --size > 24);
+          q.fillText(name, h + 34, 86);
+          q.fillStyle = "#ffd65b";
+          q.font = "700 20px 'DM Sans', sans-serif";
+          q.fillText(
+            `${best.kos} ${best.kos === 1 ? "KO" : "KOs"} · ${options.fighterName(best.character)} · ${playOfDayMode(best.mode)}`,
+            h + 34,
+            118,
+            room,
+          );
+        } else if (star && spr) {
           q.drawImage(spr, 20, 6, h * 0.99, h * 1.0);
           q.textAlign = "left";
           q.fillStyle = "#ff9bd2";
@@ -6734,6 +6787,7 @@ export function openPlaza(options) {
       socket.off("plaza-state", onState);
       socket.off("plaza-gift", onGift);
       socket.off("plaza-gifts", onGiftList);
+      socket.off("plaza-potd", onPotd);
       socket.off("plaza-gift-gone", onGiftGone);
       socket.off("plaza-fish", onFish);
       clearTimeout(catchTimer);
@@ -6759,6 +6813,13 @@ export function openPlaza(options) {
       syncHubGraphics();
     },
     _dbg: {
+      /** What the LED wall shows, and the play of the day it has (tests). */
+      get led() {
+        return ledShown;
+      },
+      get potd() {
+        return potd;
+      },
       /** The painted ground's colour at a world point (tests). */
       groundAt(x, y) {
         return [

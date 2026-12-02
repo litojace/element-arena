@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, openPlaza, snap } from "./helpers";
+import { openLobby, openPlaza, settle, snap } from "./helpers";
 import {
   boxCentred,
   centred,
@@ -114,6 +114,24 @@ const PROGRESS = {
     // GGs received after matches (migration 20261202140000).
     honors: 12,
   },
+  // Who has beaten you 3 times (migration 20261202150000): one beaten
+  // since, one with the longest name a player can have (20 letters).
+  rivals: [
+    {
+      name: "Kai",
+      avatar: null,
+      theirWins: 7,
+      myWins: 4,
+      beaten: true,
+    },
+    {
+      name: "Maximiliano Ferreira",
+      avatar: null,
+      theirWins: 3,
+      myWins: 0,
+      beaten: false,
+    },
+  ],
 };
 const TITLES = [
   ["Cragbreaker", "#d9b98a"],
@@ -307,6 +325,34 @@ for (const size of SIZES)
       await expect(card.locator(".pf-card-tags")).toContainText(
         "Crystal Voltkit",
       );
+      // Your rivals on the Overview: name, your record (you first), and a
+      // tick on one you've beaten since.
+      const rivals = panel.locator(".pf-rival");
+      await expect(rivals).toHaveCount(2);
+      await expect(rivals.nth(0)).toContainText("Kai");
+      await expect(rivals.nth(0).locator(".pf-rival-score")).toHaveText("4–7");
+      await expect(rivals.nth(0).locator(".pf-rival-mark")).toHaveText("✓");
+      await expect(rivals.nth(1)).toHaveAttribute(
+        "aria-label",
+        "Maximiliano Ferreira: you 0–3, beat them for 50 coins",
+      );
+      await expect(rivals.nth(1).locator(".pf-rival-mark")).toHaveCount(0);
+      // The name reads in full, in a row tall enough to tap. Measured with
+      // the UI motion ended: the panel opens from scale(.985) (hub-panel.ts),
+      // and on CI's slow renderer that first frame read a 40 px chip as
+      // 39.4 (#818).
+      await settle(page);
+      for (const r of await rivals.all()) {
+        const fit = await r.evaluate((el) => {
+          const name = el.querySelector(".pf-rival-name") as HTMLElement;
+          return {
+            full: name.scrollWidth <= name.clientWidth + 1,
+            height: el.getBoundingClientRect().height,
+          };
+        });
+        expect(fit.full, "the rival's name reads in full").toBe(true);
+        expect(fit.height).toBeGreaterThanOrEqual(39.5);
+      }
       // Honors received (a GG after a match), once there is one.
       const honors = card.locator(".pf-honor-tag");
       await expect(honors).toHaveText("👏 12");

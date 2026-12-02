@@ -1569,6 +1569,8 @@ export class AccountUI {
       if (gained) this.hooks.notify(gained, "ok");
       const news = streakNews(before, economy);
       if (news) this.hooks.notify(news, "ok");
+      const rival = rivalNews(before, economy);
+      if (rival) this.hooks.notify(rival, "ok");
     } catch {
       /* Shop storage needs migration 010. */
     }
@@ -2604,6 +2606,15 @@ export function shardsGained(
  * A bounty collected, or a streak that just put one on you (BOUNTY), after
  * a match: null when neither (and on a first load).
  */
+/** After a match: you beat a rival for the first time (RIVAL). */
+export function rivalNews(
+  before: Economy | undefined,
+  after: Economy,
+): string | null {
+  if (!before) return null;
+  const got = (after.rivalToday ?? 0) - (before.rivalToday ?? 0);
+  return got > 0 ? `You beat a rival! +${got} coins` : null;
+}
 export function streakNews(
   before: Economy | undefined,
   after: Economy,

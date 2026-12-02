@@ -67,6 +67,19 @@ export const BOUNTY = {
   shardsMax: 5,
   coinsPerDay: 150,
 } as const;
+/**
+ * Rivals (migration 20261202150000): someone who has beaten you `from`
+ * times in matches against people. The first win over each pays `coins`
+ * (at most `coinsPerDay` a Pacific day), and the first ever the title
+ * Rival Slayer. Kept equal to the database's arena_rival_rule
+ * (tests/integration/rivals.test.ts).
+ */
+export const RIVAL = {
+  from: 3,
+  coins: 50,
+  coinsPerDay: 150,
+  title: "Rival Slayer",
+} as const;
 /** The bounty on a streak (0 below `from`). */
 export const bountyFor = (streak: number) =>
   streak >= BOUNTY.from
@@ -2294,6 +2307,8 @@ export interface Economy {
   pvpStreak?: { now: number; best: number };
   /** Bounty coins collected today. */
   bountyToday?: number;
+  /** Coins today for beating rivals (RIVAL). */
+  rivalToday?: number;
   /** Awakening progress per owned Mythical. */
   awakening: Record<string, { wins: number; peril3: boolean; stage: number }>;
   /** Equipped champion skins. */

@@ -1130,6 +1130,41 @@ it("honors the others of a finished match when a player says GG", async () => {
   delete accounts.provider.giveHonor;
 });
 
+it("shows the play of the day on the Plaza's wall as you arrive", async () => {
+  // The database's answer (migration 20261202160000), asked once: a quiet
+  // day, so the week's best.
+  let asked = 0;
+  const best = {
+    name: "Cy",
+    character: "voltkit",
+    kos: 5,
+    dealt: 1500,
+    mode: "teams",
+    at: "2026-11-29T01:00:00Z",
+    span: "week",
+  };
+  accounts.provider.playOfDay = async () => {
+    asked++;
+    return best;
+  };
+  const visit = async () => {
+    const socket = await connect(accounts.add(false).token);
+    const heard = new Promise((resolve) => socket.once("plaza-potd", resolve));
+    expect(
+      (await emit(socket, "plaza-join", { character: "voltkit" })).ok,
+    ).toBe(true);
+    return { socket, heard: await heard };
+  };
+  const one = await visit();
+  expect(one.heard).toEqual(best);
+  const two = await visit();
+  expect(two.heard).toEqual(best);
+  expect(asked).toBe(1);
+  one.socket.disconnect();
+  two.socket.disconnect();
+  delete accounts.provider.playOfDay;
+});
+
 it("shows a win streak's flame only from 3 wins, as the database says", async () => {
   const player = accounts.add(false);
   const socket = await connect(player.token);

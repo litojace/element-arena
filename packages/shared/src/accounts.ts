@@ -310,6 +310,16 @@ export const matchReportReplySchema = z.object({
   rating: ratingSchema.optional(),
 });
 export type MatchReportReply = z.infer<typeof matchReportReplySchema>;
+/** A rival on your card (arena_my_rivals, migration 20261202150000):
+ *  someone who has beaten you RIVAL.from times; names and avatars, no ids. */
+export const rivalSchema = z.object({
+  name: z.string(),
+  avatar: z.string().nullable(),
+  theirWins: z.number(),
+  myWins: z.number(),
+  beaten: z.boolean(),
+});
+export type Rival = z.infer<typeof rivalSchema>;
 export const progressSchema = z.object({
   matches: z.number(),
   wins: z.number(),
@@ -327,6 +337,8 @@ export const progressSchema = z.object({
   ),
   season: z.object({ id: z.string(), matches: z.number(), wins: z.number() }),
   rating: ratingSchema.optional(),
+  /** Your rivals, the toughest first (at most 5). */
+  rivals: z.array(rivalSchema).optional(),
 });
 export type Progress = z.infer<typeof progressSchema>;
 export const leaderboardSchema = z.object({

@@ -234,6 +234,7 @@ import {
   webPushSender,
   type PushSender,
 } from "./push.js";
+import { PlayOfDayFeed, samePlayOfDay } from "./play-of-day.js";
 type Session = {
   accountId: string;
   id: string;
@@ -4403,6 +4404,10 @@ export function createArenaServer(
       if (token) void plazaAppearance.refresh(socket.id, token, true);
       const gifts = plaza.giftsFor(socket.id);
       if (gifts.length) socket.emit("plaza-gifts", gifts);
+      if (accounts.playOfDay)
+        void playOfDay.get().then((p) => {
+          if (p) socket.emit("plaza-potd", p);
+        });
       if (!me.guest)
         void portraitChoice.save(me.id, socket.data.accessToken, parsed.data);
     });
@@ -4953,6 +4958,26 @@ export function createArenaServer(
       socket.emit("plaza-state", view.state);
     }
   };
+  // The LED wall's play of the day (play-of-day.ts; migration
+  // 20261202160000): asked each minute while anyone is on the Plaza (the
+  // feed asks the database at most every PLAY_OF_DAY.refreshMs), and sent
+  // to everyone there when it changes; a visitor gets it as they arrive.
+  const playOfDay = new PlayOfDayFeed(async () =>
+    accounts.playOfDay ? accounts.playOfDay() : null,
+  );
+  const playOfDayTimer =
+    options.autoTick === false || !accounts.playOfDay
+      ? undefined
+      : setInterval(() => {
+          if (!plaza.size) return;
+          const before = playOfDay.current;
+          void playOfDay.get().then((now) => {
+            if (samePlayOfDay(before, now)) return;
+            for (const key of plaza.keys())
+              io.sockets.sockets.get(key)?.emit("plaza-potd", now);
+          });
+        }, 60_000);
+  playOfDayTimer?.unref();
   const plazaTimer =
     options.autoTick === false
       ? undefined
@@ -5123,6 +5148,7 @@ export function createArenaServer(
       for (const check of partyAwayTimers) clearTimeout(check);
       for (const timer of readyCheckTimers) clearTimeout(timer);
       if (plazaTimer) clearInterval(plazaTimer);
+      if (playOfDayTimer) clearInterval(playOfDayTimer);
       if (accountTimer) clearInterval(accountTimer);
       if (diagnosticsTimer) clearInterval(diagnosticsTimer);
       diagnostics.close();

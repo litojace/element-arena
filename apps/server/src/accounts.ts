@@ -86,6 +86,7 @@ import {
   friendRespondSchema,
   friendRemoveSchema,
   ratingSchema,
+  rivalSchema,
   MATCH_HISTORY_KINDS,
   MATCH_HISTORY_PAGE,
   type Friend,
@@ -140,6 +141,9 @@ export interface AccountProvider {
   /** An honor after a match (migration 20261202130000): the receiver's
    *  honors after it, 0 when not given (a repeat, the day's cap). */
   giveHonor?(match: string, from: string, to: string): Promise<number>;
+  /** The Plaza's play of the day (migration 20261202160000; service role):
+   *  null when no match against people in the last day had a KO. */
+  playOfDay?(): Promise<unknown>;
   /**
    * Keep one battle performance report, the `arena-perf` log line's details
    * (migration 20261130090000). Technical numbers only, no account. Fails
@@ -354,6 +358,11 @@ export function createAccountProvider(): AccountProvider {
       });
       if (r.error) throw new Error(r.error.message);
       return Number(r.data ?? 0);
+    },
+    async playOfDay() {
+      const r = await admin().rpc("arena_play_of_day");
+      if (r.error) throw new Error(r.error.message);
+      return r.data ?? null;
     },
     async recordPerf(report) {
       const r = await admin().rpc("arena_perf_save", { p_report: report });
@@ -1299,6 +1308,15 @@ export function installAccountRoutes(
         progress.rating = await provider.rpc(token, "arena_my_rating", {});
       } catch {
         /* ratings not set up yet */
+      }
+      // Your rivals (migration 20261202150000); the card loads without them.
+      try {
+        const rivals = z
+          .array(rivalSchema)
+          .safeParse(await provider.rpc(token, "arena_my_rivals", {}));
+        if (rivals.success) progress.rivals = rivals.data;
+      } catch {
+        /* rivals not set up yet */
       }
       res.json(progress);
     }),
