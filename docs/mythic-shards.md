@@ -141,8 +141,14 @@ thắng liên tiếp có cái để khoe, người khác có lý do để "săn"
   Chip chuyển màu đỏ khi đang bị truy nã; di chuột vào thì thấy tiền truy nã.
 - **Thông báo sau trận:** "Bounty claimed: +40 coins", hoặc "3 wins in a row!
   Bounty on you: 30 coins".
-- **Chưa làm:** hiện ngọn lửa trên tên trong trận. Việc này đụng tới HUD trận
-  (phải giữ trận mượt trên máy yếu), nên để PR sau.
+- **Ngọn lửa trên tên trong trận** (làm thêm ngày 1/12): người đang bị truy nã
+  có "🔥4" sau tên trên bảng tên trong trận. Client gửi yêu cầu `streak` khi
+  vào phòng, server tự đọc chuỗi thắng từ database bằng phiên của chính người
+  chơi (`arena_my_pvp_streak`, migration `20261202120000_my_pvp_streak.sql`),
+  không tin số client gửi lên. Chuỗi thắng đi cùng thông tin tĩnh của người
+  chơi (`META_KEYS`, như flair Thông thạo), không gửi trong mỗi snapshot. Bảng
+  tên chỉ ghi lại DOM khi chữ đổi. `battle-style-budget` và `match-flow-budget`
+  đều qua.
 
 ## 8. Thưởng Thông thạo tướng (Mastery)
 

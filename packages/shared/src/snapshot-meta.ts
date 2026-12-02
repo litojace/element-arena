@@ -16,6 +16,7 @@ export const META_KEYS = [
   "title",
   "titleColor",
   "flair",
+  "streak",
   "raidLook",
   "championLooks",
   "raidClears",

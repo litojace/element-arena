@@ -20,7 +20,10 @@ import {
   spireZoneTop,
   type SpireMember,
 } from "../../../packages/shared/src/spire.js";
-import type { ActivityReceipt } from "../../../packages/shared/src/shop.js";
+import {
+  BOUNTY,
+  type ActivityReceipt,
+} from "../../../packages/shared/src/shop.js";
 import type { RaidDreamView } from "../../../packages/shared/src/raid-somnara.js";
 import {
   DREAM_RUNES,
@@ -3693,6 +3696,37 @@ export function createArenaServer(
         broadcast(a);
       }),
     );
+    // Your win streak's flame (BOUNTY): from the database, never the client's
+    // word, and only from 3 wins in a row, when there's a bounty on you.
+    socket.on("streak", async (_data: unknown, cb: unknown) => {
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const s = getSession(socket.id);
+      const arena = s && rooms.get(s.code);
+      const p = arena?.players.find((q) => q.id === s!.id);
+      if (!arena || !p) return fail(cb, "Join a room first.");
+      if (!socket.data.account || socket.data.account.guest) {
+        reply(cb, { ok: true });
+        return;
+      }
+      try {
+        const n = Number(
+          await accounts.rpc(
+            socket.data.accessToken,
+            "arena_my_pvp_streak",
+            {},
+          ),
+        );
+        if (getSession(socket.id) !== s) return;
+        const shown = Number.isFinite(n) && n >= BOUNTY.from ? n : undefined;
+        if (p.streak !== shown) {
+          p.streak = shown;
+          broadcast(arena);
+        }
+        reply(cb, { ok: true });
+      } catch {
+        fail(cb, "Your streak couldn't be checked right now.");
+      }
+    });
     // Mastery flair: a ring in your tier's colour, checked against your records.
     socket.on("flair", async (data: unknown, cb: unknown) => {
       if (!allowed(10)) return fail(cb, "Too many requests.");

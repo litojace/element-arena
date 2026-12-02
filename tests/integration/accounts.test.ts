@@ -1099,6 +1099,29 @@ it("lets a player wear only the mastery flair their records unlock", async () =>
   expect((await emit(socket, "flair", { tier: null })).ok).toBe(true);
 });
 
+it("shows a win streak's flame only from 3 wins, as the database says", async () => {
+  const player = accounts.add(false);
+  const socket = await connect(player.token);
+  const host = await emit(socket, "create", { name: "Streak" });
+  const me = server.rooms.get(host.code!)!.players[0];
+  let streak = 2;
+  accounts.provider.rpc = async (_token, name) => {
+    if (name !== "arena_my_pvp_streak") throw new Error("unexpected " + name);
+    return streak;
+  };
+  // Two in a row: no bounty yet, no flame.
+  expect((await emit(socket, "streak", {})).ok).toBe(true);
+  expect(me.streak).toBeUndefined();
+  // Four: the flame (whatever the client might claim, it sends nothing).
+  streak = 4;
+  expect((await emit(socket, "streak", { streak: 99 })).ok).toBe(true);
+  expect(me.streak).toBe(4);
+  // A loss ends it.
+  streak = 0;
+  expect((await emit(socket, "streak", {})).ok).toBe(true);
+  expect(me.streak).toBeUndefined();
+});
+
 it("equips every collection item through the shared appearance route and reads all slots back", async () => {
   const player = accounts.add(false);
   const loadout: Record<string, string | null> = {};

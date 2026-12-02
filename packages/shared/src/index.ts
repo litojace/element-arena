@@ -2923,6 +2923,9 @@ export interface Fighter extends Vec {
   ult?: number;
   /** Mastery flair shown under this fighter (verified by the server). */
   flair?: "Bronze" | "Silver" | "Gold" | "Crystal";
+  /** Wins in a row against people, when there's a bounty on them (3 or
+   *  more; read by the server from the database, BOUNTY). */
+  streak?: number;
   /** Orb Rush: gems this fighter is carrying. */
   gems?: number;
   /** Rites picked this match (ids, in order). */

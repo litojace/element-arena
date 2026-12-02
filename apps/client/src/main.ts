@@ -5776,7 +5776,10 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
     shownPick(state, me, selected),
     state.phase === "lobby",
   );
-  if (state.phase === "lobby") syncFlair(me);
+  if (state.phase === "lobby") {
+    syncFlair(me);
+    syncStreak();
+  }
   seq = Math.max(seq, me.ack);
   pending = pending.filter((i) => i.seq > me.ack);
   // Outside play the server drops inputs without answering them (Arena.
@@ -5862,6 +5865,15 @@ afterPhaser(() => {
   kit.syncBossPrepaint(state);
   if (state.phase !== "lobby") renderBattle();
 });
+/** Your win streak's flame on your name (BOUNTY): asked once a room, the
+ *  server reads it from the database. */
+let streakSent = "";
+function syncStreak() {
+  const key = state?.code ?? "";
+  if (!key || streakSent === key) return;
+  streakSent = key;
+  void request("streak", {});
+}
 /** Wear your best mastery tier for the fighter you've picked (lobby only). */
 let flairSent = "";
 function syncFlair(me: Fighter) {
@@ -10079,7 +10091,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       }
       updateNameplate(
         label,
-        p.name,
+        // A bounty on them (3+ wins in a row against people): its flame.
+        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : p.name,
         p.title,
         p.titleColor,
         p.id === myId,
