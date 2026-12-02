@@ -931,6 +931,119 @@ function guideSlides(id) {
   ];
 }
 
+/*
+ * Post 17, "What's new" (owner, 2 Dec: the game has new features): the
+ * 1 Dec update in five slides and a Golden Hour story. Every number is the
+ * game's (GOLDEN_HOUR, BOUNTY, MYTHIC_SHARDS, MASTERY_REWARDS, PLAZA_GIFT,
+ * the townsfolk's FOLK_SOCIAL); the pictures are news.spec.ts's. No coin
+ * amounts. NEWS=1 makes only these.
+ */
+const NEWS = "instagram-clips/news";
+const newsShot = (file, h = 430) =>
+  `<div class="land" style="height:min(100%, ${h}px)"><img src="${url(`${NEWS}/${file}`)}"></div>`;
+/** The Lobby's lower right, in close: the name plate with the streak chip,
+ * the Golden Hour strip and PLAY (956 × 440 points: x 260–900, y 210–440). */
+const lobbyClose = (w = 912) =>
+  `<div class="land" style="aspect-ratio: 640 / 230; width:${w}px; height:auto"><img style="width:${(956 / 640) * 100}%; height:auto; margin:${(-210 / 640) * 100}% 0 0 ${(-260 / 640) * 100}%" src="${url(`${NEWS}/lobby.png`)}"></div>`;
+function newsSlides(id) {
+  const slide = (n, el, head, middle, foot, css = "") => [
+    `${id}-${n}-feed.jpg`,
+    "feed",
+    `<div class="halftone"></div>` +
+      flow("feed", head, middle, foot, GUIDE_CSS + css),
+    el,
+  ];
+  const golden = "#ffc23d";
+  return [
+    slide(
+      1,
+      golden,
+      `<div class="chip">Update · swipe →</div><h1>What's new.</h1>`,
+      newsShot("lobby.png", 460),
+      `<p>Golden Hour, bounties on win streaks, Mythicals you earn with Void Shards, and a livelier Plaza.</p>`,
+    ),
+    slide(
+      2,
+      golden,
+      `<div class="chip">Golden Hour · win streaks</div><h1>Double on weekend nights.</h1>`,
+      lobbyClose(),
+      pts([
+        [
+          "2×",
+          "<b>Fri to Sun, 6 to 9 PM PT:</b> matches against people pay double, coins and Void Shards.",
+        ],
+        [
+          "3",
+          "<b>Win 3 in a row</b> and there's a bounty on you. End someone's streak and it's yours.",
+        ],
+        [
+          "!",
+          "<b>The Lobby</b> counts down to Golden Hour and shows your streak.",
+        ],
+      ]),
+      `.pts li > i { font-size: 26px; } h1 { font-size: 96px; }`,
+    ),
+    slide(
+      3,
+      EL.psychic,
+      `<div class="chip">Mythicals</div><h1>Earn your Mythical.</h1>`,
+      newsShot("shards.png"),
+      pts([
+        [
+          "1",
+          "<b>Void Shards:</b> each fighter collects its own in raids, the Spire and matches against people.",
+        ],
+        [
+          "300",
+          "<b>300 shards</b> unlock that fighter's Mythical. No coins needed.",
+        ],
+        ["III", "<b>Then win in it</b> to awaken it, stage by stage."],
+        ["M", "<b>Mastery tiers pay now</b>, with Void Shards from Silver up."],
+      ]),
+      `.pts li > i { font-size: 24px; }`,
+    ),
+    slide(
+      4,
+      EL.water,
+      `<div class="chip">The Plaza</div><h1>Gifts and friendly faces.</h1>`,
+      newsShot("plaza-3.png"),
+      pts([
+        [
+          "1",
+          "<b>Toss a gift box:</b> everyone near you races for its orbs, and every catch sends you thanks.",
+        ],
+        [
+          "2",
+          "<b>Lucky coin orbs</b>, and rare rainbow boxes that make everyone nearby sparkle.",
+        ],
+        ["10", "<b>Catch a whole Orb Shower</b> and win a gift box."],
+        ["HI", "<b>Townsfolk</b> wave back, answer your emotes and high-five."],
+      ]),
+      `.pts li > i { font-size: 24px; }`,
+    ),
+    slide(
+      5,
+      EL.electric,
+      `<div class="chip">Your turn</div><h1>See you at Golden Hour.</h1>`,
+      `<div class="land" style="height:min(100%, 430px)"><img src="${url(HOWTO_SHOTS.done.file)}"></div>`,
+      `<p>Every Fri to Sun, 6 to 9 PM PT. Open beta, free in your browser on phone, tablet or computer.</p>${PLAY}`,
+    ),
+    [
+      `${id}-story.jpg`,
+      "story",
+      `<div class="halftone"></div>` +
+        flow(
+          "story",
+          `<div class="chip">Tonight</div><h1>Golden Hour at 6 PM PT.</h1>`,
+          lobbyClose(912),
+          `<p>Matches against people pay double until 9. <b>Link in bio.</b></p>${PLAY}`,
+          GUIDE_CSS + `h1 { font-size: 130px; }`,
+        ),
+      golden,
+    ],
+  ];
+}
+
 const LAYOUTS = {
   art: artPost,
   shot: shotPost,
@@ -1000,6 +1113,19 @@ if (!only || process.env.GUIDE) {
       await shoot(page, html, [w, h], path.join(OUT, file));
     }
     console.log("how to play: 8 slides, 1 story");
+  }
+}
+// What's new (NEWS=1 makes only it), once news.spec.ts has run.
+if (!only || process.env.NEWS) {
+  if (!existsSync(at(`${NEWS}/lobby.png`)))
+    console.warn("skipped What's new: run news.spec.ts first");
+  else {
+    for (const [file, size, body, el] of newsSlides("17-whats-new")) {
+      const [w, h] = SIZES[size];
+      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
+      await shoot(page, html, [w, h], path.join(OUT, file));
+    }
+    console.log("what's new: 5 slides, 1 story");
   }
 }
 for (const post of POSTS) {

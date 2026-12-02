@@ -138,6 +138,19 @@
       "image": "16-how-to-play-story.jpg"
     },
     {
+      "id": "17-whats-new",
+      "at": "2026-12-03T11:40:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "17-whats-new-1-feed.jpg",
+        "17-whats-new-2-feed.jpg",
+        "17-whats-new-3-feed.jpg",
+        "17-whats-new-4-feed.jpg",
+        "17-whats-new-5-feed.jpg"
+      ],
+      "caption": "What's new in Element Arena ✨\n\n🌅 Golden Hour: every Friday to Sunday, 6 to 9 PM Pacific, matches against people pay double, coins and Void Shards. The first one is this Friday.\n🎯 Win streaks: win 3 in a row and there's a bounty on you. End someone's streak and it's yours.\n💎 Earn your Mythical: each fighter collects Void Shards in raids, the Spire and matches against people. 300 unlock its Mythical, no coins needed. Mastery tiers pay out too.\n🎁 The Plaza: gift boxes send you thanks when friends catch their orbs, lucky coin orbs, rare rainbow boxes that make everyone sparkle, and townsfolk who wave back and high-five.\n\nOpen beta, free in your browser on phone, tablet or computer. Link in bio. See you at Golden Hour!\n\n#ElementArena #gameupdate #indiegame #mobilegame #pvp"
+    },
+    {
       "id": "12-plaza",
       "at": "2026-12-03T17:40:00-08:00",
       "kind": "feed",
@@ -149,6 +162,12 @@
       "at": "2026-12-04T11:40:00-08:00",
       "kind": "story",
       "image": "12-plaza-story.jpg"
+    },
+    {
+      "id": "17-whats-new-story",
+      "at": "2026-12-04T11:40:00-08:00",
+      "kind": "story",
+      "image": "17-whats-new-story.jpg"
     },
     {
       "id": "10-report-bugs",
