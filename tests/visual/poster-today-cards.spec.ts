@@ -219,15 +219,38 @@ test("Poster: the Today cards' entrance plays once, and not with Reduce motion o
         (g) => localStorage.setItem("ea-graphics", g),
         graphics,
       );
+      // Each animation that starts in the cards' column, from the first
+      // frame (the entrance is over by the time the hub has settled).
+      await page.addInitScript(() => {
+        const w = window as any;
+        w.__cardStarts = [];
+        document.addEventListener(
+          "animationstart",
+          (e) => {
+            if ((e.target as Element).closest?.(".lobby-cards"))
+              w.__cardStarts.push(e.animationName);
+          },
+          true,
+        );
+      });
+      const starts = () =>
+        page.evaluate(() => {
+          const w = window as any;
+          const list: string[] = w.__cardStarts;
+          w.__cardStarts = [];
+          return list;
+        });
       await openHub(page);
+      // Past the entrance (the bars fill last, 1.08 s in).
+      await page.waitForTimeout(1_800);
       const s = await look(page);
       const names = s.cards.flatMap((c) => c.animations);
+      const played = await starts();
       if (name === "normal") {
-        expect(names).toContain("poster-card-in");
-        expect(names).toContain("poster-card-pop");
-        expect(names).toContain("poster-card-fill");
+        expect(played).toContain("poster-card-in");
+        expect(played).toContain("poster-card-pop");
+        expect(played).toContain("poster-card-fill");
         // And then they are over: nothing of the cards still runs.
-        await page.waitForTimeout(1_800);
         const running = await page.evaluate(
           () =>
             document
@@ -241,8 +264,25 @@ test("Poster: the Today cards' entrance plays once, and not with Reduce motion o
               ).length,
         );
         expect(running).toBe(0);
+        // Not again when a screen that hid the cards closes (owner, 2 Dec
+        // 2026: only at login and back from the Plaza or a match). On a
+        // phone a sheet takes the cards out of the page, and a CSS
+        // animation used to start over when they came back.
+        for (const action of ["friends", "missions"]) {
+          await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
+          await expect(page.locator(".ui-panel.ui-sheet")).toBeVisible();
+          await expect(page.locator(".lobby-cards")).toBeHidden();
+          await page.keyboard.press("Escape");
+          await expect(
+            page.locator(".ui-panel-host:not([data-ui-parked])"),
+          ).toHaveCount(0, { timeout: 5_000 });
+          await expect(page.locator(".lobby-cards")).toBeVisible();
+          await page.waitForTimeout(600);
+        }
+        expect(await starts(), "the entrance after a sheet closed").toEqual([]);
       } else {
         expect(new Set(names), name).toEqual(new Set(["none"]));
+        expect(played, name).toEqual([]);
       }
       expect(s.cards.some((c) => c.endless)).toBe(false);
     } finally {

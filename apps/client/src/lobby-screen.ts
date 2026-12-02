@@ -231,6 +231,12 @@ export type LobbyAction =
  * Shop's other tab (the same screen), and the Journey has its card on the
  * Lobby at every size.
  */
+/** The Today cards' entrance, by keyframes name (themes/poster/lobby.css). */
+const CARD_ENTRANCE = new Set([
+  "poster-card-in",
+  "poster-card-pop",
+  "poster-card-fill",
+]);
 const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["fighters", "Fighters", "user"],
   ["shop", "Shop", "shop"],
@@ -566,6 +572,31 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.body.append(layer);
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
   fadeIn([layer], 260);
+  // The Today cards' entrance (slide in, stickers pop, bars fill:
+  // themes/poster/lobby.css) plays as the Lobby arrives: at login, and back
+  // from the Plaza or a match, which build it anew. Not again when a screen
+  // that hid the cards closes (a sheet on a phone takes them out of the
+  // page, and a CSS animation starts over when its element comes back):
+  // .lobby-arriving goes once the entrance has played (owner, 2 Dec 2026).
+  layer.classList.add("lobby-arriving");
+  const cardsColumn = layer.querySelector<HTMLElement>(".lobby-cards")!;
+  const cardsArrived = () => {
+    if (closed) return;
+    if (typeof cardsColumn.getAnimations !== "function")
+      return layer.classList.remove("lobby-arriving");
+    // Still to finish (a card shown meanwhile, the Spire's, has its own).
+    const playing = cardsColumn
+      .getAnimations({ subtree: true })
+      .filter(
+        (a) =>
+          a.playState !== "finished" &&
+          CARD_ENTRANCE.has((a as CSSAnimation).animationName ?? ""),
+      );
+    if (!playing.length) return layer.classList.remove("lobby-arriving");
+    void Promise.allSettled(playing.map((a) => a.finished)).then(cardsArrived);
+  };
+  // After the first update has filled the cards in.
+  requestAnimationFrame(cardsArrived);
   document.body.classList.add("hub-screen");
   const $ = <T extends HTMLElement>(id: string) =>
     layer.querySelector<T>(`#${id}`)!;
