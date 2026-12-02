@@ -28,8 +28,9 @@ async function hudBoxes(page: Page) {
       ["menu", "#home-settings"],
       ["event", "#pz-event"],
       ["clock", "#pz-clock"],
+      ["map", "#pz-map-btn"],
       ["quests", "#pz-quests"],
-      ["emote", ".pz-left"],
+      ["buttons", ".pz-left"],
       ["actions", ".pz-actions"],
     ]) {
       const el = document.querySelector(sel);
@@ -160,6 +161,23 @@ for (const viewport of [
         );
         expect(quests.y).toBeGreaterThan(clock.y + clock.h);
       }
+      // The Map stands right under the clock, on its right edge (owner,
+      // 2 Dec: "the map up beside the clock"), and on desktop Today under
+      // the Map, on the same edge.
+      const mapBox = all.find((b) => b.name === "map")!;
+      expect(mapBox.x + mapBox.w, "Map on the clock's edge").toBeCloseTo(
+        clock.x + clock.w,
+        0,
+      );
+      expect(
+        mapBox.y - (clock.y + clock.h),
+        "Map under the clock",
+      ).toBeGreaterThanOrEqual(0);
+      expect(mapBox.y - (clock.y + clock.h)).toBeLessThanOrEqual(14);
+      if (!phone)
+        expect(quests.y, "Today under the Map").toBeGreaterThanOrEqual(
+          mapBox.y + mapBox.h,
+        );
       // Open, the list fits the screen (inside the safe area) and each
       // quest reads on one line.
       await page.click("#pz-quests [data-qopen]");
@@ -1494,12 +1512,14 @@ test("on a short phone the emote wheel and a toast keep clear of the HUD", async
       a: { l: number; t: number; r: number; b: number },
       b: typeof a,
     ) => a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1;
-    // The wheel is a keyboard's (Q): on touch, emotes are the Chat
-    // button's quick chips (its own HUD button went, owner 22 Nov).
-    await expect(page.locator("#pz-wheel-btn")).toHaveCount(0);
-    await page.locator(".plaza-layer").focus();
-    await page.keyboard.press("q");
+    // On touch the Emote button beside the gift box opens it (it came
+    // back, owner 2 Dec): left of the row over Dash and Jump, by the thumb.
+    await page.locator("#pz-emote-btn").tap();
     await expect(page.locator("#pz-wheel")).toBeVisible();
+    await expect(page.locator("#pz-emote-btn")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
     // Full size: once its pop-in (from 0.6) has finished.
     await page
       .locator("#pz-wheel")
@@ -1509,11 +1529,34 @@ test("on a short phone the emote wheel and a toast keep clear of the HUD", async
       "#account-coins > *",
       "#home-settings",
       "#pz-clock",
+      "#pz-map-btn",
       ".pz-left",
       ".pz-actions",
     ])
       expect(clear(wheel, await rect(s)), `wheel clear of ${s}`).toBe(true);
     expect(wheel.t, "wheel under the header").toBeGreaterThanOrEqual(
+      (await rect("#account-profile")).b,
+    );
+    // The button closes it again.
+    await page.locator("#pz-emote-btn").tap();
+    await expect(page.locator("#pz-wheel")).toBeHidden();
+    await expect(page.locator("#pz-emote-btn")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+    // Q's wheel (a keyboard on a phone) opens over you, clear of it all too.
+    await page.locator(".plaza-layer").focus();
+    await page.keyboard.press("q");
+    await expect(page.locator("#pz-wheel")).toBeVisible();
+    await page
+      .locator("#pz-wheel")
+      .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const overYou = await rect("#pz-wheel");
+    for (const s of ["#pz-clock", "#pz-map-btn", ".pz-left", ".pz-actions"])
+      expect(clear(overYou, await rect(s)), `Q's wheel clear of ${s}`).toBe(
+        true,
+      );
+    expect(overYou.t).toBeGreaterThanOrEqual(
       (await rect("#account-profile")).b,
     );
     await page.keyboard.press("q");
@@ -1539,16 +1582,32 @@ test("on a short phone the emote wheel and a toast keep clear of the HUD", async
   }
 });
 
-// The emote wheel opens with Q (its HUD button went: on touch, emotes are
-// the Chat button's quick chips) and Q closes it. A tap on the Plaza with
-// the wheel or a player's card open only closes it: you don't walk there.
+// The emote wheel opens with Q or the Emote button, and either closes it.
+// A tap on the Plaza with the wheel or a player's card open only closes it:
+// you don't walk there.
 test("Q opens and closes the emote wheel, and a tap on the Plaza only closes it", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await openPlaza(page);
   const wheel = page.locator("#pz-wheel");
-  await expect(page.locator("#pz-wheel-btn")).toHaveCount(0);
+  // The Emote button: above its row (desktop), clear of the gift box.
+  await page.click("#pz-emote-btn");
+  await expect(wheel).toBeVisible();
+  await wheel.evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
+  const [w, row] = await Promise.all(
+    ["#pz-wheel", ".pz-left"].map((s) =>
+      page.evaluate((s) => {
+        const r = document.querySelector(s)!.getBoundingClientRect();
+        return { t: r.top, b: r.bottom };
+      }, s),
+    ),
+  );
+  expect(w.b).toBeLessThanOrEqual(row.t);
+  await page.click("#pz-emote-btn");
+  await expect(wheel).toBeHidden();
   await page.locator(".plaza-layer").focus();
   await page.keyboard.press("q");
   await expect(wheel).toBeVisible();
@@ -1636,7 +1695,49 @@ test("Nearby chat on the Plaza: the wheel sends quick chat, phrases pop over the
   expect(await page.evaluate(() => (window as any).__toasts)).toEqual([]);
   // Typing waits for an account's own channels: here it is quick chat.
   await expect(page.locator("#chat-input")).toBeDisabled();
+  // A Plaza emote from the drawer's quick chips pops over you too (owner,
+  // 2 Dec: it showed in the chat but never over your own head: the Plaza's
+  // state carries it for the others, and leaves your fighter out), and for
+  // everyone else through the Plaza's state, as the wheel's does. The
+  // server takes one emote a second.
+  await page.waitForTimeout(1100);
+  await page.locator('#chat-drawer [data-chat-quick="laugh"]').click();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const P = (window as any).__plaza.P;
+        return P.emoteT > 0 ? P.emote : null;
+      }),
+    )
+    .toBe("😂");
+  expect(
+    await page.evaluate(
+      () => (window as any).__plazaWorld.visitors.get("local")?.emote,
+    ),
+  ).toBe(3);
+  // The wheel's own emote shows at once, and its line coming back from the
+  // chat (late, here) doesn't start the same bubble over.
   await page.click("#chat-drawer .chat-close");
+  await page.waitForTimeout(1100);
+  await page.locator(".plaza-layer").focus();
+  await page.keyboard.press("q");
+  await page.click('#pz-wheel [data-emote="🔥"]');
+  expect(await page.evaluate(() => (window as any).__plaza.P.emote)).toBe("🔥");
+  await page.waitForTimeout(600);
+  const before = await page.evaluate(() => (window as any).__plaza.P.emoteT);
+  await page.evaluate(() =>
+    (window as any).__sock.fire("chat", {
+      id: 98,
+      channel: "place",
+      from: { id: "11111111-1111-4111-8111-111111111111", name: "tester" },
+      at: Date.now(),
+      quick: "fire",
+    }),
+  );
+  expect(
+    await page.evaluate(() => (window as any).__plaza.P.emoteT),
+    "the echo started the bubble over",
+  ).toBeLessThanOrEqual(before);
   // Another player joins; their "Hi!" pops over their head.
   const pal = "22222222-2222-4222-8222-222222222222";
   await page.evaluate((pal) => {

@@ -517,6 +517,7 @@
   .plaza-layer
   :is(
     #pz-map-btn,
+    #pz-emote-btn,
     #pz-treat,
     #pz-album-btn,
     #pz-fish-book2,
@@ -539,6 +540,7 @@
   .plaza-layer
   :is(
     #pz-map-btn,
+    #pz-emote-btn,
     #pz-treat,
     #pz-album-btn,
     #pz-fish-book2,
@@ -554,6 +556,7 @@
   .plaza-layer
   :is(
     #pz-map-btn,
+    #pz-emote-btn,
     #pz-album-btn,
     #pz-fish-book2,
     #pz-fish-today,
@@ -596,11 +599,20 @@
   .plaza-layer
   :is(
     #pz-map-btn,
+    #pz-emote-btn,
     #pz-treat,
     #pz-album-btn,
     #pz-fish-book2,
     #pz-quests > .pz-qbtn
   ):is(:hover, :focus-visible, :active) {
+  color: var(--bare-hot);
+}
+/* The Emote button stays lit in gold while its wheel is open. */
+:root[data-ui="poster"] .plaza-layer #pz-emote-btn[aria-expanded="true"],
+:root[data-ui="poster"]
+  .plaza-layer
+  #pz-emote-btn[aria-expanded="true"]
+  > small {
   color: var(--bare-hot);
 }
 /* No boxes left today: no badge, and the box a little faded. */
@@ -681,4 +693,30 @@
 :root[data-ui="poster"] .plaza-layer #pz-fish-today > b > i {
   color: inherit;
   font-weight: 400;
+}
+
+/* ── The right column: the clock, the Map under it, Plaza today under that ──
+   (owner, 2 Dec: "the map up beside the clock"). The Map left the row of
+   buttons by the thumb, where the Emote button took its place beside the
+   gift box; places and time read together at the top right. Map stands
+   under the clock rather than left of it: the clock's time is drawn against
+   the screen's right edge, and a column keeps the two on one edge and one
+   centre line with Plaza today under them (desktop and tablets; a phone's
+   Today sits under the player card, where it was). */
+:root[data-ui="poster"] .plaza-layer .pz-hud > #pz-map-btn {
+  position: absolute;
+  right: var(--hud-x-r);
+  top: calc(var(--hud-row2) + var(--hud-clock-h) + var(--hud-gap));
+}
+/* Today under the Map: the Map's box is a round button's (.pz-round:
+   4.4em at 1.15em, at least Poster's 52 px), and Today's is the same. */
+:root[data-ui="poster"] .plaza-layer:not(.phone) #pz-quests {
+  --pz-q-top: calc(
+    var(--hud-row2) + var(--hud-clock-h) + 2 * var(--hud-gap) +
+      max(52px, 4.4em * 1.15)
+  );
+}
+/* Fishing has its own buttons: the Map steps aside with the row's. */
+:root[data-ui="poster"] .plaza-layer.fishing .pz-hud > #pz-map-btn {
+  display: none;
 }
