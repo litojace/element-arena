@@ -391,6 +391,12 @@ export function createAccountProvider(): AccountProvider {
         if (r.error) throw new Error(r.error.message);
         return Number(r.data ?? 0);
       },
+      // Golden Hour's notification, once a day (migration 20261202100000).
+      async claimGolden(day) {
+        const r = await admin().rpc("arena_claim_golden_push", { p_day: day });
+        if (r.error) throw new Error(r.error.message);
+        return r.data === true;
+      },
     },
     photos: createAvatarPhotoStore(() => admin() as unknown as PhotoClient),
     async avatarOf(playerId) {
