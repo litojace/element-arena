@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, openPlaza, snap } from "./helpers";
+import { openLobby, openPlaza, settle, snap } from "./helpers";
 import {
   boxCentred,
   centred,
@@ -337,7 +337,11 @@ for (const size of SIZES)
         "Maximiliano Ferreira: you 0–3, beat them for 50 coins",
       );
       await expect(rivals.nth(1).locator(".pf-rival-mark")).toHaveCount(0);
-      // The name reads in full, in a row tall enough to tap.
+      // The name reads in full, in a row tall enough to tap. Measured with
+      // the UI motion ended: the panel opens from scale(.985) (hub-panel.ts),
+      // and on CI's slow renderer that first frame read a 40 px chip as
+      // 39.4 (#818).
+      await settle(page);
       for (const r of await rivals.all()) {
         const fit = await r.evaluate((el) => {
           const name = el.querySelector(".pf-rival-name") as HTMLElement;
