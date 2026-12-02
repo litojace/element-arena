@@ -266,6 +266,9 @@ export const ratingSchema = z.object({
   seasons: z
     .array(z.object({ season: z.string(), tier: z.number() }))
     .optional(),
+  /** Honors received after matches (a GG from a player; migration
+   *  20261202140000), shown on the player card. */
+  honors: z.number().optional(),
 });
 export type Rating = z.infer<typeof ratingSchema>;
 /** One finished match, as every player in it reports it (migration 004). */

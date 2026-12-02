@@ -5557,7 +5557,7 @@ socket.on("honored", (m: { from?: unknown; count?: unknown }) => {
   const n = typeof m?.count === "number" ? m.count : 0;
   const next = HONOR_REWARDS.find((r) => r.at > n);
   toast(
-    `${from} said GG: +1 honor (${n})${next ? ` · ${next.at - n} more for ${next.coins} coins` : ""}`,
+    `👏 ${from} said GG: +1 honor (${n})${next ? ` · ${next.at - n} more for ${next.coins} coins` : ""}`,
     "ok",
   );
   if (HONOR_REWARDS.some((r) => r.at === n)) void accountsUI.loadEconomy();

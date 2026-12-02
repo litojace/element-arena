@@ -219,6 +219,21 @@ export function rankLine(p: Progress | null) {
   };
 }
 
+/**
+ * Honors received after matches (a GG in the room's quick chat; migration
+ * 20261202130000), on the card once there is one: who gave them stays
+ * private, only the count shows.
+ */
+export function honorTag(p: Progress | null) {
+  const n = p?.rating?.honors ?? 0;
+  if (n <= 0) return "";
+  const words = `${num(n)} ${n === 1 ? "honor" : "honors"}`;
+  // Short, beside the mastery tag: a third row of tags shrank the avatar on
+  // phones. The words are its label and tooltip; the toast that brings one
+  // shows the same 👏 (main.ts, "honored").
+  return `<span class="ui-tag pf-honor-tag" role="img" aria-label="${esc(words)}" title="${esc(`${words} from GGs after matches`)}">👏 ${esc(num(n))}</span>`;
+}
+
 /* ------------------------------------------------------------- pieces */
 
 /**
@@ -264,6 +279,7 @@ export function playerCard(d: ProfileData, label = "Your player card") {
       ? `<span class="ui-tag pf-rank-tag" style="color:${rank.color}">${esc(rank.text)}</span>`
       : "",
     best ? tag(best.text) : "",
+    honorTag(d.progress),
   ].join("");
   return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}"><span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
 }
