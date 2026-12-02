@@ -145,7 +145,9 @@ describe("website", () => {
             !u.includes("schema.org") &&
             !u.includes("sitemaps.org") &&
             // The game's Instagram: someone else's site, checked below.
-            u !== INSTAGRAM,
+            u !== INSTAGRAM &&
+            // The iPhone beta's TestFlight invitation (owner, 2 Dec 2026).
+            !u.startsWith("https://testflight.apple.com/join/"),
         );
     const addresses = [
       ...own(html),

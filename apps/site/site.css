@@ -1916,6 +1916,13 @@ a.btn-play:focus-visible::before {
 .app .wrap {
   position: relative;
 }
+/* Play in the browser and Join the iPhone beta: one column, one width (the
+   wider label's), so they read as one set. */
+.app .cta {
+  display: grid;
+  width: max-content;
+  max-width: 100%;
+}
 .app-side {
   display: grid;
   gap: 18px;
@@ -1970,6 +1977,12 @@ a.btn-play:focus-visible::before {
 .store-d {
   color: var(--dim);
   font-size: 0.95rem;
+}
+.store-d a {
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* ---------- Footer ---------- */
