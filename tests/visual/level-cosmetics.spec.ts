@@ -291,7 +291,15 @@ for (const size of SIZES) {
       const prism = room.locator('[data-journey-item="prism-frame"]');
       await prism.scrollIntoViewIfNeeded();
       await prism.click();
-      // Picked: the action bar names it and pictures it.
+      // Picked: its large preview opens (item-preview.ts); behind it the
+      // action bar names it and pictures it.
+      const preview = page.locator("[data-item-preview] .item-preview");
+      await expect(preview.locator(".ip-name")).toHaveText("Prism frame", {
+        ignoreCase: true,
+      });
+      await snap(page, info, `level-cosmetic-preview-${tag}`);
+      await page.locator("[data-ip-close]").click();
+      await expect(preview).toHaveCount(0);
       await expect(room.locator(".journey-foot-text b")).toHaveText(
         "Prism frame",
       );

@@ -192,7 +192,7 @@ async function keepsStill(page: Page, selector: string) {
   return (await shown(page, selector)) === a;
 }
 
-test("Raid Hub, Journey and reward reveal tiles keep still; the chosen one plays", async ({
+test("Raid Hub, Journey and reward reveal tiles keep still; the chosen one plays in its preview", async ({
   browser,
 }) => {
   test.setTimeout(120_000);
@@ -207,7 +207,10 @@ test("Raid Hub, Journey and reward reveal tiles keep still; the chosen one plays
     });
     const errors = await openLobby(page);
 
-    // Raid Hub rewards: still, until a card is opened.
+    // Raid Hub rewards: still. A tap opens the reward's large preview
+    // (item-preview.ts), where it plays; the card itself keeps still
+    // (owner, 2 Dec 2026: the big window, not the small cell, plays).
+    const big = "[data-item-preview] .ip-art .raid-cosmetic-preview";
     await page.evaluate(
       () => void (window as any).__account.showRaids("grumblecrag", "rewards"),
     );
@@ -218,16 +221,17 @@ test("Raid Hub, Journey and reward reveal tiles keep still; the chosen one plays
       expect(await keepsStill(page, card(id)), id).toBe(true);
     expect(await running(page, ".rh-reward")).toEqual([]);
     await page.click('[data-raid-reward="mountain-aura"]');
-    await expect(
-      page.locator('[data-raid-reward="mountain-aura"]'),
-    ).toHaveAttribute("aria-expanded", "true");
-    expect(await keepsStill(page, card("mountain-aura"))).toBe(false);
-    expect(await keepsStill(page, card("mountainborn"))).toBe(true);
-    await page.click('[data-raid-reward="mountain-aura"]');
+    await expect(page.locator(big)).toHaveAttribute(
+      "data-cosmetic",
+      "mountain-aura",
+    );
+    expect(await keepsStill(page, big)).toBe(false);
     expect(await keepsStill(page, card("mountain-aura"))).toBe(true);
+    await page.locator("[data-ip-close]").click();
+    await expect(page.locator("[data-item-preview]")).toHaveCount(0);
     await page.locator(".rh-room .ui-close").click();
 
-    // Journey: still, until an item is picked.
+    // Journey: still; a picked item plays in its preview.
     await page.click("#lobby-journey-card");
     await page.click('[data-ui-jtab="levels"]');
     const item = (id: string) =>
@@ -235,11 +239,18 @@ test("Raid Hub, Journey and reward reveal tiles keep still; the chosen one plays
     expect(await keepsStill(page, item("solar-aura"))).toBe(true);
     expect(await running(page, ".journey-room")).toEqual([]);
     await page.click('[data-journey-item="solar-aura"]');
-    expect(await keepsStill(page, item("solar-aura"))).toBe(false);
+    await expect(page.locator(big)).toHaveAttribute(
+      "data-cosmetic",
+      "solar-aura",
+    );
+    expect(await keepsStill(page, big)).toBe(false);
+    expect(await keepsStill(page, item("solar-aura"))).toBe(true);
     // The footer repeats the pick small, and keeps still.
     expect(
       await keepsStill(page, ".journey-foot-art .raid-cosmetic-preview"),
     ).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[data-item-preview]")).toHaveCount(0);
     await page.locator(".journey-room .ui-close").click();
 
     // The reward reveal's card keeps still.

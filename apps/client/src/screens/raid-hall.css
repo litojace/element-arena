@@ -500,45 +500,6 @@ button.rh-reward:focus-visible {
   outline: 2px solid var(--boss);
   outline-offset: 2px;
 }
-/* Open: the name and the rule wrap instead of being cut short, and the
-   whole rule and what the item is follow the bar. The art stays at the
-   top; the other cards in its row keep their own height. */
-.rh-rewards:has(.rh-reward.is-open) {
-  align-items: start;
-}
-.rh-reward.is-open {
-  align-items: start;
-  border-color: var(--boss);
-}
-.rh-reward.is-open .rh-reward-text b,
-.rh-reward.is-open .rh-reward-text small {
-  white-space: normal;
-  overflow: visible;
-}
-.rh-reward.is-open .rh-reward-text b,
-.rh-reward.is-open .rh-reward-text small {
-  display: block;
-  -webkit-line-clamp: none;
-  line-clamp: none;
-}
-.rh-reward.is-open .rh-reward-line {
-  flex-wrap: wrap;
-}
-.rh-reward-more {
-  display: grid;
-  gap: 4px;
-  margin-top: 4px;
-  font-size: calc(12px * var(--text-scale, 1));
-  line-height: 1.35;
-  color: var(--ui-dim);
-}
-.rh-reward-more strong {
-  display: block;
-  font-size: var(--fs-micro);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--boss);
-}
 .rh-reward-art {
   width: 52px;
   height: 52px;
@@ -1036,9 +997,6 @@ button.rh-reward:focus-visible {
   .rh-rewards.is-all > .rh-reward[data-reward-kind="title"] .rh-reward-art {
     display: none;
   }
-  .rh-rewards.is-all > .rh-reward.is-open {
-    grid-column: 1 / -1;
-  }
   .rh-rewards.is-all > .rh-reward:not(.is-open) {
     padding-bottom: 8px;
   }
@@ -1048,7 +1006,8 @@ button.rh-reward:focus-visible {
   /* A closed title card keeps two lines of text, as before names could
      wrap: a name on one line and its rule under it, or a name on two
      lines (2 x 1.4em: 33.6 px; one line and the rule are 33.2 px) and the
-     rule, cut short anyway, then under the fold until a tap opens the card.
+     rule, cut short anyway: a tap shows it whole in the reward's preview
+     (item-preview.ts).
      So whole names cost the titles' rows no height (glass.spec.ts, "less
      scrolling"). The bar is placed on the card, so it isn't clipped. */
   .rh-rewards.is-all

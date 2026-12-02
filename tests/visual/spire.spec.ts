@@ -126,6 +126,12 @@ for (const size of SIZES)
       const bossPreview = room.locator('[data-spire-preview="10"]');
       await bossPreview.scrollIntoViewIfNeeded();
       await bossPreview.click();
+      // The floor's large preview opens (item-preview.ts), with its whole
+      // first-clear reward; Escape closes it, back on the floor.
+      const big = page.locator("[data-item-preview] .item-preview");
+      await expect(big).toContainText("Earthshaker of the Spire");
+      await page.keyboard.press("Escape");
+      await expect(big).toHaveCount(0);
       await expect(room.locator(".sp-preview")).toContainText(
         "Ascendant Cragmuff",
       );
@@ -140,6 +146,9 @@ for (const size of SIZES)
       const claimed = room.locator('[data-spire-preview="1"]');
       await claimed.scrollIntoViewIfNeeded();
       await claimed.click();
+      await expect(big.locator(".ip-state")).toHaveText(/Cleared/i);
+      await page.locator("[data-ip-close]").click();
+      await expect(big).toHaveCount(0);
       await expect(room.locator(".sp-preview")).toContainText(
         "First-clear reward claimed",
       );

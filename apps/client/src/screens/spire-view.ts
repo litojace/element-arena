@@ -22,6 +22,9 @@ import { fighterPortrait } from "../fighter-art";
 import { menuIcon } from "../menu-icons";
 import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
 import spirePoster from "../art/spire/tower-portrait.webp";
+import { RAID_PORTRAIT } from "../raid-splash-art";
+import type { ItemPreview } from "../item-preview";
+import { titleTag } from "../title-tag";
 import {
   actionBar,
   actions,
@@ -100,6 +103,68 @@ function seats(d: SpireData) {
     .join(
       "",
     )}${Array.from({ length: open }, () => `<div class="rh-seat is-open"><span class="rh-plus" aria-hidden="true">+</span><b>Open seat</b><small class="ui-note">Invite from the Lobby</small></div>`).join("")}</div>`;
+}
+/**
+ * A floor's large preview (item-preview.ts), opened by a tap on a floor of
+ * the ascent: who you fight, the encounter, its zone and its first-clear
+ * reward, whole (the page's own preview card is cut short on a phone).
+ */
+export function spireFloorPreview(
+  view: SpireView,
+  d: SpireData,
+  catalogue: SpireCatalogue = SPIRE_CATALOGUE,
+): ItemPreview {
+  const {
+    floor: f,
+    zone,
+    state,
+    kind,
+    roster,
+    description,
+    title,
+    coins,
+    claimed,
+  } = spireModel(view, d, catalogue).selected;
+  const art = f.boss
+    ? `<img class="ip-boss" src="${RAID_PORTRAIT[f.boss]}" alt="" width="600" height="900" decoding="async">`
+    : `<span class="ip-enemies" data-count="${Math.min(roster.length, 4)}">${roster
+        .slice(0, 4)
+        .map((c) => chip(c, 96))
+        .join("")}</span>`;
+  // The reward as you get it: the coins, and the title as it is worn.
+  const reward = [coins ? price(coins) : "", title ? titleTag(title, null) : ""]
+    .filter(Boolean)
+    .join("");
+  return {
+    art: { html: art },
+    kicker: `Floor ${f.floor} · ${zone.name}`,
+    name: f.name,
+    kind,
+    facts: [
+      { label: "Encounter", text: description },
+      {
+        label: f.boss ? "Boss" : "Echoes",
+        text: f.boss
+          ? f.name
+          : roster.map((c) => CHARACTERS[c].name).join(", "),
+      },
+      { label: "Zone", text: `${zone.name} · ${zone.element}` },
+      {
+        label: claimed ? "First-clear reward · claimed" : "First-clear reward",
+        text: reward ? " " : "",
+        html: reward
+          ? `<span class="ip-reward-row">${reward}</span>`
+          : undefined,
+      },
+    ],
+    state:
+      state.key === "done"
+        ? { key: "owned", text: state.label }
+        : state.key === "next"
+          ? { key: "claimable", text: "Next to climb" }
+          : { key: "locked", text: state.label },
+    accent: SPIRE_COLOR,
+  };
 }
 function floorPreview(model: SpireModel) {
   const { next, selected } = model;
@@ -201,7 +266,7 @@ function floorRoute(model: SpireModel) {
               : state.key === "next"
                 ? "Next"
                 : "";
-      return `<button type="button" class="sp-milestone is-${f.kind} is-${state.key}${camp ? " is-checkpoint" : ""}" data-spire-preview="${f.floor}" aria-pressed="${selected.floor.floor === f.floor}" aria-label="Floor ${f.floor}, ${kind}, ${state.label}${camp ? ", checkpoint" : ""}"><span class="sp-route-link" aria-hidden="true"></span><span class="sp-node" aria-hidden="true"><span class="sp-node-number">${f.floor}</span>${crest ? `<span class="sp-node-crest">${crest}</span>` : ""}</span><small class="sp-node-caption" aria-hidden="true">${caption || "&nbsp;"}</small></button>`;
+      return `<button type="button" class="sp-milestone is-${f.kind} is-${state.key}${camp ? " is-checkpoint" : ""}" data-spire-preview="${f.floor}" aria-pressed="${selected.floor.floor === f.floor}" aria-haspopup="dialog" aria-label="Floor ${f.floor}, ${kind}, ${state.label}${camp ? ", checkpoint" : ""}"><span class="sp-route-link" aria-hidden="true"></span><span class="sp-node" aria-hidden="true"><span class="sp-node-number">${f.floor}</span>${crest ? `<span class="sp-node-crest">${crest}</span>` : ""}</span><small class="sp-node-caption" aria-hidden="true">${caption || "&nbsp;"}</small></button>`;
     })
     .join("")}</div></div>`;
 }

@@ -31,9 +31,10 @@ import { rigEntrance, rigVictory } from "./skins/rig-piece-fx";
  * Lists of items are the exception (STILL_TILES): dozens of tiles at once
  * cost phones' GPUs too much, so each tile there draws one still moment
  * picked to show the effect clearly (FROZEN_AT) and never animates. The
- * item a player chooses plays for real: the Shop and Wardrobe show it on
- * their stage, the Raid Hub and Journey play the chosen tile itself
- * (LIVE_PICKS). The reward reveal keeps its card still too.
+ * item a player chooses plays for real, large: the Shop and Wardrobe show
+ * it on their stage, the Raid Hub and Journey open its preview window
+ * (item-preview.ts; owner, 2 Dec 2026: a big window, not the chosen tile
+ * playing in its small cell). The reward reveal keeps its card still too.
  */
 type Kind = "aura" | "entrance" | "victory" | "skin";
 interface Live {
@@ -60,14 +61,7 @@ interface Live {
  */
 const STILL_TILES =
   ".fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal";
-/**
- * The item a player chose in a list without a stage plays for real: the
- * Raid Hub reward card they opened, the Journey item they picked.
- */
-const LIVE_PICKS =
-  '.rh-reward[aria-expanded="true"], .journey-room [aria-pressed="true"]';
-const isFrozen = (el: HTMLElement) =>
-  !!el.closest(STILL_TILES) && !el.closest(LIVE_PICKS);
+const isFrozen = (el: HTMLElement) => !!el.closest(STILL_TILES);
 /**
  * The moment (seconds into the effect) a catalogue tile shows: auras mid
  * turn, an entrance's burst just open (later, its rings leave the tile),
@@ -367,29 +361,6 @@ const onScreen = new IntersectionObserver((entries) => {
   }
 });
 
-/**
- * A tile chosen or let go (a Raid Hub card opened, a Journey item picked):
- * it starts playing, or goes back to its still.
- */
-function setFrozen(live: Live, frozen: boolean) {
-  if (live.frozen === frozen) return;
-  live.frozen = frozen;
-  live.drawnAt = "";
-  if (frozen) {
-    visible.delete(live);
-    if (live.shown) queueFrozen(live);
-    return;
-  }
-  frozenQueue.delete(live);
-  live.particles = [];
-  live.cycle = -1;
-  live.start = live.last = performance.now();
-  if (!live.shown) return;
-  visible.add(live);
-  draw(live, live.last);
-  if (!frame && !reduced.matches) frame = requestAnimationFrame(tick);
-}
-
 function attach(el: HTMLElement) {
   const id = el.dataset.cosmetic;
   if (!id || el.dataset.fxReady === id) return;
@@ -474,16 +445,6 @@ export function watchCosmeticPreviews(root: HTMLElement = document.body) {
           );
         continue;
       }
-      if (
-        r.attributeName === "aria-expanded" ||
-        r.attributeName === "aria-pressed"
-      ) {
-        // A choice changed: a chosen tile plays, the others keep still.
-        const el = r.target as HTMLElement;
-        for (const live of lives.values())
-          if (el.contains(live.el)) setFrozen(live, isFrozen(live.el));
-        continue;
-      }
       if (r.type === "attributes") {
         const el = r.target as HTMLElement;
         if (el.matches?.(".raid-cosmetic-preview[data-cosmetic]")) {
@@ -513,12 +474,7 @@ export function watchCosmeticPreviews(root: HTMLElement = document.body) {
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: [
-      "data-cosmetic",
-      "data-frame-stars",
-      "aria-expanded",
-      "aria-pressed",
-    ],
+    attributeFilter: ["data-cosmetic", "data-frame-stars"],
   });
   reduced.addEventListener("change", () => {
     for (const live of visible) draw(live, performance.now());

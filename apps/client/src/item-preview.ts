@@ -1,0 +1,310 @@
+import type { CharacterId } from "@arena/shared";
+import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
+import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
+import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
+import {
+  CHAMPION_SKIN_BY_ID,
+  LOOK_ITEM_BY_ID,
+} from "../../../packages/shared/src/shop";
+import { menuIcon, type IconName as MenuIcon } from "./menu-icons";
+import { itemPicture } from "./shop-ui";
+import { fighterAvatar } from "./fighter-art";
+import { framePortrait } from "./portraits";
+import { titleTag } from "./title-tag";
+import { isColors } from "./skins/colors-fx";
+import {
+  bar,
+  button,
+  esc,
+  iconButton,
+  rarityTag,
+  type RarityName,
+} from "./ui/components";
+import { enter, fadeIn, leave } from "./ui/motion";
+
+/**
+ * The large preview of a reward or an item (owner, 2 Dec 2026: "tapping a
+ * reward should open a bigger window to see it, not a tiny cell"). One
+ * dialog for every screen that lists rewards (the Journey, the Raid Hall,
+ * the Spire's floors): the screen hands it data (what to picture, the
+ * words, the state) and it draws the same window each time.
+ *
+ * The picture is the item's own: an aura, entrance, finale or Colors set
+ * plays its real effect, looping, by the same code as the Shop's and
+ * Wardrobe's tiles (cosmetic-fx-preview.ts plays any item picture outside
+ * a catalogue list); a frame shines by rarity; a skin is the fighter
+ * wearing it. With Settings → Reduce motion it shows one still moment.
+ *
+ * Close: the ✕, a tap outside, or Escape. Focus stays inside while it is
+ * open and goes back to the tile that opened it. Its scrim carries
+ * data-ui-confirm, as a confirmation's does, so the screen under it (a hub
+ * panel) leaves Escape and outside taps to it.
+ */
+
+/** What the window pictures. */
+export type PreviewArt =
+  | { cosmetic: string; champion: CharacterId; stars?: number }
+  /** A title as it is worn: your fighter, a name, the title under it. */
+  | { title: string; champion: CharacterId; name?: string; color?: string }
+  | { html: string };
+
+/**
+ * Where the item stands for you. `claimable`: earned, on its way to your
+ * collection (rewards are added automatically).
+ */
+export type PreviewState = "locked" | "claimable" | "owned" | "worn";
+
+export interface PreviewFact {
+  label: string;
+  /** Plain text. */
+  text: string;
+  /** Markup shown in place of the text (a title as worn, a coin price). */
+  html?: string;
+}
+
+export interface ItemPreview {
+  art: PreviewArt;
+  /** The small line above the name: where it comes from. */
+  kicker: string;
+  name: string;
+  /** What kind of thing it is, in a word or two ("Aura", "Title"). */
+  kind: string;
+  rarity?: RarityName;
+  /** The words: what it is, how it is earned… */
+  facts: PreviewFact[];
+  progress?: { value: number; max: number; label: string };
+  state?: { key: PreviewState; text: string };
+  /** The window's one action (Equip), when the screen has one. */
+  action?: {
+    label: string;
+    icon: MenuIcon;
+    disabled?: boolean;
+    run(): unknown;
+  };
+  /** The accent the screen uses (a boss's colour, the season's). */
+  accent?: string;
+}
+
+export interface ItemPreviewHandle {
+  close(): void;
+  /** Draw it again with new data (an equip finished). */
+  update(p: ItemPreview): void;
+  readonly isOpen: boolean;
+}
+
+const SLOT_KIND: Record<string, string> = {
+  frame: "Frame",
+  aura: "Aura",
+  entrance: "Entrance",
+  victory: "Finale",
+  skin: "Colors",
+  title: "Title",
+};
+
+/**
+ * An item's own facts from the shared data, wherever it is sold or won:
+ * its name, kind, what it is and its rarity.
+ */
+export function itemFacts(id: string, stars = 0) {
+  const skin = CHAMPION_SKIN_BY_ID[id];
+  const item =
+    LOOK_ITEM_BY_ID[id] ??
+    RAID_COSMETICS[id as keyof typeof RAID_COSMETICS] ??
+    JOURNEY_ITEM_BY_ID[id];
+  const slot = skin ? "skin" : item?.slot;
+  const kind = skin
+    ? "Skin"
+    : slot === "skin" && !isColors(id)
+      ? "Look"
+      : (SLOT_KIND[slot ?? ""] ?? "Item");
+  return {
+    name: skin?.name ?? item?.name ?? id,
+    kind,
+    description:
+      (item && "description" in item ? item.description : "") ||
+      (skin ? `A new look for ${skin.champion}` : ""),
+    rarity: cosmeticTier(id, stars) as RarityName,
+  };
+}
+
+const slotOf = (id: string) =>
+  LOOK_ITEM_BY_ID[id]?.slot ??
+  RAID_COSMETICS[id as keyof typeof RAID_COSMETICS]?.slot ??
+  JOURNEY_ITEM_BY_ID[id]?.slot;
+
+const STATE_ICON: Record<PreviewState, MenuIcon> = {
+  locked: "lock",
+  claimable: "sparkle",
+  owned: "check",
+  worn: "check",
+};
+
+function artMarkup(art: PreviewArt) {
+  // A frame is shown as worn: round your fighter's portrait.
+  if ("cosmetic" in art && slotOf(art.cosmetic) === "frame")
+    return `<span class="ip-worn-frame">${framePortrait(
+      fighterAvatar(art.champion, `item-preview-${art.cosmetic}`),
+      art.cosmetic,
+      art.stars ?? 0,
+    )}</span>`;
+  if ("cosmetic" in art)
+    return itemPicture(
+      art.cosmetic,
+      art.champion,
+      `item-preview-${art.cosmetic}`,
+      1,
+      art.stars ?? 0,
+    );
+  // A title as it is worn under your name, in its tier's lettering and
+  // effect (title-tag.ts: a glint, stars, drifting colours).
+  if ("title" in art)
+    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(fighterAvatar(art.champion, "item-preview-title"))}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || "You")}</b>${titleTag(art.title, art.color)}</span><small>As it shows under your name</small></span>`;
+  return art.html;
+}
+
+export function itemPreviewMarkup(p: ItemPreview) {
+  const facts = p.facts
+    .filter((f) => f.text || f.html)
+    .map(
+      (f) =>
+        `<div class="ip-fact"><dt>${esc(f.label)}</dt><dd>${f.html ?? esc(f.text)}</dd></div>`,
+    )
+    .join("");
+  const progress = p.progress
+    ? `<div class="ip-progress"><span class="ip-progress-line"><span>${esc(p.progress.label)}</span><b class="ui-num">${Math.min(p.progress.value, p.progress.max)} / ${p.progress.max}</b></span>${bar(p.progress.value, p.progress.max, { label: p.progress.label, color: p.progress.value >= p.progress.max ? "var(--ui-ok)" : "var(--ip-accent)" })}</div>`
+    : "";
+  const state = p.state
+    ? `<span class="ip-state is-${p.state.key}">${menuIcon(STATE_ICON[p.state.key])}<span>${esc(p.state.text)}</span></span>`
+    : "";
+  const action = p.action
+    ? `<div class="ip-actions">${button(p.action.label, {
+        kind: p.action.disabled ? "default" : "ok",
+        icon: p.action.icon,
+        disabled: p.action.disabled,
+        attrs: { "data-ip-action": true },
+      })}</div>`
+    : "";
+  const kindLine = `<span class="ip-kind">${p.rarity ? rarityTag(p.rarity) : ""}<span class="ui-tag">${esc(p.kind)}</span></span>`;
+  const style = p.accent ? ` style="--ip-accent:${esc(p.accent)}"` : "";
+  return `<div class="ui-scrim item-preview-scrim" data-item-preview data-ui-confirm><div class="ui-modal item-preview" role="dialog" aria-modal="true" aria-labelledby="ip-name"${p.rarity ? ` data-rarity="${p.rarity}"` : ""}${style}><div class="ip-art">${artMarkup(p.art)}</div><div class="ip-body" tabindex="-1"><span class="ui-kicker ip-kicker">${esc(p.kicker)}</span><h2 class="ui-title ip-name" id="ip-name">${esc(p.name)}</h2>${kindLine}${state}<dl class="ip-facts">${facts}</dl>${progress}${action}</div>${iconButton("cancel", "Close", { class: "ui-close ip-close", "data-ip-close": true })}</div></div>`;
+}
+
+let current: (ItemPreviewHandle & { finish(): void }) | null = null;
+
+/** The preview that is open now, if any (one at a time). */
+export const openItemPreviewNow = () => (current?.isOpen ? current : null);
+
+export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
+  current?.finish();
+  const returnFocus = document.activeElement as HTMLElement | null;
+  const wrap = document.createElement("div");
+  wrap.innerHTML = itemPreviewMarkup(p);
+  const scrim = wrap.firstElementChild as HTMLElement;
+  let data = p;
+  let open = true;
+  let busy = false;
+
+  const finish = () => {
+    if (!open) return;
+    open = false;
+    document.removeEventListener("keydown", onKey, true);
+    scrim.removeAttribute("data-item-preview");
+    scrim.removeAttribute("data-ui-confirm");
+    // The window fades away for a moment: its buttons stop counting now,
+    // so one opened straight after is the only one with a close.
+    scrim
+      .querySelectorAll("[data-ip-close], [data-ip-action]")
+      .forEach((el) => {
+        el.removeAttribute("data-ip-close");
+        el.removeAttribute("data-ip-action");
+      });
+    scrim.style.pointerEvents = "none";
+    const modal = scrim.querySelector(".item-preview");
+    void Promise.all([
+      leave(scrim, { opacity: 0 }),
+      modal &&
+        leave(modal, { opacity: 0, transform: "translateY(10px) scale(.97)" }),
+    ]).then(() => scrim.remove());
+    if (current === handle) current = null;
+    if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
+  };
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      event.stopPropagation();
+      finish();
+    } else if (event.key === "Tab") {
+      const stops = Array.from(
+        scrim.querySelectorAll<HTMLElement>("button:not([disabled])"),
+      );
+      const i = stops.indexOf(document.activeElement as HTMLElement);
+      const next = event.shiftKey ? i - 1 : i + 1;
+      event.preventDefault();
+      stops[(next + stops.length) % stops.length]?.focus();
+    }
+  };
+  scrim.addEventListener("click", (event) => {
+    const t = event.target as Element;
+    if (t === scrim || t.closest("[data-ip-close]")) finish();
+    else if (t.closest("[data-ip-action]") && data.action && !busy) {
+      const result = data.action.run();
+      if (result instanceof Promise) {
+        busy = true;
+        void result.finally(() => (busy = false));
+      }
+    }
+  });
+  const handle = {
+    close: finish,
+    finish,
+    update(next: ItemPreview) {
+      if (!open) return;
+      const focused = document.activeElement?.closest("[data-ip-action]")
+        ? "[data-ip-action]"
+        : document.activeElement?.closest("[data-ip-close]")
+          ? "[data-ip-close]"
+          : "";
+      data = next;
+      const fresh = document.createElement("div");
+      fresh.innerHTML = itemPreviewMarkup(next);
+      const modal = scrim.querySelector(".item-preview")!;
+      const art = modal.querySelector(".ip-art")!;
+      const nextModal = fresh.querySelector(".item-preview")!;
+      // The picture stays (its effect keeps playing); the words change.
+      if (art.innerHTML !== nextModal.querySelector(".ip-art")!.innerHTML)
+        art.replaceWith(nextModal.querySelector(".ip-art")!);
+      modal
+        .querySelector(".ip-body")!
+        .replaceWith(nextModal.querySelector(".ip-body")!);
+      for (const a of ["style", "data-rarity"]) {
+        const v = nextModal.getAttribute(a);
+        if (v === null) modal.removeAttribute(a);
+        else modal.setAttribute(a, v);
+      }
+      const again = focused
+        ? scrim.querySelector<HTMLButtonElement>(`${focused}:not([disabled])`)
+        : null;
+      (again ?? scrim.querySelector<HTMLElement>("[data-ip-close]"))?.focus({
+        preventScroll: true,
+      });
+    },
+    get isOpen() {
+      return open;
+    },
+  };
+  current = handle;
+  document.addEventListener("keydown", onKey, true);
+  document.body.append(scrim);
+  fadeIn([scrim]);
+  const modal = scrim.querySelector(".item-preview");
+  if (modal)
+    enter(modal, { opacity: 0, transform: "translateY(14px) scale(.95)" });
+  scrim
+    .querySelector<HTMLElement>("[data-ip-action]:not([disabled])")
+    ?.focus({ preventScroll: true });
+  if (!scrim.contains(document.activeElement))
+    scrim
+      .querySelector<HTMLElement>("[data-ip-close]")
+      ?.focus({ preventScroll: true });
+  return handle;
+}

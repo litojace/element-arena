@@ -35,6 +35,7 @@ import snoozakuMobile from "../art/raid-splash/somnara-mobile.webp";
 import { fighterAvatar, fighterPortrait } from "../fighter-art";
 import { friendStatus } from "./friends-view";
 import { itemPicture } from "../shop-ui";
+import { itemFacts, type ItemPreview } from "../item-preview";
 import { menuIcon } from "../menu-icons";
 import { bossAttackArt } from "../boss-attack-art";
 import {
@@ -96,8 +97,6 @@ export interface RaidView {
   invited: string[];
   /** The last answer worth telling (an invite refused, …). */
   status: string;
-  /** The reward opened to its full rule (Rewards tab), if any. */
-  reward?: string | null;
 }
 export interface RaidSeat {
   id: string;
@@ -377,11 +376,11 @@ function seat(s: RaidSeat, i: number) {
   return `<div class="rh-seat${s.me ? " is-me" : ""}">${fighterChip(s.character, 52)}<b>${esc(s.name)}</b><small class="ui-note">${esc(sub)}</small></div>`;
 }
 /**
- * A reward: its picture, name, rule and progress. A tap opens it in place
- * to the whole rule and what the item is (the card's one-line rule is cut
- * short); another tap closes it. On a desktop the rule is also its tooltip.
+ * A reward: its picture, name, rule and progress. A tap opens its large
+ * preview (raidRewardPreview, item-preview.ts): the item playing, the whole
+ * rule and what it is. On a desktop the rule is also its tooltip.
  */
-function rewardCard(g: RaidGoal, d: RaidData, scope: string, open: boolean) {
+function rewardCard(g: RaidGoal, d: RaidData, scope: string) {
   const r = g.reward;
   const stars = d.progress ? frameStars(r.id, bossClears(d.progress)) : 0;
   const art =
@@ -392,15 +391,56 @@ function rewardCard(g: RaidGoal, d: RaidData, scope: string, open: boolean) {
     r.slot === "title"
       ? ""
       : rarityTag(cosmeticTier(r.id, stars) as RarityName);
-  // The whole rule, and what the item is (a title is worn under your
-  // name). Open, the short line keeps only progress (3/10 clears), never a
-  // second copy of the rule.
-  const more = `<span class="rh-reward-more" id="${scope}-${esc(r.id)}-more"><span><strong>How to earn</strong> ${esc(r.goal)}</span><span><strong>What it is</strong> ${esc(r.slot === "title" ? "A title to wear under your name" : r.description)}</span></span>`;
-  const line =
-    open && g.text === r.goal
-      ? ""
-      : `<small class="ui-note">${esc(g.text)}</small>`;
-  return `<button type="button" class="rh-reward${g.done ? " is-done" : ""}${open ? " is-open" : ""}" data-raid-reward="${esc(r.id)}" data-reward-kind="${r.slot === "title" ? "title" : "look"}" aria-expanded="${open}"${open ? ` aria-controls="${scope}-${esc(r.id)}-more"` : ""} title="${esc(open ? "Tap to close" : r.goal)}"><span class="rh-reward-art">${art}</span><span class="rh-reward-text"><b>${esc(g.name)}</b>${rarity || line ? `<span class="rh-reward-line">${rarity}${line}</span>` : ""}${bar(g.value, g.max, { label: `${g.name} progress`, color: g.done ? "var(--ui-ok)" : "var(--boss)" })}${open ? more : ""}</span>${g.done ? `<span class="rh-check" role="img" aria-label="Earned">${menuIcon("check")}</span>` : ""}</button>`;
+  return `<button type="button" class="rh-reward${g.done ? " is-done" : ""}" data-raid-reward="${esc(r.id)}" data-reward-kind="${r.slot === "title" ? "title" : "look"}" aria-haspopup="dialog" title="${esc(r.goal)}"><span class="rh-reward-art">${art}</span><span class="rh-reward-text"><b>${esc(g.name)}</b><span class="rh-reward-line">${rarity}<small class="ui-note">${esc(g.text)}</small></span>${bar(g.value, g.max, { label: `${g.name} progress`, color: g.done ? "var(--ui-ok)" : "var(--boss)" })}</span>${g.done ? `<span class="rh-check" role="img" aria-label="Earned">${menuIcon("check")}</span>` : ""}</button>`;
+}
+/**
+ * A raid reward's large preview (item-preview.ts): the item, where it comes
+ * from, the whole rule, what it is, your progress and whether it is yours.
+ * Null for a reward that isn't on this boss's list.
+ */
+export function raidRewardPreview(
+  boss: RaidBossId,
+  id: string,
+  d: RaidData,
+): ItemPreview | null {
+  if (!d.progress) return null;
+  const g = raidGoals(d.progress, boss).find((x) => x.reward.id === id);
+  if (!g) return null;
+  const r = g.reward;
+  const b = RAID_BOSSES[boss];
+  const title = r.slot === "title";
+  const stars = title ? 0 : frameStars(r.id, bossClears(d.progress));
+  const facts = title ? null : itemFacts(r.id, stars);
+  return {
+    art: title
+      ? { title: r.name, champion: d.me.character, name: d.me.name }
+      : { cosmetic: r.id, champion: d.me.character, stars },
+    kicker: `Raid reward · ${r.boss ? b.name : "Every boss"}`,
+    name: g.name,
+    kind: title ? "Title" : facts!.kind,
+    rarity: facts?.rarity,
+    facts: [
+      {
+        label: "What it is",
+        text: title ? "A title to wear under your name" : r.description,
+      },
+      { label: "How to earn", text: r.goal },
+      {
+        label: "Where to wear it",
+        text: title
+          ? "Your Profile, once earned"
+          : "The Wardrobe, on every fighter, once earned",
+      },
+    ],
+    progress:
+      g.max > 1 || !g.done
+        ? { value: g.value, max: g.max, label: g.text }
+        : undefined,
+    state: g.done
+      ? { key: "owned", text: "Earned" }
+      : { key: "locked", text: "Not earned yet" },
+    accent: b.color,
+  };
 }
 function partyTab(view: RaidView, d: RaidData) {
   const b = RAID_BOSSES[view.boss];
@@ -482,7 +522,7 @@ function rewardsTab(view: RaidView, d: RaidData) {
     ...goals.filter((g) => g.reward.slot !== "title"),
     ...goals.filter((g) => g.reward.slot === "title"),
   ]
-    .map((g) => rewardCard(g, d, "rh-all", view.reward === g.reward.id))
+    .map((g) => rewardCard(g, d, "rh-all"))
     .join("")}</div>`;
 }
 function guideTab(view: RaidView) {

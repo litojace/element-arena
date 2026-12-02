@@ -349,66 +349,75 @@ for (const size of SIZES)
         [],
       );
       await snap(page, info, `raid-rewards-${size.name}`);
-      // A reward whose rule is cut short opens to the whole rule and what
-      // the item is; another tap closes it (owner's question, 9 Nov).
-      // The line takes two lines (audit B13), so a desktop may show every
-      // rule whole: then the longest one opens.
-      const cut = await room.locator(".rh-reward").evaluateAll((cards) => {
-        const rule = (c: Element) => c.querySelector(".rh-reward-line small")!;
-        const short = cards.filter((c) => {
-          const t = rule(c);
-          return (
-            t.scrollWidth > t.clientWidth + 1 ||
-            t.scrollHeight > t.clientHeight + 1
-          );
-        });
-        const longest = [...cards].sort(
-          (a, b) =>
-            (b.getAttribute("title") ?? "").length -
-            (a.getAttribute("title") ?? "").length,
+      // A reward opens its large preview (item-preview.ts; owner, 2 Dec
+      // 2026), with the whole rule and what the item is: the card's line is
+      // cut short on a phone (owner's question, 9 Nov). The longest rule is
+      // the one to check.
+      const cut = await room
+        .locator(".rh-reward")
+        .evaluateAll((cards) =>
+          [...cards]
+            .sort(
+              (a, b) =>
+                (b.getAttribute("title") ?? "").length -
+                (a.getAttribute("title") ?? "").length,
+            )
+            .map((c) => (c as HTMLElement).dataset.raidReward!),
         );
-        return [...short, ...longest].map(
-          (c) => (c as HTMLElement).dataset.raidReward!,
-        );
-      });
       const id = cut[0];
       const reward = RAID_REWARDS.find((r) => r.id === id)!;
       const card = room.locator(`[data-raid-reward="${id}"]`);
       await expect(card).toHaveAttribute("title", reward.goal);
+      await expect(card).toHaveAttribute("aria-haspopup", "dialog");
       await card.click();
-      await expect(card).toHaveAttribute("aria-expanded", "true");
-      await expect(card.locator(".rh-reward-more")).toContainText(reward.goal);
+      const preview = page.locator("[data-item-preview] .item-preview");
+      await expect(preview).toBeVisible();
+      await expect(preview.locator(".ip-name")).toHaveText(reward.name, {
+        ignoreCase: true,
+      });
+      await expect(preview.locator(".ip-facts")).toContainText(reward.goal);
       await settle(page);
-      // Nothing in it is cut short now.
+      // Nothing in it is cut short, and it stays inside the screen's safe
+      // area with a 44 px close.
       expect(
-        await card.evaluate((c) =>
-          Array.from(
-            c.querySelectorAll(
-              ".rh-reward-text b, .rh-reward-text small, .rh-reward-more span",
-            ),
-          )
+        await preview.evaluate((m) =>
+          Array.from(m.querySelectorAll(".ip-body *"))
             .filter(
+              // Wider than its box, or taller where the box clips (a
+              // display face's glyphs reach past a line box, whole).
               (t) =>
-                t.scrollWidth > t.clientWidth + 1 ||
-                t.scrollHeight > t.clientHeight + 1,
+                !t.closest(".ui-bar, svg") &&
+                (t.scrollWidth > t.clientWidth + 1 ||
+                  (getComputedStyle(t).overflowY !== "visible" &&
+                    t.scrollHeight > t.clientHeight + 1)),
             )
             .map((t) => t.textContent),
         ),
       ).toEqual([]);
-      expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
-        [],
-      );
-      await card.scrollIntoViewIfNeeded();
+      const pb = (await preview.boundingBox())!;
+      const left = inset?.left ?? 0,
+        right = inset?.right ?? 0;
+      expect(pb.x).toBeGreaterThanOrEqual(left);
+      expect(pb.x + pb.width).toBeLessThanOrEqual(size.width - right + 0.5);
+      expect(pb.y).toBeGreaterThanOrEqual(0);
+      expect(pb.y + pb.height).toBeLessThanOrEqual(size.height + 0.5);
+      const close = (await page.locator("[data-ip-close]").boundingBox())!;
+      expect(close.width).toBeGreaterThanOrEqual(44);
+      expect(close.height).toBeGreaterThanOrEqual(44);
       await snap(page, info, `raid-reward-open-${size.name}`);
-      // Another tap closes it; the keyboard opens it too.
-      await card.click();
-      await expect(card).toHaveAttribute("aria-expanded", "false");
-      await expect(card.locator(".rh-reward-more")).toHaveCount(0);
+      // The ✕ closes it, the card has no in-place opening any more, and the
+      // keyboard opens it too; Escape closes only the preview, and focus
+      // comes back to the card.
+      await page.locator("[data-ip-close]").click();
+      await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      await expect(card).not.toHaveAttribute("aria-expanded", /.*/);
       await card.focus();
       await page.keyboard.press("Enter");
-      await expect(card).toHaveAttribute("aria-expanded", "true");
-      await page.keyboard.press("Enter");
-      await expect(card).toHaveAttribute("aria-expanded", "false");
+      await expect(preview).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      await expect(room).toBeVisible();
+      await expect(card).toBeFocused();
       await room.locator('[data-ui-raid-tab="guide"]').click();
       await expect(room.locator(".rh-chapters > li")).toHaveCount(3);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(

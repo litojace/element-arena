@@ -39,6 +39,7 @@ import {
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import type { Economy } from "../../../../packages/shared/src/shop";
 import { menuIcon } from "../menu-icons";
+import { itemFacts, type ItemPreview } from "../item-preview";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import {
   nextPacificWeekAt,
@@ -239,7 +240,7 @@ function seasonTier(
   if (!t.item)
     return `<div class="journey-tier is-${t.state}" role="listitem" aria-label="Tier ${t.tier}: ${SEASON_TIER_COINS} coins, ${state}"><small class="ui-num">${t.tier}</small><span class="journey-tier-art"><i class="ui-coin"></i></span><em>${t.coins} coins</em>${tick}</div>`;
   const item = JOURNEY_ITEM_BY_ID[t.item];
-  return `<div role="listitem" class="journey-tier-slot"><button type="button" class="journey-tier is-big is-${t.state}" data-journey-item="${t.item}" aria-pressed="${view.selected === t.item}" aria-label="Tier ${t.tier}: ${esc(item.name)}, ${state}"><small class="ui-num">${t.tier}</small><span class="journey-tier-art">${picture(t.item, d, `jt-${t.item}`)}</span><em>Season ${SLOT_WORD[item.slot] ?? item.slot}</em>${tick}</button></div>`;
+  return `<div role="listitem" class="journey-tier-slot"><button type="button" class="journey-tier is-big is-${t.state}" data-journey-item="${t.item}" aria-pressed="${view.selected === t.item}" aria-haspopup="dialog" aria-label="Tier ${t.tier}: ${esc(item.name)}, ${state}"><small class="ui-num">${t.tier}</small><span class="journey-tier-art">${picture(t.item, d, `jt-${t.item}`)}</span><em>Season ${SLOT_WORD[item.slot] ?? item.slot}</em>${tick}</button></div>`;
 }
 
 function goals(j: Journey | undefined) {
@@ -261,8 +262,8 @@ function milestoneRow(
   const name = m.item ? JOURNEY_ITEM_BY_ID[m.item].name : `Title: ${m.title}`;
   const inner = `<span class="journey-lvl-art">${art}</span><span class="journey-lvl-text"><small class="ui-note">Level ${m.level}</small><b>${esc(name)}</b></span>`;
   return m.item
-    ? `<button type="button" class="journey-lvl${first ? " is-next" : ""}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}">${inner}</button>`
-    : `<div class="journey-lvl${first ? " is-next" : ""}">${inner}</div>`;
+    ? `<button type="button" class="journey-lvl${first ? " is-next" : ""}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog">${inner}</button>`
+    : `<button type="button" class="journey-lvl${first ? " is-next" : ""}" data-journey-title="${m.level}" aria-haspopup="dialog">${inner}</button>`;
 }
 
 function levelRoad(view: JourneyView, d: JourneyData) {
@@ -299,9 +300,9 @@ function levelsBody(view: JourneyView, d: JourneyData) {
     const cls = `journey-prize${earned ? " is-earned" : ""}${kind === "title" ? " is-title" : ""}`;
     const state = `<em>${earned ? "✓ Earned" : kind === "title" ? "Title" : "Reward"}</em>`;
     if (kind === "title")
-      return `<div class="${cls}"><span class="journey-prize-art">${crown}</span><small>Level ${m.level}</small><b>${esc(m.title!)}</b>${state}</div>`;
+      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>Level ${m.level}</small><b>${esc(m.title!)}</b>${state}</button>`;
     const item = JOURNEY_ITEM_BY_ID[m.item!];
-    return `<button type="button" class="${cls}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}"><span class="journey-prize-art">${picture(m.item!, d, `jr-${m.item}`)}</span><small>Level ${m.level}</small><b>${esc(item.name)}</b>${state}</button>`;
+    return `<button type="button" class="${cls}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog"><span class="journey-prize-art">${picture(m.item!, d, `jr-${m.item}`)}</span><small>Level ${m.level}</small><b>${esc(item.name)}</b>${state}</button>`;
   };
   const rewards = LEVEL_MILESTONES.flatMap((m) => [
     ...(m.title ? [tile(m, "title")] : []),
@@ -327,6 +328,97 @@ function arcadeBody() {
         ? "Watch the sky"
         : "Unleash your ultimate";
   return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">This week's arcade</span><h3 class="ui-title">${esc(a.event.name)}</h3><p>${esc(a.event.text)}</p>${countdownTimer(`Ends in ${weeklyCountdown()}`, nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">Make your move</h3><p>${esc(a.event.tip)}</p></article><article><h3 class="ui-h">Play your way</h3><p>Challenge an AI opponent, share a private 1v1 code, or bring three friends for 2v2. Arcade earns XP and weekly-goal progress. PvP rating stays separate.</p></article></div>`;
+}
+
+/* ------------------------------------------------------------ previews */
+
+/**
+ * A Journey reward's large preview (item-preview.ts): the item, where it is
+ * earned, how far you are, and whether it is yours. Equip is the screen's
+ * to add (journey.ts).
+ */
+export function journeyItemPreview(id: string, d: JourneyData): ItemPreview {
+  const item = JOURNEY_ITEM_BY_ID[id];
+  const facts = itemFacts(id);
+  const { owned, worn } = itemState(id, d);
+  const j = d.economy?.journey;
+  const source = itemSource(id, j);
+  const p = playerLevel(j?.xp ?? 0);
+  const s = seasonState(j);
+  const reached =
+    source.kind === "level" ? p.level >= source.at : s.tier >= source.at;
+  const progress =
+    owned || !source.at
+      ? undefined
+      : source.kind === "level"
+        ? { value: p.level, max: source.at, label: "Your level" }
+        : {
+            value: s.xp,
+            max: source.at * s.rules.tierXp,
+            label: "Season XP",
+          };
+  const how =
+    source.kind === "level"
+      ? `Reach level ${source.at}. Every match, raid and daily mission earns XP.`
+      : source.at
+        ? `Reach tier ${source.at} of the ${s.theme.name} season (${num(source.at * s.rules.tierXp)} season XP).`
+        : "A reward from an earlier season.";
+  return {
+    art: { cosmetic: id, champion: d.champion },
+    kicker:
+      source.kind === "level"
+        ? `Level reward · ${source.label}`
+        : source.at
+          ? `Season reward · Tier ${source.at}`
+          : `Season reward · ${source.label}`,
+    name: item?.name ?? facts.name,
+    kind: facts.kind,
+    rarity: facts.rarity,
+    facts: [
+      { label: "What it is", text: facts.description },
+      { label: "How to earn", text: how },
+    ],
+    progress,
+    state: worn
+      ? { key: "worn", text: "Wearing it" }
+      : owned
+        ? { key: "owned", text: "In your collection" }
+        : reached
+          ? { key: "claimable", text: "Earned · arriving soon" }
+          : { key: "locked", text: "Locked" },
+    accent: source.kind === "season" ? "var(--season)" : undefined,
+  };
+}
+
+/** A level title's large preview: the title, its level, and yours or not. */
+export function journeyTitlePreview(
+  level: number,
+  d: JourneyData,
+): ItemPreview | null {
+  const m = LEVEL_MILESTONES.find((x) => x.level === level && x.title);
+  if (!m?.title) return null;
+  const p = playerLevel(d.economy?.journey?.xp ?? 0);
+  const earned = p.level >= m.level;
+  return {
+    art: { title: m.title, champion: d.champion },
+    kicker: `Level reward · Level ${m.level}`,
+    name: m.title,
+    kind: "Title",
+    facts: [
+      { label: "What it is", text: "A title to wear under your name" },
+      {
+        label: "How to earn",
+        text: `Reach level ${m.level}. Every match, raid and daily mission earns XP.`,
+      },
+      { label: "Where to wear it", text: "Your Profile, once earned" },
+    ],
+    progress: earned
+      ? undefined
+      : { value: p.level, max: m.level, label: "Your level" },
+    state: earned
+      ? { key: "owned", text: "Earned" }
+      : { key: "locked", text: "Locked" },
+  };
 }
 
 /* ---------------------------------------------------------- action bar */
