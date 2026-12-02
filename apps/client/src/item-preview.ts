@@ -35,6 +35,9 @@ import { enter, fadeIn, leave } from "./ui/motion";
  * a catalogue list); a frame shines by rarity; a skin is the fighter
  * wearing it. With Settings → Reduce motion it shows one still moment.
  *
+ * A set shown in turn (a fighter's skills, `nav`) steps with ‹ › under the
+ * words, or the arrow keys.
+ *
  * Close: the ✕, a tap outside, or Escape. Focus stays inside while it is
  * open and goes back to the tile that opened it. Its scrim carries
  * data-ui-confirm, as a confirmation's does, so the screen under it (a hub
@@ -83,6 +86,19 @@ export interface ItemPreview {
   };
   /** The accent the screen uses (a boss's colour, the season's). */
   accent?: string;
+  /**
+   * One of a set shown in turn (a fighter's skills): ‹ › and the arrow
+   * keys step through it, `step` giving the neighbour's preview.
+   */
+  nav?: {
+    index: number;
+    count: number;
+    /** What the set is, for the buttons' names ("skill"). */
+    noun: string;
+    step(by: -1 | 1): ItemPreview;
+  };
+  /** A variant of the window's look (`skill`: a skill's card). */
+  variant?: string;
 }
 
 export interface ItemPreviewHandle {
@@ -184,9 +200,12 @@ export function itemPreviewMarkup(p: ItemPreview) {
         attrs: { "data-ip-action": true },
       })}</div>`
     : "";
+  const nav = p.nav
+    ? `<div class="ip-nav" role="group" aria-label="${esc(p.nav.noun)}s"><button type="button" class="ui-icon-btn ip-step" data-ip-step="-1" aria-label="Previous ${esc(p.nav.noun)}">‹</button><span class="ip-count ui-num">${p.nav.index + 1} / ${p.nav.count}</span><button type="button" class="ui-icon-btn ip-step" data-ip-step="1" aria-label="Next ${esc(p.nav.noun)}">›</button></div>`
+    : "";
   const kindLine = `<span class="ip-kind">${p.rarity ? rarityTag(p.rarity) : ""}<span class="ui-tag">${esc(p.kind)}</span></span>`;
   const style = p.accent ? ` style="--ip-accent:${esc(p.accent)}"` : "";
-  return `<div class="ui-scrim item-preview-scrim" data-item-preview data-ui-confirm><div class="ui-modal item-preview" role="dialog" aria-modal="true" aria-labelledby="ip-name"${p.rarity ? ` data-rarity="${p.rarity}"` : ""}${style}><div class="ip-art">${artMarkup(p.art)}</div><div class="ip-body" tabindex="-1"><span class="ui-kicker ip-kicker">${esc(p.kicker)}</span><h2 class="ui-title ip-name" id="ip-name">${esc(p.name)}</h2>${kindLine}${state}<dl class="ip-facts">${facts}</dl>${progress}${action}</div>${iconButton("cancel", "Close", { class: "ui-close ip-close", "data-ip-close": true })}</div></div>`;
+  return `<div class="ui-scrim item-preview-scrim" data-item-preview data-ui-confirm><div class="ui-modal item-preview" role="dialog" aria-modal="true" aria-labelledby="ip-name"${p.variant ? ` data-variant="${esc(p.variant)}"` : ""}${p.rarity ? ` data-rarity="${p.rarity}"` : ""}${style}><div class="ip-art">${artMarkup(p.art)}</div><div class="ip-body" tabindex="-1"><span class="ui-kicker ip-kicker">${esc(p.kicker)}</span><h2 class="ui-title ip-name" id="ip-name">${esc(p.name)}</h2>${kindLine}${state}<dl class="ip-facts">${facts}</dl>${progress}${action}${nav}</div>${iconButton("cancel", "Close", { class: "ui-close ip-close", "data-ip-close": true })}</div></div>`;
 }
 
 let current: (ItemPreviewHandle & { finish(): void }) | null = null;
@@ -233,6 +252,13 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
       event.preventDefault();
       event.stopPropagation();
       finish();
+    } else if (
+      data.nav &&
+      (event.key === "ArrowLeft" || event.key === "ArrowRight")
+    ) {
+      event.preventDefault();
+      event.stopPropagation();
+      step(event.key === "ArrowLeft" ? -1 : 1);
     } else if (event.key === "Tab") {
       const stops = Array.from(
         scrim.querySelectorAll<HTMLElement>("button:not([disabled])"),
@@ -243,9 +269,14 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
       stops[(next + stops.length) % stops.length]?.focus();
     }
   };
+  const step = (by: -1 | 1) => {
+    if (data.nav) handle.update(data.nav.step(by));
+  };
   scrim.addEventListener("click", (event) => {
     const t = event.target as Element;
+    const stepper = t.closest<HTMLElement>("[data-ip-step]");
     if (t === scrim || t.closest("[data-ip-close]")) finish();
+    else if (stepper) step(stepper.dataset.ipStep === "-1" ? -1 : 1);
     else if (t.closest("[data-ip-action]") && data.action && !busy) {
       const result = data.action.run();
       if (result instanceof Promise) {
@@ -259,11 +290,16 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
     finish,
     update(next: ItemPreview) {
       if (!open) return;
-      const focused = document.activeElement?.closest("[data-ip-action]")
-        ? "[data-ip-action]"
-        : document.activeElement?.closest("[data-ip-close]")
-          ? "[data-ip-close]"
-          : "";
+      const on = document.activeElement;
+      const stepFrom =
+        on?.closest<HTMLElement>("[data-ip-step]")?.dataset.ipStep;
+      const focused = stepFrom
+        ? `[data-ip-step="${stepFrom}"]`
+        : on?.closest("[data-ip-action]")
+          ? "[data-ip-action]"
+          : on?.closest("[data-ip-close]")
+            ? "[data-ip-close]"
+            : "";
       data = next;
       const fresh = document.createElement("div");
       fresh.innerHTML = itemPreviewMarkup(next);
@@ -276,7 +312,7 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
       modal
         .querySelector(".ip-body")!
         .replaceWith(nextModal.querySelector(".ip-body")!);
-      for (const a of ["style", "data-rarity"]) {
+      for (const a of ["style", "data-rarity", "data-variant"]) {
         const v = nextModal.getAttribute(a);
         if (v === null) modal.removeAttribute(a);
         else modal.setAttribute(a, v);

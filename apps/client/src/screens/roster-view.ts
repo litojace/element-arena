@@ -8,13 +8,7 @@
  * Every fighter is free (there is no fighter ownership), so a card shows
  * what does exist: element, range, role, mastery and how many looks you own.
  */
-import {
-  CHARACTERS,
-  COMBOS,
-  PASSIVES,
-  ULT_SLOT,
-  type CharacterId,
-} from "@arena/shared";
+import { CHARACTERS, COMBOS, PASSIVES, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKINS } from "../../../../packages/shared/src/shop";
 import {
   RAID_BOSSES,
@@ -27,6 +21,7 @@ import {
   nextMastery,
 } from "../../../../packages/shared/src/accounts";
 import { abilityIcon } from "../ability-icons";
+import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skill-card";
 import { elementIcon } from "../element-icons";
 import { colourPreview } from "../colour-preview";
 import {
@@ -71,8 +66,6 @@ export interface RosterView {
   range: RosterRange;
   sort: RosterSort;
   tab: RosterTab;
-  /** The skill shown large on the Skills tab: 0–3, or "basic". */
-  skill: number | "basic";
 }
 export interface RosterData {
   /** Your Lobby fighter now. */
@@ -123,7 +116,6 @@ export const rosterView = (
   range: "any",
   sort: "mastery",
   tab: "skills",
-  skill: 0,
   ...extra,
 });
 
@@ -433,34 +425,23 @@ function stage(view: RosterView, d: RosterData) {
   return `<section class="ui-split-stage roster-stage" style="--el:${elVar(c)}" aria-label="${esc(f.name)}" data-roster-region="stage"><div class="fighter-rig-stage roster-rig${d.low ? " is-still" : ""}" data-preview-champion="${c}" data-preview-item="${esc(worn?.skin ?? "")}" data-preview-stage="${worn?.stage ?? 1}" data-preview-look="${previewLook(d.look ?? {})}" data-preview-action="idle" role="img" aria-label="${esc(f.name)}">${stageLight(RIG_FRAME, "roster")}${fighterStageArt(c, "roster", worn, d.look ?? {})}</div><div class="roster-stage-top"><span class="roster-counter ui-num">${String(index).padStart(2, "0")}<small>/${String(FIGHTERS.length).padStart(2, "0")}</small></span>${masteryRing(c, d, 40)}</div><button type="button" class="ui-icon-btn roster-step roster-prev" data-roster-step="-1" aria-label="Previous fighter">‹</button><button type="button" class="ui-icon-btn roster-step roster-next" data-roster-step="1" aria-label="Next fighter">›</button><div class="roster-stage-info"><div class="roster-plate"><span class="roster-row">${elementTag(f.element)}${rangeTag(c)}</span><b class="roster-stage-name">${esc(f.name)}</b><small class="ui-note roster-stage-role">${esc(f.role)}</small></div><div class="roster-stats">${stats}</div></div></section>`;
 }
 
-/** One skill (or the basic attack) as a row: key, icon, name, text, cooldown. */
-function skillRow(view: RosterView, d: RosterData, i: number | "basic") {
+/**
+ * One skill (or the basic attack) as a row: key, icon, name, the start of
+ * what it does, cooldown. Tapping it opens the skill large (skill-card.ts),
+ * where ‹ › step through the others: the list no longer keeps a second,
+ * smaller copy of the picked skill above it (owner, 2 Dec 2026).
+ */
+function skillRow(view: RosterView, d: RosterData, i: SkillSlot) {
   const f = CHARACTERS[view.focus];
   const s = i === "basic" ? f.basic : f.skills[i];
   const key = i === "basic" ? d.keys.basic : d.keys.skills[i];
-  const cd =
-    i === "basic"
-      ? "Basic"
-      : i === ULT_SLOT
-        ? "Ultimate"
-        : `${f.skills[i].cooldown}s`;
-  return `<button type="button" class="roster-skill" data-roster-skill="${i}" aria-pressed="${view.skill === i}"><span class="roster-key">${esc(key)}</span><span class="roster-skill-icon">${abilityIcon(s.name)}</span><span class="roster-skill-text"><b>${esc(s.name)}</b><small>${esc(s.description)}</small></span><span class="roster-cd ui-num">${cd}</span></button>`;
+  return `<button type="button" class="roster-skill" data-roster-skill="${i}" aria-haspopup="dialog" aria-label="${esc(`${s.name}, ${key}, ${skillWhen(view.focus, i)}. Show the skill`)}"><span class="roster-key">${esc(key)}</span><span class="roster-skill-icon">${abilityIcon(s.name)}</span><span class="roster-skill-text"><b>${esc(s.name)}</b><small>${esc(s.description)}</small></span><span class="roster-cd ui-num">${skillWhen(view.focus, i)}</span><span class="roster-skill-more" aria-hidden="true">›</span></button>`;
 }
 function skillsTab(view: RosterView, d: RosterData) {
-  const f = CHARACTERS[view.focus];
-  const i = view.skill;
-  const s = i === "basic" ? f.basic : f.skills[i];
-  const key = i === "basic" ? d.keys.basic : d.keys.skills[i];
-  const when =
-    i === "basic"
-      ? `no cooldown · ${Math.round((f.basic.interval ?? 0.3) * 1000)} ms between attacks · ${f.basic.damage} damage`
-      : i === ULT_SLOT
-        ? "Ultimate"
-        : `${f.skills[i].cooldown}s cooldown`;
   const tricks = raidTricks(view.focus);
   const combo = COMBOS[view.focus];
   // The combo sits under the basic attack: it is how the skills above chain.
-  return `<div class="roster-skill-big" aria-live="polite"><span class="roster-skill-art">${abilityIcon(s.name)}</span><span class="roster-skill-big-text"><span class="ui-kicker">${esc(key)} · ${esc(when)}</span><b class="ui-h">${esc(s.name)}</b><p class="ui-note">${esc(s.description)}</p></span></div><div class="roster-skills" role="group" aria-label="Skills">${[0, 1, 2, 3].map((n) => skillRow(view, d, n)).join("")}${skillRow(view, d, "basic")}</div><div class="roster-combo" role="note" aria-label="Combo: ${esc(combo.name)}"><span class="roster-combo-tag">Combo</span><span class="roster-combo-text"><b>${esc(combo.name)}</b><small>${esc(combo.text)}</small></span></div>${
+  return `<div class="roster-skills" role="group" aria-label="Skills">${SKILL_ORDER.map((n) => skillRow(view, d, n)).join("")}</div><div class="roster-combo" role="note" aria-label="Combo: ${esc(combo.name)}"><span class="roster-combo-tag">Combo</span><span class="roster-combo-text"><b>${esc(combo.name)}</b><small>${esc(combo.text)}</small></span></div>${
     tricks.length
       ? `<div class="roster-tricks"><span class="ui-kicker">Raid tricks</span>${tricks.map((t) => `<span class="roster-trick"><b>${esc(t.boss)}</b> · ${esc(t.skill)}: ${esc(t.text)}</span>`).join("")}</div>`
       : ""

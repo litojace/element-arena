@@ -325,41 +325,14 @@
 .roster-head > .ui-btn {
   flex: none;
 }
-/* Skills: the chosen one large, then every skill as a row. */
-.roster-skill-big {
-  display: grid;
-  grid-template-columns: 150px minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-}
-.roster-skill-art {
-  height: 120px;
-  border-radius: var(--rad-md);
-  background: radial-gradient(
-    ellipse at 50% 60%,
-    color-mix(in srgb, var(--el, var(--ui-accent)) 26%, var(--ui-bg-2)),
-    var(--ui-bg-0) 75%
-  );
-  border: 1px solid var(--ui-line);
-  display: grid;
-  place-items: center;
-}
-.roster-skill-art > svg {
-  width: 84px;
-  height: 84px;
-}
-.roster-skill-big-text {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
+/* Skills: every skill as a row; tapping one opens it large (skill-card.ts). */
 .roster-skills {
   display: grid;
   gap: 6px;
 }
 .roster-skill {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px;
   padding: 8px;
@@ -368,10 +341,6 @@
   background: var(--fill-card);
   text-align: left;
   min-width: 0;
-}
-.roster-skill[aria-pressed="true"] {
-  border-color: var(--ui-accent);
-  background: color-mix(in srgb, var(--ui-accent) 7.8%, transparent);
 }
 .roster-key {
   font-family: var(--font-display);
@@ -622,38 +591,27 @@
   .roster-tricks {
     display: none;
   }
-  .roster-skill-big {
-    grid-template-columns: 90px minmax(0, 1fr);
-    gap: 10px;
-  }
-  .roster-skill-art {
-    height: 70px;
-  }
-  .roster-skill-art > svg {
-    width: 48px;
-    height: 48px;
-  }
-  .roster-skill-big .ui-note {
-    font-size: calc(11px * var(--text-scale, 1));
-  }
   .roster-skills {
     gap: 4px;
   }
+  /* A phone: the name only (the window has the words), a 44 px row. */
   .roster-skill {
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 44px;
     padding: 4px 6px;
-    gap: 6px;
+    gap: 8px;
   }
-  .roster-skill .roster-key,
   .roster-skill-text small {
     display: none;
   }
+  .roster-skill .roster-key {
+    min-width: 24px;
+  }
   .roster-skill-icon svg {
-    width: 26px;
-    height: 26px;
+    width: 30px;
+    height: 30px;
   }
   .roster-skill-text b {
-    font-size: calc(12px * var(--text-scale, 1));
+    font-size: calc(13px * var(--text-scale, 1));
   }
   .roster-cd {
     font-size: calc(12px * var(--text-scale, 1));

@@ -295,3 +295,164 @@
 :root[data-ui="poster"] .item-preview .ip-enemies[data-count="1"] {
   grid-template-columns: auto;
 }
+
+/* A set shown in turn (a fighter's skills): ‹ 2 / 5 › under the words,
+   44 px steps. */
+:root[data-ui="poster"] .item-preview .ip-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+:root[data-ui="poster"] .item-preview .ip-step {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: calc(26px * var(--text-scale, 1));
+  line-height: 1;
+}
+:root[data-ui="poster"] .item-preview .ip-count {
+  min-width: 52px;
+  text-align: center;
+  font-weight: 800;
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-dim);
+}
+
+/* A skill (skill-card.ts): its picture in the corner over its reach, the
+   area it covers drawn as the battle's aim preview draws it, playing the
+   cast on a loop (still with Reduce motion). */
+:root[data-ui="poster"] .item-preview .ip-skill-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .item-preview .ip-reach {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--ip-accent);
+}
+:root[data-ui="poster"] .item-preview .ip-reach-line {
+  stroke: var(--paper);
+  stroke-opacity: 0.08;
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+:root[data-ui="poster"] .item-preview .ip-reach-limit circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: 0.6;
+  stroke-width: 2px;
+  stroke-dasharray: 6 6;
+  vector-effect: non-scaling-stroke;
+}
+:root[data-ui="poster"] .item-preview .ip-reach-hit {
+  transform-box: view-box;
+  animation: ip-skill-cast 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+}
+:root[data-ui="poster"] .item-preview .ip-reach-hit > * {
+  fill: currentColor;
+  fill-opacity: 0.34;
+  stroke: currentColor;
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+:root[data-ui="poster"] .item-preview .ip-reach-you {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 3px;
+  vector-effect: non-scaling-stroke;
+}
+@keyframes ip-skill-cast {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  78% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .item-preview
+  .ip-reach-hit {
+  animation: none;
+}
+:root[data-ui="poster"] .item-preview .ip-skill-icon {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: grid;
+  width: 30%;
+  aspect-ratio: 1;
+}
+:root[data-ui="poster"] .item-preview .ip-skill-icon > svg {
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .item-preview .ip-skill-icon .skill-icon {
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.45);
+}
+/* Nothing to aim (a buff on yourself): the skill's picture alone, large. */
+:root[data-ui="poster"] .item-preview .is-icon-only .ip-skill-icon {
+  position: static;
+  width: 56%;
+}
+:root[data-ui="poster"] .item-preview .ip-reach-note {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  font-size: var(--fs-micro);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ui-dim);
+}
+/* The steps stay in reach however long the words (they scroll under it). */
+:root[data-ui="poster"] .item-preview .ip-body > .ip-nav {
+  position: sticky;
+  bottom: -16px;
+  margin-bottom: -16px;
+  padding-bottom: 16px;
+  width: calc(100% + 20px);
+  margin-left: -20px;
+  padding-left: 20px;
+  background: linear-gradient(transparent, var(--board) 12px);
+}
+:root[data-ui="poster"] .item-preview .ip-trick {
+  display: block;
+}
+:root[data-ui="poster"] .item-preview .ip-trick + .ip-trick {
+  margin-top: 4px;
+}
+:root[data-ui="poster"] .item-preview .ip-trick b {
+  color: var(--ip-accent);
+  font-weight: 800;
+}
+@media (max-height: 430px) {
+  :root[data-ui="poster"] .item-preview .ip-body > .ip-nav {
+    bottom: -12px;
+    margin-bottom: -12px;
+    padding-bottom: 12px;
+    width: calc(100% + 16px);
+    margin-left: -16px;
+    padding-left: 16px;
+  }
+}
