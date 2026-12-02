@@ -134,6 +134,11 @@ export interface FittingRoomHooks {
 export interface FittingRoomOptions {
   section?: ShopSection;
   champion: CharacterId;
+  /**
+   * Where it opens: the Plaza's layer while you are on it (the header's
+   * coins open the Shop over the Plaza, owner 2 Dec). None: the Lobby.
+   */
+  host?: HTMLElement;
 }
 export interface FittingRoom {
   /** Switch to the Shop or the Wardrobe (the stage and try-ons stay). */
@@ -831,6 +836,7 @@ export function openFittingRoom(
   ] as const;
   openShops++;
   panel = openHubPanel(html, {
+    host: options.host,
     rail: "shop",
     reuse: keptRoot ? kept?.wrap : undefined,
     onClose: () => {
@@ -854,10 +860,13 @@ export function openFittingRoom(
     // Once it has left: the screen too, with what it was drawn from (the
     // fighter was parked above, at once). Not if what was parked has gone
     // since (a battle started), nor once the Lobby is leaving, nor when a
-    // Shop has opened again meanwhile (it has its own screen).
+    // Shop has opened again meanwhile (it has its own screen), nor one
+    // opened over the Plaza (the Lobby comes up before the Plaza goes, so
+    // its screen would stay hidden there).
     park: (wrap) => {
       if (openShops > 0) return false;
       if (!document.querySelector(".lobby-layer")?.isConnected) return false;
+      if (!wrap.parentElement?.classList.contains("lobby-layer")) return false;
       if (document.body.classList.contains("battle-active")) return false;
       if (parked && parked.wrap) return false;
       const fighter = unpark();

@@ -1,10 +1,12 @@
 import { expect, test, type Browser } from "@playwright/test";
-import { openPlaza, snap } from "./helpers";
+import { openPlaza, settle, snap } from "./helpers";
+import { shopServer } from "./shop-server";
 import { PLAZA_SPOTS } from "../../packages/shared/src/plaza";
 
 // Players get Poster, on iPads too (CLAUDE.md, "One look").
 // On the Plaza, the header's avatar opens your card over the Plaza: you
 // stay where you are (it used to send you back to the Lobby, owner 24 Nov).
+// The header's coins open the Shop there too (owner, 2 Dec).
 // The controls you play with (Dash, Jump, the stick, fishing's buttons)
 // are a size up on touch screens, most of all on tablets.
 type Inset = { left: number; right: number; top: number; bottom: number };
@@ -76,13 +78,18 @@ const SIZES: {
   },
 ];
 
-async function open(browser: Browser, size: (typeof SIZES)[number]) {
+async function open(
+  browser: Browser,
+  size: (typeof SIZES)[number],
+  shop = false,
+) {
   const context = await browser.newContext({
     viewport: { width: size.width, height: size.height },
     isMobile: size.touch,
     hasTouch: size.touch,
   });
   const page = await context.newPage();
+  if (shop) await shopServer(page, { balance: 2340, cost: 1200 });
   const errors = await openPlaza(page);
   if (size.inset)
     await page.evaluate((inset) => {
@@ -247,6 +254,69 @@ for (const size of SIZES)
     await page.click("#account-profile");
     await expect(
       page.locator(".lobby-layer > .ui-panel-host > .ui-panel"),
+    ).toBeVisible();
+    expect(errors).toEqual([]);
+    await context.close();
+  });
+
+// The header's coins open the Shop over the Plaza: you stay where you are,
+// can buy there, and it closes back to the Plaza (it used to send you to
+// the Lobby).
+for (const size of SIZES.filter((s) => !s.name.startsWith("ipad")))
+  test(`the Shop opens over the Plaza (${size.name})`, async ({
+    browser,
+  }, info) => {
+    const { context, page, errors } = await open(browser, size, true);
+    await page.click("#account-coins");
+    const shop = page.locator(
+      ".plaza-layer > .ui-panel-host > .fit-room:not([data-ui-leaving])",
+    );
+    await expect(shop).toBeVisible();
+    await expect(shop).toHaveAttribute("aria-label", "Shop");
+    // Still on the Plaza: the scene stays, its buttons step aside.
+    expect(await page.evaluate(() => document.body.dataset.hubScene)).toBe(
+      "plaza",
+    );
+    await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
+    await expect(page.locator(".plaza-layer .pz-hud")).toBeHidden();
+    await expect(page.locator(".lobby-layer")).toHaveCount(0);
+    // Clear of the header, inside the screen and its safe areas.
+    await settle(page);
+    const box = (await shop.boundingBox())!;
+    const head = (await page.locator("#account-coins").boundingBox())!;
+    expect(box.y).toBeGreaterThanOrEqual(head.y + head.height - 1);
+    expect(box.x).toBeGreaterThanOrEqual((size.inset?.left ?? 0) - 1);
+    expect(box.x + box.width).toBeLessThanOrEqual(
+      size.width - (size.inset?.right ?? 0) + 1,
+    );
+    expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+    await page.waitForTimeout(400);
+    await snap(page, info, `plaza-shop-${size.name}-open`);
+
+    // Buying works there: today's deal, confirmed, paid for.
+    await page.click(".fit-deal");
+    await page.click("[data-fit-buy]");
+    await page.click("[data-ui-confirm-ok]");
+    await expect(page.locator("#account-coins")).toContainText("1,140");
+    await snap(page, info, `plaza-shop-${size.name}-bought`);
+
+    // Escape closes it; the Plaza's buttons come back.
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".plaza-layer .ui-panel")).toHaveCount(0);
+    await expect(page.locator(".plaza-layer .pz-left")).toBeVisible();
+    expect(await page.evaluate(() => document.body.dataset.hubScene)).toBe(
+      "plaza",
+    );
+
+    // Open again, then go to the Lobby: it closes with the Plaza, and
+    // opens in the Lobby from there.
+    await page.click("#account-coins");
+    await expect(shop).toBeVisible();
+    await page.click('#hub-scenes [data-hub-scene="lobby"]');
+    await expect(page.locator(".plaza-layer .ui-panel")).toHaveCount(0);
+    await page.click("#account-coins");
+    await expect(
+      page.locator(".lobby-layer > .ui-panel-host > .fit-room"),
     ).toBeVisible();
     expect(errors).toEqual([]);
     await context.close();

@@ -237,9 +237,10 @@ type Hooks = {
   /** Show the Lobby (the Shop and Wardrobe open inside it). */
   toLobby?: () => void;
   /**
-   * Where your card (the header's avatar) opens instead of the Lobby: the
-   * Plaza while you are on it, so looking at your card doesn't send you
-   * back to the Lobby (owner, 24 Nov). None: it opens in the Lobby.
+   * Where your card (the header's avatar) and the Shop (the header's
+   * coins) open instead of the Lobby: the Plaza while you are on it, so
+   * they don't send you back to the Lobby (owner, 24 Nov and 2 Dec). None:
+   * they open in the Lobby.
    */
   profileHost?: () => HTMLElement | undefined;
   /** Create a raid room for a boss (today's challenge, or straight in solo). */
@@ -1577,6 +1578,8 @@ export class AccountUI {
   }
   /** The open fitting room (Shop + Wardrobe), if any. */
   private fittingRoom?: FittingRoom;
+  /** Where the Shop is open (the Plaza's layer), or none (the Lobby). */
+  private fitHost?: HTMLElement;
   /** Raid progress for the Wardrobe (earned boss rewards, frame stars). */
   private fitProgress: RaidProgress | null = null;
   private fitProblem = "";
@@ -1634,12 +1637,20 @@ export class AccountUI {
     champion?: CharacterId,
   ) {
     if (!this.ensurePlayer()) return;
-    // It lives in the Lobby: come back to it, and close any old dialog.
-    this.toLobbyScreen();
+    // On the Plaza it opens over it, as your card does (owner, 2 Dec);
+    // elsewhere it lives in the Lobby: come back to it. Either way any old
+    // dialog closes.
+    const host = this.hooks.profileHost?.();
+    if (host) this.closeDialog();
+    else this.toLobbyScreen();
     // Its code and styles load the first time it opens, not with the game.
     const accountId = this.account?.id;
     const { openFittingRoom } = this.shopCode ?? (await this.loadShop());
     if (this.account?.id !== accountId) return;
+    // Open where you are now: one left open in the other scene goes.
+    if (this.fittingRoom?.isOpen && this.fitHost !== host)
+      this.fittingRoom.close();
+    this.fitHost = host;
     if (this.fittingRoom?.isOpen) this.fittingRoom.show(mode, section);
     else {
       this.fitLoading = !this.economy;
@@ -1647,6 +1658,7 @@ export class AccountUI {
       this.fittingRoom = openFittingRoom(mode, this.fitHooks(), {
         section,
         champion: champion ?? this.hooks.selectedCharacter?.() ?? "voltkit",
+        host,
       });
     }
     await this.loadFittingRoom();
