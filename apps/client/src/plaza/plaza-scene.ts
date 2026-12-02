@@ -7014,13 +7014,17 @@ export function openPlaza(options) {
       rigged: (b) => !!b.rigged,
       rigReady: (b) => !!b.rig?.ready,
       /**
-       * Tests: body `b`'s sprite and its rig at rest, drawn side by side
-       * into a canvas `k` times the Plaza's size: the rig, put together,
-       * must be the sprite. Resolves the canvas's data URL and how many
-       * pixels differ (alpha or colour by more than `tol`), of how many
-       * the sprite paints.
+       * Tests: body `b`'s sprite and its rig, drawn side by side into a
+       * canvas `k` times the Plaza's size, at rest (or `age` seconds into a
+       * wave, to show the check sees a pose). Put together at rest, the
+       * rig must be the sprite. They are compared in blocks two Plaza
+       * pixels wide: the parts are painted on grids a fraction of a pixel
+       * off the sprite's, so their outlines' anti-aliasing differs a
+       * little everywhere (a thin monocle most), while a part out of place
+       * moves whole blocks. Resolves the picture, the blocks that differ
+       * and the blocks either paints.
        */
-      rigVsSprite(b, k = 3, tol = 64) {
+      rigVsSprite(b, k = 3, age = 0) {
         // A body, or a fighter by id (its own look).
         if (typeof b === "string")
           b = {
@@ -7033,7 +7037,7 @@ export function openPlaza(options) {
           s = PLAZA_SPRITE_PX;
         if (!sp || !b.rig?.ready) return null;
         const w = s * k,
-          h = s * 1.1 * k,
+          h = Math.round(s * 1.1) * k,
           c = document.createElement("canvas");
         c.width = w * 2;
         c.height = h;
@@ -7043,7 +7047,7 @@ export function openPlaza(options) {
         drawPlazaRig(
           g,
           b.rig,
-          emotePose(EMOTE_MOVES["👋"], 0, 1),
+          emotePose(EMOTE_MOVES["👋"], age, 2),
           s * 1.5,
           s,
           s,
@@ -7051,22 +7055,38 @@ export function openPlaza(options) {
           b.face,
         );
         const a = g.getImageData(0, 0, w, h).data,
-          r = g.getImageData(w, 0, w, h).data;
+          r = g.getImageData(w, 0, w, h).data,
+          B = 2 * k;
         let painted = 0,
           off = 0;
-        for (let i = 0; i < a.length; i += 4) {
-          if (a[i + 3] > 40 || r[i + 3] > 40) painted++;
-          if (
-            Math.abs(a[i + 3] - r[i + 3]) > tol ||
-            (a[i + 3] > 200 &&
-              r[i + 3] > 200 &&
-              Math.abs(a[i] - r[i]) +
-                Math.abs(a[i + 1] - r[i + 1]) +
-                Math.abs(a[i + 2] - r[i + 2]) >
-                tol * 1.5)
-          )
-            off++;
-        }
+        for (let by = 0; by + B <= h; by += B)
+          for (let bx = 0; bx + B <= w; bx += B) {
+            // Each block's mean alpha and premultiplied colour.
+            const m = [0, 0, 0, 0, 0, 0, 0, 0];
+            for (let y = by; y < by + B; y++)
+              for (let x = bx; x < bx + B; x++) {
+                const i = (y * w + x) * 4;
+                for (const [j, d] of [a, r].entries()) {
+                  const al = d[i + 3] / 255;
+                  m[j * 4] += d[i] * al;
+                  m[j * 4 + 1] += d[i + 1] * al;
+                  m[j * 4 + 2] += d[i + 2] * al;
+                  m[j * 4 + 3] += d[i + 3];
+                }
+              }
+            const n = B * B;
+            if (m[3] / n < 20 && m[7] / n < 20) continue;
+            painted++;
+            if (
+              Math.abs(m[3] - m[7]) / n > 48 ||
+              (Math.abs(m[0] - m[4]) +
+                Math.abs(m[1] - m[5]) +
+                Math.abs(m[2] - m[6])) /
+                n >
+                72
+            )
+              off++;
+          }
         return { url: c.toDataURL(), off, painted };
       },
       /**

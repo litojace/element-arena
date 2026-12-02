@@ -14,6 +14,9 @@ import {
 // a squash of its picture. The rig at rest must be the sprite; each emote
 // is snapped mid-move as a strip of frames.
 const PHONE = { width: 844, height: 390 };
+/** At rest, at most this share of the painted blocks may differ (see
+ *  rigVsSprite: outlines' anti-aliasing; a misplaced part moves many). */
+const REST_LIMIT = 0.04;
 
 /** Attach a picture to the report (and save it under VISUAL_SHOTS). */
 async function keep(info: TestInfo, name: string, body: Buffer) {
@@ -94,7 +97,7 @@ test("emotes move the fighter's limbs, and the rig at rest is the sprite", async
     "rig-vs-sprite",
     Buffer.from(cmp!.url.split(",")[1], "base64"),
   );
-  expect(cmp!.off / cmp!.painted).toBeLessThan(0.08);
+  expect(cmp!.off / cmp!.painted).toBeLessThan(REST_LIMIT);
 
   // Each emote plays on the rig (not the sprite) while it lasts.
   for (const e of PLAZA_EMOTES) {
@@ -249,7 +252,8 @@ test("every champion: the rig at rest is its sprite, and each move's frames", as
   test.setTimeout(300_000);
   await page.setViewportSize(PHONE);
   const errors = await openPlaza(page);
-  const off: Record<string, number> = {};
+  const off: Record<string, number> = {},
+    moved: Record<string, number> = {};
   for (const id of CHAMPIONS) {
     let cmp: { url: string; off: number; painted: number } | null = null;
     await expect
@@ -263,6 +267,12 @@ test("every champion: the rig at rest is its sprite, and each move's frames", as
       )
       .toBe(true);
     off[id] = cmp!.off / cmp!.painted;
+    // The check sees a pose: the same fighter mid-wave differs plainly.
+    const posed = await page.evaluate(
+      (id) => (window as any).__plaza.rigVsSprite(id, 3, 0.6),
+      id,
+    );
+    moved[id] = posed.off / posed.painted;
     await keep(
       info,
       `rest-${id}`,
@@ -284,8 +294,16 @@ test("every champion: the rig at rest is its sprite, and each move's frames", as
         );
     }
   }
-  for (const [id, share] of Object.entries(off))
-    expect(share, `${id}: rig at rest vs sprite`).toBeLessThan(0.08);
+  if (process.env.EMOTE_COST_MEASURE)
+    console.log(
+      CHAMPIONS.map(
+        (id) => `${id} rest ${off[id].toFixed(3)} wave ${moved[id].toFixed(3)}`,
+      ).join("\n"),
+    );
+  for (const id of CHAMPIONS) {
+    expect(off[id], `${id}: rig at rest vs sprite`).toBeLessThan(REST_LIMIT);
+    expect(moved[id], `${id}: a wave differs`).toBeGreaterThan(REST_LIMIT * 2);
+  }
   expect(errors).toEqual([]);
 });
 
