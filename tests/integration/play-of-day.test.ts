@@ -4,7 +4,8 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import { playOfDaySchema } from "../../packages/shared/src/play-of-day";
 
 // The Plaza's play of the day (migration 20261202160000): the most KOs in a
-// confirmed match against people over the last 24 hours.
+// confirmed match against people over the last 24 hours, or with none that
+// day, over the last 7 (the play of the week).
 let db: PGlite;
 const ids = Array.from(
   { length: 3 },
@@ -91,7 +92,13 @@ it("picks the most KOs, then the most damage, in the last day", async () => {
     { mode: "teams" },
   );
   const p = await best();
-  expect(p).toMatchObject({ name: "Cy", kos: 5, dealt: 1500, mode: "teams" });
+  expect(p).toMatchObject({
+    name: "Cy",
+    kos: 5,
+    dealt: 1500,
+    mode: "teams",
+    span: "day",
+  });
   expect(playOfDaySchema.safeParse(p).success).toBe(true);
 });
 
@@ -116,7 +123,40 @@ it("leaves out matches with bots, older ones and suspended players", async () =>
     "update public.arena_profiles set suspended = true where id=$1",
     [bo],
   );
-  expect(await best()).toMatchObject({ name: "Ana", kos: 2 });
+  // A 2-KO match today beats yesterday's 8.
+  expect(await best()).toMatchObject({ name: "Ana", kos: 2, span: "day" });
+});
+
+it("falls back to the week's best when no one scored a KO today", async () => {
+  await match(
+    [
+      { id: ana, kos: 2 },
+      { id: bo, kos: 0 },
+    ],
+    { ago: "2 days" },
+  );
+  await match(
+    [
+      { id: cy, kos: 4 },
+      { id: ana, kos: 0 },
+    ],
+    { ago: "6 days" },
+  );
+  await match(
+    [
+      { id: bo, kos: 9 },
+      { id: ana, kos: 0 },
+    ],
+    { ago: "8 days" },
+  );
+  // A match today with no KO doesn't make it the play of the day.
+  await match([
+    { id: ana, kos: 0 },
+    { id: bo, kos: 0 },
+  ]);
+  const p = await best();
+  expect(p).toMatchObject({ name: "Cy", kos: 4, span: "week" });
+  expect(playOfDaySchema.safeParse(p).success).toBe(true);
 });
 
 it("is the game server's to ask, not a player's", async () => {
