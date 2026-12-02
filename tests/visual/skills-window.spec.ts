@@ -43,7 +43,7 @@ async function openSkills(page: Page) {
  * reported to the owner, not part of the skills (roster.spec.ts measures
  * its sizes).
  */
-async function problems(page: Page, size: (typeof SIZES)[number]) {
+async function sharedRules(page: Page, size: (typeof SIZES)[number]) {
   return (
     await layoutProblems(page, { inset: size.inset, phone: size.phone })
   ).filter(
@@ -96,7 +96,7 @@ async function checkWindow(page: Page, size: (typeof SIZES)[number]) {
     return out;
   });
   expect(problems).toEqual([]);
-  expect(await problems(page, size)).toEqual([]);
+  expect(await sharedRules(page, size)).toEqual([]);
 }
 
 for (const size of SIZES)
@@ -116,7 +116,7 @@ for (const size of SIZES)
       await expect(page.locator(".roster-skill-big")).toHaveCount(0);
       for (const row of await page.locator(".roster-skill").all())
         expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      expect(await problems(page, size)).toEqual([]);
+      expect(await sharedRules(page, size)).toEqual([]);
       await snap(page, info, `skills-list-${size.name}`);
 
       // Lightning Rod (a zone with a reach): the window, its reach playing.
