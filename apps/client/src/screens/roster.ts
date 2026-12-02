@@ -17,8 +17,9 @@ import {
   type RosterView,
 } from "./roster-view";
 import { watchPictures } from "../skin-thumbnails";
-import "./roster.css";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
+import { skillPreview, type SkillSlot } from "../skills-window";
+import "./roster.css";
 
 /**
  * The roster's behaviour (UI remodel step 3). Markup comes from
@@ -151,6 +152,8 @@ export function openRoster(
   /** A look's large preview, while it is open. */
   let lookPreview: ItemPreviewHandle | undefined;
   let preview: ShopPreviewHandle | undefined;
+  /** A skill shown large (its window), while it is open. */
+  let skillWindow: ItemPreviewHandle | undefined;
   let importing = false;
   let host: Element | null = null;
   /** The fighter last reported to hooks.browse. */
@@ -271,20 +274,29 @@ export function openRoster(
     } else if (d.rosterDetails) {
       view.mode = "detail";
       view.focus = d.rosterDetails as CharacterId;
-      view.skill = 0;
       scroll = true;
     } else if (d.rosterBack !== undefined) {
       view.mode = "grid";
       scroll = true;
     } else if (d.rosterStep) {
       view.focus = stepFighter(view, data(), Number(d.rosterStep));
-      view.skill = 0;
     } else if (d.uiRtab) {
       view.tab = d.uiRtab as RosterTab;
       scroll = true;
-    } else if (d.rosterSkill)
-      view.skill = d.rosterSkill === "basic" ? "basic" : Number(d.rosterSkill);
-    else if (d.rosterSelect) return select(d.rosterSelect as CharacterId);
+    } else if (d.rosterSkill) {
+      // The skill large, in the window rewards open in (skills-window.ts).
+      skillWindow?.close();
+      skillWindow = openItemPreview(
+        skillPreview(
+          view.focus,
+          d.rosterSkill === "basic"
+            ? "basic"
+            : (Number(d.rosterSkill) as SkillSlot),
+          data().keys,
+        ),
+      );
+      return;
+    } else if (d.rosterSelect) return select(d.rosterSelect as CharacterId);
     else if (d.rosterReady) return hooks.ready?.(d.rosterReady as CharacterId);
     else if (d.rosterLeave !== undefined) return hooks.leave?.();
     else if (d.rosterTry) {
@@ -336,7 +348,6 @@ export function openRoster(
     ) {
       event.preventDefault();
       view.focus = stepFighter(view, data(), event.key === "]" ? 1 : -1);
-      view.skill = 0;
       render();
       return;
     }
@@ -367,9 +378,8 @@ export function openRoster(
     if (!next) return;
     event.preventDefault();
     next.focus();
-    // Tabs, cards and skills follow focus.
-    if (next.matches('[role="tab"], [data-roster-card], [data-roster-skill]'))
-      next.click();
+    // Tabs and cards follow focus (a skill opens its window on Enter).
+    if (next.matches('[role="tab"], [data-roster-card]')) next.click();
   };
   // Enter on a picked card opens its detail (a second click does too).
   const onKeyCard = (event: KeyboardEvent) => {
@@ -379,7 +389,6 @@ export function openRoster(
     if (view.focus !== c) return;
     event.preventDefault();
     view.mode = "detail";
-    view.skill = 0;
     render(true);
   };
 
@@ -428,6 +437,9 @@ export function openRoster(
         root().removeEventListener(type, fn as EventListener);
       preview?.();
       preview = undefined;
+      // A skill's window goes with the screen (a room's battle starting).
+      skillWindow?.close();
+      skillWindow = undefined;
       hooks.onClose?.();
     },
     // Once it has left, the hub's grid is kept for the next open. Not a

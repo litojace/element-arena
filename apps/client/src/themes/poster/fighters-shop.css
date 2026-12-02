@@ -21,8 +21,27 @@
   border-radius: 0;
   background: var(--ink-3);
 }
-:root[data-ui="poster"] :is(.roster-skill-icon, .roster-skill-art) .skill-icon {
+:root[data-ui="poster"] .roster-skill-icon .skill-icon {
   box-shadow: none;
+}
+/* A skill row opens the skill large (skills-window.ts, owner 2 Dec 2026): it
+   reads as a button, a chevron at its end, a lighter row under a finger. */
+:root[data-ui="poster"] .roster-skill {
+  cursor: pointer;
+}
+:root[data-ui="poster"] .roster-skill:is(:hover, :focus-visible) {
+  border-color: var(--paper);
+}
+:root[data-ui="poster"] .roster-skill:active {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .roster-skill-more {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  color: var(--ui-dim);
+  font-size: calc(22px * var(--text-scale, 1));
+  line-height: 1;
 }
 
 /* Today's deal: flat ink inside its cream frame, not a sheen from the

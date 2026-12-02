@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { openHub, snap, hubMenu } from "./helpers";
 
-// The illustrated skill icons sit inside their rows and the large skill card
-// at every size (they once spilled out of the shorter phone tiles). The
-// roster's fighter detail, UI remodel step 3.
+// The illustrated skill icons sit inside their rows at every size (they once
+// spilled out of the shorter phone tiles). The roster's fighter detail, UI
+// remodel step 3; a skill shown large is skills-window.spec.ts.
 for (const size of [
   { width: 1440, height: 900 },
   { width: 844, height: 390 },
@@ -35,13 +35,11 @@ for (const size of [
           a.top >= b.top - 0.5 &&
           a.bottom <= b.bottom + 0.5;
         for (const art of document.querySelectorAll<SVGElement>(
-          ".roster-skill .skill-art, .roster-skill-art .skill-art",
+          ".roster-skill .skill-art",
         )) {
           const box = art.getBoundingClientRect();
           if (!box.width) continue;
-          const holder = art
-            .closest(".roster-skill, .roster-skill-art")!
-            .getBoundingClientRect();
+          const holder = art.closest(".roster-skill")!.getBoundingClientRect();
           if (!inside(box, holder))
             out.push(
               `${art.dataset.skillArt}: ${Math.round(box.height)} in ${Math.round(holder.height)}`,
