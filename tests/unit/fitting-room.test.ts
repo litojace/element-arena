@@ -41,6 +41,8 @@ const economy = (extra: Partial<Economy> = {}): Economy => ({
     deal: "voltkit-snowcap",
   },
   trialWins: { voltkit: 30, lumoth: 4 },
+  // Void Shards (MYTHIC_SHARDS): what unlocks a Mythical now.
+  shards: { voltkit: 300, lumoth: 40 },
   awakening: {},
   looks: {},
   missions: [
@@ -188,10 +190,11 @@ describe("prices and the purchase confirmation", () => {
 });
 
 describe("Mythic Trials and awakening", () => {
-  it("locks a Mythical behind its trial, with Play as instead of Buy", () => {
+  it("locks a Mythical behind its Void Shards, with Play as instead of Unlock", () => {
     const view = shop({ selected: "lumoth-starweaver" });
     const parts = fittingRoomParts(view, data(economy({ balance: 0 })));
-    expect(parts.body).toContain("Trial 4/30 wins");
+    expect(parts.body).toContain("40/300");
+    expect(parts.foot).toContain("40/300 Void Shards as Lumoth");
     expect(parts.foot).toContain('data-fit-play-as="lumoth"');
     expect(parts.foot).not.toContain("data-fit-buy");
     expect(parts.foot).not.toContain("data-fit-missions");
@@ -215,7 +218,7 @@ describe("Mythic Trials and awakening", () => {
     expect(parts.foot).toContain('data-fit-buy="auralynx-celestial-sage"');
     expect(parts.stage).toContain("All stages unlocked for testing.");
     expect(parts.stage).not.toContain('data-locked="true"');
-    expect(parts.body).not.toContain("Trial 0/30");
+    expect(parts.body).not.toContain("0/300");
     // Unlimited coins alone don't skip the trial.
     expect(
       purchase(
@@ -291,7 +294,7 @@ describe("fixes from review", () => {
     // The stage already worn is no change.
     expect(pendingChanges({ ...view, stage: 3 }, data(worn))).toEqual([]);
   });
-  it("shows a trial, not a price, if today's deal is a locked Mythical", () => {
+  it("shows its shards, not a price, if today's deal is a locked Mythical", () => {
     const e = economy({
       picks: {
         day: "2026-10-17",
@@ -301,7 +304,7 @@ describe("fixes from review", () => {
     });
     const body = fittingRoomParts(shop(), data(e)).body;
     expect(body).toMatch(
-      /fit-deal-price"><span class="ui-tile-foot is-trial">Trial 4\/30 wins/,
+      /fit-deal-price"><span class="ui-tile-foot is-trial"><span class="ui-price is-shards">.*?40\/300/,
     );
   });
 });

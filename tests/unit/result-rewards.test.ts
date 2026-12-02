@@ -247,12 +247,17 @@ describe("the tiles", () => {
     const early = masteryTile({ fighter: "Voltkit", matches: 2 });
     expect(early.value).toContain("Voltkit");
     expect(early.value).toContain("2 of 5");
-    expect(early.note).toBe("Bronze at 5 matches");
+    // What the next tier pays (MASTERY_REWARDS).
+    expect(early.note).toBe("Bronze at 5: 50 coins");
     expect(style(early.bar!, "from")).toBeCloseTo(1 / 5, 2);
     expect(style(early.bar!, "to")).toBeCloseTo(2 / 5, 2);
     const bronze = masteryTile({ fighter: "Voltkit", matches: 5 });
     expect(bronze.burst).toBe("Bronze");
-    expect(bronze.note).toBe("Silver at 15 matches");
+    // The tier just reached says what it paid.
+    expect(bronze.note).toBe("Bronze reward: 50 coins");
+    expect(masteryTile({ fighter: "Voltkit", matches: 6 }).note).toBe(
+      "Silver at 15: 100 coins",
+    );
     expect(
       masteryTile({ fighter: "Voltkit", matches: 6 }).burst,
     ).toBeUndefined();

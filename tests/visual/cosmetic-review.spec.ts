@@ -185,14 +185,15 @@ for (const size of [
       if (await cindrake.count()) await cindrake.click();
       await page.click(".fit-room [data-ui-item=cindrake-sunforged]");
       await expect(stage).not.toHaveAttribute("aria-busy", "true");
-      // Short of coins: Earn coins beside a disabled Buy, in the action bar.
-      await expect(page.locator("[data-fit-missions]")).toBeVisible();
-      await expect(
-        page.locator("[data-fit-buy=cindrake-sunforged]"),
-      ).toBeDisabled();
+      // A Mythical costs Void Shards, not coins (MYTHIC_SHARDS): a tester
+      // unlocks it free, so Unlock is in the action bar and no Earn coins.
+      const unlock = page.locator("[data-fit-buy=cindrake-sunforged]");
+      await expect(unlock).toBeEnabled();
+      await expect(unlock).toContainText("Unlock");
+      await expect(page.locator("[data-fit-missions]")).toHaveCount(0);
       expect(
         inside(
-          await box(page, "[data-fit-missions]"),
+          await box(page, "[data-fit-buy=cindrake-sunforged]"),
           await box(page, ".ui-panel-foot"),
         ),
       ).toBe(true);

@@ -474,6 +474,25 @@ export const MASTERY_TIERS = [
   { name: "Gold", matches: 30, color: "#ffd166" },
   { name: "Crystal", matches: 60, color: "#9ff3ff" },
 ] as const;
+/**
+ * What each mastery tier pays, once per fighter, as it is reached (owner,
+ * 1 Dec 2026; migration 20261202093000_mastery_rewards.sql, which keeps the
+ * same numbers: tests/integration/mastery-rewards.test.ts). Shards are that
+ * fighter's Void Shards; Crystal adds the title "<Fighter> Master".
+ */
+export const MASTERY_REWARDS: Record<
+  (typeof MASTERY_TIERS)[number]["name"],
+  { coins: number; shards: number; title: boolean }
+> = {
+  Bronze: { coins: 50, shards: 0, title: false },
+  Silver: { coins: 100, shards: 10, title: false },
+  Gold: { coins: 150, shards: 20, title: false },
+  Crystal: { coins: 250, shards: 30, title: true },
+};
+/** "100 coins" for a tier (the shards and title are in the docs and Shop). */
+export const masteryRewardText = (
+  name: (typeof MASTERY_TIERS)[number]["name"],
+) => `${MASTERY_REWARDS[name].coins} coins`;
 export function masteryTier(matches: number) {
   let tier: (typeof MASTERY_TIERS)[number] | null = null;
   for (const t of MASTERY_TIERS) if (matches >= t.matches) tier = t;

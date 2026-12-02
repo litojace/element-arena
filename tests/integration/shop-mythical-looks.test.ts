@@ -51,9 +51,9 @@ it("sells every Mythical Look piece on its own, at its own price", async () => {
   }
 });
 
-it("still keeps a Void Knight skin behind its champion's Mythic Trial", async () => {
+it("still keeps a Void Knight skin behind its champion's Void Shards", async () => {
   const knight = CHAMPION_SKINS.find((s) => s.rarity === "mythical")!;
   await expect(
     db.query("select public.arena_buy_item($1)", [knight.id]),
-  ).rejects.toThrow("Mythic Trial");
+  ).rejects.toThrow("Void Shards");
 });

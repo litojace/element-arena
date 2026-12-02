@@ -20,6 +20,8 @@ import {
   LOOK_ITEMS,
   LOOK_ITEM_BY_ID,
   MISSION_COINS,
+  BOUNTY,
+  MYTHIC_SHARDS,
   MYTHIC_TRIAL_WINS,
   RARITY_NAMES,
   SHOP_BUNDLES,
@@ -61,6 +63,8 @@ import { fighterAvatar, fighterPortrait, scopeIds } from "../fighter-art";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { colourPreview, hasColourPalette } from "../colour-preview";
 import { previewViewBox } from "../shop-preview-layout";
+import { GOLDEN_HOUR } from "../../../../packages/shared/src/golden-hour";
+import { MASTERY_REWARDS } from "../../../../packages/shared/src/accounts";
 import { stageLight } from "../stage-light";
 import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
@@ -79,6 +83,7 @@ import {
   iconButton,
   itemTile,
   price,
+  shardPrice,
   rarityTag,
   segmented,
   tabs,
@@ -421,20 +426,33 @@ export function dropUnownedTryOns(view: FitView, d: FitData) {
 const n = (v: number) => v.toLocaleString("en-US");
 export const isMythic = (id: string) =>
   CHAMPION_SKIN_BY_ID[id]?.rarity === "mythical";
-/** Mythic Trial wins with a fighter so far. */
-export const trialWins = (e: Economy, c: CharacterId) =>
-  Math.min(MYTHIC_TRIAL_WINS, e.trialWins[c] ?? 0);
-/** A Mythical you can't buy yet (testers skip the trial). */
-export function trialLocked(id: string, e: Economy) {
+/**
+ * A fighter's Void Shards so far (MYTHIC_SHARDS; migration 20261202090000).
+ * A database from before them sends trial wins only: shown as shards the
+ * way the migration turns them (10 a win).
+ */
+export const shardsOf = (e: Economy, c: CharacterId) =>
+  Math.min(
+    MYTHIC_SHARDS.need,
+    e.shards
+      ? (e.shards[c] ?? 0)
+      : Math.min(MYTHIC_TRIAL_WINS, e.trialWins[c] ?? 0) *
+          MYTHIC_SHARDS.trialWin,
+  );
+/** A Mythical you can't unlock yet (testers unlock any). */
+export function shardLocked(id: string, e: Economy) {
   const skin = CHAMPION_SKIN_BY_ID[id];
   return (
     !!skin &&
     skin.rarity === "mythical" &&
     !e.mythicTesting &&
     !e.owned.includes(id) &&
-    trialWins(e, skin.champion) < MYTHIC_TRIAL_WINS
+    shardsOf(e, skin.champion) < MYTHIC_SHARDS.need
   );
 }
+/** "Void Shards 120/300" for a fighter. */
+const shardsSoFar = (e: Economy, c: CharacterId) =>
+  shardPrice(shardsOf(e, c), MYTHIC_SHARDS.need);
 /**
  * The numbers a purchase confirmation shows. A preview only: the server
  * sets the price and checks the balance when the purchase is sent.
@@ -442,6 +460,19 @@ export function trialLocked(id: string, e: Economy) {
 export function purchase(id: string, e: Economy) {
   const cost = shopPrice(id, e.owned, e.picks.deal);
   if (cost === null) return null;
+  // A Mythical costs its fighter's Void Shards, not coins.
+  const skin = CHAMPION_SKIN_BY_ID[id];
+  if (skin?.rarity === "mythical")
+    return {
+      price: 0,
+      was: undefined,
+      balance: e.balance,
+      after: e.balance,
+      unlimited: !!e.mythicTesting,
+      short: 0,
+      locked: shardLocked(id, e),
+      shards: { need: MYTHIC_SHARDS.need, have: shardsOf(e, skin.champion) },
+    };
   const set = BUNDLE_BY_ID[id];
   const full = set
     ? set.items
@@ -458,7 +489,8 @@ export function purchase(id: string, e: Economy) {
     unlimited,
     /** Coins still needed (0 when you can pay). */
     short: unlimited ? 0 : Math.max(0, cost - e.balance),
-    locked: trialLocked(id, e),
+    locked: shardLocked(id, e),
+    shards: undefined as { need: number; have: number } | undefined,
   };
 }
 /** Coins the unfinished missions still pay today. */
@@ -717,13 +749,17 @@ function shopTile(id: string, view: FitView, d: FitData) {
   if (owns(id, d)) {
     foot = worn ? `${menuIcon("check")}Equipped` : "Owned";
     footKind = "ok";
-  } else if (trialLocked(id, e)) {
-    foot = `Trial ${trialWins(e, skin!.champion)}/${MYTHIC_TRIAL_WINS} wins`;
+  } else if (shardLocked(id, e)) {
+    foot = shardsSoFar(e, skin!.champion);
     footKind = "trial";
   } else {
     // Known but with no price (a reward, never sold): say so, don't throw.
     const p = purchase(id, e);
-    foot = p ? price(p.price, p.was) : "Not for sale";
+    foot = p
+      ? p.shards
+        ? shardPrice(p.shards.need)
+        : price(p.price, p.was)
+      : "Not for sale";
     if (!p) footKind = "dim";
   }
   return itemTile({
@@ -887,8 +923,10 @@ function todayBody(view: FitView, d: FitData) {
     const p = dealPrice;
     const item = dealItem;
     const cost = p.locked
-      ? `<span class="ui-tile-foot is-trial">Trial ${trialWins(e, CHAMPION_SKIN_BY_ID[deal].champion)}/${MYTHIC_TRIAL_WINS} wins</span>`
-      : price(p.price, p.was);
+      ? `<span class="ui-tile-foot is-trial">${shardsSoFar(e, CHAMPION_SKIN_BY_ID[deal].champion)}</span>`
+      : p.shards
+        ? shardPrice(p.shards.need)
+        : price(p.price, p.was);
     const skin = CHAMPION_SKIN_BY_ID[deal];
     featured = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag("20% off today", "sale")}<span class="fit-deal-timer">${timer(`Ends in ${countdown}`)}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? `${CHARACTERS[skin.champion].name} skin` : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
   }
@@ -1114,8 +1152,8 @@ function mythicBody(view: FitView, d: FitData) {
     (s) => s.rarity === "mythical" && ownershipMatch(s.id, view, d),
   );
   const intro = e.mythicTesting
-    ? '<p class="ui-note">Testing: Mythic Trials and Awakening stages are open.</p>'
-    : `<p class="ui-note">Each fighter's Mythical opens after ${MYTHIC_TRIAL_WINS} wins against players or raid clears with that fighter. Wear it to awaken it: Stage II at ${AWAKENING.stage2Wins} wins, Stage III at ${AWAKENING.stage3Wins} wins and a raid clear.</p>`;
+    ? '<p class="ui-note">Testing: every Mythical and Awakening stage is open.</p>'
+    : shardsIntro(e);
   return `${intro}${collectionReward("void", view, d)}${filters(view, skins.length, false, "Mythical")}${
     skins.length
       ? grid(skins.map((s) => mythicTile(s.id, view, d)).join(""))
@@ -1140,11 +1178,16 @@ function mythicPick(view: FitView, d: FitData) {
         badge: '<i class="fit-fighter-mark is-owned" aria-hidden="true"></i>',
         say: "Mythical owned",
       };
-    const wins = trialWins(e, c);
-    return wins > 0 && trialLocked(m.id, e)
+    const have = shardsOf(e, c);
+    if (have >= MYTHIC_SHARDS.need && !e.mythicTesting)
+      return {
+        badge: '<i class="fit-fighter-mark is-ready" aria-hidden="true"></i>',
+        say: "Mythical ready to unlock",
+      };
+    return have > 0 && shardLocked(m.id, e)
       ? {
           badge: '<i class="fit-fighter-mark is-trial" aria-hidden="true"></i>',
-          say: `Mythic Trial ${wins} of ${MYTHIC_TRIAL_WINS} wins`,
+          say: `Void Shards ${have} of ${MYTHIC_SHARDS.need}`,
         }
       : null;
   });
@@ -1152,11 +1195,9 @@ function mythicPick(view: FitView, d: FitData) {
     (s) => s.rarity === "mythical" && e.owned.includes(s.id),
   ).length;
   const all = CHAMPION_SKINS.filter((s) => s.rarity === "mythical").length;
-  const intro = `<p class="ui-note">${
-    e.mythicTesting
-      ? "Testing: Mythic Trials and Awakening stages are open."
-      : `One Mythical per fighter · ${have}/${all} yours. Pick a fighter.`
-  }</p>`;
+  const intro = e.mythicTesting
+    ? '<p class="ui-note">Testing: every Mythical and Awakening stage is open.</p>'
+    : shardsIntro(e, `${have}/${all} yours`);
   const m = mythicOf(view.champion);
   if (!m)
     return `${intro}${row}${emptyState(
@@ -1172,11 +1213,12 @@ function mythicStages(id: string, e: Economy) {
   const a = e.awakening[id];
   const wins = a?.wins ?? 0;
   const reached = owned ? reachedStage(id, e) : 0;
-  const open = trialLocked(id, e)
-    ? `Mythic Trial: ${trialWins(e, champ)}/${MYTHIC_TRIAL_WINS} wins with ${esc(CHARACTERS[champ].name)}`
+  const shards = shardsOf(e, champ);
+  const open = shardLocked(id, e)
+    ? `${shards}/${MYTHIC_SHARDS.need} Void Shards with ${esc(CHARACTERS[champ].name)}`
     : owned
       ? "Yours"
-      : "Open to buy";
+      : "Ready to unlock";
   const steps: [number, string][] = [
     [1, open],
     [2, `${AWAKENING.stage2Wins} wins wearing it`],
@@ -1194,7 +1236,66 @@ function mythicStages(id: string, e: Economy) {
         }) +
         `<small class="ui-note">${wins}/${AWAKENING.stage3Wins} wins${a?.peril3 ? " · raid cleared" : ""}</small>`
       : ""
+  }${
+    shardLocked(id, e)
+      ? bar(shards, MYTHIC_SHARDS.need, {
+          label: `Void Shards: ${shards} of ${MYTHIC_SHARDS.need}`,
+        })
+      : ""
   }</div>`;
+}
+/**
+ * Mythic Hall's one line (owner, 1 Dec: the paragraph was too much to
+ * read): what unlocks a Mythical, and How to earn, which opens the details
+ * (shardsGuide, in a dialog: fitting-room.ts).
+ */
+function shardsIntro(e: Economy, owned?: string) {
+  const mine = CHAMPION_SKINS.filter(
+    (s) => s.rarity === "mythical" && e.owned.includes(s.id),
+  ).length;
+  const all = CHAMPION_SKINS.filter((s) => s.rarity === "mythical").length;
+  return `<div class="fit-shards-intro"><p class="ui-note">${shardPrice(MYTHIC_SHARDS.need)} of a fighter's Void Shards unlock its Mythical · ${esc(owned ?? `${mine}/${all} yours`)}</p>${button("How to earn", { icon: "help", size: "s", attrs: { "data-fit-shards-help": true } })}</div>`;
+}
+/**
+ * How a fighter collects Void Shards (MYTHIC_SHARDS, GOLDEN_HOUR, BOUNTY,
+ * MASTERY_REWARDS) and today's caps: the lines of the How to earn dialog.
+ */
+export function shardsGuide(e: Economy) {
+  const [a, , c] = MYTHIC_SHARDS.raid;
+  const t = e.shardsToday;
+  return {
+    lines: [
+      [
+        "Raid clear (by the boss's stars)",
+        `${a}–${c}, +${MYTHIC_SHARDS.party} in a party`,
+      ],
+      ["Raid lost after a minute", `${MYTHIC_SHARDS.raidTry}`],
+      [
+        "New Spire floor",
+        `${MYTHIC_SHARDS.spireFloor}, a boss floor ${MYTHIC_SHARDS.spireBoss}`,
+      ],
+      [
+        "Match against players",
+        `${MYTHIC_SHARDS.pvpWin} a win, ${MYTHIC_SHARDS.pvpLoss} a loss`,
+      ],
+      [
+        "Golden Hour (Fri–Sun, 6–9 PM PT)",
+        `Matches pay ${GOLDEN_HOUR.shards}×`,
+      ],
+      ["Ending a streak's bounty", `Up to ${BOUNTY.shardsMax}`],
+      [
+        "Mastery Silver, Gold, Crystal",
+        `${MASTERY_REWARDS.Silver.shards}, ${MASTERY_REWARDS.Gold.shards}, ${MASTERY_REWARDS.Crystal.shards}`,
+      ],
+    ] as [string, string][],
+    total: [
+      "Today",
+      t
+        ? `Raids ${t.raid}/${MYTHIC_SHARDS.raidPerDay} · matches ${t.pvp}/${MYTHIC_SHARDS.pvpPerDay}`
+        : `Raids up to ${MYTHIC_SHARDS.raidPerDay} · matches up to ${MYTHIC_SHARDS.pvpPerDay}`,
+    ] as [string, string],
+    note: `Shards belong to the fighter you play. Wear its Mythical to awaken it: Stage II at ${AWAKENING.stage2Wins} wins, Stage III at ${AWAKENING.stage3Wins} wins and a raid clear.`,
+  };
 }
 function mythicTile(id: string, view: FitView, d: FitData) {
   const e = d.economy!;
@@ -1397,7 +1498,7 @@ function shopFoot(view: FitView, d: FitData) {
   if (p.locked) {
     const c = CHAMPION_SKIN_BY_ID[id].champion;
     return actionBar(
-      `${art}${footText(name, `Mythic Trial: ${trialWins(e, c)}/${MYTHIC_TRIAL_WINS} wins as ${esc(CHARACTERS[c].name)}`, top)}${status}`,
+      `${art}${footText(name, `${shardsOf(e, c)}/${MYTHIC_SHARDS.need} Void Shards as ${esc(CHARACTERS[c].name)} · raids give the most`, top)}${status}`,
       actions(
         button(`Play as ${CHARACTERS[c].name}`, {
           icon: "enter",
@@ -1407,20 +1508,24 @@ function shopFoot(view: FitView, d: FitData) {
     );
   }
   const was = p.was ? `<s>${n(p.was)}</s> → ${n(p.price)} today · ` : "";
-  const note = p.unlimited
-    ? "Testing: purchases don't spend coins"
-    : p.short
-      ? `You need ${n(p.short)} more coins`
-      : `${was}Try-ons are free`;
+  const note = p.shards
+    ? p.unlimited
+      ? "Testing: unlocking doesn't spend shards"
+      : `Unlock it with ${esc(CHARACTERS[CHAMPION_SKIN_BY_ID[id].champion].name)}'s Void Shards`
+    : p.unlimited
+      ? "Testing: purchases don't spend coins"
+      : p.short
+        ? `You need ${n(p.short)} more coins`
+        : `${was}Try-ons are free`;
   return actionBar(
     `${art}${footText(item.name, note, top)}${status}`,
     buyActions(id, p),
   );
 }
 function buyActions(id: string, p: NonNullable<ReturnType<typeof purchase>>) {
-  const buy = button("Buy", {
+  const buy = button(p.shards ? "Unlock" : "Buy", {
     kind: "primary",
-    after: price(p.price),
+    after: p.shards ? shardPrice(p.shards.need) : price(p.price),
     disabled: p.short > 0,
     attrs: {
       "data-fit-buy": id,

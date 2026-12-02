@@ -40,13 +40,13 @@ complete: catalog, art, frame, seed migration, tests, screenshots.
 Unchanged ladder, in coins. Median income is about 310–440 coins per day
 played (`docs/economy-review.md`), so a rarity is a number of days:
 
-| Rarity    | Skin  | About             | What the price buys (`tests/unit/skin-art.test.ts`)            |
-| --------- | ----- | ----------------- | -------------------------------------------------------------- |
-| Common    | 500   | 1–2 days          | A new palette                                                  |
-| Rare      | 1,500 | 4–5 days          | A costume or pattern, a dash trail; nothing drawn at rest      |
-| Epic      | 3,500 | 8–11 days         | A full costume with pieces that light up, skill colour, trail  |
-| Legendary | 5,500 | 13–18 days        | Its own signature effect, landing, victory, gold-edged costume |
-| Mythical  | 8,000 | 3 weeks + 30 wins | Void Knights only (three Awakening forms); no new ones here    |
+| Rarity    | Skin                                                             | About             | What the price buys (`tests/unit/skin-art.test.ts`)            |
+| --------- | ---------------------------------------------------------------- | ----------------- | -------------------------------------------------------------- |
+| Common    | 500                                                              | 1–2 days          | A new palette                                                  |
+| Rare      | 1,500                                                            | 4–5 days          | A costume or pattern, a dash trail; nothing drawn at rest      |
+| Epic      | 3,500                                                            | 8–11 days         | A full costume with pieces that light up, skill colour, trail  |
+| Legendary | 5,500                                                            | 13–18 days        | Its own signature effect, landing, victory, gold-edged costume |
+| Mythical  | 300 Void Shards (no coins, [mythic-shards.md](mythic-shards.md)) | ~10 days of raids | Void Knights only (three Awakening forms); no new ones here    |
 
 Look pieces keep `LOOK_SLOTS` × the set's tier (1, 1.6, 2.5); a set is 80% of
 what you don't own. No real-money price is set or changed here.
@@ -107,7 +107,7 @@ The three Look sets keep their portrait CSS (frame art, the small pictures of
 the other pieces) in the generated `collection-frames.css`
 (`scripts/frame-art.mjs`), not in `style.css`.
 
-Mythicals stay one per champion (the Void Knights): each has a Mythic Trial
+Mythicals stay one per champion (the Void Knights): each unlocks with its champion's Void Shards (it had a Mythic Trial before 2 Dec 2026)
 and three Awakening forms, and a second line would be a design decision of
 its own, not catalog growth.
 
@@ -147,7 +147,7 @@ collection's frame only for owning its champion skins, and Singles has none,
 so no frame comes free.
 
 A Mythical Look piece is a rarity by price, not a Mythical skin: the Mythic
-Trial (30 wins with the champion) is for Void Knight skins only
+Trial (30 wins with the champion; Void Shards since 2 Dec 2026) is for Void Knight skins only
 (`20261125193000_mythical_look_pieces.sql`; before it, Galaxy's and
 Borealis's Mythical pieces could not be bought on their own).
 

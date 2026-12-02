@@ -24,8 +24,57 @@ export const SKIN_PRICES: Record<Rarity, number> = {
   legendary: 5500,
   mythical: 8000,
 };
-/** Mythicals: wins with the champion before you can buy, and to awaken. */
+/** Mythicals: the old trial's wins with the champion (older apps still
+ * read them; migration 20261202090000 turned them into Void Shards). */
 export const MYTHIC_TRIAL_WINS = 30;
+/**
+ * Void Shards (owner, 1 Dec 2026; docs/mythic-shards.md): each champion
+ * collects them as you play it, mostly by fighting bosses and climbing the
+ * Spire, and `need` of them unlock its Mythical (no coins). Kept equal to
+ * the database's arena_mythic_shard_rule (tests/integration/mythic-shards.test.ts).
+ */
+export const MYTHIC_SHARDS = {
+  /** Shards that unlock a champion's Mythical; it stops collecting there. */
+  need: 300,
+  /** A raid clear by the boss's stars (1, 2, 3), and more in a party of 2+. */
+  raid: [6, 8, 10],
+  party: 2,
+  /** A raid without a clear that lasted a minute. */
+  raidTry: 2,
+  /** A match against people: a win, a loss. Bots give none. */
+  pvpWin: 3,
+  pvpLoss: 1,
+  /** A Spire floor the first time you clear it; a zone boss's floor. */
+  spireFloor: 2,
+  spireBoss: 8,
+  /** Most a Pacific day: from raids, from matches. */
+  raidPerDay: 50,
+  pvpPerDay: 15,
+  /** Each old trial win became this many shards. */
+  trialWin: 10,
+} as const;
+/**
+ * Win streaks against people and the bounty on them (owner, 1 Dec 2026):
+ * from `from` wins in a row, whoever beats you collects `coinsPerWin` coins
+ * a win of your streak (at most `coinsMax`, and `coinsPerDay` a day) and as
+ * many Void Shards (at most `shardsMax`). Kept equal to the database's
+ * arena_mythic_shard_rule (tests/integration/mythic-shards.test.ts).
+ */
+export const BOUNTY = {
+  from: 3,
+  coinsPerWin: 10,
+  coinsMax: 50,
+  shardsMax: 5,
+  coinsPerDay: 150,
+} as const;
+/** The bounty on a streak (0 below `from`). */
+export const bountyFor = (streak: number) =>
+  streak >= BOUNTY.from
+    ? {
+        coins: Math.min(BOUNTY.coinsMax, streak * BOUNTY.coinsPerWin),
+        shards: Math.min(BOUNTY.shardsMax, streak),
+      }
+    : { coins: 0, shards: 0 };
 export const AWAKENING = { stage2Wins: 25, stage3Wins: 75 } as const;
 
 /** Champion costumes, distinct from the universal Colors/effect bundles. */
@@ -2202,6 +2251,8 @@ export interface ActivityPlayer {
     feat: boolean;
     revives: number;
     phaseReached?: number;
+    /** The boss (a RaidBossId): its stars set a clear's Void Shards. */
+    boss?: string;
   };
 }
 export interface ActivityReceipt {
@@ -2231,8 +2282,18 @@ export interface Economy {
   owned: string[];
   /** Today's Picks: item ids; `deal` is the one at a discount. */
   picks: { day: string; items: string[]; deal: string | null };
-  /** Wins per champion that count for Mythic Trials. */
+  /** Wins per champion that counted for Mythic Trials (older apps). */
   trialWins: Partial<Record<CharacterId, number>>;
+  /** Void Shards per champion (MYTHIC_SHARDS), from migration 20261202090000. */
+  shards?: Partial<Record<CharacterId, number>>;
+  /** Shards collected today under each cap (raids, matches, Golden Hour). */
+  shardsToday?: { raid: number; pvp: number; golden?: number };
+  /** Golden Hour is on (golden-hour.ts): matches against people pay twice. */
+  goldenHour?: boolean;
+  /** Wins in a row against people, and your best (BOUNTY). */
+  pvpStreak?: { now: number; best: number };
+  /** Bounty coins collected today. */
+  bountyToday?: number;
   /** Awakening progress per owned Mythical. */
   awakening: Record<string, { wins: number; peril3: boolean; stage: number }>;
   /** Equipped champion skins. */

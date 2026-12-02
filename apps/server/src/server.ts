@@ -1754,6 +1754,8 @@ export function createArenaServer(
                   cleared: r.result === "victory",
                   daily: false,
                   peril: r.peril,
+                  // Its stars set a clear's Void Shards (MYTHIC_SHARDS).
+                  boss: r.boss,
                   flawless: r.downs === 0,
                   feat: arena.feat(),
                   revives: c?.revives ?? 0,

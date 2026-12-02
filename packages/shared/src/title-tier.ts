@@ -1,4 +1,5 @@
 import { RANK_TIERS } from "./accounts.js";
+import { CHARACTERS, FIGHTER_IDS } from "./index.js";
 import {
   COSMETIC_TIERS,
   tierRank,
@@ -49,7 +50,14 @@ export type TitleTier = CosmeticTier;
 
 /** Where a title comes from, for the table players and the owner read. */
 export type TitleSource =
-  "raid" | "spire" | "journey" | "rank" | "plaza" | "achievement" | "legacy";
+  | "raid"
+  | "spire"
+  | "journey"
+  | "rank"
+  | "plaza"
+  | "achievement"
+  | "mastery"
+  | "legacy";
 
 export interface TitleTierRow {
   name: string;
@@ -182,6 +190,14 @@ export const TITLE_TIER_ROWS: readonly TitleTierRow[] = [
     source: "plaza",
     goal: "Every fish in the Fish book",
   },
+  // Fighter mastery's Crystal titles (migration 20261202093000): time
+  // earns them, so Epic.
+  ...FIGHTER_IDS.map((id): TitleTierRow => ({
+    name: `${CHARACTERS[id].name} Master`,
+    tier: "epic",
+    source: "mastery",
+    goal: `Crystal mastery with ${CHARACTERS[id].name} (60 matches)`,
+  })),
   ...NAMED_TITLE_TIERS.map(([name, tier, source, goal]): TitleTierRow => ({
     name,
     tier,
