@@ -258,35 +258,23 @@
    cards, the Journey and the reward reveal (STILL_TILES in
    cosmetic-fx-preview.ts, keep the two lists in step) frames' ornaments
    rest in their still pose, the one reduced motion shows, and effect
-   canvases draw one chosen moment. What a player chooses plays for real:
-   the Shop and Wardrobe stage, the Raid Hub card they opened, the Journey
-   item they picked (LIVE_PICKS). */
+   canvases draw one chosen moment. What a player chooses plays for real,
+   large: the Shop and Wardrobe stage, and the preview window a Raid Hub or
+   Journey reward opens (item-preview.ts). */
 :is(.fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal)
-  .raid-cosmetic-preview:not(
-    :is(.rh-reward[aria-expanded="true"], .journey-room [aria-pressed="true"]) *
-  ),
+  .raid-cosmetic-preview,
 :is(.fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal)
-  .raid-cosmetic-preview:not(
-    :is(.rh-reward[aria-expanded="true"], .journey-room [aria-pressed="true"]) *
-  )::before,
+  .raid-cosmetic-preview::before,
 :is(.fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal)
-  .raid-cosmetic-preview:not(
-    :is(.rh-reward[aria-expanded="true"], .journey-room [aria-pressed="true"]) *
-  )::after,
+  .raid-cosmetic-preview::after,
 :is(.fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal)
-  .raid-cosmetic-preview:not(
-    :is(.rh-reward[aria-expanded="true"], .journey-room [aria-pressed="true"]) *
-  )
+  .raid-cosmetic-preview
   *,
 :is(.fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal)
-  .raid-cosmetic-preview:not(
-    :is(.rh-reward[aria-expanded="true"], .journey-room [aria-pressed="true"]) *
-  )
+  .raid-cosmetic-preview
   *::before,
 :is(.fit-room > .ui-split-main, .rh-reward, .journey-room, #reward-reveal)
-  .raid-cosmetic-preview:not(
-    :is(.rh-reward[aria-expanded="true"], .journey-room [aria-pressed="true"]) *
-  )
+  .raid-cosmetic-preview
   *::after {
   animation: none !important;
 }

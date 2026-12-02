@@ -1,0 +1,231 @@
+import { expect, test, type Page } from "@playwright/test";
+import { askReducedMotion, openLobby, settle, snap } from "./helpers";
+import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+
+// The large preview a tapped reward opens (item-preview.ts; owner, 2 Dec
+// 2026: "a bigger window to see the item, not the tiny preview cell"): from
+// the Journey, a Raid Hall reward and a Spire floor, at the review sizes.
+// It sits inside the safe areas, its words read whole, its close is 44 px,
+// it plays the item's effect (still with Reduce motion), and the ✕, a tap
+// outside and Escape close it, leaving the screen under it open.
+const SIZES: {
+  name: string;
+  width: number;
+  height: number;
+  phone: boolean;
+  inset?: Insets;
+}[] = [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  { name: "844x390", width: 844, height: 390, phone: true },
+  {
+    name: "852x393-island",
+    width: 852,
+    height: 393,
+    phone: true,
+    inset: ISLAND,
+  },
+  { name: "1280x720", width: 1280, height: 720, phone: false },
+];
+const PREVIEW = "[data-item-preview] .item-preview";
+const BIG = `${PREVIEW} .ip-art .raid-cosmetic-preview`;
+
+async function withRecords(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as any;
+    w.__raids = {
+      clears: 2,
+      highestPeril: 3,
+      bestSeconds: 200,
+      titles: [],
+      cosmetics: [],
+      earned: [],
+      bosses: {
+        grumblecrag: { clears: 2, highestPeril: 3, bestSeconds: 200, runs: 3 },
+      },
+    };
+    w.__spire = {
+      season: 0,
+      highestFloor: 3,
+      checkpoint: 1,
+      attempts: 2,
+      claimed: [1, 2, 3],
+      clears: { grumblecrag: 2 },
+    };
+  });
+}
+
+/** What the preview's effect canvases show now. */
+const ink = (page: Page) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    return [...(el?.querySelectorAll("canvas") ?? [])]
+      .map((c) => (c as HTMLCanvasElement).toDataURL())
+      .join("|");
+  }, BIG);
+
+/** The preview is in the safe area, reads whole, and has a 44 px close. */
+async function checkPreview(page: Page, size: (typeof SIZES)[number]) {
+  const preview = page.locator(PREVIEW);
+  await expect(preview).toBeVisible();
+  await settle(page);
+  const b = (await preview.boundingBox())!;
+  const inset = size.inset ?? { left: 0, right: 0, top: 0, bottom: 0 };
+  expect(b.x).toBeGreaterThanOrEqual(inset.left - 0.5);
+  expect(b.x + b.width).toBeLessThanOrEqual(size.width - inset.right + 0.5);
+  expect(b.y).toBeGreaterThanOrEqual(inset.top - 0.5);
+  expect(b.y + b.height).toBeLessThanOrEqual(size.height - inset.bottom + 0.5);
+  const close = (await page.locator("[data-ip-close]").boundingBox())!;
+  expect(close.width).toBeGreaterThanOrEqual(44);
+  expect(close.height).toBeGreaterThanOrEqual(44);
+  // Inside the window, clear of the words.
+  expect(close.x + close.width).toBeLessThanOrEqual(b.x + b.width + 0.5);
+  const problems = await preview.evaluate((m) => {
+    const out: string[] = [];
+    const close = m.querySelector("[data-ip-close]")!.getBoundingClientRect();
+    for (const t of m.querySelectorAll(".ip-body *")) {
+      if (t.closest(".ui-bar, svg")) continue;
+      // Cut: wider than its box, or taller where the box clips (a display
+      // face's glyphs reach past a line box and show whole).
+      const s = getComputedStyle(t);
+      if (
+        t.scrollWidth > t.clientWidth + 1 ||
+        (s.overflowY !== "visible" && t.scrollHeight > t.clientHeight + 1) ||
+        s.textOverflow === "ellipsis"
+      )
+        out.push(`cut: ${t.textContent}`);
+      const r = t.getBoundingClientRect();
+      if (
+        r.width &&
+        r.right > close.left + 0.5 &&
+        r.left < close.right &&
+        r.bottom > close.top &&
+        r.top < close.bottom - 0.5
+      )
+        out.push(`under the close: ${t.textContent}`);
+    }
+    // The picture is large: at least 160 px (the cells' are 44–64).
+    const art = m.querySelector(".ip-art")!.getBoundingClientRect();
+    if (Math.min(art.width, art.height) < 160)
+      out.push(`small art ${art.width}×${art.height}`);
+    return out;
+  });
+  expect(problems).toEqual([]);
+  expect(
+    await layoutProblems(page, { inset: size.inset, phone: size.phone }),
+  ).toEqual([]);
+}
+
+for (const size of SIZES)
+  test(`the reward preview at ${size.name}`, async ({ browser }, info) => {
+    test.setTimeout(150_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await withRecords(page);
+      const errors = await openLobby(page);
+      if (size.inset) await setInsets(page, size.inset);
+
+      // The Journey: a level reward plays large; its tile keeps still.
+      await page.click("#lobby-journey-card");
+      await page.click('[data-ui-jtab="levels"]');
+      const tile = page.locator('[data-journey-item="solar-aura"]');
+      await tile.click();
+      await expect(page.locator(BIG)).toHaveAttribute(
+        "data-cosmetic",
+        "solar-aura",
+      );
+      await expect(page.locator(PREVIEW)).toContainText("Level reward");
+      await expect(page.locator(`${PREVIEW} .ip-state`)).toHaveText(/Locked/i);
+      await checkPreview(page, size);
+      await expect.poll(() => ink(page)).not.toBe("");
+      const first = await ink(page);
+      await expect.poll(() => ink(page), { timeout: 3000 }).not.toBe(first);
+      await snap(page, info, `item-preview-journey-${size.name}`);
+      // Focus stays inside: Tab goes round the window's buttons.
+      await page.keyboard.press("Tab");
+      expect(
+        await page.evaluate(
+          () => !!document.activeElement?.closest("[data-item-preview]"),
+        ),
+      ).toBe(true);
+      // Escape closes the preview only; focus comes back to the tile.
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      await expect(page.locator(".journey-room")).toBeVisible();
+      await expect(tile).toBeFocused();
+
+      // A frame, then a title (a tap outside closes it).
+      await page.click('[data-journey-item="element-master-frame"]');
+      await checkPreview(page, size);
+      await snap(page, info, `item-preview-frame-${size.name}`);
+      await page.locator("[data-ip-close]").click();
+      await page.locator("[data-journey-title]").first().click();
+      await expect(page.locator(`${PREVIEW} .ip-title-word`)).toBeVisible();
+      await checkPreview(page, size);
+      await snap(page, info, `item-preview-title-${size.name}`);
+      await page.mouse.click(2, size.height / 2);
+      await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      await expect(page.locator(".journey-room")).toBeVisible();
+      await page.locator(".journey-room .ui-close").click();
+
+      // A Raid Hall reward.
+      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await page.click('[data-raid-card="grumblecrag"]');
+      await page.click('[data-ui-raid-tab="rewards"]');
+      await page.click('[data-raid-reward="cragstone"]');
+      await expect(page.locator(PREVIEW)).toContainText("Raid reward");
+      await checkPreview(page, size);
+      await snap(page, info, `item-preview-raid-${size.name}`);
+      await page.locator("[data-ip-close]").click();
+      await expect(page.locator(".rh-room")).toBeVisible();
+
+      // A Spire floor: its boss and its whole first-clear reward.
+      await page.locator(".rh-room [data-raid-back]").click();
+      await page.click("[data-raid-spire]");
+      const boss = page.locator('[data-spire-preview="10"]');
+      await boss.scrollIntoViewIfNeeded();
+      await boss.click();
+      await expect(page.locator(PREVIEW)).toContainText(
+        "Earthshaker of the Spire",
+      );
+      await checkPreview(page, size);
+      await snap(page, info, `item-preview-spire-${size.name}`);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      await expect(page.locator(".rh-room")).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+test("with Reduce motion the preview shows one still moment", async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await withRecords(page);
+    const errors = await openLobby(page);
+    await askReducedMotion(page, true);
+    await page.click("#lobby-journey-card");
+    await page.click('[data-ui-jtab="levels"]');
+    await page.click('[data-journey-item="solar-aura"]');
+    await expect.poll(() => ink(page)).not.toBe("");
+    const first = await ink(page);
+    await page.waitForTimeout(600);
+    expect(await ink(page)).toBe(first);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
