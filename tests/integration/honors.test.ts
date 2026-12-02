@@ -87,3 +87,29 @@ it("is the game server's to call", async () => {
   ).rejects.toThrow(/permission denied/);
   await db.exec("rollback to savepoint p;reset role");
 });
+
+it("shows the count on the player card: your own rating and anyone's", async () => {
+  const card = async (player: string) =>
+    (
+      await db.query<{ r: { honors: number } }>(
+        "select public.arena_rating_of($1) r",
+        [player],
+      )
+    ).rows[0].r;
+  // Unrated, before any: 0 (the card shows nothing).
+  expect((await card(cy)).honors).toBe(0);
+  await honor("h1", ana, cy);
+  await honor("h1", bo, cy);
+  expect((await card(cy)).honors).toBe(2);
+  // Your own card reads it through arena_my_rating; only the count travels.
+  await db.exec(
+    `select set_config('request.jwt.claim.sub','${cy}',true);set local role authenticated`,
+  );
+  const mine = (
+    await db.query<{ r: Record<string, unknown> }>(
+      "select public.arena_my_rating() r",
+    )
+  ).rows[0].r;
+  expect(mine.honors).toBe(2);
+  expect(JSON.stringify(mine)).not.toContain(ana);
+});

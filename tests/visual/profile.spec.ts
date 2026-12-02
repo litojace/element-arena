@@ -111,6 +111,8 @@ const PROGRESS = {
     rank: "Flare III",
     placementLeft: 0,
     next: { name: "Flare II", at: 1140 },
+    // GGs received after matches (migration 20261202140000).
+    honors: 12,
   },
 };
 const TITLES = [
@@ -305,6 +307,10 @@ for (const size of SIZES)
       await expect(card.locator(".pf-card-tags")).toContainText(
         "Crystal Voltkit",
       );
+      // Honors received (a GG after a match), once there is one.
+      const honors = card.locator(".pf-honor-tag");
+      await expect(honors).toHaveText("👏 12");
+      await expect(honors).toHaveAttribute("aria-label", "12 honors");
       // The numbers, the titles, every fighter, both summaries, every boss.
       await expect(panel.locator(".pf-tile b")).toHaveText([
         "9,999",

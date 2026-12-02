@@ -3,6 +3,7 @@ import { checkName, type Progress } from "../../packages/shared/src/accounts";
 import type { RaidProgress } from "../../packages/shared/src/raid";
 import {
   bestMastery,
+  honorTag,
   profileMarkup,
   profileTiles,
   nameLockedFor,
@@ -173,6 +174,19 @@ describe("the card", () => {
     expect(page).toContain(">Lv 12<");
     expect(page).toContain("Flare III · 1,110");
     expect(page).toContain(">Gold Voltkit<");
+  });
+  it("shows honors received once there is one, the count only", () => {
+    const at = (honors?: number) =>
+      honorTag({
+        rating: { rating: 1000, matches: 0, rank: "Unranked", honors },
+      } as Progress);
+    expect(at()).toBe("");
+    expect(at(0)).toBe("");
+    expect(honorTag(null)).toBe("");
+    expect(at(1)).toContain('aria-label="1 honor"');
+    expect(at(1234)).toMatch(
+      /aria-label="1,234 honors"[^>]*>👏 1,234<\/span>$/,
+    );
   });
   it("words the share message", () => {
     expect(cardSummary(data()).text).toBe(
