@@ -2,7 +2,10 @@ import { openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { parse, patch } from "../ui/patch";
 import {
   defaultPick,
+  itemState,
+  journeyItemPreview,
   journeyMarkup,
+  journeyTitlePreview,
   journeyView,
   type JourneyData,
   type JourneyTab,
@@ -10,12 +13,19 @@ import {
 } from "./journey-view";
 import "./journey.css";
 import { reducedMotion } from "../reduced-motion";
+import {
+  openItemPreview,
+  type ItemPreview,
+  type ItemPreviewHandle,
+} from "../item-preview";
 
 /**
  * The Journey's behaviour (UI remodel step 4). Markup comes from
  * journey-view.ts. It opens inside the Lobby as a panel (openHubPanel).
- * Picking a reward shows it in the action bar; Equip wears it (the shared
- * appearance route, /api/raids/equip); Wardrobe opens the fitting room.
+ * Tapping a reward opens its large preview (item-preview.ts), with Equip
+ * when it is yours, and shows it in the action bar; Equip wears it (the
+ * shared appearance route, /api/raids/equip); Wardrobe opens the fitting
+ * room. A level title opens its preview too.
  * The arcade tab's buttons start this week's arcade.
  */
 export interface JourneyHooks {
@@ -39,6 +49,7 @@ const TICK_MS = 30_000;
 const FOCUS_KEYS = [
   "data-ui-jtab",
   "data-journey-item",
+  "data-journey-title",
   "data-journey-equip",
   "data-journey-wardrobe",
   "data-journey-play",
@@ -55,6 +66,9 @@ export function openJourney(
   let closed = false;
   /** Did you pick a reward yourself? If not, fresh data picks the next one. */
   let picked = false;
+  /** The large preview, while it is open, and the reward it shows. */
+  let preview: ItemPreviewHandle | undefined;
+  let previewItem: string | null = null;
   const root = () => panel.root;
   const q = <T extends HTMLElement>(s: string) => root().querySelector<T>(s);
 
@@ -119,11 +133,40 @@ export function openJourney(
       view.selected = defaultPick(tab, hooks.data().economy);
     render(true);
   };
+  /** A reward's preview, with Equip once it is yours. */
+  function itemPreview(id: string): ItemPreview {
+    const p = journeyItemPreview(id, hooks.data());
+    const { owned, worn } = itemState(id, hooks.data());
+    if (owned)
+      p.action = {
+        label: worn
+          ? "Equipped"
+          : view.equipping === id
+            ? "Equipping…"
+            : "Equip",
+        icon: "check",
+        disabled: worn || view.equipping !== null,
+        run: () => equip(id),
+      };
+    if (view.status && view.selected === id)
+      p.facts = [...p.facts, { label: "Problem", text: view.status }];
+    return p;
+  }
+  function showPreview(id: string) {
+    previewItem = id;
+    preview = openItemPreview(itemPreview(id));
+  }
+  /** Keep an open preview in step with the screen (an equip, fresh data). */
+  function syncPreview() {
+    if (preview?.isOpen && previewItem)
+      preview.update(itemPreview(previewItem));
+  }
   async function equip(item: string) {
     if (view.equipping) return;
     view.equipping = item;
     view.status = "";
     render();
+    syncPreview();
     try {
       await hooks.equip(item);
     } catch (error) {
@@ -132,6 +175,7 @@ export function openJourney(
     }
     view.equipping = null;
     render();
+    syncPreview();
   }
 
   const onClick = (event: MouseEvent) => {
@@ -144,6 +188,13 @@ export function openJourney(
       picked = true;
       view.status = "";
       render();
+      showPreview(d.journeyItem);
+    } else if (d.journeyTitle) {
+      const p = journeyTitlePreview(Number(d.journeyTitle), hooks.data());
+      if (p) {
+        previewItem = null;
+        preview = openItemPreview(p);
+      }
     } else if (d.journeyEquip) void equip(d.journeyEquip);
     else if (d.journeyWardrobe !== undefined) {
       panel.close();
@@ -195,6 +246,7 @@ export function openJourney(
     onClose: () => {
       closed = true;
       clearInterval(tick);
+      preview?.close();
       hooks.onClose?.();
     },
   });
@@ -208,6 +260,7 @@ export function openJourney(
         view.selected = defaultPick(view.tab, hooks.data().economy);
       const wasEmpty = !template.querySelector(".journey-tier.is-got");
       render();
+      syncPreview();
       if (wasEmpty) showRoadTier();
     },
     close: () => panel.close(),

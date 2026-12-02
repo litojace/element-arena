@@ -9,6 +9,7 @@ import { enter, markTabs, playTabSwitch, whenSettled } from "../ui/motion";
 import {
   hallFirstPictures,
   raidMarkup,
+  raidRewardPreview,
   raidView,
   startState,
   type RaidData,
@@ -19,6 +20,8 @@ import {
 import "./raid-hall.css";
 import "./spire.css";
 import { spireStartState, type SpireTab } from "./spire-model";
+import { spireFloorPreview } from "./spire-view";
+import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 
 /**
  * Raids' behaviour (UI remodel step 5). Markup comes from raid-hall-view.ts.
@@ -108,6 +111,8 @@ export function openRaids(
   let navigation: Animation[] = [];
   let hallScroll = 0;
   let shownSpireFloor: string | undefined;
+  /** A reward's or a Spire floor's large preview, while it is open. */
+  let rewardPreview: ItemPreviewHandle | undefined;
   const root = () => panel.root;
   const q = <T extends HTMLElement>(s: string) => root().querySelector<T>(s);
 
@@ -192,7 +197,6 @@ export function openRaids(
     view.boss = boss;
     view.tab = tab;
     view.attack = null;
-    view.reward = null;
     view.status = "";
     render(true);
     q<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus({
@@ -264,11 +268,13 @@ export function openRaids(
     if (d.raidCard) openBoss(d.raidCard as RaidBossId);
     else if (d.raidSpire !== undefined) openSpire();
     else if (d.spirePreview) {
+      // The page's preview follows the floor, and its large preview opens.
       view.spireFloor = Number(d.spirePreview);
       render();
       q<HTMLElement>(`[data-spire-preview="${view.spireFloor}"]`)?.focus({
         preventScroll: true,
       });
+      rewardPreview = openItemPreview(spireFloorPreview(view, hooks.data()));
     } else if (d.uiSpireTab) {
       view.spireTab = d.uiSpireTab as SpireTab;
       // Only the tab's contents change: patched in; the hub panel glides
@@ -333,12 +339,20 @@ export function openRaids(
       panel.close();
       hooks.wardrobe();
     } else if (d.raidReward) {
-      // A reward opens to its whole rule; again (or another one) closes it.
-      view.reward = view.reward === d.raidReward ? null : d.raidReward;
-      render();
-      q<HTMLElement>(`[data-raid-reward="${d.raidReward}"]`)?.focus({
-        preventScroll: true,
-      });
+      // A reward opens its large preview: the item playing, the whole rule.
+      const preview = raidRewardPreview(view.boss, d.raidReward, hooks.data());
+      if (!preview) return;
+      if (preview.state?.key === "owned" && d.rewardKind !== "title")
+        preview.action = {
+          label: "Wardrobe",
+          icon: "wardrobe",
+          run: () => {
+            rewardPreview?.close();
+            panel.close();
+            hooks.wardrobe();
+          },
+        };
+      rewardPreview = openItemPreview(preview);
     }
   };
   // Arrows: across the boss cards (a grid), the filters, the tabs and the
@@ -388,6 +402,7 @@ export function openRaids(
     onClose: () => {
       closed = true;
       for (const animation of navigation) animation.cancel();
+      rewardPreview?.close();
       hooks.onClose?.();
     },
   });

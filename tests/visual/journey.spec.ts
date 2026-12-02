@@ -386,24 +386,38 @@ test("Journey rewards equip through the shared appearance route", async ({
   });
   await page.click("#lobby-journey-card");
   await page.click('[data-ui-jtab="levels"]');
-  // Not yours yet: Locked.
+  // A tap opens the reward's large preview (item-preview.ts). Not yours
+  // yet: Locked, and no Equip in it; the action bar says Locked too.
+  const preview = page.locator("[data-item-preview] .item-preview");
   await page.click('[data-journey-item="solar-aura"]');
+  await expect(preview.locator(".ip-state")).toHaveText(/Locked/i);
+  await expect(preview.locator("[data-ip-action]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(preview).toHaveCount(0);
   await expect(
     page.locator('[data-journey-equip="solar-aura"]'),
   ).toBeDisabled();
   await expect(page.locator('[data-journey-equip="solar-aura"]')).toHaveText(
     "Locked",
   );
-  // Yours: Equip, then Equipped, and your portrait wears it.
+  // Yours: Equip in the preview, then Equipped, and your portrait wears it.
   await page.click('[data-journey-item="prism-frame"]');
-  const equip = page.locator('[data-journey-equip="prism-frame"]');
+  const equip = preview.locator("[data-ip-action]");
   await expect(equip).toBeEnabled();
+  await expect(equip).toBeFocused();
   await equip.click();
   await expect
     .poll(() => page.evaluate(() => (window as any).__equips.at(-1)))
     .toEqual({ slot: "frame", item: "prism-frame" });
   await expect(equip).toHaveText("Equipped");
   await expect(equip).toBeDisabled();
+  await expect(preview.locator(".ip-state")).toHaveText(/Wearing it/i);
+  await page.locator("[data-ip-close]").click();
+  await expect(preview).toHaveCount(0);
+  // The action bar agrees.
+  await expect(page.locator('[data-journey-equip="prism-frame"]')).toHaveText(
+    "Equipped",
+  );
   await expect(page.locator(".journey-foot-text")).toContainText("Wearing it");
   await expect(
     page.locator("#account-profile [data-portrait-frame]"),
@@ -451,6 +465,13 @@ test("the Journey works from the keyboard", async ({ page }) => {
   await expect(
     page.locator("[data-journey-road] [data-journey-item]").nth(1),
   ).toHaveAttribute("aria-pressed", "true");
+  // Enter opened its preview: Escape closes that first, back on the reward.
+  await expect(page.locator("[data-item-preview]")).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+  await expect(
+    page.locator("[data-journey-road] [data-journey-item]").nth(1),
+  ).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator(".journey-room")).toHaveCount(0);
   await expect(page.locator("#lobby-journey-card")).toBeFocused();
