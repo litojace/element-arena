@@ -132,6 +132,8 @@ export const NAMED_TITLE_TIERS: readonly [
   ["Bot Breaker", "rare", "achievement", "Beat a Hard bot"],
   ["Sworn Rivals", "rare", "achievement", "10 matches against one player"],
   ["Elemental Master", "epic", "achievement", "Win with every fighter"],
+  // Honored 50 times after matches against players (migration 20261202130000).
+  ["Good Sport", "rare", "achievement", "Honored 50 times after matches"],
   // The ranks' first names (migration 006), by the rating each asked for.
   ["Newbie", "common", "legacy", "Old rank: under 950"],
   ["Pupil", "common", "legacy", "Old rank: 950"],

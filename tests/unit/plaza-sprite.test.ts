@@ -80,4 +80,33 @@ describe("Plaza fighter sprites", () => {
       }
     expect(patterned).toBeGreaterThan(10);
   });
+
+  it("drops only the champion's brush marks at the Plaza's level, keeping a skin's pattern", () => {
+    // The Plaza draws every view without the material marks (a fifth of
+    // the paint, invisible at its size), but a skin bought for its pattern
+    // shows it from every side (plaza-sprite.ts, bakeView).
+    const marks = (svg: string) =>
+      (svg.match(/mask="url\(#[^)"]*-surface-[^)"]*\)"/g) ?? []).length;
+    const pattern = (svg: string) =>
+      (svg.match(/mask="url\(#[^)"]*-m-[^)"]*\)"/g) ?? []).length;
+    let patterned = 0;
+    for (const id of FIGHTER_IDS)
+      for (const look of [
+        null,
+        ...Object.keys(SKIN_ART)
+          .filter((skin) => skin.startsWith(`${id}-`))
+          .map((skin) => ({ skin, stage: 3 })),
+      ])
+        for (const dir of ["down", "up", "left"] as const) {
+          const full = fighterArt(id, undefined, look, false, dir);
+          const plaza = fighterArt(id, undefined, look, "materials", dir);
+          const label = `${id} ${look?.skin ?? "original"} ${dir}`;
+          expect(marks(full), label).toBeGreaterThan(0);
+          expect(marks(plaza), label).toBe(0);
+          expect(pattern(plaza), label).toBe(pattern(full));
+          expect(overlayMasks(plaza), label).toBe(pattern(full));
+          if (pattern(full)) patterned++;
+        }
+    expect(patterned).toBeGreaterThan(30);
+  });
 });

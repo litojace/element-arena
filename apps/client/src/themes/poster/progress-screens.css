@@ -68,3 +68,86 @@
 :root[data-ui="poster"] .journey-tier.is-next em {
   color: var(--tx-coin);
 }
+
+/* The rank card's season (ranks-view.ts seasonLine; migration
+   20261202110000): a line on this month's reward, then the last few
+   season badges as small ink chips, each with its tier's colour as the
+   left edge, name over month, two to a row on a phone. */
+:root[data-ui="poster"] .rk-season-line {
+  margin: 0;
+}
+:root[data-ui="poster"] .rk-season-badges {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 6px;
+}
+:root[data-ui="poster"] .rk-season-badges li {
+  display: grid;
+  padding: 4px 8px;
+  border-left: 4px solid var(--rank);
+  background: var(--ink-3);
+  color: var(--paper);
+  line-height: 1.15;
+}
+:root[data-ui="poster"] .rk-season-badges b {
+  font: 400 calc(14px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--rank);
+}
+:root[data-ui="poster"] .rk-season-badges small {
+  font-size: 0.78em;
+  opacity: 0.85;
+  white-space: nowrap;
+}
+/* The Season tab (ranks-view.ts seasonPanel): the month and its
+   countdown, this month's reward, your badges, then what each tier pays. */
+:root[data-ui="poster"] .rk-season {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--ink-1);
+  color: var(--paper);
+  overflow-y: auto;
+  min-height: 0;
+}
+:root[data-ui="poster"] .rk-season-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+:root[data-ui="poster"] .rk-season-head b {
+  font: 400 calc(22px * var(--text-scale, 1)) / 1 var(--font-display);
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .rk-season-head small {
+  opacity: 0.8;
+}
+:root[data-ui="poster"] .rk-season-rewards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 6px;
+}
+:root[data-ui="poster"] .rk-season-rewards li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-left: 4px solid var(--rank);
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .rk-season-rewards b {
+  font: 400 calc(14px * var(--text-scale, 1)) / 1 var(--font-display);
+  text-transform: uppercase;
+  color: var(--rank);
+}

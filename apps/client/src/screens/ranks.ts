@@ -16,7 +16,7 @@ import "./ranks.css";
  * is redrawn every 30 s on the server's clock.
  */
 /** The two boards the server answers (the road needs neither). */
-export type BoardScope = Exclude<RanksScope, "road">;
+export type BoardScope = Exclude<RanksScope, "road" | "season">;
 export interface RanksHooks {
   data(): RanksData;
   /** Load (or reload) a board; resolves once data() has it. */
@@ -57,7 +57,9 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
     view.scope = scope;
     render();
     root()
-      .querySelector<HTMLElement>("[data-ranks-list], [data-ranks-road]")
+      .querySelector<HTMLElement>(
+        "[data-ranks-list], [data-ranks-road], [data-ranks-season]",
+      )
       ?.scrollTo({ top: 0 });
     // Shown at once on the copy it has (warmed at startup), and asked for
     // again behind it; redrawn only where the answer changed.

@@ -16,6 +16,7 @@ import {
   PLACEMENT_MATCHES,
   RANK_STEPS,
   RANK_TIERS,
+  SEASON_REWARD_COINS,
   rankColor,
   rankNamed,
   type FriendsBoard,
@@ -47,7 +48,7 @@ export function seasonName(id: string) {
   });
 }
 
-export type RanksScope = "road" | "everyone" | "friends";
+export type RanksScope = "road" | "everyone" | "friends" | "season";
 export interface RanksData {
   board: Leaderboard | null;
   /** null until loaded (it loads the first time Friends is picked). */
@@ -104,7 +105,7 @@ const badge = () =>
   `<svg class="rk-badge" viewBox="0 0 100 110" aria-hidden="true"><path d="M50 4 94 26v38c0 24-20 38-44 44C26 102 6 88 6 64V26Z" fill="color-mix(in srgb, var(--rank) 30%, #121a33)" stroke="var(--rank)" stroke-width="5"/><path d="M50 30 58 46 76 48 63 60 66 78 50 69 34 78 37 60 24 48 42 46Z" fill="var(--rank)"/></svg>`;
 
 function rules() {
-  return `<details class="rk-rules"><summary>How ranks work</summary><ul><li>Everyone starts at a <b>1000</b> rating. Your first ${PLACEMENT_MATCHES} matches against other players are placement matches: your rating moves faster and you show as Unranked.</li><li>Win and you gain rating; lose and you drop. Beating a stronger player earns more (up to about +20), beating a much weaker one very little. In 2v2 your team's average rating is compared with theirs; in a free-for-all, you're compared with each opponent by final standings.</li><li>Only confirmed matches against other players count: bot matches and matches someone quit don't change ratings.</li><li>The road has ${RANK_TIERS.length} tiers of three steps (III, II, I). Reaching a tier gives you its title and its coins, once, to keep even if your rating drops later. Equip the title from your profile.</li><li>Reaching a new tier also gives you a <b>shield</b>: the first loss that would drop you out of the tier holds you on its first step instead.</li><li>Each month, everyone's rating moves a quarter of the way back towards 1000, so a new season is a fresh race. Titles you've earned stay, old ones too.</li></ul></details>`;
+  return `<details class="rk-rules"><summary>How ranks work</summary><ul><li>Everyone starts at a <b>1000</b> rating. Your first ${PLACEMENT_MATCHES} matches against other players are placement matches: your rating moves faster and you show as Unranked.</li><li>Win and you gain rating; lose and you drop. Beating a stronger player earns more (up to about +20), beating a much weaker one very little. In 2v2 your team's average rating is compared with theirs; in a free-for-all, you're compared with each opponent by final standings.</li><li>Only confirmed matches against other players count: bot matches and matches someone quit don't change ratings.</li><li>The road has ${RANK_TIERS.length} tiers of three steps (III, II, I). Reaching a tier gives you its title and its coins, once, to keep even if your rating drops later. Equip the title from your profile.</li><li>Reaching a new tier also gives you a <b>shield</b>: the first loss that would drop you out of the tier holds you on its first step instead.</li><li>Each month is a season. At its end you get that month's badge for the best tier you reached in it, and coins: Spark ${SEASON_REWARD_COINS[2]}, up to Legend ${SEASON_REWARD_COINS[7]}. Then everyone's rating moves a quarter of the way back towards 1000, so a new season is a fresh race. Titles you've earned stay, old ones too.</li></ul></details>`;
 }
 
 const shieldIcon = () =>
@@ -113,6 +114,69 @@ const shieldIcon = () =>
 function shieldLine(r: Rating) {
   if (!r.shield) return "";
   return `<p class="rk-shield">${shieldIcon()}<span>Shield ready<span class="rk-shield-more"> · holds one loss</span></span></p>`;
+}
+
+/**
+ * The season (a month) in the card: this month's best tier and what it
+ * will pay at the month's end (SEASON_REWARD_COINS), then the badges of
+ * the last few seasons (migration 20261202110000).
+ */
+export function seasonLine(r: Rating) {
+  const best = r.seasonBest ?? null;
+  const tier = best ? RANK_TIERS[best - 1] : null;
+  const coins = best ? SEASON_REWARD_COINS[best] : 0;
+  const line =
+    tier && coins
+      ? `<p class="ui-note rk-season-line">This season: <b style="color:${tier.color}">${esc(tier.name)}</b> · its badge and ${coins} coins at the month's end</p>`
+      : `<p class="ui-note rk-season-line">Reach <b style="color:${RANK_TIERS[1].color}">${esc(RANK_TIERS[1].name)}</b> this month for a season badge and ${SEASON_REWARD_COINS[2]} coins</p>`;
+  const badges = (r.seasons ?? []).slice(0, 4);
+  return `${line}${
+    badges.length
+      ? `<ul class="rk-season-badges" aria-label="Season badges">${badges
+          .map((b) => {
+            const t = RANK_TIERS[b.tier - 1];
+            return t
+              ? `<li style="--rank:${t.color}"><b>${esc(t.name)}</b><small>${esc(seasonShort(b.season))}</small></li>`
+              : "";
+          })
+          .join("")}</ul>`
+      : ""
+  }`;
+}
+/** "2026-11" → "Nov 2026". */
+export function seasonShort(id: string) {
+  const [year, month] = id.split("-").map(Number);
+  if (!year || !month) return id;
+  return new Date(Date.UTC(year, month - 1, 1)).toLocaleString("en", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+/**
+ * The Season tab: this month, its countdown and what your best tier will
+ * pay at its end (or how to start), then every season badge you hold.
+ */
+export function seasonPanel(r: Rating | undefined, season: string) {
+  const ends = ratedSeasonEndsAt(season) > serverNow();
+  const head = `<p class="rk-season-head"><b>${esc(seasonName(season))}</b>${ends ? `<small>ends in ${esc(ratedSeasonCountdown(season))}</small>` : ""}</p>`;
+  const body =
+    !r || (r.placementLeft ?? 0) > 0
+      ? `<p class="ui-note rk-season-line">Finish your ${PLACEMENT_MATCHES} placement matches against players, then reach <b style="color:${RANK_TIERS[1].color}">${esc(RANK_TIERS[1].name)}</b> for a season badge and ${SEASON_REWARD_COINS[2]} coins.</p>`
+      : seasonLine(r);
+  const all = r?.seasons ?? [];
+  const rewards = `<ul class="rk-season-rewards" aria-label="What each tier pays at the season's end">${RANK_TIERS.slice(
+    1,
+  )
+    .map(
+      (t, i) =>
+        `<li style="--rank:${t.color}"><b>${esc(t.name)}</b>${price(SEASON_REWARD_COINS[i + 2])}</li>`,
+    )
+    .join("")}</ul>`;
+  return `<div class="rk-season" data-ranks-season>${head}${body}${
+    all.length ? "" : '<p class="ui-note">No season badges yet.</p>'
+  }${rewards}</div>`;
 }
 
 /** Your rank card: badge, rating, best, progress, your shield, the rules. */
@@ -329,13 +393,19 @@ export function ranksMarkup(view: RanksView, d: RanksData) {
         selected: view.scope === "everyone",
       },
       { id: "friends", label: "Friends", selected: view.scope === "friends" },
+      { id: "season", label: "Season", selected: view.scope === "season" },
     ],
     "Whose ranks",
     "scope",
   );
   let side = "",
     main = "";
-  if (view.scope === "road") {
+  if (view.scope === "season") {
+    // This season's reward and the badges of those before (migration
+    // 20261202110000): the road and the card have no room for it.
+    side = rankCard(board?.rating);
+    main = seasonPanel(board?.rating, season);
+  } else if (view.scope === "road") {
     // The road needs no board: it shows at once, yours marked once loaded.
     side = rankCard(board?.rating);
     main = roadMarkup(board?.rating, d.me.titles);

@@ -137,6 +137,9 @@ export interface AccountProvider {
   friendMessages?: FriendMessageStore;
   /** Devices to notify of friends' messages (migration 20261116100000). */
   pushDevices?: PushStore;
+  /** An honor after a match (migration 20261202130000): the receiver's
+   *  honors after it, 0 when not given (a repeat, the day's cap). */
+  giveHonor?(match: string, from: string, to: string): Promise<number>;
   /**
    * Keep one battle performance report, the `arena-perf` log line's details
    * (migration 20261130090000). Technical numbers only, no account. Fails
@@ -342,6 +345,15 @@ export function createAccountProvider(): AccountProvider {
         });
         if (r.error) throw new Error(r.error.message);
       },
+    },
+    async giveHonor(match, from, to) {
+      const r = await admin().rpc("arena_give_honor", {
+        p_match: match,
+        p_from: from,
+        p_to: to,
+      });
+      if (r.error) throw new Error(r.error.message);
+      return Number(r.data ?? 0);
     },
     async recordPerf(report) {
       const r = await admin().rpc("arena_perf_save", { p_report: report });

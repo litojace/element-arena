@@ -17,6 +17,8 @@
  * for every person on screen, sixty times a second.
  */
 
+import type { Flat } from "../creature-design";
+
 /** The fighter viewBox (CREATURE_VIEWBOX, 200×202), one pixel per unit. */
 export const SPRITE_W = 200;
 export const SPRITE_H = 202;
@@ -129,6 +131,9 @@ export async function bakeSprite(
       full.addEventListener("error", reject, { once: true });
     });
   if (flatOnly) return handOver(paint(await load(flatUrl)));
+  // No masks left to fail (a fighter with no skin pattern, drawn without
+  // its brush marks): one paint, nothing to compare.
+  if (full.getAttribute("src") === flatUrl) return handOver(paint(full));
   const fullSprite = paint(full);
   let flat: HTMLImageElement;
   try {
@@ -152,14 +157,19 @@ export async function bakeSprite(
 }
 
 /**
- * A back or side view (plaza-view.ts) of a fighter whose front was baked
- * with bakeSprite: the check above already told whether this browser
- * draws the masks (it is the renderer, not the drawing), so a view is
- * painted once, full or flat, with nothing read back.
+ * A back or side view (plaza-view.ts), painted once. Like the front the
+ * Plaza now loads, it leaves out the champion's material brush marks
+ * ("materials", creature-design.ts) but keeps a skin's pattern: at the
+ * Plaza's size (84 units tall) the marks barely show, and they cost most of
+ * the paint. Measured at 4x CPU throttle, 400x404 px: 45-54 ms a view with
+ * the marks, 8-10 ms without (a koi-pattern skin: 97-99 ms, 14-27 ms). The
+ * marks put the Plaza's long tasks at three times main's before #809 and
+ * timed out CI's Plaza specs (#815). A browser that draws masks wrong
+ * (flatOnly, above) gets the flat drawing, as for the front.
  */
 export async function bakeView(
-  /** The view's image URL, full or flat (only the one needed is drawn). */
-  art: (flat: boolean) => string,
+  /** The view's image URL, at a level of Flat. */
+  art: (flat: Flat) => string,
 ): Promise<CanvasImageSource> {
-  return handOver(paint(await load(art(flatOnly))));
+  return handOver(paint(await load(art(flatOnly || "materials"))));
 }

@@ -20,7 +20,10 @@ import {
   spireZoneTop,
   type SpireMember,
 } from "../../../packages/shared/src/spire.js";
-import type { ActivityReceipt } from "../../../packages/shared/src/shop.js";
+import {
+  BOUNTY,
+  type ActivityReceipt,
+} from "../../../packages/shared/src/shop.js";
 import type { RaidDreamView } from "../../../packages/shared/src/raid-somnara.js";
 import {
   DREAM_RUNES,
@@ -3693,6 +3696,37 @@ export function createArenaServer(
         broadcast(a);
       }),
     );
+    // Your win streak's flame (BOUNTY): from the database, never the client's
+    // word, and only from 3 wins in a row, when there's a bounty on you.
+    socket.on("streak", async (_data: unknown, cb: unknown) => {
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const s = getSession(socket.id);
+      const arena = s && rooms.get(s.code);
+      const p = arena?.players.find((q) => q.id === s!.id);
+      if (!arena || !p) return fail(cb, "Join a room first.");
+      if (!socket.data.account || socket.data.account.guest) {
+        reply(cb, { ok: true });
+        return;
+      }
+      try {
+        const n = Number(
+          await accounts.rpc(
+            socket.data.accessToken,
+            "arena_my_pvp_streak",
+            {},
+          ),
+        );
+        if (getSession(socket.id) !== s) return;
+        const shown = Number.isFinite(n) && n >= BOUNTY.from ? n : undefined;
+        if (p.streak !== shown) {
+          p.streak = shown;
+          broadcast(arena);
+        }
+        reply(cb, { ok: true });
+      } catch {
+        fail(cb, "Your streak couldn't be checked right now.");
+      }
+    });
     // Mastery flair: a ring in your tier's colour, checked against your records.
     socket.on("flair", async (data: unknown, cb: unknown) => {
       if (!allowed(10)) return fail(cb, "Too many requests.");
@@ -4050,6 +4084,38 @@ export function createArenaServer(
       }
       return null;
     };
+    /** Honors from `from` to the other people of the room's finished match;
+     *  each one honored hears it ("honored"). */
+    const honorRoom = async (
+      socket: import("socket.io").Socket,
+      from: string,
+    ) => {
+      const session = getSession(socket.id);
+      const arena = session && rooms.get(session.code);
+      if (
+        !arena ||
+        arena.phase !== "finished" ||
+        !arena.matchId ||
+        arena.bots.size > 0 ||
+        !accounts.giveHonor
+      )
+        return;
+      const owners = fighterAccounts.get(arena);
+      const name = socket.data.account?.displayName ?? "A player";
+      for (const p of arena.players) {
+        const to = owners?.get(p.id);
+        if (!to || to === from) continue;
+        try {
+          const n = await accounts.giveHonor(arena.matchId, from, to);
+          if (n > 0)
+            for (const s of io.sockets.sockets.values())
+              if (s.data.account?.id === to)
+                s.emit("honored", { from: name, count: n });
+        } catch {
+          /* Honors are a bonus: a failed one is skipped. */
+        }
+      }
+    };
     socket.on("chat-send", async (data: unknown, cb: unknown) => {
       if (!allowed(10) || !requirePlayer(cb)) return;
       const input = (data ?? {}) as {
@@ -4073,6 +4139,10 @@ export function createArenaServer(
         const session = getSession(socket.id);
         if (session) sent.line.fighter = session.id;
       }
+      // GG after a match against people honors everyone else who played it
+      // (migration 20261202130000): once a match each, by the server.
+      if (route.channel === "room" && sent.line.quick === "gg")
+        void honorRoom(socket, account()!.id);
       // On the Plaza an emote also pops over your head for everyone, the
       // way the Plaza's own emotes always have (older apps see it too).
       const pop = sent.line.quick && plazaEmoteFor(sent.line.quick);

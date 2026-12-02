@@ -440,6 +440,7 @@ import { captureInvite, clearInvite, pendingInvite } from "./invite";
 import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
 import {
+  HONOR_REWARDS,
   MASTERY_TIERS,
   masteryTier,
   progressSchema,
@@ -5550,6 +5551,17 @@ socket.on("server-update", (data: unknown) => {
 });
 // Coins, missions or Awakening changed after a match or raid.
 socket.on("economy-changed", () => void accountsUI.loadEconomy());
+// Someone said GG after your match (migration 20261202130000).
+socket.on("honored", (m: { from?: unknown; count?: unknown }) => {
+  const from = typeof m?.from === "string" ? m.from.slice(0, 40) : "A player";
+  const n = typeof m?.count === "number" ? m.count : 0;
+  const next = HONOR_REWARDS.find((r) => r.at > n);
+  toast(
+    `${from} said GG: +1 honor (${n})${next ? ` · ${next.at - n} more for ${next.coins} coins` : ""}`,
+    "ok",
+  );
+  if (HONOR_REWARDS.some((r) => r.at === n)) void accountsUI.loadEconomy();
+});
 socket.on("room-invite", (data: unknown) => roomInvites.receive(data));
 socket.on("party", (data: unknown) => {
   const parsed = partyStateSchema.safeParse(data);
@@ -5776,7 +5788,10 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
     shownPick(state, me, selected),
     state.phase === "lobby",
   );
-  if (state.phase === "lobby") syncFlair(me);
+  if (state.phase === "lobby") {
+    syncFlair(me);
+    syncStreak();
+  }
   seq = Math.max(seq, me.ack);
   pending = pending.filter((i) => i.seq > me.ack);
   // Outside play the server drops inputs without answering them (Arena.
@@ -5862,6 +5877,15 @@ afterPhaser(() => {
   kit.syncBossPrepaint(state);
   if (state.phase !== "lobby") renderBattle();
 });
+/** Your win streak's flame on your name (BOUNTY): asked once a room, the
+ *  server reads it from the database. */
+let streakSent = "";
+function syncStreak() {
+  const key = state?.code ?? "";
+  if (!key || streakSent === key) return;
+  streakSent = key;
+  void request("streak", {});
+}
 /** Wear your best mastery tier for the fighter you've picked (lobby only). */
 let flairSent = "";
 function syncFlair(me: Fighter) {
@@ -10079,7 +10103,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       }
       updateNameplate(
         label,
-        p.name,
+        // A bounty on them (3+ wins in a row against people): its flame.
+        p.streak && p.streak >= 3 ? `${p.name} 🔥${p.streak}` : p.name,
         p.title,
         p.titleColor,
         p.id === myId,

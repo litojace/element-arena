@@ -207,6 +207,14 @@ export function lookFor(id: CharacterId, look?: SkinLook | null) {
     : null;
 }
 /**
+ * How much of the masked overlays a drawing leaves out: `true` all of them
+ * (the champion's material brush marks and a skin's pattern), "materials"
+ * only the brush marks, keeping what a skin looks like (the Plaza's back
+ * and side views: at its size the marks barely show and cost most of the
+ * paint, plaza/plaza-sprite.ts).
+ */
+export type Flat = boolean | "materials";
+/**
  * `flat` draws the creature without its masked overlays: the champion
  * material brush marks and a skin's pattern. Each of those is a wallpaper
  * the size of the canvas, masked to one part's shape, so a renderer that
@@ -220,7 +228,7 @@ export function creatureLayers(
   dir: Facing,
   mood: Mood = "normal",
   worn?: SkinLook | null,
-  flat = false,
+  flat: Flat = false,
 ) {
   const look = lookFor(id, worn);
   const art = look ? SKIN_ART[look.skin] : undefined;
@@ -1128,7 +1136,7 @@ export function creatureLayers(
     defs += painted.defs;
   }
   // All views now use complete articulated anatomy and the same front-art materials.
-  // A flat drawing leaves out every masked overlay (see FLAT_ART below).
+  // A flat drawing leaves out the brush marks (see Flat above).
   if (!flat) defs += championMaterials(id, prefix, p, layers);
   // Cragstone skin (menus): glowing cracks, hidden unless the skin is worn.
   // The rig paints its own cracks, and display="none" keeps them out of it.
@@ -1175,7 +1183,7 @@ function dressLayers(
   p: Palette,
   prefix: string,
   layers: Record<CreaturePart, string>,
-  flat: boolean,
+  flat: Flat,
 ) {
   // The champion's own pieces a Mythical swaps for its armour. Anatomy that
   // shares a layer with a swappable piece (Halcyra's beak, on the head-top
@@ -1207,7 +1215,7 @@ function dressLayers(
       layers[part] = layers[part]
         .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
         .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
-  if (art.pattern && !flat) {
+  if (art.pattern && flat !== true) {
     const { kind, color, color2, opacity = 0.6, parts } = art.pattern;
     const wallpaper = patternSvg(kind, color, color2, look.skin);
     const covered =
@@ -1265,7 +1273,7 @@ export function creatureSvg(
   viewBox = CREATURE_VIEWBOX,
   mood: Mood = "normal",
   look?: SkinLook | null,
-  flat = false,
+  flat: Flat = false,
 ) {
   return creatureSvgRenderer(id, dir, mood, look, flat)(part, viewBox);
 }
@@ -1275,7 +1283,7 @@ export function creatureSvgRenderer(
   dir: Facing,
   mood: Mood = "normal",
   look?: SkinLook | null,
-  flat = false,
+  flat: Flat = false,
 ) {
   const { defs, layers } = creatureLayers(id, dir, mood, look, flat);
   const stroke = paletteFor(id, lookFor(id, look)).dark;
