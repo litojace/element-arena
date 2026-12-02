@@ -325,7 +325,7 @@
 .roster-head > .ui-btn {
   flex: none;
 }
-/* Skills: every skill as a row; tapping one opens it large (skill-card.ts). */
+/* Skills: every skill as a row; tapping one opens it large (skills-window.ts). */
 .roster-skills {
   display: grid;
   gap: 6px;

@@ -24,7 +24,7 @@
 :root[data-ui="poster"] .roster-skill-icon .skill-icon {
   box-shadow: none;
 }
-/* A skill row opens the skill large (skill-card.ts, owner 2 Dec 2026): it
+/* A skill row opens the skill large (skills-window.ts, owner 2 Dec 2026): it
    reads as a button, a chevron at its end, a lighter row under a finger. */
 :root[data-ui="poster"] .roster-skill {
   cursor: pointer;

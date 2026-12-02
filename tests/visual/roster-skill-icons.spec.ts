@@ -3,7 +3,7 @@ import { openHub, snap, hubMenu } from "./helpers";
 
 // The illustrated skill icons sit inside their rows at every size (they once
 // spilled out of the shorter phone tiles). The roster's fighter detail, UI
-// remodel step 3; a skill shown large is skill-card.spec.ts.
+// remodel step 3; a skill shown large is skills-window.spec.ts.
 for (const size of [
   { width: 1440, height: 900 },
   { width: 844, height: 390 },

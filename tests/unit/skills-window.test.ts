@@ -13,9 +13,9 @@ import {
   reachDiagram,
   skillPreview,
   skillTricks,
-} from "../../apps/client/src/skill-card";
+} from "../../apps/client/src/skills-window";
 
-// A fighter's skill shown large (skill-card.ts): every skill of every
+// A fighter's skill shown large (skills-window.ts): every skill of every
 // fighter has its window, built from the shared data alone.
 const KEYS = { skills: ["Q", "E", "R", "F"], basic: "LMB" };
 const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];

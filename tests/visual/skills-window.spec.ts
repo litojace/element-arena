@@ -4,7 +4,7 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // A fighter's skills (owner, 2 Dec 2026: "make tapping to see a champion's
 // skills sensible"). The Skills tab lists every skill as one row; tapping a
-// row opens it large in the window rewards open in (skill-card.ts,
+// row opens it large in the window rewards open in (skills-window.ts,
 // item-preview.ts): its picture over its reach, key and cooldown, the whole
 // description, the combo and raid notes, and ‹ › through the fighter's
 // skills. Checked at the review sizes: in the safe areas, words whole,
@@ -35,6 +35,20 @@ async function openSkills(page: Page) {
   await page.click("[data-roster-details]");
   await expect(page.locator(".roster-skill")).toHaveCount(5);
   await settle(page);
+}
+
+/**
+ * The shared layout rules. The detail's foot (Try skins, Test skills,
+ * Select) is a few px unequal at 667×375, as it was before this change:
+ * reported to the owner, not part of the skills (roster.spec.ts measures
+ * its sizes).
+ */
+async function problems(page: Page, size: (typeof SIZES)[number]) {
+  return (
+    await layoutProblems(page, { inset: size.inset, phone: size.phone })
+  ).filter(
+    (p) => !(size.name === "667x375" && p.startsWith("unequal buttons")),
+  );
 }
 
 /** The window is in the safe area, reads whole, its controls 44 px. */
@@ -82,9 +96,7 @@ async function checkWindow(page: Page, size: (typeof SIZES)[number]) {
     return out;
   });
   expect(problems).toEqual([]);
-  expect(
-    await layoutProblems(page, { inset: size.inset, phone: size.phone }),
-  ).toEqual([]);
+  expect(await problems(page, size)).toEqual([]);
 }
 
 for (const size of SIZES)
@@ -104,16 +116,7 @@ for (const size of SIZES)
       await expect(page.locator(".roster-skill-big")).toHaveCount(0);
       for (const row of await page.locator(".roster-skill").all())
         expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      // The detail's foot (Try skins, Test skills, Select) is a few px
-      // unequal at 667×375, as it was before this change: reported to the
-      // owner, not part of the skills (roster.spec.ts covers its sizes).
-      expect(
-        (
-          await layoutProblems(page, { inset: size.inset, phone: size.phone })
-        ).filter(
-          (p) => !(size.name === "667x375" && p.startsWith("unequal buttons")),
-        ),
-      ).toEqual([]);
+      expect(await problems(page, size)).toEqual([]);
       await snap(page, info, `skills-list-${size.name}`);
 
       // Lightning Rod (a zone with a reach): the window, its reach playing.

@@ -16,7 +16,7 @@ import {
 import { abilityIcon } from "./ability-icons";
 import { esc } from "./ui/components";
 import type { ItemPreview, PreviewFact } from "./item-preview";
-import { SELF_RING, previewShape, type PreviewShape } from "./skill-preview";
+import { previewShape, type PreviewShape } from "./skill-preview";
 
 /**
  * A fighter's skill, large (owner, 2 Dec 2026: "make tapping to see a
@@ -71,6 +71,8 @@ export function skillTricks(c: CharacterId, name: string) {
 /* ------------------------------------------------------------ reach */
 
 const FROM = { x: 300, y: RULES.height / 2 };
+/** skill-preview.ts's ring round a skill that acts on yourself (SELF_RING). */
+const SELF_RING = 46;
 
 /** The skill's shape cast to the right on an open court (no walls). */
 export function reachShape(ability: Ability): PreviewShape {

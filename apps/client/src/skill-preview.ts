@@ -54,7 +54,7 @@ export interface PreviewShape {
   /** Thin outlines (a zone's maximum reach). */
   rings: { x: number; y: number; r: number }[];
 }
-export const SELF_RING = 46;
+const SELF_RING = 46;
 
 /** A thick line from `a` toward `angle`, `length` long, as a polygon with an arrow tip. */
 function lane(a: Point, angle: number, length: number, width: number) {

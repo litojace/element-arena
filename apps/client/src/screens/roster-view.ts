@@ -21,7 +21,7 @@ import {
   nextMastery,
 } from "../../../../packages/shared/src/accounts";
 import { abilityIcon } from "../ability-icons";
-import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skill-card";
+import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { elementIcon } from "../element-icons";
 import { colourPreview } from "../colour-preview";
 import {
@@ -427,7 +427,7 @@ function stage(view: RosterView, d: RosterData) {
 
 /**
  * One skill (or the basic attack) as a row: key, icon, name, the start of
- * what it does, cooldown. Tapping it opens the skill large (skill-card.ts),
+ * what it does, cooldown. Tapping it opens the skill large (skills-window.ts),
  * where ‹ › step through the others: the list no longer keeps a second,
  * smaller copy of the picked skill above it (owner, 2 Dec 2026).
  */

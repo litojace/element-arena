@@ -264,7 +264,7 @@ test("keyboard: arrows move through the grid, Enter opens the detail, [ ] step f
   await expect(rig).not.toHaveAttribute("data-preview-champion", picked!);
   await page.keyboard.press("[");
   await expect(rig).toHaveAttribute("data-preview-champion", picked!);
-  // Skills move with the arrows too (Enter opens one: skill-card.spec.ts).
+  // Skills move with the arrows too (Enter opens one: skills-window.spec.ts).
   await page.locator('[data-roster-skill="0"]').focus();
   await page.keyboard.press("ArrowDown");
   await expect(page.locator('[data-roster-skill="1"]')).toBeFocused();

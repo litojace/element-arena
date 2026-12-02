@@ -322,7 +322,7 @@
   color: var(--ui-dim);
 }
 
-/* A skill (skill-card.ts): its picture in the corner over its reach, the
+/* A skill (skills-window.ts): its picture in the corner over its reach, the
    area it covers drawn as the battle's aim preview draws it, playing the
    cast on a loop (still with Reduce motion). */
 :root[data-ui="poster"] .item-preview .ip-skill-art {

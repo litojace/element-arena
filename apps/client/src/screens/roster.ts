@@ -17,7 +17,7 @@ import {
 } from "./roster-view";
 import { watchPictures } from "../skin-thumbnails";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
-import { skillPreview, type SkillSlot } from "../skill-card";
+import { skillPreview, type SkillSlot } from "../skills-window";
 import "./roster.css";
 
 /**
@@ -281,7 +281,7 @@ export function openRoster(
       view.tab = d.uiRtab as RosterTab;
       scroll = true;
     } else if (d.rosterSkill) {
-      // The skill large, in the window rewards open in (skill-card.ts).
+      // The skill large, in the window rewards open in (skills-window.ts).
       skillWindow?.close();
       skillWindow = openItemPreview(
         skillPreview(
