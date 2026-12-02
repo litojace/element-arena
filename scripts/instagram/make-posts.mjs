@@ -1044,6 +1044,55 @@ function newsSlides(id) {
   ];
 }
 
+/*
+ * Post 18, "iPhone beta" (owner, 2 Dec: the TestFlight link works, 100
+ * places): the app icon over the game held sideways (as post 11), and how
+ * to join. The link itself goes in no picture or caption (the API can't
+ * link): the website's Mobile section has the "Join the iPhone beta"
+ * button, from the link in bio. BETA=1 makes only these.
+ */
+function betaSlides(id, phone) {
+  const steps = pts(
+    [
+      [
+        1,
+        "<b>Install TestFlight</b>, Apple's free app for beta tests, from the App Store.",
+      ],
+      [2, "<b>Open the link in bio</b>, then tap <b>Join the iPhone beta</b>."],
+      [3, "<b>Accept, then Install.</b> Play it as an app, held sideways."],
+      [
+        4,
+        "<b>Found a bug?</b> Take a screenshot and send it to us from TestFlight.",
+      ],
+    ],
+    "ol",
+  );
+  const body = (size) =>
+    `<div class="halftone"></div>` +
+    flow(
+      size,
+      `<div class="chip">iPhone beta · 100 places</div><h1>Test the iPhone app.</h1>`,
+      // The story's column is taller: the same 700 px pair, so the steps
+      // keep their room (iconAndGame makes a story's 900 px wide).
+      iconAndGame(
+        phone,
+        "feed",
+        HOWTO_SHOTS.cover,
+        size === "story" ? 700 : 640,
+      ),
+      steps,
+      GUIDE_CSS +
+        PAIR_CSS +
+        (size === "story"
+          ? `h1 { font-size: 104px; } .pts li { font-size: 28px; }`
+          : `h1 { font-size: 100px; } .pts { gap: 8px; } .pts li { padding: 8px 14px; font-size: 24px; }`),
+    );
+  return [
+    [`${id}-feed.jpg`, "feed", body("feed"), EL.water],
+    [`${id}-story.jpg`, "story", body("story"), EL.water],
+  ];
+}
+
 const LAYOUTS = {
   art: artPost,
   shot: shotPost,
@@ -1113,6 +1162,21 @@ if (!only || process.env.GUIDE) {
       await shoot(page, html, [w, h], path.join(OUT, file));
     }
     console.log("how to play: 8 slides, 1 story");
+  }
+}
+// The iPhone beta (BETA=1 makes only it).
+if (!only || process.env.BETA) {
+  const steps = at(`${PHONE}/steps.json`);
+  if (!existsSync(steps) || !existsSync(at(HOWTO_SHOTS.cover.file)))
+    console.warn("skipped the iPhone beta: run battles.spec.ts first");
+  else {
+    const phone = JSON.parse(readFileSync(steps, "utf8"));
+    for (const [file, size, body, el] of betaSlides("18-iphone-beta", phone)) {
+      const [w, h] = SIZES[size];
+      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
+      await shoot(page, html, [w, h], path.join(OUT, file));
+    }
+    console.log("iphone beta: 1 post, 1 story");
   }
 }
 // What's new (NEWS=1 makes only it), once news.spec.ts has run.

@@ -14,7 +14,10 @@ champions, skins and features. So the posts:
 
 - say "open beta", and that it's free in the browser now;
 - say the iPhone and Android apps come later, with more, but never give a
-  date or promise a particular champion, skin or feature;
+  date or promise a particular champion, skin or feature. Since 2 Dec the
+  iPhone app is in beta on TestFlight (owner: the public link works, 100
+  places): say so, and point to the link in bio, where the website's
+  Mobile section has "Join the iPhone beta"; still no App Store date;
 - ask players to report bugs: in the game, the gear at the top of the
   Lobby, then **Help**, then **Report a problem** (it needs a free
   account), or in the
@@ -143,6 +146,7 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 | 6 Pyranda, 14 Terradon, 15 Sunbara (champion spotlights)             | the drawing, and each skill's button as a phone shows it in battle (owner, 28 Nov)                     | `CHAMP=<id>` `kit.spec.ts`, then `make-posts.mjs`                                     |
 | 16 How to play (carousel and story)                                  | a duel's controls (numbered from their boxes), 2v2's orb spots, the ring; Pyranda's buttons            | `guide.spec.ts`, `CHAMP=pyranda` `kit.spec.ts`, then `POSTS=0 GUIDE=1 make-posts.mjs` |
 | 17 What's new (carousel and story)                                   | the Lobby at Golden Hour with a streak, the Mythic Hall's Void Shards, a rainbow gift box in the Plaza | `news.spec.ts` (frame `plaza-3`), then `POSTS=0 NEWS=1 make-posts.mjs`                |
+| 18 iPhone beta (post and story)                                      | the app icon over the duel (post 11's pair)                                                            | `battles.spec.ts`, then `POSTS=0 BETA=1 make-posts.mjs`                               |
 | 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                                  | `skins.spec.ts`, `make-reel.py`                                                       |
 | 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                                        | `report.spec.ts`, then `make-posts.mjs`                                               |
 | 11 Play it like an app                                               | the app icon, and Safari's steps (iOS, not the game)                                                   | `HOWTO=1 make-posts.mjs`; new iOS: new screenshots                                    |
@@ -235,6 +239,7 @@ point to the link in bio.
 | Tue 1 Dec, 5:40 PM  | 3. The roster             |
 | Wed 2 Dec, 11:40 AM | 16. How to play           |
 | Wed 2 Dec, 5:40 PM  | 4. Raid boss: Lumiwick    |
+| Thu 3 Dec, 9:40 AM  | 18. iPhone beta           |
 | Thu 3 Dec, 11:40 AM | 17. What's new            |
 | Thu 3 Dec, 5:40 PM  | 12. The Plaza             |
 | Fri 4 Dec, 5:40 PM  | 10. Found a bug? Tell us  |
