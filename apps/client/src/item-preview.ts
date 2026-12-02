@@ -190,6 +190,14 @@ export function openItemPreview(p: ItemPreview): ItemPreviewHandle {
     document.removeEventListener("keydown", onKey, true);
     scrim.removeAttribute("data-item-preview");
     scrim.removeAttribute("data-ui-confirm");
+    // The window fades away for a moment: its buttons stop counting now,
+    // so one opened straight after is the only one with a close.
+    scrim
+      .querySelectorAll("[data-ip-close], [data-ip-action]")
+      .forEach((el) => {
+        el.removeAttribute("data-ip-close");
+        el.removeAttribute("data-ip-action");
+      });
     scrim.style.pointerEvents = "none";
     const modal = scrim.querySelector(".item-preview");
     void Promise.all([
