@@ -131,6 +131,7 @@ import { bakeSprite, bakeView } from "./plaza-sprite";
 import { stepPlazaView } from "./plaza-view";
 import {
   PLAY_OF_DAY,
+  playOfDayHeading,
   playOfDayMode,
   playOfDaySchema,
 } from "../../../../packages/shared/src/play-of-day";
@@ -3840,7 +3841,7 @@ export function openPlaza(options) {
       star && spr
         ? `star|${star.name}|${starSkin(star)}|${star.me ? claps : ""}|${ICON_IMG("heart").complete}`
         : best
-          ? `best|${best.name}|${best.character}|${best.kos}|${best.mode}|${bestSpr ? bestSpr.width : 0}`
+          ? `best|${best.name}|${best.character}|${best.kos}|${best.mode}|${best.span}|${bestSpr ? bestSpr.width : 0}`
           : `idle|${ev.on}`;
     ledShown = words.slice(0, words.indexOf("|"));
     // (Painted again once the fonts have loaded, too.)
@@ -3854,7 +3855,7 @@ export function openPlaza(options) {
           q.textAlign = "left";
           q.fillStyle = "#ff9bd2";
           q.font = "800 16px 'DM Sans', sans-serif";
-          q.fillText("PLAY OF THE DAY", h + 34, 40);
+          q.fillText(playOfDayHeading(best.span), h + 34, 40);
           q.fillStyle = "#fff";
           // The whole name, smaller if it must be (20 letters at most).
           let size = 46;

@@ -1131,7 +1131,8 @@ it("honors the others of a finished match when a player says GG", async () => {
 });
 
 it("shows the play of the day on the Plaza's wall as you arrive", async () => {
-  // The database's answer (migration 20261202160000), asked once.
+  // The database's answer (migration 20261202160000), asked once: a quiet
+  // day, so the week's best.
   let asked = 0;
   const best = {
     name: "Cy",
@@ -1139,7 +1140,8 @@ it("shows the play of the day on the Plaza's wall as you arrive", async () => {
     kos: 5,
     dealt: 1500,
     mode: "teams",
-    at: "2026-12-02T01:00:00Z",
+    at: "2026-11-29T01:00:00Z",
+    span: "week",
   };
   accounts.provider.playOfDay = async () => {
     asked++;

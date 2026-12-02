@@ -4,8 +4,9 @@ import { openPlaza, snap } from "./helpers";
 /*
  * The play of the day on the Plaza's LED wall (migration 20261202160000):
  * the game server sends the best showing in a match against people over the
- * last day, and the wall takes turns between it and its own screen while no
- * one is on the runway (PLAY_OF_DAY.showMs each).
+ * last day (or, on a quiet day, the week: the play of the week), and the
+ * wall takes turns between it and its own screen while no one is on the
+ * runway (PLAY_OF_DAY.showMs each).
  */
 const BEST = {
   name: "Maximiliano Ferreira",
@@ -54,3 +55,21 @@ for (const size of [
     expect(errors).toEqual([]);
   });
 }
+
+test("a quiet day shows the play of the week", async ({ page }, info) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await openPlaza(page);
+  await page.evaluate(() => (window as any).__plazaPosition(1100, 400));
+  await page.evaluate(
+    (best) => (window as any).__sock.fire("plaza-potd", best),
+    { ...BEST, name: "Kai", kos: 3, mode: "duel", span: "week" },
+  );
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__plaza.potd?.span))
+    .toBe("week");
+  await expect.poll(() => led(page), { timeout: 40_000 }).toBe("best");
+  await page.waitForTimeout(400);
+  await snap(page, info, "plaza-potd-week-844");
+  expect(errors).toEqual([]);
+});

@@ -5,7 +5,9 @@ import {
 } from "../../apps/server/src/play-of-day";
 import {
   PLAY_OF_DAY,
+  playOfDayHeading,
   playOfDayMode,
+  playOfDaySchema,
 } from "../../packages/shared/src/play-of-day";
 
 // The Plaza's play of the day (migration 20261202160000): the game server
@@ -17,6 +19,7 @@ const best = (kos: number) => ({
   dealt: 1500,
   mode: "teams",
   at: "2026-12-02T01:00:00Z",
+  span: "day" as const,
 });
 
 describe("the play of the day feed", () => {
@@ -53,6 +56,19 @@ describe("the play of the day feed", () => {
     expect(samePlayOfDay(best(3), best(4))).toBe(false);
     expect(samePlayOfDay(null, best(3))).toBe(false);
     expect(samePlayOfDay(null, null)).toBe(true);
+  });
+  it("calls the week's best the play of the week", () => {
+    // An answer from before the week's fallback reads as the day's.
+    const { span, ...older } = best(2);
+    expect(span).toBe("day");
+    const parsed = playOfDaySchema.parse(older);
+    expect(parsed.span).toBe("day");
+    expect(playOfDayHeading(parsed.span)).toBe("PLAY OF THE DAY");
+    const week = playOfDaySchema.parse({ ...older, span: "week" });
+    expect(playOfDayHeading(week.span)).toBe("PLAY OF THE WEEK");
+    expect(playOfDaySchema.safeParse({ ...older, span: "year" }).success).toBe(
+      false,
+    );
   });
   it("words each mode", () => {
     expect(playOfDayMode("duel")).toBe("Duel");
