@@ -325,7 +325,6 @@ for (const size of SIZES)
       await expect(card.locator(".pf-card-tags")).toContainText(
         "Crystal Voltkit",
       );
-      // Honors received (a GG after a match), once there is one.
       // Your rivals on the Overview: name, your record (you first), and a
       // tick on one you've beaten since.
       const rivals = panel.locator(".pf-rival");
@@ -350,6 +349,7 @@ for (const size of SIZES)
         expect(fit.full, "the rival's name reads in full").toBe(true);
         expect(fit.height).toBeGreaterThanOrEqual(39.5);
       }
+      // Honors received (a GG after a match), once there is one.
       const honors = card.locator(".pf-honor-tag");
       await expect(honors).toHaveText("👏 12");
       await expect(honors).toHaveAttribute("aria-label", "12 honors");
