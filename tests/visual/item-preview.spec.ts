@@ -63,6 +63,17 @@ const ink = (page: Page) =>
       .join("|");
   }, BIG);
 
+/** The preview's canvases are drawn at the size of the picture's box. */
+const sized = (page: Page) =>
+  page.evaluate((sel) => {
+    const el = document.querySelector<HTMLElement>(sel);
+    const canvases = [...(el?.querySelectorAll("canvas") ?? [])];
+    if (!el || !canvases.length) return false;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const w = Math.round(el.offsetWidth * dpr);
+    return canvases.every((c) => Math.abs(c.width - w) <= 1);
+  }, BIG);
+
 /** The preview is in the safe area, reads whole, and has a 44 px close. */
 async function checkPreview(page: Page, size: (typeof SIZES)[number]) {
   const preview = page.locator(PREVIEW);
@@ -221,7 +232,13 @@ test("with Reduce motion the preview shows one still moment", async ({
     await page.click("#lobby-journey-card");
     await page.click('[data-ui-jtab="levels"]');
     await page.click('[data-journey-item="solar-aura"]');
+    // Wait for the still drawn at the canvas's final size: a canvas is
+    // 300×150 until the preview sizes it, and the window's open animation
+    // can draw it again once it has settled (CI's slow renderer read the
+    // first moment too early, #820).
+    await expect.poll(() => sized(page), { timeout: 10_000 }).toBe(true);
     await expect.poll(() => ink(page)).not.toBe("");
+    await settle(page);
     const first = await ink(page);
     await page.waitForTimeout(600);
     expect(await ink(page)).toBe(first);
