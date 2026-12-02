@@ -5,6 +5,7 @@ import { openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { whenSettled } from "../ui/motion";
 import { parse, patch } from "../ui/patch";
 import {
+  rosterLookPreview,
   rosterMarkup,
   rosterOrder,
   rosterView,
@@ -148,6 +149,8 @@ export function openRoster(
   let template: HTMLElement;
   let panel: HubPanel;
   let closed = false;
+  /** A look's large preview, while it is open. */
+  let lookPreview: ItemPreviewHandle | undefined;
   let preview: ShopPreviewHandle | undefined;
   /** A skill shown large (its window), while it is open. */
   let skillWindow: ItemPreviewHandle | undefined;
@@ -301,6 +304,26 @@ export function openRoster(
       panel.close();
       hooks.practice?.(c);
       return;
+    } else if (d.rosterLook) {
+      // A look's large preview (item-preview.ts), with the way to it: the
+      // Wardrobe for one you own, the Shop for one you don't (both the
+      // fitting room on this fighter's skins).
+      const c = view.focus;
+      const data = hooks.data();
+      const p = rosterLookPreview(c, d.rosterLook, data);
+      if (!p) return;
+      const have =
+        d.rosterLook === "original" || data.owned.includes(d.rosterLook);
+      p.action = {
+        label: have ? "Wardrobe" : "Shop",
+        icon: have ? "wardrobe" : "shop",
+        run: () => {
+          lookPreview?.close();
+          panel.close();
+          hooks.skins(c);
+        },
+      };
+      lookPreview = openItemPreview(p);
     } else if (d.rosterSkins) {
       const c = d.rosterSkins as CharacterId;
       panel.close();
@@ -408,6 +431,7 @@ export function openRoster(
     onClose: () => {
       closed = true;
       openRosters--;
+      lookPreview?.close();
       // (Its screen may be taken over by the next roster: let go of it.)
       for (const [type, fn] of listeners)
         root().removeEventListener(type, fn as EventListener);

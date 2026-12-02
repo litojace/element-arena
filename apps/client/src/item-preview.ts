@@ -9,7 +9,8 @@ import {
 import { menuIcon, type IconName as MenuIcon } from "./menu-icons";
 import { itemPicture } from "./shop-ui";
 import { fighterAvatar } from "./fighter-art";
-import { framePortrait } from "./portraits";
+import { avatarImage, framePortrait } from "./portraits";
+import { titleColorOf } from "./title-colors";
 import { titleTag } from "./title-tag";
 import { isColors } from "./skins/colors-fx";
 import {
@@ -48,7 +49,15 @@ import { enter, fadeIn, leave } from "./ui/motion";
 export type PreviewArt =
   | { cosmetic: string; champion: CharacterId; stars?: number }
   /** A title as it is worn: your fighter, a name, the title under it. */
-  | { title: string; champion: CharacterId; name?: string; color?: string }
+  | {
+      title: string;
+      /** Whose portrait: your fighter, or your avatar (the Ranks screen). */
+      champion?: CharacterId;
+      avatar?: string | null;
+      name?: string;
+      /** Its colour; else the title catalogue's (title-colors.ts). */
+      color?: string | null;
+    }
   | { html: string };
 
 /**
@@ -173,8 +182,13 @@ function artMarkup(art: PreviewArt) {
     );
   // A title as it is worn under your name, in its tier's lettering and
   // effect (title-tag.ts: a glint, stars, drifting colours).
-  if ("title" in art)
-    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(fighterAvatar(art.champion, "item-preview-title"))}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || "You")}</b>${titleTag(art.title, art.color)}</span><small>As it shows under your name</small></span>`;
+  if ("title" in art) {
+    const portrait = art.champion
+      ? fighterAvatar(art.champion, "item-preview-title")
+      : avatarImage(art.avatar);
+    const color = art.color ?? titleColorOf(art.title);
+    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(portrait)}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || "You")}</b>${titleTag(art.title, color)}</span><small>As it shows under your name</small></span>`;
+  }
   return art.html;
 }
 

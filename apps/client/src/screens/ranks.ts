@@ -1,6 +1,7 @@
 import { openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { parse, patch } from "../ui/patch";
 import {
+  rankTierPreview,
   ranksMarkup,
   ranksView,
   type RanksData,
@@ -8,6 +9,7 @@ import {
   type RanksView,
 } from "./ranks-view";
 import "./ranks.css";
+import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 
 /**
  * The Ranks panel's behaviour (UI remodel step 6). Markup comes from
@@ -40,6 +42,8 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
   let template: HTMLElement;
   let panel: HubPanel;
   let closed = false;
+  /** A tier's reward preview, while it is open. */
+  let preview: ItemPreviewHandle | undefined;
   const root = () => panel.root;
 
   function render() {
@@ -75,7 +79,16 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
       void load(view.scope === "friends" ? "friends" : "everyone");
     else if (d.ranksReportPhoto)
       hooks.reportPhoto?.(d.ranksReportPhoto, d.ranksReportName ?? "");
-    else if (d.ranksFriends !== undefined) {
+    else if (d.rankTier) {
+      // A tier's reward in its large preview (item-preview.ts).
+      const data = hooks.data();
+      const p = rankTierPreview(
+        Number(d.rankTier),
+        data.board?.rating,
+        data.me,
+      );
+      if (p) preview = openItemPreview(p);
+    } else if (d.ranksFriends !== undefined) {
       panel.close();
       hooks.friends();
     }
@@ -107,6 +120,7 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
     onClose: () => {
       closed = true;
       clearInterval(tick);
+      preview?.close();
       hooks.onClose?.();
     },
   });
