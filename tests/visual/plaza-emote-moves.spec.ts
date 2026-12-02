@@ -1,0 +1,429 @@
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import type { TestInfo } from "@playwright/test";
+import { openPlaza, snap } from "./helpers";
+import {
+  PLAZA,
+  PLAZA_EMOTES,
+  PLAZA_PAIR,
+} from "../../packages/shared/src/plaza";
+
+// Plaza emotes move the fighter's own arms, legs, head and tail
+// (plaza-emote-moves.ts, drawn from its rig parts by plaza-rig.ts), not just
+// a squash of its picture. The rig at rest must be the sprite; each emote
+// is snapped mid-move as a strip of frames.
+const PHONE = { width: 844, height: 390 };
+
+/** Attach a picture to the report (and save it under VISUAL_SHOTS). */
+async function keep(info: TestInfo, name: string, body: Buffer) {
+  await info.attach(name, { body, contentType: "image/png" });
+  const dir = process.env.VISUAL_SHOTS;
+  if (dir) {
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${name}.png`), body);
+  }
+}
+
+async function ready(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() =>
+          (window as any).__plaza.rigReady((window as any).__plaza.P),
+        ),
+      {
+        timeout: 20_000,
+      },
+    )
+    .toBe(true);
+}
+/** A strip of `ages` (seconds into the emote) of body `who` ("me" or a name). */
+async function strip(
+  page: Page,
+  who: string,
+  set: string,
+  ages: number[],
+  total: number,
+  pair = false,
+) {
+  const shots: Buffer[] = [];
+  for (const age of ages) {
+    const clip = await page.evaluate(
+      ([who, set, age, total, pair]) => {
+        const p = (window as any).__plaza;
+        const b =
+          who === "me"
+            ? p.P
+            : [...p.others.values()].find((o: any) => o.name === who);
+        if (pair) b.pairT = (total as number) - (age as number);
+        b.emoteT = (total as number) - (age as number);
+        if (!pair && b.emote !== set) p.showEmote(b, set);
+        if (!pair) b.emoteT = (total as number) - (age as number);
+        const c = p.worldClient(b.x, b.y - 40);
+        return { x: c.x - 90, y: c.y - 90, width: 180, height: 150 };
+      },
+      [who, set, age, total, pair] as const,
+    );
+    // One frame, so the pose drawn is this moment's.
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => r(0))),
+    );
+    shots.push(await page.screenshot({ clip }));
+  }
+  return shots;
+}
+
+test("emotes move the fighter's limbs, and the rig at rest is the sprite", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await ready(page);
+  await page.evaluate(() => (window as any).__plaza.setZoom(1.6));
+  // Put together at rest, the parts are the picture: nearly every painted
+  // pixel matches (edges where two parts' anti-aliasing meet may differ).
+  const cmp = await page.evaluate(() => {
+    const p = (window as any).__plaza;
+    return p.rigVsSprite(p.P);
+  });
+  expect(cmp).not.toBeNull();
+  await keep(
+    info,
+    "rig-vs-sprite",
+    Buffer.from(cmp!.url.split(",")[1], "base64"),
+  );
+  expect(cmp!.off / cmp!.painted).toBeLessThan(0.08);
+
+  // Each emote plays on the rig (not the sprite) while it lasts.
+  for (const e of PLAZA_EMOTES) {
+    await page.evaluate((e) => {
+      const p = (window as any).__plaza;
+      p.showEmote(p.P, e);
+    }, e);
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          (window as any).__plaza.rigged((window as any).__plaza.P),
+        ),
+      )
+      .toBe(true);
+    const frames = await strip(
+      page,
+      "me",
+      e,
+      [0.4, 0.6, 0.8, 1.0],
+      PLAZA.emoteSeconds,
+    );
+    for (const [i, f] of frames.entries())
+      await keep(info, `emote-${PLAZA_EMOTES.indexOf(e)}-${i}`, f);
+  }
+  // Ended: the sprite again.
+  await page.evaluate(() => ((window as any).__plaza.P.emoteT = 0));
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        (window as any).__plaza.rigged((window as any).__plaza.P),
+      ),
+    )
+    .toBe(false);
+  await snap(page, info, "plaza-emote-after-844x390");
+  expect(errors).toEqual([]);
+});
+
+test("pair emotes: the two step in and reach for each other", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await ready(page);
+  await page.evaluate(() => {
+    const w = window as any,
+      me = w.__plazaWorld.bodyOf("local");
+    w.__plazaWorld.join("other", "acct-other", {
+      name: "Rin",
+      title: null,
+      titleColor: null,
+      level: 7,
+      character: "astrabun",
+      skin: null,
+    });
+    Object.assign(w.__plazaWorld.bodyOf("other"), { x: me.x + 110, y: me.y });
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...(window as any).__plaza.others.values()].some(
+          (b: any) => b.name === "Rin",
+        ),
+      ),
+    )
+    .toBe(true);
+  await page.evaluate(() => (window as any).__plaza.setZoom(1.6));
+  for (const kind of ["highfive", "hug", "dance"]) {
+    await page.evaluate((kind) => {
+      const p = (window as any).__plaza,
+        rin = [...p.others.values()].find((o: any) => o.name === "Rin");
+      p.P.face = rin.x >= p.P.x ? 1 : -1;
+      rin.face = -p.P.face;
+      p.startPair(p.P, kind);
+      p.startPair(rin, kind);
+    }, kind);
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const p = (window as any).__plaza,
+              rin = [...p.others.values()].find((o: any) => o.name === "Rin");
+            return p.rigged(p.P) && p.rigged(rin);
+          }),
+        { timeout: 20_000 },
+      )
+      .toBe(true);
+    for (const age of [0.5, 0.8, 1.2]) {
+      await page.evaluate(
+        ([age, total]) => {
+          const p = (window as any).__plaza;
+          for (const b of [p.P, ...p.others.values()])
+            if (b.pairT > 0) b.pairT = b.emoteT = total - age;
+        },
+        [age, PLAZA_PAIR.playSeconds] as const,
+      );
+      await page.evaluate(
+        () => new Promise((r) => requestAnimationFrame(() => r(0))),
+      );
+      const clip = await page.evaluate(() => {
+        const p = (window as any).__plaza,
+          c = p.worldClient(p.P.x + 55, p.P.y - 40);
+        return { x: c.x - 160, y: c.y - 95, width: 320, height: 160 };
+      });
+      await keep(info, `pair-${kind}-${age}`, await page.screenshot({ clip }));
+      if (age === 0.8) {
+        // Each stepped toward the other, by the same amount.
+        const [mine, hers, gap] = await page.evaluate(() => {
+          const p = (window as any).__plaza,
+            rin = [...p.others.values()].find((o: any) => o.name === "Rin");
+          return [p.P.rigStep, rin.rigStep, Math.abs(rin.x - p.P.x)];
+        });
+        console.log(kind, mine, hers, gap);
+        expect(mine).toBeGreaterThan(5);
+        expect(hers).toBeCloseTo(mine, 0);
+      }
+    }
+    await page.evaluate(() => {
+      const p = (window as any).__plaza;
+      for (const b of [p.P, ...p.others.values()]) b.pairT = b.emoteT = 0;
+    });
+  }
+  expect(errors).toEqual([]);
+});
+
+// Every champion: its rig at rest is its sprite, and each move as a strip
+// of frames (saved under VISUAL_SHOTS for the pull request).
+const CHAMPIONS = [
+  "voltkit",
+  "cindrake",
+  "tidefin",
+  "auralynx",
+  "lumoth",
+  "mystowl",
+  "terradon",
+  "duskveil",
+  "coilemur",
+  "pyranda",
+  "glacelle",
+  "halcyra",
+  "sunbara",
+  "astrabun",
+  "wombolder",
+  "shadopus",
+  "pangrove",
+  "mossloth",
+];
+const MOVES = [...PLAZA_EMOTES, "highfive", "hug", "dance"];
+test("every champion: the rig at rest is its sprite, and each move's frames", async ({
+  page,
+}, info) => {
+  test.setTimeout(300_000);
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  const off: Record<string, number> = {};
+  for (const id of CHAMPIONS) {
+    let cmp: { url: string; off: number; painted: number } | null = null;
+    await expect
+      .poll(
+        async () =>
+          (cmp = await page.evaluate(
+            (id) => (window as any).__plaza.rigVsSprite(id),
+            id,
+          )) !== null,
+        { timeout: 30_000 },
+      )
+      .toBe(true);
+    off[id] = cmp!.off / cmp!.painted;
+    await keep(
+      info,
+      `rest-${id}`,
+      Buffer.from(cmp!.url.split(",")[1], "base64"),
+    );
+    for (const [i, key] of MOVES.entries()) {
+      const pair = i >= PLAZA_EMOTES.length;
+      const ages = pair ? [0.3, 0.6, 0.9, 1.2, 1.5] : [0.3, 0.5, 0.7, 0.9, 1.1];
+      const url = await page.evaluate(
+        ([id, key, ages]) => (window as any).__plaza.rigStrip(id, key, ages, 2),
+        [id, key, ages] as const,
+      );
+      expect(url, `${id} ${key}`).not.toBeNull();
+      if (process.env.VISUAL_SHOTS)
+        await keep(
+          info,
+          `move-${id}-${i}`,
+          Buffer.from(url.split(",")[1], "base64"),
+        );
+    }
+  }
+  for (const [id, share] of Object.entries(off))
+    expect(share, `${id}: rig at rest vs sprite`).toBeLessThan(0.08);
+  expect(errors).toEqual([]);
+});
+
+// Cheap enough for a crowd on an old phone: at 4x CPU slowdown, a fighter
+// on its rig costs no more than a few times its sprite to draw, and only
+// while it emotes (EMOTE_COST_MEASURE=1 prints the numbers).
+test("a fighter on its rig is cheap to draw, at 4x CPU slowdown", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await ready(page);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const runs: { sprite: number; rig: number }[] = [];
+  for (let i = 0; i < 7; i++)
+    runs.push(
+      await page.evaluate(() => {
+        const p = (window as any).__plaza;
+        return p.rigCost(p.P, 100);
+      }),
+    );
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  const med = (k: "sprite" | "rig") =>
+    runs.map((r) => r[k]).sort((a, b) => a - b)[3];
+  if (process.env.EMOTE_COST_MEASURE)
+    console.log(
+      `ms per fighter at 4x: sprite ${med("sprite").toFixed(3)}, rig ${med("rig").toFixed(3)}`,
+    );
+  // Measured 1.6x the sprite (nine pictures, trimmed to what they paint,
+  // against one; untrimmed it was 6x), and only while an emote plays. The
+  // limit leaves room for a busy machine's noise.
+  expect(med("rig")).toBeLessThan(med("sprite") * 3);
+  expect(errors).toEqual([]);
+});
+
+// The Plaza while you emote, at the small phones (one with a Dynamic
+// Island inset) and a desktop: the moving fighter, its bubble and the HUD.
+for (const viewport of [
+  { width: 667, height: 375, inset: null },
+  { width: 844, height: 390, inset: null },
+  {
+    width: 852,
+    height: 393,
+    inset: { left: 59, right: 59, bottom: 21, top: 0 },
+  },
+  { width: 1440, height: 900, inset: null },
+]) {
+  test(`emoting on the Plaza at ${viewport.width}x${viewport.height}${viewport.inset ? " with a Dynamic Island" : ""}`, async ({
+    browser,
+  }, info) => {
+    const phone = viewport.width < 1000;
+    const context = await browser.newContext({
+      viewport: { width: viewport.width, height: viewport.height },
+      isMobile: phone,
+      hasTouch: phone,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openPlaza(page);
+      if (viewport.inset)
+        await page.evaluate((inset) => {
+          for (const [key, value] of Object.entries(inset))
+            document.documentElement.style.setProperty(
+              `--safe-${key}`,
+              `${value}px`,
+            );
+        }, viewport.inset);
+      await ready(page);
+      for (const [e, age] of [
+        ["👋", 0.6],
+        ["🔥", 0.95],
+      ] as const) {
+        await page.evaluate(
+          ([e, age, total]) => {
+            const p = (window as any).__plaza;
+            p.showEmote(p.P, e);
+            p.P.emoteT = total - age;
+          },
+          [e, age, PLAZA.emoteSeconds] as const,
+        );
+        await expect
+          .poll(() =>
+            page.evaluate(() =>
+              (window as any).__plaza.rigged((window as any).__plaza.P),
+            ),
+          )
+          .toBe(true);
+        await snap(
+          page,
+          info,
+          `plaza-emote-${PLAZA_EMOTES.indexOf(e)}-${viewport.width}x${viewport.height}`,
+        );
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+// Reduce motion: the same gestures, smaller and slower, nothing hops.
+test("Reduce motion: a calmer emote, feet on the ground", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize(PHONE);
+  const errors = await openPlaza(page);
+  await ready(page);
+  for (const key of ["🔥", "💃", "👋"]) {
+    const [full, calm] = await page.evaluate((key) => {
+      const p = (window as any).__plaza,
+        ages = [0.3, 0.6, 0.9, 1.2];
+      return [
+        p.rigStrip("voltkit", key, ages, 2),
+        p.rigStrip("voltkit", key, ages, 2, true),
+      ];
+    }, key);
+    await keep(
+      info,
+      `calm-${PLAZA_EMOTES.indexOf(key)}-full`,
+      Buffer.from(full.split(",")[1], "base64"),
+    );
+    await keep(
+      info,
+      `calm-${PLAZA_EMOTES.indexOf(key)}`,
+      Buffer.from(calm.split(",")[1], "base64"),
+    );
+  }
+  // The Plaza itself plays the calm version: no hop in the jump.
+  await page.evaluate(() => {
+    const p = (window as any).__plaza;
+    p.showEmote(p.P, "🔥");
+    p.P.emoteT = 2.6 - 0.25;
+  });
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__plaza.P.pose?.y))
+    .toBe(0);
+  expect(errors).toEqual([]);
+});

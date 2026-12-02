@@ -64,8 +64,11 @@ export function masksFailed(
 
 /** Set once a fighter showed this browser can't draw the masks. */
 let flatOnly = false;
+/** Whether this browser draws fighters flat (see above): the emote rig's
+ *  parts (plaza-rig.ts) follow the same choice. */
+export const spritesFlatOnly = () => flatOnly;
 
-function load(url: string): Promise<HTMLImageElement> {
+export function load(url: string): Promise<HTMLImageElement> {
   const im = new Image();
   im.decoding = "async";
   return new Promise((resolve, reject) => {
@@ -105,7 +108,9 @@ const pixels = (c: HTMLCanvasElement) =>
  * for the GPU, so the bigger sprite costs no more a frame, and the CPU
  * canvas the check needed is let go.
  */
-async function handOver(c: HTMLCanvasElement): Promise<CanvasImageSource> {
+export async function handOver(
+  c: HTMLCanvasElement,
+): Promise<CanvasImageSource> {
   if (typeof createImageBitmap !== "function") return c;
   try {
     const bitmap = await createImageBitmap(c);

@@ -138,6 +138,32 @@ function box(id: CharacterId, part: Part, dir: Facing, costume = false) {
 }
 const pivot = (part: Part, x: number, y: number) => proportioned(part, x, y);
 /**
+ * Where a part's crop sits, as a rig asset places it, without drawing it:
+ * the crop box (art units: x, y, width, height), its pivot as a fraction of
+ * the box, and the pivot in rig pixels from the root. The Plaza draws its
+ * fighters from the same crops when they emote (plaza/plaza-rig.ts).
+ */
+export function partLayout(
+  id: CharacterId,
+  part: Part,
+  dir: Facing = "down",
+  look: SkinLook | null = null,
+) {
+  const b = box(id, part, dir, wearsCostume(look));
+  const joint =
+    dir === "down"
+      ? definitions[part].pivot
+      : (profilePivot(id, dir, part) ?? definitions[part].pivot);
+  const q = pivot(part, joint[0], joint[1]);
+  return {
+    box: b,
+    originX: (q[0] - b[0]) / b[2],
+    originY: (q[1] - b[1]) / b[3],
+    x: (q[0] - 100) * 0.5,
+    y: (q[1] - 130) * 0.5,
+  };
+}
+/**
  * Rest offsets (in rig pixels, half of art units) the rig uses to keep the
  * face parts attached to the head while it bobs, tilts and recoils.
  */
@@ -196,20 +222,12 @@ function asset(
   render = creatureSvgRenderer(id, dir, mood, look),
 ): RigAsset {
   const suffix = skinSuffix(id, look);
-  const { pivot: defaultPivot } = definitions[part];
-  const b = box(id, part, dir, wearsCostume(look));
-  const joint =
-    dir === "down"
-      ? defaultPivot
-      : (profilePivot(id, dir, part) ?? defaultPivot);
-  const q = pivot(part, joint[0], joint[1]);
+  const { box: b, originX, originY, x, y } = partLayout(id, part, dir, look);
   const key =
     part === "eyes"
       ? moodKey(id, dir, mood, suffix)
       : rigKey(id, dir, part, suffix);
   artWidths.set(key, b[2]);
-  const originX = (q[0] - b[0]) / b[2],
-    originY = (q[1] - b[1]) / b[3];
   artOrigins.set(key, [originX, originY]);
   const svg = render(part, b.join(" "));
   lastSvg = svg;
@@ -220,8 +238,8 @@ function asset(
     height: b[3],
     originX,
     originY,
-    x: (q[0] - 100) * 0.5,
-    y: (q[1] - 130) * 0.5,
+    x,
+    y,
   };
 }
 /**
