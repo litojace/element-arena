@@ -587,9 +587,15 @@
   }
   .roster-stage-role,
   .roster-stats,
-  .roster-hint,
-  .roster-tricks {
+  .roster-hint {
     display: none;
+  }
+  /* Raid tricks stay on a phone (owner, 2 Dec 2026): some aren't a skill's
+     (an element's affinity), so the skill's window can't show them. */
+  .roster-tricks {
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: calc(11px * var(--text-scale, 1));
   }
   .roster-skills {
     gap: 4px;
@@ -775,11 +781,11 @@
 }
 
 /* A fighter's page on a small phone (667 px wide: the page's half is
-   351 px). Three equal buttons at the widest label ("Test skills") need
-   386 px there, so Select ran off the panel's edge. The mastery line has
-   no room at this width anyway (ui/phone-fit.css folds it away): drop its
-   slot, let each button take its own label's width, and give what is left
-   to the main action. */
+   351 px). The mastery line has no room at this width (ui/phone-fit.css
+   folds it away): drop its slot and share the row out in equal thirds, so
+   Try skins, Test skills and Select are one width (owner, 2 Dec 2026: the
+   28 Nov "neighbours match" rule; they were 97, 107 and 107 px). Each
+   third (about 111 px) holds "Test skills" with its icon. */
 @media (max-height: 500px) and (max-width: 740px) {
   .roster-room[data-roster-mode="detail"] .ui-panel-foot > .ui-foot-info {
     display: none;
@@ -790,10 +796,8 @@
     min-width: 0;
   }
   .roster-room[data-roster-mode="detail"] .ui-actions > .ui-btn {
-    flex: 0 1 auto;
+    flex: 1 1 0;
     width: auto;
-  }
-  .roster-room[data-roster-mode="detail"] .ui-actions > .ui-btn:last-child {
-    flex: 1 0 auto;
+    min-width: 0;
   }
 }

@@ -1,4 +1,5 @@
 import { svgMarkup } from "./svg-markup";
+import { skillPreview } from "../../apps/client/src/skills-window";
 import { expect, it } from "vitest";
 import {
   CHARACTERS,
@@ -125,8 +126,11 @@ it("loads original art and valid public metadata for every fighter and direction
   expect(rosterDetail("terradon", { tab: "overview" })).not.toContain(
     COMBOS.terradon.text,
   );
-  expect(rosterDetail("terradon", { tab: "skills", skill: "basic" })).toContain(
-    `${Math.round((CHARACTERS.terradon.basic.interval ?? 0) * 1000)} ms between attacks`,
+  // The basic attack's pace is in its window (a tapped row, skills-window.ts).
+  expect(
+    skillPreview("terradon", "basic", { skills: [], basic: "LMB" }).kind,
+  ).toContain(
+    `${Math.round((CHARACTERS.terradon.basic.interval ?? 0) * 1000)} ms`,
   );
   expect(detail).not.toContain("PLACEHOLDER");
   expect(rosterDetail("voltkit", { tab: "skills" })).toContain("Thunderstorm");

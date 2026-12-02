@@ -29,8 +29,8 @@ import { previewShape, type PreviewShape } from "./skill-preview";
  * The reach is the area the skill covers, drawn from the same shapes as
  * the aim preview in a battle (skill-preview.ts previewShape: range,
  * radius, arc, spread, landing spot), on an open court: what you see is
- * what can hit. It plays a short cast on a loop, CSS only (a still with
- * Settings → Reduce motion), and goes when the window closes.
+ * what can hit. It is cast out from the fighter each time a skill shows,
+ * CSS only, once (a still with Settings → Reduce motion).
  */
 
 /** A fighter's skills in the order the Skills tab lists them. */

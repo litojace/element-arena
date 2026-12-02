@@ -8,7 +8,7 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 // item-preview.ts): its picture over its reach, key and cooldown, the whole
 // description, the combo and raid notes, and ‹ › through the fighter's
 // skills. Checked at the review sizes: in the safe areas, words whole,
-// 44 px controls, the reach playing (still with Reduce motion).
+// 44 px controls, the reach cast out as it shows (still with Reduce motion).
 const SIZES: {
   name: string;
   width: number;
@@ -37,18 +37,9 @@ async function openSkills(page: Page) {
   await settle(page);
 }
 
-/**
- * The shared layout rules. The detail's foot (Try skins, Test skills,
- * Select) is a few px unequal at 667×375, as it was before this change:
- * reported to the owner, not part of the skills (roster.spec.ts measures
- * its sizes).
- */
+/** The shared layout rules (tests/visual/ui-measure.ts). */
 async function sharedRules(page: Page, size: (typeof SIZES)[number]) {
-  return (
-    await layoutProblems(page, { inset: size.inset, phone: size.phone })
-  ).filter(
-    (p) => !(size.name === "667x375" && p.startsWith("unequal buttons")),
-  );
+  return layoutProblems(page, { inset: size.inset, phone: size.phone });
 }
 
 /** The window is in the safe area, reads whole, its controls 44 px. */
@@ -117,9 +108,41 @@ for (const size of SIZES)
       for (const row of await page.locator(".roster-skill").all())
         expect((await row.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(await sharedRules(page, size)).toEqual([]);
+      // The foot's buttons are one width, on one line (owner, 2 Dec 2026:
+      // at 667×375 they were 97, 107 and 107 px).
+      const foot = await page
+        .locator(".roster-room .ui-panel-foot .ui-actions > .ui-btn")
+        .evaluateAll((bs) =>
+          bs.map((b) => {
+            const r = b.getBoundingClientRect();
+            return {
+              w: r.width,
+              top: r.top,
+              cut: b.scrollWidth > b.clientWidth + 1,
+            };
+          }),
+        );
+      expect(foot).toHaveLength(3);
+      for (const b of foot) {
+        expect(Math.abs(b.w - foot[0]!.w)).toBeLessThanOrEqual(1);
+        expect(Math.abs(b.top - foot[0]!.top)).toBeLessThanOrEqual(1);
+        expect(b.cut).toBe(false);
+      }
+      // Raid tricks show on a phone too: some aren't a skill's (Voltkit's
+      // Electric affinity against the Storm Twins), so no window has them.
+      await expect(page.locator(".roster-tricks")).toContainText(
+        "Electric affinity",
+      );
+      await page.locator(".roster-tricks").scrollIntoViewIfNeeded();
+      await expect(page.locator(".roster-tricks")).toBeVisible();
+      expect(await sharedRules(page, size)).toEqual([]);
+      await snap(page, info, `skills-tricks-${size.name}`);
+      await page
+        .locator("[data-roster-region=body]")
+        .evaluate((b) => (b.scrollTop = 0));
       await snap(page, info, `skills-list-${size.name}`);
 
-      // Lightning Rod (a zone with a reach): the window, its reach playing.
+      // Lightning Rod (a zone with a reach): the window, its reach cast out.
       const row = page.locator('[data-roster-skill="1"]');
       const name = (await row.locator(".roster-skill-text b").textContent())!;
       if (size.phone) await row.tap();

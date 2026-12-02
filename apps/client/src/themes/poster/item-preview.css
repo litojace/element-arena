@@ -323,8 +323,8 @@
 }
 
 /* A skill (skills-window.ts): its picture in the corner over its reach, the
-   area it covers drawn as the battle's aim preview draws it, playing the
-   cast on a loop (still with Reduce motion). */
+   area it covers drawn as the battle's aim preview draws it, cast out from
+   the fighter as it shows (still with Reduce motion). */
 :root[data-ui="poster"] .item-preview .ip-skill-art {
   position: relative;
   display: grid;
@@ -355,7 +355,9 @@
 }
 :root[data-ui="poster"] .item-preview .ip-reach-hit {
   transform-box: view-box;
-  animation: ip-skill-cast 2.4s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+  /* Once each time a skill shows (opened, or stepped to): the Poster look
+     has no endless animation but the title cover's (owner, 27 Nov). */
+  animation: ip-skill-cast 0.7s cubic-bezier(0.2, 0.8, 0.3, 1) both;
 }
 :root[data-ui="poster"] .item-preview .ip-reach-hit > * {
   fill: currentColor;
@@ -372,20 +374,12 @@
   vector-effect: non-scaling-stroke;
 }
 @keyframes ip-skill-cast {
-  0% {
+  from {
     opacity: 0;
     transform: scale(0.2);
   }
-  30% {
+  to {
     opacity: 1;
-    transform: scale(1);
-  }
-  78% {
-    opacity: 1;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
     transform: scale(1);
   }
 }
