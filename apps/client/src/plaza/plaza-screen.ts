@@ -4,6 +4,7 @@ import type { CharacterId, Reply } from "@arena/shared";
 import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
+import type { Flat } from "../creature-design";
 
 /**
  * The Plaza scene of the hub (hub redesign phase 3): the typed entry point
@@ -23,11 +24,12 @@ export interface PlazaScreenOptions {
   entrance?: string | null;
   victory?: string | null;
   /** An image URL for a fighter in a skin (canvas sprite); `flat` leaves
-   * out the masked overlays some browsers draw wrong (plaza-sprite.ts). */
+   * out the masked overlays some browsers draw wrong, or with "materials"
+   * only the champion's brush marks (Flat, creature-design.ts). */
   art(
     character: string,
     skin: { skin: string; stage?: number } | null,
-    flat?: boolean,
+    flat?: Flat,
     /** The Skin slot's palette (ignored under a champion skin). */
     colour?: string | null,
     /** Which way it faces (plaza-view.ts); the front when left out. */

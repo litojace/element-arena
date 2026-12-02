@@ -5,6 +5,7 @@ import {
   creatureSvg,
   groundEllipse,
   proportioned,
+  type Flat,
   type SkinLook,
 } from "./creature-design";
 import { MENU_GROUND_FLAT } from "./ground";
@@ -74,7 +75,7 @@ export function fighterArt(
   viewBox?: string,
   look?: SkinLook | null,
   /** Without masked overlays (see creatureLayers). */
-  flat = false,
+  flat: Flat = false,
   /** Which way it faces: the front, or the back and side the battle shows
    * (the Plaza turns fighters with how they walk, plaza-view.ts). */
   dir: Facing = "down",
