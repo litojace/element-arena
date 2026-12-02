@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
-// The Plaza's round HUD buttons (Map, the gift box, Album, Plaza today) are
+// The Plaza's round HUD buttons (Map, the gift box, Emote, Album, Plaza today) are
 // bare icons in the world, like the battle's corner icons (themes/poster/
 // plaza.css; owner, 28 Nov: "drop the black circle, keep just the icon a
 // little bigger, with a bit of shadow", then "the same for Today and the
@@ -27,6 +27,7 @@ const look = (page: Page) =>
       [
         ["pz-map-btn", "#pz-map-btn"],
         ["pz-treat", "#pz-treat"],
+        ["pz-emote-btn", "#pz-emote-btn"],
         ["pz-album-btn", "#pz-album-btn"],
         ["today", "#pz-quests > .pz-qbtn"],
       ] as const
@@ -70,7 +71,7 @@ const look = (page: Page) =>
   );
 
 for (const size of SIZES)
-  test(`the Plaza's Map, gift box, Album, Today and clock are bare at ${label(size)}`, async ({
+  test(`the Plaza's Map, gift box, Emote, Album, Today and clock are bare at ${label(size)}`, async ({
     browser,
   }, info) => {
     test.setTimeout(120_000);
@@ -98,7 +99,9 @@ for (const size of SIZES)
         );
         expect(b.icon[0], `${b.id} icon`).toBeGreaterThanOrEqual(36);
         expect(b.outline, `${b.id} ink outline`).toContain("drop-shadow");
-        expect(String(b.word), `${b.id} word`).toMatch(/Map|Gifts|Album|Today/);
+        expect(String(b.word), `${b.id} word`).toMatch(
+          /Map|Gifts|Emote|Album|Today/,
+        );
         if (b.badge) {
           expect(b.badge.shown).toBe(true);
           expect(b.badge.text).toMatch(/^(\d+\+?|✓)$/);

@@ -5654,11 +5654,18 @@ socket.on("chat", (line: ChatLine) => {
     );
   }
   // Nearby lines pop over the speaker's head. On the Plaza the server
-  // already pops its own emotes through the Plaza's state.
+  // pops other players' Plaza emotes through the Plaza's state, which
+  // leaves out your own fighter: yours pops from your line here, so an
+  // emote sent from the chat's quick chips shows over you too (the Emote
+  // button's already has: the scene doesn't show it twice).
   if (line.channel !== "place") return;
   const text = line.quick ? quickText(line.quick) : (line.text ?? "");
   if (hubScene === "plaza") {
-    if (!(line.quick && (PLAZA_EMOTES as readonly string[]).includes(text)))
+    const mine = line.from.id === accountsUI?.account?.id;
+    if (
+      mine ||
+      !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(text))
+    )
       plaza?.say(line.from.id, text);
   }
 });
