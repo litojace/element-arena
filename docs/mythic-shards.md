@@ -174,10 +174,26 @@ Giờ mỗi bậc **trả một lần cho mỗi tướng**, ngay khi trận đ�
 - Mọi trận đều tính, kể cả trận với bot (như huy hiệu trước giờ). Thưởng chỉ
   một lần cho mỗi tướng, nên đánh bot cũng không cày được mãi.
 
-## 9. Bước tiếp theo đã đề xuất (chưa làm)
+## 9. Vinh danh sau trận
 
-1. **Phần thưởng mùa rank mỗi tháng:** khung hoặc huy hiệu theo bậc cao nhất đạt
-   được trong tháng.
-2. **Ngọn lửa chuỗi thắng trên tên trong trận** (đụng tới HUD trận).
-3. Đối thủ truyền kiếp, vinh danh sau trận, pha hay nhất ngày trên màn LED ở
-   Plaza, giải đấu mini cuối tuần.
+Làm ngày 1/12, theo yêu cầu "làm luôn những việc tiếp theo".
+
+- **Cách vinh danh:** sau một trận có người thật (không có bot), gửi tin nhắn
+  nhanh **GG** trong phòng là vinh danh mọi người chơi khác của trận đó.
+  Không thêm nút nào: màn kết quả trên điện thoại đã đủ chật, còn GG vốn là
+  cách người chơi nói "trận hay".
+- **Server ghi lại:** `honorRoom` trong `server.ts` gọi `arena_give_honor`
+  (migration `20261202130000_honors.sql`), chỉ khi trận đã kết thúc và đã có
+  mã trận.
+- **Giới hạn:** mỗi trận một lần cho mỗi cặp người. Mỗi người tặng tối đa 30
+  lần một ngày (giờ Pacific). Không tự vinh danh mình được.
+- **Người nhận được báo ngay:** "Kai said GG: +1 honor (7) · 3 more for 50 coins".
+- **Mốc thưởng** (mỗi mốc một lần, `HONOR_REWARDS`): 10 lần được 50 xu; 25 lần
+  được 100 xu; 50 lần được 150 xu và danh hiệu **Good Sport** (Rare).
+- **Chưa làm:** hiện số lần được vinh danh trên thẻ người chơi.
+
+## 10. Bước tiếp theo đã đề xuất (chưa làm)
+
+1. Số lần được vinh danh trên thẻ người chơi.
+2. Đối thủ truyền kiếp, pha hay nhất ngày trên màn LED ở Plaza, giải đấu mini
+   cuối tuần.

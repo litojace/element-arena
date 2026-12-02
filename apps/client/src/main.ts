@@ -440,6 +440,7 @@ import { captureInvite, clearInvite, pendingInvite } from "./invite";
 import { lockScrollWhileOpen, setScrollLock } from "./scroll-lock";
 import { watchMenuMotion } from "./menu-motion";
 import {
+  HONOR_REWARDS,
   MASTERY_TIERS,
   masteryTier,
   progressSchema,
@@ -5550,6 +5551,17 @@ socket.on("server-update", (data: unknown) => {
 });
 // Coins, missions or Awakening changed after a match or raid.
 socket.on("economy-changed", () => void accountsUI.loadEconomy());
+// Someone said GG after your match (migration 20261202130000).
+socket.on("honored", (m: { from?: unknown; count?: unknown }) => {
+  const from = typeof m?.from === "string" ? m.from.slice(0, 40) : "A player";
+  const n = typeof m?.count === "number" ? m.count : 0;
+  const next = HONOR_REWARDS.find((r) => r.at > n);
+  toast(
+    `${from} said GG: +1 honor (${n})${next ? ` · ${next.at - n} more for ${next.coins} coins` : ""}`,
+    "ok",
+  );
+  if (HONOR_REWARDS.some((r) => r.at === n)) void accountsUI.loadEconomy();
+});
 socket.on("room-invite", (data: unknown) => roomInvites.receive(data));
 socket.on("party", (data: unknown) => {
   const parsed = partyStateSchema.safeParse(data);

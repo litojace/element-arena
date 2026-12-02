@@ -1099,6 +1099,37 @@ it("lets a player wear only the mastery flair their records unlock", async () =>
   expect((await emit(socket, "flair", { tier: null })).ok).toBe(true);
 });
 
+it("honors the others of a finished match when a player says GG", async () => {
+  const a = accounts.add(false),
+    b = accounts.add(false);
+  const sa = await connect(a.token),
+    sb = await connect(b.token);
+  const room = await emit(sa, "create", { name: "Honor" });
+  expect((await emit(sb, "join", { name: "Rival", code: room.code })).ok).toBe(
+    true,
+  );
+  const arena = server.rooms.get(room.code!)!;
+  const given: string[][] = [];
+  accounts.provider.giveHonor = async (match, from, to) => {
+    given.push([match, from, to]);
+    return 7;
+  };
+  const heard = new Promise<{ from: string; count: number }>((resolve) =>
+    sb.once("honored", resolve),
+  );
+  // (Chat allows one line in a moment, so one GG here: the room's match is
+  // over and recorded.)
+  arena.phase = "finished";
+  arena.matchId = "match-honor";
+  const said = await emit(sa, "chat-send", { channel: "room", quick: "gg" });
+  expect(said.error ?? "").toBe("");
+  await expect.poll(() => given.length).toBe(1);
+  expect(given[0][0]).toBe("match-honor");
+  expect(given[0][2]).not.toBe(given[0][1]);
+  expect((await heard).count).toBe(7);
+  delete accounts.provider.giveHonor;
+});
+
 it("shows a win streak's flame only from 3 wins, as the database says", async () => {
   const player = accounts.add(false);
   const socket = await connect(player.token);

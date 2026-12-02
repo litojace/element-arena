@@ -4084,6 +4084,38 @@ export function createArenaServer(
       }
       return null;
     };
+    /** Honors from `from` to the other people of the room's finished match;
+     *  each one honored hears it ("honored"). */
+    const honorRoom = async (
+      socket: import("socket.io").Socket,
+      from: string,
+    ) => {
+      const session = getSession(socket.id);
+      const arena = session && rooms.get(session.code);
+      if (
+        !arena ||
+        arena.phase !== "finished" ||
+        !arena.matchId ||
+        arena.bots.size > 0 ||
+        !accounts.giveHonor
+      )
+        return;
+      const owners = fighterAccounts.get(arena);
+      const name = socket.data.account?.displayName ?? "A player";
+      for (const p of arena.players) {
+        const to = owners?.get(p.id);
+        if (!to || to === from) continue;
+        try {
+          const n = await accounts.giveHonor(arena.matchId, from, to);
+          if (n > 0)
+            for (const s of io.sockets.sockets.values())
+              if (s.data.account?.id === to)
+                s.emit("honored", { from: name, count: n });
+        } catch {
+          /* Honors are a bonus: a failed one is skipped. */
+        }
+      }
+    };
     socket.on("chat-send", async (data: unknown, cb: unknown) => {
       if (!allowed(10) || !requirePlayer(cb)) return;
       const input = (data ?? {}) as {
@@ -4107,6 +4139,10 @@ export function createArenaServer(
         const session = getSession(socket.id);
         if (session) sent.line.fighter = session.id;
       }
+      // GG after a match against people honors everyone else who played it
+      // (migration 20261202130000): once a match each, by the server.
+      if (route.channel === "room" && sent.line.quick === "gg")
+        void honorRoom(socket, account()!.id);
       // On the Plaza an emote also pops over your head for everyone, the
       // way the Plaza's own emotes always have (older apps see it too).
       const pop = sent.line.quick && plazaEmoteFor(sent.line.quick);

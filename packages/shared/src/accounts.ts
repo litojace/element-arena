@@ -716,6 +716,15 @@ export const PLACEMENT_MATCHES = 5;
  * … 7 Legend), with that month's badge: the database's
  * arena_season_reward_coins (tests/integration/rank-seasons.test.ts).
  */
+/**
+ * Honors received after matches pay at these counts, once each (migration
+ * 20261202130000): coins, and at the last the title "Good Sport".
+ */
+export const HONOR_REWARDS = [
+  { at: 10, coins: 50 },
+  { at: 25, coins: 100 },
+  { at: 50, coins: 150, title: "Good Sport" },
+] as const;
 export const SEASON_REWARD_COINS = [0, 0, 50, 100, 150, 250, 400, 600] as const;
 export const RANK_TIERS = [
   { name: "Sprout", color: "#8ad66f", floors: [0, 900, 950], coins: 0 },
