@@ -163,6 +163,12 @@ export interface AccountProvider {
   photos?: AvatarPhotoStore;
   /** A player's avatar by account id (migration 20261119140000; service role). */
   avatarOf?(playerId: string): Promise<string | null>;
+  /**
+   * The public title catalogue's colours, { name: "#rrggbb" }, for the
+   * active titles (service role; names and colours only, no player data).
+   * Reward previews paint a title you don't own yet in its own colour.
+   */
+  titleColors?(): Promise<Record<string, string>>;
 }
 /** One kept message between friends, as the database returns it. */
 export interface StoredFriendMessage {
@@ -420,6 +426,18 @@ export function createAccountProvider(): AccountProvider {
       },
     },
     photos: createAvatarPhotoStore(() => admin() as unknown as PhotoClient),
+    async titleColors() {
+      const r = await admin()
+        .from("arena_titles")
+        .select("name,color")
+        .eq("active", true);
+      if (r.error) throw new Error(r.error.message);
+      const out: Record<string, string> = {};
+      for (const row of (r.data ?? []) as { name: unknown; color: unknown }[])
+        if (typeof row.name === "string" && typeof row.color === "string")
+          out[row.name] = row.color;
+      return out;
+    },
     async avatarOf(playerId) {
       try {
         const result = await admin().rpc("arena_avatar_of", {
@@ -710,6 +728,31 @@ export function installAccountRoutes(
           if (titleTierSchema.safeParse(tier).success)
             out[name] = tier as string;
       res.json(out);
+    }),
+  );
+  // Each active title's colour, { name: "#rrggbb" }: the public catalogue,
+  // so a reward preview shows a title you don't own in its real colour
+  // (owner, 2 Dec 2026). Names and colours only; kept 5 minutes. Without
+  // server storage (or on a database error) an empty map: previews then
+  // use the default title gold, as before. A failed read is not kept.
+  let titleColors: { at: number; value: Record<string, string> } | null = null;
+  app.get(
+    "/api/title-colors",
+    route(false, async (_req, res) => {
+      if (!titleColors || Date.now() - titleColors.at > 5 * 60_000) {
+        try {
+          const raw = (await provider.titleColors?.()) ?? {};
+          const value: Record<string, string> = {};
+          for (const [name, color] of Object.entries(raw))
+            if (/^#[0-9a-fA-F]{6}$/.test(color)) value[name] = color;
+          titleColors = { at: Date.now(), value };
+        } catch {
+          // Tried again on the next request; the old map, if any, meanwhile.
+          res.json(titleColors?.value ?? {});
+          return;
+        }
+      }
+      res.json(titleColors.value);
     }),
   );
   app.post(

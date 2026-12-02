@@ -75,7 +75,12 @@ const sized = (page: Page) =>
   }, BIG);
 
 /** The preview is in the safe area, reads whole, and has a 44 px close. */
-async function checkPreview(page: Page, size: (typeof SIZES)[number]) {
+async function checkPreview(
+  page: Page,
+  size: (typeof SIZES)[number],
+  /** Judge the screen under it too (the shared layout rules). */
+  screen = true,
+) {
   const preview = page.locator(PREVIEW);
   await expect(preview).toBeVisible();
   await settle(page);
@@ -120,9 +125,10 @@ async function checkPreview(page: Page, size: (typeof SIZES)[number]) {
     return out;
   });
   expect(problems).toEqual([]);
-  expect(
-    await layoutProblems(page, { inset: size.inset, phone: size.phone }),
-  ).toEqual([]);
+  if (screen)
+    expect(
+      await layoutProblems(page, { inset: size.inset, phone: size.phone }),
+    ).toEqual([]);
 }
 
 for (const size of SIZES)
@@ -209,6 +215,80 @@ for (const size of SIZES)
       await page.keyboard.press("Escape");
       await expect(page.locator("[data-item-preview]")).toHaveCount(0);
       await expect(page.locator(".rh-room")).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+for (const size of SIZES)
+  test(`Ranks, Spire floors and Roster looks open the preview at ${size.name}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(150_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await withRecords(page);
+      const errors = await openLobby(page);
+      if (size.inset) await setInsets(page, size.inset);
+      const closed = () =>
+        expect(page.locator("[data-item-preview]")).toHaveCount(0);
+
+      // Ranks: a tier's row opens its title as worn and its coins.
+      await page.click('.lobby-rail [data-lobby-action="ranks"]');
+      const legend = page.locator('[data-rank-tier="6"]');
+      await legend.click();
+      await expect(page.locator(`${PREVIEW} .ip-name`)).toHaveText(
+        /Legend title/i,
+      );
+      await expect(
+        page.locator(`${PREVIEW} .ip-title-plate .title-tag`),
+      ).toContainText("Legend");
+      await checkPreview(page, size);
+      await snap(page, info, `item-preview-rank-${size.name}`);
+      await page.keyboard.press("Escape");
+      await closed();
+      await expect(page.locator(".ranks-panel")).toBeVisible();
+      await expect(legend).toBeFocused();
+      await page.keyboard.press("Escape");
+
+      // The Spire's Floors tab: a row opens that floor.
+      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await page.click("[data-raid-spire]");
+      await page.locator('[data-ui-spire-tab="floors"]').click();
+      await page.locator('[data-spire-floor-open="2"]').click();
+      await expect(page.locator(`${PREVIEW} .ip-kicker`)).toHaveText(
+        /Floor 2/i,
+      );
+      await checkPreview(page, size);
+      await snap(page, info, `item-preview-floor-${size.name}`);
+      await page.locator("[data-ip-close]").click();
+      await closed();
+      await page.keyboard.press("Escape");
+
+      // The Roster's looks: a skin opens the fighter wearing it, with the
+      // way to the Shop.
+      await page.click('.lobby-rail [data-lobby-action="fighters"]');
+      await page.click("[data-roster-details]");
+      await page.click("[data-ui-rtab=skins]");
+      const look = page.locator("[data-roster-look]").nth(1);
+      await look.click();
+      await expect(page.locator(`${PREVIEW} .ip-kind`)).toContainText("Skin");
+      await expect(page.locator(`${PREVIEW} [data-ip-action]`)).toHaveText(
+        /Shop/i,
+      );
+      // The window only: on a 667 px phone the Roster's own bar under it
+      // has three buttons of unequal widths, as on main (reported apart).
+      await checkPreview(page, size, false);
+      await snap(page, info, `item-preview-look-${size.name}`);
+      await page.mouse.click(2, size.height / 2);
+      await closed();
+      await expect(page.locator(".roster-room")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();

@@ -229,3 +229,75 @@ describe("Spire floors", () => {
     expect(next.state?.key).toBe("claimable");
   });
 });
+
+describe("Ranks, Spire floors and Roster looks open the preview too", () => {
+  it("a rank tier shows its title as worn, its coins and whether it's yours", async () => {
+    const { rankTierPreview, roadMarkup } =
+      await import("../../apps/client/src/screens/ranks-view");
+    expect(roadMarkup(undefined)).toContain(
+      'data-rank-tier="6" aria-haspopup="dialog"',
+    );
+    const me = { name: "tester", avatar: null, titles: ["Spark"] };
+    const legend = rankTierPreview(6, undefined, me)!;
+    expect(legend.art).toMatchObject({ title: "Legend", name: "tester" });
+    expect(legend.state?.key).toBe("locked");
+    const reward = legend.facts.find((f) => f.label === "Reward")!;
+    expect(reward.html).toContain('class="title-tag');
+    expect(reward.html).toContain("1,000");
+    // A title you own from an earlier climb stays yours.
+    expect(rankTierPreview(1, undefined, me)!.state?.key).toBe("owned");
+    expect(rankTierPreview(9, undefined, me)).toBe(null);
+  });
+  it("a Spire floor of the Floors tab opens that floor, whatever is picked", () => {
+    const view = { play: "solo" as const, status: "" };
+    const p = spireFloorPreview(view, raid(progress(1)), undefined, 2);
+    expect(p.kicker).toBe("Floor 2 · Raid Coliseum");
+    expect(p.state?.key).toBe("owned");
+    expect(
+      spireMarkup({ ...view, spireTab: "floors" }, raid(progress(1))),
+    ).toContain('data-spire-floor-open="2" aria-haspopup="dialog"');
+  });
+  it("a fighter's look shows the fighter wearing it and how to get it", async () => {
+    const { rosterLookPreview } =
+      await import("../../apps/client/src/screens/roster-view");
+    const { CHAMPION_SKINS } = await import("../../packages/shared/src/shop");
+    const skin = CHAMPION_SKINS.find(
+      (s) => s.champion === "voltkit" && s.rarity !== "mythical",
+    )!;
+    const mythic = CHAMPION_SKINS.find(
+      (s) => s.champion === "voltkit" && s.rarity === "mythical",
+    );
+    const d = { owned: [skin.id], looks: {} };
+    const p = rosterLookPreview("voltkit", skin.id, d)!;
+    expect(p.art).toEqual({ cosmetic: skin.id, champion: "voltkit" });
+    expect(p.state?.key).toBe("owned");
+    expect(p.facts[1].text).toMatch(/In the Shop, for [\d,]+ coins/);
+    if (mythic)
+      expect(rosterLookPreview("voltkit", mythic.id, d)!.facts[1].text).toMatch(
+        /Void Shards/,
+      );
+    expect(rosterLookPreview("voltkit", "original", d)!.state?.key).toBe(
+      "worn",
+    );
+    // Another fighter's skin is not this fighter's look.
+    const other = CHAMPION_SKINS.find((s) => s.champion !== "voltkit")!;
+    expect(rosterLookPreview("voltkit", other.id, d)).toBe(null);
+  });
+  it("titles take their catalogue colour once it is loaded", async () => {
+    const { setTitleColors, titleColorOf } =
+      await import("../../apps/client/src/title-colors");
+    setTitleColors({ Founder: "#12ab34", Bad: "red", Odd: 3 });
+    expect(titleColorOf("Founder")).toBe("#12ab34");
+    expect(titleColorOf("Bad")).toBe(null);
+    const html = itemPreviewMarkup({
+      art: { title: "Founder", avatar: null },
+      kicker: "",
+      name: "Founder",
+      kind: "Title",
+      facts: [],
+    });
+    expect(html).toContain("--title:#12ab34");
+    setTitleColors(null);
+    expect(titleColorOf("Founder")).toBe(null);
+  });
+});

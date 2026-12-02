@@ -113,6 +113,7 @@ import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
+import { setTitleColors } from "./title-colors";
 import {
   authRedirectUrl,
   authErrorMessage,
@@ -1014,6 +1015,12 @@ export class AccountUI {
       this.renderNav();
     } catch {
       // An older server, or offline: admin-made titles stay Common.
+    }
+    try {
+      // The catalogue's colours, for reward previews (title-colors.ts).
+      setTitleColors(await this.api("/api/title-colors"));
+    } catch {
+      // An older server, or offline: previews use the default title gold.
     }
   }
   renderNav() {

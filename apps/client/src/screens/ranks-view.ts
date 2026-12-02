@@ -36,6 +36,9 @@ import {
   tag,
 } from "../ui/components";
 import { menuIcon } from "../menu-icons";
+import type { ItemPreview } from "../item-preview";
+import { titleTag } from "../title-tag";
+import { titleColorOf } from "../title-colors";
 
 /** "2026-10" → "October 2026". */
 export function seasonName(id: string) {
@@ -241,8 +244,51 @@ function roadRow(t: RoadTier, tier: number, passed: boolean) {
     ? `<span class="rk-got" role="img" aria-label="Earned">${menuIcon("check")}</span>`
     : `<span class="rk-got" aria-hidden="true"></span>`;
   const where = t.current ? `Your tier, step ${RANK_STEPS[t.step ?? 0]}. ` : "";
-  return `<li class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""}><i class="rk-gem" aria-hidden="true"></i><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag("You", "mark") : ""}<span class="sr-only"> ${where}From ${num(t.from)} rating.</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</li>`;
+  // The whole row opens its reward's large preview (item-preview.ts): a
+  // button over the row, so the row's own layout stays as it is.
+  const open = `<button type="button" class="rk-tier-open" data-rank-tier="${tier}" aria-haspopup="dialog" aria-label="${esc(t.name)}: see its reward"></button>`;
+  return `<li class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""}>${open}<i class="rk-gem" aria-hidden="true"></i><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag("You", "mark") : ""}<span class="sr-only"> ${where}From ${num(t.from)} rating.</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</li>`;
 }
+/**
+ * A rank tier's reward in the large preview (item-preview.ts): its title
+ * as worn under your name, the coins it pays, the rating it starts at and
+ * whether it is yours.
+ */
+export function rankTierPreview(
+  tier: number,
+  r: Rating | undefined,
+  me: RanksData["me"],
+): ItemPreview | null {
+  const t = roadTiers(r, me.titles)[tier];
+  if (!t) return null;
+  const reward = `<span class="ip-reward-row">${titleTag(t.name, titleColorOf(t.name) ?? t.color)}${t.coins ? price(t.coins) : ""}</span>`;
+  return {
+    art: {
+      title: t.name,
+      avatar: me.avatar,
+      name: me.name,
+      color: titleColorOf(t.name) ?? t.color,
+    },
+    kicker: `Rank road · ${t.name}`,
+    name: `${t.name} title`,
+    kind: "Title",
+    facts: [
+      { label: "Reward", text: " ", html: reward },
+      {
+        label: "How to earn",
+        text: t.from
+          ? `Reach ${num(t.from)} rating in matches against players. A tier you reach once stays yours.`
+          : "Play a rated match against another player.",
+      },
+      { label: "Where to wear it", text: "Your Profile, once earned" },
+    ],
+    state: t.earned
+      ? { key: "owned", text: t.current ? "Earned · your tier" : "Earned" }
+      : { key: "locked", text: "Not reached yet" },
+    accent: t.color,
+  };
+}
+
 /**
  * The rank road: the seven tiers from Legend down to Sprout, each with its
  * three steps, the rating it starts at and its reward, and yours marked.

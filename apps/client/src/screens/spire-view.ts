@@ -25,6 +25,7 @@ import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
 import type { ItemPreview } from "../item-preview";
 import { titleTag } from "../title-tag";
+import { titleColorOf } from "../title-colors";
 import {
   actionBar,
   actions,
@@ -113,7 +114,10 @@ export function spireFloorPreview(
   view: SpireView,
   d: SpireData,
   catalogue: SpireCatalogue = SPIRE_CATALOGUE,
+  /** A floor of the Floors tab; else the floor picked on the ascent. */
+  floor?: number,
 ): ItemPreview {
+  const model = spireModel(view, d, catalogue);
   const {
     floor: f,
     zone,
@@ -124,7 +128,9 @@ export function spireFloorPreview(
     title,
     coins,
     claimed,
-  } = spireModel(view, d, catalogue).selected;
+  } = (floor !== undefined &&
+    model.floors.find((m) => m.floor.floor === floor)) ||
+  model.selected;
   const art = f.boss
     ? `<img class="ip-boss" src="${RAID_PORTRAIT[f.boss]}" alt="" width="600" height="900" decoding="async">`
     : `<span class="ip-enemies" data-count="${Math.min(roster.length, 4)}">${roster
@@ -132,7 +138,10 @@ export function spireFloorPreview(
         .map((c) => chip(c, 96))
         .join("")}</span>`;
   // The reward as you get it: the coins, and the title as it is worn.
-  const reward = [coins ? price(coins) : "", title ? titleTag(title, null) : ""]
+  const reward = [
+    coins ? price(coins) : "",
+    title ? titleTag(title, titleColorOf(title)) : "",
+  ]
     .filter(Boolean)
     .join("");
   return {
@@ -292,7 +301,9 @@ function floorsTab(model: SpireModel) {
               : state.key === "locked" || state.key === "soon"
                 ? `<span class="sp-lock" aria-hidden="true">${lockIcon}</span>`
                 : "";
-          return `<li class="sp-floor is-${state.key}" data-spire-floor="${f.floor}"><span class="sp-floor-num ui-num">${f.floor}</span><span class="sp-floor-main"><span class="sp-floor-name"><b>${esc(f.name)}</b>${tag(kind, f.kind === "elite" ? "sale" : f.kind === "boss" ? "lock" : undefined)}</span>${who}<small class="ui-note sp-floor-state">${esc(state.label)}</small></span>${reward}${mark}</li>`;
+          // The whole row opens the floor's large preview (item-preview.ts):
+          // a button over the row, which keeps its layout.
+          return `<li class="sp-floor is-${state.key}" data-spire-floor="${f.floor}"><button type="button" class="sp-floor-open" data-spire-floor-open="${f.floor}" aria-haspopup="dialog" aria-label="Floor ${f.floor}, ${esc(f.name)}: see it and its reward"></button><span class="sp-floor-num ui-num">${f.floor}</span><span class="sp-floor-main"><span class="sp-floor-name"><b>${esc(f.name)}</b>${tag(kind, f.kind === "elite" ? "sale" : f.kind === "boss" ? "lock" : undefined)}</span>${who}<small class="ui-note sp-floor-state">${esc(state.label)}</small></span>${reward}${mark}</li>`;
         })
         .join("");
       const from = floors[0].floor.floor,
