@@ -151,7 +151,11 @@ describe("Raid Hall rewards", () => {
       "cragbreaker",
       raid(progress(2, ["cragbreaker"])),
     )!;
-    expect(title.art).toEqual({ title: "Cragbreaker" });
+    expect(title.art).toEqual({
+      title: "Cragbreaker",
+      champion: "voltkit",
+      name: "tester",
+    });
     expect(title.state?.key).toBe("owned");
     expect(raidRewardPreview("grumblecrag", "nope", raid(progress(2)))).toBe(
       null,
@@ -212,9 +216,11 @@ describe("Spire floors", () => {
     const p = spireFloorPreview(view, raid(progress(1)));
     expect(p.name).toBe("Ascendant Cragmuff");
     expect(p.kicker).toBe("Floor 10 · Raid Coliseum");
-    expect(p.facts.map((f) => f.text).join(" ")).toContain(
-      "Earthshaker of the Spire",
-    );
+    // The reward as you get it: the coins and the title as worn.
+    const reward = p.facts.find((f) => f.label.startsWith("First-clear"))!;
+    expect(reward.html).toContain('class="title-tag');
+    expect(reward.html).toContain("Earthshaker of the Spire");
+    expect(reward.html).toContain("ui-price");
     expect(p.state).toEqual({ key: "locked", text: "Clear floor 9 first" });
     const next = spireFloorPreview(
       { ...view, spireFloor: 5 },

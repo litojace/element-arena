@@ -24,6 +24,7 @@ import { SPIRE_COLOR, spireBlessingIcon } from "../spire-art";
 import spirePoster from "../art/spire/tower-portrait.webp";
 import { RAID_PORTRAIT } from "../raid-splash-art";
 import type { ItemPreview } from "../item-preview";
+import { titleTag } from "../title-tag";
 import {
   actionBar,
   actions,
@@ -130,12 +131,10 @@ export function spireFloorPreview(
         .slice(0, 4)
         .map((c) => chip(c, 96))
         .join("")}</span>`;
-  const reward = [
-    coins ? `${coins} coins` : "",
-    title ? `the title “${title}”` : "",
-  ]
+  // The reward as you get it: the coins, and the title as it is worn.
+  const reward = [coins ? price(coins) : "", title ? titleTag(title, null) : ""]
     .filter(Boolean)
-    .join(" and ");
+    .join("");
   return {
     art: { html: art },
     kicker: `Floor ${f.floor} · ${zone.name}`,
@@ -152,7 +151,10 @@ export function spireFloorPreview(
       { label: "Zone", text: `${zone.name} · ${zone.element}` },
       {
         label: claimed ? "First-clear reward · claimed" : "First-clear reward",
-        text: reward ? `${reward[0].toUpperCase()}${reward.slice(1)}` : "",
+        text: reward ? " " : "",
+        html: reward
+          ? `<span class="ip-reward-row">${reward}</span>`
+          : undefined,
       },
     ],
     state:

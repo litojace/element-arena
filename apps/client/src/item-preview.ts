@@ -8,6 +8,9 @@ import {
 } from "../../../packages/shared/src/shop";
 import { menuIcon, type IconName as MenuIcon } from "./menu-icons";
 import { itemPicture } from "./shop-ui";
+import { fighterAvatar } from "./fighter-art";
+import { framePortrait } from "./portraits";
+import { titleTag } from "./title-tag";
 import { isColors } from "./skins/colors-fx";
 import {
   bar,
@@ -41,7 +44,8 @@ import { enter, fadeIn, leave } from "./ui/motion";
 /** What the window pictures. */
 export type PreviewArt =
   | { cosmetic: string; champion: CharacterId; stars?: number }
-  | { title: string }
+  /** A title as it is worn: your fighter, a name, the title under it. */
+  | { title: string; champion: CharacterId; name?: string; color?: string }
   | { html: string };
 
 /**
@@ -54,6 +58,8 @@ export interface PreviewFact {
   label: string;
   /** Plain text. */
   text: string;
+  /** Markup shown in place of the text (a title as worn, a coin price). */
+  html?: string;
 }
 
 export interface ItemPreview {
@@ -121,6 +127,11 @@ export function itemFacts(id: string, stars = 0) {
   };
 }
 
+const slotOf = (id: string) =>
+  LOOK_ITEM_BY_ID[id]?.slot ??
+  RAID_COSMETICS[id as keyof typeof RAID_COSMETICS]?.slot ??
+  JOURNEY_ITEM_BY_ID[id]?.slot;
+
 const STATE_ICON: Record<PreviewState, MenuIcon> = {
   locked: "lock",
   claimable: "sparkle",
@@ -129,6 +140,13 @@ const STATE_ICON: Record<PreviewState, MenuIcon> = {
 };
 
 function artMarkup(art: PreviewArt) {
+  // A frame is shown as worn: round your fighter's portrait.
+  if ("cosmetic" in art && slotOf(art.cosmetic) === "frame")
+    return `<span class="ip-worn-frame">${framePortrait(
+      fighterAvatar(art.champion, `item-preview-${art.cosmetic}`),
+      art.cosmetic,
+      art.stars ?? 0,
+    )}</span>`;
   if ("cosmetic" in art)
     return itemPicture(
       art.cosmetic,
@@ -137,17 +155,19 @@ function artMarkup(art: PreviewArt) {
       1,
       art.stars ?? 0,
     );
+  // A title as it is worn under your name, in its tier's lettering and
+  // effect (title-tag.ts: a glint, stars, drifting colours).
   if ("title" in art)
-    return `<span class="ip-title-art"><span class="ip-title-icon" aria-hidden="true">${menuIcon("leaderboard")}</span><b class="ip-title-word">${esc(art.title)}</b><small>Worn under your name</small></span>`;
+    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(fighterAvatar(art.champion, "item-preview-title"))}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || "You")}</b>${titleTag(art.title, art.color)}</span><small>As it shows under your name</small></span>`;
   return art.html;
 }
 
 export function itemPreviewMarkup(p: ItemPreview) {
   const facts = p.facts
-    .filter((f) => f.text)
+    .filter((f) => f.text || f.html)
     .map(
       (f) =>
-        `<div class="ip-fact"><dt>${esc(f.label)}</dt><dd>${esc(f.text)}</dd></div>`,
+        `<div class="ip-fact"><dt>${esc(f.label)}</dt><dd>${f.html ?? esc(f.text)}</dd></div>`,
     )
     .join("");
   const progress = p.progress

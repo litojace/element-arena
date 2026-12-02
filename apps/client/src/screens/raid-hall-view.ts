@@ -413,7 +413,7 @@ export function raidRewardPreview(
   const facts = title ? null : itemFacts(r.id, stars);
   return {
     art: title
-      ? { title: r.name }
+      ? { title: r.name, champion: d.me.character, name: d.me.name }
       : { cosmetic: r.id, champion: d.me.character, stars },
     kicker: `Raid reward · ${r.boss ? b.name : "Every boss"}`,
     name: g.name,

@@ -400,7 +400,7 @@ export function journeyTitlePreview(
   const p = playerLevel(d.economy?.journey?.xp ?? 0);
   const earned = p.level >= m.level;
   return {
-    art: { title: m.title },
+    art: { title: m.title, champion: d.champion },
     kicker: `Level reward · Level ${m.level}`,
     name: m.title,
     kind: "Title",

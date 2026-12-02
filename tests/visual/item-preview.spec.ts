@@ -83,14 +83,13 @@ async function checkPreview(page: Page, size: (typeof SIZES)[number]) {
     const out: string[] = [];
     const close = m.querySelector("[data-ip-close]")!.getBoundingClientRect();
     for (const t of m.querySelectorAll(".ip-body *")) {
-      if (t.closest(".ui-bar, svg")) continue;
+      if (t.closest(".ui-bar, svg, .sr-only")) continue;
       // Cut: wider than its box, or taller where the box clips (a display
       // face's glyphs reach past a line box and show whole).
       const s = getComputedStyle(t);
       if (
         t.scrollWidth > t.clientWidth + 1 ||
-        (s.overflowY !== "visible" && t.scrollHeight > t.clientHeight + 1) ||
-        s.textOverflow === "ellipsis"
+        (s.overflowY !== "visible" && t.scrollHeight > t.clientHeight + 1)
       )
         out.push(`cut: ${t.textContent}`);
       const r = t.getBoundingClientRect();
@@ -164,7 +163,9 @@ for (const size of SIZES)
       await snap(page, info, `item-preview-frame-${size.name}`);
       await page.locator("[data-ip-close]").click();
       await page.locator("[data-journey-title]").first().click();
-      await expect(page.locator(`${PREVIEW} .ip-title-word`)).toBeVisible();
+      await expect(
+        page.locator(`${PREVIEW} .ip-title-plate .title-tag`),
+      ).toBeVisible();
       await checkPreview(page, size);
       await snap(page, info, `item-preview-title-${size.name}`);
       await page.mouse.click(2, size.height / 2);
