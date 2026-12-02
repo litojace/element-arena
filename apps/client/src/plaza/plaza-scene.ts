@@ -128,6 +128,8 @@ import {
   pictureName,
 } from "./plaza-album";
 import { bakeSprite, bakeView } from "./plaza-sprite";
+import { drawPlazaRig, plazaRig, plazaRigsRunning } from "./plaza-rig";
+import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
 import { stepPlazaView } from "./plaza-view";
 import {
   PLAY_OF_DAY,
@@ -2473,8 +2475,12 @@ export function openPlaza(options) {
   function showEmote(b, e) {
     b.emote = e;
     b.emoteT = PLAZA.emoteSeconds;
+    // An emote with a move plays on the fighter's parts (plaza-rig.ts),
+    // painted the first time this look emotes.
+    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, b.colour);
     if (e === "💃") {
-      b.dance = 4;
+      // (As long as the bubble: the dance on the rig ends with it.)
+      b.dance = PLAZA.emoteSeconds;
       // A dance shows off the Victory slot (and the skin's celebration).
       cheerWearer(b, performance.now());
     }
@@ -2485,6 +2491,8 @@ export function openPlaza(options) {
     if (b.pairT > 0 && b.pairKind === pair.id) return;
     b.pairKind = pair.id;
     b.pairT = PLAZA_PAIR.playSeconds;
+    b.partner = null;
+    if (EMOTE_MOVES[pair.id]) b.rig = plazaRig(b.character, b.skin, b.colour);
     b.emote = pair.icon;
     b.emoteT = PLAZA_PAIR.playSeconds;
     b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
@@ -4780,6 +4788,8 @@ export function openPlaza(options) {
     }
     const sp = spriteOf(b);
     if (!sp) return;
+    const move = rigMove(b);
+    b.rigged = !!move;
     const { bob, rot, sq } = bodyPose(b, time);
     b.bob = bob;
     // What they wear shows here as everywhere: the Aura's ring, the Colors'
@@ -4792,7 +4802,21 @@ export function openPlaza(options) {
       drawSprite(g, sp, tr.x, tr.y - tr.z, s, b.face, 0, 0);
     }
     g.globalAlpha = 1;
-    drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
+    if (move) {
+      // A pair steps toward each other (drawn only: where they stand
+      // doesn't change), so a hug reaches and a high five meets.
+      const step = move.step * b.face;
+      drawPlazaRig(
+        g,
+        b.rig,
+        move.pose,
+        b.x + step,
+        b.y - b.z - bob,
+        s,
+        PLAZA_SPRITE_TOP,
+        b.face,
+      );
+    } else drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -4895,13 +4919,14 @@ export function openPlaza(options) {
     let bob = (idleBob + (walkBob - idleBob) * b.wWalk) * b.wGround,
       rot = 0,
       sq = 0;
-    if (b.dance > 0) {
+    // (A body on its rig moves its own limbs: rigMove.)
+    if (b.dance > 0 && !b.rigged) {
       bob = Math.abs(Math.sin(time * 9)) * 10;
       rot = Math.sin(time * 9) * 0.14;
       sq = Math.sin(time * 18) * 0.06;
     }
     if (b.stun > 0) rot = Math.sin(time * 30) * 0.12;
-    if (b.pairT > 0 && b.pairKind !== "dance") {
+    if (b.pairT > 0 && b.pairKind !== "dance" && !b.rigged) {
       // A high five or a hug: lean in toward the other (`face`), and a
       // high five hops on the slap.
       const u = PLAZA_PAIR.playSeconds - b.pairT,
@@ -4911,6 +4936,52 @@ export function openPlaza(options) {
       else bob += Math.max(0, Math.sin(Math.min(1, u / 0.6) * Math.PI)) * 10;
     }
     return { bob, rot, sq };
+  }
+  /**
+   * The emote move a body plays on its rig this frame, or null to draw its
+   * sprite: an emote or pair emote with a move (plaza-emote-moves.ts), its
+   * parts painted, seen from the front. On Low graphics only you and the
+   * nearest few get it (the others bob as before).
+   */
+  function rigMove(b) {
+    const rig = b.rig;
+    if (!rig?.ready || b.view !== "down" || (low && !fullFx.has(b)))
+      return null;
+    let m, age, left;
+    if (b.pairT > 0 && EMOTE_MOVES[b.pairKind]) {
+      m = EMOTE_MOVES[b.pairKind];
+      age = PLAZA_PAIR.playSeconds - b.pairT;
+      left = b.pairT;
+    } else if (b.emoteT > 0 && EMOTE_MOVES[b.emote]) {
+      m = EMOTE_MOVES[b.emote];
+      age = PLAZA.emoteSeconds - b.emoteT;
+      left = b.emoteT;
+    } else return null;
+    b.pose = emotePose(m, age, left, reduced, rig.prop, b.pose);
+    let step = 0;
+    if (m.meet && b.pairT > 0) {
+      // The partner: the nearest body playing the same pair emote.
+      if (!b.partner || !(b.partner.pairT > 0)) {
+        let best = PLAZA_PAIR.reach + PLAZA_PAIR.slack + 40;
+        b.partner = null;
+        for (const o of BODIES())
+          if (o !== b && o.pairT > 0 && o.pairKind === b.pairKind) {
+            const d = Math.hypot(o.x - b.x, o.y - b.y);
+            if (d < best) [best, b.partner] = [d, o];
+          }
+      }
+      const o = b.partner;
+      if (o) {
+        const gap = Math.abs(o.x - b.x),
+          k = Math.min(1, age / 0.35, left / 0.4);
+        step =
+          Math.min(PAIR_STEP, Math.max(0, (gap - m.meet) / 2)) *
+          Math.max(0, k) *
+          (reduced ? 0.5 : 1);
+      }
+    }
+    b.rigStep = step; // (tests)
+    return { pose: b.pose, step };
   }
   // The front art carries its tail, lantern or staff on its right side, so
   // as drawn it reads as walking left: mirror it to walk right (it was
@@ -6482,7 +6553,13 @@ export function openPlaza(options) {
         if (b.pairT > 0) b.pairT -= dt;
         // Face, back or side by how they move; a high five, a hug and a
         // dance keep the front their animation was made for.
-        b.view = stepPlazaView(b, dt, b.pairT > 0 || b.dance > 0);
+        b.view = stepPlazaView(
+          b,
+          dt,
+          b.pairT > 0 ||
+            b.dance > 0 ||
+            (b.emoteT > 0 && !!EMOTE_MOVES[b.emote] && !!b.rig?.ready),
+        );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
       }
@@ -6740,6 +6817,10 @@ export function openPlaza(options) {
   last = performance.now();
   raf = requestAnimationFrame(step);
   screen.focus({ preventScroll: true });
+  // Your own fighter's parts, painted when the page is idle, so your first
+  // emote already moves its limbs (plaza-rig.ts).
+  plazaRigsRunning(true);
+  P.rig = plazaRig(P.character, P.skin, P.colour);
   options
     .loadProgress()
     .then(setProgress)
@@ -6818,12 +6899,14 @@ export function openPlaza(options) {
       P.victory = victory ?? null;
       P.fx = [];
       P.img = imageFor(character, skin ?? null, colour ?? null);
+      P.rig = plazaRig(character, skin ?? null, colour ?? null);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
     },
     close() {
       setPerfSource("plaza", undefined);
       running = false;
+      plazaRigsRunning(false);
       cancelAnimationFrame(raf);
       clearInterval(thawCheck);
       coverWatch.disconnect();
@@ -6920,6 +7003,159 @@ export function openPlaza(options) {
       },
       P,
       others,
+      /** Tests: show an emote, or play a pair emote, on body `b`. */
+      showEmote: (b, e) => showEmote(b, e),
+      startPair: (b, id) =>
+        startPair(
+          b,
+          PLAZA_PAIR_EMOTES.find((p) => p.id === id),
+        ),
+      /** Tests: whether body `b` draws on its rig this frame (rigMove). */
+      rigged: (b) => !!b.rigged,
+      rigReady: (b) => !!b.rig?.ready,
+      /**
+       * Tests: body `b`'s sprite and its rig, drawn side by side into a
+       * canvas `k` times the Plaza's size, at rest (or `age` seconds into a
+       * wave, to show the check sees a pose). Put together at rest, the
+       * rig must be the sprite. They are compared in blocks two Plaza
+       * pixels wide: the parts are painted on grids a fraction of a pixel
+       * off the sprite's, so their outlines' anti-aliasing differs a
+       * little everywhere (a thin monocle most), while a part out of place
+       * moves whole blocks. Resolves the picture, the blocks that differ
+       * and the blocks either paints.
+       */
+      rigVsSprite(b, k = 3, age = 0) {
+        // A body, or a fighter by id (its own look).
+        if (typeof b === "string")
+          b = {
+            face: 1,
+            img: imageFor(b, null, null),
+            rig: plazaRig(b, null, null),
+            view: "down",
+          };
+        const sp = spriteOf(b),
+          s = PLAZA_SPRITE_PX;
+        if (!sp || !b.rig?.ready) return null;
+        const w = s * k,
+          h = Math.round(s * 1.1) * k,
+          c = document.createElement("canvas");
+        c.width = w * 2;
+        c.height = h;
+        const g = c.getContext("2d", { willReadFrequently: true });
+        g.scale(k, k);
+        drawSprite(g, sp, s / 2, s, s, b.face, 0, 0);
+        drawPlazaRig(
+          g,
+          b.rig,
+          emotePose(EMOTE_MOVES["👋"], age, 2),
+          s * 1.5,
+          s,
+          s,
+          PLAZA_SPRITE_TOP,
+          b.face,
+        );
+        const a = g.getImageData(0, 0, w, h).data,
+          r = g.getImageData(w, 0, w, h).data,
+          B = 2 * k;
+        let painted = 0,
+          off = 0;
+        for (let by = 0; by + B <= h; by += B)
+          for (let bx = 0; bx + B <= w; bx += B) {
+            // Each block's mean alpha and premultiplied colour.
+            const m = [0, 0, 0, 0, 0, 0, 0, 0];
+            for (let y = by; y < by + B; y++)
+              for (let x = bx; x < bx + B; x++) {
+                const i = (y * w + x) * 4;
+                for (const [j, d] of [a, r].entries()) {
+                  const al = d[i + 3] / 255;
+                  m[j * 4] += d[i] * al;
+                  m[j * 4 + 1] += d[i + 1] * al;
+                  m[j * 4 + 2] += d[i + 2] * al;
+                  m[j * 4 + 3] += d[i + 3];
+                }
+              }
+            const n = B * B;
+            if (m[3] / n < 20 && m[7] / n < 20) continue;
+            painted++;
+            if (
+              Math.abs(m[3] - m[7]) / n > 48 ||
+              (Math.abs(m[0] - m[4]) +
+                Math.abs(m[1] - m[5]) +
+                Math.abs(m[2] - m[6])) /
+                n >
+                72
+            )
+              off++;
+          }
+        return { url: c.toDataURL(), off, painted };
+      },
+      /**
+       * Tests: a strip of a move's frames for any fighter, drawn `k` times
+       * the Plaza's size: `key` an emote or pair emote id, `ages` seconds
+       * into it. Null until that fighter's parts are painted (ask again).
+       */
+      rigStrip(character, key, ages, k = 3, calm = false, skin = null) {
+        const rig = plazaRig(character, skin, null),
+          m = EMOTE_MOVES[key],
+          s = PLAZA_SPRITE_PX;
+        if (!rig.ready || !m) return null;
+        const total = m.loop ? PLAZA.emoteSeconds : PLAZA_PAIR.playSeconds,
+          cw = s * 1.3,
+          ch = s * 1.25,
+          c = document.createElement("canvas");
+        c.width = cw * k * ages.length;
+        c.height = ch * k;
+        const g = c.getContext("2d");
+        g.fillStyle = "#e9dfc9";
+        g.fillRect(0, 0, c.width, c.height);
+        g.scale(k, k);
+        ages.forEach((age, i) =>
+          drawPlazaRig(
+            g,
+            rig,
+            emotePose(m, age, total - age, calm, rig.prop),
+            cw * i + cw / 2,
+            ch - 8,
+            s,
+            PLAZA_SPRITE_TOP,
+            1,
+          ),
+        );
+        return c.toDataURL();
+      },
+      /**
+       * Tests: what drawing body `b` costs, ms per fighter, as its sprite
+       * and on its rig mid-emote (`n` of each into a Plaza-sized canvas).
+       */
+      rigCost(b, n = 200) {
+        const sp = spriteOf(b);
+        if (!sp || !b.rig?.ready) return null;
+        const c = document.createElement("canvas");
+        c.width = cv.width;
+        c.height = cv.height;
+        const g = c.getContext("2d"),
+          s = PLAZA_SPRITE_PX,
+          pose = emotePose(EMOTE_MOVES["💃"], 0.6, 1, false, b.rig.prop),
+          at = (i) => [
+            40 + ((i * 53) % (c.width - 80)),
+            120 + ((i * 31) % (c.height - 140)),
+          ];
+        g.scale(2, 2);
+        const t0 = performance.now();
+        for (let i = 0; i < n; i++) {
+          const [x, y] = at(i);
+          drawSprite(g, sp, x / 2, y / 2, s, 1, 0.1, 0.03);
+        }
+        g.getImageData(0, 0, 1, 1);
+        const t1 = performance.now();
+        for (let i = 0; i < n; i++) {
+          const [x, y] = at(i);
+          drawPlazaRig(g, b.rig, pose, x / 2, y / 2, s, PLAZA_SPRITE_TOP, 1);
+        }
+        g.getImageData(0, 0, 1, 1);
+        const t2 = performance.now();
+        return { sprite: (t1 - t0) / n, rig: (t2 - t1) / n };
+      },
       /** Who gets the full effects this frame: you and the nearest five,
        *  townsfolk included (pickFullFx; tests). */
       fullFx: () => fullFx,
