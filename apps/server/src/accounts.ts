@@ -86,6 +86,7 @@ import {
   friendRespondSchema,
   friendRemoveSchema,
   ratingSchema,
+  rivalSchema,
   MATCH_HISTORY_KINDS,
   MATCH_HISTORY_PAGE,
   type Friend,
@@ -1299,6 +1300,15 @@ export function installAccountRoutes(
         progress.rating = await provider.rpc(token, "arena_my_rating", {});
       } catch {
         /* ratings not set up yet */
+      }
+      // Your rivals (migration 20261202150000); the card loads without them.
+      try {
+        const rivals = z
+          .array(rivalSchema)
+          .safeParse(await provider.rpc(token, "arena_my_rivals", {}));
+        if (rivals.success) progress.rivals = rivals.data;
+      } catch {
+        /* rivals not set up yet */
       }
       res.json(progress);
     }),

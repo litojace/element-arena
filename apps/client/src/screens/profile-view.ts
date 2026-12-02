@@ -26,6 +26,7 @@ import {
   playerLevel,
   type Journey,
 } from "../../../../packages/shared/src/journey";
+import { RIVAL } from "../../../../packages/shared/src/shop";
 import {
   RAID_BOSSES,
   RAID_BOSS_ORDER,
@@ -234,6 +235,25 @@ export function honorTag(p: Progress | null) {
   return `<span class="ui-tag pf-honor-tag" role="img" aria-label="${esc(words)}" title="${esc(`${words} from GGs after matches`)}">👏 ${esc(num(n))}</span>`;
 }
 
+/**
+ * Your rivals (migration 20261202150000): whoever has beaten you RIVAL.from
+ * times, with your record against them as the result sheet words it (you
+ * first). Beat one and it says so; before that, beating them pays coins.
+ * Nothing shows until you have a rival.
+ */
+export function rivalsMarkup(p: Progress | null) {
+  const rivals = p?.rivals ?? [];
+  if (!rivals.length) return "";
+  const rows = rivals
+    .map((r) => {
+      const record = `${num(r.myWins)}–${num(r.theirWins)}`;
+      const label = `${r.name}: you ${record}${r.beaten ? ", beaten" : `, beat them for ${RIVAL.coins} coins`}`;
+      return `<li class="pf-rival${r.beaten ? " is-beaten" : ""}" title="${esc(label)}" aria-label="${esc(label)}"><span class="pf-rival-face" aria-hidden="true">${avatarImage(r.avatar)}</span><b class="pf-rival-name">${esc(r.name)}</b><span class="ui-num pf-rival-score" aria-hidden="true">${record}</span>${r.beaten ? '<span class="pf-rival-mark" aria-hidden="true">✓</span>' : ""}</li>`;
+    })
+    .join("");
+  return `<section class="pf-rivals" aria-labelledby="pf-rivals-h"><span class="ui-kicker" id="pf-rivals-h">Rivals</span><ul class="pf-rival-list">${rows}</ul></section>`;
+}
+
 /* ------------------------------------------------------------- pieces */
 
 /**
@@ -400,7 +420,7 @@ function main(d: ProfileData, view: ProfileView) {
   // column used to hold everything on a desktop, a long scroll.
   return {
     // Who you are and Delete account share one line.
-    overview: `${overview}${summaries(d)}<div class="pf-account">${who}${deleteRow(d, view)}</div>`,
+    overview: `${overview}${summaries(d)}${rivalsMarkup(d.progress)}<div class="pf-account">${who}${deleteRow(d, view)}</div>`,
     matches,
     avatar: avatars,
     titles,
