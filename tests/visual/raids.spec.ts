@@ -383,10 +383,13 @@ for (const size of SIZES)
         await preview.evaluate((m) =>
           Array.from(m.querySelectorAll(".ip-body *"))
             .filter(
+              // Wider than its box, or taller where the box clips (a
+              // display face's glyphs reach past a line box, whole).
               (t) =>
                 !t.closest(".ui-bar, svg") &&
                 (t.scrollWidth > t.clientWidth + 1 ||
-                  t.scrollHeight > t.clientHeight + 1),
+                  (getComputedStyle(t).overflowY !== "visible" &&
+                    t.scrollHeight > t.clientHeight + 1)),
             )
             .map((t) => t.textContent),
         ),
