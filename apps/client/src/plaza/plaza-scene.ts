@@ -214,12 +214,13 @@ const PLAZA_HTML = `<div class="pz" id="pz">
     <div class="pz-event" id="pz-event" hidden></div>
     <div class="pz-timer glass" id="pz-timer" hidden></div>
     <button type="button" class="pz-clock glass" id="pz-clock" title="Preview day or night">--:--</button>
+    <button type="button" class="pz-round" id="pz-map-btn" aria-label="Plaza map (M)">${I("map")}<small>Map</small></button>
     <aside class="pz-quests" id="pz-quests"></aside>
     <div class="pz-feed" id="pz-feed" aria-live="polite"></div>
     <div class="pz-runcard glass" id="pz-runcard" hidden></div>
     <div class="pz-joy" id="pz-joy"><div class="ring" id="pz-ring"><div class="knob" id="pz-knob"></div></div></div>
     <div class="pz-left">
-      <button type="button" class="pz-round" id="pz-map-btn" aria-label="Plaza map (M)">${I("map")}<small>Map</small></button>
+      <button type="button" class="pz-round" id="pz-emote-btn" aria-label="Emotes (Q)" aria-controls="pz-wheel" aria-expanded="false">${I("smile")}<small>Emote</small></button>
       <button type="button" class="pz-round" id="pz-treat" aria-label="Toss a gift box (T)">${I("gift")}<small id="pz-treats">0</small></button>
       <button type="button" class="pz-round" id="pz-album-btn" aria-label="Photo album">${I("album")}<small>Album</small></button>
     </div>
@@ -2079,6 +2080,13 @@ export function openPlaza(options) {
     start();
     showAlbum();
   };
+  // The Emote button, beside the gift box: one tap opens the wheel by the
+  // button, one more sends the emote (owner, 2 Dec: it came back, since a
+  // phone had no quick way to wave at the players and townsfolk nearby).
+  $("pz-emote-btn").onclick = (e) => {
+    start();
+    toggleWheel(undefined, e.currentTarget);
+  };
   // The Fish book opens from fishing's Book (or with B): the map's and
   // the HUD's buttons went, to keep the screens short (owner, 22 Nov).
   $("pz-wheel").addEventListener("click", (e) => {
@@ -2090,21 +2098,55 @@ export function openPlaza(options) {
     }
   });
   /**
-   * The emote wheel, from Q (or 1-8 straight away) on a keyboard. Touch
-   * screens send emotes from the Chat button's quick chips: the wheel's
-   * own Chat button went to keep the row over Dash short and to lead
-   * players to the one chat (owner, 22 Nov). It opens over you.
+   * The emote wheel: from the Emote button beside the gift box (`from`:
+   * it opens by the button, clear of its row), or from Q (or 1-8 straight
+   * away) on a keyboard, over you. Either way it stays under the header
+   * and inside the screen. The Chat button's quick chips send the same
+   * emotes.
    */
-  function toggleWheel(on) {
+  function toggleWheel(on, from) {
     const w = $("pz-wheel"),
-      show = on ?? w.hidden;
+      show = on ?? w.hidden,
+      // The wheel's radius as drawn (phones draw it smaller: plaza.css),
+      // read while it is closed: its opening animation scales it.
+      ws = getComputedStyle(w),
+      rad = (parseFloat(ws.width) / 2) * (parseFloat(ws.scale) || 1);
     w.hidden = !show;
-    if (show) {
-      const sr = $("pz").querySelector(".pz-hud").getBoundingClientRect(),
-        rad = 110;
-      w.style.left = `${sr.width / 2}px`;
-      w.style.top = `${Math.max(rad + 60, Math.min(sr.height - rad - 8, sr.height / 2 - 70))}px`;
+    // The Emote button lights up while its wheel is open (plaza.css).
+    $("pz-emote-btn").setAttribute("aria-expanded", String(show));
+    if (!show) return;
+    const sr = $("pz").querySelector(".pz-hud").getBoundingClientRect(),
+      // Under the header's row (the player card, the coins), above the
+      // screen's bottom edge, inside its sides.
+      top =
+        (document.getElementById("account-profile")?.getBoundingClientRect()
+          .bottom ?? sr.top + 52) -
+        sr.top +
+        8,
+      clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    let x = sr.width / 2,
+      y = sr.height / 2 - 70;
+    if (from) {
+      // By the button, clear of its row of buttons: above a row that has
+      // room over it (desktop), else beside the row toward the screen's
+      // middle (a phone's row over Dash and Jump, a tablet's column).
+      const r = from.getBoundingClientRect(),
+        row = from.parentElement.getBoundingClientRect(),
+        rowTop = row.top - sr.top,
+        across = row.width > row.height;
+      if (across && rowTop - 2 * rad - 8 >= top) {
+        x = r.left + r.width / 2 - sr.left;
+        y = rowTop - rad - 8;
+      } else {
+        const right = row.left + row.width / 2 - sr.left > sr.width / 2;
+        x = right
+          ? row.left - sr.left - rad - 10
+          : row.right - sr.left + rad + 10;
+        y = r.top + r.height / 2 - sr.top;
+      }
     }
+    w.style.left = `${clamp(x, rad + 8, sr.width - rad - 8)}px`;
+    w.style.top = `${clamp(y, top + rad, sr.height - rad - 8)}px`;
   }
   // A press anywhere outside the emote wheel or a player's card closes it
   // (the Emote button toggles its own wheel). On the Plaza itself that press
@@ -2114,7 +2156,7 @@ export function openPlaza(options) {
     (e) => {
       const t = e.target,
         quests = questsOpen && !t.closest("#pz-quests"),
-        wheel = !$("pz-wheel").hidden && !t.closest("#pz-wheel"),
+        wheel = !$("pz-wheel").hidden && !t.closest("#pz-wheel, #pz-emote-btn"),
         card = !$("pz-card").hidden && !t.closest("#pz-card");
       if (quests) showQuests(false);
       if (wheel) toggleWheel(false);
@@ -2415,9 +2457,16 @@ export function openPlaza(options) {
     if (options.quickChat && quick) options.quickChat(quick);
     else socket.emit("plaza-emote", { emote: e });
   }
-  /** A Nearby line said by someone here: a bubble over their head. */
+  /**
+   * A Nearby line said by someone here: a bubble over their head. Your own
+   * comes back from the server after the Emote button has already shown it
+   * (emote()): the same bubble, still fresh, isn't started again.
+   */
   function say(accountId, text) {
-    if (accountId === options.myAccountId?.()) return showEmote(P, text);
+    if (accountId === options.myAccountId?.()) {
+      if (P.emote === text && P.emoteT > PLAZA.emoteSeconds - 1.5) return;
+      return showEmote(P, text);
+    }
     for (const [id, b] of others)
       if (profiles.get(id)?.accountId === accountId) return showEmote(b, text);
   }
