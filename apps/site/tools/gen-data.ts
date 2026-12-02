@@ -18,7 +18,7 @@ import {
   CHAMPION_SKIN_BY_ID,
   COLLECTION_NAMES,
   LOOK_ITEM_BY_ID,
-  MYTHIC_TRIAL_WINS,
+  MYTHIC_SHARDS,
   RARITY_NAMES,
 } from "../../../packages/shared/src/shop";
 import { CHARACTERS } from "../../../packages/shared/src/index";
@@ -238,7 +238,8 @@ const pieces = SHOWCASE.map(([pic, id]) => {
       : null;
   const note =
     skin && item.rarity === "mythical"
-      ? `Unlocks after ${MYTHIC_TRIAL_WINS} wins with ${CHARACTERS[skin.champion].name}, then awakens as you keep winning.`
+      ? // Void Shards (owner, 1 Dec; #813): no coins, no trial any more.
+        `Unlocks with ${MYTHIC_SHARDS.need} of ${CHARACTERS[skin.champion].name}'s Void Shards, won in raids, the Spire and matches, then awakens as you keep winning.`
       : item.rarity === "legendary" && skin
         ? "Comes with its own entrance and victory."
         : "Every fighter can wear it.";
