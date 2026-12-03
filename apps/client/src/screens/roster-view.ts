@@ -487,7 +487,7 @@ function skinsTab(view: RosterView, d: RosterData) {
     // a phone (roster.css): no line break makes it fit there.
     // A tap opens the look's large preview (item-preview.ts).
     `<button type="button" class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}" data-roster-look="${esc(id)}" aria-haspopup="dialog"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? "Wearing" : have ? "Owned" : "In the Shop"}</small></button>`;
-  return `<p class="ui-note">${looksOwned(c, d.owned).have} of ${skins.length + 1} looks owned. Try them all on in the Shop and Wardrobe.</p><div class="roster-looks">${tile("original", "Original look", originalThumbnail(c, "roster-look"), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
+  return `<p class="ui-note">${looksOwned(c, d.owned).have} of ${skins.length + 1} looks owned. Try them all on in the Shop and Wardrobe.</p><div class="roster-looks">${tile("original", "Original look", originalThumbnail(c), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
 }
 /**
  * One of a fighter's looks in the large preview (item-preview.ts): the
@@ -503,7 +503,7 @@ export function rosterLookPreview(
   const worn = d.looks[c]?.skin;
   if (id === "original")
     return {
-      art: { html: originalThumbnail(c, "item-preview") },
+      art: { html: originalThumbnail(c) },
       kicker: `${f.name} · Look`,
       name: "Original look",
       kind: "Look",

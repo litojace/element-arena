@@ -22,7 +22,7 @@ const viewBox = (img: string) => {
 
 describe("the Original look beside the skins", () => {
   it("is drawn in the skins' frame, as the same kind of picture", () => {
-    const original = originalThumbnail("tidefin", "roster-look");
+    const original = originalThumbnail("tidefin");
     const skin = skinThumbnail(
       "tidefin-coastal-courier",
       "tidefin",
@@ -31,9 +31,11 @@ describe("the Original look beside the skins", () => {
     );
     expect(viewBox(original)).toBe(viewBox(skin));
     const attrs = (img: string) =>
-      img.replace(/ (src|data-thumb)="[^"]*"/g, "");
+      img.replace(/ (src|data-thumb|data-thumb-slot)="[^"]*"/g, "");
     expect(attrs(original)).toBe(attrs(skin));
     expect(original).toContain('data-thumb="look:tidefin"');
+    // Its SVG, never measured for a bitmap (originalThumbnail).
+    expect(original).not.toContain("data-thumb-slot");
   });
 
   it("leads the Roster's looks and fills their preview as a skin does", () => {

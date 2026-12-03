@@ -2,9 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle } from "./helpers";
 import { decodePng } from "./png";
 
-// Skin thumbnails and the Original look painted once (skin-thumbnails.ts):
-// the Original look is one more of the same pictures, in the same frame.
-// a picture starts as its SVG and, once shown, is drawn into a bitmap in a
+// Skin thumbnails painted once (skin-thumbnails.ts), and the Original look
+// beside them in the same frame and size (kept as its SVG): a skin's
+// picture starts as its SVG and, once shown, is drawn into a bitmap in a
 // quiet moment, which the next build of the screen shows at once. The bitmap
 // must look the same: same place and size, no smaller than shown, no softer.
 
@@ -149,48 +149,17 @@ for (const dpr of [2, 3])
       const tileSvg = [];
       for (const t of tiles)
         tileSvg.push(sharpness(await page.screenshot({ clip: t.clip })));
-      // The second row scrolled into the first row's place: a picture soft
-      // only there is the renderer's resampling at that place.
-      const rowStep = tiles[4]!.clip.y - tiles[0]!.clip.y;
-      const moved = tiles.slice(4).map((t) => ({
-        key: t.key,
-        clip: { ...t.clip, y: t.clip.y - rowStep },
-      }));
-      const scrollBy = (y: number) =>
-        page.evaluate(async (y) => {
-          document.querySelector(".roster-body")!.scrollTop = y;
-          await new Promise((r) =>
-            requestAnimationFrame(() => requestAnimationFrame(r)),
-          );
-        }, y);
-      const shotsMoved = async () => {
-        await scrollBy(rowStep);
-        const out = [];
-        for (const t of moved)
-          out.push(sharpness(await page.screenshot({ clip: t.clip })));
-        await scrollBy(0);
-        return out;
-      };
-      const movedSvg = await shotsMoved();
-      // Each picture's SVG, kept to draw again beside its bitmap below.
-      await page.evaluate(() => {
-        (window as any).__svgs = Object.fromEntries(
-          Array.from(
-            document.querySelectorAll<HTMLImageElement>(".roster-looks img"),
-            (img) => [img.dataset.thumb!, img.src],
-          ),
-        );
-      });
       await page.evaluate(() => (window as any).__releaseIdle());
 
-      // Painted in quiet moments, then shown in place.
+      // Painted in quiet moments, then shown in place: every skin, while
+      // the Original look stays its SVG (originalThumbnail).
+      const painted = (src: string[]) =>
+        src.map((s, i) => (i ? s : `${s} original`));
       await expect
-        .poll(
-          async () =>
-            (await thumbs(page)).filter((t) => t.src === "blob:").length,
-          { timeout: 120_000 },
-        )
-        .toBe(svg.length);
+        .poll(async () => painted((await thumbs(page)).map((t) => t.src)), {
+          timeout: 120_000,
+        })
+        .toEqual(painted(svg.map((_, i) => (i ? "blob:" : "data:"))));
       await expect
         .poll(async () => (await thumbs(page)).every((t) => t.ready))
         .toBe(true);
@@ -198,7 +167,7 @@ for (const dpr of [2, 3])
       const bitmaps = await thumbs(page);
       // Laid out exactly as the SVGs were, and never smaller than shown.
       expect(bitmaps.map((t) => t.box)).toEqual(svg.map((t) => t.box));
-      for (const t of bitmaps) {
+      for (const t of bitmaps.slice(1)) {
         expect(t.fit).toBe("contain");
         expect(t.tall).toBeGreaterThanOrEqual(t.needed);
       }
@@ -215,59 +184,19 @@ for (const dpr of [2, 3])
           ),
         ),
       );
-      // …and the bitmap's own pixels against its SVG drawn at that size on a
-      // canvas: soft there, it was painted soft; sharp, it is shown soft.
-      const drawn = await page.evaluate(async () => {
-        const lap = (img: CanvasImageSource, w: number, h: number) => {
-          const c = document.createElement("canvas");
-          c.width = w;
-          c.height = h;
-          const ctx = c.getContext("2d", { willReadFrequently: true })!;
-          ctx.fillStyle = "#808080";
-          ctx.fillRect(0, 0, w, h);
-          ctx.drawImage(img, 0, 0, w, h);
-          const d = ctx.getImageData(0, 0, w, h).data;
-          const lum = (i: number) =>
-            0.3 * d[i * 4] + 0.59 * d[i * 4 + 1] + 0.11 * d[i * 4 + 2];
-          let sum = 0;
-          for (let y = 1; y < h - 1; y++)
-            for (let x = 1; x < w - 1; x++) {
-              const i = y * w + x;
-              sum += Math.abs(
-                4 * lum(i) - lum(i - 1) - lum(i + 1) - lum(i - w) - lum(i + w),
-              );
-            }
-          return sum / (w * h);
-        };
-        const svgs = (window as any).__svgs as Record<string, string>;
-        const out: Record<string, string> = {};
-        for (const img of document.querySelectorAll<HTMLImageElement>(
-          ".roster-looks img",
-        )) {
-          const key = img.dataset.thumb!;
-          const art = new Image();
-          art.src = svgs[key];
-          await art.decode();
-          const { naturalWidth: w, naturalHeight: h } = img;
-          out[key] = (lap(img, w, h) / lap(art, w, h)).toFixed(3);
-        }
-        return out;
-      });
       const perTile: string[] = [];
       for (const [i, t] of tiles.entries())
         perTile.push(
-          `${t.key} ${(sharpness(await page.screenshot({ clip: t.clip })) / tileSvg[i]!).toFixed(3)} (${sizes[t.key]}, painted ${drawn[t.key]}, at ${(t.clip.x * dpr).toFixed(2)},${(t.clip.y * dpr).toFixed(2)})`,
+          `${t.key} ${(sharpness(await page.screenshot({ clip: t.clip })) / tileSvg[i]!).toFixed(3)} (${sizes[t.key]})`,
         );
-      const movedBitmap = await shotsMoved();
-      for (const [i, t] of moved.entries())
-        perTile.push(
-          `${t.key} moved up a row ${(movedBitmap[i]! / movedSvg[i]!).toFixed(3)}`,
-        );
-      console.log(perTile.join("\n"));
       // As sharp as the SVGs, and the same picture. In Poster (29 Nov 2026)
       // 1.5× bitmaps measured 1.004 and 0.998 of the SVGs here at 2× and 3×,
       // and 0.977 on CI's software renderer; bitmaps at their shown size
-      // (1×) measured 0.967 and 0.970 here, which this still fails.
+      // (1×) measured 0.967 and 0.970 here, which this still fails. On CI,
+      // how sharp a bitmap shows depends on where it sits on the screen: the
+      // first row's at 2× measured 0.82–0.85 each, the second row's 0.99,
+      // and the second row scrolled into the first row's place 0.84–0.85,
+      // with every bitmap painted exactly as its SVG (3 Dec 2026).
       expect(
         sharpness(bitmapShot) / sharpness(svgShot),
         `sharpness of each picture, bitmap over SVG: ${perTile.join(", ")}`,
@@ -285,7 +214,7 @@ for (const dpr of [2, 3])
             `${img.getAttribute("src")!.slice(0, 5)}${img.complete ? "" : " loading"}`,
         );
       });
-      expect(again).toEqual(svg.map(() => "blob:"));
+      expect(again).toEqual(svg.map((_, i) => (i ? "blob:" : "data:")));
 
       // The next fighter: its own Original look straight away, never the
       // last one's bitmap, checked in the frame the tap paints.

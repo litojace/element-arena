@@ -1474,7 +1474,7 @@ function wardrobeBody(view: FitView, d: FitData) {
     ([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
-      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion, "fit-slot-champion") : "<i>—</i>"}</span><small>${label}</small><b class="${id ? "" : "is-none"}">${esc(id ? nameOf(id) : slot === "champion" ? "Original" : "None")}</b></button>`;
+      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${label}</small><b class="${id ? "" : "is-none"}">${esc(id ? nameOf(id) : slot === "champion" ? "Original" : "None")}</b></button>`;
     },
   ).join("")}</div>`;
   const items = ownedFor(view.slot, view.champion, e, d.progress);
@@ -1487,7 +1487,7 @@ function wardrobeBody(view: FitView, d: FitData) {
     view.slot === "champion"
       ? itemTile({
           id: "original",
-          art: originalThumbnail(view.champion, "fit-original-tile"),
+          art: originalThumbnail(view.champion),
           name: "Original look",
           sub: "Always yours",
           foot: worn ? "Owned" : `${menuIcon("check")}Equipped`,

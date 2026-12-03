@@ -124,9 +124,14 @@ function bitmapFor(key: string, need: Need | undefined) {
   return best;
 }
 
-/** The `<img>` of the picture `key`: its bitmap where one covers the slot. */
-function thumbnail(key: string, svg: () => string, slot: string) {
+/**
+ * The `<img>` of the picture `key`: its bitmap where one covers the slot.
+ * With no slot, always its SVG (never measured, never painted).
+ */
+function thumbnail(key: string, svg: () => string, slot?: string) {
   if (!sources.has(key)) sources.set(key, svg);
+  if (!slot)
+    return `<img class="skin-thumb" src="${svgUrl(key)}" alt="" aria-hidden="true" width="212" height="216" loading="lazy" decoding="async" data-thumb="${key}">`;
   watch();
   const src = bitmapFor(key, slotNeeds.get(slot))?.url ?? svgUrl(key);
   return `<img class="skin-thumb" src="${src}" alt="" aria-hidden="true" width="212" height="216" loading="lazy" decoding="async" data-thumb="${key}" data-thumb-slot="${slot}">`;
@@ -145,19 +150,20 @@ export const skinThumbnail = (
   );
 
 /**
- * A fighter's own look, as a skin's thumbnail beside it: the same frame,
- * the same size and the same painting (the Roster's looks and their
- * preview, the Wardrobe's Original look and its Skin slot).
+ * A fighter's own look, as a skin's thumbnail beside it: the same frame and
+ * the same size (the Roster's looks and their preview, the Wardrobe's
+ * Original look and its Skin slot). It stays its SVG, as it was when drawn
+ * inline: one picture a screen, so a bitmap saves little, and on CI's
+ * software renderer a bitmap shows softer than its SVG in some places on
+ * the screen (Roster → Skins' first row at 2×: 0.82–0.85 of the SVG's
+ * sharpness there, 0.99 a row lower; the same bitmaps, painted exactly).
  */
-export const originalThumbnail = (champion: CharacterId, slot: string) =>
-  thumbnail(
-    `look:${champion}`,
-    () =>
-      fighterArt(champion, THUMB_FRAME).replace(
-        /<svg [^>]*>/,
-        (open) => open + PAGE_RULES,
-      ),
-    slot,
+export const originalThumbnail = (champion: CharacterId) =>
+  thumbnail(`look:${champion}`, () =>
+    fighterArt(champion, THUMB_FRAME).replace(
+      /<svg [^>]*>/,
+      (open) => open + PAGE_RULES,
+    ),
   );
 
 /**
