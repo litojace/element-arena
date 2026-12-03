@@ -204,9 +204,7 @@ test("a pet plan asks first, and the 120-day limit greys out a plan", async ({
   }
 });
 
-test("the stage's pet stands still with Reduce motion", async ({
-  browser,
-}) => {
+test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 720 },
     reducedMotion: "reduce",

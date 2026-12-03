@@ -1184,6 +1184,15 @@ export class Arena {
         dealt *= this.gift(source, "Shadow") ?? 1;
     }
     dealt *= this.gift(target, "Aura") ?? 1;
+    // A pet's power answers a real hit from an enemy (pets.ts),
+    // before armour plates: a hit Thorns blocks breaks none.
+    const pet = this.petPower(target, source, dealt);
+    if (pet === "guard") dealt *= PET_POWERS.guard.cut;
+    if (pet === "thorns") {
+      // Blocked whole: no damage, charge, status or push; half goes back.
+      this.petReflect(source!, target, dealt * PET_POWERS.thorns.reflect);
+      return;
+    }
     // Armour plates (Pangrove): one breaks to halve a real hit; any damage
     // puts their regrowth off.
     if (CHARACTERS[target.character].passive === "plates" && dealt > 0) {
@@ -1200,14 +1209,6 @@ export class Arena {
         );
       }
       target.plateAt = this.time + PLATES.regrowDelay;
-    }
-    // A pet's power answers a real hit from an enemy (pets.ts).
-    const pet = this.petPower(target, source, dealt);
-    if (pet === "guard") dealt *= PET_POWERS.guard.cut;
-    if (pet === "thorns") {
-      // Blocked whole: no damage, charge, status or push; half goes back.
-      this.petReflect(source!, target, dealt * PET_POWERS.thorns.reflect);
-      return;
     }
     dealt = Math.min(this.damageLimit(target), dealt);
     const standing = target.hp > 0;

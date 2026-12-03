@@ -359,13 +359,17 @@
 :root[data-ui="poster"] .pet-art.is-live.is-fidget.pet-motion-hop .pet-figure {
   animation: pet-hop 1.2s cubic-bezier(0.3, 0, 0.4, 1) 2;
 }
-:root[data-ui="poster"] .pet-art.is-live.is-fidget.pet-motion-float .pet-figure {
+:root[data-ui="poster"]
+  .pet-art.is-live.is-fidget.pet-motion-float
+  .pet-figure {
   animation: pet-float 3s ease-in-out 1;
 }
 :root[data-ui="poster"] .pet-art.is-live.is-fidget.pet-motion-sway .pet-figure {
   animation: pet-sway 1.5s ease-in-out 2;
 }
-:root[data-ui="poster"] .pet-art.is-live.is-fidget.pet-motion-wiggle .pet-figure {
+:root[data-ui="poster"]
+  .pet-art.is-live.is-fidget.pet-motion-wiggle
+  .pet-figure {
   animation: pet-wiggle 0.9s ease-in-out 3;
 }
 :root[data-ui="poster"] .pet-art.is-live.is-fidget .pet-glow {

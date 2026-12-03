@@ -812,7 +812,10 @@ export function openFittingRoom(
     const info = PETS[species];
     const power = PET_POWERS[info.power];
     if (c.short) {
-      hooks.notify(`You need ${c.short.toLocaleString("en-US")} more coins.`, "warn");
+      hooks.notify(
+        `You need ${c.short.toLocaleString("en-US")} more coins.`,
+        "warn",
+      );
       return;
     }
     const yes = await askConfirm({

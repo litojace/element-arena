@@ -39,7 +39,8 @@ export function createPetFidget(env: FidgetEnv) {
   let next: unknown, end: unknown;
   let shown: FidgetTarget | null = null;
   let stopped = false;
-  const rest = (pet: FidgetTarget | null) => pet?.classList.remove(FIDGET_CLASS);
+  const rest = (pet: FidgetTarget | null) =>
+    pet?.classList.remove(FIDGET_CLASS);
   const fidget = () => {
     env.clearTimeout(next);
     env.clearTimeout(end);

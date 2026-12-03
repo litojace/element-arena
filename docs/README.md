@@ -66,6 +66,7 @@ migrations that already ran, and records of past work.
 
 - [Onboarding](onboarding.md): the Lobby tour and How to play.
 - [Player journey and weekly arcade](adventure-roadmap.md): levels, the seasonal journey and the arcade.
+- [Pets](pets.md): companions that follow your champion, their powers (bots, bosses and the Spire only), plans, skins and the Shop's Pets tab.
 - [Plaza rewards](plaza-economy.md): the Plaza's daily quests and gift boxes.
 - [Mission audit](mission-audit.md): every daily mission checked end to end.
 - [New player funnel](player-funnel.md): how many new accounts play and come back.

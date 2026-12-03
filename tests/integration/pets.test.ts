@@ -143,7 +143,9 @@ describe("pets", () => {
     const s = petStateOf(await call("public.arena_pet_try('sproutling')"));
     expect(s.pets.sproutling.adopted).toBe(true);
     expect(s.pets.sproutling.trialUsed).toBe(true);
-    expect(until(s, "sproutling")).toBeGreaterThan(PET_TRIAL_HOURS * HOUR - 5000);
+    expect(until(s, "sproutling")).toBeGreaterThan(
+      PET_TRIAL_HOURS * HOUR - 5000,
+    );
     expect(until(s, "sproutling")).toBeLessThanOrEqual(PET_TRIAL_HOURS * HOUR);
     expect(s.active).toBe("sproutling");
     expect(s.balance).toBe(0);
@@ -190,7 +192,9 @@ describe("pets", () => {
 
   it("a plan for a species never woken keeps it, but doesn't take over who follows you", async () => {
     await setBalance(player, 10_000);
-    const s = petStateOf(await call("public.arena_pet_rent('quillpup', 'day')"));
+    const s = petStateOf(
+      await call("public.arena_pet_rent('quillpup', 'day')"),
+    );
     expect(s.pets.quillpup).toMatchObject({ adopted: true, trialUsed: false });
     expect(until(s, "quillpup")).toBeGreaterThan(DAY - 60_000);
     expect(s.active).toBe("sproutling");
@@ -216,13 +220,21 @@ describe("pets", () => {
       /more than 120 days/,
     );
     expect(await balance()).toBe(coins);
-    await fails("public.arena_pet_rent('sproutling', 'year')", [], /no such plan/);
+    await fails(
+      "public.arena_pet_rent('sproutling', 'year')",
+      [],
+      /no such plan/,
+    );
   });
 
   it("not enough coins: nothing changes", async () => {
     await setBalance(player, 50);
     const before = await state();
-    await fails("public.arena_pet_rent('shellkin', 'day')", [], /Not enough coins/);
+    await fails(
+      "public.arena_pet_rent('shellkin', 'day')",
+      [],
+      /Not enough coins/,
+    );
     const after = await state();
     expect(after.pets.shellkin).toEqual(before.pets.shellkin);
     expect(after.balance).toBe(50);
@@ -254,7 +266,9 @@ describe("pets", () => {
     );
     // Wear it.
     const worn = petStateOf(
-      await call("public.arena_pet_choose('sproutling', 'pet-sproutling-honeybee')"),
+      await call(
+        "public.arena_pet_choose('sproutling', 'pet-sproutling-honeybee')",
+      ),
     );
     expect(worn.wearing).toEqual({ sproutling: "pet-sproutling-honeybee" });
     expect(await call("public.arena_my_pet()")).toMatchObject({
@@ -274,17 +288,23 @@ describe("pets", () => {
       /don't own that skin/,
     );
     // Switch pet, then back: each keeps its own skin.
-    const q = petStateOf(await call("public.arena_pet_choose('quillpup', null)"));
+    const q = petStateOf(
+      await call("public.arena_pet_choose('quillpup', null)"),
+    );
     expect(q.active).toBe("quillpup");
     expect(q.wearing).toEqual({ sproutling: "pet-sproutling-honeybee" });
     expect(await call("public.arena_my_pet()")).toMatchObject({
       species: "quillpup",
       skin: "pet-quillpup-classic",
     });
-    await call("public.arena_pet_choose('sproutling', 'pet-sproutling-honeybee')");
+    await call(
+      "public.arena_pet_choose('sproutling', 'pet-sproutling-honeybee')",
+    );
     // Back to the classic look.
     const c = petStateOf(
-      await call("public.arena_pet_choose('sproutling', 'pet-sproutling-classic')"),
+      await call(
+        "public.arena_pet_choose('sproutling', 'pet-sproutling-classic')",
+      ),
     );
     expect(c.wearing).toEqual({});
   });
@@ -304,7 +324,9 @@ describe("pets", () => {
     const mine = petLoadoutOf(await call("public.arena_my_pet()"));
     expect(mine).toMatchObject({ species: "quillpup", power: false });
     // And waking it again starts from now, not from the past.
-    const r = petStateOf(await call("public.arena_pet_rent('quillpup', 'day')"));
+    const r = petStateOf(
+      await call("public.arena_pet_rent('quillpup', 'day')"),
+    );
     expect(until(r, "quillpup")).toBeGreaterThan(DAY - 60_000);
     expect(until(r, "quillpup")).toBeLessThanOrEqual(DAY);
   });
@@ -319,9 +341,13 @@ describe("pets", () => {
 
   it("testers pay nothing, on the record", async () => {
     await db.exec("reset role");
-    await db.exec(`insert into public.arena_admins(user_id) values ('${other}') on conflict do nothing`);
+    await db.exec(
+      `insert into public.arena_admins(user_id) values ('${other}') on conflict do nothing`,
+    );
     await setBalance(other, 0);
-    const s = petStateOf(await call("public.arena_pet_rent('shellkin', 'month')"));
+    const s = petStateOf(
+      await call("public.arena_pet_rent('shellkin', 'month')"),
+    );
     expect(s.pets.shellkin.adopted).toBe(true);
     expect(s.balance).toBe(0);
     await db.exec("reset role");

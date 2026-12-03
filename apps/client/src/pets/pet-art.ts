@@ -165,7 +165,9 @@ function quillpup(p: Paint) {
       y1 = 52 + Math.sin(a) * r2;
     const x2 = 50 + Math.cos(a + 0.17) * r1,
       y2 = 52 + Math.sin(a + 0.17) * r1;
-    spikes.push(`${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`);
+    spikes.push(
+      `${x0.toFixed(1)},${y0.toFixed(1)} ${x1.toFixed(1)},${y1.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}`,
+    );
   }
   const quills = `<g class="pet-quills" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round">${spikes.map((s) => `<polygon points="${s}"/>`).join("")}</g>`;
   const tail = `<path d="M63 80 C 74 80 78 72 76 62 L 79 60 L 76 58 L 78 54 L 73 55 C 74 66 70 73 62 75 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
@@ -232,7 +234,8 @@ const flower = (x: number, y: number, r: number, petal: string, mid: string) =>
   Array.from({ length: 5 }, (_, i) => {
     const a = (Math.PI * 2 * i) / 5 - Math.PI / 2;
     return `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="${(r * 0.8).toFixed(1)}" fill="${petal}"/>`;
-  }).join("") + `<circle cx="${x}" cy="${y}" r="${(r * 0.7).toFixed(1)}" fill="${mid}"/>`;
+  }).join("") +
+  `<circle cx="${x}" cy="${y}" r="${(r * 0.7).toFixed(1)}" fill="${mid}"/>`;
 
 const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   /* ---- Sproutling ---- */
@@ -247,7 +250,9 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
         flower(x, y, 2.6, i % 2 ? p.c.trim : light(p.c.trim, 0.5), "#ffd84d"),
       );
     }
-    return { front: `<g stroke="${p.line}" stroke-width=".6">${parts.join("")}</g>` };
+    return {
+      front: `<g stroke="${p.line}" stroke-width=".6">${parts.join("")}</g>`,
+    };
   },
   "acorn-cap": (p, { head: h }) => ({
     front:
@@ -332,8 +337,20 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     back: `<ellipse cx="${h.x}" cy="${h.y - 16}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${light(p.c.trim, 0.3)}" stroke-width="5" opacity=".45"/>`,
     front:
       `<ellipse cx="${h.x}" cy="${h.y - 16}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${p.c.trim}" stroke-width="2.4"/>` +
-      star(h.x - h.w * 0.42, h.y - 16, 4, p.c.trim, ` stroke="${p.line}" stroke-width=".7"`) +
-      star(h.x + h.w * 0.42, h.y - 16, 4, p.c.trim, ` stroke="${p.line}" stroke-width=".7"`) +
+      star(
+        h.x - h.w * 0.42,
+        h.y - 16,
+        4,
+        p.c.trim,
+        ` stroke="${p.line}" stroke-width=".7"`,
+      ) +
+      star(
+        h.x + h.w * 0.42,
+        h.y - 16,
+        4,
+        p.c.trim,
+        ` stroke="${p.line}" stroke-width=".7"`,
+      ) +
       star(h.x, h.y - 22, 3, "#fff"),
   }),
 
@@ -388,12 +405,24 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     back: `<path d="M${b.x - 13} ${b.y - 8} C ${b.x - 26} ${b.y + 2} ${b.x - 30} ${b.y + 14} ${b.x - 26} ${b.y + 18} L ${b.x - 14} ${b.y + 14} L ${b.x - 4} ${b.y + 19} L ${b.x + 6} ${b.y + 14} L ${b.x + 17} ${b.y + 18} L ${b.x + 28} ${b.y + 14} C ${b.x + 30} ${b.y + 6} ${b.x + 24} ${b.y - 2} ${b.x + 13} ${b.y - 8} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>`,
     front:
       `<path d="M${b.x - 12} ${b.y - 7} Q ${b.x} ${b.y - 2} ${b.x + 12} ${b.y - 7}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="2.6" fill="none"/>` +
-      star(b.x, b.y - 4, 3.6, "#ffd60a", ` stroke="${p.line}" stroke-width=".8"`),
+      star(
+        b.x,
+        b.y - 4,
+        3.6,
+        "#ffd60a",
+        ` stroke="${p.line}" stroke-width=".8"`,
+      ),
   }),
   "star-collar": (p, { neck: n }) => ({
     front:
       `<path d="M${n.x - n.w / 2} ${n.y - 3} Q ${n.x} ${n.y + 4} ${n.x + n.w / 2} ${n.y - 3} L ${n.x + n.w / 2} ${n.y + 1} Q ${n.x} ${n.y + 8} ${n.x - n.w / 2} ${n.y + 1} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3"/>` +
-      star(n.x, n.y + 8, 4.6, "#ffd60a", ` stroke="${p.line}" stroke-width="1"`),
+      star(
+        n.x,
+        n.y + 8,
+        4.6,
+        "#ffd60a",
+        ` stroke="${p.line}" stroke-width="1"`,
+      ),
   }),
   "flame-mane": (p, { head: h }) => {
     const flames = [-28, -18, -8, 0, 8, 18, 28]
@@ -424,7 +453,13 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       .join(""),
     front:
       `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
-      star(h.x, h.y - 13, 5, "#fff", ` stroke="${p.c.accent}" stroke-width="1"`) +
+      star(
+        h.x,
+        h.y - 13,
+        5,
+        "#fff",
+        ` stroke="${p.c.accent}" stroke-width="1"`,
+      ) +
       `<circle cx="${h.x - 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/><circle cx="${h.x + 7}" cy="${h.y + 4}" r="1.6" fill="${p.c.accent}"/>`,
   }),
 
@@ -609,9 +644,13 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
   const hatted =
     skin.species === "sproutling" &&
     !!skin.accessory &&
-    ["acorn-cap", "mushroom-cap", "straw-hat", "lotus-crown", "flower-crown"].includes(
-      skin.accessory,
-    );
+    [
+      "acorn-cap",
+      "mushroom-cap",
+      "straw-hat",
+      "lotus-crown",
+      "flower-crown",
+    ].includes(skin.accessory);
   const parts =
     skin.species === "sproutling"
       ? sproutling(p, hatted ? "hat" : "")

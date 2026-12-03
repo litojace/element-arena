@@ -1178,8 +1178,7 @@ export function petStateOf(v: unknown): PetState {
           {
             adopted: p.adopted === true,
             trialUsed: p.trialUsed === true,
-            powerUntil:
-              typeof p.powerUntil === "string" ? p.powerUntil : null,
+            powerUntil: typeof p.powerUntil === "string" ? p.powerUntil : null,
           },
         ];
       }),

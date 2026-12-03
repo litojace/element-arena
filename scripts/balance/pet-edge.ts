@@ -7,12 +7,15 @@
  *   npx tsx scripts/balance/pet-edge.ts <sproutling|quillpup|shellkin|none> <shard> <shards> <games> <expert|hard|normal|easy> <out.json>
  *
  * "none" plays the same matches with no pet, for the noise floor.
- * RR_SEED and RR_ONLY work as in round-robin.ts.
+ * RR_SEED and RR_ONLY work as in round-robin.ts. PET_TUNE='{"chance":0.1}'
+ * tries other numbers for the pet's power before changing pets.ts.
  */
 import { writeFileSync } from "node:fs";
 import {
   FIGHTER_IDS,
   isPetSpecies,
+  PETS,
+  PET_POWERS,
   type PetSpecies,
 } from "../../packages/shared/src/index.ts";
 import { Arena } from "../../apps/server/src/simulation.ts";
@@ -29,6 +32,8 @@ const [species, shard, shards, games, level, out] = [
 if (species !== "none" && !isPetSpecies(species))
   throw new Error(`unknown pet ${species}`);
 const pet = species === "none" ? null : (species as PetSpecies);
+if (pet && process.env.PET_TUNE)
+  Object.assign(PET_POWERS[PETS[pet].power], JSON.parse(process.env.PET_TUNE));
 
 const ids: string[] = [...FIGHTER_IDS];
 const only = process.env.RR_ONLY?.split(",");

@@ -89,10 +89,7 @@ import {
 import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import {
-  petStateOf,
-  type PetState,
-} from "../../../packages/shared/src/pets";
+import { petStateOf, type PetState } from "../../../packages/shared/src/pets";
 // The Admin panel's code loads when an admin opens it (showAdmin): no one
 // else runs it. Its stylesheet stays in the startup one, at this place.
 import type { AdminPanel, AdminView } from "./admin-panel";

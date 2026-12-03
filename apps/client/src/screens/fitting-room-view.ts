@@ -70,12 +70,7 @@ import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { isNewArrival } from "../shop-arrivals";
 import { menuIcon } from "../menu-icons";
-import {
-  petStageMarkup,
-  petsBody,
-  petsFoot,
-  type PetsView,
-} from "./pets-view";
+import { petStageMarkup, petsBody, petsFoot, type PetsView } from "./pets-view";
 import type { PetState } from "../../../../packages/shared/src/pets";
 import {
   actionBar,
@@ -102,12 +97,7 @@ import {
 /* ------------------------------------------------------------- the model */
 
 export type FitMode = "shop" | "wardrobe";
-export type ShopSection =
-  | "today"
-  | "skins"
-  | "mythic"
-  | "collections"
-  | "pets";
+export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["today", "Today"],
   ["skins", "Skins"],
@@ -861,7 +851,10 @@ function headMarkup(view: FitView, d: FitData) {
           .replace(/(data-new[^>]*>Today)/, `$1${tag("New", "new")}`)
           // The narrowest phones say "Mythic": five tabs beside Shop |
           // Wardrobe at 667 px (themes/poster/shop-stage.css).
-          .replace(">Mythic Hall<", '>Mythic<span class="fit-tab-more"> Hall</span><')
+          .replace(
+            ">Mythic Hall<",
+            '>Mythic<span class="fit-tab-more"> Hall</span><',
+          )
       : `<span class="ui-note fit-hint">Your items · try them on, then Equip</span>`;
   return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${iconButton("cancel", "Back to the Lobby", { class: "ui-close", "data-ui-close": true })}</header>`;
 }

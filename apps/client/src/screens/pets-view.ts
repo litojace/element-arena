@@ -110,7 +110,11 @@ export function petLeft(species: PetSpecies, d: PetsData) {
 }
 /** A plan's purchase as it stands: the price, what you'd have after, and
  * whether it fits under the 120-day limit. */
-export function petPlanCheck(plan: PetPlanId, species: PetSpecies, d: PetsData) {
+export function petPlanCheck(
+  plan: PetPlanId,
+  species: PetSpecies,
+  d: PetsData,
+) {
   const info = PET_PLANS.find((p) => p.id === plan)!;
   const unlimited = !!d.economy?.unlimitedCoins;
   const balance = d.pets?.balance ?? d.economy?.balance ?? 0;
@@ -165,13 +169,14 @@ export function petStageMarkup(view: PetsView, d: PetsData) {
   const owned = d.pets?.pets[species];
   const following = d.pets?.active === species;
   const wearing = petWorn(species, d) === skin.id;
-  const state = following && wearing
-    ? "Following you"
-    : ownsPetSkin(skin.id, d)
-      ? wearing
-        ? "Its look"
-        : "Owned"
-      : "Preview";
+  const state =
+    following && wearing
+      ? "Following you"
+      : ownsPetSkin(skin.id, d)
+        ? wearing
+          ? "Its look"
+          : "Owned"
+        : "Preview";
   const left = petLeft(species, d);
   const awake = left > 0;
   return `<section class="ui-split-stage fit-stage pet-stage" style="--pet-power:${PET_POWER_CSS[info.power]}" data-rarity="${skin.rarity}" aria-label="Pet stage" data-fit-region="stage"><div class="pet-stage-show" data-pet-stage="${skin.id}"><span class="pet-stage-pet">${petPicture(skin, "stage", true, `${info.name} in ${skin.name}`)}</span></div><div class="pet-stage-power${awake ? " is-awake" : ""}"><span class="pet-power-dot" aria-hidden="true"></span><b>${esc(power.name)}</b><small>${awake ? `Awake · ${petTimeLeft(left)}` : owned?.adopted ? "Asleep" : "Not adopted yet"}</small></div><div class="fit-stage-info"><span class="fit-row">${rarityTag(skin.rarity)}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(skin.name)}</b><small class="ui-note fit-stage-sub">${esc(info.name)} · ${esc(skin.description)}</small></div></section>`;
@@ -286,13 +291,17 @@ export function petsBody(view: PetsView, d: PetsData) {
 
 /* ---------------------------------------------------------------- foot */
 
-const status = '<p class="fit-status ui-note" role="status" aria-live="polite"></p>';
+const status =
+  '<p class="fit-status ui-note" role="status" aria-live="polite"></p>';
 const footText = (title: string, note: string, top = "") =>
   `<span class="fit-foot-text">${top}<b class="ui-h">${esc(title)}</b><small class="ui-note">${note}</small></span>`;
 
 export function petsFoot(view: PetsView, d: PetsData) {
   if (!d.pets)
-    return actionBar(`${footText("Pets", "A companion at your side in battle.")}${status}`, "").replace(
+    return actionBar(
+      `${footText("Pets", "A companion at your side in battle.")}${status}`,
+      "",
+    ).replace(
       '<footer class="ui-panel-foot"',
       '<footer class="ui-panel-foot" data-idle',
     );

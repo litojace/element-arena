@@ -16,10 +16,7 @@ import {
   petStateOf,
   petTimeLeft,
 } from "../../packages/shared/src/pets";
-import {
-  CHAMPION_SKINS,
-  LOOK_ITEMS,
-} from "../../packages/shared/src/shop";
+import { CHAMPION_SKINS, LOOK_ITEMS } from "../../packages/shared/src/shop";
 import {
   ownsPetSkin,
   petPlanCheck,
@@ -88,9 +85,7 @@ describe("the catalogue", () => {
     }
     // Names don't repeat within a pet.
     for (const species of PET_SPECIES_IDS) {
-      const names = all
-        .filter((s) => s.species === species)
-        .map((s) => s.name);
+      const names = all.filter((s) => s.species === species).map((s) => s.name);
       expect(new Set(names).size, species).toBe(names.length);
     }
   });
@@ -200,7 +195,9 @@ describe("the Pets tab", () => {
     expect(petPlanCheck("week", "quillpup", d).tooLong).toBe(false);
     expect(petPlanCheck("week", "quillpup", d).after).toBe(100);
     expect(petPlanCheck("month", "shellkin", d).short).toBe(1100);
-    expect(petsBody({}, d)).toMatch(/data-pet-rent="month"[^>]*disabled|disabled[^>]*data-pet-rent="month"/);
+    expect(petsBody({}, d)).toMatch(
+      /data-pet-rent="month"[^>]*disabled|disabled[^>]*data-pet-rent="month"/,
+    );
   });
   it("offers each action once, where it belongs", () => {
     const d = data();

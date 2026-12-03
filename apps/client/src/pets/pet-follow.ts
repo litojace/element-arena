@@ -287,21 +287,24 @@ export class PetFollower {
     const effect = this.skin.effect;
     if (effect) {
       const look = PARTICLES[effect];
-      f.fx.trail(`pet-fx-${this.id}`, this.skin.rarity === "epic" ? 0.7 : 0.5, () =>
-        f.fx.burst({
-          x: this.x + (Math.random() - 0.5) * 22,
-          y: this.y - 2,
-          z: 10 + lift + Math.random() * 16,
-          count: 1,
-          kind: look.kind,
-          color: look.colors(this.skin),
-          speed: [4, 14],
-          up: [14, 30],
-          life: [0.7, 1.1],
-          size: [1.6, 2.6],
-          grav: look.kind === "debris" ? 30 : -6,
-          drag: 2,
-        }),
+      f.fx.trail(
+        `pet-fx-${this.id}`,
+        this.skin.rarity === "epic" ? 0.7 : 0.5,
+        () =>
+          f.fx.burst({
+            x: this.x + (Math.random() - 0.5) * 22,
+            y: this.y - 2,
+            z: 10 + lift + Math.random() * 16,
+            count: 1,
+            kind: look.kind,
+            color: look.colors(this.skin),
+            speed: [4, 14],
+            up: [14, 30],
+            life: [0.7, 1.1],
+            size: [1.6, 2.6],
+            grav: look.kind === "debris" ? 30 : -6,
+            drag: 2,
+          }),
       );
     }
     if (this.skin.trail && moving && m !== "float") {

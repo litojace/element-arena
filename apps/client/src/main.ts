@@ -8702,8 +8702,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // the plate's foot (as the plates are placed) plus the plate itself,
     // about 46 CSS px at any zoom, and half the word.
     const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
-    const plate =
-      fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
+    const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
     const x = pos.x,
       y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
     const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
@@ -8737,10 +8736,20 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       .setDepth(46.9)
       .setScale(0, 1);
     const tag = this.add
-      .rectangle(x - label.width / 2 - 22, y + 2, 6, label.height * 0.7, 0xffffff, 0.9)
+      .rectangle(
+        x - label.width / 2 - 22,
+        y + 2,
+        6,
+        label.height * 0.7,
+        0xffffff,
+        0.9,
+      )
       .setDepth(46.95)
       .setAlpha(0);
-    label.setAlpha(0).setPosition(x - 36, y).setScale(1.35, 0.8);
+    label
+      .setAlpha(0)
+      .setPosition(x - 36, y)
+      .setScale(1.35, 0.8);
     this.tweens.add({
       targets: band,
       scaleX: 1,

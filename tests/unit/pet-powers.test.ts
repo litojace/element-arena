@@ -6,6 +6,7 @@ import {
   PET_POWERS,
   blankInput,
   PET_RULES,
+  PLATES,
   maxHealth,
   type PetSpecies,
 } from "../../packages/shared/src/index.js";
@@ -126,7 +127,11 @@ describe("pet powers", () => {
         const foe = a.add("foe", "Foe", breather);
         // Driven by hand here, but no person: the pet's power is awake.
         (a as unknown as { isPerson(): boolean }).isPerson = () => false;
-        me.pet = { species: "quillpup", skin: "pet-quillpup-classic", power: true };
+        me.pet = {
+          species: "quillpup",
+          skin: "pet-quillpup-classic",
+          power: true,
+        };
         a.start();
         a.phase = "playing";
         a.deadline = 1e9;
@@ -155,6 +160,36 @@ describe("pet powers", () => {
     } finally {
       rules.chance = chance;
       pets.minHit = minHit;
+    }
+  });
+
+  it("a hit Thorns blocks breaks none of Pangrove's plates", () => {
+    const chance = PET_POWERS.thorns.chance;
+    const rules = PET_POWERS.thorns as { chance: number };
+    rules.chance = 1;
+    try {
+      const a = new Arena("PLATES1");
+      const me = a.add("me", "Me", "pangrove");
+      a.add("foe", "Foe", "cindrake");
+      a.bots.set("foe", new BotBrain("foe", "hard", 7));
+      me.pet = {
+        species: "quillpup",
+        skin: "pet-quillpup-classic",
+        power: true,
+      };
+      a.start();
+      a.phase = "playing";
+      a.deadline = 1e9;
+      me.plates = PLATES.max;
+      const full = me.hp;
+      a.damage(me, 40, "foe", SKILL);
+      expect(me.hp).toBe(full);
+      expect(me.plates).toBe(PLATES.max);
+      // Resting, the next hit breaks a plate as before.
+      a.damage(me, 40, "foe", SKILL);
+      expect(me.plates).toBe(PLATES.max - 1);
+    } finally {
+      rules.chance = chance;
     }
   });
 
