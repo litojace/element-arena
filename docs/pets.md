@@ -197,8 +197,19 @@ Expert bot (CLAUDE.md: balance with Expert first):
 | Quillpup (Thorns) | 10%, rest 8 s, half back     | +9.6 ±3.7 | 3.5            | 6%, rest 12 s, 30% back | +3.8 ±3.4 | 2.3            |
 | Shellkin (Guard)  | 30% of heavy blows, rest 6 s | +3.1 ±2.8 | 1.7            | unchanged               | +3.1 ±2.8 | 1.7            |
 
-Hard bot (what players meet), shipped numbers: see the PR that added pets.
+Hard bot (what players meet), shipped numbers:
 
-So each pet wins about 3–4 more of every 100 close duels against a bot: a
-help worth paying for, never a sure win. None of it applies in a match
+| Pet               | Edge       | Powers a match |
+| ----------------- | ---------- | -------------- |
+| Sproutling (Mend) | +9.2 ±4.1  | 3.4            |
+| Quillpup (Thorns) | +10.1 ±4.7 | 2.3            |
+| Shellkin (Guard)  | +5.4 ±3.4  | 1.6            |
+
+Hard's duels are closer than Expert's (no champion wins under 26% or over
+74% of them), so one power going off flips more of them. The three overlap
+within the noise.
+
+So a pet wins about 3–4 more of every 100 duels against the Expert bot and
+5–10 more against Hard: a help worth paying for, never a sure win. To turn
+one down, change its `chance` or `cooldown` in `pets.ts` and measure again. None of it applies in a match
 against a person.
