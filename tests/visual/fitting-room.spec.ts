@@ -1001,9 +1001,9 @@ for (const phone of [
       await page.click('[data-ui-section="skins"]');
       await expect(page.locator(".fit-grid .ui-tile").first()).toBeVisible();
       await settle(page);
-      // Today, Skins, Mythic Hall and Collections: each wholly on the tab
-      // row, none under Close or off its end (Collections was, at 667 and
-      // with the island).
+      // Today, Skins, Mythic Hall, Collections and Pets: each wholly on
+      // the tab row, none under Close or off its end (Collections was, at
+      // 667 and with the island).
       const tabs = await page.evaluate(() => {
         const row = document
           .querySelector(".fit-head .ui-tabs")!
@@ -1022,7 +1022,7 @@ for (const phone of [
           };
         });
       });
-      expect(tabs.map((t) => t.name)).toHaveLength(4);
+      expect(tabs.map((t) => t.name)).toHaveLength(5);
       for (const t of tabs) {
         expect(t.inRow, `${t.name} on the tab row`).toBe(true);
         expect(t.clearOfClose, `${t.name} clear of Close`).toBe(true);

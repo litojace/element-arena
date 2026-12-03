@@ -1,5 +1,6 @@
 import type { RaidBossId, RaidLoadout, RaidState } from "./raid.js";
 import type { ChampionLook } from "./shop.js";
+import type { PetLoadout, PetPower } from "./pets.js";
 import { z } from "zod";
 import {
   META_KEYS,
@@ -13,6 +14,7 @@ import { inMeters } from "./units.js";
 export * from "./units.js";
 export * from "./pick-rules.js";
 export * from "./avatars.js";
+export * from "./pets.js";
 /**
  * Quick Match (docs/pvp-plan.md): how long a lone player searches before
  * the client offers a sparring bot, and how long that offer waits before it
@@ -2896,6 +2898,11 @@ export interface Fighter extends Vec {
    * their picture wherever they are; unset: the default.
    */
   avatar?: string;
+  /**
+   * The pet that follows this player (packages/shared/src/pets.ts), read
+   * from the database by the server; `power` says if its power is awake.
+   */
+  pet?: PetLoadout;
   /** PvP lobby: the fighter this player is looking at (teammates only). */
   browse?: CharacterId;
   /**
@@ -3215,7 +3222,9 @@ export interface GameEvent extends Vec {
     /** Someone picked up an orb (value = health restored). */
     | "heal"
     /** An arena hazard fired (abilityId: hazard-vent, hazard-pool, hazard-wall). */
-    | "hazard";
+    | "hazard"
+    /** A pet's power went off (`power`; owner: the pet's player). */
+    | "pet";
   /** Beam end point. */
   tx?: number;
   ty?: number;
@@ -3238,6 +3247,8 @@ export interface GameEvent extends Vec {
   miss?: boolean;
   /** Burst events (Mochi Pound): which strike of the chain it was (1, 2, 3). */
   step?: number;
+  /** Pet events: which power went off. */
+  power?: PetPower;
 }
 export type Phase =
   | "lobby"

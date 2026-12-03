@@ -76,6 +76,10 @@ import {
   cycloneBlades,
   platesOf,
   seedStage,
+  PET_POWERS,
+  PET_RULES,
+  PETS,
+  type PetPower,
 } from "../../../packages/shared/src/index.js";
 import { chooseRite, type BotBrain } from "./bot.js";
 import { projectileContact } from "./projectile-collision.js";
@@ -115,6 +119,12 @@ const UNREFRACTED: AbilityKind[] = [
 ];
 /** A rush hits whoever it touches within this gap (px) between the two bodies. */
 const RUSH_CONTACT = 10;
+/** Each pet power's colour in events (the client draws its own). */
+const PET_COLORS: Record<PetPower, number> = {
+  mend: 0x7dffb0,
+  thorns: 0xff8a5b,
+  guard: 0x7fd8ff,
+};
 /** How far `p` is from the segment `a`–`b` (px). */
 function segmentGap(a: Vec, b: Vec, p: Vec) {
   const dx = b.x - a.x,
@@ -360,6 +370,23 @@ export class Arena {
   private nextDrain = 0;
   events: GameEvent[] = [];
   serial = 0;
+  /** Pets: when each fighter's pet power may go off again (arena seconds). */
+  petReady = new Map<string, number>();
+  /**
+   * Pets roll on their own seeded stream, apart from `random`, so a pet
+   * never changes a rite offer, an orb or a roulette pick.
+   */
+  petSeed = 0;
+  /** Inside a pet's reflected hit (it can't wake another pet). */
+  private petReflecting = false;
+  /**
+   * Thorns' hits sent back, dealt at the start of the next tick. Never on
+   * the spot: the hit that woke Thorns can come from the middle of its
+   * dealer's own step (a channelled breath going over its enemies), and a
+   * hit back there could end that channel or that fighter under the loop
+   * still walking it (a crash, found by the Expert balance run, 3 Dec).
+   */
+  petReflects: { source: string; pet: string; amount: number }[] = [];
   constructor(
     public code: string,
     mode: MatchMode = "duel",
@@ -371,6 +398,7 @@ export class Arena {
         (h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619),
         2166136261,
       ) >>> 0;
+    this.petSeed = (seed ^ 0x9e3779b9) >>> 0;
     this.random = () => {
       seed = (seed + 0x6d2b79f5) >>> 0;
       let t = seed;
@@ -632,6 +660,8 @@ export class Arena {
     this.waveFollowed.clear();
     this.coneStreak.clear();
     this.restBursts.clear();
+    this.petReady.clear();
+    this.petReflects = [];
     // Fighter roulette: a fresh random fighter for everyone each round.
     if (this.rule("random") && !this.practice)
       for (const p of this.players) {
@@ -1154,6 +1184,15 @@ export class Arena {
         dealt *= this.gift(source, "Shadow") ?? 1;
     }
     dealt *= this.gift(target, "Aura") ?? 1;
+    // A pet's power answers a real hit from an enemy (pets.ts),
+    // before armour plates: a hit Thorns blocks breaks none.
+    const pet = this.petPower(target, source, dealt);
+    if (pet === "guard") dealt *= PET_POWERS.guard.cut;
+    if (pet === "thorns") {
+      // Blocked whole: no damage, charge, status or push; half goes back.
+      this.petReflect(source!, target, dealt * PET_POWERS.thorns.reflect);
+      return;
+    }
     // Armour plates (Pangrove): one breaks to halve a real hit; any damage
     // puts their regrowth off.
     if (CHARACTERS[target.character].passive === "plates" && dealt > 0) {
@@ -1228,6 +1267,13 @@ export class Arena {
       const share = (ability?.drain ?? 0) + (this.gift(source, "Nature") ?? 0);
       if (share > 0) this.heal(source, dealt * share, ability?.id);
     }
+    if (pet === "mend" && target.hp > 0)
+      this.heal(
+        target,
+        maxHealth(target.character, this.mode, this.players.length) *
+          PET_POWERS.mend.heal,
+        "pet-mend",
+      );
     // Facet Guard refracts shots and beams; a strike up close is only halved.
     // A raid boss's attacks (no champion ability) are refracted too.
     if (
@@ -1317,6 +1363,87 @@ export class Arena {
   }
   damageLimit(target: Fighter) {
     return target.hp;
+  }
+  /** Someone at the controls: not a bot, a boss or a Spire Echo. */
+  isPerson(p: Fighter) {
+    return !this.bots.has(p.id) && !p.raidBoss && !p.echo;
+  }
+  /**
+   * Is this fighter's pet power awake here? It must be powered (the server
+   * read it from the database), and no enemy may be a person: against
+   * people a pet is company only, so rated matches stay fair.
+   */
+  petAwake(p: Fighter) {
+    if (!p.pet?.power) return false;
+    // A plan that ran out mid-session (the server read it at join).
+    if (p.pet.until !== undefined && Date.now() >= p.pet.until) return false;
+    const side = this.teamOf(p);
+    return !this.players.some(
+      (o) => o !== p && this.teamOf(o) !== side && this.isPerson(o),
+    );
+  }
+  /** Pets' own seeded roll (mulberry32 on `petSeed`). */
+  petRoll() {
+    this.petSeed = (this.petSeed + 0x6d2b79f5) >>> 0;
+    let t = this.petSeed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  }
+  /**
+   * Does `target`'s pet power go off on this hit (`dealt` before the
+   * clamp)? Only a real hit from an enemy wakes it: at least
+   * PET_RULES.minHit of the target's health, so burn ticks and slivers
+   * don't; Guard needs a heavy blow. Then its chance, then its rest.
+   */
+  petPower(
+    target: Fighter,
+    source: Fighter | undefined,
+    dealt: number,
+  ): PetPower | undefined {
+    if (
+      this.petReflecting ||
+      !target.pet ||
+      !source ||
+      source === target ||
+      source.hp <= 0 ||
+      this.teamOf(source) === this.teamOf(target) ||
+      !this.petAwake(target)
+    )
+      return undefined;
+    const power = PETS[target.pet.species]?.power;
+    if (!power) return undefined;
+    const rule = PET_POWERS[power];
+    const health = maxHealth(target.character, this.mode, this.players.length);
+    if (dealt < health * PET_RULES.minHit) return undefined;
+    if (power === "guard" && dealt < health * PET_POWERS.guard.heavy)
+      return undefined;
+    if (this.time < (this.petReady.get(target.id) ?? 0)) return undefined;
+    if (this.petRoll() >= rule.chance) return undefined;
+    this.petReady.set(target.id, this.time + rule.cooldown);
+    this.event("pet", target, PET_COLORS[power], undefined, target.id);
+    Object.assign(this.events[this.events.length - 1], { power });
+    return power;
+  }
+  /** Thorns: send part of a blocked hit back at whoever dealt it (next tick). */
+  petReflect(source: Fighter, pet: Fighter, amount: number) {
+    if (amount <= 0 || source.hp <= 0) return;
+    this.petReflects.push({ source: source.id, pet: pet.id, amount });
+  }
+  /** Deal the hits Thorns sent back last tick, while nothing else is mid-step. */
+  private dealPetReflects() {
+    const due = this.petReflects;
+    this.petReflects = [];
+    for (const r of due) {
+      const source = this.players.find((p) => p.id === r.source);
+      if (!source || source.hp <= 0) continue;
+      this.petReflecting = true;
+      try {
+        this.damage(source, r.amount, r.pet);
+      } finally {
+        this.petReflecting = false;
+      }
+    }
   }
   /** Skill cooldowns × this for a fighter (modes may shorten them: Spire blessings). */
   protected cooldownScale(_p: Fighter) {
@@ -3568,6 +3695,7 @@ export class Arena {
       }
       return;
     }
+    if (this.petReflects.length) this.dealPetReflects();
     if (this.practice) {
       const [human, target] = this.players;
       target.lastInput = {

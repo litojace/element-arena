@@ -70,6 +70,8 @@ import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { isNewArrival } from "../shop-arrivals";
 import { menuIcon } from "../menu-icons";
+import { petStageMarkup, petsBody, petsFoot, type PetsView } from "./pets-view";
+import type { PetState } from "../../../../packages/shared/src/pets";
 import {
   actionBar,
   actions,
@@ -95,12 +97,13 @@ import {
 /* ------------------------------------------------------------- the model */
 
 export type FitMode = "shop" | "wardrobe";
-export type ShopSection = "today" | "skins" | "mythic" | "collections";
+export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["today", "Today"],
   ["skins", "Skins"],
   ["mythic", "Mythic Hall"],
   ["collections", "Collections"],
+  ["pets", "Pets"],
 ];
 /** The six things a fighter wears. "champion" is the fighter's own skin. */
 export type FitSlot = "champion" | RaidSlot;
@@ -115,7 +118,7 @@ export const FIT_SLOTS: [FitSlot, string][] = [
 const SLOT_NAME = Object.fromEntries(FIT_SLOTS) as Record<FitSlot, string>;
 const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];
 
-export interface FitView {
+export interface FitView extends PetsView {
   mode: FitMode;
   section: ShopSection;
   /** The Wardrobe's slot tab. */
@@ -163,6 +166,12 @@ export interface FitData {
   problem?: string;
   /** Still loading the first copy. */
   loading?: boolean;
+  /** Your pets (the Pets tab; null: not loaded or not available). */
+  pets?: PetState | null;
+  /** When `pets` arrived (this device's clock), for its timers. */
+  petsAt?: number;
+  petsLoading?: boolean;
+  petsProblem?: string;
   /** Low graphics: a still fighter instead of the live rig. */
   low?: boolean;
   /** Today's picks seen already (the NEW tag on Today goes). */
@@ -838,7 +847,14 @@ function headMarkup(view: FitView, d: FitData) {
           })),
           "Shop sections",
           "section",
-        ).replace(/(data-new[^>]*>Today)/, `$1${tag("New", "new")}`)
+        )
+          .replace(/(data-new[^>]*>Today)/, `$1${tag("New", "new")}`)
+          // The narrowest phones say "Mythic": five tabs beside Shop |
+          // Wardrobe at 667 px (themes/poster/shop-stage.css).
+          .replace(
+            ">Mythic Hall<",
+            '>Mythic<span class="fit-tab-more"> Hall</span><',
+          )
       : `<span class="ui-note fit-hint">Your items · try them on, then Equip</span>`;
   return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${iconButton("cancel", "Back to the Lobby", { class: "ui-close", "data-ui-close": true })}</header>`;
 }
@@ -1817,6 +1833,25 @@ export interface FitParts {
 }
 export function fittingRoomParts(view: FitView, d: FitData): FitParts {
   const e = d.economy;
+  // The Pets tab: the pet on the stage, its own catalogue and action bar.
+  if (view.mode === "shop" && view.section === "pets") {
+    const pd = {
+      pets: d.pets,
+      petsAt: d.petsAt,
+      economy: e,
+      loading: d.petsLoading,
+      problem: d.petsProblem,
+    };
+    return {
+      stage: petStageMarkup(view, pd),
+      head: headMarkup(view, d),
+      body: `<div class="ui-panel-body fit-body" data-fit-region="body" data-mode="shop" data-section="pets">${petsBody(view, pd)}</div>`,
+      foot: petsFoot(view, pd).replace(
+        '<footer class="ui-panel-foot"',
+        '<footer class="ui-panel-foot" data-fit-region="foot"',
+      ),
+    };
+  }
   const cart = !!e && view.mode === "shop" && !!view.cart;
   let body: string;
   if (!e)
@@ -1840,6 +1875,8 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       skins: skinsBody,
       mythic: mythicBody,
       collections: collectionsBody,
+      // (Drawn above, with its own stage and action bar.)
+      pets: () => "",
     }[view.section](view, d);
   // With coins loaded, a problem is the raid rewards: it only matters for
   // what the Wardrobe lists.

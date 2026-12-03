@@ -90,3 +90,4 @@ export {
   SHIFTING_BLOCK,
   STANDS,
 } from "./arena-courts";
+export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";

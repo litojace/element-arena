@@ -89,6 +89,7 @@ import {
 import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { petStateOf, type PetState } from "../../../packages/shared/src/pets";
 // The Admin panel's code loads when an admin opens it (showAdmin): no one
 // else runs it. Its stylesheet stays in the startup one, at this place.
 import type { AdminPanel, AdminView } from "./admin-panel";
@@ -1591,6 +1592,10 @@ export class AccountUI {
   private fitProgress: RaidProgress | null = null;
   private fitProblem = "";
   private fitLoading = false;
+  /** Your pets for the Shop's Pets tab (docs/pets.md), and when they came. */
+  private pets: PetState | null = null;
+  private petsAt = 0;
+  private petsProblem = "";
   private fitRequest = 0;
   /**
    * Wear an item you own in its appearance slot (the reward reveal's "Wear
@@ -1674,9 +1679,11 @@ export class AccountUI {
     const request = ++this.fitRequest;
     const accountId = this.account?.id;
     const shown = [this.economy, this.fitProgress, this.fitLoading];
-    const [economy, raids] = await Promise.allSettled([
+    const [economy, raids, pets] = await Promise.allSettled([
       this.fetchCopy("/api/economy"),
       this.fetchCopy("/api/raids"),
+      // Never a cached copy: its timers count from the server's clock.
+      this.api("/api/pets"),
     ]);
     // A newer load, another player or a closed screen: leave it.
     if (
@@ -1686,6 +1693,20 @@ export class AccountUI {
     )
       return;
     this.fitLoading = false;
+    // Pets changed, or failed to load? (Their clock, `now`, moves on
+    // every load: not a change.)
+    const petsKey = () =>
+      `${this.pets && JSON.stringify({ ...this.pets, now: 0 })}|${this.petsProblem}`;
+    const petsBefore = petsKey();
+    if (pets.status === "fulfilled") {
+      this.pets = petStateOf(pets.value);
+      this.petsAt = Date.now();
+      this.petsProblem = "";
+    } else
+      this.petsProblem =
+        pets.reason instanceof Error
+          ? pets.reason.message
+          : "Your pets could not load.";
     if (economy.status === "fulfilled") this.economy = economy.value as Economy;
     if (raids.status === "fulfilled") {
       this.fitProgress = raids.value as RaidProgress;
@@ -1701,6 +1722,7 @@ export class AccountUI {
     // Opened again on the copies it already showed: nothing to redraw.
     if (
       !this.fitProblem &&
+      petsKey() === petsBefore &&
       [this.economy, this.fitProgress, this.fitLoading].every(
         (v, i) => v === shown[i],
       )
@@ -1734,7 +1756,28 @@ export class AccountUI {
         avatar: this.avatar,
         problem: this.fitProblem,
         loading: this.fitLoading,
+        pets: this.pets,
+        petsAt: this.petsAt,
+        petsLoading: !this.pets && !this.petsProblem,
+        petsProblem: this.petsProblem,
       }),
+      pets: async (
+        action: "try" | "rent" | "skin" | "choose",
+        body: Record<string, string | null>,
+      ) => {
+        same();
+        this.fitRequest++;
+        const result = (await this.api(`/api/pets/${action}`, body)) as {
+          pets?: unknown;
+        };
+        same();
+        this.pets = petStateOf(result.pets);
+        this.petsAt = Date.now();
+        // Coins spent on a plan or a skin.
+        if (this.economy)
+          this.economy = { ...this.economy, balance: this.pets.balance };
+        changed();
+      },
       buy: async (item: string) => {
         same();
         // A load still on its way is older than this answer: drop it.

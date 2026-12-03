@@ -1,4 +1,9 @@
 import type { Page } from "@playwright/test";
+import {
+  PET_PLANS,
+  PET_SKINS,
+  petSkinPrice,
+} from "../../packages/shared/src/pets";
 
 /**
  * A small stand-in for the game server's Shop calls, on top of the harness's
@@ -8,6 +13,9 @@ import type { Page } from "@playwright/test";
  * server owns money). Set window.__shop.refuse to make the next purchase fail
  * with that reason, and window.__shop.delay to hold /api/economy until
  * window.__shop.release() is called.
+ *
+ * The Pets tab's calls too (/api/pets, /api/pets/try|rent|skin|choose,
+ * docs/pets.md), on the same coins: `pets` sets the player's pets.
  */
 export interface ShopServer {
   balance?: number;
@@ -21,7 +29,24 @@ export interface ShopServer {
   loadout?: Record<string, string | null>;
   unlimitedCoins?: boolean;
   mythicTesting?: boolean;
+  /** The player's pets (as /api/pets sends them, without coins or time). */
+  pets?: {
+    pets?: Record<
+      string,
+      { adopted: boolean; trialUsed: boolean; powerUntil: string | null }
+    >;
+    skins?: string[];
+    active?: string | null;
+    wearing?: Record<string, string>;
+  };
 }
+/** Prices the fake charges, from the catalogue the database copies. */
+const PET_PRICES = Object.fromEntries(
+  PET_SKINS.map((s) => [s.id, petSkinPrice(s.id) ?? 0]),
+);
+const PLAN_PRICES = Object.fromEntries(
+  PET_PLANS.map((p) => [p.id, { price: p.price, days: p.days }]),
+);
 export async function shopServer(page: Page, o: ShopServer = {}) {
   await page.route(/\/fake-api\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
@@ -29,6 +54,26 @@ export async function shopServer(page: Page, o: ShopServer = {}) {
       response,
       body: `${await response.text()}
 window.__shop = Object.assign({ balance: 2340, owned: [], cost: 500, looks: {}, cleared: [], loadout: {}, calls: [], refuse: null, delay: false }, ${JSON.stringify(o)});
+{
+  const p = window.__shop.pets ?? {};
+  const none = { adopted: false, trialUsed: false, powerUntil: null };
+  window.__shop.pets = {
+    pets: { sproutling: none, quillpup: none, shellkin: none, ...(p.pets ?? {}) },
+    skins: p.skins ?? [],
+    active: p.active ?? null,
+    wearing: p.wearing ?? {},
+  };
+}
+const petPrices = ${JSON.stringify(PET_PRICES)};
+const planPrices = ${JSON.stringify(PLAN_PRICES)};
+const petState = () => ({ ...structuredClone(window.__shop.pets), now: new Date().toISOString(), balance: window.__shop.balance });
+const petWake = (species, ms) => {
+  const pets = window.__shop.pets;
+  const cur = pets.pets[species];
+  const from = Math.max(Date.now(), cur.powerUntil ? Date.parse(cur.powerUntil) : 0);
+  pets.pets[species] = { ...cur, adopted: true, powerUntil: new Date(from + ms).toISOString() };
+  if (!pets.active) pets.active = species;
+};
 const shopFetch = window.fetch.bind(window);
 const shopEconomy = async () => {
   const s = window.__shop;
@@ -68,6 +113,38 @@ window.fetch = async (input, init) => {
     return Response.json({ progress: shopRaids() });
   }
   if (path === "/api/raids") return Response.json(shopRaids());
+  if (path.startsWith("/api/pets")) {
+    const pets = s.pets;
+    const action = path.slice("/api/pets/".length);
+    if (path !== "/api/pets") s.calls.push(["pets", action, body]);
+    if (s.refuse && path !== "/api/pets") { const error = s.refuse; s.refuse = null; return Response.json({ error }, { status: 400 }); }
+    const pay = (price) => {
+      if (s.unlimitedCoins) return true;
+      if (s.balance < price) return false;
+      s.balance -= price;
+      return true;
+    };
+    const no = (error) => Response.json({ error }, { status: 400 });
+    if (action === "try") {
+      if (pets.pets[body.species].trialUsed) return no("You've had this pet's free day");
+      petWake(body.species, 86400000);
+      pets.pets[body.species].trialUsed = true;
+    } else if (action === "rent") {
+      const plan = planPrices[body.plan];
+      if (!pay(plan.price)) return no("Not enough coins");
+      petWake(body.species, plan.days * 86400000);
+    } else if (action === "skin") {
+      if (!pay(petPrices[body.skin])) return no("Not enough coins");
+      pets.skins.push(body.skin);
+    } else if (action === "choose") {
+      pets.active = body.species;
+      if (body.species) {
+        if (body.skin && !body.skin.endsWith("-classic")) pets.wearing[body.species] = body.skin;
+        else delete pets.wearing[body.species];
+      }
+    }
+    return Response.json(path === "/api/pets" ? petState() : { ok: true, pets: petState() });
+  }
   if (path === "/api/economy") {
     const value = await shopEconomy();
     if (s.delay) { s.delay = false; await new Promise((resolve) => (s.release = resolve)); }

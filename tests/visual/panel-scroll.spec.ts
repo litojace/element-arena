@@ -143,14 +143,16 @@ const HUB_SCREENS: Screen[] = [
       await expect(page.locator('[data-roster-mode="detail"]')).toBeVisible();
     },
   },
-  ...(["today", "skins", "mythic", "collections"] as const).map((section) => ({
-    name: `shop ${section}`,
-    root: HUB,
-    open: async (page: Page) => {
-      await rail("shop")(page);
-      await page.click(`[data-ui-section="${section}"]`);
-    },
-  })),
+  ...(["today", "skins", "mythic", "collections", "pets"] as const).map(
+    (section) => ({
+      name: `shop ${section}`,
+      root: HUB,
+      open: async (page: Page) => {
+        await rail("shop")(page);
+        await page.click(`[data-ui-section="${section}"]`);
+      },
+    }),
+  ),
   {
     name: "wardrobe",
     root: HUB,

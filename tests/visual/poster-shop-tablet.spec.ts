@@ -82,6 +82,7 @@ for (const size of SIZES)
         "Skins",
         "Mythic Hall",
         "Collections",
+        "Pets",
       ]);
       for (const t of report.tabs) {
         expect(t.reachable, `${t.name} takes a tap`).toBe(true);

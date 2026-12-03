@@ -205,6 +205,7 @@ import type { SpireTab } from "./screens/spire-view";
 import { LobbySelection, shownPick } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import type { FighterVisual } from "./animation/pipeline";
+import type { PetFollower } from "./pets/pet-follow";
 import { rigAssets, skinSuffix } from "./animation/assets";
 import {
   addPrepaintedLayers,
@@ -300,6 +301,8 @@ import {
   RULES,
   STATUS_RULES,
   ULT_SLOT,
+  PET_POWERS,
+  PET_SKIN_BY_ID,
   ARENAS,
   COMBOS,
   DEBUFFS,
@@ -7622,6 +7625,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     super("arena");
   }
   private rigs = new Map<string, FighterVisual>();
+  /** Each player's pet (pets/pet-follow.ts), by fighter id. */
+  private pets = new Map<string, PetFollower>();
   /**
    * Only the fighters on the court are built and loaded, each in the look
    * it wears (fighter-loading.ts), by look name: `looks` has each one's
@@ -7878,6 +7883,25 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       battleDensity = knobs.density;
     }
   }
+  /** Make, keep or drop each player's pet to match the snapshot. */
+  /** The snapshot the pets were last matched to. */
+  private petsFor?: Snapshot;
+  syncPets(next: Snapshot) {
+    this.petsFor = next;
+    const wanted = new Map<string, string>();
+    for (const p of next.players)
+      if (p.pet && !p.raidBoss) wanted.set(p.id, p.pet.skin);
+    for (const [id, pet] of this.pets)
+      if (wanted.get(id) !== pet.skin.id) {
+        pet.destroy();
+        this.pets.delete(id);
+      }
+    if (!wanted.size) return;
+    kit.preparePets([...wanted.values()]);
+    for (const [id, skin] of wanted)
+      if (!this.pets.has(id) && PET_SKIN_BY_ID[skin])
+        this.pets.set(id, new kit.PetFollower(this, skin, id));
+  }
   observeSnapshot(next: Snapshot, previous?: Snapshot) {
     this.requestFighters(next);
     // The match is over: tell the server how smoothly it ran here.
@@ -7905,6 +7929,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         rig.destroy();
         this.rigs.delete(id);
       }
+    this.syncPets(next);
     for (const p of next.players) {
       const rig = this.readyRig(p);
       if (!rig) continue;
@@ -8014,6 +8039,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       this.allyBearings.clear();
       for (const label of this.labels.values()) label.remove();
       this.labels.clear();
+      for (const pet of this.pets.values()) pet.destroy();
+      this.pets.clear();
+      this.petsFor = undefined;
     };
     this.events.once(Ph.Scenes.Events.SHUTDOWN, clearDom);
     this.events.once(Ph.Scenes.Events.DESTROY, clearDom);
@@ -8373,6 +8401,17 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     }
     if (event.combo && (event.kind === "burst" || event.kind === "hit"))
       this.comboText(event);
+    // A pet's power went off: its pet hops, and its name pops up.
+    if (event.kind === "pet" && event.power && event.owner)
+      this.petPowerText(event);
+    // An ultimate: its name, big, over the caster (never in the way).
+    if (
+      event.kind === "cast" &&
+      owner &&
+      event.abilityId &&
+      event.abilityId === CHARACTERS[owner.character].skills[ULT_SLOT]?.id
+    )
+      this.ultimateCallout(event, owner);
     // The first hit out of stealth, and a charge that drives into a wall.
     if (event.kind === "hit" && event.ambush) this.comboText(event, "AMBUSH!");
     // A blinded fighter's basic attack (Ink Jet) misses.
@@ -8568,6 +8607,183 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       delay: 450,
       duration: 500,
       onComplete: () => label.destroy(),
+    });
+  }
+  /**
+   * A pet's power went off (packages/shared/src/pets.ts): its pet hops and
+   * glows, and the power's name pops over it in its colour, so the player
+   * sees what saved them. Once per pet per 400 ms.
+   */
+  petPowerText(event: Snapshot["events"][number]) {
+    const power = event.power!,
+      owner = event.owner!;
+    const rule = PET_POWERS[power];
+    if (!rule) return;
+    const now = performance.now();
+    const key = `pet:${owner}`;
+    if ((this.comboShown.get(key) ?? 0) > now) return;
+    this.comboShown.set(key, now + 400);
+    const pet = this.pets.get(owner);
+    pet?.proc(power, this.feelClock);
+    const at = pet?.where() ?? { x: event.x, y: event.y };
+    // Over the pet, leaning away from its champion, so the word never
+    // covers the champion it saved.
+    const champ = this.positions.get(owner);
+    const lean = champ ? Math.sign(at.x - champ.x || -1) * 18 : 0;
+    const color = kit.PET_POWER_COLORS[power];
+    const css = `#${color.toString(16).padStart(6, "0")}`;
+    const label = kit
+      .addBattleText(
+        this,
+        at.x + lean,
+        at.y - 58,
+        `${rule.word}!`,
+        {
+          fontFamily: "system-ui, sans-serif",
+          fontStyle: "900",
+          fontSize: "22px",
+          color: css,
+          stroke: "#10142a",
+          strokeThickness: 6,
+        },
+        renderScale(),
+      )
+      .setOrigin(0.5)
+      .setDepth(46);
+    if (reducedMotion) {
+      this.time.delayedCall(900, () => label.destroy());
+      return;
+    }
+    // A ring of its colour where the pet stands.
+    const ring = this.add
+      .circle(at.x, at.y - 12, 12, color, 0.18)
+      .setStrokeStyle(3, color, 0.9)
+      .setDepth(45);
+    this.tweens.add({
+      targets: ring,
+      scale: 2.4,
+      alpha: 0,
+      duration: 420,
+      ease: "Cubic.Out",
+      onComplete: () => ring.destroy(),
+    });
+    label.setScale(0.3).setAngle(-8);
+    this.tweens.add({
+      targets: label,
+      scale: 1,
+      angle: 0,
+      duration: 260,
+      ease: "Back.Out",
+    });
+    this.tweens.add({
+      targets: label,
+      y: at.y - 92,
+      alpha: 0,
+      delay: 620,
+      duration: 420,
+      ease: "Cubic.In",
+      onComplete: () => label.destroy(),
+    });
+  }
+  /**
+   * An ultimate's name over its caster, in the champion's colour: it
+   * sweeps in, holds a beat and rises away in about a second. Drawn in the
+   * world above the fighter, never over the controls or the middle of the
+   * screen, and nothing waits for it.
+   */
+  ultimateCallout(event: Snapshot["events"][number], owner: Fighter) {
+    const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
+    const key = `ult:${owner.id}`;
+    const now = performance.now();
+    if (!ult || (this.comboShown.get(key) ?? 0) > now) return;
+    this.comboShown.set(key, now + 1500);
+    const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
+    // Above the name plate and its health row, which it must not cover:
+    // the plate's foot (as the plates are placed) plus the plate itself,
+    // about 46 CSS px at any zoom, and half the word.
+    const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
+    const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
+    const x = pos.x,
+      y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
+    const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
+    const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
+    const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
+    const label = kit
+      .addBattleText(
+        this,
+        x,
+        y,
+        ult.name.toUpperCase(),
+        {
+          fontFamily: "system-ui, sans-serif",
+          fontStyle: "italic 900",
+          fontSize: "26px",
+          color: "#ffffff",
+          stroke: css(dark),
+          strokeThickness: 7,
+        },
+        renderScale(),
+      )
+      .setOrigin(0.5)
+      .setDepth(47);
+    if (reducedMotion) {
+      this.time.delayedCall(1000, () => label.destroy());
+      return;
+    }
+    // A band of its colour behind the name, drawn across and then away.
+    const band = this.add
+      .rectangle(x, y + 2, label.width + 36, label.height * 0.7, color, 0.42)
+      .setDepth(46.9)
+      .setScale(0, 1);
+    const tag = this.add
+      .rectangle(
+        x - label.width / 2 - 22,
+        y + 2,
+        6,
+        label.height * 0.7,
+        0xffffff,
+        0.9,
+      )
+      .setDepth(46.95)
+      .setAlpha(0);
+    label
+      .setAlpha(0)
+      .setPosition(x - 36, y)
+      .setScale(1.35, 0.8);
+    this.tweens.add({
+      targets: band,
+      scaleX: 1,
+      duration: 180,
+      ease: "Cubic.Out",
+    });
+    this.tweens.add({
+      targets: tag,
+      alpha: 0.9,
+      x: x - label.width / 2 - 14,
+      duration: 220,
+      ease: "Cubic.Out",
+    });
+    this.tweens.add({
+      targets: label,
+      x,
+      alpha: 1,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 240,
+      ease: "Back.Out",
+    });
+    this.tweens.add({
+      targets: [label, band, tag],
+      y: `-=26`,
+      alpha: 0,
+      delay: 820,
+      duration: 360,
+      ease: "Cubic.In",
+      onComplete: () => {
+        label.destroy();
+        band.destroy();
+        tag.destroy();
+      },
     });
   }
   /** On a painted court, hits, landings and dashes kick up its ground. */
@@ -8944,6 +9160,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           this.readyRig(local)?.controller.cancel(action);
     if (!state || state.phase === "lobby") {
       this.rigs.forEach((rig) => rig.setVisible(false));
+      this.pets.forEach((pet) => pet.hide());
       this.labels.forEach((label) => (label.hidden = true));
       audio.setAmbience(null);
       return;
@@ -9023,6 +9240,10 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         );
     }
     this.rigs.forEach((rig) => rig.setVisible(false));
+    // The pets of this snapshot (once per snapshot): a scene started after
+    // the last one arrived has none yet.
+    if (this.petsFor !== state) this.syncPets(state);
+    this.pets.forEach((pet) => pet.hide());
     drawArenaLive(
       g,
       state.arena ?? "classic",
@@ -9702,6 +9923,35 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           r * 1.6,
           r * 2.2,
         );
+      }
+      // Its pet trots after it (hidden with it in stealth: never a tell).
+      const pet = this.pets.get(p.id);
+      if (pet && shown > 0) {
+        const fx = kit.fxFor(this);
+        pet.update({
+          x,
+          feetY,
+          angle: pose.speed > 12 ? Math.atan2(p.vy, p.vx) : p.angle,
+          speed: pose.speed,
+          now: this.feelClock,
+          delta,
+          // Sorted with the fighters by where it stands (in front when lower).
+          depth:
+            this.activeCourt || state?.raid
+              ? fighterDepth(feetY)
+              : 2 + (feetY - y) * 1e-5,
+          alpha:
+            (serverPlayer.statuses.some((s) => s.kind === "stealth")
+              ? 0.5
+              : serverPlayer.hp > 0
+                ? 1
+                : 0.6) * shown,
+          reduced: reducedMotion,
+          fx,
+          ambient: fx.density >= 0.6,
+          ground: g,
+          flat: BATTLE_GROUND_FLAT,
+        });
       }
       if (serverPlayer.statuses.some((s) => s.kind === "shield")) {
         g.fillStyle(c.color, 0.1).fillCircle(x, y - jump - 10, 46);
