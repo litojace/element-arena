@@ -360,7 +360,11 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   A PR that fixes it says "Refs #<issue>", not "Fixes #<issue>": GitHub
   closes the issue at merge, before a full run has shown main green (#322
   and #323 each closed #321 early, and other merges slipped in). Close it
-  by hand once main's full run is green.
+  by hand once main's full run is green. That goes for the whole PR body
+  and every commit message, not just the first line: any close, fix or
+  resolve word (closes, fixed, resolves…) right before the issue's number
+  closes it at merge, even in "close #N only once main is green" (#831
+  closed #830 that way, 3 Dec). Write "the issue (#N)" or "Refs #N".
 - Say the lane and its reasons in the PR description. Once the lane says a
   merge is safe, the session that owns the PR merges it (see "Claude
   sessions run this repo" above); no one waits for the owner to ask.
