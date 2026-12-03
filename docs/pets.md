@@ -29,13 +29,13 @@ goes off, a cool ultimate callout that never interrupts, and pets a bit
 smaller than the champions. They asked for a review rather than a
 literal build. What changed and why:
 
-| Idea                         | Built                                                                                                                | Why                                                                                                                                                                |
-| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Heal 5% when attacked        | **Mend** (Sproutling): on a hit, 15% chance to heal 5% of max health, then rests 5 s                                 | Without a chance and a rest it would fire on every hit. Fast hitters would wake it many times a second.                                                            |
-| Block and reflect the damage | **Thorns** (Quillpup): on a hit, 10% chance to block it whole and send **half** back, then rests 8 s                 | A whole hit both blocked and sent back in full swings a duel twice over (you lose nothing, they lose all of it). Half keeps it a surprise, not a wall.             |
-| Block critical hits          | **Guard** (Shellkin): a heavy blow (10%+ of max health in one hit) has a 30% chance to be **halved**, then rests 6 s | The game has **no critical hits**: every hit deals what its skill says. Guard keeps the idea by answering the blows a critical hit would have been.                |
-| Powers in every fight        | Powers work **only when no enemy is a person** (bots, raid bosses, Spire Echoes)                                     | Every match against people is rated, so a bought chance there would be pay-to-win. Against people the pet is company only, and the Shop says so (`PET_FAIR_NOTE`). |
-| Own a pet for a time         | The **companion is kept for good** once woken; only its **power** runs on time                                       | Losing a pet you dressed in a 4,500-coin skin would feel like a theft. Renting only the power keeps the spend coming back and never takes a look away.             |
+| Idea                         | Built                                                                                                                | Why                                                                                                                                                                          |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Heal 5% when attacked        | **Mend** (Sproutling): on a hit, 10% chance to heal 5% of max health, then rests 8 s                                 | The heal stays the owner's 5%. Without a chance and a rest it would fire on every hit; at 15% with a 5 s rest it won Expert duels 7 points more often, twice the other pets. |
+| Block and reflect the damage | **Thorns** (Quillpup): on a hit, 6% chance to block it whole and send **30%** back, then rests 12 s                  | A hit blocked and sent back in full swings a duel twice over. At 10% with half sent back it won Expert duels almost 10 points more often, the strongest by far.              |
+| Block critical hits          | **Guard** (Shellkin): a heavy blow (10%+ of max health in one hit) has a 30% chance to be **halved**, then rests 6 s | The game has **no critical hits**: every hit deals what its skill says. Guard keeps the idea by answering the blows a critical hit would have been.                          |
+| Powers in every fight        | Powers work **only when no enemy is a person** (bots, raid bosses, Spire Echoes)                                     | Every match against people is rated, so a bought chance there would be pay-to-win. Against people the pet is company only, and the Shop says so (`PET_FAIR_NOTE`).           |
+| Own a pet for a time         | The **companion is kept for good** once woken; only its **power** runs on time                                       | Losing a pet you dressed in a 4,500-coin skin would feel like a theft. Renting only the power keeps the spend coming back and never takes a look away.                       |
 
 Shared rules for all three powers:
 
@@ -47,7 +47,7 @@ Shared rules for all three powers:
   `random`. A pet never changes what a bot or a boss does, and a replayed
   room repeats.
 - Thorns' blocked hit lands no damage, charge, status or push. It is checked
-  before Pangrove's armour plates, so a blocked hit breaks none. The half
+  before Pangrove's armour plates, so a blocked hit breaks none. The share
   sent back lands on the **next tick**, outside the step that dealt the hit.
   Dealing it at once crashed the server when it knocked out a channelling
   breather mid-loop (found by the Expert balance run; test: "Thorns never
@@ -179,15 +179,26 @@ Tests:
 
 ## Balance
 
-Measured with `scripts/balance/pet-edge.ts`:
+Measured with `scripts/balance/pet-edge.ts` (3 Dec):
 
-- The Expert bot, then Hard: every champion pairing, with the pet on one
-  side's champion and the bot on the other.
-- The pet side's win rate, against a run with no pet.
+- Bots play every pairing of the 18 champions, 4 games each (612 duels).
+  Sides alternate, and so does which champion carries the pet.
+- The edge is **paired**: the same seeded games are played with no pet
+  (`none`). It counts games the pet turned into wins, less those it turned
+  into losses. Pets roll on their own stream, so a game without a power
+  going off plays the same either way.
+- `PET_TUNE='{"chance":0.1}'` tries other numbers before changing `pets.ts`.
 
-The PR that added pets has the numbers. In short:
+Expert bot (CLAUDE.md: balance with Expert first):
 
-- Mend gives the biggest edge, since it fires most often.
-- Guard gives the smallest.
-- All three stay inside the noise of a close duel, and none applies in a
-  match against a person.
+| Pet               | First numbers                | Edge      | Powers a match | Shipped numbers         | Edge      | Powers a match |
+| ----------------- | ---------------------------- | --------- | -------------- | ----------------------- | --------- | -------------- |
+| Sproutling (Mend) | 15%, rest 5 s                | +7.2 ±3.5 | 5.0            | 10%, rest 8 s           | +3.1 ±3.4 | 3.5            |
+| Quillpup (Thorns) | 10%, rest 8 s, half back     | +9.6 ±3.7 | 3.5            | 6%, rest 12 s, 30% back | +3.8 ±3.4 | 2.3            |
+| Shellkin (Guard)  | 30% of heavy blows, rest 6 s | +3.1 ±2.8 | 1.7            | unchanged               | +3.1 ±2.8 | 1.7            |
+
+Hard bot (what players meet), shipped numbers: see the PR that added pets.
+
+So each pet wins about 3–4 more of every 100 close duels against a bot: a
+help worth paying for, never a sure win. None of it applies in a match
+against a person.

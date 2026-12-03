@@ -68,9 +68,10 @@ describe("pet powers", () => {
     const a = duel("sproutling");
     const rows = hits(a, 2000, 20, PET_POWERS.mend.cooldown + 0.01);
     const woke = rows.filter((r) => r.power === "mend");
-    // 2000 tries at 15%: well within 11-19% for a fair stream.
-    expect(woke.length / rows.length).toBeGreaterThan(0.11);
-    expect(woke.length / rows.length).toBeLessThan(0.19);
+    // 2000 tries: within 3 points of its chance for a fair stream.
+    const p = PET_POWERS.mend.chance;
+    expect(woke.length / rows.length).toBeGreaterThan(p - 0.03);
+    expect(woke.length / rows.length).toBeLessThan(p + 0.03);
     const heal = health(a) * PET_POWERS.mend.heal;
     for (const r of woke) expect(r.hp).toBeCloseTo(health(a) - 20 + heal, 5);
     for (const r of rows.filter((r) => !r.power))
@@ -85,11 +86,13 @@ describe("pet powers", () => {
       );
   });
 
-  it("Thorns blocks the hit whole and sends half of it back", () => {
+  it("Thorns blocks the hit whole and sends part of it back", () => {
     const a = duel("quillpup");
-    const rows = hits(a, 1000, 20, PET_POWERS.thorns.cooldown + 0.01);
+    const rows = hits(a, 2000, 20, PET_POWERS.thorns.cooldown + 0.01);
     const woke = rows.filter((r) => r.power === "thorns");
-    expect(woke.length).toBeGreaterThan(50);
+    const p = PET_POWERS.thorns.chance;
+    expect(woke.length / rows.length).toBeGreaterThan(p - 0.03);
+    expect(woke.length / rows.length).toBeLessThan(p + 0.03);
     const foeFull = maxHealth("cindrake", a.mode, a.players.length);
     for (const r of woke) {
       expect(r.hp).toBe(health(a));

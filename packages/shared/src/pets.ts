@@ -56,6 +56,9 @@ export const PETS: Record<PetSpecies, PetSpeciesInfo> = {
  * `PET_RULES.minHit` of your health: burn ticks and slivers don't count),
  * with `chance`, and then rests `cooldown` seconds.
  *
+ * Tuned with the Expert bot (3 Dec, scripts/balance/pet-edge.ts, docs/pets.md
+ * "Balance"): each wins about 3-4 points more of the duels it is in.
+ *
  * The owner's third idea was to stop critical hits, but the game has none
  * (every hit deals what its skill says). Guard keeps the idea: it stops
  * the heavy blows, the hits a critical hit would have been.
@@ -64,20 +67,20 @@ export const PET_POWERS = {
   mend: {
     name: "Mend",
     word: "MEND",
-    chance: 0.15,
-    cooldown: 5,
+    chance: 0.1,
+    cooldown: 8,
     /** Health restored, as a share of your health. */
     heal: 0.05,
-    text: "When you're hit: 15% chance to heal 5% of your health.",
+    text: "When you're hit: 10% chance to heal 5% of your health.",
   },
   thorns: {
     name: "Thorns",
     word: "THORNS",
-    chance: 0.1,
-    cooldown: 8,
+    chance: 0.06,
+    cooldown: 12,
     /** The hit is blocked whole; this share of it goes back to the attacker. */
-    reflect: 0.5,
-    text: "When you're hit: 10% chance to block the hit and send half of it back.",
+    reflect: 0.3,
+    text: "When you're hit: 6% chance to block the hit and send 30% of it back.",
   },
   guard: {
     name: "Guard",
