@@ -10,6 +10,22 @@
   const root = document.documentElement;
   root.classList.add("js");
 
+  /* ---------- The iPhone beta, on an iPhone or iPad ---------- */
+  // The hero offers the TestFlight beta (owner, 3 Dec 2026) in place of Meet
+  // the champions; every other device keeps the page as it was. iPadOS
+  // reports a Mac, so a Mac with a touch screen counts as an iPad.
+  const ios =
+    /iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  if (ios) {
+    document
+      .querySelectorAll("[data-ios]")
+      .forEach((el) => (el.hidden = false));
+    document
+      .querySelectorAll("[data-not-ios]")
+      .forEach((el) => (el.hidden = true));
+  }
+
   /* ---------- Motion: one switch for every loop (WCAG 2.2.2) ---------- */
   // Paused when the reader pressed pause, or when the device asks for less
   // motion and the reader hasn't pressed play. The choice is kept on this
