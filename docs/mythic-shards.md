@@ -114,7 +114,7 @@ một giờ**: với ít người chơi, đây là cách để vào trận gặp
   hôm nay.
 - **Thông báo đẩy khi Giờ Vàng bắt đầu.** Chủ game đồng ý ("Có") ngày 1/12.
   Game server kiểm tra mỗi phút; khi Giờ Vàng bắt đầu thì gửi một thông báo
-  ("Element Arena · Golden Hour") tới **các máy đã bật game news**, giống
+  ("TussleTails · Golden Hour") tới **các máy đã bật game news**, giống
   thông báo của Admin → Announce, nên người chơi tắt game news thì không nhận.
   Mỗi Giờ Vàng được "giành quyền gửi" trong database trước
   (`arena_claim_golden_push`, migration `20261202100000_golden_hour_push.sql`),

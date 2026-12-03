@@ -1892,7 +1892,10 @@ body.hub-active #account-coins > * {
      ui/components.css) pause whatever moves in them, a cosmetic's too. Set
      with their visibility, the pause costs no restyle of its own.
    - Behind a dialog or the drawer (is-covered, lobby-screen.ts), the
-     Lobby's own animations pause by name.
+     Lobby's own animations pause by name. Not the rail's badges: the rail
+     stays in view beside a screen, and a ping paused there stood still as
+     a frozen ring on Missions until the screen closed (owner, 3 Dec 2026).
+     It pings three times and rests, so it costs nothing to let it finish.
    (A rule on `.lobby-layer.is-covered > :not(.ui-panel-host) *` restyled
    every Lobby element, 900-1,500 of them, a second time on every open and
    close, and missed pseudo-elements: PLAY's glow and sweep ran on under a
@@ -1905,7 +1908,7 @@ body.hub-active #account-coins > * {
 .lobby-layer [data-ui-covered] *::after,
 .lobby-layer.is-covered
   :is(.lobby-fighter-art, .lobby-member-art, .lobby-emote-bubble),
-.lobby-layer.is-covered :is(.lobby-badge, .lobby-play-button)::after,
+.lobby-layer.is-covered .lobby-play-button::after,
 .lobby-layer.is-covered .lobby-play::before {
   animation-play-state: paused !important;
 }

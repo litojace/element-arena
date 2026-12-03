@@ -23,7 +23,7 @@ import { iconLabel } from "./menu-icons";
 
 /** The App Store has this newer version: offer it. */
 export const appUpdateMarkup = (version: string) =>
-  `<div class="eyebrow">App Store</div><h2 data-dialog-size="s">A new version is out</h2><p>Element Arena ${escapeVersion(version)} is on the App Store, with the game’s newest fighters, skills and fixes. Your coins and progress stay.</p><div class="dialog-actions is-even"><button type="button" class="primary" id="app-update-store">${iconLabel("install", "Update")}</button><button type="button" class="secondary" id="app-update-later">${iconLabel("cancel", "Later")}</button></div>`;
+  `<div class="eyebrow">App Store</div><h2 data-dialog-size="s">A new version is out</h2><p>TussleTails ${escapeVersion(version)} is on the App Store, with the game’s newest fighters, skills and fixes. Your coins and progress stay.</p><div class="dialog-actions is-even"><button type="button" class="primary" id="app-update-store">${iconLabel("install", "Update")}</button><button type="button" class="secondary" id="app-update-later">${iconLabel("cancel", "Later")}</button></div>`;
 
 /** The server is ahead, but there is nothing newer to install yet. */
 export const APP_COMING_MARKUP =

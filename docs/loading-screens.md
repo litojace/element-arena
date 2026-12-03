@@ -40,7 +40,7 @@ after another and the saved fighter and avatar were not waited for at all.
   to show without a blank or partial frame
   ([MDN, decode()](https://developer.mozilla.org/docs/Web/API/HTMLImageElement/decode)).
 
-## How Element Arena does it
+## How TussleTails does it
 
 1. `index.html`'s boot shell shows the same title and line as the curtain
    while the code downloads (it remains the retry page when code fails).

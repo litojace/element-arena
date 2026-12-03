@@ -45,7 +45,7 @@ rest: it is cheaper to fix the style block than 52 pictures.
 ## Style block (paste once, at the start)
 
 ```text
-You are making avatar portraits for a mobile game, Element Arena. Every
+You are making avatar portraits for a mobile game, TussleTails. Every
 picture follows these rules exactly:
 
 - Style: the same as the reference picture I attach each time. Cute 2D
