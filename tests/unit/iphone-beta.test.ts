@@ -33,7 +33,7 @@ describe("iPhone beta offer", () => {
     expect(due({ automated: true })).toBe(false);
   });
   it("sends players through the website's short link, which counts them", () => {
-    expect(IPHONE_BETA.url).toBe("https://elementarenausa.com/iphone/");
+    expect(IPHONE_BETA.url).toBe("https://tussletails.com/iphone/");
     expect(IPHONE_BETA_MARKUP).toContain('id="iphone-beta-join"');
     expect(IPHONE_BETA_MARKUP).toContain('id="iphone-beta-later"');
     expect(IPHONE_BETA_MARKUP).toContain(`${IPHONE_BETA.places} places`);

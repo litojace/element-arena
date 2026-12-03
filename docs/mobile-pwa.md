@@ -14,7 +14,7 @@ DOM Pointer Events provide independent multi-finger capture for the DOM HUD. Pha
 
 Deploy first over HTTPS. Installation is optional.
 
-- **Android Chrome:** open `https://play.elementarenausa.com`, turn on **Settings (the gear) → Game → Full screen**, or use the browser menu → Install app / Add to Home screen.
+- **Android Chrome:** open `https://play.tussletails.com`, turn on **Settings (the gear) → Game → Full screen**, or use the browser menu → Install app / Add to Home screen.
 - **iPhone / iPad Safari:** open the same address, use Share → Add to Home Screen → Add. Open the new icon for standalone play.
 - **Desktop:** turn on **Settings → Game → Full screen**, or use the browser's install control when supported.
 

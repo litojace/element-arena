@@ -8,7 +8,7 @@ rejected.
 
 ## Where it shows
 
-- **The game on the web** (play.elementarenausa.com): a small red BETA
+- **The game on the web** (play.tussletails.com): a small red BETA
   sticker beside the TUSSLETAILS wordmark on index.html's boot screen, the
   loading curtain (`server-connection.ts`), the title screen
   (`title-screen.ts`) and the sign-in screen (`home-screen.ts`). It is not

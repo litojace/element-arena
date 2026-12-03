@@ -41,7 +41,7 @@ const html = readFileSync(path.join(SITE, "index.html"), "utf8")
   .replace(/> </g, "><")
   .replace(/" \/>/g, '"/>');
 const css = readFileSync(path.join(SITE, "site.css"), "utf8");
-const GAME = "https://play.elementarenausa.com/";
+const GAME = "https://play.tussletails.com/";
 /** The game's Instagram (docs/instagram.md). */
 const INSTAGRAM = "https://www.instagram.com/elementarena.usa/";
 
@@ -339,7 +339,7 @@ describe("website", () => {
       expect(page, name).toBe(sitePage(source));
       // A Home button to the website on both copies.
       expect(source).toMatch(
-        /<a class="home" href="https:\/\/elementarenausa\.com\/">/,
+        /<a class="home" href="https:\/\/tussletails\.com\/">/,
       );
       expect(page).toMatch(/<a class="home" href="\/">/);
       // Every file the website's copy loads is on the website.

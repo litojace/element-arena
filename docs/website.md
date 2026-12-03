@@ -5,7 +5,7 @@ in `apps/site/` is served to the public as it is.
 
 The public front page for the game: what it is, the champions, modes, raid
 bosses, real screenshots, "coming soon" for the apps, and **Play now**
-buttons into the game at `https://play.elementarenausa.com/`. Phones come
+buttons into the game at `https://play.tussletails.com/`. Phones come
 first (owner, 25 Nov): check portrait and landscape phone sizes before desktop.
 
 It is static HTML and CSS with one small script (`site.js`, no libraries)
@@ -350,14 +350,14 @@ tricks and blurbs come from the game.
 
 ## Support and Privacy on the website
 
-`elementarenausa.com/support/` and `/privacy/` are the game's own pages
+`tussletails.com/support/` and `/privacy/` are the game's own pages
 (`apps/client/public/support.html`, `privacy.html`), copied by
 `apps/site/tools/legal-pages.mjs` with this site's paths (owner, 26 Nov:
 "put Support and Privacy in the main website"). The game's pages stay the
 source: the app and the store listings link to them on
-play.elementarenausa.com. Edit those, then run the tool;
+play.tussletails.com. Edit those, then run the tool;
 `site.test.ts` fails when the copies drift. Both versions have a Home button
-in the bar (back to elementarenausa.com) and "TussleTails website" beside
+in the bar (back to tussletails.com) and "TussleTails website" beside
 "Back to the game" in the footer.
 
 Their look is Poster, as the rest of the site (owner, 28 Nov: "update
@@ -365,7 +365,7 @@ Support and Privacy too"): the yellow halftone hero with ink words and the
 key word on a slanted ink block, the ink bar with the yellow edge and
 slanted tabs, ink cards, square yellow icons on red shadows, questions that
 open with a yellow plus. It is the game's `apps/client/public/legal.css`,
-so play.elementarenausa.com/support.html and /privacy.html change with
+so play.tussletails.com/support.html and /privacy.html change with
 them. The words are the owner's to change: Privacy is legal text.
 `website.spec.ts` ("Support and Privacy") checks every word at AA, no
 sideways scroll and 44 px controls at 390 × 844, 667 × 375 and
@@ -387,7 +387,7 @@ analytics services", and "Website visits" under Technical information).
   `?utm_source=` tag, else the referring site's host (`internal` from this
   site's own pages, empty for direct). The device keeps only the Pacific day
   it last counted (`ea-visit-day`), so a visitor counts once a day per
-  browser. Only on `elementarenausa.com` and `www.`, never in an automated
+  browser. Only on `tussletails.com` and `www.`, never in an automated
   browser (`navigator.webdriver`), so tests and local copies count nothing.
 - **What is kept:** `site_visit_days`, one row per Pacific day, page and
   source, with views and visitors: no account, IP address, cookie or id.
@@ -395,7 +395,7 @@ analytics services", and "Website visits" under Technical information).
   `other`, and a day keeps at most 300 rows. Anyone can add counts (the page
   has no sign-in), so a determined person could inflate them; nobody but an
   admin can read them, and nobody can read the table directly.
-- **Reading them:** `elementarenausa.com/stats/` (`stats/index.html`,
+- **Reading them:** `tussletails.com/stats/` (`stats/index.html`,
   `src/stats.ts` bundled to `stats/stats.js` by `tools/build-account.mjs`),
   `noindex` and out of the sitemap. It uses the session the account page and
   the game share; signed out, it sends you to `/account/`. The database
@@ -404,7 +404,7 @@ analytics services", and "Website visits" under Technical information).
   bar per day (hover or focus a bar for its numbers), and the top pages and
   sources.
 - **Campaign links:** add `?utm_source=<name>` to a link you share (for
-  example `https://elementarenausa.com/?utm_source=instagram`) and its
+  example `https://tussletails.com/?utm_source=instagram`) and its
   visits show under that name: Instagram's in-app browser usually sends no
   referrer, so they would otherwise count as direct.
 - **SQL instead:** in Supabase's SQL editor,
@@ -532,7 +532,7 @@ A Render Static Site of its own (pending the owner's approval):
 | Env                 | `SITE_SUPABASE_URL`, `SITE_SUPABASE_ANON_KEY` (the game's public values), `SITE_APPLE_SIGN_IN=on` if the game has it                                                                                                |
 | Build filter        | include `apps/site/**` only                                                                                                                                                                                         |
 | Headers `/*`        | `Strict-Transport-Security: max-age=31536000; includeSubDomains`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Content-Security-Policy` (below) |
-| Custom domains      | `elementarenausa.com`, `www.elementarenausa.com` (Render redirects www to the apex)                                                                                                                                 |
+| Custom domains      | `tussletails.com`, `www.tussletails.com` (Render redirects www to the apex)                                                                                                                                         |
 
 CSP: `default-src 'self'; img-src 'self' data:; style-src 'self';
 style-src-attr 'unsafe-inline'; script-src
@@ -541,7 +541,7 @@ style-src-attr 'unsafe-inline'; script-src
 script, so `script-src 'self'` still allows it).
 
 The canonical URL, Open Graph URLs and sitemap use
-`https://elementarenausa.com/`; Play, Support and Privacy point at `https://play.elementarenausa.com/`.
+`https://tussletails.com/`; Play, Support and Privacy point at `https://play.tussletails.com/`.
 
 ## The iPhone beta (owner, 2-3 Dec 2026)
 

@@ -4,6 +4,7 @@ import {
   CHUNK,
   MAX_SHARED,
   sessionCookieStorage,
+  sessionDomain,
   sharesSession,
 } from "../../packages/shared/src/session-cookie";
 
@@ -83,14 +84,33 @@ const oauth = JSON.stringify({
 });
 
 describe("session cookie", () => {
-  it("is shared only on elementarenausa.com and its subdomains", () => {
+  it("is shared only on tussletails.com, the old elementarenausa.com and their subdomains", () => {
+    expect(sessionDomain("tussletails.com")).toBe("tussletails.com");
+    expect(sessionDomain("play.tussletails.com")).toBe("tussletails.com");
+    expect(sessionDomain("PLAY.TussleTails.com")).toBe("tussletails.com");
+    expect(sessionDomain("play.elementarenausa.com")).toBe(
+      "elementarenausa.com",
+    );
     expect(sharesSession("elementarenausa.com")).toBe(true);
-    expect(sharesSession("play.elementarenausa.com")).toBe(true);
     expect(sharesSession("PLAY.ElementArenaUSA.com")).toBe(true);
+    expect(sharesSession("evil-tussletails.com")).toBe(false);
+    expect(sharesSession("tussletails.com.evil.io")).toBe(false);
     expect(sharesSession("evil-elementarenausa.com")).toBe(false);
     expect(sharesSession("elementarenausa.com.evil.io")).toBe(false);
     expect(sharesSession("parena.litojace.com")).toBe(false);
     expect(sharesSession("localhost")).toBe(false);
+    expect(sessionDomain("localhost")).toBeNull();
+  });
+
+  it("writes its cookies for the domain it is given", () => {
+    const j = jar();
+    sessionCookieStorage(j, undefined, "elementarenausa.com").setItem(
+      "parena-auth",
+      "{}",
+    );
+    expect(j.cookies.get("parena-auth.0")!.attrs).toContain(
+      "Domain=elementarenausa.com",
+    );
   });
 
   it("round-trips a session larger than one cookie, in two chunks at most", () => {
@@ -102,7 +122,7 @@ describe("session cookie", () => {
     expect(j.cookies.size).toBe(2);
     for (const [, c] of j.cookies) {
       expect(c.value.length).toBeLessThanOrEqual(CHUNK + 9); // + the "<check>:" prefix
-      expect(c.attrs).toContain("Domain=elementarenausa.com");
+      expect(c.attrs).toContain("Domain=tussletails.com");
       expect(c.attrs).toContain("Secure");
       expect(c.attrs).toContain("SameSite=Lax");
       expect(c.attrs).toContain("Path=/");
@@ -147,9 +167,9 @@ describe("session cookie", () => {
   it("a value that isn't ours reads as signed out", () => {
     const j = jar();
     j.cookie =
-      "parena-auth.0=nothash:%7B%7D; Domain=elementarenausa.com; Max-Age=60";
+      "parena-auth.0=nothash:%7B%7D; Domain=tussletails.com; Max-Age=60";
     expect(sessionCookieStorage(j).getItem("parena-auth")).toBeNull();
-    j.cookie = "parena-auth.0=%E0%A4; Domain=elementarenausa.com; Max-Age=60";
+    j.cookie = "parena-auth.0=%E0%A4; Domain=tussletails.com; Max-Age=60";
     expect(sessionCookieStorage(j).getItem("parena-auth")).toBeNull();
   });
 

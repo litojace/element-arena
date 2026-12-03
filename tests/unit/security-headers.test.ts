@@ -71,8 +71,8 @@ describe("game security headers", () => {
       "http://www.w3.org",
       "https://github.com",
       "https://x.invalid",
-      "https://play.elementarenausa.com",
-      "https://elementarenausa.com",
+      "https://play.tussletails.com",
+      "https://tussletails.com",
       "https://www.instagram.com",
     ]);
     const files: string[] = [];

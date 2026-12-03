@@ -45,12 +45,12 @@ for (const size of SIZES)
       await snap(page, info, `iphone-beta-${size.width}x${size.height}`);
       // Join opens the website's short link and closes the box (answered
       // here: the harness has no network).
-      await context.route("https://elementarenausa.com/**", (r) =>
+      await context.route("https://tussletails.com/**", (r) =>
         r.fulfill({ contentType: "text/html", body: "iPhone beta" }),
       );
       const opened = page.waitForEvent("popup");
       await join.click();
-      expect((await opened).url()).toBe("https://elementarenausa.com/iphone/");
+      expect((await opened).url()).toBe("https://tussletails.com/iphone/");
       await expect(page.locator("dialog[open]")).toHaveCount(0);
       expect(errors).toEqual([]);
       // Answered on this device: a new launch doesn't ask again.

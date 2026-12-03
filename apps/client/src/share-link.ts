@@ -10,7 +10,7 @@
  * capacitor://localhost, which no camera can open.
  */
 export const SHARE_SITE = (
-  import.meta.env.VITE_SHARE_SITE || "https://elementarenausa.com"
+  import.meta.env.VITE_SHARE_SITE || "https://tussletails.com"
 ).replace(/\/+$/, "");
 
 /** Which picture a visit came from, as `?ref=` (the website ignores it;

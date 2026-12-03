@@ -1,7 +1,7 @@
-// The Support and Privacy pages on the website (elementarenausa.com/support/
+// The Support and Privacy pages on the website (tussletails.com/support/
 // and /privacy/), made from the game's own pages so there is one text to
 // keep: apps/client/public/support.html and privacy.html stay the source
-// (the app and the store listings link to them on play.elementarenausa.com).
+// (the app and the store listings link to them on play.tussletails.com).
 //
 //   node apps/site/tools/legal-pages.mjs
 //
@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const game = path.resolve(site, "../client/public");
-const GAME = "https://play.elementarenausa.com/";
+const GAME = "https://play.tussletails.com/";
 
 /** The website's copy of one of the game's pages. */
 export function sitePage(html) {
@@ -29,7 +29,7 @@ export function sitePage(html) {
       // The game's "/" (Play, back to the game) is the game's address here...
       .replaceAll('href="/"', `href="${GAME}"`)
       // ...and the logo and Home mean this site's own front page.
-      .replaceAll('href="https://elementarenausa.com/"', 'href="/"')
+      .replaceAll('href="https://tussletails.com/"', 'href="/"')
       .replace(
         '<a class="brand" href="' + GAME + '">',
         '<a class="brand" href="/">',

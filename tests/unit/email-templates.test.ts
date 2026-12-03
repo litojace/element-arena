@@ -49,7 +49,7 @@ describe("auth email templates", () => {
 
       it("loads images only from the game's site", () => {
         for (const m of html.matchAll(/<img[^>]*src="([^"]+)"/g)) {
-          expect(m[1]).toMatch(/^https:\/\/play\.elementarenausa\.com\//);
+          expect(m[1]).toMatch(/^https:\/\/play\.tussletails\.com\//);
         }
         expect(html).not.toMatch(/url\(/);
       });

@@ -11,7 +11,7 @@ const SITE = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../apps/site",
 );
-const LIVE = "https://elementarenausa.com/";
+const LIVE = "https://tussletails.com/";
 const DB = "https://stats-test.supabase.co";
 /** The live site's Content-Security-Policy (Render, docs/website.md "Hosting"). */
 const CSP = `default-src 'self'; img-src 'self' data:; style-src 'self'; style-src-attr 'unsafe-inline'; script-src 'self'; connect-src 'self' ${DB}; frame-ancestors 'none'; base-uri 'self'; form-action 'self'`;
@@ -118,7 +118,7 @@ const STATS = (days: number) => ({
     { name: "google.com", views: 140, visitors: 96 },
     { name: "instagram", views: 101, visitors: 70 },
     { name: "internal", views: 60, visitors: 0 },
-    { name: "play.elementarenausa.com", views: 25, visitors: 18 },
+    { name: "play.tussletails.com", views: 25, visitors: 18 },
   ],
 });
 

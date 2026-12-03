@@ -4,7 +4,7 @@
 // script in index.html without its new hash in Render would be blocked by
 // the CSP in production; this catches that drift.
 //
-//   node scripts/check-live-headers.mjs [--site https://play.elementarenausa.com]
+//   node scripts/check-live-headers.mjs [--site https://play.tussletails.com]
 //        [--retry-minutes 20] [--require-enforcing] [--json out.json]
 //
 // It reads public pages only (no secrets). Exit 0 when everything matches,
@@ -17,10 +17,7 @@ const arg = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const site = arg("--site", "https://play.elementarenausa.com").replace(
-  /\/+$/,
-  "",
-);
+const site = arg("--site", "https://play.tussletails.com").replace(/\/+$/, "");
 const retryMinutes = Number(arg("--retry-minutes", "0"));
 const requireEnforcing = args.includes("--require-enforcing");
 const jsonOut = arg("--json");

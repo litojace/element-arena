@@ -5,7 +5,8 @@
 // sent: no cookie, no id, no account. This device keeps only the Pacific day
 // it last counted ("ea-visit-day"), so a visitor counts once a day.
 //
-// Only on the live site (elementarenausa.com): local copies, tests and
+// Only on the live site (tussletails.com, or elementarenausa.com until it
+// redirects there): local copies, tests and
 // automated browsers count nothing. Needs /config.js (tools/write-config.mjs);
 // without its Supabase values it does nothing.
 (() => {
@@ -13,9 +14,11 @@
   const url = config.supabaseUrl;
   const key = config.supabaseAnonKey;
   const host = location.hostname;
-  // The website itself (the game at play.elementarenausa.com is a source).
+  // The website itself (the game at play.tussletails.com is a source).
   const ours = (h) =>
-    h === "elementarenausa.com" || h === "www.elementarenausa.com";
+    ["tussletails.com", "elementarenausa.com"].includes(
+      h.replace(/^www\./, ""),
+    );
   if (!url || !key || !ours(host) || navigator.webdriver) return;
 
   const clean = (s) =>

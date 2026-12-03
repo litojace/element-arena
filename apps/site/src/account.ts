@@ -2,13 +2,13 @@
 // password, sign out. Bundled to apps/site/account/account.js by
 // tools/build-account.mjs (only this page loads it).
 //
-// On elementarenausa.com it shares the game's session through a cookie for
+// On tussletails.com it shares the game's session through a cookie for
 // the whole domain (packages/shared/src/session-cookie.ts): signed in here
-// means signed in at play.elementarenausa.com, and the reverse.
+// means signed in at play.tussletails.com, and the reverse.
 import { createClient, type Session, type User } from "@supabase/supabase-js";
 import {
   sessionCookieStorage,
-  sharesSession,
+  sessionDomain,
 } from "../../../packages/shared/src/session-cookie";
 import {
   browserDeviceHints,
@@ -24,7 +24,7 @@ interface SiteConfig {
   gameUrl?: string;
 }
 const config: SiteConfig = (window as any).EA_CONFIG ?? {};
-const GAME = config.gameUrl || "https://play.elementarenausa.com/";
+const GAME = config.gameUrl || "https://play.tussletails.com/";
 const HERE = `${location.origin}/account/`;
 const KEY = "parena-auth"; // the game's storage key (apps/client/src/accounts.ts)
 
@@ -58,8 +58,9 @@ async function busy<T>(button: HTMLButtonElement, work: () => Promise<T>) {
 if (!config.supabaseUrl || !config.supabaseAnonKey) {
   show("acct-off");
 } else {
-  const cookie = sharesSession(location.hostname)
-    ? sessionCookieStorage(document, localStorage)
+  const domain = sessionDomain(location.hostname);
+  const cookie = domain
+    ? sessionCookieStorage(document, localStorage, domain)
     : null;
   cookie?.adopt(KEY);
   const client = createClient(config.supabaseUrl, config.supabaseAnonKey, {

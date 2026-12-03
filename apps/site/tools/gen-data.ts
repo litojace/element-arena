@@ -265,7 +265,7 @@ const spotlight = pieces
     <p class="spot-k">${esc(x.kind)}</p>
     <p class="spot-d">${esc(x.item.description)}</p>
     <p class="spot-note">${esc(x.note)}</p>
-    <a class="btn btn-play spot-go" href="https://play.elementarenausa.com/">Try it on in the Shop</a>
+    <a class="btn btn-play spot-go" href="https://play.tussletails.com/">Try it on in the Shop</a>
   </div>
 </article>`,
   )

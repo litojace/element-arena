@@ -4,7 +4,7 @@
  * places; people already playing in Safari on an iPhone or iPad are the
  * ones who want it most. So, once on this device, in the Lobby or the
  * Plaza and never over a match or another dialog, the game offers it:
- * Join opens the website's short link (elementarenausa.com/iphone, which
+ * Join opens the website's short link (tussletails.com/iphone, which
  * counts the visit and opens the TestFlight invitation), Not now closes it.
  * Either way it never asks again on this device.
  *
@@ -23,7 +23,7 @@ export const IPHONE_BETA = {
   /** Offer it at all (false once the beta is full or over). */
   open: true,
   /** The website's short link to the TestFlight invitation. */
-  url: "https://elementarenausa.com/iphone/",
+  url: "https://tussletails.com/iphone/",
   places: 100,
   /** This device answered it (localStorage). */
   key: "ea-iphone-beta",

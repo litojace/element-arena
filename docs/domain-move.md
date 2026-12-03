@@ -1,4 +1,73 @@
-# Moving the game to play.elementarenausa.com
+# Domain moves
+
+The game has moved twice:
+
+1. **To `play.tussletails.com`** with the TussleTails name (owner, 3 Dec
+   2026; the owner bought `tussletails.com` at Cloudflare). This section.
+2. From `parena.litojace.com` to `play.elementarenausa.com` (25 Nov 2026).
+   That move is kept below as it happened.
+
+## The TussleTails move (3 Dec 2026)
+
+The website moves to the apex `tussletails.com` (`www` redirects there), the
+game to `play.tussletails.com`. The owner approved the production steps here
+once ("Đồng ý") and adds the DNS records in Cloudflare by hand (this session
+has no Cloudflare access). Email addresses stay as they are for now:
+`privacy@elementarenausa.com` and `noreply@mail.elementarenausa.com`.
+
+**Nobody signs in again, and guests keep their accounts.** The web session
+lives in a cookie on the domain (`packages/shared/src/session-cookie.ts`),
+which the new domain can't read. So the old address doesn't show a banner as
+in the first move: it sends the player on at once, carrying the session
+(`apps/client/src/domain-move.ts`):
+
+- `play.elementarenausa.com` keeps serving the same build (same Render
+  Static Site). When `VITE_SITE_URL` names another address, `main.ts` waits
+  before the account loads and calls `moveAddress`.
+- The stored session's tokens go in the URL fragment, in the shape of
+  Supabase's implicit-flow email links (`#access_token=…&refresh_token=…&
+expires_in=…&expires_at=…&token_type=bearer`, plus `ea_remember=1` for
+  Remember me). The fragment never reaches a server. On arrival the game's
+  Supabase client checks the token with Supabase, stores the session in the
+  `tussletails.com` cookie and clears the fragment from the address bar.
+- A token that expires within 2 minutes is refreshed first. If Supabase
+  doesn't answer, the page stays on the old address (it still works) and
+  tries again on the next visit.
+- The old address then **forgets its copy without signing out**. Supabase
+  ends the whole session if an old refresh token is reused after the new
+  address has swapped it, so keeping the copy could later sign the player
+  out on both addresses.
+- An email link that still lands on the old address keeps its own fragment
+  (tokens or error) and goes on as it is.
+- The iPhone app is unaffected (`capacitor://localhost`, its own storage).
+
+The cookie code knows both domains (`SESSION_DOMAINS`) and writes each
+host's cookie on its own domain, so the old website and game keep sharing a
+session until they redirect.
+
+### Steps
+
+| #   | Step                                                                                                                                                                                                                                                                                                                           | Who              | Undo                                       |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------ |
+| 1   | Render custom domains: `play.tussletails.com` on the game's Static Site (`2D-POKEMON`); `tussletails.com` and `www.tussletails.com` (redirect to the apex) on `element-arena-site`                                                                                                                                             | session          | remove the domains                         |
+| 2   | Cloudflare, zone `tussletails.com`: `CNAME play → twod-pokemon.onrender.com`, `CNAME @ → element-arena-site.onrender.com`, `CNAME www → element-arena-site.onrender.com`, all DNS only (grey)                                                                                                                                  | owner            | delete the records                         |
+| 3   | Check HTTPS on the three hosts, then `/sw.js`, `/privacy.html`, `/support.html`, `/?room=` on `play.`                                                                                                                                                                                                                          | session          |                                            |
+| 4   | Render web service `element-arena`: `CLIENT_ORIGIN=https://play.tussletails.com,https://play.elementarenausa.com` (redeploys, matches drain)                                                                                                                                                                                   | session          | back to `https://play.elementarenausa.com` |
+| 5   | Supabase → Authentication → URL Configuration: Site URL `https://play.tussletails.com`; add Redirect URLs `https://play.tussletails.com/**` and `https://tussletails.com/**`; keep the `elementarenausa.com` ones                                                                                                              | owner            | Site URL back                              |
+| 6   | Merge the code PR (FULL lane: `render.yaml`): links, share card (TUSSLETAILS.COM), privacy and support pages, email templates, the move itself                                                                                                                                                                                 | session          | revert                                     |
+| 7   | Render env: game Static Site `VITE_SITE_URL=https://play.tussletails.com` (redeploy: from this build the old address moves players); website `SITE_GAME_URL=https://play.tussletails.com/`                                                                                                                                     | session          | set back, redeploy                         |
+| 8   | Check on `play.tussletails.com`: guest carried over from the old address keeps its account; signed-in player arrives signed in; sign up, sign in, forgot password, `?room=` invite, a match, install, privacy and support                                                                                                      | session          |                                            |
+| 9   | Supabase email templates: paste the four from `supabase/templates/` (their links and pictures now use `play.tussletails.com`)                                                                                                                                                                                                  | owner            |                                            |
+| 10  | iPhone: Xcode Cloud workflow variable `VITE_SITE_URL=https://play.tussletails.com`; App Store Connect privacy and support URLs to `https://play.tussletails.com/privacy.html` and `/support.html`                                                                                                                              | owner            |                                            |
+| 11  | Later, with the owner's OK: Cloudflare 301 from `elementarenausa.com` and `play.elementarenausa.com` to the same path on `tussletails.com`, except `elementarenausa.com/social/*` until the Instagram plan's `mediaBase` moves (Meta fetches each picture from there at post time) and Render's `/.well-known/acme-challenge/` | owner or session | turn the rule off                          |
+
+### Progress
+
+- 3 Dec, ~7:25 AM PT: owner approved steps 1, 4, 6 and 7 here, and adds the
+  DNS records by hand. Step 1 done (all three domains added, unverified until
+  the DNS exists).
+
+## The move to play.elementarenausa.com (25 Nov 2026)
 
 Owner's decision (25 Nov 2026): the game moves from `parena.litojace.com` to
 **`play.elementarenausa.com`**. The introduction website takes the apex
@@ -12,7 +81,7 @@ Status and progress notes are at the end. Every production step below needs
 the owner's go-ahead once, on the exact list (CLAUDE.md, "Still ask the owner
 first").
 
-## What was checked (25 Nov, read-only)
+### What was checked (25 Nov, read-only)
 
 - **Render:** the Static Site `2D-POKEMON` (`srv-dbhs7suc6qcc73eprc0g`,
   `twod-pokemon.onrender.com`) has one custom domain, `parena.litojace.com`
@@ -49,7 +118,7 @@ first").
   The `litojace.com` addresses keep working until they are retired (old
   iPhone builds and old emails still show them).
 
-## Order of the move
+### Order of the move
 
 Each step can be undone on its own; "Undo" says how.
 
@@ -149,7 +218,7 @@ http.request.uri.path)`, preserve query string on. The ACME path stays
       dashboard): early, not after 30 days, because nobody was still using
       `parena`.
 
-## What players notice
+### What players notice
 
 - **Web players sign in once more when they move** (not before: the old
   address keeps serving). A new address has empty storage, so the saved
@@ -161,7 +230,7 @@ http.request.uri.path)`, preserve query string on. The ACME path stays
   new address.
 - **iPhone app players:** nothing changes (the app has its own storage).
 
-## Shared sign-in with the website (later, the website session)
+### Shared sign-in with the website (later, the website session)
 
 After the website runs at `elementarenausa.com`, the website session moves the
 game's session storage to a cookie on `.elementarenausa.com` so Play opens
@@ -169,7 +238,7 @@ the game signed in (`apps/site/ACCOUNTS.md` on `site/landing-page`). That
 change is in `apps/client/src/accounts.ts` and belongs to the website session;
 this move doesn't touch how the session is stored.
 
-## Progress
+### Progress
 
 - 25 Nov, ~3:50 PM PT: plan written, checks above done, draft PR #481.
 - 25 Nov, ~4:10 PM PT: no redirect at first (root/coordinator sessions);

@@ -1,5 +1,9 @@
 # Website accounts and one-tap Play: proposal
 
+**3 Dec 2026:** the domain is now `tussletails.com` (`play.tussletails.com`
+for the game, one cookie on `.tussletails.com`); `elementarenausa.com` below
+reads as the domain of the time ([domain move](domain-move.md)).
+
 Status: **decided** (owner, 25 Nov 3:35 PM PT): `elementarenausa.com` is
 bought; the website is at the apex, the game at `play.elementarenausa.com`,
 and one Supabase session cookie on `.elementarenausa.com` gives one-tap Play.

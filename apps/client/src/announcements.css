@@ -61,8 +61,7 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
 }
-.announcement-banner .announcement-ok,
-.announcement-banner .announcement-go {
+.announcement-banner .announcement-ok {
   flex: none;
   min-width: 52px;
   min-height: 44px;
@@ -76,17 +75,6 @@
   );
   color: var(--gold-ink, #2a1a00);
   font-weight: 800;
-}
-.announcement-banner .announcement-go {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  font-size: calc(14px * var(--text-scale, 1));
-  text-decoration: none;
-}
-.announcement-banner .announcement-ok.is-quiet {
-  font-weight: 700;
 }
 :where(:root[data-motion="reduced"]) .announcement-banner {
   transition: none;
