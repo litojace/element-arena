@@ -30,6 +30,14 @@ import {
 } from "../../../packages/shared/src/shop.js";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey.js";
 import {
+  PET_PLANS,
+  PET_SPECIES_IDS,
+} from "../../../packages/shared/src/pets.js";
+const PET_PLAN_IDS = PET_PLANS.map((p) => p.id) as [
+  (typeof PET_PLANS)[number]["id"],
+  ...(typeof PET_PLANS)[number]["id"][],
+];
+import {
   dailyGiftClaimSchema,
   dailyGiftStateSchema,
 } from "../../../packages/shared/src/daily-gifts.js";
@@ -1192,6 +1200,64 @@ export function installAccountRoutes(
       res.json({ ok: true, economy });
     }),
   );
+  // Pets (migration 20261203100000, packages/shared/src/pets.ts): what you
+  // have, the free day, plans of power, skins and which pet follows you.
+  // The database sets prices and checks coins; a change refreshes how you
+  // look in a room (the pet and its power).
+  const petSpecies = z.enum(PET_SPECIES_IDS);
+  const petSkin = z
+    .string()
+    .min(1)
+    .max(64)
+    .regex(/^pet-[a-z0-9-]+$/);
+  app.get(
+    "/api/pets",
+    route(false, async (_req, res, token) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await provider.rpc(token, "arena_pet_state", {}));
+    }),
+  );
+  const petRoute = (
+    path: string,
+    parse: (body: unknown) => { name: string; args: Record<string, unknown> },
+  ) =>
+    app.post(
+      path,
+      route(false, async (req, res, token, account) => {
+        const { name, args } = parse(req.body);
+        const pets = await provider.rpc(token, name, args);
+        onPlayerChanged(account.id);
+        res.json({ ok: true, pets });
+      }),
+    );
+  petRoute("/api/pets/try", (body) => {
+    const d = z.object({ species: petSpecies }).strict().parse(body);
+    return { name: "arena_pet_try", args: { p_species: d.species } };
+  });
+  petRoute("/api/pets/rent", (body) => {
+    const d = z
+      .object({ species: petSpecies, plan: z.enum(PET_PLAN_IDS) })
+      .strict()
+      .parse(body);
+    return {
+      name: "arena_pet_rent",
+      args: { p_species: d.species, p_plan: d.plan },
+    };
+  });
+  petRoute("/api/pets/skin", (body) => {
+    const d = z.object({ skin: petSkin }).strict().parse(body);
+    return { name: "arena_pet_buy_skin", args: { p_skin: d.skin } };
+  });
+  petRoute("/api/pets/choose", (body) => {
+    const d = z
+      .object({ species: petSpecies.nullable(), skin: petSkin.nullable() })
+      .strict()
+      .parse(body);
+    return {
+      name: "arena_pet_choose",
+      args: { p_species: d.species, p_skin: d.skin },
+    };
+  });
   // The Plaza (migration 038): today's quests and the TOP DASH board.
   app.get(
     "/api/plaza",

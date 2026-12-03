@@ -1,0 +1,237 @@
+import { describe, expect, it } from "vitest";
+import {
+  PETS,
+  PET_ACCESSORIES,
+  PET_CLASSIC_SKINS,
+  PET_MAX_DAYS,
+  PET_PLANS,
+  PET_POWERS,
+  PET_SKINS,
+  PET_SKIN_BY_ID,
+  PET_SKIN_PRICES,
+  PET_SPECIES_IDS,
+  petLoadoutOf,
+  petPowerLeft,
+  petSkinPrice,
+  petStateOf,
+  petTimeLeft,
+} from "../../packages/shared/src/pets";
+import {
+  CHAMPION_SKINS,
+  LOOK_ITEMS,
+} from "../../packages/shared/src/shop";
+import {
+  ownsPetSkin,
+  petPlanCheck,
+  petSkinOf,
+  petsBody,
+  petsFoot,
+  petStageMarkup,
+} from "../../apps/client/src/screens/pets-view";
+import { petSvg } from "../../apps/client/src/pets/pet-art";
+
+// The pet catalogue (packages/shared/src/pets.ts, docs/pets.md): 20 skins a
+// pet across every rarity, each rarity adding what it promises, and the
+// Shop's Pets tab drawn from it.
+describe("the catalogue", () => {
+  it("has 20 skins a pet, every rarity, plus a free Classic", () => {
+    for (const species of PET_SPECIES_IDS) {
+      const skins = PET_SKINS.filter((s) => s.species === species);
+      expect(skins, species).toHaveLength(20);
+      const count = (r: string) => skins.filter((s) => s.rarity === r).length;
+      expect(
+        ["common", "rare", "epic", "legendary", "mythical"].map(count),
+        species,
+      ).toEqual([6, 5, 4, 3, 2]);
+      expect(PET_CLASSIC_SKINS[species].species).toBe(species);
+      expect(petSkinPrice(PET_CLASSIC_SKINS[species].id)).toBe(0);
+    }
+  });
+  it("gives each rarity what it promises", () => {
+    for (const s of PET_SKINS) {
+      const rank = ["common", "rare", "epic", "legendary", "mythical"].indexOf(
+        s.rarity,
+      );
+      expect(!!s.accessory, `${s.id} accessory`).toBe(rank >= 1);
+      expect(!!s.effect, `${s.id} effect`).toBe(rank >= 2);
+      expect(!!s.glow && !!s.trail, `${s.id} glow and trail`).toBe(rank >= 3);
+      expect(!!s.shimmer, `${s.id} shimmer`).toBe(rank >= 4);
+      expect(petSkinPrice(s.id)).toBe(PET_SKIN_PRICES[s.rarity]);
+    }
+  });
+  it("only dresses a pet in its own accessories", () => {
+    for (const s of PET_SKINS)
+      if (s.accessory)
+        expect(
+          (PET_ACCESSORIES[s.species] as readonly string[]).includes(
+            s.accessory,
+          ),
+          s.id,
+        ).toBe(true);
+  });
+  it("has ids, names and colours a shop can trust", () => {
+    const shopIds = new Set([
+      ...CHAMPION_SKINS.map((s) => s.id),
+      ...LOOK_ITEMS.map((s) => s.id),
+    ]);
+    const all = [...PET_SKINS, ...Object.values(PET_CLASSIC_SKINS)];
+    expect(new Set(all.map((s) => s.id)).size).toBe(all.length);
+    for (const s of all) {
+      expect(s.id).toMatch(new RegExp(`^pet-${s.species}-[a-z0-9-]+$`));
+      expect(shopIds.has(s.id), s.id).toBe(false);
+      expect(PET_SKIN_BY_ID[s.id]).toBe(s);
+      // Read in full on the stage and in a tile.
+      expect(s.name.length, s.id).toBeLessThanOrEqual(19);
+      expect(s.description.length, s.id).toBeLessThanOrEqual(80);
+      for (const c of Object.values(s.colors))
+        if (c) expect(c, s.id).toMatch(/^#[0-9a-f]{6}$/i);
+    }
+    // Names don't repeat within a pet.
+    for (const species of PET_SPECIES_IDS) {
+      const names = all
+        .filter((s) => s.species === species)
+        .map((s) => s.name);
+      expect(new Set(names).size, species).toBe(names.length);
+    }
+  });
+  it("draws every skin", () => {
+    for (const s of [...PET_SKINS, ...Object.values(PET_CLASSIC_SKINS)]) {
+      const svg = petSvg(s, { scope: "t", fx: true, shadow: true });
+      expect(svg, s.id).toMatch(/^<svg [^>]*data-pet-skin="/);
+      expect(svg, s.id).not.toMatch(/undefined|NaN|\[object/);
+    }
+  });
+  it("prices plans so longer ones are cheaper a day", () => {
+    const perDay = PET_PLANS.map((p) => p.price / p.days);
+    expect([...perDay].sort((a, b) => b - a)).toEqual(perDay);
+    expect(Math.max(...PET_PLANS.map((p) => p.days))).toBeLessThan(
+      PET_MAX_DAYS,
+    );
+    for (const species of PET_SPECIES_IDS)
+      expect(PET_POWERS[PETS[species].power]).toBeTruthy();
+  });
+});
+
+describe("reading what the server sends", () => {
+  it("keeps only what it knows", () => {
+    const s = petStateOf({
+      pets: { quillpup: { adopted: true, trialUsed: true, powerUntil: 5 } },
+      skins: ["pet-quillpup-dj", 7],
+      active: "dragon",
+      wearing: { quillpup: "pet-quillpup-dj", dragon: "x", shellkin: 3 },
+      balance: "lots",
+    });
+    expect(s.pets.quillpup).toEqual({
+      adopted: true,
+      trialUsed: true,
+      powerUntil: null,
+    });
+    expect(s.pets.shellkin.adopted).toBe(false);
+    expect(s.skins).toEqual(["pet-quillpup-dj"]);
+    expect(s.active).toBeNull();
+    expect(s.wearing).toEqual({ quillpup: "pet-quillpup-dj" });
+    expect(s.balance).toBe(0);
+    expect(petStateOf(null).skins).toEqual([]);
+  });
+  it("reads a loadout or nothing", () => {
+    expect(petLoadoutOf(null)).toBeUndefined();
+    expect(petLoadoutOf({ species: "dragon", skin: "x" })).toBeUndefined();
+    const l = petLoadoutOf({
+      species: "shellkin",
+      skin: "pet-shellkin-nebula",
+      power: true,
+      until: "2026-12-04T00:00:00Z",
+    });
+    expect(l).toMatchObject({ species: "shellkin", power: true });
+    expect(l?.until).toBe(Date.parse("2026-12-04T00:00:00Z"));
+  });
+  it("counts power down on the server's clock", () => {
+    const owned = {
+      adopted: true,
+      trialUsed: true,
+      powerUntil: "2026-12-10T00:00:00Z",
+    };
+    expect(petPowerLeft(owned, "2026-12-03T00:00:00Z")).toBe(7 * 86_400_000);
+    expect(petPowerLeft(owned, "2026-12-03T00:00:00Z", 86_400_000)).toBe(
+      6 * 86_400_000,
+    );
+    expect(petPowerLeft(owned, "2026-12-11T00:00:00Z")).toBe(0);
+    expect(petTimeLeft(6 * 86_400_000 + 23 * 3_600_000)).toBe("6d 23h");
+    expect(petTimeLeft(5 * 3_600_000 + 12 * 60_000)).toBe("5h 12m");
+    expect(petTimeLeft(30_000)).toBe("<1m");
+  });
+});
+
+describe("the Pets tab", () => {
+  const state = (extra: object = {}) =>
+    petStateOf({
+      pets: {
+        quillpup: {
+          adopted: true,
+          trialUsed: true,
+          powerUntil: new Date(Date.now() + 100 * 86_400_000).toISOString(),
+        },
+      },
+      skins: ["pet-quillpup-dj"],
+      active: "quillpup",
+      wearing: { quillpup: "pet-quillpup-dj" },
+      now: new Date().toISOString(),
+      balance: 700,
+      ...extra,
+    });
+  const data = (pets = state()) => ({
+    pets,
+    petsAt: Date.now(),
+    economy: null,
+  });
+  it("shows the pet following you, in what it wears", () => {
+    const d = data();
+    expect(petSkinOf({}, d).id).toBe("pet-quillpup-dj");
+    // Picking a skin of another pet's never shows on this one.
+    expect(petSkinOf({ petSkin: "pet-shellkin-nebula" }, d).id).toBe(
+      "pet-quillpup-dj",
+    );
+    expect(ownsPetSkin("pet-quillpup-classic", d)).toBe(true);
+    expect(ownsPetSkin("pet-quillpup-cometking", d)).toBe(false);
+  });
+  it("greys out a plan past the 120-day limit and counts coins", () => {
+    const d = data();
+    expect(petPlanCheck("month", "quillpup", d).tooLong).toBe(true);
+    expect(petPlanCheck("week", "quillpup", d).tooLong).toBe(false);
+    expect(petPlanCheck("week", "quillpup", d).after).toBe(100);
+    expect(petPlanCheck("month", "shellkin", d).short).toBe(1100);
+    expect(petsBody({}, d)).toMatch(/data-pet-rent="month"[^>]*disabled|disabled[^>]*data-pet-rent="month"/);
+  });
+  it("offers each action once, where it belongs", () => {
+    const d = data();
+    // Wearing it: Put away.
+    expect(petsFoot({}, d)).toContain("data-pet-hide");
+    // Owned, not worn: Take along.
+    expect(petsFoot({ petSkin: "pet-quillpup-classic" }, d)).toContain(
+      'data-pet-wear="pet-quillpup-classic"',
+    );
+    // Not owned: Buy, and Earn coins when short.
+    const foot = petsFoot({ petSkin: "pet-quillpup-cometking" }, d);
+    expect(foot).toContain('data-pet-buy="pet-quillpup-cometking"');
+    expect(foot).toContain("data-fit-missions");
+    // Not adopted: the free day is in the power panel only.
+    const sprout = { petSpecies: "sproutling" as const };
+    expect(petsBody(sprout, d).match(/data-pet-try/g)).toHaveLength(1);
+    expect(petsFoot(sprout, d)).not.toContain("data-pet-try");
+  });
+  it("draws every state without holes", () => {
+    for (const d of [
+      data(),
+      data(state({ active: null, wearing: {}, skins: [] })),
+      { pets: null, economy: null, loading: true },
+      { pets: null, economy: null, problem: "Down" },
+    ])
+      for (const petSpecies of PET_SPECIES_IDS) {
+        const html =
+          petStageMarkup({ petSpecies }, d) +
+          petsBody({ petSpecies }, d) +
+          petsFoot({ petSpecies }, d);
+        expect(html).not.toMatch(/undefined|NaN|\[object/);
+      }
+  });
+});

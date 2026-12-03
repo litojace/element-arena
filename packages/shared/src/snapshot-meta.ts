@@ -21,6 +21,7 @@ export const META_KEYS = [
   "championLooks",
   "raidClears",
   "avatar",
+  "pet",
 ] as const;
 export type MetaKey = (typeof META_KEYS)[number];
 export type PlayerMeta = Pick<Fighter, MetaKey>;

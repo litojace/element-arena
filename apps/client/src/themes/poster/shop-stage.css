@@ -213,6 +213,15 @@
   }
   :root[data-ui="poster"] .fit-room .fit-head .ui-tabs > button[role="tab"] {
     padding-inline: 2px;
+    letter-spacing: 0;
+  }
+}
+/* With Pets, the fifth tab (3 Dec), Mythic Hall says "Mythic" on every
+   phone held sideways: all five then fit beside Shop | Wardrobe, with a
+   notch's inset too (852×393). */
+@media (max-height: 500px) and (max-width: 900px) {
+  :root[data-ui="poster"] .fit-room .fit-head .fit-tab-more {
+    display: none;
   }
 }
 

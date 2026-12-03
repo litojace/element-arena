@@ -36,6 +36,24 @@ import {
   type FitView,
   type ShopSection,
 } from "./fitting-room-view";
+import {
+  PETS,
+  PET_PLAN_BY_ID,
+  PET_POWERS,
+  PET_SKIN_BY_ID,
+  isPetSpecies,
+  type PetPlanId,
+  type PetSpecies,
+} from "../../../../packages/shared/src/pets";
+import {
+  petPicture,
+  petPlanCheck,
+  petSkinCheck,
+  petSkinOf,
+  petSpeciesOf,
+} from "./pets-view";
+import { createPetFidget } from "./pet-stage-motion";
+import { reducedMotion } from "../reduced-motion";
 import "./fitting-room.css";
 
 /**
@@ -121,6 +139,15 @@ export interface FittingRoomHooks {
     stage?: number,
   ): Promise<void>;
   equipLook(slot: RaidSlot, item: string | null): Promise<void>;
+  /**
+   * A pet call (/api/pets/<action>): wake a pet's free day, rent a plan,
+   * buy a skin, or choose the pet that follows you. The answer is the new
+   * pet state, which data() then shows.
+   */
+  pets(
+    action: "try" | "rent" | "skin" | "choose",
+    body: Record<string, string | null>,
+  ): Promise<void>;
   /** Make this fighter your Lobby fighter (it collects its Void Shards). */
   playAs(champion: CharacterId): void;
   /** Open daily missions (they pay coins). */
@@ -179,6 +206,13 @@ const FOCUS_KEYS = [
   "data-fit-sort",
   "data-fit-revert",
   "data-fit-shards-help",
+  "data-pet-species",
+  "data-pet-skin",
+  "data-pet-try",
+  "data-pet-rent",
+  "data-pet-buy",
+  "data-pet-wear",
+  "data-pet-hide",
 ];
 
 export function openFittingRoom(
@@ -340,13 +374,35 @@ export function openFittingRoom(
       .forEach((svg) => svg.setAttribute("viewBox", box));
   }
   const stageSize = new ResizeObserver(() => frameStage());
+  // The Pets tab's pet fidgets now and then (pet-stage-motion.ts).
+  const fidget = createPetFidget({
+    pet: () =>
+      closed
+        ? null
+        : (root()?.querySelector<SVGSVGElement>(
+            ".pet-stage-show .pet-art.is-live",
+          ) ?? null),
+    still: () => document.hidden || reducedMotion() || low,
+    setTimeout: (run, ms) => window.setTimeout(run, ms),
+    clearTimeout: (handle) => window.clearTimeout(handle as number),
+    frame: (run) => requestAnimationFrame(() => run()),
+  });
   function afterRender() {
+    fidget.sync();
     markSeen();
     syncRail();
     frameStage();
     const stage = stageEl();
     const host = stage.querySelector(".shop-live-stage");
     if (low) return;
+    // The Pets tab's stage has no fighter: the live one sleeps until
+    // another tab brings it back (update() then finds its new host).
+    if (!host) {
+      preview?.suspend(true);
+      previewHost = null;
+      return;
+    }
+    preview?.suspend(false);
     if (preview) {
       if (host !== previewHost) {
         preview.update(stage);
@@ -607,6 +663,120 @@ export function openFittingRoom(
     return `${CHARACTERS[view.champion].name}: ${saved} change${saved === 1 ? "" : "s"} saved.`;
   };
 
+  /* ------------------------------------------------------------- pets */
+  /** The Pets tab's buttons; true if it was one of them. */
+  const petClick = (t: HTMLElement) => {
+    const d = t.dataset;
+    if (d.petSpecies && isPetSpecies(d.petSpecies)) {
+      view.petSpecies = d.petSpecies;
+      view.petSkin = undefined;
+    } else if (d.petSkin && PET_SKIN_BY_ID[d.petSkin]) {
+      view.petSkin = d.petSkin;
+      view.petSpecies = PET_SKIN_BY_ID[d.petSkin].species;
+    } else if (d.petTry && isPetSpecies(d.petTry)) {
+      const species = d.petTry;
+      void work(t, async () => {
+        await hooks.pets("try", { species });
+        return `${PETS[species].name} is awake for a day, free. It follows you into battle.`;
+      });
+      return true;
+    } else if (d.petRent && d.petRent in PET_PLAN_BY_ID) {
+      void rent(t, petSpeciesOf(view, data()), d.petRent as PetPlanId);
+      return true;
+    } else if (d.petBuy && PET_SKIN_BY_ID[d.petBuy]) {
+      void buyPetSkin(t, d.petBuy);
+      return true;
+    } else if (d.petWear && PET_SKIN_BY_ID[d.petWear]) {
+      const skin = PET_SKIN_BY_ID[d.petWear];
+      void work(t, async () => {
+        await hooks.pets("choose", { species: skin.species, skin: skin.id });
+        return `${PETS[skin.species].name} follows you, in ${skin.name}.`;
+      });
+      return true;
+    } else if (d.petHide !== undefined) {
+      void work(t, async () => {
+        await hooks.pets("choose", { species: null, skin: null });
+        return "Your pet stays home. Choose Take along to bring it back.";
+      });
+      return true;
+    } else return false;
+    render();
+    return true;
+  };
+  const rent = async (t: HTMLElement, species: PetSpecies, plan: PetPlanId) => {
+    const c = petPlanCheck(plan, species, data());
+    if (c.tooLong) return;
+    const info = PETS[species];
+    const power = PET_POWERS[info.power];
+    if (c.short) {
+      hooks.notify(`You need ${c.short.toLocaleString("en-US")} more coins.`, "warn");
+      return;
+    }
+    const yes = await askConfirm({
+      kicker: "Wake its power",
+      title: `${info.name} · ${power.name}`,
+      sub: `<span class="ui-note">${power.text}</span>`,
+      art: petPicture(petSkinOf(view, data()), "confirm"),
+      lines: [
+        ["Plan", c.days === 1 ? "1 day" : `${c.days} days`],
+        ["Price", price(c.price)],
+        ["Your coins", c.unlimited ? "Unlimited" : price(c.balance)],
+      ],
+      total: ["After", c.unlimited ? "Unlimited" : price(c.after)],
+      extra: `<p class="ui-note">Time left adds on. Powers work against bots, bosses and the Spire; against people your pet is company only.</p>`,
+      confirm: "Buy",
+      confirmIcon: "coin",
+      confirmAfter: price(c.price),
+    });
+    if (!yes || closed) return;
+    await work(t, async () => {
+      await hooks.pets("rent", { species, plan });
+      return `${info.name}: ${power.name} is awake for ${c.days === 1 ? "a day" : `${c.days} more days`}.`;
+    });
+  };
+  const buyPetSkin = async (t: HTMLElement, id: string) => {
+    const skin = PET_SKIN_BY_ID[id];
+    const c = petSkinCheck(id, data());
+    if (c.short) return;
+    const answer = askConfirm({
+      kicker: "Confirm purchase",
+      title: skin.name,
+      sub: `${rarityTag(skin.rarity)}<span class="ui-note">${PETS[skin.species].name} skin</span>`,
+      art: petPicture(skin, "confirm"),
+      lines: [
+        ["Price", price(c.price)],
+        ["Your coins", c.unlimited ? "Unlimited" : price(c.balance)],
+      ],
+      total: ["After", c.unlimited ? "Unlimited" : price(c.after)],
+      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> Take it along now</label>`,
+      confirm: "Buy",
+      confirmAfter: price(c.price),
+    });
+    const box = document.querySelector<HTMLInputElement>(
+      "[data-ui-confirm] [data-fit-wear]",
+    );
+    let wear = !!box?.checked;
+    box?.addEventListener("change", () => (wear = box.checked));
+    if (!(await answer) || closed) return;
+    await work(t, async () => {
+      await hooks.pets("skin", { skin: id });
+      const adopted = data().pets?.pets[skin.species].adopted;
+      if (wear && adopted) {
+        try {
+          await hooks.pets("choose", { species: skin.species, skin: id });
+        } catch (error) {
+          throw new Error(
+            `${skin.name} is yours, but it couldn't be put on: ${error instanceof Error ? error.message : "try again."}`,
+          );
+        }
+        return `${skin.name} is yours, and ${PETS[skin.species].name} wears it.`;
+      }
+      return adopted
+        ? `${skin.name} is yours.`
+        : `${skin.name} is yours. Wake ${PETS[skin.species].name} to take it along.`;
+    });
+  };
+
   /* ----------------------------------------------------------- input */
   const onClick = (event: MouseEvent) => {
     const t = (event.target as Element).closest<HTMLElement>(
@@ -616,6 +786,7 @@ export function openFittingRoom(
     const d = t.dataset;
     if (busy && !d.uiSection && !d.uiMode) return;
     let scroll = false;
+    if (petClick(t)) return;
     if (d.uiMode) {
       setMode(d.uiMode as FitMode);
       scroll = true;
@@ -845,6 +1016,7 @@ export function openFittingRoom(
       compactQuery.removeEventListener("change", onCompact);
       stageSize.disconnect();
       clearInterval(clock);
+      fidget.stop();
       // (Its screen may be taken over by the next Shop: let go of it.)
       for (const [type, fn] of listeners)
         root().removeEventListener(type, fn as EventListener);
