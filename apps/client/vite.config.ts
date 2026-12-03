@@ -227,8 +227,8 @@ export default defineConfig({
       },
       manifest: {
         id: "/",
-        name: "Element Arena",
-        short_name: "Element Arena",
+        name: "TussleTails",
+        short_name: "TussleTails",
         description: "Real-time arena duels with your friends.",
         start_url: "/",
         scope: "/",

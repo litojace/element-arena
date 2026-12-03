@@ -1,6 +1,6 @@
 # Separate game accounts
 
-Element Arena follows AMATYC's Supabase auth pattern: email/password signup and login, email confirmation, optional Sign in with Apple (hidden until you turn it on), password recovery, and optional remembered sessions. Create a **new Supabase project for the game**. Its accounts remain separate from AMATYC. No administrator or default password is shipped.
+TussleTails follows AMATYC's Supabase auth pattern: email/password signup and login, email confirmation, optional Sign in with Apple (hidden until you turn it on), password recovery, and optional remembered sessions. Create a **new Supabase project for the game**. Its accounts remain separate from AMATYC. No administrator or default password is shipped.
 
 ## Database
 
@@ -105,7 +105,7 @@ Players delete their own account from their player card: **Delete account** at t
 - The login and everything the player owns go at once: profile, records, titles, coins, skins, friends, preferences. Matches and raids they played stay for the other players, with the deleted player shown as "Deleted player" and no account id. Reports they sent stay for the admins without their name.
 - Their open games drop them: the game server checks the login again straight away, and the client signs out.
 - Administrators can't delete themselves here (their audit entries point at them, and it would lock the dashboard). Remove an admin from `arena_admins` in SQL first.
-- **Sign in with Apple:** Apple also asks apps to revoke the player's Apple tokens when the account is deleted. Supabase doesn't keep the Apple token needed for that, so the game server keeps its own when a player signs in with Apple in the iPhone app ([migration 111](../supabase/migrations/111_apple_tokens.sql)), and revokes it before deleting the account; see [the iPhone app](ios-app.md#account-deletion-and-apple). Players who only signed in with Apple on the website have no kept token: the deletion still goes through (as Apple asks), and the game tells them how to remove Element Arena under **Sign in with Apple** in their Apple Account settings.
+- **Sign in with Apple:** Apple also asks apps to revoke the player's Apple tokens when the account is deleted. Supabase doesn't keep the Apple token needed for that, so the game server keeps its own when a player signs in with Apple in the iPhone app ([migration 111](../supabase/migrations/111_apple_tokens.sql)), and revokes it before deleting the account; see [the iPhone app](ios-app.md#account-deletion-and-apple). Players who only signed in with Apple on the website have no kept token: the deletion still goes through (as Apple asks), and the game tells them how to remove TussleTails under **Sign in with Apple** in their Apple Account settings.
 - Supabase may keep a deleted login in its own backups for a while; see Supabase's documentation for how long.
 
 ## Blocking players and the name filter

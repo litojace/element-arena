@@ -40,7 +40,7 @@ Paste this to start:
 ```text
 Read docs/loading-art-prompts.md in my GitHub repository
 litojace/element-arena (branch main). It is the brief for the loading-screen
-paintings of my game Element Arena: the style block, the composition rules
+paintings of my game TussleTails: the style block, the composition rules
 and one line per scene. Follow the style block for every picture.
 
 We will make one painting at a time. For each, I attach the skin reference
@@ -85,7 +85,7 @@ is cheaper to fix the style block than eight paintings.
 ## Style block
 
 ```text
-You are painting loading-screen artwork for a mobile game, Element Arena:
+You are painting loading-screen artwork for a mobile game, TussleTails:
 cute elemental creatures battle in real time in an arena. Every picture
 follows these rules exactly:
 

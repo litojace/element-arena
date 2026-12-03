@@ -59,12 +59,12 @@ describe("announcementPayload", () => {
   it("names the kind and keeps one per announcement", () => {
     expect(announcementPayload(A)).toEqual({
       kind: "announcement",
-      title: "Element Arena · Event",
+      title: "TussleTails · Event",
       body: "Double coins all weekend!",
       tag: "announcement-7",
     });
     expect(announcementPayload({ ...A, tone: "info" }).title).toBe(
-      "Element Arena",
+      "TussleTails",
     );
   });
   it("shortens a long message for the phone", () => {

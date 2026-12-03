@@ -1,4 +1,4 @@
-# Element Arena website (`apps/site`)
+# TussleTails website (`apps/site`)
 
 These notes live in `docs/` rather than in `apps/site/`, because everything
 in `apps/site/` is served to the public as it is.
@@ -68,7 +68,7 @@ game's, not this page's.
   1440 × 900, every Shop piece, and the champion panel in each element's
   colour, top and bottom.
 - **No words on texture:** the hero's halftone fades out above its words,
-  the outlined "Element Arena" sits behind the painting, and the panel's
+  the outlined "TussleTails" sits behind the painting, and the panel's
   skin count is on an ink block, not the halftone.
 - **Sizes:** sentences 16 to 17 px, secondary lines at least 15 px, small
   capital labels at least 14 px; the skill tabs' names are 12.8 px and
@@ -261,7 +261,7 @@ no script:
 - a red stripe fills the top bar's yellow edge as you read down
   (`scroll(root)`);
 - the hero's painting sinks back and leans as it leaves, and the outlined
-  "Element Arena" behind it drifts slower than the page (from 600 px);
+  "TussleTails" behind it drifts slower than the page (from 600 px);
 - section titles wipe out to the left, cards lift away one column after
   another, and the raid and Shop panels ease back as they cross the top
   edge, with no fill, so before and after they are their own selves; the
@@ -357,7 +357,7 @@ tricks and blurbs come from the game.
 source: the app and the store listings link to them on
 play.elementarenausa.com. Edit those, then run the tool;
 `site.test.ts` fails when the copies drift. Both versions have a Home button
-in the bar (back to elementarenausa.com) and "Element Arena website" beside
+in the bar (back to elementarenausa.com) and "TussleTails website" beside
 "Back to the game" in the footer.
 
 Their look is Poster, as the rest of the site (owner, 28 Nov: "update

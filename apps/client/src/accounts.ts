@@ -2054,7 +2054,7 @@ export class AccountUI {
             reply.appleRevoked
               ? "Your account and its data are deleted, and Sign in with Apple is disconnected. Thanks for playing."
               : apple
-                ? "Your account and its data are deleted. To also disconnect Sign in with Apple, open your Apple Account settings, Sign in with Apple, and remove Element Arena."
+                ? "Your account and its data are deleted. To also disconnect Sign in with Apple, open your Apple Account settings, Sign in with Apple, and remove TussleTails."
                 : "Your account and its data are deleted. Thanks for playing.",
           );
         },

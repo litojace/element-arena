@@ -142,7 +142,7 @@ self.addEventListener("push", (event) => {
   // the game's banner shows them; tapping opens the game.
   if (data.kind === "announcement") {
     event.waitUntil(
-      self.registration.showNotification(data.title || "Element Arena", {
+      self.registration.showNotification(data.title || "TussleTails", {
         body: data.body || "",
         tag: data.tag || "announcement",
         icon: "/icons/arena-192.png",
@@ -153,7 +153,7 @@ self.addEventListener("push", (event) => {
   }
   if (data.kind !== "friend-message" || !data.friend?.id) return;
   event.waitUntil(
-    self.registration.showNotification(data.title || "Element Arena", {
+    self.registration.showNotification(data.title || "TussleTails", {
       body: data.body || `New message from ${data.friend.name}`,
       tag: data.tag || `friend-${data.friend.id}`,
       icon: "/icons/arena-192.png",
