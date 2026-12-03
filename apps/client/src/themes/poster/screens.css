@@ -1764,3 +1764,74 @@
     padding-inline: 6px;
   }
 }
+
+/* A fighter's page on the smallest phones (568 × 320, the first iPhone
+   SE; owner, 3 Dec 2026): the tab row beside ROSTER needed 244 px and had
+   152, so it scrolled sideways and cut OVERVIEW. There the fighter's
+   stage gives 40 px of its 210 to the page beside it, ROSTER shows only
+   its arrow (its word stays for screen readers), the Skins tab's count
+   goes (the tab's first line says "3 of 24 looks owned"), and the tabs
+   are a size smaller and a little closer; the stage's two tags tighten
+   to fit it. The looks come three to a row,
+   so a long name ("Storm Astronomer") reads in full on two lines. */
+@media (max-height: 500px) and (max-width: 600px) {
+  :root[data-ui="poster"] .ui-panel.is-split.roster-room {
+    --stage-w: 170px;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .roster-head
+    > .ui-btn:first-child {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .roster-head
+    > .ui-btn:first-child
+    > span,
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-split-main
+    > .ui-tabs
+    > button
+    > .ui-tag {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root[data-ui="poster"]
+    .roster-room[data-roster-mode="detail"]
+    .ui-split-main
+    > .ui-tabs
+    > button {
+    padding-inline: 6px;
+    font-size: calc(14px * var(--text-scale, 1));
+    letter-spacing: 0.03em;
+  }
+  :root[data-ui="poster"] .roster-looks {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  /* The stage's element and range tags, a touch tighter, so both read
+     whole in its 170 px (RANGED was cut to RANGE). */
+  :root[data-ui="poster"]
+    .roster-room
+    .ui-split-stage
+    :is(.ui-element, .roster-range) {
+    gap: 3px;
+    padding-inline: 4px;
+    letter-spacing: 0.03em;
+  }
+  :root[data-ui="poster"] .roster-room .roster-stage .roster-row {
+    gap: 4px;
+  }
+  /* The Fighters list's title was 1 px short ("FIGHTE…"). */
+  :root[data-ui="poster"] .roster-room .ui-panel-head .ui-title {
+    letter-spacing: 0;
+  }
+}

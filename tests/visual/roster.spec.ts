@@ -480,11 +480,74 @@ for (const small of [
     }
   });
 
+// The first iPhone SE held sideways (568 x 320; owner, 3 Dec 2026): the
+// player card's name read "TEST…", the Fighters title "FIGHTE…", and a
+// fighter's tab row beside ROSTER scrolled sideways (it needed 244 px of
+// 152). All read whole now, the stage's two tags inside it, and the
+// larger phones keep what they had (the specs above).
+test("the Fighters screen and the player card fit a 568 px phone", async ({
+  browser,
+}, info) => {
+  const context = await browser.newContext({
+    viewport: { width: 568, height: 320 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openLobby(page);
+    const cut = (selector: string) =>
+      page
+        .locator(selector)
+        .evaluateAll((els) =>
+          els
+            .filter((e) => e.scrollWidth > e.clientWidth + 1)
+            .map((e) => e.textContent),
+        );
+    expect(await cut("#account-profile .account-name")).toEqual([]);
+    await page.click('.lobby-rail [data-lobby-action="fighters"]');
+    await expect(page.locator(".roster-room")).toBeVisible();
+    expect(await cut(".roster-room .ui-panel-head .ui-title")).toEqual([]);
+    await snap(page, info, "roster-grid-568x320");
+    await page.click("[data-roster-details]");
+    const room = page.locator('.roster-room[data-roster-mode="detail"]');
+    await expect(room).toBeVisible();
+    for (const tab of ["overview", "skills", "skins"]) {
+      await page.click(`[data-ui-rtab=${tab}]`);
+      const row = room.locator(".ui-split-main > .ui-tabs");
+      // The row shows every tab: nothing to scroll for.
+      expect(
+        await row.evaluate((e) => e.scrollWidth - e.clientWidth),
+        tab,
+      ).toBeLessThanOrEqual(1);
+      expect(await cut('.roster-room [role="tab"]'), tab).toEqual([]);
+      // ROSTER keeps its name for screen readers, shows its arrow.
+      await expect(room.locator(".roster-head > .ui-btn").first()).toHaveText(
+        "Roster",
+      );
+      const stage = (await room.locator(".roster-stage").boundingBox())!;
+      for (const t of await room
+        .locator(".roster-stage .roster-row > *")
+        .all()) {
+        const b = (await t.boundingBox())!;
+        expect(b.x + b.width, tab).toBeLessThanOrEqual(stage.x + stage.width);
+      }
+    }
+    await snap(page, info, "roster-detail-skins-568x320");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
 // A skin's name on a fighter's Skins tab reads in full on a small phone: on
 // two lines where one is too short, a word too long even for that a size
 // smaller. On a 667 px phone one line held 61 px and 127 of the 432 names
 // ended in "…" ("Amber Path…"; 25 Nov 2026). Every fighter, every look.
 for (const size of [
+  // The first iPhone SE: four cards a row cut 8 names ("Storm Astronomer";
+  // owner, 3 Dec 2026), three a row there.
+  { name: "568x320", width: 568, height: 320, island: false },
   { name: "667x375", width: 667, height: 375, island: false },
   { name: "852x393-island", width: 852, height: 393, island: true },
 ])

@@ -1167,3 +1167,15 @@
   background: var(--hot);
   color: var(--paper);
 }
+
+/* The player card on the smallest phones (568 × 320, the first iPhone
+   SE; owner, 3 Dec 2026): the card is 136 px there (lobby.css, room for
+   the scene switch), and "TESTER" came out "TEST…" by 2 px. The name is a
+   size smaller there; a long one still ends in "…" rather than pushing
+   the switch. */
+@media (max-height: 500px) and (max-width: 600px) {
+  :root[data-ui="poster"] body.hub-active #account-profile .account-name {
+    font-size: calc(13px * var(--text-scale, 1));
+    letter-spacing: 0.01em;
+  }
+}
