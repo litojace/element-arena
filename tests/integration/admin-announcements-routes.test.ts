@@ -204,7 +204,7 @@ it("also sends an announcement as a notification, when asked", async () => {
   await expect.poll(() => sent.length).toBe(2);
   expect(sent[0].payload).toEqual({
     kind: "announcement",
-    title: "Stormcrest · Event",
+    title: "TussleTails · Event",
     body: "Double coins this weekend!",
     tag: "announcement-4",
   });

@@ -26,7 +26,7 @@ import {
   type SkinArt,
 } from "./skins/skin-art";
 /**
- * Original Stormcrest creatures, authored as separately animated layers for the
+ * Original TussleTails creatures, authored as separately animated layers for the
  * articulated rig (see animation/assets.ts for each part's crop bounds and pivot).
  * Coordinates live in a 200x190 canvas; the creature stands centred on x = 100.
  */

@@ -21,7 +21,7 @@ const css = readFileSync(path.join(site, "site.css"), "utf8").replace(
 const body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
 const script = readFileSync(path.join(site, "site.js"), "utf8");
 
-const demo = `<title>Stormcrest Website</title>
+const demo = `<title>TussleTails Website</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

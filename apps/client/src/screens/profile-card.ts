@@ -43,7 +43,7 @@ export function cardSummary(d: ProfileData) {
   ].filter(Boolean);
   return {
     facts,
-    text: `${d.name}${d.title ? `, ${d.title}` : ""}${facts.length ? ` · ${facts.join(" · ")}` : ""} in Stormcrest.`,
+    text: `${d.name}${d.title ? `, ${d.title}` : ""}${facts.length ? ` · ${facts.join(" · ")}` : ""} in TussleTails.`,
   };
 }
 
@@ -93,7 +93,7 @@ export async function drawPlayerCard(
   );
   // Right: who you are and your numbers.
   g.textAlign = "left";
-  posterTag(g, "STORMCREST · PLAYER CARD", 510, 40);
+  posterTag(g, "TUSSLETAILS · PLAYER CARD", 510, 40);
   if (d.title) {
     // In ink on the page: a title's own colour is often pale (made for the
     // old look's navy) and would not read on the element colour.

@@ -4,7 +4,7 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 /**
  * Open beta (owner, 28 Nov 2026; open-beta.ts, docs/open-beta.md): the web
- * build puts a small BETA sticker beside the STORMCREST wordmark on the
+ * build puts a small BETA sticker beside the TUSSLETAILS wordmark on the
  * loading curtain, the title screen and the sign-in screen. Here: it is
  * there, whole on screen, clear of the name's letters (and the kicker
  * above it), and white on the hot red, at the phone sizes and a desktop.

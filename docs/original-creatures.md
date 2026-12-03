@@ -12,11 +12,11 @@
 
 ## Result and scope
 
-Stormcrest now has eight original playable identities and a new elemental emblem, replacing the previous roster artwork, names and playable branding. Selection uses eight compact themed cards, element filtering, larger previews, health/speed/basic statistics and all four skills with descriptions, icons and cooldowns.
+TussleTails now has eight original playable identities and a new elemental emblem, replacing the previous roster artwork, names and playable branding. Selection uses eight compact themed cards, element filtering, larger previews, health/speed/basic statistics and all four skills with descriptions, icons and cooldowns.
 
 This is an implementation in the existing Phaser/Socket.IO application. The first fighter, Voltkit, was built and checked in the animation lab before extending the designs. The four established roles retain their numerical combat values. The four additions use the authoritative server simulation. Accounts, rooms, arena dimensions, collision radius, camera, dash/jump rules, mobile input and PWA installation remain in place.
 
-The written art direction guided the initial articulated pass. The user later supplied the Stormcrest Creature Showcase, which became the reference for rendered selection portraits. Connected tools support bitmap generation, SVG/code-native drawing and asset processing; no modeling/rigged-3D pipeline was available. Original articulated shaded vectors were chosen for visual consistency. **These are not production-quality pre-rendered 3D character animations.**
+The written art direction guided the initial articulated pass. The user later supplied the TussleTails Creature Showcase, which became the reference for rendered selection portraits. Connected tools support bitmap generation, SVG/code-native drawing and asset processing; no modeling/rigged-3D pipeline was available. Original articulated shaded vectors were chosen for visual consistency. **These are not production-quality pre-rendered 3D character animations.**
 
 ## Architecture and modified files
 

@@ -1,6 +1,6 @@
 /**
  * Open beta (owner, 28 Nov 2026): while the game is being finished, the web
- * build marks it BETA beside the STORMCREST wordmark (the loading
+ * build marks it BETA beside the TUSSLETAILS wordmark (the loading
  * curtain, index.html's boot screen, the title and sign-in screens) and in
  * Settings → About. The App Store build does not: Apple's Guideline 2.2
  * keeps beta, demo and trial versions off the store (they belong on

@@ -49,7 +49,7 @@ describe("friendPayload", () => {
   it("says who, never what", () => {
     expect(friendPayload({ id: "p1", name: "Pal" })).toEqual({
       kind: "friend-message",
-      title: "Stormcrest",
+      title: "TussleTails",
       body: "New message from Pal",
       tag: "friend-p1",
       friend: { id: "p1", name: "Pal" },

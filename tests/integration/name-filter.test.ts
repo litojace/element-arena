@@ -105,8 +105,8 @@ const SAMPLES: [string, boolean][] = [
   ["Admin Team", false],
   ["Official", false],
   ["Element Arena", false],
-  ["Stormcrest", false],
-  ["The Storm Crest", false],
+  ["TussleTails", false],
+  ["The Tussle Tails", false],
   ["N4zi", false],
   ["xX_Hitler_Xx", false],
 ];

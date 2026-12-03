@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-/** Stormcrest plays in landscape only on touch devices. */
+/** TussleTails plays in landscape only on touch devices. */
 describe("landscape only", () => {
   const css = readFileSync("apps/client/src/style.css", "utf8");
   const html = readFileSync("apps/client/index.html", "utf8");

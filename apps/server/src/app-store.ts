@@ -10,7 +10,7 @@
  * the game is on the App Store, the lookup finds nothing: no version.
  */
 
-/** Stormcrest's App Store id (App Store Connect, the app's URL). */
+/** TussleTails's App Store id (App Store Connect, the app's URL). */
 export const APP_STORE_ID = "6834571864";
 /** Opens the game's page in the App Store app on an iPhone. */
 export const APP_STORE_URL = `https://apps.apple.com/app/id${APP_STORE_ID}`;

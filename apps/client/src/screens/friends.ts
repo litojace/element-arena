@@ -137,8 +137,8 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
     if (share && navigator.share) {
       try {
         await navigator.share({
-          title: "Add me in Stormcrest",
-          text: `Add me in Stormcrest with friend code ${code}`,
+          title: "Add me in TussleTails",
+          text: `Add me in TussleTails with friend code ${code}`,
         });
         return;
       } catch (error) {

@@ -39,7 +39,7 @@ for (const size of SIZES)
     await page.evaluate(fire, ["app-store", { version: "1.1", url: STORE }]);
     const box = page.locator("dialog[open]");
     await expect(box.locator("h2")).toHaveText("A new version is out");
-    await expect(box).toContainText("Stormcrest 1.1 is on the App Store");
+    await expect(box).toContainText("TussleTails 1.1 is on the App Store");
     await settle(page);
     expect(await layoutProblems(page, { phone: size.phone })).toEqual([]);
     // Update and Later: one size, side by side, a finger tall.

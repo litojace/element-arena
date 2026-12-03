@@ -263,7 +263,7 @@ export function setupPWA(
   });
   window.addEventListener("appinstalled", () => {
     install = undefined;
-    notify("Stormcrest installed. Open it from your home screen.");
+    notify("TussleTails installed. Open it from your home screen.");
   });
   installOffered = () => !!install;
   fullscreenHelpOpener = () => {

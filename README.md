@@ -1,4 +1,4 @@
-# Stormcrest
+# TussleTails
 
 **Real-time creature battles with friends: duel, team up, climb the Spire and take down giant raid bosses together.**
 
@@ -35,7 +35,7 @@ The [player guide](docs/player-guide.md) has the details: rooms and modes, party
 
 ## For developers
 
-Stormcrest is a TypeScript monorepo: a [Phaser](https://phaser.io) client built with Vite (`apps/client`), an Express and Socket.IO game server that runs every match (`apps/server`), the rules both share (`packages/shared`), the website (`apps/site`), and a Supabase database for accounts and progress (`supabase/migrations`).
+TussleTails is a TypeScript monorepo: a [Phaser](https://phaser.io) client built with Vite (`apps/client`), an Express and Socket.IO game server that runs every match (`apps/server`), the rules both share (`packages/shared`), the website (`apps/site`), and a Supabase database for accounts and progress (`supabase/migrations`).
 
 ### Run it locally
 
