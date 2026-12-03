@@ -174,8 +174,8 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     };
     if (host.hasAttribute("data-ui-sheet") !== sheet) glide(gliders(), apply);
     else apply();
-    // Lobby parts that come back into view (a panel gave way to a sheet).
-    fadeIn(before.filter((el) => !covered.includes(el)));
+    // Lobby parts that come back into view (a panel gave way to a sheet)
+    // are simply there, as when a screen closes (below).
     return root;
   };
   const railButton = o.rail
@@ -250,7 +250,12 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
       for (const el of back) uncover(el);
       if (host.hasAttribute("data-ui-sheet"))
         glide(gliders(), () => host.removeAttribute("data-ui-sheet"));
-      fadeIn(back);
+      // The Lobby is simply there under the screen as it leaves (it fades
+      // and slides away over it). The Lobby's parts used to fade in from
+      // nothing as well, so the Today cards and PLAY seemed to arrive again
+      // each time a screen closed; they come in only when the Lobby itself
+      // arrives: at login, back from the Plaza, a match, a raid or the
+      // Spire (owner, 3 Dec 2026; lobby-screen.ts .lobby-arriving).
     }
     railButton?.removeAttribute("aria-current");
     // The screen slides away and fades; it's already out of reach.

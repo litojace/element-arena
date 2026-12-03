@@ -12,10 +12,13 @@ import { lowGraphics } from "../graphics-quality";
 import type { ShopPreviewHandle } from "../shop-preview";
 import { itemPicture } from "../shop-ui";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
-import { price, rarityTag, shardPrice } from "../ui/components";
+import { esc, price, rarityTag, shardPrice } from "../ui/components";
 import { parse, patch } from "../ui/patch";
 import { fitDrop, previewViewBox, SHOP_PREVIEW } from "../shop-preview-layout";
 import {
+  cartArt,
+  cartBill,
+  cartLines,
   dropUnownedTryOns,
   fitItem,
   setNote,
@@ -213,6 +216,10 @@ const FOCUS_KEYS = [
   "data-pet-buy",
   "data-pet-wear",
   "data-pet-hide",
+  "data-fit-cart",
+  "data-fit-cart-back",
+  "data-fit-uncart",
+  "data-fit-buy-all",
 ];
 
 export function openFittingRoom(
@@ -530,6 +537,7 @@ export function openFittingRoom(
   const setMode = (mode: FitMode) => {
     if (mode === view.mode) return;
     view.mode = mode;
+    view.cart = false;
     if (mode !== "wardrobe") return;
     // A Shop skin of another fighter brought that fighter on: your own
     // fighter comes back with your look.
@@ -609,6 +617,101 @@ export function openFittingRoom(
       }
       return set ? `${name}: every piece is yours.` : `${name} is yours.`;
     });
+  };
+  /**
+   * The cart's Buy all: one confirmation for the bill, then each line
+   * bought in turn with the same call as Buy (the server prices and checks
+   * every one; its answers are what shows). One that fails stops the rest,
+   * and the message says what is yours already. "Wear this look" then
+   * saves the stage's outfit, as the Wardrobe's Equip does.
+   */
+  const buyAll = async (button: HTMLElement) => {
+    const d = data();
+    const bill = cartBill(view, d);
+    if (!d.economy || !bill.lines.length || bill.short) return;
+    const name = (id: string) =>
+      fitItem(id)?.name ?? BUNDLE_BY_ID[id]?.name ?? id;
+    const count = bill.lines.length;
+    const answer = askConfirm({
+      kicker: "Confirm purchase",
+      title: `Your cart · ${count} item${count === 1 ? "" : "s"}`,
+      sub: `<span class="ui-note">${bill.lines.map((l) => esc(name(l.id))).join(" · ")}</span>`,
+      // Each in a square of its own (the cart's picture box): the
+      // pictures differ in size and shape, and a grid of them as they are
+      // ran out of the dialog on a phone.
+      art: `<span class="fit-confirm-set is-cart">${bill.lines
+        .map((l) => cartArt(l.id, view, d))
+        .join("")}</span>`,
+      lines: [
+        ["Price", price(bill.total, bill.was)],
+        ["Your coins", bill.unlimited ? "Unlimited" : price(bill.balance)],
+      ],
+      total: ["After", bill.unlimited ? "Unlimited" : price(bill.after)],
+      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> Wear this look now</label>${bill.unlimited ? '<p class="ui-note">Testing: purchases don\'t spend coins.</p>' : ""}`,
+      // "Buy", as one item's: the title says it is the cart, and the
+      // dialog's two buttons keep one width.
+      confirm: "Buy",
+      confirmAfter: price(bill.total),
+    });
+    const box = document.querySelector<HTMLInputElement>(
+      "[data-ui-confirm] [data-fit-wear]",
+    );
+    let wear = !!box?.checked;
+    box?.addEventListener("change", () => (wear = box.checked));
+    if (!(await answer) || closed) return;
+    const ids = bill.lines.map((l) => l.id);
+    await work(button, async () => {
+      const bought: string[] = [];
+      const list = (names: string[]) =>
+        names.length > 1
+          ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
+          : names[0];
+      for (const id of ids) {
+        // Yours meanwhile (another device): nothing to pay.
+        const e = data().economy;
+        if (e && !purchase(id, e)) continue;
+        try {
+          await hooks.buy(id);
+          bought.push(name(id));
+        } catch (error) {
+          const why =
+            error instanceof Error ? error.message : "Try again in a moment.";
+          throw new Error(
+            bought.length
+              ? `${list(bought)} ${bought.length === 1 ? "is" : "are"} yours, but ${name(id)} wasn't bought: ${why}`
+              : why,
+          );
+        }
+      }
+      view.cart = false;
+      const what = bought.length === 1 ? `${bought[0]} is` : "Every item is";
+      if (!wear) return `${what} yours.`;
+      try {
+        await save();
+      } catch (error) {
+        throw new Error(
+          `${what} yours, but the look couldn't be put on: ${error instanceof Error ? error.message : "try Equip in the Wardrobe."}`,
+        );
+      }
+      return `${what} yours, and you're wearing the look.`;
+    });
+  };
+  /** Take a cart line off the stage (and so out of the cart). */
+  const uncart = (id: string) => {
+    const line = cartLines(view, data()).find((l) => l.id === id);
+    if (!line) return;
+    for (const slot of line.slots) {
+      delete view.tryOn[slot];
+      if (slot === "champion") view.stage = undefined;
+    }
+    // What the bar and the stage were about went with it (a frame shown
+    // large on the stage included).
+    const sel = view.selected ? fitItem(view.selected) : undefined;
+    if (view.selected === id || (sel && line.slots.includes(sel.slot)))
+      view.selected = null;
+    view.action = "idle";
+    // The last line gone: back to the catalogue.
+    if (!cartLines(view, data()).length) view.cart = false;
   };
   /** Wear one owned item now (the Shop's Equip). */
   const equip = async (id: string) => {
@@ -792,8 +895,17 @@ export function openFittingRoom(
       scroll = true;
     } else if (d.uiSection) {
       view.section = d.uiSection as ShopSection;
+      view.cart = false;
       scroll = true;
-    } else if (d.uiItem) {
+    } else if (d.fitCart !== undefined) {
+      view.cart = !view.cart;
+      scroll = true;
+    } else if (d.fitCartBack !== undefined) {
+      view.cart = false;
+      scroll = true;
+    } else if (d.fitUncart) uncart(d.fitUncart);
+    else if (d.fitBuyAll !== undefined) return void buyAll(t);
+    else if (d.uiItem) {
       tryOn(d.uiItem);
       if (view.action !== "idle") preview?.replay();
     } else if (d.fitFighter) {
@@ -854,6 +966,7 @@ export function openFittingRoom(
       view.stage = undefined;
       view.frameStars = undefined;
       view.action = "idle";
+      view.cart = false;
       if (view.selected && fitItem(view.selected)?.slot !== "frame")
         view.selected = null;
     } else if (d.fitBuy) return void buy(t, d.fitBuy);
@@ -1068,6 +1181,7 @@ export function openFittingRoom(
         mode !== view.mode || (!!section && section !== view.section);
       setMode(mode);
       if (section) view.section = section;
+      if (section) view.cart = false;
       render(changed);
     },
     refresh: () => render(),

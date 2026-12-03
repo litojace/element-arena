@@ -56,7 +56,7 @@ describe("instagram plan", () => {
       expect((p.caption.match(/#\w+/g) ?? []).length, p.id).toBeLessThanOrEqual(
         5,
       );
-      expect(p.caption, p.id).toContain("#ElementArena");
+      expect(p.caption, p.id).toContain("#TussleTails");
       // Only the game's own name: no other game, company or their tags.
       expect(p.caption, p.id).not.toMatch(/pok[eé]mon|nintendo/i);
       // publish.mjs knows a post is up by its first line: each is unique.

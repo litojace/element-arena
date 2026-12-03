@@ -9,6 +9,9 @@ import type { RaidProgress } from "../../packages/shared/src/raid";
 import { isNewArrival, NEW_DAYS } from "../../apps/client/src/shop-arrivals";
 import {
   SHOP_SECTIONS,
+  cartBill,
+  cartLines,
+  cartShown,
   dropUnownedTryOns,
   fitView,
   fittingRoomMarkup,
@@ -996,5 +999,82 @@ describe("rarity and order in the catalogue", () => {
       /data-ui-item="candy-frame"[\s\S]*?ui-tile-art"><span class="raid-cosmetic-preview portrait-frame/,
     );
     expect(body).toContain('<span class="ui-rarity is-none"></span>');
+  });
+});
+
+// The Shop's cart (owner, 3 Dec 2026): what you try on and can buy with
+// coins, its bill, and Buy all.
+describe("the cart", () => {
+  const candy = SHOP_BUNDLES.find((b) => b.id === "candy-set")!;
+  const lookOf = (id: string) =>
+    ["skin", "aura", "entrance", "victory", "frame"].find((slot) =>
+      id.endsWith(slot === "skin" ? "colours" : slot),
+    )!;
+  it("holds each try-on you don't own, one line a slot, in the stage's order", () => {
+    const view = shop({
+      tryOn: { aura: "galaxy-aura", champion: "voltkit-snowcap" },
+      selected: "galaxy-aura",
+    });
+    const lines = cartLines(view, data());
+    expect(lines.map((l) => l.id)).toEqual(["voltkit-snowcap", "galaxy-aura"]);
+    // Today's deal at its deal price, the old one beside it.
+    expect(lines[0]).toMatchObject({ price: 1200, was: 1500 });
+    const bill = cartBill(view, data());
+    expect(bill.total).toBe(lines[0].price + lines[1].price);
+    expect(bill.after).toBe(2000 - bill.total);
+    expect(bill.short).toBe(Math.max(0, bill.total - 2000));
+    expect(cartShown(view, data())).toBe(true);
+  });
+  it("leaves out what you own, Mythicals (Void Shards) and taken-off slots, and is only the Shop's", () => {
+    const mythic = CHAMPION_SKINS.find(
+      (s) => s.champion === "voltkit" && s.rarity === "mythical",
+    )!;
+    const view = shop({
+      tryOn: { champion: mythic.id, aura: "galaxy-aura", frame: null },
+    });
+    expect(cartLines(view, data()).map((l) => l.id)).toEqual(["galaxy-aura"]);
+    expect(cartLines(view, data(economy({ owned: ["galaxy-aura"] })))).toEqual(
+      [],
+    );
+    expect(cartLines({ ...view, mode: "wardrobe" }, data())).toEqual([]);
+  });
+  it("no cart button for one item the bar's Buy already sells", () => {
+    const view = shop({
+      tryOn: { aura: "galaxy-aura" },
+      selected: "galaxy-aura",
+    });
+    expect(cartShown(view, data())).toBe(false);
+    // The bar about something else: the cart shows.
+    expect(cartShown({ ...view, selected: null }, data())).toBe(true);
+  });
+  it("a Look set's unowned pieces all on the stage are one line at the set's price", () => {
+    const tryOn = Object.fromEntries(candy.items.map((i) => [lookOf(i), i]));
+    const lines = cartLines(shop({ tryOn }), data(economy({ balance: 99999 })));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      id: "candy-set",
+      price: purchase("candy-set", economy())!.price,
+    });
+    expect(lines[0].slots.sort()).toEqual(Object.keys(tryOn).sort());
+    // One piece off the stage: the rest are sold piece by piece.
+    const less = { ...tryOn };
+    delete less[lookOf(candy.items[0])];
+    const pieces = cartLines(shop({ tryOn: less }), data());
+    expect(pieces.map((l) => l.id).sort()).toEqual(candy.items.slice(1).sort());
+  });
+  it("the bill says how many coins are missing", () => {
+    const view = shop({
+      tryOn: { champion: "voltkit-snowcap", aura: "galaxy-aura" },
+    });
+    const bill = cartBill(view, data(economy({ balance: 100 })));
+    expect(bill.short).toBe(bill.total - 100);
+    const html = fittingRoomParts(
+      { ...view, cart: true },
+      data(economy({ balance: 100 })),
+    );
+    expect(html.foot).toMatch(/<button[^>]* disabled[^>]*data-fit-buy-all/);
+    expect(html.foot).toContain("data-fit-missions");
+    expect(html.body).toContain('data-fit-uncart="galaxy-aura"');
+    expect(html.body).toContain('data-fit-uncart="voltkit-snowcap"');
   });
 });

@@ -35,7 +35,7 @@ p { margin: 0; font: 600 27px/1.3 R; color: #b8b8c0; max-width: 440px; }
 .play { align-self: flex-start; margin-top: 10px; background: #ffd84a; color: #0d0d0f; font: 30px/1 A; text-transform: uppercase; letter-spacing: .05em; padding: 15px 24px 13px; box-shadow: 7px 7px 0 #ff2e4d; }
 </style>
 <img class="art" src="${url("img/hero-dusk-2048.webp")}"><div class="slab"></div><div class="dots"></div><div class="stripe"></div>
-<div class="tx"><div class="logo"><img src="${url("icon-192.png")}">Element Arena</div>
+<div class="tx"><div class="logo"><img src="${url("icon-192.png")}">TussleTails</div>
 <h1>Real-time <span>creature</span> battles</h1><p>18 creatures, 9 elements. Duels, teams and raid bosses.</p>
 <div class="play">Play free in your browser</div></div>`;
 

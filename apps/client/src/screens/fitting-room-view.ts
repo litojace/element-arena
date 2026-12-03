@@ -161,6 +161,8 @@ export interface FitView extends PetsView {
   sort: "rarity" | "price";
   rarity: Rarity | "all";
   collection: Collection;
+  /** The Shop shows the cart in place of its catalogue. */
+  cart?: boolean;
 }
 export interface FitData {
   /** null: not loaded (yet), or the Shop isn't available. */
@@ -515,6 +517,112 @@ export function purchase(id: string, e: Economy) {
 /** Coins the unfinished missions still pay today. */
 export const missionCoinsLeft = (e: Economy) =>
   e.missions.filter((m) => !m.done).reduce((s, m) => s + m.coins, 0);
+
+/* ---------------------------------------------------------------- cart */
+
+/**
+ * The cart (owner, 3 Dec 2026: "a cart for what the player tries on, so
+ * the bill is easy to add up"): everything on the stage that you don't own
+ * and can buy with coins, one line per slot. It is read from the try-ons
+ * (view.tryOn), so trying something on puts it in, taking it off (or Your
+ * look) takes it out, and nothing is kept apart from the stage. A Mythical
+ * (Void Shards), a boss reward and anything you own are on the stage but
+ * not in the cart.
+ *
+ * A Look set whose unowned pieces (two or more) are all on the stage is one
+ * line at the set's price, 20% off, when that is cheaper than the pieces
+ * (today's deal can make a piece cheaper alone). A skin set is a line only
+ * while it is the set you picked, its fighter's skin still on.
+ */
+export interface CartLine {
+  /** An item, or a set. */
+  id: string;
+  /** The stage slots it dresses (a set: several). */
+  slots: FitSlot[];
+  price: number;
+  /** Before today's or the set's discount. */
+  was?: number;
+}
+/** A try-on the cart can sell for coins: its price, else null. */
+function coinPrice(id: string, d: FitData) {
+  const e = d.economy;
+  if (!e || !knownItem(id) || owns(id, d)) return null;
+  const p = purchase(id, e);
+  return p && !p.shards && !p.locked ? p : null;
+}
+export function cartLines(view: FitView, d: FitData): CartLine[] {
+  const e = d.economy;
+  if (!e || view.mode !== "shop") return [];
+  const lines: CartLine[] = [];
+  const taken = new Set<FitSlot>();
+  const on = (slot: FitSlot, id: string) => view.tryOn[slot] === id;
+  // Sets first: the slots they dress aren't sold again piece by piece.
+  for (const set of ALL_BUNDLES) {
+    const p = purchase(set.id, e);
+    if (!p || p.locked || p.shards) continue;
+    let slots: FitSlot[];
+    if (isSkinBundle(set.id)) {
+      const skin = setPreview(set.id, view.champion)[0];
+      if (view.selected !== set.id || !skin || !on("champion", skin)) continue;
+      slots = ["champion"];
+    } else {
+      const left = set.items.filter((i) => !e.owned.includes(i));
+      if (left.length < 2) continue;
+      const pieces = left.map((i) => fitItem(i));
+      if (pieces.some((it) => !it || !on(it.slot, it.id))) continue;
+      const alone = pieces.reduce(
+        (sum, it) => sum + (coinPrice(it!.id, d)?.price ?? Infinity),
+        0,
+      );
+      if (p.price >= alone) continue;
+      slots = pieces.map((it) => it!.slot);
+    }
+    if (slots.some((slot) => taken.has(slot))) continue;
+    slots.forEach((slot) => taken.add(slot));
+    lines.push({ id: set.id, slots, price: p.price, was: p.was });
+  }
+  for (const [slot] of FIT_SLOTS) {
+    const id = view.tryOn[slot];
+    if (!id || taken.has(slot)) continue;
+    const p = coinPrice(id, d);
+    if (p) lines.push({ id, slots: [slot], price: p.price, was: p.was });
+  }
+  // In the order of the stage's slots (Skin, Colors, Aura...).
+  const order = FIT_SLOTS.map(([slot]) => slot);
+  return lines.sort(
+    (a, b) => order.indexOf(a.slots[0]) - order.indexOf(b.slots[0]),
+  );
+}
+/** The cart's bill: its total, your coins and what you'd have after. */
+export function cartBill(view: FitView, d: FitData) {
+  const lines = cartLines(view, d);
+  const e = d.economy;
+  const total = lines.reduce((sum, l) => sum + l.price, 0);
+  const was = lines.reduce((sum, l) => sum + (l.was ?? l.price), 0);
+  const unlimited = !!e?.unlimitedCoins;
+  const balance = e?.balance ?? 0;
+  return {
+    lines,
+    total,
+    /** The total before discounts, when any line has one. */
+    was: was > total ? was : undefined,
+    balance,
+    unlimited,
+    after: unlimited ? balance : balance - total,
+    /** Coins still needed (0 when you can pay). */
+    short: unlimited ? 0 : Math.max(0, total - balance),
+  };
+}
+/**
+ * The bar's cart button: while the cart holds something other than the
+ * one item the bar already sells (one Buy for one item is enough).
+ */
+export function cartShown(view: FitView, d: FitData) {
+  const lines = cartLines(view, d);
+  return (
+    lines.length > 1 || (lines.length === 1 && lines[0].id !== view.selected)
+  );
+}
 
 /* ---------------------------------------------------------------- art */
 
@@ -1455,7 +1563,118 @@ const footText = (title: string, note: string, top = "") =>
 const status =
   '<p class="fit-status ui-note" role="status" aria-live="polite"></p>';
 
+/** The bar's cart button: its count, and its total where there is room. */
+function cartButton(view: FitView, d: FitData) {
+  const bill = cartBill(view, d);
+  const count = bill.lines.length;
+  return `<button type="button" class="ui-btn fit-cart-btn" data-fit-cart aria-pressed="${!!view.cart}" aria-label="${esc(`Cart: ${count} item${count === 1 ? "" : "s"}, ${n(bill.total)} coins`)}" title="Your cart"><i class="fit-cart-icon">${menuIcon("cart")}<b class="fit-cart-count">${count}</b></i><span class="fit-cart-sum">${price(bill.total)}</span></button>`;
+}
+/** The Shop's bar, with the cart's button before its own when it has one. */
 function shopFoot(view: FitView, d: FitData) {
+  const bar = itemFoot(view, d);
+  if (!cartShown(view, d)) return bar;
+  const cart = cartButton(view, d);
+  // (An idle bar folds away on phones: with a cart it is not idle.)
+  const shown = bar
+    .replace(" data-idle", "")
+    .replace(
+      '<footer class="ui-panel-foot"',
+      '<footer class="ui-panel-foot" data-cart',
+    );
+  // Beside the bar's buttons, not one of them: an icon, it keeps its own
+  // size where they share the widest label's.
+  return shown.includes('<div class="ui-actions">')
+    ? shown.replace(
+        '<div class="ui-actions">',
+        `${cart}<div class="ui-actions">`,
+      )
+    : shown.replace(/<\/footer>$/, `${cart}</footer>`);
+}
+/** A cart line's picture in its square: a set shows its piece on the stage. */
+export function cartArt(id: string, view: FitView, d: FitData) {
+  const shown = BUNDLE_BY_ID[id] ? setPreview(id, view.champion)[0] : id;
+  return `<span class="fit-cart-art">${pictureOf(shown, view, d, `fit-cart-${id}`)}</span>`;
+}
+/** One line of the cart: the item (or set), its price, and Take off. */
+function cartRow(line: CartLine, view: FitView, d: FitData) {
+  const set = BUNDLE_BY_ID[line.id];
+  const item = fitItem(line.id);
+  const name = nameOf(line.id);
+  const sub = set
+    ? `${set.items.filter((i) => !d.economy!.owned.includes(i)).length} ${isSkinBundle(line.id) ? "skins" : "pieces"} · ${Math.round(set.discount * 100)}% off`
+    : item?.slot === "champion"
+      ? item.source
+      : `${SLOT_NAME[item!.slot]} · for every fighter`;
+  const rarity = set ? "" : rarityTag(rarityOf(line.id, starsOf(line.id, d)));
+  const tier = set ? "set" : rarityOf(line.id, starsOf(line.id, d));
+  return `<li class="fit-cart-row" data-fit-cart-line="${esc(line.id)}" data-rarity="${tier}">${cartArt(line.id, view, d)}<span class="fit-cart-text">${rarity}<b class="fit-cart-name">${esc(name)}</b><small class="ui-note">${esc(sub)}</small></span><span class="fit-cart-price">${price(line.price, line.was)}</span>${iconButton("cancel", `Take ${name} off`, { class: "fit-cart-remove", "data-fit-uncart": line.id })}</li>`;
+}
+/**
+ * The cart, in the catalogue's place: the stage beside it still shows the
+ * whole outfit. What is on the stage but can't be bought here is named
+ * under the lines, so nothing tried on goes missing from the bill unsaid.
+ */
+function cartBody(view: FitView, d: FitData) {
+  const bill = cartBill(view, d);
+  const count = bill.lines.length;
+  const inCart = new Set(bill.lines.flatMap((l) => l.slots));
+  const elsewhere = FIT_SLOTS.map(([slot]) => view.tryOn[slot])
+    .filter(
+      (id, i): id is string =>
+        !!id && knownItem(id) && !owns(id, d) && !inCart.has(FIT_SLOTS[i][0]),
+    )
+    .map((id) =>
+      isMythic(id)
+        ? `${nameOf(id)}: Void Shards, in the Mythic Hall`
+        : `${nameOf(id)}: not sold for coins`,
+    );
+  const head = `<div class="fit-cart-head">${button("Keep shopping", { size: "s", icon: "back", attrs: { "data-fit-cart-back": true } })}<b class="ui-h fit-cart-title">Your cart · ${count} item${count === 1 ? "" : "s"}</b></div>`;
+  const list = count
+    ? `<ul class="fit-cart-list" aria-label="Your cart">${bill.lines.map((l) => cartRow(l, view, d)).join("")}</ul>`
+    : emptyState(
+        "Your cart is empty",
+        "Tap items to try them on: each one you don't own goes in the cart.",
+      );
+  const note = elsewhere.length
+    ? `<p class="ui-note fit-cart-note">Also tried on, not in the cart: ${esc(elsewhere.join(" · "))}.</p>`
+    : `<p class="ui-note fit-cart-note">Try-ons are free. Take one off here and it leaves your fighter too.</p>`;
+  return `<div class="fit-cart">${head}${list}${note}</div>`;
+}
+/** The cart's bar: the outfit's fighter, the bill, and Buy all. */
+function cartFoot(view: FitView, d: FitData) {
+  const bill = cartBill(view, d);
+  const count = bill.lines.length;
+  const outfit = stageOutfit(view, d);
+  const art = `<span class="fit-foot-art">${fighterAvatar(view.champion, "fit-foot-fighter", outfit.skin)}</span>`;
+  const top = `<small class="fit-foot-count">Your cart</small>`;
+  const note = bill.unlimited
+    ? "Testing: purchases don't spend coins"
+    : bill.short
+      ? `You need ${n(bill.short)} more coins`
+      : `You have ${n(bill.balance)} · ${n(bill.after)} after`;
+  const buy = button("Buy all", {
+    kind: "primary",
+    after: price(bill.total),
+    disabled: !count || bill.short > 0,
+    attrs: {
+      "data-fit-buy-all": true,
+      title: bill.short ? `You need ${n(bill.short)} more coins` : undefined,
+    },
+  });
+  return actionBar(
+    `${art}${footText(`${count} item${count === 1 ? "" : "s"}`, note, top)}${status}`,
+    bill.short
+      ? actions(
+          button("Earn coins", {
+            icon: "missions",
+            attrs: { "data-fit-missions": true },
+          }),
+          buy,
+        )
+      : actions(buy),
+  );
+}
+function itemFoot(view: FitView, d: FitData) {
   const e = d.economy;
   const id = view.selected;
   if (!e || !id)
@@ -1486,7 +1705,7 @@ function shopFoot(view: FitView, d: FitData) {
     );
   }
   const item = fitItem(id);
-  if (!item) return shopFoot({ ...view, selected: null }, d);
+  if (!item) return itemFoot({ ...view, selected: null }, d);
   const art = footArt(id, view, d);
   const top = rarityTag(rarityOf(id, starsOf(id, d)));
   if (owns(id, d)) {
@@ -1640,6 +1859,7 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       ),
     };
   }
+  const cart = !!e && view.mode === "shop" && !!view.cart;
   let body: string;
   if (!e)
     body = d.loading
@@ -1655,6 +1875,7 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
           }),
         );
   else if (view.mode === "wardrobe") body = wardrobeBody(view, d);
+  else if (view.cart) body = cartBody(view, d);
   else
     body = {
       today: todayBody,
@@ -1671,12 +1892,16 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       ? `<p class="fit-warning" role="alert">${esc(d.problem)}</p>`
       : "";
   return {
-    stage: stageMarkup(view, d),
+    // The cart's stage is the whole outfit on the fighter, even when the
+    // last thing picked was a frame (shown large on its own otherwise).
+    stage: stageMarkup(cart ? { ...view, selected: null } : view, d),
     head: headMarkup(view, d),
-    body: `<div class="ui-panel-body fit-body" data-fit-region="body"${attrs({ "data-mode": view.mode, "data-section": view.mode === "shop" ? view.section : view.slot })}>${warn}${body}</div>`,
-    foot: (view.mode === "shop"
-      ? shopFoot(view, d)
-      : wardrobeFoot(view, d)
+    body: `<div class="ui-panel-body fit-body" data-fit-region="body"${attrs({ "data-mode": view.mode, "data-section": view.mode === "shop" ? (cart ? "cart" : view.section) : view.slot })}>${warn}${body}</div>`,
+    foot: (view.mode === "wardrobe"
+      ? wardrobeFoot(view, d)
+      : cart
+        ? cartFoot(view, d)
+        : shopFoot(view, d)
     ).replace(
       '<footer class="ui-panel-foot"',
       '<footer class="ui-panel-foot" data-fit-region="foot"',

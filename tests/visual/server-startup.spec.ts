@@ -447,7 +447,7 @@ test("unavailable fonts still allow connection and entry", async ({ page }) => {
   await expect(
     page
       .locator("#server-startup")
-      .getByRole("heading", { name: "Element Arena", exact: true }),
+      .getByRole("heading", { name: "TussleTails", exact: true }),
   ).toBeVisible();
   await expect(
     page.getByRole("progressbar", { name: "Game server connection" }),
