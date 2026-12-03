@@ -116,7 +116,7 @@ def logo(img, x, y, size=58, text_size=44):
     """The game's name in its skewed ink block, the icon in a white frame."""
     fnt = anton(text_size)
     d = ImageDraw.Draw(img, "RGBA")
-    l, t, r, b = d.textbbox((0, 0), "ELEMENT ARENA", font=fnt)
+    l, t, r, b = d.textbbox((0, 0), "TUSSLETAILS", font=fnt)
     w, h = size + 16 + (r - l) + 40, size + 20
     off = h * SKEW
     poly = lambda dx: [(x + off + dx, y + dx), (x + off + w + dx, y + dx), (x + w + dx, y + h + dx), (x + dx, y + h + dx)]
@@ -126,7 +126,10 @@ def logo(img, x, y, size=58, text_size=44):
     ix, iy = int(x + off / 2 + 14), y + 10
     d.rectangle((ix - 3, iy - 3, ix + size + 2, iy + size + 2), fill=WHITE)
     img.paste(icon, (ix, iy))
-    d.text((ix + size + 16 - l, y + (h - (b - t)) / 2 - t), "ELEMENT ARENA", font=fnt, fill=WHITE)
+    # TUSSLE in white, TAILS in the game title's gold (themes/poster/onboarding.css).
+    tx, ty = ix + size + 16 - l, y + (h - (b - t)) / 2 - t
+    d.text((tx, ty), "TUSSLE", font=fnt, fill=WHITE)
+    d.text((tx + d.textlength("TUSSLE", font=fnt), ty), "TAILS", font=fnt, fill=(255, 214, 91))
 
 
 def card(skin) -> Image.Image:
