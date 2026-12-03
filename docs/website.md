@@ -556,7 +556,18 @@ The iPhone app is in beta on TestFlight (public link, 100 testers):
   `data-not-ios`): "Get the iPhone beta" (to /iphone/) in place of Meet the
   champions. Other devices see the page as before.
 - **Mobile:** "Now in beta on iPhone", Join the iPhone beta (to /iphone/),
-  and the App Store tile as "Beta on TestFlight".
+  and the App Store tile as "Beta on TestFlight", with the game's own app
+  icon. The phone beside it shows the duel, then a raid, the Plaza and a
+  2v2 in turn (four seconds each, opacity only, still when motion is
+  paused; `make-images.py` copies them from `docs/readme`, so retaking the
+  README pictures and running it again keeps them current).
+- **Apple's rules** (developer.apple.com/app-store/marketing/guidelines,
+  read 3 Dec 2026): no Apple logo anywhere (site, Instagram, game), no
+  App Store badge until the app is live on the App Store (the badge is
+  licensed only for apps available there; there is no TestFlight badge),
+  and "Element Arena for iPhone", not "the Element Arena iPhone app". Our
+  phone is a plain one of our own, with no iPhone details; Apple's own
+  device frames may only be used unchanged (not tilted or cropped).
 - When the beta fills or ends, change the three places above and the
   Support answer.
 

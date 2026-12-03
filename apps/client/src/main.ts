@@ -81,7 +81,11 @@ import {
   canDash,
   type CastAction,
 } from "./cast-prediction";
-import { memoryShortInBattle, rendererDensity } from "./render-budget";
+import {
+  isIOSDevice,
+  memoryShortInBattle,
+  rendererDensity,
+} from "./render-budget";
 import {
   groundHeight,
   WORLD_ART,
@@ -243,6 +247,7 @@ import {
   showFullscreenHelp,
 } from "./pwa";
 import { AppOutdated } from "./app-outdated";
+import { IPHONE_BETA, IphoneBeta } from "./iphone-beta";
 import {
   INSTAGRAM_URL,
   PRIVACY_URL,
@@ -710,6 +715,32 @@ const appOutdated = new AppOutdated({
       close();
     };
     $("app-update-later").onclick = close;
+  },
+});
+// The iPhone beta on TestFlight, offered once in Safari on an iPhone or
+// iPad, in the Lobby or the Plaza (iphone-beta.ts).
+const iphoneBeta = new IphoneBeta({
+  ios: () => isIOSDevice(),
+  native: isNativeApp,
+  level: () => levelNow(),
+  automated: () => navigator.webdriver === true,
+  canShow: () =>
+    document.body.classList.contains("hub-active") &&
+    !$<HTMLDialogElement>("dialog").open &&
+    !document.querySelector(".ui-panel-host:not([data-ui-parked])"),
+  show: (markup, answer) => {
+    dialog(markup);
+    answer();
+    const close = () => {
+      $<HTMLDialogElement>("dialog").close();
+      menuOpen = false;
+    };
+    // The website's short link counts the visit and opens TestFlight.
+    $("iphone-beta-join").onclick = () => {
+      window.open(IPHONE_BETA.url, "_blank", "noopener");
+      close();
+    };
+    $("iphone-beta-later").onclick = close;
   },
 });
 let accountsUI: AccountUI;
@@ -1658,9 +1689,10 @@ document.addEventListener("visibilitychange", stopControls);
 const pwa = setupPWA(() => state?.phase, dialog, toast);
 socket.on("game-content", (data: unknown) => appOutdated.heard(data));
 socket.on("app-store", (data: unknown) => appOutdated.heardStore(data));
-$<HTMLDialogElement>("dialog").addEventListener("close", () =>
-  appOutdated.sync(),
-);
+$<HTMLDialogElement>("dialog").addEventListener("close", () => {
+  appOutdated.sync();
+  iphoneBeta.sync();
+});
 wireRotateGate();
 watchRotation();
 watchNotchInsets();
@@ -3412,6 +3444,7 @@ function syncHubScenes(hub: boolean) {
   document.body.classList.toggle("hub-active", hub);
   if (!hub) return;
   appOutdated.sync();
+  iphoneBeta.sync();
   const markup = sceneSwitchMarkup(hubScene, levelNow());
   if (nav.innerHTML !== markup) nav.innerHTML = markup;
   // Centred, or between the player card and the pills on narrow phones.
@@ -10880,6 +10913,8 @@ accountsUI = new AccountUI({
   onChange: () => {
     loadMastery();
     rosterScreen?.refresh();
+    // The account's level arrived: the iPhone beta may be due (from level 2).
+    iphoneBeta.sync();
     // Re-render only when something the menu shows actually changed.
     const shown = JSON.stringify([
       accountsUI?.account ?? null,
