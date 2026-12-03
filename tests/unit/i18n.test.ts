@@ -1,0 +1,145 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The game's languages (apps/client/src/i18n, docs/localization.md): every
+// language has every line, with the same {params}; lines are plain text,
+// safe in HTML; none is rude; the picker and <html lang> follow the choice.
+
+const store = new Map<string, string>();
+const root = { lang: "" };
+let search = "";
+let events: string[] = [];
+beforeEach(() => {
+  store.clear();
+  root.lang = "";
+  search = "";
+  events = [];
+  vi.resetModules();
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  });
+  vi.stubGlobal("document", {
+    documentElement: root,
+    dispatchEvent: (e: Event) => void events.push(e.type),
+  });
+  vi.stubGlobal("location", {
+    get search() {
+      return search;
+    },
+  });
+  vi.stubGlobal("navigator", { languages: ["ko-KR"], language: "ko-KR" });
+});
+const load = () => import("../../apps/client/src/i18n");
+
+const params = (line: string) =>
+  [...line.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+describe("the language files", () => {
+  it("have every English line, and only those, with the same {params}", async () => {
+    const { MESSAGES } = await load();
+    const en = MESSAGES.en;
+    for (const [id, lines] of Object.entries(MESSAGES)) {
+      expect(Object.keys(lines).sort(), id).toEqual(Object.keys(en).sort());
+      for (const [key, line] of Object.entries(lines)) {
+        expect(line.trim(), `${id} ${key} is empty`).not.toBe("");
+        expect(params(line), `${id} ${key}'s {params}`).toEqual(
+          params(en[key as keyof typeof en]),
+        );
+      }
+    }
+  });
+
+  it("are plain text, safe to put in HTML as they are", async () => {
+    const { MESSAGES } = await load();
+    for (const [id, lines] of Object.entries(MESSAGES))
+      for (const [key, line] of Object.entries(lines))
+        // No tag, no quote that could end an attribute, no character
+        // reference ("& " alone is fine in HTML).
+        expect(line, `${id} ${key}`).not.toMatch(/[<>"]|&[#A-Za-z]/);
+  });
+
+  it("are never rude", async () => {
+    // Cute and funny, never a swear word (owner, 3 Dec 2026). Latin
+    // scripts match whole words ("computadora" is fine); the others match
+    // the word itself (Chinese 操作, "controls", is fine: only its oaths).
+    const words: Record<string, RegExp> = {
+      en: /\b(fuck\w*|shit\w*|bitch\w*|damn\w*|ass|asshole|crap|wtf|stfu)\b/i,
+      vi: /(^|[^\p{L}])(đéo|địt|đụ|đm|đmm|vcl|vkl|vl|cặc|lồn|buồi|chó má|mẹ mày)(?![\p{L}])/iu,
+      es: /\b(mierda|puta\w*|put[oa]|pendej\w*|cabr[oó]n\w*|ching\w*|verga|joder|jodid\w*|coño|culero|carajo|mamada)\b/i,
+      "zh-Hans": /(卧槽|我操|操你|妈的|他妈|傻逼|煞笔|牛逼|屌|靠北|滚蛋)/,
+      ja: /(クソ|くそ|糞|死ね|ファック|ぶっ殺|殺すぞ|うざ)/,
+      ko: /(씨발|시발|ㅅㅂ|ㅆㅂ|개새끼|병신|ㅂㅅ|존나|ㅈㄴ|좆|닥쳐|꺼져)/,
+    };
+    const { MESSAGES } = await load();
+    for (const [id, lines] of Object.entries(MESSAGES))
+      for (const [key, line] of Object.entries(lines))
+        expect(line, `${id} ${key}`).not.toMatch(words[id]);
+  });
+});
+
+describe("choosing a language", () => {
+  it("is English, with no picker, until a device asks for one", async () => {
+    const m = await load();
+    expect(m.locale()).toBe("en");
+    expect(m.languagePickerOffered()).toBe(false);
+    expect(root.lang).toBe("en");
+    expect(m.t("settings.title")).toBe("Settings");
+  });
+
+  it("?lang= picks the language, keeps it and offers the picker", async () => {
+    search = "?lang=vi";
+    const m = await load();
+    expect(m.locale()).toBe("vi");
+    expect(root.lang).toBe("vi");
+    expect(store.get("ea-locale")).toBe("vi");
+    expect(m.languagePickerOffered()).toBe(true);
+    expect(m.t("settings.title")).toBe("Cài đặt");
+    // The next visit, without it.
+    search = "";
+    vi.resetModules();
+    expect((await load()).locale()).toBe("vi");
+  });
+
+  it("ignores a language it doesn't have", async () => {
+    search = "?lang=fr";
+    const m = await load();
+    expect(m.locale()).toBe("en");
+    expect(m.languagePickerOffered()).toBe(false);
+  });
+
+  it("switches now, keeps it and tells open screens", async () => {
+    search = "?lang=en";
+    const m = await load();
+    m.setLocale("ja");
+    expect(m.locale()).toBe("ja");
+    expect(root.lang).toBe("ja");
+    expect(store.get("ea-locale")).toBe("ja");
+    expect(events).toEqual(["ea-locale-change"]);
+    expect(m.t("settings.title")).toBe("設定");
+  });
+
+  it("fills {params}", async () => {
+    search = "?lang=es";
+    const m = await load();
+    expect(m.t("skills.slot", { n: 2, seconds: 8 })).toBe(
+      "Habilidad 2 · 8 s de enfriamiento",
+    );
+    m.setLocale("ko");
+    expect(m.t("skills.title", { name: "Pyranda" })).toBe("Pyranda의 스킬");
+  });
+
+  it("matches the device's language to the closest one it has", async () => {
+    const { deviceLocale } = await load();
+    expect(deviceLocale(["vi-VN"])).toBe("vi");
+    expect(deviceLocale(["es-MX", "en-US"])).toBe("es");
+    expect(deviceLocale(["zh-CN"])).toBe("zh-Hans");
+    expect(deviceLocale(["zh-Hans-US"])).toBe("zh-Hans");
+    // Traditional Chinese readers aren't handed Simplified.
+    expect(deviceLocale(["zh-TW", "ja-JP"])).toBe("ja");
+    expect(deviceLocale(["zh-Hant-HK"])).toBe("en");
+    expect(deviceLocale(["fr-FR", "ko-KR"])).toBe("ko");
+    expect(deviceLocale(["de-DE"])).toBe("en");
+    expect(deviceLocale([])).toBe("en");
+  });
+});

@@ -100,6 +100,16 @@ look at each one as above, and say in the PR which you retook
 ([docs/development.md](docs/development.md), "README pictures"). A change
 nobody sees in those pictures or words needs no README change.
 
+**Six languages** (owner, 3 Dec): English, Vietnamese, Spanish, Simplified
+Chinese, Japanese and Korean, each cute, funny and Gen Z, never rude
+([docs/localization.md](docs/localization.md): the voice, the glossary and
+which screens are done). On a translated screen (Settings so far) every word
+goes through `t()` from `apps/client/src/i18n`, with the line in all six
+files of `i18n/messages/` in the same change; look at the longest
+languages (Spanish, Vietnamese) at 667×375 too. Players get the picker only
+once the main screens are translated (`LANGUAGES_FOR_EVERYONE`); until then
+open the game with `?lang=vi` (es, zh-Hans, ja, ko) to see it.
+
 **Text fields a button opens** (a form, a code box, a name to change):
 focus them with `focusForTyping(field)` from `apps/client/src/screen-pin.ts`,
 never `field.focus({ preventScroll: true })` and never `select()` straight

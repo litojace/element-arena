@@ -6,6 +6,7 @@
  * The card starts hidden and appears once the app says it can change icons,
  * with the icon in use ticked.
  */
+import { t } from "./i18n";
 import { menuIcon } from "./menu-icons";
 import { appIconState, setAppIcon } from "./native";
 
@@ -35,7 +36,7 @@ export const appIconThumbnail = (set: string | null) =>
 export function appIconCardHTML(current: string | null = null) {
   const choice = ({ set, label }: AppIconChoice) =>
     `<button type="button" role="radio" data-app-icon="${set ?? ""}" aria-checked="${set === current}" aria-label="${label}"><img src="${appIconThumbnail(set)}" alt="" width="56" height="56"><span>${label}</span></button>`;
-  return `<section class="prefs-card prefs-app-icon" id="prefs-app-icon-card" aria-labelledby="prefs-app-icon" hidden><h3 id="prefs-app-icon">${menuIcon("home")}App icon</h3><div class="prefs-app-icons" role="radiogroup" aria-labelledby="prefs-app-icon">${APP_ICONS.map(choice).join("")}</div></section>`;
+  return `<section class="prefs-card prefs-app-icon" id="prefs-app-icon-card" aria-labelledby="prefs-app-icon" hidden><h3 id="prefs-app-icon">${menuIcon("home")}${t("settings.appIcon")}</h3><div class="prefs-app-icons" role="radiogroup" aria-labelledby="prefs-app-icon">${APP_ICONS.map(choice).join("")}</div></section>`;
 }
 
 function tick(card: HTMLElement, current: string | null) {

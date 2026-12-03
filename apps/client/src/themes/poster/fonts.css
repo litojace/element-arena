@@ -51,3 +51,70 @@
     U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
     U+2215, U+FEFF, U+FFFD;
 }
+
+/* Chinese, Japanese and Korean (i18n/index.ts sets <html lang>): Anton and
+   Archivo have no CJK letters, so the phone's own fonts draw them, the
+   language's own (lang picks Japanese or Chinese forms of a shared
+   character). Latin letters and numbers keep Poster's faces. Headings ask
+   Anton's one weight (400); "Poster CJK" is a heavy cut of the system
+   font under that weight, so a CJK title is as bold as an Anton one, not
+   thin beside it. An element with its own lang (Settings → Language
+   lists each language in its own words) gets its language's fonts too.
+   local() only: nothing is downloaded, and where none is
+   installed the next family in the stack draws it. */
+@font-face {
+  font-family: "Poster CJK SC";
+  font-weight: 400;
+  src:
+    local("PingFangSC-Semibold"), local("PingFang SC Semibold"),
+    local("NotoSansCJKsc-Black"), local("Noto Sans CJK SC Black"),
+    local("NotoSansCJKsc-Bold"), local("Noto Sans CJK SC Bold"),
+    local("NotoSansSC-Black"), local("MicrosoftYaHei-Bold"),
+    local("Microsoft YaHei Bold");
+}
+@font-face {
+  font-family: "Poster CJK JP";
+  font-weight: 400;
+  src:
+    local("HiraginoSans-W7"), local("Hiragino Sans W7"),
+    local("NotoSansCJKjp-Black"), local("Noto Sans CJK JP Black"),
+    local("NotoSansCJKjp-Bold"), local("Noto Sans CJK JP Bold"),
+    local("NotoSansJP-Black"), local("YuGothic-Bold"), local("Yu Gothic Bold");
+}
+@font-face {
+  font-family: "Poster CJK KR";
+  font-weight: 400;
+  src:
+    local("AppleSDGothicNeo-Heavy"), local("Apple SD Gothic Neo Heavy"),
+    local("NotoSansCJKkr-Black"), local("Noto Sans CJK KR Black"),
+    local("NotoSansCJKkr-Bold"), local("Noto Sans CJK KR Bold"),
+    local("NotoSansKR-Black"), local("MalgunGothicBold"),
+    local("Malgun Gothic Bold");
+}
+:root[data-ui="poster"]:lang(zh),
+:root[data-ui="poster"] [lang]:lang(zh) {
+  --font-display:
+    "Anton", "Poster CJK SC", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC",
+    "Microsoft YaHei", sans-serif;
+  --font-body:
+    "Archivo", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC",
+    "Microsoft YaHei", system-ui, sans-serif;
+}
+:root[data-ui="poster"]:lang(ja),
+:root[data-ui="poster"] [lang]:lang(ja) {
+  --font-display:
+    "Anton", "Poster CJK JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", sans-serif;
+  --font-body:
+    "Archivo", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP",
+    "Noto Sans JP", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+}
+:root[data-ui="poster"]:lang(ko),
+:root[data-ui="poster"] [lang]:lang(ko) {
+  --font-display:
+    "Anton", "Poster CJK KR", "Apple SD Gothic Neo", "Noto Sans CJK KR",
+    "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --font-body:
+    "Archivo", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR",
+    "Malgun Gothic", system-ui, sans-serif;
+}

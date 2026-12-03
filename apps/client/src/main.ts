@@ -272,6 +272,14 @@ import {
 import { watchGlint } from "./glint";
 import { PROFILE_COPY_KEY } from "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
+import {
+  LOCALES,
+  languagePickerOffered,
+  locale,
+  setLocale,
+  t,
+  type Locale,
+} from "./i18n";
 import { abilityIcon } from "./ability-icons";
 import { TouchControls } from "./touch-controls";
 import type Phaser from "phaser";
@@ -6142,33 +6150,40 @@ function leaveButton() {
       state.phase,
     );
   if (!live)
-    return `<button id="exit-room" class="secondary btn-secondary leave-button">${iconLabel("leave", "Leave room")}</button>`;
+    return `<button id="exit-room" class="secondary btn-secondary leave-button">${iconLabel("leave", t("settings.leave.room"))}</button>`;
   if (state!.raid) {
     const others = state!.players.filter(
       (p) => isRaider(p) && !p.out && p.id !== myId,
     ).length;
-    return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}Leave raid</span><small>${others ? "Your team carries on without you" : "Ends this run"}</small></button>`;
+    return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.raid")}</span><small>${others ? t("settings.leave.raidTeam") : t("settings.leave.raidEnds")}</small></button>`;
   }
-  return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}Leave match</span><small>Counts as a forfeit</small></button>`;
+  return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.match")}</span><small>${t("settings.leave.matchCost")}</small></button>`;
 }
 /** Settings → Graphics: Auto, High or Low for the Plaza (graphics-quality.ts). */
 function graphicsRow() {
   const setting = graphicsSetting();
   const option = (value: GraphicsSetting, label: string) =>
     `<button type="button" role="radio" data-graphics="${value}" aria-checked="${setting === value}">${label}</button>`;
-  return `<div class="st-row st-graphics"><span class="st-row-text"><b id="prefs-graphics">Graphics</b><small class="prefs-graphics-note">${graphicsNote(setting)}</small></span><div class="prefs-choice" role="radiogroup" aria-labelledby="prefs-graphics">${option("auto", "Auto")}${option("high", "High")}${option("low", "Low")}</div></div>${softwareRendering() ? GPU_OFF_NOTE : ""}`;
+  return `<div class="st-row st-graphics"><span class="st-row-text"><b id="prefs-graphics">${t("settings.graphics")}</b><small class="prefs-graphics-note">${graphicsNote(setting)}</small></span><div class="prefs-choice" role="radiogroup" aria-labelledby="prefs-graphics">${option("auto", t("settings.graphics.auto"))}${option("high", t("settings.graphics.high"))}${option("low", t("settings.graphics.low"))}</div></div>${softwareRendering() ? GPU_OFF_NOTE : ""}`;
 }
 /** Shown when the browser draws without the graphics card (gpu-check.ts). */
 const GPU_OFF_NOTE =
   '<p class="prefs-gpu-off" role="note"><b>This browser is not using the graphics card</b>, so the game is drawn by the processor and can lag on any setting. In Edge: Settings → System and performance → turn on “Use graphics acceleration when available”, then restart Edge (in Chrome: Settings → System). If it is already on, the computer’s graphics driver may need an update.</p>';
 function graphicsNote(setting: GraphicsSetting) {
-  if (setting === "high")
-    return "The living Plaza: animals, night glow and every light, sharp on high-resolution screens.";
-  if (setting === "low")
-    return "A lighter Plaza at 30 fps for older phones: no animals or night glow. Battles keep every attack, telegraph and skill but draw fewer decorative sparks.";
-  return autoChoosesLow()
-    ? `Auto picked <b>Low</b> for the Plaza on this device (${softwareRendering() ? "it draws without a graphics card" : autoLowWhy() ? `the ${escape(autoLowWhy())}` : "it ran slowly"}). Battles adapt on their own. Pick High to try it again.`
-    : "Starts on High. The Plaza switches to Low if it runs slowly; battles trim decorative sparks only while frames stay slow.";
+  if (setting === "high") return t("settings.graphics.note.high");
+  if (setting === "low") return t("settings.graphics.note.low");
+  if (!autoChoosesLow()) return t("settings.graphics.note.auto");
+  // Kept in English by the Plaza ("Plaza ran at 41 fps"): its number only.
+  const fps = /(\d+) fps/.exec(autoLowWhy())?.[1];
+  const why = softwareRendering()
+    ? t("settings.graphics.why.gpu")
+    : fps
+      ? t("settings.graphics.why.fps", { fps })
+      : t("settings.graphics.why.slow");
+  return t("settings.graphics.note.autoLow", {
+    level: `<b>${t("settings.graphics.low")}</b>`,
+    why,
+  });
 }
 /** Five taps on Graphics' title within 3 s: the frame-rate line over every
  *  screen and the battle read-out, on this device (perf-hud.ts,
@@ -6254,11 +6269,11 @@ const syncDialogPrefs = () => syncPrefOutputs($<HTMLDialogElement>("dialog"));
  * Leaving a room or a match stays in the footer, whatever the tab.
  */
 type SettingsTab = "game" | "help" | "account" | "about";
-const SETTINGS_TAB_LABEL: Record<SettingsTab, string> = {
-  game: "Game",
-  help: "Help",
-  account: "Account",
-  about: "About",
+const SETTINGS_TAB_LABEL: Record<SettingsTab, () => string> = {
+  game: () => t("settings.tab.game"),
+  help: () => t("settings.tab.help"),
+  account: () => t("settings.tab.account"),
+  about: () => t("settings.tab.about"),
 };
 /** The tab Settings opens on: the last one used this visit. */
 let settingsTab: SettingsTab = "game";
@@ -6294,39 +6309,39 @@ const settingsFact = (id: string, title: string, value: string) =>
 function serverRow() {
   return connection.online
     ? ""
-    : `<div class="st-row st-server" id="settings-server" role="status"><span class="st-row-text"><b>Server</b><small>The game keeps trying on its own.</small></span><span class="st-value">${escape(connection.text)}</span></div>`;
+    : `<div class="st-row st-server" id="settings-server" role="status"><span class="st-row-text"><b>${t("settings.server")}</b><small>${t("settings.server.note")}</small></span><span class="st-value">${escape(connection.text)}</span></div>`;
 }
 function settingsMarkup(reduced: boolean) {
   // The game's own switch, off by default (reduced-motion.ts): the device's
   // accessibility setting no longer decides it (owner, 27 Nov 2026).
-  const motion = `<div class="st-row"><span class="st-row-text"><b id="prefs-motion">Reduce motion</b><small>Calmer fighters, effects and menus.</small></span><button type="button" class="prefs-switch" id="settings-motion" role="switch" aria-labelledby="prefs-motion" aria-checked="${reduced}"><span>${reduced ? "On" : "Off"}</span></button></div>`;
-  const sound = `<section class="prefs-card st-card" aria-labelledby="prefs-sound"><h3 id="prefs-sound">${menuIcon("sound")}Sound</h3>${prefSlider("music", "Music", audio.music, { min: 0, max: 1, step: 0.01 })}${prefSlider("effects", "Sound effects", audio.effects, { min: 0, max: 1, step: 0.01 })}${vibrationRow()}</section>`;
+  const motion = `<div class="st-row"><span class="st-row-text"><b id="prefs-motion">${t("settings.motion")}</b><small>${t("settings.motion.note")}</small></span><button type="button" class="prefs-switch" id="settings-motion" role="switch" aria-labelledby="prefs-motion" aria-checked="${reduced}"><span>${onOff(reduced)}</span></button></div>`;
+  const sound = `<section class="prefs-card st-card" aria-labelledby="prefs-sound"><h3 id="prefs-sound">${menuIcon("sound")}${t("settings.sound")}</h3>${prefSlider("music", t("settings.music"), audio.music, { min: 0, max: 1, step: 0.01 })}${prefSlider("effects", t("settings.effects"), audio.effects, { min: 0, max: 1, step: 0.01 })}${vibrationRow()}</section>`;
   let side: string;
   if (state) {
     // In a room: what this match offers, then motion.
     const practiceTools =
       state.practice && touch.enabled
-        ? `<div class="st-row settings-quick-actions"><span class="st-row-text"><b>Solo test</b><small>Fighter, cooldowns, target and your numbers.</small></span><button id="settings-practice" class="secondary btn-secondary">${iconLabel("target", "Tools")}</button></div>`
+        ? `<div class="st-row settings-quick-actions"><span class="st-row-text"><b>${t("settings.practice")}</b><small>${t("settings.practice.note")}</small></span><button id="settings-practice" class="secondary btn-secondary">${iconLabel("target", t("settings.practice.button"))}</button></div>`
         : "";
     const note = state.practice
       ? ""
-      : `<p class="st-note">Online matches keep running while this is open.</p>`;
+      : `<p class="st-note">${t("settings.match.onlineNote")}</p>`;
     // What each of your skills does: on a phone there is no hover to read
     // it, and holding a skill button casts it.
     const skills = state.players.some((p) => p.id === myId)
-      ? `<div class="st-row"><span class="st-row-text"><b>Your skills</b><small>What each one does, and its cooldown.</small></span><button id="settings-skills" class="secondary btn-secondary">${iconLabel("info", "Skills")}</button></div>`
+      ? `<div class="st-row"><span class="st-row-text"><b>${t("settings.skills")}</b><small>${t("settings.skills.note")}</small></span><button id="settings-skills" class="secondary btn-secondary">${iconLabel("info", t("settings.skills.button"))}</button></div>`
       : "";
-    side = `<section class="prefs-card st-card" aria-labelledby="prefs-match"><h3 id="prefs-match">${menuIcon("battle")}This match</h3>${note}${practiceTools}${skills}${motion}</section>`;
+    side = `<section class="prefs-card st-card" aria-labelledby="prefs-match"><h3 id="prefs-match">${menuIcon("battle")}${t("settings.match")}</h3>${note}${practiceTools}${skills}${motion}</section>`;
   } else
-    side = `<section class="prefs-card st-card" aria-labelledby="prefs-display"><h3 id="prefs-display">${menuIcon("fullscreen")}Display</h3>${graphicsRow()}${fullscreenRow()}${motion}</section>`;
+    side = `<section class="prefs-card st-card" aria-labelledby="prefs-display"><h3 id="prefs-display">${menuIcon("fullscreen")}${t("settings.display")}</h3>${graphicsRow()}${fullscreenRow()}${languageRow()}${motion}</section>`;
   const appIcon = !state && isNativeApp() ? appIconCardHTML() : "";
   const game = `<div class="st-cols">${sound}${side}${appIcon}</div>`;
-  const help = `<section class="prefs-card st-card st-list" aria-label="Help">${settingsAction("settings-howto", "How to play", "Fighters, skills, modes and the Plaza.", "help", "Open")}${settingsAction("open-controls", touch.enabled ? "Controls" : "Controls &amp; keys", touch.enabled ? "Move and resize your buttons." : "Keys, mouse, controller and touch.", touch.enabled ? "settings" : "keyboard", "Open")}${!state ? settingsAction("settings-guide", "Getting started", "Your first steps, each with a reward.", "sparkle", "Open") : ""}${settingsAction("settings-report", "Report a problem", "Tell us what went wrong. We read every report.", "report", "Report")}</section>`;
+  const help = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.help")}">${settingsAction("settings-howto", t("settings.howto"), t("settings.howto.note"), "help", t("common.open"))}${settingsAction("open-controls", touch.enabled ? t("settings.controls") : t("settings.controlsKeys"), touch.enabled ? t("settings.controls.touchNote") : t("settings.controls.keysNote"), touch.enabled ? "settings" : "keyboard", t("common.open"))}${!state ? settingsAction("settings-guide", t("settings.guide"), t("settings.guide.note"), "sparkle", t("common.open")) : ""}${settingsAction("settings-report", t("settings.report"), t("settings.report.note"), "report", t("settings.report.button"))}</section>`;
   const account = accountsUI?.account;
   const you = account
-    ? `<section class="prefs-card st-card st-list" aria-label="Account">${settingsAction("settings-profile", escape(account.displayName), account.guest ? "Playing as a guest: your player card can save your progress to an email." : "Your name, frame, titles and account are on your player card.", "user", "Player card")}${settingsAction("settings-logout", "Log out", account.guest ? "A guest's progress stays only on this device." : "Log in again any time with your email.", "leave", "Log out")}</section>`
+    ? `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.account")}">${settingsAction("settings-profile", escape(account.displayName), account.guest ? t("settings.profile.guestNote") : t("settings.profile.note"), "user", t("settings.profile.button"))}${settingsAction("settings-logout", t("settings.logout"), account.guest ? t("settings.logout.guestNote") : t("settings.logout.note"), "leave", t("settings.logout"))}</section>`
     : "";
-  const about = `<section class="prefs-card st-card st-list" aria-label="About">${serverRow()}${settingsFact("settings-version", "Version", BUILD_ID ? escape(BUILD_ID) : "Development build")}${OPEN_BETA ? settingsAction("settings-beta", "Open beta", "The game is still growing, and things may change. Tell us what you think.", "help", "Support") : ""}${settingsAction("settings-instagram", "Instagram", "@elementarena.usa: news, new fighters and clips.", { html: INSTAGRAM_ICON }, "Open")}${settingsAction("settings-credits", "Credits", "Who and what made the game.", "star", "Open")}${settingsAction("settings-privacy", "Privacy policy", "What the game keeps, and why.", "help", "Open")}</section>`;
+  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${OPEN_BETA ? settingsAction("settings-beta", t("settings.beta"), t("settings.beta.note"), "help", t("settings.beta.button")) : ""}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
   const panes: Record<SettingsTab, string> = {
     game,
     help,
@@ -6335,19 +6350,19 @@ function settingsMarkup(reduced: boolean) {
   };
   const tabs = settingsTabs();
   if (!tabs.includes(settingsTab)) settingsTab = "game";
-  const tabRow = `<div class="settings-tabs" role="tablist" aria-label="Settings" data-dialog-head-tabs>${tabs.map((t) => `<button type="button" role="tab" class="settings-tab" id="settings-tab-${t}" data-settings-tab="${t}" aria-controls="settings-${t}" aria-selected="${t === settingsTab}" tabindex="${t === settingsTab ? 0 : -1}">${SETTINGS_TAB_LABEL[t]}</button>`).join("")}</div>`;
+  const tabRow = `<div class="settings-tabs" role="tablist" aria-label="${t("settings.title")}" data-dialog-head-tabs>${tabs.map((tab) => `<button type="button" role="tab" class="settings-tab" id="settings-tab-${tab}" data-settings-tab="${tab}" aria-controls="settings-${tab}" aria-selected="${tab === settingsTab}" tabindex="${tab === settingsTab ? 0 : -1}">${SETTINGS_TAB_LABEL[tab]()}</button>`).join("")}</div>`;
   const body = tabs
     .map(
-      (t) =>
-        `<div class="settings-pane" id="settings-${t}" role="tabpanel" aria-labelledby="settings-tab-${t}"${t === settingsTab ? "" : " data-pane-off inert"}>${panes[t]}</div>`,
+      (tab) =>
+        `<div class="settings-pane" id="settings-${tab}" role="tabpanel" aria-labelledby="settings-tab-${tab}"${tab === settingsTab ? "" : " data-pane-off inert"}>${panes[tab]}</div>`,
     )
     .join("");
   const leave = myId
     ? leaveButton()
     : watching
-      ? `<button id="exit-room" class="secondary btn-secondary leave-button">${iconLabel("stop-watching", "Stop watching")}</button>`
+      ? `<button id="exit-room" class="secondary btn-secondary leave-button">${iconLabel("stop-watching", t("settings.stopWatching"))}</button>`
       : "";
-  return `<div class="settings-screen st" data-tab="${settingsTab}"><h2>Settings</h2>${tabRow}${body}${leave ? `<div class="settings-actions">${leave}</div>` : ""}</div>`;
+  return `<div class="settings-screen st" data-tab="${settingsTab}"><h2>${t("settings.title")}</h2>${tabRow}${body}${leave ? `<div class="settings-actions">${leave}</div>` : ""}</div>`;
 }
 /** Show one of Settings' tabs (and remember it for the next time). */
 function showSettingsTab(tab: SettingsTab, focus = false) {
@@ -6388,6 +6403,37 @@ function setConnection(text = connection.text, online = false) {
   about.querySelector("#settings-server")?.remove();
   about.insertAdjacentHTML("afterbegin", serverRow());
 }
+/** A switch's word: On or Off, in the player's language. */
+const onOff = (on: boolean) => t(on ? "common.on" : "common.off");
+/**
+ * Settings → Display → Language (i18n/index.ts): the language by its own
+ * name. Offered only where `languagePickerOffered()` says, while most
+ * screens are still English (docs/localization.md, "Rollout").
+ */
+function languageRow() {
+  if (!languagePickerOffered()) return "";
+  const name = LOCALES.find((l) => l.id === locale())!.name;
+  return `<div class="st-row"><span class="st-row-text"><b id="prefs-language">${t("settings.language")}</b><small>${t("settings.language.note")}</small></span><button type="button" id="settings-language" class="secondary btn-secondary st-action" aria-describedby="prefs-language" lang="${locale()}">${iconLabel("language", name)}</button></div>`;
+}
+/** Settings → Language: each language in its own words, the one in use
+ *  marked; picking one shows Settings again in it. */
+function showLanguages() {
+  const list = LOCALES.map(
+    (l) =>
+      `<li><button type="button" class="secondary btn-secondary lang-choice" data-locale="${l.id}" lang="${l.id}" aria-pressed="${l.id === locale()}">${l.name}</button></li>`,
+  ).join("");
+  dialog(
+    `<div class="language-screen" data-dialog-size="s"><button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button><h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
+  );
+  $("language-back").onclick = showSettings;
+  for (const b of Array.from(
+    document.querySelectorAll<HTMLButtonElement>("[data-locale]"),
+  ))
+    b.onclick = () => {
+      setLocale(b.dataset.locale as Locale);
+      showSettings();
+    };
+}
 /**
  * Settings → Sound → Vibration (owner, 25 Nov 2026): the buzz when hits land
  * (and the Plaza's fishing), on or off. In the Sound card so it is there in
@@ -6395,7 +6441,7 @@ function setConnection(text = connection.text, online = false) {
  */
 function vibrationRow() {
   const on = vibrationOn();
-  return `<div class="st-row"><span class="st-row-text"><b id="prefs-vibration">Vibration</b><small>Buzz when hits land.</small></span><button type="button" class="prefs-switch" id="settings-vibration" role="switch" aria-labelledby="prefs-vibration" aria-checked="${on}"><span>${on ? "On" : "Off"}</span></button></div>`;
+  return `<div class="st-row"><span class="st-row-text"><b id="prefs-vibration">${t("settings.vibration")}</b><small>${t("settings.vibration.note")}</small></span><button type="button" class="prefs-switch" id="settings-vibration" role="switch" aria-labelledby="prefs-vibration" aria-checked="${on}"><span>${onOff(on)}</span></button></div>`;
 }
 function bindVibrationRow() {
   const button = document.getElementById("settings-vibration");
@@ -6404,7 +6450,7 @@ function bindVibrationRow() {
     const on = !vibrationOn();
     setVibration(on);
     button.setAttribute("aria-checked", String(on));
-    button.querySelector("span")!.textContent = on ? "On" : "Off";
+    button.querySelector("span")!.textContent = onOff(on);
     // A short buzz so you feel it's back on.
     if (on) rumble(40, 0.5);
   };
@@ -6416,7 +6462,7 @@ function bindMotionRow() {
     const on = !reducedMotionChoice();
     setReducedMotion(on);
     button.setAttribute("aria-checked", String(on));
-    button.querySelector("span")!.textContent = on ? "On" : "Off";
+    button.querySelector("span")!.textContent = onOff(on);
   };
 }
 function showSettings() {
@@ -6484,6 +6530,7 @@ function showSettings() {
     window.open(INSTAGRAM_URL, "_blank", "noopener"),
   );
   on("settings-credits", showCredits);
+  on("settings-language", showLanguages);
   on("settings-privacy", () => window.open(PRIVACY_URL, "_blank", "noopener"));
   on("settings-skills", showSkills);
   on("exit-room", () => void leave());
@@ -6501,21 +6548,21 @@ const fullscreenSupported = () =>
 function fullscreenRow() {
   if (isNativeApp() || runningStandalone()) return "";
   if (!fullscreenSupported())
-    return `<div class="st-row"><span class="st-row-text"><b id="prefs-fullscreen">Full screen</b><small>Add the game to your Home Screen to play without the browser's bars.</small></span><button type="button" id="settings-fullscreen-how" class="secondary btn-secondary st-action" aria-describedby="prefs-fullscreen">${iconLabel("fullscreen", "How")}</button></div>`;
+    return `<div class="st-row"><span class="st-row-text"><b id="prefs-fullscreen">${t("settings.fullscreen")}</b><small>${t("settings.fullscreen.homeNote")}</small></span><button type="button" id="settings-fullscreen-how" class="secondary btn-secondary st-action" aria-describedby="prefs-fullscreen">${iconLabel("fullscreen", t("settings.fullscreen.how"))}</button></div>`;
   const on = !!document.fullscreenElement;
   // Where the browser offers to install the game (Chrome), the way to the
   // home screen too: it then opens like an app ("Want fullscreen?").
   const install = installAvailable()
-    ? `<div class="st-row"><span class="st-row-text"><b id="prefs-install">Home screen</b><small>Add the game: it opens like an app, full screen.</small></span><button type="button" id="settings-install" class="secondary btn-secondary st-action" aria-describedby="prefs-install">${iconLabel("fullscreen", "Add")}</button></div>`
+    ? `<div class="st-row"><span class="st-row-text"><b id="prefs-install">${t("settings.install")}</b><small>${t("settings.install.note")}</small></span><button type="button" id="settings-install" class="secondary btn-secondary st-action" aria-describedby="prefs-install">${iconLabel("fullscreen", t("common.add"))}</button></div>`
     : "";
-  return `<div class="st-row"><span class="st-row-text"><b id="prefs-fullscreen">Full screen</b><small>Hide the browser's bars while you play.</small></span><button type="button" class="prefs-switch" id="settings-fullscreen" role="switch" aria-labelledby="prefs-fullscreen" aria-checked="${on}"><span>${on ? "On" : "Off"}</span></button></div>${install}`;
+  return `<div class="st-row"><span class="st-row-text"><b id="prefs-fullscreen">${t("settings.fullscreen")}</b><small>${t("settings.fullscreen.note")}</small></span><button type="button" class="prefs-switch" id="settings-fullscreen" role="switch" aria-labelledby="prefs-fullscreen" aria-checked="${on}"><span>${onOff(on)}</span></button></div>${install}`;
 }
 function syncDisplayCard() {
   const button = document.getElementById("settings-fullscreen");
   if (!button) return;
   const on = !!document.fullscreenElement;
   button.setAttribute("aria-checked", String(on));
-  button.querySelector("span")!.textContent = on ? "On" : "Off";
+  button.querySelector("span")!.textContent = onOff(on);
 }
 document.addEventListener("fullscreenchange", syncDisplayCard);
 function bindDisplayCard() {
@@ -6530,7 +6577,7 @@ function bindDisplayCard() {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      toast("Full screen isn't available in this browser.", "warn");
+      toast(t("settings.fullscreen.unavailable"), "warn");
     }
     syncDisplayCard();
   };
@@ -6544,19 +6591,19 @@ function showSkills() {
   const row = (name: string, when: string, text: string) =>
     `<li class="sk-row"><span class="sk-icon">${abilityIcon(name)}</span><span class="sk-text"><b>${escape(name)}</b><small>${escape(when)}</small><span>${escape(text)}</span></span></li>`;
   const list = [
-    row(c.basic.name, "Basic attack · no cooldown", c.basic.description),
+    row(c.basic.name, t("skills.basic"), c.basic.description),
     ...kit.skills.map((a, i) =>
       row(
         a.name,
         i === ULT_SLOT
-          ? "Ultimate · fills by fighting"
-          : `Skill ${i + 1} · ${a.cooldown}s cooldown`,
+          ? t("skills.ultimate")
+          : t("skills.slot", { n: i + 1, seconds: a.cooldown }),
         a.description,
       ),
     ),
   ].join("");
   dialog(
-    `<div class="skills-screen"><button type="button" class="quiet" id="skills-back">${iconLabel("back", "Settings")}</button><h2>${escape(c.name)}'s skills</h2><ul class="sk-list">${list}</ul></div>`,
+    `<div class="skills-screen"><button type="button" class="quiet" id="skills-back">${iconLabel("back", t("settings.title"))}</button><h2>${t("skills.title", { name: escape(c.name) })}</h2><ul class="sk-list">${list}</ul></div>`,
   );
   $("skills-back").onclick = showSettings;
 }

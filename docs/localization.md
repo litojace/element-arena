@@ -1,0 +1,159 @@
+# The game in six languages
+
+The owner asked (3 Dec 2026) for the game in **Vietnamese, Spanish,
+Simplified Chinese, Japanese and Korean**, besides English: each written the
+way its own players talk, **cute, funny and Gen Z, never rude**.
+
+This page is the plan, the rules for the code, and the voice of each
+language. Code: `apps/client/src/i18n/` (`index.ts` and one file per
+language in `messages/`).
+
+## Where it stands
+
+| Part                                                        | State      |
+| ----------------------------------------------------------- | ---------- |
+| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts | done       |
+| Settings (all four tabs, Skills, Language list)             | translated |
+| Lobby, top bar, Play panel and room                         | next       |
+| Battle HUD, results, rewards, level-up                      | next       |
+| Roster, Shop, Fitting room, Missions, Journey, Ranks        | later      |
+| Raids, Spire, Plaza, chat, friends, party                   | later      |
+| How to play, Controls, Getting started, onboarding, login   | later      |
+| Fighter, skill, cosmetic and mission names and texts        | later      |
+| Server messages (errors, toasts the server words)           | later      |
+| Privacy policy, terms, store listings                       | owner only |
+
+The last row is legal text and store listings: CLAUDE.md asks the owner
+first. Translations of those come from a professional, not from a session.
+
+## Rollout: nobody gets a half-translated game
+
+While most screens are still English, the picker (Settings → Display →
+Language) is offered only on a device that opened the game once with
+`?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`). The owner and reviewers
+can read every translated screen; players see nothing new.
+
+When the Lobby, the battle and the results are translated, set
+`LANGUAGES_FOR_EVERYONE` in `i18n/index.ts` to `true`: every player gets the
+picker, and a first visit follows the phone's language
+(`deviceLocale()`: `vi-VN` → Vietnamese, `zh-CN` → Simplified, Traditional
+Chinese → the next language on the phone's list, else English). Picking a
+language in Settings is always the player's own choice after that, kept on
+the device (`ea-locale`).
+
+## Rules for the code
+
+- **Words go through `t()`** on a translated screen:
+  `t("settings.motion.note")`. A new line goes in `messages/en.ts` and in
+  each of the other five files in the same change; TypeScript fails on a
+  missing one, and `tests/unit/i18n.test.ts` on a line whose `{params}`
+  differ from English.
+- **Keys** name the screen, then the thing: `settings.logout.guestNote`.
+- **`{name}`** is filled by `t(key, { name })`. Escape a param that came
+  from a player (`escape(account.displayName)`); the lines themselves are
+  plain text with no `<`, `>`, `"` or `&entity;` (the unit test), safe in
+  HTML as they are. Markup goes around a line, never in it: Graphics' note
+  takes its bold word as a param.
+- **Never build a sentence from pieces** (`"Skill " + n + " · " + s + "s"`):
+  word order differs. One line with params: `"Skill {n} · {seconds}s cooldown"`.
+- **Names stay names**: fighters, bosses, Element Arena, Instagram's handle,
+  app icon names. Game words follow the glossary below.
+- **Changing language** sets `<html lang>` and fires `ea-locale-change`.
+  Settings draws itself again; a screen that keeps words on the page should
+  redraw on that event once it is translated.
+- **Fonts**: Anton and Archivo carry Latin and Vietnamese. Chinese, Japanese
+  and Korean use the phone's own fonts (`themes/poster/fonts.css`), chosen
+  by `lang`, with a heavy cut under headings so a CJK title is as bold as
+  an Anton one. Nothing is downloaded.
+- **Room**: Spanish and Vietnamese run about a third longer than English,
+  Japanese katakana words long too. Settings' buttons are one width (9.25em):
+  a label must fit it. Look at every language at 667×375 before merging
+  (`tests/visual/settings-languages.spec.ts` checks Settings: no word cut,
+  no scroll, every control one size).
+
+## The voice
+
+One idea for all six: **a friend who plays the game with you**. Warm,
+playful, a little cheeky, and always clear.
+
+- **Buttons and labels are plain and short**: Open, Log out, Leave match.
+  Slang there makes a player stop and think. The fun goes in the small
+  lines under them, in toasts, empty states, rewards and celebrations.
+- **Warnings stay serious**: what a forfeit costs, losing guest progress,
+  a raid ending for the team. Clear first, cute never at their expense.
+- **No swear words, no insults, no crude jokes**, not even mild ones, in
+  any language: players include teenagers (the age gate). The unit test
+  holds a list per language; it is a floor, not the rule.
+- **Slang that lasts**: words most players of the language know, not this
+  month's meme, which dates the game in a year.
+- **Native first**: write what a player of that language would write, not
+  English word for word. A translation that reads like a translation is
+  wrong even when every word is right.
+
+### Tiếng Việt (vi)
+
+Xưng "bạn", nói về đội ngũ là "tụi mình". Thân thiện, lầy nhẹ, dễ thương:
+_nè, nha, luôn, xíu, hổng, chill, xịn, full topping, cực cháy_. Nút ngắn:
+Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen dùng:
+Game, raid, Open beta, fps. Không viết tắt kiểu chat (k, dc, ko) trong
+giao diện.
+
+### Español (es)
+
+Latinoamericano neutro, de **tú**, para jugadores en EE. UU. y
+Latinoamérica: _celular_, _agregar_, _mouse_, _control_ (not _móvil_,
+_añadir_, _ratón_, _mando_). Light, warm slang most speakers share:
+_a todo lo que da_, _modo zen_, _épico_, _ni modo_, _en serio_,
+diminutives (_chispitas_, _ligerita_, _solito_). Avoid words that are
+harmless in one country and rude in another.
+
+### 简体中文 (zh-Hans)
+
+Mainland Simplified, 称"你". Gaming words players use: 英雄 (fighters), 技能,
+冷却, 大招, 团本 (raid), 对战, 观战. Cute particles sparingly: 哦, 啦, ～.
+Gen Z flavour that ages well: 佛系, 拉满, 清晰到爆, 高能, 一网打尽. No 网络脏话
+(卧槽 and the like), no 谐音 jokes that hide one.
+
+### 日本語 (ja)
+
+Casual and friendly (だよ, してね), no keigo in game lines, never rude
+(no クソ, 死ね…). Game words as Japanese players say them: キャラ (fighters),
+スキル, クールダウン, 必殺技, レイド, BGM, 効果音, プラザ. Light youth flavour:
+まったり, 全部のせ, まるっと, 神クリップ. Prefer short katakana in buttons:
+"Player card" is プロフィール there, the longer プレイヤーカード does not fit.
+
+### 한국어 (ko)
+
+해요체, friendly and cute (~요!, 팡팡, 쑥쑥), no 반말 orders, no 욕설 or its
+초성 (ㅅㅂ, ㅈㄴ). Game words as Korean players say them: 캐릭터, 스킬, 쿨타임,
+궁극기, 레이드, 매치, 관전, 광장. MZ flavour that stays clean: 꿀잼, 실화?,
+풀옵션, 차분 모드.
+
+## Glossary
+
+| English                 | vi                   | es                 | zh-Hans    | ja               | ko                 |
+| ----------------------- | -------------------- | ------------------ | ---------- | ---------------- | ------------------ |
+| Settings                | Cài đặt              | Ajustes            | 设置       | 設定             | 설정               |
+| Fighter                 | Tướng                | Luchador           | 英雄       | キャラ           | 캐릭터             |
+| Skill                   | Chiêu                | Habilidad          | 技能       | スキル           | 스킬               |
+| Ultimate                | Tuyệt chiêu          | Definitiva         | 大招       | 必殺技           | 궁극기             |
+| Cooldown                | Hồi chiêu            | Enfriamiento       | 冷却       | クールダウン     | 쿨타임             |
+| Basic attack            | Đánh thường          | Ataque básico      | 普通攻击   | 通常攻撃         | 기본 공격          |
+| Match                   | Trận                 | Partida            | 对战       | 試合             | 매치               |
+| Raid                    | Raid                 | Raid               | 团本       | レイド           | 레이드             |
+| Room                    | Phòng                | Sala               | 房间       | 部屋             | 방                 |
+| Forfeit                 | Bị tính là thua      | Rendición          | 认输       | 降参             | 항복               |
+| Plaza                   | Plaza                | la Plaza           | 广场       | プラザ           | 광장               |
+| Player card             | Thẻ người chơi       | Tarjeta de jugador | 玩家名片   | プロフィール     | 플레이어 카드      |
+| Guest                   | Khách                | Invitado           | 游客       | ゲスト           | 게스트             |
+| Graphics: Auto/High/Low | Tự động / Cao / Thấp | Auto / Alto / Bajo | 自动/高/低 | オート / 高 / 低 | 자동 / 높음 / 낮음 |
+| On / Off                | Bật / Tắt            | Sí / No            | 开 / 关    | オン / オフ      | 켬 / 끔            |
+
+## Review
+
+The translations were written by a Claude session, not by native speakers.
+They follow each language's own conventions (Apple's and the big mobile
+games' words for settings, the slang above), but before
+`LANGUAGES_FOR_EVERYONE` goes on, a native speaker of each language should
+read every translated screen with `?lang=`: tone and slang are where a
+translation goes wrong without being wrong.
