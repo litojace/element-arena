@@ -171,10 +171,22 @@ for (const dpr of [2, 3])
         expect(t.tall).toBeGreaterThanOrEqual(t.needed);
       }
       const bitmapShot = await page.screenshot({ clip });
+      // …with the bitmap's size against the size shown, in device pixels.
+      const sizes = await page.evaluate(() =>
+        Object.fromEntries(
+          Array.from(
+            document.querySelectorAll<HTMLImageElement>(".roster-looks img"),
+            (img) => [
+              img.dataset.thumb!,
+              `${img.naturalWidth}px for ${Math.round(img.getBoundingClientRect().width * devicePixelRatio)}`,
+            ],
+          ),
+        ),
+      );
       const perTile: string[] = [];
       for (const [i, t] of tiles.entries())
         perTile.push(
-          `${t.key} ${(sharpness(await page.screenshot({ clip: t.clip })) / tileSvg[i]!).toFixed(3)}`,
+          `${t.key} ${(sharpness(await page.screenshot({ clip: t.clip })) / tileSvg[i]!).toFixed(3)} (${sizes[t.key]})`,
         );
       // As sharp as the SVGs, and the same picture. In Poster (29 Nov 2026)
       // 1.5× bitmaps measured 1.004 and 0.998 of the SVGs here at 2× and 3×,
