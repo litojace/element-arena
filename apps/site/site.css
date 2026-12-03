@@ -3368,3 +3368,27 @@ button.btn-play:disabled {
 [data-motion="paused"] .ticker {
   overflow-x: auto;
 }
+
+/* ---------- /iphone/: the iPhone beta's short link ---------- */
+.go-page {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  min-height: 100svh;
+  max-width: 34em;
+  padding-block: 40px;
+}
+.go-page h1 {
+  font-size: clamp(2.4rem, 9vw, 4rem);
+}
+.go-page p {
+  color: var(--dim);
+}
+/* A phone stacks the hero's two buttons: one column, one width. */
+@media (max-width: 480px) {
+  .hero .cta {
+    display: grid;
+    width: max-content;
+    max-width: 100%;
+  }
+}

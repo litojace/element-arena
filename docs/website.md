@@ -543,6 +543,23 @@ script, so `script-src 'self'` still allows it).
 The canonical URL, Open Graph URLs and sitemap use
 `https://elementarenausa.com/`; Play, Support and Privacy point at `https://play.elementarenausa.com/`.
 
+## The iPhone beta (owner, 2-3 Dec 2026)
+
+The iPhone app is in beta on TestFlight (public link, 100 testers):
+
+- **/iphone/** (`iphone/index.html`) is its short link, for captions and
+  word of mouth: it counts the visit (`visit.js`, path `/iphone/`, so the
+  stats page shows how many came; `keepalive` lets the count leave with the
+  page) and a second later moves on to the TestFlight invitation, with the
+  button as a fallback. Out of search (`noindex`) and out of the sitemap.
+- **The hero**, on an iPhone or iPad only (`site.js`, `data-ios` /
+  `data-not-ios`): "Get the iPhone beta" (to /iphone/) in place of Meet the
+  champions. Other devices see the page as before.
+- **Mobile:** "Now in beta on iPhone", Join the iPhone beta (to /iphone/),
+  and the App Store tile as "Beta on TestFlight".
+- When the beta fills or ends, change the three places above and the
+  Support answer.
+
 ## When the apps reach the stores
 
 Replace the two "Coming soon" tiles in `#mobile` with the official App Store

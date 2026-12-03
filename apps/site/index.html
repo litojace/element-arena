@@ -408,7 +408,13 @@
               >Play now
               <span class="arrow" aria-hidden="true">&rsaquo;</span></a
             >
-            <a class="btn btn-ghost" href="#champions">Meet the champions</a>
+            <a class="btn btn-ghost" href="#champions" data-not-ios
+              >Meet the champions</a
+            >
+            <!-- On an iPhone or iPad (site.js), in place of Meet the champions. -->
+            <a class="btn btn-ghost" href="/iphone/" data-ios hidden
+              >Get the iPhone beta</a
+            >
           </div>
           <p class="fine">
             Free to play in your browser on phone, tablet or computer. No
@@ -3216,10 +3222,7 @@
               <a class="btn btn-play" href="https://play.elementarenausa.com/"
                 >Play in your browser</a
               >
-              <a
-                class="btn btn-ghost"
-                href="https://testflight.apple.com/join/u7fQjwz3"
-                id="iphone-beta"
+              <a class="btn btn-ghost" href="/iphone/" id="iphone-beta"
                 >Join the iPhone beta</a
               >
             </div>
