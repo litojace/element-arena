@@ -10,7 +10,8 @@
     "approvedAt": "2026-11-28T03:30:00Z",
     "note": "Owner, 27 Nov: a plan goes out once approved, or 24 hours after it was sent with no answer. At 7:30 PM PT on 27 Nov the owner gave the sessions full say over what helps the game grow (no paid ads), which approves this plan."
   },
-  "paused": false,
+  "paused": true,
+  "pausedNote": "Owner, 3 Dec 2026: the game becomes Stormcrest (#839); the owner renames the account and archives every post, then a new plan starts from scratch. Nothing of this plan goes out meanwhile; comments are still answered.",
   "posts": [
     {
       "id": "01-welcome",
