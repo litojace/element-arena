@@ -62,7 +62,7 @@ export function friendPayload(from: {
 }): FriendPushPayload {
   return {
     kind: "friend-message",
-    title: "Element Arena",
+    title: "Stormcrest",
     body: `New message from ${from.name}`,
     tag: `friend-${from.id}`,
     friend: from,
@@ -203,9 +203,9 @@ export interface AnnouncementPushPayload {
   tag: string;
 }
 const TONE_TITLES: Record<string, string> = {
-  info: "Element Arena",
-  event: "Element Arena · Event",
-  warning: "Element Arena · Heads up",
+  info: "Stormcrest",
+  event: "Stormcrest · Event",
+  warning: "Stormcrest · Heads up",
 };
 export function announcementPayload(a: {
   id: number;
@@ -215,7 +215,7 @@ export function announcementPayload(a: {
   const message = a.message.trim();
   return {
     kind: "announcement",
-    title: TONE_TITLES[a.tone] ?? "Element Arena",
+    title: TONE_TITLES[a.tone] ?? "Stormcrest",
     // Phones show about two lines; the game shows it in full.
     body: message.length > 180 ? `${message.slice(0, 179)}…` : message,
     tag: `announcement-${a.id}`,
@@ -337,7 +337,7 @@ export const pacificDay = (at: number) => PACIFIC_DAY.format(new Date(at));
 export function goldenPayload(day: string): AnnouncementPushPayload {
   return {
     kind: "announcement",
-    title: "Element Arena · Golden Hour",
+    title: "Stormcrest · Golden Hour",
     body: "Golden Hour is on until 9 PM Pacific: matches against players pay twice the coins and Void Shards.",
     tag: `golden-${day}`,
   };

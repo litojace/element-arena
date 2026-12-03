@@ -33,7 +33,7 @@ export function moveNotice(origin: string, now = Date.now()): Announcement {
   return {
     id: ID_BASE + Math.floor(now / REMIND_MS),
     tone: "info",
-    message: `Element Arena moved to ${host}: sign in there and add it to your Home Screen. Guests, add an email first.`,
+    message: `Stormcrest moved to ${host}: sign in there and add it to your Home Screen. Guests, add an email first.`,
     createdAt: new Date(now).toISOString(),
     endsAt: new Date(now + REMIND_MS).toISOString(),
   };

@@ -76,7 +76,7 @@ export function posterBlock(
   g.fillRect(x, y, w, h);
 }
 
-/** A label in the element colour on an ink block ("ELEMENT ARENA"). */
+/** A label in the element colour on an ink block ("STORMCREST"). */
 export function posterTag(
   g: CanvasRenderingContext2D,
   text: string,
@@ -150,8 +150,8 @@ export function shareSummary(state: Snapshot, myId: string) {
     : `Fought hard ${mine}–${best}`;
   const fighter = me ? CHARACTERS[me.character].name : "";
   const text = won
-    ? `I just won ${mine}–${best} against ${versus} in Element Arena${fighter ? ` with ${fighter}` : ""}. Think you can beat me?`
-    : `Close one against ${versus} in Element Arena (${mine}–${best}). Rematch me!`;
+    ? `I just won ${mine}–${best} against ${versus} in Stormcrest${fighter ? ` with ${fighter}` : ""}. Think you can beat me?`
+    : `Close one against ${versus} in Stormcrest (${mine}–${best}). Rematch me!`;
   return { won, headline, text, versus };
 }
 
@@ -182,7 +182,7 @@ export async function drawShareCard(
   await posterFonts();
   posterPage(g, W, H);
   g.textBaseline = "alphabetic";
-  posterTag(g, "ELEMENT ARENA", 60, 34);
+  posterTag(g, "STORMCREST", 60, 34);
   // The headline in Anton capitals, clear of the code's label on the right.
   g.fillStyle = POSTER.ink;
   g.textAlign = "left";

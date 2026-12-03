@@ -1,6 +1,6 @@
 # PvP audit and plan (19 Nov 2026)
 
-Element Arena is now PvP-first. The Farm and Bistro were being removed on
+Stormcrest is now PvP-first. The Farm and Bistro were being removed on
 `claude/remove-farm` when this was written (done, Nov 2026), so this audit
 ignores them. It is an audit and a
 ranked plan, not a rewrite. Every claim cites code or a measurement made

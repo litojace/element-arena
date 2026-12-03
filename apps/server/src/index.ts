@@ -3,7 +3,7 @@ import { createArenaServer } from "./server.js";
 const server = createArenaServer();
 const port = Number(process.env.PORT ?? 3001);
 server.http.listen(port, "0.0.0.0", () =>
-  console.log(`Element Arena listening on http://localhost:${port}`),
+  console.log(`Stormcrest listening on http://localhost:${port}`),
 );
 // A promise nobody awaited that rejected (a save, a push, a lookup) is one
 // failed job, not a broken server: log it and keep the matches running.

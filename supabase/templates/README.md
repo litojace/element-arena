@@ -1,15 +1,15 @@
 # Auth email templates
 
 Branded HTML for the emails Supabase Auth sends (through Resend, from
-`Element Arena <noreply@mail.elementarenausa.com>`). Supabase does not read these
+`Stormcrest <noreply@mail.elementarenausa.com>`). Supabase does not read these
 files: paste each one into **Supabase → Authentication → Emails → Templates**.
 
 | Template in Supabase | Subject | File |
 |---|---|---|
-| Confirm signup | `Confirm your Element Arena account` | `confirm-signup.html` |
-| Reset password | `Reset your Element Arena password` | `reset-password.html` |
-| Change email address | `Confirm your new Element Arena email` | `change-email.html` |
-| Reauthentication | `Your Element Arena verification code` | `reauthentication.html` |
+| Confirm signup | `Confirm your Stormcrest account` | `confirm-signup.html` |
+| Reset password | `Reset your Stormcrest password` | `reset-password.html` |
+| Change email address | `Confirm your new Stormcrest email` | `change-email.html` |
+| Reauthentication | `Your Stormcrest verification code` | `reauthentication.html` |
 
 - `{{ .ConfirmationURL }}` and `{{ .Email }}` are Supabase template variables;
   keep them as they are. `change-email.html` also uses `{{ .NewEmail }}`, and

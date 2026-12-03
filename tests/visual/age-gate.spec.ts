@@ -53,7 +53,7 @@ test("under 13 can't make a guest account, and the answer is remembered", async 
   await age.locator('button[type="submit"]').click();
   await expect(age).toHaveCount(0);
   await expect(page.locator("#toast")).toContainText(
-    "you can't make an Element Arena account",
+    "you can't make a Stormcrest account",
   );
   expect(await guestTries(page)).toBe(0);
   // Trying again doesn't ask again (or let a different year through).

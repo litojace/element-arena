@@ -263,7 +263,7 @@ export function setupPWA(
   });
   window.addEventListener("appinstalled", () => {
     install = undefined;
-    notify("Element Arena installed. Open it from your home screen.");
+    notify("Stormcrest installed. Open it from your home screen.");
   });
   installOffered = () => !!install;
   fullscreenHelpOpener = () => {

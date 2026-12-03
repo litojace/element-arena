@@ -625,7 +625,7 @@ it("a friend who is away gets a notification of who messaged (never the words)",
       endpoint,
       payload: {
         kind: "friend-message",
-        title: "Element Arena",
+        title: "Stormcrest",
         body: `New message from ${f.lead.account.displayName}`,
         tag: `friend-${f.lead.account.id}`,
         friend: { id: f.lead.account.id, name: f.lead.account.displayName },

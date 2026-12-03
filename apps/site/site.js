@@ -1,4 +1,4 @@
-// Element Arena website: the small amount of behaviour the page has.
+// Stormcrest website: the small amount of behaviour the page has.
 // Everything reads without it; this adds the pause switch for everything
 // that moves, the skin loops (played only while on screen), the element
 // filter, the champion panel (data/champions.json, made from the game's

@@ -1,6 +1,6 @@
 # The iOS app (iPhone and iPad)
 
-The App Store version of Element Arena is the same client as the website,
+The App Store version of Stormcrest is the same client as the website,
 inside a native shell made with [Capacitor](https://capacitorjs.com/) 8. The
 game's pages are built into the app (not loaded from the website), and the
 app talks to the same game server on Render and the same Supabase project.

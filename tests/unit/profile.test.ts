@@ -190,12 +190,12 @@ describe("the card", () => {
   });
   it("words the share message", () => {
     expect(cardSummary(data()).text).toBe(
-      "tester, Mountain Conqueror · Level 12 · Flare III · 1,110 · Gold Voltkit in Element Arena.",
+      "tester, Mountain Conqueror · Level 12 · Flare III · 1,110 · Gold Voltkit in Stormcrest.",
     );
     expect(
       cardSummary(data({ title: null, progress: null, journey: undefined }))
         .text,
-    ).toBe("tester in Element Arena.");
+    ).toBe("tester in Stormcrest.");
   });
 });
 

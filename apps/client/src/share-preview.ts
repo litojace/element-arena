@@ -101,7 +101,7 @@ export function showSharePreview(o: PreviewOptions): Promise<void> {
             : {
                 files: [file],
                 text: o.text,
-                title: o.title ?? "Element Arena",
+                title: o.title ?? "Stormcrest",
               },
         );
         close();

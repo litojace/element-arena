@@ -59,7 +59,7 @@ function store(v: "ok" | "under") {
 export const saidUnderAge = () => stored() === "under";
 
 export const UNDER_AGE_MESSAGE =
-  "Sorry, you can't make an Element Arena account. Thanks for your interest in the game!";
+  "Sorry, you can't make a Stormcrest account. Thanks for your interest in the game!";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 

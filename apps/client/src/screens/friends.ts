@@ -137,8 +137,8 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
     if (share && navigator.share) {
       try {
         await navigator.share({
-          title: "Add me in Element Arena",
-          text: `Add me in Element Arena with friend code ${code}`,
+          title: "Add me in Stormcrest",
+          text: `Add me in Stormcrest with friend code ${code}`,
         });
         return;
       } catch (error) {

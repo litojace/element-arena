@@ -11,7 +11,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
  */
 const config: CapacitorConfig = {
   appId: "com.litojace.elementarena",
-  appName: "Element Arena",
+  appName: "Stormcrest",
   webDir: "dist",
   ios: {
     // The page handles the notch and home bar itself (safe-area insets).

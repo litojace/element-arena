@@ -1,8 +1,16 @@
-# Element Arena docs
+# Stormcrest docs
 
 One line per document, grouped by area. Back to the [README](../README.md).
 Many docs record a change on the day it was made: where one disagrees with
 the code on `main`, the code wins. Docs in Vietnamese are marked (vi).
+
+**The game was called Element Arena until 3 Dec 2026** (owner: renamed to
+Stormcrest before the App Store launch, since a Roblox game already has that
+name). Players see Stormcrest everywhere; the old name stays where changing it
+would break something or isn't ours to change in the repo: the domains
+(`elementarenausa.com`), the Instagram account and its docs, the email
+sender, the bundle id, storage keys, package names (`@arena/…`), database
+migrations that already ran, and records of past work.
 
 ## Start here
 

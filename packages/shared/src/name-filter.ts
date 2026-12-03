@@ -46,6 +46,7 @@ export const NAME_PART_WORDS = [
   "hitler",
   "kkk",
   "elementarena",
+  "stormcrest",
 ] as const;
 
 /** Refused only as a word of its own (or the same word with an "s"). */
