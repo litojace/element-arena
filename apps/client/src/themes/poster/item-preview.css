@@ -296,29 +296,23 @@
   grid-template-columns: auto;
 }
 
-/* Rows that open a preview (item-preview.ts) without changing their
-   layout: a bare button laid over the whole row (a Ranks tier, a Spire
-   floor on the Floors tab). Its focus ring is the row's. */
-:root[data-ui="poster"] .sp-floor {
-  position: relative;
+/* Rows that open a preview (item-preview.ts): a Ranks tier and a Spire
+   floor on the Floors tab are buttons holding the row's own text (an
+   overlay over them covered the words: text-collisions.spec.ts, issue
+   #830). The list item only holds the button, which fills it; the row's
+   own rules draw it (ranks.css, spire.css, with the button's resets there
+   in :where(), weighing nothing against them). */
+:root[data-ui="poster"] :is(.rk-tier-item, .sp-floor-item) {
+  display: grid;
+  min-width: 0;
 }
-:root[data-ui="poster"] :is(.rk-tier-open, .sp-floor-open) {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  border-radius: inherit;
-  background: transparent;
-  cursor: pointer;
+:root[data-ui="poster"] :is(button.rk-tier, button.sp-floor):hover {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--paper) 5%, transparent),
+    color-mix(in srgb, var(--paper) 5%, transparent)
+  );
 }
-:root[data-ui="poster"] :is(.rk-tier-open, .sp-floor-open):hover {
-  background: color-mix(in srgb, var(--paper) 5%, transparent);
-}
-:root[data-ui="poster"] :is(.rk-tier-open, .sp-floor-open):focus-visible {
+:root[data-ui="poster"] :is(button.rk-tier, button.sp-floor):focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: -2px;
 }

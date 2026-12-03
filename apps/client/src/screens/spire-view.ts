@@ -301,9 +301,10 @@ function floorsTab(model: SpireModel) {
               : state.key === "locked" || state.key === "soon"
                 ? `<span class="sp-lock" aria-hidden="true">${lockIcon}</span>`
                 : "";
-          // The whole row opens the floor's large preview (item-preview.ts):
-          // a button over the row, which keeps its layout.
-          return `<li class="sp-floor is-${state.key}" data-spire-floor="${f.floor}"><button type="button" class="sp-floor-open" data-spire-floor-open="${f.floor}" aria-haspopup="dialog" aria-label="Floor ${f.floor}, ${esc(f.name)}: see it and its reward"></button><span class="sp-floor-num ui-num">${f.floor}</span><span class="sp-floor-main"><span class="sp-floor-name"><b>${esc(f.name)}</b>${tag(kind, f.kind === "elite" ? "sale" : f.kind === "boss" ? "lock" : undefined)}</span>${who}<small class="ui-note sp-floor-state">${esc(state.label)}</small></span>${reward}${mark}</li>`;
+          // The row is a button: a tap opens the floor's large preview
+          // (item-preview.ts). Its text sits inside it, so nothing covers
+          // the words; the list item only holds it.
+          return `<li class="sp-floor-item"><button type="button" class="sp-floor is-${state.key}" data-spire-floor="${f.floor}" data-spire-floor-open="${f.floor}" aria-haspopup="dialog" aria-label="Floor ${f.floor}, ${esc(f.name)}, ${esc(state.label)}: see it and its reward"><span class="sp-floor-num ui-num">${f.floor}</span><span class="sp-floor-main"><span class="sp-floor-name"><b>${esc(f.name)}</b>${tag(kind, f.kind === "elite" ? "sale" : f.kind === "boss" ? "lock" : undefined)}</span>${who}<small class="ui-note sp-floor-state">${esc(state.label)}</small></span>${reward}${mark}</button></li>`;
         })
         .join("");
       const from = floors[0].floor.floor,

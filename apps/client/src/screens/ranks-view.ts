@@ -244,10 +244,11 @@ function roadRow(t: RoadTier, tier: number, passed: boolean) {
     ? `<span class="rk-got" role="img" aria-label="Earned">${menuIcon("check")}</span>`
     : `<span class="rk-got" aria-hidden="true"></span>`;
   const where = t.current ? `Your tier, step ${RANK_STEPS[t.step ?? 0]}. ` : "";
-  // The whole row opens its reward's large preview (item-preview.ts): a
-  // button over the row, so the row's own layout stays as it is.
-  const open = `<button type="button" class="rk-tier-open" data-rank-tier="${tier}" aria-haspopup="dialog" aria-label="${esc(t.name)}: see its reward"></button>`;
-  return `<li class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""}>${open}<i class="rk-gem" aria-hidden="true"></i><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag("You", "mark") : ""}<span class="sr-only"> ${where}From ${num(t.from)} rating.</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</li>`;
+  // The row is a button: a tap opens its reward's large preview
+  // (item-preview.ts). Its text sits inside it, so nothing covers the words
+  // (text-collisions.spec.ts); the list item only holds it.
+  const label = `${t.name}${t.current ? `, your tier, step ${RANK_STEPS[t.step ?? 0]}` : ""}, from ${num(t.from)} rating: see its reward`;
+  return `<li class="rk-tier-item"><button type="button" class="rk-tier${t.current ? " is-cur" : ""}${t.earned ? " is-earned" : ""}" style="--rank:${t.color}"${t.current ? ' aria-current="true"' : ""} data-rank-tier="${tier}" aria-haspopup="dialog" aria-label="${esc(label)}"><i class="rk-gem" aria-hidden="true"></i><span class="rk-tier-name"><b>${esc(t.name)}</b>${t.current ? tag("You", "mark") : ""}<span class="sr-only"> ${where}From ${num(t.from)} rating.</span></span><small class="rk-from ui-num" aria-hidden="true">${num(t.from)}</small>${steps(t, tier, passed)}${reward}${state}</button></li>`;
 }
 /**
  * A rank tier's reward in the large preview (item-preview.ts): its title
