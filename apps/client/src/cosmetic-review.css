@@ -17,9 +17,7 @@
 }
 .portrait-review-avatar {
   position: relative;
-  width: min(64cqw, 64cqh, 280px);
   aspect-ratio: 1;
-  transform: translateY(-10%);
 }
 .portrait-review-avatar .frame-stars {
   bottom: -24%;

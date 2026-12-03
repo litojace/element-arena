@@ -112,3 +112,23 @@
   > button:not(.close):is(:hover, :focus-visible) {
   color: var(--head-ink, var(--paper));
 }
+
+/* A confirmation's primary button (Buy, Unlock...) with room around its
+   price, as the Shop's bar has (shop-cart.css: the gold block sits 4 px in
+   on the left and 8 px on the right, then slants, so the padding makes up
+   for it; owner, 3 Dec 2026). Both buttons share one width, at least
+   124 px on a phone, where 104 left "BUY 6,200" pressed against the slant. */
+:root[data-ui="poster"] .ui-modal > .ui-actions > .ui-btn.is-primary {
+  --buy-room: 18px;
+  gap: 8px;
+  padding-left: calc(4px + var(--buy-room));
+  padding-right: calc(8px + var(--buy-room));
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .ui-modal > .ui-actions {
+    --act-w: 124px;
+  }
+  :root[data-ui="poster"] .ui-modal > .ui-actions > .ui-btn.is-primary {
+    --buy-room: 14px;
+  }
+}

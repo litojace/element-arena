@@ -837,6 +837,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving])",
     );
     layer.classList.toggle("is-covered", covered);
+    // A screen opened while the Today cards were still coming in (a tap on
+    // the rail right after a match) hides them: their entrance ends there,
+    // so it doesn't play out when the screen closes.
+    if (cardsColumn.hasAttribute("data-ui-covered"))
+      layer.classList.remove("lobby-arriving");
     rig?.suspend(covered);
     for (const seat of seatRigs) seat?.suspend(covered);
     // PLAY's glint rests while the Lobby is covered (glint.ts).

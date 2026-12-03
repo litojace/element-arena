@@ -1079,3 +1079,225 @@ test("the Wardrobe's Equip is gold", async ({ page }) => {
     "rgb(255, 214, 91)",
   );
 });
+
+// A frame shows whole on the stage: its ring, the ornament on top and a
+// boss frame's stars (owner, 3 Dec 2026: the Polar-Star Frame's star was
+// cut off at its top, the host clipping what reached above the portrait).
+for (const size of [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  SIZES[3],
+  SIZES[1],
+])
+  test(`a frame shows whole on the stage, its ornament too (${size.name})`, async ({
+    browser,
+  }) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await shopServer(page, {
+        owned: ["borealis-frame", "crown-frame", "void-frame"],
+        raids: {
+          cosmetics: ["conqueror"],
+          bosses: { grumblecrag: { clears: 16 } },
+        },
+      });
+      await openLobby(page);
+      if ("island" in size && size.island) await setInsets(page, ISLAND);
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
+      await page.click('[data-ui-mode="wardrobe"]');
+      await page.click('[data-fit-slot="frame"]');
+      for (const id of [
+        "borealis-frame",
+        "crown-frame",
+        "void-frame",
+        "conqueror",
+      ]) {
+        const tile = page.locator(`.fit-body [data-ui-item="${id}"]`).first();
+        await tile.scrollIntoViewIfNeeded();
+        await tile.click();
+        await expect(page.locator(".fit-frame-stage")).toHaveAttribute(
+          "data-preview-item",
+          id,
+        );
+        await settle(page);
+        // Every part the frame draws, against the box that clips it.
+        const parts = await page.evaluate(() => {
+          const host = document
+            .querySelector(".fit-frame-stage")!
+            .getBoundingClientRect();
+          const frame = document.querySelector(
+            ".fit-frame-avatar .portrait-frame",
+          )!;
+          const b = frame.getBoundingClientRect();
+          const pseudo = (which: "::before" | "::after") => {
+            const cs = getComputedStyle(frame, which);
+            if (cs.content === "none" || cs.display === "none") return null;
+            const left = parseFloat(cs.left),
+              top = parseFloat(cs.top);
+            const width = parseFloat(cs.width),
+              height = parseFloat(cs.height);
+            return {
+              x: b.x + left,
+              y: b.y + top,
+              right: b.x + left + width,
+              bottom: b.y + top + height,
+            };
+          };
+          const stars = frame
+            .querySelector(".frame-stars")
+            ?.getBoundingClientRect();
+          return {
+            host: {
+              x: host.x,
+              y: host.y,
+              right: host.right,
+              bottom: host.bottom,
+            },
+            ring: pseudo("::before"),
+            ornament: pseudo("::after"),
+            stars: stars
+              ? {
+                  x: stars.x,
+                  y: stars.y,
+                  right: stars.right,
+                  bottom: stars.bottom,
+                }
+              : null,
+            width: b.width,
+          };
+        });
+        expect(parts.width, id).toBeGreaterThan(100);
+        for (const [name, r] of [
+          ["ring", parts.ring],
+          ["ornament", parts.ornament],
+          ["stars", parts.stars],
+        ] as const) {
+          if (!r) continue;
+          expect(r.y, `${id} ${name} top`).toBeGreaterThanOrEqual(
+            parts.host.y - 0.5,
+          );
+          expect(r.bottom, `${id} ${name} bottom`).toBeLessThanOrEqual(
+            parts.host.bottom + 0.5,
+          );
+          expect(r.x, `${id} ${name} left`).toBeGreaterThanOrEqual(
+            parts.host.x - 0.5,
+          );
+          expect(r.right, `${id} ${name} right`).toBeLessThanOrEqual(
+            parts.host.right + 0.5,
+          );
+        }
+      }
+    } finally {
+      await context.close();
+    }
+  });
+
+// The cart (owner, 3 Dec 2026): what you try on and don't own, with its
+// bill, beside the stage that wears it all; Buy all buys each with the
+// Shop's own call, then wears the look. Laid out at the review sizes.
+for (const size of [
+  { name: "667x375", width: 667, height: 375, phone: true },
+  ...SIZES.slice(1),
+])
+  test(`the cart: try things on, see the bill, take one off, Buy all (${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await shopServer(page, { balance: 9000 });
+      const errors = await openLobby(page);
+      if ("island" in size && size.island) await setInsets(page, ISLAND);
+      await page.click('.lobby-rail [data-lobby-action="shop"]');
+      // One item: Buy sells it, no cart button beside it.
+      await page.click(".fit-deal");
+      await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
+      // The Borealis chip tries its Colors on; then the aura and the frame.
+      await page.click('[data-ui-section="collections"]');
+      await page.click('[data-fit-collection="borealis"]');
+      for (const id of ["borealis-aura", "borealis-frame"]) {
+        const tile = page.locator(`.fit-body [data-ui-item="${id}"]`).first();
+        await tile.scrollIntoViewIfNeeded();
+        await tile.click();
+      }
+      const cart = page.locator("[data-fit-cart]");
+      await expect(cart.locator(".fit-cart-count")).toHaveText("4");
+      // The item's name reads in full beside the cart and Buy.
+      const name = page.locator(".ui-panel-foot .fit-foot-text .ui-h");
+      await expect(name).toHaveText("Polar-star frame", { ignoreCase: true });
+      expect(
+        await name.evaluate((el) => el.scrollWidth <= el.clientWidth + 0.5),
+      ).toBe(true);
+      expect((await box(page, "[data-fit-cart]")).height).toBeGreaterThan(35);
+      await measured(page, size, "Shop with a cart");
+      await snap(page, info, `fitting-room-cart-bar-${size.name}`);
+
+      await cart.click();
+      const rows = page.locator(".fit-cart-row");
+      await expect(rows).toHaveCount(4);
+      // The stage wears the whole outfit (not the frame alone).
+      await expect(page.locator(".fit-stage .shop-live-stage")).not.toHaveClass(
+        /is-frame/,
+      );
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("6,200");
+      await measured(page, size, "the cart");
+      // Rows line up: the pictures in one column, the prices' right edges
+      // on one line, Take off 44 px.
+      const parts = await rows.evaluateAll((els) =>
+        els.map((el) => ({
+          art: el.querySelector(".fit-cart-art")!.getBoundingClientRect().x,
+          price: el.querySelector(".fit-cart-price")!.getBoundingClientRect()
+            .right,
+          off: el.querySelector(".fit-cart-remove")!.getBoundingClientRect()
+            .width,
+        })),
+      );
+      for (const p of parts) {
+        expect(Math.abs(p.art - parts[0].art)).toBeLessThan(0.5);
+        expect(Math.abs(p.price - parts[0].price)).toBeLessThan(0.5);
+        expect(p.off).toBeGreaterThanOrEqual(44);
+      }
+      await snap(page, info, `fitting-room-cart-${size.name}`);
+
+      // Take the aura off: it leaves the cart and the fighter.
+      await page.click('[data-fit-uncart="borealis-aura"]');
+      await expect(rows).toHaveCount(3);
+      expect(
+        decodeURIComponent(
+          (await page
+            .locator(".fit-stage .shop-live-stage")
+            .getAttribute("data-preview-look"))!,
+        ),
+      ).not.toContain("borealis-aura");
+      await expect(page.locator("[data-fit-buy-all]")).toContainText("3,950");
+
+      await page.click("[data-fit-buy-all]");
+      await expect(page.locator(".ui-modal")).toBeVisible();
+      await measured(page, size, "Buy all's confirmation");
+      await snap(page, info, `fitting-room-cart-confirm-${size.name}`);
+      await page.click("[data-ui-confirm-ok]");
+      await expect(rows).toHaveCount(0);
+      const sent = await calls(page);
+      expect(sent.filter((c: any) => c[0] === "buy")).toEqual([
+        ["buy", "cindrake-blue-flame"],
+        ["buy", "borealis-colours"],
+        ["buy", "borealis-frame"],
+      ]);
+      // Then worn: the skin and the two looks.
+      expect(sent.filter((c: any) => c[0] !== "buy")).toHaveLength(3);
+      await expect(page.locator("[data-fit-cart]")).toHaveCount(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

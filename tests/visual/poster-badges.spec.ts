@@ -93,3 +93,42 @@ for (const size of [
     }
     await context.close();
   });
+
+// The rail stays in view beside an open screen, and so does its badges'
+// ping: paused under the screen, it stood still as a ring around Missions'
+// dot until the screen closed (owner, 3 Dec 2026).
+test("a badge's ping plays on beside an open screen", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 852, height: 393 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await skipTour(page);
+  await openLobby(page);
+  // Shown now: its ping starts (three times, 1.4 s each, 0.3 s in).
+  await showAll(page);
+  await page.click('.lobby-rail [data-lobby-action="shop"]');
+  await expect(page.locator(".fit-room")).toBeVisible();
+  const ping = () =>
+    page.evaluate(() => {
+      const dot = document.querySelector('[data-badge-for="missions"]');
+      const a = document
+        .getAnimations()
+        .find(
+          (a) =>
+            (a.effect as KeyframeEffect | null)?.target === dot &&
+            (a as CSSAnimation).animationName === "lobby-badge-ping",
+        );
+      return a
+        ? { state: a.playState, time: Number(a.currentTime) }
+        : { state: "finished", time: Infinity };
+    });
+  const first = await ping();
+  expect(first.state).not.toBe("paused");
+  await page.waitForTimeout(500);
+  const later = await ping();
+  expect(later.state).not.toBe("paused");
+  if (later.state === "running") expect(later.time).toBeGreaterThan(first.time);
+  await context.close();
+});
