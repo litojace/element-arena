@@ -1,10 +1,10 @@
 # Instagram
 
-The game's Instagram, @elementarena.usa: the profile, the posts and the
+The game's Instagram, @tussletails (named @elementarena.usa until the game became TussleTails, 3 Dec 2026): the profile, the posts and the
 plan they go out on, run by Claude sessions through Meta's API ("Running
 the account" below). The owner created the account and the Meta app.
 
-Rules for everything posted (owner, 27 Nov): only the name Element Arena
+Rules for everything posted (owner, 27 Nov): only the game's name, TussleTails (Element Arena before 3 Dec; the relaunch's welcome post says "formerly Element Arena" once),
 and the game's own art and characters. Never compare the game with another
 game or company, and never use their names or hashtags.
 
@@ -164,9 +164,8 @@ they merge.
 
 ## The profile
 
-- **Handle**, the first one free: `@elementarena`, `@elementarenagame`,
-  `@playelementarena`, `@elementarenausa` (matches the website).
-- **Name**: Element Arena
+- **Handle**: `@tussletails` (the owner, 3 Dec 2026; before, `@elementarena.usa`).
+- **Name**: TussleTails
 - **Category** (professional account): Video Game
 - **Bio** (Instagram allows 150 characters; this is 102):
 
@@ -190,7 +189,7 @@ insights and scheduling.
 
 Their captions are in `scripts/instagram/plan.json`, which is what goes out
 (`tests/unit/instagram-plan.test.ts` keeps them within the rules: at most
-five hashtags, `#ElementArena`, no other game's name, at most 2,200
+five hashtags, `#TussleTails`, no other game's name, at most 2,200
 characters). Reports since December 2025 say Instagram caps posts at five
 hashtags; five works under either rule.
 
@@ -231,32 +230,40 @@ the West Coast, 8:40 PM on the East Coast). The day after each post, its story
 version goes up at 11:40 AM PT. The API can't add a link sticker, so stories
 point to the link in bio.
 
-| Date (PT)           | Post                      |
-| ------------------- | ------------------------- |
-| Mon 30 Nov, 5:40 PM | 1. Welcome                |
-| Mon 30 Nov, 5:40 PM | 2. Duels                  |
-| Mon 30 Nov, 5:40 PM | 11. Play it like an app   |
-| Tue 1 Dec, 5:40 PM  | 3. The roster             |
-| Wed 2 Dec, 11:40 AM | 16. How to play           |
-| Wed 2 Dec, 5:40 PM  | 4. Raid boss: Lumiwick    |
-| Thu 3 Dec, 9:40 AM  | 18. iPhone beta           |
-| Thu 3 Dec, 11:40 AM | 17. What's new            |
-| Thu 3 Dec, 5:40 PM  | 12. The Plaza             |
-| Fri 4 Dec, 5:40 PM  | 10. Found a bug? Tell us  |
-| Sat 5 Dec, 5:40 PM  | 13. Bring your friends    |
-| Sun 6 Dec, 5:40 PM  | 14. Terradon, reworked    |
-| Mon 7 Dec, 5:40 PM  | 5. 2v2 teams              |
-| Tue 8 Dec, 5:40 PM  | 15. Sunbara, now a healer |
-| Wed 9 Dec, 5:40 PM  | 6. Pyranda                |
-| Fri 11 Dec, 5:40 PM | 8. The Shop (Reel)        |
-| Mon 14 Dec, 5:40 PM | 7. Free-for-all           |
-| Wed 16 Dec, 5:40 PM | 9. The Spire              |
+**The relaunch as TussleTails** (owner, 3 Dec 2026: the game was renamed,
+the account became @tussletails, every earlier post was archived, and the
+plan starts again from scratch). The pictures were retaken from the renamed
+game; the brand mark reads TUSSLE in white and TAILS in the title's gold.
+Launch on a Friday, the first day of a Golden Hour weekend, then a post
+every day for two weeks:
 
-Launch day's three go out in this order, a minute or so apart, so the grid
-(newest first) starts with the home screen how-to, which is what a new
-player needs first (the owner: friends keep asking how). Its six stories
-go up right after (5:45 PM), before any other story; the welcome and duels
-stories follow the next morning, and the roster gets its own day.
+| Date (PT)           | Post                                   |
+| ------------------- | -------------------------------------- |
+| Fri 4 Dec, 5:40 PM  | 1. Welcome, 2. Duels, 16. How to play  |
+| Sat 5 Dec, 9:40 AM  | 18. iPhone beta (story 5:45 PM)        |
+| Sat 5 Dec, 5:40 PM  | 3. The roster                          |
+| Sun 6 Dec, 5:40 PM  | 17. What's new (Golden Hour from 6 PM) |
+| Mon 7 Dec, 5:40 PM  | 4. Raid boss: Lumiwick                 |
+| Tue 8 Dec, 5:40 PM  | 12. The Plaza                          |
+| Wed 9 Dec, 5:40 PM  | 5. 2v2 teams                           |
+| Fri 11 Dec, 5:40 PM | 14. Terradon                           |
+| Sat 12 Dec, 5:40 PM | 13. Bring your friends                 |
+| Sun 13 Dec, 5:40 PM | 7. Free-for-all                        |
+| Mon 14 Dec, 5:40 PM | 15. Sunbara                            |
+| Tue 15 Dec, 5:40 PM | 10. Found a bug? Tell us               |
+| Wed 16 Dec, 5:40 PM | 6. Pyranda                             |
+| Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                     |
+| Sat 19 Dec, 5:40 PM | 9. The Spire                           |
+
+Each post's story goes up at 11:40 AM PT the next day. **Post 11** (Play it
+like an app) is out of the plan until the owner sends new iPhone
+screenshots: the ones in `scripts/instagram/phone/` show the old name on the
+icon, the share sheet and the Add to Home Screen box. With new ones, run
+`phone-howto.py` and `HOWTO=1`, then put it back on a free evening (Thu
+10 Dec was kept for it).
+
+The first plan (30 Nov to 16 Dec, as Element Arena) went out until 2 Dec
+and is archived on the account.
 
 Post 17, What's new (owner, 2 Dec: "there are new features"): the 1 Dec
 update (#811 Plaza gift boxes, #813 Void Shards, Golden Hour, win-streak

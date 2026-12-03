@@ -130,7 +130,7 @@ const POSTS = [
     name: "duels",
     kind: "shot",
     el: EL.water,
-    art: screen("duels/008.png"),
+    art: screen("duels/014.png"),
     eyebrow: "1v1 duels",
     title: "Dodge. Dash. Land the big one.",
     line: "Every fight is live: aim your skills, read your rival, time your ultimate.",
@@ -649,14 +649,22 @@ const HOWTO_SHOTS = {
   cover: screen("duels/026.png"),
   done: screen("ffa/018.png"),
 };
-function iconAndGame(phone, size, shot, feedWidth = 800) {
+function iconAndGame(phone, size, shot, feedWidth = 800, own = false) {
   const w = size === "story" ? 900 : feedWidth;
-  return `<div class="pair" style="width:${w}px"><div class="icon-shot"><img src="${url(`${PHONE}/${phone.icon.file}`)}"></div><div class="land" style="width:${w}px"><img src="${url(shot.file)}"></div></div>`;
+  // `own`: the game's own icon and name, drawn as a home screen shows them,
+  // where the phone's icon would show an older name (the iPhone beta post).
+  const icon = own
+    ? `<div class="icon-shot own"><img src="${ICON}"><span>TussleTails</span></div>`
+    : `<div class="icon-shot"><img src="${url(`${PHONE}/${phone.icon.file}`)}"></div>`;
+  return `<div class="pair" style="width:${w}px">${icon}<div class="land" style="width:${w}px"><img src="${url(shot.file)}"></div></div>`;
 }
 const PAIR_CSS = `
 .pair { position: relative; display: grid; justify-items: center; gap: 14px; }
 .icon-shot { position: relative; z-index: 2; width: 170px; padding: 9px; background: var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 rgba(0,0,0,.35); transform: rotate(-4deg); }
 .icon-shot img { width: 100%; display: block; border-radius: 18px; }
+.icon-shot.own { padding: 14px 14px 10px; }
+.icon-shot.own img { border-radius: 30px; }
+.icon-shot.own span { display: block; margin-top: 8px; text-align: center; font: 500 21px/1.2 Archivo; color: #fff; }
 .land { aspect-ratio: 2868 / 1320; border: 14px solid var(--ink); border-radius: 44px; overflow: hidden; box-shadow: 16px 16px 0 rgba(0,0,0,.35); transform: rotate(-1.5deg); background: var(--ink); }
 .land img { width: 100%; height: 100%; display: block; }
 p b { font-weight: 800; }
@@ -1082,6 +1090,7 @@ function betaSlides(id, phone) {
         "feed",
         HOWTO_SHOTS.cover,
         size === "story" ? 700 : 640,
+        true,
       ),
       steps,
       GUIDE_CSS +
