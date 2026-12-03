@@ -57,7 +57,8 @@ export const PETS: Record<PetSpecies, PetSpeciesInfo> = {
  * with `chance`, and then rests `cooldown` seconds.
  *
  * Tuned with the Expert bot (3 Dec, scripts/balance/pet-edge.ts, docs/pets.md
- * "Balance"): each wins about 3-4 points more of the duels it is in.
+ * "Balance"): each wins about 3-4 points more of the duels it is in
+ * against Expert, 5-10 against Hard.
  *
  * The owner's third idea was to stop critical hits, but the game has none
  * (every hit deals what its skill says). Guard keeps the idea: it stops

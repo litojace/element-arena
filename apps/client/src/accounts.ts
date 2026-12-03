@@ -1693,6 +1693,11 @@ export class AccountUI {
     )
       return;
     this.fitLoading = false;
+    // Pets changed, or failed to load? (Their clock, `now`, moves on
+    // every load: not a change.)
+    const petsKey = () =>
+      `${this.pets && JSON.stringify({ ...this.pets, now: 0 })}|${this.petsProblem}`;
+    const petsBefore = petsKey();
     if (pets.status === "fulfilled") {
       this.pets = petStateOf(pets.value);
       this.petsAt = Date.now();
@@ -1717,7 +1722,7 @@ export class AccountUI {
     // Opened again on the copies it already showed: nothing to redraw.
     if (
       !this.fitProblem &&
-      pets.status !== "fulfilled" &&
+      petsKey() === petsBefore &&
       [this.economy, this.fitProgress, this.fitLoading].every(
         (v, i) => v === shown[i],
       )

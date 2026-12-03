@@ -22,6 +22,21 @@ const API: Record<string, unknown> = {
     ownedTitles: [title(1, "Cragbreaker", "#d9b98a")],
     guest: false,
   },
+  // Pets (docs/pets.md): none woken yet, so the Pets tab shows its full
+  // catalogue (tests/visual/shop-server.ts plays its calls).
+  "/api/pets": {
+    pets: Object.fromEntries(
+      ["sproutling", "quillpup", "shellkin"].map((s) => [
+        s,
+        { adopted: false, trialUsed: false, powerUntil: null },
+      ]),
+    ),
+    skins: [],
+    active: null,
+    wearing: {},
+    now: new Date().toISOString(),
+    balance: 2340,
+  },
   "/api/economy": {
     journey: {
       xp: 2600,
