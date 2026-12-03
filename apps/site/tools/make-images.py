@@ -50,8 +50,12 @@ GALLERY = {
 }
 BOSSES = ["grumblecrag", "tidewyrm", "gloomshade", "somnara", "prismatail", "emberwing", "storm-twins"]
 # Real gameplay captures (docs/app-store-screenshots.md): the Mobile
-# section's phone shows the duel.
+# section's phone shows the duel first.
 SCREENS = ["2-duel"]
+# Then, in turn, a raid, the Plaza and a 2v2, from the README's pictures
+# (docs/readme, the same phone held sideways; scripts/readme retakes them).
+README = ROOT / "docs/readme"
+PHONE = ["raid", "plaza", "teams"]
 
 
 def save(im: Image.Image, path: Path, webp_q=78, avif_q=55):
@@ -106,6 +110,11 @@ def main():
                 fit_width(im, w).save(OUT / f"shots/{name}-{w}.webp", "WEBP", quality=74, method=6)
     else:
         print(f"skipped screenshots: {SHOTS} missing (run scripts/app-store first)", file=sys.stderr)
+
+    for name in PHONE:
+        im = Image.open(README / f"{name}.webp").convert("RGB")
+        for w in (720, 1280):
+            fit_width(im, w).save(OUT / f"shots/phone-{name}-{w}.webp", "WEBP", quality=74, method=6)
 
     icon = Image.open(PUBLIC / "icons/arena-512.png").convert("RGBA")
     icon.resize((32, 32), Image.LANCZOS).save(OUT.parent / "favicon-32.png")
