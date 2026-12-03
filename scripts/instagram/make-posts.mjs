@@ -284,8 +284,10 @@ const POSTS = [
 ];
 
 const ICON = url("apps/client/public/icons/arena-512.png");
-/** The game's name: a skewed ink block, as the Lobby's LOBBY / PLAZA tab. */
-const LOGO = `<div class="logo"><span><img src="${ICON}">Element Arena</span></div>`;
+/** The game's name: a skewed ink block, as the Lobby's LOBBY / PLAZA tab,
+ * with TAILS in the gold the game's title gives it (Tussle<span>Tails</span>,
+ * themes/poster/onboarding.css). */
+const LOGO = `<div class="logo"><span><img src="${ICON}">Tussle<b>Tails</b></span></div>`;
 /** Where to play: the Lobby's PLAY, an ink block with the red bar under it. */
 const PLAY = `<div class="play"><span>Play free · link in bio</span></div>`;
 
@@ -302,6 +304,7 @@ html, body { margin: 0; overflow: hidden; background: var(--ink); color: var(--i
 .logo { align-self: flex-start; display: inline-block; background: var(--ink); padding: 10px 26px 10px 14px; transform: skewX(-10deg); box-shadow: 8px 8px 0 rgba(0,0,0,.35); }
 .logo span { display: flex; align-items: center; gap: 16px; transform: skewX(10deg); font: 400 44px/1 Anton; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
 .logo img { width: 60px; height: 60px; border: 3px solid #fff; }
+.logo b { font-weight: 400; color: #ffd65b; margin-left: -16px; }
 .chip { align-self: flex-start; background: var(--ink); color: #fff; font: 800 28px/1 Archivo; text-transform: uppercase; letter-spacing: .06em; padding: 10px 16px; }
 h1 { margin: 0; font: 400 124px/.92 Anton; text-transform: uppercase; color: var(--ink); text-wrap: balance; }
 p { margin: 0; font: 600 34px/1.3 Archivo; color: var(--ink); text-wrap: pretty; }
@@ -666,7 +669,7 @@ function howtoCover(size, phone) {
       size,
       `<div class="chip">Open beta · iPhone · 30 seconds</div><h1>Play it like an app.</h1>`,
       iconAndGame(phone, size, HOWTO_SHOTS.cover),
-      `<p>Add Element Arena to your home screen: fullscreen, no download, one tap to open. <b>Swipe for the 5 steps.</b></p>`,
+      `<p>Add TussleTails to your home screen: fullscreen, no download, one tap to open. <b>Swipe for the 5 steps.</b></p>`,
       PAIR_CSS,
     )
   );
