@@ -133,6 +133,22 @@ for (const dpr of [2, 3])
       const clip = (await grid.boundingBox())!;
       clip.height = Math.min(clip.height, 390 - clip.y);
       const svgShot = await page.screenshot({ clip });
+      // Each whole picture on screen, to name the one that went soft.
+      const tiles = await page.evaluate(() =>
+        Array.from(
+          document.querySelectorAll<HTMLImageElement>(".roster-looks img"),
+          (img) => {
+            const r = img.getBoundingClientRect();
+            return {
+              key: img.dataset.thumb!,
+              clip: { x: r.x, y: r.y, width: r.width, height: r.height },
+            };
+          },
+        ).filter((t) => t.clip.y + t.clip.height <= 390),
+      );
+      const tileSvg = [];
+      for (const t of tiles)
+        tileSvg.push(sharpness(await page.screenshot({ clip: t.clip })));
       await page.evaluate(() => (window as any).__releaseIdle());
 
       // Painted in quiet moments, then shown in place.
@@ -155,11 +171,19 @@ for (const dpr of [2, 3])
         expect(t.tall).toBeGreaterThanOrEqual(t.needed);
       }
       const bitmapShot = await page.screenshot({ clip });
+      const perTile: string[] = [];
+      for (const [i, t] of tiles.entries())
+        perTile.push(
+          `${t.key} ${(sharpness(await page.screenshot({ clip: t.clip })) / tileSvg[i]!).toFixed(3)}`,
+        );
       // As sharp as the SVGs, and the same picture. In Poster (29 Nov 2026)
       // 1.5× bitmaps measured 1.004 and 0.998 of the SVGs here at 2× and 3×,
       // and 0.977 on CI's software renderer; bitmaps at their shown size
       // (1×) measured 0.967 and 0.970 here, which this still fails.
-      expect(sharpness(bitmapShot) / sharpness(svgShot)).toBeGreaterThan(0.972);
+      expect(
+        sharpness(bitmapShot) / sharpness(svgShot),
+        `sharpness of each picture, bitmap over SVG: ${perTile.join(", ")}`,
+      ).toBeGreaterThan(0.972);
       expect(differing(svgShot, bitmapShot, dpr - 1)).toBeLessThan(0.0012);
 
       // Built again (another tab and back), the screen takes the bitmaps at
