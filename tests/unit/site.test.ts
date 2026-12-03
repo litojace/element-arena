@@ -383,6 +383,8 @@ describe("website", () => {
       "account/index.html",
       "privacy/index.html",
       "support/index.html",
+      // The iPhone beta's short link (owner, 3 Dec 2026).
+      "iphone/index.html",
     ]) {
       const text = readFileSync(path.join(SITE, page), "utf8");
       const config = text.indexOf('<script src="/config.js"');

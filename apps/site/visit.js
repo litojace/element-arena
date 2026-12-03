@@ -57,5 +57,7 @@
       p_new_today: newToday,
     }),
     credentials: "omit",
+    // A page that moves on at once (/iphone/) still sends it.
+    keepalive: true,
   }).catch(() => {});
 })();
