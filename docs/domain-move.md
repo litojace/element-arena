@@ -88,6 +88,18 @@ before step 7 and not since (`auth.sessions.refreshed_at`).
   `/iphone/` serve the website; `www` answers 301 to the apex.
 - Step 4 done: `CLIENT_ORIGIN` set; the server redeployed (live 12:44 PM PT).
   The API's preflight allows both game origins and refuses others (403).
+- Step 6 done: #845 merged (968e981, ~1:31 PM PT) after its full run.
+- Step 7 done: game `VITE_SITE_URL` and website `SITE_GAME_URL` set to
+  `play.tussletails.com`; both rebuilt (live 1:33 PM PT). From then on the
+  old address hands players over.
+- Step 8, live (1:35 PM PT): a throwaway guest put on
+  `play.elementarenausa.com/?room=…` arrived on `play.tussletails.com` as the
+  same account, with the invite (the game opened the room panel at once),
+  Remember me, no token left in the address bar, the old address's cookie
+  gone, and still signed in after a reload. The test account was deleted.
+  Both websites link to `play.tussletails.com`; the canonical is
+  `https://tussletails.com/`; privacy and support answer on both game
+  hosts. Still for the owner: steps 5, 9 and 10.
 
 ## The move to play.elementarenausa.com (25 Nov 2026)
 
