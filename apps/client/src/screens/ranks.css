@@ -176,6 +176,19 @@
 .rk-road .rk-from {
   display: none;
 }
+/* The row is a button (a tap opens its preview, item-preview.ts): a
+   button's own look reset, in :where() so the row's rules here win. */
+:where(button.rk-tier) {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
 .rk-road-list {
   list-style: none;
   margin: 0;
@@ -208,10 +221,10 @@
   width: 2px;
   background: var(--ui-line-2);
 }
-.rk-tier:first-child::before {
+.rk-tier-item:first-child > .rk-tier::before {
   top: 50%;
 }
-.rk-tier:last-child::before {
+.rk-tier-item:last-child > .rk-tier::before {
   bottom: 50%;
 }
 .rk-gem {
