@@ -105,7 +105,7 @@ Chinese, Japanese and Korean, each cute, funny and Gen Z, never rude
 ([docs/localization.md](docs/localization.md): the voice, the glossary and
 which screens are done). On a translated screen (Settings so far) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
-files of `i18n/messages/` in the same change; look at the longest
+languages of its area file (`i18n/areas/`) in the same change; look at the longest
 languages (Spanish, Vietnamese) at 667×375 too. Players get the picker only
 once the main screens are translated (`LANGUAGES_FOR_EVERYONE`); until then
 open the game with `?lang=vi` (es, zh-Hans, ja, ko) to see it.

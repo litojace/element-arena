@@ -118,3 +118,15 @@
     "Archivo", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR",
     "Malgun Gothic", system-ui, sans-serif;
 }
+
+/* Where a line may break, as each language's readers expect: Japanese
+   between phrases, not inside a word (称号, プロフィール were split over two
+   lines; Chrome and Edge, others break as before); Korean at spaces, as
+   Korean is set. */
+:root[data-ui="poster"]:lang(ja) {
+  word-break: auto-phrase;
+}
+:root[data-ui="poster"]:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}

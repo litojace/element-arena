@@ -6,7 +6,7 @@ way its own players talk, **cute, funny and Gen Z, never rude**.
 
 This page is the plan, the rules for the code, and the voice of each
 language. Code: `apps/client/src/i18n/` (`index.ts` and one file per
-language in `messages/`).
+area of the game in `areas/`, every language side by side).
 
 ## Where it stands
 
@@ -44,10 +44,13 @@ the device (`ea-locale`).
 ## Rules for the code
 
 - **Words go through `t()`** on a translated screen:
-  `t("settings.motion.note")`. A new line goes in `messages/en.ts` and in
-  each of the other five files in the same change; TypeScript fails on a
-  missing one, and `tests/unit/i18n.test.ts` on a line whose `{params}`
-  differ from English.
+  `t("settings.motion.note")`. Lines live by area of the game, one file
+  each in `apps/client/src/i18n/areas/` (settings, lobby, battle…), English
+  first and then the five others side by side, registered in `AREAS`
+  (`i18n/index.ts`). A new line goes in all six languages in the same
+  change: TypeScript fails on a missing or extra one, and
+  `tests/unit/i18n.test.ts` on `{params}` that differ from English or a
+  key in two areas.
 - **Keys** name the screen, then the thing: `settings.logout.guestNote`.
 - **`{name}`** is filled by `t(key, { name })`. Escape a param that came
   from a player (`escape(account.displayName)`); the lines themselves are
@@ -58,9 +61,12 @@ the device (`ea-locale`).
   word order differs. One line with params: `"Skill {n} · {seconds}s cooldown"`.
 - **Names stay names**: fighters, bosses, Element Arena, Instagram's handle,
   app icon names. Game words follow the glossary below.
-- **Changing language** sets `<html lang>` and fires `ea-locale-change`.
-  Settings draws itself again; a screen that keeps words on the page should
-  redraw on that event once it is translated.
+- **Changing language** (only in the hub) keeps the choice and loads the
+  game again, so every screen, the Lobby behind Settings included, comes
+  back in the new language; no screen has to redraw itself.
+- **Line breaks**: Japanese breaks between phrases (`word-break:
+auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
+  (`themes/poster/fonts.css`).
 - **Fonts**: Anton and Archivo carry Latin and Vietnamese. Chinese, Japanese
   and Korean use the phone's own fonts (`themes/poster/fonts.css`), chosen
   by `lang`, with a heavy cut under headings so a CJK title is as bold as

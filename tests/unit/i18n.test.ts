@@ -50,6 +50,12 @@ describe("the language files", () => {
     }
   });
 
+  it("keep each key in one area of the game", async () => {
+    const { AREA_KEYS } = await load();
+    const all = AREA_KEYS.flat();
+    expect(all.filter((k, i) => all.indexOf(k) !== i)).toEqual([]);
+  });
+
   it("are plain text, safe to put in HTML as they are", async () => {
     const { MESSAGES } = await load();
     for (const [id, lines] of Object.entries(MESSAGES))
@@ -127,6 +133,15 @@ describe("choosing a language", () => {
     );
     m.setLocale("ko");
     expect(m.t("skills.title", { name: "Pyranda" })).toBe("Pyranda의 스킬");
+  });
+
+  it("translated() gives a data line by id, else the data's English", async () => {
+    search = "?lang=ja";
+    const m = await load();
+    expect(m.translated("settings.title", "Settings")).toBe("設定");
+    expect(m.translated("missions.nope", "Win {n} matches", { n: 3 })).toBe(
+      "Win 3 matches",
+    );
   });
 
   it("matches the device's language to the closest one it has", async () => {

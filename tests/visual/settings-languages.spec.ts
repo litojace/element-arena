@@ -174,7 +174,7 @@ for (const lang of LANGS)
       }
     });
 
-test("Language lists every language in its own words; picking one redraws Settings in it", async ({
+test("Language lists every language in its own words; picking one loads the game in it", async ({
   browser,
 }, info) => {
   test.setTimeout(120_000);
@@ -225,24 +225,16 @@ test("Language lists every language in its own words; picking one redraws Settin
     const widths = list.buttons.map((b) => b.w);
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
     await snap(page, info, "settings-language-list-667x375");
-    await page.locator('[data-locale="vi"]').click();
-    await expect(page.locator("#dialog .dialog-toolbar > h2")).toHaveText(
-      "Cài đặt",
-    );
-    await expect(page.locator("#settings-language")).toHaveText("Tiếng Việt");
-    expect(await page.evaluate(() => document.documentElement.lang)).toBe("vi");
+    // Picking one keeps it and loads the game again, every screen in it.
+    await Promise.all([
+      page.waitForEvent("framenavigated"),
+      page.locator('[data-locale="vi"]').click(),
+    ]);
+    await page.waitForFunction(() => document.documentElement.lang === "vi");
     expect(await page.evaluate(() => localStorage.getItem("ea-locale"))).toBe(
       "vi",
     );
-    await snap(page, info, "settings-language-picked-vi-667x375");
-    // Kept for the next visit: tests/unit/i18n.test.ts.
-    // And back to English, the back button in the language's words.
-    await page.locator("#settings-language").click();
-    await expect(page.locator("#language-back")).toHaveText("Cài đặt");
-    await page.locator('[data-locale="en"]').click();
-    await expect(page.locator("#dialog .dialog-toolbar > h2")).toHaveText(
-      "Settings",
-    );
+    await page.waitForFunction(() => !!(window as any).__sock);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

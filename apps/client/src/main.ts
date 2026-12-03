@@ -6430,8 +6430,13 @@ function showLanguages() {
     document.querySelectorAll<HTMLButtonElement>("[data-locale]"),
   ))
     b.onclick = () => {
-      setLocale(b.dataset.locale as Locale);
-      showSettings();
+      const id = b.dataset.locale as Locale;
+      if (id === locale()) return showSettings();
+      setLocale(id);
+      // Every screen in the new language at once, the Lobby behind this
+      // one too: the game loads again (only offered in the hub, never in a
+      // match, so nothing is lost).
+      location.reload();
     };
 }
 /**

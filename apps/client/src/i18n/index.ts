@@ -4,8 +4,8 @@
  * (cute, funny, Gen Z, never rude: docs/localization.md).
  *
  * - `t("settings.title")` gives a line in the player's language. Every
- *   language has every line (TypeScript checks it: messages/*.ts), and
- *   `{name}` in a line is filled from `params`.
+ *   language has every line (TypeScript checks it: areas/*.ts, one file
+ *   per area of the game), and `{name}` in a line is filled from `params`.
  * - Lines are plain text, safe in HTML as they are
  *   (tests/unit/i18n.test.ts): escape a param that came from a player.
  * - `<html lang>` follows the language, so the browser picks the right
@@ -19,16 +19,36 @@
  * game. `LANGUAGES_FOR_EVERYONE` turns it on for all, and the device's own
  * language then picks the first one (docs/localization.md, "Rollout").
  */
-import { en, type MessageKey, type Messages } from "./messages/en";
-import { es } from "./messages/es";
-import { ja } from "./messages/ja";
-import { ko } from "./messages/ko";
-import { vi } from "./messages/vi";
-import { zhHans } from "./messages/zh-Hans";
+import { hub } from "./areas/hub";
+import { match } from "./areas/match";
+import { players } from "./areas/players";
+import { progress } from "./areas/progress";
+import { quips } from "./areas/quips";
+import { results } from "./areas/results";
+import { settings } from "./areas/settings";
+import type { Lines, Locale } from "./define";
 
-export type { MessageKey } from "./messages/en";
+export type { Locale } from "./define";
 
-export type Locale = "en" | "vi" | "es" | "zh-Hans" | "ja" | "ko";
+/**
+ * Every area of the game with its own lines (areas/*.ts, one file each, so
+ * screens are translated apart). A key lives in one area only (the unit
+ * test); its first word names the screen.
+ */
+const AREAS = [
+  settings,
+  hub,
+  match,
+  results,
+  players,
+  progress,
+  quips,
+] as const;
+
+type Area = (typeof AREAS)[number];
+type KeysOf<A> = A extends { en: infer E } ? keyof E : never;
+export type MessageKey = KeysOf<Area> & string;
+export type Messages = Lines<Record<MessageKey, string>>;
 
 /** Each language, by its own name, in the picker's order. */
 export const LOCALES: readonly { id: Locale; name: string }[] = [
@@ -40,14 +60,17 @@ export const LOCALES: readonly { id: Locale; name: string }[] = [
   { id: "ko", name: "한국어" },
 ];
 
-export const MESSAGES: Readonly<Record<Locale, Messages>> = {
-  en,
-  vi,
-  es,
-  "zh-Hans": zhHans,
-  ja,
-  ko,
-};
+export const MESSAGES = Object.fromEntries(
+  LOCALES.map(({ id }) => [
+    id,
+    Object.assign({}, ...AREAS.map((area) => area[id])) as Messages,
+  ]),
+) as Readonly<Record<Locale, Messages>>;
+
+/** Each area's keys, for the test that no key is in two areas. */
+export const AREA_KEYS: readonly (readonly string[])[] = AREAS.map((area) =>
+  Object.keys(area.en),
+);
 
 /** Every player gets the picker, and the device's language at first. */
 export const LANGUAGES_FOR_EVERYONE = false;
@@ -127,8 +150,9 @@ export const languagePickerOffered = () =>
   LANGUAGES_FOR_EVERYONE || read() !== null;
 
 /**
- * Switch language, now and for the next visits. Screens that are open
- * redraw on `ea-locale-change` (Settings does).
+ * Switch language, now and for the next visits. Settings' Language list
+ * then loads the game again, so every screen shows it; `ea-locale-change`
+ * tells anything that wants to know sooner.
  */
 export function setLocale(value: Locale) {
   write(value);
@@ -144,9 +168,29 @@ export function t(
   key: MessageKey,
   params?: Readonly<Record<string, string | number>>,
 ): string {
-  const line = MESSAGES[current][key] ?? en[key];
+  const line = MESSAGES[current][key] ?? MESSAGES.en[key];
   if (!params) return line;
   return line.replace(/\{(\w+)\}/g, (whole, name: string) =>
     name in params ? String(params[name]) : whole,
   );
+}
+
+/**
+ * A line for game data named by id (a mission, a journey step, a quip):
+ * the key's line where every language has it, else `fallback`, the
+ * data's own English. For keys built at run time, which `t()` can't check;
+ * the unit test still holds every area's keys in all six languages.
+ */
+export function translated(
+  key: string,
+  fallback: string,
+  params?: Readonly<Record<string, string | number>>,
+): string {
+  return key in MESSAGES.en
+    ? t(key as MessageKey, params)
+    : params
+      ? fallback.replace(/\{(\w+)\}/g, (whole, name: string) =>
+          name in params ? String(params[name]) : whole,
+        )
+      : fallback;
 }
