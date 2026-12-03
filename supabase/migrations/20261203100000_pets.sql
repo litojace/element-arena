@@ -254,17 +254,18 @@ end; $$;
 -- A pet skin, kept for good.
 create or replace function public.arena_pet_buy_skin(p_skin text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
-declare me uuid = auth.uid(); skin public.arena_pet_skins;
+declare me uuid = auth.uid(); skin public.arena_pet_skins; got integer;
 begin
   perform public.arena_require_player();
   select * into skin from public.arena_pet_skins where id = p_skin and active;
   if not found then raise exception 'That skin is not for sale'; end if;
-  if exists (select 1 from public.arena_pet_skins_owned where player_id = me and skin_id = p_skin) then
-    raise exception 'You already own this';
-  end if;
-  perform public.arena_pet_pay(me, skin.price, 'pet-skin:' || p_skin);
+  -- Owned first, then paid (one transaction): a second tap at the same
+  -- moment waits on this row, then finds it and pays nothing.
   insert into public.arena_pet_skins_owned(player_id, skin_id) values (me, p_skin)
   on conflict do nothing;
+  get diagnostics got = row_count;
+  if got = 0 then raise exception 'You already own this'; end if;
+  perform public.arena_pet_pay(me, skin.price, 'pet-skin:' || p_skin);
   return public.arena_pet_state_for(me);
 end; $$;
 
