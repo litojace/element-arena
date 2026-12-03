@@ -51,7 +51,7 @@ import {
 import { viewportHeight, viewportLandscape } from "./viewport-size";
 import { RoomInvites } from "./room-invites";
 import { AnnouncementBanner } from "./announcements";
-import { moveNotice, newAddress } from "./domain-move";
+import { moveTo, newAddress } from "./domain-move";
 import { serverNow } from "./server-clock";
 import { PvpSpectator } from "./pvp-spectator";
 import {
@@ -352,7 +352,12 @@ import {
   zoneClock,
 } from "./networking/timeline-lead";
 import { rankChip, rankChipKey, rankNews } from "./rank-chip";
-import { AccountUI } from "./accounts";
+import {
+  AccountUI,
+  forgetKeptSession,
+  keptSession,
+  remembersSession,
+} from "./accounts";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
   curtainCovers,
@@ -548,6 +553,22 @@ import "./result-extras.css";
 import { partyInviteRow } from "./screens/friends-view";
 import { partySheetMarkup, readyOf } from "./party-sheet";
 import { applyUiTheme } from "./ui-theme";
+// On the game's old address: go to the new one, signed in (domain-move.ts).
+// This runs first, before anything reads the address (an invite's ?room=)
+// or the account loads, so the page leaves with all of it untouched.
+{
+  const moved = newAddress(location.hostname, import.meta.env.VITE_SITE_URL);
+  if (moved) {
+    const { url, forget } = moveTo({
+      origin: moved,
+      href: location.href,
+      kept: keptSession(),
+      remembered: remembersSession(),
+    });
+    if (forget) forgetKeptSession();
+    location.replace(url);
+  }
+}
 // The player's look (ui-theme.ts), before anything is drawn.
 void applyUiTheme();
 const audio = new AudioManager();
@@ -2474,15 +2495,6 @@ let watching = "";
 const pvpSpectator = new PvpSpectator();
 /** Announcements from the admins, as a banner (announcements.ts). */
 const announcements = new AnnouncementBanner();
-// On the game's old address: offer the new one (domain-move.ts).
-{
-  const moved = newAddress(location.hostname, import.meta.env.VITE_SITE_URL);
-  if (moved)
-    announcements.notice(moveNotice(moved), {
-      href: `${moved}/`,
-      label: "Open",
-    });
-}
 const roomInvites = new RoomInvites({
   accountId: () => accountsUI?.account?.id,
   canJoin: () => connected && !!accountsUI?.account && !myId,

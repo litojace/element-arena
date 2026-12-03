@@ -71,9 +71,7 @@
 :root[data-ui="poster"] .announcement-text b {
   color: var(--ui-dim);
 }
-:root[data-ui="poster"]
-  .announcement-banner
-  :is(.announcement-ok, .announcement-go) {
+:root[data-ui="poster"] .announcement-banner .announcement-ok {
   border-radius: 0;
   background: var(--gold);
   color: var(--ink);
@@ -81,11 +79,6 @@
   font-weight: 400;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-}
-:root[data-ui="poster"] .announcement-banner .announcement-ok.is-quiet {
-  border: 0;
-  background: var(--ink-3);
-  color: var(--paper);
 }
 
 /* The party over the Lobby's stage: its bar (faces, size, Leave party) and

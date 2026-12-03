@@ -56,7 +56,7 @@ jobs:
             fi
             exit 0
           fi
-          body="On ${SHA:0:7}, https://play.elementarenausa.com serves headers that differ from apps/client/security-headers.json. Run: $RUN
+          body="On ${SHA:0:7}, https://play.tussletails.com serves headers that differ from apps/client/security-headers.json. Run: $RUN
 
           \`\`\`
           $(cat check.txt)

@@ -186,7 +186,7 @@ strong {
 .nav a[aria-current="page"]::before {
   transform: skewX(-12deg) scaleX(1);
 }
-/* Home: back to the website's front page (elementarenausa.com). */
+/* Home: back to the website's front page (tussletails.com). */
 .nav .home {
   color: var(--paper);
 }

@@ -11,10 +11,11 @@ import {
   showAppleSignInAtOnce,
 } from "../../../packages/shared/src/apple-device";
 import "./apple-sign-in.css";
+import { carriedSession } from "./domain-move";
 import {
   confirmedRead,
   sessionCookieStorage,
-  sharesSession,
+  sessionDomain,
 } from "../../../packages/shared/src/session-cookie";
 import {
   nameAllowed,
@@ -164,9 +165,10 @@ const PRELOAD_GAP_MS = 4000;
 const PROFILE_EXTRAS_MS = 4000;
 const storageKey = "parena-auth";
 /**
- * On elementarenausa.com the session lives in a cookie for the whole domain,
- * shared with the website's account area and its Play button
- * (packages/shared/src/session-cookie.ts, docs/website-accounts.md). Anywhere
+ * On tussletails.com (and the old elementarenausa.com) the session lives in
+ * a cookie for the whole domain, shared with the website's account area and
+ * its Play button (packages/shared/src/session-cookie.ts,
+ * docs/website-accounts.md). Anywhere
  * else (other hosts, local dev, the iPhone app) it stays in this origin's
  * storage as before.
  */
@@ -185,12 +187,13 @@ const ownStorage = {
   },
 };
 /** A session too big to share (MAX_SHARED) stays in ownStorage, unshared. */
-const sharedCookie =
-  typeof document !== "undefined" &&
-  !isNativeApp() &&
-  sharesSession(location.hostname)
-    ? sessionCookieStorage(document, ownStorage)
+const cookieDomain =
+  typeof document !== "undefined" && !isNativeApp()
+    ? sessionDomain(location.hostname)
     : null;
+const sharedCookie = cookieDomain
+  ? sessionCookieStorage(document, ownStorage, cookieDomain)
+  : null;
 sharedCookie?.adopt(storageKey);
 const storage = sharedCookie ?? ownStorage;
 
@@ -201,6 +204,55 @@ function remember(value: boolean) {
   const token = storage.getItem(storageKey);
   storage.removeItem(storageKey);
   if (token) storage.setItem(storageKey, token);
+}
+// A session carried from the game's old address (domain-move.ts): out of
+// the address bar before anything else reads it, and "Remember me" set
+// before Supabase stores the session it is swapped for (AccountUI).
+const CARRIED_KEY = "ea-carried-session";
+const carried =
+  typeof location !== "undefined" ? carriedSession(location.hash) : null;
+if (carried) {
+  history.replaceState(
+    history.state,
+    "",
+    `${location.pathname}${location.search}`,
+  );
+  if (carried.remember) remember(true);
+  // The old address has already forgotten this session, so keep the token
+  // here until Supabase has answered for it (adoptCarried): a guest whose
+  // swap got no answer, or who closed the tab mid-swap, still has it on the
+  // next visit.
+  keepCarried(carried.refreshToken);
+}
+function keepCarried(token: string | null) {
+  try {
+    if (token) localStorage.setItem(CARRIED_KEY, token);
+    else localStorage.removeItem(CARRIED_KEY);
+  } catch {
+    // Storage blocked: the swap below still runs once.
+  }
+}
+function keptCarried(): string | null {
+  try {
+    return localStorage.getItem(CARRIED_KEY);
+  } catch {
+    return null;
+  }
+}
+
+/** The session this device keeps (Supabase's JSON), for domain-move.ts. */
+export function keptSession(): string | null {
+  return storage.getItem(storageKey);
+}
+/** Is "Remember me" on for the kept session? */
+export function remembersSession(): boolean {
+  return sharedCookie
+    ? sharedCookie.remembered()
+    : localStorage.getItem("parena-remember") === "yes";
+}
+/** Forget the kept session on this device without signing out (it moved). */
+export function forgetKeptSession() {
+  storage.removeItem(storageKey);
 }
 type Hooks = {
   openDialog: (html: string) => void;
@@ -271,6 +323,43 @@ type Hooks = {
    */
   invitedFriends?: () => ReadonlySet<string>;
 };
+/**
+ * Swap a refresh token carried from the old address for this address's own
+ * session (a few tries: the old address already forgot it). Supabase stores
+ * the session and announces it as a sign-in.
+ */
+async function adoptCarried(client: NonNullable<AccountUI["client"]>) {
+  let token = carried?.refreshToken ?? null;
+  if (!token) {
+    // An earlier visit's swap got no answer. Try it again, unless someone
+    // has signed in on this device since: never switch them to another
+    // account.
+    token = keptCarried();
+    if (!token) return;
+    const { data } = await client.auth.getSession();
+    if (data.session) return keepCarried(null);
+  }
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const { error } = await client.auth.refreshSession({
+        refresh_token: token,
+      });
+      // A token Supabase refused (ended, or already swapped) won't work
+      // on a retry either: carry on signed out. Only no answer, or a
+      // server error, is worth another try.
+      const retry =
+        !!error &&
+        (error.name === "AuthRetryableFetchError" ||
+          (error.status ?? 0) >= 500);
+      if (!retry) return keepCarried(null);
+    } catch {
+      // No answer: try again shortly.
+    }
+    await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
+  }
+  // Still no answer: the token stays kept for the next visit.
+}
+
 export class AccountUI {
   /*
    * What the first screen shows is kept on this device as it changes
@@ -435,8 +524,9 @@ export class AccountUI {
         });
       }, 0);
     });
-    void this.client.auth
-      .getSession()
+    const client = this.client;
+    void adoptCarried(client)
+      .then(() => client.auth.getSession())
       .then(({ data }) => this.setSession(data.session));
     const returned = readAuthReturn(location.pathname, location.search);
     // An expired or reused link still returns here, with Supabase's error in
@@ -767,7 +857,7 @@ export class AccountUI {
     this.copyStore.forget();
   }
   /**
-   * With the shared cookie (elementarenausa.com), the website may refresh
+   * With the shared cookie (tussletails.com), the website may refresh
    * the token or sign out while this tab is open: Supabase announces neither
    * to this origin. Take whatever the cookie holds now: a fresh token
    * quietly, another player (or none) as a real change.

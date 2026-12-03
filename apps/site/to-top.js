@@ -1,4 +1,4 @@
-// "Back to top" for the game's long pages: the website (elementarenausa.com,
+// "Back to top" for the game's long pages: the website (tussletails.com,
 // its account page) and the game site's Privacy and Support pages. The same
 // file is in apps/site/ and apps/client/public/ (tests/unit/site.test.ts keeps
 // them identical); each page's stylesheet styles `.to-top`.

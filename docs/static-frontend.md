@@ -14,7 +14,7 @@ Create a **Static Site**, connected to the same repository and `main` branch:
 - Publish directory: `apps/client/dist`
 - `NODE_VERSION=22.16.0`
 - `VITE_SERVER_URL=https://element-arena-np34.onrender.com` (the existing backend)
-- `VITE_SITE_URL=https://play.elementarenausa.com`
+- `VITE_SITE_URL=https://play.tussletails.com`
 - Copy the existing `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` values.
 
 Keep service-role keys, access tokens and other server secrets on the Web Service.
@@ -22,7 +22,7 @@ The frontend only uses the public Supabase URL/anon key.
 
 On the **Web Service**, set `CLIENT_ORIGIN` to the exact frontend origin:
 `https://twod-pokemon.onrender.com` for testing, then
-`https://play.elementarenausa.com`, the only entry since 27 Nov 2026
+`https://play.tussletails.com`, the only entry since 27 Nov 2026
 (`parena.litojace.com` answers a 301 to `play.` and is no longer an allowed
 origin; `CLIENT_ORIGIN` still takes a comma-separated list). No trailing slash.
 The game's address moved on 25 Nov 2026: [domain-move.md](domain-move.md).
@@ -131,7 +131,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-ZUfnpofFS
 - The iPhone app loads the game from its own files (`capacitor://localhost`),
   so these headers don't apply there.
 - **Live check:** `node scripts/check-live-headers.mjs` compares what
-  `https://play.elementarenausa.com` serves (`/` and `/privacy.html`) with
+  `https://play.tussletails.com` serves (`/` and `/privacy.html`) with
   the file, and checks that the served page's inline scripts are allowed by
   the CSP it is served with (`--require-enforcing` refuses Report-Only;
   `NODE_USE_ENV_PROXY=1` behind a proxy). The **Live headers** workflow runs

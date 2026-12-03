@@ -1,15 +1,15 @@
-// The website's stats page (/stats/): visits to elementarenausa.com, counted
+// The website's stats page (/stats/): visits to tussletails.com, counted
 // by visit.js, for the game's admins. Bundled to apps/site/stats/stats.js by
 // tools/build-account.mjs (only this page loads it).
 //
 // Signs in through the session the account page and the game share (the
-// cookie on elementarenausa.com), so there is no form here: a visitor who
+// cookie on tussletails.com), so there is no form here: a visitor who
 // isn't signed in is sent to /account/. The database decides who may read
 // the counts (site_visit_stats: admins only, migration 20261201090000).
 import { createClient } from "@supabase/supabase-js";
 import {
   sessionCookieStorage,
-  sharesSession,
+  sessionDomain,
 } from "../../../packages/shared/src/session-cookie";
 
 interface SiteConfig {
@@ -252,8 +252,9 @@ function render(s: Stats, days: number) {
 if (!config.supabaseUrl || !config.supabaseAnonKey) {
   show("st-off");
 } else {
-  const cookie = sharesSession(location.hostname)
-    ? sessionCookieStorage(document, localStorage)
+  const domain = sessionDomain(location.hostname);
+  const cookie = domain
+    ? sessionCookieStorage(document, localStorage, domain)
     : null;
   cookie?.adopt(KEY);
   const client = createClient(config.supabaseUrl, config.supabaseAnonKey, {

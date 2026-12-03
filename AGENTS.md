@@ -31,7 +31,7 @@ code on `origin/main` runs.
 `docs/ui-themes.md`); the loading tips on the startup screens;
 Raid of the Week, Raid of the Day and Boss Rush (retired earlier, their
 leftovers cleaned up in #500 and #587). The game's address is
-`https://play.elementarenausa.com`: `parena.litojace.com` only redirects there
+`https://play.tussletails.com`: `parena.litojace.com` only redirects there
 (301), and the game server no longer accepts it as an origin.
 
 ## What is different for you

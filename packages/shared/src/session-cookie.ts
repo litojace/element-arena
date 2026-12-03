@@ -1,9 +1,8 @@
 /**
  * One Supabase session for the website and the game (docs/website-accounts.md).
  *
- * On elementarenausa.com the website (the apex) and the game
- * (play.elementarenausa.com) are two origins, so localStorage can't be
- * shared. Both instead keep the session in a cookie scoped to the whole
+ * On tussletails.com the website (the apex) and the game
+ * (play.tussletails.com) are two origins, so localStorage can't be shared. Both instead keep the session in a cookie scoped to the whole
  * domain: signing in on either signs you in on both, and the website's Play
  * button opens the game already signed in.
  *
@@ -22,8 +21,13 @@
  * the game, the website's built copy and the tests use the same code.
  */
 
-/** The domain whose hosts share the session. */
-export const SESSION_DOMAIN = "elementarenausa.com";
+/**
+ * The domains whose hosts share the session, each with its own cookie: the
+ * game's address first, then the one it moved from (docs/domain-move.md).
+ * A cookie can't cross from one domain to the other; domain-move.ts carries
+ * the session over when a player opens the old address.
+ */
+export const SESSION_DOMAINS = ["tussletails.com", "elementarenausa.com"];
 /** Bytes of value per chunk, under the ~4096-byte cookie limit with its name and attributes. */
 export const CHUNK = 3000;
 /**
@@ -52,10 +56,15 @@ export interface LocalStore {
   removeItem(key: string): void;
 }
 
+/** The domain this host shares the session on, or null for any other host. */
+export function sessionDomain(hostname: string): string | null {
+  const h = hostname.toLowerCase();
+  return SESSION_DOMAINS.find((d) => h === d || h.endsWith(`.${d}`)) ?? null;
+}
+
 /** Is this page on a host that shares the session? */
 export function sharesSession(hostname: string) {
-  const h = hostname.toLowerCase();
-  return h === SESSION_DOMAIN || h.endsWith(`.${SESSION_DOMAIN}`);
+  return sessionDomain(hostname) !== null;
 }
 
 /** Every value per cookie name, in the order the browser lists them. */
@@ -70,14 +79,20 @@ function read(jar: CookieJar) {
   return map;
 }
 
-function write(jar: CookieJar, name: string, value: string, maxAge?: number) {
+function write(
+  jar: CookieJar,
+  domain: string,
+  name: string,
+  value: string,
+  maxAge?: number,
+) {
   jar.cookie =
-    `${name}=${value}; Domain=${SESSION_DOMAIN}; Path=/; Secure; SameSite=Lax` +
+    `${name}=${value}; Domain=${domain}; Path=/; Secure; SameSite=Lax` +
     (maxAge === undefined ? "" : `; Max-Age=${maxAge}`);
 }
 /** Also clears a host-only copy someone else planted under our name. */
-function clear(jar: CookieJar, name: string) {
-  write(jar, name, "", 0);
+function clear(jar: CookieJar, domain: string, name: string) {
+  write(jar, domain, name, "", 0);
   jar.cookie = `${name}=; Path=/; Secure; SameSite=Lax; Max-Age=0`;
 }
 
@@ -90,11 +105,16 @@ function check(text: string) {
 }
 
 /**
- * A synchronous storage (Supabase's `auth.storage`) over the jar's cookies,
- * with `local` holding a session over MAX_SHARED. `remembered()` and
- * `remember()` hold the "Remember me" choice.
+ * A synchronous storage (Supabase's `auth.storage`) over the jar's cookies
+ * on `domain` (sessionDomain of the page's host), with `local` holding a
+ * session over MAX_SHARED. `remembered()` and `remember()` hold the
+ * "Remember me" choice.
  */
-export function sessionCookieStorage(jar: CookieJar, local?: LocalStore) {
+export function sessionCookieStorage(
+  jar: CookieJar,
+  local?: LocalStore,
+  domain = SESSION_DOMAINS[0],
+) {
   const remembered = () => read(jar).get(REMEMBER)?.[0] === "1";
   const chunkNames = (key: string) => {
     const names: string[] = [];
@@ -104,7 +124,7 @@ export function sessionCookieStorage(jar: CookieJar, local?: LocalStore) {
     return names;
   };
   const dropCookies = (key: string) => {
-    for (const name of chunkNames(key)) clear(jar, name);
+    for (const name of chunkNames(key)) clear(jar, domain, name);
   };
   const removeItem = (key: string) => {
     dropCookies(key);
@@ -161,14 +181,15 @@ export function sessionCookieStorage(jar: CookieJar, local?: LocalStore) {
     parts[0] = `${check(encoded)}:${parts[0]}`;
     const old = chunkNames(key).length;
     const age = remembered() ? YEAR_ISH : undefined;
-    parts.forEach((part, i) => write(jar, `${key}.${i}`, part, age));
-    for (let i = parts.length; i < old; i++) write(jar, `${key}.${i}`, "", 0);
+    parts.forEach((part, i) => write(jar, domain, `${key}.${i}`, part, age));
+    for (let i = parts.length; i < old; i++)
+      write(jar, domain, `${key}.${i}`, "", 0);
   };
   /** Change "Remember me", keeping a stored session under `key` with the new lifetime. */
   const remember = (yes: boolean, key: string) => {
     const session = getItem(key);
-    if (yes) write(jar, REMEMBER, "1", YEAR_ISH);
-    else write(jar, REMEMBER, "", 0);
+    if (yes) write(jar, domain, REMEMBER, "1", YEAR_ISH);
+    else write(jar, domain, REMEMBER, "", 0);
     if (session !== null) setItem(key, session);
   };
   /**

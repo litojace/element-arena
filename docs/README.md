@@ -6,11 +6,13 @@ the code on `main`, the code wins. Docs in Vietnamese are marked (vi).
 
 **The game was called Element Arena until 3 Dec 2026** (owner: renamed to
 TussleTails before the App Store launch, since a Roblox game already has that
-name). Players see TussleTails everywhere; the old name stays where changing it
-would break something or isn't ours to change in the repo: the domains
-(`elementarenausa.com`), the Instagram account and its docs, the email
-sender, the bundle id, storage keys, package names (`@arena/…`), database
-migrations that already ran, and records of past work.
+name), and it moved from `elementarenausa.com` to `tussletails.com` the same
+week ([domain move](domain-move.md)). Players see TussleTails everywhere; the
+old name stays where changing it would break something or isn't ours to
+change in the repo: the email addresses (`privacy@` and
+`noreply@mail.elementarenausa.com`), the bundle id, storage keys, package
+names (`@arena/…`), database migrations that already ran, and records of
+past work.
 
 ## Start here
 
@@ -118,7 +120,7 @@ migrations that already ran, and records of past work.
 - [Automatic production migrations](auto-migrations.md): how a migration reaches the live database.
 - [Server updates](server-updates.md): deploying without kicking players out of matches.
 - [Static frontend](static-frontend.md): how Render serves the game, and its security headers.
-- [Moving to play.elementarenausa.com](domain-move.md): the game's address change.
-- [Website](website.md): the elementarenausa.com site (`apps/site`).
+- [Domain moves](domain-move.md): the game's address changes, last to play.tussletails.com.
+- [Website](website.md): the tussletails.com site (`apps/site`).
 - [Website accounts](website-accounts.md): accounts and one-tap Play on the website.
 - [Dependency audit](dependency-audit.md): dependency warnings and updates.
