@@ -11,9 +11,10 @@ The game has moved twice:
 
 The website moves to the apex `tussletails.com` (`www` redirects there), the
 game to `play.tussletails.com`. The owner approved the production steps here
-once ("Đồng ý") and connected Cloudflare to the session for the DNS. Email
-addresses stay as they are for now: `privacy@elementarenausa.com` and
-`noreply@mail.elementarenausa.com`.
+once ("Đồng ý") and connected Cloudflare to the session for the DNS. The
+email addresses followed the same day (owner: "Làm hết"):
+`privacy@tussletails.com` and `noreply@mail.tussletails.com`; the old ones
+keep forwarding to the owner.
 
 **Nobody signs in again, and guests keep their accounts.** The web session
 lives in a cookie on the domain (`packages/shared/src/session-cookie.ts`),
@@ -99,7 +100,26 @@ before step 7 and not since (`auth.sessions.refreshed_at`).
   gone, and still signed in after a reload. The test account was deleted.
   Both websites link to `play.tussletails.com`; the canonical is
   `https://tussletails.com/`; privacy and support answer on both game
-  hosts. Still for the owner: steps 5, 9 and 10.
+  hosts.
+- 3 Dec, afternoon PT: the owner did steps 5, 9 and 10 (Supabase URL
+  Configuration, the four email templates, Xcode Cloud and App Store
+  Connect) and renamed the Instagram account (@tussletails, its website
+  `https://tussletails.com`). A probe of Supabase's `/auth/v1/verify` with a
+  dummy token showed `play.tussletails.com`, `tussletails.com` and
+  `play.elementarenausa.com` accepted as redirects and the Site URL on
+  `play.tussletails.com`.
+- 3 Dec, ~3:30 PM PT: **the email moves too**, with the owner's OK here
+  ("Làm hết"). Cloudflare Email Routing is on for `tussletails.com` and its
+  `mail.` subdomain (MX, SPF, DKIM added by Cloudflare), with
+  `privacy@tussletails.com` and `noreply@mail.tussletails.com` forwarding to
+  the owner, as on the old domain (whose rules stay). Resend has the sending
+  domain `mail.tussletails.com` (DKIM, `send.mail`, `rsend.mail`), and
+  `_dmarc.tussletails.com` is `v=DMARC1; p=none;`. The privacy and support
+  pages, the website and the push fallback show `privacy@tussletails.com`.
+  For the owner: Supabase's SMTP sender becomes
+  `noreply@mail.tussletails.com`, with a Resend key allowed to send from
+  `mail.tussletails.com` (the current one is limited to
+  `mail.elementarenausa.com`, as the 25 Nov entry below found).
 
 ## The move to play.elementarenausa.com (25 Nov 2026)
 
