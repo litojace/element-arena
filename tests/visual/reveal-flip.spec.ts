@@ -43,6 +43,7 @@ for (const mode of ["duel", "ffa"] as const)
         redrawn: 0,
         midRedraws: 0,
         renamed: false,
+        turned: false,
       };
       const last = new Map<number, number>();
       let cards: Element[] = [];
@@ -51,6 +52,7 @@ for (const mode of ["duel", "ffa"] as const)
           document.querySelectorAll("#arena-overlay .rv-card"),
         );
         const turning = now.some((c) => c.matches(".vs-flip:not(.is-waiting)"));
+        if (turning) w.__flip.turned = true;
         if (cards.length && now.length && now[0] !== cards[0]) {
           w.__flip.redrawn++;
           if (turning) w.__flip.midRedraws++;
@@ -110,9 +112,17 @@ for (const mode of ["duel", "ffa"] as const)
       w.__snap.phase = "briefing";
       w.__push();
     });
-    await expect(
-      page.locator("#arena-overlay .vs-flip:not(.is-waiting)").first(),
-    ).toBeAttached({ timeout: 30_000 });
+    // A card starts to turn: seen on the page, frame by frame. The flips
+    // last about 2.4 s for four cards and start as the arena finishes
+    // loading, when the page is busiest: on a slow runner the test's own
+    // polling of the page missed that whole window now and then, though
+    // the cards did turn (main red, issue 835; reproduced 1 in 6 at a 6x
+    // slower CPU, the page's frames having seen 3.3 s of turning).
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__flip.turned), {
+        timeout: 30_000,
+      })
+      .toBe(true);
     await expect(page.locator("#arena-overlay .vs-flip")).toHaveCount(0, {
       timeout: 15_000,
     });
