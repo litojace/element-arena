@@ -251,6 +251,18 @@ for (const size of SIZES)
       ).toContainText("Legend");
       await checkPreview(page, size);
       await snap(page, info, `item-preview-rank-${size.name}`);
+      // ‹ › step down the road (a row is 30 px on a small phone, so a tap
+      // that lands on a neighbour is one step from the tier meant).
+      await expect(page.locator(`${PREVIEW} .ip-count`)).toHaveText("1 / 7");
+      await page.locator(`${PREVIEW} [data-ip-step="1"]`).click();
+      await expect(page.locator(`${PREVIEW} .ip-name`)).toHaveText(
+        /Nova title/i,
+      );
+      await page.keyboard.press("ArrowLeft");
+      await expect(page.locator(`${PREVIEW} .ip-name`)).toHaveText(
+        /Legend title/i,
+      );
+      await checkPreview(page, size);
       await page.keyboard.press("Escape");
       await closed();
       await expect(page.locator(".ranks-panel")).toBeVisible();
