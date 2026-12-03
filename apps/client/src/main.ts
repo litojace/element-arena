@@ -553,6 +553,22 @@ import "./result-extras.css";
 import { partyInviteRow } from "./screens/friends-view";
 import { partySheetMarkup, readyOf } from "./party-sheet";
 import { applyUiTheme } from "./ui-theme";
+// On the game's old address: go to the new one, signed in (domain-move.ts).
+// This runs first, before anything reads the address (an invite's ?room=)
+// or the account loads, so the page leaves with all of it untouched.
+{
+  const moved = newAddress(location.hostname, import.meta.env.VITE_SITE_URL);
+  if (moved) {
+    const { url, forget } = moveTo({
+      origin: moved,
+      href: location.href,
+      kept: keptSession(),
+      remembered: remembersSession(),
+    });
+    if (forget) forgetKeptSession();
+    location.replace(url);
+  }
+}
 // The player's look (ui-theme.ts), before anything is drawn.
 void applyUiTheme();
 const audio = new AudioManager();
@@ -2479,22 +2495,6 @@ let watching = "";
 const pvpSpectator = new PvpSpectator();
 /** Announcements from the admins, as a banner (announcements.ts). */
 const announcements = new AnnouncementBanner();
-// On the game's old address: go to the new one, signed in (domain-move.ts).
-// This runs before the account loads, so nothing here has touched the
-// session yet; the page then leaves.
-{
-  const moved = newAddress(location.hostname, import.meta.env.VITE_SITE_URL);
-  if (moved) {
-    const { url, forget } = moveTo({
-      origin: moved,
-      href: location.href,
-      kept: keptSession(),
-      remembered: remembersSession(),
-    });
-    if (forget) forgetKeptSession();
-    location.replace(url);
-  }
-}
 const roomInvites = new RoomInvites({
   accountId: () => accountsUI?.account?.id,
   canJoin: () => connected && !!accountsUI?.account && !myId,

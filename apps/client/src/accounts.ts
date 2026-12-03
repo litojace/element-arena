@@ -208,6 +208,7 @@ function remember(value: boolean) {
 // A session carried from the game's old address (domain-move.ts): out of
 // the address bar before anything else reads it, and "Remember me" set
 // before Supabase stores the session it is swapped for (AccountUI).
+const CARRIED_KEY = "ea-carried-session";
 const carried =
   typeof location !== "undefined" ? carriedSession(location.hash) : null;
 if (carried) {
@@ -217,6 +218,26 @@ if (carried) {
     `${location.pathname}${location.search}`,
   );
   if (carried.remember) remember(true);
+  // The old address has already forgotten this session, so keep the token
+  // here until Supabase has answered for it (adoptCarried): a guest whose
+  // swap got no answer, or who closed the tab mid-swap, still has it on the
+  // next visit.
+  keepCarried(carried.refreshToken);
+}
+function keepCarried(token: string | null) {
+  try {
+    if (token) localStorage.setItem(CARRIED_KEY, token);
+    else localStorage.removeItem(CARRIED_KEY);
+  } catch {
+    // Storage blocked: the swap below still runs once.
+  }
+}
+function keptCarried(): string | null {
+  try {
+    return localStorage.getItem(CARRIED_KEY);
+  } catch {
+    return null;
+  }
 }
 
 /** The session this device keeps (Supabase's JSON), for domain-move.ts. */
@@ -308,11 +329,20 @@ type Hooks = {
  * the session and announces it as a sign-in.
  */
 async function adoptCarried(client: NonNullable<AccountUI["client"]>) {
-  if (!carried) return;
+  let token = carried?.refreshToken ?? null;
+  if (!token) {
+    // An earlier visit's swap got no answer. Try it again, unless someone
+    // has signed in on this device since: never switch them to another
+    // account.
+    token = keptCarried();
+    if (!token) return;
+    const { data } = await client.auth.getSession();
+    if (data.session) return keepCarried(null);
+  }
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const { error } = await client.auth.refreshSession({
-        refresh_token: carried.refreshToken,
+        refresh_token: token,
       });
       // A token Supabase refused (ended, or already swapped) won't work
       // on a retry either: carry on signed out. Only no answer, or a
@@ -321,12 +351,13 @@ async function adoptCarried(client: NonNullable<AccountUI["client"]>) {
         !!error &&
         (error.name === "AuthRetryableFetchError" ||
           (error.status ?? 0) >= 500);
-      if (!retry) return;
+      if (!retry) return keepCarried(null);
     } catch {
       // No answer: try again shortly.
     }
     await new Promise((r) => setTimeout(r, 1000 * (attempt + 1)));
   }
+  // Still no answer: the token stays kept for the next visit.
 }
 
 export class AccountUI {
