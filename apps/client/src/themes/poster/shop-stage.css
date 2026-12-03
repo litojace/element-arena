@@ -289,3 +289,22 @@
   flex: none;
   min-height: 44px;
 }
+
+/* A frame on the stage, whole (owner, 3 Dec 2026: the Polar-Star Frame's
+   star was cut off at its top). The portrait was sized on the portrait
+   alone, pushed up 10%, in a host that started 42-70 px below the stage's
+   top and clipped what left it, while a frame's art reaches well past the
+   portrait: the ring 20% of it on every side, an ornament on top up to 34%
+   above it (Borealis, Crown: collection-frames.css), a boss frame's stars
+   24% below it. So the host takes the stage's whole height above its
+   words (the corner buttons stand clear of a round frame), and the
+   portrait is sized and placed by the frame's whole art: 1.4 portraits
+   wide, 1.6 tall (34% above, 26% below), its middle in the host's middle,
+   which puts the portrait 5% of itself below it. */
+:root[data-ui="poster"] .fit-stage > .shop-live-stage.is-frame {
+  top: 0;
+}
+:root[data-ui="poster"] .fit-frame-avatar {
+  width: min(260px, (100cqw - 24px) / 1.4, (100cqh - 16px) / 1.6);
+  transform: translateY(5%);
+}

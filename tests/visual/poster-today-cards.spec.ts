@@ -232,6 +232,14 @@ test("Poster: the Today cards' entrance plays once, and not with Reduce motion o
           },
           true,
         );
+        // And what script animates there (the fade ui/hub-panel.ts played
+        // on the Lobby's parts as a screen closed).
+        const animate = Element.prototype.animate;
+        Element.prototype.animate = function (...args) {
+          if (this.closest(".lobby-cards, .lobby-play"))
+            w.__cardStarts.push(`script ${this.className}`);
+          return animate.apply(this, args);
+        };
       });
       const starts = () =>
         page.evaluate(() => {
@@ -280,6 +288,22 @@ test("Poster: the Today cards' entrance plays once, and not with Reduce motion o
           await page.waitForTimeout(600);
         }
         expect(await starts(), "the entrance after a sheet closed").toEqual([]);
+        // Nor when a full screen that covered them closes (owner, 3 Dec
+        // 2026: the cards and PLAY faded in again after every screen).
+        for (const action of ["shop", "ranks"]) {
+          await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
+          await expect(
+            page.locator(".ui-panel:not(.ui-sheet, [data-ui-leaving])"),
+          ).toBeVisible();
+          await expect(page.locator(".lobby-cards")).toBeHidden();
+          await page.keyboard.press("Escape");
+          await expect(
+            page.locator(".ui-panel-host:not([data-ui-parked])"),
+          ).toHaveCount(0, { timeout: 5_000 });
+          await expect(page.locator(".lobby-cards")).toBeVisible();
+          await page.waitForTimeout(600);
+        }
+        expect(await starts(), "the cards after a screen closed").toEqual([]);
       } else {
         expect(new Set(names), name).toEqual(new Set(["none"]));
         expect(played, name).toEqual([]);
