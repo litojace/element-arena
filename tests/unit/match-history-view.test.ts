@@ -120,17 +120,15 @@ describe("words", () => {
 describe("markup", () => {
   it("loading, a problem with Try again, and empty", () => {
     const s = historyState();
-    expect(historyMarkup(s, { whose: "Your", now: NOW })).toContain(
-      "Loading matches",
-    );
+    expect(historyMarkup(s, { now: NOW })).toContain("Loading matches");
     s.problem = "Only friends can see each other's matches.";
-    const problem = historyMarkup(s, { whose: "Your", now: NOW });
+    const problem = historyMarkup(s, { now: NOW });
     expect(problem).toContain("data-history-retry");
     expect(problem).toContain("Only friends can see each other&#39;s matches.");
     s.problem = "";
     s.matches = [];
     s.kind = "bot";
-    expect(historyMarkup(s, { whose: "Your", now: NOW })).toContain(
+    expect(historyMarkup(s, { now: NOW })).toContain(
       "Matches against bots show up here.",
     );
   });
@@ -139,27 +137,27 @@ describe("markup", () => {
     const s = historyState();
     s.matches = [entry({ bot: "hard", rating: null })];
     s.open = s.matches[0].id;
-    expect(
-      historyMarkup(s, { whose: "Your", now: NOW, replay: true }),
-    ).toContain('data-history-replay="hard"');
-    expect(
-      historyMarkup(s, { whose: "Your", now: NOW, replay: true }),
-    ).toContain("Play the Hard bot again");
-    expect(historyMarkup(s, { whose: "Kai's", now: NOW })).not.toContain(
+    expect(historyMarkup(s, { now: NOW, replay: true })).toContain(
+      'data-history-replay="hard"',
+    );
+    expect(historyMarkup(s, { now: NOW, replay: true })).toContain(
+      "Play the Hard bot again",
+    );
+    expect(historyMarkup(s, { owner: "Kai", now: NOW })).not.toContain(
       "data-history-replay",
     );
     // A match against players has no such button.
     s.matches = [entry()];
     s.open = s.matches[0].id;
-    expect(
-      historyMarkup(s, { whose: "Your", now: NOW, replay: true }),
-    ).not.toContain("data-history-replay");
+    expect(historyMarkup(s, { now: NOW, replay: true })).not.toContain(
+      "data-history-replay",
+    );
   });
 
   it("a bot match moves no rating: nothing in its place", () => {
     const s = historyState();
     s.matches = [entry({ bot: "hard", rating: null })];
-    const html = historyMarkup(s, { whose: "Your", now: NOW });
+    const html = historyMarkup(s, { now: NOW });
     expect(html).toContain('<span class="mh-delta is-none"></span>');
     expect(html).not.toContain(">–<");
   });
@@ -169,7 +167,6 @@ describe("markup", () => {
     s.matches = [entry()];
     s.next = { at: "2026-11-20T11:00:00Z", id: "match-0001" };
     let html = historyMarkup(s, {
-      whose: "Your",
       now: NOW,
       canOpen: (id) => id === "kai",
     });
@@ -186,7 +183,6 @@ describe("markup", () => {
     expect(html).not.toContain("mh-board");
     s.open = "match-0001";
     html = historyMarkup(s, {
-      whose: "Your",
       now: NOW,
       canOpen: (id) => id === "kai",
     });
@@ -207,14 +203,12 @@ describe("markup", () => {
     );
     expect(detail).toContain("Your side");
     expect(
-      historyMarkup(s, { whose: "Ana's", now: NOW }).split(
+      historyMarkup(s, { owner: "Ana", now: NOW }).split(
         'class="mh-detail"',
       )[1],
     ).toContain("Ana&#39;s side");
     // Not a friend: a name, not a link.
-    expect(historyMarkup(s, { whose: "Your", now: NOW })).not.toContain(
-      "data-history-player",
-    );
+    expect(historyMarkup(s, { now: NOW })).not.toContain("data-history-player");
   });
 });
 

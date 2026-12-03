@@ -34,6 +34,7 @@ import {
   tabs,
   type Presence,
 } from "../ui/components";
+import { locale, t } from "../i18n";
 
 export type FriendsTab = "friends" | "requests" | "recent";
 /** A private room you are in: inviting sends its invite instead. */
@@ -102,43 +103,72 @@ function seenDate(value: Friend["lastOnline"]) {
   const date = value ? new Date(value) : null;
   return date && Number.isFinite(date.getTime()) ? date : null;
 }
-/** "Online 2 h ago", measured on the server's clock. */
-export function seenAgo(value: Friend["lastOnline"], now = serverNow()) {
-  const date = seenDate(value);
-  if (!date) return "Offline";
+/**
+ * How long ago, in the steps the Friends sheet counts in: "online …" for a
+ * friend (`seen`), or on its own for a recent player ("5 h ago").
+ */
+function ago(date: Date, now: number, seen: boolean) {
   const age = Math.max(0, now - date.getTime());
-  if (age < 60_000) return "Online just now";
-  if (age < 3_600_000) return `Online ${Math.floor(age / 60_000)} min ago`;
-  if (age < 86_400_000) return `Online ${Math.floor(age / 3_600_000)} h ago`;
-  if (age < 2 * 86_400_000) return "Online yesterday";
+  if (age < 60_000)
+    return t(seen ? "players.friends.seen.now" : "players.friends.ago.now");
+  if (age < 3_600_000)
+    return t(seen ? "players.friends.seen.min" : "players.friends.ago.min", {
+      n: Math.floor(age / 60_000),
+    });
+  if (age < 86_400_000)
+    return t(seen ? "players.friends.seen.h" : "players.friends.ago.h", {
+      n: Math.floor(age / 3_600_000),
+    });
+  if (age < 2 * 86_400_000)
+    return t(
+      seen ? "players.friends.seen.yesterday" : "players.friends.ago.yesterday",
+    );
   if (age < 30 * 86_400_000)
-    return `Online ${Math.floor(age / 86_400_000)} d ago`;
-  return `Online ${new Intl.DateTimeFormat("en", {
+    return t(seen ? "players.friends.seen.d" : "players.friends.ago.d", {
+      n: Math.floor(age / 86_400_000),
+    });
+  const day = new Intl.DateTimeFormat(locale(), {
     month: "short",
     day: "numeric",
     ...(date.getUTCFullYear() !== new Date(now).getUTCFullYear()
       ? { year: "numeric" as const }
       : {}),
-  }).format(date)}`;
+  }).format(date);
+  return seen ? t("players.friends.seen.date", { date: day }) : day;
+}
+/** "Online 2 h ago", measured on the server's clock. */
+export function seenAgo(value: Friend["lastOnline"], now = serverNow()) {
+  const date = seenDate(value);
+  return date ? ago(date, now, true) : t("players.friends.offline");
 }
 /** What a friend is doing; offline: when they were last online. */
 export function friendStatus(f: Friend, now = serverNow()) {
   if (!f.online) return seenAgo(f.lastOnline, now);
   const fighter: CharacterId | undefined = normalizeCharacterId(f.fighter);
-  const as = fighter ? ` as ${CHARACTERS[fighter].name}` : "";
   switch (f.activity) {
     case "match":
-      return `In a match${as}`;
+      return fighter
+        ? t("players.friends.status.matchAs", {
+            fighter: CHARACTERS[fighter].name,
+          })
+        : t("players.friends.status.match");
     case "lobby":
-      return f.joinable ? "In a room · open to join" : "In a room";
+      return f.joinable
+        ? t("players.friends.status.roomOpen")
+        : t("players.friends.status.room");
     case "practice":
-      return "Practising";
+      return t("players.friends.status.practice");
     case "town":
-      return "In the Plaza";
+      return t("players.friends.status.plaza");
     default:
       return f.partySize
-        ? `${f.partyOpen ? "Open party" : "In a party"} · ${f.partySize}/${PARTY_MAX}`
-        : "In the Lobby";
+        ? t(
+            f.partyOpen
+              ? "players.friends.status.partyOpen"
+              : "players.friends.status.party",
+            { n: f.partySize, max: PARTY_MAX },
+          )
+        : t("players.friends.status.lobby");
   }
 }
 /** The status dot's colour. */
@@ -277,7 +307,7 @@ export function partyInviteRow(
   f: Friend,
   o: { inParty: boolean; label: string; off: boolean },
 ) {
-  return `<li class="ui-row">${portrait(f, presenceOf(f))}<span class="ui-row-main"><b title="${esc(f.name)}">${esc(f.name)}</b><small>${esc(o.inParty ? "In your party" : friendStatus(f))}</small></span><span class="ui-row-acts"><button type="button" class="ui-btn is-s is-primary" data-party-invite="${esc(f.id)}"${o.off ? " disabled" : ""}>${o.label}</button></span></li>`;
+  return `<li class="ui-row">${portrait(f, presenceOf(f))}<span class="ui-row-main"><b title="${esc(f.name)}">${esc(f.name)}</b><small>${esc(o.inParty ? t("players.friends.inYourParty") : friendStatus(f))}</small></span><span class="ui-row-acts"><button type="button" class="ui-btn is-s is-primary" data-party-invite="${esc(f.id)}"${o.off ? " disabled" : ""}>${o.label}</button></span></li>`;
 }
 
 function requestRow(
@@ -287,29 +317,32 @@ function requestRow(
 ) {
   const busy = waiting(view, r.id);
   const acts = incoming
-    ? button("Decline", {
+    ? button(t("players.friends.decline"), {
         icon: "cancel",
         size: "s",
         disabled: busy,
         attrs: {
           "data-friend-decline": r.id,
-          "aria-label": `Decline ${r.name}`,
+          "aria-label": t("players.friends.declineWho", { name: r.name }),
         },
       }) +
-      button("Accept", {
+      button(t("players.friends.accept"), {
         icon: "check",
         size: "s",
         kind: "ok",
         disabled: busy,
-        attrs: { "data-friend-accept": r.id, "aria-label": `Accept ${r.name}` },
+        attrs: {
+          "data-friend-accept": r.id,
+          "aria-label": t("players.friends.acceptWho", { name: r.name }),
+        },
       })
-    : button("Cancel", {
+    : button(t("players.cancel"), {
         icon: "cancel",
         size: "s",
         disabled: busy,
         attrs: {
           "data-friend-cancel": r.id,
-          "aria-label": `Cancel the request to ${r.name}`,
+          "aria-label": t("players.friends.cancelWho", { name: r.name }),
         },
       });
   return rowShell({
@@ -317,7 +350,9 @@ function requestRow(
     cls: incoming ? "is-request" : "is-sent",
     lead: portrait({ id: r.id, name: r.name }),
     name: r.name,
-    sub: incoming ? "Wants to be friends" : "Request sent",
+    sub: incoming
+      ? t("players.friends.wantsYou")
+      : t("players.friends.requestSent"),
     acts,
   });
 }
@@ -328,56 +363,76 @@ function actionButton(a: FriendAction | null, f: Friend, view: FriendsView) {
   switch (a) {
     case "invite":
     case "invite-room":
-      return button(invited ? "Invited" : "Invite", {
-        size: "s",
-        kind: invited ? "default" : "primary",
-        icon: invited ? "check" : "add-friend",
-        disabled: busy || invited,
-        attrs: {
-          [a === "invite" ? "data-friend-invite" : "data-friend-room-invite"]:
-            f.id,
-          "aria-label": `${invited ? "Invited" : "Invite"} ${f.name} to your ${a === "invite" ? "party" : "room"}`,
+      return button(
+        invited ? t("players.friends.invited") : t("players.friends.invite"),
+        {
+          size: "s",
+          kind: invited ? "default" : "primary",
+          icon: invited ? "check" : "add-friend",
+          disabled: busy || invited,
+          attrs: {
+            [a === "invite" ? "data-friend-invite" : "data-friend-room-invite"]:
+              f.id,
+            "aria-label": t(
+              a === "invite"
+                ? invited
+                  ? "players.friends.invitedParty"
+                  : "players.friends.inviteParty"
+                : invited
+                  ? "players.friends.invitedRoom"
+                  : "players.friends.inviteRoom",
+              { name: f.name },
+            ),
+          },
         },
-      });
+      );
     case "ask":
       // "Join" (it asks: the friend answers), as Join Party in most team
       // games; the row's status says it is a party, and every row's
       // button shares one width, which "Ask to join" overflows.
-      return button(invited ? "Asked" : "Join", {
-        size: "s",
-        kind: invited ? "default" : "primary",
-        icon: invited ? "check" : "enter",
-        disabled: busy || invited,
-        attrs: {
-          "data-friend-ask": f.id,
-          "aria-label": `${invited ? "Asked to join" : "Ask to join"} ${f.name}'s party`,
+      return button(
+        invited ? t("players.friends.asked") : t("players.friends.join"),
+        {
+          size: "s",
+          kind: invited ? "default" : "primary",
+          icon: invited ? "check" : "enter",
+          disabled: busy || invited,
+          attrs: {
+            "data-friend-ask": f.id,
+            "aria-label": t(
+              invited
+                ? "players.friends.askedParty"
+                : "players.friends.askParty",
+              { name: f.name },
+            ),
+          },
         },
-      });
+      );
     case "join":
-      return button("Join", {
+      return button(t("players.friends.join"), {
         size: "s",
         kind: "primary",
         icon: "enter",
         disabled: busy,
         attrs: {
           "data-friend-join": f.room!,
-          "aria-label": `Join ${f.name}'s room`,
+          "aria-label": t("players.friends.joinRoom", { name: f.name }),
         },
       });
     case "watch":
-      return button("Watch", {
+      return button(t("players.friends.watch"), {
         size: "s",
         icon: "watch",
         disabled: busy,
         attrs: {
           "data-friend-watch": f.room!,
-          "aria-label": `Watch ${f.name}'s match`,
+          "aria-label": t("players.friends.watchMatch", { name: f.name }),
         },
       });
     case "party":
-      return `<span class="fr-in-party">In party</span>`;
+      return `<span class="fr-in-party">${t("players.friends.inParty")}</span>`;
     case "in-room":
-      return `<span class="fr-in-party">In your room</span>`;
+      return `<span class="fr-in-party">${t("players.friends.inYourRoom")}</span>`;
     default:
       return "";
   }
@@ -385,7 +440,7 @@ function actionButton(a: FriendAction | null, f: Friend, view: FriendsView) {
 
 /** Block a player (it asks first); a quiet red button. */
 const blockButton = (p: { id: string; name: string }, busy: boolean) =>
-  button("Block", {
+  button(t("players.friends.block"), {
     icon: "block",
     size: "s",
     kind: "danger",
@@ -393,7 +448,7 @@ const blockButton = (p: { id: string; name: string }, busy: boolean) =>
     attrs: {
       "data-friend-block": p.id,
       "data-friend-name": p.name,
-      "aria-label": `Block ${p.name}`,
+      "aria-label": t("players.friends.blockWho", { name: p.name }),
     },
   });
 
@@ -407,23 +462,27 @@ function friendRow(f: Friend, d: FriendsData, view: FriendsView, now: number) {
   const subHtml = seen
     ? `<time datetime="${seen.toISOString()}">${esc(status)}</time>`
     : undefined;
-  const more = iconButton("more", `Options for ${f.name}`, {
-    class: "fr-more",
-    "data-friend-menu": f.id,
-    "aria-expanded": String(open),
-    "aria-controls": `fr-opts-${f.id}`,
-  });
+  const more = iconButton(
+    "more",
+    t("players.friends.options", { name: f.name }),
+    {
+      class: "fr-more",
+      "data-friend-menu": f.id,
+      "aria-expanded": String(open),
+      "aria-controls": `fr-opts-${f.id}`,
+    },
+  );
   // Always in the markup (hidden when closed), so opening it changes
   // attributes only and focus stays where it was.
-  const opts = `<div class="fr-opts" id="fr-opts-${esc(f.id)}" role="group" aria-label="Options for ${esc(f.name)}"${open ? "" : " hidden"}><span class="fr-opts-text">${removing ? `Remove ${esc(f.name)} from your friends?` : pinned ? "Pinned to the top" : "Keep them near the top"}</span>${
+  const opts = `<div class="fr-opts" id="fr-opts-${esc(f.id)}" role="group" aria-label="${t("players.friends.options", { name: esc(f.name) })}"${open ? "" : " hidden"}><span class="fr-opts-text">${removing ? t("players.friends.removeAsk", { name: esc(f.name) }) : pinned ? t("players.friends.pinned") : t("players.friends.pinNote")}</span>${
     removing
-      ? button("Keep", {
+      ? button(t("players.friends.keep"), {
           icon: "check",
           size: "s",
           disabled: busy,
           attrs: { "data-friend-keep": f.id },
         }) +
-        button("Remove", {
+        button(t("players.friends.remove"), {
           icon: "trash",
           size: "s",
           kind: "danger",
@@ -431,32 +490,32 @@ function friendRow(f: Friend, d: FriendsData, view: FriendsView, now: number) {
           attrs: { "data-friend-remove-ok": f.id },
         })
       : (d.canCard
-          ? button("Player card", {
+          ? button(t("players.card"), {
               size: "s",
               icon: "user",
               attrs: {
                 "data-friend-card": f.id,
-                "aria-label": `${f.name}'s player card and matches`,
+                "aria-label": t("players.friends.cardOf", { name: f.name }),
               },
             })
           : "") +
         (d.canMessage
-          ? button("Message", {
+          ? button(t("players.friends.message"), {
               size: "s",
               icon: "chat",
               attrs: {
                 "data-friend-message": f.id,
                 "data-friend-name": f.name,
-                "aria-label": `Message ${f.name}`,
+                "aria-label": t("players.friends.messageWho", { name: f.name }),
               },
             })
           : "") +
-        button(pinned ? "Unpin" : "Pin", {
+        button(pinned ? t("players.friends.unpin") : t("players.friends.pin"), {
           size: "s",
           icon: "star",
           attrs: { "data-friend-pin": f.id, "aria-pressed": String(pinned) },
         }) +
-        button("Remove", {
+        button(t("players.friends.remove"), {
           icon: "trash",
           size: "s",
           disabled: busy,
@@ -464,14 +523,14 @@ function friendRow(f: Friend, d: FriendsData, view: FriendsView, now: number) {
         }) +
         // Their own picture (seen by everyone): report it.
         (photoIdOf(f.avatar)
-          ? button("Report picture", {
+          ? button(t("players.friends.reportPicture"), {
               icon: "report",
               size: "s",
               disabled: busy,
               attrs: {
                 "data-friend-report-photo": photoIdOf(f.avatar)!,
                 "data-friend-name": f.name,
-                "aria-label": `Report ${f.name}'s picture`,
+                "aria-label": t("players.friends.reportWho", { name: f.name }),
               },
             })
           : "") +
@@ -491,39 +550,39 @@ function friendRow(f: Friend, d: FriendsData, view: FriendsView, now: number) {
 
 function recentRow(p: RecentPlayer, view: FriendsView, now: number) {
   const busy = waiting(view, p.id);
-  const ago = seenAgo(p.lastPlayed, now).replace(/^Online /, "");
-  const when = ago.charAt(0).toUpperCase() + ago.slice(1);
+  const played = seenDate(p.lastPlayed);
+  const when = played ? ago(played, now, false) : t("players.friends.offline");
   const meet =
     p.together === p.matches
       ? // Short: the line has 130 px beside its two buttons on a phone, and
         // "5 h ago · Teammate · 1 match" was cut after "1".
-        `Teammate ×${p.matches}`
-      : `You ${p.wins}–${p.losses}`;
+        t("players.friends.teammate", { n: p.matches })
+      : t("players.friends.record", { wins: p.wins, losses: p.losses });
   const act =
     p.relation === "friend"
-      ? `<span class="fr-in-party">Friend</span>`
+      ? `<span class="fr-in-party">${t("players.friends.friend")}</span>`
       : p.relation === "sent"
-        ? `<span class="fr-in-party">Requested</span>`
+        ? `<span class="fr-in-party">${t("players.friends.requested")}</span>`
         : p.relation === "received"
-          ? button("Accept", {
+          ? button(t("players.friends.accept"), {
               icon: "check",
               size: "s",
               kind: "ok",
               disabled: busy,
               attrs: {
                 "data-friend-accept": p.id,
-                "aria-label": `Accept ${p.name}`,
+                "aria-label": t("players.friends.acceptWho", { name: p.name }),
               },
             })
           : // One word, as Invite, Join and Watch are: "Add friend" took the
             // room the line beside it needs ("5 h ago · Teammate · 1 …").
-            button("Add", {
+            button(t("players.friends.add"), {
               icon: "add-friend",
               size: "s",
               disabled: busy,
               attrs: {
                 "data-friend-add-id": p.id,
-                "aria-label": `Send ${p.name} a friend request`,
+                "aria-label": t("players.friends.addWho", { name: p.name }),
               },
             });
   const dot: Presence | undefined =
@@ -544,14 +603,14 @@ function blockedRow(p: { id: string; name: string }, view: FriendsView) {
     cls: "is-blocked",
     lead: portrait({ id: p.id, name: p.name }),
     name: p.name,
-    sub: "Blocked",
-    acts: button("Unblock", {
+    sub: t("players.friends.blocked"),
+    acts: button(t("players.friends.unblock"), {
       icon: "check",
       size: "s",
       disabled: waiting(view, p.id),
       attrs: {
         "data-friend-unblock": p.id,
-        "aria-label": `Unblock ${p.name}`,
+        "aria-label": t("players.friends.unblockWho", { name: p.name }),
       },
     }),
   });
@@ -569,34 +628,34 @@ function friendsTab(d: FriendsData, view: FriendsView, now: number) {
   const offline = sorted.filter((f) => !f.online);
   if (!list.friends.length)
     return `${requests ? `<ul class="fr-list">${requests}</ul>` : ""}${emptyState(
-      "No friends yet",
-      "Share your code below, or add a friend by theirs with +.",
-      button("Add a friend", {
+      t("players.friends.empty"),
+      t("players.friends.empty.note"),
+      button(t("players.friends.addFriend"), {
         size: "s",
         icon: "add-friend",
         attrs: { "data-friend-add-open": true },
       }),
     )}`;
-  return `<ul class="fr-list">${requests}${online.length ? kicker("Online", online.length, false, true) : ""}${online.map((f) => friendRow(f, d, view, now)).join("")}${offline.length ? kicker("Offline", offline.length, true) : ""}${offline.map((f) => friendRow(f, d, view, now)).join("")}</ul>`;
+  return `<ul class="fr-list">${requests}${online.length ? kicker(t("players.friends.online"), online.length, false, true) : ""}${online.map((f) => friendRow(f, d, view, now)).join("")}${offline.length ? kicker(t("players.friends.offline"), offline.length, true) : ""}${offline.map((f) => friendRow(f, d, view, now)).join("")}</ul>`;
 }
 function requestsTab(d: FriendsData, view: FriendsView) {
   const list = d.list!;
   if (!list.incoming.length && !list.outgoing.length)
     return emptyState(
-      "No requests",
-      "Requests to you and from you show up here.",
-      button("Add a friend", {
+      t("players.friends.noRequests"),
+      t("players.friends.noRequests.note"),
+      button(t("players.friends.addFriend"), {
         size: "s",
         icon: "add-friend",
         attrs: { "data-friend-add-open": true },
       }),
     );
-  return `<ul class="fr-list">${list.incoming.length ? kicker("For you", list.incoming.length) + list.incoming.map((r) => requestRow(r, true, view)).join("") : ""}${list.outgoing.length ? kicker("Sent", list.outgoing.length, true) + list.outgoing.map((r) => requestRow(r, false, view)).join("") : ""}</ul>`;
+  return `<ul class="fr-list">${list.incoming.length ? kicker(t("players.friends.forYou"), list.incoming.length) + list.incoming.map((r) => requestRow(r, true, view)).join("") : ""}${list.outgoing.length ? kicker(t("players.friends.sent"), list.outgoing.length, true) + list.outgoing.map((r) => requestRow(r, false, view)).join("") : ""}</ul>`;
 }
 function recentTab(d: FriendsData, view: FriendsView, now: number) {
   const blocked = d.blocked ?? [];
   const blockedList = blocked.length
-    ? `<ul class="fr-list fr-blocked">${kicker("Blocked", blocked.length, true)}${blocked.map((p) => blockedRow(p, view)).join("")}</ul>`
+    ? `<ul class="fr-list fr-blocked">${kicker(t("players.friends.blocked"), blocked.length, true)}${blocked.map((p) => blockedRow(p, view)).join("")}</ul>`
     : "";
   return (
     recentPlayers(d, view, now, new Set(blocked.map((b) => b.id))) + blockedList
@@ -611,31 +670,31 @@ function recentPlayers(
   if (d.recent === null)
     return d.recentProblem
       ? emptyState(
-          "Recent players aren't available",
+          t("players.friends.recentProblem"),
           d.recentProblem,
-          button("Try again", {
+          button(t("players.retry"), {
             icon: "again",
             size: "s",
             attrs: { "data-friend-recent-retry": true },
           }),
         )
-      : emptyState("Loading recent players", "One moment…");
+      : emptyState(t("players.friends.recentLoading"), t("players.moment"));
   // Players you blocked are listed under Blocked instead.
   const recent = d.recent.filter((p) => !blocked.has(p.id));
   if (!recent.length)
     return emptyState(
-      "Nobody yet",
-      "Players from your matches in the last 30 days show up here.",
+      t("players.friends.recentEmpty"),
+      t("players.friends.recentEmpty.note"),
     );
-  return `<ul class="fr-list">${kicker("Last 30 days", recent.length)}${recent.map((p) => recentRow(p, view, now)).join("")}</ul>`;
+  return `<ul class="fr-list">${kicker(t("players.friends.last30"), recent.length)}${recent.map((p) => recentRow(p, view, now)).join("")}</ul>`;
 }
 
 /** The add-by-code row (the head's + opens it). */
 function addRow(view: FriendsView) {
-  return `<form class="fr-add" data-friend-add-form${view.adding ? "" : " hidden"}><label class="fr-add-label" for="fr-add-code">Friend code</label><input id="fr-add-code" name="code" maxlength="9" required placeholder="8 letters or digits" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="fr-add-hint"><button type="submit" class="ui-btn is-s is-primary"><span>Send</span></button><small id="fr-add-hint" class="ui-note">Ask your friend for the code on their Friends sheet.</small></form>`;
+  return `<form class="fr-add" data-friend-add-form${view.adding ? "" : " hidden"}><label class="fr-add-label" for="fr-add-code">${t("players.friends.code")}</label><input id="fr-add-code" name="code" maxlength="9" required placeholder="${t("players.friends.code.placeholder")}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="fr-add-hint"><button type="submit" class="ui-btn is-s is-primary"><span>${t("players.friends.send")}</span></button><small id="fr-add-hint" class="ui-note">${t("players.friends.code.hint")}</small></form>`;
 }
 function codeRow(code: string) {
-  return `<div class="fr-code"><span class="fr-code-text"><small class="ui-note">Your friend code</small><b class="ui-num" data-friend-code="${esc(code)}">${esc(spacedCode(code))}</b></span>${button("Copy", { size: "s", icon: "copy", attrs: { "data-friend-copy": true, "aria-label": "Copy your friend code" } })}${button("Share", { size: "s", icon: "share", attrs: { "data-friend-share": true, "aria-label": "Share your friend code" } })}</div>`;
+  return `<div class="fr-code"><span class="fr-code-text"><small class="ui-note">${t("players.friends.yourCode")}</small><b class="ui-num" data-friend-code="${esc(code)}">${esc(spacedCode(code))}</b></span>${button(t("players.friends.copy"), { size: "s", icon: "copy", attrs: { "data-friend-copy": true, "aria-label": t("players.friends.copyCode") } })}${button(t("players.friends.share"), { size: "s", icon: "share", attrs: { "data-friend-share": true, "aria-label": t("players.friends.shareCode") } })}</div>`;
 }
 
 export function friendsMarkup(
@@ -646,42 +705,57 @@ export function friendsMarkup(
   const list = d.list;
   const online = list?.friends.filter((f) => f.online).length ?? 0;
   const top = d.room
-    ? `${online} online · in a room`
-    : `${online} online · party ${Math.max(1, d.party.size)} / ${PARTY_MAX}`;
-  const tools = iconButton("add-friend", "Add a friend by code", {
+    ? t("players.friends.top.room", { n: online })
+    : t("players.friends.top.party", {
+        n: online,
+        size: Math.max(1, d.party.size),
+        max: PARTY_MAX,
+      });
+  const tools = iconButton("add-friend", t("players.friends.addByCode"), {
     class: "fr-add-toggle",
     "data-friend-add-open": true,
     "aria-expanded": String(view.adding),
   });
+  const friends = t("players.friends");
+  const requestsLabel = t("players.friends.tab.requests");
+  const requestsAt = `data-ui-friends-tab="requests">${esc(requestsLabel)}`;
   const tabBar = tabs(
     [
       {
         id: "friends",
-        label: "Friends",
+        label: friends,
         selected: view.tab === "friends",
         count: list?.friends.length ?? 0,
       },
-      { id: "requests", label: "Requests", selected: view.tab === "requests" },
-      { id: "recent", label: "Recent", selected: view.tab === "recent" },
+      {
+        id: "requests",
+        label: requestsLabel,
+        selected: view.tab === "requests",
+      },
+      {
+        id: "recent",
+        label: t("players.friends.tab.recent"),
+        selected: view.tab === "recent",
+      },
     ],
-    "Friends",
+    friends,
     "friends-tab",
   ).replace(
-    /(data-ui-friends-tab="requests"[^>]*>Requests)/,
-    `$1${list?.incoming.length ? `<i class="ui-badge fr-tab-badge" aria-label="${list.incoming.length} waiting">${list.incoming.length > 99 ? "99+" : list.incoming.length}</i>` : ""}`,
+    requestsAt,
+    `${requestsAt}${list?.incoming.length ? `<i class="ui-badge fr-tab-badge" aria-label="${t("players.friends.waiting", { n: list.incoming.length })}">${list.incoming.length > 99 ? "99+" : list.incoming.length}</i>` : ""}`,
   );
   const body = !list
     ? d.problem
       ? emptyState(
-          "Friends aren't available",
+          t("players.friends.problem"),
           d.problem,
-          button("Try again", {
+          button(t("players.retry"), {
             icon: "again",
             size: "s",
             attrs: { "data-friend-retry": true },
           }),
         )
-      : emptyState("Loading your friends", "One moment…")
+      : emptyState(t("players.friends.loading"), t("players.moment"))
     : view.tab === "requests"
       ? requestsTab(d, view)
       : view.tab === "recent"
@@ -689,5 +763,5 @@ export function friendsMarkup(
         : friendsTab(d, view, now);
   // Fixed parts (add row, list box, status, code) are always there, so a
   // patch keeps focus and scroll (ui/patch.ts rebuilds on a count change).
-  return `<section class="ui-panel ui-sheet friends-sheet" role="dialog" aria-label="Friends">${panelHead("Friends", top, tools)}${tabBar}<div class="ui-panel-body fr-body">${addRow(view)}<div class="fr-scroll" data-friends-list>${body}</div><p class="ui-note fr-status" role="status">${esc(view.status)}</p>${codeRow(list?.code ?? "--------")}</div></section>`;
+  return `<section class="ui-panel ui-sheet friends-sheet" role="dialog" aria-label="${friends}">${panelHead(friends, top, tools)}${tabBar}<div class="ui-panel-body fr-body">${addRow(view)}<div class="fr-scroll" data-friends-list>${body}</div><p class="ui-note fr-status" role="status">${esc(view.status)}</p>${codeRow(list?.code ?? "--------")}</div></section>`;
 }
