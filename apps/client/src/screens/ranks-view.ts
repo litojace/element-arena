@@ -286,6 +286,20 @@ export function rankTierPreview(
       ? { key: "owned", text: t.current ? "Earned · your tier" : "Earned" }
       : { key: "locked", text: "Not reached yet" },
     accent: t.color,
+    // ‹ › step along the road as it is drawn, Legend first: a row is 30 px
+    // on a small phone (the whole road shows, owner), so a tap that lands
+    // on a neighbour is one step from the tier meant.
+    nav: {
+      index: RANK_TIERS.length - 1 - tier,
+      count: RANK_TIERS.length,
+      noun: "tier",
+      step: (by) =>
+        rankTierPreview(
+          (tier - by + RANK_TIERS.length) % RANK_TIERS.length,
+          r,
+          me,
+        )!,
+    },
   };
 }
 

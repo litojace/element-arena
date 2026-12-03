@@ -247,6 +247,10 @@ describe("Ranks, Spire floors and Roster looks open the preview too", () => {
     // A title you own from an earlier climb stays yours.
     expect(rankTierPreview(1, undefined, me)!.state?.key).toBe("owned");
     expect(rankTierPreview(9, undefined, me)).toBe(null);
+    // ‹ › step along the road as drawn, Legend first, round the ends.
+    expect(legend.nav).toMatchObject({ index: 0, count: 7, noun: "tier" });
+    expect(legend.nav!.step(1).name).toBe("Nova title");
+    expect(legend.nav!.step(-1).name).toBe("Sprout title");
   });
   it("a Spire floor of the Floors tab opens that floor, whatever is picked", () => {
     const view = { play: "solo" as const, status: "" };
