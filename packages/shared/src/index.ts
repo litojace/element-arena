@@ -811,7 +811,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       6,
       270,
-      "A fast electric projectile.",
+      "A fast electric bolt.",
       { speed: 930, range: 680, radius: 9 },
     ),
     skills: [
@@ -821,7 +821,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         20,
         8,
-        "A powerful electric bolt toward your aim. Briefly paralyzes.",
+        "A fast bolt toward your aim. Briefly paralyses.",
         { speed: 1500, radius: 12, status: "paralysis", statusDuration: 0.6 },
       ),
       ability(
@@ -830,7 +830,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         8,
         10,
-        "Plant a lightning rod at the aim (up to 450 px) for 3 seconds: a crackling line runs from you to it, and every enemy the line crosses takes 8 and is paralysed for a moment (each at most every half second). Run, glide and circle to sweep it through them. Walls cut the line, and it fades while you are more than 750 px away.",
+        "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralysed. Walls cut the line.",
         // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
         // zaps few players noticed. The face of the game gets a skill that
         // rewards moving well.
@@ -850,7 +850,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "buff",
         0,
         12,
-        "Take off with a static pop that shoves nearby enemies away and slows them, then glide: airborne (ground attacks miss) and 30% faster. Gliding builds static (Charged).",
+        "A pop shoves and slows nearby enemies, then you glide: airborne and 30% faster.",
         {
           duration: 1.4,
           status: "haste",
@@ -865,7 +865,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "storm",
         14,
         20,
-        "Call a storm over the whole court: four bolts fall on the enemy nearest your aim, wherever it is, 0.65 seconds apart. Each marks the ground where it is heading and strikes 0.55 seconds later: 14 damage and 0.8 seconds of paralysis to anyone in its 120 px, so a bolt that lands holds them for the next.",
+        "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyses.",
         {
           cast: 0.4,
           count: 4,
@@ -897,7 +897,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "melee",
       14,
       500,
-      "A short-range burst of fire in front of Cindrake.",
+      "A short burst of fire in front of you.",
       { range: 170, arc: 0.2, knockback: 10 },
     ),
     skills: [
@@ -907,7 +907,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "cone",
         3,
         8,
-        "The flame crest flares into a short, fierce cone of fire for half a second: 3 damage every 0.1 seconds, reaching from 230 px out to 300 px as it burns. Burns.",
+        "A short cone of fire for half a second. Burns.",
         {
           range: 230,
           arc: 0.75,
@@ -926,7 +926,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "leap",
         16,
         13,
-        "Leap up to 320 px toward your aim, over ground attacks, and land in an eruption: 16 damage and a burn to every enemy within 110 px.",
+        "Leap toward your aim, over ground attacks, and erupt where you land. Burns.",
         {
           range: 320,
           speed: 900,
@@ -942,7 +942,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         6,
         15,
-        "Cindrake's glowing cracks split open for 2.5 seconds, scorching everyone close by.",
+        "Your cracks split open for 2.5 seconds, scorching enemies close by.",
         {
           radius: 120,
           duration: 2.5,
@@ -959,7 +959,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "steer",
         6,
         20,
-        "A pillar of fire erupts at the aim point and follows your aim for 3 seconds (200 px a second), hitting for 6 every half second and burning. Steer it onto them.",
+        "A pillar of fire that follows your aim for 3 seconds. Burns.",
         {
           radius: 90,
           range: 520,
@@ -990,7 +990,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       5,
       240,
-      "A fast water projectile.",
+      "A fast water bolt.",
       { speed: 950, radius: 6, range: 640 },
     ),
     skills: [
@@ -1000,7 +1000,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "tether",
         3,
         10,
-        "Lock a stream of water onto the enemy nearest your aim (380 px). For up to 2.1 seconds it takes 3 damage every 0.3 seconds and Tidefin drinks half of it back, until it gets 430 px away or out of sight.",
+        "Tether the enemy nearest your aim for 2 seconds, draining it: you heal half the damage.",
         {
           range: 380,
           radius: 60,
@@ -1016,7 +1016,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "surf",
         20,
         9,
-        "Shoot 300 px along your aim on a jet of water, straight through enemies: each one you pass takes 20 and is Soaked. Pass through anyone and the cooldown drops to 3 seconds: dash in, then dash out.",
+        "Dash along your aim, straight through enemies. Pass through one and the cooldown drops to 3 seconds.",
         {
           range: 300,
           speed: 1000,
@@ -1030,7 +1030,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "clone",
         0,
         15,
-        "Leave a water double that soaks up one projectile, then dart away faster while regrowing 4 HP.",
+        "Leave a double that blocks one shot, then dart away faster, healing a little.",
         { duration: 3.5, status: "haste", statusDuration: 2, heal: 4 },
       ),
       ability(
@@ -1039,7 +1039,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "wave",
         18,
         20,
-        "After a short charge, two walls of water 380 px wide roll from Tidefin along your aim, 0.9 seconds apart, across the whole court and over any wall. Each wall that reaches an enemy deals 18 and carries it along for up to half a second; carried into a wall, it takes 9 more and is stunned. One jump can't clear both.",
+        "Two walls of water roll across the court along your aim, over walls, carrying enemies. Carried into a wall, they're stunned.",
         {
           cast: 0.35,
           speed: 650,
@@ -1081,7 +1081,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         22,
         6,
-        "Fling one of the orbiting crystal shards. It slows for a second, so you can close in.",
+        "Fling a crystal shard that slows.",
         { speed: 700, radius: 20, status: "slow", statusDuration: 1 },
       ),
       ability(
@@ -1090,7 +1090,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "melee",
         28,
         12,
-        "A crystal-gauntleted paw smash: big knockback and a brief stun.",
+        "A paw smash: big knockback and a brief stun.",
         {
           range: 145,
           arc: 0.3,
@@ -1105,7 +1105,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "counter",
         0,
         15,
-        "Raise the faceted gauntlets and vault up to 240 px toward your aim. For 1.6 seconds they take half the damage and refract 20% of shots, beams and blasts back to the attacker (strikes up close are only halved).",
+        "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
         { duration: 1.6, lunge: 240, speed: 900 },
       ),
       ability(
@@ -1114,7 +1114,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "cage",
         20,
         20,
-        "After a short charge, crystal spires rise in a 180 px ring round Auralynx for 2.5 seconds: nobody can cross it and no shot gets through. Enemies caught inside take 20, and the ring closes in to 60 px, squeezing them toward Auralynx.",
+        "A ring of crystal rises round you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
         {
           radius: 180,
           cast: 0.4,
@@ -1141,7 +1141,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       6,
       310,
-      "A glowing star projectile.",
+      "A glowing star bolt.",
       { speed: 820, radius: 10 },
     ),
     skills: [
@@ -1151,7 +1151,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "barrage",
         8,
         8,
-        "Beat your wings: five glittering motes of wing dust fly out in a spread.",
+        "Five motes of wing dust in a spread.",
         { count: 5, speed: 880, radius: 10 },
       ),
       ability(
@@ -1160,7 +1160,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "gaze",
         8,
         12,
-        "Flash the big eyespots on your wings: enemies within 220 px take 8, and those looking at Lumoth (aiming at it) are stunned for 0.5 seconds.",
+        "Hit enemies close by; those aiming at you are stunned.",
         {
           radius: 220,
           gaze: 0.5,
@@ -1175,7 +1175,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "buff",
         0,
         13,
-        "For 5 seconds, deal 25% more damage and basic attack 30% faster.",
+        "For 5 seconds, deal 25% more damage and attack 30% faster.",
         { duration: 5 },
       ),
       ability(
@@ -1184,7 +1184,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "lure",
         24,
         20,
-        "Shoot a flare up to 650 px away. It hangs like a little sun for 2 seconds and draws every enemy within 200 px toward it (190 px a second), then bursts: 24 damage and stunned for 0.6 seconds within 150 px.",
+        "A flare at your aim draws nearby enemies in for 2 seconds, then bursts and stuns.",
         {
           cast: 0.35,
           range: 650,
@@ -1215,7 +1215,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       8,
       390,
-      "A psychic energy projectile.",
+      "A psychic bolt.",
       { speed: 760, radius: 11 },
     ),
     skills: [
@@ -1225,7 +1225,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "beam",
         15,
         8,
-        "An instant beam from the third-eye gem toward your aim. Walls block it. Slows.",
+        "An instant beam toward your aim. Slows. Walls block it.",
         { range: 760, radius: 16, status: "slow", statusDuration: 0.6 },
       ),
       ability(
@@ -1234,7 +1234,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "nova",
         10,
         12,
-        "A silent wingbeat: enemies within 200 px take 10, are pushed back and are Silenced for 1.2 seconds: no skills (they can still move, dash and attack).",
+        "Push back nearby enemies and Silence them: no skills for 1.2 seconds.",
         { radius: 200, knockback: 160, status: "silence", statusDuration: 1.2 },
       ),
       ability(
@@ -1243,7 +1243,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "barrier",
         0,
         15,
-        "Wrap up in your wing cloak: block 60% of damage for 3 seconds.",
+        "Block 60% of damage for 3 seconds.",
         { duration: 3 },
       ),
       ability(
@@ -1252,7 +1252,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         24,
         20,
-        "A psychic maze closes over the aim point (150 px): enemies caught take 24 and are Confused for 2 seconds, their movement reversed.",
+        "A maze at your aim: enemies caught take damage and are Confused, their movement reversed.",
         {
           radius: 150,
           range: 600,
@@ -1283,7 +1283,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "melee",
       15,
       600,
-      "A wide melee swing in front of Terradon.",
+      "A wide swing in front of you.",
       { range: 150, arc: 0, knockback: 25 },
     ),
     skills: [
@@ -1293,7 +1293,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "surf",
         16,
         8,
-        "Tuck into your shell and shoot 750 px along your aim, bouncing off up to 2 walls: each enemy you hit takes 16 and is knocked aside. No knockback moves you on the way.",
+        "Shoot along your aim in your shell, bouncing off up to 2 walls and knocking enemies aside.",
         // In place of Bedrock Pillar (1 Dec 2026), which itself replaced
         // Shell Bash: the slowest champion's way into a fight, and one no
         // one else has (its angle off the walls is the skill).
@@ -1310,7 +1310,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "rest",
         0,
         16,
-        "Pull into your shell for 1.5 seconds: you can't move or act, but take 45% less damage and regrow 21 HP. Then the shell bursts open, shoving away everyone within 140 px.",
+        "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
         {
           duration: 1.5,
           heal: 7,
@@ -1324,7 +1324,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         6,
         14,
-        "The ground within 320 px of Terradon shakes for 3 seconds. Every half second, enemies on it who moved take 6 damage and are slowed; one who dashed or jumped is stunned instead. Stand still and it can't touch you.",
+        "The ground around you shakes for 3 seconds: enemies who move are hit and slowed; a dash or jump stuns them.",
         // In place of Mud Mire (30 Nov 2026).
         {
           radius: 320,
@@ -1345,7 +1345,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "buff",
         18,
         20,
-        "Grow into a walking mountain for 4 seconds: 40% faster, half again as big, and no slow or knockback moves you. Enemies you walk into take 18 damage and are thrown aside, once a second each.",
+        "Become a mountain for 4 seconds: 40% faster, bigger and unstoppable. Enemies you walk into are thrown aside.",
         // In place of Tremor (30 Nov 2026): a way to reach the fight.
         {
           duration: 4,
@@ -1372,7 +1372,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       9,
       345,
-      "A ghostly projectile.",
+      "A ghostly bolt.",
       { speed: 720, radius: 11 },
     ),
     skills: [
@@ -1382,7 +1382,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         14,
         8,
-        "Your shadow crawls out and binds the first enemy's shadow: 14 damage and Rooted for 0.4 seconds (it can still attack, but not move or dash).",
+        "Your shadow binds the first enemy it reaches: damage and a short Root (no moving or dashing).",
         {
           speed: 900,
           radius: 18,
@@ -1397,7 +1397,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "barrage",
         6,
         12,
-        "Three ghost-lantern flames that burn for 3 seconds and light the target up (Lit).",
+        "Three ghost flames that burn and light the target up (Lit).",
         { count: 3, speed: 520, radius: 12, status: "burn", statusDuration: 3 },
       ),
       ability(
@@ -1406,7 +1406,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         0,
         15,
-        "Hang your lantern at the aim point: for 4 seconds it shoots a wisp at the nearest enemy in its light every 1.3 seconds.",
+        "Hang your lantern at your aim: for 4 seconds it shoots the nearest enemy in its light.",
         {
           // The zone is the lantern itself; its light (turret.range) reaches much further.
           radius: 40,
@@ -1426,7 +1426,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "hunt",
         5,
         20,
-        "A wraith leaves your lantern and hunts the nearest enemy you can see for 3 seconds, through walls. Its touch deals 5 every half second, and reaps an enemy under 20% health: knocked out.",
+        "A wraith hunts the nearest enemy for 3 seconds, through walls. It knocks out an enemy under 20% health.",
         {
           cast: 0.3,
           radius: 50,
@@ -1456,7 +1456,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "melee",
       12,
       360,
-      "A quick crackling swipe in front of Coilemur.",
+      "A quick crackling swipe in front of you.",
       { range: 140, arc: 0.3, knockback: 12 },
     ),
     skills: [
@@ -1466,7 +1466,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         14,
         11,
-        "Wind up for a quarter second, then crack your magnet tail toward the aim. The first enemy hit is dragged right up to you.",
+        "Crack your tail toward your aim: the first enemy hit is dragged to you.",
         {
           cast: 0.25,
           speed: 1000,
@@ -1481,7 +1481,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "clamp",
         28,
         12,
-        "Clamp a charge onto whoever is in front of you. 0.9 seconds later it goes off: 28 damage and paralysis, and it arcs to every enemy within 200 px of it for half.",
+        "Clamp a charge on the enemy in front. It goes off a moment later, paralysing and arcing to enemies nearby.",
         {
           range: 150,
           arc: 0.35,
@@ -1499,7 +1499,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "tether",
         3,
         11,
-        "After a quarter-second wind-up, Coilemur runs 30% faster for 3.5 seconds and lashes a live wire onto the enemy nearest your aim (380 px). While it holds (2.5 seconds), the enemy takes 3 every half second, and if it gets more than 250 px away the wire yanks it back toward Coilemur: 6 damage and paralysed for half a second, and the wire snaps. Walls cut the wire. No more running away.",
+        "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyses it.",
         {
           range: 380,
           radius: 60,
@@ -1526,7 +1526,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         7,
         20,
-        "Become a living magnet for 2 seconds: every enemy nearby is dragged toward you and shocked.",
+        "For 2 seconds, drag every nearby enemy toward you and shock them.",
         {
           radius: 250,
           duration: 2,
@@ -1557,7 +1557,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       10,
       440,
-      "A long-range ember flicked from its tail. It knocks back enemies within 260 px, keeping brawlers off Pyranda.",
+      "A long-range ember. Knocks back enemies it hits up close.",
       { speed: 760, range: 760, radius: 12, knockback: 65, knockbackNear: 260 },
     ),
     skills: [
@@ -1567,7 +1567,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         22,
         8,
-        "Lob a burning chestnut over walls to the aim point. It lands 0.6 seconds later and burns.",
+        "Lob a burning chestnut over walls to your aim. Burns.",
         {
           radius: 100,
           range: 720,
@@ -1585,7 +1585,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         6,
         12,
-        "Scatter a patch of hot coals for 4 seconds. Burns anyone standing in it.",
+        "Scatter hot coals for 4 seconds that burn anyone standing in them.",
         {
           radius: 120,
           range: 600,
@@ -1603,7 +1603,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "screen",
         7,
         10,
-        "Sweep up a curtain of embers 240 px wide across your aim for 3 seconds: enemy shots (and grappling tongues) that touch it burn up, and enemies on it take 7 damage every half second, catch fire and are knocked back.",
+        "A curtain of embers across your aim for 3 seconds: it burns up enemy shots, and burns and knocks back enemies on it.",
         {
           duration: 3,
           knockback: 150,
@@ -1619,7 +1619,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "creep",
         26,
         20,
-        "A storm of burning chestnuts creeps along your aim, over any wall: five blasts 115 px wide, from 160 px out to 760 px, 0.15 seconds apart. Each is marked 0.6 seconds before it lands: 26 damage, a burn and a shove.",
+        "Five chestnut blasts creep along your aim, over walls: damage, a burn and a shove.",
         {
           cast: 0.3,
           count: 5,
@@ -1661,7 +1661,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         3,
         13,
-        "Glaze the ground at the aim (up to 600 px, 120 px wide) with black ice for 2 seconds: enemies on it slide about with almost no grip, and take 3 every half second.",
+        "Black ice at your aim for 2 seconds: enemies on it slide about and take damage.",
         {
           radius: 120,
           range: 600,
@@ -1679,7 +1679,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         14,
         12,
-        "Frost blooms at the aim point and, after a moment, freezes everyone inside in place.",
+        "Frost blooms at your aim and, after a moment, freezes everyone inside.",
         {
           radius: 125,
           range: 520,
@@ -1698,7 +1698,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "cone",
         4,
         12,
-        "Breathe a freezing cone for 1 second: 4 damage every 0.2 seconds and a slow. An enemy caught by four breaths in a row is frozen solid for half a second.",
+        "A freezing cone for 1 second that slows. Four breaths in a row freeze an enemy solid.",
         {
           range: 230,
           arc: 0.7,
@@ -1717,7 +1717,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         6,
         20,
-        "A blizzard at the aim point for 2.6 seconds: the first gust freezes, the rest keep stinging.",
+        "A blizzard at your aim for 2.6 seconds: the first gust freezes, the rest sting.",
         {
           radius: 180,
           range: 560,
@@ -1748,7 +1748,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       8,
       370,
-      "A fast, long-range feather of aura. Up to 50% more damage the farther it flies.",
+      "A fast, long-range feather: up to 50% more damage the farther it flies.",
       { speed: 1000, range: 760, radius: 9, farBonus: 0.5 },
     ),
     skills: [
@@ -1758,7 +1758,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         12,
         8,
-        "A heavy quill that pins its target on a leash for 1.4 seconds: it can't go more than 110 px from where it was hit.",
+        "A heavy quill that leashes its target for 1.4 seconds: it can't stray far from where it was hit.",
         {
           speed: 1100,
           radius: 12,
@@ -1773,7 +1773,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "beam",
         25,
         12,
-        "Take aim for 0.4 seconds, then fire an instant beam across the court. Up to 50% more damage at long range. Walls block it.",
+        "Aim a moment, then fire an instant beam across the court: more damage at long range. Walls block it.",
         { cast: 0.4, range: 1000, radius: 14, knockback: 60, farBonus: 0.5 },
       ),
       ability(
@@ -1782,7 +1782,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "rewind",
         0,
         17,
-        "Dive back to where you were 2 seconds ago and win back 40% of the health you lost since (at most 18).",
+        "Dive back to where you were 2 seconds ago and win back some of the health lost since.",
         { knockback: 0, rewind: { seconds: 2, heal: 0.4, max: 18 } },
       ),
       ability(
@@ -1791,7 +1791,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "beam",
         40,
         20,
-        "A long charge, then a lance of aura the width of the court. Decoys and walls stop it.",
+        "After a long charge, a lance of aura across the whole court. Walls and decoys stop it.",
         { cast: 0.6, range: 1400, radius: 26, knockback: 160 },
       ),
     ],
@@ -1822,7 +1822,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         14,
         7,
-        "Toss a glowing yuzu that bursts on impact; Sunbara soaks up a fifth of the damage it deals as health.",
+        "A bursting yuzu: you heal a fifth of the damage it deals.",
         // 760 px/s and 7 s (were 650 and 8) since Hard dodges like a good
         // player: docs/smarter-bots.md, "Second round".
         { speed: 760, radius: 16, explosion: 80, drain: 0.2 },
@@ -1833,7 +1833,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         0,
         12,
-        "Open a warm spring at the aim (up to 600 px) for 3.5 seconds: drop it under a teammate. Allies inside heal 5 HP every half second; Sunbara heals half that.",
+        "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half.",
         // At the aim, not at Sunbara's feet (30 Nov): teammates rarely stood
         // beside Sunbara, so its springs mostly healed Sunbara itself.
         {
@@ -1853,7 +1853,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "nova",
         10,
         15,
-        "A flash of morning light around Sunbara that stuns briefly.",
+        "A flash of light around you that briefly stuns.",
         { radius: 150, knockback: 80, status: "stun", statusDuration: 0.5 },
       ),
       ability(
@@ -1862,7 +1862,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "tether",
         0,
         20,
-        "Lock a ray of sunlight onto the ally nearest the aim (up to 650 px): for 4 seconds it heals them 3 HP every quarter second wherever they go, until they get 800 px away or out of sight. With no ally in reach, Sunbara links itself, healing three quarters as much.",
+        "Link the ally nearest your aim with sunlight, healing them for 4 seconds. With no ally in reach, you heal yourself (less).",
         // Replaced Sanctuary (30 Nov): a glade round Sunbara healed allies
         // only if they stood in it, so most of its healing went to Sunbara.
         // Its own link heals three quarters: in a duel Sunlink stands in for
@@ -1905,7 +1905,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "blink",
         12,
         7,
-        "Teleport up to 300 px toward the aim (not through walls). A small burst where you land.",
+        "Teleport toward your aim (not through walls), with a small burst where you land.",
         { range: 300, radius: 90, knockback: 40 },
       ),
       ability(
@@ -1914,7 +1914,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "pound",
         10,
         12,
-        "Three pounds of the mallet: cast it again within 1.4 seconds for the next. 10, then 13, then 20 that stuns and knocks back. The cooldown starts after the last.",
+        "Three mallet pounds: cast again within 1.4 seconds for the next. The third stuns and knocks back.",
         {
           range: 150,
           arc: 0.3,
@@ -1931,7 +1931,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         8,
         13,
-        "Fling a ball of sticky mochi: the first enemy hit takes 8 and is Grounded for 0.9 seconds: it can't dash or jump. Nowhere to hop away to.",
+        "Sticky mochi: the first enemy hit is Grounded for 0.9 seconds (no dash or jump).",
         {
           speed: 820,
           range: 560,
@@ -1947,7 +1947,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "blink",
         36,
         20,
-        "Rise for a moment, then crash down up to 450 px away in a big shockwave.",
+        "Rise, then crash down at your aim in a big shockwave.",
         { range: 450, cast: 0.35, radius: 170, knockback: 150 },
       ),
     ],
@@ -1978,7 +1978,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "rush",
         16,
         9,
-        "Charge up to 380 px toward the aim. The first enemy you hit is knocked back and stunned. Drive them into a wall for a slam: 50% more damage and a longer stun.",
+        "Charge toward your aim: the first enemy hit is knocked back and stunned, harder into a wall.",
         {
           range: 380,
           speed: 1100,
@@ -1994,7 +1994,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         11,
         8,
-        "Throw a boomerang 460 px: it comes back to you, hitting each enemy on the way out and again on the way back.",
+        "A boomerang that hits enemies on the way out and again on the way back.",
         { speed: 820, range: 460, radius: 14, knockback: 20, boomerang: true },
       ),
       ability(
@@ -2003,7 +2003,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "taunt",
         8,
         14,
-        "Thump the ground and glare: enemies within 240 px take 8 and are Taunted for 1.1 seconds (they must walk at you, but can still fight back). You're Braced for 1.5 seconds: nothing knocks you back or pulls you.",
+        "Taunt nearby enemies for 1.1 seconds: they must walk at you. You're Braced: no knockback or pulls.",
         {
           radius: 240,
           duration: 1.5,
@@ -2018,7 +2018,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "rush",
         30,
         20,
-        "A long, unstoppable charge (620 px). On impact the ground erupts around the target; slamming them into a wall deals 30% more.",
+        "A long, unstoppable charge that erupts on impact. More damage into a wall.",
         {
           range: 620,
           speed: 1300,
@@ -2058,7 +2058,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         9,
         11,
-        "Squirt a jet of ink in their eyes: Blinded for 0.7 seconds, their basic attacks miss.",
+        "Ink in their eyes: Blinded for 0.7 seconds, their basic attacks miss.",
         {
           speed: 950,
           range: 520,
@@ -2082,7 +2082,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "veil",
         0,
         15,
-        "Vanish in a cloud of ink: stealth for 2.5 seconds and a burst of speed. Enemies can't see or target you at all. Casting or taking damage reveals you, and your first hit out of stealth deals 30% more.",
+        "Vanish for 2.5 seconds with a burst of speed. Casting or taking damage reveals you; your first hit after deals 30% more.",
         { duration: 2.5, statusDuration: 1.5, ambush: 1.3 },
       ),
       ability(
@@ -2091,7 +2091,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "throw",
         32,
         20,
-        "After a short wind-up, the tentacles seize the enemy in front (200 px), hold it for half a second, then hurl it 380 px toward your aim: 32 damage, half again into a wall. Enemies where it lands take half.",
+        "Seize the enemy in front and hurl it toward your aim. More damage into a wall; enemies where it lands take half.",
         {
           range: 200,
           arc: 0,
@@ -2124,7 +2124,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "melee",
       15,
       450,
-      "A swipe of leafy scales in front of Pangrove.",
+      "A swipe of leafy scales in front of you.",
       { range: 150, arc: 0.25, knockback: 12 },
     ),
     skills: [
@@ -2134,7 +2134,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "grapple",
         14,
         8,
-        "Shoot out a sticky tongue. The first enemy it reaches takes 14 damage and is slowed, and Pangrove zips to it; a wall pulls Pangrove to the wall.",
+        "A sticky tongue: the first enemy hit is slowed and you zip to it. Hit a wall and you zip to the wall.",
         {
           range: 480,
           radius: 14,
@@ -2150,7 +2150,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "shrapnel",
         6,
         11,
-        "Shed two armour plates as a fan of blades: 6 blades, plus 2 for each plate you have. The plates grow back later.",
+        "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
         {
           count: 6,
           perPlate: 2,
@@ -2168,7 +2168,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "tunnel",
         12,
         14,
-        "Dig underground for up to 1 second (cast again to come up sooner). Nothing can hit you down there and you can't attack, but everyone sees your mound of dirt. Coming up deals 12 damage to enemies within 110 px and flings them away, and an armour plate grows back.",
+        "Dig underground for up to 1 second (cast again to come up): nothing can hit you. Coming up flings nearby enemies and regrows a plate.",
         {
           duration: 1,
           radius: 110,
@@ -2182,7 +2182,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "cyclone",
         4,
         20,
-        "Your leaf plates lift into a storm of 3 blades circling 150 px out for 2.5 seconds. You walk at full speed and can't be knocked back. Each blade sweeps from you out to its tip: an enemy it passes takes 4 damage, is slowed and shoved outward. At the end the storm bursts for 20 damage within 300 px.",
+        "Three leaf blades circle you for 2.5 seconds, slowing and shoving enemies, then burst. Nothing knocks you back.",
         {
           duration: 2.5,
           radius: 150,
@@ -2225,7 +2225,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "seedling",
         28,
         5,
-        "Plant a seed at the aim. It grows a stage every 1.5 seconds (sprout, bud, bloom); the first enemy to step on it sets it off for 10, 18 or 28 damage and a 0.4, 0.6 or 1 second root. Up to 3 at once.",
+        "Plant a seed at your aim (up to 3). The first enemy to step on it is hit and Rooted, harder the more it has grown.",
         {
           range: 520,
           radius: 70,
@@ -2245,7 +2245,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "timewarp",
         0,
         9,
-        "Slow time in a bubble at the aim for 3 seconds: enemies inside, and their shots, move at a third of their speed.",
+        "A bubble at your aim for 3 seconds: enemies and their shots inside move at a third of their speed.",
         { range: 520, radius: 165, duration: 3, knockback: 0, warp: 0.35 },
       ),
       ability(
@@ -2254,7 +2254,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "swap",
         0,
         11,
-        "Swap places with the enemy or your own seedling nearest the aim (up to 600 px away). A swapped enemy is slowed for a second.",
+        "Swap places with the enemy or seedling of yours nearest your aim. A swapped enemy is slowed.",
         {
           range: 600,
           radius: 120,
@@ -2269,7 +2269,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "garden",
         5,
         20,
-        "A wild garden bursts up at your aim (up to 560 px, 230 px wide) for 2.5 seconds: enemies on it take 5 every half second and are slowed, and whoever is still on it at the end takes 26 and is Rooted for 1.2 seconds. Every seedling you have blooms, and your moss grows full.",
+        "A wild garden at your aim for 2.5 seconds slows enemies on it and roots whoever is still there at the end. Your seedlings bloom.",
         {
           cast: 0.3,
           range: 560,

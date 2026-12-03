@@ -186,7 +186,19 @@ describe("the fighter detail", () => {
     expect(tricks.length).toBe(
       Object.values(RAID_BOSS_PERKS).filter((p) => p?.cindrake).length,
     );
-    for (const t of tricks) expect(html).toContain(t.text);
+    // Each of Cindrake's tricks is a skill's, shown in that skill's window,
+    // not repeated in the list (owner, 3 Dec 2026: less to scroll).
+    for (const t of tricks) expect(html).not.toContain(t.text);
+    expect(html).not.toContain("roster-tricks");
+    // A trick that is the fighter's own, not a skill's, stays.
+    const volt = rosterMarkup(
+      rosterView("voltkit", { mode: "detail", tab: "skills" }),
+      data(),
+    );
+    expect(volt).toContain("Electric affinity");
+    expect(volt).not.toContain(
+      raidTricks("voltkit").find((t) => t.skill === "Lightning Rod")!.text,
+    );
   });
   it("has Overview, Skills and Skins tabs, and Try skins beside Select", () => {
     for (const tab of ["overview", "skills", "skins"] as const) {

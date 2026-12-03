@@ -3,6 +3,7 @@ import { openLobby, settle } from "./helpers";
 import { decodePng } from "./png";
 
 // Skin thumbnails and the Original look painted once (skin-thumbnails.ts):
+// the Original look is one more of the same pictures, in the same frame.
 // a picture starts as its SVG and, once shown, is drawn into a bitmap in a
 // quiet moment, which the next build of the screen shows at once. The bitmap
 // must look the same: same place and size, no smaller than shown, no softer.
@@ -60,42 +61,6 @@ function differing(a: Buffer, b: Buffer, reach: number, by = 24) {
   };
   return Math.max(one(A, B), one(B, A));
 }
-/**
- * Largest difference of 8×8 block averages (0–255): blind to the half-pixel
- * shift of edges between inline SVG and any picture of it (the browser's own
- * picture of the Original look measured 15.5), not to a missing part.
- */
-function blockDiff(a: Buffer, b: Buffer, n = 8) {
-  const A = decodePng(a),
-    B = decodePng(b);
-  let max = 0;
-  for (let by = 0; by + n <= A.height; by += n)
-    for (let bx = 0; bx + n <= A.width; bx += n)
-      for (let k = 0; k < 3; k++) {
-        let d = 0;
-        for (let y = by; y < by + n; y++)
-          for (let x = bx; x < bx + n; x++) {
-            const i = (y * A.width + x) * 4 + k;
-            d += A.data[i] - B.data[i];
-          }
-        max = Math.max(max, Math.abs(d) / (n * n));
-      }
-  return max;
-}
-
-/** The Original look card: inline SVG, or its emptied <svg> with a bitmap. */
-const LOOK = ".roster-look:first-child .roster-look-art > svg";
-const look = (page: Page) =>
-  page.locator(LOOK).evaluate((svg) => {
-    const r = svg.getBoundingClientRect();
-    return {
-      fighter: svg.getAttribute("data-fighter"),
-      inline: svg.childElementCount > 0,
-      bitmap: /url\("?blob:/.test((svg as SVGElement).style.backgroundImage),
-      box: [r.x, r.y, r.width, r.height].map((v) => v.toFixed(2)).join(),
-    };
-  });
-
 const thumbs = (page: Page) =>
   page.evaluate(() =>
     Array.from(
@@ -148,19 +113,22 @@ for (const dpr of [2, 3])
       await page.click('[data-ui-rtab="skins"]');
       const grid = page.locator(".roster-looks");
       await expect(grid).toBeVisible();
-      // The Original look, inline as it was.
       await settle(page);
-      const lookTile = (await page
-        .locator(".roster-look:first-child .roster-look-art")
-        .boundingBox())!;
-      const inlineLook = await look(page);
-      const inlineShot = await page.screenshot({ clip: lookTile });
-      expect(inlineLook).toMatchObject({ inline: true, bitmap: false });
       await expect
         .poll(async () => (await thumbs(page)).every((t) => t.ready))
         .toBe(true);
       const svg = await thumbs(page);
       expect(svg.length).toBeGreaterThan(5);
+      // The Original look leads, at the skins' size (it stood about 1.4×
+      // larger in the fighter's portrait frame; owner, 3 Dec 2026).
+      expect(
+        await page
+          .locator(".roster-look:first-child img")
+          .getAttribute("data-thumb"),
+      ).toBe("look:cindrake");
+      expect(new Set(svg.map((t) => t.box.split(",").slice(2).join()))).toEqual(
+        new Set([svg[0].box.split(",").slice(2).join()]),
+      );
       expect(svg.every((t) => t.src === "data:")).toBe(true);
       const clip = (await grid.boundingBox())!;
       clip.height = Math.min(clip.height, 390 - clip.y);
@@ -187,19 +155,6 @@ for (const dpr of [2, 3])
         expect(t.tall).toBeGreaterThanOrEqual(t.needed);
       }
       const bitmapShot = await page.screenshot({ clip });
-      // The Original look: its own <svg> (same box, same clipping), emptied,
-      // the bitmap behind; as sharp as inline (1.75× measured 0.99–1.04 of
-      // inline over every fighter) and the same picture.
-      await expect.poll(() => look(page)).toMatchObject({ bitmap: true });
-      await page.waitForTimeout(200);
-      expect(await look(page)).toEqual({
-        ...inlineLook,
-        inline: false,
-        bitmap: true,
-      });
-      const lookShot = await page.screenshot({ clip: lookTile });
-      expect(sharpness(lookShot) / sharpness(inlineShot)).toBeGreaterThan(0.97);
-      expect(blockDiff(inlineShot, lookShot)).toBeLessThan(24);
       // As sharp as the SVGs, and the same picture. In Poster (29 Nov 2026)
       // 1.5× bitmaps measured 1.004 and 0.998 of the SVGs here at 2× and 3×,
       // and 0.977 on CI's software renderer; bitmaps at their shown size
@@ -219,31 +174,24 @@ for (const dpr of [2, 3])
         );
       });
       expect(again).toEqual(svg.map(() => "blob:"));
-      expect(await look(page)).toMatchObject({ inline: false, bitmap: true });
 
-      // The next fighter: its own art straight away, never the last one's
-      // bitmap behind it (the screen patches in markup that knows nothing of
-      // the bitmap), checked in the frame the tap paints.
+      // The next fighter: its own Original look straight away, never the
+      // last one's bitmap, checked in the frame the tap paints.
       const next = await page.evaluate(
         () =>
           new Promise<string>((resolve) => {
             document.querySelector<HTMLElement>(".roster-next")!.click();
             requestAnimationFrame(() => {
-              const svg = document.querySelector<SVGElement>(
-                ".roster-look:first-child .roster-look-art > svg",
+              const img = document.querySelector<HTMLImageElement>(
+                ".roster-look:first-child img",
               )!;
               resolve(
-                `${svg.getAttribute("data-fighter")} inline:${svg.childElementCount > 0} background:${svg.style.backgroundImage || "none"}`,
+                `${img.getAttribute("data-thumb")} ${img.getAttribute("src")!.slice(0, 5)}`,
               );
             });
           }),
       );
-      expect(next).toMatch(/^(?!cindrake)\w+ inline:true background:none$/);
-      // …and in time its own bitmap.
-      await expect
-        .poll(() => look(page), { timeout: 60_000 })
-        .toMatchObject({ inline: false, bitmap: true });
-      expect((await look(page)).fighter).not.toBe("cindrake");
+      expect(next).toMatch(/^look:(?!cindrake)[\w-]+ data:$/);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -286,13 +234,9 @@ test("a phone keeps its skin pictures as SVG: none drawn into bitmaps", async ({
     const pictures = () =>
       page.evaluate(() =>
         Array.from(
-          document.querySelectorAll<Element>(
-            "img.skin-thumb, .roster-look-art > svg",
-          ),
+          document.querySelectorAll<HTMLImageElement>("img.skin-thumb"),
           (el) =>
-            el instanceof HTMLImageElement
-              ? `${el.getAttribute("src")!.slice(0, 5)}${el.complete && el.naturalWidth ? "" : " not shown"}`
-              : `inline:${el.childElementCount > 0} ${(el as SVGElement).style.backgroundImage || "no background"}`,
+            `${el.getAttribute("src")!.slice(0, 5)}${el.complete && el.naturalWidth ? "" : " not shown"}`,
         ),
       );
     // The Shop's catalogue, then the Roster's looks: given the time a
@@ -316,9 +260,7 @@ test("a phone keeps its skin pictures as SVG: none drawn into bitmaps", async ({
     await page.waitForTimeout(8000);
     const roster = await pictures();
     expect(roster.length).toBeGreaterThan(5);
-    expect(new Set(roster)).toEqual(
-      new Set(["data:", "inline:true no background"]),
-    );
+    expect(new Set(roster)).toEqual(new Set(["data:"]));
     expect(await page.evaluate(() => (window as any).__painter)).toEqual([]);
     expect(errors).toEqual([]);
   } finally {

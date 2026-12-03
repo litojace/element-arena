@@ -14,6 +14,7 @@ import {
   skillPreview,
   skillTricks,
 } from "../../apps/client/src/skills-window";
+import { RAID_BOSS_PERKS } from "../../packages/shared/src/raid";
 
 // A fighter's skill shown large (skills-window.ts): every skill of every
 // fighter has its window, built from the shared data alone.
@@ -63,6 +64,38 @@ describe("skill window", () => {
     }
     // Glacelle's Frost Bloom works against three bosses.
     expect(skillTricks("glacelle", "Frost Bloom").length).toBeGreaterThan(1);
+    // A trick naming two skills shows on both ("Warm Spring and Sunlink").
+    const pairs = Object.values(RAID_BOSS_PERKS).flatMap((perks) =>
+      Object.entries(perks ?? {}).filter(([, p]) => p!.skill.includes(" and ")),
+    );
+    expect(pairs.length).toBeGreaterThanOrEqual(3);
+    for (const [c, p] of pairs)
+      for (const name of p!.skill.split(" and ")) {
+        expect(
+          skillTricks(c as CharacterId, name).map((t) => t.text),
+          `${c} ${name}`,
+        ).toContain(p!.text);
+        // …each a skill of that fighter.
+        expect(
+          [
+            CHARACTERS[c as CharacterId].basic,
+            ...CHARACTERS[c as CharacterId].skills,
+          ].map((s) => s.name),
+        ).toContain(name);
+      }
+  });
+
+  it("keeps every skill's text short: what it does, not how to play it", () => {
+    // Owner, 3 Dec 2026: the skill view was mostly reading and scrolling.
+    // Tactics ("Steer it onto them", "Stand still and it can't touch you")
+    // are for players to find, or for the game's posts.
+    for (const c of FIGHTERS)
+      for (const s of [CHARACTERS[c].basic, ...CHARACTERS[c].skills]) {
+        expect(s.description.length, `${c} ${s.name}`).toBeLessThanOrEqual(140);
+        expect(s.description, `${c} ${s.name}`).not.toMatch(
+          /\b(steer it|stand still|run away|so you can|can't clear|dash in, then)\b/i,
+        );
+      }
   });
 
   it("draws the reach of what can be aimed, on an open court, leaving the walls as they were", () => {

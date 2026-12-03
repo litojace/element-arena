@@ -44,7 +44,7 @@ import {
 } from "../fighter-selection";
 import { stageLight } from "../stage-light";
 import { itemPicture } from "../shop-ui";
-import { originalLook } from "../skin-thumbnails";
+import { originalThumbnail } from "../skin-thumbnails";
 import {
   actionBar,
   actions,
@@ -444,7 +444,19 @@ function skillRow(view: RosterView, d: RosterData, i: SkillSlot) {
   return `<button type="button" class="roster-skill" data-roster-skill="${i}" aria-haspopup="dialog" aria-label="${esc(`${s.name}, ${key}, ${skillWhen(view.focus, i)}. Show the skill`)}"><span class="roster-key">${esc(key)}</span><span class="roster-skill-icon">${abilityIcon(s.name)}</span><span class="roster-skill-text"><b>${esc(s.name)}</b><small>${esc(s.description)}</small></span><span class="roster-cd ui-num">${skillWhen(view.focus, i)}</span><span class="roster-skill-more" aria-hidden="true">›</span></button>`;
 }
 function skillsTab(view: RosterView, d: RosterData) {
-  const tricks = raidTricks(view.focus);
+  // A skill's raid tricks are in its window (skills-window.ts); the list
+  // here keeps only the fighter's own (Voltkit's Electric affinity,
+  // Terradon's stone shell), which no window shows. The whole list made a
+  // phone scroll two screens (owner, 3 Dec 2026: less to read).
+  const f = CHARACTERS[view.focus];
+  const own = new Set([f.basic, ...f.skills].map((s) => s.name.toLowerCase()));
+  const tricks = raidTricks(view.focus).filter(
+    (t) =>
+      !t.skill
+        .toLowerCase()
+        .split(" and ")
+        .some((n) => own.has(n)),
+  );
   const combo = COMBOS[view.focus];
   // The combo sits under the basic attack: it is how the skills above chain.
   return `<div class="roster-skills" role="group" aria-label="Skills">${SKILL_ORDER.map((n) => skillRow(view, d, n)).join("")}</div><div class="roster-combo" role="note" aria-label="Combo: ${esc(combo.name)}"><span class="roster-combo-tag">Combo</span><span class="roster-combo-text"><b>${esc(combo.name)}</b><small>${esc(combo.text)}</small></span></div>${
@@ -475,7 +487,7 @@ function skinsTab(view: RosterView, d: RosterData) {
     // a phone (roster.css): no line break makes it fit there.
     // A tap opens the look's large preview (item-preview.ts).
     `<button type="button" class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}" data-roster-look="${esc(id)}" aria-haspopup="dialog"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? "Wearing" : have ? "Owned" : "In the Shop"}</small></button>`;
-  return `<p class="ui-note">${looksOwned(c, d.owned).have} of ${skins.length + 1} looks owned. Try them all on in the Shop and Wardrobe.</p><div class="roster-looks">${tile("original", "Original look", originalLook(c, "roster-look-original"), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
+  return `<p class="ui-note">${looksOwned(c, d.owned).have} of ${skins.length + 1} looks owned. Try them all on in the Shop and Wardrobe.</p><div class="roster-looks">${tile("original", "Original look", originalThumbnail(c, "roster-look"), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
 }
 /**
  * One of a fighter's looks in the large preview (item-preview.ts): the
@@ -491,7 +503,7 @@ export function rosterLookPreview(
   const worn = d.looks[c]?.skin;
   if (id === "original")
     return {
-      art: { html: originalLook(c, "item-preview-original") },
+      art: { html: originalThumbnail(c, "item-preview") },
       kicker: `${f.name} · Look`,
       name: "Original look",
       kind: "Look",

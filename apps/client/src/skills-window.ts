@@ -56,16 +56,21 @@ export function skillWhen(c: CharacterId, i: SkillSlot) {
 export function skillTricks(c: CharacterId, name: string) {
   const key = name.toLowerCase();
   return (
-    Object.entries(RAID_BOSS_PERKS) as [
-      RaidBossId,
-      (typeof RAID_BOSS_PERKS)[RaidBossId],
-    ][]
-  )
-    .filter(([, perks]) => perks?.[c]?.skill.toLowerCase() === key)
-    .map(([boss, perks]) => ({
-      boss: RAID_BOSSES[boss].name,
-      text: perks![c]!.text,
-    }));
+    (
+      Object.entries(RAID_BOSS_PERKS) as [
+        RaidBossId,
+        (typeof RAID_BOSS_PERKS)[RaidBossId],
+      ][]
+    )
+      // One trick can name two skills ("Warm Spring and Sunlink"): both show it.
+      .filter(([, perks]) =>
+        perks?.[c]?.skill.toLowerCase().split(" and ").includes(key),
+      )
+      .map(([boss, perks]) => ({
+        boss: RAID_BOSSES[boss].name,
+        text: perks![c]!.text,
+      }))
+  );
 }
 
 /* ------------------------------------------------------------ reach */
