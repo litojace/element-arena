@@ -82,11 +82,6 @@
 :root[data-ui="poster"] .den-art .den-from-foot {
   transform-origin: 50% 100%;
 }
-:root[data-ui="poster"] .den-art .den-tick {
-  animation-name: den-turn;
-  animation-duration: 60s;
-  animation-timing-function: steps(60);
-}
 :root[data-ui="poster"] .den-art .den-orbit {
   animation-name: den-turn;
   animation-duration: 26s;
@@ -260,6 +255,12 @@
 :root[data-ui="poster"] .den-art.is-still .den-m,
 :root[data-ui="poster"]:where([data-motion="reduced"]) .den-art .den-m {
   animation: none !important;
+}
+/* A clock's second hand (kit.ts clock(), turned each second by index.ts)
+   hides there too; the hour and minute hands keep the time. */
+:root[data-ui="poster"] .den-art.is-still .den-sec,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .den-art .den-sec {
+  display: none;
 }
 
 @keyframes den-sway {

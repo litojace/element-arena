@@ -121,13 +121,33 @@ export function bulbs(
   return s;
 }
 /** A wall clock whose second hand goes round. */
-export function clock(x: number, y: number, r: number) {
+/**
+ * A wall clock that keeps the player's own time (owner, 4 Dec: "the clock
+ * follows the player's device"). Its hands are drawn pointing at 12 and
+ * turned by their transform: to the time now when the den is drawn, then
+ * each second by index.ts (setClocks), which reads the device's clock.
+ * The second hand hides when nothing moves (Reduce motion, Low graphics,
+ * a thumbnail: themes/poster/lobby-dens.css).
+ */
+export function clock(x: number, y: number, r: number, now = new Date()) {
   let ticks = "";
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    ticks += `<path d="M${n(x + Math.sin(a) * r * 0.72)} ${n(y - Math.cos(a) * r * 0.72)}L${n(x + Math.sin(a) * r * 0.84)} ${n(y - Math.cos(a) * r * 0.84)}" ${K} stroke-width="${i % 3 ? 2 : 4}"/>`;
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2,
+      big = i % 5 === 0,
+      r0 = r * (big ? 0.7 : 0.78);
+    ticks += `<path d="M${n(x + Math.sin(a) * r0)} ${n(y - Math.cos(a) * r0)}L${n(x + Math.sin(a) * r * 0.84)} ${n(y - Math.cos(a) * r * 0.84)}" ${K} stroke-width="${big ? (i % 15 ? 2.6 : 4) : 1.2}"/>`;
   }
-  return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.86)}" fill="${PAPER}"/>${ticks}<path d="M${x} ${y}L${n(x + r * 0.42)} ${n(y - r * 0.3)}M${x} ${y}L${n(x - r * 0.12)} ${n(y - r * 0.62)}" ${K} stroke-width="5" stroke-linecap="round"/><g class="den-m den-tick"><path d="M${x} ${n(y + r * 0.16)}V${n(y - r * 0.7)}" stroke="${HOT}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${n(r * 0.86)}" fill="none"/></g><circle cx="${x}" cy="${y}" r="5" fill="${HOT}"/><path d="M${n(x - r * 0.6)} ${n(y - r * 0.5)} A ${n(r * 0.78)} ${n(r * 0.78)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.78)}" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`;
+  const at = handAngles(now),
+    hand = (h: "h" | "m" | "s", body: string) =>
+      `<g class="den-hand${h === "s" ? " den-sec" : ""}" data-hand="${h}" data-c="${x} ${y}" transform="rotate(${n(at[h])} ${x} ${y})">${body}</g>`;
+  return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/><path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
+}
+/** Each hand's turn from 12 o'clock (degrees) at a time. */
+export function handAngles(now: Date) {
+  const s = now.getSeconds(),
+    m = now.getMinutes() + s / 60,
+    h = (now.getHours() % 12) + m / 60;
+  return { h: h * 30, m: m * 6, s: s * 6 };
 }
 /** A potted plant; its leaves sway a little. */
 export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
