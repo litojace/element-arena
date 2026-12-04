@@ -1,7 +1,7 @@
 import { legendDetails, malletHead, lanternSpot, bladeLine, CHESTNUT, type Details } from "./legend-details";
 import type { Kit } from "./modern-designs";
 // Registers the costumes these details are drawn over.
-import "./modern-pirates";
+import { sailorCap } from "./modern-pirates";
 
 /**
  * Sky Pirates: each champion's own headwear and prop, worked up (see
@@ -678,9 +678,7 @@ const DETAILS: Details = {
   // made a real one in gold, its pipe, buoy and keel, on a gold chain.
   astrabun(k) {
     const navy = "#1f2f5c";
-    const x = k.side ? k.hx - k.side * 2 : k.hx + (k.back ? -10 : 10),
-      y = k.ht + 14;
-    const tilt = k.side ? 0 : k.back ? -12 : 12;
+    const { x, y, tilt } = sailorCap(k);
     // The ribbons fall from the back of the cap: to the side away from its
     // tip from the front, behind it in profile, down the middle from behind.
     const ribbons = (rx: number, ry: number, d: number, down: number) =>

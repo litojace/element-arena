@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { ConnectionReport } from "../../../packages/shared/src/connection";
 
 /**
@@ -74,11 +75,8 @@ export function dropMessage(drop: {
 }) {
   if (drop.reason === "io client disconnect") return undefined;
   if (drop.reason === "io server disconnect") return undefined;
-  if (drop.hidden)
-    return "Connection lost while the game was in the background. Reconnecting…";
-  if (drop.offline)
-    return "Your device lost its internet connection. Reconnecting…";
-  if (drop.reason === "ping timeout")
-    return "The connection stopped responding. Reconnecting…";
-  return "The network connection dropped. Reconnecting…";
+  if (drop.hidden) return t("misc.drop.hidden");
+  if (drop.offline) return t("misc.drop.offline");
+  if (drop.reason === "ping timeout") return t("misc.drop.timeout");
+  return t("misc.drop.dropped");
 }

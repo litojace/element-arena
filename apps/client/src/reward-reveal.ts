@@ -10,6 +10,7 @@ import { itemPicture } from "./shop-ui";
 import { tierChip } from "./tier-chip";
 import { iconLabel } from "./menu-icons";
 import { t, type MessageKey } from "./i18n";
+import { rewardGoal, rewardName } from "./raid-words";
 import "./reward-reveal.css";
 
 /**
@@ -96,8 +97,8 @@ export function raidRevealItem(r: RaidReward): RevealItem {
   return {
     id: r.id,
     slot: r.slot,
-    name: r.name,
-    source: `${boss ? boss.name : t("results.reveal.bossRaids")} · ${r.goal}`,
+    name: rewardName(r),
+    source: `${boss ? boss.name : t("results.reveal.bossRaids")} · ${rewardGoal(r)}`,
     color: boss?.color,
   };
 }

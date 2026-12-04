@@ -108,7 +108,7 @@ Watch main instead: `git log` on `apps/client` since the last change to
   and mission rewards show coin amounts, which may not go outside the game
   (the owner's rule). Pick a screen without them, or blur them as
   `screens.spec.ts` does.
-- **Android how-to:** waiting for screenshots from an Android phone (the
+- **Android how-to:** (post 11 was dropped on 4 Dec; this stays open only if the owner asks) waiting for screenshots from an Android phone (the
   owner or a friend). Until then, Android's steps are in the caption only.
 - **The next two weeks' plan:** due around Mon 14 Dec. The posting task
   says so when fewer than five days remain.
@@ -125,7 +125,7 @@ Watch main instead: `git log` on `apps/client` since the last change to
 > 1. Get the repository litojace/element-arena at its latest main (`git clone --depth 1 https://github.com/litojace/element-arena`, or `git fetch origin main && git checkout -q origin/main`). Read docs/instagram.md (the open beta rules at the top, and "Running the account"): its rules bind you. Don't push anything, open pull requests, or change files in the repo in this run.
 > 2. Post what is due: `NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs due`. The script holds the rules (approval, the pause switch, nothing twice, nothing far out of its moment). Never post anything by any other means, and never post anything not in scripts/instagram/plan.json. If it fails, run it once more; if it fails again, report the error.
 > 3. Comments: `NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs comments` lists the comments to deal with. For each:
->    - thanks, praise, emoji, simple questions: reply briefly and warmly in the commenter's language, with `publish.mjs reply <comment-id> <text>`. Usual answers: it's an open beta, free in the browser on phone, tablet or computer, link in bio (elementarenausa.com); the iPhone and Android apps come later with more (no date); to play fullscreen like an app, add it to the home screen: the account's "Play it like an app" post shows the iPhone steps (Android: in Chrome, the ⋮ menu, then Install app).
+>    - thanks, praise, emoji, simple questions: reply briefly and warmly in the commenter's language, with `publish.mjs reply <comment-id> <text>`. Usual answers: it's an open beta, free in the browser on phone, tablet or computer, link in bio (elementarenausa.com); on iPhone, the TestFlight beta first: install TestFlight, then the link in bio → Join the iPhone beta (100 places; the account's iPhone beta post shows how); the App Store and Android apps come later with more (no date); Android: in Chrome, the ⋮ menu, then Install app; anyone else who wants fullscreen: the game's own steps under the gear (⚙).
 >    - a bug report or a problem with the game: reply with a short thank-you (e.g. that it's been passed on to the team, and that in the game the gear (⚙), then Help, then Report a problem works too), and put the player's words, the post and a link in the report for the owner.
 >    - spam, scams, links to other sites, insults, harassment: hide with `publish.mjs hide <comment-id>`.
 >    - complaints, payments or purchases, accounts, personal data, someone who seems to be a child sharing personal details, press, business or partnership offers, anything legal or about security, or anything you're unsure of: don't reply; put it in the report for the owner.
@@ -144,7 +144,7 @@ Run it in the session that carries this work on, every day at
 >
 > 1. `git fetch origin main`. List what merged since the pictures were last made: `git log $(git log -1 --format=%H origin/main -- apps/site/social)..origin/main --oneline -- apps/client packages/shared`. Pick out visible changes: Poster's palette, the battle court, HUD or effects, champion animations (the skins Reel), the fitting room, the Plaza, the Lobby, Friends, Settings, the app icon.
 > 2. For each plan item not yet posted (`NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs list`) whose picture shows a changed part:
->    - retake it (battles.spec.ts, screens.spec.ts, report.spec.ts, skins.spec.ts with make-reel.py, kit.spec.ts, make-posts.mjs; HOWTO=1 for post 11);
+>    - retake it (battles.spec.ts, screens.spec.ts, report.spec.ts, skins.spec.ts with make-reel.py, kit.spec.ts, make-posts.mjs);
 >    - pick frames by eye: a big move going off, every fighter or player in sight, nothing behind a lamp post, sign or button, coin counts blurred;
 >    - look at every picture, check that captions still name the right places, and copy the pictures to apps/site/social;
 >    - open a FAST-lane PR (merge main into your branch, never rebase), and merge it once verify is green and no "Main is red" issue is open, so it lands before the item's time (5:40 PM PT; stories 11:40 AM or 5:45 PM).

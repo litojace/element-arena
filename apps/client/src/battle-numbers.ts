@@ -9,6 +9,7 @@
  * damage number ("−140").
  */
 import type { GameEvent } from "@arena/shared";
+import { t } from "./i18n";
 
 export interface BattleNumber {
   kind: "damage" | "heal" | "ult" | "bank";
@@ -24,12 +25,15 @@ export function battleNumber(
   if (event.kind === "hit") return { kind: "damage", text: `−${value}` };
   if (event.kind === "heal")
     return event.abilityId === "energy-orb"
-      ? { kind: "ult", text: `+${value}% ULT` }
+      ? { kind: "ult", text: t("battle.float.ult", { n: value }) }
       : { kind: "heal", text: `+${value}` };
   if (event.kind === "burst" && event.abilityId === "gem-bank")
     return {
       kind: "bank",
-      text: `+${value} GEM${amount === 1 ? "" : "S"} BANKED`,
+      text: t(
+        amount === 1 ? "battle.float.gems.one" : "battle.float.gems.other",
+        { n: value },
+      ),
     };
   return null;
 }

@@ -15,6 +15,15 @@ import fighters from "../areas/fighters/ko";
 import welcome from "../areas/welcome/ko";
 import front from "../areas/front/ko";
 import lobby from "../areas/lobby/ko";
+import server from "../areas/server/ko";
+import misc from "../areas/misc/ko";
+import plaza from "../areas/plaza/ko";
+import chat from "../areas/chat/ko";
+import skills from "../areas/skills/ko";
+import battle from "../areas/battle/ko";
+import shop from "../areas/shop/ko";
+import raid from "../areas/raid/ko";
+import spire from "../areas/spire/ko";
 
 const lines: Messages = {
   ...settings,
@@ -28,5 +37,14 @@ const lines: Messages = {
   ...welcome,
   ...front,
   ...lobby,
+  ...server,
+  ...misc,
+  ...plaza,
+  ...chat,
+  ...skills,
+  ...battle,
+  ...shop,
+  ...raid,
+  ...spire,
 };
 export default lines;

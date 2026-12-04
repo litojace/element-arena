@@ -1,5 +1,7 @@
-import { TIER_NAMES } from "../../../packages/shared/src/cosmetic-tier";
 import { titleTier } from "../../../packages/shared/src/title-tier";
+import { titleName } from "./cosmetic-names";
+import { t } from "./i18n";
+import { rarityName } from "./ui/components";
 
 const esc = (s: string) =>
   s.replace(
@@ -26,6 +28,8 @@ export interface TitleTagOptions {
  * across its letters, Legendary gold-lit letters and twinkling stars,
  * Mythical letters whose colours drift. Styled in themes/poster/plaza.css
  * (`.title-tag`); under the look underneath it is the title in its colour.
+ * The tier comes from the English name; the words are the player's
+ * language (titleName, i18n/areas/shop/).
  */
 export function titleTag(
   title: string,
@@ -39,5 +43,5 @@ export function titleTag(
         ? '<i aria-hidden="true">✦</i>'
         : "",
     cls = `title-tag${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}`;
-  return `<span class="${cls}" data-tier="${tier}" style="--title:${c};color:${c}" title="${TIER_NAMES[tier]} title">${star}<span>${esc(title)}</span>${star}</span>`;
+  return `<span class="${cls}" data-tier="${tier}" style="--title:${c};color:${c}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${star}<span>${esc(titleName(title))}</span>${star}</span>`;
 }

@@ -1811,6 +1811,9 @@ test("the Spire card stays away before the Spire opens, shows progress while a z
     await expect(room).toHaveAttribute("data-raid-mode", "hall");
     await expect(room.locator("[data-raid-spire]")).toContainText("3");
     await page.keyboard.press("Escape");
+    // Gone before it opens again: on CI's slow renderer the closing panel
+    // (data-ui-leaving) can still be there, and `room` would match two.
+    await expect(room).toHaveCount(0);
     await expect(card).toBeVisible();
     await expect(card).toContainText("Floor 5 → title");
     await expect(card).not.toHaveClass(/is-new/);
@@ -1827,6 +1830,7 @@ test("the Spire card stays away before the Spire opens, shows progress while a z
     // (The open Raid Hub covers the cards' column; the rail shows.)
     await expect(badge).toBeVisible();
     await page.keyboard.press("Escape");
+    await expect(room).toHaveCount(0);
     await expect(card).toHaveClass(/is-new/);
     await page.click('.lobby-rail [data-lobby-action="raids"]');
     await expect(room).toHaveAttribute("data-raid-mode", "hall");

@@ -15,7 +15,6 @@
  * (plaza-view.ts), and its face again once it stands a moment.
  */
 import {
-  PETS,
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
@@ -47,6 +46,7 @@ import {
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
 import { PetRoam, stroll } from "../pets/pet-roam";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
+import { petSkinName } from "../cosmetic-names";
 
 /**
  * The pet's box in Plaza px (the art's 100 units). The drawn pet fills
@@ -154,7 +154,7 @@ export class PlazaPet {
   constructor(skin: PetSkin) {
     this.skin = skin;
     this.roam = new PetRoam(PET_ROAM, petCount + 1);
-    this.label = skin.name || PETS[skin.species].name;
+    this.label = petSkinName(skin);
     this.anim = new PetAnimator(skin, ++petCount);
     for (const view of PET_VIEWS)
       void paintPet(skin, view).then((c) => {

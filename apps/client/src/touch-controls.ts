@@ -8,6 +8,8 @@ import {
 import { lockLandscape } from "./orientation";
 import { stadiumBands } from "./stadium";
 import { abilityIcon } from "./ability-icons";
+import { t } from "./i18n";
+import { shownSkillName } from "./skill-words";
 import { rumble } from "./game-feel";
 import type { AimKind } from "./touch-aim";
 import { TouchClock } from "./touch-stamp";
@@ -25,6 +27,21 @@ type Actions = { basic: boolean; skill: number; dash: boolean; jump: boolean };
 /** The target button's crosshair. */
 const AIM_ICON =
   '<svg class="touch-target-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/></svg>';
+/**
+ * The pad's words, worded once (the buttons' labels change with every
+ * snapshot): `{name}` and the rest are filled in place, cheaply.
+ */
+let words:
+  | {
+      ready: string;
+      ultReady: string;
+      charging: string;
+      chargingEx: string;
+      cooling: string;
+    }
+  | undefined;
+const fill = (line: string, values: Record<string, string>) =>
+  line.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);
 /** The cancel spot's cross (drag-to-aim). */
 const CANCEL_ICON =
   '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -163,7 +180,7 @@ export class TouchControls {
     this.enabled =
       this.available && localStorage.getItem("arena-touch") !== "off";
     root.innerHTML =
-      '<div class="mobile-tools"><button id="touch-toggle" class="quiet"></button><button id="mobile-fullscreen" class="quiet">Enter fullscreen ⛶</button><button id="mobile-settings" class="quiet">Mobile controls ⚙</button><span class="touch-note">Aim follows opponent</span></div><div class="rotate-hint" role="status"><span class="rotate-phone" aria-hidden="true"></span><span>Turn your phone sideways for the full arena</span></div><div class="touch-pad"><div class="joystick-area"><div class="joystick" role="group" aria-label="Movement joystick"><span class="joystick-knob"></span></div></div><div class="touch-buttons">' +
+      `<div class="mobile-tools"><button id="touch-toggle" class="quiet"></button><button id="mobile-fullscreen" class="quiet">${t("battle.touch.fullscreen.enter")}</button><button id="mobile-settings" class="quiet">${t("battle.touch.settings")}</button><span class="touch-note">${t("battle.touch.aimNote")}</span></div><div class="rotate-hint" role="status"><span class="rotate-phone" aria-hidden="true"></span><span>${t("battle.touch.rotate")}</span></div><div class="touch-pad"><div class="joystick-area"><div class="joystick" role="group" aria-label="${t("battle.touch.joystick")}"><span class="joystick-knob"></span></div></div><div class="touch-buttons">` +
       (["dash", "jump", "0", "1", "2", "3", "attack"] as TouchAction[])
         .map(
           (action) =>
@@ -182,7 +199,7 @@ export class TouchControls {
             '"></button>',
         )
         .join("") +
-      `<button type="button" class="touch-target" data-aim disabled aria-label="Target: no enemy on screen">${AIM_ICON}</button>` +
+      `<button type="button" class="touch-target" data-aim disabled aria-label="${t("battle.touch.target.none")}">${AIM_ICON}</button>` +
       '<div class="touch-aim-wheel" aria-hidden="true"><span></span></div>' +
       `<div class="touch-cancel" aria-hidden="true">${CANCEL_ICON}</div>` +
       "</div></div>";
@@ -211,8 +228,8 @@ export class TouchControls {
     const display = () => {
       root.classList.toggle("touch-enabled", this.enabled);
       toggle.textContent = this.enabled
-        ? "Touch controls: ON"
-        : "Touch controls: OFF";
+        ? t("battle.touch.on")
+        : t("battle.touch.off");
       document.body.classList.toggle("touch-mode", this.enabled);
       this.resize();
     };
@@ -226,33 +243,29 @@ export class TouchControls {
     display();
     const fullscreen =
       root.querySelector<HTMLButtonElement>("#mobile-fullscreen")!;
-    fullscreen.setAttribute("aria-label", "Toggle fullscreen");
-    fullscreen.title = "Toggle fullscreen";
+    fullscreen.setAttribute("aria-label", t("battle.touch.fullscreen.toggle"));
+    fullscreen.title = t("battle.touch.fullscreen.toggle");
     this.root
       .querySelector<HTMLButtonElement>("#mobile-settings")!
-      .setAttribute("aria-label", "Mobile controls settings");
-    this.root.querySelector<HTMLButtonElement>("#mobile-settings")!.title =
-      "Mobile controls settings";
+      .setAttribute("aria-label", t("battle.touch.settings.label"));
+    this.root.querySelector<HTMLButtonElement>("#mobile-settings")!.title = t(
+      "battle.touch.settings.label",
+    );
     fullscreen.onclick = async () => {
       try {
         if (document.fullscreenElement) await document.exitFullscreen();
         else if (document.documentElement.requestFullscreen) {
           await document.documentElement.requestFullscreen();
           await lockLandscape();
-        } else
-          notify(
-            "Use Add to Home Screen for standalone play. This browser does not support fullscreen.",
-          );
+        } else notify(t("battle.touch.noFullscreen"));
       } catch {
-        notify(
-          "Fullscreen is unavailable here. Touch controls still work in the browser.",
-        );
+        notify(t("battle.touch.fullscreenFailed"));
       }
     };
     document.addEventListener("fullscreenchange", () => {
       fullscreen.textContent = document.fullscreenElement
-        ? "Exit fullscreen ⛶"
-        : "Enter fullscreen ⛶";
+        ? t("battle.touch.fullscreen.exit")
+        : t("battle.touch.fullscreen.enter");
       this.resize();
     });
     window.addEventListener(
@@ -792,8 +805,8 @@ export class TouchControls {
       this.aim.setAttribute(
         "aria-label",
         available
-          ? "Target: next enemy on screen"
-          : "Target: no enemy on screen",
+          ? t("battle.touch.target.next")
+          : t("battle.touch.target.none"),
       );
     }
     if (this.aim.classList.contains("is-locked") !== locked)
@@ -814,6 +827,13 @@ export class TouchControls {
     exArmed = false,
   ) {
     if (!active) this.reset();
+    words ??= {
+      ready: t("match.hud.ready"),
+      ultReady: t("battle.touch.ultReady"),
+      charging: t("battle.touch.charging"),
+      chargingEx: t("battle.touch.chargingEx"),
+      cooling: t("battle.touch.cooling"),
+    };
     this.ultLeft = Math.max(0, 100 - ult);
     for (const button of this.buttons) {
       const skill = button.dataset.skill;
@@ -853,16 +873,17 @@ export class TouchControls {
         button.innerHTML =
           abilityIcon(name) +
           (action === "dash" || action === "jump"
-            ? `<span class="touch-key">${action.toUpperCase()}</span>`
+            ? `<span class="touch-key">${shownSkillName(name).toUpperCase()}</span>`
             : "") +
           '<span class="touch-cooldown"></span>';
         button.dataset.iconName = name;
-        button.title = name;
+        // The icon goes by the English name; the words are the player's.
+        button.title = shownSkillName(name);
       }
       const text =
         left <= 0
           ? isUlt
-            ? "READY"
+            ? words.ready
             : ""
           : isUlt
             ? exArmed
@@ -910,10 +931,17 @@ export class TouchControls {
         button,
         "aria-label",
         left <= 0
-          ? name + (isUlt ? " · ultimate ready" : "")
-          : isUlt
-            ? name + " · charging " + text + (exReady ? " · tap to arm EX" : "")
-            : name + " · " + text + " seconds",
+          ? isUlt
+            ? fill(words.ultReady, { name: button.title })
+            : button.title
+          : fill(
+              isUlt
+                ? exReady
+                  ? words.chargingEx
+                  : words.charging
+                : words.cooling,
+              { name: button.title, meter: text, seconds: text },
+            ),
       );
     }
     this.wasActive = active;

@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { watchSheetScroll } from "./sheet-scroll";
 
 const markupByElement = new WeakMap<HTMLElement, string>();
@@ -16,7 +17,7 @@ export const LIVE_NUMBER =
   '<b class="live-number"></b> <span class="live-unit"></span>';
 export function fillLiveNumber(root: HTMLElement, seconds: number) {
   const n = Math.max(0, Math.ceil(seconds));
-  const unit = n === 1 ? "second" : "seconds";
+  const unit = t(n === 1 ? "raid.rites.second" : "raid.rites.seconds");
   root.querySelectorAll<HTMLElement>(".live-number").forEach((slot) => {
     if (slot.textContent !== String(n)) slot.textContent = String(n);
   });
@@ -26,7 +27,9 @@ export function fillLiveNumber(root: HTMLElement, seconds: number) {
 }
 export function fillLiveSeconds(root: HTMLElement, seconds: number) {
   const n = Math.max(0, Math.ceil(seconds));
-  const text = `${n} second${n === 1 ? "" : "s"}`;
+  const text = t(n === 1 ? "battle.seconds.one" : "battle.seconds.other", {
+    n,
+  });
   root.querySelectorAll<HTMLElement>(".live-seconds").forEach((slot) => {
     if (slot.textContent !== text) slot.textContent = text;
   });

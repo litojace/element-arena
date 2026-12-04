@@ -19,7 +19,6 @@ import {
   LEVEL_MILESTONES,
   levelUpCoins,
   MAX_PLAYER_LEVEL,
-  milestoneNames,
   playerLevel,
   SEASON_THEMES,
   seasonReward,
@@ -42,6 +41,7 @@ import type { RevealItem } from "./reward-reveal";
 import { unlocksBetween } from "./feature-unlocks";
 import { xpAward, type XpAward } from "./adventure-ui";
 import { t, translated } from "./i18n";
+import { milestoneWords, rewardName } from "./cosmetic-names";
 import "./result-rewards.css";
 
 export interface RewardFacts {
@@ -320,7 +320,7 @@ export function levelUpLine(a: XpAward) {
   if (a.after <= a.before) return "";
   const milestones = LEVEL_MILESTONES.filter(
     (m) => m.level > a.before && m.level <= a.after,
-  ).flatMap(milestoneNames);
+  ).flatMap(milestoneWords);
   const opened = unlocksBetween(a.before, a.after).map((u) => u.name);
   const parts = [
     t("results.coins.gain", { n: levelUpCoins(a.before, a.after) }),
@@ -381,7 +381,7 @@ export function wonReveal(j: Journey, a: XpAward): RevealItem[] {
     return {
       id,
       slot: item.slot,
-      name: item.name,
+      name: rewardName(item),
       source:
         level !== undefined
           ? t("results.source.level", { level })

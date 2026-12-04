@@ -1,4 +1,5 @@
 import type Phaser from "phaser";
+import { t } from "./i18n";
 
 /** Wake WebKit's suspended drawing surface, and make a lost context recoverable. */
 export function watchRendererLifecycle(
@@ -23,9 +24,9 @@ export function watchRendererLifecycle(
     recovery.style.cssText =
       "position:fixed;inset:0;z-index:2147483001;display:grid;place-content:center;gap:16px;padding:24px;background:#0b1020;color:#edf3ff;text-align:center;font:16px/1.5 system-ui";
     const text = document.createElement("p");
-    text.textContent = "Restoring the arena display…";
+    text.textContent = t("misc.renderer.restoring");
     const retry = document.createElement("button");
-    retry.textContent = "Reload and reconnect";
+    retry.textContent = t("misc.renderer.reload");
     retry.style.cssText =
       "min-height:44px;padding:12px 24px;border:0;border-radius:12px;background:#ffdc76;color:#211b0e;font:700 16px system-ui";
     retry.onclick = () => location.reload();

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { GOLDEN_HOUR, goldenHour } from "./golden-hour.js";
+import { CUP_FRAME } from "./journey.js";
 
 /**
  * The Weekend Cup (owner, 4 Dec 2026; docs/weekend-cup.md): a points table
@@ -23,13 +24,19 @@ export const WEEKEND_CUP = {
   minMatches: 3,
   /** The player level a match counts from (Ranks opens at 6). */
   level: 6,
-  /** Coins by place (1st, 2nd, 3rd), then everyone else who qualified. */
-  coins: [300, 200, 120] as readonly number[],
-  coinsRest: 50,
+  /**
+   * Coins by place (1st, 2nd, 3rd), then everyone else who qualified
+   * (owner, 4 Dec 2026: 1st was 300, less than the Golden Hour matches that
+   * earn it already pay; docs/weekend-cup.md section 4).
+   */
+  coins: [600, 400, 250] as readonly number[],
+  coinsRest: 75,
   /** Void Shards by place, for your most-played fighter in the Cup. */
-  shards: [20, 10, 10] as readonly number[],
+  shards: [30, 20, 15] as readonly number[],
   /** The winner's title (Epic: a small field, a weekend's play). */
   title: "Weekend Champion",
+  /** The winner's frame (Legendary, never sold): given once. */
+  frame: CUP_FRAME.id,
   /** Places the table shows. */
   shown: 10,
 } as const;
@@ -107,6 +114,7 @@ export function cupPrize(place: number) {
     coins: WEEKEND_CUP.coins[place - 1] ?? WEEKEND_CUP.coinsRest,
     shards: WEEKEND_CUP.shards[place - 1] ?? 0,
     title: place === 1 ? WEEKEND_CUP.title : null,
+    frame: place === 1 ? WEEKEND_CUP.frame : null,
   };
 }
 

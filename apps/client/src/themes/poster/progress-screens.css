@@ -248,6 +248,86 @@
   gap: 8px;
   white-space: nowrap;
 }
+/* What only 1st gets, under the chips: a gold-edged ink button, your
+   avatar in the Weekend Cup frame, the frame and title in words, SEE on the
+   right edge (it opens the frame's large preview). Touch-sized; the frame's
+   ornaments (the Cup on top, the ribbon) stay inside its box. */
+:root[data-ui="poster"] .rk-cup-champ {
+  display: grid;
+  grid-template-columns: 56px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 60px;
+  margin: 0;
+  padding: 4px 10px 4px 8px;
+  border: 0;
+  border-left: 4px solid var(--tx-coin);
+  background: var(--ink-3);
+  color: var(--paper);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .rk-cup-champ:hover,
+:root[data-ui="poster"] .rk-cup-champ:focus-visible {
+  background: var(--ink-2);
+  outline: 2px solid var(--tx-coin);
+  outline-offset: -2px;
+}
+:root[data-ui="poster"] .rk-cup-champ-art {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+}
+/* The frame round a 36 px avatar: its ring and Cup reach 20% and 31% past
+   the disc, so 36 px keeps them inside the 56 px box. */
+:root[data-ui="poster"] .rk-cup-champ-art > .portrait-frame {
+  position: relative;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  margin-top: 5px;
+  border-radius: 50%;
+}
+:root[data-ui="poster"] .rk-cup-champ-art .portrait-disc {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+}
+:root[data-ui="poster"] .rk-cup-champ-art .portrait-disc > * {
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .rk-cup-champ-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .rk-cup-champ-text b {
+  font: 400 calc(14px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  text-transform: uppercase;
+  color: var(--tx-coin);
+}
+:root[data-ui="poster"] .rk-cup-champ-text small {
+  line-height: 1.25;
+  opacity: 0.9;
+}
+:root[data-ui="poster"] .rk-cup-champ-see {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 0 14px;
+  background: var(--paper);
+  color: var(--ink-1);
+  font: 400 calc(13px * var(--text-scale, 1)) / 1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 /* The table: place, avatar, name over record, points on the right edge. */
 :root[data-ui="poster"] .rk-cup-list {
   list-style: none;

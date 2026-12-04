@@ -1,7 +1,11 @@
+import { t } from "./i18n";
 import {
   LEGACY_RANKS,
   RANK_TIERS,
 } from "../../../packages/shared/src/accounts";
+
+/** "{name} · YOU" in the player's language, worded once (written every frame). */
+let youLine: string | undefined;
 
 /**
  * The rank titles, lowest first: the first ladder's (still worn by those
@@ -67,7 +71,9 @@ export function updateNameplate(
   const titleColor = color && /^#[0-9a-f]{6}$/i.test(color) ? color : "#ffd65b";
   if (el.style.getPropertyValue("--title-color") !== titleColor)
     el.style.setProperty("--title-color", titleColor);
-  const nameText = name + (own ? " · YOU" : "");
+  const nameText = own
+    ? (youLine ??= t("battle.nameplate.you")).replace("{name}", name)
+    : name;
   if (el.children[1].textContent !== nameText)
     el.children[1].textContent = nameText;
 }

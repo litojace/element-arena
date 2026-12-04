@@ -1,5 +1,6 @@
 import { CHARACTERS, type Rite } from "../../../packages/shared/src/index";
 import { abilityIcon } from "./ability-icons";
+import { translated } from "./i18n";
 
 /**
  * Rite icons: the icon of the skill a rite changes, with a corner badge for
@@ -116,6 +117,10 @@ export function riteEffect(rite: Rite): RiteEffect {
   if (has("knockback")) return "knockback";
   return rite.tier === "major" ? "transform" : "damage";
 }
+
+/** An effect's label in the player's language, for the rite cards. */
+export const riteEffectLabel = (effect: RiteEffect) =>
+  translated(`battle.rite.effect.${effect}`, RITE_EFFECTS[effect].label);
 
 /** The ability a rite changes (a skill or the basic attack). */
 export function riteAbility(rite: Rite) {

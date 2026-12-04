@@ -152,6 +152,28 @@ in that file and in Render's headers in the same rollout, Render first, or
 the CSP blocks the script for every player. `tests/unit/security-headers.test.ts`
 prints the new hash; the Live headers workflow opens an issue on drift.
 
+## Designing skins: one costume from every side
+
+A skin is judged from the front, the side and the back, at battle size
+(owner, 4 Dec). Before calling a skin done, render it in all three views
+(`creatureSvg(id, "down" | "left" | "up", …, { skin })`) next to each other
+and check:
+
+- **The back is the same garment as the front.** Draw it through the kit's
+  `garment` (`backUnder`, `aoDaiBack`), which cuts it from the champion's
+  own back pattern (`fashion-fits.ts`) with the same edge as in front; never
+  a free box the width of the body. A piece seen from one side (a cape, a
+  back panel, a sash) shows from the others too, behind the body.
+- **Hats sit on the head, not in it.** A hat, cap, crown, helmet or band
+  rests on the crown of the head at a height that looks worn in every view:
+  its brim at or above the brow, the dome over the skull, clear of the eyes,
+  with the ears or crest where they would really come out. It never looks
+  sunk into the middle of the forehead or floating, from front, side or
+  back.
+
+Details: `docs/fashion-collections.md` ("The Legendary finish",
+"Legendary headwear and props").
+
 ## Rewards: worth the player's effort
 
 Before you set or change any reward (coins, Void Shards, XP, titles,
@@ -300,6 +322,15 @@ must stay within what we already ship. Details and measurements:
   kit is over a limit, make the effect lighter (fewer or smaller glows,
   fewer particles, shorter trails). Raise a limit only on purpose, and say
   why in the pull request.
+- **A new champion's ultimate** gets the moment every ultimate shares on
+  its own (the name over the caster, flash, shake, your camera punch:
+  `ultimate-moment.ts`). Its art is raised like the other 18 (owner, 4 Dec):
+  extra layers behind `fx.lavish` (High and Medium; Low and Reduce motion
+  keep the warning and the strike), lines and fills before glow, the
+  warning in `fx.essential`
+  ([docs/ultimate-moment.md](docs/ultimate-moment.md), "Raising an
+  ultimate's art"). Look at its clip frame by frame (`scripts/ult-video/`)
+  and add its row to that doc's table.
 - **Skill effects draw through the effects engine** (`fx-engine.ts`: `fx.g`,
   `fx.floor`, `fx.glow`, `fx.soft`, `fx.burst`, `fx.trail`, or `shot`),
   never with their own scene objects (`tests/unit/effect-rules.test.ts`).

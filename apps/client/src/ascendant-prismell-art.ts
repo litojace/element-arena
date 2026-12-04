@@ -26,6 +26,7 @@ import {
 } from "../../../packages/shared/src/raid";
 import type { Fx } from "./fx-engine";
 import type { BossCast } from "./boss-performance";
+import { t } from "./i18n";
 
 type G = Phaser.GameObjects.Graphics;
 type Glow = (
@@ -317,16 +318,12 @@ export function ascendantPrismellCue(
   );
   const alone =
     state.players.filter((p) => !p.raidBoss && p.hp > 0).length <= 1;
-  if (w?.kind === "eclipse")
-    return "Eclipse — leave the sunfall! The light opens at the gold window.";
-  if (mine)
-    return alone
-      ? "Umbral Prism on you — stand in the skylight's light to cleanse it!"
-      : "Umbral Prism on you — stand a step past a teammate in the light!";
+  if (w?.kind === "eclipse") return t("raid.cue.eclipse");
+  if (mine) return alone ? t("raid.cue.umbralAlone") : t("raid.cue.umbralYou");
   const other = r.warnings.find((x) => x.kind === "umbral-prism");
   if (other && (!w || w.kind === "umbral-prism")) {
     const who = state.players.find((p) => p.id === other.targetId)?.name;
-    return `Umbral Prism on ${who ?? "an ally"} — hand them the light from a step away!`;
+    return t("raid.cue.umbral", { name: who ?? t("raid.cue.ally") });
   }
   return "";
 }

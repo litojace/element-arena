@@ -18,6 +18,7 @@
  * Loaded only when a picture is shared (share-card.ts).
  */
 import { button, esc } from "./ui/components";
+import { t } from "./i18n";
 import { isNativeApp } from "./native";
 import { isIOSDevice } from "./render-budget";
 import { previewWays } from "./share-preview-ways";
@@ -57,7 +58,7 @@ export function showSharePreview(o: PreviewOptions): Promise<void> {
   const url = URL.createObjectURL(o.blob);
   const returnFocus = document.activeElement as HTMLElement | null;
   const wrap = document.createElement("div");
-  wrap.innerHTML = `<div class="ui-scrim share-preview" data-share-preview><div class="ui-modal sp-modal" role="dialog" aria-modal="true" aria-label="${esc(o.label)}"><div class="sp-body"><img class="sp-picture" data-share-picture src="${url}" width="1200" height="630" alt="${esc(o.label)}"><p class="sp-hint" aria-live="polite">${esc(ways.hint)}</p></div><div class="ui-actions sp-actions">${button("Close", { icon: "cancel", attrs: { "data-sp-close": true } })}${ways.save ? button("Save image", { icon: "save", kind: ways.share ? "default" : "primary", attrs: { "data-sp-save": true } }) : ""}${ways.share ? button("Share", { icon: "share", kind: "primary", attrs: { "data-sp-share": true } }) : ""}</div></div></div>`;
+  wrap.innerHTML = `<div class="ui-scrim share-preview" data-share-preview><div class="ui-modal sp-modal" role="dialog" aria-modal="true" aria-label="${esc(o.label)}"><div class="sp-body"><img class="sp-picture" data-share-picture src="${url}" width="1200" height="630" alt="${esc(o.label)}"><p class="sp-hint" aria-live="polite">${esc(ways.hint)}</p></div><div class="ui-actions sp-actions">${button(t("misc.share.close"), { icon: "cancel", attrs: { "data-sp-close": true } })}${ways.save ? button(t("misc.share.save"), { icon: "save", kind: ways.share ? "default" : "primary", attrs: { "data-sp-save": true } }) : ""}${ways.share ? button(t("misc.share.share"), { icon: "share", kind: "primary", attrs: { "data-sp-share": true } }) : ""}</div></div></div>`;
   const scrim = wrap.firstElementChild as HTMLElement;
   const hint = scrim.querySelector<HTMLElement>(".sp-hint")!;
   const say = (words: string) => {
@@ -109,9 +110,7 @@ export function showSharePreview(o: PreviewOptions): Promise<void> {
         if (error instanceof DOMException && error.name === "AbortError")
           return;
         say(
-          ways.save
-            ? "Sharing didn't open here. Save image keeps the picture."
-            : "Sharing didn't open here. Press and hold the picture to save it.",
+          ways.save ? t("misc.share.failedSave") : t("misc.share.failedHold"),
         );
       }
     }
@@ -122,7 +121,7 @@ export function showSharePreview(o: PreviewOptions): Promise<void> {
       document.body.append(a);
       a.click();
       a.remove();
-      say("Saved to your downloads.");
+      say(t("misc.share.saved"));
     }
     scrim.addEventListener("click", (event) => {
       const t = event.target as Element;
