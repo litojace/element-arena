@@ -58,5 +58,30 @@ const lines: Lines<typeof front> = {
     "このメールのリンクは期限切れか使用済みです。メール確認が済んでいるなら、そのままログインしてね。",
   "front.link.emailFailed":
     "そのメールのリンクは使えませんでした。もう一度試してね。",
+  "front.quick.language": "言語",
+  "front.curtain.title": "アリーナを開いてるよ…",
+  "front.curtain.paused": "接続ストップ中",
+  "front.curtain.offline": "オフラインだよ",
+  "front.curtain.connecting": "ゲームサーバーに接続中…",
+  "front.curtain.waking":
+    "サーバーが起きてるところ。準備できたら自動で入れるよ。",
+  "front.curtain.offlineText":
+    "オフラインだよ。ネットが戻ったら自動でつなぎ直すね。",
+  "front.curtain.failed":
+    "接続に思ったより時間がかかってる。ネットを確認してもう一回試してね。",
+  "front.curtain.retry": "もう一回",
+  "front.curtain.connected": "つながった！アリーナに入るよ…",
+  "front.curtain.entering": "アリーナに入るよ…",
+  "front.curtain.aria": "TussleTailsに接続中",
+  "front.curtain.bar": "ゲームサーバー接続",
+  "front.curtain.barReady": "接続済み",
+  "front.curtain.barOffline": "ネット待ち",
+  "front.curtain.barFailed": "接続ストップ中。もう一回試してね。",
+  "front.curtain.barWaiting": "ゲームサーバー待ち",
+  "front.curtain.account": "アカウント確認中…",
+  "front.curtain.profile": "プロフィール読み込み中…",
+  "front.curtain.plaza": "Elemental Plazaに入るよ…",
+  "front.curtain.fighter": "キャラを準備中…",
+  "front.curtain.lobby": "ロビーを準備中…",
 };
 export default lines;

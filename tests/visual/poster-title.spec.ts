@@ -3,7 +3,7 @@ import { askReducedMotion, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /**
- * Poster's title screen (owner, 27 Nov 2026): one compact MENU keeps the four tools, and the cover's sunburst turns once in 100 s. That turn is the
+ * Poster's title screen (owner, 27 Nov 2026): one compact MENU keeps the five tools, and the cover's sunburst turns once in 100 s. That turn is the
  * one animation in Poster that runs for ever (docs/ui-themes.md), so these
  * tests say where it runs and where it stops: on the title screen only, on
  * a layer of its own that only turns, still with Reduce motion and on Low
@@ -163,13 +163,13 @@ for (const size of SIZES)
       // inset was lost with it.
       if (size.island) await setInsets(page, ISLAND);
 
-      // Four tools live behind one compact, finger-sized disclosure.
+      // Five tools live behind one compact, finger-sized disclosure.
       const menu = page.locator(".quick-menu-trigger");
       await expect(menu).toHaveAttribute("aria-expanded", "false");
       await expectBareMenu(menu);
       await expect(page.locator(".title-quick")).toBeHidden();
       await menu.click();
-      await expect(page.locator("[data-gate-quick]")).toHaveCount(4);
+      await expect(page.locator("[data-gate-quick]")).toHaveCount(5);
       for (const tool of await page.locator("[data-gate-quick]").all()) {
         const r = (await tool.boundingBox())!;
         expect(r.width).toBeGreaterThanOrEqual(44);
