@@ -1,4 +1,4 @@
-import type { CharacterId } from "@arena/shared";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { cosmeticTier } from "../../../packages/shared/src/cosmetic-tier";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey";
 import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
@@ -22,6 +22,8 @@ import {
   type RarityName,
 } from "./ui/components";
 import { enter, fadeIn, leave } from "./ui/motion";
+import { cosmeticName, cosmeticText } from "./cosmetic-names";
+import { t } from "./i18n";
 
 /**
  * The large preview of a reward or an item (owner, 2 Dec 2026: "tapping a
@@ -118,12 +120,12 @@ export interface ItemPreviewHandle {
 }
 
 const SLOT_KIND: Record<string, string> = {
-  frame: "Frame",
-  aura: "Aura",
-  entrance: "Entrance",
-  victory: "Finale",
-  skin: "Colors",
-  title: "Title",
+  frame: "frame",
+  aura: "aura",
+  entrance: "entrance",
+  victory: "victory",
+  skin: "colors",
+  title: "title",
 };
 
 /**
@@ -138,16 +140,21 @@ export function itemFacts(id: string, stars = 0) {
     JOURNEY_ITEM_BY_ID[id];
   const slot = skin ? "skin" : item?.slot;
   const kind = skin
-    ? "Skin"
+    ? "skin"
     : slot === "skin" && !isColors(id)
-      ? "Look"
-      : (SLOT_KIND[slot ?? ""] ?? "Item");
+      ? "look"
+      : (SLOT_KIND[slot ?? ""] ?? "item");
   return {
-    name: skin?.name ?? item?.name ?? id,
-    kind,
+    name: cosmeticName(id) ?? item?.name ?? id,
+    kind: t(`shop.preview.kind.${kind}` as "shop.preview.kind.item"),
     description:
+      cosmeticText(id) ||
       (item && "description" in item ? item.description : "") ||
-      (skin ? `A new look for ${skin.champion}` : ""),
+      (skin
+        ? t("shop.preview.newLook", {
+            champion: CHARACTERS[skin.champion].name,
+          })
+        : ""),
     rarity: cosmeticTier(id, stars) as RarityName,
   };
 }
@@ -187,7 +194,7 @@ function artMarkup(art: PreviewArt) {
       ? fighterAvatar(art.champion, "item-preview-title")
       : avatarImage(art.avatar);
     const color = art.color ?? titleColorOf(art.title);
-    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(portrait)}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || "You")}</b>${titleTag(art.title, color)}</span><small>As it shows under your name</small></span>`;
+    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(portrait)}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || t("shop.preview.you"))}</b>${titleTag(art.title, color)}</span><small>${t("shop.preview.underName")}</small></span>`;
   }
   return art.html;
 }
@@ -219,7 +226,7 @@ export function itemPreviewMarkup(p: ItemPreview) {
     : "";
   const kindLine = `<span class="ip-kind">${p.rarity ? rarityTag(p.rarity) : ""}<span class="ui-tag">${esc(p.kind)}</span></span>`;
   const style = p.accent ? ` style="--ip-accent:${esc(p.accent)}"` : "";
-  return `<div class="ui-scrim item-preview-scrim" data-item-preview data-ui-confirm><div class="ui-modal item-preview" role="dialog" aria-modal="true" aria-labelledby="ip-name"${p.variant ? ` data-variant="${esc(p.variant)}"` : ""}${p.rarity ? ` data-rarity="${p.rarity}"` : ""}${style}><div class="ip-art">${artMarkup(p.art)}</div><div class="ip-body" tabindex="-1"><span class="ui-kicker ip-kicker">${esc(p.kicker)}</span><h2 class="ui-title ip-name" id="ip-name">${esc(p.name)}</h2>${kindLine}${state}<dl class="ip-facts">${facts}</dl>${progress}${action}${nav}</div>${iconButton("cancel", "Close", { class: "ui-close ip-close", "data-ip-close": true })}</div></div>`;
+  return `<div class="ui-scrim item-preview-scrim" data-item-preview data-ui-confirm><div class="ui-modal item-preview" role="dialog" aria-modal="true" aria-labelledby="ip-name"${p.variant ? ` data-variant="${esc(p.variant)}"` : ""}${p.rarity ? ` data-rarity="${p.rarity}"` : ""}${style}><div class="ip-art">${artMarkup(p.art)}</div><div class="ip-body" tabindex="-1"><span class="ui-kicker ip-kicker">${esc(p.kicker)}</span><h2 class="ui-title ip-name" id="ip-name">${esc(p.name)}</h2>${kindLine}${state}<dl class="ip-facts">${facts}</dl>${progress}${action}${nav}</div>${iconButton("cancel", t("shop.preview.close"), { class: "ui-close ip-close", "data-ip-close": true })}</div></div>`;
 }
 
 let current: (ItemPreviewHandle & { finish(): void }) | null = null;

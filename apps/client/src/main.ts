@@ -281,6 +281,7 @@ import {
   translated,
   type Locale,
 } from "./i18n";
+import { arcadeName, skinName } from "./cosmetic-names";
 import { abilityIcon } from "./ability-icons";
 import { TouchControls } from "./touch-controls";
 import type Phaser from "phaser";
@@ -1820,8 +1821,11 @@ function roomData(watch: boolean): RoomData {
     host: !watch && hostId === myId,
     arcade: s.arcade
       ? {
-          name: ARCADE_EVENTS[s.arcade.id].name,
-          text: ARCADE_EVENTS[s.arcade.id].text,
+          name: arcadeName(s.arcade.id),
+          text: translated(
+            `progress.journey.arcade.${s.arcade.id}.text`,
+            ARCADE_EVENTS[s.arcade.id].text,
+          ),
         }
       : undefined,
     teamUp:
@@ -3399,7 +3403,8 @@ function syncPlaza(want: boolean, hub = want) {
         )
       );
     },
-    skinName: (id) => CHAMPION_SKIN_BY_ID[id]?.name ?? null,
+    skinName: (id) =>
+      CHAMPION_SKIN_BY_ID[id] ? skinName(CHAMPION_SKIN_BY_ID[id]) : null,
     fighterName: (id) => CHARACTERS[id as CharacterId]?.name ?? "Fighter",
     playerName: () => accountsUI.account?.displayName ?? t("hub.seat.you"),
     loadProgress: async () =>
@@ -5384,7 +5389,7 @@ function renderBattle() {
               : t("hub.mode.duel"),
         place: escape(
           state.arcade
-            ? ARCADE_EVENTS[state.arcade.id].name
+            ? arcadeName(state.arcade.id)
             : ARENAS[state.arena ?? "classic"].name,
         ),
       });

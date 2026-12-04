@@ -20,13 +20,16 @@ import { actions, button, esc } from "./ui/components";
 import { menuIcon } from "./menu-icons";
 import { enter, fadeIn, leave } from "./ui/motion";
 import { t } from "./i18n";
+import { lookName } from "./cosmetic-names";
 import "./daily-gift.css";
 
 /** Confetti bits in the burst when today's gift is taken. */
 const BURST = 12;
 type Given = { coins: number; xp: number; item: string | null };
 const itemName = (id: string) =>
-  LOOK_ITEM_BY_ID[id]?.name ?? t("results.gift.cosmetic");
+  LOOK_ITEM_BY_ID[id]
+    ? lookName(LOOK_ITEM_BY_ID[id])
+    : t("results.gift.cosmetic");
 /** A gift in words: "75 coins", "150 XP", "Firefly aura". */
 export function giftLabel(g: Given) {
   if (g.item) return itemName(g.item);
@@ -58,7 +61,7 @@ export function giftReveal(
   return {
     id: look.id,
     slot: look.slot,
-    name: look.name,
+    name: lookName(look),
     source: t("results.gift.source", { day }),
   };
 }

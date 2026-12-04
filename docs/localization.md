@@ -20,6 +20,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Results, rewards, level-up, daily gift, match recap, coach                      | translated |
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
 | Missions, Journey, pets, player card, friends, ranks, match history             | translated |
+| Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)      | translated |
 | Battle HUD words cast in the fight (floating combat words)                      | later      |
 | Raids, Spire, Plaza, chat                                                       | later      |
 | Fighter and skill names and descriptions (packages/shared)                      | later      |

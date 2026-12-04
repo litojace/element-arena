@@ -13,6 +13,7 @@ import { progress } from "./areas/progress/en";
 import { quips } from "./areas/quips/en";
 import { results } from "./areas/results/en";
 import { settings } from "./areas/settings/en";
+import { shop } from "./areas/shop/en";
 import { welcome } from "./areas/welcome/en";
 import type { Lines, Locale } from "./define";
 
@@ -33,6 +34,7 @@ const AREAS = [
   welcome,
   front,
   lobby,
+  shop,
 ] as const;
 
 type Area = (typeof AREAS)[number];

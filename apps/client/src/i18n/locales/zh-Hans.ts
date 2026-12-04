@@ -15,6 +15,7 @@ import fighters from "../areas/fighters/zh-Hans";
 import welcome from "../areas/welcome/zh-Hans";
 import front from "../areas/front/zh-Hans";
 import lobby from "../areas/lobby/zh-Hans";
+import shop from "../areas/shop/zh-Hans";
 
 const lines: Messages = {
   ...settings,
@@ -28,5 +29,6 @@ const lines: Messages = {
   ...welcome,
   ...front,
   ...lobby,
+  ...shop,
 };
 export default lines;

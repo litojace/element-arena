@@ -61,6 +61,7 @@ import {
   tag,
 } from "../ui/components";
 import { t, translated } from "../i18n";
+import { skinName, skinText } from "../cosmetic-names";
 
 export const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];
 export type RosterSort = "mastery" | "name" | "element";
@@ -601,11 +602,11 @@ export function rosterLookPreview(
   return {
     art: { cosmetic: id, champion: c },
     kicker: t("fighters.skin.kicker", { name: f.name }),
-    name: skin.name,
+    name: skinName(skin),
     kind: t("fighters.skin.kind"),
     rarity: facts.rarity,
     facts: [
-      { label: t("fighters.look.what"), text: skin.description },
+      { label: t("fighters.look.what"), text: skinText(skin) },
       {
         label: t("fighters.look.how"),
         // A Mythical unlocks with Void Shards, never coins (shop.ts).

@@ -2,7 +2,6 @@ import { rankChipKey, rankChipMarkup, type RankChip } from "./rank-chip";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   JOURNEY_ITEM_BY_ID,
-  SEASON_THEMES,
   playerLevel,
   seasonReward,
   seasonRules,
@@ -42,6 +41,7 @@ import {
   type Feature,
 } from "./feature-unlocks";
 import { t } from "./i18n";
+import { rewardName, seasonLook } from "./cosmetic-names";
 import { elementName } from "./ui/components";
 
 /**
@@ -459,13 +459,13 @@ export function journeyCard(j: Journey | undefined) {
     return `<span class="lobby-card-kicker">${t("hub.journey")}</span><b>${t("hub.journey.empty")}</b><small>${t("hub.journey.emptyNote")}</small>`;
   const rules = seasonRules(j.season),
     sid = j.season.id,
-    theme = SEASON_THEMES[seasonTheme(sid)],
+    theme = seasonLook(seasonTheme(sid)),
     tier = Math.min(rules.tiers, Math.floor(j.season.xp / rules.tierXp)),
     into = tier >= rules.tiers ? rules.tierXp : j.season.xp % rules.tierXp,
     next = rules.itemTiers.find((t) => t > tier),
     item = next ? seasonReward(next, sid, rules).item : null,
     spark = sparkLeft(j);
-  return `<span class="lobby-card-kicker">${t("hub.journey")}<span class="lobby-kicker-more"> · ${escape(theme.name)}</span></span><span class="lobby-card-row"><b>${t("hub.journey.tier", { tier, tiers: rules.tiers })}</b><small>${t("hub.journey.level", { level: playerLevel(j.xp).level })}</small></span><progress max="${rules.tierXp}" value="${into}" aria-label="${t("hub.journey.progress")}"></progress><small>${item ? t("hub.journey.next", { tier: next!, item: escape(JOURNEY_ITEM_BY_ID[item]?.name ?? t("hub.journey.reward")) }) : t("hub.journey.allEarned")}</small>${j.spark ? `<small class="lobby-spark${spark ? "" : " is-spent"}">${spark ? t("hub.journey.spark", { xp: spark }) : t("hub.journey.sparkSpent")}</small>` : ""}`;
+  return `<span class="lobby-card-kicker">${t("hub.journey")}<span class="lobby-kicker-more"> · ${escape(theme.name)}</span></span><span class="lobby-card-row"><b>${t("hub.journey.tier", { tier, tiers: rules.tiers })}</b><small>${t("hub.journey.level", { level: playerLevel(j.xp).level })}</small></span><progress max="${rules.tierXp}" value="${into}" aria-label="${t("hub.journey.progress")}"></progress><small>${item ? t("hub.journey.next", { tier: next!, item: escape(JOURNEY_ITEM_BY_ID[item] ? rewardName(JOURNEY_ITEM_BY_ID[item]) : t("hub.journey.reward")) }) : t("hub.journey.allEarned")}</small>${j.spark ? `<small class="lobby-spark${spark ? "" : " is-spent"}">${spark ? t("hub.journey.spark", { xp: spark }) : t("hub.journey.sparkSpent")}</small>` : ""}`;
 }
 /** The Spire card's words (its tower art stays as it is). */
 export function spireCard(
