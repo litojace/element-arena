@@ -52,6 +52,7 @@ import {
 } from "../../../../packages/shared/src/raid";
 import {
   COLLECTION_FRAMES,
+  CUP_FRAME,
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
 } from "../../../../packages/shared/src/journey";
@@ -264,7 +265,9 @@ export function fitItem(id: string): FitItem | undefined {
         ? t("fighters.item.collectionReward", {
             collection: COLLECTION_NAMES[set.collection],
           })
-        : t("fighters.item.journeyReward"),
+        : id === CUP_FRAME.id
+          ? t("fighters.item.cupReward")
+          : t("fighters.item.journeyReward"),
     };
   }
 }

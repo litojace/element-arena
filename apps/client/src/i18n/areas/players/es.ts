@@ -330,11 +330,25 @@ const lines: Lines<typeof players> = {
   "players.cup.record": "{wins}V {losses}D",
   "players.cup.points": "{n} pts",
   "players.cup.rules":
-    "Ganar +{win}, perder +{loss}. Contra el mismo jugador cuentan {pair} partidas por finde; los bots nunca. Para premio necesitas {min} partidas, y el #1 se lleva el título {title}.",
+    "Ganar +{win}, perder +{loss}. Contra el mismo jugador cuentan {pair} partidas por finde; los bots nunca. Para premio necesitas {min} partidas, y el #1 se lleva el título {title} y el marco de la Copa.",
   "players.cup.last": "Campeón del finde pasado: {name}",
   "players.cup.lastMine":
     "Finde pasado: ganó {name} · quedaste #{place}, +{coins} monedas",
   "players.cup.failed": "No cargó la Copa. Inténtalo de nuevo.",
+  "players.cup.champ.head": "El #1 además gana",
+  "players.cup.champ.line": "El marco de la Copa de Finde + el título {title}",
+  "players.cup.champ.yours": "Tuyo",
+  "players.cup.champ.see": "Ver",
+  "players.cup.preview.kicker": "Copa de Finde · 1.er puesto",
+  "players.cup.preview.reward": "El 1.er puesto gana",
+  "players.cup.preview.how": "Cómo conseguirlo",
+  "players.cup.preview.howText":
+    "Acaba #1 en la tabla del finde: juega contra jugadores en Golden Hour (vie–dom, 6–9 PM Pacífico), {min} partidas o más.",
+  "players.cup.preview.only": "Solo aquí",
+  "players.cup.preview.onlyText":
+    "Nunca en la Tienda: solo lo lucen los campeones de la Copa. Si vuelves a ganar, te quedas con el que ya tienes.",
+  "players.cup.preview.owned": "Tuyo: ¡ganaste una Copa!",
+  "players.cup.preview.locked": "Gánalo en la Copa",
   "players.ranks.yours": "Tu rango",
   "players.ranks.unrated":
     "Juega una partida contra otra persona para tener puntos.",

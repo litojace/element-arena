@@ -150,6 +150,8 @@ const lines: Lines<typeof welcome> = {
   "welcome.cup.prize": "周末杯：第 {place} · +{coins} 金币",
   "welcome.cup.prizeShards":
     "周末杯：第 {place} · +{coins} 金币，+{shards} Void Shards",
+  "welcome.cup.prizeChampion":
+    "周末杯冠军！+{coins} 金币，+{shards} Void Shards，杯赛头像框到手啦",
   "welcome.bounty.claimed": "领取悬赏：+{coins} 金币",
   "welcome.bounty.onYou": "{wins} 连胜！你被悬赏了：{coins} 金币",
   "welcome.guide.title": "新手指引",

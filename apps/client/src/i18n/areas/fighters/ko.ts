@@ -181,6 +181,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.bossRewardOf": "보스 보상 · {boss}",
   "fighters.item.collectionReward": "컬렉션 보상 · {collection}",
   "fighters.item.journeyReward": "여정 보상",
+  "fighters.item.cupReward": "주말 컵 보상 · 1위",
 
   "fighters.stage.label": "피팅 무대",
   "fighters.stage.yourPortrait": "내 초상화",
