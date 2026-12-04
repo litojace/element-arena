@@ -457,6 +457,49 @@ describe("tricks and turns", () => {
     expect(m.footL![5]).toBeCloseTo(0);
   });
 
+  it("a Shellkin's neck stays joined to its head as it pulls in and reaches out", () => {
+    // Side view: the neck runs from under the shell (38, 75) out to the
+    // head 24 units left. Its far end must ride with the head.
+    const a = new PetAnimator(skin("pet-shellkin-classic"), 1);
+    a.reset(false, "side");
+    const end = () => {
+      const m = a.matrices().neck!;
+      return [m[0] * 14 + m[2] * 75 + m[4], m[1] * 14 + m[3] * 75 + m[5]];
+    };
+    const body = () => a.matrices().body!;
+    const joined = () => {
+      // Where the head carries the same point, in the body's frame.
+      const b = body();
+      const [x, y] = end();
+      const hx = b[0] * (14 + a.pose.head.x) + b[2] * (75 + a.pose.head.y);
+      const hy = b[1] * (14 + a.pose.head.x) + b[3] * (75 + a.pose.head.y);
+      expect(Math.hypot(x - hx - b[4], y - hy - b[5])).toBeLessThan(0.05);
+    };
+    // Peek: the head goes back under the shell and the neck shortens.
+    a.fidgetNow("peek");
+    let shortest = 1;
+    for (let k = 0; k < 40; k++) {
+      frame(a, k / 60);
+      shortest = Math.min(shortest, a.pose.neck.sx);
+      joined();
+    }
+    expect(shortest).toBeLessThan(0.8);
+    // Walking: the head bobs forward and the neck stretches to meet it.
+    a.reset(false, "side");
+    let longest = 0;
+    for (let k = 0; k < 60; k++) {
+      frame(a, k / 60, { speed: 3 });
+      longest = Math.max(longest, a.pose.neck.sx);
+      joined();
+    }
+    expect(longest).toBeGreaterThan(1);
+    // Only the side view has a neck to stretch.
+    for (const view of PET_VIEWS)
+      expect(!!skeletonFor(skin("pet-shellkin-classic"), view).neck).toBe(
+        view === "side",
+      );
+  });
+
   it("a long frame never throws a part off", () => {
     const a = new PetAnimator(skin("pet-sproutling-grove"), 1);
     frame(a, 0, { speed: 4 });

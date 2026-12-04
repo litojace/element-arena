@@ -404,7 +404,7 @@ describe("the Journey panel's rewards", () => {
     );
     // Not owned: Locked, and how to earn it.
     expect(foot("solar-aura")).toContain("Locked");
-    expect(foot("solar-aura")).toContain("Level 80 · Keep levelling up");
+    expect(foot("solar-aura")).toContain("Level 80 · Keep leveling up");
     expect(
       itemState("prism-frame", { economy: e, look: {}, champion: "voltkit" }),
     ).toMatchObject({ owned: true, worn: false });

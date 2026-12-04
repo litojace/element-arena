@@ -15,40 +15,40 @@ export function missionHelp(id: string) {
     ?.map((c) => CHARACTERS[c].name)
     .join(" or ");
   const instructions: Record<MissionMetric, string> = {
-    play: "Finish matches against bots or other players. Wins and losses count. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raids do not count for this mission.",
-    wins: "Win a full match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears do not count as match wins.",
+    play: "Finish matches against bots or other players. Wins and losses count. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raids don't count for this mission.",
+    wins: "Win a full match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears don't count as match wins.",
     "pvp-wins":
-      "Win full matches against other players in a room with no bots. Matches must last at least 20 seconds; bot wins and raid clears do not count.",
+      "Win full matches against other players in a room with no bots. Matches must last at least 20 seconds; bot wins and raid clears don't count.",
     "skill-uses":
-      "Activate skills 1–4 in matches or raids. Successful casts, including ultimates, count across multiple games. Basic attacks do not count.",
-    ults: "Fill your ultimate meter, then activate skill 4 in a match or raid. Repeat across matches or raids until you reach the target. EX skills do not count as ultimates.",
-    "raid-clear": `Choose Boss Raid${champions ? ` as ${champions}` : ""} and defeat a boss. Solo and party clears count. Defeats do not count.`,
+      "Use skills 1–4 in matches or raids. Every successful cast counts, ultimates included, and it adds up across games. Basic attacks don't count.",
+    ults: "Fill your ultimate meter, then fire skill 4 in a match or raid. Keep going across matches or raids until you hit the target. EX skills don't count as ultimates.",
+    "raid-clear": `Choose Boss Raid${champions ? ` as ${champions}` : ""} and defeat a boss. Solo and party clears count. Defeats don't count.`,
     revives:
-      "Play a raid with allies. Stand close to a downed ally to fill their revive bar. Each completed revive you helped with counts, even if another ally also helped. Solo self-revives do not count.",
+      "Play a raid with allies. Stand close to a downed ally to fill their revive bar. Every completed revive you helped with counts, even if another ally helped too. Solo self-revives don't count.",
     "raid-peril3":
       "Choose Boss Raid and defeat the boss. Solo or party clears count.",
     "raid-flawless":
-      "Defeat a raid boss without anyone in the party being downed during the entire run. You can do this solo. Taking damage is allowed; being revived does not restore a flawless run.",
-    feat: "Win a raid while completing that boss's special feat. The challenges below must be completed within one run.",
+      "Defeat a raid boss without anyone in the party being downed during the entire run. You can do this solo. Taking damage is fine; being revived doesn't restore a flawless run.",
+    feat: "Win a raid while pulling off that boss's special feat. The challenges below must be done within one run.",
     "hard-bot-win":
-      "Choose Hard under bot difficulty on the home screen, then select Battle an AI bot and win the full match. Completed matches count at any duration. Easy and Normal bots do not count.",
-    "wins-with": `Choose ${champions ?? "one of the fighters named on this card"}, then win a match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears do not count.`,
+      "Choose Hard under bot difficulty on the home screen, then select Battle an AI bot and win the full match. Completed matches count at any duration. Easy and Normal bots don't count.",
+    "wins-with": `Choose ${champions ?? "one of the fighters named on this card"}, then win a match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears don't count.`,
     "teams-unharmed":
       "Win a full 2v2 Teams match without your fighter being knocked out in any round. Your teammate may be knocked out. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds.",
     "bot-wins":
-      "Select Battle an AI bot and win full matches on any difficulty. Completed matches count at any duration. Wins against players do not count for this mission.",
+      "Select Battle an AI bot and win full matches on any difficulty. Completed matches count at any duration. Wins against players don't count for this mission.",
     minutes:
-      "Finish matches or raids. Combat time adds together across finished games, including leftover seconds from short games; progress shows whole minutes. Time in menus does not count. You do not need to reach the target in one game.",
+      "Finish matches or raids. Combat time adds up across finished games, including leftover seconds from short games; progress shows whole minutes. Time in menus doesn't count. You don't need to hit the target in one game.",
     "raid-play":
-      "Finish a raid by defeating the boss or reaching a defeat result. A defeat must last at least 20 seconds to count. Leaving early does not count.",
+      "Finish a raid by defeating the boss or reaching a defeat result. A defeat must last at least 20 seconds to count. Leaving early doesn't count.",
     "raid-solo":
-      "Start a Boss Raid with only yourself in the party and defeat the boss. Clearing a raid with another player does not count as solo.",
+      "Start a Boss Raid with only yourself in the party and defeat the boss. Clearing a raid with another player doesn't count as solo.",
     "raid-solo-p2":
       "Start a Boss Raid with only yourself in the party and defeat the boss.",
     "raid-party":
-      "Create a Boss Raid room, invite someone from your Friends list, and defeat the boss together.",
+      "Create a Boss Raid room, invite someone from your Friends list, and take the boss down together.",
     "ffa-wins":
-      "Choose Free-for-all, play against other players with no bots, and win the full match. The match must last at least 20 seconds. Duel and 2v2 wins do not count.",
+      "Choose Free-for-all, play against other players with no bots, and win the full match. The match must last at least 20 seconds. Duel and 2v2 wins don't count.",
   };
   return instructions[mission.metric];
 }
