@@ -113,8 +113,7 @@ export const FASHION_COLLECTIONS = {
   "abyssal-expedition": {
     name: "Abyssal Expedition",
     rarity: "epic",
-    description:
-      "Pressure suits, glass visors and individual deep-sea equipment",
+    description: "Pressure suits, glass visors and deep-sea gear all their own",
   },
 } as const;
 export type FashionCollection = keyof typeof FASHION_COLLECTIONS;
@@ -298,7 +297,7 @@ export const VANGUARD_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "nova-vanguard",
   description:
-    "Original hero suit and equipment, a signature effect, and its own hero landing and victory",
+    "An original hero suit and gear, a signature effect, plus its own hero landing and victory",
 }));
 
 /** The second Legendary collection: a sky-pirate crew, one captain each. */
@@ -369,7 +368,7 @@ export const HON_VIET_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "hon-viet",
   description:
-    "A figure of Vietnamese heritage in full costume with props of its story, glowing embroidery, a drum landing and a lantern victory",
+    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a lantern victory",
 }));
 
 /**
@@ -406,7 +405,7 @@ export const HERO_SQUAD_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "hero-squad",
   description:
-    "An original hero suit with its own powers on show, a glowing chest emblem and lit gear",
+    "An original hero suit with its powers on full display, a glowing chest emblem and lit-up gear",
 }));
 
 /**
@@ -442,8 +441,7 @@ export const NEON_CAMPUS_SKINS: ChampionSkin[] = (
   name: NEON_CAMPUS_NAMES[champion],
   rarity: "epic",
   collection: "neon-campus",
-  description:
-    "A school club of its own, with its kit and something on it that lights up",
+  description: "Its own school club and kit, with something that lights up",
 }));
 
 /**
@@ -481,7 +479,7 @@ export const STARS_STRIPES_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "stars-stripes",
   description:
-    "An American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
+    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
 }));
 
 /**
@@ -519,7 +517,7 @@ export const STARLIGHT_IDOL_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "starlight-idol",
   description:
-    "A stage act of its own in sequins and rhinestones, with stage lights that glow on the costume and a star trail",
+    "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
 }));
 
 /**
@@ -554,7 +552,7 @@ export const BIRTHSTONE_SKINS: ChampionSkin[] = (
   name: BIRTHSTONE_NAMES[champion],
   rarity: "common",
   collection: "birthstone",
-  description: `The colours of ${/^[AEIOU]/.test(BIRTHSTONE_NAMES[champion]) ? "an" : "a"} ${BIRTHSTONE_NAMES[champion].toLowerCase()}`,
+  description: `The colors of ${/^[AEIOU]/.test(BIRTHSTONE_NAMES[champion]) ? "an" : "a"} ${BIRTHSTONE_NAMES[champion].toLowerCase()}`,
 }));
 
 /**
@@ -590,7 +588,7 @@ export const RAINY_DAY_SKINS: ChampionSkin[] = (
   rarity: "rare",
   collection: "rainy-day",
   description:
-    "A raincoat and its own way of keeping dry; dashing leaves a trail of raindrops",
+    "A raincoat and its own trick for staying dry; dashing leaves a trail of raindrops",
 }));
 
 /**
@@ -626,7 +624,7 @@ export const GRAND_PRIX_SKINS: ChampionSkin[] = (
   rarity: "epic",
   collection: "grand-prix",
   description:
-    "A racing suit in its team's colours, a number board that lights up, its own headwear and a trail of tyre smoke",
+    "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
 }));
 
 /**
@@ -705,7 +703,7 @@ export const WA_NO_KOKORO_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "wa-no-kokoro",
   description:
-    "A figure of Japanese heritage in full costume with props of its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
+    "A beloved figure of Japanese heritage in full costume with props from its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
 }));
 
 /**
@@ -746,7 +744,7 @@ export const ARIRANG_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "arirang",
   description:
-    "A figure of Korean heritage in hanbok with props of its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
+    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
 }));
 
 /**
@@ -787,7 +785,7 @@ export const HUA_YUN_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "hua-yun",
   description:
-    "A figure of Chinese heritage in full costume with props of its story, a glowing Chinese knot or lantern, a paper-cut landing and a silk-dragon victory",
+    "A beloved figure of Chinese heritage in full costume with props from its story, a glowing Chinese knot or lantern, a paper-cut landing and a silk-dragon victory",
 }));
 
 /**
@@ -828,7 +826,7 @@ export const ALMA_MEXICANA_SKINS: ChampionSkin[] = (
   rarity: "legendary",
   collection: "alma-mexicana",
   description:
-    "A figure of Mexican heritage in full costume with props of its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
+    "A beloved figure of Mexican heritage in full costume with props from its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
 }));
 
 export type Collection =
@@ -1071,7 +1069,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "moontide",
     "Abyssal Reaver",
     "mythical",
-    "Deep-sea armour with a steel dorsal fin and tide-green runes",
+    "Deep-sea armor with a steel dorsal fin and tide-green runes",
     "void",
   ),
 
@@ -1113,7 +1111,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "prism-mech",
     "Prism Mech",
     "epic",
-    "Periwinkle armour, a V-fin headset and a cyan prism core",
+    "Periwinkle armor, a V-fin headset and a cyan prism core",
     "cyber",
   ),
   skin(
@@ -1165,7 +1163,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "starweaver",
     "Fallen Lightbringer",
     "mythical",
-    "Tarnished armour, a crown of blades between its antennae and a gold rune glow",
+    "Tarnished armor, a crown of blades between its antennae and a gold rune glow",
     "void",
   ),
 
@@ -1221,7 +1219,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "common",
     "Red-orange layered stone",
   ),
-  skin("terradon", "granite", "Granite", "common", "Speckled grey"),
+  skin("terradon", "granite", "Granite", "common", "Speckled gray"),
   skin(
     "terradon",
     "bonsai",
@@ -1251,7 +1249,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "tank-mk2",
     "Tank Mk II",
     "epic",
-    "Olive armour plate, a radar dish for its sprout and orange lights",
+    "Olive armor plate, a radar dish for its sprout and orange lights",
     "cyber",
   ),
   skin(
@@ -1354,7 +1352,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "frost-fuse",
     "Frost Fuse",
     "rare",
-    "Icy fur and a bobble hat; dashing leaves snowflakes",
+    "Icy fur and a pom-pom hat; dashing leaves snowflakes",
     "winter",
   ),
   skin(
@@ -1406,7 +1404,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "fireside-knit",
     "Fireside Knit",
     "epic",
-    "A cable-knit sweater, cocoa-gold skills and a flickering ember",
+    "A cozy cable-knit, cocoa-gold skills and a flickering ember",
     "winter",
   ),
   skin(
@@ -1422,7 +1420,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "harvest-moon",
     "Ashen Warlord",
     "mythical",
-    "Ash-grey markings, ember runes and a crown of black flame",
+    "Ash-gray markings, ember runes and a crown of black flame",
     "void",
   ),
 
@@ -1621,7 +1619,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   ),
 
   skin("wombolder", "sandy", "Sandy", "common", "Pale sand fur"),
-  skin("wombolder", "coal", "Coal", "common", "Coal-grey fur, green glow"),
+  skin("wombolder", "coal", "Coal", "common", "Coal-gray fur, green glow"),
   skin("wombolder", "ochre", "Ochre", "common", "Ochre and rust"),
   skin(
     "wombolder",
@@ -1636,7 +1634,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "snowplough",
     "Snowplough",
     "rare",
-    "Frosted fur and a bobble hat; dashing kicks up snow",
+    "Frosted fur and a pom-pom hat; dashing kicks up snow",
     "winter",
   ),
   skin(
@@ -1678,7 +1676,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "masquerade",
     "Masquerade",
     "rare",
-    "A jewelled masquerade mask; dashing throws confetti",
+    "A jeweled masquerade mask; dashing throws confetti",
     "festival",
   ),
   skin(
@@ -1766,13 +1764,13 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
 
   skin("mossloth", "cinnamon", "Cinnamon", "common", "Warm cinnamon fur"),
   skin("mossloth", "snowy", "Snowy", "common", "Snow-white fur, pale moss"),
-  skin("mossloth", "dusk", "Dusk", "common", "Lilac-grey fur, violet moss"),
+  skin("mossloth", "dusk", "Dusk", "common", "Lilac-gray fur, violet moss"),
   skin(
     "mossloth",
     "acorn-nap",
     "Acorn Nap",
     "rare",
-    "An acorn cap for napping; dashing drops leaves",
+    "An acorn cap, perfect for naps; dashing drops leaves",
     "garden",
   ),
   skin(
@@ -1796,7 +1794,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "treehugger",
     "Treehugger Mk",
     "epic",
-    "Khaki armour, a headset with ear pods and a mint core",
+    "Khaki armor, a headset with ear pods and a mint core",
     "cyber",
   ),
   skin(
@@ -1804,7 +1802,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
     "moonbloom",
     "Blight Sentinel",
     "mythical",
-    "Rotwood armour, ram horns, crystal crest and mint runes",
+    "Rotwood armor, ram horns, crystal crest and mint runes",
     "void",
   ),
 ];
@@ -1901,7 +1899,7 @@ const LOOK_SETS: [Collection, [string, string][]][] = [
     "steamworks",
     [
       ["Brass colors", "Polished brass and copper"],
-      ["Gear aura", "Brass gears turn round a clock face"],
+      ["Gear aura", "Brass gears turn around a clock face"],
       ["Wind-up entrance", "Arrive in a puff of steam and cogs"],
       ["Cog frame", "A toothed brass border with a wind-up key"],
       ["Clock-tower victory", "A great clock strikes twelve behind you"],
@@ -1985,7 +1983,7 @@ const LOOK_SINGLES: [
     "aura",
     0,
     "Firefly aura",
-    "Fireflies drift round you, blinking gold",
+    "Fireflies drift around you, blinking gold",
   ],
   [
     "crystal-aura",
@@ -1999,7 +1997,7 @@ const LOOK_SINGLES: [
     "entrance",
     0,
     "Bubble entrance",
-    "Float in inside a bubble that pops",
+    "Float in inside a bubble, then pop out",
   ],
   [
     "portal-entrance",
@@ -2020,7 +2018,7 @@ const LOOK_SINGLES: [
     "frame",
     1,
     "Crown frame",
-    "A jewelled ring under a gold crown",
+    "A jeweled ring under a gold crown",
   ],
   [
     "trophy-victory",
@@ -2041,7 +2039,7 @@ const LOOK_SINGLES: [
     "aura",
     0,
     "Music aura",
-    "Music notes bob round you to the beat",
+    "Music notes bop around you to the beat",
   ],
   [
     "rune-aura",
