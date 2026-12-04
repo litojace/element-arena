@@ -101,7 +101,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.tab.skills": "스킬",
   "fighters.tab.skins": "스킨",
   "fighters.roster": "목록",
-  "fighters.trySkins": "스킨 입어보기",
+  "fighters.trySkins": "입어보기",
   "fighters.testSkills": "스킬 연습",
   "fighters.skill.aria": "{name}, {key}, {when}. 스킬 보기",
   "fighters.combo": "콤보",

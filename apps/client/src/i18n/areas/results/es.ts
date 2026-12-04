@@ -32,7 +32,7 @@ const lines: Lines<typeof results> = {
   "results.rank.top": "El rango más alto",
   "results.rank.burst.shield": "¡Escudo!",
   "results.rank.burst.ranked": "¡Con rango!",
-  "results.rank.burst.newTier": "¡Nueva liga!",
+  "results.rank.burst.newTier": "¡Subidón!",
   "results.rank.burst.up": "¡Ascenso!",
 
   "results.season.label": "Temporada",
@@ -91,7 +91,7 @@ const lines: Lines<typeof results> = {
   "results.recap.player": "Jugador",
   "results.recap.dealt": "Dado",
   "results.recap.dealt.title": "Daño hecho",
-  "results.recap.taken": "Recibido",
+  "results.recap.taken": "Sufrido",
   "results.recap.taken.title": "Daño recibido",
   "results.recap.kos": "KOs",
   "results.recap.kos.title": "Derribos",
