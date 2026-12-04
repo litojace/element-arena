@@ -10,7 +10,8 @@ import type { MatchSummary } from "../../packages/shared/src/accounts";
 // Match reports come from the game server (migration 20261206100000,
 // docs/rewards-audit.md 6.1): arena_report_match_for takes the player the
 // service role names and the summary the server built; signed-in players
-// can't call it. Step 1 keeps the old entry point as a wrapper.
+// can call neither it nor, from migration 20261206110000, the old
+// arena_report_match.
 let db: PGlite;
 const ana = "00000000-0000-4000-8000-000000001601";
 const bo = "00000000-0000-4000-8000-000000001602";
@@ -137,14 +138,17 @@ it("a match against people needs both players' reports, each with their own reco
   expect(await players(id)).toEqual([ana, bo]);
 });
 
-it("step 1: the old entry point still reports for the signed-in player", async () => {
-  const id = `match-${++serial}-old`;
+it("step 2: signed-in players can't call the old entry point either", async () => {
+  // Migration 20261206110000, once the server reported through the new one.
   await as(ana);
-  const r = await db.query<{ v: Report }>(
-    "select public.arena_report_match($1,$2::jsonb) v",
-    [id, JSON.stringify(duel(null))],
-  );
-  expect(r.rows[0].v.confirmed).toBe(true);
+  await expect(
+    db.query("select public.arena_report_match($1,$2::jsonb) v", [
+      `match-${++serial}-old`,
+      JSON.stringify(duel(null)),
+    ]),
+  ).rejects.toThrow(/permission denied/);
+  await db.exec("rollback;begin");
+  // Their own head-to-head records still read as before.
   await as(ana);
   const records = await db.query<{ v: Report["records"] }>(
     "select public.arena_records($1) v",

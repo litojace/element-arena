@@ -59,22 +59,22 @@ async function play(
   const replies: Record<string, { rating?: Rating }> = {};
   for (const p of players)
     if (p.id) {
-      await as(p.id);
+      await db.exec("reset role;set role service_role");
       replies[p.id] = (
         await db.query<{ v: { rating?: Rating } }>(
-          "select public.arena_report_match($1,$2::jsonb) as v",
-          [id, JSON.stringify(summary)],
+          "select public.arena_report_match_for($1,$2,$3::jsonb) as v",
+          [p.id, id, JSON.stringify(summary)],
         )
       ).rows[0].v;
     }
   // The last reporter confirmed it; everyone re-checks to read the change.
   for (const p of players)
     if (p.id) {
-      await as(p.id);
+      await db.exec("reset role;set role service_role");
       replies[p.id] = (
         await db.query<{ v: { rating?: Rating } }>(
-          "select public.arena_report_match($1,$2::jsonb) as v",
-          [id, JSON.stringify(summary)],
+          "select public.arena_report_match_for($1,$2,$3::jsonb) as v",
+          [p.id, id, JSON.stringify(summary)],
         )
       ).rows[0].v;
     }
