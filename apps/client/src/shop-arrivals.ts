@@ -28,6 +28,7 @@ export const SHOP_ARRIVALS: Readonly<Record<string, string>> = {
   "wa-no-kokoro": "2026-12-04",
   arirang: "2026-12-04",
   "hua-yun": "2026-12-04",
+  "alma-mexicana": "2026-12-04",
 };
 /** How long an arrival stays "New". */
 export const NEW_DAYS = 14;

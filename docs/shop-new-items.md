@@ -121,7 +121,8 @@ real-money price. Their landing and victory are data in `HERITAGE`
 Picks until a migration opens them (rule 1). Wa no Kokoro is described in
 [fashion-collections.md](fashion-collections.md). **Arirang** (Korean, migration
 `20261205090000_arirang.sql`) is the second and **Hua Yun** (Simplified Chinese,
-`20261205100000_hua_yun.sql`) the third, at the same prices.
+`20261205100000_hua_yun.sql`) the third and **Alma Mexicana** (Spanish,
+`20261205110000_alma_mexicana.sql`) the fourth and last, at the same prices.
 
 Mythicals stay one per champion (the Void Knights): each unlocks with its champion's Void Shards (it had a Mythic Trial before 2 Dec 2026)
 and three Awakening forms, and a second line would be a design decision of

@@ -267,6 +267,8 @@ it("keeps every champion skin equippable through its separate champion slot", as
     "20261205090000_arirang.sql",
     // Hua Yun (Legendary).
     "20261205100000_hua_yun.sql",
+    // Alma Mexicana (Legendary).
+    "20261205110000_alma_mexicana.sql",
   ])
     await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
   await login(admin);

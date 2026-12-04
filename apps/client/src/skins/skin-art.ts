@@ -8,6 +8,7 @@ import { SUN_ART } from "./sun-art";
 import { WA_ART } from "./wa-art";
 import { HAN_ART } from "./han-art";
 import { HUA_ART } from "./hua-art";
+import { MEX_ART } from "./mex-art";
 import { IDOL_ART } from "./idol-art";
 import { BIRTHSTONE_ART } from "./birthstone-art";
 import { RAIN_ART } from "./rain-art";
@@ -185,6 +186,7 @@ export const SKIN_ART: Record<string, SkinArt> = {
   ...WA_ART,
   ...HAN_ART,
   ...HUA_ART,
+  ...MEX_ART,
   ...IDOL_ART,
   ...BIRTHSTONE_ART,
   ...RAIN_ART,
