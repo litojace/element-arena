@@ -278,6 +278,7 @@ import {
   locale,
   setLocale,
   t,
+  translated,
   type Locale,
 } from "./i18n";
 import { abilityIcon } from "./ability-icons";
@@ -842,7 +843,7 @@ const chat = mountChat({
           ? turnPushOn(pushKey, (event, data) => request(event, data, true))
           : Promise.resolve({
               ok: false,
-              error: "Notifications aren't available right now.",
+              error: t("hub.toast.pushOff"),
             })
         : turnPushOff((event, data) => request(event, data, true)),
     news: pushNews,
@@ -856,11 +857,11 @@ const chat = mountChat({
   block: async (accountId, name) => {
     try {
       const done = await accountsUI.block(accountId, name);
-      if (done) toast(`${name} is blocked.`, "ok");
+      if (done) toast(t("hub.toast.blocked", { name }), "ok");
       return done;
     } catch (error) {
       toast(
-        error instanceof Error ? error.message : "Couldn't block them.",
+        error instanceof Error ? error.message : t("hub.toast.blockFailed"),
         "error",
       );
       return false;
@@ -1039,7 +1040,7 @@ const escape = (s: string) =>
       ]!,
   );
 document.querySelector("#app")!.innerHTML =
-  `<header class="topbar"><nav class="hub-scenes" id="hub-scenes" role="group" aria-label="Scene" hidden></nav><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="element-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#element-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span> ELEMENT<span>ARENA</span></a><div class="top-links"><div id="account-nav" class="account-nav"></div><button type="button" class="quiet home-settings" id="home-settings" aria-label="Settings" title="Settings">${menuIcon("settings")}</button></div></header><main><section id="menu"></section><section id="battle" hidden>${stadiumCrowd()}<div id="practice-controls" class="practice-controls" hidden></div><div id="hud" class="hud"></div><div class="arena-stage"><div class="arena-frame"><div id="game"></div><div id="arena-overlay"></div><div id="spectate" class="spectate-banner" role="status" hidden></div><span class="map-label">ELEMENTAL COLISEUM <span>01 / CHAMPIONS COURT</span></span></div></div><div id="mobile-controls"></div><div id="abilities" class="ability-bar"></div><div class="battle-footer"><span id="control-hints"></span><span id="network">AUTHORITATIVE ONLINE MATCH</span><button class="quiet" id="battle-menu" aria-label="Battle settings" title="Battle settings (Esc / controller Menu)">${menuIcon("settings")}</button></div></section></main><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
+  `<header class="topbar"><nav class="hub-scenes" id="hub-scenes" role="group" aria-label="${t("hub.scenes.aria")}" hidden></nav><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="element-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#element-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span> ELEMENT<span>ARENA</span></a><div class="top-links"><div id="account-nav" class="account-nav"></div><button type="button" class="quiet home-settings" id="home-settings" aria-label="${t("settings.title")}" title="${t("settings.title")}">${menuIcon("settings")}</button></div></header><main><section id="menu"></section><section id="battle" hidden>${stadiumCrowd()}<div id="practice-controls" class="practice-controls" hidden></div><div id="hud" class="hud"></div><div class="arena-stage"><div class="arena-frame"><div id="game"></div><div id="arena-overlay"></div><div id="spectate" class="spectate-banner" role="status" hidden></div><span class="map-label">ELEMENTAL COLISEUM <span>01 / CHAMPIONS COURT</span></span></div></div><div id="mobile-controls"></div><div id="abilities" class="ability-bar"></div><div class="battle-footer"><span id="control-hints"></span><span id="network">AUTHORITATIVE ONLINE MATCH</span><button class="quiet" id="battle-menu" aria-label="${t("match.menu.aria")}" title="${t("match.menu.title")}">${menuIcon("settings")}</button></div></section></main><div id="toast" role="status"></div><dialog id="dialog"></dialog>`;
 // Measure wrapped HUDs for phone spacing and desktop boss-specific controls.
 let measuredRaidHud: HTMLElement | null = null;
 let battleLayoutFrame = 0;
@@ -1258,8 +1259,7 @@ function request(
         if (!socket.connected || socket.id !== connectionId)
           return resolve({ ok: false });
         if (error) {
-          if (!quiet)
-            toast("Server did not respond. Check your connection.", "error");
+          if (!quiet) toast(t("hub.toast.noResponse"), "error");
           resolve({ ok: false });
         } else {
           if (!reply.ok && reply.error && !quiet) toast(reply.error, "error");
@@ -1540,7 +1540,7 @@ document.addEventListener("click", (e) => {
  * in after the card is drawn (see fillLiveSeconds).
  */
 function riteMarkup(me: Fighter, _seconds: number) {
-  const timer = `Next round in ${LIVE_SECONDS}`;
+  const timer = t("match.nextRound", { seconds: LIVE_SECONDS });
   const chips = (p: Fighter) =>
     (p.rites ?? [])
       .map((id) => RITE_BY_ID[id])
@@ -1557,27 +1557,27 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .map((id) => RITE_BY_ID[id])
       .map(
         (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? "MAJOR RITE" : "RITE"}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(RITE_EFFECTS[riteEffect(r)].label)}</em></span></span><b>${escape(r.name)}</b><small>${escape(r.text)}</small></button>`,
+          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(RITE_EFFECTS[riteEffect(r)].label)}</em></span></span><b>${escape(r.name)}</b><small>${escape(r.text)}</small></button>`,
       )
       .join("");
     return {
-      body: `<p class="rite-intro">Choose an upgrade for the rest of the match${comeback ? " · comeback: one extra choice" : ""}.</p><p class="rite-timer">${timer} · a choice is made for you when time runs out</p>${me.rites?.length ? `<div class="rite-owned">${chips(me)}</div>` : ""}`,
+      body: `<p class="rite-intro">${comeback ? t("match.rite.chooseComeback") : t("match.rite.choose")}</p><p class="rite-timer">${t("match.rite.timer", { seconds: LIVE_SECONDS })}</p>${me.rites?.length ? `<div class="rite-owned">${chips(me)}</div>` : ""}`,
       actions: `<div class="rite-choices" style="--rite-count:${offer.length}">${cards}</div>`,
     };
   }
   const rivals = state!.players.filter((p) => p.id !== myId && p.rites?.length);
   const roulette = state!.mutators?.includes("random")
-    ? '<p class="rite-intro">Fighter roulette: everyone gets a new random fighter next round.</p>'
+    ? `<p class="rite-intro">${t("match.rite.roulette")}</p>`
     : "";
   return {
-    body: `${roulette}${me.rites?.length ? `<div class="rite-owned"><em>Your rites</em>${chips(me)}</div>` : ""}${rivals
+    body: `${roulette}${me.rites?.length ? `<div class="rite-owned"><em>${t("match.rite.yours")}</em>${chips(me)}</div>` : ""}${rivals
       .map(
         (p) =>
           `<div class="rite-owned rival"><em>${escape(p.name)}</em>${chips(p)}</div>`,
       )
       .join(
         "",
-      )}<p class="rite-timer">${state!.players.some((p) => p.riteOffer) ? "Waiting for the others to choose · " : ""}${timer}</p>`,
+      )}<p class="rite-timer">${state!.players.some((p) => p.riteOffer) ? t("match.rite.waiting", { seconds: LIVE_SECONDS }) : timer}</p>`,
     actions: "",
   };
 }
@@ -1654,9 +1654,7 @@ function pollPad() {
   return frame;
 }
 window.addEventListener("gamepadconnected", () =>
-  toast(
-    "Controller connected: left stick moves, right stick aims, RT attacks. See Settings → Controls.",
-  ),
+  toast(t("hub.toast.controller")),
 );
 /** Key label for an action; controller button names while a pad is in use. */
 function keyText(action: Action) {
@@ -1676,7 +1674,7 @@ const skillsText = () =>
 function briefKeys() {
   const key = (k: string, what: string) =>
     `<span><kbd>${escape(k)}</kbd>${what}</span>`;
-  return `<div class="brief-keys">${key(moveText(), "Move")}${key(keyText("basic"), "Attack")}${key(skillsText(), "Skills")}${key(keyText("dash"), "Dash")}${key(keyText("jump"), "Jump")}</div>`;
+  return `<div class="brief-keys">${key(moveText(), t("match.keys.move"))}${key(keyText("basic"), t("match.keys.attack"))}${key(skillsText(), t("match.keys.skills"))}${key(keyText("dash"), t("match.keys.dash"))}${key(keyText("jump"), t("match.keys.jump"))}</div>`;
 }
 let labelState = "";
 /** Keep HUD key labels in step with bindings and the device in use. */
@@ -1690,12 +1688,12 @@ function refreshControlLabels() {
     kbd.textContent = keyText(kbd.dataset.action as Action);
   const hint = (key: string, what: string) => `${escape(key)} <b>${what}</b>`;
   $("control-hints").innerHTML = [
-    hint(moveText(), "Move"),
-    hint(usingPad ? "R-STICK" : "Mouse", "Aim"),
-    hint(keyText("basic"), "Basic"),
-    hint(skillsText(), "Skills"),
-    hint(keyText("dash"), "Dash"),
-    hint(keyText("jump"), "Jump"),
+    hint(moveText(), t("match.keys.move")),
+    hint(usingPad ? "R-STICK" : t("match.keys.mouse"), t("match.keys.aim")),
+    hint(keyText("basic"), t("match.keys.basic")),
+    hint(skillsText(), t("match.keys.skills")),
+    hint(keyText("dash"), t("match.keys.dash")),
+    hint(keyText("jump"), t("match.keys.jump")),
   ].join(" · ");
 }
 onControlPrefs(() => {
@@ -1943,7 +1941,9 @@ function renderRoom(watch: boolean) {
               ...rosterData(),
               action: "lock" as const,
               room: {
-                kicker: state ? roomKicker(roomData(false)) : "Room",
+                kicker: state
+                  ? roomKicker(roomData(false))
+                  : t("hub.room.fallback"),
                 saving: !!savingRoomPick,
                 ready: !!me?.ready,
                 canReady: state?.phase === "lobby" && !savingRoomPick,
@@ -1969,25 +1969,20 @@ function renderRoom(watch: boolean) {
 /** Report another player's picture, after asking (three reporters hide it). */
 async function reportPhoto(photo: string, name: string) {
   const sure = await askConfirm({
-    kicker: "Report a picture",
-    title: `Report ${name}'s picture?`,
+    kicker: t("hub.report.kicker"),
+    title: t("hub.report.title", { name }),
     art: identityPortrait({ avatar: `photo:${photo}` }),
-    lines: [
-      [
-        "What happens",
-        "Our team looks at it. Pictures that break the rules are removed.",
-      ],
-    ],
-    confirm: "Report",
+    lines: [[t("hub.report.what"), t("hub.report.whatNote")]],
+    confirm: t("hub.report.confirm"),
     confirmIcon: "report",
   });
   if (!sure) return;
   try {
     await accountsUI.reportPhoto(photo);
-    toast("Thanks. The picture was reported.", "ok");
+    toast(t("hub.report.done"), "ok");
   } catch (error) {
     toast(
-      error instanceof Error ? error.message : "That didn't work. Try again.",
+      error instanceof Error ? error.message : t("hub.toast.didntWork"),
       "error",
     );
   }
@@ -2173,7 +2168,7 @@ async function lockIn(choice: CharacterId) {
       state.phase === "lobby"
     ) {
       ok = true;
-      toast(`${CHARACTERS[choice].name} locked in.`);
+      toast(t("hub.room.lockedIn", { fighter: CHARACTERS[choice].name }));
     }
     refreshRoom();
   }
@@ -2253,7 +2248,11 @@ const teamOf = (p: Fighter) =>
     : (state?.players.indexOf(p) ?? 0) % 2 === 0
       ? 0
       : 1);
-const TEAM_LABELS = ["Blue", "Red"] as const;
+/** A team's name ("Blue team"), and the line when it takes a round. */
+const teamName = (team: number) =>
+  team === 1 ? t("hub.room.team.red") : t("hub.room.team.blue");
+const teamTakesRound = (team: number) =>
+  team === 1 ? t("match.round.red") : t("match.round.blue");
 const isTeams = () => state?.mode === "teams";
 /** Free-for-all: three or four fighters, everyone for themselves. */
 const isFfa = () => state?.mode === "ffa";
@@ -2327,7 +2326,7 @@ let roomMode: RoomMode = (() => {
 /** Lobby panel: a duel list, or Blue/Red columns for 2v2. */
 /** A side's name for a watcher: Blue/Red in 2v2, else its fighter's name. */
 function sideName(team: number) {
-  if (isTeams()) return (TEAM_LABELS[team] ?? "").toUpperCase();
+  if (isTeams()) return team === 1 ? HUD.red : team === 0 ? HUD.blue : "";
   return (
     state?.players.find((p) => teamOf(p) === team)?.name ?? ""
   ).toUpperCase();
@@ -2342,31 +2341,45 @@ function watchRace(label: string, totals: number[], target: number) {
 }
 /** Orb Rush HUD line: gems you carry, your side's bank and the best rival's. */
 function rushLabel(me: Fighter) {
-  if (!myId) return watchRace("RUSH", state?.banked ?? [], RUSH.target);
+  if (!myId) return watchRace(HUD.rush, state?.banked ?? [], RUSH.target);
   const banked = state?.banked ?? [];
   const mine = banked[teamOf(me)] ?? 0;
   const rival = Math.max(0, ...banked.filter((_, t) => t !== teamOf(me)));
-  return `RUSH · CARRYING ${me.gems ?? 0} · BANKED ${mine} · RIVAL ${rival} / ${RUSH.target}`;
+  return t("match.hud.rushLine", {
+    gems: me.gems ?? 0,
+    mine,
+    rival,
+    target: RUSH.target,
+  });
 }
 /** Crown Hill HUD line: your hold time against the best rival's. */
 function crownLabel(me: Fighter) {
   if (!myId)
     return watchRace(
-      "CROWN",
+      HUD.crown,
       state?.crown ?? [],
       state?.arcade?.hill?.target ?? CROWN.holdSeconds,
     );
   const crown = state?.crown ?? [];
   const mine = crown[teamOf(me)] ?? 0;
   const rival = Math.max(0, ...crown.filter((_, t) => t !== teamOf(me)));
-  return `CROWN · YOU ${Math.floor(mine)}s · RIVAL ${Math.floor(rival)}s / ${state?.arcade?.hill?.target ?? CROWN.holdSeconds}s`;
+  return t("match.hud.crownLine", {
+    mine: Math.floor(mine),
+    rival: Math.floor(rival),
+    target: state?.arcade?.hill?.target ?? CROWN.holdSeconds,
+  });
 }
 /** What a watcher sees over the arena: no buttons but "Stop watching". */
 function renderWatchOverlay(overlay: HTMLElement) {
   const banner = $("spectate");
   setHudHidden(banner, state!.phase !== "playing");
   // Phones have no Esc: the gear (top right) holds "Stop watching".
-  const text = `Watching room ${state!.code} · ${touch.enabled ? "⚙ to stop" : "Esc to stop"}`;
+  const text = t(
+    touch.enabled ? "match.watch.bannerTouch" : "match.watch.bannerKeys",
+    {
+      code: state!.code,
+    },
+  );
   if (banner.textContent !== text) banner.textContent = text;
   if (state!.phase === "playing") {
     setOverlayMarkup(overlay, "");
@@ -2384,21 +2397,21 @@ function renderWatchOverlay(overlay: HTMLElement) {
     // A raid: the raiders against the boss, its own words between fights.
     const raiders = state!.players.filter((p) => isRaider(p) && !p.out);
     if (state!.phase === "briefing") {
-      heading = `The raiders are getting ready`;
-      details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} against ${escape(raidBossName(raid))}</p>`;
+      heading = t("match.watch.raidReady");
+      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossName(raid)) })}</p>`;
     } else if (state!.phase === "intermission") {
-      heading = "The raiders are choosing rites";
-      details = `<p class="rite-timer">Next phase in ${LIVE_SECONDS}</p>`;
+      heading = t("match.watch.raidRites");
+      details = `<p class="rite-timer">${t("match.watch.nextPhase", { seconds: LIVE_SECONDS })}</p>`;
     } else if (state!.phase === "finished") {
       heading =
         raid.result === "victory"
-          ? `${escape(raidBossName(raid))} defeated!`
-          : `${escape(raidBossName(raid))} still stands`;
-      details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${raid.revives} revives</p>`;
-      actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", "Stop watching")}</button></div>`;
+          ? t("match.watch.raidWon", { boss: escape(raidBossName(raid)) })
+          : t("match.watch.raidLost", { boss: escape(raidBossName(raid)) });
+      details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${t("match.watch.revives", { n: raid.revives })}</p>`;
+      actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
     }
   } else if (state!.phase === "briefing") {
-    heading = "The players are getting ready";
+    heading = t("match.watch.playersReady");
     details = `<div class="briefing-versus${isFfa() ? " ffa" : ""}">${state!.players
       .map(
         (p, i) =>
@@ -2406,37 +2419,39 @@ function renderWatchOverlay(overlay: HTMLElement) {
       )
       .join(
         '<span class="vs-mark">VS</span>',
-      )}</div><p class="arena-brief"><b>Arena · ${escape(ARENAS[state!.arena ?? "classic"].name)}</b>${escape(ARENAS[state!.arena ?? "classic"].tip)}</p>${partyRulesNote()}`;
+      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(ARENAS[state!.arena ?? "classic"].name) })}</b>${escape(ARENAS[state!.arena ?? "classic"].tip)}</p>${partyRulesNote()}`;
   }
   if (state!.phase === "countdown") {
     heading = LIVE_COUNTDOWN;
-    details = "Here we go.";
+    details = t("match.watch.go");
   }
   if (state!.phase === "intermission" && !raid) {
     heading = isTeams()
       ? state!.roundWinnerTeam === null || state!.roundWinnerTeam === undefined
-        ? "Round drawn"
-        : `${TEAM_LABELS[state!.roundWinnerTeam] ?? ""} team takes the round`
+        ? t("match.round.drawn")
+        : teamTakesRound(state!.roundWinnerTeam)
       : state!.roundWinner
-        ? `${name(state!.roundWinner)} takes the round`
-        : "Round drawn";
-    details = `<p class="rite-timer">Next round in ${LIVE_SECONDS}</p>`;
+        ? t("match.round.won", { name: name(state!.roundWinner) })
+        : t("match.round.drawn");
+    details = `<p class="rite-timer">${t("match.nextRound", { seconds: LIVE_SECONDS })}</p>`;
   }
   if (state!.phase === "paused") {
-    heading = "A player disconnected";
-    details = `Waiting for them · ${LIVE_SECONDS}`;
+    heading = t("match.paused.player");
+    details = t("match.paused.waiting", { seconds: LIVE_SECONDS });
   }
   if (state!.phase === "finished" && !raid) {
     heading = isTeams()
-      ? `${TEAM_LABELS[state!.winnerTeam ?? 0] ?? ""} team wins`
-      : `${name(state!.winner)} wins`;
+      ? (state!.winnerTeam ?? 0) === 1
+        ? t("match.win.red")
+        : t("match.win.blue")
+      : t("match.win.player", { name: name(state!.winner) });
     details =
       (isFfa() ? standingsMarkup(state!, "") : "") + recapMarkup(state!, "");
-    actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", "Stop watching")}</button></div>`;
+    actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
   }
   setOverlayMarkup(
     overlay,
-    `<div class="overlay-card${actions ? " action-overlay" : state!.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">Watching · ${escape(state!.code)}</span><h2>${heading}</h2><div${actions ? ' class="panel-scroll" tabindex="0" role="region" aria-label="Match results"' : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`,
+    `<div class="overlay-card${actions ? " action-overlay" : state!.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${t("match.watch.eyebrow", { code: escape(state!.code) })}</span><h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.results.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`,
     actions
       ? `${state!.code}:${state!.matchId ?? ""}:${state!.phase}`
       : undefined,
@@ -2468,17 +2483,19 @@ function teamUpNote(me: Fighter) {
       : partner.character;
   if (!theirs) return "";
   const gift = giftFrom(theirs);
-  return `<p class="teamup-note"><b>Team-up</b> ${me.id === myId ? "You get" : `${escape(me.name)} gets`} <i title="${escape(gift.text)}">${escape(gift.name)}</i> from ${escape(CHARACTERS[theirs].name)}</p>`;
+  const giftMark = `<i title="${escape(gift.text)}">${escape(gift.name)}</i>`;
+  const from = escape(CHARACTERS[theirs].name);
+  return `<p class="teamup-note"><b>${t("match.teamup")}</b> ${me.id === myId ? t("match.teamup.you", { gift: giftMark, fighter: from }) : t("match.teamup.other", { name: escape(me.name), gift: giftMark, fighter: from })}</p>`;
 }
 /** Join a friend's room from the friends list. */
 async function joinByCode(code: string) {
   if (!accountsUI.ensurePlayer()) return false;
   if (myId) {
-    toast("Leave your current room first.", "warn");
+    toast(t("hub.toast.leaveRoomFirst"), "warn");
     return false;
   }
   if (!connected) {
-    toast("Waiting for the server connection.", "warn");
+    toast(t("hub.toast.waitServer"), "warn");
     return false;
   }
   if (watching) await stopWatching();
@@ -2515,7 +2532,7 @@ const roomInvites = new RoomInvites({
   // Your leader's ready check: Ready or Not ready.
   answerReady: async (ready) => {
     const reply = await request("party-ready", { ready });
-    if (!reply.ok) toast(reply.error ?? "The ready check is over.", "warn");
+    if (!reply.ok) toast(reply.error ?? t("hub.party.checkOver"), "warn");
     return reply.ok;
   },
   // A friend asked to join your party: Accept brings them onto your stage.
@@ -2526,7 +2543,7 @@ const roomInvites = new RoomInvites({
       character: selected,
     });
     if (accept && !reply.ok)
-      toast(reply.error ?? "That request has expired.", "error");
+      toast(reply.error ?? t("hub.party.askExpired"), "error");
     return reply.ok;
   },
 });
@@ -2615,7 +2632,7 @@ async function followPartyRoom(
   partyRoomFollowed = room.code;
   partyFollowing = true;
   try {
-    toast("Following your party leader into their room…");
+    toast(t("hub.party.following"));
     if (myId) await leave(false);
     if (myId) return;
     if (await joinByCode(room.code)) partyRoomLeft = "";
@@ -2630,23 +2647,25 @@ let partyLookSeen: string | undefined;
 const partyLeader = () => !!party && party.leader === accountsUI?.account?.id;
 /** The leader removes a member (Kick on their seat). */
 async function kickFromParty(playerId: string) {
-  const name = party?.members.find((m) => m.id === playerId)?.name ?? "They";
+  const name =
+    party?.members.find((m) => m.id === playerId)?.name ?? t("hub.party.they");
   const reply = await request("party-kick", { playerId });
   toast(
     reply.ok
-      ? `${name} was removed from the party.`
-      : (reply.error ?? "Couldn't remove them."),
+      ? t("hub.party.kicked", { name })
+      : (reply.error ?? t("hub.party.kickFailed")),
     reply.ok ? "ok" : "error",
   );
 }
 /** The leader hands the lead to a member (Lead on their seat). */
 async function promoteInParty(playerId: string) {
-  const name = party?.members.find((m) => m.id === playerId)?.name ?? "They";
+  const name =
+    party?.members.find((m) => m.id === playerId)?.name ?? t("hub.party.they");
   const reply = await request("party-promote", { playerId });
   toast(
     reply.ok
-      ? `${name} leads the party now.`
-      : (reply.error ?? "Couldn't hand over the lead."),
+      ? t("hub.party.promoted", { name })
+      : (reply.error ?? t("hub.party.promoteFailed")),
     reply.ok ? "ok" : "error",
   );
 }
@@ -2656,8 +2675,8 @@ async function promoteInParty(playerId: string) {
  */
 async function askToJoinParty(playerId: string) {
   if (!accountsUI.ensurePlayer())
-    return { ok: false, error: "Log in to join a party." };
-  if (myId) return { ok: false, error: "Leave your room first." };
+    return { ok: false, error: t("hub.party.logIn") };
+  if (myId) return { ok: false, error: t("hub.party.leaveRoom") };
   const reply = await request("party-ask", { playerId, character: selected });
   if (reply.ok) partyCharacterSent = selected;
   // An open party: you're in it already (the party state follows).
@@ -2667,12 +2686,12 @@ async function askToJoinParty(playerId: string) {
 async function acceptParty(code: string) {
   if (!accountsUI.ensurePlayer()) return false;
   if (myId) {
-    toast("Leave your current room first.", "warn");
+    toast(t("hub.toast.leaveRoomFirst"), "warn");
     return false;
   }
   const reply = await request("party-accept", { code, character: selected });
   if (!reply.ok) {
-    toast(reply.error ?? "That party is no longer open.", "error");
+    toast(reply.error ?? t("hub.party.closed"), "error");
     return false;
   }
   partyCharacterSent = selected;
@@ -2682,10 +2701,10 @@ async function acceptParty(code: string) {
 /** What a friend's button says in Invite a friend: one per state. */
 function partyInviteButton(id: string) {
   if (party?.members.some((m) => m.id === id))
-    return { label: iconLabel("check", "In party"), off: true };
+    return { label: iconLabel("check", t("hub.party.inParty")), off: true };
   if (invitedFriends().has(id))
-    return { label: iconLabel("check", "Invited"), off: true };
-  return { label: iconLabel("add-friend", "Invite"), off: false };
+    return { label: iconLabel("check", t("hub.party.invited")), off: true };
+  return { label: iconLabel("add-friend", t("hub.seat.invite")), off: false };
 }
 /** Keep an open Invite a friend in step with the party and its invites. */
 function syncPartyInviteDialog() {
@@ -2736,24 +2755,26 @@ function wirePartySheet() {
   const sheet = document.getElementById("party-sheet");
   if (!sheet) return;
   sheet.onclick = async (event) => {
-    const t = (event.target as Element).closest<HTMLButtonElement>("button");
-    if (!t || t.disabled) return;
-    const privacy = t.dataset.uiPartyPrivacy;
+    const pressed = (event.target as Element).closest<HTMLButtonElement>(
+      "button",
+    );
+    if (!pressed || pressed.disabled) return;
+    const privacy = pressed.dataset.uiPartyPrivacy;
     if (privacy) {
       if (privacy === (party?.privacy ?? "ask")) return;
       const reply = await request("party-privacy", { privacy });
       if (!reply.ok)
-        toast(reply.error ?? "Couldn't change who can join.", "error");
+        toast(reply.error ?? t("hub.party.privacyFailed"), "error");
       return;
     }
-    const act = t.dataset.partySheet;
+    const act = pressed.dataset.partySheet;
     if (act === "invite") void showPartyInvite();
     else if (act === "ready-check") {
-      t.disabled = true;
+      pressed.disabled = true;
       const reply = await request("party-ready-check");
       if (!reply.ok) {
-        toast(reply.error ?? "Couldn't start a ready check.", "error");
-        t.disabled = false;
+        toast(reply.error ?? t("hub.party.checkFailed"), "error");
+        pressed.disabled = false;
       }
     }
   };
@@ -2775,7 +2796,7 @@ function syncReadyCheck() {
   const leader = party.members.find((m) => m.id === party!.leader);
   if (!check.done && !(me in check.answers))
     roomInvites.receiveReady({
-      name: leader?.name ?? "Your leader",
+      name: leader?.name ?? t("hub.party.yourLeader"),
       expiresAt: check.until + (Date.now() - serverNow()),
     });
   else roomInvites.withdrawReady();
@@ -2785,8 +2806,10 @@ function syncReadyCheck() {
   const notReady = party.members.filter((m) => check.answers[m.id] !== true);
   toast(
     notReady.length
-      ? `Not ready: ${notReady.map((m) => m.name).join(", ")}.`
-      : "Everyone's ready. Press PLAY!",
+      ? t("hub.party.notReady", {
+          names: notReady.map((m) => m.name).join(", "),
+        })
+      : t("hub.party.allReady"),
     notReady.length ? "warn" : "ok",
   );
 }
@@ -2799,7 +2822,7 @@ async function showPartyInvite() {
       ? party.members.find((m) => m.id === party!.leader)?.name
       : undefined;
   dialog(
-    `<div class="party-invite" data-dialog-size="s"><span class="eyebrow">Party</span><h2>Invite a friend</h2><p class="muted">${lead ? `Friends join ${escape(lead)}'s party on the Lobby stage and follow your leader into each room.` : "Friends join you on the Lobby stage. When you press PLAY, they follow you into the room, and you stay a party after the match."}</p><div id="party-invite-list"><p class="muted">Loading your friends…</p></div></div>`,
+    `<div class="party-invite" data-dialog-size="s"><span class="eyebrow">${t("hub.party.kicker")}</span><h2>${t("hub.party.invite.title")}</h2><p class="muted">${lead ? t("hub.party.invite.member", { name: escape(lead) }) : t("hub.party.invite.leader")}</p><div id="party-invite-list"><p class="muted">${t("hub.party.invite.loading")}</p></div></div>`,
   );
   try {
     const list = await accountsUI.nearbyFriends();
@@ -2821,7 +2844,7 @@ async function showPartyInvite() {
             });
           })
           .join("")}</ul>`
-      : `<p class="muted">None of your friends are online right now.</p><p><button type="button" class="secondary" id="party-open-friends">${iconLabel("friends", "Open Friends")}</button></p>`;
+      : `<p class="muted">${t("hub.party.invite.none")}</p><p><button type="button" class="secondary" id="party-open-friends">${iconLabel("friends", t("hub.party.invite.openFriends"))}</button></p>`;
     document
       .getElementById("party-open-friends")
       ?.addEventListener("click", () => void accountsUI.showFriends());
@@ -2839,10 +2862,10 @@ async function showPartyInvite() {
           if (reply.ok) partyCharacterSent = selected;
           if (inviteStands(reply)) noteInviteSent(id, false);
           if (!reply.ok)
-            toast(reply.error ?? "Couldn't send this invitation.", "error");
+            toast(reply.error ?? t("hub.toast.inviteFailed"), "error");
           if (inviteStands(reply) && !invitedFriends().has(id)) {
             // The party's own list arrives a moment later.
-            button.innerHTML = iconLabel("check", "Invited");
+            button.innerHTML = iconLabel("check", t("hub.party.invited"));
             button.disabled = true;
           } else syncPartyInviteDialog();
         }),
@@ -2850,7 +2873,7 @@ async function showPartyInvite() {
   } catch {
     const box = document.getElementById("party-invite-list");
     if (box)
-      box.innerHTML = `<p class="muted">Couldn't load your friends. Try again.</p>`;
+      box.innerHTML = `<p class="muted">${t("hub.party.invite.failed")}</p>`;
   }
 }
 /** Keep the party in step: your fighter, and your room when you lead. */
@@ -2891,14 +2914,12 @@ async function watchRoom(raw: string) {
   const code = raw.trim().toUpperCase();
   const reply = await request("watch", { code });
   if (!reply.ok) {
-    toast(reply.error ?? "Couldn't watch that room.", "error");
+    toast(reply.error ?? t("hub.watch.failed"), "error");
     return;
   }
   watching = code;
   screen = "";
-  toast(
-    `Watching room ${code}. You can't be hit, and nobody sees your screen.`,
-  );
+  toast(t("hub.watch.started", { code }));
 }
 async function stopWatching(notice?: string) {
   if (watching) await request("unwatch");
@@ -2920,7 +2941,7 @@ function cooldownScale() {
 function partyRulesNote() {
   const on = state?.mutators ?? [];
   return on.length
-    ? `<p class="party-note"><b>Event rules:</b> ${on.map((m) => escape(MUTATORS[m].name)).join(" · ")}</p>`
+    ? `<p class="party-note"><b>${t("match.eventRules")}</b> ${on.map((m) => escape(MUTATORS[m].name)).join(" · ")}</p>`
     : "";
 }
 type BotLevel = AiLevel;
@@ -2941,8 +2962,8 @@ let botLevel: BotLevel = (() => {
 })();
 async function startAdventure(mode: string) {
   if (!accountsUI.ensurePlayer()) return;
-  if (myId) return toast("Leave your current room first.", "warn");
-  if (!connected) return toast("Waiting for the server connection.", "warn");
+  if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
+  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
   if (watching) await stopWatching();
   audio.unlock();
   $<HTMLDialogElement>("dialog").close();
@@ -3017,7 +3038,7 @@ function quickAction(action: QuickAction) {
   if (action === "support")
     return void window.open(SUPPORT_URL, "_blank", "noopener");
   dialog(
-    `<div class="repair-screen"><h2>Repair the game?</h2><p>If pictures look wrong, an update didn't finish or a screen is stuck, this downloads the game's files again and restarts it.</p><p>Your account, progress and settings stay as they are.</p><div class="dialog-actions"><button type="button" class="primary" id="repair-go">${iconLabel("again", "Repair and restart")}</button></div></div>`,
+    `<div class="repair-screen"><h2>${t("hub.repair.title")}</h2><p>${t("hub.repair.text")}</p><p>${t("hub.repair.keep")}</p><div class="dialog-actions"><button type="button" class="primary" id="repair-go">${iconLabel("again", t("hub.repair.go"))}</button></div></div>`,
   );
   $("repair-go").onclick = () => {
     $("repair-go").setAttribute("disabled", "");
@@ -3128,7 +3149,7 @@ function renderGate() {
 }
 
 const WORLD_NAMES: Record<World, string> = {
-  plaza: "Plaza",
+  plaza: t("hub.world.plaza"),
 };
 // Light or full menus from the first screen on (ui/ui-effects.ts).
 syncUiEffects();
@@ -3198,8 +3219,8 @@ function renderWorldWait() {
   // A browser won't fetch a failed import again, so trying again is a
   // reload; the hub reopens on this tab (and gets a newer release, if any).
   card.innerHTML = failed
-    ? `<p>Couldn't load the ${name}. Check your connection, then reload.</p><button type="button" class="primary" id="hub-world-retry">Reload</button>`
-    : `<p><span class="hub-world-spinner" aria-hidden="true"></span>Loading the ${name}…</p>`;
+    ? `<p>${t("hub.world.failed", { name })}</p><button type="button" class="primary" id="hub-world-retry">${t("hub.world.reload")}</button>`
+    : `<p><span class="hub-world-spinner" aria-hidden="true"></span>${t("hub.world.loading", { name })}</p>`;
   card
     .querySelector("#hub-world-retry")
     ?.addEventListener("click", () => location.reload());
@@ -3380,7 +3401,7 @@ function syncPlaza(want: boolean, hub = want) {
     },
     skinName: (id) => CHAMPION_SKIN_BY_ID[id]?.name ?? null,
     fighterName: (id) => CHARACTERS[id as CharacterId]?.name ?? "Fighter",
-    playerName: () => accountsUI.account?.displayName ?? "You",
+    playerName: () => accountsUI.account?.displayName ?? t("hub.seat.you"),
     loadProgress: async () =>
       (await accountsUI.api("/api/plaza")) as PlazaProgress,
     isBlocked: (accountId) => accountsUI.isBlocked(accountId),
@@ -3410,11 +3431,11 @@ function syncPlaza(want: boolean, hub = want) {
       if (action === "block") {
         try {
           const done = await accountsUI.block(playerId, name);
-          if (done) toast(`${name} is blocked.`, "ok");
+          if (done) toast(t("hub.toast.blocked", { name }), "ok");
           return done;
         } catch (error) {
           toast(
-            error instanceof Error ? error.message : "Couldn't block them.",
+            error instanceof Error ? error.message : t("hub.toast.blockFailed"),
             "error",
           );
           return false;
@@ -3428,8 +3449,8 @@ function syncPlaza(want: boolean, hub = want) {
       if (inviteStands(reply)) noteInviteSent(playerId, false);
       toast(
         reply.ok
-          ? "Party invitation sent."
-          : (reply.error ?? "Couldn't send this invitation."),
+          ? t("hub.party.inviteSent")
+          : (reply.error ?? t("hub.toast.inviteFailed")),
         reply.ok ? "ok" : "error",
       );
     },
@@ -3520,7 +3541,7 @@ function lobbyView() {
     (m) => m.id !== me && m.id !== lead?.id,
   );
   const mine = {
-    name: accountsUI.account?.displayName ?? "You",
+    name: accountsUI.account?.displayName ?? t("hub.seat.you"),
     character: selected,
     leader: false,
     skin: accountsUI.economy?.looks?.[selected] ?? null,
@@ -3677,7 +3698,7 @@ function showGift(claimNow = false) {
   if (!account || giftDialog?.open) return;
   if (gift?.account !== account) {
     loadGift();
-    return toast("Your daily gift is loading. Try again in a moment.");
+    return toast(t("hub.gift.loading"));
   }
   giftDialog = openGiftDialog({
     state: gift.state,
@@ -3703,9 +3724,7 @@ function showGift(claimNow = false) {
         giftLoading = "";
         gift = undefined;
         loadGift();
-        return error instanceof Error
-          ? error.message
-          : "Couldn't take the gift. Try again.";
+        return error instanceof Error ? error.message : t("hub.gift.failed");
       }
     },
     onClose: (after) => {
@@ -3757,8 +3776,8 @@ function giftNote() {
   if (!account || gift?.account !== account) return undefined;
   const s = gift.state;
   return s.claimed
-    ? `Tomorrow's gift: ${giftLabel(tomorrowGift(s))}`
-    : `Today's gift is waiting in the Lobby: ${giftLabel(giftOn(s.day, s))}`;
+    ? t("hub.gift.tomorrow", { gift: giftLabel(tomorrowGift(s)) })
+    : t("hub.gift.waiting", { gift: giftLabel(giftOn(s.day, s)) });
 }
 /** The Lobby's Spire card, and the Raids dot while it's new (spire-nudge.ts). */
 function lobbySpire() {
@@ -3943,7 +3962,7 @@ async function quickMatch() {
       if (room.ok) {
         socket.off("quick-found");
         identity(room);
-      } else if (!paired) toast(room.error ?? "Try again.", "error");
+      } else if (!paired) toast(room.error ?? t("hub.toast.tryAgain"), "error");
     },
   });
 }
@@ -3998,7 +4017,7 @@ async function fillMatch(mode: FillMode) {
         quickSearch.close();
         quickSearch = undefined;
         void request("quick-leave", {}, true);
-        toast(filled.error ?? "Try again.", "error");
+        toast(filled.error ?? t("hub.toast.tryAgain"), "error");
       }
     },
   });
@@ -4007,24 +4026,17 @@ async function fillMatch(mode: FillMode) {
 async function lobbyPlay(chosen: LobbyMode) {
   audio.unlock();
   if (!accountsUI.ensurePlayer()) return;
-  if (!connected) return toast("Waiting for the server connection.", "warn");
+  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
   const size = party?.members.length ?? 0;
   const mode = partyLobbyMode(chosen, size);
   if (size > 1) {
     if (!partyLeader() && party?.room)
       return void followPartyRoom(undefined, true);
-    if (!partyLeader())
-      return toast(
-        "Your party leader starts the game. Leave the party to play on your own.",
-      );
+    if (!partyLeader()) return toast(t("hub.play.leaderStarts"));
     if (mode.startsWith("bot-") || mode === "practice" || mode === "quick")
-      return toast(
-        "With a party, choose a room: 1v1, 2v2, Free-for-all or Boss Raid.",
-      );
+      return toast(t("hub.play.partyRoom"));
     if ((mode === "duel" && size > 2) || (mode === "teams" && size > 4))
-      return toast(
-        `Your party has ${size} players: choose 2v2 Teams, Free-for-all or Boss Raid.`,
-      );
+      return toast(t("hub.play.partyBig", { n: size }));
   }
   if (mode === "raid") {
     if (tellLocked("raids")) return;
@@ -4063,8 +4075,8 @@ async function startRaid(
   options: { solo?: boolean; returnTab?: RaidTab },
 ) {
   if (!accountsUI.ensurePlayer()) return;
-  if (myId) return toast("Leave your current room first.", "warn");
-  if (!connected) return toast("Waiting for the server connection.", "warn");
+  if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
+  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
   if (watching) await stopWatching();
   audio.unlock();
   $<HTMLDialogElement>("dialog").close();
@@ -4120,8 +4132,8 @@ async function startSpire(options: {
 }) {
   const zone = SPIRE_ZONES[options.zone ?? 1] ? (options.zone ?? 1) : 1;
   if (!accountsUI.ensurePlayer()) return;
-  if (myId) return toast("Leave your current room first.", "warn");
-  if (!connected) return toast("Waiting for the server connection.", "warn");
+  if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
+  if (!connected) return toast(t("hub.toast.waitServer"), "warn");
   if (watching) await stopWatching();
   audio.unlock();
   $<HTMLDialogElement>("dialog").close();
@@ -4256,7 +4268,7 @@ function renderMenu(revealSelection = false) {
   // room types, bot levels and the practice room are the mode menu's; their
   // buttons stay here, hidden, because PLAY starts a match through them
   // (lobbyPlay) and they keep one code path for every way in.
-  const panelMarkup = `<label for="name">Your display name</label><input id="name" maxlength="20" placeholder="Enter your name" value="${escape(accountsUI?.account?.displayName ?? localStorage.getItem("arena-name") ?? "")}" autocomplete="nickname"><div class="home-play-options"><section><label for="code">Room code</label><div class="join-row"><input id="code" maxlength="6" placeholder="ABC123" aria-label="Room code"><button id="join" class="secondary btn-secondary">${iconLabel("enter", "Join")}</button></div><button id="watch" class="quiet full">${iconLabel("watch", "Watch this room instead")}</button></section></div><div class="play-engine" hidden>${startRoomSection(roomMode)}<div class="bot-picker" role="radiogroup" aria-label="Bot difficulty">${BOT_LEVELS.map(([id, label, hint]) => `<button type="button" role="radio" class="bot-level${botLevel === id ? " active" : ""}" data-bot="${id}" aria-checked="${botLevel === id}"><b>${label}</b><small>${hint}</small></button>`).join("")}</div><button class="secondary btn-secondary full" id="bot-match">${iconLabel("bot", "Battle an AI bot")}</button>${accountsUI?.account ? '<button class="quiet full" id="practice">' + iconLabel("target", "Solo test mode") + "</button>" : ""}</div>`;
+  const panelMarkup = `<label for="name">${t("hub.drawer.name")}</label><input id="name" maxlength="20" placeholder="${t("hub.drawer.namePlaceholder")}" value="${escape(accountsUI?.account?.displayName ?? localStorage.getItem("arena-name") ?? "")}" autocomplete="nickname"><div class="home-play-options"><section><label for="code">${t("hub.drawer.code")}</label><div class="join-row"><input id="code" maxlength="6" placeholder="ABC123" aria-label="${t("hub.drawer.code")}"><button id="join" class="secondary btn-secondary">${iconLabel("enter", t("hub.drawer.join"))}</button></div><button id="watch" class="quiet full">${iconLabel("watch", t("hub.drawer.watch"))}</button></section></div><div class="play-engine" hidden>${startRoomSection(roomMode)}<div class="bot-picker" role="radiogroup" aria-label="${t("hub.drawer.botLevel")}">${BOT_LEVELS.map(([id, label, hint]) => `<button type="button" role="radio" class="bot-level${botLevel === id ? " active" : ""}" data-bot="${id}" aria-checked="${botLevel === id}"><b>${label}</b><small>${hint}</small></button>`).join("")}</div><button class="secondary btn-secondary full" id="bot-match">${iconLabel("bot", t("hub.drawer.bot"))}</button>${accountsUI?.account ? '<button class="quiet full" id="practice">' + iconLabel("target", t("hub.drawer.practice")) + "</button>" : ""}</div>`;
   updateMenuShell(
     $("menu"),
     panelMarkup,
@@ -4273,8 +4285,7 @@ function renderMenu(revealSelection = false) {
   {
     const play = async (event: "create" | "join") => {
       if (!accountsUI.ensurePlayer()) return;
-      if (!connected)
-        return toast("Waiting for the server connection.", "warn");
+      if (!connected) return toast(t("hub.toast.waitServer"), "warn");
       audio.unlock();
       const name = $<HTMLInputElement>("name").value.trim();
       localStorage.setItem("arena-name", name);
@@ -4312,7 +4323,7 @@ function renderMenu(revealSelection = false) {
         void play("join");
       } else if (!inviteHinted && accountsUI && !accountsUI.account) {
         inviteHinted = true;
-        toast(`Log in to join room ${invite}. You'll go straight in.`);
+        toast(t("hub.drawer.inviteLogIn", { code: invite }));
       }
     }
     document.querySelectorAll<HTMLButtonElement>("[data-bot]").forEach(
@@ -4355,8 +4366,7 @@ function renderMenu(revealSelection = false) {
     );
     $("bot-match").onclick = async () => {
       if (!accountsUI.ensurePlayer()) return;
-      if (!connected)
-        return toast("Waiting for the server connection.", "warn");
+      if (!connected) return toast(t("hub.toast.waitServer"), "warn");
       audio.unlock();
       const button = $<HTMLButtonElement>("bot-match");
       button.disabled = true;
@@ -4373,8 +4383,7 @@ function renderMenu(revealSelection = false) {
     if ($("practice"))
       $("practice").onclick = async () => {
         if (!accountsUI.ensurePlayer()) return;
-        if (!connected)
-          return toast("Waiting for the server connection.", "warn");
+        if (!connected) return toast(t("hub.toast.waitServer"), "warn");
         const button = $<HTMLButtonElement>("practice");
         button.disabled = true;
         const name = $<HTMLInputElement>("name").value.trim() || "Trainer";
@@ -4430,7 +4439,7 @@ async function leave(returnToHub = true) {
     if (socket.id === leavingConnection && myId === leavingPlayer)
       inputSessionReady = inputBeforeLeave;
     scene?.syncInputClock();
-    toast("Could not leave the room yet. Reconnect and try again.", "error");
+    toast(t("hub.toast.leaveFailed"), "error");
     return;
   }
   // You stepped out of your party's room: you stay in the party, and the
@@ -4478,7 +4487,7 @@ function renderPvpSpectator() {
   const candidates = pvpSpectator.candidates(state, myId);
   const alive = state.players.filter((p) => p.hp > 0 && !p.out).length;
   const off = candidates.length < 2 ? " disabled" : "";
-  const markup = `<button type="button" data-spectate-step="-1" aria-label="Watch previous survivor"${off}>${spectateArrow(true)}</button><span class="spectator-copy"><small>Knocked out · ${alive} still fighting</small><b>Watching ${escape(target.name)}</b></span><button type="button" data-spectate-step="1" aria-label="Watch next survivor"${off}>${spectateArrow(false)}</button>`;
+  const markup = `<button type="button" data-spectate-step="-1" aria-label="${t("match.spectate.previous")}"${off}>${spectateArrow(true)}</button><span class="spectator-copy"><small>${t("match.spectate.out", { n: alive })}</small><b>${t("match.spectate.watching", { name: escape(target.name) })}</b></span><button type="button" data-spectate-step="1" aria-label="${t("match.spectate.next")}"${off}>${spectateArrow(false)}</button>`;
   if (spectateShown === markup && banner.querySelector(".spectator-copy"))
     return;
   spectateShown = markup;
@@ -4608,6 +4617,35 @@ function syncHubInBattle() {
   battleHubSeen = key;
   syncHub();
 }
+/**
+ * The battle HUD's words, read once: the HUD is written with every
+ * snapshot, and a language change loads the game again.
+ */
+const HUD = {
+  ready: t("match.hud.ready"),
+  exArmed: t("match.hud.exArmed"),
+  practice: t("match.hud.practice"),
+  overtime: t("match.hud.overtime"),
+  ring: t("match.hud.ring"),
+  raid: t("match.hud.raid"),
+  practiceKind: t("match.hud.practiceKind"),
+  boss: t("match.hud.boss"),
+  online: t("match.hud.online"),
+  dash: t("match.keys.dash"),
+  jump: t("match.keys.jump"),
+  blue: t("match.hud.blue"),
+  red: t("match.hud.red"),
+  rush: t("match.hud.rush"),
+  crown: t("match.hud.crown"),
+  exTitle: t("match.hud.exTitle", {
+    cost: EX.cost,
+    damage: Math.round((EX.damage - 1) * 100),
+    radius: Math.round((EX.radius - 1) * 100),
+  }),
+};
+/** The badge's phase word ("COUNTDOWN"...), by phase. */
+const hudPhase = (phase: string) =>
+  translated(`match.phase.${phase}`, phase.toUpperCase());
 function renderBattle() {
   document.body.classList.remove("home-active", "lobby-active", "gate-active");
   if (!state?.practice) document.body.classList.remove("practice-active");
@@ -4730,7 +4768,7 @@ function renderBattle() {
     battleHudSize.observe($("game").parentElement!);
     const c = CHARACTERS[me.character];
     $("abilities").innerHTML =
-      `<div class="basic-hint" title="${c.basic.name}: ${c.basic.description} No cooldown · ${Math.round(basicInterval(c, false, state?.mode, state?.players.length) * 1000)} ms between attacks."><kbd data-action="basic">${keyText("basic")}</kbd><span>${abilityIcon(c.basic.name)}<small>${c.basic.name.toUpperCase()}</small></span></div>${c.skills.map((a, i) => `<div class="ability" id="ability-${i}" style="--element:#${c.color.toString(16)}"><kbd data-action="${SKILL_ACTIONS[i]}">${keyText(SKILL_ACTIONS[i])}</kbd><span>${abilityIcon(a.name)}<small id="cooldown-${i}">READY</small></span><i class="cooldown-fill" id="fill-${i}"></i><i class="skill-cooldown-ring" aria-hidden="true"></i></div>`).join("")}<div class="movement-ability"><kbd data-action="dash">${keyText("dash")}</kbd><span>Dash<small id="dash-cd"></small></span></div><div class="movement-ability"><kbd data-action="jump">${keyText("jump")}</kbd><span>Jump<small id="jump-cd"></small></span></div>`;
+      `<div class="basic-hint" title="${c.basic.name}: ${c.basic.description} ${t("match.hud.basicTitle", { ms: Math.round(basicInterval(c, false, state?.mode, state?.players.length) * 1000) })}"><kbd data-action="basic">${keyText("basic")}</kbd><span>${abilityIcon(c.basic.name)}<small>${c.basic.name.toUpperCase()}</small></span></div>${c.skills.map((a, i) => `<div class="ability" id="ability-${i}" style="--element:#${c.color.toString(16)}"><kbd data-action="${SKILL_ACTIONS[i]}">${keyText(SKILL_ACTIONS[i])}</kbd><span>${abilityIcon(a.name)}<small id="cooldown-${i}">${HUD.ready}</small></span><i class="cooldown-fill" id="fill-${i}"></i><i class="skill-cooldown-ring" aria-hidden="true"></i></div>`).join("")}<div class="movement-ability"><kbd data-action="dash">${keyText("dash")}</kbd><span>${HUD.dash}<small id="dash-cd"></small></span></div><div class="movement-ability"><kbd data-action="jump">${keyText("jump")}</kbd><span>${HUD.jump}<small id="jump-cd"></small></span></div>`;
   }
   document.body.classList.toggle("pvp-badge", badge);
   $("hud").classList.toggle("hud-badge", badge);
@@ -4772,12 +4810,12 @@ function renderBattle() {
   setHudText(
     $("round-label"),
     state.practice
-      ? "FREE PRACTICE"
+      ? HUD.practice
       : `R${state.round} · BO${roundsNeeded(state.mutators, state.introRounds) * 2 - 1}`,
   );
   setHudText(
     $("network"),
-    `${state.raid?.spire ? "The Spire" : state.raid ? "Raid" : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? "Practice" : state.raid?.spire ? `Floor ${state.raid.spire.floor}` : state.raid ? "Boss fight" : "Online match"}`,
+    `${state.raid?.spire ? "The Spire" : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
   );
   const seconds = Math.ceil(state.remaining);
   setHudText(
@@ -4785,28 +4823,31 @@ function renderBattle() {
     state.practice
       ? "∞"
       : state.overtime
-        ? "OVERTIME"
+        ? HUD.overtime
         : `${Math.floor(seconds / 60)
             .toString()
             .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`,
   );
+  const liveText = t("match.hud.live", {
+    arena: ARENAS[state.arena ?? "classic"].name.toUpperCase(),
+  });
   const phaseText =
     state.phase === "playing"
       ? state.practice
         ? // No ring or rule to tell: the badge stays one line.
-          `LIVE · ${ARENAS[state.arena ?? "classic"].name.toUpperCase()}`
+          liveText
         : state.banked
           ? rushLabel(me)
           : state.crown
             ? crownLabel(me)
             : ringRadius(state.remaining, state.overtime) !== null
-              ? "RING CLOSING · STAY INSIDE"
-              : `LIVE · ${ARENAS[state.arena ?? "classic"].name.toUpperCase()}`
-      : state.phase.toUpperCase();
+              ? HUD.ring
+              : liveText
+      : hudPhase(state.phase);
   setHudText($("phase-label"), phaseText);
   // The badge says only what changes the fight (ring, overtime, a rule).
   const quietPhase =
-    badge && state.phase === "playing" && phaseText.startsWith("LIVE ·");
+    badge && state.phase === "playing" && phaseText === liveText;
   if ($("phase-label").hidden !== quietPhase)
     $("phase-label").hidden = quietPhase;
   // How urgent the clock is (themes/poster/severity.css): "ring" while the
@@ -4862,9 +4903,9 @@ function renderBattle() {
         setHudText(
           $(`cooldown-${i}`),
           ready
-            ? "READY"
+            ? HUD.ready
             : armed
-              ? "EX ARMED"
+              ? HUD.exArmed
               : exReady
                 ? `${charge}% · EX`
                 : `${charge}%`,
@@ -4883,7 +4924,7 @@ function renderBattle() {
           "title",
           ready
             ? `${a.name}: ${a.description}`
-            : `${a.name}: ${a.description} Press it before the meter is full to arm an EX skill (costs ${EX.cost}% of the meter): your next skill hits ${Math.round((EX.damage - 1) * 100)}% harder and ${Math.round((EX.radius - 1) * 100)}% wider.`,
+            : `${a.name}: ${a.description} ${HUD.exTitle}`,
         );
         return;
       }
@@ -4894,7 +4935,7 @@ function renderBattle() {
       const left = cooldownLeft(me, i, state!.time);
       setHudText(
         $(`cooldown-${i}`),
-        left > 0 ? `${left.toFixed(1)}s` : "READY",
+        left > 0 ? `${left.toFixed(1)}s` : HUD.ready,
       );
       setHudStyle(
         $(`fill-${i}`),
@@ -4912,13 +4953,13 @@ function renderBattle() {
       $("dash-cd"),
       me.dashAt > state.time
         ? `${(me.dashAt - state.time).toFixed(1)}s`
-        : "READY",
+        : HUD.ready,
     );
     setHudText(
       $("jump-cd"),
       me.jumpAt > state.time
         ? `${(me.jumpAt - state.time).toFixed(1)}s`
-        : "READY",
+        : HUD.ready,
     );
   }
   touch.downed = !!state.raid && !!myId && me.hp <= 0;
@@ -5045,7 +5086,7 @@ function renderBattle() {
     const percent = Math.round(progress * 100);
     setOverlayMarkup(
       overlay,
-      `<div class="practice-loading" role="status"><span class="eyebrow">Solo test mode</span><div class="rv-load is-loading"><span>Loading the arena · ${percent}%</span><i role="progressbar" aria-label="Arena loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div></div>`,
+      `<div class="practice-loading" role="status"><span class="eyebrow">${t("hub.drawer.practice")}</span><div class="rv-load is-loading"><span>${t("match.loading", { percent })}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div></div>`,
       "practice-loading",
       "practice-loading",
     );
@@ -5071,7 +5112,7 @@ function renderBattle() {
       // and their name) and turns over to their fighter, yours first, once
       // this device has the arena. 1v1 and 2v2 face off across a VS; a
       // free-for-all is one row, everyone for themselves.
-      heading = "The Reveal";
+      heading = t("match.reveal");
       reveal = true;
       const confirmed = state.instructionsReady.includes(myId);
       const loading = arenaLoading(state);
@@ -5119,7 +5160,7 @@ function renderBattle() {
         const waiting = delay === "wait";
         const c = CHARACTERS[p.character];
         const you = p.id === myId;
-        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(c.element)} · ${escape(c.role)}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? '<i class="rv-you">You</i>' : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
+        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(c.element)} · ${escape(c.role)}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
       };
       const mine = (p: Fighter) => teamOf(p) === teamOf(me);
       const youFirst = (list: Fighter[]) =>
@@ -5149,15 +5190,27 @@ function renderBattle() {
       const event = state.arcade ? ARCADE_EVENTS[state.arcade.id] : undefined;
       const rounds = roundsNeeded(state.mutators, state.introRounds);
       const goal = isTeams()
-        ? `Stay side by side: +${Math.round((TEAMUP.damage - 1) * 100)}% damage · First team to ${rounds} rounds`
+        ? t("match.goal.teams", {
+            damage: Math.round((TEAMUP.damage - 1) * 100),
+            n: rounds,
+          })
         : isFfa()
-          ? `Last one standing takes the round · First to ${rounds}`
+          ? t("match.goal.ffa", { n: rounds })
           : rounds === 1
-            ? "One round: win it to take the match"
-            : `First to win ${rounds} rounds`;
-      eyebrow = `${isTeams() ? "2v2 Teams" : isFfa() ? `Free-for-all · ${state.players.length} players` : state.vsBot ? "1v1 vs Bot" : "1v1 Duel"} · ${escape(event?.name ?? arena.name)}`;
+            ? t("match.goal.one")
+            : t("match.goal.duel", { n: rounds });
+      eyebrow = t("match.eyebrow", {
+        mode: isTeams()
+          ? t("hub.mode.teams")
+          : isFfa()
+            ? t("match.mode.ffaPlayers", { n: state.players.length })
+            : state.vsBot
+              ? t("match.mode.bot")
+              : t("hub.mode.duel"),
+        place: escape(event?.name ?? arena.name),
+      });
       const place = event
-        ? `<p class="brief-arena">${escape(event.tip)} · No rating change</p>`
+        ? `<p class="brief-arena">${t("match.brief.arcade", { tip: escape(event.tip) })}</p>`
         : arena.hazards.length
           ? `<p class="brief-arena">${escape(arena.tip)}</p>`
           : "";
@@ -5167,7 +5220,7 @@ function renderBattle() {
         teamUpNote(me) +
         place +
         briefKeys() +
-        '<p class="mobile-howto">Joystick to move · aim follows your nearest foe</p>' +
+        `<p class="mobile-howto">${t("match.brief.touch")}</p>` +
         partyRulesNote();
       // Ready only once this device has the arena: the countdown starts when
       // everyone is ready, so a slow phone would otherwise miss the start.
@@ -5179,36 +5232,48 @@ function renderBattle() {
       const progress = arenaProgress(state);
       const readyCount = state.instructionsReady.length;
       const status = loading
-        ? `Loading the arena · ${Math.round(progress * 100)}%`
+        ? t("match.loading", { percent: Math.round(progress * 100) })
         : confirmed
-          ? `Waiting for the others · ${readyCount}/${state.players.length} ready`
+          ? t("match.brief.waiting", {
+              ready: readyCount,
+              total: state.players.length,
+            })
           : flipping
-            ? "Revealing the fighters…"
-            : "Arena and every fighter loaded";
-      actions = `<div class="rv-foot"><div class="rv-load${loading ? " is-loading" : ""}"><span>${status}</span><i role="progressbar" aria-label="Arena loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div><button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? "Ready ✓" : loading ? "Loading…" : "I’m ready"}</button></div>`;
+            ? t("match.brief.revealing")
+            : t("match.brief.loaded");
+      actions = `<div class="rv-foot"><div class="rv-load${loading ? " is-loading" : ""}"><span>${status}</span><i role="progressbar" aria-label="${t("match.loading.aria")}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(progress * 100)}"><b style="width:${(progress * 100).toFixed(1)}%"></b></i></div><button class="primary btn-primary" id="instructions-ready" ${confirmed || loading || flipping ? "disabled" : ""}>${confirmed ? t("match.brief.readyDone") : loading ? t("match.brief.loadingButton") : t("match.brief.ready")}</button></div>`;
     }
     if (state.phase === "countdown") {
       heading = LIVE_COUNTDOWN;
-      details = "Get ready. Make your move.";
+      details = t("match.countdown");
     }
     if (state.phase === "intermission") {
       heading = isTeams()
         ? state.roundWinnerTeam === null || state.roundWinnerTeam === undefined
-          ? "Round drawn"
+          ? t("match.round.drawn")
           : state.roundWinnerTeam === teamOf(me)
-            ? "Your team takes the round"
-            : `${TEAM_LABELS[state.roundWinnerTeam]} team takes the round`
+            ? t("match.round.yourTeam")
+            : teamTakesRound(state.roundWinnerTeam)
         : state.roundWinner
-          ? `${escape(state.players.find((p) => p.id === state!.roundWinner)!.name)} takes the round`
-          : "Round drawn";
+          ? t("match.round.won", {
+              name: escape(
+                state.players.find((p) => p.id === state!.roundWinner)!.name,
+              ),
+            })
+          : t("match.round.drawn");
       const rites = riteMarkup(me, Math.ceil(state.remaining));
       details = rites.body;
       actions = rites.actions;
-      eyebrow = `Round ${state.round} · ${escape(ARENAS[state.arena ?? "classic"].name)}`;
+      eyebrow = t("match.round.eyebrow", {
+        n: state.round,
+        arena: escape(ARENAS[state.arena ?? "classic"].name),
+      });
     }
     if (state.phase === "paused") {
-      heading = isTeams() ? "A player disconnected" : "Opponent disconnected";
-      details = `Match suspended · reconnect grace ${LIVE_SECONDS}`;
+      heading = isTeams()
+        ? t("match.paused.player")
+        : t("match.paused.opponent");
+      details = t("match.paused.grace", { seconds: LIVE_SECONDS });
     }
     if (state.phase === "finished") {
       const won = isTeams()
@@ -5216,11 +5281,16 @@ function renderBattle() {
         : state.winner === myId;
       heading = won
         ? isFfa()
-          ? "Last one standing. Victory!"
-          : "Victory. Well played."
+          ? t("match.result.ffaWin")
+          : t("match.result.win")
         : isFfa() && state.winner
-          ? `${escape(state.players.find((p) => p.id === state!.winner)?.name ?? "A rival")} takes the free-for-all`
-          : "A worthy fight.";
+          ? t("match.result.ffaLoss", {
+              name: escape(
+                state.players.find((p) => p.id === state!.winner)?.name ??
+                  t("match.result.aRival"),
+              ),
+            })
+          : t("match.result.loss");
       // Scoreline: your side on the left, always.
       // No motion on Low graphics or with reduced motion: the end state.
       const still = reducedMotion || lowGraphics();
@@ -5231,16 +5301,16 @@ function renderBattle() {
         ? standingsMarkup(state, myId)
         : isTeams()
           ? score(
-              `${TEAM_LABELS[teamOf(me)]} team`,
+              teamName(teamOf(me)),
               state.teamScores?.[teamOf(me)] ?? 0,
               state.teamScores?.[1 - teamOf(me)] ?? 0,
-              `${TEAM_LABELS[1 - teamOf(me)]} team`,
+              teamName(1 - teamOf(me)),
             )
           : score(
-              "You",
+              t("hub.seat.you"),
               state.scores[me.id] ?? 0,
               rival ? (state.scores[rival.id] ?? 0) : 0,
-              escape(rival?.name ?? "Opponent"),
+              escape(rival?.name ?? t("match.result.opponent")),
             );
       const record =
         state.matchId && !state.arcade
@@ -5284,8 +5354,7 @@ function renderBattle() {
           addFriend: !stranger,
         });
       if (state.arcade)
-        details +=
-          '<p class="arcade-rating-note">Weekly arcade · XP and mission progress · PvP rating stays separate.</p>';
+        details += `<p class="arcade-rating-note">${t("match.result.arcade")}</p>`;
       // A finished match against a bot: Getting started's first step.
       if (state.vsBot) {
         guide.mark("bot");
@@ -5301,23 +5370,39 @@ function renderBattle() {
         // Three losses in a row: a way to practise, or an easier bot.
         if (!won && decided && !state.arcade && streak >= LOSS_STREAK_HINT) {
           const easier = easierBot(state.vsBot);
-          details += `<div class="result-coach" role="note"><p><b>${streak} losses in a row.</b> A few minutes in Solo test${easier ? " or an easier bot" : ""} can help.</p><div class="result-coach-actions"><button type="button" class="secondary btn-secondary" id="coach-practice">${iconLabel("target", `Practice ${escape(CHARACTERS[me.character].name)}`)}</button>${easier ? `<button type="button" class="secondary btn-secondary" id="coach-easier" data-level="${easier}">${iconLabel("bot", `Try ${AI_LEVELS.find((l) => l.id === easier)!.name}`)}</button>` : ""}</div></div>`;
+          details += `<div class="result-coach" role="note"><p><b>${t("match.coach.streak", { n: streak })}</b> ${easier ? t("match.coach.easier") : t("match.coach.practice")}</p><div class="result-coach-actions"><button type="button" class="secondary btn-secondary" id="coach-practice">${iconLabel("target", t("match.coach.practiceButton", { fighter: escape(CHARACTERS[me.character].name) }))}</button>${easier ? `<button type="button" class="secondary btn-secondary" id="coach-easier" data-level="${easier}">${iconLabel("bot", t("match.coach.tryLevel", { level: AI_LEVELS.find((l) => l.id === easier)!.name }))}</button>` : ""}</div></div>`;
         }
       }
       // The Reveal's kicker: the mode and where (the title says who won).
-      eyebrow = `${isTeams() ? "2v2 Teams" : isFfa() ? "Free-for-all" : state.vsBot ? "1v1 vs Bot" : "1v1 Duel"} · ${escape(state.arcade ? ARCADE_EVENTS[state.arcade.id].name : ARENAS[state.arena ?? "classic"].name)}`;
+      eyebrow = t("match.eyebrow", {
+        mode: isTeams()
+          ? t("hub.mode.teams")
+          : isFfa()
+            ? t("hub.mode.ffa")
+            : state.vsBot
+              ? t("match.mode.bot")
+              : t("hub.mode.duel"),
+        place: escape(
+          state.arcade
+            ? ARCADE_EVENTS[state.arcade.id].name
+            : ARENAS[state.arena ?? "classic"].name,
+        ),
+      });
       // What happens next, on the left of the foot as on the Reveal's.
       const rematchers = state.players.filter((p) => p.ready).length;
       const next = state.vsBot
-        ? "Rematch the same bot, or head back"
-        : `${rematchers}/${state.players.length} ready for a rematch`;
+        ? t("match.result.nextBot")
+        : t("match.result.rematchCount", {
+            ready: rematchers,
+            total: state.players.length,
+          });
       // Against a bot, the rematch can bring another fighter (not in PvP,
       // where picks stay secret until a match starts, nor the arcade).
       const canSwap = !!state.vsBot && !state.arcade && !me.ready;
       const addFriend = stranger
-        ? `<button class="secondary btn-secondary" data-add-friend="${escape(stranger.id)}" aria-label="Add ${escape(stranger.name)} as a friend">${iconLabel("add-friend", "Add friend")}</button>`
+        ? `<button class="secondary btn-secondary" data-add-friend="${escape(stranger.id)}" aria-label="${t("match.result.addFriend.aria", { name: escape(stranger.name) })}">${iconLabel("add-friend", t("match.result.addFriend"))}</button>`
         : "";
-      actions = `<p class="sheet-note">${next}</p><div class="result-actions"><button class="primary btn-primary result-again" id="rematch">${me.ready ? "Waiting for opponent…" : iconLabel("again", state.vsBot ? "Play again" : "Rematch")}</button>${addFriend}${canSwap ? `<button class="secondary btn-secondary" id="change-fighter">${iconLabel("swap", "Change fighter")}</button>` : ""}<button class="secondary btn-secondary" id="share-result">${iconLabel("share", "Share result")}</button><button class="secondary btn-secondary${state.vsBot ? " leave-button" : ""}" id="return">${state.vsBot ? iconLabel("home", "Back to menu") : iconLabel("back", "Return to lobby")}</button></div>`;
+      actions = `<p class="sheet-note">${next}</p><div class="result-actions"><button class="primary btn-primary result-again" id="rematch">${me.ready ? t("match.result.waiting") : iconLabel("again", state.vsBot ? t("match.result.again") : t("match.result.rematch"))}</button>${addFriend}${canSwap ? `<button class="secondary btn-secondary" id="change-fighter">${iconLabel("swap", t("match.result.changeFighter"))}</button>` : ""}<button class="secondary btn-secondary" id="share-result">${iconLabel("share", t("match.result.share"))}</button><button class="secondary btn-secondary${state.vsBot ? " leave-button" : ""}" id="return">${state.vsBot ? iconLabel("home", t("match.result.backMenu")) : iconLabel("back", t("match.result.backLobby"))}</button></div>`;
     }
     const finished = state.phase === "finished";
     const won =
@@ -5328,7 +5413,7 @@ function renderBattle() {
       : state.phase === "intermission"
         ? ` round-break${actions ? " has-rites" : ""}`
         : "";
-    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}<span class="eyebrow">${eyebrow}</span><h2>${heading}</h2><div${actions ? ' class="panel-scroll" tabindex="0" role="region" aria-label="Match details"' : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
+    const markup = `<div class="overlay-card${actions ? " action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}${reveal ? " match-reveal" : ""}${sheet}">${flourish}<span class="eyebrow">${eyebrow}</span><h2>${heading}</h2><div${actions ? ` class="panel-scroll" tabindex="0" role="region" aria-label="${t("match.details.aria")}"` : ""}>${details}</div>${actions ? `<div class="panel-actions">${actions}</div>` : ""}</div>`;
     // Preserve the pressed button and native scrolling between snapshots.
     // The arena finishing loading starts the Reveal's scroll afresh, but it
     // is the same panel: it must not pop in again (it blinked out, the whole
@@ -5391,8 +5476,7 @@ function renderBattle() {
         if (!state) return;
         // The picture opens large to share or save (share-preview.ts).
         void shareResult(state, myId).then((how) => {
-          if (how === "failed")
-            toast("Couldn’t make the result card on this browser.", "error");
+          if (how === "failed") toast(t("match.result.shareFailed"), "error");
         });
       };
       // A bot room has no lobby to return to: go back to the menu.
@@ -5414,9 +5498,7 @@ socket.on("connect", () => {
   clearTimeout(restartReminder);
   if (quickSearchStopped) {
     quickSearchStopped = false;
-    toast(
-      "Quick Match stopped while the game was closed. Press Play to search again.",
-    );
+    toast(t("hub.quick.stopped"));
   }
   // Tell the server what this browser saw when it last dropped (once).
   const dropReport = connectionWatch.reconnected();
@@ -5424,7 +5506,8 @@ socket.on("connect", () => {
   // Reconnected while watching: take the ringside seat again.
   if (watching && !myId)
     void request("watch", { code: watching }).then((reply) => {
-      if (!reply.ok) void stopWatching(reply.error ?? "The room closed.");
+      if (!reply.ok)
+        void stopWatching(reply.error ?? t("hub.toast.roomClosed"));
     });
   // Invite link opened before the connection was up: try joining now.
   if (pendingInvite() && !myId && !sessionStorage.getItem("arena-token")) {
@@ -5436,7 +5519,7 @@ socket.on("connect", () => {
     renderMenu();
   }
   syncHub();
-  setConnection("Connected", true);
+  setConnection(t("hub.connection.connected"), true);
   const token = sessionStorage.getItem("arena-token");
   // After a move to a new server (server-update): its own words, not the
   // resume's "Room expired." (the room stayed on the old server).
@@ -5474,7 +5557,11 @@ socket.on("disconnect", (reason: string) => {
     screen = "";
     renderMenu();
   }
-  setConnection(replacedAccount ? "Session paused" : "Reconnecting…");
+  setConnection(
+    replacedAccount
+      ? t("hub.connection.paused")
+      : t("hub.connection.reconnecting"),
+  );
   pending = [];
   owedSteps = 0;
   const message = dropMessage(drop);
@@ -5518,12 +5605,14 @@ socket.on(
       if (error.data.status === 401 && renewLogin()) return;
       toast(error.message);
       setConnection(
-        error.data.status === 401 ? "Login required" : "Sign-in unavailable",
+        error.data.status === 401
+          ? t("hub.connection.login")
+          : t("hub.connection.unavailable"),
       );
     } else {
       // Socket.IO retries temporary transport failures. During sign-in these
       // are not evidence that the account login failed.
-      setConnection("Reconnecting…");
+      setConnection(t("hub.connection.reconnecting"));
     }
   },
 );
@@ -5576,9 +5665,7 @@ socket.on("server-update", (data: unknown) => {
   if (notice.closing) {
     // The time ran out with this match still going: the connection drops
     // next, and the room isn't on the new server.
-    toast(
-      "The server restarted for the update before your match ended. Moving you to the new version…",
-    );
+    toast(t("hub.update.restarted"));
     resumeNote = ""; // said already: the failed resume adds nothing
     return;
   }
@@ -5588,32 +5675,39 @@ socket.on("server-update", (data: unknown) => {
     updateSaid.draining = updateSaid.moving = true;
     const left = Math.max(0, notice.left ?? 0);
     toast(
-      `Update: the server restarts in about ${Math.max(1, Math.round(left / 60000))}\u00a0min. Finish your match, then update.`,
+      t("hub.update.soon", {
+        minutes: Math.max(1, Math.round(left / 60000)),
+      }),
       "warn",
     );
     clearTimeout(restartReminder);
     if (left > 75_000)
       restartReminder = setTimeout(() => {
         if (state && state.phase !== "finished")
-          toast(
-            "The server restarts in under a minute: finish your match.",
-            "warn",
-          );
+          toast(t("hub.update.minute"), "warn");
       }, left - 60_000);
   } else if (!updateSaid.moving) {
     updateSaid.moving = true;
-    toast("A new version is ready. Finish your match, then you'll move to it.");
+    toast(t("hub.update.ready"));
   }
 });
 // Coins, missions or Awakening changed after a match or raid.
 socket.on("economy-changed", () => void accountsUI.loadEconomy());
 // Someone said GG after your match (migration 20261202130000).
 socket.on("honored", (m: { from?: unknown; count?: unknown }) => {
-  const from = typeof m?.from === "string" ? m.from.slice(0, 40) : "A player";
+  const from =
+    typeof m?.from === "string" ? m.from.slice(0, 40) : t("hub.honor.someone");
   const n = typeof m?.count === "number" ? m.count : 0;
   const next = HONOR_REWARDS.find((r) => r.at > n);
   toast(
-    `👏 ${from} said GG: +1 honor (${n})${next ? ` · ${next.at - n} more for ${next.coins} coins` : ""}`,
+    next
+      ? t("hub.honor.next", {
+          from,
+          n,
+          left: next.at - n,
+          coins: next.coins,
+        })
+      : t("hub.honor", { from, n }),
     "ok",
   );
   if (HONOR_REWARDS.some((r) => r.at === n)) void accountsUI.loadEconomy();
@@ -5637,7 +5731,7 @@ socket.on("party", (data: unknown) => {
   }
   const joined = party?.members.find((m) => !before.has(m.id));
   if (party && joined && was > 0 && joined.id !== accountsUI.account?.id)
-    toast(`${joined.name} joined your party.`);
+    toast(t("hub.party.joined", { name: joined.name }));
   syncHub();
   accountsUI.refreshRaids();
   invitesChanged();
@@ -5648,8 +5742,8 @@ socket.on("party-kicked", (data: unknown) => {
   const parsed = partyKickedSchema.safeParse(data);
   toast(
     parsed.success
-      ? `${parsed.data.by} removed you from the party.`
-      : "You were removed from the party.",
+      ? t("hub.party.kickedBy", { name: parsed.data.by })
+      : t("hub.party.kickedYou"),
   );
 });
 // An invitation that can't be taken any more (its party filled or ended).
@@ -5662,19 +5756,19 @@ socket.on("party-ask", (data: unknown) => roomInvites.receiveAsk(data));
 socket.on("party-ask-declined", (data: unknown) => {
   const parsed = inviteDeclinedSchema.safeParse(data);
   if (!parsed.success) return;
-  toast(`${parsed.data.name} can't take you into their party right now.`);
+  toast(t("hub.party.askDeclined", { name: parsed.data.name }));
 });
 socket.on("party-ask-accepted", (data: unknown) => {
   const parsed = inviteDeclinedSchema.safeParse(data);
   if (!parsed.success) return;
-  toast(`You joined ${parsed.data.name}'s party.`, "ok");
+  toast(t("hub.party.askAccepted", { name: parsed.data.name }), "ok");
   if (!myId && !watching) setHubScene("lobby");
 });
 socket.on("invite-declined", (data: unknown) => {
   const parsed = inviteDeclinedSchema.safeParse(data);
   if (!parsed.success) return;
   roomInvitesSent.delete(parsed.data.playerId);
-  toast(`${parsed.data.name} declined your invitation.`);
+  toast(t("hub.party.declined", { name: parsed.data.name }));
   invitesChanged();
 });
 // In-game chat (docs/chat-plan.md).
@@ -5749,7 +5843,7 @@ socket.on("friends-changed", () => {
     });
 });
 socket.on("watch-ended", ({ reason }: { reason?: string }) => {
-  if (watching) void stopWatching(reason ?? "The room closed.");
+  if (watching) void stopWatching(reason ?? t("hub.toast.roomClosed"));
 });
 socket.on("token-expired", () => {
   // The server's copy of our login expired: send the current one, refreshing
@@ -5815,7 +5909,7 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
     snapshot.raid.phase > previous.raid.phase &&
     (snapshot.raid.rites[myId ?? ""] ?? []).length
   )
-    toast(`Chapter ${snapshot.raid.phase} · your rites grow stronger`);
+    toast(t("match.raid.chapter", { n: snapshot.raid.phase }));
   if (
     snapshot.phase === "lobby" &&
     (previous?.phase !== "lobby" || previous.code !== snapshot.code)
@@ -6061,11 +6155,7 @@ async function reportMatch(matchId: string, attempt = 0) {
       loadMastery(true);
     }
     for (const name of reply.achievements)
-      if (!seen.includes(name))
-        toast(
-          `Achievement unlocked: ${name}. Its title is yours to wear.`,
-          "ok",
-        );
+      if (!seen.includes(name)) toast(t("hub.achievement", { name }), "ok");
     // Rank up: say so once, when the rating change first arrives.
     const rating = reply.rating;
     const wasRated =
@@ -6131,7 +6221,8 @@ function showFighterPicker() {
       $<HTMLDialogElement>("dialog").close();
       menuOpen = false;
       const reply = await request("rematch", { character: id });
-      if (!reply.ok) return toast(reply.error ?? "Try again.", "error");
+      if (!reply.ok)
+        return toast(reply.error ?? t("hub.toast.tryAgain"), "error");
       // It is your fighter from now on, in the Lobby too.
       selected = id;
       rememberHomeFighter(id);
@@ -6391,7 +6482,7 @@ function showSettingsTab(tab: SettingsTab, focus = false) {
   box.querySelector(".dialog-content")?.scrollTo({ top: 0 });
 }
 /** The server's state, for Settings → About (there only while it's off). */
-const connection = { text: "Connecting…", online: false };
+const connection = { text: t("hub.connection.connecting"), online: false };
 function setConnection(text = connection.text, online = false) {
   connection.text = text;
   connection.online = online;
@@ -6656,7 +6747,7 @@ function openRanks() {
 /** Getting started again (Settings → Help, How to play's footer). */
 function openGuide() {
   if (!accountsUI.ensurePlayer()) return;
-  if (myId) return toast("Finish or leave this room first.", "warn");
+  if (myId) return toast(t("hub.toast.finishRoomFirst"), "warn");
   $<HTMLDialogElement>("dialog").close();
   guide.reopen();
 }
@@ -6750,7 +6841,7 @@ $<HTMLDialogElement>("dialog").addEventListener("keydown", (event) => {
 });
 /** A How to play card's Go: the screen it is about, from the hub. */
 function helpGo(to: HelpGo) {
-  if (myId) return toast("Finish or leave this room first.", "warn");
+  if (myId) return toast(t("hub.toast.finishRoomFirst"), "warn");
   if (to === "plaza") return setHubScene("plaza");
   if (to === "practice") return void lobbyPlay("practice");
   if (hubScene !== "lobby") setHubScene("lobby");
@@ -11166,7 +11257,7 @@ accountsUI = new AccountUI({
       renderRoom(false);
   },
   watchRoom: (code) => {
-    if (myId) return toast("Leave your current room first.", "warn");
+    if (myId) return toast(t("hub.toast.leaveRoomFirst"), "warn");
     void watchRoom(code);
   },
   notify: toast,

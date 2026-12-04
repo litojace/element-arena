@@ -14,6 +14,7 @@ import {
   type FillMode,
 } from "@arena/shared";
 import "./quick-match.css";
+import { t } from "./i18n";
 
 export interface QuickSearchOptions {
   /** Players online besides you, from the server's reply. */
@@ -38,14 +39,16 @@ const clock = (ms: number) => {
 };
 const onlineText = (n: number) =>
   n <= 0
-    ? "No one else is online right now"
-    : `${n} other player${n === 1 ? "" : "s"} online`;
+    ? t("hub.quick.nobody")
+    : n === 1
+      ? t("hub.quick.online.one", { n })
+      : t("hub.quick.online.other", { n });
 
 /** What a 2v2 or Free-for-all search says (docs/pvp-plan.md, "Bots fill in"). */
 export const FILL_SEARCH: Record<FillMode, { kicker: string; label: string }> =
   {
-    teams: { kicker: "2v2 Teams", label: "2v2 Teams search" },
-    ffa: { kicker: "Free-for-all", label: "Free-for-all search" },
+    teams: { kicker: t("hub.mode.teams"), label: t("hub.quick.teamsSearch") },
+    ffa: { kicker: t("hub.mode.ffa"), label: t("hub.quick.ffaSearch") },
   };
 export interface FillSearchOptions {
   mode: FillMode;
@@ -74,7 +77,7 @@ export function openFillSearch(o: FillSearchOptions): QuickSearchHandle {
   sheet.setAttribute("aria-live", "polite");
   sheet.setAttribute("aria-label", words.label);
   const left = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
-  sheet.innerHTML = `<span class="ui-kicker">${words.kicker}</span><b class="quick-title">Searching for players</b><small class="quick-online">${onlineText(o.online)}</small><small class="quick-fill">Bots take the empty seats in <b data-quick-count>${left(fillMs)}</b> s. They are labelled (Bot).</small><div class="quick-actions"><button type="button" class="primary" data-quick-fill>Start with bots</button><button type="button" class="secondary btn-secondary" data-quick-cancel>Cancel</button></div>`;
+  sheet.innerHTML = `<span class="ui-kicker">${words.kicker}</span><b class="quick-title">${t("hub.quick.searchingPlayers")}</b><small class="quick-online">${onlineText(o.online)}</small><small class="quick-fill">${t("hub.quick.fillIn", { seconds: `<b data-quick-count>${left(fillMs)}</b>` })}</small><div class="quick-actions"><button type="button" class="primary" data-quick-fill>${t("hub.quick.startBots")}</button><button type="button" class="secondary btn-secondary" data-quick-cancel>${t("hub.quick.cancel")}</button></div>`;
   document.body.append(sheet);
   let open = true;
   const started = Date.now();
@@ -89,7 +92,7 @@ export function openFillSearch(o: FillSearchOptions): QuickSearchHandle {
     // The room arrives next ("quick-found"); the sheet waits for it.
     clearInterval(timer);
     sheet.dataset.state = "starting";
-    sheet.querySelector(".quick-title")!.textContent = "Starting your match";
+    sheet.querySelector(".quick-title")!.textContent = t("hub.quick.starting");
     sheet
       .querySelectorAll<HTMLButtonElement>("button")
       .forEach((b) => (b.disabled = true));
@@ -124,7 +127,7 @@ export function openQuickSearch(o: QuickSearchOptions): QuickSearchHandle {
   sheet.id = "quick-search";
   sheet.setAttribute("role", "dialog");
   sheet.setAttribute("aria-live", "polite");
-  sheet.setAttribute("aria-label", "Quick Match");
+  sheet.setAttribute("aria-label", t("hub.mode.quick"));
   document.body.append(sheet);
   let open = true;
   let started = Date.now();
@@ -134,7 +137,7 @@ export function openQuickSearch(o: QuickSearchOptions): QuickSearchHandle {
   const searching = () => {
     offerAt = 0;
     sheet.dataset.state = "searching";
-    sheet.innerHTML = `<span class="ui-kicker">Quick Match · 1v1</span><b class="quick-title">Searching for an opponent</b><span class="quick-time" data-quick-time>0:00</span><small class="quick-online">${onlineText(o.online)}</small><div class="quick-actions"><button type="button" class="secondary btn-secondary" data-quick-cancel>Cancel</button></div>`;
+    sheet.innerHTML = `<span class="ui-kicker">${t("hub.quick.kicker")}</span><b class="quick-title">${t("hub.quick.searching")}</b><span class="quick-time" data-quick-time>0:00</span><small class="quick-online">${onlineText(o.online)}</small><div class="quick-actions"><button type="button" class="secondary btn-secondary" data-quick-cancel>${t("hub.quick.cancel")}</button></div>`;
     sheet.querySelector<HTMLButtonElement>("[data-quick-cancel]")!.onclick =
       () => {
         close();
@@ -144,7 +147,7 @@ export function openQuickSearch(o: QuickSearchOptions): QuickSearchHandle {
   const offer = () => {
     offerAt = Date.now();
     sheet.dataset.state = "offer";
-    sheet.innerHTML = `<span class="ui-kicker">Quick Match · 1v1</span><b class="quick-title">No one is free right now</b><small class="quick-online">Fight a sparring bot while you wait? It's an AI, labelled (Bot).</small><div class="quick-actions"><button type="button" class="primary" data-quick-bot>Fight a bot <span data-quick-count>${Math.ceil(offerMs / 1000)}</span></button><button type="button" class="secondary btn-secondary" data-quick-keep>Keep searching</button><button type="button" class="quiet" data-quick-cancel>Cancel</button></div>`;
+    sheet.innerHTML = `<span class="ui-kicker">${t("hub.quick.kicker")}</span><b class="quick-title">${t("hub.quick.noOne")}</b><small class="quick-online">${t("hub.quick.offer")}</small><div class="quick-actions"><button type="button" class="primary" data-quick-bot>${t("hub.quick.fightBot", { seconds: `<span data-quick-count>${Math.ceil(offerMs / 1000)}</span>` })}</button><button type="button" class="secondary btn-secondary" data-quick-keep>${t("hub.quick.keep")}</button><button type="button" class="quiet" data-quick-cancel>${t("hub.quick.cancel")}</button></div>`;
     sheet.querySelector<HTMLButtonElement>("[data-quick-bot]")!.onclick = () =>
       takeBot();
     sheet.querySelector<HTMLButtonElement>("[data-quick-keep]")!.onclick =
