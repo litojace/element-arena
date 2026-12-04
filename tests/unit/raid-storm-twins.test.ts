@@ -376,6 +376,10 @@ describe("Polarity fairness and champion tricks", () => {
     resolve(a);
     expect(a.heroes()[0].hp).toBe(CHARACTERS.voltkit.health);
     expect(a.heroes()[0].ult).toBe(15);
+    // Its sparkle carries no value: one showed as a fake "−15".
+    const orb = a.events.filter((e) => e.kind === "orb").at(-1);
+    expect(orb).toBeTruthy();
+    expect(orb!.value).toBeUndefined();
     expect(a.heroes()[1].hp).toBe(CHARACTERS.cindrake.health);
     const b = setup(2);
     b.heroes()[1].x = 400;

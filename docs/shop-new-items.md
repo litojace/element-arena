@@ -107,6 +107,20 @@ The three Look sets keep their portrait CSS (frame art, the small pictures of
 the other pieces) in the generated `collection-frames.css`
 (`scripts/frame-art.mjs`), not in `style.css`.
 
+## Heritage sets for the game's languages (from 4 Dec 2026)
+
+With six languages (owner, 4 Dec), each language's country gets a Legendary
+set of its own, one per pull request: Stars & Stripes (English) and Hồn
+Việt (Vietnamese) were already on sale; **Wa no Kokoro** (Japanese,
+migration `20261204120000_wa_no_kokoro.sql`) comes first, then Korea, China
+and Mexico (for Spanish, the Spanish most US players speak; the owner can
+change it). Each is priced like every Legendary: 5,500 coins a skin, its
+set at 80% of the skins you don't own (79,200 coins for all 18), no
+real-money price. Their landing and victory are data in `HERITAGE`
+(`epic-signature-fx.ts`), not a branch per set. They stay out of Today's
+Picks until a migration opens them (rule 1). Wa no Kokoro is described in
+[fashion-collections.md](fashion-collections.md).
+
 Mythicals stay one per champion (the Void Knights): each unlocks with its champion's Void Shards (it had a Mythic Trial before 2 Dec 2026)
 and three Awakening forms, and a second line would be a design decision of
 its own, not catalog growth.

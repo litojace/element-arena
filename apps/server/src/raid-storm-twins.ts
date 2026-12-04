@@ -584,7 +584,7 @@ export class StormTwinsArena extends RaidArena {
         points.push({ x: p.x, y: p.y });
         if (p.character === "voltkit") {
           this.chargeUlt(p, 15);
-          this.event("orb", p, 0xffdf8d, 15, p.id);
+          this.event("orb", p, 0xffdf8d, undefined, p.id);
           break;
         }
         this.damage(p, S.chain.damage[i], caster.id);

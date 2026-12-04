@@ -60,6 +60,9 @@ export interface BattleQualityKnobs {
   /** Most screens' worth of decorative glow light a frame (fx-engine.ts);
    * warnings (wind-ups, a boss gathering power) are never shrunk. */
   glowBudget: number;
+  /** Strength of an ultimate's colour flash over the whole view
+   * (ultimate-moment.ts): a screen-sized fill, so Low has none. */
+  ultimateFlash: number;
 }
 export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
   high: {
@@ -69,6 +72,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     stillBackground: false,
     density: 2,
     glowBudget: Infinity,
+    ultimateFlash: 1,
   },
   medium: {
     particles: 0.6,
@@ -77,6 +81,7 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     stillBackground: false,
     density: 2,
     glowBudget: Infinity,
+    ultimateFlash: 1,
   },
   low: {
     particles: 0.35,
@@ -92,6 +97,9 @@ export const BATTLE_QUALITY: Record<BattleQuality, BattleQualityKnobs> = {
     // peak (tests/visual/match-flow-budget.spec.ts). So a duel never shrinks
     // and crowded peaks lose about half their glow fill.
     glowBudget: 0.75,
+    // An older phone fills the whole screen once more for each flash; the
+    // ultimate's own colour wash (fx.ultimate) still marks the moment.
+    ultimateFlash: 0,
   },
 };
 

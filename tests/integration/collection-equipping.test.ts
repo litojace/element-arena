@@ -261,6 +261,8 @@ it("keeps every champion skin equippable through its separate champion slot", as
     "20261125170000_grand_prix.sql",
     // Sun Dynasty (Legendary).
     "20261125180000_sun_dynasty.sql",
+    // Wa no Kokoro (Legendary).
+    "20261204120000_wa_no_kokoro.sql",
   ])
     await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
   await login(admin);

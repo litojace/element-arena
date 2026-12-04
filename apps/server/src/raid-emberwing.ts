@@ -748,7 +748,7 @@ export class EmberwingArena extends RaidArena {
       );
       if (!p) return true;
       p.ult = Math.min(100, (p.ult ?? 0) + 10);
-      this.event("orb", p, 0xffd778, 10, p.id);
+      this.event("orb", p, 0xffd778, undefined, p.id);
       return false;
     });
   }
