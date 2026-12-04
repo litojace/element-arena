@@ -38,10 +38,11 @@
   padding-top: 0.55em;
   margin-top: -0.55em;
 }
-/* A tile's line below its name (the set and the fighter), Archivo at 11 px. */
+/* A tile's line below its name (the set and the fighter), Archivo at
+   11 px: 0.4 em held here but cut "Vương Triều Mặt Trời" in CI at 1440. */
 :root[data-ui="poster"]:lang(vi) .ui-tile-sub {
-  padding-top: 0.4em;
-  margin-top: -0.4em;
+  padding-top: 0.55em;
+  margin-top: -0.55em;
 }
 /* The Lobby's mode name: lobby.css gives every language but English
    0.3 em at its line of 1; Oswald's two marks need more. */
