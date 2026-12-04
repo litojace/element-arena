@@ -86,7 +86,9 @@ export {
   paintCourtFloor,
   paintCourtStands,
   paintCourtApron,
+  paintCourtBeyond,
   COURT_APRON,
+  COURT_BEYOND,
   SHIFTING_BLOCK,
   STANDS,
 } from "./arena-courts";

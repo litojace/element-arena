@@ -17,34 +17,35 @@ export const misc = {
   "misc.pwa.readyKicker": "Update ready",
   "misc.pwa.newVersion": "New version",
   "misc.pwa.takeoverNote":
-    "Updating takes a few seconds. Your coins and progress stay.",
-  "misc.pwa.updating": "Updating to the latest arena version…",
+    "It only takes a few seconds. Your coins and progress stay safe.",
+  "misc.pwa.updating": "Grabbing the newest version of the arena…",
   "misc.pwa.accepted":
     "Update accepted · applies after closing menus and returning to the Lobby or the Plaza.",
-  "misc.pwa.asking": "New version ready. Updating takes a few seconds.",
+  "misc.pwa.asking": "Fresh version ready. It only takes a few seconds.",
   "misc.pwa.ready":
     "Update ready · you can install it after closing menus and returning to the Lobby or the Plaza.",
   "misc.pwa.afterPractice": "Update after practice",
   "misc.pwa.afterMatch": "Update after this match",
   "misc.pwa.installOff":
-    "App installation is unavailable right now. Browser play still works.",
-  "misc.pwa.installed": "TussleTails installed. Open it from your home screen.",
+    "Can't install the app right now, but you can keep playing in your browser.",
+  "misc.pwa.installed":
+    "TussleTails is installed! Open it from your home screen.",
   "misc.pwa.noProblem":
-    "No problem. You can add it to your home screen any time.",
+    "No worries. You can add it to your home screen any time.",
   "misc.pwa.blocked":
     "This browser blocked fullscreen. Add the game to your home screen instead.",
   "misc.pwa.offline":
-    "You are offline. Live battles require a connection; the game will try to reconnect.",
+    "You're offline. Live battles need a connection, so the game will keep trying to reconnect.",
 
   // "Want fullscreen?" (fullscreen-help.ts). {params} in bold are the
   // phone's own buttons, as the phone names them in this language.
-  "misc.fs.alreadyTitle": "You are already fullscreen",
+  "misc.fs.alreadyTitle": "You're already fullscreen",
   "misc.fs.already.phone":
     "TussleTails is running from your home screen, so there are no browser bars in the way. Turn your phone sideways for the best view.",
   "misc.fs.already.ipad":
     "TussleTails is running from your home screen, so there are no browser bars in the way. Turn your iPad sideways for the best view.",
   "misc.fs.ipadNote":
-    "The clock and battery along the top belong to iPadOS, which keeps them on screen for home-screen apps; a web game cannot hide them. If the game opens in a window, use its window buttons (top left) to make it full screen.",
+    "The clock and battery along the top belong to iPadOS, which keeps them on screen for home-screen apps; a web game can't hide them. If the game opens in a window, use its window buttons (top left) to make it full screen.",
   "misc.fs.openIn": "Open this page in {app}.",
   "misc.fs.apple.share":
     "Tap {share} (the square with an arrow; on newer iOS it may be under the {more} button).",
@@ -72,7 +73,7 @@ export const misc = {
   "misc.fs.iphoneNote":
     "iPhone browsers only hide their bars for home-screen apps, so this is the way to get fullscreen there.",
   "misc.fs.free":
-    "It is free and takes no extra setup. Online battles still need an internet connection.",
+    "It's free and needs no extra setup. Online battles still need an internet connection.",
 
   // A server slow to answer (server-startup.ts; the connecting screen's
   // own lines are front.curtain.*).
@@ -98,25 +99,25 @@ export const misc = {
   "misc.invite.play": "{name} invited you to play",
   "misc.invite.party": "{name} invited you to their party",
   "misc.invite.partyOf": "{name} invited you to {leader}'s party",
-  "misc.invite.partyNote": "Stand together in the Lobby, then play",
+  "misc.invite.partyNote": "Hang out in the Lobby, then play",
   "misc.invite.joinParty": "Join party",
   "misc.invite.joinRoom": "Join room",
   "misc.invite.joining": "Joining…",
   "misc.invite.leaveFirst": "Leave your current room before joining.",
   "misc.invite.partyGone": "That party is full or no longer open.",
   "misc.invite.roomGone":
-    "Room unavailable. It may be full or already started.",
+    "Can't join that room. It may be full or already playing.",
   "misc.invite.joinFailed":
     "Couldn't join. Check your connection and try again.",
   "misc.invite.readyTitle": "Ready check",
   "misc.invite.seconds": "{n} s",
   "misc.invite.readyAsk": "{name} asks if you're ready to play",
-  "misc.invite.readyNote": "Answer before the time runs out",
+  "misc.invite.readyNote": "Answer before time's up",
   "misc.invite.notReady": "Not ready",
   "misc.invite.ready": "Ready",
   "misc.invite.askTitle": "Join request",
   "misc.invite.ask": "{name} wants to join your party",
-  "misc.invite.askNote": "They'll stand with you in the Lobby",
+  "misc.invite.askNote": "They'll join you in the Lobby",
   "misc.invite.accepting": "Accepting…",
 
   // The rank chip under your fighter, and a rank's news after a match
@@ -126,7 +127,7 @@ export const misc = {
   "misc.rank.placingLabel": "Placement matches: {n} of {of} played",
   "misc.rank.label": "Your rank: {rank}",
   "misc.rank.labelShield": "Your rank: {rank}. Shield ready",
-  "misc.rank.shieldHeld": "Your shield held: you stay in {tier}.",
+  "misc.rank.shieldHeld": "Shield held! You stay in {tier}.",
   "misc.rank.placed":
     "You're ranked: {rank}. The {tier} title is yours to keep.",
   "misc.rank.newTier": "New tier: {tier}! Its title and a shield are yours.",
@@ -145,7 +146,7 @@ export const misc = {
   "misc.share.wonWith":
     "I just won {mine}–{best} against {versus} in TussleTails with {fighter}. Think you can beat me?",
   "misc.share.lost":
-    "Close one against {versus} in TussleTails ({mine}–{best}). Rematch me!",
+    "So close against {versus} in TussleTails ({mine}–{best}). Run it back?",
   "misc.share.you": "You",
   "misc.share.stats": "{dmg} dmg · {kos} KO",
   "misc.share.statsRounds": "{rounds} rounds · {dmg} dmg · {kos} KO",
@@ -211,8 +212,7 @@ export const misc = {
   // Main's leftovers (main.ts): a room after a server update, a match the
   // records couldn't keep, Settings' note on a browser without the graphics
   // card ({off} comes bold), and Settings → Credits.
-  "misc.moved.room":
-    "The game moved to its new version: open or join the room again.",
+  "misc.moved.room": "The game just updated. Open or join the room again.",
   "misc.records.failed": "Couldn’t save this match to your records.",
   "misc.credits.title": "Credits",
   "misc.credits.tagline": "Real-time creature duels from Elemental Plaza.",

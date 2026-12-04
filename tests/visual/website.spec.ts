@@ -282,6 +282,24 @@ test.describe("website", () => {
     );
     await expect(looks.nth(1)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#champ-look")).toContainText("Mythical");
+    // Every move shows the game's own icon, drawn whole, in its tab and
+    // beside the move's name.
+    const icons = page.locator("#champ-tabs .mv-i, #champ-move .move-icon");
+    await expect(icons).toHaveCount(6);
+    await expect
+      .poll(() =>
+        icons.evaluateAll((imgs) =>
+          (imgs as HTMLImageElement[]).every(
+            (i) => i.complete && i.naturalWidth > 0,
+          ),
+        ),
+      )
+      .toBe(true);
+    await page.click("#champ-tab-4");
+    await expect(page.locator("#champ-move .move-icon")).toHaveAttribute(
+      "src",
+      "img/skills/thunderstorm.svg",
+    );
     // Next: the next champion, back on their Classic look.
     await page.click('[data-step="1"]');
     await expect(page.locator("#champ-name")).toHaveText("Coilemur");

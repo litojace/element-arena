@@ -77,7 +77,7 @@ export const chat = {
   "chat.push.note.installFirst":
     "On iPhone and iPad, add the game to your Home Screen first (Share, then Add to Home Screen), and turn this on there.",
   "chat.push.note.blocked":
-    "Notifications are blocked for this game in your browser settings.",
+    "Notifications are blocked for this game. Allow them in your browser settings.",
   "chat.push.stayOff": "Notifications stay off.",
   "chat.push.onFailed": "Couldn't turn notifications on. Try again.",
   "chat.push.offFailed": "Couldn't turn notifications off. Try again.",
@@ -97,7 +97,7 @@ export const chat = {
   "chat.muted": "{name} is muted until you restart the game.",
   "chat.report.ask":
     "Report this message from {name}? The last messages go with it.",
-  "chat.report.sent": "Report sent. Thank you: we look at every report.",
+  "chat.report.sent": "Report sent. Thanks, we read every one.",
   "chat.report.failed": "Couldn't send the report. Try again.",
 
   // Friends.
@@ -109,11 +109,13 @@ export const chat = {
 
   // When there is nothing to show, or nothing to type to.
   "chat.empty.off": "Chat is off. Turn it on with the gear above.",
-  "chat.empty.nowhere": "Invite a friend to a party, or join a room, to chat.",
+  "chat.empty.nowhere":
+    "Party up with a friend or join a room to start chatting.",
   "chat.empty.loading": "Loading your friends…",
   "chat.empty.noFriends":
     "Add friends from Friends on the Lobby's left to message them here.",
-  "chat.empty.team": "Only your team reads this. Agree on your fighters here.",
+  "chat.empty.team":
+    "Only your team reads this. Lock in your fighters together here.",
   "chat.empty.room": "Both teams read Room. Plan your picks in Team.",
   "chat.empty.none": "No messages yet. Say hi!",
   "chat.form.nobody": "Nobody to chat with yet.",
