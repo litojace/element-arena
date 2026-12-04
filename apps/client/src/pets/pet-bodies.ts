@@ -357,7 +357,7 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
       ) +
       knot(51.5) +
       blush(p, 33.6, 61.6, 0.95) +
-      `<path d="M29.6 64.2 Q 31.6 67.4 34.8 65 Q 32.4 65.8 29.6 64.2 Z" fill="${p.ink}" stroke="${p.ink}" stroke-width="1.1" stroke-linejoin="round"/>`;
+      `<path d="M30.8 64.2 Q 33 67.8 36.4 65.2 Q 33.6 66 30.8 64.2 Z" fill="${p.ink}" stroke="${p.ink}" stroke-width="1.1" stroke-linejoin="round"/>`;
     return [
       ["armR", arm(65, 67, -18, shade(b2))],
       ["footR", foot(56.5, 84.4, 5.6, farFoot)],
@@ -548,15 +548,22 @@ function quillCoat(p: P, d: string, clip: string, cx: number, tone: number) {
   for (let r = 0, y = 63; y >= 20; r++, y -= 4.4) {
     const row: string[] = [],
       tips: string[] = [];
+    let i = 0;
     for (let x = 15 + (r % 2) * 2.6 + ((r * 1.7) % 1.3); x <= 85; x += 5.2) {
-      const lean = (x - cx) * 0.1;
+      // Each its own length, lean and place, so the coat isn't a grid.
+      const h = (i * 37 + r * 23) % 7,
+        long = 6 + (h - 3) * 0.32,
+        jx = (((i * 13 + r * 7) % 5) - 2) * 0.35,
+        jy = (((i * 11 + r * 5) % 3) - 1) * 0.45;
+      const lean = (x - cx) * 0.1 + (h - 3) * 0.25;
+      i++;
       const P = (dx: number, dy: number) =>
-        `${f(x + dx + (dy > 0 ? (lean * dy) / 6 : 0))},${f(y + dy)}`;
+        `${f(x + jx + dx + (dy > 0 ? (lean * dy) / 6 : 0))},${f(y + jy + dy)}`;
       row.push(
-        `<polygon points="${P(-2.6, -2.4)} ${P(0, 6)} ${P(2.6, -2.4)}"/>`,
+        `<polygon points="${P(-2.6, -2.4)} ${P(0, long)} ${P(2.6, -2.4)}"/>`,
       );
       tips.push(
-        `<polygon points="${P(-0.95, 2.6)} ${P(0, 6)} ${P(0.95, 2.6)}"/>`,
+        `<polygon points="${P(-0.95, long - 3.4)} ${P(0, long)} ${P(0.95, long - 3.4)}"/>`,
       );
     }
     const shade = dark(p.c.accent, tone - 0.06 + (r % 3) * 0.05);
@@ -871,21 +878,19 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
         .map(([x, y]) => `L ${f(x)} ${f(y)}`)
         .join(" ");
     // Its coat of quills: rows of quills, one over another.
-    const quills =
-      quillMass(
-        p,
-        cx,
-        52,
-        160 * RAD,
-        380 * RAD,
-        15,
-        25,
-        33.5,
-        0.14,
-        hairAt(0),
-        p.id(`coat-${view}`),
-      ) +
-      `<ellipse cx="${cx - 6}" cy="40" rx="7" ry="3" fill="#fff" opacity=".16" transform="rotate(-20 ${cx - 6} 40)"/>`;
+    const quills = quillMass(
+      p,
+      cx,
+      52,
+      160 * RAD,
+      380 * RAD,
+      15,
+      25,
+      33.5,
+      0.14,
+      hairAt(0),
+      p.id(`coat-${view}`),
+    );
     const body =
       bodyAt(turned ? 50.5 : 50, 17) +
       fur([

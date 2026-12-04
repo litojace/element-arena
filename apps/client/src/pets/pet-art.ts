@@ -70,6 +70,8 @@ interface Anchor {
   w: number;
   /** Turned (degrees): a neck that runs forward, not up. */
   r?: number;
+  /** Where a strap or headphones round the head end (left, right), if not even about `x`. */
+  span?: [number, number];
 }
 interface Shape {
   /** The top of the head (hats sit here) and its width. */
@@ -148,20 +150,21 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
   },
   shellkin: {
     front: {
-      head: { x: 50, y: 56, w: 26 },
+      // Hats rest on its crown: their brims clear its eyes (tops at 61.9).
+      head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
       eyes: { x: 50, y: 66, w: 14 },
     },
     front3q: {
-      head: { x: 31, y: 57.5, w: 23 },
+      head: { x: 31, y: 52.8, w: 23 },
       neck: { x: 38, y: 79, w: 17, r: -40 },
       back: { x: 55, y: 50, w: 60 },
       eyes: { x: 29.5, y: 67, w: 12 },
     },
     side: {
       // Its head at the end of its neck, lifted forward (pet-bodies.ts).
-      head: { x: 14.4, y: 51.6, w: 18.4 },
+      head: { x: 14.4, y: 44.9, w: 18.4 },
       neck: { x: 21, y: 69.6, w: 12.6, r: -74 },
       back: { x: 60, y: 51, w: 60 },
       eyes: { x: 10.6, y: 58.8, w: 9.4 },
@@ -169,13 +172,13 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
     back3q: {
       // Its head hidden in front of the shell, behind it on the left: only
       // the top of a tall hat shows over it.
-      head: { x: 31, y: 58, w: 20 },
+      head: { x: 31, y: 52.8, w: 20 },
       neck: { x: 34, y: 79, w: 14, r: -40 },
       back: { x: 57, y: 50, w: 60 },
       eyes: { x: 30, y: 67, w: 10 },
     },
     back: {
-      head: { x: 50, y: 56, w: 26 },
+      head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
       eyes: { x: 50, y: 66, w: 14 },
@@ -371,7 +374,7 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   },
   "vine-cape": (p, { back: b }) => ({
     back:
-      `<path d="M${b.x - 18} ${b.y - 18} C ${b.x - 30} ${b.y} ${b.x - 32} ${b.y + 22} ${b.x - 24} ${b.y + 30} L ${b.x + 24} ${b.y + 30} C ${b.x + 32} ${b.y + 22} ${b.x + 30} ${b.y} ${b.x + 18} ${b.y - 18} Z" fill="${dark(p.c.accent, 0.1)}" stroke="${p.line}" stroke-width="1.6"/>` +
+      `<path d="M${b.x - 9} ${b.y - 20} C ${b.x - 24} ${b.y - 10} ${b.x - 31} ${b.y + 14} ${b.x - 25} ${b.y + 29} Q ${b.x - 12} ${b.y + 32} ${b.x} ${b.y + 29.5} Q ${b.x + 12} ${b.y + 32} ${b.x + 25} ${b.y + 29} C ${b.x + 31} ${b.y + 14} ${b.x + 24} ${b.y - 10} ${b.x + 9} ${b.y - 20} Q ${b.x} ${b.y - 23} ${b.x - 9} ${b.y - 20} Z" fill="${dark(p.c.accent, 0.1)}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>` +
       [-22, -12, 12, 22]
         .map(
           (dx, i) =>
@@ -420,13 +423,14 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
         .join(""),
   }),
   goggles: (p, { head: h }) => {
+    // Pushed up on its brow, clear of its eyes (their tops at h.y + 11.6).
     const lens = (dx: number) =>
-      `<circle cx="${h.x + dx}" cy="${h.y + 8}" r="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
-      `<circle cx="${h.x + dx}" cy="${h.y + 8}" r="4.4" fill="${url(p, "glass")}"/>` +
-      `<path d="M${h.x + dx - 2.5} ${h.y + 6} q 1.5 -1.5 3.5 -1.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+      `<circle cx="${h.x + dx}" cy="${h.y + 4}" r="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
+      `<circle cx="${h.x + dx}" cy="${h.y + 4}" r="4.4" fill="${url(p, "glass")}"/>` +
+      `<path d="M${h.x + dx - 2.5} ${h.y + 2} q 1.5 -1.5 3.5 -1.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
     return {
       front:
-        `<path d="M${h.x - 21} ${h.y + 12} Q ${h.x} ${h.y + 3} ${h.x + 21} ${h.y + 12}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none"/>` +
+        `<path d="M${(h.span?.[0] ?? h.x - 21).toFixed(1)} ${h.y + 9} Q ${h.x} ${h.y} ${(h.span?.[1] ?? h.x + 21).toFixed(1)} ${h.y + 9}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none"/>` +
         lens(-7) +
         lens(7),
     };
@@ -443,17 +447,18 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M${n.x} ${n.y + 2} L ${n.x - 9} ${n.y - 3} L ${n.x - 9} ${n.y + 7} Z M${n.x} ${n.y + 2} L ${n.x + 9} ${n.y - 3} L ${n.x + 9} ${n.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4" stroke-linejoin="round"/>` +
       `<circle cx="${n.x}" cy="${n.y + 2}" r="2.6" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1"/>`,
   }),
-  headphones: (p, { head: h }) => ({
-    front:
-      `<path d="M${h.x - 20} ${h.y + 16} C ${h.x - 22} ${h.y - 6} ${h.x + 22} ${h.y - 6} ${h.x + 20} ${h.y + 16}" fill="none" stroke="${dark(p.c.trim, 0.55)}" stroke-width="3.4" stroke-linecap="round"/>` +
-      [-1, 1]
-        .map(
-          (d) =>
-            `<rect x="${h.x + d * 21 - 4.5}" y="${h.y + 12}" width="9" height="12" rx="4" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>` +
-            `<rect x="${h.x + d * 21 - 2}" y="${h.y + 15}" width="4" height="6" rx="2" fill="#fff" opacity=".55"/>`,
-        )
-        .join(""),
-  }),
+  headphones: (p, { head: h }) => {
+    // Cups over its ears. Turned (`span`: far, near), the far cup is behind
+    // its head, just peeking past it, never over its far eye.
+    const [l, r] = h.span ?? [h.x - 21, h.x + 21];
+    const cup = (x: number) =>
+      `<rect x="${(x - 4.5).toFixed(1)}" y="${h.y + 12}" width="9" height="12" rx="4" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>` +
+      `<rect x="${(x - 2).toFixed(1)}" y="${h.y + 15}" width="4" height="6" rx="2" fill="#fff" opacity=".55"/>`;
+    const band = `<path d="M${(l + 1).toFixed(1)} ${h.y + 16} C ${(l - 1).toFixed(1)} ${h.y - 6} ${(r + 1).toFixed(1)} ${h.y - 6} ${(r - 1).toFixed(1)} ${h.y + 16}" fill="none" stroke="${dark(p.c.trim, 0.55)}" stroke-width="3.4" stroke-linecap="round"/>`;
+    return h.span
+      ? { back: cup(l), front: band + cup(r) }
+      : { front: band + cup(l) + cup(r) };
+  },
   "hero-cape": (p, { back: b }) => ({
     back: `<path d="M${b.x - 13} ${b.y - 8} C ${b.x - 26} ${b.y + 2} ${b.x - 30} ${b.y + 14} ${b.x - 26} ${b.y + 18} L ${b.x - 14} ${b.y + 14} L ${b.x - 4} ${b.y + 19} L ${b.x + 6} ${b.y + 14} L ${b.x + 17} ${b.y + 18} L ${b.x + 28} ${b.y + 14} C ${b.x + 30} ${b.y + 6} ${b.x + 24} ${b.y - 2} ${b.x + 13} ${b.y - 8} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>`,
     front:
@@ -518,22 +523,24 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
 
   /* ---- Shellkin ---- */
   "sailor-cap": (p, { head: h }) => ({
+    // A white crown over its head, the band at its brow, ribbons behind.
     front:
-      `<ellipse cx="${h.x}" cy="${h.y + 1}" rx="13" ry="6" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
-      `<path d="M${h.x - 10} ${h.y + 3} Q ${h.x} ${h.y + 8} ${h.x + 10} ${h.y + 3} L ${h.x + 10} ${h.y + 6} Q ${h.x} ${h.y + 11} ${h.x - 10} ${h.y + 6} Z" fill="${p.c.accent}" stroke="${p.line}" stroke-width="1.2"/>` +
-      `<path d="M${h.x + 9} ${h.y + 6} l 4 7 l 2 -1 l -3 -7 Z" fill="${p.c.accent}"/>` +
-      `<circle cx="${h.x}" cy="${h.y - 4}" r="1.8" fill="${p.c.accent}"/>`,
+      `<path d="M${h.x + 8.6} ${h.y + 3.6} l 3.2 6.6 l 2 -.9 l -2.6 -6 Z M${h.x + 10} ${h.y + 3.2} l 4.6 5.2 l 1.6 -1.3 l -3.9 -4.6 Z" fill="${p.c.accent}" stroke="${p.line}" stroke-width=".8" stroke-linejoin="round"/>` +
+      `<ellipse cx="${h.x}" cy="${h.y}" rx="12.5" ry="5.6" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
+      `<ellipse cx="${h.x - 3}" cy="${h.y - 2.2}" rx="5" ry="1.6" fill="#fff" opacity=".5"/>` +
+      `<path d="M${h.x - 10.5} ${h.y + 1.6} Q ${h.x} ${h.y + 5.2} ${h.x + 10.5} ${h.y + 1.6} L ${h.x + 10.5} ${h.y + 4.4} Q ${h.x} ${h.y + 8} ${h.x - 10.5} ${h.y + 4.4} Z" fill="${p.c.accent}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<circle cx="${h.x}" cy="${h.y - 5.2}" r="1.8" fill="${p.c.accent}" stroke="${p.line}" stroke-width=".7"/>`,
   }),
   "top-hat": (p, { head: h }) => ({
-    front: `<g transform="rotate(-8 ${h.x} ${h.y + 4})">
-      <ellipse cx="${h.x}" cy="${h.y + 4}" rx="13" ry="3.6" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
-      <rect x="${h.x - 8}" y="${h.y - 13}" width="16" height="17" rx="1.5" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
-      <rect x="${h.x - 8}" y="${h.y - 1}" width="16" height="3.6" fill="${p.c.accent}"/>
-      <rect x="${h.x - 5.5}" y="${h.y - 11}" width="2.4" height="9" rx="1" fill="#fff" opacity=".25"/></g>`,
+    front: `<g transform="rotate(-8 ${h.x} ${h.y + 3})">
+      <ellipse cx="${h.x}" cy="${h.y + 3}" rx="13" ry="3.2" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
+      <rect x="${h.x - 8}" y="${h.y - 14}" width="16" height="17" rx="1.5" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
+      <rect x="${h.x - 8}" y="${h.y - 2}" width="16" height="3.6" fill="${p.c.accent}"/>
+      <rect x="${h.x - 5.5}" y="${h.y - 12}" width="2.4" height="9" rx="1" fill="#fff" opacity=".25"/></g>`,
   }),
   "scuba-mask": (p, { eyes: e }) => ({
     front:
-      `<rect x="${e.x - 11}" y="${e.y - 6}" width="22" height="12" rx="5" fill="${url(p, "glass")}" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.6"/>` +
+      `<rect x="${e.x - 11}" y="${e.y - 6}" width="22" height="12" rx="5" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.6"/>` +
       `<path d="M${e.x - 7} ${e.y - 3} q 2 -2 5 -1.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>` +
       `<path d="M${e.x + 12} ${e.y + 2} L ${e.x + 16} ${e.y + 2} L ${e.x + 16} ${e.y - 14} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
   }),
@@ -560,17 +567,26 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`,
   }),
   "coral-crown": (p, { head: h }) => ({
-    front: [-9, -3, 4, 10]
-      .map((dx, i) => {
-        const x = h.x + dx,
-          tall = 9 + (i % 2) * 4;
-        return (
-          `<path d="M${x} ${h.y + 4} L ${x} ${h.y - tall}" stroke="${url(p, "acc")}" stroke-width="3.2" stroke-linecap="round"/>` +
-          `<path d="M${x} ${h.y - tall * 0.4} l ${i % 2 ? 4 : -4} -4" stroke="${p.c.trim}" stroke-width="2.4" stroke-linecap="round"/>` +
-          `<circle cx="${x}" cy="${h.y - tall}" r="1.9" fill="${light(p.c.trim, 0.4)}"/>`
-        );
-      })
-      .join(""),
+    // Coral branches growing from a band of coral round its head.
+    front:
+      [-9, -3, 4, 10]
+        .map((dx, i) => {
+          const x = h.x + dx,
+            tall = 9 + (i % 2) * 4;
+          return (
+            `<path d="M${x} ${h.y + 3} L ${x} ${h.y - tall}" stroke="${url(p, "acc")}" stroke-width="3.2" stroke-linecap="round"/>` +
+            `<path d="M${x} ${h.y - tall * 0.4} l ${i % 2 ? 4 : -4} -4" stroke="${p.c.trim}" stroke-width="2.4" stroke-linecap="round"/>` +
+            `<circle cx="${x}" cy="${h.y - tall}" r="1.9" fill="${light(p.c.trim, 0.4)}"/>`
+          );
+        })
+        .join("") +
+      `<path d="M${h.x - 11.5} ${h.y + 1.6} Q ${h.x} ${h.y + 5.6} ${h.x + 11.5} ${h.y + 1.6} L ${h.x + 11.5} ${h.y + 4.6} Q ${h.x} ${h.y + 8.6} ${h.x - 11.5} ${h.y + 4.6} Z" fill="${dark(p.c.trim, 0.12)}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>` +
+      [-7.5, -2.5, 2.5, 7.5]
+        .map(
+          (dx) =>
+            `<circle cx="${h.x + dx}" cy="${(h.y + 4.2 + (1 - (dx / 11.5) ** 2) * 1.6).toFixed(1)}" r="1" fill="${light(p.c.trim, 0.45)}"/>`,
+        )
+        .join(""),
   }),
   "wizard-hat": (p, { head: h }) => ({
     front:
@@ -579,19 +595,24 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       star(h.x - 1, h.y - 7, 2.6, "#ffd60a") +
       star(h.x + 4, h.y - 1, 1.8, "#fff"),
   }),
-  "gem-shell": (p) => ({
-    front: [
-      [50, 49, 4.4, p.c.trim],
-      [34, 59, 3.6, light(p.c.trim, 0.3)],
-      [66, 59, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
-      [42, 41.5, 2.4, "#fff"],
-      [58, 41.5, 2.4, "#fff"],
-    ]
-      .map(([x, y, r, fill]) =>
-        gem(x as number, y as number, r as number, fill as string, p.line),
-      )
-      .join(""),
-  }),
+  "gem-shell": (p, { back: b }) => {
+    // On the shell, clear of its head (which lies over the shell: from
+    // three-quarters round, out on the left, so the gems move right).
+    const q = b.x - 50;
+    return {
+      front: [
+        [50 + q, 49, 4.4, p.c.trim],
+        [33 + q * 1.4, 59 - q, 3.6, light(p.c.trim, 0.3)],
+        [67 + q, 59, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
+        [42 + q, 41.5, 2.4, "#fff"],
+        [58 + q, 41.5, 2.4, "#fff"],
+      ]
+        .map(([x, y, r, fill]) =>
+          gem(x as number, y as number, r as number, fill as string, p.line),
+        )
+        .join(""),
+    };
+  },
   "nebula-crown": (p, { head: h }) => ({
     back: `<circle cx="${h.x}" cy="${h.y - 6}" r="12" fill="${p.c.body2 ?? p.c.trim}" opacity=".25"/>`,
     front:
@@ -704,7 +725,9 @@ const ACC_TURNED: Partial<
       };
     },
     back: (p, { neck: n }) => ({
-      front: `<path d="M${n.x - n.w * 0.38} ${n.y - 4} Q ${n.x} ${n.y + 4} ${n.x + n.w * 0.38} ${n.y - 4}" fill="none" stroke="${dark(p.c.accent, 0.2)}" stroke-width="1.2"/><circle cx="${n.x}" cy="${n.y}" r="1.3" fill="${dark(p.c.accent, 0.2)}"/>`,
+      front:
+        `<path d="M${n.x - n.w * 0.4} ${n.y - 5} Q ${n.x} ${n.y - 3} ${n.x + n.w * 0.4} ${n.y - 5}" fill="none" stroke="${dark(p.c.accent, 0.2)}" stroke-width="1.1"/>` +
+        `<circle cx="${n.x}" cy="${n.y - 4}" r="1.2" fill="none" stroke="${dark(p.c.accent, 0.25)}" stroke-width=".9"/>`,
     }),
   },
   "bow-tie": {
@@ -764,10 +787,10 @@ const ACC_TURNED: Partial<
   goggles: {
     side: (p, { head: h }) => ({
       front:
-        `<path d="M${h.x - 12} ${h.y + 9} Q ${h.x + 2} ${h.y + 4} ${h.x + 19} ${h.y + 11}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
-        `<ellipse cx="${h.x - 12}" cy="${h.y + 8.5}" rx="4" ry="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
-        `<ellipse cx="${h.x - 13.2}" cy="${h.y + 8.5}" rx="2.4" ry="4.4" fill="${url(p, "glass")}"/>` +
-        `<path d="M${h.x - 14} ${h.y + 6} q .6 -1.6 1.8 -1.6" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/>`,
+        `<path d="M${h.x - 11} ${h.y + 4.5} Q ${h.x + 2} ${h.y} ${h.x + 19} ${h.y + 8}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
+        `<ellipse cx="${h.x - 11}" cy="${h.y + 4}" rx="4" ry="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
+        `<ellipse cx="${h.x - 12.2}" cy="${h.y + 4}" rx="2.4" ry="4.4" fill="${url(p, "glass")}"/>` +
+        `<path d="M${h.x - 13} ${h.y + 1.5} q .6 -1.6 1.8 -1.6" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/>`,
     }),
     back: (p, { head: h }) => ({
       front:
@@ -778,12 +801,13 @@ const ACC_TURNED: Partial<
   bandana: {
     side: (p, { head: h }) => ({
       front:
-        `<path d="M${h.x - 16} ${h.y + 11} Q ${h.x} ${h.y + 1} ${h.x + 17} ${h.y + 9} L ${h.x + 17} ${h.y + 14} Q ${h.x} ${h.y + 6} ${h.x - 15} ${h.y + 16} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
+        // Across its brow, above its eye (its top at h.y + 11.3).
+        `<path d="M${h.x - 16} ${h.y + 6} Q ${h.x} ${h.y - 1} ${h.x + 17} ${h.y + 9} L ${h.x + 17} ${h.y + 14} Q ${h.x} ${h.y + 5} ${h.x - 15} ${h.y + 10.5} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
         `<path d="M${h.x + 16} ${h.y + 11} l 8 -2 l -2 6 l 6 4 l -9 -1 Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
         [-10, -3, 4, 11]
           .map(
             (dx) =>
-              `<circle cx="${h.x + dx}" cy="${h.y + 9 - dx * 0.05}" r="1.1" fill="#fff"/>`,
+              `<circle cx="${h.x + dx}" cy="${h.y + 7.6 + dx * 0.1}" r="1.1" fill="#fff"/>`,
           )
           .join(""),
     }),
@@ -816,7 +840,7 @@ const ACC_TURNED: Partial<
       back: `<path d="M${e.x + 9} ${e.y + 3} L ${e.x + 13} ${e.y + 3} L ${e.x + 13} ${e.y - 13} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
       front:
         `<path d="M${e.x + 4} ${e.y - 3} Q ${e.x + 10} ${e.y - 5} ${e.x + 14} ${e.y - 1}" fill="none" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.2"/>` +
-        `<rect x="${e.x - 4.5}" y="${e.y - 6}" width="9.5" height="12" rx="4" fill="${url(p, "glass")}" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.4"/>` +
+        `<rect x="${e.x - 4.5}" y="${e.y - 6}" width="9.5" height="12" rx="4" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.4"/>` +
         `<path d="M${e.x - 2.4} ${e.y - 3} q 1 -1.6 2.6 -1.4" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
     }),
   },
@@ -994,8 +1018,34 @@ function accessoryIn(
     // turned anchors (SHAPES), what sits on the head or neck narrower.
     const behind = view === "back3q";
     const own = behind ? ACC_TURNED[acc]?.back : undefined;
-    const drawn = own ? own(p, shape) : ACCESSORIES[acc](p, shape);
     const kind = ACC_KIND[acc];
+    // What sits on the face itself (goggles over the eyes) turns with the
+    // face, not the round of the skull: over its eyes' middle.
+    if (!behind && acc === "goggles") {
+      // Its strap still runs from the head's edge round to the back (the
+      // view narrows it about its new middle: these are the ends before).
+      const { x, w } = shape.head,
+        at = shape.eyes.x,
+        out = (to: number) => at + (to - at) / 0.9;
+      shape = {
+        ...shape,
+        head: { ...shape.head, x: at, span: [out(x - w / 2), out(x + w / 2)] },
+      };
+    }
+    if (!behind && acc === "headphones") {
+      // Its far ear is by the edge of its head: the far cup goes behind
+      // it, out past its far eye (`out` undoes the view's narrowing).
+      const { x, w } = shape.head,
+        out = (to: number) => x + (to - x) / 0.9;
+      shape = {
+        ...shape,
+        head: {
+          ...shape.head,
+          span: [out(shape.eyes.x - 11.5), x + w / 2 + 2],
+        },
+      };
+    }
+    const drawn = own ? own(p, shape) : ACCESSORIES[acc](p, shape);
     const { neck: n } = shape;
     const at =
       kind === "head" ? shape.head.x : kind === "neck" ? n.x : undefined;
