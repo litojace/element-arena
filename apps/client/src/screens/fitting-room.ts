@@ -14,7 +14,14 @@ import { itemPicture } from "../shop-ui";
 import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { esc, price, rarityTag, shardPrice } from "../ui/components";
 import { parse, patch } from "../ui/patch";
-import { fitDrop, previewViewBox, SHOP_PREVIEW } from "../shop-preview-layout";
+import {
+  fitDrop,
+  previewViewBox,
+  SHOP_PREVIEW,
+  stageSideRoom,
+  stageSideZoom,
+} from "../shop-preview-layout";
+import { DRAWN_ENTRANCES } from "../skins/collection-fx";
 import {
   cartArt,
   cartBill,
@@ -372,10 +379,27 @@ export function openFittingRoom(
     if (width <= 0 || height <= 0) return;
     // A phone's band for Entrance and Victory (--fit-drop), as the rig reads it.
     const band = fitDrop(host);
+    const action = host.dataset.previewAction ?? "idle";
+    // A drawn entrance as wide as the stage zooms the camera out (the rig's
+    // own camera: shop-preview.ts sideZoom).
+    let entrance: string | undefined;
+    try {
+      entrance = JSON.parse(
+        decodeURIComponent(host.dataset.previewLook ?? "%7B%7D"),
+      ).entrance;
+    } catch {
+      entrance = undefined;
+    }
     const box = previewViewBox(
-      host.dataset.previewAction ?? "idle",
+      action,
       Math.max(1, Math.round((SHOP_PREVIEW.width * height) / width)),
       (band * SHOP_PREVIEW.width) / width,
+      stageSideZoom(
+        stageSideRoom(host, host.closest(".fit-stage")),
+        action === "entrance" && entrance
+          ? (DRAWN_ENTRANCES[entrance]?.reach.w ?? 0) / 2
+          : 0,
+      ),
     );
     host
       .querySelectorAll(":scope > .stage-light, .shop-preview-fallback > svg")

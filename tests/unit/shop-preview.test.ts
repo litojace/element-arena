@@ -119,6 +119,7 @@ vi.mock("../../apps/client/src/animation/rig", () => ({
 }));
 vi.mock("../../apps/client/src/skins/collection-fx", () => ({
   drawCollectionAura: vi.fn(),
+  DRAWN_ENTRANCES: {},
 }));
 
 function panel(
@@ -142,6 +143,8 @@ function panel(
     },
     getBoundingClientRect: vi.fn(() => ({ width: 400, height: 260 })),
     querySelector: () => null,
+    // No stage around it: nothing hides the canvas's sides (stageSideRoom).
+    closest: () => null,
     getAttribute: () => "Snowcap animated preview",
     setAttribute: vi.fn(),
     removeAttribute: vi.fn(),

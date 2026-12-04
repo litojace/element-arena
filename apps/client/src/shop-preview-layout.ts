@@ -61,7 +61,12 @@ const PREVIEW_FX_MARGIN = 6;
  * whole canvas: the camera moves up for it, and zooms out if the canvas is
  * too short for it (the trophy of Trophy victory rose out of the frame).
  */
-export function shopPreviewCamera(action: string, height: number, top = 0) {
+export function shopPreviewCamera(
+  action: string,
+  height: number,
+  top = 0,
+  maxZoom = Infinity,
+) {
   const { y, scale, cameraY } = SHOP_PREVIEW;
   const below = Math.max(1, height - top);
   let zoom = shopPreviewZoom(action, below);
@@ -71,11 +76,42 @@ export function shopPreviewCamera(action: string, height: number, top = 0) {
     const from = y - (PREVIEW_FX_TOP + PREVIEW_FX_MARGIN) * scale,
       to = y + (PREVIEW_FX_BOTTOM + PREVIEW_FX_MARGIN) * scale;
     zoom = Math.min(zoom, height / (to - from));
+    // Wider than the stage shows (stageSideZoom): zoom out to fit it.
+    if (maxZoom < zoom) {
+      zoom = maxZoom;
+      centerY = cameraY - top / (2 * zoom);
+    }
     const half = height / (2 * zoom);
     // As close to where the fighter stood as keeps all of it in view.
     centerY = Math.min(Math.max(centerY, to - half), from + half);
   }
   return { zoom, centerY };
+}
+
+/**
+ * How far the stage shows on the fighter's narrower side, in canvas units
+ * (the canvas is SHOP_PREVIEW.width wide). On a phone the canvas is wider
+ * than the stage it stands in (`clip`, which hides the rest): at 667×375,
+ * 314 px of canvas in a 210 px stage. Infinity without a clip. Read on
+ * resize, never in a frame loop.
+ */
+export function stageSideRoom(host: Element, clip: Element | null) {
+  if (!clip) return Infinity;
+  const c = host.getBoundingClientRect(),
+    v = clip.getBoundingClientRect();
+  if (c.width <= 0 || v.width <= 0) return Infinity;
+  const feet = c.left + (c.width * SHOP_PREVIEW.x) / SHOP_PREVIEW.width;
+  const px = Math.min(feet - v.left, v.right - feet);
+  return (Math.max(1, px) * SHOP_PREVIEW.width) / c.width;
+}
+/**
+ * The most the camera may zoom in for an effect `halfWidth` rig units to
+ * either side of the fighter (a drawn entrance's reach: Rainbow's arch and
+ * clouds), so all of it shows across `room` (stageSideRoom). Owner, 4 Dec
+ * 2026: on a small phone the arch's feet and clouds left the stage.
+ */
+export function stageSideZoom(room: number, halfWidth = 0) {
+  return halfWidth > 0 ? room / (halfWidth * SHOP_PREVIEW.scale) : Infinity;
 }
 
 /** The stage's --fit-drop in px (a phone's band for Entrance and Victory,
@@ -91,9 +127,10 @@ export function previewViewBox(
   action: string,
   height: number = SHOP_PREVIEW.height,
   top = 0,
+  maxZoom = Infinity,
 ) {
   const { width, x, y, scale } = SHOP_PREVIEW;
-  const { zoom, centerY } = shopPreviewCamera(action, height, top);
+  const { zoom, centerY } = shopPreviewCamera(action, height, top, maxZoom);
   const artScale = scale * 0.5 * zoom;
   const screenY = height / 2 + (y - centerY) * zoom;
   return [
