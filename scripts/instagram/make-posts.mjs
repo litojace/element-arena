@@ -130,7 +130,7 @@ const POSTS = [
     name: "duels",
     kind: "shot",
     el: EL.water,
-    art: screen("duels/014.png"),
+    art: screen("duels/004.png"),
     eyebrow: "1v1 duels",
     title: "Dodge. Dash. Land the big one.",
     line: "Every fight is live: aim your skills, read your rival, time your ultimate.",
