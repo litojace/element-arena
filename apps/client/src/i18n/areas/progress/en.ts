@@ -38,7 +38,7 @@ export const progress = {
   "progress.missions.change": "Change this mission: {mission}",
   "progress.missions.howTo": "How to complete: {mission}",
   "progress.missions.saveNote":
-    "Finish the match or raid to save progress. Solo test mode does not count.",
+    "Finish the match or raid to save your progress. Solo test mode doesn't count.",
   "progress.missions.rowLabel":
     "{mission}: {n} of {target}. How to complete it",
   "progress.missions.progress": "{mission} progress",
@@ -55,27 +55,27 @@ export const progress = {
   "progress.missions.caps":
     "Coins today: raid clears {raids}/{raidCap} paid, matches against players {pvp}/{pvpCap} paid. Matches against bots count for missions; they pay coins only as Quick Match's stand-in (+{win} a win).",
   "progress.missions.pay":
-    "Coins and XP are added the moment a mission is done. Finish all {total} every day: the {days}th day pays +{bonus}.",
+    "Coins and XP land the moment a mission's done. Finish all {total} every day and the {days}th day pays +{bonus}.",
   "progress.missions.payAllDone":
-    "All done for today. Coins and XP are added the moment a mission is done. Finish all {total} every day: the {days}th day pays +{bonus}.",
+    "All done for today, nice work! Coins and XP land the moment a mission's done. Finish all {total} every day and the {days}th day pays +{bonus}.",
   "progress.missions.changes.one":
     "{n} free mission change per day; changing a mission resets its progress.",
   "progress.missions.changes.other":
     "{n} free mission changes per day; changing a mission resets its progress.",
   "progress.missions.together":
-    "A mission marked With others needs friends: swap it for one you can do alone.",
+    "A mission marked With others needs friends. Solo? Swap it for one you can do alone.",
   "progress.missions.tapHint": "Tap a mission to see how to complete it.",
   "progress.missions.empty.title": "No missions yet",
   "progress.missions.empty.text":
-    "Today's missions arrive with your first answer from the server.",
+    "Today's missions land as soon as the server answers.",
   "progress.missions.loading.title": "Loading missions",
-  "progress.missions.loading.text": "One moment…",
+  "progress.missions.loading.text": "Hang tight…",
   "progress.missions.problem.title": "Missions aren't available",
   "progress.missions.guest.title": "Log in for missions",
   "progress.missions.guest.text":
     "Log in to get {n} daily missions that pay coins.",
-  "progress.missions.ready": "New mission ready.",
-  "progress.missions.failed": "That didn't work. Try again.",
+  "progress.missions.ready": "Fresh mission ready!",
+  "progress.missions.failed": "That didn't go through. Try again?",
 
   // The daily gift, on top of Missions.
   "progress.gift.label": "Daily gift",
@@ -83,7 +83,7 @@ export const progress = {
   "progress.gift.taken": "Taken: {gift}",
   "progress.gift.tomorrow": "Tomorrow: {gift}",
   "progress.gift.today": "Today: {gift}",
-  "progress.gift.comeBack": "Come back every day for a bigger one.",
+  "progress.gift.comeBack": "Come back daily: it keeps growing.",
   "progress.gift.calendar": "Calendar",
   "progress.gift.claim": "Claim",
 
@@ -124,47 +124,47 @@ export const progress = {
   "progress.missionHelp.unknown":
     "Complete the objective shown on this card in a finished match or raid.",
   "progress.missionHelp.play":
-    "Finish matches against bots or other players. Wins and losses count. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raids do not count for this mission.",
+    "Finish matches against bots or other players. Wins and losses count. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raids don't count for this mission.",
   "progress.missionHelp.wins":
-    "Win a full match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears do not count as match wins.",
+    "Win a full match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears don't count as match wins.",
   "progress.missionHelp.pvp-wins":
-    "Win full matches against other players in a room with no bots. Matches must last at least 20 seconds; bot wins and raid clears do not count.",
+    "Win full matches against other players in a room with no bots. Matches must last at least 20 seconds; bot wins and raid clears don't count.",
   "progress.missionHelp.skill-uses":
-    "Activate skills 1–4 in matches or raids. Successful casts, including ultimates, count across multiple games. Basic attacks do not count.",
+    "Use skills 1–4 in matches or raids. Every successful cast counts, ultimates included, and it adds up across games. Basic attacks don't count.",
   "progress.missionHelp.ults":
-    "Fill your ultimate meter, then activate skill 4 in a match or raid. Repeat across matches or raids until you reach the target. EX skills do not count as ultimates.",
+    "Fill your ultimate meter, then fire skill 4 in a match or raid. Keep going across matches or raids until you hit the target. EX skills don't count as ultimates.",
   "progress.missionHelp.raid-clear":
-    "Choose Boss Raid and defeat a boss. Solo and party clears count. Defeats do not count.",
+    "Choose Boss Raid and defeat a boss. Solo and party clears count. Defeats don't count.",
   "progress.missionHelp.raid-clear.as":
-    "Choose Boss Raid as {champions} and defeat a boss. Solo and party clears count. Defeats do not count.",
+    "Choose Boss Raid as {champions} and defeat a boss. Solo and party clears count. Defeats don't count.",
   "progress.missionHelp.revives":
-    "Play a raid with allies. Stand close to a downed ally to fill their revive bar. Each completed revive you helped with counts, even if another ally also helped. Solo self-revives do not count.",
+    "Play a raid with allies. Stand close to a downed ally to fill their revive bar. Every completed revive you helped with counts, even if another ally helped too. Solo self-revives don't count.",
   "progress.missionHelp.raid-peril3":
     "Choose Boss Raid and defeat the boss. Solo or party clears count.",
   "progress.missionHelp.raid-flawless":
-    "Defeat a raid boss without anyone in the party being downed during the entire run. You can do this solo. Taking damage is allowed; being revived does not restore a flawless run.",
+    "Defeat a raid boss without anyone in the party being downed during the entire run. You can do this solo. Taking damage is fine; being revived doesn't restore a flawless run.",
   "progress.missionHelp.feat":
-    "Win a raid while completing that boss's special feat. The challenges below must be completed within one run.",
+    "Win a raid while pulling off that boss's special feat. The challenges below must be done within one run.",
   "progress.missionHelp.hard-bot-win":
-    "Choose Hard under bot difficulty on the home screen, then select Battle an AI bot and win the full match. Completed matches count at any duration. Easy and Normal bots do not count.",
+    "Choose Hard under bot difficulty on the home screen, then select Battle an AI bot and win the full match. Completed matches count at any duration. Easy and Normal bots don't count.",
   "progress.missionHelp.wins-with":
-    "Choose {champions}, then win a match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears do not count.",
+    "Choose {champions}, then win a match against a bot or other players. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds. Raid clears don't count.",
   "progress.missionHelp.teams-unharmed":
     "Win a full 2v2 Teams match without your fighter being knocked out in any round. Your teammate may be knocked out. Completed bot matches have no minimum duration; matches against players must last at least 20 seconds.",
   "progress.missionHelp.bot-wins":
-    "Select Battle an AI bot and win full matches on any difficulty. Completed matches count at any duration. Wins against players do not count for this mission.",
+    "Select Battle an AI bot and win full matches on any difficulty. Completed matches count at any duration. Wins against players don't count for this mission.",
   "progress.missionHelp.minutes":
-    "Finish matches or raids. Combat time adds together across finished games, including leftover seconds from short games; progress shows whole minutes. Time in menus does not count. You do not need to reach the target in one game.",
+    "Finish matches or raids. Combat time adds up across finished games, including leftover seconds from short games; progress shows whole minutes. Time in menus doesn't count. You don't need to hit the target in one game.",
   "progress.missionHelp.raid-play":
-    "Finish a raid by defeating the boss or reaching a defeat result. A defeat must last at least 20 seconds to count. Leaving early does not count.",
+    "Finish a raid by defeating the boss or reaching a defeat result. A defeat must last at least 20 seconds to count. Leaving early doesn't count.",
   "progress.missionHelp.raid-solo":
-    "Start a Boss Raid with only yourself in the party and defeat the boss. Clearing a raid with another player does not count as solo.",
+    "Start a Boss Raid with only yourself in the party and defeat the boss. Clearing a raid with another player doesn't count as solo.",
   "progress.missionHelp.raid-solo-p2":
     "Start a Boss Raid with only yourself in the party and defeat the boss.",
   "progress.missionHelp.raid-party":
-    "Create a Boss Raid room, invite someone from your Friends list, and defeat the boss together.",
+    "Create a Boss Raid room, invite someone from your Friends list, and take the boss down together.",
   "progress.missionHelp.ffa-wins":
-    "Choose Free-for-all, play against other players with no bots, and win the full match. The match must last at least 20 seconds. Duel and 2v2 wins do not count.",
+    "Choose Free-for-all, play against other players with no bots, and win the full match. The match must last at least 20 seconds. Duel and 2v2 wins don't count.",
 
   // The Journey.
   "progress.journey.title": "Journey",
@@ -189,7 +189,7 @@ export const progress = {
   "progress.journey.playerLevelProgress": "Player level {level} progress",
   "progress.journey.nextMilestone": "Next milestone · Level {level} · {names}",
   "progress.journey.allMilestones":
-    "Every milestone earned. Seasons keep bringing new rewards.",
+    "Every milestone earned. Iconic! Seasons keep bringing new rewards.",
   "progress.journey.tier.earned": "earned",
   "progress.journey.tier.next": "next",
   "progress.journey.tier.coinsLabel": "Tier {tier}: {coins} coins, {state}",
@@ -213,7 +213,7 @@ export const progress = {
   "progress.journey.levelStep": "Level {level} → {next}",
   "progress.journey.max": "Max",
   "progress.journey.levelProgress": "Level {level} progress",
-  "progress.journey.allLevelRewards": "Every level reward is yours.",
+  "progress.journey.allLevelRewards": "Every level reward is yours!",
   "progress.journey.seasonRoad": "Season road",
   "progress.journey.seasonRoadNote":
     "{tiers} tiers · {cosmetics} cosmetics · every tier pays {coins} coins",
@@ -222,7 +222,7 @@ export const progress = {
   "progress.journey.goalXpEach": "+{xp} XP each",
   "progress.journey.resetsIn": "Resets in {time}",
   "progress.journey.seasonNote":
-    "All earned account XP also advances this season. Rewards are added automatically; earned cosmetics stay yours. Repeated cosmetics from a returning theme pay 100 extra coins.",
+    "All the account XP you earn also moves this season along. Rewards land on their own; earned cosmetics stay yours. Repeated cosmetics from a returning theme pay 100 extra coins.",
   "progress.journey.prize.earned": "✓ Earned",
   "progress.journey.prize.title": "Title",
   "progress.journey.prize.reward": "Reward",
@@ -232,7 +232,7 @@ export const progress = {
   "progress.journey.earn.xp":
     "Match against players: {win} XP for a win, {loss} for a loss ({ffa} for a free-for-all loss that took a round). AI matches: {bot} XP. Raid clears: {one} / {two} / {three} XP by the boss's stars, half after your first {full} clears each day. Raid attempts earn {phase} XP per phase reached. Daily missions add 50 XP. Daily Spark: the first {spark} XP you earn each day count double.",
   "progress.journey.earn.rules":
-    "Results need at least 20 seconds of play and participation. Practice and abandoned matches do not award XP. Rewards are added automatically.",
+    "Results need at least 20 seconds of play and participation. Practice and abandoned matches don't award XP. Rewards land on their own.",
   "progress.journey.levelsNote":
     "Every level earns 30 coins, and 100 coins from level 50 to {max}. Milestones bring cosmetics and titles. Your level never changes combat stats.",
   "progress.journey.arcade.kicker": "This week's arcade",
@@ -284,14 +284,14 @@ export const progress = {
   "progress.journey.foot.pick": "Pick a reward to see it.",
   "progress.journey.foot.line": "{source} · {state}",
   "progress.journey.foot.arriving": "Arriving soon",
-  "progress.journey.foot.keepLevelling": "Keep levelling up",
+  "progress.journey.foot.keepLevelling": "Keep leveling up",
   "progress.journey.foot.seasonXp": "{source} · {xp} season XP",
   "progress.journey.wardrobe": "Wardrobe",
   "progress.journey.equip": "Equip",
   "progress.journey.equipped": "Equipped",
   "progress.journey.equipping": "Equipping…",
   "progress.journey.problem": "Problem",
-  "progress.journey.equipFailed": "Could not equip that reward.",
+  "progress.journey.equipFailed": "Couldn't equip it. Try again?",
 
   // Pets (the Shop's Pets tab).
   "progress.pets.stageLabel": "Pet stage",
@@ -324,7 +324,7 @@ export const progress = {
   "progress.pets.powerLabel": "{pet}'s power",
   "progress.pets.wakeGroup": "Wake its power",
   "progress.pets.fair":
-    "Powers work against bots, bosses and the Spire, and bots bring a pet of the same kind. Against people your pet is company only. Your pet stays yours after its power sleeps; skins are yours for good.",
+    "Powers work against bots, bosses and the Spire, and bots bring a pet of the same kind. Against people your pet is company only. Your pet stays yours even when its power naps; skins are yours for good.",
   "progress.pets.power.mend": "Mend",
   "progress.pets.power.mend.text":
     "When you're hit: 10% chance to heal 5% of your health.",
@@ -334,7 +334,7 @@ export const progress = {
   "progress.pets.power.guard": "Guard",
   "progress.pets.power.guard.text":
     "A heavy blow (10%+ of your health): 30% chance to halve it.",
-  "progress.pets.loading": "Loading your pets…",
+  "progress.pets.loading": "Rounding up your pets…",
   "progress.pets.unavailable.title": "Pets aren't available",
   "progress.pets.unavailable.text":
     "Pets need the latest database update. Try again soon.",
@@ -343,7 +343,7 @@ export const progress = {
   "progress.pets.skins": "{pet} skins",
   "progress.pets.ownedCount": "{have}/{total} owned",
   "progress.pets.foot.title": "Pets",
-  "progress.pets.foot.note": "A companion at your side in battle.",
+  "progress.pets.foot.note": "Your cozy sidekick in battle.",
   "progress.pets.buy": "Buy",
   "progress.pets.needMore": "You need {n} more coins",
   "progress.pets.testing": "Testing: purchases don't spend coins",
@@ -351,7 +351,7 @@ export const progress = {
   "progress.pets.earnCoins": "Earn coins",
   "progress.pets.wakePlan": "Wake {pet} with a plan above to take it along",
   "progress.pets.wakeFree": "Wake {pet} free above to take it along",
-  "progress.pets.following": "{pet} is following you",
+  "progress.pets.following": "{pet} is tagging along",
   "progress.pets.takeInto": "Take {pet} into battle in it",
   "progress.pets.putAway": "Put away",
   "progress.pets.takeAlong": "Take along",

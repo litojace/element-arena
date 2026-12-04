@@ -220,7 +220,7 @@ test("changing a mission asks the server and shows its answer", async ({
   const change = page.locator('[data-mission-change="1"]');
   await change.click();
   await expect(page.locator(".missions-status")).toHaveText(
-    "New mission ready.",
+    "Fresh mission ready!",
   );
   await expect(page.locator(".missions-row").nth(1)).toContainText(
     "Play for 10 minutes",
