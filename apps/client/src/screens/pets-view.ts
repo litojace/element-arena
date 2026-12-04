@@ -277,7 +277,7 @@ function powerPanel(species: PetSpecies, d: PetsData) {
     left > 0
       ? `<span class="pet-power-left is-awake">${menuIcon("sparkle")}${t("progress.pets.awakeLeft", { time: esc(petTimeWords(left)) })}</span>`
       : `<span class="pet-power-left">${owned?.adopted ? t("progress.pets.asleepPlan") : t(owned?.trialUsed ? "progress.pets.adoptAny" : "progress.pets.adoptFree", { pet: esc(info.name) })}</span>`;
-  return `<section class="pet-power" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(t("progress.pets.powerLabel", { pet: info.name }))}"><div class="pet-power-head"><b class="pet-power-name">${esc(power)}</b>${awake}</div><p class="pet-power-text">${esc(powerText(info.power))}</p><div class="pet-plans${trial ? " has-trial" : ""}" role="group" aria-label="${t("progress.pets.wakeGroup")}">${trial}${plans}</div><p class="ui-note pet-fair">${menuIcon("info")}${esc(translated("progress.pets.fair", `${PET_FAIR_NOTE} Your pet stays yours after its power sleeps; skins are yours for good.`))}</p></section>`;
+  return `<section class="pet-power" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(t("progress.pets.powerLabel", { pet: info.name }))}"><div class="pet-power-head"><b class="pet-power-name">${esc(power)}</b>${awake}</div><p class="pet-power-text">${esc(powerText(info.power))}</p><div class="pet-plans${trial ? " has-trial" : ""}" role="group" aria-label="${t("progress.pets.wakeGroup")}">${trial}${plans}</div><p class="ui-note pet-fair">${menuIcon("info")}${esc(translated("progress.pets.fair", `${PET_FAIR_NOTE} Your pet stays yours even when its power naps; skins are yours for good.`))}</p></section>`;
 }
 
 function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {

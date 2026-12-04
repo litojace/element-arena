@@ -93,10 +93,10 @@ export const plaza = {
   "plaza.pair.dance": "Dance together",
   "plaza.pair.wants.highfive": "{name} wants a high five!",
   "plaza.pair.wants.hug": "{name} wants a hug!",
-  "plaza.pair.wants.dance": "{name} wants a dance together!",
+  "plaza.pair.wants.dance": "{name} wants to dance with you!",
   "plaza.pair.asked.highfive": "Asked {name} for a high five…",
   "plaza.pair.asked.hug": "Asked {name} for a hug…",
-  "plaza.pair.asked.dance": "Asked {name} for a dance together…",
+  "plaza.pair.asked.dance": "Asked {name} to dance…",
   "plaza.pair.failed": "That didn't go through. Try again.",
   "plaza.pair.cantAsk": "They can't be asked right now.",
   "plaza.pair.accept": "Accept",
@@ -136,7 +136,7 @@ export const plaza = {
 
   // The HUD.
   "plaza.aria": "Plaza",
-  "plaza.busy": "The Plaza is busy. Try again soon.",
+  "plaza.busy": "The Plaza is packed. Try again soon.",
   "plaza.clock.title": "Preview day or night",
   "plaza.map.button": "Map",
   "plaza.map.buttonAria": "Plaza map (M)",
@@ -176,7 +176,7 @@ export const plaza = {
   "plaza.folk.captain": "Captain",
   "plaza.folk.playmaker": "Playmaker",
   "plaza.coins": "+{coins} coins",
-  "plaza.tripped": "Tripped! Press Space to jump the hurdles.",
+  "plaza.tripped": "Oops, tripped! Press Space to jump the hurdles.",
 
   // Plaza today: the round button and its list.
   "plaza.today.title": "Plaza today",
@@ -200,7 +200,7 @@ export const plaza = {
   "plaza.feed.quest": "Quest complete: {quest} · +{coins} {coin}",
   "plaza.feed.firstCatch": "First catch: {fish} · +{coins} {coin}",
   "plaza.feed.title": "Title earned: {title}",
-  "plaza.toast.bookDone": "Fish book complete! Title earned: {title}",
+  "plaza.toast.bookDone": "Fish book complete! The {title} title is yours!",
   "plaza.fx.goal": "GOAL!",
   "plaza.toast.goal": "GOAL! You scored",
   "plaza.feed.goal": "{name} scored a goal on the pitch",
@@ -224,7 +224,7 @@ export const plaza = {
   // The TOP DASH board, tapped.
   "plaza.board.week": "TOP DASH this week: {rows}",
   "plaza.board.row": "{name} {s}s",
-  "plaza.board.none": "No laps this week yet. Run one!",
+  "plaza.board.none": "No laps this week yet. Go grab #1!",
 
   // The map.
   "plaza.map.title": "Plaza map",
@@ -287,7 +287,7 @@ export const plaza = {
   "plaza.album.open": "Open photo: {caption}",
   "plaza.album.emptyTitle": "No photos yet",
   "plaza.album.emptyText":
-    "Take one at the Photo Spot, then press Save to album.",
+    "Strike a pose at the Photo Spot, then press Save to album.",
   "plaza.album.errorTitle": "The album can't open here",
   "plaza.album.errorText":
     "This browser won't keep photos. Use Save picture on the polaroid.",
@@ -334,7 +334,7 @@ export const plaza = {
   "plaza.fish.btn.reel": "Reel",
   "plaza.fish.btn.cast": "Cast",
   "plaza.fish.hint.casting": "Casting…",
-  "plaza.fish.hint.wait": "Wait for the bite. A nibble is not a bite!",
+  "plaza.fish.hint.wait": "Wait for the bite. A nibble doesn't count!",
   "plaza.fish.hint.bite": "It's biting! Reel it in!",
   "plaza.fish.hint.strain": "Ease off! The line is straining",
   "plaza.fish.hint.slack": "Reel in! It's swimming off",

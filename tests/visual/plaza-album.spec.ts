@@ -198,7 +198,7 @@ for (const size of SIZES) {
         const empty = page.locator(".pz-album-empty");
         await expect(empty).toContainText("No photos yet");
         await expect(empty).toContainText(
-          "Take one at the Photo Spot, then press Save to album.",
+          "Strike a pose at the Photo Spot, then press Save to album.",
         );
         await expect(page.locator("#pz-album-count")).toHaveText("0 / 30");
         await expect(page.locator("#pz-album-grid .slot.empty")).toHaveCount(

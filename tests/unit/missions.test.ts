@@ -152,7 +152,7 @@ describe("the Missions sheet", () => {
     expect(closed).toContain(
       "How to complete: Win 2 &lt;b&gt;matches&lt;/b&gt;",
     );
-    expect(closed).toContain("Solo test mode does not count");
+    expect(closed).toContain("Solo test mode doesn't count");
     expect(count(closed, /class="missions-guide"[^>]*hidden/g)).toBe(3);
     const open = html(economy(), { help: 1 });
     expect(count(open, /aria-expanded="true"/g)).toBe(1);
@@ -163,8 +163,8 @@ describe("the Missions sheet", () => {
     const s = html(economy(), { busy: 1 });
     expect(count(s, /data-mission-change="\d" disabled/g)).toBe(2);
     expect(s).toContain('aria-busy="true"');
-    expect(html(economy(), { status: "New mission ready." })).toContain(
-      "New mission ready.",
+    expect(html(economy(), { status: "Fresh mission ready!" })).toContain(
+      "Fresh mission ready!",
     );
   });
   it("shows six missions, the all-six bonus and the 7-day streak", () => {
@@ -177,7 +177,7 @@ describe("the Missions sheet", () => {
       expect(s).toContain(
         `${5 - used} change${5 - used === 1 ? "" : "s"} left`,
       );
-      expect(s).toContain("Finish all 6 every day: the 7th day pays +300.");
+      expect(s).toContain("Finish all 6 every day and the 7th day pays +300.");
       expect(count(s, /data-mission-change=/g)).toBe(used === 5 ? 0 : 5);
       for (let slot = 0; slot < 6; slot++)
         expect(count(s, new RegExp(`id="mission-guide-${slot}"`, "g"))).toBe(1);
