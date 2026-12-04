@@ -153,19 +153,20 @@ for (const size of SIZES)
         )
         .toBe(false);
       await page.keyboard.up("d");
+      // Back at heel (40 px behind you, a step aside) within a moment of
+      // stopping, well before it may set off again (2.5 s).
       await expect
         .poll(
           () =>
             page.evaluate(() => {
               const P = (window as any).__plaza.P;
-              // Back at heel: behind you, a step aside.
               return (
                 !P.pet.roam.active &&
-                Math.abs(P.pet.x - P.x) < 40 &&
-                Math.abs(P.pet.y - P.y) < 24
+                Math.abs(P.pet.x - P.x) < 48 &&
+                Math.abs(P.pet.y - P.y) < 16
               );
             }),
-          { timeout: 10_000 },
+          { timeout: 2_000, intervals: [50] },
         )
         .toBe(true);
       expect(errors).toEqual([]);
