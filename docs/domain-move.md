@@ -155,8 +155,10 @@ before step 7 and not since (`auth.sessions.refreshed_at`).
     canonical and the website carries `WebSite` structured data (#899).
     The owner filed Search Console's Change of address from
     `elementarenausa.com` to `tussletails.com` (4 Dec, afternoon PT); Google
-    moves the results over in the following weeks. Keep the 301s for good
-    (Google's guidance: at least 180 days; old links and QR codes live on).
+    moves the results over in the following weeks. Keep the 301s, and the
+    `elementarenausa.com` domain registered, for good: Google asks for at
+    least 180 days (Change of Address help) and generally a year (its
+    site-move guide); old links and QR codes live on.
   - Undo: set the three CNAMEs back to DNS only (and turn the rules off).
     Browsers that cached the 301 keep it.
 
