@@ -87,8 +87,12 @@ export {
   paintCourtStands,
   paintCourtApron,
   paintCourtBeyond,
+  paintCourtSurround,
   COURT_APRON,
   COURT_BEYOND,
+  COURT_SURROUND,
+  SURROUND_RECT,
+  SURROUND_DENSITY,
   SHIFTING_BLOCK,
   STANDS,
 } from "./arena-courts";

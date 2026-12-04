@@ -7128,6 +7128,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   courtAprons = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Further back, above the stands: a phone's camera reaches it past the PvP badge. */
   courtBeyond = new Map<CourtId, Phaser.GameObjects.Image>();
+  /** Each court's plain ground past its walls and apron (phones look there). */
+  courtSurrounds = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Grumblecrag's raid plays on the Coliseum court (no stands strip). */
   courtRaid = false;
   /** Its pillars, shadows, rubble and crumbles (raid-grumble-pillars-rig.ts). */
@@ -7463,6 +7465,31 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       );
     }
     for (const [cid, img] of this.courtBeyond)
+      img.setVisible(standsOn && cid === court);
+    if (standsOn && court && !this.courtSurrounds.has(court)) {
+      // Plain and mostly off screen: baked at half density.
+      const r = kit.SURROUND_RECT,
+        d = kit.SURROUND_DENSITY,
+        key = `court-surround-${court}`;
+      if (!this.textures.exists(key)) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(r.w * d);
+        canvas.height = Math.ceil(r.h * d);
+        const ctx = canvas.getContext("2d")!;
+        ctx.scale(d, d);
+        kit.paintCourtSurround(ctx, court);
+        addCanvasTexture(this.textures, key, canvas);
+      }
+      this.courtSurrounds.set(
+        court,
+        this.add
+          .image(r.x, r.y, key)
+          .setOrigin(0)
+          .setScale(1 / d)
+          .setDepth(-11),
+      );
+    }
+    for (const [cid, img] of this.courtSurrounds)
       img.setVisible(standsOn && cid === court);
 
     if (this.courtRaid)
@@ -9300,6 +9327,15 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             : 0,
           // On a court, no further up than its painted world goes.
           this.activeCourt && !this.courtRaid ? kit.COURT_BEYOND : Infinity,
+          // A phone on a court: look past the walls, as a raid does, so a
+          // fighter by a wall stands clear of the joystick and the skills.
+          !ringside &&
+            touch.enabled &&
+            landscape &&
+            this.activeCourt &&
+            !this.courtRaid
+            ? (raidControlSides ??= measureRaidControls())
+            : undefined,
         );
     // Your ultimate's punch: in the view itself, so the aim, the name
     // plates and the off-screen arrow follow what the camera shows.

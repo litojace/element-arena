@@ -223,7 +223,7 @@ const CONTROL_PAD = 55;
  * The camera centres (world x) that put `p` on screen between the controls
  * at this zoom, with CONTROL_PAD to spare.
  */
-function clearBand(
+export function clearBand(
   p: number,
   zoom: number,
   width: number,
@@ -243,7 +243,7 @@ export function underControls(x: number, width: number, sides: ControlSides) {
   );
 }
 /** The court's edges may scroll past the screen's edges this far (screen px), so a raider at a wall can still stand clear of the controls. */
-function apronFor(sides: ControlSides, zoom: number): ControlSides {
+export function apronFor(sides: ControlSides, zoom: number): ControlSides {
   const pad = CONTROL_PAD * zoom;
   return {
     left: sides.left ? sides.left + pad : 0,
