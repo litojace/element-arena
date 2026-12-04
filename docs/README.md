@@ -9,8 +9,7 @@ TussleTails before the App Store launch, since a Roblox game already has that
 name), and it moved from `elementarenausa.com` to `tussletails.com` the same
 week ([domain move](domain-move.md)). Players see TussleTails everywhere; the
 old name stays where changing it would break something or isn't ours to
-change in the repo: the email addresses (`privacy@` and
-`noreply@mail.elementarenausa.com`), the bundle id, storage keys, package
+change in the repo: the bundle id, storage keys, package
 names (`@arena/…`), database migrations that already ran, and records of
 past work.
 

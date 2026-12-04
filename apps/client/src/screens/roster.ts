@@ -16,7 +16,6 @@ import {
   type RosterTab,
   type RosterView,
 } from "./roster-view";
-import { watchPictures } from "../skin-thumbnails";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 import { skillPreview, type SkillSlot } from "../skills-window";
 import "./roster.css";
@@ -187,8 +186,6 @@ export function openRoster(
       // fighter changes, so the preview is re-attached (afterRender).
       patch(root(), template, next, KEEP_WHOLE);
     template = next;
-    // The Original look is inline SVG, painted once when it has shown.
-    watchPictures(root());
     if (view.focus !== browsed) {
       browsed = view.focus;
       hooks.browse?.(view.focus);

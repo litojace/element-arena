@@ -1,11 +1,14 @@
 import type { CharacterId } from "@arena/shared";
-import { AVATAR_VIEWBOX } from "./creature-design";
-import { fighterArt, fighterAvatar } from "./fighter-art";
+import { fighterArt } from "./fighter-art";
 import { canvasPng, idle, sizedSvg } from "./svg-raster";
 
 /**
  * Skin thumbnails (the Shop and Wardrobe catalogue, Roster → Skins, reward
- * cards) and the Roster's "Original look" as pictures painted once.
+ * cards) and a fighter's Original look beside them, as pictures painted
+ * once. The Original look is drawn in the skins' frame, so it shows at
+ * their size: in the fighter's portrait frame it stood about 1.4× larger
+ * than the skins beside it, and its preview cut off its ears (owner,
+ * 3 Dec 2026).
  *
  * A thumbnail starts as an `<img>` of its SVG, so a screen renders at once.
  * But the SVGs carry masks and filters, and the browser records and rasters
@@ -23,19 +26,12 @@ import { canvasPng, idle, sizedSvg } from "./svg-raster";
  *   boxes the picture's own shape sets the row's height), and
  *   `object-fit: contain` (`.skin-thumb`) puts it where the SVG's own
  *   fitting put the drawing.
- * - The Original look is inline SVG: it keeps its own `<svg>` (same box,
- *   same clipping), emptied, with the bitmap as its CSS background. Inline,
- *   the art shows past its square frame as far as the box is wider or
- *   taller, so the bitmap covers that much more (measured per slot), and the
- *   box clips it as it clipped the art. (An SVG `<image>` inside was drawn
- *   with coarser filtering: 4–20% softer depending on the exact size.)
  * - Bitmaps are drawn larger than the device pixels they show at: the
  *   browser doesn't snap a picture to device pixels, so one shown at about
  *   its own size is resampled, a little softer than the SVG. How much
  *   depends on the size ratio, unevenly; measured at 2× and 3× screens:
  *   skins 1.5× (in whole 53×54 steps) were within 1% of the SVG's sharpness
- *   (1× 2–4% softer, 2× softer again); the Original look at exactly 1.75×
- *   was 1–2% crisper than inline (1.25× and 1.5× 5–14% softer).
+ *   (1× 2–4% softer, 2× softer again).
  * - Never smaller than it shows: each place a thumbnail appears (its
  *   "slot", e.g. the Roster's look cards) remembers the largest size it was
  *   seen at, and a bitmap is used there only if it is at least that big.
@@ -52,13 +48,13 @@ import { canvasPng, idle, sizedSvg } from "./svg-raster";
  * lower, to y 197 under Shadopus, so the frame goes down to 200.
  */
 const THUMB_FRAME = "-12 -26 224 226";
-/** Device pixels drawn per device pixel shown (see above): skins, inline. */
-const OVERSAMPLE = { img: 1.5, inline: 1.75 };
+/** Device pixels drawn per device pixel shown (see above). */
+const OVERSAMPLE = 1.5;
 /**
- * Sizes go in steps of device pixels per art unit: quarters for skins (a
- * bitmap is then 53×54 px times a whole number), twentieths inline.
+ * Sizes go in steps of device pixels per art unit: quarters (a bitmap is
+ * then 53×54 px times a whole number).
  */
-const STEP = { img: 4, inline: 20 };
+const STEP = 4;
 /** At most 648 px a side (1.6 MB once decoded); bigger stays SVG. */
 const MAX_SIDE = 648;
 /**
@@ -67,27 +63,19 @@ const MAX_SIDE = 648;
  */
 const MAX_BITMAPS = 160;
 /**
- * Page rules the inline art obeys, which a picture of it must carry itself:
- * style.css hides the Cragstone reward's cracks. (A fighter's own look draws
- * nothing in them, checked for every fighter; this keeps it so.)
+ * Page rules the art obeys on the page, which a picture of it must carry
+ * itself: style.css hides the Cragstone reward's cracks. (A fighter's own
+ * look draws nothing in them, checked for every fighter; this keeps it so.)
  */
 const PAGE_RULES = "<style>.crag-cracks{display:none}</style>";
 
 type Frame = [x: number, y: number, w: number, h: number];
-interface Source {
-  /** The art as a picture of its own (no ids to scope). */
-  svg: () => string;
-  frame: Frame;
-  /** An `<img>` (contained in the frame), or inline SVG (overflow shows). */
-  inline: boolean;
-  /** Inline only: the markup shown in a slot until there is a bitmap. */
-  markup?: (slot: string) => string;
-}
-/** What a picture needs: device px per art unit, art units shown past the frame. */
+const FRAME = THUMB_FRAME.split(" ").map(Number) as Frame;
+/** Each picture's art as a picture of its own (no ids to scope), by key. */
+const sources = new Map<string, () => string>();
+/** What a picture needs: device px per art unit. */
 interface Need {
   ppu: number;
-  mx: number;
-  my: number;
 }
 interface Bitmap extends Need {
   key: string;
@@ -97,23 +85,15 @@ interface Bitmap extends Need {
 }
 
 const svgUrls = new Map<string, string>();
-const sources = new Map<string, Source>();
-/** `${key}@${ppu}:${mx}:${my}` → bitmap, least recently used first. */
+/** `${key}@${ppu}` → bitmap, least recently used first. */
 const bitmaps = new Map<string, Bitmap>();
 const byUrl = new Map<string, Bitmap>();
 /** Slot → what a bitmap needs there (the most it was seen needing). */
 const slotNeeds = new Map<string, Need>();
-/** Inline slots: whether the box is wider than the frame (the art fits its height). */
-const slotWide = new Map<string, boolean>();
 const failed = new Set<string>();
-/** Inline Original look markup by `${key} ${slot}` (a fighter's own look never changes). */
-const looks = new Map<string, string>();
 
-const covers = (b: Need, n: Need) =>
-  b.ppu >= n.ppu && b.mx >= n.mx && b.my >= n.my;
-const bitmapId = (key: string, n: Need) => `${key}@${n.ppu}:${n.mx}:${n.my}`;
-const parseFrame = (viewBox: string) =>
-  viewBox.trim().split(/\s+/).map(Number) as Frame;
+const covers = (b: Need, n: Need) => b.ppu >= n.ppu;
+const bitmapId = (key: string, n: Need) => `${key}@${n.ppu}`;
 
 /** Where a thumbnail sits, from its scope: "roster-look-voltkit-midnight" → "roster-look". */
 export const thumbSlot = (scope: string, id: string) =>
@@ -122,7 +102,7 @@ export const thumbSlot = (scope: string, id: string) =>
 function svgUrl(key: string) {
   let url = svgUrls.get(key);
   if (!url) {
-    url = `data:image/svg+xml,${encodeURIComponent(sources.get(key)!.svg())}`;
+    url = `data:image/svg+xml,${encodeURIComponent(sources.get(key)!())}`;
     if (svgUrls.size >= 64) svgUrls.delete(svgUrls.keys().next().value!);
     svgUrls.set(key, url);
   }
@@ -144,80 +124,47 @@ function bitmapFor(key: string, need: Need | undefined) {
   return best;
 }
 
-export function skinThumbnail(
-  id: string,
-  champion: CharacterId,
-  stage: number,
-  slot: string,
-) {
-  const key = `${id}:${stage}`;
-  if (!sources.has(key))
-    sources.set(key, {
-      svg: () => fighterArt(champion, THUMB_FRAME, { skin: id, stage }),
-      frame: parseFrame(THUMB_FRAME),
-      inline: false,
-    });
+/**
+ * The `<img>` of the picture `key`: its bitmap where one covers the slot.
+ * With no slot, always its SVG (never measured, never painted).
+ */
+function thumbnail(key: string, svg: () => string, slot?: string) {
+  if (!sources.has(key)) sources.set(key, svg);
+  if (!slot)
+    return `<img class="skin-thumb" src="${svgUrl(key)}" alt="" aria-hidden="true" width="212" height="216" loading="lazy" decoding="async" data-thumb="${key}">`;
   watch();
   const src = bitmapFor(key, slotNeeds.get(slot))?.url ?? svgUrl(key);
   return `<img class="skin-thumb" src="${src}" alt="" aria-hidden="true" width="212" height="216" loading="lazy" decoding="async" data-thumb="${key}" data-thumb-slot="${slot}">`;
 }
 
-/** The inline `<svg>`, emptied, with the bitmap as its background. */
-function backgroundSvg(markup: string, b: Bitmap, frame: Frame, wide: boolean) {
-  const [, , fw, fh] = frame;
-  // Centred like the art (xMidYMid meet), at the frame's scale: the frame
-  // fills the box's height when the box is wider, else its width.
-  const size = wide
-    ? `auto ${(((fh + 2 * b.my) / fh) * 100).toFixed(4)}%`
-    : `${(((fw + 2 * b.mx) / fw) * 100).toFixed(4)}% auto`;
-  return `${markup.slice(0, markup.indexOf(">")).replace("<svg ", `<svg style="background:url(${b.url}) 50% 50% / ${size} no-repeat" `)}></svg>`;
-}
-const withThumb = (markup: string, key: string, slot: string) =>
-  markup.replace(
-    "<svg ",
-    `<svg data-thumb="${key}" data-thumb-slot="${slot}" `,
+export const skinThumbnail = (
+  id: string,
+  champion: CharacterId,
+  stage: number,
+  slot: string,
+) =>
+  thumbnail(
+    `${id}:${stage}`,
+    () => fighterArt(champion, THUMB_FRAME, { skin: id, stage }),
+    slot,
   );
 
 /**
- * A fighter's own look as the Roster's look cards show it (fighterAvatar,
- * inline), painted once. Screens showing it call watchPictures after
- * rendering: inline SVG has no load event to find it by.
+ * A fighter's own look, as a skin's thumbnail beside it: the same frame and
+ * the same size (the Roster's looks and their preview, the Wardrobe's
+ * Original look and its Skin slot). It stays its SVG, as it was when drawn
+ * inline: one picture a screen, so a bitmap saves little, and on CI's
+ * software renderer a bitmap shows softer than its SVG in some places on
+ * the screen (Roster → Skins' first row at 2×: 0.82–0.85 of the SVG's
+ * sharpness there, 0.99 a row lower; the same bitmaps, painted exactly).
  */
-export function originalLook(champion: CharacterId, slot: string) {
-  const key = `look:${champion}`;
-  if (!sources.has(key))
-    sources.set(key, {
-      svg: () =>
-        fighterArt(champion, AVATAR_VIEWBOX).replace(
-          /<svg [^>]*>/,
-          (open) => open + PAGE_RULES,
-        ),
-      frame: parseFrame(AVATAR_VIEWBOX),
-      inline: true,
-      // The same every time for a slot: built once, not on every render.
-      markup: (slot) => {
-        let m = looks.get(`${key} ${slot}`);
-        if (!m) {
-          m = withThumb(
-            fighterAvatar(champion, `${slot}-${champion}`),
-            key,
-            slot,
-          );
-          looks.set(`${key} ${slot}`, m);
-        }
-        return m;
-      },
-    });
-  watch();
-  const source = sources.get(key)!;
-  const markup = source.markup!(slot);
-  const bitmap = slotWide.has(slot)
-    ? bitmapFor(key, slotNeeds.get(slot))
-    : undefined;
-  return bitmap
-    ? backgroundSvg(markup, bitmap, source.frame, slotWide.get(slot)!)
-    : markup;
-}
+export const originalThumbnail = (champion: CharacterId) =>
+  thumbnail(`look:${champion}`, () =>
+    fighterArt(champion, THUMB_FRAME).replace(
+      /<svg [^>]*>/,
+      (open) => open + PAGE_RULES,
+    ),
+  );
 
 /**
  * Phones keep their pictures as SVG, painted by the browser on its own
@@ -252,17 +199,9 @@ function watch() {
     true,
   );
   // Slots may now show their pictures at other sizes: measure again.
-  window.addEventListener("resize", () => {
-    slotNeeds.clear();
-    slotWide.clear();
-  });
+  window.addEventListener("resize", () => slotNeeds.clear());
 }
 
-/** Watch the inline pictures (originalLook) under `root`, once rendered. */
-export function watchPictures(root: ParentNode) {
-  if (!observer) return;
-  root.querySelectorAll("svg[data-thumb]").forEach(look);
-}
 /**
  * Measure an element again before the next frame is painted. Chromium
  * ignores observe() of an element it already observes (a patched one), so
@@ -274,35 +213,17 @@ function look(el: Element) {
 }
 
 /**
- * The bitmap an element shows: null for its SVG, undefined for one dropped
+ * The bitmap a picture shows: null for its SVG, undefined for one dropped
  * from the cache or of another picture (both too small to count).
  */
-function shownBitmap(el: Element, key: string): Bitmap | null | undefined {
-  // Inline art inside: that is what shows (see sized).
-  if (!(el instanceof HTMLImageElement) && el.childElementCount) return null;
-  const url =
-    el instanceof HTMLImageElement
-      ? el.getAttribute("src")
-      : (el as SVGElement).style.backgroundImage.match(/url\("?([^")]+)/)?.[1];
+function shownBitmap(el: HTMLImageElement, key: string) {
+  const url = el.getAttribute("src");
   if (!url?.startsWith("blob:")) return null;
   const b = byUrl.get(url);
   return b?.key === key ? b : undefined;
 }
-function showBitmap(el: Element, key: string, b: Bitmap | null) {
-  const source = sources.get(key)!;
-  if (el instanceof HTMLImageElement) el.src = b ? b.url : svgUrl(key);
-  else {
-    const slot = el.getAttribute("data-thumb-slot")!;
-    const markup = source.markup!(slot);
-    const next = b
-      ? backgroundSvg(markup, b, source.frame, slotWide.get(slot)!)
-      : markup;
-    const style = next.match(/^<svg style="([^"]*)"/)?.[1];
-    if (style) el.setAttribute("style", style);
-    else el.removeAttribute("style");
-    el.innerHTML = next.slice(next.indexOf(">") + 1, -"</svg>".length);
-  }
-}
+const showBitmap = (el: HTMLImageElement, key: string, b: Bitmap | null) =>
+  (el.src = b ? b.url : svgUrl(key));
 
 /** Runs after layout, before the frame is painted. */
 function sized(entries: ResizeObserverEntry[]) {
@@ -310,66 +231,42 @@ function sized(entries: ResizeObserverEntry[]) {
     const el = e.target;
     const key = el.getAttribute("data-thumb"),
       slot = el.getAttribute("data-thumb-slot");
-    const source = key ? sources.get(key) : undefined;
-    if (!el.isConnected || !key || !slot || !source) {
+    if (
+      !(el instanceof HTMLImageElement) ||
+      !el.isConnected ||
+      !key ||
+      !slot ||
+      !sources.has(key)
+    ) {
       observer!.unobserve(el);
       continue;
     }
-    // The screen patches its markup in, which knows nothing of the
-    // background set here: new art over an old background (another fighter
-    // stepped to) loses the background before the frame is painted.
-    if (source.inline && el.childElementCount && el.hasAttribute("style"))
-      el.removeAttribute("style");
     const box = e.contentBoxSize?.[0];
     const w = box ? box.inlineSize : e.contentRect.width,
       h = box ? box.blockSize : e.contentRect.height;
     if (!w || !h) continue;
-    const [, , fw, fh] = source.frame;
-    // CSS px per art unit: the frame fitted in the box (contain, or the
-    // SVG's own xMidYMid meet). Inline, the box shows past the frame.
+    const [, , fw, fh] = FRAME;
+    // CSS px per art unit: the frame contained in the box.
     const scale = Math.min(w / fw, h / fh);
-    const kind = source.inline ? "inline" : "img";
-    const step = (v: number) => Math.ceil(v * STEP[kind] - 1e-6) / STEP[kind];
-    const own: Need = {
-      ppu: step(scale * devicePixelRatio),
-      mx: source.inline
-        ? Math.max(0, Math.ceil((w / scale - fw) / 2 - 0.01))
-        : 0,
-      my: source.inline
-        ? Math.max(0, Math.ceil((h / scale - fh) / 2 - 0.01))
-        : 0,
-    };
-    const side = Math.max(fw + 2 * own.mx, fh + 2 * own.my);
+    const step = (v: number) => Math.ceil(v * STEP - 1e-6) / STEP;
+    const own: Need = { ppu: step(scale * devicePixelRatio) };
+    const side = Math.max(fw, fh);
     const shown = shownBitmap(el, key);
     if (own.ppu * side > MAX_SIDE) {
       if (shown !== null) showBitmap(el, key, null);
       continue;
     }
-    const before = slotNeeds.get(slot);
     const need: Need = {
       ppu: Math.max(
-        before?.ppu ?? 0,
+        slotNeeds.get(slot)?.ppu ?? 0,
         own.ppu,
         Math.min(
-          step(scale * devicePixelRatio * OVERSAMPLE[kind]),
-          Math.floor((MAX_SIDE / side) * STEP[kind]) / STEP[kind],
+          step(scale * devicePixelRatio * OVERSAMPLE),
+          Math.floor((MAX_SIDE / side) * STEP) / STEP,
         ),
       ),
-      // Only inline art shows past its frame: an <img> bitmap with margins
-      // would change the picture's shape (and so the layout) and shrink it.
-      mx: source.inline ? Math.max(before?.mx ?? 0, own.mx) : 0,
-      my: source.inline ? Math.max(before?.my ?? 0, own.my) : 0,
     };
     slotNeeds.set(slot, need);
-    if (source.inline) {
-      const wide = w / h >= fw / fh;
-      // The background is sized for one orientation: redo it if it changed.
-      if (slotWide.get(slot) !== wide && shown) {
-        slotWide.set(slot, wide);
-        showBitmap(el, key, shown);
-      }
-      slotWide.set(slot, wide);
-    }
     if (shown && covers(shown, own)) continue;
     const bitmap = bitmapFor(key, need);
     if (bitmap) showBitmap(el, key, bitmap);
@@ -414,19 +311,11 @@ async function paintAll() {
 }
 
 async function rasterize(key: string, need: Need): Promise<Bitmap> {
-  const source = sources.get(key)!;
-  const [x, y, fw, fh] = source.frame;
-  const region: Frame = [
-    x - need.mx,
-    y - need.my,
-    fw + 2 * need.mx,
-    fh + 2 * need.my,
-  ];
-  const width = Math.round(region[2] * need.ppu),
-    height = Math.round(region[3] * need.ppu);
+  const width = Math.round(FRAME[2] * need.ppu),
+    height = Math.round(FRAME[3] * need.ppu);
   await idle(1000);
   const svg = URL.createObjectURL(
-    new Blob([sizedSvg(source.svg(), width, height, region.join(" "))], {
+    new Blob([sizedSvg(sources.get(key)!(), width, height, THUMB_FRAME)], {
       type: "image/svg+xml;charset=utf-8",
     }),
   );
@@ -473,7 +362,7 @@ function keep(bitmap: Bitmap) {
 /** Pictures of `key` on screen take its bitmap where it covers their slot. */
 function show(key: string) {
   for (const el of Array.from(
-    document.querySelectorAll(`[data-thumb="${key}"]`),
+    document.querySelectorAll<HTMLImageElement>(`img[data-thumb="${key}"]`),
   )) {
     const need = slotNeeds.get(el.getAttribute("data-thumb-slot") ?? "");
     const shown = shownBitmap(el, key);

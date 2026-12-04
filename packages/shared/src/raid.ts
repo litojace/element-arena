@@ -1059,7 +1059,7 @@ export const RAID_PERKS: Partial<
   },
   coilemur: {
     skill: "Magnet Lash",
-    text: "Lash a fallen ally to drag them to your side, out of harm's way.",
+    text: "Lash a fallen ally to drag them to your side.",
   },
   sunbara: {
     skill: "Warm Spring",
@@ -1118,11 +1118,11 @@ export const RAID_BOSS_PERKS: Partial<
   emberwing: {
     cindrake: {
       skill: "Heat Cracks",
-      text: "Your heat lights any brazier it touches, including while you move.",
+      text: "Your heat lights any brazier it touches.",
     },
     tidefin: {
       skill: "River Dash",
-      text: "The jet of water you ride puts out fire patches and dive trails all along the dash.",
+      text: "Puts out fire patches and dive trails along the dash.",
     },
     auralynx: {
       skill: "Facet Guard",
@@ -1134,7 +1134,7 @@ export const RAID_BOSS_PERKS: Partial<
     },
     pyranda: {
       skill: "Chestnut Mortar",
-      text: "Lights a brazier it lands on, from range and over anything.",
+      text: "Lights a brazier it lands on.",
     },
     glacelle: {
       skill: "Frost Bloom",
@@ -1191,7 +1191,7 @@ export const RAID_BOSS_PERKS: Partial<
   tidewyrm: {
     voltkit: {
       skill: "Static Lance",
-      text: "Hits on a stranded Tidelotl add extra stagger (water conducts).",
+      text: "Hits on a stranded Tidelotl add extra stagger.",
     },
     cindrake: {
       skill: "Magma Leap",
@@ -1207,7 +1207,7 @@ export const RAID_BOSS_PERKS: Partial<
     },
     coilemur: {
       skill: "Magnet Lash",
-      text: "Lash a Bubble Prison to yank your ally out, right to your side.",
+      text: "Lash a Bubble Prison to yank your ally out.",
     },
     pyranda: {
       skill: "Chestnut Storm",
@@ -1229,7 +1229,7 @@ export const RAID_BOSS_PERKS: Partial<
   gloomshade: {
     voltkit: {
       skill: "Lightning Rod",
-      text: "Lights up the ground round the rod while it stands, showing true shadows.",
+      text: "Lights the ground round the rod, showing true shadows.",
     },
     lumoth: {
       skill: "Radiant Flare",
@@ -1253,7 +1253,7 @@ export const RAID_BOSS_PERKS: Partial<
     },
     wombolder: {
       skill: "Landslide",
-      text: "Its eruption shakes off every copy: only the real Inkpurr remains until it splits again.",
+      text: "Its eruption shakes off every copy, leaving the real Inkpurr.",
     },
     shadopus: {
       skill: "Ink Cloud",
@@ -1263,7 +1263,7 @@ export const RAID_BOSS_PERKS: Partial<
   somnara: {
     cindrake: {
       skill: "Crest Flare",
-      text: "Wakes every sleeping ally caught in the cone, without hurting them.",
+      text: "Wakes sleeping allies caught in the cone.",
     },
     tidefin: {
       skill: "Tide Double",

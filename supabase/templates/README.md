@@ -1,7 +1,7 @@
 # Auth email templates
 
 Branded HTML for the emails Supabase Auth sends (through Resend, from
-`TussleTails <noreply@mail.elementarenausa.com>`). Supabase does not read these
+`TussleTails <noreply@mail.tussletails.com>`; `noreply@mail.elementarenausa.com` before 3 Dec 2026). Supabase does not read these
 files: paste each one into **Supabase → Authentication → Emails → Templates**.
 
 | Template in Supabase | Subject | File |
