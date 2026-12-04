@@ -7,6 +7,7 @@ import {
   weekendCup,
 } from "../../packages/shared/src/weekend-cup";
 import { titleTier } from "../../packages/shared/src/title-tier";
+import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
 
 // The Weekend Cup (migration 20261204120000, docs/weekend-cup.md): matches
 // against people in a weekend's Golden Hours score (win 3, loss 1), two
@@ -81,6 +82,13 @@ const champion = async (id: string) =>
       [id, WEEKEND_CUP.title],
     )
   ).rows.length > 0;
+const frames = async (id: string) =>
+  (
+    await db.query<{ n: number }>(
+      "select count(*)::int n from public.arena_owned_items where player_id=$1 and item_id=$2",
+      [id, WEEKEND_CUP.frame],
+    )
+  ).rows[0].n;
 
 beforeAll(async () => {
   db = new PGlite();
@@ -136,6 +144,21 @@ it("uses the numbers the client shows", async () => {
   ]).toEqual(WEEKEND_CUP.shards);
   expect(await rule("shown")).toBe(WEEKEND_CUP.shown);
   expect(titleTier(WEEKEND_CUP.title)).toBe("epic");
+  // The winner's frame: a reward-only row, never on sale, Legendary.
+  const frame = await db.query(
+    "select slot, rarity, price, active, collection from public.arena_shop_items where id=$1",
+    [WEEKEND_CUP.frame],
+  );
+  expect(frame.rows).toEqual([
+    {
+      slot: "frame",
+      rarity: "legendary",
+      price: 0,
+      active: false,
+      collection: null,
+    },
+  ]);
+  expect(cosmeticTier(WEEKEND_CUP.frame)).toBe("legendary");
 });
 
 it("names each weekend by its Friday, as the client does", async () => {
@@ -246,17 +269,21 @@ it("pays the table once the weekend is over, once", async () => {
   await db.query("update public.arena_cup_seats set week = '2026-11-27'");
   await db.query("select public.arena_cup_settle()");
   await db.query("select public.arena_cup_settle()");
-  expect(await coins(ana)).toEqual([300]);
-  expect(await coins(bo)).toEqual([200]);
-  expect(await coins(cy)).toEqual([120]);
+  expect(await coins(ana)).toEqual([600]);
+  expect(await coins(bo)).toEqual([400]);
+  expect(await coins(cy)).toEqual([250]);
   expect(await coins(dee)).toEqual([]); // 2 matches: not placed
   expect(await champion(ana)).toBe(true);
   expect(await champion(bo)).toBe(false);
+  // The winner's frame, and only theirs.
+  expect(await frames(ana)).toBe(1);
+  expect(await frames(bo)).toBe(0);
+  expect(await frames(cy)).toBe(0);
   const shards = await db.query<{ amount: number }>(
     "select amount from public.arena_mythic_shard_ledger where player_id=$1 and reason='cup'",
     [ana],
   );
-  expect(shards.rows.map((r) => r.amount)).toEqual([20]);
+  expect(shards.rows.map((r) => r.amount)).toEqual([30]);
 
   // Ranks → Cup: last weekend's winner and your prize; no account ids.
   await as(bo);
@@ -269,9 +296,38 @@ it("pays the table once the weekend is over, once", async () => {
   expect(board.last).toEqual({
     week: "2026-11-27",
     winner: "Ana",
-    mine: { place: 2, coins: 200, shards: 10 },
+    mine: { place: 2, coins: 400, shards: 20 },
   });
   expect(JSON.stringify(board)).not.toContain(ana);
+});
+
+it("pays everyone else who qualified, and gives a second win's frame once", async () => {
+  // Ana wins a weekend that is over: 4 placed players, Dee 4th.
+  await duel(ana, bo, LATER_SAT);
+  await duel(ana, cy, LATER_SAT);
+  await duel(ana, dee, LATER_SAT);
+  await duel(bo, cy, LATER_SAT);
+  await duel(bo, dee, LATER_SAT);
+  await duel(cy, dee, LATER_SAT);
+  await db.query("update public.arena_cup_seats set week = '2026-11-20'");
+  await db.query("select public.arena_cup_settle()");
+  expect(await coins(dee)).toEqual([WEEKEND_CUP.coinsRest]);
+  expect(await frames(ana)).toBe(1);
+  // She wins the next weekend as well: coins and shards again, no second frame.
+  await duel(ana, bo, LATER_SAT);
+  await duel(ana, cy, LATER_SAT);
+  await duel(ana, dee, LATER_SAT);
+  await db.query(
+    "update public.arena_cup_seats set week = '2026-11-27' where week <> '2026-11-20'",
+  );
+  await db.query("select public.arena_cup_settle()");
+  expect(await coins(ana)).toEqual([600, 600]);
+  expect(await frames(ana)).toBe(1);
+  // The Shop never sells it.
+  await as(ana);
+  await expect(
+    db.query("select public.arena_buy_item($1)", [WEEKEND_CUP.frame]),
+  ).rejects.toThrow(/not for sale/);
 });
 
 it("shows the table to players and the economy's points", async () => {

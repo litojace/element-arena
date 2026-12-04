@@ -181,6 +181,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.bossRewardOf": "ボス報酬 · {boss}",
   "fighters.item.collectionReward": "コレクション報酬 · {collection}",
   "fighters.item.journeyReward": "ジャーニー報酬",
+  "fighters.item.cupReward": "週末カップの報酬 · 1位",
 
   "fighters.stage.label": "試着ステージ",
   "fighters.stage.yourPortrait": "あなたのアイコン",

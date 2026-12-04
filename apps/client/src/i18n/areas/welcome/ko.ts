@@ -161,6 +161,8 @@ const lines: Lines<typeof welcome> = {
   "welcome.cup.prize": "주말 컵: {place}위 · 코인 +{coins}",
   "welcome.cup.prizeShards":
     "주말 컵: {place}위 · 코인 +{coins}, Void Shards +{shards}",
+  "welcome.cup.prizeChampion":
+    "주말 컵 우승! 코인 +{coins}, Void Shards +{shards}, 컵 프레임도 내 거",
   "welcome.bounty.claimed": "현상금 획득: 코인 +{coins}",
   "welcome.bounty.onYou": "{wins}연승! 현상금이 걸렸어요: 코인 {coins}개",
   "welcome.guide.title": "시작 가이드",

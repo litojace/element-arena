@@ -1,6 +1,6 @@
 /* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
-   Steamworks, Borealis; and the reward frames for owning every Void Knight,
-   Cyber Mecha or Arcade skin).
+   Steamworks, Borealis; the reward frames for owning every Void Knight,
+   Cyber Mecha or Arcade skin; and the Weekend Cup's, for its winner).
    Artwork is drawn as scalable SVG so the same frame reads clearly from a
    small identity portrait up to the large fitting-room review. ::before is
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
@@ -17,7 +17,8 @@
   [data-cosmetic="steamworks-frame"],
   [data-cosmetic="borealis-frame"],
   [data-cosmetic="laurel-frame"],
-  [data-cosmetic="crown-frame"]
+  [data-cosmetic="crown-frame"],
+  [data-cosmetic="weekend-cup-frame"]
 ) {
   box-shadow: none;
 }
@@ -33,7 +34,8 @@
     [data-cosmetic="steamworks-frame"],
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
-    [data-cosmetic="crown-frame"]
+    [data-cosmetic="crown-frame"],
+    [data-cosmetic="weekend-cup-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -54,7 +56,8 @@
     [data-cosmetic="steamworks-frame"],
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
-    [data-cosmetic="crown-frame"]
+    [data-cosmetic="crown-frame"],
+    [data-cosmetic="weekend-cup-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -245,6 +248,35 @@
     var(--ui-accent),
     #7a2bd6,
     #ff4fd8
+  );
+}
+
+/* Weekend Cup (1st place's prize, never sold; docs/weekend-cup.md): flat
+   two-tone gold laurels with an ink outline climb from a red ribbon to the
+   Cup on top, stars either side. */
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]::before {
+  background-image: url("./frames/collection-cup-ring.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]::after {
+  top: -31%;
+  left: 50%;
+  width: 36%;
+  height: 32%;
+  transform: translateX(-50%);
+  background-image: url("./frames/collection-cup-trophy.svg");
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"] {
+  --frame-glow: var(--ui-accent) aa;
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"][data-tier="legendary"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    var(--ui-accent),
+    #fff4c0,
+    #ff2e4d,
+    #d99a1e,
+    var(--ui-accent)
   );
 }
 

@@ -1044,6 +1044,9 @@ export const shop = {
   "shop.reward.arcade-frame": "Arcade frame",
   "shop.reward.arcade-frame.text":
     "Neon tubes, a synthwave grid and a joystick: own all eight Arcade skins",
+  "shop.reward.weekend-cup-frame": "Weekend Cup frame",
+  "shop.reward.weekend-cup-frame.text":
+    "Gold laurels, a red ribbon and the Cup on top: win a Weekend Cup",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",

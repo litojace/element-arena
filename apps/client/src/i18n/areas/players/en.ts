@@ -338,11 +338,25 @@ export const players = {
   "players.cup.record": "{wins}W {losses}L",
   "players.cup.points": "{n} pts",
   "players.cup.rules":
-    "Win +{win}, lose +{loss}. Up to {pair} matches a weekend count against the same player; bots never. Prizes need {min} matches, and #1 gets the title {title}.",
+    "Win +{win}, lose +{loss}. Up to {pair} matches a weekend count against the same player; bots never. Prizes need {min} matches, and #1 gets the title {title} and the Cup frame.",
   "players.cup.last": "Last weekend's champ: {name}",
   "players.cup.lastMine":
     "Last weekend: {name} won · you were #{place}, +{coins} coins",
   "players.cup.failed": "Couldn't load the Cup. Try again.",
+  "players.cup.champ.head": "#1 also gets",
+  "players.cup.champ.line": "The Weekend Cup frame + the title {title}",
+  "players.cup.champ.yours": "Yours",
+  "players.cup.champ.see": "See",
+  "players.cup.preview.kicker": "Weekend Cup · 1st place",
+  "players.cup.preview.reward": "1st place gets",
+  "players.cup.preview.how": "How to get it",
+  "players.cup.preview.howText":
+    "Finish #1 on a weekend's table: play players in Golden Hour (Fri–Sun, 6–9 PM Pacific), {min} matches or more.",
+  "players.cup.preview.only": "Only here",
+  "players.cup.preview.onlyText":
+    "Never in the Shop: only Cup champs wear it. Win again and you keep the one you have.",
+  "players.cup.preview.owned": "Yours: you won a Cup!",
+  "players.cup.preview.locked": "Win a Cup to get it",
   "players.ranks.yours": "Your rank",
   "players.ranks.unrated":
     "Play a match against another player to get a rating.",

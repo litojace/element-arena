@@ -1,6 +1,7 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
-import { openLobby, skipTour, snap } from "./helpers";
+import { cupPrize } from "../../packages/shared/src/weekend-cup";
+import { openLobby, settle, skipTour, snap } from "./helpers";
 import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
@@ -165,6 +166,46 @@ async function fits(page: Page, info: TestInfo, size: Size, shot: string) {
   expect(new Set(tabs.map((t) => t.h)).size).toBe(1);
 }
 
+/** The Cup frame's preview: in the safe area, words whole, a 44 px close. */
+async function framePreview(page: Page, size: Size, lang: Locale = "en") {
+  const preview = page.locator("[data-item-preview] .item-preview");
+  await expect(preview).toBeVisible();
+  await expect(preview.locator(".ip-name")).toHaveText(
+    MESSAGES[lang]["shop.reward.weekend-cup-frame"],
+  );
+  await expect(
+    preview.locator(
+      '.ip-art .raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]',
+    ),
+  ).toBeVisible();
+  await expect(preview.locator(".ip-body")).toContainText(
+    `${cupPrize(1).coins}`,
+  );
+  await settle(page);
+  const b = (await preview.boundingBox())!;
+  const inset = size.island ? ISLAND : { left: 0, right: 0, top: 0, bottom: 0 };
+  expect(b.x).toBeGreaterThanOrEqual(inset.left - 0.5);
+  expect(b.x + b.width).toBeLessThanOrEqual(size.width - inset.right + 0.5);
+  expect(b.y).toBeGreaterThanOrEqual(inset.top - 0.5);
+  expect(b.y + b.height).toBeLessThanOrEqual(size.height - inset.bottom + 0.5);
+  const close = (await page.locator("[data-ip-close]").boundingBox())!;
+  expect(close.width).toBeGreaterThanOrEqual(44);
+  expect(close.height).toBeGreaterThanOrEqual(44);
+  const cut = await preview.evaluate((m) =>
+    [...m.querySelectorAll(".ip-body *")]
+      .filter((t) => !t.closest(".ui-bar, svg, .sr-only"))
+      .filter((t) => {
+        const s = getComputedStyle(t);
+        return (
+          t.scrollWidth > t.clientWidth + 1 ||
+          (s.overflowY !== "visible" && t.scrollHeight > t.clientHeight + 1)
+        );
+      })
+      .map((t) => t.textContent),
+  );
+  expect(cut, "words cut in the preview").toEqual([]);
+}
+
 for (const size of SIZES)
   test(`the Cup on in Golden Hour: your place, prizes and the table at ${size.name}`, async ({
     browser,
@@ -182,7 +223,9 @@ for (const size of SIZES)
         "left",
       );
       await expect(cup.locator(".rk-cup-you")).toContainText("#2");
-      await expect(cup.locator(".rk-cup-you")).toContainText("200 coins");
+      await expect(cup.locator(".rk-cup-you")).toContainText(
+        `${cupPrize(2).coins} coins`,
+      );
       await expect(cup.locator(".rk-cup-prizes li")).toHaveCount(4);
       const rows = cup.locator(".rk-cup-row");
       await expect(rows).toHaveCount(5);
@@ -202,10 +245,52 @@ for (const size of SIZES)
       );
       expect(new Set(heights).size).toBe(1);
       expect(heights[0]).toBeGreaterThanOrEqual(44);
+      // What only 1st gets: your avatar in the Cup frame, a touch-sized
+      // button as wide as the chips, the frame's ornaments inside its box.
+      const champ = cup.locator(".rk-cup-champ");
+      await expect(champ).toContainText("Weekend Cup frame");
+      await expect(
+        champ.locator('[data-cosmetic="weekend-cup-frame"]'),
+      ).toBeVisible();
+      const chips = await cup.locator(".rk-cup-prizes").boundingBox();
+      const c = (await champ.boundingBox())!;
+      expect(c.height).toBeGreaterThanOrEqual(44);
+      expect(Math.abs(c.x - chips!.x)).toBeLessThan(1);
+      expect(Math.abs(c.width - chips!.width)).toBeLessThan(1);
+      const art = await champ.locator(".rk-cup-champ-art").evaluate((box) => {
+        const b = box.getBoundingClientRect();
+        const frame = box.querySelector(".portrait-frame")!;
+        // The ring (::before) and the Cup (::after) as drawn.
+        const ring = getComputedStyle(frame, "::before");
+        const cup = getComputedStyle(frame, "::after");
+        const f = frame.getBoundingClientRect();
+        const inset = parseFloat(ring.top);
+        return {
+          box: { top: b.top, bottom: b.bottom, left: b.left, right: b.right },
+          ring: {
+            top: f.top + inset,
+            bottom: f.bottom - inset,
+            left: f.left + inset,
+            right: f.right - inset,
+          },
+          cupTop: f.top + parseFloat(cup.top),
+        };
+      });
+      expect(art.ring.left).toBeGreaterThanOrEqual(art.box.left - 0.5);
+      expect(art.ring.right).toBeLessThanOrEqual(art.box.right + 0.5);
+      expect(art.ring.bottom).toBeLessThanOrEqual(art.box.bottom + 0.5);
+      expect(art.cupTop).toBeGreaterThanOrEqual(art.box.top - 0.5);
       await fits(page, info, size, `weekend-cup-live-${size.name}`);
       // The bottom of the panel scrolls into view whole: the rules.
       await cup.locator(".rk-cup-rules").scrollIntoViewIfNeeded();
       await snap(page, info, `weekend-cup-live-rules-${size.name}`);
+      // It opens the frame's large preview, as the road's rewards do.
+      await champ.click();
+      await framePreview(page, size);
+      await snap(page, info, `weekend-cup-frame-preview-${size.name}`);
+      await page.keyboard.press("Escape");
+      await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+      await expect(page.locator(".ranks-panel")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -253,6 +338,10 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
         MESSAGES[lang]["players.cup.title"],
       );
       await fits(page, info, size, `weekend-cup-${lang}-667x375`);
+      // The Cup frame's preview reads whole in the language too.
+      await page.locator(".rk-cup-champ").click();
+      await framePreview(page, size, lang);
+      await snap(page, info, `weekend-cup-frame-preview-${lang}-667x375`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

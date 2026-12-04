@@ -1,6 +1,7 @@
 import { openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { parse, patch } from "../ui/patch";
 import {
+  cupFramePreview,
   rankTierPreview,
   ranksMarkup,
   ranksView,
@@ -96,6 +97,9 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
         data.me,
       );
       if (p) preview = openItemPreview(p);
+    } else if (d.cupFrame !== undefined) {
+      // The Weekend Cup frame, 1st place's prize, in its large preview.
+      preview = openItemPreview(cupFramePreview(hooks.data().me));
     } else if (d.ranksFriends !== undefined) {
       panel.close();
       hooks.friends();

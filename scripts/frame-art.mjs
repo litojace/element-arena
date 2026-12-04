@@ -611,6 +611,85 @@ function crown() {
   );
 }
 
+// ── The Weekend Cup frame (docs/weekend-cup.md: only a weekend's winner
+// gets it). Poster style: flat gold and red with an ink outline and a hard
+// offset shadow, not the Shop's Laurel frame (a thin gradient ring).
+// Two laurel branches in two-tone gold climb from a red ribbon to the Cup.
+function cupRing() {
+  const ink = "#0d0d0f";
+  const gold = "#ffd65b";
+  const deep = "#d99a1e";
+  const paper = "#f4ead5";
+  let b = "";
+  // The band: a hard shadow, the ink edge, flat gold, a cream shine.
+  b += `<circle cx='1.6' cy='2.2' r='55' fill='none' stroke='${ink}' stroke-width='11' opacity='.55'/>`;
+  b += `<circle r='55' fill='none' stroke='${ink}' stroke-width='11'/>`;
+  b += `<circle r='55' fill='none' stroke='${gold}' stroke-width='7.4'/>`;
+  b += `<path d='${pathOf(
+    polar(() => 56.6, 200, 250, 3),
+    false,
+  )}' fill='none' stroke='${paper}' stroke-width='1.6' stroke-linecap='round'/>`;
+  b += `<circle r='55' fill='none' stroke='${deep}' stroke-width='1.2' stroke-dasharray='2.2 5.2' opacity='.9'/>`;
+  const leaf = (a, rot, r, s) => {
+    const [x, y] = pt(r, a);
+    return (
+      `<g transform='translate(${x} ${y}) rotate(${f(rot)}) scale(${s})'>` +
+      `<path d='M0 0Q5.2 -6.4 0 -14Q-5.2 -6.4 0 0Z' fill='${gold}' stroke='${ink}' stroke-width='1.3' stroke-linejoin='round'/>` +
+      `<path d='M0 0Q5.2 -6.4 0 -14Z' fill='${deep}'/>` +
+      `<path d='M0 -1V-12.6' stroke='${ink}' stroke-width='.8'/></g>`
+    );
+  };
+  // Two branches climb from the ribbon (90°) up each side to the Cup,
+  // leaves out and in by turns; the inner ones lean less, so the portrait
+  // stays clear.
+  for (let i = 0; i < 10; i++) {
+    const t = 16 + i * 13.4;
+    const out = i % 2 === 0;
+    const r = out ? 59 : 52.6;
+    const s = 1.22 - i * 0.035;
+    const lean = out ? 36 : 16;
+    b += leaf(90 - t, 90 - t + (out ? lean : -lean), r, s);
+    b += leaf(90 + t, 90 + t + 180 + (out ? -lean : lean), r, s);
+  }
+  // Stars either side of the Cup.
+  const star = (a, r, size) => {
+    const [cx, cy] = pt(r, a);
+    const p = [];
+    for (let k = 0; k < 10; k++) {
+      const rr = k % 2 ? size * 0.45 : size;
+      const ang = -90 + k * 36;
+      p.push([f(cx + Math.cos(R(ang)) * rr), f(cy + Math.sin(R(ang)) * rr)]);
+    }
+    return `<path d='${pathOf(p)}' fill='${paper}' stroke='${ink}' stroke-width='1.1' stroke-linejoin='round'/>`;
+  };
+  b += star(-58, 63.4, 4.4) + star(-122, 63.4, 4.4);
+  // The ribbon tying the stems: two red tails and a knot.
+  b += `<g transform='translate(0 57)'>`;
+  b += `<path d='M-3 1L-12 13L-7.4 12L-6 16.6L1 3Z M3 1L12 13L7.4 12L6 16.6L-1 3Z' fill='#ff2e4d' stroke='${ink}' stroke-width='1.3' stroke-linejoin='round'/>`;
+  b += `<path d='M0 0C-7 -7 -16 -6 -15 0C-14 6 -6 4 0 0Z M0 0C7 -7 16 -6 15 0C14 6 6 4 0 0Z' fill='#ff2e4d' stroke='${ink}' stroke-width='1.4' stroke-linejoin='round'/>`;
+  b += `<path d='M-12 -1.4Q-9 -4 -4.6 -2.6' fill='none' stroke='${paper}' stroke-width='1.1' stroke-linecap='round'/>`;
+  b += `<ellipse rx='3.6' ry='3.4' fill='#c8102e' stroke='${ink}' stroke-width='1.3'/>`;
+  b += `</g>`;
+  return svg(b);
+}
+// Ornament: the Cup, gold with handles and a cream star, on a plinth.
+function cupTrophy() {
+  const ink = "#0d0d0f";
+  return svg(
+    `<g transform='translate(1.2 1.6)' opacity='.55'><path d='M-11 -14H11V-6C11 3 6 7 0 7C-6 7 -11 3 -11 -6Z M-3 7H3V11H-3Z M-8 11H8V16H-8Z' fill='${ink}'/></g>` +
+      `<path d='M-11 -11C-18 -11 -18 -1 -9 1M11 -11C18 -11 18 -1 9 1' fill='none' stroke='${ink}' stroke-width='4.4' stroke-linecap='round'/>` +
+      `<path d='M-11 -11C-18 -11 -18 -1 -9 1M11 -11C18 -11 18 -1 9 1' fill='none' stroke='#ffd65b' stroke-width='2' stroke-linecap='round'/>` +
+      `<path d='M-11 -14H11V-6C11 3 6 7 0 7C-6 7 -11 3 -11 -6Z' fill='#ffd65b' stroke='${ink}' stroke-width='1.6' stroke-linejoin='round'/>` +
+      `<path d='M3 -14H11V-6C11 3 6 7 0 7C4 3 3 -3 3 -6Z' fill='#d99a1e'/>` +
+      `<path d='M-11 -14H11V-6C11 3 6 7 0 7C-6 7 -11 3 -11 -6Z' fill='none' stroke='${ink}' stroke-width='1.6' stroke-linejoin='round'/>` +
+      `<path d='M-3 7H3V11H-3Z' fill='#d99a1e' stroke='${ink}' stroke-width='1.4' stroke-linejoin='round'/>` +
+      `<path d='M-8 11H8V16H-8Z' fill='#ff2e4d' stroke='${ink}' stroke-width='1.4' stroke-linejoin='round'/>` +
+      `<path d='M0 -11.4L1.6 -7.6L5.6 -7.3L2.5 -4.7L3.5 -0.8L0 -3L-3.5 -0.8L-2.5 -4.7L-5.6 -7.3L-1.6 -7.6Z' fill='#f4ead5' stroke='${ink}' stroke-width='1' stroke-linejoin='round'/>` +
+      `<path d='M-8 -12V-6' stroke='#f4ead5' stroke-width='1.5' stroke-linecap='round'/>`,
+    "-20 -17 40 36",
+  );
+}
+
 const out = {
   cookie: pictures.url("cookie", cookie()),
   bonbon: pictures.url("bonbon", bonbon()),
@@ -636,12 +715,14 @@ const out = {
   ribbonBow: pictures.url("ribbon-bow", ribbonBow()),
   crownRing: pictures.url("crown-ring", crownRing()),
   crown: pictures.url("crown", crown()),
+  cupRing: pictures.url("cup-ring", cupRing()),
+  cupTrophy: pictures.url("cup-trophy", cupTrophy()),
 };
 
 const a = out;
 const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Seaside,
-   Steamworks, Borealis; and the reward frames for owning every Void Knight,
-   Cyber Mecha or Arcade skin).
+   Steamworks, Borealis; the reward frames for owning every Void Knight,
+   Cyber Mecha or Arcade skin; and the Weekend Cup's, for its winner).
    Artwork is drawn as scalable SVG so the same frame reads clearly from a
    small identity portrait up to the large fitting-room review. ::before is
    the ring (viewBox -70…70 around a radius-50 portrait, hence inset -20%),
@@ -658,7 +739,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="steamworks-frame"],
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
-    [data-cosmetic="crown-frame"]
+    [data-cosmetic="crown-frame"],
+    [data-cosmetic="weekend-cup-frame"]
   ) {
   box-shadow: none;
 }
@@ -674,7 +756,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="steamworks-frame"],
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
-    [data-cosmetic="crown-frame"]
+    [data-cosmetic="crown-frame"],
+    [data-cosmetic="weekend-cup-frame"]
   )::before {
   content: "";
   position: absolute;
@@ -695,7 +778,8 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     [data-cosmetic="steamworks-frame"],
     [data-cosmetic="borealis-frame"],
     [data-cosmetic="laurel-frame"],
-    [data-cosmetic="crown-frame"]
+    [data-cosmetic="crown-frame"],
+    [data-cosmetic="weekend-cup-frame"]
   )::after {
   content: "";
   position: absolute;
@@ -886,6 +970,35 @@ const css = `/* Collection portrait frames (Candy, Garden, Festival, Winter, Sea
     #ffd65b,
     #7a2bd6,
     #ff4fd8
+  );
+}
+
+/* Weekend Cup (1st place's prize, never sold; docs/weekend-cup.md): flat
+   two-tone gold laurels with an ink outline climb from a red ribbon to the
+   Cup on top, stars either side. */
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]::before {
+  background-image: ${a.cupRing};
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]::after {
+  top: -31%;
+  left: 50%;
+  width: 36%;
+  height: 32%;
+  transform: translateX(-50%);
+  background-image: ${a.cupTrophy};
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"] {
+  --frame-glow: #ffd65baa;
+}
+.raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"][data-tier="legendary"]
+  > .tier-fx {
+  background: conic-gradient(
+    from var(--tier-turn),
+    #ffd65b,
+    #fff4c0,
+    #ff2e4d,
+    #d99a1e,
+    #ffd65b
   );
 }
 
