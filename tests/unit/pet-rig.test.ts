@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
-import { PET_VIEWS, petLayers } from "../../apps/client/src/pets/pet-art";
+import {
+  PET_VIEWS,
+  petLayers,
+  type PetView,
+} from "../../apps/client/src/pets/pet-art";
 import {
   trickPose,
   PET_TRICK_SECONDS,
@@ -61,7 +65,7 @@ describe("a pet's skeleton", () => {
           expect(layers, `${s.id} ${view}`).toContain("armR");
         }
         expect(layers.includes("eyes"), `${s.id} ${view}`).toBe(
-          view !== "back",
+          view !== "back" && view !== "back3q",
         );
       }
   });
@@ -77,13 +81,33 @@ describe("a pet's skeleton", () => {
     }
   });
 
+  it("three-quarters round the near arm and foot are in front of the body, the far ones behind", () => {
+    // Its face turned to its left, the right (R) limbs near; its back
+    // turned, the left (L) ones.
+    for (const id of ["pet-sproutling-classic", "pet-quillpup-classic"])
+      for (const [view, near, far] of [
+        ["front3q", "R", "L"],
+        ["back3q", "L", "R"],
+      ] as const) {
+        const order = petLayers(skin(id), "t", view).layers.map(([l]) => l);
+        const body = order.indexOf("body");
+        const at = `${id} ${view}`;
+        expect(order.indexOf(`arm${near}`), at).toBeGreaterThan(body);
+        expect(order.indexOf(`foot${near}`), at).toBeGreaterThan(body);
+        expect(order.indexOf(`arm${far}`), at).toBeLessThan(body);
+        expect(order.indexOf(`foot${far}`), at).toBeLessThan(body);
+      }
+  });
+
   it("from behind a cape covers its back; from the front it hangs behind", () => {
     const s = skin("pet-quillpup-super");
-    const at = (view: "front" | "back") => {
+    const at = (view: PetView) => {
       const order = petLayers(s, "t", view).layers.map(([l]) => l);
       return order.indexOf("accBack") - order.indexOf("body");
     };
     expect(at("front")).toBeLessThan(0);
+    expect(at("front3q")).toBeLessThan(0);
+    expect(at("back3q")).toBeGreaterThan(0);
     expect(at("back")).toBeGreaterThan(0);
   });
 
@@ -392,46 +416,48 @@ describe("matrices", () => {
 });
 
 describe("a spin turns round like a fighter, not a card", () => {
-  const order = (view: "front" | "side" | "back", flip: boolean) => {
+  /** A view and which way it faces, as one name ("side:left"). */
+  const named = (s: { view: string; flip: boolean }) =>
+    s.view === "front" || s.view === "back"
+      ? s.view
+      : `${s.view}:${s.flip ? "right" : "left"}`;
+  const order = (view: PetView, flip: boolean) => {
     const seen: string[] = [];
-    for (let q = 0; q <= 1.0001; q += 0.005) {
+    for (let q = 0; q <= 1.0001; q += 0.002) {
       const s = spinTurn(view, flip, q);
-      const key =
-        s.view === "side" ? `side:${s.flip ? "right" : "left"}` : s.view;
+      const key = named(s);
       if (seen[seen.length - 1] !== key) seen.push(key);
-      expect(Math.abs(s.delta)).toBeLessThanOrEqual(Math.PI / 4 + 1e-9);
+      expect(Math.abs(s.delta)).toBeLessThanOrEqual(Math.PI / 8 + 1e-9);
     }
     return seen;
   };
-  it("goes round through its four sides, back to where it began", () => {
-    expect(order("front", false)).toEqual([
-      "front",
-      "side:left",
-      "back",
-      "side:right",
-      "front",
-    ]);
-    expect(order("side", false)).toEqual([
-      "side:left",
-      "back",
-      "side:right",
-      "front",
-      "side:left",
-    ]);
-    expect(order("side", true)).toEqual([
-      "side:right",
-      "front",
-      "side:left",
-      "back",
-      "side:right",
-    ]);
-    expect(order("back", true)).toEqual([
-      "back",
-      "side:right",
-      "front",
-      "side:left",
-      "back",
-    ]);
+  // Round its left, then its right: its eight drawings (owner, 4 Dec:
+  // "vẽ thêm góc 3/4").
+  const ROUND = [
+    "front",
+    "front3q:left",
+    "side:left",
+    "back3q:left",
+    "back",
+    "back3q:right",
+    "side:right",
+    "front3q:right",
+  ];
+  const from = (i: number) => [
+    ...ROUND.slice(i),
+    ...ROUND.slice(0, i),
+    ROUND[i],
+  ];
+  it("goes round through its eight drawings, back to where it began", () => {
+    expect(order("front", false)).toEqual(from(0));
+    expect(order("front", true)).toEqual(from(0));
+    expect(order("front3q", false)).toEqual(from(1));
+    expect(order("side", false)).toEqual(from(2));
+    expect(order("back3q", false)).toEqual(from(3));
+    expect(order("back", true)).toEqual(from(4));
+    expect(order("back3q", true)).toEqual(from(5));
+    expect(order("side", true)).toEqual(from(6));
+    expect(order("front3q", true)).toEqual(from(7));
   });
   it("never flattens: the whole pet stays at least 0.9 wide", () => {
     let narrowest = Infinity;
@@ -454,23 +480,31 @@ describe("a spin turns round like a fighter, not a card", () => {
     for (let i = 0; i < N; i++) {
       const q = (i + 0.5) / N;
       const s = spinTurn("front", false, q);
-      const key =
-        s.view === "side" ? `side:${s.flip ? "right" : "left"}` : s.view;
+      const key = named(s);
       time[key] = (time[key] ?? 0) + 1 / N;
-      if (Math.abs(s.delta) > Math.PI / 12) between += 1 / N;
+      if (Math.abs(s.delta) > Math.PI / 24) between += 1 / N;
       const lift = trickPose("spin", q, 0).lift;
       hopped = Math.max(hopped, lift);
-      // Held on a drawing, its feet are on the ground.
-      if (s.delta === 0 && q > 0.2 && q < 0.85 && lift > 0.01) heldInAir++;
+      // Held on its side or back, its feet are on the ground (it hops
+      // over each quarter turn, through the three-quarters drawing).
+      if (
+        s.delta === 0 &&
+        (s.view === "side" || s.view === "back") &&
+        lift > 0.01
+      )
+        heldInAir++;
     }
-    // In seconds: the back for over 0.4 s (it was 0.2), each side 0.25.
+    // In seconds: the back for over 0.4 s (it was 0.2), each side 0.2,
+    // each three-quarters long enough to see (a few frames).
     const len = PET_TRICK_SECONDS.spin;
     expect(time.back! * len).toBeGreaterThan(0.4);
-    expect(time["side:left"]! * len).toBeGreaterThan(0.25);
-    expect(time["side:right"]! * len).toBeGreaterThan(0.25);
+    expect(time["side:left"]! * len).toBeGreaterThan(0.2);
+    expect(time["side:right"]! * len).toBeGreaterThan(0.2);
+    for (const k of ROUND.filter((k) => k.includes("3q")))
+      expect(time[k]! * len, k).toBeGreaterThan(0.08);
     expect(time.back).toBeGreaterThan(time["side:left"]! * 1.5);
     // The lopsided in-betweens are a small share of the whole spin.
-    expect(between).toBeLessThan(0.3);
+    expect(between).toBeLessThan(0.2);
     // A little hop on each quarter turn, none on a hold.
     expect(hopped).toBeGreaterThan(6);
     expect(heldInAir).toBe(0);
@@ -481,7 +515,7 @@ describe("a spin turns round like a fighter, not a card", () => {
     a.reset(false, "front");
     // A little past the front's own angle, before the swap to its side.
     let q = 0;
-    while (spinTurn("front", false, q).delta < 0.6) q += 0.002;
+    while (spinTurn("front", false, q).delta < Math.PI / 8 - 0.03) q += 0.001;
     expect(spinTurn("front", false, q).view).toBe("front");
     const step = (p: number) =>
       a.step({
@@ -501,8 +535,8 @@ describe("a spin turns round like a fighter, not a card", () => {
     step(q);
     const m = a.matrices();
     // (The art faces left: toward the left is -x.)
-    expect(m.eyes![4] - eyes0).toBeLessThan(-6);
-    expect(m.tail![4] - tail0).toBeGreaterThan(4);
+    expect(m.eyes![4] - eyes0).toBeLessThan(-4);
+    expect(m.tail![4] - tail0).toBeGreaterThan(2.5);
     expect(a.view).toBe("front");
   });
 });

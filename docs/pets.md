@@ -293,7 +293,8 @@ walking down the screen, its side walking across, its back walking up.
   and the body leans in; from the front or back the feet only lift and it
   waddles side to side. A cape streams back only from the side.
 - **Painting:** `paintPet(skin, view)` paints each view's picture;
-  `paintPetParts` paints all three views' parts in one picture. Both are
+  `paintPetParts` paints every view's parts (five, with the
+  three-quarters ones) in one picture. Both are
   painted while a room fills (`preparePets`), so a turn mid-fight loads
   nothing.
 - **In the Plaza** the view follows how the pet itself moves, as its
@@ -312,34 +313,45 @@ ko giống tờ giấy xoay qua xoay lại"). The old spin squeezed the picture 
 a line and back mirrored: a card being flipped. Now (`spinTurn`,
 `pet-rig.ts`):
 
-- **Round through its drawn sides**, a quarter turn each: its face, its
-  left (the side view), its back, its right (the side view mirrored), its
-  face again.
+- **Round through its eight drawings**, an eighth of a turn each: its
+  face, three-quarters to its left (`front3q`), its left (the side view),
+  its back three-quarters (`back3q`), its back, then the same round its
+  right (mirrored), its face again (owner, 4 Dec: "vẽ thêm góc 3/4").
+  Three-quarters round, `pet-art.ts` draws what a turned round body shows:
+  the face left of middle, the near eye full and the far one narrow by the
+  edge, the near limbs in front of the body and the far ones in shade
+  behind; from behind, the seam, the crown of quills or the tail turned
+  round, only a cheek's edge of the face. What it wears is the front's
+  (or the back's) at the turned anchors (`SHAPES`), headwear and collars
+  a little narrower.
 - **Its parts slide round its body between them** by how far each stands
   toward you or away (`SPIN_DEPTH`, in its body's radius): its eyes and
   face slide toward the edge it turns to, its tail, cape and wings the
   other way, near limbs more than far ones. A point x across and z toward
-  you turned by an angle d lands at x·cos d − z·sin d. So between two
-  drawn sides there is a three-quarter view, and the swap to the next side
-  falls where the two meet.
+  you turned by an angle d lands at x·cos d − z·sin d. With a drawing
+  every eighth of a turn they slide at most π/8 (before the three-quarter
+  drawings: π/4, and the parts leaned lopsided), and the swap to the next
+  drawing falls where the two meet.
 - **It never flattens:** a round body keeps its width as it turns, so the
   whole pet narrows only to 0.9 at a swap (hiding it), never to a line.
 - **Held on each drawing, quick between them** (owner, 4 Dec: "cho lưng
   hiện lâu hơn chút ... các bộ phận cơ thể ko bị quá lệch lạc"), as a 2D
-  cartoon turns round: it shows its side (about 0.3 s), its back
-  (about 0.5 s) and its other side, and goes from one to the next in a
-  quick quarter turn (about 0.15 s) with a little hop. So the slid
-  in-betweens, which lean lopsided the longer they show, flash past
-  (`SPIN_TURN`, `SPIN_HOLDS`). Before, it turned at one even pace, and its
-  back showed for 0.2 s.
+  cartoon turns round: it shows its side (about 0.2 s), its back
+  (about 0.45 s) and its other side, and goes from one to the next in a
+  quarter turn with a little hop, pausing a moment (about 0.1 s) on the
+  three-quarters drawing in the middle of it (`SPIN_TURN`, `SPIN_MID`,
+  `SPIN_HOLDS`). So the slid in-betweens flash past. Before, it turned at
+  one even pace, and its back showed for 0.2 s.
 - **A crouch before it, a squash as it lands;** its ears, tail and sprout
-  trail each quarter turn. It lasts 1.6 s.
+  trail each quarter turn. It lasts 1.8 s.
 - As one picture (Low graphics) it swaps its views the same way, without
   the sliding parts.
-- **Tests:** `tests/unit/pet-rig.test.ts` (the four sides in order from
-  every start, never under 0.9 wide, the face and tail sliding opposite
-  ways, the back held over 0.4 s and each side over 0.25 s, the in-betweens
-  under 0.3 of the spin, its feet down on a hold) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
+- **Tests:** `tests/unit/pet-rig.test.ts` (the eight drawings in order
+  from every start, never under 0.9 wide, the face and tail sliding
+  opposite ways, the back held over 0.4 s, each side over 0.2 s and each
+  three-quarters over 0.08 s, the in-betweens under 0.2 of the spin, its
+  feet down on a hold; three-quarters round, the near limbs in front of
+  the body and the far ones behind) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
   of the turn: never under 0.75 of its narrower side's width drawn; the
   old card flip measured 0.04).
 

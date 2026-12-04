@@ -6,7 +6,8 @@ import { fileURLToPath } from "node:url";
 // sinh động uyển chuyển như tướng"). At rest the parts put together must be
 // the pet's picture, for every skin; and in motion each part stays on its
 // joint (a sheet of poses to look over: VISUAL_SHOTS). Every view too: its
-// face, side and back (owner, 4 Dec: "đủ góc và hướng như tướng").
+// face, side and back (owner, 4 Dec: "đủ góc và hướng như tướng"), and the
+// three-quarters between (owner, 4 Dec: "vẽ thêm góc 3/4").
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => "/@fs" + resolve(here, "../../apps/client/src", p);
@@ -26,7 +27,7 @@ test("a pet's parts at rest are its picture, for every skin and view", async ({
       await import(m.paint);
     const { PET_SKIN_BY_ID } = await import(m.pets);
     const PET_SKINS = Object.values(PET_SKIN_BY_ID) as any[];
-    const VIEWS = ["front", "side", "back"];
+    const VIEWS = ["front", "front3q", "side", "back3q", "back"];
     const n = PET_TEXTURE;
     const out: {
       id: string;
@@ -130,7 +131,7 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
   await page.goto("/");
   const report = await page.evaluate(async (m) => {
     const { paintPetParts } = await import(m.paint);
-    const VIEWS = ["front", "side", "back"];
+    const VIEWS = ["front", "front3q", "side", "back3q", "back"];
     const { PetAnimator, partsInOrder } = await import(m.rig);
     const { PET_SKIN_BY_ID } = await import(m.pets);
     const skins = [
@@ -321,7 +322,7 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
     }
     return { worst, rows: rows.length, png: c.toDataURL("image/png") };
   }, MODULES);
-  expect(report.rows).toBe(18);
+  expect(report.rows).toBe(30);
   // A joint moves a few units with its parent (a bob, a nod, a head
   // reaching out of its shell), never off the pet (100 units across).
   expect(report.worst).toBeLessThan(12);
@@ -337,7 +338,8 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
 
 // A spin turns the pet round like a fighter on a turntable (owner, 4 Dec:
 // "xoay vòng ... ko giống tờ giấy xoay qua xoay lại"): through its face,
-// its left, its back and its right, its parts sliding round its body
+// its left, its back and its right and the three-quarters between (owner,
+// 4 Dec: "vẽ thêm góc 3/4"), its parts sliding round its body
 // between them (pet-rig.ts, spinTurn), never flattening to a line and
 // flipping like a card. A sheet of the turn to look over (VISUAL_SHOTS).
 test("a spin turns round through its sides, never flat as a card", async ({
@@ -445,7 +447,7 @@ test("a spin turns round through its sides, never flat as a card", async ({
           trickP: q,
           view: "front",
         });
-        const key = `${a.view}${a.view === "side" ? (a.face > 0 ? ":left" : ":right") : ""}`;
+        const key = `${a.view}${a.view === "front" || a.view === "back" ? "" : a.face > 0 ? ":left" : ":right"}`;
         if (seen[seen.length - 1] !== key) seen.push(key);
         o.clearRect(0, 0, 200, 200);
         draw(o, 100, 150, q);
@@ -473,12 +475,16 @@ test("a spin turns round through its sides, never flat as a card", async ({
     writeFileSync(`${process.env.VISUAL_SHOTS}/pet-spin.png`, body);
   }
   for (const r of report.out) {
-    // Round once through its four sides, back to its face.
+    // Round once through its eight drawings, back to its face.
     expect(r.seen, r.id).toEqual([
       "front",
+      "front3q:left",
       "side:left",
+      "back3q:left",
       "back",
+      "back3q:right",
       "side:right",
+      "front3q:right",
       "front",
     ]);
     // Never thinner than most of its narrower side: a card's edge is a line.

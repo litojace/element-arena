@@ -83,11 +83,23 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
       back: { x: 50, y: 58, w: 46 },
       eyes: { x: 50, y: 55, w: 26 },
     },
+    front3q: {
+      head: { x: 50.5, y: 36, w: 42 },
+      neck: { x: 45, y: 71, w: 30 },
+      back: { x: 58, y: 58, w: 42 },
+      eyes: { x: 37, y: 56, w: 18 },
+    },
     side: {
       head: { x: 51.5, y: 36, w: 42 },
       neck: { x: 45, y: 71, w: 30 },
       back: { x: 62, y: 58, w: 40 },
       eyes: { x: 36.6, y: 55, w: 12 },
+    },
+    back3q: {
+      head: { x: 50.5, y: 36, w: 42 },
+      neck: { x: 56, y: 71, w: 30 },
+      back: { x: 57, y: 58, w: 42 },
+      eyes: { x: 37, y: 56, w: 18 },
     },
     back: {
       head: { x: 50, y: 36, w: 44 },
@@ -103,11 +115,23 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
       back: { x: 50, y: 74, w: 34 },
       eyes: { x: 50, y: 49, w: 22 },
     },
+    front3q: {
+      head: { x: 50.5, y: 33, w: 38 },
+      neck: { x: 46.5, y: 69, w: 23 },
+      back: { x: 56, y: 74, w: 31 },
+      eyes: { x: 39, y: 49, w: 16 },
+    },
     side: {
       head: { x: 51, y: 33.5, w: 36 },
       neck: { x: 47, y: 69, w: 22 },
       back: { x: 60, y: 74, w: 30 },
       eyes: { x: 38.6, y: 48.4, w: 12 },
+    },
+    back3q: {
+      head: { x: 51.5, y: 33, w: 38 },
+      neck: { x: 55, y: 69, w: 23 },
+      back: { x: 55, y: 74, w: 31 },
+      eyes: { x: 40, y: 49, w: 16 },
     },
     back: {
       head: { x: 50, y: 33, w: 40 },
@@ -123,11 +147,25 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
       back: { x: 50, y: 50, w: 60 },
       eyes: { x: 50, y: 66, w: 14 },
     },
+    front3q: {
+      head: { x: 31, y: 57.5, w: 23 },
+      neck: { x: 38, y: 79, w: 17, r: -40 },
+      back: { x: 55, y: 50, w: 60 },
+      eyes: { x: 29.5, y: 67, w: 12 },
+    },
     side: {
       head: { x: 16, y: 58.5, w: 20 },
       neck: { x: 30, y: 76, w: 13, r: -78 },
       back: { x: 60, y: 51, w: 60 },
       eyes: { x: 12.6, y: 66.4, w: 10 },
+    },
+    back3q: {
+      // Its head hidden in front of the shell, behind it on the left: only
+      // the top of a tall hat shows over it.
+      head: { x: 31, y: 58, w: 20 },
+      neck: { x: 34, y: 79, w: 14, r: -40 },
+      back: { x: 57, y: 50, w: 60 },
+      eyes: { x: 30, y: 67, w: 10 },
     },
     back: {
       head: { x: 50, y: 56, w: 26 },
@@ -153,10 +191,22 @@ const url = (p: Paint, name: string) => `url(#${p.id(name)})`;
 /**
  * Which way a pet shows itself, as a fighter does (creature-design.ts):
  * its face walking down the screen, its side walking across (the art faces
- * left; the right is the left mirrored), its back walking up.
+ * left; the right is the left mirrored), its back walking up. Between them,
+ * three-quarters round to its left (`front3q`: its face turned to the
+ * left; `back3q`: its back, its face turned away to the left; the right is
+ * the left mirrored), drawn for its spin (pet-rig.ts, `spinTurn`; owner,
+ * 4 Dec: "vẽ thêm góc 3/4"): turned round, every feature moves round its
+ * round body, the near eye full, the far one narrow by the edge, the far
+ * arm and foot in shade behind.
  */
-export type PetView = "front" | "side" | "back";
-export const PET_VIEWS: readonly PetView[] = ["front", "side", "back"];
+export type PetView = "front" | "front3q" | "side" | "back3q" | "back";
+export const PET_VIEWS: readonly PetView[] = [
+  "front",
+  "front3q",
+  "side",
+  "back3q",
+  "back",
+];
 
 /**
  * How bright a colour is (0 dark – 1 white), as the eye sees it.
@@ -276,6 +326,53 @@ function sproutling(p: Paint, hat: boolean, view: PetView): Layers {
   const foot = (x: number, y = 85, rx = 5.5, fill = dark(c.body, 0.12)) =>
     `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="3.6" fill="${fill}" stroke="${line}" stroke-width="1.5"/>` +
     toes(p, x, y + 1, rx);
+  // Its round body is the same from every side: three-quarters round, the
+  // outline stays and what is on it moves round (its face to the left).
+  const round = `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>`;
+  if (view === "front3q") {
+    // Its face turned to its left: the near eye full, the far one narrow
+    // by the edge, the smile between them, the near cheek; the near arm on
+    // its body, the far arm and foot in shade behind.
+    const body =
+      round +
+      `<ellipse cx="39.5" cy="69.5" rx="12.5" ry="11.5" fill="${c.belly}" opacity=".9"/>` +
+      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 41 44)"/>` +
+      `<path d="M68.5 49 Q 72.5 60 69.5 73" fill="none" stroke="${dark(c.body, 0.18)}" stroke-width="1.4" opacity=".3" stroke-linecap="round"/>` +
+      cheek(p, 48.5, 62.2, 0.95) +
+      `<ellipse cx="29.4" cy="62.4" rx="1.3" ry="2" fill="${c.cheek}" opacity=".6"/>` +
+      `<path d="M33.2 64.6 Q 36.4 67.6 39.6 64.6" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
+    return [
+      ["armL", arm(27.5, 66, 28, far(c.body2 ?? c.body))],
+      ["footL", foot(40, 84.6, 5.2, far(dark(c.body, 0.12)))],
+      ["body", body],
+      ["footR", foot(53.5, 85.2, 6)],
+      ["armR", arm(70, 67, -20, url(p, "body"))],
+      [
+        "eyes",
+        `<g class="pet-eyes">${eye(p, 43, 56, 3.8, 4.7, -1)}${eye(p, 31.2, 56, 2.1, 4.5, -1)}</g>`,
+      ],
+      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)!],
+    ] as Layers;
+  }
+  if (view === "back3q") {
+    // Its back, its face turned away to the left: the seed's seam round to
+    // the right, the near arm on its body, the far one in shade behind.
+    const body =
+      round +
+      `<ellipse cx="60" cy="67" rx="11" ry="12" fill="${light(c.body, 0.14)}" opacity=".45"/>` +
+      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".3" transform="rotate(-25 41 44)"/>` +
+      `<path d="M50.5 37.5 Q 83 60 51 83" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.4" opacity=".4" stroke-linecap="round"/>` +
+      `<path d="M57 76.5 q 5 2.4 9.5 -0.8" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.2" opacity=".3" stroke-linecap="round"/>` +
+      `<ellipse cx="28.6" cy="63" rx="1.1" ry="1.8" fill="${c.cheek}" opacity=".5"/>`;
+    return [
+      ["armR", arm(72.5, 66, -28, far(c.body2 ?? c.body))],
+      ["footR", foot(55, 84.6, 5.2, far(dark(c.body, 0.12)))],
+      ["body", body],
+      ["footL", foot(41.5, 85.2, 6)],
+      ["armL", arm(31, 67, 18, url(p, "body"))],
+      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)!],
+    ] as Layers;
+  }
   if (view === "side") {
     // Its round body from the side, the face on its left: one eye, one
     // cheek, the smile at its edge; the near arm and foot in front.
@@ -363,6 +460,109 @@ function quillpup(p: Paint, view: PetView): Layers {
     `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="3.8" fill="${fill}" stroke="${line}" stroke-width="1.5"/>` +
     toes(p, x, y + 1, rx);
   const tailPath = `M63 80 C 74 80 78 72 76 62 L 79 60 L 76 58 L 78 54 L 73 55 C 74 66 70 73 62 75 Z`;
+  if (view === "front3q") {
+    // Its face turned to its left: the snout and near eye left of middle,
+    // the far eye narrow by the edge; its quills fanning back to the right.
+    const head =
+      `<ellipse cx="50" cy="52" rx="21.5" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
+      `<ellipse cx="42" cy="41" rx="7" ry="4" fill="#fff" opacity=".3" transform="rotate(-20 42 41)"/>` +
+      `<ellipse cx="39" cy="60" rx="8.6" ry="7.4" fill="${c.belly}"/>` +
+      `<ellipse cx="37" cy="56.5" rx="3.1" ry="2.5" fill="#2a1d18"/>` +
+      `<circle cx="37.8" cy="55.8" r=".85" fill="#fff" opacity=".8"/>` +
+      `<path d="M37 59 L37 61.3 M33.8 60.8 Q 37.2 64.2 40.8 60.8" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
+      cheek(p, 50, 55.5, 0.92);
+    const ear = (near: boolean) =>
+      near
+        ? `<path d="M57 35.5 L 68.5 24.5 L 70 42 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
+          `<path d="M59.8 36 L 67 29.5 L 67.8 39.5 Z" fill="${c.cheek}" opacity=".75"/>`
+        : `<path d="M41 35 L 34.5 24 L 31 39 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    const body =
+      `<ellipse cx="50.5" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
+      `<ellipse cx="44" cy="80" rx="8.4" ry="7.8" fill="${c.belly}"/>`;
+    return [
+      [
+        "quills",
+        spikes(
+          p,
+          52.5,
+          52.5,
+          (223 * Math.PI) / 180,
+          (372 * Math.PI) / 180,
+          10,
+          19.5,
+          32,
+          0.9,
+        ),
+      ],
+      [
+        "tail",
+        `<path d="${tailPath}" transform="translate(2 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
+      ],
+      ["armL", paw(35, 78, 22, far(c.body))],
+      ["footL", foot(41.5, 88.6, 5.6, far(light(c.body, 0.1)))],
+      ["body", body],
+      ["footR", foot(56, 89.2, 6.4)],
+      ["armR", paw(52, 78.5, -12)],
+      ["earL", ear(false)],
+      ["earR", ear(true)],
+      ["head", head],
+      [
+        "eyes",
+        `<g class="pet-eyes">${eye(p, 44.5, 49, 3.6, 4.3, -1)}${eye(p, 33, 49, 1.9, 4.1, -1)}</g>`,
+      ],
+    ] as Layers;
+  }
+  if (view === "back3q") {
+    // Its back, its face turned away to the left: the crown of quills and
+    // its tail round to the right, one ear at the left edge.
+    const head =
+      `<ellipse cx="50" cy="52" rx="21.5" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
+      `<ellipse cx="47" cy="66" rx="9" ry="4" fill="${light(c.body, 0.15)}" opacity=".5"/>` +
+      `<ellipse cx="30.4" cy="58" rx="1.2" ry="2" fill="${c.cheek}" opacity=".55"/>`;
+    const cap =
+      spikes(p, 53, 52, Math.PI * 0.98, Math.PI * 2.1, 12, 16, 30, 0.85) +
+      `<ellipse cx="56" cy="48" rx="16" ry="15" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.6"/>` +
+      `<g stroke="${dark(c.accent, 0.3)}" stroke-width="1.1" stroke-linecap="round" opacity=".55">` +
+      [
+        [48.5, 41, -0.6],
+        [56, 38, 0],
+        [63.5, 41, 0.7],
+        [45, 50, -1],
+        [52, 49, -0.3],
+        [60, 49, 0.4],
+        [66, 50, 1.1],
+        [56, 56, 0],
+      ]
+        .map(
+          ([x, y, a]) =>
+            `<path d="M${x} ${y + 3} l ${(Math.sin(a) * 4).toFixed(1)} ${(-Math.cos(a) * 4).toFixed(1)}"/>`,
+        )
+        .join("") +
+      `</g>` +
+      `<ellipse cx="51" cy="40" rx="5.5" ry="3" fill="#fff" opacity=".22" transform="rotate(-20 51 40)"/>`;
+    const body =
+      `<ellipse cx="50.5" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
+      `<ellipse cx="45" cy="72" rx="5" ry="3" fill="#fff" opacity=".22"/>`;
+    const tail = `<path d="M45 87 C 41.5 80.5 43.5 73 47.5 68.5 L 46.6 64.6 L 50.4 66.8 L 53.6 64.2 L 53.2 68.6 C 56.8 73 58.6 80.5 55 87 Z" transform="translate(8 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
+    return [
+      ["armR", paw(64.5, 77, -22, far(c.body))],
+      ["footR", foot(55.5, 88.6, 5.6, far(light(c.body, 0.1)))],
+      ["body", body],
+      ["footL", foot(42.5)],
+      ["armL", paw(35.5, 77.5, 20)],
+      [
+        "earR",
+        `<path d="M47 36 L 53 23.5 L 61 34 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`,
+      ],
+      [
+        "earL",
+        `<path d="M41 36 L 29 25 L 29.5 43 Z" fill="${dark(c.body, 0.06)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`,
+      ],
+      ["head", head],
+      ["quills", cap],
+      ["tail", tail],
+    ] as Layers;
+  }
   if (view === "side") {
     // In profile: a snout to the left, one eye, both ears up (the far one
     // in shade), its quills fanning back over head and back.
@@ -529,6 +729,45 @@ function shellkin(p: Paint, view: PetView): Layers {
       ["eyes", sideEye(p, 12.6, 66.4, 0.82)],
       ["legBL", leg(78, 87, 7, 5.2)],
       ["footL", leg(36, 87.2, 6.8, 5)],
+    ] as Layers;
+  }
+  if (view === "front3q" || view === "back3q") {
+    // Three-quarters round: the shell a little longer, its head out at
+    // the front left (from behind, hidden there), the near legs in front.
+    const behind = view === "back3q";
+    const shell =
+      `<path d="M19 77 C 17.5 48 36 39.5 53.5 39.5 C 71 39.5 89 48.5 87.5 77 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
+      `<g class="pet-plates">${plate(p, 55, 51, 8.5)}${plate(p, 39, 61, 7.4)}${plate(p, 70, 60.5, 7.5)}${plate(p, 28.5, 72, 4.8)}${plate(p, 80.5, 71.5, 5)}${plate(p, behind ? 58 : 55, 69.5, behind ? 6 : 5)}</g>` +
+      `<ellipse cx="${behind ? 47 : 42}" cy="46" rx="9" ry="4" fill="#fff" opacity=".28" transform="rotate(-18 ${behind ? 47 : 42} 46)"/>` +
+      `<path d="M18 77 Q 53 85.5 88.5 77 Q 53 80.5 18 77 Z" fill="${c.belly}" stroke="${line}" stroke-width="1.6"/>`;
+    if (behind)
+      return [
+        ["footL", leg(51.5, 82.5, 5.8, 4.2, far(c.body))],
+        ["footR", leg(37, 84.5, 6.4, 4.6, far(c.body))],
+        ["legBL", leg(80.5, 84.5, 6.8, 5)],
+        ["body", shell],
+        ["legBR", leg(60, 87.6, 7.8, 5.6)],
+        [
+          "tail",
+          `<path d="M71 79.5 C 72.5 84 76 87.4 78 88.2 C 78.6 86.4 78.4 82.8 77 79 Z" fill="${c.body}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
+        ],
+      ] as Layers;
+    const head =
+      `<ellipse cx="31" cy="69.5" rx="12.5" ry="12.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
+      `<ellipse cx="27" cy="63" rx="4.6" ry="2.7" fill="#fff" opacity=".3" transform="rotate(-20 27 63)"/>` +
+      `<path d="M24.6 74.6 Q 27.6 77.2 30.8 74.6" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
+      cheek(p, 38, 72.6, 0.82);
+    return [
+      ["legBL", leg(58, 81.5, 6.2, 4.4, far(c.body))],
+      ["legBR", leg(80.5, 84.5, 7, 5.2)],
+      ["footL", leg(40, 85.5, 6.4, 4.6)],
+      ["body", shell],
+      ["head", head],
+      [
+        "eyes",
+        `<g class="pet-eyes">${eye(p, 33.6, 67, 3, 3.85, -1)}${eye(p, 24.8, 67, 1.6, 3.6, -1)}</g>`,
+      ],
+      ["footR", leg(52, 88, 7, 5)],
     ] as Layers;
   }
   const shell =
@@ -1284,7 +1523,25 @@ function accessoryIn(
   view: PetView,
 ): AccParts {
   if (view === "front") return ACCESSORIES[acc](p, shape);
-  const own = ACC_TURNED[acc]?.[view];
+  if (view === "front3q" || view === "back3q") {
+    // Three-quarters round: the front's or the back's drawing, at the
+    // turned anchors (SHAPES), what sits on the head or neck narrower.
+    const behind = view === "back3q";
+    const own = behind ? ACC_TURNED[acc]?.back : undefined;
+    const drawn = own ? own(p, shape) : ACCESSORIES[acc](p, shape);
+    const kind = ACC_KIND[acc];
+    const { neck: n } = shape;
+    const at =
+      kind === "head" ? shape.head.x : kind === "neck" ? n.x : undefined;
+    const narrow = (svg?: string) => {
+      const out = at === undefined ? svg : squeeze(svg, at, 0.9);
+      return kind === "neck" && n.r && out
+        ? `<g transform="rotate(${n.r} ${n.x} ${n.y})">${out}</g>`
+        : out;
+    };
+    return { ...drawn, back: narrow(drawn.back), front: narrow(drawn.front) };
+  }
+  const own = ACC_TURNED[acc]?.[view as "side" | "back"];
   if (own) {
     const drawn = own(p, shape);
     const { neck: n } = shape;
@@ -1419,7 +1676,11 @@ export function petLayers(
         : shellkin(p, view);
   let back = scaled(drawn.back),
     front = scaled(drawn.front);
-  if (skin.species === "shellkin" && view === "back" && acc) {
+  if (
+    skin.species === "shellkin" &&
+    (view === "back" || view === "back3q") &&
+    acc
+  ) {
     // From behind, its head is hidden by the shell: so is what it wears
     // there, but for the top of a tall hat; a collar doesn't show at all.
     const kind = ACC_KIND[acc];

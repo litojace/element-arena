@@ -33,7 +33,7 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
-import type { PetLayerName, PetView } from "./pet-art";
+import { PET_VIEWS, type PetLayerName, type PetView } from "./pet-art";
 
 /* ------------------------------------------------------------- matrices */
 
@@ -123,6 +123,15 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       footL: { pivot: [42, 86] },
       footR: { pivot: [58, 86] },
     },
+    front3q: {
+      body: { pivot: [50, 85] },
+      eyes: { pivot: [37, 56], parent: "body" },
+      top: { pivot: [50.5, 36], parent: "body" },
+      armL: { pivot: [30, 60.5], parent: "body" },
+      armR: { pivot: [67.5, 61.5], parent: "body" },
+      footL: { pivot: [40, 86] },
+      footR: { pivot: [53.5, 86] },
+    },
     side: {
       body: { pivot: [50, 85] },
       eyes: { pivot: [36.6, 55.4], parent: "body" },
@@ -131,6 +140,14 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       armR: { pivot: [63, 60.8], parent: "body" },
       footL: { pivot: [43, 86] },
       footR: { pivot: [56.5, 85.4] },
+    },
+    back3q: {
+      body: { pivot: [50, 85] },
+      top: { pivot: [50.5, 36], parent: "body" },
+      armL: { pivot: [33.5, 61.5], parent: "body" },
+      armR: { pivot: [70, 60.5], parent: "body" },
+      footL: { pivot: [41.5, 86] },
+      footR: { pivot: [55, 85.6] },
     },
     back: {
       body: { pivot: [50, 85] },
@@ -156,6 +173,19 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       footL: { pivot: [42, 90] },
       footR: { pivot: [58, 90] },
     },
+    front3q: {
+      body: { pivot: [50.5, 88] },
+      head: { pivot: [48, 69], parent: "body" },
+      eyes: { pivot: [39, 49], parent: "head" },
+      quills: { pivot: [52.5, 52.5], parent: "head" },
+      earL: { pivot: [38.5, 37], parent: "head" },
+      earR: { pivot: [61, 38], parent: "head" },
+      tail: { pivot: [66, 78], parent: "body" },
+      armL: { pivot: [37, 72.5], parent: "body" },
+      armR: { pivot: [50.5, 72.8], parent: "body" },
+      footL: { pivot: [41.5, 90] },
+      footR: { pivot: [56, 90] },
+    },
     side: {
       body: { pivot: [53, 88] },
       head: { pivot: [47, 69], parent: "body" },
@@ -168,6 +198,18 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       armR: { pivot: [58, 71.6], parent: "body" },
       footL: { pivot: [44.5, 90] },
       footR: { pivot: [58, 89.5] },
+    },
+    back3q: {
+      body: { pivot: [50.5, 88] },
+      head: { pivot: [50, 69], parent: "body" },
+      quills: { pivot: [55, 52], parent: "head" },
+      earL: { pivot: [39, 38], parent: "head" },
+      earR: { pivot: [54, 36], parent: "head" },
+      tail: { pivot: [58, 86], parent: "body" },
+      armL: { pivot: [37, 71.6], parent: "body" },
+      armR: { pivot: [62.5, 71.6], parent: "body" },
+      footL: { pivot: [42.5, 90] },
+      footR: { pivot: [55.5, 90] },
     },
     back: {
       body: { pivot: [50, 88] },
@@ -193,6 +235,15 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       footL: { pivot: [39, 89] },
       footR: { pivot: [61, 89] },
     },
+    front3q: {
+      body: { pivot: [53.5, 84] },
+      head: { pivot: [38, 79], parent: "body" },
+      eyes: { pivot: [29.2, 67], parent: "head" },
+      legBL: { pivot: [58, 82] },
+      legBR: { pivot: [80.5, 85] },
+      footL: { pivot: [40, 86] },
+      footR: { pivot: [52, 89] },
+    },
     side: {
       body: { pivot: [58.5, 84] },
       head: { pivot: [31, 77], parent: "body" },
@@ -202,6 +253,14 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       legBR: { pivot: [86, 84] },
       footL: { pivot: [36, 85] },
       footR: { pivot: [44, 84] },
+    },
+    back3q: {
+      body: { pivot: [53, 84] },
+      tail: { pivot: [72, 80], parent: "body" },
+      legBL: { pivot: [80.5, 85] },
+      legBR: { pivot: [60, 88] },
+      footL: { pivot: [51.5, 83] },
+      footR: { pivot: [37, 85] },
     },
     back: {
       body: { pivot: [50, 84] },
@@ -279,9 +338,18 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
   const acc = skin.accessory;
   const carrier: PetBone =
     acc && WORN_ON_HEAD.has(acc) && base.head ? "head" : "body";
+  // Three-quarters round: halfway between the front's and the side's.
+  const from = acc && ACC_PIVOT[acc],
+    side = acc && ACC_PIVOT_SIDE[acc];
   const pivot =
-    (acc && (view === "side" ? ACC_PIVOT_SIDE : ACC_PIVOT)[acc]) ||
-    base[carrier]!.pivot;
+    (view === "side"
+      ? side
+      : (view === "front3q" || view === "back3q") && from && side
+        ? ([(from[0] + side[0]) / 2, (from[1] + side[1]) / 2] as [
+            number,
+            number,
+          ])
+        : from) || base[carrier]!.pivot;
   return {
     ...base,
     accBack: { pivot, parent: carrier },
@@ -346,6 +414,55 @@ const SPIN_DEPTH: Record<PetView, Partial<Record<PetBone, number>>> = {
   back: Object.fromEntries(
     Object.entries(FRONT_DEPTH).map(([b, z]) => [b, -z]),
   ),
+  // Three-quarters round (pet-art.ts draws them so): its face turned to
+  // its left, the near (R) limbs toward you, the far (L) ones away...
+  front3q: {
+    eyes: 0.75,
+    quills: -0.5,
+    earL: -0.3,
+    earR: 0.2,
+    tail: -0.5,
+    armL: -0.45,
+    armR: 0.6,
+    footL: -0.2,
+    footR: 0.45,
+    legBL: -0.6,
+    legBR: 0.2,
+    accBack: -0.8,
+    accFront: 0.6,
+  },
+  // ...and its back, its face turned away to the left: the L limbs near.
+  back3q: {
+    eyes: -0.75,
+    quills: 0.45,
+    earL: 0,
+    earR: -0.3,
+    tail: 0.6,
+    armL: 0.6,
+    armR: -0.45,
+    footL: 0.45,
+    footR: -0.2,
+    legBL: 0.1,
+    legBR: 0.6,
+    accBack: 0.8,
+    accFront: -0.6,
+  },
+};
+/** Where a species' four legs stand otherwise three-quarters round. */
+const SPIN_DEPTH_OWN: Partial<
+  Record<PetSpecies, Partial<Record<PetView, Partial<Record<PetBone, number>>>>>
+> = {
+  shellkin: {
+    front3q: { footL: 0.1, footR: 0.6, legBL: -0.7, legBR: 0.1 },
+    back3q: { footL: -0.6, footR: -0.1, legBL: 0.1, legBR: 0.6 },
+  },
+};
+/** A Shellkin's head stands out in front of its shell (side: as drawn). */
+const SHELL_HEAD: Partial<Record<PetView, number>> = {
+  front: 0.7,
+  front3q: 0.5,
+  back3q: -0.5,
+  back: -0.7,
 };
 /** Each species' body radius (art units), for SPIN_DEPTH. */
 const SPIN_RADIUS: Record<PetSpecies, number> = {
@@ -364,14 +481,29 @@ export type PetTrick = "hop" | "spin" | "dance" | "love" | "giggle" | "cheer";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
-  spin: 1.6,
+  spin: 1.8,
   dance: 3,
   love: 1.4,
   giggle: 1,
   cheer: 0.7,
 };
-/** Its side on a turntable, a quarter turn each: face, its left, back, its right. */
+/**
+ * Its sides on a turntable, an eighth of a turn each: face, three-quarters
+ * left, its left, its back three-quarters left, its back, and the same on
+ * its right (pet-art.ts draws each; the right ones mirrored).
+ */
+const EIGHTH = Math.PI / 4;
 const QUARTER = Math.PI / 2;
+const SPIN_VIEWS: readonly [PetView, boolean][] = [
+  ["front", false],
+  ["front3q", false],
+  ["side", false],
+  ["back3q", false],
+  ["back", false],
+  ["back3q", true],
+  ["side", true],
+  ["front3q", true],
+];
 /**
  * A spin's turn: a crouch until SPIN_FROM, round once by SPIN_TO, then
  * the landing. Round as a 2D cartoon turns round: it holds on each side
@@ -384,8 +516,23 @@ const QUARTER = Math.PI / 2;
  */
 const SPIN_FROM = 0.12,
   SPIN_TO = 0.9;
-const SPIN_TURN = 0.12;
-const SPIN_HOLDS = [0.13, 0.26, 0.13, 0];
+const SPIN_TURN = 0.135;
+const SPIN_HOLDS = [0.1, 0.26, 0.1, 0];
+/**
+ * Through a quarter turn, `v` 0–1: how far (0–1), pausing a moment on the
+ * three-quarters drawing at its middle (SPIN_MID of it) so it shows.
+ */
+const SPIN_MID = 0.26;
+function quarterTurn(v: number) {
+  const a = (1 - SPIN_MID) / 2;
+  if (v < a) {
+    const w = v / a;
+    return 0.5 * w * w * (3 - 2 * w);
+  }
+  if (v < 1 - a) return 0.5;
+  const w = (v - (1 - a)) / a;
+  return 0.5 + 0.5 * w * w * (3 - 2 * w);
+}
 /**
  * Where its turn is at `q` (0–1) through a spin: how far round (radians)
  * and its hop, 0–1 over each quarter turn.
@@ -396,7 +543,7 @@ function spinBeat(q: number) {
   for (let k = 0; k < 4; k++) {
     if (u < at + SPIN_TURN) {
       const v = (u - at) / SPIN_TURN;
-      return { yaw: QUARTER * (k + v * v * (3 - 2 * v)), hop: bump(v) };
+      return { yaw: QUARTER * (k + quarterTurn(v)), hop: bump(v) };
     }
     at += SPIN_TURN;
     if (u < at + SPIN_HOLDS[k]!) return { yaw: QUARTER * (k + 1), hop: 0 };
@@ -411,24 +558,27 @@ export function spinYaw(q: number) {
 /**
  * Where a spin is `q` through, for a pet showing `view` (`flip`: facing
  * right) when it began: the view to draw and which way, and `delta`, how
- * far (radians, -π/4 to π/4) past that view's own angle it has turned.
+ * far (radians, -π/8 to π/8) past that view's own angle it has turned.
  *
- * As a 2D fighter turns on the spot: round through its drawn sides, its
- * face, its left (the side view), its back and its right (the side view
- * mirrored), each for a quarter of the turn. Between them the rig slides
- * its parts round its body by their depth (`SPIN_DEPTH`): the face toward
- * the edge it turns to, the tail the other way, so the swap to the next
- * side falls where the two meet.
+ * As a 2D fighter turns on the spot: round through its eight drawn sides
+ * (SPIN_VIEWS), each for an eighth of the turn: its face, three-quarters,
+ * its left, its back three-quarters, its back, and round its right
+ * (owner, 4 Dec: "vẽ thêm góc 3/4"). Between them the rig slides its
+ * parts round its body by their depth (`SPIN_DEPTH`), a little: the face
+ * toward the edge it turns to, the tail the other way, so the swap to the
+ * next drawing falls where the two meet.
  */
 export function spinTurn(view: PetView, flip: boolean, q: number) {
-  const start = view === "front" ? 0 : view === "back" ? 2 : flip ? 3 : 1;
-  const yaw = start * QUARTER + spinYaw(q);
-  const k = Math.round(yaw / QUARTER);
-  const side = ((k % 4) + 4) % 4;
+  const start = SPIN_VIEWS.findIndex(
+    ([v, f]) => v === view && (f === flip || v === "front" || v === "back"),
+  );
+  const yaw = Math.max(0, start) * EIGHTH + spinYaw(q);
+  const k = Math.round(yaw / EIGHTH);
+  const [to, mirrored] = SPIN_VIEWS[((k % 8) + 8) % 8]!;
   return {
-    view: (side === 0 ? "front" : side === 2 ? "back" : "side") as PetView,
-    flip: side === 1 ? false : side === 3 ? true : flip,
-    delta: yaw - k * QUARTER,
+    view: to,
+    flip: to === "front" || to === "back" ? flip : mirrored,
+    delta: yaw - k * EIGHTH,
   };
 }
 
@@ -455,7 +605,7 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       // being flipped (owner, 4 Dec).
       const crouch = bump(q / SPIN_FROM),
         land = bump((q - SPIN_TO) / (1 - SPIN_TO));
-      const d = spinTurn("front", false, q).delta / (Math.PI / 4);
+      const d = spinTurn("front", false, q).delta / (EIGHTH / 2);
       return {
         lift: spinBeat(q).hop * 9,
         tilt: 0,
@@ -588,11 +738,9 @@ export class PetAnimator {
   private rnd: () => number;
   constructor(skin: PetSkin, seed = 1) {
     this.skin = skin;
-    this.skeletons = {
-      front: skeletonFor(skin, "front"),
-      side: skeletonFor(skin, "side"),
-      back: skeletonFor(skin, "back"),
-    };
+    this.skeletons = Object.fromEntries(
+      PET_VIEWS.map((v) => [v, skeletonFor(skin, v)]),
+    ) as Record<PetView, Skeleton>;
     const pose = {} as Record<PetBone, Joint>;
     for (const b of BONE_ORDER) pose[b] = rest();
     this.pose = pose;
@@ -975,20 +1123,17 @@ export class PetAnimator {
       f = this.face,
       R = SPIN_RADIUS[this.skin.species],
       depth = SPIN_DEPTH[this.view],
+      own = SPIN_DEPTH_OWN[this.skin.species]?.[this.view],
       c = Math.cos(delta),
       s = Math.sin(delta),
       cx = sk.body?.pivot[0] ?? 50;
     for (const b of BONE_ORDER) {
       const bone = sk[b];
       if (!bone) continue;
-      let z = (depth[b] ?? 0) * R;
+      let z = (own?.[b] ?? depth[b] ?? 0) * R;
       // A Shellkin's head stands out in front of its shell.
-      if (
-        b === "head" &&
-        this.skin.species === "shellkin" &&
-        this.view !== "side"
-      )
-        z = (this.view === "front" ? 0.7 : -0.7) * R;
+      if (b === "head" && this.skin.species === "shellkin")
+        z = (SHELL_HEAD[this.view] ?? 0) * R;
       const x = (bone.pivot[0] - cx) * f;
       const slide = (x * c - z * s - x) * f;
       this.slid[b] = slide;
