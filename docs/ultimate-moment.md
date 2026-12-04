@@ -3,9 +3,11 @@
 The owner (4 Dec 2026): the game is 2D, so effects have to carry it, above
 all the ultimates. Two decisions came with it:
 
-1. **The cut-in is a band at the edge of the screen**, not a full-screen
-   card: a slanted band at the top with the champion's portrait and the
-   ultimate's name, about 0.8 s, never over the middle of the court.
+1. **The name over the caster, not a band at the edge.** A first version
+   had a slanted band at the top of the screen with the champion's portrait;
+   the owner turned it down (4 Dec): it covers more and pulls the eye away
+   from the court just when a player has to dodge. Every ultimate, yours and
+   theirs, shows its name over its caster instead (`ultimateCallout`).
 2. **Samples first, then approval.** The shared moment goes to all 18
    champions; the art of two ultimates (Voltkit's Thunderstorm, Cindrake's
    Sunfire Pillar) is raised as samples, shown to the owner as before/after
@@ -16,33 +18,27 @@ all the ultimates. Two decisions came with it:
 `ultimate-moment.ts` holds the numbers (`ultimateFeel`); `main.ts`
 (`ultimateMoment`) plays them when an ultimate's cast event arrives.
 
-| Who cast it    | Cut-in     | Camera punch | Flash       | Shake         | Buzz   |
-| -------------- | ---------- | ------------ | ----------- | ------------- | ------ |
-| You            | from left  | 1.08×, 0.3 s | 0.2, 0.22 s | 260 ms, 0.006 | 180 ms |
-| A teammate     | from left  | none         | 0.14        | 180 ms, 0.004 | none   |
-| The other side | from right | none         | 0.14        | 180 ms, 0.004 | none   |
+| Who cast it    | Name over caster | Camera punch | Flash       | Shake         | Buzz   |
+| -------------- | ---------------- | ------------ | ----------- | ------------- | ------ |
+| You            | yes              | 1.08×, 0.3 s | 0.2, 0.22 s | 260 ms, 0.006 | 180 ms |
+| A teammate     | yes              | none         | 0.14        | 180 ms, 0.004 | none   |
+| The other side | yes              | none         | 0.14        | 180 ms, 0.004 | none   |
 
-- **Cut-in** (`ultimate-cutin.ts`, `themes/poster/ult-cutin.css`): DOM, so
-  the battle's GPU pays nothing; only transform and opacity animate. It sits
-  under the score badge (and its note), inside the safe area, ending within
-  the top third of the screen, clear of every control. A new ultimate
-  replaces the one showing. Portraits are `<img>` pictures made and decoded
-  when the fighters join (`prepare`, on every snapshot, one comparison per
-  seat), never at the cast. It replaced the ultimate's name floating over its
-  caster: two things saying the same.
+- **Name over the caster** (`main.ts` `ultimateCallout`): in the world above
+  the name plate, in the champion's colour; it sweeps in, holds a beat and
+  rises away in about a second, never over the controls.
 - **Camera punch**: only your own, and not in raids or while watching. It is
   applied to the camera's view itself, so aim, name plates and the off-screen
   arrow follow what is drawn.
 - **Flash** (`fx.flash`, fx-engine.ts): one screen-sized additive fill. The
   effect budget does not count it (like `fx.ultimate`'s dim and wash), so it
   stays short and light; `BATTLE_QUALITY.low.ultimateFlash` is 0.
-- **Reduce motion**: no punch, no shake, no flash; the cut-in only fades. A
+- **Reduce motion**: no punch, no shake, no flash; the name shows still. A
   buzz is Settings → Vibration's to stop, not Reduce motion's.
 - **Never** slow motion or a freeze: the server keeps running.
 
-Tests: `tests/unit/ultimate-moment.test.ts`,
-`tests/visual/ultimate-cutin.spec.ts` (667×375, 844×390, 852×393 with the
-Dynamic Island's inset, 1280×720, Reduce motion).
+Tests: `tests/unit/ultimate-moment.test.ts`; `tests/visual/pet-battle.spec.ts`
+sees the name over a caster.
 
 ## Raising an ultimate's art (phase 2)
 

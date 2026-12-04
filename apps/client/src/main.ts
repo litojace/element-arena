@@ -368,7 +368,6 @@ import {
   remembersSession,
 } from "./accounts";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
-import { UltimateCutIn } from "./ultimate-cutin";
 import {
   ultimateFeel,
   ultimateRole,
@@ -7427,11 +7426,6 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   koZoom = 1;
   /** Your own ultimate's camera punch: when it went off, and its feel. */
   private ultPunch?: { at: number; feel: UltimateFeel };
-  private cutIn?: UltimateCutIn;
-  /** The cut-in, made in the battle screen the first time. */
-  private ultimateCutIn() {
-    return (this.cutIn ??= new UltimateCutIn($("battle")));
-  }
   koUntil = 0;
   private inputClock = new BattleInputClock(
     () => this.sendInput(),
@@ -8073,8 +8067,6 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   }
   observeSnapshot(next: Snapshot, previous?: Snapshot) {
     this.requestFighters(next);
-    // Ultimate cut-ins' portraits, made as fighters join, never mid-fight.
-    this.ultimateCutIn().prepare(next.players);
     // The match is over: tell the server how smoothly it ran here.
     if (
       next.phase === "finished" &&
@@ -8858,11 +8850,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     });
   }
   /**
-   * The moment every ultimate shares (ultimate-moment.ts): the cut-in at
-   * the top edge, a colour flash, a harder shake, and for your own a punch
-   * of the camera and a buzz. Nothing waits for it: the fight runs on.
-   * (It replaced the ultimate's name floating over its caster, 4 Dec 2026:
-   * the cut-in names it, with the champion's face.)
+   * The moment every ultimate shares (ultimate-moment.ts): its name over
+   * the caster, a colour flash, a harder shake, and for your own a punch of
+   * the camera and a buzz. Nothing waits for it: the fight runs on.
    */
   ultimateMoment(owner: Fighter) {
     const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
@@ -8883,18 +8873,107 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       battleQuality.knobs().ultimateFlash,
     );
     const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
-    this.ultimateCutIn().show(
-      owner.id,
-      ult.name,
-      `${owner.name} · ${CHARACTERS[owner.character].name}`,
-      color,
-      role,
-    );
+    this.ultimateCallout(owner, ult.name, color);
     // Its own art's shake comes after and doesn't cut this one short.
     if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
     kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
     rumble(feel.rumbleMs, feel.rumble);
     if (feel.zoom > 1) this.ultPunch = { at: now, feel };
+  }
+  /**
+   * An ultimate's name over its caster, in the champion's colour: it
+   * sweeps in, holds a beat and rises away in about a second. Drawn in the
+   * world above the fighter, never over the controls or the middle of the
+   * screen, and nothing waits for it.
+   */
+  ultimateCallout(owner: Fighter, name: string, color: number) {
+    const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
+    // Above the name plate and its health row, which it must not cover:
+    // the plate's foot (as the plates are placed) plus the plate itself,
+    // about 46 CSS px at any zoom, and half the word.
+    const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
+    const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
+    const x = pos.x,
+      y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
+    const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
+    const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
+    const label = kit
+      .addBattleText(
+        this,
+        x,
+        y,
+        name.toUpperCase(),
+        {
+          fontFamily: "system-ui, sans-serif",
+          fontStyle: "italic 900",
+          fontSize: "26px",
+          color: "#ffffff",
+          stroke: css(dark),
+          strokeThickness: 7,
+        },
+        renderScale(),
+      )
+      .setOrigin(0.5)
+      .setDepth(47);
+    if (reducedMotion) {
+      this.time.delayedCall(1000, () => label.destroy());
+      return;
+    }
+    // A band of its colour behind the name, drawn across and then away.
+    const band = this.add
+      .rectangle(x, y + 2, label.width + 36, label.height * 0.7, color, 0.42)
+      .setDepth(46.9)
+      .setScale(0, 1);
+    const tag = this.add
+      .rectangle(
+        x - label.width / 2 - 22,
+        y + 2,
+        6,
+        label.height * 0.7,
+        0xffffff,
+        0.9,
+      )
+      .setDepth(46.95)
+      .setAlpha(0);
+    label
+      .setAlpha(0)
+      .setPosition(x - 36, y)
+      .setScale(1.35, 0.8);
+    this.tweens.add({
+      targets: band,
+      scaleX: 1,
+      duration: 180,
+      ease: "Cubic.Out",
+    });
+    this.tweens.add({
+      targets: tag,
+      alpha: 0.9,
+      x: x - label.width / 2 - 14,
+      duration: 220,
+      ease: "Cubic.Out",
+    });
+    this.tweens.add({
+      targets: label,
+      x,
+      alpha: 1,
+      scaleX: 1,
+      scaleY: 1,
+      duration: 240,
+      ease: "Back.Out",
+    });
+    this.tweens.add({
+      targets: [label, band, tag],
+      y: `-=26`,
+      alpha: 0,
+      delay: 820,
+      duration: 360,
+      ease: "Cubic.In",
+      onComplete: () => {
+        label.destroy();
+        band.destroy();
+        tag.destroy();
+      },
+    });
   }
   /** On a painted court, hits, landings and dashes kick up its ground. */
   surfaceEffect(event: Snapshot["events"][number]) {

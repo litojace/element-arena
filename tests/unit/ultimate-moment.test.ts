@@ -1,7 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import {
-  CUT_IN_MS,
   ultimateFeel,
   ultimateRole,
   ultimateZoomAt,
@@ -84,24 +82,5 @@ describe("the ultimate moment", () => {
       last = z;
     }
     expect(ultimateZoomAt(ultimateFeel("enemy"), 100)).toBe(1);
-  });
-
-  it("times the cut-in's CSS sweep to CUT_IN_MS", () => {
-    const css = readFileSync(
-      "apps/client/src/themes/poster/ult-cutin.css",
-      "utf8",
-    );
-    const durations = [...css.matchAll(/animation: ult-cutin-[\w-]+ (\d+)ms/g)];
-    expect(durations.length).toBeGreaterThanOrEqual(6);
-    for (const [, ms] of durations) expect(Number(ms)).toBe(CUT_IN_MS);
-    // Two identical copies each, so taking them in turn restarts the sweep.
-    for (const name of ["left", "right", "words", "fade"]) {
-      const body = (beat: string) =>
-        /@keyframes ult-cutin-[\w-]+ \{([\s\S]*?)\n\}/.exec(
-          css.slice(css.indexOf(`@keyframes ult-cutin-${name}-${beat}`)),
-        )?.[1];
-      expect(body("a")).toBeTruthy();
-      expect(body("a")).toBe(body("b"));
-    }
   });
 });

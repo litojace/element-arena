@@ -17,7 +17,7 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 
 ## What's in the game
 
-- **18 original fighters across 9 elements**: Electric, Fire, Water, Aura, Light, Psychic, Earth, Shadow and Nature, two of each, every one with its own kit of a basic attack, three skills and an ultimate (an ultimate cuts in along the top edge with its champion's face and name, lights the court in its colour and jolts the camera, without pausing the fight), and its own way of walking on and of celebrating a win. Tap a skill in Fighters to see it large: what it does, its cooldown, the area it covers on the court, and its part in the fighter's combo and against raid bosses, with ‹ › to the next.
+- **18 original fighters across 9 elements**: Electric, Fire, Water, Aura, Light, Psychic, Earth, Shadow and Nature, two of each, every one with its own kit of a basic attack, three skills and an ultimate (an ultimate's name sweeps in over its caster as it lights the court in its colour and jolts the camera, without pausing the fight), and its own way of walking on and of celebrating a win. Tap a skill in Fighters to see it large: what it does, its cooldown, the area it covers on the court, and its part in the fighter's combo and against raid bosses, with ‹ › to the next.
 - **Duels**: best-of-five 1v1 against a player or a bot (Easy, Normal or Hard), from Quick match or a private room with a code.
 - **2v2 teams and free-for-all**: team up with a friend, or fight three or four players at once; bots fill the empty seats when you search alone. Hosts of private rooms can turn on party rules like Turbo, Glass cannon or Crown Hill.
 - **Co-op raids**: 1 to 4 players against seven giant bosses, each with its own phases, attacks to read and dodge, and cosmetic rewards.
@@ -29,7 +29,7 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 - **Friends and parties**: friend codes, chat, and watching a friend's match live. Invite up to three friends into your party, or join theirs; the party follows its leader into each room. The leader chooses who can join (open, ask first, or invite only), runs a ready check, and can hand the lead to someone else.
 
 <p align="center">
-  <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Shifting Ruins: Pyranda's ultimate, Chestnut Storm, cuts in along the top edge with its face and name as its ring of fire lands on the red team, while blue teammate Glacelle stays close.">
+  <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Shifting Ruins: Pyranda's ultimate lands in a ring of fire on the red team while its blue teammate Glacelle stays close.">
 </p>
 
 The [player guide](docs/player-guide.md) has the details: rooms and modes, party rules, controls for keyboard, controller and touch, raids, the Plaza and the Shop.

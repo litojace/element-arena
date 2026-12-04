@@ -3,9 +3,10 @@
  * to carry it; above all the ultimates"): what every ultimate does on
  * screen besides its own art, the same for all 18 champions.
  *
- * - A cut-in: a slanted band at the top edge with the champion's portrait
- *   and the ultimate's name (ultimate-cutin.ts), about 0.8 s, never over
- *   the middle of the court or the controls.
+ * - Its name over the caster, for every ultimate, yours and theirs
+ *   (main.ts ultimateCallout). The owner chose it over a band at the
+ *   screen's top edge (4 Dec 2026): it covers less, and stays where the
+ *   player is already looking.
  * - A punch of the camera, in and back out within 0.3 s, for your own.
  * - A short, light flash in the champion's colour (fx-engine.ts).
  * - A harder screen shake, and a buzz in the hand for your own.
@@ -13,7 +14,7 @@
  * Presentation only, and nothing waits for it: no slow motion and no
  * freeze, since the server keeps running (the same reason hit-stop is 0 in
  * a live match, game-feel.ts). With Reduce motion on there is no punch, no
- * shake and no flash, and the cut-in only fades.
+ * shake and no flash, and the name only fades.
  */
 export type UltimateRole = "self" | "ally" | "enemy";
 
@@ -32,9 +33,6 @@ export interface UltimateFeel {
   rumble: number;
 }
 
-/** How long the cut-in shows, in and out (ms): ultimate-cutin.ts and its CSS. */
-export const CUT_IN_MS = 800;
-
 const FEEL: Record<UltimateRole, UltimateFeel> = {
   // Yours: the whole moment. The push-in is small (8%) and short, so the
   // court you aim on barely moves; the aim and the name plates follow it.
@@ -48,7 +46,7 @@ const FEEL: Record<UltimateRole, UltimateFeel> = {
     rumbleMs: 180,
     rumble: 0.8,
   },
-  // Someone else's: the cut-in, the flash and a lighter shake. No push-in:
+  // Someone else's: the name, the flash and a lighter shake. No push-in:
   // the view stays yours while someone else's ultimate goes off.
   ally: {
     zoom: 1,
