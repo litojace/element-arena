@@ -290,6 +290,28 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
 - **In battle** it moves part by part too (`pet-follow.ts`, "In battle"
   above).
 
+### Drawn like the Plaza (4 Dec 2026)
+
+The owner asked for pets drawn with the Plaza's care (owner, 4 Dec 2026: a
+Shellkin's front legs looked cut off from its body; "vẽ trau chuốt và chi
+tiết, sinh động và chân thật hơn"). All three are drawn again in
+`pet-bodies.ts`, in all five views, on the same parts and joints:
+
+- **Light and shade** like the Plaza's: each body has a lit side and a
+  shaded one (gradients from `bodyDefs`), a soft shadow where parts meet,
+  and a rim of reflected light.
+- **Sproutling:** a glossy seed with a seam, its sprout's leaves veined.
+- **Quillpup:** a coat of layered quills with cream tips (`quillCoat`),
+  clipped to its back, and a cap of quills over its brow; round ears and
+  soft paws with little pale claws.
+- **Shellkin:** a tortoise shell with raised plates (scutes), growth rings
+  and a scalloped rim; scaly legs that come out from under the rim (drawn
+  first, so the rim covers each top); a small smile.
+- Every view keeps the parts it had, so the rig, the accessories
+  (`SHAPES`, where each sits) and the tests read it as before. Clip ids
+  carry the view (`shell-side`), since `paintPetParts` puts all five views
+  in one picture.
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và
@@ -306,7 +328,11 @@ walking down the screen, its side walking across, its back walking up.
   up its back.
 - **Shellkin:** from the side a long dome on four legs, its head out in
   front on its neck and a pointed tail; from behind the whole shell, its
-  back legs and tail toward you and its front feet peeking out.
+  back legs and tail toward you and its front feet peeking out. Its legs
+  are drawn before the shell, so each comes out from under the rim, never
+  floating below it. From the side its neck is a part of its own (`neck`,
+  below the shell): it stretches as the head reaches out and shortens as
+  it ducks in (`neck()` in `pet-rig.ts`).
 - **What it wears turns too** (`ACC_TURNED`): collars wrap round the neck
   from the side (a Shellkin's stands upright on its forward neck) and show
   as a band from behind; capes cover the back of the body from the side
