@@ -7,6 +7,7 @@ import {
 import type { PlazaProfile } from "../../../packages/shared/src/plaza.js";
 import type { AccountProvider } from "./accounts.js";
 import { isAvatar } from "../../../packages/shared/src/avatars.js";
+import { petLoadoutOf } from "../../../packages/shared/src/pets.js";
 import type { PlazaWorld } from "./plaza.js";
 
 /** Load only the authenticated account's saved cosmetics; Plaza input cannot grant looks. */
@@ -54,10 +55,12 @@ export class PlazaAppearance {
           .catch(() => undefined)
       : Promise.resolve();
     try {
-      const [skins, appearance, avatar] = await Promise.allSettled([
+      const [skins, appearance, avatar, pet] = await Promise.allSettled([
         read("arena_my_looks"),
         read("arena_raid_progress"),
         read("arena_my_avatar"),
+        // The pet that follows them (an older database: none).
+        read("arena_my_pet"),
       ]);
       const patch: Partial<Omit<PlazaProfile, "id" | "bot">> = {};
       if (skins.status === "fulfilled") {
@@ -73,6 +76,12 @@ export class PlazaAppearance {
       // Who they are on their card (docs/hidden-picks.md, "Avatars").
       if (avatar.status === "fulfilled")
         patch.avatar = isAvatar(avatar.value) ? (avatar.value as string) : null;
+      if (pet.status === "fulfilled") {
+        const loadout = petLoadoutOf(pet.value);
+        patch.pet = loadout
+          ? { species: loadout.species, skin: loadout.skin }
+          : null;
+      }
       apply(patch);
       await level;
     } finally {
