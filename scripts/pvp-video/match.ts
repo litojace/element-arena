@@ -1,23 +1,37 @@
 /**
- * One promo match (scripts/pvp-video/README.md): a free-for-all of four
- * Expert bots, built the same way for casting (cast.ts) and for recording
- * (dump.ts). The arena's randomness comes from its room code and each bot's
- * from its seed, so the same seed, match and line-up play the same match.
+ * One promo match (scripts/pvp-video/README.md): Expert bots in a
+ * free-for-all of four or a duel, built the same way for casting (cast.ts,
+ * cast-duel.ts) and for recording (dump.ts). The arena's randomness comes
+ * from its room code and each bot's from its seed, so the same seed, match
+ * and line-up play the same match.
  */
-import type { ArenaId, CharacterId } from "../../packages/shared/src/index.ts";
+import type {
+  ArenaId,
+  CharacterId,
+  MatchMode,
+} from "../../packages/shared/src/index.ts";
 import { Arena } from "../../apps/server/src/simulation.ts";
 import { BotBrain } from "../../apps/server/src/bot.ts";
 
 /** The seats: "me" is the player the harness's client plays as. */
 export const SEATS = ["me", "p2", "p3", "p4"];
 
+/**
+ * Seconds into the break between rounds when "me" takes its rite. A bot
+ * takes one the moment it is offered, too fast to film; "me" waits, so the
+ * cards can be seen, then takes the one its bot would have. Casting and
+ * the dump both play this way, so the match is the same in both.
+ */
+export const RITE_DELAY = 3.5;
+
 export function promoArena(
   seed: number,
   match: number,
   picks: CharacterId[],
   arenaId: ArenaId,
+  mode: MatchMode = "ffa",
 ) {
-  const arena = new Arena(`PROMO${seed}-${match}`, "ffa");
+  const arena = new Arena(`PROMO${seed}-${match}`, mode);
   arena.arenaId = arenaId;
   // Event ids well above anything the harness's client has seen.
   arena.serial = 100_000;
@@ -29,7 +43,33 @@ export function promoArena(
       new BotBrain(id, "expert", seed * 100_003 + match * 13 + i),
     );
   });
+  if (mode === "duel") {
+    // "me" is offered its rites as a player is (its bot steps aside).
+    const offer = arena.offerRites.bind(arena);
+    arena.offerRites = (team) => {
+      const bot = arena.bots.get("me")!;
+      arena.bots.delete("me");
+      offer(team);
+      // Back first, as it was (bots think in this order).
+      const rest = [...arena.bots];
+      arena.bots.clear();
+      arena.bots.set("me", bot);
+      for (const [id, brain] of rest) arena.bots.set(id, brain);
+    };
+  }
   arena.start();
   arena.acknowledgeInstructions("me");
   return arena;
+}
+
+/** One tick of a promo match: the arena's, and "me" taking its rite. */
+export function promoTick(arena: Arena) {
+  arena.tick();
+  const me = arena.players.find((p) => p.id === "me");
+  if (
+    arena.phase === "intermission" &&
+    me?.riteOffer &&
+    arena.time - arena.roundEndedAt >= RITE_DELAY
+  )
+    arena.pickRite("me", arena.botRite(me, me.riteOffer));
 }

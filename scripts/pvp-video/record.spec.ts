@@ -16,7 +16,8 @@
  * HUD, joystick and skill buttons, following "me".
  * FPS (default 60), SCALE (device pixel ratio, default 2), FROM/TO (seconds
  * of the dump to record, default all), STILLS=1 to save a PNG every second,
- * HOLD (seconds after the last knockout, default 1.5).
+ * INTRO, BEAT and HOLD (seconds: timeline.ts), SEAT, OVERLAY, FULLPAGE,
+ * VIEWPORT and SHOTS (below).
  */
 import { test } from "@playwright/test";
 import { spawn } from "node:child_process";
@@ -30,6 +31,7 @@ import {
 } from "../../tests/visual/helpers";
 import { setInsets } from "../../tests/visual/ui-measure";
 import { CLEAN } from "../site-clips/scenes";
+import { promoTimeline } from "./timeline";
 
 const ROUND = resolve(process.env.ROUND ?? "pvp-video/round.json");
 const OUT = resolve(process.env.OUT ?? "pvp-video");
@@ -40,7 +42,10 @@ const phone = VIEW === "phone";
 /** The names over the fighters, by seat (gamer tags, as players have). */
 const NAMES = (process.env.NAMES ?? "Mochi,Kairo,Pip,Nova").split(",");
 /** Wide: the court only, without the ping and the menu button over it. */
-const WIDE = `${CLEAN} .ping-badge, #battle-menu { display: none !important; }`;
+const WIDE = `${
+  // OVERLAY=1: keep the match's own cards (versus, countdown, rites, result).
+  process.env.OVERLAY ? CLEAN.replace("#arena-overlay,", "") : CLEAN
+} .ping-badge, #battle-menu { display: none !important; }`;
 
 /**
  * Swaps two player ids everywhere in a snapshot (keys and values alike), so
@@ -71,11 +76,33 @@ test("pvp round", async ({ browser }) => {
   // all four fighters look as anyone else's do (no "YOU", no own-colour
   // health) and the desktop camera keeps the whole court in view (a
   // knocked-out "me" would make it follow a survivor, zoomed in).
-  const player = Number(process.env.PLAYER ?? dump.round.winner ?? 0);
-  const snaps: unknown[] = dump.snaps.map((raw: any) => {
+  // A free-for-all round (dump.round) or a whole duel (dump.match).
+  const meta = dump.round ?? dump.match;
+  const player = Number(process.env.PLAYER ?? meta.winner ?? 0);
+  // SEAT=<0-3>: the wide view plays as that fighter instead of as nobody
+  // (its rite cards between rounds, its own result at the end).
+  const seat = process.env.SEAT;
+  const tick: number = dump.tick;
+  // INTRO, BEAT and HOLD seconds (timeline.ts), the same for audio.spec.ts.
+  const intro = Number(process.env.INTRO) || 0;
+  const timeline = promoTimeline(dump, {
+    intro,
+    beat: Number(process.env.BEAT) || 0,
+    hold: Number(process.env.HOLD) || 1.5,
+  });
+  const snaps: unknown[] = timeline.map((source: any) => {
     // Names by fighter, before any seat changes hands.
-    raw.players.forEach((p: any, i: number) => (p.name = NAMES[i]));
-    if (phone) return player ? swapIds(raw, "me", seats[player]) : raw;
+    const raw = {
+      ...source,
+      players: source.players.map((p: any, i: number) => ({
+        ...p,
+        name: NAMES[i],
+      })),
+    };
+    if (phone || seat) {
+      const as = phone ? player : Number(seat);
+      return as ? swapIds(raw, "me", seats[as]) : raw;
+    }
     const s = swapIds(raw, "me", "p1") as any;
     s.players.push({
       ...s.players[0],
@@ -90,31 +117,18 @@ test("pvp round", async ({ browser }) => {
     });
     return s;
   });
-  const tick: number = dump.tick;
-  // The match's last knockout is its last snapshot (the server stops
-  // there), so the clip would end on the blow. HOLD seconds (default 1.5)
-  // let it land: the last moment held as play, time still running, with
-  // nothing in flight and no tether to the fighter who fell. (As
-  // "finished", the client would open its results.)
-  const last = snaps[snaps.length - 1] as any;
-  if (last.phase === "finished")
-    for (let k = 1; k <= (Number(process.env.HOLD) || 1.5) * tick; k++) {
-      const time = last.time + k / tick;
-      snaps.push({
-        ...last,
-        phase: "playing",
-        time,
-        projectiles: [],
-        zones: last.zones.filter((z: any) => z.until > time),
-        players: last.players.map(({ tether, ...p }: any) => p),
-      });
-    }
   const from = Number(process.env.FROM) || 0;
   const to = Number(process.env.TO) || snaps.length / tick;
   const context = await browser.newContext({
-    viewport: phone
-      ? { width: 956, height: 440 }
-      : { width: 1600, height: 900 },
+    // VIEWPORT=WxH: another window (a tall one lays the match's cards out
+    // for a vertical video).
+    viewport: process.env.VIEWPORT
+      ? (([width, height]) => ({ width, height }))(
+          process.env.VIEWPORT.split("x").map(Number),
+        )
+      : phone
+        ? { width: 956, height: 440 }
+        : { width: 1600, height: 900 },
     deviceScaleFactor: SCALE,
     isMobile: phone,
     hasTouch: phone,
@@ -133,8 +147,9 @@ test("pvp round", async ({ browser }) => {
   await page.clock.install();
   await openHub(page);
   if (phone) await setInsets(page, PRO_MAX);
-  await page.evaluate(() =>
-    (window as any).__room("pvp", { mode: "ffa", phase: "playing" }),
+  await page.evaluate(
+    (mode) => (window as any).__room("pvp", { mode, phase: "playing" }),
+    meta.mode ?? "ffa",
   );
   await openPlayPanel(page);
   await createRoom(page);
@@ -188,25 +203,77 @@ test("pvp round", async ({ browser }) => {
   });
 
   // Wide: only the court's canvas, not the page's margins around it.
-  const clip = phone
-    ? undefined
-    : await page.evaluate(() => {
-        const r = document
-          .querySelector("#game canvas")!
-          .getBoundingClientRect();
-        // Whole CSS pixels inside the canvas: even sizes for H.264.
-        const x = Math.ceil(r.x),
-          y = Math.ceil(r.y);
-        return {
-          x,
-          y,
-          width: Math.floor(r.right) - x,
-          height: Math.floor(r.bottom) - y,
-        };
-      });
+  // Wide: only the court's canvas, not the page's margins around it;
+  // FULLPAGE=1 the whole page (the match's cards reach past the court).
+  const canvas = await page.evaluate(() => {
+    const r = document.querySelector("#game canvas")!.getBoundingClientRect();
+    // Whole CSS pixels inside the canvas: even sizes for H.264.
+    const x = Math.ceil(r.x),
+      y = Math.ceil(r.y);
+    return {
+      x,
+      y,
+      width: Math.floor(r.right) - x,
+      height: Math.floor(r.bottom) - y,
+    };
+  });
+  const clip = phone || process.env.FULLPAGE ? undefined : canvas;
   console.log(`clip ${JSON.stringify(clip)}`);
   mkdirSync(OUT, { recursive: true });
+  // SHOTS=t1,t2,…: no video, a picture of the whole page at each of those
+  // seconds (played up to it from FROM), to see what the client shows.
+  if (process.env.SHOTS) {
+    let i = Math.round(from * tick);
+    for (const at of process.env.SHOTS.split(",").map(Number)) {
+      for (; i <= Math.round(at * tick); i++) {
+        await push(i);
+        await page.clock.runFor(1000 / tick);
+        await page.evaluate(
+          (ms) => (window as any).__stepAnimations(ms),
+          1000 / tick,
+        );
+      }
+      await page.screenshot({ path: join(OUT, `shot-${at}.png`) });
+      if (process.env.TREE)
+        writeFileSync(
+          join(OUT, `shot-${at}.txt`),
+          await page.evaluate(() => {
+            const lines: string[] = [];
+            const walk = (e: Element, depth: number) => {
+              const r = e.getBoundingClientRect();
+              if (r.width && r.height && depth < 6)
+                lines.push(
+                  `${"  ".repeat(depth)}${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${[...e.classList].join(".")} [${Math.round(r.x)},${Math.round(r.y)} ${Math.round(r.width)}x${Math.round(r.height)}]`,
+                );
+              if (depth < 6) [...e.children].forEach((c) => walk(c, depth + 1));
+            };
+            document
+              .querySelectorAll(
+                "#arena-overlay, .result-screen, [class*=result]",
+              )
+              .forEach((e) => walk(e, 0));
+            return lines.join("\n");
+          }),
+        );
+    }
+    await context.close();
+    return;
+  }
   const name = `${VIEW}-${FPS}fps`;
+  // What a cut needs to place the court in the video (direct.py, reel.py):
+  // the court's canvas in CSS pixels, the scale, the frame's first second.
+  writeFileSync(
+    join(OUT, `${name}.json`),
+    JSON.stringify({
+      canvas,
+      clip: clip ?? null,
+      viewport: page.viewportSize(),
+      scale: SCALE,
+      fps: FPS,
+      from,
+      intro,
+    }),
+  );
   const stills = join(OUT, `${name}-stills`);
   if (process.env.STILLS) mkdirSync(stills, { recursive: true });
   const ffmpeg = spawn(

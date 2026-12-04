@@ -66,3 +66,68 @@ choosing which round to film and where to point the camera.
    widens before a fight spreads (the widest framing of the next 0.75 s),
    keeps the fighters it follows and their names in frame, and stays on a
    knocked-out fighter for 1.2 s.
+
+## The duel Reel (vertical, 30 fps)
+
+A whole 1v1 duel for Instagram Reels, from the versus card through the rite
+picks between rounds to the result and an end card, with the game's own
+sound. The player's seat is Mochi (seat `me`), so the game's own cards
+show: the reveal, the countdown, "… TAKES THE ROUND" with the rite cards,
+VICTORY.
+
+1. **Casting** (`cast-duel.ts`): best-of-five duels scored as a whole: close
+   rounds, comebacks, the lead changing, ultimates, a 3–2 and above all a
+   reverse sweep (0–2 to 3–2), 45–90 seconds. Between rounds the player's
+   seat picks its rite 3.5 s after the round ends (`RITE_DELAY`, `match.ts`),
+   as its bot would, so the rite cards are on screen long enough to read.
+
+   ```bash
+   for k in 21 22 23 24; do CAST_SEED=$k npx tsx scripts/pvp-video/cast-duel.ts 100 pvp-video/duel-$k.json & done; wait
+   python3 -c "import json,glob; r=[x for f in glob.glob('pvp-video/duel-2?.json') for x in json.load(open(f))]; r.sort(key=lambda m:-m['score']); json.dump(r,open('pvp-video/duel-all.json','w'))"
+   npx tsx scripts/pvp-video/dump.ts pvp-video/duel-all.json 0 pvp-video/duel.json
+   ```
+
+2. **Record** the whole match as the player, the game's cards kept, on the
+   whole page (the Reel crops it):
+
+   ```bash
+   PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
+     ROUND=pvp-video/duel.json OUT=pvp-video/duel VIEW=wide SEAT=0 OVERLAY=1 \
+     FULLPAGE=1 INTRO=2.5 BEAT=1.2 HOLD=4 FPS=30 SCALE=2 STILLS=1 \
+     npx playwright test --config scripts/pvp-video/playwright.config.ts record.spec.ts --trace off
+   ```
+
+   `SEAT` plays as that seat instead of an unseen fifth player, `OVERLAY=1`
+   keeps the match's cards, `INTRO` shows the versus card first, and `BEAT`
+   shows a knockout as play for that long before the round's card covers it
+   (in the game the card comes up at once, over the blow). `timeline.ts`
+   builds that timeline, shared with the sound so the two line up. About
+   two hours at `SCALE=2`.
+
+3. **Sound** (`audio.spec.ts`): the game's own music, court ambience and
+   effects, played by the game's code into an OfflineAudioContext frame for
+   frame (a minute or so). Same `INTRO`, `BEAT`, `HOLD`:
+
+   ```bash
+   PW_CHROMIUM=... ROUND=pvp-video/duel.json OUT=pvp-video/duel INTRO=2.5 BEAT=1.2 HOLD=4 \
+     npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
+   npx tsx scripts/pvp-video/frames.ts pvp-video/duel.json pvp-video/duel/frames.json 2.5 1.2 4
+   ```
+
+4. **Reel** (`reel.py`): 1080 × 1920 in the Instagram look
+   (`scripts/instagram/make-reel.py`): the badge, the score with each name
+   in its fighter's colour, a line for the moment ("DOWN 0–2. IT'S OVER…
+   RIGHT?"), a square window on the game, five round marks, then the end
+   card. The window follows the fight with the same virtual camera as
+   `direct.py` (`camera.py`) at about the master's own pixels (sharp), holds
+   still from a knockout to the round's card, and shows the game's cards
+   whole. The sound is levelled to −14 LUFS.
+
+   ```bash
+   python3 scripts/pvp-video/reel.py pvp-video/duel pvp-video/reel/duel-reel.mp4
+   ```
+
+   `DRY=1` prints the camera's motion, `PREVIEW=1,6,20` makes PNGs at those
+   seconds from the stills (and the end card) to check the layout,
+   `NAMES=a,b` the two gamer tags. Instagram's own buttons cover the bottom
+   ~320 px and the right edge: keep words between y 200 and 1600.

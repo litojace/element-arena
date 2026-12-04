@@ -373,6 +373,7 @@ import {
 } from "./accounts";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
+  calloutX,
   ultimateFeel,
   ultimateRole,
   ultimateZoomAt,
@@ -8983,8 +8984,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // about 46 CSS px at any zoom, and half the word.
     const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
     const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-    const x = pos.x,
-      y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
+    let x = pos.x;
+    const y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
     const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
     const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
     const label = kit
@@ -9005,6 +9006,10 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       )
       .setOrigin(0.5)
       .setDepth(47);
+    // Kept inside the view, its band and tag too (they reach 28 past the
+    // word): over a caster at the court's edge it would be cut in half.
+    x = calloutX(x, label.width / 2 + 28, this.cameras.main.worldView);
+    label.setX(x);
     if (reducedMotion) {
       this.time.delayedCall(1000, () => label.destroy());
       return;
