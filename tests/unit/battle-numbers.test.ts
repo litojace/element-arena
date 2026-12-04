@@ -93,7 +93,10 @@ describe("the server's event values", () => {
       }
     }
     expect([...new Set(stray)]).toEqual([]);
-  });
+    // A bot match for every champion: about 3 s on one free core, past the
+    // default 10 s on CI's shared runner (10.7 s, 4 Dec), like the other
+    // bot sweeps (bot.test.ts).
+  }, 60_000);
 
   it("Pangrove's tunnel, storm, plates and seedlings carry no value", () => {
     const a = new Arena("pangrove");
