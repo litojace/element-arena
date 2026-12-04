@@ -85,6 +85,13 @@ each match: result and rounds from their team, their numbers, MVP.
   anti-cheat rule of migration 004). If an opponent closes the game before
   reporting, that match never reaches anyone's history. Bot matches need
   only your report.
+- **Only the game server reports** (migration `20261206100000`, 6 Dec
+  2026): it sends the summary it built itself, with the service role,
+  through `arena_report_match_for(player, match, summary)`. The old
+  `arena_report_match`, called with the player's own token, let anyone
+  signed in send a summary of their own making; it stays as a wrapper only
+  until the new server is live, then a later migration takes it away from
+  players.
 - **No match length**: summaries don't save it. Adding it would mean a
   summary version 2, and only later matches would have it.
 - **No replays.**
