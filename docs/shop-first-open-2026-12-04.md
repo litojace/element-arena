@@ -24,12 +24,12 @@ lựa chọn còn lại, cần chủ game chọn.
 
 ## 2. Số đo trên main (323e0ef), 24 lần
 
-| | Trung vị | Khoảng |
-| --- | --- | --- |
-| Frame chứa lượt chạm | **395 ms** | 349–567 |
-| Script của lượt chạm | 321 ms | 274–492 |
-| Trong đó style/layout bị ép (`focus()` …) | 216 ms | 195–328 |
-| Task đầu tiên sau frame kế tiếp | 553 ms | 470–821 |
+|                                           | Trung vị   | Khoảng  |
+| ----------------------------------------- | ---------- | ------- |
+| Frame chứa lượt chạm                      | **395 ms** | 349–567 |
+| Script của lượt chạm                      | 321 ms     | 274–492 |
+| Trong đó style/layout bị ép (`focus()` …) | 216 ms     | 195–328 |
+| Task đầu tiên sau frame kế tiếp           | 553 ms     | 470–821 |
 
 So với 373–456 ms ngày 27/11: gần như như cũ. Shop đã lớn thêm (giỏ hàng
 #841, Pets #843, xem trước phần thưởng #821/#823) mà không chậm đi.
@@ -68,11 +68,11 @@ sống được giữ): frame 202–289 ms, trung vị 225 ms.
 
 ## 4. Đã thử (không merge)
 
-| Hướng | Frame lượt chạm (trung vị) | Hiện panel | Vì sao không merge |
-| --- | --- | --- | --- |
-| Dựng sẵn màn hình Shop lúc rảnh, giữ **ngoài trang**, gắn vào khi mở (đường mở lặp lại) | 394 vs 403 (n=9) | 586 vs 558 | Không nhanh hơn: tiết kiệm JS bị bù bởi việc gắn ~1.000 phần tử vào trang và đo lại các hàng cuộn ngang (`scroll-rows`) ngay lúc mở. |
-| Như trên nhưng giữ **trong trang** (ẩn, `data-ui-parked`) | 324 vs 387 (−16%, n=9) | 497 vs 530 | Lợi nhỏ, đổi lại có một Shop ẩn thường trực trong Lobby. `.ui-panel` khớp hai phần tử, làm hỏng `toHaveCount(0)` (feature-unlocks, ui-motion), `ui-measure`, ui-foundation… theo thời gian chờ (dễ flaky). |
-| **Khung trước**: mở tiêu đề, tab, sân khấu, chân; đổ phần thân và nhân vật tĩnh ở frame sau (bản hack đo) | 223 vs 410 (−46%, n=6) | — | Frame đổ phần thân vẫn 235–361 ms, nên frame dài nhất chỉ còn ~300 (−25%). Shop hiện ra thành hai bước: đổi cách Shop xuất hiện, cần chủ game quyết. |
+| Hướng                                                                                                     | Frame lượt chạm (trung vị) | Hiện panel | Vì sao không merge                                                                                                                                                                                         |
+| --------------------------------------------------------------------------------------------------------- | -------------------------- | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dựng sẵn màn hình Shop lúc rảnh, giữ **ngoài trang**, gắn vào khi mở (đường mở lặp lại)                   | 394 vs 403 (n=9)           | 586 vs 558 | Không nhanh hơn: tiết kiệm JS bị bù bởi việc gắn ~1.000 phần tử vào trang và đo lại các hàng cuộn ngang (`scroll-rows`) ngay lúc mở.                                                                       |
+| Như trên nhưng giữ **trong trang** (ẩn, `data-ui-parked`)                                                 | 324 vs 387 (−16%, n=9)     | 497 vs 530 | Lợi nhỏ, đổi lại có một Shop ẩn thường trực trong Lobby. `.ui-panel` khớp hai phần tử, làm hỏng `toHaveCount(0)` (feature-unlocks, ui-motion), `ui-measure`, ui-foundation… theo thời gian chờ (dễ flaky). |
+| **Khung trước**: mở tiêu đề, tab, sân khấu, chân; đổ phần thân và nhân vật tĩnh ở frame sau (bản hack đo) | 223 vs 410 (−46%, n=6)     | —          | Frame đổ phần thân vẫn 235–361 ms, nên frame dài nhất chỉ còn ~300 (−25%). Shop hiện ra thành hai bước: đổi cách Shop xuất hiện, cần chủ game quyết.                                                       |
 
 ## 5. Còn lại (chọn một, theo thứ tự lợi/rủi ro)
 
