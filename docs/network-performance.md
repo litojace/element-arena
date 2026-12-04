@@ -935,6 +935,35 @@ instead of timing them. `tests/visual/press-latency.spec.ts` replays it
 with CDP touch timestamps at 4× CPU: stale stamps read 9.6 s at p95 before,
 none are timed after; real stamps keep all 12 taps timed.
 
+**Verdict: the iOS wait was the meter, not the game (4 Dec 2026).** After
+#702, the `arena-perf` lines (the `perf-reports` export for 28 Nov–4 Dec and
+`arena_perf_reports` since 30 Nov, read as aggregates only) give, per
+report's p95:
+
+| Reports                                | n   | `eventToHandlerP95` median (max) | `pressToSendP95` median | fps   | timed / `pressStale` |
+| -------------------------------------- | --- | -------------------------------- | ----------------------- | ----- | -------------------- |
+| iOS, High, 4 cores, builds before #702 | 6   | 668 ms (834)                     | 699 ms                  | 58.8  | 145 / —              |
+| iOS, High, 4 cores, builds with #702   | 11  | **32 ms** (104)                  | 58 ms                   | 58.8  | 184 / 40             |
+| Windows desktop, High                  | 6   | 5 ms (9)                         | 40 ms                   | 54.9  | 414 / —              |
+| Android (22–26 Nov, real stamps)       | 20  | 32 ms (15–75)                    | 42–154 ms               | 23–60 | —                    |
+
+- The iOS rows before and after are the same class of phone (one screen
+  size, 956×440@3, home-screen app and Xcode app), so the drop from ~0.7 s
+  to ~32 ms is the stale stamps leaving, not a different device.
+- 32 ms is about two frames at 59 fps, the same as Android's median; desktop
+  Chromium delivers in ~5 ms. `handlerToSendP95` is no higher on iOS
+  (25–37 ms) than on desktop (32–42 ms), so nothing after the handler is
+  slower there.
+- About 18% of iOS touch presses (40 of 224) carried another finger's stamp and
+  were left out, as designed.
+- One press reached 104 ms (`skill1`, `frameGapMs` 18): no long frame, one
+  sample in 184. Not worth a change on its own; watch for more.
+- Limits: every iOS line is one phone class at High with 4 cores (Safari
+  gives no memory figure); no Android line since #702 has reached the
+  database, so iOS is compared with Android's earlier lines. No change to
+  the game. Reopen if iOS `eventToHandlerP95` passes ~60 ms across several
+  reports, or on an older iPhone.
+
 The battle/profile fixtures use `RULES.tick/snapshot` and wall-time catch-up,
 so before/after browser profiles run at the current 30 Hz snapshot cadence.
 The TimeStep replay, real-socket and browser regressions, measurements and
