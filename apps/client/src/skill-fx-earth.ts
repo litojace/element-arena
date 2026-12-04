@@ -72,6 +72,50 @@ const rocks = (
     spread: o.spread,
   });
 
+/** A rock spire at (x, y), `up` 0 → 1 of its height, with its shadow. */
+function spire(fx: Fx, x: number, y: number, h: number, w: number, up: number) {
+  if (up <= 0) return;
+  const top = h * up;
+  fx.solid.fillStyle(0x000000, 0.22).fillEllipse(x, y + 2, w * 2.4, w);
+  fx.solid
+    .fillStyle(ROCK[1], 1)
+    .fillTriangle(x - w, y, x + w, y, x + w * 0.15, y - top);
+  fx.solid
+    .fillStyle(ROCK[2], 1)
+    .fillTriangle(x - w, y, x + w * 0.15, y - top, x - w * 0.1, y);
+}
+/** Cracks running out from (x, y) over the floor, `k` 0 → 1 of their reach. */
+function fissures(
+  fx: Fx,
+  x: number,
+  y: number,
+  n: number,
+  reach: number,
+  k: number,
+  alpha: number,
+  seed: number,
+) {
+  for (let i = 0; i < n; i++) {
+    const a0 = (i * TAU) / n + hash(seed + i) * 0.5,
+      len = reach * (0.7 + hash(seed * 3 + i) * 0.4) * ease(Math.min(1, k));
+    let px = x,
+      py = y;
+    for (let d = 18; d <= len; d += 18) {
+      const j = (hash(seed + i * 7 + d) - 0.5) * 14,
+        qx = x + Math.cos(a0) * d - Math.sin(a0) * j,
+        qy = y + (Math.sin(a0) * d + Math.cos(a0) * j) * 0.82;
+      fx.floorSolid
+        .lineStyle(4, 0x2a2016, 0.55 * alpha)
+        .lineBetween(px, py, qx, qy);
+      fx.floorSolid
+        .lineStyle(1.5, SAND, 0.5 * alpha)
+        .lineBetween(px, py - 1, qx, qy - 1);
+      px = qx;
+      py = qy;
+    }
+  }
+}
+
 /** A heavy arc swing: a solid sweep with a dusty trailing edge. */
 function sweep(
   fx: Fx,
@@ -366,6 +410,22 @@ function mountainWake(
     life: 4,
   });
   fx.shake(360, 0.01);
+  // The heave: a crown of boulders thrown straight up off the shoulders.
+  rocks(fx, origin.x, origin.y - 20, 10, [30, 120], [520, 820], {
+    size: [4, 7.5],
+  });
+  // Rock spires burst up in a ring around Terradon, then sink back.
+  const spires = Array.from({ length: 9 }, (_, i) => {
+    const ang = (i * TAU) / 9 + hash(i * 7 + 3) * 0.3,
+      d = 70 + hash(i * 3 + 1) * 40;
+    return {
+      dx: Math.cos(ang) * d,
+      dy: Math.sin(ang) * d * 0.82,
+      h: 34 + hash(i * 5 + 2) * 30,
+      w: 10 + hash(i * 11) * 6,
+      delay: hash(i + 9) * 0.15,
+    };
+  });
   shot(fx.reduced ? 250 : 700, (k) => {
     const { x, y } = at?.() ?? origin;
     const wave = 40 + 200 * ease(k);
@@ -375,6 +435,22 @@ function mountainWake(
     fx.floorSolid
       .lineStyle(7 * (1 - k), SAND, 0.75 * (1 - k))
       .strokeEllipse(x, y, wave * 2, wave * 2 * 0.82);
+    // The first instant: light bursting out of the cracking ground.
+    if (k < 0.15)
+      fx.glow(x, y - 30, 90, 0xfff1d6, 0.65 * (1 - k / 0.15), false, 1.4);
+    if (!fx.lavish) return;
+    fissures(fx, x, y, 8, 190, k * 2, 1 - k, 41);
+    // A second, slower ring of dust and stone behind the first.
+    if (k > 0.2) {
+      const kk = (k - 0.2) / 0.8;
+      fx.shockwave(x, y, 60 + 230 * ease(kk), kk, SAND, 9);
+    }
+    for (const sp of [...spires].sort((p, q) => p.dy - q.dy)) {
+      const kk = Math.max(0, Math.min(1, (k - sp.delay) / 0.75));
+      if (kk <= 0 || kk >= 1) continue;
+      const up = kk < 0.18 ? ease(kk / 0.18) : 1 - ((kk - 0.18) / 0.82) ** 2;
+      spire(fx, x + sp.dx, y + sp.dy, sp.h, sp.w, up);
+    }
   });
 }
 
@@ -753,8 +829,57 @@ function landslideWindup(
     }),
   );
   fx.glow(x, y, 40 + k * 30, color, 0.2 + k * 0.25, true);
+  // Where the lane ends: a ring that tightens as the charge gathers.
+  const ex = x + cos * a.range,
+    ey = y + sin * a.range,
+    er = 26 + (1 - k) * 22;
+  fx.floorSolid
+    .lineStyle(5, DARK, 0.25 + k * 0.3)
+    .strokeEllipse(ex, ey, er * 2, er * 2 * SQ);
+  fx.floor
+    .lineStyle(2.5, color, 0.45 + k * 0.5)
+    .strokeEllipse(ex, ey, er * 2, er * 2 * SQ);
+  // The ground along the lane's edges buckles up in small ridges.
+  if (fx.lavish)
+    for (let d = 40; d < len; d += 46) {
+      const lift = 4 + 6 * k * (0.5 + 0.5 * Math.sin(now / 90 + d)),
+        bx = x + cos * d,
+        by = y + sin * d;
+      for (const side of [-1, 1]) {
+        const sx = bx - sin * w * side * 1.15,
+          sy = by + cos * w * SQ * side * 1.15;
+        fx.floorSolid
+          .fillStyle(ROCK[0], 0.85)
+          .fillTriangle(sx - 7, sy, sx + 7, sy, sx, sy - lift);
+      }
+    }
   if (!fx.reduced && Math.floor(now / 60) % 2 === 0)
     g.scene.cameras.main.shake(60, 0.001 * k, false);
+}
+/**
+ * Landslide's dig-in (High and Medium): the ground at the start heaves, a
+ * ring of earth bursts out and boulders fly up behind the charge.
+ */
+function landslideDigIn(
+  scene: Phaser.Scene,
+  x: number,
+  y: number,
+  angle: number,
+  shot: Shot,
+) {
+  const fx = fxFor(scene);
+  shot(fx.reduced ? 160 : 420, (k) => {
+    if (k < 0.2) fx.glow(x, y - 12, 60, 0xfff1d6, 0.6 * (1 - k / 0.2));
+    if (!fx.lavish) return;
+    fx.shockwave(x, y, 30 + 110 * ease(k), k, SAND, 10);
+    fissures(fx, x, y, 5, 90, k * 2.2, 1 - k, 17);
+  });
+  if (fx.lavish)
+    rocks(fx, x, y, 8, [60, 160], [420, 640], {
+      angle: angle + Math.PI,
+      spread: 1.1,
+      size: [4, 7],
+    });
 }
 /** The eruption at contact: the ground heaves up around the target, out to the real explosion radius. */
 function landslideEruption(
@@ -784,6 +909,20 @@ function landslideEruption(
       delay: (d / r) * 0.22,
     };
   });
+  // Boulders thrown high off the heave (High and Medium).
+  if (fx.lavish)
+    rocks(fx, x, y - 10, 10, [r * 0.4, r * 1.4], [560, 860], { size: [5, 9] });
+  const outer = Array.from({ length: 10 }, (_, i) => {
+    const ang = (i * TAU) / 10 + 0.3 + hash(i * 9 + 4) * 0.25,
+      d = r * (1.05 + hash(i + 11) * 0.2);
+    return {
+      x: x + Math.cos(ang) * d,
+      y: y + Math.sin(ang) * d * SQ,
+      h: 24 + hash(i * 5 + 7) * 22,
+      w: 8 + hash(i * 13) * 5,
+      delay: 0.18 + hash(i + 3) * 0.08,
+    };
+  }).sort((p, q) => p.y - q.y);
   shot(fx.reduced ? 300 : 900, (k) => {
     const wave = r * ease(Math.min(1, k * 1.8));
     fx.floorSolid
@@ -826,6 +965,29 @@ function landslideEruption(
     }
     fx.soft(x, y - 20, r * 0.7 * (1 - k * 0.5), DUST, 0.5 * (1 - k));
     if (k < 0.12) fx.glow(x, y - 16, r * 0.5, 0xfff1d6, 0.7 * (1 - k / 0.12));
+    if (!fx.lavish) return;
+    // Cracks race out past the blast, and a second ring of spires heaves
+    // up beyond the first, a beat later.
+    fissures(fx, x, y, 9, r * 1.5, k * 2, 1 - k, 73);
+    if (k > 0.12) {
+      const kk = (k - 0.12) / 0.88;
+      fx.shockwave(x, y, r * (0.9 + 0.7 * ease(kk)), kk, SAND, 8);
+    }
+    for (const s of outer) {
+      const kk = Math.max(0, Math.min(1, (k - s.delay) / 0.6));
+      if (kk <= 0 || kk >= 1) continue;
+      spire(
+        fx,
+        s.x,
+        s.y,
+        s.h,
+        s.w,
+        kk < 0.2 ? ease(kk / 0.2) : 1 - (kk - 0.2) / 0.8,
+      );
+    }
+    // A column of dust rising off the heave.
+    if (k < 0.7)
+      fx.soft(x, y - 50 - k * 70, r * 0.45, DUST, 0.35 * (1 - k / 0.7), 1.5);
   });
 }
 
@@ -1066,8 +1228,10 @@ export const earthKit: FxKit = {
       burrowCharge(scene, a, x, y, angle, color, shot, false),
     "bush-boomerang": boomerangThrow,
     "grudge-thump": grudgeThump,
-    landslide: (scene, a, x, y, angle, color, shot) =>
-      burrowCharge(scene, a, x, y, angle, color, shot, true),
+    landslide: (scene, a, x, y, angle, color, shot) => {
+      burrowCharge(scene, a, x, y, angle, color, shot, true);
+      landslideDigIn(scene, x, y, angle, shot);
+    },
     "boulder-swipe": boulderSwipe,
     "shell-ricochet": shellRicochet,
     "shell-up": shellUp,

@@ -371,6 +371,28 @@ function novaWindup(
       .fillTriangle(px - 1.5, py, px + 3, py, px, py - h * 0.85);
   }
   fx.glow(x, y - 14, 30 + k * 50, color, 0.4 + k * 0.4);
+  if (fx.lavish) {
+    // Light refracts off each rim crystal toward the heart, in rainbow
+    // order, reaching further in as the charge builds.
+    const prism = [PINK, CYAN, GOLD];
+    for (let i = 0; i < 12; i++) {
+      const aa = (i * TAU) / 12 + now / 3000,
+        px = x + Math.cos(aa) * r,
+        py = y + Math.sin(aa) * r * sq - (6 + k * 22) * 0.6,
+        reach = 0.25 + k * 0.6;
+      fx.g
+        .lineStyle(2, prism[i % 3], (0.15 + k * 0.45) * (i % 2 ? 0.7 : 1))
+        .lineBetween(px, py, px + (x - px) * reach, py + (y - 14 - py) * reach);
+    }
+    // A hex sigil turning on the floor, closing as it charges.
+    const hr = r * (0.7 - k * 0.25),
+      spin = -now / 1400;
+    const hex = Array.from({ length: 6 }, (_, i) => ({
+      x: x + Math.cos(spin + (i * TAU) / 6) * hr,
+      y: y + Math.sin(spin + (i * TAU) / 6) * hr * sq,
+    }));
+    fx.floor.lineStyle(2, GLASS, 0.25 + k * 0.5).strokePoints(hex, true);
+  }
 }
 /** Crystal Cage rises: spikes punch up all round the ring at once. */
 function cageCast(
@@ -393,12 +415,59 @@ function cageCast(
   }
   fx.decal({ kind: "glyph", x, y, r: r * 0.95, color, life: 3 });
   fx.shake(200, 0.005);
+  if (fx.lavish)
+    // Glass glitter thrown up from the heart of the ring.
+    fx.burst({
+      x,
+      y: y - 10,
+      z: 16,
+      count: 18,
+      kind: "spark",
+      color: [GLASS, PINK, CYAN, GOLD],
+      angle: -Math.PI / 2,
+      spread: 1.4,
+      speed: [60, 220],
+      up: [180, 420],
+      life: [0.4, 0.8],
+      size: [1, 1.8],
+      grav: 700,
+    });
   shot(fx.reduced ? 200 : 520, (k) => {
     const fade = 1 - k;
     if (k < 0.15) fx.glow(x, y - 14, r * 0.7, GLASS, 0.7 * (1 - k / 0.15));
     [PINK, CYAN, GOLD].forEach((c, i) =>
       fx.shockwave(x, y, r * (1 - i * 0.03), k, c, 6 * fade + 1),
     );
+    if (fx.lavish) {
+      // A prism flare: spokes of split light out from the heart, as a
+      // crystal throws a rainbow.
+      if (k < 0.5) {
+        const f = 1 - k / 0.5;
+        for (let i = 0; i < 12; i++) {
+          const aa = (i * TAU) / 12 + k * 0.8,
+            inner = r * 0.15,
+            outer = r * (0.5 + ease(k / 0.5) * 0.7);
+          fx.g
+            .lineStyle(3, [PINK, CYAN, GOLD][i % 3], 0.8 * f)
+            .lineBetween(
+              x + Math.cos(aa) * inner,
+              y - 14 + Math.sin(aa) * inner * sq,
+              x + Math.cos(aa) * outer,
+              y - 14 + Math.sin(aa) * outer * sq,
+            );
+        }
+      }
+      // A second, wider ring of glass a beat behind the first.
+      if (k > 0.2)
+        fx.shockwave(
+          x,
+          y,
+          r * 1.35 * ease((k - 0.2) / 0.8),
+          (k - 0.2) / 0.8,
+          GLASS,
+          5,
+        );
+    }
   });
 }
 /**
@@ -445,6 +514,24 @@ function crystalCage(g: G, z: Zone, progress: number, now: number) {
     fx.g
       .fillStyle(0xffffff, 0.5 + 0.3 * Math.sin(now / 240 + i))
       .fillTriangle(px + 1, py - 3, px + 4, py - 5, px, py - h + 4);
+  }
+  if (fx.lavish && rise * fall > 0.2) {
+    // Light strung from tip to tip: the cage's bars, shimmering through
+    // the prism's colours.
+    const lit = rise * fall,
+      tip = (i: number) => {
+        const aa = (i * TAU) / n;
+        return {
+          x: z.x + Math.cos(aa) * r,
+          y: z.y + Math.sin(aa) * r * sq - (34 + hash(i) * 22) * lit,
+        };
+      };
+    for (let i = 0; i < n; i++) {
+      const a0 = tip(i),
+        a1 = tip((i + 1) % n),
+        c = [PINK, CYAN, GOLD][(i + Math.floor(now / 180)) % 3];
+      fx.g.lineStyle(2, c, 0.45 * lit).lineBetween(a0.x, a0.y, a1.x, a1.y);
+    }
   }
   // As they rise, crystal chips burst out of the floor at each spire.
   fx.trail(`cage-rise-${z.id}`, 999, () => {
@@ -882,6 +969,32 @@ function focusWindup(
         .lineStyle(2, 0xffffff, (k - 0.8) * 4)
         .lineBetween(x + nx, sy + ny, ex + nx, ey + ny)
         .lineBetween(x - nx, sy - ny, ex - nx, ey - ny);
+    if (fx.lavish) {
+      // A halo of feathers turns over Halcyra as the light gathers.
+      for (let i = 0; i < 8; i++) {
+        const aa = now / 500 + (i * TAU) / 8,
+          hr = 34 + k * 10,
+          hx = x + Math.cos(aa) * hr,
+          hy = sy - 40 + Math.sin(aa) * hr * 0.35;
+        fx.g
+          .lineStyle(3, i % 2 ? KING : GLASS, 0.3 + k * 0.5)
+          .lineBetween(hx, hy, hx + Math.cos(aa) * 9, hy - 8);
+      }
+      // Where the lance will stop: four marks closing on the lane's end.
+      for (let i = 0; i < 4; i++) {
+        const aa = (i * TAU) / 4 + Math.PI / 4,
+          out = a.radius * (2.2 - k),
+          tick = a.radius * 0.5;
+        fx.g
+          .lineStyle(2, 0xffffff, 0.3 + k * 0.6)
+          .lineBetween(
+            ex + Math.cos(aa) * out,
+            ey + Math.sin(aa) * out * 0.82,
+            ex + Math.cos(aa) * (out - tick),
+            ey + Math.sin(aa) * (out - tick) * 0.82,
+          );
+      }
+    }
   }
 }
 function focusShot(
@@ -1130,6 +1243,21 @@ function skylineLance(
     size: [1, 1.8],
     grav: 600,
   });
+  if (fx.lavish)
+    // Motes of aura shaken loose round Halcyra by the recoil.
+    fx.burst({
+      x,
+      y: y - 10,
+      z: LIFT,
+      count: 14,
+      kind: "mote",
+      color: [color, KING, GLASS],
+      speed: [40, 140],
+      up: [40, 160],
+      life: [0.5, 0.9],
+      size: [1, 2],
+      drag: 2.2,
+    });
   shot(fx.reduced ? 260 : 760, (k) => {
     const fire = Math.min(1, k / 0.08),
       fade = k < 0.5 ? 1 : 1 - (k - 0.5) / 0.5,
@@ -1155,6 +1283,25 @@ function skylineLance(
     fx.g
       .lineStyle(Math.max(1.5, ww * 0.35), 0xffffff, fade)
       .lineBetween(x, sy, ex, eyy);
+    if (fx.lavish && reach > 20) {
+      // Two strands of aura twist round the lance, pink and cyan.
+      const nx = -sin,
+        ny = cos;
+      for (const [phase, c] of [
+        [0, PINK],
+        [Math.PI, CYAN],
+      ] as const) {
+        const pts = [];
+        for (let d = 0; d <= reach; d += 14) {
+          const off = Math.sin(d / 38 - k * 26 + phase) * ww * 0.85;
+          pts.push({
+            x: x + cos * d + nx * off,
+            y: sy + sin * d + ny * off * 0.82,
+          });
+        }
+        fx.g.lineStyle(2.5, c, 0.75 * fade).strokePoints(pts, false);
+      }
+    }
     // Shock rings racing down the lance.
     for (let i = 0; i < 6; i++) {
       const t = (k * 2.2 + i / 6) % 1,
@@ -1178,6 +1325,32 @@ function skylineLance(
       fx.glow(tx, ey, w * 2.2 * (1 - k * 0.3), color, 0.8 * fade);
       fx.glow(tx, ey, w * 0.9, 0xffffff, Math.max(0, 1 - k * 2));
       fx.shockwave(tx, ty, w * 1.6 * ease(Math.min(1, k * 2)), k, CYAN, 10);
+      if (fx.lavish) {
+        // A sunburst of light where it stops, and a second ring.
+        const f = Math.max(0, 1 - k * 1.6);
+        for (let i = 0; i < 10; i++) {
+          const aa = (i * TAU) / 10 + dir,
+            inner = w * 0.6,
+            outer = w * (1.4 + ease(Math.min(1, k * 2)) * 1.6);
+          fx.g
+            .lineStyle(3, i % 2 ? GLASS : KING, 0.75 * f)
+            .lineBetween(
+              tx + Math.cos(aa) * inner,
+              ey + Math.sin(aa) * inner * 0.82,
+              tx + Math.cos(aa) * outer,
+              ey + Math.sin(aa) * outer * 0.82,
+            );
+        }
+        if (k > 0.2)
+          fx.shockwave(
+            tx,
+            ty,
+            w * 2.4 * ease((k - 0.2) / 0.8),
+            (k - 0.2) / 0.8,
+            PINK,
+            6,
+          );
+      }
     }
   });
 }
