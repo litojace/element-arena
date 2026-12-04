@@ -19,6 +19,7 @@
  * game. `LANGUAGES_FOR_EVERYONE` turns it on for all, and the device's own
  * language then picks the first one (docs/localization.md, "Rollout").
  */
+import { fighters } from "./areas/fighters";
 import { hub } from "./areas/hub";
 import { match } from "./areas/match";
 import { players } from "./areas/players";
@@ -26,6 +27,7 @@ import { progress } from "./areas/progress";
 import { quips } from "./areas/quips";
 import { results } from "./areas/results";
 import { settings } from "./areas/settings";
+import { welcome } from "./areas/welcome";
 import type { Lines, Locale } from "./define";
 
 export type { Locale } from "./define";
@@ -43,6 +45,8 @@ const AREAS = [
   players,
   progress,
   quips,
+  fighters,
+  welcome,
 ] as const;
 
 type Area = (typeof AREAS)[number];
