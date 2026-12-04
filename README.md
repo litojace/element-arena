@@ -29,7 +29,7 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 - **Friends and parties**: friend codes, chat, and watching a friend's match live. Invite up to three friends into your party, or join theirs; the party follows its leader into each room. The leader chooses who can join (open, ask first, or invite only), runs a ready check, and can hand the lead to someone else.
 
 <p align="center">
-  <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Shifting Ruins: Pyranda's ultimate lands in a ring of fire on the red team while its blue teammate Glacelle stays close.">
+  <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Shifting Ruins: Pyranda's ultimate, Chestnut Storm, cuts in along the top edge with its face and name as its ring of fire lands on the red team, while blue teammate Glacelle stays close.">
 </p>
 
 The [player guide](docs/player-guide.md) has the details: rooms and modes, party rules, controls for keyboard, controller and touch, raids, the Plaza and the Shop.
