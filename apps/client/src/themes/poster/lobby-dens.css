@@ -547,6 +547,40 @@
     height: 19px;
   }
 }
+/* The den is the Lobby's room: on the Plaza its icon folds away, and pops
+   back as the Lobby returns (owner, 4 Dec; hub-scene.ts markHubScene makes
+   it inert there). It closes to nothing, the gap beside it too, so the
+   switch shrinks to its two tabs and stays centred where it was placed. */
+:root[data-ui="poster"] .hub-scenes > .hub-den {
+  transition:
+    width 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    margin 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.2s ease 0.06s,
+    scale 0.3s cubic-bezier(0.34, 1.6, 0.64, 1),
+    visibility 0s;
+}
+:root[data-ui="poster"]
+  .hub-scenes[data-scene]:where(:not([data-scene="lobby"]))
+  > .hub-den {
+  width: 0;
+  margin-right: -2px;
+  opacity: 0;
+  scale: 0.4;
+  visibility: hidden;
+  overflow: hidden;
+  transition:
+    width 0.24s ease,
+    margin 0.24s ease,
+    opacity 0.14s ease,
+    scale 0.2s ease,
+    visibility 0s linear 0.24s;
+}
+/* As strong as the rule above, and after it: no fold, no pop. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .hub-scenes[data-scene]
+  > .hub-den {
+  transition: none;
+}
 
 /* The picker: a tile per den, its picture over its name and what it takes
    (in use, free, yours, a level, a price). Four across on a wide screen,

@@ -32,19 +32,33 @@ export function saveHubScene(scene: HubScene) {
 }
 /**
  * The segmented scene switch for the top bar. The Plaza opens by level
- * (feature-unlocks.ts): until then its tab wears the padlock.
+ * (feature-unlocks.ts): until then its tab wears the padlock. Which scene
+ * shows is marked on the drawn switch (markHubScene), so changing scenes
+ * keeps its buttons and the den icon can fold away and come back.
  */
-export function sceneSwitchMarkup(scene: HubScene, level?: number) {
+export function sceneSwitchMarkup(level?: number) {
   // Your den (docs/lobby-dens.md) beside the Lobby's tab: the Lobby's room,
-  // so it lives with the Lobby. Always there (the tabs never move); from
-  // the Plaza it takes you to the Lobby and opens the picker.
+  // so it lives with the Lobby. On the Plaza it folds away (owner, 4 Dec)
+  // and comes back with the Lobby (markHubScene, lobby-dens.css).
   const den = `<button type="button" class="hub-den" id="hub-den" data-hub-den aria-label="${t("hub.den.aria")}" title="${t("hub.den.aria")}" aria-haspopup="dialog">${menuIcon("sofa")}</button>`;
   return (
     den +
     HUB_SCENES.map((s) => {
       const locked = s.id === "plaza" && featureLocked("plaza", level);
       const label = t(`lobby.scene.${s.id}`);
-      return `<button type="button" data-hub-scene="${s.id}" aria-pressed="${s.id === scene}"${locked ? ` class="is-locked" aria-label="${lockedLabel(label, "plaza")}"` : ""}>${label}${locked ? lockBadge("plaza") : ""}</button>`;
+      return `<button type="button" data-hub-scene="${s.id}" aria-pressed="false"${locked ? ` class="is-locked" aria-label="${lockedLabel(label, "plaza")}"` : ""}>${label}${locked ? lockBadge("plaza") : ""}</button>`;
     }).join("")
   );
+}
+/**
+ * The scene showing, on the drawn switch: its tab pressed, and the den icon
+ * there only on the Lobby (out of reach and of the tab order elsewhere).
+ */
+export function markHubScene(nav: HTMLElement, scene: HubScene) {
+  nav.dataset.scene = scene;
+  nav.querySelectorAll<HTMLElement>("[data-hub-scene]").forEach((tab) => {
+    tab.setAttribute("aria-pressed", String(tab.dataset.hubScene === scene));
+  });
+  const den = nav.querySelector<HTMLElement>("[data-hub-den]");
+  if (den) den.inert = scene !== "lobby";
 }

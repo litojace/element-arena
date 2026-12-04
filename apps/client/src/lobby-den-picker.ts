@@ -192,3 +192,5 @@ export function refreshDenPicker(hooks: DenPickerHooks) {
   if (open) openDenPicker(hooks);
 }
 export const denPickerOpen = () => !!open;
+/** Close the sheet (a second tap on the den icon). */
+export const closeDenPicker = () => open?.close();
