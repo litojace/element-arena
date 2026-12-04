@@ -423,3 +423,51 @@ for (const lang of ["es", "vi"]) {
     }
   });
 }
+
+test("the den moves while you linger and rests while you go from screen to screen", async ({
+  page,
+}) => {
+  // Its moving SVG pieces lay out every frame (panel-open-budget.spec.ts
+  // counts layouts), so it rests from a tap off the stage, under a sheet,
+  // and for 10 s once the Lobby shows again (lobby-screen.ts denSettle).
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await skipTour(page);
+  const errors = await openLobby(page);
+  const running = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a.playState === "running" &&
+              (a.effect as KeyframeEffect | null)?.target instanceof Element &&
+              (
+                (a.effect as KeyframeEffect).target as Element
+              ).classList.contains("den-m"),
+          ).length,
+    );
+  await expect.poll(running).toBeGreaterThan(0);
+  // A tap on the stage (the next fighter) leaves it moving.
+  await page.click('[data-lobby-step="1"]');
+  await page.waitForTimeout(300);
+  expect(await running()).toBeGreaterThan(0);
+  // A sheet from the rail: it rests from the tap, and stays resting a
+  // while after the sheet closes.
+  await page.click('.lobby-rail [data-lobby-action="missions"]');
+  expect(await running()).toBe(0);
+  await expect(
+    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
+  ).toBeVisible();
+  expect(await running()).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
+  await page.waitForTimeout(3000);
+  expect(await running()).toBe(0);
+  // Left alone, it moves again.
+  await expect
+    .poll(running, { timeout: 15_000, intervals: [500] })
+    .toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});

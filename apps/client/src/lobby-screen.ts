@@ -867,6 +867,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving])",
     );
     layer.classList.toggle("is-covered", covered);
+    // The den (lobby-dens.css) also rests under a sheet, and for a few
+    // seconds once the Lobby shows again (denSettle).
+    const panel = !!document.querySelector(".ui-panel:not([data-ui-leaving])");
+    layer.classList.toggle("has-panel", panel);
+    if (denAway && !covered && !panel) denSettle();
+    denAway = covered || panel;
     // A screen opened while the Today cards were still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
@@ -1106,6 +1112,31 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // A look may show or hide cards (the Raid card) and change their heights.
   document.addEventListener(UI_THEME_EVENT, fitSoon);
   void document.fonts?.ready.then(fitSoon);
+  // The den's moving SVG pieces lay out every frame they move (cheap, held
+  // inside the den, but one each frame): three times the layouts of a
+  // screen's opening (missions 5 to 23, panel-open-budget.spec.ts). So the
+  // den moves while you linger and rests while you are busy: from a tap on
+  // a control off the stage (the rail, a card, the top bar), which mostly
+  // opens a screen that loads a moment before syncCovered sees it, and for
+  // DEN_SETTLE_MS once the Lobby shows again, when the next tap often
+  // comes. Taps on the stage (the arrows, the fighter) leave it moving.
+  let denTimer = 0;
+  let denAway = false;
+  function denSettle() {
+    layer.classList.add("is-settling");
+    clearTimeout(denTimer);
+    denTimer = window.setTimeout(
+      () => layer.classList.remove("is-settling"),
+      DEN_SETTLE_MS,
+    );
+  }
+  const onTapDown = (event: PointerEvent) => {
+    const at = event.target as Element | null;
+    if (!at?.closest?.("button, a, [role='button']")) return;
+    if (at.closest(".lobby-stage")) return;
+    denSettle();
+  };
+  document.addEventListener("pointerdown", onTapDown, true);
   const coverWatch = new MutationObserver(syncCovered);
   coverWatch.observe(document.body, {
     subtree: true,
@@ -1435,6 +1466,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       clearTimeout(hopTimer);
       clearTimeout(armTimer);
       coverWatch.disconnect();
+      document.removeEventListener("pointerdown", onTapDown, true);
+      clearTimeout(denTimer);
       unwatchGlint();
       unwatchSpireGlint();
       setPerfSource("lobby", undefined);
@@ -1449,6 +1482,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
 }
 
+/**
+ * How long the den rests after a tap off the stage or a screen closing: it
+ * moves for a player who lingers in the Lobby (waiting for a party, looking
+ * around), not between the taps of one going from screen to screen.
+ */
+const DEN_SETTLE_MS = 10_000;
 /** Time left as h:mm (whole minutes, rounded up). */
 export function goldenClock(ms: number) {
   const minutes = Math.max(1, Math.ceil(ms / 60_000));

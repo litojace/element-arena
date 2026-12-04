@@ -132,13 +132,18 @@ battle canvas, which no look touches) and the frame-rate profiles
   - **The Lobby's den, by the owner's leave (4 Dec 2026):** "làm chi tiết
     và sinh động hơn nữa" (more detailed and lively). Each den's moving
     pieces (`.den-m`, `themes/poster/lobby-dens.css`) loop for ever: the
-    one endless rule the unit test allows in that file. They pause while a
-    screen covers the Lobby (`.lobby-layer.is-covered`), stop with Reduce
-    motion, on Low graphics and in the picker's thumbnails (`.is-still`),
-    and the Lobby leaves the page for a battle and the Plaza, so they never
-    run in a fight. They cost main-thread time while the Lobby shows: one
-    style recalculation per frame (measured below in `docs/lobby-dens.md`).
-    `tests/visual/lobby-dens.spec.ts`.
+    one endless rule the unit test allows in that file.
+    - **When they run:** only while you linger. They pause under a screen
+      or a sheet, from a tap off the stage, and for 10 s once the Lobby
+      shows again (`is-covered`, `has-panel`, `is-settling`).
+    - **When they stop:** with Reduce motion, on Low graphics and in the
+      picker's thumbnails (`.is-still`).
+    - **Never in a fight:** the Lobby leaves the page for a battle and the
+      Plaza.
+    - **Cost while they run:** one style recalculation and one small
+      layout, held inside the den, per frame. The numbers are in
+      `docs/lobby-dens.md`.
+      `tests/visual/lobby-dens.spec.ts`.
 - Fonts are self-hosted woff2 (latin and Vietnamese subsets) with their OFL
   licence files, inside the folder (`font-src 'self'` is already allowed).
 - Markup Poster added while the look underneath was still there sits in the

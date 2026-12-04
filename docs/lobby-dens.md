@@ -96,8 +96,12 @@ earned in the game, not real money.
   **Low graphics** or in a thumbnail (`.den-art.is-still`).
 - A free den moves a little, a level den more, a bought den the most.
 - The loop is the one endless CSS animation Poster allows besides the
-  title's sunburst (`tests/unit/ui-theme.test.ts`, `docs/ui-themes.md`). It
-  pauses while a screen covers the Lobby (`.lobby-layer.is-covered`).
+  title's sunburst (`tests/unit/ui-theme.test.ts`, `docs/ui-themes.md`).
+- **It moves while you linger, and rests while you are busy.** It pauses
+  under a screen (`.lobby-layer.is-covered`) or a sheet (`has-panel`), from
+  a tap on a control off the stage, and for 10 s once the Lobby shows again
+  (`is-settling`, `denSettle` and `DEN_SETTLE_MS` in `lobby-screen.ts`).
+  Taps on the stage (the arrows, the fighter) leave it moving.
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
 
@@ -114,13 +118,26 @@ low everywhere; compare the rows, not the numbers with a phone):
 | Snow Cabin           | about 237    | —                    |
 | Space Deck           | 207–225      | about 214            |
 
-A running animation restyles once per frame, and most of the cost is that
-fixed recalculation, not the number of pieces: one small moving piece
-costs nearly as much as a full den. `contain: strict` on the den did not
-change it, and stepping the motion at 20 fps halved the recalculations
-without drawing measurably more frames, so the motion stays plain CSS.
-Players who want the Lobby still have Reduce motion and Low graphics, and
-nothing of it runs in a battle.
+A running animation restyles once per frame. A moving SVG piece is also
+laid out every frame: 87 to 90 layouts in 1.5 s with the den moving, none
+with it still. That is cheap, because the layout stays inside the den
+(`contain: strict`). Over 3 s at 4× CPU, the Clubhouse adds 22 ms of
+layout and about 100 ms of style. Most of the cost is that fixed work each
+frame, not the number of pieces: one small moving piece costs nearly as
+much as a full den.
+
+- **What did not help:** `contain: strict` alone, `will-change: transform`
+  (Chromium does not composite SVG children), and stepping the motion at
+  20 fps (half the restyles, no more frames drawn).
+- **Opacity-only loops lay nothing out:** the Clubhouse with only those
+  running read 2 layouts. Moves (sway, drift, falling) and the Space
+  Deck's flowing dashes do.
+- **Why it rests while you are busy:** a moving den tripled the layouts of
+  a screen opening (`panel-open-budget.spec.ts`, missions 5 to 23,
+  friends 6 to 18, profile 5 to 16). It now rests from the tap, so those
+  opens read as they do with the den still.
+- **Players who want the Lobby still** have Reduce motion and Low
+  graphics. Nothing of the den runs in a battle.
 
 ## Tests
 
@@ -130,6 +147,9 @@ nothing of it runs in a battle.
 - `tests/multiplayer/party.test.ts`: the den each member chose reaches the
   party.
 - `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon
-  at four screen sizes. It also covers the sheet's states, choosing and
-  buying, a guest in the leader's den, the Plaza, each den drawing and
-  moving, and Reduce motion stopping them.
+  at four screen sizes. It also covers:
+  - the sheet's states, choosing and buying;
+  - a guest in the leader's den, and the Plaza;
+  - each den drawing and moving, and Reduce motion stopping them;
+  - the den resting from a tap and under a sheet, and moving again when
+    you linger.
