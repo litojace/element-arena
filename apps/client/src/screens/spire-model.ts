@@ -21,6 +21,12 @@ import {
   type SpireZone,
   type SpireReward,
 } from "../../../../packages/shared/src/spire";
+import { t } from "../i18n";
+import {
+  spireAscendantName,
+  spireEliteName,
+  spireFloorDescription,
+} from "../spire-words";
 
 /** Runtime content comes from shared gameplay data; tests can supply future zones. */
 export interface SpireCatalogue {
@@ -162,11 +168,11 @@ export function spireStartState(
   const play: SpireView["play"] = size > 1 ? "party" : view.play;
   const { zone, start } = spireZoneChoice(view, d, catalogue);
   const reason = !spireUnlocked(d, catalogue)
-    ? `Clear ${spireEntryBoss(catalogue).name} once to open the Spire.`
+    ? t("spire.start.locked", { boss: spireEntryBoss(catalogue).name })
     : d.inRoom
-      ? "Leave your current room first."
+      ? t("spire.start.inRoom")
       : !d.leader
-        ? "Your party leader starts the climb."
+        ? t("spire.start.notLeader")
         : "";
   const from = start;
   const first = spireZoneStart(zone);
@@ -174,17 +180,18 @@ export function spireStartState(
   // server checks each climber): the note says so rather than promise it.
   const where =
     from > first
-      ? `zone ${zone} · floor ${from} if all have beaten its elite, else ${first}`
-      : `zone ${zone} from floor ${from}`;
+      ? t("spire.start.whereElite", { zone, floor: from, first })
+      : t("spire.start.where", { zone, floor: from });
+  const seats = SPIRE_SEATS;
   const note = reason
     ? reason
     : play === "solo"
-      ? `Just you · zone ${zone} from floor ${from} · one self-revive a floor`
+      ? t("spire.start.solo", { zone, floor: from })
       : size > 1
         ? from === first && first > 1
-          ? `${size} of ${SPIRE_SEATS} seats · ${where} · everyone needs checkpoint ${first}`
-          : `${size} of ${SPIRE_SEATS} seats · ${where}`
-        : `A room for up to ${SPIRE_SEATS} · ${where}`;
+          ? t("spire.start.partyNeeds", { size, seats, where, first })
+          : t("spire.start.partySeats", { size, seats, where })
+        : t("spire.start.room", { seats, where });
   return {
     play,
     ok: !reason,
@@ -231,29 +238,36 @@ export function floorState(
 ) {
   const { highest, claimed, checkpoint } = spireStanding(d, catalogue);
   if (f.kind === "boss" && f.floor > catalogue.builtTop)
-    return { key: "soon", label: "Coming soon" };
+    return { key: "soon", label: t("spire.state.soon") };
   if (claimed.has(f.floor) || f.floor <= highest)
-    return { key: "done", label: "Cleared" };
+    return { key: "done", label: t("spire.state.cleared") };
   // A later zone opens once the one below it is conquered.
   if (spireZoneStart(f.zone) > checkpoint)
-    return { key: "locked", label: `Conquer zone ${f.zone - 1} first` };
+    return {
+      key: "locked",
+      label: t("spire.state.conquerFirst", { zone: f.zone - 1 }),
+    };
   // A boss floor also needs that boss's raid cleared (the server checks too).
   const boss = f.kind === "boss" ? f.boss : undefined;
   if (
     boss &&
     !(d.spire?.clears?.[boss] ?? d.progress?.bosses?.[boss]?.clears ?? 0)
   )
-    return { key: "locked", label: "Clear its raid first" };
-  if (f.floor === highest + 1) return { key: "next", label: "Next" };
-  return { key: "locked", label: `Clear floor ${f.floor - 1} first` };
+    return { key: "locked", label: t("spire.state.raidFirst") };
+  if (f.floor === highest + 1)
+    return { key: "next", label: t("spire.state.next") };
+  return {
+    key: "locked",
+    label: t("spire.state.floorFirst", { floor: f.floor - 1 }),
+  };
 }
 
 export function floorKind(f: SpireFloor) {
   return f.kind === "boss"
-    ? "Boss"
+    ? t("spire.kind.boss")
     : f.kind === "elite"
-      ? "Elite"
-      : `${f.waves.length} waves`;
+      ? t("spire.kind.elite")
+      : t("spire.kind.waves", { n: f.waves.length });
 }
 export interface SpireFloorModel {
   floor: SpireFloor;
@@ -284,12 +298,16 @@ export function spireModel(
       kind: floorKind(floor),
       roster: floorRoster(floor),
       description:
-        floor.description ??
+        spireFloorDescription(floor) ??
         (floor.kind === "boss"
-          ? `${catalogue.zones[floor.zone].ascendant} encounter`
+          ? t("spire.encounter.boss", {
+              ascendant: spireAscendantName(catalogue.zones[floor.zone]),
+            })
           : floor.elite
-            ? `${floor.elite.name} · captain and reinforcements`
-            : "Defeat every Echo wave to open the stairs"),
+            ? t("spire.encounter.elite", {
+                captain: spireEliteName(floor.elite),
+              })
+            : t("spire.encounter.waves")),
       coins: rewards
         .filter((r) => r.kind === "coins")
         .reduce((n, r) => n + r.amount, 0),

@@ -482,7 +482,7 @@ export function spireCard(
         },
       ).join("")}</span>`
     : "";
-  return `<span class="lobby-card-kicker">The Spire</span><b>${escape(n.title)}</b>${ladder}<small>${escape(n.note)}</small>`;
+  return `<span class="lobby-card-kicker">${t("spire.name")}</span><b>${escape(n.title)}</b>${ladder}<small>${escape(n.note)}</small>`;
 }
 /** Every mission of today done (Poster turns the card gold: the day's work
  * is over; rewards were paid as each was done, missions-view.ts). */
