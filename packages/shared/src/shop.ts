@@ -706,6 +706,47 @@ export const WA_NO_KOKORO_SKINS: ChampionSkin[] = (
     "A figure of Japanese heritage in full costume with props of its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
 }));
 
+/**
+ * Arirang (Legendary): Korean heritage, the set for Korean players, named
+ * for the folk song every Korean knows. Each champion is a figure of its
+ * own (a Jeju haenyeo diver, a farmers' band sangmo dancer, a Joseon
+ * scholar, a dokkaebi, a kimjang day, a fan dancer...), in hanbok with a
+ * glowing norigae or lantern, props of its story, a landing on a bojagi
+ * patchwork and a victory of sangmo ribbons. Names in Revised
+ * Romanization, so Poster's own faces draw them in every language.
+ */
+export const ARIRANG_NAMES = {
+  voltkit: "Sangmo",
+  cindrake: "Hwarang",
+  tidefin: "Haenyeo",
+  auralynx: "Taekwondo",
+  lumoth: "Cheongsa Chorong",
+  mystowl: "Seonbi",
+  terradon: "Dol Hareubang",
+  duskveil: "Dokkaebi",
+  coilemur: "Talchum",
+  pyranda: "Gunbam",
+  glacelle: "Seollal",
+  halcyra: "Pansori",
+  sunbara: "Kimjang",
+  astrabun: "Buchaechum",
+  wombolder: "Ssireum",
+  shadopus: "Amhaengeosa",
+  pangrove: "Hanok",
+  mossloth: "Onggi",
+} as const satisfies Record<CharacterId, string>;
+export const ARIRANG_SKINS: ChampionSkin[] = (
+  Object.keys(ARIRANG_NAMES) as CharacterId[]
+).map((champion) => ({
+  id: `${champion}-arirang`,
+  champion,
+  name: ARIRANG_NAMES[champion],
+  rarity: "legendary",
+  collection: "arirang",
+  description:
+    "A figure of Korean heritage in hanbok with props of its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
+}));
+
 export type Collection =
   | FashionCollection
   | "nova-vanguard"
@@ -720,6 +761,7 @@ export type Collection =
   | "grand-prix"
   | "sun-dynasty"
   | "wa-no-kokoro"
+  | "arirang"
   | "winter"
   | "festival"
   | "garden"
@@ -749,6 +791,7 @@ export const COLLECTION_NAMES: Record<Collection, string> = {
   "grand-prix": "Grand Prix",
   "sun-dynasty": "Sun Dynasty",
   "wa-no-kokoro": "Wa no Kokoro",
+  arirang: "Arirang",
   winter: "Winter",
   festival: "Festival",
   garden: "Garden",
@@ -803,6 +846,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   ...GRAND_PRIX_SKINS,
   ...SUN_DYNASTY_SKINS,
   ...WA_NO_KOKORO_SKINS,
+  ...ARIRANG_SKINS,
   skin("voltkit", "midnight", "Midnight", "common", "Navy fur, cyan cheeks"),
   skin("voltkit", "peach-fizz", "Peach Fizz", "common", "Peach and pink"),
   skin("voltkit", "mint-static", "Mint Static", "common", "Mint and white"),
@@ -1804,6 +1848,7 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   "grand-prix": 1,
   "sun-dynasty": 1,
   "wa-no-kokoro": 1,
+  arirang: 1,
   wayfarer: 0,
   "moonlit-tea": 0,
   "astral-court": 0,
@@ -2012,6 +2057,7 @@ export const SKIN_SET_COLLECTIONS = [
   "grand-prix",
   "sun-dynasty",
   "wa-no-kokoro",
+  "arirang",
 ] as const satisfies readonly Collection[];
 export const SKIN_BUNDLES: ShopBundle[] = SKIN_SET_COLLECTIONS.map(
   (collection) => ({
