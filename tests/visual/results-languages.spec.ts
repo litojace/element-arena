@@ -93,7 +93,11 @@ async function problems(
         for (const e of Array.from(
           document.querySelectorAll<HTMLElement>(sel),
         ).filter(shown))
-          if (e.scrollWidth > e.clientWidth + 1)
+          if (
+            e.scrollWidth >
+            e.clientWidth +
+              (getComputedStyle(e).textOverflow === "ellipsis" ? 0 : 1)
+          )
             out.push(`cut: ${sel} "${e.textContent?.trim()}"`);
       for (const sel of [...boxes, ...across])
         for (const e of Array.from(document.querySelectorAll(sel)).filter(

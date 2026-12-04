@@ -78,7 +78,11 @@ async function problems(page: Page, size: Size) {
       if (r.width <= 1.5 && r.height <= 1.5) continue;
       const text = (e.textContent ?? "").trim().slice(0, 40);
       if (!text) continue;
-      if (e.scrollWidth > e.clientWidth + 1)
+      if (
+        e.scrollWidth >
+        e.clientWidth +
+          (getComputedStyle(e).textOverflow === "ellipsis" ? 0 : 1)
+      )
         out.push(`cut: ${text} (${e.scrollWidth}/${e.clientWidth})`);
       // A button's label on three lines or more.
       if (e.matches(".ui-btn > span")) {

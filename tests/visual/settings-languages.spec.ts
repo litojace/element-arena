@@ -70,7 +70,12 @@ async function measure(page: Page) {
         "#dialog .settings-pane .st-row-text > :is(b, small), #dialog .prefs-card > h3",
       ),
     )
-      .filter((e) => e.scrollWidth > e.clientWidth + 1)
+      .filter(
+        (e) =>
+          e.scrollWidth >
+          e.clientWidth +
+            (getComputedStyle(e).textOverflow === "ellipsis" ? 0 : 1),
+      )
       .map((e) => e.textContent);
     return {
       dialog: {

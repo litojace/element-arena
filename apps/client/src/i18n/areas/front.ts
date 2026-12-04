@@ -121,7 +121,7 @@ export const front = strings(
       "front.link.emailFailed": "Link email này không chạy. Thử lại nha.",
     },
     es: {
-      "front.kicker": "Duelos de criaturas en tiempo real",
+      "front.kicker": "Duelos de criaturas en vivo",
       "front.tap": "Toca para empezar",
       "front.click": "Haz clic para empezar",
       "front.connecting": "Conectando…",

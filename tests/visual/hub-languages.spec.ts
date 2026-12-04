@@ -37,7 +37,12 @@ function cut(page: Page, selectors: string) {
     };
     return Array.from(document.querySelectorAll<HTMLElement>(selectors))
       .filter(shown)
-      .filter((e) => e.scrollWidth > e.clientWidth + 1)
+      .filter(
+        (e) =>
+          e.scrollWidth >
+          e.clientWidth +
+            (getComputedStyle(e).textOverflow === "ellipsis" ? 0 : 1),
+      )
       .map((e) => `${e.className || e.tagName}: ${e.textContent?.trim()}`);
   }, selectors);
 }

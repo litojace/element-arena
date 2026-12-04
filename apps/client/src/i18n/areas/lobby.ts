@@ -218,7 +218,7 @@ export const lobby = strings(
       "lobby.practice.attacks": "El blanco ataca",
       "lobby.practice.attacks.hint": "Contraataca y suelta fuego en el suelo",
       "lobby.practice.ex": "Habilidades EX",
-      "lobby.practice.ex.hint": "Las habilidades 1–3 salen en versión EX",
+      "lobby.practice.ex.hint": "Habilidades 1–3 en versión EX",
       "lobby.practice.reset": "Reiniciar arena",
       "lobby.practice.exit": "Salir de la práctica",
       "lobby.unlock.raids.name": "Raids de jefe",

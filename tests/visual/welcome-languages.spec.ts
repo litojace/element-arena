@@ -35,7 +35,12 @@ const cutWords = (page: Page, root: string, selectors: string) =>
         ),
       )
         .filter((e) => e.getClientRects().length > 0)
-        .filter((e) => e.scrollWidth > e.clientWidth + 1)
+        .filter(
+          (e) =>
+            e.scrollWidth >
+            e.clientWidth +
+              (getComputedStyle(e).textOverflow === "ellipsis" ? 0 : 1),
+        )
         .map((e) => (e.textContent ?? "").trim().slice(0, 40)),
     { root, selectors },
   );

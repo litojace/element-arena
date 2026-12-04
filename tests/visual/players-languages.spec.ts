@@ -128,7 +128,7 @@ async function fits(
       );
       if (!own) continue;
       const cs = getComputedStyle(el);
-      if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1)
+      if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth)
         out.push(el.textContent!.trim().slice(0, 40));
     }
     return out;

@@ -42,6 +42,7 @@ import {
   type Feature,
 } from "./feature-unlocks";
 import { t } from "./i18n";
+import { elementName } from "./ui/components";
 
 /**
  * The Lobby: the one-screen hub after login (hub redesign phase 2). Your
@@ -1294,7 +1295,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         art.dataset.previewLook = look;
         $("lobby-fighter-name").textContent = fighter.name;
         $("lobby-fighter-element").innerHTML =
-          `${elementIcon(fighter.element)}${fighter.element}`;
+          `${elementIcon(fighter.element)}${elementName(fighter.element)}`;
         // Its element's own colour (ui/tokens.css --el-*), for the look
         // that marks the element (Poster: an element square for the icon).
         $("lobby-fighter-element").style.setProperty(

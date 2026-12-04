@@ -34,7 +34,9 @@ const ACCOUNT = "11111111-1111-4111-8111-111111111111";
  * that clips (a Vietnamese mark cut off at the top).
  */
 function cut(page: Page, selectors: string) {
-  return page.evaluate((selectors) => {
+  // Measured in the game's own fonts, not the narrower fallback.
+  return page.evaluate(async (selectors) => {
+    await document.fonts.ready;
     const shown = (e: HTMLElement) => {
       const r = e.getBoundingClientRect();
       return r.width > 0 && r.height > 0 && !e.closest("[hidden]");
@@ -42,7 +44,9 @@ function cut(page: Page, selectors: string) {
     return Array.from(document.querySelectorAll<HTMLElement>(selectors))
       .filter(shown)
       .map((e) => {
-        const wide = e.scrollWidth - e.clientWidth;
+        // A box with an ellipsis cuts its last word at even 1 px too wide.
+        const ellipsis = getComputedStyle(e).textOverflow === "ellipsis";
+        const wide = e.scrollWidth - e.clientWidth + (ellipsis ? 1 : 0);
         // A one-line box with an ellipsis reads a few px taller than its
         // line in any language ("tester" too); a cut mark is more.
         const clips = getComputedStyle(e).overflowY !== "visible";
@@ -157,6 +161,39 @@ for (const lang of LANGS)
         const words =
           ".title-prompt > span, .title-hint > span, .title-brand .gate-kicker, .title-who small, .title-name, .title-status, .title-build, .title-quick-btn > span:last-child";
         expect(await cut(page, words), "title words cut").toEqual([]);
+        // The words on the ink slab stay on it: the slab ends in a diagonal
+        // (onboarding.css, the cover's clip-path), and a longer kicker ran
+        // under the picture ("DUELOS DE CRIATURAS EN TIEM").
+        expect(
+          await page.evaluate(() => {
+            const gate = document.querySelector(".welcome-gate.is-title")!;
+            const g = gate.getBoundingClientRect();
+            const clip = getComputedStyle(gate, "::before").clipPath;
+            const pct = [...clip.matchAll(/([\d.]+)% ([\d.]+)(%|px)/g)].map(
+              (m) => Number(m[1]) / 100,
+            );
+            // polygon(0 0, top% 0, bottom% 100%, 0 100%)
+            const [top, bottom] = pct;
+            const edge = (y: number) =>
+              g.left +
+              g.width * (top + ((bottom - top) * (y - g.top)) / g.height);
+            return Array.from(
+              document.querySelectorAll<HTMLElement>(
+                ".title-brand .gate-kicker, .title-brand h1, .title-hint > span",
+              ),
+            )
+              .filter((e) => e.getBoundingClientRect().width > 0)
+              .filter((e) => {
+                const r = e.getBoundingClientRect();
+                const range = document.createRange();
+                range.selectNodeContents(e);
+                const words = range.getBoundingClientRect();
+                return Math.min(r.right, words.right) > edge(r.bottom) - 2;
+              })
+              .map((e) => e.textContent);
+          }),
+          "title words past the slab",
+        ).toEqual([]);
         expect(
           await outside(
             page,
@@ -345,8 +382,12 @@ for (const lang of LANGS)
         await openPlayPanel(page);
         await startPractice(page);
         await pushUntilBattle(page);
-        await page.click("#battle-menu");
-        await page.click("#settings-practice");
+        // A phone reaches it from the match menu, a computer from its own
+        // tab (battle-settings.spec, roster.spec).
+        if (size.phone) {
+          await page.click("#battle-menu");
+          await page.click("#settings-practice");
+        } else await page.click("#practice-settings > summary");
         const panel = page.locator(".practice-panel");
         await expect(panel).toBeVisible();
         await expect(page.locator("#pp-title")).toHaveText(
