@@ -140,6 +140,30 @@ describe("a pet in the Plaza", () => {
     expect(wandered).toBe(true);
   });
 
+  it("drops a trick of its own when its person sets off; one asked of it plays on", () => {
+    const pet = new PlazaPet(PET_SKIN_BY_ID["pet-quillpup-classic"]);
+    const me = { x: 1350, y: 1560, face: -1 };
+    for (let i = 0; i < 30; i++) pet.step(me, 1 / 60, i / 60, false);
+    // A dance on an errand of its own: its person walks off, it follows.
+    pet.play("dance");
+    pet.ownTrick = true;
+    pet.step(me, 1 / 60, 0.5, false);
+    expect(pet.trick).toBe("dance");
+    me.y -= 5;
+    pet.step(me, 1 / 60, 0.52, false);
+    expect(pet.trick).toBeNull();
+    // A hello to a pet it met is its own too.
+    pet.play("love", undefined, me.x + 40);
+    me.y -= 5;
+    pet.step(me, 1 / 60, 0.54, false);
+    expect(pet.trick).toBeNull();
+    // A tap's trick (or its person's emote) plays on as they walk.
+    pet.play("hop");
+    me.y -= 5;
+    pet.step(me, 1 / 60, 0.56, false);
+    expect(pet.trick).toBe("hop");
+  });
+
   it("jumps to its person after a teleport, and stands still with Reduce motion", () => {
     const pet = new PlazaPet(PET_SKIN_BY_ID["pet-quillpup-classic"]);
     const me = { x: 600, y: 800, face: 1 };
