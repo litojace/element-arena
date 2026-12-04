@@ -23,7 +23,8 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Battle HUD words cast in the fight (floating combat words)                      | later      |
 | Raids, Spire, Plaza, chat                                                       | later      |
 | Fighter and skill names and descriptions (packages/shared)                      | later      |
-| Server messages (errors, toasts the server words)                               | later      |
+| Server messages (errors, toasts the server words)                               | translated |
+| Connecting, updates, full screen help, invitations, sharing, Credits (`misc`)   | translated |
 | The age gate's statements, account deletion messages                            | English    |
 | Privacy policy, terms, store listings                                           | English    |
 

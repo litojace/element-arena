@@ -139,11 +139,11 @@ export function chips(items: Choice[], label: string, key = "chip") {
 const number = (n: number) => n.toLocaleString("en-US");
 /** A coin amount; `was` shows a struck-through old price before it. */
 export function price(n: number, was?: number) {
-  return `<span class="ui-price"><i class="ui-coin" aria-hidden="true"></i>${was !== undefined && was !== n ? `<s><span class="sr-only">was </span>${number(was)}</s>` : ""}<span>${number(n)}<span class="sr-only"> coins</span></span></span>`;
+  return `<span class="ui-price"><i class="ui-coin" aria-hidden="true"></i>${was !== undefined && was !== n ? `<s><span class="sr-only">${t("misc.price.was")} </span>${number(was)}</s>` : ""}<span>${number(n)}<span class="sr-only"> ${t("misc.price.coins")}</span></span></span>`;
 }
 /** Void Shards (MYTHIC_SHARDS): what a Mythical costs instead of coins. */
 export function shardPrice(n: number, of?: number) {
-  return `<span class="ui-price is-shards"><i class="ui-shard" aria-hidden="true"></i><span>${number(n)}${of !== undefined ? `/${number(of)}` : ""}<span class="sr-only"> Void Shards</span></span></span>`;
+  return `<span class="ui-price is-shards"><i class="ui-shard" aria-hidden="true"></i><span>${number(n)}${of !== undefined ? `/${number(of)}` : ""}<span class="sr-only"> ${t("misc.price.shards")}</span></span></span>`;
 }
 /** "new": something new (one colour everywhere: the Spire's violet in
  *  Poster); "mark": a highlight that isn't news (You on a ladder, your

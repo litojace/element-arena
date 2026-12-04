@@ -15,6 +15,7 @@ import {
   type Rating,
 } from "../../../packages/shared/src/accounts";
 import { esc } from "./ui/components";
+import { t } from "./i18n";
 
 export interface RankChip {
   /** "Spark II", "Placing 2/5" or "Unranked". */
@@ -42,19 +43,25 @@ export function rankChip(
     if (r.matches <= 0)
       return ranksLocked
         ? null
-        : { text: "Unranked", shield: false, label: "Your rank: unranked" };
+        : {
+            text: t("players.rank.unranked"),
+            shield: false,
+            label: t("misc.rank.unrankedLabel"),
+          };
     const played = Math.max(0, PLACEMENT_MATCHES - left);
     return {
-      text: `Placing ${played}/${PLACEMENT_MATCHES}`,
+      text: t("misc.rank.placing", { n: played, of: PLACEMENT_MATCHES }),
       shield: false,
-      label: `Placement matches: ${played} of ${PLACEMENT_MATCHES} played`,
+      label: t("misc.rank.placingLabel", { n: played, of: PLACEMENT_MATCHES }),
     };
   }
   return {
     text: r.rank,
     color: rankColor(r.rank),
     shield: !!r.shield,
-    label: `Your rank: ${r.rank}${r.shield ? ". Shield ready" : ""}`,
+    label: t(r.shield ? "misc.rank.labelShield" : "misc.rank.label", {
+      rank: r.rank,
+    }),
   };
 }
 const SHIELD = `<svg class="rank-chip-shield" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.6v6.1c0 5-3.4 8.4-8 9.8-4.6-1.4-8-4.8-8-9.8V5.6Z" fill="currentColor"/></svg>`;
@@ -74,16 +81,18 @@ export function rankNews(r: Rating) {
   const now = rankNamed(r.rank);
   if (!now) return "";
   const tier = RANK_TIERS[now.tier];
-  if (r.shielded) return `Your shield held: you stay in ${tier.name}.`;
+  if (r.shielded) return t("misc.rank.shieldHeld", { tier: tier.name });
   const was = r.previousRank ? rankNamed(r.previousRank) : undefined;
   // The match that ends placement gives a rank for the first time.
   if (!was)
     return r.previousRank === "Unranked"
-      ? `You're ranked: ${r.rank}. The ${tier.name} title is yours to keep.`
+      ? t("misc.rank.placed", { rank: r.rank, tier: tier.name })
       : "";
   if (now.tier > was.tier)
-    return `New tier: ${tier.name}! Its title${tier.coins ? `, ${tier.coins} coins` : ""} and a shield are yours.`;
+    return tier.coins
+      ? t("misc.rank.newTierCoins", { tier: tier.name, coins: tier.coins })
+      : t("misc.rank.newTier", { tier: tier.name });
   if (now.tier === was.tier && now.step > was.step)
-    return `Rank up! You're now ${r.rank}.`;
+    return t("misc.rank.up", { rank: r.rank });
   return "";
 }

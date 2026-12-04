@@ -5642,9 +5642,7 @@ function moveToNewServerNow() {
   if (!socket.connected) return;
   // A room lobby can't start here any more (the server refuses Ready); on
   // the new server it no longer exists.
-  if (state?.phase === "lobby")
-    resumeNote =
-      "The game moved to its new version: open or join the room again.";
+  if (state?.phase === "lobby") resumeNote = t("misc.moved.room");
   socket.disconnect().connect();
 }
 // Out of the match (back in the Lobby, or in the room's lobby, where nothing
@@ -6185,7 +6183,7 @@ async function reportMatch(matchId: string, attempt = 0) {
       message:
         error instanceof Error && /database needs an update/.test(error.message)
           ? "Match records switch on once the database update (migration 004) has been run."
-          : "Couldn’t save this match to your records.",
+          : t("misc.records.failed"),
     });
   }
   if (state?.phase === "finished") renderBattle();
@@ -6261,8 +6259,7 @@ function graphicsRow() {
   return `<div class="st-row st-graphics"><span class="st-row-text"><b id="prefs-graphics">${t("settings.graphics")}</b><small class="prefs-graphics-note">${graphicsNote(setting)}</small></span><div class="prefs-choice" role="radiogroup" aria-labelledby="prefs-graphics">${option("auto", t("settings.graphics.auto"))}${option("high", t("settings.graphics.high"))}${option("low", t("settings.graphics.low"))}</div></div>${softwareRendering() ? GPU_OFF_NOTE : ""}`;
 }
 /** Shown when the browser draws without the graphics card (gpu-check.ts). */
-const GPU_OFF_NOTE =
-  '<p class="prefs-gpu-off" role="note"><b>This browser is not using the graphics card</b>, so the game is drawn by the processor and can lag on any setting. In Edge: Settings → System and performance → turn on “Use graphics acceleration when available”, then restart Edge (in Chrome: Settings → System). If it is already on, the computer’s graphics driver may need an update.</p>';
+const GPU_OFF_NOTE = `<p class="prefs-gpu-off" role="note">${t("misc.gpu.note", { off: `<b>${t("misc.gpu.off")}</b>` })}</p>`;
 function graphicsNote(setting: GraphicsSetting) {
   if (setting === "high") return t("settings.graphics.note.high");
   if (setting === "low") return t("settings.graphics.note.low");
@@ -6709,7 +6706,7 @@ function showSkills() {
 /** Who and what made the game (opened from Settings, with a way back). */
 function showCredits() {
   dialog(
-    `<div class="credits-screen" data-dialog-size="m"><button type="button" class="quiet" id="credits-back">${iconLabel("back", "Settings")}</button><h2>Credits</h2><div class="credits-hero"><span class="credits-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="credits-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#credits-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div><b>TussleTails</b><small>Real-time creature duels from Elemental Plaza.</small></div></div><div class="credits-grid"><section class="prefs-card"><h3>${menuIcon("user")}Creatures &amp; world</h3><p>${Object.keys(CHARACTERS).length} original creatures, each an articulated shaded-vector rig with front, back and side views, plus the Plaza and the coliseum.</p></section><section class="prefs-card"><h3>${menuIcon("sound")}Music</h3><p>Original music played on instrument recordings from the <a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener noreferrer">Versilian Community Sample Library</a> and <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener noreferrer">VSCO 2 Community Edition</a> (CC0 public domain).</p></section><section class="prefs-card"><h3>${menuIcon("keyboard")}Built with</h3><ul class="credits-tags">${["Phaser", "Socket.IO", "Express", "TypeScript", "Vite", "Supabase"].map((t) => `<li>${t}</li>`).join("")}</ul></section></div></div>`,
+    `<div class="credits-screen" data-dialog-size="m"><button type="button" class="quiet" id="credits-back">${iconLabel("back", t("settings.title"))}</button><h2>${t("misc.credits.title")}</h2><div class="credits-hero"><span class="credits-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="credits-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#credits-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div><b>TussleTails</b><small>${t("misc.credits.tagline")}</small></div></div><div class="credits-grid"><section class="prefs-card"><h3>${menuIcon("user")}${t("misc.credits.world")}</h3><p>${t("misc.credits.worldText", { n: Object.keys(CHARACTERS).length })}</p></section><section class="prefs-card"><h3>${menuIcon("sound")}${t("misc.credits.music")}</h3><p>${t("misc.credits.musicText", { vcsl: '<a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener noreferrer">Versilian Community Sample Library</a>', vsco: '<a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener noreferrer">VSCO 2 Community Edition</a>' })}</p></section><section class="prefs-card"><h3>${menuIcon("keyboard")}${t("misc.credits.built")}</h3><ul class="credits-tags">${["Phaser", "Socket.IO", "Express", "TypeScript", "Vite", "Supabase"].map((t) => `<li>${t}</li>`).join("")}</ul></section></div></div>`,
   );
   $("credits-back").onclick = showSettings;
 }

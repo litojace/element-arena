@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 /**
  * What a device can do with a shared picture (share-preview.ts). On iPhone
  * and iPad, Safari files a download in Files, an installed web app often
@@ -15,9 +16,9 @@ export function previewWays(o: {
     share: o.canShare,
     save: !apple,
     hint: apple
-      ? "Press and hold the picture, then Save to Photos."
+      ? t("misc.share.holdPhotos", { photos: t("misc.share.ui.photos") })
       : o.touch
-        ? "Or press and hold the picture to download it."
+        ? t("misc.share.holdDownload")
         : "",
     /** The share sheet gets the file alone (iOS drops words or Save Image
      * when words come with it). */

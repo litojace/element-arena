@@ -5,6 +5,7 @@ import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
 import type { LoadingArt } from "./loading-art";
 import { runnerKey, runnerMarkup } from "./startup-runner";
+import { t } from "./i18n";
 
 /** The game's gold star (the front door's and the top bar's), by the title
  *  over a painting. */
@@ -150,12 +151,12 @@ function updateProgress() {
     held && currentStatus === "ready"
       ? held.message
       : currentStatus === "ready"
-        ? "Connected"
+        ? t("misc.connect.connected")
         : currentStatus === "offline"
-          ? "Waiting for your connection"
+          ? t("misc.connect.waitingYou")
           : currentStatus === "failed"
-            ? "Connection paused. Try again."
-            : "Waiting for the game server",
+            ? t("misc.connect.pausedRetry")
+            : t("misc.connect.waitingServer"),
   );
   // Waiting on the server is open-ended (no value); once it answers, the
   // startup steps are a real percentage, and only the release reaches 100.
@@ -194,7 +195,7 @@ function showStatus(status: StartupStatus) {
       panel.dataset.status = status;
       setStatusText(
         panel.querySelector("p")!,
-        "Connected. Entering the arena…",
+        t("misc.connect.entering"),
         true,
       );
       updateProgress();
@@ -222,10 +223,10 @@ function renderStatus() {
     panel = document.createElement("section");
     panel.id = "server-startup";
     panel.className = "server-startup";
-    panel.setAttribute("aria-label", "Connecting to TussleTails");
+    panel.setAttribute("aria-label", t("misc.connect.aria"));
     // The bar carries the runner; the status line follows it (under the
     // bar over a painting, server-connection.css).
-    panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand">${crest}<h1 aria-label="TussleTails"><span aria-hidden="true">TUSSLE</span><span aria-hidden="true">TAILS</span></h1>${betaTag()}</header><div class="server-startup-loading"><h2>Opening the arena…</h2><div class="server-startup-progress" role="progressbar" aria-label="Game server connection" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-runner" aria-hidden="true"></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>Try again</button></div></div>`;
+    panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand">${crest}<h1 aria-label="TussleTails"><span aria-hidden="true">TUSSLE</span><span aria-hidden="true">TAILS</span></h1>${betaTag()}</header><div class="server-startup-loading"><h2>${t("misc.connect.opening")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("misc.connect.barAria")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-runner" aria-hidden="true"></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("misc.connect.tryAgain")}</button></div></div>`;
     runnerAt = 0;
     drawRunner();
     panel.querySelector("button")!.onclick = () => retry?.();
@@ -235,22 +236,20 @@ function renderStatus() {
   }
   const copy = {
     ready: held?.message ?? "",
-    connecting: "Connecting to the game server…",
-    waiting:
-      "The server is waking up. You’ll enter automatically when it’s ready.",
-    offline: "You’re offline. We’ll reconnect when your connection returns.",
-    failed:
-      "Connection is taking longer than expected. Check your connection and try again.",
+    connecting: t("misc.connect.connecting"),
+    waiting: t("misc.connect.waking"),
+    offline: t("misc.connect.offline"),
+    failed: t("misc.connect.failed"),
   };
   setStatusText(panel.querySelector("p")!, copy[status]);
   // The heading says what is true: "Opening the arena…" over a connection
   // that gave up read as if the game were still on its way in.
   const heading =
     status === "failed"
-      ? "Connection paused"
+      ? t("misc.connect.paused")
       : status === "offline"
-        ? "You’re offline"
-        : "Opening the arena…";
+        ? t("misc.connect.offlineTitle")
+        : t("misc.connect.opening");
   const title = panel.querySelector("h2")!;
   if (title.textContent !== heading) title.textContent = heading;
   panel.querySelector("button")!.hidden = status !== "failed";
@@ -266,7 +265,7 @@ function renderStatus() {
  * once, at startup, before anything is shown.
  */
 export function holdStartupCurtain(
-  message = "Connecting to the game server…",
+  message = t("misc.connect.connecting"),
   again = false,
 ) {
   entering = again;
@@ -345,7 +344,11 @@ export function releaseStartupCurtain(now = false) {
   const leavingPanel = panel;
   panel.dataset.status = "ready";
   panel.removeAttribute("aria-busy");
-  setStatusText(panel.querySelector("p")!, "Entering the arena…", true);
+  setStatusText(
+    panel.querySelector("p")!,
+    t("misc.connect.enteringArena"),
+    true,
+  );
   updateProgress();
   syncProgressTimer();
   // A later wait for the server (after an hour asleep, say) gets a panel
