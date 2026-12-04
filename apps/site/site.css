@@ -1529,6 +1529,30 @@ a.btn-play:focus-visible::before {
   padding-left: 12px;
   border-left: 4px solid var(--brand);
 }
+/* A wide screen (owner, 4 Dec: "a bit of empty space on the left"): the
+   picks stand under the words, so the left column holds the words and the
+   picker, and the picture beside them is larger. The show's own box steps
+   aside (display: contents) so its stage and picks join this grid. */
+@media (min-width: 900px) {
+  .extra {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: 22px 36px;
+  }
+  .extra > .plaza-show {
+    display: contents;
+  }
+  .extra .plaza-stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .extra .plaza-picks {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    margin-bottom: 10px;
+  }
+}
 .shop-picks-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
 }
