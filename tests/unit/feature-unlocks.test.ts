@@ -91,13 +91,13 @@ describe("the padlock", () => {
     );
   });
   it("marks the Plaza's tab until level 4", () => {
-    const locked = sceneSwitchMarkup("lobby", 3);
+    const locked = sceneSwitchMarkup(3);
     expect(locked).toContain('class="is-locked"');
     expect(locked).toContain("Plaza: opens at level 4");
     expect(locked).toContain("Lv 4");
     for (const level of [4, 20, undefined]) {
-      expect(sceneSwitchMarkup("lobby", level)).not.toContain("is-locked");
-      expect(sceneSwitchMarkup("lobby", level)).not.toContain("feature-lock");
+      expect(sceneSwitchMarkup(level)).not.toContain("is-locked");
+      expect(sceneSwitchMarkup(level)).not.toContain("feature-lock");
     }
   });
   it("the Missions card says when it opens, then shows the missions", () => {

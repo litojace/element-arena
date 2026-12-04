@@ -11,6 +11,7 @@
     "reach": 680,
     "basic": {
       "name": "Spark Dart",
+      "icon": "spark-dart",
       "description": "A fast electric bolt.",
       "kind": "projectile",
       "damage": 6,
@@ -19,6 +20,7 @@
     "skills": [
       {
         "name": "Static Lance",
+        "icon": "static-lance",
         "description": "A fast bolt toward your aim. Briefly paralyses.",
         "kind": "projectile",
         "damage": 20,
@@ -27,6 +29,7 @@
       },
       {
         "name": "Lightning Rod",
+        "icon": "lightning-rod",
         "description": "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralysed. Walls cut the line.",
         "kind": "zone",
         "damage": 8,
@@ -35,6 +38,7 @@
       },
       {
         "name": "Static Glide",
+        "icon": "static-glide",
         "description": "A pop shoves and slows nearby enemies, then you glide: airborne and 30% faster.",
         "kind": "buff",
         "damage": 0,
@@ -44,6 +48,7 @@
     ],
     "ultimate": {
       "name": "Thunderstorm",
+      "icon": "thunderstorm",
       "description": "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyses.",
       "kind": "storm",
       "damage": 14,
@@ -86,6 +91,7 @@
     "reach": 140,
     "basic": {
       "name": "Coil Swipe",
+      "icon": "coil-swipe",
       "description": "A quick crackling swipe in front of you.",
       "kind": "melee",
       "damage": 12,
@@ -94,6 +100,7 @@
     "skills": [
       {
         "name": "Magnet Lash",
+        "icon": "magnet-lash",
         "description": "Crack your tail toward your aim: the first enemy hit is dragged to you.",
         "kind": "projectile",
         "damage": 14,
@@ -101,6 +108,7 @@
       },
       {
         "name": "Static Clamp",
+        "icon": "static-clamp",
         "description": "Clamp a charge on the enemy in front. It goes off a moment later, paralysing and arcing to enemies nearby.",
         "kind": "clamp",
         "damage": 28,
@@ -109,6 +117,7 @@
       },
       {
         "name": "Live Wire",
+        "icon": "live-wire",
         "description": "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyses it.",
         "kind": "tether",
         "damage": 3,
@@ -117,6 +126,7 @@
     ],
     "ultimate": {
       "name": "Electromagnet",
+      "icon": "electromagnet",
       "description": "For 2 seconds, drag every nearby enemy toward you and shock them.",
       "kind": "zone",
       "damage": 7,
@@ -159,6 +169,7 @@
     "reach": 170,
     "basic": {
       "name": "Cinder Snap",
+      "icon": "cinder-snap",
       "description": "A short burst of fire in front of you.",
       "kind": "melee",
       "damage": 14,
@@ -167,6 +178,7 @@
     "skills": [
       {
         "name": "Crest Flare",
+        "icon": "crest-flare",
         "description": "A short cone of fire for half a second. Burns.",
         "kind": "cone",
         "damage": 3,
@@ -175,6 +187,7 @@
       },
       {
         "name": "Magma Leap",
+        "icon": "magma-leap",
         "description": "Leap toward your aim, over ground attacks, and erupt where you land. Burns.",
         "kind": "leap",
         "damage": 16,
@@ -183,6 +196,7 @@
       },
       {
         "name": "Heat Cracks",
+        "icon": "heat-cracks",
         "description": "Your cracks split open for 2.5 seconds, scorching enemies close by.",
         "kind": "zone",
         "damage": 6,
@@ -191,6 +205,7 @@
     ],
     "ultimate": {
       "name": "Sunfire Pillar",
+      "icon": "sunfire-pillar",
       "description": "A pillar of fire that follows your aim for 3 seconds. Burns.",
       "kind": "steer",
       "damage": 6,
@@ -233,6 +248,7 @@
     "reach": 760,
     "basic": {
       "name": "Ember Lob",
+      "icon": "ember-lob",
       "description": "A long-range ember. Knocks back enemies it hits up close.",
       "kind": "projectile",
       "damage": 10,
@@ -241,6 +257,7 @@
     "skills": [
       {
         "name": "Chestnut Mortar",
+        "icon": "chestnut-mortar",
         "description": "Lob a burning chestnut over walls to your aim. Burns.",
         "kind": "zone",
         "damage": 22,
@@ -249,6 +266,7 @@
       },
       {
         "name": "Hot Coals",
+        "icon": "hot-coals",
         "description": "Scatter hot coals for 4 seconds that burn anyone standing in them.",
         "kind": "zone",
         "damage": 6,
@@ -257,6 +275,7 @@
       },
       {
         "name": "Ember Curtain",
+        "icon": "ember-curtain",
         "description": "A curtain of embers across your aim for 3 seconds: it burns up enemy shots, and burns and knocks back enemies on it.",
         "kind": "screen",
         "damage": 7,
@@ -266,6 +285,7 @@
     ],
     "ultimate": {
       "name": "Chestnut Storm",
+      "icon": "chestnut-storm",
       "description": "Five chestnut blasts creep along your aim, over walls: damage, a burn and a shove.",
       "kind": "creep",
       "damage": 26,
@@ -308,6 +328,7 @@
     "reach": 640,
     "basic": {
       "name": "Tide Needle",
+      "icon": "tide-needle",
       "description": "A fast water bolt.",
       "kind": "projectile",
       "damage": 5,
@@ -316,6 +337,7 @@
     "skills": [
       {
         "name": "Gill Siphon",
+        "icon": "gill-siphon",
         "description": "Tether the enemy nearest your aim for 2 seconds, draining it: you heal half the damage.",
         "kind": "tether",
         "damage": 3,
@@ -323,6 +345,7 @@
       },
       {
         "name": "River Dash",
+        "icon": "river-dash",
         "description": "Dash along your aim, straight through enemies. Pass through one and the cooldown drops to 3 seconds.",
         "kind": "surf",
         "damage": 20,
@@ -330,6 +353,7 @@
       },
       {
         "name": "Tide Double",
+        "icon": "tide-double",
         "description": "Leave a double that blocks one shot, then dart away faster, healing a little.",
         "kind": "clone",
         "damage": 0,
@@ -339,6 +363,7 @@
     ],
     "ultimate": {
       "name": "Riptide Wave",
+      "icon": "riptide-wave",
       "description": "Two walls of water roll across the court along your aim, over walls, carrying enemies. Carried into a wall, they're stunned.",
       "kind": "wave",
       "damage": 18,
@@ -381,6 +406,7 @@
     "reach": 660,
     "basic": {
       "name": "Rime Shard",
+      "icon": "rime-shard",
       "description": "A small shard of ice.",
       "kind": "projectile",
       "damage": 8,
@@ -389,6 +415,7 @@
     "skills": [
       {
         "name": "Black Ice",
+        "icon": "black-ice",
         "description": "Black ice at your aim for 2 seconds: enemies on it slide about and take damage.",
         "kind": "zone",
         "damage": 3,
@@ -397,6 +424,7 @@
       },
       {
         "name": "Frost Bloom",
+        "icon": "frost-bloom",
         "description": "Frost blooms at your aim and, after a moment, freezes everyone inside.",
         "kind": "zone",
         "damage": 14,
@@ -405,6 +433,7 @@
       },
       {
         "name": "Frost Breath",
+        "icon": "frost-breath",
         "description": "A freezing cone for 1 second that slows. Four breaths in a row freeze an enemy solid.",
         "kind": "cone",
         "damage": 4,
@@ -414,6 +443,7 @@
     ],
     "ultimate": {
       "name": "Whiteout",
+      "icon": "whiteout",
       "description": "A blizzard at your aim for 2.6 seconds: the first gust freezes, the rest sting.",
       "kind": "zone",
       "damage": 6,
@@ -456,6 +486,7 @@
     "reach": 130,
     "basic": {
       "name": "Prism Jab",
+      "icon": "prism-jab",
       "description": "A close-range energy punch.",
       "kind": "melee",
       "damage": 12,
@@ -464,6 +495,7 @@
     "skills": [
       {
         "name": "Prism Shot",
+        "icon": "prism-shot",
         "description": "Fling a crystal shard that slows.",
         "kind": "projectile",
         "damage": 22,
@@ -472,6 +504,7 @@
       },
       {
         "name": "Shatter Paw",
+        "icon": "shatter-paw",
         "description": "A paw smash: big knockback and a brief stun.",
         "kind": "melee",
         "damage": 28,
@@ -480,6 +513,7 @@
       },
       {
         "name": "Facet Guard",
+        "icon": "facet-guard",
         "description": "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
         "kind": "counter",
         "damage": 0,
@@ -488,6 +522,7 @@
     ],
     "ultimate": {
       "name": "Crystal Cage",
+      "icon": "crystal-cage",
       "description": "A ring of crystal rises round you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
       "kind": "cage",
       "damage": 20,
@@ -529,6 +564,7 @@
     "reach": 760,
     "basic": {
       "name": "Aura Quill",
+      "icon": "aura-quill",
       "description": "A fast, long-range feather: up to 50% more damage the farther it flies.",
       "kind": "projectile",
       "damage": 8,
@@ -537,6 +573,7 @@
     "skills": [
       {
         "name": "Pinning Quill",
+        "icon": "pinning-quill",
         "description": "A heavy quill that leashes its target for 1.4 seconds: it can't stray far from where it was hit.",
         "kind": "projectile",
         "damage": 12,
@@ -545,6 +582,7 @@
       },
       {
         "name": "Focus Shot",
+        "icon": "focus-shot",
         "description": "Aim a moment, then fire an instant beam across the court: more damage at long range. Walls block it.",
         "kind": "beam",
         "damage": 25,
@@ -552,6 +590,7 @@
       },
       {
         "name": "Halcyon Rewind",
+        "icon": "halcyon-rewind",
         "description": "Dive back to where you were 2 seconds ago and win back some of the health lost since.",
         "kind": "rewind",
         "damage": 0,
@@ -560,6 +599,7 @@
     ],
     "ultimate": {
       "name": "Skyline Lance",
+      "icon": "skyline-lance",
       "description": "After a long charge, a lance of aura across the whole court. Walls and decoys stop it.",
       "kind": "beam",
       "damage": 40,
@@ -601,6 +641,7 @@
     "reach": 700,
     "basic": {
       "name": "Glint",
+      "icon": "glint",
       "description": "A glowing star bolt.",
       "kind": "projectile",
       "damage": 6,
@@ -609,6 +650,7 @@
     "skills": [
       {
         "name": "Wing Dust",
+        "icon": "wing-dust",
         "description": "Five motes of wing dust in a spread.",
         "kind": "barrage",
         "damage": 8,
@@ -616,6 +658,7 @@
       },
       {
         "name": "Eyespot Flash",
+        "icon": "eyespot-flash",
         "description": "Hit enemies close by; those aiming at you are stunned.",
         "kind": "gaze",
         "damage": 8,
@@ -624,6 +667,7 @@
       },
       {
         "name": "Kindle",
+        "icon": "kindle",
         "description": "For 5 seconds, deal 25% more damage and attack 30% faster.",
         "kind": "buff",
         "damage": 0,
@@ -632,6 +676,7 @@
     ],
     "ultimate": {
       "name": "Radiant Flare",
+      "icon": "radiant-flare",
       "description": "A flare at your aim draws nearby enemies in for 2 seconds, then bursts and stuns.",
       "kind": "lure",
       "damage": 24,
@@ -674,6 +719,7 @@
     "reach": 620,
     "basic": {
       "name": "Sunseed",
+      "icon": "sunseed",
       "description": "A warm seed of light.",
       "kind": "projectile",
       "damage": 7,
@@ -682,6 +728,7 @@
     "skills": [
       {
         "name": "Yuzu Toss",
+        "icon": "yuzu-toss",
         "description": "A bursting yuzu: you heal a fifth of the damage it deals.",
         "kind": "projectile",
         "damage": 14,
@@ -689,6 +736,7 @@
       },
       {
         "name": "Warm Spring",
+        "icon": "warm-spring",
         "description": "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half.",
         "kind": "zone",
         "damage": 0,
@@ -696,6 +744,7 @@
       },
       {
         "name": "Daybreak",
+        "icon": "daybreak",
         "description": "A flash of light around you that briefly stuns.",
         "kind": "nova",
         "damage": 10,
@@ -705,6 +754,7 @@
     ],
     "ultimate": {
       "name": "Sunlink",
+      "icon": "sunlink",
       "description": "Link the ally nearest your aim with sunlight, healing them for 4 seconds. With no ally in reach, you heal yourself (less).",
       "kind": "tether",
       "damage": 0,
@@ -746,6 +796,7 @@
     "reach": 700,
     "basic": {
       "name": "Mind Dart",
+      "icon": "mind-dart",
       "description": "A psychic bolt.",
       "kind": "projectile",
       "damage": 8,
@@ -754,6 +805,7 @@
     "skills": [
       {
         "name": "Third-Eye Ray",
+        "icon": "third-eye-ray",
         "description": "An instant beam toward your aim. Slows. Walls block it.",
         "kind": "beam",
         "damage": 15,
@@ -762,6 +814,7 @@
       },
       {
         "name": "Hush",
+        "icon": "hush",
         "description": "Push back nearby enemies and Silence them: no skills for 1.2 seconds.",
         "kind": "nova",
         "damage": 10,
@@ -770,6 +823,7 @@
       },
       {
         "name": "Wing Cloak",
+        "icon": "wing-cloak",
         "description": "Block 60% of damage for 3 seconds.",
         "kind": "barrier",
         "damage": 0,
@@ -778,6 +832,7 @@
     ],
     "ultimate": {
       "name": "Mind Maze",
+      "icon": "mind-maze",
       "description": "A maze at your aim: enemies caught take damage and are Confused, their movement reversed.",
       "kind": "zone",
       "damage": 24,
@@ -820,6 +875,7 @@
     "reach": 145,
     "basic": {
       "name": "Mallet Bop",
+      "icon": "mallet-bop",
       "description": "A bonk with the mochi mallet.",
       "kind": "melee",
       "damage": 14,
@@ -828,6 +884,7 @@
     "skills": [
       {
         "name": "Moon Hop",
+        "icon": "moon-hop",
         "description": "Teleport toward your aim (not through walls), with a small burst where you land.",
         "kind": "blink",
         "damage": 12,
@@ -835,6 +892,7 @@
       },
       {
         "name": "Mochi Pound",
+        "icon": "mochi-pound",
         "description": "Three mallet pounds: cast again within 1.4 seconds for the next. The third stuns and knocks back.",
         "kind": "pound",
         "damage": 10,
@@ -843,6 +901,7 @@
       },
       {
         "name": "Sticky Mochi",
+        "icon": "sticky-mochi",
         "description": "Sticky mochi: the first enemy hit is Grounded for 0.9 seconds (no dash or jump).",
         "kind": "projectile",
         "damage": 8,
@@ -852,6 +911,7 @@
     ],
     "ultimate": {
       "name": "Full Moon",
+      "icon": "full-moon",
       "description": "Rise, then crash down at your aim in a big shockwave.",
       "kind": "blink",
       "damage": 36,
@@ -893,6 +953,7 @@
     "reach": 150,
     "basic": {
       "name": "Boulder Swipe",
+      "icon": "boulder-swipe",
       "description": "A wide swing in front of you.",
       "kind": "melee",
       "damage": 15,
@@ -901,6 +962,7 @@
     "skills": [
       {
         "name": "Shell Ricochet",
+        "icon": "shell-ricochet",
         "description": "Shoot along your aim in your shell, bouncing off up to 2 walls and knocking enemies aside.",
         "kind": "surf",
         "damage": 16,
@@ -908,6 +970,7 @@
       },
       {
         "name": "Shell Up",
+        "icon": "shell-up",
         "description": "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
         "kind": "rest",
         "damage": 0,
@@ -916,6 +979,7 @@
       },
       {
         "name": "Aftershock",
+        "icon": "aftershock",
         "description": "The ground around you shakes for 3 seconds: enemies who move are hit and slowed; a dash or jump stuns them.",
         "kind": "zone",
         "damage": 6,
@@ -925,6 +989,7 @@
     ],
     "ultimate": {
       "name": "Mountain Wake",
+      "icon": "mountain-wake",
       "description": "Become a mountain for 4 seconds: 40% faster, bigger and unstoppable. Enemies you walk into are thrown aside.",
       "kind": "buff",
       "damage": 18,
@@ -967,6 +1032,7 @@
     "reach": 140,
     "basic": {
       "name": "Rump Bump",
+      "icon": "rump-bump",
       "description": "A wide shove with the rump.",
       "kind": "melee",
       "damage": 16,
@@ -975,6 +1041,7 @@
     "skills": [
       {
         "name": "Burrow Rush",
+        "icon": "burrow-rush",
         "description": "Charge toward your aim: the first enemy hit is knocked back and stunned, harder into a wall.",
         "kind": "rush",
         "damage": 16,
@@ -983,6 +1050,7 @@
       },
       {
         "name": "Bush Boomerang",
+        "icon": "bush-boomerang",
         "description": "A boomerang that hits enemies on the way out and again on the way back.",
         "kind": "projectile",
         "damage": 11,
@@ -990,6 +1058,7 @@
       },
       {
         "name": "Grudge Thump",
+        "icon": "grudge-thump",
         "description": "Taunt nearby enemies for 1.1 seconds: they must walk at you. You're Braced: no knockback or pulls.",
         "kind": "taunt",
         "damage": 8,
@@ -999,6 +1068,7 @@
     ],
     "ultimate": {
       "name": "Landslide",
+      "icon": "landslide",
       "description": "A long, unstoppable charge that erupts on impact. More damage into a wall.",
       "kind": "rush",
       "damage": 30,
@@ -1041,6 +1111,7 @@
     "reach": 700,
     "basic": {
       "name": "Lantern Wisp",
+      "icon": "lantern-wisp",
       "description": "A ghostly bolt.",
       "kind": "projectile",
       "damage": 9,
@@ -1049,6 +1120,7 @@
     "skills": [
       {
         "name": "Shade Crawl",
+        "icon": "shade-crawl",
         "description": "Your shadow binds the first enemy it reaches: damage and a short Root (no moving or dashing).",
         "kind": "projectile",
         "damage": 14,
@@ -1057,6 +1129,7 @@
       },
       {
         "name": "Ghostfire",
+        "icon": "ghostfire",
         "description": "Three ghost flames that burn and light the target up (Lit).",
         "kind": "barrage",
         "damage": 6,
@@ -1065,6 +1138,7 @@
       },
       {
         "name": "Haunted Lantern",
+        "icon": "haunted-lantern",
         "description": "Hang your lantern at your aim: for 4 seconds it shoots the nearest enemy in its light.",
         "kind": "zone",
         "damage": 0,
@@ -1073,6 +1147,7 @@
     ],
     "ultimate": {
       "name": "Wraith Hunt",
+      "icon": "wraith-hunt",
       "description": "A wraith hunts the nearest enemy for 3 seconds, through walls. It knocks out an enemy under 20% health.",
       "kind": "hunt",
       "damage": 5,
@@ -1114,6 +1189,7 @@
     "reach": 150,
     "basic": {
       "name": "Tentacle Lash",
+      "icon": "tentacle-lash",
       "description": "A quick lash of tentacles.",
       "kind": "melee",
       "damage": 11,
@@ -1122,6 +1198,7 @@
     "skills": [
       {
         "name": "Ink Jet",
+        "icon": "ink-jet",
         "description": "Ink in their eyes: Blinded for 0.7 seconds, their basic attacks miss.",
         "kind": "projectile",
         "damage": 9,
@@ -1130,6 +1207,7 @@
       },
       {
         "name": "Ink Strike",
+        "icon": "ink-strike",
         "description": "A sharp eight-armed strike in front of you.",
         "kind": "melee",
         "damage": 24,
@@ -1137,6 +1215,7 @@
       },
       {
         "name": "Ink Cloud",
+        "icon": "ink-cloud",
         "description": "Vanish for 2.5 seconds with a burst of speed. Casting or taking damage reveals you; your first hit after deals 30% more.",
         "kind": "veil",
         "damage": 0,
@@ -1145,6 +1224,7 @@
     ],
     "ultimate": {
       "name": "Kraken Grasp",
+      "icon": "kraken-grasp",
       "description": "Seize the enemy in front and hurl it toward your aim. More damage into a wall; enemies where it lands take half.",
       "kind": "throw",
       "damage": 32,
@@ -1188,6 +1268,7 @@
     "passive": "Armour plates",
     "basic": {
       "name": "Scale Swipe",
+      "icon": "scale-swipe",
       "description": "A swipe of leafy scales in front of you.",
       "kind": "melee",
       "damage": 15,
@@ -1196,6 +1277,7 @@
     "skills": [
       {
         "name": "Tongue Grapple",
+        "icon": "tongue-grapple",
         "description": "A sticky tongue: the first enemy hit is slowed and you zip to it. Hit a wall and you zip to the wall.",
         "kind": "grapple",
         "damage": 14,
@@ -1204,6 +1286,7 @@
       },
       {
         "name": "Scale Shrapnel",
+        "icon": "scale-shrapnel",
         "description": "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
         "kind": "shrapnel",
         "damage": 6,
@@ -1211,6 +1294,7 @@
       },
       {
         "name": "Tunnel",
+        "icon": "tunnel",
         "description": "Dig underground for up to 1 second (cast again to come up): nothing can hit you. Coming up flings nearby enemies and regrows a plate.",
         "kind": "tunnel",
         "damage": 12,
@@ -1219,6 +1303,7 @@
     ],
     "ultimate": {
       "name": "Leaf Storm",
+      "icon": "leaf-storm",
       "description": "Three leaf blades circle you for 2.5 seconds, slowing and shoving enemies, then burst. Nothing knocks you back.",
       "kind": "cyclone",
       "damage": 4,
@@ -1262,6 +1347,7 @@
     "passive": "Moss garden",
     "basic": {
       "name": "Seed Spit",
+      "icon": "seed-spit",
       "description": "Spit a hard seed.",
       "kind": "projectile",
       "damage": 9,
@@ -1270,6 +1356,7 @@
     "skills": [
       {
         "name": "Seedling",
+        "icon": "seedling",
         "description": "Plant a seed at your aim (up to 3). The first enemy to step on it is hit and Rooted, harder the more it has grown.",
         "kind": "seedling",
         "damage": 28,
@@ -1278,6 +1365,7 @@
       },
       {
         "name": "Sloth Time",
+        "icon": "sloth-time",
         "description": "A bubble at your aim for 3 seconds: enemies and their shots inside move at a third of their speed.",
         "kind": "timewarp",
         "damage": 0,
@@ -1285,6 +1373,7 @@
       },
       {
         "name": "Lazy Swap",
+        "icon": "lazy-swap",
         "description": "Swap places with the enemy or seedling of yours nearest your aim. A swapped enemy is slowed.",
         "kind": "swap",
         "damage": 0,
@@ -1294,6 +1383,7 @@
     ],
     "ultimate": {
       "name": "Overgrowth",
+      "icon": "overgrowth",
       "description": "A wild garden at your aim for 2.5 seconds slows enemies on it and roots whoever is still there at the end. Your seedlings bloom.",
       "kind": "garden",
       "damage": 5,

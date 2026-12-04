@@ -10,6 +10,7 @@ import {
   CHAMPION_SKINS,
   type ChampionSkin,
 } from "../../../packages/shared/src/shop";
+import { skillSlug } from "./skill-icons";
 
 /** Roster order on the site: two per element, in the game's element order. */
 export const SITE_ORDER = [
@@ -44,6 +45,8 @@ const PASSIVES = {
 
 const move = (a: Ability) => ({
   name: a.name,
+  /** Its icon, img/skills/<icon>.svg (the game's own, skill-icons.ts). */
+  icon: skillSlug(a.name),
   description: a.description,
   kind: a.kind,
   damage: a.damage,
