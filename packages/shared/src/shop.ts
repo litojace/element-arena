@@ -57,7 +57,8 @@ export const MYTHIC_SHARDS = {
  * Win streaks against people and the bounty on them (owner, 1 Dec 2026):
  * from `from` wins in a row, whoever beats you collects `coinsPerWin` coins
  * a win of your streak (at most `coinsMax`, and `coinsPerDay` a day) and as
- * many Void Shards (at most `shardsMax`). Kept equal to the database's
+ * many Void Shards (at most `shardsMax`, and `shardsPerDay` a day: migration
+ * 20261206090000, docs/rewards-audit.md). Kept equal to the database's
  * arena_mythic_shard_rule (tests/integration/mythic-shards.test.ts).
  */
 export const BOUNTY = {
@@ -66,6 +67,7 @@ export const BOUNTY = {
   coinsMax: 50,
   shardsMax: 5,
   coinsPerDay: 150,
+  shardsPerDay: 15,
 } as const;
 /**
  * Rivals (migration 20261202150000): someone who has beaten you `from`
