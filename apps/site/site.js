@@ -694,6 +694,15 @@
   };
   const reachWord = (r) => (r <= 200 ? "Close" : r <= 500 ? "Mid" : "Long");
 
+  const skillIcon = (m, cls) => {
+    const img = el("img", cls);
+    img.src = `img/skills/${m.icon}.svg`;
+    img.alt = "";
+    img.width = img.height = 128;
+    img.decoding = "async";
+    return img;
+  };
+
   function moves(c) {
     return [
       { slot: "Basic", ...c.basic },
@@ -713,11 +722,12 @@
     const box = $("#champ-move");
     box.replaceChildren();
     box.setAttribute("aria-labelledby", `champ-tab-${i}`);
-    box.append(
-      el("p", "move-slot", m.slot),
-      el("h4", "move-name", m.name),
-      el("p", "move-desc", m.description),
-    );
+    // The move's own icon, as the game draws it (img/skills/, gen-data.ts).
+    const head = el("div", "move-head");
+    const titles = el("div", "move-titles");
+    titles.append(el("p", "move-slot", m.slot), el("h4", "move-name", m.name));
+    head.append(skillIcon(m, "move-icon"), titles);
+    box.append(head, el("p", "move-desc", m.description));
     const facts = el("ul", "move-facts");
     if (m.damage) facts.append(el("li", "", `${m.damage} damage`));
     if (m.interval) facts.append(el("li", "", `every ${m.interval}s`));
@@ -796,6 +806,7 @@
       t.setAttribute("role", "tab");
       t.setAttribute("aria-controls", "champ-move");
       t.append(
+        skillIcon(m, "mv-i"),
         el(
           "span",
           "mv-k",

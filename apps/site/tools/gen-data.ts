@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteChampions } from "./champion-data";
+import { skillIconFile } from "./skill-icons";
 import {
   CHAMPION_SKIN_BY_ID,
   COLLECTION_NAMES,
@@ -55,6 +56,14 @@ writeFileSync(
   path.join(site, "data/champions.json"),
   JSON.stringify(champions, null, 1) + "\n",
 );
+// Each move's icon, the game's own (skill-icons.ts).
+mkdirSync(path.join(site, "img/skills"), { recursive: true });
+for (const c of champions)
+  for (const m of [c.basic, ...c.skills, c.ultimate])
+    writeFileSync(
+      path.join(site, `img/skills/${m.icon}.svg`),
+      skillIconFile(m.name)!,
+    );
 
 console.log(
   `wrote ${champions.length} champions with ${champions.reduce((n, c) => n + c.skins.length, 0)} featured skins`,
@@ -457,8 +466,8 @@ const petPanels = PET_SPECIES_IDS.map((sp, i) => {
   const power = PET_POWERS[PETS[sp].power];
   return `<figure class="plaza-scene pet-scene" id="pet-${sp}" role="tabpanel" aria-labelledby="pick-pet-${sp}"${i ? " hidden" : ""}>
   <picture>
-    <source type="image/avif" srcset="img/pets/${sp}-640.avif 640w, img/pets/${sp}-1280.avif 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" />
-    <img src="img/pets/${sp}-640.webp" srcset="img/pets/${sp}-640.webp 640w, img/pets/${sp}-1280.webp 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" alt="${esc(`${PETS[sp].name} in ${skin.name}, on the Shop's Pets stage`)}" width="1280" height="853" loading="lazy" decoding="async" />
+    <source type="image/avif" srcset="img/pets/${sp}-640.avif 640w, img/pets/${sp}-1280.avif 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" />
+    <img src="img/pets/${sp}-640.webp" srcset="img/pets/${sp}-640.webp 640w, img/pets/${sp}-1280.webp 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" alt="${esc(`${PETS[sp].name} in ${skin.name}, on the Shop's Pets stage`)}" width="1280" height="853" loading="lazy" decoding="async" />
   </picture>
   <figcaption><b>${esc(PETS[sp].name)}</b><span>${esc(PETS[sp].blurb)} Power: ${esc(power.name)}.</span></figcaption>
 </figure>`;
@@ -494,8 +503,8 @@ const denPanels = DEN_IDS.map(
     i,
   ) => `<figure class="plaza-scene den-scene" id="den-${d}" role="tabpanel" aria-labelledby="pick-den-${d}"${i ? " hidden" : ""}>
   <picture>
-    <source type="image/avif" srcset="img/dens/${d}-640.avif 640w, img/dens/${d}-1280.avif 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" />
-    <img src="img/dens/${d}-640.webp" srcset="img/dens/${d}-640.webp 640w, img/dens/${d}-1280.webp 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" alt="${esc(`The Lobby in the ${DENS[d].name} den`)}" width="1280" height="853" loading="lazy" decoding="async" />
+    <source type="image/avif" srcset="img/dens/${d}-640.avif 640w, img/dens/${d}-1280.avif 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" />
+    <img src="img/dens/${d}-640.webp" srcset="img/dens/${d}-640.webp 640w, img/dens/${d}-1280.webp 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" alt="${esc(`The Lobby in the ${DENS[d].name} den`)}" width="1280" height="853" loading="lazy" decoding="async" />
   </picture>
   <figcaption><b>${esc(DENS[d].name)}</b><span>${DENS[d].unlock.kind === "free" ? "Free" : DENS[d].unlock.kind === "level" ? `Opens at level ${(DENS[d].unlock as { level: number }).level}` : "In the Shop"}</span></figcaption>
 </figure>`,
