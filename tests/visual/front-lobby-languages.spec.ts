@@ -10,6 +10,7 @@ import {
   startPractice,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // The front door and the Lobby's smaller pieces in every language
 // (apps/client/src/i18n/areas/front/ and lobby/, docs/localization.md):
@@ -207,6 +208,7 @@ for (const lang of LANGS)
           "title outside the screen",
         ).toEqual([]);
         expect(await raw(page)).toEqual([]);
+        await expectMarksWhole(page, `front-title-${lang}-${label(size)}`);
         await snap(page, info, `front-title-${lang}-${label(size)}`);
         expect(errors).toEqual([]);
       } finally {
@@ -279,6 +281,7 @@ for (const lang of LANGS)
         expect(
           await layoutProblems(page, { inset, phone: size.phone }),
         ).toEqual([]);
+        await expectMarksWhole(page, `front-unlocked-${lang}-${label(size)}`);
         await snap(page, info, `front-unlocked-${lang}-${label(size)}`);
         await page.locator("[data-ui-cancel]").click();
         await expect(sheet).toBeHidden();
@@ -364,6 +367,7 @@ for (const lang of LANGS)
           await layoutProblems(page, { inset, phone: size.phone }),
         ).toEqual([]);
         expect(await raw(page)).toEqual([]);
+        await expectMarksWhole(page, `front-party-${lang}-${label(size)}`);
         await snap(page, info, `front-party-${lang}-${label(size)}`);
         expect(errors).toEqual([]);
       } finally {
@@ -415,6 +419,7 @@ for (const lang of LANGS)
         ).toBeLessThanOrEqual(1);
         expect(await outside(page, ".practice-panel", size)).toEqual([]);
         expect(await raw(page)).toEqual([]);
+        await expectMarksWhole(page, `front-practice-${lang}-${label(size)}`);
         await snap(page, info, `front-practice-${lang}-${label(size)}`);
         expect(errors).toEqual([]);
       } finally {

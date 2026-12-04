@@ -157,7 +157,8 @@ island inset and desktop, looked at box by box; `battle-style-budget` and
 ## Poster (`themes/poster/`)
 
 Ink black, cream paper, the game's gold and a hot red; nothing rounded,
-hard offset shadows; Anton capitals and Archivo text.
+hard offset shadows; Anton capitals and Archivo text (in Vietnamese the
+capitals are Oswald: `fonts.css`, docs/localization.md).
 
 **The Lobby's Today cards** (owner, 27 Nov 2026: "A, the sticker, with the
 motion pack"; `themes/poster/lobby.css`, `tests/visual/poster-today-cards.spec.ts`):
