@@ -15,6 +15,7 @@ export * from "./units.js";
 export * from "./pick-rules.js";
 export * from "./avatars.js";
 export * from "./pets.js";
+export * from "./lobby-dens.js";
 /**
  * Quick Match (docs/pvp-plan.md): how long a lone player searches before
  * the client offers a sparring bot, and how long that offer waits before it

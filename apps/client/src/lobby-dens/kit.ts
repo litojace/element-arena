@@ -1,0 +1,174 @@
+/**
+ * What every den is drawn with (docs/lobby-dens.md): still Poster scenes in a
+ * 1600×720 box, the wall meeting the floor at y 460, drawn to cover the stage
+ * from the bottom (xMidYMax slice) so the floor always lies under the party.
+ *
+ * Colour: classes .w .wd .wh (the shown fighter's colour, softened, deep,
+ * light) and .wo .wo2 (wood tinted by it), and var(--fighter) itself, so a
+ * den takes the colour of whoever's den it is (themes/poster/lobby-dens.css).
+ *
+ * Motion: classes .den-sway, .den-flicker, .den-fall… (the same file), each
+ * piece's start set by --d. The stylesheet stops all of it for Reduce motion,
+ * Low graphics and the picker's thumbnails. No words in any den: it stands
+ * behind the player's own UI in every language.
+ */
+export const INK = "#0d0d0f",
+  PAPER = "#f4ead5",
+  GOLD = "#ffd65b",
+  HOT = "#e0143a",
+  MINT = "#57d977",
+  SKY = "#a8e1f6";
+/** An ink outline. */
+export const K = `stroke="${INK}"`;
+
+/** A repeatable pseudo-random run (mulberry32), so windows and stars stay put. */
+export function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** Round for markup: short numbers, smaller pages. */
+export const n = (v: number) => Math.round(v * 10) / 10;
+
+/** A moving piece: its class, and where its loop starts (a negative delay). */
+export const moves = (cls: string, delay = 0) =>
+  `class="den-m ${cls}"${delay ? ` style="--d:${n(delay)}s"` : ""}`;
+
+/**
+ * Gradients and dots every den may use. Ids start with "den-" here; a den
+ * put on the page gets its own prefix (index.ts), so two drawings (the stage
+ * and a thumbnail) never share one.
+ */
+const DEFS = `<defs>
+<pattern id="den-ht" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="${INK}" fill-opacity=".16"/></pattern>
+<pattern id="den-htl" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
+<linearGradient id="den-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".32"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient>
+<linearGradient id="den-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".28"/><stop offset=".12" stop-color="${INK}" stop-opacity=".04"/><stop offset="1" stop-color="${INK}" stop-opacity=".22"/></linearGradient>
+<radialGradient id="den-vig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".3"/></radialGradient>
+<radialGradient id="den-glow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
+<radialGradient id="den-fire"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
+<radialGradient id="den-tint"><stop offset="0" stop-color="var(--fighter)" stop-opacity=".55"/><stop offset="1" stop-color="var(--fighter)" stop-opacity="0"/></radialGradient>
+<linearGradient id="den-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcdf0"/><stop offset="1" stop-color="#d6f1fb"/></linearGradient>
+<linearGradient id="den-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa6c9"/><stop offset="1" stop-color="#5fd0e0"/></linearGradient>
+<linearGradient id="den-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14152e"/><stop offset=".7" stop-color="#2c2453"/><stop offset="1" stop-color="#4a3470"/></linearGradient>
+<linearGradient id="den-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7fb8"/><stop offset="1" stop-color="#a9c6e8"/></linearGradient>
+<linearGradient id="den-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
+<linearGradient id="den-holo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fighter)" stop-opacity="0"/><stop offset="1" stop-color="var(--fighter)" stop-opacity=".4"/></linearGradient>
+</defs>`;
+/**
+ * A den's own colours, for the classes .w .wd .wh (wall, deep, light) and
+ * .wo .wo2 (wood, dark wood) in themes/poster/lobby-dens.css. A den is a
+ * place, so wood stays wood whoever stands in it; the fighter's colour shows
+ * in its accents (var(--fighter)), on the top bar's band and on the stage.
+ */
+export type Palette = {
+  w: string;
+  wd: string;
+  wh: string;
+  wo: string;
+  wo2: string;
+};
+export const svg = (inner: string, c: Palette) =>
+  `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" style="--den-w:${c.w};--den-wd:${c.wd};--den-wh:${c.wh};--den-wo:${c.wo};--den-wo2:${c.wo2}">${DEFS}${inner}</svg>`;
+
+/** The ceiling's shadow and the corners. */
+export const wallShade = `<rect width="1600" height="220" fill="url(#den-top)"/><rect width="1600" height="460" fill="url(#den-vig)"/>`;
+/** The floor's depth and the wall's foot. */
+export const floorShade = `<rect y="460" width="1600" height="260" fill="url(#den-floor)"/><path d="M0 460H1600" ${K} stroke-width="8"/>`;
+export const shadow = (cx: number, cy: number, rx: number, ry = rx * 0.18) =>
+  `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${INK}" opacity=".2"/>`;
+
+/** A string of flags, each swinging a little on its own. */
+export function pennants(
+  x0: number,
+  x1: number,
+  y: number,
+  sag: number,
+  count: number,
+) {
+  let s = `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" ${K} stroke-width="3"/>`;
+  const cols = [PAPER, HOT, INK, GOLD, "var(--fighter)"];
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count,
+      x = n(x0 + (x1 - x0) * t),
+      yy = n(y + 4 * sag * t * (1 - t));
+    s += `<g ${moves("den-sway", -i * 0.37)}><path d="M${x - 22} ${yy - 2} L${x + 22} ${yy + 2} L${x} ${yy + 46} Z" fill="${cols[i % 5]}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M${x - 8} ${yy + 4} L${x + 2} ${yy + 6} L${x - 3} ${yy + 22} Z" fill="#fff" opacity=".35"/></g>`;
+  }
+  return s;
+}
+/** A string of bulbs; `twinkle` makes them breathe one after another. */
+export function bulbs(
+  x0: number,
+  x1: number,
+  y: number,
+  sag: number,
+  count: number,
+  cols = [GOLD, PAPER, "#ff9d8a"],
+  twinkle = false,
+) {
+  let s = `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" ${K} stroke-width="3"/>`;
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count,
+      x = n(x0 + (x1 - x0) * t),
+      yy = n(y + 4 * sag * t * (1 - t) + 16);
+    const glow = `<circle cx="${x}" cy="${yy}" r="30" fill="url(#den-glow)"/>`;
+    s += `${twinkle ? `<g ${moves("den-twinkle", -i * 0.43)}>${glow}</g>` : glow}<rect x="${x - 5}" y="${yy - 16}" width="10" height="8" fill="${INK}"/><circle cx="${x}" cy="${yy}" r="10" fill="${cols[i % cols.length]}" ${K} stroke-width="3"/><circle cx="${x - 3}" cy="${yy - 3}" r="3" fill="#fff" opacity=".8"/>`;
+  }
+  return s;
+}
+/** A wall clock whose second hand goes round. */
+export function clock(x: number, y: number, r: number) {
+  let ticks = "";
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    ticks += `<path d="M${n(x + Math.sin(a) * r * 0.72)} ${n(y - Math.cos(a) * r * 0.72)}L${n(x + Math.sin(a) * r * 0.84)} ${n(y - Math.cos(a) * r * 0.84)}" ${K} stroke-width="${i % 3 ? 2 : 4}"/>`;
+  }
+  return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.86)}" fill="${PAPER}"/>${ticks}<path d="M${x} ${y}L${n(x + r * 0.42)} ${n(y - r * 0.3)}M${x} ${y}L${n(x - r * 0.12)} ${n(y - r * 0.62)}" ${K} stroke-width="5" stroke-linecap="round"/><g class="den-m den-tick"><path d="M${x} ${n(y + r * 0.16)}V${n(y - r * 0.7)}" stroke="${HOT}" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x}" cy="${y}" r="${n(r * 0.86)}" fill="none"/></g><circle cx="${x}" cy="${y}" r="5" fill="${HOT}"/><path d="M${n(x - r * 0.6)} ${n(y - r * 0.5)} A ${n(r * 0.78)} ${n(r * 0.78)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.78)}" fill="none" stroke="#fff" stroke-width="5" opacity=".7"/>`;
+}
+/** A potted plant; its leaves sway a little. */
+export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
+  return `<g transform="translate(${x} ${y}) scale(${scale})">${shadow(0, 0, 50)}<g ${moves("den-sway-slow den-from-foot", delay)}>
+<path d="M-6 -86c-30-30-70-30-80-60 34-6 66 14 80 44" fill="#5fae5a" ${K} stroke-width="4" stroke-linejoin="round"/>
+<path d="M4 -90c20-40 60-60 90-56-6 34-40 52-86 62" fill="#7cc46a" ${K} stroke-width="4" stroke-linejoin="round"/>
+<path d="M0 -84c-4-50 10-90 30-110 14 30 6 70-24 110" fill="#8fd27a" ${K} stroke-width="4" stroke-linejoin="round"/></g>
+<path d="M-40 -80h80l-12 80h-56Z" fill="${pot}" ${K} stroke-width="5" stroke-linejoin="round"/><rect x="-46" y="-92" width="92" height="16" fill="${pot}" ${K} stroke-width="5"/><path d="M-30 -70l6 60" stroke="#fff" stroke-width="5" opacity=".35"/></g>`;
+}
+/** Planks running away from you, in the den's wood. */
+export function woodFloor(seed: number, base = "wo") {
+  const r = rng(seed);
+  let s = `<rect class="${base}" y="460" width="1600" height="260"/>`;
+  for (let i = -13; i <= 13; i++)
+    s += `<path d="M${800 + i * 66} 460 L${800 + i * 236} 720" ${K} stroke-opacity=".22" stroke-width="3"/>`;
+  for (let i = -12; i <= 12; i++) {
+    const y = 480 + r() * 200,
+      t = (y - 460) / 260,
+      w = 66 + 170 * t,
+      x = 800 + i * w + w * 0.15;
+    s += `<path d="M${n(x)} ${n(y)}h${n(w * 0.5)}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>`;
+  }
+  [520, 600, 690].forEach(
+    (y) =>
+      (s += `<path d="M0 ${y}H1600" ${K} stroke-opacity=".12" stroke-width="3"/>`),
+  );
+  return s + floorShade;
+}
+/** A soft leaf, for canopies and hanging plants. */
+export const leaf = (x: number, y: number, s: number, c: string) =>
+  `<path d="M${n(x)} ${n(y)}c${n(18 * s)} ${n(-26 * s)} ${n(48 * s)} ${n(-26 * s)} ${n(64 * s)} 0 ${n(-16 * s)} ${n(26 * s)} ${n(-46 * s)} ${n(26 * s)} ${n(-64 * s)} 0Z" fill="${c}" ${K} stroke-width="3"/>`;
+/**
+ * Things falling through a window or a room (snow, petals): two copies of the
+ * same run, one a height above the other, sliding down together, so the loop
+ * never shows a seam.
+ */
+export function falling(
+  pieces: string,
+  height: number,
+  seconds: number,
+  cls = "den-fall",
+) {
+  return `<g class="den-m ${cls}" style="--fall:${height}px;--t:${seconds}s">${pieces}<g transform="translate(0 ${-height})">${pieces}</g></g>`;
+}

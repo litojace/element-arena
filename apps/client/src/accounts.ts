@@ -93,6 +93,11 @@ import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { petStateOf, type PetState } from "../../../packages/shared/src/pets";
+import {
+  denStateOf,
+  type DenId,
+  type DenState,
+} from "../../../packages/shared/src/lobby-dens";
 // The Admin panel's code loads when an admin opens it (showAdmin): no one
 // else runs it. Its stylesheet stays in the startup one, at this place.
 import type { AdminPanel, AdminView } from "./admin-panel";
@@ -438,6 +443,11 @@ export class AccountUI {
     this.#avatar = value;
     this.rememberSoon();
   }
+  /**
+   * Your dens (lobby-dens.ts): the one you stand in and those you bought.
+   * Undefined until loaded (or before the dens' migration): the default.
+   */
+  dens: DenState | undefined;
   #savedFighter: string | null | undefined = undefined;
   /** The fighter the account has saved (undefined until asked, null: none). */
   private get savedFighter() {
@@ -633,6 +643,7 @@ export class AccountUI {
       this.spireProgress = null;
       this.economy = undefined;
       this.savedFighter = undefined;
+      this.dens = undefined;
       this.avatar = null;
       this.blocked = [];
       this.fromCopy = false;
@@ -686,6 +697,7 @@ export class AccountUI {
           : [
               this.loadSavedFighter(version),
               this.loadAvatar(version),
+              this.loadDens(version),
               this.loadBlocked(version),
             ];
         // Raids, the Spire and the Shop are separate records: asked for
@@ -989,6 +1001,41 @@ export class AccountUI {
     this.friendsScreen?.refresh();
   }
   /** Your avatar, from the account (optional until its migration runs). */
+  /** Your dens, part of the first Lobby (so it never opens in the default and swaps). */
+  private async loadDens(version: number) {
+    try {
+      const dens = denStateOf(await this.api("/api/account/dens"));
+      if (version !== this.generation) return;
+      this.dens = dens;
+      this.hooks.onChange();
+    } catch {
+      // Before the dens' migration: the default den.
+    }
+  }
+  /** Stand in a den you may use; the server checks and answers with your dens. */
+  async chooseDen(den: DenId) {
+    const account = this.account?.id;
+    const dens = denStateOf(await this.api("/api/account/den", { den }));
+    if (this.account?.id !== account) return dens;
+    this.dens = dens;
+    this.hooks.onChange();
+    return dens;
+  }
+  /** Buy a den for coins: the server sets the price and checks the balance. */
+  async buyDen(den: DenId) {
+    const account = this.account?.id;
+    const result = (await this.api("/api/account/den/buy", { den })) as {
+      balance?: unknown;
+    };
+    const dens = denStateOf(result);
+    if (this.account?.id !== account) return dens;
+    this.dens = dens;
+    if (this.economy && typeof result.balance === "number")
+      this.economy = { ...this.economy, balance: result.balance };
+    this.renderNav();
+    this.hooks.onChange();
+    return dens;
+  }
   private async loadAvatar(version: number) {
     try {
       const { avatar } = (await this.api("/api/account/avatar")) as {

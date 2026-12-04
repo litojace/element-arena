@@ -129,6 +129,21 @@ battle canvas, which no look touches) and the frame-rate profiles
     either way; on the title the sunburst already draws every frame and the
     glint adds nothing measurable. On Low graphics and with Reduce motion,
     the only settings where those screens rest, there is no glint.
+  - **The Lobby's den, by the owner's leave (4 Dec 2026):** "làm chi tiết
+    và sinh động hơn nữa" (more detailed and lively). Each den's moving
+    pieces (`.den-m`, `themes/poster/lobby-dens.css`) loop for ever: the
+    one endless rule the unit test allows in that file.
+    - **When they run:** only while you linger. They pause under a screen
+      or a sheet, from a tap off the stage, and for 10 s once the Lobby
+      shows again (`is-covered`, `has-panel`, `is-settling`).
+    - **When they stop:** with Reduce motion, on Low graphics and in the
+      picker's thumbnails (`.is-still`).
+    - **Never in a fight:** the Lobby leaves the page for a battle and the
+      Plaza.
+    - **Cost while they run:** one style recalculation and one small
+      layout, held inside the den, per frame. The numbers are in
+      `docs/lobby-dens.md`.
+      `tests/visual/lobby-dens.spec.ts`.
 - Fonts are self-hosted woff2 (latin and Vietnamese subsets) with their OFL
   licence files, inside the folder (`font-src 'self'` is already allowed).
 - Markup Poster added while the look underneath was still there sits in the
@@ -270,9 +285,9 @@ game was yellow):
     block per button, and the slab with its cream stripe is G's main shape.
     The open screen keeps its slanted cream block, the clearest "you are
     here".
-- The Lobby's ink slab and its white stripe are pseudo-elements; the only
-  markup the look adds is `.lobby-bigname` in the Lobby's backdrop (the
-  fighter's name, hidden in the look underneath).
+- The Lobby's ink slab and its white stripe are pseudo-elements. Behind
+  them the Lobby's backdrop holds the party's den (`#lobby-den`,
+  docs/lobby-dens.md), where the fighter's huge name used to stand.
 - The Lobby's cards keep the look underneath's widths on phones: the notice
   above the stage is sized to clear them.
 - Three `!important`s, each with its reason beside it: PLAY's colour and

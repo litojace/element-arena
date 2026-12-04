@@ -113,7 +113,8 @@ test("High graphics in Poster: nothing blurs and no decorative loop runs, with r
 }) => {
   // The look underneath kept its glass and PLAY's endless glow at High; it
   // was removed on 29 Nov 2026. Poster has neither (its PLAY glint is timed
-  // single sweeps, not a loop: tests/unit/glint.test.ts).
+  // single sweeps, not a loop: tests/unit/glint.test.ts). Only the den
+  // behind the Lobby's stage loops, and only with motion on.
   test.setTimeout(120_000);
   for (const motion of ["no-preference", "reduce"] as const) {
     const { context, page, errors } = await phone(browser, "high", motion);
@@ -125,7 +126,18 @@ test("High graphics in Poster: nothing blurs and no decorative loop runs, with r
       await page.waitForTimeout(800);
       const e = await effects(page);
       expect(e.blurred, motion).toEqual([]);
-      expect(e.loops, motion).toEqual([]);
+      // One named exception, by the owner's leave (4 Dec 2026, "sinh động
+      // hơn nữa"): the Lobby's den moves at High (docs/lobby-dens.md,
+      // docs/ui-themes.md), each piece a .den-m; it stops for Reduce motion
+      // (below), Low graphics (the test above) and under a screen.
+      const den = e.loops.filter((l) => /\.den-m\b/.test(l));
+      if (motion === "no-preference")
+        expect(den.length, motion).toBeGreaterThan(0);
+      else expect(den, motion).toEqual([]);
+      expect(
+        e.loops.filter((l) => !den.includes(l)),
+        motion,
+      ).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

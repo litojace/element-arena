@@ -43,6 +43,8 @@ import {
 } from "./feature-unlocks";
 import { t } from "./i18n";
 import { elementName } from "./ui/components";
+import { showDen } from "./lobby-dens";
+import type { DenId } from "../../../packages/shared/src/lobby-dens";
 
 /**
  * The Lobby: the one-screen hub after login (hub redesign phase 2). Your
@@ -348,6 +350,8 @@ export interface LobbyView {
   introRounds?: number;
   /** Your rank, beside the element pill (rank-chip.ts); null: none yet. */
   rank?: RankChip | null;
+  /** The den behind the party (lobby-dens.ts): the leader's in their party. */
+  den?: DenId;
 }
 export interface LobbyOptions {
   onAction(action: LobbyAction): void;
@@ -556,7 +560,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** Each seat's live rig, and what it shows. */
   const seatRigs: (ShopPreviewHandle | undefined)[] = [];
   const seatKeys: (string | undefined)[] = [];
-  layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="lobby-bigname" id="lobby-bigname"></div></div>
+  layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="den-art" id="lobby-den"></div></div>
 <nav class="lobby-rail" aria-label="${t("hub.rail.aria")}">${RAIL.map(
     ([id, label, icon]) =>
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
@@ -863,6 +867,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving])",
     );
     layer.classList.toggle("is-covered", covered);
+    // The den (lobby-dens.css) also rests under a sheet, and for a few
+    // seconds once the Lobby shows again (denSettle).
+    const panel = !!document.querySelector(".ui-panel:not([data-ui-leaving])");
+    layer.classList.toggle("has-panel", panel);
+    if (denAway && !covered && !panel) denSettle();
+    denAway = covered || panel;
     // A screen opened while the Today cards were still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
@@ -1102,6 +1112,31 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // A look may show or hide cards (the Raid card) and change their heights.
   document.addEventListener(UI_THEME_EVENT, fitSoon);
   void document.fonts?.ready.then(fitSoon);
+  // The den's moving SVG pieces lay out every frame they move (cheap, held
+  // inside the den, but one each frame): three times the layouts of a
+  // screen's opening (missions 5 to 23, panel-open-budget.spec.ts). So the
+  // den moves while you linger and rests while you are busy: from a tap on
+  // a control off the stage (the rail, a card, the top bar), which mostly
+  // opens a screen that loads a moment before syncCovered sees it, and for
+  // DEN_SETTLE_MS once the Lobby shows again, when the next tap often
+  // comes. Taps on the stage (the arrows, the fighter) leave it moving.
+  let denTimer = 0;
+  let denAway = false;
+  function denSettle() {
+    layer.classList.add("is-settling");
+    clearTimeout(denTimer);
+    denTimer = window.setTimeout(
+      () => layer.classList.remove("is-settling"),
+      DEN_SETTLE_MS,
+    );
+  }
+  const onTapDown = (event: PointerEvent) => {
+    const at = event.target as Element | null;
+    if (!at?.closest?.("button, a, [role='button']")) return;
+    if (at.closest(".lobby-stage")) return;
+    denSettle();
+  };
+  document.addEventListener("pointerdown", onTapDown, true);
   const coverWatch = new MutationObserver(syncCovered);
   coverWatch.observe(document.body, {
     subtree: true,
@@ -1281,8 +1316,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           hex(fighter.color),
           POSTER_FIELD[character] ?? hex(fighter.color),
         );
-        // The name behind the fighter, for a look that shows it (Poster).
-        $("lobby-bigname").textContent = fighter.name;
         art.innerHTML = fighterStageArt(
           character,
           "lobby",
@@ -1326,6 +1359,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       $("lobby-slot-2").hidden = view.party.length < 2;
       // Low graphics: PLAY keeps its glow but stops its light sweep.
       layer.dataset.graphics = lowGraphics() ? "low" : "auto";
+      // The den behind the party: its drawing loads the first time it shows
+      // (lobby-dens/), and stands still on Low graphics. In a party it is
+      // the leader's. (You change yours from the top bar: hub-scene.ts.)
+      const denBox = $("lobby-den");
+      denBox.classList.toggle("is-still", lowGraphics() || options.reduced);
+      void showDen(denBox, view.den);
       $("lobby-party-bar").hidden = view.partySize < 2;
       $("lobby-party-size").textContent = t("hub.party.size", {
         n: view.partySize,
@@ -1427,6 +1466,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       clearTimeout(hopTimer);
       clearTimeout(armTimer);
       coverWatch.disconnect();
+      document.removeEventListener("pointerdown", onTapDown, true);
+      clearTimeout(denTimer);
       unwatchGlint();
       unwatchSpireGlint();
       setPerfSource("lobby", undefined);
@@ -1441,6 +1482,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
 }
 
+/**
+ * How long the den rests after a tap off the stage or a screen closing: it
+ * moves for a player who lingers in the Lobby (waiting for a party, looking
+ * around), not between the taps of one going from screen to screen.
+ */
+const DEN_SETTLE_MS = 10_000;
 /** Time left as h:mm (whole minutes, rounded up). */
 export function goldenClock(ms: number) {
   const minutes = Math.max(1, Math.ceil(ms / 60_000));

@@ -181,6 +181,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Match                    | Trận                        | Partida                              | 对战               | 試合                           | 매치                 |
 | Raid                     | Raid                        | Raid                                 | 团本               | レイド                         | 레이드               |
 | Room                     | Phòng                       | Sala                                 | 房间               | 部屋                           | 방                   |
+| Den (Lobby's room)       | Ổ                           | Guarida                              | 小窝               | アジト                         | 아지트               |
 | Forfeit                  | Bị tính là thua             | Rendición                            | 认输               | 降参                           | 항복                 |
 | Plaza                    | Plaza                       | la Plaza                             | 广场               | プラザ                         | 광장                 |
 | Player card              | Thẻ người chơi              | Tarjeta de jugador                   | 玩家名片           | プロフィール                   | 플레이어 카드        |

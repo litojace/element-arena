@@ -561,6 +561,12 @@ import { fighterPickerMarkup } from "./fighter-picker";
 import "./result-extras.css";
 import { partyInviteRow } from "./screens/friends-view";
 import { partySheetMarkup, readyOf } from "./party-sheet";
+import {
+  openDenPicker,
+  refreshDenPicker,
+  type DenPickerHooks,
+} from "./lobby-den-picker";
+import { DEFAULT_DEN } from "../../../packages/shared/src/lobby-dens";
 import { applyUiTheme } from "./ui-theme";
 // On the game's old address: go to the new one, signed in (domain-move.ts).
 // This runs first, before anything reads the address (an invite's ?room=)
@@ -1168,10 +1174,12 @@ guardTouchHold();
 const homeNavigation = setupHomeNavigation($("menu"), () => showSettings());
 $("home-settings").onclick = () => showSettings();
 $("hub-scenes").onclick = (event) => {
+  // A tab, not <body> (it carries data-hub-scene too: the scene showing).
   const button = (event.target as Element).closest<HTMLElement>(
-    "[data-hub-scene]",
+    "button[data-hub-scene]",
   );
   if (button) setHubScene(button.dataset.hubScene as HubScene);
+  else if ((event.target as Element).closest("[data-hub-den]")) openDen();
 };
 lockScrollWhileOpen($<HTMLDialogElement>("dialog"));
 watchMenuMotion($("menu"), $<HTMLDialogElement>("dialog"));
@@ -2893,6 +2901,7 @@ function syncParty() {
   const look = JSON.stringify([
     accountsUI.economy?.looks ?? null,
     accountsUI.raidLook ?? null,
+    accountsUI.dens?.den ?? null,
   ]);
   if (partyLookSeen !== undefined && partyLookSeen !== look)
     socket.emit("party-look");
@@ -3490,13 +3499,21 @@ function syncHubScenes(hub: boolean) {
   if (!hub) return;
   appOutdated.sync();
   iphoneBeta.sync();
+  // Against the markup last written, not innerHTML: the browser writes the
+  // den icon's SVG back differently (<path/> as <path></path>), so the
+  // switch was redrawn on every sync and a tap between its pointerdown and
+  // click was lost.
   const markup = sceneSwitchMarkup(hubScene, levelNow());
-  if (nav.innerHTML !== markup) nav.innerHTML = markup;
+  if (sceneSwitchShown !== markup || !nav.firstElementChild) {
+    nav.innerHTML = markup;
+    sceneSwitchShown = markup;
+  }
   // Centred, or between the player card and the pills on narrow phones.
   placeSceneSwitch ??= watchSceneSwitch(nav);
   placeSceneSwitch();
 }
 let placeSceneSwitch: (() => void) | undefined;
+let sceneSwitchShown = "";
 function setHubScene(scene: HubScene) {
   if (scene === hubScene) return;
   if (scene === "plaza" && tellLocked("plaza")) return;
@@ -3579,8 +3596,42 @@ function lobbyView() {
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
     rank: rankChip(myRating, featureLocked("ranks", levelNow())),
+    // The den behind the party (lobby-dens.ts): the leader's when you're
+    // in someone else's party, else yours.
+    den: lead
+      ? (lead.den ?? DEFAULT_DEN)
+      : (accountsUI.dens?.den ?? DEFAULT_DEN),
   };
 }
+/**
+ * The den icon beside the Lobby's tab: the picker, over the Lobby (from the
+ * Plaza it goes there first). In someone else's party the den is theirs,
+ * and the icon says so.
+ */
+function openDen() {
+  if (
+    party &&
+    party.members.length > 1 &&
+    party.leader !== accountsUI.account?.id
+  ) {
+    toast(t("hub.den.guest"));
+    return;
+  }
+  if (hubScene !== "lobby") setHubScene("lobby");
+  if (hubScene === "lobby") openDenPicker(denHooks);
+}
+/** The den sheet's view of your account (lobby-den-picker.ts). */
+const denHooks: DenPickerHooks = {
+  state: () => ({
+    dens: accountsUI.dens ?? { den: DEFAULT_DEN, owned: [] },
+    level: levelNow(),
+    balance: accountsUI.economy?.balance,
+    unlimited: !!accountsUI.economy?.unlimitedCoins,
+  }),
+  choose: (id) => accountsUI.chooseDen(id),
+  buy: (id) => accountsUI.buyDen(id),
+  toast: (message, kind) => toast(message, kind),
+};
 /** Your level, or undefined while the account loads. */
 function levelNow() {
   const journey = accountsUI?.economy?.journey;
@@ -11376,7 +11427,10 @@ accountsUI = new AccountUI({
       accountsUI?.economy?.looks ?? null,
       accountsUI?.economy?.journey ?? null,
       accountsUI ? (lobbySpire()?.key ?? null) : null,
+      accountsUI?.dens ?? null,
     ]);
+    // An open den sheet shows your new dens, level and coins.
+    refreshDenPicker(denHooks);
     if (shown === accountShown) return;
     accountShown = shown;
     if (!state || state.phase === "lobby") {

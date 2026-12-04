@@ -1,0 +1,80 @@
+/**
+ * Dens (owner, 4 Dec 2026; docs/lobby-dens.md): the room behind your party
+ * on the Lobby's stage. You pick yours; friends in your party see the
+ * leader's. Three are free, two open by level, three are bought with coins,
+ * and the dearer a den, the more there is to see and the more it moves
+ * (owner: "phòng mua được tương xứng với level và giá tiền").
+ *
+ * In code a den is never a "room": a room is the leader's private match room
+ * (party.room, the party-room event).
+ *
+ * The database sells, charges and checks (migration
+ * 20261205120000_lobby_dens.sql); this list is what the client shows and
+ * the game server accepts, and tests/integration/lobby-dens.test.ts holds the
+ * two together.
+ */
+export const DEN_IDS = [
+  "club",
+  "locker",
+  "tree",
+  "dojo",
+  "beach",
+  "cabin",
+  "roof",
+  "space",
+] as const;
+export type DenId = (typeof DEN_IDS)[number];
+export const isDenId = (v: unknown): v is DenId =>
+  typeof v === "string" && (DEN_IDS as readonly string[]).includes(v);
+
+/** Every player starts in it, and a guest sees it when the leader has none. */
+export const DEFAULT_DEN: DenId = "club";
+
+export type DenUnlock =
+  | { kind: "free" }
+  | { kind: "level"; level: number }
+  | { kind: "coins"; price: number };
+
+export interface DenInfo {
+  /** As English names it; the player's language comes from the client's i18n. */
+  name: string;
+  unlock: DenUnlock;
+}
+/**
+ * In the order the picker shows them: free, then by level, then by price.
+ * Prices sit beside the Shop's skins (Rare 1,500, Epic 3,500 coins;
+ * docs/economy-review.md), so the dearest den is an Epic's worth.
+ */
+export const DENS: Record<DenId, DenInfo> = {
+  club: { name: "Clubhouse", unlock: { kind: "free" } },
+  locker: { name: "Locker Room", unlock: { kind: "free" } },
+  tree: { name: "Treehouse", unlock: { kind: "free" } },
+  dojo: { name: "Dojo", unlock: { kind: "level", level: 8 } },
+  beach: { name: "Beach Hut", unlock: { kind: "level", level: 15 } },
+  cabin: { name: "Snow Cabin", unlock: { kind: "coins", price: 1500 } },
+  roof: { name: "Rooftop", unlock: { kind: "coins", price: 2500 } },
+  space: { name: "Space Deck", unlock: { kind: "coins", price: 3500 } },
+};
+
+/** Your dens as the server tells them: the one you chose and those you bought. */
+export interface DenState {
+  den: DenId;
+  owned: DenId[];
+}
+
+/** A server answer read safely: unknown ids are dropped, a missing den is the default. */
+export function denStateOf(v: unknown): DenState {
+  const o = (v ?? {}) as { den?: unknown; owned?: unknown };
+  return {
+    den: isDenId(o.den) ? o.den : DEFAULT_DEN,
+    owned: Array.isArray(o.owned) ? o.owned.filter(isDenId) : [],
+  };
+}
+
+/** Whether you may stand in a den: free, your level reaches it, or you bought it. */
+export function denOpen(id: DenId, level: number, owned: readonly DenId[]) {
+  const unlock = DENS[id].unlock;
+  if (unlock.kind === "free") return true;
+  if (unlock.kind === "level") return level >= unlock.level;
+  return owned.includes(id);
+}

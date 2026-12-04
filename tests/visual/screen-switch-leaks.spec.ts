@@ -101,7 +101,15 @@ function track() {
       // A fighter look's Plaza sprite, baked once the first time that look
       // is seen (plaza-sprite.ts), counted to wait for the baking to end.
       if (at.includes("plaza-sprite")) w.__sprites = (w.__sprites ?? 0) + 1;
-      if (!at.includes("fighter-prepaint")) {
+      // A Plaza fighter's emote rig (plaza-rig.ts) is the same kind of
+      // cache: painted part by part in quiet moments the first time that
+      // look plays an emote on a visit, kept (at most 24), freed when the
+      // Plaza closes. So a townsperson waving hello as you come back paints
+      // one, whenever their walk brings them near: on CI 14 to 28 canvases
+      // in the 2.5 s window, locally 5 to 48, on main as on this branch
+      // (4 Dec 2026). Not frame-after-frame pictures; they still count as
+      // held, so the rounds below still catch a pile.
+      if (!at.includes("fighter-prepaint") && !at.includes("plaza-rig")) {
         made++;
         from.push(at.replace(/\s+/g, " ").trim());
       }
