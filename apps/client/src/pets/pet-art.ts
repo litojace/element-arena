@@ -104,20 +104,47 @@ interface Paint {
 }
 const url = (p: Paint, name: string) => `url(#${p.id(name)})`;
 
-function face(p: Paint, x: number, y: number, gap: number, size = 1) {
+/** The eyes (their own layer: they blink, pet-rig.ts). */
+function eyes(p: Paint, x: number, y: number, gap: number, size = 1) {
   const { c } = p;
   const eye = (ex: number) =>
     `<ellipse cx="${ex}" cy="${y}" rx="${3.9 * size}" ry="${4.7 * size}" fill="${c.eye}"/>` +
     `<circle cx="${ex + 1.3 * size}" cy="${y - 1.7 * size}" r="${1.5 * size}" fill="#fff"/>` +
     `<circle cx="${ex - 1.1 * size}" cy="${y + 1.8 * size}" r="${0.7 * size}" fill="#fff" opacity=".8"/>`;
+  return `<g class="pet-eyes">${eye(x - gap)}${eye(x + gap)}</g>`;
+}
+function cheeks(p: Paint, x: number, y: number, gap: number, size = 1) {
+  const { c } = p;
   return (
-    `<g class="pet-eyes">${eye(x - gap)}${eye(x + gap)}</g>` +
     `<ellipse cx="${x - gap - 5.5 * size}" cy="${y + 6 * size}" rx="${3.6 * size}" ry="${2.2 * size}" fill="${c.cheek}" opacity=".7"/>` +
     `<ellipse cx="${x + gap + 5.5 * size}" cy="${y + 6 * size}" rx="${3.6 * size}" ry="${2.2 * size}" fill="${c.cheek}" opacity=".7"/>`
   );
 }
 
-function sproutling(p: Paint, acc: string) {
+/**
+ * A pet's parts, back to front: each its own layer, so the Plaza can move
+ * them like a fighter's (pets/pet-rig.ts). Put together they are the pet.
+ */
+export type PetLayerName =
+  | "accBack"
+  | "quills"
+  | "tail"
+  | "legBL"
+  | "legBR"
+  | "footL"
+  | "footR"
+  | "armL"
+  | "armR"
+  | "body"
+  | "earL"
+  | "earR"
+  | "head"
+  | "eyes"
+  | "top"
+  | "accFront";
+type Layers = [PetLayerName, string][];
+
+function sproutling(p: Paint, acc: string): Layers {
   const { c, line } = p;
   const leaf = (dir: 1 | -1) => {
     const tip = 50 + dir * 17;
@@ -136,21 +163,23 @@ function sproutling(p: Paint, acc: string) {
     `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
     `<ellipse cx="50" cy="69" rx="15" ry="12" fill="${c.belly}" opacity=".9"/>` +
     `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 41 44)"/>`;
-  const arms =
-    `<ellipse cx="25.5" cy="66" rx="4.5" ry="6.5" fill="${c.body2 ?? c.body}" stroke="${line}" stroke-width="1.6" transform="rotate(25 25.5 66)"/>` +
-    `<ellipse cx="74.5" cy="66" rx="4.5" ry="6.5" fill="${c.body2 ?? c.body}" stroke="${line}" stroke-width="1.6" transform="rotate(-25 74.5 66)"/>`;
-  const feet =
-    `<ellipse cx="42" cy="85" rx="5.5" ry="3.6" fill="${dark(c.body, 0.12)}" stroke="${line}" stroke-width="1.5"/>` +
-    `<ellipse cx="58" cy="85" rx="5.5" ry="3.6" fill="${dark(c.body, 0.12)}" stroke="${line}" stroke-width="1.5"/>`;
+  const arm = (x: number, r: number) =>
+    `<ellipse cx="${x}" cy="66" rx="4.5" ry="6.5" fill="${c.body2 ?? c.body}" stroke="${line}" stroke-width="1.6" transform="rotate(${r} ${x} 66)"/>`;
+  const foot = (x: number) =>
+    `<ellipse cx="${x}" cy="85" rx="5.5" ry="3.6" fill="${dark(c.body, 0.12)}" stroke="${line}" stroke-width="1.5"/>`;
   const mouth = `<path d="M46.5 64.5 Q 50 67.8 53.5 64.5" fill="none" stroke="${c.eye}" stroke-width="1.6" stroke-linecap="round"/>`;
-  return {
-    behind: feet + arms,
-    body: body + face(p, 50, 56, 8.5) + mouth,
-    top: sprout,
-  };
+  return [
+    ["footL", foot(42)],
+    ["footR", foot(58)],
+    ["armL", arm(25.5, 25)],
+    ["armR", arm(74.5, -25)],
+    ["body", body + cheeks(p, 50, 56, 8.5) + mouth],
+    ["eyes", eyes(p, 50, 56, 8.5)],
+    ["top", sprout],
+  ] as Layers;
 }
 
-function quillpup(p: Paint) {
+function quillpup(p: Paint): Layers {
   const { c, line } = p;
   // Quills: a ring of spikes behind the head.
   const spikes: string[] = [];
@@ -173,26 +202,34 @@ function quillpup(p: Paint) {
   const tail = `<path d="M63 80 C 74 80 78 72 76 62 L 79 60 L 76 58 L 78 54 L 73 55 C 74 66 70 73 62 75 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
   const body =
     `<ellipse cx="50" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="50" cy="80" rx="9" ry="8" fill="${c.belly}"/>` +
-    `<ellipse cx="42" cy="89" rx="6" ry="3.8" fill="${light(c.body, 0.1)}" stroke="${line}" stroke-width="1.5"/>` +
-    `<ellipse cx="58" cy="89" rx="6" ry="3.8" fill="${light(c.body, 0.1)}" stroke="${line}" stroke-width="1.5"/>`;
+    `<ellipse cx="50" cy="80" rx="9" ry="8" fill="${c.belly}"/>`;
+  const foot = (x: number) =>
+    `<ellipse cx="${x}" cy="89" rx="6" ry="3.8" fill="${light(c.body, 0.1)}" stroke="${line}" stroke-width="1.5"/>`;
   const ear = (dir: 1 | -1) =>
     `<path d="M${50 + dir * 9} 36 L ${50 + dir * 21} 25 L ${50 + dir * 21} 43 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
     `<path d="M${50 + dir * 12} 36 L ${50 + dir * 19} 29 L ${50 + dir * 19} 40 Z" fill="${c.cheek}" opacity=".75"/>`;
   const head =
-    ear(-1) +
-    ear(1) +
     `<ellipse cx="50" cy="52" rx="22" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
     `<ellipse cx="42" cy="41" rx="7" ry="4" fill="#fff" opacity=".3" transform="rotate(-20 42 41)"/>` +
     `<ellipse cx="50" cy="60" rx="10.5" ry="7.5" fill="${c.belly}"/>` +
     `<ellipse cx="50" cy="56.5" rx="3.4" ry="2.5" fill="#2a1d18"/>` +
     `<circle cx="51" cy="55.8" r=".9" fill="#fff" opacity=".8"/>` +
     `<path d="M50 59 L50 61.5 M46.5 61 Q 50 64.5 53.5 61" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
-    face(p, 50, 49, 9, 0.92);
-  return { behind: quills + tail, body: body + head, top: "" };
+    cheeks(p, 50, 49, 9, 0.92);
+  return [
+    ["quills", quills],
+    ["tail", tail],
+    ["body", body],
+    ["footL", foot(42)],
+    ["footR", foot(58)],
+    ["earL", ear(-1)],
+    ["earR", ear(1)],
+    ["head", head],
+    ["eyes", eyes(p, 50, 49, 9, 0.92)],
+  ] as Layers;
 }
 
-function shellkin(p: Paint) {
+function shellkin(p: Paint): Layers {
   const { c, line } = p;
   const plate = (x: number, y: number, r: number) => {
     const pts = Array.from({ length: 6 }, (_, i) => {
@@ -201,11 +238,8 @@ function shellkin(p: Paint) {
     }).join(" ");
     return `<polygon points="${pts}" fill="${light(c.accent, 0.22)}" stroke="${dark(c.accent, 0.35)}" stroke-width="1.2" opacity=".95"/>`;
   };
-  const legs =
-    `<ellipse cx="27" cy="83" rx="7.5" ry="5.5" fill="${c.body}" stroke="${line}" stroke-width="1.6"/>` +
-    `<ellipse cx="73" cy="83" rx="7.5" ry="5.5" fill="${c.body}" stroke="${line}" stroke-width="1.6"/>` +
-    `<ellipse cx="39" cy="88" rx="6.5" ry="4.5" fill="${c.body}" stroke="${line}" stroke-width="1.6"/>` +
-    `<ellipse cx="61" cy="88" rx="6.5" ry="4.5" fill="${c.body}" stroke="${line}" stroke-width="1.6"/>`;
+  const leg = (x: number, y: number, rx: number, ry: number) =>
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c.body}" stroke="${line}" stroke-width="1.6"/>`;
   const shell =
     `<path d="M16 76 C 14 46 34 38 50 38 C 66 38 86 46 84 76 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
     `<g class="pet-plates">${plate(50, 50, 8.5)}${plate(34, 60, 7.5)}${plate(66, 60, 7.5)}${plate(26, 71, 5)}${plate(74, 71, 5)}</g>` +
@@ -215,8 +249,16 @@ function shellkin(p: Paint) {
     `<ellipse cx="50" cy="69" rx="14" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
     `<ellipse cx="45" cy="62" rx="5" ry="3" fill="#fff" opacity=".3" transform="rotate(-20 45 62)"/>` +
     `<path d="M46.5 74 Q 50 76.8 53.5 74" fill="none" stroke="${c.eye}" stroke-width="1.5" stroke-linecap="round"/>` +
-    face(p, 50, 67, 5.6, 0.82);
-  return { behind: legs, body: shell + head, top: "" };
+    cheeks(p, 50, 67, 5.6, 0.82);
+  return [
+    ["legBL", leg(27, 83, 7.5, 5.5)],
+    ["legBR", leg(73, 83, 7.5, 5.5)],
+    ["footL", leg(39, 88, 6.5, 4.5)],
+    ["footR", leg(61, 88, 6.5, 4.5)],
+    ["body", shell],
+    ["head", head],
+    ["eyes", eyes(p, 50, 67, 5.6, 0.82)],
+  ] as Layers;
 }
 
 /* ------------------------------------------------------------ accessories */
@@ -620,9 +662,14 @@ export interface PetSvgOptions {
   label?: string;
 }
 
-export function petSvg(skin: PetSkin, o: PetSvgOptions) {
+/**
+ * A skin's parts, back to front, and the gradients they paint with (ids
+ * made unique by `scope`). `petSvg` puts them together; the Plaza paints
+ * each on its own to move it (pets/pet-rig.ts).
+ */
+export function petLayers(skin: PetSkin, scope: string) {
   const c = skin.colors;
-  const id = (name: string) => `pet-${o.scope}-${name}`;
+  const id = (name: string) => `pet-${scope}-${name}`;
   const line = dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
   const p: Paint = { id, c, line, skin };
   const shape = SHAPES[skin.species];
@@ -640,7 +687,6 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
     svg && grow
       ? `<g transform="translate(${grow.x} ${grow.y}) scale(1.25) translate(${-grow.x} ${-grow.y})">${svg}</g>`
       : svg;
-  const acc = { back: scaled(drawn.back), front: scaled(drawn.front) };
   const hatted =
     skin.species === "sproutling" &&
     !!skin.accessory &&
@@ -657,6 +703,15 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
       : skin.species === "quillpup"
         ? quillpup(p)
         : shellkin(p);
+  const back = scaled(drawn.back),
+    front = scaled(drawn.front);
+  // Behind everything and in front of everything: what it wears. (The
+  // sprout comes before a hat: a hat covers its stem, its leaves show.)
+  const layers: Layers = [
+    ...(back ? ([["accBack", back]] as Layers) : []),
+    ...parts,
+    ...(front ? ([["accFront", front]] as Layers) : []),
+  ];
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
@@ -667,6 +722,13 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
 <radialGradient id="${id("pearl")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${mix(c.trim, "#d8cfe8", 0.5)}"/></radialGradient>
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
+  return { defs, layers };
+}
+
+export function petSvg(skin: PetSkin, o: PetSvgOptions) {
+  const c = skin.colors;
+  const id = (name: string) => `pet-${o.scope}-${name}`;
+  const { defs, layers } = petLayers(skin, o.scope);
   const shadow = o.shadow
     ? `<ellipse class="pet-shadow" cx="50" cy="${skin.species === "shellkin" ? 92 : 93}" rx="${skin.species === "shellkin" ? 34 : 24}" ry="4.5" fill="#0a0c1c" opacity=".28"/>`
     : "";
@@ -699,12 +761,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
     shadow +
     glow +
     `<g class="pet-figure">` +
-    (acc.back ?? "") +
-    parts.behind +
-    parts.body +
-    // The sprout first: a hat covers its stem and its leaves show above.
-    parts.top +
-    (acc.front ?? "") +
+    layers.map(([, svg]) => svg).join("") +
     `</g>` +
     fx +
     `</svg>`

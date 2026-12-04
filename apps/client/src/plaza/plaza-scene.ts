@@ -146,7 +146,14 @@ import { FrameCap } from "../frame-cap";
 import { PreviewPerf } from "../preview-perf";
 import { sceneLines, setPerfSource } from "../perf-hud";
 import { depthSort, slices, spot } from "./plaza-depth";
-import { petFor } from "./plaza-pets";
+import {
+  PET_MEET,
+  PET_RIG_MAX,
+  PET_TAG_SECONDS,
+  petFor,
+  petTrickFor,
+  petTrickForPair,
+} from "./plaza-pets";
 import { petBadge, petLine } from "../pets/pet-badge";
 import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
@@ -2188,11 +2195,27 @@ export function openPlaza(options) {
     screen.focus({ preventScroll: true });
     // Tap someone to see who they are (and befriend or invite them); a
     // townsperson's card only has the pair emotes (they say yes).
-    const w = toWorld(e.clientX, e.clientY),
-      who = [...others.values()].find(
-        (b) =>
-          Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
+    const w = toWorld(e.clientX, e.clientY);
+    // Tap a pet: it does a trick for you and shows its name (only on your
+    // screen; plaza-pets.ts).
+    const pet = BODIES()
+      .map((b) => b.pet)
+      .find(
+        (p) =>
+          p?.ready &&
+          Math.abs(p.x - w.x) < 24 &&
+          w.y > p.y - p.lift - 48 &&
+          w.y < p.y + 10,
       );
+    if (pet) {
+      pet.play(TAP_TRICKS[tapTrick++ % TAP_TRICKS.length]);
+      pet.tagT = PET_TAG_SECONDS;
+      burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
+      return;
+    }
+    const who = [...others.values()].find(
+      (b) => Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
+    );
     if (who) {
       // A finger's tap opens the card under it, and the browser's click
       // for that tap comes after: it pressed whatever button of the card
@@ -2210,6 +2233,31 @@ export function openPlaza(options) {
     // A click walks you there, round whatever is in the way (plaza-path.ts).
     if (e.pointerType === "mouse") walkTo(w, true);
   });
+  /**
+   * The bodies with a pet to draw, each marked whether its pet moves part
+   * by part: the nearest PET_RIG_MAX to you (yours first); the rest of a
+   * crowd are one picture each.
+   */
+  function petsNear() {
+    const list = BODIES().filter((b) => b.pet?.ready);
+    const near =
+      list.length > PET_RIG_MAX
+        ? new Set(
+            [...list]
+              .sort(
+                (a, b) =>
+                  (a === P ? -1 : Math.hypot(a.x - P.x, a.y - P.y)) -
+                  (b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y)),
+              )
+              .slice(0, PET_RIG_MAX),
+          )
+        : null;
+    for (const b of list) b.petRig = !near || near.has(b);
+    return list;
+  }
+  /** What a tapped pet does, in turn. */
+  const TAP_TRICKS = ["hop", "spin", "cheer", "giggle"];
+  let tapTrick = 0;
   /** The rest of the way after `target`, and where it ends. */
   const MOVE_KEYS = [
     "w",
@@ -2509,6 +2557,9 @@ export function openPlaza(options) {
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
     // painted the first time this look emotes.
     if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, b.colour);
+    // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
+    // heart, a giggle, a dance as long as theirs, a cheer for the rest.
+    b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
     if (e === "💃") {
       // (As long as the bubble: the dance on the rig ends with it.)
       b.dance = PLAZA.emoteSeconds;
@@ -2527,6 +2578,10 @@ export function openPlaza(options) {
     b.emote = pair.icon;
     b.emoteT = PLAZA_PAIR.playSeconds;
     b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
+    b.pet?.play(
+      petTrickForPair(pair.id),
+      pair.id === "dance" ? PLAZA_PAIR.playSeconds : undefined,
+    );
     burst(b.x + b.face * 22, b.y, 70, pair.icon, low ? 2 : 4, null, 0.5);
   }
   function askPair(to, kind) {
@@ -2671,6 +2726,8 @@ export function openPlaza(options) {
     changed: () => renderFishHud(),
     isNew: (f) => progress?.fishBook?.[f.id] === undefined,
     caught: (f, first) => {
+      // Your pet cheers your catch.
+      P.pet?.play("cheer");
       // Low graphics: the name only, no splash of particles.
       if (!low)
         burst(
@@ -3083,9 +3140,11 @@ export function openPlaza(options) {
         (n) => !n.bot && Math.abs(n.x - P.x) < 300 && Math.abs(n.y - P.y) < 200,
       )
       .map((n) => n.name);
+    // Your pet is in the picture too: its name with yours.
+    const you = P.pet ? `${P.name} & ${P.pet.label}` : P.name;
     const caption = people.length
-      ? `${P.name} with ${people.slice(0, 3).join(", ")}${people.length > 3 ? ` +${people.length - 3}` : ""}`
-      : `${P.name} at the Photo Spot`;
+      ? `${you} with ${people.slice(0, 3).join(", ")}${people.length > 3 ? ` +${people.length - 3}` : ""}`
+      : `${you} at the Photo Spot`;
     const place = `Elemental Plaza · ${clockText()}`;
     const at = Date.now();
     const url = o.toDataURL("image/jpeg", 0.9);
@@ -6173,14 +6232,19 @@ export function openPlaza(options) {
         }),
       ),
       // Pets stand on the ground beside their people, sorted with them.
-      ...BODIES()
-        .filter((b) => b.pet?.ready)
-        .map((b) =>
-          spot(b.pet.x, b.pet.y, 8, 50, () => b.pet.draw(g, time, reduced), {
+      ...petsNear().map((b) =>
+        spot(
+          b.pet.x,
+          b.pet.y,
+          8,
+          50,
+          () => b.pet.draw(g, time, reduced, low || !b.petRig),
+          {
             sw: 24,
             name: b === P ? "my-pet" : "their-pet",
-          }),
+          },
         ),
+      ),
     ];
     // Only what can reach the view (things reach up to ~340 px).
     const shown = items.filter(
@@ -6610,6 +6674,28 @@ export function openPlaza(options) {
         // Their pet trots after them (plaza-pets.ts).
         if (b.pet) b.pet.step(b, dt, T, reduced);
       }
+      // Your pet says hello to a pet it meets: both turn to each other
+      // with a heart (once in a while each).
+      const mine = P.pet;
+      if (mine?.ready && !mine.busy && mine.greetCd <= 0)
+        for (const b of others.values()) {
+          const o = b.pet;
+          if (!o?.ready || o.busy || o.greetCd > 0) continue;
+          if (Math.hypot(o.x - mine.x, o.y - mine.y) > PET_MEET.reach) continue;
+          mine.play("love", undefined, o.x);
+          o.play("love", undefined, mine.x);
+          mine.greetCd = o.greetCd = PET_MEET.every;
+          burst(
+            (mine.x + o.x) / 2,
+            (mine.y + o.y) / 2,
+            54,
+            "❤",
+            low ? 1 : 3,
+            "#ff6b9a",
+            0.4,
+          );
+          break;
+        }
       if (net.ball) {
         // Your kicks move it at once; the server's ball keeps it honest.
         const ox2 = ball.x,

@@ -13,11 +13,28 @@
  * person does: never in the pond or a wall.
  */
 import {
+  PETS,
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
+import { TIER_COLORS } from "../../../../packages/shared/src/cosmetic-tier";
 import { plazaCollide } from "../../../../packages/shared/src/plaza";
-import { PET_TEXTURE, paintPet } from "../pets/pet-paint";
+import {
+  PET_TEXTURE,
+  paintPet,
+  paintPetParts,
+  type PetPart,
+} from "../pets/pet-paint";
+import {
+  PET_TRICK_SECONDS,
+  PetAnimator,
+  partsInOrder,
+  trickPose,
+  type Mat,
+  type PetBone,
+  type PetTrick,
+} from "../pets/pet-rig";
+export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 
 /**
@@ -28,6 +45,14 @@ export const PLAZA_PET_PX = Math.round(PLAZA_SPRITE_PX * 0.62);
 /** How far behind its person it stands, and a step nearer the viewer. */
 export const PLAZA_PET_BEHIND = 40;
 const PLAZA_PET_NEAR = 6;
+/**
+ * At most this many pets move part by part (the nearest you, yours
+ * first); the rest of a crowd are one picture each. Forty pets in parts
+ * took some 6.5 ms a frame in Chromium drawing without a graphics card,
+ * against 1.8 ms as forty pictures (measured 4 Dec): a dozen in parts
+ * add about 1.4 ms to that. Low graphics draws every pet as a picture.
+ */
+export const PET_RIG_MAX = 12;
 /** Further than this (a teleport, joining): it is just there. */
 const SNAP = 320;
 
@@ -38,6 +63,27 @@ export interface PetOwner {
   /** Which way they face: 1 right, -1 left. */
   face: number;
 }
+/** What a pet does when its person emotes (PLAZA_EMOTES). */
+export function petTrickFor(emote: string): PetTrick {
+  if (emote === "👋") return "hop";
+  if (emote === "❤️") return "love";
+  if (emote === "😂") return "giggle";
+  if (emote === "💃") return "dance";
+  return "cheer";
+}
+/** ...and for a pair emote with someone (PLAZA_PAIR_EMOTES). */
+export function petTrickForPair(kind: string): PetTrick {
+  if (kind === "hug") return "love";
+  if (kind === "dance") return "dance";
+  return "hop";
+}
+/** Seconds a name tag shows after a tap. */
+export const PET_TAG_SECONDS = 2.4;
+/** Two pets this close (Plaza px) say hello, once in this long (s). */
+export const PET_MEET = { reach: 56, every: 25 } as const;
+
+let petCount = 0;
+
 /** The look a profile asks for (PlazaProfile.pet). */
 export type PetWish = { species: string; skin: string } | null | undefined;
 
@@ -49,17 +95,53 @@ export class PlazaPet {
   flip = false;
   lift = 0;
   moving = false;
+  /** What it shows its name as: its skin's, or the pet's for Classic. */
+  readonly label: string;
+  trick: PetTrick | null = null;
+  trickT = 0;
+  trickLen = 0;
+  /** Where it looks during a trick (a friend it greets), or none. */
+  lookX: number | null = null;
+  /** Seconds its name tag still shows (a tap). */
+  tagT = 0;
+  /** Seconds until it may greet another pet again. */
+  greetCd = 0;
   private art?: HTMLCanvasElement;
+  /** Its parts, to move like a fighter (pets/pet-rig.ts); once asked for. */
+  private parts?: PetPart[];
+  private partsAsked = false;
+  /** Its walk, breath, blinks and tricks, part by part. */
+  readonly anim: PetAnimator;
+  private mats: Partial<Record<PetBone, Mat>> = {};
+  private order: PetPart[] = [];
+  private speed = 0;
   private side = -1;
+  private pose = { lift: 0, tilt: 0, sx: 1, sy: 1 };
   constructor(skin: PetSkin) {
     this.skin = skin;
+    this.label = skin.name || PETS[skin.species].name;
+    this.anim = new PetAnimator(skin, ++petCount);
     void paintPet(skin).then((c) => {
       this.art = c;
     });
   }
+  /** Its parts are painted: it moves part by part (not with Reduce motion or at Low). */
+  get rigged() {
+    return !!this.parts;
+  }
   /** Painted and placed: something to draw. */
   get ready() {
     return !!this.art && Number.isFinite(this.x);
+  }
+  /** Do `trick` now, for `seconds` (its usual length otherwise). */
+  play(trick: PetTrick, seconds = PET_TRICK_SECONDS[trick], lookX?: number) {
+    this.trick = trick;
+    this.trickT = this.trickLen = Math.max(0.1, seconds);
+    this.lookX = lookX ?? null;
+  }
+  /** Busy with a trick (it doesn't start another greeting meanwhile). */
+  get busy() {
+    return this.trickT > 0;
   }
   /** Follow its person one frame (`dt` seconds, `time` seconds). */
   step(o: PetOwner, dt: number, time: number, reduced: boolean) {
@@ -84,15 +166,70 @@ export class PlazaPet {
     // How it really moved (a wall it is pressed against holds it still).
     const dx = this.x - x0,
       dy = this.y - y0;
-    this.moving = Math.hypot(dx, dy) / Math.max(1e-3, dt) > 20;
+    const v = Math.hypot(dx, dy) / Math.max(1e-3, dt);
+    this.moving = v > 20;
+    // Its pace in its own lengths a second, smoothed (feet step to it).
+    this.speed +=
+      ((this.moving ? v : 0) / PLAZA_PET_PX - this.speed) *
+      Math.min(1, dt * 12);
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
     else if (!this.moving) this.flip = o.face > 0;
-    this.lift = reduced ? 0 : petLift(this.skin, this.moving, time);
+    this.tagT = Math.max(0, this.tagT - dt);
+    this.greetCd = Math.max(0, this.greetCd - dt);
+    if (this.trickT > 0) {
+      this.trickT = Math.max(0, this.trickT - dt);
+      if (this.lookX !== null && Math.abs(this.lookX - this.x) > 2)
+        this.flip = this.lookX > this.x;
+      if (this.trickT === 0) {
+        this.trick = null;
+        this.lookX = null;
+      }
+    }
+    // A trick shows as a pose; with Reduce motion the pet stays put (its
+    // hearts and name tag still show).
+    const trick = this.trick;
+    this.pose =
+      trick && !reduced
+        ? trickPose(trick, 1 - this.trickT / this.trickLen, time)
+        : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+    this.lift = reduced
+      ? 0
+      : trick
+        ? this.pose.lift + (this.skin.motion === "float" ? 7 : 0)
+        : petLift(this.skin, this.moving, time, !!this.parts);
+    if (!reduced && this.parts)
+      this.anim.step({
+        dt,
+        t: time,
+        speed: this.speed,
+        flip: this.flip,
+        airborne: this.skin.motion === "float" || this.pose.lift > 4,
+        trick,
+        trickP: trick ? 1 - this.trickT / this.trickLen : 0,
+        look: this.lookX !== null ? 1 : this.tagT > 0 ? 0 : null,
+      });
   }
-  /** Its shadow and picture, standing at (x, y). */
-  draw(g: CanvasRenderingContext2D, time: number, reduced: boolean) {
+  /**
+   * Its shadow and picture, standing at (x, y): moving part by part, or as
+   * one still picture with Reduce motion and at Low graphics (`flat`).
+   */
+  draw(
+    g: CanvasRenderingContext2D,
+    time: number,
+    reduced: boolean,
+    flat = false,
+  ) {
     const art = this.art;
     if (!art || !Number.isFinite(this.x)) return;
+    if (!reduced && !flat && !this.partsAsked) {
+      this.partsAsked = true;
+      void paintPetParts(this.skin).then((p) => {
+        if (!p) return;
+        this.parts = p;
+        this.anim.reset(this.flip);
+      });
+    }
+    const rig = !reduced && !flat ? this.parts : undefined;
     const s = PLAZA_PET_PX,
       lift = this.lift,
       shade = Math.max(0.4, 1 - lift / 30),
@@ -102,33 +239,110 @@ export class PlazaPet {
     g.ellipse(this.x, this.y, w, w * 0.36, 0, 0, 7);
     g.fill();
     const t = reduced ? 0 : time;
-    let tilt = 0,
-      sx = 1,
-      sy = 1;
-    if (!reduced) {
+    let tilt = this.pose.tilt,
+      sx = this.pose.sx,
+      sy = this.pose.sy;
+    if (!reduced && !this.trick) {
       if (this.skin.motion === "sway") tilt = Math.sin(t * 2.2) * 0.09;
       if (this.skin.motion === "wiggle") {
         sx = 1 + Math.sin(t * 5) * 0.04;
         sy = 1 - Math.sin(t * 5) * 0.04;
       }
-      if (this.moving && this.skin.motion !== "float")
+      // (Moving part by part, it leans into its walk itself.)
+      if (this.moving && this.skin.motion !== "float" && !rig)
         tilt += (this.flip ? 1 : -1) * 0.06;
     }
     g.save();
     g.translate(this.x, this.y - lift);
     if (tilt) g.rotate(tilt);
-    g.scale((this.flip ? -1 : 1) * sx, sy);
-    // The art's feet are at 92% of its box (pet-art.ts).
-    g.drawImage(art, 0, 0, PET_TEXTURE, PET_TEXTURE, -s / 2, -s * 0.92, s, s);
+    if (rig) {
+      // Its parts, each on its joint (art units: 100 to its box, the
+      // ground at y = 92), turning through a turn rather than flipping.
+      const k = s / 100;
+      g.scale(this.anim.face * sx * k, sy * k);
+      g.translate(-50, -92);
+      const m = this.anim.matrices(this.mats);
+      for (const p of partsInOrder(rig, this.anim, this.order)) {
+        const t = m[p.layer];
+        if (t) {
+          g.save();
+          g.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
+          g.drawImage(p.image, p.x, p.y, p.w, p.h);
+          g.restore();
+        } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
+      }
+    } else {
+      g.scale((this.flip ? -1 : 1) * sx, sy);
+      // The art's feet are at 92% of its box (pet-art.ts).
+      g.drawImage(art, 0, 0, PET_TEXTURE, PET_TEXTURE, -s / 2, -s * 0.92, s, s);
+    }
+    g.restore();
+    if (this.tagT > 0) this.drawTag(g, lift);
+  }
+  /**
+   * Its name over it, for a moment after a tap: a dark pill with the
+   * skin's name in its rarity's colour (as on the cards), a rarity diamond
+   * before it.
+   */
+  private drawTag(g: CanvasRenderingContext2D, lift: number) {
+    const a = Math.min(1, this.tagT / 0.3),
+      colour = petRarityColour(this.skin.rarity),
+      y = this.y - lift - PLAZA_PET_PX * 0.92 - 10;
+    g.save();
+    g.globalAlpha = a;
+    g.font = "800 15px 'Barlow Condensed', sans-serif";
+    const text = this.label.toUpperCase(),
+      tw = g.measureText(text).width,
+      d = 4,
+      w = tw + 14 + d * 2 + 6,
+      h = 20,
+      x0 = this.x - w / 2;
+    g.fillStyle = "rgba(11,16,32,0.88)";
+    g.beginPath();
+    g.roundRect(x0, y - h, w, h, h / 2);
+    g.fill();
+    g.strokeStyle = colour;
+    g.lineWidth = 1.5;
+    g.stroke();
+    // The rarity diamond.
+    const cx = x0 + 9 + d,
+      cy = y - h / 2;
+    g.fillStyle = colour;
+    g.beginPath();
+    g.moveTo(cx, cy - d);
+    g.lineTo(cx + d, cy);
+    g.lineTo(cx, cy + d);
+    g.lineTo(cx - d, cy);
+    g.closePath();
+    g.fill();
+    g.textAlign = "left";
+    g.textBaseline = "middle";
+    g.fillText(text, cx + d + 5, cy + 1);
     g.restore();
   }
 }
 
-/** How high it is off the ground this frame (px), by its skin's motion. */
-export function petLift(skin: PetSkin, moving: boolean, t: number) {
+/** A rarity's colour, as the Shop and the cards show it. */
+export function petRarityColour(rarity: string) {
+  return rarity === "mythical"
+    ? TIER_COLORS.mythic
+    : (TIER_COLORS[rarity as keyof typeof TIER_COLORS] ?? TIER_COLORS.common);
+}
+
+/**
+ * How high it is off the ground this frame (px), by its skin's motion.
+ * Moving part by part (`stepping`), it walks on its feet instead of
+ * bouncing along.
+ */
+export function petLift(
+  skin: PetSkin,
+  moving: boolean,
+  t: number,
+  stepping = false,
+) {
   const m = skin.motion;
   if (m === "float") return 7 + Math.sin(t * 2.4) * 2.5;
-  if (moving) return Math.abs(Math.sin(t * 11)) * 4;
+  if (moving) return stepping ? 0 : Math.abs(Math.sin(t * 11)) * 4;
   if (m === "hop") return Math.max(0, Math.sin(t * 3.2)) ** 3 * 5;
   return (Math.sin(t * 3) + 1) * 0.8;
 }

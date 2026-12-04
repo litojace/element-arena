@@ -16,7 +16,8 @@ Code:
 - The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts` and `themes/poster/pets.css`.
 - In the Plaza: `apps/client/src/plaza/plaza-pets.ts` (drawn by `plaza-scene.ts`); the server reads the pet into the Plaza profile (`apps/server/src/plaza-appearance.ts`).
 - On the Plaza's card: `apps/client/src/pets/pet-badge.ts` (drawn by `plaza-scene.ts`).
-- The art painted once per skin for the battle and the Plaza: `apps/client/src/pets/pet-paint.ts`.
+- The art painted once per skin for the battle and the Plaza: `apps/client/src/pets/pet-paint.ts` (whole, and part by part: `paintPetParts`).
+- Moving part by part, like a fighter: `apps/client/src/pets/pet-rig.ts` (the art's parts: `petLayers` in `pet-art.ts`).
 
 ## What the owner asked, and what changed
 
@@ -154,11 +155,13 @@ others open when they tap you (owner, 4 Dec 2026).
   - one picture per skin, painted once and shared with the battle
     (`pet-paint.ts`), plus a shadow;
   - depth-sorted with everyone else;
-  - its skin's motion (a bob, a hop, a float, a sway or a wiggle) and a trot
-    while it walks;
+  - part by part, like a fighter (below), on top of its skin's motion (a
+    bob, a hop, a float, a sway or a wiggle);
   - 52 Plaza px, about three fifths of a fighter, as in a match;
-  - no particles or glows, so a full Plaza of 40 costs 40 pictures;
-  - with Reduce motion it stands still, and still follows.
+  - no particles or glows;
+  - with Reduce motion it is one still picture, and still follows. At
+    Low graphics, and beyond the dozen pets nearest you, it is one
+    picture with its skin's motion.
 - **Townsfolk walk pets** to show them off: the Stroller a Sakura Bud
   Sproutling, the Sightseer a Bandit Quillpup, and the Café Regular a
   Captain Shellkin. Only Common and Rare skins
@@ -177,6 +180,77 @@ others open when they tap you (owner, 4 Dec 2026).
   - the Plaza's card, a townsperson's and a player's, with sizes, words
     never cut, and nothing off the screen or under Dash;
   - that the tap opening a card presses none of its buttons.
+
+## Moving like a fighter
+
+A pet moves part by part, as a champion does (owner, 4 Dec 2026: "đầy đủ
+hành động sinh động uyển chuyển như tướng"). Its art is split into parts
+(`petLayers` in `pet-art.ts`: feet, arms, legs, body, head, ears, tail,
+quills, sprout, eyes, and what it wears behind and in front). Each part is
+painted once per skin (`paintPetParts`: one picture decoded, each part cut
+to what it draws), and turns on its own joint (`pet-rig.ts`).
+
+- **Walking:** its feet step in turn, as fast as it really goes, one
+  stride every 1.7 of its lengths. The body bobs twice a stride and leans
+  into the walk.
+  - A Sproutling swings its arms.
+  - A Quillpup nods a beat after each step.
+  - A Shellkin paddles its legs in diagonal pairs and reaches its head out.
+- **Standing:**
+  - it breathes and blinks, sometimes twice;
+  - its eyes look about, and ahead when it walks;
+  - every 4–10 s it does something of its own: a look round, a stretch
+    (arms up, eyes shut), a wag, or a Shellkin's duck into its shell.
+- **Follow-through:** loose parts hang on springs, so they swing back as
+  the pet sets off and overshoot a little as it stops: a Sproutling's
+  sprout, a Quillpup's ears and tail, a cape. Bee wings flap (fast in the
+  air), a flame mane flickers, a halo bobs.
+- **Turning** is a quick turn (a few frames through narrow), not a jump.
+- **Tricks** move the parts:
+  - a cheer and a hop raise the arms (a hop waves one);
+  - a dance swings them in turn and taps the feet;
+  - a giggle and a heart shut the eyes happily.
+  - A raised arm comes in front of the body (`partsInOrder`); behind it,
+    it would vanish.
+- **At rest the parts are the picture:** `tests/visual/pet-rig.spec.ts`
+  puts every skin's parts together and compares them with its painted
+  picture (under 1% of pixels may differ, at the parts' edges). It also
+  draws a sheet of poses (`VISUAL_SHOTS`) and checks that no joint strays
+  from the pet.
+- **Cost:** the motion is a few numbers per part. Drawing is one image per
+  part, about nine per pet. Forty pets in parts took 6.5 ms a frame in
+  Chromium drawing without a graphics card, against 1.8 ms as one picture
+  each. So the Plaza moves the dozen pets nearest you part by part
+  (`PET_RIG_MAX`), and the rest as pictures. Low graphics and Reduce
+  motion draw pictures only.
+- **In battle** the pet is still one picture with its skin's motion. Part
+  by part there is the next step, in its own pull request, as it touches
+  the battle's frame rate.
+
+### Playing in the Plaza
+
+- **Tap a pet** (yours or anyone's): it does a trick (a hop, a spin, a
+  cheer or a giggle, in turn), and its name shows over it for 2.4 s, with
+  a little sparkle. This is only on your screen. It opens no card.
+- **It joins in its person's emotes:**
+  - a hop for a wave;
+  - hearts for a heart;
+  - a giggle for a laugh;
+  - a dance as long as theirs;
+  - a cheer for the rest.
+  - In a pair emote, a hug is a heart, a dance a dance, and anything
+    else a hop.
+- **Pets meet:** when your pet comes within 56 px of another pet, the two
+  turn to each other with a heart. Each does this at most once every
+  25 s.
+- **A catch:** your pet cheers when you land a fish.
+- **Photos:** the Photo Spot's caption names your pet with you ("Ann &
+  Comet King at the Photo Spot").
+- With Reduce motion, the tricks don't move the pet, but its name and the
+  hearts still show.
+- **Tests:** `tests/visual/plaza-pets.spec.ts` ("your pet plays") taps a
+  pet, starts a dance and brings a friend's pet near, at 667×375, 844×390
+  and 1280×720. `tests/unit/pet-rig.test.ts` covers the motion itself.
 
 ## The Shop's Pets tab
 
