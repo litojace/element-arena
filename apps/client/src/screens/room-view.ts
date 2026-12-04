@@ -18,6 +18,7 @@ import {
 } from "../../../../packages/shared/src/raid";
 import { raidPortraitImage } from "../raid-splash-art";
 import { SPIRE_COLOR, spireTowerArt } from "../spire-art";
+import { spireZoneName } from "../spire-words";
 import {
   SPIRE_ZONES,
   spireZoneStart,
@@ -197,7 +198,7 @@ function openSeat(
 }
 function banner(d: RoomData) {
   if (d.spire)
-    return `<div class="room-banner is-boss is-spire" style="--el:${SPIRE_COLOR}">${spireTowerArt(0, "room-spire")}<span class="room-banner-text"><span class="room-row">${elementTag((SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]).element)}</span><b class="room-banner-name">The Spire</b><small class="ui-note room-banner-line">${esc(t("hub.room.spire.line", { zone: d.spire.zone ?? 1, name: (SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]).name }))}</small></span></div>`;
+    return `<div class="room-banner is-boss is-spire" style="--el:${SPIRE_COLOR}">${spireTowerArt(0, "room-spire")}<span class="room-banner-text"><span class="room-row">${elementTag((SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]).element)}</span><b class="room-banner-name">${t("spire.name")}</b><small class="ui-note room-banner-line">${esc(t("hub.room.spire.line", { zone: d.spire.zone ?? 1, name: spireZoneName(SPIRE_ZONES[d.spire.zone ?? 1] ?? SPIRE_ZONES[1]) }))}</small></span></div>`;
   if (d.mode === "raid" && d.boss) {
     const b = RAID_BOSSES[d.boss];
     return `<div class="room-banner is-boss" style="--el:${b.color}">${raidPortraitImage(d.boss)}<span class="room-banner-text"><span class="room-row">${elementTag(b.element)}<span class="room-stars" aria-label="${t("hub.room.stars", { stars: b.stars })}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span></span><b class="room-banner-name">${esc(b.name)}</b><small class="ui-note room-banner-line">${esc(bossSignature(d.boss))}</small></span></div>`;

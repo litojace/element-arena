@@ -23,6 +23,7 @@ import skills from "../areas/skills/zh-Hans";
 import battle from "../areas/battle/zh-Hans";
 import shop from "../areas/shop/zh-Hans";
 import raid from "../areas/raid/zh-Hans";
+import spire from "../areas/spire/zh-Hans";
 
 const lines: Messages = {
   ...settings,
@@ -44,5 +45,6 @@ const lines: Messages = {
   ...battle,
   ...shop,
   ...raid,
+  ...spire,
 };
 export default lines;

@@ -17,6 +17,8 @@ import {
   spireZoneStart,
   type SpireProgress,
 } from "../../../packages/shared/src/spire";
+import { t } from "./i18n";
+import { spireZoneName } from "./spire-words";
 import {
   SPIRE_CATALOGUE,
   spireEntryBoss,
@@ -76,16 +78,20 @@ export function spireNudge(
   if (highest >= from) return null;
   const key = keyOf(f.spire.season ?? catalogue.season, zone);
   if (f.seen.includes(key)) return null;
-  const name = catalogue.zones[zone]?.name;
+  const z = catalogue.zones[zone];
   return {
     key,
     zone,
     from,
-    title: zone === 1 ? "The Spire is open" : `Zone ${zone} is open`,
+    title:
+      zone === 1 ? t("spire.nudge.open") : t("spire.nudge.zoneOpen", { zone }),
     note:
-      zone === 1
-        ? "Climb from floor 1"
-        : `Climb from floor ${from}${name ? ` · ${name}` : ""}`,
+      zone === 1 || !z
+        ? t("spire.nudge.climbFrom", { floor: from })
+        : t("spire.nudge.climbFromZone", {
+            floor: from,
+            zone: spireZoneName(z),
+          }),
   };
 }
 
@@ -151,7 +157,9 @@ export function spireLobbyCard(
       key: `new:${nudge.key}`,
       title: nudge.title,
       // The news keeps the headline; the next title is the reason to go.
-      note: ladder ? `Floor ${ladder.to} → new title` : nudge.note,
+      note: ladder
+        ? t("spire.nudge.newTitle", { floor: ladder.to })
+        : nudge.note,
       fresh: true,
       ladder,
     };
@@ -161,27 +169,35 @@ export function spireLobbyCard(
     return null;
   const { highest } = spireStanding({ spire: f.spire }, catalogue);
   const { zone, start } = spireZoneChoice({}, { spire: f.spire }, catalogue);
-  const name = catalogue.zones[zone]?.name;
+  const z = catalogue.zones[zone];
   // Every released floor cleared; the summit too (no floor above it at
   // all): every zone conquered, the whole Spire.
   const title =
     highest >= catalogue.builtTop
       ? catalogue.floors[catalogue.builtTop + 1]
-        ? "Every floor cleared"
-        : "The Spire is yours"
+        ? t("spire.nudge.allCleared")
+        : t("spire.nudge.yours")
       : highest > 0
-        ? `Best: floor ${highest}`
-        : "Start your climb";
-  const climb = `Climb from floor ${start}${name ? ` · ${name}` : ""}`;
+        ? t("spire.nudge.best", { floor: highest })
+        : t("spire.nudge.start");
+  const climb = z
+    ? t("spire.nudge.climbFromZone", { floor: start, zone: spireZoneName(z) })
+    : t("spire.nudge.climbFrom", { floor: start });
   // A title within reach is the headline (a reason to tap, where "Best:
   // floor 9" was only a fact), with how far it is and the best floor.
   if (ladder && highest > 0) {
     const left = ladder.to - highest;
-    const note = `${left} floor${left === 1 ? "" : "s"} to go · best ${highest}`;
-    const goal = `Floor ${ladder.to} → title`;
+    const note = t(
+      left === 1 ? "spire.nudge.toGo.one" : "spire.nudge.toGo.other",
+      {
+        n: left,
+        best: highest,
+      },
+    );
+    const goal = t("spire.nudge.title", { floor: ladder.to });
     return { key: `${goal}|${note}`, title: goal, note, fresh: false, ladder };
   }
-  const note = ladder ? `Floor ${ladder.to} → new title` : climb;
+  const note = ladder ? t("spire.nudge.newTitle", { floor: ladder.to }) : climb;
   return { key: `${title}|${note}`, title, note, fresh: false, ladder };
 }
 

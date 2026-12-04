@@ -25,10 +25,10 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Battle HUD words cast in the fight (floating combat words)                      | translated |
 | Plaza (signs, LED wall, Plaza today, map, fishing, album), chat, quick chat     | translated |
 | Raids: Raid Hall, briefing, fight callouts and HUD, rites, results, raid data   | translated |
-| Spire                                                                           | later      |
 | Fighter and skill names and descriptions (packages/shared)                      | translated |
 | Server messages (errors, toasts the server words)                               | translated |
 | Updates, full screen help, invitations, sharing, Credits (`misc`)               | translated |
+| Spire (climb, floors, blessings, briefings, battle HUD line, results)           | translated |
 | The age gate's statements, account deletion messages                            | English    |
 | Privacy policy, terms, store listings                                           | English    |
 

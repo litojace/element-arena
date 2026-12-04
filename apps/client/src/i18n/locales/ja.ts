@@ -23,6 +23,7 @@ import skills from "../areas/skills/ja";
 import battle from "../areas/battle/ja";
 import shop from "../areas/shop/ja";
 import raid from "../areas/raid/ja";
+import spire from "../areas/spire/ja";
 
 const lines: Messages = {
   ...settings,
@@ -44,5 +45,6 @@ const lines: Messages = {
   ...battle,
   ...shop,
   ...raid,
+  ...spire,
 };
 export default lines;
