@@ -2270,7 +2270,7 @@ for (const size of ZONE5_SIZES)
         "Ascendant Storm Twins defeated",
       );
       await expect(results.locator(".spire-conquered")).toContainText(
-        "all 7 zones of the Spire are conquered",
+        "all 7 zones of the Spire conquered",
       );
       await expect(results.locator(".spire-rewards")).toContainText(
         "Stormbreaker of the Spire",
