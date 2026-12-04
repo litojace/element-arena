@@ -6,6 +6,7 @@ import {
 import { fighterTextureData } from "./fighter-art";
 import { mvpOf } from "./match-recap";
 import { SHARE_SITE, shareLink, shownSite } from "./share-link";
+import { locale, t } from "./i18n";
 
 const W = 1200,
   H = 630;
@@ -27,8 +28,28 @@ export const POSTER = {
   dim: "#d6d5dc",
   shadow: "rgba(0, 0, 0, 0.28)",
 } as const;
-export const DISPLAY = '"Anton", Impact, "Arial Narrow", sans-serif';
-export const BODY = '"Archivo", system-ui, sans-serif';
+/**
+ * Chinese, Japanese and Korean letters on a card: Anton and Archivo have
+ * none, so the language's own heavy cut draws them (themes/poster/fonts.css:
+ * "Poster CJK", the phone's own fonts), as bold as Anton beside them.
+ */
+const CJK: Partial<Record<string, readonly [string, string]>> = {
+  "zh-Hans": [
+    '"Poster CJK SC", "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", ',
+    '"PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", ',
+  ],
+  ja: [
+    '"Poster CJK JP", "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", ',
+    '"Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", ',
+  ],
+  ko: [
+    '"Poster CJK KR", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", ',
+    '"Apple SD Gothic Neo", "Noto Sans CJK KR", "Malgun Gothic", ',
+  ],
+};
+const cjk = CJK[locale()];
+export const DISPLAY = `"Anton", ${cjk?.[0] ?? ""}Impact, "Arial Narrow", sans-serif`;
+export const BODY = `"Archivo", ${cjk?.[1] ?? ""}system-ui, sans-serif`;
 
 /** Poster's two faces, loaded before drawing (a canvas draws with what is
  * loaded); after 1.5 s the card draws with the fallbacks. */
@@ -40,6 +61,8 @@ export async function posterFonts() {
         document.fonts.load('400 64px "Anton"'),
         document.fonts.load('700 24px "Archivo"'),
         document.fonts.load('500 20px "Archivo"'),
+        // The language's heavy cut, for a CJK headline (local, never fetched).
+        ...(cjk ? [document.fonts.load(`400 64px ${DISPLAY}`, "字")] : []),
       ]),
       new Promise((r) => setTimeout(r, 1500)),
     ]);
@@ -143,15 +166,18 @@ export function shareSummary(state: Snapshot, myId: string) {
           .map((p) => p.name)
           .join(" & ")
       : others.map((p) => p.name).join(", ");
+  const score = { mine, best };
   const headline = won
     ? state.mode === "ffa"
-      ? "Last one standing!"
-      : `Victory ${mine}–${best}`
-    : `Fought hard ${mine}–${best}`;
+      ? t("misc.share.lastStanding")
+      : t("misc.share.victory", score)
+    : t("misc.share.foughtHard", score);
   const fighter = me ? CHARACTERS[me.character].name : "";
   const text = won
-    ? `I just won ${mine}–${best} against ${versus} in TussleTails${fighter ? ` with ${fighter}` : ""}. Think you can beat me?`
-    : `Close one against ${versus} in TussleTails (${mine}–${best}). Rematch me!`;
+    ? fighter
+      ? t("misc.share.wonWith", { ...score, versus, fighter })
+      : t("misc.share.won", { ...score, versus })
+    : t("misc.share.lost", { ...score, versus });
   return { won, headline, text, versus };
 }
 
@@ -184,10 +210,13 @@ export async function drawShareCard(
   g.textBaseline = "alphabetic";
   posterTag(g, "TUSSLETAILS", 60, 34);
   // The headline in Anton capitals, clear of the code's label on the right.
+  // Vietnamese capitals stack their marks (Ế) above the cap height: a size
+  // smaller keeps them off the tag above.
   g.fillStyle = POSTER.ink;
   g.textAlign = "left";
+  const top = locale() === "vi" ? 72 : 84;
   g.fillText(
-    fitFont(g, headline.toUpperCase(), QR.x - 200 - 60, 400, 84, 44, DISPLAY),
+    fitFont(g, headline.toUpperCase(), QR.x - 200 - 60, 400, top, 44, DISPLAY),
     60,
     160,
   );
@@ -209,11 +238,12 @@ export async function drawShareCard(
       g.save();
       g.font = `400 20px ${DISPLAY}`;
       g.letterSpacing = "2px";
-      const tw = g.measureText("YOU").width + 20;
+      const you = t("misc.share.you").toUpperCase();
+      const tw = g.measureText(you).width + 20;
       g.fillStyle = POSTER.el;
       g.fillRect(x + 16, 220, tw, 30);
       g.fillStyle = POSTER.ink;
-      g.fillText("YOU", x + 26, 243);
+      g.fillText(you, x + 26, 243);
       g.restore();
     }
     if (withArt) {
@@ -237,8 +267,17 @@ export async function drawShareCard(
     g.fillText(c.name.toUpperCase(), cx - 2, 476);
     g.fillStyle = POSTER.dim;
     g.font = `500 18px ${BODY}`;
+    const stats = {
+      rounds: state.scores[p.id] ?? 0,
+      dmg: Math.round(p.stats.dealt),
+      kos: p.stats.kos ?? 0,
+    };
+    const line = t(
+      state.mode === "ffa" ? "misc.share.statsRounds" : "misc.share.stats",
+      stats,
+    );
     g.fillText(
-      `${state.mode === "ffa" ? `${state.scores[p.id] ?? 0} rounds · ` : ""}${Math.round(p.stats.dealt)} dmg · ${p.stats.kos ?? 0} KO${p.id === mvp?.id ? " · MVP" : ""}`,
+      p.id === mvp?.id ? t("misc.share.mvp", { stats: line }) : line,
       cx - 2,
       506,
     );
@@ -247,7 +286,13 @@ export async function drawShareCard(
   g.fillStyle = POSTER.ink;
   g.font = `400 30px ${DISPLAY}`;
   g.letterSpacing = "1px";
-  g.fillText(`PLAY FREE · ${shownSite(site).toUpperCase()}`, 60, 590);
+  g.fillText(
+    t("misc.share.playFree", {
+      site: shownSite(site).toUpperCase(),
+    }).toUpperCase(),
+    60,
+    590,
+  );
   g.letterSpacing = "0px";
   // Top right, clear of the headline and the fighters: a camera opens the
   // game from the picture.
@@ -340,11 +385,15 @@ export async function drawScanToPlay(
   g.letterSpacing = "2px";
   if (label === "above") {
     g.textAlign = "center";
-    g.fillText("SCAN TO PLAY", x + size / 2, y - 12);
+    g.fillText(t("misc.share.scan").toUpperCase(), x + size / 2, y - 12);
   } else {
     g.textAlign = "right";
-    g.fillText("SCAN", x - 18, y + size / 2 - 6);
-    g.fillText("TO PLAY", x - 18, y + size / 2 + 20);
+    g.fillText(t("misc.share.scanTop").toUpperCase(), x - 18, y + size / 2 - 6);
+    g.fillText(
+      t("misc.share.scanBottom").toUpperCase(),
+      x - 18,
+      y + size / 2 + 20,
+    );
   }
   g.restore();
   return drawQr(g, link, x, y, size);
@@ -363,7 +412,7 @@ export async function shareResult(
     {
       file: "element-arena-result.png",
       text: `${text} ${site}`,
-      label: "Your match result as a picture",
+      label: t("misc.share.label"),
     },
   );
 }
