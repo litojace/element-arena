@@ -13,6 +13,7 @@
  * read once per step and on resize, never per frame.
  */
 import { esc } from "./ui/components";
+import { t } from "./i18n";
 import "./hub-tour.css";
 
 export interface TourStep {
@@ -27,40 +28,40 @@ export const TOUR_STEPS: TourStep[] = [
   {
     id: "play",
     targets: [".lobby-play"],
-    title: "Press PLAY to fight",
-    text: "The bar above PLAY picks what you play: Quick Match, a bot, a private room, a boss raid or practice.",
+    title: t("welcome.tour.play.title"),
+    text: t("welcome.tour.play.text"),
   },
   {
     id: "rail",
     targets: [".lobby-rail"],
-    title: "Everything else is here",
-    text: "Fighters (every kit and skin), Shop, Raids, daily Missions, Ranks and Friends. A padlock opens as you level up.",
+    title: t("welcome.tour.rail.title"),
+    text: t("welcome.tour.rail.text"),
   },
   {
     id: "cards",
     targets: [".lobby-cards"],
-    title: "Your goals for today",
-    text: "Your next step (Getting started, later the season Journey) and today's missions. Tap a card to open it.",
+    title: t("welcome.tour.cards.title"),
+    text: t("welcome.tour.cards.text"),
   },
   {
     id: "fighter",
     // The nameplate, not the whole fighter: a target that big leaves no side
     // for the bubble on a phone.
     targets: [".lobby-nameplate"],
-    title: "Your fighter",
-    text: "The arrows switch fighter. Each one has its own basic attack, three skills and an ultimate.",
+    title: t("welcome.tour.fighter.title"),
+    text: t("welcome.tour.fighter.text"),
   },
   {
     id: "scenes",
     targets: ["#hub-scenes"],
-    title: "Lobby and Plaza",
-    text: "The Plaza is a square to walk around with other players, with small daily quests that pay coins.",
+    title: t("welcome.tour.scenes.title"),
+    text: t("welcome.tour.scenes.text"),
   },
   {
     id: "menu",
     targets: ["#home-settings"],
-    title: "Settings and help",
-    text: "The gear opens Settings. Its Help tab has How to play, Controls and Getting started; How to play can replay this tour.",
+    title: t("welcome.tour.menu.title"),
+    text: t("welcome.tour.menu.text"),
   },
 ];
 
@@ -200,7 +201,7 @@ export function tourMarkup(step: TourStep, index: number, total: number) {
     (_, i) =>
       `<i class="${i < index ? "is-done" : i === index ? "is-now" : ""}"></i>`,
   ).join("");
-  return `<div class="tour-bubble-head"><span class="tour-count">${index + 1} / ${total}</span><button type="button" class="tour-skip" data-tour="skip">Skip tour</button></div><h3 class="tour-title" id="tour-title">${esc(step.title)}</h3><p class="tour-text" id="tour-text">${esc(step.text)}</p><div class="tour-foot"><span class="tour-dots" aria-hidden="true">${dots}</span>${index > 0 ? `<button type="button" class="tour-back" data-tour="back">Back</button>` : ""}<button type="button" class="tour-next" data-tour="next">${last ? "Got it" : "Next"}</button></div>`;
+  return `<div class="tour-bubble-head"><span class="tour-count">${index + 1} / ${total}</span><button type="button" class="tour-skip" data-tour="skip">${t("welcome.tour.skip")}</button></div><h3 class="tour-title" id="tour-title">${esc(step.title)}</h3><p class="tour-text" id="tour-text">${esc(step.text)}</p><div class="tour-foot"><span class="tour-dots" aria-hidden="true">${dots}</span>${index > 0 ? `<button type="button" class="tour-back" data-tour="back">${t("welcome.tour.back")}</button>` : ""}<button type="button" class="tour-next" data-tour="next">${last ? t("welcome.tour.done") : t("welcome.tour.next")}</button></div>`;
 }
 
 /* ------------------------------------------------------------ runtime */
@@ -376,11 +377,11 @@ export function runTour(o: TourOptions): TourHandle {
     show(next, dir);
   };
   const onClick = (e: Event) => {
-    const t = (e.target as Element).closest<HTMLElement>("[data-tour]");
+    const el = (e.target as Element).closest<HTMLElement>("[data-tour]");
     // Taps anywhere else wait for the bubble: the Lobby is not live yet.
     e.stopPropagation();
-    if (!t) return;
-    const what = t.dataset.tour;
+    if (!el) return;
+    const what = el.dataset.tour;
     if (what === "skip") end("skipped");
     else if (what === "back") step(-1);
     else if (what === "next") step(1);

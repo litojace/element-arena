@@ -11,6 +11,7 @@ import {
   type CastMode,
 } from "./controls";
 import { PAD_LABELS, type PadAction } from "./gamepad";
+import { t, translated } from "./i18n";
 
 /**
  * Settings → Controls: casting style, aim assist, key bindings and the
@@ -40,14 +41,25 @@ const esc = (s: string) =>
         c
       ]!,
   );
-const actionName = (id: Action) => ACTIONS.find((a) => a.id === id)!.label;
+/** An action's name in the player's language (controls.ts keeps English). */
+const actionName = (id: Action) =>
+  translated(
+    `welcome.controls.action.${id}`,
+    ACTIONS.find((a) => a.id === id)!.label,
+  );
+const groupName = (group: string) =>
+  translated(`welcome.controls.group.${group.toLowerCase()}`, group);
 const CAST_CHOICES: [CastMode, string, string][] = [
   [
     "preview",
-    "Aim preview",
-    "Hold a skill key to see where it lands; let go to cast. A quick tap casts right away.",
+    t("welcome.controls.cast.preview"),
+    t("welcome.controls.cast.previewHint"),
   ],
-  ["instant", "Instant", "Cast the moment you press the key."],
+  [
+    "instant",
+    t("welcome.controls.cast.instant"),
+    t("welcome.controls.cast.instantHint"),
+  ],
 ];
 
 export function controlsScreenHTML(padConnected: boolean, touch = false) {
@@ -56,14 +68,16 @@ export function controlsScreenHTML(padConnected: boolean, touch = false) {
   const rows = groups
     .map(
       (group) =>
-        `<section class="binding-section" aria-label="${group} keys"><div class="binding-group">${group}</div><div class="binding-row binding-head"><span>Action</span><span>Main</span><span>Backup</span></div>` +
+        `<section class="binding-section" aria-label="${t("welcome.controls.groupAria", { group: groupName(group) })}"><div class="binding-group">${groupName(group)}</div><div class="binding-row binding-head"><span>${t("welcome.controls.head.action")}</span><span>${t("welcome.controls.head.main")}</span><span>${t("welcome.controls.head.backup")}</span></div>` +
         ACTIONS.filter((a) => a.group === group)
           .map(
-            ({ id, label }) =>
-              `<div class="binding-row"><span>${label}</span>${([0, 1] as const)
+            ({ id }) =>
+              `<div class="binding-row"><span>${actionName(id)}</span>${(
+                [0, 1] as const
+              )
                 .map(
                   (slot) =>
-                    `<button type="button" class="binding" data-action="${id}" data-slot="${slot}" aria-label="${label}, ${slot ? "backup" : "main"} key">${esc(codeLabel(prefs.bindings[id][slot]))}</button>`,
+                    `<button type="button" class="binding" data-action="${id}" data-slot="${slot}" aria-label="${t(slot ? "welcome.controls.backupKeyAria" : "welcome.controls.mainKeyAria", { action: actionName(id) })}">${esc(codeLabel(prefs.bindings[id][slot]))}</button>`,
                 )
                 .join("")}</div>`,
           )
@@ -78,32 +92,32 @@ export function controlsScreenHTML(padConnected: boolean, touch = false) {
   const pad = (Object.entries(PAD_LABELS) as [PadAction, string][])
     .map(
       ([action, button]) =>
-        `<span><kbd>${button}</kbd>${action === "menu" ? "Menu" : actionName(action)}</span>`,
+        `<span><kbd>${button}</kbd>${action === "menu" ? t("welcome.controls.pad.menu") : actionName(action)}</span>`,
     )
     .join("");
   const keys =
-    `<div class="controls-layout"><div class="controls-preferences"><fieldset class="cast-mode"><legend>Skill casting</legend>${cast}</fieldset>` +
-    `<label class="choice assist"><input type="checkbox" id="aim-assist"${prefs.aimAssist ? " checked" : ""}><span><b>Aim assist (mouse)</b><small>Basic attacks snap to an opponent close to your cursor. Skills always go exactly where you aim.</small></span></label>` +
-    `</div><div class="controls-bindings"><div class="bindings" role="group" aria-label="Key bindings">${rows}</div>` +
-    `<p class="binding-note" id="binding-note" role="status">Click a box, then press a key or click it with the mouse button you want. Delete clears it, Esc cancels.</p>` +
-    `<button type="button" id="controls-reset" class="quiet">${iconLabel("again", "Reset to defaults")}</button>` +
-    `</div><div class="pad-map"><b>Controller</b> <small id="pad-status">${padConnected ? "Connected" : "Plug in or pair a controller and press any button."}</small><div class="controls-list">${pad}<span><kbd>L-STICK</kbd>Move</span><span><kbd>R-STICK</kbd>Aim (centred: aims at the nearest opponent)</span></div></div></div>`;
+    `<div class="controls-layout"><div class="controls-preferences"><fieldset class="cast-mode"><legend>${t("welcome.controls.cast")}</legend>${cast}</fieldset>` +
+    `<label class="choice assist"><input type="checkbox" id="aim-assist"${prefs.aimAssist ? " checked" : ""}><span><b>${t("welcome.controls.assist")}</b><small>${t("welcome.controls.assistHint")}</small></span></label>` +
+    `</div><div class="controls-bindings"><div class="bindings" role="group" aria-label="${t("welcome.controls.bindingsAria")}">${rows}</div>` +
+    `<p class="binding-note" id="binding-note" role="status">${t("welcome.controls.bindingNote")}</p>` +
+    `<button type="button" id="controls-reset" class="quiet">${iconLabel("again", t("welcome.controls.reset"))}</button>` +
+    `</div><div class="pad-map"><b>${t("welcome.controls.pad")}</b> <small id="pad-status">${padConnected ? t("welcome.controls.pad.connected") : t("welcome.controls.pad.waiting")}</small><div class="controls-list">${pad}<span><kbd>L-STICK</kbd>${t("welcome.controls.pad.move")}</span><span><kbd>R-STICK</kbd>${t("welcome.controls.pad.aim")}</span></div></div></div>`;
   // A touch screen: what changes play there first; keys, mouse and
   // controller fold away (an iPad with a keyboard still finds them). The
   // joystick and buttons have one layout, sized to the screen: their size
   // and opacity sliders were taken out (owner, 22 Nov 2026).
   const body = touch
-    ? `<section class="prefs-card controls-touch" aria-labelledby="controls-touch-h"><h3 id="controls-touch-h">${menuIcon("swipe")}Touch</h3>` +
-      `<label class="choice assist"><input type="checkbox" id="raid-court"${prefs.raidCourt ? " checked" : ""}><span><b>Whole court in raids</b><small>Boss fights show the entire court instead of following your champion. Fighters look smaller.</small></span></label>` +
-      `<p class="controls-touch-note">The joystick and buttons fit your screen on their own. Aim follows the nearest opponent; the crosshair button picks another.</p></section>` +
-      `<details class="controls-more"${padConnected ? " open" : ""}><summary>Keyboard, mouse and controller</summary>${keys}</details>`
+    ? `<section class="prefs-card controls-touch" aria-labelledby="controls-touch-h"><h3 id="controls-touch-h">${menuIcon("swipe")}${t("welcome.controls.touch")}</h3>` +
+      `<label class="choice assist"><input type="checkbox" id="raid-court"${prefs.raidCourt ? " checked" : ""}><span><b>${t("welcome.controls.raidCourt")}</b><small>${t("welcome.controls.raidCourtHint")}</small></span></label>` +
+      `<p class="controls-touch-note">${t("welcome.controls.touchNote")}</p></section>` +
+      `<details class="controls-more"${padConnected ? " open" : ""}><summary>${t("welcome.controls.more")}</summary>${keys}</details>`
     : keys;
   return (
     (touch
-      ? `<h2>Controls</h2>`
-      : `<div class="eyebrow">Controls</div><h2>Make it yours.</h2>`) +
+      ? `<h2>${t("welcome.controls.title")}</h2>`
+      : `<div class="eyebrow">${t("welcome.controls.title")}</div><h2>${t("welcome.controls.heading")}</h2>`) +
     body +
-    `<button type="button" id="controls-back" class="secondary">${iconLabel("back", "Back to settings")}</button>`
+    `<button type="button" id="controls-back" class="secondary">${iconLabel("back", t("welcome.controls.back"))}</button>`
   );
 }
 
@@ -131,17 +145,28 @@ export function showControlsScreen(options: ControlsScreenOptions) {
     if (!capturing) return;
     const { action, slot } = capturing;
     if (code && !bindable(code)) {
-      note.textContent = `${codeLabel(code)} is reserved by the browser. Pick another key.`;
+      note.textContent = t("welcome.controls.reserved", {
+        key: codeLabel(code),
+      });
       return;
     }
     const result = bind(controlPrefs().bindings, action, slot, code);
     setControlPrefs({ ...controlPrefs(), bindings: result.bindings });
     const name = actionName(action);
     note.textContent = !code
-      ? `${name}: ${slot ? "backup" : "main"} key cleared.`
+      ? t(
+          slot
+            ? "welcome.controls.clearedBackup"
+            : "welcome.controls.clearedMain",
+          { action: name },
+        )
       : result.displaced
-        ? `${codeLabel(code)} is now ${name} (taken from ${actionName(result.displaced)}).`
-        : `${codeLabel(code)} is now ${name}.`;
+        ? t("welcome.controls.boundTaken", {
+            key: codeLabel(code),
+            action: name,
+            from: actionName(result.displaced),
+          })
+        : t("welcome.controls.bound", { key: codeLabel(code), action: name });
     stop();
     for (const button of Array.from(buttons()))
       button.textContent = label(button);
@@ -156,7 +181,7 @@ export function showControlsScreen(options: ControlsScreenOptions) {
         button,
       };
       button.classList.add("listening");
-      button.textContent = "Press a key…";
+      button.textContent = t("welcome.controls.listening");
     };
     // A second click on a listening box binds that mouse button.
     button.onmousedown = (e) => {
@@ -206,8 +231,9 @@ export function showControlsScreen(options: ControlsScreenOptions) {
   box.querySelector<HTMLButtonElement>("#controls-reset")!.onclick = () => {
     setControlPrefs({ ...DEFAULT_PREFS });
     showControlsScreen(options); // Re-renders and replaces this screen's listeners.
-    box.querySelector("#binding-note")!.textContent =
-      "Back to the default keys.";
+    box.querySelector("#binding-note")!.textContent = t(
+      "welcome.controls.resetDone",
+    );
   };
   box.querySelector<HTMLButtonElement>("#controls-back")!.onclick = () => {
     cleanup();

@@ -18,6 +18,7 @@ import {
   type GuideView,
 } from "./getting-started";
 import type { Feature } from "./feature-unlocks";
+import { t } from "./i18n";
 
 export interface GuideHooks {
   account(): string | undefined;
@@ -47,8 +48,11 @@ export function createGuide(hooks: GuideHooks) {
     if (was && after.count > before.count)
       hooks.toast(
         after.next === null
-          ? "Getting started complete. You're all set!"
-          : `Getting started · ${after.count} of ${GUIDE_STEPS.length} done`,
+          ? t("welcome.guide.complete")
+          : t("welcome.guide.progressToast", {
+              count: after.count,
+              total: GUIDE_STEPS.length,
+            }),
       );
     panel?.update(guideMarkup(after, hooks.locks?.()));
   };
@@ -77,14 +81,14 @@ export function createGuide(hooks: GuideHooks) {
     hooks.changed();
   };
   const onClick = (event: Event) => {
-    const t = (event.target as Element).closest<HTMLElement>(
+    const el = (event.target as Element).closest<HTMLElement>(
       "[data-guide-go], [data-guide-hide], [data-guide-show]",
     );
-    if (!t) return;
-    if (t.dataset.guideGo) {
+    if (!el) return;
+    if (el.dataset.guideGo) {
       panel?.close();
-      hooks.go(t.dataset.guideGo as GuideStep);
-    } else setHidden(t.dataset.guideHide !== undefined);
+      hooks.go(el.dataset.guideGo as GuideStep);
+    } else setHidden(el.dataset.guideHide !== undefined);
   };
   const open = () => {
     panel?.close();
