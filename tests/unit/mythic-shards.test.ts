@@ -88,7 +88,7 @@ describe("win streaks and bounties", () => {
   it("say a bounty collected, or one put on you, after a match", () => {
     const at = (now: number, bountyToday = 0) =>
       economy({ pvpStreak: { now, best: now }, bountyToday });
-    expect(streakNews(at(1), at(1, 40))).toBe("Bounty claimed: +40 coins");
+    expect(streakNews(at(1), at(1, 40))).toBe("Bounty claimed! +40 coins");
     expect(streakNews(at(2), at(3))).toBe(
       "3 wins in a row! Bounty on you: 30 coins",
     );

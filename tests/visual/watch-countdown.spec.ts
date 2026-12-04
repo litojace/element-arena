@@ -161,7 +161,7 @@ for (const size of SIZES)
         expect(look.poster[0]).toMatch(/Anton/i);
         expect(look.poster[1]).toMatch(/8px 8px 0px/);
         // The line reads in full, on one line's width.
-        expect(look.line[0]).toBe("Here we go.");
+        expect(look.line[0]).toBe("Here we go!");
         expect(look.line[2]).toBeLessThanOrEqual(
           Math.ceil(look.line[1] as number),
         );

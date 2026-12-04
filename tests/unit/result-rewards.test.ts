@@ -92,7 +92,7 @@ describe("the XP a match earned", () => {
 describe("the tiles", () => {
   it("XP: the bar runs from before to after, and wraps on a level-up", () => {
     const t = xpTile(xpAward(full(), REF)!);
-    expect(t.burst).toBe("Level up");
+    expect(t.burst).toBe("Level up!");
     expect(t.gain).toBe("+250 XP");
     expect(t.value).toContain("Lv 3");
     expect(t.value).toContain("35 / 150 XP");
@@ -136,7 +136,7 @@ describe("the tiles", () => {
       previousRank: "Spark III",
       next: { name: "Spark I", at: 1070 },
     })!;
-    expect(promoted.burst).toBe("Rank up");
+    expect(promoted.burst).toBe("Rank up!");
     expect(style(promoted.bar!, "from")).toBe(0);
     // A new tier reads louder: its title, coins and a shield came with it.
     const tierUp = rankTile({
@@ -148,7 +148,7 @@ describe("the tiles", () => {
       next: { name: "Spark II", at: 1035 },
       shield: true,
     })!;
-    expect(tierUp.burst).toBe("New tier");
+    expect(tierUp.burst).toBe("New tier!");
     expect(style(tierUp.bar!, "from")).toBe(0);
     // A lost rank: the bar shows where you landed, with nothing to run.
     const demoted = rankTile({
@@ -214,7 +214,7 @@ describe("the tiles", () => {
       placementLeft: 0,
       next: { name: "Flare II", at: 1140 },
     })!;
-    expect(first.burst).toBe("Ranked");
+    expect(first.burst).toBe("Ranked!");
     // Not a rated match (no rating before it): no tile.
     expect(rankTile({ rating: 1000, matches: 0, rank: "Unranked" })).toBeNull();
   });
@@ -233,14 +233,14 @@ describe("the tiles", () => {
     const j = full();
     const t = seasonTile(j, xpAward(j, REF)!);
     // 650 before, 900 after: tier 0 to tier 1.
-    expect(t.burst).toBe("Tier up");
+    expect(t.burst).toBe("Tier up!");
     expect(t.value).toContain("Tier 1");
     expect(t.note).toBe("100 / 800 to tier 2");
     expect(style(t.bar!, "from")).toBeCloseTo(650 / 800, 2);
     expect(style(t.bar!, "to")).toBeCloseTo(100 / 800, 2);
     const done = journey(260, full().recent, 30 * 800 + 50);
     expect(seasonTile(done, xpAward(done, REF)!).note).toBe(
-      "Every tier reached",
+      "Every tier cleared!",
     );
   });
   it("mastery: matches toward the next tier, and the tier just reached", () => {
@@ -318,10 +318,10 @@ describe("the block", () => {
     );
     expect(
       rewardsMarkup({ ...base, eligible: false, status: "saved" }),
-    ).toContain("at least 20 seconds");
+    ).toContain("at least 20 active seconds");
     expect(
       rewardsMarkup({ ...base, eligible: true, status: "unavailable" }),
-    ).toContain("could not be saved");
+    ).toContain("save your XP");
     // No account, or no match id yet: nothing at all.
     expect(rewardsMarkup({ ...base, journey: undefined, eligible: true })).toBe(
       "",

@@ -471,7 +471,7 @@ test("tapping a player shows their card, to add them or invite them", async ({
   await card.locator('[data-pc="friend"]').click();
   await expect(page.locator("#toast")).toContainText("Friend request sent");
   await card.locator('[data-pc="party"]').click();
-  await expect(page.locator("#toast")).toContainText("Party invitation sent");
+  await expect(page.locator("#toast")).toContainText("Party invite sent");
   expect(await page.evaluate(() => (window as any).__asked)).toEqual([
     { playerId: "acct-other" },
     expect.objectContaining({ ev: "party-invite", playerId: "acct-other" }),

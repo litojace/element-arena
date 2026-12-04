@@ -6,9 +6,9 @@ export const results = {
   // The result sheet's reward tiles (result-rewards.ts).
   "results.rewards.aria": "What this match earned",
   "results.pending.noXp":
-    "No XP earned · finish at least 20 seconds of active play to qualify.",
+    "No XP this time · play at least 20 active seconds and it counts.",
   "results.pending.unavailable":
-    "XP could not be saved. Check your connection and database update.",
+    "Couldn't save your XP. Check your connection and the database update.",
   "results.pending.updating": "Updating your XP…",
   "results.list.separator": ", ",
 
@@ -22,7 +22,7 @@ export const results = {
   "results.xp.max": "Max level",
   "results.xp.gain": "+{n} XP",
   "results.xp.bar": "Level {level}, {percent}% of the way to the next",
-  "results.xp.burst": "Level up",
+  "results.xp.burst": "Level up!",
 
   "results.rank.label": "Rank",
   "results.rank.labelPlacement": "Rank · {n} placement left",
@@ -32,17 +32,17 @@ export const results = {
   "results.rank.next": "{next} at {at}",
   "results.rank.top": "The highest rank",
   "results.rank.burst.shield": "Shield",
-  "results.rank.burst.ranked": "Ranked",
-  "results.rank.burst.newTier": "New tier",
-  "results.rank.burst.up": "Rank up",
+  "results.rank.burst.ranked": "Ranked!",
+  "results.rank.burst.newTier": "New tier!",
+  "results.rank.burst.up": "Rank up!",
 
   "results.season.label": "Season",
   "results.season.tier": "Tier {n}",
   "results.season.of": "of {total}",
   "results.season.bar": "Season tier {n} of {total}",
-  "results.season.done": "Every tier reached",
+  "results.season.done": "Every tier cleared!",
   "results.season.toNext": "{into} / {per} to tier {next}",
-  "results.season.burst": "Tier up",
+  "results.season.burst": "Tier up!",
 
   "results.mastery.label": "Mastery",
   "results.mastery.tier.Bronze": "Bronze",
@@ -57,11 +57,11 @@ export const results = {
   "results.mastery.top": "The top tier",
 
   "results.coins.label": "Coins",
-  "results.coins.note": "In your wallet",
+  "results.coins.note": "Safe in your wallet",
   "results.coins": "{n} coins",
   "results.coins.gain": "+{n} coins",
 
-  "results.levelup.title": "Level {level}",
+  "results.levelup.title": "Level {level}!",
   "results.levelup.unlocked": "Unlocked: {list}",
   "results.source.level": "Level {level} reward",
   "results.source.season": "Season tier {tier} reward",
@@ -85,7 +85,7 @@ export const results = {
   "results.reveal.hint.wardrobe": "Equip it in the Wardrobe.",
   "results.reveal.equipping": "Equipping…",
   "results.reveal.equipped": "Equipped ✓",
-  "results.reveal.equippedHint": "Equipped: it shows on all your fighters.",
+  "results.reveal.equippedHint": "Nice! It's on all your fighters now.",
   "results.reveal.failed":
     "Couldn't equip it right now. Try again, or use the Wardrobe.",
 
@@ -146,15 +146,15 @@ export const results = {
   "results.gift.dayAria.taken": "Day {day}: {gift}, taken",
   "results.gift.dayAria.today": "Day {day}: {gift}, today",
   "results.gift.title.given": "Day {day}: +{gift}",
-  "results.gift.title.claimed": "Today's gift is yours",
+  "results.gift.title.claimed": "Today's gift is yours!",
   "results.gift.title.waiting": "Today's gift: {gift}",
   "results.gift.tomorrow": "Tomorrow: {gift}",
-  "results.gift.comeBack.item": "Come back every day. Day {day}: the {item}.",
-  "results.gift.comeBack.coins": "Come back every day. Day {day}: {n} coins.",
+  "results.gift.comeBack.item": "Swing by daily. Day {day}: the {item}.",
+  "results.gift.comeBack.coins": "Swing by daily. Day {day}: {n} coins.",
   "results.gift.gotIt": "Got it",
   "results.gift.later": "Later",
   "results.gift.claim": "Claim",
   "results.gift.rule":
-    "Miss a day and your row still goes on. Miss two and it starts again.",
+    "Miss a day? Your streak lives on. Miss two and it starts over.",
   "results.gift.offline": "Couldn't reach the server. Try again.",
 };

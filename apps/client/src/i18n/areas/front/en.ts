@@ -24,7 +24,7 @@ export const front = {
   "front.quick.repair": "Repair",
   "front.replaced.title": "Playing on another device",
   "front.replaced.text":
-    "This account was opened on another device or tab. Only one game session can be active at a time.",
+    "Your account just opened on another device or tab. It can only play in one place at a time.",
   "front.replaced.note":
     "Continuing here will pause the game on the other device.",
   "front.replaced.here": "Play on this device",
@@ -34,10 +34,9 @@ export const front = {
   "front.error":
     "We couldn't load your profile. Check your connection and try again.",
   "front.retry": "Try again",
-  "front.unavailable":
-    "Sign-in isn't available right now. Please try again later.",
+  "front.unavailable": "Sign-in isn't available right now. Try again in a bit.",
   "front.invite":
-    "You've been invited to room {room}. Log in or create an account to join.",
+    "You're invited to room {room}! Log in or create an account to hop in.",
   "front.lead":
     "Eighteen elemental fighters. One living Plaza. Your next rival is already here.",
   "front.guest.kicker": "Guest pass",
@@ -57,23 +56,23 @@ export const front = {
     "This password reset link has expired or was already used. Use “Forgot password?” to get a new one.",
   "front.link.resetFailed":
     "That password reset link didn't work. Use “Forgot password?” to get a new one.",
-  "front.link.signIn": "Sign-in didn't finish. Please try again.",
+  "front.link.signIn": "Sign-in didn't finish. Give it another try.",
   "front.link.emailExpired":
     "This email link has expired or was already used. If you already confirmed your email, just log in.",
-  "front.link.emailFailed": "That email link didn't work. Please try again.",
+  "front.link.emailFailed": "That email link didn't work. Give it another try.",
   "front.quick.language": "Language",
   "front.curtain.title": "Opening the arena…",
   "front.curtain.paused": "Connection paused",
   "front.curtain.offline": "You’re offline",
   "front.curtain.connecting": "Connecting to the game server…",
   "front.curtain.waking":
-    "The server is waking up. You’ll enter automatically when it’s ready.",
+    "The server’s waking up. You’ll hop in on your own once it’s ready.",
   "front.curtain.offlineText":
-    "You’re offline. We’ll reconnect when your connection returns.",
+    "You’re offline. We’ll reconnect as soon as you’re back online.",
   "front.curtain.failed":
-    "Connection is taking longer than expected. Check your connection and try again.",
+    "This is taking longer than usual. Check your connection and try again.",
   "front.curtain.retry": "Try again",
-  "front.curtain.connected": "Connected. Entering the arena…",
+  "front.curtain.connected": "Connected! Entering the arena…",
   "front.curtain.entering": "Entering the arena…",
   "front.curtain.aria": "Connecting to TussleTails",
   "front.curtain.bar": "Game server connection",
@@ -84,6 +83,6 @@ export const front = {
   "front.curtain.account": "Checking your account…",
   "front.curtain.profile": "Loading your profile…",
   "front.curtain.plaza": "Entering Elemental Plaza…",
-  "front.curtain.fighter": "Preparing your fighter…",
-  "front.curtain.lobby": "Getting the Lobby ready…",
+  "front.curtain.fighter": "Warming up your fighter…",
+  "front.curtain.lobby": "Tidying the Lobby…",
 };

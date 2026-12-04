@@ -88,6 +88,7 @@ function jointMat(px: number, py: number, j: Joint): Mat {
 export type PetBone =
   | "body"
   | "head"
+  | "neck"
   | "eyes"
   | "top"
   | "quills"
@@ -108,6 +109,13 @@ interface Bone {
   parent?: PetBone;
 }
 type Skeleton = Partial<Record<PetBone, Bone>>;
+
+/**
+ * A Shellkin's neck from the side: its root under the shell's rim, and how
+ * long it runs to its head (pet-bodies.ts draws it from x = 38 to 14).
+ */
+const NECK_ROOT: [number, number] = [38, 75];
+const NECK_LENGTH = 24;
 
 /**
  * Each species' joints, in the art's units (pet-art.ts draws them): where
@@ -167,9 +175,9 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       head: { pivot: [50, 69], parent: "body" },
       eyes: { pivot: [50, 49], parent: "head" },
       quills: { pivot: [50, 56], parent: "head" },
-      earL: { pivot: [40, 38], parent: "head" },
-      earR: { pivot: [60, 38], parent: "head" },
-      tail: { pivot: [64, 78], parent: "body" },
+      earL: { pivot: [35.5, 43], parent: "head" },
+      earR: { pivot: [64.5, 43], parent: "head" },
+      tail: { pivot: [61, 80], parent: "body" },
       armL: { pivot: [41.4, 72.8], parent: "body" },
       armR: { pivot: [58.6, 72.8], parent: "body" },
       footL: { pivot: [42, 90] },
@@ -180,9 +188,9 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       head: { pivot: [48, 69], parent: "body" },
       eyes: { pivot: [39, 49], parent: "head" },
       quills: { pivot: [52.5, 52.5], parent: "head" },
-      earL: { pivot: [38.5, 37], parent: "head" },
-      earR: { pivot: [61, 38], parent: "head" },
-      tail: { pivot: [66, 78], parent: "body" },
+      earL: { pivot: [36.5, 43], parent: "head" },
+      earR: { pivot: [64, 43], parent: "head" },
+      tail: { pivot: [63, 80], parent: "body" },
       armL: { pivot: [37, 72.5], parent: "body" },
       armR: { pivot: [50.5, 72.8], parent: "body" },
       footL: { pivot: [41.5, 90] },
@@ -193,9 +201,9 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       head: { pivot: [47, 69], parent: "body" },
       eyes: { pivot: [38.6, 48.4], parent: "head" },
       quills: { pivot: [55, 53], parent: "head" },
-      earL: { pivot: [51, 37], parent: "head" },
-      earR: { pivot: [61, 37], parent: "head" },
-      tail: { pivot: [67, 78], parent: "body" },
+      earL: { pivot: [54, 40], parent: "head" },
+      earR: { pivot: [61, 41], parent: "head" },
+      tail: { pivot: [64, 80], parent: "body" },
       armL: { pivot: [46.5, 72.7], parent: "body" },
       armR: { pivot: [58, 71.6], parent: "body" },
       footL: { pivot: [44.5, 90] },
@@ -205,8 +213,8 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       body: { pivot: [50.5, 88] },
       head: { pivot: [50, 69], parent: "body" },
       quills: { pivot: [55, 52], parent: "head" },
-      earL: { pivot: [39, 38], parent: "head" },
-      earR: { pivot: [54, 36], parent: "head" },
+      earL: { pivot: [34.5, 45], parent: "head" },
+      earR: { pivot: [59, 41], parent: "head" },
       tail: { pivot: [58, 86], parent: "body" },
       armL: { pivot: [37, 71.6], parent: "body" },
       armR: { pivot: [62.5, 71.6], parent: "body" },
@@ -217,8 +225,8 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
       body: { pivot: [50, 88] },
       head: { pivot: [50, 69], parent: "body" },
       quills: { pivot: [50, 52], parent: "head" },
-      earL: { pivot: [40, 38], parent: "head" },
-      earR: { pivot: [60, 38], parent: "head" },
+      earL: { pivot: [35.5, 43], parent: "head" },
+      earR: { pivot: [64.5, 43], parent: "head" },
       tail: { pivot: [50, 86], parent: "body" },
       armL: { pivot: [37, 71.6], parent: "body" },
       armR: { pivot: [63, 71.6], parent: "body" },
@@ -227,50 +235,54 @@ const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
     },
   },
   // A shell on four legs: the head pokes out and back, the legs paddle.
+  // Each leg turns at its hip, under the shell's rim (pet-bodies.ts).
   shellkin: {
     front: {
       body: { pivot: [50, 84] },
       head: { pivot: [50, 80], parent: "body" },
-      eyes: { pivot: [50, 67], parent: "head" },
-      legBL: { pivot: [27, 84] },
-      legBR: { pivot: [73, 84] },
-      footL: { pivot: [39, 89] },
-      footR: { pivot: [61, 89] },
+      eyes: { pivot: [50, 65.8], parent: "head" },
+      legBL: { pivot: [20, 68] },
+      legBR: { pivot: [80, 68] },
+      footL: { pivot: [33.4, 68] },
+      footR: { pivot: [66.6, 68] },
     },
     front3q: {
       body: { pivot: [53.5, 84] },
-      head: { pivot: [38, 79], parent: "body" },
-      eyes: { pivot: [29.2, 67], parent: "head" },
-      legBL: { pivot: [58, 82] },
-      legBR: { pivot: [80.5, 85] },
-      footL: { pivot: [40, 86] },
-      footR: { pivot: [52, 89] },
+      head: { pivot: [31, 80], parent: "body" },
+      eyes: { pivot: [29.2, 67.2], parent: "head" },
+      legBL: { pivot: [62.5, 70] },
+      legBR: { pivot: [80, 70] },
+      footL: { pivot: [24.5, 70] },
+      footR: { pivot: [50, 70] },
     },
     side: {
       body: { pivot: [58.5, 84] },
-      head: { pivot: [31, 77], parent: "body" },
-      eyes: { pivot: [12.6, 66.4], parent: "head" },
+      // The neck runs from under the rim (its pivot) to the head, and
+      // stretches as the head reaches out or pulls in (PetAnimator, `neck`).
+      neck: { pivot: [NECK_ROOT[0], NECK_ROOT[1]], parent: "body" },
+      head: { pivot: [19, 67], parent: "body" },
+      eyes: { pivot: [10.6, 58.8], parent: "head" },
       tail: { pivot: [88, 79], parent: "body" },
-      legBL: { pivot: [78, 85] },
-      legBR: { pivot: [86, 84] },
-      footL: { pivot: [36, 85] },
-      footR: { pivot: [44, 84] },
+      legBL: { pivot: [80, 73] },
+      legBR: { pivot: [85.5, 76] },
+      footL: { pivot: [39.5, 73] },
+      footR: { pivot: [47.5, 73] },
     },
     back3q: {
       body: { pivot: [53, 84] },
-      tail: { pivot: [72, 80], parent: "body" },
-      legBL: { pivot: [80.5, 85] },
-      legBR: { pivot: [60, 88] },
-      footL: { pivot: [51.5, 83] },
-      footR: { pivot: [37, 85] },
+      tail: { pivot: [70, 78], parent: "body" },
+      legBL: { pivot: [80.5, 70] },
+      legBR: { pivot: [47, 70] },
+      footL: { pivot: [62, 70] },
+      footR: { pivot: [26, 70] },
     },
     back: {
       body: { pivot: [50, 84] },
-      tail: { pivot: [50, 81], parent: "body" },
-      legBL: { pivot: [33, 85] },
-      legBR: { pivot: [67, 85] },
-      footL: { pivot: [21, 79] },
-      footR: { pivot: [79, 79] },
+      tail: { pivot: [50, 78], parent: "body" },
+      legBL: { pivot: [33.4, 68] },
+      legBR: { pivot: [66.6, 68] },
+      footL: { pivot: [19.6, 68] },
+      footR: { pivot: [80.4, 68] },
     },
   },
 };
@@ -362,6 +374,7 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
 const BONE_ORDER: readonly PetBone[] = [
   "body",
   "head",
+  "neck",
   "eyes",
   "top",
   "quills",
@@ -1083,6 +1096,24 @@ export class PetAnimator {
       P.tail.r += 0.3 * lag;
       P.top.r += 0.3 * lag;
     }
+
+    // ---- a Shellkin's neck reaches as far as its head ----
+    if (this.skeleton.neck) this.neck();
+  }
+  /**
+   * The neck runs from its root under the shell to the head: as the head
+   * reaches out (left) or pulls in, the neck stretches or shortens along
+   * its length, and tips to follow it up or down; never shorter than a
+   * stub, as when its head is all the way in.
+   */
+  private neck() {
+    const P = this.pose;
+    const dx = P.head.x - P.neck.x,
+      dy = P.head.y - P.neck.y;
+    // Its far end (local -NECK_LENGTH, 0) lands on the head's move.
+    const along = Math.max(NECK_LENGTH * 0.3, NECK_LENGTH - dx);
+    P.neck.sx = Math.min(1.6, Math.hypot(along, dy) / NECK_LENGTH);
+    P.neck.r = Math.atan2(-dy, along);
   }
   /**
    * Each bone's matrix in the art's units, carried by its parents. Read

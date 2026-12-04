@@ -24,7 +24,7 @@ describe("mission completion instructions", () => {
     expect(missionHelp("pvp-wins-2")).toContain("room with no bots");
     expect(missionHelp("hard-bot")).toContain("Choose Hard");
     expect(missionHelp("hard-bot")).toContain(
-      "Easy and Normal bots do not count",
+      "Easy and Normal bots don't count",
     );
   });
   it("makes the bot mission duration exception explicit without removing PvP requirements", () => {
@@ -50,7 +50,7 @@ describe("mission completion instructions", () => {
     for (const mission of MISSIONS.filter((m) => m.metric === "wins-with")) {
       for (const champion of mission.champions!)
         expect(missionHelp(mission.id)).toContain(CHARACTERS[champion].name);
-      expect(missionHelp(mission.id)).toContain("Raid clears do not count");
+      expect(missionHelp(mission.id)).toContain("Raid clears don't count");
     }
   });
   it("explains whole-team raid conditions and personal 2v2 conditions separately", () => {
@@ -67,12 +67,12 @@ describe("mission completion instructions", () => {
     expect(missionHelp("daily-1")).toContain("as Voltkit or Auralynx");
   });
   it("explains casts, ultimates and time tracking without counting basic attacks or menus", () => {
-    expect(missionHelp("skills-30")).toContain("Basic attacks do not count");
-    expect(missionHelp("ults-3")).toContain("EX skills do not count");
+    expect(missionHelp("skills-30")).toContain("Basic attacks don't count");
+    expect(missionHelp("ults-3")).toContain("EX skills don't count");
     expect(missionHelp("minutes-30")).toContain(
       "including leftover seconds from short games",
     );
-    expect(missionHelp("minutes-30")).toContain("Time in menus does not count");
+    expect(missionHelp("minutes-30")).toContain("Time in menus doesn't count");
     for (const id of [
       "skills-30",
       "ults-3",
