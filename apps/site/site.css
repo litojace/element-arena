@@ -2891,6 +2891,46 @@ a.btn-play:focus-visible::before {
     min-height: 52px;
   }
 }
+/* Each move's icon, the game's own (img/skills/, gen-data.ts), in the
+   rounded square the game's kit lists use. */
+.mv-i {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+@media (max-width: 479px) {
+  .mv-i {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (min-width: 900px) {
+  .mv-i {
+    width: 40px;
+    height: 40px;
+  }
+}
+.mv[aria-selected="true"] .mv-i {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.move-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.move-icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--el);
+}
+.move-titles {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
 .mv:hover {
   background: var(--ink-3);
 }

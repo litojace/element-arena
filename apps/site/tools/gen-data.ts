@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteChampions } from "./champion-data";
+import { skillIconFile } from "./skill-icons";
 import {
   CHAMPION_SKIN_BY_ID,
   COLLECTION_NAMES,
@@ -55,6 +56,14 @@ writeFileSync(
   path.join(site, "data/champions.json"),
   JSON.stringify(champions, null, 1) + "\n",
 );
+// Each move's icon, the game's own (skill-icons.ts).
+mkdirSync(path.join(site, "img/skills"), { recursive: true });
+for (const c of champions)
+  for (const m of [c.basic, ...c.skills, c.ultimate])
+    writeFileSync(
+      path.join(site, `img/skills/${m.icon}.svg`),
+      skillIconFile(m.name)!,
+    );
 
 console.log(
   `wrote ${champions.length} champions with ${champions.reduce((n, c) => n + c.skins.length, 0)} featured skins`,
