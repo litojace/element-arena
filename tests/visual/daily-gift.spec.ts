@@ -86,7 +86,7 @@ for (const size of SIZES) {
         "Today's gift: 75 coins",
       );
       await expect(modal.locator(".gift-sub")).toHaveText(
-        "Come back every day. Day 7: the Firefly aura.",
+        "Swing by daily. Day 7: the Firefly aura.",
       );
       // Seven days: two taken, today's lit, the rest to come.
       const days = modal.locator(".gift-day");
@@ -183,7 +183,7 @@ for (const size of SIZES) {
       ).toBeGreaterThanOrEqual(44);
       await card(page).locator("[data-gift-open]").click();
       await expect(dialog(page).locator(".ui-title")).toHaveText(
-        "Today's gift is yours",
+        "Today's gift is yours!",
       );
       await expect(dialog(page).locator("[data-gift-claim]")).toHaveCount(0);
       await expect(dialog(page).locator(".gift-sub")).toHaveText(

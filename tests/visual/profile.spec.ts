@@ -603,7 +603,7 @@ test("titles wear on a tap, a refusal says why; a guest can save their account",
     await expert.click();
     await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("Expert");
     await expect(panel.locator(".pf-status")).toHaveText(
-      "Title on. Other players see it now.",
+      "Title on. Everyone sees it now.",
     );
     await expect(panel.locator(".pf-card-title")).toHaveText("Expert");
     // The HUD's nameplate follows (the account came back from the server).
@@ -747,7 +747,7 @@ test("change your name: checked, confirmed, then locked for 14 days", async ({
     await page.locator("[data-ui-confirm] [data-ui-confirm-ok]").click();
     // The server's name everywhere: the card, the head, the HUD.
     await expect(panel.locator(".pf-name-message")).toHaveText(
-      "Name changed. Everyone sees Nova Star now.",
+      "Fresh name! Everyone sees Nova Star now.",
     );
     expect(await page.evaluate(() => (window as any).__nameCalls)).toEqual([
       "Nova Star",

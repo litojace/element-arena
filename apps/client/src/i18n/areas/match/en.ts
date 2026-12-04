@@ -21,7 +21,7 @@ export const match = {
   "match.rite.chooseComeback":
     "Choose an upgrade for the rest of the match · comeback: one extra choice.",
   "match.rite.timer":
-    "Next round in {seconds} · a choice is made for you when time runs out",
+    "Next round in {seconds} · run out of time and we’ll pick for you",
   "match.rite.roulette":
     "Fighter roulette: everyone gets a new random fighter next round.",
   "match.rite.yours": "Your rites",
@@ -37,7 +37,7 @@ export const match = {
   "match.watch.raidLost": "{boss} still stands",
   "match.watch.revives": "{n} revives",
   "match.watch.playersReady": "The players are getting ready",
-  "match.watch.go": "Here we go.",
+  "match.watch.go": "Here we go!",
   "match.watch.eyebrow": "Watching · {code}",
   "match.results.aria": "Match results",
   "match.details.aria": "Match details",
@@ -83,16 +83,17 @@ export const match = {
   "match.brief.ready": "I’m ready",
   "match.countdown": "Get ready. Make your move.",
   "match.result.ffaWin": "Last one standing. Victory!",
-  "match.result.win": "Victory. Well played.",
+  "match.result.win": "Victory! Well played.",
   "match.result.ffaLoss": "{name} takes the free-for-all",
   "match.result.aRival": "A rival",
-  "match.result.loss": "A worthy fight.",
+  "match.result.loss": "GG. Good fight.",
   "match.result.opponent": "Opponent",
   "match.result.arcade":
     "Weekly arcade · XP and mission progress · PvP rating stays separate.",
   "match.coach.streak": "{n} losses in a row.",
-  "match.coach.practice": "A few minutes in Solo test can help.",
-  "match.coach.easier": "A few minutes in Solo test or an easier bot can help.",
+  "match.coach.practice": "A quick warm-up in Solo test can help.",
+  "match.coach.easier":
+    "A quick warm-up in Solo test or an easier bot can help.",
   "match.coach.practiceButton": "Practice {fighter}",
   "match.coach.tryLevel": "Try {level}",
   "match.result.nextBot": "Rematch the same bot, or head back",
@@ -107,7 +108,7 @@ export const match = {
   "match.result.backMenu": "Back to menu",
   "match.result.backLobby": "Return to lobby",
   "match.result.shareFailed": "Couldn’t make the result card on this browser.",
-  "match.raid.chapter": "Chapter {n} · your rites grow stronger",
+  "match.raid.chapter": "Chapter {n} · your rites power up",
   "match.hud.ready": "READY",
   "match.hud.exArmed": "EX ARMED",
   "match.hud.practice": "FREE PRACTICE",
