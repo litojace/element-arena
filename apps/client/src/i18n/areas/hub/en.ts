@@ -140,7 +140,7 @@ export const hub = {
   "hub.quick.ffaSearch": "Free-for-all search",
   "hub.quick.searchingPlayers": "Searching for players",
   "hub.quick.fillIn":
-    "Bots take the empty seats in {seconds} s. They're labelled (Bot).",
+    "Bots take the empty seats in {seconds} s. They're labeled (Bot).",
   "hub.quick.startBots": "Start with bots",
   "hub.quick.cancel": "Cancel",
   "hub.quick.starting": "Starting your match",
@@ -148,7 +148,7 @@ export const hub = {
   "hub.quick.searching": "Searching for an opponent",
   "hub.quick.noOne": "No one is free right now",
   "hub.quick.offer":
-    "Fight a sparring bot while you wait? It's an AI, labelled (Bot).",
+    "Fight a sparring bot while you wait? It's an AI, labeled (Bot).",
   "hub.quick.fightBot": "Fight a bot {seconds}",
   "hub.quick.keep": "Keep searching",
   "hub.quick.stopped":

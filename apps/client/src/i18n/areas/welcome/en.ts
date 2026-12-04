@@ -263,7 +263,7 @@ export const welcome = {
   "welcome.help.fighter.title": "Pick a fighter",
   "welcome.help.fighter.text":
     "{count} fighters, each with a basic attack, three skills and an ultimate. Switch with the arrows in the Lobby; Fighters shows every kit and its combo.",
-  "welcome.help.practise.title": "Practise first",
+  "welcome.help.practise.title": "Practice first",
   "welcome.help.practise.text":
     "Solo test puts you on a court with a training target to try every skill. Vs AI Easy is a gentle first real match.",
   "welcome.help.battle": "Battle",
@@ -448,5 +448,5 @@ export const welcome = {
     "Plug in or pair a controller and press any button.",
   "welcome.controls.pad.menu": "Menu",
   "welcome.controls.pad.move": "Move",
-  "welcome.controls.pad.aim": "Aim (centred: aims at the nearest opponent)",
+  "welcome.controls.pad.aim": "Aim (centered: aims at the nearest opponent)",
 };
