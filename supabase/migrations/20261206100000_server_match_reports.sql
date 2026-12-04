@@ -1,10 +1,8 @@
 -- Match reports come from the game server only, step 1 (docs/rewards-audit.md
 -- 6.1; owner, 4 Dec 2026). Safe to run again.
 --
--- arena_report_match(match, summary) is called with the player's own token,
--- so anyone signed in could call it directly with a summary they wrote. A
--- match with one person (against bots) is confirmed by that one report, so
--- such summaries counted (mastery, match history, achievements).
+-- A server-only report path: match summaries reach the database from the
+-- game server's service role, not the player's token.
 --
 -- Step 1 (this migration): arena_report_match_for(player, match, summary),
 -- the same rules for a player the caller names, callable by the service
