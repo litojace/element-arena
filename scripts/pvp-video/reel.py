@@ -152,9 +152,9 @@ def line(f):
     if fr["phase"] == "briefing":
         return "1V1 DUEL · FIRST TO 3"
     if fr["phase"] == "finished":
-        if a > b:
-            return "THE REVERSE SWEEP." if down_two else ("3–2. CLUTCH." if b == 2 else "VICTORY.")
-        return "SO CLOSE. RUN IT BACK?"
+        winner = name[me_id] if a > b else them
+        how = "THE REVERSE SWEEP." if a > b and down_two else f"{max(a, b)}–{min(a, b)}."
+        return f"{winner} WINS! {how}"
     if fr["phase"] == "intermission":
         return {
             (1, 0): "OPENING ROUND: YOURS", (2, 0): "2–0 UP. CLOSE IT OUT.",
@@ -296,6 +296,45 @@ def preview(seconds):
     end_card().save(out.with_name(f"{out.stem}-end.png"))
 
 
+def levelled(audio, seconds):
+    """The sound's filter: padded to the Reel's length, faded out over the
+    end card, raised to -14 LUFS (what Instagram plays at) and its peaks
+    held under -1.5 dBTP by a limiter. Measured first: loudnorm in one pass
+    guesses as it goes and misses both, and in two it falls back to that
+    when the peaks would go over."""
+    chain = f"apad,atrim=0:{seconds:.3f},afade=t=out:st={seconds - 2:.2f}:d=2"
+    # 4x oversampled so the limiter sees the peaks between samples, with
+    # room under -1.5 for what the AAC encoder adds.
+    limit = "aresample=192000,alimiter=limit=0.708:attack=1:release=60:level=disabled,aresample=48000"
+
+    def loudness(gain):
+        log = subprocess.run(
+            ["ffmpeg", "-hide_banner", "-nostats", "-i", str(audio), "-af",
+             f"{chain},volume={gain:.2f}dB,{limit},ebur128", "-f", "null", "-"],
+            capture_output=True, text=True, check=True).stderr
+        return float(log[log.rindex("I:"):].split()[1])
+
+    gain = 0.0
+    for _ in range(4):  # the limiter takes some back: raise again
+        miss = -14 - loudness(gain)
+        if abs(miss) < 0.2:
+            break
+        gain += miss
+    return f"{chain},volume={gain:.2f}dB,{limit}"
+
+
+def remux():
+    """MUX=1: the Reel's sound again, its picture kept."""
+    seconds = (len(frames) + round(END_SECONDS * FPS)) / FPS
+    tmp = out.with_name(out.stem + "-sound.mp4")
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(out), "-i", str(folder / "audio.wav"),
+         "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", levelled(folder / "audio.wav", seconds),
+         "-c:a", "aac", "-b:a", "192k", "-t", f"{seconds:.3f}", "-movflags", "+faststart", str(tmp)],
+        check=True)
+    tmp.replace(out)
+
+
 def main():
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -310,8 +349,7 @@ def main():
     enc = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-",
-         *(["-i", str(audio), "-af",
-            f"apad,afade=t=out:st={seconds - 2:.2f}:d=2,loudnorm=I=-14:TP=-1.5:LRA=11",
+         *(["-i", str(audio), "-af", levelled(audio, seconds),
             "-c:a", "aac", "-b:a", "192k", "-ar", "48000"] if audio.exists() else []),
          "-t", f"{seconds:.3f}", "-c:v", "libx264", "-preset", "slow", "-crf", "18",
          "-pix_fmt", "yuv420p", "-profile:v", "high", "-movflags", "+faststart", str(out)],
@@ -348,7 +386,9 @@ def main():
 
 
 if __name__ == "__main__":
-    if os.environ.get("PREVIEW"):
+    if os.environ.get("MUX"):
+        remux()
+    elif os.environ.get("PREVIEW"):
         out.parent.mkdir(parents=True, exist_ok=True)
         preview([int(t) for t in os.environ["PREVIEW"].split(",")])
     else:

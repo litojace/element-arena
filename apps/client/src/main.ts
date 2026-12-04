@@ -8984,15 +8984,14 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // about 46 CSS px at any zoom, and half the word.
     const zoom = (this.aimView?.zoomY ?? 1) * (this.scale.zoom || 1);
     const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
-    let x = pos.x;
     const y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
     const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
     const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
     const label = kit
       .addBattleText(
         this,
-        x,
-        y,
+        0,
+        0,
         name.toUpperCase(),
         {
           fontFamily: "system-ui, sans-serif",
@@ -9004,36 +9003,35 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         },
         renderScale(),
       )
-      .setOrigin(0.5)
+      .setOrigin(0.5);
+    // The name, its band and its tag move as one, kept inside the view
+    // every frame (they reach 28 past the word): over a caster at the
+    // court's edge it would be cut in half, the more as a knockout's
+    // push-in or your ultimate's punch narrows the view while it shows.
+    const half = label.width / 2 + 28;
+    const box = this.add
+      .container(calloutX(pos.x, half, this.cameras.main.worldView), y)
       .setDepth(47);
-    // Kept inside the view, its band and tag too (they reach 28 past the
-    // word): over a caster at the court's edge it would be cut in half.
-    x = calloutX(x, label.width / 2 + 28, this.cameras.main.worldView);
-    label.setX(x);
+    const keep = () =>
+      box.setX(calloutX(pos.x, half, this.cameras.main.worldView));
+    this.events.on(Ph.Scenes.Events.POST_UPDATE, keep);
+    box.once(Ph.GameObjects.Events.DESTROY, () =>
+      this.events.off(Ph.Scenes.Events.POST_UPDATE, keep),
+    );
+    box.add(label);
     if (reducedMotion) {
-      this.time.delayedCall(1000, () => label.destroy());
+      this.time.delayedCall(1000, () => box.destroy());
       return;
     }
     // A band of its colour behind the name, drawn across and then away.
     const band = this.add
-      .rectangle(x, y + 2, label.width + 36, label.height * 0.7, color, 0.42)
-      .setDepth(46.9)
+      .rectangle(0, 2, label.width + 36, label.height * 0.7, color, 0.42)
       .setScale(0, 1);
     const tag = this.add
-      .rectangle(
-        x - label.width / 2 - 22,
-        y + 2,
-        6,
-        label.height * 0.7,
-        0xffffff,
-        0.9,
-      )
-      .setDepth(46.95)
+      .rectangle(-label.width / 2 - 22, 2, 6, label.height * 0.7, 0xffffff, 0.9)
       .setAlpha(0);
-    label
-      .setAlpha(0)
-      .setPosition(x - 36, y)
-      .setScale(1.35, 0.8);
+    box.addAt([band, tag], 0);
+    label.setAlpha(0).setPosition(-36, 0).setScale(1.35, 0.8);
     this.tweens.add({
       targets: band,
       scaleX: 1,
@@ -9043,13 +9041,13 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     this.tweens.add({
       targets: tag,
       alpha: 0.9,
-      x: x - label.width / 2 - 14,
+      x: -label.width / 2 - 14,
       duration: 220,
       ease: "Cubic.Out",
     });
     this.tweens.add({
       targets: label,
-      x,
+      x: 0,
       alpha: 1,
       scaleX: 1,
       scaleY: 1,
@@ -9057,17 +9055,13 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       ease: "Back.Out",
     });
     this.tweens.add({
-      targets: [label, band, tag],
+      targets: box,
       y: `-=26`,
       alpha: 0,
       delay: 820,
       duration: 360,
       ease: "Cubic.In",
-      onComplete: () => {
-        label.destroy();
-        band.destroy();
-        tag.destroy();
-      },
+      onComplete: () => box.destroy(),
     });
   }
   /** On a painted court, hits, landings and dashes kick up its ground. */

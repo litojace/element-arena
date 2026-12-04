@@ -102,14 +102,15 @@ VICTORY.
    shows a knockout as play for that long before the round's card covers it
    (in the game the card comes up at once, over the blow). `timeline.ts`
    builds that timeline, shared with the sound so the two line up. About
-   two hours at `SCALE=2`.
+   an hour at `SCALE=2`.
 
 3. **Sound** (`audio.spec.ts`): the game's own music, court ambience and
    effects, played by the game's code into an OfflineAudioContext frame for
-   frame (a minute or so). Same `INTRO`, `BEAT`, `HOLD`:
+   frame (about four minutes). Same `INTRO`, `BEAT`, `HOLD`; `TAIL` carries
+   the music (the victory tune) on under the end card:
 
    ```bash
-   PW_CHROMIUM=... ROUND=pvp-video/duel.json OUT=pvp-video/duel INTRO=2.5 BEAT=1.2 HOLD=4 \
+   PW_CHROMIUM=... ROUND=pvp-video/duel.json OUT=pvp-video/duel INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 \
      npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
    npx tsx scripts/pvp-video/frames.ts pvp-video/duel.json pvp-video/duel/frames.json 2.5 1.2 4
    ```
@@ -121,7 +122,8 @@ VICTORY.
    card. The window follows the fight with the same virtual camera as
    `direct.py` (`camera.py`) at about the master's own pixels (sharp), holds
    still from a knockout to the round's card, and shows the game's cards
-   whole. The sound is levelled to −14 LUFS.
+   whole. The sound is raised to −14 LUFS, peaks held under −1.5 dBTP by an
+   oversampled limiter (measured, not loudnorm's one-pass guess).
 
    ```bash
    python3 scripts/pvp-video/reel.py pvp-video/duel pvp-video/reel/duel-reel.mp4
@@ -129,5 +131,6 @@ VICTORY.
 
    `DRY=1` prints the camera's motion, `PREVIEW=1,6,20` makes PNGs at those
    seconds from the stills (and the end card) to check the layout,
-   `NAMES=a,b` the two gamer tags. Instagram's own buttons cover the bottom
+   `NAMES=a,b` the two gamer tags, `MUX=1` puts the sound on again and
+   keeps the picture (after a new `audio.wav`). Instagram's own buttons cover the bottom
    ~320 px and the right edge: keep words between y 200 and 1600.

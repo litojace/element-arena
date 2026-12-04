@@ -11,11 +11,13 @@
  *   same repeat gaps and voice limits as audio.ts;
  * - the countdown's ticks and "go", and "ultimate ready".
  *
- *   ROUND=pvp-video/duel.json OUT=pvp-video/duel INTRO=2.5 BEAT=1.2 HOLD=4 \
+ *   ROUND=pvp-video/duel.json OUT=pvp-video/duel INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 \
  *     npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
  *
- * INTRO, BEAT and HOLD as given to record.spec.ts, so the two line up. Writes
- * OUT/audio.wav (48 kHz stereo, 16-bit), the same length as the video.
+ * INTRO, BEAT and HOLD as given to record.spec.ts, so the two line up. TAIL
+ * (seconds, default 0) goes on after the video, for the music to carry on
+ * under an end card (the victory tune runs about 7.7 s). Writes
+ * OUT/audio.wav (48 kHz stereo, 16-bit).
  */
 import { expect, test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -48,10 +50,11 @@ test("duel audio", async ({ page }) => {
     };
   });
   const arena: string = snaps[0].arena;
+  const tail = Number(process.env.TAIL) || 0;
 
   await page.goto("/");
   const wav: string = await page.evaluate(
-    async ({ root, timeline, tick, arena }) => {
+    async ({ root, timeline, tick, arena, tail }) => {
       const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
       const { ProSynth } = await import(src("pro-synth.ts"));
       const {
@@ -70,7 +73,7 @@ test("duel audio", async ({ page }) => {
       );
 
       const rate = 48000;
-      const seconds = timeline.length / tick;
+      const seconds = timeline.length / tick + tail;
       const ctx = new OfflineAudioContext(2, Math.ceil(rate * seconds), rate);
       // The player's default levels and audio.ts's buses and limiters.
       const MUSIC = 0.35,
@@ -219,7 +222,7 @@ test("duel audio", async ({ page }) => {
         bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       return btoa(bin);
     },
-    { root: ROOT, timeline, tick, arena },
+    { root: ROOT, timeline, tick, arena, tail },
   );
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "audio.wav"), Buffer.from(wav, "base64"));
