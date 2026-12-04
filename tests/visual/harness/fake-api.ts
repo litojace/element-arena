@@ -302,7 +302,7 @@ window.fetch = async (input, init) => {
       }
       return Response.json({ avatar: f.__avatar ?? null });
     }
-    // Your dens (docs/lobby-dens.md, migration 20261205100000):
+    // Your dens (docs/lobby-dens.md, migration 20261205120000):
     // window.__dens is what the account has ({ den, owned }, the default
     // den and none bought unless a test sets it); choosing one moves you to
     // it, buying adds it (the client checks the level and price, the fake

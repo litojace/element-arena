@@ -804,7 +804,7 @@ export function installAccountRoutes(
       res.json({ ok: true });
     }),
   );
-  // Your dens (migration 20261205100000, packages/shared/src/lobby-dens.ts):
+  // Your dens (migration 20261205120000, packages/shared/src/lobby-dens.ts):
   // the room behind your party on the Lobby's stage. The database decides
   // what is open (free, your level, bought) and charges for a den; a change
   // re-reads how your party sees you (the client sends party-look).
