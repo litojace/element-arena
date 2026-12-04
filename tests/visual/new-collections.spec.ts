@@ -48,43 +48,73 @@ const GREEN = [95, 220, 122],
 /**
  * Where one of the Rainbow's bands runs across a picture: its share of the
  * width, and how far its ends stay from the left and right edges (as
- * shares too; an arch cut by an edge has 0 there).
+ * shares too; an arch cut by an edge has 0 there). With `piece`, only
+ * patches of the colour at least that many pixels big count: the band
+ * comes in a few long pieces (the fighter covers part of it), while the
+ * sparkles that burst where it lands are small specks of the same colour,
+ * and can fly out past its foot.
  */
-const band = (page: Page, png: Buffer, rgb: number[]) =>
+const band = (page: Page, png: Buffer, rgb: number[], piece = 0) =>
   page.evaluate(
-    async ([b64, [R, G, B]]) => {
+    async ([b64, [R, G, B], piece]) => {
       const img = new Image();
       img.src = `data:image/png;base64,${b64}`;
       await img.decode();
       const c = document.createElement("canvas");
-      c.width = img.width;
-      c.height = img.height;
+      const w = (c.width = img.width),
+        h = (c.height = img.height);
       const ctx = c.getContext("2d")!;
       ctx.drawImage(img, 0, 0);
-      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      const d = ctx.getImageData(0, 0, w, h).data;
+      const on = new Uint8Array(w * h);
+      for (let i = 0; i < on.length; i++)
+        on[i] = Number(
+          Math.abs(d[i * 4] - R) < 40 &&
+            Math.abs(d[i * 4 + 1] - G) < 40 &&
+            Math.abs(d[i * 4 + 2] - B) < 45,
+        );
       let min = Infinity,
         max = -Infinity;
-      for (let i = 0; i < d.length; i += 4) {
-        const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-        if (
-          Math.abs(r - R) < 40 &&
-          Math.abs(g - G) < 40 &&
-          Math.abs(b - B) < 45
-        ) {
-          const x = (i / 4) % c.width;
-          min = Math.min(min, x);
-          max = Math.max(max, x);
+      // Each patch of touching pixels in turn, with its left and right ends.
+      const queue: number[] = [];
+      for (let start = 0; start < on.length; start++) {
+        if (on[start] !== 1) continue;
+        on[start] = 2;
+        queue.length = 0;
+        queue.push(start);
+        let lo = Infinity,
+          hi = -Infinity;
+        for (let k = 0; k < queue.length; k++) {
+          const i = queue[k],
+            x = i % w,
+            y = (i - x) / w;
+          lo = Math.min(lo, x);
+          hi = Math.max(hi, x);
+          for (let dy = -1; dy <= 1; dy++)
+            for (let dx = -1; dx <= 1; dx++) {
+              const nx = x + dx,
+                ny = y + dy,
+                j = ny * w + nx;
+              if (nx >= 0 && nx < w && ny >= 0 && ny < h && on[j] === 1) {
+                on[j] = 2;
+                queue.push(j);
+              }
+            }
+        }
+        if (queue.length >= piece) {
+          min = Math.min(min, lo);
+          max = Math.max(max, hi);
         }
       }
       return max > min
         ? {
-            span: (max - min) / c.width,
-            left: min / c.width,
-            right: (c.width - 1 - max) / c.width,
+            span: (max - min) / w,
+            left: min / w,
+            right: (w - 1 - max) / w,
           }
         : { span: 0, left: 0, right: 0 };
     },
-    [png.toString("base64"), rgb] as const,
+    [png.toString("base64"), rgb, piece] as const,
   );
 
 for (const collection of COLLECTIONS)
@@ -271,8 +301,10 @@ for (const size of SIZES.filter(
             .toBeGreaterThan(0.6);
           // The outer band comes down inside the stage on both sides, with
           // room to spare: about 0.07 of the stage's width each side (cut
-          // off, it ran to the edge's last pixel, 0.004).
-          const red = await band(page, picture, RED);
+          // off, it ran to the edge's last pixel, 0.004). Its landing
+          // sparkles fly past the right foot (to 0.026 in CI, 4 Dec 2026,
+          // once each press replayed the burst), so they don't count.
+          const red = await band(page, picture, RED, 100);
           expect(red.left, "arch's left foot on the stage").toBeGreaterThan(
             0.03,
           );
