@@ -4,6 +4,7 @@ import { fxFor, type Fx } from "./fx-engine";
 import {
   TAU,
   ease,
+  hash,
   type FxKit,
   type G,
   type Shot,
@@ -320,6 +321,46 @@ function stormBurst(
       );
     }
     fx.glow(x, y - 12, 60 * (1 - k * 0.5), color, 0.4 * (1 - k));
+    if (fx.lavish) {
+      // Wind tears out from the eye in streaks, ahead of the leaves.
+      for (let i = 0; i < 16; i++) {
+        const ang = (i * TAU) / 16 + hash(i + 9) * 0.2,
+          d0 = 30 + R * 0.25 * ease(k),
+          d1 = 30 + R * (0.45 + hash(i * 3) * 0.5) * ease(Math.min(1, k * 1.4));
+        fx.floor
+          .lineStyle(2.5, i % 2 ? LEAF_LIGHT : 0xffffff, 0.7 * (1 - k))
+          .lineBetween(
+            x + Math.cos(ang) * d0,
+            y + 6 + Math.sin(ang) * d0 * SQ,
+            x + Math.cos(ang) * d1,
+            y + 6 + Math.sin(ang) * d1 * SQ,
+          );
+      }
+      // A second, slower ring of leaves, turning as it flies.
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * TAU) / 12 + Math.PI / 12 + k * 1.2,
+          d = 30 + (R * 0.75 - 30) * ease(k);
+        leaf(
+          fx.solid,
+          x + Math.cos(ang) * d,
+          y - 8 + Math.sin(ang) * d * SQ,
+          14,
+          ang + k * 6,
+          i % 3 ? LEAF_DEEP : BLOOM,
+          0.9 * (1 - k),
+        );
+      }
+      if (k > 0.12)
+        fx.shockwave(
+          x,
+          y + 6,
+          R * 0.85 * ease((k - 0.12) / 0.88),
+          (k - 0.12) / 0.88,
+          LEAF_LIGHT,
+          5,
+          SQ,
+        );
+    }
   });
 }
 /**
@@ -508,6 +549,27 @@ function stormCast(
         i % 2 ? LEAF : LEAF_DEEP,
         0.9 * (1 - k),
       );
+    }
+    if (fx.lavish) {
+      // The wind picks up: three spiral gusts wind out from Pangrove.
+      for (let arm = 0; arm < 3; arm++) {
+        const pts = Array.from({ length: 10 }, (_, j) => {
+          const t = j / 9,
+            ang = (arm * TAU) / 3 + k * 6 + t * 2.4,
+            d = 14 + (a.radius * 0.9 - 14) * ease(k) * t;
+          return {
+            x: p.x + Math.cos(ang) * d,
+            y: p.y - 10 + Math.sin(ang) * d * SQ,
+          };
+        });
+        fx.g
+          .lineStyle(3, arm % 2 ? LEAF_LIGHT : 0xffffff, 0.75 * (1 - k))
+          .strokePoints(pts, false);
+      }
+      const R = 20 + a.radius * ease(k);
+      fx.floor
+        .lineStyle(3, LEAF_LIGHT, 0.6 * (1 - k))
+        .strokeEllipse(p.x, p.y + 6, R * 2, R * 2 * SQ);
     }
   });
 }
@@ -809,6 +871,37 @@ export function drawLeafStorm(
       .lineStyle(2 + 2 * soon, soon > 0 ? LEAF_LIGHT : LEAF, 0.35 + 0.45 * soon)
       .strokeEllipse(x, y + 8, reach * 2, reach * 2 * SQ),
   );
+  if (fx.lavish) {
+    // Wind rings whirling inside the storm, with the blades.
+    const spin = blades[0]?.angle ?? 0;
+    for (const [f, off, len] of [
+      [0.45, 0.6, 1.4],
+      [0.7, 2.4, 1.1],
+      [0.45, 3.7, 1.0],
+    ] as const) {
+      const pts = Array.from({ length: 9 }, (_, j) => {
+        const t = spin * 1.3 + off - (j / 8) * len;
+        return {
+          x: x + Math.cos(t) * a.radius * f,
+          y: y - 6 + Math.sin(t) * a.radius * f * SQ,
+        };
+      });
+      fx.g.lineStyle(2, 0xffffff, 0.45 + 0.3 * soon).strokePoints(pts, false);
+    }
+    // Grass flattened round the reach, brightening as the burst nears.
+    for (let i = 0; i < 18; i++) {
+      const t = (i * TAU) / 18 + spin * 0.5,
+        d = reach * 0.93;
+      fx.floor
+        .lineStyle(2, LEAF_LIGHT, 0.25 + 0.5 * soon)
+        .lineBetween(
+          x + Math.cos(t) * d,
+          y + 8 + Math.sin(t) * d * SQ,
+          x + Math.cos(t + 0.12) * d,
+          y + 8 + Math.sin(t + 0.12) * d * SQ,
+        );
+    }
+  }
   for (const b of blades) {
     const dx = b.x - x,
       dy = b.y - y;

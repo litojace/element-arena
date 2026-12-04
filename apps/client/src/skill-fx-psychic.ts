@@ -97,6 +97,30 @@ function glyph(
   g.lineStyle(1.5, color, 0.55 * alpha).strokePoints(tri(-spin), true);
   g.strokePoints(tri(-spin + Math.PI), true);
 }
+/** A four-point twinkle drawn in lines (no glow sprite). */
+function twinkle(
+  fx: Fx,
+  x: number,
+  y: number,
+  size: number,
+  color: number,
+  alpha: number,
+) {
+  if (size <= 0.5 || alpha <= 0) return;
+  fx.g
+    .lineStyle(2, color, alpha)
+    .lineBetween(x - size, y, x + size, y)
+    .lineBetween(x, y - size * 1.3, x, y + size * 1.3);
+  fx.g
+    .lineStyle(1.5, WHITE, alpha)
+    .lineBetween(x - size * 0.4, y - size * 0.4, x + size * 0.4, y + size * 0.4)
+    .lineBetween(
+      x - size * 0.4,
+      y + size * 0.4,
+      x + size * 0.4,
+      y - size * 0.4,
+    );
+}
 const floatMotes = (
   fx: Fx,
   x: number,
@@ -343,6 +367,27 @@ function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
     fx.solid.fillStyle(c, 0.95 * open).fillEllipse(x, ey, 54, 24 * open);
     fx.solid.fillStyle(WHITE, open).fillCircle(x, ey, 7 * open);
     fx.glow(x, ey, 60, c, 0.5 * open);
+    if (fx.lavish) {
+      // Lashes of light round the eye, and its gaze settling on the mark.
+      for (let i = 0; i < 9; i++) {
+        const aa = Math.PI + (i / 8) * Math.PI,
+          l0 = 34,
+          l1 = 34 + 22 * open;
+        fx.g
+          .lineStyle(3, i % 2 ? PINK : CYAN, 0.95 * open)
+          .lineBetween(
+            x + Math.cos(aa) * l0,
+            ey + Math.sin(aa) * l0 * 0.55,
+            x + Math.cos(aa) * l1,
+            ey + Math.sin(aa) * l1 * 0.55,
+          );
+      }
+      for (const side of [-1, -0.35, 0.35, 1]) {
+        const gx = x + side * r * (1.1 - k * 0.4),
+          gy = y + Math.abs(side) * r * 0.2;
+        fx.g.lineStyle(2.5, c, 0.3 + k * 0.5).lineBetween(x, ey + 10, gx, gy);
+      }
+    }
     return;
   }
   const k = (progress - strikeAt) / (1 - strikeAt);
@@ -379,6 +424,51 @@ function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
         .lineStyle(4, i % 2 ? CYAN : PINK, 0.85 * (1 - k))
         .strokePoints(pts, false);
     }
+  }
+  if (fx.lavish) {
+    // Walls of the maze: short spokes joining the turning rings.
+    const grow = ease(Math.min(1, k * 2.5));
+    for (let i = 0; i < 12; i++) {
+      const aa = (i * TAU) / 12 + (i % 2 ? 1 : -1) * (now / 900),
+        r0 = r * (0.3 + (i % 2) * 0.32) * grow,
+        r1 = r0 + r * 0.34 * grow,
+        x0 = x + Math.cos(aa) * r0,
+        y0 = y + Math.sin(aa) * r0 * 0.82,
+        x1 = x + Math.cos(aa) * r1,
+        y1 = y + Math.sin(aa) * r1 * 0.82,
+        fade = 1 - k * 0.85;
+      fx.floor
+        .lineStyle(6, i % 2 ? PINK : CYAN, 0.9 * fade)
+        .lineBetween(x0, y0, x1, y1);
+      fx.floor.lineStyle(2, WHITE, 0.8 * fade).lineBetween(x0, y0, x1, y1);
+    }
+    // The eye overhead breaks into glinting shards that fall away.
+    if (k < 0.4) {
+      const f = 1 - k / 0.4,
+        ey = y - 120;
+      for (let i = 0; i < 6; i++) {
+        const aa = (i * TAU) / 6 + 0.3,
+          d = 10 + ease(k / 0.4) * 60,
+          px = x + Math.cos(aa) * d,
+          py = ey + Math.sin(aa) * d * 0.6 + k * 90;
+        fx.g
+          .lineStyle(3, i % 2 ? PINK : CYAN, 0.9 * f)
+          .lineBetween(px, py, px + Math.cos(aa + 1.2) * 8, py + 6);
+      }
+    }
+    // A lens ripple past the maze's edge, a beat behind.
+    if (k > 0.25)
+      lensRing(
+        fx,
+        x,
+        y,
+        r * (1.05 + ease((k - 0.25) / 0.75) * 0.4),
+        c,
+        0.9 * (1 - k),
+        3.5,
+        0.82,
+        true,
+      );
   }
   // The psychic hammer: a shaft from above, then the floor ripples.
   const shaft = Math.max(0, 1 - k * 2.2);
@@ -478,6 +568,21 @@ function strikeWindup(
   );
   glyph(fx, tx, ty, a.radius * 0.5, color, k * 0.8, now / 400);
   fx.glow(x, y - 16, 20 + k * 30, color, 0.4 + k * 0.4);
+  if (fx.lavish) {
+    // A dotted thread of thought runs from Mystowl's brow to the mark.
+    const sx = x,
+      sy = y - 30,
+      steps = Math.max(4, Math.round(d / 22));
+    for (let i = 0; i < steps; i++) {
+      const t = (i + ((now / 260) % 1)) / steps;
+      if (t > k + 0.15) break;
+      const px = sx + (tx - sx) * t,
+        py = sy + (ty - sy) * t - Math.sin(t * Math.PI) * 30;
+      fx.g
+        .fillStyle(i % 2 ? PINK : CYAN, 0.6 + k * 0.3)
+        .fillCircle(px, py, 2 + k);
+    }
+  }
   void hash;
 }
 
@@ -853,6 +958,20 @@ function hopTakeoff(
         cy + Math.sin(angle) * 60 * ease(k) - 20 * k,
       );
     if (big) fx.glow(x, cy - 80 * ease(k), 30, MOON, 0.7 * fade, false, 3);
+    if (big && fx.lavish)
+      // Stars scatter up and out from where the rabbit sprang.
+      for (let i = 0; i < 7; i++) {
+        const aa = -Math.PI / 2 + (i - 3) * 0.45,
+          d = 20 + ease(k) * 70;
+        twinkle(
+          fx,
+          x + Math.cos(aa) * d,
+          cy + Math.sin(aa) * d - k * 20,
+          5 * fade + 1,
+          i % 2 ? PINK : MOON,
+          fade,
+        );
+      }
   });
 }
 /** Landing: a little moonburst out to the real radius. */
@@ -978,6 +1097,34 @@ function fullMoonWindup(
   fx.glow(x, my, 40 + k * 50, MOON, 0.35 + k * 0.35);
   crescent(fx, x, my, 10 + k * 18, 0, 0.6 + k * 0.4, k > 0.5);
   fx.glow(x, y, 50 * (0.6 + k * 0.4), color, 0.25 + k * 0.3, true);
+  if (fx.lavish) {
+    // Stars come out round the moon, twinkling in turn.
+    for (let i = 0; i < 6; i++) {
+      const aa = (i * TAU) / 6 + now / 2000,
+        d = 34 + k * 26 + (i % 2) * 10,
+        tw = 0.5 + 0.5 * Math.sin(now / 160 + i * 1.7);
+      twinkle(
+        fx,
+        x + Math.cos(aa) * d,
+        my + Math.sin(aa) * d * 0.7,
+        3 + tw * 3,
+        i % 2 ? PINK : MOON,
+        (0.3 + k * 0.6) * tw,
+      );
+    }
+    // The leap's arc, drawn in dots toward where the moon will land.
+    for (let i = 1; i < 10; i++) {
+      const tt = i / 10;
+      if (tt > k + 0.1) break;
+      fx.g
+        .fillStyle(MOON, 0.25 + k * 0.45)
+        .fillCircle(
+          x + (t.x - x) * tt,
+          y + (t.y - y) * tt - Math.sin(tt * Math.PI) * 90,
+          2,
+        );
+    }
+  }
   // Moon dust drawn up into it.
   fx.trail(`fmw${Math.round(x)}`, 0.04, () =>
     fx.burst({
@@ -1019,6 +1166,16 @@ function fullMoonCrash(
         mr = 30 + kk * 16;
       // A streak of moonlight behind it as it drops.
       fx.glow(x, my - mr * 2.2, mr * 1.1, MOON, 0.35, false, 3.2);
+      if (fx.lavish)
+        // Shooting stars fall with it.
+        for (const side of [-1, 1, -2, 2]) {
+          const sx = x + side * (mr + 14),
+            sy = my - Math.abs(side) * 18;
+          fx.g
+            .lineStyle(2, Math.abs(side) > 1 ? PINK : MOON, 0.7)
+            .lineBetween(sx, sy - 50, sx, sy);
+          twinkle(fx, sx, sy, 4, MOON, 0.9);
+        }
       crescent(fx, x, my, mr, 0, 1, true);
       fx.floorSolid
         .fillStyle(0x000000, 0.15 + kk * 0.2)
@@ -1042,6 +1199,22 @@ function fullMoonCrash(
         grav: 1000,
       });
       moonDust(fx, x, y, 30, [r * 1, r * 2.6], color);
+      if (fx.lavish)
+        fx.burst({
+          x,
+          y: y - 20,
+          z: 20,
+          count: 16,
+          kind: "spark",
+          color: [MOON, PINK, WHITE],
+          angle: -Math.PI / 2,
+          spread: 1.5,
+          speed: [80, 240],
+          up: [220, 480],
+          life: [0.5, 0.9],
+          size: [1, 2],
+          grav: 600,
+        });
       fx.shake(320, 0.009);
     }
     const kk = (k - 0.16) / 0.84,
@@ -1059,6 +1232,49 @@ function fullMoonCrash(
       lensRing(fx, x, y, r * ease(ki), color, 1 - ki, 9 - i * 2.5, SQ, true);
     }
     fx.shockwave(x, y, r * out, kk, MOON, 14);
+    if (fx.lavish) {
+      // Moonlight floods out through cracks in the ground.
+      if (kk < 0.6) {
+        const f = 1 - kk / 0.6;
+        for (let i = 0; i < 10; i++) {
+          const aa = (i * TAU) / 10 + hash(i + 3) * 0.4,
+            len = r * (0.4 + out * 0.6) * (0.75 + hash(i * 5) * 0.3),
+            mx = x + Math.cos(aa + 0.15) * len * 0.5,
+            my = y + Math.sin(aa + 0.15) * len * 0.5 * SQ;
+          fx.floor
+            .lineStyle(3, MOON, 0.8 * f)
+            .lineBetween(x, y, mx, my)
+            .lineBetween(
+              mx,
+              my,
+              x + Math.cos(aa) * len,
+              y + Math.sin(aa) * len * SQ,
+            );
+        }
+      }
+      // A ring of stars twinkling round the rim, and a second ring.
+      for (let i = 0; i < 8; i++) {
+        const aa = (i * TAU) / 8 + kk,
+          tw = 0.5 + 0.5 * Math.sin(kk * 30 + i * 2);
+        twinkle(
+          fx,
+          x + Math.cos(aa) * r * out,
+          y + Math.sin(aa) * r * out * SQ - 10,
+          4 + tw * 4,
+          i % 2 ? PINK : MOON,
+          fade * tw,
+        );
+      }
+      if (kk > 0.2)
+        fx.shockwave(
+          x,
+          y,
+          r * 1.3 * ease((kk - 0.2) / 0.8),
+          (kk - 0.2) / 0.8,
+          PINK,
+          6,
+        );
+    }
     // The moon sinks into the ground and fades as moonlight.
     const sink = Math.max(0, 1 - kk * 2.5);
     crescent(fx, x, y - 30 + kk * 20, 46 * sink, 0, sink, true);
