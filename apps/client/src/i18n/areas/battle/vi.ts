@@ -95,5 +95,6 @@ const lines: Lines<typeof battle> = {
   // A countdown in a sentence ("Next round in {seconds}").
   "battle.seconds.one": "{n} giây",
   "battle.seconds.other": "{n} giây",
+  "battle.nameplate.you": "{name} · BẠN",
 };
 export default lines;

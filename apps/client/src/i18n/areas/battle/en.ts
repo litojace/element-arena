@@ -104,4 +104,6 @@ export const battle = {
   // A countdown in a sentence ("Next round in {seconds}").
   "battle.seconds.one": "{n} second",
   "battle.seconds.other": "{n} seconds",
+  // Over your own fighter in a match (player-nameplate.ts).
+  "battle.nameplate.you": "{name} · YOU",
 };
