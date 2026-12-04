@@ -10,6 +10,7 @@ const mock = vi.hoisted(() => ({
   onResize: undefined as undefined | (() => void),
   render: vi.fn(),
   reset: vi.fn(),
+  restart: vi.fn(),
   destroy: vi.fn(),
   rigDestroy: vi.fn(),
   rigs: vi.fn(),
@@ -113,6 +114,7 @@ vi.mock("../../apps/client/src/animation/rig", () => ({
     }
     root = { setScale: vi.fn() };
     controller = { reset: mock.reset };
+    restart = mock.restart;
     render = mock.render;
     destroy = mock.rigDestroy;
   },
@@ -612,7 +614,10 @@ it.each(["entrance", "victory"])(
       ],
     ).toBe(false);
     const rigs = mock.rigs.mock.calls.length;
+    expect(mock.restart).not.toHaveBeenCalled();
     dispose.replay();
+    // The rig starts over, so the effect's burst plays again (rig.restart).
+    expect(mock.restart).toHaveBeenCalledOnce();
     draw();
     expect(
       mock.render.mock.lastCall![0][

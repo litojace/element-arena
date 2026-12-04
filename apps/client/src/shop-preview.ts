@@ -829,7 +829,7 @@ export function mountShopPreview(
         cycle = -1;
         ultimateCast = { cycle: -1 };
         dirty = true;
-        rig?.controller.reset();
+        rig?.restart();
         syncLoop();
       },
       suspend(value: boolean) {
