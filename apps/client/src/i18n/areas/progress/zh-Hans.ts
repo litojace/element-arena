@@ -299,7 +299,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "{pet}的能力",
   "progress.pets.wakeGroup": "唤醒能力",
   "progress.pets.fair":
-    "能力对人机、首领和尖塔有效。和玩家对战时，宠物只负责陪你玩。能力沉睡后宠物依然是你的；皮肤永久归你。",
+    "能力对人机、首领和尖塔有效，人机也会带一只同种宠物。和玩家对战时，宠物只负责陪你玩。能力沉睡后宠物依然是你的；皮肤永久归你。",
   "progress.pets.power.mend": "治愈",
   "progress.pets.power.mend.text": "被击中时：10%几率回复5%生命。",
   "progress.pets.power.thorns": "荆棘",

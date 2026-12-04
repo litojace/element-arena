@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation.js";
+import { RaidArena } from "../../apps/server/src/raid.js";
 import { BotBrain } from "../../apps/server/src/bot.js";
 import {
   CHARACTERS,
@@ -8,6 +9,8 @@ import {
   PET_RULES,
   PLATES,
   maxHealth,
+  botPetLoadout,
+  PET_SKIN_BY_ID,
   type PetSpecies,
 } from "../../packages/shared/src/index.js";
 
@@ -262,5 +265,144 @@ describe("pet powers", () => {
     // `duel` drew nothing from `random` for a duel on Classic, so both are
     // at the start of the same stream.
     expect(next(withPets)).toEqual(next(plain));
+  });
+});
+
+/**
+ * Bots bring pets too (owner, 4 Dec 2026): while a person's pet power is
+ * awake, each bot in the match has a pet of the same species.
+ */
+describe("bots' pets", () => {
+  it("a bot you fight brings a pet of your pet's species, in another look", () => {
+    for (const sp of ["sproutling", "quillpup", "shellkin"] as const) {
+      const a = duel(sp);
+      const [me, foe] = a.players;
+      a.tick();
+      expect(foe.pet?.species).toBe(sp);
+      expect(foe.pet?.power).toBe(true);
+      expect(foe.pet?.skin).not.toBe(me.pet!.skin);
+      expect(PET_SKIN_BY_ID[foe.pet!.skin].species).toBe(sp);
+      expect(a.petAwake(foe)).toBe(true);
+      // Its power answers your hits on it, as yours answers its.
+      const powers = new Set<string>();
+      for (let i = 0; i < 400; i++) {
+        foe.hp = maxHealth("cindrake", a.mode, a.players.length);
+        me.hp = health(a);
+        const before = a.serial;
+        a.time += 15;
+        a.damage(foe, 30, "me", SKILL);
+        (a as unknown as { dealPetReflects(): void }).dealPetReflects();
+        for (const e of a.events)
+          if (e.id > before && e.kind === "pet") powers.add(e.owner ?? "");
+      }
+      expect([...powers]).toEqual(["foe"]);
+    }
+  });
+
+  it("no pet for bots while yours sleeps, has run out, or there is none", () => {
+    for (const a of [
+      duel(null),
+      duel("sproutling", { power: false }),
+      duel("sproutling", { until: Date.now() - 1000 }),
+    ]) {
+      a.tick();
+      expect(a.players[1].pet).toBeUndefined();
+    }
+  });
+
+  it("the bots' pets go once yours sleeps, and change with your species", () => {
+    const a = duel("quillpup");
+    const [me, foe] = a.players;
+    a.syncBotPets();
+    const first = foe.pet;
+    a.syncBotPets();
+    expect(foe.pet).toBe(first);
+    me.pet = { ...me.pet!, species: "shellkin", skin: "pet-shellkin-classic" };
+    a.syncBotPets();
+    expect(foe.pet?.species).toBe("shellkin");
+    me.pet = { ...me.pet, until: Date.now() - 1 };
+    a.syncBotPets();
+    expect(foe.pet).toBeUndefined();
+  });
+
+  it("every bot in the match brings one, allies too, taking the people's species in turn", () => {
+    const a = new Arena("PETS22", "2v2");
+    a.add("me", "Me", "voltkit");
+    a.add("mate", "Mate", "cindrake");
+    a.add("b1", "B1", "voltkit");
+    a.add("b2", "B2", "cindrake");
+    for (const id of ["mate", "b1", "b2"])
+      a.bots.set(id, new BotBrain(id, "hard", 3));
+    a.start();
+    a.players[0].pet = {
+      species: "sproutling",
+      skin: "pet-sproutling-classic",
+      power: true,
+    };
+    a.syncBotPets();
+    expect(a.players.map((p) => p.pet?.species)).toEqual([
+      "sproutling",
+      "sproutling",
+      "sproutling",
+      "sproutling",
+    ]);
+  });
+
+  it("no pets for bots when a person is an enemy: there yours is company only", () => {
+    const a = new Arena("PETPVP", "2v2");
+    a.add("me", "Me", "voltkit");
+    a.add("you", "You", "voltkit");
+    a.add("b1", "B1", "cindrake");
+    a.add("b2", "B2", "cindrake");
+    a.bots.set("b1", new BotBrain("b1", "hard", 3));
+    a.bots.set("b2", new BotBrain("b2", "hard", 4));
+    a.start();
+    const [me, you] = a.players;
+    expect(a.teamOf(me)).not.toBe(a.teamOf(you));
+    me.pet = { species: "quillpup", skin: "pet-quillpup-classic", power: true };
+    a.syncBotPets();
+    expect(a.players.some((p) => a.bots.has(p.id) && p.pet)).toBe(false);
+  });
+
+  it("leaves a pet it didn't give (balance runs), and raids never give one", () => {
+    const a = duel("sproutling");
+    const mine = {
+      species: "shellkin" as const,
+      skin: "pet-shellkin-classic",
+      power: true,
+    };
+    a.players[1].pet = mine;
+    a.syncBotPets();
+    expect(a.players[1].pet).toBe(mine);
+
+    const raid = new RaidArena("PETRAID");
+    raid.add("p0", "Host");
+    raid.add("p1", "Friend");
+    raid.start();
+    raid.players[0].pet = {
+      species: "sproutling",
+      skin: "pet-sproutling-classic",
+      power: true,
+    };
+    expect(raid.standIn("p1")).toBe(true);
+    raid.tick();
+    expect(raid.players.find((p) => p.id === "p1")?.pet).toBeUndefined();
+  });
+
+  it("a bot's look is its own: the same bot, the same look; never yours", () => {
+    for (const sp of ["sproutling", "quillpup", "shellkin"] as const) {
+      const looks = new Set<string>();
+      for (let i = 0; i < 200; i++) {
+        const pet = botPetLoadout(sp, `bot-ROOM${i}`, `pet-${sp}-classic`);
+        expect(pet).toEqual(
+          botPetLoadout(sp, `bot-ROOM${i}`, `pet-${sp}-classic`),
+        );
+        expect(pet.skin).not.toBe(`pet-${sp}-classic`);
+        expect(PET_SKIN_BY_ID[pet.skin].species).toBe(sp);
+        looks.add(pet.skin);
+      }
+      // Rooms show many looks, not one.
+      expect(looks.size).toBeGreaterThan(12);
+    }
   });
 });

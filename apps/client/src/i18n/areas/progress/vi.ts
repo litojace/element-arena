@@ -306,7 +306,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "Năng lực của {pet}",
   "progress.pets.wakeGroup": "Đánh thức năng lực",
   "progress.pets.fair":
-    "Năng lực có tác dụng khi đánh bot, boss và Tháp. Đấu với người thì bé chỉ đi chơi cùng thôi. Năng lực ngủ thì bé vẫn là của bạn; skin là của bạn mãi mãi.",
+    "Năng lực có tác dụng khi đánh bot, boss và Tháp, và bot cũng dắt theo một bé cùng loài. Đấu với người thì bé chỉ đi chơi cùng thôi. Năng lực ngủ thì bé vẫn là của bạn; skin là của bạn mãi mãi.",
   "progress.pets.power.mend": "Hồi phục",
   "progress.pets.power.mend.text": "Khi bạn trúng đòn: 10% cơ hội hồi 5% máu.",
   "progress.pets.power.thorns": "Gai nhọn",

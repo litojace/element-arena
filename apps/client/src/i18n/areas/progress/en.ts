@@ -324,7 +324,7 @@ export const progress = {
   "progress.pets.powerLabel": "{pet}'s power",
   "progress.pets.wakeGroup": "Wake its power",
   "progress.pets.fair":
-    "Powers work against bots, bosses and the Spire. Against people your pet is company only. Your pet stays yours after its power sleeps; skins are yours for good.",
+    "Powers work against bots, bosses and the Spire, and bots bring a pet of the same kind. Against people your pet is company only. Your pet stays yours after its power sleeps; skins are yours for good.",
   "progress.pets.power.mend": "Mend",
   "progress.pets.power.mend.text":
     "When you're hit: 10% chance to heal 5% of your health.",
