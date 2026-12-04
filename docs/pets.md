@@ -268,10 +268,18 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
   the pet sets off and overshoot a little as it stops: a Sproutling's
   sprout, a Quillpup's ears and tail, a cape. Bee wings flap (fast in the
   air), a flame mane flickers, a halo bobs.
-- **Turning** is a quick turn (a few frames through narrow), not a jump,
-  between left and right and between views.
+- **Turning** goes round through its drawings (owner, 4 Dec: "hiệu ứng
+  xoay làm nó giống như tờ giấy"): an eighth of a turn every 0.05 s
+  (`TURN_STEP`, `turnWay` in `pet-rig.ts`). Left to right shows its
+  three-quarters, its face and its other three-quarters (about a fifth of
+  a second); to walk up or down it turns through its three-quarters. Half
+  round, it goes past its face, not its back. Turned again mid-turn, it
+  carries on from where it is. It never narrows a picture to a line and
+  back mirrored, which looked like a sheet of paper turned over.
 - **Tricks** move the parts:
   - a cheer and a hop raise the arms (a hop waves one);
+  - a sniff bows its head (a Sproutling, all head, its body) to the
+    ground, half shuts its eyes and sniffs a few times, its tail wagging;
   - a dance swings them in turn and taps the feet;
   - a giggle and a heart shut the eyes happily.
   - A raised arm comes in front of the body (`partsInOrder`); behind it,
@@ -336,7 +344,7 @@ walking down the screen, its side walking across, its back walking up.
 
 ### A spin, not a card flip
 
-A pet's spin (a tap, a wander, a win) turns it round on the spot as a 2D
+A pet's spin (a tap, an errand, a win) turns it round on the spot as a 2D
 fighter turns (owner, 4 Dec 2026: "làm pet nó xoay vòng như thế nào cho
 ko giống tờ giấy xoay qua xoay lại"). The old spin squeezed the picture to
 a line and back mirrored: a card being flipped. Now (`spinTurn`,
@@ -353,70 +361,78 @@ a line and back mirrored: a card being flipped. Now (`spinTurn`,
   round, only a cheek's edge of the face. What it wears is the front's
   (or the back's) at the turned anchors (`SHAPES`), headwear and collars
   a little narrower.
-- **Its parts slide round its body between them** by how far each stands
-  toward you or away (`SPIN_DEPTH`, in its body's radius): its eyes and
-  face slide toward the edge it turns to, its tail, cape and wings the
-  other way, near limbs more than far ones. A point x across and z toward
-  you turned by an angle d lands at x·cos d − z·sin d. With a drawing
-  every eighth of a turn they slide at most π/8 (before the three-quarter
-  drawings: π/4, and the parts leaned lopsided), and the swap to the next
-  drawing falls where the two meet.
-- **It never flattens:** a round body keeps its width as it turns, so the
-  whole pet narrows only to 0.9 at a swap (hiding it), never to a line.
+- **Each drawing is shown whole, as drawn** (owner, 4 Dec: "animation
+  xoay vòng thì còn lộ ra mắt mũi miệng và các bộ phận cơ thể bị lệch lạc
+  do thiếu góc"). For a while the rig slid each part round the body
+  between drawings by how far it stood toward you; the eyes slid off the
+  mouth drawn on the body, a face showed where the back was turning in,
+  and limbs came apart from it. Now nothing slides: only its tail and
+  sprout trail the turn a little. Its arms and ears stay as drawn too:
+  raised, they swung off its body in the side and back drawings.
+- **It never flattens:** a round body keeps its width as it turns.
 - **One smooth turn** (owner, 4 Dec: "ko thích kiểu xoay khựng khựng ...
   làm thành cú xoay bình thường"): it speeds up, goes round at an even
   pace and slows down (`SPIN_EASE`), in one hop, each drawing showing for
-  about an eighth of the turn. For a while it held on its side and back
-  and hopped each quarter turn, to hurry past lopsided in-betweens; with a
-  drawing every eighth of a turn there are none, and the holds read as
-  stutters.
-- **A crouch before it, a squash as it lands;** its ears, tail and sprout
-  trail the turn. It lasts 1.3 s.
-- As one picture (Low graphics) it swaps its views the same way, without
-  the sliding parts.
+  about an eighth of the turn.
+- **A crouch before it, a squash as it lands.** It lasts 1.3 s.
+- As one picture (Low graphics) it swaps its views the same way.
 - **Tests:** `tests/unit/pet-rig.test.ts` (the eight drawings in order
-  from every start, never under 0.9 wide, the face and tail sliding
-  opposite ways; one smooth turn: never stopping or going back, an even
-  pace through the middle, each drawing over 0.08 s, one hop;
+  from every start, never narrower than itself, no part sliding off where
+  it is drawn, arms hanging; one smooth turn: never stopping or going
+  back, an even pace through the middle, each drawing over 0.08 s, one
+  hop; a turn of view round through its drawings, never in between;
   three-quarters round, the near limbs in front of the body and the far
-  ones behind) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
-  of the turn: never under 0.75 of its narrower side's width drawn; the
-  old card flip measured 0.04).
+  ones behind) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a
+  sheet of the turn: never under 0.75 of its narrower side's width drawn;
+  the old card flip measured 0.04).
 
 ### A mind of its own
 
 A pet doesn't just wait at its person's heel (owner, 4 Dec 2026: "pet sẽ
 thông minh, tướng đứng yên sau 1 chút thì nó sẽ di chuyển cử động làm trò
-xung quanh"). `pets/pet-roam.ts` decides where it goes; the Plaza
-(`plaza-pets.ts`) and the battle (`pet-follow.ts`) move and draw it.
+xung quanh"), but it is well-behaved about it (owner, 4 Dec: "cho pet bớt
+năng động lại, tại vì giờ đứng yên thì nó di chuyển hơi nhiều. thông minh
+thì vẫn thông minh nhưng đứng ngoan ngoãn hơn xong rồi lâu lâu làm những
+hành động cute tương tác với xung quanh"). `pets/pet-roam.ts` decides
+where it goes; the Plaza (`plaza-pets.ts`) and the battle
+(`pet-follow.ts`) move and draw it.
 
-- **Once its person stands still for 2.5 s** it sets off: it strolls to a
-  spot round them, stops, turns to look back at them, and half the time
-  does a trick of its own there (a hop, a spin, a little dance, a giggle or
-  a cheer; never a heart, which is for friends). After 1–3 s it picks the
-  next spot.
-- **Where:** a ring round its person, 38–80 Plaza px (46–82 world px in
+- **Good as gold at heel:** while its person stands it stays at their
+  heel, breathing, blinking, looking about and now and then stretching or
+  wagging (`pet-rig.ts`, "Standing").
+- **Now and then, an errand:** the first after its person has stood still
+  5 s (6 s in battle), then one every 9–16 s (10–18 s in battle,
+  `rest`). About two in three are a few steps to a spot nearby; the rest
+  it does right at heel, looking up at its person. There it does one cute
+  thing: most often a **sniff** at the ground, or a giggle or a hop; now
+  and then a little dance or a spin; never a heart, which is for friends.
+  Then it walks back to heel and sits again. In two minutes still it
+  walks about a tenth of the time and sits at heel most of it
+  (`tests/unit/pet-roam.test.ts`, "is calm").
+- **Where:** a ring round its person, 34–60 Plaza px (46–66 world px in
   battle, outside the champion's ground ring), squeezed up and down for
   the ground's depth, never on its person's body (well to their side, or
   clearly in front of their feet: straight behind them they'd hide it,
   just in front it would stand on their feet; `clearOfOwner`) and only on
   open ground (the Plaza's houses, trees and pond; the court's walls and
-  pillars, by the rules' own `blocked`). About half its spots are on the
-  far side from where it stands, so it circles rather than jitters, and
-  now and then it comes back to heel. Seeded per pet, so two pets never wander in step.
-- **It walks there at a stroll** (70 Plaza px/s; 55 world px/s in battle),
+  pillars, by the rules' own `blocked`). Often on the far side from where
+  it stands, so its errands go round its person. Seeded per pet, so two
+  pets never wander in step.
+- **It walks there at a stroll** (55 Plaza px/s; 45 world px/s in battle),
   slowing as it arrives, turning and stepping like a fighter. Something
   solid in its way stops it short, there; boxed in, it stays put.
 - **The moment its person moves** (more than 0.6 px in a frame) it stops
-  wandering and trots back to heel; the 2.5 s starts again.
+  its errand and trots back to heel; the wait starts again.
 - **A trick under way** (a tap, an emote, a friend's pet) holds it: it
   doesn't walk off or start its own trick until that one ends.
 - **Reduce motion:** it stays at heel and does no tricks of its own.
-- **Tests:** `tests/unit/pet-roam.test.ts` (the wait, the ring, coming
-  back, tricks, clear of its person, open ground only, stopping short,
-  two pets apart), `tests/visual/pet-roam.spec.ts` (the Plaza, at the three phones and a
-  desktop, and Reduce motion), and `pet-battle.spec.ts` (a standing
-  champion's pet).
+- **Tests:** `tests/unit/pet-roam.test.ts` (the wait, calm and resting
+  between errands, walking back, the ring, mostly sniffs, clear of its
+  person, open ground only, stopping short, two pets apart),
+  `tests/visual/pet-roam.spec.ts` (the Plaza, at the three phones and a
+  desktop, and Reduce motion) and `pet-battle.spec.ts` (a standing
+  champion's pet). The two visual specs cut its rests short to see its
+  errands; how long it sits is the unit test's.
 
 ### Playing in the Plaza
 
