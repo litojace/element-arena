@@ -665,6 +665,47 @@ export const SUN_DYNASTY_SKINS: ChampionSkin[] = (
     "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sunrise victory",
 }));
 
+/**
+ * Wa no Kokoro (Legendary): Japanese heritage, the set for Japanese
+ * players, each champion a figure of its own (a koinobori carp streamer, a
+ * maneki-neko, a taiko drummer, a moon-viewing rabbit, a daruma, a tea
+ * master...), with paper lanterns, embroidery and lacquer that give off
+ * light, props of its story, a landing in a ring of paper lanterns and a
+ * hanabi (fireworks) victory. Names in romaji, so Poster's own faces draw
+ * them in every language.
+ */
+export const WA_NO_KOKORO_NAMES = {
+  voltkit: "Raiju",
+  cindrake: "Wadaiko",
+  tidefin: "Koinobori",
+  auralynx: "Maneki Neko",
+  lumoth: "Hotaru",
+  mystowl: "Tanabata",
+  terradon: "Yoroi Musha",
+  duskveil: "Chochin Obake",
+  coilemur: "Karakuri",
+  pyranda: "Taiyaki",
+  glacelle: "Yukihime",
+  halcyra: "Kyudoka",
+  sunbara: "Yuzu Onsen",
+  astrabun: "Tsukimi Usagi",
+  wombolder: "Daruma",
+  shadopus: "Shinobi",
+  pangrove: "Hanami",
+  mossloth: "Matcha Sensei",
+} as const satisfies Record<CharacterId, string>;
+export const WA_NO_KOKORO_SKINS: ChampionSkin[] = (
+  Object.keys(WA_NO_KOKORO_NAMES) as CharacterId[]
+).map((champion) => ({
+  id: `${champion}-wa-no-kokoro`,
+  champion,
+  name: WA_NO_KOKORO_NAMES[champion],
+  rarity: "legendary",
+  collection: "wa-no-kokoro",
+  description:
+    "A figure of Japanese heritage in full costume with props of its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
+}));
+
 export type Collection =
   | FashionCollection
   | "nova-vanguard"
@@ -678,6 +719,7 @@ export type Collection =
   | "rainy-day"
   | "grand-prix"
   | "sun-dynasty"
+  | "wa-no-kokoro"
   | "winter"
   | "festival"
   | "garden"
@@ -706,6 +748,7 @@ export const COLLECTION_NAMES: Record<Collection, string> = {
   "rainy-day": "Rainy Day",
   "grand-prix": "Grand Prix",
   "sun-dynasty": "Sun Dynasty",
+  "wa-no-kokoro": "Wa no Kokoro",
   winter: "Winter",
   festival: "Festival",
   garden: "Garden",
@@ -759,6 +802,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   ...RAINY_DAY_SKINS,
   ...GRAND_PRIX_SKINS,
   ...SUN_DYNASTY_SKINS,
+  ...WA_NO_KOKORO_SKINS,
   skin("voltkit", "midnight", "Midnight", "common", "Navy fur, cyan cheeks"),
   skin("voltkit", "peach-fizz", "Peach Fizz", "common", "Peach and pink"),
   skin("voltkit", "mint-static", "Mint Static", "common", "Mint and white"),
@@ -1759,6 +1803,7 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   "rainy-day": 0,
   "grand-prix": 1,
   "sun-dynasty": 1,
+  "wa-no-kokoro": 1,
   wayfarer: 0,
   "moonlit-tea": 0,
   "astral-court": 0,
@@ -1966,6 +2011,7 @@ export const SKIN_SET_COLLECTIONS = [
   "rainy-day",
   "grand-prix",
   "sun-dynasty",
+  "wa-no-kokoro",
 ] as const satisfies readonly Collection[];
 export const SKIN_BUNDLES: ShopBundle[] = SKIN_SET_COLLECTIONS.map(
   (collection) => ({

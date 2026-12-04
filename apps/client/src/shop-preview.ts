@@ -10,7 +10,7 @@ import { rigAssets, skinSuffix, type RigAsset } from "./animation/assets";
 import { FighterRig } from "./animation/rig";
 import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { SKINS } from "./animation/cosmetics";
-import { drawCollectionAura } from "./skins/collection-fx";
+import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
 import { menuShadow } from "./fighter-art";
 import {
@@ -34,6 +34,8 @@ import {
   fitDrop,
   previewViewBox,
   previewAuraScale,
+  stageSideRoom,
+  stageSideZoom,
 } from "./shop-preview-layout";
 
 export type PreviewPlacement = "shop" | "selection";
@@ -167,10 +169,23 @@ export function mountShopPreview(
    *  units (the stage's --fit-drop: a phone's Entrance and Victory buttons;
    *  shop-preview-layout.ts shopPreviewCamera). Measured on resize. */
   let topBand = 0;
+  /** How far the stage shows on the fighter's narrower side, in viewport
+   *  units (stageSideRoom: a phone's stage hides the canvas's sides).
+   *  Measured on resize. */
+  let sideRoom = Infinity;
+  /** The zoom that keeps a drawn entrance's width on the stage (Rainbow's
+   *  arch on a phone; stageSideZoom). */
+  const sideZoom = () =>
+    stageSideZoom(
+      sideRoom,
+      action === "entrance" && look.entrance
+        ? (DRAWN_ENTRANCES[look.entrance]?.reach.w ?? 0) / 2
+        : 0,
+    );
   const camera = () =>
     selection
       ? { zoom: previewZoom(action), centerY: framing.cameraY }
-      : shopPreviewCamera(action, viewportHeight, topBand);
+      : shopPreviewCamera(action, viewportHeight, topBand, sideZoom());
   /** Moved into a new panel (updatePanel's keepPose): drawing waits for
    *  its first paint, and Phaser re-reads its parent at the first measure. */
   let settling = false,
@@ -198,7 +213,10 @@ export function mountShopPreview(
     const nextHeight = selection
       ? framing.height
       : Math.max(1, Math.round((framing.width * height) / width));
-    if (!selection) topBand = (fitDrop(host) * framing.width) / width;
+    if (!selection) {
+      topBand = (fitDrop(host) * framing.width) / width;
+      sideRoom = stageSideRoom(host, host.closest(".fit-stage"));
+    }
     const nextResolution = resolutionFor(nextHeight);
     if (
       viewportHeight !== nextHeight ||
@@ -223,7 +241,7 @@ export function mountShopPreview(
           .querySelector(part)
           ?.setAttribute(
             "viewBox",
-            previewViewBox(action, viewportHeight, topBand),
+            previewViewBox(action, viewportHeight, topBand, sideZoom()),
           );
     scene.paintFloor();
     dirty = true;

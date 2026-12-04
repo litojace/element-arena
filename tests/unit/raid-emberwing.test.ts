@@ -417,6 +417,10 @@ describe("Emberwing attacks and champion answers", () => {
     a.tick();
     expect(p.ult).toBeGreaterThanOrEqual(35);
     expect(a.raid.emberFeathers).toEqual([]);
+    // The pickup's sparkle carries no value: one showed as a fake "−10".
+    const orb = a.events.filter((e) => e.kind === "orb").at(-1);
+    expect(orb).toBeTruthy();
+    expect(orb!.value).toBeUndefined();
   });
   it("clears its mechanics on a forfeit and a retry", () => {
     const b = setup();

@@ -161,6 +161,31 @@ interface Particle {
   shape: ParticleShape;
   spin?: number;
   behind?: boolean;
+  /** Part of an entrance's burst: kept while the rig is full. */
+  held?: boolean;
+}
+
+/**
+ * Add a particle to a rig's list; when it is full, the oldest one that
+ * isn't part of an entrance's burst (`held`) makes room. An entrance is
+ * fitted to the whole rig (ENTRANCE_BUDGET), so until 4 Dec 2026 the next
+ * spark or puff a skin gave off dropped its first particles: Skyfall's
+ * column of light went 0.1 s in, leaving its ribbons over a short column
+ * that looked cut off (owner, 4 Dec). While only a burst's particles are
+ * left, a new one waits for room instead.
+ */
+export function addParticle<T extends { held?: boolean }>(
+  list: T[],
+  p: T,
+  max = MAX_PARTICLES,
+) {
+  if (list.length >= max) {
+    const i = list.findIndex((q) => !q.held);
+    if (i >= 0) list.splice(i, 1);
+    else if (p.held) list.shift();
+    else return;
+  }
+  list.push(p);
 }
 
 export class FighterRig {
@@ -298,8 +323,7 @@ export class FighterRig {
     for (const s of this.springs.values()) s.v += amount;
   }
   private emit(p: Omit<Particle, "age">) {
-    if (this.particles.length >= MAX_PARTICLES) this.particles.shift();
-    this.particles.push({ ...p, age: 0 });
+    addParticle(this.particles, { ...p, age: 0 }, MAX_PARTICLES);
   }
   /** Spawn on average `rate` particles a second. */
   private chance(rate: number, dt: number) {
@@ -1633,7 +1657,7 @@ export class FighterRig {
     // ---- Shop collection pieces: entrance burst and victory finale.
     if (state === "wave" && this.fxState !== "wave" && pose.look?.entrance)
       playCollectionEntrance(
-        (p) => this.emit(p),
+        (p) => this.emit({ ...p, held: true }),
         pose.look.entrance,
         x,
         y,

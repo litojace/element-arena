@@ -372,6 +372,12 @@ import {
 } from "./accounts";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
+  ultimateFeel,
+  ultimateRole,
+  ultimateZoomAt,
+  type UltimateFeel,
+} from "./ultimate-moment";
+import {
   curtainCovers,
   waitForServer,
   onServerStartupRetry,
@@ -456,6 +462,7 @@ import {
   setVibration,
   vibrationOn,
 } from "./game-feel";
+import { battleNumber } from "./battle-numbers";
 import {
   reducedMotion as reducedMotionChoice,
   reducedMotionQuery,
@@ -7452,6 +7459,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   }
   /** Knockout moment: camera push-in multiplier and its end time. */
   koZoom = 1;
+  /** Your own ultimate's camera punch: when it went off, and its feel. */
+  private ultPunch?: { at: number; feel: UltimateFeel };
   koUntil = 0;
   private inputClock = new BattleInputClock(
     () => this.sendInput(),
@@ -8593,14 +8602,15 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // A pet's power went off: its pet hops, and its name pops up.
     if (event.kind === "pet" && event.power && event.owner)
       this.petPowerText(event);
-    // An ultimate: its name, big, over the caster (never in the way).
+    // An ultimate: the moment every ultimate shares (ultimate-moment.ts),
+    // before its own art plays.
     if (
       event.kind === "cast" &&
       owner &&
       event.abilityId &&
       event.abilityId === CHARACTERS[owner.character].skills[ULT_SLOT]?.id
     )
-      this.ultimateCallout(event, owner);
+      this.ultimateMoment(owner);
     // The first hit out of stealth, and a charge that drives into a wall.
     if (event.kind === "hit" && event.ambush)
       this.comboText(event, t("battle.float.ambush"));
@@ -8680,29 +8690,20 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         onComplete: () => ring.destroy(),
       });
     }
-    if (event.value) {
-      const bank = event.abilityId === "gem-bank",
-        heal = event.kind === "heal" || bank,
-        energy = event.kind === "heal" && event.abilityId === "energy-orb";
-      const strength = hitStrength(event.value, event.ko);
-      const value = event.value.toLocaleString(undefined, {
-        maximumFractionDigits: 1,
-      });
+    // Damage, healing, ultimate charge and banked gems only: other events'
+    // values are not numbers to show (battle-numbers.ts).
+    const number = battleNumber(event);
+    if (number) {
+      const bank = number.kind === "bank",
+        heal = number.kind !== "damage",
+        energy = number.kind === "ult";
+      const strength = hitStrength(event.value ?? 0, event.ko);
       const label = kit
         .addBattleText(
           this,
           event.x,
           event.y - 45,
-          bank
-            ? t(
-                event.value === 1
-                  ? "battle.float.gems.one"
-                  : "battle.float.gems.other",
-                { n: value },
-              )
-            : energy
-              ? t("battle.float.ult", { n: value })
-              : `${heal ? "+" : "−"}${value}`,
+          number.text,
           {
             fontFamily: "DM Sans, sans-serif",
             fontStyle: "bold",
@@ -8887,17 +8888,43 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     });
   }
   /**
+   * The moment every ultimate shares (ultimate-moment.ts): its name over
+   * the caster, a colour flash, a harder shake, and for your own a punch of
+   * the camera and a buzz. Nothing waits for it: the fight runs on.
+   */
+  ultimateMoment(owner: Fighter) {
+    const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
+    const key = `ult:${owner.id}`;
+    const now = performance.now();
+    // The same cast seen twice (your prediction, then the server's).
+    if (!ult || (this.comboShown.get(key) ?? 0) > now) return;
+    this.comboShown.set(key, now + 1500);
+    const me = state?.players.find((p) => p.id === myId);
+    const role = ultimateRole(
+      owner.id,
+      myId,
+      !!me && (isTeams() || !!state?.raid) && teamOf(me) === teamOf(owner),
+    );
+    const feel = ultimateFeel(
+      role,
+      reducedMotion,
+      battleQuality.knobs().ultimateFlash,
+    );
+    const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
+    this.ultimateCallout(owner, skillName(ult), color);
+    // Its own art's shake comes after and doesn't cut this one short.
+    if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
+    kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
+    rumble(feel.rumbleMs, feel.rumble);
+    if (feel.zoom > 1) this.ultPunch = { at: now, feel };
+  }
+  /**
    * An ultimate's name over its caster, in the champion's colour: it
    * sweeps in, holds a beat and rises away in about a second. Drawn in the
    * world above the fighter, never over the controls or the middle of the
    * screen, and nothing waits for it.
    */
-  ultimateCallout(event: Snapshot["events"][number], owner: Fighter) {
-    const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
-    const key = `ult:${owner.id}`;
-    const now = performance.now();
-    if (!ult || (this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 1500);
+  ultimateCallout(owner: Fighter, name: string, color: number) {
     const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
     // Above the name plate and its health row, which it must not cover:
     // the plate's foot (as the plates are placed) plus the plate itself,
@@ -8906,7 +8933,6 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
     const x = pos.x,
       y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-    const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
     const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
     const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
     const label = kit
@@ -8914,7 +8940,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this,
         x,
         y,
-        skillName(ult).toUpperCase(),
+        name.toUpperCase(),
         {
           fontFamily: "system-ui, sans-serif",
           fontStyle: "italic 900",
@@ -9124,7 +9150,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
-    const view = state?.raid
+    let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
           this.scale.height,
@@ -9195,6 +9221,17 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             ? badgeClear.bottom / this.scale.zoom
             : 0,
         );
+    // Your ultimate's punch: in the view itself, so the aim, the name
+    // plates and the off-screen arrow follow what the camera shows.
+    const sincePunch = this.ultPunch ? feelNow - this.ultPunch.at : Infinity;
+    if (this.ultPunch && sincePunch >= this.ultPunch.feel.zoomMs)
+      this.ultPunch = undefined;
+    const punch =
+      this.ultPunch && !state?.raid && !ringside
+        ? ultimateZoomAt(this.ultPunch.feel, sincePunch)
+        : 1;
+    if (punch !== 1)
+      view = { ...view, zoomX: view.zoomX * punch, zoomY: view.zoomY * punch };
     // No knockout push-in while watching either: the view stays whole.
     const hitZoom = state?.raid || ringside ? 1 : this.koZoom;
     this.cameras.main
