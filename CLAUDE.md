@@ -361,6 +361,17 @@ production Supabase database (`.github/workflows/migrate.yml`,
 must ship in the same push as the code that needs it, and a migration that
 already ran is never edited: add a new one.
 
+**The Supabase connector runs without asking** (owner, 4 Dec):
+`.claude/settings.json` allows every `mcp__Supabase` tool, so no click stands
+between a session and the production database. The care is yours instead:
+
+- `execute_sql` is for reading (counts, logs, checking a row). Change the
+  schema or player data only through a migration file in
+  `supabase/migrations/` that ships in a PR, never with `execute_sql` or
+  `apply_migration` straight on production.
+- Deleting, exporting or exposing player data still needs the owner first,
+  asked in your session (see "Claude sessions run this repo" above).
+
 ## Merging to main: fast lane or full lane
 
 `main` is production: a merge deploys the game and applies new migrations.
