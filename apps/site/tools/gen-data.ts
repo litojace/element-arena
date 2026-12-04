@@ -527,7 +527,7 @@ const newItems = [
   ["#heritage", "Heritage sets"],
   ["#cup", "Weekend Cup"],
   ["#play", "Ultimates"],
-  [null, "6 languages"],
+  [null, "6-language menus"],
 ] as const;
 const newList = newItems
   .map(([href, label]) =>

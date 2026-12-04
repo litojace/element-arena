@@ -369,7 +369,7 @@ before.)
 
 - **The hero's first screen** says what the game is, has Play now and a
   "New" strip: Pets, Dens, Heritage sets, Weekend Cup, Ultimates (links to
-  their tabs, site.js) and 6 languages. On a phone held upright the words
+  their tabs, site.js) and 6-language menus. On a phone held upright the words
   sit under the painting; held sideways and on a desktop, beside it, with
   the strip under both. The painting's frame is never narrower than a
   painting (1.5:1), so its whole width still shows (owner, 29 Nov). The
@@ -417,9 +417,12 @@ before.)
     rail's edge).
 - **Ultimates** (#864, #871): the New strip leads to the modes, whose
   pictures were taken again from main, with the raised ultimate art.
-- **Six languages** (#850, #855): the strip says "6 languages", true of the
-  main screens on main; #867 (the whole game) was still open when this
-  shipped.
+- **Six languages** (#850, #855): the strip says "6-language menus": the
+  menus and main screens are translated on main, while raids, the Spire,
+  the Plaza, item names and skills wait for #867 (still open when this
+  shipped). Once #867 merges, it can say "6 languages".
+- **No home-screen how-to** (owner, via the coordinator 4 Dec): iPhone
+  readers go to the TestFlight beta instead.
 - **Brush marks** (#854): the champions lost their fur and scale marks, and
   the old loops showed them (speckles on Voltkit's ears and head at the
   panel's size), so all 92 loops and their posters were recorded again from
