@@ -117,8 +117,8 @@ a small area, and only a free-for-all of three or four uses the corners.
 ## The courts
 
 Every layout: cover blocks are rectangles in world units (the server's
-collision, as today); symmetric under a half-turn about (800, 450); the four
-corner spawn zones, the two side-middle Orb Rush goals and the four corner
+collision, as today); symmetric under a half-turn about (800, 450); the
+spawn zones (duel, 2v2 and corners), the two side-middle Orb Rush goals and the four corner
 goals kept clear; every spot reachable on foot; the ring's centre (800, 450)
 open enough to stand in at its smallest radius (170). Each hazard telegraphs
 before it acts and hurts everyone the same (as `Hazard` does today).
