@@ -6,6 +6,7 @@ import {
   milestoneNames,
   type Journey,
 } from "../../../packages/shared/src/journey";
+import { t } from "./i18n";
 
 /**
  * Player XP on result cards and the profile: the level bar and what a
@@ -23,7 +24,7 @@ const escape = (s: string) =>
 export function levelBar(j: Journey, compact = false) {
   const p = playerLevel(j.xp),
     next = LEVEL_MILESTONES.find((m) => m.level > p.level);
-  return `<div class="journey-level${compact ? " is-compact" : ""}"><span class="journey-level-badge"><small>LEVEL</small><b>${p.level}</b></span><div><div class="journey-level-line"><b>${p.level === MAX_PLAYER_LEVEL ? "Element Master" : "Your next adventure"}</b><small>${p.needed ? `${p.into.toLocaleString()} / ${p.needed.toLocaleString()} XP` : "MAX LEVEL"}</small></div><progress max="100" value="${p.percent}" aria-label="Player level ${p.level} progress"></progress>${compact ? "" : `<small>${next ? `Next milestone · Level ${next.level} · ${milestoneNames(next).map(escape).join(" + ")}` : "Every milestone earned. Seasonal journeys keep bringing new rewards."}</small>`}</div></div>`;
+  return `<div class="journey-level${compact ? " is-compact" : ""}"><span class="journey-level-badge"><small>${t("progress.journey.ring.level").toUpperCase()}</small><b>${p.level}</b></span><div><div class="journey-level-line"><b>${p.level === MAX_PLAYER_LEVEL ? "Element Master" : t("progress.journey.nextAdventure")}</b><small>${p.needed ? t("results.xp.progress", { into: p.into.toLocaleString(), needed: p.needed.toLocaleString() }) : t("progress.journey.maxLevel").toUpperCase()}</small></div><progress max="100" value="${p.percent}" aria-label="${t("progress.journey.playerLevelProgress", { level: p.level })}"></progress>${compact ? "" : `<small>${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneNames(next).map(escape).join(" + ") }) : t("progress.journey.allMilestones")}</small>`}</div></div>`;
 }
 /** What a finished match or raid earned, from the journey's recent rows. */
 export interface XpAward {
@@ -94,11 +95,11 @@ export function xpAward(
 export function xpParts(a: XpAward) {
   return [
     a.run && (a.missions || a.spark || a.firstWin)
-      ? `${a.run} from this run`
+      ? t("misc.xp.run", { n: a.run })
       : "",
-    a.firstWin ? `${a.firstWin} First Win bonus` : "",
-    a.missions ? `${a.missions} from daily missions` : "",
-    a.spark ? `${a.spark} Daily Spark bonus` : "",
+    a.firstWin ? t("misc.xp.firstWin", { n: a.firstWin }) : "",
+    a.missions ? t("misc.xp.missions", { n: a.missions }) : "",
+    a.spark ? t("misc.xp.spark", { n: a.spark }) : "",
   ].filter(Boolean);
 }
 export function resultXp(
@@ -115,12 +116,12 @@ export function resultXp(
     (m) => m.level > before && m.level <= after,
   ).flatMap(milestoneNames);
   const parts = xpParts(a);
-  return `<section class="journey-result-xp" aria-label="Experience earned"><strong>+${gained} XP</strong>${parts.length ? `<small class="journey-xp-breakdown">${parts.join(" · ")}</small>` : ""}${after > before ? `<p class="journey-level-up">LEVEL UP · ${before} → ${after}<small>+${levelUpCoins(before, after)} coins${milestones.length ? ` · ${milestones.map(escape).join(" · ")}` : ""}</small></p>` : ""}${levelBar(j, true)}</section>`;
+  return `<section class="journey-result-xp" aria-label="${t("misc.xp.aria")}"><strong>${t("results.xp.gain", { n: gained })}</strong>${parts.length ? `<small class="journey-xp-breakdown">${parts.join(" · ")}</small>` : ""}${after > before ? `<p class="journey-level-up">${t("misc.xp.levelUp", { before, after })}<small>${t("results.coins.gain", { n: levelUpCoins(before, after) })}${milestones.length ? ` · ${milestones.map(escape).join(" · ")}` : ""}</small></p>` : ""}${levelBar(j, true)}</section>`;
 }
 /** While the award hasn't arrived: saving, not earned, or not saved. */
 export function xpPending(
   status?: "saving" | "saved" | "unavailable",
   eligible = true,
 ) {
-  return `<p class="journey-xp-pending${status === "unavailable" ? " is-error" : ""}" role="status">${status === "saved" && !eligible ? "No XP earned · finish at least 20 seconds of active play to qualify." : status === "unavailable" ? "XP could not be saved. Check your connection and database update." : "Updating your XP…"}</p>`;
+  return `<p class="journey-xp-pending${status === "unavailable" ? " is-error" : ""}" role="status">${t(status === "saved" && !eligible ? "results.pending.noXp" : status === "unavailable" ? "results.pending.unavailable" : "results.pending.updating")}</p>`;
 }

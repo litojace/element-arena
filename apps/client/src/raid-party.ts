@@ -12,6 +12,7 @@
  */
 import { maxHealth, type Fighter, type Snapshot } from "@arena/shared";
 import "./screens/raid-party.css";
+import { t } from "./i18n";
 
 /** At or below this share of health a bar turns orange. */
 export const LOW_HEALTH = 0.3;
@@ -44,7 +45,7 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
     box = document.createElement("div");
     box.id = "raid-party";
     box.setAttribute("role", "list");
-    box.setAttribute("aria-label", "Your team");
+    box.setAttribute("aria-label", t("raid.team.label"));
     document.getElementById("battle")!.append(box);
   }
   if (box.hidden === show) box.hidden = !show;
@@ -88,8 +89,11 @@ export function paintRaidParty(state: Snapshot, me: Fighter) {
       row.style.setProperty("--fill", fillText);
     }
     const label = down
-      ? `${p.name}: down, ${Math.round(down.progress * 100)}% revived`
-      : `${p.name}: ${Math.round(share * 100)}% health`;
+      ? t("raid.team.down", {
+          name: p.name,
+          n: Math.round(down.progress * 100),
+        })
+      : t("raid.team.health", { name: p.name, n: Math.round(share * 100) });
     if (row.getAttribute("aria-label") !== label)
       row.setAttribute("aria-label", label);
   }

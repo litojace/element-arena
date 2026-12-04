@@ -1,5 +1,6 @@
 import { iconLabel } from "./menu-icons";
 import { t, type MessageKey } from "./i18n";
+import { serverText } from "./i18n/server-text";
 import {
   CHARACTERS,
   type Fighter,
@@ -78,7 +79,7 @@ export function recordsMarkup(
   if (record.status === "pending")
     return `<p class="records muted">${escape(t("results.records.saving"))}</p>`;
   if (record.status === "unavailable")
-    return `<p class="records muted is-error">${escape(record.message)}</p>`;
+    return `<p class="records muted is-error">${escape(serverText(record.message))}</p>`;
   const { reply } = record;
   const lines = reply.records.map((r) => {
     if (!r.wins && !r.losses && r.together)

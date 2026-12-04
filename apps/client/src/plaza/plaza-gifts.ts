@@ -22,6 +22,7 @@ import {
   type PlazaGift,
   type PlazaGiftGone,
 } from "../../../../packages/shared/src/plaza";
+import { t as words } from "../i18n";
 
 /** Box and ribbon colours, picked by the box's id (the same for everyone). */
 const BOXES: [string, string, string][] = [
@@ -362,7 +363,7 @@ export class PlazaGifts {
     // Last, so it is drawn over the confetti, and above the spray.
     if (golden)
       fx.push({
-        text: rainbow ? "Rainbow gift!" : "Golden gift!",
+        text: words(rainbow ? "plaza.fx.rainbow" : "plaza.fx.golden"),
         x,
         // Under the event chip on a small phone at 130.
         y: y - 105,

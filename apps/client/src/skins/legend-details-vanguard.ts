@@ -2,6 +2,7 @@ import type { Kit } from "./modern-designs";
 import { legendDetails, malletHead, lanternSpot, bladeLine, CHESTNUT, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
 import { VANGUARD_LOOK } from "./modern-vanguard";
+import { bandFront, skullTop, wrapBandLine } from "./head-fit";
 
 /**
  * Nova Vanguard: each champion's own headwear and prop, worked up (see
@@ -151,9 +152,11 @@ const DETAILS: Details = {
     k.put(k.side || k.back ? "flame" : "body", k.back ? map(k.C + 34, k.B - 18) : k.side ? map(k.C - k.side * 14, k.B - 4) : map(k.C - 36, k.B - 18));
     const y = k.ht + 15;
     const gem = (x: number, yy: number) => k.circle(x, yy, 4.2, "#1e2350", GOLD, 1.1) + k.lume("pulse", k.path(`M${x} ${yy - 3.4}L${x + 1} ${yy}L${x} ${yy + 3.4}L${x - 1} ${yy}Z M${x - 3.4} ${yy}L${x} ${yy - 1}L${x + 3.4} ${yy}L${x} ${yy + 1}Z`, L.glow, "none"), 1, L.glow);
-    if (k.back) k.put("flame", k.line(`M${k.hx - 34} ${y + 8}Q${k.hx} ${y - 4} ${k.hx + 34} ${y + 8}`, GOLD, 2));
-    else if (k.side) k.put("flame", prof(k, k.hx, k.line(`M${k.hx - 26} ${y + 8}Q${k.hx} ${y - 3} ${k.hx + 26} ${y + 1}`, GOLD, 2) + gem(k.hx + 24, y + 1)));
-    else k.put("flame", k.line(`M${k.hx - 34} ${y + 8}Q${k.hx} ${y - 4} ${k.hx + 34} ${y + 8}`, GOLD, 2) + gem(k.hx, y - 1));
+    // The circlet wraps the head, meeting its outline on both sides; its
+    // gem on the brow (toward the face in profile).
+    const ring = k.line(wrapBandLine(k, y + 1, 2, 0.5, 0), GOLD, 2);
+    const [gx, gy] = bandFront(k, y + 1, 2);
+    k.put("flame", k.back ? ring : ring + gem(gx, gy - 1));
   },
   // Bulwark Grove: the tower shield laid in stone blocks inside a bronze
   // rim with rivets, a vine trailing from its moss and veins in its leaf
@@ -357,7 +360,9 @@ const DETAILS: Details = {
   // cloud puffs at the temples. (Its cloud is drawn with its design.)
   mossloth(k) {
     const L = VANGUARD_LOOK.mossloth;
-    const y = k.ht + 10;
+    // Mossloth's head-top anchor sits well below its skull: the band
+    // measures from the skull, so it rides high on the head.
+    const y = skullTop(k) + 12;
     const puff = (x: number, yy: number) => [[-3, 1, 3.4], [1.5, -1, 4], [4.6, 1.4, 3]].map(([u, v, r]) => k.circle(x + u, yy + v, r, k.ink, k.ink, 1.6)).join("") +
       [[-3, 1, 3.4], [1.5, -1, 4], [4.6, 1.4, 3]].map(([u, v, r]) => k.circle(x + u, yy + v, r, "#f4f8ff", "none", 0)).join("");
     const drop = (x: number, yy: number) => k.lume("pulse", k.path(`M${x} ${yy - 5.4}Q${x + 4} ${yy + 0.6} ${x} ${yy + 3.6}Q${x - 4} ${yy + 0.6} ${x} ${yy - 5.4}Z`, L.glow, k.ink, 0.7), 1, L.glow) + k.circle(x - 1, yy, 0.8, "#ffffff", "none", 0);

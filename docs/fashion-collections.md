@@ -669,7 +669,12 @@ marks an Epic never has, so its price shows on the fighter itself:
   garment drawn through the kit's `garment` (and `torso`) gets a band along
   the inside of its edge with a darker bevel, gold for the Sky Pirates,
   Hồn Việt and Stars & Stripes, the suit's own light for Nova Vanguard
-  (breathing with its pulse layer).
+  (breathing with its pulse layer). The back is a garment too: `backUnder`
+  and the áo dài's `aoDaiBack` draw through `garment` with the champion's
+  back cut (`fashion-fits.ts`), so from behind the costume keeps the
+  pattern and the edge it has in front and in profile, never a plain box
+  (4 Dec). A piece seen only from behind (a cape, a panel) shows from the
+  front and side as well, behind the body.
 - **A clasp at the collar** (`legendClasp`), front and side views, under the
   chin, a step below a Mythical's rune gorget: Nova's hex gem in its light,
   the pirates' doubloon set with a ruby, Hồn Việt's jade ngọc bội with a
@@ -732,6 +737,45 @@ Small prop details (chains, seals, inlay, a press card) read in the Shop
 more than at battle size; plumes, crests, masks, badges and redrawn props
 read in play. `costume-fit.spec.ts` keeps all of it inside the rig's crops
 and off the eyes.
+
+## Headwear sits on the head
+
+Hats, bands, circlets and crowns sit on the head, not in it (owner, 4 Dec:
+too many looked laid across the middle of the forehead, or of the back of
+the head). The rules learned fixing them:
+
+- **A band reaches the head's edges.** A band, circlet, hachimaki or strap
+  worn on the head meets the head's own outline on both sides at its
+  height, in every view, and curves round the skull the way a ring round a
+  ball does seen from a little above: its middle lower than its ends from
+  the front and from behind, near level in profile. The old pasted strip
+  (an arc arched *up* in the middle, its ends stopping wherever a guessed
+  width left them, inside the head) read as a sticker on the forehead.
+  Draw bands with `wrapBand` / `wrapBandPath` / `wrapBandLine` /
+  `onWrapBand` / `bandFront` (`skins/head-fit.ts`), and put jewels, dots,
+  knots and stripes on the band through them, so they follow its curve.
+  `tests/unit/head-fit.test.ts` fails on the old shape in the Legendary
+  files.
+- **A band on a hat follows the hat.** A band round a headcloth, cap or
+  tall crown follows that piece's own lower edge, not the head (Sun
+  Dynasty's `hatBand`), or it pokes out past the hat.
+- **Measure from the skull, not a guess.** `skins/head-shape.ts` holds each
+  champion's head outline per view (the skull's top, the brow, the edges
+  every 2 units), measured from the art by
+  `npx tsx scripts/skins/measure-heads.ts`; `headSpan`, `skullTop` and
+  `browLine` read it. `costume-fit.spec.ts` checks it still matches the art,
+  so re-measure after a head changes.
+- **Know the anchors that sit low.** Designs anchor headwear on `k.ht`
+  (`HEAD` in `skin-art.ts`), which is within a few units of the skull for
+  most champions. Mossloth's sits 12 units below its skull (its moss is part
+  of the head), so a band or cap drawn from `k.ht` sinks into the middle of
+  its head: measure Mossloth's headwear from `skullTop(k)`. Pangrove's
+  outline includes its leaf crown, where hats sit like hats in hair, and
+  Cindrake's sits low from behind only. The unit test lists these gaps; a
+  new one must be handled the same way, then listed.
+- **A small hat rides the crown.** A small cap (the Moonsail Bosun's
+  sailor cap) sits on top of the head with its brim well above the brow,
+  not pinned across the forehead.
 
 ## Headwear over an animated crest
 

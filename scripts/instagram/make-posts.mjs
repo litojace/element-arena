@@ -38,6 +38,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { DENS } from "../../packages/shared/src/lobby-dens";
+import { PETS, PET_POWERS } from "../../packages/shared/src/pets";
+import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
 
 const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -943,19 +946,91 @@ function guideSlides(id) {
 }
 
 /*
- * Post 17, "What's new" (owner, 2 Dec: the game has new features): the
- * 1 Dec update in five slides and a Golden Hour story. Every number is the
- * game's (GOLDEN_HOUR, BOUNTY, MYTHIC_SHARDS, MASTERY_REWARDS, PLAZA_GIFT,
- * the townsfolk's FOLK_SOCIAL); the pictures are news.spec.ts's. No coin
- * amounts. NEWS=1 makes only these.
+ * Post 17, "What's new" (owner, 4 Dec: "update the posts so they reflect the
+ * game's changes and promote the new features"): the 4 Dec update in six
+ * slides and a story. The first Weekend Cup's last night (#859), pets
+ * (#843), dens (#868), the five Legendary heritage sets (#860, #866, #869,
+ * #872 and Hồn Việt) and the ultimates' moment (#864, #871). Every number
+ * is the game's (WEEKEND_CUP, PETS, DENS); the pictures are update.spec.ts's,
+ * heritage.spec.ts's and the duel's. No coin amounts. NEWS=1 makes only
+ * these; PETS=1 and HERITAGE=1 make posts 19 and 20.
  */
-const NEWS = "instagram-clips/news";
+const UPDATE = "instagram-clips/update";
 const newsShot = (file, h = 430) =>
-  `<div class="land" style="height:min(100%, ${h}px)"><img src="${url(`${NEWS}/${file}`)}"></div>`;
-/** The Lobby's lower right, in close: the name plate with the streak chip,
- * the Golden Hour strip and PLAY (956 × 440 points: x 260–900, y 210–440). */
-const lobbyClose = (w = 912) =>
-  `<div class="land" style="aspect-ratio: 640 / 230; width:${w}px; height:auto"><img style="width:${(956 / 640) * 100}%; height:auto; margin:${(-210 / 640) * 100}% 0 0 ${(-260 / 640) * 100}%" src="${url(`${NEWS}/lobby.png`)}"></div>`;
+  `<div class="land" style="height:min(100%, ${h}px)"><img src="${url(`${UPDATE}/${file}`)}"></div>`;
+/** Oswald carries the Vietnamese marks Anton has no room for (as Poster
+ * does in Vietnamese: themes/poster/vietnamese.css). */
+const VI_FONT = `
+@font-face { font-family: Heritage; font-weight: 700; src: url(${url("apps/client/src/themes/poster/fonts/oswald-latin-700-normal.woff2")}); }
+@font-face { font-family: Heritage; font-weight: 700; src: url(${url("apps/client/src/themes/poster/fonts/oswald-vietnamese-700-normal.woff2")}); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+`;
+/** One figure from each Legendary heritage set (heritage.spec.ts), at the
+ * frame picked by eye: each one's victory at its peak. */
+const HERITAGE_SETS = [
+  {
+    set: "Hồn Việt",
+    of: "Vietnamese heritage",
+    skin: "lumoth-hon-viet",
+    frame: "victory-04",
+    champion: "lumoth",
+    line: "the silk lanterns of Hội An's old town",
+    moves: "a drum landing, a lantern victory",
+  },
+  {
+    set: "Wa no Kokoro",
+    of: "Japanese heritage",
+    skin: "sunbara-wa-no-kokoro",
+    frame: "victory-06",
+    champion: "sunbara",
+    line: "a yuzu hot-spring soak, towel on its head",
+    moves: "a ring of paper lanterns, a hanabi victory",
+  },
+  {
+    set: "Arirang",
+    of: "Korean heritage",
+    skin: "tidefin-arirang",
+    frame: "victory-04",
+    champion: "tidefin",
+    line: "Jeju's haenyeo, the island's sea divers",
+    moves: "a bojagi landing, a victory of sangmo ribbons",
+  },
+  {
+    set: "Hua Yun",
+    of: "Chinese heritage",
+    skin: "coilemur-hua-yun",
+    frame: "victory-08",
+    champion: "coilemur",
+    line: "the lion dance, in gold and red",
+    moves: "a paper-cut landing, a silk-dragon victory",
+  },
+  {
+    set: "Alma Mexicana",
+    of: "Mexican heritage",
+    skin: "cindrake-alma-mexicana",
+    frame: "victory-04",
+    champion: "cindrake",
+    line: "an alebrije, Oaxaca's painted spirit creatures",
+    moves: "a marigold landing, a papel picado victory",
+  },
+];
+const skinName = (id) => CHAMPION_SKINS.find((s) => s.id === id).name;
+const figure = (h) =>
+  `<img class="fig" src="${url(`instagram-clips/heritage/${h.skin}/${h.frame}.jpg`)}">`;
+const HERITAGE_CSS = `${VI_FONT}
+.figs { display: flex; gap: 12px; width: 100%; align-items: stretch; }
+.figs > div { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.figs .fig { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border: 5px solid var(--ink); box-shadow: 8px 8px 0 rgba(0,0,0,.35); background: #111; }
+.figs b { font: 700 25px/1.1 Heritage; text-transform: uppercase; color: var(--ink); text-align: center; }
+.set { font-family: Heritage, Anton; font-weight: 700; }
+.one { height: 100%; max-height: 640px; aspect-ratio: 4 / 5; position: relative; }
+.one .fig { width: 100%; height: 100%; object-fit: cover; border: 6px solid var(--ink); box-shadow: 14px 14px 0 rgba(0,0,0,.35); background: #111; display: block; }
+.one .name { position: absolute; left: -18px; bottom: 26px; background: var(--ink); color: #fff; font: 700 40px/1 Heritage; text-transform: uppercase; padding: 12px 20px; transform: skewX(-8deg); box-shadow: 8px 8px 0 var(--hot); }
+`;
+const heritageRow = () =>
+  `<div class="figs">${HERITAGE_SETS.map(
+    (h) => `<div>${figure(h)}<b>${h.set}</b></div>`,
+  ).join("")}</div>`;
+
 function newsSlides(id) {
   const slide = (n, el, head, middle, foot, css = "") => [
     `${id}-${n}-feed.jpg`,
@@ -965,79 +1040,94 @@ function newsSlides(id) {
     el,
   ];
   const golden = "#ffc23d";
+  const dens = Object.values(DENS);
+  const free = dens.filter((d) => d.unlock.kind === "free").length;
   return [
     slide(
       1,
       golden,
       `<div class="chip">Update · swipe →</div><h1>What's new.</h1>`,
-      newsShot("lobby.png", 460),
-      `<p>Golden Hour, bounties on win streaks, Mythicals you earn with Void Shards, and a livelier Plaza.</p>`,
+      newsShot("den-beach.png", 460),
+      `<p>Pets, dens, five heritage sets, the Weekend Cup, and ultimates with a moment of their own.</p>`,
     ),
     slide(
       2,
       golden,
-      `<div class="chip">Golden Hour · win streaks</div><h1>Double on weekend nights.</h1>`,
-      lobbyClose(),
+      `<div class="chip">Weekend Cup · Golden Hour</div><h1>Top the table.</h1>`,
+      newsShot("cup.png"),
       pts([
         [
-          "2×",
-          "<b>Fri to Sun, 6 to 9 PM PT:</b> matches against people pay double, coins and Void Shards.",
+          "+" + WEEKEND_CUP.win,
+          `<b>Every Golden Hour</b>, Fri to Sun, 6 to 9 PM PT: a win against people scores ${WEEKEND_CUP.win} points, a loss ${WEEKEND_CUP.loss}.`,
         ],
         [
-          "3",
-          "<b>Win 3 in a row</b> and there's a bounty on you. End someone's streak and it's yours.",
+          "#1",
+          `<b>First place</b> takes the title ${WEEKEND_CUP.title}. The top three win coins and Void Shards.`,
         ],
-        [
-          "!",
-          "<b>The Lobby</b> counts down to Golden Hour and shows your streak.",
-        ],
+        ["!", "<b>Ranks → Cup</b> shows the table, live."],
       ]),
-      `.pts li > i { font-size: 26px; } h1 { font-size: 96px; }`,
+      `.pts li > i { font-size: 26px; }`,
     ),
     slide(
       3,
-      EL.psychic,
-      `<div class="chip">Mythicals</div><h1>Earn your Mythical.</h1>`,
-      newsShot("shards.png"),
+      EL.nature,
+      `<div class="chip">Pets</div><h1>A friend at your heels.</h1>`,
+      newsShot("pets.png"),
       pts([
         [
-          "1",
-          "<b>Void Shards:</b> each fighter collects its own in raids, the Spire and matches against people.",
+          Object.keys(PETS).length,
+          `<b>${Object.values(PETS)
+            .map((p) => p.name)
+            .join(", ")
+            .replace(
+              /, ([^,]*)$/,
+              " and $1",
+            )}</b> trot after your champion, in battle and in the Plaza.`,
         ],
+        ["20", "<b>Twenty skins each</b>, from DJ Spike to the Comet King."],
         [
-          "300",
-          "<b>300 shards</b> unlock that fighter's Mythical. No coins needed.",
+          "!",
+          "<b>One power each</b> against bots, bosses and the Spire. Against people a pet is company only: fair play.",
         ],
-        ["III", "<b>Then win in it</b> to awaken it, stage by stage."],
-        ["M", "<b>Mastery tiers pay now</b>, with Void Shards from Silver up."],
       ]),
-      `.pts li > i { font-size: 24px; }`,
+      `.pts li > i { font-size: 26px; }`,
     ),
     slide(
       4,
-      EL.water,
-      `<div class="chip">The Plaza</div><h1>Gifts and friendly faces.</h1>`,
-      newsShot("plaza-3.png"),
+      EL.earth,
+      `<div class="chip">Dens</div><h1>Your Lobby, your room.</h1>`,
+      newsShot("den-dojo.png"),
       pts([
         [
-          "1",
-          "<b>Toss a gift box:</b> everyone near you races for its orbs, and every catch sends you thanks.",
+          dens.length,
+          `<b>${dens.length} dens</b> behind your champion: ${dens
+            .map((d) => d.name)
+            .join(", ")
+            .replace(/, ([^,]*)$/, " and $1")}.`,
         ],
         [
-          "2",
-          "<b>Lucky coin orbs</b>, and rare rainbow boxes that make everyone nearby sparkle.",
+          free,
+          `<b>${free} are free.</b> The rest open as you level up, or for coins.`,
         ],
-        ["10", "<b>Catch a whole Orb Shower</b> and win a gift box."],
-        ["HI", "<b>Townsfolk</b> wave back, answer your emotes and high-five."],
+        ["👥", "<b>In a party</b>, everyone stands in the leader's den."],
       ]),
-      `.pts li > i { font-size: 24px; }`,
+      `.pts li > i { font-size: 26px; }`,
     ),
     slide(
       5,
-      EL.electric,
-      `<div class="chip">Your turn</div><h1>See you at Golden Hour.</h1>`,
-      `<div class="land" style="height:min(100%, 430px)"><img src="${url(HOWTO_SHOTS.done.file)}"></div>`,
-      `<p>Every Fri to Sun, 6 to 9 PM PT. Open beta, free in your browser on phone, tablet or computer.</p>${PLAY}`,
+      EL.fire,
+      `<div class="chip">Legendary sets</div><h1>Five heritages. Every champion.</h1>`,
+      heritageRow(),
+      `<p>Vietnamese, Japanese, Korean, Chinese and Mexican heritage: a figure for each of the 18 champions, with its own landing and victory.</p>`,
+      HERITAGE_CSS + `h1 { font-size: 100px; }`,
+    ),
+    slide(
+      6,
+      EL.water,
+      `<div class="chip">Ultimates</div><h1>Every ultimate gets its moment.</h1>`,
+      `<div class="land" style="height:min(100%, 430px)"><img src="${url(`${BATTLES}/duels/004.png`)}"></div>`,
+      `<p>A punch, a flash, and its name over the caster. Open beta, free in your browser.</p>${PLAY}`,
+      `h1 { font-size: 104px; }`,
     ),
     [
       `${id}-story.jpg`,
@@ -1045,12 +1135,128 @@ function newsSlides(id) {
       `<div class="halftone"></div>` +
         flow(
           "story",
-          `<div class="chip">Tonight</div><h1>Golden Hour at 6 PM PT.</h1>`,
-          lobbyClose(912),
-          `<p>Matches against people pay double until 9. <b>Link in bio.</b></p>${PLAY}`,
+          `<div class="chip">Update</div><h1>Pets, dens and five heritage sets.</h1>`,
+          newsShot("pets.png", 470),
+          `<p>Swipe through our latest post for everything new. <b>Link in bio.</b></p>${PLAY}`,
+          GUIDE_CSS + `h1 { font-size: 112px; }`,
+        ),
+      EL.nature,
+    ],
+  ];
+}
+
+/*
+ * Post 19, Pets (owner, 3 Dec: pets): the Shop's Pets tab, your pet trotting
+ * after you in the Plaza, and what each does (PETS, PET_POWERS). Prices
+ * blurred (update.spec.ts). PETS=1 makes only these.
+ */
+function petSlides(id) {
+  const slide = (n, el, head, middle, foot, css = "") => [
+    `${id}-${n}-feed.jpg`,
+    "feed",
+    `<div class="halftone"></div>` +
+      flow("feed", head, middle, foot, GUIDE_CSS + css),
+    el,
+  ];
+  const species = Object.values(PETS);
+  const powers = species.map((p) => PET_POWERS[p.power]);
+  return [
+    slide(
+      1,
+      EL.nature,
+      `<div class="chip">New · Pets · swipe →</div><h1>Meet the pets.</h1>`,
+      newsShot("pets.png", 460),
+      `<p>${species
+        .map((p) => p.name)
+        .join(", ")
+        .replace(
+          /, ([^,]*)$/,
+          " and $1",
+        )}: small friends that follow your champion everywhere.</p>`,
+    ),
+    slide(
+      2,
+      EL.water,
+      `<div class="chip">In the Plaza</div><h1>Right behind you.</h1>`,
+      newsShot("plaza-pet-1.png", 460),
+      `<p>Your pet trots after you in every match and around the Plaza, and shows on your player card.</p>`,
+    ),
+    slide(
+      3,
+      EL.nature,
+      `<div class="chip">Powers</div><h1>Small friend, big save.</h1>`,
+      pts(
+        species.map((p, i) => [
+          i + 1,
+          `<b>${p.name} · ${powers[i].name}:</b> ${powers[i].text}`,
+        ]),
+      ),
+      `<p>Powers work against bots, bosses and the Spire. Against people, your pet is company only. Twenty skins each.</p>${PLAY}`,
+      `.pts li { font-size: 30px; }`,
+    ),
+    [
+      `${id}-story.jpg`,
+      "story",
+      `<div class="halftone"></div>` +
+        flow(
+          "story",
+          `<div class="chip">New</div><h1>Pets are here.</h1>`,
+          newsShot("plaza-pet-1.png", 470),
+          `<p>Pick one in the Shop's Pets tab. <b>Link in bio.</b></p>${PLAY}`,
           GUIDE_CSS + `h1 { font-size: 130px; }`,
         ),
-      golden,
+      EL.nature,
+    ],
+  ];
+}
+
+/*
+ * Post 20, the heritage sets (owner, 4 Dec: Wa no Kokoro, Arirang, Hua Yun,
+ * Alma Mexicana, worded respectfully, as celebrations): a cover with one
+ * figure from each Legendary set, then one slide each, the figure at its
+ * victory's peak in the fitting room (heritage.spec.ts). HERITAGE=1 makes
+ * only these.
+ */
+function heritageSlides(id) {
+  const slide = (n, el, head, middle, foot, css = "") => [
+    `${id}-${n}-feed.jpg`,
+    "feed",
+    `<div class="halftone"></div>` +
+      flow("feed", head, middle, foot, GUIDE_CSS + HERITAGE_CSS + css),
+    el,
+  ];
+  const els = [EL.fire, EL.light, EL.water, EL.electric, EL.psychic];
+  return [
+    slide(
+      1,
+      EL.fire,
+      `<div class="chip">Legendary sets · swipe →</div><h1>Five heritages. Every champion.</h1>`,
+      heritageRow(),
+      `<p>Five Legendary sets that celebrate where our players come from: a figure for each of the 18 champions.</p>`,
+      `h1 { font-size: 100px; }`,
+    ),
+    ...HERITAGE_SETS.map((h, i) =>
+      slide(
+        i + 2,
+        els[i],
+        `<div class="chip">${h.of}</div><h1 class="set">${h.set}</h1>`,
+        `<div class="one">${figure(h)}<div class="name">${skinName(h.skin)}</div></div>`,
+        `<p><b>${champ(h.champion).name} as ${skinName(h.skin)}:</b> ${h.line}. Its own ${h.moves}.</p>`,
+        `h1 { font-size: 120px; line-height: 1.1; }`,
+      ),
+    ),
+    [
+      `${id}-story.jpg`,
+      "story",
+      `<div class="halftone"></div>` +
+        flow(
+          "story",
+          `<div class="chip">Legendary sets</div><h1>Five heritages.</h1>`,
+          heritageRow(),
+          `<p>Try them on in the Shop's fitting room. <b>Link in bio.</b></p>${PLAY}`,
+          GUIDE_CSS + HERITAGE_CSS + `h1 { font-size: 130px; }`,
+        ),
+      EL.fire,
     ],
   ];
 }
@@ -1191,18 +1397,30 @@ if (!only || process.env.BETA) {
     console.log("iphone beta: 1 post, 1 story");
   }
 }
-// What's new (NEWS=1 makes only it), once news.spec.ts has run.
-if (!only || process.env.NEWS) {
-  if (!existsSync(at(`${NEWS}/lobby.png`)))
-    console.warn("skipped What's new: run news.spec.ts first");
-  else {
-    for (const [file, size, body, el] of newsSlides("17-whats-new")) {
-      const [w, h] = SIZES[size];
-      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
-      await shoot(page, html, [w, h], path.join(OUT, file));
-    }
-    console.log("what's new: 5 slides, 1 story");
+// What's new (NEWS=1 makes only it), once update.spec.ts has run; Pets
+// (PETS=1) and the heritage sets (HERITAGE=1, after heritage.spec.ts).
+for (const [flag, make, name, needs] of [
+  ["NEWS", () => newsSlides("17-whats-new"), "what's new", `${UPDATE}/cup.png`],
+  ["PETS", () => petSlides("19-pets"), "pets", `${UPDATE}/plaza-pet-1.png`],
+  [
+    "HERITAGE",
+    () => heritageSlides("20-heritage"),
+    "heritage sets",
+    `instagram-clips/heritage/${HERITAGE_SETS[4].skin}/${HERITAGE_SETS[4].frame}.jpg`,
+  ],
+]) {
+  if (only && !process.env[flag]) continue;
+  if (!existsSync(at(needs))) {
+    console.warn(`skipped ${name}: ${needs} missing`);
+    continue;
   }
+  const slides = make();
+  for (const [file, size, body, el] of slides) {
+    const [w, h] = SIZES[size];
+    const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
+    await shoot(page, html, [w, h], path.join(OUT, file));
+  }
+  console.log(`${name}: ${slides.length} pictures`);
 }
 for (const post of POSTS) {
   if (only && !only.includes(post.id)) continue;

@@ -13,6 +13,8 @@
  * format (9:42 PM or 21:42).
  */
 
+import { t } from "../i18n";
+
 /** A new stretch of chat starts after this long without a line. */
 export const STAMP_GAP_MS = 5 * 60_000;
 
@@ -42,7 +44,7 @@ export function stampText(at: number, now = Date.now(), locale?: string) {
   });
   const ago = daysAgo(at, now);
   if (ago <= 0) return time;
-  if (ago === 1) return `Yesterday ${time}`;
+  if (ago === 1) return t("chat.time.yesterday", { time });
   if (ago < 7)
     return `${d.toLocaleDateString(locale, { weekday: "short" })} ${time}`;
   const sameYear = d.getFullYear() === new Date(now).getFullYear();

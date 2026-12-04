@@ -47,6 +47,7 @@ import {
 } from "../ui/components";
 import { menuIcon } from "../menu-icons";
 import { t, translated } from "../i18n";
+import { petSkinName, petSkinText } from "../cosmetic-names";
 
 export interface PetsData {
   /** The player's pets (null: not loaded, or the database has no pets yet). */
@@ -204,7 +205,7 @@ export function petStageMarkup(view: PetsView, d: PetsData) {
   );
   const left = petLeft(species, d);
   const awake = left > 0;
-  return `<section class="ui-split-stage fit-stage pet-stage" style="--pet-power:${PET_POWER_CSS[info.power]}" data-rarity="${skin.rarity}" aria-label="${t("progress.pets.stageLabel")}" data-fit-region="stage"><div class="pet-stage-show" data-pet-stage="${skin.id}"><span class="pet-stage-pet">${petPicture(skin, "stage", true, t("progress.pets.inSkin", { pet: info.name, skin: skin.name }))}</span></div><div class="pet-stage-power${awake ? " is-awake" : ""}"><span class="pet-power-dot" aria-hidden="true"></span><b>${esc(powerName(info.power))}</b><small>${awake ? t("progress.pets.awake", { time: esc(petTimeWords(left)) }) : t(owned?.adopted ? "progress.pets.asleep" : "progress.pets.notAdoptedYet")}</small></div><div class="fit-stage-info"><span class="fit-row">${rarityTag(skin.rarity)}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(skin.name)}</b><small class="ui-note fit-stage-sub">${esc(info.name)} · ${esc(skin.description)}</small></div></section>`;
+  return `<section class="ui-split-stage fit-stage pet-stage" style="--pet-power:${PET_POWER_CSS[info.power]}" data-rarity="${skin.rarity}" aria-label="${t("progress.pets.stageLabel")}" data-fit-region="stage"><div class="pet-stage-show" data-pet-stage="${skin.id}"><span class="pet-stage-pet">${petPicture(skin, "stage", true, t("progress.pets.inSkin", { pet: info.name, skin: petSkinName(skin) }))}</span></div><div class="pet-stage-power${awake ? " is-awake" : ""}"><span class="pet-power-dot" aria-hidden="true"></span><b>${esc(powerName(info.power))}</b><small>${awake ? t("progress.pets.awake", { time: esc(petTimeWords(left)) }) : t(owned?.adopted ? "progress.pets.asleep" : "progress.pets.notAdoptedYet")}</small></div><div class="fit-stage-info"><span class="fit-row">${rarityTag(skin.rarity)}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(petSkinName(skin))}</b><small class="ui-note fit-stage-sub">${esc(info.name)} · ${esc(petSkinText(skin))}</small></div></section>`;
 }
 
 /* ---------------------------------------------------------------- body */
@@ -287,7 +288,7 @@ function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
   return itemTile({
     id: skin.id,
     art: petPicture(skin, `tile-${skin.id}`),
-    name: skin.name,
+    name: petSkinName(skin),
     sub: cost ? `${PETS[skin.species].name}` : t("progress.pets.free"),
     rarity: skin.rarity,
     foot: owns
@@ -364,7 +365,7 @@ export function petsFoot(view: PetsView, d: PetsData) {
       },
     });
     return actionBar(
-      `${art}${footText(skin.name, c.unlimited ? t("progress.pets.testing") : c.short ? need : t("progress.pets.skinForGood", { pet: esc(info.name) }), top)}${status}`,
+      `${art}${footText(petSkinName(skin), c.unlimited ? t("progress.pets.testing") : c.short ? need : t("progress.pets.skinForGood", { pet: esc(info.name) }), top)}${status}`,
       c.short
         ? actions(
             button(t("progress.pets.earnCoins"), {
@@ -380,12 +381,12 @@ export function petsFoot(view: PetsView, d: PetsData) {
   // plan); one button for that, not a second one here.
   if (!owned.adopted)
     return actionBar(
-      `${art}${footText(skin.name, t(owned.trialUsed ? "progress.pets.wakePlan" : "progress.pets.wakeFree", { pet: esc(info.name) }), top)}${status}`,
+      `${art}${footText(petSkinName(skin), t(owned.trialUsed ? "progress.pets.wakePlan" : "progress.pets.wakeFree", { pet: esc(info.name) }), top)}${status}`,
       "",
     );
   const out = d.pets.active === species && petWorn(species, d) === skin.id;
   return actionBar(
-    `${art}${footText(skin.name, t(out ? "progress.pets.following" : "progress.pets.takeInto", { pet: esc(info.name) }), top)}${status}`,
+    `${art}${footText(petSkinName(skin), t(out ? "progress.pets.following" : "progress.pets.takeInto", { pet: esc(info.name) }), top)}${status}`,
     actions(
       out
         ? button(t("progress.pets.putAway"), {

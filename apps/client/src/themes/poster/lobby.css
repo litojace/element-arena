@@ -619,6 +619,10 @@
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card b {
   color: var(--gold);
+  /* The headline clips its overflow (ellipsis): room above the capitals for
+     stacked accents (Vietnamese Ầ, Ế), at the same height. */
+  padding-top: 0.2em;
+  margin-top: -0.2em;
 }
 /* Its caption shows at every size here (the look underneath drops it on
    short phones), a little larger than the other cards' small print. */

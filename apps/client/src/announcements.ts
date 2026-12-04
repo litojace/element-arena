@@ -8,6 +8,7 @@ import {
   type Announcement,
 } from "../../../packages/shared/src/accounts";
 import "./announcements.css";
+import { t } from "./i18n";
 
 const SEEN_KEY = "ea-announcements-seen";
 const ICONS: Record<Announcement["tone"], string> = {
@@ -94,14 +95,15 @@ export class AnnouncementBanner {
     el.className = `announcement-banner tone-${a.tone}`;
     el.setAttribute("role", "status");
     el.setAttribute("aria-live", "polite");
-    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[a.tone]}</svg><div class="announcement-text"><b></b><p></p></div><button type="button" class="announcement-ok">OK</button>`;
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[a.tone]}</svg><div class="announcement-text"><b></b><p></p></div><button type="button" class="announcement-ok">${t("misc.news.ok")}</button>`;
     el.querySelector("b")!.textContent =
       a.tone === "event"
-        ? "Event"
+        ? t("misc.news.event")
         : a.tone === "warning"
-          ? "Heads up"
-          : "Announcement";
-    // Text only: never markup from the message.
+          ? t("misc.news.warning")
+          : t("misc.news.info");
+    // Text only: never markup from the message. The admin's own words, as
+    // written (the owner writes them).
     el.querySelector("p")!.textContent = a.message;
     const ok = el.querySelector<HTMLButtonElement>(".announcement-ok")!;
     ok.onclick = () => this.hide(true);

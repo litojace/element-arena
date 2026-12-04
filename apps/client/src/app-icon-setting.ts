@@ -74,11 +74,10 @@ export async function bindAppIconCard(toast: (message: string) => void) {
         current = wanted;
       } catch (error) {
         tick(card, current);
-        const reason = ((error as Error).message || "try again").replace(
-          /\.$/,
-          "",
-        );
-        toast(`The app icon didn't change: ${reason}.`);
+        const reason = (
+          (error as Error).message || t("misc.appIcon.tryAgain")
+        ).replace(/\.$/, "");
+        toast(t("misc.appIcon.failed", { reason }));
       }
     };
 }

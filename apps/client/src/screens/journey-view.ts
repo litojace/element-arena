@@ -17,14 +17,11 @@
 import type { CharacterId } from "@arena/shared";
 import {
   DAILY_SPARK_XP,
-  JOURNEY_ITEM_BY_ID,
   LEVEL_MILESTONES,
   MAX_PLAYER_LEVEL,
-  SEASON_THEMES,
   SEASON_TIER_COINS,
   WEEKLY_GOALS,
   levelCoins,
-  milestoneNames,
   playerLevel,
   seasonReward,
   seasonRules,
@@ -42,6 +39,13 @@ import { coinIcon, menuIcon } from "../menu-icons";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { countdownWords, itemPicture, picksCountdown } from "../shop-ui";
 import { t, translated } from "../i18n";
+import {
+  arcadeName,
+  milestoneWords,
+  rewardItem,
+  seasonLook,
+  titleName,
+} from "../cosmetic-names";
 import { nextPacificWeekAt, seasonEndsAt, serverDay } from "../ui/countdown";
 import { serverNow } from "../server-clock";
 import {
@@ -121,7 +125,7 @@ export function seasonState(j: Journey | undefined, now?: number) {
     xp,
     tier,
     into,
-    theme: SEASON_THEMES[seasonTheme(id)],
+    theme: seasonLook(seasonTheme(id)),
   };
 }
 /** Every tier of the season road, in order. */
@@ -185,7 +189,7 @@ export function defaultPick(tab: JourneyTab, e: Economy | null) {
 }
 /** Can you wear it (owned), and are you wearing it? */
 export function itemState(id: string, d: JourneyData) {
-  const item = JOURNEY_ITEM_BY_ID[id];
+  const item = rewardItem(id)!;
   const owned = !!d.economy?.owned.includes(id);
   return { item, owned, worn: !!item && d.look[item.slot] === id };
 }
@@ -227,7 +231,7 @@ function banner(tab: "season" | "levels", d: JourneyData) {
       ? `<span class="journey-row"><b class="ui-h">${esc(s.theme.name)}</b><span class="ui-num journey-tier-count">${t("progress.journey.tierCount", { tier: s.tier, tiers: s.rules.tiers })}</span></span>${bar(s.into, s.rules.tierXp, { label: t("progress.journey.tierProgress"), color: "linear-gradient(90deg, var(--season), var(--season-2))", thick: true })}<span class="journey-row"><small class="ui-note">${s.tier >= s.rules.tiers ? t("progress.journey.allTiers", { tiers: s.rules.tiers }) : t("progress.journey.toTier", { into: num(s.into), need: num(s.rules.tierXp), next: s.tier + 1 })}</small>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(seasonEndsAt(s.id)) }), seasonEndsAt(s.id))}</span>`
       : (() => {
           const next = nextMilestones(p.level, 1)[0];
-          return `<span class="journey-row"><b class="ui-h">${p.level === MAX_PLAYER_LEVEL ? "Element Master" : t("progress.journey.nextAdventure")}</b><span class="ui-num journey-tier-count">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : t("progress.journey.maxLevel")}</span></span>${bar(p.percent, 100, { label: t("progress.journey.playerLevelProgress", { level: p.level }), color: "var(--ui-accent)", thick: true })}<span class="journey-row"><small class="ui-note">${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneNames(next).map(esc).join(" + ") }) : t("progress.journey.allMilestones")}</small></span>`;
+          return `<span class="journey-row"><b class="ui-h">${p.level === MAX_PLAYER_LEVEL ? esc(titleName("Element Master")) : t("progress.journey.nextAdventure")}</b><span class="ui-num journey-tier-count">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : t("progress.journey.maxLevel")}</span></span>${bar(p.percent, 100, { label: t("progress.journey.playerLevelProgress", { level: p.level }), color: "var(--ui-accent)", thick: true })}<span class="journey-row"><small class="ui-note">${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneWords(next).map(esc).join(" + ") }) : t("progress.journey.allMilestones")}</small></span>`;
         })();
   return `<div class="journey-banner">${levelRing}<div class="journey-banner-main">${main}</div>${spark(j)}</div>`;
 }
@@ -249,7 +253,7 @@ function seasonTier(
         : `${num(tier.xp)} XP`;
   if (!tier.item)
     return `<div class="journey-tier is-${tier.state}" role="listitem" aria-label="${t("progress.journey.tier.coinsLabel", { tier: tier.tier, coins: SEASON_TIER_COINS, state })}"><small class="ui-num">${tier.tier}</small><span class="journey-tier-art">${coinIcon()}</span><em>${t("progress.journey.tier.coins", { coins: tier.coins })}</em>${tick}</div>`;
-  const item = JOURNEY_ITEM_BY_ID[tier.item];
+  const item = rewardItem(tier.item)!;
   return `<div role="listitem" class="journey-tier-slot"><button type="button" class="journey-tier is-big is-${tier.state}" data-journey-item="${tier.item}" aria-pressed="${view.selected === tier.item}" aria-haspopup="dialog" aria-label="${t("progress.journey.tier.itemLabel", { tier: tier.tier, name: esc(item.name), state })}"><small class="ui-num">${tier.tier}</small><span class="journey-tier-art">${picture(tier.item, d, `jt-${tier.item}`)}</span><em>${esc(seasonSlot(item.slot))}</em>${tick}</button></div>`;
 }
 
@@ -271,8 +275,8 @@ function milestoneRow(
 ) {
   const art = m.item ? picture(m.item, d, `jl-${m.item}`) : crown;
   const name = m.item
-    ? JOURNEY_ITEM_BY_ID[m.item].name
-    : t("progress.journey.titleName", { title: m.title ?? "" });
+    ? rewardItem(m.item)!.name
+    : t("progress.journey.titleName", { title: titleName(m.title ?? "") });
   const inner = `<span class="journey-lvl-art">${art}</span><span class="journey-lvl-text"><small class="ui-note">${t("progress.journey.level", { level: m.level })}</small><b>${esc(name)}</b></span>`;
   return m.item
     ? `<button type="button" class="journey-lvl${first ? " is-next" : ""}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog">${inner}</button>`
@@ -316,8 +320,8 @@ function levelsBody(view: JourneyView, d: JourneyData) {
     const state = `<em>${t(earned ? "progress.journey.prize.earned" : kind === "title" ? "progress.journey.prize.title" : "progress.journey.prize.reward")}</em>`;
     const at = t("progress.journey.level", { level: m.level });
     if (kind === "title")
-      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${esc(m.title!)}</b>${state}</button>`;
-    const item = JOURNEY_ITEM_BY_ID[m.item!];
+      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${esc(titleName(m.title!))}</b>${state}</button>`;
+    const item = rewardItem(m.item!)!;
     return `<button type="button" class="${cls}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog"><span class="journey-prize-art">${picture(m.item!, d, `jr-${m.item}`)}</span><small>${at}</small><b>${esc(item.name)}</b>${state}</button>`;
   };
   const rewards = LEVEL_MILESTONES.flatMap((m) => [
@@ -345,7 +349,7 @@ function arcadeBody() {
         : t("progress.journey.arcade.motto.ultimate-overload");
   const text = translated(`progress.journey.arcade.${a.id}.text`, a.event.text);
   const tip = translated(`progress.journey.arcade.${a.id}.tip`, a.event.tip);
-  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">${t("progress.journey.arcade.kicker")}</span><h3 class="ui-title">${esc(a.event.name)}</h3><p>${esc(text)}</p>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(nextPacificWeekAt()) }), nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">${t("progress.journey.arcade.move")}</h3><p>${esc(tip)}</p></article><article><h3 class="ui-h">${t("progress.journey.arcade.way")}</h3><p>${t("progress.journey.arcade.wayText")}</p></article></div>`;
+  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">${t("progress.journey.arcade.kicker")}</span><h3 class="ui-title">${esc(arcadeName(a.id))}</h3><p>${esc(text)}</p>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(nextPacificWeekAt()) }), nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">${t("progress.journey.arcade.move")}</h3><p>${esc(tip)}</p></article><article><h3 class="ui-h">${t("progress.journey.arcade.way")}</h3><p>${t("progress.journey.arcade.wayText")}</p></article></div>`;
 }
 
 /* ------------------------------------------------------------ previews */
@@ -356,7 +360,7 @@ function arcadeBody() {
  * to add (journey.ts).
  */
 export function journeyItemPreview(id: string, d: JourneyData): ItemPreview {
-  const item = JOURNEY_ITEM_BY_ID[id];
+  const item = rewardItem(id)!;
   const facts = itemFacts(id);
   const { owned, worn } = itemState(id, d);
   const j = d.economy?.journey;
@@ -435,7 +439,7 @@ export function journeyTitlePreview(
     kicker: t("progress.journey.preview.levelKicker", {
       source: t("progress.journey.level", { level: m.level }),
     }),
-    name: m.title,
+    name: titleName(m.title),
     kind: t("progress.journey.prize.title"),
     facts: [
       {
@@ -468,7 +472,7 @@ export function journeyTitlePreview(
 
 function rewardFoot(view: JourneyView, d: JourneyData) {
   const id = view.selected;
-  const item = id ? JOURNEY_ITEM_BY_ID[id] : undefined;
+  const item = id ? rewardItem(id) : undefined;
   if (!id || !item)
     return actionBar(
       `<span class="ui-note">${t("progress.journey.foot.pick")}</span>`,
@@ -537,7 +541,7 @@ function rewardFoot(view: JourneyView, d: JourneyData) {
 function arcadeFoot() {
   const a = arcadeNow();
   return actionBar(
-    `<span class="journey-foot-text"><b class="ui-h">${esc(a.event.name)}</b><small class="ui-note">${t("progress.journey.arcade.footNote")}</small></span>`,
+    `<span class="journey-foot-text"><b class="ui-h">${esc(arcadeName(a.id))}</b><small class="ui-note">${t("progress.journey.arcade.footNote")}</small></span>`,
     actions(
       button(t("progress.journey.arcade.duel"), {
         icon: "battle",

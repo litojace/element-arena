@@ -10,13 +10,13 @@
  * shown mirrors the database (`shopPrice`), and the server's answer to a
  * purchase or an equip is what the screen shows afterwards.
  */
+import { raidRewardDescription, raidRewardName } from "../raid-words";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   AWAKENING,
   CHAMPION_SKINS,
   CHAMPION_SKIN_BY_ID,
   COINS,
-  COLLECTION_NAMES,
   LOOK_ITEMS,
   LOOK_ITEM_BY_ID,
   MISSION_COINS,
@@ -55,6 +55,16 @@ import {
   JOURNEY_ITEM_BY_ID,
   REWARD_ITEMS,
 } from "../../../../packages/shared/src/journey";
+import {
+  bundleName,
+  collectionName,
+  lookName,
+  lookText,
+  rewardName,
+  rewardText,
+  skinName,
+  skinText,
+} from "../cosmetic-names";
 import {
   TIER_NAMES,
   cosmeticTier,
@@ -223,8 +233,8 @@ export function fitItem(id: string): FitItem | undefined {
   if (skin)
     return {
       id,
-      name: skin.name,
-      description: skin.description,
+      name: skinName(skin),
+      description: skinText(skin),
       slot: "champion",
       source: t("fighters.item.skinOf", {
         name: CHARACTERS[skin.champion].name,
@@ -234,19 +244,19 @@ export function fitItem(id: string): FitItem | undefined {
   if (piece)
     return {
       id,
-      name: piece.name,
-      description: piece.description,
+      name: lookName(piece),
+      description: lookText(piece),
       slot: piece.slot,
       source: t("fighters.item.forEveryone", {
-        collection: COLLECTION_NAMES[piece.collection],
+        collection: collectionName(piece.collection),
       }),
     };
   const raid = RAID_COSMETICS[id as keyof typeof RAID_COSMETICS];
   if (raid)
     return {
       id,
-      name: raid.name,
-      description: raid.description,
+      name: raidRewardName(raid.name) ?? raid.name,
+      description: raidRewardDescription(raid.name) ?? raid.description,
       slot: raid.slot,
       source: raid.boss
         ? t("fighters.item.bossRewardOf", { boss: RAID_BOSSES[raid.boss].name })
@@ -257,19 +267,19 @@ export function fitItem(id: string): FitItem | undefined {
     const set = COLLECTION_FRAMES.find((f) => f.id === id);
     return {
       id,
-      name: journey.name,
-      description: journey.description,
+      name: rewardName(journey),
+      description: rewardText(journey),
       slot: journey.slot,
       source: set
         ? t("fighters.item.collectionReward", {
-            collection: COLLECTION_NAMES[set.collection],
+            collection: collectionName(set.collection),
           })
         : t("fighters.item.journeyReward"),
     };
   }
 }
 const nameOf = (id: string) =>
-  fitItem(id)?.name ?? BUNDLE_BY_ID[id]?.name ?? id;
+  fitItem(id)?.name ?? (BUNDLE_BY_ID[id] ? bundleName(BUNDLE_BY_ID[id]) : id);
 /**
  * Does this build know the item? The server's catalogue grows after a build
  * ships, so ids it sends (Today's picks, what is worn, the raid look) can be
@@ -819,7 +829,7 @@ function stageMarkup(view: FitView, d: FitData) {
     ? `<small class="ui-note fit-awaken-note">${esc(awakeningNote(outfit.skin!.skin, e))}</small>`
     : "";
   const title = set
-    ? set.name
+    ? bundleName(set)
     : (info?.name ?? (outfit.skin ? nameOf(outfit.skin.skin) : name));
   const sub = set
     ? setNote(set.id)
@@ -976,7 +986,7 @@ function shopTile(id: string, view: FitView, d: FitData) {
  */
 const skinSub = (skin: (typeof CHAMPION_SKINS)[number]) =>
   skin.collection
-    ? `${COLLECTION_NAMES[skin.collection]} · ${CHARACTERS[skin.champion].name}`
+    ? `${collectionName(skin.collection)} · ${CHARACTERS[skin.champion].name}`
     : t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name });
 /** Rarest first: what a Shop leads with. */
 const RARITY_RANK: Record<RarityName, number> = {
@@ -1092,7 +1102,7 @@ function arrivalNames(ids: string[]) {
         CHAMPION_SKIN_BY_ID[id]?.collection ?? LOOK_ITEM_BY_ID[id]?.collection,
     )
     .filter((c): c is Collection => !!c)
-    .map((c) => COLLECTION_NAMES[c]);
+    .map((c) => collectionName(c));
   return [...new Set(names)].join(" · ");
 }
 
@@ -1184,7 +1194,7 @@ function bundleRow(id: string, view: FitView, d: FitData, card = false) {
     .map((i) => `<span>${pictureOf(i, view, d, `fit-set-${i}`)}</span>`)
     .join(
       "",
-    )}</span><span class="fit-bundle-text"><b class="ui-h">${esc(card ? set.name.replace(/ skins$/i, "") : set.name)}</b><small class="ui-note">${card ? t("fighters.set.ownedOf", { have, all: set.items.length }) : esc(t("fighters.set.owned", { note: setNote(id), have }))}</small></span><span class="fit-bundle-price">${p ? price(p.price, p.was) : `<span class="ui-tag is-ok">${menuIcon("check")}${t("fighters.set.complete")}</span>`}</span></button>`;
+    )}</span><span class="fit-bundle-text"><b class="ui-h">${esc(card ? collectionName(set.collection) : bundleName(set))}</b><small class="ui-note">${card ? t("fighters.set.ownedOf", { have, all: set.items.length }) : esc(t("fighters.set.owned", { note: setNote(id), have }))}</small></span><span class="fit-bundle-price">${p ? price(p.price, p.was) : `<span class="ui-tag is-ok">${menuIcon("check")}${t("fighters.set.complete")}</span>`}</span></button>`;
 }
 function filters(
   view: FitView,
@@ -1347,16 +1357,16 @@ function collectionReward(
   const have = skins.filter((s) => e.owned.includes(s.id)).length;
   const text = e.owned.includes(frame.id)
     ? t("fighters.reward.yours", {
-        frame: `<b>${esc(frame.name)}</b>`,
+        frame: `<b>${esc(rewardName(frame))}</b>`,
         have,
         all: skins.length,
-        collection: esc(COLLECTION_NAMES[collection]),
+        collection: esc(collectionName(collection)),
       })
     : t("fighters.reward.goal", {
-        frame: `<b>${esc(frame.name)}</b>`,
+        frame: `<b>${esc(rewardName(frame))}</b>`,
         have,
         all: skins.length,
-        collection: esc(COLLECTION_NAMES[collection]),
+        collection: esc(collectionName(collection)),
       });
   return `<div class="fit-set-reward" data-fit-reward="${frame.id}"><span class="fit-set-reward-art">${pictureOf(frame.id, view, d, `fit-reward-${collection}`)}</span><p class="ui-note">${text}</p></div>`;
 }
@@ -1579,7 +1589,7 @@ const SINGLES = LOOK_ITEMS.filter((i) => i.collection === "singles").map(
 function collectionsBody(view: FitView, d: FitData) {
   const e = d.economy!;
   const chip = (collection: FitView["collection"], items: string[]) =>
-    `<button type="button" class="ui-chip" data-fit-collection="${collection}" aria-pressed="${collection === view.collection}">${esc(COLLECTION_NAMES[collection])}<span class="ui-tag">${items.filter((i) => e.owned.includes(i)).length}/${items.length}</span></button>`;
+    `<button type="button" class="ui-chip" data-fit-collection="${collection}" aria-pressed="${collection === view.collection}">${esc(collectionName(collection))}<span class="ui-tag">${items.filter((i) => e.owned.includes(i)).length}/${items.length}</span></button>`;
   const picker = `<div class="ui-chips fit-collections" role="group" aria-label="${t("fighters.collections.label")}">${SHOP_BUNDLES.map(
     (b) => chip(b.collection, b.items),
   ).join("")}${SINGLES.length ? chip("singles", SINGLES) : ""}</div>`;
@@ -1593,7 +1603,7 @@ function collectionsBody(view: FitView, d: FitData) {
   const skins = CHAMPION_SKINS.filter((c) => c.collection === set.collection);
   const have = skins.filter((c) => e.owned.includes(c.id)).length;
   const bonus = skins.length
-    ? `<p class="ui-note">${t("fighters.collections.bonus", { all: skins.length, collection: esc(COLLECTION_NAMES[set.collection]), have })}</p>`
+    ? `<p class="ui-note">${t("fighters.collections.bonus", { all: skins.length, collection: esc(collectionName(set.collection)), have })}</p>`
     : "";
   return `<p class="ui-note">${t("fighters.collections.note", { fighter })}</p>${picker}${bundleRow(set.id, view, d)}${bonus}${grid(
     set.items.map((id) => shopTile(id, view, d)).join(""),

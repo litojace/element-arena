@@ -9,6 +9,7 @@ import {
   type FriendsView,
 } from "./friends-view";
 import { t as tr } from "../i18n";
+import { serverText } from "../i18n/server-text";
 import "./friends.css";
 
 /**
@@ -165,7 +166,9 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
         error: tr("players.friends.noParties"),
       };
       if (!reply.ok)
-        throw new Error(reply.error ?? tr("players.friends.askFailed"));
+        throw new Error(
+          serverText(reply.error) ?? tr("players.friends.askFailed"),
+        );
       // An open party takes you at once; otherwise your friend answers.
       if (reply.joined) return tr("players.friends.joinedParty");
       invited.set(id, Date.now() + INVITED_MS);
@@ -179,7 +182,9 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
         ? hooks.inviteToRoom(id)
         : hooks.inviteToParty(id));
       if (!reply.ok)
-        throw new Error(reply.error ?? tr("players.friends.inviteFailed"));
+        throw new Error(
+          serverText(reply.error) ?? tr("players.friends.inviteFailed"),
+        );
       invited.set(id, Date.now() + INVITED_MS);
       setTimeout(render, INVITED_MS + 50);
       return room

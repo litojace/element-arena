@@ -7,23 +7,34 @@ import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import { readyButton, type ArenaLoad } from "./briefing-ready";
 import { RAID_ATTACKS } from "../../../packages/shared/src/raid";
 import {
-  SPIRE_BLESSINGS,
   SPIRE_BLESSING_IDS,
-  SPIRE_ELITE_MECHANICS,
   SPIRE_FLOORS,
-  SPIRE_ROLES,
   SPIRE_ZONES,
-  spireBlessingText,
   spireCatchUpPicks,
   spireEliteFloor,
   spireStartCheckpoint,
   spireZoneStart,
   type SpireBlessingId,
   type SpireFloor,
-  spireBorrowed,
-  spirePossessive,
   SPIRE_BUILT_TOP,
 } from "../../../packages/shared/src/spire";
+import { t } from "./i18n";
+import {
+  spireAscendantName,
+  spireBlessingLine,
+  spireBlessingName,
+  spireBlessingTag,
+  spireBossLead,
+  spireBossReads,
+  spireEliteName,
+  spireFinishTip,
+  spireFloorName,
+  spireGuideTitle,
+  spireMechanicBorrowed,
+  spireMechanicHint,
+  spireRoleName,
+  spireZoneName,
+} from "./spire-words";
 import { coinIcon, menuIcon } from "./menu-icons";
 import { raidBriefingGuide } from "./raid-briefing";
 import { soloRevives } from "./raid-solo";
@@ -31,9 +42,6 @@ import { LIVE_COUNTDOWN, LIVE_NUMBER, LIVE_SECONDS } from "./overlay";
 import { spireBlessingIcon } from "./spire-art";
 import { actions, button } from "./ui/components";
 import "./spire-battle.css";
-
-/** A name at the start of a sentence ("the Storm Twins" → "The Storm Twins"). */
-const sentence = (name: string) => name.charAt(0).toUpperCase() + name.slice(1);
 
 const escape = (s: string) =>
   s.replace(
@@ -51,7 +59,13 @@ const clock = (s: number) =>
 /** The floor's zone (its Ascendant, what it brings, how it reads you). */
 const zoneOf = (f: SpireFloor) => SPIRE_ZONES[f.zone] ?? SPIRE_ZONES[1];
 /** The zone's Ascendant boss for a boss floor. */
-const ascendantOf = (f: SpireFloor) => zoneOf(f).ascendant;
+const ascendantOf = (f: SpireFloor) => spireAscendantName(zoneOf(f));
+/** A floor's name in the player's language. */
+const floorName = (f: SpireFloor | undefined) =>
+  f ? spireFloorName(f, zoneOf(f)) : "";
+/** Who is climbing: "Solo" or "3 climbers". */
+const who = (size: number) =>
+  size === 1 ? t("spire.solo") : t("spire.climbers", { n: size });
 /** What the Ascendant brings that its raid didn't (the boss floor's briefing). */
 const ascendantNew = (f: SpireFloor) => zoneOf(f).ascendantMoves;
 
@@ -69,14 +83,14 @@ function eliteCheckpointLine(
   const elite = spireEliteFloor(s.zone);
   if (elite === undefined || s.startFloor > elite || elite >= s.ceiling)
     return "";
-  return ` Beat the elite on floor ${elite} and, until you conquer the zone, your climbs start from floor ${elite + 1}.`;
+  return ` ${t("spire.brief.eliteCheckpoint", { floor: elite, next: elite + 1 })}`;
 }
 
 /** Who a floor sends: each wave's Echoes and their roles. */
 export function spireFloorPlan(f: SpireFloor | undefined) {
   if (!f) return "";
   if (f.kind === "boss")
-    return `<ol class="spire-waves spire-new-attacks" aria-label="New attacks">${ascendantNew(
+    return `<ol class="spire-waves spire-new-attacks" aria-label="${t("spire.brief.newAttacks")}">${ascendantNew(
       f,
     )
       .map(
@@ -85,13 +99,26 @@ export function spireFloorPlan(f: SpireFloor | undefined) {
       )
       .join("")}</ol>`;
   if (f.kind === "elite" && f.elite) {
-    const m = SPIRE_ELITE_MECHANICS[f.elite.mechanic];
-    return `<ol class="spire-waves"><li><b>The captain</b><span>${escape(f.elite.name)} · plays ${escape(m.boss)}'s <b>${escape(m.name)}</b> (${escape(m.hint)})</span></li><li><b>At half health</b><span>${f.elite.escorts.map((e) => `${escape(CHARACTERS[e.character].name)} (${SPIRE_ROLES[e.role].name})`).join(", ")} join it</span></li></ol>`;
+    const id = f.elite.mechanic;
+    const captain = t("spire.plan.captainLine", {
+      captain: escape(spireEliteName(f.elite)),
+      borrowed: `<b>${escape(spireMechanicBorrowed(id))}</b>`,
+      hint: escape(spireMechanicHint(id)),
+    });
+    const escorts = f.elite.escorts
+      .map((e) =>
+        t("spire.plan.escort", {
+          fighter: escape(CHARACTERS[e.character].name),
+          role: escape(spireRoleName(e.role)),
+        }),
+      )
+      .join(t("spire.listSep"));
+    return `<ol class="spire-waves"><li><b>${t("spire.plan.captain")}</b><span>${captain}</span></li><li><b>${t("spire.plan.halfHealth")}</b><span>${t("spire.plan.escorts", { escorts })}</span></li></ol>`;
   }
   return `<ol class="spire-waves">${f.waves
     .map(
       (w, i) =>
-        `<li><b>Wave ${i + 1}</b><span>${w.map((e) => `${escape(CHARACTERS[e.character].name)} <small>${SPIRE_ROLES[e.role].name}</small>`).join(" · ")}</span></li>`,
+        `<li><b>${t("spire.plan.wave", { n: i + 1 })}</b><span>${w.map((e) => `${escape(CHARACTERS[e.character].name)} <small>${escape(spireRoleName(e.role))}</small>`).join(" · ")}</span></li>`,
     )
     .join("")}</ol>`;
 }
@@ -102,14 +129,17 @@ export function spireFloorLine(f: SpireFloor | undefined) {
     return ascendantNew(f).length
       ? `${ascendantOf(f)} · ${ascendantNew(f)
           .map((k) => RAID_ATTACKS[k].name)
-          .join(", ")}`
+          .join(t("spire.listSep"))}`
       : ascendantOf(f);
-  if (f.kind === "elite" && f.elite) {
-    const m = SPIRE_ELITE_MECHANICS[f.elite.mechanic];
-    return `${f.elite.name}, with ${spireBorrowed(m)}`;
-  }
+  if (f.kind === "elite" && f.elite)
+    return t("spire.plan.eliteLine", {
+      captain: spireEliteName(f.elite),
+      borrowed: spireMechanicBorrowed(f.elite.mechanic),
+    });
   return f.waves
-    .map((w) => w.map((e) => CHARACTERS[e.character].name).join(", "))
+    .map((w) =>
+      w.map((e) => CHARACTERS[e.character].name).join(t("spire.listSep")),
+    )
     .join(" · ");
 }
 /** One blessing card (picked: checked and greyed, like a rite). */
@@ -118,14 +148,18 @@ export function spireBlessingCard(
   stacks: number,
   o: { picked?: boolean; locked?: boolean } = {},
 ) {
-  const b = SPIRE_BLESSINGS[id];
+  const name = spireBlessingName(id);
   const off = o.picked || o.locked;
-  const text = spireBlessingText(id, stacks);
+  const text = spireBlessingLine(id, stacks);
   const stack =
     stacks > 0
-      ? `<i class="spire-stack" aria-label="stack ${stacks + 1}">×${stacks + 1}</i>`
+      ? `<i class="spire-stack" aria-label="${escape(t("spire.pick.stackLabel", { n: stacks + 1 }))}">×${stacks + 1}</i>`
       : "";
-  return `<button data-raid-rite="${id}" class="secondary spire-blessing-card${o.picked ? " is-picked" : ""}"${off ? " disabled" : ""} aria-pressed="${!!o.picked}" title="${escape(text)}" aria-label="${escape(`${b.name}. ${text}${o.picked ? " Chosen." : ""}`)}"><span class="raid-rite-icon spire-blessing-badge">${spireBlessingIcon(id)}</span><span class="raid-rite-copy"><b>${escape(b.name)} ${stack}</b><small>${escape(text)}</small><small class="spire-blessing-tag">${escape(b.tag)}</small></span>${o.picked ? '<span class="raid-rite-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : ""}</button>`;
+  const label = t(
+    o.picked ? "spire.pick.cardLabelChosen" : "spire.pick.cardLabel",
+    { name, text },
+  );
+  return `<button data-raid-rite="${id}" class="secondary spire-blessing-card${o.picked ? " is-picked" : ""}"${off ? " disabled" : ""} aria-pressed="${!!o.picked}" title="${escape(text)}" aria-label="${escape(label)}"><span class="raid-rite-icon spire-blessing-badge">${spireBlessingIcon(id)}</span><span class="raid-rite-copy"><b>${escape(name)} ${stack}</b><small>${escape(text)}</small><small class="spire-blessing-tag">${escape(spireBlessingTag(id))}</small></span>${o.picked ? '<span class="raid-rite-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>' : ""}</button>`;
 }
 /** The blessings a raider holds, as a short list. */
 function held(state: Snapshot, id: string) {
@@ -135,10 +169,10 @@ function held(state: Snapshot, id: string) {
     ? list
         .map(
           (b) =>
-            `${SPIRE_BLESSINGS[b].name}${(mine[b] ?? 0) > 1 ? ` ×${mine[b]}` : ""}`,
+            `${spireBlessingName(b)}${(mine[b] ?? 0) > 1 ? ` ×${mine[b]}` : ""}`,
         )
         .join(" · ")
-    : "No blessings yet";
+    : t("spire.pick.none");
 }
 /** The cards offered this intermission (remembered after a pick). */
 let offered: {
@@ -167,19 +201,35 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
     // The top of the zone: the Ascendant, what is new, then ready (on a clock).
     const waiting = state.instructionsReady.includes(me.id);
     const solo = r.partySize === 1;
-    const revive = solo
-      ? soloRevives(r.boss, r.variant)
-        ? "One self-revive in this fight."
-        : "No self-revive in this fight: dodge carefully."
-      : "Stand beside a fallen ally to revive them.";
-    title = `Floor ${s.floor} · ${escape(ascendantOf(floor))}`;
-    body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="Boss floor briefing"><p class="spire-lead">The top of ${escape(zoneOf(floor).name)}: ${escape(zoneOf(floor).bossLead)}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">New attacks</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>It reads you.</b> ${escape(zoneOf(floor).bossReads)}</span></li><li>${menuIcon("sparkle")}<span>Your <b>blessings</b> fight with you. You pick one more before the fight.</span></li><li>${menuIcon("again")}<span>${revive} A defeat ends the climb.</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spirePossessive(sentence(zoneOf(floor).bossName)))} raid, step by step</summary>${raidBriefingGuide(r.boss, me.character, solo)}</details></div>`;
-    acts = `<p class="ui-note rc-meta">Boss floor · starts in <span class="spire-briefing-timer">${LIVE_SECONDS}</span> · ${solo ? "Solo" : `${r.partySize} climbers`}</p>${actions(readyButton(waiting, arena, "I’m ready", `I’m ready — fight ${ascendantOf(floor)}`))}`;
+    const revive = t(
+      solo
+        ? soloRevives(r.boss, r.variant)
+          ? "spire.brief.reviveOne"
+          : "spire.brief.reviveNone"
+        : "spire.brief.reviveAlly",
+    );
+    const zone = zoneOf(floor);
+    title = t("spire.floorTitle", {
+      floor: s.floor,
+      name: escape(ascendantOf(floor)),
+    });
+    body = `<div class="rc-body spire-briefing spire-boss-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.bossLabel")}"><p class="spire-lead">${t("spire.brief.bossLead", { zone: escape(spireZoneName(zone)), lead: escape(spireBossLead(zone)) })}</p>${ascendantNew(floor).length ? `<span class="ui-kicker">${t("spire.brief.newAttacks")}</span>${spireFloorPlan(floor)}` : ""}<ul class="spire-rules"><li>${menuIcon("motion")}<span><b>${t("spire.brief.readsYou")}</b> ${escape(spireBossReads(zone))}</span></li><li>${menuIcon("sparkle")}<span>${t("spire.brief.blessingsFight", { blessings: `<b>${t("spire.brief.blessingsWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${revive} ${t("spire.brief.defeatEnds")}</span></li></ul><details class="rc-extra" id="raid-briefing-extra"><summary>${escape(spireGuideTitle(zone))}</summary>${raidBriefingGuide(r.boss, me.character, solo)}</details></div>`;
+    acts = `<p class="ui-note rc-meta">${t("spire.brief.bossMeta", { time: `<span class="spire-briefing-timer">${LIVE_SECONDS}</span>`, who: who(r.partySize) })}</p>${actions(readyButton(waiting, arena, t("spire.brief.ready"), t("spire.brief.readyBoss", { boss: ascendantOf(floor) })))}`;
   } else if (state.phase === "briefing") {
     const waiting = state.instructionsReady.includes(me.id);
-    title = `Floor ${s.floor} · ${escape(floor?.name ?? "The Spire")}`;
-    body = `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="Floor briefing"><p class="spire-lead">Echoes are shadow copies of the champions, with their whole kits. Read their wind-ups as you would in a match, and beat every wave to open the stairs.</p>${spireFloorPlan(floor)}<ul class="spire-rules"><li>${menuIcon("sparkle")}<span>${s.catchUp ? `You start at your checkpoint, past the elite: first pick the <b>${s.catchUp.of} blessings</b> of the floors before it, then one more after each floor. They stack until the climb ends.` : "After each floor you pick a <b>blessing</b>. They stack until the climb ends."}</span></li><li>${menuIcon("save")}<span>Every floor you clear is <b>saved at once</b>, with its first-clear reward.</span></li><li>${menuIcon("again")}<span>${r.partySize > 1 ? "Stand beside a fallen ally to revive them." : "One self-revive on each floor."} A defeat ends the climb; you start again from floor ${nextClimb(s)}.${eliteCheckpointLine(s)}</span></li></ul></div>`;
-    acts = `<p class="ui-note rc-meta">Climbing from floor ${s.startFloor} · ${r.partySize === 1 ? "Solo" : `${r.partySize} climbers`}</p>${actions(readyButton(waiting, arena, "I’m ready", "I’m ready — start the climb"))}`;
+    title = t("spire.floorTitle", {
+      floor: s.floor,
+      name: escape(floor ? floorName(floor) : t("spire.name")),
+    });
+    const blessings = s.catchUp
+      ? t("spire.brief.catchUp", {
+          picks: `<b>${t("spire.brief.catchUpPicks", { n: s.catchUp.of })}</b>`,
+        })
+      : t("spire.brief.blessingAfter", {
+          blessing: `<b>${t("spire.brief.blessingWord")}</b>`,
+        });
+    body = `<div class="rc-body spire-briefing" tabindex="0" role="region" aria-label="${t("spire.brief.floorLabel")}"><p class="spire-lead">${t("spire.brief.lead")}</p>${spireFloorPlan(floor)}<ul class="spire-rules"><li>${menuIcon("sparkle")}<span>${blessings}</span></li><li>${menuIcon("save")}<span>${t("spire.brief.saved", { saved: `<b>${t("spire.brief.savedWord")}</b>` })}</span></li><li>${menuIcon("again")}<span>${t(r.partySize > 1 ? "spire.brief.reviveAlly" : "spire.brief.reviveFloor")} ${t("spire.brief.defeatRestart", { floor: nextClimb(s) })}${eliteCheckpointLine(s)}</span></li></ul></div>`;
+    acts = `<p class="ui-note rc-meta">${t("spire.brief.climbMeta", { floor: s.startFloor, who: who(r.partySize) })}</p>${actions(readyButton(waiting, arena, t("spire.brief.ready"), t("spire.brief.readyClimb")))}`;
   } else if (state.phase === "intermission") {
     const offers = s.offers[me.id] ?? [];
     const mine = s.blessings[me.id] ?? {};
@@ -209,11 +259,11 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
       .join("");
     const kind =
       floor?.kind === "boss"
-        ? "Boss floor"
+        ? t("spire.kind.bossFloor")
         : floor?.kind === "elite"
-          ? "Elite floor"
-          : `${s.waves} waves`;
-    const heading = locked ? "Blessing chosen" : "Choose a blessing";
+          ? t("spire.kind.eliteFloor")
+          : t("spire.kind.waves", { n: s.waves });
+    const heading = t(locked ? "spire.pick.chosen" : "spire.pick.choose");
     const done = picked || locked;
     // Catching up: one pip per skipped floor, filled as they are chosen.
     const pips = catchUp
@@ -224,15 +274,27 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
         ).join("")
       : `<i${done ? ' class="on"' : ""}></i>`;
     const kicker = catchUp
-      ? `Checkpoint · blessing ${catchUp.round} of ${catchUp.of}`
-      : `Floor ${s.floor} next`;
-    screen = `<div class="rites-screen is-spire" role="dialog" aria-label="${heading}, ${catchUp ? `checkpoint blessing ${catchUp.round} of ${catchUp.of}, ` : ""}floor ${s.floor} next"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">The Spire · ${kicker}</span><h2 class="rites-title">${heading} <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective"><b>${escape(floor?.name ?? "")}</b> · ${kind} · ${escape(spireFloorLine(floor))}</p></div><span class="raid-choice-timer" role="timer" aria-label="Time left to choose">${LIVE_NUMBER}</span></header><div class="raid-rite-options spire-blessings">${cards || "<p>Blessing locked in · waiting for the team.</p>"}</div><footer class="rites-foot">${locked ? '<span class="raid-rite-locked">Blessing locked in · waiting for the team</span>' : catchUp ? `<span>One of three · for floor ${spireZoneStart(s.zone) + catchUp.round}, which you skipped</span>` : "<span>One of three · they stack</span>"}<details class="raid-team-summary"><summary>Your blessings</summary><div class="spire-team" aria-label="Team blessings">${heroes.map((p) => `<div><b>${escape(p.name)}</b><span>${escape(held(state, p.id))}${s.offers[p.id]?.length ? " · Choosing…" : ""}</span></div>`).join("")}</div></details></footer></div>`;
+      ? t("spire.pick.kickerCatchUp", {
+          round: catchUp.round,
+          of: catchUp.of,
+        })
+      : t("spire.pick.kicker", { floor: s.floor });
+    const label = catchUp
+      ? t("spire.pick.labelCatchUp", {
+          heading,
+          round: catchUp.round,
+          of: catchUp.of,
+          floor: s.floor,
+        })
+      : t("spire.pick.label", { heading, floor: s.floor });
+    const lockedLine = t("spire.pick.locked");
+    screen = `<div class="rites-screen is-spire" role="dialog" aria-label="${label}"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${t("spire.name")} · ${kicker}</span><h2 class="rites-title">${heading} <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective"><b>${escape(floorName(floor))}</b> · ${kind} · ${escape(spireFloorLine(floor))}</p></div><span class="raid-choice-timer" role="timer" aria-label="${t("spire.pick.timer")}">${LIVE_NUMBER}</span></header><div class="raid-rite-options spire-blessings">${cards || `<p>${lockedLine}</p>`}</div><footer class="rites-foot">${locked ? `<span class="raid-rite-locked">${lockedLine}</span>` : catchUp ? `<span>${t("spire.pick.skipped", { floor: spireZoneStart(s.zone) + catchUp.round })}</span>` : `<span>${t("spire.pick.stack")}</span>`}<details class="raid-team-summary"><summary>${t("spire.pick.yours")}</summary><div class="spire-team" aria-label="${t("spire.pick.team")}">${heroes.map((p) => `<div><b>${escape(p.name)}</b><span>${escape(held(state, p.id))}${s.offers[p.id]?.length ? ` · ${t("spire.pick.choosing")}` : ""}</span></div>`).join("")}</div></details></footer></div>`;
   } else if (state.phase === "countdown") {
     title = LIVE_COUNTDOWN;
-    body = `<p>Floor ${s.floor} · ${escape(floor?.name ?? "")}</p>`;
+    body = `<p>${t("spire.floorTitle", { floor: s.floor, name: escape(floorName(floor)) })}</p>`;
   } else if (state.phase === "paused") {
-    title = "A teammate disconnected";
-    body = "<p>The climb is paused while they reconnect.</p>";
+    title = t("spire.paused.title");
+    body = `<p>${t("spire.paused.text")}</p>`;
   } else if (state.phase === "finished") {
     const won = r.result === "victory";
     const top = SPIRE_FLOORS[s.best];
@@ -242,14 +304,17 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
     // The last zone's boss: the summit, and the whole Spire with it.
     const summit = conquered && !nextZone;
     title = summit
-      ? `Zone ${top.zone} conquered — the Spire is yours!`
+      ? t("spire.end.summit", { zone: top.zone })
       : conquered
-        ? `Zone ${top.zone} conquered!`
+        ? t("spire.end.conquered", { zone: top.zone })
         : won
-          ? `Floor ${s.best} cleared!`
+          ? t("spire.end.cleared", { floor: s.best })
           : floor?.kind === "boss"
-            ? `${escape(ascendantOf(floor))} held floor ${s.floor}`
-            : `The Echoes held floor ${s.floor}`;
+            ? t("spire.end.bossHeld", {
+                boss: escape(ascendantOf(floor)),
+                floor: s.floor,
+              })
+            : t("spire.end.echoesHeld", { floor: s.floor });
     const mine = s.saves.flatMap((v) =>
       (v.claims ?? []).filter((c) => c.playerId === me.id),
     );
@@ -260,13 +325,18 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
     const saved = !s.saves.length
       ? ""
       : saving
-        ? "Saving your floors…"
+        ? t("spire.end.saving")
         : failed
-          ? "Some floors could not be saved. Your climb records have not been updated."
-          : `✓ ${s.saves.length} ${s.saves.length === 1 ? "floor" : "floors"} saved to your account.`;
+          ? t("spire.end.saveFailed")
+          : t(
+              s.saves.length === 1
+                ? "spire.end.saved.one"
+                : "spire.end.saved.other",
+              { n: s.saves.length },
+            );
     const rewards =
       coins || titles.length
-        ? `<div class="spire-rewards" role="status"><span class="ui-kicker">First clears</span>${coins ? `<span class="ui-price">${coinIcon()}<span>${coins}<span class="sr-only"> coins</span></span></span>` : ""}${titles.map((t) => `<span class="ui-tag">${menuIcon("leaderboard")}${escape(t)}</span>`).join("")}</div>`
+        ? `<div class="spire-rewards" role="status"><span class="ui-kicker">${t("spire.end.firstClears")}</span>${coins ? `<span class="ui-price">${coinIcon()}<span>${coins}<span class="sr-only"> ${t("spire.coins")}</span></span></span>` : ""}${titles.map((t) => `<span class="ui-tag">${menuIcon("leaderboard")}${escape(t)}</span>`).join("")}</div>`
         : "";
     // This room climbs its zone again from its start; the account's
     // checkpoint moves on to the next zone once this one is conquered.
@@ -275,28 +345,29 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
     const checkpoint = conquered ? spireStartCheckpoint(s.best + 1) : next;
     const owed = spireCatchUpPicks(s.zone, next);
     const banner = conquered
-      ? `<p class="spire-conquered" role="status">${menuIcon("leaderboard")}<span><b>${escape(ascendantOf(top))} defeated.</b> ${escape(zoneOf(top).name)} is yours. ${nextZone ? (nextZone.floor <= SPIRE_BUILT_TOP ? `Zone ${nextZone.zone} opens at floor ${nextZone.floor}: pick it in the Spire to climb on.` : "More floors are coming.") : `You stand on the summit: all ${zoneOf(top).id} zones of the Spire are conquered. Climb any of them again from the Spire.`}</span></p>`
+      ? `<p class="spire-conquered" role="status">${menuIcon("leaderboard")}<span><b>${t("spire.end.defeated", { boss: escape(ascendantOf(top)) })}</b> ${t("spire.end.zoneYours", { zone: escape(spireZoneName(zoneOf(top))) })} ${nextZone ? (nextZone.floor <= SPIRE_BUILT_TOP ? t("spire.end.nextZone", { zone: nextZone.zone, floor: nextZone.floor }) : t("spire.end.moreSoon")) : t("spire.end.summitText", { n: zoneOf(top).id })}</span></p>`
       : "";
-    body = `${banner}<div class="rc-summary spire-summary"><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${s.best || "—"}</b><small>Best floor</small></span><span class="rc-stat"><b class="ui-num">${checkpoint}</b><small>Checkpoint</small></span><span class="rc-stat"><b class="ui-num">${clock(s.climbSeconds)}</b><small>Climb time</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>Downs</small></span></div></div>${rewards}<p class="spire-held"><span class="ui-kicker">Blessings</span>${escape(held(state, me.id))}</p>${saved ? `<p class="rc-save${!saving && !failed ? " is-saved" : failed ? " is-error" : ""}" role="status">${saved}</p>` : ""}${conquered ? "" : `<p class="rc-tip">${escape(r.message)}</p>`}`;
+    body = `${banner}<div class="rc-summary spire-summary"><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${s.best || "—"}</b><small>${t("spire.end.best")}</small></span><span class="rc-stat"><b class="ui-num">${checkpoint}</b><small>${t("spire.end.checkpoint")}</small></span><span class="rc-stat"><b class="ui-num">${clock(s.climbSeconds)}</b><small>${t("spire.end.time")}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${t("spire.end.downs")}</small></span></div></div>${rewards}<p class="spire-held"><span class="ui-kicker">${t("spire.end.blessings")}</span>${escape(held(state, me.id))}</p>${saved ? `<p class="rc-save${!saving && !failed ? " is-saved" : failed ? " is-error" : ""}" role="status">${saved}</p>` : ""}${conquered ? "" : `<p class="rc-tip">${escape(spireFinishTip(r.message))}</p>`}`;
     const readyCount = heroes.filter((p) => p.ready).length;
     const retryWait = me.ready || !heroes.every((p) => p.connected);
-    acts = `<p class="ui-note rc-meta">${heroes.length === 1 ? `A new climb from floor ${next} · ${owed ? `${owed} blessings to pick first` : "no blessings"}` : `${readyCount}/${heroes.length} ready · everyone confirms to climb again`}</p>${actions(
-      button("Return to menu", {
+    const again = t("spire.end.climbAgain");
+    acts = `<p class="ui-note rc-meta">${heroes.length === 1 ? t("spire.end.again", { floor: next, owed: owed ? t("spire.end.owed", { n: owed }) : t("spire.end.noBlessings") }) : t("spire.end.ready", { ready: readyCount, total: heroes.length })}</p>${actions(
+      button(t("spire.end.menu"), {
         kind: "danger",
         icon: "home",
         attrs: { id: "raid-exit" },
       }),
-      button("Change setup", {
+      button(t("spire.end.setup"), {
         icon: "swap",
-        attrs: { id: "raid-lobby", "aria-label": "Change champion" },
+        attrs: { id: "raid-lobby", "aria-label": t("spire.end.setupLabel") },
       }),
-      button(me.ready ? "Waiting…" : "Climb again", {
+      button(me.ready ? t("spire.end.waiting") : again, {
         kind: "primary",
         icon: me.ready ? undefined : "again",
         disabled: retryWait,
         attrs: {
           id: "raid-retry",
-          "aria-label": me.ready ? "Waiting for the team" : "Climb again",
+          "aria-label": me.ready ? t("spire.end.waitingLabel") : again,
         },
       }),
     )}`;
@@ -306,6 +377,6 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
     body,
     actions: acts,
     screen,
-    kicker: `The Spire · Floor ${s.floor}`,
+    kicker: t("spire.kicker", { floor: s.floor }),
   };
 }

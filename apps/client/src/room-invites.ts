@@ -6,6 +6,7 @@ import {
 } from "../../../packages/shared/src/accounts";
 import { iconLabel } from "./menu-icons";
 import "./room-invites.css";
+import { t, type MessageKey } from "./i18n";
 
 const escape = (value: string) =>
   value.replace(
@@ -15,12 +16,12 @@ const escape = (value: string) =>
         c
       ]!,
   );
-const modeName = {
-  duel: "1v1 duel",
-  teams: "2v2 teams",
-  ffa: "Free-for-all",
-  raid: "Boss raid",
-  party: "Party",
+const modeName: Record<RoomInvite["mode"], MessageKey> = {
+  duel: "hub.mode.duel",
+  teams: "hub.mode.teams",
+  ffa: "hub.mode.ffa",
+  raid: "hub.room.mode.raid",
+  party: "hub.party.kicker",
 };
 
 /** A friend asking to join your party, waiting in the same queue. */
@@ -60,7 +61,7 @@ export class RoomInvites {
   ) {
     this.root.className = "room-invite-notice";
     this.root.setAttribute("role", "region");
-    this.root.setAttribute("aria-label", "Room invitation");
+    this.root.setAttribute("aria-label", t("misc.invite.room"));
     this.root.hidden = true;
     if ("showPopover" in this.root) this.root.popover = "manual";
     const dialog = document.querySelector<HTMLDialogElement>("#dialog")!;
@@ -157,8 +158,17 @@ export class RoomInvites {
     if (invite.mode === "ask") return this.renderAsk(invite);
     if (invite.mode === "ready") return this.renderReady(invite);
     const party = invite.mode === "party",
-      joinLabel = party ? "Join party" : "Join room";
-    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("friends", party ? "Party invitation" : "Room invitation")}${this.queue.length > 1 ? `<small>${this.queue.length} waiting</small>` : ""}</div><p><b>${escape(invite.name)}</b> ${party ? (invite.leader ? `invited you to <b>${escape(invite.leader)}</b>'s party` : "invited you to their party") : "invited you to play"}</p><span class="room-invite-mode">${party ? "Stand together in the Lobby, then play" : `${modeName[invite.mode]} · ${invite.code}`}</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", "Decline")}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("enter", joinLabel)}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
+      joinLabel = t(party ? "misc.invite.joinParty" : "misc.invite.joinRoom");
+    const name = `<b>${escape(invite.name)}</b>`;
+    const said = !party
+      ? t("misc.invite.play", { name })
+      : invite.leader
+        ? t("misc.invite.partyOf", {
+            name,
+            leader: `<b>${escape(invite.leader)}</b>`,
+          })
+        : t("misc.invite.party", { name });
+    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("friends", t(party ? "misc.invite.partyTitle" : "misc.invite.room"))}${this.waiting()}</div><p>${said}</p><span class="room-invite-mode">${party ? t("misc.invite.partyNote") : `${t(modeName[invite.mode])} · ${invite.code}`}</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", t("players.friends.decline"))}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("enter", joinLabel)}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
     this.root.querySelector<HTMLButtonElement>(
       "[data-invite-decline]",
     )!.onclick = () => {
@@ -174,7 +184,7 @@ export class RoomInvites {
           ".room-invite-status",
         )!;
         if (!this.hooks.canJoin()) {
-          status.textContent = "Leave your current room before joining.";
+          status.textContent = t("misc.invite.leaveFirst");
           return;
         }
         if (invite.expiresAt <= Date.now()) return this.render();
@@ -186,18 +196,17 @@ export class RoomInvites {
         )!;
         decline.disabled = true;
         button.disabled = true;
-        button.textContent = "Joining…";
+        button.textContent = t("misc.invite.joining");
         try {
           if (await this.hooks.join(invite.code, invite.mode)) {
             this.queue = [];
             this.render();
           } else
-            status.textContent = party
-              ? "That party is full or no longer open."
-              : "Room unavailable. It may be full or already started.";
+            status.textContent = t(
+              party ? "misc.invite.partyGone" : "misc.invite.roomGone",
+            );
         } catch {
-          status.textContent =
-            "Couldn't join. Check your connection and try again.";
+          status.textContent = t("misc.invite.joinFailed");
         } finally {
           this.joining = false;
           decline.disabled = false;
@@ -215,7 +224,7 @@ export class RoomInvites {
   private renderReady(check: ReadyNotice) {
     const seconds = () =>
       Math.max(0, Math.ceil((check.expiresAt - Date.now()) / 1000));
-    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("check", "Ready check")}<small class="room-invite-clock">${seconds()} s</small></div><p><b>${escape(check.name)}</b> asks if you're ready to play</p><span class="room-invite-mode">Answer before the time runs out</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", "Not ready")}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("check", "Ready")}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
+    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("check", t("misc.invite.readyTitle"))}<small class="room-invite-clock">${t("misc.invite.seconds", { n: seconds() })}</small></div><p>${t("misc.invite.readyAsk", { name: `<b>${escape(check.name)}</b>` })}</p><span class="room-invite-mode">${t("misc.invite.readyNote")}</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", t("misc.invite.notReady"))}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("check", t("misc.invite.ready"))}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
     const clock = this.root.querySelector<HTMLElement>(".room-invite-clock")!;
     const answer = async (ready: boolean) => {
       if (this.joining) return;
@@ -241,14 +250,19 @@ export class RoomInvites {
     const tick = () => {
       if (this.queue[0] !== check) return;
       if (check.expiresAt <= Date.now()) return this.render();
-      clock.textContent = `${seconds()} s`;
+      clock.textContent = t("misc.invite.seconds", { n: seconds() });
       this.expiry = setTimeout(tick, 250);
     };
     this.expiry = setTimeout(tick, 250);
   }
+  /** "3 waiting" by the heading, when more than this one wait. */
+  private waiting() {
+    const n = this.queue.length;
+    return n > 1 ? `<small>${t("misc.invite.waiting", { n })}</small>` : "";
+  }
   /** A friend's request to join your party: Decline or Accept. */
   private renderAsk(ask: AskNotice) {
-    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("friends", "Join request")}${this.queue.length > 1 ? `<small>${this.queue.length} waiting</small>` : ""}</div><p><b>${escape(ask.name)}</b> wants to join your party</p><span class="room-invite-mode">They'll stand with you in the Lobby</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", "Decline")}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("check", "Accept")}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
+    this.root.innerHTML = `<div class="room-invite-heading">${iconLabel("friends", t("misc.invite.askTitle"))}${this.waiting()}</div><p>${t("misc.invite.ask", { name: `<b>${escape(ask.name)}</b>` })}</p><span class="room-invite-mode">${t("misc.invite.askNote")}</span><div class="room-invite-actions"><button type="button" class="quiet" data-invite-decline>${iconLabel("cancel", t("players.friends.decline"))}</button><button type="button" class="primary btn-primary" data-invite-join>${iconLabel("check", t("players.friends.accept"))}</button></div><small class="room-invite-status" role="status" aria-live="polite"></small>`;
     const accept =
         this.root.querySelector<HTMLButtonElement>("[data-invite-join]")!,
       decline = this.root.querySelector<HTMLButtonElement>(
@@ -265,7 +279,7 @@ export class RoomInvites {
       if (ask.expiresAt <= Date.now()) return this.render();
       this.joining = true;
       accept.disabled = decline.disabled = true;
-      accept.textContent = "Accepting…";
+      accept.textContent = t("misc.invite.accepting");
       try {
         // Done, or no longer open (a toast says why): either way gone.
         await this.hooks.answerAsk?.(ask, true);

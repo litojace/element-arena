@@ -8,6 +8,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
+import { onWrapBand, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
  * Alma Mexicana (Legendary): Mexican heritage. Every figure wears clothes
@@ -113,16 +114,13 @@ function huipil(k: Kit, n = 5) {
     ) + flowers(k, k.T + 9, n, c - 16, c + 16)
   );
 }
-/** A band round the head at y. */
-function band(k: Kit, y: number, w: number, fill: string, h = 6) {
-  const x = hx(k),
-    ww = k.side ? w * 0.85 : w;
-  return k.path(
-    `M${x - ww} ${y + 2}Q${x} ${y - 7} ${x + ww} ${y + 2}L${x + ww - 1} ${y + 2 + h}Q${x} ${y - 7 + h} ${x - ww + 1} ${y + 2 + h}Z`,
-    fill,
-    k.ink,
-    0.8,
-  );
+/**
+ * A band round the head, its top edge's middle at y - 2.5: it meets the
+ * head's own outline on both sides and curves round the skull (head-fit.ts),
+ * in every view. `_w` was its old width, kept so the designs read the same.
+ */
+function band(k: Kit, y: number, _w: number, fill: string, h = 6) {
+  return wrapBand(k, y - 2.5, h, fill);
 }
 /** A sombrero de charro: a tall crown and a broad upturned brim, embroidered. */
 function charroHat(k: Kit, y: number, w: number, fill: string, trim: string) {
@@ -327,10 +325,11 @@ export const MEX: Record<CharacterId, Design> = {
     k.put(
       "flame",
       band(k, k.ht + 22, 28, TEAL, 5) +
-        [-16, -6, 6, 16]
-          .map((d, i) =>
-            k.circle(hx(k) + d, k.ht + 25, 1.8, FIESTA[i], k.ink, 0.3),
-          )
+        [-0.5, -0.18, 0.18, 0.5]
+          .map((u, i) => {
+            const [x, y] = onWrapBand(k, k.ht + 19.5, 5, u);
+            return k.circle(x, y, 1.8, FIESTA[i], k.ink, 0.3);
+          })
           .join(""),
     );
   },
@@ -594,11 +593,7 @@ export const MEX: Record<CharacterId, Design> = {
     k.put(
       "flame",
       band(k, k.ht + 20, 32, TALAVERA, 6) +
-        k.line(
-          `M${hx(k) - 28} ${k.ht + 23}Q${hx(k)} ${k.ht + 15} ${hx(k) + 28} ${k.ht + 23}`,
-          WHITE,
-          1,
-        ),
+        k.line(wrapBandLine(k, k.ht + 17.5, 6, 0.5, 3), WHITE, 1),
     );
   },
   // Catrina, the elegant lady of the Day of the Dead parade: a long gown
@@ -657,16 +652,39 @@ export const MEX: Record<CharacterId, Design> = {
   // round its upper edge, worn above the eyes.
   coilemur(k) {
     const tights = "#2a2a6a";
+    // The cape (capa) from the shoulders: over the back from behind, and
+    // behind the body from the front and the side, its edges showing past
+    // the arms, so every view wears the same costume.
+    const cape = (c: number, flare = 8) =>
+      k.path(
+        `M${c - k.W + 2} ${k.T}Q${c} ${k.T - 4} ${c + k.W - 2} ${k.T}L${c + k.W + flare} ${k.B + 10}Q${c} ${k.B + 16} ${c - k.W - flare} ${k.B + 10}Z`,
+        "#d83a8a",
+        k.ink,
+        0.8,
+      );
+    if (!k.back) {
+      // Behind the body, flaring past it; from the front its edges fall
+      // over the shoulders from a gold tie at the collar.
+      k.put("body", cape(k.C - k.side * 8, k.side ? 12 : 16), true);
+      const c = cx(k);
+      const drape = (s: number) =>
+        k.path(
+          `M${c + s * 7} ${k.T - 1}Q${c + s * (k.W - 2)} ${k.T - 3} ${c + s * (k.W + 3)} ${k.T + 6}L${c + s * (k.W - 3)} ${k.T + 9}Q${c + s * (k.W - 8)} ${k.T + 3} ${c + s * 7} ${k.T + 3}Z`,
+          "#d83a8a",
+          k.ink,
+          0.7,
+        );
+      k.put(
+        "body",
+        (k.side ? drape(-k.side) : drape(-1) + drape(1)) +
+          k.circle(c, k.T + 1, 2.2, GOLD, GOLD_D, 0.5),
+      );
+    }
     if (k.back) {
       backUnder(k, tights);
       k.put(
         "scarf",
-        k.path(
-          `M${k.C - k.W + 2} ${k.T}Q${k.C} ${k.T - 4} ${k.C + k.W - 2} ${k.T}L${k.C + k.W + 8} ${k.B + 10}Q${k.C} ${k.B + 16} ${k.C - k.W - 8} ${k.B + 10}Z`,
-          "#d83a8a",
-          k.ink,
-          0.8,
-        ) +
+        cape(k.C) +
           [0, 1, 2, 3, 4]
             .map((i) =>
               k.lume(
@@ -1306,8 +1324,13 @@ export const MEX: Record<CharacterId, Design> = {
     }
     k.put(
       "flame",
-      (k.side ? [-6, 6] : [-22, -11, 0, 11, 22])
-        .map((d) => marigold(k, hx(k) + d, k.ht + 14 - Math.abs(d) * 0.1, 4))
+      // Round the head on the moss, high up: Mossloth's head-top anchor
+      // sits well below its skull, so the crown measures from the skull.
+      (k.side ? [0.15, 0.5].map((u) => u * k.side) : [-0.6, -0.3, 0, 0.3, 0.6])
+        .map((u) => {
+          const [x, y] = onWrapBand(k, skullTop(k) + 12, 4, u);
+          return marigold(k, x, y, 4);
+        })
         .join(""),
     );
   },

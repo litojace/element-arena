@@ -57,7 +57,6 @@ import {
   PLAZA_ROCKS,
   PLAZA_FISH,
   PLAZA_FISH_RARITY,
-  PLAZA_FISH_TITLE,
   PLAZA_FISHING,
   PLAZA_SPAWN,
   PLAZA_SQUARE,
@@ -133,11 +132,23 @@ import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
 import { stepPlazaView } from "./plaza-view";
 import {
   PLAY_OF_DAY,
-  playOfDayHeading,
-  playOfDayMode,
   playOfDaySchema,
 } from "../../../../packages/shared/src/play-of-day";
 import "./plaza.css";
+import { t } from "../i18n";
+import {
+  fishTitle,
+  fishName,
+  fitText,
+  folkName,
+  ledHeading,
+  ledMode,
+  pairLabel,
+  placeBlurb,
+  placeName,
+  questText,
+  spotLabel,
+} from "./plaza-words";
 import { iconButton } from "../ui/components";
 import { fadeIn } from "../ui/motion";
 import { setInner } from "../ui/patch";
@@ -219,59 +230,59 @@ const CHAT_EMOTE_OF = Object.fromEntries(
 );
 
 const PLAZA_HTML = `<div class="pz" id="pz">
-  <canvas id="pz-cv" aria-label="Plaza"></canvas>
+  <canvas id="pz-cv" aria-label="${t("plaza.aria")}"></canvas>
   <div class="pz-hud">
     <div class="pz-banner" id="pz-banner" aria-live="polite"></div>
     <div class="pz-event" id="pz-event" hidden></div>
     <div class="pz-timer glass" id="pz-timer" hidden></div>
-    <button type="button" class="pz-clock glass" id="pz-clock" title="Preview day or night">--:--</button>
-    <button type="button" class="pz-round" id="pz-map-btn" aria-label="Plaza map (M)">${I("map")}<small>Map</small></button>
+    <button type="button" class="pz-clock glass" id="pz-clock" title="${t("plaza.clock.title")}">--:--</button>
+    <button type="button" class="pz-round" id="pz-map-btn" aria-label="${t("plaza.map.buttonAria")}">${I("map")}<small>${t("plaza.map.button")}</small></button>
     <aside class="pz-quests" id="pz-quests"></aside>
     <div class="pz-feed" id="pz-feed" aria-live="polite"></div>
     <div class="pz-runcard glass" id="pz-runcard" hidden></div>
     <div class="pz-joy" id="pz-joy"><div class="ring" id="pz-ring"><div class="knob" id="pz-knob"></div></div></div>
     <div class="pz-left">
-      <button type="button" class="pz-round" id="pz-emote-btn" aria-label="Emotes (Q)" aria-controls="pz-wheel" aria-expanded="false">${I("smile")}<small>Emote</small></button>
-      <button type="button" class="pz-round" id="pz-treat" aria-label="Toss a gift box (T)">${I("gift")}<small id="pz-treats">0</small></button>
-      <button type="button" class="pz-round" id="pz-album-btn" aria-label="Photo album">${I("album")}<small>Album</small></button>
+      <button type="button" class="pz-round" id="pz-emote-btn" aria-label="${t("plaza.emote.buttonAria")}" aria-controls="pz-wheel" aria-expanded="false">${I("smile")}<small>${t("plaza.emote.button")}</small></button>
+      <button type="button" class="pz-round" id="pz-treat" aria-label="${t("plaza.gift.buttonAria")}" data-word="${t("plaza.gift.button")}">${I("gift")}<small id="pz-treats">0</small></button>
+      <button type="button" class="pz-round" id="pz-album-btn" aria-label="${t("plaza.album.buttonAria")}">${I("album")}<small>${t("plaza.album.button")}</small></button>
     </div>
     <div class="pz-wheel" id="pz-wheel" hidden>
-      ${EMOTE_KEYS.map((e, i) => `<button type="button" data-emote="${e}" style="--a:${i}" aria-label="Emote ${e}">${e}</button>`).join("")}
+      ${EMOTE_KEYS.map((e, i) => `<button type="button" data-emote="${e}" style="--a:${i}" aria-label="${t("plaza.emote.aria", { emote: e })}">${e}</button>`).join("")}
     </div>
     <div class="pz-actions">
       <button type="button" class="pz-act pz-interact" id="pz-interact" hidden></button>
-      <button type="button" class="pz-act" id="pz-dash">Dash<small>Shift</small></button>
-      <button type="button" class="pz-act big" id="pz-jump">Jump<small>Space</small></button>
+      <button type="button" class="pz-act" id="pz-dash">${t("plaza.dash")}<small>Shift</small></button>
+      <button type="button" class="pz-act big" id="pz-jump">${t("plaza.jump")}<small>Space</small></button>
     </div>
-    <div class="pz-photo" id="pz-photo" role="dialog" aria-modal="true" aria-label="Photo" hidden></div>
-    <div class="pz-album" id="pz-album" role="dialog" aria-modal="true" aria-label="Photo album" hidden>
+    <div class="pz-photo" id="pz-photo" role="dialog" aria-modal="true" aria-label="${t("plaza.photo.aria")}" hidden></div>
+    <div class="pz-album" id="pz-album" role="dialog" aria-modal="true" aria-label="${t("plaza.album.buttonAria")}" hidden>
       <section class="pz-album-panel" id="pz-album-panel">
-        <header><b>${I("album")}<span>Album</span></b><span class="pz-album-count" id="pz-album-count" aria-live="polite">0 / ${ALBUM_LIMIT}</span>${iconButton("cancel", "Close the album", { class: "x", "data-al": "close" })}</header>
+        <header><b>${I("album")}<span>${t("plaza.album.title")}</span></b><span class="pz-album-count" id="pz-album-count" aria-live="polite">0 / ${ALBUM_LIMIT}</span>${iconButton("cancel", t("plaza.album.close"), { class: "x", "data-al": "close" })}</header>
         <div class="pz-album-grid" id="pz-album-grid"></div>
-        <p class="pz-album-note">Saved on this device only · the newest ${ALBUM_LIMIT} are kept</p>
+        <p class="pz-album-note">${t("plaza.album.note", { n: ALBUM_LIMIT })}</p>
       </section>
       <div class="pz-album-view" id="pz-album-view" hidden></div>
     </div>
     <div class="pz-catch" id="pz-catch" aria-live="polite" hidden></div>
     <div class="pz-fishhud" id="pz-fishhud" hidden>
-      <button type="button" class="pz-fish-exit" id="pz-fish-exit" aria-label="Leave fishing (Esc)">✕<span>Leave</span></button>
+      <button type="button" class="pz-fish-exit" id="pz-fish-exit" aria-label="${t("plaza.fish.leaveAria")}">✕<span>${t("plaza.fish.leave")}</span></button>
       <div class="pz-fish-hint" id="pz-fish-hint" aria-live="polite"></div>
       <div class="pz-fish-side">
-        <span class="pz-round pz-fish-today" id="pz-fish-today" role="status" aria-label="Fish counted today"></span>
-        <button type="button" class="pz-round" id="pz-fish-book2" aria-label="Fish book">${I("fish")}<small>Book</small></button>
+        <span class="pz-round pz-fish-today" id="pz-fish-today" role="status" aria-label="${t("plaza.fish.todayAria")}"></span>
+        <button type="button" class="pz-round" id="pz-fish-book2" aria-label="${t("plaza.fish.book")}">${I("fish")}<small>${t("plaza.fish.bookButton")}</small></button>
       </div>
       <button type="button" class="pz-fish-act" id="pz-fish-act"><svg class="ico-rod" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 25 5" stroke="#8a5a32" stroke-width="3" stroke-linecap="round"/><circle cx="9" cy="23" r="3.2" fill="#3a2a1a"/><path d="M25 5q4 9 0 17" fill="none" stroke="#fff" stroke-width="1.2"/><circle cx="25" cy="23.5" r="2.6" fill="#ef4f61" stroke="#fff" stroke-width="1"/></svg><b></b><kbd>E</kbd></button>
     </div>
-    <div class="pz-fishbook" id="pz-fishbook" role="dialog" aria-modal="true" aria-label="Fish book" hidden>
+    <div class="pz-fishbook" id="pz-fishbook" role="dialog" aria-modal="true" aria-label="${t("plaza.fish.book")}" hidden>
       <section class="pz-fishbook-panel">
-        <header><b>${I("fish")}<span>Fish book</span></b><span class="pz-fishbook-count" id="pz-fishbook-count" aria-live="polite"></span>${iconButton("cancel", "Close the Fish book", { class: "x", "data-fb": "close" })}</header>
+        <header><b>${I("fish")}<span>${t("plaza.fish.book")}</span></b><span class="pz-fishbook-count" id="pz-fishbook-count" aria-live="polite"></span>${iconButton("cancel", t("plaza.fish.bookClose"), { class: "x", "data-fb": "close" })}</header>
         <ul class="pz-fishbook-list" id="pz-fishbook-list"></ul>
         <p class="pz-fishbook-note" id="pz-fishbook-note"></p>
       </section>
     </div>
-    <div class="pz-map" id="pz-map" role="dialog" aria-modal="true" aria-label="Plaza map" hidden>
+    <div class="pz-map" id="pz-map" role="dialog" aria-modal="true" aria-label="${t("plaza.map.title")}" hidden>
       <section class="pz-map-panel">
-        <header><b>${I("map")}<span>Plaza map</span></b><span class="pz-map-hint" id="pz-map-hint">Tap a place to walk there</span>${iconButton("cancel", "Close the map", { class: "x", "data-map": "close" })}</header>
+        <header><b>${I("map")}<span>${t("plaza.map.title")}</span></b><span class="pz-map-hint" id="pz-map-hint">${t("plaza.map.hint")}</span>${iconButton("cancel", t("plaza.map.close"), { class: "x", "data-map": "close" })}</header>
         <div class="pz-map-body">
           <div class="pz-map-view" id="pz-map-view">
             <canvas id="pz-map-cv" aria-hidden="true"></canvas>
@@ -282,9 +293,9 @@ const PLAZA_HTML = `<div class="pz" id="pz">
         </div>
       </section>
     </div>
-    <div class="pz-card glass" id="pz-card" role="dialog" aria-label="Player" hidden></div>
-    <div class="pz-ask glass" id="pz-ask" role="alertdialog" aria-label="Pair emote request" hidden></div>
-    <div class="pz-start" id="pz-start" hidden><b>Plaza</b><span>Click to start</span><div class="pz-keys"><span><kbd>WASD</kbd> move</span><span><kbd>Space</kbd> jump</span><span><kbd>Shift</kbd> dash</span><span><kbd>E</kbd> interact</span><span><kbd>Q</kbd> emote</span><span><kbd>T</kbd> gift box</span><span><kbd>M</kbd> map</span><span><kbd>B</kbd> Fish book</span></div></div>
+    <div class="pz-card glass" id="pz-card" role="dialog" aria-label="${t("plaza.card.aria")}" hidden></div>
+    <div class="pz-ask glass" id="pz-ask" role="alertdialog" aria-label="${t("plaza.ask.aria")}" hidden></div>
+    <div class="pz-start" id="pz-start" hidden><b>${t("plaza.start.title")}</b><span>${t("plaza.start.click")}</span><div class="pz-keys"><span><kbd>WASD</kbd> ${t("plaza.start.move")}</span><span><kbd>Space</kbd> ${t("plaza.start.jump")}</span><span><kbd>Shift</kbd> ${t("plaza.start.dash")}</span><span><kbd>E</kbd> ${t("plaza.start.interact")}</span><span><kbd>Q</kbd> ${t("plaza.start.emote")}</span><span><kbd>T</kbd> ${t("plaza.start.gift")}</span><span><kbd>M</kbd> ${t("plaza.start.map")}</span><span><kbd>B</kbd> ${t("plaza.start.book")}</span></div></div>
   </div>
 </div>`;
 
@@ -326,6 +337,17 @@ export function openPlaza(options) {
     }
   })();
   const pzToast = (m) => options.toast(m);
+  // Signs' words (painted once; the board and the gantry repaint often).
+  const TOP_DASH = t("plaza.sign.topDash"),
+    THIS_WEEK = t("plaza.sign.thisWeek"),
+    LAP = t("plaza.lap.lap");
+  const lapBest = (best) => t("plaza.lap.best", { time: best.toFixed(2) });
+  const lapRun = (run) =>
+    t("plaza.lap.run", {
+      n: run.lap,
+      max: PLAZA_LAP_RUN.laps,
+      time: run.t.toFixed(1),
+    });
   const syncPhone = () => {
     layer.classList.toggle("phone", innerHeight < 500);
     layer.classList.toggle("coarse", matchMedia("(pointer: coarse)").matches);
@@ -966,10 +988,18 @@ export function openPlaza(options) {
     g.ellipse(TRACK.cx, TRACK.cy, TRACK.ri[0] + 22, TRACK.ri[1] + 22, 0, 0, 7);
     g.stroke();
     g.restore();
-    g.font = "800 50px 'Barlow Condensed', sans-serif";
+    const trackWords = t("plaza.sign.dashTrack");
+    const trackRoom = fitText(
+      g,
+      trackWords,
+      (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+      50,
+      34,
+      TRACK.ri[0] * 1.5,
+    );
     g.textAlign = "center";
     g.fillStyle = "rgba(255,255,255,.88)";
-    g.fillText("DASH TRACK", TRACK.cx, TRACK.cy + 18);
+    g.fillText(trackWords, TRACK.cx, TRACK.cy + 18, trackRoom);
     // pitch: a stadium pitch, painted once (plaza-pitch-art.ts).
     paintPitch(g, rnd, PITCH);
     // pond rim stones
@@ -1417,7 +1447,7 @@ export function openPlaza(options) {
   const others = new Map();
   const profiles = new Map();
   const nameOf = (id) =>
-    id === meId ? P.name : (profiles.get(id)?.name ?? "Someone");
+    id === meId ? P.name : (profiles.get(id)?.name ?? t("plaza.someone"));
   const imgOf = (id) => (id === meId ? P.img : (others.get(id)?.img ?? P.img));
   const BODIES = () => [P, ...others.values()];
   /** Who draws a skin's ambient particles this frame (pickFullFx). */
@@ -1678,15 +1708,15 @@ export function openPlaza(options) {
         paid = !!q?.[x.id]?.done,
         place = plazaPlaceOf(x.id),
         shown = paid ? x.max : n;
-      const inner = `<span class="ic" aria-hidden="true">${I(place?.icon ?? "star")}</span><span class="tx"><b>${esc(x.text)}</b><span class="pg"><span class="bar"><i style="width:${(shown / x.max) * 100}%"></i></span><small>${shown}/${x.max}</small></span></span><span class="rw">${paid ? `<span class="ok">✓</span>` : `+${x.coins}${I("coin", "coin")}`}</span>`;
+      const inner = `<span class="ic" aria-hidden="true">${I(place?.icon ?? "star")}</span><span class="tx"><b>${esc(questText(x))}</b><span class="pg"><span class="bar"><i style="width:${(shown / x.max) * 100}%"></i></span><small>${shown}/${x.max}</small></span></span><span class="rw">${paid ? `<span class="ok">✓</span>` : `+${x.coins}${I("coin", "coin")}`}</span>`;
       // Go: walk to where it is done (the map's places, shared data).
       return place && !paid
-        ? `<li class="pz-q"><button type="button" class="row" data-go="${place.id}" aria-label="${esc(x.text)}, ${shown} of ${x.max}, ${x.coins} coins. Go to ${esc(place.name)}">${inner}<i class="go" aria-hidden="true"></i></button></li>`
+        ? `<li class="pz-q"><button type="button" class="row" data-go="${place.id}" aria-label="${esc(t("plaza.today.row", { quest: questText(x), n: shown, max: x.max, coins: x.coins, place: placeName(place) }))}">${inner}<i class="go" aria-hidden="true"></i></button></li>`
         : `<li class="pz-q${paid ? " done" : ""}"><div class="row">${inner}</div></li>`;
     }).join("");
     setInner(
       box,
-      `<button type="button" class="pz-round pz-qbtn" data-qopen aria-expanded="${questsOpen}" aria-controls="pz-qpanel" aria-label="Plaza today, ${done} of ${total} done${left ? `, ${left} coins to earn` : ""}" title="Plaza today"><i class="pz-qring" style="--p:${done / total}" aria-hidden="true"></i>${I("quests")}<small>Today</small><b class="pz-qbadge${todo ? "" : " ok"}" aria-hidden="true">${todo || "✓"}</b></button><section class="pz-qpanel glass" id="pz-qpanel" aria-label="Plaza today"${questsOpen ? "" : " hidden"}><header><h5><span class="t">Plaza today</span><span class="n">${done}/${total}</span></h5>${left ? `<span class="c">+${left}${I("coin", "coin")}<small>to earn</small></span>` : `<span class="c ok">All done</span>`}<button type="button" class="x" data-qclose aria-label="Close Plaza today">✕</button></header><ul class="pz-qlist">${rows}</ul></section>`,
+      `<button type="button" class="pz-round pz-qbtn" data-qopen aria-expanded="${questsOpen}" aria-controls="pz-qpanel" aria-label="${left ? t("plaza.today.aria", { done, total, coins: left }) : t("plaza.today.ariaDone", { done, total })}" title="${t("plaza.today.title")}"><i class="pz-qring" style="--p:${done / total}" aria-hidden="true"></i>${I("quests")}<small>${t("plaza.today.button")}</small><b class="pz-qbadge${todo ? "" : " ok"}" aria-hidden="true">${todo || "✓"}</b></button><section class="pz-qpanel glass" id="pz-qpanel" aria-label="${t("plaza.today.title")}"${questsOpen ? "" : " hidden"}><header><h5><span class="t">${t("plaza.today.title")}</span><span class="n">${done}/${total}</span></h5>${left ? `<span class="c">+${left}${I("coin", "coin")}<small>${t("plaza.today.toEarn")}</small></span>` : `<span class="c ok">${t("plaza.today.allDone")}</span>`}<button type="button" class="x" data-qclose aria-label="${t("plaza.today.close")}">✕</button></header><ul class="pz-qlist">${rows}</ul></section>`,
     );
   }
   function showQuests(on = !questsOpen) {
@@ -1718,22 +1748,33 @@ export function openPlaza(options) {
       if (thanks > thanked) {
         feed(
           null,
-          `Thanks for sharing your gifts · +${thanks - thanked} ${I("coin", "coin")}`,
+          t("plaza.feed.thanks", {
+            coins: thanks - thanked,
+            coin: I("coin", "coin"),
+          }),
         );
-        pzToast(`Thanks for sharing! +${thanks - thanked} coins`);
+        pzToast(t("plaza.toast.thanks", { coins: thanks - thanked }));
         paid = true;
       }
       if ((p.lucky ?? 0) > (before.lucky ?? 0)) {
         feed(
           null,
-          `Lucky coin orb · +${PLAZA_GIFT.luckyCoins} ${I("coin", "coin")}`,
+          t("plaza.feed.lucky", {
+            coins: PLAZA_GIFT.luckyCoins,
+            coin: I("coin", "coin"),
+          }),
         );
-        pzToast(`Lucky coin! +${PLAZA_GIFT.luckyCoins} coins`);
+        pzToast(t("plaza.toast.lucky", { coins: PLAZA_GIFT.luckyCoins }));
         paid = true;
       }
       if ((p.showerGifts ?? 0) > (before.showerGifts ?? 0)) {
-        feed(null, `Orb Shower caught in full · <b>+1 gift box</b>`);
-        pzToast("You caught the whole Orb Shower! +1 gift box");
+        feed(
+          null,
+          t("plaza.feed.shower", {
+            gift: `<b>${t("plaza.feed.showerGift")}</b>`,
+          }),
+        );
+        pzToast(t("plaza.toast.shower"));
       }
     }
     if (before)
@@ -1741,9 +1782,13 @@ export function openPlaza(options) {
         if (p.quests[x.id]?.done && !before.quests[x.id]?.done) {
           feed(
             null,
-            `Quest complete: <b>${esc(x.text)}</b> · +${x.coins} ${I("coin", "coin")}`,
+            t("plaza.feed.quest", {
+              quest: `<b>${esc(questText(x))}</b>`,
+              coins: x.coins,
+              coin: I("coin", "coin"),
+            }),
           );
-          pzToast(`+${x.coins} coins`);
+          pzToast(t("plaza.coins", { coins: x.coins }));
           paid = true;
         }
     // Fishing: a first catch pays coins once; the whole book earns a title.
@@ -1756,13 +1801,20 @@ export function openPlaza(options) {
           const c = PLAZA_FISH_RARITY[f.rarity].firstCoins;
           feed(
             null,
-            `First catch: <b>${esc(f.name)}</b> · +${c} ${I("coin", "coin")}`,
+            t("plaza.feed.firstCatch", {
+              fish: `<b>${esc(fishName(f))}</b>`,
+              coins: c,
+              coin: I("coin", "coin"),
+            }),
           );
           paid = true;
         }
       if (p.fishTitle && !before.fishTitle) {
-        feed(null, `Title earned: <b>${esc(PLAZA_FISH_TITLE.name)}</b>`);
-        pzToast(`Fish book complete! Title earned: ${PLAZA_FISH_TITLE.name}`);
+        feed(
+          null,
+          t("plaza.feed.title", { title: `<b>${esc(fishTitle())}</b>` }),
+        );
+        pzToast(t("plaza.toast.bookDone", { title: fishTitle() }));
       }
     }
     // Quests pay coins on the server: the top bar's balance follows.
@@ -1799,7 +1851,8 @@ export function openPlaza(options) {
   }
   socket.on("plaza-news", onNews);
   function onNews(n) {
-    const who = n.id === meId ? "You" : `<b>${esc(n.name)}</b>`;
+    const bot = profiles.get(n.id);
+    const who = `<b>${esc(bot?.bot ? bot.name : n.name)}</b>`;
     // Scoring and finishing a lap play the Victory slot (and the skin's
     // celebration), as winning a match does.
     if (n.kind === "goal" || n.kind === "lap") {
@@ -1807,7 +1860,13 @@ export function openPlaza(options) {
       if (b) cheerWearer(b, performance.now());
     }
     if (n.kind === "goal") {
-      FX.push({ text: "GOAL!", x: ball.x, y: ball.y - 50, t: 0, life: 1.5 });
+      FX.push({
+        text: t("plaza.fx.goal"),
+        x: ball.x,
+        y: ball.y - 50,
+        t: 0,
+        life: 1.5,
+      });
       burst(
         ball.x,
         ball.y,
@@ -1817,25 +1876,30 @@ export function openPlaza(options) {
         n.side === 0 ? "#5ab0ff" : "#ff5d6c",
         1.3,
       );
-      if (n.id === meId) pzToast("GOAL! You scored");
-      else feed(n.id, `${who} scored a goal on the pitch`);
+      if (n.id === meId) pzToast(t("plaza.toast.goal"));
+      else feed(n.id, t("plaza.feed.goal", { name: who }));
     } else if (n.kind === "lap") {
-      const t = n.ms / 1000,
+      const secs = n.ms / 1000,
         best = bestLap(),
-        pb = n.id === meId && (best == null || t < best);
+        pb = n.id === meId && (best == null || secs < best);
       if (n.id === meId) {
-        lapShown = { t, until: performance.now() + 2500 };
+        lapShown = { t: secs, until: performance.now() + 2500 };
         pzToast(
-          pb ? `New record: ${t.toFixed(2)} s!` : `Finished: ${t.toFixed(2)} s`,
+          t(pb ? "plaza.toast.lapRecord" : "plaza.toast.lap", {
+            s: secs.toFixed(2),
+          }),
         );
         burst(P.x, P.y, 50, "★", 16, "#ffd65b");
       }
+      const time = `<b>${t("plaza.seconds", { s: secs.toFixed(2) })}</b>`;
       feed(
         n.id,
-        `${who} finished a lap in <b>${t.toFixed(2)} s</b>${pb ? " · new record" : ""}`,
+        n.id !== meId
+          ? t("plaza.feed.lap", { name: who, time })
+          : t(pb ? "plaza.feed.lapMeRecord" : "plaza.feed.lapMe", { time }),
       );
     } else if (n.kind === "runway" && n.id !== meId)
-      feed(n.id, `${who} hit the runway`);
+      feed(n.id, t("plaza.feed.runway", { name: who }));
   }
 
   /* ---------- zoom: pinch (tablets), the wheel, + and − ---------- */
@@ -2400,7 +2464,7 @@ export function openPlaza(options) {
     const card = $("pz-card");
     // Who they are: their avatar (docs/hidden-picks.md, "Avatars").
     const photo = photoIdOf(p.avatar);
-    card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? `Lv ${p.level}` : ""}${cardPetLine(p, !!p.level)}</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${cardPet(p)}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", "Add friend")}</button><button type="button" data-pc="party">${iconLabel("friends", "Invite to party")}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", "Report picture")}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", "Report")}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", "Block")}</button></div>`;
+    card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? t("players.card.lv", { level: p.level }) : ""}${cardPetLine(p, !!p.level)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${cardPet(p)}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", t("plaza.card.addFriend"))}</button><button type="button" data-pc="party">${iconLabel("friends", t("plaza.card.invite"))}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", t("plaza.card.reportPicture"))}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", t("plaza.card.report"))}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", t("plaza.card.block"))}</button></div>`;
     card.hidden = false;
   }
   /** The pet that follows them (pets/pet-badge.ts), on its own row; on a
@@ -2413,7 +2477,7 @@ export function openPlaza(options) {
       ? `<span class="pc-pet-line">${after ? '<span aria-hidden="true"> · </span>' : ""}${petLine(p.pet, "pz-card")}</span>`
       : "";
   const pairButtons = () =>
-    `<div class="pc-acts pc-pair">${PLAZA_PAIR_EMOTES.map((e) => `<button type="button" data-pc="pair" data-kind="${e.id}"><span class="pc-emo" aria-hidden="true">${e.icon}</span>${e.label}</button>`).join("")}</div>`;
+    `<div class="pc-acts pc-pair">${PLAZA_PAIR_EMOTES.map((e) => `<button type="button" data-pc="pair" data-kind="${e.id}"><span class="pc-emo" aria-hidden="true">${e.icon}</span>${pairLabel(e)}</button>`).join("")}</div>`;
   /** A townsperson's card: who they are (their fighter, not an account)
    *  and the pair emotes, which they take (apps/server/src/plaza.ts,
    *  FOLK_SOCIAL). No friend, party, report or block: nobody plays them. */
@@ -2422,7 +2486,7 @@ export function openPlaza(options) {
     if (!p) return;
     cardFor = p;
     const card = $("pz-card");
-    card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>Plaza local${cardPetLine(p, true)}</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${cardPet(p)}${pairButtons()}`;
+    card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>${t("plaza.card.local")}${cardPetLine(p, true)}</small></div><button type="button" class="x" data-pc="close" aria-label="${t("plaza.card.close")}">✕</button></div>${cardPet(p)}${pairButtons()}`;
     card.hidden = false;
   }
   function hideCard() {
@@ -2602,9 +2666,9 @@ export function openPlaza(options) {
     const pair = PLAZA_PAIR_EMOTES.find((e) => e.id === kind);
     if (!pair) return;
     socket.timeout(5000).emit("plaza-pair-ask", { to, kind }, (err, r) => {
-      if (err) return pzToast("That didn't go through. Try again.");
-      if (!r?.ok) return pzToast(r?.error ?? "They can't be asked right now.");
-      pzToast(`Asked ${nameOf(to)} for a ${pair.label.toLowerCase()}…`);
+      if (err) return pzToast(t("plaza.pair.failed"));
+      if (!r?.ok) return pzToast(r?.error ?? t("plaza.pair.cantAsk"));
+      pzToast(t(`plaza.pair.asked.${pair.id}`, { name: nameOf(to) }));
     });
   }
   /** A request to you: a small prompt, open for its few seconds. */
@@ -2622,7 +2686,7 @@ export function openPlaza(options) {
     if (acc && options.isBlocked?.(acc)) return;
     askFrom = a.from;
     const el = $("pz-ask");
-    el.innerHTML = `<span class="pa-emo" aria-hidden="true">${pair.icon}</span><p><b>${esc(a.name)}</b> wants a ${esc(pair.label.toLowerCase())}!</p><button type="button" data-pa="yes">Accept</button><button type="button" class="x" data-pa="no" aria-label="No thanks">✕</button>`;
+    el.innerHTML = `<span class="pa-emo" aria-hidden="true">${pair.icon}</span><p>${t(`plaza.pair.wants.${pair.id}`, { name: `<b>${esc(a.name)}</b>` })}</p><button type="button" data-pa="yes">${t("plaza.pair.accept")}</button><button type="button" class="x" data-pa="no" aria-label="${t("plaza.pair.noThanks")}">✕</button>`;
     el.hidden = false;
     clearTimeout(askTimer);
     askTimer = setTimeout(hideAsk, Math.max(1000, Math.min(a.ms || 0, 10_000)));
@@ -2637,8 +2701,8 @@ export function openPlaza(options) {
         if (yes && (err || !r?.ok))
           pzToast(
             err
-              ? "That didn't go through."
-              : (r?.error ?? "That request has ended."),
+              ? t("plaza.pair.failedShort")
+              : (r?.error ?? t("plaza.pair.ended")),
           );
       });
     hideAsk();
@@ -2658,7 +2722,12 @@ export function openPlaza(options) {
     if (a) startPair(a, pair);
     if (b) startPair(b, pair);
   };
-  const onPairNo = (m) => pzToast(`${m?.name || "They"} said maybe later.`);
+  const onPairNo = (m) =>
+    pzToast(
+      m?.name
+        ? t("plaza.pair.later", { name: m.name })
+        : t("plaza.pair.laterThey"),
+    );
   socket.on("plaza-pair-ask", onPairAsk);
   socket.on("plaza-pair", onPair);
   socket.on("plaza-pair-no", onPairNo);
@@ -2688,7 +2757,7 @@ export function openPlaza(options) {
       x: PHOTO.x,
       y: PHOTO.y + 30,
       r: 90,
-      label: "Take photo",
+      label: t("plaza.spot.photo"),
       icon: "camera",
       act: takePhoto,
     },
@@ -2697,7 +2766,7 @@ export function openPlaza(options) {
       x: CAFE.x,
       y: CAFE.y + 40,
       r: 110,
-      label: "Volt Boba · free",
+      label: t("plaza.interact.cafe"),
       icon: "boba",
       act: buyTea,
     },
@@ -2706,7 +2775,7 @@ export function openPlaza(options) {
       x: BOARD.x,
       y: BOARD.y + 30,
       r: 100,
-      label: "Plaza map",
+      label: t("plaza.spot.board"),
       icon: "map",
       act: () => showMap(),
     },
@@ -2715,17 +2784,21 @@ export function openPlaza(options) {
       x: LEADER.x,
       y: LEADER.y + 30,
       r: 110,
-      label: "Leaderboard",
+      label: t("plaza.spot.leader"),
       icon: "trophy",
       act: () => {
         const rows = boardRows();
         pzToast(
           rows.length
-            ? `TOP DASH this week: ${rows
-                .slice(0, 3)
-                .map(([n, t]) => `${n} ${t.toFixed(2)}s`)
-                .join(" · ")}`
-            : "No laps this week yet. Run one!",
+            ? t("plaza.board.week", {
+                rows: rows
+                  .slice(0, 3)
+                  .map(([n, s]) =>
+                    t("plaza.board.row", { name: n, s: s.toFixed(2) }),
+                  )
+                  .join(" · "),
+              })
+            : t("plaza.board.none"),
         );
       },
     },
@@ -2765,7 +2838,11 @@ export function openPlaza(options) {
   /** Where the fight's gauge stands: over the Leave button (measured once
    * as the fight starts, never per frame). */
   let fightRoom = { gx: 0, gy0: 0, gy1: 0 };
-  SPOTS.push({ ...FISH_SPOT, act: () => enterFishing() });
+  SPOTS.push({
+    ...FISH_SPOT,
+    label: spotLabel(FISH_SPOT),
+    act: () => enterFishing(),
+  });
   /** Walking out onto the dock for fishing: turn to the water on arrival. */
   let toDock = false;
   function enterFishing() {
@@ -2852,7 +2929,7 @@ export function openPlaza(options) {
     if ($("pz-fish-today").dataset.n !== today) {
       $("pz-fish-today").dataset.n = today;
       $("pz-fish-today").innerHTML =
-        `<b>${caught}<i>/${PLAZA_FISHING.perDay}</i></b><small>today</small>`;
+        `<b>${caught}<i>/${PLAZA_FISHING.perDay}</i></b><small>${t("plaza.fish.today")}</small>`;
     }
   }
   onPress($("pz-fish-act"), () => {
@@ -2884,11 +2961,15 @@ export function openPlaza(options) {
     const b = fishBook(progress?.fishBook);
     $("pz-fishbook-count").textContent = `${b.caught} / ${b.total}`;
     setInner($("pz-fishbook-list"), b.html);
-    $("pz-fishbook-note").textContent = `${
-      progress?.fishTitle
-        ? `Title earned: ${PLAZA_FISH_TITLE.name} ✓`
-        : `Catch all ${b.total} for the title ${PLAZA_FISH_TITLE.name}`
-    } · today ${Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay)} / ${PLAZA_FISHING.perDay} count`;
+    $("pz-fishbook-note").textContent = t(
+      progress?.fishTitle ? "plaza.fish.noteEarned" : "plaza.fish.noteGoal",
+      {
+        title: fishTitle(),
+        total: b.total,
+        n: Math.min(progress?.fishToday ?? 0, PLAZA_FISHING.perDay),
+        max: PLAZA_FISHING.perDay,
+      },
+    );
   }
   function showFishBook() {
     toggleWheel(false);
@@ -2929,9 +3010,9 @@ export function openPlaza(options) {
       PLAZA_PLACES.map((p) => {
         const q = questsAt(p)[0];
         const line = q
-          ? `<small class="q">${esc(q.text)} · +${q.coins} ${I("coin", "coin")}</small>`
-          : `<small>${esc(p.blurb)}</small>`;
-        return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(p.name)}</b>${line}</span><i aria-hidden="true">Go</i></button></li>`;
+          ? `<small class="q">${esc(questText(q))} · +${q.coins} ${I("coin", "coin")}</small>`
+          : `<small>${esc(placeBlurb(p))}</small>`;
+        return `<li><button type="button" data-place="${p.id}"${q ? ' class="quest"' : ""}>${I(p.icon)}<span><b>${esc(placeName(p))}</b>${line}</span><i aria-hidden="true">${t("plaza.map.go")}</i></button></li>`;
       }).join(""),
     );
     renderMapDots();
@@ -2967,7 +3048,7 @@ export function openPlaza(options) {
     if (mapOpen()) hideMap();
     if (fishing.active) exitFishing();
     walkTo({ x: p.x, y: p.y }, true);
-    pzToast(`Walking to ${p.name}`);
+    pzToast(t("plaza.map.walking", { place: placeName(p) }));
   }
   $("pz-map").querySelector('[data-map="close"]').onclick = hideMap;
   $("pz-map").addEventListener("click", (e) => {
@@ -3008,33 +3089,29 @@ export function openPlaza(options) {
       if (!layer.isConnected) return;
       feed(
         null,
-        `${I("gift")} <b>Gift boxes:</b> toss one for the players near you. You earn coins when they catch its orbs!`,
+        `${I("gift")} ${t("plaza.gift.hintFeed", { title: `<b>${t("plaza.gift.hintTitle")}</b>` })}`,
       );
       // Phones show no feed.
-      pzToast(
-        "Toss gift boxes to players near you: you earn coins when they catch the orbs!",
-      );
+      pzToast(t("plaza.gift.hintToast"));
     }, 3500);
   }
   function tossGift() {
     if (giftBusy) return;
-    if (giftsLeft < 1)
-      return pzToast(
-        "No gift boxes left today. Plaza quests and rare fish earn more!",
-      );
+    if (giftsLeft < 1) return pzToast(t("plaza.gift.none"));
     giftBusy = true;
     socket.timeout(5000).emit("plaza-gift", {}, (err, r) => {
       giftBusy = false;
-      if (err) return pzToast("The gift box didn't go. Try again.");
+      if (err) return pzToast(t("plaza.gift.failed"));
       if (typeof r?.gifts === "number") setGifts(r.gifts);
-      if (!r?.ok)
-        return pzToast(r?.error ?? "Gift boxes can't be tossed right now.");
+      if (!r?.ok) return pzToast(r?.error ?? t("plaza.gift.cant"));
       pzToast(
-        r.rainbow
-          ? "A rainbow gift box! Everyone near it sparkles!"
-          : r.golden
-            ? "A golden gift box! Everyone, grab the orbs!"
-            : "Gift box tossed! Its orbs are for everyone nearby.",
+        t(
+          r.rainbow
+            ? "plaza.gift.rainbow"
+            : r.golden
+              ? "plaza.gift.golden"
+              : "plaza.gift.tossed",
+        ),
       );
     });
   }
@@ -3047,7 +3124,7 @@ export function openPlaza(options) {
     caught: (x, y, lucky) => {
       if (lucky)
         FX.push({
-          text: "Lucky coin!",
+          text: t("plaza.fx.lucky"),
           icon: "coin",
           x,
           y: y - 40,
@@ -3075,13 +3152,13 @@ export function openPlaza(options) {
       ...[...others].map(([id, b]) => ({ id, x: b.x, y: b.y })),
     ],
     thanked: (who, gift) => {
-      feed(who, `<b>${esc(nameOf(who))}</b> caught your gift!`);
+      feed(who, t("plaza.gift.caught", { name: `<b>${esc(nameOf(who))}</b>` }));
       // Phones show no feed: a toast for the box's first catch.
       if (!toastedGifts.has(gift)) {
         toastedGifts.add(gift);
         if (toastedGifts.size > 20)
           toastedGifts.delete(toastedGifts.values().next().value);
-        pzToast(`${nameOf(who)} caught your gift!`);
+        pzToast(t("plaza.gift.caught", { name: nameOf(who) }));
       }
     },
   });
@@ -3104,16 +3181,16 @@ export function openPlaza(options) {
   socket.on("plaza-potd", onPotd);
   let bobaBusy = false;
   function buyTea() {
-    if (P.boost > 0) return pzToast("Your boba boost is still active");
+    if (P.boost > 0) return pzToast(t("plaza.boba.active"));
     if (bobaBusy) return;
     bobaBusy = true;
     socket.timeout(5000).emit("plaza-act", { spot: "cafe" }, (err, r) => {
       bobaBusy = false;
-      if (err) return pzToast("Volt Boba didn't answer. Try again.");
-      if (!r?.ok) return pzToast(r?.error ?? "Volt Boba is closed right now.");
+      if (err) return pzToast(t("plaza.boba.failed"));
+      if (!r?.ok) return pzToast(r?.error ?? t("plaza.boba.closed"));
       P.boost = PLAZA.boba.seconds;
       burst(P.x, P.y, 60, "⚡", 10, "#ffd84a");
-      pzToast(`Volt Boba: 30% faster for ${PLAZA.boba.seconds} seconds`);
+      pzToast(t("plaza.boba.done", { s: PLAZA.boba.seconds }));
     });
   }
 
@@ -3156,10 +3233,16 @@ export function openPlaza(options) {
       )
       .map((n) => n.name);
     // Your pet is in the picture too: its name with yours.
-    const you = P.pet ? `${P.name} & ${P.pet.label}` : P.name;
+    const you = P.pet
+      ? t("plaza.photo.youAndPet", { you: P.name, pet: P.pet.label })
+      : P.name;
     const caption = people.length
-      ? `${you} with ${people.slice(0, 3).join(", ")}${people.length > 3 ? ` +${people.length - 3}` : ""}`
-      : `${you} at the Photo Spot`;
+      ? t(people.length > 3 ? "plaza.photo.withMore" : "plaza.photo.with", {
+          you,
+          people: people.slice(0, 3).join(", "),
+          more: people.length - 3,
+        })
+      : t("plaza.photo.at", { you });
     const place = `Elemental Plaza · ${clockText()}`;
     const at = Date.now();
     const url = o.toDataURL("image/jpeg", 0.9);
@@ -3168,7 +3251,7 @@ export function openPlaza(options) {
       shot = mine;
       const box = $("pz-photo");
       box.hidden = false;
-      box.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="Photo taken in the Plaza"><p title="${esc(caption)}">${esc(caption)}</p><small>${esc(place)}</small></div><div class="acts"><button type="button" class="pz-main" data-ph="album">${iconLabel("save", "Save to album")}</button><a data-ph="keep" href="${url}" download="${pictureName(at)}">Save picture</a><button type="button" data-ph="close">${iconLabel("cancel", "Close")}</button></div></div>`;
+      box.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${t("plaza.photo.alt")}"><p title="${esc(caption)}">${esc(caption)}</p><small>${esc(place)}</small></div><div class="acts"><button type="button" class="pz-main" data-ph="album">${iconLabel("save", t("plaza.photo.save"))}</button><a data-ph="keep" href="${url}" download="${pictureName(at)}">${t("plaza.photo.keep")}</a><button type="button" data-ph="close">${iconLabel("cancel", t("plaza.photo.close"))}</button></div></div>`;
       box.querySelector('[data-ph="album"]').onclick = (e) =>
         keepInAlbum(mine, e.currentTarget);
       box.querySelector('[data-ph="keep"]').onclick = () =>
@@ -3209,7 +3292,7 @@ export function openPlaza(options) {
   async function keepInAlbum(mine, btn) {
     if (btn.disabled) return;
     btn.disabled = true;
-    btn.textContent = "Saving…";
+    btn.textContent = t("plaza.photo.saving");
     try {
       const { image, thumb } = await albumImages(mine.canvas);
       const r = await album.add({
@@ -3221,14 +3304,14 @@ export function openPlaza(options) {
       });
       pzToast(
         r.dropped
-          ? "Saved to your album. The oldest photo made room."
-          : `Saved to your album (${r.count}/${ALBUM_LIMIT})`,
+          ? t("plaza.photo.savedDropped")
+          : t("plaza.photo.saved", { n: r.count, max: ALBUM_LIMIT }),
       );
       if (shot === mine) closePhoto();
     } catch {
       btn.disabled = false;
-      btn.textContent = "Save to album";
-      pzToast("This browser couldn't keep the photo. Use Save picture.");
+      btn.textContent = t("plaza.photo.save");
+      pzToast(t("plaza.photo.cantKeep"));
     }
   }
   async function showAlbum() {
@@ -3302,12 +3385,12 @@ export function openPlaza(options) {
       }
       if (!thumbUrls.has(p.id))
         thumbUrls.set(p.id, URL.createObjectURL(p.thumb));
-      html += `<button type="button" class="slot" data-id="${p.id}" aria-label="Open photo: ${esc(p.caption)}"><img src="${thumbUrls.get(p.id)}" alt=""></button>`;
+      html += `<button type="button" class="slot" data-id="${p.id}" aria-label="${esc(t("plaza.album.open", { caption: p.caption }))}"><img src="${thumbUrls.get(p.id)}" alt=""></button>`;
     }
     if (albumState === "ready" && !n)
-      html += `<div class="pz-album-empty" role="status">${I("camera")}<b>No photos yet</b><span>Take one at the Photo Spot, then press Save to album.</span></div>`;
+      html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.emptyTitle")}</b><span>${t("plaza.album.emptyText")}</span></div>`;
     else if (albumState === "error")
-      html += `<div class="pz-album-empty" role="status">${I("camera")}<b>The album can't open here</b><span>This browser won't keep photos. Use Save picture on the polaroid.</span></div>`;
+      html += `<div class="pz-album-empty" role="status">${I("camera")}<b>${t("plaza.album.errorTitle")}</b><span>${t("plaza.album.errorText")}</span></div>`;
     $("pz-album-grid").innerHTML = html;
   }
   function openShot(id) {
@@ -3317,7 +3400,7 @@ export function openPlaza(options) {
     const url = URL.createObjectURL(photo.image);
     viewing = { photo, url };
     const view = $("pz-album-view");
-    view.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${esc(photo.caption)}"><p title="${esc(photo.caption)}">${esc(photo.caption)}</p><small>${esc(photo.place)} · ${photoDay(photo.at)}</small></div><div class="acts"><a class="pz-main" data-al="save" href="${url}" download="${pictureName(photo.at)}">Save picture</a><button type="button" class="pz-delete" data-al="delete">Delete</button><button type="button" data-al="back">Back</button></div></div>`;
+    view.innerHTML = `<div class="polaroid"><div class="print"><img src="${url}" alt="${esc(photo.caption)}"><p title="${esc(photo.caption)}">${esc(photo.caption)}</p><small>${esc(photo.place)} · ${photoDay(photo.at)}</small></div><div class="acts"><a class="pz-main" data-al="save" href="${url}" download="${pictureName(photo.at)}">${t("plaza.photo.keep")}</a><button type="button" class="pz-delete" data-al="delete">${t("plaza.album.delete")}</button><button type="button" data-al="back">${t("plaza.album.back")}</button></div></div>`;
     $("pz-album-panel").hidden = true;
     view.hidden = false;
     view.querySelector('[data-al="back"]').focus();
@@ -3336,11 +3419,11 @@ export function openPlaza(options) {
     // First press asks; a second within 3 s deletes.
     if (btn.dataset.sure !== "1") {
       btn.dataset.sure = "1";
-      btn.textContent = "Delete?";
+      btn.textContent = t("plaza.album.deleteSure");
       clearTimeout(sureT);
       sureT = setTimeout(() => {
         btn.dataset.sure = "";
-        btn.textContent = "Delete";
+        btn.textContent = t("plaza.album.delete");
       }, 3000);
       return;
     }
@@ -3351,7 +3434,7 @@ export function openPlaza(options) {
       await album.remove(id);
     } catch {
       btn.disabled = false;
-      return pzToast("The photo couldn't be deleted. Try again.");
+      return pzToast(t("plaza.album.deleteFailed"));
     }
     // The grid and the count change in place (the count is read out), so no
     // toast covers the album.
@@ -3516,6 +3599,8 @@ export function openPlaza(options) {
   socket.on("plaza-profiles", onProfiles);
   function onProfiles(list) {
     for (const p of list) {
+      // Townsfolk and pitch bots are named for their role: in your language.
+      if (p.bot) p.name = folkName(p.name);
       profiles.set(p.id, p);
       const b = others.get(p.id);
       if (b) {
@@ -3703,7 +3788,7 @@ export function openPlaza(options) {
       el.hidden = false;
       setHtml(
         el,
-        `${lapShown.t.toFixed(2)}<small>${best ? `best ${best.toFixed(2)}` : "lap"}</small>`,
+        `${lapShown.t.toFixed(2)}<small>${best ? lapBest(best) : LAP}</small>`,
       );
       return;
     }
@@ -3728,8 +3813,8 @@ export function openPlaza(options) {
     setHtml(
       el,
       run
-        ? `${t.toFixed(2)}<small>lap ${run.lap}/${PLAZA_LAP_RUN.laps} · ${run.t.toFixed(1)}</small>`
-        : `${t.toFixed(2)}<small>${Math.min(3, Math.floor(lapState[1] * 4))}/4${best ? ` · best ${best.toFixed(2)}` : ""}</small>`,
+        ? `${t.toFixed(2)}<small>${lapRun(run)}</small>`
+        : `${t.toFixed(2)}<small>${Math.min(3, Math.floor(lapState[1] * 4))}/4${best ? ` · ${lapBest(best)}` : ""}</small>`,
     );
   }
   function updateRunway() {
@@ -3739,7 +3824,7 @@ export function openPlaza(options) {
       runwayOn = on;
       if (on) {
         const skin = starSkin(P) || null;
-        rc.innerHTML = `<img src="${P.img.src}" alt=""><div><small>ON THE RUNWAY</small><b>${esc(P.name)}</b><em>${esc(skin ?? "Original look")} · ${esc(options.fighterName(P.character))}</em></div><span class="claps">${I("heart")}<b id="pz-claps">${claps}</b></span>`;
+        rc.innerHTML = `<img src="${P.img.src}" alt=""><div><small>${t("plaza.runway.on")}</small><b>${esc(P.name)}</b><em>${esc(skin ?? t("fighters.look.original"))} · ${esc(options.fighterName(P.character))}</em></div><span class="claps">${I("heart")}<b id="pz-claps">${claps}</b></span>`;
         rc.className = "pz-runcard glass";
         rc.hidden = false;
       } else rc.hidden = true;
@@ -3759,21 +3844,21 @@ export function openPlaza(options) {
       setClass(el, "pz-event soon");
       setHtml(
         el,
-        `<span class="ic">${I("orb")}</span><span>Orb Shower in <b>${next >= 60 ? `${Math.floor(next / 60)}:${String(Math.floor(next % 60)).padStart(2, "0")}` : `${Math.max(0, Math.ceil(next))}s`}</b></span><small>around the fountain</small>`,
+        `<span class="ic">${I("orb")}</span><span>${t("plaza.event.soon", { time: `<b>${next >= 60 ? `${Math.floor(next / 60)}:${String(Math.floor(next % 60)).padStart(2, "0")}` : t("plaza.secondsShort", { s: Math.max(0, Math.ceil(next)) })}</b>` })}</span><small>${t("plaza.event.where")}</small>`,
       );
       if (wasOn) wasOn = false;
       return;
     }
     if (!wasOn) {
       wasOn = true;
-      banner("Orb Shower!", "grab orbs around the fountain", "#c047ff");
+      banner(t("plaza.event.banner"), t("plaza.event.bannerSub"), "#c047ff");
     }
     // Shown here too: arriving mid-shower, the pill had never been unhidden.
     el.hidden = false;
     setClass(el, "pz-event");
     setHtml(
       el,
-      `<span class="ic">${I("orb")}</span><span>Orb Shower · <b>${Math.max(0, Math.ceil((s.endsAt - now) / 1000))}s</b> left</span><small>catch them for today's quest</small>`,
+      `<span class="ic">${I("orb")}</span><span>${t("plaza.event.on", { time: `<b>${t("plaza.secondsShort", { s: Math.max(0, Math.ceil((s.endsAt - now) / 1000)) })}</b>` })}</span><small>${t("plaza.event.onSub")}</small>`,
     );
     for (const o of orbs.values()) {
       const z = orbHeight(now - o.at);
@@ -4042,8 +4127,20 @@ export function openPlaza(options) {
           const room = w - h - 54;
           q.textAlign = "left";
           q.fillStyle = "#ff9bd2";
-          q.font = "800 16px 'DM Sans', sans-serif";
-          q.fillText(playOfDayHeading(best.span), h + 34, 40);
+          const heading = ledHeading(best.span);
+          q.fillText(
+            heading,
+            h + 34,
+            40,
+            fitText(
+              q,
+              heading,
+              (s) => `800 ${s}px 'DM Sans', sans-serif`,
+              16,
+              12,
+              room,
+            ),
+          );
           q.fillStyle = "#fff";
           // The whole name, smaller if it must be (20 letters at most).
           let size = 46;
@@ -4053,19 +4150,39 @@ export function openPlaza(options) {
           } while (q.measureText(name).width > room && --size > 24);
           q.fillText(name, h + 34, 86);
           q.fillStyle = "#ffd65b";
-          q.font = "700 20px 'DM Sans', sans-serif";
+          const what = `${t(best.kos === 1 ? "plaza.led.ko.one" : "plaza.led.ko.many", { n: best.kos })} · ${options.fighterName(best.character)} · ${ledMode(best.mode)}`;
           q.fillText(
-            `${best.kos} ${best.kos === 1 ? "KO" : "KOs"} · ${options.fighterName(best.character)} · ${playOfDayMode(best.mode)}`,
+            what,
             h + 34,
             118,
-            room,
+            fitText(
+              q,
+              what,
+              (s) => `700 ${s}px 'DM Sans', sans-serif`,
+              20,
+              15,
+              room,
+            ),
           );
         } else if (star && spr) {
           q.drawImage(spr, 20, 6, h * 0.99, h * 1.0);
           q.textAlign = "left";
           q.fillStyle = "#ff9bd2";
-          q.font = "800 16px 'DM Sans', sans-serif";
-          q.fillText("ON THE RUNWAY", h + 34, 40);
+          const room = w - h - 54,
+            heading = t("plaza.runway.on");
+          q.fillText(
+            heading,
+            h + 34,
+            40,
+            fitText(
+              q,
+              heading,
+              (s) => `800 ${s}px 'DM Sans', sans-serif`,
+              16,
+              12,
+              room,
+            ),
+          );
           q.fillStyle = "#fff";
           q.font = "800 46px 'Barlow Condensed', sans-serif";
           q.fillText(String(star.name).toUpperCase(), h + 34, 86);
@@ -4081,14 +4198,34 @@ export function openPlaza(options) {
         } else {
           q.textAlign = "center";
           q.fillStyle = "#fff";
-          q.font = "800 64px 'Barlow Condensed', sans-serif";
-          q.fillText("RUNWAY", w / 2, 84);
-          q.fillStyle = "#ff9bd2";
-          q.font = "700 18px 'DM Sans', sans-serif";
+          const title = t("plaza.led.runway"),
+            sub = t(ev.on ? "plaza.led.shower" : "plaza.led.idle");
           q.fillText(
-            ev.on ? "ORB SHOWER IN PROGRESS" : "STEP UP TO SHOW OFF YOUR SKIN",
+            title,
+            w / 2,
+            84,
+            fitText(
+              q,
+              title,
+              (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+              64,
+              40,
+              w - 40,
+            ),
+          );
+          q.fillStyle = "#ff9bd2";
+          q.fillText(
+            sub,
             w / 2,
             118,
+            fitText(
+              q,
+              sub,
+              (s) => `700 ${s}px 'DM Sans', sans-serif`,
+              18,
+              13,
+              w - 40,
+            ),
           );
         }
       },
@@ -4405,16 +4542,13 @@ export function openPlaza(options) {
     g.fillRect(-90, -20, 180, 40);
     g.textAlign = "center";
     g.fillStyle = "#ffd65b";
+    const words = lapState
+      ? ((serverNow() - lapState[0]) / 1000).toFixed(2)
+      : bestLap()
+        ? t("plaza.sign.best", { time: bestLap().toFixed(2) })
+        : TOP_DASH;
     g.font = "800 26px 'Barlow Condensed', sans-serif";
-    g.fillText(
-      lapState
-        ? ((serverNow() - lapState[0]) / 1000).toFixed(2)
-        : bestLap()
-          ? `BEST ${bestLap().toFixed(2)}`
-          : "TOP DASH",
-      0,
-      9,
-    );
+    g.fillText(words, 0, 9, 172);
     g.restore();
   }
   /**
@@ -4572,13 +4706,27 @@ export function openPlaza(options) {
     const tr = ICON_IMG("trophy");
     if (tr?.complete) g.drawImage(tr, -78, -238, 22, 22);
     g.fillStyle = "#3a2406";
-    g.font = "800 19px 'Barlow Condensed', sans-serif";
-    g.textAlign = "left";
+    // The week's words first, then the board's name in the room left.
     g.textBaseline = "middle";
-    g.fillText("TOP DASH", -52, -226);
     g.textAlign = "right";
-    g.font = "800 10px 'DM Sans', sans-serif";
-    g.fillText("THIS WEEK", 78, -226);
+    fitText(g, THIS_WEEK, (s) => `800 ${s}px 'DM Sans', sans-serif`, 10, 8, 70);
+    const weekW = Math.min(70, g.measureText(THIS_WEEK).width);
+    g.fillText(THIS_WEEK, 78, -226, 70);
+    g.textAlign = "left";
+    const nameRoom = 78 - weekW - 6 + 52;
+    g.fillText(
+      TOP_DASH,
+      -52,
+      -226,
+      fitText(
+        g,
+        TOP_DASH,
+        (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+        19,
+        14,
+        nameRoom,
+      ),
+    );
     // Bulbs round the cabinet's frame, a glint on the glass, and a
     // little gold plate under the screen.
     for (let bx = -86; bx <= 86; bx += 14)
@@ -4605,11 +4753,35 @@ export function openPlaza(options) {
     if (!rows.length) {
       g.textAlign = "center";
       g.fillStyle = "#a0afc8";
-      g.font = "700 13px 'DM Sans', sans-serif";
-      g.fillText("No laps this week yet", 0, -176);
+      const none = t("plaza.sign.noLaps"),
+        first = t("plaza.sign.beFirst");
+      g.fillText(
+        none,
+        0,
+        -176,
+        fitText(
+          g,
+          none,
+          (s) => `700 ${s}px 'DM Sans', sans-serif`,
+          13,
+          10,
+          160,
+        ),
+      );
       g.fillStyle = "#ffd65b";
-      g.font = "800 13px 'DM Sans', sans-serif";
-      g.fillText("Be the first!", 0, -156);
+      g.fillText(
+        first,
+        0,
+        -156,
+        fitText(
+          g,
+          first,
+          (s) => `800 ${s}px 'DM Sans', sans-serif`,
+          13,
+          10,
+          160,
+        ),
+      );
     }
     rows.forEach(([n, t, mine], i) => {
       const ry = -198 + i * 20;
@@ -4741,7 +4913,7 @@ export function openPlaza(options) {
     // posts' feet, half hiding them).
     // The arch and its sign, baked (plaza-props-art.ts).
     GFX.blit(g, flowerArch(80, 150, true), x, y);
-    GFX.blit(g, signWords("PHOTO SPOT", 22), x, y - 246);
+    GFX.blit(g, signWords(t("plaza.sign.photo"), 22), x, y - 246);
   }
   function drawCafe(g) {
     GFX.blit(g, GFX.foodTruck(), CAFE.x, CAFE.y + 4);
@@ -4844,12 +5016,20 @@ export function openPlaza(options) {
     g.fillStyle = "#fff4d6";
     g.strokeStyle = "#2a1f12";
     g.lineWidth = 3.5;
-    g.font = "800 17px 'Barlow Condensed', sans-serif";
+    const mapWords = t("plaza.sign.map");
+    const mapRoom = fitText(
+      g,
+      mapWords,
+      (s) => `800 ${s}px 'Barlow Condensed', sans-serif`,
+      17,
+      13,
+      120,
+    );
     g.textAlign = "center";
     g.textBaseline = "middle";
     g.lineJoin = "round";
-    g.strokeText("PLAZA MAP", 0, -150);
-    g.fillText("PLAZA MAP", 0, -150);
+    g.strokeText(mapWords, 0, -150, mapRoom);
+    g.fillText(mapWords, 0, -150, mapRoom);
     // Kept once its icons have drawn (data pictures, a moment after load;
     // until then it is put together again at most twice a second, from the
     // map picture made once in prep, never from the whole ground).
@@ -6614,14 +6794,14 @@ export function openPlaza(options) {
       if (ev2.tripped) {
         // Tell the server, at the moment it happened: its own hurdles are
         // lenient (PLAZA_HURDLE), so it trips you when your screen does.
-        const t = Math.round(ev2.tripAt ?? stepClock);
+        const at = Math.round(ev2.tripAt ?? stepClock);
         socket.emit("plaza-trip", {
           left: PLAZA.stunSeconds,
-          s: predict.send(t),
-          t,
+          s: predict.send(at),
+          t: at,
         });
         showEmote(P, "💫");
-        pzToast("Tripped! Press Space to jump the hurdles.");
+        pzToast(t("plaza.tripped"));
       }
       // What follows the server or a clock goes by the time that really
       // passed (moveDt), like your step above and the camera below: with
