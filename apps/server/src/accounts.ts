@@ -162,6 +162,18 @@ export interface AccountProvider {
    * (throws) until the migration runs; the log line is written either way.
    */
   recordPerf?(report: Record<string, unknown>): Promise<void>;
+  /**
+   * A finished match's summary, which the game server built, reported for
+   * one of its players (migration 20261206100000; service role), so no
+   * player can report a match of their own making. `undefined` while the
+   * database hasn't the function: the caller then reports the old way,
+   * with the player's own token.
+   */
+  reportMatch?(
+    accountId: string,
+    matchId: string,
+    summary: unknown,
+  ): Promise<unknown>;
   rpc(
     token: string,
     name: string,
@@ -381,6 +393,23 @@ export function createAccountProvider(): AccountProvider {
       const r = await admin().rpc("arena_play_of_day");
       if (r.error) throw new Error(r.error.message);
       return r.data ?? null;
+    },
+    async reportMatch(accountId, matchId, summary) {
+      const r = await admin().rpc("arena_report_match_for", {
+        p_player: accountId,
+        p_match_id: matchId,
+        p_summary: summary,
+      });
+      if (r.error) {
+        if (r.error.code === "PGRST202") return undefined;
+        const error = rpcError("arena_report_match_for", r.error, r.status);
+        if (error.status >= 500) {
+          console.error(`[db] rpc ${error.detail ?? "arena_report_match_for"}`);
+          error.logged = true;
+        }
+        throw error;
+      }
+      return r.data;
     },
     async recordPerf(report) {
       const r = await admin().rpc("arena_perf_save", { p_report: report });
@@ -632,10 +661,18 @@ export async function reportFinishedMatch(
   const summary = finishedMatch(matchId, accountId);
   if (!summary)
     throw new AccountError(404, "That match is no longer available.");
-  const result = await provider.rpc(token, "arena_report_match", {
-    p_match_id: matchId,
-    p_summary: summary,
-  });
+  // The service role reports the server's own summary; the player's token
+  // only until the database has arena_report_match_for.
+  const reported = provider.reportMatch
+    ? await provider.reportMatch(accountId, matchId, summary)
+    : undefined;
+  const result =
+    reported !== undefined
+      ? reported
+      : await provider.rpc(token, "arena_report_match", {
+          p_match_id: matchId,
+          p_summary: summary,
+        });
   if (
     result &&
     typeof result === "object" &&

@@ -117,7 +117,7 @@
     root.dataset.vt = kind;
     // The page's own content moving: the fixed bar takes part too, so the
     // moving panel stays under it, as on the page.
-    if (kind === "cut" || kind === "filter") named = [...named, [bar, "bar"]];
+    if (kind === "filter") named = [...named, [bar, "bar"]];
     for (const [el, name] of named) el.style.viewTransitionName = name;
     const done = () => {
       for (const [el] of named) el.style.viewTransitionName = "";
@@ -146,6 +146,53 @@
     stage.classList.add("slash");
   };
 
+  /* ---------- Swapping pictures: decoded first, then a crossfade ----------
+     (owner, 4 Dec: "switching between pictures goes black and isn't
+     smooth"). Every stage that swaps one panel for another (the raid boss,
+     the Shop's pieces, the Plaza's places, the pets, the dens, the tabs)
+     waits for the next panel's pictures to be downloaded and decoded, so it
+     never shows an empty frame, then lays it over the last and fades
+     between them. A slow network waits at most a few seconds. */
+  const decodeIn = (panel, ms = 4000) => {
+    if (!panel) return Promise.resolve();
+    const jobs = $$("img", panel).map((img) => {
+      img.loading = "eager";
+      return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+    });
+    for (const v of $$("video[poster]", panel))
+      jobs.push(
+        new Promise((done) => {
+          const still = new Image();
+          still.onload = still.onerror = done;
+          still.src = v.poster;
+        }),
+      );
+    return Promise.race([
+      Promise.all(jobs),
+      new Promise((done) => setTimeout(done, ms)),
+    ]);
+  };
+  const FADE = 420;
+  /** Show `to` over `from`, fading between them (at once when paused). */
+  const crossfade = (from, to) => {
+    if (from === to) return;
+    for (const el of [from, to]) el?.classList.remove("leaving", "arriving");
+    if (!from || paused) {
+      if (from) from.hidden = true;
+      to.hidden = false;
+      return;
+    }
+    from.classList.add("leaving");
+    to.hidden = false;
+    to.classList.add("arriving");
+    clearTimeout(from.fadeTimer);
+    from.fadeTimer = setTimeout(() => {
+      from.hidden = true;
+      from.classList.remove("leaving");
+      to.classList.remove("arriving");
+    }, FADE);
+  };
+
   /* ---------- Scroll reveals, where CSS can't drive them ---------- */
   if (
     !paused &&
@@ -163,40 +210,12 @@
       { rootMargin: "0px 0px -8% 0px" },
     );
     const fold = innerHeight;
-    $$(".head, .roster > li, .modes > li, .stores > li").forEach((el, i) => {
+    $$(".head, .roster > li, .stores > li").forEach((el, i) => {
       if (el.getBoundingClientRect().top < fold) return;
       el.classList.add("reveal");
       el.style.setProperty("--d", `${(i % 6) * 60}ms`);
       io.observe(el);
     });
-  }
-
-  /* ---------- The facts count up when they come into view ---------- */
-  const facts = $$(".facts-row b");
-  if (facts.length && !paused && "IntersectionObserver" in window) {
-    const goal = facts.map((b) => Number(b.textContent));
-    const run = () => {
-      const start = performance.now();
-      const step = (now) => {
-        const t = Math.min(1, (now - start) / 1100);
-        const ease = 1 - (1 - t) ** 3;
-        facts.forEach((b, i) => {
-          b.textContent = String(Math.round(goal[i] * ease));
-        });
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    const shown = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      shown.disconnect();
-      run();
-    });
-    // Counted from zero only if they start out of sight (not under the hero).
-    if (facts[0].getBoundingClientRect().top > innerHeight) {
-      facts.forEach((b) => (b.textContent = "0"));
-      shown.observe($(".facts"));
-    }
   }
 
   /* ---------- The bar marks the section on screen ---------- */
@@ -229,8 +248,6 @@
   const cards = $$(".roster > li");
   if (chips) {
     chips.hidden = false;
-    const hint = $(".hint");
-    if (hint) hint.hidden = false;
     chips.addEventListener("click", (e) => {
       const chip = e.target.closest("[data-filter]");
       if (!chip) return;
@@ -269,25 +286,27 @@
   /* ---------- Raid bosses: pick one for the stage ---------- */
   const picks = $$(".raid-picks .pick");
   if (picks.length) {
-    const stage = $(".raid-stage");
     const panels = picks.map((d) => $(`#${d.getAttribute("aria-controls")}`));
+    let raidStep = 0;
     const show = (i, focus = false) => {
-      const update = () => {
-        picks.forEach((d, j) => {
-          d.setAttribute("aria-selected", String(i === j));
-          d.tabIndex = i === j ? 0 : -1;
-          panels[j].hidden = i !== j;
-          panels[j].classList.remove("enter");
-        });
-      };
-      transition("cut", update, [[stage, "raid-stage"]]).then((animated) => {
-        if (!animated && !paused) {
-          void panels[i].offsetWidth; // restart the entrance
-          panels[i].classList.add("enter");
-        }
+      picks.forEach((d, j) => {
+        d.setAttribute("aria-selected", String(i === j));
+        d.tabIndex = i === j ? 0 : -1;
       });
       if (focus) picks[i].focus();
+      const mine = ++raidStep;
+      decodeIn(panels[i]).then(() => {
+        if (mine !== raidStep) return;
+        crossfade(
+          panels.find((p) => !p.hidden && !p.classList.contains("leaving")),
+          panels[i],
+        );
+      });
     };
+    // A boss the reader is about to pick downloads before the tap.
+    for (const [j, d] of picks.entries())
+      for (const ev of ["pointerenter", "focus"])
+        d.addEventListener(ev, () => decodeIn(panels[j]), { once: true });
     $(".raid-picks").addEventListener("click", (e) => {
       const d = e.target.closest(".pick");
       if (d && d.getAttribute("aria-selected") !== "true")
@@ -318,7 +337,7 @@
   // `name` are the panel's frame and its view-transition name; `shown`
   // runs as a panel comes on (`now`) and once it is in.
   const turners = [];
-  const turning = ({ show, pickSel, wrap, name, shown = () => {} }) => {
+  const turning = ({ show, pickSel, shown = () => {} }) => {
     const picks = $$(pickSel, show);
     if (!picks.length) return;
     const box = picks[0].parentElement;
@@ -328,29 +347,31 @@
     let timer = 0;
     let stopped = false;
     let visible = false;
-    const pick = (i, focus = false, auto = false) => {
+    let step = 0;
+    const pick = (i, focus = false) => {
       at = (i + panels.length) % panels.length;
-      const update = () => {
-        picks.forEach((b, j) => {
-          b.setAttribute("aria-selected", String(j === at));
-          b.tabIndex = j === at ? 0 : -1;
-          panels[j].hidden = j !== at;
-          panels[j].classList.remove("enter");
-        });
-        shown(panels[at], true);
-      };
-      (auto
-        ? (update(), Promise.resolve(false))
-        : transition("cut", update, [[wrap, name]])
-      ).then((animated) => {
-        if (!animated && !paused) {
-          void panels[at].offsetWidth; // restart the entrance
-          panels[at].classList.add("enter");
-        }
-        shown(panels[at], false);
+      const to = panels[at];
+      picks.forEach((b, j) => {
+        b.setAttribute("aria-selected", String(j === at));
+        b.tabIndex = j === at ? 0 : -1;
       });
       if (focus) picks[at].focus();
+      const mine = ++step;
+      decodeIn(to).then(() => {
+        if (mine !== step) return;
+        crossfade(
+          panels.find((p) => !p.hidden && !p.classList.contains("leaving")),
+          to,
+        );
+        shown(to, true);
+        shown(to, false);
+        // The one after it downloads while this one is on show.
+        decodeIn(panels[(at + 1) % panels.length]);
+      });
     };
+    for (const [j, b] of picks.entries())
+      for (const ev of ["pointerenter", "focus"])
+        b.addEventListener(ev, () => decodeIn(panels[j]), { once: true });
     const turn = () => {
       const on = visible && !document.hidden && !paused && !stopped;
       clearInterval(timer);
@@ -358,8 +379,10 @@
       show.classList.toggle("turning", on);
       if (!on) return;
       show.style.setProperty("--turn-ms", `${TURN}ms`);
+      // The next one is ready before its turn.
+      decodeIn(panels[(at + 1) % panels.length]);
       timer = setInterval(() => {
-        pick(at + 1, false, true);
+        pick(at + 1, false);
         // Restart the bar under the new one.
         show.classList.remove("turning");
         void show.offsetWidth;
@@ -398,24 +421,115 @@
       pick(to, true);
     });
   };
-  const shopShow = $(".shop-show");
-  if (shopShow)
+  // Each Shop stage (skins, heritage sets) and each picture stage (the
+  // Plaza's places, the pets, the dens).
+  for (const shopShow of $$(".shop-show"))
     turning({
       show: shopShow,
       pickSel: ".shop-pick",
-      wrap: $(".spot-wrap"),
-      name: "spot",
       // The look's loop plays as it comes on, and its stage slashes in.
       shown: (panel, now) => (now ? syncVideos() : slash($(".stage", panel))),
     });
-  const plazaShow = $(".plaza-show");
-  if (plazaShow)
+  for (const plazaShow of $$(".plaza-show"))
     turning({
       show: plazaShow,
       pickSel: ".plaza-pick",
-      wrap: $(".plaza-stage"),
-      name: "spot",
     });
+
+  /* ---------- Tabs: Ways to play and the Shop ---------- */
+  // A row of tabs over panels (owner, 4 Dec: one band for every mode, one
+  // stage for the Shop). A link to a panel's id (#pets, #raids, the hero's
+  // New strip) opens its tab and brings the tabs into view.
+  const tabOf = new Map();
+  for (const row of $$(".tabs")) {
+    const tabs = $$("[role=tab]", row);
+    let tabStep = 0;
+    const panelOf = (o) =>
+      document.getElementById(o.getAttribute("aria-controls"));
+    const select = (t, focus = false) => {
+      for (const o of tabs) {
+        const on = o === t;
+        o.setAttribute("aria-selected", String(on));
+        o.tabIndex = on ? 0 : -1;
+      }
+      if (focus) t.focus();
+      const mine = ++tabStep;
+      // Only the first picture of the panel need be ready: the one on show.
+      const into = panelOf(t);
+      const first = into?.querySelector(
+        ".raid:not([hidden]), .spot:not([hidden]), .plaza-scene:not([hidden]), .way-art, .cup-board",
+      );
+      return decodeIn(first || into).then(() => {
+        if (mine !== tabStep) return;
+        for (const o of tabs) {
+          const panel = panelOf(o);
+          if (!panel) continue;
+          const on = o === t;
+          panel.hidden = !on;
+          panel.classList.remove("enter");
+          if (on && !paused) {
+            void panel.offsetWidth; // restart the entrance
+            panel.classList.add("enter");
+          }
+        }
+        syncVideos();
+      });
+    };
+    for (const o of tabs)
+      for (const ev of ["pointerenter", "focus"])
+        o.addEventListener(
+          ev,
+          () => {
+            const panel = panelOf(o);
+            decodeIn(
+              panel?.querySelector(
+                ".raid:not([hidden]), .spot:not([hidden]), .plaza-scene:not([hidden]), .way-art",
+              ) || panel,
+            );
+          },
+          { once: true },
+        );
+    for (const t of tabs)
+      tabOf.set(t.getAttribute("aria-controls"), [t, select, row]);
+    row.addEventListener("click", (e) => {
+      const t = e.target.closest("[role=tab]");
+      if (t && t.getAttribute("aria-selected") !== "true") select(t);
+    });
+    row.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const n = tabs.length;
+      const to = {
+        ArrowRight: (i + 1) % n,
+        ArrowLeft: (i + n - 1) % n,
+        Home: 0,
+        End: n - 1,
+      }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      select(tabs[to], true);
+    });
+  }
+  const openTab = (id) => {
+    const hit = tabOf.get(id);
+    if (!hit) return false;
+    const [t, select, row] = hit;
+    select(t);
+    row.scrollIntoView({
+      block: "start",
+      behavior: paused ? "instant" : "smooth",
+    });
+    return true;
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (openTab(a.hash.slice(1))) {
+      e.preventDefault();
+      history.replaceState(null, "", a.hash);
+    }
+  });
+  if (location.hash) openTab(location.hash.slice(1));
 
   /* ---------- Hero gallery: the loading paintings in turn ---------- */
   // The hero painting first, then the game's other loading paintings, one
@@ -533,8 +647,6 @@
   let current = -1;
   let tab = 0;
   let opener = null;
-  /** Where a click outside the panel closed it (x, y), if one did. */
-  let closedAt = null;
   const load = () =>
     (loading ??= fetch("data/champions.json")
       .then((r) => r.json())
@@ -582,6 +694,15 @@
   };
   const reachWord = (r) => (r <= 200 ? "Close" : r <= 500 ? "Mid" : "Long");
 
+  const skillIcon = (m, cls) => {
+    const img = el("img", cls);
+    img.src = `img/skills/${m.icon}.svg`;
+    img.alt = "";
+    img.width = img.height = 128;
+    img.decoding = "async";
+    return img;
+  };
+
   function moves(c) {
     return [
       { slot: "Basic", ...c.basic },
@@ -601,11 +722,12 @@
     const box = $("#champ-move");
     box.replaceChildren();
     box.setAttribute("aria-labelledby", `champ-tab-${i}`);
-    box.append(
-      el("p", "move-slot", m.slot),
-      el("h4", "move-name", m.name),
-      el("p", "move-desc", m.description),
-    );
+    // The move's own icon, as the game draws it (img/skills/, gen-data.ts).
+    const head = el("div", "move-head");
+    const titles = el("div", "move-titles");
+    titles.append(el("p", "move-slot", m.slot), el("h4", "move-name", m.name));
+    head.append(skillIcon(m, "move-icon"), titles);
+    box.append(head, el("p", "move-desc", m.description));
     const facts = el("ul", "move-facts");
     if (m.damage) facts.append(el("li", "", `${m.damage} damage`));
     if (m.interval) facts.append(el("li", "", `every ${m.interval}s`));
@@ -684,6 +806,7 @@
       t.setAttribute("role", "tab");
       t.setAttribute("aria-controls", "champ-move");
       t.append(
+        skillIcon(m, "mv-i"),
         el(
           "span",
           "mv-k",
@@ -712,8 +835,8 @@
         Object.assign(new Image(), {
           src: `img/skins/${s ? s.id : c.id}-thumb.webp`,
           alt: "",
-          width: 192,
-          height: 192,
+          width: 384,
+          height: 384,
           decoding: "async",
         }),
         el("span", "skin-n", s ? `${s.name}, ${RARITY[s.rarity]}` : "Classic"),
@@ -735,9 +858,7 @@
   }
 
   // The card's portrait grows into the stage, and back on closing.
-  const cardArt = (id) =>
-    $(`.roster [data-champion="${id}"] img`) ||
-    $(`.ticker [data-champion="${id}"]:not([aria-hidden]) img`);
+  const cardArt = (id) => $(`.roster [data-champion="${id}"] img`);
 
   async function open(id, from) {
     try {
@@ -794,7 +915,6 @@
     void open(a.dataset.champion, a);
   });
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) closedAt = [e.clientX, e.clientY];
     if (e.target === dialog || e.target.closest("[data-close]")) close();
     const step = e.target.closest("[data-step]");
     if (step) {
@@ -829,34 +949,6 @@
       (data && $(`.roster [data-champion="${data[current]?.id}"]`));
     card?.focus({ preventScroll: true });
     opener = null;
-    // Closed by a click that landed on the champion tape: the tape runs on
-    // under the resting mouse until it leaves (it holds still for a mouse
-    // that comes to it, not for one left there; owner, 27 Nov).
-    const tape = $(".ticker");
-    const at = closedAt;
-    closedAt = null;
-    if (tape && at) {
-      const r = tape.getBoundingClientRect();
-      if (
-        at[0] >= r.left &&
-        at[0] <= r.right &&
-        at[1] >= r.top &&
-        at[1] <= r.bottom
-      ) {
-        tape.classList.add("free");
-        // Until the mouse is anywhere else. Not the tape's own pointerleave:
-        // the panel's backdrop covered the tape until now, so the browser
-        // may not have counted the mouse as inside it yet, and a mouse that
-        // moves off before it does never sends one (the tape then stayed
-        // free, and didn't hold for the mouse that came back).
-        const away = (e) => {
-          if (tape.contains(e.target)) return;
-          tape.classList.remove("free");
-          document.removeEventListener("pointermove", away);
-        };
-        document.addEventListener("pointermove", away);
-      }
-    }
   });
   // A shared link straight to a champion (#champion-voltkit).
   const deep = location.hash.match(/^#champion-([a-z]+)$/);

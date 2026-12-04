@@ -17,6 +17,12 @@ import {
   type PetSkin,
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import {
+  bodyDefs,
+  quillpupBody,
+  shellkinBody,
+  sproutlingBody,
+} from "./pet-bodies";
 
 /* ---------------------------------------------------------------- colour */
 
@@ -154,10 +160,11 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
       eyes: { x: 29.5, y: 67, w: 12 },
     },
     side: {
-      head: { x: 16, y: 58.5, w: 20 },
-      neck: { x: 30, y: 76, w: 13, r: -78 },
+      // Its head at the end of its neck, lifted forward (pet-bodies.ts).
+      head: { x: 14.4, y: 51.6, w: 18.4 },
+      neck: { x: 21, y: 69.6, w: 12.6, r: -74 },
       back: { x: 60, y: 51, w: 60 },
-      eyes: { x: 12.6, y: 66.4, w: 10 },
+      eyes: { x: 10.6, y: 58.8, w: 9.4 },
     },
     back3q: {
       // Its head hidden in front of the shell, behind it on the left: only
@@ -185,6 +192,8 @@ interface Paint {
   skin: PetSkin;
   /** The pupils' and mouth's deep colour (never pale: see `eyeInk`). */
   ink: string;
+  /** The gleam at the bottom of an eye. */
+  iris: string;
 }
 const url = (p: Paint, name: string) => `url(#${p.id(name)})`;
 
@@ -234,53 +243,18 @@ export function eyeInk(c: PetColors) {
   const pupil = pale ? mix("#141026", c.eye, 0.08) : c.eye;
   return { pupil, iris };
 }
-/** One eye, `rx` wide: dark, its colour gleaming up from below, two sparkles. */
-function eye(
-  p: Paint,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  glint: 1 | -1,
-) {
-  return (
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${url(p, "eye")}" stroke="${p.ink}" stroke-width=".5"/>` +
-    `<ellipse cx="${x}" cy="${y - ry * 0.14}" rx="${rx * 0.56}" ry="${ry * 0.6}" fill="${p.ink}" opacity=".55"/>` +
-    `<circle cx="${x + glint * rx * 0.34}" cy="${y - ry * 0.37}" r="${rx * 0.4}" fill="#fff"/>` +
-    `<circle cx="${x - glint * rx * 0.3}" cy="${y + ry * 0.4}" r="${rx * 0.18}" fill="#fff" opacity=".85"/>`
-  );
-}
-/** The eyes (their own layer: they blink, pet-rig.ts). */
-function eyes(p: Paint, x: number, y: number, gap: number, size = 1) {
-  return `<g class="pet-eyes">${eye(p, x - gap, y, 3.9 * size, 4.7 * size, 1)}${eye(p, x + gap, y, 3.9 * size, 4.7 * size, 1)}</g>`;
-}
-/** One eye, seen from the side: a little narrower, looking ahead (left). */
-function sideEye(p: Paint, x: number, y: number, size = 1) {
-  return `<g class="pet-eyes">${eye(p, x, y, 3.3 * size, 4.7 * size, -1)}</g>`;
-}
-function cheeks(p: Paint, x: number, y: number, gap: number, size = 1) {
-  const { c } = p;
-  return (
-    `<ellipse cx="${x - gap - 5.5 * size}" cy="${y + 6 * size}" rx="${3.6 * size}" ry="${2.2 * size}" fill="${c.cheek}" opacity=".7"/>` +
-    `<ellipse cx="${x + gap + 5.5 * size}" cy="${y + 6 * size}" rx="${3.6 * size}" ry="${2.2 * size}" fill="${c.cheek}" opacity=".7"/>`
-  );
-}
-const cheek = (p: Paint, x: number, y: number, size = 1) =>
-  `<ellipse cx="${x}" cy="${y}" rx="${3.2 * size}" ry="${2.1 * size}" fill="${p.c.cheek}" opacity=".7"/>`;
-/** Little toes on a foot (a line or two of its outline colour). */
-const toes = (p: Paint, x: number, y: number, w: number) =>
-  `<path d="M${x - w * 0.3} ${y - 1.2} v 2.2 M${x + w * 0.3} ${y - 1.2} v 2.2" stroke="${p.line}" stroke-width=".8" stroke-linecap="round" opacity=".45"/>`;
-/** A far limb: the same colour in shade. */
-const far = (c: string) => dark(c, 0.2);
 
 /**
  * A pet's parts, back to front: each its own layer, so the Plaza can move
  * them like a fighter's (pets/pet-rig.ts). Put together they are the pet.
  * Seen from the side, a far arm or foot comes before the body (behind
- * it) and the near one after.
+ * it) and the near one after; a Shellkin's legs all come before its shell
+ * (its rim lies over them), its neck between its far and near legs.
+ * The bodies are drawn in pet-bodies.ts.
  */
 export type PetLayerName =
   | "accBack"
+  | "neck"
   | "quills"
   | "tail"
   | "legBL"
@@ -297,514 +271,6 @@ export type PetLayerName =
   | "top"
   | "accFront";
 type Layers = [PetLayerName, string][];
-
-/** The Sproutling's sprout: two leaves on a stem, its stem at `x`. */
-function sprout(p: Paint, x: number, hat: boolean) {
-  const { c, line } = p;
-  const leaf = (dir: 1 | -1) => {
-    const tip = x + dir * 17;
-    const y0 = hat ? 27 : 31;
-    return (
-      `<path d="M${x} ${y0} C ${x + dir * 4} ${y0 - 10} ${tip - dir * 3} ${y0 - 14} ${tip} ${y0 - 12} C ${tip - dir * 2} ${y0 - 2} ${x + dir * 6} ${y0 + 2} ${x} ${y0} Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.6" stroke-linejoin="round"/>` +
-      `<path d="M${x + dir * 2} ${y0 - 1} Q ${x + dir * 9} ${y0 - 8} ${tip - dir * 2} ${y0 - 11}" fill="none" stroke="${light(c.accent, 0.45)}" stroke-width="1.1" stroke-linecap="round"/>`
-    );
-  };
-  return (
-    `<g class="pet-sprout">` +
-    `<path d="M${x} ${hat ? 30 : 36} L${x} ${hat ? 26 : 30}" stroke="${dark(c.accent, 0.2)}" stroke-width="2.4" stroke-linecap="round"/>` +
-    leaf(-1) +
-    leaf(1) +
-    `</g>`
-  );
-}
-
-function sproutling(p: Paint, hat: boolean, view: PetView): Layers {
-  const { c, line } = p;
-  const arm = (x: number, y: number, r: number, fill = c.body2 ?? c.body) =>
-    `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="6.5" fill="${fill}" stroke="${line}" stroke-width="1.6" transform="rotate(${r} ${x} ${y})"/>` +
-    `<ellipse cx="${x}" cy="${y + 3.6}" rx="2.4" ry="1.6" fill="#fff" opacity=".18" transform="rotate(${r} ${x} ${y})"/>`;
-  const foot = (x: number, y = 85, rx = 5.5, fill = dark(c.body, 0.12)) =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="3.6" fill="${fill}" stroke="${line}" stroke-width="1.5"/>` +
-    toes(p, x, y + 1, rx);
-  // Its round body is the same from every side: three-quarters round, the
-  // outline stays and what is on it moves round (its face to the left).
-  const round = `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>`;
-  if (view === "front3q") {
-    // Its face turned to its left: the near eye full, the far one narrow
-    // by the edge, the smile between them, the near cheek; the near arm on
-    // its body, the far arm and foot in shade behind.
-    const body =
-      round +
-      `<ellipse cx="39.5" cy="69.5" rx="12.5" ry="11.5" fill="${c.belly}" opacity=".9"/>` +
-      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 41 44)"/>` +
-      `<path d="M68.5 49 Q 72.5 60 69.5 73" fill="none" stroke="${dark(c.body, 0.18)}" stroke-width="1.4" opacity=".3" stroke-linecap="round"/>` +
-      cheek(p, 48.5, 62.2, 0.95) +
-      `<ellipse cx="29.4" cy="62.4" rx="1.3" ry="2" fill="${c.cheek}" opacity=".6"/>` +
-      `<path d="M33.2 64.6 Q 36.4 67.6 39.6 64.6" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
-    return [
-      ["armL", arm(27.5, 66, 28, far(c.body2 ?? c.body))],
-      ["footL", foot(40, 84.6, 5.2, far(dark(c.body, 0.12)))],
-      ["body", body],
-      ["footR", foot(53.5, 85.2, 6)],
-      ["armR", arm(70, 67, -20, url(p, "body"))],
-      [
-        "eyes",
-        `<g class="pet-eyes">${eye(p, 43, 56, 3.8, 4.7, -1)}${eye(p, 31.2, 56, 2.1, 4.5, -1)}</g>`,
-      ],
-      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)!],
-    ] as Layers;
-  }
-  if (view === "back3q") {
-    // Its back, its face turned away to the left: the seed's seam round to
-    // the right, the near arm on its body, the far one in shade behind.
-    const body =
-      round +
-      `<ellipse cx="60" cy="67" rx="11" ry="12" fill="${light(c.body, 0.14)}" opacity=".45"/>` +
-      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".3" transform="rotate(-25 41 44)"/>` +
-      `<path d="M50.5 37.5 Q 83 60 51 83" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.4" opacity=".4" stroke-linecap="round"/>` +
-      `<path d="M57 76.5 q 5 2.4 9.5 -0.8" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.2" opacity=".3" stroke-linecap="round"/>` +
-      `<ellipse cx="28.6" cy="63" rx="1.1" ry="1.8" fill="${c.cheek}" opacity=".5"/>`;
-    return [
-      ["armR", arm(72.5, 66, -28, far(c.body2 ?? c.body))],
-      ["footR", foot(55, 84.6, 5.2, far(dark(c.body, 0.12)))],
-      ["body", body],
-      ["footL", foot(41.5, 85.2, 6)],
-      ["armL", arm(31, 67, 18, url(p, "body"))],
-      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)!],
-    ] as Layers;
-  }
-  if (view === "side") {
-    // Its round body from the side, the face on its left: one eye, one
-    // cheek, the smile at its edge; the near arm and foot in front.
-    const body =
-      `<path d="M52 35 C 70 35 74.5 51 73 63.5 C 71.5 77.5 61.5 85 50.5 85 C 39 85 29.5 78.5 27.5 65 C 26 53 33 35 52 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="40.5" cy="69.5" rx="10.5" ry="11" fill="${c.belly}" opacity=".9"/>` +
-      `<ellipse cx="42" cy="44" rx="7.5" ry="4.6" fill="#fff" opacity=".35" transform="rotate(-25 42 44)"/>` +
-      `<path d="M66 50 Q 70 60 67 72" fill="none" stroke="${dark(c.body, 0.18)}" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>` +
-      cheek(p, 33.5, 61.6, 0.95) +
-      `<path d="M29.6 64.4 Q 31.8 66.8 34.6 64.9" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
-    return [
-      ["armR", arm(65, 67, -18, far(c.body2 ?? c.body))],
-      ["footR", foot(56.5, 84.4, 5.6, far(dark(c.body, 0.12)))],
-      ["body", body],
-      ["footL", foot(43, 85.4, 6.4)],
-      ["armL", arm(51, 68.5, 12, url(p, "body"))],
-      ["eyes", sideEye(p, 36.6, 55.4)],
-      ["top", sprout(p, 51.5, hat)],
-    ] as Layers;
-  }
-  if (view === "back") {
-    // From behind: no face, the seed's seam down its back.
-    const body =
-      `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="50" cy="67" rx="14" ry="12" fill="${light(c.body, 0.14)}" opacity=".45"/>` +
-      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".3" transform="rotate(-25 41 44)"/>` +
-      `<path d="M50 38.5 Q 47.6 60 50 83" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.4" opacity=".4" stroke-linecap="round"/>` +
-      `<path d="M44.5 77 q 5.5 3 11 0" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.2" opacity=".3" stroke-linecap="round"/>`;
-    return [
-      ["footL", foot(42)],
-      ["footR", foot(58)],
-      ["armL", arm(25.5, 66, 25)],
-      ["armR", arm(74.5, 66, -25)],
-      ["body", body],
-      ["top", sprout(p, 50, hat)],
-    ] as Layers;
-  }
-  const body =
-    `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="50" cy="69" rx="15" ry="12" fill="${c.belly}" opacity=".9"/>` +
-    `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 41 44)"/>`;
-  const mouth = `<path d="M46.5 64.5 Q 50 67.8 53.5 64.5" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
-  return [
-    ["footL", foot(42)],
-    ["footR", foot(58)],
-    ["armL", arm(25.5, 66, 25)],
-    ["armR", arm(74.5, 66, -25)],
-    ["body", body + cheeks(p, 50, 56, 8.5) + mouth],
-    ["eyes", eyes(p, 50, 56, 8.5)],
-    ["top", sprout(p, 50, hat)],
-  ] as Layers;
-}
-
-/** Spikes round a centre (cx, cy), from angle a0 to a1 (radians). */
-function spikes(
-  p: Paint,
-  cx: number,
-  cy: number,
-  a0: number,
-  a1: number,
-  n: number,
-  r1: number,
-  r2: number,
-  dip = 1.2,
-) {
-  const out: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * i) / (n - 1);
-    const len = r2 - Math.abs(i - (n - 1) / 2) * dip;
-    const pt = (aa: number, r: number) =>
-      `${(cx + Math.cos(aa) * r).toFixed(1)},${(cy + Math.sin(aa) * r).toFixed(1)}`;
-    out.push(
-      `<polygon points="${pt(a - 0.17, r1)} ${pt(a, len)} ${pt(a + 0.17, r1)}"/>`,
-    );
-  }
-  return `<g fill="${url(p, "leaf")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round">${out.join("")}</g>`;
-}
-
-function quillpup(p: Paint, view: PetView): Layers {
-  const { c, line } = p;
-  const paw = (x: number, y: number, r: number, fill = url(p, "body")) =>
-    `<ellipse cx="${x}" cy="${y}" rx="4" ry="6" fill="${fill}" stroke="${line}" stroke-width="1.5" transform="rotate(${r} ${x} ${y})"/>` +
-    `<ellipse cx="${x}" cy="${y + 4}" rx="2.6" ry="1.7" fill="${light(c.belly, 0.2)}" opacity=".85" transform="rotate(${r} ${x} ${y})"/>`;
-  const foot = (x: number, y = 89, rx = 6, fill = light(c.body, 0.1)) =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="3.8" fill="${fill}" stroke="${line}" stroke-width="1.5"/>` +
-    toes(p, x, y + 1, rx);
-  const tailPath = `M63 80 C 74 80 78 72 76 62 L 79 60 L 76 58 L 78 54 L 73 55 C 74 66 70 73 62 75 Z`;
-  if (view === "front3q") {
-    // Its face turned to its left: the snout and near eye left of middle,
-    // the far eye narrow by the edge; its quills fanning back to the right.
-    const head =
-      `<ellipse cx="50" cy="52" rx="21.5" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="42" cy="41" rx="7" ry="4" fill="#fff" opacity=".3" transform="rotate(-20 42 41)"/>` +
-      `<ellipse cx="39" cy="60" rx="8.6" ry="7.4" fill="${c.belly}"/>` +
-      `<ellipse cx="37" cy="56.5" rx="3.1" ry="2.5" fill="#2a1d18"/>` +
-      `<circle cx="37.8" cy="55.8" r=".85" fill="#fff" opacity=".8"/>` +
-      `<path d="M37 59 L37 61.3 M33.8 60.8 Q 37.2 64.2 40.8 60.8" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 50, 55.5, 0.92);
-    const ear = (near: boolean) =>
-      near
-        ? `<path d="M57 35.5 L 68.5 24.5 L 70 42 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-          `<path d="M59.8 36 L 67 29.5 L 67.8 39.5 Z" fill="${c.cheek}" opacity=".75"/>`
-        : `<path d="M41 35 L 34.5 24 L 31 39 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    const body =
-      `<ellipse cx="50.5" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="44" cy="80" rx="8.4" ry="7.8" fill="${c.belly}"/>`;
-    return [
-      [
-        "quills",
-        spikes(
-          p,
-          52.5,
-          52.5,
-          (223 * Math.PI) / 180,
-          (372 * Math.PI) / 180,
-          10,
-          19.5,
-          32,
-          0.9,
-        ),
-      ],
-      [
-        "tail",
-        `<path d="${tailPath}" transform="translate(2 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-      ["armL", paw(35, 78, 22, far(c.body))],
-      ["footL", foot(41.5, 88.6, 5.6, far(light(c.body, 0.1)))],
-      ["body", body],
-      ["footR", foot(56, 89.2, 6.4)],
-      ["armR", paw(52, 78.5, -12)],
-      ["earL", ear(false)],
-      ["earR", ear(true)],
-      ["head", head],
-      [
-        "eyes",
-        `<g class="pet-eyes">${eye(p, 44.5, 49, 3.6, 4.3, -1)}${eye(p, 33, 49, 1.9, 4.1, -1)}</g>`,
-      ],
-    ] as Layers;
-  }
-  if (view === "back3q") {
-    // Its back, its face turned away to the left: the crown of quills and
-    // its tail round to the right, one ear at the left edge.
-    const head =
-      `<ellipse cx="50" cy="52" rx="21.5" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="47" cy="66" rx="9" ry="4" fill="${light(c.body, 0.15)}" opacity=".5"/>` +
-      `<ellipse cx="30.4" cy="58" rx="1.2" ry="2" fill="${c.cheek}" opacity=".55"/>`;
-    const cap =
-      spikes(p, 53, 52, Math.PI * 0.98, Math.PI * 2.1, 12, 16, 30, 0.85) +
-      `<ellipse cx="56" cy="48" rx="16" ry="15" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.6"/>` +
-      `<g stroke="${dark(c.accent, 0.3)}" stroke-width="1.1" stroke-linecap="round" opacity=".55">` +
-      [
-        [48.5, 41, -0.6],
-        [56, 38, 0],
-        [63.5, 41, 0.7],
-        [45, 50, -1],
-        [52, 49, -0.3],
-        [60, 49, 0.4],
-        [66, 50, 1.1],
-        [56, 56, 0],
-      ]
-        .map(
-          ([x, y, a]) =>
-            `<path d="M${x} ${y + 3} l ${(Math.sin(a) * 4).toFixed(1)} ${(-Math.cos(a) * 4).toFixed(1)}"/>`,
-        )
-        .join("") +
-      `</g>` +
-      `<ellipse cx="51" cy="40" rx="5.5" ry="3" fill="#fff" opacity=".22" transform="rotate(-20 51 40)"/>`;
-    const body =
-      `<ellipse cx="50.5" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="45" cy="72" rx="5" ry="3" fill="#fff" opacity=".22"/>`;
-    const tail = `<path d="M45 87 C 41.5 80.5 43.5 73 47.5 68.5 L 46.6 64.6 L 50.4 66.8 L 53.6 64.2 L 53.2 68.6 C 56.8 73 58.6 80.5 55 87 Z" transform="translate(8 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
-    return [
-      ["armR", paw(64.5, 77, -22, far(c.body))],
-      ["footR", foot(55.5, 88.6, 5.6, far(light(c.body, 0.1)))],
-      ["body", body],
-      ["footL", foot(42.5)],
-      ["armL", paw(35.5, 77.5, 20)],
-      [
-        "earR",
-        `<path d="M47 36 L 53 23.5 L 61 34 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`,
-      ],
-      [
-        "earL",
-        `<path d="M41 36 L 29 25 L 29.5 43 Z" fill="${dark(c.body, 0.06)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`,
-      ],
-      ["head", head],
-      ["quills", cap],
-      ["tail", tail],
-    ] as Layers;
-  }
-  if (view === "side") {
-    // In profile: a snout to the left, one eye, both ears up (the far one
-    // in shade), its quills fanning back over head and back.
-    const head =
-      `<path d="M52 33 C 63.5 33 70.5 41.5 70.5 51.5 C 70.5 62.5 62.5 70 51.5 70 C 45 70 40.5 68 36.5 64.8 C 31.5 64 26.5 62 25.6 58 C 24.8 54.4 27.5 51.6 32.2 50.6 C 33.6 40.5 41 33 52 33 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="50" cy="39.5" rx="7" ry="3.8" fill="#fff" opacity=".3" transform="rotate(-12 50 39.5)"/>` +
-      `<ellipse cx="34.8" cy="59.6" rx="8.4" ry="4.6" fill="${c.belly}"/>` +
-      `<ellipse cx="26.8" cy="56.6" rx="2.7" ry="2.2" fill="#2a1d18"/>` +
-      `<circle cx="26.3" cy="55.8" r=".8" fill="#fff" opacity=".8"/>` +
-      `<path d="M27.6 60.4 Q 30.6 63.2 34.6 61.4" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 42.5, 58.6, 0.92);
-    const ear = (near: boolean) =>
-      near
-        ? `<path d="M45 38 L 49 22.5 L 58 36 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-          `<path d="M47.8 35.4 L 49.6 27 L 54.8 35 Z" fill="${c.cheek}" opacity=".75"/>`
-        : `<path d="M55 36 L 63 24 L 66.5 39 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    const body =
-      `<ellipse cx="53" cy="77" rx="16.5" ry="12.8" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="45.5" cy="80" rx="8" ry="7.6" fill="${c.belly}"/>`;
-    return [
-      [
-        "quills",
-        spikes(
-          p,
-          55,
-          53,
-          (-108 * Math.PI) / 180,
-          (38 * Math.PI) / 180,
-          10,
-          18.5,
-          31.5,
-          0.9,
-        ),
-      ],
-      [
-        "tail",
-        `<path d="${tailPath}" transform="translate(4 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-      ["armR", paw(59, 77.5, -10, far(c.body))],
-      ["footR", foot(58, 88.4, 6, far(light(c.body, 0.1)))],
-      ["body", body],
-      ["footL", foot(44.5, 89, 6.8)],
-      ["armL", paw(45, 78.5, 14)],
-      ["earR", ear(false)],
-      ["earL", ear(true)],
-      ["head", head],
-      ["eyes", sideEye(p, 38.6, 48.4, 0.92)],
-    ] as Layers;
-  }
-  if (view === "back") {
-    // From behind: the back of its head under a crown of quills, its tail
-    // curling up its back.
-    const head =
-      `<ellipse cx="50" cy="52" rx="22" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="50" cy="66" rx="10" ry="4" fill="${light(c.body, 0.15)}" opacity=".5"/>`;
-    const cap =
-      spikes(p, 50, 52, Math.PI * 0.93, Math.PI * 2.07, 13, 16, 30, 0.85) +
-      `<ellipse cx="50" cy="48" rx="18.5" ry="15" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.6"/>` +
-      `<g stroke="${dark(c.accent, 0.3)}" stroke-width="1.1" stroke-linecap="round" opacity=".55">` +
-      [
-        [41, 41, -0.7],
-        [50, 38, 0],
-        [59, 41, 0.7],
-        [37, 50, -1.1],
-        [45, 49, -0.4],
-        [55, 49, 0.4],
-        [63, 50, 1.1],
-        [50, 56, 0],
-      ]
-        .map(
-          ([x, y, a]) =>
-            `<path d="M${x} ${y + 3} l ${(Math.sin(a) * 4).toFixed(1)} ${(-Math.cos(a) * 4).toFixed(1)}"/>`,
-        )
-        .join("") +
-      `</g>` +
-      `<ellipse cx="44" cy="40" rx="6" ry="3" fill="#fff" opacity=".22" transform="rotate(-20 44 40)"/>`;
-    const ear = (dir: 1 | -1) =>
-      `<path d="M${50 + dir * 9} 36 L ${50 + dir * 21} 25 L ${50 + dir * 21} 43 Z" fill="${dark(c.body, 0.06)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    const body =
-      `<ellipse cx="50" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="44" cy="72" rx="5" ry="3" fill="#fff" opacity=".22"/>`;
-    const tail = `<path d="M45 87 C 41.5 80.5 43.5 73 47.5 68.5 L 46.6 64.6 L 50.4 66.8 L 53.6 64.2 L 53.2 68.6 C 56.8 73 58.6 80.5 55 87 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
-    return [
-      ["armL", paw(34.5, 77, 25)],
-      ["armR", paw(65.5, 77, -25)],
-      ["footL", foot(42)],
-      ["footR", foot(58)],
-      ["body", body],
-      ["earL", ear(-1)],
-      ["earR", ear(1)],
-      ["head", head],
-      ["quills", cap],
-      ["tail", tail],
-    ] as Layers;
-  }
-  const tail = `<path d="${tailPath}" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  const body =
-    `<ellipse cx="50" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="50" cy="80" rx="9" ry="8" fill="${c.belly}"/>`;
-  const ear = (dir: 1 | -1) =>
-    `<path d="M${50 + dir * 9} 36 L ${50 + dir * 21} 25 L ${50 + dir * 21} 43 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-    `<path d="M${50 + dir * 12} 36 L ${50 + dir * 19} 29 L ${50 + dir * 19} 40 Z" fill="${c.cheek}" opacity=".75"/>`;
-  const head =
-    `<ellipse cx="50" cy="52" rx="22" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="42" cy="41" rx="7" ry="4" fill="#fff" opacity=".3" transform="rotate(-20 42 41)"/>` +
-    `<ellipse cx="50" cy="60" rx="10.5" ry="7.5" fill="${c.belly}"/>` +
-    `<ellipse cx="50" cy="56.5" rx="3.4" ry="2.5" fill="#2a1d18"/>` +
-    `<circle cx="51" cy="55.8" r=".9" fill="#fff" opacity=".8"/>` +
-    `<path d="M50 59 L50 61.5 M46.5 61 Q 50 64.5 53.5 61" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
-    cheeks(p, 50, 49, 9, 0.92);
-  return [
-    ["quills", spikes(p, 50, 52, Math.PI * 1.08, Math.PI * 1.92, 9, 20, 33)],
-    ["tail", tail],
-    ["body", body],
-    ["footL", foot(42)],
-    ["footR", foot(58)],
-    ["armL", paw(39.5, 78.5, 18)],
-    ["armR", paw(60.5, 78.5, -18)],
-    ["earL", ear(-1)],
-    ["earR", ear(1)],
-    ["head", head],
-    ["eyes", eyes(p, 50, 49, 9, 0.92)],
-  ] as Layers;
-}
-
-/** A shell plate: a soft hexagon. */
-function plate(p: Paint, x: number, y: number, r: number) {
-  const pts = Array.from({ length: 6 }, (_, i) => {
-    const a = (Math.PI / 3) * i + Math.PI / 6;
-    return `${(x + Math.cos(a) * r).toFixed(1)},${(y + Math.sin(a) * r * 0.82).toFixed(1)}`;
-  }).join(" ");
-  return `<polygon points="${pts}" fill="${light(p.c.accent, 0.22)}" stroke="${dark(p.c.accent, 0.35)}" stroke-width="1.2" opacity=".95"/>`;
-}
-
-function shellkin(p: Paint, view: PetView): Layers {
-  const { c, line } = p;
-  const leg = (x: number, y: number, rx: number, ry: number, fill = c.body) =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${line}" stroke-width="1.6"/>` +
-    `<path d="M${x - rx * 0.45} ${y + ry * 0.35} l .4 1.4 M${x} ${y + ry * 0.45} l 0 1.5 M${x + rx * 0.45} ${y + ry * 0.35} l -.4 1.4" stroke="${line}" stroke-width=".8" stroke-linecap="round" opacity=".45"/>`;
-  if (view === "side") {
-    // A long dome on four legs (the far two in shade), the head out in
-    // front on its neck, a little pointed tail behind.
-    const shell =
-      `<path d="M27 80 C 26.5 53 43 42 60 42 C 77 42 91 55 90 80 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<g class="pet-plates">${plate(p, 59, 52.5, 8.5)}${plate(p, 44, 61.5, 7.2)}${plate(p, 74, 60.5, 7.5)}${plate(p, 34, 72, 4.6)}${plate(p, 84.5, 71, 4.8)}${plate(p, 59, 70.5, 5.6)}</g>` +
-      `<ellipse cx="47" cy="48" rx="9" ry="4" fill="#fff" opacity=".28" transform="rotate(-18 47 48)"/>` +
-      `<path d="M26 80 Q 58.5 87 91 80 Q 58.5 83 26 80 Z" fill="${c.belly}" stroke="${line}" stroke-width="1.6"/>`;
-    const head =
-      `<path d="M21 70.5 C 25 69 30 70 33 73 L 33 81 C 29 82.5 24.5 82 21.5 80 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-      `<path d="M23 79.5 C 26 80.8 29.5 80.8 32 79.8" fill="none" stroke="${dark(c.body, 0.2)}" stroke-width="1" opacity=".5"/>` +
-      `<ellipse cx="16" cy="69" rx="11" ry="10.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="13" cy="63" rx="4.5" ry="2.6" fill="#fff" opacity=".3" transform="rotate(-20 13 63)"/>` +
-      `<path d="M6.8 72.4 Q 9.2 74.8 12.4 73.4" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 17, 73.6, 0.8);
-    return [
-      [
-        "tail",
-        `<path d="M88 76.5 C 92 77 95.5 79.2 97 82 C 93.5 82.6 90.5 82.2 88 81 Z" fill="${c.body}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-      ["footR", leg(44, 84.6, 6, 4.4, far(c.body))],
-      ["legBR", leg(86, 84.4, 5.6, 4.4, far(c.body))],
-      ["body", shell],
-      ["head", head],
-      ["eyes", sideEye(p, 12.6, 66.4, 0.82)],
-      ["legBL", leg(78, 87, 7, 5.2)],
-      ["footL", leg(36, 87.2, 6.8, 5)],
-    ] as Layers;
-  }
-  if (view === "front3q" || view === "back3q") {
-    // Three-quarters round: the shell a little longer, its head out at
-    // the front left (from behind, hidden there), the near legs in front.
-    const behind = view === "back3q";
-    const shell =
-      `<path d="M19 77 C 17.5 48 36 39.5 53.5 39.5 C 71 39.5 89 48.5 87.5 77 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<g class="pet-plates">${plate(p, 55, 51, 8.5)}${plate(p, 39, 61, 7.4)}${plate(p, 70, 60.5, 7.5)}${plate(p, 28.5, 72, 4.8)}${plate(p, 80.5, 71.5, 5)}${plate(p, behind ? 58 : 55, 69.5, behind ? 6 : 5)}</g>` +
-      `<ellipse cx="${behind ? 47 : 42}" cy="46" rx="9" ry="4" fill="#fff" opacity=".28" transform="rotate(-18 ${behind ? 47 : 42} 46)"/>` +
-      `<path d="M18 77 Q 53 85.5 88.5 77 Q 53 80.5 18 77 Z" fill="${c.belly}" stroke="${line}" stroke-width="1.6"/>`;
-    if (behind)
-      return [
-        ["footL", leg(51.5, 82.5, 5.8, 4.2, far(c.body))],
-        ["footR", leg(37, 84.5, 6.4, 4.6, far(c.body))],
-        ["legBL", leg(80.5, 84.5, 6.8, 5)],
-        ["body", shell],
-        ["legBR", leg(60, 87.6, 7.8, 5.6)],
-        [
-          "tail",
-          `<path d="M71 79.5 C 72.5 84 76 87.4 78 88.2 C 78.6 86.4 78.4 82.8 77 79 Z" fill="${c.body}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-        ],
-      ] as Layers;
-    const head =
-      `<ellipse cx="31" cy="69.5" rx="12.5" ry="12.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="27" cy="63" rx="4.6" ry="2.7" fill="#fff" opacity=".3" transform="rotate(-20 27 63)"/>` +
-      `<path d="M24.6 74.6 Q 27.6 77.2 30.8 74.6" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 38, 72.6, 0.82);
-    return [
-      ["legBL", leg(58, 81.5, 6.2, 4.4, far(c.body))],
-      ["legBR", leg(80.5, 84.5, 7, 5.2)],
-      ["footL", leg(40, 85.5, 6.4, 4.6)],
-      ["body", shell],
-      ["head", head],
-      [
-        "eyes",
-        `<g class="pet-eyes">${eye(p, 33.6, 67, 3, 3.85, -1)}${eye(p, 24.8, 67, 1.6, 3.6, -1)}</g>`,
-      ],
-      ["footR", leg(52, 88, 7, 5)],
-    ] as Layers;
-  }
-  const shell =
-    `<path d="M16 76 C 14 46 34 38 50 38 C 66 38 86 46 84 76 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
-    `<g class="pet-plates">${plate(p, 50, 50, 8.5)}${plate(p, 34, 60, 7.5)}${plate(p, 66, 60, 7.5)}${plate(p, 26, 71, 5)}${plate(p, 74, 71, 5)}${view === "back" ? plate(p, 50, 68, 6) : ""}</g>` +
-    `<ellipse cx="38" cy="45" rx="9" ry="4" fill="#fff" opacity=".28" transform="rotate(-18 38 45)"/>` +
-    `<path d="M15 76 Q 50 86 85 76 Q 50 80 15 76 Z" fill="${c.belly}" stroke="${line}" stroke-width="1.6"/>`;
-  if (view === "back") {
-    // From behind: the whole shell, its back legs and tail toward us, the
-    // front feet peeking out at its sides; the head hidden in front.
-    return [
-      ["footL", leg(21, 80.5, 6, 4.4, far(c.body))],
-      ["footR", leg(79, 80.5, 6, 4.4, far(c.body))],
-      ["body", shell],
-      ["legBL", leg(33, 85.5, 7.5, 5.5)],
-      ["legBR", leg(67, 85.5, 7.5, 5.5)],
-      [
-        "tail",
-        `<path d="M46.5 80.5 C 47 85 49 88.6 50 89.6 C 51 88.6 53 85 53.5 80.5 Z" fill="${c.body}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-    ] as Layers;
-  }
-  const head =
-    `<ellipse cx="50" cy="69" rx="14" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="45" cy="62" rx="5" ry="3" fill="#fff" opacity=".3" transform="rotate(-20 45 62)"/>` +
-    `<path d="M46.5 74 Q 50 76.8 53.5 74" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
-    cheeks(p, 50, 67, 5.6, 0.82);
-  return [
-    ["legBL", leg(27, 83, 7.5, 5.5)],
-    ["legBR", leg(73, 83, 7.5, 5.5)],
-    ["footL", leg(39, 88, 6.5, 4.5)],
-    ["footR", leg(61, 88, 6.5, 4.5)],
-    ["body", shell],
-    ["head", head],
-    ["eyes", eyes(p, 50, 67, 5.6, 0.82)],
-  ] as Layers;
-}
 
 /* ------------------------------------------------------------ accessories */
 
@@ -1641,7 +1107,7 @@ export function petLayers(
   const id = (name: string) => `pet-${scope}-${name}`;
   const line = dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
   const ink = eyeInk(c);
-  const p: Paint = { id, c, line, skin, ink: ink.pupil };
+  const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
   const shape = SHAPES[skin.species][view];
   const acc = skin.accessory;
   const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
@@ -1668,12 +1134,12 @@ export function petLayers(
       "lotus-crown",
       "flower-crown",
     ].includes(acc);
-  const parts =
+  const parts: Layers =
     skin.species === "sproutling"
-      ? sproutling(p, hatted, view)
+      ? sproutlingBody(p, hatted, view)
       : skin.species === "quillpup"
-        ? quillpup(p, view)
-        : shellkin(p, view);
+        ? quillpupBody(p, view)
+        : shellkinBody(p, view);
   let back = scaled(drawn.back),
     front = scaled(drawn.front);
   if (
@@ -1717,12 +1183,13 @@ export function petLayers(
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
-<linearGradient id="${id("leaf")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(c.accent, 0.25)}"/><stop offset="1" stop-color="${dark(c.accent, 0.12)}"/></linearGradient>
+<linearGradient id="${id("leaf")}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${light(c.accent, 0.35)}"/><stop offset=".55" stop-color="${c.accent}"/><stop offset="1" stop-color="${dark(c.accent, 0.18)}"/></linearGradient>
 <linearGradient id="${id("acc")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(c.trim, 0.3)}"/><stop offset="1" stop-color="${dark(c.trim, 0.15)}"/></linearGradient>
 <linearGradient id="${id("flame")}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c.accent}"/><stop offset=".6" stop-color="${c.body2 ?? c.trim}"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>
 <radialGradient id="${id("glass")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="${light(c.trim, 0.55)}"/><stop offset="1" stop-color="${mix(c.trim, "#2b6fa8", 0.45)}"/></radialGradient>
 <linearGradient id="${id("eye")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ink.pupil}"/><stop offset=".45" stop-color="${ink.pupil}"/><stop offset="1" stop-color="${ink.iris}"/></linearGradient>
 <radialGradient id="${id("pearl")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${mix(c.trim, "#d8cfe8", 0.5)}"/></radialGradient>
+${bodyDefs(c, id)}
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
   return { defs, layers };

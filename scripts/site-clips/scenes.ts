@@ -24,6 +24,12 @@ export type Scene = {
   arena?: string;
   boss?: string;
   fighters: Fighter[];
+  /** The raid boss fights back from the capture's start (the climbers then
+   * only use basics, so nothing covers it). */
+  bossAttack?: "any";
+  /** Frames to capture, and ticks between them (default TICKS, 1). */
+  frames?: number;
+  every?: number;
 };
 
 export const SCENES: Scene[] = [
@@ -86,6 +92,47 @@ export const SCENES: Scene[] = [
   },
 ];
 
+/**
+ * One raid per boss, for the website's raid stage (owner, 4 Dec: "real,
+ * higher-resolution pictures for the raids"), in the Raid Hub's order. Four
+ * climbers round the boss, every ultimate going off. Kept apart from SCENES,
+ * which Instagram's specs walk too.
+ */
+export const RAID_SCENES: Scene[] = [
+  "grumblecrag",
+  "tidewyrm",
+  "gloomshade",
+  "somnara",
+  "prismatail",
+  "emberwing",
+  "storm-twins",
+].map((boss) => ({
+  name: `raid-${boss}`,
+  room: ["raid", { boss }],
+  mode: "raid",
+  boss,
+  fighters: [
+    ["Blaze", "voltkit", 620, 560],
+    ["Frost", "glacelle", 980, 560],
+    ["Moss", "cindrake", 560, 330],
+    ["Hoot", "halcyra", 1040, 330],
+  ],
+}));
+
+/**
+ * The raid bosses fighting back, for picking the raid stage's pictures
+ * (owner, 4 Dec: "pictures where the boss shows clearly, using a big
+ * skill"): the boss attacks on its own rhythm while the climbers use only
+ * basics, followed for 12 seconds.
+ */
+export const BOSS_SKILL_SCENES: Scene[] = RAID_SCENES.map((r) => ({
+  ...r,
+  name: `boss-${r.boss}`,
+  bossAttack: "any",
+  frames: 80,
+  every: 3,
+}));
+
 export async function stage(page: Page, s: Scene) {
   await page.evaluate(async (s) => {
     const w = window as any;
@@ -141,6 +188,19 @@ export async function stage(page: Page, s: Scene) {
       tick: 0,
       keep() {
         a.deadline = a.time + 80;
+        // The boss's turn: it attacks on its own once the capture starts.
+        if (s.bossAttack && !w.__shot.cast && w.__shot.tick >= 1) {
+          w.__shot.cast = true;
+          a.nextAttack = a.time + 0.2;
+        }
+        // Tidelotl dives as the fight warms up: keep it above the water, so
+        // the picture shows the boss (the website's raid stage).
+        if (s.boss === "tidewyrm") {
+          a.raid.submerged = false;
+          a.raid.warnings = a.raid.warnings.filter(
+            (w: any) => w.kind !== "dive",
+          );
+        }
         heroes.forEach((h: any, i: number) => {
           h.hp = Math.max(h.hp, full[i] * 0.6);
         });
@@ -159,6 +219,9 @@ export async function stage(page: Page, s: Scene) {
             : s.mode === "teams"
               ? heroes.find((o: any) => o.team !== p.team)
               : heroes[(hero + 1) % heroes.length];
+        // The boss's turn: the climbers only use basics.
+        if (s.bossAttack)
+          return { aimX: foe.x, aimY: foe.y, basic: tick > 0, skill: -1 };
         // Everyone's ultimate, two ticks apart, then a skill, basics between.
         if (tick === 1 + hero * 2) p.ult = 100;
         const skill =

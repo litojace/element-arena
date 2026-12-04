@@ -14,6 +14,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { siteChampions } from "./champion-data";
+import { skillIconFile } from "./skill-icons";
 import {
   CHAMPION_SKIN_BY_ID,
   COLLECTION_NAMES,
@@ -22,6 +23,18 @@ import {
   RARITY_NAMES,
 } from "../../../packages/shared/src/shop";
 import { CHARACTERS } from "../../../packages/shared/src/index";
+import {
+  PETS,
+  PET_FAIR_NOTE,
+  PET_POWERS,
+  PET_SKINS,
+  PET_SKIN_BY_ID,
+  PET_SPECIES_IDS,
+} from "../../../packages/shared/src/pets";
+import { DENS, DEN_IDS } from "../../../packages/shared/src/lobby-dens";
+import { WEEKEND_CUP } from "../../../packages/shared/src/weekend-cup";
+import { CUP_FRAME } from "../../../packages/shared/src/journey";
+import { GOLDEN_HOUR } from "../../../packages/shared/src/golden-hour";
 import {
   ORB_SHOWER,
   PLAZA,
@@ -43,6 +56,14 @@ writeFileSync(
   path.join(site, "data/champions.json"),
   JSON.stringify(champions, null, 1) + "\n",
 );
+// Each move's icon, the game's own (skill-icons.ts).
+mkdirSync(path.join(site, "img/skills"), { recursive: true });
+for (const c of champions)
+  for (const m of [c.basic, ...c.skills, c.ultimate])
+    writeFileSync(
+      path.join(site, `img/skills/${m.icon}.svg`),
+      skillIconFile(m.name)!,
+    );
 
 console.log(
   `wrote ${champions.length} champions with ${champions.reduce((n, c) => n + c.skins.length, 0)} featured skins`,
@@ -63,7 +84,6 @@ const cards = champions
     <div class="mon-tx">
       <h3>${esc(c.name)}</h3>
       <p class="el">${c.element}</p>
-      <p class="role">${esc(c.role)}</p>
     </div>
   </a>
 </li>`,
@@ -77,20 +97,10 @@ const chips = [
   ),
 ].join("\n");
 const indexPath = path.join(site, "index.html");
-// The champion ticker (index.html, between the ticker markers): every
-// champion, twice over so the strip loops without a seam; the second copy is
-// hidden from screen readers and the keyboard. A tap opens the champion.
-const tickerItem = (c: (typeof champions)[number], copy: boolean) =>
-  `<a class="tick" href="#champion-${c.id}" data-champion="${c.id}" style="--el: var(--el-${c.element.toLowerCase()})"${copy ? ' aria-hidden="true" tabindex="-1"' : ""}><img src="img/creatures/${c.id}.svg" alt="" width="200" height="202" loading="lazy" decoding="async" /><span>${esc(c.name)}</span></a>`;
-const ticker = [
-  ...champions.map((c) => tickerItem(c, false)),
-  ...champions.map((c) => tickerItem(c, true)),
-].join("\n");
 let page = readFileSync(indexPath, "utf8");
 for (const [name, html] of [
   ["roster", cards],
   ["chips", chips],
-  ["ticker", ticker],
 ] as const)
   page = page.replace(
     new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(\\s*<!-- ${name}:end -->)`),
@@ -102,49 +112,55 @@ writeFileSync(indexPath, page);
 // the Raid Hub's order, from the game's roster: every boss can be raided any
 // day; Cragmuff comes first and the other six open after one clear of it
 // (raidUnlocked in apps/client/src/screens/raid-hall-view.ts).
-// How each splash is framed: the side the words sit on (away from the boss),
-// and the picture's alt text.
+// How each boss's fight is framed (img/raids/<id>-fight-*, real fights from
+// scripts/site-clips/scenes.spec.ts, make-scenes.py raids; owner, 4 Dec:
+// "real, higher-resolution pictures for the raids"): the side the words sit
+// on, how far across the picture the boss stands (kept in view where a
+// narrower stage cuts its sides), and what the picture shows.
 const RAID_ART: Record<
   RaidBossId,
   { side: "left" | "right"; face: number; alt: string }
 > = {
   grumblecrag: {
     side: "right",
-    face: 47,
-    alt: "Cragmuff, a woolly ram with amber crystal horns, charging through a ruined arena",
+    face: 50,
+    alt: "Cragmuff slams the ground inside a ring of red as the climbers dodge",
   },
   tidewyrm: {
     side: "left",
-    face: 60,
-    alt: "Tidelotl, a round axolotl with a pearl on its brow, riding a wave over sunken ruins",
+    face: 50,
+    alt: "Tidelotl leaps out of the water with a wave as the climbers scatter",
   },
   gloomshade: {
     side: "right",
-    face: 52,
-    alt: "Inkpurr, a cat-eared sprite of living ink, prowling a lantern-lit yard",
+    face: 50,
+    alt: "Inkpurr splits into three ink copies among the climbers",
   },
   somnara: {
     side: "left",
-    face: 62,
-    alt: "Snoozaku, a sleepy baku in a starry nightcap, on a cloud floor of glowing runes",
+    face: 55,
+    alt: "four climbers round the sleepy baku on the cloud floor",
   },
   prismatail: {
     side: "right",
-    face: 64,
-    alt: "Prismell, a snail with a spiral shell of prism crystal, in a hall of light",
+    face: 60,
+    alt: "light beams cross the hall as four climbers hit the snail",
   },
   emberwing: {
     side: "left",
-    face: 60,
-    alt: "Lumiwick, a smiling sky-lantern spirit floating above three braziers",
+    face: 55,
+    alt: "Lumiwick, the floating lantern, bursts into flame over the braziers",
   },
   "storm-twins": {
     side: "right",
-    face: 58,
-    alt: "The Storm Twins, two thunder-jellies tied by a crackling ribbon, in a storm",
+    face: 55,
+    alt: "The Storm Twins raise a static field around a climber",
   },
 };
 const lineup = RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id]);
+/** How wide the raid stage's picture is drawn: the full width on a phone,
+ * about three fifths of the band beside the words from 600 px. */
+const RAID_SIZES = "(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw";
 const rewardsOf = (id: RaidBossId) =>
   RAID_REWARDS.filter((r) => r.boss === id).length;
 // Filled stars in the boss's colour, empty ones as outlines in grey that
@@ -159,8 +175,8 @@ const raidPanels = lineup
       i,
     ) => `<article class="raid" id="raid-${b.id}" role="tabpanel" aria-labelledby="pick-${b.id}" data-side="${RAID_ART[b.id].side}" style="--el: var(--el-${b.element.toLowerCase()}); --fx: ${RAID_ART[b.id].face}%"${i ? " hidden" : ""}>
   <picture class="raid-art">
-    <source type="image/avif" srcset="img/raids/${b.id}-768.avif 768w, img/raids/${b.id}-1280.avif 1280w" sizes="(min-width: 1200px) 1168px, 100vw" />
-    <img src="img/raids/${b.id}-1280.webp" srcset="img/raids/${b.id}-768.webp 768w, img/raids/${b.id}-1280.webp 1280w" sizes="(min-width: 1200px) 1168px, 100vw" alt="${esc(RAID_ART[b.id].alt)}" width="1280" height="853" loading="lazy" decoding="async" />
+    <source type="image/avif" srcset="img/raids/${b.id}-fight-960.avif 960w, img/raids/${b.id}-fight-1440.avif 1440w" sizes="${RAID_SIZES}" />
+    <img src="img/raids/${b.id}-fight-960.webp" srcset="img/raids/${b.id}-fight-960.webp 960w, img/raids/${b.id}-fight-1440.webp 1440w" sizes="${RAID_SIZES}" alt="${esc(`A raid on ${b.name} in the game: ${RAID_ART[b.id].alt}`)}" width="1440" height="960" loading="lazy" decoding="async" />
   </picture>
   <div class="raid-tx">
     <p class="raid-when">${i === 0 ? `<span class="start-tag">Start here</span>` : ""}${b.element} · ${rewardsOf(b.id)} rewards</p>
@@ -224,34 +240,38 @@ const PLAYS: Record<string, string> = {
 };
 /** The pause and play switch every stage carries (site.js). */
 const MOTION_BUTTON = `<button type="button" class="motion" data-motion-toggle aria-label="Pause motion"><svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg><svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg></button>`;
-const pieces = SHOWCASE.map(([pic, id]) => {
-  const skin = CHAMPION_SKIN_BY_ID[id];
-  const look = LOOK_ITEM_BY_ID[id];
-  const item = skin ?? look;
-  if (!item) throw new Error(`showcase: no Shop item ${id}`);
-  const kind = skin
-    ? `${CHARACTERS[skin.champion].name} skin`
-    : (SLOT_NAMES[look.slot] ?? look.slot);
-  const set =
-    item.collection && item.collection in COLLECTION_NAMES
-      ? COLLECTION_NAMES[item.collection as keyof typeof COLLECTION_NAMES]
-      : null;
-  const note =
-    skin && item.rarity === "mythical"
-      ? // Void Shards (owner, 1 Dec; #813): no coins, no trial any more.
-        `Unlocks with ${MYTHIC_SHARDS.need} of ${CHARACTERS[skin.champion].name}'s Void Shards, won in raids, the Spire and matches, then awakens as you keep winning.`
-      : item.rarity === "legendary" && skin
-        ? "Comes with its own entrance and victory."
-        : "Every fighter can wear it.";
-  const plays = skin ? (PLAYS[item.rarity] ?? "") : "playing on Voltkit";
-  return { pic, id, item, kind, set, note, plays };
-});
-const spotlight = pieces
-  .map(
-    (
-      x,
-      i,
-    ) => `<article class="spot r-${x.item.rarity}" id="spot-${x.pic}" role="tabpanel" aria-labelledby="pick-shop-${x.pic}"${i ? " hidden" : ""}>
+const piecesOf = (list: [string, string][], noteFor?: (id: string) => string) =>
+  list.map(([pic, id]) => {
+    const skin = CHAMPION_SKIN_BY_ID[id];
+    const look = LOOK_ITEM_BY_ID[id];
+    const item = skin ?? look;
+    if (!item) throw new Error(`showcase: no Shop item ${id}`);
+    const kind = skin
+      ? `${CHARACTERS[skin.champion].name} skin`
+      : (SLOT_NAMES[look.slot] ?? look.slot);
+    const set =
+      item.collection && item.collection in COLLECTION_NAMES
+        ? COLLECTION_NAMES[item.collection as keyof typeof COLLECTION_NAMES]
+        : null;
+    const note =
+      skin && item.rarity === "mythical"
+        ? // Void Shards (owner, 1 Dec; #813): no coins, no trial any more.
+          `Unlocks with ${MYTHIC_SHARDS.need} of ${CHARACTERS[skin.champion].name}'s Void Shards, won in raids, the Spire and matches, then awakens as you keep winning.`
+        : item.rarity === "legendary" && skin
+          ? "Comes with its own entrance and victory."
+          : "Every fighter can wear it.";
+    const plays = skin ? (PLAYS[item.rarity] ?? "") : "playing on Voltkit";
+    return { pic, id, item, kind, set, note: noteFor?.(id) ?? note, plays };
+  });
+type Piece = ReturnType<typeof piecesOf>[number];
+const pieces = piecesOf(SHOWCASE);
+const spotsOf = (pieces: Piece[]) =>
+  pieces
+    .map(
+      (
+        x,
+        i,
+      ) => `<article class="spot r-${x.item.rarity}" id="spot-${x.pic}" role="tabpanel" aria-labelledby="pick-shop-${x.pic}"${i ? " hidden" : ""}>
   <div class="stage">
     <span class="stage-rays" aria-hidden="true"></span>
     <video muted loop playsinline preload="none" poster="img/skins/${x.id}.webp" width="720" height="720" aria-label="${esc(x.item.name)} in the game's fitting room${x.plays ? `, ${x.plays}` : ""}"><source src="media/skins/${x.id}.mp4" type="video/mp4" /></video>
@@ -268,23 +288,24 @@ const spotlight = pieces
     <a class="btn btn-play spot-go" href="https://play.tussletails.com/">Try it on in the Shop</a>
   </div>
 </article>`,
-  )
-  .join("\n");
-const picks = pieces
-  .map(
-    (
-      x,
-      i,
-    ) => `<button type="button" class="shop-pick r-${x.item.rarity}" role="tab" id="pick-shop-${x.pic}" aria-controls="spot-${x.pic}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">
-  <img src="img/skins/${x.id}-thumb.webp" alt="" width="192" height="192" loading="lazy" decoding="async" />
-  <span>${esc(x.item.name)}</span>
+    )
+    .join("\n");
+const picksOf = (pieces: (Piece & { label?: string })[]) =>
+  pieces
+    .map(
+      (
+        x,
+        i,
+      ) => `<button type="button" class="shop-pick r-${x.item.rarity}" role="tab" id="pick-shop-${x.pic}" aria-controls="spot-${x.pic}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">
+  <img src="img/skins/${x.id}-thumb.webp" alt="" width="384" height="384" loading="lazy" decoding="async" />
+  <span>${esc(x.label ?? x.item.name)}</span>
 </button>`,
-  )
-  .join("\n");
+    )
+    .join("\n");
 let page3 = readFileSync(indexPath, "utf8");
 for (const [name, markup] of [
-  ["spotlight", spotlight],
-  ["picks", picks],
+  ["spotlight", spotsOf(pieces)],
+  ["picks", picksOf(pieces)],
 ] as const)
   page3 = page3.replace(
     new RegExp(`(<!-- ${name}:start -->)[\\s\\S]*?(\\s*<!-- ${name}:end -->)`),
@@ -316,15 +337,15 @@ const places = PLAZA_PLACES.map((p, i) => {
   const lazy = i ? ' loading="lazy"' : "";
   return `<figure class="plaza-scene" id="place-${p.id}" role="tabpanel" aria-labelledby="pick-place-${p.id}"${i ? " hidden" : ""}>
   <picture>
-    <source type="image/avif" srcset="img/plaza/${p.id}-640.avif 640w, img/plaza/${p.id}-1280.avif 1280w" sizes="(min-width: 900px) 640px, 100vw" />
-    <img src="img/plaza/${p.id}-640.webp" srcset="img/plaza/${p.id}-640.webp 640w, img/plaza/${p.id}-1280.webp 1280w" sizes="(min-width: 900px) 640px, 100vw" alt="${esc(placeAlt[p.id] ?? p.blurb)}" width="1280" height="853"${lazy} decoding="async" />
+    <source type="image/avif" srcset="img/plaza/${p.id}-640.avif 640w, img/plaza/${p.id}-1280.avif 1280w, img/plaza/${p.id}-1600.avif 1600w" sizes="(min-width: 900px) 760px, 100vw" />
+    <img src="img/plaza/${p.id}-640.webp" srcset="img/plaza/${p.id}-640.webp 640w, img/plaza/${p.id}-1280.webp 1280w, img/plaza/${p.id}-1600.webp 1600w" sizes="(min-width: 900px) 760px, 100vw" alt="${esc(placeAlt[p.id] ?? p.blurb)}" width="1280" height="853"${lazy} decoding="async" />
   </picture>
   <figcaption><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></figcaption>
 </figure>`;
 }).join("\n");
 const placePicks = PLAZA_PLACES.map(
   (p, i) =>
-    `<button type="button" class="plaza-pick" role="tab" id="pick-place-${p.id}" aria-controls="place-${p.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/plaza/${p.id}-thumb.webp" alt="" width="240" height="160" loading="lazy" decoding="async" /><span>${esc(p.pin ?? p.name)}</span></button>`,
+    `<button type="button" class="plaza-pick" role="tab" id="pick-place-${p.id}" aria-controls="place-${p.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/plaza/${p.id}-thumb.webp" alt="" width="480" height="320" loading="lazy" decoding="async" /><span>${esc(p.pin ?? p.name)}</span></button>`,
 ).join("\n");
 const plazaFacts = `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li>
 <li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li>
@@ -340,3 +361,205 @@ for (const [name, markup] of [
     `$1\n${markup}$2`,
   );
 writeFileSync(indexPath, page4);
+
+// ---------- Round 7 (owner, 4 Dec: fewer screens, promote what's new) ----------
+// The tab rows, the "New" strip, the Weekend Cup's panel and the Shop's
+// heritage sets, pets and dens, all from the game's own data. A tab's
+// panel is the element with the id it names; site.js opens the tab a link
+// to that id points at.
+const NEW_TAG = `<span class="tab-new">New</span>`;
+const tabs = (
+  prefix: string,
+  list: [id: string, label: string, isNew?: boolean][],
+) =>
+  list
+    .map(
+      ([id, label, isNew], i) =>
+        `<button type="button" class="tab" role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}" data-tabs="${prefix}"><span>${esc(label)}</span>${isNew ? NEW_TAG : ""}</button>`,
+    )
+    .join("\n");
+const wayTabs = tabs("ways", [
+  ["duels", "Duels"],
+  ["teams", "2v2"],
+  ["ffa", "Free-for-all"],
+  ["cup", "Weekend Cup", true],
+  ["raids", "Raids"],
+  ["spire", "Spire"],
+  ["plaza", "Plaza"],
+]);
+const shopTabs = tabs("shop", [
+  ["skins", "Skins"],
+  ["heritage", "Heritage sets", true],
+  ["pets", "Pets", true],
+  ["dens", "Dens", true],
+]);
+
+// Golden Hour's days and hours, Pacific (never a weekday's full name: the
+// page names no day, site.test.ts).
+const SHORT_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const hour12 = (h: number) => `${h % 12 || 12}${h < 12 ? " AM" : " PM"}`;
+const goldenDays = GOLDEN_HOUR.days.map((d) => SHORT_DAYS[d]);
+const goldenWhen = `${goldenDays.slice(0, -1).join(", ")} and ${goldenDays.at(-1)}, ${hour12(GOLDEN_HOUR.start).replace(" PM", "")} to ${hour12(GOLDEN_HOUR.end)} Pacific`;
+// The Weekend Cup (#859): its rules from WEEKEND_CUP. Never what it pays in
+// coins or shards (owner, 27 Nov); the title is a thing, not an amount.
+const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="tab-cup" hidden>
+  <div class="cup-board">
+    <p class="cup-k" aria-hidden="true">Weekend Cup</p>
+    <figure class="cup-frame">
+      <span class="cup-face"><img src="img/creatures/halcyra.svg" alt="" width="200" height="202" loading="lazy" decoding="async" /></span>
+      <img class="cup-ring" src="img/cup/ring.svg" alt="" width="140" height="140" loading="lazy" decoding="async" />
+      <img class="cup-trophy" src="img/cup/trophy.svg" alt="" width="40" height="36" loading="lazy" decoding="async" />
+      <figcaption class="vh">${esc(CUP_FRAME.name)}: ${esc(CUP_FRAME.description)}</figcaption>
+    </figure>
+    <ol class="cup-rows" aria-hidden="true">
+      <li><b>1</b><span>${esc(WEEKEND_CUP.title)}</span><i></i></li>
+      <li><b>2</b><span></span><i></i></li>
+      <li><b>3</b><span></span><i></i></li>
+    </ol>
+  </div>
+  <div class="way-tx">
+    <p class="count">Golden Hour</p>
+    <h3>Weekend Cup</h3>
+    <p>Every match against real players in Golden Hour (${esc(goldenWhen)}) counts for the weekend table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} to get on the board, the top ${WEEKEND_CUP.shown} show in Ranks, and #1 takes the title ${esc(WEEKEND_CUP.title)} plus the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top. Only the Cup gives it, so it's lowkey iconic.</p>
+  </div>
+</div>`;
+
+// The heritage sets: one Legendary skin for every champion in each, and one
+// figure of each set on the website's stage (skins.spec.ts HERITAGE).
+export const HERITAGE: [set: string, item: string, culture: string][] = [
+  ["hon-viet", "halcyra-hon-viet", "Vietnamese"],
+  ["wa-no-kokoro", "auralynx-wa-no-kokoro", "Japanese"],
+  ["arirang", "mystowl-arirang", "Korean"],
+  ["hua-yun", "cindrake-hua-yun", "Chinese"],
+  ["alma-mexicana", "coilemur-alma-mexicana", "Mexican"],
+];
+const setSize = (set: string) =>
+  Object.values(CHAMPION_SKIN_BY_ID).filter((k) => k.collection === set).length;
+const heritagePieces = piecesOf(
+  HERITAGE.map(([set, id]) => [set, id]),
+  (id) => {
+    const [set, , culture] = HERITAGE.find((h) => h[1] === id)!;
+    return `${culture} heritage, made with love: ${setSize(set)} figures, 1 for every champion, each with its own story.`;
+  },
+).map((p) => ({ ...p, label: p.set ?? p.item.name }));
+const heritage = `<div class="shop-panel" id="heritage" role="tabpanel" aria-labelledby="tab-heritage" hidden>
+  <div class="shop-show">
+    <div class="spot-wrap">
+${spotsOf(heritagePieces)}
+    </div>
+    <div class="shop-picks shop-picks-5" role="tablist" aria-label="Heritage sets">
+${picksOf(heritagePieces)}
+    </div>
+  </div>
+</div>`;
+
+// Pets (#843 to #852): three species, each with a power and its own skins.
+// Pictures: scripts/site-clips/extras.spec.ts (PET_SHOWCASE), make-scenes.py.
+const PET_SHOWCASE: Record<string, string> = {
+  sproutling: "pet-sproutling-worldseed",
+  quillpup: "pet-quillpup-cometking",
+  shellkin: "pet-shellkin-leviathan",
+};
+const petLooks = PET_SKINS.length + PET_SPECIES_IDS.length;
+const petPanels = PET_SPECIES_IDS.map((sp, i) => {
+  const skin = PET_SKIN_BY_ID[PET_SHOWCASE[sp]];
+  const power = PET_POWERS[PETS[sp].power];
+  return `<figure class="plaza-scene pet-scene" id="pet-${sp}" role="tabpanel" aria-labelledby="pick-pet-${sp}"${i ? " hidden" : ""}>
+  <picture>
+    <source type="image/avif" srcset="img/pets/${sp}-640.avif 640w, img/pets/${sp}-1280.avif 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" />
+    <img src="img/pets/${sp}-640.webp" srcset="img/pets/${sp}-640.webp 640w, img/pets/${sp}-1280.webp 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" alt="${esc(`${PETS[sp].name} in ${skin.name}, on the Shop's Pets stage`)}" width="1280" height="853" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption><b>${esc(PETS[sp].name)}</b><span>${esc(PETS[sp].blurb)} Power: ${esc(power.name)}.</span></figcaption>
+</figure>`;
+}).join("\n");
+const petPicks = PET_SPECIES_IDS.map(
+  (sp, i) =>
+    `<button type="button" class="plaza-pick" role="tab" id="pick-pet-${sp}" aria-controls="pet-${sp}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/pets/${sp}-thumb.webp" alt="" width="480" height="320" loading="lazy" decoding="async" /><span>${esc(PETS[sp].name)}</span></button>`,
+).join("\n");
+const pets = `<div class="shop-panel" id="pets" role="tabpanel" aria-labelledby="tab-pets" hidden>
+  <div class="extra">
+    <div class="extra-tx">
+      <h3>A pet at your side</h3>
+      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
+      <p class="extra-note">${esc(PET_FAIR_NOTE)}</p>
+    </div>
+    <div class="plaza-show pet-show">
+      <div class="plaza-stage">
+${petPanels}
+      </div>
+      <div class="plaza-picks plaza-picks-3" role="tablist" aria-label="Pets">
+${petPicks}
+      </div>
+    </div>
+  </div>
+</div>`;
+
+// Dens (#868): the room behind your party on the Lobby's stage.
+const denCount = (kind: string) =>
+  DEN_IDS.filter((d) => DENS[d].unlock.kind === kind).length;
+const denPanels = DEN_IDS.map(
+  (
+    d,
+    i,
+  ) => `<figure class="plaza-scene den-scene" id="den-${d}" role="tabpanel" aria-labelledby="pick-den-${d}"${i ? " hidden" : ""}>
+  <picture>
+    <source type="image/avif" srcset="img/dens/${d}-640.avif 640w, img/dens/${d}-1280.avif 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" />
+    <img src="img/dens/${d}-640.webp" srcset="img/dens/${d}-640.webp 640w, img/dens/${d}-1280.webp 1280w" sizes="(min-width: 1180px) 680px, (min-width: 900px) 58vw, (min-width: 760px) 54vw, 100vw" alt="${esc(`The Lobby in the ${DENS[d].name} den`)}" width="1280" height="853" loading="lazy" decoding="async" />
+  </picture>
+  <figcaption><b>${esc(DENS[d].name)}</b><span>${DENS[d].unlock.kind === "free" ? "Free" : DENS[d].unlock.kind === "level" ? `Opens at level ${(DENS[d].unlock as { level: number }).level}` : "In the Shop"}</span></figcaption>
+</figure>`,
+).join("\n");
+const denPicks = DEN_IDS.map(
+  (d, i) =>
+    `<button type="button" class="plaza-pick" role="tab" id="pick-den-${d}" aria-controls="den-${d}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/dens/${d}-thumb.webp" alt="" width="480" height="320" loading="lazy" decoding="async" /><span>${esc(DENS[d].name)}</span></button>`,
+).join("\n");
+const dens = `<div class="shop-panel" id="dens" role="tabpanel" aria-labelledby="tab-dens" hidden>
+  <div class="extra">
+    <div class="extra-tx">
+      <h3>A den of your own</h3>
+      <p>Pick the room your Lobby chills in. ${DEN_IDS.length} dens: ${denCount("free")} free, ${denCount("level")} that unlock as you level up and ${denCount("coins")} more in the Shop. Your party hangs in the leader's den.</p>
+    </div>
+    <div class="plaza-show den-show">
+      <div class="plaza-stage">
+${denPanels}
+      </div>
+      <div class="plaza-picks" role="tablist" aria-label="Dens">
+${denPicks}
+      </div>
+    </div>
+  </div>
+</div>`;
+
+// The "New" strip under the hero's buttons: what changed lately, each a
+// link to where the page shows it. Only what is merged on main.
+const newItems = [
+  ["#pets", "Pets"],
+  ["#dens", "Dens"],
+  ["#heritage", "Heritage sets"],
+  ["#cup", "Weekend Cup"],
+  ["#play", "Ultimates"],
+  [null, "6 languages"],
+] as const;
+const newList = newItems
+  .map(([href, label]) =>
+    href
+      ? `<li><a href="${href}">${esc(label)}</a></li>`
+      : `<li><span>${esc(label)}</span></li>`,
+  )
+  .join("\n");
+
+let page5 = readFileSync(indexPath, "utf8");
+for (const [name, markup] of [
+  ["way-tabs", wayTabs],
+  ["shop-tabs", shopTabs],
+  ["cup", cup],
+  ["extras", [heritage, pets, dens].join("\n")],
+  ["new", newList],
+] as const) {
+  const re = new RegExp(
+    `(<!-- ${name}:start -->)[\\s\\S]*?(\\s*<!-- ${name}:end -->)`,
+  );
+  if (!re.test(page5)) throw new Error(`index.html: no ${name} markers`);
+  page5 = page5.replace(re, `$1\n${markup}$2`);
+}
+writeFileSync(indexPath, page5);

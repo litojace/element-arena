@@ -1188,8 +1188,18 @@ export class AccountUI {
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     this.syncAvatar();
     if (this.account) {
-      element("account-profile").onclick = () => void this.showProfile();
-      element("account-coins").onclick = () => void this.showShop();
+      // A second tap on the card or the coins closes the screen it opened,
+      // as the rail's icons and the den icon close theirs. The coins close
+      // only the Shop: on the Wardrobe they switch to the Shop.
+      element("account-profile").onclick = () => {
+        if (this.profileScreen?.isOpen) this.profileScreen.close();
+        else void this.showProfile();
+      };
+      element("account-coins").onclick = () => {
+        if (this.fittingRoom?.isOpen && this.fittingRoom.view.mode === "shop")
+          this.fittingRoom.close();
+        else void this.showShop();
+      };
       element("account-logout").onclick = () => void this.logOut();
       if (this.account.isAdmin)
         element("account-admin").onclick = () => void this.showAdmin();
@@ -2662,6 +2672,9 @@ export class AccountUI {
             avatar: this.avatar,
             // A tier reached once stays ticked on the road.
             titles: (this.account?.ownedTitles ?? []).map((t) => t.name),
+            // The Cup frame's preview: your fighter, and whether it is yours.
+            champion: this.hooks.selectedCharacter?.() ?? "voltkit",
+            owned: this.economy?.owned ?? [],
           },
         }),
         // The Friends board is asked for again each time it is picked (it
@@ -2896,7 +2909,14 @@ export function cupPrizeNews(
   } catch {
     return null;
   }
-  return t(last.shards ? "welcome.cup.prizeShards" : "welcome.cup.prize", {
+  // 1st: the title and the Cup frame too (docs/weekend-cup.md).
+  const news =
+    last.place === 1
+      ? "welcome.cup.prizeChampion"
+      : last.shards
+        ? "welcome.cup.prizeShards"
+        : "welcome.cup.prize";
+  return t(news, {
     place: last.place,
     coins: last.coins,
     shards: last.shards,

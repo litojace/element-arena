@@ -272,7 +272,9 @@ for (const size of SIZES) {
       await expect(sheet.locator(".ui-title")).toHaveText(
         "Unlocked: Boss Raids",
       );
-      await expect(sheet.locator(".unlock-sub")).toContainText("Fight a boss");
+      await expect(sheet.locator(".unlock-sub")).toContainText(
+        "Take on a boss",
+      );
       await expect(sheet.locator(".ui-ledger")).toContainText(
         "Daily Missions · Lv 3",
       );

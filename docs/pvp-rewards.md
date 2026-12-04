@@ -13,6 +13,11 @@
 > | Thua FFA nhưng thắng ít nhất 1 ván |  14 |  75 | 6 xu, 50  |
 > | Số trận có xu mỗi ngày             |  15 |   — | 10        |
 >
+> **Cập nhật 4/12/2026:** XP trận với người thành thắng 130, thua 80, thua FFA
+> có ván 100 (bảng dưới là số cũ; migration `20261206120000`, cùng lúc XP raid
+> theo số sao của boss: [rewards-audit.md](rewards-audit.md) mục 6.2). Xu
+> không đổi.
+>
 > Bot giữ nguyên: 25 XP, không xu (Quick Match gặp bot thay người: thắng 5 xu,
 > dùng chung trần). Tổng xu vào của cả game tăng khoảng **3–5 %**; kinh tế vẫn xa
 > lạm phát (0 lần mua từ 21/11, ví trung vị 302 xu).

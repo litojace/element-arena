@@ -25,7 +25,7 @@ export const shop = {
   "shop.preview.kind.colors": "Colors",
   "shop.preview.kind.title": "Title",
   "shop.preview.kind.item": "Item",
-  "shop.preview.newLook": "A new look for {champion}",
+  "shop.preview.newLook": "A fresh look for {champion}",
   "shop.preview.you": "You",
   "shop.preview.underName": "As it shows under your name",
   "shop.preview.close": "Close",
@@ -76,35 +76,35 @@ export const shop = {
   "shop.collection.astral-court.skinText":
     "Midnight velvet, constellation embroidery and crystal diadems",
   "shop.collection.abyssal-expedition.skinText":
-    "Pressure suits, glass visors and individual deep-sea equipment",
+    "Pressure suits, glass visors and deep-sea gear all their own",
   "shop.collection.nova-vanguard.skinText":
-    "Original hero suit and equipment, a signature effect, and its own hero landing and victory",
+    "An original hero suit and gear, a signature effect, plus its own hero landing and victory",
   "shop.collection.sky-pirates.skinText":
     "A sky-pirate captain's tricorne and coat, a signature effect, an anchor-drop landing and a treasure victory",
   "shop.collection.hon-viet.skinText":
-    "A figure of Vietnamese heritage in full costume with props of its story, glowing embroidery, a drum landing and a lantern victory",
+    "A beloved figure of Vietnamese heritage in full costume with props from its story, glowing embroidery, a drum landing and a lantern victory",
   "shop.collection.hero-squad.skinText":
-    "An original hero suit with its own powers on show, a glowing chest emblem and lit gear",
+    "An original hero suit with its powers on full display, a glowing chest emblem and lit-up gear",
   "shop.collection.neon-campus.skinText":
-    "A school club of its own, with its kit and something on it that lights up",
+    "Its own school club and kit, with something that lights up",
   "shop.collection.stars-stripes.skinText":
-    "An American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
+    "An iconic American figure in full costume with glowing pieces, a Walk-of-Fame landing and a fireworks victory",
   "shop.collection.starlight-idol.skinText":
-    "A stage act of its own in sequins and rhinestones, with stage lights that glow on the costume and a star trail",
+    "Its own stage act in sequins and rhinestones, stage lights glowing on the costume and a star trail",
   "shop.collection.rainy-day.skinText":
-    "A raincoat and its own way of keeping dry; dashing leaves a trail of raindrops",
+    "A raincoat and its own trick for staying dry; dashing leaves a trail of raindrops",
   "shop.collection.grand-prix.skinText":
-    "A racing suit in its team's colours, a number board that lights up, its own headwear and a trail of tyre smoke",
+    "A racing suit in its team's colors, a number board that lights up, its own headwear and a trail of tire smoke",
   "shop.collection.sun-dynasty.skinText":
     "A figure of the desert court in gold and lapis with glowing pieces, a sun-mosaic landing and a winged-sunrise victory",
   "shop.collection.wa-no-kokoro.skinText":
-    "A figure of Japanese heritage in full costume with props of its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
+    "A beloved figure of Japanese heritage in full costume with props from its story, glowing lanterns and embroidery, a lantern-ring landing and a hanabi victory",
   "shop.collection.arirang.skinText":
-    "A figure of Korean heritage in hanbok with props of its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
+    "A beloved figure of Korean heritage in hanbok with props from its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
   "shop.collection.hua-yun.skinText":
-    "A figure of Chinese heritage in full costume with props of its story, a glowing Chinese knot or lantern, a paper-cut landing and a silk-dragon victory",
+    "A beloved figure of Chinese heritage in full costume with props from its story, a glowing Chinese knot or lantern, a paper-cut landing and a silk-dragon victory",
   "shop.collection.alma-mexicana.skinText":
-    "A figure of Mexican heritage in full costume with props of its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
+    "A beloved figure of Mexican heritage in full costume with props from its story, glowing embroidery and papel picado, a marigold landing and a papel-picado victory",
 
   // Champion skins (shop.ts CHAMPION_SKINS) by id: the name, and its own line where the collection has none.
   "shop.skin.voltkit-wayfarer": "Amber Pathfinder",
@@ -306,41 +306,41 @@ export const shop = {
   "shop.skin.pangrove-starlight-idol": "Island Serenader",
   "shop.skin.mossloth-starlight-idol": "Lo-fi Lullaby",
   "shop.skin.voltkit-birthstone": "Amethyst",
-  "shop.skin.voltkit-birthstone.text": "The colours of an amethyst",
+  "shop.skin.voltkit-birthstone.text": "The colors of an amethyst",
   "shop.skin.cindrake-birthstone": "Sapphire",
-  "shop.skin.cindrake-birthstone.text": "The colours of a sapphire",
+  "shop.skin.cindrake-birthstone.text": "The colors of a sapphire",
   "shop.skin.tidefin-birthstone": "Citrine",
-  "shop.skin.tidefin-birthstone.text": "The colours of a citrine",
+  "shop.skin.tidefin-birthstone.text": "The colors of a citrine",
   "shop.skin.auralynx-birthstone": "Emerald",
-  "shop.skin.auralynx-birthstone.text": "The colours of an emerald",
+  "shop.skin.auralynx-birthstone.text": "The colors of an emerald",
   "shop.skin.lumoth-birthstone": "Ruby",
-  "shop.skin.lumoth-birthstone.text": "The colours of a ruby",
+  "shop.skin.lumoth-birthstone.text": "The colors of a ruby",
   "shop.skin.mystowl-birthstone": "Topaz",
-  "shop.skin.mystowl-birthstone.text": "The colours of a topaz",
+  "shop.skin.mystowl-birthstone.text": "The colors of a topaz",
   "shop.skin.terradon-birthstone": "Turquoise",
-  "shop.skin.terradon-birthstone.text": "The colours of a turquoise",
+  "shop.skin.terradon-birthstone.text": "The colors of a turquoise",
   "shop.skin.duskveil-birthstone": "Garnet",
-  "shop.skin.duskveil-birthstone.text": "The colours of a garnet",
+  "shop.skin.duskveil-birthstone.text": "The colors of a garnet",
   "shop.skin.coilemur-birthstone": "Peridot",
-  "shop.skin.coilemur-birthstone.text": "The colours of a peridot",
+  "shop.skin.coilemur-birthstone.text": "The colors of a peridot",
   "shop.skin.pyranda-birthstone": "Aquamarine",
-  "shop.skin.pyranda-birthstone.text": "The colours of an aquamarine",
+  "shop.skin.pyranda-birthstone.text": "The colors of an aquamarine",
   "shop.skin.glacelle-birthstone": "Opal",
-  "shop.skin.glacelle-birthstone.text": "The colours of an opal",
+  "shop.skin.glacelle-birthstone.text": "The colors of an opal",
   "shop.skin.halcyra-birthstone": "Tourmaline",
-  "shop.skin.halcyra-birthstone.text": "The colours of a tourmaline",
+  "shop.skin.halcyra-birthstone.text": "The colors of a tourmaline",
   "shop.skin.sunbara-birthstone": "Lapis",
-  "shop.skin.sunbara-birthstone.text": "The colours of a lapis",
+  "shop.skin.sunbara-birthstone.text": "The colors of a lapis",
   "shop.skin.astrabun-birthstone": "Moonstone",
-  "shop.skin.astrabun-birthstone.text": "The colours of a moonstone",
+  "shop.skin.astrabun-birthstone.text": "The colors of a moonstone",
   "shop.skin.wombolder-birthstone": "Malachite",
-  "shop.skin.wombolder-birthstone.text": "The colours of a malachite",
+  "shop.skin.wombolder-birthstone.text": "The colors of a malachite",
   "shop.skin.shadopus-birthstone": "Onyx",
-  "shop.skin.shadopus-birthstone.text": "The colours of an onyx",
+  "shop.skin.shadopus-birthstone.text": "The colors of an onyx",
   "shop.skin.pangrove-birthstone": "Tanzanite",
-  "shop.skin.pangrove-birthstone.text": "The colours of a tanzanite",
+  "shop.skin.pangrove-birthstone.text": "The colors of a tanzanite",
   "shop.skin.mossloth-birthstone": "Carnelian",
-  "shop.skin.mossloth-birthstone.text": "The colours of a carnelian",
+  "shop.skin.mossloth-birthstone.text": "The colors of a carnelian",
   "shop.skin.voltkit-rainy-day": "Puddle Jumper",
   "shop.skin.cindrake-rainy-day": "Dry Ember",
   "shop.skin.tidefin-rainy-day": "Rain Dancer",
@@ -527,7 +527,7 @@ export const shop = {
     "Teal hull plating, a crest fin headset and magenta thrusters",
   "shop.skin.tidefin-moontide": "Abyssal Reaver",
   "shop.skin.tidefin-moontide.text":
-    "Deep-sea armour with a steel dorsal fin and tide-green runes",
+    "Deep-sea armor with a steel dorsal fin and tide-green runes",
   "shop.skin.auralynx-snowshoe": "Snowshoe",
   "shop.skin.auralynx-snowshoe.text": "White fur, ice-blue fists",
   "shop.skin.auralynx-desert": "Desert",
@@ -544,7 +544,7 @@ export const shop = {
     "Fists and robe of stained-glass panels; glass-shard hits",
   "shop.skin.auralynx-prism-mech": "Prism Mech",
   "shop.skin.auralynx-prism-mech.text":
-    "Periwinkle armour, a V-fin headset and a cyan prism core",
+    "Periwinkle armor, a V-fin headset and a cyan prism core",
   "shop.skin.auralynx-celestial-sage": "Spectral Warden",
   "shop.skin.auralynx-celestial-sage.text":
     "Night-blue plate and a crown of spectral blades over its gem",
@@ -567,7 +567,7 @@ export const shop = {
     "Mint plating, twin antennae with yellow lights and a jetpack",
   "shop.skin.lumoth-starweaver": "Fallen Lightbringer",
   "shop.skin.lumoth-starweaver.text":
-    "Tarnished armour, a crown of blades between its antennae and a gold rune glow",
+    "Tarnished armor, a crown of blades between its antennae and a gold rune glow",
   "shop.skin.mystowl-snowy": "Snowy",
   "shop.skin.mystowl-snowy.text": "White feathers, gold eyes",
   "shop.skin.mystowl-barn": "Barn",
@@ -593,7 +593,7 @@ export const shop = {
   "shop.skin.terradon-sandstone": "Sandstone",
   "shop.skin.terradon-sandstone.text": "Red-orange layered stone",
   "shop.skin.terradon-granite": "Granite",
-  "shop.skin.terradon-granite.text": "Speckled grey",
+  "shop.skin.terradon-granite.text": "Speckled gray",
   "shop.skin.terradon-bonsai": "Bonsai",
   "shop.skin.terradon-bonsai.text":
     "A tiny bonsai tree on its head; leaves drop as it dashes",
@@ -604,7 +604,7 @@ export const shop = {
     "Cracks of glowing amethyst; crystal pillars and quakes",
   "shop.skin.terradon-tank-mk2": "Tank Mk II",
   "shop.skin.terradon-tank-mk2.text":
-    "Olive armour plate, a radar dish for its sprout and orange lights",
+    "Olive armor plate, a radar dish for its sprout and orange lights",
   "shop.skin.terradon-world-shell": "Obsidian Bulwark",
   "shop.skin.terradon-world-shell.text":
     "Ram horns, obsidian crystals for a sprout and a spiked shell",
@@ -640,7 +640,7 @@ export const shop = {
     "Lucky red with a gold-banded tail; dashing pops confetti",
   "shop.skin.coilemur-frost-fuse": "Frost Fuse",
   "shop.skin.coilemur-frost-fuse.text":
-    "Icy fur and a bobble hat; dashing leaves snowflakes",
+    "Icy fur and a pom-pom hat; dashing leaves snowflakes",
   "shop.skin.coilemur-tesla-coil": "Tesla Coil",
   "shop.skin.coilemur-tesla-coil.text":
     "Gunmetal fur with glowing circuits, teal skills and a crackling pulse",
@@ -664,13 +664,13 @@ export const shop = {
     "A folded paper hat and a striped coat; dashing puffs spice",
   "shop.skin.pyranda-fireside-knit": "Fireside Knit",
   "shop.skin.pyranda-fireside-knit.text":
-    "A cable-knit sweater, cocoa-gold skills and a flickering ember",
+    "A cozy cable-knit, cocoa-gold skills and a flickering ember",
   "shop.skin.pyranda-afterburner": "Afterburner",
   "shop.skin.pyranda-afterburner.text":
     "Rust-orange plating, a V-fin and cyan afterburners",
   "shop.skin.pyranda-harvest-moon": "Ashen Warlord",
   "shop.skin.pyranda-harvest-moon.text":
-    "Ash-grey markings, ember runes and a crown of black flame",
+    "Ash-gray markings, ember runes and a crown of black flame",
   "shop.skin.glacelle-deep-sea": "Deep Sea",
   "shop.skin.glacelle-deep-sea.text": "Navy body, cyan glow",
   "shop.skin.glacelle-lilac-tide": "Lilac Tide",
@@ -758,7 +758,7 @@ export const shop = {
   "shop.skin.wombolder-sandy": "Sandy",
   "shop.skin.wombolder-sandy.text": "Pale sand fur",
   "shop.skin.wombolder-coal": "Coal",
-  "shop.skin.wombolder-coal.text": "Coal-grey fur, green glow",
+  "shop.skin.wombolder-coal.text": "Coal-gray fur, green glow",
   "shop.skin.wombolder-ochre": "Ochre",
   "shop.skin.wombolder-ochre.text": "Ochre and rust",
   "shop.skin.wombolder-mushroom-hollow": "Mushroom Hollow",
@@ -766,7 +766,7 @@ export const shop = {
     "A spotted toadstool cap; dashing drops leaves",
   "shop.skin.wombolder-snowplough": "Snowplough",
   "shop.skin.wombolder-snowplough.text":
-    "Frosted fur and a bobble hat; dashing kicks up snow",
+    "Frosted fur and a pom-pom hat; dashing kicks up snow",
   "shop.skin.wombolder-gold-rush": "Gold Rush",
   "shop.skin.wombolder-gold-rush.text":
     "A miner's lamp helmet, gold-veined fur and gold skills",
@@ -784,7 +784,7 @@ export const shop = {
   "shop.skin.shadopus-mimic.text": "Sand and brown",
   "shop.skin.shadopus-masquerade": "Masquerade",
   "shop.skin.shadopus-masquerade.text":
-    "A jewelled masquerade mask; dashing throws confetti",
+    "A jeweled masquerade mask; dashing throws confetti",
   "shop.skin.shadopus-tide-pool": "Tide Pool",
   "shop.skin.shadopus-tide-pool.text":
     "Rock-pool speckles and a starfish clip; dashing blows bubbles",
@@ -823,10 +823,10 @@ export const shop = {
   "shop.skin.mossloth-snowy": "Snowy",
   "shop.skin.mossloth-snowy.text": "Snow-white fur, pale moss",
   "shop.skin.mossloth-dusk": "Dusk",
-  "shop.skin.mossloth-dusk.text": "Lilac-grey fur, violet moss",
+  "shop.skin.mossloth-dusk.text": "Lilac-gray fur, violet moss",
   "shop.skin.mossloth-acorn-nap": "Acorn Nap",
   "shop.skin.mossloth-acorn-nap.text":
-    "An acorn cap for napping; dashing drops leaves",
+    "An acorn cap, perfect for naps; dashing drops leaves",
   "shop.skin.mossloth-cozy-knit": "Cozy Knit",
   "shop.skin.mossloth-cozy-knit.text":
     "A knitted scarf over frosty fur; dashing leaves snowflakes",
@@ -835,10 +835,10 @@ export const shop = {
     "A little bonsai on its head, blossom skills and a shimmer",
   "shop.skin.mossloth-treehugger": "Treehugger Mk",
   "shop.skin.mossloth-treehugger.text":
-    "Khaki armour, a headset with ear pods and a mint core",
+    "Khaki armor, a headset with ear pods and a mint core",
   "shop.skin.mossloth-moonbloom": "Blight Sentinel",
   "shop.skin.mossloth-moonbloom.text":
-    "Rotwood armour, ram horns, crystal crest and mint runes",
+    "Rotwood armor, ram horns, crystal crest and mint runes",
 
   // Look pieces (shop.ts LOOK_ITEMS): colours, auras, entrances, frames, finales.
   "shop.look.candy-colours": "Candy colors",
@@ -914,7 +914,7 @@ export const shop = {
   "shop.look.steamworks-colours": "Brass colors",
   "shop.look.steamworks-colours.text": "Polished brass and copper",
   "shop.look.steamworks-aura": "Gear aura",
-  "shop.look.steamworks-aura.text": "Brass gears turn round a clock face",
+  "shop.look.steamworks-aura.text": "Brass gears turn around a clock face",
   "shop.look.steamworks-entrance": "Wind-up entrance",
   "shop.look.steamworks-entrance.text": "Arrive in a puff of steam and cogs",
   "shop.look.steamworks-frame": "Cog frame",
@@ -935,25 +935,25 @@ export const shop = {
   "shop.look.borealis-victory.text":
     "The whole sky ripples with light behind you",
   "shop.look.firefly-aura": "Firefly aura",
-  "shop.look.firefly-aura.text": "Fireflies drift round you, blinking gold",
+  "shop.look.firefly-aura.text": "Fireflies drift around you, blinking gold",
   "shop.look.crystal-aura": "Crystal aura",
   "shop.look.crystal-aura.text":
     "Violet crystals orbit you and catch the light",
   "shop.look.bubble-entrance": "Bubble entrance",
-  "shop.look.bubble-entrance.text": "Float in inside a bubble that pops",
+  "shop.look.bubble-entrance.text": "Float in inside a bubble, then pop out",
   "shop.look.portal-entrance": "Portal entrance",
   "shop.look.portal-entrance.text": "Step out of a swirling portal",
   "shop.look.laurel-frame": "Laurel frame",
   "shop.look.laurel-frame.text": "A wreath of gold laurel leaves",
   "shop.look.crown-frame": "Crown frame",
-  "shop.look.crown-frame.text": "A jewelled ring under a gold crown",
+  "shop.look.crown-frame.text": "A jeweled ring under a gold crown",
   "shop.look.trophy-victory": "Trophy victory",
   "shop.look.trophy-victory.text":
     "A gold trophy rises in a shower of sparkles",
   "shop.look.meteor-victory": "Meteor victory",
   "shop.look.meteor-victory.text": "Meteors streak across the sky behind you",
   "shop.look.music-aura": "Music aura",
-  "shop.look.music-aura.text": "Music notes bob round you to the beat",
+  "shop.look.music-aura.text": "Music notes bop around you to the beat",
   "shop.look.rune-aura": "Rune aura",
   "shop.look.rune-aura.text": "A circle of glowing runes turns beneath you",
   "shop.look.smoke-entrance": "Smoke-bomb entrance",
@@ -1019,8 +1019,7 @@ export const shop = {
   "shop.reward.season-aurora-aura": "Aurora Trails aura",
   "shop.reward.season-aura.text": "Orbiting diamonds and a two-tone halo",
   "shop.reward.season-aurora-colors": "Aurora Trails colors",
-  "shop.reward.season-colors.text":
-    "A complete color palette for every fighter",
+  "shop.reward.season-colors.text": "A full color palette for every fighter",
   "shop.reward.season-aurora-victory": "Aurora Trails finale",
   "shop.reward.season-victory.text": "A constellation of falling stars",
   "shop.reward.season-ember-frame": "Ember Festival frame",
@@ -1037,13 +1036,16 @@ export const shop = {
   "shop.reward.season-astral-victory": "Astral Carnival finale",
   "shop.reward.void-frame": "Void Knight frame",
   "shop.reward.void-frame.text":
-    "Black steel, violet runes and crossed swords: own all sixteen Void Knights",
+    "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
   "shop.reward.cyber-frame": "Cyber Mecha frame",
   "shop.reward.cyber-frame.text":
-    "Chrome plates, neon circuits and a V-fin: own all sixteen Cyber Mechas",
+    "Chrome plates, neon circuits and a V-fin: collect all sixteen Cyber Mechas",
   "shop.reward.arcade-frame": "Arcade frame",
   "shop.reward.arcade-frame.text":
-    "Neon tubes, a synthwave grid and a joystick: own all eight Arcade skins",
+    "Neon tubes, a synthwave grid and a joystick: collect all eight Arcade skins",
+  "shop.reward.weekend-cup-frame": "Weekend Cup frame",
+  "shop.reward.weekend-cup-frame.text":
+    "Gold laurels, a red ribbon and the Cup on top: win a Weekend Cup",
 
   // The weekly arcade's names (arcade.ts).
   "shop.arcade.crown-chase": "Crown Chase",
@@ -1073,14 +1075,14 @@ export const shop = {
   "shop.pet.pet-sproutling-acorn.text": "Never leaves the den without its cap.",
   "shop.pet.pet-sproutling-toadstool": "Toadstool",
   "shop.pet.pet-sproutling-toadstool.text":
-    "A red cap with white spots. Do not eat.",
+    "A red cap with white spots. Not a snack.",
   "shop.pet.pet-sproutling-rose": "Rose Waltz",
   "shop.pet.pet-sproutling-rose.text": "Twirls a petal scarf on every turn.",
   "shop.pet.pet-sproutling-dew": "Morning Dew",
   "shop.pet.pet-sproutling-dew.text": "Wears the first drop of the day.",
   "shop.pet.pet-sproutling-honeybee": "Honeybee",
   "shop.pet.pet-sproutling-honeybee.text":
-    "Buzzes from flower to flower, leaving pollen sparkles.",
+    "Buzzes flower to flower, leaving pollen sparkles.",
   "shop.pet.pet-sproutling-lotus": "Lotus Dream",
   "shop.pet.pet-sproutling-lotus.text": "Floats on a pond that isn't there.",
   "shop.pet.pet-sproutling-fairy": "Fairy Ring",
@@ -1106,7 +1108,7 @@ export const shop = {
   "shop.pet.pet-quillpup-snowball.text":
     "Disappears in winter. Reappears for snacks.",
   "shop.pet.pet-quillpup-ash": "Ash",
-  "shop.pet.pet-quillpup-ash.text": "Quiet, grey and always watching.",
+  "shop.pet.pet-quillpup-ash.text": "Quiet, gray and always watching.",
   "shop.pet.pet-quillpup-blueberry": "Blueberry",
   "shop.pet.pet-quillpup-blueberry.text":
     "Rolled in a berry patch once. Stayed.",
@@ -1125,7 +1127,7 @@ export const shop = {
   "shop.pet.pet-quillpup-knight.text": "Sworn to guard one champion. Yours.",
   "shop.pet.pet-quillpup-party": "Party Pup",
   "shop.pet.pet-quillpup-party.text":
-    "Dressed up for a party nobody invited it to.",
+    "Always dressed for a party, invited or not.",
   "shop.pet.pet-quillpup-dj": "DJ Spike",
   "shop.pet.pet-quillpup-dj.text": "Drops the beat. Also drops snacks.",
   "shop.pet.pet-quillpup-super": "Superpup",
@@ -1152,11 +1154,11 @@ export const shop = {
   "shop.pet.pet-quillpup-voidhowler": "Void Howler",
   "shop.pet.pet-quillpup-voidhowler.text": "Howls at a moon from another sky.",
   "shop.pet.pet-shellkin-sandy": "Sandy",
-  "shop.pet.pet-shellkin-sandy.text": "Spends its days on warm beaches.",
+  "shop.pet.pet-shellkin-sandy.text": "Lives its best life on warm beaches.",
   "shop.pet.pet-shellkin-lagoon": "Lagoon",
-  "shop.pet.pet-shellkin-lagoon.text": "The colour of a still lagoon.",
+  "shop.pet.pet-shellkin-lagoon.text": "The color of a still lagoon.",
   "shop.pet.pet-shellkin-coral": "Coral",
-  "shop.pet.pet-shellkin-coral.text": "Pink, warm and fond of reefs.",
+  "shop.pet.pet-shellkin-coral.text": "Pink, warm and a big reef fan.",
   "shop.pet.pet-shellkin-mossstone": "Moss Stone",
   "shop.pet.pet-shellkin-mossstone.text":
     "Has sat still so long it grew a garden.",
@@ -1190,7 +1192,7 @@ export const shop = {
     "Rose from the deep with a crown of glowing coral.",
   "shop.pet.pet-shellkin-fortress": "Golden Fortress",
   "shop.pet.pet-shellkin-fortress.text":
-    "A shell of solid gold, set with gems.",
+    "A shell of solid gold, set with gems. Iconic.",
   "shop.pet.pet-shellkin-moontide": "Moon Tide",
   "shop.pet.pet-shellkin-moontide.text":
     "Its lantern pulls the tide in and out.",

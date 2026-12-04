@@ -8,6 +8,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { lanternSpot, malletHead } from "./legend-details";
+import { skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
  * Arirang (Legendary): Korean heritage. Every figure wears hanbok of its
@@ -425,17 +426,12 @@ export const HAN: Record<CharacterId, Design> = {
         ),
     );
     // Goggles up on the brow: a strap and an oval mask of glass.
+    // The strap wraps the head, meeting its outline on both sides.
     const x = hx(k),
-      y = k.ht + 16,
-      w = k.side ? 30 : 36;
+      y = k.ht + 16;
     k.put(
       "flame",
-      k.path(
-        `M${x - w} ${y + 2}Q${x} ${y - 6} ${x + w} ${y + 2}L${x + w} ${y + 6}Q${x} ${y - 2} ${x - w} ${y + 6}Z`,
-        suit,
-        k.ink,
-        0.7,
-      ) +
+      wrapBand(k, y - 2, 4, suit, k.ink, 0.7) +
         (k.back
           ? ""
           : `<ellipse cx="${x + (k.side ? k.side * 12 : 0)}" cy="${y - 2}" rx="${k.side ? 9 : 16}" ry="7" fill="#9adcf0" fill-opacity=".85" stroke="${BLACK}" stroke-width="2"/>` +
@@ -831,11 +827,8 @@ export const HAN: Record<CharacterId, Design> = {
     else
       k.put(
         "flame",
-        k.line(
-          `M${hx(k) - 30} ${k.ht + 20}Q${hx(k)} ${k.ht + 26} ${hx(k) + 30} ${k.ht + 20}`,
-          "#5a3a22",
-          1.4,
-        ),
+        // The mask's cord round the back of the head, edge to edge.
+        k.line(wrapBandLine(k, k.ht + 20, 0, 0, 0), "#5a3a22", 1.4),
       );
   },
   // Gunbam, the roasted-chestnut seller of a winter street: a quilted vest
@@ -1507,18 +1500,9 @@ export const HAN: Record<CharacterId, Design> = {
           k.line(`M${jx - 8} ${jy - 6}q3 -2 5 0t5 0t5 0`, "#a87a4a", 0.7),
       );
     }
-    const x = hx(k),
-      y = k.ht + 20,
-      w = k.side ? 34 : 40;
-    k.put(
-      "flame",
-      k.path(
-        `M${x - w} ${y + 2}Q${x} ${y - 7} ${x + w} ${y + 2}L${x + w - 1} ${y + 7}Q${x} ${y - 2} ${x - w + 1} ${y + 7}Z`,
-        "#6a8a5a",
-        k.ink,
-        0.8,
-      ),
-    );
+    // The band round the moss, high on the head: Mossloth's head-top
+    // anchor sits well below its skull, so it measures from the skull.
+    k.put("flame", wrapBand(k, skullTop(k) + 19, 5, "#6a8a5a"));
     void norigae;
   },
 };

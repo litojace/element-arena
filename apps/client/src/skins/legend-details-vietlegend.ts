@@ -1,3 +1,4 @@
+import { onWrapBand, wrapBandLine, wrapBandPath } from "./head-fit";
 import type { Kit } from "./modern-designs";
 import { legendDetails, lanternSpot, type Details } from "./legend-details";
 // Registers the costumes these details are drawn over.
@@ -40,25 +41,15 @@ const tassel = (k: Kit, x: number, y: number, len: number, silk: string, bead = 
   k.circle(x, y + len * 0.3, 1.3, bead, GOLD_DARK, 0.4) +
   k.path(`M${x - 1.4} ${y + len * 0.42}L${x + 1.4} ${y + len * 0.42}L${x + 2.4} ${y + len}L${x - 2.4} ${y + len}Z`, silk, k.ink, 0.5) +
   k.line(`M${x - 0.8} ${y + len * 0.55}V${y + len - 0.6}M${x + 0.8} ${y + len * 0.55}V${y + len - 0.6}`, "#00000040", 0.4);
-/** The band shape modern-viet.ts uses for headbands, as an outline path. */
-const bandPath = (k: Kit, y: number, w: number, h: number) => {
-  const x = k.hx + k.side * 2;
-  return `M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`;
-};
+// The band modern-viet.ts uses for headbands (its top edge's middle at
+// y - 3), wrapping the head's measured outline (head-fit.ts). `_w` was its
+// old width, kept so the designs read the same.
+/** The band's outline path. */
+const bandPath = (k: Kit, y: number, _w: number, h: number) => wrapBandPath(k, y - 3, h);
 /** A curve along a band at `v` (0 top edge, 1 bottom edge). */
-const bandLine = (k: Kit, y: number, w: number, h: number, v: number, inset = 2) => {
-  const x = k.hx + k.side * 2,
-    d = h * v;
-  return `M${x - w + inset} ${y + 2 + d}Q${x} ${y - 8 + d} ${x + w - inset} ${y + 2 + d}`;
-};
+const bandLine = (k: Kit, y: number, _w: number, h: number, v: number, inset = 2) => wrapBandLine(k, y - 3, h, v, inset);
 /** A point on a band's centre line, u from -1 (left end) to 1 (right end). */
-const onBand = (k: Kit, y: number, w: number, h: number, u: number) => {
-  const x = k.hx + k.side * 2,
-    t = (u + 1) / 2;
-  // The quadratic from (x-w, y+2) through control (x, y-8) to (x+w, y+2).
-  const by = (1 - t) * (1 - t) * (y + 2) + 2 * t * (1 - t) * (y - 8) + t * t * (y + 2);
-  return [f(x + u * w), f(by + h / 2)];
-};
+const onBand = (k: Kit, y: number, _w: number, h: number, u: number) => onWrapBand(k, y - 3, h, u);
 
 const DETAILS: Details = {
   // Trung Thu child: the star lantern's bamboo frame, its paper tassels and

@@ -186,15 +186,19 @@ for (const size of [
     await snap(page, info, `pet-battle-${size.width}-up`);
     expect(await facing(0)).toBe("side");
     expect(await facing(Math.PI / 2)).toBe("front");
-    // A champion standing a while: its pet wanders off round it, away
-    // from its heel, and does a trick of its own now and then (owner,
-    // 4 Dec). Its heel is where it stands now (it just came back).
+    // A champion standing a while: its pet sits at heel, and now and then
+    // goes on a little errand round it, away from its heel, to sniff or do
+    // a trick (owner, 4 Dec: "đứng ngoan ngoãn hơn xong rồi lâu lâu làm
+    // những hành động cute"). Its heel is where it stands now (it just
+    // came back). How long it sits between errands is pet-roam.test.ts's:
+    // here its rests are cut short, to see the errands in a real match.
     const roam = () =>
       page.evaluate(() => {
         const w = window as any,
           them = w.__snap.players.find((p: any) => p.id !== "me"),
           f = w.__petGame.scene.getScene("arena").pets.get(them.id),
           at = f.where() ?? { x: NaN, y: NaN };
+        if (!f.roam.active) f.roam.nextIn = Math.min(f.roam.nextIn, 0.3);
         return {
           active: f.roam.active as boolean,
           trick: !!f.trick,
@@ -218,7 +222,7 @@ for (const size of [
         { timeout: 40_000, intervals: [100] },
       )
       .toBe(true);
-    // Never far from its champion: within its ring (46–82 world px).
+    // Never far from its champion: within its ring (46–66 world px).
     expect((await roam()).gap).toBeLessThan(105);
     await snap(page, info, `pet-battle-${size.width}-roam`);
     // Its power, then an ultimate.

@@ -289,7 +289,7 @@ export const SEASON_ITEMS: JourneyItem[] = (
     `season-${theme}-colors`,
     `${p.name} colors`,
     "skin",
-    "A complete color palette for every fighter",
+    "A full color palette for every fighter",
     p.color,
     p.accent,
   ),
@@ -314,7 +314,7 @@ export const COLLECTION_FRAMES = [
       "void-frame",
       "Void Knight frame",
       "frame",
-      "Black steel, violet runes and crossed swords: own all sixteen Void Knights",
+      "Black steel, violet runes and crossed swords: collect all sixteen Void Knights",
       "#b48cff",
       "#efe6ff",
     ),
@@ -325,7 +325,7 @@ export const COLLECTION_FRAMES = [
       "cyber-frame",
       "Cyber Mecha frame",
       "frame",
-      "Chrome plates, neon circuits and a V-fin: own all sixteen Cyber Mechas",
+      "Chrome plates, neon circuits and a V-fin: collect all sixteen Cyber Mechas",
       "#3ff0ff",
       "#dfe6f0",
     ),
@@ -336,17 +336,32 @@ export const COLLECTION_FRAMES = [
       "arcade-frame",
       "Arcade frame",
       "frame",
-      "Neon tubes, a synthwave grid and a joystick: own all eight Arcade skins",
+      "Neon tubes, a synthwave grid and a joystick: collect all eight Arcade skins",
       "#ff4fd8",
       "#2ff3ff",
     ),
     collection: "arcade" as const,
   },
 ];
-/** Every reward-only item: the Journey's and the collection frames. */
+/**
+ * The Weekend Cup's frame (docs/weekend-cup.md): only a weekend's winner
+ * gets it, once (winning again adds nothing). Never sold: a reward-only row
+ * of arena_shop_items (price 0, inactive), granted by arena_cup_settle
+ * (migration 20261205130000). Legendary (cosmetic-tier.ts).
+ */
+export const CUP_FRAME = rewardItem(
+  "weekend-cup-frame",
+  "Weekend Cup frame",
+  "frame",
+  "Gold laurels, a red ribbon and the Cup on top: win a Weekend Cup",
+  "#ffc83d",
+  "#e0303a",
+);
+/** Every reward-only item: the Journey's, the collection frames and the Cup's. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
+  CUP_FRAME,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

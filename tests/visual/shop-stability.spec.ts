@@ -249,7 +249,9 @@ test("downloaded updates wait until the Shop closes, then ask first", async ({
   await pastSnooze(page);
   await expect(page.locator("#pwa-update-now")).toBeVisible();
   await expect(takeover).toBeHidden();
-  await expect(page.locator("#pwa-banner")).toContainText("New version ready");
+  await expect(page.locator("#pwa-banner")).toContainText(
+    "Fresh version ready",
+  );
   // The banner is the toast's ink block: square, with nothing behind it
   // showing through (the Plaza's event chip did, through a rounded card).
   const card = await page.evaluate(() => {

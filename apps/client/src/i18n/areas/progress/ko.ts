@@ -211,7 +211,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "레벨 보상",
   "progress.journey.howToEarn": "XP 얻는 법",
   "progress.journey.earn.xp":
-    "PvP 매치 완료: 50 XP, 이기면 +25. AI 매치: 25 XP. 레이드 클리어: 위험도에 따라 100 / 150 / 200 XP. 레이드 도전은 도달한 페이즈마다 20 XP. 일일 미션은 +50 XP. 데일리 스파크: 매일 처음 얻는 {spark} XP는 두 배!",
+    "플레이어와의 매치: 승리 {win} XP, 패배 {loss} XP (개인전에서 라운드를 따고 지면 {ffa} XP). AI 매치: {bot} XP. 레이드 클리어: 보스 별에 따라 {one} / {two} / {three} XP, 하루 처음 {full}번 이후엔 절반. 레이드 도전은 도달한 페이즈마다 {phase} XP. 일일 미션은 +50 XP. 데일리 스파크: 매일 처음 얻는 {spark} XP는 두 배!",
   "progress.journey.earn.rules":
     "결과에는 20초 이상의 플레이와 참여가 필요해요. 연습과 중간에 나간 매치는 XP가 없어요. 보상은 자동으로 들어와요.",
   "progress.journey.levelsNote":

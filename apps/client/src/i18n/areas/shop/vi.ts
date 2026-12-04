@@ -1013,6 +1013,9 @@ const lines: Lines<typeof shop> = {
   "shop.reward.arcade-frame": "Khung Arcade",
   "shop.reward.arcade-frame.text":
     "Ống neon, lưới synthwave và cần điều khiển: sưu tầm đủ tám skin Arcade",
+  "shop.reward.weekend-cup-frame": "Khung Cúp Cuối Tuần",
+  "shop.reward.weekend-cup-frame.text":
+    "Nguyệt quế vàng, ruy băng đỏ và chiếc cúp trên đỉnh: vô địch một Cúp Cuối Tuần",
 
   "shop.arcade.crown-chase": "Săn Vương Miện",
   "shop.arcade.meteor-mayhem": "Mưa Thiên Thạch",

@@ -1,4 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
+import { CHARACTERS, type CharacterId } from "@arena/shared";
+import { HEAD_SHAPE } from "../../apps/client/src/skins/head-shape";
+import {
+  headShapeArt,
+  measureHeads,
+} from "../../scripts/skins/head-shape-measure";
 
 // Costumes (the modern collections, Nova Vanguard, Sky Pirates) are drawn in
 // play from per-part crops of the art (animation/assets.ts). Two checks:
@@ -201,4 +207,35 @@ test("headwear sits clear of the eyes", async ({ page }) => {
         `${r.skin} ${r.dir}: covers ${Math.round(r.top * 100)}% of the eyes' top`,
     );
   expect(low).toEqual([]);
+});
+
+// Headwear sits on the head from each champion's measured outline
+// (head-shape.ts, drawn from by head-fit.ts). When a champion's head art
+// changes, the table must be measured again
+// (`npx tsx scripts/skins/measure-heads.ts`), or bands stop meeting the
+// head's edges.
+test("the head outline table matches each champion's art", async ({ page }) => {
+  test.setTimeout(120_000);
+  await open(page);
+  // The measurer is plain browser code; the build may name its inner
+  // functions with a helper the page lacks.
+  await page.evaluate("window.__name = (f) => f");
+  const ids = Object.keys(CHARACTERS) as CharacterId[];
+  const now = await page.evaluate(measureHeads, headShapeArt(ids));
+  const off: string[] = [];
+  for (const id of ids)
+    for (const v of ["down", "left", "right", "up"] as const) {
+      const was = HEAD_SHAPE[id][v],
+        is = now[`${id}/${v}`];
+      const rows = was.rows.split(" ").map((p) => p.split(",").map(Number));
+      const worst = Math.max(
+        Math.abs(was.top - is.top),
+        Math.abs(was.brow - is.brow),
+        ...is.rows.map(([a, b], i) =>
+          Math.max(Math.abs(a - rows[i][0]), Math.abs(b - rows[i][1])),
+        ),
+      );
+      if (worst > 1) off.push(`${id} ${v}: ${worst} units off`);
+    }
+  expect(off).toEqual([]);
 });

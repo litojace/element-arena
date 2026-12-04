@@ -111,10 +111,11 @@ it("starts at level one and exposes only the caller’s XP", async () => {
 });
 it("awards verified PvP, AI, raid and partial-raid XP once per result", async () => {
   for (const [kind, fields, amount] of [
-    // A PvP win (migration 20261201120000).
-    ["match", { won: true }, 100],
+    // A PvP win, and a clear of a boss the receipt doesn't name (two
+    // stars), as migration 20261206120000 pays them.
+    ["match", { won: true }, 130],
     ["match", { vsPeople: false, botLevel: "easy" }, 25],
-    ["raid", { raid: { cleared: true, peril: 3 } }, 200],
+    ["raid", { raid: { cleared: true, peril: 3 } }, 160],
     ["raid", { raid: { cleared: false, phaseReached: 2 } }, 40],
   ] as const) {
     const p = await receipt(kind, fields);

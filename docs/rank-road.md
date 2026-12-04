@@ -76,8 +76,8 @@ migration ran, not at their next match.
   the rating it starts at, its reward, and a tick once it is yours. Your
   card on the left says how far the next rank is and whether you hold a
   shield.
-- **After a rated match:** the Rank tile says "Rank up", "New tier",
-  "Ranked" (placement over) or "Shield" (it held this loss), and a toast
+- **After a rated match:** the Rank tile says "Rank up!", "New tier!",
+  "Ranked!" (placement over) or "Shield" (it held this loss), and a toast
   says the same once.
 
 ## In the database

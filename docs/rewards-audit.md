@@ -5,7 +5,7 @@
 > trong 1–2 tuần với người chơi đều đặn, Mythical đầu tiên trong 5–25 ngày
 > tuỳ mức chơi. Đánh người trả hơn đánh bot cho mỗi trận. Có **một lỗ hổng
 > cày mảnh** đã sửa ngay (mảnh truy nã không có trần ngày) và **một vấn đề bảo
-> mật** đã báo riêng cho chủ game (không ghi chi tiết ở đây vì repo công khai).
+> mật** đã sửa sau khi chủ game duyệt (mục 6.1).
 > Phần còn lại là đề xuất kèm số, chờ thêm người chơi để đo, hoặc chờ chủ game
 > quyết.
 >
@@ -245,19 +245,43 @@ Golden Hour cũng không ghi.
 
 ## 6. Đề xuất (chưa làm)
 
-### 6.1 Bảo mật (chờ chủ game)
+### 6.1 Bảo mật (đã sửa)
 
-Đã báo riêng cho chủ game trong session, kèm cách sửa. Không ghi chi tiết ở
+Chủ game duyệt ngày 4/12. Báo cáo trận giờ đi qua đường chỉ dành cho server
+(server-only report path): `arena_report_match_for` với service role
+(migration `20261206100000`, PR #878), rồi người chơi mất quyền gọi
+`arena_report_match` cũ (migration `20261206110000`). Chi tiết không ghi ở
 đây vì repo công khai.
 
-### 6.2 XP raid và XP PvP
+### 6.2 XP raid và XP PvP (đã làm, 4/12)
 
-Raid luôn trả 200 XP (≈ 80 XP/phút, không trần), PvP ≈ 27. Hai hướng:
-(a) giữ raid, nâng XP PvP (thắng 100 → 130, thua 60 → 80: ~36 XP/phút), hoặc
-(b) giữ nguyên và đo. **Khuyên (b)** đến khi có ~50 người chơi mỗi tuần trong
-4 tuần: nếu > 30 % người chơi đủ 30 bậc Season trước ngày 15, hoặc XP raid >
-50 % tổng XP trận, thì làm (a). Không hạ thưởng raid: chủ game muốn người chơi
-đánh boss nhiều hơn.
+Raid luôn trả 200 XP (mọi raid là Peril 3) ≈ 80 XP/phút không trần, PvP ≈ 27.
+Chủ game duyệt làm ngay khi còn ít người chơi (migration
+`20261206120000_raid_pvp_xp.sql`, `RAID_XP` và `PVP_XP` trong `shop.ts`):
+
+|                                            | Trước           | Sau                                |
+| ------------------------------------------ | --------------- | ---------------------------------- |
+| Raid qua boss                              | 200 XP mọi boss | theo sao: 1★ 120 · 2★ 160 · 3★ 200 |
+| Từ lần qua thứ 11 trong ngày               | 200             | một nửa (60 / 80 / 100)            |
+| Raid thua                                  | 20 XP mỗi pha   | như cũ, không tính vào 10 lần      |
+| Trận người: thắng / thua / thua FFA có ván | 100 / 60 / 75   | 130 / 80 / 100                     |
+| Trận bot                                   | 25              | 25                                 |
+
+Ước tính (thời gian qua boss trung vị trên production: Cragmuff 97 s, Inkpurr
+91 s):
+
+| XP/phút                                    |            Trước |                  Sau |
+| ------------------------------------------ | ---------------: | -------------------: |
+| Raid Cragmuff (1★)                         |              ~76 | ~46 (từ lần 11: ~23) |
+| Raid Inkpurr (2★)                          |              ~79 |                  ~64 |
+| Trận người (50 % thắng, ~3 phút)           |              ~27 |                  ~36 |
+| 30 bậc Season chỉ bằng raid / chỉ bằng PvP | ~5 giờ / ~15 giờ |   ~7–8 giờ / ~11 giờ |
+
+Ảnh hưởng xu (28 ngày qua, nếu chạy luật mới): người cày raid ~−110 xu Season,
+người đánh PvP ~+310: không đáng kể. Xu, mảnh, trần, Daily Spark, nhiệm vụ,
+Season và cấp độ không đổi. Rủi ro chấp nhận: hai tài khoản đánh nhau lên XP
+nhanh hơn một chút; XP không có trần ngày nhưng chỉ ra xu tới 1.500 Season mỗi
+tháng và xu cấp độ một lần, và không bao giờ đổi chỉ số chiến đấu.
 
 ### 6.3 Mastery chỉ tính trận có công
 
@@ -283,8 +307,12 @@ cho thấy người chơi chạm trần vì bot.
 
 Với 2–3 người, một cặp tài khoản chỉ cần 3 trận mỗi bên để lên bảng; nếu không
 ai khác đủ 3 trận, cặp đó lấy hạng 1 và 2 (1.000 xu, 50 mảnh, danh hiệu, khung).
-Gợi ý: cần ≥ 3 người đủ điều kiện mới trả hạng 1–3, hoặc cần đối thủ khác nhau
-(`docs/weekend-cup.md` mục 8 đã có ý này). Đã nhắn session Cup.
+Gợi ý: cần ≥ 3 người đủ điều kiện mới trả hạng 1–3, hoặc cần đối thủ khác nhau.
+**Session Cup quyết định giữ luật đã duyệt** (4/12): với 2–3 người, cả hai
+điều kiện có thể khiến một cuối tuần thật không trả gì; cặp tài khoản chỉ thêm
+~37 % so với xu Golden Hour đã cày được, và danh hiệu, khung chỉ nhận một lần.
+Siết lại (cần đối thủ khác nhau) nếu một cặp giữ hạng 1 + 2 nhiều tuần liền
+(`docs/weekend-cup.md` mục 5 và 8).
 
 ### 6.7 Giá Shop: giữ nguyên
 

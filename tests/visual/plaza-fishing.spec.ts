@@ -542,7 +542,7 @@ test("on a keyboard: E enters and casts, a tap before the bite loses the fish, E
     },
     PLAZA_FISH.map((f) => f.id),
   );
-  await expect(toast(page)).toContainText("Title earned: Master Angler");
+  await expect(toast(page)).toContainText("The Master Angler title is yours");
   // The map no longer has a Fish book button (fishing has its own); B
   // still opens it.
   await page.click("#pz-map-btn");

@@ -282,6 +282,24 @@ test.describe("website", () => {
     );
     await expect(looks.nth(1)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#champ-look")).toContainText("Mythical");
+    // Every move shows the game's own icon, drawn whole, in its tab and
+    // beside the move's name.
+    const icons = page.locator("#champ-tabs .mv-i, #champ-move .move-icon");
+    await expect(icons).toHaveCount(6);
+    await expect
+      .poll(() =>
+        icons.evaluateAll((imgs) =>
+          (imgs as HTMLImageElement[]).every(
+            (i) => i.complete && i.naturalWidth > 0,
+          ),
+        ),
+      )
+      .toBe(true);
+    await page.click("#champ-tab-4");
+    await expect(page.locator("#champ-move .move-icon")).toHaveAttribute(
+      "src",
+      "img/skills/thunderstorm.svg",
+    );
     // Next: the next champion, back on their Classic look.
     await page.click('[data-step="1"]');
     await expect(page.locator("#champ-name")).toHaveText("Coilemur");
@@ -295,97 +313,252 @@ test.describe("website", () => {
     await expect(page.locator("#champ-name")).toHaveText("Pangrove");
   });
 
-  // The champion tape stood still after a panel opened from it closed: focus
-  // went back to the name (:focus-within held it), and the click that
-  // closed the panel left the mouse on it (owner, 27 Nov).
-  /** The drift's state (its first animation, should it ever get more). */
-  const tapeState = (page: Page) =>
-    page
-      .locator(".ticker-run")
-      .evaluate((el) =>
-        getComputedStyle(el).animationPlayState.split(",")[0].trim(),
+  // The first screen says what the game is, offers Play now and shows
+  // what's new, at every size (owner, 4 Dec: "players don't have to scroll
+  // down so much"); and the whole page stays within a screenful budget, about
+  // half of what it was before Round 7 (docs/website.md).
+  for (const [w, h, most] of [
+    [390, 844, 7.5],
+    [667, 375, 10],
+    [844, 390, 9.5],
+    [1440, 900, 5.5],
+  ])
+    test(`the first screen has Play now and what's new; the page is at most ${most} screens, ${w}x${h}`, async ({
+      page,
+    }) => {
+      // Motion paused: the hero's gallery never stops turning otherwise.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      await page.evaluate(() => document.fonts.ready);
+      await settle(page);
+      for (const sel of [
+        ".hero h1",
+        ".hero-in .btn-play",
+        ".hero .new-tag",
+        ".new-list li:first-child",
+        ".new-list li:last-child",
+      ]) {
+        const r = await page.locator(sel).boundingBox();
+        expect(r, sel).not.toBeNull();
+        expect(r!.y + r!.height, sel).toBeLessThanOrEqual(h);
+        expect(r!.x + r!.width, sel).toBeLessThanOrEqual(w);
+      }
+      // Every picture loaded, so the height is the real one.
+      await page.evaluate(async () => {
+        for (const img of document.querySelectorAll("img")) {
+          (img as HTMLImageElement).loading = "eager";
+          await (img as HTMLImageElement).decode().catch(() => {});
+        }
+      });
+      const screens = await page.evaluate(
+        () => document.documentElement.scrollHeight / innerHeight,
       );
-  /** The middle of a name on the tape that is well inside the screen. */
-  const tickOnScreen = async (page: Page) => {
-    await page.locator(".ticker").scrollIntoViewIfNeeded();
-    return page.evaluate(() => {
-      const t = [
-        ...document.querySelectorAll(".ticker .tick:not([aria-hidden])"),
-      ]
-        .map((a) => a.getBoundingClientRect())
-        .find((r) => r.left > 60 && r.right < innerWidth - 60)!;
-      return { x: t.left + t.width / 2, y: t.top + t.height / 2 };
+      expect(screens).toBeLessThanOrEqual(most);
     });
-  };
 
-  test("the champion tape runs on after a panel opened from it closes, with a mouse", async ({
+  // Each "New" link opens its tab and brings it into view: pets, dens and
+  // the heritage sets in the Shop, the Weekend Cup in Ways to play.
+  for (const [w, h] of [
+    [390, 844],
+    [844, 390],
+  ])
+    test(`the New strip opens each new thing's tab, ${w}x${h}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({ width: w, height: h });
+      await openSite(page);
+      for (const id of ["pets", "dens", "heritage", "cup"]) {
+        await page.locator(`.new-list a[href="#${id}"]`).click();
+        const panel = page.locator(`#${id}`);
+        await expect(panel).toBeVisible();
+        await expect(page.locator(`#tab-${id}`)).toHaveAttribute(
+          "aria-selected",
+          "true",
+        );
+        await expect(page.locator(`#tab-${id}`)).toBeInViewport();
+        // One panel of its row at a time.
+        const row = page.locator(`#tab-${id}`).locator("xpath=..");
+        const ids = await row
+          .locator("[role=tab]")
+          .evaluateAll((ts) => ts.map((t) => t.getAttribute("aria-controls")));
+        const shown = await page.evaluate(
+          (ids) => ids.filter((i) => !document.getElementById(i!)!.hidden),
+          ids,
+        );
+        expect(shown).toEqual([id]);
+        await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+      }
+      // The keyboard moves along a row of tabs.
+      await page.locator("#tab-duels").click();
+      await page.keyboard.press("ArrowRight");
+      await expect(page.locator("#tab-teams")).toBeFocused();
+      await expect(page.locator("#teams")).toBeVisible();
+      await expect(page.locator("#duels")).toBeHidden();
+    });
+
+  // Sharp pictures (owner, 4 Dec: "the pictures are blurry and low
+  // resolution"): every picture on show, in every tab, has at least the
+  // pixels it is drawn at (its drawn size times the screen's density, a
+  // little slack for rounding), on a 3x phone both ways and a 2x desktop.
+  for (const [w, h, dpr] of [
+    [390, 844, 3],
+    [852, 393, 3],
+    [1440, 900, 2],
+  ])
+    test(`every picture is sharp at ${w}x${h} (${dpr}x)`, async ({
+      browser,
+    }) => {
+      test.setTimeout(120_000);
+      const context = await browser.newContext({
+        viewport: { width: w, height: h },
+        deviceScaleFactor: dpr,
+        reducedMotion: "reduce",
+      });
+      try {
+        const page = await context.newPage();
+        await openSite(page);
+        const soft = new Map<string, string>();
+        const look = async () => {
+          const found = await page.evaluate(async (dpr) => {
+            const out: string[] = [];
+            for (const img of document.querySelectorAll("img")) {
+              if (!img.offsetParent || !img.currentSrc) continue;
+              if (img.currentSrc.endsWith(".svg")) continue;
+              const r = img.getBoundingClientRect();
+              if (r.width < 60) continue;
+              img.loading = "eager";
+              await img.decode().catch(() => {});
+              // The file's own pixels (naturalWidth is divided by the
+              // density srcset chose).
+              const file = new Image();
+              file.src = img.currentSrc;
+              await file.decode().catch(() => {});
+              const cover = getComputedStyle(img).objectFit === "cover";
+              const fileRatio = file.naturalWidth / file.naturalHeight;
+              // A picture cut to cover a wider box is drawn by its height.
+              const drawn =
+                cover && fileRatio > r.width / r.height
+                  ? r.height * fileRatio
+                  : r.width;
+              if (file.naturalWidth < drawn * dpr * 0.9)
+                out.push(
+                  `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
+                );
+            }
+            return out;
+          }, dpr);
+          for (const f of found) soft.set(f.split(" ")[0], f);
+        };
+        await look();
+        const tabs = page.locator(".tabs [role=tab]");
+        for (let i = 0; i < (await tabs.count()); i++) {
+          await tabs.nth(i).click();
+          await look();
+        }
+        expect([...soft.values()]).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+  // Smooth swaps (owner, 4 Dec: "switching between pictures goes black and
+  // isn't smooth"): on a slow network, a pick keeps the picture on show
+  // until the next has decoded, then fades over it. Never a frame of the
+  // empty, dark stage between them.
+  test("a picture swap never shows an empty stage, on a slow network", async ({
     page,
   }) => {
-    await page.setViewportSize({ width: 1440, height: 1000 });
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
     await openSite(page);
-    await expect.poll(() => tapeState(page)).toBe("running");
-    const tick = await tickOnScreen(page);
-    await page.mouse.click(tick.x, tick.y);
-    const dialog = page.locator("#champ");
-    await expect(dialog).toHaveJSProperty("open", true);
-    // Once the panel's entrance is over (a click during it lands on the
-    // transition, not on the page).
-    const html = page.locator("html");
-    await expect(html).not.toHaveAttribute("data-vt", /./);
-    // A click outside the panel (left of it), on the tape under it.
-    const spot = await page.evaluate(() => {
-      const tape = document.querySelector(".ticker")!.getBoundingClientRect();
-      const panel = document.querySelector("#champ")!.getBoundingClientRect();
-      return {
-        x: (Math.max(tape.left, 0) + panel.left) / 2,
-        y: tape.top + tape.height / 2,
-      };
+    // Every picture arrives late (a phone on a slow connection).
+    await page.route(/\.(webp|avif)$/, async (route) => {
+      await new Promise((r) => setTimeout(r, 700));
+      await route.fallback();
     });
-    await page.mouse.click(spot.x, spot.y);
-    await expect(dialog).toHaveJSProperty("open", false);
-    await expect(html).not.toHaveAttribute("data-vt", /./);
-    await expect.poll(() => tapeState(page)).toBe("running");
-    // The dialog's "close" event is what lets the tape run under the resting
-    // mouse (.free, until the mouse leaves), and it comes a task after
-    // `open` turns false. Wait for it: a mouse that left before it and came
-    // back after would find the tape still free, and never hold it.
-    await expect(page.locator(".ticker")).toHaveClass(/\bfree\b/);
-    // A mouse that comes to the tape still holds it, to pick a name.
-    await page.mouse.move(spot.x, 5);
-    await expect(page.locator(".ticker")).not.toHaveClass(/\bfree\b/);
-    await page.mouse.move(spot.x, spot.y);
-    await expect.poll(() => tapeState(page)).toBe("paused");
-    await page.mouse.move(spot.x, 5);
-    await expect.poll(() => tapeState(page)).toBe("running");
-    // So does the keyboard on one of its names.
-    await page.locator(".ticker .tick:not([aria-hidden])").nth(1).focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
-    await expect.poll(() => tapeState(page)).toBe("paused");
+    for (const [tab, stage, pick] of [
+      ["#tab-raids", "#raids .raid-stage", "#pick-somnara"],
+      ["#tab-plaza", "#plaza .plaza-stage", "#pick-place-pond"],
+      ["#tab-dens", "#dens .plaza-stage", "#pick-den-space"],
+    ]) {
+      await page.click(tab);
+      const box = page.locator(stage);
+      await box.scrollIntoViewIfNeeded();
+      // The first picture is in before the reader picks another.
+      await expect
+        .poll(() =>
+          box.evaluate((el) =>
+            [...el.querySelectorAll("img")]
+              .filter((i) => i.offsetParent)
+              .every((i) => i.complete && i.naturalWidth > 0),
+          ),
+        )
+        .toBe(true);
+      await page.click(pick);
+      // Through the swap: something is always drawn, and every picture
+      // shown has its pixels.
+      for (let i = 0; i < 16; i++) {
+        const state = await box.evaluate((el) => {
+          const shown = [...el.children].filter(
+            (c) => !(c as HTMLElement).hidden,
+          );
+          const imgs = shown.flatMap((c) => [...c.querySelectorAll("img")]);
+          return {
+            shown: shown.length,
+            empty: imgs.filter((img) => !(img.complete && img.naturalWidth))
+              .length,
+          };
+        });
+        expect(state.shown, `${stage} @${i}`).toBeGreaterThan(0);
+        expect(state.empty, `${stage} @${i}`).toBe(0);
+        await page.waitForTimeout(100);
+      }
+      await expect(page.locator(pick)).toHaveAttribute("aria-selected", "true");
+      const id = await page.locator(pick).getAttribute("aria-controls");
+      await expect(page.locator(`#${id}`)).toBeVisible();
+    }
   });
 
-  test("the champion tape runs on after a panel opened from it closes, on a phone", async ({
-    browser,
+  // The hero's paintings (owner, 4 Dec: "some have too much left over at
+  // the bottom; fix the crop"): each is framed round its fighters with its
+  // own --fx, --fy and --z, never zoomed past 1.15 (sharp from a 1536 px
+  // painting on a 2x desktop) and never leaving a gap at an edge.
+  test("each hero painting is framed round its fighters, with no gap", async ({
+    page,
   }) => {
-    const context = await browser.newContext({
-      viewport: { width: 844, height: 390 },
-      isMobile: true,
-      hasTouch: true,
-    });
-    try {
-      const page = await context.newPage();
-      await openSite(page);
-      await expect.poll(() => tapeState(page)).toBe("running");
-      const tick = await tickOnScreen(page);
-      await page.touchscreen.tap(tick.x, tick.y);
-      const dialog = page.locator("#champ");
-      await expect(dialog).toHaveJSProperty("open", true);
-      await page.locator("#champ [data-close]").first().tap();
-      await expect(dialog).toHaveJSProperty("open", false);
-      await expect.poll(() => tapeState(page)).toBe("running");
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSite(page);
+    const slides = await page.locator(".hero-slide").evaluateAll((els) =>
+      els.map((el) => {
+        const cs = getComputedStyle(el);
+        // The frame's inside, within its border.
+        const frame = el.parentElement!;
+        const box = frame.getBoundingClientRect();
+        const art = {
+          left: box.left + frame.clientLeft,
+          top: box.top + frame.clientTop,
+          right: box.left + frame.clientLeft + frame.clientWidth,
+          bottom: box.top + frame.clientTop + frame.clientHeight,
+        };
+        const img = el.querySelector("img")!.getBoundingClientRect();
+        return {
+          set: ["--fx", "--fy", "--z"].every((k) => cs.getPropertyValue(k)),
+          z: Number(cs.getPropertyValue("--z")),
+          covers:
+            img.left <= art.left + 0.5 &&
+            img.top <= art.top + 0.5 &&
+            img.right >= art.right - 0.5 &&
+            img.bottom >= art.bottom - 0.5,
+        };
+      }),
+    );
+    expect(slides.length).toBe(13);
+    for (const [i, s] of slides.entries()) {
+      expect(s.set, `slide ${i + 1}`).toBe(true);
+      expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
+      expect(s.covers, `slide ${i + 1}`).toBe(true);
     }
   });
 
@@ -398,9 +571,7 @@ test.describe("website", () => {
     const stickers = page.locator(".hero .stickers .sticker");
     await expect(stickers).toHaveText(["Free to play", "Open beta"]);
     await expect(stickers.nth(1)).toBeInViewport();
-    await expect(page.locator(".hero-in .fine").last()).toContainText(
-      "open beta",
-    );
+    await expect(page.locator(".hero .fine").last()).toContainText("open beta");
     // Both stickers sit on the painting, side by side, not on each other.
     const [a, b] = await stickers.evaluateAll((els) =>
       els.map((el) => el.getBoundingClientRect().toJSON()),
@@ -487,23 +658,23 @@ test.describe("website", () => {
       expect(errors).toEqual([]);
     });
 
-  // The Plaza is one place on the page: its card in Ways to play leads to
-  // its band, which has a picture for each place on the Plaza's map, one at
-  // a time, turning on its own like the Shop's spotlight (owner, 29 Nov).
+  // The Plaza is a tab of Ways to play (Round 7; it was a band of its own):
+  // a picture for each place on the Plaza's map, one at a time, turning on
+  // its own like the Shop's spotlight (owner, 29 Nov).
   for (const [w, h] of [
     [390, 844],
     [667, 375],
   ])
-    test(`the Plaza's card leads to its band and every place in it, ${w}x${h}`, async ({
+    test(`the Plaza's tab shows every place in it, ${w}x${h}`, async ({
       page,
     }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       await openSite(page);
-      await page.locator(".modes a[href='#plaza']").click();
+      await page.locator("#tab-plaza").click();
       const band = page.locator("#plaza");
-      await expect(band.locator("h2")).toBeInViewport();
-      await expect(band.locator("h2")).toContainText("Play around");
+      await expect(band).toBeVisible();
+      await expect(band.locator(".way-intro")).toContainText("Plaza");
       // One pick and one picture per place; the first on show.
       const picks = band.locator(".plaza-pick");
       await expect(picks).toHaveCount(PLAZA_PLACES.length);
@@ -553,8 +724,6 @@ test.describe("website", () => {
           () => document.documentElement.scrollWidth - innerWidth,
         ),
       ).toBeLessThanOrEqual(0);
-      const go = await band.locator(".btn-play").boundingBox();
-      expect(go!.height).toBeGreaterThanOrEqual(44);
     });
 
   test("the Plaza's places turn on their own while on screen, and stop for good once the reader picks", async ({
@@ -568,10 +737,11 @@ test.describe("website", () => {
       if (document.documentElement.dataset.motion === "paused")
         (document.querySelector("[data-motion-toggle]") as HTMLElement).click();
     });
-    const show = page.locator(".plaza-show");
+    await page.locator("#tab-plaza").click();
+    const show = page.locator("#plaza .plaza-show");
     await show.scrollIntoViewIfNeeded();
     await expect(show).toHaveClass(/turning/);
-    const picks = page.locator(".plaza-pick");
+    const picks = show.locator(".plaza-pick");
     await expect(picks.nth(0)).toHaveAttribute("aria-selected", "true");
     await page.clock.runFor(7100);
     await expect(picks.nth(1)).toHaveAttribute("aria-selected", "true");
@@ -591,10 +761,12 @@ test.describe("website", () => {
     const html = page.locator("html");
     await expect(html).toHaveAttribute("data-motion", "paused");
     // The spotlight's loop waits on its poster.
-    const loop = page.locator(".spot:not([hidden]) video");
+    const loop = page.locator("#skins .spot:not([hidden]) video");
     await loop.scrollIntoViewIfNeeded();
     await expect(loop).toHaveJSProperty("paused", true);
-    const toggle = page.locator(".spot:not([hidden]) [data-motion-toggle]");
+    const toggle = page.locator(
+      "#skins .spot:not([hidden]) [data-motion-toggle]",
+    );
     await expect(toggle).toHaveAttribute("aria-label", "Play motion");
     await toggle.click();
     await expect(html).toHaveAttribute("data-motion", "on");
@@ -643,13 +815,38 @@ test.describe("website", () => {
           await settle(page);
           low.push(...(await lowContrast(page, `page@${y}`)));
         }
-        // Every Shop piece (both rarities' colours).
-        const picks = page.locator(".shop-pick");
-        for (let i = 0; i < (await picks.count()); i++) {
-          await picks.nth(i).click();
-          await page.locator(".spot:not([hidden])").scrollIntoViewIfNeeded();
+        // Every tab's panel (the modes, the Weekend Cup, raids, the Plaza;
+        // the Shop's skins, heritage sets, pets and dens), and every piece
+        // on each Shop stage (both rarities' colours).
+        const tabs = page.locator(".tabs [role=tab]");
+        for (let t = 0; t < (await tabs.count()); t++) {
+          const tab = tabs.nth(t);
+          const id = (await tab.getAttribute("aria-controls"))!;
+          await tab.click();
+          const panel = page.locator(`#${id}`);
+          await expect(panel).toBeVisible();
+          await panel.scrollIntoViewIfNeeded();
+          await page.evaluate(
+            (id) =>
+              document
+                .getElementById(id)!
+                .scrollIntoView({ block: "start", behavior: "instant" }),
+            id,
+          );
           await settle(page);
-          low.push(...(await lowContrast(page, `shop#${i}`)));
+          low.push(...(await lowContrast(page, `tab ${id}`)));
+          const picks = panel.locator(".shop-pick");
+          for (let i = 0; i < (await picks.count()); i++) {
+            await picks.nth(i).click();
+            // The piece shows once its poster has decoded (site.js).
+            const spot = page.locator(
+              `#${await picks.nth(i).getAttribute("aria-controls")}`,
+            );
+            await expect(spot).toBeVisible();
+            await spot.scrollIntoViewIfNeeded();
+            await settle(page);
+            low.push(...(await lowContrast(page, `${id}#${i}`)));
+          }
         }
         // The champion panel in each element's colour, top and bottom.
         const ELEMENTS = [
@@ -708,7 +905,7 @@ test.describe("website", () => {
       const small = await page.evaluate(() =>
         [
           ...document.querySelectorAll<HTMLElement>(
-            ".bar a, #champ button, #champ a",
+            ".bar a, #champ button, #champ a, .new-list a, .tabs .tab, .chip",
           ),
         ]
           .filter((el) => el.offsetParent)
@@ -829,10 +1026,14 @@ test.describe("website", () => {
       }) => {
         await page.setViewportSize({ width: w, height: h });
         await openSite(page);
+        // The raid bosses' faces are in the Raids tab of Ways to play (it
+        // shows once its first picture has decoded).
+        await page.locator("#tab-raids").click();
+        await expect(page.locator("#raids")).toBeVisible();
         const names = new Set((await scrollDriven(page)).map((a) => a.name));
         for (const name of NEW) expect(names, name).toContain(name);
-        // The outlined name is only shown from 600 px.
-        expect(names.has("word-drift")).toBe(w >= 600);
+        // The outlined name behind the hero went with Round 7.
+        expect(names.has("word-drift")).toBe(false);
         // Each follows the page, not a box of its own that never scrolls (a
         // band with overflow: hidden is a scroller: its timeline sat still).
         // Polled, scrolling again each time: lazy pictures above can still
@@ -862,16 +1063,6 @@ test.describe("website", () => {
             )
             .toBe(true);
         };
-        // The champion tape only drifts: the scroll never moves it (owner,
-        // 28 Nov: it jerked back as the page went down).
-        expect(
-          await page.evaluate(() =>
-            document
-              .querySelector(".ticker-run")!
-              .getAnimations()
-              .map((a) => a.timeline?.constructor.name),
-          ),
-        ).toEqual(["DocumentTimeline"]);
         await at(".raid-picks", "face-up");
         await at(".phone", "phone-up");
         await page.evaluate(() =>
@@ -897,13 +1088,10 @@ test.describe("website", () => {
           stripe: getComputedStyle(document.querySelector(".bar")!, "::after")
             .content,
           art: t(".hero-art"),
-          word: t(".hero-word"),
           phone: t(".phone"),
-          tape: getComputedStyle(document.querySelector(".ticker-run")!)
-            .translate,
           hidden: [
             ...document.querySelectorAll<HTMLElement>(
-              ".pick, .phone, .modes > li, .stores > li",
+              ".pick, .phone, .roster > li, .stores > li",
             ),
           ].filter((el) => Number(getComputedStyle(el).opacity) < 1).length,
         };
@@ -924,7 +1112,6 @@ test.describe("website", () => {
         const p = await pieces(page);
         expect(p.stripe, `stripe @${y}`).toBe("none");
         expect(p.art, `art @${y}`).toBe("none");
-        expect(p.tape, `tape @${y}`).toBe("none");
         expect(p.phone, `phone @${y}`).toBe(
           "matrix(0.999391, -0.0348995, 0.0348995, 0.999391, 0, 0)",
         );
@@ -945,6 +1132,8 @@ test.describe("website", () => {
     test("an entrance never jumps as it starts", async ({ page }) => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openSite(page);
+      await page.locator("#tab-raids").click();
+      await expect(page.locator("#raids")).toBeVisible();
       /** Its look with its top `below` px under the screen's foot. */
       const lookAt = (sel: string, below: number) =>
         page.evaluate(
@@ -982,9 +1171,9 @@ test.describe("website", () => {
           [sel, below] as const,
         );
       for (const sel of [
-        "#raids .head > .eyebrow",
-        "#raids .head > h2",
-        ".modes > li:nth-child(3)",
+        "#shop .head > .eyebrow",
+        "#shop .head > h2",
+        ".roster > li:nth-child(15)",
         ".pick:nth-child(2)",
         ".phone",
         ".stores > li",

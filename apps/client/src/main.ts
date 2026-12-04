@@ -140,6 +140,7 @@ import {
   saveHubScene,
   savedHubScene,
   sceneSwitchMarkup,
+  markHubScene,
   type HubScene,
 } from "./hub-scene";
 import { plazaOutfitKey } from "./plaza/plaza-outfit";
@@ -580,6 +581,8 @@ import "./result-extras.css";
 import { partyInviteRow } from "./screens/friends-view";
 import { partySheetMarkup, readyOf } from "./party-sheet";
 import {
+  closeDenPicker,
+  denPickerOpen,
   openDenPicker,
   refreshDenPicker,
   type DenPickerHooks,
@@ -3527,11 +3530,15 @@ function syncHubScenes(hub: boolean) {
   // den icon's SVG back differently (<path/> as <path></path>), so the
   // switch was redrawn on every sync and a tap between its pointerdown and
   // click was lost.
-  const markup = sceneSwitchMarkup(hubScene, levelNow());
+  // The scene is marked on the buttons, not drawn into them: a scene
+  // change keeps the switch, so the den icon folds away on the Plaza and
+  // comes back on the Lobby (lobby-dens.css).
+  const markup = sceneSwitchMarkup(levelNow());
   if (sceneSwitchShown !== markup || !nav.firstElementChild) {
     nav.innerHTML = markup;
     sceneSwitchShown = markup;
   }
+  markHubScene(nav, hubScene);
   // Centred, or between the player card and the pills on narrow phones.
   placeSceneSwitch ??= watchSceneSwitch(nav);
   placeSceneSwitch();
@@ -3628,11 +3635,16 @@ function lobbyView() {
   };
 }
 /**
- * The den icon beside the Lobby's tab: the picker, over the Lobby (from the
- * Plaza it goes there first). In someone else's party the den is theirs,
- * and the icon says so.
+ * The den icon beside the Lobby's tab (only on the Lobby): the picker over
+ * the Lobby, or, open, a second tap closes it, as the rail's icons close
+ * their screens. In someone else's party the den is theirs, and the icon
+ * says so.
  */
 function openDen() {
+  if (denPickerOpen()) {
+    closeDenPicker();
+    return;
+  }
   if (
     party &&
     party.members.length > 1 &&
@@ -3641,7 +3653,6 @@ function openDen() {
     toast(t("hub.den.guest"));
     return;
   }
-  if (hubScene !== "lobby") setHubScene("lobby");
   if (hubScene === "lobby") openDenPicker(denHooks);
 }
 /** The den sheet's view of your account (lobby-den-picker.ts). */
@@ -7122,6 +7133,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   /** What lies beyond each court's back edge, shown above it (world y < 0). */
   stands = new Map<CourtId, Phaser.GameObjects.Image>();
   courtAprons = new Map<CourtId, Phaser.GameObjects.Image>();
+  /** Further back, above the stands: a phone's camera reaches it past the PvP badge. */
+  courtBeyond = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Grumblecrag's raid plays on the Coliseum court (no stands strip). */
   courtRaid = false;
   /** Its pillars, shadows, rubble and crumbles (raid-grumble-pillars-rig.ts). */
@@ -7437,6 +7450,26 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       );
     }
     for (const [cid, img] of this.courtAprons)
+      img.setVisible(standsOn && cid === court);
+    if (standsOn && court && !this.courtBeyond.has(court)) {
+      // Far off and mostly under the badge: baked at 1×, whatever the floor's density.
+      const bkey = `court-beyond-${court}`;
+      if (!this.textures.exists(bkey)) {
+        const canvas = document.createElement("canvas");
+        canvas.width = RULES.width;
+        canvas.height = kit.COURT_BEYOND;
+        kit.paintCourtBeyond(canvas.getContext("2d")!, court);
+        addCanvasTexture(this.textures, bkey, canvas);
+      }
+      this.courtBeyond.set(
+        court,
+        this.add
+          .image(0, -kit.STANDS - kit.COURT_BEYOND, bkey)
+          .setOrigin(0)
+          .setDepth(-10),
+      );
+    }
+    for (const [cid, img] of this.courtBeyond)
       img.setVisible(standsOn && cid === court);
 
     if (this.courtRaid)
@@ -9271,6 +9304,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           !ringside && touch.enabled && badgeClear
             ? badgeClear.bottom / this.scale.zoom
             : 0,
+          // On a court, no further up than its painted world goes.
+          this.activeCourt && !this.courtRaid ? kit.COURT_BEYOND : Infinity,
         );
     // Your ultimate's punch: in the view itself, so the aim, the name
     // plates and the off-screen arrow follow what the camera shows.
