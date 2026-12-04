@@ -1062,7 +1062,7 @@ function newsSlides(id) {
         ],
         [
           "#1",
-          `<b>First place</b> takes the title ${WEEKEND_CUP.title}. The top three win coins and Void Shards.`,
+          `<b>First place</b> takes the Weekend Cup frame and the title ${WEEKEND_CUP.title}. The top three win coins and Void Shards.`,
         ],
         ["!", "<b>Ranks → Cup</b> shows the table, live."],
       ]),
