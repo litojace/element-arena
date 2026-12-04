@@ -139,19 +139,21 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 `apps/site/social/` were last made at the commit that last changed them
 (`git log -1 -- apps/site/social/<file>`).
 
-| Post                                                                 | Shows of the game                                                                                      | Retake with                                                                           |
-| -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| 2 Duels, 5 Teams, 7 Free-for-all, 9 Spire, 11's cover and last slide | a real battle, whole screen: court, fighters, effects, HUD and touch controls                          | `battles.spec.ts`, then pick the frame again by eye                                   |
-| 3 Roster                                                             | the fighters' drawings, names and elements (packages/shared)                                           | `make-posts.mjs`                                                                      |
-| 6 Pyranda, 14 Terradon, 15 Sunbara (champion spotlights)             | the drawing, and each skill's button as a phone shows it in battle (owner, 28 Nov)                     | `CHAMP=<id>` `kit.spec.ts`, then `make-posts.mjs`                                     |
-| 16 How to play (carousel and story)                                  | a duel's controls (numbered from their boxes), 2v2's orb spots, the ring; Pyranda's buttons            | `guide.spec.ts`, `CHAMP=pyranda` `kit.spec.ts`, then `POSTS=0 GUIDE=1 make-posts.mjs` |
-| 17 What's new (carousel and story)                                   | the Lobby at Golden Hour with a streak, the Mythic Hall's Void Shards, a rainbow gift box in the Plaza | `news.spec.ts` (frame `plaza-3`), then `POSTS=0 NEWS=1 make-posts.mjs`                |
-| 18 iPhone beta (post and story)                                      | the app icon over the duel (post 11's pair)                                                            | `battles.spec.ts`, then `POSTS=0 BETA=1 make-posts.mjs`                               |
-| 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                                  | `skins.spec.ts`, `make-reel.py`                                                       |
-| 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                                        | `report.spec.ts`, then `make-posts.mjs`                                               |
-| 11 Play it like an app                                               | the app icon, and Safari's steps (iOS, not the game)                                                   | `HOWTO=1 make-posts.mjs`; new iOS: new screenshots                                    |
-| 12 Plaza, 13 Friends                                                 | the Plaza (made-up players placed by world coordinates), the Friends sheet (made-up friends)           | `screens.spec.ts`, then pick the frame again by eye                                   |
-| 1 Welcome, 4 Lumiwick                                                | paintings only                                                                                         | `make-posts.mjs`                                                                      |
+| Post                                                                 | Shows of the game                                                                                   | Retake with                                                                              |
+| -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| 2 Duels, 5 Teams, 7 Free-for-all, 9 Spire, 11's cover and last slide | a real battle, whole screen: court, fighters, effects, HUD and touch controls                       | `battles.spec.ts`, then pick the frame again by eye                                      |
+| 3 Roster                                                             | the fighters' drawings, names and elements (packages/shared)                                        | `make-posts.mjs`                                                                         |
+| 6 Pyranda, 14 Terradon, 15 Sunbara (champion spotlights)             | the drawing, and each skill's button as a phone shows it in battle (owner, 28 Nov)                  | `CHAMP=<id>` `kit.spec.ts`, then `make-posts.mjs`                                        |
+| 16 How to play (carousel and story)                                  | a duel's controls (numbered from their boxes), 2v2's orb spots, the ring; Pyranda's buttons         | `guide.spec.ts`, `CHAMP=pyranda` `kit.spec.ts`, then `POSTS=0 GUIDE=1 make-posts.mjs`    |
+| 17 What's new (carousel and story)                                   | the Lobby in a den, Ranks → Cup, the Pets tab, a heritage figure from each set, the duel's ultimate | `update.spec.ts`, `heritage.spec.ts`, then `POSTS=0 NEWS=1 make-posts.mjs`               |
+| 19 Pets (carousel and story)                                         | the Shop's Pets tab (prices blurred), your pet following you in the Plaza                           | `update.spec.ts` (frame `plaza-pet-1`), then `POSTS=0 PETS=1 make-posts.mjs`             |
+| 20 Heritage sets (carousel and story)                                | one figure per Legendary heritage set in the fitting room, at its victory's peak                    | `heritage.spec.ts` (frames in `HERITAGE_SETS`), then `POSTS=0 HERITAGE=1 make-posts.mjs` |
+| 18 iPhone beta (post and story)                                      | the app icon over the duel (post 11's pair)                                                         | `battles.spec.ts`, then `POSTS=0 BETA=1 make-posts.mjs`                                  |
+| 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                               | `skins.spec.ts`, `make-reel.py`                                                          |
+| 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                                     | `report.spec.ts`, then `make-posts.mjs`                                                  |
+| 11 Play it like an app                                               | the app icon, and Safari's steps (iOS, not the game)                                                | `HOWTO=1 make-posts.mjs`; new iOS: new screenshots                                       |
+| 12 Plaza, 13 Friends                                                 | the Plaza (made-up players placed by world coordinates), the Friends sheet (made-up friends)        | `screens.spec.ts`, then pick the frame again by eye                                      |
+| 1 Welcome, 4 Lumiwick                                                | paintings only                                                                                      | `make-posts.mjs`                                                                         |
 
 Every post's frame copies Poster (colours, fonts, slabs: the CSS in
 `make-posts.mjs`), and captions name places in the game: when Poster's
@@ -237,30 +239,44 @@ game; the brand mark reads TUSSLE in white and TAILS in the title's gold.
 Launch on a Friday, the first day of a Golden Hour weekend, then a post
 every day for two weeks:
 
-| Date (PT)           | Post                                   |
-| ------------------- | -------------------------------------- |
-| Fri 4 Dec, 5:40 PM  | 1. Welcome, 2. Duels, 16. How to play  |
-| Sat 5 Dec, 9:40 AM  | 18. iPhone beta (story 5:45 PM)        |
-| Sat 5 Dec, 5:40 PM  | 3. The roster                          |
-| Sun 6 Dec, 5:40 PM  | 17. What's new (Golden Hour from 6 PM) |
-| Mon 7 Dec, 5:40 PM  | 4. Raid boss: Lumiwick                 |
-| Tue 8 Dec, 5:40 PM  | 12. The Plaza                          |
-| Wed 9 Dec, 5:40 PM  | 5. 2v2 teams                           |
-| Fri 11 Dec, 5:40 PM | 14. Terradon                           |
-| Sat 12 Dec, 5:40 PM | 13. Bring your friends                 |
-| Sun 13 Dec, 5:40 PM | 7. Free-for-all                        |
-| Mon 14 Dec, 5:40 PM | 15. Sunbara                            |
-| Tue 15 Dec, 5:40 PM | 10. Found a bug? Tell us               |
-| Wed 16 Dec, 5:40 PM | 6. Pyranda                             |
-| Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                     |
-| Sat 19 Dec, 5:40 PM | 9. The Spire                           |
+| Date (PT)           | Post                                  |
+| ------------------- | ------------------------------------- |
+| Fri 4 Dec, 5:40 PM  | 1. Welcome, 2. Duels, 16. How to play |
+| Sat 5 Dec, 9:40 AM  | 18. iPhone beta (story 5:45 PM)       |
+| Sat 5 Dec, 5:40 PM  | 3. The roster                         |
+| Sun 6 Dec, 5:40 PM  | 17. What's new (the Cup's last night) |
+| Mon 7 Dec, 5:40 PM  | 4. Raid boss: Lumiwick                |
+| Tue 8 Dec, 5:40 PM  | 20. Heritage sets                     |
+| Wed 9 Dec, 5:40 PM  | 5. 2v2 teams                          |
+| Thu 10 Dec, 5:40 PM | 19. Pets                              |
+| Fri 11 Dec, 5:40 PM | 14. Terradon                          |
+| Sat 12 Dec, 5:40 PM | 13. Bring your friends                |
+| Sun 13 Dec, 5:40 PM | 7. Free-for-all                       |
+| Mon 14 Dec, 5:40 PM | 15. Sunbara                           |
+| Tue 15 Dec, 5:40 PM | 10. Found a bug? Tell us              |
+| Wed 16 Dec, 5:40 PM | 6. Pyranda                            |
+| Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                    |
+| Fri 18 Dec, 5:40 PM | 12. The Plaza                         |
+| Sat 19 Dec, 5:40 PM | 9. The Spire                          |
 
 Each post's story goes up at 11:40 AM PT the next day. **Post 11** (Play it
 like an app) is out of the plan until the owner sends new iPhone
 screenshots: the ones in `scripts/instagram/phone/` show the old name on the
 icon, the share sheet and the Add to Home Screen box. With new ones, run
 `phone-howto.py` and `HOWTO=1`, then put it back on a free evening (Thu
-10 Dec was kept for it).
+10 Dec went to Pets on 4 Dec; Sun 20 Dec is free).
+
+**The 4 Dec update** (owner via the coordinator, 4 Dec: "update the posts
+so they reflect the game's changes and promote the new features"): post 17
+was redone for the Weekend Cup (#859), pets (#843), dens (#868), the five
+Legendary heritage sets (Hồn Việt and #860, #866, #869, #872: worded as
+celebrations, one figure each, no stereotypes) and the ultimates' moment
+(#864, #871); posts 20 (heritage) and 19 (pets) were added, and 12 (the
+Plaza) moved to Fri 18 Dec so it can be retaken with pets in it. Waiting
+on open PRs, so not posted yet: a "play in six languages" post only once
+#867 (the whole game translated) is on main, otherwise it says "menus and
+main screens"; the Weekend Cup's frame only once #876 is on main (the
+title Weekend Champion is on main already). Never coin or shard amounts.
 
 The first plan (30 Nov to 16 Dec, as Element Arena) went out until 2 Dec
 and is archived on the account.
