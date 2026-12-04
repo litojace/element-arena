@@ -32,8 +32,15 @@ decides, merges and coordinates on its own, without waiting to be asked:
 - **Still ask the owner first** for what can't be taken back or reaches
   outside the game: real-money prices and in-app purchases, store listings
   and legal text, deleting or exposing player data, secrets and accounts,
-  production settings outside this repo, and anything a security finding
-  turns up.
+  and production settings outside this repo.
+- **Fix security holes without asking** (owner, 4 Dec): a hole in the
+  game's own code or database (a function players can call that only the
+  server should, a check the client can skip) is fixed like any bug, in
+  the usual lanes, with a test that proves it is closed. Keep how to
+  exploit it out of the repo and the PR, which are public: name the fix,
+  not the attack. Tell the owner after, in your summary. A fix that would
+  delete or expose player data, rotate a secret or change an account or a
+  production setting outside the repo still asks first.
 - **The owner lives in the US** (Orange County, California), though they
   write in Vietnamese (owner, 23 Nov). Give times in US Pacific time
   (`America/Los_Angeles`, PT), schedule check-ins and scheduled tasks in
