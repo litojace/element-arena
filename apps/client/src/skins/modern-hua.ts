@@ -8,6 +8,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { CHESTNUT, bladeLine, lanternSpot } from "./legend-details";
+import { headSpan, skullTop, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
  * Hua Yun (Legendary): Chinese heritage. Every figure wears clothes of its
@@ -133,16 +134,13 @@ const lantern = (k: Kit, x: number, y: number, r: number, i: number) =>
     GOLD,
     0.7,
   );
-/** A brow band round the head-top at y. */
-function band(k: Kit, y: number, w: number, fill: string, h = 6) {
-  const x = hx(k),
-    ww = k.side ? w * 0.85 : w;
-  return k.path(
-    `M${x - ww} ${y + 2}Q${x} ${y - 7} ${x + ww} ${y + 2}L${x + ww - 1} ${y + 2 + h}Q${x} ${y - 7 + h} ${x - ww + 1} ${y + 2 + h}Z`,
-    fill,
-    k.ink,
-    0.8,
-  );
+/**
+ * A band round the head, its top edge's middle at y - 2.5: it meets the
+ * head's own outline on both sides and curves round the skull (head-fit.ts),
+ * in every view. `_w` was its old width, kept so the designs read the same.
+ */
+function band(k: Kit, y: number, _w: number, fill: string, h = 6) {
+  return wrapBand(k, y - 2.5, h, fill);
 }
 
 // ---- Held pieces re-forged (their own taken off: SkinArt.heldOff in hua-art.ts).
@@ -321,11 +319,7 @@ export const HUA: Record<CharacterId, Design> = {
     k.put(
       "flame",
       band(k, k.ht + 22, 28, RED) +
-        k.line(
-          `M${hx(k) - 24} ${k.ht + 25}Q${hx(k)} ${k.ht + 17} ${hx(k) + 24} ${k.ht + 25}`,
-          GOLD,
-          1,
-        ),
+        k.line(wrapBandLine(k, k.ht + 19.5, 6, 0.5, 3), GOLD, 1),
     );
   },
   // Longzhou, the dragon-boat paddler: a sleeveless river-blue vest with a
@@ -1320,22 +1314,22 @@ export const HUA: Record<CharacterId, Design> = {
           ),
       );
     }
+    // The skullcap covers the crown of the head down to the moss line:
+    // Mossloth's head-top anchor sits well below its skull, so it measures
+    // from the skull, and its rim meets the head's own outline.
     const x = hx(k),
-      y = k.ht + 18,
-      w = k.side ? 24 : 30;
+      top = skullTop(k),
+      y = top + 17;
+    const [x0, x1] = headSpan(k, y + 3);
     k.put(
       "flame",
       k.path(
-        `M${x - w} ${y + 3}Q${x - w} ${y - 12} ${x} ${y - 14}Q${x + w} ${y - 12} ${x + w} ${y + 3}Q${x} ${y - 4} ${x - w} ${y + 3}Z`,
+        `M${x0 + 0.8} ${y + 3}C${x0 + 0.8} ${top - 8} ${x1 - 0.8} ${top - 8} ${x1 - 0.8} ${y + 3}Q${(x0 + x1) / 2} ${y - 3} ${x0 + 0.8} ${y + 3}Z`,
         INK,
         k.ink,
         0.8,
       ) +
-        k.line(
-          `M${x - w + 2} ${y}Q${x} ${y - 6} ${x + w - 2} ${y}`,
-          "#4a4858",
-          1.2,
-        ) +
+        k.line(wrapBandLine(k, y - 2, 4, 0.5, 3), "#4a4858", 1.2) +
         (k.back
           ? k.path(`M${x - 6} ${y}l-4 14M${x + 6} ${y}l4 14`, "none", INK, 2)
           : ""),

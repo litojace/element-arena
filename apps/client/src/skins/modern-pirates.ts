@@ -59,6 +59,16 @@ function belt(k: Kit, sash: string, buckleGlow?: string) {
     (buckleGlow ? k.lume("pulse", buckle, 5, buckleGlow) : buckle);
 }
 
+/**
+ * Where the Moonsail Bosun's sailor cap sits: its brim's centre and tilt.
+ * Worn on the crown, its brim well above the brow (it once sat across the
+ * middle of the forehead), tipped toward its left ear.
+ */
+export const sailorCap = (k: Kit) => ({
+  x: k.side ? k.hx - k.side * 2 : k.hx + (k.back ? -10 : 10),
+  y: k.ht + 6,
+  tilt: k.side ? 0 : k.back ? -12 : 12,
+});
 /** A dome that fits the head (a cap's crown): the same from every side. */
 function dome(k: Kit, y: number, w: number, h: number, fill: string, x = k.hx + k.side * 2) {
   return k.path(`M${x - w} ${y}C${x - w} ${y - h * 1.33} ${x + w} ${y - h * 1.33} ${x + w} ${y}Q${x} ${y + 5} ${x - w} ${y}Z`, fill);
@@ -524,9 +534,7 @@ export const PIRATES: Partial<Record<CharacterId, Design>> = {
     }
     // The sailor's cap, tipped toward its left ear (the viewer's right from
     // the front, left from behind), upright in profile.
-    const x = k.side ? k.hx - k.side * 2 : k.hx + (k.back ? -10 : 10),
-      y = k.ht + 14;
-    const tilt = k.side ? 0 : k.back ? -12 : 12;
+    const { x, y, tilt } = sailorCap(k);
     const pin = k.back ? "" : k.lume("twinkle", k.path(`M${x + k.side * 12 + 4} ${y - 8}A5 5 0 1 0 ${x + k.side * 12 + 4} ${y + 1}A4 4 0 1 1 ${x + k.side * 12 + 4} ${y - 8}Z`, "#fff3c4", k.ink, 0.5), 1, "#fff3c4");
     k.put("flame", `<g transform="rotate(${tilt} ${x} ${y})">` + dome(k, y - 3, 18, 14, "#f7f7fb", x) +
       `<ellipse cx="${x}" cy="${y}" rx="22" ry="6" fill="#f7f7fb" stroke="${k.ink}" stroke-width="1"/>` + k.line(`M${x - 20} ${y - 1}Q${x} ${y + 4} ${x + 20} ${y - 1}`, "#d8d8e4", 1) + pin + "</g>");

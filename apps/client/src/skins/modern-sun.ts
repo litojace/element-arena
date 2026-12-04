@@ -8,6 +8,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
+import { bandFront, wrapBand } from "./head-fit";
 
 /**
  * Sun Dynasty (Legendary): the court of a desert kingdom in gold and lapis.
@@ -463,8 +464,19 @@ const scales = (k: Kit, y0: number, y1: number, color: string) => {
 };
 
 // ---- Headwear. `y` is the brow line on the head-top, above the eyes.
-/** A gold band round the head-top: front, profile (shorter), behind. */
-function band(k: Kit, y: number, w: number, fill = GOLD, h = 5) {
+/**
+ * A gold band round the head, its top edge's middle at y - 3: it meets the
+ * head's own outline on both sides and curves round the skull (head-fit.ts),
+ * in every view. `_w` was its old width, kept so the designs read the same.
+ */
+function band(k: Kit, y: number, _w: number, fill = GOLD, h = 5) {
+  return wrapBand(k, y - 3, h, fill, GOLD_D, 0.7);
+}
+/**
+ * A gold band round a hat or headcloth at y, w wide: it follows the hat's
+ * own lower edge, not the head (a crown wider or narrower than the head).
+ */
+function hatBand(k: Kit, y: number, w: number, fill = GOLD, h = 5) {
   const x = hx(k),
     ww = k.side ? w * 0.85 : w;
   return k.path(
@@ -474,11 +486,11 @@ function band(k: Kit, y: number, w: number, fill = GOLD, h = 5) {
     0.7,
   );
 }
-/** Where a band's front jewel sits: its middle from the front, toward the face in profile. */
-const brow = (k: Kit, y: number, w: number) => ({
-  x: hx(k) + (k.side ? k.side * w * 0.55 : 0),
-  y: y - (k.side ? 1.5 : 3),
-});
+/** Where a band's front jewel sits: on its middle from the front, toward the face in profile. */
+const brow = (k: Kit, y: number, _w: number) => {
+  const [x, yy] = bandFront(k, y - 3, 5);
+  return { x, y: yy - 1 };
+};
 /**
  * A striped headcloth: the cloth over the head-top in stripes, a gold brow
  * band, and from the front the two lappets falling beside the head, outside
@@ -526,7 +538,7 @@ function headcloth(k: Kit, y: number, w: number, a: string, b: string) {
         b,
         2,
       ) +
-      band(k, y, w + 1, GOLD, 4)
+      hatBand(k, y, w + 1, GOLD, 4)
     );
   if (k.side)
     return (
@@ -541,14 +553,14 @@ function headcloth(k: Kit, y: number, w: number, a: string, b: string) {
       ) +
       crown +
       stripes(x - w + 6, x + w - 6) +
-      band(k, y, w + 1, GOLD, 4)
+      hatBand(k, y, w + 1, GOLD, 4)
     );
   return (
     lappet(-1) +
     lappet(1) +
     crown +
     stripes(x - w + 6, x + w - 6) +
-    band(k, y, w + 1, GOLD, 4)
+    hatBand(k, y, w + 1, GOLD, 4)
   );
 }
 /** A tall cap (cone cut flat), its band and a finial on top. */
@@ -567,7 +579,7 @@ function tallCap(
       `M${x - ww} ${y + 3}L${x - ww * 0.55} ${y - h}Q${x} ${y - h - 4} ${x + ww * 0.55} ${y - h}L${x + ww} ${y + 3}Q${x} ${y - 5} ${x - ww} ${y + 3}Z`,
       fill,
     ) +
-    band(k, y, w + 1, GOLD, 4) +
+    hatBand(k, y, w + 1, GOLD, 4) +
     finial
   );
 }
@@ -927,7 +939,7 @@ export const SUN: Record<CharacterId, Design> = {
           "#c8b890",
           1.1,
         ) +
-        band(k, y, w - 1, GOLD, 3) +
+        hatBand(k, y, w - 1, GOLD, 3) +
         (k.back ? "" : beads),
     );
   },
@@ -1091,7 +1103,7 @@ export const SUN: Record<CharacterId, Design> = {
     k.put(
       "flame",
       turban(k, y, w, "#f7ecd4", "#d8c4a0") +
-        band(k, y, w, GOLD, 3) +
+        hatBand(k, y, w, GOLD, 3) +
         (k.back
           ? ""
           : k.path(
@@ -1169,7 +1181,7 @@ export const SUN: Record<CharacterId, Design> = {
           "#e8705a",
           1.4,
         ) +
-        band(k, y, w, GOLD, 3) +
+        hatBand(k, y, w, GOLD, 3) +
         coins,
     );
     pomegranate(k);
@@ -1447,7 +1459,7 @@ export const SUN: Record<CharacterId, Design> = {
             k.line(`M${px + 3} ${y}L${px + 5} ${y + 4}`, "#2a2a36", 1.4)
           );
         })();
-    k.put("flame", tail + cap + band(k, y, w, GOLD, 3) + pen);
+    k.put("flame", tail + cap + hatBand(k, y, w, GOLD, 3) + pen);
   },
   // Oasis Keeper: a palm-woven tunic with a green sash, a date-palm
   // pectoral, a crown of palm fronds on a gold band.
@@ -1553,7 +1565,7 @@ export const SUN: Record<CharacterId, Design> = {
       k.path(
         `M${x - w} ${y + 4}Q${x - w - 3} ${y - 22} ${x} ${y - 24}Q${x + w + 3} ${y - 22} ${x + w} ${y + 4}Q${x} ${y - 5} ${x - w} ${y + 4}Z`,
         "#f7f0dc",
-      ) + band(k, y, w, GOLD, 3),
+      ) + hatBand(k, y, w, GOLD, 3),
     );
     onPole(k, (px, py) => {
       const feathers = Array.from({ length: 7 }, (_, i) => {

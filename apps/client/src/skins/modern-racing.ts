@@ -38,7 +38,7 @@ export const RACERS: Record<CharacterId, Racer> = {
   wombolder: { suit: "#3a3a48", stripe: "#d8ff3a", glow: "#d8ff3a", number: "44", head: "goggles", lift: 8 },
   shadopus: { suit: "#14121f", stripe: "#ff4fd8", glow: "#ff4fd8", number: "88", head: "headset" },
   pangrove: { suit: "#1f7a3a", stripe: "#ffd23f", glow: "#e6ff8a", number: "15", head: "goggles" },
-  mossloth: { suit: "#8fd0b0", stripe: "#ff8fbe", glow: "#ffffff", number: "0", head: "cap" },
+  mossloth: { suit: "#8fd0b0", stripe: "#ff8fbe", glow: "#ffffff", number: "0", head: "cap", lift: 7 },
 };
 
 const cx = (k: Kit) => k.C + k.side * 3;
