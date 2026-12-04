@@ -8,6 +8,7 @@ import {
   RAID_REWARDS,
 } from "../../packages/shared/src/raid";
 import { siteChampions } from "../../apps/site/tools/champion-data";
+import { skillIconFile } from "../../apps/site/tools/skill-icons";
 import {
   ORB_SHOWER,
   PLAZA,
@@ -220,6 +221,31 @@ describe("website", () => {
       for (const s of c.skins) expectLoop(s.id);
       expect(html).toContain(`data-champion="${c.id}"`);
     }
+  });
+
+  it("each champion's moves show the game's own icon (npx tsx apps/site/tools/gen-data.ts)", () => {
+    const icons = new Set<string>();
+    for (const c of siteChampions())
+      for (const m of [c.basic, ...c.skills, c.ultimate]) {
+        // One file per move, never shared by two moves.
+        expect(icons.has(m.icon), m.name).toBe(false);
+        icons.add(m.icon);
+        const file = path.join(SITE, `img/skills/${m.icon}.svg`);
+        expect(existsSync(file), m.name).toBe(true);
+        const svg = readFileSync(file, "utf8");
+        // Current with the game's art, and whole on its own: every gradient
+        // it draws with is defined in the file.
+        expect(svg, m.name).toBe(skillIconFile(m.name));
+        for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g))
+          expect(svg, `${m.name}: ${id}`).toContain(`id="${id}"`);
+      }
+    expect(icons.size).toBe(90);
+    // No icon left over from a move that is gone.
+    expect(
+      readdirSync(path.join(SITE, "img/skills"))
+        .map((f) => f.replace(/\.svg$/, ""))
+        .sort(),
+    ).toEqual([...icons].sort());
   });
 
   it("its Shop spotlight shows real Shop pieces, each playing in the fitting room (make-skin-clips.py)", () => {

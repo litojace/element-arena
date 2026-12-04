@@ -77,12 +77,15 @@ game's, not this page's.
 - **Words** (owner, 4 Dec: "write the numbers as numbers, not formal like
   'eighteen'; and a bit of Gen Z language, fresher"): numbers as digits
   ("18 creatures, 9 elements", "Best of 5", "7 zones, 10 floors each"), and
-  the page's own lines in the game's voice (docs/localization.md: cute,
-  funny, Gen Z, never rude): "zero chill", "peep their kit and drip",
-  "main character energy", "squad up", "bring your bestie", "pure drip,
-  never extra power". Still readable first: short sentences, no slang a
-  newcomer can't guess, US spelling. Words the game writes itself (boss
-  blurbs, skin lines, the pets' fair-play note) stay as the game has them,
+  the page's own lines in the game's English voice (docs/localization.md,
+  "English (en)", owner 4 Dec): "you", contractions, a friend on voice
+  chat; slang that lasts, one at most in a line ("a lot of clutch plays",
+  "you're the main character", "bring your bestie", "a glow-up, never extra
+  power", "lowkey iconic"); no chat abbreviations, fresh memes or emoji;
+  buttons plain (Play now, Join the iPhone beta). Still readable first:
+  short sentences, no slang a newcomer can't guess, US spelling. Words the
+  game writes itself (boss blurbs, skin lines, the pets' fair-play note)
+  stay as the game has them,
   and the heritage sets keep a warm, respectful line ("Japanese heritage,
   made with love"). "Coming soon" is white on the red fill: the red as
   words on ink was 3.65:1.
@@ -354,6 +357,24 @@ the boss on show downloads its picture, a real fight on that boss
 are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
+
+## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
+
+- **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and
+  the move below them show each move's own icon, the illustrated one the
+  game draws (`apps/client/src/skill-art.ts`). `gen-data.ts` writes each as
+  a file of its own, `img/skills/<move>.svg`, with only the gradients it
+  uses (`tools/skill-icons.ts`), so it is a plain picture under the CSP; the
+  JSON names it (`icon`). `site.test.ts` checks every move has its icon,
+  current with the game and whole, and none is left over.
+- **Thumbnails standing.** A skin's thumbnail (the panel's strip, the Shop's
+  and heritage picks) is cut from the end of its first action, where every
+  action settles back into the stance, not from the poster: a victory's
+  poster caught some mid-move (Hua Yun's Cindrake crouched).
+  `make-skin-clips.py --thumbs` cuts them from the recorded frames.
+- **Pets and Dens on a wide screen** (900 px and up): the picks stand under
+  the words, so the left column has no empty band, and the picture beside
+  them is larger (7 of 12 columns).
 
 ## Round 8: sharp pictures, smooth swaps, framed paintings (owner, 4 Dec)
 
@@ -764,6 +785,8 @@ and Google Play badges linking to the listings (Apple and Google allow their
 badges only for a live listing), and add the app links to the hero.
 
 ## Progress (keep current)
+
+Round 9 (owner, 4 Dec, evening): see "Round 9" above.
 
 Round 8 (owner, 4 Dec, afternoon): see "Round 8" above.
 
