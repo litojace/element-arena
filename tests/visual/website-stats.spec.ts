@@ -94,6 +94,12 @@ async function countCalls(page: Page) {
   return { calls, heads };
 }
 
+/** A person's first sign on the page (visit.js counts from it). */
+async function touch(page: Page) {
+  await page.mouse.move(40, 40);
+  await page.mouse.move(60, 80);
+}
+
 const day = (offset: number) => {
   const d = new Date(Date.UTC(2026, 11, 1) + offset * 86_400_000);
   return d.toISOString().slice(0, 10);
@@ -196,7 +202,16 @@ test.describe("website visits", () => {
     await serveSite(page);
     const { calls, heads } = await countCalls(page);
     await page.goto(LIVE, { referer: "https://www.google.com/search?q=x" });
+    // Nothing until someone is there: a robot that only renders the page
+    // never moves, taps or types.
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(300);
+    expect(calls).toEqual([]);
+    await touch(page);
     await expect.poll(() => calls.length).toBe(1);
+    // Once a page, however much they move.
+    await touch(page);
+    await page.keyboard.press("Shift");
     expect(calls[0]).toEqual({
       p_path: "/",
       p_source: "google.com",
@@ -210,6 +225,7 @@ test.describe("website visits", () => {
 
     // A second page the same day: a view, not a new visitor.
     await page.goto(`${LIVE}privacy/`, { referer: LIVE });
+    await page.keyboard.press("Tab");
     await expect.poll(() => calls.length).toBe(2);
     expect(calls[1]).toEqual({
       p_path: "/privacy/",
@@ -218,7 +234,10 @@ test.describe("website visits", () => {
     });
     // A campaign tag names its source; Support and Account count too.
     await page.goto(`${LIVE}support/?utm_source=Instagram`);
+    await touch(page);
+    await expect.poll(() => calls.length).toBe(3);
     await page.goto(`${LIVE}account/`);
+    await touch(page);
     await expect.poll(() => calls.length).toBe(4);
     expect(calls[2]).toMatchObject({
       p_path: "/support/",
@@ -230,6 +249,7 @@ test.describe("website visits", () => {
       localStorage.setItem("ea-visit-day", "2020-01-01"),
     );
     await page.goto(LIVE);
+    await touch(page);
     await expect.poll(() => calls.length).toBe(5);
     expect(calls[4]).toMatchObject({ p_new_today: true, p_source: "" });
   });
@@ -244,7 +264,84 @@ test.describe("website visits", () => {
     const { calls } = await countCalls(page);
     await page.goto(LIVE);
     await page.waitForLoadState("networkidle");
+    await touch(page);
+    await page.waitForTimeout(300);
     expect(calls).toEqual([]);
+  });
+
+  for (const [name, ua] of [
+    [
+      "Googlebot",
+      "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.88 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    ],
+    [
+      "GoogleOther",
+      "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.8127.88 Mobile Safari/537.36 (compatible; GoogleOther)",
+    ],
+    [
+      "Claude",
+      "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0; +Claude-User@anthropic.com)",
+    ],
+    [
+      "a headless browser",
+      "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    ],
+  ])
+    test(`${name} counts nothing, even when it moves`, async ({ browser }) => {
+      const context = await browser.newContext({ userAgent: ua });
+      const page = await context.newPage();
+      try {
+        await serveSite(page);
+        const { calls } = await countCalls(page);
+        await page.goto(LIVE);
+        await page.waitForLoadState("networkidle");
+        await touch(page);
+        await page.goto(`${LIVE}iphone/`);
+        await page.waitForTimeout(300);
+        expect(calls).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+  test("the iPhone short link counts at once, before it moves on", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    // TestFlight isn't reached from the harness.
+    await page.route("https://testflight.apple.com/**", (r) =>
+      r.fulfill({ contentType: "text/html", body: "TestFlight" }),
+    );
+    const { calls } = await countCalls(page);
+    await page.goto(`${LIVE}iphone/?utm_source=ig`);
+    await expect.poll(() => calls.length).toBe(1);
+    expect(calls[0]).toEqual({
+      p_path: "/iphone/",
+      p_source: "ig",
+      p_new_today: true,
+    });
+  });
+
+  test("an admin's device stops counting once it opens the stats page", async ({
+    page,
+  }) => {
+    await serveSite(page);
+    await signIn(page);
+    await fakeStats(page, "admin");
+    const { calls } = await countCalls(page);
+    await page.goto(LIVE);
+    await touch(page);
+    await expect.poll(() => calls.length).toBe(1);
+    await page.goto(`${LIVE}stats/`);
+    await expect(page.locator("#st-on")).toBeVisible();
+    expect(calls).toHaveLength(1);
+    await page.goto(LIVE);
+    await page.waitForLoadState("networkidle");
+    await touch(page);
+    await page.goto(`${LIVE}privacy/`);
+    await touch(page);
+    await page.waitForTimeout(300);
+    expect(calls).toHaveLength(1);
   });
 
   test("the stats page sends a signed-out visitor to sign in", async ({
@@ -327,6 +424,10 @@ test.describe("website visits", () => {
 
       await page.locator("#st-sources").scrollIntoViewIfNeeded();
       await snap(page, testInfo, `stats-${size.width}x${size.height}-tables`);
+      // What is and isn't counted, read in full under the tables.
+      await page.locator(".stats-note").scrollIntoViewIfNeeded();
+      await expect(page.locator(".stats-note")).toContainText("aren't counted");
+      await snap(page, testInfo, `stats-${size.width}x${size.height}-note`);
 
       // A bar's tooltip names its day and counts, inside the chart's card.
       await page.locator("#st-chart .bar").last().hover();

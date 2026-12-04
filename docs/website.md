@@ -479,6 +479,30 @@ analytics services", and "Website visits" under Technical information).
   it last counted (`ea-visit-day`), so a visitor counts once a day per
   browser. Only on `tussletails.com` and `www.`, never in an automated
   browser (`navigator.webdriver`), so tests and local copies count nothing.
+- **People, not robots (owner, 4 Dec):** the first three days counted far
+  more visitors than came to play. The database's request logs showed why:
+  of 75 counts in one day, about 11 came from Orange County (most likely the
+  owner) and perhaps 6 more looked like people; the rest were Googlebot and GoogleOther (which render
+  pages and run their scripts), Meta's link checkers, scanners on Amazon,
+  OVH, Scaleway and other hosts, and a burst of one old Chrome user agent
+  from many networks in 13 minutes. Each opens the page with empty storage,
+  so each read as a new visitor. Since then `visit.js`:
+  - skips a browser whose user agent says it is a crawler, an assistant
+    (Claude, ChatGPT, Perplexity), a link preview or a headless or testing
+    browser ("Cubot", a phone brand, is not a bot);
+  - counts a page only at the first sign of a person: `pointerdown`,
+    `pointermove`, `touchstart`, `keydown` or `wheel` (not `scroll`: a link
+    to `/#champions` scrolls with nobody there). `/iphone/` still counts at
+    once: it moves on to TestFlight in a second, and whoever opened it
+    tapped a link;
+  - skips the admins' own devices: the stats page, once it shows the counts,
+    sets `ea-visit-skip` on the device.
+
+  Counts from before 4 Dec include those robots and can't be told apart
+  (the table keeps totals only). A robot that fakes a normal browser and
+  moves the mouse still counts; the request logs (Supabase, about a day)
+  are the place to check by hand.
+
 - **What is kept:** `site_visit_days`, one row per Pacific day, page and
   source, with views and visitors: no account, IP address, cookie or id.
   Paths and sources that don't look like ours fold into `/(other)` and
@@ -501,7 +525,9 @@ analytics services", and "Website visits" under Technical information).
   `select day, sum(visitors), sum(views) from site_visit_days group by day order by day desc;`
 - **Tests:** `tests/integration/site-visits.test.ts` (counts, admin only,
   junk and the day's cap), `tests/visual/website-stats.spec.ts` (what each
-  page sends, and the stats page at phone and desktop sizes) and
+  page sends, from the first sign of a person; robots, Claude and an
+  admin's device sending nothing; and the stats page at phone and desktop
+  sizes) and
   `tests/unit/site.test.ts` (every page loads it; the bundle is current).
 
 ## What we took from big games' sites
