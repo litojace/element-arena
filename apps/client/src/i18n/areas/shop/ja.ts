@@ -35,7 +35,7 @@ const lines: Lines<typeof shop> = {
   "shop.collection.hero-squad": "ヒーロー隊",
   "shop.collection.neon-campus": "ネオン学園",
   "shop.collection.stars-stripes": "星条旗",
-  "shop.collection.starlight-idol": "スターライト・アイドル",
+  "shop.collection.starlight-idol": "スターアイドル",
   "shop.collection.birthstone": "誕生石",
   "shop.collection.rainy-day": "雨の日",
   "shop.collection.grand-prix": "グランプリ",

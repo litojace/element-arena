@@ -922,7 +922,7 @@ const lines: Lines<typeof shop> = {
     "Una bola disco gira y las luces barren la pista",
 
   "shop.season.aurora": "Senderos Aurora",
-  "shop.season.ember": "Festival de Brasas",
+  "shop.season.ember": "Feria de Brasas",
   "shop.season.tide": "Viaje de Mareas",
   "shop.season.astral": "Carnaval Astral",
 
@@ -975,10 +975,10 @@ const lines: Lines<typeof shop> = {
   "shop.reward.season-colors.text": "Una paleta completa para cada luchador",
   "shop.reward.season-aurora-victory": "Final Senderos Aurora",
   "shop.reward.season-victory.text": "Una constelación de estrellas fugaces",
-  "shop.reward.season-ember-frame": "Marco Festival de Brasas",
-  "shop.reward.season-ember-aura": "Aura Festival de Brasas",
-  "shop.reward.season-ember-colors": "Colores Festival de Brasas",
-  "shop.reward.season-ember-victory": "Final Festival de Brasas",
+  "shop.reward.season-ember-frame": "Marco Feria de Brasas",
+  "shop.reward.season-ember-aura": "Aura Feria de Brasas",
+  "shop.reward.season-ember-colors": "Colores Feria de Brasas",
+  "shop.reward.season-ember-victory": "Final Feria de Brasas",
   "shop.reward.season-tide-frame": "Marco Viaje de Mareas",
   "shop.reward.season-tide-aura": "Aura Viaje de Mareas",
   "shop.reward.season-tide-colors": "Colores Viaje de Mareas",
