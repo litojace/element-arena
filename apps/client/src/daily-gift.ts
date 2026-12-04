@@ -19,17 +19,19 @@ import type { RevealItem } from "./reward-reveal";
 import { actions, button, esc } from "./ui/components";
 import { menuIcon } from "./menu-icons";
 import { enter, fadeIn, leave } from "./ui/motion";
+import { t } from "./i18n";
 import "./daily-gift.css";
 
 /** Confetti bits in the burst when today's gift is taken. */
 const BURST = 12;
 type Given = { coins: number; xp: number; item: string | null };
-const itemName = (id: string) => LOOK_ITEM_BY_ID[id]?.name ?? "A cosmetic";
+const itemName = (id: string) =>
+  LOOK_ITEM_BY_ID[id]?.name ?? t("results.gift.cosmetic");
 /** A gift in words: "75 coins", "150 XP", "Firefly aura". */
 export function giftLabel(g: Given) {
   if (g.item) return itemName(g.item);
-  if (g.xp) return `${g.xp} XP`;
-  return `${g.coins} coins`;
+  if (g.xp) return t("results.gift.xp", { n: g.xp });
+  return t("results.coins", { n: g.coins });
 }
 /** The day after `day` in the calendar (7 is followed by 1). */
 export const dayAfter = (day: number) => (day >= DAILY_GIFT_DAYS ? 1 : day + 1);
@@ -57,7 +59,7 @@ export function giftReveal(
     id: look.id,
     slot: look.slot,
     name: look.name,
-    source: `Daily gift · Day ${day}`,
+    source: t("results.gift.source", { day }),
   };
 }
 
@@ -69,11 +71,23 @@ function dayTile(day: number, s: DailyGiftState, given?: Given) {
   const taken = day < s.day || (day === s.day && s.claimed);
   const today = day === s.day;
   const picture = g.item ? "sparkle" : g.xp ? "star" : "coin";
-  const amount = g.item ? "Aura" : g.xp ? `${g.xp} XP` : String(g.coins);
+  const amount = g.item
+    ? t("results.gift.aura")
+    : g.xp
+      ? t("results.gift.xp", { n: g.xp })
+      : String(g.coins);
   // Its kind (coins, XP, a cosmetic) sets the tile's colour in the theme;
   // --i staggers the row's entrance.
   const kind = g.item ? "is-item" : g.xp ? "is-xp" : "is-coins";
-  return `<li class="gift-day ${kind}${taken ? " is-taken" : ""}${today ? " is-today" : ""}" style="--i:${day - 1}" aria-label="Day ${day}: ${esc(giftLabel(g))}${taken ? ", taken" : today ? ", today" : ""}"${today ? ' aria-current="date"' : ""}><small>Day ${day}</small><span class="gift-day-art" aria-hidden="true">${menuIcon(taken ? "check" : picture)}</span><b>${esc(amount)}</b></li>`;
+  const label = t(
+    taken
+      ? "results.gift.dayAria.taken"
+      : today
+        ? "results.gift.dayAria.today"
+        : "results.gift.dayAria",
+    { day, gift: giftLabel(g) },
+  );
+  return `<li class="gift-day ${kind}${taken ? " is-taken" : ""}${today ? " is-today" : ""}" style="--i:${day - 1}" aria-label="${esc(label)}"${today ? ' aria-current="date"' : ""}><small>${esc(t("results.gift.day", { day }))}</small><span class="gift-day-art" aria-hidden="true">${menuIcon(taken ? "check" : picture)}</span><b>${esc(amount)}</b></li>`;
 }
 
 /** The dialog for a calendar: waiting to be claimed, or already taken today. */
@@ -84,31 +98,39 @@ export function giftMarkup(s: DailyGiftState, given?: Given) {
   const week = giftOn(DAILY_GIFT_DAYS, s);
   const title = s.claimed
     ? given
-      ? `Day ${s.day}: +${giftLabel(given)}`
-      : "Today's gift is yours"
-    : `Today's gift: ${giftLabel(today)}`;
+      ? t("results.gift.title.given", { day: s.day, gift: giftLabel(given) })
+      : t("results.gift.title.claimed")
+    : t("results.gift.title.waiting", { gift: giftLabel(today) });
   const sub = s.claimed
-    ? `Tomorrow: ${giftLabel(next)}`
-    : `Come back every day. Day ${DAILY_GIFT_DAYS}: ${week.item ? `the ${itemName(week.item)}` : `${last.coins} coins`}.`;
+    ? t("results.gift.tomorrow", { gift: giftLabel(next) })
+    : week.item
+      ? t("results.gift.comeBack.item", {
+          day: DAILY_GIFT_DAYS,
+          item: itemName(week.item),
+        })
+      : t("results.gift.comeBack.coins", {
+          day: DAILY_GIFT_DAYS,
+          n: String(last.coins),
+        });
   const days = Array.from({ length: DAILY_GIFT_DAYS }, (_, i) =>
     dayTile(i + 1, s, given),
   ).join("");
   const buttons = s.claimed
     ? actions(
-        button("Got it", {
+        button(t("results.gift.gotIt"), {
           kind: "primary",
           attrs: { "data-gift-close": true },
         }),
       )
     : actions(
-        button("Later", { attrs: { "data-gift-close": true } }),
-        button("Claim", {
+        button(t("results.gift.later"), { attrs: { "data-gift-close": true } }),
+        button(t("results.gift.claim"), {
           kind: "primary",
           icon: "check",
           attrs: { "data-gift-claim": true },
         }),
       );
-  return `<div class="ui-modal gift-modal${s.claimed ? " is-claimed" : ""}" role="dialog" aria-modal="true" aria-label="Daily gift"><div class="ui-modal-body"><span class="ui-kicker">Daily gift · Day ${s.day} of ${DAILY_GIFT_DAYS}</span><b class="ui-title">${esc(title)}</b><span class="ui-modal-sub gift-sub">${esc(sub)}</span><ol class="gift-days">${days}</ol><small class="gift-rule">Miss a day and your row still goes on. Miss two and it starts again.</small></div>${buttons}</div>`;
+  return `<div class="ui-modal gift-modal${s.claimed ? " is-claimed" : ""}" role="dialog" aria-modal="true" aria-label="${esc(t("results.gift.aria"))}"><div class="ui-modal-body"><span class="ui-kicker">${esc(t("results.gift.kicker", { day: s.day, days: DAILY_GIFT_DAYS }))}</span><b class="ui-title">${esc(title)}</b><span class="ui-modal-sub gift-sub">${esc(sub)}</span><ol class="gift-days">${days}</ol><small class="gift-rule">${esc(t("results.gift.rule"))}</small></div>${buttons}</div>`;
 }
 
 export interface GiftDialogOptions {
@@ -181,9 +203,7 @@ export function openGiftDialog(o: GiftDialogOptions): GiftDialog {
     scrim
       .querySelectorAll<HTMLButtonElement>("button")
       .forEach((b) => (b.disabled = true));
-    const result = await o
-      .claim()
-      .catch(() => "Couldn't reach the server. Try again.");
+    const result = await o.claim().catch(() => t("results.gift.offline"));
     busy = false;
     if (!open) return;
     if (typeof result === "string") return draw(undefined, result);
