@@ -34,6 +34,15 @@
   white-space: nowrap;
   line-height: 1.35;
 }
+/* In another language (i18n), the clip reaches past the line both ways,
+   so Vietnamese marks under and over the capitals (the dots of NHIỆM VỤ,
+   cut at 667 × 375) show whole. Padding widens what overflow keeps; the
+   equal negative margins give the room back, so the head keeps its size
+   and the title its place. */
+:root[data-ui="poster"]:not(:lang(en)) .ui-panel-head .ui-title {
+  padding-block: 0.12em 0.18em;
+  margin-block: -0.12em -0.18em;
+}
 :root[data-ui="poster"] .ui-panel-head :is(.ui-kicker, small, p) {
   color: var(--head-dim);
 }
