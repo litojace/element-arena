@@ -1,6 +1,7 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { fighterPortrait } from "./fighter-art";
 import { avatar, esc } from "./ui/components";
+import { t } from "./i18n";
 
 /**
  * The result screen's Change fighter (bot matches): every fighter as a
@@ -12,8 +13,8 @@ export function fighterPickerMarkup(current: CharacterId) {
     .map((id) => {
       const c = CHARACTERS[id];
       const now = id === current;
-      return `<button type="button" class="fp-tile${now ? " is-current" : ""}" data-fp-pick="${id}" aria-pressed="${now}" aria-label="${esc(now ? `${c.name}, played last` : `Rematch with ${c.name}`)}">${avatar(fighterPortrait(id), { element: c.element, size: 48 })}<span>${esc(c.name)}</span></button>`;
+      return `<button type="button" class="fp-tile${now ? " is-current" : ""}" data-fp-pick="${id}" aria-pressed="${now}" aria-label="${esc(t(now ? "battle.picker.last" : "battle.picker.rematch", { name: c.name }))}">${avatar(fighterPortrait(id), { element: c.element, size: 48 })}<span>${esc(c.name)}</span></button>`;
     })
     .join("");
-  return `<div class="fp-screen"><h2>Change fighter</h2><p class="fp-note">Pick one and the rematch starts with it.</p><div class="fp-grid" role="group" aria-label="Fighters">${tiles}</div></div>`;
+  return `<div class="fp-screen"><h2>${t("match.result.changeFighter")}</h2><p class="fp-note">${t("battle.picker.note")}</p><div class="fp-grid" role="group" aria-label="${t("fighters.title")}">${tiles}</div></div>`;
 }

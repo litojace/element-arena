@@ -18,6 +18,7 @@ import { esc } from "./ui/components";
 import { t } from "./i18n";
 import type { ItemPreview, PreviewFact } from "./item-preview";
 import { previewShape, type PreviewShape } from "./skill-preview";
+import { comboName, comboText, skillName, skillText } from "./skill-words";
 
 /**
  * A fighter's skill, large (owner, 2 Dec 2026: "make tapping to see a
@@ -177,7 +178,7 @@ export function skillPreview(
         ? t("fighters.skill.fills")
         : t("fighters.skill.cooldown", { seconds: s.cooldown });
   const facts: PreviewFact[] = [
-    { label: t("fighters.skill.does"), text: s.description },
+    { label: t("fighters.skill.does"), text: skillText(s) },
   ];
   if (i === "basic")
     facts.push({
@@ -187,8 +188,8 @@ export function skillPreview(
   const combo = COMBOS[c];
   if (combo.setup === s.id || combo.payoff === s.id)
     facts.push({
-      label: t("fighters.skill.combo", { name: combo.name }),
-      text: combo.text,
+      label: t("fighters.skill.combo", { name: comboName(c) }),
+      text: comboText(c),
     });
   const tricks = skillTricks(c, s.name);
   if (tricks.length)
@@ -216,7 +217,7 @@ export function skillPreview(
       html: `<span class="ip-skill-art${diagram ? "" : " is-icon-only"}">${diagram}<span class="ip-skill-icon">${abilityIcon(s.name)}</span>${diagram ? `<small class="ip-reach-note">${esc(t("fighters.skill.reach"))}</small>` : ""}</span>`,
     },
     kicker: `${f.name} · ${slot} · ${key}`,
-    name: s.name,
+    name: skillName(s),
     kind,
     facts,
     accent: `var(--el-${f.element.toLowerCase()})`,

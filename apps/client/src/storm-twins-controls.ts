@@ -2,6 +2,19 @@ import { healthTrail } from "./raid-health-trail";
 import type { Snapshot } from "@arena/shared";
 import { mirrorTwinFor } from "./ascendant-storm-twins-art";
 import { setHudText } from "./hud-dom";
+import { t } from "./i18n";
+
+/** The twins' words, worded once (the bars are written with every snapshot). */
+const TWIN_WORDS = {
+  fizz: t("battle.twins.target", { name: "Fizz" }),
+  crackle: t("battle.twins.target", { name: "Crackle" }),
+  defeated: t("battle.twins.defeated"),
+  down: t("battle.twins.down"),
+  revives: t("battle.twins.revives"),
+  exposed: t("battle.twins.exposed"),
+  health: t("battle.twins.health"),
+  stagger: t("battle.twins.stagger"),
+};
 let targetId: string | undefined;
 /**
  * Is there a pair of twins to aim at? Their raid, and the Spire's floor 70
@@ -36,7 +49,7 @@ export function renderStormTargets(state: Snapshot, frame: HTMLElement) {
     panel = document.createElement("div");
     panel.id = "raid-storm-targets";
     panel.setAttribute("role", "group");
-    panel.setAttribute("aria-label", "Choose which twin to aim at");
+    panel.setAttribute("aria-label", t("battle.twins.group"));
     frame.append(panel);
   }
   panel.hidden = !twinsUp(state);
@@ -45,8 +58,7 @@ export function renderStormTargets(state: Snapshot, frame: HTMLElement) {
     return;
   }
   if (!panel.childElementCount) {
-    panel.innerHTML =
-      '<button type="button" data-twin-index="0" aria-pressed="false">Target Fizz</button><button type="button" data-twin-index="1" aria-pressed="false">Target Crackle</button>';
+    panel.innerHTML = `<button type="button" data-twin-index="0" aria-pressed="false">${TWIN_WORDS.fizz}</button><button type="button" data-twin-index="1" aria-pressed="false">${TWIN_WORDS.crackle}</button>`;
     for (const b of Array.from(
       panel.querySelectorAll<HTMLButtonElement>("button"),
     ))
@@ -64,10 +76,12 @@ export function renderStormTargets(state: Snapshot, frame: HTMLElement) {
       id = state.raid!.twins?.[index]?.id;
     b.disabled = !state.players.some((p) => p.id === id && p.hp > 0);
     b.setAttribute("aria-pressed", String(targetId === id));
-    b.title = `Aim at ${index ? "Crackle" : "Fizz"}. Tap again for automatic targeting.`;
+    b.title = t("battle.twins.target.title", {
+      name: index ? "Crackle" : "Fizz",
+    });
     // Mirror Charge: each button carries its twin's charge (written only when it changes).
     const charge = mirror?.twins.find((t) => t.id === id);
-    const label = `Target ${index ? "Crackle" : "Fizz"}${charge && charge.hits < charge.need ? (charge.sign > 0 ? " +" : " \u2212") : ""}`;
+    const label = `${index ? TWIN_WORDS.crackle : TWIN_WORDS.fizz}${charge && charge.hits < charge.need ? (charge.sign > 0 ? " +" : " \u2212") : ""}`;
     setHudText(b, label);
   }
 }
@@ -95,11 +109,16 @@ export function twinBars(state: Snapshot): TwinBarView[] {
       status: down
         ? state.phase === "finished"
           ? r.result === "victory"
-            ? "DEFEATED"
-            : "DOWN"
-          : `REVIVES IN ${Math.max(0, Math.ceil((t.reviveAt ?? state.time) - state.time))}s`
+            ? TWIN_WORDS.defeated
+            : TWIN_WORDS.down
+          : TWIN_WORDS.revives.replace(
+              "{seconds}",
+              String(
+                Math.max(0, Math.ceil((t.reviveAt ?? state.time) - state.time)),
+              ),
+            )
         : t.exposedUntil > state.time
-          ? "CORE EXPOSED"
+          ? TWIN_WORDS.exposed
           : "",
       percent,
       trail: healthTrail(`twin:${t.id}`, percent),
@@ -114,7 +133,7 @@ export function stormTwinHealth(state: Snapshot) {
   return `<div class="raid-twin-health">${twinBars(state)
     .map(
       (t, i) =>
-        `<div class="raid-twin-bar" style="--twin-color:${i ? "#8edfff" : "#ffe18b"}"><div><b>${t.name}</b><span>${t.status}</span></div><div class="raid-twin-track" role="progressbar" aria-label="${t.name} health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.percent)}"><i class="raid-boss-trail" style="width:${t.trail}%"></i><i class="raid-boss-fill" style="width:${t.percent}%"></i><span class="raid-boss-pct" aria-hidden="true">${Math.ceil(t.percent)}%</span></div><div class="raid-twin-stagger" title="${t.name} stagger"><i style="--fill:${t.stagger}"></i></div></div>`,
+        `<div class="raid-twin-bar" style="--twin-color:${i ? "#8edfff" : "#ffe18b"}"><div><b>${t.name}</b><span>${t.status}</span></div><div class="raid-twin-track" role="progressbar" aria-label="${TWIN_WORDS.health.replace("{name}", t.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.percent)}"><i class="raid-boss-trail" style="width:${t.trail}%"></i><i class="raid-boss-fill" style="width:${t.percent}%"></i><span class="raid-boss-pct" aria-hidden="true">${Math.ceil(t.percent)}%</span></div><div class="raid-twin-stagger" title="${TWIN_WORDS.stagger.replace("{name}", t.name)}"><i style="--fill:${t.stagger}"></i></div></div>`,
     )
     .join("")}</div>`;
 }

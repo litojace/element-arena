@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import { iconLabel } from "./menu-icons";
 export type FullscreenPlatform = "iphone" | "ipad" | "android" | "desktop";
 /** Rough platform guess for the instructions (iPadOS reports as a Mac with touch). */
@@ -23,17 +24,19 @@ export function fullscreenHelp(options: {
 }) {
   const { standalone, platform, canPrompt, canFullscreen } = options;
   if (standalone)
-    return `<h2 data-dialog-size="s">You are already fullscreen</h2><p>TussleTails is running from your home screen, so there are no browser bars in the way. Turn your ${platform === "ipad" ? "iPad" : "phone"} sideways for the best view.</p>${
+    return `<h2 data-dialog-size="s">${t("battle.fullscreen.already")}</h2><p>${platform === "ipad" ? t("battle.fullscreen.already.ipad") : t("battle.fullscreen.already.phone")}</p>${
       platform === "ipad"
-        ? '<p class="fullscreen-note">The clock and battery along the top belong to iPadOS, which keeps them on screen for home-screen apps; a web game cannot hide them. If the game opens in a window, use its window buttons (top left) to make it full screen.</p>'
+        ? `<p class="fullscreen-note">${t("battle.fullscreen.ipadNote")}</p>`
         : ""
     }`;
-  const apple =
-    '<ol class="fullscreen-steps"><li>Open this page in <b>Safari</b>.</li><li>Tap <b>Share</b> (the square with an arrow; on newer iOS it may be under the <b>⋯</b> button).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>TussleTails</b> from your home screen and turn your phone sideways.</li></ol>';
-  const android =
-    '<ol class="fullscreen-steps"><li>Open this page in <b>Chrome</b>.</li><li>Tap the <b>⋮</b> menu in the top corner.</li><li>Choose <b>Install app</b> (or <b>Add to Home screen</b>).</li><li>Open <b>TussleTails</b> from your home screen and turn your phone sideways.</li></ol>';
-  const desktop =
-    '<ol class="fullscreen-steps"><li>In Chrome or Edge, click the <b>install</b> icon at the right end of the address bar.</li><li>Or press <b>F11</b> (<b>Ctrl+Cmd+F</b> on Mac) to make the browser fullscreen.</li></ol>';
+  // The browser's own button names, in bold inside the steps.
+  const b = (text: string) => `<b>${text}</b>`;
+  const label = (key: FullscreenLabel) =>
+    b(t(`battle.fullscreen.label.${key}`));
+  const openHome = `<li>${t("battle.fullscreen.openHome", { game: b("TussleTails") })}</li>`;
+  const apple = `<ol class="fullscreen-steps"><li>${t("battle.fullscreen.openIn", { browser: b("Safari") })}</li><li>${t("battle.fullscreen.apple.share", { share: label("share"), more: b("⋯") })}</li><li>${t("battle.fullscreen.apple.add", { add: label("addHome"), confirm: label("add") })}</li>${openHome}</ol>`;
+  const android = `<ol class="fullscreen-steps"><li>${t("battle.fullscreen.openIn", { browser: b("Chrome") })}</li><li>${t("battle.fullscreen.android.menu", { menu: b("⋮") })}</li><li>${t("battle.fullscreen.android.install", { install: label("installApp"), add: label("addHomeAndroid") })}</li>${openHome}</ol>`;
+  const desktop = `<ol class="fullscreen-steps"><li>${t("battle.fullscreen.desktop.install", { install: label("install") })}</li><li>${t("battle.fullscreen.desktop.f11", { key: b("F11"), macKey: b("Ctrl+Cmd+F") })}</li></ol>`;
   const steps =
     platform === "iphone" || platform === "ipad"
       ? apple
@@ -42,17 +45,20 @@ export function fullscreenHelp(options: {
         : desktop;
   const actions = [
     canPrompt
-      ? `<button class="primary" id="fullscreen-install">${iconLabel("install", "Add to home screen")}</button>`
+      ? `<button class="primary" id="fullscreen-install">${iconLabel("install", t("battle.fullscreen.button.install"))}</button>`
       : "",
     canFullscreen
-      ? `<button class="secondary" id="fullscreen-now">${iconLabel("fullscreen", "Fullscreen for now")}</button>`
+      ? `<button class="secondary" id="fullscreen-now">${iconLabel("fullscreen", t("battle.fullscreen.button.now"))}</button>`
       : "",
   ].join("");
-  return `<h2 data-dialog-size="s">Want fullscreen?</h2><p>Add TussleTails to your home screen. It then opens like an app, with no address bar or browser buttons taking up space, and starts faster next time.</p>${
-    canPrompt ? "<p>Your browser can do it in one tap:</p>" : steps
+  return `<h2 data-dialog-size="s">${t("battle.fullscreen.title")}</h2><p>${t("battle.fullscreen.intro")}</p>${
+    canPrompt ? `<p>${t("battle.fullscreen.oneTap")}</p>` : steps
   }${actions ? `<div class="fullscreen-actions">${actions}</div>` : ""}${
     platform === "iphone"
-      ? '<p class="fullscreen-note">iPhone browsers only hide their bars for home-screen apps, so this is the way to get fullscreen there.</p>'
+      ? `<p class="fullscreen-note">${t("battle.fullscreen.iphoneNote")}</p>`
       : ""
-  }<p class="fullscreen-note">It is free and takes no extra setup. Online battles still need an internet connection.</p>`;
+  }<p class="fullscreen-note">${t("battle.fullscreen.freeNote")}</p>`;
 }
+
+type FullscreenLabel =
+  "share" | "addHome" | "add" | "installApp" | "addHomeAndroid" | "install";

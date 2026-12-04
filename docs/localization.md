@@ -20,9 +20,9 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Results, rewards, level-up, daily gift, match recap, coach                      | translated |
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
 | Missions, Journey, pets, player card, friends, ranks, match history             | translated |
-| Battle HUD words cast in the fight (floating combat words)                      | later      |
+| Battle HUD words cast in the fight (floating combat words)                      | translated |
 | Raids, Spire, Plaza, chat                                                       | later      |
-| Fighter and skill names and descriptions (packages/shared)                      | later      |
+| Fighter and skill names and descriptions (packages/shared)                      | translated |
 | Server messages (errors, toasts the server words)                               | later      |
 | The age gate's statements, account deletion messages                            | English    |
 | Privacy policy, terms, store listings                                           | English    |
