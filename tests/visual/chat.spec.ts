@@ -905,7 +905,7 @@ test("notify me of friends' messages: the gear's switch, and when it can't be of
     await page.click("#chat-drawer .chat-gear");
     await page.click("#chat-drawer .chat-gear");
     await expect(page.locator("#chat-drawer .chat-push-note")).toHaveText(
-      "Notifications are blocked for this game in your browser settings.",
+      "Notifications are blocked for this game. Allow them in your browser settings.",
     );
     await expect(toggle).toBeDisabled();
     // A server without notification keys: nothing offered.

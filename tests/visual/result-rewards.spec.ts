@@ -466,7 +466,7 @@ for (const [name, won, rating, burst, note, toast] of [
     },
     "Shield",
     "Your shield held",
-    "Your shield held: you stay in Flare.",
+    "Shield held! You stay in Flare.",
   ],
   [
     "new-tier",
