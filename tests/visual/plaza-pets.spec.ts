@@ -347,3 +347,127 @@ for (const size of SIZES.filter((s) => s.phone))
       await ctx.close();
     }
   });
+
+// Pets move part by part and play (owner, 4 Dec: "đầy đủ hành động sinh
+// động uyển chuyển như tướng"; pets/pet-rig.ts): a tap on one makes it do a
+// trick and shows its name; it joins in its person's emotes; two pets that
+// meet say hello.
+for (const size of SIZES.filter((s) => s.name !== "852x393-island"))
+  test(`your pet plays: a tap, an emote, a friend's pet (${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await ctx.newPage();
+      const errors = await openPlaza(page);
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__plazaPosition(1260, 1000);
+        // Facing left: your pet stands on your right (a phone's left half
+        // is the joystick's).
+        w.__plaza.P.face = -1;
+        w.__plazaWorld.updateProfile("local", {
+          pet: { species: "sproutling", skin: "pet-sproutling-honeybee" },
+        });
+        for (const f of w.__plazaWorld.copies.get(1).folk) {
+          f.body.x = f.tx = 500;
+          f.body.y = f.ty = 1400;
+          f.wait = 600;
+        }
+      });
+      // Painted part by part, standing behind you.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const P = (window as any).__plaza.P;
+              return !!P.pet?.rigged && P.pet.x - P.x > 30;
+            }),
+          { timeout: 15_000 },
+        )
+        .toBe(true);
+
+      // Tap it: a trick and its name, and no card opens.
+      const card = page.locator("#pz-card");
+      await expect(async () => {
+        const at = await page.evaluate(() => {
+          const p = (window as any).__plaza,
+            pet = p.P.pet;
+          return p.worldClient(pet.x, pet.y - 18);
+        });
+        if (size.phone) await page.touchscreen.tap(at.x, at.y);
+        else await page.mouse.click(at.x, at.y);
+        expect(
+          await page.evaluate(() => (window as any).__plaza.P.pet.tagT > 0),
+        ).toBe(true);
+      }).toPass({ timeout: 15_000 });
+      expect(
+        await page.evaluate(() => (window as any).__plaza.P.pet.trick),
+      ).toBeTruthy();
+      await expect(card).toBeHidden();
+      await snap(page, info, `plaza-pet-tapped-${size.name}`);
+
+      // It dances when you dance, arms and all.
+      await page.evaluate(() => {
+        const p = (window as any).__plaza;
+        p.P.pet.trickT = 0;
+        p.showEmote(p.P, "💃");
+      });
+      await expect
+        .poll(() =>
+          page.evaluate(() => {
+            const pet = (window as any).__plaza.P.pet;
+            return (
+              pet.trick === "dance" && Math.abs(pet.anim.pose.armL.r) > 0.2
+            );
+          }),
+        )
+        .toBe(true);
+      await snap(page, info, `plaza-pet-dance-${size.name}`);
+
+      // A friend's pet comes near: the two turn to each other with a heart.
+      await page.evaluate(() => {
+        const w = window as any,
+          me = w.__plazaWorld.bodyOf("local");
+        w.__plaza.P.pet.trickT = 0.01;
+        w.__plazaWorld.join("other", "acct-other", {
+          name: "Rin",
+          title: null,
+          titleColor: null,
+          level: 4,
+          character: "tidefin",
+          skin: null,
+          pet: { species: "shellkin", skin: "pet-shellkin-captain" },
+        });
+        Object.assign(w.__plazaWorld.bodyOf("other"), {
+          x: me.x + 130,
+          y: me.y,
+          face: 1,
+        });
+      });
+      await expect
+        .poll(
+          () =>
+            page.evaluate(() => {
+              const p = (window as any).__plaza,
+                rin = [...p.others.values()].find((b: any) => b.name === "Rin");
+              return (
+                p.P.pet.trick === "love" &&
+                rin?.pet?.trick === "love" &&
+                p.P.pet.flip === rin.pet.x > p.P.pet.x
+              );
+            }),
+          { timeout: 15_000 },
+        )
+        .toBe(true);
+      await snap(page, info, `plaza-pet-meet-${size.name}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await ctx.close();
+    }
+  });

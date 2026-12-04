@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("../../apps/client/src/pets/pet-paint", () => ({
   PET_TEXTURE: 160,
   paintPet: () => Promise.resolve(undefined),
+  paintPetParts: () => Promise.resolve(undefined),
 }));
 
 import { PlazaWorld, TOWNSFOLK } from "../../apps/server/src/plaza";

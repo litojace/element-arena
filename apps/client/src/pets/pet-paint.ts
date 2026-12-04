@@ -8,7 +8,7 @@ import {
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { petSvg } from "./pet-art";
+import { petLayers, petSvg, type PetLayerName } from "./pet-art";
 
 /** Canvas size (px): sharp at the closest zoom on a 3× phone. */
 export const PET_TEXTURE = 160;
@@ -58,3 +58,124 @@ export function preparePets(skins: readonly string[]) {
   }
 }
 
+/** One part of a pet, painted and trimmed to what it draws. */
+export interface PetPart {
+  layer: PetLayerName;
+  image: HTMLCanvasElement;
+  /** Where the trimmed picture sits, and its size, in the art's units. */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+/** Painted texture px per art unit. */
+export const PET_PART_SCALE = PET_TEXTURE / 100;
+const COLS = 4;
+const parting = new Map<string, Promise<PetPart[] | undefined>>();
+/**
+ * Paint a skin's parts (pet-art.ts, `petLayers`) once, for moving them
+ * (pet-rig.ts): one picture with every part in its own cell, decoded once,
+ * then each cell cut to what it draws. Back to front, as the art stacks
+ * them.
+ */
+export function paintPetParts(skin: PetSkin) {
+  let job = parting.get(skin.id);
+  if (!job) {
+    job = (async () => {
+      const { defs, layers } = petLayers(skin, `rig-${skin.id}`);
+      const rows = Math.ceil(layers.length / COLS);
+      const cells = layers
+        .map(
+          ([, svg], i) =>
+            `<g transform="translate(${(i % COLS) * 100} ${Math.floor(i / COLS) * 100})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
+        )
+        .join("");
+      const w = COLS * PET_TEXTURE,
+        h = rows * PET_TEXTURE;
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${COLS * 100} ${rows * 100}">` +
+        defs +
+        `<defs><clipPath id="pet-rig-cell"><rect width="100" height="100"/></clipPath></defs>` +
+        cells +
+        `</svg>`;
+      const url = URL.createObjectURL(
+        new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
+      );
+      try {
+        const image = new Image();
+        image.src = url;
+        await image.decode();
+        const sheet = document.createElement("canvas");
+        sheet.width = w;
+        sheet.height = h;
+        const ctx = sheet.getContext("2d", { willReadFrequently: true });
+        if (!ctx) return undefined;
+        ctx.drawImage(image, 0, 0, w, h);
+        const parts: PetPart[] = [];
+        layers.forEach(([layer], i) => {
+          const cx = (i % COLS) * PET_TEXTURE,
+            cy = Math.floor(i / COLS) * PET_TEXTURE;
+          const box = trim(ctx, cx, cy, PET_TEXTURE);
+          if (!box) return;
+          const image = document.createElement("canvas");
+          image.width = box.w;
+          image.height = box.h;
+          image
+            .getContext("2d")
+            ?.drawImage(
+              sheet,
+              cx + box.x,
+              cy + box.y,
+              box.w,
+              box.h,
+              0,
+              0,
+              box.w,
+              box.h,
+            );
+          parts.push({
+            layer,
+            image,
+            x: box.x / PET_PART_SCALE,
+            y: box.y / PET_PART_SCALE,
+            w: box.w / PET_PART_SCALE,
+            h: box.h / PET_PART_SCALE,
+          });
+        });
+        return parts;
+      } catch {
+        return undefined;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    })();
+    parting.set(skin.id, job);
+    void job.then((p) => {
+      if (!p) parting.delete(skin.id);
+    });
+  }
+  return job;
+}
+/** What a cell draws: the box round its pixels (none for an empty cell). */
+function trim(
+  ctx: CanvasRenderingContext2D,
+  x0: number,
+  y0: number,
+  n: number,
+) {
+  const data = ctx.getImageData(x0, y0, n, n).data;
+  let minX = n,
+    minY = n,
+    maxX = -1,
+    maxY = -1;
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++)
+      if (data[(y * n + x) * 4 + 3]) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+  if (maxX < 0) return null;
+  return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
+}
