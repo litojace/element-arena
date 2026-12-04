@@ -5,8 +5,8 @@
  * islet, a far island under a low sun, a sailboat and gulls, a strip of
  * shore. On its sill a conch, a jar of sea glass and a succulent. The middle
  * of the wall stays calm: a framed doodle of a sun and a wave, a hibiscus
- * tucked in its corner. Right: shell chimes on a driftwood bar hung from the
- * beam, a life ring on a peg, a ukulele with a sticker on a peg by a strap and two
+ * tucked in its corner. Right: shell chimes on a driftwood bar hung from a
+ * nail (clear of the top bar), a life ring on a peg, a ukulele with a sticker on a peg by a strap and two
  * surfboards leaning on the wall. Left: a fishing net with glass floats and a
  * tiki torch. On the sand: a woven mat, a sandcastle with a flag, a bucket
  * and spade, a starfish, a hermit crab, a beach ball and a cooler with a
@@ -197,7 +197,7 @@ function chimes() {
     [1120, 62, "shell"],
   ];
   const cols = [PAPER, SKY, PINK, MINT, GOLD];
-  return `${cord("M1080 74L1034 124M1080 74L1126 124", ROPE, 2)}
+  return `${cord("M1080 104L1036 122M1080 104L1124 122", ROPE, 2)}<circle cx="1080" cy="104" r="5" fill="#8a8f98" ${K} stroke-width="2"/>
 <path d="M1026 120q54-10 108 2l-2 9q-52-9-104-1Z" fill="#cdb48e" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M1040 122q30-4 60-2" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/>
 ${strings
   .map(([x, len, kind], i) => {
@@ -341,7 +341,7 @@ export default function beach() {
     `${defs}
 ${bambooWall()}<rect width="1600" height="460" class="w" opacity=".24"/>
 <rect width="1600" height="48" fill="${STRAW_D}"/><path d="${thatch}" stroke="${STRAW}" stroke-width="3" stroke-opacity=".7"/><path d="M0 48H1600" ${K} stroke-width="3"/>
-${wallShade}${pole(42, 30, [300, 800, 1300])}
+${wallShade}${pole(42, 30, [])}
 <rect y="416" width="1600" height="44" fill="url(#den-weave)"/><rect y="416" width="1600" height="8" fill="${INK}" opacity=".2"/>
 ${pole(402, 16, [120, 560, 1040, 1480])}
 ${net()}
