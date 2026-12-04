@@ -84,6 +84,33 @@ export const SUN_TINTS: Record<CharacterId, Tint> = {
   mossloth: T(350, 0.55), // Shade Bearer: desert rose
 };
 
+/**
+ * Wa no Kokoro (Legendary): Japanese heritage, each figure in a colour of
+ * its own story (aizome indigo, golden koi, a lucky gold cat, daruma
+ * crimson, sakura, matcha...), every one at least 26 ΔE from the
+ * champion's other bodies.
+ */
+export const WA_TINTS: Record<CharacterId, Tint> = {
+  voltkit: T(235, 0.55, -0.08), // Raiju: storm-cloud indigo
+  cindrake: T(220, 0.45, -0.06), // Wadaiko: aizome happi indigo
+  tidefin: T(40, 0.7), // Koinobori: golden koi
+  auralynx: T(45, 0.75, -0.12), // Maneki Neko: lucky gold
+  lumoth: T(250, 0.6, -0.22), // Hotaru: summer night
+  mystowl: T(205, 0.55, -0.2), // Tanabata: the Milky Way
+  terradon: T(235, 0.5, -0.12), // Yoroi Musha: navy lacing
+  duskveil: T(15, 0.7), // Chochin Obake: lantern vermilion
+  coilemur: T(120, 0.4), // Karakuri: young bamboo
+  pyranda: T(320, 0.45, 0.08), // Taiyaki: sakura mochi
+  glacelle: T(20, 0.5, 0.06), // Yukihime: fresh snow
+  halcyra: T(290, 0.4), // Kyudoka: murasaki purple
+  sunbara: T(180, 0.45), // Yuzu Onsen: hot-spring jade
+  astrabun: T(55, 0.45, -0.12), // Tsukimi Usagi: susuki grass gold
+  wombolder: T(335, 0.75, -0.02), // Daruma: daruma crimson
+  shadopus: T(5, 0.5, -0.18), // Shinobi: persimmon dusk
+  pangrove: T(330, 0.4, 0.08), // Hanami: sakura pink
+  mossloth: T(90, 0.7), // Matcha Sensei: matcha
+};
+
 export const HERO_TINTS: Record<CharacterId, Tint> = {
   voltkit: T(275, 0.6, 0.04), // Volt Streak: electric violet
   cindrake: T(12, 0.25, -0.14), // Blaze Breaker: charcoal ember
