@@ -30,15 +30,10 @@
 }
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
-  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *) {
+  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *),
+:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-mode-text small {
   padding-top: 0.2em;
   margin-top: -0.2em;
-}
-/* The Lobby mode's hint (1v1 · người thật hoặc bot): CI's Chromium cut its
-   marks with 0.2 em; it has the room of a display line. */
-:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-mode-text small {
-  padding-top: 0.35em;
-  margin-top: -0.35em;
 }
 /* An open seat's word (INVITE, "Mời"): the room goes as the word does, on
    a seat too small for it (lobby.css: its max-height closes to 0 there, and

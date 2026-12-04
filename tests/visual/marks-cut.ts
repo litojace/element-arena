@@ -61,7 +61,13 @@ export async function marksCut(
         a = a.parentElement;
       }
     }
-    const out: { x: number; y: number; w: number; words: string }[] = [];
+    const out: {
+      x: number;
+      y: number;
+      w: number;
+      box: [number, number, number, number];
+      words: string;
+    }[] = [];
     for (const b of boxes) {
       const r = b.getBoundingClientRect();
       const x = Math.max(0, Math.round(r.left));
@@ -72,6 +78,7 @@ export async function marksCut(
         x,
         y: Math.round(r.top) - 7,
         w,
+        box: [r.left, r.top, r.right, r.bottom],
         words: `${b.tagName.toLowerCase()}.${String(b.className).trim().replace(/\s+/g, ".")}: ${(b.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40)}`,
       });
     }
@@ -141,7 +148,32 @@ export async function marksCut(
       const k = cut.scale;
       const found: string[] = [];
       const seen: string[] = [];
-      for (const s of strips) {
+      // A box's own words, shown all along (ink that clearing the words
+      // takes away), inside another lifted box: that box's.
+      const shown = (i: number) => apart(cut.data, cleared.data, i);
+      const inOther = (x: number, y: number, own: number) =>
+        strips.some(
+          (o, j) =>
+            j !== own &&
+            x >= o.box[0] * k &&
+            x < o.box[2] * k &&
+            y >= o.box[1] * k &&
+            y < o.box[3] * k,
+        );
+      // Two px (at the screen's scale) around a pixel.
+      const reach = Math.max(1, Math.round(2 * k));
+      const nearOthersInk = (x: number, y: number, own: number) => {
+        for (let dy = -reach; dy <= reach; dy++)
+          for (let dx = -reach; dx <= reach; dx++) {
+            const [nx, ny] = [x + dx, y + dy];
+            if (nx < 0 || ny < 0 || nx >= cut.w) continue;
+            const j = (ny * cut.w + nx) * 4;
+            if (j >= cut.data.length) continue;
+            if (shown(j) && inOther(nx, ny, own)) return true;
+          }
+        return false;
+      };
+      for (const [own, s] of strips.entries()) {
         let moving = false;
         let ink = 0;
         const [x0, x1] = [Math.round(s.x * k), Math.round((s.x + s.w) * k)];
@@ -158,11 +190,14 @@ export async function marksCut(
             )
               moving = true;
             // Shown once the cut lifts, gone again once the words clear:
-            // words' ink the cut took (a neighbour's words, there all
-            // along, don't count).
+            // words' ink the cut took. A neighbour's words, there all
+            // along, don't count, nor their edges: CI's Chromium smooths a
+            // lifted box's letters a little differently, so the edge of
+            // the name over the Lobby mode's hint moved into its strip.
             if (
               apart(cut.data, inked.data, i) &&
-              !apart(cut.data, cleared.data, i)
+              !apart(cut.data, cleared.data, i) &&
+              !nearOthersInk(x, y, own)
             )
               ink++;
           }
