@@ -3,6 +3,7 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // The roster, a fighter's page, its skill window and the fitting room (Shop
 // and Wardrobe) in every language (i18n/areas/fighters/): what roster.spec
@@ -133,6 +134,7 @@ async function check(
   name: string,
 ) {
   const found = await problems(page, size);
+  await expectMarksWhole(page, name);
   await snap(page, info, name);
   expect.soft(found, name).toEqual([]);
 }

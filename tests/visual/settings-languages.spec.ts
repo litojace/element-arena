@@ -2,6 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openHub, settle, skipTour, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // Settings in every language (apps/client/src/i18n, docs/localization.md):
 // what settings-tabs.spec holds in English holds in Vietnamese, Spanish,
@@ -150,6 +151,10 @@ for (const lang of LANGS)
           expect(r.scroll, `${tab} scrolls`).toBeLessThanOrEqual(1);
           expect(r.sideways, `${tab} runs sideways`).toBeLessThanOrEqual(1);
           expect(r.cut, `${tab}: lines cut off`).toEqual([]);
+          await expectMarksWhole(
+            page,
+            `settings-${lang}-${tab}-${label(size)}`,
+          );
           await snap(page, info, `settings-${lang}-${tab}-${label(size)}`);
         }
         const r = await measure(page);
@@ -229,6 +234,7 @@ test("Language lists every language in its own words; picking one loads the game
     }
     const widths = list.buttons.map((b) => b.w);
     expect(Math.max(...widths) - Math.min(...widths)).toBeLessThanOrEqual(1);
+    await expectMarksWhole(page, "settings-language-list-667x375");
     await snap(page, info, "settings-language-list-667x375");
     // Picking one keeps it and loads the game again, every screen in it.
     await Promise.all([

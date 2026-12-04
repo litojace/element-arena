@@ -1,0 +1,60 @@
+/* Vietnamese (owner, 4 Dec 2026: some marks "không thấy hoặc khó nhận biết
+   dấu gì", unseen or hard to tell apart). Two causes, both checked in the
+   game at ?lang=vi:
+   - The font: Anton's two-mark capitals were too small to read; headings
+     are Oswald in Vietnamese (fonts.css, "Poster VI Display").
+   - The box: a capital with two marks (Ấ, Ổ, Ữ, Ặ, Ế) reaches about 1.2 em
+     over its baseline, and a one-line box that cuts its overflow (for its
+     "…") at a line-height of 1 to 1.2 cut the marks off: "CHẶNG KẾ TIẾP"
+     read "CHẠNG KE TIEP", the seat's "MỜI" read "MOI".
+   A cut box here gets room above its words for the marks, taken back
+   from its margin, so it is as tall and sits where it did: nothing moves,
+   only the cut starts higher. The same is right in every language but
+   would move nothing there, so it stays under lang="vi". The language
+   specs (tests/visual/*-languages.spec.ts, marks-cut.ts) look for a cut
+   mark on every translated screen they open in Vietnamese. */
+
+/* Display words at a line of 1.05 to 1.2: Oswald's two marks rise about
+   0.3 em above it. */
+:root[data-ui="poster"]:lang(vi)
+  :is(.journey-banner-main .ui-h, .fit-foot-text .ui-h, .ui-tile-name),
+:root[data-ui="poster"]:lang(vi) #arena-overlay#arena-overlay .rw-label {
+  padding-top: 0.35em;
+  margin-top: -0.35em;
+}
+/* The Lobby's mode name: lobby.css gives every language but English
+   0.3 em at its line of 1; Oswald's two marks need more. */
+:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-mode-text b {
+  padding-top: 0.4em;
+  margin-top: -0.4em;
+}
+/* Archivo words at their roomier lines: ~0.15 em. */
+:root[data-ui="poster"]:lang(vi)
+  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *) {
+  padding-top: 0.2em;
+  margin-top: -0.2em;
+}
+/* An open seat's word (INVITE, "Mời"): the room goes as the word does, on
+   a seat too small for it (lobby.css: its max-height closes to 0 there, and
+   room left above would show the word's marks). */
+:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-slot small {
+  --vi-room: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 0.35em);
+  padding-top: var(--vi-room);
+  margin-top: calc(-1 * var(--vi-room));
+  max-height: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 1.55em);
+}
+
+/* Oswald is a little wider than Anton (fonts.css): two rows that were
+   full in Anton.
+   - A result tile's news (LÊN BẬC MỚI!) ran over its label (HẠNG). */
+:root[data-ui="poster"]:lang(vi) #arena-overlay#arena-overlay .rw-burst {
+  letter-spacing: 0.04em;
+}
+/* - A fighter's tabs on a 667 px phone: SKIN 1/24 reached Close. Their
+     padding is already 4 px there (screens.css, audit B12); the letters
+     close up instead. */
+@media (max-height: 500px) and (max-width: 700px) {
+  :root[data-ui="poster"]:lang(vi) .ui-split-main > .ui-tabs > button {
+    letter-spacing: 0;
+  }
+}

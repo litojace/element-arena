@@ -3,6 +3,7 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { shopServer } from "./shop-server";
+import { expectMarksWhole } from "./marks-cut";
 
 // Missions (with the daily gift on top), the Journey's three tabs and the
 // Shop's Pets tab in Vietnamese, Spanish, Chinese, Japanese and Korean
@@ -218,6 +219,7 @@ for (const lang of LANGS)
           m["progress.mission.earth-water"],
         );
         await check(page, ".missions-sheet", o, "Missions");
+        await expectMarksWhole(page, name("missions"));
         await snap(page, info, name("missions"));
         await page.click('[data-mission-help="3"]');
         await expect(page.locator("#mission-guide-3")).toBeVisible();
@@ -226,6 +228,7 @@ for (const lang of LANGS)
           .locator(".missions-body")
           .evaluate((e) => e.scrollTo({ top: e.scrollHeight }));
         await check(page, ".missions-sheet", o, "Missions, scrolled down");
+        await expectMarksWhole(page, name("missions-end"));
         await snap(page, info, name("missions-end"));
         await page.keyboard.press("Escape");
         await expect(sheet).toHaveCount(0);
@@ -245,12 +248,14 @@ for (const lang of LANGS)
             m["progress.journey.tab.arcade"],
           ]);
           await check(page, ".journey-room", o, `Journey, ${tab}`);
+          await expectMarksWhole(page, name(`journey-${tab}`));
           await snap(page, info, name(`journey-${tab}`));
           if (tab === "arcade") continue;
           await room
             .locator(".journey-body")
             .evaluate((e) => e.scrollTo({ top: e.scrollHeight }));
           await check(page, ".journey-room", o, `Journey, ${tab}, scrolled`);
+          await expectMarksWhole(page, name(`journey-${tab}-end`));
           await snap(page, info, name(`journey-${tab}-end`));
         }
         await page.keyboard.press("Escape");
@@ -268,12 +273,14 @@ for (const lang of LANGS)
             .replace("{total}", "21"),
         );
         await check(page, PETS_PARTS, o, "Pets");
+        await expectMarksWhole(page, name("pets"));
         await snap(page, info, name("pets"));
         await page.click('[data-pet-species="sproutling"]');
         await expect(page.locator(".pet-plans > .ui-btn")).toHaveCount(4);
         await page.locator(".pet-grid .ui-tile").last().click();
         await expect(page.locator("[data-pet-buy]")).toBeVisible();
         await check(page, PETS_PARTS, o, "Pets, a skin to buy");
+        await expectMarksWhole(page, name("pets-buy"));
         await snap(page, info, name("pets-buy"));
         expect(errors).toEqual([]);
       } finally {
