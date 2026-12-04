@@ -978,6 +978,9 @@ const lines: Lines<typeof shop> = {
   "shop.reward.arcade-frame": "아케이드 프레임",
   "shop.reward.arcade-frame.text":
     "네온관, 신스웨이브 격자와 조이스틱. 아케이드 스킨 8개를 모두 모아요",
+  "shop.reward.weekend-cup-frame": "주말 컵 프레임",
+  "shop.reward.weekend-cup-frame.text":
+    "금빛 월계수, 빨간 리본, 맨 위엔 컵. 주말 컵에서 우승해요",
 
   "shop.arcade.crown-chase": "왕관 쟁탈전",
   "shop.arcade.meteor-mayhem": "메테오 대소동",

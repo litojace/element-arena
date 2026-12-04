@@ -10,7 +10,8 @@
  * board comes from its own read-only endpoint. The server owns every
  * number; the season's countdown uses the server's clock.
  */
-import { avatarImage } from "../portraits";
+import type { CharacterId } from "@arena/shared";
+import { avatarImage, framePortrait } from "../portraits";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import {
   PLACEMENT_MATCHES,
@@ -43,8 +44,9 @@ import {
   tag,
 } from "../ui/components";
 import { menuIcon } from "../menu-icons";
-import type { ItemPreview } from "../item-preview";
+import { itemFacts, type ItemPreview } from "../item-preview";
 import { titleTag } from "../title-tag";
+import { titleName } from "../cosmetic-names";
 import { titleColorOf } from "../title-colors";
 import { locale, t, t as tr } from "../i18n";
 
@@ -80,7 +82,14 @@ export interface RanksData {
    * Your name and avatar, for your row (pinned when not in the top 20), and
    * the titles you own: a tier reached once stays ticked on the road.
    */
-  me: { name: string; avatar?: string | null; titles?: readonly string[] };
+  me: {
+    name: string;
+    avatar?: string | null;
+    titles?: readonly string[];
+    /** Your fighter (the Cup frame's preview shows it), and what you own. */
+    champion?: CharacterId;
+    owned?: readonly string[];
+  };
 }
 export interface RanksView {
   scope: RanksScope;
@@ -267,10 +276,60 @@ function cupRow(r: WeekendCupBoard["rows"][number]) {
     : `<span class="rk-avatar" style="--rank:${color}" aria-hidden="true">${avatarImage(r.avatar)}</span>`;
   return `<li class="rk-cup-row${r.me ? " is-me" : ""}">${placeCell(r.place)}${avatar}<span class="rk-name"><span class="rk-name-top"><b>${esc(r.name)}</b>${r.me ? tag(t("players.ranks.you"), "mark") : ""}</span><small>${t("players.cup.record", { wins: r.wins, losses: r.matches - r.wins })}</small></span><span class="rk-cup-points ui-num">${t("players.cup.points", { n: r.points })}</span></li>`;
 }
+/**
+ * What only the winner gets, under the prize chips: the Weekend Cup frame
+ * round your own avatar and the title, a button that opens the frame's
+ * large preview (cupFramePreview).
+ */
+function cupChampion(me: RanksData["me"] | undefined) {
+  const frame = WEEKEND_CUP.frame;
+  const yours = !!me?.owned?.includes(frame);
+  return `<button type="button" class="rk-cup-champ${yours ? " is-yours" : ""}" data-cup-frame aria-haspopup="dialog"><span class="rk-cup-champ-art" aria-hidden="true">${framePortrait(avatarImage(me?.avatar), frame)}</span><span class="rk-cup-champ-text"><b>${t("players.cup.champ.head")}</b><small>${t("players.cup.champ.line", { title: esc(titleName(WEEKEND_CUP.title)) })}</small></span>${yours ? tag(t("players.cup.champ.yours"), "mark") : ""}<span class="rk-cup-champ-see">${t("players.cup.champ.see")}</span></button>`;
+}
+
+/**
+ * The Weekend Cup frame in the large preview (item-preview.ts): round your
+ * fighter's portrait, what 1st pays with it, how to win it, and whether it
+ * is yours.
+ */
+export function cupFramePreview(me: RanksData["me"]): ItemPreview {
+  const id = WEEKEND_CUP.frame;
+  const facts = itemFacts(id);
+  const prize = cupPrize(1);
+  const yours = !!me.owned?.includes(id);
+  return {
+    art: { cosmetic: id, champion: me.champion ?? "voltkit" },
+    kicker: t("players.cup.preview.kicker"),
+    name: facts.name,
+    kind: facts.kind,
+    rarity: facts.rarity,
+    facts: [
+      {
+        label: t("players.cup.preview.reward"),
+        text: " ",
+        html: `<span class="ip-reward-row">${price(prize.coins)}${shardPrice(prize.shards)}${titleTag(WEEKEND_CUP.title, titleColorOf(WEEKEND_CUP.title) ?? "#ffc83d")}</span>`,
+      },
+      {
+        label: t("players.cup.preview.how"),
+        text: t("players.cup.preview.howText", { min: WEEKEND_CUP.minMatches }),
+      },
+      {
+        label: t("players.cup.preview.only"),
+        text: t("players.cup.preview.onlyText"),
+      },
+    ],
+    state: yours
+      ? { key: "owned", text: t("players.cup.preview.owned") }
+      : { key: "locked", text: t("players.cup.preview.locked") },
+    accent: "#ffc83d",
+  };
+}
+
 export function cupPanel(
   cup: WeekendCupBoard | null | undefined,
   problem = "",
   now = serverNow(),
+  me?: RanksData["me"],
 ) {
   const status = cupStatus(now);
   const head = `<p class="rk-cup-head"><b>${t("players.cup.title")}</b><small class="${status.live ? "is-live" : ""}">${esc(status.text)}</small></p>`;
@@ -296,7 +355,7 @@ export function cupPanel(
     loss: WEEKEND_CUP.loss,
     pair: WEEKEND_CUP.pairCap,
     min: WEEKEND_CUP.minMatches,
-    title: `<b>${esc(WEEKEND_CUP.title)}</b>`,
+    title: `<b>${esc(titleName(WEEKEND_CUP.title))}</b>`,
   })}</p>`;
   const last = cup?.last?.winner
     ? `<p class="ui-note rk-cup-last">${t(
@@ -308,7 +367,7 @@ export function cupPanel(
         },
       )}</p>`
     : "";
-  return `<div class="rk-cup" data-ranks-cup>${head}${you}${prizes}${list}${last}${when}${rules}</div>`;
+  return `<div class="rk-cup" data-ranks-cup>${head}${you}${prizes}${cupChampion(me)}${list}${last}${when}${rules}</div>`;
 }
 
 /** Your rank card: badge, rating, best, progress, your shield, the rules. */
@@ -619,7 +678,7 @@ export function ranksMarkup(view: RanksView, d: RanksData) {
     // The Weekend Cup (docs/weekend-cup.md): its own table, loaded when
     // picked; your rank card stays on the left as on every tab.
     side = rankCard(board?.rating);
-    main = cupPanel(d.cup, d.cupProblem);
+    main = cupPanel(d.cup, d.cupProblem, serverNow(), d.me);
   } else if (view.scope === "season") {
     // This season's reward and the badges of those before (migration
     // 20261202110000): the road and the card have no room for it.

@@ -2662,6 +2662,9 @@ export class AccountUI {
             avatar: this.avatar,
             // A tier reached once stays ticked on the road.
             titles: (this.account?.ownedTitles ?? []).map((t) => t.name),
+            // The Cup frame's preview: your fighter, and whether it is yours.
+            champion: this.hooks.selectedCharacter?.() ?? "voltkit",
+            owned: this.economy?.owned ?? [],
           },
         }),
         // The Friends board is asked for again each time it is picked (it
@@ -2896,7 +2899,14 @@ export function cupPrizeNews(
   } catch {
     return null;
   }
-  return t(last.shards ? "welcome.cup.prizeShards" : "welcome.cup.prize", {
+  // 1st: the title and the Cup frame too (docs/weekend-cup.md).
+  const news =
+    last.place === 1
+      ? "welcome.cup.prizeChampion"
+      : last.shards
+        ? "welcome.cup.prizeShards"
+        : "welcome.cup.prize";
+  return t(news, {
     place: last.place,
     coins: last.coins,
     shards: last.shards,

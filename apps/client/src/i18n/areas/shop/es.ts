@@ -1038,6 +1038,9 @@ const lines: Lines<typeof shop> = {
   "shop.reward.arcade-frame": "Marco Arcade",
   "shop.reward.arcade-frame.text":
     "Tubos de neón, cuadrícula synthwave y un joystick: consigue las ocho skins Arcade",
+  "shop.reward.weekend-cup-frame": "Marco de la Copa de Finde",
+  "shop.reward.weekend-cup-frame.text":
+    "Laureles dorados, un lazo rojo y la Copa arriba: gana una Copa de Finde",
 
   "shop.arcade.crown-chase": "Caza de la Corona",
   "shop.arcade.meteor-mayhem": "Lluvia de Meteoros",

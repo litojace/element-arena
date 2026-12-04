@@ -68,8 +68,9 @@ game's, not this page's.
   1440 × 900, every Shop piece, and the champion panel in each element's
   colour, top and bottom.
 - **No words on texture:** the hero's halftone fades out above its words,
-  the outlined "TussleTails" sits behind the painting, and the panel's
-  skin count is on an ink block, not the halftone.
+  and the panel's skin count is on an ink block, not the halftone. (The
+  outlined "TussleTails" behind the hero went in Round 7: beside the words,
+  as the hero is now, it would sit behind them.)
 - **Sizes:** sentences 16 to 17 px, secondary lines at least 15 px, small
   capital labels at least 14 px; the skill tabs' names are 12.8 px and
   hidden under 480 px wide (the move below names it in full).
@@ -101,7 +102,7 @@ much like Ways to play). The panel shows the game's own skill text.
 
 ### Ways to play: real fights, not paintings
 
-The mode cards show the game itself (owner, 26 Nov: the
+The modes' pictures (Ways to play's tabs since Round 7) show the game itself (owner, 26 Nov: the
 painted loading art is decoration, and a feature should show the feature in
 play, with skills going off). `scripts/site-clips/scenes.spec.ts` stages each
 mode in the real client and simulation (a duel, 2v2, free-for-all, a raid on
@@ -275,13 +276,12 @@ A `view()` timeline follows the nearest scroll container, and
 flow-root`, the block formatting context hidden gave them), or their
 contents would follow a box that never scrolls. Nothing pins a section or
 snaps the scroll. `tests/visual/website.spec.ts` ("scroll-driven motion")
-checks each follows the page, that the champion tape only drifts (owner,
-28 Nov: pushed by the scroll, it jerked back as the page went down), that paused motion and a browser without the
+checks each follows the page, that paused motion and a browser without the
 timelines get the still page, and no sideways scroll at phone sizes.
 
 ### Motion and the pause switch
 
-Every loop, the ticker, the rays and the turning spotlight stop with one
+Every loop, the rays and the turning stages stop with one
 switch, shown on each stage (WCAG 2.2.2). The page starts paused on a
 device set to Reduce Motion, showing each look's poster, and the switch
 plays the loops for a reader who wants them; the choice is kept on the
@@ -298,8 +298,8 @@ covers `apps/client` only. When Low Power Mode refuses to start a loop
 fish list or fishing steps, players find those in the game", then "give
 each part its own picture and turn through them on their own, like the
 parts above" (this replaces 27 Nov's "merge the Plaza intro into fishing").
-The Plaza is one place on the page: its card in Ways to play ("Hang out &
-play") links to its own band, `#plaza`, in Water's blue: the words (walk,
+The Plaza is one place on the page: since Round 7 the Plaza tab of Ways
+to play (`#plaza`; it was a band of its own in Water's blue): the words (walk,
 dash, jump, bounce pads, emotes and pair emotes, a player's card: title,
 add friend, invite to party; day and night by the player's clock), a
 picture for each place on the Plaza's map turning like the Shop's
@@ -347,6 +347,96 @@ from the game's raid splash art by `make-images.py`). The panels and picks
 are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
+
+## Round 7: fewer screens, what's new up front (owner, 4 Dec)
+
+"Redesign the website so it reflects the game's changes and promotes the
+new features. Design it so players don't have to scroll down so much"
+(through the coordinator session). The page was a hero and seven long
+bands; it is now a hero and four bands, about half as tall or less:
+
+| Screen                            | Before (screens) | After (screens) |
+| --------------------------------- | ---------------- | --------------- |
+| 390 × 844 (phone upright)         | 14.2             | 6.4             |
+| 667 × 375 (small phone, sideways) | 21.7             | 8.5             |
+| 844 × 390                         | 22.4             | 8.1             |
+| 852 × 393 (Dynamic Island)        | 22.4             | 8.1             |
+| 1440 × 900                        | 9.6              | 4.7             |
+
+(Page height ÷ screen height, every picture loaded.
+`tests/visual/website.spec.ts` keeps each under a budget, about half of
+before.)
+
+- **The hero's first screen** says what the game is, has Play now and a
+  "New" strip: Pets, Dens, Heritage sets, Weekend Cup, Ultimates (links to
+  their tabs, site.js) and 6 languages. On a phone held upright the words
+  sit under the painting; held sideways and on a desktop, beside it, with
+  the strip under both. The painting's frame is never narrower than a
+  painting (1.5:1), so its whole width still shows (owner, 29 Nov). The
+  facts band, the champion tape and the outlined name behind the hero are
+  gone: the lede has the numbers, and the roster below is the champions.
+- **Jumping:** the bar's section links (Champions, Modes, Shop, Mobile) are
+  on every screen now: a second row under the brand and Play on a phone held
+  upright, in the bar from 600 px. Nothing pins or snaps the scroll.
+- **Champions** are a compact grid (portrait, name, element; four across on
+  a phone, nine on a wide screen, two rows), still opening the champion
+  panel; the element filter is one row that slides inside itself.
+- **Ways to play** is one band of tabs: Duels, 2v2, Free-for-all, Weekend
+  Cup (new), Raids (the boss stage and picker), Spire and Plaza (its places,
+  turning). The party, Golden Hour and house-rules note went into the
+  modes' own lines.
+- **The Weekend Cup** (#859) tab says what the game does, from
+  `WEEKEND_CUP` and `GOLDEN_HOUR`: every match against people in Golden Hour
+  (Fri, Sat and Sun, 6 to 9 PM Pacific) scores 3 for a win and 1 for a loss,
+  3 matches make the table, the top 10 show in Ranks, and first place takes
+  the title Weekend Champion and the Weekend Cup frame (#876), drawn with
+  the game's own art (`img/cup/`, the two layers of
+  `apps/client/src/frames/collection-cup-*.svg`, placed as
+  `collection-frames.css` places them; `site.test.ts` checks they match).
+  Never what it pays.
+- **Make it yours** is one stage with four tabs: Skins (the spotlight as
+  before), Heritage sets, Pets and Dens.
+  - **Heritage sets** (the five on main: Hồn Việt and #860, #866, #869,
+    #872): one figure from each of Hồn Việt (Vietnamese), Wa no Kokoro
+    (Japanese), Arirang (Korean), Hua Yun (Chinese) and Alma Mexicana
+    (Mexican), each playing its victory in the fitting room (`HERITAGE` in
+    gen-data.ts: Chim Lạc Đông Sơn, Maneki Neko, Seonbi, Wu Long, Luchador,
+    picked by eye; Hồn Việt's figures are featured skins already, so their
+    loops are recorded with the champions', and skins.spec.ts records the
+    other four). The words are the
+    catalog's own, and the line says what each set is: "A set of Japanese
+    heritage, made with care: 18 figures, one for every champion, each with
+    its own story."
+  - **Pets** (#843 to #852): what a pet is and does, the three kinds with
+    their game lines and powers, the number of looks (63, from the
+    catalog), the free day to try each, and the game's own fair-play line
+    (`PET_FAIR_NOTE`). Pictures: each kind on the Shop's Pets stage in its
+    rarest skin (`scripts/site-clips/extras.spec.ts`).
+  - **Dens** (#868): eight rooms for the Lobby, from `DENS`: three free, two
+    that open by level, three more in the Shop (the brief said "five to
+    earn"; three of those are bought, so the page says "in the Shop").
+    Pictures: the Lobby in each den with every button hidden, so no coin
+    count is in them (extras.spec.ts; make-scenes.py cuts them clear of the
+    rail's edge).
+- **Ultimates** (#864, #871): the New strip leads to the modes, whose
+  pictures were taken again from main, with the raised ultimate art.
+- **Six languages** (#850, #855, #867): the strip says "6 languages". While
+  #867 was open it said "6-language menus" (raids, the Spire, the Plaza,
+  item names and skills were still English); #867 merged before this did.
+- **No home-screen how-to** (owner, via the coordinator 4 Dec): iPhone
+  readers go to the TestFlight beta instead.
+- **Brush marks** (#854) and **hats** (#887, #889): the champions lost their
+  fur and scale marks, and the old loops showed them (speckles on Voltkit's
+  ears and head at the panel's size), so all 92 loops and their posters were
+  recorded again from main, with the heritage figures; the Legendary ones
+  once more after the hat-fit fixes merged.
+- **Mobile** is two columns from 600 px (the words and buttons beside the
+  phone and the two store cards), with shorter words.
+
+```bash
+npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/extras.spec.ts
+python3 apps/site/tools/make-scenes.py extras     # -> img/pets/, img/dens/
+```
 
 ## Support and Privacy on the website
 
@@ -578,6 +668,8 @@ and Google Play badges linking to the listings (Apple and Google allow their
 badges only for a live listing), and add the app links to the hero.
 
 ## Progress (keep current)
+
+Round 7 (owner, 4 Dec): see "Round 7" above.
 
 Round 6 (owner, 27 Nov, through the coordinator on 28 Nov: redo the clips
 with the champions' new moves; merge the Plaza intro into fishing, for fun):

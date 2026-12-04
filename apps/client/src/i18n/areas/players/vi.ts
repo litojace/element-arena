@@ -326,11 +326,25 @@ const lines: Lines<typeof players> = {
   "players.cup.record": "{wins}T {losses}B",
   "players.cup.points": "{n} điểm",
   "players.cup.rules":
-    "Thắng +{win}, thua +{loss}. Mỗi cuối tuần chỉ tính {pair} trận với cùng một người; trận bot không tính. Cần {min} trận để nhận thưởng, #1 có danh hiệu {title}.",
+    "Thắng +{win}, thua +{loss}. Mỗi cuối tuần chỉ tính {pair} trận với cùng một người; trận bot không tính. Cần {min} trận để nhận thưởng, #1 có danh hiệu {title} và khung Cúp.",
   "players.cup.last": "Vô địch tuần trước: {name}",
   "players.cup.lastMine":
     "Tuần trước: {name} vô địch · bạn #{place}, +{coins} xu",
   "players.cup.failed": "Không tải được Cúp. Thử lại nha.",
+  "players.cup.champ.head": "#1 còn được",
+  "players.cup.champ.line": "Khung Cúp Cuối Tuần + danh hiệu {title}",
+  "players.cup.champ.yours": "Của bạn",
+  "players.cup.champ.see": "Xem",
+  "players.cup.preview.kicker": "Cúp Cuối Tuần · hạng 1",
+  "players.cup.preview.reward": "Hạng 1 nhận",
+  "players.cup.preview.how": "Cách có",
+  "players.cup.preview.howText":
+    "Về nhất bảng cuối tuần: đấu người trong Golden Hour (T6–CN, 6–9 giờ tối giờ Pacific), từ {min} trận trở lên.",
+  "players.cup.preview.only": "Chỉ có ở đây",
+  "players.cup.preview.onlyText":
+    "Shop không bán: chỉ nhà vô địch Cúp mới đeo được. Vô địch lần nữa thì vẫn giữ đúng một khung nha.",
+  "players.cup.preview.owned": "Của bạn rồi: bạn từng vô địch Cúp!",
+  "players.cup.preview.locked": "Vô địch Cúp là có",
   "players.ranks.yours": "Hạng của bạn",
   "players.ranks.unrated": "Đấu một trận với người chơi khác để có điểm hạng.",
   "players.ranks.rating": "điểm",

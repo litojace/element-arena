@@ -8,7 +8,13 @@ import {
   type Kit,
 } from "./modern-designs";
 import { CHESTNUT, lanternSpot, malletHead } from "./legend-details";
-import { onWrapBand, skullTop, wrapBand, wrapBandLine } from "./head-fit";
+import {
+  headSpan,
+  onWrapBand,
+  skullTop,
+  wrapBand,
+  wrapBandLine,
+} from "./head-fit";
 
 /**
  * Alma Mexicana (Legendary): Mexican heritage. Every figure wears clothes
@@ -546,8 +552,17 @@ export const MEX: Record<CharacterId, Design> = {
           ),
       );
     }
-    const x = hx(k);
-    k.put("flame", k.back ? "" : picado(k, x - 30, x + 30, k.ht + 10, 6));
+    // The garland is tied round the head: from behind its string and flags
+    // run across the back of the head, edge to edge.
+    const x = hx(k),
+      gy = k.ht + 10;
+    const [b0, b1] = headSpan(k, gy);
+    k.put(
+      "flame",
+      k.back
+        ? picado(k, b0 + 1, b1 - 1, gy, 6)
+        : picado(k, x - 30, x + 30, gy, 6),
+    );
   },
   // Talavera, the potter of Puebla: a smock and a shell glazed in blue-and-
   // white tiles, a painted plate on the chest whose cobalt glows, and a

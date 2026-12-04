@@ -1,4 +1,9 @@
-import { COLLECTION_FRAMES, JOURNEY_ITEM_BY_ID, itemLevel } from "./journey.js";
+import {
+  COLLECTION_FRAMES,
+  CUP_FRAME,
+  JOURNEY_ITEM_BY_ID,
+  itemLevel,
+} from "./journey.js";
 import { RAID_REWARDS } from "./raid.js";
 import { LOOK_ITEM_BY_ID, type Rarity } from "./shop.js";
 
@@ -12,7 +17,7 @@ import { LOOK_ITEM_BY_ID, type Rarity } from "./shop.js";
  *    Epic, 10 clears, a no-downs clear or the boss feat Legendary. A boss
  *    frame climbs with its stars: Legendary at 3 stars, Mythic at 5.
  *  - Journey rewards follow the level they unlock at (Lv 55–100 are Mythic);
- *    season pieces are Epic.
+ *    season pieces are Epic. The Weekend Cup's frame is Legendary.
  */
 export type CosmeticTier = "common" | "rare" | "epic" | "legendary" | "mythic";
 export const COSMETIC_TIERS: CosmeticTier[] = [
@@ -77,6 +82,8 @@ export function cosmeticTier(
         return "epic";
     }
   }
+  // The Weekend Cup's frame: one winner a weekend, never sold.
+  if (id === CUP_FRAME.id) return "legendary";
   // Collection frames take their set's rarity: Void Knights are Mythical.
   const setFrame = COLLECTION_FRAMES.find((f) => f.id === id);
   if (setFrame) return setFrame.collection === "void" ? "mythic" : "epic";

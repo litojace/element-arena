@@ -186,6 +186,7 @@ export const fighters = {
   "fighters.item.bossRewardOf": "Boss reward · {boss}",
   "fighters.item.collectionReward": "Collection reward · {collection}",
   "fighters.item.journeyReward": "Journey reward",
+  "fighters.item.cupReward": "Weekend Cup prize · 1st place",
 
   "fighters.stage.label": "Try-on stage",
   "fighters.stage.yourPortrait": "Your portrait",

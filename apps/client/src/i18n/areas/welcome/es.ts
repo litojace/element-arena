@@ -167,6 +167,8 @@ const lines: Lines<typeof welcome> = {
   "welcome.cup.prize": "Copa de Finde: #{place} · +{coins} monedas",
   "welcome.cup.prizeShards":
     "Copa de Finde: #{place} · +{coins} monedas, +{shards} Void Shards",
+  "welcome.cup.prizeChampion":
+    "¡Campeón de la Copa de Finde! +{coins} monedas, +{shards} Void Shards y el marco de la Copa es tuyo",
   "welcome.bounty.claimed": "Recompensa cobrada: +{coins} monedas",
   "welcome.bounty.onYou":
     "¡{wins} victorias seguidas! Hay recompensa por ti: {coins} monedas",

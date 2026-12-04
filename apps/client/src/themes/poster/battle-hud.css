@@ -101,11 +101,22 @@
   background: var(--ink);
 }
 
-/* The ping beside the gear: a square ink label. */
+/* The ping beside the gear: its dot and number straight on the court, no
+   box (owner, 4 Dec). An ink outline keeps the number readable on the
+   light floors, and an ink ring keeps the dot clear of them. */
 :root[data-ui="poster"] body.battle-active #battle-menu .ping-badge {
   border-radius: 0;
-  background: var(--ink);
+  background: none;
   color: var(--paper);
+  text-shadow:
+    0 0 2px var(--ink),
+    0 0 2px var(--ink),
+    0 1px 1px var(--ink);
+}
+:root[data-ui="poster"] body.battle-active #battle-menu .ping-badge::before {
+  box-shadow:
+    0 0 0 1.5px var(--ink),
+    0 0 6px var(--ping, #5fe39a);
 }
 
 /* A raid's stagger track and a raider's health track (the party's rows):

@@ -10,7 +10,14 @@ import {
 } from "../../packages/shared/src/weekend-cup";
 import { GOLDEN_HOUR } from "../../packages/shared/src/golden-hour";
 import { cupNews, cupPrizeNews } from "../../apps/client/src/accounts";
-import { cupPanel, cupStatus } from "../../apps/client/src/screens/ranks-view";
+import {
+  cupFramePreview,
+  cupPanel,
+  cupStatus,
+} from "../../apps/client/src/screens/ranks-view";
+import { JOURNEY_ITEM_BY_ID } from "../../packages/shared/src/journey";
+import { cosmeticTier } from "../../packages/shared/src/cosmetic-tier";
+import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 
 // The Weekend Cup (docs/weekend-cup.md): a points table over a weekend's
 // Golden Hours. The database's arena_cup_week and arena_cup_ends agree with
@@ -48,15 +55,41 @@ describe("the Weekend Cup's clock", () => {
     expect(GOLDEN_HOUR.days).toEqual([5, 6, 0]);
   });
 
-  it("pays 1st to 3rd their prizes, and everyone else who qualified 50 coins", () => {
+  it("pays 1st to 3rd their prizes, and everyone else who qualified 75 coins", () => {
+    // The table the owner approved (4 Dec 2026, docs/weekend-cup.md).
     expect(cupPrize(1)).toEqual({
-      coins: 300,
-      shards: 20,
+      coins: 600,
+      shards: 30,
       title: WEEKEND_CUP.title,
+      frame: "weekend-cup-frame",
     });
-    expect(cupPrize(2)).toEqual({ coins: 200, shards: 10, title: null });
-    expect(cupPrize(3)).toEqual({ coins: 120, shards: 10, title: null });
-    expect(cupPrize(9)).toEqual({ coins: 50, shards: 0, title: null });
+    expect(cupPrize(2)).toEqual({
+      coins: 400,
+      shards: 20,
+      title: null,
+      frame: null,
+    });
+    expect(cupPrize(3)).toEqual({
+      coins: 250,
+      shards: 15,
+      title: null,
+      frame: null,
+    });
+    expect(cupPrize(9)).toEqual({
+      coins: 75,
+      shards: 0,
+      title: null,
+      frame: null,
+    });
+  });
+
+  it("gives 1st a Legendary frame the Shop never sells", () => {
+    expect(JOURNEY_ITEM_BY_ID[WEEKEND_CUP.frame]).toMatchObject({
+      slot: "frame",
+      name: "Weekend Cup frame",
+    });
+    expect(cosmeticTier(WEEKEND_CUP.frame)).toBe("legendary");
+    expect(LOOK_ITEMS.some((i) => i.id === WEEKEND_CUP.frame)).toBe(false);
   });
 });
 
@@ -103,6 +136,17 @@ describe("the news after a match", () => {
       champion: null,
     });
     expect(cupPrizeNews(rest, "me", s)).toBe("Weekend Cup: #5 · +50 coins");
+    // 1st: the frame is yours too.
+    const won = economy(undefined, {
+      week: "2026-12-18",
+      place: 1,
+      coins: 600,
+      shards: 30,
+      champion: "voltkit",
+    });
+    expect(cupPrizeNews(won, "me", s)).toBe(
+      "Weekend Cup champ! +600 coins, +30 Void Shards, and the Cup frame is yours",
+    );
     expect(cupPrizeNews(economy(), "me", s)).toBeNull();
   });
 });
@@ -155,6 +199,27 @@ describe("Ranks → Cup", () => {
     expect(html).toContain('class="rk-cup-row is-me"');
     expect(html.match(/<li class="is-\d">/g)).toHaveLength(4);
     expect(html).toContain("Last weekend's champ: <b>Mina</b>");
+  });
+
+  it("shows what only 1st gets, and opens the frame's preview", () => {
+    const me = { name: "tester", avatar: null, champion: "voltkit" as const };
+    const html = cupPanel(board, "", at("2026-12-05T19:00:00-08:00"), me);
+    expect(html).toContain("data-cup-frame");
+    expect(html).toContain('data-cosmetic="weekend-cup-frame"');
+    expect(html).toContain("Weekend Cup frame");
+    expect(html).not.toContain("rk-cup-champ is-yours");
+    expect(
+      cupPanel(board, "", undefined, { ...me, owned: [WEEKEND_CUP.frame] }),
+    ).toContain("rk-cup-champ is-yours");
+    const p = cupFramePreview(me);
+    expect(p.art).toEqual({ cosmetic: WEEKEND_CUP.frame, champion: "voltkit" });
+    expect(p.name).toBe("Weekend Cup frame");
+    expect(p.rarity).toBe("legendary");
+    expect(p.state?.key).toBe("locked");
+    expect(p.facts[0].html).toContain("600");
+    expect(
+      cupFramePreview({ ...me, owned: [WEEKEND_CUP.frame] }).state?.key,
+    ).toBe("owned");
   });
 
   it("says when it is still loading, or what went wrong", () => {
