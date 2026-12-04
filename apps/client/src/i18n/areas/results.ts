@@ -443,7 +443,7 @@ export const results = strings(
       "results.coach.skill.touch": "Toca un botón de habilidad",
       "results.coach.skill": "Usa una habilidad",
       "results.coach.dash.touch": "Toca Dash para esquivar un ataque",
-      "results.coach.dash": "Haz dash para esquivar un ataque",
+      "results.coach.dash": "Usa el impulso para esquivar un ataque",
 
       "results.gift.aria": "Regalo diario",
       "results.gift.kicker": "Regalo diario · Día {day} de {days}",

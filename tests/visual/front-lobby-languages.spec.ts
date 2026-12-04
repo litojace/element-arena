@@ -43,8 +43,10 @@ function cut(page: Page, selectors: string) {
       .filter(shown)
       .map((e) => {
         const wide = e.scrollWidth - e.clientWidth;
+        // A one-line box with an ellipsis reads a few px taller than its
+        // line in any language ("tester" too); a cut mark is more.
         const clips = getComputedStyle(e).overflowY !== "visible";
-        const tall = clips ? e.scrollHeight - e.clientHeight : 0;
+        const tall = clips ? e.scrollHeight - e.clientHeight - 3 : 0;
         return { e, wide, tall };
       })
       .filter(({ wide, tall }) => wide > 1 || tall > 1)
@@ -241,19 +243,35 @@ for (const lang of LANGS)
         await expect(sheet).toBeHidden();
 
         // The scene switch: both words whole, the Plaza's padlock (Lv 4).
-        const tabs = page.locator("[data-hub-scene]");
+        const tabs = page.locator("button[data-hub-scene]");
         await expect(tabs).toHaveText([
           m["lobby.scene.lobby"],
           `${m["lobby.scene.plaza"]}${m["lobby.unlock.badge"].replace("{level}", "4")}`,
         ]);
-        await expect(page.locator('[data-hub-scene="plaza"]')).toHaveAttribute(
+        await expect(
+          page.locator('button[data-hub-scene="plaza"]'),
+        ).toHaveAttribute(
           "aria-label",
           m["lobby.unlock.label"]
             .replace("{label}", m["lobby.scene.plaza"])
             .replace("{level}", "4"),
         );
+        // The words inside their tab (the padlock rides its corner on purpose,
+        // feature-unlocks.css).
         expect(
-          await cut(page, "[data-hub-scene]"),
+          await page.evaluate(() =>
+            Array.from(
+              document.querySelectorAll<HTMLElement>("button[data-hub-scene]"),
+            )
+              .filter((b) => {
+                const range = document.createRange();
+                range.selectNodeContents(b.firstChild!);
+                const w = range.getBoundingClientRect();
+                const r = b.getBoundingClientRect();
+                return w.left < r.left - 0.5 || w.right > r.right + 0.5;
+              })
+              .map((b) => b.textContent),
+          ),
           "scene words cut",
         ).toEqual([]);
 
@@ -285,7 +303,8 @@ for (const lang of LANGS)
         await page.locator(".lobby-party-open").click();
         const party = page.locator("#party-sheet");
         await expect(party).toBeVisible();
-        await expect(party.locator("h2")).toHaveText(
+        // The sheet's heading moves to the dialog's toolbar (dialog.ts).
+        await expect(page.locator("#dialog .dialog-toolbar > h2")).toHaveText(
           m["lobby.party.title"].replace("{n}", "3"),
         );
         await expect(party.locator(".party-privacy-hint")).toHaveText(
@@ -295,7 +314,7 @@ for (const lang of LANGS)
         expect(
           await cut(
             page,
-            "#party-sheet :is(h2, h3, .ui-row-main b, .ui-row-main small, .ui-seg button, .ui-btn > span)",
+            "#dialog .dialog-toolbar > h2, #party-sheet :is(h3, .ui-row-main b, .ui-row-main small, .ui-seg button, .ui-btn > span)",
           ),
           "Party sheet words cut",
         ).toEqual([]);

@@ -10,21 +10,25 @@ area of the game in `areas/`, every language side by side).
 
 ## Where it stands
 
-| Part                                                        | State      |
-| ----------------------------------------------------------- | ---------- |
-| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts | done       |
-| Settings (all four tabs, Skills, Language list)             | translated |
-| Lobby, top bar, Play panel and room                         | next       |
-| Battle HUD, results, rewards, level-up                      | next       |
-| Roster, Shop, Fitting room, Missions, Journey, Ranks        | later      |
-| Raids, Spire, Plaza, chat, friends, party                   | later      |
-| How to play, Controls, Getting started, onboarding, login   | later      |
-| Fighter, skill, cosmetic and mission names and texts        | later      |
-| Server messages (errors, toasts the server words)           | later      |
-| Privacy policy, terms, store listings                       | owner only |
+| Part                                                                            | State      |
+| ------------------------------------------------------------------------------- | ---------- |
+| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts                     | done       |
+| Settings (all four tabs, Skills, Language list)                                 | translated |
+| Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started | translated |
+| Lobby, top bar, mode menu, Play drawer, rooms, Quick Match, party               | translated |
+| Lobby fighter lines (quips), unlocks by level, Solo test's panel                | translated |
+| Results, rewards, level-up, daily gift, match recap, coach                      | translated |
+| Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
+| Missions, Journey, pets, player card, friends, ranks, match history             | translated |
+| Battle HUD words cast in the fight (floating combat words)                      | later      |
+| Raids, Spire, Plaza, chat                                                       | later      |
+| Fighter and skill names and descriptions (packages/shared)                      | later      |
+| Server messages (errors, toasts the server words)                               | later      |
+| The age gate's statements, account deletion messages                            | owner only |
+| Privacy policy, terms, store listings                                           | owner only |
 
-The last row is legal text and store listings: CLAUDE.md asks the owner
-first. Translations of those come from a professional, not from a session.
+The last two rows are legal wording and store listings: CLAUDE.md asks
+the owner first. Translations of those come from a professional, not from a session.
 
 ## Rollout: nobody gets a half-translated game
 
@@ -179,8 +183,17 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | アイコン枠                     | 프로필 테두리        |
 | Damage                   | Dame                        | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
 | Round                    | hiệp                        | ronda                                | 局                 | ラウンド                       | 라운드               |
-| Dash                     | Lướt                        | Dash                                 | 冲刺               | ダッシュ                       | 대시                 |
+| Dash                     | Lướt                        | Impulso                              | 冲刺               | ダッシュ                       | 대시                 |
 | Lobby                    | sảnh                        | Lobby                                | 大厅               | ロビー                         | 로비                 |
+| Level badge              | Lv                          | Nv                                   | Lv                 | Lv                             | Lv                   |
+| Getting started          | Hướng dẫn tân thủ           | Primeros pasos                       | 新手指引           | はじめてガイド                 | 시작 가이드          |
+| Guest pass               | vé khách                    | pase de invitado                     | 游客通行证         | ゲストパス                     | 게스트 패스          |
+| Ready check              | Điểm danh                   | ronda de listos                      | 准备确认           | 準備確認                       | 준비 확인            |
+| Solo test                | Tập solo                    | Práctica solo                        | 单人练习           | ソロ練習                       | 솔로 연습            |
+| Mythical (rarity)        | Thần thoại                  | Mítico                               | 神话               | ミシック                       | 신화                 |
+| Orb Shower               | Mưa Ngọc                    | Lluvia de Orbes                      | 球雨               | オーブシャワー                 | 오브 샤워            |
+| Plaza Today              | Plaza Hôm nay               | Plaza Hoy                            | 今日广场           | 今日のプラザ                   | 오늘의 광장          |
+| Blessing                 | phước lành                  | bendición                            | 祝福               | 加護                           | 축복                 |
 
 ## Review
 
