@@ -15,12 +15,31 @@
    mark on every translated screen they open in Vietnamese. */
 
 /* Display words at a line of 1.05 to 1.2: Oswald's two marks rise about
-   0.3 em above it. */
+   0.3 em above it. The Shop's names (a deal's, a slot's, the stage's) and
+   a Journey reward's joined with the whole game's translation (4 Dec). */
 :root[data-ui="poster"]:lang(vi)
-  :is(.journey-banner-main .ui-h, .fit-foot-text .ui-h, .ui-tile-name),
+  :is(
+    .journey-banner-main .ui-h,
+    .fit-foot-text .ui-h,
+    .fit-deal-name,
+    .fit-slot b,
+    .fit-stage-name,
+    .journey-foot-text .ui-h
+  ),
 :root[data-ui="poster"]:lang(vi) #arena-overlay#arena-overlay .rw-label {
   padding-top: 0.35em;
   margin-top: -0.35em;
+}
+/* A tile's name, two lines at 1.1: Oswald's letters stand 3 px above
+   that line already, so its marks need more (the Shop's tiles at 1440). */
+:root[data-ui="poster"]:lang(vi) .ui-tile-name {
+  padding-top: 0.55em;
+  margin-top: -0.55em;
+}
+/* Its line below (the set and the fighter), Archivo at 11 px. */
+:root[data-ui="poster"]:lang(vi) .ui-tile-sub {
+  padding-top: 0.4em;
+  margin-top: -0.4em;
 }
 /* The Lobby's mode name: lobby.css gives every language but English
    0.3 em at its line of 1; Oswald's two marks need more. */
