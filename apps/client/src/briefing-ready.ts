@@ -1,4 +1,5 @@
 import { button as uiButton } from "./ui/components";
+import { t } from "./i18n";
 
 /** This device's progress with the arena, for a briefing's ready button. */
 export type ArenaLoad = { loading: boolean; progress: number };
@@ -16,9 +17,11 @@ export function readyButton(
 ) {
   const loading = !waiting && !!arena?.loading;
   const text = waiting
-    ? "Waiting for the team…"
+    ? t("raid.brief.waiting")
     : loading
-      ? `Loading the arena · ${Math.round((arena?.progress ?? 0) * 100)}%`
+      ? t("raid.brief.loading", {
+          percent: Math.round((arena?.progress ?? 0) * 100),
+        })
       : ready;
   return uiButton(text, {
     kind: "primary",
@@ -27,9 +30,9 @@ export function readyButton(
     attrs: {
       id: "raid-instructions",
       "aria-label": waiting
-        ? "Waiting for the team"
+        ? t("raid.brief.waitingLabel")
         : loading
-          ? "Loading the arena"
+          ? t("raid.brief.loadingLabel")
           : aria,
     },
   });

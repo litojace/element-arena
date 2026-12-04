@@ -10,6 +10,7 @@ import {
 } from "./pwa-policy";
 import { fullscreenHelp, fullscreenPlatform } from "./fullscreen-help";
 import { isNativeApp } from "./native";
+import { t } from "./i18n";
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
@@ -50,8 +51,7 @@ export function setupPWA(
   banner.id = "pwa-banner";
   banner.hidden = true;
   // Asks before updating (docs/mobile-pwa.md): Update now, or Later.
-  banner.innerHTML =
-    '<span role="status"></span><div class="pwa-actions" hidden><button type="button" class="primary" id="pwa-update-now">Update now</button><button type="button" class="secondary" id="pwa-update-later">Later</button></div>';
+  banner.innerHTML = `<span role="status"></span><div class="pwa-actions" hidden><button type="button" class="primary" id="pwa-update-now">${t("misc.pwa.updateNow")}</button><button type="button" class="secondary" id="pwa-update-later">${t("misc.pwa.later")}</button></div>`;
   document.body.append(banner);
   const message = banner.querySelector("span")!;
   const actions = banner.querySelector<HTMLElement>(".pwa-actions")!;
@@ -63,8 +63,7 @@ export function setupPWA(
   takeover.setAttribute("role", "dialog");
   takeover.setAttribute("aria-modal", "true");
   takeover.setAttribute("aria-labelledby", "pwa-takeover-title");
-  takeover.innerHTML =
-    '<div class="pwa-takeover-inner"><div class="eyebrow">Update ready</div><h2 id="pwa-takeover-title">New version</h2><p>Updating takes a few seconds. Your coins and progress stay.</p><div class="pwa-takeover-actions"><button type="button" class="primary" id="pwa-takeover-now">Update now</button><button type="button" class="secondary pwa-takeover-later" id="pwa-takeover-later">Later</button></div></div>';
+  takeover.innerHTML = `<div class="pwa-takeover-inner"><div class="eyebrow">${t("misc.pwa.readyKicker")}</div><h2 id="pwa-takeover-title">${t("misc.pwa.newVersion")}</h2><p>${t("misc.pwa.takeoverNote")}</p><div class="pwa-takeover-actions"><button type="button" class="primary" id="pwa-takeover-now">${t("misc.pwa.updateNow")}</button><button type="button" class="secondary pwa-takeover-later" id="pwa-takeover-later">${t("misc.pwa.later")}</button></div></div>`;
   document.body.append(takeover);
 
   const peers = () => {
@@ -143,15 +142,15 @@ export function setupPWA(
     if (!banner.hidden) {
       const text = automatic.accepted
         ? safe
-          ? "Updating to the latest arena version…"
-          : "Update accepted · applies after closing menus and returning to the Lobby or the Plaza."
+          ? t("misc.pwa.updating")
+          : t("misc.pwa.accepted")
         : asking
-          ? "New version ready. Updating takes a few seconds."
+          ? t("misc.pwa.asking")
           : !document.body.classList.contains("battle-active")
-            ? "Update ready · you can install it after closing menus and returning to the Lobby or the Plaza."
+            ? t("misc.pwa.ready")
             : document.body.classList.contains("practice-active")
-              ? "Update after practice"
-              : "Update after this match";
+              ? t("misc.pwa.afterPractice")
+              : t("misc.pwa.afterMatch");
       if (message.textContent !== text) message.textContent = text;
     }
     void automatic.sync();
@@ -221,9 +220,7 @@ export function setupPWA(
       paint();
     },
     onRegisterError() {
-      notify(
-        "App installation is unavailable right now. Browser play still works.",
-      );
+      notify(t("misc.pwa.installOff"));
     },
   });
   heartbeat();
@@ -263,7 +260,7 @@ export function setupPWA(
   });
   window.addEventListener("appinstalled", () => {
     install = undefined;
-    notify("TussleTails installed. Open it from your home screen.");
+    notify(t("misc.pwa.installed"));
   });
   installOffered = () => !!install;
   fullscreenHelpOpener = () => {
@@ -302,8 +299,7 @@ export function setupPWA(
         await prompt.prompt();
         const { outcome } = await prompt.userChoice;
         closeDialog();
-        if (outcome !== "accepted")
-          notify("No problem. You can add it to your home screen any time.");
+        if (outcome !== "accepted") notify(t("misc.pwa.noProblem"));
       };
     const nowButton =
       dialog.querySelector<HTMLButtonElement>("#fullscreen-now");
@@ -314,17 +310,11 @@ export function setupPWA(
           await document.documentElement.requestFullscreen();
           await lockLandscape();
         } catch {
-          notify(
-            "This browser blocked fullscreen. Add the game to your home screen instead.",
-          );
+          notify(t("misc.pwa.blocked"));
         }
       };
   };
-  window.addEventListener("offline", () =>
-    notify(
-      "You are offline. Live battles require a connection; the game will try to reconnect.",
-    ),
-  );
+  window.addEventListener("offline", () => notify(t("misc.pwa.offline")));
   return {
     sync: heartbeat,
     /**

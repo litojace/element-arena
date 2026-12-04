@@ -11,6 +11,7 @@
  *   app until its own notifications arrive.
  */
 import { isNativeApp } from "../native";
+import { t } from "../i18n";
 
 export type PushState =
   "on" | "off" | "install-first" | "blocked" | "unsupported";
@@ -72,8 +73,8 @@ export async function turnPushOn(
       ok: false,
       error:
         permission === "denied"
-          ? "Notifications are blocked for this game in your browser settings."
-          : "Notifications stay off.",
+          ? t("chat.push.note.blocked")
+          : t("chat.push.stayOff"),
     };
   try {
     const reg = await navigator.serviceWorker.ready;
@@ -92,7 +93,7 @@ export async function turnPushOn(
       );
     return reply;
   } catch {
-    return { ok: false, error: "Couldn't turn notifications on. Try again." };
+    return { ok: false, error: t("chat.push.onFailed") };
   }
 }
 
@@ -108,7 +109,7 @@ export async function turnPushOff(ask?: PushRequest): Promise<Reply> {
     if (ask) await ask("push-unsubscribe", { endpoint }).catch(() => null);
     return { ok: true };
   } catch {
-    return { ok: false, error: "Couldn't turn notifications off. Try again." };
+    return { ok: false, error: t("chat.push.offFailed") };
   }
 }
 
@@ -128,7 +129,7 @@ export async function setPushNews(
 ): Promise<Reply> {
   try {
     const sub = await subscription();
-    if (!sub) return { ok: false, error: "Turn notifications on first." };
+    if (!sub) return { ok: false, error: t("chat.push.first") };
     const reply = await ask("push-news", { endpoint: sub.endpoint, on });
     if (reply.ok)
       try {
@@ -138,6 +139,6 @@ export async function setPushNews(
       }
     return reply;
   } catch {
-    return { ok: false, error: "Couldn't change game news. Try again." };
+    return { ok: false, error: t("chat.push.newsFailed") };
   }
 }

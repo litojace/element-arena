@@ -14,6 +14,7 @@
  * the grass (owner, 22 Nov): shade is a deeper green.
  */
 import { GFX } from "../hub-art/gfx";
+import { t } from "../i18n";
 
 const BLUE = "#5ab0ff",
   RED = "#ff5d6c";
@@ -37,11 +38,12 @@ export function paintPitch(g, rnd, P) {
   g.lineWidth = 2;
   g.stroke();
   // Ad strips painted flat along both sidelines (between the corners).
+  // (Volt Boba is the truck's name: the same in every language.)
   const ADS = [
-    ["ORB BALL", "#2a1f4c", "#ffd65b"],
+    [t("plaza.sign.orbBall"), "#2a1f4c", "#ffd65b"],
     ["VOLT BOBA", "#ff6f9a", "#ffffff"],
-    ["PLAZA CUP", "#1f6b5a", "#b8f0dc"],
-    ["DASH", "#ffd65b", "#3a2406"],
+    [t("plaza.sign.plazaCup"), "#1f6b5a", "#b8f0dc"],
+    [t("plaza.sign.dash"), "#ffd65b", "#3a2406"],
   ];
   g.font = "800 13px 'Barlow Condensed', sans-serif";
   g.textAlign = "center";
@@ -55,7 +57,7 @@ export function paintPitch(g, rnd, P) {
     for (let k = 0; k < n; k++) {
       // (None behind the scoreboard's legs, mid north side.)
       if (!flip && (k === 2 || k === 3)) continue;
-      const [t, bg, fg] = ADS[(k + flip * 2) % ADS.length],
+      const [words, bg, fg] = ADS[(k + flip * 2) % ADS.length],
         x = P.x0 + 60 + k * aw;
       g.fillStyle = "rgba(20,60,30,.25)";
       g.beginPath();
@@ -68,7 +70,7 @@ export function paintPitch(g, rnd, P) {
       g.fillStyle = "rgba(255,255,255,.18)";
       g.fillRect(x + 6, y - 7, aw - 12, 2);
       g.fillStyle = fg;
-      g.fillText(t, x + aw / 2, y + 0.5);
+      g.fillText(words, x + aw / 2, y + 0.5, aw - 14);
     }
   }
   g.textBaseline = "alphabetic";
@@ -245,7 +247,7 @@ export function scoreboardArt(a, b) {
     g.font = "800 14px 'Barlow Condensed', sans-serif";
     g.textAlign = "center";
     g.textBaseline = "middle";
-    g.fillText("ORB BALL", 0, -121.5);
+    g.fillText(t("plaza.sign.orbBall"), 0, -121.5, 200);
     // The score: team panels with a soft glow of their colour.
     for (const [x, c, v] of [
       [-56, BLUE, a],

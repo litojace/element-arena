@@ -161,11 +161,10 @@ describe("the pet on a player card", () => {
     const html = petBadge(
       { species: "quillpup", skin: "pet-quillpup-cometking" },
       "t",
-      "Your",
     );
     expect(html).toContain('data-rarity="mythical"');
     expect(html).toContain(
-      'aria-label="Your pet: Comet King, a mythical Quillpup"',
+      'aria-label="Their pet: Comet King, a mythical Quillpup"',
     );
     expect(html).toContain(">Comet King</b>");
     expect(html).toContain("<small>Quillpup</small>");

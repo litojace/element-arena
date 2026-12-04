@@ -9,12 +9,22 @@ import type { Snapshot } from "@arena/shared";
 import { CHARACTERS } from "@arena/shared";
 import {
   SPIRE_ELITE_MECHANICS,
-  spireBorrowed,
   SPIRE_FLOORS,
   SPIRE_PARTY,
+  SPIRE_ZONES,
   spireWaves,
+  type SpireFloor,
+  type SpireZone,
 } from "../../../packages/shared/src/spire";
+import { t } from "./i18n";
 import { ECHO_SKILL_COLOR } from "./spire-art";
+import {
+  spireAscendantName,
+  spireEliteName,
+  spireFloorName,
+  spireMechanicBorrowed,
+  spireMechanicCue,
+} from "./spire-words";
 
 /** A ring where an Echo is about to step out (harmless: a heads-up). */
 export function drawSpireCourt(
@@ -67,15 +77,23 @@ export function drawSpireCourt(
 export function spireHudLine(state: Snapshot) {
   const s = state.raid?.spire;
   if (!s) return "";
-  if (s.kind === "elite") return `Floor ${s.floor} · Elite`;
+  if (s.kind === "elite") return t("spire.hud.elite", { floor: s.floor });
   const echoes = s.echoesLeft;
-  return `Floor ${s.floor} · Wave ${Math.max(1, s.wave)}/${s.waves} · ${echoes} ${echoes === 1 ? "Echo" : "Echoes"}`;
+  return t(echoes === 1 ? "spire.hud.wave.one" : "spire.hud.wave.other", {
+    floor: s.floor,
+    wave: Math.max(1, s.wave),
+    waves: s.waves,
+    n: echoes,
+  });
 }
 /** "Wave 2/3": what the floor bar on a wave floor counts. */
 export function spireWaveLabel(state: Snapshot) {
   const s = state.raid?.spire;
   if (!s || !s.waves) return "";
-  return `Wave ${Math.min(s.waves, Math.max(1, s.wave))}/${s.waves}`;
+  return t("spire.hud.waveLabel", {
+    wave: Math.min(s.waves, Math.max(1, s.wave)),
+    waves: s.waves,
+  });
 }
 /**
  * Share of the floor beaten: each wave is an equal slice of the bar, filled
@@ -98,29 +116,49 @@ export function spireFloorProgress(state: Snapshot) {
 export function spireCue(state: Snapshot) {
   const r = state.raid!,
     s = r.spire!;
+  const f = SPIRE_FLOORS[s.floor];
+  const zone = f && SPIRE_ZONES[f.zone];
+  // The boss's name as players read it (the server sends the English).
+  const boss =
+    zone && r.name === zone.ascendant ? spireAscendantName(zone) : r.name;
   if (s.clearedAt !== undefined)
     return s.kind === "boss"
-      ? `${r.name} kneels! Floor ${s.floor} cleared.`
-      : `Floor ${s.floor} cleared! The stairs open…`;
+      ? t("spire.cue.bossCleared", { boss, floor: s.floor })
+      : t("spire.cue.cleared", { floor: s.floor });
   if (state.phase !== "playing")
-    return SPIRE_FLOORS[s.floor]?.name ?? "The Spire";
+    return f ? spireFloorName(f, zone) : t("spire.name");
   if (s.kind === "elite") {
-    if (r.staggerUntil > state.time) return "The captain reels — hit it now!";
-    const m =
-      SPIRE_ELITE_MECHANICS[
-        SPIRE_FLOORS[s.floor]?.elite?.mechanic ?? "eruption"
-      ];
+    if (r.staggerUntil > state.time) return t("spire.cue.reels");
+    const id = SPIRE_FLOORS[s.floor]?.elite?.mechanic ?? "eruption";
+    const m = SPIRE_ELITE_MECHANICS[id];
     // (Polarity's countdown is its marks: they stay up after the warning.)
     if (
       r.warnings.some((w) => w.kind === m.attack) ||
       r.bubbles?.length ||
       r.polarities?.some((q) => !q.cancelled)
     )
-      return m.cue;
-    return `Echo Captain · it borrowed ${spireBorrowed(m)}`;
+      return spireMechanicCue(id);
+    return t("spire.cue.borrowed", { borrowed: spireMechanicBorrowed(id) });
   }
-  if (s.spawns.length) return "Echoes are taking shape — get ready!";
-  if (!s.echoesLeft && s.wave < s.waves)
-    return "Wave beaten — more are coming!";
-  return r.message;
+  if (s.spawns.length) return t("spire.cue.spawning");
+  if (!s.echoesLeft && s.wave < s.waves) return t("spire.cue.waveBeaten");
+  return f && zone ? spireServerLine(r.message, f, zone) : r.message;
+}
+/**
+ * The server's Spire lines (apps/server/src/spire.ts) in the player's
+ * language: the server writes them in English, so each is recognised by its
+ * exact words for this floor. Any other line (a raid boss's) shows as sent.
+ */
+function spireServerLine(message: string, f: SpireFloor, zone: SpireZone) {
+  const floor = f.floor,
+    name = spireFloorName(f, zone);
+  if (message === `The Spire · Floor ${floor}: ${f.name}`)
+    return t("spire.cue.climbFloor", { floor, name });
+  if (message === `Floor ${floor}: ${f.name}`)
+    return t("spire.cue.floor", { floor, name });
+  if (message === `Floor ${floor}: ${zone.ascendant} waits at the top.`)
+    return t("spire.cue.waits", { floor, boss: spireAscendantName(zone) });
+  if (f.elite && message === `${f.elite.name} calls for help!`)
+    return t("spire.cue.help", { name: spireEliteName(f.elite) });
+  return message;
 }

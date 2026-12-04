@@ -569,9 +569,12 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-shadow: var(--bare-word-edge);
+  /* One line in every language ("Hôm nay", "Biểu cảm" broke in two). */
+  white-space: nowrap;
 }
+/* The word under the gift box, in the player's language (plaza-scene.ts). */
 :root[data-ui="poster"] .plaza-layer #pz-treat::after {
-  content: "Gifts";
+  content: attr(data-word);
 }
 /* The count: a small red badge on the box's top right corner. */
 :root[data-ui="poster"] .plaza-layer #pz-treat > small,
@@ -719,4 +722,13 @@
 /* Fishing has its own buttons: the Map steps aside with the row's. */
 :root[data-ui="poster"] .plaza-layer.fishing .pz-hud > #pz-map-btn {
   display: none;
+}
+
+/* The Orb Shower's pill on a wide screen: its 24em held English, and
+   Spanish's "alrededor de la fuente" ran out of it ("…de la fuent", 4 Dec
+   2026). At least 24em, as wide as its words beyond that. Phones keep
+   their 16em and drop the "where" (plaza.css). */
+:root[data-ui="poster"] .plaza-layer:not(.phone) .pz-event {
+  width: auto;
+  min-width: 24em;
 }

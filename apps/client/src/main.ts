@@ -146,10 +146,9 @@ import { plazaOutfitKey } from "./plaza/plaza-outfit";
 import {
   bossClears,
   pacificDate,
-  raidPingLabel,
   isRaider,
-  raidBossName,
 } from "../../../packages/shared/src/raid";
+import { raidBossTitle, raidPing } from "./raid-words";
 import { segmentClear } from "../../../packages/shared/src/raid-volley";
 import { arcadeWeek, ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
 import { stormTarget } from "./storm-twins-controls";
@@ -273,7 +272,19 @@ import { watchGlint } from "./glint";
 import { PROFILE_COPY_KEY } from "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
 import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
+import { serverText } from "./i18n/server-text";
+import { arcadeName, skinName } from "./cosmetic-names";
 import { abilityIcon } from "./ability-icons";
+import {
+  fighterRole,
+  riteName,
+  riteText,
+  shownComboName,
+  shownSkillName,
+  skillName,
+  skillText,
+  skillTitle,
+} from "./skill-words";
 import { TouchControls } from "./touch-controls";
 import type Phaser from "phaser";
 import {
@@ -482,7 +493,7 @@ import {
   wonReveal,
 } from "./result-rewards";
 import { fighterPortrait } from "./fighter-art";
-import { avatar } from "./ui/components";
+import { avatar, elementName } from "./ui/components";
 import {
   matchReportReplySchema,
   partyRoomSchema,
@@ -520,7 +531,12 @@ import { loadSpireSeen, spireLobbyCard } from "./spire-nudge";
 import type { IllustratedRaidFloor } from "./raid-arena-art";
 import type { LayerAt } from "./raid-layers";
 import type { CourtId } from "./arena-courts";
-import { RITE_EFFECTS, riteEffect, riteIcon } from "./rite-icons";
+import {
+  RITE_EFFECTS,
+  riteEffect,
+  riteEffectLabel,
+  riteIcon,
+} from "./rite-icons";
 import { ConnectionWatch, dropMessage } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
 import { watchSceneSwitch } from "./scene-switch-place";
@@ -533,6 +549,7 @@ import {
   turnPushOn,
 } from "./chat/push-setup";
 import { mountBattleChat } from "./chat/battle-chat";
+import { quickLine } from "./chat/quick-line";
 import {
   CHAT_MODES,
   quickKind,
@@ -907,7 +924,7 @@ socket.on("connect", () => {
 const battleChat = mountBattleChat({
   send: (quick) => request("chat-send", { channel: "room", quick }),
   ping: (kind) => void request("raid-ping", { kind }),
-  pingLabel: (kind) => raidPingLabel(kind, state?.raid?.boss ?? "grumblecrag"),
+  pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
 let authConnectionAttempt = 0;
 const connectionWatch = new ConnectionWatch();
@@ -1223,6 +1240,8 @@ let toastWait = 0;
  */
 type ToastKind = "ok" | "warn" | "error";
 function toast(message: string, kind?: ToastKind) {
+  // Often the server's own words (a reply's error): in the player's language.
+  message = serverText(message);
   if (curtainCovers()) {
     toastWaiting = message;
     toastWaitingKind = kind;
@@ -1555,7 +1574,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .filter(Boolean)
       .map(
         (r) =>
-          `<span class="rite-chip ${r.tier}" title="${escape(r.text)}">${riteIcon(r, "chip")}${escape(r.name)}</span>`,
+          `<span class="rite-chip ${r.tier}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
       )
       .join("");
   const offer = me.riteOffer;
@@ -1565,7 +1584,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .map((id) => RITE_BY_ID[id])
       .map(
         (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(RITE_EFFECTS[riteEffect(r)].label)}</em></span></span><b>${escape(r.name)}</b><small>${escape(r.text)}</small></button>`,
+          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
       )
       .join("");
     return {
@@ -1828,8 +1847,11 @@ function roomData(watch: boolean): RoomData {
     host: !watch && hostId === myId,
     arcade: s.arcade
       ? {
-          name: ARCADE_EVENTS[s.arcade.id].name,
-          text: ARCADE_EVENTS[s.arcade.id].text,
+          name: arcadeName(s.arcade.id),
+          text: translated(
+            `progress.journey.arcade.${s.arcade.id}.text`,
+            ARCADE_EVENTS[s.arcade.id].text,
+          ),
         }
       : undefined,
     teamUp:
@@ -2406,15 +2428,15 @@ function renderWatchOverlay(overlay: HTMLElement) {
     const raiders = state!.players.filter((p) => isRaider(p) && !p.out);
     if (state!.phase === "briefing") {
       heading = t("match.watch.raidReady");
-      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossName(raid)) })}</p>`;
+      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossTitle(raid)) })}</p>`;
     } else if (state!.phase === "intermission") {
       heading = t("match.watch.raidRites");
       details = `<p class="rite-timer">${t("match.watch.nextPhase", { seconds: LIVE_SECONDS })}</p>`;
     } else if (state!.phase === "finished") {
       heading =
         raid.result === "victory"
-          ? t("match.watch.raidWon", { boss: escape(raidBossName(raid)) })
-          : t("match.watch.raidLost", { boss: escape(raidBossName(raid)) });
+          ? t("match.watch.raidWon", { boss: escape(raidBossTitle(raid)) })
+          : t("match.watch.raidLost", { boss: escape(raidBossTitle(raid)) });
       details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${t("match.watch.revives", { n: raid.revives })}</p>`;
       actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
     }
@@ -3409,7 +3431,8 @@ function syncPlaza(want: boolean, hub = want) {
         )
       );
     },
-    skinName: (id) => CHAMPION_SKIN_BY_ID[id]?.name ?? null,
+    skinName: (id) =>
+      CHAMPION_SKIN_BY_ID[id] ? skinName(CHAMPION_SKIN_BY_ID[id]) : null,
     fighterName: (id) => CHARACTERS[id as CharacterId]?.name ?? "Fighter",
     playerName: () => accountsUI.account?.displayName ?? t("hub.seat.you"),
     loadProgress: async () =>
@@ -4680,6 +4703,7 @@ const HUD = {
   overtime: t("match.hud.overtime"),
   ring: t("match.hud.ring"),
   raid: t("match.hud.raid"),
+  spire: t("spire.name"),
   practiceKind: t("match.hud.practiceKind"),
   boss: t("match.hud.boss"),
   online: t("match.hud.online"),
@@ -4695,6 +4719,31 @@ const HUD = {
     radius: Math.round((EX.radius - 1) * 100),
   }),
 };
+/**
+ * A skill button's "Name: what it does", written with every snapshot:
+ * worded once per ability (kitOf keeps the same objects), not per frame.
+ */
+const hudTitles = new WeakMap<Ability, string>();
+function hudTitle(a: Ability) {
+  let title = hudTitles.get(a);
+  if (title === undefined) hudTitles.set(a, (title = skillTitle(a)));
+  return title;
+}
+/**
+ * The words over a combo payoff, from what the server sends: a combo mark's
+ * English name ("Soaked"), "REAPED" (Wraith Hunt), or "EX <skill>" for an
+ * EX cast. Worded once per pop (comboText), never per frame.
+ */
+function comboWords(abilityId: string | undefined, combo: string) {
+  if (abilityId === "ex-cast")
+    return t("battle.float.ex", {
+      name: shownSkillName(combo.replace(/^EX /, "")).toUpperCase(),
+    });
+  if (combo === "REAPED") return t("battle.float.reaped");
+  return t("battle.float.combo", {
+    name: shownComboName(combo).toUpperCase(),
+  });
+}
 /** The badge's phase word ("COUNTDOWN"...), by phase. */
 const hudPhase = (phase: string) =>
   translated(`match.phase.${phase}`, phase.toUpperCase());
@@ -4820,7 +4869,7 @@ function renderBattle() {
     battleHudSize.observe($("game").parentElement!);
     const c = CHARACTERS[me.character];
     $("abilities").innerHTML =
-      `<div class="basic-hint" title="${c.basic.name}: ${c.basic.description} ${t("match.hud.basicTitle", { ms: Math.round(basicInterval(c, false, state?.mode, state?.players.length) * 1000) })}"><kbd data-action="basic">${keyText("basic")}</kbd><span>${abilityIcon(c.basic.name)}<small>${c.basic.name.toUpperCase()}</small></span></div>${c.skills.map((a, i) => `<div class="ability" id="ability-${i}" style="--element:#${c.color.toString(16)}"><kbd data-action="${SKILL_ACTIONS[i]}">${keyText(SKILL_ACTIONS[i])}</kbd><span>${abilityIcon(a.name)}<small id="cooldown-${i}">${HUD.ready}</small></span><i class="cooldown-fill" id="fill-${i}"></i><i class="skill-cooldown-ring" aria-hidden="true"></i></div>`).join("")}<div class="movement-ability"><kbd data-action="dash">${keyText("dash")}</kbd><span>${HUD.dash}<small id="dash-cd"></small></span></div><div class="movement-ability"><kbd data-action="jump">${keyText("jump")}</kbd><span>${HUD.jump}<small id="jump-cd"></small></span></div>`;
+      `<div class="basic-hint" title="${escape(skillTitle(c.basic))} ${t("match.hud.basicTitle", { ms: Math.round(basicInterval(c, false, state?.mode, state?.players.length) * 1000) })}"><kbd data-action="basic">${keyText("basic")}</kbd><span>${abilityIcon(c.basic.name)}<small>${escape(skillName(c.basic).toUpperCase())}</small></span></div>${c.skills.map((a, i) => `<div class="ability" id="ability-${i}" style="--element:#${c.color.toString(16)}"><kbd data-action="${SKILL_ACTIONS[i]}">${keyText(SKILL_ACTIONS[i])}</kbd><span>${abilityIcon(a.name)}<small id="cooldown-${i}">${HUD.ready}</small></span><i class="cooldown-fill" id="fill-${i}"></i><i class="skill-cooldown-ring" aria-hidden="true"></i></div>`).join("")}<div class="movement-ability"><kbd data-action="dash">${keyText("dash")}</kbd><span>${HUD.dash}<small id="dash-cd"></small></span></div><div class="movement-ability"><kbd data-action="jump">${keyText("jump")}</kbd><span>${HUD.jump}<small id="jump-cd"></small></span></div>`;
   }
   document.body.classList.toggle("pvp-badge", badge);
   $("hud").classList.toggle("hud-badge", badge);
@@ -4867,7 +4916,7 @@ function renderBattle() {
   );
   setHudText(
     $("network"),
-    `${state.raid?.spire ? "The Spire" : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
+    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
   );
   const seconds = Math.ceil(state.remaining);
   setHudText(
@@ -4931,16 +4980,8 @@ function renderBattle() {
   ultWasReady = fullMeter;
   if (!touch.enabled) {
     kitOf(me.character, me.rites).skills.forEach((a, i) => {
-      setHudAttribute(
-        $(`ability-${i}`),
-        "title",
-        `${a.name}: ${a.description}`,
-      );
-      setHudAttribute(
-        $(`ability-${i}`),
-        "aria-label",
-        `${a.name}: ${a.description}`,
-      );
+      setHudAttribute($(`ability-${i}`), "title", hudTitle(a));
+      setHudAttribute($(`ability-${i}`), "aria-label", hudTitle(a));
       if (i === ULT_SLOT) {
         // The ultimate fills a meter by fighting instead of a cooldown.
         const charge = Math.floor(me.ult ?? 0),
@@ -4974,9 +5015,7 @@ function renderBattle() {
         setHudAttribute(
           $(`ability-${i}`),
           "title",
-          ready
-            ? `${a.name}: ${a.description}`
-            : `${a.name}: ${a.description} ${HUD.exTitle}`,
+          ready ? hudTitle(a) : `${hudTitle(a)} ${HUD.exTitle}`,
         );
         return;
       }
@@ -5212,7 +5251,7 @@ function renderBattle() {
         const waiting = delay === "wait";
         const c = CHARACTERS[p.character];
         const you = p.id === myId;
-        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(c.element)} · ${escape(c.role)}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
+        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
       };
       const mine = (p: Fighter) => teamOf(p) === teamOf(me);
       const youFirst = (list: Fighter[]) =>
@@ -5436,7 +5475,7 @@ function renderBattle() {
               : t("hub.mode.duel"),
         place: escape(
           state.arcade
-            ? ARCADE_EVENTS[state.arcade.id].name
+            ? arcadeName(state.arcade.id)
             : ARENAS[state.arena ?? "classic"].name,
         ),
       });
@@ -5691,9 +5730,7 @@ function moveToNewServerNow() {
   if (!socket.connected) return;
   // A room lobby can't start here any more (the server refuses Ready); on
   // the new server it no longer exists.
-  if (state?.phase === "lobby")
-    resumeNote =
-      "The game moved to its new version: open or join the room again.";
+  if (state?.phase === "lobby") resumeNote = t("misc.moved.room");
   socket.disconnect().connect();
 }
 // Out of the match (back in the Lobby, or in the room's lobby, where nothing
@@ -5838,7 +5875,7 @@ socket.on("chat", (line: ChatLine) => {
       : null;
     const mine = line.from.id === accountsUI?.account?.id;
     battleChat.receive(
-      line.quick ? quickText(line.quick) : (line.text ?? ""),
+      line.quick ? quickLine(line.quick) : (line.text ?? ""),
       line.from.name,
       plate,
       mine ||
@@ -5861,12 +5898,15 @@ socket.on("chat", (line: ChatLine) => {
   // emote sent from the chat's quick chips shows over you too (the Emote
   // button's already has: the scene doesn't show it twice).
   if (line.channel !== "place") return;
-  const text = line.quick ? quickText(line.quick) : (line.text ?? "");
+  // The emote check reads the preset's own text; the bubble, its words in
+  // the player's language (quick-line.ts).
+  const said = line.quick ? quickText(line.quick) : (line.text ?? "");
+  const text = line.quick ? quickLine(line.quick) : said;
   if (hubScene === "plaza") {
     const mine = line.from.id === accountsUI?.account?.id;
     if (
       mine ||
-      !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(text))
+      !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(said))
     )
       plaza?.say(line.from.id, text);
   }
@@ -6234,7 +6274,7 @@ async function reportMatch(matchId: string, attempt = 0) {
       message:
         error instanceof Error && /database needs an update/.test(error.message)
           ? "Match records switch on once the database update (migration 004) has been run."
-          : "Couldn’t save this match to your records.",
+          : t("misc.records.failed"),
     });
   }
   if (state?.phase === "finished") renderBattle();
@@ -6737,17 +6777,17 @@ function showSkills() {
   if (!me) return showSettings();
   const c = CHARACTERS[me.character];
   const kit = kitOf(me.character, me.rites);
-  const row = (name: string, when: string, text: string) =>
-    `<li class="sk-row"><span class="sk-icon">${abilityIcon(name)}</span><span class="sk-text"><b>${escape(name)}</b><small>${escape(when)}</small><span>${escape(text)}</span></span></li>`;
+  // The icon goes by the English name (ability-icons.ts); the words are the player's.
+  const row = (a: Ability, when: string) =>
+    `<li class="sk-row"><span class="sk-icon">${abilityIcon(a.name)}</span><span class="sk-text"><b>${escape(skillName(a))}</b><small>${escape(when)}</small><span>${escape(skillText(a))}</span></span></li>`;
   const list = [
-    row(c.basic.name, t("skills.basic"), c.basic.description),
+    row(c.basic, t("skills.basic")),
     ...kit.skills.map((a, i) =>
       row(
-        a.name,
+        a,
         i === ULT_SLOT
           ? t("skills.ultimate")
           : t("skills.slot", { n: i + 1, seconds: a.cooldown }),
-        a.description,
       ),
     ),
   ].join("");
@@ -6759,7 +6799,7 @@ function showSkills() {
 /** Who and what made the game (opened from Settings, with a way back). */
 function showCredits() {
   dialog(
-    `<div class="credits-screen" data-dialog-size="m"><button type="button" class="quiet" id="credits-back">${iconLabel("back", "Settings")}</button><h2>Credits</h2><div class="credits-hero"><span class="credits-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="credits-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#credits-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div><b>TussleTails</b><small>Real-time creature duels from Elemental Plaza.</small></div></div><div class="credits-grid"><section class="prefs-card"><h3>${menuIcon("user")}Creatures &amp; world</h3><p>${Object.keys(CHARACTERS).length} original creatures, each an articulated shaded-vector rig with front, back and side views, plus the Plaza and the coliseum.</p></section><section class="prefs-card"><h3>${menuIcon("sound")}Music</h3><p>Original music played on instrument recordings from the <a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener noreferrer">Versilian Community Sample Library</a> and <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener noreferrer">VSCO 2 Community Edition</a> (CC0 public domain).</p></section><section class="prefs-card"><h3>${menuIcon("keyboard")}Built with</h3><ul class="credits-tags">${["Phaser", "Socket.IO", "Express", "TypeScript", "Vite", "Supabase"].map((t) => `<li>${t}</li>`).join("")}</ul></section></div></div>`,
+    `<div class="credits-screen" data-dialog-size="m"><button type="button" class="quiet" id="credits-back">${iconLabel("back", t("settings.title"))}</button><h2>${t("misc.credits.title")}</h2><div class="credits-hero"><span class="credits-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="credits-crest" x2="0" y2="1"><stop stop-color="#fff1a3"/><stop offset="1" stop-color="#d9a340"/></linearGradient></defs><path fill="url(#credits-crest)" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div><b>TussleTails</b><small>${t("misc.credits.tagline")}</small></div></div><div class="credits-grid"><section class="prefs-card"><h3>${menuIcon("user")}${t("misc.credits.world")}</h3><p>${t("misc.credits.worldText", { n: Object.keys(CHARACTERS).length })}</p></section><section class="prefs-card"><h3>${menuIcon("sound")}${t("misc.credits.music")}</h3><p>${t("misc.credits.musicText", { vcsl: '<a href="https://github.com/sgossner/VCSL" target="_blank" rel="noopener noreferrer">Versilian Community Sample Library</a>', vsco: '<a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener noreferrer">VSCO 2 Community Edition</a>' })}</p></section><section class="prefs-card"><h3>${menuIcon("keyboard")}${t("misc.credits.built")}</h3><ul class="credits-tags">${["Phaser", "Socket.IO", "Express", "TypeScript", "Vite", "Supabase"].map((t) => `<li>${t}</li>`).join("")}</ul></section></div></div>`,
   );
   $("credits-back").onclick = showSettings;
 }
@@ -8624,14 +8664,19 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     )
       this.ultimateMoment(owner);
     // The first hit out of stealth, and a charge that drives into a wall.
-    if (event.kind === "hit" && event.ambush) this.comboText(event, "AMBUSH!");
+    if (event.kind === "hit" && event.ambush)
+      this.comboText(event, t("battle.float.ambush"));
     // A blinded fighter's basic attack (Ink Jet) misses.
-    if (event.kind === "hit" && event.miss) this.comboText(event, "MISS");
+    if (event.kind === "hit" && event.miss)
+      this.comboText(event, t("battle.float.miss"));
     // Mochi Pound: which pound of the chain.
     if (event.kind === "burst" && event.step && event.step > 1)
-      this.comboText(event, event.step >= 3 ? "POUND!" : `×${event.step}`);
+      this.comboText(
+        event,
+        event.step >= 3 ? t("battle.float.pound") : `×${event.step}`,
+      );
     if (event.kind === "burst" && event.slam) {
-      this.comboText(event, "WALL SLAM!");
+      this.comboText(event, t("battle.float.wallSlam"));
       if (!reducedMotion) this.cameras.main.shake(140, 0.004);
     }
     if (
@@ -8780,10 +8825,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this,
         event.x,
         event.y - 75,
-        text ??
-          (event.abilityId === "ex-cast"
-            ? `${event.combo!.toUpperCase()}!`
-            : `${event.combo!.toUpperCase()} COMBO!`),
+        text ?? comboWords(event.abilityId, event.combo!),
         {
           fontFamily: "system-ui, sans-serif",
           fontStyle: "900",
@@ -8844,7 +8886,12 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this,
         at.x + lean,
         at.y - 58,
-        `${rule.word}!`,
+        t("battle.float.pet", {
+          power: translated(
+            `progress.pets.power.${power}`,
+            rule.word,
+          ).toUpperCase(),
+        }),
         {
           fontFamily: "system-ui, sans-serif",
           fontStyle: "900",
@@ -8916,7 +8963,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       battleQuality.knobs().ultimateFlash,
     );
     const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
-    this.ultimateCallout(owner, ult.name, color);
+    this.ultimateCallout(owner, skillName(ult), color);
     // Its own art's shake comes after and doesn't cut this one short.
     if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
     kit.fxFor(this).flash(color, feel.flashMs, feel.flash);

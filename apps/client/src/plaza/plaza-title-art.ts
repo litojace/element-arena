@@ -30,6 +30,7 @@ import {
   titleTier,
   type TitleTier,
 } from "../../../../packages/shared/src/title-tier";
+import { titleName } from "../cosmetic-names";
 
 const INK = "rgba(11,16,32,.85)";
 const FONT = "700 11px 'Barlow Condensed', 'Arial Narrow', sans-serif";
@@ -90,7 +91,8 @@ function paint(
   tier: TitleTier,
   res: number,
 ): PlazaTitleArt {
-  const text = title.toUpperCase();
+  // In the player's language (the tier and the cache key stay the English name).
+  const text = titleName(title).toUpperCase();
   const probe = document.createElement("canvas").getContext("2d")!;
   probe.font = FONT;
   const tw = Math.ceil(

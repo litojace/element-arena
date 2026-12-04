@@ -20,14 +20,14 @@
  *   them to an App Store with nothing to install.
  */
 import { iconLabel } from "./menu-icons";
+import { t } from "./i18n";
 
 /** The App Store has this newer version: offer it. */
 export const appUpdateMarkup = (version: string) =>
-  `<div class="eyebrow">App Store</div><h2 data-dialog-size="s">A new version is out</h2><p>TussleTails ${escapeVersion(version)} is on the App Store, with the game’s newest fighters, skills and fixes. Your coins and progress stay.</p><div class="dialog-actions is-even"><button type="button" class="primary" id="app-update-store">${iconLabel("install", "Update")}</button><button type="button" class="secondary" id="app-update-later">${iconLabel("cancel", "Later")}</button></div>`;
+  `<div class="eyebrow">App Store</div><h2 data-dialog-size="s">${t("misc.app.outTitle")}</h2><p>${t("misc.app.outText", { version: escapeVersion(version) })}</p><div class="dialog-actions is-even"><button type="button" class="primary" id="app-update-store">${iconLabel("install", t("misc.app.update"))}</button><button type="button" class="secondary" id="app-update-later">${iconLabel("cancel", t("misc.pwa.later"))}</button></div>`;
 
 /** The server is ahead, but there is nothing newer to install yet. */
-export const APP_COMING_MARKUP =
-  '<h2 data-dialog-size="s">An update is on its way</h2><p>The game has new skills this version of the app doesn’t know yet. You can keep playing, but you won’t see them in battle. A new version of the app is coming soon.</p>';
+export const APP_COMING_MARKUP = `<h2 data-dialog-size="s">${t("misc.app.comingTitle")}</h2><p>${t("misc.app.comingText")}</p>`;
 
 const escapeVersion = (v: string) => v.replace(/[^\d.]/g, "");
 

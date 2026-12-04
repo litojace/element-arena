@@ -566,7 +566,7 @@ for (const lang of LANGS)
         await expect(modal.locator(".ui-title")).toHaveText(
           m["results.gift.title.given"]
             .replace("{day}", "7")
-            .replace("{gift}", "Firefly aura"),
+            .replace("{gift}", m["shop.look.firefly-aura"]),
         );
         await check("gift-claimed");
         expect(errors).toEqual([]);

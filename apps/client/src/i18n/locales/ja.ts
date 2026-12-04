@@ -15,6 +15,15 @@ import fighters from "../areas/fighters/ja";
 import welcome from "../areas/welcome/ja";
 import front from "../areas/front/ja";
 import lobby from "../areas/lobby/ja";
+import server from "../areas/server/ja";
+import misc from "../areas/misc/ja";
+import plaza from "../areas/plaza/ja";
+import chat from "../areas/chat/ja";
+import skills from "../areas/skills/ja";
+import battle from "../areas/battle/ja";
+import shop from "../areas/shop/ja";
+import raid from "../areas/raid/ja";
+import spire from "../areas/spire/ja";
 
 const lines: Messages = {
   ...settings,
@@ -28,5 +37,14 @@ const lines: Messages = {
   ...welcome,
   ...front,
   ...lobby,
+  ...server,
+  ...misc,
+  ...plaza,
+  ...chat,
+  ...skills,
+  ...battle,
+  ...shop,
+  ...raid,
+  ...spire,
 };
 export default lines;

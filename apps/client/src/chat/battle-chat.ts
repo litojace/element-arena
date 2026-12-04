@@ -27,12 +27,11 @@
  * read.
  */
 import {
-  CHAT_CALLS,
   CHAT_EMOTES,
-  CHAT_PHRASES,
-  quickText,
   type ChatQuick,
 } from "../../../../packages/shared/src/chat";
+import { t } from "../i18n";
+import { quickLine } from "./quick-line";
 import type { RaidPingKind } from "../../../../packages/shared/src/raid";
 import { menuIcon } from "../menu-icons";
 import { setHudHidden } from "../hud-dom";
@@ -99,11 +98,8 @@ const FEED_LINES = 3;
 /** The feed's row gap (chat.css, .battle-chat-feed gap). */
 const FEED_GAP = 2;
 
-const label = (q: ChatQuick) =>
-  q in CHAT_EMOTES
-    ? quickText(q)
-    : ((CHAT_CALLS as Record<string, string>)[q] ??
-      (CHAT_PHRASES as Record<string, string>)[q]);
+/** A chip's words, in the player's language (an emote: its emoji). */
+const label = (q: ChatQuick) => quickLine(q);
 
 function readMute() {
   try {
@@ -119,7 +115,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
   button.id = "battle-chat";
   button.className = "battle-chat";
   button.hidden = true;
-  button.setAttribute("aria-label", "Quick chat");
+  button.setAttribute("aria-label", t("chat.quickChat"));
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "battle-chat-grid");
   button.innerHTML = menuIcon("chat");
@@ -127,7 +123,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
   grid.id = "battle-chat-grid";
   grid.className = "battle-chat-grid";
   grid.setAttribute("role", "group");
-  grid.setAttribute("aria-label", "Quick chat");
+  grid.setAttribute("aria-label", t("chat.quickChat"));
   grid.hidden = true;
   const feed = document.createElement("ol");
   feed.className = "battle-chat-feed";
@@ -153,14 +149,22 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
         : [];
     // In a battle it hides rivals and watchers alike; a watcher hides the
     // players' emotes. (A raid has no rivals: no button, as before.)
-    const others = watching ? "players" : "others";
+
     grid.innerHTML = [
       ...pings,
       ...chips,
       ...(raid && !watching
         ? []
         : [
-            `<button type="button" class="is-mute" data-battle-mute aria-pressed="${muted}">${muted ? `${others[0].toUpperCase()}${others.slice(1)} muted` : `Mute ${others}`}</button>`,
+            `<button type="button" class="is-mute" data-battle-mute aria-pressed="${muted}">${t(
+              watching
+                ? muted
+                  ? "chat.battle.playersMuted"
+                  : "chat.battle.mutePlayers"
+                : muted
+                  ? "chat.battle.othersMuted"
+                  : "chat.battle.muteOthers",
+            )}</button>`,
           ]),
     ].join("");
   }
@@ -287,7 +291,7 @@ export function mountBattleChat(hooks: BattleChatHooks): BattleChatView {
         const eye = who.firstElementChild!;
         eye.removeAttribute("aria-hidden");
         eye.setAttribute("role", "img");
-        eye.setAttribute("aria-label", "Watching");
+        eye.setAttribute("aria-label", t("chat.watching"));
       }
       // Who heard it (the server decides; this says what it decided): an
       // emote or a watcher's line reaches the whole room, a call or a

@@ -27,6 +27,7 @@ import {
 } from "../../../packages/shared/src/raid";
 import type { Fx } from "./fx-engine";
 import type { BossCast } from "./boss-performance";
+import { t } from "./i18n";
 
 type G = Phaser.GameObjects.Graphics;
 type Glow = (
@@ -452,19 +453,20 @@ export function ascendantLumiwickCue(
   const gale = r.warnings.find((x) => x.kind === "snuff-gale");
   if (gale && (!w || w.kind === "snuff-gale" || w.kind === "bound-wicks")) {
     if (gale.brazier !== undefined && inRing(gale.brazier))
-      return "Snuffing Gale — hold the flame! Stay in the ring: it shelters you.";
+      return t("raid.cue.galeHold");
     return gale.brazier !== undefined
-      ? "Snuffing Gale — someone hold that flame! Or leave the lane."
-      : "Snuffing Gale — leave the lane!";
+      ? t("raid.cue.galeSomeone")
+      : t("raid.cue.gale");
   }
   const wick = r.warnings.find((x) => x.kind === "bound-wicks");
   if (wick && (!w || w.kind === "bound-wicks")) {
     const left = Math.max(0, wick.at - state.time);
     const mine = (wick.braziers ?? []).some(inRing);
-    if (left < 1.2 && mine)
-      return "The wick is snapping — step out of the Backdraft!";
+    if (left < 1.2 && mine) return t("raid.cue.wickSnap");
     const n = (wick.braziers ?? []).length;
-    return `Bound Wicks — ${n > 2 ? "all three" : "both"} rings at once! ${Math.ceil(left)}s`;
+    return t(n > 2 ? "raid.cue.wicksAll" : "raid.cue.wicksBoth", {
+      n: Math.ceil(left),
+    });
   }
   return "";
 }

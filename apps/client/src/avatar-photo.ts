@@ -9,20 +9,21 @@ import {
   PHOTO_SIZE,
   PHOTO_SOURCE_MAX_BYTES,
 } from "../../../packages/shared/src/avatars";
+import { t } from "./i18n";
 
 export class PhotoError extends Error {}
 
 /** A file a player picked, as the 256 px picture the server takes. */
 export async function preparePhoto(file: File): Promise<Blob> {
   if (!file.type.startsWith("image/"))
-    throw new PhotoError("Pick a photo (an image file).");
+    throw new PhotoError(t("misc.photo.pick"));
   if (file.size > PHOTO_SOURCE_MAX_BYTES)
-    throw new PhotoError("That photo is over 10 MB. Pick a smaller one.");
+    throw new PhotoError(t("misc.photo.big"));
   let image: ImageBitmap;
   try {
     image = await createImageBitmap(file);
   } catch {
-    throw new PhotoError("That photo couldn't be opened. Try another one.");
+    throw new PhotoError(t("misc.photo.open"));
   }
   // The middle square, filling the circle.
   const side = Math.min(image.width, image.height);
@@ -51,9 +52,7 @@ export async function preparePhoto(file: File): Promise<Blob> {
         : await blobOf(canvas, "image/jpeg", quality);
     if (blob && blob.size <= PHOTO_MAX_BYTES) return blob;
   }
-  throw new PhotoError(
-    "That photo couldn't be made small enough. Try another.",
-  );
+  throw new PhotoError(t("misc.photo.small"));
 }
 
 const blobOf = (canvas: HTMLCanvasElement, type: string, quality: number) =>
