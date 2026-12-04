@@ -657,16 +657,39 @@ export const MEX: Record<CharacterId, Design> = {
   // round its upper edge, worn above the eyes.
   coilemur(k) {
     const tights = "#2a2a6a";
+    // The cape (capa) from the shoulders: over the back from behind, and
+    // behind the body from the front and the side, its edges showing past
+    // the arms, so every view wears the same costume.
+    const cape = (c: number, flare = 8) =>
+      k.path(
+        `M${c - k.W + 2} ${k.T}Q${c} ${k.T - 4} ${c + k.W - 2} ${k.T}L${c + k.W + flare} ${k.B + 10}Q${c} ${k.B + 16} ${c - k.W - flare} ${k.B + 10}Z`,
+        "#d83a8a",
+        k.ink,
+        0.8,
+      );
+    if (!k.back) {
+      // Behind the body, flaring past it; from the front its edges fall
+      // over the shoulders from a gold tie at the collar.
+      k.put("body", cape(k.C - k.side * 8, k.side ? 12 : 16), true);
+      const c = cx(k);
+      const drape = (s: number) =>
+        k.path(
+          `M${c + s * 7} ${k.T - 1}Q${c + s * (k.W - 2)} ${k.T - 3} ${c + s * (k.W + 3)} ${k.T + 6}L${c + s * (k.W - 3)} ${k.T + 9}Q${c + s * (k.W - 8)} ${k.T + 3} ${c + s * 7} ${k.T + 3}Z`,
+          "#d83a8a",
+          k.ink,
+          0.7,
+        );
+      k.put(
+        "body",
+        (k.side ? drape(-k.side) : drape(-1) + drape(1)) +
+          k.circle(c, k.T + 1, 2.2, GOLD, GOLD_D, 0.5),
+      );
+    }
     if (k.back) {
       backUnder(k, tights);
       k.put(
         "scarf",
-        k.path(
-          `M${k.C - k.W + 2} ${k.T}Q${k.C} ${k.T - 4} ${k.C + k.W - 2} ${k.T}L${k.C + k.W + 8} ${k.B + 10}Q${k.C} ${k.B + 16} ${k.C - k.W - 8} ${k.B + 10}Z`,
-          "#d83a8a",
-          k.ink,
-          0.8,
-        ) +
+        cape(k.C) +
           [0, 1, 2, 3, 4]
             .map((i) =>
               k.lume(

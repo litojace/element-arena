@@ -4,7 +4,7 @@ import type { Facing } from "../animation/controller";
 import type { Palette } from "./skin-art";
 import { fashionCut } from "./fashion-fits";
 import { cutBox, UNDER } from "./rare-fashion";
-import { DESIGNS, tailorBack, type Kit } from "./modern-designs";
+import { DESIGNS, aoDaiBack, tailorBack, type Kit } from "./modern-designs";
 import { VANGUARD_LOOK } from "./modern-vanguard";
 import "./modern-viet";
 import "./modern-viet-legend";
@@ -409,8 +409,9 @@ export function modernOutfit(
         path(`M${x} ${y + r * 0.4}C${x - r * 0.9} ${y + r * 0.2} ${x - r} ${y - r * 0.5} ${x - r * 0.75} ${y - r * 0.55}C${x - r * 0.4} ${y - r * 0.3} ${x - r * 0.2} ${y} ${x} ${y + r * 0.4}Z`, gold, goldDark, 0.4) +
         path(`M${x} ${y + r * 0.4}C${x + r * 0.9} ${y + r * 0.2} ${x + r} ${y - r * 0.5} ${x + r * 0.75} ${y - r * 0.55}C${x + r * 0.4} ${y - r * 0.3} ${x + r * 0.2} ${y} ${x} ${y + r * 0.4}Z`, gold, goldDark, 0.4);
       if (back) {
-        put("scarf", path(`M${C - W - 1} ${T + 1}Q${C} ${T - 4} ${C + W + 1} ${T + 1}L${C + W + 1} ${B - 2}L${C + 6} ${B + 16}L${C - 6} ${B + 16}L${C - W - 1} ${B - 2}Z`, silk) +
-          rect(C - 7, T - 3, 14, 5, 1.5, silk) + lume("pulse", lotus(C, B + 4, 5.5), 0, gold));
+        // Cut like the front, with the back panel (vạt sau) and its lotus.
+        aoDaiBack(kit, silk);
+        put("body", rect(C - 7, T - 3, 14, 5, 1.5, silk) + lume("pulse", lotus(C, B + 9, 4.2), 0, gold));
       } else {
         const fx = C + ox;
         put("body",

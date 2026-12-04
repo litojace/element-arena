@@ -1,5 +1,5 @@
 import type { CharacterId } from "@arena/shared";
-import { DESIGNS, backUnder, onPole, putUnder, torso, type Design, type Kit } from "./modern-designs";
+import { DESIGNS, aoDaiBack, backUnder, onPole, torso, type Design, type Kit } from "./modern-designs";
 
 /**
  * Hồn Việt for the rest of the roster: each champion is a figure of
@@ -16,9 +16,6 @@ const collar = (k: Kit, c: number, silk: string) => k.rect(c - 8, k.T - 4, 16, 6
 /** The long front panel (vạt) of an áo dài, falling past the waist. */
 const panel = (k: Kit, c: number, silk: string, extra = "") =>
   k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + extra, true);
-/** An áo dài's back with its long panel. */
-const aoDaiBack = (k: Kit, silk: string, extra = "") =>
-  putUnder(k, k.path(`M${k.C - k.W - 1} ${k.T + 1}Q${k.C} ${k.T - 4} ${k.C + k.W + 1} ${k.T + 1}L${k.C + k.W + 1} ${k.B - 2}L${k.C + 6} ${k.B + 16}L${k.C - 6} ${k.B + 16}L${k.C - k.W - 1} ${k.B - 2}Z`, silk) + extra);
 /** The side closure from the collar to the arm, with gold buttons. */
 const closure = (k: Kit, c: number) =>
   k.line(`M${c + 2} ${k.T + 2}Q${c + 8} ${k.T + 5} ${c + 12} ${k.T + 11}`, GOLD_DARK, 1) +
