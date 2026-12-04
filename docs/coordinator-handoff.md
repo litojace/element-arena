@@ -87,10 +87,10 @@ These are settled; don't reopen them without the owner.
 
   The phone session also listed W05, I06, F04, C05, C03 and the Controls
   dialog.
-- **iOS touch latency:** #702 fixed the metric (WebKit stamps touches with
-  any finger's time). After a day of new `arena-perf` lines, check
-  `eventToHandlerP95` and `pressStale` on iOS. If it is still high, the
-  latency is real.
+- **iOS touch latency (closed 4 Dec):** with #702, iOS
+  `eventToHandlerP95` reads ~32 ms (was ~0.7 s), within Android's range: the
+  wait was WebKit's stale stamps, not the game. Numbers in
+  `docs/network-performance.md`, section 19.
 - **Before App Store submission:** remove or reword the Support "Open beta"
   section (`docs/open-beta.md`).
 
