@@ -54,7 +54,12 @@ export function paintPet(skin: PetSkin) {
 export function preparePets(skins: readonly string[]) {
   for (const id of skins) {
     const skin = PET_SKIN_BY_ID[id];
-    if (skin) void paintPet(skin);
+    if (skin) {
+      void paintPet(skin);
+      // Its parts too, for moving it part by part (pet-rig.ts): painted
+      // while the room fills, never mid-fight.
+      void paintPetParts(skin);
+    }
   }
 }
 
