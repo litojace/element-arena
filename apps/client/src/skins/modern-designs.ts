@@ -146,7 +146,9 @@ const backShape = (k: Kit, color: string, extra = "", hem = 2) =>
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="${color}" stroke="${k.ink}" stroke-width=".9" stroke-linejoin="round"/>` +
           `<path d="M${k.C - k.W * 0.5} ${k.T - 2}Q${k.C} ${k.T - 6} ${k.C + k.W * 0.5} ${k.T - 2}L${k.C + k.W * 0.42} ${k.T + 3}Q${k.C} ${k.T + 0.5} ${k.C - k.W * 0.42} ${k.T + 3}Z" fill="#000000" fill-opacity=".28" stroke="none"/>` +
           extra
-      : k.path(`M${k.C - k.W - 1} ${k.T + 1}Q${k.C} ${k.T - 4} ${k.C + k.W + 1} ${k.T + 1}L${k.C + k.W + 2} ${k.B + hem}L${k.C - k.W - 2} ${k.B + hem}Z`, color) + extra;
+      : // Cut from the champion's own back pattern (fashion-fits.ts), the
+        // shape its front and profile are cut from, with the same edge.
+        k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 6 + hem, 0, color, "none") + extra);
 /**
  * What a champion carries on its back, from behind (the art's "wings" part,
  * measured in final units): Terradon's shell, Wombolder's boulder, Halcyra's
@@ -175,6 +177,12 @@ export const putUnder = (k: Kit, svg: string) => {
   if (k.epic) k.backTailored = true;
   k.put("body", k.epic ? tailorBack(k, svg) : svg);
 };
+/** An áo dài's back: the top cut from the champion's back pattern, as its
+ * front is, and the back panel (vạt sau) falling past the waist behind it,
+ * the twin of the front panel. */
+export const aoDaiBack = (k: Kit, silk: string, extra = "") =>
+  putUnder(k, k.path(`M${k.C - 8} ${k.B - 6}L${k.C + 8} ${k.B - 6}L${k.C + 7} ${k.B + 16}Q${k.C} ${k.B + 19} ${k.C - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) +
+    k.garment(k.rect(k.L - 3, k.T - 3, k.R - k.L + 6, k.B - k.T + 8, 0, silk, "none") + extra));
 /** Something carried on a pole slung across the back, shown above a shoulder. */
 export function onPole(k: Kit, item: (x: number, y: number) => string) {
   const s = k.side ? -k.side : 1;
@@ -670,7 +678,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
       const silk = "#2f7fb8",
         gold = "#f2c14e";
       const scales = (c: number, y: number) => [0, 1, 2].flatMap((r) => [0, 1, 2].map((q) => k.lume("chase", k.path(`M${c - 8 + q * 6 + (r % 2) * 3} ${y + r * 4}q3 -4 6 0`, "none", gold, 0.9), r * 3 + q, gold))).join("");
-      if (k.back) k.put("scarf", k.path(`M${k.C - k.W - 1} ${k.T + 1}Q${k.C} ${k.T - 4} ${k.C + k.W + 1} ${k.T + 1}L${k.C + k.W + 1} ${k.B - 2}L${k.C + 6} ${k.B + 16}L${k.C - 6} ${k.B + 16}L${k.C - k.W - 1} ${k.B - 2}Z`, silk) + scales(k.C, k.T + 10));
+      if (k.back) aoDaiBack(k, silk, scales(k.C, k.T + 10));
       else {
         const c = k.C + k.side * 3;
         k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9), true);
@@ -692,7 +700,7 @@ export const DESIGNS: Partial<Record<ModernTheme, Partial<Record<CharacterId, De
         gold = "#f2c14e";
       const mai = (x: number, y: number, r: number, i: number) => k.lume("twinkle",
         Array.from({ length: 5 }, (_, j) => { const a = (j / 5) * Math.PI * 2 - Math.PI / 2; return k.circle(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.75, "#ffd84a", "#c8902a", 0.3); }).join("") + k.circle(x, y, r * 0.5, "#e86a1a", "none", 0), i, "#ffe08a");
-      if (k.back) k.put("scarf", k.path(`M${k.C - k.W - 1} ${k.T + 1}Q${k.C} ${k.T - 4} ${k.C + k.W + 1} ${k.T + 1}L${k.C + k.W + 1} ${k.B - 2}L${k.C + 6} ${k.B + 16}L${k.C - 6} ${k.B + 16}L${k.C - k.W - 1} ${k.B - 2}Z`, silk) + mai(k.C - 6, k.T + 12, 2.2, 0) + mai(k.C + 6, k.T + 22, 2, 1));
+      if (k.back) aoDaiBack(k, silk, mai(k.C - 6, k.T + 12, 2.2, 0) + mai(k.C + 6, k.T + 22, 2, 1));
       else {
         const c = k.C + k.side * 3;
         k.put("body", k.path(`M${c - 8} ${k.B - 6}L${c + 8} ${k.B - 6}L${c + 7} ${k.B + 16}Q${c} ${k.B + 19} ${c - 7} ${k.B + 16}Z`, silk, k.ink, 0.9) + mai(c, k.B + 8, 2, 3), true);

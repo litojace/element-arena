@@ -54,6 +54,23 @@ describe("the Legendary finish", () => {
       }
   });
 
+  it("cuts every Legendary back from the champion's back pattern, edged like its front", () => {
+    // The back used to be a plain box the width of the cut, so it read as a
+    // rectangle that matched neither the front nor the sides (owner, 4 Dec).
+    // Sky Pirates' Terradon wears only a harness over its shell from behind.
+    const SHELL_ONLY = new Set(["sky-pirates:terradon"]);
+    for (const c of LEGENDARY) {
+      if (c === "nova-vanguard") continue; // its own armour system
+      for (const id of ids) {
+        if (SHELL_ONLY.has(`${c}:${id}`)) continue;
+        const theme = THEME[c];
+        const back = modernOutfit(theme, id, "up", SKIN_ART[`${id}-${c}`].palette as any, head).map(([, svg]) => svg).join("");
+        expect(back, `${id}-${c} back cut`).toContain(`clip-path="url(#modern-${theme}-${id}-up)"`);
+        expect(back, `${id}-${c} back trim`).toContain(`stroke="#f2c14e" stroke-width="3.2"`);
+      }
+    }
+  });
+
   it("leaves the Epics as they were: one tone, plain garments, no clasp", () => {
     for (const [c, theme] of [["hero-squad", "hero"], ["neon-campus", "campus"], ["starlight-idol", "idol"], ["grand-prix", "racing"]] as const)
       for (const id of ids) {
