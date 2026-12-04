@@ -77,12 +77,15 @@ game's, not this page's.
 - **Words** (owner, 4 Dec: "write the numbers as numbers, not formal like
   'eighteen'; and a bit of Gen Z language, fresher"): numbers as digits
   ("18 creatures, 9 elements", "Best of 5", "7 zones, 10 floors each"), and
-  the page's own lines in the game's voice (docs/localization.md: cute,
-  funny, Gen Z, never rude): "zero chill", "peep their kit and drip",
-  "main character energy", "squad up", "bring your bestie", "pure drip,
-  never extra power". Still readable first: short sentences, no slang a
-  newcomer can't guess, US spelling. Words the game writes itself (boss
-  blurbs, skin lines, the pets' fair-play note) stay as the game has them,
+  the page's own lines in the game's English voice (docs/localization.md,
+  "English (en)", owner 4 Dec): "you", contractions, a friend on voice
+  chat; slang that lasts, one at most in a line ("a lot of clutch plays",
+  "you're the main character", "bring your bestie", "a glow-up, never extra
+  power", "lowkey iconic"); no chat abbreviations, fresh memes or emoji;
+  buttons plain (Play now, Join the iPhone beta). Still readable first:
+  short sentences, no slang a newcomer can't guess, US spelling. Words the
+  game writes itself (boss blurbs, skin lines, the pets' fair-play note)
+  stay as the game has them,
   and the heritage sets keep a warm, respectful line ("Japanese heritage,
   made with love"). "Coming soon" is white on the red fill: the red as
   words on ink was 3.65:1.
