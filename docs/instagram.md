@@ -22,10 +22,11 @@ champions, skins and features. So the posts:
   Lobby, then **Help**, then **Report a problem** (it needs a free
   account), or in the
   comments, which the scheduled runs thank and pass on to the owner;
-- teach adding the game to the home screen early (the owner: friends keep
-  asking how), with screenshots from a real phone, never drawings. The
-  game's own steps are under the gear too
-  (`apps/client/src/fullscreen-help.ts`).
+- on iPhone, point to the TestFlight beta (owner, 4 Dec: "iPhone has
+  TestFlight now, so there's no need for the add-to-home-screen post").
+  The home-screen how-to (post 11) is dropped for good; for Android, or
+  anyone the beta's 100 places can't take, the game's own steps are under
+  the gear (`apps/client/src/fullscreen-help.ts`).
 
 The game itself marks the web version BETA beside its name, never the store
 apps (#645; `docs/open-beta.md`).
@@ -98,37 +99,6 @@ To change a post, edit its entry in `POSTS` in
 `scripts/instagram/make-posts.mjs`;
 `POSTS=6 npx tsx scripts/instagram/make-posts.mjs` makes only that one.
 
-### The home screen how-to (post 11)
-
-Made from the owner's own iPhone screenshots (27 Nov: "a real phone, not
-drawings"), which never go in the repo: they show the owner's contacts,
-apps and player name. What the posts use from them, scrubbed and cropped,
-is committed in `scripts/instagram/phone/`, so any session can rebuild
-post 11 with `HOWTO=1 POSTS=0 npx tsx scripts/instagram/make-posts.mjs`. Only
-new screenshots (a new iOS) need the raw ones: put them in
-`instagram-clips/phone/` (ignored) as the phone named them, then:
-
-```bash
-python3 scripts/instagram/phone-howto.py --preview
-HOWTO=1 POSTS=0 npx tsx scripts/instagram/make-posts.mjs
-```
-
-`phone-howto.py` pixelates and blurs for good what shows other people (the
-share sheet's contacts), crops each step and writes where to ring what to
-tap (`scripts/instagram/phone/steps.json`; `--preview` draws the rings on
-`instagram-clips/phone/steps-preview.jpg` to check). Only Safari's steps and the icon come from
-the phone: the game itself is shown from our own battles, the whole
-screen with its HUD (`HOWTO_SHOTS` in `make-posts.mjs`: the duel's
-lightning field, the four-way fight's chestnut storm), with the icon above
-the phone so it covers nothing, never the owner's battle or Lobby
-screenshots (the owner, 28 Nov; they also show their player name and
-coins). `make-posts.mjs` then makes the carousel, `11-home-screen-1-feed.jpg`
-to `-7-feed.jpg` (cover, five steps, done), and a story for each step and
-the end, `11-home-screen-story-1.jpg` to `-6.jpg`.
-A new iOS that moves a button needs new screenshots and new numbers in
-`phone-howto.py`. Android is in the caption only, until someone sends
-screenshots from an Android phone.
-
 ### Keeping the pictures current (owner, 28 Nov)
 
 Other sessions keep changing the game's look, and the owner wants what goes
@@ -148,10 +118,9 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 | 17 What's new (carousel and story)                                   | the Lobby in a den, Ranks → Cup, the Pets tab, a heritage figure from each set, the duel's ultimate | `update.spec.ts`, `heritage.spec.ts`, then `POSTS=0 NEWS=1 make-posts.mjs`               |
 | 19 Pets (carousel and story)                                         | the Shop's Pets tab (prices blurred), your pet following you in the Plaza                           | `update.spec.ts` (frame `plaza-pet-1`), then `POSTS=0 PETS=1 make-posts.mjs`             |
 | 20 Heritage sets (carousel and story)                                | one figure per Legendary heritage set in the fitting room, at its victory's peak                    | `heritage.spec.ts` (frames in `HERITAGE_SETS`), then `POSTS=0 HERITAGE=1 make-posts.mjs` |
-| 18 iPhone beta (post and story)                                      | the app icon over the duel (post 11's pair)                                                         | `battles.spec.ts`, then `POSTS=0 BETA=1 make-posts.mjs`                                  |
+| 18 iPhone beta (post and story)                                      | the app icon over the duel                                                                          | `battles.spec.ts`, then `POSTS=0 BETA=1 make-posts.mjs`                                  |
 | 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                               | `skins.spec.ts`, `make-reel.py`                                                          |
 | 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                                     | `report.spec.ts`, then `make-posts.mjs`                                                  |
-| 11 Play it like an app                                               | the app icon, and Safari's steps (iOS, not the game)                                                | `HOWTO=1 make-posts.mjs`; new iOS: new screenshots                                       |
 | 12 Plaza, 13 Friends                                                 | the Plaza (made-up players placed by world coordinates), the Friends sheet (made-up friends)        | `screens.spec.ts`, then pick the frame again by eye                                      |
 | 1 Welcome, 4 Lumiwick                                                | paintings only                                                                                      | `make-posts.mjs`                                                                         |
 
@@ -207,7 +176,6 @@ hashtags; five works under either rule.
 | 8. The Shop: Mythical skins | a Reel (below)                                                             |
 | 9. The Spire                | a real Spire floor                                                         |
 | 10. Found a bug? Tell us.   | Settings' Help tab, rings on the gear, Help and Report (report.spec.ts)    |
-| 11. Play it like an app     | a carousel from a real iPhone: Safari's steps to the home screen (above)   |
 | 12. The Plaza               | the Plaza in an Orb Shower, made-up players with their titles (every tier) |
 | 13. Bring your friends      | the Friends sheet: a request, Invite, Join and Watch, the friend code      |
 
@@ -259,12 +227,11 @@ every day for two weeks:
 | Fri 18 Dec, 5:40 PM | 12. The Plaza                         |
 | Sat 19 Dec, 5:40 PM | 9. The Spire                          |
 
-Each post's story goes up at 11:40 AM PT the next day. **Post 11** (Play it
-like an app) is out of the plan until the owner sends new iPhone
-screenshots: the ones in `scripts/instagram/phone/` show the old name on the
-icon, the share sheet and the Add to Home Screen box. With new ones, run
-`phone-howto.py` and `HOWTO=1`, then put it back on a free evening (Thu
-10 Dec went to Pets on 4 Dec; Sun 20 Dec is free).
+Each post's story goes up at 11:40 AM PT the next day. Post 11 (Play it
+like an app) is dropped for good (owner, 4 Dec): the iPhone beta on
+TestFlight (post 18) replaces it. Its code (`HOWTO=1`, `phone-howto.py`,
+`scripts/instagram/phone/`) is left only because post 18 and How to play
+reuse its battle frames.
 
 **The 4 Dec update** (owner via the coordinator, 4 Dec: "update the posts
 so they reflect the game's changes and promote the new features"): post 17
@@ -337,8 +304,8 @@ The owner is busy and handed the posting to Claude sessions: "có chứ"
 Comments, checked three times a day: thank people, answer the usual
 questions (where to play: the link in bio; free: yes, in the browser, an
 open beta; the phone apps: later, with more champions, skins and features;
-fullscreen: add it to the home screen, as the "Play it like an app" post
-shows), and
+on iPhone: the TestFlight beta, from the link in bio; on Android: Chrome's
+⋮ menu, then Install app; fullscreen otherwise: the gear's own steps), and
 hide spam, scams and abuse. Never promise a date, a prize or a feature.
 **A bug report** gets a short thank-you ("thanks, passed on to the team")
 and goes to the owner with what the player said. Complaints, payments,
