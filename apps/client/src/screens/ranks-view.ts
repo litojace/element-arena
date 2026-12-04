@@ -46,6 +46,7 @@ import {
 import { menuIcon } from "../menu-icons";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { titleTag } from "../title-tag";
+import { titleName } from "../cosmetic-names";
 import { titleColorOf } from "../title-colors";
 import { locale, t, t as tr } from "../i18n";
 
@@ -283,7 +284,7 @@ function cupRow(r: WeekendCupBoard["rows"][number]) {
 function cupChampion(me: RanksData["me"] | undefined) {
   const frame = WEEKEND_CUP.frame;
   const yours = !!me?.owned?.includes(frame);
-  return `<button type="button" class="rk-cup-champ${yours ? " is-yours" : ""}" data-cup-frame aria-haspopup="dialog"><span class="rk-cup-champ-art" aria-hidden="true">${framePortrait(avatarImage(me?.avatar), frame)}</span><span class="rk-cup-champ-text"><b>${t("players.cup.champ.head")}</b><small>${t("players.cup.champ.line", { title: esc(WEEKEND_CUP.title) })}</small></span>${yours ? tag(t("players.cup.champ.yours"), "mark") : ""}<span class="rk-cup-champ-see">${t("players.cup.champ.see")}</span></button>`;
+  return `<button type="button" class="rk-cup-champ${yours ? " is-yours" : ""}" data-cup-frame aria-haspopup="dialog"><span class="rk-cup-champ-art" aria-hidden="true">${framePortrait(avatarImage(me?.avatar), frame)}</span><span class="rk-cup-champ-text"><b>${t("players.cup.champ.head")}</b><small>${t("players.cup.champ.line", { title: esc(titleName(WEEKEND_CUP.title)) })}</small></span>${yours ? tag(t("players.cup.champ.yours"), "mark") : ""}<span class="rk-cup-champ-see">${t("players.cup.champ.see")}</span></button>`;
 }
 
 /**
@@ -354,7 +355,7 @@ export function cupPanel(
     loss: WEEKEND_CUP.loss,
     pair: WEEKEND_CUP.pairCap,
     min: WEEKEND_CUP.minMatches,
-    title: `<b>${esc(WEEKEND_CUP.title)}</b>`,
+    title: `<b>${esc(titleName(WEEKEND_CUP.title))}</b>`,
   })}</p>`;
   const last = cup?.last?.winner
     ? `<p class="ui-note rk-cup-last">${t(

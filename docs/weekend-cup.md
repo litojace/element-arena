@@ -177,8 +177,9 @@ select week, count(*) players, count(*) filter (where place is not null) placed
   too", Chủ nhật "Last night of the Weekend Cup". Ít thông báo hơn là ít người
   tắt game news hơn.
 - Cả sáu ngôn ngữ (`i18n/areas/players`, `i18n/areas/welcome`,
-  `i18n/areas/fighters`). Tên danh hiệu giữ nguyên như mọi danh hiệu; tên
-  khung giữ tiếng Anh như mọi tên vật phẩm hiện nay.
+  `i18n/areas/fighters`, `i18n/areas/shop` cho tên và mô tả khung). Tên
+  danh hiệu và tên khung đi qua `titleName` và `cosmeticName` như mọi vật
+  phẩm (#867).
 
 ## 7. Kỹ thuật
 

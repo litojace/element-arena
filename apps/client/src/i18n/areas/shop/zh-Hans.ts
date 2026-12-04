@@ -935,6 +935,9 @@ const lines: Lines<typeof shop> = {
   "shop.reward.arcade-frame": "街机头像框",
   "shop.reward.arcade-frame.text":
     "霓虹灯管、合成波网格和摇杆：集齐全部八款街机皮肤",
+  "shop.reward.weekend-cup-frame": "周末杯头像框",
+  "shop.reward.weekend-cup-frame.text":
+    "金色月桂、红丝带，顶上一座奖杯：赢下一次周末杯",
 
   "shop.arcade.crown-chase": "王冠争夺",
   "shop.arcade.meteor-mayhem": "流星乱斗",

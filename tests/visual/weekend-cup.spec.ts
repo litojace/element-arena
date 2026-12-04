@@ -167,10 +167,12 @@ async function fits(page: Page, info: TestInfo, size: Size, shot: string) {
 }
 
 /** The Cup frame's preview: in the safe area, words whole, a 44 px close. */
-async function framePreview(page: Page, size: Size) {
+async function framePreview(page: Page, size: Size, lang: Locale = "en") {
   const preview = page.locator("[data-item-preview] .item-preview");
   await expect(preview).toBeVisible();
-  await expect(preview.locator(".ip-name")).toHaveText("Weekend Cup frame");
+  await expect(preview.locator(".ip-name")).toHaveText(
+    MESSAGES[lang]["shop.reward.weekend-cup-frame"],
+  );
   await expect(
     preview.locator(
       '.ip-art .raid-cosmetic-preview[data-cosmetic="weekend-cup-frame"]',
@@ -338,7 +340,7 @@ for (const lang of ["vi", "es", "zh-Hans", "ja", "ko"] as Locale[])
       await fits(page, info, size, `weekend-cup-${lang}-667x375`);
       // The Cup frame's preview reads whole in the language too.
       await page.locator(".rk-cup-champ").click();
-      await framePreview(page, size);
+      await framePreview(page, size, lang);
       await snap(page, info, `weekend-cup-frame-preview-${lang}-667x375`);
       expect(errors).toEqual([]);
     } finally {

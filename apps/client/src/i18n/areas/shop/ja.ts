@@ -995,6 +995,9 @@ const lines: Lines<typeof shop> = {
   "shop.reward.arcade-frame": "アーケード・フレーム",
   "shop.reward.arcade-frame.text":
     "ネオン管、シンセウェイヴのグリッドとジョイスティック。アーケードスキン8つをコンプしよう",
+  "shop.reward.weekend-cup-frame": "週末カップ・フレーム",
+  "shop.reward.weekend-cup-frame.text":
+    "金の月桂樹、赤いリボン、てっぺんにカップ。週末カップで優勝しよう",
 
   "shop.arcade.crown-chase": "クラウンチェイス",
   "shop.arcade.meteor-mayhem": "メテオパニック",
