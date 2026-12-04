@@ -317,3 +317,33 @@
   width: min(260px, (100cqw - 24px) / 1.4, (100cqh - 16px) / 1.6);
   transform: translateY(5%);
 }
+
+/* The Shop's action bar on a phone when Earn coins stands beside Buy
+   (852×393, 4 Dec 2026): the name had about 65 px and read "XA PHU …",
+   "STORM CHAR…". Where the bar's info is that narrow (the phones make it a
+   container, ui/phone-fit.css), the rarity (the picked card says it too)
+   gives up its line and the name takes two, a little smaller, whole. Narrower still (under
+   96 px), the info folds away as before. Not the Wardrobe's bar or the
+   cart's: their first line is a count. */
+@container (max-width: 200px) {
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot:not([data-cart])
+    .fit-foot-text
+    > .ui-rarity {
+    display: none;
+  }
+  :root[data-ui="poster"]
+    .fit-room:not([data-fit-mode="wardrobe"])
+    .ui-panel-foot:not([data-cart])
+    .fit-foot-text
+    .ui-h {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    /* A little smaller: "XUNG ĐIỆN" fills the line by itself. */
+    font-size: calc(14px * var(--text-scale, 1));
+    line-height: 1.05;
+  }
+}
