@@ -3316,6 +3316,10 @@ export interface Snapshot {
   banked?: number[];
   /** Which arena this match is played in, and when its hazards' clock started. */
   arena?: ArenaId;
+  /** The court's walls and hazards (PvP rooms whose every seat can read it). */
+  court?: CourtLayout;
+  /** Where each side banks Orb Rush gems, when not `rushGoals(mode)`. */
+  rushGoals?: Vec[];
   hazardClock?: number;
 }
 export type WireSnapshot = Omit<
@@ -4814,6 +4818,15 @@ export interface Hazard {
   status?: StatusKind;
   statusDuration?: number;
 }
+/** What a client needs of a court to draw and predict it: its walls, the
+ * wall that sinks and rises, and its hazards. The server sends it in the
+ * match state, so a client draws a court it was built before. */
+export interface CourtLayout {
+  obstacles: Rect[];
+  /** A wall that sinks and rises (Shifting Ruins). */
+  shifting?: { rect: Rect; up: number; down: number; warn: number };
+  hazards: Hazard[];
+}
 export interface ArenaDef {
   id: ArenaId;
   name: string;
@@ -4933,6 +4946,36 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     hazards: [],
   },
 };
+type LegacyCourtId =
+  "classic" | "tide-pools" | "ember-forge" | "shifting-ruins";
+const deepFreeze = <T>(v: T): T => {
+  if (v && typeof v === "object") {
+    for (const k of Object.keys(v))
+      deepFreeze((v as Record<string, unknown>)[k]);
+    Object.freeze(v);
+  }
+  return v;
+};
+/**
+ * The four PvP courts as they were before the courts' redesign (Dec 2026).
+ * A room holding a client that can't read a court from the match state
+ * (an iPhone app built before) plays these, so what it draws and predicts
+ * matches what the server plays. Never edit: it is what those builds have.
+ */
+export const LEGACY_ARENAS: Readonly<Record<LegacyCourtId, ArenaDef>> =
+  deepFreeze(
+    // A JSON copy (not structuredClone: older iPhones' Safari lacks it).
+    JSON.parse(
+      JSON.stringify({
+        classic: ARENAS.classic,
+        "tide-pools": ARENAS["tide-pools"],
+        "ember-forge": ARENAS["ember-forge"],
+        "shifting-ruins": ARENAS["shifting-ruins"],
+      }),
+    ) as Record<LegacyCourtId, ArenaDef>,
+  );
+export const isLegacyCourt = (id: string): id is LegacyCourtId =>
+  id in LEGACY_ARENAS;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",
@@ -4940,9 +4983,9 @@ export const ARENA_ROTATION: ArenaId[] = [
   "ember-forge",
   "shifting-ruins",
 ];
-const withCentre = new Map<ArenaId, Rect[]>();
+const withCentre = new WeakMap<CourtLayout, Rect[]>();
 /** Is the shifting wall up at `t` seconds into the round? */
-export function shiftingUp(arena: ArenaDef, t: number) {
+export function shiftingUp(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s) return false;
   return (
@@ -4950,7 +4993,7 @@ export function shiftingUp(arena: ArenaDef, t: number) {
   );
 }
 /** Seconds until the shifting wall rises (0 if it is up). */
-export function shiftingRisesIn(arena: ArenaDef, t: number) {
+export function shiftingRisesIn(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s || shiftingUp(arena, t)) return 0;
   const cycle = s.up + s.down;
@@ -4958,14 +5001,34 @@ export function shiftingRisesIn(arena: ArenaDef, t: number) {
 }
 /** The walls of `arena` at `t` seconds into the round. */
 export function obstaclesAt(id: ArenaId | undefined, t: number): Rect[] {
-  const arena = ARENAS[id ?? "classic"];
-  if (!arena.shifting || !shiftingUp(arena, t)) return arena.obstacles;
-  let list = withCentre.get(arena.id);
+  return wallsAt(ARENAS[id ?? "classic"] ?? ARENAS.classic, t);
+}
+/** The walls of a court layout at `t` seconds into the round. */
+export function wallsAt(layout: CourtLayout, t: number): Rect[] {
+  if (!layout.shifting || !shiftingUp(layout, t)) return layout.obstacles;
+  let list = withCentre.get(layout);
   if (!list) {
-    list = [...arena.obstacles, arena.shifting.rect];
-    withCentre.set(arena.id, list);
+    list = [...layout.obstacles, layout.shifting.rect];
+    withCentre.set(layout, list);
   }
   return list;
+}
+/**
+ * The court a snapshot is played on: the layout the server sent, else this
+ * build's own copy of the arena, else Classic (an arena added after this
+ * build, from a server that sent no layout, never throws).
+ */
+export function layoutOf(s: {
+  arena?: ArenaId | string;
+  court?: CourtLayout;
+}): CourtLayout {
+  return s.court ?? arenaInfo(s.arena);
+}
+/** This build's arena of that id (its name and tip), else Classic. */
+export function arenaInfo(id: ArenaId | string | undefined): ArenaDef {
+  return id !== undefined && Object.hasOwn(ARENAS, id)
+    ? ARENAS[id as ArenaId]
+    : ARENAS.classic;
 }
 /** Seconds until hazard `h` next triggers, `t` seconds into the round. */
 export function hazardIn(h: Hazard, t: number) {

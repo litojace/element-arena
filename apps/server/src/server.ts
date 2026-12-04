@@ -678,6 +678,25 @@ export function createArenaServer(
   const plaza = new PlazaWorld();
   const plazaAppearance = new PlazaAppearance(plaza, accounts);
   const presenceHistory = new PresenceHistory(accounts);
+  /**
+   * A room that rotates the PvP courts, sending each match's court in the
+   * state to seats whose client reads it (`courts: 1` at connect).
+   */
+  const enableCourts = (arena: Arena) => {
+    arena.rotateArenas = true;
+    arena.courtsCapable = (id) => {
+      for (const s of sessions.values())
+        if (s.code === arena.code && s.id === id) {
+          const socket = s.socketId
+            ? io.sockets.sockets.get(s.socketId)
+            : undefined;
+          // Away right now: judge by the build they come back with, not
+          // by the gap (an old build still reads today's courts' ids).
+          return !socket || socket.data.courts === true;
+        }
+      return true;
+    };
+  };
   /** Friends watching a room: socket id → room code and display name. */
   const watchers = new Map<string, { code: string; name: string }>();
   const MAX_WATCHERS = 6;
@@ -823,7 +842,7 @@ export function createArenaServer(
       code = randomBytes(12).toString("hex");
     } while (rooms.has(code));
     const arena = new Arena(code, mode);
-    arena.rotateArenas = true;
+    enableCourts(arena);
     rooms.set(code, arena);
     const alone = group.length === 1;
     const seats = MODE_SIZE[mode] - group.length;
@@ -2322,6 +2341,10 @@ export function createArenaServer(
     socket.data.snapshotDelta =
       snapshotDelta &&
       (socket.handshake.auth as { delta?: unknown } | undefined)?.delta === 1;
+    // And one that draws a court from the match state says so: a room with
+    // a client that doesn't plays the courts old builds know.
+    socket.data.courts =
+      (socket.handshake.auth as { courts?: unknown } | undefined)?.courts === 1;
     claimAccount(socket);
     if (draining || superseded) socket.emit("server-update", updateNotice());
     void loadChatBlocks(socket);
@@ -3030,7 +3053,7 @@ export function createArenaServer(
                 result.data.mode ?? "duel",
               )
             : new Arena(code, result.data.mode ?? "duel");
-      arena.rotateArenas = true;
+      enableCourts(arena);
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
     });
@@ -3293,7 +3316,7 @@ export function createArenaServer(
       const a = result.data.arcade
         ? new ArcadeArena(code, result.data.arcade, weekly.week)
         : new Arena(code);
-      a.rotateArenas = true;
+      enableCourts(a);
       if (introRounds(played) !== undefined) a.introPlayed = played;
       rooms.set(code, a);
       if (result.data.quick) {
@@ -3411,7 +3434,7 @@ export function createArenaServer(
         ).join("");
       } while (rooms.has(code));
       const arena = new Arena(code, "duel");
-      arena.rotateArenas = true;
+      enableCourts(arena);
       rooms.set(code, arena);
       quickRooms.set(arena, "human");
       other.matched(arena);

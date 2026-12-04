@@ -5,7 +5,10 @@ import {
   ARENA_ROTATION,
   COMBOS,
   hazardAbility,
-  obstaclesAt,
+  wallsAt,
+  isLegacyCourt,
+  LEGACY_ARENAS,
+  type CourtLayout,
   shiftingUp,
   useObstacles,
   useSpeedScale,
@@ -359,6 +362,14 @@ export class Arena {
   arenaId: ArenaId = "classic";
   rotateArenas = false;
   private arenaTurn = -1;
+  /** Can this seat's client read a court from the match state (it sent
+   * `courts: 1`)? The server sets this; bots always can. */
+  courtsCapable: (id: string) => boolean = () => true;
+  /** This match plays today's courts as old builds know them
+   * (LEGACY_ARENAS): a seated client can't read a court from the state. */
+  legacyCourts = false;
+  /** The layout sent in the state, made once per match. */
+  private courtSent?: CourtLayout;
   /** When the live round began: hazards and the shifting wall run from here. */
   hazardClock = 0;
   players: Fighter[] = [];
@@ -617,6 +628,21 @@ export class Arena {
         this.arenaTurn = Math.floor(this.random() * ARENA_ROTATION.length);
       this.arenaId = ARENA_ROTATION[this.arenaTurn++ % ARENA_ROTATION.length];
     }
+    this.legacyCourts =
+      this.playsCourts() &&
+      !this.practice &&
+      this.players.some(
+        (p) => !this.bots.has(p.id) && !this.courtsCapable(p.id),
+      );
+    const layout = this.layout();
+    this.courtSent =
+      this.playsCourts() && !this.legacyCourts
+        ? {
+            obstacles: layout.obstacles,
+            hazards: layout.hazards,
+            ...(layout.shifting ? { shifting: layout.shifting } : {}),
+          }
+        : undefined;
     this.scores = Object.fromEntries(this.players.map((p) => [p.id, 0]));
     this.round = 1;
     this.winner = null;
@@ -2608,7 +2634,17 @@ export class Arena {
   }
   /** The court's own walls right now (modes with other courts override this). */
   courtWalls(): readonly Rect[] {
-    return obstaclesAt(this.arenaId, this.arenaTime());
+    return wallsAt(this.layout(), this.arenaTime());
+  }
+  /** Does this room play the PvP courts (raids and the arcade have their own)? */
+  protected playsCourts() {
+    return this.rotateArenas;
+  }
+  /** The court this match plays: as old builds know it in a legacy room. */
+  layout(): CourtLayout {
+    return this.legacyCourts && isLegacyCourt(this.arenaId)
+      ? LEGACY_ARENAS[this.arenaId]
+      : ARENAS[this.arenaId];
   }
   /** Walls right now; also makes them the ones collision uses. */
   walls() {
@@ -2618,7 +2654,7 @@ export class Arena {
   }
   /** Hazards, the shifting wall and the pools' slow, once per tick. */
   stepArena(dt: number) {
-    const def = ARENAS[this.arenaId];
+    const def = this.layout();
     const t = this.arenaTime(),
       before = t - dt;
     const alive = this.players.filter((p) => p.hp > 0 && !p.out);
@@ -4618,6 +4654,7 @@ export class Arena {
       roundLog: this.roundLog,
       matchId: this.matchId,
       arena: this.arenaId,
+      court: this.courtSent,
       hazardClock: this.hazardClock,
     };
   }

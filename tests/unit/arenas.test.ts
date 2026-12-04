@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation";
+import { BotBrain } from "../../apps/server/src/bot";
+import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import {
   ARENAS,
   ARENA_ROTATION,
@@ -44,6 +46,45 @@ describe("arenas", () => {
     // Rooms that don't rotate (tests, practice) stay on the original court.
     expect(new Arena("PLAIN").arenaId).toBe("classic");
   });
+  it("sends its court only when every seat can read it", () => {
+    const a = new Arena("CAPS");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.courtsCapable = (id) => id !== "two";
+    a.start();
+    expect(a.legacyCourts).toBe(true);
+    expect(a.snapshot().court).toBeUndefined();
+    expect(a.snapshot().rushGoals).toBeUndefined();
+    a.courtsCapable = () => true;
+    a.start();
+    expect(a.legacyCourts).toBe(false);
+    const def = ARENAS[a.arenaId];
+    expect(a.snapshot().court).toEqual({
+      obstacles: def.obstacles,
+      hazards: def.hazards,
+      ...(def.shifting ? { shifting: def.shifting } : {}),
+    });
+  });
+  it("a raid room never sends a PvP court", () => {
+    const a = createRaidArena("CAPRAID", "tidewyrm");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.courtsCapable = () => false;
+    a.start();
+    expect(a.snapshot().court).toBeUndefined();
+    expect(a.legacyCourts).toBe(false);
+  });
+  it("a bot never makes a room legacy", () => {
+    const a = new Arena("CAPBOT");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("b", "Bot", "tidefin");
+    a.bots.set("b", new BotBrain("b", "normal", 1));
+    a.courtsCapable = (id) => id === "one";
+    a.start();
+    expect(a.legacyCourts).toBe(false);
+  });
   it("keeps spawns, orbs and hazards clear of walls", () => {
     for (const id of ARENA_ROTATION) {
       const def = ARENAS[id];
@@ -86,9 +127,7 @@ describe("arenas", () => {
     expect(p.statuses.some((s) => s.kind === "slow")).toBe(true);
     run(arena, pool.offset);
     expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
-    expect(Math.hypot(p.x - pool.x, p.y - pool.y)).toBeGreaterThan(
-      pool.radius,
-    );
+    expect(Math.hypot(p.x - pool.x, p.y - pool.y)).toBeGreaterThan(pool.radius);
   });
   it("the Shifting Ruins block sinks and rises, pushing anyone out", () => {
     const def = ARENAS["shifting-ruins"];

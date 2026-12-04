@@ -7,7 +7,6 @@ import {
   blocked,
   currentObstacles,
   skillReady,
-  ARENAS,
   COMBOS,
   hazardIn,
   RING,
@@ -1626,7 +1625,7 @@ export class BotBrain {
           score -= 4;
       // Arena hazards: careful bots step out before a vent or surge fires.
       const clock = arena.arenaTime();
-      for (const h of ARENAS[arena.arenaId].hazards)
+      for (const h of arena.layout().hazards)
         if (Math.hypot(h.x - x, h.y - y) < h.radius + RULES.radius) {
           if (h.kind === "pool") score -= 1;
           if (clock >= 0 && hazardIn(h, clock) < h.warn + 0.3)

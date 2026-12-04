@@ -319,7 +319,10 @@ import {
   COMBOS,
   DEBUFFS,
   hazardIn,
-  obstaclesAt,
+  wallsAt,
+  layoutOf,
+  arenaInfo,
+  type CourtLayout,
   ABILITY_IDS,
   shiftingRisesIn,
   shiftingUp,
@@ -356,6 +359,7 @@ import {
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
 import { SNAPSHOT_AUTH, followSnapshots } from "./networking/snapshot-stream";
+import { CLIENT_CAPS } from "./networking/client-caps";
 import {
   LocalTimeline,
   ShotTimeline,
@@ -744,7 +748,7 @@ function recoverSnapshotMeta(code: string, rev: number) {
 const lobbySelection = new LobbySelection();
 const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
   autoConnect: false,
-  auth: { accessToken: null, ...SNAPSHOT_AUTH },
+  auth: { accessToken: null, ...SNAPSHOT_AUTH, ...CLIENT_CAPS },
 });
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
@@ -1308,7 +1312,7 @@ function prepareBattlePrediction() {
       state.arena === "conductor-ring"
         ? []
         : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
-    : obstaclesAt(state.arena, arenaClock());
+    : wallsAt(layoutOf(state), arenaClock());
   useObstacles(court);
   useSpeedScale(state.mutators?.includes("speed") ? MUTATOR_RULES.speed : 1);
 }
@@ -2449,7 +2453,7 @@ function renderWatchOverlay(overlay: HTMLElement) {
       )
       .join(
         '<span class="vs-mark">VS</span>',
-      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(ARENAS[state!.arena ?? "classic"].name) })}</b>${escape(ARENAS[state!.arena ?? "classic"].tip)}</p>${partyRulesNote()}`;
+      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(arenaInfo(state!.arena).name) })}</b>${escape(arenaInfo(state!.arena).tip)}</p>${partyRulesNote()}`;
   }
   if (state!.phase === "countdown") {
     heading = LIVE_COUNTDOWN;
@@ -4916,7 +4920,7 @@ function renderBattle() {
   );
   setHudText(
     $("network"),
-    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
+    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : arenaInfo(state.arena).name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
   );
   const seconds = Math.ceil(state.remaining);
   setHudText(
@@ -4930,7 +4934,7 @@ function renderBattle() {
             .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`,
   );
   const liveText = t("match.hud.live", {
-    arena: ARENAS[state.arena ?? "classic"].name.toUpperCase(),
+    arena: arenaInfo(state.arena).name.toUpperCase(),
   });
   const phaseText =
     state.phase === "playing"
@@ -5277,7 +5281,8 @@ function renderBattle() {
       // Short on purpose (owner, 5 Nov 2026): who, the goal, the arena if
       // it has something to dodge, the keys. The HUD and the fighters'
       // panels hold the rest.
-      const arena = ARENAS[state.arena ?? "classic"];
+      const arena = arenaInfo(state.arena),
+        hazards = layoutOf(state).hazards;
       const event = state.arcade ? ARCADE_EVENTS[state.arcade.id] : undefined;
       const rounds = roundsNeeded(state.mutators, state.introRounds);
       const goal = isTeams()
@@ -5302,7 +5307,7 @@ function renderBattle() {
       });
       const place = event
         ? `<p class="brief-arena">${t("match.brief.arcade", { tip: escape(event.tip) })}</p>`
-        : arena.hazards.length
+        : hazards.length
           ? `<p class="brief-arena">${escape(arena.tip)}</p>`
           : "";
       details =
@@ -5357,7 +5362,7 @@ function renderBattle() {
       actions = rites.actions;
       eyebrow = t("match.round.eyebrow", {
         n: state.round,
-        arena: escape(ARENAS[state.arena ?? "classic"].name),
+        arena: escape(arenaInfo(state.arena).name),
       });
     }
     if (state.phase === "paused") {
@@ -5476,7 +5481,7 @@ function renderBattle() {
         place: escape(
           state.arcade
             ? arcadeName(state.arcade.id)
-            : ARENAS[state.arena ?? "classic"].name,
+            : arenaInfo(state.arena).name,
         ),
       });
       // What happens next, on the left of the foot as on the Reveal's.
@@ -7348,7 +7353,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       label.innerHTML =
         arena === "cloud-deck"
           ? "CLOUD DECK <span>SNOOZAKU’S DREAM</span>"
-          : `${ARENAS[arena].name.toUpperCase()} <span>TUSSLETAILS</span>`;
+          : `${arenaInfo(arena).name.toUpperCase()} <span>TUSSLETAILS</span>`;
     }
     const key = this.floorTexture(
       spireCourt
@@ -8793,8 +8798,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   }
   /** A hazard going off: a ring the size of its reach (dust for the wall). */
   hazardBurst(event: Snapshot["events"][number]) {
-    const arena = ARENAS[state?.arena ?? "classic"];
-    const hazard = arena.hazards.find(
+    const hazard = layoutOf(state ?? {}).hazards.find(
       (h) => Math.hypot(h.x - event.x, h.y - event.y) < 2,
     );
     const radius = hazard?.radius ?? 90;
@@ -9534,13 +9538,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // the last one arrived has none yet.
     if (this.petsFor !== state) this.syncPets(state);
     this.pets.forEach((pet) => pet.hide());
-    drawArenaLive(
-      g,
-      state.arena ?? "classic",
-      arenaClock(),
-      _time,
-      !!this.activeCourt,
-    );
+    drawArenaLive(g, layoutOf(state), arenaClock(), _time, !!this.activeCourt);
     // Shots, zone timers and wind-ups are drawn on your timeline: where the
     // server will have them when it runs the inputs it has not answered yet,
     // as your own fighter is (networking/timeline-lead.ts). Then a shot you
@@ -10845,13 +10843,13 @@ function arenaClock() {
 /** The moving parts of an arena: the shifting block and hazard telegraphs. */
 function drawArenaLive(
   g: Phaser.GameObjects.Graphics,
-  id: ArenaId,
+  /** The court being played (the state's own, see layoutOf). */
+  arena: CourtLayout,
   t: number,
   time: number,
   /** On a painted court the risen block is its own picture (see updateBlocks). */
   painted = false,
 ) {
-  const arena = ARENAS[id];
   const wobble = reducedMotion ? 0 : Math.sin(time / 40) * 2;
   if (arena.shifting) {
     const r = arena.shifting.rect;
