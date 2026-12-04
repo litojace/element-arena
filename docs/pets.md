@@ -320,6 +320,35 @@ tiết, sinh động và chân thật hơn"). All three are drawn again in
   carry the view (`shell-side`), since `paintPetParts` puts all five views
   in one picture.
 
+### Faces and what they wear, view by view (4 Dec 2026)
+
+Every skin was looked over face by face in all five views (owner, 4 Dec
+2026: "soi kỹ mắt mũi miệng từng pet và skin ... phụ kiện phải phù hợp và
+dynamic với từng góc nhìn"). What changed:
+
+- **Hats sit on the crown, brims above the eyes.** A Shellkin's head
+  anchors (`SHAPES`) are raised so a sailor cap, top hat, wizard hat or
+  nebula crown rests on its crown in every view; the sailor cap is
+  shallower, the top hat's brim sits lower on its head. The coral crown
+  has a band to sit on instead of floating, and the diver's mask has a
+  see-through lens: its eyes show through.
+- **Quillpup:** goggles are pushed up on its brow (they covered the tops
+  of its eyes), and three-quarters round they turn with its face, the
+  strap still ending at the head's edges (`Anchor.span`). The bandana
+  crosses its brow above the eye from the side. Three-quarters round,
+  the far headphone cup is behind its head, peeking past it, not over its
+  far eye. Its quills vary a little in length and lean, and the smear of
+  light on its back is gone.
+- **Others:** the vine cape has a rounded hem (no box corners), the dew
+  pendant's cord shows as a clasp from behind (it read as a smile), the
+  gem shell's gems move with the shell three-quarters round (they sat on
+  its head), and the Sproutling's side smile is a curve, not a line.
+- **Test:** `tests/visual/pet-faces.spec.ts` paints every skin with and
+  without what it wears, in the views with a face, and fails if more than
+  12% of its eyes are covered; a mask meant to go over them (the scuba
+  mask) must keep over half of their light and dark. On the art before
+  these fixes it failed 22 times.
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và
