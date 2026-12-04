@@ -15,7 +15,7 @@ Code:
 - In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
 - The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts` and `themes/poster/pets.css`.
 - In the Plaza: `apps/client/src/plaza/plaza-pets.ts` (drawn by `plaza-scene.ts`); the server reads the pet into the Plaza profile (`apps/server/src/plaza-appearance.ts`).
-- On cards: `apps/client/src/pets/pet-badge.ts` (the Plaza's card in `plaza-scene.ts`, your player card in `screens/profile-view.ts`).
+- On the Plaza's card: `apps/client/src/pets/pet-badge.ts` (drawn by `plaza-scene.ts`).
 - The art painted once per skin for the battle and the Plaza: `apps/client/src/pets/pet-paint.ts`.
 
 ## What the owner asked, and what changed
@@ -134,8 +134,8 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 
 ## In the Plaza and on cards
 
-The pet you take along follows you around the Plaza and shows on cards
-(owner, 4 Dec 2026).
+The pet you take along follows you around the Plaza and shows on the card
+others open when they tap you (owner, 4 Dec 2026).
 
 - **Who has which pet:** the game server reads it with `arena_my_pet()`,
   as for a match, when you join the Plaza and whenever your account
@@ -169,21 +169,14 @@ The pet you take along follows you around the Plaza and shows on cards
   - On a phone held sideways, a player's card already reaches the foot of
     a 375 px screen, so the pet goes beside their level instead, in one
     line: its picture and its skin's name in its rarity's colour.
-- **Your player card:**
-  - The same badge sits under your tags.
-  - On a phone held sideways the card's column has no height to spare
-    (the badge's row shrank your avatar from about 93 px to 57–66 px). So
-    the pet stands beside your portrait, feet level with its foot, on a
-    floor of its rarity's colour. The badge's words stay for screen
-    readers.
-  - A friend's card shows no pet yet: their pet would need a new database
-    function.
+- **Your player card shows no pet** (owner, 4 Dec): it is about you. A pet
+  belongs in pictures with its champion, such as a shared match.
 - **Tests:** `tests/visual/plaza-pets.spec.ts` covers 667×375, 844×390,
   852×393 with the Dynamic Island, and 1280×720. It checks:
   - the pet following, on the dock;
-  - both cards, with sizes, words never cut, and nothing off the screen or
-    under Dash;
-  - your avatar's size.
+  - the Plaza's card, a townsperson's and a player's, with sizes, words
+    never cut, and nothing off the screen or under Dash;
+  - that the tap opening a card presses none of its buttons.
 
 ## The Shop's Pets tab
 

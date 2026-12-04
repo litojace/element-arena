@@ -90,11 +90,7 @@ import {
 import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import {
-  PET_SKIN_BY_ID,
-  petStateOf,
-  type PetState,
-} from "../../../packages/shared/src/pets";
+import { petStateOf, type PetState } from "../../../packages/shared/src/pets";
 // The Admin panel's code loads when an admin opens it (showAdmin): no one
 // else runs it. Its stylesheet stays in the startup one, at this place.
 import type { AdminPanel, AdminView } from "./admin-panel";
@@ -2133,7 +2129,6 @@ export class AccountUI {
             clears: this.raidClears,
             journey: this.economy?.journey,
             canDelete: !a.isAdmin,
-            pet: this.petOut(),
           };
         },
         photo: async (file) => {
@@ -2217,40 +2212,20 @@ export class AccountUI {
   }
   /** The raw answers the card was last drawn from (the same: no redraw). */
   private profileShown: unknown[] = [];
-  /** The pet that follows you, as your card shows it (none: no pet out). */
-  private petOut() {
-    const p = this.pets;
-    if (!p?.active) return null;
-    const skin = p.wearing[p.active];
-    return {
-      species: p.active,
-      skin: skin && PET_SKIN_BY_ID[skin]?.species === p.active ? skin : "",
-    };
-  }
   private async loadProfile(accountId: string) {
     const screen = this.profileScreen;
-    const [progress, raids, name, pets] = await Promise.allSettled([
+    const [progress, raids, name] = await Promise.allSettled([
       this.fetchCopy("/api/progress"),
       this.fetchCopy("/api/raids") as Promise<RaidProgress>,
       this.fetchCopy("/api/account/name"),
-      // Your pet, for the card (never a cached copy, as in the Shop).
-      this.api("/api/pets"),
     ]);
     if (this.account?.id !== accountId) return;
     const answers = [progress, raids, name].map((r) =>
       r.status === "fulfilled" ? r.value : r.reason,
     );
-    // The pet on the card changed? (Not its clock.)
-    const petBefore = JSON.stringify(this.petOut());
-    if (pets.status === "fulfilled") {
-      this.pets = petStateOf(pets.value);
-      this.petsAt = Date.now();
-    }
-    const petChanged = JSON.stringify(this.petOut()) !== petBefore;
     // Opened again on copies it already drew: nothing to redraw.
     if (
       this.profileData.progress &&
-      !petChanged &&
       answers.every((v, i) => v === this.profileShown[i])
     )
       return;

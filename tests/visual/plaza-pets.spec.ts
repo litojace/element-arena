@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, openPlaza, settle, snap } from "./helpers";
+import { openPlaza, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 /*
  * Pets beyond the match (docs/pets.md, owner 4 Dec): the pet that follows
  * you trots after you in the Plaza, and shows on the Plaza's card (tap
- * someone) and on your own player card. At the small phones held sideways
+ * someone). At the small phones held sideways
  * (the island's insets too) and a desktop.
  */
 const SIZES = [
@@ -248,139 +248,6 @@ for (const size of SIZES) {
       expect(cb.x).toBeGreaterThanOrEqual(0);
       expect(cb.x + cb.width).toBeLessThanOrEqual(size.width);
       await snap(page, info, `plaza-pet-card-${size.name}`);
-      expect(errors).toEqual([]);
-    } finally {
-      await ctx.close();
-    }
-  });
-
-  test(`your player card shows the pet that follows you (${size.name})`, async ({
-    browser,
-  }, info) => {
-    test.setTimeout(90_000);
-    const ctx = await browser.newContext({
-      viewport: { width: size.width, height: size.height },
-      isMobile: size.phone,
-      hasTouch: size.phone,
-    });
-    try {
-      const page = await ctx.newPage();
-      const errors = await openLobby(page);
-      if (size.island) await setInsets(page, ISLAND);
-      // You have woken a Quillpup and take it along in its Comet King
-      // skin (answered as /api/pets does).
-      await page.evaluate(() => {
-        const fetch = window.fetch.bind(window);
-        window.fetch = async (input, init) => {
-          const url = String(input instanceof Request ? input.url : input);
-          if (new URL(url, location.href).pathname !== "/api/pets")
-            return fetch(input, init);
-          const now = Date.now();
-          return new Response(
-            JSON.stringify({
-              pets: {
-                sproutling: {
-                  adopted: false,
-                  trialUsed: false,
-                  powerUntil: null,
-                },
-                quillpup: {
-                  adopted: true,
-                  trialUsed: true,
-                  powerUntil: new Date(now + 5 * 86400e3).toISOString(),
-                },
-                shellkin: {
-                  adopted: false,
-                  trialUsed: false,
-                  powerUntil: null,
-                },
-              },
-              skins: ["pet-quillpup-cometking"],
-              active: "quillpup",
-              wearing: { quillpup: "pet-quillpup-cometking" },
-              now: new Date(now).toISOString(),
-              balance: 2340,
-            }),
-            { status: 200, headers: { "Content-Type": "application/json" } },
-          );
-        };
-      });
-      await page.click("#account-profile");
-      const panel = page.locator(".profile-panel");
-      await expect(panel).toBeVisible();
-      await expect(panel.locator(".pf-card-pet .pet-badge")).toHaveCount(1);
-      await settle(page);
-      await snap(page, info, `profile-pet-${size.name}`);
-      const badge = panel.locator(".pf-card-pet .pet-badge");
-      await expect(badge).toHaveAttribute(
-        "aria-label",
-        "Your pet: Comet King, a mythical Quillpup",
-      );
-      // Your avatar keeps its size (profile.spec.ts: at least 85 px on a
-      // phone), whole and round, above the words.
-      const art = await panel.evaluate((p) => {
-        const R = (s: string) => p.querySelector(s)!.getBoundingClientRect();
-        const card = R(".pf-card"),
-          a = R(".pf-card-avatar > *"),
-          t = R(".pf-card-text"),
-          c = R(".pf-card-avatar > .pet-companion");
-        return {
-          size: Math.round(a.width),
-          square: Math.abs(a.width - a.height) <= 1,
-          inside: a.left >= card.left - 0.5 && a.right <= card.right + 0.5,
-          above: a.bottom <= t.top + 0.5,
-          companion: {
-            shown: c.width > 0,
-            width: c.width,
-            // Beside the portrait, not over it; inside the card; feet level
-            // with the portrait's foot (the art's ground line is 92% down).
-            beside: c.left >= a.right - 1,
-            inside:
-              c.right <= card.right + 0.5 &&
-              c.top >= card.top - 0.5 &&
-              c.bottom <= t.top + 0.5,
-            feet: Math.abs(c.top + c.height * 0.92 - a.bottom),
-          },
-        };
-      });
-      expect(art.square).toBe(true);
-      expect(art.inside).toBe(true);
-      expect(art.above).toBe(true);
-      if (size.phone) {
-        // As big as without a pet (85 px or more from 844 wide).
-        const bare = await panel.evaluate((p) => {
-          const pet = [
-            ...p.querySelectorAll<HTMLElement>(".pf-card-pet, .pet-companion"),
-          ];
-          for (const e of pet) e.style.display = "none";
-          const w = p
-            .querySelector(".pf-card-avatar > *")!
-            .getBoundingClientRect().width;
-          for (const e of pet) e.style.display = "";
-          return Math.round(w);
-        });
-        expect(art.size).toBe(bare);
-        if (size.width >= 844) expect(art.size).toBeGreaterThanOrEqual(85);
-        // The pet stands beside your portrait; its badge is for screen
-        // readers only (no room for its row).
-        expect(art.companion.shown).toBe(true);
-        expect(art.companion.width).toBeCloseTo(52, 0);
-        expect(art.companion.beside, "beside the portrait").toBe(true);
-        expect(art.companion.inside, "inside the card").toBe(true);
-        expect(art.companion.feet).toBeLessThanOrEqual(3);
-        expect(
-          (await panel.locator(".pf-card-pet").boundingBox())!.width,
-        ).toBeLessThanOrEqual(1);
-      } else {
-        expect(art.companion.shown, "one pet on the card").toBe(false);
-        const fit = (await badgeFit(page, ".pf-card"))!;
-        expect(fit.text).toContain("COMET KING");
-        expect(fit.text).toContain("Quillpup");
-        expect(fit.height).toBeGreaterThanOrEqual(44);
-        expect(fit.inside, "inside the card").toBe(true);
-        expect(fit.artOff).toBeLessThanOrEqual(1);
-        expect(fit.cut, "nothing cut short").toEqual([]);
-      }
       expect(errors).toEqual([]);
     } finally {
       await ctx.close();

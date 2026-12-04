@@ -1,13 +1,8 @@
 /**
- * The pet on a player card (docs/pets.md): the pet that follows them, as a
- * small picture with its rarity and its skin's name. One look on every
- * card: the Plaza's (tap someone, plaza-scene.ts) and your own player card
- * (screens/profile-view.ts). Styled in themes/poster/pets.css.
- *
- * On a phone held sideways your player card has no height to spare for the
- * badge (the avatar would shrink under 85 px): there the pet stands beside
- * your portrait instead (`petCompanion`), and the badge's words stay for
- * screen readers.
+ * The pet on the Plaza's card (tap someone, plaza-scene.ts; docs/pets.md):
+ * the pet that follows them, as a small picture with its rarity and its
+ * skin's name. Styled in themes/poster/pets.css. (Your own player card
+ * shows no pet: owner, 4 Dec.)
  */
 import {
   PETS,
@@ -36,17 +31,6 @@ export function petBadge(pet: PetOnCard, scope: string, whose = "Their") {
     ? `${whose} pet: ${kind}`
     : `${whose} pet: ${name}, a ${skin.rarity} ${kind}`;
   return `<span class="pet-badge" data-rarity="${skin.rarity}" role="img" aria-label="${esc(label)}">${petSvg(skin, { scope: `badge-${scope}`, shadow: false, className: "pet-badge-art" })}<span class="pet-badge-text" aria-hidden="true"><span class="pet-badge-kind">${rarityTag(skin.rarity)}<small>${esc(classic ? "Pet" : kind)}</small></span><b class="pet-badge-name">${esc(name)}</b></span></span>`;
-}
-
-/**
- * The pet alone, standing beside your portrait on your player card (shown
- * on phones held sideways, where the badge's row would shrink the avatar).
- * A picture only: the badge says who it is.
- */
-export function petCompanion(pet: PetOnCard, scope: string) {
-  if (!pet || !isPetSpecies(pet.species)) return "";
-  const skin = petLook(pet.species, pet.skin);
-  return `<span class="pet-companion" data-rarity="${skin.rarity}" aria-hidden="true">${petSvg(skin, { scope: `companion-${scope}`, shadow: false, className: "pet-companion-art" })}</span>`;
 }
 
 /**
