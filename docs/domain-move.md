@@ -120,6 +120,43 @@ before step 7 and not since (`auth.sessions.refreshed_at`).
   `noreply@mail.tussletails.com`, with a Resend key allowed to send from
   `mail.tussletails.com` (the current one is limited to
   `mail.elementarenausa.com`, as the 25 Nov entry below found).
+- 4 Dec, ~1:25 PM PT: **step 11 done, 301 on** (owner, here: "Bật hết
+  ngay", then "chuyển hướng đi"). The owner had added `tussletails.com` to
+  Google Search Console and requested indexing first. The cost, laid out
+  before the OK: 16 guest accounts hadn't been back since step 7, 6 of them
+  with XP (one at 7,075, away over a week; the rest at most 400). They lose
+  their account if they come back; players with an email just sign in.
+  - Cloudflare, zone `elementarenausa.com`, Single Redirects (phase
+    `http_request_dynamic_redirect`, ruleset `a9c80bb2…`), both **301**,
+    query string kept:
+    - rule `388bbf2d…`: `http.host eq "play.elementarenausa.com"` →
+      `concat("https://play.tussletails.com", http.request.uri.path)`;
+    - rule `630188d0…`: `elementarenausa.com` and `www.` →
+      `concat("https://tussletails.com", http.request.uri.path)`, **except
+      `/social/`**, where Meta fetches the Instagram plan's pictures
+      (`mediaBase`). The Instagram session was asked to move `mediaBase` to
+      `https://tussletails.com/social/` (same files); drop the exception
+      once that is on main.
+    - Both leave `/.well-known/acme-challenge/` on Render, which renews the
+      old hosts' certificates (needed to undo).
+  - The `elementarenausa.com`, `www` and `play` CNAMEs are **Proxied**
+    (orange); the universal certificate covers `*.elementarenausa.com`
+    (until 23 Feb 2027). The mail records are untouched.
+  - A cache rule (`http_request_cache_settings`, rule `d21b4fae…`) bypasses
+    Cloudflare's cache for `elementarenausa.com/social/`, so a retaken
+    picture never reaches Meta stale.
+  - Checked: `play…/?room=TEST`, `/privacy.html?x=1`, `/sw.js` and
+    `?auth=email-confirmed` land on the same path and query on
+    `play.tussletails.com`; `http://` too; the website's `/`, `/support/`
+    and `/account/?a=1` on `tussletails.com`; `/social/…jpg` answers 200
+    with the same bytes as `tussletails.com/social/`; the ACME path reaches
+    Render (404).
+  - Search: the game's page names `https://play.tussletails.com/` as its
+    canonical and the website carries `WebSite` structured data (#899). In
+    Search Console, with `elementarenausa.com` verified as well, Settings →
+    Change of address to `tussletails.com` tells Google of the move.
+  - Undo: set the three CNAMEs back to DNS only (and turn the rules off).
+    Browsers that cached the 301 keep it.
 
 ## The move to play.elementarenausa.com (25 Nov 2026)
 
