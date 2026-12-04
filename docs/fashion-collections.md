@@ -18,6 +18,7 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Wa no Kokoro | Legendary / 5,500 | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail |
 | Arirang | Legendary / 5,500 | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a sangmo-ribbon victory, a motif per champion and a five-colour trail |
 | Hua Yun | Legendary / 5,500 | A figure of Chinese heritage per champion in full costume with props of its story; a glowing Chinese knot, lanterns and props, a paper-cut landing, a silk-dragon victory, a motif per champion and a red-and-gold trail |
+| Alma Mexicana | Legendary / 5,500 | A figure of Mexican heritage per champion in full costume with props of its story; glowing embroidery, papel picado and marigolds, a marigold landing, a papel-picado victory, a motif per champion and a marigold trail |
 | Rainy Day | Rare / 1,500 | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail |
 | Grand Prix | Epic / 3,500 | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
 | Starlight Idol | Epic / 3,500 | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail |
@@ -418,6 +419,52 @@ of firecrackers, a golden dragon, a dragon boat, the taiji, lanterns, water
 sleeves, a clay army, a shadow screen, an embroidered ball, tanghulu, ice
 lanterns, a swallow kite, red envelopes, mooncakes, a juggled cuju ball,
 sword light, tea leaves, a bonsai pine).
+
+## Legendary: Alma Mexicana
+
+Mexican heritage at 5,500 coins (`ALMA_MEXICANA_SKINS` in `shop.ts`,
+`mex-art.ts`), the ninth Legendary collection and the last of the language
+sets: Spanish, as most of the game's US players speak it (the owner kept
+Mexico, 4 Dec). Each champion is a figure of its own in `modern-mex.ts`,
+with a body colour of its own (`ALMA_MEXICANA_TINTS`, at least 26 ΔE from
+the champion's other bodies; Pangrove's nopal is prickly-pear purple, as
+every green was already one of its bodies). Names are in Spanish; Anton and
+Archivo carry its accents (Lotería, Folklórico, Piñata).
+
+| Champion | Skin | Figure and what glows |
+| --- | --- | --- |
+| Voltkit | Cohetero | A fiesta fireworks maker: a striped shirt, a bandana, a castillo pinwheel on a pole throwing sparks |
+| Cindrake | Alebrije | The painted spirit creature of Oaxaca: dots and zigzags in every colour lit in turn; its flame crest kept |
+| Tidefin | Xochimilco | The axolotl of the canals: an embroidered huipil, a crown of flowers like a trajinera's arch |
+| Auralynx | Mariachi | A black charro suit with silver buttons glinting in a run, a red bow, a violin on the back, an embroidered sombrero de charro |
+| Lumoth | Monarca | The monarch butterfly of Michoacán: monarchs that flutter in the hair, glowing spots on its wings, a huipil |
+| Mystowl | Lotería | The card-game caller: a rebozo with a fringe, a fan of picture cards that glow, papel picado in the hair |
+| Terradon | Talavera | A Puebla potter: blue-and-white tiles that light in a run, a painted plate on the chest, a head scarf |
+| Duskveil | Catrina | The elegant lady of the Day of the Dead parade: a gown with a lace collar, a wide hat heaped with glowing marigolds and a plume, its lantern a basket of marigolds |
+| Coilemur | Luchador | A masked wrestler: a sparkly cape, a championship belt that glows, a mask with flames round its edge worn above the eyes |
+| Pyranda | Elotero | A street-corn seller: a checked shirt and apron, a cart bell, a cap, an elote dusted with chile for its chestnut |
+| Glacelle | Paletero | An ice-pop seller: a white jacket, a striped cap, a fan of paletas in every flavour on a pole |
+| Halcyra | Folklórico | A folk dancer: a blouse with embroidered flowers, a wide skirt in bands of colour with lit hem ribbons, a crown of flowers and ribbons |
+| Sunbara | Panadero | A baker of pan dulce: a baker's jacket and apron, a concha on the head for its orange, a tray of bread on the back |
+| Astrabun | Piñata | A party shirt in tissue-paper frills, a star piñata on the head, its mallet a striped piñata stick with ribbons |
+| Wombolder | Olmeca | A colossal Olmec head: a basalt helmet with carved bands and ear spools of glowing jade |
+| Shadopus | Marimba | A marimba player: a guayabera, marimba bars that light as if struck, a straw hat with a red ribbon |
+| Pangrove | Nopal | The prickly-pear cactus: a green huipil with spine stitching, a crown of pads with glowing pink tunas and a flower |
+| Mossloth | Chinampa | A gardener of the floating gardens: a basket of flowers on the back, marigolds in the hair, seedlings that glow as they grow |
+
+No flags, no eagle-and-serpent emblem, no religious images, no skulls
+painted on faces and no written words. No "sleepy man under a sombrero":
+only the mariachi wears one, and every figure is busy at its craft.
+
+Signature effects (`epic-signature-fx.ts`, table `mex`, and its entry in
+`HERITAGE`): a landing in a ring of marigolds that bloom one after another
+round the feet; a victory of three strings of papel picado unfurling
+across behind as confetti falls; a trail of marigold petals; aura marks as
+marigolds in orange and pink; and a motif per champion on the ultimate (a
+castillo wheel, an alebrije spiral, a trajinera, a serenata of notes,
+monarchs, lotería cards, Talavera plates, a marigold path, the champion's
+belt, elotes, paletas, a folklórico skirt, pan dulce, a star piñata, a
+colossal head, marimba bars, a nopal in bloom, a floating garden).
 
 ## Epic: Hero Squad
 

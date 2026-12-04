@@ -13,7 +13,7 @@ const S = (hue: number, sat: number): Second => ({ hue, sat });
 const FACE_LIGHT: CharacterId[] = ["voltkit", "coilemur", "mossloth", "pangrove", "wombolder"];
 
 const TABLE: Record<
-  "nova-vanguard" | "sky-pirates" | "hon-viet" | "stars-stripes" | "sun-dynasty" | "wa-no-kokoro" | "arirang" | "hua-yun",
+  "nova-vanguard" | "sky-pirates" | "hon-viet" | "stars-stripes" | "sun-dynasty" | "wa-no-kokoro" | "arirang" | "hua-yun" | "alma-mexicana",
   Record<CharacterId, Second>
 > = {
   // Nova Vanguard: markings in a colour of the hero's power.
@@ -185,6 +185,27 @@ const TABLE: Record<
     shadopus: S(160, 0.35), // ink blue, jade
     pangrove: S(110, 0.5), // oolong amber, tea green
     mossloth: S(30, 0.45), // young moss, pot clay
+  },
+  // Alma Mexicana: marigold, rosa mexicano, turquoise and gold against the body.
+  "alma-mexicana": {
+    voltkit: S(45, 0.65), // fiesta violet, spark gold
+    cindrake: S(170, 0.6), // alebrije magenta, turquoise
+    tidefin: S(45, 0.55), // trajinera pink, marigold
+    auralynx: S(45, 0.35), // moño red, botonadura silver-gold
+    lumoth: S(30, 0.7), // dusk rose, monarch orange
+    mystowl: S(200, 0.5), // terracotta, card blue
+    terradon: S(40, 0.5), // cobalt, Talavera yellow
+    duskveil: S(30, 0.7), // parade violet, marigold
+    coilemur: S(330, 0.6), // ring periwinkle, mask pink
+    pyranda: S(10, 0.6), // corn yellow, chile red
+    glacelle: S(330, 0.55), // mint, strawberry
+    halcyra: S(175, 0.55), // rosa mexicano, turquoise
+    sunbara: S(340, 0.45), // baked crust, concha pink
+    astrabun: S(45, 0.6), // piñata pink, foil gold
+    wombolder: S(35, 0.35), // Olmec jade, basalt sand
+    shadopus: S(200, 0.4), // rosewood amber, marimba blue
+    pangrove: S(120, 0.45), // tuna purple, nopal green
+    mossloth: S(30, 0.6), // garden green, marigold
   },
 };
 

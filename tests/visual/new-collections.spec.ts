@@ -22,6 +22,7 @@ const COLLECTIONS = [
   "wa-no-kokoro",
   "arirang",
   "hua-yun",
+  "alma-mexicana",
 ];
 const SIZES = [
   { name: "844x390", width: 844, height: 390, phone: true, all: true },

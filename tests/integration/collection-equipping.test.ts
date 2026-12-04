@@ -201,8 +201,10 @@ it("still equips earned raid rewards alongside collection pieces", async () => {
   });
 });
 
-// It buys every champion skin (250+ purchases): about 6 s on a quiet machine,
-// and past the default 10 s when CI runs the suite in parallel.
+// It buys and equips every champion skin (27 per champion, about 490 since
+// the four language sets of 4 Dec): about 30 s alone on a cloud container
+// and over 60 s when CI runs the suite in parallel, so it gets three
+// minutes. The work grows with the catalog, one buy and one equip a skin.
 it("keeps every champion skin equippable through its separate champion slot", async () => {
   // The catalog includes the newest champions' skins, which 053 and 054
   // seed, the Cyber Mecha Epics (069), and the Nature champions' (070, 071;
@@ -267,6 +269,8 @@ it("keeps every champion skin equippable through its separate champion slot", as
     "20261205090000_arirang.sql",
     // Hua Yun (Legendary).
     "20261205100000_hua_yun.sql",
+    // Alma Mexicana (Legendary).
+    "20261205110000_alma_mexicana.sql",
   ])
     await db.exec(await readFile(`supabase/migrations/${file}`, "utf8"));
   await login(admin);
@@ -284,7 +288,7 @@ it("keeps every champion skin equippable through its separate champion slot", as
     });
   }
   expect((await economy()).balance).toBe(0);
-}, 60_000);
+}, 180_000);
 
 it("sells and equips every piece of the Look sets added on 25 Nov 2026", async () => {
   expect(NEW_SETS.map((b) => b.id)).toEqual([
