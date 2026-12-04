@@ -160,6 +160,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.shards.ready":
     "+{got} Void Shards · {fighter} {have}/{need}：ミシック解放OK",
   "welcome.rival.beat": "ライバルに勝った！+{coins}コイン",
+  "welcome.cup.points": "+{got}カップpt · 今週末{points}pt",
+  "welcome.cup.prize": "週末カップ：{place}位 · +{coins}コイン",
+  "welcome.cup.prizeShards":
+    "週末カップ：{place}位 · +{coins}コイン、+{shards} Void Shards",
   "welcome.bounty.claimed": "賞金ゲット：+{coins}コイン",
   "welcome.bounty.onYou": "{wins}連勝！賞金首になったよ：{coins}コイン",
   "welcome.guide.title": "はじめてガイド",

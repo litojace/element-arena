@@ -2083,6 +2083,637 @@ const wa: Record<CharacterId, Signature> = {
   },
 };
 
+// ---- Arirang: Korean heritage, obangsaek, bojagi and sangmo ribbons. ----
+const OBANG = [0x2f5fb8, 0xd8323a, 0xffd23a, 0xf7f4ee, 0x2a2a34];
+const han: Record<CharacterId, Signature> = {
+  voltkit: {
+    name: "Sangmo ribbon",
+    c: 0xffffff,
+    h: 0xbfe9ff,
+    burst: "confetti",
+    draw: (f) => {
+      // The sangmo's long white ribbon whirls in a loop above the head.
+      const s = f.s * f.boost,
+        x = f.x,
+        y = f.headY - 12 * f.s,
+        a0 = f.t / 260;
+      f.under.lineStyle(2.4 * f.s, f.c, 0.95).strokePoints(curve(14, (u) => {
+        const a = a0 - u * 4.2;
+        return { x: x + Math.cos(a) * 30 * s * (0.4 + 0.6 * u), y: y + Math.sin(a) * 8 * s * (0.4 + 0.6 * u) - (1 - u) * 6 * s };
+      }));
+      dot(f.under, x + Math.cos(a0) * 12 * s, y + Math.sin(a0) * 3.2 * s - 6 * s, 1.6 * f.s, f.h);
+      f.under.fillStyle(0x24222c, 1).fillEllipse(x, y + 2 * s, 12 * s, 4 * s);
+    },
+  },
+  cindrake: {
+    name: "Flower youth",
+    c: 0xff8ab8,
+    h: 0xf2c14e,
+    burst: "leaf",
+    draw: (f) => {
+      // Peony blossoms circle the flower youth, gold leaves glinting between.
+      const n = f.full ? 5 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3400, 26, 9, -10);
+        const g = on(f, p.front);
+        g.fillStyle(f.c, 1).fillCircle(p.x - 1.6 * f.s, p.y, 2.2 * f.s).fillCircle(p.x + 1.6 * f.s, p.y, 2.2 * f.s).fillCircle(p.x, p.y - 1.6 * f.s, 2.2 * f.s);
+        g.fillStyle(f.h, 1).fillCircle(p.x, p.y - 0.4 * f.s, 1 * f.s);
+      }
+    },
+  },
+  tidefin: {
+    name: "Tewak float",
+    c: 0xff8a2a,
+    h: 0x8ff0f0,
+    burst: "bubble",
+    draw: (f) => {
+      // The diver's orange float bobs on a ripple beside, bubbles rising.
+      const s = f.s * f.boost,
+        x = f.x + 24 * f.s,
+        y = f.ground - 8 * f.s + Math.sin(f.t / 380) * 2 * f.s;
+      f.under.lineStyle(1.2 * f.s, f.h, 0.7).strokeEllipse(x, f.ground - 2 * f.s, 26 * s, 7 * s);
+      f.under.fillStyle(f.c, 1).fillCircle(x, y, 7 * s);
+      f.under.fillStyle(0xfff3c4, 0.7).fillCircle(x - 2.4 * s, y - 2.4 * s, 2 * s);
+      for (let i = 0; i < (f.full ? 3 : 2); i++) {
+        const k = (f.t / 1500 + i / 3) % 1;
+        f.under.lineStyle(0.9 * f.s, f.h, 1 - k).strokeCircle(x - 10 * f.s + i * 6 * f.s, y - 6 * f.s - k * 22 * f.s, (1.2 + k) * f.s);
+      }
+    },
+  },
+  auralynx: {
+    name: "Board break",
+    c: 0xd9a868,
+    h: 0xfff3c4,
+    burst: "pebble",
+    draw: (f) => {
+      // A pine board snaps in two beside the fighter, its halves flying apart.
+      const s = f.s * f.boost,
+        x = f.x + 24 * f.s,
+        y = f.body - 6 * f.s,
+        k = (f.t / 1100) % 1,
+        gap = k < 0.3 ? 0 : (k - 0.3) * 14 * s;
+      for (const side of [-1, 1]) {
+        f.under.fillStyle(f.c, 1).fillRect(x + side * (gap + 0.5 * s) - (side < 0 ? 9 * s : 0), y - 4 * s - gap * 0.5, 9 * s, 8 * s);
+      }
+      if (k >= 0.3 && k < 0.5) sparkle(f.under, x, y, 3.4 * f.s, f.h, 1 - (k - 0.3) / 0.2);
+    },
+  },
+  lumoth: {
+    name: "Silk lanterns",
+    c: 0x3a5ad0,
+    h: 0xe0403a,
+    burst: "spark",
+    draw: (f) => {
+      // Blue-and-red silk lanterns bob round, lit within.
+      const n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3800, 28, 8, -14);
+        const g = on(f, p.front),
+          y = p.y + Math.sin(f.t / 320 + i) * 2 * f.s;
+        g.fillStyle(f.c, 1).fillRect(p.x - 4 * f.s, y - 5 * f.s, 8 * f.s, 5 * f.s);
+        g.fillStyle(f.h, 1).fillRect(p.x - 4 * f.s, y, 8 * f.s, 5 * f.s);
+        g.fillStyle(0xffd27a, 0.7).fillCircle(p.x, y, 2 * f.s);
+      }
+    },
+  },
+  mystowl: {
+    name: "Ink brush",
+    c: 0x2a2440,
+    h: 0x5fb8a0,
+    burst: "leaf",
+    draw: (f) => {
+      // A brush stroke of ink sweeps an arc behind, a plum twig at its end.
+      const s = f.s * f.boost,
+        k = Math.min(1, ((f.t / 1600) % 1) / 0.6);
+      f.under.lineStyle(3.2 * f.s, f.c, 0.9).strokePoints(curve(10, (u) => ({ x: f.x - 26 * s + u * k * 52 * s, y: f.headY - 4 * s - Math.sin(u * k * Math.PI) * 18 * s })));
+      if (k >= 1) {
+        f.under.fillStyle(0xff8ab8, 1).fillCircle(f.x + 26 * s, f.headY - 6 * s, 2.4 * f.s).fillCircle(f.x + 22 * s, f.headY - 9 * s, 2 * f.s);
+      }
+      sparkle(f.under, f.x - 26 * s + k * 52 * s, f.headY - 4 * s - Math.sin(k * Math.PI) * 18 * s, 2 * f.s, f.h);
+    },
+  },
+  terradon: {
+    name: "Stone tower",
+    c: 0x6a6a74,
+    h: 0x9ae07a,
+    burst: "pebble",
+    draw: (f) => {
+      // A Jeju stone tower (doltap) rises beside, a stone at a time, moss glowing.
+      const s = f.s * f.boost,
+        x = f.x - 26 * f.s,
+        n = Math.min(4, 1 + Math.floor((f.t / 400) % 5));
+      for (let i = 0; i < n; i++) f.under.fillStyle(i % 2 ? 0x5a5a62 : f.c, 1).fillEllipse(x, f.ground - 4 * s - i * 7 * s, (14 - i * 2) * s, 7 * s);
+      f.under.fillStyle(f.h, 0.8 * wave(f.t / 900)).fillCircle(x + 3 * s, f.ground - 6 * s, 1.6 * f.s);
+    },
+  },
+  duskveil: {
+    name: "Dokkaebi fire",
+    c: 0x4ad0ff,
+    h: 0xe0fbff,
+    burst: "spark",
+    draw: (f) => {
+      // Blue dokkaebi fires flicker round the goblin, swaying.
+      const n = f.full ? 5 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 2600, 26, 9, -10);
+        const g = on(f, p.front),
+          fl = 1 + 0.25 * Math.sin(f.t / 90 + i * 2);
+        g.fillStyle(f.c, 0.9).fillTriangle(p.x - 3 * f.s, p.y + 2 * f.s, p.x + 3 * f.s, p.y + 2 * f.s, p.x, p.y - 8 * f.s * fl).fillCircle(p.x, p.y + 1.6 * f.s, 3 * f.s);
+        g.fillStyle(f.h, 1).fillCircle(p.x, p.y + 1.6 * f.s, 1.4 * f.s);
+      }
+    },
+  },
+  coilemur: {
+    name: "Dancing mask",
+    c: 0xe8c890,
+    h: 0x5a3a22,
+    burst: "confetti",
+    draw: (f) => {
+      // A smiling wooden mask dances beside, nodding to the beat.
+      const s = f.s * f.boost,
+        x = f.x + 24 * f.s,
+        y = f.headY + 2 * f.s + Math.sin(f.t / 220) * 3 * f.s;
+      f.under.fillStyle(f.c, 1).fillEllipse(x, y, 16 * s, 20 * s);
+      f.under.lineStyle(1.2 * f.s, f.h, 1).strokePoints(curve(4, (u) => ({ x: x - 5 * s + u * 4 * s, y: y - 2 * s - Math.sin(u * Math.PI) * 2 * s }))).strokePoints(curve(4, (u) => ({ x: x + 1 * s + u * 4 * s, y: y - 2 * s - Math.sin(u * Math.PI) * 2 * s }))).strokePoints(curve(6, (u) => ({ x: x - 4 * s + u * 8 * s, y: y + 4 * s + Math.sin(u * Math.PI) * 2.4 * s })));
+    },
+  },
+  pyranda: {
+    name: "Roasting chestnuts",
+    c: 0x8a4a1e,
+    h: 0xffb347,
+    burst: "spark",
+    draw: (f) => {
+      // Chestnuts pop up off a little brazier and fall back, glowing.
+      const s = f.s * f.boost,
+        x = f.x - 24 * f.s,
+        y = f.ground - 6 * f.s;
+      f.under.fillStyle(0x3a3a44, 1).fillRect(x - 8 * s, y - 2 * s, 16 * s, 6 * s);
+      f.under.fillStyle(f.h, 0.7).fillEllipse(x, y - 2 * s, 14 * s, 3 * s);
+      for (let i = 0; i < (f.full ? 3 : 2); i++) {
+        const k = (f.t / 900 + i / 3) % 1;
+        f.under.fillStyle(f.c, 1).fillCircle(x + (i - 1) * 4 * s, y - 4 * s - Math.sin(k * Math.PI) * 18 * s, 2.4 * f.s);
+      }
+    },
+  },
+  glacelle: {
+    name: "Shield kite",
+    c: 0xf7f4ee,
+    h: 0xd8323a,
+    burst: "confetti",
+    draw: (f) => {
+      // A shield kite (bangpae-yeon) flies high behind on its string.
+      const s = f.s * f.boost,
+        x = f.x + 20 * f.s + Math.sin(f.t / 700) * 4 * f.s,
+        y = f.headY - 24 * f.s + Math.cos(f.t / 900) * 3 * f.s;
+      f.under.lineStyle(0.8 * f.s, 0xc8b890, 0.9).lineBetween(f.x + 6 * f.s, f.body, x, y + 6 * s);
+      f.under.fillStyle(f.c, 1).fillRect(x - 7 * s, y - 9 * s, 14 * s, 18 * s);
+      f.under.fillStyle(f.h, 1).fillRect(x - 7 * s, y - 9 * s, 14 * s, 4 * s);
+      f.under.fillStyle(0x2f5fb8, 1).fillCircle(x, y + 1 * s, 3 * s);
+    },
+  },
+  halcyra: {
+    name: "Storyteller's drum",
+    c: 0xc8402e,
+    h: 0xf2c14e,
+    burst: "star",
+    draw: (f) => {
+      // The singer's drum (buk) beats behind; a fan flicks open beside it.
+      const s = f.s * f.boost,
+        x = f.x - 22 * f.s,
+        y = f.headY + 2 * f.s,
+        beat = (f.t / 600) % 1;
+      f.under.fillStyle(f.c, 1).fillCircle(x, y, 10 * s);
+      f.under.fillStyle(0xf0e0c0, 1).fillCircle(x, y, 7 * s);
+      f.under.lineStyle(1.2 * f.s, f.h, 1 - beat).strokeCircle(x, y, (10 + beat * 10) * s);
+      const open = 0.4 + 0.6 * wave(f.t / 1400);
+      f.under.fillStyle(0xf4ead2, 1).fillTriangle(f.x + 22 * f.s, y + 8 * s, f.x + 22 * f.s - 12 * s * open, y - 6 * s, f.x + 22 * f.s + 12 * s * open, y - 6 * s);
+    },
+  },
+  sunbara: {
+    name: "Kimjang day",
+    c: 0x7ac84a,
+    h: 0xe8402a,
+    burst: "leaf",
+    draw: (f) => {
+      // Cabbage leaves and red chillies circle round, tossed in the mix.
+      const n = f.full ? 6 : 4;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 2800, 26, 9, -6);
+        const g = on(f, p.front);
+        if (i % 2) g.fillStyle(f.h, 1).fillEllipse(p.x, p.y, 7 * f.s, 2.6 * f.s);
+        else g.fillStyle(f.c, 1).fillEllipse(p.x, p.y, 7 * f.s, 9 * f.s).fillStyle(0xe8f4c8, 1).fillEllipse(p.x, p.y + 2 * f.s, 4 * f.s, 5 * f.s);
+      }
+    },
+  },
+  astrabun: {
+    name: "Fan flower",
+    c: 0xff8ab0,
+    h: 0xffd0e0,
+    burst: "leaf",
+    draw: (f) => {
+      // Fans open into a great flower behind the dancer, turning slowly.
+      const s = f.s * f.boost,
+        x = f.x,
+        y = f.headY - 6 * f.s,
+        n = f.full ? 6 : 4,
+        rot = f.t / 2400;
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * TAU;
+        f.under.fillStyle(i % 2 ? f.c : f.h, 1).fillTriangle(x, y, x + Math.cos(a - 0.28) * 24 * s, y + Math.sin(a - 0.28) * 24 * s, x + Math.cos(a + 0.28) * 24 * s, y + Math.sin(a + 0.28) * 24 * s);
+      }
+      f.under.fillStyle(0xf2c14e, 1).fillCircle(x, y, 3 * s);
+    },
+  },
+  wombolder: {
+    name: "Sand ring",
+    c: 0xe8d4a0,
+    h: 0xd8323a,
+    burst: "pebble",
+    draw: (f) => {
+      // The wrestling ring's sand circle glows round the feet; a red and a
+      // blue satba sash swirl above.
+      const s = f.s * f.boost;
+      flatRing(f, f.x, f.ground, 34 * s, 34 * s * (f.ctx.flat ?? WORLD_ART.groundY), f.c, 0.9, 2.4 * f.s, 12);
+      for (const [i, c] of [f.h, 0x2f5fb8].entries()) {
+        const a = f.t / 500 + i * Math.PI;
+        f.under.lineStyle(2.4 * f.s, c, 1).strokePoints(curve(6, (u) => ({ x: f.x + Math.cos(a + u * 1.6) * 22 * s, y: f.headY - 10 * f.s + Math.sin(a + u * 1.6) * 6 * s })));
+      }
+    },
+  },
+  shadopus: {
+    name: "Royal token",
+    c: 0xd8a848,
+    h: 0xfff3a8,
+    burst: "star",
+    draw: (f) => {
+      // The inspector's brass horse token rises overhead, flashing.
+      const s = f.s * f.boost,
+        x = f.x,
+        y = f.headY - 16 * f.s;
+      f.under.fillStyle(f.h, 0.25).fillCircle(x, y, 16 * s);
+      for (let i = 0; i < (f.full ? 8 : 5); i++) {
+        const a = f.t / 900 + (i / (f.full ? 8 : 5)) * TAU;
+        f.under.fillStyle(f.h, 0.5).fillTriangle(x + Math.cos(a - 0.1) * 10 * s, y + Math.sin(a - 0.1) * 10 * s, x + Math.cos(a + 0.1) * 10 * s, y + Math.sin(a + 0.1) * 10 * s, x + Math.cos(a) * 22 * s, y + Math.sin(a) * 22 * s);
+      }
+      f.under.fillStyle(f.c, 1).fillCircle(x, y, 8 * s);
+      f.under.lineStyle(1 * f.s, 0x8a6a2a, 1).strokeCircle(x, y, 5.6 * s);
+    },
+  },
+  pangrove: {
+    name: "Hanok eaves",
+    c: 0x5a5a62,
+    h: 0xfff0c8,
+    burst: "leaf",
+    draw: (f) => {
+      // A hanok roof stands over the head, its eaves sweeping up at the
+      // corners; a paper window glows below.
+      const s = f.s * f.boost,
+        y = f.headY - 18 * f.s;
+      f.under.fillStyle(f.c, 1).fillPoints(curve(10, (u) => ({ x: f.x + (u - 0.5) * 64 * s, y: y - Math.pow(Math.abs(u - 0.5) * 2, 3) * 8 * s })).concat([{ x: f.x + 20 * s, y: y - 14 * s }, { x: f.x - 20 * s, y: y - 14 * s }]), true);
+      f.under.lineStyle(2 * f.s, 0xf7f4ee, 1).lineBetween(f.x - 20 * s, y - 14 * s, f.x + 20 * s, y - 14 * s);
+      f.under.fillStyle(f.h, 0.6 + 0.4 * wave(f.t / 1500)).fillRect(f.x + 22 * f.s, f.body - 18 * f.s, 12 * s, 12 * s);
+      f.under.lineStyle(0.8 * f.s, 0x6e4520, 1).strokeRect(f.x + 22 * f.s, f.body - 18 * f.s, 12 * s, 12 * s);
+    },
+  },
+  mossloth: {
+    name: "Onggi row",
+    c: 0x7a4a2a,
+    h: 0xffe08a,
+    burst: "pebble",
+    draw: (f) => {
+      // A row of onggi jars stands behind, their lids glowing in turn.
+      const s = f.s * f.boost;
+      for (let i = 0; i < (f.full ? 3 : 2); i++) {
+        const x = f.x - 22 * f.s + i * 12 * f.s,
+          y = f.ground - 10 * s - i * 2 * s;
+        f.under.fillStyle(f.c, 1).fillEllipse(x, y, 11 * s, 14 * s);
+        f.under.fillStyle(f.h, 0.4 + 0.6 * wave(f.t / 1200 + i * 0.33)).fillEllipse(x, y - 7 * s, 8 * s, 2.4 * s);
+      }
+    },
+  },
+};
+
+// ---- Hua Yun: Chinese heritage, paper-cuts, lanterns and the silk dragon. ----
+const HUA_RED = 0xd8323a,
+  HUA_GOLD = 0xf2c14e;
+const hua: Record<CharacterId, Signature> = {
+  voltkit: {
+    name: "Firecracker string",
+    c: HUA_RED,
+    h: 0xfff36a,
+    burst: "confetti",
+    draw: (f) => {
+      // A string of firecrackers hangs beside, popping one after another.
+      const s = f.s * f.boost,
+        x = f.x + 22 * f.s,
+        top = f.headY - 8 * f.s,
+        n = f.full ? 6 : 4,
+        pop = Math.floor(f.t / 140) % n;
+      f.under.lineStyle(0.8 * f.s, HUA_GOLD, 1).lineBetween(x, top, x, top + n * 6 * s);
+      for (let i = 0; i < n; i++) {
+        const y = top + 3 * s + i * 6 * s,
+          side = i % 2 ? 1 : -1;
+        f.under.fillStyle(f.c, 1).fillRect(x + side * 4 * s - 2.5 * s, y - 1.4 * s, 5 * s, 2.8 * s);
+        if (i === pop) sparkle(f.under, x + side * 7 * s, y, 3 * f.s, f.h);
+      }
+    },
+  },
+  cindrake: {
+    name: "Golden dragon",
+    c: HUA_GOLD,
+    h: HUA_RED,
+    burst: "spark",
+    draw: (f) => {
+      // A golden dragon weaves overhead, a chain of scales with a red head.
+      const s = f.s * f.boost,
+        n = f.full ? 9 : 6;
+      for (let i = n - 1; i >= 0; i--) {
+        const u = i / (n - 1);
+        const x = f.x + (u - 0.5) * 60 * s,
+          y = f.headY - 14 * f.s + Math.sin(f.t / 260 - u * 5) * 6 * s;
+        f.under.fillStyle(i === 0 ? f.h : f.c, 1).fillCircle(x, y, (i === 0 ? 5 : 4 - u * 1.6) * s);
+      }
+      dot(f.under, f.x - 30 * s - 1.6 * s, f.headY - 15 * f.s + Math.sin(f.t / 260) * 6 * s, 1 * f.s, 0xffffff);
+    },
+  },
+  tidefin: {
+    name: "Dragon boat",
+    c: HUA_RED,
+    h: 0x8ff0f0,
+    burst: "bubble",
+    draw: (f) => {
+      // A little dragon boat glides on a ripple at the feet, oars dipping.
+      const s = f.s * f.boost,
+        x = f.x - 4 * f.s + Math.sin(f.t / 900) * 6 * f.s,
+        y = f.ground + 6 * f.s;
+      f.under.lineStyle(1.1 * f.s, f.h, 0.7).strokeEllipse(f.x, f.ground + 4 * f.s, 70 * s, 16 * s);
+      f.under.fillStyle(f.c, 1).fillPoints([{ x: x - 24 * s, y }, { x: x + 20 * s, y }, { x: x + 26 * s, y: y - 8 * s }, { x: x + 18 * s, y: y + 4 * s }, { x: x - 20 * s, y: y + 4 * s }], true);
+      f.under.lineStyle(1 * f.s, HUA_GOLD, 1);
+      for (let i = 0; i < 4; i++) {
+        const ox = x - 14 * s + i * 9 * s,
+          dip = Math.sin(f.t / 180 + i) * 3 * s;
+        f.under.lineBetween(ox, y + 2 * s, ox - 4 * s, y + 7 * s + dip);
+      }
+    },
+  },
+  auralynx: {
+    name: "Taiji disc",
+    c: 0xffffff,
+    h: 0x24222c,
+    burst: "star",
+    draw: (f) => {
+      // The taiji turns behind, light and dark chasing each other.
+      const s = f.s * f.boost,
+        x = f.x,
+        y = f.headY - 2 * f.s,
+        r = 18 * s,
+        rot = f.t / 900;
+      f.under.fillStyle(f.c, 0.95).fillCircle(x, y, r);
+      f.under.fillStyle(f.h, 0.95).fillPoints(curve(12, (u) => {
+        const a = rot - Math.PI / 2 + u * Math.PI;
+        return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r };
+      }), true);
+      const cx = Math.cos(rot - Math.PI / 2) * r * 0.5,
+        cy = Math.sin(rot - Math.PI / 2) * r * 0.5;
+      f.under.fillStyle(f.h, 0.95).fillCircle(x + cx, y + cy, r * 0.5);
+      f.under.fillStyle(f.c, 0.95).fillCircle(x - cx, y - cy, r * 0.5);
+      f.under.fillStyle(f.c, 1).fillCircle(x + cx, y + cy, r * 0.14);
+      f.under.fillStyle(f.h, 1).fillCircle(x - cx, y - cy, r * 0.14);
+    },
+  },
+  lumoth: {
+    name: "Lantern festival",
+    c: HUA_RED,
+    h: 0xffb36a,
+    burst: "spark",
+    draw: (f) => {
+      // Round red lanterns bob round in a ring, lit within.
+      const n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3800, 28, 8, -14);
+        const g = on(f, p.front),
+          y = p.y + Math.sin(f.t / 320 + i) * 2 * f.s;
+        g.fillStyle(HUA_GOLD, 1).fillRect(p.x - 2.4 * f.s, y - 6.4 * f.s, 4.8 * f.s, 1.6 * f.s);
+        g.fillStyle(f.c, 1).fillEllipse(p.x, y, 10 * f.s, 9 * f.s);
+        g.fillStyle(f.h, 0.7).fillEllipse(p.x, y, 4 * f.s, 6 * f.s);
+      }
+    },
+  },
+  mystowl: {
+    name: "Water sleeves",
+    c: 0xffffff,
+    h: 0xff8aa0,
+    burst: "leaf",
+    draw: (f) => {
+      // Long white water sleeves sweep out in arcs either side and back.
+      const s = f.s * f.boost,
+        k = wave(f.t / 1400);
+      for (const side of [-1, 1])
+        f.under.lineStyle(5 * f.s, f.c, 0.9).strokePoints(curve(10, (u) => ({ x: f.x + side * (6 + u * 34 * (0.6 + 0.4 * k)) * s, y: f.body - 6 * s - Math.sin(u * Math.PI) * 22 * s * (0.5 + 0.5 * k) })));
+      dot(f.under, f.x, f.headY - 10 * f.s, 2 * f.s, f.h);
+    },
+  },
+  terradon: {
+    name: "Clay army",
+    c: 0xc8724a,
+    h: 0x5a6a5a,
+    burst: "pebble",
+    draw: (f) => {
+      // A row of little terracotta soldiers stands to attention behind.
+      const s = f.s * f.boost,
+        n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const x = f.x - 30 * f.s + i * 20 * f.s,
+          y = f.ground - 4 * s - Math.max(0, Math.sin(f.t / 400 - i)) * 2 * s;
+        f.under.fillStyle(f.c, 1).fillRect(x - 4 * s, y - 14 * s, 8 * s, 14 * s);
+        f.under.fillStyle(f.c, 1).fillCircle(x, y - 17 * s, 3.6 * s);
+        f.under.fillStyle(f.h, 1).fillRect(x - 4 * s, y - 8 * s, 8 * s, 1.6 * s);
+      }
+    },
+  },
+  duskveil: {
+    name: "Shadow screen",
+    c: 0xfff0c8,
+    h: 0x3a2a22,
+    burst: "spark",
+    draw: (f) => {
+      // A lit paper screen stands behind; a puppet dances across it.
+      const s = f.s * f.boost,
+        x = f.x + 22 * f.s,
+        y = f.headY - 2 * f.s;
+      f.under.fillStyle(f.c, 0.9).fillRect(x - 14 * s, y - 12 * s, 28 * s, 24 * s);
+      const px = x + Math.sin(f.t / 500) * 7 * s,
+        hop = Math.abs(Math.sin(f.t / 250)) * 2 * s;
+      f.under.fillStyle(f.h, 1).fillCircle(px, y - 4 * s - hop, 3 * s).fillTriangle(px - 4 * s, y + 8 * s - hop, px + 4 * s, y + 8 * s - hop, px, y - 2 * s - hop);
+      f.under.lineStyle(1 * f.s, f.h, 1).lineBetween(px - 3 * s, y - hop, px - 7 * s, y + 3 * s - hop);
+    },
+  },
+  coilemur: {
+    name: "Embroidered ball",
+    c: HUA_RED,
+    h: HUA_GOLD,
+    burst: "confetti",
+    draw: (f) => {
+      // The lion's embroidered ball bounces beside, ribbons flying.
+      const s = f.s * f.boost,
+        x = f.x + 24 * f.s,
+        bounce = Math.abs(Math.sin(f.t / 300)),
+        y = f.ground - 8 * f.s - bounce * 24 * f.s;
+      f.under.fillStyle(f.c, 1).fillCircle(x, y, 6 * s);
+      f.under.lineStyle(1 * f.s, f.h, 1).strokeCircle(x, y, 4 * s);
+      f.under.lineStyle(1.4 * f.s, 0xff8ab8, 1).lineBetween(x, y + 6 * s, x - 4 * s, y + 14 * s).lineBetween(x, y + 6 * s, x + 4 * s, y + 14 * s);
+    },
+  },
+  pyranda: {
+    name: "Tanghulu ring",
+    c: 0xd8202e,
+    h: 0xe8d0a0,
+    burst: "spark",
+    draw: (f) => {
+      // Candied-hawthorn skewers circle round, their glaze glinting.
+      const n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3000, 26, 8, -8);
+        const g = on(f, p.front);
+        g.lineStyle(1 * f.s, f.h, 1).lineBetween(p.x, p.y + 8 * f.s, p.x, p.y - 8 * f.s);
+        g.fillStyle(f.c, 1).fillCircle(p.x, p.y + 3 * f.s, 2.4 * f.s).fillCircle(p.x, p.y - 2 * f.s, 2.4 * f.s).fillCircle(p.x, p.y - 7 * f.s, 2.2 * f.s);
+      }
+    },
+  },
+  glacelle: {
+    name: "Ice lanterns",
+    c: 0x9ae0ff,
+    h: 0xffb0d0,
+    burst: "flake",
+    draw: (f) => {
+      // Blocks of carved ice stand round, glowing in turn in soft colours.
+      const cols = [f.c, f.h, 0xb0ffd0, 0xfff0a0],
+        n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 5000, 28, 9, 0);
+        on(f, p.front).fillStyle(cols[i % 4], 0.5 + 0.4 * wave(f.t / 900 + i * 0.25)).fillRect(p.x - 5 * f.s, p.y - 12 * f.s, 10 * f.s, 12 * f.s);
+      }
+    },
+  },
+  halcyra: {
+    name: "Swallow kite",
+    c: 0xffffff,
+    h: HUA_RED,
+    burst: "ray",
+    draw: (f) => {
+      // A swallow kite flies high behind on its line, its tail streaming.
+      const s = f.s * f.boost,
+        x = f.x + 18 * f.s + Math.sin(f.t / 700) * 5 * f.s,
+        y = f.headY - 26 * f.s + Math.cos(f.t / 900) * 3 * f.s;
+      f.under.lineStyle(0.8 * f.s, 0xc8b890, 0.9).lineBetween(f.x + 4 * f.s, f.body, x, y + 6 * s);
+      f.under.fillStyle(f.c, 1).fillTriangle(x, y - 4 * s, x - 16 * s, y + 2 * s, x, y + 4 * s).fillTriangle(x, y - 4 * s, x + 16 * s, y + 2 * s, x, y + 4 * s);
+      f.under.fillStyle(f.h, 1).fillTriangle(x - 3 * s, y + 4 * s, x, y + 14 * s, x - 6 * s, y + 14 * s).fillTriangle(x + 3 * s, y + 4 * s, x, y + 14 * s, x + 6 * s, y + 14 * s);
+      f.under.fillStyle(0x2a5aa8, 1).fillCircle(x - 9 * s, y + 1 * s, 1.6 * s).fillCircle(x + 9 * s, y + 1 * s, 1.6 * s);
+    },
+  },
+  sunbara: {
+    name: "Red envelopes",
+    c: 0xe8202e,
+    h: HUA_GOLD,
+    burst: "coin",
+    draw: (f) => {
+      // Red envelopes with gold seals drift down round the lucky visitor.
+      const n = f.full ? 5 : 3;
+      for (let i = 0; i < n; i++) {
+        const k = (f.t / 2400 + i / n) % 1;
+        const x = f.x + (i - (n - 1) / 2) * 14 * f.s + Math.sin(f.t / 500 + i) * 4 * f.s,
+          y = f.headY - 24 * f.s + k * 50 * f.s;
+        const a = Math.sin(k * Math.PI);
+        f.under.fillStyle(f.c, a).fillRect(x - 3.6 * f.s, y - 5 * f.s, 7.2 * f.s, 10 * f.s);
+        f.under.fillStyle(f.h, a).fillCircle(x, y - 0.6 * f.s, 1.6 * f.s);
+      }
+    },
+  },
+  astrabun: {
+    name: "Mooncake ring",
+    c: 0xd89a4a,
+    h: 0xfff0c0,
+    burst: "star",
+    draw: (f) => {
+      // Mooncakes circle Lord Rabbit, their pressed pattern glinting.
+      const n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3400, 26, 9, -8);
+        const g = on(f, p.front);
+        g.fillStyle(f.c, 1).fillCircle(p.x, p.y, 5 * f.s);
+        g.lineStyle(0.8 * f.s, f.h, 0.9).strokeCircle(p.x, p.y, 3 * f.s);
+      }
+    },
+  },
+  wombolder: {
+    name: "Cuju juggle",
+    c: 0xc8823a,
+    h: 0xfff3a8,
+    burst: "pebble",
+    draw: (f) => {
+      // The leather ball is kicked up overhead and falls back, again and again.
+      const s = f.s * f.boost,
+        k = (f.t / 900) % 1,
+        y = f.headY - 6 * f.s - Math.sin(k * Math.PI) * 26 * f.s;
+      f.under.fillStyle(f.c, 1).fillCircle(f.x + 6 * f.s, y, 6 * s);
+      f.under.lineStyle(0.9 * f.s, f.h, 1).lineBetween(f.x + 6 * f.s - 6 * s, y, f.x + 6 * f.s + 6 * s, y).lineBetween(f.x + 6 * f.s, y - 6 * s, f.x + 6 * f.s, y + 6 * s);
+    },
+  },
+  shadopus: {
+    name: "Sword light",
+    c: 0xdff6ff,
+    h: 0x5fb88a,
+    burst: "ray",
+    draw: (f) => {
+      // Crescents of sword light sweep round, a jade glint at each tip.
+      const n = f.full ? 3 : 2;
+      for (let i = 0; i < n; i++) {
+        const a0 = f.t / 300 + (i / n) * TAU;
+        f.under.lineStyle(2.4 * f.s, f.c, 0.8).strokePoints(curve(8, (u) => {
+          const a = a0 + u * 1.4;
+          return { x: f.x + Math.cos(a) * 28 * f.s * f.boost, y: f.body - 8 * f.s + Math.sin(a) * 10 * f.s * f.boost };
+        }));
+        dot(f.under, f.x + Math.cos(a0 + 1.4) * 28 * f.s * f.boost, f.body - 8 * f.s + Math.sin(a0 + 1.4) * 10 * f.s * f.boost, 1.6 * f.s, f.h);
+      }
+    },
+  },
+  pangrove: {
+    name: "Tea leaves",
+    c: 0x7ac84a,
+    h: 0xffffff,
+    burst: "leaf",
+    draw: (f) => {
+      // Fresh tea leaves spiral up round a cup that steams.
+      const n = f.full ? 6 : 4;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 2600, 24, 8, -6 - i * 3);
+        on(f, p.front).fillStyle(f.c, 1).fillEllipse(p.x, p.y, 6 * f.s, 3 * f.s);
+      }
+      const x = f.x + 26 * f.s,
+        y = f.ground - 6 * f.s;
+      f.under.fillStyle(0xf7f4ee, 1).fillRect(x - 5 * f.s, y - 6 * f.s, 10 * f.s, 7 * f.s);
+      const k = (f.t / 1500) % 1;
+      f.under.fillStyle(f.h, 0.4 * Math.sin(k * Math.PI)).fillCircle(x, y - 10 * f.s - k * 16 * f.s, (1.6 + k * 2) * f.s);
+    },
+  },
+  mossloth: {
+    name: "Bonsai pine",
+    c: 0x4aa86a,
+    h: 0x6e4520,
+    burst: "leaf",
+    draw: (f) => {
+      // A bonsai pine grows in its pot beside, its pads of needles filling in.
+      const s = f.s * f.boost,
+        x = f.x + 24 * f.s,
+        y = f.ground - 6 * f.s,
+        grow = Math.min(1, ((f.t / 1800) % 1) * 2);
+      f.under.fillStyle(0x3a6a8a, 1).fillRect(x - 9 * s, y - 4 * s, 18 * s, 6 * s);
+      f.under.lineStyle(2 * f.s, f.h, 1).strokePoints([{ x, y: y - 4 * s }, { x: x - 3 * s, y: y - 12 * s }, { x: x + 2 * s, y: y - 18 * s }]);
+      f.under.fillStyle(f.c, 1).fillEllipse(x - 7 * s, y - 13 * s, 12 * s * grow, 5 * s).fillEllipse(x + 6 * s, y - 18 * s, 10 * s * grow, 4.4 * s).fillEllipse(x, y - 23 * s, 8 * s * grow, 4 * s);
+    },
+  },
+};
+
 const TABLES: [string, Record<CharacterId, Signature>][] = [
   ["nova-vanguard", vanguard],
   ["sky-pirates", pirates],
@@ -2090,6 +2721,8 @@ const TABLES: [string, Record<CharacterId, Signature>][] = [
   ["stars-stripes", stars],
   ["sun-dynasty", sun],
   ["wa-no-kokoro", wa],
+  ["arirang", han],
+  ["hua-yun", hua],
 ];
 /** Every signature by skin id. */
 export const EPIC_SIGNATURES: Record<string, Signature> = Object.fromEntries(
@@ -2245,6 +2878,129 @@ const HERITAGE: Record<string, Heritage> = {
           dot(f.under, x2 + Math.cos(ang) * r2, y2 + Math.sin(ang) * r2 + b2 * b2 * 6 * s, 1.4 * s, i % 2 ? 0xffffff : WA_SAKURA, (1 - b2) * a);
         }
       }
+    },
+  },
+  // Arirang: a trail in the five colours, a bojagi (patchwork wrapping
+  // cloth) unfolding on the ground on landing, and white sangmo ribbons
+  // whirling behind on victory with confetti in the five colours.
+  arirang: {
+    mark: { n: 4, inner: 1, colors: [0x2f5fb8, 0xd8323a, 0xffd23a] },
+    landMs: 1300,
+    winMs: 1900,
+    suit: (f) => {
+      const { ctx, s } = f;
+      f.g.fillStyle(0xc8ffe0, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+        const back = ctx.angle + Math.PI;
+        ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -24 - Math.random() * 20, life: 0.8, size: 1.8 * ctx.sc, color: OBANG[Math.floor(Math.random() * 3)], shape: "confetti", spin: (Math.random() - 0.5) * 10, behind: true, drag: 2, fadeIn: 0.1 });
+      }
+    },
+    landBurst: (ctx, ground) => {
+      const n = ctx.ambient ? 10 : 5;
+      for (let i = 0; i < n; i++) {
+        const ang = Math.PI + ((i + 0.5) / n) * Math.PI;
+        ctx.emit({ x: ctx.x, y: ground - 4 * ctx.sc, vx: Math.cos(ang) * 110, vy: Math.sin(ang) * 90, life: 1, size: 2 * ctx.sc, color: OBANG[i % 4], shape: "confetti", spin: 8, behind: true, drag: 2.5, fadeIn: 0.05 });
+      }
+    },
+    land: (f, k) => {
+      // The bojagi: a square of patches in the five colours unfolds flat on
+      // the ground under the feet, its corners turning out, then fades.
+      const s = f.ctx.sc * 1.35;
+      const flat = f.ctx.flat ?? WORLD_ART.groundY;
+      const a = k < 0.7 ? Math.min(1, k / 0.12) : (1 - k) / 0.3;
+      const r = 30 * s * (0.3 + 0.7 * easeOutBack(Math.min(1, k / 0.35)));
+      const rot = Math.PI / 4 + k * 0.4;
+      const P = (u: number, v: number) => {
+        const x = (u - 0.5) * 2 * r,
+          y = (v - 0.5) * 2 * r;
+        return { x: f.x + x * Math.cos(rot) - y * Math.sin(rot), y: f.ground + (x * Math.sin(rot) + y * Math.cos(rot)) * flat };
+      };
+      const n = 3;
+      for (let i = 0; i < n; i++)
+        for (let j = 0; j < n; j++) {
+          const c = OBANG[(i * 2 + j) % 4];
+          f.under.fillStyle(c, 0.9 * a).fillPoints([P(i / n, j / n), P((i + 1) / n, j / n), P((i + 1) / n, (j + 1) / n), P(i / n, (j + 1) / n)], true);
+        }
+      f.under.lineStyle(1.2 * s, 0xf2c14e, a).strokePoints([P(0, 0), P(1, 0), P(1, 1), P(0, 1)], true);
+    },
+    win: (f, k) => {
+      // Three white sangmo ribbons whirl up behind in widening loops.
+      const s = f.ctx.sc * 1.35;
+      const a = k < 0.8 ? Math.min(1, k / 0.1) : (1 - k) / 0.2;
+      const n = 3;
+      for (let i = 0; i < n; i++) {
+        const cx = f.x + (i - 1) * 26 * s,
+          cy = f.headY - (10 + (i % 2) * 12) * s - k * 10 * s,
+          a0 = k * 14 + i * 2;
+        f.under.lineStyle(2.4 * s, 0xffffff, 0.95 * a).strokePoints(curve(12, (u) => {
+          const ang = a0 - u * 4.6;
+          const rr = (6 + 14 * Math.min(1, k / 0.4)) * s * (0.3 + 0.7 * u);
+          return { x: cx + Math.cos(ang) * rr, y: cy + Math.sin(ang) * rr * 0.4 };
+        }));
+        dot(f.under, cx, cy, 2 * s, OBANG[i], a);
+      }
+      if (f.ctx.chance(f.ctx.ambient ? 12 : 5, f.ctx.dt) && k < 0.7)
+        f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 60 * s, y: f.headY - 30 * s, vx: (Math.random() - 0.5) * 20, vy: 20, life: 1.3, size: 2 * f.ctx.sc, color: OBANG[Math.floor(Math.random() * 3)], shape: "confetti", spin: 6, behind: true, drag: 1, fadeIn: 0.1 });
+    },
+  },
+  // Hua Yun: a trail of red and gold sparks, a red paper-cut window flower
+  // opening on the ground on landing, and a golden silk dragon weaving up
+  // behind on victory as red and gold sparks fall.
+  "hua-yun": {
+    mark: { n: 8, inner: 0.7, colors: [HUA_RED, HUA_GOLD] },
+    landMs: 1300,
+    winMs: 1900,
+    suit: (f) => {
+      const { ctx, s } = f;
+      f.g.fillStyle(0xffe08a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+        const back = ctx.angle + Math.PI;
+        ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 3 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 0.7, size: 1.8 * ctx.sc, color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD, shape: "spark", glow: true, behind: true, drag: 2, grow: 0.3 });
+      }
+    },
+    landBurst: (ctx, ground) => {
+      const n = ctx.ambient ? 10 : 5;
+      for (let i = 0; i < n; i++) {
+        const ang = Math.PI + ((i + 0.5) / n) * Math.PI;
+        ctx.emit({ x: ctx.x, y: ground - 4 * ctx.sc, vx: Math.cos(ang) * 110, vy: Math.sin(ang) * 90, life: 0.9, size: 2 * ctx.sc, color: i % 2 ? HUA_RED : HUA_GOLD, shape: "confetti", spin: 8, behind: true, drag: 2.5, fadeIn: 0.05 });
+      }
+    },
+    land: (f, k) => {
+      // The paper-cut: a red disc with petals cut round it and a ring of
+      // holes, opening flat under the feet, then fading.
+      const s = f.ctx.sc * 1.35;
+      const flat = f.ctx.flat ?? WORLD_ART.groundY;
+      const a = k < 0.7 ? Math.min(1, k / 0.12) : (1 - k) / 0.3;
+      const r = 32 * s * (0.3 + 0.7 * easeOutBack(Math.min(1, k / 0.35)));
+      const rot = k * 0.6;
+      f.under.fillStyle(HUA_RED, 0.9 * a);
+      for (let i = 0; i < 8; i++) {
+        const ang = rot + (i / 8) * TAU;
+        f.under.fillEllipse(f.x + Math.cos(ang) * r * 0.7, f.ground + Math.sin(ang) * r * 0.7 * flat, r * 0.55, r * 0.55 * flat);
+      }
+      f.under.fillStyle(HUA_RED, a).fillEllipse(f.x, f.ground, r * 1.2, r * 1.2 * flat);
+      f.under.fillStyle(0xfff0c8, 0.85 * a);
+      for (let i = 0; i < 8; i++) {
+        const ang = rot + ((i + 0.5) / 8) * TAU;
+        f.under.fillEllipse(f.x + Math.cos(ang) * r * 0.42, f.ground + Math.sin(ang) * r * 0.42 * flat, r * 0.16, r * 0.16 * flat);
+      }
+      f.under.lineStyle(1.4 * s, HUA_GOLD, a).strokeEllipse(f.x, f.ground, r * 2.1, r * 2.1 * flat);
+    },
+    win: (f, k) => {
+      // The silk dragon: a chain of gold scales with a red head weaves up
+      // behind the champion in an S, then curls round over its head.
+      const s = f.ctx.sc * 1.35;
+      const a = k < 0.8 ? Math.min(1, k / 0.1) : (1 - k) / 0.2;
+      const n = f.ctx.ambient ? 12 : 8;
+      const head = Math.min(1, k / 0.6);
+      for (let i = n - 1; i >= 0; i--) {
+        const u = Math.max(0, head - i * 0.06);
+        const x = f.x + Math.sin(u * 7 + k * 4) * 26 * s,
+          y = f.body - u * (f.body - (f.headY - 30 * s));
+        dot(f.under, x, y, (i === 0 ? 5.4 : 4.2 - (i / n) * 1.6) * s, i === 0 ? HUA_RED : HUA_GOLD, a);
+      }
+      if (f.ctx.chance(f.ctx.ambient ? 12 : 5, f.ctx.dt) && k < 0.7)
+        f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 60 * s, y: f.headY - 30 * s, vx: (Math.random() - 0.5) * 20, vy: 20, life: 1.2, size: 1.8 * f.ctx.sc, color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD, shape: "spark", glow: true, behind: true, drag: 1, fadeIn: 0.1 });
     },
   },
 };

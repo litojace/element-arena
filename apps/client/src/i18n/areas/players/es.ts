@@ -283,6 +283,7 @@ const lines: Lines<typeof players> = {
   "players.ranks.scope.everyone": "Todos",
   "players.ranks.scope.friends": "Amigos",
   "players.ranks.scope.season": "Temporada",
+  "players.ranks.scope.cup": "Copa",
   "players.ranks.rules": "Cómo funcionan los rangos",
   "players.ranks.rules.start":
     "Todos empiezan con {rating} puntos. Tus primeras {n} partidas contra otras personas son de clasificación: tus puntos se mueven más rápido y apareces como Sin rango.",
@@ -310,6 +311,30 @@ const lines: Lines<typeof players> = {
   "players.ranks.season.pays":
     "Lo que paga cada rango al final de la temporada",
   "players.ranks.season.none": "Aún no tienes insignias de temporada.",
+  "players.cup.title": "Copa de Finde",
+  "players.cup.live": "En vivo · quedan {time}",
+  "players.cup.final": "Tabla final · premios pagados",
+  "players.cup.next": "Próxima Golden Hour en {time}",
+  "players.cup.when":
+    "Vie–Dom, 6–9 PM Pacífico (Golden Hour): cada partida contra jugadores suma.",
+  "players.cup.you.none":
+    "Aún sin puntos: juega contra gente en la Golden Hour y entras a la tabla.",
+  "players.cup.you.placing": "{points} pts · juega {n} más para tener puesto",
+  "players.cup.you.placed":
+    "Vas #{place} · {points} pts · ganas {coins} monedas",
+  "players.cup.pays": "Lo que paga cada puesto",
+  "players.cup.place": "#{place}",
+  "players.cup.rest": "Resto",
+  "players.cup.table": "Tabla de la Copa de Finde",
+  "players.cup.empty": "Nadie en la tabla todavía. ¡Sé el primero!",
+  "players.cup.record": "{wins}V {losses}D",
+  "players.cup.points": "{n} pts",
+  "players.cup.rules":
+    "Ganar +{win}, perder +{loss}. Contra el mismo jugador cuentan {pair} partidas por finde; los bots nunca. Para premio necesitas {min} partidas, y el #1 se lleva el título {title}.",
+  "players.cup.last": "Campeón del finde pasado: {name}",
+  "players.cup.lastMine":
+    "Finde pasado: ganó {name} · quedaste #{place}, +{coins} monedas",
+  "players.cup.failed": "No cargó la Copa. Inténtalo de nuevo.",
   "players.ranks.yours": "Tu rango",
   "players.ranks.unrated":
     "Juega una partida contra otra persona para tener puntos.",

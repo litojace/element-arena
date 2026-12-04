@@ -111,6 +111,60 @@ export const WA_TINTS: Record<CharacterId, Tint> = {
   mossloth: T(90, 0.7), // Matcha Sensei: matcha
 };
 
+/**
+ * Arirang (Legendary): Korean heritage, each figure in a colour of its own
+ * story (a rice-paddy green, Jeju's deep sea, a lantern red, hanji gold,
+ * dokkaebi fire, onggi clay...), every one at least 26 ΔE from the
+ * champion's other bodies.
+ */
+export const ARIRANG_TINTS: Record<CharacterId, Tint> = {
+  voltkit: T(120, 0.45, -0.08), // Sangmo: rice-paddy green
+  cindrake: T(280, 0.35, 0.1), // Hwarang: flower lilac
+  tidefin: T(215, 0.35, -0.2), // Haenyeo: Jeju deep sea
+  auralynx: T(0, 0.35, -0.2), // Taekwondo: dobok-belt red
+  lumoth: T(0, 0.55, -0.2), // Cheongsa Chorong: lantern red
+  mystowl: T(60, 0.45, -0.2), // Seonbi: hanji gold
+  terradon: T(220, 0.45, 0.1), // Dol Hareubang: Jeju basalt blue
+  duskveil: T(190, 0.65, -0.2), // Dokkaebi: dokkaebi fire
+  coilemur: T(240, 0.65, -0.08), // Talchum: mask-dance indigo
+  pyranda: T(150, 0.35, -0.2), // Gunbam: winter pine
+  glacelle: T(30, 0.65, -0.2), // Seollal: new-year gold
+  halcyra: T(270, 0.55, -0.2), // Pansori: twilight violet
+  sunbara: T(100, 0.35, -0.2), // Kimjang: napa cabbage
+  astrabun: T(120, 0.45, -0.2), // Buchaechum: jade
+  wombolder: T(195, 0.65, 0.1), // Ssireum: blue satba
+  shadopus: T(75, 0.35, -0.2), // Amhaengeosa: disguise drab
+  pangrove: T(210, 0.65, -0.08), // Hanok: roof-tile blue
+  mossloth: T(120, 0.35, -0.08), // Onggi: moss on the jar terrace
+};
+
+/**
+ * Hua Yun (Legendary): Chinese heritage, each figure in a colour of its own
+ * story (dragon gold, lantern orange, opera crimson, bronze patina, lion
+ * gold, hawthorn red...), every one at least 26 ΔE from the champion's
+ * other bodies.
+ */
+export const HUA_YUN_TINTS: Record<CharacterId, Tint> = {
+  voltkit: T(0, 0.35, 0.1), // Bianpao: firecracker-paper rose
+  cindrake: T(65, 0.75, -0.08), // Wu Long: dragon gold
+  tidefin: T(180, 0.35, -0.2), // Longzhou: river teal
+  auralynx: T(50, 0.65, -0.2), // Taiji: dawn gold
+  lumoth: T(25, 0.75, -0.2), // Yuanxiao: lantern orange
+  mystowl: T(345, 0.55, -0.2), // Jingju: opera crimson
+  terradon: T(165, 0.45, -0.2), // Bingmayong: bronze patina
+  duskveil: T(45, 0.75, -0.2), // Piying: lamp-lit leather
+  coilemur: T(65, 0.75, -0.08), // Xingshi: lion gold
+  pyranda: T(335, 0.35, -0.2), // Tanghulu: candied hawthorn
+  glacelle: T(240, 0.75, -0.2), // Bingdeng: ice-lantern blue
+  halcyra: T(150, 0.35, -0.2), // Fengzheng: spring-kite green
+  sunbara: T(0, 0.35, -0.2), // Hongbao: lacquer red
+  astrabun: T(15, 0.75, -0.2), // Tuer Ye: painted clay coral
+  wombolder: T(300, 0.45, -0.02), // Cuju: court-silk magenta
+  shadopus: T(220, 0.75, 0.04), // Xiake: ink blue
+  pangrove: T(25, 0.75, -0.08), // Caicha: oolong amber
+  mossloth: T(75, 0.55, 0.1), // Penjing: young moss
+};
+
 export const HERO_TINTS: Record<CharacterId, Tint> = {
   voltkit: T(275, 0.6, 0.04), // Volt Streak: electric violet
   cindrake: T(12, 0.25, -0.14), // Blaze Breaker: charcoal ember
