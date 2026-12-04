@@ -15,9 +15,12 @@ import { expect, type Page } from "@playwright/test";
  * Lobby fighter's canvas, is skipped). Ink in
  * the 7 px strip above a box that shows once lifted and goes once its
  * words clear is what the cut took. Five screenshots a screen, however
- * many boxes (CI's renderer is slow). Returns "box: words" for each cut.
+ * many boxes (CI's renderer is slow). Returns "box: words" for each cut,
+ * and the pictures it judged.
  */
-export async function marksCut(page: Page): Promise<string[]> {
+export async function marksCut(
+  page: Page,
+): Promise<{ found: string[]; seen: string[] }> {
   const strips = await page.evaluate(() => {
     const MARKED = /[ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠ-ỹ]/;
     const walker = document.createTreeWalker(
@@ -74,7 +77,7 @@ export async function marksCut(page: Page): Promise<string[]> {
     }
     return out;
   });
-  if (!strips.length) return [];
+  if (!strips.length) return { found: [], seen: [] };
   const lifted = "[data-marks-lift]";
   const clear = `:root[data-marks-clear] ${lifted}`;
   const style = await page.addStyleTag({
@@ -118,6 +121,7 @@ export async function marksCut(page: Page): Promise<string[]> {
         const g = c.getContext("2d")!;
         g.drawImage(img, 0, 0);
         return {
+          canvas: c,
           data: g.getImageData(0, 0, c.width, c.height).data,
           w: c.width,
           scale: img.width / innerWidth,
@@ -136,6 +140,7 @@ export async function marksCut(page: Page): Promise<string[]> {
         ) > 64;
       const k = cut.scale;
       const found: string[] = [];
+      const seen: string[] = [];
       for (const s of strips) {
         let moving = false;
         let ink = 0;
@@ -161,10 +166,34 @@ export async function marksCut(page: Page): Promise<string[]> {
             )
               ink++;
           }
-        if (!moving && ink >= 2 * k * k)
-          found.push(`${s.words} (${ink} px of ink over ${s.w}x7)`);
+        if (moving || ink < 2 * k * k) continue;
+        found.push(`${s.words} (${ink} px of ink over ${s.w}x7)`);
+        seen.push(
+          [cut, inked, cleared]
+            .map(({ canvas }) => {
+              // The box and the strip over it, to look at in a log.
+              const out = document.createElement("canvas");
+              out.width = Math.min(x1 - x0 + 8, 400);
+              out.height = y1 - y0 + 40;
+              out
+                .getContext("2d")!
+                .drawImage(
+                  canvas,
+                  x0 - 4,
+                  y0 - 4,
+                  out.width,
+                  out.height,
+                  0,
+                  0,
+                  out.width,
+                  out.height,
+                );
+              return out.toDataURL();
+            })
+            .join(" "),
+        );
       }
-      return found;
+      return { found, seen };
     },
     { shots: [cut, inked, inkedAgain, cleared, cutAgain], strips },
   );
@@ -177,7 +206,10 @@ export async function marksCut(page: Page): Promise<string[]> {
 export async function expectMarksWhole(page: Page, name: string) {
   const lang = await page.evaluate(() => document.documentElement.lang);
   if (lang !== "vi") return;
-  expect
-    .soft(await marksCut(page), `${name}: Vietnamese marks cut`)
-    .toEqual([]);
+  const { found, seen } = await marksCut(page);
+  // On CI, where the screens can't be opened, each finding's pictures (as
+  // it is, lifted, lifted with its words clear) go to the log as PNG data.
+  if (process.env.CI)
+    found.forEach((f, i) => console.log(`MARKS ${name} ${f} ${seen[i]}`));
+  expect.soft(found, `${name}: Vietnamese marks cut`).toEqual([]);
 }
