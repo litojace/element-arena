@@ -1,5 +1,6 @@
 import { CHARACTERS, type Rite } from "../../../packages/shared/src/index";
 import { abilityIcon } from "./ability-icons";
+import { translated } from "./i18n";
 
 /**
  * Rite icons: the icon of the skill a rite changes, with a corner badge for
@@ -95,6 +96,10 @@ export const RITE_EFFECTS: Record<
       '<circle cx="8" cy="8" r="5.6" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8" cy="8" r="2" fill="currentColor"/><path d="M8 0.8v3M8 12.2v3M0.8 8h3m8.4 0h3" stroke="currentColor" stroke-width="1.6"/>',
   },
 };
+
+/** A kind of change's word ("Damage", "Cooldown"…) in the player's language. */
+export const riteEffectLabel = (effect: RiteEffect) =>
+  translated(`raid.effect.${effect}`, RITE_EFFECTS[effect].label);
 
 /** What a rite mainly does, from the numbers and settings it changes. */
 export function riteEffect(rite: Rite): RiteEffect {

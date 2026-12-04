@@ -2,6 +2,7 @@ import { healthTrail } from "./raid-health-trail";
 import type { Snapshot } from "@arena/shared";
 import { mirrorTwinFor } from "./ascendant-storm-twins-art";
 import { setHudText } from "./hud-dom";
+import { t } from "./i18n";
 let targetId: string | undefined;
 /**
  * Is there a pair of twins to aim at? Their raid, and the Spire's floor 70
@@ -36,7 +37,7 @@ export function renderStormTargets(state: Snapshot, frame: HTMLElement) {
     panel = document.createElement("div");
     panel.id = "raid-storm-targets";
     panel.setAttribute("role", "group");
-    panel.setAttribute("aria-label", "Choose which twin to aim at");
+    panel.setAttribute("aria-label", t("raid.twins.choose"));
     frame.append(panel);
   }
   panel.hidden = !twinsUp(state);
@@ -64,10 +65,17 @@ export function renderStormTargets(state: Snapshot, frame: HTMLElement) {
       id = state.raid!.twins?.[index]?.id;
     b.disabled = !state.players.some((p) => p.id === id && p.hp > 0);
     b.setAttribute("aria-pressed", String(targetId === id));
-    b.title = `Aim at ${index ? "Crackle" : "Fizz"}. Tap again for automatic targeting.`;
+    b.title = t("raid.twins.aim", { twin: index ? "Crackle" : "Fizz" });
     // Mirror Charge: each button carries its twin's charge (written only when it changes).
     const charge = mirror?.twins.find((t) => t.id === id);
-    const label = `Target ${index ? "Crackle" : "Fizz"}${charge && charge.hits < charge.need ? (charge.sign > 0 ? " +" : " \u2212") : ""}`;
+    const twin = index ? "Crackle" : "Fizz";
+    const label =
+      charge && charge.hits < charge.need
+        ? t("raid.twins.targetSign", {
+            twin,
+            sign: charge.sign > 0 ? "+" : "−",
+          })
+        : t("raid.twins.target", { twin });
     setHudText(b, label);
   }
 }
@@ -84,26 +92,31 @@ export interface TwinBarView {
 /** One twin's bar (Storm Twins). Moves its damage trail along. */
 export function twinBars(state: Snapshot): TwinBarView[] {
   const r = state.raid!;
-  return (r.twins ?? []).map((t) => {
-    const p = state.players.find((p) => p.id === t.id),
+  return (r.twins ?? []).map((twin) => {
+    const p = state.players.find((p) => p.id === twin.id),
       hp = Math.max(0, p?.hp ?? 0),
-      percent = Math.max(0, Math.min(100, (hp / t.maxHp) * 100)),
+      percent = Math.max(0, Math.min(100, (hp / twin.maxHp) * 100)),
       down = hp <= 0;
     return {
-      id: t.id,
-      name: t.name,
+      id: twin.id,
+      name: twin.name,
       status: down
         ? state.phase === "finished"
           ? r.result === "victory"
-            ? "DEFEATED"
-            : "DOWN"
-          : `REVIVES IN ${Math.max(0, Math.ceil((t.reviveAt ?? state.time) - state.time))}s`
-        : t.exposedUntil > state.time
-          ? "CORE EXPOSED"
+            ? t("raid.twins.defeated")
+            : t("raid.twins.down")
+          : t("raid.twins.revives", {
+              n: Math.max(
+                0,
+                Math.ceil((twin.reviveAt ?? state.time) - state.time),
+              ),
+            })
+        : twin.exposedUntil > state.time
+          ? t("raid.twins.exposed")
           : "",
       percent,
-      trail: healthTrail(`twin:${t.id}`, percent),
-      stagger: t.exposedUntil > state.time ? 100 : t.stagger,
+      trail: healthTrail(`twin:${twin.id}`, percent),
+      stagger: twin.exposedUntil > state.time ? 100 : twin.stagger,
     };
   });
 }
@@ -113,8 +126,8 @@ export function twinBars(state: Snapshot): TwinBarView[] {
 export function stormTwinHealth(state: Snapshot) {
   return `<div class="raid-twin-health">${twinBars(state)
     .map(
-      (t, i) =>
-        `<div class="raid-twin-bar" style="--twin-color:${i ? "#8edfff" : "#ffe18b"}"><div><b>${t.name}</b><span>${t.status}</span></div><div class="raid-twin-track" role="progressbar" aria-label="${t.name} health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(t.percent)}"><i class="raid-boss-trail" style="width:${t.trail}%"></i><i class="raid-boss-fill" style="width:${t.percent}%"></i><span class="raid-boss-pct" aria-hidden="true">${Math.ceil(t.percent)}%</span></div><div class="raid-twin-stagger" title="${t.name} stagger"><i style="--fill:${t.stagger}"></i></div></div>`,
+      (bar, i) =>
+        `<div class="raid-twin-bar" style="--twin-color:${i ? "#8edfff" : "#ffe18b"}"><div><b>${bar.name}</b><span>${bar.status}</span></div><div class="raid-twin-track" role="progressbar" aria-label="${t("raid.twins.health", { twin: bar.name })}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(bar.percent)}"><i class="raid-boss-trail" style="width:${bar.trail}%"></i><i class="raid-boss-fill" style="width:${bar.percent}%"></i><span class="raid-boss-pct" aria-hidden="true">${Math.ceil(bar.percent)}%</span></div><div class="raid-twin-stagger" title="${t("raid.twins.stagger", { twin: bar.name })}"><i style="--fill:${bar.stagger}"></i></div></div>`,
     )
     .join("")}</div>`;
 }

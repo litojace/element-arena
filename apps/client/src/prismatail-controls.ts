@@ -1,5 +1,6 @@
 import type { Snapshot, Fighter } from "@arena/shared";
 import { setHudStyle } from "./hud-dom";
+import { t } from "./i18n";
 
 /**
  * Phones (owner, 24 Nov 2026): the pair sits side by side in the touch
@@ -91,8 +92,8 @@ export function renderPrismatailControls(
   }
   if (!panel.childElementCount) {
     panel.innerHTML =
-      `<button type="button" data-prism-turn aria-label="Turn mirror" title="Attack the nearby mirror to rotate it 45°"><span class="prism-icon">${ICON.turn}</span> Turn mirror</button>` +
-      `<button type="button" data-prism-away aria-label="Look away" aria-pressed="false" title="Hold to aim away from Prismell during Glare"><span class="prism-icon">${ICON.away}</span> Look away</button>`;
+      `<button type="button" data-prism-turn aria-label="${t("raid.prism.turn")}" title="${t("raid.prism.turnTitle")}"><span class="prism-icon">${ICON.turn}</span> ${t("raid.prism.turn")}</button>` +
+      `<button type="button" data-prism-away aria-label="${t("raid.prism.away")}" aria-pressed="false" title="${t("raid.prism.awayTitle")}"><span class="prism-icon">${ICON.away}</span> ${t("raid.prism.away")}</button>`;
     panel.querySelector<HTMLButtonElement>("[data-prism-turn]")!.onclick =
       () => {
         turningBasicAt = undefined;

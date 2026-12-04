@@ -1,10 +1,8 @@
 import type { Snapshot, Fighter } from "@arena/shared";
-import {
-  DREAM_RUNES,
-  DREAM_RUNE_NAMES,
-  type DreamRune,
-} from "../../../packages/shared/src/raid";
+import { DREAM_RUNES, type DreamRune } from "../../../packages/shared/src/raid";
 import { setHudAttribute, setHudText } from "./hud-dom";
+import { t } from "./i18n";
+import { runeName } from "./raid-words";
 const paths: Record<DreamRune, string> = {
   circle: '<circle cx="12" cy="12" r="7"/>',
   star: '<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L2.2 9.4l6.1-.9Z"/>',
@@ -84,18 +82,20 @@ export function renderSomnaraControls(
   if (panel.dataset.key !== key) {
     panel.dataset.key = key;
     const names = view.runes
-      .map((rune, i) => (hidden.has(i) ? "hidden" : DREAM_RUNE_NAMES[rune]))
+      .map((rune, i) =>
+        hidden.has(i) ? t("raid.dream.hidden") : runeName(rune),
+      )
       .join(", ");
     const title = tide
-      ? "Awake pad: call it"
+      ? t("raid.dream.awake")
       : !view.full
-        ? "Lucid hint"
+        ? t("raid.dream.lucid")
         : !caller
-          ? "Revealed dream"
+          ? t("raid.dream.revealed")
           : r.dream?.partnerId
-            ? "Your half"
-            : "Your dream";
-    panel.innerHTML = `<div class="dream-strip"><span>${title}</span><div class="dream-private-runes" aria-label="${view.backwards ? "Read right to left: " : ""}${names}">${view.backwards ? '<b title="Read right to left" aria-hidden="true">←</b>' : ""}${view.runes.map((rune, i) => (hidden.has(i) ? `<i data-rune="hidden">${hiddenIcon}</i>` : `<i data-rune="${rune}">${runeIcon(rune)}</i>`)).join("")}</div><b data-dream-seconds aria-label="${seconds} seconds remaining">${seconds}s</b><small data-dream-progress>${tide ? "call" : `${d.step}/${d.length}`}</small></div>${caller ? `<div class="dream-rune-buttons" role="group" aria-label="Call a rune to your team">${DREAM_RUNES.map((rune, i) => `<button type="button" data-raid-rune="${rune}" data-rune="${rune}" aria-label="Call ${DREAM_RUNE_NAMES[rune]} (${i + 1})" title="Call ${DREAM_RUNE_NAMES[rune]} (${i + 1})" ${sleeping ? "disabled" : ""}>${runeIcon(rune)}<kbd>${i + 1}</kbd></button>`).join("")}</div>` : ""}`;
+            ? t("raid.dream.half")
+            : t("raid.dream.yours");
+    panel.innerHTML = `<div class="dream-strip"><span>${title}</span><div class="dream-private-runes" aria-label="${view.backwards ? t("raid.dream.backwardsList", { runes: names }) : names}">${view.backwards ? `<b title="${t("raid.dream.backwards")}" aria-hidden="true">←</b>` : ""}${view.runes.map((rune, i) => (hidden.has(i) ? `<i data-rune="hidden">${hiddenIcon}</i>` : `<i data-rune="${rune}">${runeIcon(rune)}</i>`)).join("")}</div><b data-dream-seconds aria-label="${t("raid.dream.seconds", { n: seconds })}">${seconds}s</b><small data-dream-progress>${tide ? t("raid.dream.call") : `${d.step}/${d.length}`}</small></div>${caller ? `<div class="dream-rune-buttons" role="group" aria-label="${t("raid.dream.callGroup")}">${DREAM_RUNES.map((rune, i) => `<button type="button" data-raid-rune="${rune}" data-rune="${rune}" aria-label="${t("raid.dream.callRune", { rune: runeName(rune), n: i + 1 })}" title="${t("raid.dream.callRune", { rune: runeName(rune), n: i + 1 })}" ${sleeping ? "disabled" : ""}>${runeIcon(rune)}<kbd>${i + 1}</kbd></button>`).join("")}</div>` : ""}`;
     for (const b of Array.from(
       panel.querySelectorAll<HTMLButtonElement>("[data-raid-rune]"),
     ))
@@ -104,7 +104,7 @@ export function renderSomnaraControls(
   // Keep pressed/focused buttons alive across timer and progress updates.
   const timer = panel.querySelector<HTMLElement>("[data-dream-seconds]")!;
   setHudText(timer, `${seconds}s`);
-  setHudAttribute(timer, "aria-label", `${seconds} seconds remaining`);
+  setHudAttribute(timer, "aria-label", t("raid.dream.seconds", { n: seconds }));
   setHudText(
     panel.querySelector<HTMLElement>("[data-dream-progress]")!,
     tide ? "call" : `${d.step}/${d.length}`,

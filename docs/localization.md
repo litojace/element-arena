@@ -21,7 +21,8 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
 | Missions, Journey, pets, player card, friends, ranks, match history             | translated |
 | Battle HUD words cast in the fight (floating combat words)                      | later      |
-| Raids, Spire, Plaza, chat                                                       | later      |
+| Raids: Raid Hall, briefing, fight callouts and HUD, rites, results, raid data   | translated |
+| Spire, Plaza, chat                                                              | later      |
 | Fighter and skill names and descriptions (packages/shared)                      | later      |
 | Server messages (errors, toasts the server words)                               | later      |
 | The age gate's statements, account deletion messages                            | English    |
@@ -204,6 +205,9 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Orb Shower               | Mưa Ngọc                    | Lluvia de Orbes                      | 球雨               | オーブシャワー                 | 오브 샤워            |
 | Plaza Today              | Plaza Hôm nay               | Plaza Hoy                            | 今日广场           | 今日のプラザ                   | 오늘의 광장          |
 | Blessing                 | phước lành                  | bendición                            | 祝福               | 加護                           | 축복                 |
+| Rite (raid)              | phù chú                     | rito                                 | 秘仪               | 秘儀                           | 의식                 |
+| Revive                   | hồi sinh                    | reanimar                             | 复活               | 復活                           | 부활                 |
+| Ascendant (boss form)    | Thăng Hoa                   | Ascendido                            | 升格               | 覚醒                           | 각성                 |
 
 ## Review
 

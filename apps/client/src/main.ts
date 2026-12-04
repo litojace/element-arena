@@ -146,10 +146,9 @@ import { plazaOutfitKey } from "./plaza/plaza-outfit";
 import {
   bossClears,
   pacificDate,
-  raidPingLabel,
   isRaider,
-  raidBossName,
 } from "../../../packages/shared/src/raid";
+import { raidBossTitle, raidPing } from "./raid-words";
 import { segmentClear } from "../../../packages/shared/src/raid-volley";
 import { arcadeWeek, ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
 import { stormTarget } from "./storm-twins-controls";
@@ -520,7 +519,12 @@ import { loadSpireSeen, spireLobbyCard } from "./spire-nudge";
 import type { IllustratedRaidFloor } from "./raid-arena-art";
 import type { LayerAt } from "./raid-layers";
 import type { CourtId } from "./arena-courts";
-import { RITE_EFFECTS, riteEffect, riteIcon } from "./rite-icons";
+import {
+  RITE_EFFECTS,
+  riteEffect,
+  riteEffectLabel,
+  riteIcon,
+} from "./rite-icons";
 import { ConnectionWatch, dropMessage } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
 import { watchSceneSwitch } from "./scene-switch-place";
@@ -901,7 +905,7 @@ socket.on("connect", () => {
 const battleChat = mountBattleChat({
   send: (quick) => request("chat-send", { channel: "room", quick }),
   ping: (kind) => void request("raid-ping", { kind }),
-  pingLabel: (kind) => raidPingLabel(kind, state?.raid?.boss ?? "grumblecrag"),
+  pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
 let authConnectionAttempt = 0;
 const connectionWatch = new ConnectionWatch();
@@ -1557,7 +1561,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .map((id) => RITE_BY_ID[id])
       .map(
         (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(RITE_EFFECTS[riteEffect(r)].label)}</em></span></span><b>${escape(r.name)}</b><small>${escape(r.text)}</small></button>`,
+          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(r.name)}</b><small>${escape(r.text)}</small></button>`,
       )
       .join("");
     return {
@@ -2398,15 +2402,15 @@ function renderWatchOverlay(overlay: HTMLElement) {
     const raiders = state!.players.filter((p) => isRaider(p) && !p.out);
     if (state!.phase === "briefing") {
       heading = t("match.watch.raidReady");
-      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossName(raid)) })}</p>`;
+      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossTitle(raid)) })}</p>`;
     } else if (state!.phase === "intermission") {
       heading = t("match.watch.raidRites");
       details = `<p class="rite-timer">${t("match.watch.nextPhase", { seconds: LIVE_SECONDS })}</p>`;
     } else if (state!.phase === "finished") {
       heading =
         raid.result === "victory"
-          ? t("match.watch.raidWon", { boss: escape(raidBossName(raid)) })
-          : t("match.watch.raidLost", { boss: escape(raidBossName(raid)) });
+          ? t("match.watch.raidWon", { boss: escape(raidBossTitle(raid)) })
+          : t("match.watch.raidLost", { boss: escape(raidBossTitle(raid)) });
       details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${t("match.watch.revives", { n: raid.revives })}</p>`;
       actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
     }
