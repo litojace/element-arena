@@ -280,6 +280,7 @@ const lines: Lines<typeof players> = {
   "players.ranks.scope.everyone": "Mọi người",
   "players.ranks.scope.friends": "Bạn bè",
   "players.ranks.scope.season": "Mùa",
+  "players.ranks.scope.cup": "Cúp",
   "players.ranks.rules": "Xếp hạng hoạt động sao",
   "players.ranks.rules.start":
     "Ai cũng bắt đầu với {rating} điểm. {n} trận đầu đấu với người chơi khác là trận định hạng: điểm lên xuống nhanh hơn và bạn hiện là Chưa xếp hạng.",
@@ -306,6 +307,30 @@ const lines: Lines<typeof players> = {
     "Đánh xong {n} trận định hạng với người chơi, rồi lên {tier} để nhận huy hiệu mùa và {coins} xu.",
   "players.ranks.season.pays": "Mỗi bậc nhận gì vào cuối mùa",
   "players.ranks.season.none": "Chưa có huy hiệu mùa nào.",
+  "players.cup.title": "Cúp Cuối Tuần",
+  "players.cup.live": "Đang đấu · còn {time}",
+  "players.cup.final": "Chốt bảng · đã trao thưởng",
+  "players.cup.next": "Golden Hour tới sau {time}",
+  "players.cup.when":
+    "T6–CN, 6–9 giờ tối giờ Pacific (Golden Hour): trận nào với người cũng có điểm.",
+  "players.cup.you.none":
+    "Chưa có điểm: đấu với người trong Golden Hour là lên bảng liền.",
+  "players.cup.you.placing": "{points} điểm · đánh thêm {n} trận để có hạng",
+  "players.cup.you.placed":
+    "Bạn đang #{place} · {points} điểm · nhận {coins} xu",
+  "players.cup.pays": "Mỗi hạng nhận gì",
+  "players.cup.place": "#{place}",
+  "players.cup.rest": "Còn lại",
+  "players.cup.table": "Bảng Cúp Cuối Tuần",
+  "players.cup.empty": "Bảng còn trống trơn. Lên đầu bảng đi!",
+  "players.cup.record": "{wins}T {losses}B",
+  "players.cup.points": "{n} điểm",
+  "players.cup.rules":
+    "Thắng +{win}, thua +{loss}. Mỗi cuối tuần chỉ tính {pair} trận với cùng một người; trận bot không tính. Cần {min} trận để nhận thưởng, #1 có danh hiệu {title}.",
+  "players.cup.last": "Vô địch tuần trước: {name}",
+  "players.cup.lastMine":
+    "Tuần trước: {name} vô địch · bạn #{place}, +{coins} xu",
+  "players.cup.failed": "Không tải được Cúp. Thử lại nha.",
   "players.ranks.yours": "Hạng của bạn",
   "players.ranks.unrated": "Đấu một trận với người chơi khác để có điểm hạng.",
   "players.ranks.rating": "điểm",

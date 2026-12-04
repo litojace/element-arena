@@ -747,6 +747,47 @@ export const ARIRANG_SKINS: ChampionSkin[] = (
     "A figure of Korean heritage in hanbok with props of its story, a glowing norigae or lantern, a bojagi landing and a sangmo-ribbon victory",
 }));
 
+/**
+ * Hua Yun (Legendary): Chinese heritage, the set for Chinese players, "the
+ * charm of Chinese culture". Each champion is a figure of its own (a
+ * dragon dancer, a lion dancer, a shadow puppeteer, a Lantern Festival
+ * riddle lantern, a tanghulu seller, a bonsai master...), with a glowing
+ * Chinese knot or lantern, props of its story, a paper-cut landing and a
+ * silk-dragon victory. Names in pinyin without tone marks, so Poster's
+ * own faces draw them in every language.
+ */
+export const HUA_YUN_NAMES = {
+  voltkit: "Bianpao",
+  cindrake: "Wu Long",
+  tidefin: "Longzhou",
+  auralynx: "Taiji",
+  lumoth: "Yuanxiao",
+  mystowl: "Jingju",
+  terradon: "Bingmayong",
+  duskveil: "Piying",
+  coilemur: "Xingshi",
+  pyranda: "Tanghulu",
+  glacelle: "Bingdeng",
+  halcyra: "Fengzheng",
+  sunbara: "Hongbao",
+  astrabun: "Tuer Ye",
+  wombolder: "Cuju",
+  shadopus: "Xiake",
+  pangrove: "Caicha",
+  mossloth: "Penjing",
+} as const satisfies Record<CharacterId, string>;
+export const HUA_YUN_SKINS: ChampionSkin[] = (
+  Object.keys(HUA_YUN_NAMES) as CharacterId[]
+).map((champion) => ({
+  id: `${champion}-hua-yun`,
+  champion,
+  name: HUA_YUN_NAMES[champion],
+  rarity: "legendary",
+  collection: "hua-yun",
+  description:
+    "A figure of Chinese heritage in full costume with props of its story, a glowing Chinese knot or lantern, a paper-cut landing and a silk-dragon victory",
+}));
+
 export type Collection =
   | FashionCollection
   | "nova-vanguard"
@@ -762,6 +803,7 @@ export type Collection =
   | "sun-dynasty"
   | "wa-no-kokoro"
   | "arirang"
+  | "hua-yun"
   | "winter"
   | "festival"
   | "garden"
@@ -792,6 +834,7 @@ export const COLLECTION_NAMES: Record<Collection, string> = {
   "sun-dynasty": "Sun Dynasty",
   "wa-no-kokoro": "Wa no Kokoro",
   arirang: "Arirang",
+  "hua-yun": "Hua Yun",
   winter: "Winter",
   festival: "Festival",
   garden: "Garden",
@@ -847,6 +890,7 @@ export const CHAMPION_SKINS: ChampionSkin[] = [
   ...SUN_DYNASTY_SKINS,
   ...WA_NO_KOKORO_SKINS,
   ...ARIRANG_SKINS,
+  ...HUA_YUN_SKINS,
   skin("voltkit", "midnight", "Midnight", "common", "Navy fur, cyan cheeks"),
   skin("voltkit", "peach-fizz", "Peach Fizz", "common", "Peach and pink"),
   skin("voltkit", "mint-static", "Mint Static", "common", "Mint and white"),
@@ -1849,6 +1893,7 @@ export const COLLECTION_TIER: Record<Collection, 0 | 1 | 2> = {
   "sun-dynasty": 1,
   "wa-no-kokoro": 1,
   arirang: 1,
+  "hua-yun": 1,
   wayfarer: 0,
   "moonlit-tea": 0,
   "astral-court": 0,
@@ -2058,6 +2103,7 @@ export const SKIN_SET_COLLECTIONS = [
   "sun-dynasty",
   "wa-no-kokoro",
   "arirang",
+  "hua-yun",
 ] as const satisfies readonly Collection[];
 export const SKIN_BUNDLES: ShopBundle[] = SKIN_SET_COLLECTIONS.map(
   (collection) => ({
@@ -2401,6 +2447,16 @@ export interface Economy {
   bountyToday?: number;
   /** Coins today for beating rivals (RIVAL). */
   rivalToday?: number;
+  /** Your Weekend Cup points this weekend (weekend-cup.ts). */
+  cup?: { week: string; points: number; matches: number };
+  /** Your last Weekend Cup prize. */
+  cupLast?: {
+    week: string;
+    place: number;
+    coins: number;
+    shards: number;
+    champion: string | null;
+  } | null;
   /** Awakening progress per owned Mythical. */
   awakening: Record<string, { wins: number; peril3: boolean; stage: number }>;
   /** Equipped champion skins. */

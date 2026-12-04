@@ -72,7 +72,7 @@ const finite = (commands: unknown[][]) =>
 describe("Legendary signature effects", () => {
   it("gives each Legendary skin its own signature, and Epics only the small glint", () => {
     const legendary = CHAMPION_SKINS.filter((s) => s.rarity === "legendary");
-    expect(legendary).toHaveLength(ids.length * 7);
+    expect(legendary).toHaveLength(ids.length * 8);
     for (const s of legendary) {
       expect(SKIN_ART[s.id].signature, s.id).toBe(s.id);
       expect(EPIC_SIGNATURES[s.id], s.id).toBeDefined();
@@ -90,9 +90,9 @@ describe("Legendary signature effects", () => {
     ))
       expect(SKIN_ART[s.id].detail, s.id).toBe("glint");
     const sigs = Object.values(EPIC_SIGNATURES);
-    expect(sigs).toHaveLength(126);
-    expect(new Set(sigs.map((s) => s.name)).size).toBe(126);
-    expect(new Set(sigs.map((s) => s.draw)).size).toBe(126);
+    expect(sigs).toHaveLength(144);
+    expect(new Set(sigs.map((s) => s.name)).size).toBe(144);
+    expect(new Set(sigs.map((s) => s.draw)).size).toBe(144);
   });
 
   it("gives the new Epics no landing or victory of their own", () => {
@@ -173,7 +173,7 @@ describe("Legendary signature effects", () => {
       const legendary = id.endsWith("-nova-vanguard");
       // Sky Pirates, Hồn Việt, Stars & Stripes, Sun Dynasty and Wa no
       // Kokoro land and win over several frames (tested below).
-      if (id.endsWith("-sky-pirates") || id.endsWith("-hon-viet") || id.endsWith("-stars-stripes") || id.endsWith("-sun-dynasty") || id.endsWith("-wa-no-kokoro") || id.endsWith("-arirang")) continue;
+      if (id.endsWith("-sky-pirates") || id.endsWith("-hon-viet") || id.endsWith("-stars-stripes") || id.endsWith("-sun-dynasty") || id.endsWith("-wa-no-kokoro") || id.endsWith("-arirang") || id.endsWith("-hua-yun")) continue;
       const art = { ...SKIN_ART[id], trail: undefined };
       // Ambient off: no idle particles, so every emission is the moment's.
       const land = frame(3000, false, Math.PI / 2, { greeting: true });
@@ -412,6 +412,43 @@ describe("Legendary signature effects", () => {
         drawSkinFx(f.ctx, art, 1);
         const calls = f.emit.mock.calls.map(([p]) => p);
         // Landing throws confetti in the five colours behind the feet; neither moment
+        // brings Nova's column of light.
+        expect(calls.map((p) => p.shape), `${id} ${moment}`).not.toContain("beam");
+        if (moment === "greeting") {
+          expect(calls.length, id).toBeGreaterThanOrEqual(5);
+          expect(calls.every((p) => p.behind && p.shape === "confetti"), id).toBe(true);
+        }
+        // Midway the moment draws more than an idle frame, in finite numbers.
+        for (const at of [0.15, 0.5, 0.9]) {
+          f.commands.length = 0;
+          drawSkinFx({ ...f.ctx, now: 1000 + ms * at, [moment]: false }, art, 1);
+          const mid = f.commands.length;
+          const idle = frame(1000 + ms * at, false);
+          drawSkinFx(idle.ctx, art, 1);
+          expect(mid, `${id} ${moment} ${at}`).toBeGreaterThan(idle.commands.length);
+          expect(finite(f.commands), `${id} ${moment} ${at}`).toBe(true);
+        }
+        // Then it is gone.
+        f.commands.length = 0;
+        drawSkinFx({ ...f.ctx, now: 1000 + ms + 2000, [moment]: false }, art, 1);
+        const later = frame(1000 + ms + 2000, false);
+        drawSkinFx(later.ctx, art, 1);
+        expect(JSON.stringify(f.commands), `${id} ${moment}`).toBe(JSON.stringify(later.commands));
+      }
+    }
+  });
+
+  it("lands Hua Yun on a paper-cut and wins with a silk dragon, then clears", () => {
+    for (const id of Object.keys(EPIC_SIGNATURES).filter((k) => k.endsWith("-hua-yun"))) {
+      const art = { ...SKIN_ART[id], trail: undefined };
+      for (const [moment, ms] of [
+        ["greeting", 1300],
+        ["celebrating", 1900],
+      ] as const) {
+        const f = frame(1000, false, Math.PI / 2, { [moment]: true });
+        drawSkinFx(f.ctx, art, 1);
+        const calls = f.emit.mock.calls.map(([p]) => p);
+        // Landing throws red and gold confetti behind the feet; neither moment
         // brings Nova's column of light.
         expect(calls.map((p) => p.shape), `${id} ${moment}`).not.toContain("beam");
         if (moment === "greeting") {
