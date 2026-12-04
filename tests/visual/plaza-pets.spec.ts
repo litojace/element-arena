@@ -294,6 +294,13 @@ for (const size of SIZES.filter((s) => s.phone))
           x: me.x + 90,
           y: me.y,
         });
+        // The townsfolk wait well away, so the tap finds Rin (on CI's slow
+        // renderer the Sightseer once wandered in front of them).
+        for (const f of w.__plazaWorld.copies.get(1).folk) {
+          f.body.x = f.tx = me.x - 700;
+          f.body.y = f.ty = me.y + 300;
+          f.wait = 600;
+        }
       });
       // Rin and their pet arrive.
       await expect
@@ -314,6 +321,7 @@ for (const size of SIZES.filter((s) => s.phone))
       await page.touchscreen.tap(spot.x, spot.y);
       const card = page.locator("#pz-card");
       await expect(card).toBeVisible();
+      await expect(card).toContainText("Rin");
       // The tap only opens the card: its click doesn't also press the
       // button that opened under the finger (it sent a hug and shut the
       // card, here a pair emote's row).
