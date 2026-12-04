@@ -78,8 +78,15 @@ earned in the game, not real money.
   screens. Keep what matters inside x 300–1300.
 - The top bar stands bare on a band of the fighter's field, a hard ink
   edge under it (`#lobby-den::after`, 52 px under the safe area on a phone,
-  72 px on larger screens), so its ink coin count never sits on a dark wall
-  or a pennant. A soft fade to the field there read as fog over the room
+  72 px on larger screens), so its coin count never sits on a dark wall
+  or a pennant. The drawing starts under the band, not behind it
+  (`#lobby-den > svg`, owner, 4 Dec): a desktop or a tablet shows all of
+  it, but the widest phones (20:9, about 915×412) still crop up to about
+  100 units off its top. So **keep what matters below y 100**: what hangs
+  (lamps, lanterns, bulbs, flags, a clock, a mantel's things) starts at
+  y 100 or lower, and the strip above is plain wall, ceiling or sky. Look
+  at a new den at 915×412 and at 844×390 before calling it done.
+  A soft fade to the field there read as fog over the room
   (owner, 4 Dec), and walls tinted in the fighter's colour made every den
   one colour (a purple log cabin), so both went.
 - Colour with the classes `.w` `.wd` `.wh` (wall, deep, light) and `.wo`

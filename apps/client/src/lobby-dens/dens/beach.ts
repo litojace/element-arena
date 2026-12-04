@@ -33,7 +33,7 @@ export default function beach() {
   }
   let fringe = "";
   for (let x = 260; x < 880; x += 30)
-    fringe += `<g ${moves("den-sway-slow", -x / 90)}><path d="M${x} 66 L${x + 15} 108 L${x + 30} 66Z" fill="#c9a050" ${K} stroke-width="3" stroke-linejoin="round"/></g>`;
+    fringe += `<g ${moves("den-sway-slow", -x / 90)}><path d="M${x} 118 L${x + 15} 160 L${x + 30} 118Z" fill="#c9a050" ${K} stroke-width="3" stroke-linejoin="round"/></g>`;
   // Waves: a run twice the window wide, sliding left by one period.
   let waves = "";
   for (let k = 0; k < 2; k++)
@@ -44,7 +44,7 @@ export default function beach() {
   return svg(
     `
 ${bamboo}<rect width="1600" height="460" class="w" opacity=".3"/>${wallShade}
-<g transform="translate(290 100)">
+<g transform="translate(290 150)">
 <rect x="-18" y="-18" width="596" height="296" class="wo2" ${K} stroke-width="5"/>
 <svg width="560" height="260" overflow="hidden"><rect width="560" height="260" fill="url(#den-sky)"/>
 <circle ${moves("den-glow")} cx="420" cy="132" r="66" fill="${GOLD}" opacity=".3"/><circle cx="420" cy="132" r="40" fill="${GOLD}" ${K} stroke-width="4"/>
@@ -59,9 +59,9 @@ ${bamboo}<rect width="1600" height="460" class="w" opacity=".3"/>${wallShade}
 </svg>
 <path d="M280 0V260" ${K} stroke-width="10"/><path d="M12 12l50 50M20 40l24 24" stroke="#fff" stroke-width="6" opacity=".5"/>
 </g>
-<path d="M240 30h660l-30 40H270Z" fill="#c9a050" ${K} stroke-width="4" stroke-linejoin="round"/>${fringe}
-<g transform="translate(1100 220)"><g ${moves("den-sway-slow", -1.2)}>${shadow(6, 74, 70, 10)}<path d="M0 -64c-20-30 30-50 10-80" fill="none" ${K} stroke-width="4"/><circle r="64" fill="${PAPER}" ${K} stroke-width="5"/><circle r="30" class="w" ${K} stroke-width="5"/>${[0, 1, 2, 3].map((k) => `<path d="M${n(Math.cos((k * Math.PI) / 2 + 0.4) * 32)} ${n(Math.sin((k * Math.PI) / 2 + 0.4) * 32)} L${n(Math.cos((k * Math.PI) / 2 + 0.4) * 62)} ${n(Math.sin((k * Math.PI) / 2 + 0.4) * 62)} A 62 62 0 0 1 ${n(Math.cos((k * Math.PI) / 2 + 1.1) * 62)} ${n(Math.sin((k * Math.PI) / 2 + 1.1) * 62)} L${n(Math.cos((k * Math.PI) / 2 + 1.1) * 32)} ${n(Math.sin((k * Math.PI) / 2 + 1.1) * 32)}Z" fill="${HOT}"/>`).join("")}<circle r="64" fill="none" ${K} stroke-width="5"/><circle r="30" fill="none" ${K} stroke-width="5"/></g></g>
-<g transform="translate(960 0)"><path d="M0 0v40M-40 40h80" ${K} stroke-width="4"/>${[-30, -10, 10, 30].map((x, i) => `<g ${moves("den-sway", -i * 0.5)}><path d="M${x} 40v${60 + i * 18}" ${K} stroke-width="2"/>${shell(x, 100 + i * 18, [PAPER, "#ffb3a8", GOLD, "#a8e1f6"][i])}</g>`).join("")}</g>
+<path d="M240 82h660l-30 40H270Z" fill="#c9a050" ${K} stroke-width="4" stroke-linejoin="round"/>${fringe}
+<g transform="translate(1100 262)"><g ${moves("den-sway-slow", -1.2)}>${shadow(6, 74, 70, 10)}<path d="M0 -64c-20-30 30-50 10-80" fill="none" ${K} stroke-width="4"/><circle r="64" fill="${PAPER}" ${K} stroke-width="5"/><circle r="30" class="w" ${K} stroke-width="5"/>${[0, 1, 2, 3].map((k) => `<path d="M${n(Math.cos((k * Math.PI) / 2 + 0.4) * 32)} ${n(Math.sin((k * Math.PI) / 2 + 0.4) * 32)} L${n(Math.cos((k * Math.PI) / 2 + 0.4) * 62)} ${n(Math.sin((k * Math.PI) / 2 + 0.4) * 62)} A 62 62 0 0 1 ${n(Math.cos((k * Math.PI) / 2 + 1.1) * 62)} ${n(Math.sin((k * Math.PI) / 2 + 1.1) * 62)} L${n(Math.cos((k * Math.PI) / 2 + 1.1) * 32)} ${n(Math.sin((k * Math.PI) / 2 + 1.1) * 32)}Z" fill="${HOT}"/>`).join("")}<circle r="64" fill="none" ${K} stroke-width="5"/><circle r="30" fill="none" ${K} stroke-width="5"/></g></g>
+<g transform="translate(960 0)"><path d="M0 0v104M-40 104h80" ${K} stroke-width="4"/>${[-30, -10, 10, 30].map((x, i) => `<g ${moves("den-sway", -i * 0.5)}><path d="M${x} 104v${60 + i * 18}" ${K} stroke-width="2"/>${shell(x, 164 + i * 18, [PAPER, "#ffb3a8", GOLD, "#a8e1f6"][i])}</g>`).join("")}</g>
 <g transform="translate(1380 470) rotate(-10)">${shadow(0, 30, 70, 10)}<ellipse cx="0" cy="-170" rx="60" ry="210" class="w" ${K} stroke-width="5"/><path d="M0 -380V40" stroke="${HOT}" stroke-width="16"/><path d="M0 -380V40" ${K} stroke-width="2" fill="none"/><ellipse cx="-24" cy="-250" rx="12" ry="60" fill="#fff" opacity=".35"/><path d="M-6 -20l-20 30h40Z" fill="${INK}"/></g>
 <g transform="translate(200 470)">${shadow(0, 6, 40, 8)}<path d="M-6 0l-4-250h20l-4 250Z" fill="#8a5a2a" ${K} stroke-width="4"/><path d="M-24 -250h48l-8-36h-32Z" fill="#c9a050" ${K} stroke-width="4" stroke-linejoin="round"/><circle ${moves("den-glow")} cx="0" cy="-300" r="70" fill="url(#den-fire)"/><g ${moves("den-flicker")}><path d="M-14 -286c-6-20 8-30 6-50 14 14 26 30 20 50Z" fill="${HOT}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-6 -288c0-12 6-18 6-28 8 10 10 18 6 28Z" fill="${GOLD}"/></g></g>
 <rect y="460" width="1600" height="260" fill="#e9cf9c"/><rect y="460" width="1600" height="260" class="w" opacity=".12"/>

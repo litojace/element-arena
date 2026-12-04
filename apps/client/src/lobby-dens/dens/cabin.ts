@@ -36,10 +36,10 @@ export default function cabin() {
   let stones = "";
   const r = rng(11);
   const greys = ["#9a948c", "#b3ada4", "#857f78"];
-  for (let row = 0; row < 10; row++)
+  for (let row = 0; row < 8; row++)
     for (let c = 0; c < 6; c++) {
       const x = 196 + c * 56 + (row % 2) * 28,
-        y = 140 + row * 34;
+        y = 204 + row * 34;
       stones += `<rect x="${x}" y="${y}" width="${n(48 + r() * 6)}" height="${n(28 + r() * 4)}" rx="12" fill="${greys[Math.floor(r() * 3)]}" ${K} stroke-width="3"/>`;
     }
   let flakes = "";
@@ -58,15 +58,15 @@ ${sparks}<path d="M290 456h150" stroke="#6e4229" stroke-width="12" stroke-lineca
   return svg(
     `
 ${logs}<rect width="1600" height="460" class="w" opacity=".24"/>${wallShade}
-<g transform="translate(560 40)"><path d="M0 20 Q240 70 480 20" fill="none" ${K} stroke-width="3"/>${[60, 160, 260, 360, 440].map((x, i) => `<g ${moves("den-sway", -i * 0.45)}><path d="M${x - 16} ${n(30 + Math.sin((x / 480) * Math.PI) * 24)}h32v30a16 16 0 0 1-32 0Z" fill="${[HOT, PAPER, "var(--fighter)", GOLD, HOT][i]}" ${K} stroke-width="3"/><path d="M${x - 16} ${n(36 + Math.sin((x / 480) * Math.PI) * 24)}h32" stroke="#fff" stroke-width="4" opacity=".6"/></g>`).join("")}</g>
-<g>${stones}<rect x="186" y="128" width="356" height="18" class="wo2" ${K} stroke-width="4"/>
+<g transform="translate(530 104)"><path d="M0 20 Q240 70 480 20" fill="none" ${K} stroke-width="3"/>${[60, 160, 260, 360, 440].map((x, i) => `<g ${moves("den-sway", -i * 0.45)}><path d="M${x - 16} ${n(30 + Math.sin((x / 480) * Math.PI) * 24)}h32v30a16 16 0 0 1-32 0Z" fill="${[HOT, PAPER, "var(--fighter)", GOLD, HOT][i]}" ${K} stroke-width="3"/><path d="M${x - 16} ${n(36 + Math.sin((x / 480) * Math.PI) * 24)}h32" stroke="#fff" stroke-width="4" opacity=".6"/></g>`).join("")}</g>
+<g>${stones}<rect x="186" y="192" width="356" height="18" class="wo2" ${K} stroke-width="4"/>
 ${fire}
-<rect x="150" y="104" width="428" height="26" class="wo2" ${K} stroke-width="5"/><path d="M152 108h424" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
-<g transform="translate(220 104)"><path d="M0 0v-34h28V0Z" fill="${PAPER}" ${K} stroke-width="3"/><path d="M28 -26a10 10 0 0 1 0 16" fill="none" ${K} stroke-width="3"/><g ${moves("den-steam")}><path d="M6 -42c4-6-4-10 0-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g ${moves("den-steam", -1.1)}><path d="M18 -42c4-6-4-10 0-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>
-<g transform="translate(320 104)"><rect x="-30" y="-50" width="60" height="50" rx="6" class="wd" ${K} stroke-width="3"/><circle cx="0" cy="-26" r="14" fill="${PAPER}" ${K} stroke-width="3"/><path d="M-6 -28q6 6 12 0" fill="none" ${K} stroke-width="2"/></g>
-<g transform="translate(470 104)"><rect x="-8" y="-44" width="16" height="44" fill="${PAPER}" ${K} stroke-width="3"/><circle ${moves("den-glow", -0.4)} cx="0" cy="-56" r="26" fill="url(#den-glow)"/><g ${moves("den-flicker", -0.2)}><path d="M0 -44c-8-10 0-20 0-26 8 8 8 18 0 26Z" fill="${GOLD}" ${K} stroke-width="2"/></g></g>
+<rect x="150" y="168" width="428" height="26" class="wo2" ${K} stroke-width="5"/><path d="M152 172h424" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
+<g transform="translate(220 168)"><path d="M0 0v-34h28V0Z" fill="${PAPER}" ${K} stroke-width="3"/><path d="M28 -26a10 10 0 0 1 0 16" fill="none" ${K} stroke-width="3"/><g ${moves("den-steam")}><path d="M6 -42c4-6-4-10 0-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g ${moves("den-steam", -1.1)}><path d="M18 -42c4-6-4-10 0-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>
+<g transform="translate(320 168)"><rect x="-30" y="-50" width="60" height="50" rx="6" class="wd" ${K} stroke-width="3"/><circle cx="0" cy="-26" r="14" fill="${PAPER}" ${K} stroke-width="3"/><path d="M-6 -28q6 6 12 0" fill="none" ${K} stroke-width="2"/></g>
+<g transform="translate(470 168)"><rect x="-8" y="-44" width="16" height="44" fill="${PAPER}" ${K} stroke-width="3"/><circle ${moves("den-glow", -0.4)} cx="0" cy="-56" r="26" fill="url(#den-glow)"/><g ${moves("den-flicker", -0.2)}><path d="M0 -44c-8-10 0-20 0-26 8 8 8 18 0 26Z" fill="${GOLD}" ${K} stroke-width="2"/></g></g>
 </g>
-<g transform="translate(1010 110)">
+<g transform="translate(1010 124)">
 <rect x="-16" y="-16" width="292" height="242" class="wo2" ${K} stroke-width="5"/>
 <svg width="260" height="210" overflow="hidden"><rect width="260" height="210" fill="url(#den-snow)"/>
 <circle cx="200" cy="44" r="22" fill="${PAPER}" ${K} stroke-width="3"/><circle cx="200" cy="44" r="36" fill="#fff" opacity=".2"/>
@@ -78,7 +78,7 @@ ${falling(flakes, 210, 9)}
 <path d="M-24 226h308v14h-308Z" class="wo" ${K} stroke-width="4"/><path d="M-20 226q40-26 80 0 50-22 100 0 50-26 100 0" fill="#fff" ${K} stroke-width="3"/>
 <path d="M-16 -16h292v20q-36 16-72 0-36 16-74 0-36 16-74 0-36 16-72 0Z" fill="#fff" ${K} stroke-width="3" opacity=".9"/>
 </g>
-<g transform="translate(1440 120)">${shadow(60, 360, 80, 10)}<path d="M20 0l20 360M80 0l-10 360" stroke="${HOT}" stroke-width="16" stroke-linecap="round"/><path d="M20 0l20 360M80 0l-10 360" ${K} stroke-width="2"/><path d="M8 -10q12-20 24 6M70 -10q12-20 22 6" fill="none" ${K} stroke-width="5"/><path d="M110 40l-6 320M130 40l6 320" ${K} stroke-width="5"/></g>
+<g transform="translate(1440 132)">${shadow(60, 360, 80, 10)}<path d="M20 0l20 360M80 0l-10 360" stroke="${HOT}" stroke-width="16" stroke-linecap="round"/><path d="M20 0l20 360M80 0l-10 360" ${K} stroke-width="2"/><path d="M8 -10q12-20 24 6M70 -10q12-20 22 6" fill="none" ${K} stroke-width="5"/><path d="M110 40l-6 320M130 40l6 320" ${K} stroke-width="5"/></g>
 ${woodFloor(23, "wo2")}
 <ellipse ${moves("den-glow", -0.6)} cx="380" cy="530" rx="240" ry="42" fill="#ffb347" opacity=".26"/>
 <ellipse cx="420" cy="540" rx="140" ry="30" fill="${HOT}" ${K} stroke-width="4"/><ellipse cx="420" cy="540" rx="110" ry="20" fill="none" stroke="${PAPER}" stroke-width="4" stroke-dasharray="10 8"/>

@@ -45,9 +45,9 @@ export default function club() {
     `
 <rect class="w" width="1600" height="460"/>${stripes}<rect width="1600" height="352" fill="url(#den-ht)" opacity=".55"/>
 <rect class="wd" y="352" width="1600" height="108"/>${panels}<rect class="wo" y="344" width="1600" height="14" ${K} stroke-width="4"/>
-${wallShade}${pennants(120, 1480, 18, 30, 20)}
-${clock(800, 112, 48)}
-<g transform="translate(236 110)">
+${wallShade}${pennants(120, 1480, 100, 10, 20)}
+${clock(800, 214, 46)}
+<g transform="translate(250 142) scale(.88)">
 <rect x="-16" y="-16" width="332" height="262" fill="${INK}"/><rect width="300" height="230" fill="url(#den-sky)"/>
 <circle cx="222" cy="64" r="30" fill="${GOLD}" ${K} stroke-width="4"/><circle cx="222" cy="64" r="48" fill="${GOLD}" opacity=".25"/>
 <g class="den-m den-drift"><path d="M30 70h80a20 20 0 0 0-34-24 24 24 0 0 0-46 24Z" fill="#fff" ${K} stroke-width="3"/></g>

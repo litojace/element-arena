@@ -69,10 +69,10 @@ export default function space() {
     `
 <rect width="1600" height="460" fill="#202131"/>${panels}
 <rect y="366" width="1600" height="16" fill="var(--fighter)"/><rect y="366" width="1600" height="16" fill="#fff" opacity=".25"/><path d="M0 366H1600M0 382H1600" ${K} stroke-width="3"/><rect ${moves("den-glow")} y="350" width="1600" height="48" fill="url(#den-tint)" opacity=".4"/>
-<rect y="0" width="1600" height="26" fill="#3a3c55" ${K} stroke-width="4"/>
+<rect y="0" width="1600" height="62" fill="#3a3c55" ${K} stroke-width="4"/>
 ${[
-  [0, 40],
-  [0, 70],
+  [0, 74],
+  [0, 100],
 ]
   .map(
     ([x, y], k) =>
@@ -80,7 +80,7 @@ ${[
   )
   .join(
     "",
-  )}${[200, 640, 1080, 1460].map((x) => `<rect x="${x}" y="34" width="26" height="60" rx="4" fill="#8a8ca8" ${K} stroke-width="3"/>`).join("")}
+  )}${[200, 640, 1080, 1460].map((x) => `<rect x="${x}" y="66" width="26" height="58" rx="4" fill="#8a8ca8" ${K} stroke-width="3"/>`).join("")}
 ${wallShade}
 ${port(420, 240, 100, world + comet, "p1")}
 ${port(1180, 230, 110, ringed(1180, 236), "p2")}

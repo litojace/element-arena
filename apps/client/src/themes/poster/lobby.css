@@ -137,8 +137,9 @@
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  /* What it holds inherits this (its screen reader's "coins" too). */
-  color: var(--tx-coin);
+  /* Ink: what it holds inherits this, its screen reader's "coins" too
+     (on the light field). The number sets its own gold. */
+  color: var(--ink);
 }
 :root[data-ui="poster"]
   body.hub-active
