@@ -61,6 +61,7 @@ const migration =
   readFileSync("supabase/migrations/20261125170000_grand_prix.sql", "utf8") +
   readFileSync("supabase/migrations/20261125180000_sun_dynasty.sql", "utf8") +
   readFileSync("supabase/migrations/20261204120000_wa_no_kokoro.sql", "utf8") +
+  readFileSync("supabase/migrations/20261205090000_arirang.sql", "utf8") +
   readFileSync("supabase/migrations/20261125200000_look_singles.sql", "utf8") +
   readFileSync("supabase/migrations/20261126023000_more_singles.sql", "utf8");
 /** Missions are re-seeded (with the solo flag) by 014. */
@@ -190,7 +191,7 @@ describe("shop catalog", () => {
       expect(missionMigration, m.metric).toContain(`'${m.metric}'`);
   });
 
-  it("has 24 skins for every champion: 4 Common, 6 Rare, 7 Epic, 6 Legendary, 1 Mythical", () => {
+  it("has 25 skins for every champion: 4 Common, 6 Rare, 7 Epic, 7 Legendary, 1 Mythical", () => {
     for (const id of Object.keys(CHARACTERS)) {
       const mine = CHAMPION_SKINS.filter((s) => s.champion === id);
       const count = (r: string) => mine.filter((s) => s.rarity === r).length;
@@ -204,9 +205,9 @@ describe("shop catalog", () => {
           count("mythical"),
         ],
         id,
-      ).toEqual([24, 4, 6, 7, 6, 1]);
+      ).toEqual([25, 4, 6, 7, 7, 1]);
     }
-    expect(CHAMPION_SKINS).toHaveLength(24 * Object.keys(CHARACTERS).length);
+    expect(CHAMPION_SKINS).toHaveLength(25 * Object.keys(CHARACTERS).length);
     // Each champion has one Cyber Mecha Epic.
     for (const id of Object.keys(CHARACTERS))
       expect(
@@ -272,7 +273,7 @@ describe("shop catalog", () => {
 
   it("sells full-roster skin sets: one design, one rarity, every champion, never a Mythical", () => {
     const champions = Object.keys(CHARACTERS).sort();
-    expect(SKIN_BUNDLES).toHaveLength(17);
+    expect(SKIN_BUNDLES).toHaveLength(18);
     for (const b of SKIN_BUNDLES) {
       const skins = b.items.map((id) =>
         CHAMPION_SKINS.find((s) => s.id === id)!,
@@ -289,7 +290,7 @@ describe("shop catalog", () => {
         b.id,
       ).toBe(false);
     }
-    // Nova Vanguard, Sky Pirates, Hồn Việt, Stars & Stripes, Sun Dynasty and Wa no Kokoro are the Legendary sets.
+    // Nova Vanguard, Sky Pirates, Hồn Việt, Stars & Stripes, Sun Dynasty, Wa no Kokoro and Arirang are the Legendary sets.
     for (const c of [
       "nova-vanguard",
       "sky-pirates",
@@ -297,6 +298,7 @@ describe("shop catalog", () => {
       "stars-stripes",
       "sun-dynasty",
       "wa-no-kokoro",
+      "arirang",
     ])
       expect(
         SKIN_BUNDLES.find((b) => b.collection === c)!.items.every(
