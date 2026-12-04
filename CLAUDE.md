@@ -106,7 +106,10 @@ Chinese, Japanese and Korean, each cute, funny and Gen Z, never rude
 which screens are done). On a translated screen (most are: its table) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
 languages of its area folder (`i18n/areas/<area>/`) in the same change; look at the longest
-languages (Spanish, Vietnamese) at 667×375 too. Every player has the
+languages (Spanish, Vietnamese) at 667×375 too. Vietnamese headings are
+Oswald, not Anton, and a one-line box that cuts its overflow cuts their
+marks unless it has room above them (`themes/poster/vietnamese.css`,
+docs/localization.md, "Vietnamese marks need room"). Every player has the
 languages (owner, 4 Dec): the phone's language at first, Settings → Display
 → Language or the title screen's MENU → Language to change it; open the
 game with `?lang=vi` (es, zh-Hans, ja, ko) to see one. Legal

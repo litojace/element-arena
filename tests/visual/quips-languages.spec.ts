@@ -9,6 +9,7 @@ import {
 } from "../../apps/client/src/lobby-quips";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // What a fighter says when tapped in the Lobby (lobby-quips.ts), in every
 // language (i18n/areas/quips/): every line of the language fits the
@@ -247,6 +248,7 @@ for (const lang of LANGS)
             phone: size.phone,
           }),
         ).toEqual([]);
+        await expectMarksWhole(page, `quips-${lang}-${label(size)}`);
         await snap(page, info, `quips-${lang}-${label(size)}`);
         expect(errors).toEqual([]);
       } finally {

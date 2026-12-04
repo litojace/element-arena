@@ -2,6 +2,7 @@ import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openHub, settle, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // Getting in and learning, in every language (apps/client/src/i18n/areas/
 // welcome.ts, docs/localization.md): the sign-in form (log in and sign up),
@@ -163,6 +164,10 @@ for (const lang of LANGS)
           expect(
             await layoutProblems(page, { inset, phone: size.phone }),
           ).toEqual([]);
+          await expectMarksWhole(
+            page,
+            `welcome-${lang}-${mode}-${label(size)}`,
+          );
           await snap(page, info, `welcome-${lang}-${mode}-${label(size)}`);
         }
         expect(errors).toEqual([]);
@@ -208,8 +213,13 @@ async function tour(page: Page, info: TestInfo, lang: Locale, size: Size) {
     const o = await outside(page, ".tour-bubble", inset);
     for (const side of ["left", "right", "top", "bottom"] as const)
       expect(o[side], `tour step ${step + 1} ${side}`).toBeLessThanOrEqual(0.5);
-    if (step === 0 || step === 5)
+    if (step === 0 || step === 5) {
+      await expectMarksWhole(
+        page,
+        `welcome-${lang}-tour${step + 1}-${label(size)}`,
+      );
       await snap(page, info, `welcome-${lang}-tour${step + 1}-${label(size)}`);
+    }
     const next = page.locator(".tour-next");
     if ((await next.textContent()) === m["welcome.tour.done"]) break;
     await next.click();
@@ -274,6 +284,7 @@ for (const lang of LANGS)
             page.locator(`[data-htp-topic="${topic}"]`),
           ).toHaveAttribute("aria-selected", "true");
           await dialogFits(page, size, `How to play: ${topic}`);
+          await expectMarksWhole(page, `welcome-${lang}-htp-${topic}-${name}`);
           await snap(page, info, `welcome-${lang}-htp-${topic}-${name}`);
         }
         await page.keyboard.press("Escape");
@@ -287,10 +298,12 @@ for (const lang of LANGS)
         const more = page.locator("#dialog .controls-more");
         if (await more.count()) {
           await dialogFits(page, size, "Controls");
+          await expectMarksWhole(page, `welcome-${lang}-controls-${name}`);
           await snap(page, info, `welcome-${lang}-controls-${name}`);
           await more.evaluate((d) => ((d as HTMLDetailsElement).open = true));
         }
         await dialogFits(page, size, "Controls, keys");
+        await expectMarksWhole(page, `welcome-${lang}-controls-keys-${name}`);
         await snap(page, info, `welcome-${lang}-controls-keys-${name}`);
         await page.locator("#controls-back").click();
         await page.keyboard.press("Escape");
@@ -320,6 +333,7 @@ for (const lang of LANGS)
             phone: size.phone,
           }),
         ).toEqual([]);
+        await expectMarksWhole(page, `welcome-${lang}-guide-${name}`);
         await snap(page, info, `welcome-${lang}-guide-${name}`);
         expect(errors).toEqual([]);
       } finally {
