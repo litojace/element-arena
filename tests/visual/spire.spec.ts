@@ -614,7 +614,7 @@ test("floor 10: the Ascendant's briefing, the fight and zone 1 conquered", async
     // Zone 1 conquered: the checkpoint moves on to floor 11 (zone 2).
     await expect(results.locator(".rc-stat").nth(1)).toContainText("11");
     await expect(results.locator(".spire-conquered")).toContainText(
-      "Zone 2 opens at floor 11",
+      "Zone 2 is open from floor 11",
     );
     await expect(results.locator(".rc-stat").first()).toContainText("10");
     await expect(results.locator("#raid-retry")).toHaveText(/Climb again/);
@@ -921,7 +921,7 @@ for (const size of ZONE2_SIZES)
         "Ascendant Tidelotl defeated",
       );
       await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 3 opens at floor 21",
+        "Zone 3 is open from floor 21",
       );
       await expect(results.locator(".spire-rewards")).toContainText(
         "Tidecaller of the Spire",
@@ -1158,7 +1158,7 @@ for (const size of ZONE3_SIZES)
         "Ascendant Inkpurr defeated",
       );
       await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 4 opens at floor 31",
+        "Zone 4 is open from floor 31",
       );
       await expect(results.locator(".spire-rewards")).toContainText(
         "Lanternbane of the Spire",
@@ -1393,7 +1393,7 @@ for (const size of ZONE4_SIZES)
         "Ascendant Snoozaku defeated",
       );
       await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 5 opens at floor 41",
+        "Zone 5 is open from floor 41",
       );
       await expect(results.locator(".spire-rewards")).toContainText(
         "Dreambreaker of the Spire",
@@ -1665,7 +1665,7 @@ for (const size of ZONE5_SIZES)
         "Ascendant Prismell defeated",
       );
       await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 6 opens at floor 51",
+        "Zone 6 is open from floor 51",
       );
       await expect(results.locator(".spire-rewards")).toContainText(
         "Sunbreaker of the Spire",
@@ -1928,7 +1928,7 @@ for (const size of ZONE5_SIZES)
         "Ascendant Lumiwick defeated",
       );
       await expect(results.locator(".spire-conquered")).toContainText(
-        "Zone 7 opens at floor 61",
+        "Zone 7 is open from floor 61",
       );
       await expect(results.locator(".spire-rewards")).toContainText(
         "Flamebreaker of the Spire",
