@@ -6,6 +6,7 @@
  * kept; adding one past the limit removes the oldest in the same
  * transaction, so two tabs saving at once still end at the limit.
  */
+import { locale } from "../i18n";
 
 /** How many photos the album keeps. */
 export const ALBUM_LIMIT = 30;
@@ -184,9 +185,10 @@ export function pictureName(at: number): string {
   return `elemental-plaza-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}.jpg`;
 }
 
-/** The day a photo was taken, in English: "3 Nov 2026". */
-export function photoDay(at: number): string {
-  return new Date(at).toLocaleDateString("en-GB", {
+/** The day a photo was taken, in the player's language (English: "3 Nov
+ * 2026"). */
+export function photoDay(at: number, lang: string = locale()): string {
+  return new Date(at).toLocaleDateString(lang === "en" ? "en-GB" : lang, {
     day: "numeric",
     month: "short",
     year: "numeric",

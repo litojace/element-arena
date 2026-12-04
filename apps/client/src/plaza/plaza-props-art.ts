@@ -126,20 +126,26 @@ export function flowerArch(span = 70, rise = 112, white = false) {
 /**
  * A sign's words in outlined letters, baked (they were drawn with a font
  * every frame). The key carries the fonts' status, so the words are
- * painted again once the font has loaded.
+ * painted again once the font has loaded. Sized to the words as drawn
+ * (a Chinese, Japanese or Korean letter is twice a Latin one's width),
+ * squeezed past `max`.
  */
-export function signWords(text, size = 22) {
+export function signWords(text, size = 22, max = 190) {
   const fonts = typeof document !== "undefined" ? document.fonts?.status : "";
-  return memo(`sign-words:${text}:${size}:${fonts}`, () =>
-    sprite(text.length * size * 0.62 + 20, size + 14, (text.length * size * 0.62 + 20) / 2, size + 4, (g) => {
+  const font = `800 ${size}px 'Barlow Condensed', sans-serif`;
+  return memo(`sign-words:${text}:${size}:${max}:${fonts}`, () => {
+    const probe = typeof document !== "undefined" ? document.createElement("canvas").getContext("2d") : null;
+    if (probe) probe.font = font;
+    const tw = Math.min(max, Math.ceil(probe ? probe.measureText(text).width : text.length * size * 0.62));
+    return sprite(tw + 20, size + 14, (tw + 20) / 2, size + 4, (g) => {
       g.textAlign = "center";
-      g.font = `800 ${size}px 'Barlow Condensed', sans-serif`;
+      g.font = font;
       g.fillStyle = "#fff";
       g.strokeStyle = "#2a1f4c";
       g.lineWidth = 4;
       g.lineJoin = "round";
-      g.strokeText(text, 0, 0);
-      g.fillText(text, 0, 0);
-    }),
-  );
+      g.strokeText(text, 0, 0, tw);
+      g.fillText(text, 0, 0, tw);
+    });
+  });
 }

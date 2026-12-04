@@ -14,6 +14,8 @@ import { quips } from "./areas/quips/en";
 import { results } from "./areas/results/en";
 import { settings } from "./areas/settings/en";
 import { welcome } from "./areas/welcome/en";
+import { plaza } from "./areas/plaza/en";
+import { chat } from "./areas/chat/en";
 import type { Lines, Locale } from "./define";
 
 /**
@@ -33,6 +35,8 @@ const AREAS = [
   welcome,
   front,
   lobby,
+  plaza,
+  chat,
 ] as const;
 
 type Area = (typeof AREAS)[number];

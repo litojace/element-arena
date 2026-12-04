@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { t } from "../i18n";
 /*
  * Procedural art for the hub (the Plaza and its countryside): buildings, trees, props and animals drawn on 2x canvases.
  * Ported from the approved hub prototype
@@ -878,12 +879,14 @@ const GFX = (() => {
         g.fillStyle = "#ff9bd2";
         g.font = "800 12px 'Barlow Condensed', sans-serif";
         g.fillText("VOLT BOBA", 0, -82);
+        // The board's words in the player's language (i18n/areas/plaza/),
+        // held to the chalk border (it is baked once).
         g.fillStyle = "#fffbe6";
         g.font = "800 19px 'Barlow Condensed', sans-serif";
-        g.fillText("FREE", 0, -67);
+        g.fillText(t("plaza.boba.free"), 0, -67, 48);
         g.fillStyle = "#8fe0ff";
         g.font = "700 10px 'DM Sans', sans-serif";
-        g.fillText("30s speed", 0, -54);
+        g.fillText(t("plaza.boba.speed"), 0, -54, 48);
         // A boba cup in chalk: lid, straw, cup, pearls.
         g.strokeStyle = "#fffbe6";
         g.lineWidth = 1.3;
@@ -1926,21 +1929,21 @@ const GFX = (() => {
         g.fillStyle = "#ffd65b";
         g.font = "800 8px 'Barlow Condensed', sans-serif";
         g.textAlign = "center";
-        g.fillText("MENU", 0, -44);
+        g.fillText(t("plaza.boba.menu"), 0, -44, 26);
         g.font = "700 7px 'DM Sans', sans-serif";
         g.textAlign = "left";
         [
           ["Volt", "#ffd84a"],
-          ["Berry", "#ff9bd2"],
-          ["Taro", "#c47dff"],
-        ].forEach(([t, c], i) => {
+          [t("plaza.boba.berry"), "#ff9bd2"],
+          [t("plaza.boba.taro"), "#c47dff"],
+        ].forEach(([flavour, c], i) => {
           const yy = -34 + i * 8;
           g.fillStyle = c;
           g.beginPath();
           g.arc(-9, yy - 2.4, 2, 0, 7);
           g.fill();
           g.fillStyle = "#fffbe6";
-          g.fillText(t, -5, yy);
+          g.fillText(flavour, -5, yy, 18);
         });
         g.restore();
         return { glow: [-20, -95] };

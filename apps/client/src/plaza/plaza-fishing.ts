@@ -38,6 +38,13 @@ import {
 import { fishArt } from "./plaza-fish-art";
 import { FISH_TIER_COLOR } from "./fish-tier-color";
 import { buzz } from "../game-feel";
+import { t, type MessageKey } from "../i18n";
+import { fishElement, fishName, fishRarity } from "./plaza-words";
+
+/** A line in the player's language (createFishing keeps its own `t`, the
+ * phase's clock). */
+const words = (key: MessageKey, params?: Record<string, string | number>) =>
+  t(key, params);
 
 export const FISH_SPOT = PLAZA_SPOTS.find((s) => s.id === "fish")!;
 /**
@@ -177,6 +184,8 @@ export function createFishing(deps: FishingDeps) {
      * straining (the HUD changes only when this does). */
     fightMood: "ok" | "slack" | "strain" = "ok";
   const B = PLAZA_FISHING.bobber;
+  /** Floats over the angler after a miss (worded once, drawn per frame). */
+  const MISSED = words("plaza.fish.missed");
 
   const set = (p: FishingPhase) => {
     phase = p;
@@ -204,8 +213,9 @@ export function createFishing(deps: FishingDeps) {
         (err, r) => {
           busy = false;
           if (!active) return;
-          if (err) return deps.toast("The line didn't go out. Try again.");
-          if (!r?.ok) return deps.toast(r?.error ?? "You can't fish here.");
+          if (err) return deps.toast(words("plaza.fish.castFailed"));
+          if (!r?.ok)
+            return deps.toast(r?.error ?? words("plaza.fish.cantFish"));
           set("cast");
         },
       );
@@ -215,14 +225,16 @@ export function createFishing(deps: FishingDeps) {
     deps.socket.timeout(5000).emit("plaza-fish", { act: "reel" }, (err, r) => {
       busy = false;
       if (!active) return;
-      if (err) return lose("The reel slipped");
+      if (err) return lose(words("plaza.fish.lost.reel"));
       if (!r?.ok || !r.hooked || !(r.rarity in PLAZA_FIGHT.fish))
         return lose(
-          r?.why === "early"
-            ? "Too soon! It swam off"
-            : r?.why === "late"
-              ? "Too late! It got away"
-              : "It got away",
+          words(
+            r?.why === "early"
+              ? "plaza.fish.lost.early"
+              : r?.why === "late"
+                ? "plaza.fish.lost.late"
+                : "plaza.fish.lost.away",
+          ),
         );
       // Hooked: the fight to land it (the server's seed, the fish's rarity).
       fight = plazaFightStart(r.seed, r.rarity);
@@ -244,10 +256,16 @@ export function createFishing(deps: FishingDeps) {
         fight = null;
         landing = false;
         if (!active) return;
-        if (err) return lose("The line slipped");
+        if (err) return lose(words("plaza.fish.lost.line"));
         const fish = r?.ok ? PLAZA_FISH_BY_ID[r.fish] : undefined;
         if (!fish)
-          return lose(r?.why === "snap" ? "The line snapped!" : "It got away");
+          return lose(
+            words(
+              r?.why === "snap"
+                ? "plaza.fish.lost.snap"
+                : "plaza.fish.lost.away",
+            ),
+          );
         leapFish = fish;
         leapNew = deps.isNew(fish);
         buzz(30);
@@ -274,37 +292,41 @@ export function createFishing(deps: FishingDeps) {
       label: string;
       kind: "cast" | "reel" | "bite" | "fight" | "busy";
     } {
-      if (phase === "bite") return { label: "Reel!", kind: "bite" };
-      if (phase === "fight") return { label: "Hold", kind: "fight" };
+      if (phase === "bite")
+        return { label: words("plaza.fish.btn.bite"), kind: "bite" };
+      if (phase === "fight")
+        return { label: words("plaza.fish.btn.hold"), kind: "fight" };
       if (phase === "cast" || phase === "wait")
-        return { label: "Reel", kind: "reel" };
+        return { label: words("plaza.fish.btn.reel"), kind: "reel" };
       if (phase === "leap" || phase === "miss")
         return { label: "…", kind: "busy" };
-      return { label: "Cast", kind: "cast" };
+      return { label: words("plaza.fish.btn.cast"), kind: "cast" };
     },
     /** The HUD's hint line. */
     hint() {
       switch (phase) {
         case "cast":
-          return "Casting…";
+          return words("plaza.fish.hint.casting");
         case "wait":
-          return "Wait for the bite. A nibble is not a bite!";
+          return words("plaza.fish.hint.wait");
         case "bite":
-          return "It's biting! Reel it in!";
+          return words("plaza.fish.hint.bite");
         case "fight": {
-          const name = fight ? PLAZA_FISH_RARITY[fight.rarity].name : "";
+          const name = fight ? fishRarity(fight.rarity) : "";
           return fightMood === "strain"
-            ? "Ease off! The line is straining"
+            ? words("plaza.fish.hint.strain")
             : fightMood === "slack"
-              ? "Reel in! It's swimming off"
-              : `${name} fish on! Hold to reel, keep it in the green`;
+              ? words("plaza.fish.hint.slack")
+              : words("plaza.fish.hint.fight", { rarity: name });
         }
         case "leap":
-          return "Got it!";
+          return words("plaza.fish.hint.got");
         case "miss":
-          return note || "It got away";
+          return note || words("plaza.fish.lost.away");
         default:
-          return note ? `${note}. Cast again!` : "Tap Cast to throw your line";
+          return note
+            ? words("plaza.fish.hint.again", { note })
+            : words("plaza.fish.hint.idle");
       }
     },
     /** Into fishing mode (at the spot). */
@@ -373,9 +395,9 @@ export function createFishing(deps: FishingDeps) {
         set("bite");
       } else if (n.state === "gone" && phase !== "leap" && !landing) {
         if (n.why === "moved") {
-          deps.toast("You walked away from the pond. Line reeled in.");
+          deps.toast(words("plaza.fish.walkedAway"));
           this.exit();
-        } else lose("Too slow! It got away");
+        } else lose(words("plaza.fish.lost.slow"));
       }
     },
     update(dt: number) {
@@ -617,8 +639,8 @@ export function createFishing(deps: FishingDeps) {
         g.fillStyle = "#ff6b6b";
         const y = me.y - me.z - 118 - k * 18;
         g.lineJoin = "round";
-        g.strokeText("Missed!", me.x, y);
-        g.fillText("Missed!", me.x, y);
+        g.strokeText(MISSED, me.x, y);
+        g.fillText(MISSED, me.x, y);
         g.restore();
       }
       // "!" over the angler's head while the bite lasts.
@@ -815,8 +837,12 @@ export function fishBook(book: Record<string, number> | undefined) {
     const known = seen(f),
       r = PLAZA_FISH_RARITY[f.rarity],
       when =
-        f.time === "night" ? "Night only" : f.time === "day" ? "Day only" : "";
-    return `<li class="pz-fish${known ? "" : " unknown"}" data-fish="${f.id}" data-rarity="${f.rarity}" style="--rar:${r.color}">${fishArt(f, known)}<b>${known ? esc(f.name) : "???"}</b><small><span class="rar">${r.name}</span>${known ? ` · ${esc(f.element)}` : ""}</small><small>${!known ? when || "Not caught yet" : book![f.id] ? `Caught ×${book![f.id]}` : "Caught"}</small>${known ? "" : `<small class="first">1st catch +${r.firstCoins} coins</small>`}</li>`;
+        f.time === "night"
+          ? words("plaza.fish.nightOnly")
+          : f.time === "day"
+            ? words("plaza.fish.dayOnly")
+            : "";
+    return `<li class="pz-fish${known ? "" : " unknown"}" data-fish="${f.id}" data-rarity="${f.rarity}" style="--rar:${r.color}">${fishArt(f, known)}<b>${known ? esc(fishName(f)) : "???"}</b><small><span class="rar">${fishRarity(f.rarity)}</span>${known ? ` · ${esc(fishElement(f))}` : ""}</small><small>${!known ? when || words("plaza.fish.notCaught") : book![f.id] ? words("plaza.fish.caughtTimes", { n: book![f.id] }) : words("plaza.fish.caught")}</small>${known ? "" : `<small class="first">${words("plaza.fish.firstCoins", { coins: r.firstCoins })}</small>`}</li>`;
   }).join("");
   return { caught, total: PLAZA_FISH.length, html: cards };
 }
@@ -824,5 +850,5 @@ export function fishBook(book: Record<string, number> | undefined) {
  * its first-catch coins when it is new to the book. */
 export function catchCard(f: PlazaFish, first = false) {
   const r = PLAZA_FISH_RARITY[f.rarity];
-  return `<div class="pz-catch-card${first ? " new" : ""}" data-rarity="${f.rarity}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? '<span class="badge">NEW</span>' : ""}${fishArt(f, true)}<small>${first ? "First catch!" : "You caught"}</small><b>${esc(f.name)}</b><span class="meta"><i>${r.name}</i> · ${esc(f.element)}</span>${first ? `<em>+${r.firstCoins} coins</em>` : ""}</div>`;
+  return `<div class="pz-catch-card${first ? " new" : ""}" data-rarity="${f.rarity}" style="--rar:${r.color}"><span class="rays" aria-hidden="true"></span>${first ? `<span class="badge">${words("plaza.fish.new")}</span>` : ""}${fishArt(f, true)}<small>${words(first ? "plaza.fish.firstCatch" : "plaza.fish.youCaught")}</small><b>${esc(fishName(f))}</b><span class="meta"><i>${fishRarity(f.rarity)}</i> · ${esc(fishElement(f))}</span>${first ? `<em>${words("plaza.coins", { coins: r.firstCoins })}</em>` : ""}</div>`;
 }

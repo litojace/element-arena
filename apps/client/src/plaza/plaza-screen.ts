@@ -5,6 +5,7 @@ import type { PlazaProgress } from "../../../../packages/shared/src/plaza";
 import { openPlaza } from "./plaza-scene";
 import type { PlazaView } from "./plaza-view";
 import type { Flat } from "../creature-design";
+import { t } from "../i18n";
 
 /**
  * The Plaza scene of the hub (hub redesign phase 3): the typed entry point
@@ -133,7 +134,7 @@ export function openPlazaScreen(options: PlazaScreenOptions): PlazaScreen {
       { character },
       (reply: Reply | undefined) => {
         if (!reply?.ok) {
-          options.toast(reply?.error ?? "The Plaza is busy. Try again soon.");
+          options.toast(reply?.error ?? t("plaza.busy"));
           finish(true, false);
         }
       },
