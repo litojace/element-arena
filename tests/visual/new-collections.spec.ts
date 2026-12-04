@@ -19,6 +19,7 @@ const COLLECTIONS = [
   "rainy-day",
   "grand-prix",
   "sun-dynasty",
+  "wa-no-kokoro",
 ];
 const SIZES = [
   { name: "844x390", width: 844, height: 390, phone: true, all: true },

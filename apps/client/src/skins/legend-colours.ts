@@ -13,7 +13,7 @@ const S = (hue: number, sat: number): Second => ({ hue, sat });
 const FACE_LIGHT: CharacterId[] = ["voltkit", "coilemur", "mossloth", "pangrove", "wombolder"];
 
 const TABLE: Record<
-  "nova-vanguard" | "sky-pirates" | "hon-viet" | "stars-stripes" | "sun-dynasty",
+  "nova-vanguard" | "sky-pirates" | "hon-viet" | "stars-stripes" | "sun-dynasty" | "wa-no-kokoro",
   Record<CharacterId, Second>
 > = {
   // Nova Vanguard: markings in a colour of the hero's power.
@@ -121,6 +121,27 @@ const TABLE: Record<
     shadopus: S(215, 0.45), // papyrus, ink lapis
     pangrove: S(40, 0.55), // palm green, date gold
     mossloth: S(175, 0.4), // desert rose, turquoise
+  },
+  // Wa no Kokoro: lantern gold, vermilion and the figure's own accent.
+  "wa-no-kokoro": {
+    voltkit: S(50, 0.7), // storm indigo, lightning gold
+    cindrake: S(15, 0.65), // happi indigo, drum-fire vermilion
+    tidefin: S(5, 0.6), // golden koi, koi red
+    auralynx: S(355, 0.55), // lucky gold, bib red
+    lumoth: S(75, 0.6), // summer night, firefly lime
+    mystowl: S(48, 0.6), // Milky Way blue, star gold
+    terradon: S(10, 0.55), // navy lacing, vermilion lacquer
+    duskveil: S(45, 0.45), // lantern vermilion, candle gold
+    coilemur: S(30, 0.5), // young bamboo, karakuri brass
+    pyranda: S(38, 0.6), // sakura mochi, taiyaki gold
+    glacelle: S(205, 0.5), // fresh snow, icicle blue
+    halcyra: S(45, 0.35), // murasaki, bow-wood gold
+    sunbara: S(52, 0.7), // hot-spring jade, yuzu yellow
+    astrabun: S(230, 0.35), // susuki gold, moonlit blue
+    wombolder: S(45, 0.6), // daruma crimson, gold
+    shadopus: S(230, 0.4), // persimmon dusk, night indigo
+    pangrove: S(110, 0.45), // sakura pink, new leaves
+    mossloth: S(40, 0.4), // matcha, bamboo whisk
   },
 };
 
