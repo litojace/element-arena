@@ -10,6 +10,7 @@
  * and raid rewards. A guest saves their account here. Share card draws the
  * card as a picture (screens/profile.ts). Every number is the server's.
  */
+import { petBadge, petCompanion, type PetOnCard } from "../pets/pet-badge";
 import {
   CHARACTERS,
   FIGHTER_IDS,
@@ -101,6 +102,8 @@ export interface ProfileData {
   canOpen?: (id: string) => boolean;
   /** An opened bot match offers to play that bot again. */
   replay?: boolean;
+  /** The pet that follows you (docs/pets.md), shown on the card. */
+  pet?: PetOnCard;
 }
 export interface ProfileView {
   /** The title being equipped ("" for no title), while the server answers. */
@@ -301,7 +304,12 @@ export function playerCard(d: ProfileData, label = "Your player card") {
     best ? tag(best.text) : "",
     honorTag(d.progress),
   ].join("");
-  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}"><span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span></span></aside>`;
+  // The pet that follows you, under the tags (pets/pet-badge.ts); on a
+  // phone held sideways, beside your portrait instead.
+  const badge = petBadge(d.pet, "pf-card", "Your");
+  const pet = badge ? `<span class="pf-card-pet">${badge}</span>` : "";
+  const companion = petCompanion(d.pet, "pf-card");
+  return `<aside class="pf-card" style="--el:${elVar(d.fighter)}" aria-label="${esc(label)}"><span class="pf-card-art pf-card-avatar" aria-hidden="true">${identityPortrait({ avatar: d.avatar, raidLook: d.look, raidClears: d.clears })}${companion}</span><span class="pf-card-text">${d.title ? `<small class="pf-card-title">${titleTag(d.title, d.titleColor, { fit: true })}</small>` : ""}<b class="pf-card-name">${esc(d.name)}</b><span class="pf-card-tags">${tags}</span>${pet}</span></aside>`;
 }
 
 function tiles(d: ProfileData) {

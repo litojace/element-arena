@@ -146,6 +146,8 @@ import { FrameCap } from "../frame-cap";
 import { PreviewPerf } from "../preview-perf";
 import { sceneLines, setPerfSource } from "../perf-hud";
 import { depthSort, slices, spot } from "./plaza-depth";
+import { petFor } from "./plaza-pets";
+import { petBadge, petLine } from "../pets/pet-badge";
 import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
@@ -2191,7 +2193,17 @@ export function openPlaza(options) {
         (b) =>
           Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
       );
-    if (who) return who.bot ? showBotCard(who) : showCard(who);
+    if (who) {
+      // A finger's tap opens the card under it, and the browser's click
+      // for that tap comes after: it pressed whatever button of the card
+      // had opened under the finger (a hug sent, the card shut). That
+      // click is let go (the card's click handler).
+      openTap =
+        e.pointerType === "mouse"
+          ? null
+          : { x: e.clientX, y: e.clientY, t: performance.now() };
+      return who.bot ? showBotCard(who) : showCard(who);
+    }
     hideCard();
     // Fishing: the playground doesn't take you anywhere (Leave does).
     if (fishing.active) return;
@@ -2326,9 +2338,18 @@ export function openPlaza(options) {
     const card = $("pz-card");
     // Who they are: their avatar (docs/hidden-picks.md, "Avatars").
     const photo = photoIdOf(p.avatar);
-    card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? `Lv ${p.level}` : ""}</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", "Add friend")}</button><button type="button" data-pc="party">${iconLabel("friends", "Invite to party")}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", "Report picture")}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", "Report")}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", "Block")}</button></div>`;
+    card.innerHTML = `<div class="pc-h"><img class="pc-avatar" src="${avatarSrc(p.avatar)}" alt=""><div><b>${esc(p.name)}</b><small>${p.level ? `Lv ${p.level}` : ""}${cardPetLine(p, !!p.level)}</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${p.title ? titleTag(p.title, p.titleColor) : ""}${cardPet(p)}${pairButtons()}<div class="pc-acts"><button type="button" data-pc="friend">${iconLabel("add-friend", "Add friend")}</button><button type="button" data-pc="party">${iconLabel("friends", "Invite to party")}</button></div><div class="pc-acts pc-safety">${photo ? `<button type="button" data-pc="report-photo">${iconLabel("report", "Report picture")}</button>` : ""}<button type="button" data-pc="report">${iconLabel("report", "Report")}</button><button type="button" data-pc="block" class="pc-block">${iconLabel("block", "Block")}</button></div>`;
     card.hidden = false;
   }
+  /** The pet that follows them (pets/pet-badge.ts), on its own row; on a
+   *  phone held sideways, in one line beside their level instead (no room
+   *  for the row: themes/poster/pets.css). */
+  const cardPet = (p) =>
+    p.pet ? `<div class="pc-pet">${petBadge(p.pet, "pz-card")}</div>` : "";
+  const cardPetLine = (p, after) =>
+    p.pet
+      ? `<span class="pc-pet-line">${after ? '<span aria-hidden="true"> · </span>' : ""}${petLine(p.pet, "pz-card")}</span>`
+      : "";
   const pairButtons = () =>
     `<div class="pc-acts pc-pair">${PLAZA_PAIR_EMOTES.map((e) => `<button type="button" data-pc="pair" data-kind="${e.id}"><span class="pc-emo" aria-hidden="true">${e.icon}</span>${e.label}</button>`).join("")}</div>`;
   /** A townsperson's card: who they are (their fighter, not an account)
@@ -2339,14 +2360,24 @@ export function openPlaza(options) {
     if (!p) return;
     cardFor = p;
     const card = $("pz-card");
-    card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>Plaza local</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${pairButtons()}`;
+    card.innerHTML = `<div class="pc-h"><img class="pc-folk" src="${b.img?.src ?? ""}" alt=""><div><b>${esc(p.name)}</b><small>Plaza local${cardPetLine(p, true)}</small></div><button type="button" class="x" data-pc="close" aria-label="Close">✕</button></div>${cardPet(p)}${pairButtons()}`;
     card.hidden = false;
   }
   function hideCard() {
     cardFor = null;
     $("pz-card").hidden = true;
   }
+  /** The tap that opened the card (its click is not a press on the card). */
+  let openTap = null;
   $("pz-card").addEventListener("click", async (e) => {
+    const tap = openTap;
+    openTap = null;
+    if (
+      tap &&
+      performance.now() - tap.t < 800 &&
+      Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 16
+    )
+      return;
     const b = e.target.closest("[data-pc]");
     if (!b) return;
     if (b.dataset.pc === "close" || !cardFor) return hideCard();
@@ -3405,6 +3436,7 @@ export function openPlaza(options) {
           entrance: p.look?.entrance ?? null,
           victory: p.look?.victory ?? null,
           img: imageFor(p.character, p.skin, p.look?.skin ?? null),
+          pet: petFor(b.pet, p.pet),
         });
         // Their wardrobe comes a moment after they do.
         greetArrival(b);
@@ -3412,6 +3444,8 @@ export function openPlaza(options) {
       // Your own fighter and skins come from your saved wardrobe (look()), at
       // once: the server's copy starts bare until it has read the wardrobe.
       if (p.id === meId) {
+        // Your pet as the server read it (the Shop's Take along saves it).
+        P.pet = petFor(P.pet, p.pet);
         P.name = p.name;
         P.title = p.title ?? null;
         P.titleColor = p.titleColor ?? null;
@@ -3431,6 +3465,7 @@ export function openPlaza(options) {
       // before the first snapshot says which one is you).
       const mine = profiles.get(meId);
       if (mine) {
+        P.pet = petFor(P.pet, mine.pet);
         P.title = mine.title ?? null;
         P.titleColor = mine.titleColor ?? null;
       }
@@ -3524,6 +3559,7 @@ export function openPlaza(options) {
             p?.skin ?? null,
             p?.look?.skin ?? null,
           ),
+          pet: petFor(null, p?.pet),
           emoteIdx: 0,
         });
         others.set(id, b);
@@ -6136,6 +6172,15 @@ export function openPlaza(options) {
           name: b === P ? "me" : "body",
         }),
       ),
+      // Pets stand on the ground beside their people, sorted with them.
+      ...BODIES()
+        .filter((b) => b.pet?.ready)
+        .map((b) =>
+          spot(b.pet.x, b.pet.y, 8, 50, () => b.pet.draw(g, time, reduced), {
+            sw: 24,
+            name: b === P ? "my-pet" : "their-pet",
+          }),
+        ),
     ];
     // Only what can reach the view (things reach up to ~340 px).
     const shown = items.filter(
@@ -6562,6 +6607,8 @@ export function openPlaza(options) {
         );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
+        // Their pet trots after them (plaza-pets.ts).
+        if (b.pet) b.pet.step(b, dt, T, reduced);
       }
       if (net.ball) {
         // Your kicks move it at once; the server's ball keeps it honest.

@@ -500,3 +500,172 @@
   white-space: normal;
   text-wrap: pretty;
 }
+
+/* ── The pet on a player card (pets/pet-badge.ts) ──
+   The pet that follows them, on the Plaza's card (tap someone) and on your
+   own player card: the pet still, its rarity and kind, and its skin's name
+   on its own line, never cut. An ink chip edged in its rarity's colour
+   (--r, from [data-rarity]), a finger tall. */
+:root[data-ui="poster"] .pet-badge {
+  display: inline-grid;
+  grid-template-columns: 40px minmax(0, auto);
+  align-items: center;
+  column-gap: 8px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 2px 12px 2px 4px;
+  background: var(--ink-2);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--r) 70%, transparent);
+  text-align: left;
+  vertical-align: middle;
+}
+:root[data-ui="poster"] .pet-badge-art {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+:root[data-ui="poster"] .pet-badge-text {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .pet-badge-kind {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.2;
+}
+:root[data-ui="poster"] .pet-badge-kind > small {
+  font-size: var(--fs-micro);
+  font-weight: 700;
+  color: var(--ui-dim);
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .pet-badge-name {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--fs-small);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+/* On the Plaza's card: its own row under the name. The card's rule for
+   every b and small (one line, cut with "…", plaza.css) is for the name
+   and title; a pet's name wraps instead. */
+:root[data-ui="poster"] .plaza-layer .pz-card .pc-pet {
+  display: flex;
+}
+/* As wide as the button rows under it, so the card reads as one set. */
+:root[data-ui="poster"] .plaza-layer .pz-card .pc-pet .pet-badge {
+  width: 100%;
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+:root[data-ui="poster"] .plaza-layer .pz-card .pet-badge :is(b, small) {
+  display: block;
+  overflow: visible;
+  white-space: normal;
+  text-overflow: clip;
+}
+:root[data-ui="poster"] .plaza-layer .pz-card .pet-badge-kind > small {
+  white-space: nowrap;
+  font-size: var(--fs-micro);
+}
+/* On your player card: under your tags, centred like them. */
+:root[data-ui="poster"] .pf-card-pet {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+
+/* ── Your pet beside your portrait (phones held sideways) ──
+   The player card's column there is 210 px wide and short: a badge row
+   under the tags shrank the avatar from about 93 px to 57–66 px. So the
+   pet stands beside the portrait, on the room the card keeps for frames
+   (profile.css: the portrait is the biggest square that fits 1.4 times
+   across and 1.71 times down), its feet level with the portrait's foot, on
+   a floor of its rarity's colour. The badge's words stay for screen
+   readers. */
+:root[data-ui="poster"] .pet-companion {
+  display: none;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pf-card-avatar {
+    position: relative;
+  }
+  :root[data-ui="poster"] .pf-card-avatar > .pet-companion {
+    --pf-portrait: min(100cqw / 1.4, 100cqh / 1.71);
+    position: absolute;
+    display: block;
+    width: 52px;
+    height: 52px;
+    left: min(calc(50% + var(--pf-portrait) / 2), calc(100% - 54px));
+    /* Its feet (92% down the art) on the portrait's foot. */
+    top: calc(50% + var(--pf-portrait) / 2 - 48px);
+    pointer-events: none;
+  }
+  :root[data-ui="poster"] .pf-card-avatar > .pet-companion::before {
+    content: "";
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    top: 92%;
+    height: 18%;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--r) 70%, transparent),
+      transparent
+    );
+  }
+  :root[data-ui="poster"] .pet-companion-art {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 3px 3px #0008);
+  }
+  :root[data-ui="poster"] .pf-card-pet {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* ── The pet in a line (pets/pet-badge.ts, petLine) ──
+   The Plaza's card on a phone held sideways: a player's card already
+   reaches the foot of a 375 px screen, so their pet goes beside their
+   level, under their name (its picture and its skin's name in its
+   rarity's colour), and the badge's row is the desktop's. */
+:root[data-ui="poster"] .plaza-layer .pz-card .pc-pet-line {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-card .pc-pet {
+  display: none;
+}
+:root[data-ui="poster"] .plaza-layer.phone .pz-card .pc-pet-line {
+  display: inline;
+}
+:root[data-ui="poster"] .pet-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  vertical-align: middle;
+}
+:root[data-ui="poster"] .pet-line-art {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: -4px 0;
+}
+:root[data-ui="poster"] .pet-line-name {
+  font-weight: 700;
+  color: var(--r);
+}
