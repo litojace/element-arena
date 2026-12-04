@@ -1107,6 +1107,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-master": "원소의 지배자",
   "shop.title.good-sport": "매너왕",
   "shop.title.rival-slayer": "라이벌 격파자",
+  "shop.title.weekend-champion": "주말 챔피언",
   "shop.title.newbie": "뉴비",
   "shop.title.pupil": "견습생",
   "shop.title.specialist": "스페셜리스트",

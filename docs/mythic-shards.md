@@ -194,6 +194,8 @@ Làm ngày 1/12, theo yêu cầu "làm luôn những việc tiếp theo".
 
 ## 10. Bước tiếp theo đã đề xuất (chưa làm)
 
-1. Số lần được vinh danh trên thẻ người chơi.
-2. Đối thủ truyền kiếp, pha hay nhất ngày trên màn LED ở Plaza, giải đấu mini
-   cuối tuần.
+1. Số lần được vinh danh trên thẻ người chơi (đã làm, migration
+   `20261202140000`).
+2. Đối thủ truyền kiếp (đã làm, `20261202150000`), pha hay nhất ngày trên màn
+   LED ở Plaza (đã làm, `20261202160000`), giải đấu mini cuối tuần (đã làm
+   4/12: bảng điểm trong Golden Hour, [docs/weekend-cup.md](weekend-cup.md)).

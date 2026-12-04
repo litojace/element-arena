@@ -2335,15 +2335,32 @@ export function openPlaza(options) {
     target = null;
     route = [];
     routeEnd = null;
+    walkGoal = null;
     if (clickMark?.ok) clickMark = null;
   }
   let route = [],
     routeEnd = null,
     replannedAt = 0;
-  function walkTo(w, click = false) {
+  /**
+   * Where the last walk was going (its way's last point), kept once it
+   * ends: on a slow device a frame a second long can carry you past it,
+   * the walk ends there, and the server's copy, a frame behind, then pulls
+   * you back to wherever its own stick took it (the dock walk stopped up
+   * to 40 px short at 8x CPU throttle, 1 run in 3; CI runners, 4 Dec). So
+   * once you stand still away from it, where the server has you too, the
+   * walk goes again, twice at most (inputDir). The keys, the stick or
+   * another walk forget it.
+   */
+  let walkGoal = null,
+    walkEnd = null,
+    walkAgain = 0;
+  function walkTo(w, click = false, again = false) {
     routeEnd = w;
     route = plazaPath(P, w);
     const end = route[route.length - 1];
+    walkEnd = end ? { x: end.x, y: end.y } : null;
+    walkGoal = null;
+    if (!again) walkAgain = 0;
     target = route.shift() ?? null;
     replannedAt = performance.now();
     // The click marker (as in MOBAs and ARPGs): where you're going, or a
@@ -3184,6 +3201,7 @@ export function openPlaza(options) {
   function standStill() {
     keys.clear();
     target = null;
+    walkGoal = null;
     joyReset();
     if (sent.x || sent.y) {
       socket.emit("plaza-input", { dx: 0, dy: 0, ...stamp() });
@@ -3470,6 +3488,24 @@ export function openPlaza(options) {
       y += joy.y;
     }
     if (!target) route = [];
+    // A walk that ended away from where it was going (walkGoal): again,
+    // once you stand still where the server has you too (its pull back
+    // comes after the walk ends), so a long frame's overshoot and that
+    // pull don't leave you short of the dock's end.
+    if (
+      !x &&
+      !y &&
+      !target &&
+      walkGoal &&
+      P.speed < 1 &&
+      (!srv || Math.hypot(srv.x - P.x, srv.y - P.y) < 4)
+    ) {
+      const far = Math.hypot(P.x - walkGoal.x, P.y - walkGoal.y) > 12;
+      if (far && walkAgain < 2) {
+        walkAgain++;
+        walkTo(walkGoal, false, true);
+      } else walkGoal = null;
+    }
     steerK = 1;
     // Held up on the way (someone in it, a bump): find the way again.
     if (
@@ -3509,7 +3545,10 @@ export function openPlaza(options) {
       // A turn on the way is passed a little early, so you round it.
       if (passed || d < (route.length ? 18 : 10)) {
         target = route.shift() ?? null;
-        if (!target) routeEnd = null;
+        if (!target) {
+          routeEnd = null;
+          walkGoal = walkEnd;
+        }
       } else {
         // Slower as you come in, so a long frame (a slow device, under 20
         // fps) doesn't carry you past the turn and back again: the stick

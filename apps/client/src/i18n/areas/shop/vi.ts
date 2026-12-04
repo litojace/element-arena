@@ -1155,6 +1155,7 @@ const lines: Lines<typeof shop> = {
   "shop.title.elemental-master": "Chủ Nhân Nguyên Tố",
   "shop.title.good-sport": "Fair Play",
   "shop.title.rival-slayer": "Hạ Gục Kình Địch",
+  "shop.title.weekend-champion": "Vua Cuối Tuần",
   "shop.title.newbie": "Tân Binh",
   "shop.title.pupil": "Học Trò",
   "shop.title.specialist": "Chuyên Gia",
