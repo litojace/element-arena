@@ -18,8 +18,9 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 // phone held sideways, with the Dynamic Island, and on a desktop. What
 // title-screen.spec, feature-unlocks.spec, lobby.spec and battle-settings
 // .spec hold in English: no word cut or spilling out of its box, nothing
-// outside the screen or its safe area.
-const LANGS: Locale[] = ["vi", "es", "zh-Hans", "ja", "ko"];
+// outside the screen or its safe area. English runs too, as the baseline
+// the others are held to (the title's words on its ink slab).
+const LANGS: Locale[] = ["en", "vi", "es", "zh-Hans", "ja", "ko"];
 const SIZES = [
   { width: 667, height: 375, phone: true, island: false },
   { width: 852, height: 393, phone: true, island: true },
@@ -49,7 +50,10 @@ function cut(page: Page, selectors: string) {
         const wide = e.scrollWidth - e.clientWidth + (ellipsis ? 1 : 0);
         // A one-line box with an ellipsis reads a few px taller than its
         // line in any language ("tester" too); a cut mark is more.
-        const clips = getComputedStyle(e).overflowY !== "visible";
+        // English, the baseline, has no marks above its capitals to cut.
+        const clips =
+          document.documentElement.lang !== "en" &&
+          getComputedStyle(e).overflowY !== "visible";
         const tall = clips ? e.scrollHeight - e.clientHeight - 3 : 0;
         return { e, wide, tall };
       })

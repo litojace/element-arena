@@ -1187,3 +1187,12 @@
     letter-spacing: 0.01em;
   }
 }
+
+/* The Party sheet's buttons (party-sheet.ts: Invite, and Ready check for
+   the leader): one width, the widest label's, as a panel foot's are
+   (ui/components.css). Each to its own label left "READY CHECK" wider than
+   INVITE beside it. */
+:root[data-ui="poster"] .party-sheet > .ui-actions {
+  inline-size: fit-content;
+  grid-auto-columns: minmax(var(--act-w), 1fr);
+}

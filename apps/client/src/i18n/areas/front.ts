@@ -67,7 +67,7 @@ export const front = strings(
   },
   {
     vi: {
-      "front.kicker": "Đấu pet nguyên tố real-time",
+      "front.kicker": "Đại chiến pet nguyên tố",
       "front.tap": "Chạm để bắt đầu",
       "front.click": "Bấm để bắt đầu",
       "front.connecting": "Đang kết nối…",
@@ -121,7 +121,7 @@ export const front = strings(
       "front.link.emailFailed": "Link email này không chạy. Thử lại nha.",
     },
     es: {
-      "front.kicker": "Duelos de criaturas en vivo",
+      "front.kicker": "Duelos de criaturas",
       "front.tap": "Toca para empezar",
       "front.click": "Haz clic para empezar",
       "front.connecting": "Conectando…",
