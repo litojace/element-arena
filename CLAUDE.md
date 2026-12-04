@@ -110,7 +110,11 @@ nobody sees in those pictures or words needs no README change.
 **Six languages** (owner, 3 Dec): English, Vietnamese, Spanish, Simplified
 Chinese, Japanese and Korean, each cute, funny and Gen Z, never rude
 ([docs/localization.md](docs/localization.md): the voice, the glossary and
-which screens are done). On a translated screen (most are: its table) every word
+which screens are done). **English included** (owner, 4 Dec): every new or
+changed English line, in the game and on the website, is written in that
+voice from the start, by the rules in docs/localization.md, "English (en)":
+plain buttons, the fun in notes, toasts, rewards and flavour, warnings
+exact, legal wording untouched. On a translated screen (most are: its table) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
 languages of its area folder (`i18n/areas/<area>/`) in the same change; look at the longest
 languages (Spanish, Vietnamese) at 667×375 too. Vietnamese headings are

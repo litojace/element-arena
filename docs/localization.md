@@ -119,6 +119,14 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
 One idea for all six: **a friend who plays the game with you**. Warm,
 playful, a little cheeky, and always clear.
 
+**English too** (owner, 4 Dec 2026: "bây giờ những ngôn ngữ khác đã theo
+phong cách vui tươi gen Z rồi, nên giờ còn mỗi english thôi", the other
+languages are fun and Gen Z now, only English is left). English was the
+plain source the others were translated from. It now speaks in the same
+voice, and every new line, in the game and on the website, is written that
+way from the start. The other languages translate the meaning, not the
+words: a joke that works in English may become a different joke in Korean.
+
 - **Buttons and labels are plain and short**: Open, Log out, Leave match.
   Slang there makes a player stop and think. The fun goes in the small
   lines under them, in toasts, empty states, rewards and celebrations.
@@ -132,6 +140,45 @@ playful, a little cheeky, and always clear.
 - **Native first**: write what a player of that language would write, not
   English word for word. A translation that reads like a translation is
   wrong even when every word is right.
+
+### English (en)
+
+US English, talking to the player as **you**, with contractions (you're,
+let's, don't). A friend on voice chat: hyped when they win, chill when
+they lose, never smug.
+
+- **Buttons and labels stay plain**: Play, Open, Log out, Leave match, in
+  the case the screen already uses. A player should never stop to decode a
+  button.
+- **The fun lives around them**: notes, toasts, empty states, rewards,
+  level-ups, loading lines, item and fighter flavour: "No XP this time ·
+  play 20 real seconds and it counts.", "Rank up! A whole new tier.",
+  "Nobody online yet. Invite your crew!"
+- **Slang that lasts, that every player knows**: GG, clutch, W, let's go,
+  vibe, lowkey, glow-up, cozy, iconic, big brain, speedrun, bestie, chef's
+  kiss, main character. One at most in a line; most lines need none. The
+  warmth comes from how a line is said, not from stacking slang.
+- **Never**: chat abbreviations in the interface (fr, ngl, tbh, rn, w/),
+  this month's memes (rizz, skibidi, gyatt, "it's giving", "who dis"),
+  anything that mocks the player ("skill issue", "L + ratio", "cope"),
+  swear words or their stand-ins (wtf, af), and emoji in lines (the icons
+  do that).
+- **Errors say what happened and what to do**, kindly: "Couldn't save your
+  XP. Check your connection and try again?" An "Oops!" alone tells nobody
+  anything.
+- **Warnings stay serious and exact**: what a forfeit costs, losing guest
+  progress, deleting a friend, a raid ending for the team. A soft word is
+  fine; a joke is not.
+- **Skills, items and rules: what it does comes first**, with every number
+  and in the same order; a short flavour clause may follow. Names are names
+  (fighters, bosses, skills, skins, sets, places): the voice never renames
+  them.
+- **Exclamation marks** for celebrations and greetings, not everyday
+  labels. Title Case stays where a screen uses it (tabs, headings).
+- **Length**: a line that grows past its Spanish or Vietnamese line may not
+  fit its box; look at the screen at 667×375.
+- **Legal wording does not change voice**: age gate statements, account
+  deletion, privacy, terms and store listings stay as exact as they are.
 
 ### Tiếng Việt (vi)
 
