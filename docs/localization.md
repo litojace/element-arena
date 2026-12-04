@@ -155,11 +155,12 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Graphics: Auto/High/Low  | Tự động / Cao / Thấp        | Auto / Alto / Bajo                   | 自动/高/低         | オート / 高 / 低               | 자동 / 높음 / 낮음   |
 | On / Off                 | Bật / Tắt                   | Sí / No                              | 开 / 关            | オン / オフ                    | 켬 / 끔              |
 | Mission                  | Nhiệm vụ                    | Misión                               | 任务               | ミッション                     | 미션                 |
-| Journey                  | Hành trình                  | Travesía                             | 旅程               | ジャーニー                     | 여정                 |
+| Journey                  | Lộ trình                    | Travesía                             | 旅程               | 旅路                           | 여정                 |
 | Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
 | Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
 | Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
 | Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |
+| Rank road / rank tier    | Thang hạng / bậc            | Ruta de rangos / rango               | 段位之路 / 段位    | ランクロード / ティア          | 랭크 로드 / 티어     |
 | Rating                   | điểm                        | puntos                               | 积分               | レート                         | 점수                 |
 | Placement matches        | trận định hạng              | partidas de clasificación            | 定级赛             | ランク決定戦                   | 배치고사             |
 | Mastery                  | Thông thạo                  | Maestría                             | 熟练度             | 熟練度                         | 숙련도               |

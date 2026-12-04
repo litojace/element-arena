@@ -510,9 +510,9 @@ export const progress = strings(
       "progress.missionHelp.ffa-wins":
         "Chọn Hỗn chiến, đấu với người chơi khác không có bot, và thắng trọn trận. Trận phải kéo dài ít nhất 20 giây. Thắng 1v1 hay 2v2 không tính.",
 
-      "progress.journey.title": "Hành trình",
+      "progress.journey.title": "Lộ trình",
       "progress.journey.kicker": "Mùa · {season}",
-      "progress.journey.sections": "Các mục Hành trình",
+      "progress.journey.sections": "Các mục Lộ trình",
       "progress.journey.tab.season": "Mùa",
       "progress.journey.tab.levels": "Cấp độ",
       "progress.journey.tab.arcade": "Arcade tuần",
@@ -1532,9 +1532,9 @@ export const progress = strings(
       "progress.missionHelp.ffa-wins":
         "乱戦を選んで、BOTなしでほかのプレイヤーと戦って最後まで勝ってね。試合は20秒以上必要。1v1と2v2の勝利は入らないよ。",
 
-      "progress.journey.title": "ジャーニー",
+      "progress.journey.title": "旅路",
       "progress.journey.kicker": "シーズン · {season}",
-      "progress.journey.sections": "ジャーニーの項目",
+      "progress.journey.sections": "旅路の項目",
       "progress.journey.tab.season": "シーズン",
       "progress.journey.tab.levels": "レベル",
       "progress.journey.tab.arcade": "週替わりアーケード",

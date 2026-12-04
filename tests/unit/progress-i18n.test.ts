@@ -135,7 +135,7 @@ describe("the screens in another language", () => {
         look,
         champion: "voltkit",
       });
-      expect(s).toContain("ジャーニー");
+      expect(s).toContain("旅路");
       expect(s).not.toMatch(/undefined|NaN|\{\w+\}/);
     }
   });

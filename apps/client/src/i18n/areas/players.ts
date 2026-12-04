@@ -543,7 +543,7 @@ export const players = strings(
       "players.titles.on": "Đã đeo danh hiệu. Mọi người thấy liền nè.",
       "players.titles.off": "Đã tháo danh hiệu.",
 
-      "players.journey": "Hành trình",
+      "players.journey": "Lộ trình",
       "players.journey.tier": "Bậc {tier} / {tiers} · {theme}",
       "players.journey.note": "Cấp độ và lộ trình mùa",
       "players.journey.progress": "Tiến độ lên cấp tiếp theo",
@@ -724,7 +724,7 @@ export const players = strings(
       "players.ranks.kicker": "Mùa · {season}",
       "players.ranks.kickerEnds": "Mùa · {season} · còn {time}",
       "players.ranks.scope": "Xếp hạng của ai",
-      "players.ranks.scope.road": "Lộ trình",
+      "players.ranks.scope.road": "Thang hạng",
       "players.ranks.scope.everyone": "Mọi người",
       "players.ranks.scope.friends": "Bạn bè",
       "players.ranks.scope.season": "Mùa",
@@ -736,7 +736,7 @@ export const players = strings(
       "players.ranks.rules.count":
         "Chỉ tính các trận đã xác nhận với người chơi khác: trận với bot và trận có người bỏ ngang không đổi điểm.",
       "players.ranks.rules.road":
-        "Lộ trình có {tiers} bậc, mỗi bậc ba nấc (III, II, I). Lên tới một bậc là nhận danh hiệu và xu của bậc đó, một lần, giữ luôn dù sau này tụt điểm. Đeo danh hiệu ở thẻ người chơi nha.",
+        "Thang hạng có {tiers} bậc, mỗi bậc ba nấc (III, II, I). Lên tới một bậc là nhận danh hiệu và xu của bậc đó, một lần, giữ luôn dù sau này tụt điểm. Đeo danh hiệu ở thẻ người chơi nha.",
       "players.ranks.rules.shield":
         "Lên bậc mới còn được tặng một {shield}: lần thua đầu tiên đáng lẽ làm bạn rớt bậc sẽ giữ bạn lại ở nấc đầu của bậc đó.",
       "players.ranks.rules.shieldWord": "khiên",
@@ -763,7 +763,7 @@ export const players = strings(
       "players.ranks.title": "Danh hiệu",
       "players.ranks.earned": "Đã đạt",
       "players.ranks.you": "Bạn",
-      "players.ranks.road": "Lộ trình hạng, bậc cao nhất trước",
+      "players.ranks.road": "Thang hạng, bậc cao nhất trước",
       "players.ranks.road.tier": "Bậc",
       "players.ranks.road.from": "Từ",
       "players.ranks.road.steps": "Nấc",
@@ -772,7 +772,7 @@ export const players = strings(
       "players.ranks.road.label": "{tier}, từ {rating} điểm: xem phần thưởng",
       "players.ranks.road.labelYou":
         "{tier}, bậc của bạn, nấc {step}, từ {rating} điểm: xem phần thưởng",
-      "players.ranks.preview.kicker": "Lộ trình hạng · {tier}",
+      "players.ranks.preview.kicker": "Thang hạng · {tier}",
       "players.ranks.preview.name": "Danh hiệu {tier}",
       "players.ranks.preview.reward": "Thưởng",
       "players.ranks.preview.how": "Cách nhận",
@@ -979,8 +979,8 @@ export const players = strings(
       "players.titles.off": "Título quitado.",
 
       "players.journey": "Travesía",
-      "players.journey.tier": "Nivel {tier} / {tiers} · {theme}",
-      "players.journey.note": "Niveles y el camino de temporada",
+      "players.journey.tier": "Tier {tier} / {tiers} · {theme}",
+      "players.journey.note": "Niveles y la ruta de temporada",
       "players.journey.progress": "Progreso al siguiente nivel",
       "players.ranked": "Competitivo",
       "players.ranks": "Rangos",
@@ -1173,12 +1173,12 @@ export const players = strings(
       "players.ranks.rules.count":
         "Solo cuentan las partidas confirmadas contra otras personas: las partidas contra bots y las que alguien abandonó no cambian los puntos.",
       "players.ranks.rules.road":
-        "La ruta tiene {tiers} niveles de tres pasos (III, II, I). Al llegar a un nivel te llevas su título y sus monedas, una vez, y son tuyos aunque luego bajes. Ponte el título desde tu perfil.",
+        "La ruta tiene {tiers} rangos de tres pasos (III, II, I). Al llegar a un rango te llevas su título y sus monedas, una vez, y son tuyos aunque luego bajes. Ponte el título desde tu perfil.",
       "players.ranks.rules.shield":
-        "Llegar a un nivel nuevo también te da un {shield}: la primera derrota que te sacaría del nivel te deja en su primer paso.",
+        "Llegar a un rango nuevo también te da un {shield}: la primera derrota que te sacaría del rango te deja en su primer paso.",
       "players.ranks.rules.shieldWord": "escudo",
       "players.ranks.rules.season":
-        "Cada mes es una temporada. Al final recibes la insignia del mes por el mejor nivel que alcanzaste, y monedas: Spark {spark}, hasta Legend {legend}. Luego los puntos de todos regresan una cuarta parte hacia 1000, así que cada temporada es una carrera nueva. Los títulos que ganaste se quedan, los viejos también.",
+        "Cada mes es una temporada. Al final recibes la insignia del mes por el mejor rango que alcanzaste, y monedas: Spark {spark}, hasta Legend {legend}. Luego los puntos de todos regresan una cuarta parte hacia 1000, así que cada temporada es una carrera nueva. Los títulos que ganaste se quedan, los viejos también.",
       "players.ranks.shield": "Escudo listo",
       "players.ranks.shield.more": "· aguanta una derrota",
       "players.ranks.season.now":
@@ -1190,7 +1190,7 @@ export const players = strings(
       "players.ranks.season.placing":
         "Termina tus {n} partidas de clasificación contra personas y llega a {tier} por una insignia y {coins} monedas.",
       "players.ranks.season.pays":
-        "Lo que paga cada nivel al final de la temporada",
+        "Lo que paga cada rango al final de la temporada",
       "players.ranks.season.none": "Aún no tienes insignias de temporada.",
       "players.ranks.yours": "Tu rango",
       "players.ranks.unrated":
@@ -1201,17 +1201,17 @@ export const players = strings(
       "players.ranks.title": "Título",
       "players.ranks.earned": "Conseguido",
       "players.ranks.you": "Tú",
-      "players.ranks.road": "Ruta de rangos, el nivel más alto primero",
-      "players.ranks.road.tier": "Nivel",
+      "players.ranks.road": "Ruta de rangos, el rango más alto primero",
+      "players.ranks.road.tier": "Rango",
       "players.ranks.road.from": "Desde",
       "players.ranks.road.steps": "Pasos",
       "players.ranks.road.sr": "Desde {rating} puntos.",
       "players.ranks.road.srYou":
-        "Tu nivel, paso {step}. Desde {rating} puntos.",
+        "Tu rango, paso {step}. Desde {rating} puntos.",
       "players.ranks.road.label":
         "{tier}, desde {rating} puntos: ver su premio",
       "players.ranks.road.labelYou":
-        "{tier}, tu nivel, paso {step}, desde {rating} puntos: ver su premio",
+        "{tier}, tu rango, paso {step}, desde {rating} puntos: ver su premio",
       "players.ranks.preview.kicker": "Ruta de rangos · {tier}",
       "players.ranks.preview.name": "Título {tier}",
       "players.ranks.preview.reward": "Premio",
@@ -1833,7 +1833,7 @@ export const players = strings(
       "players.titles.on": "称号を装備したよ。みんなにもう見えてる。",
       "players.titles.off": "称号を外したよ。",
 
-      "players.journey": "ジャーニー",
+      "players.journey": "旅路",
       "players.journey.tier": "ティア {tier} / {tiers} · {theme}",
       "players.journey.note": "レベルとシーズンロード",
       "players.journey.progress": "次のレベルまで",
