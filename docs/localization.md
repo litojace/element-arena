@@ -137,23 +137,49 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 
 ## Glossary
 
-| English                 | vi                   | es                 | zh-Hans    | ja               | ko                 |
-| ----------------------- | -------------------- | ------------------ | ---------- | ---------------- | ------------------ |
-| Settings                | Cài đặt              | Ajustes            | 设置       | 設定             | 설정               |
-| Fighter                 | Tướng                | Luchador           | 英雄       | キャラ           | 캐릭터             |
-| Skill                   | Chiêu                | Habilidad          | 技能       | スキル           | 스킬               |
-| Ultimate                | Tuyệt chiêu          | Definitiva         | 大招       | 必殺技           | 궁극기             |
-| Cooldown                | Hồi chiêu            | Enfriamiento       | 冷却       | クールダウン     | 쿨타임             |
-| Basic attack            | Đánh thường          | Ataque básico      | 普通攻击   | 通常攻撃         | 기본 공격          |
-| Match                   | Trận                 | Partida            | 对战       | 試合             | 매치               |
-| Raid                    | Raid                 | Raid               | 团本       | レイド           | 레이드             |
-| Room                    | Phòng                | Sala               | 房间       | 部屋             | 방                 |
-| Forfeit                 | Bị tính là thua      | Rendición          | 认输       | 降参             | 항복               |
-| Plaza                   | Plaza                | la Plaza           | 广场       | プラザ           | 광장               |
-| Player card             | Thẻ người chơi       | Tarjeta de jugador | 玩家名片   | プロフィール     | 플레이어 카드      |
-| Guest                   | Khách                | Invitado           | 游客       | ゲスト           | 게스트             |
-| Graphics: Auto/High/Low | Tự động / Cao / Thấp | Auto / Alto / Bajo | 自动/高/低 | オート / 高 / 低 | 자동 / 높음 / 낮음 |
-| On / Off                | Bật / Tắt            | Sí / No            | 开 / 关    | オン / オフ      | 켬 / 끔            |
+| English                  | vi                          | es                                   | zh-Hans            | ja                             | ko                   |
+| ------------------------ | --------------------------- | ------------------------------------ | ------------------ | ------------------------------ | -------------------- |
+| Settings                 | Cài đặt                     | Ajustes                              | 设置               | 設定                           | 설정                 |
+| Fighter                  | Tướng                       | Luchador                             | 英雄               | キャラ                         | 캐릭터               |
+| Skill                    | Chiêu                       | Habilidad                            | 技能               | スキル                         | 스킬                 |
+| Ultimate                 | Tuyệt chiêu                 | Definitiva                           | 大招               | 必殺技                         | 궁극기               |
+| Cooldown                 | Hồi chiêu                   | Enfriamiento                         | 冷却               | クールダウン                   | 쿨타임               |
+| Basic attack             | Đánh thường                 | Ataque básico                        | 普通攻击           | 通常攻撃                       | 기본 공격            |
+| Match                    | Trận                        | Partida                              | 对战               | 試合                           | 매치                 |
+| Raid                     | Raid                        | Raid                                 | 团本               | レイド                         | 레이드               |
+| Room                     | Phòng                       | Sala                                 | 房间               | 部屋                           | 방                   |
+| Forfeit                  | Bị tính là thua             | Rendición                            | 认输               | 降参                           | 항복                 |
+| Plaza                    | Plaza                       | la Plaza                             | 广场               | プラザ                         | 광장                 |
+| Player card              | Thẻ người chơi              | Tarjeta de jugador                   | 玩家名片           | プロフィール                   | 플레이어 카드        |
+| Guest                    | Khách                       | Invitado                             | 游客               | ゲスト                         | 게스트               |
+| Graphics: Auto/High/Low  | Tự động / Cao / Thấp        | Auto / Alto / Bajo                   | 自动/高/低         | オート / 高 / 低               | 자동 / 높음 / 낮음   |
+| On / Off                 | Bật / Tắt                   | Sí / No                              | 开 / 关            | オン / オフ                    | 켬 / 끔              |
+| Mission                  | Nhiệm vụ                    | Misión                               | 任务               | ミッション                     | 미션                 |
+| Journey                  | Hành trình                  | Travesía                             | 旅程               | ジャーニー                     | 여정                 |
+| Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
+| Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
+| Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
+| Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |
+| Rating                   | điểm                        | puntos                               | 积分               | レート                         | 점수                 |
+| Placement matches        | trận định hạng              | partidas de clasificación            | 定级赛             | ランク決定戦                   | 배치고사             |
+| Mastery                  | Thông thạo                  | Maestría                             | 熟练度             | 熟練度                         | 숙련도               |
+| Title                    | Danh hiệu                   | Título                               | 称号               | 称号                           | 칭호                 |
+| Friends                  | Bạn bè                      | Amigos                               | 好友               | フレンド                       | 친구                 |
+| Party                    | tổ đội                      | grupo                                | 队伍               | パーティー                     | 파티                 |
+| Duel / Teams / FFA       | Solo / Đồng đội / Hỗn chiến | Duelo / Equipos / Todos contra todos | 单挑 / 组队 / 混战 | 決闘 / チーム戦 / 乱戦         | 1대1 / 팀전 / 개인전 |
+| Bot Easy / Normal / Hard | Dễ / Thường / Khó           | Fácil / Normal / Difícil             | 简单 / 普通 / 困难 | かんたん / ふつう / むずかしい | 쉬움 / 보통 / 어려움 |
+| Coins                    | xu                          | monedas                              | 金币               | コイン                         | 코인                 |
+| Daily gift               | Quà mỗi ngày                | Regalo diario                        | 每日礼物           | デイリーギフト                 | 일일 선물            |
+| Wardrobe                 | Tủ đồ                       | Vestidor                             | 衣橱               | クローゼット                   | 옷장                 |
+| Equip                    | Trang bị                    | Equipar                              | 装备               | 装備                           | 장착                 |
+| Pets                     | Thú cưng                    | Mascotas                             | 宠物               | ペット                         | 펫                   |
+| Skin                     | skin                        | aspecto                              | 皮肤               | スキン                         | 스킨                 |
+| Aura                     | Hào quang                   | Aura                                 | 光环               | オーラ                         | 오라                 |
+| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | アイコン枠                     | 프로필 테두리        |
+| Damage                   | Dame                        | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
+| Round                    | hiệp                        | ronda                                | 局                 | ラウンド                       | 라운드               |
+| Dash                     | Lướt                        | Dash                                 | 冲刺               | ダッシュ                       | 대시                 |
+| Lobby                    | sảnh                        | Lobby                                | 大厅               | ロビー                         | 로비                 |
 
 ## Review
 
