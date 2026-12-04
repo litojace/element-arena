@@ -183,7 +183,7 @@ for (const view of [
         expect(journey.pips).toEqual([false]);
         if (done === 6) {
           expect(day.classes).toContain("is-complete");
-          expect(day.title).toBe("All 6 done");
+          expect(day.title).toBe("All 6 done!");
           expect(day.background).not.toBe(journey.background);
         } else {
           expect(day.classes).not.toContain("is-complete");

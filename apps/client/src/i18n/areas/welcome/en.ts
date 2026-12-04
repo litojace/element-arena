@@ -9,7 +9,7 @@
  */
 export const welcome = {
   "welcome.cancel": "Cancel",
-  "welcome.requestFailed": "Request failed.",
+  "welcome.requestFailed": "That didn't work.",
 
   // The age gate: its controls only (see above).
   "welcome.age.month": "Month",
@@ -60,17 +60,17 @@ export const welcome = {
   "welcome.auth.appleReveal": "Signed up with Apple?",
   "welcome.auth.apple": "Continue with Apple",
   "welcome.auth.unavailable":
-    "Sign-in isn't available right now. Please try again later.",
+    "Sign-in isn't available right now. Try again in a bit.",
   "welcome.auth.signingIn": "Signing you in…",
-  "welcome.auth.appleFailed": "Sign in with Apple failed.",
+  "welcome.auth.appleFailed": "Sign in with Apple didn't work.",
   "welcome.auth.guest.wait": "Setting up your guest pass…",
   "welcome.auth.guest.off":
-    "Guest play isn't switched on yet. Please sign up or log in.",
-  "welcome.auth.mismatch": "Passwords do not match.",
+    "Guest play isn't on yet. Sign up or log in to jump in.",
+  "welcome.auth.mismatch": "Passwords don't match.",
   "welcome.auth.nameNotAllowed":
     "That name isn't allowed. Please choose another.",
-  "welcome.auth.wait": "Please wait…",
-  "welcome.auth.created": "Account created. You are signed in.",
+  "welcome.auth.wait": "One sec…",
+  "welcome.auth.created": "Account created! You're signed in.",
   "welcome.auth.confirmEmail":
     "Check your email to confirm your account, then log in.",
   "welcome.auth.forgot.sent":
@@ -78,9 +78,9 @@ export const welcome = {
   "welcome.auth.reset.needLink":
     "Open the password recovery link from your email first.",
   "welcome.auth.reset.done": "Password updated.",
-  "welcome.auth.failed": "Sign-in failed.",
-  "welcome.auth.emailConfirmed": "Email confirmed. You can now log in.",
-  "welcome.auth.profileFailed": "Unable to load your profile.",
+  "welcome.auth.failed": "Sign-in didn't work.",
+  "welcome.auth.emailConfirmed": "Email confirmed! You can log in now.",
+  "welcome.auth.profileFailed": "Couldn't load your profile.",
 
   // The account corner.
   "welcome.nav.shopCoins": "Shop: {coins} coins",
@@ -124,16 +124,16 @@ export const welcome = {
   "welcome.photoReport.done": "Thanks. The picture was reported.",
 
   // Screens that could not load, or a session that changed.
-  "welcome.party.unavailable": "Parties are unavailable.",
+  "welcome.party.unavailable": "Parties aren't available.",
   "welcome.invites.unavailable": "Invites are unavailable here.",
-  "welcome.raids.unavailable": "Raid records are not available yet.",
-  "welcome.pets.failed": "Your pets could not load.",
+  "welcome.raids.unavailable": "Raid records aren't here yet.",
+  "welcome.pets.failed": "Your pets couldn't load.",
   "welcome.fit.raidsFailed":
     "Your raid rewards could not load. Close and reopen to try again.",
-  "welcome.journey.unavailable": "Levels and seasons are not available yet.",
-  "welcome.missions.unavailable": "Missions are not available yet.",
-  "welcome.accounts.unavailable": "Accounts are not available.",
-  "welcome.records.failed": "Your records couldn't be loaded right now.",
+  "welcome.journey.unavailable": "Levels and seasons aren't here yet.",
+  "welcome.missions.unavailable": "Missions aren't here yet.",
+  "welcome.accounts.unavailable": "Accounts aren't available.",
+  "welcome.records.failed": "Your records couldn't load right now.",
   "welcome.ranks.failed": "Couldn't load the standings.",
   "welcome.ranks.friendsFailed": "Couldn't load your friends' ranks.",
   "welcome.session.shop": "Your session changed. Reopen the Shop to continue.",
@@ -143,7 +143,7 @@ export const welcome = {
   "welcome.session.friendCard": "Your session changed. Reopen the card.",
 
   // Friends.
-  "welcome.friends.now": "You're now friends.",
+  "welcome.friends.now": "You're friends!",
   "welcome.friends.already": "You're already friends.",
   "welcome.friends.sent": "Friend request sent.",
   "welcome.friends.sendFailed": "Couldn't send that request.",
@@ -176,8 +176,8 @@ export const welcome = {
   "welcome.report.what": "What happened?",
   "welcome.report.placeholder": "What were you doing, and what went wrong?",
   "welcome.report.send": "Send report",
-  "welcome.report.thanks": "Thanks! Your report was sent to the admins.",
-  "welcome.report.failed": "Could not send the report.",
+  "welcome.report.thanks": "Thanks! Your report is with the admins now.",
+  "welcome.report.failed": "Couldn't send the report.",
 
   // Toasts after a match.
   "welcome.shards.gained": "+{got} Void Shards · {fighter} {have}/{need}",
@@ -190,25 +190,25 @@ export const welcome = {
     "Weekend Cup: #{place} · +{coins} coins, +{shards} Void Shards",
   "welcome.cup.prizeChampion":
     "Weekend Cup champ! +{coins} coins, +{shards} Void Shards, and the Cup frame is yours",
-  "welcome.bounty.claimed": "Bounty claimed: +{coins} coins",
+  "welcome.bounty.claimed": "Bounty claimed! +{coins} coins",
   "welcome.bounty.onYou": "{wins} wins in a row! Bounty on you: {coins} coins",
 
   // Getting started.
   "welcome.guide.title": "Getting started",
   "welcome.guide.kicker": "{count} of {total}",
   "welcome.guide.cardKicker": "Getting started · {count} of {total}",
-  "welcome.guide.allDone": "All done",
+  "welcome.guide.allDone": "All done!",
   "welcome.guide.bot.title": "Play your first match",
   "welcome.guide.bot.hint":
     "A short match against an Easy bot. Move, dodge and use your skills.",
   "welcome.guide.raid.title": "Defeat Cragmuff",
   "welcome.guide.raid.hint":
-    "Your first boss. Solo is fine: you get a self-revive.",
+    "Your first boss! Solo is fine: you get a self-revive.",
   "welcome.guide.wear.title": "Wear your first reward",
   "welcome.guide.wear.hint":
     "Cragmuff gives you an entrance. Put it on in the Wardrobe.",
   "welcome.guide.lead":
-    "A few minutes to see what the game has. Do them in any order; skip any you like.",
+    "A few minutes to see what the game's got. Go in any order, and skip any you like.",
   "welcome.guide.leadDone":
     "You're all set: you've tried everything a new player needs. Have fun!",
   "welcome.guide.done": "Done",
@@ -219,7 +219,7 @@ export const welcome = {
   "welcome.guide.footHidden": "{count} of {total} done · hidden from the Lobby",
   "welcome.guide.hide": "Hide guide",
   "welcome.guide.show": "Show on the Lobby",
-  "welcome.guide.complete": "Getting started complete. You're all set!",
+  "welcome.guide.complete": "Getting started complete. Let's go!",
   "welcome.guide.progressToast": "Getting started · {count} of {total} done",
 
   // The Lobby tour.
@@ -253,7 +253,7 @@ export const welcome = {
   "welcome.help.guide": "Getting started",
   "welcome.help.basics": "Basics",
   "welcome.help.basics.lead":
-    "Real-time battles between elemental fighters. Here is the whole idea.",
+    "Real-time battles between elemental fighters. Here's the whole idea.",
   "welcome.help.win.title": "Win the match",
   "welcome.help.win.text":
     "A match is best of {bestOf}: the first side to win {rounds} rounds takes it. A round lasts up to {minutes} minutes.",
@@ -274,16 +274,16 @@ export const welcome = {
     "Basic attacks have no cooldown. Each one that lands takes {seconds} s off your three skills' cooldowns.",
   "welcome.help.ultimate.title": "Charge your ultimate",
   "welcome.help.ultimate.text":
-    "The gold meter fills as you deal and take damage. When it is full, your fourth skill is ready. Losing a round gives you a head start on the next.",
+    "The gold meter fills as you deal and take damage. When it's full, your fourth skill is ready. Losing a round gives you a head start on the next.",
   "welcome.help.ex.title": "Power up with EX",
   "welcome.help.ex.text":
-    "Press the ultimate before it is full to arm EX ({cost}% of the meter): your next skill hits {damage}% harder and {radius}% wider.",
+    "Press the ultimate before it's full to arm EX ({cost}% of the meter): your next skill hits {damage}% harder and {radius}% wider.",
   "welcome.help.jump.title": "Dash and jump",
   "welcome.help.jump.text":
     "Dash (every {seconds} s) dodges shots. Jump over glowing ground zones.",
   "welcome.help.cover.title": "Take cover",
   "welcome.help.cover.text":
-    "Stone blocks stop shots, yours and theirs. Fight around them.",
+    "Stone blocks stop shots, yours and theirs. Play around them.",
   "welcome.help.orbs.title": "Grab the orbs",
   "welcome.help.orbs.text":
     "Orbs appear at the top and bottom of the court. Green heals {heal}% health; gold gives {energy} ultimate charge.",
@@ -301,7 +301,7 @@ export const welcome = {
     "Everything PLAY can start. Pick it in the bar above PLAY.",
   "welcome.help.quick.title": "Quick Match",
   "welcome.help.quick.text":
-    "A 1v1 against another player. If nobody is searching, you are offered a bot to spar with while you wait.",
+    "A 1v1 against another player. If nobody's searching, you're offered a bot to spar with while you wait.",
   "welcome.help.bots.title": "Vs AI",
   "welcome.help.bots.text":
     "Easy, Normal or Hard bots, best of five. Your first two are shorter: one round, then first to two. Bot matches never change your rank.",
@@ -345,7 +345,7 @@ export const welcome = {
     "Walk over other players' gift orbs. A gold coin orb pays {coins} coins ({daily} a day). Catch all {orbs} orbs of an Orb Shower for a free gift box. A rare rainbow box makes everyone near it sparkle.",
   "welcome.help.friends.title": "Friends and parties",
   "welcome.help.friends.text":
-    "Add friends, see who is online, and invite them from the Lobby's empty slots. A party plays and raids together.",
+    "Add friends, see who's online, and invite them from the Lobby's empty slots. A party plays and raids together.",
   "welcome.help.chat.title": "Chat",
   "welcome.help.chat.text":
     "The chat button next to your profile: talk to your party, your team, the room or the Plaza, and message friends.",
@@ -372,7 +372,7 @@ export const welcome = {
     "The big button. Hold it to keep attacking; aim follows the nearest enemy",
   "welcome.help.touch.skills": "Skills",
   "welcome.help.touch.skillsWhat":
-    "The three round buttons; the large fourth is your ultimate (or EX before it is full)",
+    "The three round buttons; the large fourth is your ultimate (or EX before it's full)",
   "welcome.help.touch.dash": "Dash · Jump",
   "welcome.help.touch.dashWhat": "Dodge shots · hop over ground attacks",
   "welcome.help.touch.target": "Target",
@@ -384,9 +384,9 @@ export const welcome = {
   "welcome.help.keys.movePad": "Move · Right stick aims",
   "welcome.help.keys.basic": "Basic attack · hold to keep attacking",
   "welcome.help.keys.skills":
-    "Skills · the last is your ultimate (or EX before it is full)",
+    "Skills · the last is your ultimate (or EX before it's full)",
   "welcome.help.keys.skillsPreview":
-    "Skills · the last is your ultimate (or EX before it is full) · hold to preview, release to cast",
+    "Skills · the last is your ultimate (or EX before it's full) · hold to preview, release to cast",
   "welcome.help.keys.dash": "Dash",
   "welcome.help.keys.jump": "Jump",
   "welcome.help.keys.settings": "Settings · change keys under Controls",

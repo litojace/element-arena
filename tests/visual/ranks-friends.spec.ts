@@ -926,7 +926,7 @@ test("Friends: answer, remove, pin, add by code, invite, keyboard and Escape", a
     await expect(sheet.locator(".fr-row")).toHaveCount(7);
     // Accept: the server answers, Pip joins the list, the badge goes.
     await sheet.locator(`[data-friend-accept="${id(9)}"]`).click();
-    await expect(sheet.locator(".fr-status")).toHaveText("You're now friends.");
+    await expect(sheet.locator(".fr-status")).toHaveText("You're friends!");
     await expect(sheet.locator(`[data-friend-row="${id(9)}"]`)).toHaveClass(
       /is-offline/,
     );

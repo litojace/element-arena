@@ -156,7 +156,7 @@ describe("the Unlocked dialog", () => {
       confirm: "Open",
     });
     const html = confirmModal(one);
-    expect(html).toContain("Fight a boss");
+    expect(html).toContain("Take on a boss");
     expect(html).toContain("Daily Missions · Lv 3");
     const three = unlockDialog(4, unlocksBetween(1, 4));
     expect(three.title).toBe("Unlocked");
@@ -169,7 +169,7 @@ describe("the Unlocked dialog", () => {
     expect(confirmModal(three)).toContain("The Shop · Lv 5");
     // The last one: nothing left to open.
     expect(confirmModal(unlockDialog(6, unlocksBetween(5, 6)))).toContain(
-      "Everything is open",
+      "All unlocked!",
     );
   });
 });
