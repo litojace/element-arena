@@ -10,10 +10,11 @@ import { expect, type Page } from "@playwright/test";
  * The boxes that cut and hold Vietnamese words with little room above them
  * have their cut lifted upward only (sides and foot stay cut, so nothing
  * spills sideways into a neighbour's strip). The screen is captured as it
- * is, lifted, lifted with those boxes' words made clear, and as it is again
- * (a strip that changes on its own, something moving, is skipped). Ink in
+ * is, lifted (twice), lifted with those boxes' words made clear, and as it
+ * is again (a strip that changes on its own, something moving such as the
+ * Lobby fighter's canvas, is skipped). Ink in
  * the 7 px strip above a box that shows once lifted and goes once its
- * words clear is what the cut took. Four screenshots a screen, however
+ * words clear is what the cut took. Five screenshots a screen, however
  * many boxes (CI's renderer is slow). Returns "box: words" for each cut.
  */
 export async function marksCut(page: Page): Promise<string[]> {
@@ -93,6 +94,7 @@ export async function marksCut(page: Page): Promise<string[]> {
   const cut = await shot();
   await lift(true);
   const inked = await shot();
+  const inkedAgain = await shot();
   await page.evaluate(() => (document.documentElement.dataset.marksClear = ""));
   const cleared = await shot();
   await page.evaluate(() => delete document.documentElement.dataset.marksClear);
@@ -121,7 +123,7 @@ export async function marksCut(page: Page): Promise<string[]> {
           scale: img.width / innerWidth,
         };
       };
-      const [cut, inked, cleared, cutAgain] = await Promise.all(
+      const [cut, inked, inkedAgain, cleared, cutAgain] = await Promise.all(
         shots.map(pixels),
       );
       // Pixels apart by more than a quarter of the scale in some channel
@@ -145,7 +147,11 @@ export async function marksCut(page: Page): Promise<string[]> {
         for (let y = y0; y < y1; y++)
           for (let x = x0; x < x1; x++) {
             const i = (y * cut.w + x) * 4;
-            if (apart(cut.data, cutAgain.data, i)) moving = true;
+            if (
+              apart(cut.data, cutAgain.data, i) ||
+              apart(inked.data, inkedAgain.data, i)
+            )
+              moving = true;
             // Shown once the cut lifts, gone again once the words clear:
             // words' ink the cut took (a neighbour's words, there all
             // along, don't count).
@@ -155,11 +161,12 @@ export async function marksCut(page: Page): Promise<string[]> {
             )
               ink++;
           }
-        if (!moving && ink >= 2 * k * k) found.push(s.words);
+        if (!moving && ink >= 2 * k * k)
+          found.push(`${s.words} (${ink} px of ink over ${s.w}x7)`);
       }
       return found;
     },
-    { shots: [cut, inked, cleared, cutAgain], strips },
+    { shots: [cut, inked, inkedAgain, cleared, cutAgain], strips },
   );
 }
 
