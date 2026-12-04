@@ -1807,7 +1807,9 @@ test("the Spire card stays away before the Spire opens, shows progress while a z
       w.__sock.fire("economy-changed");
     }, SPIRE_OPEN);
     await page.click('.lobby-rail [data-lobby-action="raids"]');
-    const room = page.locator(".rh-room");
+    // The Raid Hub that is open: a closed one stays drawn on top while it
+    // fades (hub-panel.ts), and the rail opens the next before it has gone.
+    const room = page.locator(".rh-room:not([data-ui-leaving])");
     await expect(room).toHaveAttribute("data-raid-mode", "hall");
     await expect(room.locator("[data-raid-spire]")).toContainText("3");
     await page.keyboard.press("Escape");
@@ -1835,7 +1837,7 @@ test("the Spire card stays away before the Spire opens, shows progress while a z
     await expect(room).toHaveAttribute("data-raid-mode", "spire");
     await expect(badge).toBeHidden();
     await page.keyboard.press("Escape");
-    await expect(room).toHaveCount(0);
+    await expect(page.locator(".rh-room")).toHaveCount(0);
     await expect(card).toBeVisible();
     await expect(card).not.toHaveClass(/is-new/);
     expect(errors).toEqual([]);
