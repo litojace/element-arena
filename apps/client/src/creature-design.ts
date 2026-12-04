@@ -6,7 +6,6 @@ import {
   PROFILE_FACE_PARTS,
   REAR_ARMS_MIRRORED,
 } from "./creature-profile";
-import { championMaterials } from "./champion-materials";
 import { styleHalcyraBeak } from "./skins/halcyra-beaks";
 import {
   creaturePalette,
@@ -207,21 +206,19 @@ export function lookFor(id: CharacterId, look?: SkinLook | null) {
     : null;
 }
 /**
- * How much of the masked overlays a drawing leaves out: `true` all of them
- * (the champion's material brush marks and a skin's pattern), "materials"
- * only the brush marks, keeping what a skin looks like (the Plaza's back
- * and side views: at its size the marks barely show and cost most of the
- * paint, plaza/plaza-sprite.ts).
+ * Whether a drawing leaves out its masked overlay, a skin's pattern.
+ * Champions have no brush-mark material any more (owner, 4 Dec): its marks
+ * barely showed at the sizes the game draws fighters, and cost most of a
+ * fighter's paint (plaza/plaza-sprite.ts).
  */
-export type Flat = boolean | "materials";
+export type Flat = boolean;
 /**
- * `flat` draws the creature without its masked overlays: the champion
- * material brush marks and a skin's pattern. Each of those is a wallpaper
- * the size of the canvas, masked to one part's shape, so a renderer that
- * gets SVG masks wrong paints whole rectangles over the creature. Desktop
- * Safari did exactly that for fighters drawn into the Plaza's canvas (dark
- * boxes over every part); the Plaza falls back to this drawing when it
- * detects it (see plaza/plaza-sprite.ts).
+ * `flat` draws the creature without its masked overlay: a skin's pattern.
+ * That is a wallpaper the size of the canvas, masked to one part's shape,
+ * so a renderer that gets SVG masks wrong paints whole rectangles over the
+ * creature. Desktop Safari did exactly that for fighters drawn into the
+ * Plaza's canvas (dark boxes over every part); the Plaza falls back to this
+ * drawing when it detects it (see plaza/plaza-sprite.ts).
  */
 export function creatureLayers(
   id: CharacterId,
@@ -1135,9 +1132,6 @@ export function creatureLayers(
     Object.assign(layers, painted.layers);
     defs += painted.defs;
   }
-  // All views now use complete articulated anatomy and the same front-art materials.
-  // A flat drawing leaves out the brush marks (see Flat above).
-  if (!flat) defs += championMaterials(id, prefix, p, layers);
   // Cragstone skin (menus): glowing cracks, hidden unless the skin is worn.
   // The rig paints its own cracks, and display="none" keeps them out of it.
   const crack = (d: string) =>
@@ -1215,7 +1209,7 @@ function dressLayers(
       layers[part] = layers[part]
         .replaceAll('fill="#b37a45"', `fill="${art.weapon.handle}"`)
         .replaceAll('fill="#d29a5c"', `fill="${art.weapon.head}"`);
-  if (art.pattern && flat !== true) {
+  if (art.pattern && !flat) {
     const { kind, color, color2, opacity = 0.6, parts } = art.pattern;
     const wallpaper = patternSvg(kind, color, color2, look.skin);
     const covered =
