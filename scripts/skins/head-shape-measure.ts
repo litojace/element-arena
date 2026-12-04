@@ -1,8 +1,8 @@
 // Measures each champion's head outline per view from its art: used by
 // scripts/skins/measure-heads.ts to write apps/client/src/skins/head-shape.ts,
-// and by costume-fit.spec.ts to check that table against the art.
+// and by tests/visual/costume-fit.spec.ts to check that table against the art.
 import type { CharacterId } from "@arena/shared";
-import { creatureSvgRenderer } from "../../../apps/client/src/creature-design";
+import { creatureSvgRenderer } from "../../apps/client/src/creature-design";
 
 export const HEAD_ROWS = { step: 2, count: 44 };
 const VIEWS = ["down", "left", "right", "up"] as const;

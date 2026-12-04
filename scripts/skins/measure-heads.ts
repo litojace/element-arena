@@ -7,11 +7,7 @@ import { writeFileSync } from "node:fs";
 import { format } from "prettier";
 import { chromium } from "playwright";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import {
-  headShapeArt,
-  measureHeads,
-  HEAD_ROWS,
-} from "../../tests/visual/harness/head-shape-measure";
+import { headShapeArt, measureHeads, HEAD_ROWS } from "./head-shape-measure";
 
 const OUT = new URL(
   "../../apps/client/src/skins/head-shape.ts",
