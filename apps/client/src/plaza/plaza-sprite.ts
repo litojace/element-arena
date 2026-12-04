@@ -2,8 +2,8 @@
  * Fighters in the Plaza, painted once into a small bitmap instead of handing
  * the canvas the whole SVG every frame.
  *
- * Why: a fighter's SVG lays its material brush marks and its skin's pattern
- * as canvas-sized wallpapers, each masked to one part's shape. Desktop Safari
+ * Why: a fighter's SVG lays its skin's pattern as canvas-sized wallpapers,
+ * each masked to one part's shape. Desktop Safari
  * drawing those SVGs into the Plaza's canvas got the masks wrong and painted
  * the wallpapers as dark rectangles over every part (head, body, arms…).
  * Chromium and WebKitGTK draw the same SVGs correctly, so the art is valid;
@@ -136,8 +136,8 @@ export async function bakeSprite(
       full.addEventListener("error", reject, { once: true });
     });
   if (flatOnly) return handOver(paint(await load(flatUrl)));
-  // No masks left to fail (a fighter with no skin pattern, drawn without
-  // its brush marks): one paint, nothing to compare.
+  // No masks left to fail (a fighter with no skin pattern): one paint,
+  // nothing to compare.
   if (full.getAttribute("src") === flatUrl) return handOver(paint(full));
   const fullSprite = paint(full);
   let flat: HTMLImageElement;
@@ -162,19 +162,13 @@ export async function bakeSprite(
 }
 
 /**
- * A back or side view (plaza-view.ts), painted once. Like the front the
- * Plaza now loads, it leaves out the champion's material brush marks
- * ("materials", creature-design.ts) but keeps a skin's pattern: at the
- * Plaza's size (84 units tall) the marks barely show, and they cost most of
- * the paint. Measured at 4x CPU throttle, 400x404 px: 45-54 ms a view with
- * the marks, 8-10 ms without (a koi-pattern skin: 97-99 ms, 14-27 ms). The
- * marks put the Plaza's long tasks at three times main's before #809 and
- * timed out CI's Plaza specs (#815). A browser that draws masks wrong
- * (flatOnly, above) gets the flat drawing, as for the front.
+ * A back or side view (plaza-view.ts), painted once, with a skin's pattern
+ * like the front. A browser that draws masks wrong (flatOnly, above) gets
+ * the flat drawing, as for the front.
  */
 export async function bakeView(
   /** The view's image URL, at a level of Flat. */
   art: (flat: Flat) => string,
 ): Promise<CanvasImageSource> {
-  return handOver(paint(await load(art(flatOnly || "materials"))));
+  return handOver(paint(await load(art(flatOnly))));
 }
