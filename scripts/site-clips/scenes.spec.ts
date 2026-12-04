@@ -15,13 +15,21 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
-import { CLEAN, RAID_SCENES, SCENES, TICKS, stage, step } from "./scenes";
+import {
+  BOSS_SKILL_SCENES,
+  CLEAN,
+  RAID_SCENES,
+  SCENES,
+  TICKS,
+  stage,
+  step,
+} from "./scenes";
 
 const OUT = "site-clips/scenes";
 
 /** SCENES=a,b records only those (by name). */
 const ONLY = process.env.SCENES?.split(",");
-for (const s of [...SCENES, ...RAID_SCENES].filter(
+for (const s of [...SCENES, ...RAID_SCENES, ...BOSS_SKILL_SCENES].filter(
   (s) => !ONLY || ONLY.includes(s.name),
 ))
   test(`scene ${s.name}`, async ({ browser }) => {
@@ -56,8 +64,8 @@ for (const s of [...SCENES, ...RAID_SCENES].filter(
       const dir = `${OUT}/${s.name}`;
       mkdirSync(dir, { recursive: true });
       const court = page.locator("#game canvas").first();
-      for (let f = 0; f <= TICKS; f++) {
-        await step(page, 1, true);
+      for (let f = 0; f <= (s.frames ?? TICKS); f++) {
+        await step(page, s.every ?? 1, true);
         writeFileSync(
           `${dir}/${String(f).padStart(3, "0")}.png`,
           await court.screenshot(),
