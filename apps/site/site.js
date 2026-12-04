@@ -163,40 +163,12 @@
       { rootMargin: "0px 0px -8% 0px" },
     );
     const fold = innerHeight;
-    $$(".head, .roster > li, .modes > li, .stores > li").forEach((el, i) => {
+    $$(".head, .roster > li, .stores > li").forEach((el, i) => {
       if (el.getBoundingClientRect().top < fold) return;
       el.classList.add("reveal");
       el.style.setProperty("--d", `${(i % 6) * 60}ms`);
       io.observe(el);
     });
-  }
-
-  /* ---------- The facts count up when they come into view ---------- */
-  const facts = $$(".facts-row b");
-  if (facts.length && !paused && "IntersectionObserver" in window) {
-    const goal = facts.map((b) => Number(b.textContent));
-    const run = () => {
-      const start = performance.now();
-      const step = (now) => {
-        const t = Math.min(1, (now - start) / 1100);
-        const ease = 1 - (1 - t) ** 3;
-        facts.forEach((b, i) => {
-          b.textContent = String(Math.round(goal[i] * ease));
-        });
-        if (t < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
-    };
-    const shown = new IntersectionObserver((entries) => {
-      if (!entries.some((e) => e.isIntersecting)) return;
-      shown.disconnect();
-      run();
-    });
-    // Counted from zero only if they start out of sight (not under the hero).
-    if (facts[0].getBoundingClientRect().top > innerHeight) {
-      facts.forEach((b) => (b.textContent = "0"));
-      shown.observe($(".facts"));
-    }
   }
 
   /* ---------- The bar marks the section on screen ---------- */
@@ -229,8 +201,6 @@
   const cards = $$(".roster > li");
   if (chips) {
     chips.hidden = false;
-    const hint = $(".hint");
-    if (hint) hint.hidden = false;
     chips.addEventListener("click", (e) => {
       const chip = e.target.closest("[data-filter]");
       if (!chip) return;
@@ -398,24 +368,90 @@
       pick(to, true);
     });
   };
-  const shopShow = $(".shop-show");
-  if (shopShow)
+  // Each Shop stage (skins, heritage sets) and each picture stage (the
+  // Plaza's places, the pets, the dens).
+  for (const shopShow of $$(".shop-show"))
     turning({
       show: shopShow,
       pickSel: ".shop-pick",
-      wrap: $(".spot-wrap"),
+      wrap: $(".spot-wrap", shopShow),
       name: "spot",
       // The look's loop plays as it comes on, and its stage slashes in.
       shown: (panel, now) => (now ? syncVideos() : slash($(".stage", panel))),
     });
-  const plazaShow = $(".plaza-show");
-  if (plazaShow)
+  for (const plazaShow of $$(".plaza-show"))
     turning({
       show: plazaShow,
       pickSel: ".plaza-pick",
-      wrap: $(".plaza-stage"),
+      wrap: $(".plaza-stage", plazaShow),
       name: "spot",
     });
+
+  /* ---------- Tabs: Ways to play and the Shop ---------- */
+  // A row of tabs over panels (owner, 4 Dec: one band for every mode, one
+  // stage for the Shop). A link to a panel's id (#pets, #raids, the hero's
+  // New strip) opens its tab and brings the tabs into view.
+  const tabOf = new Map();
+  for (const row of $$(".tabs")) {
+    const tabs = $$("[role=tab]", row);
+    const select = (t, focus = false) => {
+      for (const o of tabs) {
+        const on = o === t;
+        o.setAttribute("aria-selected", String(on));
+        o.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(o.getAttribute("aria-controls"));
+        if (!panel) continue;
+        panel.hidden = !on;
+        panel.classList.remove("enter");
+        if (on && !paused) {
+          void panel.offsetWidth; // restart the entrance
+          panel.classList.add("enter");
+        }
+      }
+      if (focus) t.focus();
+      syncVideos();
+    };
+    for (const t of tabs)
+      tabOf.set(t.getAttribute("aria-controls"), [t, select, row]);
+    row.addEventListener("click", (e) => {
+      const t = e.target.closest("[role=tab]");
+      if (t && t.getAttribute("aria-selected") !== "true") select(t);
+    });
+    row.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(document.activeElement);
+      if (i < 0) return;
+      const n = tabs.length;
+      const to = {
+        ArrowRight: (i + 1) % n,
+        ArrowLeft: (i + n - 1) % n,
+        Home: 0,
+        End: n - 1,
+      }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      select(tabs[to], true);
+    });
+  }
+  const openTab = (id) => {
+    const hit = tabOf.get(id);
+    if (!hit) return false;
+    const [t, select, row] = hit;
+    select(t);
+    row.scrollIntoView({
+      block: "start",
+      behavior: paused ? "instant" : "smooth",
+    });
+    return true;
+  };
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (openTab(a.hash.slice(1))) {
+      e.preventDefault();
+      history.replaceState(null, "", a.hash);
+    }
+  });
+  if (location.hash) openTab(location.hash.slice(1));
 
   /* ---------- Hero gallery: the loading paintings in turn ---------- */
   // The hero painting first, then the game's other loading paintings, one
@@ -533,8 +569,6 @@
   let current = -1;
   let tab = 0;
   let opener = null;
-  /** Where a click outside the panel closed it (x, y), if one did. */
-  let closedAt = null;
   const load = () =>
     (loading ??= fetch("data/champions.json")
       .then((r) => r.json())
@@ -735,9 +769,7 @@
   }
 
   // The card's portrait grows into the stage, and back on closing.
-  const cardArt = (id) =>
-    $(`.roster [data-champion="${id}"] img`) ||
-    $(`.ticker [data-champion="${id}"]:not([aria-hidden]) img`);
+  const cardArt = (id) => $(`.roster [data-champion="${id}"] img`);
 
   async function open(id, from) {
     try {
@@ -794,7 +826,6 @@
     void open(a.dataset.champion, a);
   });
   dialog.addEventListener("click", (e) => {
-    if (e.target === dialog) closedAt = [e.clientX, e.clientY];
     if (e.target === dialog || e.target.closest("[data-close]")) close();
     const step = e.target.closest("[data-step]");
     if (step) {
@@ -829,34 +860,6 @@
       (data && $(`.roster [data-champion="${data[current]?.id}"]`));
     card?.focus({ preventScroll: true });
     opener = null;
-    // Closed by a click that landed on the champion tape: the tape runs on
-    // under the resting mouse until it leaves (it holds still for a mouse
-    // that comes to it, not for one left there; owner, 27 Nov).
-    const tape = $(".ticker");
-    const at = closedAt;
-    closedAt = null;
-    if (tape && at) {
-      const r = tape.getBoundingClientRect();
-      if (
-        at[0] >= r.left &&
-        at[0] <= r.right &&
-        at[1] >= r.top &&
-        at[1] <= r.bottom
-      ) {
-        tape.classList.add("free");
-        // Until the mouse is anywhere else. Not the tape's own pointerleave:
-        // the panel's backdrop covered the tape until now, so the browser
-        // may not have counted the mouse as inside it yet, and a mouse that
-        // moves off before it does never sends one (the tape then stayed
-        // free, and didn't hold for the mouse that came back).
-        const away = (e) => {
-          if (tape.contains(e.target)) return;
-          tape.classList.remove("free");
-          document.removeEventListener("pointermove", away);
-        };
-        document.addEventListener("pointermove", away);
-      }
-    }
   });
   // A shared link straight to a champion (#champion-voltkit).
   const deep = location.hash.match(/^#champion-([a-z]+)$/);

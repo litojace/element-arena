@@ -88,6 +88,15 @@ const actionsFor = (rarity: string): Action[] =>
   rarity === "mythical" ? ["ultimate"] : ["victory"];
 
 /**
+ * The heritage sets' figures on the website (gen-data.ts HERITAGE), picked
+ * by eye from two or three recorded of each set. HERITAGE_TRY=a,b,c records
+ * others to choose from.
+ */
+const HERITAGE = (
+  process.env.HERITAGE_TRY ??
+  "auralynx-wa-no-kokoro,mystowl-arirang,cindrake-hua-yun,coilemur-alma-mexicana"
+).split(",");
+/**
  * The Shop spotlight's pieces (gen-data.ts SHOWCASE) that are not featured
  * skins already: their loops are made the same way, under the item's id.
  */
@@ -98,6 +107,14 @@ export const SPOTLIGHT_EXTRA: Clip[] = [
     item: "sunbara-sun-dynasty",
     actions: ["victory"],
   },
+  // The four heritage sets (owner, 4 Dec: promote what's new), one figure
+  // each in the Shop's "Make it yours" stage.
+  ...HERITAGE.map((item) => ({
+    name: item,
+    champion: item.split("-")[0],
+    item,
+    actions: ["victory"] as Action[],
+  })),
   // A victory for every fighter, shown on Voltkit: it fills the sky above
   // the fighter, so its square is cut wider and higher.
   {

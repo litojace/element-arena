@@ -24,7 +24,7 @@ PICKS = {
     "duels": ("duels", 14, 0.53, 0.47, 0.42),
     "teams": ("teams", 14, 0.50, 0.36, 0.56),
     "ffa": ("ffa", 16, 0.57, 0.40, 0.46),
-    "raids": ("raids", 14, 0.50, 0.50, 0.58),
+    "raids": ("raids", 12, 0.56, 0.46, 0.48),
     "spire": ("spire", 16, 0.47, 0.61, 0.48),
 }
 # The Plaza's pictures (scripts/site-clips/plaza.spec.ts), scenes without
@@ -96,8 +96,47 @@ def plaza():
         thumb.save(PLACES_OUT / f"{name}-thumb.webp", "WEBP", quality=78, method=6)
 
 
+# The Shop's Pets and Dens tabs on the website (scripts/site-clips/extras.spec.ts):
+# each pet species on the Pets stage in its showcase skin, and the Lobby in
+# each den, cut 3:2. name: (file, centre x, centre y, share of the width).
+EXTRAS = ROOT / "site-clips/extras"
+PETS = {
+    # The pet alone: clear of the stage's power badge and its name.
+    "sproutling": ("pet-pet-sproutling-worldseed", 0.50, 0.42, 1.0),
+    "quillpup": ("pet-pet-quillpup-cometking", 0.50, 0.42, 1.0),
+    "shellkin": ("pet-pet-shellkin-leviathan", 0.50, 0.42, 1.0),
+}
+# The den right of the Lobby's rail edge and under its top bar's strip.
+DENS = {
+    d: (f"den-{d}", 0.56, 0.55, 0.72)
+    for d in ("club", "locker", "tree", "dojo", "beach", "cabin", "roof", "space")
+}
+
+
+def extras():
+    for folder, picks in (("pets", PETS), ("dens", DENS)):
+        out = ROOT / "apps/site/img" / folder
+        out.mkdir(parents=True, exist_ok=True)
+        for name, (file, cx, cy, share) in picks.items():
+            src = EXTRAS / f"{file}.png"
+            if not src.exists():
+                print(f"kept the {name} picture: {src} missing", file=sys.stderr)
+                continue
+            cut = crop32(Image.open(src).convert("RGB"), cx, cy, share)
+            for px in (640, 1280):
+                small = cut.resize((px, round(px * 2 / 3)), Image.LANCZOS)
+                small.save(out / f"{name}-{px}.webp", "WEBP", quality=80, method=6)
+                small.save(out / f"{name}-{px}.avif", "AVIF", quality=58)
+            thumb = cut.resize((240, 160), Image.LANCZOS)
+            thumb.save(out / f"{name}-thumb.webp", "WEBP", quality=78, method=6)
+
+
 def main():
+    if sys.argv[1:] == ["extras"]:
+        extras()
+        return
     plaza()
+    extras()
     if not SCENES.is_dir():
         print(f"kept the fights' pictures: {SCENES} missing", file=sys.stderr)
         return
