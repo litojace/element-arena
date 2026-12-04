@@ -19,6 +19,26 @@ const BEST = {
 const led = (page: import("@playwright/test").Page) =>
   page.evaluate(() => (window as any).__plaza.led as string);
 
+// The wall gives way to someone on the runway too, and the townsfolk's two
+// Runway Models walk it in turns: on CI's slow renderer the wall's turn
+// came while one of them was on it, for 40 s (4 Dec). Park them beside the
+// stage, off the catwalk, for these tests.
+const parkRunwayModels = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const world = (window as any).__plazaWorld;
+    const park = () => {
+      for (const copy of world.copies.values())
+        for (const f of copy.folk)
+          if (f.ai === "runway") {
+            f.body.x = 1520;
+            f.body.y = 690;
+            f.wait = 1e9;
+          }
+    };
+    park();
+    setInterval(park, 100);
+  });
+
 // The wall gives way to an Orb Shower, which runs one minute in every
 // fifteen on the real clock (ORB_SHOWER: :00, :15, :30, :45 UTC). A run that
 // starts in one waited for the play of the day in vain (CI, 4 Dec, 19:00
@@ -38,6 +58,8 @@ for (const size of [
     test.setTimeout(90_000);
     await page.setViewportSize(size);
     const errors = await openPlaza(page);
+    await parkRunwayModels(page);
+    await parkRunwayModels(page);
     // Beside the stage (off the runway), the wall in view.
     await page.evaluate(() => (window as any).__plazaPosition(1100, 400));
     // Nothing sent yet: the wall's own screen only.
@@ -68,6 +90,7 @@ test("a quiet day shows the play of the week", async ({ page }, info) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await openPlaza(page);
+  await parkRunwayModels(page);
   await page.evaluate(() => (window as any).__plazaPosition(1100, 400));
   await page.evaluate(
     (best) => (window as any).__sock.fire("plaza-potd", best),
