@@ -2,24 +2,35 @@
  * A pet's art painted once per skin into a canvas (pet-art.ts draws the
  * svg), shared by everything that shows pets moving: the battle
  * (pet-follow.ts, as a texture) and the Plaza (plaza/plaza-pets.ts, drawn
- * straight from the canvas). One paint per skin for the whole game.
+ * straight from the canvas). One paint per skin and view (its face, side
+ * and back: pet-art.ts) for the whole game.
  */
 import {
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { petLayers, petSvg, type PetLayerName } from "./pet-art";
+import {
+  PET_VIEWS,
+  petLayers,
+  petSvg,
+  type PetLayerName,
+  type PetView,
+} from "./pet-art";
 
 /** Canvas size (px): sharp at the closest zoom on a 3× phone. */
 export const PET_TEXTURE = 160;
 
 const painting = new Map<string, Promise<HTMLCanvasElement | undefined>>();
-/** Paint a skin's art once (a failed paint may try again later). */
-export function paintPet(skin: PetSkin) {
-  let job = painting.get(skin.id);
+/** Paint a skin's art in a view once (a failed paint may try again later). */
+export function paintPet(skin: PetSkin, view: PetView = "front") {
+  const key = `${skin.id}:${view}`;
+  let job = painting.get(key);
   if (!job) {
     job = (async () => {
-      const svg = petSvg(skin, { scope: `tex-${skin.id}` }).replace(
+      const svg = petSvg(skin, {
+        scope: `tex-${skin.id}-${view}`,
+        view,
+      }).replace(
         "<svg ",
         `<svg width="${PET_TEXTURE}" height="${PET_TEXTURE}" `,
       );
@@ -42,20 +53,28 @@ export function paintPet(skin: PetSkin) {
         URL.revokeObjectURL(url);
       }
     })();
-    painting.set(skin.id, job);
+    painting.set(key, job);
     // A failed paint may try again later.
     void job.then((c) => {
-      if (!c) painting.delete(skin.id);
+      if (!c) painting.delete(key);
     });
   }
   return job;
+}
+/** A skin's art in every view (none if one fails to paint). */
+export async function paintPetViews(
+  skin: PetSkin,
+): Promise<Record<PetView, HTMLCanvasElement> | undefined> {
+  const all = await Promise.all(PET_VIEWS.map((v) => paintPet(skin, v)));
+  if (all.some((c) => !c)) return undefined;
+  return { front: all[0]!, side: all[1]!, back: all[2]! };
 }
 /** Start painting these skins ahead (as soon as a room shows them). */
 export function preparePets(skins: readonly string[]) {
   for (const id of skins) {
     const skin = PET_SKIN_BY_ID[id];
     if (skin) {
-      void paintPet(skin);
+      for (const view of PET_VIEWS) void paintPet(skin, view);
       // Its parts too, for moving it part by part (pet-rig.ts): painted
       // while the room fills, never mid-fight.
       void paintPetParts(skin);
@@ -75,23 +94,33 @@ export interface PetPart {
 }
 /** Painted texture px per art unit. */
 export const PET_PART_SCALE = PET_TEXTURE / 100;
-const COLS = 4;
-const parting = new Map<string, Promise<PetPart[] | undefined>>();
+/** A skin's parts in each view, back to front. */
+export type PetParts = Record<PetView, PetPart[]>;
+const COLS = 6;
+const parting = new Map<string, Promise<PetParts | undefined>>();
 /**
- * Paint a skin's parts (pet-art.ts, `petLayers`) once, for moving them
- * (pet-rig.ts): one picture with every part in its own cell, decoded once,
- * then each cell cut to what it draws. Back to front, as the art stacks
- * them.
+ * Paint a skin's parts (pet-art.ts, `petLayers`) in every view once, for
+ * moving them (pet-rig.ts): one picture with every part in its own cell,
+ * decoded once, then each cell cut to what it draws. Back to front, as the
+ * art stacks them.
  */
 export function paintPetParts(skin: PetSkin) {
   let job = parting.get(skin.id);
   if (!job) {
     job = (async () => {
-      const { defs, layers } = petLayers(skin, `rig-${skin.id}`);
+      const views = PET_VIEWS.map((view) => ({
+        view,
+        ...petLayers(skin, `rig-${skin.id}`, view),
+      }));
+      // (Each view's gradients are the same: one set serves them all.)
+      const defs = views[0].defs;
+      const layers = views.flatMap(({ view, layers }) =>
+        layers.map(([layer, svg]) => [view, layer, svg] as const),
+      );
       const rows = Math.ceil(layers.length / COLS);
       const cells = layers
         .map(
-          ([, svg], i) =>
+          ([, , svg], i) =>
             `<g transform="translate(${(i % COLS) * 100} ${Math.floor(i / COLS) * 100})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
         )
         .join("");
@@ -122,7 +151,7 @@ export function paintPetParts(skin: PetSkin) {
         // Where each part draws is read from a copy in memory, once.
         // Where canvases draw on the graphics card, reading one back stalls
         // the frame (plaza-sprite.ts: seconds of the Plaza's frames), and
-        // this read sixteen cells a skin as a pet first came into view: the
+        // this read every cell of a skin as a pet first came into view: the
         // likely cause of CI runners' Plaza tests losing time (4 Dec). The
         // copy's edges can fall a pixel apart from the card's, so each box
         // keeps a pixel more.
@@ -134,8 +163,8 @@ export function paintPetParts(skin: PetSkin) {
         pg.drawImage(image, 0, 0, w, h);
         const data = pg.getImageData(0, 0, w, h).data;
         probe.width = probe.height = 0;
-        const parts: PetPart[] = [];
-        layers.forEach(([layer], i) => {
+        const parts: PetParts = { front: [], side: [], back: [] };
+        layers.forEach(([view, layer], i) => {
           const cx = (i % COLS) * PET_TEXTURE,
             cy = Math.floor(i / COLS) * PET_TEXTURE;
           const box = trim(data, w, cx, cy, PET_TEXTURE);
@@ -156,7 +185,7 @@ export function paintPetParts(skin: PetSkin) {
               box.w,
               box.h,
             );
-          parts.push({
+          parts[view].push({
             layer,
             image,
             x: box.x / PET_PART_SCALE,

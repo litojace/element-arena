@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 // Pets move part by part (pets/pet-rig.ts, owner 4 Dec: "đầy đủ hành động
 // sinh động uyển chuyển như tướng"). At rest the parts put together must be
 // the pet's picture, for every skin; and in motion each part stays on its
-// joint (a sheet of poses to look over: VISUAL_SHOTS).
+// joint (a sheet of poses to look over: VISUAL_SHOTS). Every view too: its
+// face, side and back (owner, 4 Dec: "đủ góc và hướng như tướng").
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = (p: string) => "/@fs" + resolve(here, "../../apps/client/src", p);
@@ -15,16 +16,17 @@ const MODULES = {
   pets: "/@fs" + resolve(here, "../../packages/shared/src/pets.ts"),
 };
 
-test("a pet's parts at rest are its picture, for every skin", async ({
+test("a pet's parts at rest are its picture, for every skin and view", async ({
   page,
-}, info) => {
-  test.setTimeout(180_000);
+}) => {
+  test.setTimeout(360_000);
   await page.goto("/");
   const result = await page.evaluate(async (m) => {
     const { paintPet, paintPetParts, PET_TEXTURE, PET_PART_SCALE } =
       await import(m.paint);
     const { PET_SKIN_BY_ID } = await import(m.pets);
     const PET_SKINS = Object.values(PET_SKIN_BY_ID) as any[];
+    const VIEWS = ["front", "side", "back"];
     const n = PET_TEXTURE;
     const out: {
       id: string;
@@ -34,78 +36,81 @@ test("a pet's parts at rest are its picture, for every skin", async ({
       inside: number;
       best: { dx: number; dy: number; share: number };
     }[] = [];
-    for (const skin of PET_SKINS) {
-      const flat: HTMLCanvasElement = await paintPet(skin);
-      const parts = await paintPetParts(skin);
-      const c = document.createElement("canvas");
-      c.width = c.height = n;
-      const g = c.getContext("2d")!;
-      for (const p of parts)
-        g.drawImage(
-          p.image,
-          Math.round(p.x * PET_PART_SCALE),
-          Math.round(p.y * PET_PART_SCALE),
-        );
-      const a = flat.getContext("2d")!.getImageData(0, 0, n, n).data,
-        b = g.getImageData(0, 0, n, n).data;
-      // Compared as they show: each colour weighed by its opacity (a
-      // nearly clear pixel's own colour is noise). `dx`, `dy` shift the
-      // parts' picture, to tell a misplaced picture from edges drawn
-      // differently; `inside` counts only where both are opaque.
-      const count = (dx: number, dy: number) => {
-        let differ = 0,
-          inside = 0,
-          drawn = 0;
-        for (let y = 0; y < n; y++)
-          for (let x = 0; x < n; x++) {
-            const i = (y * n + x) * 4,
-              x2 = x + dx,
-              y2 = y + dy,
-              j = (y2 * n + x2) * 4,
-              out = x2 < 0 || y2 < 0 || x2 >= n || y2 >= n;
-            const ba = out ? 0 : b[j + 3];
-            if (a[i + 3] || ba) drawn++;
-            const pa = a[i + 3] / 255,
-              pb = ba / 255;
-            const off =
-              Math.abs(a[i + 3] - ba) > 24 ||
-              [0, 1, 2].some(
-                (k) => Math.abs(a[i + k] * pa - (out ? 0 : b[j + k]) * pb) > 24,
-              );
-            if (off) {
-              differ++;
-              if (a[i + 3] === 255 && ba === 255) inside++;
+    for (const skin of PET_SKINS)
+      for (const view of VIEWS) {
+        const flat: HTMLCanvasElement = await paintPet(skin, view);
+        const parts = (await paintPetParts(skin))[view];
+        const c = document.createElement("canvas");
+        c.width = c.height = n;
+        const g = c.getContext("2d")!;
+        for (const p of parts)
+          g.drawImage(
+            p.image,
+            Math.round(p.x * PET_PART_SCALE),
+            Math.round(p.y * PET_PART_SCALE),
+          );
+        const a = flat.getContext("2d")!.getImageData(0, 0, n, n).data,
+          b = g.getImageData(0, 0, n, n).data;
+        // Compared as they show: each colour weighed by its opacity (a
+        // nearly clear pixel's own colour is noise). `dx`, `dy` shift the
+        // parts' picture, to tell a misplaced picture from edges drawn
+        // differently; `inside` counts only where both are opaque.
+        const count = (dx: number, dy: number) => {
+          let differ = 0,
+            inside = 0,
+            drawn = 0;
+          for (let y = 0; y < n; y++)
+            for (let x = 0; x < n; x++) {
+              const i = (y * n + x) * 4,
+                x2 = x + dx,
+                y2 = y + dy,
+                j = (y2 * n + x2) * 4,
+                out = x2 < 0 || y2 < 0 || x2 >= n || y2 >= n;
+              const ba = out ? 0 : b[j + 3];
+              if (a[i + 3] || ba) drawn++;
+              const pa = a[i + 3] / 255,
+                pb = ba / 255;
+              const off =
+                Math.abs(a[i + 3] - ba) > 24 ||
+                [0, 1, 2].some(
+                  (k) =>
+                    Math.abs(a[i + k] * pa - (out ? 0 : b[j + k]) * pb) > 24,
+                );
+              if (off) {
+                differ++;
+                if (a[i + 3] === 255 && ba === 255) inside++;
+              }
             }
+          return { differ, inside, drawn };
+        };
+        const here = count(0, 0);
+        let best = { dx: 0, dy: 0, share: here.differ / here.drawn };
+        if (best.share >= 0.01)
+          for (const [dx, dy] of [
+            [1, 0],
+            [-1, 0],
+            [0, 1],
+            [0, -1],
+          ]) {
+            const c = count(dx, dy);
+            if (c.differ / c.drawn < best.share)
+              best = { dx, dy, share: c.differ / c.drawn };
           }
-        return { differ, inside, drawn };
-      };
-      const here = count(0, 0);
-      let best = { dx: 0, dy: 0, share: here.differ / here.drawn };
-      if (best.share >= 0.01)
-        for (const [dx, dy] of [
-          [1, 0],
-          [-1, 0],
-          [0, 1],
-          [0, -1],
-        ]) {
-          const c = count(dx, dy);
-          if (c.differ / c.drawn < best.share)
-            best = { dx, dy, share: c.differ / c.drawn };
-        }
-      out.push({
-        id: skin.id,
-        parts: parts.length,
-        differ: here.differ,
-        drawn: here.drawn,
-        inside: here.inside,
-        best,
-      });
-    }
+        out.push({
+          id: `${skin.id} ${view}`,
+          parts: parts.length,
+          differ: here.differ,
+          drawn: here.drawn,
+          inside: here.inside,
+          best,
+        });
+      }
     return out;
   }, MODULES);
-  expect(result.length).toBeGreaterThanOrEqual(63);
-  // Several parts each (a pet that is one part can't move).
-  expect(result.filter((r) => r.parts < 7).map((r) => r.id)).toEqual([]);
+  expect(result.length).toBeGreaterThanOrEqual(63 * 3);
+  // Several parts each (a pet that is one part can't move): from behind,
+  // at least its body, two feet and two arms or legs and its sprout or tail.
+  expect(result.filter((r) => r.parts < 6).map((r) => r.id)).toEqual([]);
   // Where parts overlap, their edges blend a hair differently; a part out
   // of place would differ over far more. (Every skin that differs, with
   // how much, so one run shows them all.)
@@ -125,6 +130,7 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
   await page.goto("/");
   const report = await page.evaluate(async (m) => {
     const { paintPetParts } = await import(m.paint);
+    const VIEWS = ["front", "side", "back"];
     const { PetAnimator, partsInOrder } = await import(m.rig);
     const { PET_SKIN_BY_ID } = await import(m.pets);
     const skins = [
@@ -265,9 +271,10 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
       ],
     ];
     const cell = 130;
+    const rows = skins.flatMap((skin) => VIEWS.map((view) => ({ skin, view })));
     const c = document.createElement("canvas");
     c.width = cell * SHOTS.length + 100;
-    c.height = cell * skins.length + 30;
+    c.height = cell * rows.length + 30;
     const g = c.getContext("2d")!;
     g.fillStyle = "#cfe8c6";
     g.fillRect(0, 0, c.width, c.height);
@@ -275,13 +282,14 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
     g.fillStyle = "#123";
     SHOTS.forEach(([name], i) => g.fillText(name, 100 + i * cell + 10, 18));
     let worst = 0;
-    for (const [row, skin] of skins.entries()) {
-      const parts = await paintPetParts(skin);
+    for (const [row, { skin, view }] of rows.entries()) {
+      const parts = (await paintPetParts(skin))[view];
       g.fillStyle = "#123";
       g.fillText(skin.name || skin.species, 4, 30 + row * cell + cell / 2);
+      g.fillText(view, 4, 46 + row * cell + cell / 2);
       for (const [col, [, move]] of SHOTS.entries()) {
         const a = new PetAnimator(skin, 7);
-        a.reset(false);
+        a.reset(false, view);
         // Some frames in: springs and eases under way.
         for (let f = 0; f < (col === 2 ? 14 : 30); f++)
           move(a, f * 0.016 + 0.4);
@@ -311,9 +319,9 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
         g.restore();
       }
     }
-    return { worst, rows: skins.length, png: c.toDataURL("image/png") };
+    return { worst, rows: rows.length, png: c.toDataURL("image/png") };
   }, MODULES);
-  expect(report.rows).toBe(6);
+  expect(report.rows).toBe(18);
   // A joint moves a few units with its parent (a bob, a nod, a head
   // reaching out of its shell), never off the pet (100 units across).
   expect(report.worst).toBeLessThan(12);

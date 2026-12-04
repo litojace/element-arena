@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
-import { petLayers } from "../../apps/client/src/pets/pet-art";
+import { PET_VIEWS, petLayers } from "../../apps/client/src/pets/pet-art";
 import {
   IDENTITY,
   PetAnimator,
@@ -12,7 +12,9 @@ import {
   type PetMoveInput,
 } from "../../apps/client/src/pets/pet-rig";
 
-// Pets move part by part, like fighters (pets/pet-rig.ts; owner, 4 Dec).
+// Pets move part by part, like fighters (pets/pet-rig.ts; owner, 4 Dec),
+// and show their face, side or back as fighters do (owner, 4 Dec: "đủ góc
+// và hướng như tướng").
 
 const skin = (id: string) => PET_SKIN_BY_ID[id];
 const frame = (
@@ -34,12 +36,63 @@ const near = (m: Mat | undefined, n: Mat, eps = 1e-9) =>
   !!m && m.every((v, i) => Math.abs(v - n[i]) < eps);
 
 describe("a pet's skeleton", () => {
-  it("has a joint for every part of every skin", () => {
-    for (const s of Object.values(PET_SKIN_BY_ID)) {
-      const sk = skeletonFor(s);
-      for (const [layer] of petLayers(s, "t").layers)
-        expect(sk[layer], `${s.id} ${layer}`).toBeDefined();
+  it("has a joint for every part of every skin, in every view", () => {
+    for (const s of Object.values(PET_SKIN_BY_ID))
+      for (const view of PET_VIEWS) {
+        const sk = skeletonFor(s, view);
+        for (const [layer] of petLayers(s, "t", view).layers)
+          expect(sk[layer], `${s.id} ${view} ${layer}`).toBeDefined();
+      }
+  });
+
+  it("draws every part a view's art has, and its limbs in each view", () => {
+    for (const s of Object.values(PET_SKIN_BY_ID))
+      for (const view of PET_VIEWS) {
+        const layers = petLayers(s, "t", view).layers.map(([l]) => l);
+        // Two feet always; arms for the two that have them; the face only
+        // where it shows.
+        expect(layers, `${s.id} ${view}`).toContain("footL");
+        expect(layers, `${s.id} ${view}`).toContain("footR");
+        if (s.species !== "shellkin") {
+          expect(layers, `${s.id} ${view}`).toContain("armL");
+          expect(layers, `${s.id} ${view}`).toContain("armR");
+        }
+        expect(layers.includes("eyes"), `${s.id} ${view}`).toBe(
+          view !== "back",
+        );
+      }
+  });
+
+  it("from the side the near arm and foot are in front of the body, the far ones behind", () => {
+    for (const id of ["pet-sproutling-classic", "pet-quillpup-classic"]) {
+      const order = petLayers(skin(id), "t", "side").layers.map(([l]) => l);
+      const body = order.indexOf("body");
+      expect(order.indexOf("armL"), id).toBeGreaterThan(body);
+      expect(order.indexOf("footL"), id).toBeGreaterThan(body);
+      expect(order.indexOf("armR"), id).toBeLessThan(body);
+      expect(order.indexOf("footR"), id).toBeLessThan(body);
     }
+  });
+
+  it("from behind a cape covers its back; from the front it hangs behind", () => {
+    const s = skin("pet-quillpup-super");
+    const at = (view: "front" | "back") => {
+      const order = petLayers(s, "t", view).layers.map(([l]) => l);
+      return order.indexOf("accBack") - order.indexOf("body");
+    };
+    expect(at("front")).toBeLessThan(0);
+    expect(at("back")).toBeGreaterThan(0);
+  });
+
+  it("a Shellkin's hat hides behind its shell from behind (its head does)", () => {
+    const order = petLayers(
+      skin("pet-shellkin-gentleman"),
+      "t",
+      "back",
+    ).layers.map(([l]) => l);
+    expect(order).not.toContain("head");
+    expect(order).not.toContain("accFront");
+    expect(order.indexOf("accBack")).toBeLessThan(order.indexOf("body"));
   });
 
   it("hangs a hat on the head and a collar or cape on the body", () => {
@@ -57,11 +110,14 @@ describe("a pet's skeleton", () => {
 });
 
 describe("at rest", () => {
-  it("every part is where the art draws it", () => {
-    const a = new PetAnimator(skin("pet-quillpup-classic"), 3);
-    const m = a.matrices();
-    for (const [bone, mat] of Object.entries(m))
-      expect(near(mat, IDENTITY), bone).toBe(true);
+  it("every part is where the art draws it, in every view", () => {
+    for (const view of PET_VIEWS) {
+      const a = new PetAnimator(skin("pet-quillpup-classic"), 3);
+      a.reset(false, view);
+      const m = a.matrices();
+      for (const [bone, mat] of Object.entries(m))
+        expect(near(mat, IDENTITY), `${view} ${bone}`).toBe(true);
+    }
   });
 });
 
@@ -115,14 +171,67 @@ describe("walking", () => {
     const a = new PetAnimator(skin("pet-sproutling-classic"), 1);
     let most = 0;
     for (let f = 0; f < 60; f++) {
-      frame(a, f / 60, { speed: 3 });
+      frame(a, f / 60, { speed: 3, view: "side" });
       most = Math.max(most, a.pose.top.r);
     }
     expect(most).toBeGreaterThan(0.2);
     // Stopped: it swings past and settles to its idle sway (under 0.1).
     let t = 1;
-    for (let f = 0; f < 150; f++) frame(a, (t += 1 / 60), { speed: 0 });
+    for (let f = 0; f < 150; f++)
+      frame(a, (t += 1 / 60), { speed: 0, view: "side" });
     expect(Math.abs(a.pose.top.r)).toBeLessThan(0.12);
+  });
+
+  it("strides from the side, and from the front or back only lifts its feet", () => {
+    const reach = (view: "front" | "side" | "back") => {
+      const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
+      let x = 0,
+        y = 0,
+        lean = 0;
+      for (let f = 0; f < 90; f++) {
+        frame(a, f / 60, { speed: 3, view });
+        x = Math.max(x, Math.abs(a.pose.footL.x));
+        y = Math.min(y, a.pose.footL.y);
+        lean = Math.min(lean, a.pose.body.r);
+      }
+      return { x, y, lean };
+    };
+    const side = reach("side"),
+      front = reach("front"),
+      back = reach("back");
+    expect(side.x).toBeGreaterThan(1.5);
+    expect(front.x).toBe(0);
+    expect(back.x).toBe(0);
+    for (const r of [side, front, back]) expect(r.y).toBeLessThan(-1.5);
+    // Leaning into the walk is a side view's (from the front: a waddle).
+    expect(side.lean).toBeLessThan(-0.05);
+  });
+
+  it("from the side its arms swing against each other", () => {
+    const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
+    let opposite = 0;
+    for (let f = 0; f < 90; f++) {
+      frame(a, f / 60, { speed: 3, view: "side" });
+      if (a.pose.armL.r * a.pose.armR.r < -0.01) opposite++;
+    }
+    expect(opposite).toBeGreaterThan(40);
+  });
+
+  it("a cape streams back from the side as it sets off", () => {
+    const a = new PetAnimator(skin("pet-quillpup-super"), 1);
+    let least = 0;
+    for (let f = 0; f < 40; f++) {
+      frame(a, f / 60, { speed: 3, view: "side" });
+      least = Math.min(least, a.pose.accBack.r);
+    }
+    // Turned back (anticlockwise): its hem, below the shoulders, goes
+    // behind it (+x, the art faces left).
+    expect(least).toBeLessThan(-0.15);
+    const m = a.matrices();
+    const [px, py] = a.skeleton.accBack!.pivot;
+    const hem = [px, py + 20];
+    const hx = m.accBack![0] * hem[0] + m.accBack![2] * hem[1] + m.accBack![4];
+    expect(hx).toBeGreaterThan(hem[0]);
   });
 });
 
@@ -182,6 +291,40 @@ describe("tricks and turns", () => {
     expect(partsInOrder(parts, still).map((p) => p.layer)).toEqual(
       parts.map((p) => p.layer),
     );
+  });
+
+  it("from behind or the side a raised arm keeps the art's order", () => {
+    const s = skin("pet-sproutling-classic");
+    for (const view of ["side", "back"] as const) {
+      const a = new PetAnimator(s, 1);
+      for (let f = 0; f < 20; f++)
+        frame(a, f / 60, {
+          trick: "cheer",
+          trickP: 0.5,
+          airborne: true,
+          view,
+        });
+      const parts = petLayers(s, "t", view).layers.map(([layer]) => ({
+        layer,
+      }));
+      expect(
+        partsInOrder(parts, a).map((p) => p.layer),
+        view,
+      ).toEqual(parts.map((p) => p.layer));
+    }
+  });
+
+  it("turning to a new view squeezes through, then is itself again", () => {
+    const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
+    for (let f = 0; f < 30; f++) frame(a, f / 60);
+    const sx: number[] = [];
+    for (let f = 0; f < 30; f++) {
+      frame(a, 0.5 + f / 60, { view: "side" });
+      sx.push(a.pose.body.sx);
+    }
+    expect(a.view).toBe("side");
+    expect(Math.min(...sx)).toBeLessThan(0.85);
+    expect(sx.at(-1)!).toBeGreaterThan(0.97);
   });
 
   it("a giggle shuts its eyes happily", () => {

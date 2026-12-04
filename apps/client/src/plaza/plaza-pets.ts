@@ -10,7 +10,9 @@
  * (plaza-depth.ts). No particles or glows: a skin's rarity shows in the
  * picture, and in a match. With Reduce motion it stands still beside its
  * person; it still follows them. It keeps out of what is solid, as its
- * person does: never in the pond or a wall.
+ * person does: never in the pond or a wall. Like its person it shows its
+ * face walking down, its back walking up and its side walking across
+ * (plaza-view.ts), and its face again once it stands a moment.
  */
 import {
   PETS,
@@ -24,7 +26,14 @@ import {
   paintPet,
   paintPetParts,
   type PetPart,
+  type PetParts,
 } from "../pets/pet-paint";
+import { PET_VIEWS, type PetView } from "../pets/pet-art";
+import {
+  stepPlazaView,
+  type PlazaView,
+  type PlazaViewState,
+} from "./plaza-view";
 import {
   PET_TRICK_SECONDS,
   PetAnimator,
@@ -106,9 +115,13 @@ export class PlazaPet {
   tagT = 0;
   /** Seconds until it may greet another pet again. */
   greetCd = 0;
-  private art?: HTMLCanvasElement;
+  /** Its picture in each view, as each is painted. */
+  private art: Partial<Record<PetView, HTMLCanvasElement>> = {};
+  /** Which way it shows itself (plaza-view.ts: as its person does). */
+  view: PetView = "front";
+  private heading: PlazaViewState = {};
   /** Its parts, to move like a fighter (pets/pet-rig.ts); once asked for. */
-  private parts?: PetPart[];
+  private parts?: PetParts;
   private partsAsked = false;
   /** Its walk, breath, blinks and tricks, part by part. */
   readonly anim: PetAnimator;
@@ -121,9 +134,10 @@ export class PlazaPet {
     this.skin = skin;
     this.label = skin.name || PETS[skin.species].name;
     this.anim = new PetAnimator(skin, ++petCount);
-    void paintPet(skin).then((c) => {
-      this.art = c;
-    });
+    for (const view of PET_VIEWS)
+      void paintPet(skin, view).then((c) => {
+        if (c) this.art[view] = c;
+      });
   }
   /** Its parts are painted: it moves part by part (not with Reduce motion or at Low). */
   get rigged() {
@@ -131,7 +145,7 @@ export class PlazaPet {
   }
   /** Painted and placed: something to draw. */
   get ready() {
-    return !!this.art && Number.isFinite(this.x);
+    return !!this.art.front && Number.isFinite(this.x);
   }
   /** Do `trick` now, for `seconds` (its usual length otherwise). */
   play(trick: PetTrick, seconds = PET_TRICK_SECONDS[trick], lookX?: number) {
@@ -168,6 +182,11 @@ export class PlazaPet {
       dy = this.y - y0;
     const v = Math.hypot(dx, dy) / Math.max(1e-3, dt);
     this.moving = v > 20;
+    // Face, back or side by how it moves, as its person; a trick keeps the
+    // face it was made for.
+    this.heading.vx = dx / Math.max(1e-3, dt);
+    this.heading.vy = dy / Math.max(1e-3, dt);
+    this.view = PET_VIEW[stepPlazaView(this.heading, dt, this.trickT > 0)];
     // Its pace in its own lengths a second, smoothed (feet step to it).
     this.speed +=
       ((this.moving ? v : 0) / PLAZA_PET_PX - this.speed) *
@@ -207,6 +226,7 @@ export class PlazaPet {
         trick,
         trickP: trick ? 1 - this.trickT / this.trickLen : 0,
         look: this.lookX !== null ? 1 : this.tagT > 0 ? 0 : null,
+        view: this.view,
       });
   }
   /**
@@ -219,17 +239,18 @@ export class PlazaPet {
     reduced: boolean,
     flat = false,
   ) {
-    const art = this.art;
+    // (A view still painting shows its face meanwhile.)
+    const art = this.art[this.view] ?? this.art.front;
     if (!art || !Number.isFinite(this.x)) return;
     if (!reduced && !flat && !this.partsAsked) {
       this.partsAsked = true;
       void paintPetParts(this.skin).then((p) => {
         if (!p) return;
         this.parts = p;
-        this.anim.reset(this.flip);
+        this.anim.reset(this.flip, this.view);
       });
     }
-    const rig = !reduced && !flat ? this.parts : undefined;
+    const rig = !reduced && !flat ? this.parts?.[this.anim.view] : undefined;
     const s = PLAZA_PET_PX,
       lift = this.lift,
       shade = Math.max(0.4, 1 - lift / 30),
@@ -321,6 +342,13 @@ export class PlazaPet {
     g.restore();
   }
 }
+
+/** The pet's view for its heading (the side is the left view, mirrored by `flip`). */
+const PET_VIEW: Record<PlazaView, PetView> = {
+  down: "front",
+  up: "back",
+  left: "side",
+};
 
 /** A rarity's colour, as the Shop and the cards show it. */
 export function petRarityColour(rarity: string) {

@@ -112,6 +112,11 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 
 - The pet trots a little behind and beside its champion, just outside the
   champion's ground ring, with a shadow.
+- **It faces the way it goes** (below, "Three views"): its back trotting
+  up the screen, its side across, its face down. Standing, it faces the
+  way its champion does (up: its back; down: its face; across: its side,
+  mirrored), turning at most once every 0.12 s so a diagonal never
+  flickers.
 - **It moves part by part**, as in the Plaza (below, "Moving like a
   fighter"): one image per part, each part's texture painted once per skin
   while the room fills (`preparePets`, never mid-fight) and placed by its
@@ -216,7 +221,8 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
   the pet sets off and overshoot a little as it stops: a Sproutling's
   sprout, a Quillpup's ears and tail, a cape. Bee wings flap (fast in the
   air), a flame mane flickers, a halo bobs.
-- **Turning** is a quick turn (a few frames through narrow), not a jump.
+- **Turning** is a quick turn (a few frames through narrow), not a jump,
+  between left and right and between views.
 - **Tricks** move the parts:
   - a cheer and a hop raise the arms (a hop waves one);
   - a dance swings them in turn and taps the feet;
@@ -236,6 +242,49 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
   motion draw pictures only.
 - **In battle** it moves part by part too (`pet-follow.ts`, "In battle"
   above).
+
+### Three views
+
+A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và
+hướng như tướng luôn, tướng đi hướng nào nó đi theo hướng đó"): its face
+walking down the screen, its side walking across, its back walking up.
+`pet-art.ts` draws each species in all three (`PetView`), with every limb:
+
+- **Sproutling:** from the side, one eye and cheek, its smile at the edge,
+  the near arm and foot in front of the body and the far ones in shade
+  behind; from behind, the seed's seam down its back and no face.
+- **Quillpup:** paws in every view; from the side a snout, both ears (the
+  far one in shade), quills fanning back over head and back, the tail
+  behind; from behind a crown of quills over its head and its tail curling
+  up its back.
+- **Shellkin:** from the side a long dome on four legs, its head out in
+  front on its neck and a pointed tail; from behind the whole shell, its
+  back legs and tail toward you and its front feet peeking out.
+- **What it wears turns too** (`ACC_TURNED`): collars wrap round the neck
+  from the side (a Shellkin's stands upright on its forward neck) and show
+  as a band from behind; capes cover the back of the body from the side
+  and all of it from behind (drawn over the body, a tail under them); wings
+  sit on the back; goggles, bandanas, headphones, a knight's helm and a
+  scuba mask have their own side (and back) look. Other headwear is the
+  front's, narrower from the side. A Shellkin's head is hidden by its
+  shell from behind, so is its hat, all but the tip of a tall one; a
+  collar doesn't show.
+- The side view faces left; facing right is the same mirrored.
+- **Each view has its own joints** (`SKELETONS` in `pet-rig.ts`), and the
+  walk fits it: from the side the feet stride, the arms swing against them
+  and the body leans in; from the front or back the feet only lift and it
+  waddles side to side. A cape streams back only from the side.
+- **Painting:** `paintPet(skin, view)` paints each view's picture;
+  `paintPetParts` paints all three views' parts in one picture. Both are
+  painted while a room fills (`preparePets`), so a turn mid-fight loads
+  nothing.
+- **In the Plaza** the view follows how the pet itself moves, as its
+  person's does (`stepPlazaView`, plaza-view.ts), its face again once it
+  stands 0.6 s; a trick keeps its face.
+- **Tests:** `tests/unit/pet-rig.test.ts` (a joint for every part in every
+  view; limbs; layer order; striding and waddling), `pet-rig.spec.ts`
+  (every view's parts at rest are its picture; a pose sheet per view),
+  `pet-turn.spec.ts` (the Plaza) and `pet-battle.spec.ts` (a match).
 
 ### Playing in the Plaza
 

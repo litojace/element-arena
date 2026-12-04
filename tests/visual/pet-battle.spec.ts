@@ -40,6 +40,13 @@ async function practice(page: Page) {
       skin: "pet-quillpup-cometking",
       power: true,
     };
+    const them = (window as any).__snap.players.find((p: any) => p.id !== "me");
+    if (them)
+      them.pet = {
+        species: "shellkin",
+        skin: "pet-shellkin-bubblewizard",
+        power: false,
+      };
   });
   await openPlayPanel(page);
   await startPractice(page);
@@ -128,6 +135,53 @@ for (const size of [
     const first = await pose();
     await expect.poll(pose).not.toBe(first);
     await snap(page, info, `pet-battle-${size.width}-follow`);
+    // It turns as its champion goes (owner, 4 Dec: "tướng đi hướng nào nó
+    // đi theo hướng đó"): its back trotting up, its side across, its face
+    // down; standing, the way its champion faces.
+    const views = (dx: number, dy: number) =>
+      page.evaluate(
+        async ([dx, dy]) => {
+          const w = window as any,
+            scene = w.__petGame.scene.getScene("arena"),
+            follower = scene.pets.get("me"),
+            me = w.__snap.players.find((p: any) => p.id === "me"),
+            seen = new Set<string>();
+          for (let i = 0; i < 16; i++) {
+            me.x += dx;
+            me.y += dy;
+            me.vx = dx * 20;
+            me.vy = dy * 20;
+            w.__push();
+            await new Promise((r) => setTimeout(r, 50));
+            seen.add(follower.view);
+          }
+          me.vx = me.vy = 0;
+          w.__push();
+          return [...seen];
+        },
+        [dx, dy],
+      );
+    // Standing, the way its champion faces. (Your own champion faces where
+    // you aim, on your screen: the other player's pet is told by the
+    // server alone.)
+    const facing = (angle: number) =>
+      page.evaluate(async (angle) => {
+        const w = window as any,
+          them = w.__snap.players.find((p: any) => p.id !== "me"),
+          follower = w.__petGame.scene.getScene("arena").pets.get(them.id);
+        them.angle = angle;
+        them.vx = them.vy = 0;
+        w.__push();
+        await new Promise((r) => setTimeout(r, 700));
+        return follower?.view as string | undefined;
+      }, angle);
+    expect(await views(0, -12)).toContain("back");
+    expect(await views(12, 0)).toContain("side");
+    expect(await views(0, 12)).toContain("front");
+    expect(await facing(-Math.PI / 2)).toBe("back");
+    await snap(page, info, `pet-battle-${size.width}-up`);
+    expect(await facing(0)).toBe("side");
+    expect(await facing(Math.PI / 2)).toBe("front");
     // Its power, then an ultimate.
     await page.evaluate(() => {
       const w = window as any;

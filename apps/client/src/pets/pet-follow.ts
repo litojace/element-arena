@@ -4,6 +4,9 @@
  * a little behind and to the side, smaller than the champion (owner,
  * 3 Dec: "hơi nhỏ so với tướng").
  *
+ * It shows its face, side or back as a fighter does (pet-art.ts): the way
+ * it trots while it moves, and the way its champion faces while it stands.
+ *
  * Per frame it costs one image and one shadow ellipse on the scene's
  * shared graphics. Its skin's particles, glow and trail go through the
  * effects engine (fx-engine.ts), so the graphics levels thin them out
@@ -17,14 +20,17 @@ import {
   type PetPower,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { colorNumber } from "./pet-art";
+import { PET_VIEWS, colorNumber, type PetView } from "./pet-art";
 import {
   PET_PART_SCALE,
   PET_TEXTURE as TEXTURE,
-  paintPet as paint,
   paintPetParts,
+  paintPetViews,
   type PetPart,
+  type PetParts,
 } from "./pet-paint";
+import { bossView, type BossView } from "../boss-facing";
+import { facing } from "../animation/controller";
 import {
   PetAnimator,
   decompose,
@@ -111,17 +117,23 @@ export class PetFollower {
   private procColor = 0xffffff;
   private destroyed = false;
   private readonly key: string;
+  /** Which way it shows itself, and when it last turned (scene ms). */
+  view: PetView = "front";
+  private heading: BossView = "front";
+  private turnedAt = -Infinity;
   /**
    * Its parts, to move like a fighter (pet-rig.ts): one image each, used
    * while the battle has room for its decorations and motion is on;
    * otherwise the one picture.
    */
-  private parts?: PetPart[];
+  private parts?: PetParts;
   private images = new Map<PetPart, Phaser.GameObjects.Image>();
   private partsAsked = false;
   private readonly anim: PetAnimator;
   private mats: Partial<Record<PetBone, Mat>> = {};
   private order: PetPart[] = [];
+  /** The parts drawn last frame (one view's). */
+  private shown?: readonly PetPart[];
   private speed = 0;
   constructor(
     private scene: Phaser.Scene,
@@ -142,11 +154,12 @@ export class PetFollower {
    * being wanted. A failed paint tries again a second later.
    */
   private load() {
-    if (this.scene.textures.exists(this.key)) return this.build();
+    if (PET_VIEWS.every((v) => this.scene.textures.exists(this.keyOf(v))))
+      return this.build();
     this.waiting = true;
-    void paint(this.skin).then((canvas) => {
+    void paintPetViews(this.skin).then((canvases) => {
       if (this.destroyed) return;
-      if (!canvas) {
+      if (!canvases) {
         setTimeout(() => {
           this.waiting = false;
         }, 1000);
@@ -154,15 +167,24 @@ export class PetFollower {
       }
       this.waiting = false;
       if (!this.scene.sys?.game) return;
-      if (!this.scene.textures.exists(this.key))
-        addCanvasTexture(this.scene.textures, this.key, canvas);
+      for (const view of PET_VIEWS)
+        if (!this.scene.textures.exists(this.keyOf(view)))
+          addCanvasTexture(
+            this.scene.textures,
+            this.keyOf(view),
+            canvases[view],
+          );
       this.build();
     });
+  }
+  /** Its picture's texture in a view (the face's is the plain key). */
+  private keyOf(view: PetView) {
+    return view === "front" ? this.key : `${this.key}-${view}`;
   }
   private build() {
     if (this.image) return;
     this.image = this.scene.add
-      .image(0, 0, this.key)
+      .image(0, 0, this.keyOf(this.view))
       .setOrigin(0.5, 0.92)
       .setVisible(false);
   }
@@ -178,17 +200,19 @@ export class PetFollower {
     this.partsAsked = true;
     void paintPetParts(this.skin).then((parts) => {
       if (this.destroyed || !parts || !this.scene.sys?.game) return;
-      for (const part of parts) {
-        const key = `pet-part-${this.skin.id}-${part.layer}`;
-        if (!this.scene.textures.exists(key))
-          addCanvasTexture(this.scene.textures, key, part.image);
-        this.images.set(
-          part,
-          this.scene.add.image(0, 0, key).setOrigin(0, 0).setVisible(false),
-        );
-      }
+      // Every view's parts at once: a turn mid-fight loads nothing.
+      for (const view of PET_VIEWS)
+        for (const part of parts[view]) {
+          const key = `pet-part-${this.skin.id}-${view}-${part.layer}`;
+          if (!this.scene.textures.exists(key))
+            addCanvasTexture(this.scene.textures, key, part.image);
+          this.images.set(
+            part,
+            this.scene.add.image(0, 0, key).setOrigin(0, 0).setVisible(false),
+          );
+        }
       this.parts = parts;
-      this.anim.reset(this.flip);
+      this.anim.reset(this.flip, this.view);
     });
   }
   /** Its power went off: a hop, a flash of the power's colour. */
@@ -232,6 +256,24 @@ export class PetFollower {
     this.speed += (pace - this.speed) * Math.min(1, f.delta / 80);
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
     else if (!moving) this.flip = facingX > 0;
+    // Its view: the way it trots, or, standing, the way its champion faces
+    // (up: its back, down: its face, across: its side). A new one waits a
+    // moment after the last turn, so a diagonal never flickers.
+    const next = moving
+      ? bossView(dx, dy, this.heading)
+      : CHAMPION_VIEW[facing(f.angle)];
+    if (next !== this.heading && f.now - this.turnedAt >= 120) {
+      this.heading = next;
+      this.turnedAt = f.now;
+    }
+    const view: PetView =
+      this.heading === "front" || this.heading === "back"
+        ? this.heading
+        : "side";
+    if (view !== this.view) {
+      this.view = view;
+      img.setTexture(this.keyOf(view));
+    }
     // Idle and moving motion, by skin.
     const t = f.reduced ? 0 : f.now / 1000;
     const m = this.skin.motion;
@@ -243,7 +285,7 @@ export class PetFollower {
     // never with Reduce motion: there, the one picture.
     const rig = !f.reduced && f.ambient && f.alpha >= 1;
     if (rig && !this.partsAsked) this.loadParts();
-    const parts = rig ? this.parts : undefined;
+    const parts = rig ? this.parts?.[view] : undefined;
     if (m === "float") lift = 7 + Math.sin(t * 2.4) * 2.5;
     // In parts it walks on its feet instead of bouncing along.
     else if (moving) lift = parts ? 0 : Math.abs(Math.sin(t * 11)) * 4;
@@ -272,6 +314,7 @@ export class PetFollower {
         airborne: m === "float" || !!proc,
         trick: proc ? "cheer" : null,
         trickP: proc ? 1 - proc : 0,
+        view,
       });
       img.setVisible(false);
       this.drawParts(parts, f, lift, tilt, sx, sy, proc);
@@ -404,6 +447,11 @@ export class PetFollower {
     ];
     const mats = this.anim.matrices(this.mats);
     const tint = proc ? mixTint(this.procColor, proc * 0.8) : 0;
+    // Another view's parts, shown last frame before a turn: hidden.
+    if (this.shown !== parts) {
+      this.shown?.forEach((p) => this.images.get(p)?.setVisible(false));
+      this.shown = parts;
+    }
     let i = 0;
     for (const part of partsInOrder(parts, this.anim, this.order)) {
       const bone = mats[part.layer];
@@ -437,6 +485,14 @@ export class PetFollower {
     this.parts = undefined;
   }
 }
+
+/** A standing pet's view for its champion's facing. */
+const CHAMPION_VIEW: Record<ReturnType<typeof facing>, BossView> = {
+  up: "back",
+  down: "front",
+  left: "left",
+  right: "right",
+};
 
 function lerpColor(a: number, b: number, t: number) {
   const ch = (c: number, s: number) => (c >> s) & 255;
