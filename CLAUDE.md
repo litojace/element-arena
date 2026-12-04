@@ -322,6 +322,15 @@ must stay within what we already ship. Details and measurements:
   kit is over a limit, make the effect lighter (fewer or smaller glows,
   fewer particles, shorter trails). Raise a limit only on purpose, and say
   why in the pull request.
+- **A new champion's ultimate** gets the moment every ultimate shares on
+  its own (the name over the caster, flash, shake, your camera punch:
+  `ultimate-moment.ts`). Its art is raised like the other 18 (owner, 4 Dec):
+  extra layers behind `fx.lavish` (High and Medium; Low and Reduce motion
+  keep the warning and the strike), lines and fills before glow, the
+  warning in `fx.essential`
+  ([docs/ultimate-moment.md](docs/ultimate-moment.md), "Raising an
+  ultimate's art"). Look at its clip frame by frame (`scripts/ult-video/`)
+  and add its row to that doc's table.
 - **Skill effects draw through the effects engine** (`fx-engine.ts`: `fx.g`,
   `fx.floor`, `fx.glow`, `fx.soft`, `fx.burst`, `fx.trail`, or `shot`),
   never with their own scene objects (`tests/unit/effect-rules.test.ts`).
