@@ -24,8 +24,8 @@ export interface PlazaScreenOptions {
   entrance?: string | null;
   victory?: string | null;
   /** An image URL for a fighter in a skin (canvas sprite); `flat` leaves
-   * out the masked overlays some browsers draw wrong, or with "materials"
-   * only the champion's brush marks (Flat, creature-design.ts). */
+   * out the masked overlay some browsers draw wrong, a skin's pattern
+   * (Flat, creature-design.ts). */
   art(
     character: string,
     skin: { skin: string; stage?: number } | null,
