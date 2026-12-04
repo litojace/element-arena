@@ -122,9 +122,10 @@ export const TAU = Math.PI * 2;
 export function skyOver(scene: Phaser.Scene, y: number, high = 300, low = 110) {
   const cam = scene.cameras?.main,
     top = cam?.worldView?.y,
+    num = (v: unknown) => (typeof v === "number" && v > 0 ? v : 1),
     // CSS px → world px: the canvas's CSS scale, then the camera's zoom.
-    perCss = 1 / Math.max(0.05, (scene.scale?.zoom || 1) * (cam?.zoom || 1));
-  return Number.isFinite(top)
-    ? Math.min(y - low, Math.max(y - high, (top as number) + 84 * perCss))
+    perCss = 1 / Math.max(0.05, num(scene.scale?.zoom) * num(cam?.zoom));
+  return typeof top === "number" && Number.isFinite(top)
+    ? Math.min(y - low, Math.max(y - high, top + 84 * perCss))
     : y - high;
 }
