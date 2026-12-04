@@ -88,7 +88,7 @@ const lines: Lines<typeof settings> = {
   "settings.beta": "公测",
   "settings.beta.note": "游戏还在长大，内容可能会变。快来说说你的想法！",
   "settings.beta.button": "支持",
-  "settings.instagram.note": "@elementarena.usa：新闻、新英雄和高能片段。",
+  "settings.instagram.note": "@tussletails：新闻、新英雄和高能片段。",
   "settings.credits": "制作名单",
   "settings.credits.note": "是谁、用什么做出了这款游戏。",
   "settings.privacy": "隐私政策",

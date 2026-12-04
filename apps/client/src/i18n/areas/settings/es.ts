@@ -98,7 +98,7 @@ const lines: Lines<typeof settings> = {
     "El juego sigue creciendo y las cosas pueden cambiar. Dinos qué te parece.",
   "settings.beta.button": "Soporte",
   "settings.instagram.note":
-    "@elementarena.usa: noticias, nuevos luchadores y clips épicos.",
+    "@tussletails: noticias, nuevos luchadores y clips épicos.",
   "settings.credits": "Créditos",
   "settings.credits.note": "Quién y qué hizo el juego.",
   "settings.privacy": "Política de privacidad",

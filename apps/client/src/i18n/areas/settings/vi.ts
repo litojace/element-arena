@@ -96,7 +96,7 @@ const lines: Lines<typeof settings> = {
     "Game vẫn đang lớn, mọi thứ còn có thể đổi. Góp ý cho tụi mình nha.",
   "settings.beta.button": "Hỗ trợ",
   "settings.instagram.note":
-    "@elementarena.usa: tin mới, tướng mới và clip cực cháy.",
+    "@tussletails: tin mới, tướng mới và clip cực cháy.",
   "settings.credits": "Ghi công",
   "settings.credits.note": "Ai và những gì đã làm nên game.",
   "settings.privacy": "Chính sách riêng tư",
