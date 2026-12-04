@@ -123,6 +123,7 @@ function waveWindup(
   _ay: number,
   color: number,
   k: number,
+  now: number,
 ) {
   const fx = fxFor(g.scene),
     nx = -Math.sin(angle),
@@ -149,6 +150,30 @@ function waveWindup(
   fx.floor.lineStyle(3, FOAM, 0.3 + k * 0.5);
   fx.floor.lineBetween(x + nx * w, y + ny * w, x - nx * w, y - ny * w);
   fx.glow(x, y - 12, 30 + k * 40, color, 0.4 + k * 0.4);
+  if (fx.lavish) {
+    // Foam chevrons running down the lane: the way the wall will go.
+    for (let i = 0; i < 4; i++) {
+      const t = ((now / 700 + i / 4) % 1) * len,
+        cx = x + Math.cos(angle) * t,
+        cy = y + Math.sin(angle) * t,
+        back = 22,
+        half = w * 0.55;
+      fx.floor
+        .lineStyle(3, FOAM, (0.15 + k * 0.4) * (1 - t / Math.max(1, len)))
+        .lineBetween(
+          cx - Math.cos(angle) * back + nx * half,
+          cy - Math.sin(angle) * back + ny * half,
+          cx,
+          cy,
+        )
+        .lineBetween(
+          cx,
+          cy,
+          cx - Math.cos(angle) * back - nx * half,
+          cy - Math.sin(angle) * back - ny * half,
+        );
+    }
+  }
 }
 /** The wall of water: a curled crest across its whole width, at its front. */
 function riptideWave(g: G, z: Zone, progress: number, now: number) {
@@ -217,6 +242,29 @@ function riptideWave(g: G, z: Zone, progress: number, now: number) {
     .fillStyle(c, 0.95)
     .fillPoints([...crest(34, 8), ...crest(4, 34).reverse()], true);
   fx.solid.lineStyle(8, FOAM, 0.95).strokePoints(top, false);
+  if (fx.lavish) {
+    // White caps breaking along the crest, and spray flung off its lip.
+    const lip = crest(-6, 52 + Math.sin(now / 70) * 4);
+    fx.solid.lineStyle(4, WHITE, 0.75).strokePoints(lip, false);
+    for (let i = 1; i < 20; i += 2) {
+      const p = top[i],
+        flick = (Math.sin(now / 60 + i * 2.3 + z.id) + 1) / 2,
+        h = 10 + flick * 16;
+      fx.solid
+        .lineStyle(2, FOAM, 0.4 + flick * 0.4)
+        .lineBetween(p.x, p.y - 4, p.x + cos * (8 + flick * 10), p.y - h);
+    }
+    // The undertow: streaks dragged along the floor ahead of the wall.
+    for (let i = 0; i < 6; i++) {
+      const s = (i + 0.5) / 6 - 0.5,
+        run = ((now / 500 + hash(z.id + i)) % 1) * 90,
+        sx = fx0 + nx * s * 2 * w * 0.9 + cos * (20 + run),
+        sy = fy0 + ny * s * 2 * w * 0.9 + sin * (20 + run);
+      fx.floor
+        .lineStyle(3, FOAM, 0.35 * (1 - run / 90))
+        .lineBetween(sx, sy, sx + cos * 26, sy + sin * 26);
+    }
+  }
   fx.glow(fx0, fy0 - 12, Math.min(w, 120), c, 0.3);
   fx.trail(`rw${z.id}`, 0.03, () => {
     const p = top[Math.floor(Math.random() * top.length)];
@@ -265,6 +313,26 @@ function waveSlam(
   shot(fx.reduced ? 160 : 360, (k) => {
     fx.shockwave(x, y + 8, 70 * ease(k), k, FOAM, 8);
     fx.glow(x, y, 50, color, 0.5 * (1 - k));
+    if (fx.lavish) {
+      // A column of spray thrown up the wall, falling back.
+      const h =
+        90 * Math.sin(Math.min(1, k * 1.4) * Math.PI * 0.5) * (1 - k * 0.4);
+      for (let i = -3; i <= 3; i++) {
+        const spread = i * 7 * (0.5 + k);
+        fx.g
+          .lineStyle(
+            4 - Math.abs(i) * 0.5,
+            i % 2 ? color : FOAM,
+            0.75 * (1 - k),
+          )
+          .lineBetween(
+            x + i * 3,
+            y + 6,
+            x + spread,
+            y + 6 - h * (1 - Math.abs(i) * 0.1),
+          );
+      }
+    }
   });
 }
 const waveCast: NonNullable<FxKit["cast"]>[string] = (
@@ -274,6 +342,7 @@ const waveCast: NonNullable<FxKit["cast"]>[string] = (
   y,
   _angle,
   color,
+  shot,
 ) => {
   const fx = fxFor(scene);
   fx.ultimate(color);
@@ -290,6 +359,40 @@ const waveCast: NonNullable<FxKit["cast"]>[string] = (
     life: [0.4, 0.8],
     size: [1.6, 2.8],
     grav: 1100,
+  });
+  // The sea answers: a spout bursts up under Tidefin.
+  fx.burst({
+    x,
+    y: y - 10,
+    z: 20,
+    count: 14,
+    kind: "drop",
+    color: [FOAM, WHITE, color],
+    angle: -Math.PI / 2,
+    spread: 0.5,
+    speed: [20, 90],
+    up: [360, 560],
+    life: [0.5, 0.8],
+    size: [1.6, 2.8],
+    grav: 1100,
+  });
+  shot(fx.reduced ? 160 : 520, (k) => {
+    fx.glow(x, y - 20, 46, FOAM, 0.55 * (1 - k));
+    if (!fx.lavish) return;
+    // Ripples racing out over the floor, and the spout's column.
+    for (let i = 0; i < 3; i++) {
+      const kk = Math.min(1, Math.max(0, k * 1.4 - i * 0.18)),
+        rr = 30 + kk * 120;
+      if (kk > 0 && kk < 1)
+        fx.floor
+          .lineStyle(4 - i, i % 2 ? color : FOAM, 0.6 * (1 - kk))
+          .strokeEllipse(x, y + 8, rr * 2, rr * 2 * SQ);
+    }
+    const h = 120 * Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.5) * (1 - k);
+    fx.g
+      .fillStyle(color, 0.45 * (1 - k))
+      .fillTriangle(x - 16, y, x + 16, y, x, y - h);
+    fx.g.lineStyle(3, FOAM, 0.8 * (1 - k)).lineBetween(x, y, x, y - h);
   });
 };
 
@@ -592,6 +695,7 @@ function wraithWindup(
   _ay: number,
   color: number,
   k: number,
+  now: number,
 ) {
   const fx = fxFor(g.scene);
   fx.glow(x, y - 34, 18 + k * 34, color, 0.4 + k * 0.5);
@@ -599,6 +703,22 @@ function wraithWindup(
   fx.floorSolid
     .fillStyle(0x0b0618, 0.2 + k * 0.25)
     .fillEllipse(x, y + 8, 90 + k * 40, 40 + k * 18);
+  if (fx.lavish) {
+    // A summoning ring of ticks, turning and closing as it charges.
+    const rr = 70 - k * 18,
+      turn = now / 500;
+    for (let i = 0; i < 8; i++) {
+      const a = turn + (i * TAU) / 8;
+      fx.floor
+        .lineStyle(2, GHOST, 0.25 + k * 0.5)
+        .lineBetween(
+          x + Math.cos(a) * rr,
+          y + 8 + Math.sin(a) * rr * 0.45,
+          x + Math.cos(a + 0.25) * rr,
+          y + 8 + Math.sin(a + 0.25) * rr * 0.45,
+        );
+    }
+  }
 }
 const wraithCast: NonNullable<FxKit["cast"]>[string] = (
   scene,
@@ -607,6 +727,7 @@ const wraithCast: NonNullable<FxKit["cast"]>[string] = (
   y,
   _angle,
   color,
+  shot,
 ) => {
   const fx = fxFor(scene);
   fx.ultimate(color, 900, true);
@@ -621,6 +742,51 @@ const wraithCast: NonNullable<FxKit["cast"]>[string] = (
     up: [20, 80],
     life: [0.6, 1.1],
     size: [8, 14],
+  });
+  // Souls torn loose rise around Duskveil as the wraith is called.
+  fx.burst({
+    x,
+    y: y - 10,
+    z: 10,
+    count: 12,
+    kind: "mote",
+    color: [GHOST, 0x7dffe1],
+    speed: [20, 70],
+    up: [120, 260],
+    life: [0.7, 1.1],
+    size: [1.2, 2.2],
+    drag: 1.8,
+  });
+  shot(fx.reduced ? 200 : 620, (k) => {
+    fx.glow(x, y - 30, 40, GHOST, 0.5 * (1 - k));
+    if (!fx.lavish) return;
+    // A sigil burns into the floor: a ring, a star, fading.
+    const rr = 54 + k * 26,
+      a0 = k * 1.2,
+      fade = 1 - k;
+    fx.floor
+      .lineStyle(3, GHOST, 0.7 * fade)
+      .strokeEllipse(x, y + 8, rr * 2, rr * 2 * SQ);
+    const pts = Array.from({ length: 5 }, (_, i) => {
+      const a = a0 + (i * 2 * TAU) / 5 - Math.PI / 2;
+      return { x: x + Math.cos(a) * rr, y: y + 8 + Math.sin(a) * rr * SQ };
+    });
+    fx.floor.lineStyle(2, color, 0.6 * fade).strokePoints(pts, true);
+    // Wisps curling up out of it.
+    for (let i = 0; i < 5; i++) {
+      const a = (i * TAU) / 5 + a0,
+        bx = x + Math.cos(a) * rr * 0.8,
+        by = y + 8 + Math.sin(a) * rr * 0.8 * SQ,
+        h = 30 + k * 50;
+      fx.g.lineStyle(2, GHOST, 0.55 * fade).strokePoints(
+        [
+          { x: bx, y: by },
+          { x: bx + Math.sin(k * 6 + i) * 8, y: by - h * 0.5 },
+          { x: bx - Math.sin(k * 6 + i) * 6, y: by - h },
+        ],
+        false,
+      );
+    }
   });
 };
 /** The wraith: a hooded shape trailing wisps, its eyes on its prey. */
@@ -657,6 +823,38 @@ function wraith(g: G, z: Zone, progress: number, now: number) {
     { x: x - 10 + sway * 1.4, y: y + 32 },
     { x: x - 18 + sway, y: y + 14 },
   ];
+  if (fx.lavish) {
+    // Afterimages: two fainter copies of the hood, drifting behind.
+    for (let j = 1; j <= 2; j++) {
+      const ox = Math.sin(now / 260 + z.id - j * 0.7) * 10 * j,
+        oy = 6 * j;
+      fx.g.lineStyle(2, GHOST, (0.32 - j * 0.1) * fade).strokePoints(
+        body.map((p) => ({ x: p.x + ox, y: p.y + oy })),
+        true,
+      );
+    }
+    // Three soul flames circling it, and claws of shadow raking the floor.
+    for (let i = 0; i < 3; i++) {
+      const a = now / 380 + (i * TAU) / 3 + z.id,
+        sx = x + Math.cos(a) * (r * 0.8),
+        sy = y + 6 + Math.sin(a) * r * 0.35;
+      fx.g
+        .fillStyle(0x7dffe1, 0.75 * fade)
+        .fillTriangle(sx - 4, sy, sx + 4, sy, sx, sy - 12)
+        .fillCircle(sx, sy, 4);
+    }
+    for (let i = -1; i <= 1; i++) {
+      const rake = (((now / 300 + i * 0.3 + z.id) % 1) + 1) % 1;
+      fx.floor
+        .lineStyle(3, c, 0.45 * fade * (1 - rake))
+        .lineBetween(
+          z.x + i * 12 - r * 0.5 * rake,
+          z.y + 4 + i * 4,
+          z.x + i * 12 - r * 0.5 * rake - 22,
+          z.y + 10 + i * 6,
+        );
+    }
+  }
   fx.solid.fillStyle(0x140b26, 0.82 * fade).fillPoints(body, true);
   fx.solid.lineStyle(2, GHOST, 0.7 * fade).strokePoints(body, true);
   // Eyes.
@@ -703,9 +901,52 @@ function reap(
     size: [8, 14],
   });
   fx.shake(200, 0.005);
+  fx.burst({
+    x,
+    y: y - 20,
+    z: 20,
+    count: 12,
+    kind: "mote",
+    color: [GHOST, 0x7dffe1, WHITE],
+    speed: [60, 200],
+    up: [80, 220],
+    life: [0.5, 0.9],
+    size: [1.2, 2.2],
+    drag: 1.6,
+  });
   shot(fx.reduced ? 200 : 520, (k) => {
     fx.glow(x, y - 20, 70 * (1 - k * 0.5), color, 0.7 * (1 - k));
     fx.shockwave(x, y, 90 * ease(k), k, GHOST, 8);
+    if (!fx.lavish) return;
+    // The scythe's sweep: a pale crescent slashing across, then gone.
+    if (k < 0.45) {
+      const t = k / 0.45,
+        a0 = -2.6 + t * 2.2,
+        pts = (rr: number) =>
+          Array.from({ length: 9 }, (_, i) => {
+            const a = a0 + (i / 8) * 1.6;
+            return {
+              x: x + Math.cos(a) * rr,
+              y: y - 24 + Math.sin(a) * rr * 0.7,
+            };
+          });
+      fx.g.lineStyle(6, GHOST, 0.85 * (1 - t)).strokePoints(pts(64), false);
+      fx.g.lineStyle(2, WHITE, 0.9 * (1 - t)).strokePoints(pts(58), false);
+    }
+    // Spectral hands claw up from the floor round the prey.
+    for (let i = 0; i < 6; i++) {
+      const a = (i * TAU) / 6 + 0.3,
+        bx = x + Math.cos(a) * 46,
+        by = y + Math.sin(a) * 46 * SQ,
+        h = 34 * Math.sin(Math.min(1, k * 2) * Math.PI);
+      if (h <= 1) continue;
+      fx.g
+        .fillStyle(0x140b26, 0.7 * (1 - k))
+        .fillTriangle(bx - 6, by, bx + 6, by, bx + Math.cos(a) * -6, by - h);
+      fx.g
+        .lineStyle(2, GHOST, 0.7 * (1 - k))
+        .lineBetween(bx, by, bx + Math.cos(a) * -6, by - h);
+    }
   });
 }
 
@@ -720,6 +961,7 @@ function flareWindup(
   aimY: number,
   color: number,
   k: number,
+  now: number,
 ) {
   const fx = fxFor(g.scene),
     d = Math.min(a.range, Math.hypot(aimX - x, aimY - y)),
@@ -733,6 +975,22 @@ function flareWindup(
   fx.floorSolid
     .fillStyle(color, 0.05 + k * 0.08)
     .fillEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
+  if (fx.lavish) {
+    // A star of light pricking open over the spot, turning as it charges.
+    const turn = now / 400,
+      len = 10 + k * 26;
+    for (let i = 0; i < 4; i++) {
+      const ang = turn + (i * Math.PI) / 2;
+      fx.g
+        .lineStyle(2, SUN, 0.35 + k * 0.5)
+        .lineBetween(
+          tx,
+          ty - 70,
+          tx + Math.cos(ang) * len,
+          ty - 70 + Math.sin(ang) * len,
+        );
+    }
+  }
 }
 const flareCast: NonNullable<FxKit["cast"]>[string] = (
   scene,
@@ -755,6 +1013,26 @@ const flareCast: NonNullable<FxKit["cast"]>[string] = (
       0.8 * (1 - k),
     );
   });
+  if (fx.lavish)
+    // Lumoth's wings throw off a ring of rays as the flare leaves them.
+    shot(480, (k) => {
+      const inner = 24 + k * 30,
+        outer = 50 + k * 70;
+      for (let i = 0; i < 12; i++) {
+        const a = (i * TAU) / 12 + k * 0.6;
+        fx.g
+          .lineStyle(i % 2 ? 2 : 3, i % 2 ? WHITE : SUN, 0.8 * (1 - k))
+          .lineBetween(
+            x + Math.cos(a) * inner,
+            y - 30 + Math.sin(a) * inner * 0.7,
+            x + Math.cos(a) * outer,
+            y - 30 + Math.sin(a) * outer * 0.7,
+          );
+      }
+      fx.floor
+        .lineStyle(3, SUN, 0.6 * (1 - k))
+        .strokeEllipse(x, y + 6, outer * 2, outer * 2 * SQ);
+    });
   fx.burst({
     x,
     y: y - 30,
@@ -790,8 +1068,47 @@ function flare(g: G, z: Zone, progress: number, now: number) {
     fx.floor
       .lineStyle(3 + k * 3, SUN, 0.5 + k * 0.5)
       .strokeEllipse(z.x, z.y, burst * 2, burst * 2 * SQ);
+    // Ticks on the burst ring, closing in as it nears: when it will go.
+    for (let i = 0; i < 8; i++) {
+      const a = (i * TAU) / 8,
+        out = burst * (1.22 - k * 0.22),
+        tick = 14;
+      fx.floor
+        .lineStyle(3, WHITE, 0.3 + k * 0.6)
+        .lineBetween(
+          z.x + Math.cos(a) * out,
+          z.y + Math.sin(a) * out * SQ,
+          z.x + Math.cos(a) * (out - tick),
+          z.y + Math.sin(a) * (out - tick) * SQ,
+        );
+    }
     fx.glow(z.x, y, 30 + k * 26, SUN, 0.6 + k * 0.3);
   });
+  if (fx.lavish) {
+    // The little sun's rays, turning, longer as it swells; a halo round it;
+    // and a cone of its light on the floor.
+    const turn = now / 700,
+      len = 26 + k * 34;
+    for (let i = 0; i < 10; i++) {
+      const a = turn + (i * TAU) / 10,
+        l = len * (i % 2 ? 0.6 : 1);
+      fx.g
+        .lineStyle(i % 2 ? 2 : 3, SUN, 0.55 + k * 0.3)
+        .lineBetween(
+          z.x + Math.cos(a) * 16,
+          y + Math.sin(a) * 16,
+          z.x + Math.cos(a) * (16 + l),
+          y + Math.sin(a) * (16 + l),
+        );
+    }
+    fx.g
+      .lineStyle(2, WHITE, 0.4 + k * 0.4)
+      .strokeCircle(z.x, y, 22 + Math.sin(now / 120) * 2 + k * 6);
+    fx.floor
+      .fillStyle(SUN, 0.07 + k * 0.06)
+      .fillTriangle(z.x - 6, y, z.x + 6, y, z.x + burst * 0.5, z.y)
+      .fillTriangle(z.x - 6, y, z.x + 6, y, z.x - burst * 0.5, z.y);
+  }
   fx.glow(z.x, y, 12, WHITE, 0.9);
   fx.glow(z.x, z.y, burst * 0.6, c, 0.2 + k * 0.2, true);
   // Light falling from the flare to the floor.
@@ -841,6 +1158,41 @@ function flareBurst(
     fx.glow(x, y - 30, r * 0.9, WHITE, 0.7 * flash);
     fx.glow(x, y, r, SUN, 0.5 * (1 - k), true);
     fx.shockwave(x, y, r * ease(Math.min(1, k * 1.6)), k, SUN, 12);
+    if (!fx.lavish) return;
+    // Rays of light fanning out over the floor, a white ring a beat behind,
+    // and a starburst where the flare hung.
+    if (k < 0.6) {
+      const t = k / 0.6;
+      for (let i = 0; i < 16; i++) {
+        const a = (i * TAU) / 16 + hash(i) * 0.15,
+          from = r * 0.3 * ease(t),
+          to = r * (0.6 + ease(t) * 0.8) * (i % 2 ? 0.8 : 1);
+        fx.floor
+          .lineStyle(i % 2 ? 3 : 5, i % 2 ? WHITE : SUN, 0.7 * (1 - t))
+          .lineBetween(
+            x + Math.cos(a) * from,
+            y + Math.sin(a) * from * SQ,
+            x + Math.cos(a) * to,
+            y + Math.sin(a) * to * SQ,
+          );
+      }
+      for (let i = 0; i < 8; i++) {
+        const a = (i * TAU) / 8 + t,
+          l = 30 + t * 50;
+        fx.g
+          .lineStyle(3, WHITE, 0.85 * (1 - t))
+          .lineBetween(
+            x,
+            y - 70,
+            x + Math.cos(a) * l,
+            y - 70 + Math.sin(a) * l,
+          );
+      }
+    }
+    if (k > 0.12) {
+      const t = (k - 0.12) / 0.88;
+      fx.shockwave(x, y, r * 1.3 * ease(t), t, WHITE, 6);
+    }
   });
 }
 
@@ -898,6 +1250,16 @@ function gardenWindup(
   fx.floor
     .lineStyle(2, LEAF, 0.3 + k * 0.5)
     .strokeEllipse(tx, ty, a.radius * 2, a.radius * 2 * SQ);
+  if (fx.lavish)
+    // Shoots poke up round the ring as it charges.
+    for (let i = 0; i < 8; i++) {
+      const ang = (i * TAU) / 8 + 0.2,
+        bx = tx + Math.cos(ang) * a.radius,
+        by = ty + Math.sin(ang) * a.radius * SQ,
+        h = 4 + k * 12;
+      fx.g.lineStyle(2, VINE, 0.5 + k * 0.4).lineBetween(bx, by, bx, by - h);
+      fx.g.fillStyle(LEAF, 0.5 + k * 0.4).fillEllipse(bx + 3, by - h, 6, 3);
+    }
 }
 /**
  * The garden: grass over its real area, vines curling up and, as its end
@@ -938,6 +1300,56 @@ function garden(g: G, z: Zone, progress: number, now: number) {
     fx.solid.lineStyle(3, VINE, 0.9).lineBetween(vx, vy, vx + sway, vy - h);
     fx.solid.fillStyle(LEAF, 0.9).fillEllipse(vx + sway, vy - h, 8, 4);
   }
+  if (fx.lavish) {
+    // Flowers open over the grass, a vine creeps round the edge, and
+    // petals drift up out of it.
+    const bloom = Math.min(1, Math.max(0, k * 4 - 0.4));
+    for (let i = 0; i < 7; i++) {
+      const ang = hash(z.id * 5 + i) * TAU,
+        d = r * (0.25 + hash(z.id + i * 11) * 0.65),
+        fx0 = z.x + Math.cos(ang) * d,
+        fy0 = z.y + Math.sin(ang) * d * SQ,
+        pr = 5 * bloom,
+        petal = i % 3 === 0 ? 0xffb6d9 : i % 3 === 1 ? 0xfff2a8 : 0xffffff;
+      if (pr <= 0.5) continue;
+      for (let j = 0; j < 5; j++) {
+        const pa = (j * TAU) / 5 + i;
+        fx.floor
+          .fillStyle(petal, 0.85)
+          .fillCircle(
+            fx0 + Math.cos(pa) * pr,
+            fy0 + Math.sin(pa) * pr * SQ,
+            pr * 0.7,
+          );
+      }
+      fx.floor.fillStyle(0xffd23f, 0.95).fillCircle(fx0, fy0, pr * 0.5);
+    }
+    const creep = Math.min(1, k * 1.4),
+      pts = Array.from({ length: 25 }, (_, i) => {
+        const a = z.id + (i / 24) * TAU * creep,
+          wob = Math.sin(i * 1.7 + now / 400) * 5;
+        return {
+          x: z.x + Math.cos(a) * (r + wob),
+          y: z.y + Math.sin(a) * (r + wob) * SQ,
+        };
+      });
+    fx.floor.lineStyle(3, VINE, 0.8).strokePoints(pts, false);
+    for (let i = 2; i < pts.length; i += 4)
+      fx.floor.fillStyle(LEAF, 0.85).fillEllipse(pts[i].x, pts[i].y - 3, 7, 4);
+    for (let i = 0; i < 6; i++) {
+      const t = (now / 1800 + hash(z.id + i * 3)) % 1,
+        ang = hash(z.id * 9 + i) * TAU,
+        d = r * 0.7 * hash(i + z.id * 2);
+      fx.g
+        .fillStyle(i % 2 ? 0xffb6d9 : LEAF, 0.8 * (1 - t))
+        .fillEllipse(
+          z.x + Math.cos(ang) * d + Math.sin(t * 6 + i) * 8,
+          z.y + Math.sin(ang) * d * SQ - 10 - t * 60,
+          5,
+          3,
+        );
+    }
+  }
 }
 /** The garden snaps shut: vines burst up round whoever was rooted. */
 function gardenSnap(
@@ -964,9 +1376,58 @@ function gardenSnap(
     drag: 1.4,
   });
   fx.shake(160, 0.004);
-  shot(fx.reduced ? 200 : 460, (kk) =>
-    fx.shockwave(x, y, r * ease(Math.min(1, kk * 1.5)), kk, LEAF, 10),
-  );
+  fx.burst({
+    x,
+    y: y - 10,
+    z: 16,
+    count: 14,
+    kind: "mote",
+    color: [0xffb6d9, 0xfff2a8, WHITE],
+    speed: [40, r],
+    up: [140, 300],
+    life: [0.6, 1.1],
+    size: [1.6, 2.6],
+    drag: 1.2,
+  });
+  shot(fx.reduced ? 200 : 460, (kk) => {
+    fx.shockwave(x, y, r * ease(Math.min(1, kk * 1.5)), kk, LEAF, 10);
+    if (!fx.lavish) return;
+    // Thorned vines whip up round the ring and snap inward.
+    const up = Math.sin(Math.min(1, kk * 1.8) * Math.PI);
+    for (let i = 0; i < 10; i++) {
+      const a = (i * TAU) / 10 + hash(i) * 0.3,
+        bx = x + Math.cos(a) * r * 0.95,
+        by = y + Math.sin(a) * r * 0.95 * SQ,
+        h = (40 + hash(i * 3) * 30) * up,
+        lean = -Math.cos(a) * 16 * up;
+      if (h <= 1) continue;
+      const tip = { x: bx + lean, y: by - h };
+      fx.g
+        .lineStyle(4, VINE, 0.9 * (1 - kk * 0.6))
+        .strokePoints(
+          [
+            { x: bx, y: by },
+            { x: bx + lean * 0.3 + Math.sin(i) * 6, y: by - h * 0.5 },
+            tip,
+          ],
+          false,
+        );
+      fx.g
+        .fillStyle(LEAF, 0.9 * (1 - kk * 0.6))
+        .fillTriangle(
+          tip.x - 4,
+          tip.y + 4,
+          tip.x + 4,
+          tip.y + 4,
+          tip.x,
+          tip.y - 6,
+        );
+    }
+    if (kk > 0.2) {
+      const t = (kk - 0.2) / 0.8;
+      fx.shockwave(x, y, r * 1.25 * ease(t), t, 0xd8ff9a, 6);
+    }
+  });
 }
 /** Astrabun · Sticky Mochi: a soft white ball with a dusting of flour. */
 function stickyMochi(g: G, pr: Projectile, now: number) {

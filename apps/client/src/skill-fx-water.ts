@@ -657,6 +657,33 @@ function whiteoutWindup(
   fx.glow(t.x, t.y, r * (0.3 + k * 0.5), ICE, 0.2 + k * 0.3, true);
   fx.glow(x, y - 22, 20 + k * 40, color, 0.4 + k * 0.5);
   fx.glow(x, y - 22, 8 + k * 12, 0xffffff, 0.5 + k * 0.5);
+  if (fx.lavish) {
+    // Frost creeps in round the rim: crystals growing on the ground's edge.
+    for (let i = 0; i < 12; i++) {
+      const aa = (i * TAU) / 12 + hash(i + 40) * 0.2,
+        h = (6 + hash(i * 3) * 8) * ease(k),
+        bx = t.x + Math.cos(aa) * r * 0.94,
+        by = t.y + Math.sin(aa) * r * 0.94 * SQ;
+      fx.floor
+        .fillStyle(i % 2 ? ICE : 0xffffff, 0.35 + k * 0.45)
+        .fillTriangle(bx - 4, by, bx + 4, by, bx, by - h);
+    }
+    // Ice shards circling Glacelle as she draws the cold in.
+    for (let i = 0; i < 6; i++) {
+      const aa = now / 260 + (i * TAU) / 6,
+        d = 30 - k * 12,
+        sx = x + Math.cos(aa) * d,
+        sy = y - 22 + Math.sin(aa) * d * SQ;
+      fx.g
+        .lineStyle(2, i % 2 ? 0xffffff : ICE, 0.4 + k * 0.5)
+        .lineBetween(
+          sx,
+          sy,
+          sx + Math.cos(aa + 1.4) * 7,
+          sy + Math.sin(aa + 1.4) * 7 * SQ,
+        );
+    }
+  }
 }
 function whiteout(g: G, z: Zone, progress: number, now: number) {
   const fx = fxFor(g.scene),
@@ -699,6 +726,50 @@ function whiteout(g: G, z: Zone, progress: number, now: number) {
   fx.floor
     .lineStyle(1.5, 0xffffff, (0.4 + gust * 0.5) * fade)
     .strokeEllipse(x, y, r * 2 * 0.97, r * 2 * SQ * 0.97);
+  if (fx.lavish && progress >= strikeAt) {
+    const kk = Math.min(1, ((progress - strikeAt) * a.duration) / 0.8);
+    if (kk < 1) {
+      // The freeze cracks out over the ground from the eye.
+      for (let i = 0; i < 8; i++) {
+        const aa = (i * TAU) / 8 + hash(z.id + i) * 0.4,
+          len = r * 0.95 * ease(Math.min(1, kk * 2.2)),
+          pts = Array.from({ length: 6 }, (_, j) => {
+            const f = j / 5,
+              wob = (hash(z.id * 3 + i * 7 + j) - 0.5) * 0.35 * f;
+            return {
+              x: x + Math.cos(aa + wob) * len * f,
+              y: y + Math.sin(aa + wob) * len * f * SQ,
+            };
+          });
+        fx.floor
+          .lineStyle(2.4, 0xffffff, 0.85 * (1 - kk))
+          .strokePoints(pts, false);
+      }
+      // Ice spikes burst up round the storm's edge, then melt into it.
+      const rise = ease(Math.min(1, kk * 3.5)),
+        melt = kk > 0.6 ? 1 - (kk - 0.6) / 0.4 : 1;
+      for (let i = 0; i < 14; i++) {
+        const aa = (i * TAU) / 14 + hash(z.id + i * 5) * 0.15,
+          bx = x + Math.cos(aa) * r * 0.86,
+          by = y + Math.sin(aa) * r * 0.86 * SQ,
+          h = (26 + hash(i * 9) * 22) * rise * melt,
+          w = 6 + hash(i * 2) * 4;
+        fx.g
+          .fillStyle(i % 3 ? ICE : c, 0.85 * melt)
+          .fillTriangle(
+            bx - w,
+            by,
+            bx + w,
+            by,
+            bx + (hash(i) - 0.5) * 6,
+            by - h,
+          );
+        fx.g
+          .lineStyle(1.2, 0xffffff, 0.9 * melt)
+          .lineBetween(bx, by, bx + (hash(i) - 0.5) * 6, by - h);
+      }
+    }
+  }
   // Wind: arcs whirling round the eye at a few heights.
   for (let i = 0; i < 9; i++) {
     const rr = r * (0.3 + hash(z.id + i) * 0.65),

@@ -138,6 +138,60 @@ export const ARIRANG_TINTS: Record<CharacterId, Tint> = {
   mossloth: T(120, 0.35, -0.08), // Onggi: moss on the jar terrace
 };
 
+/**
+ * Hua Yun (Legendary): Chinese heritage, each figure in a colour of its own
+ * story (dragon gold, lantern orange, opera crimson, bronze patina, lion
+ * gold, hawthorn red...), every one at least 26 ΔE from the champion's
+ * other bodies.
+ */
+export const HUA_YUN_TINTS: Record<CharacterId, Tint> = {
+  voltkit: T(0, 0.35, 0.1), // Bianpao: firecracker-paper rose
+  cindrake: T(65, 0.75, -0.08), // Wu Long: dragon gold
+  tidefin: T(180, 0.35, -0.2), // Longzhou: river teal
+  auralynx: T(50, 0.65, -0.2), // Taiji: dawn gold
+  lumoth: T(25, 0.75, -0.2), // Yuanxiao: lantern orange
+  mystowl: T(345, 0.55, -0.2), // Jingju: opera crimson
+  terradon: T(165, 0.45, -0.2), // Bingmayong: bronze patina
+  duskveil: T(45, 0.75, -0.2), // Piying: lamp-lit leather
+  coilemur: T(65, 0.75, -0.08), // Xingshi: lion gold
+  pyranda: T(335, 0.35, -0.2), // Tanghulu: candied hawthorn
+  glacelle: T(240, 0.75, -0.2), // Bingdeng: ice-lantern blue
+  halcyra: T(150, 0.35, -0.2), // Fengzheng: spring-kite green
+  sunbara: T(0, 0.35, -0.2), // Hongbao: lacquer red
+  astrabun: T(15, 0.75, -0.2), // Tuer Ye: painted clay coral
+  wombolder: T(300, 0.45, -0.02), // Cuju: court-silk magenta
+  shadopus: T(220, 0.75, 0.04), // Xiake: ink blue
+  pangrove: T(25, 0.75, -0.08), // Caicha: oolong amber
+  mossloth: T(75, 0.55, 0.1), // Penjing: young moss
+};
+
+/**
+ * Alma Mexicana (Legendary): Mexican heritage, each figure in a colour of
+ * its own story (axolotl pink, Talavera cobalt, corn yellow, rosa
+ * mexicano, Olmec jade, prickly-pear purple...), every one at least 26 ΔE
+ * from the champion's other bodies.
+ */
+export const ALMA_MEXICANA_TINTS: Record<CharacterId, Tint> = {
+  voltkit: T(280, 0.75, -0.08), // Cohetero: fiesta violet
+  cindrake: T(320, 0.75, -0.08), // Alebrije: alebrije magenta
+  tidefin: T(325, 0.75, -0.08), // Xochimilco: trajinera pink
+  auralynx: T(5, 0.75, -0.2), // Mariachi: moño red
+  lumoth: T(355, 0.35, -0.08), // Monarca: dusk rose
+  mystowl: T(30, 0.55, -0.2), // Lotería: card-back terracotta
+  terradon: T(230, 0.75, -0.02), // Talavera: cobalt glaze
+  duskveil: T(300, 0.75, -0.14), // Catrina: parade violet
+  coilemur: T(230, 0.75, 0.04), // Luchador: ring periwinkle
+  pyranda: T(70, 0.75, 0.04), // Elotero: corn yellow
+  glacelle: T(160, 0.75, -0.2), // Paletero: mint paleta
+  halcyra: T(320, 0.75, -0.14), // Folklórico: rosa mexicano
+  sunbara: T(25, 0.75, -0.2), // Panadero: baked crust
+  astrabun: T(310, 0.75, -0.2), // Piñata: piñata pink
+  wombolder: T(160, 0.75, 0.04), // Olmeca: Olmec jade
+  shadopus: T(45, 0.75, -0.14), // Marimba: rosewood amber
+  pangrove: T(270, 0.35, -0.08), // Nopal: prickly-pear purple
+  mossloth: T(145, 0.75, -0.08), // Chinampa: garden green
+};
+
 export const HERO_TINTS: Record<CharacterId, Tint> = {
   voltkit: T(275, 0.6, 0.04), // Volt Streak: electric violet
   cindrake: T(12, 0.25, -0.14), // Blaze Breaker: charcoal ember

@@ -4,6 +4,9 @@
  * a little behind and to the side, smaller than the champion (owner,
  * 3 Dec: "hơi nhỏ so với tướng").
  *
+ * It shows its face, side or back as a fighter does (pet-art.ts): the way
+ * it trots while it moves, and the way its champion faces while it stands.
+ *
  * Per frame it costs one image and one shadow ellipse on the scene's
  * shared graphics. Its skin's particles, glow and trail go through the
  * effects engine (fx-engine.ts), so the graphics levels thin them out
@@ -17,22 +20,30 @@ import {
   type PetPower,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { colorNumber } from "./pet-art";
+import { PET_VIEWS, colorNumber, type PetView } from "./pet-art";
 import {
   PET_PART_SCALE,
   PET_TEXTURE as TEXTURE,
-  paintPet as paint,
   paintPetParts,
+  paintPetViews,
   type PetPart,
+  type PetParts,
 } from "./pet-paint";
+import { bossView, type BossView } from "../boss-facing";
+import { facing } from "../animation/controller";
 import {
+  PET_TRICK_SECONDS,
   PetAnimator,
   decompose,
   mul,
   partsInOrder,
+  spinTurn,
+  trickPose,
   type Mat,
   type PetBone,
+  type PetTrick,
 } from "./pet-rig";
+import { PetRoam, stroll } from "./pet-roam";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 
@@ -48,6 +59,31 @@ export const PET_SIZE = 44;
  */
 const BEHIND = 44,
   BESIDE = 10;
+/**
+ * Its victory routine while its side has taken a round (owner, 4 Dec:
+ * "cho pet trong trận cũng làm trò khi thắng nha"; only between rounds,
+ * not the match's win, which the results sheet covers), until the next
+ * round: a cheer, a spin, a hop, a cheer and a dance, facing you.
+ */
+export const PET_VICTORY: readonly PetTrick[] = [
+  "cheer",
+  "spin",
+  "hop",
+  "cheer",
+  "dance",
+];
+/**
+ * Its wanders while its champion stands (pet-roam.ts): after 2.5 s still,
+ * a stroll to spots 46–82 world px round it (outside its ground ring, as
+ * BEHIND), a trick now and then, back to heel the moment it moves.
+ */
+export const PET_BATTLE_ROAM = {
+  after: 2.5,
+  near: 46,
+  far: 82,
+  speed: 55,
+  depth: 0.6,
+} as const;
 
 const PARTICLES: Record<
   PetEffect,
@@ -98,6 +134,10 @@ export interface PetFrame {
   ground: Phaser.GameObjects.Graphics;
   /** The ground's flatness (shadow ellipses). */
   flat: number;
+  /** Open ground at a ground point (no wall or pillar), for its wanders. */
+  free?: (x: number, y: number) => boolean;
+  /** Its champion's side took the round (the break before the next): it celebrates. */
+  victory?: boolean;
 }
 
 export class PetFollower {
@@ -111,18 +151,34 @@ export class PetFollower {
   private procColor = 0xffffff;
   private destroyed = false;
   private readonly key: string;
+  /** Which way it shows itself, and when it last turned (scene ms). */
+  view: PetView = "front";
+  /** The view its one picture shows (a spin's, mid-spin). */
+  private texView: PetView = "front";
+  private heading: BossView = "front";
+  private turnedAt = -Infinity;
   /**
    * Its parts, to move like a fighter (pet-rig.ts): one image each, used
    * while the battle has room for its decorations and motion is on;
    * otherwise the one picture.
    */
-  private parts?: PetPart[];
+  private parts?: PetParts;
   private images = new Map<PetPart, Phaser.GameObjects.Image>();
   private partsAsked = false;
   private readonly anim: PetAnimator;
   private mats: Partial<Record<PetBone, Mat>> = {};
   private order: PetPart[] = [];
+  /** The parts drawn last frame (one view's). */
+  private shown?: readonly PetPart[];
   private speed = 0;
+  /** Its own wanders and the trick it does there (pet-roam.ts). */
+  readonly roam: PetRoam;
+  private trick: PetTrick | null = null;
+  private trickT = 0;
+  /** Which move of its victory routine comes next. */
+  private wonStep = 0;
+  /** The way its champion faced last frame (radians). */
+  private lastAngle = NaN;
   constructor(
     private scene: Phaser.Scene,
     skinId: string,
@@ -131,6 +187,7 @@ export class PetFollower {
     this.skin = PET_SKIN_BY_ID[skinId];
     this.key = `pet-art-${this.skin.id}`;
     this.anim = new PetAnimator(this.skin, hashId(id));
+    this.roam = new PetRoam(PET_BATTLE_ROAM, hashId(id) + 1);
     this.load();
   }
   /** While painting (or a failed paint's pause before trying again). */
@@ -142,11 +199,12 @@ export class PetFollower {
    * being wanted. A failed paint tries again a second later.
    */
   private load() {
-    if (this.scene.textures.exists(this.key)) return this.build();
+    if (PET_VIEWS.every((v) => this.scene.textures.exists(this.keyOf(v))))
+      return this.build();
     this.waiting = true;
-    void paint(this.skin).then((canvas) => {
+    void paintPetViews(this.skin).then((canvases) => {
       if (this.destroyed) return;
-      if (!canvas) {
+      if (!canvases) {
         setTimeout(() => {
           this.waiting = false;
         }, 1000);
@@ -154,19 +212,29 @@ export class PetFollower {
       }
       this.waiting = false;
       if (!this.scene.sys?.game) return;
-      if (!this.scene.textures.exists(this.key))
-        addCanvasTexture(this.scene.textures, this.key, canvas);
+      for (const view of PET_VIEWS)
+        if (!this.scene.textures.exists(this.keyOf(view)))
+          addCanvasTexture(
+            this.scene.textures,
+            this.keyOf(view),
+            canvases[view],
+          );
       this.build();
     });
+  }
+  /** Its picture's texture in a view (the face's is the plain key). */
+  private keyOf(view: PetView) {
+    return view === "front" ? this.key : `${this.key}-${view}`;
   }
   private build() {
     if (this.image) return;
     this.image = this.scene.add
-      .image(0, 0, this.key)
+      .image(0, 0, this.keyOf((this.texView = this.view)))
       .setOrigin(0.5, 0.92)
       .setVisible(false);
   }
   hide() {
+    this.drawn = false;
     this.image?.setVisible(false);
     this.images.forEach((i) => i.setVisible(false));
   }
@@ -178,17 +246,42 @@ export class PetFollower {
     this.partsAsked = true;
     void paintPetParts(this.skin).then((parts) => {
       if (this.destroyed || !parts || !this.scene.sys?.game) return;
-      for (const part of parts) {
-        const key = `pet-part-${this.skin.id}-${part.layer}`;
-        if (!this.scene.textures.exists(key))
-          addCanvasTexture(this.scene.textures, key, part.image);
-        this.images.set(
-          part,
-          this.scene.add.image(0, 0, key).setOrigin(0, 0).setVisible(false),
-        );
-      }
+      // Every view's parts at once: a turn mid-fight loads nothing.
+      for (const view of PET_VIEWS)
+        for (const part of parts[view]) {
+          const key = `pet-part-${this.skin.id}-${view}-${part.layer}`;
+          if (!this.scene.textures.exists(key))
+            addCanvasTexture(this.scene.textures, key, part.image);
+          this.images.set(
+            part,
+            this.scene.add.image(0, 0, key).setOrigin(0, 0).setVisible(false),
+          );
+        }
       this.parts = parts;
-      this.anim.reset(this.flip);
+      this.anim.reset(this.flip, this.view);
+    });
+  }
+  /**
+   * A cheer or a spin of its victory routine: a few sparks of its colours
+   * (through the effects engine: the graphics levels thin them; Low and
+   * Reduce motion draw none).
+   */
+  private confetti(f: PetFrame, trick: PetTrick) {
+    if (f.reduced || !f.ambient || f.alpha < 1) return;
+    if (trick !== "cheer" && trick !== "spin") return;
+    f.fx.burst({
+      x: this.x,
+      y: this.y,
+      z: 26,
+      count: 6,
+      kind: "spark",
+      color: [0xffffff, 0xffd166, colorNumber(this.skin.colors.trim)],
+      speed: [18, 42],
+      up: [28, 56],
+      life: [0.45, 0.75],
+      size: [1.8, 2.8],
+      grav: 60,
+      drag: 1.5,
     });
   }
   /** Its power went off: a hop, a flash of the power's colour. */
@@ -196,9 +289,11 @@ export class PetFollower {
     this.procAt = now;
     this.procColor = PET_POWER_COLORS[power];
   }
+  /** Drawn last frame, as one picture or in parts. */
+  private drawn = false;
   /** Where it stands now (for the power's text), if it is drawn. */
   where() {
-    return Number.isFinite(this.x) && this.image?.visible
+    return Number.isFinite(this.x) && this.drawn
       ? { x: this.x, y: this.y }
       : undefined;
   }
@@ -208,6 +303,16 @@ export class PetFollower {
     if (!img) return;
     // Its place: behind the way the champion faces, a step to the side.
     const facingX = Math.cos(f.angle);
+    // Its champion turned (aiming, even standing): busy fighting, so it
+    // comes back to heel.
+    const turn = Math.abs(
+      Math.atan2(
+        Math.sin(f.angle - this.lastAngle),
+        Math.cos(f.angle - this.lastAngle),
+      ),
+    );
+    if (turn > 0.35) this.roam.reset();
+    this.lastAngle = f.angle;
     if (Math.abs(facingX) > 0.3) this.side = facingX > 0 ? -1 : 1;
     const tx = f.x + this.side * BEHIND,
       ty = f.feetY + BESIDE * 0.4;
@@ -218,12 +323,69 @@ export class PetFollower {
       // First sight, a new round or a teleport: just be there.
       this.x = tx;
       this.y = ty;
+      this.roam.reset();
     }
-    const k = 1 - Math.exp(-f.delta / 150);
-    const dx = (tx - this.x) * k,
-      dy = (ty - this.y) * k;
-    this.x += dx;
-    this.y += dy;
+    const sec = Math.max(0, f.delta) / 1000;
+    // Its side won: its victory routine at its champion's heel, one move
+    // after another (with Reduce motion it stays still, as for any trick).
+    const won = !!f.victory && !f.reduced;
+    if (!won) this.wonStep = 0;
+    else if (this.trickT <= 0) {
+      const next = PET_VICTORY[this.wonStep++ % PET_VICTORY.length];
+      this.trick = next;
+      this.trickT = PET_TRICK_SECONDS[next];
+      this.confetti(f, next);
+    }
+    // Its champion stood still a while: it potters about (pet-roam.ts),
+    // never with Reduce motion or while it celebrates. A trick holds it
+    // where it is.
+    const roam =
+      f.reduced || won
+        ? (this.roam.reset(), null)
+        : this.roam.step(
+            f.x,
+            f.feetY,
+            this.x,
+            this.y,
+            sec,
+            this.trickT > 0,
+            f.free,
+          );
+    const x0 = this.x,
+      y0 = this.y;
+    if (roam) {
+      if (roam.walking && this.trickT <= 0) {
+        const p = stroll(
+          this.x,
+          this.y,
+          roam.x,
+          roam.y,
+          PET_BATTLE_ROAM.speed,
+          sec,
+        );
+        // A wall or pillar in the way: it stops short.
+        if (!f.free || f.free(p.x, p.y)) {
+          this.x = p.x;
+          this.y = p.y;
+        } else this.roam.halt();
+      }
+      if (roam.trick) {
+        this.trick = roam.trick;
+        this.trickT = PET_TRICK_SECONDS[roam.trick];
+      }
+    } else {
+      const k = 1 - Math.exp(-f.delta / 150);
+      this.x += (tx - this.x) * k;
+      this.y += (ty - this.y) * k;
+    }
+    const dx = this.x - x0,
+      dy = this.y - y0;
+    // Its trick (a spot's, or a victory's), counted down; its champion
+    // moving off ends a spot's.
+    const trick = roam || won ? this.trick : null;
+    const trickP = trick ? 1 - this.trickT / PET_TRICK_SECONDS[trick] : 0;
+    this.trickT = trick ? Math.max(0, this.trickT - sec) : 0;
+    if (this.trickT === 0) this.trick = null;
     const moving = Math.hypot(dx, dy) / Math.max(1, f.delta) > 0.02;
     // Its pace in its own lengths a second (its feet step to it).
     const pace = moving
@@ -231,7 +393,45 @@ export class PetFollower {
       : 0;
     this.speed += (pace - this.speed) * Math.min(1, f.delta / 80);
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
-    else if (!moving) this.flip = facingX > 0;
+    else if (roam?.faceOwner) {
+      // At its spot: its face, turned toward its champion.
+      if (Math.abs(f.x - this.x) > 2) this.flip = f.x > this.x;
+    } else if (!moving) this.flip = facingX > 0;
+    // Its view: the way it trots, or, standing, the way its champion faces
+    // (up: its back, down: its face, across: its side); at a spot of its
+    // own, its face. A new one waits a moment after the last turn, so a
+    // diagonal never flickers. A trick keeps the view it began in.
+    const next =
+      won && !moving
+        ? "front"
+        : trick
+          ? this.heading
+          : moving
+            ? bossView(dx, dy, this.heading)
+            : roam
+              ? "front"
+              : CHAMPION_VIEW[facing(f.angle)];
+    if (next !== this.heading && f.now - this.turnedAt >= 120) {
+      this.heading = next;
+      this.turnedAt = f.now;
+    }
+    const view: PetView =
+      this.heading === "front" || this.heading === "back"
+        ? this.heading
+        : "side";
+    this.view = view;
+    // A spin turns it round through its sides (spinTurn), as parts and as
+    // one picture alike; a power going off (its cheer) faces you instead.
+    const popping = f.now - this.procAt >= 0 && f.now - this.procAt < 520;
+    const spun =
+      trick === "spin" && !f.reduced && !popping
+        ? spinTurn(view, this.flip, trickP)
+        : null;
+    const drawn = spun?.view ?? view;
+    if (drawn !== this.texView) {
+      this.texView = drawn;
+      img.setTexture(this.keyOf(drawn));
+    }
     // Idle and moving motion, by skin.
     const t = f.reduced ? 0 : f.now / 1000;
     const m = this.skin.motion;
@@ -243,7 +443,7 @@ export class PetFollower {
     // never with Reduce motion: there, the one picture.
     const rig = !f.reduced && f.ambient && f.alpha >= 1;
     if (rig && !this.partsAsked) this.loadParts();
-    const parts = rig ? this.parts : undefined;
+    const parts = rig ? this.parts?.[drawn] : undefined;
     if (m === "float") lift = 7 + Math.sin(t * 2.4) * 2.5;
     // In parts it walks on its feet instead of bouncing along.
     else if (moving) lift = parts ? 0 : Math.abs(Math.sin(t * 11)) * 4;
@@ -262,6 +462,15 @@ export class PetFollower {
       lift += Math.sin(proc * Math.PI) * 14;
       sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
     }
+    if (trick && !proc) {
+      // A trick of its own: the whole pet's hop, spin or wiggle.
+      const pose = trickPose(trick, trickP, t);
+      lift += pose.lift;
+      tilt += pose.tilt;
+      sx *= pose.sx;
+      sy *= pose.sy;
+    }
+    this.drawn = f.alpha > 0;
     if (parts) {
       // A power goes off: a cheer, arms up (pet-rig.ts).
       this.anim.step({
@@ -269,9 +478,10 @@ export class PetFollower {
         t,
         speed: this.speed,
         flip: this.flip,
-        airborne: m === "float" || !!proc,
-        trick: proc ? "cheer" : null,
-        trickP: proc ? 1 - proc : 0,
+        airborne: m === "float" || !!proc || (!!trick && lift > 4),
+        trick: proc ? "cheer" : trick,
+        trickP: proc ? 1 - proc : trickP,
+        view,
       });
       img.setVisible(false);
       this.drawParts(parts, f, lift, tilt, sx, sy, proc);
@@ -283,7 +493,7 @@ export class PetFollower {
         .setVisible(f.alpha > 0)
         .setAlpha(f.alpha)
         .setPosition(this.x, this.y - lift)
-        .setScale((this.flip ? -1 : 1) * sx * scale, sy * scale)
+        .setScale(((spun?.flip ?? this.flip) ? -1 : 1) * sx * scale, sy * scale)
         .setRotation(tilt)
         .setDepth(f.depth);
       if (proc) img.setTint(mixTint(this.procColor, proc * 0.8));
@@ -404,6 +614,11 @@ export class PetFollower {
     ];
     const mats = this.anim.matrices(this.mats);
     const tint = proc ? mixTint(this.procColor, proc * 0.8) : 0;
+    // Another view's parts, shown last frame before a turn: hidden.
+    if (this.shown !== parts) {
+      this.shown?.forEach((p) => this.images.get(p)?.setVisible(false));
+      this.shown = parts;
+    }
     let i = 0;
     for (const part of partsInOrder(parts, this.anim, this.order)) {
       const bone = mats[part.layer];
@@ -437,6 +652,14 @@ export class PetFollower {
     this.parts = undefined;
   }
 }
+
+/** A standing pet's view for its champion's facing. */
+const CHAMPION_VIEW: Record<ReturnType<typeof facing>, BossView> = {
+  up: "back",
+  down: "front",
+  left: "left",
+  right: "right",
+};
 
 function lerpColor(a: number, b: number, t: number) {
   const ch = (c: number, s: number) => (c >> s) & 255;

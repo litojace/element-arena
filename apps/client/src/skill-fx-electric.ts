@@ -1058,8 +1058,52 @@ function electromagnet(g: G, z: Zone, progress: number, now: number) {
       fx.shockwave(x, y, r * (1 - ease(k)) + 8, k, WHITE, 12);
       fx.shockwave(x, y, r * (1 - ease(Math.min(1, k * 1.4))) + 4, k, c, 8);
       fx.glow(x, cy, r * 0.5 * (1 - k), c, 0.7 * (1 - k));
+      // Switching on: arcs leap in from the rim to the core.
+      if (fx.lavish && k < 0.6)
+        for (let i = 0; i < 8; i++) {
+          const a0 = (i * TAU) / 8 + hash(z.id + i) * 0.4,
+            from = r * (1.1 - k * 0.6);
+          fx.bolt(
+            x + Math.cos(a0) * from,
+            y + Math.sin(a0) * from * SQ,
+            x,
+            cy,
+            i % 2 ? MAG : c,
+            {
+              width: 1.8 * (1 - k / 0.6) + 0.5,
+              jag: 0.3,
+              seed: z.id * 9 + i + Math.floor(k * 8),
+              alpha: 1 - k / 0.6,
+              depth: 3,
+            },
+          );
+        }
     });
   });
+  // Switching off: the field lets go, flinging what it held outward.
+  if (progress > 0.9)
+    fx.trail(`emx${z.id}`, 999, () => {
+      fx.shake(160, 0.004);
+      if (!fx.lavish) return;
+      fx.burst({
+        x,
+        y: cy,
+        z: 10,
+        count: 14,
+        kind: "debris",
+        color: [0x6a6f7c, 0x3a3e48, c],
+        speed: [r * 1.2, r * 2.4],
+        up: [60, 200],
+        life: [0.4, 0.7],
+        size: [1.5, 2.6],
+        grav: 900,
+        bounce: 0.3,
+      });
+      shotOn(g.scene)(380, (k) => {
+        fx.shockwave(x, y, r * (0.3 + 0.9 * ease(k)), k, c, 9);
+        if (k < 0.2) fx.glow(x, cy, r * 0.4, WHITE, 0.6 * (1 - k / 0.2));
+      });
+    });
   fx.floorSolid
     .fillStyle(0x0d1430, 0.2 * fade)
     .fillEllipse(x, y, r * 2, r * 2 * SQ);
@@ -1093,6 +1137,46 @@ function electromagnet(g: G, z: Zone, progress: number, now: number) {
       p = pts[Math.min(12, Math.floor(flow * 12))];
     fx.floor.fillStyle(WHITE, 0.9 * fade).fillCircle(p.x, p.y, 2.4);
     fx.glow(p.x, p.y, 14, c, 0.5 * fade, true);
+  }
+  if (fx.lavish) {
+    // Field loops arching over the core from pole to pole, like a bar
+    // magnet's, breathing with each tick.
+    for (let i = 0; i < 4; i++) {
+      const side = i % 2 ? 1 : -1,
+        span = r * (0.35 + (i >> 1) * 0.3) * (1 + pulse * 0.08),
+        lift = span * 0.7,
+        pts = Array.from({ length: 15 }, (_, j) => {
+          const t = j / 14,
+            ang = t * Math.PI;
+          return {
+            x: x + side * Math.sin(ang) * span,
+            y: cy - Math.cos(ang) * lift * 0.5 + (t - 0.5) * 6,
+          };
+        });
+      fx.g
+        .lineStyle(2, i % 2 ? MAG : BLUE, (0.3 + pulse * 0.3) * fade)
+        .strokePoints(pts, false);
+    }
+    // Scrap caught in the field: bolts and plates circling ever closer.
+    for (let i = 0; i < 10; i++) {
+      const orbit = ((now / 1600 + hash(z.id + i * 3)) % 1) ** 0.7,
+        d = r * (0.95 - orbit * 0.8),
+        ang = hash(i * 5 + z.id) * TAU + now / (500 + i * 40),
+        px = x + Math.cos(ang) * d,
+        py = y + Math.sin(ang) * d * SQ - 8 - orbit * 14,
+        sz = 2.5 + hash(i) * 2.5;
+      fx.solid
+        .fillStyle(i % 3 ? 0x5a5f6c : 0x8a909e, 0.95 * fade)
+        .fillRect(px - sz, py - sz * 0.6, sz * 2, sz * 1.2);
+      fx.solid
+        .fillStyle(0x000000, 0.18 * fade)
+        .fillEllipse(px, y + Math.sin(ang) * d * SQ, sz * 2.4, sz);
+    }
+    // Each tick, a ring of force snaps in from the rim.
+    if (pulse > 0.05)
+      fx.floor
+        .lineStyle(3, WHITE, 0.6 * pulse * fade)
+        .strokeEllipse(x, y, r * 2 * pulse, r * 2 * SQ * pulse);
   }
   // The core over Coilemur: a pulsing magnet heart.
   fx.glow(x, cy, 40 + pulse * 30, c, (0.5 + pulse * 0.4) * fade);

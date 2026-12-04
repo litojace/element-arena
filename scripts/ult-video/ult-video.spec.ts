@@ -42,6 +42,8 @@ const VIEW = {
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 
 test("ultimate clips", async ({ browser }) => {
+  // About two minutes a champion on the container's CPU renderer.
+  test.setTimeout(60_000 + CHAMPIONS.length * 240_000);
   const context = await browser.newContext({
     viewport: VIEW,
     deviceScaleFactor: 2,
@@ -49,6 +51,11 @@ test("ultimate clips", async ({ browser }) => {
     hasTouch: true,
   });
   const page = await context.newPage();
+  // An error thrown while drawing an effect blanks it in the clip: print it.
+  page.on("pageerror", (e) => console.log(`[page error] ${e.message}`));
+  page.on("console", (m) => {
+    if (m.type() === "error") console.log(`[console error] ${m.text()}`);
+  });
   await page.addInitScript(
     ([graphics, reduced]) => {
       try {

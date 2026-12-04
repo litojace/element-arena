@@ -8,7 +8,7 @@ import {
 } from "../../packages/shared/src/lobby-dens";
 
 /**
- * Dens in the database (migration 20261205100000_lobby_dens.sql): the rules
+ * Dens in the database (migration 20261205120000_lobby_dens.sql): the rules
  * equal lobby-dens.ts, free dens from the start, level dens at their level,
  * bought dens for coins with a ledger row, choosing only what is open, and
  * the den the game server reads for a party. Every migration runs, in order.

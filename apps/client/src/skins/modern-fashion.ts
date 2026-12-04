@@ -14,6 +14,8 @@ import "./modern-stars";
 import "./modern-sun";
 import "./modern-wa";
 import "./modern-han";
+import "./modern-hua";
+import "./modern-mex";
 import "./modern-idol";
 import "./modern-rain";
 import "./modern-racing";
@@ -44,7 +46,7 @@ import "./legend-details-stars";
  *    `data-i` giving each light's place in the row;
  *  - twinkle: sparkles that glint at their own moments.
  */
-export type ModernTheme = "campus" | "hero" | "idol" | "rain" | "racing" | "viet" | "stars" | "vietlegend" | "pirates" | "vanguard" | "sun" | "wa" | "han" | "kit";
+export type ModernTheme = "campus" | "hero" | "idol" | "rain" | "racing" | "viet" | "stars" | "vietlegend" | "pirates" | "vanguard" | "sun" | "wa" | "han" | "hua" | "mex" | "kit";
 /** The Epic collections among them, whose cloth is tailored. */
 const EPIC_THEMES = new Set<ModernTheme>(["campus", "hero", "idol", "racing", "kit"]);
 
@@ -52,7 +54,7 @@ const EPIC_THEMES = new Set<ModernTheme>(["campus", "hero", "idol", "racing", "k
  * The Legendary finish: every garment of a Legendary costume is edged in
  * metal, a bright band with a darker bevel inside it, so the costume reads
  * as tailored where an Epic's is plain cloth. Gold for the Sky Pirates,
- * Hồn Việt, Stars & Stripes, Sun Dynasty, Wa no Kokoro and Arirang; Nova Vanguard's edge is its suit's light,
+ * Hồn Việt, Stars & Stripes, Sun Dynasty, Wa no Kokoro, Arirang, Hua Yun and Alma Mexicana; Nova Vanguard's edge is its suit's light,
  * breathing with the rest of its glow (a lume layer the suit already has).
  */
 const LEGEND_GOLD = "#f2c14e",
@@ -60,7 +62,7 @@ const LEGEND_GOLD = "#f2c14e",
 const legendTrim = (theme: ModernTheme, id: CharacterId): { band: string; bevel: string; glow: boolean } | null =>
   theme === "vanguard"
     ? { band: VANGUARD_LOOK[id].glow, bevel: VANGUARD_LOOK[id].suit, glow: true }
-    : theme === "pirates" || theme === "vietlegend" || theme === "stars" || theme === "sun" || theme === "wa" || theme === "han"
+    : theme === "pirates" || theme === "vietlegend" || theme === "stars" || theme === "sun" || theme === "wa" || theme === "han" || theme === "hua" || theme === "mex"
       ? { band: LEGEND_GOLD, bevel: LEGEND_BEVEL, glow: false }
       : null;
 
@@ -71,7 +73,8 @@ const legendTrim = (theme: ModernTheme, id: CharacterId): { band: string; bevel:
  * jade ngọc bội in gold with a red knot, Stars & Stripes' gold star medal
  * on a red, white and blue ribbon, Sun Dynasty's gold sun disc with its
  * rays round a lapis heart, Wa no Kokoro's gold plum blossom (ume) on a
- * red cord knot, Arirang's norigae (a red knot, a jade bead in gold, a tassel).
+ * red cord knot, Arirang's norigae (a red knot, a jade bead in gold, a tassel), Hua Yun's red Chinese knot round a jade disc, Alma Mexicana's gold
+ * medallion set with a marigold.
  * Its gem glints (a lume twinkle).
  */
 type ClaspKit = Pick<Kit, "path" | "circle" | "rect" | "lume">;
@@ -91,6 +94,15 @@ function legendClasp(theme: ModernTheme, x: number, y: number, glow: string, ink
     case "sun":
       return k.path(star(x, y, 5.2, 12, 0.7), LEGEND_GOLD, LEGEND_BEVEL, 0.6) + k.circle(x, y, 3, LEGEND_GOLD, LEGEND_BEVEL, 0.6) +
         k.circle(x, y, 1.7, "#2f5fb8", "none", 0) + glint(x - 0.7, y - 0.8, "#bcd4ff");
+    case "mex":
+      return k.circle(x, y, 4.6, LEGEND_GOLD, LEGEND_BEVEL, 0.8) +
+        k.path(star(x, y, 3.2, 10, 0.72), "#ff9a1a", "#c85a10", 0.4) + k.circle(x, y, 1.4, "#ffc04a", "none", 0) +
+        k.path(`M${x - 1.2} ${y + 4.4}l-1.4 4M${x + 1.2} ${y + 4.4}l1.4 4`, "none", "#ff3a8a", 1.1) + glint(x - 1.4, y - 1.6, "#fff3c4");
+    case "hua":
+      return k.path(`M${x} ${y - 4.6}l4.6 4.6l-4.6 4.6l-4.6 -4.6Z`, "#d8323a", ink, 0.6) +
+        k.path(`M${x} ${y - 2.6}l2.6 2.6l-2.6 2.6l-2.6 -2.6Z`, "none", "#ff8a7a", 0.6) +
+        k.circle(x, y, 1.9, "#5fb88a", LEGEND_BEVEL, 0.6) + k.circle(x, y, 0.7, LEGEND_GOLD, "none", 0) +
+        k.path(`M${x - 1.4} ${y + 4.6}H${x + 1.4}L${x + 2.2} ${y + 10}H${x - 2.2}Z`, "#d8323a", ink, 0.4) + glint(x - 1, y - 1, "#c8ffe0");
     case "han":
       return k.path(`M${x} ${y - 4}l-2.6 2.6l2.6 2.6l2.6 -2.6Z`, "#d8323a", ink, 0.5) +
         k.circle(x, y + 2.4, 2.6, "#5fb88a", LEGEND_BEVEL, 0.7) + k.circle(x, y + 2.4, 3.6, "none", LEGEND_GOLD, 0.9) +

@@ -303,8 +303,9 @@ game was yellow):
   against the pixels really under it.
 - Inside a Fighters card `--el` is that card's element colour
   (`roster-view.ts` sets it), not the chrome's cream.
-- One screen, one file: `screens.css` has the title screen, the countdown
-  and the round break; `sheets.css` the Reveal, the rite cards and the raid
+- One screen, one file: `screens.css` has the title screen, the countdown,
+  the round break and the match's boxed cards (a pause, practice's break
+  and result: square, a hard shadow; `poster-match-cards.spec.ts`); `sheets.css` the Reveal, the rite cards and the raid
   rites; `onboarding.css` the sign-in card; `plaza.css` the Plaza and the
   chat. They load in that order (`theme.css`), so a rule for a screen
   another file already styles goes beside that file's rules: a later file
