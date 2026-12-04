@@ -87,6 +87,7 @@ import {
   itemTile,
   price,
   shardPrice,
+  rarityName,
   rarityTag,
   segmented,
   tabs,
@@ -94,27 +95,32 @@ import {
   timer,
   type RarityName,
 } from "../ui/components";
+import { t, translated } from "../i18n";
+
+/** A mastery tier's name (Bronze…) in the player's language. */
+const tierName = (name: string) =>
+  translated(`fighters.mastery.tier.${name.toLowerCase()}`, name);
 
 /* ------------------------------------------------------------- the model */
 
 export type FitMode = "shop" | "wardrobe";
 export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
-  ["today", "Today"],
-  ["skins", "Skins"],
-  ["mythic", "Mythic Hall"],
-  ["collections", "Collections"],
-  ["pets", "Pets"],
+  ["today", t("fighters.section.today")],
+  ["skins", t("fighters.tab.skins")],
+  ["mythic", t("fighters.section.mythic")],
+  ["collections", t("fighters.section.collections")],
+  ["pets", t("fighters.section.pets")],
 ];
 /** The six things a fighter wears. "champion" is the fighter's own skin. */
 export type FitSlot = "champion" | RaidSlot;
 export const FIT_SLOTS: [FitSlot, string][] = [
-  ["champion", "Skin"],
-  ["skin", "Colors"],
-  ["aura", "Aura"],
-  ["entrance", "Entrance"],
-  ["victory", "Victory"],
-  ["frame", "Frame"],
+  ["champion", t("fighters.slot.champion")],
+  ["skin", t("fighters.slot.skin")],
+  ["aura", t("fighters.slot.aura")],
+  ["entrance", t("fighters.slot.entrance")],
+  ["victory", t("fighters.slot.victory")],
+  ["frame", t("fighters.slot.frame")],
 ];
 const SLOT_NAME = Object.fromEntries(FIT_SLOTS) as Record<FitSlot, string>;
 const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];
@@ -220,7 +226,9 @@ export function fitItem(id: string): FitItem | undefined {
       name: skin.name,
       description: skin.description,
       slot: "champion",
-      source: `${CHARACTERS[skin.champion].name} skin`,
+      source: t("fighters.item.skinOf", {
+        name: CHARACTERS[skin.champion].name,
+      }),
     };
   const piece = LOOK_ITEM_BY_ID[id];
   if (piece)
@@ -229,7 +237,9 @@ export function fitItem(id: string): FitItem | undefined {
       name: piece.name,
       description: piece.description,
       slot: piece.slot,
-      source: `${COLLECTION_NAMES[piece.collection]} · for every fighter`,
+      source: t("fighters.item.forEveryone", {
+        collection: COLLECTION_NAMES[piece.collection],
+      }),
     };
   const raid = RAID_COSMETICS[id as keyof typeof RAID_COSMETICS];
   if (raid)
@@ -239,8 +249,8 @@ export function fitItem(id: string): FitItem | undefined {
       description: raid.description,
       slot: raid.slot,
       source: raid.boss
-        ? `Boss reward · ${RAID_BOSSES[raid.boss].name}`
-        : "Boss reward",
+        ? t("fighters.item.bossRewardOf", { boss: RAID_BOSSES[raid.boss].name })
+        : t("fighters.item.bossReward"),
     };
   const journey = JOURNEY_ITEM_BY_ID[id];
   if (journey) {
@@ -251,8 +261,10 @@ export function fitItem(id: string): FitItem | undefined {
       description: journey.description,
       slot: journey.slot,
       source: set
-        ? `Collection reward · ${COLLECTION_NAMES[set.collection]}`
-        : "Journey reward",
+        ? t("fighters.item.collectionReward", {
+            collection: COLLECTION_NAMES[set.collection],
+          })
+        : t("fighters.item.journeyReward"),
     };
   }
 }
@@ -704,16 +716,29 @@ function stageMarkup(view: FitView, d: FitData) {
         )
       : 0;
     const tier = cosmeticTier(selected.id, stars);
-    live = `<div class="shop-live-stage is-item is-frame portrait-review-stage fit-frame-stage" data-preview-champion="${view.champion}" data-preview-item="${esc(selected.id)}" data-preview-action="idle" data-tier="${tier}" role="img" aria-label="${esc(`Your portrait · ${selected.name}${boss ? ` · ${stars} stars` : ""} · ${TIER_NAMES[tier]}`)}"><div class="shop-preview-fallback"><div class="portrait-review-avatar fit-frame-avatar">${framePortrait(avatarImage(d.avatar), selected.id, stars)}</div></div></div>`;
+    live = `<div class="shop-live-stage is-item is-frame portrait-review-stage fit-frame-stage" data-preview-champion="${view.champion}" data-preview-item="${esc(selected.id)}" data-preview-action="idle" data-tier="${tier}" role="img" aria-label="${esc([t("fighters.stage.yourPortrait"), selected.name, ...(boss ? [t("fighters.stars.count", { n: stars })] : []), tierWord(tier)].join(" · "))}"><div class="shop-preview-fallback"><div class="portrait-review-avatar fit-frame-avatar">${framePortrait(avatarImage(d.avatar), selected.id, stars)}</div></div></div>`;
     if (boss) {
       const have = clears[boss] ?? 0;
-      extra = `<div class="fit-stars" role="group" aria-label="Preview frame level">${Array.from(
+      extra = `<div class="fit-stars" role="group" aria-label="${t("fighters.stars.group")}">${Array.from(
         { length: FRAME_MAX_STARS + 1 },
         (_, level) =>
-          `<button type="button" class="ui-btn is-s" data-fit-stars="${level}" aria-pressed="${level === stars}" aria-label="${esc(`Preview ${level} stars · ${TIER_NAMES[cosmeticTier(selected.id, level)]}${level ? ` · ${level * FRAME_STAR_CLEARS} wins` : " · Base"}${level === mine ? " · Your level" : level > mine ? " · Not yet earned" : ""}`)}"${level > mine ? ' data-locked="true"' : ""}>${level}★</button>`,
+          `<button type="button" class="ui-btn is-s" data-fit-stars="${level}" aria-pressed="${level === stars}" aria-label="${esc(
+            [
+              t("fighters.stars.preview", { n: level }),
+              tierWord(cosmeticTier(selected.id, level)),
+              level
+                ? t("fighters.stars.wins", { n: level * FRAME_STAR_CLEARS })
+                : t("fighters.stars.base"),
+              ...(level === mine
+                ? [t("fighters.stars.yours")]
+                : level > mine
+                  ? [t("fighters.stars.notYet")]
+                  : []),
+            ].join(" · "),
+          )}"${level > mine ? ' data-locked="true"' : ""}>${level}★</button>`,
       ).join(
         "",
-      )}</div><small class="ui-note fit-stars-note" role="status">Your level: ${mine}★ · ${stars > mine ? `Unlock at ${stars * FRAME_STAR_CLEARS} wins` : mine >= FRAME_MAX_STARS ? "Maximum level earned." : `${have}/${(mine + 1) * FRAME_STAR_CLEARS} clears`}</small>`;
+      )}</div><small class="ui-note fit-stars-note" role="status">${t("fighters.stars.level", { stars: mine })} · ${stars > mine ? t("fighters.stars.unlockAt", { wins: stars * FRAME_STAR_CLEARS }) : mine >= FRAME_MAX_STARS ? t("fighters.stars.max") : t("fighters.stars.clears", { have, need: (mine + 1) * FRAME_STAR_CLEARS })}</small>`;
     }
   } else {
     const look = outfit.skin;
@@ -730,7 +755,7 @@ function stageMarkup(view: FitView, d: FitData) {
         : palette
           ? " raid-cosmetic-preview"
           : "";
-    live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(`${name}${look?.skin ? ` in ${nameOf(look.skin)}` : ""}`)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback${colours}"${palette ? ` data-cosmetic="${esc(palette)}"` : ""}>${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, "", view.action, "fit-original")}</div>` : ""}</div>`;
+    live = `<div class="shop-live-stage fit-live${d.low ? " is-still" : ""}" data-preview-champion="${view.champion}" data-preview-item="${esc(view.selected ?? look?.skin ?? "")}" data-preview-skin="${esc(look?.skin ?? "")}" data-preview-stage="${look?.stage ?? 1}" data-preview-look="${encodeURIComponent(JSON.stringify(outfit.look))}" data-preview-action="${view.action}" role="img" aria-label="${esc(look?.skin ? t("fighters.stage.wearing", { name, skin: nameOf(look.skin) }) : name)}">${stageLight(previewViewBox(view.action), "fit")}<div class="shop-preview-fallback${colours}"${palette ? ` data-cosmetic="${esc(palette)}"` : ""}>${still}</div>${d.low ? `<div class="shop-preview-fallback fit-original" hidden>${stillFighter(view.champion, null, "", view.action, "fit-original")}</div>` : ""}</div>`;
   }
   // Top: the animations that only play on the stage. (No portrait frame
   // badge: portraits are preset avatars, and the Frame slot picks frames.)
@@ -740,14 +765,14 @@ function stageMarkup(view: FitView, d: FitData) {
     CHAMPION_SKIN_BY_ID[outfit.skin.skin]?.rarity === "mythical";
   const animations =
     !frameView && !d.low
-      ? `${button("Entrance", { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: "Entrance" } })}${button("Victory", { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: "Victory" } })}${mythicShown ? button("Ultimate", { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: "Ultimate (Stage III)" } }) : ""}`
+      ? `${button(t("fighters.slot.entrance"), { size: "s", icon: "enter", attrs: { "data-fit-play": "entrance", "aria-pressed": String(view.action === "entrance"), title: t("fighters.slot.entrance") } })}${button(t("fighters.slot.victory"), { size: "s", icon: "sparkle", attrs: { "data-fit-play": "victory", "aria-pressed": String(view.action === "victory"), title: t("fighters.slot.victory") } })}${mythicShown ? button(t("fighters.when.ultimate"), { size: "s", icon: "battle", attrs: { "data-fit-play": "ultimate", "aria-pressed": String(view.action === "ultimate"), title: t("fighters.play.ultimateTitle") } }) : ""}`
       : "";
   // Back to what you wear, while something you haven't equipped is on.
   const back = trying(view)
-    ? button("Your look", {
+    ? button(t("fighters.yourLook"), {
         size: "s",
         icon: "again",
-        attrs: { "data-fit-revert": true, title: "Back to the look you wear" },
+        attrs: { "data-fit-revert": true, title: t("fighters.yourLook.title") },
       })
     : "";
   const plays =
@@ -759,34 +784,34 @@ function stageMarkup(view: FitView, d: FitData) {
   const info = focus ? fitItem(focus) : undefined;
   const set = view.selected ? BUNDLE_BY_ID[view.selected] : undefined;
   const state = !focus
-    ? "Wearing"
+    ? t("fighters.look.wearing")
     : e && owns(focus, d)
       ? wornIn(info?.slot ?? "champion", view, d) === focus
-        ? "Equipped"
-        : "Yours · trying on"
-      : "Trying on";
+        ? t("fighters.state.equipped")
+        : t("fighters.state.yoursTrying")
+      : t("fighters.state.trying");
   const compare =
     !frameView && (outfit.skin || (palette && hasColourPalette(palette)))
-      ? button("Hold to compare", {
+      ? button(t("fighters.compare"), {
           icon: "swap",
           size: "s",
           attrs: {
             "data-preview-compare": "hold",
             "aria-pressed": "false",
             disabled: !d.low,
-            title: "Hold to see the original look",
+            title: t("fighters.compare.title"),
           },
         })
       : "";
   const mythic = outfit.skin && isMythic(outfit.skin.skin) && !frameView;
   const reached = mythic ? reachedStage(outfit.skin!.skin, e) : 1;
   const awaken = mythic
-    ? `<span class="fit-awaken" role="group" aria-label="Awakening stage">${[
+    ? `<span class="fit-awaken" role="group" aria-label="${t("fighters.awaken.group")}">${[
         1, 2, 3,
       ]
         .map(
           (s) =>
-            `<button type="button" class="ui-btn is-s" data-fit-awaken="${s}" aria-pressed="${s === outfit.skin!.stage}" aria-label="Show Stage ${"I".repeat(s)}${s > reached ? " (not reached)" : ""}"${s > reached ? ' data-locked="true"' : ""}>${"I".repeat(s)}</button>`,
+            `<button type="button" class="ui-btn is-s" data-fit-awaken="${s}" aria-pressed="${s === outfit.skin!.stage}" aria-label="${t(s > reached ? "fighters.awaken.showLocked" : "fighters.awaken.show", { stage: "I".repeat(s) })}"${s > reached ? ' data-locked="true"' : ""}>${"I".repeat(s)}</button>`,
         )
         .join("")}</span>`
     : "";
@@ -798,7 +823,8 @@ function stageMarkup(view: FitView, d: FitData) {
     : (info?.name ?? (outfit.skin ? nameOf(outfit.skin.skin) : name));
   const sub = set
     ? setNote(set.id)
-    : (info?.source ?? (outfit.skin ? "" : `${name} · original look`));
+    : (info?.source ??
+      (outfit.skin ? "" : t("fighters.stage.originalLook", { name })));
   const rarity =
     focus && !set ? rarityTag(rarityOf(focus, starsOf(focus, d))) : "";
   // The stage dresses up with what stands on it: the item in focus, else
@@ -813,26 +839,62 @@ function stageMarkup(view: FitView, d: FitData) {
   // stages. Only then does a phone's stage stand the fighter left of the
   // rail (themes/poster/shop-stage.css); otherwise it stands in the middle.
   const tallRail = !!awaken || (mythicShown && !!animations);
-  return `<section class="ui-split-stage fit-stage${frameView ? " is-frame" : ""}${tallRail ? " has-tall-rail" : ""}" style="--el:${elVar(view.champion)}"${stageRarity ? ` data-rarity="${stageRarity}"` : ""} aria-label="Try-on stage" data-fit-region="stage">${live}${plays ? `<div class="fit-stage-top">${plays}</div>` : ""}<div class="fit-stage-info"><span class="fit-row">${rarity}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(title)}</b>${sub ? `<small class="ui-note fit-stage-sub">${esc(sub)}</small>` : ""}${extra}${compare || awaken ? `<span class="fit-row fit-stage-tools">${compare}${awaken}</span>` : ""}${awakenNote}</div></section>`;
+  return `<section class="ui-split-stage fit-stage${frameView ? " is-frame" : ""}${tallRail ? " has-tall-rail" : ""}" style="--el:${elVar(view.champion)}"${stageRarity ? ` data-rarity="${stageRarity}"` : ""} aria-label="${t("fighters.stage.label")}" data-fit-region="stage">${live}${plays ? `<div class="fit-stage-top">${plays}</div>` : ""}<div class="fit-stage-info"><span class="fit-row">${rarity}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(title)}</b>${sub ? `<small class="ui-note fit-stage-sub">${esc(sub)}</small>` : ""}${extra}${compare || awaken ? `<span class="fit-row fit-stage-tools">${compare}${awaken}</span>` : ""}${awakenNote}</div></section>`;
 }
 export function awakeningNote(id: string, e: Economy | null) {
-  if (e?.mythicTesting) return "All stages unlocked for testing.";
+  if (e?.mythicTesting) return t("fighters.awaken.testing");
   const a = e?.awakening[id];
   if (!a)
-    return `Stage II: ${AWAKENING.stage2Wins} wins wearing it. Stage III: ${AWAKENING.stage3Wins} wins and a raid clear.`;
-  if (a.stage >= 3) return `Stage III · ${a.wins} wins wearing it.`;
-  return `Stage ${"I".repeat(a.stage)} · ${a.wins}/${a.stage < 2 ? AWAKENING.stage2Wins : AWAKENING.stage3Wins} wins${a.stage === 2 && !a.peril3 ? " and a raid clear" : ""} for the next stage.`;
+    return t("fighters.awaken.start", {
+      two: AWAKENING.stage2Wins,
+      three: AWAKENING.stage3Wins,
+    });
+  if (a.stage >= 3) return t("fighters.awaken.done", { wins: a.wins });
+  return t(
+    a.stage === 2 && !a.peril3
+      ? "fighters.awaken.nextRaid"
+      : "fighters.awaken.next",
+    {
+      stage: "I".repeat(a.stage),
+      wins: a.wins,
+      need: a.stage < 2 ? AWAKENING.stage2Wins : AWAKENING.stage3Wins,
+    },
+  );
 }
 
 /* --------------------------------------------------------------- head */
 
+/**
+ * Mythic Hall's tab: the short word ("Mythic") always, the rest only where
+ * there is room. In a language whose short word ends the name ("Salón
+ * Mítico"), the start is the part that hides.
+ */
+const MYTHIC_HALL = t("fighters.section.mythic");
+const MYTHIC_TAB = (() => {
+  const short = t("fighters.section.mythicShort");
+  const more = (words: string) =>
+    words ? `<span class="fit-tab-more">${esc(words)}</span>` : "";
+  if (MYTHIC_HALL.startsWith(short))
+    return `${esc(short)}${more(MYTHIC_HALL.slice(short.length))}`;
+  if (MYTHIC_HALL.endsWith(short))
+    return `${more(MYTHIC_HALL.slice(0, -short.length))}${esc(short)}`;
+  return esc(MYTHIC_HALL);
+})();
+/** A cosmetic tier's word (TIER_NAMES), as the rarity tags say it. */
+const tierWord = (tier: keyof typeof TIER_NAMES) =>
+  rarityName(tier as RarityName);
+
 function headMarkup(view: FitView, d: FitData) {
   const mode = segmented(
     [
-      { id: "shop", label: "Shop", selected: view.mode === "shop" },
-      { id: "wardrobe", label: "Wardrobe", selected: view.mode === "wardrobe" },
+      { id: "shop", label: t("fighters.shop"), selected: view.mode === "shop" },
+      {
+        id: "wardrobe",
+        label: t("fighters.wardrobe"),
+        selected: view.mode === "wardrobe",
+      },
     ],
-    "Shop or Wardrobe",
+    t("fighters.mode.label"),
     "mode",
     true,
   );
@@ -846,18 +908,18 @@ function headMarkup(view: FitView, d: FitData) {
             selected: id === view.section,
             attrs: id === "today" && fresh ? { "data-new": true } : undefined,
           })),
-          "Shop sections",
+          t("fighters.sections"),
           "section",
         )
-          .replace(/(data-new[^>]*>Today)/, `$1${tag("New", "new")}`)
+          .replace(
+            /(data-new[^>]*>[^<]*)/,
+            `$1${tag(t("fighters.new"), "new")}`,
+          )
           // The narrowest phones say "Mythic": five tabs beside Shop |
           // Wardrobe at 667 px (themes/poster/shop-stage.css).
-          .replace(
-            ">Mythic Hall<",
-            '>Mythic<span class="fit-tab-more"> Hall</span><',
-          )
-      : `<span class="ui-note fit-hint">Your items · try them on, then Equip</span>`;
-  return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${iconButton("cancel", "Back to the Lobby", { class: "ui-close", "data-ui-close": true })}</header>`;
+          .replace(`>${esc(MYTHIC_HALL)}<`, `>${MYTHIC_TAB}<`)
+      : `<span class="ui-note fit-hint">${t("fighters.wardrobe.hint")}</span>`;
+  return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
 }
 
 /* ------------------------------------------------------------- tiles */
@@ -872,7 +934,9 @@ function shopTile(id: string, view: FitView, d: FitData) {
   let foot: string;
   let footKind: "default" | "ok" | "trial" | "dim" = "default";
   if (owns(id, d)) {
-    foot = worn ? `${menuIcon("check")}Equipped` : "Owned";
+    foot = worn
+      ? `${menuIcon("check")}${t("fighters.state.equipped")}`
+      : t("fighters.look.owned");
     footKind = "ok";
   } else if (shardLocked(id, e)) {
     foot = shardsSoFar(e, skin!.champion);
@@ -884,7 +948,7 @@ function shopTile(id: string, view: FitView, d: FitData) {
       ? p.shards
         ? shardPrice(p.shards.need)
         : price(p.price, p.was)
-      : "Not for sale";
+      : t("fighters.notForSale");
     if (!p) footKind = "dim";
   }
   return itemTile({
@@ -900,7 +964,7 @@ function shopTile(id: string, view: FitView, d: FitData) {
       : id === e.picks.deal
         ? tag("−20%", "sale")
         : isNewArrival(id)
-          ? tag("New", "new")
+          ? tag(t("fighters.new"), "new")
           : "",
     pressed: view.selected === id,
     attrs: { "data-slot": item.slot },
@@ -913,7 +977,7 @@ function shopTile(id: string, view: FitView, d: FitData) {
 const skinSub = (skin: (typeof CHAMPION_SKINS)[number]) =>
   skin.collection
     ? `${COLLECTION_NAMES[skin.collection]} · ${CHARACTERS[skin.champion].name}`
-    : `${CHARACTERS[skin.champion].name} skin`;
+    : t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name });
 /** Rarest first: what a Shop leads with. */
 const RARITY_RANK: Record<RarityName, number> = {
   mythical: 0,
@@ -1053,7 +1117,7 @@ function todayBody(view: FitView, d: FitData) {
         ? shardPrice(p.shards.need)
         : price(p.price, p.was);
     const skin = CHAMPION_SKIN_BY_ID[deal];
-    featured = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag("20% off today", "sale")}<span class="fit-deal-timer">${timer(`Ends in ${countdown}`)}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? `${CHARACTERS[skin.champion].name} skin` : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
+    featured = `<button type="button" class="fit-deal" data-ui-item="${esc(deal)}" data-slot="${esc(item.slot)}" data-rarity="${rarityOf(deal)}" aria-pressed="${view.selected === deal}"><span class="fit-deal-art">${pictureOf(deal, view, d, `fit-deal-${deal}`)}</span><span class="fit-deal-text"><span class="fit-row">${rarityTag(rarityOf(deal))}${tag(t("fighters.deal.off"), "sale")}<span class="fit-deal-timer">${timer(t("fighters.deal.ends", { time: countdown }))}</span></span><b class="fit-deal-name">${esc(item.name)}</b><small class="ui-note">${esc(`${skin ? t("fighters.item.skinOf", { name: CHARACTERS[skin.champion].name }) : item.source} · ${item.description}`)}</small><span class="fit-deal-price">${cost}</span></span></button>`;
   }
   const picks = featured ? known.filter((id) => id !== deal) : known;
   const bundles = ALL_BUNDLES.filter(
@@ -1066,30 +1130,30 @@ function todayBody(view: FitView, d: FitData) {
     .sort((x, y) => y.have - x.have)
     .slice(0, 3);
   const left = missionCoinsLeft(e);
-  const earn = `<div class="fit-earn" role="note"><b>Earn coins</b><span>Win against players <b>+${COINS.pvpWin}</b> · loss <b>+${COINS.pvpLoss}</b></span><span>Raid clear <b>+${COINS.raidClear[3]}</b></span><span>Missions <b>+${MISSION_COINS.easy} / ${MISSION_COINS.medium} / ${MISSION_COINS.hard}</b></span><span class="fit-earn-left">Missions left today: ${price(left)}</span></div>`;
+  const earn = `<div class="fit-earn" role="note"><b>${t("fighters.earn")}</b><span>${t("fighters.earn.pvp", { win: `<b>+${COINS.pvpWin}</b>`, loss: `<b>+${COINS.pvpLoss}</b>` })}</span><span>${t("fighters.earn.raid", { coins: `<b>+${COINS.raidClear[3]}</b>` })}</span><span>${t("fighters.earn.missions", { coins: `<b>+${MISSION_COINS.easy} / ${MISSION_COINS.medium} / ${MISSION_COINS.hard}</b>` })}</span><span class="fit-earn-left">${t("fighters.earn.left", { coins: price(left) })}</span></div>`;
   const arrivals = newInShop(view, d);
   const fresh = arrivals.length
-    ? `${section("New in the Shop", `<small class="ui-note">${esc(arrivalNames(arrivals))}</small>`)}${grid(
+    ? `${section(t("fighters.today.new"), `<small class="ui-note">${esc(arrivalNames(arrivals))}</small>`)}${grid(
         arrivals.map((id) => shopTile(id, view, d)).join(""),
         3,
         "fit-picks fit-new",
       )}`
     : "";
   const daily = picks.length
-    ? `${section("Daily picks", timer(`New picks in ${countdown}`))}${grid(
+    ? `${section(t("fighters.today.picks"), timer(t("fighters.today.picksIn", { time: countdown })))}${grid(
         picks.map((id) => shopTile(id, view, d)).join(""),
         3,
         "fit-picks",
       )}`
     : "";
-  return `${featured}${fresh}${daily}${bundles.length ? `${section("Bundles", '<small class="ui-note">20% off the pieces you don\'t own</small>')}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}`;
+  return `${featured}${fresh}${daily}${bundles.length ? `${section(t("fighters.today.bundles"), `<small class="ui-note">${t("fighters.today.bundlesNote")}</small>`)}${bundles.map(({ b }) => bundleRow(b.id, view, d)).join("")}` : ""}${earn}`;
 }
 /** What a set holds, in a few words. */
 export function setNote(id: string) {
   const set = BUNDLE_BY_ID[id];
   return isSkinBundle(id)
-    ? `${set.items.length} skins, one for every fighter`
-    : `${set.items.length} pieces for every fighter`;
+    ? t("fighters.set.skins", { n: set.items.length })
+    : t("fighters.set.pieces", { n: set.items.length });
 }
 /**
  * The pieces a set's row and confirmation show: a Look set's five pieces;
@@ -1120,13 +1184,13 @@ function bundleRow(id: string, view: FitView, d: FitData, card = false) {
     .map((i) => `<span>${pictureOf(i, view, d, `fit-set-${i}`)}</span>`)
     .join(
       "",
-    )}</span><span class="fit-bundle-text"><b class="ui-h">${esc(card ? set.name.replace(/ skins$/i, "") : set.name)}</b><small class="ui-note">${card ? `${have}/${set.items.length} owned` : `${esc(setNote(id))} · ${have} owned`}</small></span><span class="fit-bundle-price">${p ? price(p.price, p.was) : `<span class="ui-tag is-ok">${menuIcon("check")}Complete</span>`}</span></button>`;
+    )}</span><span class="fit-bundle-text"><b class="ui-h">${esc(card ? set.name.replace(/ skins$/i, "") : set.name)}</b><small class="ui-note">${card ? t("fighters.set.ownedOf", { have, all: set.items.length }) : esc(t("fighters.set.owned", { note: setNote(id), have }))}</small></span><span class="fit-bundle-price">${p ? price(p.price, p.was) : `<span class="ui-tag is-ok">${menuIcon("check")}${t("fighters.set.complete")}</span>`}</span></button>`;
 }
 function filters(
   view: FitView,
   count: number,
   rarity: boolean,
-  noun: string,
+  noun: "skin" | "mythical",
   sortable = false,
 ) {
   // The order, as a switch of two halves (owner's pick B, 25 Nov): both
@@ -1135,51 +1199,67 @@ function filters(
   // marks are the tiles' own: the rarity diamond and the coin of a price;
   // the words show where there is room (fitting-room.css).
   const sort = sortable
-    ? `<div class="ui-seg fit-sort" role="group" aria-label="Order">${(
+    ? `<div class="ui-seg fit-sort" role="group" aria-label="${t("fighters.order")}">${(
         [
-          ["rarity", "Rarest", '<i class="fit-gem" aria-hidden="true"></i>'],
-          ["price", "Cheapest", '<i class="ui-coin" aria-hidden="true"></i>'],
+          [
+            "rarity",
+            t("fighters.order.rarest"),
+            t("fighters.order.rarestFirst"),
+            '<i class="fit-gem" aria-hidden="true"></i>',
+          ],
+          [
+            "price",
+            t("fighters.order.cheapest"),
+            t("fighters.order.cheapestFirst"),
+            '<i class="ui-coin" aria-hidden="true"></i>',
+          ],
         ] as const
       )
         .map(
-          ([id, word, mark]) =>
-            `<button type="button" data-fit-sort="${id}" aria-pressed="${view.sort === id}" aria-label="${word} first" title="${word} first">${mark}<span class="fit-sort-word">${word}</span></button>`,
+          ([id, word, first, mark]) =>
+            `<button type="button" data-fit-sort="${id}" aria-pressed="${view.sort === id}" aria-label="${first}" title="${first}">${mark}<span class="fit-sort-word">${word}</span></button>`,
         )
         .join("")}</div>`
     : "";
   const own = segmented(
     (
       [
-        ["all", "All"],
-        ["owned", "Owned"],
-        ["unowned", "Not owned"],
+        ["all", t("fighters.filter.all")],
+        ["owned", t("fighters.look.owned")],
+        ["unowned", t("fighters.own.not")],
       ] as const
     ).map(([id, label]) => ({ id, label, selected: view.ownership === id })),
-    "Ownership",
+    t("fighters.own.label"),
     "own",
   );
   const rare = rarity
     ? chips(
         [
-          { id: "all", label: "All rarities", selected: view.rarity === "all" },
-          ...(Object.entries(RARITY_NAMES) as [Rarity, string][]).map(
-            ([id, label]) => ({ id, label, selected: view.rarity === id }),
-          ),
+          {
+            id: "all",
+            label: t("fighters.rarity.all"),
+            selected: view.rarity === "all",
+          },
+          ...(Object.keys(RARITY_NAMES) as Rarity[]).map((id) => ({
+            id,
+            label: rarityName(id),
+            selected: view.rarity === id,
+          })),
         ],
-        "Rarity",
+        t("fighters.rarity.label"),
         "rarity",
       )
     : "";
-  return `<div class="fit-filters${sortable ? " has-sort" : ""}">${own}${sort}${rare}<small class="ui-note fit-count" role="status">${count} ${count === 1 ? noun : `${noun}s`}</small></div>`;
+  return `<div class="fit-filters${sortable ? " has-sort" : ""}">${own}${sort}${rare}<small class="ui-note fit-count" role="status">${t(`fighters.count.${noun}.${count === 1 ? "one" : "other"}`, { n: count })}</small></div>`;
 }
 const ownershipMatch = (id: string, view: FitView, d: FitData) =>
   view.ownership === "all" ||
   (view.ownership === "owned") === !!d.economy?.owned.includes(id);
 const noMatch = () =>
   emptyState(
-    "Nothing matches",
-    "Try another fighter, or clear the filters.",
-    button("Clear filters", {
+    t("fighters.noMatch.title"),
+    t("fighters.noMatch.text"),
+    button(t("fighters.noMatch.clear"), {
       icon: "cancel",
       size: "s",
       attrs: { "data-fit-reset": true },
@@ -1188,10 +1268,10 @@ const noMatch = () =>
 function skinsBody(view: FitView, d: FitData) {
   // A fighter with no skins in the Shop yet (the newest champions).
   if (!CHAMPION_SKINS.some((s) => s.champion === view.champion))
-    return `${fighterRow(view, d, "Fighter")}${emptyState(
-      "No skins yet",
-      `${CHARACTERS[view.champion].name} has no skins in the Shop yet. Colors and effects in Collections fit every fighter.`,
-      button("Collections", {
+    return `${fighterRow(view, d, t("fighters.fighter"))}${emptyState(
+      t("fighters.noSkins.title"),
+      t("fighters.noSkins.text", { name: CHARACTERS[view.champion].name }),
+      button(t("fighters.section.collections"), {
         icon: "sparkle",
         size: "s",
         attrs: { "data-ui-section": "collections" },
@@ -1213,7 +1293,7 @@ function skinsBody(view: FitView, d: FitData) {
   // The skins come first; the collection rewards follow them. (Above the
   // grid they filled a phone's first screen: no skin showed until you
   // scrolled.)
-  return `${fighterRow(view, d, "Fighter")}${filters(view, skins.length, !d.compact, "skin", true)}${
+  return `${fighterRow(view, d, t("fighters.fighter"))}${filters(view, skins.length, !d.compact, "skin", true)}${
     skins.length
       ? grid(skins.map((s) => shopTile(s.id, view, d)).join(""))
       : noMatch()
@@ -1253,7 +1333,7 @@ function skinSets(view: FitView, d: FitData) {
     )
     .map(({ b }) => bundleRow(b.id, view, d, true))
     .join("");
-  return `${section("Skin sets", '<small class="ui-note">Every fighter in one design · 20% off the skins you don\'t own</small>')}<div class="fit-skin-sets">${cards}</div>`;
+  return `${section(t("fighters.skinSets"), `<small class="ui-note">${t("fighters.skinSets.note")}</small>`)}<div class="fit-skin-sets">${cards}</div>`;
 }
 /** A skin collection's reward frame: how close you are, with its picture. */
 function collectionReward(
@@ -1266,8 +1346,18 @@ function collectionReward(
   const skins = CHAMPION_SKINS.filter((s) => s.collection === collection);
   const have = skins.filter((s) => e.owned.includes(s.id)).length;
   const text = e.owned.includes(frame.id)
-    ? `The <b>${esc(frame.name)}</b> is yours (${have}/${skins.length} ${esc(COLLECTION_NAMES[collection])} skins).`
-    : `Own all ${skins.length} ${esc(COLLECTION_NAMES[collection])} skins and the <b>${esc(frame.name)}</b> is yours free (${have}/${skins.length}).`;
+    ? t("fighters.reward.yours", {
+        frame: `<b>${esc(frame.name)}</b>`,
+        have,
+        all: skins.length,
+        collection: esc(COLLECTION_NAMES[collection]),
+      })
+    : t("fighters.reward.goal", {
+        frame: `<b>${esc(frame.name)}</b>`,
+        have,
+        all: skins.length,
+        collection: esc(COLLECTION_NAMES[collection]),
+      });
   return `<div class="fit-set-reward" data-fit-reward="${frame.id}"><span class="fit-set-reward-art">${pictureOf(frame.id, view, d, `fit-reward-${collection}`)}</span><p class="ui-note">${text}</p></div>`;
 }
 function mythicBody(view: FitView, d: FitData) {
@@ -1277,9 +1367,9 @@ function mythicBody(view: FitView, d: FitData) {
     (s) => s.rarity === "mythical" && ownershipMatch(s.id, view, d),
   );
   const intro = e.mythicTesting
-    ? '<p class="ui-note">Testing: every Mythical and Awakening stage is open.</p>'
+    ? `<p class="ui-note">${t("fighters.mythic.testing")}</p>`
     : shardsIntro(e);
-  return `${intro}${collectionReward("void", view, d)}${filters(view, skins.length, false, "Mythical")}${
+  return `${intro}${collectionReward("void", view, d)}${filters(view, skins.length, false, "mythical")}${
     skins.length
       ? grid(skins.map((s) => mythicTile(s.id, view, d)).join(""))
       : noMatch()
@@ -1295,24 +1385,27 @@ function mythicPick(view: FitView, d: FitData) {
   const e = d.economy!;
   const mythicOf = (c: CharacterId) =>
     CHAMPION_SKINS.find((s) => s.champion === c && s.rarity === "mythical");
-  const row = fighterRow(view, d, "Fighter", (c) => {
+  const row = fighterRow(view, d, t("fighters.fighter"), (c) => {
     const m = mythicOf(c);
     if (!m) return null;
     if (e.owned.includes(m.id))
       return {
         badge: '<i class="fit-fighter-mark is-owned" aria-hidden="true"></i>',
-        say: "Mythical owned",
+        say: t("fighters.mythic.owned"),
       };
     const have = shardsOf(e, c);
     if (have >= MYTHIC_SHARDS.need && !e.mythicTesting)
       return {
         badge: '<i class="fit-fighter-mark is-ready" aria-hidden="true"></i>',
-        say: "Mythical ready to unlock",
+        say: t("fighters.mythic.ready"),
       };
     return have > 0 && shardLocked(m.id, e)
       ? {
           badge: '<i class="fit-fighter-mark is-trial" aria-hidden="true"></i>',
-          say: `Void Shards ${have} of ${MYTHIC_SHARDS.need}`,
+          say: t("fighters.mythic.shardsSay", {
+            have,
+            need: MYTHIC_SHARDS.need,
+          }),
         }
       : null;
   });
@@ -1321,13 +1414,13 @@ function mythicPick(view: FitView, d: FitData) {
   ).length;
   const all = CHAMPION_SKINS.filter((s) => s.rarity === "mythical").length;
   const intro = e.mythicTesting
-    ? '<p class="ui-note">Testing: every Mythical and Awakening stage is open.</p>'
-    : shardsIntro(e, `${have}/${all} yours`);
+    ? `<p class="ui-note">${t("fighters.mythic.testing")}</p>`
+    : shardsIntro(e, t("fighters.mythic.yoursOf", { have, all }));
   const m = mythicOf(view.champion);
   if (!m)
     return `${intro}${row}${emptyState(
-      "No Mythical yet",
-      `${CHARACTERS[view.champion].name} has no Mythical in the Shop yet.`,
+      t("fighters.mythic.none"),
+      t("fighters.mythic.noneText", { name: CHARACTERS[view.champion].name }),
     )}`;
   return `${intro}${row}<div class="fit-mythic-one">${mythicTile(m.id, view, d)}${mythicStages(m.id, e)}</div>${collectionReward("void", view, d)}`;
 }
@@ -1340,31 +1433,41 @@ function mythicStages(id: string, e: Economy) {
   const reached = owned ? reachedStage(id, e) : 0;
   const shards = shardsOf(e, champ);
   const open = shardLocked(id, e)
-    ? `${shards}/${MYTHIC_SHARDS.need} Void Shards with ${esc(CHARACTERS[champ].name)}`
+    ? t("fighters.mythic.shardsWith", {
+        have: shards,
+        need: MYTHIC_SHARDS.need,
+        name: esc(CHARACTERS[champ].name),
+      })
     : owned
-      ? "Yours"
-      : "Ready to unlock";
+      ? t("fighters.mythic.yours")
+      : t("fighters.mythic.readyShort");
   const steps: [number, string][] = [
     [1, open],
-    [2, `${AWAKENING.stage2Wins} wins wearing it`],
-    [3, `${AWAKENING.stage3Wins} wins and a raid clear`],
+    [2, t("fighters.mythic.stage2", { wins: AWAKENING.stage2Wins })],
+    [3, t("fighters.mythic.stage3", { wins: AWAKENING.stage3Wins })],
   ];
   return `<div class="fit-mythic-stages"><ol>${steps
     .map(
       ([n, text]) =>
-        `<li${n <= reached ? ' class="is-reached"' : ""}><b>Stage ${"I".repeat(n)}</b><small>${text}</small></li>`,
+        `<li${n <= reached ? ' class="is-reached"' : ""}><b>${t("fighters.mythic.stage", { stage: "I".repeat(n) })}</b><small>${text}</small></li>`,
     )
     .join("")}</ol>${
     owned && !e.mythicTesting
       ? bar(wins, AWAKENING.stage3Wins, {
-          label: `Awakening: ${wins} of ${AWAKENING.stage3Wins} wins`,
+          label: t("fighters.mythic.awakening", {
+            wins,
+            need: AWAKENING.stage3Wins,
+          }),
         }) +
-        `<small class="ui-note">${wins}/${AWAKENING.stage3Wins} wins${a?.peril3 ? " · raid cleared" : ""}</small>`
+        `<small class="ui-note">${t(a?.peril3 ? "fighters.mythic.winsRaid" : "fighters.mythic.wins", { wins, need: AWAKENING.stage3Wins })}</small>`
       : ""
   }${
     shardLocked(id, e)
       ? bar(shards, MYTHIC_SHARDS.need, {
-          label: `Void Shards: ${shards} of ${MYTHIC_SHARDS.need}`,
+          label: t("fighters.mythic.shardsBar", {
+            have: shards,
+            need: MYTHIC_SHARDS.need,
+          }),
         })
       : ""
   }</div>`;
@@ -1379,7 +1482,7 @@ function shardsIntro(e: Economy, owned?: string) {
     (s) => s.rarity === "mythical" && e.owned.includes(s.id),
   ).length;
   const all = CHAMPION_SKINS.filter((s) => s.rarity === "mythical").length;
-  return `<div class="fit-shards-intro"><p class="ui-note">${shardPrice(MYTHIC_SHARDS.need)} of a fighter's Void Shards unlock its Mythical · ${esc(owned ?? `${mine}/${all} yours`)}</p>${button("How to earn", { icon: "help", size: "s", attrs: { "data-fit-shards-help": true } })}</div>`;
+  return `<div class="fit-shards-intro"><p class="ui-note">${t("fighters.mythic.intro", { shards: shardPrice(MYTHIC_SHARDS.need), owned: esc(owned ?? t("fighters.mythic.yoursOf", { have: mine, all })) })}</p>${button(t("fighters.mythic.howToEarn"), { icon: "help", size: "s", attrs: { "data-fit-shards-help": true } })}</div>`;
 }
 /**
  * How a fighter collects Void Shards (MYTHIC_SHARDS, GOLDEN_HOUR, BOUNTY,
@@ -1387,39 +1490,67 @@ function shardsIntro(e: Economy, owned?: string) {
  */
 export function shardsGuide(e: Economy) {
   const [a, , c] = MYTHIC_SHARDS.raid;
-  const t = e.shardsToday;
+  const today = e.shardsToday;
   return {
     lines: [
       [
-        "Raid clear (by the boss's stars)",
-        `${a}–${c}, +${MYTHIC_SHARDS.party} in a party`,
+        t("fighters.guide.raid"),
+        t("fighters.guide.raidValue", {
+          low: a,
+          high: c,
+          party: MYTHIC_SHARDS.party,
+        }),
       ],
-      ["Raid lost after a minute", `${MYTHIC_SHARDS.raidTry}`],
+      [t("fighters.guide.raidTry"), `${MYTHIC_SHARDS.raidTry}`],
       [
-        "New Spire floor",
-        `${MYTHIC_SHARDS.spireFloor}, a boss floor ${MYTHIC_SHARDS.spireBoss}`,
+        t("fighters.guide.spire"),
+        t("fighters.guide.spireValue", {
+          floor: MYTHIC_SHARDS.spireFloor,
+          boss: MYTHIC_SHARDS.spireBoss,
+        }),
       ],
       [
-        "Match against players",
-        `${MYTHIC_SHARDS.pvpWin} a win, ${MYTHIC_SHARDS.pvpLoss} a loss`,
+        t("fighters.guide.pvp"),
+        t("fighters.guide.pvpValue", {
+          win: MYTHIC_SHARDS.pvpWin,
+          loss: MYTHIC_SHARDS.pvpLoss,
+        }),
       ],
       [
-        "Golden Hour (Fri–Sun, 6–9 PM PT)",
-        `Matches pay ${GOLDEN_HOUR.shards}×`,
+        t("fighters.guide.golden"),
+        t("fighters.guide.goldenValue", { n: GOLDEN_HOUR.shards }),
       ],
-      ["Ending a streak's bounty", `Up to ${BOUNTY.shardsMax}`],
       [
-        "Mastery Silver, Gold, Crystal",
+        t("fighters.guide.bounty"),
+        t("fighters.guide.bountyValue", { n: BOUNTY.shardsMax }),
+      ],
+      [
+        t("fighters.guide.mastery", {
+          silver: tierName("Silver"),
+          gold: tierName("Gold"),
+          crystal: tierName("Crystal"),
+        }),
         `${MASTERY_REWARDS.Silver.shards}, ${MASTERY_REWARDS.Gold.shards}, ${MASTERY_REWARDS.Crystal.shards}`,
       ],
     ] as [string, string][],
     total: [
-      "Today",
-      t
-        ? `Raids ${t.raid}/${MYTHIC_SHARDS.raidPerDay} · matches ${t.pvp}/${MYTHIC_SHARDS.pvpPerDay}`
-        : `Raids up to ${MYTHIC_SHARDS.raidPerDay} · matches up to ${MYTHIC_SHARDS.pvpPerDay}`,
+      t("fighters.section.today"),
+      today
+        ? t("fighters.guide.todayValue", {
+            raid: today.raid,
+            raidMax: MYTHIC_SHARDS.raidPerDay,
+            pvp: today.pvp,
+            pvpMax: MYTHIC_SHARDS.pvpPerDay,
+          })
+        : t("fighters.guide.capValue", {
+            raidMax: MYTHIC_SHARDS.raidPerDay,
+            pvpMax: MYTHIC_SHARDS.pvpPerDay,
+          }),
     ] as [string, string],
-    note: `Shards belong to the fighter you play. Wear its Mythical to awaken it: Stage II at ${AWAKENING.stage2Wins} wins, Stage III at ${AWAKENING.stage3Wins} wins and a raid clear.`,
+    note: t("fighters.guide.note", {
+      two: AWAKENING.stage2Wins,
+      three: AWAKENING.stage3Wins,
+    }),
   };
 }
 function mythicTile(id: string, view: FitView, d: FitData) {
@@ -1428,7 +1559,11 @@ function mythicTile(id: string, view: FitView, d: FitData) {
   // The foot already says the trial or the price; an owned Mythical shows
   // how far it has awakened instead of whose skin it is.
   if (e.mythicTesting || !e.owned.includes(id)) return shopTile(id, view, d);
-  const progress = `Stage ${"I".repeat(a?.stage ?? 1)} · ${a?.wins ?? 0}/${AWAKENING.stage3Wins} wins`;
+  const progress = t("fighters.mythic.progress", {
+    stage: "I".repeat(a?.stage ?? 1),
+    wins: a?.wins ?? 0,
+    need: AWAKENING.stage3Wins,
+  });
   return shopTile(id, view, d).replace(
     /<small class="ui-tile-sub">[^<]*<\/small>/,
     `<small class="ui-tile-sub">${esc(progress)}</small>`,
@@ -1445,12 +1580,12 @@ function collectionsBody(view: FitView, d: FitData) {
   const e = d.economy!;
   const chip = (collection: FitView["collection"], items: string[]) =>
     `<button type="button" class="ui-chip" data-fit-collection="${collection}" aria-pressed="${collection === view.collection}">${esc(COLLECTION_NAMES[collection])}<span class="ui-tag">${items.filter((i) => e.owned.includes(i)).length}/${items.length}</span></button>`;
-  const picker = `<div class="ui-chips fit-collections" role="group" aria-label="Collection">${SHOP_BUNDLES.map(
+  const picker = `<div class="ui-chips fit-collections" role="group" aria-label="${t("fighters.collections.label")}">${SHOP_BUNDLES.map(
     (b) => chip(b.collection, b.items),
   ).join("")}${SINGLES.length ? chip("singles", SINGLES) : ""}</div>`;
-  const trying = `trying on ${esc(CHARACTERS[view.champion].name)}`;
+  const fighter = esc(CHARACTERS[view.champion].name);
   if (view.collection === "singles")
-    return `<p class="ui-note">Pieces sold on their own, each a theme of its own · ${trying}.</p>${picker}${grid(
+    return `<p class="ui-note">${t("fighters.collections.singles", { fighter })}</p>${picker}${grid(
       SINGLES.map((id) => shopTile(id, view, d)).join(""),
       4,
     )}${skinSets(view, d)}`;
@@ -1458,9 +1593,9 @@ function collectionsBody(view: FitView, d: FitData) {
   const skins = CHAMPION_SKINS.filter((c) => c.collection === set.collection);
   const have = skins.filter((c) => e.owned.includes(c.id)).length;
   const bonus = skins.length
-    ? `<p class="ui-note">Own all ${skins.length} ${esc(COLLECTION_NAMES[set.collection])} fighter skins and the frame is yours free (${have}/${skins.length}).</p>`
+    ? `<p class="ui-note">${t("fighters.collections.bonus", { all: skins.length, collection: esc(COLLECTION_NAMES[set.collection]), have })}</p>`
     : "";
-  return `<p class="ui-note">Colors and effects for every fighter · ${trying}.</p>${picker}${bundleRow(set.id, view, d)}${bonus}${grid(
+  return `<p class="ui-note">${t("fighters.collections.note", { fighter })}</p>${picker}${bundleRow(set.id, view, d)}${bonus}${grid(
     set.items.map((id) => shopTile(id, view, d)).join(""),
     5,
   )}${skinSets(view, d)}`;
@@ -1470,11 +1605,11 @@ function collectionsBody(view: FitView, d: FitData) {
 
 function wardrobeBody(view: FitView, d: FitData) {
   const e = d.economy!;
-  const slots = `<div class="fit-slots" role="tablist" aria-label="What your fighter wears">${FIT_SLOTS.map(
+  const slots = `<div class="fit-slots" role="tablist" aria-label="${t("fighters.wardrobe.slots")}">${FIT_SLOTS.map(
     ([slot, label]) => {
       const id = shownIn(slot, view, d);
       const on = slot === view.slot;
-      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${label}</small><b class="${id ? "" : "is-none"}">${esc(id ? nameOf(id) : slot === "champion" ? "Original" : "None")}</b></button>`;
+      return `<button type="button" class="fit-slot" role="tab" aria-selected="${on}" tabindex="${on ? 0 : -1}" data-fit-slot="${slot}"${slot in view.tryOn && id !== wornIn(slot, view, d) ? ' data-changed="true"' : ""}><span class="fit-slot-art">${id ? pictureOf(id, view, d, `fit-slot-${slot}`) : slot === "champion" ? originalThumbnail(view.champion) : "<i>—</i>"}</span><small>${esc(label)}</small><b class="${id ? "" : "is-none"}">${esc(id ? nameOf(id) : slot === "champion" ? t("fighters.wardrobe.original") : t("fighters.wardrobe.none"))}</b></button>`;
     },
   ).join("")}</div>`;
   const items = ownedFor(view.slot, view.champion, e, d.progress);
@@ -1488,18 +1623,22 @@ function wardrobeBody(view: FitView, d: FitData) {
       ? itemTile({
           id: "original",
           art: originalThumbnail(view.champion),
-          name: "Original look",
-          sub: "Always yours",
-          foot: worn ? "Owned" : `${menuIcon("check")}Equipped`,
+          name: t("fighters.look.original"),
+          sub: t("fighters.wardrobe.always"),
+          foot: worn
+            ? t("fighters.look.owned")
+            : `${menuIcon("check")}${t("fighters.state.equipped")}`,
           footKind: "ok",
           pressed: tried === null,
         })
       : itemTile({
           id: "none",
           art: `<i class="fit-none" aria-hidden="true">—</i>`,
-          name: `No ${SLOT_NAME[view.slot].toLowerCase()}`,
-          sub: "Take it off",
-          foot: worn ? "" : `${menuIcon("check")}Equipped`,
+          name: t(`fighters.slot.none.${view.slot as RaidSlot}`),
+          sub: t("fighters.wardrobe.takeItOff"),
+          foot: worn
+            ? ""
+            : `${menuIcon("check")}${t("fighters.state.equipped")}`,
           footKind: "ok",
           pressed: tried === null,
         });
@@ -1516,7 +1655,9 @@ function wardrobeBody(view: FitView, d: FitData) {
           ? `${"★".repeat(stars)}${"☆".repeat(FRAME_MAX_STARS - stars)} · ${i.source}`
           : i.source,
         rarity: rarityOf(i.id, stars),
-        foot: isWorn ? `${menuIcon("check")}Equipped` : "Owned",
+        foot: isWorn
+          ? `${menuIcon("check")}${t("fighters.state.equipped")}`
+          : t("fighters.look.owned"),
         footKind: "ok",
         pressed: tried === i.id,
         attrs: { "data-slot": i.slot },
@@ -1532,19 +1673,19 @@ function wardrobeBody(view: FitView, d: FitData) {
       : LOOK_ITEMS.filter(
           (i) => i.slot === view.slot && !e.owned.includes(i.id),
         ).length;
-  const what =
+  const more =
     view.slot === "champion"
-      ? `${fighter} skins`
-      : SLOT_NAME[view.slot] === "Colors"
-        ? "Colors"
-        : `${SLOT_NAME[view.slot].toLowerCase()}s`;
+      ? t("fighters.slot.more.champion", { n: missing, fighter })
+      : t(`fighters.slot.more.${view.slot}`, { n: missing });
   const noSkins =
     view.slot === "champion" &&
     !CHAMPION_SKINS.some((s) => s.champion === view.champion);
-  const more = `<button type="button" class="ui-tile fit-more" data-fit-more="${noSkins ? "skin" : view.slot}"><span class="ui-tile-art">${menuIcon("shop")}</span><span class="ui-rarity is-none"></span><b class="ui-tile-name">More in the Shop</b><small class="ui-tile-sub">${noSkins ? `No ${esc(fighter)} skins yet` : missing ? `${missing} more ${esc(what)}` : "See what's new"}</small><span class="ui-tile-foot is-dim">Open the Shop →</span></button>`;
+  const moreTile = `<button type="button" class="ui-tile fit-more" data-fit-more="${noSkins ? "skin" : view.slot}"><span class="ui-tile-art">${menuIcon("shop")}</span><span class="ui-rarity is-none"></span><b class="ui-tile-name">${t("fighters.wardrobe.more")}</b><small class="ui-tile-sub">${esc(noSkins ? t("fighters.wardrobe.noSkinsYet", { fighter }) : missing ? more : t("fighters.wardrobe.seeNew"))}</small><span class="ui-tile-foot is-dim">${t("fighters.wardrobe.openShop")}</span></button>`;
   const heading =
-    view.slot === "champion" ? `${fighter} skins` : SLOT_NAME[view.slot];
-  return `${fighterRow(view, d, "Fighter")}${slots}${section(heading, `<small class="ui-note">${items.length + (view.slot === "champion" ? 1 : 0)} owned</small>`)}${grid(plain + tiles + more)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "frame" || view.slot === "aura" ? "Buy pieces in the Shop or earn them from raid bosses." : "Buy pieces in the Shop to wear them here."}</p>` : ""}`;
+    view.slot === "champion"
+      ? t("fighters.wardrobe.skins", { fighter })
+      : SLOT_NAME[view.slot];
+  return `${fighterRow(view, d, t("fighters.fighter"))}${slots}${section(heading, `<small class="ui-note">${t("fighters.wardrobe.owned", { n: items.length + (view.slot === "champion" ? 1 : 0) })}</small>`)}${grid(plain + tiles + moreTile)}${!items.length ? `<p class="ui-note fit-empty-note">${view.slot === "frame" || view.slot === "aura" ? t("fighters.wardrobe.emptyRaid") : t("fighters.wardrobe.empty")}</p>` : ""}`;
 }
 
 /* -------------------------------------------------------- action bar */
@@ -1561,7 +1702,7 @@ const status =
 function cartButton(view: FitView, d: FitData) {
   const bill = cartBill(view, d);
   const count = bill.lines.length;
-  return `<button type="button" class="ui-btn fit-cart-btn" data-fit-cart aria-pressed="${!!view.cart}" aria-label="${esc(`Cart: ${count} item${count === 1 ? "" : "s"}, ${n(bill.total)} coins`)}" title="Your cart"><i class="fit-cart-icon">${menuIcon("cart")}<b class="fit-cart-count">${count}</b></i><span class="fit-cart-sum">${price(bill.total)}</span></button>`;
+  return `<button type="button" class="ui-btn fit-cart-btn" data-fit-cart aria-pressed="${!!view.cart}" aria-label="${esc(t(count === 1 ? "fighters.cart.aria.one" : "fighters.cart.aria.other", { n: count, coins: n(bill.total) }))}" title="${t("fighters.cart.title")}"><i class="fit-cart-icon">${menuIcon("cart")}<b class="fit-cart-count">${count}</b></i><span class="fit-cart-sum">${price(bill.total)}</span></button>`;
 }
 /** The Shop's bar, with the cart's button before its own when it has one. */
 function shopFoot(view: FitView, d: FitData) {
@@ -1595,13 +1736,21 @@ function cartRow(line: CartLine, view: FitView, d: FitData) {
   const item = fitItem(line.id);
   const name = nameOf(line.id);
   const sub = set
-    ? `${set.items.filter((i) => !d.economy!.owned.includes(i)).length} ${isSkinBundle(line.id) ? "skins" : "pieces"} · ${Math.round(set.discount * 100)}% off`
+    ? t(
+        isSkinBundle(line.id)
+          ? "fighters.cart.setSkins"
+          : "fighters.cart.setPieces",
+        {
+          n: set.items.filter((i) => !d.economy!.owned.includes(i)).length,
+          pct: Math.round(set.discount * 100),
+        },
+      )
     : item?.slot === "champion"
       ? item.source
-      : `${SLOT_NAME[item!.slot]} · for every fighter`;
+      : t("fighters.cart.slotEveryone", { slot: SLOT_NAME[item!.slot] });
   const rarity = set ? "" : rarityTag(rarityOf(line.id, starsOf(line.id, d)));
   const tier = set ? "set" : rarityOf(line.id, starsOf(line.id, d));
-  return `<li class="fit-cart-row" data-fit-cart-line="${esc(line.id)}" data-rarity="${tier}">${cartArt(line.id, view, d)}<span class="fit-cart-text">${rarity}<b class="fit-cart-name">${esc(name)}</b><small class="ui-note">${esc(sub)}</small></span><span class="fit-cart-price">${price(line.price, line.was)}</span>${iconButton("cancel", `Take ${name} off`, { class: "fit-cart-remove", "data-fit-uncart": line.id })}</li>`;
+  return `<li class="fit-cart-row" data-fit-cart-line="${esc(line.id)}" data-rarity="${tier}">${cartArt(line.id, view, d)}<span class="fit-cart-text">${rarity}<b class="fit-cart-name">${esc(name)}</b><small class="ui-note">${esc(sub)}</small></span><span class="fit-cart-price">${price(line.price, line.was)}</span>${iconButton("cancel", t("fighters.cart.takeOff", { name }), { class: "fit-cart-remove", "data-fit-uncart": line.id })}</li>`;
 }
 /**
  * The cart, in the catalogue's place: the stage beside it still shows the
@@ -1619,19 +1768,16 @@ function cartBody(view: FitView, d: FitData) {
     )
     .map((id) =>
       isMythic(id)
-        ? `${nameOf(id)}: Void Shards, in the Mythic Hall`
-        : `${nameOf(id)}: not sold for coins`,
+        ? t("fighters.cart.shards", { name: nameOf(id) })
+        : t("fighters.cart.notCoins", { name: nameOf(id) }),
     );
-  const head = `<div class="fit-cart-head">${button("Keep shopping", { size: "s", icon: "back", attrs: { "data-fit-cart-back": true } })}<b class="ui-h fit-cart-title">Your cart · ${count} item${count === 1 ? "" : "s"}</b></div>`;
+  const head = `<div class="fit-cart-head">${button(t("fighters.cart.keep"), { size: "s", icon: "back", attrs: { "data-fit-cart-back": true } })}<b class="ui-h fit-cart-title">${t(count === 1 ? "fighters.cart.heading.one" : "fighters.cart.heading.other", { n: count })}</b></div>`;
   const list = count
-    ? `<ul class="fit-cart-list" aria-label="Your cart">${bill.lines.map((l) => cartRow(l, view, d)).join("")}</ul>`
-    : emptyState(
-        "Your cart is empty",
-        "Tap items to try them on: each one you don't own goes in the cart.",
-      );
+    ? `<ul class="fit-cart-list" aria-label="${t("fighters.cart.title")}">${bill.lines.map((l) => cartRow(l, view, d)).join("")}</ul>`
+    : emptyState(t("fighters.cart.empty"), t("fighters.cart.emptyText"));
   const note = elsewhere.length
-    ? `<p class="ui-note fit-cart-note">Also tried on, not in the cart: ${esc(elsewhere.join(" · "))}.</p>`
-    : `<p class="ui-note fit-cart-note">Try-ons are free. Take one off here and it leaves your fighter too.</p>`;
+    ? `<p class="ui-note fit-cart-note">${esc(t("fighters.cart.also", { list: elsewhere.join(" · ") }))}</p>`
+    : `<p class="ui-note fit-cart-note">${t("fighters.cart.free")}</p>`;
   return `<div class="fit-cart">${head}${list}${note}</div>`;
 }
 /** The cart's bar: the outfit's fighter, the bill, and Buy all. */
@@ -1640,26 +1786,31 @@ function cartFoot(view: FitView, d: FitData) {
   const count = bill.lines.length;
   const outfit = stageOutfit(view, d);
   const art = `<span class="fit-foot-art">${fighterAvatar(view.champion, "fit-foot-fighter", outfit.skin)}</span>`;
-  const top = `<small class="fit-foot-count">Your cart</small>`;
+  const top = `<small class="fit-foot-count">${t("fighters.cart.title")}</small>`;
   const note = bill.unlimited
-    ? "Testing: purchases don't spend coins"
+    ? t("fighters.testingCoins")
     : bill.short
-      ? `You need ${n(bill.short)} more coins`
-      : `You have ${n(bill.balance)} · ${n(bill.after)} after`;
-  const buy = button("Buy all", {
+      ? t("fighters.needCoins", { n: n(bill.short) })
+      : t("fighters.haveAfter", {
+          balance: n(bill.balance),
+          after: n(bill.after),
+        });
+  const buy = button(t("fighters.cart.buyAll"), {
     kind: "primary",
     after: price(bill.total),
     disabled: !count || bill.short > 0,
     attrs: {
       "data-fit-buy-all": true,
-      title: bill.short ? `You need ${n(bill.short)} more coins` : undefined,
+      title: bill.short
+        ? t("fighters.needCoins", { n: n(bill.short) })
+        : undefined,
     },
   });
   return actionBar(
-    `${art}${footText(`${count} item${count === 1 ? "" : "s"}`, note, top)}${status}`,
+    `${art}${footText(t(count === 1 ? "fighters.cart.items.one" : "fighters.cart.items.other", { n: count }), note, top)}${status}`,
     bill.short
       ? actions(
-          button("Earn coins", {
+          button(t("fighters.earn"), {
             icon: "missions",
             attrs: { "data-fit-missions": true },
           }),
@@ -1675,7 +1826,7 @@ function itemFoot(view: FitView, d: FitData) {
     // Nothing picked yet: an action bar with nothing to act on, which
     // phones fold away (data-idle, ui/components.css).
     return actionBar(
-      `${footText("Try anything on", "Tap an item to see it on your fighter. Try-ons are free.")}${status}`,
+      `${footText(t("fighters.foot.try"), t("fighters.foot.tryNote"))}${status}`,
       "",
     ).replace(
       '<footer class="ui-panel-foot"',
@@ -1688,14 +1839,19 @@ function itemFoot(view: FitView, d: FitData) {
     const info = footText(
       name,
       p
-        ? `${setNote(id)} · 20% off the ones you don't own`
-        : "You own every piece",
+        ? t("fighters.foot.setNote", { note: setNote(id) })
+        : t("fighters.foot.ownAll"),
     );
     return actionBar(
       `${info}${status}`,
       p
         ? buyActions(id, p)
-        : actions(button("Complete", { icon: "check", disabled: true })),
+        : actions(
+            button(t("fighters.set.complete"), {
+              icon: "check",
+              disabled: true,
+            }),
+          ),
     );
   }
   const item = fitItem(id);
@@ -1711,14 +1867,14 @@ function itemFoot(view: FitView, d: FitData) {
       pendingChanges(view, d).some((c) => c.slot === "champion");
     const worn = wornFor(id, d) && !restage;
     return actionBar(
-      `${art}${footText(name, worn ? "Equipped" : "In your collection", top)}${status}`,
+      `${art}${footText(name, worn ? t("fighters.state.equipped") : t("fighters.foot.inCollection"), top)}${status}`,
       actions(
         worn
-          ? button("Take off", {
+          ? button(t("fighters.takeOff"), {
               icon: "cancel",
               attrs: { "data-fit-unequip": id },
             })
-          : button("Equip", {
+          : button(t("fighters.equip"), {
               kind: "ok",
               icon: "check",
               attrs: { "data-fit-equip": id },
@@ -1728,49 +1884,55 @@ function itemFoot(view: FitView, d: FitData) {
   }
   if (!p)
     return actionBar(
-      `${art}${footText(name, "Not for sale", top)}${status}`,
+      `${art}${footText(name, t("fighters.notForSale"), top)}${status}`,
       "",
     );
   if (p.locked) {
     const c = CHAMPION_SKIN_BY_ID[id].champion;
     return actionBar(
-      `${art}${footText(name, `${shardsOf(e, c)}/${MYTHIC_SHARDS.need} Void Shards as ${esc(CHARACTERS[c].name)} · raids give the most`, top)}${status}`,
+      `${art}${footText(name, t("fighters.foot.shardsAs", { have: shardsOf(e, c), need: MYTHIC_SHARDS.need, name: esc(CHARACTERS[c].name) }), top)}${status}`,
       actions(
-        button(`Play as ${CHARACTERS[c].name}`, {
+        button(t("fighters.playAs", { name: CHARACTERS[c].name }), {
           icon: "enter",
           attrs: { "data-fit-play-as": c },
         }),
       ),
     );
   }
-  const was = p.was ? `<s>${n(p.was)}</s> → ${n(p.price)} today · ` : "";
   const note = p.shards
     ? p.unlimited
-      ? "Testing: unlocking doesn't spend shards"
-      : `Unlock it with ${esc(CHARACTERS[CHAMPION_SKIN_BY_ID[id].champion].name)}'s Void Shards`
+      ? t("fighters.testingShards")
+      : t("fighters.foot.unlockWith", {
+          name: esc(CHARACTERS[CHAMPION_SKIN_BY_ID[id].champion].name),
+        })
     : p.unlimited
-      ? "Testing: purchases don't spend coins"
+      ? t("fighters.testingCoins")
       : p.short
-        ? `You need ${n(p.short)} more coins`
-        : `${was}Try-ons are free`;
+        ? t("fighters.needCoins", { n: n(p.short) })
+        : p.was
+          ? t("fighters.foot.was", {
+              was: `<s>${n(p.was)}</s>`,
+              price: n(p.price),
+            })
+          : t("fighters.foot.free");
   return actionBar(
     `${art}${footText(item.name, note, top)}${status}`,
     buyActions(id, p),
   );
 }
 function buyActions(id: string, p: NonNullable<ReturnType<typeof purchase>>) {
-  const buy = button(p.shards ? "Unlock" : "Buy", {
+  const buy = button(p.shards ? t("fighters.unlock") : t("fighters.buy"), {
     kind: "primary",
     after: p.shards ? shardPrice(p.shards.need) : price(p.price),
     disabled: p.short > 0,
     attrs: {
       "data-fit-buy": id,
-      title: p.short ? `You need ${n(p.short)} more coins` : undefined,
+      title: p.short ? t("fighters.needCoins", { n: n(p.short) }) : undefined,
     },
   });
   return p.short
     ? actions(
-        button("Earn coins", {
+        button(t("fighters.earn"), {
           icon: "missions",
           attrs: { "data-fit-missions": true },
         }),
@@ -1785,36 +1947,56 @@ function wardrobeFoot(view: FitView, d: FitData) {
   const list = changes
     .map((c) => {
       const label = SLOT_NAME[c.slot];
-      const none = c.slot === "champion" ? "Original" : "None";
+      const none =
+        c.slot === "champion"
+          ? t("fighters.wardrobe.original")
+          : t("fighters.wardrobe.none");
       const to = c.to ? nameOf(c.to) : none;
       if (c.from === c.to && c.stage)
-        return `${label}: Stage ${"I".repeat(c.stage)}`;
-      return `${label}: ${c.from ? nameOf(c.from) : none} → ${to}`;
+        return t("fighters.change.stage", {
+          slot: label,
+          stage: "I".repeat(c.stage),
+        });
+      return t("fighters.change.to", {
+        slot: label,
+        from: c.from ? nameOf(c.from) : none,
+        to,
+      });
     })
     .join(" · ");
   const note = changes.length
     ? list
     : away.length
-      ? `${away.map(nameOf).join(", ")} ${away.length === 1 ? "is" : "are"} in the Shop`
-      : "Try something on, then Equip";
+      ? t(
+          away.length === 1
+            ? "fighters.foot.away.one"
+            : "fighters.foot.away.other",
+          { names: away.map(nameOf).join(", ") },
+        )
+      : t("fighters.foot.tryEquip");
   const outfit = stageOutfit(view, d);
   const art = `<span class="fit-foot-art">${fighterAvatar(view.champion, "fit-foot-fighter", outfit.skin)}</span>`;
   // How many changes above the fighter's name, as the Shop's bar puts the
   // rarity above the item's: "Voltkit · no changes" on one line was cut to
   // "VOLTKI…" on a 667 px phone, where the note under it is hidden.
   const count = changes.length
-    ? `${changes.length} change${changes.length === 1 ? "" : "s"}`
-    : "No changes";
+    ? t(
+        changes.length === 1
+          ? "fighters.foot.changes.one"
+          : "fighters.foot.changes.other",
+        { n: changes.length },
+      )
+    : t("fighters.foot.noChanges");
   const top = `<small class="fit-foot-count"${changes.length ? ' data-changes="true"' : ""}>${count}</small>`;
   return actionBar(
     `${art}${footText(fighter, esc(note), top)}${status}`,
     actions(
-      button("Revert", {
+      button(t("fighters.revert"), {
         icon: "again",
         disabled: !Object.keys(view.tryOn).length,
         attrs: { "data-fit-revert": true },
       }),
-      button("Equip", {
+      button(t("fighters.equip"), {
         kind: "ok",
         icon: "check",
         disabled: !changes.length,
@@ -1857,12 +2039,11 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
   let body: string;
   if (!e)
     body = d.loading
-      ? `<p class="ui-note" role="status">Loading the Shop…</p>`
+      ? `<p class="ui-note" role="status">${t("fighters.loading")}</p>`
       : emptyState(
-          "The Shop isn't available",
-          d.problem ||
-            "Log in to earn coins from raids, missions and matches, then spend them here.",
-          button("Try again", {
+          t("fighters.unavailable"),
+          d.problem || t("fighters.unavailable.text"),
+          button(t("fighters.tryAgain"), {
             icon: "again",
             size: "s",
             attrs: { "data-fit-retry": true },
@@ -1905,5 +2086,5 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
 /** The whole screen: the stage beside the catalogue, in one panel. */
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
-  return `<section class="ui-panel is-split fit-room" role="dialog" aria-label="${view.mode === "shop" ? "Shop" : "Wardrobe"}" data-fit-mode="${view.mode}">${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
+  return `<section class="ui-panel is-split fit-room" role="dialog" aria-label="${view.mode === "shop" ? t("fighters.shop") : t("fighters.wardrobe")}" data-fit-mode="${view.mode}">${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

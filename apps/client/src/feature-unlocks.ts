@@ -15,15 +15,19 @@
 import { esc, type ConfirmOptions } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import "./feature-unlocks.css";
+import { t } from "./i18n";
 
 export type Feature = "raids" | "missions" | "plaza" | "shop" | "ranks";
 export interface FeatureUnlock {
   id: Feature;
   /** The player level that opens it. */
   level: number;
-  /** As the sheet and a locked button's message name it. */
+  /**
+   * As the sheet and a locked button's message name it, in English: the
+   * player's language is unlockName() (i18n/areas/lobby/).
+   */
   name: string;
-  /** One line: what it is, for the "Unlocked" sheet. */
+  /** One line: what it is, for the "Unlocked" sheet (unlockText()). */
   text: string;
   icon: IconName;
 }
@@ -73,6 +77,9 @@ const BY_ID = Object.fromEntries(
   FEATURE_UNLOCKS.map((u) => [u.id, u]),
 ) as Record<Feature, FeatureUnlock>;
 export const unlockOf = (feature: Feature) => BY_ID[feature];
+/** A feature's name and line in the player's language. */
+export const unlockName = (u: FeatureUnlock) => t(`lobby.unlock.${u.id}.name`);
+export const unlockText = (u: FeatureUnlock) => t(`lobby.unlock.${u.id}.text`);
 
 /**
  * Whether a feature is still locked at this level. While the account loads
@@ -93,8 +100,7 @@ export function lockedFeatures(level: number | undefined): Feature[] {
  * small phone, and the player card beside it shows their level.
  */
 export function lockedMessage(feature: Feature) {
-  const u = BY_ID[feature];
-  return `${u.name} ${u.name.endsWith("s") ? "open" : "opens"} at Lv ${u.level}`;
+  return t(`lobby.unlock.${feature}.locked`, { level: BY_ID[feature].level });
 }
 /** The features levels `from` (exclusive) to `to` (inclusive) open. */
 export function unlocksBetween(from: number, to: number) {
@@ -132,10 +138,10 @@ export function unlocksDue(seen: number | null, level: number) {
 
 /** A locked button's badge: a padlock and the level, over its corner. */
 export const lockBadge = (feature: Feature) =>
-  `<i class="feature-lock" aria-hidden="true">${menuIcon("lock")}<b>Lv ${BY_ID[feature].level}</b></i>`;
+  `<i class="feature-lock" aria-hidden="true">${menuIcon("lock")}<b>${t("lobby.unlock.badge", { level: BY_ID[feature].level })}</b></i>`;
 /** A locked button's name for a screen reader. */
 export const lockedLabel = (label: string, feature: Feature) =>
-  `${label}: opens at level ${BY_ID[feature].level}`;
+  t("lobby.unlock.label", { label, level: BY_ID[feature].level });
 
 /**
  * The "Unlocked" dialog (ui/components.ts confirmModal, shown by askConfirm):
@@ -149,22 +155,29 @@ export function unlockDialog(
   const first = unlocks[0];
   const next = FEATURE_UNLOCKS.find((u) => u.level > level);
   const one = unlocks.length === 1;
-  const coming = `<span class="unlock-next">${next ? `${esc(next.name)} · Lv ${next.level}` : "Everything is open"}</span>`;
+  const coming = `<span class="unlock-next">${esc(next ? t("lobby.unlock.nextLine", { name: unlockName(next), level: next.level }) : t("lobby.unlock.allOpen"))}</span>`;
+  const nextWord = t("lobby.unlock.next");
   return {
-    kicker: `Level ${level}`,
-    title: one ? `Unlocked: ${first.name}` : "Unlocked",
-    sub: one ? `<span class="unlock-sub">${esc(first.text)}</span>` : undefined,
+    kicker: t("lobby.unlock.kicker", { level }),
+    title: one
+      ? t("lobby.unlock.titleOne", { name: unlockName(first) })
+      : t("lobby.unlock.title"),
+    sub: one
+      ? `<span class="unlock-sub">${esc(unlockText(first))}</span>`
+      : undefined,
     art: `<span class="unlock-art">${menuIcon(first.icon)}</span>`,
     // One feature: its line is the title, and the ledger says what's next.
     lines: one
-      ? [["Next", coming]]
+      ? [[nextWord, coming]]
       : unlocks.map((u): [string, string] => [
-          u.name,
-          `<span class="unlock-next">Lv ${u.level}</span>`,
+          unlockName(u),
+          `<span class="unlock-next">${t("lobby.unlock.badge", { level: u.level })}</span>`,
         ]),
-    total: one ? undefined : ["Next", coming],
-    cancel: "Later",
-    confirm: one ? "Open" : `Open ${first.name}`,
+    total: one ? undefined : [nextWord, coming],
+    cancel: t("lobby.unlock.later"),
+    confirm: one
+      ? t("lobby.unlock.open")
+      : t("lobby.unlock.openName", { name: unlockName(first) }),
     confirmIcon: "enter",
   };
 }

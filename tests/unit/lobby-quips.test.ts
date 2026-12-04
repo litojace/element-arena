@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
+import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   CHAMPION_QUIPS,
   COMMON_QUIPS,
@@ -7,6 +8,7 @@ import {
   QUIP_MAX_LENGTH,
   QUIP_MOVE_MS,
   pickQuip,
+  quipWidth,
 } from "../../apps/client/src/lobby-quips";
 
 const all = [
@@ -30,6 +32,33 @@ describe("Lobby fighter lines", () => {
   it("no line is said twice in the pools", () => {
     const texts = all.map((q) => q.text);
     expect(new Set(texts).size).toBe(texts.length);
+    const keys = all.map((q) => q.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+  it("every line is in i18n/areas/quips/, and every line there is said", () => {
+    const quipKeys = Object.keys(MESSAGES.en).filter((k) =>
+      k.startsWith("quips."),
+    );
+    expect(all.map((q) => q.key).sort()).toEqual(quipKeys.sort());
+  });
+  it("fits the bubble in every language: 44 wide, a CJK character two", () => {
+    // Chinese, Japanese and Korean characters (and their full-width
+    // punctuation) are about twice as wide as a Latin letter.
+    for (const { id } of LOCALES) {
+      const wide = id === "zh-Hans" || id === "ja" || id === "ko";
+      const lines = MESSAGES[id];
+      for (const quip of all) {
+        const line = lines[quip.key];
+        expect(
+          quipWidth(line, wide),
+          `${id} ${quip.key}: ${line}`,
+        ).toBeLessThanOrEqual(QUIP_MAX_LENGTH);
+      }
+      // No two lines alike in one language: "never the same line twice in
+      // a row" compares the words said.
+      const texts = all.map((q) => lines[q.key]);
+      expect(new Set(texts).size, id).toBe(texts.length);
+    }
   });
   it("never says the same line twice in a row", () => {
     for (const id of FIGHTER_IDS) {
@@ -50,5 +79,32 @@ describe("Lobby fighter lines", () => {
     expect(COMMON_QUIPS).toContain(
       pickQuip("voltkit", undefined, false, () => 0.9),
     );
+  });
+
+  describe("in the player's language", () => {
+    afterEach(() => {
+      vi.unstubAllGlobals();
+      vi.resetModules();
+    });
+    it("says each line in it, and never the same one twice in a row", async () => {
+      vi.resetModules();
+      vi.stubGlobal("localStorage", {
+        getItem: (k: string) => (k === "ea-locale" ? "ja" : null),
+        setItem: () => {},
+      });
+      await (await import("../../apps/client/src/i18n")).languageReady();
+      const quips = await import("../../apps/client/src/lobby-quips");
+      const ja = MESSAGES.ja;
+      expect(quips.CHAMPION_QUIPS.voltkit[0].text).toBe(
+        ja["quips.voltkit.zap"],
+      );
+      let last: string | undefined;
+      for (let i = 0; i < 200; i++) {
+        const quip = quips.pickQuip("mystowl", last, i % 7 === 0);
+        expect(quip.text).toBe(ja[quip.key]);
+        expect(quip.text).not.toBe(last);
+        last = quip.text;
+      }
+    });
   });
 });

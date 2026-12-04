@@ -7,6 +7,7 @@ import {
   type MissionsView,
 } from "./missions-view";
 import "./missions.css";
+import { t } from "../i18n";
 
 /**
  * The Missions sheet's behaviour (UI remodel step 4). Markup comes from
@@ -59,10 +60,10 @@ export function openMissions(hooks: MissionsHooks): MissionsScreen {
     render();
     try {
       await hooks.change(slot);
-      view.status = "New mission ready.";
+      view.status = t("progress.missions.ready");
     } catch (error) {
       view.status =
-        error instanceof Error ? error.message : "That didn't work. Try again.";
+        error instanceof Error ? error.message : t("progress.missions.failed");
     }
     view.busy = null;
     if (view.help === slot) view.help = null;

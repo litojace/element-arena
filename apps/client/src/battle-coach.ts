@@ -7,8 +7,10 @@
  *
  * The line is DOM, changed only when the step changes: nothing here reads
  * layout, and note() is a comparison per input (docs/network-performance.md).
+ * Its words (i18n) are looked up then too, never per frame or per input.
  */
 import type { Input } from "@arena/shared";
+import { t } from "./i18n";
 import "./battle-coach.css";
 
 export type CoachStep = "move" | "attack" | "skill" | "dash" | "goal";
@@ -34,8 +36,8 @@ export interface CoachKeys {
 /** The goal, for the round wins this match needs. */
 export const coachGoal = (rounds = 3) =>
   rounds === 1
-    ? "Win this round to take the match!"
-    : `Win ${rounds} rounds to take the match!`;
+    ? t("results.coach.goal.one")
+    : t("results.coach.goal.other", { n: rounds });
 
 /** What the player did that moves a step on (null: still on it). */
 export function coachAdvance(step: CoachStep, input: Input): CoachStep | null {
@@ -51,22 +53,34 @@ export function coachLine(step: CoachStep, k: CoachKeys) {
   switch (step) {
     case "move":
       return k.touch
-        ? { key: "STICK", text: "Drag the left side of the screen to move" }
-        : { key: k.move, text: "Move around" };
+        ? {
+            key: t("results.coach.key.stick"),
+            text: t("results.coach.move.touch"),
+          }
+        : { key: k.move, text: t("results.coach.move") };
     case "attack":
       return k.touch
-        ? { key: "ATTACK", text: "Tap the big button to attack" }
-        : { key: k.basic, text: "Basic attack (hold to keep hitting)" };
+        ? {
+            key: t("results.coach.key.attack"),
+            text: t("results.coach.attack.touch"),
+          }
+        : { key: k.basic, text: t("results.coach.attack") };
     case "skill":
       return k.touch
-        ? { key: "SKILL", text: "Tap a skill button" }
-        : { key: k.skills, text: "Use a skill" };
+        ? {
+            key: t("results.coach.key.skill"),
+            text: t("results.coach.skill.touch"),
+          }
+        : { key: k.skills, text: t("results.coach.skill") };
     case "dash":
       return k.touch
-        ? { key: "DASH", text: "Tap Dash to dodge an attack" }
-        : { key: k.dash, text: "Dash to dodge an attack" };
+        ? {
+            key: t("results.coach.key.dash"),
+            text: t("results.coach.dash.touch"),
+          }
+        : { key: k.dash, text: t("results.coach.dash") };
     case "goal":
-      return { key: "GOAL", text: coachGoal(k.rounds) };
+      return { key: t("results.coach.key.goal"), text: coachGoal(k.rounds) };
   }
 }
 

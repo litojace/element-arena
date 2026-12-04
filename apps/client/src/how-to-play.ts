@@ -21,6 +21,7 @@ import { ORB_SHOWER, PLAZA_GIFT } from "../../../packages/shared/src/plaza";
 import { esc } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import { helpArt, type HelpArt } from "./illustrated-help";
+import { t } from "./i18n";
 import "./how-to-play.css";
 
 /** What a card's Go button opens (main.ts runs these). */
@@ -62,191 +63,216 @@ const BEST_OF = RULES.roundsToWin * 2 - 1;
 export const HELP_TOPICS: HelpTopic[] = [
   {
     id: "basics",
-    label: "Basics",
-    lead: "Real-time battles between elemental fighters. Here is the whole idea.",
+    label: t("welcome.help.basics"),
+    lead: t("welcome.help.basics.lead"),
     cards: [
       {
-        title: "Win the match",
+        title: t("welcome.help.win.title"),
         icon: "battle",
-        text: `A match is best of ${BEST_OF}: the first side to win ${RULES.roundsToWin} rounds takes it. A round lasts up to ${ROUND_MINUTES} minutes.`,
+        text: t("welcome.help.win.text", {
+          bestOf: BEST_OF,
+          rounds: RULES.roundsToWin,
+          minutes: ROUND_MINUTES,
+        }),
       },
       {
-        title: "Press PLAY",
+        title: t("welcome.help.play.title"),
         icon: "enter",
-        text: "PLAY starts the mode in the bar above it. Quick Match finds another player, or offers a practice bot if nobody is around.",
-        go: { to: "play", label: "Choose a mode" },
+        text: t("welcome.help.play.text"),
+        go: { to: "play", label: t("welcome.help.go.mode") },
       },
       {
-        title: "Pick a fighter",
+        title: t("welcome.help.fighter.title"),
         icon: "user",
-        text: `${FIGHTERS} fighters, each with a basic attack, three skills and an ultimate. Switch with the arrows in the Lobby; Fighters shows every kit and its combo.`,
-        go: { to: "fighters", label: "See fighters" },
+        text: t("welcome.help.fighter.text", { count: FIGHTERS }),
+        go: { to: "fighters", label: t("welcome.help.go.fighters") },
       },
       {
-        title: "Practise first",
+        title: t("welcome.help.practise.title"),
         icon: "target",
-        text: "Solo test puts you on a court with a training target to try every skill. Vs AI Easy is a gentle first real match.",
-        go: { to: "practice", label: "Solo test" },
+        text: t("welcome.help.practise.text"),
+        go: { to: "practice", label: t("welcome.help.go.practice") },
       },
     ],
   },
   {
     id: "battle",
-    label: "Battle",
-    lead: "What wins fights. Every fighter plays by these rules.",
+    label: t("welcome.help.battle"),
+    lead: t("welcome.help.battle.lead"),
     cards: [
       {
-        title: "Keep attacking",
+        title: t("welcome.help.attack.title"),
         art: "attack",
-        text: `Basic attacks have no cooldown. Each one that lands takes ${RULES.basicHitCooldownCut} s off your three skills' cooldowns.`,
+        text: t("welcome.help.attack.text", {
+          seconds: RULES.basicHitCooldownCut,
+        }),
       },
       {
-        title: "Charge your ultimate",
+        title: t("welcome.help.ultimate.title"),
         art: "ultimate",
-        text: "The gold meter fills as you deal and take damage. When it is full, your fourth skill is ready. Losing a round gives you a head start on the next.",
+        text: t("welcome.help.ultimate.text"),
       },
       {
-        title: "Power up with EX",
+        title: t("welcome.help.ex.title"),
         art: "ex",
-        text: `Press the ultimate before it is full to arm EX (${EX.cost}% of the meter): your next skill hits ${Math.round((EX.damage - 1) * 100)}% harder and ${Math.round((EX.radius - 1) * 100)}% wider.`,
+        text: t("welcome.help.ex.text", {
+          cost: EX.cost,
+          damage: Math.round((EX.damage - 1) * 100),
+          radius: Math.round((EX.radius - 1) * 100),
+        }),
       },
       {
-        title: "Dash and jump",
+        title: t("welcome.help.jump.title"),
         art: "jump",
-        text: `Dash (every ${RULES.dashCooldown} s) dodges shots. Jump over glowing ground zones.`,
+        text: t("welcome.help.jump.text", { seconds: RULES.dashCooldown }),
       },
       {
-        title: "Take cover",
+        title: t("welcome.help.cover.title"),
         art: "cover",
-        text: "Stone blocks stop shots, yours and theirs. Fight around them.",
+        text: t("welcome.help.cover.text"),
       },
       {
-        title: "Grab the orbs",
+        title: t("welcome.help.orbs.title"),
         art: "orbs",
-        text: `Orbs appear at the top and bottom of the court. Green heals ${Math.round(RULES.orbHeal * 100)}% health; gold gives ${RULES.orbEnergy} ultimate charge.`,
+        text: t("welcome.help.orbs.text", {
+          heal: Math.round(RULES.orbHeal * 100),
+          energy: RULES.orbEnergy,
+        }),
       },
       {
-        title: "Stay inside the ring",
+        title: t("welcome.help.ring.title"),
         art: "ring",
-        text: `In a round's last ${RING.startsBefore} seconds the safe circle shrinks to the middle. Outside it you lose health.`,
+        text: t("welcome.help.ring.text", { seconds: RING.startsBefore }),
       },
       {
-        title: "When time runs out",
+        title: t("welcome.help.time.title"),
         icon: "info",
-        text: "The side with more health left wins the round. A tie goes to overtime: everyone loses health until someone falls.",
+        text: t("welcome.help.time.text"),
       },
     ],
   },
   {
     id: "controls",
-    label: "Controls",
+    label: t("welcome.help.controls"),
     lead: "", // Filled per device (controlsTopic).
     cards: [],
   },
   {
     id: "modes",
-    label: "Modes",
-    lead: "Everything PLAY can start. Pick it in the bar above PLAY.",
+    label: t("welcome.help.modes"),
+    lead: t("welcome.help.modes.lead"),
     cards: [
       {
-        title: "Quick Match",
+        title: t("welcome.help.quick.title"),
         icon: "battle",
-        text: "A 1v1 against another player. If nobody is searching, you are offered a bot to spar with while you wait.",
-        go: { to: "play", label: "Choose a mode" },
+        text: t("welcome.help.quick.text"),
+        go: { to: "play", label: t("welcome.help.go.mode") },
       },
       {
-        title: "Vs AI",
+        title: t("welcome.help.bots.title"),
         icon: "bot",
-        text: "Easy, Normal or Hard bots, best of five. Your first two are shorter: one round, then first to two. Bot matches never change your rank.",
-        go: { to: "play", label: "Choose a mode" },
+        text: t("welcome.help.bots.text"),
+        go: { to: "play", label: t("welcome.help.go.mode") },
       },
       {
-        title: "Private rooms",
+        title: t("welcome.help.rooms.title"),
         icon: "friends",
-        text: "1v1, 2v2 Teams or Free-for-all (3–4 players). Share the room code; friends can join or watch.",
-        go: { to: "play", label: "Choose a mode" },
+        text: t("welcome.help.rooms.text"),
+        go: { to: "play", label: t("welcome.help.go.mode") },
       },
       {
-        title: "Boss Raids",
+        title: t("welcome.help.raids.title"),
         icon: "bestiary",
-        text: `Team up (1–4 players) against a giant boss. Before the fight each raider picks ${RAID_RITE_PICKS} of ${RAID_RITE_OFFER} rites. Stand by a downed ally to revive them. Easier bosses give a solo raider one self-revive.`,
-        go: { to: "raids", label: "Open Raids" },
+        text: t("welcome.help.raids.text", {
+          picks: RAID_RITE_PICKS,
+          offer: RAID_RITE_OFFER,
+        }),
+        go: { to: "raids", label: t("welcome.help.go.raids") },
       },
       {
-        title: "The Spire",
+        title: t("welcome.help.spire.title"),
         icon: "star",
-        text: "A climb, floor by floor, against waves of Echoes and a boss at the top of each zone. Pick a blessing after every floor; cleared floors are saved at once.",
-        go: { to: "spire", label: "Open the Spire" },
+        text: t("welcome.help.spire.text"),
+        go: { to: "spire", label: t("welcome.help.go.spire") },
       },
     ],
   },
   {
     id: "progress",
-    label: "Progress",
-    lead: "What you earn by playing. Levels never change combat stats.",
+    label: t("welcome.help.progress"),
+    lead: t("welcome.help.progress.lead"),
     cards: [
       {
-        title: "Level and XP",
+        title: t("welcome.help.level.title"),
         icon: "sparkle",
-        text: "Matches, raids and missions give XP. Levels unlock rewards to wear; a fight stays fair for everyone.",
+        text: t("welcome.help.level.text"),
       },
       {
-        title: "Daily missions",
+        title: t("welcome.help.missions.title"),
         icon: "missions",
-        text: "New missions every day, paid in coins and XP. Tap a mission to see exactly what counts.",
-        go: { to: "missions", label: "Open Missions" },
+        text: t("welcome.help.missions.text"),
+        go: { to: "missions", label: t("welcome.help.go.missions") },
       },
       {
-        title: "Journey",
+        title: t("welcome.help.journey.title"),
         icon: "leaderboard",
-        text: "The season's track: play to climb its tiers and unlock its frames and rewards.",
-        go: { to: "journey", label: "Open Journey" },
+        text: t("welcome.help.journey.text"),
+        go: { to: "journey", label: t("welcome.help.go.journey") },
       },
       {
-        title: "Ranks",
+        title: t("welcome.help.ranks.title"),
         art: "ranks",
-        text: "Matches against other players change your rating. Climb the rank road from Sprout to Legend: each tier's title is yours to keep.",
-        go: { to: "ranks", label: "Open Ranks" },
+        text: t("welcome.help.ranks.text"),
+        go: { to: "ranks", label: t("welcome.help.go.ranks") },
       },
       {
-        title: "Shop and Wardrobe",
+        title: t("welcome.help.shop.title"),
         icon: "shop",
-        text: "Spend coins on skins and looks. Put on what you own, including raid rewards, in the Wardrobe.",
-        go: { to: "shop", label: "Open Shop" },
+        text: t("welcome.help.shop.text"),
+        go: { to: "shop", label: t("welcome.help.go.shop") },
       },
     ],
   },
   {
     id: "social",
-    label: "Plaza & friends",
-    lead: "Play together, or just hang out.",
+    label: t("welcome.help.social"),
+    lead: t("welcome.help.social.lead"),
     cards: [
       {
-        title: "The Plaza",
+        title: t("welcome.help.plaza.title"),
         icon: "home",
-        text: "Walk around with other players, emote and chat. Plaza Today has small daily quests (a goal, a lap, catching falling orbs) that pay coins.",
-        go: { to: "plaza", label: "Go to the Plaza" },
+        text: t("welcome.help.plaza.text"),
+        go: { to: "plaza", label: t("welcome.help.go.plaza") },
       },
       {
-        title: "Gift boxes",
+        title: t("welcome.help.gifts.title"),
         icon: "sparkle",
-        text: `In the Plaza, tap the gift button (T) to toss a box: its orbs are for the players near you. Every ${PLAZA_GIFT.thanksEvery} they catch pay you ${PLAZA_GIFT.thanksCoins} coins (up to ${PLAZA_GIFT.thanksCoinsDaily} a day). You get ${PLAZA_GIFT.freeDaily} a day; quests and rare fish earn more.`,
+        text: t("welcome.help.gifts.text", {
+          every: PLAZA_GIFT.thanksEvery,
+          coins: PLAZA_GIFT.thanksCoins,
+          daily: PLAZA_GIFT.thanksCoinsDaily,
+          free: PLAZA_GIFT.freeDaily,
+        }),
       },
       {
-        title: "Catch the orbs",
+        title: t("welcome.help.catch.title"),
         icon: "coin",
-        text: `Walk over other players' gift orbs. A gold coin orb pays ${PLAZA_GIFT.luckyCoins} coins (${PLAZA_GIFT.luckyDaily} a day). Catch all ${ORB_SHOWER.perShower} orbs of an Orb Shower for a free gift box. A rare rainbow box makes everyone near it sparkle.`,
+        text: t("welcome.help.catch.text", {
+          coins: PLAZA_GIFT.luckyCoins,
+          daily: PLAZA_GIFT.luckyDaily,
+          orbs: ORB_SHOWER.perShower,
+        }),
       },
       {
-        title: "Friends and parties",
+        title: t("welcome.help.friends.title"),
         icon: "friends",
-        text: "Add friends, see who is online, and invite them from the Lobby's empty slots. A party plays and raids together.",
-        go: { to: "friends", label: "Open Friends" },
+        text: t("welcome.help.friends.text"),
+        go: { to: "friends", label: t("welcome.help.go.friends") },
       },
       {
-        title: "Chat",
+        title: t("welcome.help.chat.title"),
         icon: "chat",
-        text: "The chat button next to your profile: talk to your party, your team, the room or the Plaza, and message friends.",
+        text: t("welcome.help.chat.text"),
       },
     ],
   },
@@ -276,51 +302,52 @@ type Row = [key: string, what: string];
 export function controlRows(device: HelpDevice, c: HelpControls): Row[] {
   if (device === "touch")
     return [
-      ["Left side", "Drag anywhere on the left half to move"],
-      [
-        "Attack",
-        "The big button. Hold it to keep attacking; aim follows the nearest enemy",
-      ],
-      [
-        "Skills",
-        "The three round buttons; the large fourth is your ultimate (or EX before it is full)",
-      ],
-      ["Dash · Jump", "Dodge shots · hop over ground attacks"],
-      ["Target", "The crosshair picks which enemy to aim at"],
-      ["Settings", "The gear: sound, graphics, controls and more"],
+      [t("welcome.help.touch.move"), t("welcome.help.touch.moveWhat")],
+      [t("welcome.help.touch.attack"), t("welcome.help.touch.attackWhat")],
+      [t("welcome.help.touch.skills"), t("welcome.help.touch.skillsWhat")],
+      [t("welcome.help.touch.dash"), t("welcome.help.touch.dashWhat")],
+      [t("welcome.help.touch.target"), t("welcome.help.touch.targetWhat")],
+      [t("welcome.help.touch.settings"), t("welcome.help.touch.settingsWhat")],
     ];
   const k = device === "pad" ? c.pad : c.keys;
-  const aim = device === "pad" ? "Right stick aims" : "The mouse aims";
   return [
-    [k.move, `Move · ${aim}`],
-    [k.basic, "Basic attack · hold to keep attacking"],
+    [
+      k.move,
+      t(
+        device === "pad"
+          ? "welcome.help.keys.movePad"
+          : "welcome.help.keys.move",
+      ),
+    ],
+    [k.basic, t("welcome.help.keys.basic")],
     [
       k.skills,
-      `Skills · the last is your ultimate (or EX before it is full)${c.preview ? " · hold to preview, release to cast" : ""}`,
+      t(
+        c.preview
+          ? "welcome.help.keys.skillsPreview"
+          : "welcome.help.keys.skills",
+      ),
     ],
-    [k.dash, "Dash"],
-    [k.jump, "Jump"],
-    [
-      device === "pad" ? "MENU" : "ESC",
-      "Settings · change keys under Controls",
-    ],
+    [k.dash, t("welcome.help.keys.dash")],
+    [k.jump, t("welcome.help.keys.jump")],
+    [device === "pad" ? "MENU" : "ESC", t("welcome.help.keys.settings")],
   ];
 }
 const DEVICES: [HelpDevice, string][] = [
-  ["touch", "Touch"],
-  ["keys", "Keyboard"],
-  ["pad", "Controller"],
+  ["touch", t("welcome.help.device.touch")],
+  ["keys", t("welcome.help.device.keys")],
+  ["pad", t("welcome.help.device.pad")],
 ];
 
 function controlsBody(c: HelpControls, device: HelpDevice) {
-  const seg = `<div class="htp-devices" role="group" aria-label="Device">${DEVICES.map(([d, label]) => `<button type="button" aria-pressed="${d === device}" data-htp-device="${d}">${label}</button>`).join("")}</div>`;
+  const seg = `<div class="htp-devices" role="group" aria-label="${t("welcome.help.device")}">${DEVICES.map(([d, label]) => `<button type="button" aria-pressed="${d === device}" data-htp-device="${d}">${label}</button>`).join("")}</div>`;
   const rows = controlRows(device, c)
     .map(
       ([key, what]) =>
         `<li><kbd>${esc(key)}</kbd><span>${esc(what)}</span></li>`,
     )
     .join("");
-  return `${seg}<ul class="htp-keys">${rows}</ul>${device === "touch" ? "" : `<div class="htp-actions">${goButton({ to: "controls", label: "Change keys" })}</div>`}`;
+  return `${seg}<ul class="htp-keys">${rows}</ul>${device === "touch" ? "" : `<div class="htp-actions">${goButton({ to: "controls", label: t("welcome.help.go.keys") })}</div>`}`;
 }
 
 /* -------------------------------------------------------------- markup */
@@ -346,15 +373,16 @@ export interface HelpState {
 
 /** The topic's body (the tabs stay; only this part changes on a tab). */
 export function helpTopicMarkup(s: HelpState, c: HelpControls) {
-  const topic = HELP_TOPICS.find((t) => t.id === s.topic) ?? HELP_TOPICS[0];
+  const topic =
+    HELP_TOPICS.find((topic) => topic.id === s.topic) ?? HELP_TOPICS[0];
   if (topic.id === "controls")
-    return `<p class="htp-lead">Your controls on this device. Switch to see the others.</p>${controlsBody(c, s.device)}`;
+    return `<p class="htp-lead">${t("welcome.help.controls.lead")}</p>${controlsBody(c, s.device)}`;
   return `<p class="htp-lead">${esc(topic.lead)}</p><div class="htp-cards">${topic.cards.map((card) => cardMarkup(card, s.canGo)).join("")}</div>`;
 }
 
 /** The whole screen, for the game's dialog (main.ts). */
 export function howToPlayMarkup(s: HelpState, c: HelpControls) {
-  const tabs = `<div class="htp-tabs" role="tablist" aria-label="Topics">${HELP_TOPICS.map((t) => `<button type="button" role="tab" id="htp-tab-${t.id}" aria-controls="htp-body" aria-selected="${t.id === s.topic}" tabindex="${t.id === s.topic ? 0 : -1}" data-htp-topic="${t.id}">${esc(t.label)}</button>`).join("")}</div>`;
-  const foot = `<div class="htp-foot dialog-actions">${s.canTour ? `<button type="button" class="htp-foot-btn" data-htp-tour>${menuIcon("again")}<span>Replay the Lobby tour</span></button>` : ""}${s.canGo ? `<button type="button" class="htp-foot-btn" data-htp-guide>${menuIcon("sparkle")}<span>Getting started</span></button>` : ""}</div>`;
-  return `<div class="help-screen htp" data-topic="${s.topic}"><h2>How to play</h2>${tabs}<div class="htp-body" id="htp-body" role="tabpanel" aria-labelledby="htp-tab-${s.topic}" tabindex="0">${helpTopicMarkup(s, c)}</div>${s.canTour || s.canGo ? foot : ""}</div>`;
+  const tabs = `<div class="htp-tabs" role="tablist" aria-label="${t("welcome.help.topics")}">${HELP_TOPICS.map((topic) => `<button type="button" role="tab" id="htp-tab-${topic.id}" aria-controls="htp-body" aria-selected="${topic.id === s.topic}" tabindex="${topic.id === s.topic ? 0 : -1}" data-htp-topic="${topic.id}">${esc(topic.label)}</button>`).join("")}</div>`;
+  const foot = `<div class="htp-foot dialog-actions">${s.canTour ? `<button type="button" class="htp-foot-btn" data-htp-tour>${menuIcon("again")}<span>${t("welcome.help.replayTour")}</span></button>` : ""}${s.canGo ? `<button type="button" class="htp-foot-btn" data-htp-guide>${menuIcon("sparkle")}<span>${t("welcome.help.guide")}</span></button>` : ""}</div>`;
+  return `<div class="help-screen htp" data-topic="${s.topic}"><h2>${t("welcome.help.title")}</h2>${tabs}<div class="htp-body" id="htp-body" role="tabpanel" aria-labelledby="htp-tab-${s.topic}" tabindex="0">${helpTopicMarkup(s, c)}</div>${s.canTour || s.canGo ? foot : ""}</div>`;
 }

@@ -15,6 +15,7 @@ import {
 } from "../../../packages/shared/src/raid";
 import { abilityIcon } from "./ability-icons";
 import { esc } from "./ui/components";
+import { t } from "./i18n";
 import type { ItemPreview, PreviewFact } from "./item-preview";
 import { previewShape, type PreviewShape } from "./skill-preview";
 
@@ -47,9 +48,11 @@ const abilityOf = (c: CharacterId, i: SkillSlot): Ability =>
 
 /** Its cooldown, in the words the list and the window share. */
 export function skillWhen(c: CharacterId, i: SkillSlot) {
-  if (i === "basic") return "Basic";
-  if (i === ULT_SLOT) return "Ultimate";
-  return `${CHARACTERS[c].skills[i].cooldown}s`;
+  if (i === "basic") return t("fighters.when.basic");
+  if (i === ULT_SLOT) return t("fighters.when.ultimate");
+  return t("fighters.when.seconds", {
+    seconds: CHARACTERS[c].skills[i].cooldown,
+  });
 }
 
 /** What a skill does against raid bosses (RAID_BOSS_PERKS), by name. */
@@ -161,36 +164,46 @@ export function skillPreview(
   const key = i === "basic" ? keys.basic : keys.skills[i];
   const slot =
     i === "basic"
-      ? "Basic attack"
+      ? t("fighters.basic")
       : i === ULT_SLOT
-        ? "Ultimate"
-        : `Skill ${i + 1}`;
+        ? t("fighters.when.ultimate")
+        : t("fighters.skill.slot", { n: i + 1 });
   const kind =
     i === "basic"
-      ? `No cooldown · ${Math.round((f.basic.interval ?? 0.3) * 1000)} ms`
+      ? t("fighters.skill.noCooldown", {
+          ms: Math.round((f.basic.interval ?? 0.3) * 1000),
+        })
       : i === ULT_SLOT
-        ? "Fills by fighting"
-        : `${s.cooldown}s cooldown`;
-  const facts: PreviewFact[] = [{ label: "What it does", text: s.description }];
+        ? t("fighters.skill.fills")
+        : t("fighters.skill.cooldown", { seconds: s.cooldown });
+  const facts: PreviewFact[] = [
+    { label: t("fighters.skill.does"), text: s.description },
+  ];
   if (i === "basic")
-    facts.push({ label: "Damage", text: `${f.basic.damage} a hit` });
+    facts.push({
+      label: t("fighters.skill.damage"),
+      text: t("fighters.skill.perHit", { damage: f.basic.damage }),
+    });
   const combo = COMBOS[c];
   if (combo.setup === s.id || combo.payoff === s.id)
     facts.push({
-      label: `Combo · ${combo.name}`,
+      label: t("fighters.skill.combo", { name: combo.name }),
       text: combo.text,
     });
   const tricks = skillTricks(c, s.name);
   if (tricks.length)
     facts.push({
-      label: tricks.length > 1 ? "Raid tricks" : `Raid · ${tricks[0]!.boss}`,
+      label:
+        tricks.length > 1
+          ? t("fighters.raidTricks")
+          : t("fighters.skill.raid", { boss: tricks[0]!.boss }),
       text: tricks[0]!.text,
       html:
         tricks.length > 1
           ? tricks
               .map(
-                (t) =>
-                  `<span class="ip-trick"><b>${esc(t.boss)}</b> ${esc(t.text)}</span>`,
+                (trick) =>
+                  `<span class="ip-trick"><b>${esc(trick.boss)}</b> ${esc(trick.text)}</span>`,
               )
               .join("")
           : undefined,
@@ -200,7 +213,7 @@ export function skillPreview(
   return {
     variant: "skill",
     art: {
-      html: `<span class="ip-skill-art${diagram ? "" : " is-icon-only"}">${diagram}<span class="ip-skill-icon">${abilityIcon(s.name)}</span>${diagram ? `<small class="ip-reach-note">Reach</small>` : ""}</span>`,
+      html: `<span class="ip-skill-art${diagram ? "" : " is-icon-only"}">${diagram}<span class="ip-skill-icon">${abilityIcon(s.name)}</span>${diagram ? `<small class="ip-reach-note">${esc(t("fighters.skill.reach"))}</small>` : ""}</span>`,
     },
     kicker: `${f.name} · ${slot} · ${key}`,
     name: s.name,

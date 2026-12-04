@@ -119,6 +119,16 @@
    on the left and 8 px on the right, then slants, so the padding makes up
    for it; owner, 3 Dec 2026). Both buttons share one width, at least
    124 px on a phone, where 104 left "BUY 6,200" pressed against the slant. */
+/* A label can outgrow --act-w in another language ("COMPRAR ◎ 1,200"):
+   the group shrinks to its buttons at the bar's right end, where 1fr
+   columns all take the widest label's width, and the bar's rule and fill
+   reach back to the modal's left edge (outset, clipped by the modal). */
+:root[data-ui="poster"] .ui-modal.is-priced > .ui-actions {
+  justify-self: end;
+  grid-auto-columns: minmax(var(--act-w), 1fr);
+  border-image: linear-gradient(var(--ui-line) 0 1px, var(--fill-bar) 1px) fill
+    0 / 0 / 0 0 0 100vmax;
+}
 :root[data-ui="poster"] .ui-modal.is-priced > .ui-actions > .ui-btn.is-primary {
   --buy-room: 18px;
   gap: 8px;

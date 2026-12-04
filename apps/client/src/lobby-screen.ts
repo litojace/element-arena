@@ -41,6 +41,8 @@ import {
   unlockOf,
   type Feature,
 } from "./feature-unlocks";
+import { t } from "./i18n";
+import { elementName } from "./ui/components";
 
 /**
  * The Lobby: the one-screen hub after login (hub redesign phase 2). Your
@@ -66,9 +68,14 @@ export type LobbyMode =
  * 1 to 3 pips, so the level reads without the colour too.
  */
 export const AI_LEVELS = [
-  { id: "easy", name: "Easy", hint: "Learning", pips: 1 },
-  { id: "normal", name: "Normal", hint: "A fair fight", pips: 2 },
-  { id: "hard", name: "Hard", hint: "No mercy", pips: 3 },
+  { id: "easy", name: t("hub.ai.easy"), hint: t("hub.ai.easy.hint"), pips: 1 },
+  {
+    id: "normal",
+    name: t("hub.ai.normal"),
+    hint: t("hub.ai.normal.hint"),
+    pips: 2,
+  },
+  { id: "hard", name: t("hub.ai.hard"), hint: t("hub.ai.hard.hint"), pips: 3 },
 ] as const;
 export type AiLevel = (typeof AI_LEVELS)[number]["id"];
 /** A level's name in its colour, with its pips (text: just the name). */
@@ -76,6 +83,18 @@ export const aiLevelMark = (id: AiLevel) => {
   const l = AI_LEVELS.find((x) => x.id === id)!;
   return `<span class="ai-level" data-ai-level="${l.id}">${l.name}<i class="ai-pips" aria-hidden="true">${[1, 2, 3].map((n) => `<i${n <= l.pips ? ' class="on"' : ""}></i>`).join("")}</i></span>`;
 };
+/** A bot mode's hint: its level's word, then how long the match is. */
+function botHint(level: AiLevel, introRounds?: number) {
+  const rounds = !introRounds
+    ? t("hub.mode.bestOf5")
+    : introRounds === 1
+      ? t("hub.mode.oneRound")
+      : t("hub.mode.bestOf", { n: introRounds * 2 - 1 });
+  return t("hub.mode.botHint", {
+    level: AI_LEVELS.find((l) => l.id === level)!.hint,
+    rounds,
+  });
+}
 export const LOBBY_MODES: readonly {
   id: LobbyMode;
   label: string;
@@ -86,59 +105,59 @@ export const LOBBY_MODES: readonly {
 }[] = [
   {
     id: "quick",
-    label: "Quick Match",
-    hint: "1v1 · a player, or a bot",
+    label: t("hub.mode.quick"),
+    hint: t("hub.mode.quick.hint"),
     icon: "battle",
   },
   {
     id: "duel",
-    label: "1v1 Duel",
-    hint: "Private room · best of five",
+    label: t("hub.mode.duel"),
+    hint: t("hub.mode.room.hint"),
     icon: "battle",
   },
   {
     id: "teams",
-    label: "2v2 Teams",
-    hint: "Private room · best of five",
+    label: t("hub.mode.teams"),
+    hint: t("hub.mode.room.hint"),
     icon: "friends",
   },
   {
     id: "ffa",
-    label: "Free-for-all",
-    hint: "Private room · 3–4 players",
+    label: t("hub.mode.ffa"),
+    hint: t("hub.mode.ffa.hint"),
     icon: "target",
   },
   {
     id: "raid",
-    label: "Boss Raid",
-    hint: "Choose a boss · 1–4 players",
+    label: t("hub.mode.raid"),
+    hint: t("hub.mode.raid.hint"),
     icon: "bestiary",
   },
   {
     id: "bot-easy",
-    label: "Vs AI · Easy",
-    hint: "Learning · best of five",
+    label: t("hub.mode.vsAi", { level: t("hub.ai.easy") }),
+    hint: botHint("easy"),
     icon: "bot",
     ai: "easy",
   },
   {
     id: "bot-normal",
-    label: "Vs AI · Normal",
-    hint: "A fair fight · best of five",
+    label: t("hub.mode.vsAi", { level: t("hub.ai.normal") }),
+    hint: botHint("normal"),
     icon: "bot",
     ai: "normal",
   },
   {
     id: "bot-hard",
-    label: "Vs AI · Hard",
-    hint: "No mercy · best of five",
+    label: t("hub.mode.vsAi", { level: t("hub.ai.hard") }),
+    hint: botHint("hard"),
     icon: "bot",
     ai: "hard",
   },
   {
     id: "practice",
-    label: "Solo test",
-    hint: "Practice skills on a target",
+    label: t("hub.mode.practice"),
+    hint: t("hub.mode.practice.hint"),
     icon: "target",
   },
 ];
@@ -238,12 +257,12 @@ const CARD_ENTRANCE = new Set([
   "poster-card-fill",
 ]);
 const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
-  ["fighters", "Fighters", "user"],
-  ["shop", "Shop", "shop"],
-  ["raids", "Raids", "bestiary"],
-  ["missions", "Missions", "missions"],
-  ["ranks", "Ranks", "leaderboard"],
-  ["friends", "Friends", "friends"],
+  ["fighters", t("hub.rail.fighters"), "user"],
+  ["shop", t("hub.rail.shop"), "shop"],
+  ["raids", t("hub.rail.raids"), "bestiary"],
+  ["missions", t("hub.rail.missions"), "missions"],
+  ["ranks", t("hub.rail.ranks"), "leaderboard"],
+  ["friends", t("hub.rail.friends"), "friends"],
 ];
 
 /** The rail buttons, cards and modes that open by level (feature-unlocks.ts). */
@@ -264,13 +283,10 @@ export function modeHint(
   partySize = 0,
 ) {
   // Alone, 2v2 and Free-for-all search for players and bots fill the rest.
-  if (partySize < 2 && m.id === "teams") return "Bots fill in · best of five";
-  if (partySize < 2 && m.id === "ffa") return "Bots fill in · 4 fighters";
+  if (partySize < 2 && m.id === "teams") return t("hub.mode.teams.solo");
+  if (partySize < 2 && m.id === "ffa") return t("hub.mode.ffa.solo");
   if (!m.ai || !introRounds) return m.hint;
-  return m.hint.replace(
-    "best of five",
-    introRounds === 1 ? "one round" : `best of ${introRounds * 2 - 1}`,
-  );
+  return botHint(m.ai, introRounds);
 }
 
 /** Another party member, as they stand on your Lobby stage. */
@@ -390,7 +406,7 @@ const POSTER_FIELD: Partial<Record<string, string>> = { voltkit: "#f3e53b" };
 
 /** A mode's name: a bot match's level in its colour, with its pips. */
 const modeLabel = (m: (typeof LOBBY_MODES)[number]) =>
-  m.ai ? `Vs AI · ${aiLevelMark(m.ai)}` : m.label;
+  m.ai ? t("hub.mode.vsAi", { level: aiLevelMark(m.ai) }) : m.label;
 
 function modeButton(mode: LobbyMode, introRounds?: number, partySize = 0) {
   const m = LOBBY_MODES.find((x) => x.id === mode)!;
@@ -407,36 +423,40 @@ const lookData = (look: RaidLoadout | undefined) =>
 export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
   // An open seat: anyone in the party may invite a friend into it.
   if (!member)
-    return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="Invite a friend to your party"><span aria-hidden="true">+</span><small>Invite</small></button><span class="lobby-podium is-open" aria-hidden="true"></span>`;
+    return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="${t("hub.seat.invite.aria")}"><span aria-hidden="true">+</span><small>${t("hub.seat.invite")}</small></button><span class="lobby-podium is-open" aria-hidden="true"></span>`;
   const skin = member.skin ?? null;
-  const label = `${member.you ? "You" : escape(member.name)}${member.leader ? ", party leader" : ""}${member.away ? ", reconnecting" : ""}`;
+  const who = member.you ? t("hub.seat.you") : escape(member.name);
+  const leader = member.leader ? t("hub.seat.leaderLabel", { name: who }) : who;
+  const label = member.away
+    ? t("hub.seat.awayLabel", { name: leader })
+    : leader;
   // Your own seat beside the leader: a tap opens Fighters to change it.
   // A member's seat on the leader's stage: a tap offers Lead (hand them
   // the lead, as "Promote" in most team games) and Kick; a tap on either
   // does it (lobby-screen.ts arms one seat at a time). Someone
   // reconnecting can't take the lead, so only Kick shows for them.
   const tap = member.you
-    ? `<button type="button" class="lobby-member-tap" data-lobby-action="fighters" aria-label="Change your fighter" title="Change your fighter"></button>`
+    ? `<button type="button" class="lobby-member-tap" data-lobby-action="fighters" aria-label="${t("hub.seat.change")}" title="${t("hub.seat.change")}"></button>`
     : member.kickable && member.id
-      ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${escape(member.name)}: party options"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="Make ${escape(member.name)} the party leader"><b aria-hidden="true">♛</b>Lead</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="Remove ${escape(member.name)} from the party">Kick</button></span>`
+      ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${t("hub.seat.options", { name: escape(member.name) })}"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="${t("hub.seat.promote.aria", { name: escape(member.name) })}"><b aria-hidden="true">♛</b>${t("hub.seat.promote")}</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="${t("hub.seat.kick.aria", { name: escape(member.name) })}">${t("hub.seat.kick")}</button></span>`
       : "";
-  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle">${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? "You" : escape(member.name)}${member.away ? '<small class="lobby-away">· reconnecting</small>' : ""}${readyMark(member.ready)}</figcaption></figure>`;
+  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle">${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
 }
 /** A ready check's answer beside a seat's name: ✓, ✗ or … (waiting). */
 function readyMark(ready: boolean | null | undefined) {
   if (ready === undefined) return "";
   const [mark, word, cls] =
     ready === true
-      ? ["✓", "ready", "is-ready"]
+      ? ["✓", t("hub.ready.yes"), "is-ready"]
       : ready === false
-        ? ["✗", "not ready", "is-not-ready"]
-        : ["…", "waiting for an answer", "is-waiting"];
+        ? ["✗", t("hub.ready.no"), "is-not-ready"]
+        : ["…", t("hub.ready.waiting"), "is-waiting"];
   return `<b class="lobby-ready ${cls}" role="img" aria-label="${word}">${mark}</b>`;
 }
 /** The Journey card: season tier, the next cosmetic, today's Daily Spark. */
 export function journeyCard(j: Journey | undefined) {
   if (!j)
-    return `<span class="lobby-card-kicker">Journey</span><b>Levels and seasons</b><small>Open to see your rewards</small>`;
+    return `<span class="lobby-card-kicker">${t("hub.journey")}</span><b>${t("hub.journey.empty")}</b><small>${t("hub.journey.emptyNote")}</small>`;
   const rules = seasonRules(j.season),
     sid = j.season.id,
     theme = SEASON_THEMES[seasonTheme(sid)],
@@ -445,7 +465,7 @@ export function journeyCard(j: Journey | undefined) {
     next = rules.itemTiers.find((t) => t > tier),
     item = next ? seasonReward(next, sid, rules).item : null,
     spark = sparkLeft(j);
-  return `<span class="lobby-card-kicker">Journey<span class="lobby-kicker-more"> · ${escape(theme.name)}</span></span><span class="lobby-card-row"><b>Tier ${tier} / ${rules.tiers}</b><small>Lv ${playerLevel(j.xp).level}</small></span><progress max="${rules.tierXp}" value="${into}" aria-label="Season tier progress"></progress><small>${item ? `Tier ${next}: ${escape(JOURNEY_ITEM_BY_ID[item]?.name ?? "reward")}` : "Every season cosmetic earned"}</small>${j.spark ? `<small class="lobby-spark${spark ? "" : " is-spent"}">Daily Spark · ${spark ? `${spark} XP left at ×2` : "used up today"}</small>` : ""}`;
+  return `<span class="lobby-card-kicker">${t("hub.journey")}<span class="lobby-kicker-more"> · ${escape(theme.name)}</span></span><span class="lobby-card-row"><b>${t("hub.journey.tier", { tier, tiers: rules.tiers })}</b><small>${t("hub.journey.level", { level: playerLevel(j.xp).level })}</small></span><progress max="${rules.tierXp}" value="${into}" aria-label="${t("hub.journey.progress")}"></progress><small>${item ? t("hub.journey.next", { tier: next!, item: escape(JOURNEY_ITEM_BY_ID[item]?.name ?? t("hub.journey.reward")) }) : t("hub.journey.allEarned")}</small>${j.spark ? `<small class="lobby-spark${spark ? "" : " is-spent"}">${spark ? t("hub.journey.spark", { xp: spark }) : t("hub.journey.sparkSpent")}</small>` : ""}`;
 }
 /** The Spire card's words (its tower art stays as it is). */
 export function spireCard(
@@ -470,16 +490,19 @@ export const missionsComplete = (e: Economy | undefined, level?: number) =>
   !featureLocked("missions", level) &&
   !!e?.missions.length &&
   e.missions.every((m) => m.done);
+/** The Missions card's kicker; "Daily" steps aside on a narrow card. */
+const missionsKicker = () =>
+  `<span class="lobby-card-kicker">${t("hub.missions.kicker", { more: `<span class="lobby-kicker-more">${t("hub.missions.daily")}</span>` })}</span>`;
 /** The Missions card: how many are done and when new ones arrive. */
 export function missionsCard(e: Economy | undefined, level?: number) {
   // Still locked at this level: when it opens, in the card's own place.
   if (featureLocked("missions", level))
-    return `<span class="lobby-card-kicker"><span class="lobby-kicker-more">Daily </span>missions</span><b>${menuIcon("lock")}Opens at Lv ${unlockOf("missions").level}</b><small>Play matches to level up</small>`;
+    return `${missionsKicker()}<b>${menuIcon("lock")}${t("hub.missions.opensAt", { level: unlockOf("missions").level })}</b><small>${t("hub.missions.lockedNote")}</small>`;
   if (!e || !e.missions.length)
-    return `<span class="lobby-card-kicker"><span class="lobby-kicker-more">Daily </span>missions</span><b>Six a day</b><small>Open to see today's missions</small>`;
+    return `${missionsKicker()}<b>${t("hub.missions.empty")}</b><small>${t("hub.missions.emptyNote")}</small>`;
   const done = e.missions.filter((m) => m.done).length,
     total = e.missions.length;
-  return `<span class="lobby-card-kicker"><span class="lobby-kicker-more">Daily </span>missions</span><span class="lobby-card-row"><b>${done === total ? `All ${total} done` : `${done} / ${total} done`}</b><small>New in ${picksCountdown()}</small></span><progress max="${Math.max(1, total)}" value="${done}" aria-label="Missions done today"></progress>`;
+  return `${missionsKicker()}<span class="lobby-card-row"><b>${done === total ? t("hub.missions.allDone", { total }) : t("hub.missions.done", { done, total })}</b><small>${t("hub.missions.newIn", { time: picksCountdown() })}</small></span><progress max="${Math.max(1, total)}" value="${done}" aria-label="${t("hub.missions.progress")}"></progress>`;
 }
 
 export function openLobby(options: LobbyOptions): LobbyHandle {
@@ -534,40 +557,40 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const seatRigs: (ShopPreviewHandle | undefined)[] = [];
   const seatKeys: (string | undefined)[] = [];
   layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="lobby-bigname" id="lobby-bigname"></div></div>
-<nav class="lobby-rail" aria-label="Main menu">${RAIL.map(
+<nav class="lobby-rail" aria-label="${t("hub.rail.aria")}">${RAIL.map(
     ([id, label, icon]) =>
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
   ).join("")}</nav>
-<section class="lobby-stage" aria-label="Your fighter">
-  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="Your party: who's in it, who can join, ready check"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", "Rejoin room")}</button><button type="button" data-lobby-action="leave-party">${iconLabel("leave", "Leave party")}</button></div>
+<section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
+  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
     <div class="lobby-slot-wrap" id="lobby-slot-0"></div>
-    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle"></div><span class="lobby-floor" aria-hidden="true"></span><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="Poke your fighter" title="Poke your fighter"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
+    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle"></div><span class="lobby-floor" aria-hidden="true"></span><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
     <div class="lobby-slot-wrap" id="lobby-slot-1"></div>
     <div class="lobby-slot-wrap lobby-slot-third" id="lobby-slot-2" hidden></div>
   </div>
   <div class="lobby-nameplate">
-    <button type="button" class="lobby-step" data-lobby-step="-1" aria-label="Previous fighter">‹</button>
+    <button type="button" class="lobby-step" data-lobby-step="-1" aria-label="${t("hub.stage.previous")}">‹</button>
     <div class="lobby-name"><h2 id="lobby-fighter-name"></h2><span class="lobby-name-tags"><span class="element-pill" id="lobby-fighter-element"></span><small class="lobby-host-name" id="lobby-host-name"></small><span class="lobby-rank-chip" id="lobby-rank-chip" role="img" hidden></span><span class="lobby-streak-chip" id="lobby-streak-chip" hidden></span></span></div>
-    <button type="button" class="lobby-step" data-lobby-step="1" aria-label="Next fighter">›</button>
+    <button type="button" class="lobby-step" data-lobby-step="1" aria-label="${t("hub.stage.next")}">›</button>
   </div>
 </section>
-<aside class="lobby-cards" aria-label="Today">
+<aside class="lobby-cards" aria-label="${t("hub.cards.aria")}">
   <button type="button" class="lobby-card" data-lobby-action="journey" id="lobby-journey-card"></button>
   <button type="button" class="lobby-card lobby-spire-card" data-lobby-action="spire" id="lobby-spire-card" hidden><span class="lobby-spire-art" aria-hidden="true">${spireLobbyIcon()}</span><span class="lobby-spire-text" id="lobby-spire-text"></span></button>
   <button type="button" class="lobby-card lobby-missions-card" data-lobby-action="missions" id="lobby-missions-card"></button>
-  <button type="button" class="lobby-card lobby-friends-card" data-lobby-action="friends" id="lobby-friends-card"><span class="lobby-card-kicker">Friends</span><b id="lobby-friends-online">Friends online</b><small>Invite, join or watch</small></button>
+  <button type="button" class="lobby-card lobby-friends-card" data-lobby-action="friends" id="lobby-friends-card"><span class="lobby-card-kicker">${t("hub.rail.friends")}</span><b id="lobby-friends-online">${t("hub.friends.online")}</b><small>${t("hub.friends.note")}</small></button>
 </aside>
 <div class="lobby-play">
-  <div class="lobby-mode-menu" id="lobby-mode-menu" role="menu" aria-label="Game mode" hidden>${LOBBY_MODES.map(
+  <div class="lobby-mode-menu" id="lobby-mode-menu" role="menu" aria-label="${t("hub.mode.menu")}" hidden>${LOBBY_MODES.map(
     (m) =>
       `<button type="button" role="menuitemradio" data-lobby-mode="${m.id}" aria-checked="${m.id === mode}">${menuIcon(m.icon)}<span><b>${modeLabel(m)}</b><small>${m.hint}</small></span></button>`,
   ).join(
     "",
-  )}<button type="button" role="menuitem" class="lobby-mode-more" data-lobby-action="more-play">${menuIcon("enter")}<span><b>Join or watch</b><small>Room code, name and more</small></span></button></div>
-  <p class="lobby-golden" id="lobby-golden" role="status" title="Golden Hour: Friday to Sunday, 6 to 9 PM Pacific. Matches against players pay twice the coins and Void Shards." hidden></p>
+  )}<button type="button" role="menuitem" class="lobby-mode-more" data-lobby-action="more-play">${menuIcon("enter")}<span><b>${t("hub.mode.more")}</b><small>${t("hub.mode.more.hint")}</small></span></button></div>
+  <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
   <button type="button" class="lobby-mode" id="lobby-mode" aria-haspopup="menu" aria-expanded="false" aria-controls="lobby-mode-menu">${modeButton(mode)}</button>
-  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span>PLAY</span></button>
+  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span>${t("hub.play")}</span></button>
 </div>`;
   document.body.append(layer);
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
@@ -613,8 +636,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     goldenEl.classList.toggle("is-on", g.on);
     if (!show) return;
     const text = g.on
-      ? `Golden Hour ${GOLDEN_HOUR.coins}× · ${goldenClock(left)}`
-      : `Golden Hour in ${goldenClock(left)}`;
+      ? t("hub.golden.on", {
+          times: GOLDEN_HOUR.coins,
+          time: goldenClock(left),
+        })
+      : t("hub.golden.soon", { time: goldenClock(left) });
     if (goldenEl.textContent !== text) goldenEl.textContent = text;
   };
   showGolden();
@@ -1198,7 +1224,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // The leader's name takes the element pill's place (same height, so
       // the stage doesn't move on a short phone).
       // You lead: the same crown under your own fighter, "♛ You".
-      const crown = host ? host.name : view.leading ? "You" : "";
+      const crown = host ? host.name : view.leading ? t("hub.seat.you") : "";
       $("lobby-host-name").textContent = crown ? `♛ ${crown}` : "";
       // Your rank: not under a leader's fighter, where it would read as theirs.
       const rank = host ? null : (view.rank ?? null);
@@ -1218,20 +1244,26 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const streakChip = $("lobby-streak-chip");
       streakChip.hidden = streak < 2;
       if (streak >= 2) {
-        const text = `Streak ${streak}`;
+        const text = t("hub.streak", { n: streak });
         if (streakChip.textContent !== text) streakChip.textContent = text;
         const b = bountyFor(streak);
         streakChip.classList.toggle("is-wanted", b.coins > 0);
         streakChip.title = b.coins
-          ? `${streak} wins in a row against players. Bounty on you: ${b.coins} coins and ${b.shards} Void Shards to whoever beats you.`
-          : `${streak} wins in a row against players. One more and there's a bounty on you.`;
+          ? t("hub.streak.bounty", {
+              n: streak,
+              coins: b.coins,
+              shards: b.shards,
+            })
+          : t("hub.streak.soon", { n: streak });
       }
       layer.querySelector(".lobby-name")!.classList.toggle("is-host", !!crown);
       $("lobby-fighter").classList.toggle("is-host", !!host);
       $("lobby-fighter").classList.toggle("is-away", !!host?.away);
       $("lobby-fighter-tap").setAttribute(
         "aria-label",
-        host ? `Poke ${host.name}'s fighter` : "Poke your fighter",
+        host
+          ? t("hub.stage.pokeHost", { name: host.name })
+          : t("hub.stage.poke"),
       );
       if (key !== artKey) {
         artKey = key;
@@ -1263,7 +1295,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         art.dataset.previewLook = look;
         $("lobby-fighter-name").textContent = fighter.name;
         $("lobby-fighter-element").innerHTML =
-          `${elementIcon(fighter.element)}${fighter.element}`;
+          `${elementIcon(fighter.element)}${elementName(fighter.element)}`;
         // Its element's own colour (ui/tokens.css --el-*), for the look
         // that marks the element (Poster: an element square for the icon).
         $("lobby-fighter-element").style.setProperty(
@@ -1295,13 +1327,15 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // Low graphics: PLAY keeps its glow but stops its light sweep.
       layer.dataset.graphics = lowGraphics() ? "low" : "auto";
       $("lobby-party-bar").hidden = view.partySize < 2;
-      $("lobby-party-size").textContent = `Party · ${view.partySize}/4`;
+      $("lobby-party-size").textContent = t("hub.party.size", {
+        n: view.partySize,
+      });
       setInner(
         $("lobby-party-faces"),
         (view.partyFaces ?? [])
           .map(
             (f) =>
-              `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${escape(f.name)}${f.leader ? " (leader)" : ""}">${avatarImage(f.avatar)}</span>`,
+              `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: escape(f.name) }) : escape(f.name)}">${avatarImage(f.avatar)}</span>`,
           )
           .join(""),
       );
@@ -1333,8 +1367,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       syncLocks(view);
       $("lobby-friends-online").textContent =
         view.friendsOnline === null
-          ? "Friends online"
-          : `${view.friendsOnline} friend${view.friendsOnline === 1 ? "" : "s"} online`;
+          ? t("hub.friends.online")
+          : view.friendsOnline === 1
+            ? t("hub.friends.online.one", { n: view.friendsOnline })
+            : t("hub.friends.online.other", { n: view.friendsOnline });
       const badge = layer.querySelector<HTMLElement>(
         '[data-badge-for="friends"]',
       )!;

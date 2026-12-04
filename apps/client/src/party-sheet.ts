@@ -1,6 +1,7 @@
 import type { PartyState } from "../../../packages/shared/src/accounts";
 import { avatarImage } from "./portraits";
 import { actions, avatar, button, esc, segmented, tag } from "./ui/components";
+import { t } from "./i18n";
 
 /**
  * The Party sheet (Lobby: a tap on the party bar). Who is in the party and
@@ -12,23 +13,7 @@ import { actions, avatar, button, esc, segmented, tag } from "./ui/components";
 export type PartyPrivacy = "open" | "ask" | "closed";
 type Party = NonNullable<PartyState>;
 
-export const PRIVACY: { id: PartyPrivacy; label: string; hint: string }[] = [
-  {
-    id: "open",
-    label: "Open",
-    hint: "Friends join straight from their Friends list.",
-  },
-  {
-    id: "ask",
-    label: "Ask first",
-    hint: "Friends ask to join; anyone in the party can accept.",
-  },
-  {
-    id: "closed",
-    label: "Invite only",
-    hint: "Only friends you invite can join.",
-  },
-];
+export const PRIVACY: readonly PartyPrivacy[] = ["open", "ask", "closed"];
 
 /** A member's answer to the ready check: true, false, or waiting (null). */
 export function readyOf(party: Party, id: string): boolean | null | undefined {
@@ -40,21 +25,21 @@ export function readyOf(party: Party, id: string): boolean | null | undefined {
 /** What a member's row says under their name. */
 function memberStatus(party: Party, id: string, away?: boolean) {
   const ready = readyOf(party, id);
-  const lead = id === party.leader ? "Leader" : "";
+  const lead = id === party.leader ? t("lobby.party.leader") : "";
   const state = away
-    ? "Reconnecting"
+    ? t("lobby.party.reconnecting")
     : ready === true
-      ? "Ready"
+      ? t("lobby.party.ready")
       : ready === false
-        ? "Not ready"
+        ? t("lobby.party.notReady")
         : ready === null
-          ? "Waiting…"
+          ? t("lobby.party.waiting")
           : "";
-  return [lead, state].filter(Boolean).join(" · ") || "Member";
+  return [lead, state].filter(Boolean).join(" · ") || t("lobby.party.member");
 }
 function readyTag(ready: boolean | null | undefined) {
-  if (ready === true) return tag("✓ Ready", "ok");
-  if (ready === false) return tag("✗ Not ready", "sale");
+  if (ready === true) return tag(t("lobby.party.tagReady"), "ok");
+  if (ready === false) return tag(t("lobby.party.tagNotReady"), "sale");
   if (ready === null) return tag("…");
   return "";
 }
@@ -66,37 +51,40 @@ export function partySheetMarkup(party: Party, me: string) {
   const rows = party.members
     .map((m) => {
       const ready = readyOf(party, m.id);
-      return `<li class="ui-row${m.away ? " is-away" : ""}" data-party-member="${esc(m.id)}">${avatar(avatarImage(m.avatar ?? null), { size: 34 })}<span class="ui-row-main"><b title="${esc(m.name)}">${m.id === party.leader ? '<i class="party-crown" aria-hidden="true">♛</i>' : ""}${esc(m.id === me ? `${m.name} (you)` : m.name)}</b><small>${esc(memberStatus(party, m.id, m.away))}</small></span><span class="ui-row-acts">${readyTag(ready)}</span></li>`;
+      return `<li class="ui-row${m.away ? " is-away" : ""}" data-party-member="${esc(m.id)}">${avatar(avatarImage(m.avatar ?? null), { size: 34 })}<span class="ui-row-main"><b title="${esc(m.name)}">${m.id === party.leader ? '<i class="party-crown" aria-hidden="true">♛</i>' : ""}${esc(m.id === me ? t("lobby.party.you", { name: m.name }) : m.name)}</b><small>${esc(memberStatus(party, m.id, m.away))}</small></span><span class="ui-row-acts">${readyTag(ready)}</span></li>`;
     })
     .join("");
-  const hint = PRIVACY.find((p) => p.id === privacy)!.hint;
+  const hint = t(`lobby.party.${privacy}.hint`);
   const choices = segmented(
     PRIVACY.map((p) => ({
-      id: p.id,
-      label: p.label,
-      selected: p.id === privacy,
+      id: p,
+      label: t(`lobby.party.${p}`),
+      selected: p === privacy,
       attrs: leading ? {} : { disabled: true },
     })),
-    "Who can join",
+    t("lobby.party.who"),
     "party-privacy",
   );
   // Leave party stays on the party bar beside this sheet (one control per job).
   const buttons = actions(
-    button("Invite", {
+    button(t("hub.seat.invite"), {
       icon: "add-friend",
       disabled: party.members.length >= 4,
       attrs: { "data-party-sheet": "invite" },
     }),
     ...(leading
       ? [
-          button(checking ? "Checking…" : "Ready check", {
-            kind: "primary",
-            icon: "check",
-            disabled: checking,
-            attrs: { "data-party-sheet": "ready-check" },
-          }),
+          button(
+            checking ? t("lobby.party.checking") : t("lobby.party.readyCheck"),
+            {
+              kind: "primary",
+              icon: "check",
+              disabled: checking,
+              attrs: { "data-party-sheet": "ready-check" },
+            },
+          ),
         ]
       : []),
   );
-  return `<div class="party-sheet" id="party-sheet" data-dialog-size="s"><h2>Your party · ${party.members.length}/4</h2><ul class="party-invite-list party-members">${rows}</ul><h3 class="party-sheet-label">Who can join</h3>${choices}<p class="muted party-privacy-hint">${esc(leading ? hint : `${hint} The leader chooses.`)}</p>${buttons}</div>`;
+  return `<div class="party-sheet" id="party-sheet" data-dialog-size="s"><h2>${t("lobby.party.title", { n: party.members.length })}</h2><ul class="party-invite-list party-members">${rows}</ul><h3 class="party-sheet-label">${t("lobby.party.who")}</h3>${choices}<p class="muted party-privacy-hint">${esc(leading ? hint : `${hint} ${t("lobby.party.leaderChooses")}`)}</p>${buttons}</div>`;
 }

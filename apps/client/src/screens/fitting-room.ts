@@ -57,6 +57,7 @@ import {
 } from "./pets-view";
 import { createPetFidget } from "./pet-stage-motion";
 import { reducedMotion } from "../reduced-motion";
+import { t as tr } from "../i18n";
 import "./fitting-room.css";
 
 /**
@@ -293,7 +294,7 @@ export function openFittingRoom(
     template = next;
     root().setAttribute(
       "aria-label",
-      view.mode === "shop" ? "Shop" : "Wardrobe",
+      view.mode === "shop" ? tr("fighters.shop") : tr("fighters.wardrobe"),
     );
     if (resetScroll) body()?.scrollTo({ top: 0 });
     // Lost, or on a control that just became disabled (the browser blurs
@@ -454,7 +455,7 @@ export function openFittingRoom(
       if (closed) return;
       render();
       say(
-        error instanceof Error ? error.message : "That didn't work. Try again.",
+        error instanceof Error ? error.message : tr("fighters.toast.failed"),
         true,
       );
     } finally {
@@ -562,7 +563,9 @@ export function openFittingRoom(
           .join("")}</span>`
       : itemPicture(id, skin?.champion ?? view.champion, `fit-confirm-${id}`);
     const answer = askConfirm({
-      kicker: p.shards ? "Unlock with Void Shards" : "Confirm purchase",
+      kicker: p.shards
+        ? tr("fighters.confirm.unlock")
+        : tr("fighters.confirm.purchase"),
       title: set?.name ?? item?.name ?? id,
       sub: set
         ? `<span class="ui-note">${setNote(id)}</span>`
@@ -571,28 +574,40 @@ export function openFittingRoom(
       // A Mythical spends its fighter's Void Shards, not coins.
       lines: p.shards
         ? [
-            ["Void Shards", shardPrice(p.shards.need)],
+            [tr("fighters.confirm.shards"), shardPrice(p.shards.need)],
             [
-              `${skin ? CHARACTERS[skin.champion].name : "Your"} shards`,
-              p.unlimited ? "Unlimited" : shardPrice(p.shards.have),
+              skin
+                ? tr("fighters.confirm.shardsOf", {
+                    name: CHARACTERS[skin.champion].name,
+                  })
+                : tr("fighters.confirm.yourShards"),
+              p.unlimited
+                ? tr("fighters.confirm.unlimited")
+                : shardPrice(p.shards.have),
             ],
           ]
         : [
-            ["Price", price(p.price, p.was)],
-            ["Your coins", p.unlimited ? "Unlimited" : price(p.balance)],
+            [tr("fighters.confirm.price"), price(p.price, p.was)],
+            [
+              tr("fighters.confirm.coins"),
+              p.unlimited ? tr("fighters.confirm.unlimited") : price(p.balance),
+            ],
           ],
       total: p.shards
         ? [
-            "After",
+            tr("fighters.confirm.after"),
             p.unlimited
-              ? "Unlimited"
+              ? tr("fighters.confirm.unlimited")
               : shardPrice(p.shards.have - p.shards.need),
           ]
-        : ["After", p.unlimited ? "Unlimited" : price(p.after)],
+        : [
+            tr("fighters.confirm.after"),
+            p.unlimited ? tr("fighters.confirm.unlimited") : price(p.after),
+          ],
       extra: set
-        ? `<p class="ui-note">20% off the ${isSkinBundle(id) ? "skins" : "pieces"} you don't own yet.</p>`
-        : `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> Wear it now</label>${p.unlimited ? '<p class="ui-note">Testing: purchases don\'t spend coins.</p>' : ""}`,
-      confirm: p.shards ? "Unlock" : "Buy",
+        ? `<p class="ui-note">${tr(isSkinBundle(id) ? "fighters.confirm.setSkins" : "fighters.confirm.setPieces")}</p>`
+        : `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> ${tr("fighters.confirm.wear")}</label>${p.unlimited ? `<p class="ui-note">${tr("fighters.confirm.testing")}</p>` : ""}`,
+      confirm: p.shards ? tr("fighters.unlock") : tr("fighters.buy"),
       confirmAfter: p.shards ? shardPrice(p.shards.need) : price(p.price),
     });
     // The confirmation is on the page now; note the "Wear it now" box.
@@ -604,18 +619,26 @@ export function openFittingRoom(
     if (!(await answer) || closed) return;
     await work(button, async () => {
       await hooks.buy(id);
-      const name = set?.name ?? item?.name ?? "It";
+      const name = set?.name ?? item?.name ?? tr("fighters.toast.it");
       if (!set && item && wear) {
         try {
           await equip(id);
         } catch (error) {
           throw new Error(
-            `${name} is yours, but it couldn't be put on: ${error instanceof Error ? error.message : "try Equip again."}`,
+            tr("fighters.toast.wornFail", {
+              name,
+              why:
+                error instanceof Error
+                  ? error.message
+                  : tr("fighters.toast.tryEquip"),
+            }),
           );
         }
-        return `${name} is yours, and you're wearing it.`;
+        return tr("fighters.toast.wearing", { name });
       }
-      return set ? `${name}: every piece is yours.` : `${name} is yours.`;
+      return set
+        ? tr("fighters.toast.setYours", { name })
+        : tr("fighters.toast.yours", { name });
     });
   };
   /**
@@ -633,8 +656,13 @@ export function openFittingRoom(
       fitItem(id)?.name ?? BUNDLE_BY_ID[id]?.name ?? id;
     const count = bill.lines.length;
     const answer = askConfirm({
-      kicker: "Confirm purchase",
-      title: `Your cart · ${count} item${count === 1 ? "" : "s"}`,
+      kicker: tr("fighters.confirm.purchase"),
+      title: tr(
+        count === 1
+          ? "fighters.cart.heading.one"
+          : "fighters.cart.heading.other",
+        { n: count },
+      ),
       sub: `<span class="ui-note">${bill.lines.map((l) => esc(name(l.id))).join(" · ")}</span>`,
       // Each in a square of its own (the cart's picture box): the
       // pictures differ in size and shape, and a grid of them as they are
@@ -643,14 +671,22 @@ export function openFittingRoom(
         .map((l) => cartArt(l.id, view, d))
         .join("")}</span>`,
       lines: [
-        ["Price", price(bill.total, bill.was)],
-        ["Your coins", bill.unlimited ? "Unlimited" : price(bill.balance)],
+        [tr("fighters.confirm.price"), price(bill.total, bill.was)],
+        [
+          tr("fighters.confirm.coins"),
+          bill.unlimited
+            ? tr("fighters.confirm.unlimited")
+            : price(bill.balance),
+        ],
       ],
-      total: ["After", bill.unlimited ? "Unlimited" : price(bill.after)],
-      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> Wear this look now</label>${bill.unlimited ? '<p class="ui-note">Testing: purchases don\'t spend coins.</p>' : ""}`,
+      total: [
+        tr("fighters.confirm.after"),
+        bill.unlimited ? tr("fighters.confirm.unlimited") : price(bill.after),
+      ],
+      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> ${tr("fighters.confirm.wearLook")}</label>${bill.unlimited ? `<p class="ui-note">${tr("fighters.confirm.testing")}</p>` : ""}`,
       // "Buy", as one item's: the title says it is the cart, and the
       // dialog's two buttons keep one width.
-      confirm: "Buy",
+      confirm: tr("fighters.buy"),
       confirmAfter: price(bill.total),
     });
     const box = document.querySelector<HTMLInputElement>(
@@ -664,7 +700,10 @@ export function openFittingRoom(
       const bought: string[] = [];
       const list = (names: string[]) =>
         names.length > 1
-          ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`
+          ? tr("fighters.toast.and", {
+              list: names.slice(0, -1).join(", "),
+              last: names[names.length - 1],
+            })
           : names[0];
       for (const id of ids) {
         // Yours meanwhile (another device): nothing to pay.
@@ -675,25 +714,43 @@ export function openFittingRoom(
           bought.push(name(id));
         } catch (error) {
           const why =
-            error instanceof Error ? error.message : "Try again in a moment.";
+            error instanceof Error
+              ? error.message
+              : tr("fighters.toast.moment");
           throw new Error(
             bought.length
-              ? `${list(bought)} ${bought.length === 1 ? "is" : "are"} yours, but ${name(id)} wasn't bought: ${why}`
+              ? tr(
+                  bought.length === 1
+                    ? "fighters.toast.partial.one"
+                    : "fighters.toast.partial.other",
+                  { list: list(bought), name: name(id), why },
+                )
               : why,
           );
         }
       }
       view.cart = false;
-      const what = bought.length === 1 ? `${bought[0]} is` : "Every item is";
-      if (!wear) return `${what} yours.`;
+      const one = bought.length === 1 ? bought[0] : null;
+      if (!wear)
+        return one
+          ? tr("fighters.toast.yours", { name: one })
+          : tr("fighters.toast.allYours");
       try {
         await save();
       } catch (error) {
+        const why =
+          error instanceof Error
+            ? error.message
+            : tr("fighters.toast.tryWardrobe");
         throw new Error(
-          `${what} yours, but the look couldn't be put on: ${error instanceof Error ? error.message : "try Equip in the Wardrobe."}`,
+          one
+            ? tr("fighters.toast.lookFail", { name: one, why })
+            : tr("fighters.toast.lookFailAll", { why }),
         );
       }
-      return `${what} yours, and you're wearing the look.`;
+      return one
+        ? tr("fighters.toast.wearingLook", { name: one })
+        : tr("fighters.toast.wearingLookAll");
     });
   };
   /** Take a cart line off the stage (and so out of the cart). */
@@ -763,7 +820,10 @@ export function openFittingRoom(
     // A previewed star level is never saved; show the frame as it is.
     view.frameStars = undefined;
     view.selected = view.slot === "frame" ? view.selected : null;
-    return `${CHARACTERS[view.champion].name}: ${saved} change${saved === 1 ? "" : "s"} saved.`;
+    return tr(
+      saved === 1 ? "fighters.toast.saved.one" : "fighters.toast.saved.other",
+      { fighter: CHARACTERS[view.champion].name, n: saved },
+    );
   };
 
   /* ------------------------------------------------------------- pets */
@@ -780,7 +840,7 @@ export function openFittingRoom(
       const species = d.petTry;
       void work(t, async () => {
         await hooks.pets("try", { species });
-        return `${PETS[species].name} is awake for a day, free. It follows you into battle.`;
+        return tr("fighters.pet.trial", { pet: PETS[species].name });
       });
       return true;
     } else if (d.petRent && d.petRent in PET_PLAN_BY_ID) {
@@ -793,13 +853,16 @@ export function openFittingRoom(
       const skin = PET_SKIN_BY_ID[d.petWear];
       void work(t, async () => {
         await hooks.pets("choose", { species: skin.species, skin: skin.id });
-        return `${PETS[skin.species].name} follows you, in ${skin.name}.`;
+        return tr("fighters.pet.follows", {
+          pet: PETS[skin.species].name,
+          skin: skin.name,
+        });
       });
       return true;
     } else if (d.petHide !== undefined) {
       void work(t, async () => {
         await hooks.pets("choose", { species: null, skin: null });
-        return "Your pet stays home. Choose Take along to bring it back.";
+        return tr("fighters.pet.home");
       });
       return true;
     } else return false;
@@ -813,31 +876,48 @@ export function openFittingRoom(
     const power = PET_POWERS[info.power];
     if (c.short) {
       hooks.notify(
-        `You need ${c.short.toLocaleString("en-US")} more coins.`,
+        tr("fighters.pet.needCoins", { n: c.short.toLocaleString("en-US") }),
         "warn",
       );
       return;
     }
     const yes = await askConfirm({
-      kicker: "Wake its power",
+      kicker: tr("fighters.pet.wake"),
       title: `${info.name} · ${power.name}`,
       sub: `<span class="ui-note">${power.text}</span>`,
       art: petPicture(petSkinOf(view, data()), "confirm"),
       lines: [
-        ["Plan", c.days === 1 ? "1 day" : `${c.days} days`],
-        ["Price", price(c.price)],
-        ["Your coins", c.unlimited ? "Unlimited" : price(c.balance)],
+        [
+          tr("fighters.pet.plan"),
+          c.days === 1
+            ? tr("fighters.pet.day")
+            : tr("fighters.pet.days", { n: c.days }),
+        ],
+        [tr("fighters.confirm.price"), price(c.price)],
+        [
+          tr("fighters.confirm.coins"),
+          c.unlimited ? tr("fighters.confirm.unlimited") : price(c.balance),
+        ],
       ],
-      total: ["After", c.unlimited ? "Unlimited" : price(c.after)],
-      extra: `<p class="ui-note">Time left adds on. Powers work against bots, bosses and the Spire; against people your pet is company only.</p>`,
-      confirm: "Buy",
+      total: [
+        tr("fighters.confirm.after"),
+        c.unlimited ? tr("fighters.confirm.unlimited") : price(c.after),
+      ],
+      extra: `<p class="ui-note">${tr("fighters.pet.note")}</p>`,
+      confirm: tr("fighters.buy"),
       confirmIcon: "coin",
       confirmAfter: price(c.price),
     });
     if (!yes || closed) return;
     await work(t, async () => {
       await hooks.pets("rent", { species, plan });
-      return `${info.name}: ${power.name} is awake for ${c.days === 1 ? "a day" : `${c.days} more days`}.`;
+      return c.days === 1
+        ? tr("fighters.pet.awakeDay", { pet: info.name, power: power.name })
+        : tr("fighters.pet.awakeDays", {
+            pet: info.name,
+            power: power.name,
+            n: c.days,
+          });
     });
   };
   const buyPetSkin = async (t: HTMLElement, id: string) => {
@@ -845,17 +925,23 @@ export function openFittingRoom(
     const c = petSkinCheck(id, data());
     if (c.short) return;
     const answer = askConfirm({
-      kicker: "Confirm purchase",
+      kicker: tr("fighters.confirm.purchase"),
       title: skin.name,
-      sub: `${rarityTag(skin.rarity)}<span class="ui-note">${PETS[skin.species].name} skin</span>`,
+      sub: `${rarityTag(skin.rarity)}<span class="ui-note">${tr("fighters.item.skinOf", { name: PETS[skin.species].name })}</span>`,
       art: petPicture(skin, "confirm"),
       lines: [
-        ["Price", price(c.price)],
-        ["Your coins", c.unlimited ? "Unlimited" : price(c.balance)],
+        [tr("fighters.confirm.price"), price(c.price)],
+        [
+          tr("fighters.confirm.coins"),
+          c.unlimited ? tr("fighters.confirm.unlimited") : price(c.balance),
+        ],
       ],
-      total: ["After", c.unlimited ? "Unlimited" : price(c.after)],
-      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> Take it along now</label>`,
-      confirm: "Buy",
+      total: [
+        tr("fighters.confirm.after"),
+        c.unlimited ? tr("fighters.confirm.unlimited") : price(c.after),
+      ],
+      extra: `<label class="fit-wear"><input type="checkbox" data-fit-wear checked> ${tr("fighters.pet.takeAlong")}</label>`,
+      confirm: tr("fighters.buy"),
       confirmAfter: price(c.price),
     });
     const box = document.querySelector<HTMLInputElement>(
@@ -872,14 +958,26 @@ export function openFittingRoom(
           await hooks.pets("choose", { species: skin.species, skin: id });
         } catch (error) {
           throw new Error(
-            `${skin.name} is yours, but it couldn't be put on: ${error instanceof Error ? error.message : "try again."}`,
+            tr("fighters.toast.wornFail", {
+              name: skin.name,
+              why:
+                error instanceof Error
+                  ? error.message
+                  : tr("fighters.toast.tryAgain"),
+            }),
           );
         }
-        return `${skin.name} is yours, and ${PETS[skin.species].name} wears it.`;
+        return tr("fighters.pet.wears", {
+          skin: skin.name,
+          pet: PETS[skin.species].name,
+        });
       }
       return adopted
-        ? `${skin.name} is yours.`
-        : `${skin.name} is yours. Wake ${PETS[skin.species].name} to take it along.`;
+        ? tr("fighters.toast.yours", { name: skin.name })
+        : tr("fighters.pet.wakeToTake", {
+            skin: skin.name,
+            pet: PETS[skin.species].name,
+          });
     });
   };
 
@@ -977,13 +1075,22 @@ export function openFittingRoom(
       const id = d.fitEquip;
       return void work(t, async () => {
         await equip(id);
-        return `${fitItem(id)?.name ?? "It"} equipped${CHAMPION_SKIN_BY_ID[id] ? ` on ${CHARACTERS[CHAMPION_SKIN_BY_ID[id].champion].name}` : " for every fighter"}.`;
+        const name = fitItem(id)?.name ?? tr("fighters.toast.it");
+        const skin = CHAMPION_SKIN_BY_ID[id];
+        return skin
+          ? tr("fighters.toast.equippedOn", {
+              name,
+              fighter: CHARACTERS[skin.champion].name,
+            })
+          : tr("fighters.toast.equippedAll", { name });
       });
     } else if (d.fitUnequip) {
       const id = d.fitUnequip;
       return void work(t, async () => {
         await unequip(id);
-        return `${fitItem(id)?.name ?? "It"} taken off.`;
+        return tr("fighters.toast.takenOff", {
+          name: fitItem(id)?.name ?? tr("fighters.toast.it"),
+        });
       });
     } else if (d.fitSave !== undefined) return void work(t, save);
     else if (d.fitMissions !== undefined) return hooks.missions();
@@ -995,28 +1102,26 @@ export function openFittingRoom(
       const g = shardsGuide(e),
         c = view.champion;
       void askConfirm({
-        kicker: "Void Shards",
-        title: "How to earn them",
+        kicker: tr("fighters.confirm.shards"),
+        title: tr("fighters.guide.title"),
         lines: g.lines,
         total: g.total,
         extra: `<p class="ui-note">${g.note}</p>`,
-        cancel: "Close",
-        confirm: `Play as ${CHARACTERS[c].name}`,
+        cancel: tr("fighters.close"),
+        confirm: tr("fighters.playAs", { name: CHARACTERS[c].name }),
         confirmIcon: "enter",
       }).then((yes) => {
         if (!yes || closed) return;
         hooks.playAs(c);
         hooks.notify(
-          `You play as ${CHARACTERS[c].name}. Raids, the Spire and matches with them collect their Void Shards.`,
+          tr("fighters.toast.playing", { name: CHARACTERS[c].name }),
         );
       });
       return;
     } else if (d.fitPlayAs) {
       const c = d.fitPlayAs as CharacterId;
       hooks.playAs(c);
-      hooks.notify(
-        `You play as ${CHARACTERS[c].name}. Raids, the Spire and matches with them collect their Void Shards.`,
-      );
+      hooks.notify(tr("fighters.toast.playing", { name: CHARACTERS[c].name }));
       return;
     } else if (d.fitRetry !== undefined) return hooks.retry();
     else return;

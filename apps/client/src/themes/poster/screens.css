@@ -86,21 +86,23 @@
    finger. It was ink, from when the masthead was the element colour; on
    #673's ink masthead that drew Credits' "Settings" ink on ink, unseen.
    Their titles are capitals as every other dialog's. */
-:root[data-ui="poster"] :is(#skills-back, #credits-back),
-:root[data-ui="poster"] :is(#skills-back, #credits-back) svg {
+:root[data-ui="poster"] :is(#skills-back, #credits-back, #language-back),
+:root[data-ui="poster"] :is(#skills-back, #credits-back, #language-back) svg {
   color: var(--head-dim, var(--ui-dim));
 }
 :root[data-ui="poster"]
-  :is(#skills-back, #credits-back):is(:hover, :focus-visible),
+  :is(#skills-back, #credits-back, #language-back):is(:hover, :focus-visible),
 :root[data-ui="poster"]
-  :is(#skills-back, #credits-back):is(:hover, :focus-visible)
+  :is(#skills-back, #credits-back, #language-back):is(:hover, :focus-visible)
   svg {
   color: var(--head-ink, var(--paper));
 }
-:root[data-ui="poster"] :is(#skills-back, #credits-back) {
+:root[data-ui="poster"] :is(#skills-back, #credits-back, #language-back) {
   font-weight: 700;
 }
-:root[data-ui="poster"] :is(.skills-screen, .credits-screen) > h2 {
+:root[data-ui="poster"]
+  :is(.skills-screen, .credits-screen, .language-screen)
+  > h2 {
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -1834,4 +1836,12 @@
   :root[data-ui="poster"] .roster-room .ui-panel-head .ui-title {
     letter-spacing: 0;
   }
+}
+
+/* A title in another language (i18n/index.ts) gets room above its
+   capitals: Vietnamese stacks its marks over them (CÀI ĐẶT, the breve and
+   the grave above the cap height), and a line of 1 under overflow: hidden
+   cut them off. English keeps its measured line. */
+:root[data-ui="poster"]:not(:lang(en)) .dialog-toolbar h2 {
+  line-height: 1.35;
 }

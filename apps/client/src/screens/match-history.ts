@@ -9,6 +9,7 @@ import type {
   MatchHistoryKind,
 } from "../../../../packages/shared/src/accounts";
 import { historyState, type HistoryState } from "./match-history-view";
+import { t } from "../i18n";
 
 export interface HistoryQuery {
   kind: MatchHistoryKind;
@@ -65,7 +66,7 @@ export function historyController(
       state.problem =
         error instanceof Error && error.message
           ? error.message
-          : "Couldn't load matches.";
+          : t("players.history.loadFailed");
     }
     state.loading = false;
     render();
