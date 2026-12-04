@@ -32,6 +32,7 @@ import {
 } from "../../../packages/shared/src/pets";
 import { DENS, DEN_IDS } from "../../../packages/shared/src/lobby-dens";
 import { WEEKEND_CUP } from "../../../packages/shared/src/weekend-cup";
+import { CUP_FRAME } from "../../../packages/shared/src/journey";
 import { GOLDEN_HOUR } from "../../../packages/shared/src/golden-hour";
 import {
   ORB_SHOWER,
@@ -387,9 +388,15 @@ const goldenWhen = `${goldenDays.slice(0, -1).join(", ")} and ${goldenDays.at(-1
 // The Weekend Cup (#859): its rules from WEEKEND_CUP. Never what it pays in
 // coins or shards (owner, 27 Nov); the title is a thing, not an amount.
 const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="tab-cup" hidden>
-  <div class="cup-board" aria-hidden="true">
-    <p class="cup-k">Weekend Cup</p>
-    <ol class="cup-rows">
+  <div class="cup-board">
+    <p class="cup-k" aria-hidden="true">Weekend Cup</p>
+    <figure class="cup-frame">
+      <span class="cup-face"><img src="img/creatures/halcyra.svg" alt="" width="200" height="202" loading="lazy" decoding="async" /></span>
+      <img class="cup-ring" src="img/cup/ring.svg" alt="" width="140" height="140" loading="lazy" decoding="async" />
+      <img class="cup-trophy" src="img/cup/trophy.svg" alt="" width="40" height="36" loading="lazy" decoding="async" />
+      <figcaption class="vh">${esc(CUP_FRAME.name)}: ${esc(CUP_FRAME.description)}</figcaption>
+    </figure>
+    <ol class="cup-rows" aria-hidden="true">
       <li><b>1</b><span>${esc(WEEKEND_CUP.title)}</span><i></i></li>
       <li><b>2</b><span></span><i></i></li>
       <li><b>3</b><span></span><i></i></li>
@@ -398,7 +405,7 @@ const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="
   <div class="way-tx">
     <p class="count">Golden Hour</p>
     <h3>Weekend Cup</h3>
-    <p>Every match against people in Golden Hour (${esc(goldenWhen)}) scores for the weekend's table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} matches to make the table; the top ${WEEKEND_CUP.shown} show in Ranks, and first place takes the title ${esc(WEEKEND_CUP.title)}.</p>
+    <p>Every match against people in Golden Hour (${esc(goldenWhen)}) scores for the weekend's table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} matches to make the table; the top ${WEEKEND_CUP.shown} show in Ranks, and first place takes the title ${esc(WEEKEND_CUP.title)} and the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top, which only the Cup gives.</p>
   </div>
 </div>`;
 
@@ -527,7 +534,7 @@ const newItems = [
   ["#heritage", "Heritage sets"],
   ["#cup", "Weekend Cup"],
   ["#play", "Ultimates"],
-  [null, "6-language menus"],
+  [null, "6 languages"],
 ] as const;
 const newList = newItems
   .map(([href, label]) =>

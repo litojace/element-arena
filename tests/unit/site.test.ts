@@ -23,6 +23,7 @@ import {
 import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
 import { DENS, DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
+import { CUP_FRAME } from "../../packages/shared/src/journey";
 
 /** A skin loop and its pictures (scripts/site-clips/skins.spec.ts). */
 function expectLoop(name: string) {
@@ -387,6 +388,18 @@ describe("website", () => {
       `${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss`,
     );
     expect(flat).toContain(WEEKEND_CUP.title);
+    // The Cup frame (#876) is the game's own art, copied as it is.
+    expect(flat).toContain(CUP_FRAME.name);
+    for (const part of ["ring", "trophy"])
+      expect(
+        readFileSync(path.join(SITE, `img/cup/${part}.svg`), "utf8"),
+        part,
+      ).toBe(
+        readFileSync(
+          path.resolve(SITE, `../client/src/frames/collection-cup-${part}.svg`),
+          "utf8",
+        ),
+      );
     expect(flat).not.toMatch(/void shards? (worth|of \d)/i);
   });
 

@@ -357,11 +357,11 @@ bands; it is now a hero and four bands, about half as tall or less:
 
 | Screen                            | Before (screens) | After (screens) |
 | --------------------------------- | ---------------- | --------------- |
-| 390 × 844 (phone upright)         | 14.2             | AFTER_390       |
-| 667 × 375 (small phone, sideways) | 21.7             | AFTER_667       |
-| 844 × 390                         | 22.4             | AFTER_844       |
-| 852 × 393 (Dynamic Island)        | 22.4             | AFTER_852       |
-| 1440 × 900                        | 9.6              | AFTER_1440      |
+| 390 × 844 (phone upright)         | 14.2             | 6.4             |
+| 667 × 375 (small phone, sideways) | 21.7             | 8.5             |
+| 844 × 390                         | 22.4             | 8.1             |
+| 852 × 393 (Dynamic Island)        | 22.4             | 8.1             |
+| 1440 × 900                        | 9.6              | 4.7             |
 
 (Page height ÷ screen height, every picture loaded.
 `tests/visual/website.spec.ts` keeps each under a budget, about half of
@@ -369,7 +369,7 @@ before.)
 
 - **The hero's first screen** says what the game is, has Play now and a
   "New" strip: Pets, Dens, Heritage sets, Weekend Cup, Ultimates (links to
-  their tabs, site.js) and 6-language menus. On a phone held upright the words
+  their tabs, site.js) and 6 languages. On a phone held upright the words
   sit under the painting; held sideways and on a desktop, beside it, with
   the strip under both. The painting's frame is never narrower than a
   painting (1.5:1), so its whole width still shows (owner, 29 Nov). The
@@ -389,8 +389,11 @@ before.)
   `WEEKEND_CUP` and `GOLDEN_HOUR`: every match against people in Golden Hour
   (Fri, Sat and Sun, 6 to 9 PM Pacific) scores 3 for a win and 1 for a loss,
   3 matches make the table, the top 10 show in Ranks, and first place takes
-  the title Weekend Champion. Never what it pays. The Cup frame (#876) is
-  not on main yet, so the page doesn't show it; add it when it merges.
+  the title Weekend Champion and the Weekend Cup frame (#876), drawn with
+  the game's own art (`img/cup/`, the two layers of
+  `apps/client/src/frames/collection-cup-*.svg`, placed as
+  `collection-frames.css` places them; `site.test.ts` checks they match).
+  Never what it pays.
 - **Make it yours** is one stage with four tabs: Skins (the spotlight as
   before), Heritage sets, Pets and Dens.
   - **Heritage sets** (the five on main: Hồn Việt and #860, #866, #869,
@@ -417,16 +420,16 @@ before.)
     rail's edge).
 - **Ultimates** (#864, #871): the New strip leads to the modes, whose
   pictures were taken again from main, with the raised ultimate art.
-- **Six languages** (#850, #855): the strip says "6-language menus": the
-  menus and main screens are translated on main, while raids, the Spire,
-  the Plaza, item names and skills wait for #867 (still open when this
-  shipped). Once #867 merges, it can say "6 languages".
+- **Six languages** (#850, #855, #867): the strip says "6 languages". While
+  #867 was open it said "6-language menus" (raids, the Spire, the Plaza,
+  item names and skills were still English); #867 merged before this did.
 - **No home-screen how-to** (owner, via the coordinator 4 Dec): iPhone
   readers go to the TestFlight beta instead.
-- **Brush marks** (#854): the champions lost their fur and scale marks, and
-  the old loops showed them (speckles on Voltkit's ears and head at the
-  panel's size), so all 92 loops and their posters were recorded again from
-  main, with the heritage figures.
+- **Brush marks** (#854) and **hats** (#887, #889): the champions lost their
+  fur and scale marks, and the old loops showed them (speckles on Voltkit's
+  ears and head at the panel's size), so all 92 loops and their posters were
+  recorded again from main, with the heritage figures; the Legendary ones
+  once more after the hat-fit fixes merged.
 - **Mobile** is two columns from 600 px (the words and buttons beside the
   phone and the two store cards), with shorter words.
 

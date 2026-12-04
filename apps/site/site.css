@@ -1319,7 +1319,10 @@ a.btn-play:focus-visible::before {
    first place (no amounts: the website never names the game's money). */
 .cup-board {
   display: grid;
-  gap: 10px;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "k k" "frame rows";
+  align-items: center;
+  gap: 14px clamp(14px, 3vw, 28px);
   padding: clamp(14px, 3vw, 20px) clamp(14px, 3vw, 20px) clamp(16px, 3vw, 24px);
   background: var(--dots), var(--brand);
   color: var(--ink);
@@ -1327,6 +1330,7 @@ a.btn-play:focus-visible::before {
   box-shadow: 8px 8px 0 var(--hot);
 }
 .cup-k {
+  grid-area: k;
   justify-self: start;
   padding: 6px 10px 5px;
   background: var(--ink);
@@ -1337,6 +1341,7 @@ a.btn-play:focus-visible::before {
   transform: rotate(-2deg);
 }
 .cup-rows {
+  grid-area: rows;
   display: grid;
   gap: 8px;
   margin: 0;
@@ -1387,6 +1392,65 @@ a.btn-play:focus-visible::before {
 }
 .cup-rows li:nth-child(1) span:empty::before {
   width: 70%;
+}
+/* The Weekend Cup frame (#876), the game's own art (img/cup/, copied from
+   apps/client/src/frames/collection-cup-*.svg): the ring round a portrait
+   and the Cup on top, as the game places them (collection-frames.css). */
+.cup-frame {
+  grid-area: frame;
+  position: relative;
+  --w: clamp(92px, 16vw, 150px);
+  width: var(--w);
+  aspect-ratio: 1;
+  /* Room for the ring (a fifth of the portrait on each side) and the Cup
+     above it. */
+  margin: calc(var(--w) * 0.34) calc(var(--w) * 0.24) calc(var(--w) * 0.22)
+    calc(var(--w) * 0.22);
+}
+.cup-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--dots), var(--el-light);
+}
+.cup-face img {
+  width: 100%;
+  height: auto;
+  transform: translateY(8%) scale(1.15);
+}
+.cup-ring,
+.cup-trophy {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+.cup-ring {
+  inset: -20%;
+  width: 140%;
+  height: 140%;
+}
+.cup-trophy {
+  top: -31%;
+  left: 50%;
+  width: 36%;
+  height: 32%;
+  transform: translateX(-50%);
+}
+@media (max-width: 479px) {
+  .cup-frame {
+    --w: 76px;
+  }
+  .cup-rows span {
+    white-space: normal;
+    padding-block: 4px;
+  }
+  .cup-rows li {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  .cup-rows i {
+    display: none;
+  }
 }
 
 /* The Shop's other tabs: a few words beside a picture that turns, as the
