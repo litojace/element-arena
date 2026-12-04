@@ -1,9 +1,14 @@
 # Match reports
 
-Newest report: 2026-12-02 18:18 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-04 02:58 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-04 02:58**, cindrake against halcyra (bot, hard) (match `v7t3fi`):
+  - Wi-Fi held the phone's inputs 20.3 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
+- **2026-12-04 02:56**, cindrake against cindrake (bot, normal) (match `4jfvb4`):
+  - 9 hit(s) landed while you were drawn over 24 px away (largest 98 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
+  - Wi-Fi held the phone's inputs 13.9 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-02 18:18**, voltkit against lumoth (bot, easy) (match `rbr5t7`):
   - slow connection: ping 211 ms, slowest 5% 269 ms. The player's network: compare other players at the same time before changing the game.
   - Wi-Fi held the phone's inputs 18.6 times a minute (up to 1 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
@@ -146,25 +151,14 @@ Newest report: 2026-12-02 18:18 UTC. From the game server's log (`scripts/perf/e
   - Wi-Fi held the phone's inputs 124.4 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-11-24 21:29**, tidefin against grumblecrag (raid boss) (match `1hzmsk`):
   - Wi-Fi held the phone's inputs 227.7 times a minute (up to 4 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 21:29**, mossloth against grumblecrag (raid boss) (match `1hzmsk`):
-  - drawing slow: 23.3 fps, 86.2% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
-  - 7 hit(s) landed while you were drawn over 24 px away (largest 36 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 302.6 times a minute (up to 8 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 21:20**, cindrake against pangrove (bot, normal) (match `7gmeb3`):
-  - slow connection: ping 89 ms, slowest 5% 351 ms. The player's network: compare other players at the same time before changing the game.
-  - drawing slow: 32.2 fps, 49.7% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
-  - 5 hit(s) landed while you were drawn over 24 px away (largest 72 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 370.1 times a minute (up to 5 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 21:12**, pyranda against pyranda (match `apljab`):
-  - slow connection: ping 131 ms, slowest 5% 169 ms. The player's network: compare other players at the same time before changing the game.
-  - drawing slow: 27.3 fps, 73.6% stutter at high graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
-  - 4 hit(s) landed while you were drawn over 24 px away (largest 92 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
-  - Wi-Fi held the phone's inputs 324.5 times a minute (up to 14 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 02:58 | `v7t3fi` | duel vs bot | cindrake | halcyra (bot, hard) | 52 ms 🟢 (54) | 144 ms | 0.0% | 43.8/min (max 160 px) | 0 | 64 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
+| 2026-12-04 02:56 | `4jfvb4` | duel vs bot | cindrake | cindrake (bot, normal) | 61 ms 🟢 (135) | 151 ms | 0.2% | 41.7/min (max 90 px) | ⚠️ 9 (max 98 px) | 133 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
+| 2026-12-04 02:55 | `cne10e` | duel vs bot | cindrake | tidefin (bot, easy) | 52 ms 🟢 (69) | 150 ms | 0.1% | 33.5/min (max 22 px), ⚠️ 1.8 unexplained | 0 | 63 ms | 58.8 | 0.2% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
 | 2026-12-02 18:18 | `rbr5t7` | duel vs bot | voltkit | lumoth (bot, easy) | 211 ms 🔴 (269) | 288 ms | 0.0% | 18.6/min (max 61 px), ⚠️ 1.4 unexplained | 0 | 222 ms | 75.2 | 1.2% | high (auto) | windows, 12 cores, 16 GB, 75 Hz | 7957870 |
 | 2026-12-01 21:19 | `a4lfhp` | raid | terradon | grumblecrag (raid boss) | 44 ms 🟢 (120) | 149 ms | 0.5% | 16.2/min (max 237 px), ⚠️ 0.6 unexplained | ⚠️ 2 (max 33 px) | 62 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | d2cd04d |
 | 2026-12-01 09:23 | `ubxds0` | duel vs bot | terradon | pyranda (bot, easy) | 69 ms 🟢 (84) | 172 ms | 0.0% | 35/min (max 150 px), ⚠️ 3.3 unexplained | ⚠️ 3 (max 157 px) | 107 ms | 58.8 | 0.4% | high (auto) | ios, 4 cores, 59 Hz | 6a6cbf8 |
@@ -212,14 +206,12 @@ Newest report: 2026-12-02 18:18 UTC. From the game server's log (`scripts/perf/e
 | 2026-11-24 21:36 | `jk0o5n` | raid | cindrake | prismatail (raid boss) | 109 ms 🟡 (161) | 235 ms | 0.6% | 1.4/min (max 16 px) | ⚠️ 1 (max 24 px) | 165 ms | 23.4 | 86.1% | low (auto) | android, 9 cores, 8 GB | e4c7bde |
 | 2026-11-24 21:33 | `3lc2ze` | raid | sunbara | prismatail (raid boss) | 69 ms 🟢 (83) | 177 ms | 0.2% | 0/min | 0 | 99 ms | 58.8 | 0.0% | high (high) | ios, 4 cores, 59 Hz | e4c7bde |
 | 2026-11-24 21:29 | `1hzmsk` | raid | tidefin | grumblecrag (raid boss) | 74 ms 🟢 (88) | 179 ms | 0.1% | 3.7/min (max 109 px) | 0 | 101 ms | 58.8 | 0.0% | high (high) | ios, 4 cores, 59 Hz | e4c7bde |
-| 2026-11-24 21:29 | `1hzmsk` | raid | mossloth | grumblecrag (raid boss) | 115 ms 🟡 (146) | 222 ms | 1.5% | 0/min | ⚠️ 7 (max 36 px) | 135 ms | 23.3 | 86.2% | low (auto) | android, 9 cores, 8 GB, 30 Hz | e4c7bde |
-| 2026-11-24 21:20 | `7gmeb3` | duel vs bot | cindrake | pangrove (bot, normal) | 89 ms 🟡 (351) | 189 ms | 0.2% | 51/min (max 140 px) | ⚠️ 5 (max 72 px) | 112 ms | 32.2 | 49.7% | low (auto) | android, 9 cores, 8 GB, 30 Hz | e4c7bde |
-| 2026-11-24 21:12 | `apljab` | duel | pyranda | pyranda | 131 ms 🟡 (169) | 248 ms | 0.6% | 16.2/min (max 112 px) | ⚠️ 4 (max 92 px) | 150 ms | 27.3 | 73.6% | high (high) | android, 9 cores, 8 GB, 30 Hz | e4c7bde |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 | 3 | 2 | 52 ms | 61 ms | 150 ms | 41.7 | 64 ms | 58.8 | 0.0% | 0 |
 | 2026-12-02 | 1 | 1 | 211 ms | 211 ms | 288 ms | 18.6 | 222 ms | 75.2 | 1.2% | 3 client namespace disconnect |
 | 2026-12-01 | 11 | 7 | 51 ms | 69 ms | 150 ms | 20.6 | 65 ms | 58.8 | 0.0% | 3 client namespace disconnect, 2 transport close |
 | 2026-11-29 | 2 | 2 | 53 ms | 69 ms | 140 ms | 0 | 61 ms | 58.8 | 0.0% | 0 |
