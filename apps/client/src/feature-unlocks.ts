@@ -41,7 +41,7 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     id: "raids",
     level: 2,
     name: "Boss Raids",
-    text: "Fight a boss alone or with friends. Each boss gives a reward to wear.",
+    text: "Take on a boss solo or with friends. Each boss drops a reward to wear.",
     icon: "bestiary",
   },
   {
@@ -55,14 +55,14 @@ export const FEATURE_UNLOCKS: readonly FeatureUnlock[] = [
     id: "plaza",
     level: 4,
     name: "The Plaza",
-    text: "A town to walk around: meet players, fish and find things to do.",
+    text: "A cozy town to roam: meet players, go fishing and find things to do.",
     icon: "home",
   },
   {
     id: "shop",
     level: 5,
     name: "The Shop",
-    text: "Spend your coins on skins and looks for your fighters.",
+    text: "Spend coins on skins and looks: a glow-up for your fighters.",
     icon: "shop",
   },
   {
