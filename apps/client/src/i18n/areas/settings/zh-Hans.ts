@@ -106,5 +106,8 @@ const lines: Lines<typeof settings> = {
   "skills.basic": "普通攻击 · 无冷却",
   "skills.ultimate": "大招 · 战斗中充能",
   "skills.slot": "技能 {n} · 冷却 {seconds} 秒",
+  "settings.gpuOff.title": "这个浏览器没有用显卡",
+  "settings.gpuOff":
+    "{title}，游戏只能靠 CPU 来画，任何画质都可能卡。去浏览器的设置 → 系统，打开“硬件加速”，然后重启浏览器。如果已经开着，可能需要更新显卡驱动。",
 };
 export default lines;

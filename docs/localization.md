@@ -15,6 +15,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Languages, `t()`, the choice kept, `<html lang>`, CJK fonts                     | done       |
 | Settings (all four tabs, Skills, Language list)                                 | translated |
 | Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started | translated |
+| Connecting and loading screens (the server waking up, the startup steps)        | translated |
 | Lobby, top bar, mode menu, Play drawer, rooms, Quick Match, party               | translated |
 | Lobby fighter lines (quips), unlocks by level, Solo test's panel                | translated |
 | Results, rewards, level-up, daily gift, match recap, coach                      | translated |
@@ -32,20 +33,25 @@ English in every language** (owner, 4 Dec 2026: "cứ để tiếng anh phần p
 lý cho chuẩn", keep the legal parts in English so they stay exact). Don't
 translate them; the buttons around them (Continue, Back) are translated.
 
-## Rollout: nobody gets a half-translated game
+## Rollout: on for everyone
 
-While most screens are still English, the picker (Settings → Display →
-Language) is offered only on a device that opened the game once with
-`?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`). The owner and reviewers
-can read every translated screen; players see nothing new.
+Every player has the languages since 4 Dec 2026 (owner: "ko cần chờ bản xứ
+bật lên đi", don't wait for native review, turn it on). As big mobile games
+do it, nobody is stopped by a language screen before playing:
 
-When the Lobby, the battle and the results are translated, set
-`LANGUAGES_FOR_EVERYONE` in `i18n/index.ts` to `true`: every player gets the
-picker, and a first visit follows the phone's language
-(`deviceLocale()`: `vi-VN` → Vietnamese, `zh-CN` → Simplified, Traditional
-Chinese → the next language on the phone's list, else English). Picking a
-language in Settings is always the player's own choice after that, kept on
-the device (`ea-locale`).
+- A first visit follows the phone's language (`deviceLocale()`: `vi-VN` →
+  Vietnamese, `zh-CN` → Simplified, Traditional Chinese → the next language
+  on the phone's list, else English). That isn't kept, so a phone whose
+  language changes is followed again.
+- The player can change it in **Settings → Display → Language**, and before
+  signing in from the title and sign-in screens' **MENU → Language** (no
+  way back to Settings there; the list's close button). A pick is kept on
+  the device (`ea-locale`) and loads the game again in it.
+- `?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`) in the address picks one
+  and keeps it, for reviewing a language on any device.
+
+Screens still in the "later" rows above show English inside a translated
+game until their turn comes.
 
 ## Rules for the code
 
@@ -209,7 +215,8 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 
 The translations were written by a Claude session, not by native speakers.
 They follow each language's own conventions (Apple's and the big mobile
-games' words for settings, the slang above), but before
-`LANGUAGES_FOR_EVERYONE` goes on, a native speaker of each language should
-read every translated screen with `?lang=`: tone and slang are where a
-translation goes wrong without being wrong.
+games' words for settings, the slang above). The owner turned them on
+without waiting for a native review (4 Dec 2026); a native speaker of each
+language should still read every translated screen with `?lang=` when one
+can: tone and slang are where a translation goes wrong without being wrong.
+Players' reports of an odd line go to the line in its area file.
