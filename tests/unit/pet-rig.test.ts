@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import { PET_VIEWS, petLayers } from "../../apps/client/src/pets/pet-art";
 import {
+  trickPose,
+  spinTurn,
   IDENTITY,
   PetAnimator,
   decompose,
@@ -385,5 +387,89 @@ describe("matrices", () => {
     expect(d.sy).toBeCloseTo(3);
     expect(d.x).toBe(5);
     expect(d.y).toBe(6);
+  });
+});
+
+describe("a spin turns round like a fighter, not a card", () => {
+  const order = (view: "front" | "side" | "back", flip: boolean) => {
+    const seen: string[] = [];
+    for (let q = 0; q <= 1.0001; q += 0.005) {
+      const s = spinTurn(view, flip, q);
+      const key =
+        s.view === "side" ? `side:${s.flip ? "right" : "left"}` : s.view;
+      if (seen[seen.length - 1] !== key) seen.push(key);
+      expect(Math.abs(s.delta)).toBeLessThanOrEqual(Math.PI / 4 + 1e-9);
+    }
+    return seen;
+  };
+  it("goes round through its four sides, back to where it began", () => {
+    expect(order("front", false)).toEqual([
+      "front",
+      "side:left",
+      "back",
+      "side:right",
+      "front",
+    ]);
+    expect(order("side", false)).toEqual([
+      "side:left",
+      "back",
+      "side:right",
+      "front",
+      "side:left",
+    ]);
+    expect(order("side", true)).toEqual([
+      "side:right",
+      "front",
+      "side:left",
+      "back",
+      "side:right",
+    ]);
+    expect(order("back", true)).toEqual([
+      "back",
+      "side:right",
+      "front",
+      "side:left",
+      "back",
+    ]);
+  });
+  it("never flattens: the whole pet stays at least 0.9 wide", () => {
+    let narrowest = Infinity;
+    for (let q = 0; q <= 1; q += 0.002)
+      narrowest = Math.min(narrowest, trickPose("spin", q, 0).sx);
+    expect(narrowest).toBeGreaterThanOrEqual(0.9 - 1e-9);
+    // Crouched before it, squashed landing after.
+    expect(trickPose("spin", 0.07, 0).sy).toBeLessThan(0.95);
+    expect(trickPose("spin", 0.93, 0).sy).toBeLessThan(0.95);
+    expect(trickPose("spin", 0.5, 0).lift).toBeGreaterThan(10);
+  });
+  it("its face slides toward the side it turns to; its tail the other way", () => {
+    const skin = PET_SKIN_BY_ID["pet-quillpup-classic"];
+    const a = new PetAnimator(skin, 1);
+    a.reset(false, "front");
+    // A little past the front's own angle, before the swap to its side.
+    let q = 0;
+    while (spinTurn("front", false, q).delta < 0.6) q += 0.002;
+    expect(spinTurn("front", false, q).view).toBe("front");
+    const step = (p: number) =>
+      a.step({
+        dt: 0.016,
+        t: 1,
+        speed: 0,
+        flip: false,
+        airborne: true,
+        trick: "spin",
+        trickP: p,
+        view: "front",
+      });
+    step(0);
+    const rest = a.matrices();
+    const eyes0 = rest.eyes![4],
+      tail0 = rest.tail![4];
+    step(q);
+    const m = a.matrices();
+    // (The art faces left: toward the left is -x.)
+    expect(m.eyes![4] - eyes0).toBeLessThan(-6);
+    expect(m.tail![4] - tail0).toBeGreaterThan(4);
+    expect(a.view).toBe("front");
   });
 });

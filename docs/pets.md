@@ -150,6 +150,16 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   plate, on a band in the caster's colour. It rises and fades after about
   0.8 s, once per 1.5 s per caster.
 - With Reduce motion, both show still and leave after about a second.
+- **Its side wins** (owner, 4 Dec 2026: "cho pet trong trận cũng làm trò
+  khi thắng nha"): the match, or a round in a match of rounds, as its
+  champion's own victory pose (the same `victory` in `main.ts`). The pet
+  stops wandering, turns to face you at its champion's heel and runs its
+  victory routine until the next round or the results (`PET_VICTORY`): a
+  cheer, a spin, a hop, a cheer and a dance, over and over. A cheer or a
+  spin throws a few sparks of its colours through the effects engine
+  (none at Low or with Reduce motion; with Reduce motion it stays still).
+  A round's win shows over the arena; the match's own is mostly behind
+  the results sheet, which opens at once.
 - `tests/visual/pet-battle.spec.ts` checks:
   - the pet is shown, in parts, and its size;
   - its parts move while it stands;
@@ -292,6 +302,36 @@ walking down the screen, its side walking across, its back walking up.
   view; limbs; layer order; striding and waddling), `pet-rig.spec.ts`
   (every view's parts at rest are its picture; a pose sheet per view),
   `pet-turn.spec.ts` (the Plaza) and `pet-battle.spec.ts` (a match).
+
+### A spin, not a card flip
+
+A pet's spin (a tap, a wander, a win) turns it round on the spot as a 2D
+fighter turns (owner, 4 Dec 2026: "làm pet nó xoay vòng như thế nào cho
+ko giống tờ giấy xoay qua xoay lại"). The old spin squeezed the picture to
+a line and back mirrored: a card being flipped. Now (`spinTurn`,
+`pet-rig.ts`):
+
+- **Round through its drawn sides**, a quarter turn each: its face, its
+  left (the side view), its back, its right (the side view mirrored), its
+  face again.
+- **Its parts slide round its body between them** by how far each stands
+  toward you or away (`SPIN_DEPTH`, in its body's radius): its eyes and
+  face slide toward the edge it turns to, its tail, cape and wings the
+  other way, near limbs more than far ones. A point x across and z toward
+  you turned by an angle d lands at x·cos d − z·sin d. So between two
+  drawn sides there is a three-quarter view, and the swap to the next side
+  falls where the two meet.
+- **It never flattens:** a round body keeps its width as it turns, so the
+  whole pet narrows only to 0.9 at a swap (hiding it), never to a line.
+- **A crouch before it, a squash as it lands,** up in the middle; its ears,
+  tail and sprout trail the turn, most at its fastest. It lasts 1.1 s.
+- As one picture (Low graphics) it swaps its views the same way, without
+  the sliding parts.
+- **Tests:** `tests/unit/pet-rig.test.ts` (the four sides in order from
+  every start, never under 0.9 wide, the face and tail sliding opposite
+  ways) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
+  of the turn: never under 0.75 of its narrower side's width drawn; the
+  old card flip measured 0.04).
 
 ### A mind of its own
 

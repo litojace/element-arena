@@ -9796,6 +9796,19 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         : airborne > 0
           ? Math.sin((1 - airborne / RULES.jumpDuration) * Math.PI) * 45
           : 0;
+      // Its side won the match (or the round): it celebrates, its pet too.
+      const victory =
+        isTeams() || !!state.raid
+          ? (state.phase === "finished"
+              ? state.winnerTeam
+              : state.phase === "intermission"
+                ? state.roundWinnerTeam
+                : null) === teamOf(p) && p.hp > 0
+          : (state.phase === "finished"
+              ? state.winner
+              : state.phase === "intermission"
+                ? state.roundWinner
+                : null) === p.id;
       const pose = {
         hp: p.hp,
         // Spire Echoes: the champion in a dark violet shade (pale on
@@ -9826,18 +9839,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         ultReady:
           (serverPlayer.ult ?? 0) >= RULES.ultMax && serverPlayer.hp > 0,
         greet: state.phase === "countdown",
-        victory:
-          isTeams() || !!state.raid
-            ? (state.phase === "finished"
-                ? state.winnerTeam
-                : state.phase === "intermission"
-                  ? state.roundWinnerTeam
-                  : null) === teamOf(p) && p.hp > 0
-            : (state.phase === "finished"
-                ? state.winner
-                : state.phase === "intermission"
-                  ? state.roundWinner
-                  : null) === p.id,
+        victory,
       };
       const clone =
         serverPlayer.clone && this.readyRig({ ...p, id: `${p.id}:clone` });
@@ -10110,6 +10112,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           // Its wanders keep to open ground: the court's walls and pillars
           // (the rules' own ground, its feet as deep below as its champion's).
           free: (px, py) => !blocked(px, py - (feetY - y), 14),
+          victory,
         });
       }
       if (serverPlayer.statuses.some((s) => s.kind === "shield")) {

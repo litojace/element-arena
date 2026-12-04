@@ -258,6 +258,61 @@ for (const size of [
     // Gone again: nothing stays in the way.
     await page.waitForTimeout(1800);
     expect((await pet(page))!.texts).toBeLessThanOrEqual(shown - 2);
+    // You win: your pet celebrates beside you, facing you (owner, 4 Dec:
+    // "cho pet trong trận cũng làm trò khi thắng"), a cheer, a spin round
+    // through its sides (its back too: a turn, not a card's flip), a hop
+    // and a dance. Watched each frame: CI's slow renderer may look late.
+    await page.evaluate(() => {
+      const w = window as any,
+        f = w.__petGame.scene.getScene("arena").pets.get("me");
+      w.__won = { tricks: [] as string[], spinViews: [] as string[] };
+      const look = () => {
+        const r = w.__won,
+          t = f.trick as string | null;
+        if (t && r.tricks[r.tricks.length - 1] !== t) r.tricks.push(t);
+        if (t === "spin" && !r.spinViews.includes(f.anim.view))
+          r.spinViews.push(f.anim.view);
+        requestAnimationFrame(look);
+      };
+      look();
+      w.__snap.phase = "finished";
+      w.__snap.winner = "me";
+      w.__push();
+    });
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const r = (window as any).__won;
+            return (
+              r.tricks.includes("cheer") &&
+              r.tricks.includes("spin") &&
+              r.tricks.includes("hop") &&
+              ["front", "side", "back"].every((v) => r.spinViews.includes(v))
+            );
+          }),
+        { timeout: 20_000 },
+      )
+      .toBe(true);
+    // Mid-dance, for the eye.
+    await expect
+      .poll(
+        () =>
+          page.evaluate(
+            () =>
+              (window as any).__petGame.scene.getScene("arena").pets.get("me")
+                .trick,
+          ),
+        { timeout: 20_000, intervals: [50] },
+      )
+      .toBe("dance");
+    expect(
+      await page.evaluate(
+        () =>
+          (window as any).__petGame.scene.getScene("arena").pets.get("me").view,
+      ),
+    ).toBe("front");
+    await snap(page, info, `pet-battle-${size.width}-won`);
     expect(errors).toEqual([]);
     await context.close();
   });

@@ -38,6 +38,7 @@ import {
   PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
+  spinTurn,
   trickPose,
   type Mat,
   type PetBone,
@@ -293,8 +294,14 @@ export class PlazaPet {
     reduced: boolean,
     flat = false,
   ) {
+    // A spin turns it round through its sides, as one picture too (Low
+    // graphics); with Reduce motion it doesn't spin.
+    const turn =
+      this.trick === "spin" && !reduced
+        ? spinTurn(this.view, this.flip, 1 - this.trickT / this.trickLen)
+        : null;
     // (A view still painting shows its face meanwhile.)
-    const art = this.art[this.view] ?? this.art.front;
+    const art = this.art[turn?.view ?? this.view] ?? this.art.front;
     if (!art || !Number.isFinite(this.x)) return;
     if (!reduced && !flat && !this.partsAsked) {
       this.partsAsked = true;
@@ -347,7 +354,7 @@ export class PlazaPet {
         } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
       }
     } else {
-      g.scale((this.flip ? -1 : 1) * sx, sy);
+      g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
       // The art's feet are at 92% of its box (pet-art.ts).
       g.drawImage(art, 0, 0, PET_TEXTURE, PET_TEXTURE, -s / 2, -s * 0.92, s, s);
     }

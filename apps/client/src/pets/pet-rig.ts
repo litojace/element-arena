@@ -308,6 +308,52 @@ const BONE_ORDER: readonly PetBone[] = [
   "accFront",
 ];
 
+/**
+ * How far each part stands toward you (+) or away (-) in each view, in its
+ * body's radius (SPIN_RADIUS): the face in front, the tail and a cape
+ * behind; from the side the near limbs toward you, the far ones away. A
+ * spin slides each part round by it (spinTurn).
+ */
+const FRONT_DEPTH: Partial<Record<PetBone, number>> = {
+  eyes: 0.9,
+  quills: -0.45,
+  earL: -0.1,
+  earR: -0.1,
+  tail: -0.75,
+  armL: 0.25,
+  armR: 0.25,
+  footL: 0.3,
+  footR: 0.3,
+  legBL: -0.5,
+  legBR: -0.5,
+  accBack: -0.8,
+  accFront: 0.6,
+};
+const SPIN_DEPTH: Record<PetView, Partial<Record<PetBone, number>>> = {
+  front: FRONT_DEPTH,
+  side: {
+    eyes: 0.35,
+    earL: 0.3,
+    earR: -0.3,
+    armL: 0.5,
+    armR: -0.5,
+    footL: 0.4,
+    footR: -0.4,
+    legBL: 0.4,
+    legBR: -0.4,
+  },
+  // From behind, the front's depths turned round.
+  back: Object.fromEntries(
+    Object.entries(FRONT_DEPTH).map(([b, z]) => [b, -z]),
+  ),
+};
+/** Each species' body radius (art units), for SPIN_DEPTH. */
+const SPIN_RADIUS: Record<PetSpecies, number> = {
+  sproutling: 20,
+  quillpup: 18,
+  shellkin: 24,
+};
+
 /* --------------------------------------------------------------- tricks */
 
 /**
@@ -318,12 +364,49 @@ export type PetTrick = "hop" | "spin" | "dance" | "love" | "giggle" | "cheer";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
-  spin: 0.8,
+  spin: 1.1,
   dance: 3,
   love: 1.4,
   giggle: 1,
   cheer: 0.7,
 };
+/**
+ * A spin's turn: a crouch until SPIN_FROM, round once by SPIN_TO (eased
+ * in and out), then the landing.
+ */
+const SPIN_FROM = 0.14,
+  SPIN_TO = 0.86;
+/** How far round a spin has turned (radians) at `q` (0–1) through it. */
+export function spinYaw(q: number) {
+  const u = clamp((q - SPIN_FROM) / (SPIN_TO - SPIN_FROM), 0, 1);
+  return Math.PI * 2 * u * u * (3 - 2 * u);
+}
+/** Its side on a turntable, a quarter turn each: face, its left, back, its right. */
+const QUARTER = Math.PI / 2;
+/**
+ * Where a spin is `q` through, for a pet showing `view` (`flip`: facing
+ * right) when it began: the view to draw and which way, and `delta`, how
+ * far (radians, -π/4 to π/4) past that view's own angle it has turned.
+ *
+ * As a 2D fighter turns on the spot: round through its drawn sides, its
+ * face, its left (the side view), its back and its right (the side view
+ * mirrored), each for a quarter of the turn. Between them the rig slides
+ * its parts round its body by their depth (`SPIN_DEPTH`): the face toward
+ * the edge it turns to, the tail the other way, so the swap to the next
+ * side falls where the two meet.
+ */
+export function spinTurn(view: PetView, flip: boolean, q: number) {
+  const start = view === "front" ? 0 : view === "back" ? 2 : flip ? 3 : 1;
+  const yaw = start * QUARTER + spinYaw(q);
+  const k = Math.round(yaw / QUARTER);
+  const side = ((k % 4) + 4) % 4;
+  return {
+    view: (side === 0 ? "front" : side === 2 ? "back" : "side") as PetView,
+    flip: side === 1 ? false : side === 3 ? true : flip,
+    delta: yaw - k * QUARTER,
+  };
+}
+
 /** The whole pet's pose in a trick: how high (px), tilted and squashed, `p` (0–1) through it at `t` s. */
 export function trickPose(trick: PetTrick, p: number, t: number) {
   const q = Math.max(0, Math.min(1, p));
@@ -338,15 +421,23 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
         sy: 1 - (1 - h) * 0.07,
       };
     }
-    case "spin":
-      // Up and round once (turning shows as the picture narrowing and
-      // flipping), down again.
+    case "spin": {
+      // A crouch, up and round once through its four sides (spinTurn: its
+      // views swap and its parts slide round it, the rig's spin), and a
+      // squash as it lands. Never narrower than 0.9: a round body keeps
+      // its width as it turns; a picture flattening to a line and coming
+      // back mirrored is a card being flipped (owner, 4 Dec).
+      const up = clamp((q - SPIN_FROM) / (SPIN_TO - SPIN_FROM), 0, 1);
+      const crouch = bump(q / SPIN_FROM),
+        land = bump((q - SPIN_TO) / (1 - SPIN_TO));
+      const d = spinTurn("front", false, q).delta / (Math.PI / 4);
       return {
-        lift: Math.sin(q * Math.PI) * 14,
+        lift: Math.sin(up * Math.PI) * 13,
         tilt: 0,
-        sx: Math.cos(q * Math.PI * 2),
-        sy: 1,
+        sx: (1 - 0.1 * d * d) * (1 + (crouch + land) * 0.08),
+        sy: 1 - (crouch + land) * 0.1,
       };
+    }
     case "dance":
       return {
         lift: Math.abs(Math.sin(t * 7)) * 5,
@@ -518,17 +609,28 @@ export class PetAnimator {
       t = i.t,
       sp = Math.max(0, i.speed),
       species = this.skin.species;
+    // A spin turns it round through its sides (spinTurn), from the view
+    // and way it showed as it began.
+    const spin =
+      i.trick === "spin"
+        ? spinTurn(i.view ?? this.view, i.flip, i.trickP)
+        : null;
     // A new view (it turns to walk up, down or across): a quick squeeze
-    // through the turn, as a fighter's.
-    const view = i.view ?? this.view;
+    // through the turn, as a fighter's (a spin's are its own).
+    const view = spin ? spin.view : (i.view ?? this.view);
     if (view !== this.view) {
       this.view = view;
-      this.turnT = 0;
+      if (!spin) this.turnT = 0;
     }
     this.turnT += dt;
     const side = view === "side";
-    // A quick turn: through narrow, never a jump.
-    this.face = ease(this.face, i.flip ? -1 : 1, dt, 0.045);
+    // A quick turn: through narrow, never a jump. (In a spin, at once: the
+    // mirror swaps where its side turns to its back or face.)
+    this.face = spin
+      ? spin.flip
+        ? -1
+        : 1
+      : ease(this.face, i.flip ? -1 : 1, dt, 0.045);
     if (Math.abs(this.face) > 0.995) this.face = Math.sign(this.face);
     // The walk: steps as fast as it really goes; eased in and out.
     const moving = sp > 0.25;
@@ -830,6 +932,51 @@ export class PetAnimator {
     if (move === "streak") {
       P.accBack.r = swayBack * 0.5 + Math.sin(t * 4) * 0.04;
     }
+
+    // ---- a spin: its parts round its body ----
+    if (spin) this.turnParts(spin.delta, i.trickP);
+  }
+  /** Each part's slide this spin frame (art units), for its children. */
+  private slid: Partial<Record<PetBone, number>> = {};
+  /**
+   * A spin `delta` past its view's own angle: each part slides round its
+   * body by its depth (a point x across, z toward you, turned: x cos − z
+   * sin), on screen, then back into the art's own way (mirrored or not).
+   * What trails (ears, tail, the sprout) lags the turn a little.
+   */
+  private turnParts(delta: number, q: number) {
+    const sk = this.skeleton,
+      P = this.pose,
+      f = this.face,
+      R = SPIN_RADIUS[this.skin.species],
+      depth = SPIN_DEPTH[this.view],
+      c = Math.cos(delta),
+      s = Math.sin(delta),
+      cx = sk.body?.pivot[0] ?? 50;
+    for (const b of BONE_ORDER) {
+      const bone = sk[b];
+      if (!bone) continue;
+      let z = (depth[b] ?? 0) * R;
+      // A Shellkin's head stands out in front of its shell.
+      if (
+        b === "head" &&
+        this.skin.species === "shellkin" &&
+        this.view !== "side"
+      )
+        z = (this.view === "front" ? 0.7 : -0.7) * R;
+      const x = (bone.pivot[0] - cx) * f;
+      const slide = (x * c - z * s - x) * f;
+      this.slid[b] = slide;
+      // A child moves with its parent already: only its own extra.
+      P[b].x += slide - (bone.parent ? (this.slid[bone.parent] ?? 0) : 0);
+    }
+    // Trailing parts lag the turn, most at its fastest.
+    const w = (spinYaw(Math.min(1, q + 0.01)) - spinYaw(q)) / 0.01 / 12;
+    P.earL.r += 0.25 * w * f;
+    P.earR.r += 0.25 * w * f;
+    P.tail.r += 0.3 * w * f;
+    P.top.r += 0.3 * w * f;
+    P.quills.r += 0.12 * w * f;
   }
   /**
    * Each bone's matrix in the art's units, carried by its parents. Read

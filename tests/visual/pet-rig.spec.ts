@@ -334,3 +334,154 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
     writeFileSync(`${process.env.VISUAL_SHOTS}/pet-rig-poses.png`, body);
   }
 });
+
+// A spin turns the pet round like a fighter on a turntable (owner, 4 Dec:
+// "xoay vòng ... ko giống tờ giấy xoay qua xoay lại"): through its face,
+// its left, its back and its right, its parts sliding round its body
+// between them (pet-rig.ts, spinTurn), never flattening to a line and
+// flipping like a card. A sheet of the turn to look over (VISUAL_SHOTS).
+test("a spin turns round through its sides, never flat as a card", async ({
+  page,
+}, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  const report = await page.evaluate(async (m) => {
+    const { paintPetParts } = await import(m.paint);
+    const { PetAnimator, partsInOrder, trickPose, PET_TRICK_SECONDS } =
+      await import(m.rig);
+    const { PET_SKIN_BY_ID } = await import(m.pets);
+    const skins = [
+      "pet-sproutling-classic",
+      "pet-sproutling-honeybee",
+      "pet-quillpup-classic",
+      "pet-quillpup-cometking",
+      "pet-shellkin-classic",
+      "pet-shellkin-captain",
+    ].map((id) => PET_SKIN_BY_ID[id]);
+    const FRAMES = 18,
+      cell = 110,
+      len = PET_TRICK_SECONDS.spin;
+    const c = document.createElement("canvas");
+    c.width = cell * FRAMES + 100;
+    c.height = cell * skins.length + 10;
+    const g = c.getContext("2d")!;
+    g.fillStyle = "#cfe8c6";
+    g.fillRect(0, 0, c.width, c.height);
+    // One frame alone, to measure how wide it is drawn.
+    const one = document.createElement("canvas");
+    one.width = one.height = 200;
+    const o = one.getContext("2d", { willReadFrequently: true })!;
+    const width = () => {
+      const d = o.getImageData(0, 0, 200, 200).data;
+      let x0 = 200,
+        x1 = -1;
+      for (let y = 0; y < 200; y++)
+        for (let x = 0; x < 200; x++)
+          if (d[(y * 200 + x) * 4 + 3] > 40) {
+            x0 = Math.min(x0, x);
+            x1 = Math.max(x1, x);
+          }
+      return x1 - x0 + 1;
+    };
+    const out: any[] = [];
+    for (const [row, skin] of skins.entries()) {
+      const parts = await paintPetParts(skin);
+      const a = new PetAnimator(skin, 3);
+      a.reset(false, "front");
+      const draw = (
+        to: CanvasRenderingContext2D,
+        x: number,
+        y: number,
+        q: number,
+      ) => {
+        const pose =
+          q >= 0 ? trickPose("spin", q, 0) : { lift: 0, sx: 1, sy: 1 };
+        const mats = a.matrices();
+        to.save();
+        to.translate(x, y - pose.lift);
+        to.scale(a.face * pose.sx, pose.sy);
+        to.translate(-50, -92);
+        for (const p of partsInOrder(parts[a.view], a)) {
+          const t = mats[p.layer];
+          to.save();
+          if (t) to.transform(t[0], t[1], t[2], t[3], t[4], t[5]);
+          to.drawImage(p.image, p.x, p.y, p.w, p.h);
+          to.restore();
+        }
+        to.restore();
+      };
+      // Its width at rest, from the front and the side.
+      const rest: Record<string, number> = {};
+      for (const view of ["front", "side"]) {
+        a.reset(false, view);
+        a.step({
+          dt: 0.016,
+          t: 0,
+          speed: 0,
+          flip: false,
+          airborne: false,
+          trick: null,
+          trickP: 0,
+          view,
+        });
+        o.clearRect(0, 0, 200, 200);
+        draw(o, 100, 150, -1);
+        rest[view] = width();
+      }
+      a.reset(false, "front");
+      const seen: string[] = [];
+      let narrowest = Infinity;
+      const steps = Math.round(len / 0.01);
+      for (let i = 0; i <= steps; i++) {
+        const q = i / steps;
+        a.step({
+          dt: 0.01,
+          t: i * 0.01,
+          speed: 0,
+          flip: false,
+          airborne: true,
+          trick: "spin",
+          trickP: q,
+          view: "front",
+        });
+        const key = `${a.view}${a.view === "side" ? (a.face > 0 ? ":left" : ":right") : ""}`;
+        if (seen[seen.length - 1] !== key) seen.push(key);
+        o.clearRect(0, 0, 200, 200);
+        draw(o, 100, 150, q);
+        narrowest = Math.min(narrowest, width());
+        const col = Math.round(q * (FRAMES - 1));
+        if (Math.abs(q * (FRAMES - 1) - col) < (0.5 / steps) * (FRAMES - 1))
+          draw(g, 100 + col * cell + cell / 2, row * cell + cell * 0.85, q);
+      }
+      g.fillStyle = "#123";
+      g.font = "600 12px sans-serif";
+      g.fillText(skin.name || skin.species, 4, row * cell + cell / 2);
+      out.push({
+        id: skin.id,
+        seen,
+        ratio: narrowest / Math.min(rest.front, rest.side),
+      });
+    }
+    return { out, png: c.toDataURL("image/png") };
+  }, MODULES);
+  const body = Buffer.from(report.png.split(",")[1], "base64");
+  await info.attach("pet-spin", { body, contentType: "image/png" });
+  if (process.env.VISUAL_SHOTS) {
+    const { mkdirSync, writeFileSync } = await import("node:fs");
+    mkdirSync(process.env.VISUAL_SHOTS, { recursive: true });
+    writeFileSync(`${process.env.VISUAL_SHOTS}/pet-spin.png`, body);
+  }
+  for (const r of report.out) {
+    // Round once through its four sides, back to its face.
+    expect(r.seen, r.id).toEqual([
+      "front",
+      "side:left",
+      "back",
+      "side:right",
+      "front",
+    ]);
+    // Never thinner than most of its narrower side: a card's edge is a line.
+    expect(r.ratio, r.id).toBeGreaterThan(0.75);
+  }
+});
