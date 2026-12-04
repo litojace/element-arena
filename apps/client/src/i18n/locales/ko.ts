@@ -17,6 +17,8 @@ import front from "../areas/front/ko";
 import lobby from "../areas/lobby/ko";
 import server from "../areas/server/ko";
 import misc from "../areas/misc/ko";
+import plaza from "../areas/plaza/ko";
+import chat from "../areas/chat/ko";
 
 const lines: Messages = {
   ...settings,
@@ -32,5 +34,7 @@ const lines: Messages = {
   ...lobby,
   ...server,
   ...misc,
+  ...plaza,
+  ...chat,
 };
 export default lines;

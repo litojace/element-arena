@@ -22,7 +22,8 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
 | Missions, Journey, pets, player card, friends, ranks, match history             | translated |
 | Battle HUD words cast in the fight (floating combat words)                      | later      |
-| Raids, Spire, Plaza, chat                                                       | later      |
+| Plaza (signs, LED wall, Plaza today, map, fishing, album), chat, quick chat     | translated |
+| Raids, Spire                                                                    | later      |
 | Fighter and skill names and descriptions (packages/shared)                      | later      |
 | Server messages (errors, toasts the server words)                               | translated |
 | Updates, full screen help, invitations, sharing, Credits (`misc`)               | translated |

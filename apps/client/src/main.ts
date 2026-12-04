@@ -526,6 +526,7 @@ import {
   turnPushOn,
 } from "./chat/push-setup";
 import { mountBattleChat } from "./chat/battle-chat";
+import { quickLine } from "./chat/quick-line";
 import {
   CHAT_MODES,
   quickKind,
@@ -5780,7 +5781,7 @@ socket.on("chat", (line: ChatLine) => {
       : null;
     const mine = line.from.id === accountsUI?.account?.id;
     battleChat.receive(
-      line.quick ? quickText(line.quick) : (line.text ?? ""),
+      line.quick ? quickLine(line.quick) : (line.text ?? ""),
       line.from.name,
       plate,
       mine ||
@@ -5803,12 +5804,15 @@ socket.on("chat", (line: ChatLine) => {
   // emote sent from the chat's quick chips shows over you too (the Emote
   // button's already has: the scene doesn't show it twice).
   if (line.channel !== "place") return;
-  const text = line.quick ? quickText(line.quick) : (line.text ?? "");
+  // The emote check reads the preset's own text; the bubble, its words in
+  // the player's language (quick-line.ts).
+  const said = line.quick ? quickText(line.quick) : (line.text ?? "");
+  const text = line.quick ? quickLine(line.quick) : said;
   if (hubScene === "plaza") {
     const mine = line.from.id === accountsUI?.account?.id;
     if (
       mine ||
-      !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(text))
+      !(line.quick && (PLAZA_EMOTES as readonly string[]).includes(said))
     )
       plaza?.say(line.from.id, text);
   }

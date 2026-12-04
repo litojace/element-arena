@@ -20,7 +20,6 @@ import {
   CHAT_EMOTES,
   CHAT_LIMITS,
   CHAT_PHRASES,
-  quickText,
   typingRefusal,
   type ChatChannel,
   type ChatLine,
@@ -33,6 +32,8 @@ import { serverText } from "../i18n/server-text";
 import { setHudAttribute, setHudHidden, setHudText } from "../hud-dom";
 import { needsStamp, stampLong, stampText } from "./chat-time";
 import type { PushState } from "./push-setup";
+import { quickLine, refusalLine } from "./quick-line";
+import { locale, t } from "../i18n";
 
 export type ChatPlace = "hub" | "room" | "none";
 interface Reply {
@@ -97,11 +98,11 @@ export interface ChatView {
 }
 
 const LABEL: Record<ChatChannel, string> = {
-  party: "Party",
-  team: "Team",
-  room: "Room",
-  place: "Nearby",
-  friend: "Friends",
+  party: t("chat.tab.party"),
+  team: t("chat.tab.team"),
+  room: t("chat.tab.room"),
+  place: t("chat.tab.place"),
+  friend: t("chat.tab.friend"),
 };
 // A 2v2 room's Team comes before Room: it opens first (docs/hidden-picks.md).
 const CHANNELS: ChatChannel[] = ["party", "team", "room", "place", "friend"];
@@ -112,11 +113,21 @@ const CHIPS: ChatQuick[] = [
 ];
 
 const MODE_NOTE: Record<ChatMode, string> = {
-  free: "Type with your party, room and friends; quick chat everywhere. Tap a message to mute, block or report.",
-  quick:
-    "Only preset phrases and emotes: no typed messages, from you or to you.",
-  off: "No chat at all. Your team's raid signals still show on the arena.",
+  free: t("chat.mode.note.free"),
+  quick: t("chat.mode.note.quick"),
+  off: t("chat.mode.note.off"),
 };
+/** Stamps between lines: the player's language (English: the device's own
+ *  hour format, as before). */
+const stampLocale = () => (locale() === "en" ? undefined : locale());
+const esc = (s: string) =>
+  s.replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ]!,
+  );
 
 export function mountChat(hooks: ChatHooks): ChatView {
   const button = document.createElement("button");
@@ -124,7 +135,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
   button.id = "chat-button";
   button.className = "chat-button";
   button.hidden = true;
-  button.setAttribute("aria-label", "Chat");
+  button.setAttribute("aria-label", t("chat.button"));
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", "chat-drawer");
   button.innerHTML = `${menuIcon("chat")}<span class="chat-unread" hidden></span>`;
@@ -135,12 +146,12 @@ export function mountChat(hooks: ChatHooks): ChatView {
   drawer.className = "chat-drawer";
   drawer.hidden = true;
   drawer.setAttribute("role", "dialog");
-  drawer.setAttribute("aria-label", "Chat");
-  drawer.innerHTML = `<header class="chat-head"><div class="chat-tabs" role="tablist" aria-label="Chat channels"></div><button type="button" class="chat-gear" aria-label="Chat settings" aria-expanded="false">${menuIcon("settings")}</button><button type="button" class="chat-close" aria-label="Close chat">${menuIcon("cancel")}</button></header><div class="chat-prefs" hidden><div class="chat-modes" role="radiogroup" aria-label="Chat">${(
+  drawer.setAttribute("aria-label", t("chat.button"));
+  drawer.innerHTML = `<header class="chat-head"><div class="chat-tabs" role="tablist" aria-label="${t("chat.tabs")}"></div><button type="button" class="chat-gear" aria-label="${t("chat.gear")}" aria-expanded="false">${menuIcon("settings")}</button><button type="button" class="chat-close" aria-label="${t("chat.close")}">${menuIcon("cancel")}</button></header><div class="chat-prefs" hidden><div class="chat-modes" role="radiogroup" aria-label="${t("chat.button")}">${(
     [
-      ["free", "On"],
-      ["quick", "Quick only"],
-      ["off", "Off"],
+      ["free", t("chat.mode.free")],
+      ["quick", t("chat.mode.quick")],
+      ["off", t("chat.mode.off")],
     ] as const
   )
     .map(
@@ -149,7 +160,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
     )
     .join(
       "",
-    )}</div><p class="chat-mode-note"></p><div class="chat-push" hidden><button type="button" role="switch" class="chat-push-toggle" aria-checked="false">Notify me of friends' messages</button><p class="chat-push-note"></p><button type="button" role="switch" class="chat-news-toggle" aria-checked="true" hidden>Game news from the admins</button></div></div><div class="chat-with" hidden><button type="button" class="chat-back" aria-label="All friends">${menuIcon("back")}</button><b></b></div><ol class="chat-lines" aria-live="polite"></ol><p class="chat-empty" hidden></p><div class="chat-quick" role="group" aria-label="Quick chat">${CHIPS.map((q) => `<button type="button" class="chat-chip" data-chat-quick="${q}">${quickText(q)}</button>`).join("")}</div><form class="chat-form"><input id="chat-input" class="chat-input" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" maxlength="${CHAT_LIMITS.length}" aria-label="Message"><button type="submit" class="chat-send" aria-label="Send">${iconLabel("send", "Send")}</button></form><p class="chat-note" role="status"></p>`;
+    )}</div><p class="chat-mode-note"></p><div class="chat-push" hidden><button type="button" role="switch" class="chat-push-toggle" aria-checked="false">${t("chat.push.toggle")}</button><p class="chat-push-note"></p><button type="button" role="switch" class="chat-news-toggle" aria-checked="true" hidden>${t("chat.news.toggle")}</button></div></div><div class="chat-with" hidden><button type="button" class="chat-back" aria-label="${t("chat.back")}">${menuIcon("back")}</button><b></b></div><ol class="chat-lines" aria-live="polite"></ol><p class="chat-empty" hidden></p><div class="chat-quick" role="group" aria-label="${t("chat.quickChat")}">${CHIPS.map((q) => `<button type="button" class="chat-chip" data-chat-quick="${q}">${quickLine(q)}</button>`).join("")}</div><form class="chat-form"><input id="chat-input" class="chat-input" type="text" enterkeyhint="send" autocomplete="off" autocapitalize="sentences" maxlength="${CHAT_LIMITS.length}" aria-label="${t("chat.input")}"><button type="submit" class="chat-send" aria-label="${t("chat.send")}">${iconLabel("send", t("chat.send"))}</button></form><p class="chat-note" role="status"></p>`;
   document.body.append(button, drawer);
   const tabs = drawer.querySelector<HTMLElement>(".chat-tabs")!;
   const list = drawer.querySelector<HTMLOListElement>(".chat-lines")!;
@@ -238,10 +249,10 @@ export function mountChat(hooks: ChatHooks): ChatView {
       const eye = who.firstElementChild!;
       eye.removeAttribute("aria-hidden");
       eye.setAttribute("role", "img");
-      eye.setAttribute("aria-label", "Watching");
+      eye.setAttribute("aria-label", t("chat.watching"));
     }
     const what = document.createElement("span");
-    what.textContent = l.quick ? quickText(l.quick) : (l.text ?? "");
+    what.textContent = l.quick ? quickLine(l.quick) : (l.text ?? "");
     body.append(who, what);
     li.append(body);
     return li;
@@ -251,12 +262,12 @@ export function mountChat(hooks: ChatHooks): ChatView {
     const li = document.createElement("li");
     li.className = "chat-stamp";
     li.setAttribute("role", "separator");
-    const t = document.createElement("time");
-    t.dateTime = new Date(at).toISOString();
-    t.textContent = stampText(at);
-    t.title = stampLong(at);
-    li.setAttribute("aria-label", stampLong(at));
-    li.append(t);
+    const time = document.createElement("time");
+    time.dateTime = new Date(at).toISOString();
+    time.textContent = stampText(at, Date.now(), stampLocale());
+    time.title = stampLong(at, stampLocale());
+    li.setAttribute("aria-label", time.title);
+    li.append(time);
     return li;
   }
   /** Lines with their time stamps between them. */
@@ -279,7 +290,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
     const menu = document.createElement("li");
     menu.className = "chat-menu";
     const plain = () => {
-      menu.innerHTML = `<button type="button" data-chat-act="mute">${iconLabel("sound", "Mute")}</button><button type="button" data-chat-act="block">${iconLabel("block", "Block")}</button><button type="button" data-chat-act="report">${iconLabel("report", "Report")}</button>`;
+      menu.innerHTML = `<button type="button" data-chat-act="mute">${iconLabel("sound", t("chat.mute"))}</button><button type="button" data-chat-act="block">${iconLabel("block", t("chat.block"))}</button><button type="button" data-chat-act="report">${iconLabel("report", t("chat.report"))}</button>`;
     };
     plain();
     menu.addEventListener("click", async (e) => {
@@ -291,7 +302,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
         muted.add(l.from.id);
         menu.remove();
         renderLines();
-        say(`${l.from.name} is muted until you restart the game.`);
+        say(t("chat.muted", { name: l.from.name }));
       } else if (act === "block") {
         menu.remove();
         if (await hooks.block(l.from.id, l.from.name)) {
@@ -299,8 +310,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
           renderLines();
         }
       } else if (act === "report") {
-        menu.innerHTML = `<p>Report this message from <b></b>? The last messages go with it.</p><button type="button" data-chat-act="send">${iconLabel("report", "Report")}</button><button type="button" data-chat-act="cancel">${iconLabel("cancel", "Cancel")}</button>`;
-        menu.querySelector("b")!.textContent = l.from.name;
+        menu.innerHTML = `<p>${t("chat.report.ask", { name: `<b>${esc(l.from.name)}</b>` })}</p><button type="button" data-chat-act="send">${iconLabel("report", t("chat.report"))}</button><button type="button" data-chat-act="cancel">${iconLabel("cancel", t("chat.cancel"))}</button>`;
       } else if (act === "cancel") menu.remove();
       else if (act === "send" && active) {
         const reply = await hooks.report(
@@ -311,8 +321,8 @@ export function mountChat(hooks: ChatHooks): ChatView {
         menu.remove();
         say(
           reply.ok
-            ? "Report sent. Thank you: we look at every report."
-            : (reply.error ?? "Couldn't send the report. Try again."),
+            ? t("chat.report.sent")
+            : (reply.error ?? t("chat.report.failed")),
         );
       }
     });
@@ -340,7 +350,16 @@ export function mountChat(hooks: ChatHooks): ChatView {
       const n = friendUnseen.get(f.id) ?? 0;
       b.setAttribute(
         "aria-label",
-        `${f.name}, ${f.online ? "online" : "offline"}${n ? `, ${n} new` : ""}`,
+        t(
+          f.online
+            ? n
+              ? "chat.friend.onlineNew"
+              : "chat.friend.online"
+            : n
+              ? "chat.friend.offlineNew"
+              : "chat.friend.offline",
+          { name: f.name, n },
+        ),
       );
       const dot = document.createElement("i");
       dot.className = f.online ? "is-online" : "";
@@ -375,25 +394,25 @@ export function mountChat(hooks: ChatHooks): ChatView {
     list.scrollTop = listing ? 0 : list.scrollHeight;
     empty.textContent =
       mode === "off"
-        ? "Chat is off. Turn it on with the gear above."
+        ? t("chat.empty.off")
         : !active
-          ? "Invite a friend to a party, or join a room, to chat."
+          ? t("chat.empty.nowhere")
           : listing
             ? friends === null
-              ? "Loading your friends…"
+              ? t("chat.empty.loading")
               : friends.length
                 ? ""
-                : "Add friends from Friends on the Lobby's left to message them here."
+                : t("chat.empty.noFriends")
             : active === "team"
-              ? "Only your team reads this. Agree on your fighters here."
+              ? t("chat.empty.team")
               : active === "room" && open.includes("team")
-                ? "Both teams read Room. Plan your picks in Team."
-                : "No messages yet. Say hi!";
+                ? t("chat.empty.room")
+                : t("chat.empty.none");
   }
 
   function renderForm() {
     const me = hooks.me();
-    const own = active
+    const refused = active
       ? typingRefusal({
           channel: active,
           inBattle: false,
@@ -401,18 +420,19 @@ export function mountChat(hooks: ChatHooks): ChatView {
           mode,
         })
       : null;
+    const own = refused && refusalLine(refused);
     // Your own setting first, then the server's switch, then the channel.
     const refusal = !active
-      ? "Nobody to chat with yet."
+      ? t("chat.form.nobody")
       : active === "friend" && !friendTo
-        ? "Choose a friend."
+        ? t("chat.form.chooseFriend")
         : mode !== "free"
           ? own
           : !freeText
-            ? "Quick chat only for now."
+            ? t("chat.form.quickOnly")
             : own;
     input.disabled = !!refusal;
-    input.placeholder = refusal ?? "Message";
+    input.placeholder = refusal || t("chat.input");
     form.querySelector<HTMLButtonElement>(".chat-send")!.disabled = !!refusal;
     for (const b of Array.from(
       quick.querySelectorAll<HTMLButtonElement>("button"),
@@ -435,7 +455,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
     setHudAttribute(
       button,
       "aria-label",
-      total ? `Chat, ${total} new` : "Chat",
+      total ? t("chat.buttonNew", { n: total }) : t("chat.button"),
     );
   }
 
@@ -568,12 +588,10 @@ export function mountChat(hooks: ChatHooks): ChatView {
     refreshPush();
   });
   const PUSH_NOTE: Record<PushState, string> = {
-    on: "On for this device: a notification when a friend messages you while you're away (it says who, not what), and news from the admins if you keep it on below.",
-    off: "Get a notification when a friend messages you while you're away (it says who, not what), and news from the admins.",
-    "install-first":
-      "On iPhone and iPad, add the game to your Home Screen first (Share, then Add to Home Screen), and turn this on there.",
-    blocked:
-      "Notifications are blocked for this game in your browser settings.",
+    on: t("chat.push.note.on"),
+    off: t("chat.push.note.off"),
+    "install-first": t("chat.push.note.installFirst"),
+    blocked: t("chat.push.note.blocked"),
     unsupported: "",
   };
   let pushNow: PushState | "server-off" = "unsupported";
@@ -664,18 +682,18 @@ export function mountChat(hooks: ChatHooks): ChatView {
       { quick: chip.dataset.chatQuick as ChatQuick },
       to?.id,
     );
-    if (!reply.ok) say(reply.error ?? "Couldn't send. Try again.");
+    if (!reply.ok) say(refusalLine(reply.error ?? t("chat.sendFailed")));
     else offlineNote(to, reply.kept);
   });
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     if (!active || input.disabled) return;
     const checked = filterChat(input.value);
-    if (!checked.ok) return say(checked.error);
+    if (!checked.ok) return say(refusalLine(checked.error));
     const to = active === "friend" ? friendTo : null;
     if (active === "friend" && !to) return;
     const reply = await hooks.send(active, { text: input.value }, to?.id);
-    if (!reply.ok) return say(reply.error ?? "Couldn't send. Try again.");
+    if (!reply.ok) return say(refusalLine(reply.error ?? t("chat.sendFailed")));
     input.value = "";
     offlineNote(to, reply.kept);
   });
@@ -683,7 +701,7 @@ export function mountChat(hooks: ChatHooks): ChatView {
   function offlineNote(to: { id: string } | null, kept?: boolean) {
     if (!to || kept !== false) return;
     const f = friends?.find((x) => x.id === to.id);
-    if (f && !f.online) say(`${f.name} is offline and won't see this one.`);
+    if (f && !f.online) say(t("chat.friend.away", { name: f.name }));
   }
   // Typing in the box doesn't steer the fighter or open other shortcuts.
   input.addEventListener("keydown", (e) => {

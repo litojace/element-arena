@@ -189,7 +189,7 @@ const lines: Lines<typeof server> = {
     "Bị báo cáo nhiều lần nên bạn tạm thời không gõ chat được. Chat nhanh vẫn dùng được nha.",
   "server.chat.stopped":
     "Quản trị viên đã tạm dừng chat của bạn đến {until} UTC. Chat nhanh vẫn dùng được nha.",
-  "server.chat.type": "Gõ tin nhắn nha.",
+  "server.chat.type": "Nhập tin nhắn đã nha.",
   "server.chat.links": "Không gửi link trong chat được.",
   "server.chat.contact": "Không gửi email hay số điện thoại trong chat được.",
   "server.chat.settingOff": "Chat đang tắt trong cài đặt của bạn.",

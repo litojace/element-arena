@@ -16,6 +16,8 @@ import { results } from "./areas/results/en";
 import { server } from "./areas/server/en";
 import { settings } from "./areas/settings/en";
 import { welcome } from "./areas/welcome/en";
+import { plaza } from "./areas/plaza/en";
+import { chat } from "./areas/chat/en";
 import type { Lines, Locale } from "./define";
 
 /**
@@ -37,6 +39,8 @@ const AREAS = [
   lobby,
   server,
   misc,
+  plaza,
+  chat,
 ] as const;
 
 type Area = (typeof AREAS)[number];

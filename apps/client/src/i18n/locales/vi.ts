@@ -17,6 +17,8 @@ import front from "../areas/front/vi";
 import lobby from "../areas/lobby/vi";
 import server from "../areas/server/vi";
 import misc from "../areas/misc/vi";
+import plaza from "../areas/plaza/vi";
+import chat from "../areas/chat/vi";
 
 const lines: Messages = {
   ...settings,
@@ -32,5 +34,7 @@ const lines: Messages = {
   ...lobby,
   ...server,
   ...misc,
+  ...plaza,
+  ...chat,
 };
 export default lines;

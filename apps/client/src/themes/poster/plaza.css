@@ -569,9 +569,12 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-shadow: var(--bare-word-edge);
+  /* One line in every language ("Hôm nay", "Biểu cảm" broke in two). */
+  white-space: nowrap;
 }
+/* The word under the gift box, in the player's language (plaza-scene.ts). */
 :root[data-ui="poster"] .plaza-layer #pz-treat::after {
-  content: "Gifts";
+  content: attr(data-word);
 }
 /* The count: a small red badge on the box's top right corner. */
 :root[data-ui="poster"] .plaza-layer #pz-treat > small,

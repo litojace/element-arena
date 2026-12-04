@@ -182,7 +182,7 @@ const lines: Lines<typeof server> = {
     "管理员已暂停你的聊天，直到 {until} UTC。快捷聊天照常可用。",
   "server.chat.type": "请输入消息。",
   "server.chat.links": "聊天里不能发链接。",
-  "server.chat.contact": "聊天里不能发邮箱或电话号码。",
+  "server.chat.contact": "聊天里不能发邮箱和电话号码。",
   "server.chat.settingOff": "你在设置里关闭了聊天。",
   "server.chat.guest": "注册账号后才能打字聊天。",
   "server.chat.quickOnly": "你的聊天设为仅快捷聊天。",

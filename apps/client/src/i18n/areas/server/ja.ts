@@ -210,7 +210,7 @@ const lines: Lines<typeof server> = {
   "server.chat.contact": "チャットではメールアドレスや電話番号を送れないよ。",
   "server.chat.settingOff": "設定でチャットがオフになってるよ。",
   "server.chat.guest": "チャットで文字を打つにはアカウントを作ってね。",
-  "server.chat.quickOnly": "チャットがクイックチャットのみに設定されてるよ。",
+  "server.chat.quickOnly": "チャットがクイックチャットのみの設定だよ。",
   "server.chat.place": "ここではクイックチャットが使えるよ。",
   "server.chat.battle": "バトル中はクイックチャットを使ってね。",
   "server.chat.callsBattles": "合図はバトル中だけ使えるよ。",

@@ -20,6 +20,8 @@ import {
   PLAZA_TREES,
   type PlazaPlace,
 } from "../../../../packages/shared/src/plaza";
+import { t } from "../i18n";
+import { placeName, placePin } from "./plaza-words";
 
 const W = PLAZA.width,
   H = PLAZA.height;
@@ -152,7 +154,7 @@ export function mapPinsHtml(
   return places
     .map((p) => {
       const { fx, fy } = mapFrac(p.x, p.y);
-      return `<button type="button" class="pz-pin${questHere(p) ? " quest" : ""}${p.label ? ` ${p.label}` : ""}" data-place="${p.id}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy * 100).toFixed(2)}%" aria-label="Go to ${p.name}">${icon(p.icon)}<span>${p.pin ?? p.name}</span></button>`;
+      return `<button type="button" class="pz-pin${questHere(p) ? " quest" : ""}${p.label ? ` ${p.label}` : ""}" data-place="${p.id}" style="left:${(fx * 100).toFixed(2)}%;top:${(fy * 100).toFixed(2)}%" aria-label="${t("plaza.map.goTo", { place: placeName(p) })}">${icon(p.icon)}<span>${placePin(p)}</span></button>`;
     })
     .join("");
 }
