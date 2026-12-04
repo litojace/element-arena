@@ -8,6 +8,7 @@
  * the same host as its Site URL. The old paths are still recognised so links
  * already sitting in inboxes keep working wherever those paths are served.
  */
+import { t } from "./i18n";
 export type AuthReturn = "email-confirmed" | "reset-password" | "auth-callback";
 
 const PATHS: Record<string, AuthReturn> = {
@@ -64,14 +65,9 @@ export function readAuthError(search: string, hash: string) {
 export function authErrorMessage(kind: AuthReturn | undefined, code: string) {
   const expired = code === "otp_expired" || code === "access_denied";
   if (kind === "reset-password")
-    return expired
-      ? "This password reset link has expired or was already used. Use “Forgot password?” to get a new one."
-      : "That password reset link didn't work. Use “Forgot password?” to get a new one.";
-  if (kind === "auth-callback")
-    return "Sign-in didn't finish. Please try again.";
-  return expired
-    ? "This email link has expired or was already used. If you already confirmed your email, just log in."
-    : "That email link didn't work. Please try again.";
+    return expired ? t("front.link.resetExpired") : t("front.link.resetFailed");
+  if (kind === "auth-callback") return t("front.link.signIn");
+  return expired ? t("front.link.emailExpired") : t("front.link.emailFailed");
 }
 
 const ERROR_KEYS = ["error", "error_code", "error_description", "sb"];

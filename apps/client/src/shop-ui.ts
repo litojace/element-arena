@@ -43,17 +43,10 @@ export function picksCountdown(now = serverNow()) {
 }
 /**
  * A longer countdown in the player's language: "28 d 6 h", "7 h 12 min"
- * or "5 min" (never less than a minute), as ui/countdown.ts's
- * countdownText words it in English.
+ * or "5 min" (never less than a minute). The same as ui/countdown.ts's
+ * countdownText.
  */
-export function countdownWords(ms: number) {
-  const minutes = Math.max(1, Math.round(ms / 60_000));
-  const d = Math.floor(minutes / 1440),
-    h = Math.floor((minutes % 1440) / 60),
-    m = minutes % 60;
-  if (d) return t("progress.time.dh", { d, h });
-  return h ? t("progress.time.hm", { h, m }) : t("progress.time.m", { m });
-}
+export { countdownText as countdownWords } from "./ui/countdown";
 
 /** A small picture of the actual item; only skins and Colors use a fighter. */
 export function itemPicture(

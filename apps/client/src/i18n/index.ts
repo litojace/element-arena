@@ -20,7 +20,9 @@
  * language then picks the first one (docs/localization.md, "Rollout").
  */
 import { fighters } from "./areas/fighters";
+import { front } from "./areas/front";
 import { hub } from "./areas/hub";
+import { lobby } from "./areas/lobby";
 import { match } from "./areas/match";
 import { players } from "./areas/players";
 import { progress } from "./areas/progress";
@@ -47,6 +49,8 @@ const AREAS = [
   quips,
   fighters,
   welcome,
+  front,
+  lobby,
 ] as const;
 
 type Area = (typeof AREAS)[number];

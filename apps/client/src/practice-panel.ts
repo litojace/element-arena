@@ -2,6 +2,7 @@ import { CHARACTERS, type CharacterId } from "@arena/shared";
 import { iconLabel, menuIcon } from "./menu-icons";
 import { PRACTICE_DPS_WINDOW } from "./practice-meter";
 import "./practice-panel.css";
+import { t } from "./i18n";
 
 /**
  * Solo test mode's panel: the numbers on top, then the set-up (fighter and
@@ -10,13 +11,17 @@ import "./practice-panel.css";
  * ones main.ts wires up.
  */
 export const PRACTICE_STATS = [
-  ["last", "Last hit"],
-  ["dps", `DPS ${PRACTICE_DPS_WINDOW}s`],
-  ["dealt", "Dealt"],
-  ["taken", "Taken"],
-  ["skills", "Skills"],
+  ["last"],
+  ["dps"],
+  ["dealt"],
+  ["taken"],
+  ["skills"],
 ] as const;
 export type PracticeStat = (typeof PRACTICE_STATS)[number][0];
+const statLabel = (id: PracticeStat) =>
+  id === "dps"
+    ? t("lobby.practice.dps", { s: PRACTICE_DPS_WINDOW })
+    : t(`lobby.practice.${id}`);
 
 /** One switch: a real checkbox (tests and keyboards use it), drawn as a toggle. */
 function toggle(id: string, label: string, hint: string) {
@@ -31,29 +36,29 @@ export function practicePanelMarkup(current: CharacterId) {
     )
     .join("");
   const stats = PRACTICE_STATS.map(
-    ([id, label]) =>
-      `<span class="pp-stat"><b class="ui-num" id="practice-${id}">0</b><small>${label}</small></span>`,
+    ([id]) =>
+      `<span class="pp-stat"><b class="ui-num" id="practice-${id}">0</b><small>${statLabel(id)}</small></span>`,
   ).join("");
   return (
-    `<details id="practice-settings" class="practice-settings"><summary>Practice</summary>` +
+    `<details id="practice-settings" class="practice-settings"><summary>${t("lobby.practice.summary")}</summary>` +
     `<div class="practice-panel pp" role="group" aria-labelledby="pp-title">` +
-    `<header class="pp-head"><span class="pp-title"><span class="pp-icon" aria-hidden="true">${menuIcon("target")}</span><span><b id="pp-title">Solo test</b><small>The target respawns · no XP or rank here</small></span></span><button type="button" class="pp-close" id="practice-close" aria-label="Close Practice">×</button></header>` +
-    `<div class="pp-stats" id="practice-stats" role="group" aria-label="Your numbers">${stats}</div>` +
+    `<header class="pp-head"><span class="pp-title"><span class="pp-icon" aria-hidden="true">${menuIcon("target")}</span><span><b id="pp-title">${t("hub.mode.practice")}</b><small>${t("lobby.practice.sub")}</small></span></span><button type="button" class="pp-close" id="practice-close" aria-label="${t("lobby.practice.close")}">×</button></header>` +
+    `<div class="pp-stats" id="practice-stats" role="group" aria-label="${t("lobby.practice.numbers")}">${stats}</div>` +
     `<div class="pp-grid">` +
-    `<label class="pp-item pp-fighter" for="practice-character"><span class="pp-item-text"><b>Fighter</b><small>Resets the arena</small></span><select id="practice-character">${options}</select></label>` +
+    `<label class="pp-item pp-fighter" for="practice-character"><span class="pp-item-text"><b>${t("lobby.practice.fighter")}</b><small>${t("lobby.practice.fighter.hint")}</small></span><select id="practice-character">${options}</select></label>` +
     toggle(
       "practice-unlimited",
-      "No cooldowns",
-      "Skills and ultimate always ready",
+      t("lobby.practice.noCooldowns"),
+      t("lobby.practice.noCooldowns.hint"),
     ) +
     toggle(
       "practice-attacks",
-      "Target attacks",
-      "It fights back and drops ground fire",
+      t("lobby.practice.attacks"),
+      t("lobby.practice.attacks.hint"),
     ) +
-    toggle("practice-ex", "EX skills", "Skills 1–3 cast as their EX version") +
+    toggle("practice-ex", t("lobby.practice.ex"), t("lobby.practice.ex.hint")) +
     `</div>` +
-    `<div class="pp-actions"><button type="button" class="secondary btn-secondary" id="practice-reset">${iconLabel("again", "Reset arena")}</button><button type="button" class="quiet leave-button" id="practice-exit">${iconLabel("leave", "Exit test mode")}</button></div>` +
+    `<div class="pp-actions"><button type="button" class="secondary btn-secondary" id="practice-reset">${iconLabel("again", t("lobby.practice.reset"))}</button><button type="button" class="quiet leave-button" id="practice-exit">${iconLabel("leave", t("lobby.practice.exit"))}</button></div>` +
     `</div></details>`
   );
 }
