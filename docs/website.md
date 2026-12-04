@@ -393,11 +393,14 @@ before.)
   not on main yet, so the page doesn't show it; add it when it merges.
 - **Make it yours** is one stage with four tabs: Skins (the spotlight as
   before), Heritage sets, Pets and Dens.
-  - **Heritage sets** (#860, #866, #869, #872): one figure from each of
-    Wa no Kokoro (Japanese), Arirang (Korean), Hua Yun (Chinese) and Alma
-    Mexicana (Mexican), each playing its victory in the fitting room
-    (`HERITAGE` in gen-data.ts and skins.spec.ts: Maneki Neko, Seonbi,
-    Wu Long, Luchador, picked by eye from ten recorded). The words are the
+  - **Heritage sets** (the five on main: Hồn Việt and #860, #866, #869,
+    #872): one figure from each of Hồn Việt (Vietnamese), Wa no Kokoro
+    (Japanese), Arirang (Korean), Hua Yun (Chinese) and Alma Mexicana
+    (Mexican), each playing its victory in the fitting room (`HERITAGE` in
+    gen-data.ts: Chim Lạc Đông Sơn, Maneki Neko, Seonbi, Wu Long, Luchador,
+    picked by eye; Hồn Việt's figures are featured skins already, so their
+    loops are recorded with the champions', and skins.spec.ts records the
+    other four). The words are the
     catalog's own, and the line says what each set is: "A set of Japanese
     heritage, made with care: 18 figures, one for every champion, each with
     its own story."

@@ -1421,8 +1421,8 @@ a.btn-play:focus-visible::before {
   padding-left: 12px;
   border-left: 4px solid var(--brand);
 }
-.shop-picks-4 {
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+.shop-picks-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
 }
 .plaza-picks-3 {
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;

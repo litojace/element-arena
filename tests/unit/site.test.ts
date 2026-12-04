@@ -364,7 +364,9 @@ describe("website", () => {
         ).toBe(true);
     }
     // One figure of each heritage set on the stage, a real skin of that set.
+    // Every heritage set (a figure for every champion, one culture each).
     for (const set of [
+      "hon-viet",
       "wa-no-kokoro",
       "arirang",
       "hua-yun",

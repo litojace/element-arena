@@ -405,6 +405,7 @@ const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="
 // The heritage sets: one Legendary skin for every champion in each, and one
 // figure of each set on the website's stage (skins.spec.ts HERITAGE).
 export const HERITAGE: [set: string, item: string, culture: string][] = [
+  ["hon-viet", "halcyra-hon-viet", "Vietnamese"],
   ["wa-no-kokoro", "auralynx-wa-no-kokoro", "Japanese"],
   ["arirang", "mystowl-arirang", "Korean"],
   ["hua-yun", "cindrake-hua-yun", "Chinese"],
@@ -424,7 +425,7 @@ const heritage = `<div class="shop-panel" id="heritage" role="tabpanel" aria-lab
     <div class="spot-wrap">
 ${spotsOf(heritagePieces)}
     </div>
-    <div class="shop-picks shop-picks-4" role="tablist" aria-label="Heritage sets">
+    <div class="shop-picks shop-picks-5" role="tablist" aria-label="Heritage sets">
 ${picksOf(heritagePieces)}
     </div>
   </div>

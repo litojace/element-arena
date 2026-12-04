@@ -2851,9 +2851,79 @@
               <div class="spot-wrap">
                 <article
                   class="spot r-legendary"
+                  id="spot-hon-viet"
+                  role="tabpanel"
+                  aria-labelledby="pick-shop-hon-viet"
+                >
+                  <div class="stage">
+                    <span class="stage-rays" aria-hidden="true"></span>
+                    <video
+                      muted
+                      loop
+                      playsinline
+                      preload="none"
+                      poster="img/skins/halcyra-hon-viet.webp"
+                      width="720"
+                      height="720"
+                      aria-label="Chim Lạc Đông Sơn in the game's fitting room, playing its victory"
+                    >
+                      <source
+                        src="media/skins/halcyra-hon-viet.mp4"
+                        type="video/mp4"
+                      />
+                    </video>
+                    <span class="stage-sparks" aria-hidden="true"></span>
+                    <span class="stage-slash" aria-hidden="true"></span>
+                    <button
+                      type="button"
+                      class="motion"
+                      data-motion-toggle
+                      aria-label="Pause motion"
+                    >
+                      <svg
+                        class="i-pause"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M7 5h4v14H7zM13 5h4v14h-4z"
+                          fill="currentColor"
+                        /></svg
+                      ><svg
+                        class="i-play"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path d="M8 5l11 7-11 7z" fill="currentColor" />
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="spot-tx">
+                    <p class="spot-r">Legendary · Hồn Việt</p>
+                    <h3>Chim Lạc Đông Sơn</h3>
+                    <p class="spot-k">Halcyra skin</p>
+                    <p class="spot-d">
+                      A figure of Vietnamese heritage in full costume with props
+                      of its story, glowing embroidery, a drum landing and a
+                      lantern victory
+                    </p>
+                    <p class="spot-note">
+                      A set of Vietnamese heritage, made with care: 18 figures,
+                      one for every champion, each with its own story.
+                    </p>
+                    <a
+                      class="btn btn-play spot-go"
+                      href="https://play.tussletails.com/"
+                      >Try it on in the Shop</a
+                    >
+                  </div>
+                </article>
+                <article
+                  class="spot r-legendary"
                   id="spot-wa-no-kokoro"
                   role="tabpanel"
                   aria-labelledby="pick-shop-wa-no-kokoro"
+                  hidden
                 >
                   <div class="stage">
                     <span class="stage-rays" aria-hidden="true"></span>
@@ -3130,7 +3200,7 @@
                 </article>
               </div>
               <div
-                class="shop-picks shop-picks-4"
+                class="shop-picks shop-picks-5"
                 role="tablist"
                 aria-label="Heritage sets"
               >
@@ -3138,10 +3208,29 @@
                   type="button"
                   class="shop-pick r-legendary"
                   role="tab"
-                  id="pick-shop-wa-no-kokoro"
-                  aria-controls="spot-wa-no-kokoro"
+                  id="pick-shop-hon-viet"
+                  aria-controls="spot-hon-viet"
                   aria-selected="true"
                   tabindex="0"
+                >
+                  <img
+                    src="img/skins/halcyra-hon-viet-thumb.webp"
+                    alt=""
+                    width="192"
+                    height="192"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  <span>Hồn Việt</span>
+                </button>
+                <button
+                  type="button"
+                  class="shop-pick r-legendary"
+                  role="tab"
+                  id="pick-shop-wa-no-kokoro"
+                  aria-controls="spot-wa-no-kokoro"
+                  aria-selected="false"
+                  tabindex="-1"
                 >
                   <img
                     src="img/skins/auralynx-wa-no-kokoro-thumb.webp"
