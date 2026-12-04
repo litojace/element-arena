@@ -108,6 +108,41 @@ describe("smart spawns", () => {
       [260, 650],
     ]);
   });
+  it("ffa spots spread about the old starts, not pushed out to the zone's edge", () => {
+    // Corners on one side are 400 apart. A wider minimum gap sent 26-40% of
+    // fighters to the zone's outer corner and moved champions up to 10
+    // points against Hard bots (ffa-worker.ts, 4 Dec).
+    for (const sides of [
+      [0, 1, 2],
+      [0, 1, 2, 3],
+    ]) {
+      let fallbacks = 0,
+        gap = 0,
+        pairs = 0;
+      for (const seed of SEEDS) {
+        const p = plan("ffa", sides, seed);
+        const spots = sides.map((_, i) => spot(p, i));
+        for (const v of spots)
+          // A fallback lands exactly on the point; a draw only near it.
+          if (
+            PVP_SPAWNS.corners.some((z) => {
+              const f = fallbackPoint(z);
+              return f.x === v.x && f.y === v.y;
+            })
+          )
+            fallbacks++;
+        for (let a = 0; a < spots.length; a++)
+          for (let b = a + 1; b < spots.length; b++)
+            if (Math.abs(spots[a].x - spots[b].x) < 300) {
+              gap += Math.abs(spots[a].y - spots[b].y);
+              pairs++;
+            }
+      }
+      expect(fallbacks).toBe(0);
+      expect(gap / pairs).toBeGreaterThan(380);
+      expect(gap / pairs).toBeLessThan(420);
+    }
+  });
   it("ffa 3: three distinct corners, and the empty one varies", () => {
     const empty = new Set<number>();
     for (const seed of SEEDS) {

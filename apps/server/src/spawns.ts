@@ -31,8 +31,13 @@ export interface SpawnPlan {
   /** Side → its corner (CornerZones order). */
   corners: Map<number, Corner>;
 }
-/** How far apart opponents should start (px), when their corners allow. */
-export const MIN_APART = { duel: 1000, teams: 800, ffa: 520 } as const;
+/**
+ * How far apart opponents should start (px), when their zones allow. Below
+ * the gap between their zones' middles, so a spot is rarely redrawn: a
+ * free-for-all's corners on one side are 400 apart, and 520 pushed fighters
+ * out to the zone's edge (tests/unit/spawns.test.ts).
+ */
+export const MIN_APART = { duel: 1000, teams: 800, ffa: 300 } as const;
 const TRIES = 12;
 /** A zone's corner farthest from the court's middle, 40 px in on each axis. */
 export function fallbackPoint(zone: Rect): Vec {
