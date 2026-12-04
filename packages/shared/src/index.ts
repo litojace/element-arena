@@ -4841,18 +4841,18 @@ export interface SpawnZones {
 }
 /**
  * Today's courts' start areas, clear of the blocks, vents and the pool, a
- * half-turn apart (each court plays the same from either side). Duels and
- * 2v2 start about where they did before the courts, at a random spot near
- * there: from the corners, a melee fighter could pin the other in one at once
+ * half-turn apart (each court plays the same from either side). Every mode
+ * starts about where it did before the courts, at a random spot near there
+ * (a free-for-all's corners shuffled): from the corners, a melee fighter could pin the other in one at once
  * (Pangrove won 67% of duels against Hard bots) and 2v2 partners started
  * twice as far apart (tests/unit/spawns.test.ts).
  */
 export const PVP_SPAWNS: SpawnZones = {
   corners: [
-    { x: 120, y: 110, w: 260, h: 200 },
-    { x: 1220, y: 110, w: 260, h: 200 },
-    { x: 1220, y: 590, w: 260, h: 200 },
-    { x: 120, y: 590, w: 260, h: 200 },
+    { x: 180, y: 170, w: 160, h: 160 },
+    { x: 1260, y: 170, w: 160, h: 160 },
+    { x: 1260, y: 570, w: 160, h: 160 },
+    { x: 180, y: 570, w: 160, h: 160 },
   ],
   duel: [
     { x: 170, y: 370, w: 160, h: 160 },

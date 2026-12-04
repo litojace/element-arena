@@ -96,6 +96,18 @@ describe("smart spawns", () => {
       );
     }
   });
+  it("ffa corners sit about the old corner starts", () => {
+    // Deeper in the corners, a 4-player free-for-all moved several
+    // champions 6 to 9 points against Hard bots (ffa-worker.ts, 4 Dec).
+    expect(
+      PVP_SPAWNS.corners.map((z) => [z.x + z.w / 2, z.y + z.h / 2]),
+    ).toEqual([
+      [260, 250],
+      [1340, 250],
+      [1340, 650],
+      [260, 650],
+    ]);
+  });
   it("ffa 3: three distinct corners, and the empty one varies", () => {
     const empty = new Set<number>();
     for (const seed of SEEDS) {
