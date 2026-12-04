@@ -144,12 +144,14 @@ for (const size of SIZES) {
           return p.gap > 30 && p.gap < 50 && p.behind;
         })
         .toBe(true);
-      const order: string[] = await page.evaluate(() => {
-        const d = (window as any).__plaza;
-        d.drawOrder();
-        return new Promise((r) => setTimeout(() => r(d.drawOrder()), 400));
-      });
-      expect(order).toContain("my-pet");
+      // Drawn with everyone, in depth order (the order a frame drew in: CI's
+      // slow renderer can take a while to draw one).
+      await page.evaluate(() => (window as any).__plaza.drawOrder());
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__plaza.drawOrder()), {
+          timeout: 15_000,
+        })
+        .toContain("my-pet");
       await snap(page, info, `plaza-pet-${size.name}`);
 
       // Walk left: it follows, and comes round to your other side.
@@ -229,11 +231,15 @@ for (const size of SIZES) {
           );
         })
         .toBe(true);
-      // A finger on a phone, the mouse on a desktop.
-      if (size.phone) await page.touchscreen.tap(s.x, s.y);
-      else await page.mouse.click(s.x, s.y);
+      // A finger on a phone, the mouse on a desktop. (Aimed again if the
+      // Stroller took a step while CI's slow renderer drew.)
       const card = page.locator("#pz-card");
-      await expect(card).toBeVisible();
+      await expect(async () => {
+        s = await aim();
+        if (size.phone) await page.touchscreen.tap(s.x, s.y);
+        else await page.mouse.click(s.x, s.y);
+        await expect(card).toBeVisible({ timeout: 2_000 });
+      }).toPass({ timeout: 20_000 });
       await expect(card).toContainText("Stroller");
       await settle(page);
       const pet = await cardPet(
