@@ -38,6 +38,17 @@ FPS = 60
 # skin's effect in full (the victory's sign, the ultimate after its flash),
 # the Classic look in the ready stance its entrance ends on.
 POSTER_AT = {"victory": 1.0, "ultimate": 0.9, "entrance": 2.6}
+# The strip's thumbnail is the figure standing (owner, 4 Dec: a victory's
+# poster can catch it crouched mid-move): the first action's end, where
+# every action settles back into the stance, a few frames before its last.
+THUMB_FROM_END = 6
+
+
+def standing(name: str) -> Image.Image:
+    src = FRAMES / name
+    seg = json.loads((src / "meta.json").read_text())["segments"][0]
+    at = seg["start"] + seg["length"] - THUMB_FROM_END
+    return Image.fromarray(load(src, at, SIZE).astype(np.uint8))
 
 
 def load(src: Path, i: int, size: int) -> np.ndarray:
@@ -92,7 +103,7 @@ def make(name: str):
     at = min(segments[0]["length"] - 1, round(POSTER_AT[segments[0]["action"]] * FPS))
     still = Image.fromarray(np.clip(loop[at], 0, 255).astype(np.uint8))
     still.save(img / f"{name}.webp", "WEBP", quality=80, method=6)
-    thumb(still, img / f"{name}-thumb.webp")
+    thumb(standing(name), img / f"{name}-thumb.webp")
     kb = lambda p: p.stat().st_size // 1024
     print(f"{name}: {length} frames ({length / FPS:.2f} s), {kb(mp4)} KB")
     return mp4.stat().st_size
@@ -107,12 +118,12 @@ def thumb(still: Image.Image, out: Path):
 
 
 def main():
-    # --thumbs: only cut the thumbnails again, from the posters on disk.
+    # --thumbs: only cut the thumbnails again, from the recorded frames.
     if sys.argv[1:2] == ["--thumbs"]:
         img = SITE / "img/skins"
         posters = [p for p in sorted(img.glob("*.webp")) if not p.stem.endswith("-thumb")]
         for p in posters:
-            thumb(Image.open(p).convert("RGB"), img / f"{p.stem}-thumb.webp")
+            thumb(standing(p.stem), img / f"{p.stem}-thumb.webp")
         print(f"{len(posters)} thumbnails at {THUMB} px")
         return
     if not FRAMES.is_dir():

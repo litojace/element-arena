@@ -86,7 +86,7 @@ for production on Linux, `npm run dev` for local work.)
   Deploy at a quiet hour, or check `arena-drain-done` in the logs.
 - **Room lobbies move.** A room waiting in its lobby can't start on the old
   server; its players move to the new one and open or join the room again
-  ("The game moved to its new version: open or join the room again.").
+  ("The game just updated. Open or join the room again.").
 - **Noticing the switch needs the public address.** Without
   `RENDER_EXTERNAL_URL` (local, tests), or if the old server can't reach it,
   nothing is noticed early, and players move only once `SIGTERM` comes (as

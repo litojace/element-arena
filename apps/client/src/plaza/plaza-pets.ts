@@ -67,9 +67,11 @@ export const PET_RIG_MAX = 12;
 /** Further than this (a teleport, joining): it is just there. */
 const SNAP = 320;
 /**
- * Its wanders (pet-roam.ts): after 2.5 s of its person standing still, a
- * stroll at about a third of a walker's pace to spots 38–80 px round them
- * (a step or two past their shadow), the ground's depth halving up and down.
+ * Its errands (pet-roam.ts): well-behaved at heel (owner, 4 Dec: "đứng
+ * ngoan ngoãn hơn"), its first errand after 5 s of its person standing
+ * still and then one every 9–16 s: a stroll at about a quarter of a
+ * walker's pace to a spot 34–60 px round them (a step or two past their
+ * shadow, the ground's depth halving up and down), or a trick at heel.
  */
 /** Open ground: walls, houses, trees, the pond leave a pet standing here. */
 function plazaGround(x: number, y: number) {
@@ -77,10 +79,11 @@ function plazaGround(x: number, y: number) {
   return Math.abs(b.x - x) < 0.5 && Math.abs(b.y - y) < 0.5;
 }
 export const PET_ROAM = {
-  after: 2.5,
-  near: 38,
-  far: 80,
-  speed: 70,
+  after: 5,
+  rest: [9, 16],
+  near: 34,
+  far: 60,
+  speed: 55,
   depth: 0.55,
 } as const;
 
