@@ -27,7 +27,6 @@ import {
   isPetSpecies,
   petPowerLeft,
   petSkinPrice,
-  petTimeLeft,
   type PetPlanId,
   type PetSkin,
   type PetSpecies,
@@ -47,6 +46,7 @@ import {
   tag,
 } from "../ui/components";
 import { menuIcon } from "../menu-icons";
+import { t, translated } from "../i18n";
 
 export interface PetsData {
   /** The player's pets (null: not loaded, or the database has no pets yet). */
@@ -143,7 +143,32 @@ export function petSkinCheck(id: string, d: PetsData) {
 }
 /** A skin's price in coins (the Classic: 0). */
 const costOf = (skin: PetSkin) => petSkinPrice(skin.id) ?? 0;
-const planLabel = (days: number) => (days === 1 ? "1 day" : `${days} days`);
+const planLabel = (days: number) =>
+  t(days === 1 ? "progress.pets.plan.one" : "progress.pets.plan.other", {
+    n: days,
+  });
+/**
+ * A pet's power time left, short ("6d 23h", "5h 12m", "<1m"), in the
+ * player's language: pets.ts's petTimeLeft, worded here. Plain text:
+ * escape it into markup.
+ */
+export function petTimeWords(ms: number) {
+  const m = Math.floor(ms / 60_000);
+  if (m < 1) return `<${t("progress.pets.time.m", { m: 1 })}`;
+  const d = Math.floor(m / 1440),
+    h = Math.floor((m % 1440) / 60),
+    min = m % 60;
+  return d
+    ? t("progress.pets.time.dh", { d, h })
+    : h
+      ? t("progress.pets.time.hm", { h, m: min })
+      : t("progress.pets.time.m", { m: min });
+}
+/** A power's name and what it does, in the player's language. */
+const powerName = (id: keyof typeof PET_POWERS) =>
+  translated(`progress.pets.power.${id}`, PET_POWERS[id].name);
+const powerText = (id: keyof typeof PET_POWERS) =>
+  translated(`progress.pets.power.${id}.text`, PET_POWERS[id].text);
 /** The art, alive (the stage) or still (tiles, cards, the action bar). */
 export const petPicture = (
   skin: PetSkin,
@@ -165,56 +190,67 @@ export function petStageMarkup(view: PetsView, d: PetsData) {
   const skin = petSkinOf(view, d);
   const species = skin.species;
   const info = PETS[species];
-  const power = PET_POWERS[info.power];
   const owned = d.pets?.pets[species];
   const following = d.pets?.active === species;
   const wearing = petWorn(species, d) === skin.id;
-  const state =
+  const state = t(
     following && wearing
-      ? "Following you"
+      ? "progress.pets.state.following"
       : ownsPetSkin(skin.id, d)
         ? wearing
-          ? "Its look"
-          : "Owned"
-        : "Preview";
+          ? "progress.pets.state.itsLook"
+          : "progress.pets.state.owned"
+        : "progress.pets.state.preview",
+  );
   const left = petLeft(species, d);
   const awake = left > 0;
-  return `<section class="ui-split-stage fit-stage pet-stage" style="--pet-power:${PET_POWER_CSS[info.power]}" data-rarity="${skin.rarity}" aria-label="Pet stage" data-fit-region="stage"><div class="pet-stage-show" data-pet-stage="${skin.id}"><span class="pet-stage-pet">${petPicture(skin, "stage", true, `${info.name} in ${skin.name}`)}</span></div><div class="pet-stage-power${awake ? " is-awake" : ""}"><span class="pet-power-dot" aria-hidden="true"></span><b>${esc(power.name)}</b><small>${awake ? `Awake · ${petTimeLeft(left)}` : owned?.adopted ? "Asleep" : "Not adopted yet"}</small></div><div class="fit-stage-info"><span class="fit-row">${rarityTag(skin.rarity)}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(skin.name)}</b><small class="ui-note fit-stage-sub">${esc(info.name)} · ${esc(skin.description)}</small></div></section>`;
+  return `<section class="ui-split-stage fit-stage pet-stage" style="--pet-power:${PET_POWER_CSS[info.power]}" data-rarity="${skin.rarity}" aria-label="${t("progress.pets.stageLabel")}" data-fit-region="stage"><div class="pet-stage-show" data-pet-stage="${skin.id}"><span class="pet-stage-pet">${petPicture(skin, "stage", true, t("progress.pets.inSkin", { pet: info.name, skin: skin.name }))}</span></div><div class="pet-stage-power${awake ? " is-awake" : ""}"><span class="pet-power-dot" aria-hidden="true"></span><b>${esc(powerName(info.power))}</b><small>${awake ? t("progress.pets.awake", { time: esc(petTimeWords(left)) }) : t(owned?.adopted ? "progress.pets.asleep" : "progress.pets.notAdoptedYet")}</small></div><div class="fit-stage-info"><span class="fit-row">${rarityTag(skin.rarity)}<span class="ui-note">${state}</span></span><b class="fit-stage-name">${esc(skin.name)}</b><small class="ui-note fit-stage-sub">${esc(info.name)} · ${esc(skin.description)}</small></div></section>`;
 }
 
 /* ---------------------------------------------------------------- body */
 
 function speciesCard(species: PetSpecies, view: PetsView, d: PetsData) {
   const info = PETS[species];
-  const power = PET_POWERS[info.power];
+  const power = powerName(info.power);
   const owned = d.pets?.pets[species];
   const left = petLeft(species, d);
   const status =
     left > 0
-      ? `<span class="pet-card-status is-awake">${menuIcon("sparkle")}${petTimeLeft(left)}</span>`
+      ? `<span class="pet-card-status is-awake">${menuIcon("sparkle")}${esc(petTimeWords(left))}</span>`
       : owned?.adopted
-        ? `<span class="pet-card-status">Power asleep</span>`
+        ? `<span class="pet-card-status">${t("progress.pets.powerAsleep")}</span>`
         : !owned?.trialUsed
-          ? `<span class="pet-card-status is-free">Free day</span>`
-          : `<span class="pet-card-status">Not adopted</span>`;
+          ? `<span class="pet-card-status is-free">${t("progress.pets.freeDay")}</span>`
+          : `<span class="pet-card-status">${t("progress.pets.notAdopted")}</span>`;
+  const said = t(
+    left > 0
+      ? "progress.pets.card.awake"
+      : owned?.adopted
+        ? "progress.pets.powerAsleep"
+        : "progress.pets.notAdopted",
+    { time: petTimeWords(left) },
+  );
   const selected = petSpeciesOf(view, d) === species;
   const out = d.pets?.active === species;
   const skin = PET_SKIN_BY_ID[petWorn(species, d)];
-  return `<button type="button" class="pet-card" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-pressed="${selected}" data-pet-species="${species}" aria-label="${esc(`${info.name}: ${power.name}. ${left > 0 ? `Power awake, ${petTimeLeft(left)} left` : owned?.adopted ? "Power asleep" : "Not adopted"}${out ? ". Following you" : ""}`)}"><span class="pet-card-art">${petPicture(skin, `card-${species}`)}</span><b class="pet-card-name">${esc(info.name)}</b><small class="pet-card-power">${esc(power.name)}</small><span class="pet-card-line">${status}${out ? tag("Out", "ok") : ""}</span></button>`;
+  return `<button type="button" class="pet-card" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-pressed="${selected}" data-pet-species="${species}" aria-label="${esc(t(out ? "progress.pets.card.labelOut" : "progress.pets.card.label", { pet: info.name, power, status: said }))}"><span class="pet-card-art">${petPicture(skin, `card-${species}`)}</span><b class="pet-card-name">${esc(info.name)}</b><small class="pet-card-power">${esc(power)}</small><span class="pet-card-line">${status}${out ? tag(t("progress.pets.out"), "ok") : ""}</span></button>`;
 }
 
 function powerPanel(species: PetSpecies, d: PetsData) {
   const info = PETS[species];
-  const power = PET_POWERS[info.power];
+  const power = powerName(info.power);
   const owned = d.pets?.pets[species];
   const left = petLeft(species, d);
   const trial = !owned?.trialUsed
-    ? button("Free", {
+    ? button(t("progress.pets.free"), {
         kind: "ok",
-        after: `<small class="pet-plan-sub">${PET_TRIAL_HOURS} hours</small>`,
+        after: `<small class="pet-plan-sub">${t("progress.pets.trialHours", { hours: PET_TRIAL_HOURS })}</small>`,
         attrs: {
           "data-pet-try": species,
-          "aria-label": `Wake ${info.name}'s power free for ${PET_TRIAL_HOURS} hours`,
+          "aria-label": t("progress.pets.trialLabel", {
+            pet: info.name,
+            hours: PET_TRIAL_HOURS,
+          }),
         },
       })
     : "";
@@ -225,18 +261,22 @@ function powerPanel(species: PetSpecies, d: PetsData) {
       disabled: c.tooLong,
       attrs: {
         "data-pet-rent": p.id,
-        "aria-label": `${planLabel(p.days)} of ${power.name} for ${n(p.price)} coins`,
+        "aria-label": t("progress.pets.planLabel", {
+          plan: planLabel(p.days),
+          power,
+          price: n(p.price),
+        }),
         title: c.tooLong
-          ? `Up to ${PET_MAX_DAYS} days of power ahead`
+          ? t("progress.pets.planTooLong", { days: PET_MAX_DAYS })
           : undefined,
       },
     });
   }).join("");
   const awake =
     left > 0
-      ? `<span class="pet-power-left is-awake">${menuIcon("sparkle")}Awake · ${petTimeLeft(left)} left</span>`
-      : `<span class="pet-power-left">${owned?.adopted ? "Asleep: wake it with a plan" : `Adopt ${esc(info.name)}: ${owned?.trialUsed ? "any plan" : "its free day or a plan"}`}</span>`;
-  return `<section class="pet-power" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(`${info.name}'s power`)}"><div class="pet-power-head"><b class="pet-power-name">${esc(power.name)}</b>${awake}</div><p class="pet-power-text">${esc(power.text)}</p><div class="pet-plans${trial ? " has-trial" : ""}" role="group" aria-label="Wake its power">${trial}${plans}</div><p class="ui-note pet-fair">${menuIcon("info")}${esc(PET_FAIR_NOTE)} Your pet stays yours after its power sleeps; skins are yours for good.</p></section>`;
+      ? `<span class="pet-power-left is-awake">${menuIcon("sparkle")}${t("progress.pets.awakeLeft", { time: esc(petTimeWords(left)) })}</span>`
+      : `<span class="pet-power-left">${owned?.adopted ? t("progress.pets.asleepPlan") : t(owned?.trialUsed ? "progress.pets.adoptAny" : "progress.pets.adoptFree", { pet: esc(info.name) })}</span>`;
+  return `<section class="pet-power" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(t("progress.pets.powerLabel", { pet: info.name }))}"><div class="pet-power-head"><b class="pet-power-name">${esc(power)}</b>${awake}</div><p class="pet-power-text">${esc(powerText(info.power))}</p><div class="pet-plans${trial ? " has-trial" : ""}" role="group" aria-label="${t("progress.pets.wakeGroup")}">${trial}${plans}</div><p class="ui-note pet-fair">${menuIcon("info")}${esc(translated("progress.pets.fair", `${PET_FAIR_NOTE} Your pet stays yours after its power sleeps; skins are yours for good.`))}</p></section>`;
 }
 
 function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
@@ -248,14 +288,14 @@ function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
     id: skin.id,
     art: petPicture(skin, `tile-${skin.id}`),
     name: skin.name,
-    sub: cost ? `${PETS[skin.species].name}` : "Free",
+    sub: cost ? `${PETS[skin.species].name}` : t("progress.pets.free"),
     rarity: skin.rarity,
     foot: owns
       ? worn && following
-        ? `${menuIcon("check")}Out`
+        ? `${menuIcon("check")}${t("progress.pets.out")}`
         : worn
-          ? "Its look"
-          : "Owned"
+          ? t("progress.pets.state.itsLook")
+          : t("progress.pets.state.owned")
       : price(cost),
     footKind: owns ? "ok" : "default",
     pressed: petSkinOf(view, d).id === skin.id,
@@ -266,11 +306,11 @@ function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
 export function petsBody(view: PetsView, d: PetsData) {
   if (!d.pets)
     return d.loading
-      ? `<p class="ui-note" role="status">Loading your pets…</p>`
+      ? `<p class="ui-note" role="status">${t("progress.pets.loading")}</p>`
       : emptyState(
-          "Pets aren't available",
-          d.problem || "Pets need the latest database update. Try again soon.",
-          button("Try again", {
+          t("progress.pets.unavailable.title"),
+          d.problem || t("progress.pets.unavailable.text"),
+          button(t("progress.pets.retry"), {
             icon: "again",
             size: "s",
             attrs: { "data-fit-retry": true },
@@ -286,7 +326,7 @@ export function petsBody(view: PetsView, d: PetsData) {
       RANK[a.rarity] - RANK[b.rarity],
   );
   const have = skins.filter((s) => ownsPetSkin(s.id, d)).length;
-  return `<div class="pet-cards" role="group" aria-label="Pets">${PET_SPECIES_IDS.map((s) => speciesCard(s, view, d)).join("")}</div>${powerPanel(species, d)}<h3 class="pet-skins-head"><span>${esc(PETS[species].name)} skins</span><small class="ui-note">${have}/${skins.length} owned</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${skins.map((s) => skinTile(s, view, d)).join("")}</div>`;
+  return `<div class="pet-cards" role="group" aria-label="${t("progress.pets.group")}">${PET_SPECIES_IDS.map((s) => speciesCard(s, view, d)).join("")}</div>${powerPanel(species, d)}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have, total: skins.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${skins.map((s) => skinTile(s, view, d)).join("")}</div>`;
 }
 
 /* ---------------------------------------------------------------- foot */
@@ -299,7 +339,7 @@ const footText = (title: string, note: string, top = "") =>
 export function petsFoot(view: PetsView, d: PetsData) {
   if (!d.pets)
     return actionBar(
-      `${footText("Pets", "A companion at your side in battle.")}${status}`,
+      `${footText(t("progress.pets.foot.title"), t("progress.pets.foot.note"))}${status}`,
       "",
     ).replace(
       '<footer class="ui-panel-foot"',
@@ -313,20 +353,21 @@ export function petsFoot(view: PetsView, d: PetsData) {
   const top = rarityTag(skin.rarity);
   if (!ownsPetSkin(skin.id, d)) {
     const c = petSkinCheck(skin.id, d);
-    const buy = button("Buy", {
+    const need = t("progress.pets.needMore", { n: n(c.short) });
+    const buy = button(t("progress.pets.buy"), {
       kind: "primary",
       after: price(c.price),
       disabled: c.short > 0,
       attrs: {
         "data-pet-buy": skin.id,
-        title: c.short ? `You need ${n(c.short)} more coins` : undefined,
+        title: c.short ? need : undefined,
       },
     });
     return actionBar(
-      `${art}${footText(skin.name, c.unlimited ? "Testing: purchases don't spend coins" : c.short ? `You need ${n(c.short)} more coins` : `${esc(info.name)} skin · yours for good`, top)}${status}`,
+      `${art}${footText(skin.name, c.unlimited ? t("progress.pets.testing") : c.short ? need : t("progress.pets.skinForGood", { pet: esc(info.name) }), top)}${status}`,
       c.short
         ? actions(
-            button("Earn coins", {
+            button(t("progress.pets.earnCoins"), {
               icon: "missions",
               attrs: { "data-fit-missions": true },
             }),
@@ -339,19 +380,19 @@ export function petsFoot(view: PetsView, d: PetsData) {
   // plan); one button for that, not a second one here.
   if (!owned.adopted)
     return actionBar(
-      `${art}${footText(skin.name, owned.trialUsed ? `Wake ${esc(info.name)} with a plan above to take it along` : `Wake ${esc(info.name)} free above to take it along`, top)}${status}`,
+      `${art}${footText(skin.name, t(owned.trialUsed ? "progress.pets.wakePlan" : "progress.pets.wakeFree", { pet: esc(info.name) }), top)}${status}`,
       "",
     );
   const out = d.pets.active === species && petWorn(species, d) === skin.id;
   return actionBar(
-    `${art}${footText(skin.name, out ? `${esc(info.name)} is following you` : `Take ${esc(info.name)} into battle in it`, top)}${status}`,
+    `${art}${footText(skin.name, t(out ? "progress.pets.following" : "progress.pets.takeInto", { pet: esc(info.name) }), top)}${status}`,
     actions(
       out
-        ? button("Put away", {
+        ? button(t("progress.pets.putAway"), {
             icon: "cancel",
             attrs: { "data-pet-hide": true },
           })
-        : button("Take along", {
+        : button(t("progress.pets.takeAlong"), {
             kind: "ok",
             icon: "check",
             attrs: { "data-pet-wear": skin.id },

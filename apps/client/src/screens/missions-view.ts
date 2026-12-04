@@ -19,8 +19,10 @@ import {
   giftOn,
   type DailyGiftState,
 } from "../../../../packages/shared/src/daily-gifts";
+import { CHARACTERS } from "@arena/shared";
 import { giftLabel, tomorrowGift } from "../daily-gift";
 import { missionFeatExamples, missionHelp } from "../mission-help";
+import { locale, t, translated } from "../i18n";
 import { menuIcon } from "../menu-icons";
 import { picksCountdown } from "../shop-ui";
 import {
@@ -37,7 +39,34 @@ import {
 export const STREAK_DAYS = 7;
 /** XP each finished mission adds (the server's mission XP). */
 export const MISSION_XP = 50;
-const TIER_LABEL = { easy: "Easy", medium: "Medium", hard: "Hard" } as const;
+
+/**
+ * A mission's title in the player's language, by its id. The server words
+ * it; a title this build doesn't know (an older day's wording) stays the
+ * server's own. English is always the server's.
+ */
+export function missionText(m: { id: string; text: string }) {
+  return locale() !== "en" && MISSION_BY_ID[m.id]?.text === m.text
+    ? translated(`progress.mission.${m.id}`, m.text)
+    : m.text;
+}
+/** How to complete a mission (mission-help.ts), in the player's language. */
+export function missionGuide(id: string) {
+  const english = missionHelp(id);
+  if (locale() === "en") return english;
+  const mission = MISSION_BY_ID[id];
+  if (!mission) return t("progress.missionHelp.unknown");
+  const names = mission.champions?.map((c) => CHARACTERS[c].name);
+  const champions = names?.length
+    ? names.reduce((a, b) => t("progress.missionHelp.or", { a, b }))
+    : undefined;
+  if (mission.metric === "wins-with" && !champions) return english;
+  const key =
+    mission.metric === "raid-clear" && champions
+      ? "progress.missionHelp.raid-clear.as"
+      : `progress.missionHelp.${mission.metric}`;
+  return translated(key, english, champions ? { champions } : undefined);
+}
 
 export interface MissionsData {
   economy: Economy | null;
@@ -87,17 +116,18 @@ function missionRow(
   view: MissionsView,
 ) {
   const together = MISSION_BY_ID[m.id]?.solo === false;
+  const text = missionText(m);
   const n = Math.min(m.progress, m.target);
   const open = view.help === m.slot;
   const left = changesLeft(e);
   const side = m.done
-    ? `<span class="missions-paid">${menuIcon("check")}<span>Paid</span></span>`
+    ? `<span class="missions-paid">${menuIcon("check")}<span>${t("progress.missions.paid")}</span></span>`
     : left > 0
       ? iconButton(
           "shuffle",
           together
-            ? `Swap for a solo mission: ${m.text}`
-            : `Change this mission: ${m.text}`,
+            ? t("progress.missions.swap", { mission: text })
+            : t("progress.missions.change", { mission: text }),
           {
             class: "missions-change",
             "data-mission-change": m.slot,
@@ -109,8 +139,8 @@ function missionRow(
   const examples = missionFeatExamples(m.id);
   // Always in the markup (hidden when closed), so opening it changes one
   // attribute and the row's button keeps focus.
-  const guide = `<div class="missions-guide" id="mission-guide-${m.slot}" role="region" aria-label="How to complete: ${esc(m.text)}"${open ? "" : " hidden"}><p>${esc(missionHelp(m.id))}</p>${examples.length ? `<ul>${examples.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}<p class="ui-note">Finish the match or raid to save progress. Solo test mode does not count.</p></div>`;
-  return `<li class="missions-row${m.done ? " is-done" : ""}" data-tier="${m.tier}" data-mission-slot="${m.slot}"><button type="button" class="missions-main" data-mission-help="${m.slot}" aria-expanded="${open}" aria-controls="mission-guide-${m.slot}" aria-label="${esc(m.text)}: ${n} of ${m.target}. How to complete it"><span class="missions-top"><b>${esc(m.text)}</b><span class="ui-num">${n}/${m.target}</span></span>${bar(n, m.target, { label: `${m.text} progress`, color: m.done ? "var(--ui-ok)" : "var(--tier)" })}<span class="missions-pay"><span class="missions-diff">${TIER_LABEL[m.tier]}</span>${price(m.coins)}<span>+${MISSION_XP} XP</span>${together ? tag("With others") : ""}</span></button>${side}${guide}</li>`;
+  const guide = `<div class="missions-guide" id="mission-guide-${m.slot}" role="region" aria-label="${esc(t("progress.missions.howTo", { mission: text }))}"${open ? "" : " hidden"}><p>${esc(missionGuide(m.id))}</p>${examples.length ? `<ul>${examples.map((line) => `<li>${esc(line)}</li>`).join("")}</ul>` : ""}<p class="ui-note">${t("progress.missions.saveNote")}</p></div>`;
+  return `<li class="missions-row${m.done ? " is-done" : ""}" data-tier="${m.tier}" data-mission-slot="${m.slot}"><button type="button" class="missions-main" data-mission-help="${m.slot}" aria-expanded="${open}" aria-controls="mission-guide-${m.slot}" aria-label="${esc(t("progress.missions.rowLabel", { mission: text, n, target: m.target }))}"><span class="missions-top"><b>${esc(text)}</b><span class="ui-num">${n}/${m.target}</span></span>${bar(n, m.target, { label: t("progress.missions.progress", { mission: text }), color: m.done ? "var(--ui-ok)" : "var(--tier)" })}<span class="missions-pay"><span class="missions-diff">${t(`progress.missions.tier.${m.tier}`)}</span>${price(m.coins)}<span>+${MISSION_XP} XP</span>${together ? tag(t("progress.missions.withOthers")) : ""}</span></button>${side}${guide}</li>`;
 }
 
 function streak(e: Economy) {
@@ -120,7 +150,7 @@ function streak(e: Economy) {
     (_, i) =>
       `<i class="${i < lit ? "is-on" : ""}${i === STREAK_DAYS - 1 ? " is-pay" : ""}">${i === STREAK_DAYS - 1 ? `+${COINS.streakBonus}` : ""}</i>`,
   ).join("");
-  return `<div class="missions-streak-row"><span class="missions-streak-text"><b>Streak</b> · ${e.streak} day${e.streak === 1 ? "" : "s"}</span><span class="missions-streak-days" role="img" aria-label="${lit} of ${STREAK_DAYS} days toward the +${COINS.streakBonus} streak bonus">${days}</span></div>`;
+  return `<div class="missions-streak-row"><span class="missions-streak-text"><b>${t("progress.missions.streak")}</b> · ${t(e.streak === 1 ? "progress.missions.streakDays.one" : "progress.missions.streakDays.other", { n: e.streak })}</span><span class="missions-streak-days" role="img" aria-label="${t("progress.missions.streakLabel", { lit, days: STREAK_DAYS, bonus: COINS.streakBonus })}">${days}</span></div>`;
 }
 
 function list(e: Economy, view: MissionsView) {
@@ -130,10 +160,33 @@ function list(e: Economy, view: MissionsView) {
   const left = changesLeft(e);
   const limit = e.rerollLimit ?? 1;
   const together = e.missions.some((m) => MISSION_BY_ID[m.id]?.solo === false);
-  const summary = `<div class="missions-sum"><span><b class="ui-num">${done}/${total}</b> done · ${all ? `all ${total} paid` : `all ${total}:`} ${price(COINS.allMissionsBonus)}</span><span class="ui-note">${left} change${left === 1 ? "" : "s"} left</span></div>`;
+  const summary = `<div class="missions-sum"><span>${t(all ? "progress.missions.sumAll" : "progress.missions.sum", { count: `<b class="ui-num">${done}/${total}</b>`, total, price: price(COINS.allMissionsBonus) })}</span><span class="ui-note">${t(left === 1 ? "progress.missions.changesLeft.one" : "progress.missions.changesLeft.other", { n: left })}</span></div>`;
   const rows = `<ul class="missions-list">${e.missions.map((m) => missionRow(m, e, view)).join("")}</ul>`;
-  const caps = `Coins today: raid clears ${Math.min(e.today.raidClears, COINS.raidClearsPaidPerDay)}/${COINS.raidClearsPaidPerDay} paid, matches against players ${Math.min(e.today.pvpMatches, COINS.pvpMatchesPaidPerDay)}/${COINS.pvpMatchesPaidPerDay} paid. Matches against bots count for missions; they pay coins only as Quick Match's stand-in (+${COINS.quickBotWin} a win).`;
-  const notes = `<p class="ui-note">${all ? "All done for today. " : ""}Coins and XP are added the moment a mission is done. Finish all ${total} every day: the ${STREAK_DAYS}th day pays +${COINS.streakBonus}.</p><p class="ui-note">${limit} free mission change${limit === 1 ? "" : "s"} per day; changing a mission resets its progress. ${together ? "A mission marked With others needs friends: swap it for one you can do alone." : "Tap a mission to see how to complete it."}</p><p class="ui-note">${caps}</p>`;
+  const caps = t("progress.missions.caps", {
+    raids: Math.min(e.today.raidClears, COINS.raidClearsPaidPerDay),
+    raidCap: COINS.raidClearsPaidPerDay,
+    pvp: Math.min(e.today.pvpMatches, COINS.pvpMatchesPaidPerDay),
+    pvpCap: COINS.pvpMatchesPaidPerDay,
+    win: COINS.quickBotWin,
+  });
+  const pay = t(
+    all ? "progress.missions.payAllDone" : "progress.missions.pay",
+    {
+      total,
+      days: STREAK_DAYS,
+      bonus: COINS.streakBonus,
+    },
+  );
+  const changes = t(
+    limit === 1
+      ? "progress.missions.changes.one"
+      : "progress.missions.changes.other",
+    { n: limit },
+  );
+  const hint = t(
+    together ? "progress.missions.together" : "progress.missions.tapHint",
+  );
+  const notes = `<p class="ui-note">${pay}</p><p class="ui-note">${changes} ${hint}</p><p class="ui-note">${caps}</p>`;
   return `${summary}${rows}${streak(e)}<p class="ui-note missions-status" role="status">${esc(view.status)}</p>${notes}`;
 }
 
@@ -151,12 +204,12 @@ export function giftCard(s: DailyGiftState) {
     return `<li class="${taken ? "is-taken" : ""}${day === s.day ? " is-today" : ""}"></li>`;
   }).join("");
   const line = s.claimed
-    ? `<b>Taken: ${esc(giftLabel(today))}</b><small>Tomorrow: ${esc(giftLabel(tomorrowGift(s)))}</small>`
-    : `<b>Today: ${esc(giftLabel(today))}</b><small>Come back every day for a bigger one.</small>`;
+    ? `<b>${t("progress.gift.taken", { gift: esc(giftLabel(today)) })}</b><small>${t("progress.gift.tomorrow", { gift: esc(giftLabel(tomorrowGift(s))) })}</small>`
+    : `<b>${t("progress.gift.today", { gift: esc(giftLabel(today)) })}</b><small>${t("progress.gift.comeBack")}</small>`;
   const action = s.claimed
-    ? `<button type="button" class="ui-btn missions-gift-open" data-gift-open>${menuIcon("star")}<span>Calendar</span></button>`
-    : `<button type="button" class="ui-btn is-primary missions-gift-open" data-gift-open>${menuIcon("check")}<span>Claim</span></button>`;
-  return `<section class="missions-gift${s.claimed ? " is-taken" : " is-waiting"}" aria-label="Daily gift"><div class="missions-gift-text"><span class="ui-kicker">Daily gift · Day ${s.day} of ${DAILY_GIFT_DAYS}</span>${line}</div><ol class="missions-gift-days" aria-hidden="true">${days}</ol>${action}</section>`;
+    ? `<button type="button" class="ui-btn missions-gift-open" data-gift-open>${menuIcon("star")}<span>${t("progress.gift.calendar")}</span></button>`
+    : `<button type="button" class="ui-btn is-primary missions-gift-open" data-gift-open>${menuIcon("check")}<span>${t("progress.gift.claim")}</span></button>`;
+  return `<section class="missions-gift${s.claimed ? " is-taken" : " is-waiting"}" aria-label="${t("progress.gift.label")}"><div class="missions-gift-text"><span class="ui-kicker">${t("progress.gift.kicker", { day: s.day, days: DAILY_GIFT_DAYS })}</span>${line}</div><ol class="missions-gift-days" aria-hidden="true">${days}</ol>${action}</section>`;
 }
 
 export function missionsMarkup(view: MissionsView, d: MissionsData) {
@@ -165,16 +218,22 @@ export function missionsMarkup(view: MissionsView, d: MissionsData) {
     ? e.missions.length
       ? list(e, view)
       : emptyState(
-          "No missions yet",
-          "Today's missions arrive with your first answer from the server.",
+          t("progress.missions.empty.title"),
+          t("progress.missions.empty.text"),
         )
     : d.loading
-      ? emptyState("Loading missions", "One moment…")
+      ? emptyState(
+          t("progress.missions.loading.title"),
+          t("progress.missions.loading.text"),
+        )
       : emptyState(
-          d.problem ? "Missions aren't available" : "Log in for missions",
+          d.problem
+            ? t("progress.missions.problem.title")
+            : t("progress.missions.guest.title"),
           d.problem ||
-            `Log in to get ${DAILY_MISSION_COUNT} daily missions that pay coins.`,
+            t("progress.missions.guest.text", { n: DAILY_MISSION_COUNT }),
         );
   const gift = d.gift ? giftCard(d.gift) : "";
-  return `<section class="ui-panel ui-sheet missions-sheet" role="dialog" aria-label="Missions">${panelHead("Missions", `Daily · new in ${picksCountdown()}`)}<div class="ui-panel-body missions-body" data-missions-region="body">${gift}${body}</div></section>`;
+  const title = t("progress.missions.title");
+  return `<section class="ui-panel ui-sheet missions-sheet" role="dialog" aria-label="${title}">${panelHead(title, t("progress.missions.kicker", { time: picksCountdown() }))}<div class="ui-panel-body missions-body" data-missions-region="body">${gift}${body}</div></section>`;
 }
