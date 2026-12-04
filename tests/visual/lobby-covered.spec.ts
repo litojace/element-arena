@@ -73,9 +73,9 @@ test("nothing in the Lobby moves under a screen or behind a dialog, and it moves
 }) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 844, height: 390 });
-  // Poster runs no loop for ever in the Lobby (docs/ui-themes.md): PLAY's
-  // glint is one 0.7 s sweep about every 5 s, on a pseudo-element, put on
-  // by glint.ts. A spinning badge stands for whatever a cosmetic might
+  // Poster runs no loop for ever in the Lobby but the den's
+  // (docs/ui-themes.md): PLAY's glint is one 0.7 s sweep about every 5 s,
+  // on a pseudo-element, put on by glint.ts. A spinning badge stands for whatever a cosmetic might
   // animate in the Lobby's stage.
   const glint = "poster-glint on #lobby-play::after";
   const spin = "lobby-idle on .test-spin";
@@ -93,7 +93,12 @@ test("nothing in the Lobby moves under a screen or behind a dialog, and it moves
       .toContain(glint);
   await expect.poll(() => moving(page)).toContain(spin);
   await glints();
-  expect(await lobbyLoops(page)).toEqual([spin]);
+  // The den behind the stage is Poster's one loop in the Lobby, by the
+  // owner's leave (4 Dec 2026, docs/lobby-dens.md): its pieces are .den-m.
+  // Under a screen it pauses with the rest (the checks below).
+  const loops = await lobbyLoops(page);
+  expect(loops.some((l) => l.endsWith(" on .den-m"))).toBe(true);
+  expect(loops.filter((l) => !l.endsWith(" on .den-m"))).toEqual([spin]);
 
   // A full panel covers the Lobby: everything under it is paused, and
   // PLAY does not glint.
