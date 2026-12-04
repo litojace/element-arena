@@ -115,13 +115,16 @@ export const hash = (n: number) => {
 export const TAU = Math.PI * 2;
 /**
  * A height in the sky over ground `y` that stays on screen: `high` px up,
- * but no higher than just inside the top of the view (a phone's follow
- * camera shows about 370 px above its fighter, less near the top of the
- * court), and never lower than `low` px up.
+ * but no higher than below the top of the view's HUD row (84 CSS px: the
+ * score badge and its note; a phone's follow camera shows only about 370
+ * world px above its fighter), and never lower than `low` px up.
  */
 export function skyOver(scene: Phaser.Scene, y: number, high = 300, low = 110) {
-  const top = scene.cameras?.main?.worldView?.y;
+  const cam = scene.cameras?.main,
+    top = cam?.worldView?.y,
+    // CSS px → world px: the canvas's CSS scale, then the camera's zoom.
+    perCss = 1 / Math.max(0.05, (scene.scale?.zoom || 1) * (cam?.zoom || 1));
   return Number.isFinite(top)
-    ? Math.min(y - low, Math.max(y - high, (top as number) + 40))
+    ? Math.min(y - low, Math.max(y - high, (top as number) + 84 * perCss))
     : y - high;
 }
