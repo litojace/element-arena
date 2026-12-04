@@ -72,6 +72,7 @@ past work.
 - [Mission audit](mission-audit.md): every daily mission checked end to end.
 - [New player funnel](player-funnel.md): how many new accounts play and come back.
 - [Hub redesign](hub-redesign/README.md): the Lobby, Plaza and Journey design handoff.
+- [Dens](lobby-dens.md): the room behind the Lobby's stage, the eight dens, buying them, and drawing a new one.
 - [Hub redesign plan](hub-redesign/PLAN.md) and [tuning numbers](hub-redesign/NUMBERS.md): how the handoff was built, and the Journey's numbers.
 
 ## Shop and cosmetics

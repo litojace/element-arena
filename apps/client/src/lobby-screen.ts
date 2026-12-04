@@ -43,6 +43,8 @@ import {
 } from "./feature-unlocks";
 import { t } from "./i18n";
 import { elementName } from "./ui/components";
+import { showDen } from "./lobby-dens";
+import type { DenId } from "../../../packages/shared/src/lobby-dens";
 
 /**
  * The Lobby: the one-screen hub after login (hub redesign phase 2). Your
@@ -348,6 +350,8 @@ export interface LobbyView {
   introRounds?: number;
   /** Your rank, beside the element pill (rank-chip.ts); null: none yet. */
   rank?: RankChip | null;
+  /** The den behind the party (lobby-dens.ts): the leader's in their party. */
+  den?: DenId;
 }
 export interface LobbyOptions {
   onAction(action: LobbyAction): void;
@@ -556,7 +560,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /** Each seat's live rig, and what it shows. */
   const seatRigs: (ShopPreviewHandle | undefined)[] = [];
   const seatKeys: (string | undefined)[] = [];
-  layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="lobby-bigname" id="lobby-bigname"></div></div>
+  layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="den-art" id="lobby-den"></div></div>
 <nav class="lobby-rail" aria-label="${t("hub.rail.aria")}">${RAIL.map(
     ([id, label, icon]) =>
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
@@ -1281,8 +1285,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           hex(fighter.color),
           POSTER_FIELD[character] ?? hex(fighter.color),
         );
-        // The name behind the fighter, for a look that shows it (Poster).
-        $("lobby-bigname").textContent = fighter.name;
         art.innerHTML = fighterStageArt(
           character,
           "lobby",
@@ -1326,6 +1328,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       $("lobby-slot-2").hidden = view.party.length < 2;
       // Low graphics: PLAY keeps its glow but stops its light sweep.
       layer.dataset.graphics = lowGraphics() ? "low" : "auto";
+      // The den behind the party: its drawing loads the first time it shows
+      // (lobby-dens/), and stands still on Low graphics. In a party it is
+      // the leader's. (You change yours from the top bar: hub-scene.ts.)
+      const denBox = $("lobby-den");
+      denBox.classList.toggle("is-still", lowGraphics() || options.reduced);
+      void showDen(denBox, view.den);
       $("lobby-party-bar").hidden = view.partySize < 2;
       $("lobby-party-size").textContent = t("hub.party.size", {
         n: view.partySize,

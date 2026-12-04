@@ -1,0 +1,106 @@
+# Dens: the room behind the Lobby's stage
+
+The owner asked (4 Dec 2026) for the Lobby to stand in a room, after the
+demo of eight of them: "triển khai liền design này đi … làm chi tiết và sinh
+động hơn nữa" (build it now, more detailed and lively), with three free, the
+rest opening by level or bought with coins, and the bought ones "tương xứng
+với level và giá tiền" (as rich as their level and price).
+
+In code and on screen a den is never a "room": a room is the leader's
+private match room (`party.room`, the `party-room` event).
+
+## What a player sees
+
+- Their den fills the Lobby behind the stage: walls, floor and props,
+  tinted by the shown fighter's element (`--fighter`), the ink slab and its
+  cream stripe on top as before.
+- A sofa icon is the first thing in the top bar's scene switch, beside the
+  **Lobby** tab (`hub-scene.ts`). It opens **Your den**, a sheet of eight
+  tiles, each with its picture and what it takes: _In use_, _Free_,
+  _Yours_, _Lv 15_ or a price. A tap stands you in a den you may use (the
+  stage changes behind the sheet). A level ahead says which. Coins short
+  says how many. Otherwise the usual purchase confirmation runs (price,
+  coins after), then the den is yours and you stand in it.
+- The icon is always there, so the tabs never move. From the Plaza it
+  takes you to the Lobby and opens the sheet. In someone else's party it
+  says the den is the leader's.
+- **In a party everyone stands in the leader's den** (`lobbyView` in
+  `main.ts`: `den` is the leader's when you're in someone else's party).
+
+## The dens
+
+| id       | Name        | Opens       | How much it moves                                                      |
+| -------- | ----------- | ----------- | ---------------------------------------------------------------------- |
+| `club`   | Clubhouse   | free        | pennants, a drifting cloud, dust motes, the clock, the arcade's screen |
+| `locker` | Locker Room | free        | lamps hum, the clock, the open door swings, the jersey sways           |
+| `tree`   | Treehouse   | free        | leaves sway, fireflies in their jars, the string lights                |
+| `dojo`   | Dojo        | Lv 8        | lanterns, shoji glow, bamboo shadow, incense, falling petals           |
+| `beach`  | Beach Hut   | Lv 15       | waves, clouds, gulls, a crab, a palm, chimes, a tiki torch             |
+| `cabin`  | Snow Cabin  | 1,500 coins | a fire in three layers with sparks, snow, steam, a sleeping cat        |
+| `roof`   | Rooftop     | 2,500 coins | stars, a shooting star, windows, a neon bolt, a plane, a beacon        |
+| `space`  | Space Deck  | 3,500 coins | star streams, a planet's moon, a comet, a hovering robot, a hologram   |
+
+Prices sit beside the Shop's skins (Rare 1,500, Epic 3,500 coins:
+`docs/economy-review.md`), so the dearest den costs an Epic. They are coins
+earned in the game, not real money.
+
+## Where it lives
+
+- **The list:** `packages/shared/src/lobby-dens.ts` (ids, names, what opens
+  each). The database mirrors it in `arena_den_rule()`, and
+  `tests/integration/lobby-dens.test.ts` holds the two equal.
+- **The database** (migration `20261204090000_lobby_dens.sql`):
+  - `arena_preferences.den` holds the den you stand in. `arena_dens_owned`
+    holds those you bought.
+  - `arena_buy_den` charges the wallet and writes the ledger (reason
+    `den`). Admins pay nothing, with an audit row (`den_test_purchase`), as
+    for skins.
+  - `arena_choose_den` refuses a den you can't use. `arena_my_den` is the
+    den the game server reads for the party.
+- **The server:**
+  - Routes: `GET /api/account/dens`, `POST /api/account/den`,
+    `POST /api/account/den/buy` (`apps/server/src/accounts.ts`).
+  - The party's appearance reads each member's den with their own token
+    (`loadPartyAppearance` in `server.ts`). `partyView` sends it with the
+    member, so guests see the leader's.
+- **The client:**
+  - `accounts.ts`: `dens`, `chooseDen`, `buyDen`.
+  - `lobby-den-picker.ts`: the sheet.
+  - `lobby-dens/`: the drawings, one module each in `dens/`, loaded the
+    first time it shows. `kit.ts` holds the shared pieces.
+  - `themes/poster/lobby-dens.css`: colours, motion, the icon and the sheet.
+
+## Drawing a den
+
+- One SVG string, viewBox 1600×720, `preserveAspectRatio="xMidYMax slice"`,
+  so the floor stays on the screen's bottom and the sides crop on narrow
+  screens. Keep what matters inside x 300–1300.
+- The top bar stands bare on the field over the den's top (its coin count
+  is ink). `#lobby-den::after` fades the den back to the field there, so a
+  dark beam or a pennant never sits behind the count.
+- Colour with the classes `.w` `.wd` `.wh` (the field, deep, light) and
+  `.wo` `.wo2` (wood tinted by it), or `var(--fighter)`, so a den wears the
+  fighter's colour.
+- **Motion:** every moving piece has the class `den-m` and one loop class
+  (`den-sway`, `den-flicker`…, from `kit.ts`'s `moves()`). Its start goes in
+  `--d`, a negative delay. Rules end in a class, never an attribute or `*`:
+  the page's rules are rechecked on every battle HUD change, even a closed
+  screen's (CLAUDE.md, "Keeping battles smooth"). The Lobby leaves the page
+  during a match, so a den costs nothing there.
+- Nothing moves for **Reduce motion** (`:where([data-motion="reduced"])`),
+  **Low graphics** or in a thumbnail (`.den-art.is-still`).
+- A free den moves a little, a level den more, a bought den the most.
+- Each drawing's ids are made unique where it is shown (`ownIds()`), as
+  the Lobby and the sheet's thumbnails show the same den at once.
+
+## Tests
+
+- `tests/integration/lobby-dens.test.ts`: the rules, defaults, the level
+  gate, buying and the ledger, isolation, bad ids.
+- `tests/integration/lobby-dens-routes.test.ts`: the routes.
+- `tests/multiplayer/party.test.ts`: the den each member chose reaches the
+  party.
+- `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon
+  at four screen sizes. It also covers the sheet's states, choosing and
+  buying, a guest in the leader's den, the Plaza, each den drawing and
+  moving, and Reduce motion stopping them.

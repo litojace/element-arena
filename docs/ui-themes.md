@@ -269,9 +269,9 @@ game was yellow):
     block per button, and the slab with its cream stripe is G's main shape.
     The open screen keeps its slanted cream block, the clearest "you are
     here".
-- The Lobby's ink slab and its white stripe are pseudo-elements; the only
-  markup the look adds is `.lobby-bigname` in the Lobby's backdrop (the
-  fighter's name, hidden in the look underneath).
+- The Lobby's ink slab and its white stripe are pseudo-elements. Behind
+  them the Lobby's backdrop holds the party's den (`#lobby-den`,
+  docs/lobby-dens.md), where the fighter's huge name used to stand.
 - The Lobby's cards keep the look underneath's widths on phones: the notice
   above the stage is sized to clear them.
 - Three `!important`s, each with its reason beside it: PLAY's colour and

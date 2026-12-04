@@ -302,6 +302,28 @@ window.fetch = async (input, init) => {
       }
       return Response.json({ avatar: f.__avatar ?? null });
     }
+    // Your dens (docs/lobby-dens.md, migration 20261204090000):
+    // window.__dens is what the account has ({ den, owned }, the default
+    // den and none bought unless a test sets it); choosing one moves you to
+    // it, buying adds it (the client checks the level and price, the fake
+    // does not), and every choice or purchase is pushed to window.__denCalls.
+    if (url.pathname.startsWith("/api/account/den")) {
+      const f = window as unknown as {
+        __dens?: { den: string; owned: string[] };
+        __denCalls?: string[];
+      };
+      const dens = (f.__dens ??= { den: "club", owned: [] });
+      if (init?.method === "POST") {
+        const { den } = JSON.parse(String(init.body));
+        (f.__denCalls ??= []).push(`${url.pathname}:${den}`);
+        if (url.pathname === "/api/account/den/buy") {
+          if (!dens.owned.includes(den)) dens.owned = [...dens.owned, den];
+          return Response.json({ ...dens, balance: 840 });
+        }
+        dens.den = den;
+      }
+      return Response.json(dens);
+    }
     // Match history (docs/match-history.md): window.__history maps a player
     // id ("me" for you) to their matches, newest first; the fake pages and
     // filters them as the server does. window.__historyProblem refuses

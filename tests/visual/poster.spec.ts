@@ -74,17 +74,22 @@ for (const size of SIZES) {
       ).toEqual([true, true, true]);
       await snap(page, info, `poster-lobby-${name}`);
 
-      // The fighter's name stands behind the stage, the same name as the
-      // nameplate's, and follows the fighter.
-      const names = () =>
-        page.evaluate(() => [
-          document.getElementById("lobby-bigname")!.textContent,
-          document.getElementById("lobby-fighter-name")!.textContent,
-          getComputedStyle(document.getElementById("lobby-bigname")!).display,
-        ]);
-      const [big, plate, shown] = await names();
-      expect(big).toBe(plate);
-      expect(shown).toBe("block");
+      // The party's den stands behind the stage (lobby-dens/): your own,
+      // the Clubhouse until you pick another, drawn and filling the
+      // backdrop.
+      await expect(page.locator("#lobby-den > svg")).toHaveCount(1);
+      expect(
+        await page.evaluate(() => {
+          const den = document.getElementById("lobby-den")!;
+          const back = den.parentElement!.getBoundingClientRect();
+          const r = den.getBoundingClientRect();
+          return [
+            den.dataset.den,
+            r.width === back.width,
+            r.height === back.height,
+          ];
+        }),
+      ).toEqual(["club", true, true]);
       // The Lobby's words read in full.
       expect(
         await cutOff(page, [
@@ -267,7 +272,9 @@ for (const size of SIZES) {
       expect(el).toMatch(/^#[0-9a-f]{6}$/i);
 
       // Settings, with the look on.
-      await page.evaluate(() => document.getElementById("home-settings")!.click());
+      await page.evaluate(() =>
+        document.getElementById("home-settings")!.click(),
+      );
       const dialog = page.locator("#dialog");
       await expect(dialog.locator(".settings-screen")).toBeVisible();
       await snap(page, info, `poster-settings-${name}`);

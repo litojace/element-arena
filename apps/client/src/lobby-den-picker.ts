@@ -1,0 +1,194 @@
+/**
+ * Your den (docs/lobby-dens.md): a sheet beside the Lobby's stage, so the
+ * den you tap shows behind it at once. Each den is a tile with its picture:
+ * in use, free or yours (tap to stand in it), a level still ahead (tap says
+ * which), or a price in coins (tap to buy, after the usual confirm).
+ *
+ * The server decides what is open and charges; this sheet only asks.
+ */
+import {
+  DEN_IDS,
+  DENS,
+  denOpen,
+  type DenId,
+  type DenState,
+} from "../../../packages/shared/src/lobby-dens";
+import { esc, panel, price } from "./ui/components";
+import { askConfirm, openHubPanel, type HubPanel } from "./ui/hub-panel";
+import { denArt, ownIds } from "./lobby-dens";
+import { menuIcon } from "./menu-icons";
+import { t } from "./i18n";
+
+export interface DenPickerHooks {
+  /** What the sheet shows: your dens, your level and coins (undefined: still loading). */
+  state(): {
+    dens: DenState;
+    level?: number;
+    balance?: number;
+    unlimited?: boolean;
+  };
+  choose(id: DenId): Promise<unknown>;
+  buy(id: DenId): Promise<unknown>;
+  toast(message: string, kind?: "ok" | "error"): void;
+}
+
+export const denName = (id: DenId) => t(`hub.den.name.${id}`);
+
+type TileState = "use" | "open" | "level" | "coins";
+function tileState(
+  id: DenId,
+  s: ReturnType<DenPickerHooks["state"]>,
+): TileState {
+  if (s.dens.den === id) return "use";
+  if (denOpen(id, s.level ?? 0, s.dens.owned)) return "open";
+  return DENS[id].unlock.kind === "level" ? "level" : "coins";
+}
+function tileTag(id: DenId, state: TileState) {
+  const unlock = DENS[id].unlock;
+  if (state === "use")
+    return `${menuIcon("check")}<span>${esc(t("hub.den.inUse"))}</span>`;
+  if (state === "level" && unlock.kind === "level")
+    return `${menuIcon("lock")}<span>${esc(t("hub.den.level", { level: unlock.level }))}</span>`;
+  if (state === "coins" && unlock.kind === "coins") return price(unlock.price);
+  return `<span>${esc(unlock.kind === "coins" ? t("hub.den.owned") : t("hub.den.free"))}</span>`;
+}
+function tile(id: DenId, state: TileState) {
+  return `<button type="button" class="den-tile is-${state}" data-den="${id}" data-ui-item="den-${id}" aria-pressed="${state === "use"}"><span class="den-art is-still den-thumb" data-den-thumb="${id}" aria-hidden="true"></span><span class="den-tile-foot"><b>${esc(denName(id))}</b><span class="den-tile-tag">${tileTag(id, state)}</span></span></button>`;
+}
+export function denPickerMarkup(s: ReturnType<DenPickerHooks["state"]>) {
+  return panel({
+    kind: "sheet",
+    title: t("hub.den.title"),
+    attrs: { id: "den-picker", class: "den-picker" },
+    body: `<p class="den-picker-note">${esc(t("hub.den.note"))}</p><div class="den-grid">${DEN_IDS.map((id) => tile(id, tileState(id, s))).join("")}</div>`,
+  });
+}
+
+/** Fill each tile's picture (loaded once per den, then kept). */
+function paintThumbs(root: HTMLElement) {
+  root.querySelectorAll<HTMLElement>("[data-den-thumb]").forEach((box) => {
+    if (box.firstElementChild) return;
+    const id = box.dataset.denThumb as DenId;
+    void denArt(id).then(
+      (art) => {
+        if (box.isConnected && !box.firstElementChild)
+          box.innerHTML = ownIds(art);
+      },
+      () => {},
+    );
+  });
+}
+
+let open: HubPanel | undefined;
+/** Open the sheet (or bring it up to date if it is open). */
+export function openDenPicker(hooks: DenPickerHooks) {
+  let busy = false;
+  const draw = () => denPickerMarkup(hooks.state());
+  const refresh = () => {
+    if (!open) return;
+    // Keep the pictures already drawn: only the tiles' states change.
+    const kept = new Map<string, Element>();
+    open.root
+      .querySelectorAll<HTMLElement>("[data-den-thumb]")
+      .forEach((box) => {
+        if (box.firstElementChild)
+          kept.set(box.dataset.denThumb!, box.firstElementChild);
+      });
+    open.update(draw());
+    open.root
+      .querySelectorAll<HTMLElement>("[data-den-thumb]")
+      .forEach((box) => {
+        const svg = kept.get(box.dataset.denThumb!);
+        if (svg) box.replaceChildren(svg);
+      });
+    paintThumbs(open.root);
+  };
+  const press = async (id: DenId) => {
+    const s = hooks.state();
+    const state = tileState(id, s);
+    if (state === "use") return;
+    const unlock = DENS[id].unlock;
+    if (state === "level" && unlock.kind === "level") {
+      hooks.toast(t("hub.den.reachLevel", { level: unlock.level }));
+      return;
+    }
+    if (
+      state === "coins" &&
+      unlock.kind === "coins" &&
+      s.balance !== undefined &&
+      !s.unlimited &&
+      s.balance < unlock.price
+    ) {
+      hooks.toast(t("hub.den.needCoins", { n: unlock.price - s.balance }));
+      return;
+    }
+    busy = true;
+    open?.root.classList.add("is-busy");
+    try {
+      if (state === "coins" && unlock.kind === "coins") {
+        const art = await denArt(id).catch(() => "");
+        const sure = await askConfirm({
+          kicker: t("hub.den.buyKicker"),
+          title: denName(id),
+          art: art
+            ? `<span class="den-art is-still den-thumb">${ownIds(art)}</span>`
+            : undefined,
+          lines: [[t("hub.den.price"), price(unlock.price)]],
+          ...(s.balance !== undefined && !s.unlimited
+            ? {
+                total: [
+                  t("hub.den.after"),
+                  price(Math.max(0, s.balance - unlock.price)),
+                ] as [string, string],
+              }
+            : {}),
+          confirm: t("hub.den.buy"),
+          confirmIcon: "coin",
+          confirmAfter: price(unlock.price),
+        });
+        if (!sure) return;
+        await hooks.buy(id);
+        hooks.toast(t("hub.den.bought", { name: denName(id) }), "ok");
+      }
+      await hooks.choose(id);
+    } catch {
+      // The server's reasons are in English; the sheet already said the
+      // usual ones (a level ahead, coins short), so this is the rare rest.
+      hooks.toast(t("hub.den.failed"), "error");
+    } finally {
+      busy = false;
+      open?.root.classList.remove("is-busy");
+      refresh();
+    }
+  };
+  if (open) {
+    refresh();
+    return { refresh };
+  }
+  // The den icon in the top bar stays lit while its sheet is open (on the
+  // switch, whose markup is redrawn: hub-scene.ts).
+  const lit = (on: boolean) =>
+    document.getElementById("hub-scenes")?.classList.toggle("is-den-open", on);
+  lit(true);
+  open = openHubPanel(draw(), {
+    onClose: () => {
+      open = undefined;
+      lit(false);
+    },
+  });
+  paintThumbs(open.root);
+  // On the panel's frame: update() swaps the sheet inside it.
+  open.root.parentElement!.addEventListener("click", (event) => {
+    const pressed = (event.target as Element).closest<HTMLButtonElement>(
+      "[data-den]",
+    );
+    if (!pressed || busy) return;
+    void press(pressed.dataset.den as DenId);
+  });
+  return { refresh };
+}
+/** The open sheet, brought up to date (your dens or coins changed elsewhere). */
+export function refreshDenPicker(hooks: DenPickerHooks) {
+  if (open) openDenPicker(hooks);
+}
+export const denPickerOpen = () => !!open;

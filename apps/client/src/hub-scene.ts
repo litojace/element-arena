@@ -5,6 +5,7 @@
  */
 import { featureLocked, lockBadge, lockedLabel } from "./feature-unlocks";
 import { t } from "./i18n";
+import { menuIcon } from "./menu-icons";
 
 export type HubScene = "lobby" | "plaza";
 const KEY = "ea-hub-scene";
@@ -34,9 +35,16 @@ export function saveHubScene(scene: HubScene) {
  * (feature-unlocks.ts): until then its tab wears the padlock.
  */
 export function sceneSwitchMarkup(scene: HubScene, level?: number) {
-  return HUB_SCENES.map((s) => {
-    const locked = s.id === "plaza" && featureLocked("plaza", level);
-    const label = t(`lobby.scene.${s.id}`);
-    return `<button type="button" data-hub-scene="${s.id}" aria-pressed="${s.id === scene}"${locked ? ` class="is-locked" aria-label="${lockedLabel(label, "plaza")}"` : ""}>${label}${locked ? lockBadge("plaza") : ""}</button>`;
-  }).join("");
+  // Your den (docs/lobby-dens.md) beside the Lobby's tab: the Lobby's room,
+  // so it lives with the Lobby. Always there (the tabs never move); from
+  // the Plaza it takes you to the Lobby and opens the picker.
+  const den = `<button type="button" class="hub-den" id="hub-den" data-hub-den aria-label="${t("hub.den.aria")}" title="${t("hub.den.aria")}" aria-haspopup="dialog">${menuIcon("sofa")}</button>`;
+  return (
+    den +
+    HUB_SCENES.map((s) => {
+      const locked = s.id === "plaza" && featureLocked("plaza", level);
+      const label = t(`lobby.scene.${s.id}`);
+      return `<button type="button" data-hub-scene="${s.id}" aria-pressed="${s.id === scene}"${locked ? ` class="is-locked" aria-label="${lockedLabel(label, "plaza")}"` : ""}>${label}${locked ? lockBadge("plaza") : ""}</button>`;
+    }).join("")
+  );
 }
