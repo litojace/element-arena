@@ -42,6 +42,9 @@ export class FollowCamera {
      * may scroll this much further up, so the court's top edge can sit
      * just below it and nothing on the court ends up under it. */
     coveredTop = 0,
+    /** The most world (units) that coveredTop may add above `top`: where
+     * the painted world ends (a court's COURT_BEYOND). */
+    coveredLimit = Infinity,
   ): CameraView {
     const base = arenaViewport(width, height, landscape, top);
     const snap = key !== this.identity;
@@ -72,7 +75,8 @@ export class FollowCamera {
       halfW,
       1600 - halfW,
     );
-    const minY = halfH - top - Math.max(0, coveredTop) / zoomY;
+    const minY =
+      halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
     const ty = clamp(
       focus && !reduced ? focus.y + aheadY : 450 - top / 2,
       minY,
