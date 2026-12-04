@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { createArenaServer } from "../../apps/server/src/server";
 import { fakeAccounts } from "../helpers/accounts";
 
-// Dens (migration 20261204090000): the server checks the den id before the
+// Dens (migration 20261205100000): the server checks the den id before the
 // database sees it, and passes on what the database answers, cleaned.
 let server: ReturnType<typeof createArenaServer>,
   accounts: ReturnType<typeof fakeAccounts>,

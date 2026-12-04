@@ -50,7 +50,7 @@ earned in the game, not real money.
 - **The list:** `packages/shared/src/lobby-dens.ts` (ids, names, what opens
   each). The database mirrors it in `arena_den_rule()`, and
   `tests/integration/lobby-dens.test.ts` holds the two equal.
-- **The database** (migration `20261204090000_lobby_dens.sql`):
+- **The database** (migration `20261205100000_lobby_dens.sql`):
   - `arena_preferences.den` holds the den you stand in. `arena_dens_owned`
     holds those you bought.
   - `arena_buy_den` charges the wallet and writes the ledger (reason
