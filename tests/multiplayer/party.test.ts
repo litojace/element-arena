@@ -225,6 +225,37 @@ it("shows each member in the skin and look saved on their own account", async ()
   expect(reads.length).toBe(before);
 });
 
+it("shows the den each member chose, read from their own account", async () => {
+  const f = await setup();
+  // Dens (lobby-dens.ts): guests stand in the leader's den.
+  const dens = new Map<string, unknown>([
+    [f.lead.token, "roof"],
+    [f.pal.token, "attic"], // not a den: dropped
+  ]);
+  const friends = f.accounts.provider.rpc;
+  f.accounts.provider.rpc = async (token, name, args) =>
+    name === "arena_my_den" ? dens.get(token) : friends(token, name, args);
+  await request(f.a.s, "party-invite", {
+    playerId: f.pal.account.id,
+    character: "voltkit",
+  });
+  await settle();
+  await request(f.b.s, "party-accept", {
+    code: f.b.invites.at(-1)!.code,
+    character: "tidefin",
+  });
+  await settle();
+  const member = (who: typeof f.a, id: string) =>
+    who.parties.at(-1)!.members.find((m) => m.id === id);
+  expect(member(f.b, f.lead.account.id)?.den).toBe("roof");
+  expect(member(f.a, f.pal.account.id)).not.toHaveProperty("den");
+  // The leader chose another den: a ping reads it again from the account.
+  dens.set(f.lead.token, "space");
+  f.a.s.emit("party-look", { den: "club" });
+  await settle();
+  expect(member(f.b, f.lead.account.id)?.den).toBe("space");
+});
+
 it("refuses strangers, forged codes, unknown fighters and players already in a room", async () => {
   const f = await setup();
   expect(

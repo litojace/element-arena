@@ -30,6 +30,10 @@ import {
 } from "../../../packages/shared/src/shop.js";
 import { JOURNEY_ITEM_BY_ID } from "../../../packages/shared/src/journey.js";
 import {
+  DEN_IDS,
+  denStateOf,
+} from "../../../packages/shared/src/lobby-dens.js";
+import {
   PET_PLANS,
   PET_SPECIES_IDS,
 } from "../../../packages/shared/src/pets.js";
@@ -575,6 +579,8 @@ export function createAccountProvider(): AccountProvider {
 }
 /** A fighter to keep with the account: one on the roster. */
 const savedFighterSchema = z.object({ fighter: z.enum(FIGHTER_IDS) }).strict();
+/** A den to stand in or buy (lobby-dens.ts). */
+const denSchema = z.object({ den: z.enum(DEN_IDS) }).strict();
 /**
  * How a Lobby tour ended (apps/client/src/hub-tour.ts): finished or skipped,
  * how many of its steps the player saw, and whether it was a replay.
@@ -796,6 +802,43 @@ export function installAccountRoutes(
       const { fighter } = savedFighterSchema.parse(req.body);
       await provider.rpc(token, "arena_save_fighter", { p_fighter: fighter });
       res.json({ ok: true });
+    }),
+  );
+  // Your dens (migration 20261204090000, packages/shared/src/lobby-dens.ts):
+  // the room behind your party on the Lobby's stage. The database decides
+  // what is open (free, your level, bought) and charges for a den; a change
+  // re-reads how your party sees you (the client sends party-look).
+  app.get(
+    "/api/account/dens",
+    route(false, async (_req, res, token) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(denStateOf(await provider.rpc(token, "arena_dens", {})));
+    }),
+  );
+  app.post(
+    "/api/account/den",
+    route(false, async (req, res, token) => {
+      const { den } = denSchema.parse(req.body);
+      res.json(
+        denStateOf(
+          await provider.rpc(token, "arena_choose_den", { p_den: den }),
+        ),
+      );
+    }),
+  );
+  app.post(
+    "/api/account/den/buy",
+    route(false, async (req, res, token, account) => {
+      const { den } = denSchema.parse(req.body);
+      const bought = (await provider.rpc(token, "arena_buy_den", {
+        p_den: den,
+      })) as { balance?: unknown } | null;
+      onPlayerChanged(account.id);
+      const balance = Number(bought?.balance);
+      res.json({
+        ...denStateOf(bought),
+        balance: Number.isFinite(balance) ? balance : null,
+      });
     }),
   );
   // How your Lobby tour ended (migration 20261121090000), so another device
