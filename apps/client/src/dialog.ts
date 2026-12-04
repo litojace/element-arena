@@ -1,15 +1,17 @@
+import { t } from "./i18n";
+
 /** Keep navigation and actions outside long, touch-scrollable menu content. */
 export function setDialogContent(dialog: HTMLDialogElement, html: string) {
   // Build off-screen first, then swap the dialog's insides in one go.
   const staging = document.createElement("div");
-  staging.innerHTML = `<button type="button" id="close-dialog" class="close" aria-label="Close dialog">×</button>${html}`;
+  staging.innerHTML = `<button type="button" id="close-dialog" class="close" aria-label="${t("lobby.ui.closeDialog")}">×</button>${html}`;
   dialog.classList.add("framed-dialog", "card");
   const close = staging.querySelector<HTMLButtonElement>("#close-dialog")!;
   const content = document.createElement("div");
   content.className = "dialog-content";
   content.tabIndex = 0;
   content.setAttribute("role", "region");
-  content.setAttribute("aria-label", "Menu content");
+  content.setAttribute("aria-label", t("lobby.ui.menuContent"));
   for (const node of Array.from(staging.childNodes))
     if (node !== close) content.append(node);
   const toolbar = document.createElement("div");
@@ -42,7 +44,7 @@ export function setDialogContent(dialog: HTMLDialogElement, html: string) {
   const footer = document.createElement("div");
   footer.className = "dialog-footer";
   footer.setAttribute("role", "group");
-  footer.setAttribute("aria-label", "Screen actions");
+  footer.setAttribute("aria-label", t("lobby.ui.screenActions"));
   // Item-specific controls stay beside their items. Screen actions stay available
   // without scrolling past instructions, settings or long form fields.
   const actions = content.querySelectorAll<HTMLElement>(

@@ -2,7 +2,8 @@
  * The Lobby's smaller pieces: the Lobby/Plaza switch, the Play drawer, the
  * Party sheet, Solo test's panel and the features that open by level
  * (hub-scene.ts, home-screen.ts, party-sheet.ts, practice-panel.ts,
- * feature-unlocks.ts). Keys start with "lobby.". docs/localization.md: the
+ * feature-unlocks.ts), and the shared panels' own words (ui/components.ts,
+ * dialog.ts). Keys start with "lobby.". docs/localization.md: the
  * voice of each language.
  */
 import { strings } from "../define";
@@ -58,6 +59,11 @@ export const lobby = strings(
     "lobby.practice.ex.hint": "Skills 1–3 cast as their EX version",
     "lobby.practice.reset": "Reset arena",
     "lobby.practice.exit": "Exit test mode",
+    "lobby.ui.cancel": "Cancel",
+    "lobby.ui.back": "Back to the Lobby",
+    "lobby.ui.closeDialog": "Close dialog",
+    "lobby.ui.menuContent": "Menu content",
+    "lobby.ui.screenActions": "Screen actions",
     "lobby.unlock.raids.name": "Boss Raids",
     "lobby.unlock.raids.text":
       "Fight a boss alone or with friends. Each boss gives a reward to wear.",
@@ -138,6 +144,11 @@ export const lobby = strings(
       "lobby.practice.ex.hint": "Chiêu 1–3 ra bản EX",
       "lobby.practice.reset": "Đặt lại sân",
       "lobby.practice.exit": "Thoát luyện tập",
+      "lobby.ui.cancel": "Huỷ",
+      "lobby.ui.back": "Về sảnh",
+      "lobby.ui.closeDialog": "Đóng hộp thoại",
+      "lobby.ui.menuContent": "Nội dung menu",
+      "lobby.ui.screenActions": "Thao tác màn hình",
       "lobby.unlock.raids.name": "Raid Boss",
       "lobby.unlock.raids.text":
         "Đánh boss một mình hoặc với bạn bè. Mỗi boss tặng một món để diện.",
@@ -221,6 +232,11 @@ export const lobby = strings(
       "lobby.practice.ex.hint": "Habilidades 1–3 en versión EX",
       "lobby.practice.reset": "Reiniciar arena",
       "lobby.practice.exit": "Salir de la práctica",
+      "lobby.ui.cancel": "Cancelar",
+      "lobby.ui.back": "Volver al lobby",
+      "lobby.ui.closeDialog": "Cerrar ventana",
+      "lobby.ui.menuContent": "Contenido del menú",
+      "lobby.ui.screenActions": "Acciones de pantalla",
       "lobby.unlock.raids.name": "Raids de jefe",
       "lobby.unlock.raids.text":
         "Pelea contra un jefe solo o con amigos. Cada jefe da un premio para lucir.",
@@ -302,6 +318,11 @@ export const lobby = strings(
       "lobby.practice.ex.hint": "技能 1–3 以 EX 版释放",
       "lobby.practice.reset": "重置场地",
       "lobby.practice.exit": "退出练习",
+      "lobby.ui.cancel": "取消",
+      "lobby.ui.back": "返回大厅",
+      "lobby.ui.closeDialog": "关闭对话框",
+      "lobby.ui.menuContent": "菜单内容",
+      "lobby.ui.screenActions": "页面操作",
       "lobby.unlock.raids.name": "首领团本",
       "lobby.unlock.raids.text":
         "单刷或和好友一起打首领。每个首领都送一件能穿戴的奖励。",
@@ -381,6 +402,11 @@ export const lobby = strings(
       "lobby.practice.ex.hint": "スキル1〜3がEX版に",
       "lobby.practice.reset": "リセット",
       "lobby.practice.exit": "練習をやめる",
+      "lobby.ui.cancel": "キャンセル",
+      "lobby.ui.back": "ロビーに戻る",
+      "lobby.ui.closeDialog": "ダイアログを閉じる",
+      "lobby.ui.menuContent": "メニューの内容",
+      "lobby.ui.screenActions": "画面の操作",
       "lobby.unlock.raids.name": "ボスレイド",
       "lobby.unlock.raids.text":
         "ひとりでもフレンドとでもボスに挑もう。ボスごとに身につけられるごほうびがあるよ。",
@@ -461,6 +487,11 @@ export const lobby = strings(
       "lobby.practice.ex.hint": "스킬 1–3이 EX 버전으로",
       "lobby.practice.reset": "경기장 초기화",
       "lobby.practice.exit": "연습 종료",
+      "lobby.ui.cancel": "취소",
+      "lobby.ui.back": "로비로 돌아가기",
+      "lobby.ui.closeDialog": "대화 상자 닫기",
+      "lobby.ui.menuContent": "메뉴 내용",
+      "lobby.ui.screenActions": "화면 동작",
       "lobby.unlock.raids.name": "보스 레이드",
       "lobby.unlock.raids.text":
         "혼자 또는 친구와 보스를 잡아요. 보스마다 착용할 보상을 줘요.",
