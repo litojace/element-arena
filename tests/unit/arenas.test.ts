@@ -85,6 +85,59 @@ describe("arenas", () => {
     a.start();
     expect(a.legacyCourts).toBe(false);
   });
+  it("without rotateArenas spawns stay where they always were", () => {
+    const a = new Arena("FIXED");
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.start();
+    expect(a.players.map((p) => [p.x, p.y])).toEqual([
+      [260, 450],
+      [1340, 450],
+    ]);
+  });
+  it("a court room re-draws spawns each round", () => {
+    let moved = false;
+    for (let i = 0; i < 20 && !moved; i++) {
+      const a = new Arena(`REDRAW${i}`);
+      a.rotateArenas = true;
+      a.add("one", "One", "voltkit");
+      a.add("two", "Two", "tidefin");
+      a.start();
+      const first = a.players.map((p) => `${p.x},${p.y}`).join();
+      a.resetRound();
+      moved = a.players.map((p) => `${p.x},${p.y}`).join() !== first;
+      expect(a.players[0].x).toBeLessThan(800);
+    }
+    expect(moved).toBe(true);
+  });
+  it("a legacy room keeps fixed spawns and sends no rushGoals", () => {
+    const a = new Arena("LEGACYSPAWN", "duel");
+    a.rotateArenas = true;
+    a.mutators = new Set(["rush"]) as never;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.courtsCapable = (id) => id === "one";
+    a.start();
+    expect(a.players.map((p) => [p.x, p.y])).toEqual([
+      [260, 450],
+      [1340, 450],
+    ]);
+    expect(a.snapshot().rushGoals).toBeUndefined();
+  });
+  it("an Orb Rush ffa court room sends goals at its spawn corners", () => {
+    const a = new Arena("RUSHFFA", "ffa");
+    a.rotateArenas = true;
+    a.mutators = new Set(["rush"]) as never;
+    for (const id of ["a", "b", "c", "d"]) a.add(id, id, "voltkit");
+    a.start();
+    const goals = a.snapshot().rushGoals!;
+    expect(goals).toHaveLength(4);
+    a.players.forEach((p, side) => {
+      // Each fighter starts in the corner of its own goal.
+      expect(Math.sign(p.x - 800)).toBe(Math.sign(goals[side].x - 800));
+      expect(Math.sign(p.y - 450)).toBe(Math.sign(goals[side].y - 450));
+    });
+  });
   it("keeps spawns, orbs and hazards clear of walls", () => {
     for (const id of ARENA_ROTATION) {
       const def = ARENAS[id];

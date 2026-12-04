@@ -88,6 +88,7 @@ import {
 } from "../../../packages/shared/src/index.js";
 import { chooseRite, type BotBrain } from "./bot.js";
 import { projectileContact } from "./projectile-collision.js";
+import { planSpawns, rushGoalsFor } from "./spawns.js";
 import { segmentClear } from "../../../packages/shared/src/raid-volley.js";
 /** Free-for-all starting corners (seat order), opposite corners first. */
 const FFA_SPAWNS = [
@@ -368,6 +369,8 @@ export class Arena {
   /** This match plays today's courts as old builds know them
    * (LEGACY_ARENAS): a seated client can't read a court from the state. */
   legacyCourts = false;
+  /** Orb Rush goals this round when not `rushGoals(mode)` (free-for-all on a court). */
+  courtGoals?: Vec[];
   /** The layout sent in the state, made once per match. */
   private courtSent?: CourtLayout;
   /** When the live round began: hazards and the shifting wall run from here. */
@@ -714,26 +717,42 @@ export class Arena {
     this.nextGem = this.time + RULES.countdown + 1.5;
     for (const p of this.players) p.gems = 0;
     const slot = [0, 0];
+    // A court room: a fresh corner spot each round (spawns.ts). Tests,
+    // practice and rooms with an old build keep the fixed spots below.
+    const zones = ARENAS[this.arenaId].spawns;
+    const plan =
+      this.playsCourts() && !this.practice && !this.legacyCourts && zones
+        ? planSpawns(
+            zones,
+            this.layout(),
+            this.mode,
+            this.players.map((p) => ({ id: p.id, side: this.teamOf(p) })),
+            this.random,
+          )
+        : undefined;
+    this.courtGoals = plan ? rushGoalsFor(this.mode, plan) : undefined;
     for (const p of this.players) {
       const team = this.teamOf(p),
         index = this.mode === "ffa" ? 0 : slot[team]++;
       // Duel: one each side. 2v2: partners side by side, a lane apart.
       // Free-for-all: one corner each, facing the middle.
       const spot =
-        this.mode === "ffa"
+        plan?.spots.get(p.id) ??
+        (this.mode === "ffa"
           ? FFA_SPAWNS[team % FFA_SPAWNS.length]
           : {
               x: team === 0 ? 260 : 1340,
               y: this.mode === "teams" ? (index === 0 ? 330 : 570) : 450,
-            };
+            });
       Object.assign(p, {
         hp: p.out ? 0 : maxHealth(p.character, this.mode, this.players.length),
         x: spot.x,
         y: spot.y,
         vx: 0,
         vy: 0,
+        // Facing the middle from a corner; straight across from a side.
         angle:
-          this.mode === "ffa"
+          this.mode === "ffa" || plan
             ? Math.atan2(450 - spot.y, 800 - spot.x)
             : team === 0
               ? 0
@@ -4461,7 +4480,7 @@ export class Arena {
             x: 300 + this.random() * 1000,
             y: 120 + this.random() * 660,
           };
-          const goals = rushGoals(this.mode);
+          const goals = this.courtGoals ?? rushGoals(this.mode);
           if (
             blocked(spot.x, spot.y, 22) ||
             goals.some((g) => Math.hypot(g.x - spot.x, g.y - spot.y) < 260)
@@ -4472,7 +4491,7 @@ export class Arena {
           break;
         }
     }
-    const goals = rushGoals(this.mode);
+    const goals = this.courtGoals ?? rushGoals(this.mode);
     for (const p of this.players) {
       if (p.hp <= 0 || p.out) continue;
       this.gems = this.gems.filter((g) => {
@@ -4655,6 +4674,7 @@ export class Arena {
       matchId: this.matchId,
       arena: this.arenaId,
       court: this.courtSent,
+      rushGoals: this.courtGoals,
       hazardClock: this.hazardClock,
     };
   }

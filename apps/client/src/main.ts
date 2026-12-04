@@ -9715,7 +9715,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       }
     // Orb Rush: goals (in each side's colour), gems, and gems being carried.
     if (state.gems) {
-      const goals = rushGoals(state.mode);
+      const goals = state.rushGoals ?? rushGoals(state.mode);
       goals.forEach((goal, side) => {
         if (state!.mode === "ffa" && side >= state!.players.length) return;
         const owner = state!.players.find((p) => teamOf(p) === side);

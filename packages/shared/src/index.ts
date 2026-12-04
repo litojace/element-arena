@@ -4827,12 +4827,33 @@ export interface CourtLayout {
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
 }
+/** A PvP court's four corner spawn areas: top-left, top-right, bottom-right, bottom-left. */
+export type SpawnZones = [tl: Rect, tr: Rect, br: Rect, bl: Rect];
+/**
+ * Today's courts' spawn areas: a corner each, clear of the blocks, vents and
+ * the pool, a half-turn apart (each court plays the same from either side).
+ */
+export const PVP_SPAWNS: SpawnZones = [
+  { x: 120, y: 110, w: 260, h: 200 },
+  { x: 1220, y: 110, w: 260, h: 200 },
+  { x: 1220, y: 590, w: 260, h: 200 },
+  { x: 120, y: 590, w: 260, h: 200 },
+];
+/** Orb Rush goals in free-for-all, one per corner (in SpawnZones order). */
+export const CORNER_GOALS: [Vec, Vec, Vec, Vec] = [
+  { x: 130, y: 130 },
+  { x: 1470, y: 130 },
+  { x: 1470, y: 770 },
+  { x: 130, y: 770 },
+];
 export interface ArenaDef {
   id: ArenaId;
   name: string;
   /** One line for the briefing. */
   tip: string;
   obstacles: Rect[];
+  /** Where PvP fighters start (the rotation's courts). */
+  spawns?: SpawnZones;
   /** A wall that sinks and rises (Shifting Ruins). */
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
@@ -4859,6 +4880,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Coliseum Sands",
     tip: "The coliseum floor: four stone blocks and a centre block for cover.",
     obstacles: OBSTACLES,
+    spawns: PVP_SPAWNS,
     hazards: [],
   },
   "tide-pools": {
@@ -4866,6 +4888,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Tide Pools",
     tip: "The centre is a tide pool: it slows you, and every 7 seconds it surges and throws everyone out.",
     obstacles: PILLARS,
+    spawns: PVP_SPAWNS,
     hazards: [
       {
         kind: "pool",
@@ -4888,6 +4911,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Ember Forge",
     tip: "Four vents erupt in turn (they glow first). Jump or step out to avoid the burn.",
     obstacles: OBSTACLES,
+    spawns: PVP_SPAWNS,
     hazards: [
       vent(650, 160, 4),
       vent(950, 740, 4),
@@ -4900,6 +4924,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Shifting Ruins",
     tip: "The centre block sinks and rises again: cover comes and goes, and it shakes before it rises.",
     obstacles: PILLARS,
+    spawns: PVP_SPAWNS,
     shifting: { rect: CENTRE, up: 7, down: 5, warn: 1 },
     hazards: [],
   },
