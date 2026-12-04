@@ -4,9 +4,11 @@
  * each, picked by player count, a random spot inside it, and never close to
  * an opponent when the corner allows.
  *
- * - Duel (and a free-for-all of two): a random diagonal, side 0 on the left.
- * - 2v2: each team on its own half (side 0 left), one partner top and one
- *   bottom, which one at random.
+ * - Duel: each side about its old start in the middle of its side
+ *   (SpawnZones.duel), side 0 on the left.
+ * - A free-for-all of two: a random diagonal, side 0 on the left.
+ * - 2v2: each team on its own half (side 0 left), one partner about each of
+ *   its old starts, top and bottom (SpawnZones.teams), which one at random.
  * - Free-for-all of three or four: the corners shuffled, one each (three
  *   leave a random corner empty).
  */
@@ -26,7 +28,7 @@ export type Corner = 0 | 1 | 2 | 3;
 export interface SpawnPlan {
   /** Fighter id → where it starts. */
   spots: Map<string, Vec>;
-  /** Side → its corner (SpawnZones order). */
+  /** Side → its corner (CornerZones order). */
   corners: Map<number, Corner>;
 }
 /** How far apart opponents should start (px), when their corners allow. */
@@ -100,6 +102,8 @@ export function planSpawns(
         ? MIN_APART.teams
         : MIN_APART.duel;
   const walls = [...wallsAt(layout, 0), ...wallsAt(layout, 1e6)];
+  // A duel's left side: the lower side id.
+  const sides0 = Math.min(...fighters.map((f) => f.side));
   const spots = new Map<string, Vec>();
   const placed: { side: number; at: Vec }[] = [];
   const used = new Map<number, number>();
@@ -111,7 +115,12 @@ export function planSpawns(
       used.set(f.side, n + 1);
       corner = half[n % 2];
     } else corner = corners.get(f.side) ?? 0;
-    const zone = zones[corner];
+    const zone =
+      mode === "duel"
+        ? zones.duel[f.side === sides0 ? 0 : 1]
+        : mode === "teams"
+          ? zones.teams[corner]
+          : zones.corners[corner];
     let at: Vec | undefined;
     for (let t = 0; t < TRIES && !at; t++) {
       const v = {

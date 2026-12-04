@@ -36,25 +36,36 @@ const spot = (p: ReturnType<typeof plan>, i: number) => p.spots.get(`p${i}`)!;
 const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 const inside = (v: Vec, r: Rect) =>
   v.x >= r.x && v.x <= r.x + r.w && v.y >= r.y && v.y <= r.y + r.h;
-const cornerOf = (v: Vec) =>
-  PVP_SPAWNS.findIndex((z) => inside(v, z) || dist(v, fallbackPoint(z)) < 1);
+const near = (v: Vec, z: Rect) => inside(v, z) || dist(v, fallbackPoint(z)) < 1;
+const cornerOf = (v: Vec) => PVP_SPAWNS.corners.findIndex((z) => near(v, z));
 
 describe("smart spawns", () => {
-  it("duel: a diagonal pair, side 0 on the left, far apart", () => {
+  it("duel: each about the old start of its side, side 0 on the left", () => {
+    // Corners let a melee fighter pin the other in one at once: Pangrove
+    // won 67% against Hard bots from corners, 56% from here, as before the
+    // courts; a wider area still moved Wombolder 6 points
+    // (scripts/balance/round-robin.ts, 4 Dec).
+    const [left, right] = PVP_SPAWNS.duel;
+    const ys = new Set<number>();
     for (const seed of SEEDS) {
       const p = plan("duel", [0, 1], seed);
       const a = spot(p, 0),
         b = spot(p, 1);
-      expect([cornerOf(a), cornerOf(b)].sort()).toSatisfy(
-        (c: number[]) =>
-          (c[0] === 0 && c[1] === 2) || (c[0] === 1 && c[1] === 3),
-      );
-      expect(a.x).toBeLessThan(800);
-      expect(b.x).toBeGreaterThan(800);
+      expect(near(a, left)).toBe(true);
+      expect(near(b, right)).toBe(true);
       expect(dist(a, b)).toBeGreaterThanOrEqual(MIN_APART.duel);
+      ys.add(Math.round(a.y / 40));
     }
+    // Not one fixed spot: the start moves about its area.
+    expect(ys.size).toBeGreaterThan(2);
+    // Centred on the fixed starts before the courts: (260, 450) and (1340, 450).
+    expect(left.x + left.w / 2).toBe(250);
+    expect(left.y + left.h / 2).toBe(450);
   });
-  it("2v2: each team on its own side, one top one bottom", () => {
+  it("2v2: each team on its own side, one partner about each old start", () => {
+    // Partners start a lane apart as before the courts (y 330 and 570):
+    // from the corners, twice as far, Sunbara lost 11 points in 2v2
+    // (scripts/balance/teams-worker.ts, 4 Dec).
     for (const seed of SEEDS) {
       const p = plan("teams", [0, 1, 0, 1], seed);
       const [b1, r1, b2, r2] = [0, 1, 2, 3].map((i) => spot(p, i));
@@ -62,7 +73,12 @@ describe("smart spawns", () => {
       expect(r1.x > 800 && r2.x > 800).toBe(true);
       expect(b1.y < 450 !== b2.y < 450).toBe(true);
       expect(r1.y < 450 !== r2.y < 450).toBe(true);
+      for (const v of [b1, r1, b2, r2])
+        expect(PVP_SPAWNS.teams.some((z) => near(v, z))).toBe(true);
     }
+    expect(PVP_SPAWNS.teams.map((z) => z.y + z.h / 2)).toEqual([
+      330, 330, 570, 570,
+    ]);
   });
   it("2v2 with one fighter left on a side: still on its own side", () => {
     for (const seed of SEEDS) {
@@ -115,7 +131,11 @@ describe("smart spawns", () => {
       const def = ARENAS[id];
       const zones = def.spawns!;
       expect(zones).toBeDefined();
-      const points: Vec[] = zones.flatMap((z) => [
+      const points: Vec[] = [
+        ...zones.corners,
+        ...zones.duel,
+        ...zones.teams,
+      ].flatMap((z) => [
         { x: z.x, y: z.y },
         { x: z.x + z.w, y: z.y },
         { x: z.x, y: z.y + z.h },
@@ -155,7 +175,10 @@ describe("smart spawns", () => {
       w: z.w,
       h: z.h,
     });
-    expect(turn(PVP_SPAWNS[0])).toEqual(PVP_SPAWNS[2]);
-    expect(turn(PVP_SPAWNS[1])).toEqual(PVP_SPAWNS[3]);
+    for (const list of [PVP_SPAWNS.corners, PVP_SPAWNS.teams]) {
+      expect(turn(list[0])).toEqual(list[2]);
+      expect(turn(list[1])).toEqual(list[3]);
+    }
+    expect(turn(PVP_SPAWNS.duel[0])).toEqual(PVP_SPAWNS.duel[1]);
   });
 });

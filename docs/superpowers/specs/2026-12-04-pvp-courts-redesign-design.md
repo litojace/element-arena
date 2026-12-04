@@ -73,16 +73,17 @@ player count, each in a corner, never close together.
 
 ## Smart spawns
 
-Each court declares four **corner spawn zones** (a small area in each corner,
-clear of its cover, its hazards and the Orb Rush goals' circles). At the start
+Each court declares its **spawn zones** by mode (`SpawnZones`: four corners
+for a free-for-all, a left and a right area for a duel, a top and a bottom
+area per side for 2v2), each clear of its cover and its hazards. At the start
 of every round:
 
-| Mode               | Corners                                                                                                                                         |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| Duel               | A random diagonal pair: top-left with bottom-right, or top-right with bottom-left. Side 0 takes the left one of the pair, side 1 the right one. |
-| 2v2                | Each team takes the two corners of its own side (side 0 left, side 1 right); which teammate goes top or bottom is random.                       |
-| Free-for-all (3–4) | The four corners shuffled, one each; with three players one random corner stays empty.                                                          |
-| Practice           | Fixed spots on the redesigned Coliseum, clear of its new blocks (today's are (650, 180) and (950, 180)).                                        |
+| Mode               | Corners                                                                                                                                 |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Duel               | Each side's area about its old start, (260, 450) and (1340, 450), 160 wide: side 0 left, side 1 right (measured, below).                |
+| 2v2                | Each team's two areas on its own side (side 0 left), about the old starts (y 330 and 570); which teammate goes top or bottom is random. |
+| Free-for-all (3–4) | The four corners shuffled, one each; with three players one random corner stays empty.                                                  |
+| Practice           | Fixed spots on the redesigned Coliseum, clear of its new blocks (today's are (650, 180) and (950, 180)).                                |
 
 Within its zone each spawn is jittered at random, then checked: at least
 `SPAWN.minApart` from every opponent (teammates don't count), outside every
@@ -104,7 +105,14 @@ and that player's goal must be the same corner, so the shuffle maps goals too.
 
 Distances: today's duel spawns are 1080 apart (x 260 and 1340); diagonal
 corners about (260, 250)–(1340, 650) are about 1150 apart, so the time to
-first contact barely changes. Measured with the bots anyway.
+first contact barely changes. Measured with the bots anyway, and the corners
+failed (ruling, step 1, 4 Dec; Hard bots, 612 games a champion, against main
+with its own random courts): from diagonal corners Pangrove won 67% of duels
+(56% before) and Mystowl 41% (49%), a melee fighter pinning the other in a
+corner from the start; a wide area mid-side still moved Wombolder 6 points;
+2v2 partners from the corners started twice as far apart and Sunbara lost 11
+points. Duels and 2v2 therefore start about their old spots, jittered within
+a small area, and only a free-for-all of three or four uses the corners.
 
 ## The courts
 
