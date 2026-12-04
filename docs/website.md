@@ -74,11 +74,18 @@ game's, not this page's.
 - **Sizes:** sentences 16 to 17 px, secondary lines at least 15 px, small
   capital labels at least 14 px; the skill tabs' names are 12.8 px and
   hidden under 480 px wide (the move below names it in full).
-- **Words:** US spelling on the page's own copy (center, practice; names
-  and descriptions from the game stay as the game writes them), and plain
-  lines over gamer shorthand ("beat it once and the other six open", "every
-  piece changes your look, never your power"). "Coming soon" is white on the
-  red fill: the red as words on ink was 3.65:1.
+- **Words** (owner, 4 Dec: "write the numbers as numbers, not formal like
+  'eighteen'; and a bit of Gen Z language, fresher"): numbers as digits
+  ("18 creatures, 9 elements", "Best of 5", "7 zones, 10 floors each"), and
+  the page's own lines in the game's voice (docs/localization.md: cute,
+  funny, Gen Z, never rude): "zero chill", "peep their kit and drip",
+  "main character energy", "squad up", "bring your bestie", "pure drip,
+  never extra power". Still readable first: short sentences, no slang a
+  newcomer can't guess, US spelling. Words the game writes itself (boss
+  blurbs, skin lines, the pets' fair-play note) stay as the game has them,
+  and the heritage sets keep a warm, respectful line ("Japanese heritage,
+  made with love"). "Coming soon" is white on the red fill: the red as
+  words on ink was 3.65:1.
 
 ## Champion data comes from the game
 
@@ -462,9 +469,8 @@ before.)
     picked by eye; Hồn Việt's figures are featured skins already, so their
     loops are recorded with the champions', and skins.spec.ts records the
     other four). The words are the
-    catalog's own, and the line says what each set is: "A set of Japanese
-    heritage, made with care: 18 figures, one for every champion, each with
-    its own story."
+    catalog's own, and the line says what each set is: "Japanese heritage, made
+    with love: 18 figures, 1 for every champion, each with its own story."
   - **Pets** (#843 to #852): what a pet is and does, the three kinds with
     their game lines and powers, the number of looks (63, from the
     catalog), the free day to try each, and the game's own fair-play line

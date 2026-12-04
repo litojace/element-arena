@@ -411,7 +411,7 @@ const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="
   <div class="way-tx">
     <p class="count">Golden Hour</p>
     <h3>Weekend Cup</h3>
-    <p>Every match against people in Golden Hour (${esc(goldenWhen)}) scores for the weekend's table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} matches to make the table; the top ${WEEKEND_CUP.shown} show in Ranks, and first place takes the title ${esc(WEEKEND_CUP.title)} and the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top, which only the Cup gives.</p>
+    <p>Every match vs real players in Golden Hour (${esc(goldenWhen)}) counts for the weekend table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} to get on the board, flex in the top ${WEEKEND_CUP.shown} in Ranks, and #1 grabs the title ${esc(WEEKEND_CUP.title)} plus the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top. Cup-only, can't buy it.</p>
   </div>
 </div>`;
 
@@ -430,7 +430,7 @@ const heritagePieces = piecesOf(
   HERITAGE.map(([set, id]) => [set, id]),
   (id) => {
     const [set, , culture] = HERITAGE.find((h) => h[1] === id)!;
-    return `A set of ${culture} heritage, made with care: ${setSize(set)} figures, one for every champion, each with its own story.`;
+    return `${culture} heritage, made with love: ${setSize(set)} figures, 1 for every champion, each with its own story.`;
   },
 ).map((p) => ({ ...p, label: p.set ?? p.item.name }));
 const heritage = `<div class="shop-panel" id="heritage" role="tabpanel" aria-labelledby="tab-heritage" hidden>
@@ -471,7 +471,7 @@ const pets = `<div class="shop-panel" id="pets" role="tabpanel" aria-labelledby=
   <div class="extra">
     <div class="extra-tx">
       <h3>A pet at your side</h3>
-      <p>A small companion follows your champion into battle and around the Plaza, joins in your emotes, and dances when your side takes a round. ${["No", "One", "Two", "Three", "Four", "Five"][PET_SPECIES_IDS.length] ?? PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
+      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and busts a dance when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
       <p class="extra-note">${esc(PET_FAIR_NOTE)}</p>
     </div>
     <div class="plaza-show pet-show">
@@ -488,17 +488,6 @@ ${petPicks}
 // Dens (#868): the room behind your party on the Lobby's stage.
 const denCount = (kind: string) =>
   DEN_IDS.filter((d) => DENS[d].unlock.kind === kind).length;
-const WORDS = [
-  "no",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-];
 const denPanels = DEN_IDS.map(
   (
     d,
@@ -519,7 +508,7 @@ const dens = `<div class="shop-panel" id="dens" role="tabpanel" aria-labelledby=
   <div class="extra">
     <div class="extra-tx">
       <h3>A den of your own</h3>
-      <p>Pick the room your Lobby stands in. ${WORDS[DEN_IDS.length][0].toUpperCase()}${WORDS[DEN_IDS.length].slice(1)} dens: ${WORDS[denCount("free")]} free, ${WORDS[denCount("level")]} that open as you level up and ${WORDS[denCount("coins")]} more in the Shop. Your party stands in its leader's den.</p>
+      <p>Pick the room your Lobby chills in. ${DEN_IDS.length} dens: ${denCount("free")} free, ${denCount("level")} that unlock as you level up and ${denCount("coins")} more in the Shop. Your party hangs in the leader's den.</p>
     </div>
     <div class="plaza-show den-show">
       <div class="plaza-stage">
