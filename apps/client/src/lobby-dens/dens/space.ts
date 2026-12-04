@@ -64,7 +64,10 @@ export default function space() {
     grate += `<path d="M${800 + i * 70} 460 L${800 + i * 240} 720" stroke="${INK}" stroke-opacity=".5" stroke-width="3"/>`;
   for (let y = 476; y < 720; y += 22 + (y - 460) * 0.12)
     grate += `<path d="M0 ${n(y)}H1600" stroke="${INK}" stroke-opacity=".45" stroke-width="3"/>`;
-  const robot = `<g transform="translate(1250 300)"><g class="den-m den-hover">${shadow(0, 200, 50, 8)}<ellipse cx="0" cy="40" rx="20" ry="8" fill="var(--fighter)" opacity=".5"/><rect x="-46" y="-40" width="92" height="74" rx="30" fill="${PAPER}" ${K} stroke-width="5"/><rect x="-34" y="-26" width="68" height="40" rx="18" fill="#1e1e22" ${K} stroke-width="3"/><g ${moves("den-wink")}><circle cx="-14" cy="-6" r="7" fill="var(--fighter)"/><circle cx="14" cy="-6" r="7" fill="var(--fighter)"/></g><path d="M0 -40v-20" ${K} stroke-width="4"/><circle ${moves("den-blink", -0.3)} cx="0" cy="-64" r="7" fill="${HOT}" ${K} stroke-width="2"/><path d="M-46 0c-16 4-20 14-16 24M46 0c16 4 20 14 16 24" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M-30 -32c10-6 24-8 36-6" fill="none" stroke="#fff" stroke-width="5" opacity=".7" stroke-linecap="round"/></g></g>`;
+  const robot = `<g transform="translate(1370 204)"><g class="den-m den-hover">${shadow(0, 296, 50, 8)}<ellipse cx="0" cy="40" rx="20" ry="8" fill="var(--fighter)" opacity=".5"/><rect x="-46" y="-40" width="92" height="74" rx="30" fill="${PAPER}" ${K} stroke-width="5"/><rect x="-34" y="-26" width="68" height="40" rx="18" fill="#1e1e22" ${K} stroke-width="3"/><g ${moves("den-wink")}><circle cx="-14" cy="-6" r="7" fill="var(--fighter)"/><circle cx="14" cy="-6" r="7" fill="var(--fighter)"/></g><path d="M0 -40v-20" ${K} stroke-width="4"/><circle ${moves("den-blink", -0.3)} cx="0" cy="-64" r="7" fill="${HOT}" ${K} stroke-width="2"/><path d="M-46 0c-16 4-20 14-16 24M46 0c16 4 20 14 16 24" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M-30 -32c10-6 24-8 36-6" fill="none" stroke="#fff" stroke-width="5" opacity=".7" stroke-linecap="round"/></g></g>`;
+  // The portholes sit under the pipes, the console left of the green
+  // world, and the robot hovers in the free wall between the ringed planet
+  // and the hologram.
   return svg(
     `
 <rect width="1600" height="460" fill="#202131"/>${panels}
@@ -83,8 +86,8 @@ ${[
   )}${[200, 640, 1080, 1460].map((x) => `<rect x="${x}" y="66" width="26" height="58" rx="4" fill="#8a8ca8" ${K} stroke-width="3"/>`).join("")}
 ${wallShade}
 ${port(420, 240, 100, world + comet, "p1")}
-${port(1180, 230, 110, ringed(1180, 236), "p2")}
-<g transform="translate(140 300)">${shadow(90, 160, 120, 12)}<path d="M0 0h190l20 60v100H-20V60Z" fill="#3a3c55" ${K} stroke-width="5" stroke-linejoin="round"/><rect x="20" y="10" width="150" height="40" fill="#0b0b1e" ${K} stroke-width="3"/><svg x="20" y="10" width="150" height="40" overflow="hidden"><g class="den-m den-stream" style="--x:-120px;--t:6s"><path d="M0 30l20-16 20 10 20-20 20 14 20-6 20 12 20-16 20 10 20-20 20 14 20-6 20 12 20-16" fill="none" stroke="var(--fighter)" stroke-width="4"/></g></svg>${[0, 1, 2, 3, 4, 5].map((i) => `<circle ${moves("den-blink", -i * 0.47)} cx="${10 + i * 32}" cy="${84 + (i % 2) * 22}" r="9" fill="${[HOT, GOLD, MINT, "var(--fighter)", PAPER, HOT][i]}" ${K} stroke-width="3"/>`).join("")}</g>
+${port(1180, 242, 100, ringed(1180, 248), "p2")}
+<g transform="translate(100 300)">${shadow(90, 160, 120, 12)}<path d="M0 0h190l20 60v100H-20V60Z" fill="#3a3c55" ${K} stroke-width="5" stroke-linejoin="round"/><rect x="20" y="10" width="150" height="40" fill="#0b0b1e" ${K} stroke-width="3"/><svg x="20" y="10" width="150" height="40" overflow="hidden"><g class="den-m den-stream" style="--x:-120px;--t:6s"><path d="M0 30l20-16 20 10 20-20 20 14 20-6 20 12 20-16 20 10 20-20 20 14 20-6 20 12 20-16" fill="none" stroke="var(--fighter)" stroke-width="4"/></g></svg>${[0, 1, 2, 3, 4, 5].map((i) => `<circle ${moves("den-blink", -i * 0.47)} cx="${10 + i * 32}" cy="${84 + (i % 2) * 22}" r="9" fill="${[HOT, GOLD, MINT, "var(--fighter)", PAPER, HOT][i]}" ${K} stroke-width="3"/>`).join("")}</g>
 ${robot}
 <rect y="460" width="1600" height="260" fill="#3a3c55"/>${grate}
 <path ${moves("den-glow", -0.8)} d="M0 470H1600" stroke="var(--fighter)" stroke-width="6" opacity=".8"/>${floorShade}

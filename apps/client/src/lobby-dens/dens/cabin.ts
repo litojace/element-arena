@@ -8,6 +8,7 @@
 import {
   GOLD,
   HOT,
+  INK,
   K,
   PAPER,
   falling,
@@ -58,7 +59,7 @@ ${sparks}<path d="M290 456h150" stroke="#6e4229" stroke-width="12" stroke-lineca
   return svg(
     `
 ${logs}<rect width="1600" height="460" class="w" opacity=".24"/>${wallShade}
-<g transform="translate(530 104)"><path d="M0 20 Q240 70 480 20" fill="none" ${K} stroke-width="3"/>${[60, 160, 260, 360, 440].map((x, i) => `<g ${moves("den-sway", -i * 0.45)}><path d="M${x - 16} ${n(30 + Math.sin((x / 480) * Math.PI) * 24)}h32v30a16 16 0 0 1-32 0Z" fill="${[HOT, PAPER, "var(--fighter)", GOLD, HOT][i]}" ${K} stroke-width="3"/><path d="M${x - 16} ${n(36 + Math.sin((x / 480) * Math.PI) * 24)}h32" stroke="#fff" stroke-width="4" opacity=".6"/></g>`).join("")}</g>
+<g transform="translate(530 104)"><path d="M0 20 Q230 70 460 20" fill="none" ${K} stroke-width="3"/><circle cy="20" r="6" fill="${INK}"/><circle cx="460" cy="20" r="6" fill="${INK}"/>${[60, 160, 260, 360, 420].map((x, i) => `<g ${moves("den-sway", -i * 0.45)}><path d="M${x - 16} ${n(30 + Math.sin((x / 480) * Math.PI) * 24)}h32v30a16 16 0 0 1-32 0Z" fill="${[HOT, PAPER, "var(--fighter)", GOLD, HOT][i]}" ${K} stroke-width="3"/><path d="M${x - 16} ${n(36 + Math.sin((x / 480) * Math.PI) * 24)}h32" stroke="#fff" stroke-width="4" opacity=".6"/></g>`).join("")}</g>
 <g>${stones}<rect x="186" y="192" width="356" height="18" class="wo2" ${K} stroke-width="4"/>
 ${fire}
 <rect x="150" y="168" width="428" height="26" class="wo2" ${K} stroke-width="5"/><path d="M152 172h424" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>

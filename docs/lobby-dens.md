@@ -86,6 +86,15 @@ earned in the game, not real money.
   (lamps, lanterns, bulbs, flags, a clock, a mantel's things) starts at
   y 100 or lower, and the strip above is plain wall, ceiling or sky. Look
   at a new den at 915×412 and at 844×390 before calling it done.
+- **Nothing hangs behind something it should hang in front of** (owner,
+  4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
+  alone at full size (1600 wide, the stage hidden) and check that a
+  garland, a string of lights or a rope ends on a nail, a pole or a rod,
+  never in the air or behind a window; that a shelf, a rack or a lamp
+  doesn't sit half behind another prop; and that a porthole or a window
+  clears the pipes and rails around it. Colour inside a drawing comes from
+  the den's own variables (`--den-w`, `--den-wo`, `--den-wo2` …, set by
+  `svg()` in `kit.ts`): a variable nobody sets draws nothing.
   A soft fade to the field there read as fog over the room
   (owner, 4 Dec), and walls tinted in the fighter's colour made every den
   one colour (a purple log cabin), so both went.

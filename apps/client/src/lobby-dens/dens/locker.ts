@@ -51,13 +51,15 @@ export default function locker() {
   }
   for (let i = -14; i <= 14; i++)
     tiles += `<path d="M${800 + i * 62} 460 L${800 + i * 212} 720" ${K} stroke-opacity=".16" stroke-width="2"/>`;
+  // The lamps' shades hang just above the lockers, and the clock sits
+  // between the rail and the lockers, so neither covers a locker's top.
   const lamp = (x: number, delay: number) =>
-    `<path d="M${x} 0v142" ${K} stroke-width="4"/><path ${moves("den-hum", delay)} d="M${x - 46} 176 L${x - 190} 470 H${x + 190} L${x + 46} 176Z" fill="url(#den-beam)"/><path d="M${x - 48} 176 Q${x} 126 ${x + 48} 176Z" fill="${INK}"/><ellipse cx="${x}" cy="178" rx="26" ry="6" fill="${GOLD}"/>`;
+    `<path d="M${x} 0v114" ${K} stroke-width="4"/><path ${moves("den-hum", delay)} d="M${x - 46} 148 L${x - 190} 470 H${x + 190} L${x + 46} 148Z" fill="url(#den-beam)"/><path d="M${x - 48} 148 Q${x} 98 ${x + 48} 148Z" fill="${INK}"/><ellipse cx="${x}" cy="150" rx="26" ry="6" fill="${GOLD}"/>`;
   return svg(
     `
 <rect class="wh" width="1600" height="460"/>${grid}
-<rect class="w" y="104" width="1600" height="22"/><path d="M0 104H1600M0 126H1600" ${K} stroke-width="3"/>
-${wallShade}${clock(800, 122, 28)}
+<rect class="w" y="70" width="1600" height="22"/><path d="M0 70H1600M0 92H1600" ${K} stroke-width="3"/>
+${wallShade}${clock(800, 121, 24)}
 ${shadow(800, 452, 620, 12)}${lk}${sticker}${lamp(470, 0)}${lamp(1130, -1.7)}
 <g transform="translate(40 150)"><rect x="8" y="8" width="150" height="200" fill="${INK}" opacity=".2"/><rect width="150" height="200" fill="#fff" ${K} stroke-width="5"/><path d="M30 50l20 20m0-20-20 20M104 64a14 14 0 1 0 .1 0M40 150 Q80 90 110 120" fill="none" stroke="${HOT}" stroke-width="5" stroke-linecap="round"/><path d="m104 116 8 4-2 8" fill="none" stroke="${HOT}" stroke-width="5"/><rect x="20" y="200" width="110" height="10" fill="${INK}"/></g>
 <rect class="wh" y="460" width="1600" height="260"/>${tiles}<ellipse cx="800" cy="560" rx="520" ry="60" fill="#fff" opacity=".18"/>${floorShade}

@@ -41,11 +41,13 @@ export default function club() {
     ([x, y], i) =>
       (dust += `<circle ${moves("den-mote", -i * 1.3)} cx="${x}" cy="${y}" r="${3 + (i % 3)}" fill="#fff6d8"/>`),
   );
+  // The flags run from the curtain rod's end to a nail by the shelf, clear
+  // of the window, the clock and the board; the shelf sits above the arcade.
   return svg(
     `
 <rect class="w" width="1600" height="460"/>${stripes}<rect width="1600" height="352" fill="url(#den-ht)" opacity=".55"/>
 <rect class="wd" y="352" width="1600" height="108"/>${panels}<rect class="wo" y="344" width="1600" height="14" ${K} stroke-width="4"/>
-${wallShade}${pennants(120, 1480, 100, 10, 20)}
+${wallShade}
 ${clock(800, 214, 46)}
 <g transform="translate(250 142) scale(.88)">
 <rect x="-16" y="-16" width="332" height="262" fill="${INK}"/><rect width="300" height="230" fill="url(#den-sky)"/>
@@ -59,13 +61,14 @@ ${clock(800, 214, 46)}
 <g ${moves("den-sway-slow")}><path d="M-40 -32h70c-4 90 10 180 30 270h-100Z" fill="${HOT}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M-14 -30c0 90 6 180 20 266M10 -30c-2 90 6 180 24 266" ${K} stroke-opacity=".35" stroke-width="3" fill="none"/></g>
 <g ${moves("den-sway-slow", -2.1)}><path d="M340 -32h-70c4 90-10 180-30 270h100Z" fill="${HOT}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M314 -30c0 90-6 180-20 266M290 -30c2 90-6 180-24 266" ${K} stroke-opacity=".35" stroke-width="3" fill="none"/></g>
 </g>
-<g transform="translate(1000 154) rotate(1.5)">
+${pennants(560, 1290, 102, 7, 11)}<circle cx="1290" cy="102" r="6" fill="${INK}"/>
+<g transform="translate(1000 158) rotate(1.5)">
 <rect x="8" y="8" width="270" height="186" fill="${INK}" opacity=".22"/><rect width="270" height="186" class="wo2" ${K} stroke-width="5"/><rect x="12" y="12" width="246" height="162" fill="#c99a62"/><rect x="12" y="12" width="246" height="162" fill="url(#den-ht)"/>
 ${polaroid(30, 30, -6, "#a8e1f6")}${polaroid(112, 26, 4, "var(--fighter)")}${polaroid(184, 40, -3, "#8fd27a")}
 <g transform="translate(40 126) rotate(-4)"><rect width="64" height="44" fill="${GOLD}" ${K} stroke-width="3"/><path d="M10 14h44M10 26h30" ${K} stroke-width="3"/></g>
 <g transform="translate(150 124) rotate(5)"><rect width="64" height="44" fill="${MINT}" ${K} stroke-width="3"/><path d="M10 14h40M10 26h44" ${K} stroke-width="3"/></g>
 </g>
-<g transform="translate(1300 214)">${shadow(110, 50, 120, 10)}
+<g transform="translate(1300 190)">${shadow(110, 50, 120, 10)}
 <rect width="230" height="16" class="wo" ${K} stroke-width="4"/><path d="M24 16l16 28M206 16l-16 28" ${K} stroke-width="5"/>
 <path d="M34 0v-30h-14v-26h60v26h-14v30Z" fill="${GOLD}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M20 -52a14 14 0 0 1-14-14M80 -52a14 14 0 0 0 14-14" fill="none" ${K} stroke-width="4"/><path d="M36 -50v18" stroke="#fff" stroke-width="5" opacity=".6"/>
 <rect x="110" y="-64" width="20" height="64" fill="${HOT}" ${K} stroke-width="4"/><rect x="130" y="-54" width="20" height="54" fill="${PAPER}" ${K} stroke-width="4"/><rect x="150" y="-68" width="20" height="68" fill="${INK}"/><path d="M172 0l24-58 16 6-24 52Z" class="wd" ${K} stroke-width="4"/>
