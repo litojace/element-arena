@@ -34,7 +34,11 @@ import {
   arcadeWeek,
 } from "../../../../packages/shared/src/arcade";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
-import type { Economy } from "../../../../packages/shared/src/shop";
+import {
+  PVP_XP,
+  RAID_XP,
+  type Economy,
+} from "../../../../packages/shared/src/shop";
 import { menuIcon } from "../menu-icons";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { countdownWords, itemPicture, picksCountdown } from "../shop-ui";
@@ -330,7 +334,21 @@ function levelsBody(view: JourneyView, d: JourneyData) {
   ]).join("");
   // The rules come after the road: above it they took the room of a row of
   // milestones on a phone, whose first row was cut by the bar under it.
-  return `${notice(d)}${banner("levels", d)}<div class="journey-section"><h3 class="ui-h">${t("progress.journey.levelRoad")}</h3><small class="ui-note">${t("progress.journey.milestonesTo", { n: LEVEL_MILESTONES.length, max: MAX_PLAYER_LEVEL })}</small></div><div class="journey-prizes" role="group" aria-label="${t("progress.journey.levelRewards")}">${rewards}</div><details class="journey-earn"><summary>${t("progress.journey.howToEarn")}</summary><p>${t("progress.journey.earn.xp", { spark: DAILY_SPARK_XP })}</p><p>${t("progress.journey.earn.rules")}</p></details><p class="ui-note">${t("progress.journey.levelsNote", { max: MAX_PLAYER_LEVEL })}</p>`;
+  return `${notice(d)}${banner("levels", d)}<div class="journey-section"><h3 class="ui-h">${t("progress.journey.levelRoad")}</h3><small class="ui-note">${t("progress.journey.milestonesTo", { n: LEVEL_MILESTONES.length, max: MAX_PLAYER_LEVEL })}</small></div><div class="journey-prizes" role="group" aria-label="${t("progress.journey.levelRewards")}">${rewards}</div><details class="journey-earn"><summary>${t("progress.journey.howToEarn")}</summary><p>${t(
+    "progress.journey.earn.xp",
+    {
+      spark: DAILY_SPARK_XP,
+      win: PVP_XP.win,
+      loss: PVP_XP.loss,
+      ffa: PVP_XP.ffaRound,
+      bot: PVP_XP.bot,
+      one: RAID_XP.clear[0],
+      two: RAID_XP.clear[1],
+      three: RAID_XP.clear[2],
+      full: RAID_XP.fullPerDay,
+      phase: RAID_XP.tryPerPhase,
+    },
+  )}</p><p>${t("progress.journey.earn.rules")}</p></details><p class="ui-note">${t("progress.journey.levelsNote", { max: MAX_PLAYER_LEVEL })}</p>`;
 }
 
 /** This week's arcade (it changes on Monday, Pacific time). */

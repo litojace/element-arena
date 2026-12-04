@@ -4,8 +4,9 @@ import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import { COINS, PVP_XP } from "../../packages/shared/src/shop";
 
 // PvP rewards in every mode (migration 20261201120000, docs/pvp-rewards.md):
-// against people a win pays 20 coins and 100 XP, a loss 10 and 60, a
-// free-for-all loss that took a round 14 and 75; 15 paid matches a day,
+// against people a win pays 20 coins and 130 XP, a loss 10 and 80, a
+// free-for-all loss that took a round 14 and 100 (XP from migration
+// 20261206120000, PVP_XP); 15 paid matches a day,
 // shared with Quick Match's stand-in bot (5 a win). Bot matches keep 25 XP.
 const MIGRATION = "20261201120000_pvp_rewards.sql";
 let db: PGlite;
@@ -103,14 +104,14 @@ it("matches the shared numbers the client shows", async () => {
   expect(await v("public.arena_pvp_xp(false,'ffa','2')")).toBe(PVP_XP.ffaRound);
 });
 
-it("a duel pays the winner 20 coins and 100 XP, the loser 10 and 60, once", async () => {
+it("a duel pays the winner 20 coins and PVP_XP.win, the loser 10 and PVP_XP.loss, once", async () => {
   const m = await match();
   await record(m);
   await record(m);
   expect(await pvpCoins(rival)).toEqual([20]);
   expect(await pvpCoins()).toEqual([10]);
-  expect(await matchXp(rival)).toEqual([100]);
-  expect(await matchXp()).toEqual([60]);
+  expect(await matchXp(rival)).toEqual([PVP_XP.win]);
+  expect(await matchXp()).toEqual([PVP_XP.loss]);
 });
 
 it("2v2 pays both sides the same as a duel, round wins or not", async () => {
@@ -123,7 +124,7 @@ it("a free-for-all loss pays more when it took a round", async () => {
   await record(await match({ mode: "ffa", rounds: 0 }, { mode: "ffa" }));
   await record(await match({ mode: "ffa", rounds: 2 }, { mode: "ffa" }));
   expect(await pvpCoins()).toEqual([10, 14]);
-  expect(await matchXp()).toEqual([60, 75]);
+  expect(await matchXp()).toEqual([PVP_XP.loss, PVP_XP.ffaRound]);
   expect(await pvpCoins(rival)).toEqual([20, 20]);
 });
 
