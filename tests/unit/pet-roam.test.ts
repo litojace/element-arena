@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   PetRoam,
+  clearOfOwner,
   stroll,
   type PetRoamStep,
 } from "../../apps/client/src/pets/pet-roam";
@@ -122,6 +123,50 @@ describe("pet roam", () => {
         expect(r?.trick).toBeNull();
       }
     }
+  });
+
+  it("never stops on its person's body: beside them or clearly in front", () => {
+    for (const seed of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+      for (const s of run(new PetRoam(PET_ROAM, seed), 40).steps) {
+        if (!s) continue;
+        expect(clearOfOwner(PET_ROAM, s.x, s.y)).toBe(true);
+        // Never straight behind them, where they would hide it.
+        if (s.y < 0)
+          expect(Math.abs(s.x)).toBeGreaterThanOrEqual(PET_ROAM.near * 0.9);
+      }
+    }
+  });
+
+  it("keeps to open ground: never a spot inside a wall", () => {
+    // A wall filling everything right of its person.
+    const free = (x: number) => x < 10;
+    const roam = new PetRoam(PET_ROAM, 12);
+    const pet = { x: -20, y: 6 };
+    for (let i = 0; i < 40 / DT; i++) {
+      const r = roam.step(0, 0, pet.x, pet.y, DT, false, free);
+      if (!r) continue;
+      expect(r.x).toBeLessThan(10);
+      if (r.walking)
+        Object.assign(pet, stroll(pet.x, pet.y, r.x, r.y, PET_ROAM.speed, DT));
+    }
+  });
+
+  it("boxed in, it stays where it is", () => {
+    const roam = new PetRoam(PET_ROAM, 13);
+    let r: PetRoamStep | null = null;
+    for (let i = 0; i < (PET_ROAM.after + 1) / DT; i++)
+      r = roam.step(0, 0, -20, 6, DT, false, () => false) ?? r;
+    expect(r).toMatchObject({ x: -20, y: 6 });
+  });
+
+  it("halted by something in its way, it stops there", () => {
+    const roam = new PetRoam(PET_ROAM, 14);
+    let r: PetRoamStep | null = null;
+    for (let i = 0; i < (PET_ROAM.after + 0.05) / DT; i++)
+      r = roam.step(0, 0, -20, 6, DT);
+    expect(r?.walking).toBe(true);
+    roam.halt();
+    expect(roam.step(0, 0, -20, 6, DT)?.walking).toBe(false);
   });
 
   it("two pets never wander in step", () => {

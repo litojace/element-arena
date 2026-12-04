@@ -120,6 +120,8 @@ export interface PetFrame {
   ground: Phaser.GameObjects.Graphics;
   /** The ground's flatness (shadow ellipses). */
   flat: number;
+  /** Open ground at a ground point (no wall or pillar), for its wanders. */
+  free?: (x: number, y: number) => boolean;
 }
 
 export class PetFollower {
@@ -155,6 +157,8 @@ export class PetFollower {
   readonly roam: PetRoam;
   private trick: PetTrick | null = null;
   private trickT = 0;
+  /** The way its champion faced last frame (radians). */
+  private lastAngle = NaN;
   constructor(
     private scene: Phaser.Scene,
     skinId: string,
@@ -256,6 +260,16 @@ export class PetFollower {
     if (!img) return;
     // Its place: behind the way the champion faces, a step to the side.
     const facingX = Math.cos(f.angle);
+    // Its champion turned (aiming, even standing): busy fighting, so it
+    // comes back to heel.
+    const turn = Math.abs(
+      Math.atan2(
+        Math.sin(f.angle - this.lastAngle),
+        Math.cos(f.angle - this.lastAngle),
+      ),
+    );
+    if (turn > 0.35) this.roam.reset();
+    this.lastAngle = f.angle;
     if (Math.abs(facingX) > 0.3) this.side = facingX > 0 ? -1 : 1;
     const tx = f.x + this.side * BEHIND,
       ty = f.feetY + BESIDE * 0.4;
@@ -273,7 +287,15 @@ export class PetFollower {
     // never with Reduce motion. A trick holds it where it is.
     const roam = f.reduced
       ? (this.roam.reset(), null)
-      : this.roam.step(f.x, f.feetY, this.x, this.y, sec, this.trickT > 0);
+      : this.roam.step(
+          f.x,
+          f.feetY,
+          this.x,
+          this.y,
+          sec,
+          this.trickT > 0,
+          f.free,
+        );
     const x0 = this.x,
       y0 = this.y;
     if (roam) {
@@ -286,8 +308,11 @@ export class PetFollower {
           PET_BATTLE_ROAM.speed,
           sec,
         );
-        this.x = p.x;
-        this.y = p.y;
+        // A wall or pillar in the way: it stops short.
+        if (!f.free || f.free(p.x, p.y)) {
+          this.x = p.x;
+          this.y = p.y;
+        } else this.roam.halt();
       }
       if (roam.trick) {
         this.trick = roam.trick;

@@ -67,12 +67,17 @@ export const PET_RIG_MAX = 12;
 const SNAP = 320;
 /**
  * Its wanders (pet-roam.ts): after 2.5 s of its person standing still, a
- * stroll at about a third of a walker's pace to spots 34–80 px round them
+ * stroll at about a third of a walker's pace to spots 38–80 px round them
  * (a step or two past their shadow), the ground's depth halving up and down.
  */
+/** Open ground: walls, houses, trees, the pond leave a pet standing here. */
+function plazaGround(x: number, y: number) {
+  const b = plazaCollide({ x, y });
+  return Math.abs(b.x - x) < 0.5 && Math.abs(b.y - y) < 0.5;
+}
 export const PET_ROAM = {
   after: 2.5,
-  near: 34,
+  near: 38,
   far: 80,
   speed: 70,
   depth: 0.55,
@@ -175,7 +180,12 @@ export class PlazaPet {
   }
   /** Follow its person one frame (`dt` seconds, `time` seconds). */
   step(o: PetOwner, dt: number, time: number, reduced: boolean) {
-    if (o.face) this.side = o.face > 0 ? -1 : 1;
+    if (o.face) {
+      const side = o.face > 0 ? -1 : 1;
+      // Its person turned round: back to heel, on its new side.
+      if (side !== this.side) this.roam.reset();
+      this.side = side;
+    }
     const tx = o.x + this.side * PLAZA_PET_BEHIND,
       ty = o.y + PLAZA_PET_NEAR;
     if (
@@ -191,12 +201,23 @@ export class PlazaPet {
     // never with Reduce motion. A trick under way holds it where it is.
     const roam = reduced
       ? (this.roam.reset(), null)
-      : this.roam.step(o.x, o.y, this.x, this.y, dt, this.trickT > 0);
+      : this.roam.step(
+          o.x,
+          o.y,
+          this.x,
+          this.y,
+          dt,
+          this.trickT > 0,
+          plazaGround,
+        );
     if (roam) {
       if (roam.walking && this.trickT <= 0) {
         const p = stroll(this.x, this.y, roam.x, roam.y, PET_ROAM.speed, dt);
-        this.x = p.x;
-        this.y = p.y;
+        // Something solid in the way: it stops short.
+        if (plazaGround(p.x, p.y)) {
+          this.x = p.x;
+          this.y = p.y;
+        } else this.roam.halt();
       }
       if (roam.trick) this.play(roam.trick);
     } else {

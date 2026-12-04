@@ -321,6 +321,7 @@ import {
   shiftingRisesIn,
   shiftingUp,
   currentObstacles,
+  blocked,
   useObstacles,
   useSpeedScale,
   type ArenaId,
@@ -10106,6 +10107,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           ambient: fx.density >= 0.6,
           ground: g,
           flat: BATTLE_GROUND_FLAT,
+          // Its wanders keep to open ground: the court's walls and pillars
+          // (the rules' own ground, its feet as deep below as its champion's).
+          free: (px, py) => !blocked(px, py - (feetY - y), 14),
         });
       }
       if (serverPlayer.statuses.some((s) => s.kind === "shield")) {

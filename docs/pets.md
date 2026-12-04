@@ -305,23 +305,26 @@ xung quanh"). `pets/pet-roam.ts` decides where it goes; the Plaza
   does a trick of its own there (a hop, a spin, a little dance, a giggle or
   a cheer; never a heart, which is for friends). After 1–3 s it picks the
   next spot.
-- **Where:** a ring round its person, 34–80 Plaza px (46–82 world px in
+- **Where:** a ring round its person, 38–80 Plaza px (46–82 world px in
   battle, outside the champion's ground ring), squeezed up and down for
-  the ground's depth. About half its spots are on the far side from where
-  it stands, so it circles rather than jitters, and now and then it comes
-  back to heel. Seeded per pet, so two pets never wander in step.
+  the ground's depth, never on its person's body (well to their side, or
+  clearly in front of their feet: straight behind them they'd hide it,
+  just in front it would stand on their feet; `clearOfOwner`) and only on
+  open ground (the Plaza's houses, trees and pond; the court's walls and
+  pillars, by the rules' own `blocked`). About half its spots are on the
+  far side from where it stands, so it circles rather than jitters, and
+  now and then it comes back to heel. Seeded per pet, so two pets never wander in step.
 - **It walks there at a stroll** (70 Plaza px/s; 55 world px/s in battle),
-  slowing as it arrives, turning and stepping like a fighter. Walls,
-  houses, the fountain and the pond stop it as they stop walkers; stuck
-  for 4 s, it stops where it is and picks another spot.
+  slowing as it arrives, turning and stepping like a fighter. Something
+  solid in its way stops it short, there; boxed in, it stays put.
 - **The moment its person moves** (more than 0.6 px in a frame) it stops
   wandering and trots back to heel; the 2.5 s starts again.
 - **A trick under way** (a tap, an emote, a friend's pet) holds it: it
   doesn't walk off or start its own trick until that one ends.
 - **Reduce motion:** it stays at heel and does no tricks of its own.
 - **Tests:** `tests/unit/pet-roam.test.ts` (the wait, the ring, coming
-  back, tricks, a pet stuck against a wall, two pets apart),
-  `tests/visual/pet-roam.spec.ts` (the Plaza, at the three phones and a
+  back, tricks, clear of its person, open ground only, stopping short,
+  two pets apart), `tests/visual/pet-roam.spec.ts` (the Plaza, at the three phones and a
   desktop, and Reduce motion), and `pet-battle.spec.ts` (a standing
   champion's pet).
 

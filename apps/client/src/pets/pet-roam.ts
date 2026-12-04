@@ -47,6 +47,21 @@ const OWN_TRICKS: readonly PetTrick[] = [
 ];
 /** Its person moved further than this (units) in a frame: not still. */
 const STILL_EPS = 0.6;
+/** Ground the pet may stand on (not inside a wall, a house, the pond). */
+export type PetGround = (x: number, y: number) => boolean;
+
+/**
+ * A spot clear of its person's body: well to their side, or clearly in
+ * front of their feet. Straight behind them it would hide behind them;
+ * just in front, it would stand on their feet.
+ */
+export function clearOfOwner(
+  o: PetRoamOptions,
+  dx: number,
+  dy: number,
+): boolean {
+  return Math.abs(dx) >= o.near * 0.9 || dy >= o.far * o.depth * 0.6;
+}
 
 export class PetRoam {
   /** Seconds its person has stood still. */
@@ -93,6 +108,7 @@ export class PetRoam {
     py: number,
     dt: number,
     busy = false,
+    free?: PetGround,
   ): PetRoamStep | null {
     const moved =
       !Number.isFinite(this.ox) ||
@@ -111,7 +127,7 @@ export class PetRoam {
       this.active = true;
       this.spot = null;
     }
-    if (!this.spot) this.pick(ox, oy, px, py);
+    if (!this.spot) this.pick(ox, oy, px, py, free);
     const spot = this.spot!;
     const d = Math.hypot(spot.x - px, spot.y - py);
     if (!this.arrived) {
@@ -130,7 +146,7 @@ export class PetRoam {
         this.trickDone = true;
         trick = OWN_TRICKS[Math.floor(this.rnd() * OWN_TRICKS.length)];
       }
-      if (this.wait <= 0 && !busy) this.pick(ox, oy, px, py);
+      if (this.wait <= 0 && !busy) this.pick(ox, oy, px, py, free);
     }
     return {
       x: this.spot!.x,
@@ -141,23 +157,44 @@ export class PetRoam {
     };
   }
   /**
-   * The next spot: round its person, on the far side from where it stands
-   * now about half the time (so it circles rather than jitters), now and
-   * then back at their heel.
+   * Something solid in its way: it stops where it is, as if it had got
+   * there (and picks another spot after its wait).
    */
-  private pick(ox: number, oy: number, px: number, py: number) {
+  halt() {
+    if (!this.spot || this.arrived) return;
+    this.walkT = Infinity;
+  }
+  /**
+   * The next spot: round its person, on the far side from where it stands
+   * now about half the time (so it circles rather than jitters), clear of
+   * their body and on open ground (`free`). With none to be found in a few
+   * tries (a corner), it stays where it is.
+   */
+  private pick(
+    ox: number,
+    oy: number,
+    px: number,
+    py: number,
+    free?: PetGround,
+  ) {
     const { near, far, depth } = this.o;
     const here = Math.atan2((py - oy) / depth, px - ox);
-    const swing =
-      this.rnd() < 0.5
-        ? Math.PI * (0.6 + this.rnd() * 0.8)
-        : (this.rnd() - 0.5) * Math.PI * 0.9;
-    const a = here + swing;
-    const r = near + this.rnd() * (far - near);
-    this.spot = {
-      x: ox + Math.cos(a) * r,
-      y: oy + Math.sin(a) * r * depth,
-    };
+    let spot = { x: px, y: py };
+    for (let i = 0; i < 8; i++) {
+      const swing =
+        this.rnd() < 0.5
+          ? Math.PI * (0.6 + this.rnd() * 0.8)
+          : (this.rnd() - 0.5) * Math.PI * 0.9;
+      const a = here + swing;
+      const r = near + this.rnd() * (far - near);
+      const dx = Math.cos(a) * r,
+        dy = Math.sin(a) * r * depth;
+      if (!clearOfOwner(this.o, dx, dy)) continue;
+      if (free && !free(ox + dx, oy + dy)) continue;
+      spot = { x: ox + dx, y: oy + dy };
+      break;
+    }
+    this.spot = spot;
     this.arrived = false;
     this.walkT = 0;
   }
