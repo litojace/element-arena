@@ -606,10 +606,8 @@ test("titles wear on a tap, a refusal says why; a guest can save their account",
       "Title on. Other players see it now.",
     );
     await expect(panel.locator(".pf-card-title")).toHaveText("Expert");
-    // The HUD's nameplate follows (the account came back from the server).
-    await expect(page.locator("#account-profile .nav-title")).toHaveText(
-      "Expert",
-    );
+    // The corner's card shows no title (owner, 4 Dec): the Profile does.
+    await expect(page.locator("#account-profile .nav-title")).toHaveCount(0);
     await expect(expert).toBeFocused();
     await panel.locator('.pf-title-chip[data-profile-title=""]').click();
     await expect(panel.locator(".pf-title-chip.is-on")).toHaveText("No title");

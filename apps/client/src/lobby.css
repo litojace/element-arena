@@ -1692,8 +1692,7 @@
   --hub-card-art: 38px;
   /* The name row: as tall as the level pill. */
   --hub-card-row: 18px;
-  --hub-card-gap: 2px;
-  --hub-card-title: 10px;
+  --hub-card-gap: 6px;
 }
 /* :root makes these outrank style.css's card rules, which load later. */
 :root body.hub-active #account-profile {
@@ -1702,7 +1701,9 @@
   height: var(--hub-card-h);
   padding: var(--hub-card-pad);
   grid-template-columns: var(--hub-card-art) minmax(0, 1fr) 46px;
-  grid-template-areas: "art name level" "art title title" "art xp xp";
+  /* Two rows: the name and the level, the bar under them (owner, 4 Dec:
+     no title; a long name still ends in "…"). */
+  grid-template-areas: "art name level" "art xp xp";
   align-content: center;
   row-gap: var(--hub-card-gap);
 }
@@ -1713,15 +1714,6 @@
 :root body.hub-active #account-profile:has(.portrait-frame) {
   row-gap: var(--hub-card-gap);
 }
-/* The title: one small line between the name and the bar (its own colour
-   comes from the title), cut short rather than wrapped. */
-:root body.hub-active #account-profile .nav-title {
-  display: block;
-  grid-area: title;
-  height: var(--hub-card-title);
-  font: 700 var(--hub-card-title) / 1 var(--font-body);
-  letter-spacing: 0.02em;
-}
 :root body.hub-active #account-profile .account-avatar {
   width: var(--hub-card-art);
   height: var(--hub-card-art);
@@ -1731,7 +1723,10 @@
 body.hub-active #account-profile .portrait-frame .frame-stars {
   bottom: -20%;
 }
+/* The name has the card's top row to itself (no title under it: owner,
+   4 Dec), a size larger than the old card's. */
 body.hub-active #account-profile .account-name {
+  font-size: calc(20px * var(--text-scale, 1));
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1751,12 +1746,6 @@ body.hub-active #account-profile .nav-level {
 }
 body.hub-active .nav-xp {
   width: 100% !important;
-}
-body.hub-active .nav-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 body.hub-active #account-coins > * {
   justify-content: center;
@@ -1779,14 +1768,13 @@ body.hub-active #account-coins > * {
     --hub-card-pad: 4px 10px 4px 4px;
     --hub-card-art: 32px;
     --hub-card-row: 15px;
-    --hub-card-gap: 1px;
-    --hub-card-title: 10px;
+    --hub-card-gap: 5px;
   }
   :root body.hub-active #account-profile {
     grid-template-columns: var(--hub-card-art) minmax(0, 1fr) 36px;
   }
   :root body.hub-active #account-profile .account-name {
-    font-size: calc(15px * var(--text-scale, 1));
+    font-size: calc(17px * var(--text-scale, 1));
   }
   /* 15px tall with 1px under the text: the 10px digits sit exactly in the
      middle (3px above, 3px below the cap height). */
