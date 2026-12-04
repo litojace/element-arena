@@ -40,14 +40,9 @@ import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import type { Economy } from "../../../../packages/shared/src/shop";
 import { menuIcon } from "../menu-icons";
 import { itemFacts, type ItemPreview } from "../item-preview";
-import { itemPicture, picksCountdown } from "../shop-ui";
-import {
-  nextPacificWeekAt,
-  seasonCountdown,
-  seasonEndsAt,
-  serverDay,
-  weeklyCountdown,
-} from "../ui/countdown";
+import { countdownWords, itemPicture, picksCountdown } from "../shop-ui";
+import { t, translated } from "../i18n";
+import { nextPacificWeekAt, seasonEndsAt, serverDay } from "../ui/countdown";
 import { serverNow } from "../server-clock";
 import {
   actionBar,
@@ -68,13 +63,17 @@ export const JOURNEY_TABS: [JourneyTab, string][] = [
   ["arcade", "Weekly arcade"],
 ];
 
+/** Time left until `endsAt`, in the player's language ("28 d 6 h"). */
+const timeTo = (endsAt: number, now = serverNow()) =>
+  countdownWords(endsAt - now);
+
 /** A countdown; within its last hour it is marked `is-soon` (Poster reads
  * it in the urgent red, docs/ui-themes.md "Text colour"). */
 const countdownTimer = (text: string, endsAt: number, now = serverNow()) => {
-  const t = timer(text);
+  const html = timer(text);
   return endsAt - now < 3_600_000
-    ? t.replace('class="ui-timer"', 'class="ui-timer is-soon"')
-    : t;
+    ? html.replace('class="ui-timer"', 'class="ui-timer is-soon"')
+    : html;
 };
 
 /** Season XP each weekly goal pays (the server's amount). */
@@ -153,11 +152,23 @@ export function nextMilestones(level: number, count = 4) {
 export function itemSource(id: string, j: Journey | undefined) {
   const level = LEVEL_MILESTONES.find((m) => m.item === id)?.level;
   if (level)
-    return { kind: "level" as const, at: level, label: `Level ${level}` };
+    return {
+      kind: "level" as const,
+      at: level,
+      label: t("progress.journey.level", { level }),
+    };
   const tier = seasonRoad(j).find((t) => t.item === id)?.tier;
   if (tier)
-    return { kind: "season" as const, at: tier, label: `Season tier ${tier}` };
-  return { kind: "season" as const, at: 0, label: "An earlier season" };
+    return {
+      kind: "season" as const,
+      at: tier,
+      label: t("progress.journey.source.season", { tier }),
+    };
+  return {
+    kind: "season" as const,
+    at: 0,
+    label: t("progress.journey.source.earlier"),
+  };
 }
 /** The reward picked first: the next one to earn on this tab, else the last. */
 export function defaultPick(tab: JourneyTab, e: Economy | null) {
@@ -182,13 +193,9 @@ export function itemState(id: string, d: JourneyData) {
 /* -------------------------------------------------------------- pieces */
 
 const num = (n: number) => n.toLocaleString("en-US");
-const SLOT_WORD: Record<string, string> = {
-  frame: "frame",
-  aura: "aura",
-  skin: "colors",
-  victory: "finale",
-  entrance: "entrance",
-};
+/** "Season frame", "Season colors"…: a season cosmetic's kind, by slot. */
+const seasonSlot = (slot: string) =>
+  translated(`progress.journey.slot.${slot}`, `Season ${slot}`);
 const crown = `<svg class="journey-crown" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 29h24l-2-15-6 6-4-10-4 10-6-6z" fill="var(--ui-accent)"/><path d="M9 33h22" stroke="var(--ui-accent)" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 const picture = (id: string, d: JourneyData, scope: string) =>
   itemPicture(id, d.champion, scope);
@@ -196,7 +203,7 @@ const picture = (id: string, d: JourneyData, scope: string) =>
 function spark(j: Journey | undefined) {
   if (!j?.spark) return "";
   const left = sparkLeft(j);
-  return `<div class="journey-banner-spark${left ? "" : " is-spent"}"><span class="ui-kicker">Daily Spark</span><b class="ui-num">${left ? `${num(left)} XP` : "Used up"}</b><small class="ui-note">${left ? "left today at ×2" : "for today"} · renews in ${esc(picksCountdown())}</small></div>`;
+  return `<div class="journey-banner-spark${left ? "" : " is-spent"}"><span class="ui-kicker">${t("progress.journey.spark")}</span><b class="ui-num">${left ? `${num(left)} XP` : t("progress.journey.spark.usedUp")}</b><small class="ui-note">${t(left ? "progress.journey.spark.left" : "progress.journey.spark.spent", { time: esc(picksCountdown()) })}</small></div>`;
 }
 
 function banner(tab: "season" | "levels", d: JourneyData) {
@@ -206,41 +213,44 @@ function banner(tab: "season" | "levels", d: JourneyData) {
   const levelRing = ring(
     p.percent,
     100,
-    `<span class="journey-ring-text"><b class="ui-num">${p.level}</b><small>Level</small></span>`,
+    `<span class="journey-ring-text"><b class="ui-num">${p.level}</b><small>${t("progress.journey.ring.level")}</small></span>`,
     {
-      label: `Level ${p.level}, ${Math.round(p.percent)}% to the next`,
+      label: t("progress.journey.ring.label", {
+        level: p.level,
+        percent: Math.round(p.percent),
+      }),
       color: "var(--season)",
     },
   );
   const main =
     tab === "season"
-      ? `<span class="journey-row"><b class="ui-h">${esc(s.theme.name)}</b><span class="ui-num journey-tier-count">Tier ${s.tier} / ${s.rules.tiers}</span></span>${bar(s.into, s.rules.tierXp, { label: "Season tier progress", color: "linear-gradient(90deg, var(--season), var(--season-2))", thick: true })}<span class="journey-row"><small class="ui-note">${s.tier >= s.rules.tiers ? `All ${s.rules.tiers} tiers earned` : `${num(s.into)} / ${num(s.rules.tierXp)} XP to tier ${s.tier + 1}`}</small>${countdownTimer(`Ends in ${seasonCountdown(s.id)}`, seasonEndsAt(s.id))}</span>`
+      ? `<span class="journey-row"><b class="ui-h">${esc(s.theme.name)}</b><span class="ui-num journey-tier-count">${t("progress.journey.tierCount", { tier: s.tier, tiers: s.rules.tiers })}</span></span>${bar(s.into, s.rules.tierXp, { label: t("progress.journey.tierProgress"), color: "linear-gradient(90deg, var(--season), var(--season-2))", thick: true })}<span class="journey-row"><small class="ui-note">${s.tier >= s.rules.tiers ? t("progress.journey.allTiers", { tiers: s.rules.tiers }) : t("progress.journey.toTier", { into: num(s.into), need: num(s.rules.tierXp), next: s.tier + 1 })}</small>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(seasonEndsAt(s.id)) }), seasonEndsAt(s.id))}</span>`
       : (() => {
           const next = nextMilestones(p.level, 1)[0];
-          return `<span class="journey-row"><b class="ui-h">${p.level === MAX_PLAYER_LEVEL ? "Element Master" : "Your next adventure"}</b><span class="ui-num journey-tier-count">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : "Max level"}</span></span>${bar(p.percent, 100, { label: `Player level ${p.level} progress`, color: "var(--ui-accent)", thick: true })}<span class="journey-row"><small class="ui-note">${next ? `Next milestone · Level ${next.level} · ${milestoneNames(next).map(esc).join(" + ")}` : "Every milestone earned. Seasons keep bringing new rewards."}</small></span>`;
+          return `<span class="journey-row"><b class="ui-h">${p.level === MAX_PLAYER_LEVEL ? "Element Master" : t("progress.journey.nextAdventure")}</b><span class="ui-num journey-tier-count">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : t("progress.journey.maxLevel")}</span></span>${bar(p.percent, 100, { label: t("progress.journey.playerLevelProgress", { level: p.level }), color: "var(--ui-accent)", thick: true })}<span class="journey-row"><small class="ui-note">${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneNames(next).map(esc).join(" + ") }) : t("progress.journey.allMilestones")}</small></span>`;
         })();
   return `<div class="journey-banner">${levelRing}<div class="journey-banner-main">${main}</div>${spark(j)}</div>`;
 }
 
 function seasonTier(
-  t: ReturnType<typeof seasonRoad>[number],
+  tier: ReturnType<typeof seasonRoad>[number],
   view: JourneyView,
   d: JourneyData,
 ) {
   const tick =
-    t.state === "got"
+    tier.state === "got"
       ? `<b class="journey-tick" aria-hidden="true">${menuIcon("check")}</b>`
       : "";
   const state =
-    t.state === "got"
-      ? "earned"
-      : t.state === "next"
-        ? "next"
-        : `${num(t.xp)} XP`;
-  if (!t.item)
-    return `<div class="journey-tier is-${t.state}" role="listitem" aria-label="Tier ${t.tier}: ${SEASON_TIER_COINS} coins, ${state}"><small class="ui-num">${t.tier}</small><span class="journey-tier-art"><i class="ui-coin"></i></span><em>${t.coins} coins</em>${tick}</div>`;
-  const item = JOURNEY_ITEM_BY_ID[t.item];
-  return `<div role="listitem" class="journey-tier-slot"><button type="button" class="journey-tier is-big is-${t.state}" data-journey-item="${t.item}" aria-pressed="${view.selected === t.item}" aria-haspopup="dialog" aria-label="Tier ${t.tier}: ${esc(item.name)}, ${state}"><small class="ui-num">${t.tier}</small><span class="journey-tier-art">${picture(t.item, d, `jt-${t.item}`)}</span><em>Season ${SLOT_WORD[item.slot] ?? item.slot}</em>${tick}</button></div>`;
+    tier.state === "got"
+      ? t("progress.journey.tier.earned")
+      : tier.state === "next"
+        ? t("progress.journey.tier.next")
+        : `${num(tier.xp)} XP`;
+  if (!tier.item)
+    return `<div class="journey-tier is-${tier.state}" role="listitem" aria-label="${t("progress.journey.tier.coinsLabel", { tier: tier.tier, coins: SEASON_TIER_COINS, state })}"><small class="ui-num">${tier.tier}</small><span class="journey-tier-art"><i class="ui-coin"></i></span><em>${t("progress.journey.tier.coins", { coins: tier.coins })}</em>${tick}</div>`;
+  const item = JOURNEY_ITEM_BY_ID[tier.item];
+  return `<div role="listitem" class="journey-tier-slot"><button type="button" class="journey-tier is-big is-${tier.state}" data-journey-item="${tier.item}" aria-pressed="${view.selected === tier.item}" aria-haspopup="dialog" aria-label="${t("progress.journey.tier.itemLabel", { tier: tier.tier, name: esc(item.name), state })}"><small class="ui-num">${tier.tier}</small><span class="journey-tier-art">${picture(tier.item, d, `jt-${tier.item}`)}</span><em>${esc(seasonSlot(item.slot))}</em>${tick}</button></div>`;
 }
 
 function goals(j: Journey | undefined) {
@@ -248,7 +258,8 @@ function goals(j: Journey | undefined) {
   return WEEKLY_GOALS.map((g) => {
     const done = !!s?.completed.includes(g.id);
     const n = Math.min(g.target, s?.goals[g.id] ?? 0);
-    return `<div class="journey-goal${done ? " is-done" : ""}"><span class="journey-row"><b>${esc(g.text)}</b><span class="ui-num">${n}/${g.target}</span></span>${bar(n, g.target, { label: g.text, color: done ? "var(--ui-ok)" : "var(--season)" })}<small class="ui-note">${done ? `Paid · +${WEEKLY_GOAL_XP} season XP` : `+${WEEKLY_GOAL_XP} season XP`}</small></div>`;
+    const text = translated(`progress.journey.goal.${g.id}`, g.text);
+    return `<div class="journey-goal${done ? " is-done" : ""}"><span class="journey-row"><b>${esc(text)}</b><span class="ui-num">${n}/${g.target}</span></span>${bar(n, g.target, { label: text, color: done ? "var(--ui-ok)" : "var(--season)" })}<small class="ui-note">${t(done ? "progress.journey.goal.paid" : "progress.journey.goal.xp", { xp: WEEKLY_GOAL_XP })}</small></div>`;
   }).join("");
 }
 
@@ -259,8 +270,10 @@ function milestoneRow(
   d: JourneyData,
 ) {
   const art = m.item ? picture(m.item, d, `jl-${m.item}`) : crown;
-  const name = m.item ? JOURNEY_ITEM_BY_ID[m.item].name : `Title: ${m.title}`;
-  const inner = `<span class="journey-lvl-art">${art}</span><span class="journey-lvl-text"><small class="ui-note">Level ${m.level}</small><b>${esc(name)}</b></span>`;
+  const name = m.item
+    ? JOURNEY_ITEM_BY_ID[m.item].name
+    : t("progress.journey.titleName", { title: m.title ?? "" });
+  const inner = `<span class="journey-lvl-art">${art}</span><span class="journey-lvl-text"><small class="ui-note">${t("progress.journey.level", { level: m.level })}</small><b>${esc(name)}</b></span>`;
   return m.item
     ? `<button type="button" class="journey-lvl${first ? " is-next" : ""}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog">${inner}</button>`
     : `<button type="button" class="journey-lvl${first ? " is-next" : ""}" data-journey-title="${m.level}" aria-haspopup="dialog">${inner}</button>`;
@@ -271,7 +284,8 @@ function levelRoad(view: JourneyView, d: JourneyData) {
   const p = playerLevel(j?.xp ?? 0);
   const upcoming = nextMilestones(p.level);
   const coins = levelCoins(Math.min(MAX_PLAYER_LEVEL, p.level + 1));
-  return `<section class="journey-levelroad" aria-label="Level road"><div class="journey-section"><h3 class="ui-h">Level road</h3><small class="ui-note">+${coins} coins every level</small></div><div class="journey-lvl-now"><span class="journey-row"><b>${p.needed ? `Level ${p.level} → ${p.level + 1}` : `Level ${p.level}`}</b><span class="ui-num">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : "Max"}</span></span>${bar(p.percent, 100, { label: `Level ${p.level} progress` })}</div>${upcoming.length ? upcoming.map((m, i) => milestoneRow(m, i === 0, view, d)).join("") : `<p class="ui-note">Every level reward is yours.</p>`}</section>`;
+  const road = t("progress.journey.levelRoad");
+  return `<section class="journey-levelroad" aria-label="${road}"><div class="journey-section"><h3 class="ui-h">${road}</h3><small class="ui-note">${t("progress.journey.coinsEveryLevel", { coins })}</small></div><div class="journey-lvl-now"><span class="journey-row"><b>${p.needed ? t("progress.journey.levelStep", { level: p.level, next: p.level + 1 }) : t("progress.journey.level", { level: p.level })}</b><span class="ui-num">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : t("progress.journey.max")}</span></span>${bar(p.percent, 100, { label: t("progress.journey.levelProgress", { level: p.level }) })}</div>${upcoming.length ? upcoming.map((m, i) => milestoneRow(m, i === 0, view, d)).join("") : `<p class="ui-note">${t("progress.journey.allLevelRewards")}</p>`}</section>`;
 }
 
 function notice(d: JourneyData) {
@@ -286,7 +300,8 @@ function seasonBody(view: JourneyView, d: JourneyData) {
   const j = d.economy?.journey;
   const s = seasonState(j);
   const road = seasonRoad(j);
-  return `${notice(d)}${banner("season", d)}<div class="journey-section"><h3 class="ui-h">Season road</h3><small class="ui-note">${s.rules.tiers} tiers · ${s.rules.itemTiers.length} cosmetics · every tier pays ${SEASON_TIER_COINS} coins</small></div><div class="journey-road" role="list" aria-label="Season road, tier ${s.tier} of ${s.rules.tiers}" tabindex="0" data-journey-road>${road.map((t) => seasonTier(t, view, d)).join("")}</div><div class="journey-two"><section aria-label="Weekly goals"><div class="journey-section journey-goals-head"><h3 class="ui-h">Weekly goals</h3><small class="ui-note journey-goal-xp">+${WEEKLY_GOAL_XP} XP each</small>${countdownTimer(`Resets in ${weeklyCountdown()}`, nextPacificWeekAt())}</div><div class="journey-goals">${goals(j)}</div></section>${levelRoad(view, d)}</div><p class="ui-note">All earned account XP also advances this season. Rewards are added automatically; earned cosmetics stay yours. Repeated cosmetics from a returning theme pay 100 extra coins.</p>`;
+  const weekly = t("progress.journey.weeklyGoals");
+  return `${notice(d)}${banner("season", d)}<div class="journey-section"><h3 class="ui-h">${t("progress.journey.seasonRoad")}</h3><small class="ui-note">${t("progress.journey.seasonRoadNote", { tiers: s.rules.tiers, cosmetics: s.rules.itemTiers.length, coins: SEASON_TIER_COINS })}</small></div><div class="journey-road" role="list" aria-label="${t("progress.journey.seasonRoadLabel", { tier: s.tier, tiers: s.rules.tiers })}" tabindex="0" data-journey-road>${road.map((tier) => seasonTier(tier, view, d)).join("")}</div><div class="journey-two"><section aria-label="${weekly}"><div class="journey-section journey-goals-head"><h3 class="ui-h">${weekly}</h3><small class="ui-note journey-goal-xp">${t("progress.journey.goalXpEach", { xp: WEEKLY_GOAL_XP })}</small>${countdownTimer(t("progress.journey.resetsIn", { time: timeTo(nextPacificWeekAt()) }), nextPacificWeekAt())}</div><div class="journey-goals">${goals(j)}</div></section>${levelRoad(view, d)}</div><p class="ui-note">${t("progress.journey.seasonNote")}</p>`;
 }
 
 function levelsBody(view: JourneyView, d: JourneyData) {
@@ -298,11 +313,12 @@ function levelsBody(view: JourneyView, d: JourneyData) {
   ) => {
     const earned = level >= m.level;
     const cls = `journey-prize${earned ? " is-earned" : ""}${kind === "title" ? " is-title" : ""}`;
-    const state = `<em>${earned ? "✓ Earned" : kind === "title" ? "Title" : "Reward"}</em>`;
+    const state = `<em>${t(earned ? "progress.journey.prize.earned" : kind === "title" ? "progress.journey.prize.title" : "progress.journey.prize.reward")}</em>`;
+    const at = t("progress.journey.level", { level: m.level });
     if (kind === "title")
-      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>Level ${m.level}</small><b>${esc(m.title!)}</b>${state}</button>`;
+      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${esc(m.title!)}</b>${state}</button>`;
     const item = JOURNEY_ITEM_BY_ID[m.item!];
-    return `<button type="button" class="${cls}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog"><span class="journey-prize-art">${picture(m.item!, d, `jr-${m.item}`)}</span><small>Level ${m.level}</small><b>${esc(item.name)}</b>${state}</button>`;
+    return `<button type="button" class="${cls}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog"><span class="journey-prize-art">${picture(m.item!, d, `jr-${m.item}`)}</span><small>${at}</small><b>${esc(item.name)}</b>${state}</button>`;
   };
   const rewards = LEVEL_MILESTONES.flatMap((m) => [
     ...(m.title ? [tile(m, "title")] : []),
@@ -310,7 +326,7 @@ function levelsBody(view: JourneyView, d: JourneyData) {
   ]).join("");
   // The rules come after the road: above it they took the room of a row of
   // milestones on a phone, whose first row was cut by the bar under it.
-  return `${notice(d)}${banner("levels", d)}<div class="journey-section"><h3 class="ui-h">Level road</h3><small class="ui-note">${LEVEL_MILESTONES.length} milestones to level ${MAX_PLAYER_LEVEL}</small></div><div class="journey-prizes" role="group" aria-label="Level rewards">${rewards}</div><details class="journey-earn"><summary>How to earn XP</summary><p>Finish a PvP match: 50 XP, plus 25 for a win. AI matches: 25 XP. Raid clears: 100 / 150 / 200 XP by Peril. Raid attempts earn 20 XP per phase reached. Daily missions add 50 XP. Daily Spark: the first ${DAILY_SPARK_XP} XP you earn each day count double.</p><p>Results need at least 20 seconds of play and participation. Practice and abandoned matches do not award XP. Rewards are added automatically.</p></details><p class="ui-note">Every level earns 30 coins, and 100 coins from level 50 to ${MAX_PLAYER_LEVEL}. Milestones bring cosmetics and titles. Your level never changes combat stats.</p>`;
+  return `${notice(d)}${banner("levels", d)}<div class="journey-section"><h3 class="ui-h">${t("progress.journey.levelRoad")}</h3><small class="ui-note">${t("progress.journey.milestonesTo", { n: LEVEL_MILESTONES.length, max: MAX_PLAYER_LEVEL })}</small></div><div class="journey-prizes" role="group" aria-label="${t("progress.journey.levelRewards")}">${rewards}</div><details class="journey-earn"><summary>${t("progress.journey.howToEarn")}</summary><p>${t("progress.journey.earn.xp", { spark: DAILY_SPARK_XP })}</p><p>${t("progress.journey.earn.rules")}</p></details><p class="ui-note">${t("progress.journey.levelsNote", { max: MAX_PLAYER_LEVEL })}</p>`;
 }
 
 /** This week's arcade (it changes on Monday, Pacific time). */
@@ -323,11 +339,13 @@ function arcadeBody() {
   const a = arcadeNow();
   const motto =
     a.id === "crown-chase"
-      ? "Chase the crown"
+      ? t("progress.journey.arcade.motto.crown-chase")
       : a.id === "meteor-mayhem"
-        ? "Watch the sky"
-        : "Unleash your ultimate";
-  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">This week's arcade</span><h3 class="ui-title">${esc(a.event.name)}</h3><p>${esc(a.event.text)}</p>${countdownTimer(`Ends in ${weeklyCountdown()}`, nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">Make your move</h3><p>${esc(a.event.tip)}</p></article><article><h3 class="ui-h">Play your way</h3><p>Challenge an AI opponent, share a private 1v1 code, or bring three friends for 2v2. Arcade earns XP and weekly-goal progress. PvP rating stays separate.</p></article></div>`;
+        ? t("progress.journey.arcade.motto.meteor-mayhem")
+        : t("progress.journey.arcade.motto.ultimate-overload");
+  const text = translated(`progress.journey.arcade.${a.id}.text`, a.event.text);
+  const tip = translated(`progress.journey.arcade.${a.id}.tip`, a.event.tip);
+  return `<section class="journey-arcade" style="--arcade:${a.event.color}"><div class="journey-arcade-text"><span class="ui-kicker">${t("progress.journey.arcade.kicker")}</span><h3 class="ui-title">${esc(a.event.name)}</h3><p>${esc(text)}</p>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(nextPacificWeekAt()) }), nextPacificWeekAt())}</div><div class="journey-arcade-art" aria-hidden="true"><span>✦</span><b>${motto}</b></div></section><div class="journey-arcade-cards"><article><h3 class="ui-h">${t("progress.journey.arcade.move")}</h3><p>${esc(tip)}</p></article><article><h3 class="ui-h">${t("progress.journey.arcade.way")}</h3><p>${t("progress.journey.arcade.wayText")}</p></article></div>`;
 }
 
 /* ------------------------------------------------------------ previews */
@@ -351,41 +369,54 @@ export function journeyItemPreview(id: string, d: JourneyData): ItemPreview {
     owned || !source.at
       ? undefined
       : source.kind === "level"
-        ? { value: p.level, max: source.at, label: "Your level" }
+        ? {
+            value: p.level,
+            max: source.at,
+            label: t("progress.journey.preview.yourLevel"),
+          }
         : {
             value: s.xp,
             max: source.at * s.rules.tierXp,
-            label: "Season XP",
+            label: t("progress.journey.preview.seasonXp"),
           };
   const how =
     source.kind === "level"
-      ? `Reach level ${source.at}. Every match, raid and daily mission earns XP.`
+      ? t("progress.journey.preview.howLevel", { level: source.at })
       : source.at
-        ? `Reach tier ${source.at} of the ${s.theme.name} season (${num(source.at * s.rules.tierXp)} season XP).`
-        : "A reward from an earlier season.";
+        ? t("progress.journey.preview.howSeason", {
+            tier: source.at,
+            season: s.theme.name,
+            xp: num(source.at * s.rules.tierXp),
+          })
+        : t("progress.journey.preview.howEarlier");
   return {
     art: { cosmetic: id, champion: d.champion },
     kicker:
       source.kind === "level"
-        ? `Level reward · ${source.label}`
+        ? t("progress.journey.preview.levelKicker", { source: source.label })
         : source.at
-          ? `Season reward · Tier ${source.at}`
-          : `Season reward · ${source.label}`,
+          ? t("progress.journey.preview.seasonKicker", { tier: source.at })
+          : t("progress.journey.preview.seasonKickerOld", {
+              source: source.label,
+            }),
     name: item?.name ?? facts.name,
     kind: facts.kind,
     rarity: facts.rarity,
     facts: [
-      { label: "What it is", text: facts.description },
-      { label: "How to earn", text: how },
+      {
+        label: t("progress.journey.preview.whatItIs"),
+        text: facts.description,
+      },
+      { label: t("progress.journey.preview.howToEarn"), text: how },
     ],
     progress,
     state: worn
-      ? { key: "worn", text: "Wearing it" }
+      ? { key: "worn", text: t("progress.journey.state.wearing") }
       : owned
-        ? { key: "owned", text: "In your collection" }
+        ? { key: "owned", text: t("progress.journey.state.owned") }
         : reached
-          ? { key: "claimable", text: "Earned · arriving soon" }
-          : { key: "locked", text: "Locked" },
+          ? { key: "claimable", text: t("progress.journey.state.claimable") }
+          : { key: "locked", text: t("progress.journey.state.locked") },
     accent: source.kind === "season" ? "var(--season)" : undefined,
   };
 }
@@ -401,23 +432,35 @@ export function journeyTitlePreview(
   const earned = p.level >= m.level;
   return {
     art: { title: m.title, champion: d.champion },
-    kicker: `Level reward · Level ${m.level}`,
+    kicker: t("progress.journey.preview.levelKicker", {
+      source: t("progress.journey.level", { level: m.level }),
+    }),
     name: m.title,
-    kind: "Title",
+    kind: t("progress.journey.prize.title"),
     facts: [
-      { label: "What it is", text: "A title to wear under your name" },
       {
-        label: "How to earn",
-        text: `Reach level ${m.level}. Every match, raid and daily mission earns XP.`,
+        label: t("progress.journey.preview.whatItIs"),
+        text: t("progress.journey.preview.titleWhat"),
       },
-      { label: "Where to wear it", text: "Your Profile, once earned" },
+      {
+        label: t("progress.journey.preview.howToEarn"),
+        text: t("progress.journey.preview.howLevel", { level: m.level }),
+      },
+      {
+        label: t("progress.journey.preview.titleWhere"),
+        text: t("progress.journey.preview.titleWhereText"),
+      },
     ],
     progress: earned
       ? undefined
-      : { value: p.level, max: m.level, label: "Your level" },
+      : {
+          value: p.level,
+          max: m.level,
+          label: t("progress.journey.preview.yourLevel"),
+        },
     state: earned
-      ? { key: "owned", text: "Earned" }
-      : { key: "locked", text: "Locked" },
+      ? { key: "owned", text: t("progress.journey.state.earned") }
+      : { key: "locked", text: t("progress.journey.state.locked") },
   };
 }
 
@@ -428,35 +471,56 @@ function rewardFoot(view: JourneyView, d: JourneyData) {
   const item = id ? JOURNEY_ITEM_BY_ID[id] : undefined;
   if (!id || !item)
     return actionBar(
-      `<span class="ui-note">Pick a reward to see it.</span>`,
+      `<span class="ui-note">${t("progress.journey.foot.pick")}</span>`,
       actions(
-        button("Wardrobe", {
+        button(t("progress.journey.wardrobe"), {
           icon: "wardrobe",
           attrs: { "data-journey-wardrobe": true },
         }),
-        button("Equip", { kind: "ok", icon: "check", disabled: true }),
+        button(t("progress.journey.equip"), {
+          kind: "ok",
+          icon: "check",
+          disabled: true,
+        }),
       ),
     );
   const { owned, worn } = itemState(id, d);
   const j = d.economy?.journey;
   const source = itemSource(id, j);
   const line = owned
-    ? `${source.label} · ${worn ? "Wearing it" : "In your collection"}`
+    ? t("progress.journey.foot.line", {
+        source: source.label,
+        state: t(
+          worn
+            ? "progress.journey.state.wearing"
+            : "progress.journey.state.owned",
+        ),
+      })
     : source.kind === "level"
-      ? `${source.label} · ${playerLevel(j?.xp ?? 0).level >= source.at ? "Arriving soon" : "Keep levelling up"}`
-      : `${source.label} · ${num(source.at * seasonState(j).rules.tierXp)} season XP`;
+      ? t("progress.journey.foot.line", {
+          source: source.label,
+          state: t(
+            playerLevel(j?.xp ?? 0).level >= source.at
+              ? "progress.journey.foot.arriving"
+              : "progress.journey.foot.keepLevelling",
+          ),
+        })
+      : t("progress.journey.foot.seasonXp", {
+          source: source.label,
+          xp: num(source.at * seasonState(j).rules.tierXp),
+        });
   const busy = view.equipping === id;
   const label = worn
-    ? "Equipped"
+    ? t("progress.journey.equipped")
     : owned
       ? busy
-        ? "Equipping…"
-        : "Equip"
-      : "Locked";
+        ? t("progress.journey.equipping")
+        : t("progress.journey.equip")
+      : t("progress.journey.state.locked");
   return actionBar(
     `<span class="journey-foot-art">${picture(id, d, "journey-foot")}</span><span class="journey-foot-text"><b class="ui-h">${esc(item.name)}</b><small class="ui-note">${esc(line)}</small><small class="journey-status" role="status">${esc(view.status)}</small></span>`,
     actions(
-      button("Wardrobe", {
+      button(t("progress.journey.wardrobe"), {
         icon: "wardrobe",
         attrs: { "data-journey-wardrobe": true },
       }),
@@ -473,17 +537,17 @@ function rewardFoot(view: JourneyView, d: JourneyData) {
 function arcadeFoot() {
   const a = arcadeNow();
   return actionBar(
-    `<span class="journey-foot-text"><b class="ui-h">${esc(a.event.name)}</b><small class="ui-note">Earns XP and weekly-goal progress</small></span>`,
+    `<span class="journey-foot-text"><b class="ui-h">${esc(a.event.name)}</b><small class="ui-note">${t("progress.journey.arcade.footNote")}</small></span>`,
     actions(
-      button("Private 1v1", {
+      button(t("progress.journey.arcade.duel"), {
         icon: "battle",
         attrs: { "data-journey-play": "arcade-duel" },
       }),
-      button("Private 2v2", {
+      button(t("progress.journey.arcade.teams"), {
         icon: "friends",
         attrs: { "data-journey-play": "arcade-teams" },
       }),
-      button("Play vs AI", {
+      button(t("progress.journey.arcade.bot"), {
         icon: "bot",
         kind: "primary",
         attrs: { "data-journey-play": "arcade-bot" },
@@ -494,16 +558,17 @@ function arcadeFoot() {
 
 export function journeyMarkup(view: JourneyView, d: JourneyData) {
   const s = seasonState(d.economy?.journey);
+  const title = t("progress.journey.title");
   const head = panelHead(
-    "Journey",
-    `Season · ${s.theme.name}`,
+    title,
+    t("progress.journey.kicker", { season: s.theme.name }),
     tabs(
-      JOURNEY_TABS.map(([id, label]) => ({
+      JOURNEY_TABS.map(([id]) => ({
         id,
-        label,
+        label: t(`progress.journey.tab.${id}`),
         selected: view.tab === id,
       })),
-      "Journey sections",
+      t("progress.journey.sections"),
       "jtab",
     ),
   );
@@ -514,5 +579,5 @@ export function journeyMarkup(view: JourneyView, d: JourneyData) {
         ? levelsBody(view, d)
         : arcadeBody();
   const foot = view.tab === "arcade" ? arcadeFoot() : rewardFoot(view, d);
-  return `<section class="ui-panel journey-room" role="dialog" aria-label="Journey" data-journey-tab="${view.tab}" style="--season:${s.theme.color};--season-2:${s.theme.accent}">${head}<div class="ui-panel-body journey-body" data-journey-region="body" data-tab="${view.tab}">${body}</div>${foot}</section>`;
+  return `<section class="ui-panel journey-room" role="dialog" aria-label="${title}" data-journey-tab="${view.tab}" style="--season:${s.theme.color};--season-2:${s.theme.accent}">${head}<div class="ui-panel-body journey-body" data-journey-region="body" data-tab="${view.tab}">${body}</div>${foot}</section>`;
 }
