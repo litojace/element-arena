@@ -110,5 +110,8 @@ const lines: Lines<typeof settings> = {
   "skills.basic": "기본 공격 · 쿨타임 없음",
   "skills.ultimate": "궁극기 · 싸우면 충전",
   "skills.slot": "스킬 {n} · 쿨타임 {seconds}초",
+  "settings.gpuOff.title": "이 브라우저는 그래픽 카드를 안 쓰고 있어요",
+  "settings.gpuOff":
+    "{title}. 게임을 CPU로 그리고 있어서 어떤 설정에서도 버벅일 수 있어요. 브라우저 설정 → 시스템에서 ‘하드웨어 가속’을 켜고 브라우저를 다시 시작해 주세요. 이미 켜져 있다면 그래픽 드라이버 업데이트가 필요할 수 있어요.",
 };
 export default lines;

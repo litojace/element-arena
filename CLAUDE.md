@@ -103,12 +103,13 @@ nobody sees in those pictures or words needs no README change.
 **Six languages** (owner, 3 Dec): English, Vietnamese, Spanish, Simplified
 Chinese, Japanese and Korean, each cute, funny and Gen Z, never rude
 ([docs/localization.md](docs/localization.md): the voice, the glossary and
-which screens are done). On a translated screen (Settings so far) every word
+which screens are done). On a translated screen (most are: its table) every word
 goes through `t()` from `apps/client/src/i18n`, with the line in all six
 languages of its area folder (`i18n/areas/<area>/`) in the same change; look at the longest
-languages (Spanish, Vietnamese) at 667×375 too. Players get the picker only
-once the main screens are translated (`LANGUAGES_FOR_EVERYONE`); until then
-open the game with `?lang=vi` (es, zh-Hans, ja, ko) to see it. Legal
+languages (Spanish, Vietnamese) at 667×375 too. Every player has the
+languages (owner, 4 Dec): the phone's language at first, Settings → Display
+→ Language or the title screen's MENU → Language to change it; open the
+game with `?lang=vi` (es, zh-Hans, ja, ko) to see one. Legal
 wording (age gate statements, account deletion, privacy, terms, store
 listings) stays in English in every language (owner, 4 Dec).
 

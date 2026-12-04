@@ -111,5 +111,8 @@ const lines: Lines<typeof settings> = {
   "skills.basic": "通常攻撃 · クールダウンなし",
   "skills.ultimate": "必殺技 · 戦うとたまる",
   "skills.slot": "スキル{n} · クールダウン{seconds}秒",
+  "settings.gpuOff.title": "このブラウザはグラフィックカードを使ってないよ",
+  "settings.gpuOff":
+    "{title}。CPUで描いてるから、どの設定でもカクつくかも。ブラウザの設定 → システムで「ハードウェアアクセラレーション」をオンにして、ブラウザを再起動してね。もうオンなら、グラフィックドライバの更新が必要かも。",
 };
 export default lines;

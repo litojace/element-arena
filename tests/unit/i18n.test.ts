@@ -2,7 +2,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // The game's languages (apps/client/src/i18n, docs/localization.md): every
 // language has every line, with the same {params}; lines are plain text,
-// safe in HTML; none is rude; the picker and <html lang> follow the choice.
+// safe in HTML; none is rude; the device, then the choice, picks the
+// language, and <html lang> follows it.
 
 const store = new Map<string, string>();
 const root = { lang: "" };
@@ -91,21 +92,34 @@ describe("the language files", () => {
 });
 
 describe("choosing a language", () => {
-  it("is English, with no picker, until a device asks for one", async () => {
+  it("follows the device's language on the first visit", async () => {
+    const m = await load();
+    expect(m.locale()).toBe("ko");
+    expect(root.lang).toBe("ko");
+    expect(m.t("settings.title")).toBe("설정");
+    // Not kept: a later change of the device's language still counts.
+    expect(store.has("ea-locale")).toBe(false);
+  });
+
+  it("is English on a device in a language it doesn't have", async () => {
+    vi.stubGlobal("navigator", { languages: ["de-DE"], language: "de-DE" });
     const m = await load();
     expect(m.locale()).toBe("en");
-    expect(m.languagePickerOffered()).toBe(false);
     expect(root.lang).toBe("en");
     expect(m.t("settings.title")).toBe("Settings");
   });
 
-  it("?lang= picks the language, keeps it and offers the picker", async () => {
+  it("keeps a player's choice over the device's language", async () => {
+    store.set("ea-locale", "es");
+    expect((await load()).locale()).toBe("es");
+  });
+
+  it("?lang= picks the language and keeps it", async () => {
     search = "?lang=vi";
     const m = await load();
     expect(m.locale()).toBe("vi");
     expect(root.lang).toBe("vi");
     expect(store.get("ea-locale")).toBe("vi");
-    expect(m.languagePickerOffered()).toBe(true);
     expect(m.t("settings.title")).toBe("Cài đặt");
     // The next visit, without it.
     search = "";
@@ -113,11 +127,11 @@ describe("choosing a language", () => {
     expect((await load()).locale()).toBe("vi");
   });
 
-  it("ignores a language it doesn't have", async () => {
+  it("ignores a ?lang= it doesn't have", async () => {
     search = "?lang=fr";
     const m = await load();
-    expect(m.locale()).toBe("en");
-    expect(m.languagePickerOffered()).toBe(false);
+    expect(m.locale()).toBe("ko");
+    expect(store.has("ea-locale")).toBe(false);
   });
 
   it("switches now, keeps it and tells open screens", async () => {
