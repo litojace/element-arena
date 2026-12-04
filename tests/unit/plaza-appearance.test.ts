@@ -61,8 +61,38 @@ describe("verified Plaza appearance", () => {
       "arena_journey",
       "arena_my_avatar",
       "arena_my_looks",
+      "arena_my_pet",
       "arena_raid_progress",
     ]);
+  });
+  it("brings the pet that follows them, its look only (docs/pets.md)", async () => {
+    const plaza = setup();
+    let pet: unknown = {
+      species: "quillpup",
+      skin: "pet-quillpup-dj",
+      power: true,
+      until: "2026-12-10T00:00:00Z",
+    };
+    const reader = new PlazaAppearance(plaza, {
+      rpc: async (_token, name) => (name === "arena_my_pet" ? pet : {}),
+    });
+    await reader.refresh("self", "token");
+    // Whether its power is awake stays private.
+    expect(plaza.profileOf("self")?.pet).toEqual({
+      species: "quillpup",
+      skin: "pet-quillpup-dj",
+    });
+    // Another species' skin is never worn: its own classic look instead.
+    pet = { species: "shellkin", skin: "pet-quillpup-dj" };
+    await reader.refresh("self", "token");
+    expect(plaza.profileOf("self")?.pet).toEqual({
+      species: "shellkin",
+      skin: "pet-shellkin-classic",
+    });
+    // Put away: no pet.
+    pet = null;
+    await reader.refresh("self", "token");
+    expect(plaza.profileOf("self")?.pet).toBeNull();
   });
   it("removes unequipped items and does not resend unchanged profiles", async () => {
     const plaza = setup();
@@ -208,7 +238,7 @@ describe("verified Plaza appearance", () => {
     expect(plaza.profileOf("self")?.look).toEqual({ aura: "mountain-aura" });
     plaza.leave("self");
     await reader.refresh("self", "token");
-    // Looks, raid progress and the avatar: once, none after leaving.
-    expect(calls).toBe(3);
+    // Looks, raid progress, the avatar and the pet: once, none after leaving.
+    expect(calls).toBe(4);
   });
 });

@@ -1,5 +1,6 @@
 import type { RaidLoadout } from "./raid.js";
 import type { RaidBossId } from "./raid-roster.js";
+import type { PetSpecies } from "./pets.js";
 
 /**
  * The new Plaza (hub redesign phase 3): a 2700 × 1700 painted playground with
@@ -2085,6 +2086,13 @@ export interface PlazaProfile {
   bot?: boolean;
   /** Their avatar (avatars.ts), on their player card. */
   avatar?: string | null;
+  /**
+   * The pet that follows them (docs/pets.md), as the database has it: it
+   * trots after them here and shows on their card. Only its look: whether
+   * its power is awake is nobody else's business, and the Plaza has no
+   * fights. Older servers send none.
+   */
+  pet?: { species: PetSpecies; skin: string } | null;
 }
 export interface PlazaState {
   plaza: number;

@@ -65,6 +65,7 @@ import {
   type PlazaState,
   type PlazaWalker,
 } from "../../../packages/shared/src/plaza.js";
+import type { PetSpecies } from "../../../packages/shared/src/pets.js";
 
 /**
  * The new Plaza (hub redesign phase 3): who is where, the pitch bots, the
@@ -338,6 +339,9 @@ export const TOWNSFOLK: readonly {
   name: string;
   character: string;
   skin: { skin: string; stage: number } | null;
+  /** A pet at their heels (docs/pets.md): Common and Rare skins only, as
+   *  their own skins stop at Epic; the rarer ones are the players'. */
+  pet?: { species: PetSpecies; skin: string };
   ai: FolkAi;
   /** Runway: which side of the catwalk they come and go (-1 left, 1 right). */
   side?: -1 | 1;
@@ -349,6 +353,7 @@ export const TOWNSFOLK: readonly {
     name: "Stroller",
     character: "mystowl",
     skin: { skin: "mystowl-clockwork", stage: 1 },
+    pet: { species: "sproutling", skin: "pet-sproutling-sakura" },
     ai: "wander",
   },
   {
@@ -376,6 +381,7 @@ export const TOWNSFOLK: readonly {
     name: "Café Regular",
     character: "lumoth",
     skin: { skin: "lumoth-rosy-maple", stage: 1 },
+    pet: { species: "shellkin", skin: "pet-shellkin-captain" },
     ai: "cafe",
   },
   {
@@ -388,6 +394,7 @@ export const TOWNSFOLK: readonly {
     name: "Sightseer",
     character: "pyranda",
     skin: { skin: "pyranda-street-vendor", stage: 1 },
+    pet: { species: "quillpup", skin: "pet-quillpup-bandit" },
     ai: "wander",
   },
   {
@@ -702,6 +709,7 @@ export class PlazaWorld {
           level: null,
           character: def.character,
           skin: def.skin ? { ...def.skin } : null,
+          ...(def.pet ? { pet: { ...def.pet } } : {}),
           bot: true,
         },
         tx: null,

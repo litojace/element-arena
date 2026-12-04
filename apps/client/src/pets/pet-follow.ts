@@ -17,7 +17,9 @@ import {
   type PetPower,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { colorNumber, petSvg } from "./pet-art";
+import { colorNumber } from "./pet-art";
+import { PET_TEXTURE as TEXTURE, paintPet as paint } from "./pet-paint";
+export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 
 /**
@@ -32,53 +34,6 @@ export const PET_SIZE = 44;
  */
 const BEHIND = 44,
   BESIDE = 10;
-/** Texture size (px): sharp at the closest zoom on a 3× phone. */
-const TEXTURE = 160;
-
-const painting = new Map<string, Promise<HTMLCanvasElement | undefined>>();
-/** Paint a skin's art once (shared by every scene). */
-function paint(skin: PetSkin) {
-  let job = painting.get(skin.id);
-  if (!job) {
-    job = (async () => {
-      const svg = petSvg(skin, { scope: `tex-${skin.id}` }).replace(
-        "<svg ",
-        `<svg width="${TEXTURE}" height="${TEXTURE}" `,
-      );
-      const url = URL.createObjectURL(
-        new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
-      );
-      try {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = TEXTURE;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return undefined;
-        ctx.drawImage(image, 0, 0, TEXTURE, TEXTURE);
-        return canvas;
-      } catch {
-        return undefined;
-      } finally {
-        URL.revokeObjectURL(url);
-      }
-    })();
-    painting.set(skin.id, job);
-    // A failed paint may try again later.
-    void job.then((c) => {
-      if (!c) painting.delete(skin.id);
-    });
-  }
-  return job;
-}
-/** Start painting these skins ahead (as soon as a room shows them). */
-export function preparePets(skins: readonly string[]) {
-  for (const id of skins) {
-    const skin = PET_SKIN_BY_ID[id];
-    if (skin) void paint(skin);
-  }
-}
 
 const PARTICLES: Record<
   PetEffect,

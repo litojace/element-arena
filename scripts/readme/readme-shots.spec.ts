@@ -35,7 +35,7 @@ const lobby: Scene = {
 /**
  * The Plaza at midday, with players' titles over their names: the player's
  * own (the one the Lobby's corner shows) and two neighbours' in higher
- * tiers (title-tier.ts). The App Store's Plaza scene is left as it is.
+ * tiers (title-tier.ts), and the pets that follow the player and Juno. The App Store's Plaza scene is left as it is.
  */
 const plaza: Scene = {
   name: "plaza",
@@ -76,12 +76,17 @@ const plaza: Scene = {
         225,
         96,
       );
+      // Pets follow their people around the Plaza (docs/pets.md).
+      world.updateProfile("juno", {
+        pet: { species: "shellkin", skin: "pet-shellkin-captain" },
+      });
       const profile = world.profileOf("local");
       // The Lobby's corner says who the player is: the same name and title here.
       Object.assign(profile, {
         name: "Blaze",
         title: "Cragbreaker",
         titleColor: "#e5bc73",
+        pet: { species: "quillpup", skin: "pet-quillpup-cometking" },
       });
       w.__sock.fire("plaza-profiles", [profile]);
     });

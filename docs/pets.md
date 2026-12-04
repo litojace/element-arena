@@ -14,6 +14,9 @@ Code:
 - Art: `apps/client/src/pets/pet-art.ts`.
 - In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
 - The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts` and `themes/poster/pets.css`.
+- In the Plaza: `apps/client/src/plaza/plaza-pets.ts` (drawn by `plaza-scene.ts`); the server reads the pet into the Plaza profile (`apps/server/src/plaza-appearance.ts`).
+- On the Plaza's card: `apps/client/src/pets/pet-badge.ts` (drawn by `plaza-scene.ts`).
+- The art painted once per skin for the battle and the Plaza: `apps/client/src/pets/pet-paint.ts`.
 
 ## What the owner asked, and what changed
 
@@ -128,6 +131,52 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   - the pet is shown and its size;
   - both popups appear;
   - they are gone within 1.8 s.
+
+## In the Plaza and on cards
+
+The pet you take along follows you around the Plaza and shows on the card
+others open when they tap you (owner, 4 Dec 2026).
+
+- **Who has which pet:** the game server reads it with `arena_my_pet()`,
+  as for a match, when you join the Plaza and whenever your account
+  changes. _Take along_ in the Shop therefore shows in the Plaza at once.
+  The profile carries only the look (`PlazaProfile.pet`: species and
+  skin). A power, or how long it has left, never leaves the server. An
+  older server sends none, and an older app ignores it.
+- **Following:** it trots a little behind you, on the side you came from,
+  and a step nearer the viewer. It eases after you (about 0.15 s to close
+  the gap), turns the way it moves, and faces your way once it stands.
+  - A teleport (a long jump in position) puts it beside you at once.
+  - It keeps out of what is solid as you do (`plazaCollide`): houses,
+    trees, the fountain, the stage wall and the pond. At the end of the
+    dock it stays on the planks.
+- **Drawing:**
+  - one picture per skin, painted once and shared with the battle
+    (`pet-paint.ts`), plus a shadow;
+  - depth-sorted with everyone else;
+  - its skin's motion (a bob, a hop, a float, a sway or a wiggle) and a trot
+    while it walks;
+  - 52 Plaza px, about three fifths of a fighter, as in a match;
+  - no particles or glows, so a full Plaza of 40 costs 40 pictures;
+  - with Reduce motion it stands still, and still follows.
+- **Townsfolk walk pets** to show them off: the Stroller a Sakura Bud
+  Sproutling, the Sightseer a Bandit Quillpup, and the Café Regular a
+  Captain Shellkin. Only Common and Rare skins
+  (`tests/unit/plaza-pets.test.ts`), so the top tiers stay players'.
+- **The Plaza's card** (tap someone):
+  - On a desktop, the pet has a row under the name: the pet, its rarity
+    and kind, and its skin's name, edged in its rarity's colour.
+  - On a phone held sideways, a player's card already reaches the foot of
+    a 375 px screen, so the pet goes beside their level instead, in one
+    line: its picture and its skin's name in its rarity's colour.
+- **Your player card shows no pet** (owner, 4 Dec): it is about you. A pet
+  belongs in pictures with its champion, such as a shared match.
+- **Tests:** `tests/visual/plaza-pets.spec.ts` covers 667×375, 844×390,
+  852×393 with the Dynamic Island, and 1280×720. It checks:
+  - the pet following, on the dock;
+  - the Plaza's card, a townsperson's and a player's, with sizes, words
+    never cut, and nothing off the screen or under Dash;
+  - that the tap opening a card presses none of its buttons.
 
 ## The Shop's Pets tab
 
