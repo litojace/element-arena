@@ -116,7 +116,7 @@ export const fighters = {
   "fighters.basic.note": "{range} · {damage} damage.",
   "fighters.passive": "Passive",
   "fighters.universal":
-    "Every fighter shares one {dash} ({dashKey}) and one {jump} ({jumpKey}). Jump clears ground attacks.",
+    "Every fighter gets one {dash} ({dashKey}) and one {jump} ({jumpKey}). Jump hops right over ground attacks.",
   "fighters.universal.dash": "dash",
   "fighters.universal.jump": "jump",
 
@@ -143,7 +143,7 @@ export const fighters = {
   "fighters.look.kicker": "{name} · Look",
   "fighters.look.kind": "Look",
   "fighters.look.what": "What it is",
-  "fighters.look.originalWhat": "{name} as they first came to the arena",
+  "fighters.look.originalWhat": "{name} on day one in the arena",
   "fighters.look.how": "How to get it",
   "fighters.look.originalHow": "Every fighter has it from the start",
   "fighters.look.wearingIt": "Wearing it",
@@ -260,14 +260,14 @@ export const fighters = {
   "fighters.fighter": "Fighter",
   "fighters.noSkins.title": "No skins yet",
   "fighters.noSkins.text":
-    "{name} has no skins in the Shop yet. Colors and effects in Collections fit every fighter.",
+    "{name} has no skins in the Shop yet, but Colors and effects in Collections fit every fighter.",
   "fighters.skinSets": "Skin sets",
   "fighters.skinSets.note":
     "Every fighter in one design · 20% off the skins you don't own",
   "fighters.reward.yours":
-    "The {frame} is yours ({have}/{all} {collection} skins).",
+    "The {frame} is yours! ({have}/{all} {collection} skins)",
   "fighters.reward.goal":
-    "Own all {all} {collection} skins and the {frame} is yours free ({have}/{all}).",
+    "Collect all {all} {collection} skins and the {frame} comes free ({have}/{all}).",
 
   "fighters.mythic.testing":
     "Testing: every Mythical and Awakening stage is open.",
@@ -385,7 +385,7 @@ export const fighters = {
   "fighters.revert": "Revert",
   "fighters.unlock": "Unlock",
   "fighters.buy": "Buy",
-  "fighters.loading": "Loading the Shop…",
+  "fighters.loading": "Stocking the Shop…",
   "fighters.unavailable": "The Shop isn't available",
   "fighters.unavailable.text":
     "Log in to earn coins from raids, missions and matches, then spend them here.",
@@ -407,12 +407,12 @@ export const fighters = {
   "fighters.confirm.wearLook": "Wear this look now",
   "fighters.confirm.testing": "Testing: purchases don't spend coins.",
 
-  "fighters.toast.failed": "That didn't work. Try again.",
+  "fighters.toast.failed": "That didn't go through. Try again?",
   "fighters.toast.moment": "Try again in a moment.",
   "fighters.toast.it": "It",
-  "fighters.toast.yours": "{name} is yours.",
+  "fighters.toast.yours": "{name} is yours!",
   "fighters.toast.wearing": "{name} is yours, and you're wearing it.",
-  "fighters.toast.setYours": "{name}: every piece is yours.",
+  "fighters.toast.setYours": "{name}: every piece is yours!",
   "fighters.toast.wornFail":
     "{name} is yours, but it couldn't be put on: {why}",
   "fighters.toast.tryEquip": "try Equip again.",
@@ -423,10 +423,10 @@ export const fighters = {
     "{list} is yours, but {name} wasn't bought: {why}",
   "fighters.toast.partial.other":
     "{list} are yours, but {name} wasn't bought: {why}",
-  "fighters.toast.allYours": "Every item is yours.",
-  "fighters.toast.wearingLook": "{name} is yours, and you're wearing the look.",
+  "fighters.toast.allYours": "Every item is yours!",
+  "fighters.toast.wearingLook": "{name} is yours, and you're rocking the look.",
   "fighters.toast.wearingLookAll":
-    "Every item is yours, and you're wearing the look.",
+    "Every item is yours, and you're rocking the look.",
   "fighters.toast.lookFail":
     "{name} is yours, but the look couldn't be put on: {why}",
   "fighters.toast.lookFailAll":
@@ -437,13 +437,13 @@ export const fighters = {
   "fighters.toast.equippedAll": "{name} equipped for every fighter.",
   "fighters.toast.takenOff": "{name} taken off.",
   "fighters.toast.playing":
-    "You play as {name}. Raids, the Spire and matches with them collect their Void Shards.",
+    "{name} it is! Raids, the Spire and matches with them collect their Void Shards.",
 
   "fighters.pet.trial":
-    "{pet} is awake for a day, free. It follows you into battle.",
-  "fighters.pet.follows": "{pet} follows you, in {skin}.",
+    "{pet} is awake for a free day and tags along into battle.",
+  "fighters.pet.follows": "{pet} tags along, in {skin}.",
   "fighters.pet.home":
-    "Your pet stays home. Choose Take along to bring it back.",
+    "Your pet's chilling at home. Choose Take along to bring it back.",
   "fighters.pet.needCoins": "You need {n} more coins.",
   "fighters.pet.wake": "Wake its power",
   "fighters.pet.plan": "Plan",
@@ -454,6 +454,6 @@ export const fighters = {
   "fighters.pet.awakeDay": "{pet}: {power} is awake for a day.",
   "fighters.pet.awakeDays": "{pet}: {power} is awake for {n} more days.",
   "fighters.pet.takeAlong": "Take it along now",
-  "fighters.pet.wears": "{skin} is yours, and {pet} wears it.",
+  "fighters.pet.wears": "{skin} is yours. {pet} looks so cute in it!",
   "fighters.pet.wakeToTake": "{skin} is yours. Wake {pet} to take it along.",
 };
