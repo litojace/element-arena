@@ -324,13 +324,22 @@ a line and back mirrored: a card being flipped. Now (`spinTurn`,
   falls where the two meet.
 - **It never flattens:** a round body keeps its width as it turns, so the
   whole pet narrows only to 0.9 at a swap (hiding it), never to a line.
-- **A crouch before it, a squash as it lands,** up in the middle; its ears,
-  tail and sprout trail the turn, most at its fastest. It lasts 1.1 s.
+- **Held on each drawing, quick between them** (owner, 4 Dec: "cho lưng
+  hiện lâu hơn chút ... các bộ phận cơ thể ko bị quá lệch lạc"), as a 2D
+  cartoon turns round: it shows its side (about 0.3 s), its back
+  (about 0.5 s) and its other side, and goes from one to the next in a
+  quick quarter turn (about 0.15 s) with a little hop. So the slid
+  in-betweens, which lean lopsided the longer they show, flash past
+  (`SPIN_TURN`, `SPIN_HOLDS`). Before, it turned at one even pace, and its
+  back showed for 0.2 s.
+- **A crouch before it, a squash as it lands;** its ears, tail and sprout
+  trail each quarter turn. It lasts 1.6 s.
 - As one picture (Low graphics) it swaps its views the same way, without
   the sliding parts.
 - **Tests:** `tests/unit/pet-rig.test.ts` (the four sides in order from
   every start, never under 0.9 wide, the face and tail sliding opposite
-  ways) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
+  ways, the back held over 0.4 s and each side over 0.25 s, the in-betweens
+  under 0.3 of the spin, its feet down on a hold) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
   of the turn: never under 0.75 of its narrower side's width drawn; the
   old card flip measured 0.04).
 

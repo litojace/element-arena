@@ -3,6 +3,7 @@ import { PET_SKIN_BY_ID } from "../../packages/shared/src/pets";
 import { PET_VIEWS, petLayers } from "../../apps/client/src/pets/pet-art";
 import {
   trickPose,
+  PET_TRICK_SECONDS,
   spinTurn,
   IDENTITY,
   PetAnimator,
@@ -440,7 +441,39 @@ describe("a spin turns round like a fighter, not a card", () => {
     // Crouched before it, squashed landing after.
     expect(trickPose("spin", 0.07, 0).sy).toBeLessThan(0.95);
     expect(trickPose("spin", 0.93, 0).sy).toBeLessThan(0.95);
-    expect(trickPose("spin", 0.5, 0).lift).toBeGreaterThan(10);
+  });
+  it("holds on each side it has a drawing for, its back longest, turning quickly between", () => {
+    // Owner, 4 Dec: "cho lưng hiện lâu hơn chút ... các bộ phận cơ thể ko
+    // bị quá lệch lạc". Time spent on each drawn side, and in the slid
+    // in-betweens (more than a sixth of a quarter turn off a drawing).
+    const time: Record<string, number> = {};
+    let between = 0,
+      hopped = 0,
+      heldInAir = 0;
+    const N = 4000;
+    for (let i = 0; i < N; i++) {
+      const q = (i + 0.5) / N;
+      const s = spinTurn("front", false, q);
+      const key =
+        s.view === "side" ? `side:${s.flip ? "right" : "left"}` : s.view;
+      time[key] = (time[key] ?? 0) + 1 / N;
+      if (Math.abs(s.delta) > Math.PI / 12) between += 1 / N;
+      const lift = trickPose("spin", q, 0).lift;
+      hopped = Math.max(hopped, lift);
+      // Held on a drawing, its feet are on the ground.
+      if (s.delta === 0 && q > 0.2 && q < 0.85 && lift > 0.01) heldInAir++;
+    }
+    // In seconds: the back for over 0.4 s (it was 0.2), each side 0.25.
+    const len = PET_TRICK_SECONDS.spin;
+    expect(time.back! * len).toBeGreaterThan(0.4);
+    expect(time["side:left"]! * len).toBeGreaterThan(0.25);
+    expect(time["side:right"]! * len).toBeGreaterThan(0.25);
+    expect(time.back).toBeGreaterThan(time["side:left"]! * 1.5);
+    // The lopsided in-betweens are a small share of the whole spin.
+    expect(between).toBeLessThan(0.3);
+    // A little hop on each quarter turn, none on a hold.
+    expect(hopped).toBeGreaterThan(6);
+    expect(heldInAir).toBe(0);
   });
   it("its face slides toward the side it turns to; its tail the other way", () => {
     const skin = PET_SKIN_BY_ID["pet-quillpup-classic"];

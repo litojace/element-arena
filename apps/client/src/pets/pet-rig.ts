@@ -364,25 +364,50 @@ export type PetTrick = "hop" | "spin" | "dance" | "love" | "giggle" | "cheer";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
-  spin: 1.1,
+  spin: 1.6,
   dance: 3,
   love: 1.4,
   giggle: 1,
   cheer: 0.7,
 };
-/**
- * A spin's turn: a crouch until SPIN_FROM, round once by SPIN_TO (eased
- * in and out), then the landing.
- */
-const SPIN_FROM = 0.14,
-  SPIN_TO = 0.86;
-/** How far round a spin has turned (radians) at `q` (0–1) through it. */
-export function spinYaw(q: number) {
-  const u = clamp((q - SPIN_FROM) / (SPIN_TO - SPIN_FROM), 0, 1);
-  return Math.PI * 2 * u * u * (3 - 2 * u);
-}
 /** Its side on a turntable, a quarter turn each: face, its left, back, its right. */
 const QUARTER = Math.PI / 2;
+/**
+ * A spin's turn: a crouch until SPIN_FROM, round once by SPIN_TO, then
+ * the landing. Round as a 2D cartoon turns round: it holds on each side
+ * it has a drawing for (its side, a longer while its back, its other side)
+ * and goes from one to the next in a quick quarter turn with a little hop,
+ * so the in-betweens its parts slide to (turnParts) flash past rather than
+ * linger lopsided (owner, 4 Dec: "cho lưng hiện lâu hơn chút ... các bộ
+ * phận cơ thể ko bị quá lệch lạc"). SPIN_TURN is each quarter turn's
+ * share of the turn, SPIN_HOLDS the hold after each.
+ */
+const SPIN_FROM = 0.12,
+  SPIN_TO = 0.9;
+const SPIN_TURN = 0.12;
+const SPIN_HOLDS = [0.13, 0.26, 0.13, 0];
+/**
+ * Where its turn is at `q` (0–1) through a spin: how far round (radians)
+ * and its hop, 0–1 over each quarter turn.
+ */
+function spinBeat(q: number) {
+  const u = clamp((q - SPIN_FROM) / (SPIN_TO - SPIN_FROM), 0, 1);
+  let at = 0;
+  for (let k = 0; k < 4; k++) {
+    if (u < at + SPIN_TURN) {
+      const v = (u - at) / SPIN_TURN;
+      return { yaw: QUARTER * (k + v * v * (3 - 2 * v)), hop: bump(v) };
+    }
+    at += SPIN_TURN;
+    if (u < at + SPIN_HOLDS[k]!) return { yaw: QUARTER * (k + 1), hop: 0 };
+    at += SPIN_HOLDS[k]!;
+  }
+  return { yaw: Math.PI * 2, hop: 0 };
+}
+/** How far round a spin has turned (radians) at `q` (0–1) through it. */
+export function spinYaw(q: number) {
+  return spinBeat(q).yaw;
+}
 /**
  * Where a spin is `q` through, for a pet showing `view` (`flip`: facing
  * right) when it began: the view to draw and which way, and `delta`, how
@@ -422,17 +447,17 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       };
     }
     case "spin": {
-      // A crouch, up and round once through its four sides (spinTurn: its
-      // views swap and its parts slide round it, the rig's spin), and a
-      // squash as it lands. Never narrower than 0.9: a round body keeps
-      // its width as it turns; a picture flattening to a line and coming
-      // back mirrored is a card being flipped (owner, 4 Dec).
-      const up = clamp((q - SPIN_FROM) / (SPIN_TO - SPIN_FROM), 0, 1);
+      // A crouch, round once through its four sides with a little hop at
+      // each quarter turn (spinTurn: its views swap and its parts slide
+      // round it, the rig's spin), and a squash as it lands. Never
+      // narrower than 0.9: a round body keeps its width as it turns; a
+      // picture flattening to a line and coming back mirrored is a card
+      // being flipped (owner, 4 Dec).
       const crouch = bump(q / SPIN_FROM),
         land = bump((q - SPIN_TO) / (1 - SPIN_TO));
       const d = spinTurn("front", false, q).delta / (Math.PI / 4);
       return {
-        lift: Math.sin(up * Math.PI) * 13,
+        lift: spinBeat(q).hop * 9,
         tilt: 0,
         sx: (1 - 0.1 * d * d) * (1 + (crouch + land) * 0.08),
         sy: 1 - (crouch + land) * 0.1,
@@ -971,7 +996,7 @@ export class PetAnimator {
       P[b].x += slide - (bone.parent ? (this.slid[bone.parent] ?? 0) : 0);
     }
     // Trailing parts lag the turn, most at its fastest.
-    const w = (spinYaw(Math.min(1, q + 0.01)) - spinYaw(q)) / 0.01 / 12;
+    const w = (spinYaw(Math.min(1, q + 0.01)) - spinYaw(q)) / 0.01 / 24;
     P.earL.r += 0.25 * w * f;
     P.earR.r += 0.25 * w * f;
     P.tail.r += 0.3 * w * f;
