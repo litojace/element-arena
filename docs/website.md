@@ -369,7 +369,14 @@ words looked cut off.
   every ultimate going off (kept apart from `SCENES`, which Instagram's
   specs walk too). `make-scenes.py raids` cuts the frame picked by eye 3:2:
   `img/raids/<boss>-fight-960/1440`. Tidelotl dives as the fight warms up,
-  so its scene keeps it above the water. The splash copies are gone
+  so its scene keeps it above the water. The owner then asked for pictures where
+  the boss shows clearly, using a big skill: `BOSS_SKILL_SCENES` lets each
+  boss fight back for 12 seconds while the climbers use basics only, and a
+  sheet of options (the climbers' ultimates, or the boss's own attack cut
+  closer) was picked from: Cragmuff, Tidelotl, Inkpurr, Lumiwick and the
+  Storm Twins show the boss's attack; Snoozaku and Prismell keep the
+  ultimates, their own attacks being quiet from above (`RAIDS` in
+  make-scenes.py). The splash copies are gone
   (`make-images.py` makes only the picks' portraits).
 - **Sharp everywhere.** Fights are captured at four device pixels, modes
   exported at 640/960/1440, the Plaza's places at 640/1280/1600, the picks'

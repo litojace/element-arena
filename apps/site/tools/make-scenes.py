@@ -142,21 +142,26 @@ def extras():
 # (RAID_SCENES, four device pixels), the frame where the boss shows with
 # skills going off, cut 3:2 round the fight. boss: (frame, cx, cy, share).
 RAIDS = {
-    "grumblecrag": (6, 0.57, 0.50, 0.5),
-    "tidewyrm": (7, 0.52, 0.53, 0.42),
-    "gloomshade": (3, 0.55, 0.50, 0.42),
-    "somnara": (6, 0.51, 0.54, 0.42),
-    "prismatail": (6, 0.53, 0.52, 0.42),
-    "emberwing": (6, 0.55, 0.52, 0.42),
-    "storm-twins": (6, 0.53, 0.50, 0.42),
+    # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
+    # clearly, using a big skill"; the B pictures, picked from a sheet):
+    # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack.
+    "grumblecrag": ("boss-grumblecrag", 67, 0.60, 0.50, 0.40),
+    "tidewyrm": ("boss-tidewyrm", 59, 0.49, 0.47, 0.40),
+    "gloomshade": ("boss-gloomshade", 80, 0.50, 0.58, 0.40),
+    "emberwing": ("boss-emberwing", 56, 0.66, 0.42, 0.40),
+    "storm-twins": ("boss-storm-twins", 55, 0.57, 0.56, 0.40),
+    # Snoozaku's and Prismell's own attacks are quiet from above: their
+    # pictures stay the 4 climbers' ultimates going off (RAID_SCENES).
+    "somnara": ("raid-somnara", 6, 0.51, 0.54, 0.42),
+    "prismatail": ("raid-prismatail", 6, 0.53, 0.52, 0.42),
 }
 
 
 def raids():
     out = ROOT / "apps/site/img/raids"
     out.mkdir(parents=True, exist_ok=True)
-    for boss, (frame, cx, cy, share) in RAIDS.items():
-        src = SCENES / f"raid-{boss}" / f"{frame:03d}.png"
+    for boss, (scene, frame, cx, cy, share) in RAIDS.items():
+        src = SCENES / scene / f"{frame:03d}.png"
         if not src.exists():
             print(f"kept the {boss} fight: {src} missing", file=sys.stderr)
             continue

@@ -114,18 +114,18 @@ const RAID_ART: Record<
 > = {
   grumblecrag: {
     side: "right",
-    face: 68,
-    alt: "four climbers' skills round the ram among the stone pillars",
+    face: 50,
+    alt: "Cragmuff slams the ground inside a ring of red as the climbers dodge",
   },
   tidewyrm: {
     side: "left",
-    face: 55,
-    alt: "Tidelotl surfaces between the islands as four climbers attack",
+    face: 50,
+    alt: "Tidelotl leaps out of the water with a wave as the climbers scatter",
   },
   gloomshade: {
     side: "right",
-    face: 62,
-    alt: "four climbers aim their skills at Inkpurr under the lanterns",
+    face: 50,
+    alt: "Inkpurr splits into three ink copies among the climbers",
   },
   somnara: {
     side: "left",
@@ -139,13 +139,13 @@ const RAID_ART: Record<
   },
   emberwing: {
     side: "left",
-    face: 70,
-    alt: "four climbers' skills hit the floating lantern between the braziers",
+    face: 55,
+    alt: "Lumiwick, the floating lantern, bursts into flame over the braziers",
   },
   "storm-twins": {
     side: "right",
-    face: 60,
-    alt: "four climbers fight the two thunder-jellies in the storm hall",
+    face: 55,
+    alt: "The Storm Twins raise a static field around a climber",
   },
 };
 const lineup = RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id]);
