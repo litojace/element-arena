@@ -145,6 +145,29 @@ in that file and in Render's headers in the same rollout, Render first, or
 the CSP blocks the script for every player. `tests/unit/security-headers.test.ts`
 prints the new hash; the Live headers workflow opens an issue on drift.
 
+## Rewards: worth the player's effort
+
+Before you set or change any reward (coins, Void Shards, XP, titles,
+cosmetics, prizes), think it through yourself and put the numbers in the
+PR (owner, 4 Dec):
+
+- **What the same time already pays.** Coins a minute from a match against
+  people, Golden Hour, raids, the Plaza and missions
+  ([docs/pvp-rewards.md](docs/pvp-rewards.md),
+  [docs/economy-review.md](docs/economy-review.md)). A reward that pays less
+  than the matches that earn it reads as "a bit extra", not a goal.
+- **What it buys.** Its share of a Shop price (a Legendary skin is 5,500
+  coins) and of a player's day.
+- **Who gets it, and how often:** with today's few players, nearly everyone
+  who plays places; a new player and a veteran should both find it worth
+  their time.
+- **What farming could get:** two accounts playing each other, bots, the
+  daily caps.
+- **Something only it gives** (a title, a frame, a badge others see) often
+  draws more than coins.
+
+Coins, shards and cosmetics only: real money still needs the owner first.
+
 ## Raid boss ids are the old names
 
 The seven raid bosses got new identities (14 Nov), but their ids stayed,
