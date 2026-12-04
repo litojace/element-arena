@@ -290,6 +290,7 @@ export const players = {
   "players.ranks.scope.everyone": "Everyone",
   "players.ranks.scope.friends": "Friends",
   "players.ranks.scope.season": "Season",
+  "players.ranks.scope.cup": "Cup",
   "players.ranks.rules": "How ranks work",
   "players.ranks.rules.start":
     "Everyone starts at a {rating} rating. Your first {n} matches against other players are placement matches: your rating moves faster and you show as Unranked.",
@@ -316,6 +317,32 @@ export const players = {
     "Finish your {n} placement matches against players, then reach {tier} for a season badge and {coins} coins.",
   "players.ranks.season.pays": "What each tier pays at the season's end",
   "players.ranks.season.none": "No season badges yet.",
+
+  // The Weekend Cup (ranks-view.ts cupPanel; docs/weekend-cup.md).
+  "players.cup.title": "Weekend Cup",
+  "players.cup.live": "Live · {time} left",
+  "players.cup.final": "Final table · prizes paid",
+  "players.cup.next": "Next Golden Hour in {time}",
+  "players.cup.when":
+    "Fri–Sun, 6–9 PM Pacific (Golden Hour): every match against players scores.",
+  "players.cup.you.none":
+    "No points yet: play players in Golden Hour to get on the table.",
+  "players.cup.you.placing": "{points} pts · play {n} more to get a place",
+  "players.cup.you.placed":
+    "You're #{place} · {points} pts · pays {coins} coins",
+  "players.cup.pays": "What each place pays",
+  "players.cup.place": "#{place}",
+  "players.cup.rest": "Others",
+  "players.cup.table": "Weekend Cup table",
+  "players.cup.empty": "Nobody on the table yet. Be the first!",
+  "players.cup.record": "{wins}W {losses}L",
+  "players.cup.points": "{n} pts",
+  "players.cup.rules":
+    "Win +{win}, lose +{loss}. Up to {pair} matches a weekend count against the same player; bots never. Prizes need {min} matches, and #1 gets the title {title}.",
+  "players.cup.last": "Last weekend's champ: {name}",
+  "players.cup.lastMine":
+    "Last weekend: {name} won · you were #{place}, +{coins} coins",
+  "players.cup.failed": "Couldn't load the Cup. Try again.",
   "players.ranks.yours": "Your rank",
   "players.ranks.unrated":
     "Play a match against another player to get a rating.",

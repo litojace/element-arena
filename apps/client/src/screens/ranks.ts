@@ -62,12 +62,14 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
     render();
     root()
       .querySelector<HTMLElement>(
-        "[data-ranks-list], [data-ranks-road], [data-ranks-season]",
+        "[data-ranks-list], [data-ranks-road], [data-ranks-season], [data-ranks-cup]",
       )
       ?.scrollTo({ top: 0 });
     // Shown at once on the copy it has (warmed at startup), and asked for
     // again behind it; redrawn only where the answer changed.
     if (scope === "friends") void load("friends");
+    // The Weekend Cup's table: asked for each time it is picked.
+    if (scope === "cup") void load("cup");
   }
 
   const onClick = (event: MouseEvent) => {
@@ -76,7 +78,13 @@ export function openRanks(hooks: RanksHooks): RanksScreen {
     const d = t.dataset;
     if (d.uiScope) pick(d.uiScope as RanksScope);
     else if (d.ranksRetry !== undefined)
-      void load(view.scope === "friends" ? "friends" : "everyone");
+      void load(
+        view.scope === "friends"
+          ? "friends"
+          : view.scope === "cup"
+            ? "cup"
+            : "everyone",
+      );
     else if (d.ranksReportPhoto)
       hooks.reportPhoto?.(d.ranksReportPhoto, d.ranksReportName ?? "");
     else if (d.rankTier) {

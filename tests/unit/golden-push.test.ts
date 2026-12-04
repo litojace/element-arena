@@ -89,4 +89,14 @@ describe("Golden Hour's notification", () => {
     expect(p.body).toContain("9 PM Pacific");
     expect(p.body.length).toBeLessThanOrEqual(180);
   });
+
+  it("tells of the Weekend Cup: its start Friday, its last night Sunday", () => {
+    const fri = goldenPayload("2026-12-04").body;
+    const sat = goldenPayload("2026-12-05").body;
+    const sun = goldenPayload("2026-12-06").body;
+    expect(fri).toContain("Weekend Cup starts");
+    expect(sat).toContain("Weekend Cup points");
+    expect(sun).toContain("Last night of the Weekend Cup");
+    for (const b of [fri, sat, sun]) expect(b.length).toBeLessThanOrEqual(180);
+  });
 });
