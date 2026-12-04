@@ -139,10 +139,13 @@ export function watchSceneSwitch(nav: HTMLElement) {
       return;
     }
     const right = Math.min(...pills.map((r) => r.left));
-    const tabs = nav.querySelectorAll("button").length;
+    // The tabs narrow; the den icon beside them (hub-scene.ts) keeps its size.
+    const tabs = nav.querySelectorAll("[data-hub-scene]").length;
     nav.classList.remove("is-tight");
     const width = nav.getBoundingClientRect().width;
-    const tabWidth = nav.querySelector("button")?.getBoundingClientRect().width;
+    const tabWidth = nav
+      .querySelector("[data-hub-scene]")
+      ?.getBoundingClientRect().width;
     const tightWidth = width - tabs * Math.max(0, (tabWidth ?? 0) - TIGHT_TAB);
     // The chat button rides 12 px right of the card, in the same gap: the
     // switch then centres in what is left (chat/chat-ui.ts). Where even

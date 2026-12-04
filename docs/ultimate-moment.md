@@ -11,7 +11,8 @@ all the ultimates. Two decisions came with it:
 2. **Samples first, then approval.** The shared moment goes to all 18
    champions; the art of two ultimates (Voltkit's Thunderstorm, Cindrake's
    Sunfire Pillar) is raised as samples, shown to the owner as before/after
-   clips (scripts/ult-video/). The other 16 wait for the owner's yes.
+   clips (scripts/ult-video/). The owner approved them (4 Dec), and the
+   other 16 were raised the same way in the next pull request.
 
 ## What every ultimate does (phase 1)
 
@@ -55,10 +56,33 @@ Through the effects engine only (`fx.g`, `fx.floor`, `fx.glow`, `fx.soft`,
 - `tests/visual/effect-budget.spec.ts` before and after
   (`EFFECT_BUDGET_MEASURE=1`), numbers in the pull request.
 
-Samples so far: Thunderstorm (`skill-fx-revolution.ts`: a bolt thrown up
-with a crown of arcs; a sight closing on each mark under a gathering cloud;
-a heavier strike with twin forks, current running over the ground and a
-second ring) and Sunfire Pillar (`skill-fx-ultimates.ts`: sunlight rays
-gathering onto the sigil under a turning sun ring; at the strike a corona,
-tongues of fire racing out over the ground, a ring of flame jets, an ember
-fountain and a wide heat ring).
+All 18 are raised. The samples came first: Thunderstorm
+(`skill-fx-revolution.ts`: a bolt thrown up with a crown of arcs; a sight
+closing on each mark under a gathering cloud; a heavier strike with twin
+forks, current running over the ground and a second ring) and Sunfire Pillar
+(`skill-fx-ultimates.ts`: sunlight rays gathering onto the sigil under a
+turning sun ring; at the strike a corona, tongues of fire racing out over the
+ground, a ring of flame jets, an ember fountain and a wide heat ring). The
+other 16, each in its element's file:
+
+| Champion  | Ultimate       | File                     | What was added (High and Medium)                                                                                       |
+| --------- | -------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
+| Tidefin   | Riptide Wave   | `skill-fx-revolution.ts` | a spout bursting up under Tidefin, foam chevrons down the lane, white caps and spray along the crest, the undertow     |
+| Lumoth    | Radiant Flare  | `skill-fx-revolution.ts` | a star pricking open over the spot, ticks closing on the burst ring, rays fanning out over the floor and a starburst   |
+| Duskveil  | Wraith Hunt    | `skill-fx-revolution.ts` | souls rising as the wraith is called, a burning sigil, afterimages, soul flames, a scythe's crescent, hands clawing up |
+| Mossloth  | Overgrowth     | `skill-fx-revolution.ts` | shoots poking up round the ring, flowers and a creeping vine, drifting petals, thorned vines snapping inward           |
+| Auralynx  | Crystal Cage   | `skill-fx-aura.ts`       | light refracting toward the heart, a turning hex sigil, a prism flare, a second ring, light strung between the spires  |
+| Halcyra   | Skyline Lance  | `skill-fx-aura.ts`       | a feather halo, marks where the lance will stop, twin strands round the lance, a sunburst and a second ring            |
+| Mystowl   | Mind Maze      | `skill-fx-psychic.ts`    | a thread of thought, lashes round the eye, maze walls, the eye breaking into shards, a lens ripple                     |
+| Astrabun  | Full Moon      | `skill-fx-psychic.ts`    | stars scattering at the hop, the leap's arc in dots, shooting stars, moonlight through cracks, rings of stars          |
+| Terradon  | Mountain Wake  | `skill-fx-earth.ts`      | boulders thrown up, rock spires bursting round Terradon, light out of the cracking ground, a second dust ring          |
+| Wombolder | Landslide      | `skill-fx-earth.ts`      | a ring tightening at the lane's end, ridges along it, a dig-in with boulders, cracks, spires and a dust column         |
+| Coilemur  | Electromagnet  | `skill-fx-electric.ts`   | arcs leaping in, field loops over the core, scrap circling closer, rings of force each tick, a fling outward           |
+| Pyranda   | Chestnut Storm | `skill-fx-fire.ts`       | a heat ring and flame streaks at the volley, chevrons closing on each mark, tongues of fire at each blast              |
+| Glacelle  | Whiteout       | `skill-fx-water.ts`      | frost crystals creeping round the rim, ice shards circling, the freeze cracking out, ice spikes at the edge            |
+| Sunbara   | Sunlink        | `skill-fx-light.ts`      | rays fanning out overhead, two warm rings on the ground, a heat shimmer round the ray, a sunburst on the yuzu          |
+| Shadopus  | Kraken Grasp   | `skill-fx-shadow.ts`     | a crown of ink, tentacle tips curling up, ripples and bubbles on the pool, ink spikes, a ring where each arm breaks    |
+| Pangrove  | Leaf Storm     | `skill-fx-nature.ts`     | spiral gusts, wind streaks ahead of the leaves, a second ring of leaves, wind rings inside the storm, flattened grass  |
+
+Most of it is lines and fills, which the effect budget does not count;
+Mystowl's adds nothing the budget counts.

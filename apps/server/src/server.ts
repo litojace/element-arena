@@ -64,6 +64,7 @@ import {
   type Reply,
   picksHidden,
   isAvatar,
+  isDenId,
   pickTakenBy,
   pickClashes,
   veilPlayers,
@@ -970,6 +971,7 @@ export function createArenaServer(
             skin: saved.looks[m.character] ?? null,
             look: saved.look,
             avatar: saved.avatar ?? null,
+            ...(saved.den ? { den: saved.den } : {}),
             ...away,
           }
         : { ...m, ...away };
@@ -1038,10 +1040,11 @@ export function createArenaServer(
     partyAppearanceLoads.set(accountId, request);
     const read = (name: string) =>
       Promise.resolve().then(() => accounts.rpc(token, name, {}));
-    const [skins, progress, avatar] = await Promise.allSettled([
+    const [skins, progress, avatar, den] = await Promise.allSettled([
       read("arena_my_looks"),
       read("arena_raid_progress"),
       read("arena_my_avatar"),
+      read("arena_my_den"),
     ]);
     if (partyAppearanceLoads.get(accountId) !== request) return;
     partyAppearanceLoads.delete(accountId);
@@ -1073,6 +1076,13 @@ export function createArenaServer(
             ? (avatar.value as string)
             : null
           : (before?.avatar ?? null),
+      // A database without dens yet (or a failed read) keeps what it had.
+      den:
+        den.status === "fulfilled"
+          ? isDenId(den.value)
+            ? den.value
+            : undefined
+          : before?.den,
     });
     if (party) emitParty(party);
   };

@@ -91,10 +91,23 @@ six languages in the same change, as the rules below say.
 - **Line breaks**: Japanese breaks between phrases (`word-break:
 auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   (`themes/poster/fonts.css`).
-- **Fonts**: Anton and Archivo carry Latin and Vietnamese. Chinese, Japanese
-  and Korean use the phone's own fonts (`themes/poster/fonts.css`), chosen
-  by `lang`, with a heavy cut under headings so a CJK title is as bold as
-  an Anton one. Nothing is downloaded.
+- **Fonts**: Archivo carries Latin and Vietnamese text. Headings are Anton,
+  except in Vietnamese: there they are Oswald Bold at 95% (owner, 4 Dec
+  2026: marks "không thấy hoặc khó nhận biết", unseen or hard to tell
+  apart), because Anton's two-mark capitals (Ấ, Ổ, Ữ) were too small to
+  read at 11–15 px. Chinese, Japanese and Korean use the phone's own fonts
+  (`themes/poster/fonts.css`), chosen by `lang`, with a heavy cut under
+  headings so a CJK title is as bold as an Anton one. Nothing is downloaded
+  for them.
+- **Vietnamese marks need room above the line.** A capital with two marks
+  reaches about 1.2 em over its baseline, so a one-line box that cuts its
+  overflow (for its "…") at a line-height near 1 cuts them off ("CHẶNG KẾ
+  TIẾP" read "CHẠNG KE TIEP"). Give such a box room above its words and take
+  it back from its margin (`padding-top: 0.35em; margin-top: -0.35em`, in
+  `themes/poster/vietnamese.css` under `:lang(vi)`). The language specs run
+  `expectMarksWhole` (`tests/visual/marks-cut.ts`) on each Vietnamese
+  screen: it finds a cut mark by its pixels, which `scrollHeight` never
+  sees.
 - **Room**: Spanish and Vietnamese run about a third longer than English,
   Japanese katakana words long too. Settings' buttons are one width (9.25em):
   a label must fit it. Look at every language at 667×375 before merging
@@ -172,6 +185,7 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Match                    | Trận                        | Partida                              | 对战               | 試合                           | 매치                 |
 | Raid                     | Raid                        | Raid                                 | 团本               | レイド                         | 레이드               |
 | Room                     | Phòng                       | Sala                                 | 房间               | 部屋                           | 방                   |
+| Den (Lobby's room)       | Ổ                           | Guarida                              | 小窝               | アジト                         | 아지트               |
 | Forfeit                  | Bị tính là thua             | Rendición                            | 认输               | 降参                           | 항복                 |
 | Plaza                    | Plaza                       | la Plaza                             | 广场               | プラザ                         | 광장                 |
 | Player card              | Thẻ người chơi              | Tarjeta de jugador                   | 玩家名片           | プロフィール                   | 플레이어 카드        |

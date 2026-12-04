@@ -58,6 +58,35 @@ Shared rules for all three powers:
   hits back in the middle of a channelled breath").
 - A sent-back hit can't wake the attacker's own pet (`petReflecting`).
 
+## Bots bring pets too
+
+The owner, 4 Dec 2026: "nếu vậy ko công bằng cho bot AI rồi, cho phép bot
+AI tự có pet nếu người chơi vào đấu có đem theo pet đi" (that isn't fair to
+the bots: let a bot have a pet when the player brings one).
+
+- While a person's pet power is awake in a match (no enemy of theirs is a
+  person), **every bot in the match** has a pet of the **same species**,
+  its power awake (`Arena.syncBotPets` in `simulation.ts`). Allies too: in
+  a 2v2 with a bot partner against two bots, each side has two pets.
+- Same species, so the same power: the fight stays even, as the owner
+  asked. With several people, the bots take their species in turn.
+- Its look is one of the species' 21 (Classic and the 20 skins), picked
+  from the bot's id (`botPetLoadout` in `pets.ts`), never the person's own
+  skin, so the two pets can be told apart. A bot in a Mythical skin also
+  shows players what the Shop has.
+- A pet without power (asleep, or company only against people) brings
+  none: a bot's pet would only be more drawing for older phones.
+- It follows the person's pet every tick: read after joining, a plan that
+  ends mid-match, a species changed. When no person's power is awake, the
+  bots' pets go.
+- **Not in raids or the Spire** (`RaidArena.botPets = false`): a raid's
+  bots are stand-ins for players who dropped (they keep their own pet), and
+  the Spire's are its Echoes. A pet there still answers the bosses alone.
+- It changes no pet it did not give: the balance runs set bots' pets
+  themselves.
+- Bot pets draw and pop like any pet: the client draws every fighter's pet
+  in the snapshot (`syncPets` in `main.ts`).
+
 ## How players get them
 
 | What                       | Price                                                       | Kept                    |
@@ -498,3 +527,21 @@ So a pet wins about 3–4 more of every 100 duels against the Expert bot and
 5–10 more against Hard: a help worth paying for, never a sure win. To turn
 one down, change its `chance` or `cooldown` in `pets.ts` and measure again. None of it applies in a match
 against a person.
+
+### Against bots that bring pets (4 Dec)
+
+Since bots bring a pet of the player's species ("Bots bring pets too"), the
+numbers above are what a pet is worth in raids and the Spire, not against
+bots. `PET_MIRROR=1 npx tsx scripts/balance/pet-edge.ts …` gives the other
+side the same species, as a bot now has, and pairs each game with the same
+game with no pets. Same seeds and pairings as above (612 duels each):
+
+| Pet               | Expert: edge | Expert: pet side wins | Hard: edge | Hard: pet side wins | Powers a match (both pets) |
+| ----------------- | ------------ | --------------------- | ---------- | ------------------- | -------------------------- |
+| Sproutling (Mend) | +0.2 ±3.4    | 51.5%                 | +2.5 ±4.4  | 50.0%               | 7.0–7.1                    |
+| Quillpup (Thorns) | −3.6 ±3.7    | 47.7%                 | +1.3 ±4.7  | 48.9%               | 4.7–4.9                    |
+| Shellkin (Guard)  | −2.3 ±3.1    | 49.0%                 | +4.6 ±4.1  | 52.1%               | 3.1–3.4                    |
+
+(± is 95%.) Both sides carry the same power and the sides swap, so the true
+edge is zero: every number is within the noise, and the earlier +3 to +10
+is gone. HARD_SHELLKIN_RERUN

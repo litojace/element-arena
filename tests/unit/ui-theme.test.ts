@@ -107,10 +107,21 @@ describe("the look as shipped", () => {
         expect(css.match(/\binfinite\b/g) ?? [], file).toHaveLength(
           endless.length,
         );
+        // A second, by the owner's ask (4 Dec 2026, docs/lobby-dens.md):
+        // the Lobby's den moves for as long as it shows ("sinh động hơn",
+        // livelier). One rule loops every moving piece of a den (.den-m),
+        // on the Lobby only: it leaves the page for a match and the Plaza,
+        // pauses under a screen, and stops with Reduce motion, Low graphics
+        // and in the picker's thumbnails.
+        const den = file.endsWith("lobby-dens.css");
         for (const rule of endless)
-          expect(rule, file).toMatch(/\bposter-cover-turn\b/);
+          expect(rule, file).toMatch(
+            den
+              ? /^animation-iteration-count: infinite$/
+              : /\bposter-cover-turn\b/,
+          );
         expect(endless.length, file).toBe(
-          t.id === "poster" && file.endsWith("onboarding.css") ? 1 : 0,
+          t.id === "poster" && (file.endsWith("onboarding.css") || den) ? 1 : 0,
         );
         for (const rule of selectors(css))
           for (const one of rule.split(/,(?![^()]*\))/))

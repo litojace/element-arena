@@ -1,0 +1,475 @@
+import { expect, test, type Page } from "@playwright/test";
+import {
+  askReducedMotion,
+  box,
+  openLobby,
+  settle,
+  skipTour,
+  snap,
+} from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
+
+// Dens (docs/lobby-dens.md): the room behind the Lobby's stage, the Den
+// button and its picker, buying a den, a guest standing in the leader's den,
+// and the drawings standing still when motion is reduced.
+
+const SIZES = [
+  { width: 667, height: 375, phone: true },
+  { width: 844, height: 390, phone: true },
+  {
+    width: 852,
+    height: 393,
+    phone: true,
+    inset: { left: 59, right: 59, bottom: 21, top: 0 },
+  },
+  { width: 1440, height: 900, phone: false },
+];
+const DENS = [
+  "club",
+  "locker",
+  "tree",
+  "dojo",
+  "beach",
+  "cabin",
+  "roof",
+  "space",
+] as const;
+
+const overlaps = (
+  a: { x: number; y: number; width: number; height: number },
+  b: { x: number; y: number; width: number; height: number },
+) =>
+  a.x < b.x + b.width &&
+  b.x < a.x + a.width &&
+  a.y < b.y + b.height &&
+  b.y < a.y + a.height;
+
+async function openAt(
+  browser: import("@playwright/test").Browser,
+  size: (typeof SIZES)[number],
+  dens?: { den: string; owned: string[] },
+) {
+  const context = await browser.newContext({
+    viewport: { width: size.width, height: size.height },
+    ...(size.phone ? { isMobile: true, hasTouch: true } : {}),
+  });
+  const page = await context.newPage();
+  await skipTour(page);
+  if (dens)
+    await page.addInitScript((dens) => {
+      (window as any).__dens = dens;
+    }, dens);
+  const errors = await openLobby(page);
+  if (size.inset)
+    await page.evaluate((inset) => {
+      for (const [key, value] of Object.entries(inset))
+        document.documentElement.style.setProperty(
+          `--safe-${key}`,
+          `${value}px`,
+        );
+    }, size.inset);
+  return { context, page, errors };
+}
+
+/** The den shown behind the stage, once its drawing is in. */
+const shownDen = (page: Page) =>
+  page.evaluate(() => {
+    const den = document.getElementById("lobby-den")!;
+    return den.querySelector(":scope > svg") ? den.dataset.den : undefined;
+  });
+
+for (const size of SIZES) {
+  const name = `${size.width}x${size.height}${size.inset ? "-notch" : ""}`;
+  test(`the den stands behind the stage, its icon beside the Lobby's tab opens the picker (${name})`, async ({
+    browser,
+  }, info) => {
+    const { context, page, errors } = await openAt(browser, size);
+    try {
+      await expect.poll(() => shownDen(page)).toBe("club");
+      // The den's icon, first in the top bar's switch beside the Lobby's
+      // tab: a finger big, its sofa centred, and the switch still clear of
+      // the player card, the chat button and the coins (scene-switch-place.ts).
+      const button = page.locator("#hub-den");
+      await expect(button).toBeVisible();
+      await snap(page, info, `lobby-den-${name}`);
+      const hit = await button.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const after = getComputedStyle(el, "::after");
+        const a =
+          after.content === "none"
+            ? { w: 0, h: 0 }
+            : { w: parseFloat(after.width), h: parseFloat(after.height) };
+        const icon = el.querySelector("svg")!.getBoundingClientRect();
+        return {
+          w: Math.max(r.width, a.w),
+          h: Math.max(r.height, a.h),
+          dx: Math.abs(icon.left + icon.width / 2 - (r.left + r.width / 2)),
+          dy: Math.abs(icon.top + icon.height / 2 - (r.top + r.height / 2)),
+        };
+      });
+      expect(hit.w, JSON.stringify(hit)).toBeGreaterThanOrEqual(
+        size.phone ? 44 : 40,
+      );
+      expect(hit.h, JSON.stringify(hit)).toBeGreaterThanOrEqual(
+        size.phone ? 44 : 40,
+      );
+      expect(hit.dx).toBeLessThan(2);
+      expect(hit.dy).toBeLessThan(2);
+      const tabs = await box(page, "#hub-scenes");
+      for (const other of [
+        "#account-profile",
+        "#account-coins",
+        "#chat-button",
+      ]) {
+        const shown = await page.locator(other).isVisible();
+        if (!shown) continue;
+        const o = await box(page, other);
+        expect(overlaps(tabs, o), `the switch covers ${other}`).toBe(false);
+      }
+
+      // The picker: eight dens, each with its picture and what it takes.
+      await button.click();
+      const sheet = page.locator("#den-picker");
+      await expect(sheet).toBeVisible();
+      await settle(page);
+      const tiles = sheet.locator(".den-tile");
+      await expect(tiles).toHaveCount(8);
+      await expect(sheet.locator(".den-thumb > svg")).toHaveCount(8);
+      // The harness player is level 12 with 2,340 coins.
+      expect(
+        await tiles.evaluateAll((all) =>
+          all.map((t) => [
+            (t as HTMLElement).dataset.den,
+            [...t.classList].find((c) => c.startsWith("is-")),
+          ]),
+        ),
+      ).toEqual([
+        ["club", "is-use"],
+        ["locker", "is-open"],
+        ["tree", "is-open"],
+        ["dojo", "is-open"],
+        ["beach", "is-level"],
+        ["cabin", "is-coins"],
+        ["roof", "is-coins"],
+        ["space", "is-coins"],
+      ]);
+      // Each tile's foot reads in full and its touch target is big enough.
+      for (const t of await tiles.all()) {
+        const r = await t.boundingBox();
+        expect(r!.height).toBeGreaterThanOrEqual(44);
+        expect(
+          await t.evaluate((el) =>
+            [
+              ...el.querySelectorAll<HTMLElement>(
+                ".den-tile-foot b, .den-tile-tag",
+              ),
+            ].every((e) => e.scrollWidth <= e.clientWidth + 1),
+          ),
+        ).toBe(true);
+      }
+      // A price reads on its tag (not gold on gold), and the icon stays lit
+      // while its sheet is open.
+      expect(
+        await sheet
+          .locator('[data-den="space"] .den-tile-tag')
+          .evaluate((tag) => {
+            const num = tag.querySelector(".ui-price > span")!;
+            // Poster's colours can come back as oklch(): through a canvas.
+            const rgb = (css: string) => {
+              const c = document.createElement("canvas").getContext("2d")!;
+              c.fillStyle = css;
+              c.fillRect(0, 0, 1, 1);
+              return [...c.getImageData(0, 0, 1, 1).data].join();
+            };
+            return [
+              rgb(getComputedStyle(num).color) !==
+                rgb(getComputedStyle(tag).backgroundColor),
+              num.textContent?.replace(/\D/g, ""),
+            ];
+          }),
+      ).toEqual([true, "3500"]);
+      await expect(page.locator("#hub-scenes")).toHaveClass(/is-den-open/);
+      // Lit: the sofa itself in the gold, as a bare icon under a finger.
+      const [sofa, gold] = await button.evaluate((el) => {
+        const rgb = (css: string) => {
+          const c = document.createElement("canvas").getContext("2d")!;
+          c.fillStyle = css;
+          c.fillRect(0, 0, 1, 1);
+          return [...c.getImageData(0, 0, 1, 1).data].join();
+        };
+        return [
+          rgb(getComputedStyle(el.querySelector("svg")!).color),
+          rgb(
+            getComputedStyle(document.documentElement).getPropertyValue(
+              "--gold",
+            ),
+          ),
+        ];
+      });
+      expect(sofa).toBe(gold);
+      await snap(page, info, `lobby-den-picker-${name}`);
+
+      // A free den: the stage changes behind the sheet, and it is saved.
+      await sheet.locator('[data-den="tree"]').click();
+      await expect.poll(() => shownDen(page)).toBe("tree");
+      await expect(sheet.locator('[data-den="tree"]')).toHaveClass(/is-use/);
+      expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([
+        "/api/account/den:tree",
+      ]);
+      // A level ahead says which; coins short says how many.
+      await sheet.locator('[data-den="beach"]').click();
+      await expect(page.locator("#toast")).toContainText("15");
+      await sheet.locator('[data-den="roof"]').click();
+      await expect(page.locator("#toast")).toContainText("160");
+      expect(
+        await page.evaluate(() => (window as any).__denCalls),
+      ).toHaveLength(1);
+
+      // Buying: the confirm with the den's picture, price and what's left.
+      await sheet.locator('[data-den="cabin"]').click();
+      const confirm = page.locator("[data-ui-confirm] .ui-modal");
+      await expect(confirm).toBeVisible();
+      await settle(page);
+      await expect(confirm.locator(".den-thumb > svg")).toHaveCount(1);
+      await expect(confirm).toContainText("1,500");
+      await expect(confirm).toContainText("840");
+      await snap(page, info, `lobby-den-buy-${name}`);
+      await confirm.locator("[data-ui-confirm-ok]").click();
+      await expect.poll(() => shownDen(page)).toBe("cabin");
+      await expect(sheet.locator('[data-den="cabin"]')).toHaveClass(/is-use/);
+      expect(await page.evaluate(() => (window as any).__denCalls)).toEqual([
+        "/api/account/den:tree",
+        "/api/account/den/buy:cabin",
+        "/api/account/den:cabin",
+      ]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("every den draws behind the stage, and moves only while motion is on", async ({
+  browser,
+}, info) => {
+  const size = SIZES[1];
+  for (const den of DENS) {
+    const { context, page, errors } = await openAt(browser, size, {
+      den,
+      owned: ["cabin", "roof", "space"],
+    });
+    try {
+      // Pretend the account may stand in a level den (the fake doesn't check).
+      await expect.poll(() => shownDen(page)).toBe(den);
+      const moving = await page.evaluate(
+        () =>
+          [...document.querySelectorAll("#lobby-den .den-m")].filter(
+            (el) => getComputedStyle(el).animationName !== "none",
+          ).length,
+      );
+      expect(moving, `${den} has moving pieces`).toBeGreaterThan(0);
+      await page.waitForTimeout(400);
+      await snap(page, info, `lobby-den-${den}-${size.width}x${size.height}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("Reduce motion and Low graphics keep the den still", async ({
+  browser,
+}) => {
+  const { context, page } = await openAt(browser, SIZES[1], {
+    den: "space",
+    owned: ["space"],
+  });
+  try {
+    await expect.poll(() => shownDen(page)).toBe("space");
+    const moving = () =>
+      page.evaluate(
+        () =>
+          [...document.querySelectorAll("#lobby-den .den-m")].filter(
+            (el) => getComputedStyle(el).animationName !== "none",
+          ).length,
+      );
+    expect(await moving()).toBeGreaterThan(0);
+    await askReducedMotion(page, true);
+    await expect.poll(moving).toBe(0);
+  } finally {
+    await context.close();
+  }
+});
+
+test("in a friend's party you stand in the leader's den, and the den icon says so", async ({
+  browser,
+}, info) => {
+  for (const size of [SIZES[0], SIZES[2]]) {
+    const { context, page, errors } = await openAt(browser, size);
+    try {
+      const me = "11111111-1111-4111-8111-111111111111",
+        lead = "44444444-4444-4444-8444-444444444444";
+      await page.evaluate(() => {
+        (window as any).__reply = () => ({ ok: true });
+      });
+      await page.evaluate(
+        ([me, lead]) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTY3",
+            leader: lead,
+            members: [
+              { id: lead, name: "Leader", character: "tidefin", den: "beach" },
+              { id: me, name: "tester", character: "voltkit" },
+            ],
+            room: null,
+            invites: [],
+          }),
+        [me, lead] as const,
+      );
+      await expect.poll(() => shownDen(page)).toBe("beach");
+      // Not yours to change: the icon stays (the tabs never move) and says
+      // whose den it is; no picker opens.
+      await expect(page.locator("#lobby-host-name")).toContainText("Leader");
+      await page.locator("#hub-den").click();
+      await expect(page.locator("#toast")).toContainText("leader's den");
+      await expect(page.locator("#den-picker")).toHaveCount(0);
+      await snap(
+        page,
+        info,
+        `lobby-den-guest-${size.width}x${size.height}${size.inset ? "-notch" : ""}`,
+      );
+      // Back on your own: your den, and the icon opens your picker.
+      await page.evaluate(() => (window as any).__sock.fire("party", null));
+      await expect.poll(() => shownDen(page)).toBe("club");
+      await page.locator("#hub-den").click();
+      await expect(page.locator("#den-picker")).toBeVisible();
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("from the Plaza the den icon takes you to the Lobby and opens the picker", async ({
+  browser,
+}) => {
+  const { context, page, errors } = await openAt(browser, SIZES[1]);
+  try {
+    await page.evaluate(() => {
+      localStorage.setItem("ea-plaza-help", "1");
+      localStorage.setItem("ea-plaza-gift-hint", "1");
+    });
+    const tabs = page.locator("#hub-scenes");
+    const before = await box(page, "#hub-scenes");
+    await page.click('#hub-scenes [data-hub-scene="plaza"]');
+    await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
+    // The switch stays where it was: the icon is there on both scenes.
+    expect(await box(page, "#hub-scenes")).toEqual(before);
+    await page.locator("#hub-den").click();
+    await expect(page.locator("#den-picker")).toBeVisible();
+    await expect(tabs.locator('[data-hub-scene="lobby"]')).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+for (const lang of ["es", "vi"]) {
+  test(`the picker reads in full in the longest languages (${lang}, 667x375)`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await skipTour(page);
+      await page.addInitScript(
+        (l) => localStorage.setItem("ea-locale", l),
+        lang,
+      );
+      const errors = await openLobby(page);
+      await page.locator("#hub-den").click();
+      const sheet = page.locator("#den-picker");
+      await expect(sheet).toBeVisible();
+      await settle(page);
+      // Every name on one line, every tag whole (it drops under the name
+      // on a narrow tile), nothing cut.
+      expect(
+        await sheet.evaluate((el) =>
+          [
+            ...el.querySelectorAll<HTMLElement>(
+              ".den-tile-foot b, .den-tile-tag, .den-picker-note",
+            ),
+          ]
+            .filter(
+              (e) =>
+                e.scrollWidth > e.clientWidth + 1 ||
+                (e.tagName === "B" &&
+                  e.getBoundingClientRect().height >
+                    parseFloat(getComputedStyle(e).lineHeight) * 1.5),
+            )
+            .map((e) => e.textContent),
+        ),
+      ).toEqual([]);
+      await expectMarksWhole(page, `lobby-den-picker-${lang}-667x375`);
+      await snap(page, info, `lobby-den-picker-${lang}-667x375`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+test("the den moves while you linger and rests while you go from screen to screen", async ({
+  page,
+}) => {
+  // Its moving SVG pieces lay out every frame (panel-open-budget.spec.ts
+  // counts layouts), so it rests from a tap off the stage, under a sheet,
+  // and for 10 s once the Lobby shows again (lobby-screen.ts denSettle).
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await skipTour(page);
+  const errors = await openLobby(page);
+  const running = () =>
+    page.evaluate(
+      () =>
+        document
+          .getAnimations()
+          .filter(
+            (a) =>
+              a.playState === "running" &&
+              (a.effect as KeyframeEffect | null)?.target instanceof Element &&
+              (
+                (a.effect as KeyframeEffect).target as Element
+              ).classList.contains("den-m"),
+          ).length,
+    );
+  await expect.poll(running).toBeGreaterThan(0);
+  // A tap on the stage (the next fighter) leaves it moving.
+  await page.click('[data-lobby-step="1"]');
+  await page.waitForTimeout(300);
+  expect(await running()).toBeGreaterThan(0);
+  // A sheet from the rail: it rests from the tap, and stays resting a
+  // while after the sheet closes.
+  await page.click('.lobby-rail [data-lobby-action="missions"]');
+  expect(await running()).toBe(0);
+  await expect(
+    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
+  ).toBeVisible();
+  expect(await running()).toBe(0);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
+  await page.waitForTimeout(3000);
+  expect(await running()).toBe(0);
+  // Left alone, it moves again.
+  await expect
+    .poll(running, { timeout: 15_000, intervals: [500] })
+    .toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});

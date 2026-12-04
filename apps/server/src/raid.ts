@@ -160,6 +160,8 @@ export function raidJitter(seed: number, attack: number, index: number) {
 }
 export class RaidArena extends Arena {
   raid: RaidState;
+  /** No pets for bots here: a raid's bots are stand-ins and Echoes. */
+  override botPets = false;
   /** A Spire climb this room is running (its floors, Echoes and blessings). */
   spire?: SpireRun;
   protected nextAttack = 0;

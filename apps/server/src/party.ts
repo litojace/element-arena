@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import type { RaidLoadout } from "../../../packages/shared/src/raid.js";
 import type { ChampionLook } from "../../../packages/shared/src/shop.js";
+import type { DenId } from "../../../packages/shared/src/lobby-dens.js";
 
 /**
  * Parties before a room (hub redesign phase 2b). Friends gather on the Lobby
@@ -31,6 +32,8 @@ export interface PartyAppearance {
   look: RaidLoadout;
   /** Their avatar (avatars.ts); null: the default. */
   avatar?: string | null;
+  /** The den they stand in (lobby-dens.ts): guests see the leader's. */
+  den?: DenId;
 }
 export interface Party {
   /** Six characters, so an invitation looks like a room invitation. */

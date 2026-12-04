@@ -4,6 +4,7 @@ import { z } from "zod";
  * id or "photo:<id>"). */
 export const avatarField = z.string().max(60).nullable().optional();
 import { nameAllowed, NAME_NOT_ALLOWED } from "./name-filter.js";
+import { DEN_IDS } from "./lobby-dens.js";
 /**
  * The five tiers a title can have, lowest first: the Shop's rarities
  * (cosmetic-tier.ts holds their names and colours; tests/unit/title-tier
@@ -622,6 +623,8 @@ export const partyStateSchema = z
           away: z.boolean().optional(),
           /** Their avatar (avatars.ts). */
           avatar: avatarField,
+          /** The den they stand in (lobby-dens.ts): guests see the leader's. */
+          den: z.enum(DEN_IDS).optional(),
         }),
       )
       .min(1)

@@ -10,6 +10,7 @@ import {
   startPractice,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // After a match, in every language (apps/client/src/i18n/areas/results/,
 // docs/localization.md): the result sheet's reward tiles, the recap and
@@ -363,9 +364,11 @@ for (const lang of LANGS)
             )
             .toEqual([]);
           expect.soft(await layout(page, size), at).toEqual([]);
+          await expectMarksWhole(page, `results-${lang}-sheet-${at}`);
           await snap(page, info, `results-${lang}-sheet-${at}`);
           // The recap and records, scrolled to on a phone.
           await scroll.evaluate((el) => (el.scrollTop = el.scrollHeight));
+          await expectMarksWhole(page, `results-${lang}-recap-${at}`);
           await snap(page, info, `results-${lang}-recap-${at}`);
         }
 
@@ -450,6 +453,7 @@ for (const lang of LANGS)
                   .soft(b.h, `${at}: ${b.text} a finger tall`)
                   .toBeGreaterThanOrEqual(40);
             }
+            await expectMarksWhole(page, `results-${lang}-${name}-${at}`);
             await snap(page, info, `results-${lang}-${name}-${at}`);
           }
         };
@@ -521,6 +525,7 @@ for (const lang of LANGS)
               )
               .toEqual([]);
             expect.soft(await layout(page, size), `${name} ${at}`).toEqual([]);
+            await expectMarksWhole(page, `results-${lang}-${name}-${at}`);
             await snap(page, info, `results-${lang}-${name}-${at}`);
           }
         };
@@ -551,6 +556,10 @@ for (const lang of LANGS)
             }),
           )
           .toEqual([]);
+        await expectMarksWhole(
+          page,
+          `results-${lang}-gift-reveal-${label(size)}`,
+        );
         await snap(page, info, `results-${lang}-gift-reveal-${label(size)}`);
         await card.locator(".reveal-next").click();
         await expect(card).toHaveCount(0);
@@ -637,6 +646,7 @@ for (const lang of LANGS)
               label(size),
             )
             .toEqual([]);
+          await expectMarksWhole(page, `results-${lang}-coach-${label(size)}`);
           await snap(page, info, `results-${lang}-coach-${label(size)}`);
         }
         expect(errors).toEqual([]);

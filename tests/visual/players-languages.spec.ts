@@ -4,6 +4,7 @@ import { openLobby, snap } from "./helpers";
 import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { KAI_FRIEND, myHistory } from "./history-fixture";
+import { expectMarksWhole } from "./marks-cut";
 
 // The player card, Friends, Ranks and match history in every language
 // (apps/client/src/i18n/areas/players/, docs/localization.md): what
@@ -102,6 +103,7 @@ async function fits(
 ) {
   await settled(page, root);
   // The picture first, so a failure can be looked at.
+  await expectMarksWhole(page, shot);
   await snap(page, info, shot);
   expect(
     await layoutProblems(page, {

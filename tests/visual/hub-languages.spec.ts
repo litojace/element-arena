@@ -11,6 +11,7 @@ import {
   snap,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // The Lobby, its mode menu, the play drawer, Quick Match's search, a room
 // and a result in every language (apps/client/src/i18n/areas/hub/ and
@@ -152,6 +153,7 @@ for (const lang of LANGS)
             edges,
           ),
         ).toEqual([]);
+        await expectMarksWhole(page, `hub-${lang}-lobby-${label(size)}`);
         await snap(page, info, `hub-${lang}-lobby-${label(size)}`);
         expect(await raw(page), "raw markup").toEqual([]);
 
@@ -173,6 +175,7 @@ for (const lang of LANGS)
           ).map((b) => b.getBoundingClientRect().height),
         );
         for (const h of rows) expect(h).toBeGreaterThanOrEqual(43.5);
+        await expectMarksWhole(page, `hub-${lang}-modes-${label(size)}`);
         await snap(page, info, `hub-${lang}-modes-${label(size)}`);
 
         // The play drawer (Join or watch).
@@ -183,6 +186,7 @@ for (const lang of LANGS)
           await cut(page, "#join, #watch, .home-play-options label"),
           "drawer words cut",
         ).toEqual([]);
+        await expectMarksWhole(page, `hub-${lang}-drawer-${label(size)}`);
         await snap(page, info, `hub-${lang}-drawer-${label(size)}`);
 
         // A 2v2 room in the lobby phase: seats, states, notes and the menu.
@@ -213,6 +217,7 @@ for (const lang of LANGS)
           "room words cut",
         ).toEqual([]);
         expect(await outside(page, ".room-seats", edges)).toEqual([]);
+        await expectMarksWhole(page, `hub-${lang}-room-${label(size)}`);
         await snap(page, info, `hub-${lang}-room-${label(size)}`);
         expect(await raw(page), "raw markup").toEqual([]);
         // Its ⋯ menu.
@@ -223,6 +228,7 @@ for (const lang of LANGS)
           "room menu cut",
         ).toEqual([]);
         expect(await outside(page, ".room-menu", edges)).toEqual([]);
+        await expectMarksWhole(page, `hub-${lang}-room-menu-${label(size)}`);
         await snap(page, info, `hub-${lang}-room-menu-${label(size)}`);
         expect(await raw(page), "raw markup").toEqual([]);
         expect(errors).toEqual([]);
@@ -275,6 +281,7 @@ for (const lang of LANGS)
         expect(await outside(page, "#quick-search")).toEqual([]);
         for (const b of await sheet.locator("button").all())
           expect((await b.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+        await expectMarksWhole(page, `hub-${lang}-quick-${state}`);
         await snap(page, info, `hub-${lang}-quick-${state}`);
         expect(await raw(page), "raw markup").toEqual([]);
       }
@@ -342,6 +349,7 @@ for (const lang of ["es", "vi"] as const)
         expect(b.b).toBeLessThanOrEqual(size.height);
         expect(b.h).toBeGreaterThanOrEqual(44);
       }
+      await expectMarksWhole(page, `hub-${lang}-result-win`);
       await snap(page, info, `hub-${lang}-result-win`);
       expect(await raw(page), "raw markup").toEqual([]);
       expect(errors).toEqual([]);

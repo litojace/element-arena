@@ -1,7 +1,7 @@
 /* Poster's Lobby and the hub's top bar: the field takes the fighter's
    element colour, softened (--field, tokens.css; from --fighter, which
-   ui-theme.ts writes; the game's gold before a Lobby has said); an ink slab carries the rail, the fighter's name stands huge
-   and outlined behind it, the cards are cream clippings. Everything else
+   ui-theme.ts writes; the game's gold before a Lobby has said); an ink slab carries the rail, the party's den stands behind
+   the stage (lobby-dens.css), the cards are cream clippings. Everything else
    here is the fixed chrome (tokens.css). */
 :root[data-ui="poster"] .lobby-layer {
   --lobby-rail: 132px;
@@ -58,22 +58,6 @@
     calc(var(--slab-x) + var(--slab-bottom) + 5px) 100%
   );
 }
-/* The fighter's name, huge and outlined, behind it (lobby-screen.ts). */
-:root[data-ui="poster"] .lobby-bigname {
-  display: block;
-  position: absolute;
-  left: 47%;
-  top: 47%;
-  transform: translate(-50%, -50%) rotate(-7deg);
-  /* As wide as the stage allows: 177 px on an 844 px phone, more on a desk. */
-  font: 400 clamp(150px, 21vw, 420px) / 0.8 var(--font-display);
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.42);
-  -webkit-text-stroke: 2px rgba(13, 13, 15, 0.55);
-}
-
 /* header */
 :root[data-ui="poster"] body.hub-active #account-profile,
 :root[data-ui="poster"] body.hub-active #account-coins > *,
@@ -316,11 +300,13 @@
   /* An open seat: a bare plus and word on the stage, no card
      (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: "do the INVITE
      tiles"). The tilted card covered the fighter's big name and read as a
-     second panel. In ink, not the scene icons' cream: the stage is always
-     its element colour, and every one is light, where cream reads at
-     1.0-2.4:1 and ink at 5.2:1 or more (poster-contrast.spec). The box
-     stays, a 44 px target where it was; under a finger the seat's dashed
-     outline shows where the friend will stand. */
+     second panel. The stage stands in a den now (lobby-dens.css), light
+     wood or a dark deck: the plus is ink with a cream edge, and the word
+     sits on an ink pill in cream, as a member's name does under their
+     fighter, so both read on any floor (poster-contrast.spec: ink alone
+     fell to 3.9:1 on a tinted floor). The box stays, a 44 px target where
+     it was; under a finger the seat's dashed outline shows where the
+     friend will stand. */
   border: 0;
   border-radius: 0;
   background: none;
@@ -333,13 +319,20 @@
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot span {
   color: inherit;
+  text-shadow:
+    2px 0 0 var(--paper),
+    -2px 0 0 var(--paper),
+    0 2px 0 var(--paper),
+    0 -2px 0 var(--paper);
   font: 800 clamp(32px, calc(var(--seat) * 0.46), 46px) / 0.8 var(--font-body);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot small {
-  color: inherit;
+  padding: 0 6px;
+  background: var(--ink);
+  color: var(--paper);
   font: 400
     calc(clamp(11px, calc(var(--seat) * 0.16), 15px) * var(--text-scale, 1)) /
-    1.1 var(--font-display);
+    1.35 var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -352,7 +345,7 @@
    container on the seat would re-measure for what is inside it. */
 :root[data-ui="poster"] .lobby-layer .lobby-slot small {
   overflow: hidden;
-  max-height: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 1.2em);
+  max-height: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 1.35em);
 }
 /* A party member's name under their fighter: white on its ink pill (it
    took the seat's ink and could not be read; yours keeps its colour). */

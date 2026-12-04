@@ -93,7 +93,10 @@ describe("the server's event values", () => {
       }
     }
     expect([...new Set(stray)]).toEqual([]);
-  });
+    // Eighteen bot matches of up to 75 s each: about 4 s alone, 5.4 s on
+    // main's verify, and past the default 10 s on a busy runner (10.7 s on
+    // 4 Dec, #872), so a minute, like the other bot sweeps (bot.test.ts).
+  }, 60_000);
 
   it("Pangrove's tunnel, storm, plates and seedlings carry no value", () => {
     const a = new Arena("pangrove");

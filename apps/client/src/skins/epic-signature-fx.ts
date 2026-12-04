@@ -2714,6 +2714,323 @@ const hua: Record<CharacterId, Signature> = {
   },
 };
 
+// ---- Alma Mexicana: Mexican heritage, marigolds and papel picado. ----
+const MEX_MARIGOLD = 0xff9a1a,
+  MEX_PINK = 0xff3a8a,
+  MEX_FIESTA = [0xff3a8a, 0xff9a1a, 0x1ab0a8, 0x8a3ad8, 0x2a9a4a, 0xd8323a];
+/** A marigold: a ruffled orange ball at (x, y). */
+const marigoldAt = (g: G, x: number, y: number, r: number, a = 1) => g.fillStyle(MEX_MARIGOLD, a).fillCircle(x, y, r).fillStyle(0xffc04a, a).fillCircle(x, y, r * 0.55);
+const mex: Record<CharacterId, Signature> = {
+  voltkit: {
+    name: "Castillo wheel",
+    c: 0xfff36a,
+    h: MEX_PINK,
+    burst: "spark",
+    draw: (f) => {
+      // A fireworks castillo's wheel spins beside, throwing sparks off its rim.
+      const s = f.s * f.boost,
+        x = f.x + 24 * f.s,
+        y = f.headY - 4 * f.s,
+        rot = f.t / 160,
+        n = f.full ? 6 : 4;
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i / n) * TAU;
+        f.under.lineStyle(1.4 * f.s, MEX_FIESTA[i % 6], 1).lineBetween(x, y, x + Math.cos(a) * 12 * s, y + Math.sin(a) * 12 * s);
+        sparkle(f.under, x + Math.cos(a + 0.5) * 16 * s, y + Math.sin(a + 0.5) * 16 * s, 1.8 * f.s, f.c);
+      }
+      f.under.fillStyle(f.h, 1).fillCircle(x, y, 2.6 * s);
+    },
+  },
+  cindrake: {
+    name: "Alebrije spiral",
+    c: 0x1ab0a8,
+    h: 0xff3a8a,
+    burst: "confetti",
+    draw: (f) => {
+      // Painted dots spiral up round the alebrije in every colour.
+      const n = f.full ? 12 : 8;
+      for (let i = 0; i < n; i++) {
+        const u = i / n,
+          a = f.t / 700 + u * TAU * 1.5;
+        const x = f.x + Math.cos(a) * (14 + u * 14) * f.s * f.boost,
+          y = f.body - u * 40 * f.s;
+        on(f, Math.sin(a) > 0).fillStyle(MEX_FIESTA[i % 6], 1).fillCircle(x, y, (1.4 + u) * f.s);
+      }
+    },
+  },
+  tidefin: {
+    name: "Trajinera",
+    c: 0xff3a8a,
+    h: 0xff9a1a,
+    burst: "bubble",
+    draw: (f) => {
+      // A flower-arched trajinera boat glides on the canal at the feet.
+      const s = f.s * f.boost,
+        x = f.x + Math.sin(f.t / 900) * 6 * f.s,
+        y = f.ground + 6 * f.s;
+      f.under.lineStyle(1.1 * f.s, 0x8ff0f0, 0.7).strokeEllipse(f.x, f.ground + 4 * f.s, 70 * s, 16 * s);
+      f.under.fillStyle(0x1ab0a8, 1).fillRect(x - 22 * s, y - 3 * s, 44 * s, 6 * s);
+      f.under.lineStyle(2 * f.s, f.c, 1).strokePoints(curve(8, (u) => ({ x: x - 20 * s + u * 40 * s, y: y - 3 * s - Math.sin(u * Math.PI) * 12 * s })));
+      for (let i = 0; i < (f.full ? 5 : 3); i++) {
+        const u = (i + 0.5) / (f.full ? 5 : 3);
+        marigoldAt(f.under, x - 20 * s + u * 40 * s, y - 3 * s - Math.sin(u * Math.PI) * 12 * s, 1.8 * f.s);
+      }
+    },
+  },
+  auralynx: {
+    name: "Serenata",
+    c: 0xffffff,
+    h: 0xf2c14e,
+    burst: "star",
+    draw: (f) => {
+      // Music notes rise from the mariachi's song, swaying, in silver and gold.
+      const n = f.full ? 5 : 3;
+      for (let i = 0; i < n; i++) {
+        const k = (f.t / 1800 + i / n) % 1;
+        const x = f.x + (i - (n - 1) / 2) * 12 * f.s + Math.sin(k * 6 + i) * 4 * f.s,
+          y = f.headY + 4 * f.s - k * 40 * f.s;
+        const a = Math.sin(k * Math.PI),
+          c = i % 2 ? f.h : f.c;
+        f.under.fillStyle(c, a).fillEllipse(x, y, 4 * f.s, 3 * f.s);
+        f.under.lineStyle(1 * f.s, c, a).lineBetween(x + 1.8 * f.s, y, x + 1.8 * f.s, y - 8 * f.s);
+      }
+    },
+  },
+  lumoth: {
+    name: "Monarch migration",
+    c: 0xff9a1a,
+    h: 0x24222c,
+    burst: "leaf",
+    draw: (f) => {
+      // Monarch butterflies flutter round in a loop, wings beating.
+      const n = f.full ? 5 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3200, 28, 10, -12);
+        const g = on(f, p.front),
+          flap = 0.4 + 0.6 * Math.abs(Math.sin(f.t / 90 + i));
+        g.fillStyle(f.c, 1).fillTriangle(p.x, p.y, p.x - 6 * f.s * flap, p.y - 5 * f.s, p.x - 5 * f.s * flap, p.y + 3 * f.s).fillTriangle(p.x, p.y, p.x + 6 * f.s * flap, p.y - 5 * f.s, p.x + 5 * f.s * flap, p.y + 3 * f.s);
+        g.fillStyle(f.h, 1).fillRect(p.x - 0.5 * f.s, p.y - 3 * f.s, 1 * f.s, 6 * f.s);
+      }
+    },
+  },
+  mystowl: {
+    name: "Lotería cards",
+    c: 0xf7f4ee,
+    h: 0xff3a8a,
+    burst: "confetti",
+    draw: (f) => {
+      // Lotería cards fan out overhead, each with its bright picture.
+      const s = f.s * f.boost,
+        n = f.full ? 5 : 3,
+        spread = 0.6 + 0.4 * wave(f.t / 1500);
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.35 * spread;
+        const x = f.x + Math.cos(a) * 26 * s,
+          y = f.headY + 8 * f.s + Math.sin(a) * 26 * s;
+        f.under.fillStyle(f.c, 1).fillRect(x - 5 * s, y - 7 * s, 10 * s, 14 * s);
+        f.under.fillStyle(MEX_FIESTA[i % 6], 1).fillCircle(x, y, 3 * s);
+      }
+    },
+  },
+  terradon: {
+    name: "Talavera plates",
+    c: 0x1f4fb8,
+    h: 0xf7f4ee,
+    burst: "pebble",
+    draw: (f) => {
+      // Blue-and-white Talavera plates circle round, their centres glowing.
+      const n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3600, 28, 9, -6);
+        const g = on(f, p.front);
+        g.fillStyle(f.h, 1).fillCircle(p.x, p.y, 6 * f.s);
+        g.lineStyle(1.2 * f.s, f.c, 1).strokeCircle(p.x, p.y, 4.6 * f.s);
+        g.fillStyle(f.c, 1).fillPoints(markPts(p.x, p.y, 3 * f.s, 8, 0.45, f.t / 1500), true);
+      }
+    },
+  },
+  duskveil: {
+    name: "Marigold path",
+    c: 0xff9a1a,
+    h: 0x8a3ad8,
+    burst: "leaf",
+    draw: (f) => {
+      // Marigolds drift round the Catrina in a slow ring, glowing.
+      const n = f.full ? 6 : 4;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 4200, 28, 9, -10);
+        marigoldAt(on(f, p.front), p.x, p.y + Math.sin(f.t / 400 + i) * 2 * f.s, 3 * f.s);
+      }
+    },
+  },
+  coilemur: {
+    name: "Champion's belt",
+    c: 0xf2c14e,
+    h: 0xff3a8a,
+    burst: "star",
+    draw: (f) => {
+      // The championship belt rises overhead, stars bursting round it.
+      const s = f.s * f.boost,
+        x = f.x,
+        y = f.headY - 16 * f.s - wave(f.t / 1200) * 3 * f.s;
+      f.under.fillStyle(0x5a3a22, 1).fillRect(x - 22 * s, y - 3 * s, 44 * s, 6 * s);
+      f.under.fillStyle(f.c, 1).fillEllipse(x, y, 18 * s, 12 * s);
+      f.under.fillStyle(f.h, 1).fillCircle(x, y, 3 * s);
+      for (let i = 0; i < (f.full ? 4 : 2); i++) sparkle(f.under, x + (i % 2 ? 1 : -1) * (14 + i * 4) * s, y - 8 * s + i * 3 * s, 2 * f.s, 0xffffff, wave(f.t / 500 + i * 0.3));
+    },
+  },
+  pyranda: {
+    name: "Elote ring",
+    c: 0xffd84a,
+    h: 0xd8323a,
+    burst: "spark",
+    draw: (f) => {
+      // Ears of corn on their sticks circle round, dusted with chile.
+      const n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3000, 26, 8, -8);
+        const g = on(f, p.front);
+        g.fillStyle(f.c, 1).fillEllipse(p.x, p.y, 5 * f.s, 11 * f.s);
+        g.fillStyle(f.h, 1).fillCircle(p.x - 1 * f.s, p.y - 2 * f.s, 0.8 * f.s).fillCircle(p.x + 1 * f.s, p.y + 2 * f.s, 0.8 * f.s);
+      }
+    },
+  },
+  glacelle: {
+    name: "Paleta ring",
+    c: 0xff5a8a,
+    h: 0xe8d0a0,
+    burst: "flake",
+    draw: (f) => {
+      // Ice pops in every flavour circle round on their sticks.
+      const cols = [0xff5a8a, 0xffd84a, 0x7ae07a, 0x9a6aff],
+        n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3200, 26, 8, -8);
+        const g = on(f, p.front);
+        g.lineStyle(1 * f.s, f.h, 1).lineBetween(p.x, p.y + 4 * f.s, p.x, p.y + 9 * f.s);
+        g.fillStyle(cols[i % 4], 1).fillRect(p.x - 3 * f.s, p.y - 6 * f.s, 6 * f.s, 10 * f.s);
+      }
+    },
+  },
+  halcyra: {
+    name: "Folklórico skirt",
+    c: 0xff3a8a,
+    h: 0x1ab0a8,
+    burst: "confetti",
+    draw: (f) => {
+      // A ribboned skirt swirls open round the dancer in bands of colour.
+      const s = f.s * f.boost,
+        open = 0.6 + 0.4 * wave(f.t / 900);
+      for (let i = 0; i < (f.full ? 5 : 3); i++) {
+        const r = (34 - i * 5) * s * open;
+        f.under.lineStyle(3 * f.s, MEX_FIESTA[i % 6], 0.9).strokeEllipse(f.x, f.ground - 4 * f.s - i * 2 * f.s, r * 2, r * 0.6);
+      }
+    },
+  },
+  sunbara: {
+    name: "Pan dulce",
+    c: 0xf4c08a,
+    h: 0xffd0e0,
+    burst: "coin",
+    draw: (f) => {
+      // Conchas circle the baker, their sugar shells pink and white.
+      const n = f.full ? 4 : 3;
+      for (let i = 0; i < n; i++) {
+        const p = orbit(f, i, n, 3400, 26, 9, -8);
+        const g = on(f, p.front);
+        g.fillStyle(f.c, 1).fillEllipse(p.x, p.y + 1.6 * f.s, 11 * f.s, 7 * f.s);
+        g.fillStyle(i % 2 ? f.h : 0xffffff, 1).fillEllipse(p.x, p.y, 10 * f.s, 5 * f.s);
+      }
+    },
+  },
+  astrabun: {
+    name: "Star piñata",
+    c: 0xff3a8a,
+    h: 0xffd84a,
+    burst: "confetti",
+    draw: (f) => {
+      // A star piñata swings overhead on its rope, sweets dropping from it.
+      const s = f.s * f.boost,
+        sw = Math.sin(f.t / 400) * 0.4,
+        x = f.x + Math.sin(sw) * 26 * f.s,
+        y = f.headY - 26 * f.s + Math.cos(sw) * 8 * f.s;
+      f.under.lineStyle(0.8 * f.s, 0xc8b890, 1).lineBetween(f.x, f.headY - 50 * f.s, x, y);
+      for (let i = 0; i < 5; i++) {
+        const a = -Math.PI / 2 + (i / 5) * TAU;
+        f.under.fillStyle(MEX_FIESTA[i], 1).fillTriangle(x + Math.cos(a - 0.3) * 5 * s, y + Math.sin(a - 0.3) * 5 * s, x + Math.cos(a + 0.3) * 5 * s, y + Math.sin(a + 0.3) * 5 * s, x + Math.cos(a) * 14 * s, y + Math.sin(a) * 14 * s);
+      }
+      f.under.fillStyle(f.h, 1).fillCircle(x, y, 5 * s);
+      const k = (f.t / 700) % 1;
+      dot(f.under, x + 3 * s, y + 6 * s + k * 30 * f.s, 1.6 * f.s, MEX_FIESTA[Math.floor(f.t / 700) % 6], 1 - k);
+    },
+  },
+  wombolder: {
+    name: "Colossal head",
+    c: 0x6a6a62,
+    h: 0x3ac88a,
+    burst: "pebble",
+    draw: (f) => {
+      // A colossal basalt head rises behind, its jade ear spools glowing.
+      const s = f.s * f.boost,
+        x = f.x - 24 * f.s,
+        y = f.headY + 2 * f.s;
+      f.under.fillStyle(f.c, 1).fillEllipse(x, y, 26 * s, 30 * s);
+      f.under.fillStyle(0x5a5a54, 1).fillEllipse(x, y - 10 * s, 26 * s, 12 * s);
+      f.under.fillStyle(0x4a4a44, 1).fillEllipse(x - 5 * s, y + 1 * s, 4 * s, 2 * s).fillEllipse(x + 5 * s, y + 1 * s, 4 * s, 2 * s).fillEllipse(x, y + 8 * s, 8 * s, 3 * s);
+      f.under.fillStyle(f.h, 0.6 + 0.4 * wave(f.t / 1000)).fillCircle(x - 13 * s, y + 2 * s, 2.4 * s).fillCircle(x + 13 * s, y + 2 * s, 2.4 * s);
+    },
+  },
+  shadopus: {
+    name: "Marimba bars",
+    c: 0xb8844a,
+    h: 0xffe0a0,
+    burst: "star",
+    draw: (f) => {
+      // Marimba bars stand behind and light up one after another, as played.
+      const s = f.s * f.boost,
+        n = f.full ? 8 : 5,
+        hit = Math.floor(f.t / 150) % n;
+      for (let i = 0; i < n; i++) {
+        const x = f.x - 28 * s + i * (56 / (n - 1)) * s,
+          h = (16 - i * 1.2) * s;
+        f.under.fillStyle(i === hit ? f.h : f.c, 1).fillRect(x - 2.6 * s, f.headY - 10 * f.s - h / 2, 5.2 * s, h);
+      }
+    },
+  },
+  pangrove: {
+    name: "Nopal bloom",
+    c: 0x2a9a4a,
+    h: 0xe83a7a,
+    burst: "leaf",
+    draw: (f) => {
+      // Nopal pads grow up beside, prickly pears ripening on their rims.
+      const s = f.s * f.boost,
+        x = f.x + 24 * f.s,
+        y = f.ground - 6 * f.s,
+        grow = Math.min(1, ((f.t / 1800) % 1) * 2);
+      f.under.fillStyle(f.c, 1).fillEllipse(x, y - 8 * s, 10 * s, 16 * s);
+      f.under.fillStyle(f.c, 1).fillEllipse(x - 7 * s, y - 20 * s, 8 * s * grow, 13 * s * grow).fillEllipse(x + 7 * s, y - 20 * s, 8 * s * grow, 13 * s * grow);
+      f.under.fillStyle(f.h, 1).fillEllipse(x - 7 * s, y - 28 * s * grow, 3 * s, 4 * s).fillEllipse(x + 7 * s, y - 28 * s * grow, 3 * s, 4 * s);
+    },
+  },
+  mossloth: {
+    name: "Floating garden",
+    c: 0x2a9a4a,
+    h: 0xff9a1a,
+    burst: "leaf",
+    draw: (f) => {
+      // A chinampa garden floats round the feet, its marigolds blooming in turn.
+      const s = f.s * f.boost;
+      f.under.fillStyle(0x6e4520, 1).fillEllipse(f.x, f.ground + 2 * f.s, 66 * s, 16 * s);
+      f.under.fillStyle(f.c, 1).fillEllipse(f.x, f.ground, 60 * s, 12 * s);
+      for (let i = 0; i < (f.full ? 6 : 4); i++) {
+        const a = (i / (f.full ? 6 : 4)) * TAU;
+        marigoldAt(f.under, f.x + Math.cos(a) * 26 * s, f.ground + Math.sin(a) * 5 * s - 2 * f.s, (1.6 + 1.2 * wave(f.t / 900 + i * 0.2)) * f.s);
+      }
+    },
+  },
+};
+
 const TABLES: [string, Record<CharacterId, Signature>][] = [
   ["nova-vanguard", vanguard],
   ["sky-pirates", pirates],
@@ -2723,6 +3040,7 @@ const TABLES: [string, Record<CharacterId, Signature>][] = [
   ["wa-no-kokoro", wa],
   ["arirang", han],
   ["hua-yun", hua],
+  ["alma-mexicana", mex],
 ];
 /** Every signature by skin id. */
 export const EPIC_SIGNATURES: Record<string, Signature> = Object.fromEntries(
@@ -3001,6 +3319,64 @@ const HERITAGE: Record<string, Heritage> = {
       }
       if (f.ctx.chance(f.ctx.ambient ? 12 : 5, f.ctx.dt) && k < 0.7)
         f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 60 * s, y: f.headY - 30 * s, vx: (Math.random() - 0.5) * 20, vy: 20, life: 1.2, size: 1.8 * f.ctx.sc, color: Math.random() < 0.5 ? HUA_RED : HUA_GOLD, shape: "spark", glow: true, behind: true, drag: 1, fadeIn: 0.1 });
+    },
+  },
+  // Alma Mexicana: a trail of marigold petals, a ring of marigolds that
+  // blooms round the feet on landing, and strings of papel picado that
+  // unfurl across behind on victory as confetti falls.
+  "alma-mexicana": {
+    mark: { n: 10, inner: 0.75, colors: [MEX_MARIGOLD, MEX_PINK] },
+    landMs: 1300,
+    winMs: 1900,
+    suit: (f) => {
+      const { ctx, s } = f;
+      f.g.fillStyle(0xffd27a, 0.25 + 0.25 * wave(f.t / 1600)).fillCircle(f.x, f.body - 5 * s, 1.6 * s);
+      if (ctx.dashing ? ctx.chance(24, ctx.dt) : ctx.moving && ctx.chance(f.full ? 6 : 3, ctx.dt)) {
+        const back = ctx.angle + Math.PI;
+        ctx.emit({ x: f.x + Math.cos(back) * 8 * s + (Math.random() - 0.5) * 10 * s, y: f.ground - 4 * s, vx: Math.cos(back) * 40 + (Math.random() - 0.5) * 20, vy: -20 - Math.random() * 20, life: 1, size: 1.8 * ctx.sc, color: Math.random() < 0.75 ? MEX_MARIGOLD : MEX_PINK, shape: "leaf", spin: (Math.random() - 0.5) * 8, behind: true, drag: 1.4, fadeIn: 0.1, sway: 3 });
+      }
+    },
+    landBurst: (ctx, ground) => {
+      const n = ctx.ambient ? 10 : 5;
+      for (let i = 0; i < n; i++) {
+        const ang = Math.PI + ((i + 0.5) / n) * Math.PI;
+        ctx.emit({ x: ctx.x, y: ground - 4 * ctx.sc, vx: Math.cos(ang) * 110, vy: Math.sin(ang) * 90, life: 1, size: 2 * ctx.sc, color: i % 3 ? MEX_MARIGOLD : MEX_PINK, shape: "leaf", spin: 8, behind: true, drag: 2.5, fadeIn: 0.05, sway: 2 });
+      }
+    },
+    land: (f, k) => {
+      // Marigolds bloom one after another in a ring round the feet.
+      const s = f.ctx.sc * 1.35;
+      const flat = f.ctx.flat ?? WORLD_ART.groundY;
+      const a = k < 0.7 ? Math.min(1, k / 0.12) : (1 - k) / 0.3;
+      const r = 30 * s * (0.5 + 0.5 * easeOutBack(Math.min(1, k / 0.35)));
+      const n = f.ctx.ambient ? 12 : 8;
+      for (let i = 0; i < n; i++) {
+        const bloom = Math.min(1, Math.max(0, (k - i * 0.03) / 0.2));
+        if (bloom <= 0) continue;
+        const ang = (i / n) * TAU + Math.PI / 2;
+        marigoldAt(on(f, Math.sin(ang) > 0), f.x + Math.cos(ang) * r, f.ground + Math.sin(ang) * r * flat, 4 * s * Math.min(1.1, easeOutBack(bloom)), a);
+      }
+    },
+    win: (f, k) => {
+      // Three strings of papel picado unfurl across behind, fluttering.
+      const s = f.ctx.sc * 1.35;
+      const a = k < 0.8 ? Math.min(1, k / 0.1) : (1 - k) / 0.2;
+      const span = Math.min(1, k / 0.4);
+      for (let row = 0; row < 3; row++) {
+        const y0 = f.headY - (22 + row * 13) * s,
+          w = (70 - row * 8) * s * span,
+          n = f.ctx.ambient ? 7 : 5;
+        f.under.lineStyle(0.8 * s, 0xe8e0d0, a).strokePoints(curve(6, (u) => ({ x: f.x - w / 2 + u * w, y: y0 + Math.sin(u * Math.PI) * 6 * s })));
+        for (let i = 0; i < n; i++) {
+          const u = (i + 0.5) / n,
+            fx = f.x - w / 2 + u * w,
+            fy = y0 + Math.sin(u * Math.PI) * 6 * s,
+            flut = Math.sin(f.ctx.now / 120 + i + row) * 1.4 * s;
+          f.under.fillStyle(MEX_FIESTA[(i + row) % 6], a).fillRect(fx - 3.4 * s, fy, 6.8 * s, 8 * s + flut);
+        }
+      }
+      if (f.ctx.chance(f.ctx.ambient ? 12 : 5, f.ctx.dt) && k < 0.7)
+        f.ctx.emit({ x: f.x + (Math.random() - 0.5) * 60 * s, y: f.headY - 36 * s, vx: (Math.random() - 0.5) * 20, vy: 20, life: 1.3, size: 2 * f.ctx.sc, color: MEX_FIESTA[Math.floor(Math.random() * 6)], shape: "confetti", spin: 6, behind: true, drag: 1, fadeIn: 0.1 });
     },
   },
 };

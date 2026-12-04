@@ -1,0 +1,250 @@
+import { expect, type Page } from "@playwright/test";
+
+/**
+ * Vietnamese marks cut off by their box (owner, 4 Dec 2026: "CHẶNG KẾ TIẾP"
+ * read "CHẠNG KE TIEP"). A capital with two marks reaches about 1.2 em over
+ * its baseline, above a tight line, and a box that cuts its overflow (for
+ * its "…", a line clamp, a band) cut the marks with it. The ink is outside
+ * the box, so scrollHeight never sees it: this looks at the pixels.
+ *
+ * The boxes that cut and hold Vietnamese words with little room above them
+ * have their cut lifted upward only (sides and foot stay cut, so nothing
+ * spills sideways into a neighbour's strip). The screen is captured as it
+ * is, lifted (twice), lifted with those boxes' words made clear, and as it
+ * is again (a strip that changes on its own, something moving such as the
+ * Lobby fighter's canvas, is skipped). Ink in
+ * the 7 px strip above a box that shows once lifted and goes once its
+ * words clear is what the cut took. Five screenshots a screen, however
+ * many boxes (CI's renderer is slow). Returns "box: words" for each cut,
+ * and the pictures it judged.
+ */
+export async function marksCut(
+  page: Page,
+): Promise<{ found: string[]; seen: string[] }> {
+  const strips = await page.evaluate(() => {
+    const MARKED = /[ÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝàáâãèéêìíòóôõùúýĂăĐđĨĩŨũƠơƯưẠ-ỹ]/;
+    const walker = document.createTreeWalker(
+      document.body,
+      NodeFilter.SHOW_TEXT,
+    );
+    const boxes = new Set<HTMLElement>();
+    for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+      if (!MARKED.test(t.textContent ?? "")) continue;
+      const el = t.parentElement;
+      if (!el || el.closest("[hidden], .sr-only")) continue;
+      for (let a: HTMLElement | null = el; a && a !== document.body;) {
+        const s = getComputedStyle(a);
+        // A scroller's words are cut where it scrolls them, not by a box.
+        if (/auto|scroll/.test(s.overflowY)) break;
+        if (
+          s.overflowY !== "visible" ||
+          s.overflowX !== "visible" ||
+          s.clipPath !== "none"
+        ) {
+          const r = a.getBoundingClientRect();
+          // Only boxes of a line or two, with a strip above them on screen.
+          if (r.width < 2 || r.height < 2 || r.height > 80) break;
+          if (r.top < 8 || r.top > innerHeight) break;
+          // Room between the cut and the words' first line: a mark rises
+          // at most ~0.35 em over a line's top (Archivo; Oswald and Anton
+          // less), so a box with more room cannot cut one.
+          const range = document.createRange();
+          range.selectNodeContents(t);
+          const line = Array.from(range.getClientRects()).find(
+            (x) => x.width > 0,
+          );
+          if (!line) break;
+          const size = parseFloat(getComputedStyle(el).fontSize);
+          if (line.top - (r.top + a.clientTop) < 0.35 * size + 1) boxes.add(a);
+          break;
+        }
+        a = a.parentElement;
+      }
+    }
+    const out: {
+      x: number;
+      y: number;
+      w: number;
+      box: [number, number, number, number];
+      words: string;
+    }[] = [];
+    for (const b of boxes) {
+      const r = b.getBoundingClientRect();
+      const x = Math.max(0, Math.round(r.left));
+      const w = Math.min(innerWidth, Math.round(r.right)) - x;
+      if (w < 1) continue;
+      b.dataset.marksBox = "";
+      out.push({
+        x,
+        y: Math.round(r.top) - 7,
+        w,
+        box: [r.left, r.top, r.right, r.bottom],
+        words: `${b.tagName.toLowerCase()}.${String(b.className).trim().replace(/\s+/g, ".")}: ${(b.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 40)}`,
+      });
+    }
+    return out;
+  });
+  if (!strips.length) return { found: [], seen: [] };
+  const lifted = "[data-marks-lift]";
+  const clear = `:root[data-marks-clear] ${lifted}`;
+  const style = await page.addStyleTag({
+    content: `${lifted} { overflow: visible !important; clip-path: inset(-1em 0 0 0) !important; }
+      ${clear}, ${clear} *, ${clear}::before, ${clear}::after, ${clear} *::before, ${clear} *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; }`,
+  });
+  const shot = async () =>
+    (await page.screenshot({ animations: "disabled" })).toString("base64");
+  const lift = (on: boolean) =>
+    page.evaluate((on) => {
+      for (const e of document.querySelectorAll<HTMLElement>(
+        "[data-marks-box]",
+      ))
+        if (on) e.dataset.marksLift = "";
+        else delete e.dataset.marksLift;
+    }, on);
+  const cut = await shot();
+  await lift(true);
+  const inked = await shot();
+  const inkedAgain = await shot();
+  await page.evaluate(() => (document.documentElement.dataset.marksClear = ""));
+  const cleared = await shot();
+  await page.evaluate(() => delete document.documentElement.dataset.marksClear);
+  await lift(false);
+  const cutAgain = await shot();
+  await page.evaluate(() =>
+    document
+      .querySelectorAll<HTMLElement>("[data-marks-box]")
+      .forEach((e) => delete e.dataset.marksBox),
+  );
+  await style.evaluate((e) => e.remove());
+  return page.evaluate(
+    async ({ shots, strips }) => {
+      const pixels = async (src: string) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${src}`;
+        await img.decode();
+        const c = document.createElement("canvas");
+        c.width = img.width;
+        c.height = img.height;
+        const g = c.getContext("2d")!;
+        g.drawImage(img, 0, 0);
+        return {
+          canvas: c,
+          data: g.getImageData(0, 0, c.width, c.height).data,
+          w: c.width,
+          scale: img.width / innerWidth,
+        };
+      };
+      const [cut, inked, inkedAgain, cleared, cutAgain] = await Promise.all(
+        shots.map(pixels),
+      );
+      // Pixels apart by more than a quarter of the scale in some channel
+      // (smoothing alone moves a pixel by less).
+      const apart = (p: Uint8ClampedArray, q: Uint8ClampedArray, i: number) =>
+        Math.max(
+          Math.abs(p[i] - q[i]),
+          Math.abs(p[i + 1] - q[i + 1]),
+          Math.abs(p[i + 2] - q[i + 2]),
+        ) > 64;
+      const k = cut.scale;
+      const found: string[] = [];
+      const seen: string[] = [];
+      // A box's own words, shown all along (ink that clearing the words
+      // takes away), inside another lifted box: that box's.
+      const shown = (i: number) => apart(cut.data, cleared.data, i);
+      const inOther = (x: number, y: number, own: number) =>
+        strips.some(
+          (o, j) =>
+            j !== own &&
+            x >= o.box[0] * k &&
+            x < o.box[2] * k &&
+            y >= o.box[1] * k &&
+            y < o.box[3] * k,
+        );
+      // Two px (at the screen's scale) around a pixel.
+      const reach = Math.max(1, Math.round(2 * k));
+      const nearOthersInk = (x: number, y: number, own: number) => {
+        for (let dy = -reach; dy <= reach; dy++)
+          for (let dx = -reach; dx <= reach; dx++) {
+            const [nx, ny] = [x + dx, y + dy];
+            if (nx < 0 || ny < 0 || nx >= cut.w) continue;
+            const j = (ny * cut.w + nx) * 4;
+            if (j >= cut.data.length) continue;
+            if (shown(j) && inOther(nx, ny, own)) return true;
+          }
+        return false;
+      };
+      for (const [own, s] of strips.entries()) {
+        let moving = false;
+        let ink = 0;
+        const [x0, x1] = [Math.round(s.x * k), Math.round((s.x + s.w) * k)];
+        const [y0, y1] = [
+          Math.round(Math.max(0, s.y) * k),
+          Math.round((s.y + 7) * k),
+        ];
+        for (let y = y0; y < y1; y++)
+          for (let x = x0; x < x1; x++) {
+            const i = (y * cut.w + x) * 4;
+            if (
+              apart(cut.data, cutAgain.data, i) ||
+              apart(inked.data, inkedAgain.data, i)
+            )
+              moving = true;
+            // Shown once the cut lifts, gone again once the words clear:
+            // words' ink the cut took. A neighbour's words, there all
+            // along, don't count, nor their edges: CI's Chromium smooths a
+            // lifted box's letters a little differently, so the edge of
+            // the name over the Lobby mode's hint moved into its strip.
+            if (
+              apart(cut.data, inked.data, i) &&
+              !apart(cut.data, cleared.data, i) &&
+              !nearOthersInk(x, y, own)
+            )
+              ink++;
+          }
+        if (moving || ink < 2 * k * k) continue;
+        found.push(`${s.words} (${ink} px of ink over ${s.w}x7)`);
+        seen.push(
+          [cut, inked, cleared]
+            .map(({ canvas }) => {
+              // The box and the strip over it, to look at in a log.
+              const out = document.createElement("canvas");
+              out.width = Math.min(x1 - x0 + 8, 400);
+              out.height = y1 - y0 + 40;
+              out
+                .getContext("2d")!
+                .drawImage(
+                  canvas,
+                  x0 - 4,
+                  y0 - 4,
+                  out.width,
+                  out.height,
+                  0,
+                  0,
+                  out.width,
+                  out.height,
+                );
+              return out.toDataURL();
+            })
+            .join(" "),
+        );
+      }
+      return { found, seen };
+    },
+    { shots: [cut, inked, inkedAgain, cleared, cutAgain], strips },
+  );
+}
+
+/**
+ * In a Vietnamese game, no mark cut off on this screen (a soft check, so
+ * the spec goes on to its other screens). Other languages: nothing.
+ */
+export async function expectMarksWhole(page: Page, name: string) {
+  const lang = await page.evaluate(() => document.documentElement.lang);
+  if (lang !== "vi") return;
+  const { found, seen } = await marksCut(page);
+  // On CI, where the screens can't be opened, each finding's pictures (as
+  // it is, lifted, lifted with its words clear) go to the log as PNG data.
+  if (process.env.CI)
+    found.forEach((f, i) => console.log(`MARKS ${name} ${f} ${seen[i]}`));
+  expect.soft(found, `${name}: Vietnamese marks cut`).toEqual([]);
+}

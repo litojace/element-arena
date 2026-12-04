@@ -307,7 +307,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "Poder de {pet}",
   "progress.pets.wakeGroup": "Despierta su poder",
   "progress.pets.fair":
-    "Los poderes funcionan contra bots, jefes y la Torre. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; los aspectos son tuyos para siempre.",
+    "Los poderes funcionan contra bots, jefes y la Torre, y los bots traen una mascota de la misma especie. Contra personas, tu mascota solo te hace compañía. Tu mascota sigue siendo tuya cuando su poder duerme; los aspectos son tuyos para siempre.",
   "progress.pets.power.mend": "Sanar",
   "progress.pets.power.mend.text":
     "Cuando te golpean: 10% de probabilidad de curar 5% de tu vida.",

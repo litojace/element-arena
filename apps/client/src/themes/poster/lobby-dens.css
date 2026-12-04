@@ -1,0 +1,663 @@
+/* Dens (docs/lobby-dens.md; drawings in apps/client/src/lobby-dens/): the
+   room behind the party on the Lobby's stage, and the picker's thumbnails.
+
+   Colour: the drawings' .w .wd .wh (wall, deep, light) and .wo .wo2 (wood)
+   take the den's own palette (kit.ts svg(): --den-w…), so a den is a place
+   whoever stands in it. The fighter's colour is in each den's accents, on
+   the top bar's band (#lobby-den::after) and on the stage.
+
+   Motion: each moving piece names its loop (.den-sway, .den-flicker…) and
+   its start (--d, a negative delay). Opacity loops that sit on a piece with
+   its own opacity animate fill/stroke opacity, which multiply with it, so a
+   faint glow breathes without turning bright. Every moving piece also has
+   .den-m, so each rule ends in a class (no attribute or * at the end: the
+   whole page's rules are checked on every battle HUD change). Nothing moves for Reduce
+   motion, Low graphics (.is-still, lobby-screen.ts) or in a thumbnail. */
+:root[data-ui="poster"] .den-art {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--field);
+  pointer-events: none;
+  /* Its moving pieces lay out and paint inside it, never the page's. */
+  contain: strict;
+}
+:root[data-ui="poster"] .den-art > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+:root[data-ui="poster"] .den-art .w {
+  fill: var(--den-w);
+}
+:root[data-ui="poster"] .den-art .wd {
+  fill: var(--den-wd);
+}
+:root[data-ui="poster"] .den-art .wh {
+  fill: var(--den-wh);
+}
+:root[data-ui="poster"] .den-art .wo {
+  fill: var(--den-wo);
+}
+:root[data-ui="poster"] .den-art .wo2 {
+  fill: var(--den-wo2);
+}
+
+/* Behind a dialog, the drawer or a full panel the Lobby holds still
+   (is-covered, lobby-screen.ts), its den too, and the den also rests under
+   a sheet (has-panel), from a tap off the stage and for 10 s once the
+   Lobby shows again (is-settling): its SVG pieces lay out every frame
+   they move, which tripled a screen's layouts as it opened
+   (panel-open-budget.spec.ts, lobby-screen.ts denSettle). Paused, not
+   stopped: it picks up where it was. */
+:root[data-ui="poster"] .lobby-layer.is-covered .den-art .den-m,
+:root[data-ui="poster"] .lobby-layer.has-panel .den-art .den-m,
+:root[data-ui="poster"] .lobby-layer.is-settling .den-art .den-m {
+  animation-play-state: paused;
+}
+
+/* Every moving piece turns and scales about its own box. */
+:root[data-ui="poster"] .den-art .den-m {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation-delay: var(--d, 0s);
+  animation-iteration-count: infinite;
+}
+:root[data-ui="poster"] .den-art .den-sway {
+  transform-origin: 50% 0;
+  animation-name: den-sway;
+  animation-duration: 3.4s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-sway-slow {
+  transform-origin: 50% 0;
+  animation-name: den-sway-slow;
+  animation-duration: 5.2s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-from-foot {
+  transform-origin: 50% 100%;
+}
+:root[data-ui="poster"] .den-art .den-tick {
+  animation-name: den-turn;
+  animation-duration: 60s;
+  animation-timing-function: steps(60);
+}
+:root[data-ui="poster"] .den-art .den-orbit {
+  animation-name: den-turn;
+  animation-duration: 26s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-spin {
+  animation-name: den-turn;
+  animation-duration: 14s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-mote {
+  animation-name: den-mote;
+  animation-duration: 7.8s;
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-art .den-drift {
+  animation-name: den-drift;
+  animation-duration: 14s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-bob {
+  animation-name: den-bob;
+  animation-duration: 1.8s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-hover {
+  animation-name: den-hover;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-breathe {
+  transform-origin: 50% 100%;
+  animation-name: den-breathe;
+  animation-duration: 3.2s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-door {
+  transform-origin: 100% 50%;
+  animation-name: den-door;
+  animation-duration: 4.6s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-scuttle {
+  animation-name: den-scuttle;
+  animation-duration: 6s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-flicker {
+  transform-origin: 50% 100%;
+  animation-name: den-flicker;
+  animation-duration: 0.9s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-glow {
+  animation-name: den-glow;
+  animation-duration: 3s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-hum {
+  animation-name: den-hum;
+  animation-duration: 2.2s;
+  animation-timing-function: ease-in-out;
+  animation-direction: alternate;
+}
+:root[data-ui="poster"] .den-art .den-twinkle {
+  animation-name: den-twinkle;
+  animation-duration: 2.6s;
+  animation-timing-function: ease-in-out;
+}
+:root[data-ui="poster"] .den-art .den-blink {
+  animation-name: den-blink;
+  animation-duration: 1.6s;
+  animation-timing-function: steps(1);
+}
+:root[data-ui="poster"] .den-art .den-window {
+  animation-name: den-window;
+  animation-duration: 9s;
+  animation-timing-function: steps(1);
+}
+:root[data-ui="poster"] .den-art .den-neon {
+  animation-name: den-neon;
+  animation-duration: 6s;
+  animation-timing-function: steps(1);
+}
+:root[data-ui="poster"] .den-art .den-beacon {
+  animation-name: den-beacon;
+  animation-duration: 2s;
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-art .den-wink {
+  animation-name: den-wink;
+  animation-duration: 4.4s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-steam {
+  animation-name: den-steam;
+  animation-duration: 2.8s;
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-art .den-smoke {
+  animation-name: den-steam;
+  animation-duration: 4.4s;
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-art .den-zz {
+  animation-name: den-steam;
+  animation-duration: 3.4s;
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-art .den-spark {
+  animation-name: den-spark;
+  animation-duration: 2.4s;
+  animation-timing-function: ease-out;
+}
+:root[data-ui="poster"] .den-art .den-fall {
+  animation-name: den-fall;
+  animation-duration: var(--t, 9s);
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-petal {
+  animation-name: den-petal;
+  animation-duration: 13.8s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-cross {
+  animation-name: den-slide;
+  animation-duration: var(--t, 20s);
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-stream {
+  animation-name: den-slide;
+  animation-duration: var(--t, 20s);
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-wave {
+  animation-name: den-slide;
+  animation-duration: 7s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-flow {
+  animation-name: den-flow;
+  animation-duration: 1.6s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-scan {
+  animation-name: den-scan;
+  animation-duration: 2.4s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-shoot {
+  animation-name: den-shoot;
+  animation-duration: 11s;
+  animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-comet {
+  animation-name: den-comet;
+  animation-duration: 13s;
+  animation-timing-function: linear;
+}
+
+/* Nothing moves for Reduce motion (the player's switch), Low graphics and
+   the picker's thumbnails. */
+:root[data-ui="poster"] .den-art.is-still .den-m,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .den-art .den-m {
+  animation: none !important;
+}
+
+@keyframes den-sway {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg);
+  }
+}
+@keyframes den-sway-slow {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes den-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes den-mote {
+  0%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  50% {
+    transform: translate(14px, -26px);
+    opacity: 0.85;
+  }
+}
+@keyframes den-drift {
+  to {
+    transform: translateX(40px);
+  }
+}
+@keyframes den-bob {
+  to {
+    transform: translateY(-8px);
+  }
+}
+@keyframes den-hover {
+  to {
+    transform: translateY(-14px);
+  }
+}
+@keyframes den-breathe {
+  to {
+    transform: scale(1.03, 1.07);
+  }
+}
+@keyframes den-door {
+  to {
+    transform: scaleX(0.8);
+  }
+}
+@keyframes den-scuttle {
+  0%,
+  20% {
+    transform: translateX(0);
+  }
+  80%,
+  100% {
+    transform: translateX(64px);
+  }
+}
+@keyframes den-flicker {
+  0% {
+    transform: scale(1, 1);
+  }
+  40% {
+    transform: scale(1.05, 0.9);
+  }
+  70% {
+    transform: scale(0.96, 1.07);
+  }
+  100% {
+    transform: scale(1.02, 0.96);
+  }
+}
+@keyframes den-glow {
+  from {
+    fill-opacity: 0.6;
+    stroke-opacity: 0.6;
+  }
+  to {
+    fill-opacity: 1;
+    stroke-opacity: 1;
+  }
+}
+@keyframes den-hum {
+  from {
+    fill-opacity: 0.8;
+  }
+  to {
+    fill-opacity: 1;
+  }
+}
+@keyframes den-twinkle {
+  0%,
+  100% {
+    fill-opacity: 1;
+  }
+  50% {
+    fill-opacity: 0.25;
+  }
+}
+@keyframes den-blink {
+  0% {
+    fill-opacity: 1;
+    stroke-opacity: 1;
+  }
+  50% {
+    fill-opacity: 0.25;
+    stroke-opacity: 0.25;
+  }
+}
+@keyframes den-window {
+  0% {
+    fill-opacity: 1;
+  }
+  60% {
+    fill-opacity: 0.08;
+  }
+}
+@keyframes den-neon {
+  0%,
+  44%,
+  48% {
+    opacity: 1;
+  }
+  42%,
+  46% {
+    opacity: 0.35;
+  }
+}
+@keyframes den-beacon {
+  from {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes den-wink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+@keyframes den-steam {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateY(-26px);
+    opacity: 0;
+  }
+}
+@keyframes den-spark {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(12px, -150px);
+    opacity: 0;
+  }
+}
+@keyframes den-fall {
+  to {
+    transform: translateY(var(--fall));
+  }
+}
+@keyframes den-petal {
+  from {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  to {
+    transform: translate(var(--x, -100px), 820px) rotate(260deg);
+  }
+}
+@keyframes den-slide {
+  to {
+    transform: translateX(var(--x));
+  }
+}
+@keyframes den-flow {
+  to {
+    stroke-dashoffset: -78;
+  }
+}
+@keyframes den-scan {
+  from {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20%,
+  80% {
+    opacity: 0.6;
+  }
+  to {
+    transform: translateY(120px);
+    opacity: 0;
+  }
+}
+@keyframes den-shoot {
+  0% {
+    transform: translate(1500px, 40px);
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+  9% {
+    transform: translate(900px, 230px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(900px, 230px);
+    opacity: 0;
+  }
+}
+@keyframes den-comet {
+  0% {
+    transform: translate(560px, 150px);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  14% {
+    transform: translate(290px, 250px);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(290px, 250px);
+    opacity: 0;
+  }
+}
+
+/* Your den's icon, first in the top bar's scene switch, beside the Lobby's
+   tab (hub-scene.ts): a sofa on the switch's ink, cream as the Plaza's
+   word, gold under a finger and while its sheet is open. Narrower than a
+   tab: 40 px, 34 on a phone, whose hit area phone-fit.css takes to 44. */
+:root[data-ui="poster"] .hub-scenes > .hub-den {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  background: none;
+  color: var(--paper);
+}
+:root[data-ui="poster"] .hub-scenes > .hub-den .menu-option-icon {
+  width: 22px;
+  height: 22px;
+  /* The button's colour (a menu icon brings its own). */
+  color: inherit;
+}
+:root[data-ui="poster"] .hub-scenes > .hub-den:is(:hover, :focus-visible),
+:root[data-ui="poster"] .hub-scenes.is-den-open > .hub-den {
+  color: var(--gold);
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .hub-scenes > .hub-den {
+    width: 34px;
+  }
+  :root[data-ui="poster"] .hub-scenes > .hub-den .menu-option-icon {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* The picker: a tile per den, its picture over its name and what it takes
+   (in use, free, yours, a level, a price). Four across on a wide screen,
+   two rows; on a phone the sheet scrolls. */
+:root[data-ui="poster"] .den-picker-note {
+  margin: 0 0 12px;
+  color: var(--ui-dim);
+  font: 600 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .den-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+:root[data-ui="poster"] .den-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--paper);
+  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .den-tile:is(:hover, :focus-visible) {
+  transform: translate(-1px, -1px);
+  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.3);
+}
+:root[data-ui="poster"] .den-tile.is-use {
+  border-color: var(--hot);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+:root[data-ui="poster"] .den-picker.is-busy .den-tile {
+  cursor: progress;
+  opacity: 0.7;
+}
+:root[data-ui="poster"] .den-art.den-thumb {
+  position: relative;
+  inset: auto;
+  display: block;
+  width: 100%;
+  aspect-ratio: 20 / 9;
+  border-bottom: 3px solid var(--ink);
+}
+:root[data-ui="poster"] .den-tile.is-level .den-thumb,
+:root[data-ui="poster"] .den-tile.is-coins .den-thumb {
+  filter: saturate(0.55) brightness(0.92);
+}
+:root[data-ui="poster"] .den-tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* A long name keeps its line; the tag drops under it on a narrow tile. */
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  min-height: 44px;
+  padding: 6px 10px;
+}
+:root[data-ui="poster"] .den-tile-foot b {
+  min-width: 0;
+  white-space: nowrap;
+  font: 400 calc(15px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .den-tile-tag {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 7px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 800 calc(11px * var(--text-scale, 1)) / 1 var(--font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .den-tile-tag .menu-option-icon {
+  width: 13px;
+  height: 13px;
+}
+:root[data-ui="poster"] .den-tile.is-use .den-tile-tag {
+  background: var(--hot);
+  color: var(--ink);
+}
+/* A price: the coins' gold on the tag's ink (kit.css, .ui-price). */
+/* The confirm's picture (askConfirm's art). */
+:root[data-ui="poster"] .ui-modal-art .den-art.den-thumb {
+  border: 3px solid var(--ink);
+}
+
+/* The top bar (your card, the tabs, your coins, the gear) stands bare on the
+   field, its number in ink (lobby.css, owner's option F): it sits on a band
+   of the fighter's field with a hard ink edge, a poster's header strip, so
+   a pennant or a dark wall never sits behind the count. A fade read as fog
+   over the room (4 Dec). */
+:root[data-ui="poster"] #lobby-den::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--safe-top, 0px) + 72px);
+  background: var(--field);
+  border-bottom: 3px solid var(--ink);
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] #lobby-den::after {
+    height: calc(var(--safe-top, 0px) + 52px);
+  }
+}
