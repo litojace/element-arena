@@ -1165,7 +1165,7 @@ export const welcome = strings(
         "Misiones nuevas cada día, pagadas en monedas y XP. Toca una misión para ver exactamente qué cuenta.",
       "welcome.help.journey.title": "Travesía",
       "welcome.help.journey.text":
-        "El camino de la temporada: juega para subir sus niveles y desbloquear marcos y premios.",
+        "El camino de la temporada: juega para subir sus tiers y desbloquear marcos y premios.",
       "welcome.help.ranks.title": "Rangos",
       "welcome.help.ranks.text":
         "Las partidas contra otros jugadores cambian tu puntuación. Sube de Sprout a Legend: el título de cada nivel es tuyo para siempre.",
@@ -1398,7 +1398,7 @@ export const welcome = strings(
       "welcome.ranks.failed": "排行榜加载失败。",
       "welcome.ranks.friendsFailed": "好友段位加载失败。",
       "welcome.session.shop": "登录状态变了，重新打开商店继续吧。",
-      "welcome.session.journey": "登录状态变了，重新打开征程吧。",
+      "welcome.session.journey": "登录状态变了，重新打开旅程吧。",
       "welcome.session.missions": "登录状态变了，重新打开任务吧。",
       "welcome.session.card": "登录状态变了，重新打开你的名片吧。",
       "welcome.session.friendCard": "登录状态变了，重新打开名片吧。",
@@ -1469,7 +1469,7 @@ export const welcome = strings(
         "英雄（全部技能组和皮肤）、商店、团本、每日任务、段位和好友。锁会随等级提升解开。",
       "welcome.tour.cards.title": "今日目标",
       "welcome.tour.cards.text":
-        "你的下一步（新手指引，之后是赛季征程）和今日任务。点卡片就能打开。",
+        "你的下一步（新手指引，之后是赛季旅程）和今日任务。点卡片就能打开。",
       "welcome.tour.fighter.title": "你的英雄",
       "welcome.tour.fighter.text":
         "用箭头切换英雄。每位英雄都有自己的普通攻击、三个技能和一个大招。",
@@ -1556,7 +1556,7 @@ export const welcome = strings(
       "welcome.help.missions.title": "每日任务",
       "welcome.help.missions.text":
         "每天都有新任务，奖励金币和经验。点任务就能看到具体怎么算。",
-      "welcome.help.journey.title": "征程",
+      "welcome.help.journey.title": "旅程",
       "welcome.help.journey.text":
         "赛季的成长路线：玩游戏往上爬，解锁头像框和奖励。",
       "welcome.help.ranks.title": "段位",
@@ -1588,7 +1588,7 @@ export const welcome = strings(
       "welcome.help.go.raids": "打开团本",
       "welcome.help.go.spire": "打开 Spire",
       "welcome.help.go.missions": "打开任务",
-      "welcome.help.go.journey": "打开征程",
+      "welcome.help.go.journey": "打开旅程",
       "welcome.help.go.ranks": "打开段位",
       "welcome.help.go.shop": "打开商店",
       "welcome.help.go.plaza": "去广场",
@@ -1966,7 +1966,7 @@ export const welcome = strings(
         "毎日新しいミッション、報酬はコインとXP。タップで何がカウントされるか見られるよ。",
       "welcome.help.journey.title": "旅路",
       "welcome.help.journey.text":
-        "シーズンのトラック：遊んで段階を上がり、フレームや報酬を解放しよう。",
+        "シーズンのトラック：遊んでティアを上がり、フレームや報酬を解放しよう。",
       "welcome.help.ranks.title": "ランク",
       "welcome.help.ranks.text":
         "対人戦でレートが変わるよ。SproutからLegendまで登ろう：各段階の称号はずっとあなたのもの。",
@@ -2375,7 +2375,7 @@ export const welcome = strings(
         "매일 새 미션, 보상은 코인과 XP. 미션을 탭하면 정확히 뭐가 인정되는지 볼 수 있어요.",
       "welcome.help.journey.title": "여정",
       "welcome.help.journey.text":
-        "시즌 트랙이에요: 플레이해서 단계를 오르고 프레임과 보상을 열어요.",
+        "시즌 트랙이에요: 플레이해서 티어를 오르고 프레임과 보상을 열어요.",
       "welcome.help.ranks.title": "랭크",
       "welcome.help.ranks.text":
         "다른 플레이어와의 매치로 점수가 바뀌어요. Sprout부터 Legend까지 올라가요: 단계마다 칭호는 영원히 내 거예요.",
