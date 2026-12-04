@@ -11,6 +11,7 @@
  */
 import { menuIcon } from "../menu-icons";
 import { elementIcon } from "../element-icons";
+import { translated } from "../i18n";
 
 type IconName = Parameters<typeof menuIcon>[0];
 export type Attrs = Record<string, string | number | boolean | undefined>;
@@ -161,10 +162,19 @@ const RARITY_LABEL: Record<RarityName, string> = {
   mythical: "Mythical",
   mythic: "Mythical",
 };
+/** A rarity's word in the player's language (i18n/areas/fighters.ts). */
+export const rarityName = (r: RarityName) =>
+  translated(
+    `fighters.rarity.${r === "mythic" ? "mythical" : r}`,
+    RARITY_LABEL[r],
+  );
 export const rarityTag = (r: RarityName) =>
-  `<span class="ui-rarity${r === "mythical" || r === "mythic" ? " is-mythic" : ""}" data-rarity="${r}">${RARITY_LABEL[r]}</span>`;
+  `<span class="ui-rarity${r === "mythical" || r === "mythic" ? " is-mythic" : ""}" data-rarity="${r}">${rarityName(r)}</span>`;
+/** An element's word ("Fire", "Electric"…) in the player's language. */
+export const elementName = (element: string) =>
+  translated(`fighters.element.${element.toLowerCase()}`, element);
 export const elementTag = (element: string) =>
-  `<span class="ui-element" style="--el:var(--el-${esc(element.toLowerCase())})">${elementIcon(element)}${esc(element)}</span>`;
+  `<span class="ui-element" style="--el:var(--el-${esc(element.toLowerCase())})">${elementIcon(element)}${esc(elementName(element))}</span>`;
 /** A countdown label; the text comes from serverCountdown() (server time). */
 export const timer = (text: string) =>
   `<span class="ui-timer">${esc(text)}</span>`;

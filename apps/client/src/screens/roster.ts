@@ -18,6 +18,7 @@ import {
 } from "./roster-view";
 import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
 import { skillPreview, type SkillSlot } from "../skills-window";
+import { t as tr } from "../i18n";
 import "./roster.css";
 
 /**
@@ -312,7 +313,7 @@ export function openRoster(
       const have =
         d.rosterLook === "original" || data.owned.includes(d.rosterLook);
       p.action = {
-        label: have ? "Wardrobe" : "Shop",
+        label: have ? tr("fighters.wardrobe") : tr("fighters.shop"),
         icon: have ? "wardrobe" : "shop",
         run: () => {
           lookPreview?.close();

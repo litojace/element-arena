@@ -52,6 +52,7 @@ import {
   avatar,
   bar,
   button,
+  elementName,
   elementTag,
   esc,
   iconButton,
@@ -59,6 +60,7 @@ import {
   tabs,
   tag,
 } from "../ui/components";
+import { t, translated } from "../i18n";
 
 export const FIGHTERS = Object.keys(CHARACTERS) as CharacterId[];
 export type RosterSort = "mastery" | "name" | "element";
@@ -131,7 +133,14 @@ export const ELEMENTS = [
   ...new Set(FIGHTERS.map((c) => CHARACTERS[c].element)),
 ];
 const rangeName = (c: CharacterId) =>
-  attackRange(c) === "long" ? "Ranged" : "Close";
+  attackRange(c) === "long"
+    ? t("fighters.range.long")
+    : t("fighters.range.close");
+/** A mastery tier's name (Bronze…), and its one letter for the ring. */
+export const tierName = (name: string) =>
+  translated(`fighters.mastery.tier.${name.toLowerCase()}`, name);
+const tierLetter = (name: string) =>
+  translated(`fighters.mastery.short.${name.toLowerCase()}`, name[0]);
 
 /* ------------------------------------------------------------ rules */
 
@@ -175,8 +184,17 @@ export function mastery(matches: number) {
     next,
     progress,
     label: next
-      ? `${tier?.name ?? "New"} · ${next.name} in ${next.left} match${next.left === 1 ? "" : "es"}`
-      : `${tier!.name} · maximum mastery`,
+      ? t(
+          next.left === 1
+            ? "fighters.mastery.next.one"
+            : "fighters.mastery.next.other",
+          {
+            tier: tier ? tierName(tier.name) : t("fighters.mastery.new"),
+            next: tierName(next.name),
+            n: next.left,
+          },
+        )
+      : t("fighters.mastery.max", { tier: tierName(tier!.name) }),
   };
 }
 /** Health, speed and basic damage per second, with the roster's maxima. */
@@ -187,9 +205,17 @@ export function fighterStats(c: CharacterId) {
     );
   const max = (f: (id: CharacterId) => number) => Math.max(...FIGHTERS.map(f));
   return [
-    ["Health", CHARACTERS[c].health, max((id) => CHARACTERS[id].health)],
-    ["Speed", CHARACTERS[c].speed, max((id) => CHARACTERS[id].speed)],
-    ["Basic DPS", dps(c), max(dps)],
+    [
+      t("fighters.stat.health"),
+      CHARACTERS[c].health,
+      max((id) => CHARACTERS[id].health),
+    ],
+    [
+      t("fighters.stat.speed"),
+      CHARACTERS[c].speed,
+      max((id) => CHARACTERS[id].speed),
+    ],
+    [t("fighters.stat.dps"), dps(c), max(dps)],
   ] as const;
 }
 /** The fighter's tricks against raid bosses (RAID_BOSS_PERKS). */
@@ -214,9 +240,25 @@ function masteryRing(c: CharacterId, d: RosterData, size?: number) {
   return ring(
     m.progress,
     100,
-    `<b class="ui-num">${m.tier ? m.tier.name[0] : "–"}</b>`,
+    `<b class="ui-num">${m.tier ? esc(tierLetter(m.tier.name)) : "–"}</b>`,
     {
-      label: `${m.tier?.name ?? "No"} mastery · ${d.matches(c)} matches${m.next ? ` · ${m.next.left} to ${m.next.name}` : ""}`,
+      label: !m.tier
+        ? t("fighters.mastery.ring.none", {
+            matches: d.matches(c),
+            left: m.next!.left,
+            next: tierName(m.next!.name),
+          })
+        : m.next
+          ? t("fighters.mastery.ring.next", {
+              tier: tierName(m.tier.name),
+              matches: d.matches(c),
+              left: m.next.left,
+              next: tierName(m.next.name),
+            })
+          : t("fighters.mastery.ring.max", {
+              tier: tierName(m.tier.name),
+              matches: d.matches(c),
+            }),
       color: m.tier?.color ?? "var(--ui-faint)",
       size,
     },
@@ -276,26 +318,34 @@ function card(c: CharacterId, view: RosterView, d: RosterData) {
   const playing = c === d.playing && d.room?.locked !== false;
   const mate = d.room?.mates?.[c];
   const taken = takenBy(c, d);
-  const label = `${f.name}, ${f.element}, ${rangeName(c)}, ${f.role}${playing ? ", playing" : ""}${taken ? `, picked by ${taken}` : mate ? `, ${mate.name} is looking at it` : ""}`;
+  let label = t("fighters.card.label", {
+    name: f.name,
+    element: elementName(f.element),
+    range: rangeName(c),
+    role: f.role,
+  });
+  if (playing) label = t("fighters.card.playing", { label });
+  if (taken) label = t("fighters.card.takenBy", { label, mate: taken });
+  else if (mate) label = t("fighters.card.looking", { label, mate: mate.name });
   // Your teammate's name on the fighter they're looking at or locked in.
   const badge = mate
     ? `<span class="roster-mate${mate.locked ? " is-locked" : ""}">${esc(mate.name)}</span>`
     : "";
   const foot = taken
-    ? `${rangeTag(c)}${tag("Taken")}`
-    : `${rangeTag(c)}<span class="ui-note">${looks.have}/${looks.all} looks</span>${playing ? (d.room ? `<span class="ui-tag roster-locked">Locked</span>` : tag("Playing", "ok")) : ""}`;
+    ? `${rangeTag(c)}${tag(t("fighters.taken"))}`
+    : `${rangeTag(c)}<span class="ui-note">${t("fighters.card.looks", looks)}</span>${playing ? (d.room ? `<span class="ui-tag roster-locked">${t("fighters.card.locked")}</span>` : tag(t("fighters.playing"), "ok")) : ""}`;
   return `<button type="button" class="roster-card${taken ? " is-taken" : ""}" data-roster-card="${c}" aria-pressed="${c === view.focus}" aria-label="${esc(label)}" style="--el:${elVar(c)}"><span class="roster-card-top">${elementTag(f.element)}${badge}${rangeBadge(c)}</span><span class="roster-card-art">${cardArt(c, d)}</span><span class="roster-card-text"><b class="roster-card-name">${esc(f.name)}</b><small>${esc(f.role)}</small></span><span class="roster-card-foot">${foot}</span></button>`;
 }
 
 function filters(view: RosterView) {
   const chip = (id: string, label: string, inner: string, color = "") =>
     `<button type="button" class="ui-chip roster-el" data-roster-element="${esc(id)}" aria-pressed="${view.element === id}" aria-label="${esc(label)}" title="${esc(label)}"${color ? ` style="--el:${color}"` : ""}>${inner}</button>`;
-  const elements = `<div class="ui-chips roster-elements" role="group" aria-label="Element">${chip("All", "All elements", "All")}${ELEMENTS.map((e) => chip(e, `${e} fighters`, elementIcon(e), `var(--el-${e.toLowerCase()})`)).join("")}</div>`;
-  const range = `<div class="ui-seg roster-ranges" role="group" aria-label="Range">${(
+  const elements = `<div class="ui-chips roster-elements" role="group" aria-label="${t("fighters.filter.element")}">${chip("All", t("fighters.filter.allElements"), esc(t("fighters.filter.all")))}${ELEMENTS.map((e) => chip(e, t("fighters.filter.elementFighters", { element: elementName(e) }), elementIcon(e), `var(--el-${e.toLowerCase()})`)).join("")}</div>`;
+  const range = `<div class="ui-seg roster-ranges" role="group" aria-label="${t("fighters.filter.range")}">${(
     [
-      ["any", "Any range"],
-      ["long", "Ranged"],
-      ["close", "Close"],
+      ["any", t("fighters.range.any")],
+      ["long", t("fighters.range.long")],
+      ["close", t("fighters.range.close")],
     ] as const
   )
     .map(
@@ -303,11 +353,11 @@ function filters(view: RosterView) {
         `<button type="button" aria-pressed="${view.range === id}" data-roster-range="${id}">${label}</button>`,
     )
     .join("")}</div>`;
-  const sort = `<label class="roster-sort"><span>Sort</span><select data-roster-sort aria-label="Sort fighters">${(
+  const sort = `<label class="roster-sort"><span>${t("fighters.sort")}</span><select data-roster-sort aria-label="${t("fighters.sort.label")}">${(
     [
-      ["mastery", "Mastery"],
-      ["name", "Name"],
-      ["element", "Element"],
+      ["mastery", t("fighters.mastery")],
+      ["name", t("fighters.sort.name")],
+      ["element", t("fighters.filter.element")],
     ] as const
   )
     .map(
@@ -326,13 +376,13 @@ function roomButtons(c: CharacterId, d: RosterData) {
   const locked = c === d.playing && !r.saving && r.locked !== false;
   // Your teammate locked this one in: it's theirs (2v2).
   const taken = !locked && !!takenBy(c, d);
-  const word = r.saving
-    ? "Confirming…"
+  const [word, say] = r.saving
+    ? [t("fighters.room.confirming"), "fighters.room.confirmingName" as const]
     : locked
-      ? "Locked in"
+      ? [t("fighters.room.lockedIn"), "fighters.room.lockedInName" as const]
       : taken
-        ? "Taken"
-        : "Lock in";
+        ? [t("fighters.taken"), "fighters.room.takenName" as const]
+        : [t("fighters.room.lockIn"), "fighters.room.lockInName" as const];
   return [
     button(word, {
       // A padlock to lock in (the seat's Locked tag shows the same one),
@@ -341,26 +391,29 @@ function roomButtons(c: CharacterId, d: RosterData) {
       disabled: locked || taken || r.saving || r.ready,
       attrs: {
         "data-roster-select": c,
-        "aria-label": `${word.replace("…", "")} ${CHARACTERS[c].name}`,
+        "aria-label": t(say, { name: CHARACTERS[c].name }),
       },
     }),
-    button(r.ready ? "Cancel ready" : "Ready", {
-      kind: "primary",
-      icon: r.ready ? undefined : "battle",
-      disabled: !r.canReady || (taken && !r.ready),
-      attrs: { id: "ready", "data-roster-ready": c },
-    }),
+    button(
+      r.ready ? t("fighters.room.cancelReady") : t("fighters.room.ready"),
+      {
+        kind: "primary",
+        icon: r.ready ? undefined : "battle",
+        disabled: !r.canReady || (taken && !r.ready),
+        attrs: { id: "ready", "data-roster-ready": c },
+      },
+    ),
   ];
 }
 /** The corner button: back to the Lobby, or (in a room) leave the room. */
 const cornerButton = (d: RosterData) =>
   d.room
-    ? iconButton("leave", "Leave the room", {
+    ? iconButton("leave", t("fighters.room.leave"), {
         class: "ui-close is-danger",
         id: "leave",
         "data-roster-leave": true,
       })
-    : iconButton("cancel", "Back to the Lobby", {
+    : iconButton("cancel", t("fighters.back"), {
         class: "ui-close",
         "data-ui-close": true,
       });
@@ -369,8 +422,8 @@ function gridMarkup(view: RosterView, d: RosterData) {
   const cards = rosterOrder(view, d);
   const focus = CHARACTERS[view.focus];
   const body = cards.length
-    ? `<div class="ui-grid roster-grid" role="group" aria-label="Fighters">${cards.map((c) => card(c, view, d)).join("")}</div>`
-    : `<div class="ui-empty" role="status"><b>No fighters match</b><span>Try another element or range.</span>${button("Show all", { size: "s", attrs: { "data-roster-reset": true } })}</div>`;
+    ? `<div class="ui-grid roster-grid" role="group" aria-label="${t("fighters.title")}">${cards.map((c) => card(c, view, d)).join("")}</div>`
+    : `<div class="ui-empty" role="status"><b>${t("fighters.empty.title")}</b><span>${t("fighters.empty.text")}</span>${button(t("fighters.empty.showAll"), { size: "s", attrs: { "data-roster-reset": true } })}</div>`;
   const lock = d.action === "lock";
   const chosen = view.focus === d.playing && d.room?.locked !== false;
   const taken = d.room && !chosen ? takenBy(view.focus, d) : undefined;
@@ -378,21 +431,21 @@ function gridMarkup(view: RosterView, d: RosterData) {
   const none = !cards.length;
   const status = d.room
     ? d.room.ready
-      ? "Ready · waiting…"
+      ? t("fighters.status.waiting")
       : d.room.saving && view.focus === d.playing
-        ? "Locking in…"
+        ? t("fighters.status.locking")
         : chosen
-          ? "Locked in"
+          ? t("fighters.room.lockedIn")
           : taken
-            ? `Taken by ${taken}`
-            : "Lock in to play"
+            ? t("fighters.status.takenBy", { name: taken })
+            : t("fighters.status.lockToPlay")
     : chosen
-      ? "You play as"
-      : "Picked";
+      ? t("fighters.status.youPlay")
+      : t("fighters.status.picked");
   const foot = actionBar(
     `${avatar(fighterAvatar(view.focus, "roster-foot", d.looks[view.focus]), { element: focus.element })}<span class="roster-foot-text"><small class="ui-note">${esc(status)}</small><span class="roster-foot-name"><b class="ui-h">${esc(focus.name)}</b>${rangeBadge(view.focus)}<small class="roster-foot-range">${rangeName(view.focus)}</small></span></span>`,
     actions(
-      button("Details", {
+      button(t("fighters.details"), {
         icon: "info",
         disabled: none,
         attrs: { "data-roster-details": view.focus },
@@ -400,19 +453,26 @@ function gridMarkup(view: RosterView, d: RosterData) {
       ...(d.room
         ? roomButtons(view.focus, d)
         : [
-            button(lock ? "Lock in" : chosen ? "Playing" : "Select", {
-              kind: "primary",
-              icon: lock ? "lock" : "check",
-              disabled: none || (!lock && chosen),
-              attrs: { "data-roster-select": view.focus },
-            }),
+            button(
+              lock
+                ? t("fighters.room.lockIn")
+                : chosen
+                  ? t("fighters.playing")
+                  : t("fighters.select"),
+              {
+                kind: "primary",
+                icon: lock ? "lock" : "check",
+                disabled: none || (!lock && chosen),
+                attrs: { "data-roster-select": view.focus },
+              },
+            ),
           ]),
     ),
   );
   const heading = d.room
-    ? `<span class="ui-kicker">${esc(d.room.kicker)}</span><h2 class="ui-title">Fighters</h2>`
-    : `<span class="ui-kicker">Your roster · ${FIGHTERS.length} fighters</span><h2 class="ui-title">Fighters</h2>`;
-  return `<section class="ui-panel roster-room${d.room ? " is-room" : ""}" role="dialog" aria-label="${d.room ? "Choose your fighter" : "Fighters"}" data-roster-mode="grid"><header class="ui-panel-head roster-head"><div class="ui-heading">${heading}</div>${filters(view)}${cornerButton(d)}</header><div class="ui-panel-body roster-body" data-roster-region="body">${body}</div>${foot}</section>`;
+    ? `<span class="ui-kicker">${esc(d.room.kicker)}</span><h2 class="ui-title">${t("fighters.title")}</h2>`
+    : `<span class="ui-kicker">${t("fighters.kicker", { n: FIGHTERS.length })}</span><h2 class="ui-title">${t("fighters.title")}</h2>`;
+  return `<section class="ui-panel roster-room${d.room ? " is-room" : ""}" role="dialog" aria-label="${d.room ? t("fighters.choose") : t("fighters.title")}" data-roster-mode="grid"><header class="ui-panel-head roster-head"><div class="ui-heading">${heading}</div>${filters(view)}${cornerButton(d)}</header><div class="ui-panel-body roster-body" data-roster-region="body">${body}</div>${foot}</section>`;
 }
 
 /* ---------------------------------------------------------- detail */
@@ -428,7 +488,7 @@ function stage(view: RosterView, d: RosterData) {
         `<div class="roster-stat"><span>${label}</span>${bar(value, max, { label, color: elVar(c), thick: true })}<b class="ui-num">${value}</b></div>`,
     )
     .join("");
-  return `<section class="ui-split-stage roster-stage" style="--el:${elVar(c)}" aria-label="${esc(f.name)}" data-roster-region="stage"><div class="fighter-rig-stage roster-rig${d.low ? " is-still" : ""}" data-preview-champion="${c}" data-preview-item="${esc(worn?.skin ?? "")}" data-preview-stage="${worn?.stage ?? 1}" data-preview-look="${previewLook(d.look ?? {})}" data-preview-action="idle" role="img" aria-label="${esc(f.name)}">${stageLight(RIG_FRAME, "roster")}${fighterStageArt(c, "roster", worn, d.look ?? {})}</div><div class="roster-stage-top"><span class="roster-counter ui-num">${String(index).padStart(2, "0")}<small>/${String(FIGHTERS.length).padStart(2, "0")}</small></span>${masteryRing(c, d, 40)}</div><button type="button" class="ui-icon-btn roster-step roster-prev" data-roster-step="-1" aria-label="Previous fighter">‹</button><button type="button" class="ui-icon-btn roster-step roster-next" data-roster-step="1" aria-label="Next fighter">›</button><div class="roster-stage-info"><div class="roster-plate"><span class="roster-row">${elementTag(f.element)}${rangeTag(c)}</span><b class="roster-stage-name">${esc(f.name)}</b><small class="ui-note roster-stage-role">${esc(f.role)}</small></div><div class="roster-stats">${stats}</div></div></section>`;
+  return `<section class="ui-split-stage roster-stage" style="--el:${elVar(c)}" aria-label="${esc(f.name)}" data-roster-region="stage"><div class="fighter-rig-stage roster-rig${d.low ? " is-still" : ""}" data-preview-champion="${c}" data-preview-item="${esc(worn?.skin ?? "")}" data-preview-stage="${worn?.stage ?? 1}" data-preview-look="${previewLook(d.look ?? {})}" data-preview-action="idle" role="img" aria-label="${esc(f.name)}">${stageLight(RIG_FRAME, "roster")}${fighterStageArt(c, "roster", worn, d.look ?? {})}</div><div class="roster-stage-top"><span class="roster-counter ui-num">${String(index).padStart(2, "0")}<small>/${String(FIGHTERS.length).padStart(2, "0")}</small></span>${masteryRing(c, d, 40)}</div><button type="button" class="ui-icon-btn roster-step roster-prev" data-roster-step="-1" aria-label="${t("fighters.prev")}">‹</button><button type="button" class="ui-icon-btn roster-step roster-next" data-roster-step="1" aria-label="${t("fighters.next")}">›</button><div class="roster-stage-info"><div class="roster-plate"><span class="roster-row">${elementTag(f.element)}${rangeTag(c)}</span><b class="roster-stage-name">${esc(f.name)}</b><small class="ui-note roster-stage-role">${esc(f.role)}</small></div><div class="roster-stats">${stats}</div></div></section>`;
 }
 
 /**
@@ -441,7 +501,7 @@ function skillRow(view: RosterView, d: RosterData, i: SkillSlot) {
   const f = CHARACTERS[view.focus];
   const s = i === "basic" ? f.basic : f.skills[i];
   const key = i === "basic" ? d.keys.basic : d.keys.skills[i];
-  return `<button type="button" class="roster-skill" data-roster-skill="${i}" aria-haspopup="dialog" aria-label="${esc(`${s.name}, ${key}, ${skillWhen(view.focus, i)}. Show the skill`)}"><span class="roster-key">${esc(key)}</span><span class="roster-skill-icon">${abilityIcon(s.name)}</span><span class="roster-skill-text"><b>${esc(s.name)}</b><small>${esc(s.description)}</small></span><span class="roster-cd ui-num">${skillWhen(view.focus, i)}</span><span class="roster-skill-more" aria-hidden="true">›</span></button>`;
+  return `<button type="button" class="roster-skill" data-roster-skill="${i}" aria-haspopup="dialog" aria-label="${esc(t("fighters.skill.aria", { name: s.name, key, when: skillWhen(view.focus, i) }))}"><span class="roster-key">${esc(key)}</span><span class="roster-skill-icon">${abilityIcon(s.name)}</span><span class="roster-skill-text"><b>${esc(s.name)}</b><small>${esc(s.description)}</small></span><span class="roster-cd ui-num">${skillWhen(view.focus, i)}</span><span class="roster-skill-more" aria-hidden="true">›</span></button>`;
 }
 function skillsTab(view: RosterView, d: RosterData) {
   // A skill's raid tricks are in its window (skills-window.ts); the list
@@ -459,9 +519,9 @@ function skillsTab(view: RosterView, d: RosterData) {
   );
   const combo = COMBOS[view.focus];
   // The combo sits under the basic attack: it is how the skills above chain.
-  return `<div class="roster-skills" role="group" aria-label="Skills">${SKILL_ORDER.map((n) => skillRow(view, d, n)).join("")}</div><div class="roster-combo" role="note" aria-label="Combo: ${esc(combo.name)}"><span class="roster-combo-tag">Combo</span><span class="roster-combo-text"><b>${esc(combo.name)}</b><small>${esc(combo.text)}</small></span></div>${
+  return `<div class="roster-skills" role="group" aria-label="${t("fighters.tab.skills")}">${SKILL_ORDER.map((n) => skillRow(view, d, n)).join("")}</div><div class="roster-combo" role="note" aria-label="${esc(t("fighters.combo.aria", { name: combo.name }))}"><span class="roster-combo-tag">${t("fighters.combo")}</span><span class="roster-combo-text"><b>${esc(combo.name)}</b><small>${esc(combo.text)}</small></span></div>${
     tricks.length
-      ? `<div class="roster-tricks"><span class="ui-kicker">Raid tricks</span>${tricks.map((t) => `<span class="roster-trick"><b>${esc(t.boss)}</b> · ${esc(t.skill)}: ${esc(t.text)}</span>`).join("")}</div>`
+      ? `<div class="roster-tricks"><span class="ui-kicker">${t("fighters.raidTricks")}</span>${tricks.map((t) => `<span class="roster-trick"><b>${esc(t.boss)}</b> · ${esc(t.skill)}: ${esc(t.text)}</span>`).join("")}</div>`
       : ""
   }`;
 }
@@ -470,7 +530,20 @@ function overviewTab(view: RosterView, d: RosterData) {
   const f = CHARACTERS[c];
   const m = mastery(d.matches(c));
   // The combo is on the Skills tab, under the basic attack.
-  return `<p class="roster-bio">${esc(f.description)}</p><div class="roster-facts"><div class="roster-fact"><span class="ui-kicker">Mastery</span><b class="ui-h" style="color:${m.tier?.color ?? "var(--ui-text)"}">${esc(m.tier?.name ?? "New challenger")}</b><p class="ui-note">${d.matches(c)} matches · ${esc(m.next ? `${m.next.left} more to ${m.next.name}` : "maximum mastery")}</p>${bar(m.progress, 100, { label: "Mastery progress", color: m.next?.color ?? m.tier?.color })}</div><div class="roster-fact"><span class="ui-kicker">Basic attack</span><b class="ui-h">${esc(f.basic.name)}</b><p class="ui-note">${esc(f.basic.description)} ${rangeName(c)} · ${f.basic.damage} damage.</p></div>${f.passive ? `<div class="roster-fact roster-passive"><span class="ui-kicker">Passive</span><b class="ui-h">${esc(PASSIVES[f.passive].name)}</b><p class="ui-note">${esc(PASSIVES[f.passive].text)}</p></div>` : ""}</div><p class="ui-note roster-universal">Every fighter shares one <b>dash</b> (${esc(d.keys.dash)}) and one <b>jump</b> (${esc(d.keys.jump)}). Jump clears ground attacks.</p>`;
+  const progress = m.next
+    ? t("fighters.mastery.progressNote", {
+        matches: d.matches(c),
+        left: m.next.left,
+        next: tierName(m.next.name),
+      })
+    : t("fighters.mastery.maxNote", { matches: d.matches(c) });
+  const universal = t("fighters.universal", {
+    dash: `<b>${t("fighters.universal.dash")}</b>`,
+    dashKey: esc(d.keys.dash),
+    jump: `<b>${t("fighters.universal.jump")}</b>`,
+    jumpKey: esc(d.keys.jump),
+  });
+  return `<p class="roster-bio">${esc(f.description)}</p><div class="roster-facts"><div class="roster-fact"><span class="ui-kicker">${t("fighters.mastery")}</span><b class="ui-h" style="color:${m.tier?.color ?? "var(--ui-text)"}">${esc(m.tier ? tierName(m.tier.name) : t("fighters.mastery.newChallenger"))}</b><p class="ui-note">${esc(progress)}</p>${bar(m.progress, 100, { label: t("fighters.mastery.progress"), color: m.next?.color ?? m.tier?.color })}</div><div class="roster-fact"><span class="ui-kicker">${t("fighters.basic")}</span><b class="ui-h">${esc(f.basic.name)}</b><p class="ui-note">${esc(f.basic.description)} ${esc(t("fighters.basic.note", { range: rangeName(c), damage: f.basic.damage }))}</p></div>${f.passive ? `<div class="roster-fact roster-passive"><span class="ui-kicker">${t("fighters.passive")}</span><b class="ui-h">${esc(PASSIVES[f.passive].name)}</b><p class="ui-note">${esc(PASSIVES[f.passive].text)}</p></div>` : ""}</div><p class="ui-note roster-universal">${universal}</p>`;
 }
 function skinsTab(view: RosterView, d: RosterData) {
   const c = view.focus;
@@ -486,8 +559,8 @@ function skinsTab(view: RosterView, d: RosterData) {
     // A word of 13 letters or more ("Chrysanthemum") is a size smaller on
     // a phone (roster.css): no line break makes it fit there.
     // A tap opens the look's large preview (item-preview.ts).
-    `<button type="button" class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}" data-roster-look="${esc(id)}" aria-haspopup="dialog"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? "Wearing" : have ? "Owned" : "In the Shop"}</small></button>`;
-  return `<p class="ui-note">${looksOwned(c, d.owned).have} of ${skins.length + 1} looks owned. Try them all on in the Shop and Wardrobe.</p><div class="roster-looks">${tile("original", "Original look", originalThumbnail(c), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
+    `<button type="button" class="roster-look${have ? "" : " is-unowned"}${/\S{13,}/.test(name) ? " has-long-word" : ""}" data-roster-look="${esc(id)}" aria-haspopup="dialog"><span class="roster-look-art">${art}</span><b>${esc(name)}</b><small class="${on ? "is-on" : ""}">${on ? t("fighters.look.wearing") : have ? t("fighters.look.owned") : t("fighters.look.inShop")}</small></button>`;
+  return `<p class="ui-note">${t("fighters.look.note", { have: looksOwned(c, d.owned).have, all: skins.length + 1 })}</p><div class="roster-looks">${tile("original", t("fighters.look.original"), originalThumbnail(c), true, !worn)}${skins.map((s) => tile(s.id, s.name, itemPicture(s.id, c, `roster-look-${s.id}`), d.owned.includes(s.id), worn === s.id)).join("")}</div>`;
 }
 /**
  * One of a fighter's looks in the large preview (item-preview.ts): the
@@ -504,19 +577,22 @@ export function rosterLookPreview(
   if (id === "original")
     return {
       art: { html: originalThumbnail(c) },
-      kicker: `${f.name} · Look`,
-      name: "Original look",
-      kind: "Look",
+      kicker: t("fighters.look.kicker", { name: f.name }),
+      name: t("fighters.look.original"),
+      kind: t("fighters.look.kind"),
       facts: [
         {
-          label: "What it is",
-          text: `${f.name} as they first came to the arena`,
+          label: t("fighters.look.what"),
+          text: t("fighters.look.originalWhat", { name: f.name }),
         },
-        { label: "How to get it", text: "Every fighter has it from the start" },
+        {
+          label: t("fighters.look.how"),
+          text: t("fighters.look.originalHow"),
+        },
       ],
       state: worn
-        ? { key: "owned", text: "Owned" }
-        : { key: "worn", text: "Wearing it" },
+        ? { key: "owned", text: t("fighters.look.owned") }
+        : { key: "worn", text: t("fighters.look.wearingIt") },
     };
   const skin = CHAMPION_SKIN_BY_ID[id];
   if (!skin || skin.champion !== c) return null;
@@ -524,27 +600,32 @@ export function rosterLookPreview(
   const have = d.owned.includes(id);
   return {
     art: { cosmetic: id, champion: c },
-    kicker: `${f.name} · Skin`,
+    kicker: t("fighters.skin.kicker", { name: f.name }),
     name: skin.name,
-    kind: "Skin",
+    kind: t("fighters.skin.kind"),
     rarity: facts.rarity,
     facts: [
-      { label: "What it is", text: skin.description },
+      { label: t("fighters.look.what"), text: skin.description },
       {
-        label: "How to get it",
+        label: t("fighters.look.how"),
         // A Mythical unlocks with Void Shards, never coins (shop.ts).
         text:
           skin.rarity === "mythical"
-            ? `Collect ${MYTHIC_SHARDS.need} Void Shards with ${f.name}: raids, the Spire and matches against players`
-            : `In the Shop, for ${skinPrice(skin).toLocaleString("en-US")} coins`,
+            ? t("fighters.skin.howShards", {
+                n: MYTHIC_SHARDS.need,
+                name: f.name,
+              })
+            : t("fighters.skin.howShop", {
+                coins: skinPrice(skin).toLocaleString("en-US"),
+              }),
       },
     ],
     state:
       worn === id
-        ? { key: "worn", text: "Wearing it" }
+        ? { key: "worn", text: t("fighters.look.wearingIt") }
         : have
-          ? { key: "owned", text: "Owned" }
-          : { key: "locked", text: "Not owned yet" },
+          ? { key: "owned", text: t("fighters.look.owned") }
+          : { key: "locked", text: t("fighters.look.notOwned") },
   };
 }
 function detailMarkup(view: RosterView, d: RosterData) {
@@ -556,11 +637,19 @@ function detailMarkup(view: RosterView, d: RosterData) {
   const m = mastery(d.matches(c));
   const tabRow = tabs(
     [
-      { id: "overview", label: "Overview", selected: view.tab === "overview" },
-      { id: "skills", label: "Skills", selected: view.tab === "skills" },
+      {
+        id: "overview",
+        label: t("fighters.tab.overview"),
+        selected: view.tab === "overview",
+      },
+      {
+        id: "skills",
+        label: t("fighters.tab.skills"),
+        selected: view.tab === "skills",
+      },
       {
         id: "skins",
-        label: "Skins",
+        label: t("fighters.tab.skins"),
         selected: view.tab === "skins",
         count: `${looks.have}/${looks.all}`,
       },
@@ -572,27 +661,34 @@ function detailMarkup(view: RosterView, d: RosterData) {
     view.tab
   ](view, d);
   const foot = actionBar(
-    `<span class="roster-foot-text"><small class="ui-note">Mastery · ${esc(m.label)}</small>${bar(m.progress, 100, { label: "Mastery progress", color: m.tier?.color })}</span>`,
+    `<span class="roster-foot-text"><small class="ui-note">${esc(t("fighters.mastery.foot", { label: m.label }))}</small>${bar(m.progress, 100, { label: t("fighters.mastery.progress"), color: m.tier?.color })}</span>`,
     d.room
       ? actions(...roomButtons(c, d))
       : actions(
-          button("Try skins", {
+          button(t("fighters.trySkins"), {
             icon: "wardrobe",
             attrs: { "data-roster-skins": c },
           }),
-          button("Test skills", {
+          button(t("fighters.testSkills"), {
             icon: "target",
             attrs: { "data-roster-try": c },
           }),
-          button(lock ? "Lock in" : chosen ? "Playing" : "Select", {
-            kind: "primary",
-            icon: lock ? "lock" : "check",
-            disabled: !lock && chosen,
-            attrs: { "data-roster-select": c },
-          }),
+          button(
+            lock
+              ? t("fighters.room.lockIn")
+              : chosen
+                ? t("fighters.playing")
+                : t("fighters.select"),
+            {
+              kind: "primary",
+              icon: lock ? "lock" : "check",
+              disabled: !lock && chosen,
+              attrs: { "data-roster-select": c },
+            },
+          ),
         ),
   );
-  return `<section class="ui-panel is-split roster-room${d.room ? " is-room" : ""}" role="dialog" aria-label="${esc(f.name)}" data-roster-mode="detail">${stage(view, d)}<div class="ui-split-main"><header class="ui-panel-head roster-head">${button("Roster", { size: "s", icon: "back", attrs: { "data-roster-back": true } })}${view.tab === "overview" ? "" : `<span class="ui-note roster-hint">${esc(f.description)}</span>`}${cornerButton(d)}</header>${tabRow}<div class="ui-panel-body roster-body" data-roster-region="body"${attrs({ "data-tab": view.tab })}>${body}</div>${foot}</div></section>`;
+  return `<section class="ui-panel is-split roster-room${d.room ? " is-room" : ""}" role="dialog" aria-label="${esc(f.name)}" data-roster-mode="detail">${stage(view, d)}<div class="ui-split-main"><header class="ui-panel-head roster-head">${button(t("fighters.roster"), { size: "s", icon: "back", attrs: { "data-roster-back": true } })}${view.tab === "overview" ? "" : `<span class="ui-note roster-hint">${esc(f.description)}</span>`}${cornerButton(d)}</header>${tabRow}<div class="ui-panel-body roster-body" data-roster-region="body"${attrs({ "data-tab": view.tab })}>${body}</div>${foot}</div></section>`;
 }
 
 /** The whole screen: the grid, or one fighter on the stage. */
