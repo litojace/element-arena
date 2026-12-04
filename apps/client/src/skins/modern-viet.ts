@@ -1,5 +1,6 @@
 import type { CharacterId } from "@arena/shared";
 import { DESIGNS, aoDaiBack, backUnder, onPole, torso, type Design, type Kit } from "./modern-designs";
+import { onWrapBand, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
  * Hồn Việt for the rest of the roster: each champion is a figure of
@@ -20,11 +21,12 @@ const panel = (k: Kit, c: number, silk: string, extra = "") =>
 const closure = (k: Kit, c: number) =>
   k.line(`M${c + 2} ${k.T + 2}Q${c + 8} ${k.T + 5} ${c + 12} ${k.T + 11}`, GOLD_DARK, 1) +
   [0, 1, 2].map((i) => k.circle(c + 4 + i * 3.6, k.T + 3.4 + i * 2.6, 0.9, GOLD, GOLD_DARK, 0.4)).join("");
-/** A head band across the brow (khăn, headband): front or profile. */
-const band = (k: Kit, y: number, w: number, fill: string, h = 7) => {
-  const x = k.hx + k.side * 2;
-  return k.path(`M${x - w} ${y + 2}Q${x} ${y - 8} ${x + w} ${y + 2}L${x + w - 1} ${y + 2 + h}Q${x} ${y - 8 + h} ${x - w + 1} ${y + 2 + h}Z`, fill);
-};
+/**
+ * A head band across the brow (khăn, headband), its top edge's middle at
+ * y - 3: it meets the head's own outline on both sides and curves round the
+ * skull (head-fit.ts), in every view. `_w` was its old width.
+ */
+const band = (k: Kit, y: number, _w: number, fill: string, h = 7) => wrapBand(k, y - 3, h, fill, k.ink, 1.1);
 const cx = (k: Kit) => k.C + k.side * 3;
 
 export const VIET: Partial<Record<CharacterId, Design>> = {
@@ -170,8 +172,11 @@ export const VIET: Partial<Record<CharacterId, Design>> = {
     // The headwrap: indigo with an embroidered band and pom-poms.
     const y = k.ht + 10;
     const w = k.side ? 40 : 46;
-    k.put("flame", band(k, y, w, indigo, 10) + k.line(`M${k.hx + k.side * 2 - w + 3} ${y + 7}Q${k.hx + k.side * 2} ${y - 3} ${k.hx + k.side * 2 + w - 3} ${y + 7}`, "#e8322a", 1.6) +
-      (k.side ? [k.hx + k.side * 30] : [k.hx - 40, k.hx + 40]).map((x, i) => k.circle(x, y + 12, 3, i ? "#ffd84a" : "#e8322a")).join(""));
+    k.put("flame", band(k, y, w, indigo, 10) + k.line(wrapBandLine(k, y - 3, 10, 0.5, 3), "#e8322a", 1.6) +
+      (k.side ? [k.side * 0.75] : [-0.92, 0.92]).map((u, i) => {
+        const [x, py] = onWrapBand(k, y - 3, 10, u);
+        return k.circle(x, py + 7, 3, i ? "#ffd84a" : "#e8322a");
+      }).join(""));
   },
   // Lạc warrior of the Đông Sơn drums: a crown of Lạc-bird feathers lit along
   // their tips and a bronze breastplate with the drum's sun.
