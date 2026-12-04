@@ -9,6 +9,7 @@ import {
   type SnapshotMeta,
 } from "./snapshot-meta.js";
 export * from "./snapshot-meta.js";
+export * from "./legacy-courts.js";
 export * from "./snapshot-delta.js";
 import { inMeters } from "./units.js";
 export * from "./units.js";
@@ -3316,6 +3317,10 @@ export interface Snapshot {
   banked?: number[];
   /** Which arena this match is played in, and when its hazards' clock started. */
   arena?: ArenaId;
+  /** The court's walls and hazards (PvP rooms whose every seat can read it). */
+  court?: CourtLayout;
+  /** Where each side banks Orb Rush gems, when not `rushGoals(mode)`. */
+  rushGoals?: Vec[];
   hazardClock?: number;
 }
 export type WireSnapshot = Omit<
@@ -4814,12 +4819,67 @@ export interface Hazard {
   status?: StatusKind;
   statusDuration?: number;
 }
+/** What a client needs of a court to draw and predict it: its walls, the
+ * wall that sinks and rises, and its hazards. The server sends it in the
+ * match state, so a client draws a court it was built before. */
+export interface CourtLayout {
+  obstacles: Rect[];
+  /** A wall that sinks and rises (Shifting Ruins). */
+  shifting?: { rect: Rect; up: number; down: number; warn: number };
+  hazards: Hazard[];
+}
+/** Four areas, one per corner of the court: top-left, top-right, bottom-right, bottom-left. */
+export type CornerZones = [tl: Rect, tr: Rect, br: Rect, bl: Rect];
+/** Where a PvP court's fighters start, by mode (apps/server/src/spawns.ts). */
+export interface SpawnZones {
+  /** Free-for-all: a corner each. */
+  corners: CornerZones;
+  /** Duel: the left side's area and the right side's. */
+  duel: [left: Rect, right: Rect];
+  /** 2v2: each side's top and bottom partner (in corner order). */
+  teams: CornerZones;
+}
+/**
+ * Today's courts' start areas, clear of the blocks, vents and the pool, a
+ * half-turn apart (each court plays the same from either side). Duels and
+ * 2v2 start about where they did before the courts, at a random spot near
+ * there: from the corners, a melee fighter could pin the other in one at once
+ * (Pangrove won 67% of duels against Hard bots) and 2v2 partners started
+ * twice as far apart (tests/unit/spawns.test.ts).
+ */
+export const PVP_SPAWNS: SpawnZones = {
+  corners: [
+    { x: 120, y: 110, w: 260, h: 200 },
+    { x: 1220, y: 110, w: 260, h: 200 },
+    { x: 1220, y: 590, w: 260, h: 200 },
+    { x: 120, y: 590, w: 260, h: 200 },
+  ],
+  duel: [
+    { x: 170, y: 370, w: 160, h: 160 },
+    { x: 1270, y: 370, w: 160, h: 160 },
+  ],
+  teams: [
+    { x: 120, y: 230, w: 260, h: 200 },
+    { x: 1220, y: 230, w: 260, h: 200 },
+    { x: 1220, y: 470, w: 260, h: 200 },
+    { x: 120, y: 470, w: 260, h: 200 },
+  ],
+};
+/** Orb Rush goals in free-for-all, one per corner (in CornerZones order). */
+export const CORNER_GOALS: [Vec, Vec, Vec, Vec] = [
+  { x: 130, y: 130 },
+  { x: 1470, y: 130 },
+  { x: 1470, y: 770 },
+  { x: 130, y: 770 },
+];
 export interface ArenaDef {
   id: ArenaId;
   name: string;
   /** One line for the briefing. */
   tip: string;
   obstacles: Rect[];
+  /** Where PvP fighters start (the rotation's courts). */
+  spawns?: SpawnZones;
   /** A wall that sinks and rises (Shifting Ruins). */
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
@@ -4846,6 +4906,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Coliseum Sands",
     tip: "The coliseum floor: four stone blocks and a centre block for cover.",
     obstacles: OBSTACLES,
+    spawns: PVP_SPAWNS,
     hazards: [],
   },
   "tide-pools": {
@@ -4853,6 +4914,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Tide Pools",
     tip: "The centre is a tide pool: it slows you, and every 7 seconds it surges and throws everyone out.",
     obstacles: PILLARS,
+    spawns: PVP_SPAWNS,
     hazards: [
       {
         kind: "pool",
@@ -4875,6 +4937,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Ember Forge",
     tip: "Four vents erupt in turn (they glow first). Jump or step out to avoid the burn.",
     obstacles: OBSTACLES,
+    spawns: PVP_SPAWNS,
     hazards: [
       vent(650, 160, 4),
       vent(950, 740, 4),
@@ -4887,6 +4950,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     name: "Shifting Ruins",
     tip: "The centre block sinks and rises again: cover comes and goes, and it shakes before it rises.",
     obstacles: PILLARS,
+    spawns: PVP_SPAWNS,
     shifting: { rect: CENTRE, up: 7, down: 5, warn: 1 },
     hazards: [],
   },
@@ -4940,9 +5004,18 @@ export const ARENA_ROTATION: ArenaId[] = [
   "ember-forge",
   "shifting-ruins",
 ];
-const withCentre = new Map<ArenaId, Rect[]>();
+/** A court for the next match: any in the pool but the room's last one. */
+export function drawCourt(
+  pool: readonly ArenaId[],
+  last: ArenaId | undefined,
+  random: () => number,
+): ArenaId {
+  const choices = pool.length > 1 ? pool.filter((id) => id !== last) : pool;
+  return choices[Math.floor(random() * choices.length)] ?? pool[0];
+}
+const withCentre = new WeakMap<CourtLayout, Rect[]>();
 /** Is the shifting wall up at `t` seconds into the round? */
-export function shiftingUp(arena: ArenaDef, t: number) {
+export function shiftingUp(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s) return false;
   return (
@@ -4950,7 +5023,7 @@ export function shiftingUp(arena: ArenaDef, t: number) {
   );
 }
 /** Seconds until the shifting wall rises (0 if it is up). */
-export function shiftingRisesIn(arena: ArenaDef, t: number) {
+export function shiftingRisesIn(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s || shiftingUp(arena, t)) return 0;
   const cycle = s.up + s.down;
@@ -4958,14 +5031,34 @@ export function shiftingRisesIn(arena: ArenaDef, t: number) {
 }
 /** The walls of `arena` at `t` seconds into the round. */
 export function obstaclesAt(id: ArenaId | undefined, t: number): Rect[] {
-  const arena = ARENAS[id ?? "classic"];
-  if (!arena.shifting || !shiftingUp(arena, t)) return arena.obstacles;
-  let list = withCentre.get(arena.id);
+  return wallsAt(ARENAS[id ?? "classic"] ?? ARENAS.classic, t);
+}
+/** The walls of a court layout at `t` seconds into the round. */
+export function wallsAt(layout: CourtLayout, t: number): Rect[] {
+  if (!layout.shifting || !shiftingUp(layout, t)) return layout.obstacles;
+  let list = withCentre.get(layout);
   if (!list) {
-    list = [...arena.obstacles, arena.shifting.rect];
-    withCentre.set(arena.id, list);
+    list = [...layout.obstacles, layout.shifting.rect];
+    withCentre.set(layout, list);
   }
   return list;
+}
+/**
+ * The court a snapshot is played on: the layout the server sent, else this
+ * build's own copy of the arena, else Classic (an arena added after this
+ * build, from a server that sent no layout, never throws).
+ */
+export function layoutOf(s: {
+  arena?: ArenaId | string;
+  court?: CourtLayout;
+}): CourtLayout {
+  return s.court ?? arenaInfo(s.arena);
+}
+/** This build's arena of that id (its name and tip), else Classic. */
+export function arenaInfo(id: ArenaId | string | undefined): ArenaDef {
+  return id !== undefined && Object.hasOwn(ARENAS, id)
+    ? ARENAS[id as ArenaId]
+    : ARENAS.classic;
 }
 /** Seconds until hazard `h` next triggers, `t` seconds into the round. */
 export function hazardIn(h: Hazard, t: number) {

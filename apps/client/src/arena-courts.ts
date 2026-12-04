@@ -1505,6 +1505,109 @@ export function paintCourtStands(c: Ctx, id: CourtId) {
  */
 export const COURT_BEYOND = 192;
 /**
+ * How far each court's plain painted surround reaches past its left and
+ * right walls and below its apron (world px): further than a phone's follow
+ * camera can look with the controls' apron and RAID_OVERSCROLL
+ * (follow-camera.ts), even with the skill buttons a third of the screen.
+ */
+/** Non-playable foreground revealed only as the mobile camera reaches the edge. */
+export const COURT_APRON = 96;
+export const COURT_SURROUND = 800;
+/** The surround's picture: world px per canvas px is 1 / SURROUND_DENSITY. */
+export const SURROUND_DENSITY = 0.5;
+/** The surround's world rect (its picture's top-left and size). */
+export const SURROUND_RECT = {
+  x: -COURT_SURROUND,
+  y: -(STANDS + COURT_BEYOND),
+  w: 1600 + 2 * COURT_SURROUND,
+  h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
+};
+/**
+ * The parts of SURROUND_RECT drawn (world px): left and right of the court
+ * the whole height, and below its apron. Not under the world beyond the
+ * stands, the stands, the floor or the apron, which cover it: there it would
+ * fill a phone's whole screen once more every frame
+ * (tests/unit/court-surround.test.ts).
+ */
+export const SURROUND_STRIPS = [
+  {
+    x: SURROUND_RECT.x,
+    y: SURROUND_RECT.y,
+    w: COURT_SURROUND,
+    h: SURROUND_RECT.h,
+  },
+  { x: 1600, y: SURROUND_RECT.y, w: COURT_SURROUND, h: SURROUND_RECT.h },
+  {
+    x: 0,
+    y: 900 + COURT_APRON,
+    w: 1600,
+    h: SURROUND_RECT.y + SURROUND_RECT.h - (900 + COURT_APRON),
+  },
+] as const;
+/**
+ * Everything past a court's left and right walls and below its apron, in
+ * world px from SURROUND_RECT's corner: the court's own ground, plain and
+ * darker away from the court, so a phone camera that looks past the walls
+ * (follow-camera.ts) never shows the empty background. The stands, the
+ * apron and the world beyond the stands are drawn over it.
+ */
+export function paintCourtSurround(c: Ctx, id: CourtId) {
+  const { w, h } = SURROUND_RECT;
+  const sea = id === "tide-pools",
+    forge = id === "ember-forge",
+    ruins = id === "shifting-ruins";
+  const [near, far] = sea
+    ? ["#1f6a80", "#0f3a50"]
+    : forge
+      ? ["#3d332d", "#1c1917"]
+      : ruins
+        ? ["#4e6640", "#2a3f26"]
+        : ["#8f7d5f", "#584c38"];
+  c.fillStyle = far;
+  c.fillRect(0, 0, w, h);
+  // The court's ground, lighter near the court's edges.
+  const cx = COURT_SURROUND + 800,
+    cy = -SURROUND_RECT.y + 450;
+  const glow = c.createRadialGradient(cx, cy, 500, cx, cy, 1500);
+  glow.addColorStop(0, near);
+  glow.addColorStop(1, far);
+  c.fillStyle = glow;
+  c.fillRect(0, 0, w, h);
+  seed = 733;
+  if (sea) {
+    for (let y = 30; y < h; y += 46) {
+      c.strokeStyle = `rgba(215,247,248,${0.07 + R() * 0.08})`;
+      c.lineWidth = 2;
+      c.beginPath();
+      for (let x = 0; x <= w; x += 16) {
+        const yy = y + Math.sin(x / 70 + y) * 4;
+        if (!x) c.moveTo(x, yy);
+        else c.lineTo(x, yy);
+      }
+      c.stroke();
+    }
+  } else {
+    // Stones, tufts or cinders strewn thinly over the ground.
+    for (let i = 0; i < 520; i++) {
+      const x = R() * w,
+        y = R() * h,
+        r = 6 + R() * 18;
+      c.fillStyle = forge
+        ? R() < 0.12
+          ? "rgba(255,122,42,0.35)"
+          : "rgba(12,10,9,0.35)"
+        : ruins && R() < 0.5
+          ? mix("#3f6a2c", "#1b2a17", R() * 0.5)
+          : `rgba(${R() < 0.5 ? "255,240,210,0.10" : "20,16,10,0.18"})`;
+      ell(c, x, y, r, r * 0.6, R() * Math.PI);
+      c.fill();
+    }
+  }
+  // As dim as the world beyond the stands, deeper away from the court.
+  c.fillStyle = "rgba(10,8,4,0.35)";
+  c.fillRect(0, 0, w, h);
+}
+/**
  * The far side of each court above its stands, a W×COURT_BEYOND picture
  * whose bottom row meets the stands' top row (world y = -STANDS). Far away
  * and under the badge, so it's baked once at 1× and kept soft.
@@ -1737,8 +1840,6 @@ export const paintKit = {
 };
 export type Light = [number, number, number, number, string];
 
-/** Non-playable foreground revealed only as the mobile camera reaches the edge. */
-export const COURT_APRON = 96;
 export function paintCourtApron(c: Ctx, id: CourtId) {
   const h = COURT_APRON;
   const sea = id === "tide-pools";

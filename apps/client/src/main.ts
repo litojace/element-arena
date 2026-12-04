@@ -13,6 +13,7 @@ import {
   RaidCamera,
   raidFrame,
   underControls,
+  controlSidesRetry,
   type ControlSides,
   type ScreenRect,
 } from "./raid-camera";
@@ -320,7 +321,10 @@ import {
   COMBOS,
   DEBUFFS,
   hazardIn,
-  obstaclesAt,
+  wallsAt,
+  layoutOf,
+  arenaInfo,
+  type CourtLayout,
   ABILITY_IDS,
   shiftingRisesIn,
   shiftingUp,
@@ -356,7 +360,8 @@ import {
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
-import { SNAPSHOT_AUTH, followSnapshots } from "./networking/snapshot-stream";
+import { followSnapshots } from "./networking/snapshot-stream";
+import { socketAuth } from "./networking/client-caps";
 import {
   LocalTimeline,
   ShotTimeline,
@@ -747,7 +752,7 @@ function recoverSnapshotMeta(code: string, rev: number) {
 const lobbySelection = new LobbySelection();
 const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
   autoConnect: false,
-  auth: { accessToken: null, ...SNAPSHOT_AUTH },
+  auth: socketAuth(null),
 });
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
@@ -1007,6 +1012,17 @@ function measureRaidControls(): ControlSides {
         ) * dpr
       : 0,
   };
+}
+/** The controls' sides, measured once they are laid out: a measure taken
+ * before they show (the first frames of a match) is not kept, or a court's
+ * camera would leave your fighter under them all match; until then it is
+ * taken again every quarter second, not every frame. */
+const retryControlSides = controlSidesRetry(
+  measureRaidControls,
+  (sides) => (raidControlSides = sides),
+);
+function controlSidesNow(): ControlSides {
+  return raidControlSides ?? retryControlSides(performance.now());
 }
 let state: Snapshot | undefined,
   myId = "",
@@ -1311,7 +1327,7 @@ function prepareBattlePrediction() {
       state.arena === "conductor-ring"
         ? []
         : OBSTACLES.filter((_, i) => !state!.raid!.pillars[i]?.broken)))
-    : obstaclesAt(state.arena, arenaClock());
+    : wallsAt(layoutOf(state), arenaClock());
   useObstacles(court);
   useSpeedScale(state.mutators?.includes("speed") ? MUTATOR_RULES.speed : 1);
 }
@@ -2452,7 +2468,7 @@ function renderWatchOverlay(overlay: HTMLElement) {
       )
       .join(
         '<span class="vs-mark">VS</span>',
-      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(ARENAS[state!.arena ?? "classic"].name) })}</b>${escape(ARENAS[state!.arena ?? "classic"].tip)}</p>${partyRulesNote()}`;
+      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(arenaInfo(state!.arena).name) })}</b>${escape(arenaInfo(state!.arena).tip)}</p>${partyRulesNote()}`;
   }
   if (state!.phase === "countdown") {
     heading = LIVE_COUNTDOWN;
@@ -4927,7 +4943,7 @@ function renderBattle() {
   );
   setHudText(
     $("network"),
-    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
+    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : arenaInfo(state.arena).name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
   );
   const seconds = Math.ceil(state.remaining);
   setHudText(
@@ -4941,7 +4957,7 @@ function renderBattle() {
             .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`,
   );
   const liveText = t("match.hud.live", {
-    arena: ARENAS[state.arena ?? "classic"].name.toUpperCase(),
+    arena: arenaInfo(state.arena).name.toUpperCase(),
   });
   const phaseText =
     state.phase === "playing"
@@ -5288,7 +5304,8 @@ function renderBattle() {
       // Short on purpose (owner, 5 Nov 2026): who, the goal, the arena if
       // it has something to dodge, the keys. The HUD and the fighters'
       // panels hold the rest.
-      const arena = ARENAS[state.arena ?? "classic"];
+      const arena = arenaInfo(state.arena),
+        hazards = layoutOf(state).hazards;
       const event = state.arcade ? ARCADE_EVENTS[state.arcade.id] : undefined;
       const rounds = roundsNeeded(state.mutators, state.introRounds);
       const goal = isTeams()
@@ -5313,7 +5330,7 @@ function renderBattle() {
       });
       const place = event
         ? `<p class="brief-arena">${t("match.brief.arcade", { tip: escape(event.tip) })}</p>`
-        : arena.hazards.length
+        : hazards.length
           ? `<p class="brief-arena">${escape(arena.tip)}</p>`
           : "";
       details =
@@ -5368,7 +5385,7 @@ function renderBattle() {
       actions = rites.actions;
       eyebrow = t("match.round.eyebrow", {
         n: state.round,
-        arena: escape(ARENAS[state.arena ?? "classic"].name),
+        arena: escape(arenaInfo(state.arena).name),
       });
     }
     if (state.phase === "paused") {
@@ -5487,7 +5504,7 @@ function renderBattle() {
         place: escape(
           state.arcade
             ? arcadeName(state.arcade.id)
-            : ARENAS[state.arena ?? "classic"].name,
+            : arenaInfo(state.arena).name,
         ),
       });
       // What happens next, on the left of the foot as on the Reveal's.
@@ -7134,6 +7151,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   courtAprons = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Further back, above the stands: a phone's camera reaches it past the PvP badge. */
   courtBeyond = new Map<CourtId, Phaser.GameObjects.Image>();
+  /** Each court's plain ground past its walls and apron (phones look there). */
+  courtSurrounds = new Map<CourtId, Phaser.GameObjects.Image[]>();
   /** Grumblecrag's raid plays on the Coliseum court (no stands strip). */
   courtRaid = false;
   /** Its pillars, shadows, rubble and crumbles (raid-grumble-pillars-rig.ts). */
@@ -7361,7 +7380,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       label.innerHTML =
         arena === "cloud-deck"
           ? "CLOUD DECK <span>SNOOZAKU’S DREAM</span>"
-          : `${ARENAS[arena].name.toUpperCase()} <span>TUSSLETAILS</span>`;
+          : `${arenaInfo(arena).name.toUpperCase()} <span>TUSSLETAILS</span>`;
     }
     const key = this.floorTexture(
       spireCourt
@@ -7470,6 +7489,37 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     }
     for (const [cid, img] of this.courtBeyond)
       img.setVisible(standsOn && cid === court);
+    if (standsOn && court && !this.courtSurrounds.has(court)) {
+      // Plain and mostly off screen: baked at half density.
+      const r = kit.SURROUND_RECT,
+        d = kit.SURROUND_DENSITY,
+        key = `court-surround-${court}`;
+      if (!this.textures.exists(key)) {
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.ceil(r.w * d);
+        canvas.height = Math.ceil(r.h * d);
+        const ctx = canvas.getContext("2d")!;
+        ctx.scale(d, d);
+        kit.paintCourtSurround(ctx, court);
+        addCanvasTexture(this.textures, key, canvas);
+      }
+      // Only round the court, never under its own pictures (a phone's
+      // whole screen filled once more each frame): one baked picture shown
+      // as cropped strips.
+      this.courtSurrounds.set(
+        court,
+        kit.SURROUND_STRIPS.map((s) =>
+          this.add
+            .image(r.x, r.y, key)
+            .setOrigin(0)
+            .setScale(1 / d)
+            .setCrop((s.x - r.x) * d, (s.y - r.y) * d, s.w * d, s.h * d)
+            .setDepth(-11),
+        ),
+      );
+    }
+    for (const [cid, imgs] of this.courtSurrounds)
+      for (const img of imgs) img.setVisible(standsOn && cid === court);
 
     if (this.courtRaid)
       this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
@@ -8826,8 +8876,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   }
   /** A hazard going off: a ring the size of its reach (dust for the wall). */
   hazardBurst(event: Snapshot["events"][number]) {
-    const arena = ARENAS[state?.arena ?? "classic"];
-    const hazard = arena.hazards.find(
+    const hazard = layoutOf(state ?? {}).hazards.find(
       (h) => Math.hypot(h.x - event.x, h.y - event.y) < 2,
     );
     const radius = hazard?.radius ?? 90;
@@ -9307,6 +9356,15 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             : 0,
           // On a court, no further up than its painted world goes.
           this.activeCourt && !this.courtRaid ? kit.COURT_BEYOND : Infinity,
+          // A phone on a court: look past the walls, as a raid does, so a
+          // fighter by a wall stands clear of the joystick and the skills.
+          !ringside &&
+            touch.enabled &&
+            landscape &&
+            this.activeCourt &&
+            !this.courtRaid
+            ? controlSidesNow()
+            : undefined,
         );
     // Your ultimate's punch: in the view itself, so the aim, the name
     // plates and the off-screen arrow follow what the camera shows.
@@ -9569,13 +9627,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // the last one arrived has none yet.
     if (this.petsFor !== state) this.syncPets(state);
     this.pets.forEach((pet) => pet.hide());
-    drawArenaLive(
-      g,
-      state.arena ?? "classic",
-      arenaClock(),
-      _time,
-      !!this.activeCourt,
-    );
+    drawArenaLive(g, layoutOf(state), arenaClock(), _time, !!this.activeCourt);
     // Shots, zone timers and wind-ups are drawn on your timeline: where the
     // server will have them when it runs the inputs it has not answered yet,
     // as your own fighter is (networking/timeline-lead.ts). Then a shot you
@@ -9752,7 +9804,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       }
     // Orb Rush: goals (in each side's colour), gems, and gems being carried.
     if (state.gems) {
-      const goals = rushGoals(state.mode);
+      const goals = state.rushGoals ?? rushGoals(state.mode);
       goals.forEach((goal, side) => {
         if (state!.mode === "ffa" && side >= state!.players.length) return;
         const owner = state!.players.find((p) => teamOf(p) === side);
@@ -10880,13 +10932,13 @@ function arenaClock() {
 /** The moving parts of an arena: the shifting block and hazard telegraphs. */
 function drawArenaLive(
   g: Phaser.GameObjects.Graphics,
-  id: ArenaId,
+  /** The court being played (the state's own, see layoutOf). */
+  arena: CourtLayout,
   t: number,
   time: number,
   /** On a painted court the risen block is its own picture (see updateBlocks). */
   painted = false,
 ) {
-  const arena = ARENAS[id];
   const wobble = reducedMotion ? 0 : Math.sin(time / 40) * 2;
   if (arena.shifting) {
     const r = arena.shifting.rect;
@@ -11462,7 +11514,7 @@ accountsUI = new AccountUI({
     const previous = (
       socket.auth as { accessToken?: string | null } | undefined
     )?.accessToken;
-    socket.auth = { accessToken: token, ...SNAPSHOT_AUTH };
+    socket.auth = socketAuth(token);
     if (replacedAccount) return;
     // Already connecting or connected with this login: nothing to do. A
     // second connect() while the first waits for the server sends the
@@ -11485,7 +11537,7 @@ accountsUI = new AccountUI({
   onToken: (token) => {
     // Keep the live connection's login fresh (tokens expire hourly) and use
     // the new token if the socket ever has to reconnect.
-    socket.auth = { accessToken: token, ...SNAPSHOT_AUTH };
+    socket.auth = socketAuth(token);
     if (socket.connected) socket.emit("token", { token });
     // A connection the server refused or closed (an hour-old token on a
     // phone waking up) never retries by itself: without this, a player sat

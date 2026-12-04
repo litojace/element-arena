@@ -67,6 +67,8 @@ for (let m = 0; m < +matches; m++) {
   if (only && !picks.some((id) => only.includes(id))) continue;
   if (m % +shards !== +shard) continue;
   const arena = new Arena(`ffa-${m}`, matchMode);
+  // RR_COURTS=1: a random court and corner spawns, as real rooms play.
+  if (process.env.RR_COURTS === "1") arena.rotateArenas = true;
   picks.forEach((c, i) => {
     arena.add(`P${i}`, `P${i}`, c);
     arena.bots.set(
