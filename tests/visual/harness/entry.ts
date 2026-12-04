@@ -1,8 +1,9 @@
-// Order matters: the fake API and the Plaza answer before the client starts.
+// Order matters: the player's language and the fake API and the Plaza
+// answer before the client starts.
+import "./languages";
 import "./motion-asked";
 import "./title-skip";
 import "./fake-api";
 import "./plaza-sim";
 import "./rooms";
-// As index.html: boot.ts loads the player's language, then main.ts.
-import "../../../apps/client/src/boot";
+import "../../../apps/client/src/main";

@@ -136,6 +136,16 @@ export async function languageReady(): Promise<void> {
   apply();
 }
 
+/**
+ * Lines already at hand, used at once: the visual harness has every
+ * language in its scripts (tests/visual/harness/languages.ts), so the game
+ * starts there as main.ts did, with no wait.
+ */
+export function useLanguage(next: Messages) {
+  lines = next;
+  apply();
+}
+
 function apply() {
   if (typeof document === "undefined") return;
   document.documentElement.lang = current;

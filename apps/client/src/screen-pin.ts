@@ -130,4 +130,7 @@ export function watchScreenPin() {
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) pinSoon(0);
   });
+  // The page's first pageshow can come before the game's scripts run
+  // (boot.ts loads the player's language first): look once now instead.
+  pinSoon(0);
 }
