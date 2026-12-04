@@ -11,6 +11,7 @@
  */
 import { menuIcon } from "../menu-icons";
 import { elementIcon } from "../element-icons";
+import { t, translated } from "../i18n";
 
 type IconName = Parameters<typeof menuIcon>[0];
 export type Attrs = Record<string, string | number | boolean | undefined>;
@@ -84,7 +85,7 @@ export function panelHead(
   tools = "",
   close = true,
 ) {
-  return `<header class="ui-panel-head"><div class="ui-heading">${kicker ? `<span class="ui-kicker">${esc(kicker)}</span>` : ""}<h2 class="ui-title">${esc(title)}</h2></div>${tools}${close ? iconButton("cancel", "Back to the Lobby", { class: "ui-close", "data-ui-close": true }) : ""}</header>`;
+  return `<header class="ui-panel-head"><div class="ui-heading">${kicker ? `<span class="ui-kicker">${esc(kicker)}</span>` : ""}<h2 class="ui-title">${esc(title)}</h2></div>${tools}${close ? iconButton("cancel", t("lobby.ui.back"), { class: "ui-close", "data-ui-close": true }) : ""}</header>`;
 }
 export function panel(o: PanelOptions) {
   return `<section class="ui-panel${o.kind === "sheet" ? " ui-sheet" : ""}" role="dialog" aria-label="${esc(o.title)}"${attrs(o.attrs)}>${panelHead(o.title, o.kicker, o.tools)}${o.tabs ?? ""}<div class="ui-panel-body">${o.body}</div>${o.foot ?? ""}</section>`;
@@ -161,10 +162,19 @@ const RARITY_LABEL: Record<RarityName, string> = {
   mythical: "Mythical",
   mythic: "Mythical",
 };
+/** A rarity's word in the player's language (i18n/areas/fighters/). */
+export const rarityName = (r: RarityName) =>
+  translated(
+    `fighters.rarity.${r === "mythic" ? "mythical" : r}`,
+    RARITY_LABEL[r],
+  );
 export const rarityTag = (r: RarityName) =>
-  `<span class="ui-rarity${r === "mythical" || r === "mythic" ? " is-mythic" : ""}" data-rarity="${r}">${RARITY_LABEL[r]}</span>`;
+  `<span class="ui-rarity${r === "mythical" || r === "mythic" ? " is-mythic" : ""}" data-rarity="${r}">${rarityName(r)}</span>`;
+/** An element's word ("Fire", "Electric"…) in the player's language. */
+export const elementName = (element: string) =>
+  translated(`fighters.element.${element.toLowerCase()}`, element);
 export const elementTag = (element: string) =>
-  `<span class="ui-element" style="--el:var(--el-${esc(element.toLowerCase())})">${elementIcon(element)}${esc(element)}</span>`;
+  `<span class="ui-element" style="--el:var(--el-${esc(element.toLowerCase())})">${elementIcon(element)}${esc(elementName(element))}</span>`;
 /** A countdown label; the text comes from serverCountdown() (server time). */
 export const timer = (text: string) =>
   `<span class="ui-timer">${esc(text)}</span>`;
@@ -284,5 +294,5 @@ export function confirmModal(o: ConfirmOptions) {
         `<dt${o.total && i === o.lines.length ? ' class="is-total"' : ""}>${esc(k)}</dt><dd${o.total && i === o.lines.length ? ' class="is-total"' : ""}>${v}</dd>`,
     )
     .join("");
-  return `<div class="ui-scrim" data-ui-confirm><div class="ui-modal${o.art ? " has-art" : ""}${o.confirmAfter ? " is-priced" : ""}" role="alertdialog" aria-modal="true" aria-label="${esc(o.title)}">${o.art ? `<div class="ui-modal-art">${o.art}</div>` : ""}<div class="ui-modal-body"><span class="ui-kicker">${esc(o.kicker)}</span><b class="ui-title">${esc(o.title)}</b>${o.sub ? `<span class="ui-modal-sub">${o.sub}</span>` : ""}<dl class="ui-ledger">${lines}</dl>${o.extra ?? ""}</div>${actions(button(o.cancel ?? "Cancel", { icon: o.cancelIcon ?? "cancel", attrs: { "data-ui-cancel": true } }), button(o.confirm, { kind: o.danger ? "danger" : "primary", icon: o.confirmIcon, after: o.confirmAfter, attrs: { "data-ui-confirm-ok": true } }))}</div></div>`;
+  return `<div class="ui-scrim" data-ui-confirm><div class="ui-modal${o.art ? " has-art" : ""}${o.confirmAfter ? " is-priced" : ""}" role="alertdialog" aria-modal="true" aria-label="${esc(o.title)}">${o.art ? `<div class="ui-modal-art">${o.art}</div>` : ""}<div class="ui-modal-body"><span class="ui-kicker">${esc(o.kicker)}</span><b class="ui-title">${esc(o.title)}</b>${o.sub ? `<span class="ui-modal-sub">${o.sub}</span>` : ""}<dl class="ui-ledger">${lines}</dl>${o.extra ?? ""}</div>${actions(button(o.cancel ?? t("lobby.ui.cancel"), { icon: o.cancelIcon ?? "cancel", attrs: { "data-ui-cancel": true } }), button(o.confirm, { kind: o.danger ? "danger" : "primary", icon: o.confirmIcon, after: o.confirmAfter, attrs: { "data-ui-confirm-ok": true } }))}</div></div>`;
 }

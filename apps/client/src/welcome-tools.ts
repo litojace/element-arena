@@ -1,8 +1,9 @@
 import { menuIcon } from "./menu-icons";
+import { t } from "./i18n";
 
 /** The front door's disclosure owns its listeners, including across rerenders. */
 export function welcomeTools(navClass: string, buttons: string): string {
-  const nav = `<nav class="${navClass}" id="welcome-tools-actions" aria-label="Quick options">${buttons}</nav>`;
+  const nav = `<nav class="${navClass}" id="welcome-tools-actions" aria-label="${t("welcome.tools.aria")}">${buttons}</nav>`;
   if (!customElements.get("welcome-tools")) {
     customElements.define(
       "welcome-tools",
@@ -85,5 +86,5 @@ export function welcomeTools(navClass: string, buttons: string): string {
       },
     );
   }
-  return `<welcome-tools class="quick-menu-shell" data-open="false"><button type="button" class="quick-menu-trigger" aria-expanded="false" aria-controls="welcome-tools-actions">${menuIcon("settings")}<span>MENU</span></button>${nav}</welcome-tools>`;
+  return `<welcome-tools class="quick-menu-shell" data-open="false"><button type="button" class="quick-menu-trigger" aria-expanded="false" aria-controls="welcome-tools-actions">${menuIcon("settings")}<span>${t("welcome.tools.menu")}</span></button>${nav}</welcome-tools>`;
 }

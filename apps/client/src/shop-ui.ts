@@ -5,6 +5,7 @@ import { serverNow } from "./server-clock";
 import { buttonIcon } from "./menu-icons";
 import { cosmeticPicture } from "./cosmetic-picture";
 import { skinThumbnail, thumbSlot } from "./skin-thumbnails";
+import { t } from "./i18n";
 
 /**
  * Coin amounts, the coin pill, the daily countdown and item
@@ -25,7 +26,7 @@ export function coinChip(
   unlimited = false,
   compact = false,
 ) {
-  return `<span class="coin-chip pill"${id ? ` id="${id}"` : ""}>${unlimited ? '<span class="sr-only">Unlimited </span>' : ""}${buttonIcon("coin")}<b${unlimited ? ' aria-hidden="true" title="Unlimited coins · Purchases don’t spend coins"' : ""}>${unlimited ? "∞" : balance == null ? "—" : compact ? compactCoins(balance) : coins(balance)}</b><span class="sr-only"> coins</span></span>`;
+  return `<span class="coin-chip pill"${id ? ` id="${id}"` : ""}>${unlimited ? `<span class="sr-only">${t("progress.coinChip.unlimited")} </span>` : ""}${buttonIcon("coin")}<b${unlimited ? ` aria-hidden="true" title="${t("progress.coinChip.title")}"` : ""}>${unlimited ? "∞" : balance == null ? "—" : compact ? compactCoins(balance) : coins(balance)}</b><span class="sr-only"> ${t("progress.coinChip.coins")}</span></span>`;
 }
 /**
  * "7 h 24 min" until the next Pacific midnight, when Today's Picks (and
@@ -38,8 +39,14 @@ export function picksCountdown(now = serverNow()) {
   );
   const h = Math.floor(minutes / 60),
     m = minutes % 60;
-  return h ? `${h} h ${m} min` : `${m} min`;
+  return h ? t("progress.time.hm", { h, m }) : t("progress.time.m", { m });
 }
+/**
+ * A longer countdown in the player's language: "28 d 6 h", "7 h 12 min"
+ * or "5 min" (never less than a minute). The same as ui/countdown.ts's
+ * countdownText.
+ */
+export { countdownText as countdownWords } from "./ui/countdown";
 
 /** A small picture of the actual item; only skins and Colors use a fighter. */
 export function itemPicture(

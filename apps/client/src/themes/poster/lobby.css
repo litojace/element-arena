@@ -889,6 +889,14 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
+/* The mode's name is one line cut at its box (lobby.css), and a line of 1
+   cut off the marks other languages set above their capitals (ĐẤU NHANH
+   read ĐAU NHANH, RÁPIDA read RAPIDA). Room above them, the line where it
+   was. English keeps its box. */
+:root[data-ui="poster"]:not(:lang(en)) .lobby-layer .lobby-mode-text b {
+  padding-top: 0.3em;
+  margin-top: -0.3em;
+}
 :root[data-ui="poster"] .lobby-layer .lobby-mode-text small {
   color: #333;
   font-family: var(--font-body);
@@ -1178,4 +1186,13 @@
     font-size: calc(13px * var(--text-scale, 1));
     letter-spacing: 0.01em;
   }
+}
+
+/* The Party sheet's buttons (party-sheet.ts: Invite, and Ready check for
+   the leader): one width, the widest label's, as a panel foot's are
+   (ui/components.css). Each to its own label left "READY CHECK" wider than
+   INVITE beside it. */
+:root[data-ui="poster"] .party-sheet > .ui-actions {
+  inline-size: fit-content;
+  grid-auto-columns: minmax(var(--act-w), 1fr);
 }

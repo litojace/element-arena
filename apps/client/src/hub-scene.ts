@@ -4,12 +4,13 @@
  * on this device.
  */
 import { featureLocked, lockBadge, lockedLabel } from "./feature-unlocks";
+import { t } from "./i18n";
 
 export type HubScene = "lobby" | "plaza";
 const KEY = "ea-hub-scene";
-export const HUB_SCENES: readonly { id: HubScene; label: string }[] = [
-  { id: "lobby", label: "Lobby" },
-  { id: "plaza", label: "Plaza" },
+export const HUB_SCENES: readonly { id: HubScene }[] = [
+  { id: "lobby" },
+  { id: "plaza" },
 ];
 export function savedHubScene(): HubScene {
   try {
@@ -35,6 +36,7 @@ export function saveHubScene(scene: HubScene) {
 export function sceneSwitchMarkup(scene: HubScene, level?: number) {
   return HUB_SCENES.map((s) => {
     const locked = s.id === "plaza" && featureLocked("plaza", level);
-    return `<button type="button" data-hub-scene="${s.id}" aria-pressed="${s.id === scene}"${locked ? ` class="is-locked" aria-label="${lockedLabel(s.label, "plaza")}"` : ""}>${s.label}${locked ? lockBadge("plaza") : ""}</button>`;
+    const label = t(`lobby.scene.${s.id}`);
+    return `<button type="button" data-hub-scene="${s.id}" aria-pressed="${s.id === scene}"${locked ? ` class="is-locked" aria-label="${lockedLabel(label, "plaza")}"` : ""}>${label}${locked ? lockBadge("plaza") : ""}</button>`;
   }).join("");
 }

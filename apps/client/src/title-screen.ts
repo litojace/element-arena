@@ -19,6 +19,7 @@ import { buildId } from "./build-id";
 import { betaTag } from "./open-beta";
 import { menuIcon } from "./menu-icons";
 import { welcomeTools } from "./welcome-tools";
+import { t, type MessageKey } from "./i18n";
 
 const PASSED_KEY = "ea-title-passed";
 
@@ -42,7 +43,6 @@ export function passTitle() {
 const METHOD: Record<string, string> = {
   apple: "Apple",
   google: "Google",
-  email: "email",
 };
 
 const esc = (text: string) =>
@@ -66,11 +66,11 @@ export interface TitleAccount {
 }
 
 export type QuickAction = "settings" | "help" | "support" | "repair";
-const QUICK: [QuickAction, Parameters<typeof menuIcon>[0], string][] = [
-  ["settings", "settings", "Settings"],
-  ["help", "help", "Help"],
-  ["support", "chat", "Support"],
-  ["repair", "again", "Repair"],
+const QUICK: [QuickAction, Parameters<typeof menuIcon>[0], MessageKey][] = [
+  ["settings", "settings", "settings.title"],
+  ["help", "help", "settings.tab.help"],
+  ["support", "chat", "front.quick.support"],
+  ["repair", "again", "front.quick.repair"],
 ];
 /**
  * The title screen (owner's pick, 22 Nov: layout B, "tap anywhere"): the
@@ -81,9 +81,16 @@ const QUICK: [QuickAction, Parameters<typeof menuIcon>[0], string][] = [
  * controls, so tapping those never starts the game.
  */
 export function titleScreen(a: TitleAccount, build = "") {
-  const how = a.method === "guest" ? "Guest" : (METHOD[a.method] ?? "email");
+  const how =
+    a.method === "guest"
+      ? t("front.how.guest")
+      : (METHOD[a.method] ?? t("front.how.email"));
+  const who =
+    a.level === null
+      ? t("front.whoNew", { name: a.name, how })
+      : t("front.who", { name: a.name, level: a.level, how });
   const quick = quickButtons();
-  return `<section class="welcome-gate is-title" data-title-card aria-labelledby="title-heading"><div class="gate-backdrop" aria-hidden="true"></div><div class="title-illustration" aria-hidden="true"></div><button type="button" class="title-tap" id="title-start" ${a.ready ? "" : "disabled"} aria-describedby="title-status"><span class="title-prompt">${a.ready ? `<span class="for-touch">Tap to start</span><span class="for-mouse">Click to start</span>` : `<span class="gate-spinner" aria-hidden="true"></span>Connecting…`}</span>${a.ready ? `<small class="title-hint"><span class="for-touch">Tap anywhere on the screen</span><span class="for-mouse">Click anywhere, or press Enter</span></small>` : ""}</button><div class="title-brand"><span class="gate-kicker">Real-time creature duels</span><h1 id="title-heading">Tussle<span>Tails</span>${betaTag()}</h1></div><button type="button" class="title-who" id="title-switch" aria-label="${esc(a.name)}, level ${a.level ?? "unknown"}, signed in with ${how}. Switch account"><span class="title-avatar" aria-hidden="true">${a.picture}</span><span class="title-id"><b class="title-name">${esc(a.name)}</b><small>${a.level !== null ? `<span class="title-level">Lv ${a.level}</span> · ` : ""}${menuIcon("swap")}Switch account</small></span></button>${welcomeTools("title-quick", quick)}${build ? `<p class="title-build">Version ${esc(build)}</p>` : ""}<p class="title-status" id="title-status" role="status"><i class="title-dot${a.ready ? " is-on" : ""}" aria-hidden="true"></i>${a.ready ? "Server online" : "Reaching the server…"}</p></section>`;
+  return `<section class="welcome-gate is-title" data-title-card aria-labelledby="title-heading"><div class="gate-backdrop" aria-hidden="true"></div><div class="title-illustration" aria-hidden="true"></div><button type="button" class="title-tap" id="title-start" ${a.ready ? "" : "disabled"} aria-describedby="title-status"><span class="title-prompt">${a.ready ? `<span class="for-touch">${t("front.tap")}</span><span class="for-mouse">${t("front.click")}</span>` : `<span class="gate-spinner" aria-hidden="true"></span>${t("front.connecting")}`}</span>${a.ready ? `<small class="title-hint"><span class="for-touch">${t("front.tapHint")}</span><span class="for-mouse">${t("front.clickHint")}</span></small>` : ""}</button><div class="title-brand"><span class="gate-kicker">${t("front.kicker")}</span><h1 id="title-heading">Tussle<span>Tails</span>${betaTag()}</h1></div><button type="button" class="title-who" id="title-switch" aria-label="${esc(who)}"><span class="title-avatar" aria-hidden="true">${a.picture}</span><span class="title-id"><b class="title-name">${esc(a.name)}</b><small>${a.level !== null ? `<span class="title-level">${t("welcome.nav.level", { level: a.level })}</span> · ` : ""}${menuIcon("swap")}${t("front.switch")}</small></span></button>${welcomeTools("title-quick", quick)}${build ? `<p class="title-build">${t("front.version", { build: esc(build) })}</p>` : ""}<p class="title-status" id="title-status" role="status"><i class="title-dot${a.ready ? " is-on" : ""}" aria-hidden="true"></i>${a.ready ? t("front.online") : t("front.reaching")}</p></section>`;
 }
 
 /**
@@ -93,7 +100,7 @@ export function titleScreen(a: TitleAccount, build = "") {
  * downloaded files and reloads, without touching the account.
  */
 export function quickBar(build?: string) {
-  return `${welcomeTools("gate-quick", quickButtons())}${build ? `<p class="gate-build">Version ${esc(build)}</p>` : ""}`;
+  return `${welcomeTools("gate-quick", quickButtons())}${build ? `<p class="gate-build">${t("front.version", { build: esc(build) })}</p>` : ""}`;
 }
 /**
  * The four actions share their markup across the title and sign-in screens.
@@ -102,7 +109,7 @@ export function quickBar(build?: string) {
 function quickButtons() {
   return QUICK.map(
     ([action, icon, label]) =>
-      `<button type="button" class="title-quick-btn" data-gate-quick="${action}"><span class="title-quick-icon">${menuIcon(icon)}</span><span>${label}</span></button>`,
+      `<button type="button" class="title-quick-btn" data-gate-quick="${action}"><span class="title-quick-icon">${menuIcon(icon)}</span><span>${t(label)}</span></button>`,
   ).join("");
 }
 

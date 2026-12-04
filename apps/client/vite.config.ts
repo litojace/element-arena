@@ -3,7 +3,60 @@ import { VitePWA } from "vite-plugin-pwa";
 import { execSync } from "node:child_process";
 import { copyFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { LEGACY_AUTH_PATHS } from "./src/auth-redirect";
+import { LEGACY_AUTH_PATHS } from "./src/auth-paths";
+
+/**
+ * The page starts with boot.ts, which runs the game (main.ts) once the
+ * player's language is in. The game's script, the scripts it needs and its
+ * stylesheet are still in the page itself, as when main.ts was the entry:
+ * they download with the page, not after boot.ts, and the boot screen's
+ * styles apply from the first paint.
+ */
+function preloadGame(): Plugin {
+  return {
+    name: "preload-game",
+    apply: "build",
+    transformIndexHtml: {
+      order: "post",
+      handler(html, { bundle }) {
+        if (!bundle) return html;
+        const chunks = Object.values(bundle).filter(
+          (file): file is Rollup.OutputChunk => file.type === "chunk",
+        );
+        const game = chunks.find(
+          (chunk) =>
+            chunk.isDynamicEntry &&
+            chunk.moduleIds.some((id) => id.endsWith("/src/main.ts")),
+        );
+        if (!game) throw new Error("preload-game: no chunk for src/main.ts");
+        const scripts = [game.fileName, ...game.imports];
+        const styles = scripts.flatMap((file) => [
+          ...(
+            bundle[file] as Rollup.OutputChunk & {
+              viteMetadata?: { importedCss: Set<string> };
+            }
+          ).viteMetadata!.importedCss,
+        ]);
+        const tag = (rel: string, href: string) => ({
+          tag: "link",
+          attrs: { rel, crossorigin: true, href: `/${href}` },
+          injectTo: "head" as const,
+        });
+        return {
+          html,
+          tags: [
+            ...styles
+              .filter((file) => !html.includes(`/${file}"`))
+              .map((file) => tag("stylesheet", file)),
+            ...scripts
+              .filter((file) => !html.includes(`/${file}"`))
+              .map((file) => tag("modulepreload", file)),
+          ],
+        };
+      },
+    },
+  };
+}
 
 /**
  * Emails sent before auth links moved to `/?auth=…` still point at
@@ -183,6 +236,7 @@ export default defineConfig({
   plugins: [
     buildIdMeta(),
     legacyAuthPages(),
+    preloadGame(),
     startupScriptList(),
     VitePWA({
       strategies: "injectManifest",

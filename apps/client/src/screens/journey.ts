@@ -13,6 +13,7 @@ import {
 } from "./journey-view";
 import "./journey.css";
 import { reducedMotion } from "../reduced-motion";
+import { t } from "../i18n";
 import {
   openItemPreview,
   type ItemPreview,
@@ -140,16 +141,19 @@ export function openJourney(
     if (owned)
       p.action = {
         label: worn
-          ? "Equipped"
+          ? t("progress.journey.equipped")
           : view.equipping === id
-            ? "Equipping…"
-            : "Equip",
+            ? t("progress.journey.equipping")
+            : t("progress.journey.equip"),
         icon: "check",
         disabled: worn || view.equipping !== null,
         run: () => equip(id),
       };
     if (view.status && view.selected === id)
-      p.facts = [...p.facts, { label: "Problem", text: view.status }];
+      p.facts = [
+        ...p.facts,
+        { label: t("progress.journey.problem"), text: view.status },
+      ];
     return p;
   }
   function showPreview(id: string) {
@@ -171,7 +175,9 @@ export function openJourney(
       await hooks.equip(item);
     } catch (error) {
       view.status =
-        error instanceof Error ? error.message : "Could not equip that reward.";
+        error instanceof Error
+          ? error.message
+          : t("progress.journey.equipFailed");
     }
     view.equipping = null;
     render();

@@ -1,4 +1,5 @@
 import { menuIcon } from "./menu-icons";
+import { locale, t } from "./i18n";
 /**
  * A neutral age question before anyone makes an account (privacy policy,
  * "Children"). The game isn't for children under 13: under US law (COPPA) a
@@ -61,6 +62,18 @@ export const saidUnderAge = () => stored() === "under";
 export const UNDER_AGE_MESSAGE =
   "Sorry, you can't make a TussleTails account. Thanks for your interest in the game!";
 
+/**
+ * A month's name in the player's language (the select's options are plain
+ * UI; the question and its note stay English until the owner approves the
+ * age gate's wording in other languages).
+ */
+const monthName = (i: number) =>
+  locale() === "en"
+    ? MONTHS[i]
+    : new Intl.DateTimeFormat(locale(), { month: "long" }).format(
+        new Date(2000, i, 1),
+      );
+
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /**
@@ -78,7 +91,7 @@ export function confirmAge(notify: (text: string) => void): Promise<boolean> {
     const now = new Date();
     const years = Array.from({ length: 101 }, (_, i) => now.getFullYear() - i);
     const wrap = document.createElement("div");
-    wrap.innerHTML = `<div class="ui-scrim age-gate" data-age-gate><form class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="age-gate-title"><div class="ui-modal-body"><span class="ui-kicker">Before you play</span><b class="ui-title" id="age-gate-title">When were you born?</b><div class="age-gate-row"><label><span>Month</span><select name="month" required><option value="">Month</option>${MONTHS.map((m, i) => `<option value="${i + 1}">${esc(m)}</option>`).join("")}</select></label><label><span>Year</span><select name="year" required><option value="">Year</option>${years.map((y) => `<option value="${y}">${y}</option>`).join("")}</select></label></div><p class="ui-note">We only keep whether you can make an account, on this device.</p></div><div class="ui-actions"><button type="button" class="ui-btn" data-age-cancel>${menuIcon("cancel")}<span>Cancel</span></button><button type="submit" class="ui-btn is-primary">${menuIcon("enter")}<span>Continue</span></button></div></form></div>`;
+    wrap.innerHTML = `<div class="ui-scrim age-gate" data-age-gate><form class="ui-modal" role="dialog" aria-modal="true" aria-labelledby="age-gate-title"><div class="ui-modal-body"><span class="ui-kicker">Before you play</span><b class="ui-title" id="age-gate-title">When were you born?</b><div class="age-gate-row"><label><span>${t("welcome.age.month")}</span><select name="month" required><option value="">${t("welcome.age.month")}</option>${MONTHS.map((_, i) => `<option value="${i + 1}">${esc(monthName(i))}</option>`).join("")}</select></label><label><span>${t("welcome.age.year")}</span><select name="year" required><option value="">${t("welcome.age.year")}</option>${years.map((y) => `<option value="${y}">${y}</option>`).join("")}</select></label></div><p class="ui-note">We only keep whether you can make an account, on this device.</p></div><div class="ui-actions"><button type="button" class="ui-btn" data-age-cancel>${menuIcon("cancel")}<span>${t("welcome.age.cancel")}</span></button><button type="submit" class="ui-btn is-primary">${menuIcon("enter")}<span>${t("welcome.age.continue")}</span></button></div></form></div>`;
     const scrim = wrap.firstElementChild as HTMLElement;
     const form = scrim.querySelector("form")!;
     const returnFocus = document.activeElement as HTMLElement | null;

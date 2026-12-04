@@ -8,6 +8,7 @@ import {
   type FriendsTab,
   type FriendsView,
 } from "./friends-view";
+import { t as tr } from "../i18n";
 import "./friends.css";
 
 /**
@@ -111,7 +112,7 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
       view.status = await run();
     } catch (error) {
       view.status =
-        error instanceof Error ? error.message : "That didn't work. Try again.";
+        error instanceof Error ? error.message : tr("players.failed");
     }
     busy.delete(id);
     render();
@@ -137,8 +138,8 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
     if (share && navigator.share) {
       try {
         await navigator.share({
-          title: "Add me in TussleTails",
-          text: `Add me in TussleTails with friend code ${code}`,
+          title: tr("players.friends.shareTitle"),
+          text: tr("players.friends.shareText", { code }),
         });
         return;
       } catch (error) {
@@ -149,24 +150,27 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
     try {
       await navigator.clipboard.writeText(code);
       say(
-        share ? "Code copied: paste it to your friend." : "Friend code copied.",
+        share
+          ? tr("players.friends.copiedShare")
+          : tr("players.friends.copied"),
       );
     } catch {
-      say(`Your friend code is ${code}.`);
+      say(tr("players.friends.codeIs", { code }));
     }
   }
   async function ask(id: string) {
     await act(id, async () => {
       const reply = (await hooks.askToJoin?.(id)) ?? {
         ok: false,
-        error: "Parties are unavailable.",
+        error: tr("players.friends.noParties"),
       };
-      if (!reply.ok) throw new Error(reply.error ?? "Couldn't ask. Try again.");
+      if (!reply.ok)
+        throw new Error(reply.error ?? tr("players.friends.askFailed"));
       // An open party takes you at once; otherwise your friend answers.
-      if (reply.joined) return "You joined the party.";
+      if (reply.joined) return tr("players.friends.joinedParty");
       invited.set(id, Date.now() + INVITED_MS);
       setTimeout(render, INVITED_MS + 50);
-      return "Asked. Your friend will answer on their screen.";
+      return tr("players.friends.askSent");
     });
   }
   async function invite(id: string, room: boolean) {
@@ -175,10 +179,12 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
         ? hooks.inviteToRoom(id)
         : hooks.inviteToParty(id));
       if (!reply.ok)
-        throw new Error(reply.error ?? "Couldn't send the invite. Try again.");
+        throw new Error(reply.error ?? tr("players.friends.inviteFailed"));
       invited.set(id, Date.now() + INVITED_MS);
       setTimeout(render, INVITED_MS + 50);
-      return room ? "Room invite sent." : "Party invite sent.";
+      return room
+        ? tr("players.friends.roomInviteSent")
+        : tr("players.friends.partyInviteSent");
     });
   }
 
@@ -216,7 +222,7 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
       view.pins = pins;
       view.status = hooks.savePins(pins)
         ? ""
-        : "Pinned for this visit: your browser couldn't save it.";
+        : tr("players.friends.pinNotSaved");
       render();
       focusOn(`[data-friend-pin="${CSS.escape(id)}"]`);
     } else if (d.friendRemove) {
@@ -239,38 +245,38 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
           hooks.savePins(pins);
         }
         view.menu = view.removing = null;
-        return "Friend removed.";
+        return tr("players.friends.removed");
       });
     } else if (d.friendAccept) {
       const id = d.friendAccept;
       void act(id, async () => {
         await hooks.respond(id, true);
-        return "You're now friends.";
+        return tr("players.friends.nowFriends");
       });
     } else if (d.friendDecline) {
       const id = d.friendDecline;
       void act(id, async () => {
         await hooks.respond(id, false);
-        return "Request declined.";
+        return tr("players.friends.declined");
       });
     } else if (d.friendCancel) {
       const id = d.friendCancel;
       void act(id, async () => {
         await hooks.remove(id);
-        return "Request cancelled.";
+        return tr("players.friends.cancelled");
       });
     } else if (d.friendBlock) {
       const id = d.friendBlock,
-        name = d.friendName ?? "this player";
+        name = d.friendName ?? tr("players.friends.thisPlayer");
       void act(id, async () => {
         const done = await hooks.block(id, name);
         if (!done) return "";
         view.menu = view.removing = null;
-        return `${name} is blocked.`;
+        return tr("players.friends.isBlocked", { name });
       });
     } else if (d.friendReportPhoto) {
       const photo = d.friendReportPhoto,
-        name = d.friendName ?? "this player";
+        name = d.friendName ?? tr("players.friends.thisPlayer");
       void act(
         photo,
         async () => (await hooks.reportPhoto?.(photo, name)) ?? "",
@@ -289,7 +295,7 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
       const id = d.friendUnblock;
       void act(id, async () => {
         await hooks.unblock(id);
-        return "Unblocked.";
+        return tr("players.friends.unblocked");
       });
     } else if (d.friendAddId) {
       const id = d.friendAddId;
@@ -320,7 +326,7 @@ export function openFriends(hooks: FriendsHooks): FriendsScreen {
     const input = form.querySelector<HTMLInputElement>("input")!;
     const code = input.value.replace(/\s+/g, "").toUpperCase();
     if (!/^[0-9A-F]{8}$/.test(code)) {
-      say("A friend code is 8 letters (A–F) and digits.");
+      say(tr("players.friends.codeRule"));
       input.focus();
       return;
     }

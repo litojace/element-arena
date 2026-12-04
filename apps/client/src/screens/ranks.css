@@ -644,6 +644,12 @@
   .rk-reward.has-coins > .rk-reward-title {
     display: none;
   }
+  /* A longer word than TITLE (Vietnamese DANH HIỆU) wraps in its column. */
+  .rk-reward-title {
+    white-space: normal;
+    text-align: right;
+    line-height: 1.05;
+  }
   .rk-reward > .ui-price {
     min-width: 0;
     gap: 4px;

@@ -1,0 +1,215 @@
+# The game in six languages
+
+The owner asked (3 Dec 2026) for the game in **Vietnamese, Spanish,
+Simplified Chinese, Japanese and Korean**, besides English: each written the
+way its own players talk, **cute, funny and Gen Z, never rude**.
+
+This page is the plan, the rules for the code, and the voice of each
+language. Code: `apps/client/src/i18n/` (`index.ts`, and one folder per
+area of the game in `areas/`: `en.ts` and a file for each other language).
+
+## Where it stands
+
+| Part                                                                            | State      |
+| ------------------------------------------------------------------------------- | ---------- |
+| Languages, `t()`, the choice kept, `<html lang>`, CJK fonts                     | done       |
+| Settings (all four tabs, Skills, Language list)                                 | translated |
+| Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started | translated |
+| Lobby, top bar, mode menu, Play drawer, rooms, Quick Match, party               | translated |
+| Lobby fighter lines (quips), unlocks by level, Solo test's panel                | translated |
+| Results, rewards, level-up, daily gift, match recap, coach                      | translated |
+| Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
+| Missions, Journey, pets, player card, friends, ranks, match history             | translated |
+| Battle HUD words cast in the fight (floating combat words)                      | later      |
+| Raids, Spire, Plaza, chat                                                       | later      |
+| Fighter and skill names and descriptions (packages/shared)                      | later      |
+| Server messages (errors, toasts the server words)                               | later      |
+| The age gate's statements, account deletion messages                            | English    |
+| Privacy policy, terms, store listings                                           | English    |
+
+The last two rows are legal wording and store listings. **They stay in
+English in every language** (owner, 4 Dec 2026: "cứ để tiếng anh phần pháp
+lý cho chuẩn", keep the legal parts in English so they stay exact). Don't
+translate them; the buttons around them (Continue, Back) are translated.
+
+## Rollout: nobody gets a half-translated game
+
+While most screens are still English, the picker (Settings → Display →
+Language) is offered only on a device that opened the game once with
+`?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`). The owner and reviewers
+can read every translated screen; players see nothing new.
+
+When the Lobby, the battle and the results are translated, set
+`LANGUAGES_FOR_EVERYONE` in `i18n/index.ts` to `true`: every player gets the
+picker, and a first visit follows the phone's language
+(`deviceLocale()`: `vi-VN` → Vietnamese, `zh-CN` → Simplified, Traditional
+Chinese → the next language on the phone's list, else English). Picking a
+language in Settings is always the player's own choice after that, kept on
+the device (`ea-locale`).
+
+## Rules for the code
+
+- **Words go through `t()`** on a translated screen:
+  `t("settings.motion.note")`. Lines live by area of the game, one folder
+  each in `apps/client/src/i18n/areas/` (settings, lobby, hub…): `en.ts`,
+  the source, registered in `AREAS` (`i18n/lines.ts`), and `vi.ts`,
+  `es.ts`, `zh-Hans.ts`, `ja.ts`, `ko.ts` with the same keys in the same
+  order, gathered per language in `i18n/locales/`. A new line goes in all
+  six languages in the same change: TypeScript fails on a missing or extra
+  one, and `tests/unit/i18n.test.ts` on `{params}` that differ from English
+  or a key in two areas. A new area is a new folder, added to `AREAS` and
+  to each file in `locales/`.
+- **Only English is in the startup script.** Each other language is its
+  own script (`i18n/locales/`), loaded by `boot.ts` before the game's
+  scripts run, so `t()` stays synchronous and screens may word their lines
+  as they load. `scripts/verify-pwa.mjs` fails a build whose startup
+  scripts hold another language or outgrow their budget. Tests read every
+  language from `i18n/all.ts`; the game's code never imports it.
+- **Keys** name the screen, then the thing: `settings.logout.guestNote`.
+- **`{name}`** is filled by `t(key, { name })`. Escape a param that came
+  from a player (`escape(account.displayName)`); the lines themselves are
+  plain text with no `<`, `>`, `"` or `&entity;` (the unit test), safe in
+  HTML as they are. Markup goes around a line, never in it: Graphics' note
+  takes its bold word as a param.
+- **Never build a sentence from pieces** (`"Skill " + n + " · " + s + "s"`):
+  word order differs. One line with params: `"Skill {n} · {seconds}s cooldown"`.
+- **Names stay names**: fighters, bosses, Element Arena, Instagram's handle,
+  app icon names. Game words follow the glossary below.
+- **Changing language** (only in the hub) keeps the choice and loads the
+  game again, so every screen, the Lobby behind Settings included, comes
+  back in the new language; no screen has to redraw itself.
+- **Line breaks**: Japanese breaks between phrases (`word-break:
+auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
+  (`themes/poster/fonts.css`).
+- **Fonts**: Anton and Archivo carry Latin and Vietnamese. Chinese, Japanese
+  and Korean use the phone's own fonts (`themes/poster/fonts.css`), chosen
+  by `lang`, with a heavy cut under headings so a CJK title is as bold as
+  an Anton one. Nothing is downloaded.
+- **Room**: Spanish and Vietnamese run about a third longer than English,
+  Japanese katakana words long too. Settings' buttons are one width (9.25em):
+  a label must fit it. Look at every language at 667×375 before merging
+  (`tests/visual/settings-languages.spec.ts` checks Settings: no word cut,
+  no scroll, every control one size).
+
+## The voice
+
+One idea for all six: **a friend who plays the game with you**. Warm,
+playful, a little cheeky, and always clear.
+
+- **Buttons and labels are plain and short**: Open, Log out, Leave match.
+  Slang there makes a player stop and think. The fun goes in the small
+  lines under them, in toasts, empty states, rewards and celebrations.
+- **Warnings stay serious**: what a forfeit costs, losing guest progress,
+  a raid ending for the team. Clear first, cute never at their expense.
+- **No swear words, no insults, no crude jokes**, not even mild ones, in
+  any language: players include teenagers (the age gate). The unit test
+  holds a list per language; it is a floor, not the rule.
+- **Slang that lasts**: words most players of the language know, not this
+  month's meme, which dates the game in a year.
+- **Native first**: write what a player of that language would write, not
+  English word for word. A translation that reads like a translation is
+  wrong even when every word is right.
+
+### Tiếng Việt (vi)
+
+Xưng "bạn", nói về đội ngũ là "tụi mình". Thân thiện, lầy nhẹ, dễ thương:
+_nè, nha, luôn, xíu, hổng, chill, xịn, full topping, cực cháy_. Nút ngắn:
+Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen dùng:
+Game, raid, Open beta, fps. Không viết tắt kiểu chat (k, dc, ko) trong
+giao diện.
+
+### Español (es)
+
+Latinoamericano neutro, de **tú**, para jugadores en EE. UU. y
+Latinoamérica: _celular_, _agregar_, _mouse_, _control_ (not _móvil_,
+_añadir_, _ratón_, _mando_). Light, warm slang most speakers share:
+_a todo lo que da_, _modo zen_, _épico_, _ni modo_, _en serio_,
+diminutives (_chispitas_, _ligerita_, _solito_). Avoid words that are
+harmless in one country and rude in another.
+
+### 简体中文 (zh-Hans)
+
+Mainland Simplified, 称"你". Gaming words players use: 英雄 (fighters), 技能,
+冷却, 大招, 团本 (raid), 对战, 观战. Cute particles sparingly: 哦, 啦, ～.
+Gen Z flavour that ages well: 佛系, 拉满, 清晰到爆, 高能, 一网打尽. No 网络脏话
+(卧槽 and the like), no 谐音 jokes that hide one.
+
+### 日本語 (ja)
+
+Casual and friendly (だよ, してね), no keigo in game lines, never rude
+(no クソ, 死ね…). Game words as Japanese players say them: キャラ (fighters),
+スキル, クールダウン, 必殺技, レイド, BGM, 効果音, プラザ. Light youth flavour:
+まったり, 全部のせ, まるっと, 神クリップ. Prefer short katakana in buttons:
+"Player card" is プロフィール there, the longer プレイヤーカード does not fit.
+
+### 한국어 (ko)
+
+해요체, friendly and cute (~요!, 팡팡, 쑥쑥), no 반말 orders, no 욕설 or its
+초성 (ㅅㅂ, ㅈㄴ). Game words as Korean players say them: 캐릭터, 스킬, 쿨타임,
+궁극기, 레이드, 매치, 관전, 광장. MZ flavour that stays clean: 꿀잼, 실화?,
+풀옵션, 차분 모드.
+
+## Glossary
+
+| English                  | vi                          | es                                   | zh-Hans            | ja                             | ko                   |
+| ------------------------ | --------------------------- | ------------------------------------ | ------------------ | ------------------------------ | -------------------- |
+| Settings                 | Cài đặt                     | Ajustes                              | 设置               | 設定                           | 설정                 |
+| Fighter                  | Tướng                       | Luchador                             | 英雄               | キャラ                         | 캐릭터               |
+| Skill                    | Chiêu                       | Habilidad                            | 技能               | スキル                         | 스킬                 |
+| Ultimate                 | Tuyệt chiêu                 | Definitiva                           | 大招               | 必殺技                         | 궁극기               |
+| Cooldown                 | Hồi chiêu                   | Enfriamiento                         | 冷却               | クールダウン                   | 쿨타임               |
+| Basic attack             | Đánh thường                 | Ataque básico                        | 普通攻击           | 通常攻撃                       | 기본 공격            |
+| Match                    | Trận                        | Partida                              | 对战               | 試合                           | 매치                 |
+| Raid                     | Raid                        | Raid                                 | 团本               | レイド                         | 레이드               |
+| Room                     | Phòng                       | Sala                                 | 房间               | 部屋                           | 방                   |
+| Forfeit                  | Bị tính là thua             | Rendición                            | 认输               | 降参                           | 항복                 |
+| Plaza                    | Plaza                       | la Plaza                             | 广场               | プラザ                         | 광장                 |
+| Player card              | Thẻ người chơi              | Tarjeta de jugador                   | 玩家名片           | プロフィール                   | 플레이어 카드        |
+| Guest                    | Khách                       | Invitado                             | 游客               | ゲスト                         | 게스트               |
+| Graphics: Auto/High/Low  | Tự động / Cao / Thấp        | Auto / Alto / Bajo                   | 自动/高/低         | オート / 高 / 低               | 자동 / 높음 / 낮음   |
+| On / Off                 | Bật / Tắt                   | Sí / No                              | 开 / 关            | オン / オフ                    | 켬 / 끔              |
+| Mission                  | Nhiệm vụ                    | Misión                               | 任务               | ミッション                     | 미션                 |
+| Journey                  | Lộ trình                    | Travesía                             | 旅程               | 旅路                           | 여정                 |
+| Season                   | Mùa                         | Temporada                            | 赛季               | シーズン                       | 시즌                 |
+| Season tier              | Bậc                         | Tier                                 | 阶                 | ティア                         | 티어                 |
+| Level                    | Cấp                         | Nivel                                | 等级               | レベル                         | 레벨                 |
+| Rank                     | Hạng / Xếp hạng             | Rango                                | 段位               | ランク                         | 랭크                 |
+| Rank road / rank tier    | Thang hạng / bậc            | Ruta de rangos / rango               | 段位之路 / 段位    | ランクロード / ティア          | 랭크 로드 / 티어     |
+| Rating                   | điểm                        | puntos                               | 积分               | レート                         | 점수                 |
+| Placement matches        | trận định hạng              | partidas de clasificación            | 定级赛             | ランク決定戦                   | 배치고사             |
+| Mastery                  | Thông thạo                  | Maestría                             | 熟练度             | 熟練度                         | 숙련도               |
+| Title                    | Danh hiệu                   | Título                               | 称号               | 称号                           | 칭호                 |
+| Friends                  | Bạn bè                      | Amigos                               | 好友               | フレンド                       | 친구                 |
+| Party                    | tổ đội                      | grupo                                | 队伍               | パーティー                     | 파티                 |
+| Duel / Teams / FFA       | Solo / Đồng đội / Hỗn chiến | Duelo / Equipos / Todos contra todos | 单挑 / 组队 / 混战 | 決闘 / チーム戦 / 乱戦         | 1대1 / 팀전 / 개인전 |
+| Bot Easy / Normal / Hard | Dễ / Thường / Khó           | Fácil / Normal / Difícil             | 简单 / 普通 / 困难 | かんたん / ふつう / むずかしい | 쉬움 / 보통 / 어려움 |
+| Coins                    | xu                          | monedas                              | 金币               | コイン                         | 코인                 |
+| Daily gift               | Quà mỗi ngày                | Regalo diario                        | 每日礼物           | デイリーギフト                 | 일일 선물            |
+| Wardrobe                 | Tủ đồ                       | Vestidor                             | 衣橱               | クローゼット                   | 옷장                 |
+| Equip                    | Trang bị                    | Equipar                              | 装备               | 装備                           | 장착                 |
+| Pets                     | Thú cưng                    | Mascotas                             | 宠物               | ペット                         | 펫                   |
+| Skin                     | skin                        | aspecto                              | 皮肤               | スキン                         | 스킨                 |
+| Aura                     | Hào quang                   | Aura                                 | 光环               | オーラ                         | 오라                 |
+| Portrait frame           | Khung avatar                | Marco de retrato                     | 头像框             | アイコン枠                     | 프로필 테두리        |
+| Damage                   | Dame                        | Daño                                 | 伤害               | ダメージ                       | 피해 / 딜량          |
+| Round                    | hiệp                        | ronda                                | 局                 | ラウンド                       | 라운드               |
+| Dash                     | Lướt                        | Impulso                              | 冲刺               | ダッシュ                       | 대시                 |
+| Lobby                    | sảnh                        | Lobby                                | 大厅               | ロビー                         | 로비                 |
+| Level badge              | Lv                          | Nv                                   | Lv                 | Lv                             | Lv                   |
+| Getting started          | Hướng dẫn tân thủ           | Primeros pasos                       | 新手指引           | はじめてガイド                 | 시작 가이드          |
+| Guest pass               | vé khách                    | pase de invitado                     | 游客通行证         | ゲストパス                     | 게스트 패스          |
+| Ready check              | Điểm danh                   | ronda de listos                      | 准备确认           | 準備確認                       | 준비 확인            |
+| Solo test                | Tập solo                    | Práctica solo                        | 单人练习           | ソロ練習                       | 솔로 연습            |
+| Mythical (rarity)        | Thần thoại                  | Mítico                               | 神话               | ミシック                       | 신화                 |
+| Orb Shower               | Mưa Ngọc                    | Lluvia de Orbes                      | 球雨               | オーブシャワー                 | 오브 샤워            |
+| Plaza Today              | Plaza Hôm nay               | Plaza Hoy                            | 今日广场           | 今日のプラザ                   | 오늘의 광장          |
+| Blessing                 | phước lành                  | bendición                            | 祝福               | 加護                           | 축복                 |
+
+## Review
+
+The translations were written by a Claude session, not by native speakers.
+They follow each language's own conventions (Apple's and the big mobile
+games' words for settings, the slang above), but before
+`LANGUAGES_FOR_EVERYONE` goes on, a native speaker of each language should
+read every translated screen with `?lang=`: tone and slang are where a
+translation goes wrong without being wrong.

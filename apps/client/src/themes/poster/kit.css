@@ -34,6 +34,21 @@
   white-space: nowrap;
   line-height: 1.35;
 }
+/* In another language (i18n), room for Vietnamese marks without growing
+   the head: the title's line is as tall as its capitals need (1.15, not
+   1.35, so the kicker and the title fit the head together and the kicker
+   is no longer cut at the panel's top edge), the clip reaches past it both
+   ways so the marks over and under the capitals show, and it sits a little
+   higher, so the dots under NHIỆM VỤ clear the head's cream underline
+   instead of melting into it (667 × 375). The negative margins give the
+   padding's room back. */
+:root[data-ui="poster"]:not(:lang(en)) .ui-panel-head .ui-title {
+  line-height: 1.15;
+  padding-block: 0.2em 0.25em;
+  margin-block: -0.2em -0.25em;
+  position: relative;
+  top: -0.1em;
+}
 :root[data-ui="poster"] .ui-panel-head :is(.ui-kicker, small, p) {
   color: var(--head-dim);
 }

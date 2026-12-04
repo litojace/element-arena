@@ -9,6 +9,7 @@ import {
 import { itemPicture } from "./shop-ui";
 import { tierChip } from "./tier-chip";
 import { iconLabel } from "./menu-icons";
+import { t, type MessageKey } from "./i18n";
 import "./reward-reveal.css";
 
 /**
@@ -56,14 +57,17 @@ export function takeNewRewards(
   return RAID_REWARDS.filter((r) => earned.has(r.id) && !seen.has(r.id));
 }
 
-const SLOT_LABEL: Record<string, string> = {
-  title: "Title",
-  skin: "Colors",
-  frame: "Portrait frame",
-  aura: "Aura",
-  entrance: "Entrance",
-  victory: "Victory pose",
+const SLOT_LABEL: Record<string, MessageKey> = {
+  title: "results.slot.title",
+  skin: "results.slot.skin",
+  frame: "results.slot.frame",
+  aura: "results.slot.aura",
+  entrance: "results.slot.entrance",
+  victory: "results.slot.victory",
 };
+/** A slot's name ("Portrait frame") in the player's language. */
+const slotLabel = (slot: string) =>
+  SLOT_LABEL[slot] ? t(SLOT_LABEL[slot]) : slot;
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -93,7 +97,7 @@ export function raidRevealItem(r: RaidReward): RevealItem {
     id: r.id,
     slot: r.slot,
     name: r.name,
-    source: `${boss ? boss.name : "Boss raids"} · ${r.goal}`,
+    source: `${boss ? boss.name : t("results.reveal.bossRaids")} · ${r.goal}`,
     color: boss?.color,
   };
 }
@@ -109,7 +113,7 @@ export function rewardCard(
     r.slot === "title"
       ? `<span class="reveal-title-art">${escape(r.name)}</span>`
       : itemPicture(r.id, champion, `reveal-${r.id}`);
-  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${SLOT_LABEL[r.slot] ?? r.slot}</span>${r.slot === "title" ? "" : tierChip(r.id)}<span class="reveal-art">${art}</span><b class="reveal-name">${escape(r.name)}</b><small class="reveal-source">${escape(r.source)}</small></div></div>`;
+  return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${r.slot === "title" ? "" : tierChip(r.id)}<span class="reveal-art">${art}</span><b class="reveal-name">${escape(r.name)}</b><small class="reveal-source">${escape(r.source)}</small></div></div>`;
 }
 
 /**
@@ -132,7 +136,7 @@ export function showRewardReveal(
   root.id = "reward-reveal";
   root.setAttribute("role", "dialog");
   root.setAttribute("aria-modal", "true");
-  root.setAttribute("aria-label", "New reward unlocked");
+  root.setAttribute("aria-label", t("results.reveal.aria"));
   host.append(root);
   let index = 0;
   return new Promise<void>((resolve) => {
@@ -140,7 +144,22 @@ export function showRewardReveal(
       const r = rewards[index];
       const last = index === rewards.length - 1;
       const wearable = !!wear && r.slot !== "title";
-      root.innerHTML = `<div class="reveal-stage"><p class="reveal-eyebrow">New reward unlocked${rewards.length > 1 ? ` · ${index + 1} of ${rewards.length}` : ""}</p>${rewardCard(r, champion)}<div class="reveal-actions">${wearable ? `<button type="button" class="primary reveal-wear">${iconLabel("wardrobe", "Equip now")}</button>` : ""}<button type="button" class="${wearable ? "secondary" : "primary"} reveal-next">${last ? (wearable ? "Later" : "Awesome!") : "Next reward"}</button></div><p class="reveal-hint" role="status">${r.slot === "title" ? "Equip it from your profile." : wearable ? "Or equip it later in the Wardrobe." : "Equip it in the Wardrobe."}</p></div>`;
+      const eyebrow =
+        rewards.length > 1
+          ? t("results.reveal.count", { i: index + 1, n: rewards.length })
+          : t("results.reveal.aria");
+      const next = last
+        ? wearable
+          ? t("results.reveal.later")
+          : t("results.reveal.awesome")
+        : t("results.reveal.next");
+      const hint =
+        r.slot === "title"
+          ? t("results.reveal.hint.title")
+          : wearable
+            ? t("results.reveal.hint.later")
+            : t("results.reveal.hint.wardrobe");
+      root.innerHTML = `<div class="reveal-stage"><p class="reveal-eyebrow">${escape(eyebrow)}</p>${rewardCard(r, champion)}<div class="reveal-actions">${wearable ? `<button type="button" class="primary reveal-wear">${iconLabel("wardrobe", escape(t("results.reveal.equip")))}</button>` : ""}<button type="button" class="${wearable ? "secondary" : "primary"} reveal-next">${escape(next)}</button></div><p class="reveal-hint" role="status">${escape(hint)}</p></div>`;
       // Flip on the next frame so the turn animates.
       requestAnimationFrame(() =>
         root.querySelector(".reveal-card")?.classList.add("is-flipped"),
@@ -152,19 +171,20 @@ export function showRewardReveal(
         wearButton.onclick = async () => {
           const hint = root.querySelector(".reveal-hint")!;
           wearButton.disabled = true;
-          wearButton.textContent = "Equipping…";
+          wearButton.textContent = t("results.reveal.equipping");
           try {
             await wear(r);
-            wearButton.textContent = "Equipped ✓";
-            hint.textContent = "Equipped: it shows on all your fighters.";
-            button.textContent = last ? "Awesome!" : "Next reward";
+            wearButton.textContent = t("results.reveal.equipped");
+            hint.textContent = t("results.reveal.equippedHint");
+            button.textContent = last
+              ? t("results.reveal.awesome")
+              : t("results.reveal.next");
             button.className = "primary reveal-next";
             button.focus({ preventScroll: true });
           } catch {
             wearButton.disabled = false;
-            wearButton.textContent = "Equip now";
-            hint.textContent =
-              "Couldn't equip it right now. Try again, or use the Wardrobe.";
+            wearButton.textContent = t("results.reveal.equip");
+            hint.textContent = t("results.reveal.failed");
           }
         };
       button.onclick = () => {

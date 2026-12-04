@@ -3,6 +3,7 @@ import {
   pacificDate,
 } from "../../../../packages/shared/src/raid-roster";
 import { serverNow } from "../server-clock";
+import { t } from "../i18n";
 
 /**
  * The hub's longer countdowns (UI remodel step 4): the weekly goals' reset
@@ -11,14 +12,17 @@ import { serverNow } from "../server-clock";
  * starts its days, weeks and seasons.
  */
 
-/** "28 d 6 h", "7 h 12 min" or "5 min" (never less than a minute). */
+/**
+ * "28 d 6 h", "7 h 12 min" or "5 min" (never less than a minute), in the
+ * player's language.
+ */
 export function countdownText(ms: number) {
   const minutes = Math.max(1, Math.round(ms / 60_000));
   const d = Math.floor(minutes / 1440),
     h = Math.floor((minutes % 1440) / 60),
     m = minutes % 60;
-  if (d) return `${d} d ${h} h`;
-  return h ? `${h} h ${m} min` : `${m} min`;
+  if (d) return t("progress.time.dh", { d, h });
+  return h ? t("progress.time.hm", { h, m }) : t("progress.time.m", { m });
 }
 
 /** When the next Pacific Monday starts: the weekly goals reset then. */
