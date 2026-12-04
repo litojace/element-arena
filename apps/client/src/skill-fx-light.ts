@@ -824,10 +824,36 @@ function sunlinkCast(
   const fx = fxFor(scene);
   fx.ultimate(GOLD, 900);
   glitter(fx, x, y, 20, color, 1.4);
-  shot(fx.reduced ? 200 : 520, (k) => {
-    const rise = ease(Math.min(1, k * 2));
-    fx.glow(x, y - 30 - rise * 30, 50 * (1 - k * 0.3), GOLD, 0.7 * (1 - k));
-    fx.glow(x, y - 30 - rise * 30, 20, CREAM, 0.8 * (1 - k));
+  shot(fx.reduced ? 200 : 620, (k) => {
+    const rise = ease(Math.min(1, k * 2)),
+      sy = y - 30 - rise * 30;
+    fx.glow(x, sy, 50 * (1 - k * 0.3), GOLD, 0.7 * (1 - k));
+    fx.glow(x, sy, 20, CREAM, 0.8 * (1 - k));
+    if (fx.lavish && k < 0.75) {
+      const f = 1 - k / 0.75;
+      // The sun comes up: rays fan out from over Sunbara's head, turning.
+      for (let i = 0; i < 12; i++) {
+        const ang = (i * TAU) / 12 + k * 0.8,
+          inner = 22 + rise * 6,
+          outer = inner + (i % 2 ? 40 : 70) * ease(Math.min(1, k * 2.5));
+        fx.g
+          .lineStyle(i % 2 ? 2 : 3.5, i % 2 ? CREAM : GOLD, 0.8 * f)
+          .lineBetween(
+            x + Math.cos(ang) * inner,
+            sy + Math.sin(ang) * inner,
+            x + Math.cos(ang) * outer,
+            sy + Math.sin(ang) * outer,
+          );
+      }
+      // Morning light spreads over the ground in two warm rings.
+      const R = 24 + 96 * ease(k);
+      fx.floor
+        .lineStyle(4, GOLD, 0.7 * f)
+        .strokeEllipse(x, y, R * 2, R * 2 * SQ);
+      fx.floor
+        .lineStyle(2, CREAM, 0.6 * f)
+        .strokeEllipse(x, y, R * 1.4, R * 1.4 * SQ);
+    }
   });
 }
 
@@ -890,11 +916,47 @@ export function drawSunlink(
       );
     }
     fx.glow(sx, sy, 22, GOLD, 0.55 * pulse);
+    if (fx.lavish) {
+      // A shimmer winds round the ray, like heat over a summer road.
+      const pts = Array.from({ length: 25 }, (_, j) => {
+        const t = j / 24,
+          q = at(t),
+          wave = Math.sin(t * TAU * 3 - now / 120) * 6 * Math.sin(t * Math.PI);
+        return { x: q.x, y: q.y + wave };
+      });
+      fx.g.lineStyle(1.6, CREAM, 0.55 * pulse).strokePoints(pts, false);
+      // A small sunburst crowns the yuzu while the link holds.
+      for (let i = 0; i < 8; i++) {
+        const ang = (i * TAU) / 8 + now / 900,
+          l = i % 2 ? 9 : 14;
+        fx.g
+          .lineStyle(2, GOLD, 0.7 * pulse)
+          .lineBetween(
+            sx + Math.cos(ang) * 10,
+            sy + Math.sin(ang) * 10,
+            sx + Math.cos(ang) * (10 + l),
+            sy + Math.sin(ang) * (10 + l),
+          );
+      }
+    }
   }
   // A halo of sun turning round the ally's feet, and its glow.
   const r = self ? 30 : 34;
   fx.glow(tx, ty, r * 1.3, color, 0.35 * pulse, true);
   fx.floor.lineStyle(3, GOLD, 0.8).strokeEllipse(tx, ty, r * 2, r * 2 * SQ);
+  if (fx.lavish)
+    // Sunbeam ticks turning the other way just outside the halo.
+    for (let i = 0; i < 10; i++) {
+      const ang = (i * TAU) / 10 - now / 900;
+      fx.floor
+        .lineStyle(2, CREAM, 0.6 * pulse)
+        .lineBetween(
+          tx + Math.cos(ang) * (r + 6),
+          ty + Math.sin(ang) * (r + 6) * SQ,
+          tx + Math.cos(ang) * (r + 14),
+          ty + Math.sin(ang) * (r + 14) * SQ,
+        );
+    }
   for (let i = 0; i < 6; i++) {
     const ang = (i * TAU) / 6 + now / 700;
     fx.floorSolid

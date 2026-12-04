@@ -535,6 +535,47 @@ function krakenLand(
       .fillEllipse(x, y, r * 2 * out, r * 2 * SQ * out);
     fx.shockwave(x, y, r * out, k, color, 6);
     fx.glow(x, y - 10, r * (1 - k * 0.5), color, 0.5 * fade);
+    if (fx.lavish) {
+      // A crown of ink splashes up round the body, then falls back.
+      const up = Math.sin(Math.min(1, k * 1.6) * Math.PI);
+      for (let i = 0; i < 10; i++) {
+        const aa = (i * TAU) / 10 + hash(i + 3) * 0.3,
+          bx = x + Math.cos(aa) * r * 0.45 * (0.6 + out * 0.4),
+          by = y + Math.sin(aa) * r * 0.45 * SQ * (0.6 + out * 0.4),
+          h = (22 + hash(i * 5) * 20) * up;
+        fx.g
+          .fillStyle(i % 2 ? INK_DEEP : INK_BLACK, 0.9 * fade)
+          .fillTriangle(bx - 5, by, bx + 5, by, bx + Math.cos(aa) * 8, by - h);
+      }
+      // Tentacle tips curl up round the crash, then sink.
+      if (k < 0.8)
+        for (let i = 0; i < 4; i++) {
+          const aa = (i * TAU) / 4 + 0.6,
+            px = x + Math.cos(aa) * r * 0.8,
+            py = y + Math.sin(aa) * r * 0.8 * SQ,
+            rise = Math.sin((k / 0.8) * Math.PI);
+          tentacle(
+            fx,
+            px,
+            py,
+            -Math.PI / 2,
+            30 * rise,
+            i % 2 ? 1.2 : -1.2,
+            8,
+            rise,
+          );
+        }
+      // A second, violet ring a beat behind.
+      if (k > 0.15)
+        fx.shockwave(
+          x,
+          y,
+          r * 1.3 * ease((k - 0.15) / 0.85),
+          (k - 0.15) / 0.85,
+          ARM_LIGHT,
+          4,
+        );
+    }
   });
 }
 function inkCast(
@@ -658,6 +699,30 @@ function graspWindup(
       .fillEllipse(px, py, 22 * rise + 2, 9 * rise + 1);
     tentacle(fx, px, py, -Math.PI / 2 + wave, 34 * rise, 1.6 + wave, 8, rise);
   }
+  if (fx.lavish) {
+    // Ripples run out over the ink, faster as the grasp gathers.
+    for (let i = 0; i < 3; i++) {
+      const rr = range * (((now / (700 - k * 300) + i / 3) % 1) * 0.95);
+      fx.floor
+        .lineStyle(1.8, ARM_LIGHT, (0.15 + k * 0.4) * (1 - rr / range))
+        .beginPath()
+        .arc(x, y, rr, angle - spread, angle + spread)
+        .strokePath();
+    }
+    // Bubbles rise and pop on the pool's surface.
+    for (let i = 0; i < 7; i++) {
+      const life = (now / 600 + hash(i * 17)) % 1,
+        ang = angle - spread + 2 * spread * hash(i * 5 + Math.floor(now / 600)),
+        d = range * (0.25 + hash(i * 3) * 0.65) * Math.min(1, 0.3 + k);
+      fx.floor
+        .lineStyle(1.4, SUCKER, 0.6 * (1 - life) * (0.4 + k * 0.6))
+        .strokeCircle(
+          x + Math.cos(ang) * d,
+          y + Math.sin(ang) * d,
+          2 + life * 6,
+        );
+    }
+  }
   // Eyes glinting over the pool.
   fx.glow(x, y - 30, 30 + k * 30, color, 0.3 + k * 0.4);
   if (!fx.reduced && k > 0.6 && Math.floor(now / 60) % 2 === 0)
@@ -729,6 +794,41 @@ function krakenGrasp(
       .beginPath()
       .arc(x, y, wave, angle - spread, angle + spread)
       .strokePath();
+    if (fx.lavish && k < 0.5) {
+      const f = 1 - k / 0.5;
+      // Ink spikes splash up along the wave's front.
+      for (let i = 0; i < 12; i++) {
+        const ang = angle - spread + (2 * spread * (i + 0.5)) / 12,
+          bx = x + Math.cos(ang) * wave,
+          by = y + Math.sin(ang) * wave,
+          h = (14 + hash(i * 7) * 16) * f;
+        fx.g
+          .fillStyle(i % 2 ? INK_DEEP : INK_BLACK, 0.85 * f)
+          .fillTriangle(
+            bx - 5,
+            by,
+            bx + 5,
+            by,
+            bx + (hash(i) - 0.5) * 8,
+            by - h,
+          );
+        fx.g
+          .fillStyle(SUCKER, 0.8 * f)
+          .fillCircle(bx + (hash(i) - 0.5) * 8, by - h - 3, 2);
+      }
+      // Each arm breaks the surface in a ring of ink.
+      for (const arm of arms) {
+        const rr = 10 + 30 * ease(k / 0.5);
+        fx.floor
+          .lineStyle(2.5, ARM_LIGHT, 0.7 * f)
+          .strokeEllipse(
+            x + Math.cos(arm.ang) * arm.d,
+            y + Math.sin(arm.ang) * arm.d,
+            rr * 2,
+            rr * 2 * SQ,
+          );
+      }
+    }
     // Arms: up from the floor (first third), then whip in toward the caster.
     for (const arm of [...arms].sort(
       (p, q) => Math.sin(p.ang) - Math.sin(q.ang),

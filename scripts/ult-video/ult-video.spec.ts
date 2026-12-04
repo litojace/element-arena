@@ -42,6 +42,8 @@ const VIEW = {
 const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
 
 test("ultimate clips", async ({ browser }) => {
+  // About two minutes a champion on the container's CPU renderer.
+  test.setTimeout(60_000 + CHAMPIONS.length * 240_000);
   const context = await browser.newContext({
     viewport: VIEW,
     deviceScaleFactor: 2,

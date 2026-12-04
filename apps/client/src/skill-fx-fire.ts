@@ -841,6 +841,20 @@ function chestnutLob(
   if (storm) fx.shake(120, 0.003);
   shot(fx.reduced ? 160 : 380, (k) => {
     fx.glow(tx, ty, (storm ? 50 : 30) * (1 - k * 0.5), color, 0.8 * (1 - k));
+    // The storm's launch: a ring of heat off the tail and flame streaks
+    // flaring up after the volley (High and Medium).
+    if (storm && fx.lavish) {
+      fx.shockwave(tx, y, 20 + 70 * ease(k), k, GOLD, 7);
+      for (let i = 0; i < 5; i++) {
+        const off = (i - 2) * 0.35,
+          h = ease(k) * 220,
+          bx = tx + Math.cos(angle + off) * k * 60,
+          by = ty - h + Math.sin(angle + off) * k * 26;
+        fx.g
+          .lineStyle(3 * (1 - k) + 1, i % 2 ? GOLD : HOT, 0.7 * (1 - k))
+          .lineBetween(bx, by, bx - Math.cos(angle + off) * 16, by + 46);
+      }
+    }
     for (let i = 0; i < n; i++) {
       const off = (i - (n - 1) / 2) * 0.35,
         h = ease(k) * 260,
@@ -1221,6 +1235,22 @@ function chestnutStorm(g: G, z: Zone, progress: number, now: number) {
     // Five marks glow at once in a creeping storm: each glows smaller (its
     // rings still show the true area).
     landingMark(fx, z.x, z.y, r, c, k, now, creep ? 0.6 : 1);
+    // Chevrons closing in on the mark as the chestnuts come down.
+    if (fx.lavish)
+      for (let i = 0; i < 3; i++) {
+        const a0 = (i * TAU) / 3 + Math.PI / 2,
+          d = r * (1.35 - k * 0.5),
+          px = z.x + Math.cos(a0) * d,
+          py = z.y + Math.sin(a0) * d * SQ,
+          s = 9;
+        fx.floor
+          .lineStyle(3, GOLD, 0.35 + k * 0.55)
+          .beginPath()
+          .moveTo(px + Math.cos(a0 + 2.4) * s, py + Math.sin(a0 + 2.4) * s * SQ)
+          .lineTo(px, py)
+          .lineTo(px + Math.cos(a0 - 2.4) * s, py + Math.sin(a0 - 2.4) * s * SQ)
+          .strokePath();
+      }
     fx.floor
       .lineStyle(6, c, 0.25 + k * 0.3)
       .strokeEllipse(z.x, z.y, r * 2, r * 2 * SQ);
@@ -1260,6 +1290,32 @@ function chestnutStorm(g: G, z: Zone, progress: number, now: number) {
       ),
     );
     fx.decal({ kind: "molten", x: z.x, y: z.y, r: r * 0.5, color: c, life: 4 });
+    // Each blast: tongues of fire lick out over the ground and shell
+    // shards skid away (lines and fills, High and Medium).
+    if (fx.lavish)
+      shotOn(g.scene)(460, (k) => {
+        const reach = r * (0.6 + ease(k) * 0.75),
+          fade = 1 - k;
+        for (let i = 0; i < 7; i++) {
+          const a0 = (i * TAU) / 7 + hash(z.id + i) * 0.4,
+            w = 0.12,
+            len = reach * (0.75 + hash(z.id * 5 + i) * 0.35);
+          fx.floor
+            .fillStyle(i % 2 ? GOLD : c, 0.6 * fade)
+            .fillTriangle(
+              z.x + Math.cos(a0 - w) * r * 0.3,
+              z.y + Math.sin(a0 - w) * r * 0.3 * SQ,
+              z.x + Math.cos(a0 + w) * r * 0.3,
+              z.y + Math.sin(a0 + w) * r * 0.3 * SQ,
+              z.x + Math.cos(a0) * len,
+              z.y + Math.sin(a0) * len * SQ,
+            );
+        }
+        if (k < 0.15)
+          fx.floor
+            .fillStyle(HOT, 0.5 * (1 - k / 0.15))
+            .fillEllipse(z.x, z.y, r * 0.9, r * 0.9 * SQ);
+      });
     if (creep) return;
     shotOn(g.scene)(fx.reduced ? 260 : 820, (k) => {
       fx.glow(z.x, z.y - 30, r * 1.1, HOT, 0.6 * Math.max(0, 1 - k / 0.12));
