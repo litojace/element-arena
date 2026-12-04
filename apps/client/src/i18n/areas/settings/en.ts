@@ -93,7 +93,7 @@ export const settings = {
   "settings.beta.note":
     "The game is still growing, and things may change. Tell us what you think.",
   "settings.beta.button": "Support",
-  "settings.instagram.note": "@elementarena.usa: news, new fighters and clips.",
+  "settings.instagram.note": "@tussletails: news, new fighters and clips.",
   "settings.credits": "Credits",
   "settings.credits.note": "Who and what made the game.",
   "settings.privacy": "Privacy policy",
