@@ -978,7 +978,7 @@ export const players = strings(
       "players.titles.on": "Título puesto. Ya lo ven los demás.",
       "players.titles.off": "Título quitado.",
 
-      "players.journey": "Aventura",
+      "players.journey": "Travesía",
       "players.journey.tier": "Nivel {tier} / {tiers} · {theme}",
       "players.journey.note": "Niveles y el camino de temporada",
       "players.journey.progress": "Progreso al siguiente nivel",
@@ -1833,7 +1833,7 @@ export const players = strings(
       "players.titles.on": "称号を装備したよ。みんなにもう見えてる。",
       "players.titles.off": "称号を外したよ。",
 
-      "players.journey": "旅路",
+      "players.journey": "ジャーニー",
       "players.journey.tier": "ティア {tier} / {tiers} · {theme}",
       "players.journey.note": "レベルとシーズンロード",
       "players.journey.progress": "次のレベルまで",

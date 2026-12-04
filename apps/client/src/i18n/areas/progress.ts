@@ -865,9 +865,9 @@ export const progress = strings(
       "progress.journey.ring.level": "Nivel",
       "progress.journey.ring.label":
         "Nivel {level}, {percent}% para el siguiente",
-      "progress.journey.tierCount": "Escalón {tier} / {tiers}",
-      "progress.journey.tierProgress": "Progreso de escalón de temporada",
-      "progress.journey.allTiers": "Los {tiers} escalones conseguidos",
+      "progress.journey.tierCount": "Tier {tier} / {tiers}",
+      "progress.journey.tierProgress": "Progreso de tier de temporada",
+      "progress.journey.allTiers": "Los {tiers} tiers conseguidos",
       "progress.journey.toTier": "{into} / {need} XP al {next}",
       "progress.journey.endsIn": "Acaba en {time}",
       "progress.journey.nextAdventure": "Lo que sigue",
@@ -880,9 +880,9 @@ export const progress = strings(
       "progress.journey.tier.earned": "conseguido",
       "progress.journey.tier.next": "siguiente",
       "progress.journey.tier.coinsLabel":
-        "Escalón {tier}: {coins} monedas, {state}",
+        "Tier {tier}: {coins} monedas, {state}",
       "progress.journey.tier.coins": "+{coins}",
-      "progress.journey.tier.itemLabel": "Escalón {tier}: {name}, {state}",
+      "progress.journey.tier.itemLabel": "Tier {tier}: {name}, {state}",
       "progress.journey.slot.frame": "Marco",
       "progress.journey.slot.aura": "Aura",
       "progress.journey.slot.skin": "Colores",
@@ -905,9 +905,9 @@ export const progress = strings(
         "Todos los premios de nivel son tuyos.",
       "progress.journey.seasonRoad": "Camino de temporada",
       "progress.journey.seasonRoadNote":
-        "{tiers} escalones · {cosmetics} cosméticos · cada escalón paga {coins} monedas",
+        "{tiers} tiers · {cosmetics} cosméticos · cada tier paga {coins} monedas",
       "progress.journey.seasonRoadLabel":
-        "Camino de temporada, escalón {tier} de {tiers}",
+        "Camino de temporada, tier {tier} de {tiers}",
       "progress.journey.weeklyGoals": "Metas semanales",
       "progress.journey.goalXpEach": "+{xp} XP cada una",
       "progress.journey.resetsIn": "Se reinicia en {time}",
@@ -949,19 +949,19 @@ export const progress = strings(
       "progress.journey.arcade.duel": "1v1 privado",
       "progress.journey.arcade.teams": "2v2 privado",
       "progress.journey.arcade.bot": "Jugar vs IA",
-      "progress.journey.source.season": "Escalón {tier} de temporada",
+      "progress.journey.source.season": "Tier {tier} de temporada",
       "progress.journey.source.earlier": "Una temporada pasada",
       "progress.journey.preview.yourLevel": "Tu nivel",
       "progress.journey.preview.seasonXp": "XP de temporada",
       "progress.journey.preview.howLevel":
         "Llega al nivel {level}. Cada partida, raid y misión diaria da XP.",
       "progress.journey.preview.howSeason":
-        "Llega al escalón {tier} de la temporada {season} ({xp} XP de temporada).",
+        "Llega al tier {tier} de la temporada {season} ({xp} XP de temporada).",
       "progress.journey.preview.howEarlier":
         "Un premio de una temporada pasada.",
       "progress.journey.preview.levelKicker": "Premio de nivel · {source}",
       "progress.journey.preview.seasonKicker":
-        "Premio de temporada · Escalón {tier}",
+        "Premio de temporada · Tier {tier}",
       "progress.journey.preview.seasonKickerOld":
         "Premio de temporada · {source}",
       "progress.journey.preview.whatItIs": "Qué es",
@@ -981,7 +981,7 @@ export const progress = strings(
       "progress.journey.foot.arriving": "Llega pronto",
       "progress.journey.foot.keepLevelling": "Sigue subiendo de nivel",
       "progress.journey.foot.seasonXp": "{source} · {xp} XP de temporada",
-      "progress.journey.wardrobe": "Clóset",
+      "progress.journey.wardrobe": "Vestidor",
       "progress.journey.equip": "Equipar",
       "progress.journey.equipped": "Equipado",
       "progress.journey.equipping": "Equipando…",
@@ -1654,7 +1654,7 @@ export const progress = strings(
       "progress.journey.foot.arriving": "もうすぐ届くよ",
       "progress.journey.foot.keepLevelling": "レベル上げを続けよう",
       "progress.journey.foot.seasonXp": "{source} · シーズンXP {xp}",
-      "progress.journey.wardrobe": "衣装",
+      "progress.journey.wardrobe": "クローゼット",
       "progress.journey.equip": "装備",
       "progress.journey.equipped": "装備中",
       "progress.journey.equipping": "装備中…",
@@ -1784,8 +1784,8 @@ export const progress = strings(
       "progress.missions.ready": "새 미션 도착!",
       "progress.missions.failed": "잘 안 됐어요. 다시 해 볼까요?",
 
-      "progress.gift.label": "매일 선물",
-      "progress.gift.kicker": "매일 선물 · {days}일 중 {day}일째",
+      "progress.gift.label": "일일 선물",
+      "progress.gift.kicker": "일일 선물 · {days}일 중 {day}일째",
       "progress.gift.taken": "받음: {gift}",
       "progress.gift.tomorrow": "내일: {gift}",
       "progress.gift.today": "오늘: {gift}",
