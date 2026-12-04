@@ -7,6 +7,7 @@ import {
   skipTour,
   snap,
 } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
 
 // Dens (docs/lobby-dens.md): the room behind the Lobby's stage, the Den
 // button and its picker, buying a den, a guest standing in the leader's den,
@@ -416,6 +417,7 @@ for (const lang of ["es", "vi"]) {
             .map((e) => e.textContent),
         ),
       ).toEqual([]);
+      await expectMarksWhole(page, `lobby-den-picker-${lang}-667x375`);
       await snap(page, info, `lobby-den-picker-${lang}-667x375`);
       expect(errors).toEqual([]);
     } finally {
