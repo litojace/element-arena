@@ -86,6 +86,33 @@ export const SCENES: Scene[] = [
   },
 ];
 
+/**
+ * One raid per boss, for the website's raid stage (owner, 4 Dec: "real,
+ * higher-resolution pictures for the raids"), in the Raid Hub's order. Four
+ * climbers round the boss, every ultimate going off. Kept apart from SCENES,
+ * which Instagram's specs walk too.
+ */
+export const RAID_SCENES: Scene[] = [
+  "grumblecrag",
+  "tidewyrm",
+  "gloomshade",
+  "somnara",
+  "prismatail",
+  "emberwing",
+  "storm-twins",
+].map((boss) => ({
+  name: `raid-${boss}`,
+  room: ["raid", { boss }],
+  mode: "raid",
+  boss,
+  fighters: [
+    ["Blaze", "voltkit", 620, 560],
+    ["Frost", "glacelle", 980, 560],
+    ["Moss", "cindrake", 560, 330],
+    ["Hoot", "halcyra", 1040, 330],
+  ],
+}));
+
 export async function stage(page: Page, s: Scene) {
   await page.evaluate(async (s) => {
     const w = window as any;
@@ -141,6 +168,14 @@ export async function stage(page: Page, s: Scene) {
       tick: 0,
       keep() {
         a.deadline = a.time + 80;
+        // Tidelotl dives as the fight warms up: keep it above the water, so
+        // the picture shows the boss (the website's raid stage).
+        if (s.boss === "tidewyrm") {
+          a.raid.submerged = false;
+          a.raid.warnings = a.raid.warnings.filter(
+            (w: any) => w.kind !== "dive",
+          );
+        }
         heroes.forEach((h: any, i: number) => {
           h.hp = Math.max(h.hp, full[i] * 0.6);
         });

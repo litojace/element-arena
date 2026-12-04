@@ -15,15 +15,22 @@ import {
   openPlayPanel,
   pushUntilBattle,
 } from "../../tests/visual/helpers";
-import { CLEAN, SCENES, TICKS, stage, step } from "./scenes";
+import { CLEAN, RAID_SCENES, SCENES, TICKS, stage, step } from "./scenes";
 
 const OUT = "site-clips/scenes";
 
-for (const s of SCENES)
+/** SCENES=a,b records only those (by name). */
+const ONLY = process.env.SCENES?.split(",");
+for (const s of [...SCENES, ...RAID_SCENES].filter(
+  (s) => !ONLY || ONLY.includes(s.name),
+))
   test(`scene ${s.name}`, async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 874, height: 402 },
-      deviceScaleFactor: 3,
+      // Four device pixels: the website draws these up to about 700 CSS
+      // pixels wide on a 2x desktop and 450 on a 3x phone (owner, 4 Dec:
+      // "sharper pictures").
+      deviceScaleFactor: 4,
       isMobile: true,
       hasTouch: true,
     });

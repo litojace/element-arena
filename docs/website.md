@@ -342,11 +342,69 @@ nothing reads it, so the page must not use it (`site.test.ts` fails on a
 weekday name). From 600 px wide the splash and its words sit side by side, never on top
 of each other, so no word covers a boss's face (owner, 26 Nov); each boss's
 `face` in gen-data keeps its face in view where the picture is cut. Only
-the boss on show downloads its splash (`img/raids/`,
-from the game's raid splash art by `make-images.py`). The panels and picks
+the boss on show downloads its picture, a real fight on that boss
+(`img/raids/<boss>-fight-*`, Round 8; it was the raid splash art before). The panels and picks
 are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
+
+## Round 8: sharp pictures, smooth swaps, framed paintings (owner, 4 Dec)
+
+The owner's notes on the live redesign (through the coordinator, about
+12:30 PM PT): raids should show real, sharper pictures; the Plaza's are
+blurry; switching pictures goes black and isn't smooth; some hero paintings
+have too much floor under the fighters; and at about 900 px wide the hero's
+words looked cut off.
+
+- **Real raid pictures.** The raid stage shows each boss's own fight, not its
+  splash: `RAID_SCENES` in `scripts/site-clips/scenes.ts` stages four
+  climbers round each of the seven bosses in the real client and server,
+  every ultimate going off (kept apart from `SCENES`, which Instagram's
+  specs walk too). `make-scenes.py raids` cuts the frame picked by eye 3:2:
+  `img/raids/<boss>-fight-960/1440`. Tidelotl dives as the fight warms up,
+  so its scene keeps it above the water. The splash copies are gone
+  (`make-images.py` makes only the picks' portraits).
+- **Sharp everywhere.** Fights are captured at four device pixels, modes
+  exported at 640/960/1440, the Plaza's places at 640/1280/1600, the picks'
+  thumbnails at twice their old size (skins 384, Plaza, pets and dens 480 ×
+  320; `make-skin-clips.py --thumbs` cuts them from the posters), and each
+  `sizes` says how wide the page really draws the picture. The Plaza tab
+  draws its picture at most 780 px wide on a desktop (its numbers stand
+  beside it) instead of across the whole band. `website.spec.ts` ("every
+  picture is sharp") checks every picture on show, in every tab, has the
+  pixels it is drawn at, at 390 × 844 (3x), 852 × 393 (3x) and
+  1440 × 900 (2x).
+- **No black between pictures.** Every stage that swaps one picture for
+  another (the raid boss, the Shop's pieces and heritage sets, the Plaza's
+  places, the pets, the dens, the tabs) waits for the next one's pictures to
+  download and decode (`decodeIn` in `site.js`, at most 4 s), then lays it
+  over the last in the same grid cell and fades between them (`crossfade`,
+  0.42 s; at once with motion paused). A pick or tab under the pointer or
+  focus starts its download before the tap, and a turning stage fetches the
+  next one while the current one is on show. The view-transition "cut" for
+  these is gone: it captured the stage before the new picture had drawn.
+  `website.spec.ts` ("never shows an empty stage") delays every picture by
+  0.7 s and checks through each swap that something is always drawn and
+  nothing on show is blank; with the decode taken out it fails.
+- **Each painting framed round its fighters** (replaces 29 Nov's "scaled
+  just enough to fill the frame"): the hero's frame is 1.9:1 at every size,
+  and each painting has its own window: `--fy` (how far down, 0 to 1),
+  `--fx` (how far across) and `--z` (a little zoom where the fighters are
+  small, at most 1.15, so a 1536 px painting is never drawn past its own
+  pixels on a 2x desktop). The values are chosen per painting so the
+  fighters fill the frame with room above their heads and their feet in it;
+  all 13 were checked at 390 × 844, 667 × 375, 900 × 700 and 1440 × 900.
+  The no-blur rule stands: the zoom stays inside the painting's pixels.
+  "Free to play" and "Open beta" moved off the painting (under it on a phone
+  held upright, beside it held sideways, over the frame's top edge on a
+  desktop), so no sticker covers a fighter.
+- **900 to 1280 px wide:** checked at 900 × 700, 960 × 600, 1100 × 800,
+  1280 × 720 and short windows (900 × 480, 1100 × 500, 1280 × 460): nothing
+  runs past the right edge or is clipped, and the bar's logo is whole. The
+  cut-off words in the owner's picture were most likely the screenshot's
+  own crop. Nothing on the page is sized from `100vw` (which would overshoot
+  by a desktop's scrollbar) except the champion panel's width, which also
+  subtracts a margin.
 
 ## Round 7: fewer screens, what's new up front (owner, 4 Dec)
 
@@ -597,11 +655,10 @@ which skips the larger widths without it). The master is not in the repo
 heights, so a phone picks a copy wide enough for the crop.
 
 The gallery's paintings (`img/gallery/`, `make-images.py gallery`) are
-the game's loading paintings, whole and uncut; the page scales each just
-enough to fill the hero frame (owner, 29 Nov: no zooming in to the
-fighters, no blur at the sides), so a painting's whole width shows and its
-fighters stand where they were painted. Each slide's `--y` (its vertical
-object-position) keeps its fighters' heads and feet in the frame.
+the game's loading paintings, whole and uncut. The page frames each round
+its fighters (Round 8, owner 4 Dec: "too much left over at the bottom"):
+`--fx`, `--fy` and `--z` per slide, the zoom at most 1.15 so nothing is drawn
+past its own pixels (owner, 29 Nov: no blur).
 
 ## Preview locally
 
@@ -668,6 +725,8 @@ and Google Play badges linking to the listings (Apple and Google allow their
 badges only for a live listing), and add the app links to the hero.
 
 ## Progress (keep current)
+
+Round 8 (owner, 4 Dec, afternoon): see "Round 8" above.
 
 Round 7 (owner, 4 Dec): see "Round 7" above.
 
