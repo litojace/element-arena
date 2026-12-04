@@ -304,7 +304,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "{pet}의 능력",
   "progress.pets.wakeGroup": "능력 깨우기",
   "progress.pets.fair":
-    "능력은 봇, 보스, 스파이어에서 통해요. 사람과 싸울 때 펫은 그냥 귀여운 동행이에요. 능력이 잠들어도 펫은 계속 내 거고, 스킨도 영원히 내 거예요.",
+    "능력은 봇, 보스, 스파이어에서 통해요. 봇도 같은 종류의 펫을 데려와요. 사람과 싸울 때 펫은 그냥 귀여운 동행이에요. 능력이 잠들어도 펫은 계속 내 거고, 스킨도 영원히 내 거예요.",
   "progress.pets.power.mend": "치유",
   "progress.pets.power.mend.text": "공격받을 때: 10% 확률로 체력 5% 회복.",
   "progress.pets.power.thorns": "가시",

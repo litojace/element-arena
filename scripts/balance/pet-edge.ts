@@ -7,6 +7,9 @@
  *   npx tsx scripts/balance/pet-edge.ts <sproutling|quillpup|shellkin|none> <shard> <shards> <games> <expert|hard|normal|easy> <out.json>
  *
  * "none" plays the same matches with no pet, for the noise floor.
+ * PET_MIRROR=1 gives the other side a pet of the same species too, in its
+ * own look, as a bot brings one against a person's (Arena.syncBotPets):
+ * what a pet is worth against bots now.
  * RR_SEED and RR_ONLY work as in round-robin.ts. PET_TUNE='{"chance":0.1}'
  * tries other numbers for the pet's power before changing pets.ts.
  */
@@ -16,6 +19,7 @@ import {
   isPetSpecies,
   PETS,
   PET_POWERS,
+  botPetLoadout,
   type PetSpecies,
 } from "../../packages/shared/src/index.ts";
 import { Arena } from "../../apps/server/src/simulation.ts";
@@ -56,6 +60,8 @@ for (let i = 0; i < ids.length; i++)
       const holder = petOnA ? A : B;
       if (pet)
         holder.pet = { species: pet, skin: `pet-${pet}-classic`, power: true };
+      if (pet && process.env.PET_MIRROR)
+        (petOnA ? B : A).pet = botPetLoadout(pet, "bot", holder.pet!.skin);
       arena.bots.set("A", new BotBrain("A", level, seed));
       arena.bots.set("B", new BotBrain("B", level, seed * 7 + 3));
       arena.start();

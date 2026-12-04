@@ -79,6 +79,8 @@ import {
   PET_POWERS,
   PET_RULES,
   PETS,
+  botPetLoadout,
+  type PetLoadout,
   type PetPower,
 } from "../../../packages/shared/src/index.js";
 import { chooseRite, type BotBrain } from "./bot.js";
@@ -387,6 +389,13 @@ export class Arena {
    * still walking it (a crash, found by the Expert balance run, 3 Dec).
    */
   petReflects: { source: string; pet: string; amount: number }[] = [];
+  /**
+   * Bots here bring a pet to match a person's (`syncBotPets`). Raids and
+   * the Spire turn it off: their bots are stand-ins and Echoes.
+   */
+  botPets = true;
+  /** The pet `syncBotPets` gave each bot: the only ones it changes. */
+  private botPetGiven = new Map<string, PetLoadout>();
   constructor(
     public code: string,
     mode: MatchMode = "duel",
@@ -1189,7 +1198,7 @@ export class Arena {
     const pet = this.petPower(target, source, dealt);
     if (pet === "guard") dealt *= PET_POWERS.guard.cut;
     if (pet === "thorns") {
-      // Blocked whole: no damage, charge, status or push; half goes back.
+      // Blocked whole: no damage, charge, status or push; part goes back.
       this.petReflect(source!, target, dealt * PET_POWERS.thorns.reflect);
       return;
     }
@@ -1377,10 +1386,50 @@ export class Arena {
     if (!p.pet?.power) return false;
     // A plan that ran out mid-session (the server read it at join).
     if (p.pet.until !== undefined && Date.now() >= p.pet.until) return false;
+    // A bot's pet is there only while a person's is awake (syncBotPets).
+    if (p.pet === this.botPetGiven.get(p.id)) return true;
     const side = this.teamOf(p);
     return !this.players.some(
       (o) => o !== p && this.teamOf(o) !== side && this.isPerson(o),
     );
+  }
+  /**
+   * Bots bring pets too (owner, 4 Dec 2026): while a person's pet power is
+   * awake here (no enemy of theirs is a person), every bot in the match
+   * has a pet of that species with its power awake, so a bought power
+   * never makes a fight against bots one-sided. Several people: the bots
+   * take their species in turn. Once no person's power is awake, the bots'
+   * pets go. Run every tick (a pet is read after the player joins, and a
+   * plan can end mid-match); it changes a fighter only when its pet should
+   * change, and never a pet it did not give (balance runs and tests).
+   */
+  syncBotPets() {
+    const awake: PetLoadout[] = [];
+    for (const p of this.players)
+      if (p.pet && this.isPerson(p) && this.petAwake(p)) awake.push(p.pet);
+    let turn = 0;
+    for (const p of this.players) {
+      if (!this.bots.has(p.id)) continue;
+      const given = this.botPetGiven.get(p.id);
+      if (p.pet && p.pet !== given) continue;
+      const source = awake.length ? awake[turn++ % awake.length] : undefined;
+      if (!source) {
+        if (given) {
+          if (p.pet === given) p.pet = undefined;
+          this.botPetGiven.delete(p.id);
+        }
+        continue;
+      }
+      if (
+        p.pet &&
+        given?.species === source.species &&
+        given.skin !== source.skin
+      )
+        continue;
+      const pet = botPetLoadout(source.species, p.id, source.skin);
+      p.pet = pet;
+      this.botPetGiven.set(p.id, pet);
+    }
   }
   /** Pets' own seeded roll (mulberry32 on `petSeed`). */
   petRoll() {
@@ -3667,6 +3716,7 @@ export class Arena {
   }
   tick(dt = 1 / RULES.tick) {
     if (this.phase !== "playing") this.clearBufferedSkills();
+    if (this.botPets && this.bots.size) this.syncBotPets();
     // Movement rules are shared module state: set this room's before moving.
     useSpeedScale(this.rule("speed") ? MUTATOR_RULES.speed : 1);
     if (

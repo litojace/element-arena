@@ -11,7 +11,8 @@
  *   Each species has one free day, once.
  * - **Fair fights:** a pet's power only answers bots, bosses and the Spire.
  *   In a match against another person (every such match is rated), the pet
- *   is company and nothing else.
+ *   is company and nothing else. In a match with bots, each bot brings a
+ *   pet of the same species while yours is awake (`botPetLoadout`).
  *
  * The database sells, charges and checks (migration
  * 20261203100000_pets.sql); these lists are what the client shows and the
@@ -113,9 +114,12 @@ export const PET_RULES = {
   minHit: 0.025,
 } as const;
 
-/** What a pet's power answers: anything but another person. */
+/**
+ * What a pet's power answers: anything but another person. Bots you fight
+ * bring a pet of the same species (`botPetLoadout`), so the Shop says so.
+ */
 export const PET_FAIR_NOTE =
-  "Powers work against bots, bosses and the Spire. Against people your pet is company only.";
+  "Powers work against bots, bosses and the Spire, and bots bring a pet of the same kind. Against people your pet is company only.";
 
 /** Plans that keep a species' power awake (coins; the database sells them). */
 export const PET_PLANS = [
@@ -1139,6 +1143,32 @@ export function petLoadoutOf(v: unknown): PetLoadout | undefined {
     skin: petLook(o.species, typeof o.skin === "string" ? o.skin : null).id,
     power: o.power === true,
     ...(Number.isFinite(until) ? { until } : {}),
+  };
+}
+
+/**
+ * A bot's pet (owner, 4 Dec 2026: fights against bots stay even). When a
+ * person's pet power is awake in a match with bots, each bot there brings
+ * one of the same species, power awake (`Arena.syncBotPets`). Its look is
+ * one of the species' looks, picked from the bot's id, never the person's
+ * own skin, so the two pets can be told apart.
+ */
+export function botPetLoadout(
+  species: PetSpecies,
+  botId: string,
+  personSkin?: string,
+): PetLoadout {
+  const looks = [
+    PET_CLASSIC_SKINS[species],
+    ...PET_SKINS.filter((s) => s.species === species),
+  ].filter((s) => s.id !== personSkin);
+  let h = 2166136261;
+  for (const c of botId) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  h = Math.imul(h ^ (h >>> 13), 0x5bd1e995);
+  return {
+    species,
+    skin: looks[((h ^ (h >>> 15)) >>> 0) % looks.length].id,
+    power: true,
   };
 }
 

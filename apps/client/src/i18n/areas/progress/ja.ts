@@ -305,7 +305,7 @@ const lines: Lines<typeof progress> = {
   "progress.pets.powerLabel": "{pet}のパワー",
   "progress.pets.wakeGroup": "パワーを起こす",
   "progress.pets.fair":
-    "パワーはBOT、ボス、スパイアで効くよ。対人戦ではペットはただの癒やし枠。パワーが眠ってもペットはずっとあなたのもの。スキンもずっとあなたのものだよ。",
+    "パワーはBOT、ボス、スパイアで効くよ。BOTも同じ種類のペットを連れてくるよ。対人戦ではペットはただの癒やし枠。パワーが眠ってもペットはずっとあなたのもの。スキンもずっとあなたのものだよ。",
   "progress.pets.power.mend": "いやし",
   "progress.pets.power.mend.text": "攻撃を受けたとき：10%の確率でHPを5%回復。",
   "progress.pets.power.thorns": "トゲ",
