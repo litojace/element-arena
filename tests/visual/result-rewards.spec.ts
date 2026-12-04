@@ -174,11 +174,11 @@ for (const size of SIZES) {
       await expect(tiles).toHaveCount(5);
       await expect(tiles.nth(0)).toContainText("+250 XP");
       await expect(tiles.nth(0)).toContainText("Lv 3");
-      await expect(tiles.nth(0).locator(".rw-burst")).toHaveText("Level up");
+      await expect(tiles.nth(0).locator(".rw-burst")).toHaveText("Level up!");
       await expect(tiles.nth(1)).toContainText("Spark III");
       await expect(tiles.nth(1)).toContainText("+8");
       await expect(tiles.nth(2)).toContainText("Tier 1");
-      await expect(tiles.nth(2).locator(".rw-burst")).toHaveText("Tier up");
+      await expect(tiles.nth(2).locator(".rw-burst")).toHaveText("Tier up!");
       await expect(tiles.nth(3)).toContainText("Mastery");
       await expect(tiles.nth(3)).toContainText("Voltkit · 5");
       await expect(tiles.nth(3).locator(".rw-burst")).toHaveText("Bronze");
@@ -480,7 +480,7 @@ for (const [name, won, rating, burst, note, toast] of [
       next: { name: "Flare II", at: 1140 },
       shield: true,
     },
-    "New tier",
+    "New tier!",
     "Flare II at 1,140",
     "New tier: Flare! Its title, 150 coins and a shield are yours.",
   ],

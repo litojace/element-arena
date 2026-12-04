@@ -9,8 +9,9 @@ import { expect, test, type Page } from "@playwright/test";
  * With every answer from the server held back (API_DELAY_MS, a slow
  * phone connection's round trip), a fresh start, and a tap on each panel
  * the moment the curtain starts to fade, no panel may show a loading
- * state ("Loading…", "One moment…", aria-busy) at any frame, nor build its
- * contents again after its first frame (a blank-then-filled panel).
+ * state ("Loading…", "One moment…", "Just a sec…", aria-busy) at any
+ * frame, nor build its contents again after its first frame (a
+ * blank-then-filled panel).
  *
  * LOBBY_READY_MEASURE=1 instead measures, and judges nothing: startup time,
  * each panel's tap-to-complete time, and memory, at 844×390 with the CPU
@@ -191,7 +192,7 @@ async function openAndWatch(page: Page, panel: Panel, settle: number) {
               p.querySelectorAll('[aria-busy="true"]'),
             ).find((b) => !b.closest(".shop-live-stage, .fighter-rig-stage"));
             const wait =
-              /[^\n]*(Loading|One moment)[^\n]*/i.exec(text)?.[0] ??
+              /[^\n]*(Loading|One moment|Just a sec)[^\n]*/i.exec(text)?.[0] ??
               (busy ? `aria-busy ${busy.className}` : "");
             const pictures = Array.from(p.querySelectorAll("img")).every(
               (i) => i.loading === "lazy" || (i.complete && i.naturalWidth > 0),

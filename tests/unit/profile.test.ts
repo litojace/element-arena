@@ -224,7 +224,9 @@ describe("titles", () => {
     expect(page).toContain("&lt;b&gt;Sneaky&lt;/b&gt;");
   });
   it("say where titles come from when there are none", () => {
-    expect(every(data({ titles: [], title: null }))).toContain("Earn titles");
+    expect(every(data({ titles: [], title: null }))).toContain(
+      "Titles from ranks",
+    );
   });
   it("all wait while one is being put on", () => {
     const page = every(data(), { equipping: id(1) });
