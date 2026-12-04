@@ -111,4 +111,7 @@ export const settings = {
   "skills.basic": "Basic attack · no cooldown",
   "skills.ultimate": "Ultimate · fills by fighting",
   "skills.slot": "Skill {n} · {seconds}s cooldown",
+  "settings.gpuOff.title": "This browser is not using the graphics card",
+  "settings.gpuOff":
+    "{title}, so the game is drawn by the processor and can lag on any setting. In Edge: Settings → System and performance → turn on “Use graphics acceleration when available”, then restart Edge (in Chrome: Settings → System). If it is already on, the computer’s graphics driver may need an update.",
 };

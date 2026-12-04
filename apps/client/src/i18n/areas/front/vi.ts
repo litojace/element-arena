@@ -54,5 +54,30 @@ const lines: Lines<typeof front> = {
   "front.link.emailExpired":
     "Link email này hết hạn hoặc đã dùng rồi. Nếu bạn xác nhận email rồi thì cứ đăng nhập thôi.",
   "front.link.emailFailed": "Link email này không chạy. Thử lại nha.",
+  "front.quick.language": "Ngôn ngữ",
+  "front.curtain.title": "Đang mở đấu trường…",
+  "front.curtain.paused": "Kết nối tạm dừng",
+  "front.curtain.offline": "Bạn đang offline",
+  "front.curtain.connecting": "Đang kết nối server game…",
+  "front.curtain.waking":
+    "Server đang ngủ dậy nè. Sẵn sàng là bạn tự vào luôn.",
+  "front.curtain.offlineText":
+    "Bạn đang offline. Có mạng lại là tụi mình kết nối lại liền.",
+  "front.curtain.failed":
+    "Kết nối lâu hơn dự kiến. Kiểm tra mạng rồi thử lại nha.",
+  "front.curtain.retry": "Thử lại",
+  "front.curtain.connected": "Kết nối xong. Đang vào đấu trường…",
+  "front.curtain.entering": "Đang vào đấu trường…",
+  "front.curtain.aria": "Đang kết nối TussleTails",
+  "front.curtain.bar": "Kết nối server game",
+  "front.curtain.barReady": "Đã kết nối",
+  "front.curtain.barOffline": "Đang chờ mạng của bạn",
+  "front.curtain.barFailed": "Kết nối tạm dừng. Thử lại nha.",
+  "front.curtain.barWaiting": "Đang chờ server game",
+  "front.curtain.account": "Đang kiểm tra tài khoản…",
+  "front.curtain.profile": "Đang tải hồ sơ…",
+  "front.curtain.plaza": "Đang vào Elemental Plaza…",
+  "front.curtain.fighter": "Đang chuẩn bị tướng…",
+  "front.curtain.lobby": "Đang dọn sảnh…",
 };
 export default lines;

@@ -114,5 +114,8 @@ const lines: Lines<typeof settings> = {
   "skills.basic": "Đánh thường · không hồi chiêu",
   "skills.ultimate": "Tuyệt chiêu · nạp đầy khi chiến",
   "skills.slot": "Chiêu {n} · hồi {seconds} giây",
+  "settings.gpuOff.title": "Trình duyệt này không dùng card đồ hoạ",
+  "settings.gpuOff":
+    "{title}, nên game phải vẽ bằng CPU và có thể giật ở mọi mức đồ hoạ. Vào Cài đặt của trình duyệt → Hệ thống, bật tăng tốc phần cứng (hardware acceleration) rồi mở lại trình duyệt. Bật rồi mà vẫn vậy thì có thể driver card đồ hoạ cần cập nhật.",
 };
 export default lines;
