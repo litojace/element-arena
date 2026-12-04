@@ -131,12 +131,14 @@ describe("website", () => {
         `${b.element} · ${RAID_REWARDS.filter((r) => r.boss === id).length} rewards`,
       );
       expect(html).toContain(`id="pick-${id}" aria-controls="raid-${id}"`);
-      for (const w of [768, 1280])
-        for (const ext of ["webp", "avif"])
-          expect(
-            existsSync(path.join(SITE, `img/raids/${id}-${w}.${ext}`)),
-            `${id}-${w}.${ext}`,
-          ).toBe(true);
+      // Each boss's real fight (make-scenes.py raids; owner, 4 Dec: "real,
+      // higher-resolution pictures for the raids"), at its full size.
+      for (const w of [960, 1440])
+        for (const ext of ["webp", "avif"]) {
+          const file = path.join(SITE, `img/raids/${id}-fight-${w}.${ext}`);
+          expect(existsSync(file), `${id}-fight-${w}.${ext}`).toBe(true);
+        }
+      expect(html).toContain(`img/raids/${id}-fight-1440.webp 1440w`);
     }
   });
 
@@ -278,6 +280,8 @@ describe("website", () => {
         "640.avif",
         "1280.webp",
         "1280.avif",
+        "1600.webp",
+        "1600.avif",
         "thumb.webp",
       ])
         expect(

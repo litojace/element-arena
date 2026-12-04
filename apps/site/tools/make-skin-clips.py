@@ -32,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FRAMES = ROOT / "site-clips/skins"
 SITE = ROOT / "apps/site"
 SIZE = 720
-THUMB = 192
+THUMB = 384  # sharp where the picks draw it ~110 CSS px on a 3x phone
 FPS = 60
 # Where the poster is taken from, in seconds into the loop's first action: a
 # skin's effect in full (the victory's sign, the ultimate after its flash),
@@ -92,17 +92,29 @@ def make(name: str):
     at = min(segments[0]["length"] - 1, round(POSTER_AT[segments[0]["action"]] * FPS))
     still = Image.fromarray(np.clip(loop[at], 0, 255).astype(np.uint8))
     still.save(img / f"{name}.webp", "WEBP", quality=80, method=6)
-    # The strip's thumbnail: the fighter itself, cut closer.
-    m = round(SIZE * 0.17)
-    still.crop((m, round(m * 0.9), SIZE - m, SIZE - round(m * 1.1))).resize(
-        (THUMB, THUMB), Image.LANCZOS
-    ).save(img / f"{name}-thumb.webp", "WEBP", quality=78, method=6)
+    thumb(still, img / f"{name}-thumb.webp")
     kb = lambda p: p.stat().st_size // 1024
     print(f"{name}: {length} frames ({length / FPS:.2f} s), {kb(mp4)} KB")
     return mp4.stat().st_size
 
 
+def thumb(still: Image.Image, out: Path):
+    """The strip's thumbnail: the fighter itself, cut closer."""
+    m = round(SIZE * 0.17)
+    still.crop((m, round(m * 0.9), SIZE - m, SIZE - round(m * 1.1))).resize(
+        (THUMB, THUMB), Image.LANCZOS
+    ).save(out, "WEBP", quality=80, method=6)
+
+
 def main():
+    # --thumbs: only cut the thumbnails again, from the posters on disk.
+    if sys.argv[1:2] == ["--thumbs"]:
+        img = SITE / "img/skins"
+        posters = [p for p in sorted(img.glob("*.webp")) if not p.stem.endswith("-thumb")]
+        for p in posters:
+            thumb(Image.open(p).convert("RGB"), img / f"{p.stem}-thumb.webp")
+        print(f"{len(posters)} thumbnails at {THUMB} px")
+        return
     if not FRAMES.is_dir():
         sys.exit(f"{FRAMES} missing: run scripts/site-clips/skins.spec.ts first")
     names = sys.argv[1:] or sorted(p.name for p in FRAMES.iterdir() if (p / "meta.json").exists())

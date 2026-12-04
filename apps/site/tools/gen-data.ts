@@ -103,49 +103,55 @@ writeFileSync(indexPath, page);
 // the Raid Hub's order, from the game's roster: every boss can be raided any
 // day; Cragmuff comes first and the other six open after one clear of it
 // (raidUnlocked in apps/client/src/screens/raid-hall-view.ts).
-// How each splash is framed: the side the words sit on (away from the boss),
-// and the picture's alt text.
+// How each boss's fight is framed (img/raids/<id>-fight-*, real fights from
+// scripts/site-clips/scenes.spec.ts, make-scenes.py raids; owner, 4 Dec:
+// "real, higher-resolution pictures for the raids"): the side the words sit
+// on, how far across the picture the boss stands (kept in view where a
+// narrower stage cuts its sides), and what the picture shows.
 const RAID_ART: Record<
   RaidBossId,
   { side: "left" | "right"; face: number; alt: string }
 > = {
   grumblecrag: {
     side: "right",
-    face: 47,
-    alt: "Cragmuff, a woolly ram with amber crystal horns, charging through a ruined arena",
+    face: 50,
+    alt: "Cragmuff slams the ground inside a ring of red as the climbers dodge",
   },
   tidewyrm: {
     side: "left",
-    face: 60,
-    alt: "Tidelotl, a round axolotl with a pearl on its brow, riding a wave over sunken ruins",
+    face: 50,
+    alt: "Tidelotl leaps out of the water with a wave as the climbers scatter",
   },
   gloomshade: {
     side: "right",
-    face: 52,
-    alt: "Inkpurr, a cat-eared sprite of living ink, prowling a lantern-lit yard",
+    face: 50,
+    alt: "Inkpurr splits into three ink copies among the climbers",
   },
   somnara: {
     side: "left",
-    face: 62,
-    alt: "Snoozaku, a sleepy baku in a starry nightcap, on a cloud floor of glowing runes",
+    face: 55,
+    alt: "four climbers round the sleepy baku on the cloud floor",
   },
   prismatail: {
     side: "right",
-    face: 64,
-    alt: "Prismell, a snail with a spiral shell of prism crystal, in a hall of light",
+    face: 60,
+    alt: "light beams cross the hall as four climbers hit the snail",
   },
   emberwing: {
     side: "left",
-    face: 60,
-    alt: "Lumiwick, a smiling sky-lantern spirit floating above three braziers",
+    face: 55,
+    alt: "Lumiwick, the floating lantern, bursts into flame over the braziers",
   },
   "storm-twins": {
     side: "right",
-    face: 58,
-    alt: "The Storm Twins, two thunder-jellies tied by a crackling ribbon, in a storm",
+    face: 55,
+    alt: "The Storm Twins raise a static field around a climber",
   },
 };
 const lineup = RAID_BOSS_ORDER.map((id) => RAID_BOSSES[id]);
+/** How wide the raid stage's picture is drawn: the full width on a phone,
+ * about three fifths of the band beside the words from 600 px. */
+const RAID_SIZES = "(min-width: 1200px) 720px, (min-width: 600px) 62vw, 100vw";
 const rewardsOf = (id: RaidBossId) =>
   RAID_REWARDS.filter((r) => r.boss === id).length;
 // Filled stars in the boss's colour, empty ones as outlines in grey that
@@ -160,8 +166,8 @@ const raidPanels = lineup
       i,
     ) => `<article class="raid" id="raid-${b.id}" role="tabpanel" aria-labelledby="pick-${b.id}" data-side="${RAID_ART[b.id].side}" style="--el: var(--el-${b.element.toLowerCase()}); --fx: ${RAID_ART[b.id].face}%"${i ? " hidden" : ""}>
   <picture class="raid-art">
-    <source type="image/avif" srcset="img/raids/${b.id}-768.avif 768w, img/raids/${b.id}-1280.avif 1280w" sizes="(min-width: 1200px) 1168px, 100vw" />
-    <img src="img/raids/${b.id}-1280.webp" srcset="img/raids/${b.id}-768.webp 768w, img/raids/${b.id}-1280.webp 1280w" sizes="(min-width: 1200px) 1168px, 100vw" alt="${esc(RAID_ART[b.id].alt)}" width="1280" height="853" loading="lazy" decoding="async" />
+    <source type="image/avif" srcset="img/raids/${b.id}-fight-960.avif 960w, img/raids/${b.id}-fight-1440.avif 1440w" sizes="${RAID_SIZES}" />
+    <img src="img/raids/${b.id}-fight-960.webp" srcset="img/raids/${b.id}-fight-960.webp 960w, img/raids/${b.id}-fight-1440.webp 1440w" sizes="${RAID_SIZES}" alt="${esc(`A raid on ${b.name} in the game: ${RAID_ART[b.id].alt}`)}" width="1440" height="960" loading="lazy" decoding="async" />
   </picture>
   <div class="raid-tx">
     <p class="raid-when">${i === 0 ? `<span class="start-tag">Start here</span>` : ""}${b.element} · ${rewardsOf(b.id)} rewards</p>
@@ -282,7 +288,7 @@ const picksOf = (pieces: (Piece & { label?: string })[]) =>
         x,
         i,
       ) => `<button type="button" class="shop-pick r-${x.item.rarity}" role="tab" id="pick-shop-${x.pic}" aria-controls="spot-${x.pic}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}">
-  <img src="img/skins/${x.id}-thumb.webp" alt="" width="192" height="192" loading="lazy" decoding="async" />
+  <img src="img/skins/${x.id}-thumb.webp" alt="" width="384" height="384" loading="lazy" decoding="async" />
   <span>${esc(x.label ?? x.item.name)}</span>
 </button>`,
     )
@@ -322,15 +328,15 @@ const places = PLAZA_PLACES.map((p, i) => {
   const lazy = i ? ' loading="lazy"' : "";
   return `<figure class="plaza-scene" id="place-${p.id}" role="tabpanel" aria-labelledby="pick-place-${p.id}"${i ? " hidden" : ""}>
   <picture>
-    <source type="image/avif" srcset="img/plaza/${p.id}-640.avif 640w, img/plaza/${p.id}-1280.avif 1280w" sizes="(min-width: 900px) 640px, 100vw" />
-    <img src="img/plaza/${p.id}-640.webp" srcset="img/plaza/${p.id}-640.webp 640w, img/plaza/${p.id}-1280.webp 1280w" sizes="(min-width: 900px) 640px, 100vw" alt="${esc(placeAlt[p.id] ?? p.blurb)}" width="1280" height="853"${lazy} decoding="async" />
+    <source type="image/avif" srcset="img/plaza/${p.id}-640.avif 640w, img/plaza/${p.id}-1280.avif 1280w, img/plaza/${p.id}-1600.avif 1600w" sizes="(min-width: 900px) 760px, 100vw" />
+    <img src="img/plaza/${p.id}-640.webp" srcset="img/plaza/${p.id}-640.webp 640w, img/plaza/${p.id}-1280.webp 1280w, img/plaza/${p.id}-1600.webp 1600w" sizes="(min-width: 900px) 760px, 100vw" alt="${esc(placeAlt[p.id] ?? p.blurb)}" width="1280" height="853"${lazy} decoding="async" />
   </picture>
   <figcaption><b>${esc(p.name)}</b><span>${esc(p.blurb)}</span></figcaption>
 </figure>`;
 }).join("\n");
 const placePicks = PLAZA_PLACES.map(
   (p, i) =>
-    `<button type="button" class="plaza-pick" role="tab" id="pick-place-${p.id}" aria-controls="place-${p.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/plaza/${p.id}-thumb.webp" alt="" width="240" height="160" loading="lazy" decoding="async" /><span>${esc(p.pin ?? p.name)}</span></button>`,
+    `<button type="button" class="plaza-pick" role="tab" id="pick-place-${p.id}" aria-controls="place-${p.id}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/plaza/${p.id}-thumb.webp" alt="" width="480" height="320" loading="lazy" decoding="async" /><span>${esc(p.pin ?? p.name)}</span></button>`,
 ).join("\n");
 const plazaFacts = `<li><b>${PLAZA.capacity}</b><span>players in each Plaza</span></li>
 <li><b>${ORB_SHOWER.everyMs / 60_000}</b><span>min between Orb Showers</span></li>
@@ -405,7 +411,7 @@ const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="
   <div class="way-tx">
     <p class="count">Golden Hour</p>
     <h3>Weekend Cup</h3>
-    <p>Every match against people in Golden Hour (${esc(goldenWhen)}) scores for the weekend's table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} matches to make the table; the top ${WEEKEND_CUP.shown} show in Ranks, and first place takes the title ${esc(WEEKEND_CUP.title)} and the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top, which only the Cup gives.</p>
+    <p>Every match vs real players in Golden Hour (${esc(goldenWhen)}) counts for the weekend table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} to get on the board, flex in the top ${WEEKEND_CUP.shown} in Ranks, and #1 grabs the title ${esc(WEEKEND_CUP.title)} plus the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top. Cup-only, can't buy it.</p>
   </div>
 </div>`;
 
@@ -424,7 +430,7 @@ const heritagePieces = piecesOf(
   HERITAGE.map(([set, id]) => [set, id]),
   (id) => {
     const [set, , culture] = HERITAGE.find((h) => h[1] === id)!;
-    return `A set of ${culture} heritage, made with care: ${setSize(set)} figures, one for every champion, each with its own story.`;
+    return `${culture} heritage, made with love: ${setSize(set)} figures, 1 for every champion, each with its own story.`;
   },
 ).map((p) => ({ ...p, label: p.set ?? p.item.name }));
 const heritage = `<div class="shop-panel" id="heritage" role="tabpanel" aria-labelledby="tab-heritage" hidden>
@@ -451,21 +457,21 @@ const petPanels = PET_SPECIES_IDS.map((sp, i) => {
   const power = PET_POWERS[PETS[sp].power];
   return `<figure class="plaza-scene pet-scene" id="pet-${sp}" role="tabpanel" aria-labelledby="pick-pet-${sp}"${i ? " hidden" : ""}>
   <picture>
-    <source type="image/avif" srcset="img/pets/${sp}-640.avif 640w, img/pets/${sp}-1280.avif 1280w" sizes="(min-width: 900px) 560px, 100vw" />
-    <img src="img/pets/${sp}-640.webp" srcset="img/pets/${sp}-640.webp 640w, img/pets/${sp}-1280.webp 1280w" sizes="(min-width: 900px) 560px, 100vw" alt="${esc(`${PETS[sp].name} in ${skin.name}, on the Shop's Pets stage`)}" width="1280" height="853" loading="lazy" decoding="async" />
+    <source type="image/avif" srcset="img/pets/${sp}-640.avif 640w, img/pets/${sp}-1280.avif 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" />
+    <img src="img/pets/${sp}-640.webp" srcset="img/pets/${sp}-640.webp 640w, img/pets/${sp}-1280.webp 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" alt="${esc(`${PETS[sp].name} in ${skin.name}, on the Shop's Pets stage`)}" width="1280" height="853" loading="lazy" decoding="async" />
   </picture>
   <figcaption><b>${esc(PETS[sp].name)}</b><span>${esc(PETS[sp].blurb)} Power: ${esc(power.name)}.</span></figcaption>
 </figure>`;
 }).join("\n");
 const petPicks = PET_SPECIES_IDS.map(
   (sp, i) =>
-    `<button type="button" class="plaza-pick" role="tab" id="pick-pet-${sp}" aria-controls="pet-${sp}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/pets/${sp}-thumb.webp" alt="" width="240" height="160" loading="lazy" decoding="async" /><span>${esc(PETS[sp].name)}</span></button>`,
+    `<button type="button" class="plaza-pick" role="tab" id="pick-pet-${sp}" aria-controls="pet-${sp}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/pets/${sp}-thumb.webp" alt="" width="480" height="320" loading="lazy" decoding="async" /><span>${esc(PETS[sp].name)}</span></button>`,
 ).join("\n");
 const pets = `<div class="shop-panel" id="pets" role="tabpanel" aria-labelledby="tab-pets" hidden>
   <div class="extra">
     <div class="extra-tx">
       <h3>A pet at your side</h3>
-      <p>A small companion follows your champion into battle and around the Plaza, joins in your emotes, and dances when your side takes a round. ${["No", "One", "Two", "Three", "Four", "Five"][PET_SPECIES_IDS.length] ?? PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
+      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and busts a dance when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
       <p class="extra-note">${esc(PET_FAIR_NOTE)}</p>
     </div>
     <div class="plaza-show pet-show">
@@ -482,38 +488,27 @@ ${petPicks}
 // Dens (#868): the room behind your party on the Lobby's stage.
 const denCount = (kind: string) =>
   DEN_IDS.filter((d) => DENS[d].unlock.kind === kind).length;
-const WORDS = [
-  "no",
-  "one",
-  "two",
-  "three",
-  "four",
-  "five",
-  "six",
-  "seven",
-  "eight",
-];
 const denPanels = DEN_IDS.map(
   (
     d,
     i,
   ) => `<figure class="plaza-scene den-scene" id="den-${d}" role="tabpanel" aria-labelledby="pick-den-${d}"${i ? " hidden" : ""}>
   <picture>
-    <source type="image/avif" srcset="img/dens/${d}-640.avif 640w, img/dens/${d}-1280.avif 1280w" sizes="(min-width: 900px) 560px, 100vw" />
-    <img src="img/dens/${d}-640.webp" srcset="img/dens/${d}-640.webp 640w, img/dens/${d}-1280.webp 1280w" sizes="(min-width: 900px) 560px, 100vw" alt="${esc(`The Lobby in the ${DENS[d].name} den`)}" width="1280" height="853" loading="lazy" decoding="async" />
+    <source type="image/avif" srcset="img/dens/${d}-640.avif 640w, img/dens/${d}-1280.avif 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" />
+    <img src="img/dens/${d}-640.webp" srcset="img/dens/${d}-640.webp 640w, img/dens/${d}-1280.webp 1280w" sizes="(min-width: 1180px) 620px, (min-width: 760px) 54vw, 100vw" alt="${esc(`The Lobby in the ${DENS[d].name} den`)}" width="1280" height="853" loading="lazy" decoding="async" />
   </picture>
   <figcaption><b>${esc(DENS[d].name)}</b><span>${DENS[d].unlock.kind === "free" ? "Free" : DENS[d].unlock.kind === "level" ? `Opens at level ${(DENS[d].unlock as { level: number }).level}` : "In the Shop"}</span></figcaption>
 </figure>`,
 ).join("\n");
 const denPicks = DEN_IDS.map(
   (d, i) =>
-    `<button type="button" class="plaza-pick" role="tab" id="pick-den-${d}" aria-controls="den-${d}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/dens/${d}-thumb.webp" alt="" width="240" height="160" loading="lazy" decoding="async" /><span>${esc(DENS[d].name)}</span></button>`,
+    `<button type="button" class="plaza-pick" role="tab" id="pick-den-${d}" aria-controls="den-${d}" aria-selected="${i === 0}" tabindex="${i ? -1 : 0}"><img src="img/dens/${d}-thumb.webp" alt="" width="480" height="320" loading="lazy" decoding="async" /><span>${esc(DENS[d].name)}</span></button>`,
 ).join("\n");
 const dens = `<div class="shop-panel" id="dens" role="tabpanel" aria-labelledby="tab-dens" hidden>
   <div class="extra">
     <div class="extra-tx">
       <h3>A den of your own</h3>
-      <p>Pick the room your Lobby stands in. ${WORDS[DEN_IDS.length][0].toUpperCase()}${WORDS[DEN_IDS.length].slice(1)} dens: ${WORDS[denCount("free")]} free, ${WORDS[denCount("level")]} that open as you level up and ${WORDS[denCount("coins")]} more in the Shop. Your party stands in its leader's den.</p>
+      <p>Pick the room your Lobby chills in. ${DEN_IDS.length} dens: ${denCount("free")} free, ${denCount("level")} that unlock as you level up and ${denCount("coins")} more in the Shop. Your party hangs in the leader's den.</p>
     </div>
     <div class="plaza-show den-show">
       <div class="plaza-stage">
