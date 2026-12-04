@@ -30,7 +30,8 @@
 }
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
-  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *) {
+  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *),
+:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-mode-text small {
   padding-top: 0.2em;
   margin-top: -0.2em;
 }
