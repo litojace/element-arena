@@ -418,27 +418,61 @@ test("in a friend's party you stand in the leader's den, and the den icon says s
   }
 });
 
-test("from the Plaza the den icon takes you to the Lobby and opens the picker", async ({
+test("on the Plaza the den icon folds away, and comes back with the Lobby", async ({
   browser,
-}) => {
+}, info) => {
   const { context, page, errors } = await openAt(browser, SIZES[1]);
   try {
     await page.evaluate(() => {
       localStorage.setItem("ea-plaza-help", "1");
       localStorage.setItem("ea-plaza-gift-hint", "1");
     });
-    const tabs = page.locator("#hub-scenes");
-    const before = await box(page, "#hub-scenes");
+    const den = page.locator("#hub-den");
+    const middle = async () => {
+      const b = await box(page, "#hub-scenes");
+      return b.x + b.width / 2;
+    };
+    // The two tabs, as wide and tall as they were beside the den.
+    const tabSizes = () =>
+      page.evaluate(() =>
+        Array.from(
+          document.querySelectorAll<HTMLElement>(
+            "#hub-scenes [data-hub-scene]",
+          ),
+          (el) => [el.offsetWidth, el.offsetHeight],
+        ),
+      );
+    const before = await middle();
+    const tabsBefore = await tabSizes();
     await page.click('#hub-scenes [data-hub-scene="plaza"]');
     await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
-    // The switch stays where it was: the icon is there on both scenes.
-    expect(await box(page, "#hub-scenes")).toEqual(before);
-    await page.locator("#hub-den").click();
+    // Gone: no width, out of reach and out of the tab order; the switch
+    // keeps its middle, its two tabs a finger big.
+    await settle(page);
+    await expect(den).toBeHidden();
+    expect(await den.evaluate((el) => (el as HTMLElement).inert)).toBe(true);
+    // Its own width (the switch's slant widens its bounding box).
+    expect(await den.evaluate((el) => (el as HTMLElement).offsetWidth)).toBe(0);
+    expect(Math.abs((await middle()) - before)).toBeLessThan(1.5);
+    expect(await tabSizes()).toEqual(tabsBefore);
+    await snap(page, info, "plaza-switch-no-den");
+    // The same button comes back with the Lobby, and opens the picker.
+    const same = await den.evaluate((el) => {
+      (window as any).__den = el;
+      return true;
+    });
+    expect(same).toBe(true);
+    await page.click('#hub-scenes [data-hub-scene="lobby"]');
+    await expect(den).toBeVisible();
+    expect(await den.evaluate((el) => el === (window as any).__den)).toBe(true);
+    await settle(page);
+    expect(
+      await den.evaluate((el) => (el as HTMLElement).offsetWidth),
+    ).toBeGreaterThan(30);
+    expect(Math.abs((await middle()) - before)).toBeLessThan(1.5);
+    await snap(page, info, "lobby-switch-den-back");
+    await den.click();
     await expect(page.locator("#den-picker")).toBeVisible();
-    await expect(tabs.locator('[data-hub-scene="lobby"]')).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
     expect(errors).toEqual([]);
   } finally {
     await context.close();

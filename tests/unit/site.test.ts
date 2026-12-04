@@ -8,6 +8,7 @@ import {
   RAID_REWARDS,
 } from "../../packages/shared/src/raid";
 import { siteChampions } from "../../apps/site/tools/champion-data";
+import { skillIconFile } from "../../apps/site/tools/skill-icons";
 import {
   ORB_SHOWER,
   PLAZA,
@@ -131,12 +132,14 @@ describe("website", () => {
         `${b.element} · ${RAID_REWARDS.filter((r) => r.boss === id).length} rewards`,
       );
       expect(html).toContain(`id="pick-${id}" aria-controls="raid-${id}"`);
-      for (const w of [768, 1280])
-        for (const ext of ["webp", "avif"])
-          expect(
-            existsSync(path.join(SITE, `img/raids/${id}-${w}.${ext}`)),
-            `${id}-${w}.${ext}`,
-          ).toBe(true);
+      // Each boss's real fight (make-scenes.py raids; owner, 4 Dec: "real,
+      // higher-resolution pictures for the raids"), at its full size.
+      for (const w of [960, 1440])
+        for (const ext of ["webp", "avif"]) {
+          const file = path.join(SITE, `img/raids/${id}-fight-${w}.${ext}`);
+          expect(existsSync(file), `${id}-fight-${w}.${ext}`).toBe(true);
+        }
+      expect(html).toContain(`img/raids/${id}-fight-1440.webp 1440w`);
     }
   });
 
@@ -220,6 +223,31 @@ describe("website", () => {
     }
   });
 
+  it("each champion's moves show the game's own icon (npx tsx apps/site/tools/gen-data.ts)", () => {
+    const icons = new Set<string>();
+    for (const c of siteChampions())
+      for (const m of [c.basic, ...c.skills, c.ultimate]) {
+        // One file per move, never shared by two moves.
+        expect(icons.has(m.icon), m.name).toBe(false);
+        icons.add(m.icon);
+        const file = path.join(SITE, `img/skills/${m.icon}.svg`);
+        expect(existsSync(file), m.name).toBe(true);
+        const svg = readFileSync(file, "utf8");
+        // Current with the game's art, and whole on its own: every gradient
+        // it draws with is defined in the file.
+        expect(svg, m.name).toBe(skillIconFile(m.name));
+        for (const [, id] of svg.matchAll(/url\(#([^)]+)\)/g))
+          expect(svg, `${m.name}: ${id}`).toContain(`id="${id}"`);
+      }
+    expect(icons.size).toBe(90);
+    // No icon left over from a move that is gone.
+    expect(
+      readdirSync(path.join(SITE, "img/skills"))
+        .map((f) => f.replace(/\.svg$/, ""))
+        .sort(),
+    ).toEqual([...icons].sort());
+  });
+
   it("its Shop spotlight shows real Shop pieces, each playing in the fitting room (make-skin-clips.py)", () => {
     const spots = [
       ...flatHtml().matchAll(
@@ -278,6 +306,8 @@ describe("website", () => {
         "640.avif",
         "1280.webp",
         "1280.avif",
+        "1600.webp",
+        "1600.avif",
         "thumb.webp",
       ])
         expect(

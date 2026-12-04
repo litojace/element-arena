@@ -117,7 +117,7 @@
     root.dataset.vt = kind;
     // The page's own content moving: the fixed bar takes part too, so the
     // moving panel stays under it, as on the page.
-    if (kind === "cut" || kind === "filter") named = [...named, [bar, "bar"]];
+    if (kind === "filter") named = [...named, [bar, "bar"]];
     for (const [el, name] of named) el.style.viewTransitionName = name;
     const done = () => {
       for (const [el] of named) el.style.viewTransitionName = "";
@@ -144,6 +144,53 @@
     stage.classList.remove("slash");
     void stage.offsetWidth; // restart the cut
     stage.classList.add("slash");
+  };
+
+  /* ---------- Swapping pictures: decoded first, then a crossfade ----------
+     (owner, 4 Dec: "switching between pictures goes black and isn't
+     smooth"). Every stage that swaps one panel for another (the raid boss,
+     the Shop's pieces, the Plaza's places, the pets, the dens, the tabs)
+     waits for the next panel's pictures to be downloaded and decoded, so it
+     never shows an empty frame, then lays it over the last and fades
+     between them. A slow network waits at most a few seconds. */
+  const decodeIn = (panel, ms = 4000) => {
+    if (!panel) return Promise.resolve();
+    const jobs = $$("img", panel).map((img) => {
+      img.loading = "eager";
+      return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+    });
+    for (const v of $$("video[poster]", panel))
+      jobs.push(
+        new Promise((done) => {
+          const still = new Image();
+          still.onload = still.onerror = done;
+          still.src = v.poster;
+        }),
+      );
+    return Promise.race([
+      Promise.all(jobs),
+      new Promise((done) => setTimeout(done, ms)),
+    ]);
+  };
+  const FADE = 420;
+  /** Show `to` over `from`, fading between them (at once when paused). */
+  const crossfade = (from, to) => {
+    if (from === to) return;
+    for (const el of [from, to]) el?.classList.remove("leaving", "arriving");
+    if (!from || paused) {
+      if (from) from.hidden = true;
+      to.hidden = false;
+      return;
+    }
+    from.classList.add("leaving");
+    to.hidden = false;
+    to.classList.add("arriving");
+    clearTimeout(from.fadeTimer);
+    from.fadeTimer = setTimeout(() => {
+      from.hidden = true;
+      from.classList.remove("leaving");
+      to.classList.remove("arriving");
+    }, FADE);
   };
 
   /* ---------- Scroll reveals, where CSS can't drive them ---------- */
@@ -239,25 +286,27 @@
   /* ---------- Raid bosses: pick one for the stage ---------- */
   const picks = $$(".raid-picks .pick");
   if (picks.length) {
-    const stage = $(".raid-stage");
     const panels = picks.map((d) => $(`#${d.getAttribute("aria-controls")}`));
+    let raidStep = 0;
     const show = (i, focus = false) => {
-      const update = () => {
-        picks.forEach((d, j) => {
-          d.setAttribute("aria-selected", String(i === j));
-          d.tabIndex = i === j ? 0 : -1;
-          panels[j].hidden = i !== j;
-          panels[j].classList.remove("enter");
-        });
-      };
-      transition("cut", update, [[stage, "raid-stage"]]).then((animated) => {
-        if (!animated && !paused) {
-          void panels[i].offsetWidth; // restart the entrance
-          panels[i].classList.add("enter");
-        }
+      picks.forEach((d, j) => {
+        d.setAttribute("aria-selected", String(i === j));
+        d.tabIndex = i === j ? 0 : -1;
       });
       if (focus) picks[i].focus();
+      const mine = ++raidStep;
+      decodeIn(panels[i]).then(() => {
+        if (mine !== raidStep) return;
+        crossfade(
+          panels.find((p) => !p.hidden && !p.classList.contains("leaving")),
+          panels[i],
+        );
+      });
     };
+    // A boss the reader is about to pick downloads before the tap.
+    for (const [j, d] of picks.entries())
+      for (const ev of ["pointerenter", "focus"])
+        d.addEventListener(ev, () => decodeIn(panels[j]), { once: true });
     $(".raid-picks").addEventListener("click", (e) => {
       const d = e.target.closest(".pick");
       if (d && d.getAttribute("aria-selected") !== "true")
@@ -288,7 +337,7 @@
   // `name` are the panel's frame and its view-transition name; `shown`
   // runs as a panel comes on (`now`) and once it is in.
   const turners = [];
-  const turning = ({ show, pickSel, wrap, name, shown = () => {} }) => {
+  const turning = ({ show, pickSel, shown = () => {} }) => {
     const picks = $$(pickSel, show);
     if (!picks.length) return;
     const box = picks[0].parentElement;
@@ -298,29 +347,31 @@
     let timer = 0;
     let stopped = false;
     let visible = false;
-    const pick = (i, focus = false, auto = false) => {
+    let step = 0;
+    const pick = (i, focus = false) => {
       at = (i + panels.length) % panels.length;
-      const update = () => {
-        picks.forEach((b, j) => {
-          b.setAttribute("aria-selected", String(j === at));
-          b.tabIndex = j === at ? 0 : -1;
-          panels[j].hidden = j !== at;
-          panels[j].classList.remove("enter");
-        });
-        shown(panels[at], true);
-      };
-      (auto
-        ? (update(), Promise.resolve(false))
-        : transition("cut", update, [[wrap, name]])
-      ).then((animated) => {
-        if (!animated && !paused) {
-          void panels[at].offsetWidth; // restart the entrance
-          panels[at].classList.add("enter");
-        }
-        shown(panels[at], false);
+      const to = panels[at];
+      picks.forEach((b, j) => {
+        b.setAttribute("aria-selected", String(j === at));
+        b.tabIndex = j === at ? 0 : -1;
       });
       if (focus) picks[at].focus();
+      const mine = ++step;
+      decodeIn(to).then(() => {
+        if (mine !== step) return;
+        crossfade(
+          panels.find((p) => !p.hidden && !p.classList.contains("leaving")),
+          to,
+        );
+        shown(to, true);
+        shown(to, false);
+        // The one after it downloads while this one is on show.
+        decodeIn(panels[(at + 1) % panels.length]);
+      });
     };
+    for (const [j, b] of picks.entries())
+      for (const ev of ["pointerenter", "focus"])
+        b.addEventListener(ev, () => decodeIn(panels[j]), { once: true });
     const turn = () => {
       const on = visible && !document.hidden && !paused && !stopped;
       clearInterval(timer);
@@ -328,8 +379,10 @@
       show.classList.toggle("turning", on);
       if (!on) return;
       show.style.setProperty("--turn-ms", `${TURN}ms`);
+      // The next one is ready before its turn.
+      decodeIn(panels[(at + 1) % panels.length]);
       timer = setInterval(() => {
-        pick(at + 1, false, true);
+        pick(at + 1, false);
         // Restart the bar under the new one.
         show.classList.remove("turning");
         void show.offsetWidth;
@@ -374,8 +427,6 @@
     turning({
       show: shopShow,
       pickSel: ".shop-pick",
-      wrap: $(".spot-wrap", shopShow),
-      name: "spot",
       // The look's loop plays as it comes on, and its stage slashes in.
       shown: (panel, now) => (now ? syncVideos() : slash($(".stage", panel))),
     });
@@ -383,8 +434,6 @@
     turning({
       show: plazaShow,
       pickSel: ".plaza-pick",
-      wrap: $(".plaza-stage", plazaShow),
-      name: "spot",
     });
 
   /* ---------- Tabs: Ways to play and the Shop ---------- */
@@ -394,23 +443,52 @@
   const tabOf = new Map();
   for (const row of $$(".tabs")) {
     const tabs = $$("[role=tab]", row);
+    let tabStep = 0;
+    const panelOf = (o) =>
+      document.getElementById(o.getAttribute("aria-controls"));
     const select = (t, focus = false) => {
       for (const o of tabs) {
         const on = o === t;
         o.setAttribute("aria-selected", String(on));
         o.tabIndex = on ? 0 : -1;
-        const panel = document.getElementById(o.getAttribute("aria-controls"));
-        if (!panel) continue;
-        panel.hidden = !on;
-        panel.classList.remove("enter");
-        if (on && !paused) {
-          void panel.offsetWidth; // restart the entrance
-          panel.classList.add("enter");
-        }
       }
       if (focus) t.focus();
-      syncVideos();
+      const mine = ++tabStep;
+      // Only the first picture of the panel need be ready: the one on show.
+      const into = panelOf(t);
+      const first = into?.querySelector(
+        ".raid:not([hidden]), .spot:not([hidden]), .plaza-scene:not([hidden]), .way-art, .cup-board",
+      );
+      return decodeIn(first || into).then(() => {
+        if (mine !== tabStep) return;
+        for (const o of tabs) {
+          const panel = panelOf(o);
+          if (!panel) continue;
+          const on = o === t;
+          panel.hidden = !on;
+          panel.classList.remove("enter");
+          if (on && !paused) {
+            void panel.offsetWidth; // restart the entrance
+            panel.classList.add("enter");
+          }
+        }
+        syncVideos();
+      });
     };
+    for (const o of tabs)
+      for (const ev of ["pointerenter", "focus"])
+        o.addEventListener(
+          ev,
+          () => {
+            const panel = panelOf(o);
+            decodeIn(
+              panel?.querySelector(
+                ".raid:not([hidden]), .spot:not([hidden]), .plaza-scene:not([hidden]), .way-art",
+              ) || panel,
+            );
+          },
+          { once: true },
+        );
     for (const t of tabs)
       tabOf.set(t.getAttribute("aria-controls"), [t, select, row]);
     row.addEventListener("click", (e) => {
@@ -616,6 +694,15 @@
   };
   const reachWord = (r) => (r <= 200 ? "Close" : r <= 500 ? "Mid" : "Long");
 
+  const skillIcon = (m, cls) => {
+    const img = el("img", cls);
+    img.src = `img/skills/${m.icon}.svg`;
+    img.alt = "";
+    img.width = img.height = 128;
+    img.decoding = "async";
+    return img;
+  };
+
   function moves(c) {
     return [
       { slot: "Basic", ...c.basic },
@@ -635,11 +722,12 @@
     const box = $("#champ-move");
     box.replaceChildren();
     box.setAttribute("aria-labelledby", `champ-tab-${i}`);
-    box.append(
-      el("p", "move-slot", m.slot),
-      el("h4", "move-name", m.name),
-      el("p", "move-desc", m.description),
-    );
+    // The move's own icon, as the game draws it (img/skills/, gen-data.ts).
+    const head = el("div", "move-head");
+    const titles = el("div", "move-titles");
+    titles.append(el("p", "move-slot", m.slot), el("h4", "move-name", m.name));
+    head.append(skillIcon(m, "move-icon"), titles);
+    box.append(head, el("p", "move-desc", m.description));
     const facts = el("ul", "move-facts");
     if (m.damage) facts.append(el("li", "", `${m.damage} damage`));
     if (m.interval) facts.append(el("li", "", `every ${m.interval}s`));
@@ -718,6 +806,7 @@
       t.setAttribute("role", "tab");
       t.setAttribute("aria-controls", "champ-move");
       t.append(
+        skillIcon(m, "mv-i"),
         el(
           "span",
           "mv-k",
@@ -746,8 +835,8 @@
         Object.assign(new Image(), {
           src: `img/skins/${s ? s.id : c.id}-thumb.webp`,
           alt: "",
-          width: 192,
-          height: 192,
+          width: 384,
+          height: 384,
           decoding: "async",
         }),
         el("span", "skin-n", s ? `${s.name}, ${RARITY[s.rarity]}` : "Classic"),

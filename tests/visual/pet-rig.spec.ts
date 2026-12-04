@@ -339,9 +339,9 @@ test("in motion, every part stays on its joint", async ({ page }, info) => {
 // A spin turns the pet round like a fighter on a turntable (owner, 4 Dec:
 // "xoay vòng ... ko giống tờ giấy xoay qua xoay lại"): through its face,
 // its left, its back and its right and the three-quarters between (owner,
-// 4 Dec: "vẽ thêm góc 3/4"), its parts sliding round its body
-// between them (pet-rig.ts, spinTurn), never flattening to a line and
-// flipping like a card. A sheet of the turn to look over (VISUAL_SHOTS).
+// 4 Dec: "vẽ thêm góc 3/4"), each drawing shown whole (pet-rig.ts,
+// spinTurn), never flattening to a line and flipping like a card. A sheet
+// of the turn to look over (VISUAL_SHOTS).
 test("a spin turns round through its sides, never flat as a card", async ({
   page,
 }, info) => {

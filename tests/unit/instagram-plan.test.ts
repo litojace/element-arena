@@ -14,7 +14,7 @@ const SOCIAL = path.join(ROOT, "apps/site/social");
 
 describe("instagram plan", () => {
   it("serves every picture and video it posts from the website", () => {
-    expect(plan.mediaBase).toBe("https://elementarenausa.com/social/");
+    expect(plan.mediaBase).toBe("https://tussletails.com/social/");
     for (const p of plan.posts)
       for (const f of [p.image, p.video, p.cover, ...(p.images ?? [])].filter(
         Boolean,

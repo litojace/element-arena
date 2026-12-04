@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""The "Ways to play" card pictures: real moments from the game, not paintings.
+"""The website's pictures of the game itself: real moments, not paintings.
 
-    npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/scenes.spec.ts
+    npx playwright test --config scripts/site-clips/playwright.config.ts scripts/site-clips/scenes.spec.ts scripts/site-clips/plaza.spec.ts scripts/site-clips/extras.spec.ts
     python3 apps/site/tools/make-scenes.py             # from the repo root
+    python3 apps/site/tools/make-scenes.py raids       # (or extras) one kind
 
-The combat scenes are frames from scripts/site-clips/scenes.spec.ts (the
-real client and server simulation, every fighter's ultimate going off),
-picked by eye and cropped to the fight. The Plaza card is its square around
-the fountain during an Orb Shower, and the Plaza band has a picture for each
-place on the Plaza's map (scripts/site-clips/plaza.spec.ts). Writes apps/site/img/modes/<name>-480/800.webp/avif. Needs Pillow 11+.
-(The skins' loops, the Shop spotlight's too, are make-skin-clips.py's.)
+- Ways to play's modes: frames from scripts/site-clips/scenes.spec.ts (the
+  real client and server simulation at four device pixels, every fighter's
+  ultimate going off), picked by eye and cut 16:9 round the fight:
+  img/modes/<name>-640/960/1440.
+- The raid stage: each boss's own fight (RAID_SCENES), cut 3:2:
+  img/raids/<boss>-fight-960/1440.
+- The Plaza tab: one picture per place on the Plaza's map
+  (scripts/site-clips/plaza.spec.ts): img/plaza/<id>-640/1280/1600, thumbs.
+- The Shop's Pets and Dens tabs (extras.spec.ts): img/pets/, img/dens/.
+
+WebP and AVIF of each; every size is checked against what the page draws
+(tests/visual/website.spec.ts, "sharp"). Needs Pillow 11+. (The skins'
+loops are make-skin-clips.py's.)
 """
 from pathlib import Path
 import sys
@@ -24,16 +32,12 @@ PICKS = {
     "duels": ("duels", 14, 0.53, 0.47, 0.42),
     "teams": ("teams", 14, 0.50, 0.36, 0.56),
     "ffa": ("ffa", 16, 0.57, 0.40, 0.46),
-    "raids": ("raids", 12, 0.56, 0.46, 0.48),
     "spire": ("spire", 16, 0.47, 0.61, 0.48),
 }
 # The Plaza's pictures (scripts/site-clips/plaza.spec.ts), scenes without
-# their buttons. The mode card: the square around the fountain during an Orb
-# Shower ("plaza square", frame 3: every name readable, no pigeon on a
-# face). The Plaza band turns through one picture per place on the Plaza's
-# map (owner, 29 Nov), each a frame picked by eye and cut 3:2 round the
-# player: name: (file, centre x, centre y, share of the width).
-SQUARE = ROOT / "site-clips/plaza/square-03.png"
+# their buttons: one per place on the Plaza's map (owner, 29 Nov), each a
+# frame picked by eye and cut 3:2 round the player: name: (file, centre x,
+# centre y, share of the width).
 CLIPS = ROOT / "site-clips/plaza"
 PLACES = {
     "fountain": ("place-fountain-01", 0.50, 0.50, 0.72),
@@ -59,7 +63,12 @@ def crop(im: Image.Image, cx: float, cy: float, share: float) -> Image.Image:
 
 def save(im: Image.Image, name: str):
     OUT.mkdir(parents=True, exist_ok=True)
-    for w in (480, 800):
+    # Up to 1440 px: the mode tabs draw a picture about 640 CSS px wide on
+    # a 2x desktop and 450 on a 3x phone (owner, 4 Dec: "sharper pictures";
+    # the fights are captured at four device pixels).
+    for w in (640, 960, 1440):
+        if w > im.width:
+            print(f"{name}: {im.width} px, short of {w}", file=sys.stderr)
         small = im.resize((w, round(w * im.height / im.width)), Image.LANCZOS)
         small.save(OUT / f"{name}-{w}.webp", "WEBP", quality=78, method=6)
         small.save(OUT / f"{name}-{w}.avif", "AVIF", quality=56)
@@ -75,11 +84,6 @@ def crop32(im: Image.Image, cx: float, cy: float, share: float) -> Image.Image:
 
 
 def plaza():
-    if SQUARE.exists():
-        # The card: the fountain and the players around it.
-        save(crop(Image.open(SQUARE).convert("RGB"), 0.50, 0.50, 0.66), "plaza")
-    else:
-        print(f"kept the Plaza card: {SQUARE} missing", file=sys.stderr)
     PLACES_OUT.mkdir(parents=True, exist_ok=True)
     for name, (file, cx, cy, share) in PLACES.items():
         src = CLIPS / f"{file}.png"
@@ -87,12 +91,14 @@ def plaza():
             print(f"kept the {name} picture: {src} missing", file=sys.stderr)
             continue
         cut = crop32(Image.open(src).convert("RGB"), cx, cy, share)
-        for px in (640, 1280):
+        # Up to 1600 px (the cut is about 1840 of a 2x capture): sharp where
+        # the Plaza tab draws it about 660 CSS px wide on a 2x desktop.
+        for px in (640, 1280, 1600):
             small = cut.resize((px, round(px * 2 / 3)), Image.LANCZOS)
             small.save(PLACES_OUT / f"{name}-{px}.webp", "WEBP", quality=80, method=6)
             small.save(PLACES_OUT / f"{name}-{px}.avif", "AVIF", quality=58)
-        # The picker's thumbnail, 3:2 too.
-        thumb = cut.resize((240, 160), Image.LANCZOS)
+        # The picker's thumbnail, 3:2 too, sharp on a 3x phone.
+        thumb = cut.resize((480, 320), Image.LANCZOS)
         thumb.save(PLACES_OUT / f"{name}-thumb.webp", "WEBP", quality=78, method=6)
 
 
@@ -127,16 +133,55 @@ def extras():
                 small = cut.resize((px, round(px * 2 / 3)), Image.LANCZOS)
                 small.save(out / f"{name}-{px}.webp", "WEBP", quality=80, method=6)
                 small.save(out / f"{name}-{px}.avif", "AVIF", quality=58)
-            thumb = cut.resize((240, 160), Image.LANCZOS)
+            thumb = cut.resize((480, 320), Image.LANCZOS)
             thumb.save(out / f"{name}-thumb.webp", "WEBP", quality=78, method=6)
 
 
+# The raid stage (owner, 4 Dec: "real, higher-resolution pictures for the
+# raids"): each boss's fight from scripts/site-clips/scenes.spec.ts
+# (RAID_SCENES, four device pixels), the frame where the boss shows with
+# skills going off, cut 3:2 round the fight. boss: (frame, cx, cy, share).
+RAIDS = {
+    # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
+    # clearly, using a big skill"; the B pictures, picked from a sheet):
+    # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack.
+    "grumblecrag": ("boss-grumblecrag", 67, 0.60, 0.50, 0.40),
+    "tidewyrm": ("boss-tidewyrm", 59, 0.49, 0.47, 0.40),
+    "gloomshade": ("boss-gloomshade", 80, 0.50, 0.58, 0.40),
+    "emberwing": ("boss-emberwing", 56, 0.66, 0.42, 0.40),
+    "storm-twins": ("boss-storm-twins", 55, 0.57, 0.56, 0.40),
+    # Snoozaku's and Prismell's own attacks are quiet from above: their
+    # pictures stay the 4 climbers' ultimates going off (RAID_SCENES).
+    "somnara": ("raid-somnara", 6, 0.51, 0.54, 0.42),
+    "prismatail": ("raid-prismatail", 6, 0.53, 0.52, 0.42),
+}
+
+
+def raids():
+    out = ROOT / "apps/site/img/raids"
+    out.mkdir(parents=True, exist_ok=True)
+    for boss, (scene, frame, cx, cy, share) in RAIDS.items():
+        src = SCENES / scene / f"{frame:03d}.png"
+        if not src.exists():
+            print(f"kept the {boss} fight: {src} missing", file=sys.stderr)
+            continue
+        cut = crop32(Image.open(src).convert("RGB"), cx, cy, share)
+        for px in (960, 1440):
+            small = cut.resize((px, round(px * 2 / 3)), Image.LANCZOS)
+            small.save(out / f"{boss}-fight-{px}.webp", "WEBP", quality=80, method=6)
+            small.save(out / f"{boss}-fight-{px}.avif", "AVIF", quality=58)
+
+
 def main():
+    if sys.argv[1:] == ["raids"]:
+        raids()
+        return
     if sys.argv[1:] == ["extras"]:
         extras()
         return
     plaza()
     extras()
+    raids()
     if not SCENES.is_dir():
         print(f"kept the fights' pictures: {SCENES} missing", file=sys.stderr)
         return

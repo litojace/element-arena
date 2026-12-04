@@ -282,6 +282,24 @@ test.describe("website", () => {
     );
     await expect(looks.nth(1)).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#champ-look")).toContainText("Mythical");
+    // Every move shows the game's own icon, drawn whole, in its tab and
+    // beside the move's name.
+    const icons = page.locator("#champ-tabs .mv-i, #champ-move .move-icon");
+    await expect(icons).toHaveCount(6);
+    await expect
+      .poll(() =>
+        icons.evaluateAll((imgs) =>
+          (imgs as HTMLImageElement[]).every(
+            (i) => i.complete && i.naturalWidth > 0,
+          ),
+        ),
+      )
+      .toBe(true);
+    await page.click("#champ-tab-4");
+    await expect(page.locator("#champ-move .move-icon")).toHaveAttribute(
+      "src",
+      "img/skills/thunderstorm.svg",
+    );
     // Next: the next champion, back on their Classic look.
     await page.click('[data-step="1"]');
     await expect(page.locator("#champ-name")).toHaveText("Coilemur");
@@ -379,6 +397,170 @@ test.describe("website", () => {
       await expect(page.locator("#teams")).toBeVisible();
       await expect(page.locator("#duels")).toBeHidden();
     });
+
+  // Sharp pictures (owner, 4 Dec: "the pictures are blurry and low
+  // resolution"): every picture on show, in every tab, has at least the
+  // pixels it is drawn at (its drawn size times the screen's density, a
+  // little slack for rounding), on a 3x phone both ways and a 2x desktop.
+  for (const [w, h, dpr] of [
+    [390, 844, 3],
+    [852, 393, 3],
+    [1440, 900, 2],
+  ])
+    test(`every picture is sharp at ${w}x${h} (${dpr}x)`, async ({
+      browser,
+    }) => {
+      test.setTimeout(120_000);
+      const context = await browser.newContext({
+        viewport: { width: w, height: h },
+        deviceScaleFactor: dpr,
+        reducedMotion: "reduce",
+      });
+      try {
+        const page = await context.newPage();
+        await openSite(page);
+        const soft = new Map<string, string>();
+        const look = async () => {
+          const found = await page.evaluate(async (dpr) => {
+            const out: string[] = [];
+            for (const img of document.querySelectorAll("img")) {
+              if (!img.offsetParent || !img.currentSrc) continue;
+              if (img.currentSrc.endsWith(".svg")) continue;
+              const r = img.getBoundingClientRect();
+              if (r.width < 60) continue;
+              img.loading = "eager";
+              await img.decode().catch(() => {});
+              // The file's own pixels (naturalWidth is divided by the
+              // density srcset chose).
+              const file = new Image();
+              file.src = img.currentSrc;
+              await file.decode().catch(() => {});
+              const cover = getComputedStyle(img).objectFit === "cover";
+              const fileRatio = file.naturalWidth / file.naturalHeight;
+              // A picture cut to cover a wider box is drawn by its height.
+              const drawn =
+                cover && fileRatio > r.width / r.height
+                  ? r.height * fileRatio
+                  : r.width;
+              if (file.naturalWidth < drawn * dpr * 0.9)
+                out.push(
+                  `${img.currentSrc.split("/img/")[1]} ${file.naturalWidth} px, drawn ${Math.round(drawn * dpr)}`,
+                );
+            }
+            return out;
+          }, dpr);
+          for (const f of found) soft.set(f.split(" ")[0], f);
+        };
+        await look();
+        const tabs = page.locator(".tabs [role=tab]");
+        for (let i = 0; i < (await tabs.count()); i++) {
+          await tabs.nth(i).click();
+          await look();
+        }
+        expect([...soft.values()]).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+  // Smooth swaps (owner, 4 Dec: "switching between pictures goes black and
+  // isn't smooth"): on a slow network, a pick keeps the picture on show
+  // until the next has decoded, then fades over it. Never a frame of the
+  // empty, dark stage between them.
+  test("a picture swap never shows an empty stage, on a slow network", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await openSite(page);
+    // Every picture arrives late (a phone on a slow connection).
+    await page.route(/\.(webp|avif)$/, async (route) => {
+      await new Promise((r) => setTimeout(r, 700));
+      await route.fallback();
+    });
+    for (const [tab, stage, pick] of [
+      ["#tab-raids", "#raids .raid-stage", "#pick-somnara"],
+      ["#tab-plaza", "#plaza .plaza-stage", "#pick-place-pond"],
+      ["#tab-dens", "#dens .plaza-stage", "#pick-den-space"],
+    ]) {
+      await page.click(tab);
+      const box = page.locator(stage);
+      await box.scrollIntoViewIfNeeded();
+      // The first picture is in before the reader picks another.
+      await expect
+        .poll(() =>
+          box.evaluate((el) =>
+            [...el.querySelectorAll("img")]
+              .filter((i) => i.offsetParent)
+              .every((i) => i.complete && i.naturalWidth > 0),
+          ),
+        )
+        .toBe(true);
+      await page.click(pick);
+      // Through the swap: something is always drawn, and every picture
+      // shown has its pixels.
+      for (let i = 0; i < 16; i++) {
+        const state = await box.evaluate((el) => {
+          const shown = [...el.children].filter(
+            (c) => !(c as HTMLElement).hidden,
+          );
+          const imgs = shown.flatMap((c) => [...c.querySelectorAll("img")]);
+          return {
+            shown: shown.length,
+            empty: imgs.filter((img) => !(img.complete && img.naturalWidth))
+              .length,
+          };
+        });
+        expect(state.shown, `${stage} @${i}`).toBeGreaterThan(0);
+        expect(state.empty, `${stage} @${i}`).toBe(0);
+        await page.waitForTimeout(100);
+      }
+      await expect(page.locator(pick)).toHaveAttribute("aria-selected", "true");
+      const id = await page.locator(pick).getAttribute("aria-controls");
+      await expect(page.locator(`#${id}`)).toBeVisible();
+    }
+  });
+
+  // The hero's paintings (owner, 4 Dec: "some have too much left over at
+  // the bottom; fix the crop"): each is framed round its fighters with its
+  // own --fx, --fy and --z, never zoomed past 1.15 (sharp from a 1536 px
+  // painting on a 2x desktop) and never leaving a gap at an edge.
+  test("each hero painting is framed round its fighters, with no gap", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openSite(page);
+    const slides = await page.locator(".hero-slide").evaluateAll((els) =>
+      els.map((el) => {
+        const cs = getComputedStyle(el);
+        // The frame's inside, within its border.
+        const frame = el.parentElement!;
+        const box = frame.getBoundingClientRect();
+        const art = {
+          left: box.left + frame.clientLeft,
+          top: box.top + frame.clientTop,
+          right: box.left + frame.clientLeft + frame.clientWidth,
+          bottom: box.top + frame.clientTop + frame.clientHeight,
+        };
+        const img = el.querySelector("img")!.getBoundingClientRect();
+        return {
+          set: ["--fx", "--fy", "--z"].every((k) => cs.getPropertyValue(k)),
+          z: Number(cs.getPropertyValue("--z")),
+          covers:
+            img.left <= art.left + 0.5 &&
+            img.top <= art.top + 0.5 &&
+            img.right >= art.right - 0.5 &&
+            img.bottom >= art.bottom - 0.5,
+        };
+      }),
+    );
+    expect(slides.length).toBe(13);
+    for (const [i, s] of slides.entries()) {
+      expect(s.set, `slide ${i + 1}`).toBe(true);
+      expect(s.z, `slide ${i + 1}`).toBeLessThanOrEqual(1.15);
+      expect(s.covers, `slide ${i + 1}`).toBe(true);
+    }
+  });
 
   // Open beta on the web (owner, 28 Nov), beside "Free to play", with one
   // plain line on what it means. The App Store build carries no such mark
@@ -642,6 +824,7 @@ test.describe("website", () => {
           const id = (await tab.getAttribute("aria-controls"))!;
           await tab.click();
           const panel = page.locator(`#${id}`);
+          await expect(panel).toBeVisible();
           await panel.scrollIntoViewIfNeeded();
           await page.evaluate(
             (id) =>
@@ -655,7 +838,12 @@ test.describe("website", () => {
           const picks = panel.locator(".shop-pick");
           for (let i = 0; i < (await picks.count()); i++) {
             await picks.nth(i).click();
-            await panel.locator(".spot:not([hidden])").scrollIntoViewIfNeeded();
+            // The piece shows once its poster has decoded (site.js).
+            const spot = page.locator(
+              `#${await picks.nth(i).getAttribute("aria-controls")}`,
+            );
+            await expect(spot).toBeVisible();
+            await spot.scrollIntoViewIfNeeded();
             await settle(page);
             low.push(...(await lowContrast(page, `${id}#${i}`)));
           }
@@ -838,8 +1026,10 @@ test.describe("website", () => {
       }) => {
         await page.setViewportSize({ width: w, height: h });
         await openSite(page);
-        // The raid bosses' faces are in the Raids tab of Ways to play.
+        // The raid bosses' faces are in the Raids tab of Ways to play (it
+        // shows once its first picture has decoded).
         await page.locator("#tab-raids").click();
+        await expect(page.locator("#raids")).toBeVisible();
         const names = new Set((await scrollDriven(page)).map((a) => a.name));
         for (const name of NEW) expect(names, name).toContain(name);
         // The outlined name behind the hero went with Round 7.
@@ -943,6 +1133,7 @@ test.describe("website", () => {
       await page.setViewportSize({ width: 390, height: 844 });
       await openSite(page);
       await page.locator("#tab-raids").click();
+      await expect(page.locator("#raids")).toBeVisible();
       /** Its look with its top `below` px under the screen's foot. */
       const lookAt = (sel: string, below: number) =>
         page.evaluate(

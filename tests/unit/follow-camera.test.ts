@@ -175,3 +175,19 @@ it("reveals the same decorative margin at both mobile court edges without zoomin
     expect(point.y).toBe(lower.y);
   }
 });
+
+it("scrolls up under a covered top no further than the painted world goes", () => {
+  for (const [w, h] of [[568, 320], [667, 375], [852, 393]]) {
+    const make = (covered: number, limit?: number) =>
+      new FollowCamera().update(w, h, true, { ...focus(800, 0), vx: 0, vy: 0 }, "top", 16, false, 96, 1.2, 96, covered, limit);
+    const top = (v: ReturnType<typeof make>) => v.y - h / v.zoomY / 2;
+    // A small badge: the court's top edge just under it, the limit unused.
+    expect(top(make(30, 192))).toBeCloseTo(top(make(30)));
+    expect(top(make(30, 192))).toBeLessThan(-96);
+    // A tall badge and note: stopped where the painted world ends.
+    expect(top(make(400))).toBeLessThan(-96 - 192);
+    expect(top(make(400, 192))).toBeCloseTo(-96 - 192);
+    // The zoom never changes for it.
+    expect(make(400, 192).zoomX).toBe(make(0).zoomX);
+  }
+});

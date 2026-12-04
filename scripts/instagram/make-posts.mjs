@@ -590,7 +590,7 @@ const PHONE = "scripts/instagram/phone";
 const STEP_TEXT = [
   [
     "Open the game in Safari",
-    `Go to <b>play.elementarenausa.com</b>, then tap the button at the left end of the address bar.`,
+    `Go to <b>play.tussletails.com</b>, then tap the button at the left end of the address bar.`,
   ],
   ["Tap Share", "It's near the top of the menu."],
   ["Tap View More", "At the end of the row of buttons."],
@@ -1062,7 +1062,7 @@ function newsSlides(id) {
         ],
         [
           "#1",
-          `<b>First place</b> takes the title ${WEEKEND_CUP.title}. The top three win coins and Void Shards.`,
+          `<b>First place</b> takes the Weekend Cup frame and the title ${WEEKEND_CUP.title}. The top three win coins and Void Shards.`,
         ],
         ["!", "<b>Ranks → Cup</b> shows the table, live."],
       ]),

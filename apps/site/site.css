@@ -451,14 +451,8 @@ body::before {
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 1.8;
+  aspect-ratio: 1.9;
   background: var(--ink);
-}
-.hero-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 38%;
 }
 /* "Free to play" and "Open beta" (owner, 28 Nov: the game is marked beta
    on the web while it is finished; the App Store build is not). */
@@ -618,6 +612,19 @@ body::before {
 .new-list a:focus-visible {
   background: var(--hot-fill);
 }
+/* "Free to play" and "Open beta" never over a fighter (owner, 26 Nov: no
+   words on the art): under the painting on a phone held upright, beside it
+   on one held sideways; on a desktop they hang over the frame's top edge. */
+@media (max-width: 599px) {
+  .stickers {
+    top: calc(100% + 12px);
+    left: max(20px, env(safe-area-inset-left, 0px));
+    right: auto;
+  }
+  .hero-in {
+    padding-top: 52px;
+  }
+}
 /* A narrow phone: the two buttons side by side, one size. */
 @media (max-width: 480px) {
   .hero .cta {
@@ -637,7 +644,8 @@ body::before {
 @media (min-width: 900px) and (min-height: 501px) {
   .hero {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    grid-template-areas: "frame in" "frame fine" "new new";
+    grid-template-areas: "frame in" "new in" ". fine";
+    grid-template-rows: auto 1fr auto;
     align-items: start;
     column-gap: 40px;
     row-gap: 18px;
@@ -651,13 +659,14 @@ body::before {
     padding: 0;
   }
   .hero-in {
-    align-self: end;
+    align-self: center;
   }
-  .hero > .fine {
+  .hero > .fine,
+  .hero > .new {
     align-self: start;
   }
   .hero-art {
-    aspect-ratio: 1.5;
+    aspect-ratio: 1.9;
     border: 4px solid var(--ink);
     box-shadow: 12px 12px 0 var(--ink);
   }
@@ -676,9 +685,9 @@ body::before {
 @media (min-width: 600px) and (max-height: 500px) and (orientation: landscape) {
   .hero {
     grid-template-columns:
-      min(52%, calc((100svh - var(--bar-h) - 116px) * 1.5))
+      min(52%, calc((100svh - var(--bar-h) - 116px) * 1.9))
       minmax(0, 1fr);
-    grid-template-areas: "frame in" "new in";
+    grid-template-areas: "frame in" "new new";
     align-content: start;
     column-gap: 22px;
     row-gap: 10px;
@@ -695,14 +704,24 @@ body::before {
     padding-top: 0;
   }
   .hero-art {
-    aspect-ratio: 1.5;
+    aspect-ratio: 1.9;
     border: 3px solid var(--ink);
     box-shadow: 6px 6px 0 var(--ink);
   }
   .stickers {
-    top: 8px;
-    right: 8px;
+    top: 0;
+    left: calc(100% + 22px);
+    right: auto;
     gap: 8px;
+    white-space: nowrap;
+  }
+  /* The stickers stand where the eyebrow was: the painting and the words
+     share one short row. */
+  .hero-in {
+    padding-top: 36px;
+  }
+  .hero-in > .eyebrow {
+    display: none;
   }
   .sticker {
     font-size: 0.9rem;
@@ -741,30 +760,6 @@ body::before {
     display: none;
   }
 }
-/* Where the fight sits in the frame, at every frame size (owner, 27 Nov:
-   "too much empty floor under it"). In the painting (hero-dusk, 3:2) the
-   beam and the two fighters run from 27% to 60% of its height, and the
-   floor under them is empty. The fight's middle (43.5%) stands at 56% of
-   the frame, a little low, so the arena shows above it and less floor
-   below. Where the frame is too short for that (1280 x 720), its feet stay
-   8 px inside the bottom edge. The painting never leaves a gap at either
-   edge. Units of the frame's own size (cqw, cqh); older browsers keep the
-   percentages above. The painting is 2/3 as tall as it is wide, so it
-   covers by width in every frame here (1.8:1 and wider). */
-@supports (width: 1cqh) {
-  .hero-art {
-    container-type: size;
-  }
-  .hero-art img {
-    object-position: 50%
-      clamp(
-        calc(100cqh - 66.667cqw),
-        min(calc(56cqh - 29cqw), calc(100cqh - 40cqw - 8px)),
-        0px
-      );
-  }
-}
-
 /* ---------- Hero gallery: the game's loading paintings in turn ----------
    (owner, 29 Nov). The one on show fades in over the last and drifts a
    little closer. The first keeps its own framing above; the others fill
@@ -786,11 +781,24 @@ body::before {
   opacity: 1;
   transition: none;
 }
-/* Each fills the frame, scaled just enough to cover it (the frame is
-   wider than a painting, so its whole width shows); --y is how far down
-   the painting the frame sits. */
-.hero-art .hero-slide:not(.hero-slide-first) img {
-  object-position: 50% var(--y, 50%);
+/* Each painting framed round its fighters (owner, 4 Dec: "some have too
+   much left over at the bottom; fix the crop"). The frame is 1.9:1, wider
+   than a painting (3:2), so the painting covers it by width and shows about
+   four fifths of its height; --fy is where that window sits (0 the top, 1
+   the bottom), --fx where it sits sideways once zoomed, and --z a little
+   zoom (at most 1.15, so a 1536 px painting is never drawn past its own
+   pixels on a 2x desktop) where the fighters are small. The values are
+   picked per painting so the fighters fill the frame with room above their
+   heads and their feet in it (docs/website.md, Round 8). */
+.hero-slide img {
+  position: absolute;
+  width: calc(100% * var(--z, 1));
+  height: calc(100% * var(--z, 1));
+  max-width: none;
+  left: calc((1 - var(--z, 1)) * var(--fx, 0.5) * 100%);
+  top: calc((1 - var(--z, 1)) * var(--fy, 0.5) * 100%);
+  object-fit: cover;
+  object-position: 50% calc(var(--fy, 0.5) * 100%);
 }
 :root:not([data-motion="paused"]) .hero-slide.is-on img,
 :root:not([data-motion="paused"]) .hero-slide.was-on img {
@@ -804,7 +812,7 @@ body::before {
     transform: scale(1);
   }
   to {
-    transform: scale(1.04);
+    transform: scale(1.03);
   }
 }
 /* Without the script there is one painting and nothing to step through. */
@@ -1181,6 +1189,42 @@ a.btn-play:focus-visible::before {
   display: none;
 }
 
+/* ---------- Swapping pictures: one over the other ----------
+   A stage's panels share one grid cell, so while the next fades in over
+   the last (site.js crossfade, after its pictures have decoded) both are
+   drawn and nothing shows the ink behind them. */
+.raid-stage,
+.plaza-stage,
+.spot-wrap {
+  display: grid;
+}
+.raid-stage > *,
+.plaza-stage > *,
+.spot-wrap > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.leaving {
+  z-index: 1;
+  pointer-events: none;
+}
+:root:not([data-motion="paused"]) .leaving {
+  animation: fade-away 0.42s var(--ease-out) both;
+}
+:root:not([data-motion="paused"]) .arriving {
+  animation: fade-in 0.42s var(--ease-out) both;
+}
+@keyframes fade-away {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0.35;
+  }
+}
+
 /* ---------- Tabs: Ways to play and the Shop ---------- */
 /* One panel at a time under a row of slanted tabs (Poster's tabs): the
    modes, the Weekend Cup, the raids and the Plaza share one band, and the
@@ -1485,6 +1529,30 @@ a.btn-play:focus-visible::before {
   padding-left: 12px;
   border-left: 4px solid var(--brand);
 }
+/* A wide screen (owner, 4 Dec: "a bit of empty space on the left"): the
+   picks stand under the words, so the left column holds the words and the
+   picker, and the picture beside them is larger. The show's own box steps
+   aside (display: contents) so its stage and picks join this grid. */
+@media (min-width: 900px) {
+  .extra {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    gap: 22px 36px;
+  }
+  .extra > .plaza-show {
+    display: contents;
+  }
+  .extra .plaza-stage {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  .extra .plaza-picks {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: end;
+    margin-bottom: 10px;
+  }
+}
 .shop-picks-5 {
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
 }
@@ -1603,7 +1671,7 @@ a.btn-play:focus-visible::before {
    where the picture is cut. */
 @media (min-width: 600px) {
   .raid {
-    height: clamp(320px, 46vw, 560px);
+    height: clamp(300px, 33vw, 470px);
     max-height: max(300px, 100svh - 120px);
     grid-template-columns: minmax(0, 1fr) minmax(260px, 38%);
     background: var(--ink);
@@ -1808,6 +1876,25 @@ a.btn-play:focus-visible::before {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
+}
+/* The Plaza tab on a wide screen: the picture and its picks in one column
+   about 760 px wide (sharp from its 1600 px file on a 2x screen), not
+   across the whole band. */
+@media (min-width: 900px) {
+  .way-plaza {
+    grid-template-columns: minmax(0, 780px) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .way-plaza > .way-intro {
+    grid-column: 1 / -1;
+  }
+  /* The numbers stand beside the picture, one above the other. */
+  .way-plaza > .plaza-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    margin-top: 0;
+  }
 }
 /* A phone held sideways: the picture beside its picker, so the place on
    show and the picks fit the short screen together. */
@@ -2828,6 +2915,46 @@ a.btn-play:focus-visible::before {
     min-height: 52px;
   }
 }
+/* Each move's icon, the game's own (img/skills/, gen-data.ts), in the
+   rounded square the game's kit lists use. */
+.mv-i {
+  display: block;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+@media (max-width: 479px) {
+  .mv-i {
+    width: 32px;
+    height: 32px;
+  }
+}
+@media (min-width: 900px) {
+  .mv-i {
+    width: 40px;
+    height: 40px;
+  }
+}
+.mv[aria-selected="true"] .mv-i {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.move-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.move-icon {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--el);
+}
+.move-titles {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
 .mv:hover {
   background: var(--ink-3);
 }
@@ -2970,14 +3097,13 @@ a.btn-play:focus-visible::before {
   animation-delay: 0.21s;
 }
 :root:not([data-motion="paused"]) :is(.way, .shop-panel).enter,
-:root:not([data-motion="paused"]) .plaza-scene.enter,
 :root:not([data-motion="paused"]) .move.pop,
-:root:not([data-motion="paused"]) .enter .raid-tx > *,
-:root:not([data-motion="paused"]) .enter .spot-tx > * {
+:root:not([data-motion="paused"]) .arriving .raid-tx > *,
+:root:not([data-motion="paused"]) .arriving .spot-tx > * {
   animation: pop-in 0.4s var(--ease-out) both;
 }
-:root:not([data-motion="paused"]) .enter .raid-tx > :nth-child(n + 3),
-:root:not([data-motion="paused"]) .enter .spot-tx > :nth-child(n + 3) {
+:root:not([data-motion="paused"]) .arriving .raid-tx > :nth-child(n + 3),
+:root:not([data-motion="paused"]) .arriving .spot-tx > :nth-child(n + 3) {
   animation-delay: 0.06s;
 }
 /* Every entrance fills both ways: an element not yet in view already waits
@@ -3185,8 +3311,9 @@ a.btn-play:focus-visible::before {
 /* html[data-vt] says which: "open" and "close" (a champion card's portrait
    grows into the panel's stage and back, the panel wipes in and out on a
    slant), "next" and "prev" (the details slide the way you go), "look" (a
-   new skin cuts in on the stage), "cut" (a raid boss or Shop piece cuts in)
-   and "filter" (the roster's cards move to their new places). Browsers
+   new skin cuts in on the stage) and "filter" (the roster's cards move to
+   their new places). A raid boss, a Shop piece or a picture swaps by a
+   crossfade once it has decoded (above), not a view transition. Browsers
    without view transitions switch at once, with the small entrances above. */
 ::view-transition-group(*) {
   animation-duration: 0.42s;
@@ -3202,11 +3329,7 @@ a.btn-play:focus-visible::before {
 ::view-transition-old(champ-art),
 ::view-transition-new(champ-art),
 ::view-transition-old(champ-info),
-::view-transition-new(champ-info),
-::view-transition-old(raid-stage),
-::view-transition-new(raid-stage),
-::view-transition-old(spot),
-::view-transition-new(spot) {
+::view-transition-new(champ-info) {
   mix-blend-mode: normal;
 }
 /* The details slide inside their own column, never over the backdrop. */
@@ -3246,27 +3369,21 @@ a.btn-play:focus-visible::before {
     [data-vt="next"],
     [data-vt="prev"],
     [data-vt="look"]
-  )::view-transition-group(champ-art),
-:root[data-vt="cut"]::view-transition-group(raid-stage),
-:root[data-vt="cut"]::view-transition-group(spot) {
+  )::view-transition-group(champ-art) {
   animation: none;
 }
 :root:is(
     [data-vt="next"],
     [data-vt="prev"],
     [data-vt="look"]
-  )::view-transition-old(champ-art),
-:root[data-vt="cut"]::view-transition-old(raid-stage),
-:root[data-vt="cut"]::view-transition-old(spot) {
+  )::view-transition-old(champ-art) {
   animation: vt-hold 0.5s linear both;
 }
 :root:is(
     [data-vt="next"],
     [data-vt="prev"],
     [data-vt="look"]
-  )::view-transition-new(champ-art),
-:root[data-vt="cut"]::view-transition-new(raid-stage),
-:root[data-vt="cut"]::view-transition-new(spot) {
+  )::view-transition-new(champ-art) {
   animation: vt-cut-in 0.5s var(--ease-snap) both;
 }
 @keyframes vt-hold {
