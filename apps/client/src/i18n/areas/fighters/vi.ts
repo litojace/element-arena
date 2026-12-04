@@ -182,6 +182,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.item.bossRewardOf": "Quà boss · {boss}",
   "fighters.item.collectionReward": "Quà bộ sưu tập · {collection}",
   "fighters.item.journeyReward": "Quà Hành trình",
+  "fighters.item.cupReward": "Quà Cúp Cuối Tuần · hạng 1",
 
   "fighters.stage.label": "Sân khấu thử đồ",
   "fighters.stage.yourPortrait": "Ảnh đại diện của bạn",

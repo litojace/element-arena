@@ -73,16 +73,16 @@ beforeAll(async () => {
     "select public.arena_submit_report('bug','It froze once','{}')",
   );
   await db.query("select public.arena_save_fighter('voltkit')");
-  for (const id of [ana, ben]) {
-    await as(id);
-    await db.query("select public.arena_report_match($1,$2::jsonb)", [
+  await db.exec("reset role;set role service_role");
+  for (const id of [ana, ben])
+    await db.query("select public.arena_report_match_for($1,$2,$3::jsonb)", [
+      id,
       "match-delete-1",
       JSON.stringify(duel),
     ]);
-  }
   // A second match only Ben has reported so far: it waits for Ana's report.
-  await as(ben);
-  await db.query("select public.arena_report_match($1,$2::jsonb)", [
+  await db.query("select public.arena_report_match_for($1,$2,$3::jsonb)", [
+    ben,
     "match-delete-2",
     JSON.stringify(duel),
   ]);

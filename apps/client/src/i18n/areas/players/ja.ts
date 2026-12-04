@@ -323,11 +323,25 @@ const lines: Lines<typeof players> = {
   "players.cup.record": "{wins}勝{losses}敗",
   "players.cup.points": "{n}pt",
   "players.cup.rules":
-    "勝ち +{win}、負け +{loss}。同じ相手とは週末{pair}戦までカウント、ボット戦はなし。報酬は{min}戦から、1位は称号{title}！",
+    "勝ち +{win}、負け +{loss}。同じ相手とは週末{pair}戦までカウント、ボット戦はなし。報酬は{min}戦から、1位は称号{title}とカップのフレーム！",
   "players.cup.last": "先週のチャンピオン：{name}",
   "players.cup.lastMine":
     "先週：{name}が優勝 · あなたは{place}位、+{coins}コイン",
   "players.cup.failed": "カップを読み込めなかったよ。もう一度試してね。",
+  "players.cup.champ.head": "1位はさらに",
+  "players.cup.champ.line": "週末カップのフレーム＋称号{title}",
+  "players.cup.champ.yours": "獲得済み",
+  "players.cup.champ.see": "見る",
+  "players.cup.preview.kicker": "週末カップ · 1位",
+  "players.cup.preview.reward": "1位の報酬",
+  "players.cup.preview.how": "手に入れ方",
+  "players.cup.preview.howText":
+    "週末の順位で1位に：Golden Hour（金〜日、太平洋時間の夜6〜9時）にプレイヤーと{min}戦以上対戦しよう。",
+  "players.cup.preview.only": "ここだけ",
+  "players.cup.preview.onlyText":
+    "ショップでは売ってないよ：カップ王者だけが着けられる。また優勝しても、持てるのは1つだけ。",
+  "players.cup.preview.owned": "獲得済み：カップ優勝おめでとう！",
+  "players.cup.preview.locked": "カップ優勝でゲット",
   "players.ranks.yours": "あなたのランク",
   "players.ranks.unrated": "他のプレイヤーと1試合するとレートがつくよ。",
   "players.ranks.rating": "レート",

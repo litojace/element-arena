@@ -343,10 +343,25 @@ export const COLLECTION_FRAMES = [
     collection: "arcade" as const,
   },
 ];
-/** Every reward-only item: the Journey's and the collection frames. */
+/**
+ * The Weekend Cup's frame (docs/weekend-cup.md): only a weekend's winner
+ * gets it, once (winning again adds nothing). Never sold: a reward-only row
+ * of arena_shop_items (price 0, inactive), granted by arena_cup_settle
+ * (migration 20261205130000). Legendary (cosmetic-tier.ts).
+ */
+export const CUP_FRAME = rewardItem(
+  "weekend-cup-frame",
+  "Weekend Cup frame",
+  "frame",
+  "Gold laurels, a red ribbon and the Cup on top: win a Weekend Cup",
+  "#ffc83d",
+  "#e0303a",
+);
+/** Every reward-only item: the Journey's, the collection frames and the Cup's. */
 export const REWARD_ITEMS: JourneyItem[] = [
   ...JOURNEY_ITEMS,
   ...COLLECTION_FRAMES,
+  CUP_FRAME,
 ];
 export const JOURNEY_ITEM_BY_ID: Record<string, JourneyItem> =
   Object.fromEntries(REWARD_ITEMS.map((i) => [i.id, i]));

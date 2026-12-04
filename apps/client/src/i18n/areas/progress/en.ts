@@ -230,7 +230,7 @@ export const progress = {
   "progress.journey.levelRewards": "Level rewards",
   "progress.journey.howToEarn": "How to earn XP",
   "progress.journey.earn.xp":
-    "Finish a PvP match: 50 XP, plus 25 for a win. AI matches: 25 XP. Raid clears: 100 / 150 / 200 XP by Peril. Raid attempts earn 20 XP per phase reached. Daily missions add 50 XP. Daily Spark: the first {spark} XP you earn each day count double.",
+    "Match against players: {win} XP for a win, {loss} for a loss ({ffa} for a free-for-all loss that took a round). AI matches: {bot} XP. Raid clears: {one} / {two} / {three} XP by the boss's stars, half after your first {full} clears each day. Raid attempts earn {phase} XP per phase reached. Daily missions add 50 XP. Daily Spark: the first {spark} XP you earn each day count double.",
   "progress.journey.earn.rules":
     "Results need at least 20 seconds of play and participation. Practice and abandoned matches do not award XP. Rewards are added automatically.",
   "progress.journey.levelsNote":

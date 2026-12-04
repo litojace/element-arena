@@ -188,6 +188,8 @@ export const welcome = {
   "welcome.cup.prize": "Weekend Cup: #{place} · +{coins} coins",
   "welcome.cup.prizeShards":
     "Weekend Cup: #{place} · +{coins} coins, +{shards} Void Shards",
+  "welcome.cup.prizeChampion":
+    "Weekend Cup champ! +{coins} coins, +{shards} Void Shards, and the Cup frame is yours",
   "welcome.bounty.claimed": "Bounty claimed: +{coins} coins",
   "welcome.bounty.onYou": "{wins} wins in a row! Bounty on you: {coins} coins",
 

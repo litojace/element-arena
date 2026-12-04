@@ -2183,9 +2183,22 @@ export const LOOK_ITEM_BY_ID = Object.fromEntries(
 
 /**
  * XP for a match against people, as COINS' PvP pay (migration
+ * 20261206120000, docs/rewards-audit.md 6.2; was 100/60/75 from
  * 20261201120000). A bot match is 25, win or lose.
  */
-export const PVP_XP = { win: 100, loss: 60, ffaRound: 75, bot: 25 } as const;
+export const PVP_XP = { win: 130, loss: 80, ffaRound: 100, bot: 25 } as const;
+/**
+ * Raid XP (migration 20261206120000, docs/rewards-audit.md 6.2): a clear
+ * by the boss's stars (1, 2, 3), in full for the first `fullPerDay` clears
+ * a Pacific day and half after; a raid without a clear `tryPerPhase` a
+ * phase reached. Kept equal to arena_raid_xp_rule
+ * (tests/integration/raid-pvp-xp.test.ts).
+ */
+export const RAID_XP = {
+  clear: [120, 160, 200],
+  fullPerDay: 10,
+  tryPerPhase: 20,
+} as const;
 
 /** Daily slots: two missions per tier; the database owns assignment and rewards. */
 export const DAILY_MISSION_COUNT = 6;
