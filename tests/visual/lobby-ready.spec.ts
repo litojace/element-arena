@@ -192,9 +192,7 @@ async function openAndWatch(page: Page, panel: Panel, settle: number) {
               p.querySelectorAll('[aria-busy="true"]'),
             ).find((b) => !b.closest(".shop-live-stage, .fighter-rig-stage"));
             const wait =
-              /[^
-]*(Loading|One moment|Just a sec|Hang tight|Stocking the Shop|Rounding up your pets)[^
-]*/i.exec(
+              /[^\n]*(Loading|One moment|Just a sec|Hang tight|Stocking the Shop|Rounding up your pets)[^\n]*/i.exec(
                 text,
               )?.[0] ?? (busy ? `aria-busy ${busy.className}` : "");
             const pictures = Array.from(p.querySelectorAll("img")).every(
