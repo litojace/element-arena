@@ -9,6 +9,7 @@ import {
   type Kit,
 } from "./modern-designs";
 import { CHESTNUT, lanternSpot } from "./legend-details";
+import { onWrapBand, wrapBand, wrapBandLine } from "./head-fit";
 
 /**
  * Wa no Kokoro (Legendary): Japanese heritage. Every figure wears cloth of
@@ -226,24 +227,18 @@ function yukiwa(k: Kit, x: number, y: number, r: number, c: string) {
 // ---- Headwear. `y` is the brow line on the head-top, above the eyes.
 /** A hachimaki tied round the brow: front band, the knot and its tails. */
 function hachimaki(k: Kit, y: number, w: number, fill: string, edge: string) {
+  // The band wraps the head: it meets the head's outline on both sides
+  // and curves round the skull (head-fit.ts), its top edge's middle at
+  // y - 2.5. `w` only says whether the front shows the tails (w <= 0).
   const x = hx(k),
-    ww = k.side ? w * 0.85 : w;
+    by = y - 2.5;
   const band =
-    k.path(
-      `M${x - ww} ${y + 2}Q${x} ${y - 7} ${x + ww} ${y + 2}L${x + ww - 1} ${y + 7}Q${x} ${y - 2} ${x - ww + 1} ${y + 7}Z`,
-      fill,
-      k.ink,
-      0.8,
-    ) +
-    k.line(
-      `M${x - ww + 1} ${y + 4.6}Q${x} ${y - 4.4} ${x + ww - 1} ${y + 4.6}`,
-      edge,
-      1,
-    );
+    wrapBand(k, by, 5, fill) + k.line(wrapBandLine(k, by, 5, 0.52, 1), edge, 1);
   // The knot sits behind the head: its tails fly out from behind, or from
   // the back of the head in profile.
-  const kx = k.back ? x : k.side ? x - k.side * ww * 0.9 : x + ww - 4;
-  const ky = y + (k.back ? 4 : 3);
+  const [ex, ey] = onWrapBand(k, by, 5, k.side ? -k.side * 0.92 : 0.9);
+  const kx = k.back ? x : ex;
+  const ky = k.back ? y + 4 : ey + 0.5;
   const s = k.side ? -k.side : 1;
   const tails =
     k.path(
@@ -432,16 +427,11 @@ export const WA: Record<CharacterId, Design> = {
         ),
       );
     const y = k.ht + 12,
-      w = 30,
       x = hx(k);
     k.put(
       "flame",
-      k.path(
-        `M${x - w} ${y + 3}Q${x} ${y - 7} ${x + w} ${y + 3}L${x + w - 1} ${y + 8}Q${x} ${y - 2} ${x - w + 1} ${y + 8}Z`,
-        "#5a6ab8",
-        k.ink,
-        0.8,
-      ) +
+      // The band wraps the head, meeting its outline on both sides.
+      wrapBand(k, y - 1.5, 5, "#5a6ab8") +
         (k.back
           ? cloud(x, y - 2, 1.4, "#7a8ad0")
           : cloud(x + (k.side ? k.side * 14 : -18), y - 6, 1.5, "#7a8ad0") +
