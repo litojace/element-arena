@@ -108,7 +108,11 @@ export function paintPetParts(skin: PetSkin) {
         const sheet = document.createElement("canvas");
         sheet.width = w;
         sheet.height = h;
-        const ctx = sheet.getContext("2d", { willReadFrequently: true });
+        // The same kind of canvas as the whole picture's (paintPet): where
+        // canvases draw on the graphics card, one read back here costs a
+        // little, but its edges are drawn exactly as the picture's are, so
+        // the parts put together are the picture (no jump between them).
+        const ctx = sheet.getContext("2d");
         if (!ctx) return undefined;
         ctx.drawImage(image, 0, 0, w, h);
         const parts: PetPart[] = [];

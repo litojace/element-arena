@@ -26,8 +26,14 @@ test("a pet's parts at rest are its picture, for every skin", async ({
     const { PET_SKIN_BY_ID } = await import(m.pets);
     const PET_SKINS = Object.values(PET_SKIN_BY_ID) as any[];
     const n = PET_TEXTURE;
-    const out: { id: string; parts: number; differ: number; drawn: number }[] =
-      [];
+    const out: {
+      id: string;
+      parts: number;
+      differ: number;
+      drawn: number;
+      inside: number;
+      best: { dx: number; dy: number; share: number };
+    }[] = [];
     for (const skin of PET_SKINS) {
       const flat: HTMLCanvasElement = await paintPet(skin);
       const parts = await paintPetParts(skin);
@@ -42,24 +48,58 @@ test("a pet's parts at rest are its picture, for every skin", async ({
         );
       const a = flat.getContext("2d")!.getImageData(0, 0, n, n).data,
         b = g.getImageData(0, 0, n, n).data;
-      let differ = 0,
-        drawn = 0;
-      for (let i = 0; i < a.length; i += 4) {
-        if (a[i + 3] || b[i + 3]) drawn++;
-        // Compared as they show: each colour weighed by its opacity. A
-        // nearly clear pixel's own colour is noise (a canvas drawn on the
-        // graphics card, as on CI, keeps it only roughly).
-        const pa = a[i + 3] / 255,
-          pb = b[i + 3] / 255;
-        if (
-          Math.abs(a[i] * pa - b[i] * pb) > 24 ||
-          Math.abs(a[i + 1] * pa - b[i + 1] * pb) > 24 ||
-          Math.abs(a[i + 2] * pa - b[i + 2] * pb) > 24 ||
-          Math.abs(a[i + 3] - b[i + 3]) > 24
-        )
-          differ++;
-      }
-      out.push({ id: skin.id, parts: parts.length, differ, drawn });
+      // Compared as they show: each colour weighed by its opacity (a
+      // nearly clear pixel's own colour is noise). `dx`, `dy` shift the
+      // parts' picture, to tell a misplaced picture from edges drawn
+      // differently; `inside` counts only where both are opaque.
+      const count = (dx: number, dy: number) => {
+        let differ = 0,
+          inside = 0,
+          drawn = 0;
+        for (let y = 0; y < n; y++)
+          for (let x = 0; x < n; x++) {
+            const i = (y * n + x) * 4,
+              x2 = x + dx,
+              y2 = y + dy,
+              j = (y2 * n + x2) * 4,
+              out = x2 < 0 || y2 < 0 || x2 >= n || y2 >= n;
+            const ba = out ? 0 : b[j + 3];
+            if (a[i + 3] || ba) drawn++;
+            const pa = a[i + 3] / 255,
+              pb = ba / 255;
+            const off =
+              Math.abs(a[i + 3] - ba) > 24 ||
+              [0, 1, 2].some(
+                (k) => Math.abs(a[i + k] * pa - (out ? 0 : b[j + k]) * pb) > 24,
+              );
+            if (off) {
+              differ++;
+              if (a[i + 3] === 255 && ba === 255) inside++;
+            }
+          }
+        return { differ, inside, drawn };
+      };
+      const here = count(0, 0);
+      let best = { dx: 0, dy: 0, share: here.differ / here.drawn };
+      if (best.share >= 0.01)
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const c = count(dx, dy);
+          if (c.differ / c.drawn < best.share)
+            best = { dx, dy, share: c.differ / c.drawn };
+        }
+      out.push({
+        id: skin.id,
+        parts: parts.length,
+        differ: here.differ,
+        drawn: here.drawn,
+        inside: here.inside,
+        best,
+      });
     }
     return out;
   }, MODULES);
@@ -72,7 +112,10 @@ test("a pet's parts at rest are its picture, for every skin", async ({
   expect(
     result
       .filter((r) => r.differ / r.drawn >= 0.01)
-      .map((r) => `${r.id} ${((100 * r.differ) / r.drawn).toFixed(1)}%`),
+      .map(
+        (r) =>
+          `${r.id} ${((100 * r.differ) / r.drawn).toFixed(1)}% (inside ${((100 * r.inside) / r.drawn).toFixed(1)}%; shifted ${r.best.dx},${r.best.dy}: ${(100 * r.best.share).toFixed(1)}%)`,
+      ),
   ).toEqual([]);
 });
 
