@@ -2309,6 +2309,16 @@ export interface Economy {
   bountyToday?: number;
   /** Coins today for beating rivals (RIVAL). */
   rivalToday?: number;
+  /** Your Weekend Cup points this weekend (weekend-cup.ts). */
+  cup?: { week: string; points: number; matches: number };
+  /** Your last Weekend Cup prize. */
+  cupLast?: {
+    week: string;
+    place: number;
+    coins: number;
+    shards: number;
+    champion: string | null;
+  } | null;
   /** Awakening progress per owned Mythical. */
   awakening: Record<string, { wins: number; peril3: boolean; stage: number }>;
   /** Equipped champion skins. */

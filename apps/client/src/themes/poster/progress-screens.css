@@ -152,6 +152,137 @@
   color: var(--rank);
 }
 
+/* The Cup tab (ranks-view.ts cupPanel; docs/weekend-cup.md): the Weekend
+   Cup's name in coin gold with its clock (a gold block while Golden Hour is
+   on), your line on a gold edge, four prize chips (one row on a desktop,
+   two on a phone), the table, then when it runs and the rules, scrolling
+   as the Season tab does. */
+:root[data-ui="poster"] .rk-cup {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--ink-1);
+  color: var(--paper);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+:root[data-ui="poster"]
+  :is(
+    .rk-cup-head,
+    .rk-cup-when,
+    .rk-cup-you,
+    .rk-cup-empty,
+    .rk-cup-last,
+    .rk-cup-rules
+  ) {
+  margin: 0;
+}
+:root[data-ui="poster"] .rk-cup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 10px;
+}
+:root[data-ui="poster"] .rk-cup-head b {
+  font: 400 calc(22px * var(--text-scale, 1)) / 1 var(--font-display);
+  text-transform: uppercase;
+  color: var(--tx-coin);
+}
+:root[data-ui="poster"] .rk-cup-head small {
+  opacity: 0.85;
+  font-variant-numeric: tabular-nums;
+}
+/* On now: the Golden Hour sticker's gold block, so it reads as live. */
+:root[data-ui="poster"] .rk-cup-head small.is-live {
+  opacity: 1;
+  padding: 2px 8px;
+  background: var(--tx-coin);
+  color: var(--ink-1);
+  font-weight: 700;
+}
+:root[data-ui="poster"] .rk-cup-you {
+  padding: 6px 10px;
+  border-left: 4px solid var(--tx-coin);
+  background: var(--ink-3);
+  font-weight: 700;
+}
+/* What each place pays: four ink chips, place on the left, prize on the
+   right edge; two to a row on a phone. */
+:root[data-ui="poster"] .rk-cup-prizes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 6px;
+}
+:root[data-ui="poster"] .rk-cup-prizes li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 4px 8px;
+  border-left: 4px solid var(--paper);
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .rk-cup-prizes li.is-1 {
+  border-left-color: var(--tx-coin);
+}
+:root[data-ui="poster"] .rk-cup-prizes li.is-2 {
+  border-left-color: #cfd8e6;
+}
+:root[data-ui="poster"] .rk-cup-prizes li.is-3 {
+  border-left-color: #d69a6a;
+}
+:root[data-ui="poster"] .rk-cup-prizes b {
+  font: 400 calc(14px * var(--text-scale, 1)) / 1 var(--font-display);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .rk-cup-prizes li > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+/* The table: place, avatar, name over record, points on the right edge. */
+:root[data-ui="poster"] .rk-cup-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+:root[data-ui="poster"] .rk-cup-row {
+  display: grid;
+  grid-template-columns: 40px 36px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 10px 0 4px;
+  background: var(--ink-3);
+}
+:root[data-ui="poster"] .rk-cup-row.is-me {
+  box-shadow: inset 4px 0 0 var(--tx-coin);
+}
+:root[data-ui="poster"] .rk-cup-row .rk-name > small {
+  color: var(--paper);
+  opacity: 0.8;
+}
+:root[data-ui="poster"] .rk-cup-row .rk-name > small::before {
+  content: none;
+}
+:root[data-ui="poster"] .rk-cup-points {
+  font: 400 calc(18px * var(--text-scale, 1)) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+  color: var(--tx-coin);
+}
+
 /* The Profile's rivals (profile-view.ts rivalsMarkup; migration
    20261202150000): under Journey and Ranked, one line labelled RIVALS of
    ink chips, each sized to its rival's avatar, name and your record against
