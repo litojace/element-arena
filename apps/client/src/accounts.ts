@@ -1,4 +1,5 @@
 import { confirmAge, saidUnderAge } from "./age-gate";
+import { t, translated } from "./i18n";
 import {
   isNativeApp,
   nativePlatform,
@@ -130,7 +131,7 @@ const EYE_OFF =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M3 3l18 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
 /** Password input with an eye button inside the box to show or hide it. */
 const passwordField = (label: string, name: string, attrs: string) =>
-  `<label class="auth-field"><span>${label}</span><span class="password-field"><input name="${name}" type="password" ${attrs}><button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false" title="Show password">${EYE}</button></span></label>`;
+  `<label class="auth-field"><span>${label}</span><span class="password-field"><input name="${name}" type="password" ${attrs}><button class="password-toggle" type="button" aria-label="${t("welcome.auth.showPassword")}" aria-pressed="false" title="${t("welcome.auth.showPassword")}">${EYE}</button></span></label>`;
 const escape = (text: string) =>
   text.replace(
     /[&<>"']/g,
@@ -139,6 +140,20 @@ const escape = (text: string) =>
         c
       ]!,
   );
+/** The shared name filter's message, in the player's language. */
+const nameNotAllowed = () =>
+  translated("welcome.auth.nameNotAllowed", NAME_NOT_ALLOWED);
+/** What a report includes on its own (the screen, the player, the room). */
+const reportIntro = (context: Record<string, string>) => {
+  const room = context.room ? escape(context.room) : "";
+  return context.playerName
+    ? room
+      ? t("welcome.report.intro.playerRoom", { room })
+      : t("welcome.report.intro.player")
+    : room
+      ? t("welcome.report.intro.room", { room })
+      : t("welcome.report.intro");
+};
 const element = <T extends HTMLElement>(id: string) =>
   document.getElementById(id) as T;
 /** Sign in with Apple, hidden until it is set up (docs/accounts-setup.md). */
@@ -543,7 +558,7 @@ export class AccountUI {
       );
       if (failed) hooks.notify(authErrorMessage(returned, failed));
       else if (returned === "email-confirmed")
-        hooks.notify("Email confirmed. You can now log in.");
+        hooks.notify(t("welcome.auth.emailConfirmed"));
     }
   }
   setSession(session: Session | null, force = false): Promise<void> {
@@ -727,7 +742,7 @@ export class AccountUI {
         this.hooks.notify(
           error instanceof Error
             ? error.message
-            : "Unable to load your profile.",
+            : t("welcome.auth.profileFailed"),
         );
       } finally {
         // No account (refused, offline, another sign-in began): nothing to
@@ -900,9 +915,12 @@ export class AccountUI {
     );
     const value = await response.json();
     if (!response.ok)
-      throw Object.assign(new Error(value.error ?? "Request failed."), {
-        status: response.status,
-      });
+      throw Object.assign(
+        new Error(value.error ?? t("welcome.requestFailed")),
+        {
+          status: response.status,
+        },
+      );
     return value;
   }
   /**
@@ -931,16 +949,16 @@ export class AccountUI {
    */
   async block(id: string, name: string) {
     const sure = await askConfirm({
-      kicker: "Block player",
-      title: `Block ${name}?`,
+      kicker: t("welcome.block.kicker"),
+      title: t("welcome.block.title", { name }),
       lines: [
-        ["Friends", "Removed, with any requests"],
-        ["Requests and invites", "They can't send you any"],
-        ["Plaza", "You won't see them"],
+        [t("welcome.block.friends"), t("welcome.block.friendsWhat")],
+        [t("welcome.block.requests"), t("welcome.block.requestsWhat")],
+        [t("welcome.block.plaza"), t("welcome.block.plazaWhat")],
       ],
-      extra:
-        '<p class="ui-note">They aren\'t told. You can unblock them under Friends → Recent.</p>',
-      confirm: "Block",
+      extra: `<p class="ui-note">${t("welcome.block.note")}</p>`,
+      confirm: t("welcome.block.confirm"),
+      cancel: t("welcome.cancel"),
       danger: true,
       confirmIcon: "block",
     });
@@ -992,8 +1010,7 @@ export class AccountUI {
     return !!this.account && !this.account.guest && !saidUnderAge();
   }
   async uploadPhoto(file: File) {
-    if (!this.canUsePhoto())
-      throw new Error("Make an account to use your own picture.");
+    if (!this.canUsePhoto()) throw new Error(t("welcome.photo.needAccount"));
     const blob = await preparePhoto(file);
     await this.syncSharedSession();
     const origin = import.meta.env.VITE_SERVER_URL || location.origin;
@@ -1010,7 +1027,7 @@ export class AccountUI {
       error?: string;
     };
     if (!response.ok || !isAvatar(reply.avatar))
-      throw new Error(reply.error ?? "That picture couldn't be saved.");
+      throw new Error(reply.error ?? t("welcome.photo.saveFailed"));
     this.avatar = reply.avatar as string;
     this.syncAvatar();
     this.hooks.onChange();
@@ -1023,8 +1040,7 @@ export class AccountUI {
   }
   /** Wear a library avatar: saved on the account, seen everywhere at once. */
   async chooseAvatar(id: string) {
-    if (!AVATAR_BY_ID.has(id))
-      throw new Error("Choose an avatar from the library.");
+    if (!AVATAR_BY_ID.has(id)) throw new Error(t("welcome.avatar.pick"));
     await this.api("/api/account/avatar", { avatar: id });
     this.avatar = id;
     this.syncAvatar();
@@ -1119,8 +1135,8 @@ export class AccountUI {
     const root = element("account-nav");
     if (!root) return;
     root.innerHTML = this.account
-      ? `<button class="quiet coin-button" id="account-coins" aria-label="Shop: ${this.economy?.unlimitedCoins ? "unlimited" : this.economy ? coins(this.economy.balance) : "your"} coins">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">Lv ${playerLevel(this.economy.journey.xp).level}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}${this.account.title ? `<small class="nav-title" style="color:${escape(this.account.titleColor ?? "#ffe58f")}">${titleTag(this.account.title, this.account.titleColor ?? "#ffe58f", { fit: true, still: true })}</small>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="Log out" title="Log out">${iconLabel("leave", "Log out")}</button>`
-      : `<button class="quiet" id="account-login">${iconLabel("enter", "Log in")}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", "Sign up")}</button>`;
+      ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}${this.account.title ? `<small class="nav-title" style="color:${escape(this.account.titleColor ?? "#ffe58f")}">${titleTag(this.account.title, this.account.titleColor ?? "#ffe58f", { fit: true, still: true })}</small>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
+      : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     this.syncAvatar();
     if (this.account) {
       element("account-profile").onclick = () => void this.showProfile();
@@ -1140,7 +1156,7 @@ export class AccountUI {
   async logOut() {
     if (this.account?.guest && !this.confirmedGuestLogout) {
       this.hooks.openDialog(
-        `<div class="eyebrow">Guest account</div><h2>Log out of your guest pass?</h2><p>Guest accounts can't be recovered after logging out: your records and titles would be lost. Save your account with an email first to keep them.</p><div class="dialog-actions is-even"><button class="primary" id="guest-save">${iconLabel("save", "Save my account")}</button><button class="secondary is-danger" id="guest-leave">${iconLabel("leave", "Log out anyway")}</button></div>`,
+        `<div class="eyebrow">${t("welcome.guestLogout.kicker")}</div><h2>${t("welcome.guestLogout.title")}</h2><p>${t("welcome.guestLogout.text")}</p><div class="dialog-actions is-even"><button class="primary" id="guest-save">${iconLabel("save", t("welcome.guestLogout.save"))}</button><button class="secondary is-danger" id="guest-leave">${iconLabel("leave", t("welcome.guestLogout.leave"))}</button></div>`,
       );
       element("guest-save").onclick = () => void this.showProfile();
       element("guest-leave").onclick = () => {
@@ -1187,7 +1203,7 @@ export class AccountUI {
     try {
       const apple = await signInWithAppleNatively();
       if (!apple) return;
-      message.textContent = "Signing you in…";
+      message.textContent = t("welcome.auth.signingIn");
       remember(true);
       const { data, error } = await this.client.auth.signInWithIdToken({
         provider: "apple",
@@ -1210,7 +1226,7 @@ export class AccountUI {
       );
     } catch (error) {
       message.textContent =
-        error instanceof Error ? error.message : "Sign in with Apple failed.";
+        error instanceof Error ? error.message : t("welcome.auth.appleFailed");
     }
   }
   /**
@@ -1230,68 +1246,64 @@ export class AccountUI {
   }
   showAuth(mode: "login" | "signup" | "forgot" | "reset") {
     const copy = {
-      login: ["Welcome back", "Log in to step back into Elemental Plaza."],
-      signup: [
-        "Create your account",
-        "Free to play. Your level, skins and friends follow you everywhere.",
-      ],
-      forgot: [
-        "Reset your password",
-        "Enter your email and we'll send you a recovery link.",
-      ],
-      reset: ["Choose a new password", "Use at least 8 characters."],
+      login: [t("welcome.auth.login.title"), t("welcome.auth.login.lead")],
+      signup: [t("welcome.auth.signup.title"), t("welcome.auth.signup.lead")],
+      forgot: [t("welcome.auth.forgot.title"), t("welcome.auth.forgot.lead")],
+      reset: [t("welcome.auth.reset.title"), t("welcome.auth.reset.lead")],
     }[mode];
     const field = (label: string, input: string) =>
       `<label class="auth-field"><span>${label}</span>${input}</label>`;
     const tabs =
       mode === "login" || mode === "signup"
-        ? `<div class="auth-tabs" role="tablist" aria-label="Account">${(["login", "signup"] as const).map((m) => `<button type="button" role="tab" data-auth-tab="${m}" aria-selected="${m === mode}">${m === "login" ? "Log in" : "Create account"}</button>`).join("")}</div>`
+        ? `<div class="auth-tabs" role="tablist" aria-label="${t("welcome.auth.tabs")}">${(["login", "signup"] as const).map((m) => `<button type="button" role="tab" data-auth-tab="${m}" aria-selected="${m === mode}">${m === "login" ? t("welcome.auth.login") : t("welcome.auth.signup")}</button>`).join("")}</div>`
         : "";
     const fields = [
       mode === "signup"
         ? field(
-            "Display name",
-            '<input name="displayName" maxlength="20" required autocomplete="nickname" placeholder="Your name">',
+            t("welcome.auth.displayName"),
+            `<input name="displayName" maxlength="20" required autocomplete="nickname" placeholder="${t("welcome.auth.displayName.placeholder")}">`,
           )
         : "",
       mode !== "reset"
         ? field(
-            "Email",
-            '<input name="email" type="email" required autocomplete="email" placeholder="Your email">',
+            t("welcome.auth.email"),
+            `<input name="email" type="email" required autocomplete="email" placeholder="${t("welcome.auth.email.placeholder")}">`,
           )
         : "",
       mode !== "forgot"
         ? passwordField(
-            mode === "reset" ? "New password" : "Password",
+            mode === "reset"
+              ? t("welcome.auth.newPassword")
+              : t("welcome.auth.password"),
             "password",
-            `${mode === "login" ? "" : 'minlength="8"'} maxlength="128" required autocomplete="${mode === "login" ? "current-password" : "new-password"}" placeholder="${mode === "login" ? "" : "Min. 8"}"`,
+            `${mode === "login" ? "" : 'minlength="8"'} maxlength="128" required autocomplete="${mode === "login" ? "current-password" : "new-password"}" placeholder="${mode === "login" ? "" : t("welcome.auth.password.placeholder")}"`,
           )
         : "",
       mode === "signup" || mode === "reset"
         ? passwordField(
-            "Confirm password",
+            t("welcome.auth.confirmPassword"),
             "confirmPassword",
-            'minlength="8" maxlength="128" required autocomplete="new-password" placeholder="Again"',
+            `minlength="8" maxlength="128" required autocomplete="new-password" placeholder="${t("welcome.auth.confirmPassword.placeholder")}"`,
           )
         : "",
     ].join("");
     const extras =
       mode === "login"
-        ? '<div class="auth-row"><label class="auth-check"><input id="auth-remember" type="checkbox"><span>Remember me</span></label><button type="button" class="auth-link" id="auth-forgot">Forgot password?</button></div>'
+        ? `<div class="auth-row"><label class="auth-check"><input id="auth-remember" type="checkbox"><span>${t("welcome.auth.remember")}</span></label><button type="button" class="auth-link" id="auth-forgot">${t("welcome.auth.forgot")}</button></div>`
         : "";
     const submitLabel = {
-      login: "Log in",
-      signup: "Create account",
-      forgot: "Send recovery link",
-      reset: "Update password",
+      login: t("welcome.auth.login"),
+      signup: t("welcome.auth.signup"),
+      forgot: t("welcome.auth.forgot.submit"),
+      reset: t("welcome.auth.reset.submit"),
     }[mode];
     const guest =
       (mode === "login" || mode === "signup") && this.client
-        ? `<div class="auth-divider"><span>or</span></div><form id="guest-form" class="auth-guest"><input name="nickname" maxlength="20" placeholder="Nickname" autocomplete="nickname" aria-label="Guest nickname (optional)"><button class="auth-secondary" type="submit">Play as a guest</button></form><p class="auth-note">No email needed. Save your account later from your profile to keep your progress.</p>`
+        ? `<div class="auth-divider"><span>${t("welcome.auth.or")}</span></div><form id="guest-form" class="auth-guest"><input name="nickname" maxlength="20" placeholder="${t("welcome.auth.guest.placeholder")}" autocomplete="nickname" aria-label="${t("welcome.auth.guest.aria")}"><button class="auth-secondary" type="submit">${t("welcome.auth.guest")}</button></form><p class="auth-note">${t("welcome.auth.guest.note")}</p>`
         : "";
     const back =
       mode === "forgot" || mode === "reset"
-        ? '<button type="button" class="auth-link auth-back" id="auth-switch">← Back to log in</button>'
+        ? `<button type="button" class="auth-link auth-back" id="auth-switch">${t("welcome.auth.back")}</button>`
         : "";
     // Apple devices show the Apple button; others keep it behind a small
     // link (packages/shared/src/apple-device.ts), for players who made their
@@ -1302,9 +1314,9 @@ export class AccountUI {
       appleOffered &&
       showAppleSignInAtOnce(browserDeviceHints(nativePlatform()));
     const appleMarkup = appleOffered
-      ? `${appleAtOnce ? "" : '<button id="auth-apple-reveal" class="auth-link auth-apple-reveal" type="button" aria-controls="auth-apple" aria-expanded="false">Signed up with Apple?</button>'}<button id="auth-apple" class="auth-secondary auth-apple" type="button" ${appleAtOnce ? "" : "hidden"} ${!this.client ? "disabled" : ""}>${APPLE_LOGO}<span>Continue with Apple</span></button>`
+      ? `${appleAtOnce ? "" : `<button id="auth-apple-reveal" class="auth-link auth-apple-reveal" type="button" aria-controls="auth-apple" aria-expanded="false">${t("welcome.auth.appleReveal")}</button>`}<button id="auth-apple" class="auth-secondary auth-apple" type="button" ${appleAtOnce ? "" : "hidden"} ${!this.client ? "disabled" : ""}>${APPLE_LOGO}<span>${t("welcome.auth.apple")}</span></button>`
       : "";
-    const html = `<section class="auth-panel" data-mode="${mode}"><div class="auth-head"><span class="auth-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div class="auth-title">${copy[0]}</div><p>${copy[1]}</p></div>${tabs}${!this.client ? '<p class="auth-warning">Sign-in isn\'t available right now. Please try again later.</p>' : ""}<form id="auth-form" class="auth-form">${fields}${extras}<button class="auth-submit" type="submit" ${!this.client ? "disabled" : ""}>${submitLabel}</button>${appleMarkup}<p id="auth-message" class="auth-message" role="status"></p></form>${guest}${back}<p class="auth-legal"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">Privacy policy</a></p></section>`;
+    const html = `<section class="auth-panel" data-mode="${mode}"><div class="auth-head"><span class="auth-crest" aria-hidden="true"><svg viewBox="0 0 64 64"><path fill="currentColor" fill-rule="evenodd" d="M32 2 42 21 62 32 43 43 32 62 21 43 2 32 21 21Zm0 14L16 32l16 16 16-16Z"/></svg></span><div class="auth-title">${copy[0]}</div><p>${copy[1]}</p></div>${tabs}${!this.client ? `<p class="auth-warning">${t("welcome.auth.unavailable")}</p>` : ""}<form id="auth-form" class="auth-form">${fields}${extras}<button class="auth-submit" type="submit" ${!this.client ? "disabled" : ""}>${submitLabel}</button>${appleMarkup}<p id="auth-message" class="auth-message" role="status"></p></form>${guest}${back}<p class="auth-legal"><a href="${PRIVACY_URL}" target="_blank" rel="noopener">${t("settings.privacy")}</a></p></section>`;
     // On the welcome screen the panel sits in the page; elsewhere in a dialog.
     const host = document.getElementById("gate-auth");
     if (host) {
@@ -1344,9 +1356,13 @@ export class AccountUI {
           toggle.setAttribute("aria-pressed", String(show));
           toggle.setAttribute(
             "aria-label",
-            show ? "Hide password" : "Show password",
+            show
+              ? t("welcome.auth.hidePassword")
+              : t("welcome.auth.showPassword"),
           );
-          toggle.title = show ? "Hide password" : "Show password";
+          toggle.title = show
+            ? t("welcome.auth.hidePassword")
+            : t("welcome.auth.showPassword");
           field.focus();
         };
       });
@@ -1390,12 +1406,12 @@ export class AccountUI {
           new FormData(guestForm).get("nickname") ?? "",
         ).trim();
         if (nickname && !nameAllowed(nickname)) {
-          message.textContent = NAME_NOT_ALLOWED;
+          message.textContent = nameNotAllowed();
           return;
         }
         if (!(await confirmAge(this.hooks.notify))) return;
         button.disabled = true;
-        message.textContent = "Setting up your guest pass…";
+        message.textContent = t("welcome.auth.guest.wait");
         // Keep the guest login on this device: it can't be recovered later.
         remember(true);
         const { data, error } = await this.client.auth.signInAnonymously(
@@ -1404,7 +1420,7 @@ export class AccountUI {
         button.disabled = false;
         if (error) {
           message.textContent = /anonymous/i.test(error.message)
-            ? "Guest play isn't switched on yet. Please sign up or log in."
+            ? t("welcome.auth.guest.off")
             : error.message;
           return;
         }
@@ -1422,7 +1438,7 @@ export class AccountUI {
         (mode === "signup" || mode === "reset") &&
         password !== fields.get("confirmPassword")
       ) {
-        message.textContent = "Passwords do not match.";
+        message.textContent = t("welcome.auth.mismatch");
         return;
       }
       // The database would quietly name them "Trainer": say so first.
@@ -1430,13 +1446,13 @@ export class AccountUI {
         mode === "signup" &&
         !nameAllowed(String(fields.get("displayName") ?? ""))
       ) {
-        message.textContent = NAME_NOT_ALLOWED;
+        message.textContent = nameNotAllowed();
         return;
       }
       // A new account: the neutral age question first (age-gate.ts).
       if (mode === "signup" && !(await confirmAge(this.hooks.notify))) return;
       submit.disabled = true;
-      message.textContent = "Please wait…";
+      message.textContent = t("welcome.auth.wait");
       try {
         if (mode === "login") {
           remember(element<HTMLInputElement>("auth-remember").checked);
@@ -1462,29 +1478,25 @@ export class AccountUI {
           });
           if (result.error) throw result.error;
           message.textContent = result.data.session
-            ? "Account created. You are signed in."
-            : "Check your email to confirm your account, then log in.";
+            ? t("welcome.auth.created")
+            : t("welcome.auth.confirmEmail");
         }
         if (mode === "forgot") {
           const result = await this.client.auth.resetPasswordForEmail(email, {
             redirectTo: authRedirectUrl(site, "reset-password"),
           });
           if (result.error) throw result.error;
-          message.textContent =
-            "If this email has an account, a recovery link will arrive shortly.";
+          message.textContent = t("welcome.auth.forgot.sent");
         }
         if (mode === "reset") {
-          if (!this.session)
-            throw new Error(
-              "Open the password recovery link from your email first.",
-            );
+          if (!this.session) throw new Error(t("welcome.auth.reset.needLink"));
           const result = await this.client.auth.updateUser({ password });
           if (result.error) throw result.error;
-          message.textContent = "Password updated.";
+          message.textContent = t("welcome.auth.reset.done");
         }
       } catch (error) {
         message.textContent =
-          error instanceof Error ? error.message : "Sign-in failed.";
+          error instanceof Error ? error.message : t("welcome.auth.failed");
       } finally {
         submit.disabled = false;
       }
@@ -1573,7 +1585,10 @@ export class AccountUI {
           startSpire: (options) => this.hooks.startSpire?.(options),
           invite: (id) =>
             this.hooks.inviteToParty?.(id) ??
-            Promise.resolve({ ok: false, error: "Parties are unavailable." }),
+            Promise.resolve({
+              ok: false,
+              error: t("welcome.party.unavailable"),
+            }),
           friends: () => void this.showFriends(),
           wardrobe: () => void this.showWardrobe(),
           onSpire: () => this.noteSpireSeen(),
@@ -1621,7 +1636,7 @@ export class AccountUI {
       this.raidProblem =
         raids.reason instanceof Error
           ? raids.reason.message
-          : "Raid records are not available yet.";
+          : t("welcome.raids.unavailable");
     // The same list as last time stays the same array (no redraw).
     if (friends.status === "rejected") this.raidFriends ??= [];
     else if (
@@ -1796,7 +1811,7 @@ export class AccountUI {
       this.petsProblem =
         pets.reason instanceof Error
           ? pets.reason.message
-          : "Your pets could not load.";
+          : t("welcome.pets.failed");
     if (economy.status === "fulfilled") this.economy = economy.value as Economy;
     if (raids.status === "fulfilled") {
       this.fitProgress = raids.value as RaidProgress;
@@ -1807,7 +1822,7 @@ export class AccountUI {
       economy.status === "rejected"
         ? `${economy.reason instanceof Error ? economy.reason.message : "The Shop could not load."} The Shop needs the latest database update (migration 010).`
         : raids.status === "rejected"
-          ? "Your raid rewards could not load. Close and reopen to try again."
+          ? t("welcome.fit.raidsFailed")
           : "";
     // Opened again on the copies it already showed: nothing to redraw.
     if (
@@ -1828,7 +1843,7 @@ export class AccountUI {
     // only a different signed-in account stops further saves.
     const same = () => {
       if (this.account?.id !== accountId)
-        throw new Error("Your session changed. Reopen the Shop to continue.");
+        throw new Error(t("welcome.session.shop"));
     };
     const changed = () => {
       this.renderNav();
@@ -1962,7 +1977,7 @@ export class AccountUI {
           }),
           equip: async (id) => {
             if (this.account?.id !== accountId)
-              throw new Error("Your session changed. Reopen the Journey.");
+              throw new Error(t("welcome.session.journey"));
             const item = JOURNEY_ITEM_BY_ID[id];
             // The shared appearance route, as the Wardrobe uses.
             const result = (await this.api("/api/raids/equip", {
@@ -1998,7 +2013,7 @@ export class AccountUI {
         this.journeyProblem =
           error instanceof Error
             ? `${error.message} Levels and seasons need the latest database update.`
-            : "Levels and seasons are not available yet.";
+            : t("welcome.journey.unavailable");
     }
     this.journeyLoading = false;
     screen.refresh();
@@ -2047,7 +2062,7 @@ export class AccountUI {
         openGift: () => this.hooks.openGift?.(),
         change: async (slot) => {
           if (this.account?.id !== accountId)
-            throw new Error("Your session changed. Reopen Missions.");
+            throw new Error(t("welcome.session.missions"));
           // The server picks the new mission and counts the change.
           this.economy = (
             (await this.api("/api/missions/reroll", { slot })) as {
@@ -2075,7 +2090,7 @@ export class AccountUI {
       this.missionsProblem =
         error instanceof Error
           ? `${error.message} Missions need the latest database update.`
-          : "Missions are not available yet.";
+          : t("welcome.missions.unavailable");
     }
     this.missionsLoading = false;
     screen.refresh();
@@ -2133,24 +2148,24 @@ export class AccountUI {
         },
         photo: async (file) => {
           if (this.account?.id !== accountId)
-            throw new Error("Your session changed. Reopen your card.");
+            throw new Error(t("welcome.session.card"));
           await this.uploadPhoto(file);
         },
         avatar: async (id) => {
           if (this.account?.id !== accountId)
-            throw new Error("Your session changed. Reopen your card.");
+            throw new Error(t("welcome.session.card"));
           await this.chooseAvatar(id);
         },
         equip: async (titleId) => {
           if (this.account?.id !== accountId)
-            throw new Error("Your session changed. Reopen your card.");
+            throw new Error(t("welcome.session.card"));
           await this.api("/api/account/title", { titleId: titleId || null });
           // The account (and the HUD's nameplate) from the server.
           await this.refresh();
         },
         rename: async (name) => {
           if (this.account?.id !== accountId)
-            throw new Error("Your session changed. Reopen your card.");
+            throw new Error(t("welcome.session.card"));
           // The database cleans the name and owns the 14 days.
           const status = nameStatusSchema.parse(
             await this.api("/api/account/name", { name }),
@@ -2161,18 +2176,18 @@ export class AccountUI {
           return this.account?.displayName ?? name;
         },
         save: async (email) => {
-          if (!this.client) throw new Error("Accounts are not available.");
+          if (!this.client) throw new Error(t("welcome.accounts.unavailable"));
           const site = import.meta.env.VITE_SITE_URL || location.origin;
           const { error } = await this.client.auth.updateUser(
             { email },
             { emailRedirectTo: authRedirectUrl(site, "email-confirmed") },
           );
           if (error) throw new Error(error.message);
-          return "Check your inbox and confirm the email. Then choose a password with “Forgot password?” on the login screen, or keep playing here.";
+          return t("welcome.save.sent");
         },
         deleteAccount: async () => {
           if (this.account?.id !== accountId)
-            throw new Error("Your session changed. Reopen your card.");
+            throw new Error(t("welcome.session.card"));
           const apple = !!this.session?.user.identities?.some(
             (i) => i.provider === "apple",
           );
@@ -2243,7 +2258,7 @@ export class AccountUI {
           progress.reason instanceof Error &&
           /database needs an update/.test(progress.reason.message)
             ? "Records, achievements and mastery switch on once the database update (migration 004) has been run."
-            : "Your records couldn't be loaded right now.",
+            : t("welcome.records.failed"),
       };
     if (raids.status === "fulfilled")
       this.profileData = { ...this.profileData, raids: raids.value };
@@ -2283,7 +2298,7 @@ export class AccountUI {
     const fresh = () => this.account?.id === accountId;
     const ok = (
       reply: { ok: boolean; error?: string; joined?: boolean } | undefined,
-    ) => reply ?? { ok: false, error: "Invites are unavailable here." };
+    ) => reply ?? { ok: false, error: t("welcome.invites.unavailable") };
     this.friendsScreen = openFriends({
       host,
       pins: readPinnedFriends(accountId),
@@ -2320,7 +2335,7 @@ export class AccountUI {
               recentProblem:
                 error instanceof Error
                   ? error.message
-                  : "Couldn't load recent players.",
+                  : t("welcome.friends.recentFailed"),
             };
         }
       },
@@ -2342,7 +2357,7 @@ export class AccountUI {
           await this.afterFriendChange(
             accountId,
             body.playerId,
-            text === "Friend request sent." ? "sent" : "friend",
+            text === t("welcome.friends.sent") ? "sent" : "friend",
           );
         else await this.loadFriendList(accountId);
         return text;
@@ -2350,21 +2365,19 @@ export class AccountUI {
       block: (id, name) => this.block(id, name),
       reportPhoto: async (photo, name) => {
         const sure = await askConfirm({
-          kicker: "Report a picture",
-          title: `Report ${name}'s picture?`,
+          kicker: t("welcome.photoReport.kicker"),
+          title: t("welcome.photoReport.title", { name }),
           art: identityPortrait({ avatar: `photo:${photo}` }),
           lines: [
-            [
-              "What happens",
-              "Our team looks at it. Pictures that break the rules are removed.",
-            ],
+            [t("welcome.photoReport.what"), t("welcome.photoReport.whatText")],
           ],
-          confirm: "Report",
+          confirm: t("welcome.photoReport.confirm"),
+          cancel: t("welcome.cancel"),
           confirmIcon: "report",
         });
         if (!sure) return "";
         await this.reportPhoto(photo);
-        return "Thanks. The picture was reported.";
+        return t("welcome.photoReport.done");
       },
       unblock: (id) => this.unblock(id),
       message: (id, name) => this.hooks.messageFriend?.(id, name),
@@ -2413,7 +2426,7 @@ export class AccountUI {
     const person = this.friendsData.list?.friends.find((f) => f.id === id);
     if (this.account?.id !== accountId) return;
     if (!person) {
-      this.hooks.notify("Only friends can see each other's matches.");
+      this.hooks.notify(t("welcome.friends.onlyFriends"));
       return;
     }
     this.toLobbyScreen();
@@ -2421,9 +2434,7 @@ export class AccountUI {
       person,
       history: (q) => {
         if (this.account?.id !== accountId)
-          return Promise.reject(
-            new Error("Your session changed. Reopen the card."),
-          );
+          return Promise.reject(new Error(t("welcome.session.friendCard")));
         return this.matchHistory(q);
       },
       back: fromFriends ? () => void this.showFriends() : undefined,
@@ -2492,7 +2503,7 @@ export class AccountUI {
             ? "Friends switch on once the database update (migration 005) has been run."
             : error instanceof Error
               ? error.message
-              : "Couldn't load your friends.",
+              : t("welcome.friends.failed"),
       };
     }
   }
@@ -2523,17 +2534,17 @@ export class AccountUI {
         result: string;
       };
       return result === "friends"
-        ? "You're now friends."
+        ? t("welcome.friends.now")
         : result === "already"
-          ? "You're already friends."
-          : "Friend request sent.";
+          ? t("welcome.friends.already")
+          : t("welcome.friends.sent");
     } catch (error) {
       throw new Error(
         error instanceof Error && /database needs an update/.test(error.message)
           ? "Friends switch on once the database update (migration 005) has been run."
           : error instanceof Error
             ? error.message
-            : "Couldn't send that request.",
+            : t("welcome.friends.sendFailed"),
       );
     }
   }
@@ -2558,7 +2569,13 @@ export class AccountUI {
       // Friends already shows them on top (and the toast would cover it).
       if (list.incoming.length && !this.friendsOpen)
         this.hooks.notify(
-          `${list.incoming.length === 1 ? `${list.incoming[0].name} wants` : `${list.incoming.length} players want`} to be friends. Open Friends to answer.`,
+          list.incoming.length === 1
+            ? t("welcome.friends.incoming.one", {
+                name: list.incoming[0].name,
+              })
+            : t("welcome.friends.incoming.other", {
+                count: list.incoming.length,
+              }),
         );
       return list;
     } catch {
@@ -2632,7 +2649,7 @@ export class AccountUI {
             problem:
               error instanceof Error
                 ? error.message
-                : "Couldn't load the standings.",
+                : t("welcome.ranks.failed"),
           };
       }
     } else {
@@ -2652,7 +2669,7 @@ export class AccountUI {
             friendsProblem:
               error instanceof Error
                 ? error.message
-                : "Couldn't load your friends' ranks.",
+                : t("welcome.ranks.friendsFailed"),
           };
       }
     }
@@ -2663,21 +2680,21 @@ export class AccountUI {
     category?: keyof typeof REPORT_CATEGORIES,
   ) {
     if (!this.account) {
-      this.hooks.notify("Log in to report a problem.");
+      this.hooks.notify(t("welcome.report.needLogin"));
       this.showAuth("login");
       return;
     }
     this.hooks.openDialog(
-      `<div class="eyebrow">Help us fix it</div><h2>${context.playerName ? `Report ${escape(context.playerName)}` : "Report a problem"}</h2><p>Tell the admins what happened. Your current screen${context.playerName ? " and who you're reporting" : ""}${context.room ? ` and room code ${escape(context.room)}` : ""} ${context.playerName || context.room ? "are" : "is"} included automatically.</p><form id="report-form" class="account-form" data-dialog-size="m"><label>What kind of problem?<select name="category" required>${Object.entries(
+      `<div class="eyebrow">${t("welcome.report.kicker")}</div><h2>${context.playerName ? t("welcome.report.player", { name: escape(context.playerName) }) : t("welcome.report.title")}</h2><p>${reportIntro(context)}</p><form id="report-form" class="account-form" data-dialog-size="m"><label>${t("welcome.report.kind")}<select name="category" required>${Object.entries(
         REPORT_CATEGORIES,
       )
         .map(
           ([value, label]) =>
-            `<option value="${value}"${value === category ? " selected" : ""}>${label}</option>`,
+            `<option value="${value}"${value === category ? " selected" : ""}>${translated(`welcome.report.category.${value}`, label)}</option>`,
         )
         .join(
           "",
-        )}</select></label><label>What happened?<textarea name="message" rows="5" minlength="5" maxlength="1000" required placeholder="What were you doing, and what went wrong?"></textarea></label><small class="report-count" id="report-count">0 / 1000</small><button class="primary" type="submit">${iconLabel("report", "Send report")}</button><p id="report-message" role="status"></p></form>`,
+        )}</select></label><label>${t("welcome.report.what")}<textarea name="message" rows="5" minlength="5" maxlength="1000" required placeholder="${t("welcome.report.placeholder")}"></textarea></label><small class="report-count" id="report-count">0 / 1000</small><button class="primary" type="submit">${iconLabel("report", t("welcome.report.send"))}</button><p id="report-message" role="status"></p></form>`,
     );
     const form = element<HTMLFormElement>("report-form");
     const text = form.elements.namedItem("message") as HTMLTextAreaElement;
@@ -2695,11 +2712,10 @@ export class AccountUI {
           context,
         });
         submit.remove();
-        form.innerHTML =
-          '<p class="report-thanks">Thanks! Your report was sent to the admins.</p>';
+        form.innerHTML = `<p class="report-thanks">${t("welcome.report.thanks")}</p>`;
       } catch (error) {
         element("report-message").textContent =
-          error instanceof Error ? error.message : "Could not send the report.";
+          error instanceof Error ? error.message : t("welcome.report.failed");
         submit.disabled = false;
       }
     };
@@ -2747,9 +2763,18 @@ export function shardsGained(
     .filter((x) => x.got > 0 && CHARACTERS[x.c]);
   if (!lines.length) return null;
   return lines
-    .map(
-      (x) =>
-        `+${x.got} Void Shards · ${CHARACTERS[x.c].name} ${Math.min(x.have, MYTHIC_SHARDS.need)}/${MYTHIC_SHARDS.need}${x.have >= MYTHIC_SHARDS.need ? ": Mythical ready to unlock" : ""}`,
+    .map((x) =>
+      t(
+        x.have >= MYTHIC_SHARDS.need
+          ? "welcome.shards.ready"
+          : "welcome.shards.gained",
+        {
+          got: x.got,
+          fighter: CHARACTERS[x.c].name,
+          have: Math.min(x.have, MYTHIC_SHARDS.need),
+          need: MYTHIC_SHARDS.need,
+        },
+      ),
     )
     .join(" · ");
 }
@@ -2765,7 +2790,7 @@ export function rivalNews(
 ): string | null {
   if (!before) return null;
   const got = (after.rivalToday ?? 0) - (before.rivalToday ?? 0);
-  return got > 0 ? `You beat a rival! +${got} coins` : null;
+  return got > 0 ? t("welcome.rival.beat", { coins: got }) : null;
 }
 export function streakNews(
   before: Economy | undefined,
@@ -2773,11 +2798,11 @@ export function streakNews(
 ): string | null {
   if (!before?.pvpStreak || !after.pvpStreak) return null;
   const got = (after.bountyToday ?? 0) - (before.bountyToday ?? 0);
-  if (got > 0) return `Bounty claimed: +${got} coins`;
+  if (got > 0) return t("welcome.bounty.claimed", { coins: got });
   const now = after.pvpStreak.now;
   if (now > before.pvpStreak.now && now >= BOUNTY.from) {
     const b = bountyFor(now);
-    return `${now} wins in a row! Bounty on you: ${b.coins} coins`;
+    return t("welcome.bounty.onYou", { wins: now, coins: b.coins });
   }
   return null;
 }

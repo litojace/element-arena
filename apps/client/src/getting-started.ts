@@ -15,6 +15,7 @@
 import { esc, panel, button, tag, actionBar, actions } from "./ui/components";
 import { menuIcon, type IconName } from "./menu-icons";
 import { lockBadge, unlockOf, type Feature } from "./feature-unlocks";
+import { t } from "./i18n";
 import "./getting-started.css";
 
 export type GuideStep = "bot" | "raid" | "wear";
@@ -26,20 +27,20 @@ export const GUIDE_STEPS: {
 }[] = [
   {
     id: "bot",
-    title: "Play your first match",
-    hint: "A short match against an Easy bot. Move, dodge and use your skills.",
+    title: t("welcome.guide.bot.title"),
+    hint: t("welcome.guide.bot.hint"),
     icon: "bot",
   },
   {
     id: "raid",
-    title: "Defeat Cragmuff",
-    hint: "Your first boss. Solo is fine: you get a self-revive.",
+    title: t("welcome.guide.raid.title"),
+    hint: t("welcome.guide.raid.hint"),
     icon: "bestiary",
   },
   {
     id: "wear",
-    title: "Wear your first reward",
-    hint: "Cragmuff gives you an entrance. Put it on in the Wardrobe.",
+    title: t("welcome.guide.wear.title"),
+    hint: t("welcome.guide.wear.hint"),
     icon: "wardrobe",
   },
 ];
@@ -145,7 +146,7 @@ const progressDots = (v: GuideView) =>
 /** The Lobby card (in the Journey card's place): the next step. */
 export function guideCard(v: GuideView) {
   const next = v.next ? stepOf(v.next) : undefined;
-  return `<span class="lobby-card-kicker">Getting started · ${v.count} of ${GUIDE_STEPS.length}</span><b>${esc(next?.title ?? "All done")}</b>${progressDots(v)}`;
+  return `<span class="lobby-card-kicker">${t("welcome.guide.cardKicker", { count: v.count, total: GUIDE_STEPS.length })}</span><b>${esc(next?.title ?? t("welcome.guide.allDone"))}</b>${progressDots(v)}`;
 }
 
 /**
@@ -162,34 +163,34 @@ export function guideMarkup(
       next = s.id === v.next,
       lock = locks[s.id];
     const action = done
-      ? tag("Done", "ok")
+      ? tag(t("welcome.guide.done"), "ok")
       : lock
-        ? `<span role="img" aria-label="Opens at level ${unlockOf(lock).level}">${lockBadge(lock)}</span>`
-        : button("Go", {
+        ? `<span role="img" aria-label="${t("welcome.guide.opensAt", { level: unlockOf(lock).level })}">${lockBadge(lock)}</span>`
+        : button(t("welcome.guide.go"), {
             icon: "enter",
             size: "s",
             kind: next ? "primary" : "default",
             attrs: {
               "data-guide-go": s.id,
-              "aria-label": `${s.title}: go`,
+              "aria-label": t("welcome.guide.goAria", { step: s.title }),
             },
           });
     return `<li class="guide-step${done ? " is-done" : ""}${next ? " is-next" : ""}"><span class="guide-step-mark" aria-hidden="true">${done ? menuIcon("check") : i + 1}</span><span class="guide-step-icon" aria-hidden="true">${menuIcon(s.icon)}</span><span class="guide-step-text"><b>${esc(s.title)}</b><small>${esc(s.hint)}</small></span><span class="guide-step-act">${action}</span></li>`;
   }).join("");
   const body =
     v.next === null
-      ? `<p class="guide-lead">You're all set: you've tried everything a new player needs. Have fun!</p><ol class="guide-steps">${rows}</ol>`
-      : `<p class="guide-lead">A few minutes to see what the game has. Do them in any order; skip any you like.</p><ol class="guide-steps">${rows}</ol>`;
+      ? `<p class="guide-lead">${t("welcome.guide.leadDone")}</p><ol class="guide-steps">${rows}</ol>`
+      : `<p class="guide-lead">${t("welcome.guide.lead")}</p><ol class="guide-steps">${rows}</ol>`;
   const foot = actionBar(
-    `<small class="ui-note">${v.count} of ${GUIDE_STEPS.length} done${v.active ? "" : " · hidden from the Lobby"}</small>`,
+    `<small class="ui-note">${t(v.active ? "welcome.guide.footDone" : "welcome.guide.footHidden", { count: v.count, total: GUIDE_STEPS.length })}</small>`,
     actions(
       v.active
-        ? button("Hide guide", {
+        ? button(t("welcome.guide.hide"), {
             icon: "cancel",
             attrs: { "data-guide-hide": true },
           })
         : v.next
-          ? button("Show on the Lobby", {
+          ? button(t("welcome.guide.show"), {
               icon: "home",
               attrs: { "data-guide-show": true },
             })
@@ -198,8 +199,11 @@ export function guideMarkup(
   );
   return panel({
     kind: "sheet",
-    title: "Getting started",
-    kicker: `${v.count} of ${GUIDE_STEPS.length}`,
+    title: t("welcome.guide.title"),
+    kicker: t("welcome.guide.kicker", {
+      count: v.count,
+      total: GUIDE_STEPS.length,
+    }),
     body,
     foot,
     attrs: { "data-guide": true },
