@@ -1959,7 +1959,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Earth",
     role: "Charger",
     description:
-      "A wombat with a rump like a boulder. Bulldozes in, blocks with its back end (yes, really), keeps digging.",
+      "A wombat with a boulder of a rump. Bulldozes in, blocks with it (yes, really), never stops digging.",
     color: 0xb08a62,
     health: 173,
     speed: 232,

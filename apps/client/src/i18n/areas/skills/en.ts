@@ -329,7 +329,7 @@ export const skills = {
   // Wombolder
   "skills.role.wombolder": "Charger",
   "skills.bio.wombolder":
-    "A wombat with a rump like a boulder. Bulldozes in, blocks with its back end (yes, really), keeps digging.",
+    "A wombat with a boulder of a rump. Bulldozes in, blocks with it (yes, really), never stops digging.",
   "skills.name.rump-bump": "Rump Bump",
   "skills.text.rump-bump": "A wide shove of the mighty rump.",
   "skills.name.burrow-rush": "Burrow Rush",

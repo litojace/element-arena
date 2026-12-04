@@ -51,7 +51,7 @@ export const battle = {
 
   "battle.picker.last": "{name}, played last",
   "battle.picker.rematch": "Rematch with {name}",
-  "battle.picker.note": "Pick a fighter and run it back.",
+  "battle.picker.note": "Pick one to run it back with.",
 
   "battle.prism.turn": "Turn mirror",
   "battle.prism.turn.title": "Attack the nearby mirror to rotate it 45°",
