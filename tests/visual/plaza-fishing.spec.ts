@@ -458,7 +458,16 @@ test("Fish walks you out onto the dock, facing the water, and the line goes out 
     at.y >= W.y0 - 0.5 &&
     at.y <= W.y1 + 0.5 &&
     ((at.x - P.x) / P.rx) ** 2 + ((at.y - P.y) / P.ry) ** 2 < 1;
-  await expect.poll(async () => onDockEnd(await local())).toBe(true);
+  try {
+    await expect.poll(async () => onDockEnd(await local())).toBe(true);
+  } catch (e) {
+    // It failed on CI runners only (4 Dec): where you were, as drawn and
+    // on the server, and how the frames went.
+    const health = await page.evaluate(() => (window as any).__plaza.health());
+    throw new Error(
+      `never at the dock's end: server ${JSON.stringify(await local())}, ${JSON.stringify(health)}\n${(e as Error).message}`,
+    );
+  }
   // And it stays there (you're not walking on past it).
   await page.waitForTimeout(800);
   expect(onDockEnd(await local())).toBe(true);

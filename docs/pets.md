@@ -110,9 +110,19 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 
 ## In battle
 
-- The pet is one image painted once per skin (`pet-art.ts` → a canvas
-  texture) plus a shadow, trotting a little behind and beside its champion,
-  just outside the champion's ground ring.
+- The pet trots a little behind and beside its champion, just outside the
+  champion's ground ring, with a shadow.
+- **It moves part by part**, as in the Plaza (below, "Moving like a
+  fighter"): one image per part, each part's texture painted once per skin
+  while the room fills (`preparePets`, never mid-fight) and placed by its
+  joint's matrix every frame. Its feet step as fast as it really goes,
+  and it breathes, blinks and wags while its champion stands. When its
+  power goes off, it cheers with its arms up.
+  - The motion costs about 4 µs a pet a frame (measured in Node, 4 Dec),
+    and nine small images instead of one.
+  - At Low graphics (the battle's decorations thinned), with Reduce
+    motion, and while it is faded (stealth, its champion down) it is the
+    one picture (`pet-art.ts` → a canvas texture) with its skin's motion.
 - `PET_SIZE` is 44 world px (the drawn pet about 35 px, some three fifths
   of its champion: "a bit smaller", as asked).
 - Skin particles, glows and trails draw through the effects engine
@@ -129,7 +139,8 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   0.8 s, once per 1.5 s per caster.
 - With Reduce motion, both show still and leave after about a second.
 - `tests/visual/pet-battle.spec.ts` checks:
-  - the pet is shown and its size;
+  - the pet is shown, in parts, and its size;
+  - its parts move while it stands;
   - both popups appear;
   - they are gone within 1.8 s.
 
@@ -223,9 +234,8 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
   each. So the Plaza moves the dozen pets nearest you part by part
   (`PET_RIG_MAX`), and the rest as pictures. Low graphics and Reduce
   motion draw pictures only.
-- **In battle** the pet is still one picture with its skin's motion. Part
-  by part there is the next step, in its own pull request, as it touches
-  the battle's frame rate.
+- **In battle** it moves part by part too (`pet-follow.ts`, "In battle"
+  above).
 
 ### Playing in the Plaza
 

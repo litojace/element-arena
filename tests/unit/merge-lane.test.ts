@@ -98,6 +98,8 @@ describe("mergeLane", () => {
     ["apps/client/src/fx-engine.ts", "battle"],
     ["apps/client/src/skill-fx-fire.ts", "battle"],
     ["apps/client/src/boss-prismell-rig.ts", "battle"],
+    // A pet in battle: drawn every frame beside its champion.
+    ["apps/client/src/pets/pet-follow.ts", "battle"],
     ["apps/client/src/networking/client.ts", "battle"],
     ["apps/server/src/simulation.ts", "game server"],
     ["packages/shared/src/index.ts", "shared rules"],

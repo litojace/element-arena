@@ -18,7 +18,21 @@ import {
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
 import { colorNumber } from "./pet-art";
-import { PET_TEXTURE as TEXTURE, paintPet as paint } from "./pet-paint";
+import {
+  PET_PART_SCALE,
+  PET_TEXTURE as TEXTURE,
+  paintPet as paint,
+  paintPetParts,
+  type PetPart,
+} from "./pet-paint";
+import {
+  PetAnimator,
+  decompose,
+  mul,
+  partsInOrder,
+  type Mat,
+  type PetBone,
+} from "./pet-rig";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 
@@ -97,6 +111,18 @@ export class PetFollower {
   private procColor = 0xffffff;
   private destroyed = false;
   private readonly key: string;
+  /**
+   * Its parts, to move like a fighter (pet-rig.ts): one image each, used
+   * while the battle has room for its decorations and motion is on;
+   * otherwise the one picture.
+   */
+  private parts?: PetPart[];
+  private images = new Map<PetPart, Phaser.GameObjects.Image>();
+  private partsAsked = false;
+  private readonly anim: PetAnimator;
+  private mats: Partial<Record<PetBone, Mat>> = {};
+  private order: PetPart[] = [];
+  private speed = 0;
   constructor(
     private scene: Phaser.Scene,
     skinId: string,
@@ -104,6 +130,7 @@ export class PetFollower {
   ) {
     this.skin = PET_SKIN_BY_ID[skinId];
     this.key = `pet-art-${this.skin.id}`;
+    this.anim = new PetAnimator(this.skin, hashId(id));
     this.load();
   }
   /** While painting (or a failed paint's pause before trying again). */
@@ -141,6 +168,28 @@ export class PetFollower {
   }
   hide() {
     this.image?.setVisible(false);
+    this.images.forEach((i) => i.setVisible(false));
+  }
+  /**
+   * Its parts as images, once painted (painted ahead with the room's pets,
+   * preparePets). Each part's texture is shared by every pet of its skin.
+   */
+  private loadParts() {
+    this.partsAsked = true;
+    void paintPetParts(this.skin).then((parts) => {
+      if (this.destroyed || !parts || !this.scene.sys?.game) return;
+      for (const part of parts) {
+        const key = `pet-part-${this.skin.id}-${part.layer}`;
+        if (!this.scene.textures.exists(key))
+          addCanvasTexture(this.scene.textures, key, part.image);
+        this.images.set(
+          part,
+          this.scene.add.image(0, 0, key).setOrigin(0, 0).setVisible(false),
+        );
+      }
+      this.parts = parts;
+      this.anim.reset(this.flip);
+    });
   }
   /** Its power went off: a hop, a flash of the power's colour. */
   proc(power: PetPower, now: number) {
@@ -176,6 +225,11 @@ export class PetFollower {
     this.x += dx;
     this.y += dy;
     const moving = Math.hypot(dx, dy) / Math.max(1, f.delta) > 0.02;
+    // Its pace in its own lengths a second (its feet step to it).
+    const pace = moving
+      ? ((Math.hypot(dx, dy) / Math.max(1, f.delta)) * 1000) / PET_SIZE
+      : 0;
+    this.speed += (pace - this.speed) * Math.min(1, f.delta / 80);
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
     else if (!moving) this.flip = facingX > 0;
     // Idle and moving motion, by skin.
@@ -185,8 +239,14 @@ export class PetFollower {
       tilt = 0,
       sx = 1,
       sy = 1;
+    // Part by part only where the battle has room for decorations, and
+    // never with Reduce motion: there, the one picture.
+    const rig = !f.reduced && f.ambient && f.alpha >= 1;
+    if (rig && !this.partsAsked) this.loadParts();
+    const parts = rig ? this.parts : undefined;
     if (m === "float") lift = 7 + Math.sin(t * 2.4) * 2.5;
-    else if (moving) lift = Math.abs(Math.sin(t * 11)) * 4;
+    // In parts it walks on its feet instead of bouncing along.
+    else if (moving) lift = parts ? 0 : Math.abs(Math.sin(t * 11)) * 4;
     else if (m === "hop") lift = Math.max(0, Math.sin(t * 3.2)) ** 3 * 5;
     else lift = (Math.sin(t * 3) + 1) * 0.8;
     if (m === "sway") tilt = Math.sin(t * 2.2) * 0.09;
@@ -194,7 +254,7 @@ export class PetFollower {
       sx = 1 + Math.sin(t * 5) * 0.04;
       sy = 1 - Math.sin(t * 5) * 0.04;
     }
-    if (moving && m !== "float") tilt += (dx > 0 ? 1 : -1) * 0.06;
+    if (moving && m !== "float" && !parts) tilt += (dx > 0 ? 1 : -1) * 0.06;
     // A power: a jump and a pulse of its colour.
     const since = f.now - this.procAt;
     const proc = since >= 0 && since < 520 ? 1 - since / 520 : 0;
@@ -202,17 +262,33 @@ export class PetFollower {
       lift += Math.sin(proc * Math.PI) * 14;
       sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
     }
-    // The art's 100 units are PET_SIZE world px.
-    const scale = PET_SIZE / TEXTURE;
-    img
-      .setVisible(f.alpha > 0)
-      .setAlpha(f.alpha)
-      .setPosition(this.x, this.y - lift)
-      .setScale((this.flip ? -1 : 1) * sx * scale, sy * scale)
-      .setRotation(tilt)
-      .setDepth(f.depth);
-    if (proc) img.setTint(mixTint(this.procColor, proc * 0.8));
-    else img.clearTint();
+    if (parts) {
+      // A power goes off: a cheer, arms up (pet-rig.ts).
+      this.anim.step({
+        dt: f.delta / 1000,
+        t,
+        speed: this.speed,
+        flip: this.flip,
+        airborne: m === "float" || !!proc,
+        trick: proc ? "cheer" : null,
+        trickP: proc ? 1 - proc : 0,
+      });
+      img.setVisible(false);
+      this.drawParts(parts, f, lift, tilt, sx, sy, proc);
+    } else {
+      this.images.forEach((i) => i.setVisible(false));
+      // The art's 100 units are PET_SIZE world px.
+      const scale = PET_SIZE / TEXTURE;
+      img
+        .setVisible(f.alpha > 0)
+        .setAlpha(f.alpha)
+        .setPosition(this.x, this.y - lift)
+        .setScale((this.flip ? -1 : 1) * sx * scale, sy * scale)
+        .setRotation(tilt)
+        .setDepth(f.depth);
+      if (proc) img.setTint(mixTint(this.procColor, proc * 0.8));
+      else img.clearTint();
+    }
     // Its shadow on the ground, smaller as it rises.
     const shade = Math.max(0.4, 1 - lift / 30);
     f.ground
@@ -298,10 +374,67 @@ export class PetFollower {
       );
     }
   }
+  /**
+   * Each part's image placed by its joint's matrix: the pet's ground point,
+   * lift, tilt and squash, then the bone, then the part in the art's units.
+   * Back to front by a hair of depth each (a raised arm in front).
+   */
+  private drawParts(
+    parts: readonly PetPart[],
+    f: PetFrame,
+    lift: number,
+    tilt: number,
+    sx: number,
+    sy: number,
+    proc: number,
+  ) {
+    const k = PET_SIZE / 100,
+      c = Math.cos(tilt),
+      s = Math.sin(tilt),
+      ax = this.anim.face * sx * k,
+      ay = sy * k;
+    // translate(x, y - lift) · rotate(tilt) · scale(ax, ay) · translate(-50, -92)
+    const base: Mat = [
+      c * ax,
+      s * ax,
+      -s * ay,
+      c * ay,
+      this.x - (c * ax * 50 - s * ay * 92),
+      this.y - lift - (s * ax * 50 + c * ay * 92),
+    ];
+    const mats = this.anim.matrices(this.mats);
+    const tint = proc ? mixTint(this.procColor, proc * 0.8) : 0;
+    let i = 0;
+    for (const part of partsInOrder(parts, this.anim, this.order)) {
+      const bone = mats[part.layer];
+      const m = mul(bone ? mul(base, bone) : base, [
+        1 / PET_PART_SCALE,
+        0,
+        0,
+        1 / PET_PART_SCALE,
+        part.x,
+        part.y,
+      ]);
+      const d = decompose(m);
+      const image = this.images.get(part)!;
+      image
+        .setVisible(true)
+        .setAlpha(f.alpha)
+        .setPosition(d.x, d.y)
+        .setRotation(d.rotation)
+        .setScale(d.sx, d.sy)
+        .setDepth(f.depth + i++ * 1e-7);
+      if (tint) image.setTint(tint);
+      else image.clearTint();
+    }
+  }
   destroy() {
     this.destroyed = true;
     this.image?.destroy();
     this.image = undefined;
+    this.images.forEach((i) => i.destroy());
+    this.images.clear();
+    this.parts = undefined;
   }
 }
 
@@ -313,4 +446,11 @@ function lerpColor(a: number, b: number, t: number) {
 /** A tint that pulls the art toward `color` by t (white = no change). */
 function mixTint(color: number, t: number) {
   return lerpColor(0xffffff, color, t);
+}
+/** A pet's seed from its owner's id (so a team's pets never blink in step). */
+function hashId(id: string) {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++)
+    h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return h >>> 0;
 }
