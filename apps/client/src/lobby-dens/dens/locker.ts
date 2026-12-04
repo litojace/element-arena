@@ -53,7 +53,8 @@ export default function locker() {
     tiles += `<path d="M${800 + i * 62} 460 L${800 + i * 212} 720" ${K} stroke-opacity=".16" stroke-width="2"/>`;
   const lamp = (x: number, delay: number) =>
     `<path d="M${x} 0v44" ${K} stroke-width="4"/><path ${moves("den-hum", delay)} d="M${x - 46} 76 L${x - 190} 470 H${x + 190} L${x + 46} 76Z" fill="url(#den-beam)"/><path d="M${x - 48} 76 Q${x} 26 ${x + 48} 76Z" fill="${INK}"/><ellipse cx="${x}" cy="78" rx="26" ry="6" fill="${GOLD}"/>`;
-  return svg(`
+  return svg(
+    `
 <rect class="wh" width="1600" height="460"/>${grid}
 <rect class="w" y="104" width="1600" height="22"/><path d="M0 104H1600M0 126H1600" ${K} stroke-width="3"/>
 ${wallShade}${clock(800, 58, 34)}${lamp(470, 0)}${lamp(1130, -1.7)}
@@ -62,5 +63,13 @@ ${shadow(800, 452, 620, 12)}${lk}${sticker}
 <rect class="wh" y="460" width="1600" height="260"/>${tiles}<ellipse cx="800" cy="560" rx="520" ry="60" fill="#fff" opacity=".18"/>${floorShade}
 ${shadow(800, 520, 520, 14)}<rect x="290" y="472" width="1020" height="22" class="wo" ${K} stroke-width="5"/><path d="M292 476h1016" stroke="#fff" stroke-opacity=".3" stroke-width="3"/><path d="M340 494v34M1260 494v34M800 494v34" ${K} stroke-width="9"/>
 <g transform="translate(1470 600)">${shadow(0, 26, 100, 14)}<path d="M-90 20 Q-96 -40 -40 -46 H40 Q96 -40 90 20Z" class="wd" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M-50 -46q50-50 100 0" fill="none" ${K} stroke-width="6"/><path d="M-90 -6h180" ${K} stroke-width="4"/><path d="M-70 -30h60" stroke="#fff" stroke-width="5" opacity=".35"/></g>
-<g transform="translate(120 650)">${shadow(0, 16, 50, 8)}<circle r="30" fill="${PAPER}" ${K} stroke-width="4"/><path d="M-26 -12q26 14 52 0M-26 12q26-14 52 0" ${K} stroke-width="3" fill="none"/></g>`);
+<g transform="translate(120 650)">${shadow(0, 16, 50, 8)}<circle r="30" fill="${PAPER}" ${K} stroke-width="4"/><path d="M-26 -12q26 14 52 0M-26 12q26-14 52 0" ${K} stroke-width="3" fill="none"/></g>`,
+    {
+      w: "#c4d0d8",
+      wd: "#56677a",
+      wh: "#e6ecef",
+      wo: "#8a6a4a",
+      wo2: "#5e4430",
+    },
+  );
 }

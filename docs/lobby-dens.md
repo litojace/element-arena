@@ -11,9 +11,10 @@ private match room (`party.room`, the `party-room` event).
 
 ## What a player sees
 
-- Their den fills the Lobby behind the stage: walls, floor and props,
-  tinted by the shown fighter's element (`--fighter`), the ink slab and its
-  cream stripe on top as before.
+- Their den fills the Lobby behind the stage: walls, floor and props in
+  the den's own colours (wood is wood, sand is sand), the ink slab and its
+  cream stripe on top as before. The shown fighter's colour (`--fighter`)
+  is the top bar's band and each den's accents.
 - A sofa icon is the first thing in the top bar's scene switch, beside the
   **Lobby** tab (`hub-scene.ts`). It opens **Your den**, a sheet of eight
   tiles, each with its picture and what it takes: _In use_, _Free_,
@@ -75,12 +76,16 @@ earned in the game, not real money.
 - One SVG string, viewBox 1600×720, `preserveAspectRatio="xMidYMax slice"`,
   so the floor stays on the screen's bottom and the sides crop on narrow
   screens. Keep what matters inside x 300–1300.
-- The top bar stands bare on the field over the den's top (its coin count
-  is ink). `#lobby-den::after` fades the den back to the field there, so a
-  dark beam or a pennant never sits behind the count.
-- Colour with the classes `.w` `.wd` `.wh` (the field, deep, light) and
-  `.wo` `.wo2` (wood tinted by it), or `var(--fighter)`, so a den wears the
-  fighter's colour.
+- The top bar stands bare on a band of the fighter's field, a hard ink
+  edge under it (`#lobby-den::after`, 52 px under the safe area on a phone,
+  72 px on larger screens), so its ink coin count never sits on a dark wall
+  or a pennant. A soft fade to the field there read as fog over the room
+  (owner, 4 Dec), and walls tinted in the fighter's colour made every den
+  one colour (a purple log cabin), so both went.
+- Colour with the classes `.w` `.wd` `.wh` (wall, deep, light) and `.wo`
+  `.wo2` (wood, dark wood): each den passes its palette to `svg()` in
+  `kit.ts`. Put the fighter in the accents with `var(--fighter)` (a photo,
+  a neon sign, a stripe).
 - **Motion:** every moving piece has the class `den-m` and one loop class
   (`den-sway`, `den-flicker`…, from `kit.ts`'s `moves()`). Its start goes in
   `--d`, a negative delay. Rules end in a class, never an attribute or `*`:

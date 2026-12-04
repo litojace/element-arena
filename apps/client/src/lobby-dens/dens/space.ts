@@ -43,7 +43,13 @@ export default function space() {
         .join("")}`;
     }
   /** A porthole: its stars stream by (two copies side by side, sliding one width). */
-  const port = (cx: number, cy: number, rad: number, inner: string, id: string) => {
+  const port = (
+    cx: number,
+    cy: number,
+    rad: number,
+    inner: string,
+    id: string,
+  ) => {
     let field = "";
     for (let i = 0; i < 26; i++)
       field += `<circle cx="${n(cx - rad + r() * rad * 2)}" cy="${n(cy - rad + r() * rad * 2)}" r="${n(0.8 + r() * 2)}" fill="#fff"/>`;
@@ -59,7 +65,8 @@ export default function space() {
   for (let y = 476; y < 720; y += 22 + (y - 460) * 0.12)
     grate += `<path d="M0 ${n(y)}H1600" stroke="${INK}" stroke-opacity=".45" stroke-width="3"/>`;
   const robot = `<g transform="translate(1250 300)"><g class="den-m den-hover">${shadow(0, 200, 50, 8)}<ellipse cx="0" cy="40" rx="20" ry="8" fill="var(--fighter)" opacity=".5"/><rect x="-46" y="-40" width="92" height="74" rx="30" fill="${PAPER}" ${K} stroke-width="5"/><rect x="-34" y="-26" width="68" height="40" rx="18" fill="#1e1e22" ${K} stroke-width="3"/><g ${moves("den-wink")}><circle cx="-14" cy="-6" r="7" fill="var(--fighter)"/><circle cx="14" cy="-6" r="7" fill="var(--fighter)"/></g><path d="M0 -40v-20" ${K} stroke-width="4"/><circle ${moves("den-blink", -0.3)} cx="0" cy="-64" r="7" fill="${HOT}" ${K} stroke-width="2"/><path d="M-46 0c-16 4-20 14-16 24M46 0c16 4 20 14 16 24" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M-30 -32c10-6 24-8 36-6" fill="none" stroke="#fff" stroke-width="5" opacity=".7" stroke-linecap="round"/></g></g>`;
-  return svg(`
+  return svg(
+    `
 <rect width="1600" height="460" fill="#202131"/>${panels}
 <rect y="366" width="1600" height="16" fill="var(--fighter)"/><rect y="366" width="1600" height="16" fill="#fff" opacity=".25"/><path d="M0 366H1600M0 382H1600" ${K} stroke-width="3"/><rect ${moves("den-glow")} y="350" width="1600" height="48" fill="url(#den-tint)" opacity=".4"/>
 <rect y="0" width="1600" height="26" fill="#3a3c55" ${K} stroke-width="4"/>
@@ -71,7 +78,9 @@ ${[
     ([x, y], k) =>
       `<rect x="${x}" y="${y}" width="1600" height="16" rx="8" fill="${k ? "#6a6c88" : "#55576f"}" ${K} stroke-width="3"/><path class="den-m den-flow" d="M0 ${y + 8}H1600" stroke="var(--fighter)" stroke-width="4" stroke-dasharray="18 60" stroke-linecap="round" opacity=".8" style="--d:${-k * 0.7}s"/>`,
   )
-  .join("")}${[200, 640, 1080, 1460].map((x) => `<rect x="${x}" y="34" width="26" height="60" rx="4" fill="#8a8ca8" ${K} stroke-width="3"/>`).join("")}
+  .join(
+    "",
+  )}${[200, 640, 1080, 1460].map((x) => `<rect x="${x}" y="34" width="26" height="60" rx="4" fill="#8a8ca8" ${K} stroke-width="3"/>`).join("")}
 ${wallShade}
 ${port(420, 240, 100, world + comet, "p1")}
 ${port(1180, 230, 110, ringed(1180, 236), "p2")}
@@ -79,5 +88,13 @@ ${port(1180, 230, 110, ringed(1180, 236), "p2")}
 ${robot}
 <rect y="460" width="1600" height="260" fill="#3a3c55"/>${grate}
 <path ${moves("den-glow", -0.8)} d="M0 470H1600" stroke="var(--fighter)" stroke-width="6" opacity=".8"/>${floorShade}
-<g transform="translate(1440 650)"><ellipse cx="0" cy="0" rx="80" ry="18" fill="#55576f" ${K} stroke-width="4"/><path d="M-60 -6 L-120 -330 H120 L60 -6Z" fill="url(#den-holo)"/><g class="den-m den-spin"><circle cx="0" cy="-230" r="56" fill="none" stroke="var(--fighter)" stroke-width="4" opacity=".9"/><ellipse cx="0" cy="-230" rx="56" ry="18" fill="none" stroke="var(--fighter)" stroke-width="3" opacity=".9"/><ellipse cx="0" cy="-230" rx="20" ry="56" fill="none" stroke="var(--fighter)" stroke-width="3" opacity=".9"/></g><rect class="den-m den-scan" x="-70" y="-290" width="140" height="6" fill="#fff" opacity=".5"/><ellipse ${moves("den-glow", -0.3)} cx="0" cy="-2" rx="50" ry="10" fill="var(--fighter)" opacity=".7"/></g>`);
+<g transform="translate(1440 650)"><ellipse cx="0" cy="0" rx="80" ry="18" fill="#55576f" ${K} stroke-width="4"/><path d="M-60 -6 L-120 -330 H120 L60 -6Z" fill="url(#den-holo)"/><g class="den-m den-spin"><circle cx="0" cy="-230" r="56" fill="none" stroke="var(--fighter)" stroke-width="4" opacity=".9"/><ellipse cx="0" cy="-230" rx="56" ry="18" fill="none" stroke="var(--fighter)" stroke-width="3" opacity=".9"/><ellipse cx="0" cy="-230" rx="20" ry="56" fill="none" stroke="var(--fighter)" stroke-width="3" opacity=".9"/></g><rect class="den-m den-scan" x="-70" y="-290" width="140" height="6" fill="#fff" opacity=".5"/><ellipse ${moves("den-glow", -0.3)} cx="0" cy="-2" rx="50" ry="10" fill="var(--fighter)" opacity=".7"/></g>`,
+    {
+      w: "#2b3150",
+      wd: "#151a30",
+      wh: "#4b5480",
+      wo: "#5a5f78",
+      wo2: "#33374a",
+    },
+  );
 }

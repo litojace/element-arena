@@ -41,7 +41,8 @@ export default function club() {
     ([x, y], i) =>
       (dust += `<circle ${moves("den-mote", -i * 1.3)} cx="${x}" cy="${y}" r="${3 + (i % 3)}" fill="#fff6d8"/>`),
   );
-  return svg(`
+  return svg(
+    `
 <rect class="w" width="1600" height="460"/>${stripes}<rect width="1600" height="352" fill="url(#den-ht)" opacity=".55"/>
 <rect class="wd" y="352" width="1600" height="108"/>${panels}<rect class="wo" y="344" width="1600" height="14" ${K} stroke-width="4"/>
 ${wallShade}${pennants(120, 1480, 18, 30, 20)}
@@ -79,5 +80,13 @@ ${woodFloor(7)}
 <rect x="10" y="10" width="130" height="34" fill="${GOLD}" ${K} stroke-width="4"/><rect x="10" y="10" width="130" height="34" fill="url(#den-htl)"/>
 <rect x="18" y="58" width="114" height="86" fill="#1e1e22" ${K} stroke-width="4"/><g ${moves("den-blink")}><path d="M40 112h12v-12h12v12h12v-12h12v12h12" stroke="var(--fighter)" stroke-width="7" fill="none"/></g><circle ${moves("den-blink", -0.8)} cx="110" cy="76" r="5" fill="${GOLD}"/><path d="M28 70h30" stroke="#fff" stroke-width="4" opacity=".4"/>
 <path d="M0 160h150l-14 40H14Z" fill="${PAPER}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M44 176v-16" ${K} stroke-width="5"/><circle cx="44" cy="158" r="8" fill="${HOT}" ${K} stroke-width="3"/><circle cx="92" cy="180" r="8" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="116" cy="174" r="8" fill="${MINT}" ${K} stroke-width="3"/>
-</g>`);
+</g>`,
+    {
+      w: "#efe2c6",
+      wd: "#b8875a",
+      wh: "#fff4dc",
+      wo: "#9a6440",
+      wo2: "#6e4229",
+    },
+  );
 }

@@ -41,7 +41,8 @@ export default function beach() {
       for (let x = -40 + i * 50 + k * 280; x < 600 + k * 280; x += 140)
         waves += `<path d="M${x} ${y}q20-10 40 0t40 0" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>`;
     });
-  return svg(`
+  return svg(
+    `
 ${bamboo}<rect width="1600" height="460" class="w" opacity=".3"/>${wallShade}
 <g transform="translate(290 100)">
 <rect x="-18" y="-18" width="596" height="296" class="wo2" ${K} stroke-width="5"/>
@@ -67,5 +68,13 @@ ${bamboo}<rect width="1600" height="460" class="w" opacity=".3"/>${wallShade}
 ${Array.from({ length: 70 }, (_, i) => `<circle cx="${(i * 233) % 1600}" cy="${470 + ((i * 53) % 245)}" r="${2 + (i % 3)}" fill="#b08a50" opacity=".5"/>`).join("")}
 ${[-6, -3, 0, 3, 6].map((i) => `<path d="M${800 + i * 140} 460 L${800 + i * 480} 720" ${K} stroke-opacity=".12" stroke-width="3"/>`).join("")}${floorShade}
 <g transform="translate(1490 620)">${shadow(0, 50, 100, 14)}<rect x="-80" y="-50" width="160" height="96" fill="#a8e1f6" ${K} stroke-width="5"/><rect x="-86" y="-70" width="172" height="26" fill="${PAPER}" ${K} stroke-width="5"/><path d="M-40 -70v-20h80v20" fill="none" ${K} stroke-width="6"/><path d="M-70 -30h50" stroke="#fff" stroke-width="5" opacity=".5"/></g>
-<g transform="translate(130 650)"><path d="m0-30 8 18 20 2-14 14 4 20-18-10-18 10 4-20-14-14 20-2Z" fill="#ff9d6a" ${K} stroke-width="4" stroke-linejoin="round"/></g>`);
+<g transform="translate(130 650)"><path d="m0-30 8 18 20 2-14 14 4 20-18-10-18 10 4-20-14-14 20-2Z" fill="#ff9d6a" ${K} stroke-width="4" stroke-linejoin="round"/></g>`,
+    {
+      w: "#f2dfb4",
+      wd: "#4aa0b8",
+      wh: "#fff3d8",
+      wo: "#c79a62",
+      wo2: "#8f6a3e",
+    },
+  );
 }

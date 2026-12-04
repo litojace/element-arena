@@ -55,7 +55,8 @@ export default function cabin() {
 <g ${moves("den-flicker", -0.81)}><path d="M398 460c-4-20 8-30 6-48 12 14 18 30 12 48Z" fill="#ff9d4a"/></g>
 ${sparks}<path d="M290 456h150" stroke="#6e4229" stroke-width="12" stroke-linecap="round"/><path d="M300 446l60 12M380 446l-50 12" stroke="#8a5a2a" stroke-width="10" stroke-linecap="round"/>`;
   const cat = `<g transform="translate(420 520)">${shadow(0, 16, 70, 10)}<g ${moves("den-breathe")}><path d="M-56 10c0-30 30-44 60-40 30 4 50 20 50 40Z" fill="#f2a65a" ${K} stroke-width="4"/><path d="M-60 10c-6-20 10-36 26-30l6-14 8 12c10 2 16 12 14 24Z" fill="#f2a65a" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M-50 2q4 4 8 0M-34 2q4 4 8 0" fill="none" ${K} stroke-width="2.5" stroke-linecap="round"/><path d="M40 6c20-2 30 8 22 16" fill="none" ${K} stroke-width="4" stroke-linecap="round"/><path d="M-10 -24c8 6 16 6 24 0" fill="none" ${K} stroke-opacity=".3" stroke-width="3"/></g><path ${moves("den-zz")} d="M-20 -40h12l-12 12h12" fill="none" ${K} stroke-width="3" stroke-linejoin="round"/></g>`;
-  return svg(`
+  return svg(
+    `
 ${logs}<rect width="1600" height="460" class="w" opacity=".24"/>${wallShade}
 <g transform="translate(560 40)"><path d="M0 20 Q240 70 480 20" fill="none" ${K} stroke-width="3"/>${[60, 160, 260, 360, 440].map((x, i) => `<g ${moves("den-sway", -i * 0.45)}><path d="M${x - 16} ${n(30 + Math.sin((x / 480) * Math.PI) * 24)}h32v30a16 16 0 0 1-32 0Z" fill="${[HOT, PAPER, "var(--fighter)", GOLD, HOT][i]}" ${K} stroke-width="3"/><path d="M${x - 16} ${n(36 + Math.sin((x / 480) * Math.PI) * 24)}h32" stroke="#fff" stroke-width="4" opacity=".6"/></g>`).join("")}</g>
 <g>${stones}<rect x="186" y="128" width="356" height="18" class="wo2" ${K} stroke-width="4"/>
@@ -82,5 +83,13 @@ ${woodFloor(23, "wo2")}
 <ellipse ${moves("den-glow", -0.6)} cx="380" cy="530" rx="240" ry="42" fill="#ffb347" opacity=".26"/>
 <ellipse cx="420" cy="540" rx="140" ry="30" fill="${HOT}" ${K} stroke-width="4"/><ellipse cx="420" cy="540" rx="110" ry="20" fill="none" stroke="${PAPER}" stroke-width="4" stroke-dasharray="10 8"/>
 ${cat}
-<g transform="translate(130 640)">${shadow(0, 20, 70, 10)}<rect x="-50" y="-40" width="100" height="60" class="wo" ${K} stroke-width="4"/>${[-30, -6, 18].map((x) => `<rect x="${x}" y="-58" width="20" height="20" rx="8" class="wo2" ${K} stroke-width="3"/>`).join("")}</g>`);
+<g transform="translate(130 640)">${shadow(0, 20, 70, 10)}<rect x="-50" y="-40" width="100" height="60" class="wo" ${K} stroke-width="4"/>${[-30, -6, 18].map((x) => `<rect x="${x}" y="-58" width="20" height="20" rx="8" class="wo2" ${K} stroke-width="3"/>`).join("")}</g>`,
+    {
+      w: "#e9cfa6",
+      wd: "#7a4a2c",
+      wh: "#f6e6c8",
+      wo: "#a5683c",
+      wo2: "#6b3f24",
+    },
+  );
 }

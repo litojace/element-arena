@@ -44,7 +44,8 @@ export default function tree() {
       flies += `<circle ${moves("den-twinkle", -(k * 4 + f) * 0.55)} cx="${Math.round(x + 12 + r() * 28)}" cy="${Math.round(-50 + r() * 36)}" r="4" fill="${GOLD}"/>`;
     jars += `<circle ${moves("den-glow", -k * 0.9)} cx="${x + 26}" cy="-34" r="40" fill="url(#den-glow)"/><rect x="${x}" y="-66" width="52" height="66" rx="10" fill="#cdeef0" fill-opacity=".55" ${K} stroke-width="4"/><rect x="${x + 6}" y="-76" width="40" height="12" class="wo2" ${K} stroke-width="3"/>${flies}`;
   });
-  return svg(`
+  return svg(
+    `
 ${pl}<rect width="1600" height="460" class="w" opacity=".3"/>${wallShade}
 <g transform="translate(-20 -10)">${canopy}</g>
 ${bulbs(140, 1460, 44, 52, 16, undefined, true)}
@@ -69,5 +70,13 @@ ${leaf(-110, 130, 1, "#7cc46a")}${leaf(40, 146, 1, "#5fae5a")}<path d="M-30 176c
 <g transform="translate(150 0)"><path d="M0 0V440M70 0V440" ${K} stroke-width="6"/><path d="M0 0V440M70 0V440" stroke="#c9a46a" stroke-width="3"/>${[60, 130, 200, 270, 340, 410].map((y) => `<rect x="-6" y="${y}" width="82" height="14" class="wo" ${K} stroke-width="3"/>`).join("")}</g>
 <rect class="wo2" y="460" width="1600" height="260"/>${[480, 516, 560, 612, 672].map((y) => `<path d="M0 ${y}H1600" ${K} stroke-opacity=".24" stroke-width="3"/>`).join("")}
 ${Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 173) % 1600}" cy="${490 + ((i * 37) % 210)}" r="3" fill="${INK}" opacity=".35"/>`).join("")}${floorShade}
-${plant(1500, 690, 0.9, "#c97a3d", -1.1)}`);
+${plant(1500, 690, 0.9, "#c97a3d", -1.1)}`,
+    {
+      w: "#e2cfa2",
+      wd: "#8a6a3c",
+      wh: "#f4e8c8",
+      wo: "#a06b3c",
+      wo2: "#74472a",
+    },
+  );
 }

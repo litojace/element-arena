@@ -1,9 +1,10 @@
 /* Dens (docs/lobby-dens.md; drawings in apps/client/src/lobby-dens/): the
    room behind the party on the Lobby's stage, and the picker's thumbnails.
 
-   Colour: the drawings' .w .wd .wh take the shown fighter's colour (softened,
-   deep, light) and .wo .wo2 a wood tinted by it, so a den wears the colour
-   of whoever's den it is.
+   Colour: the drawings' .w .wd .wh (wall, deep, light) and .wo .wo2 (wood)
+   take the den's own palette (kit.ts svg(): --den-w…), so a den is a place
+   whoever stands in it. The fighter's colour is in each den's accents, on
+   the top bar's band (#lobby-den::after) and on the stage.
 
    Motion: each moving piece names its loop (.den-sway, .den-flicker…) and
    its start (--d, a negative delay). Opacity loops that sit on a piece with
@@ -13,10 +14,6 @@
    whole page's rules are checked on every battle HUD change). Nothing moves for Reduce
    motion, Low graphics (.is-still, lobby-screen.ts) or in a thumbnail. */
 :root[data-ui="poster"] .den-art {
-  --field-deep: color-mix(in oklab, var(--fighter, var(--gold)) 78%, #0d0d0f);
-  --field-hi: color-mix(in oklab, var(--fighter, var(--gold)) 40%, #fff8e8);
-  --wood: color-mix(in oklab, var(--fighter, var(--gold)) 22%, #9a6440);
-  --wood-deep: color-mix(in oklab, var(--fighter, var(--gold)) 18%, #6e4229);
   position: absolute;
   inset: 0;
   overflow: hidden;
@@ -33,19 +30,19 @@
   display: block;
 }
 :root[data-ui="poster"] .den-art .w {
-  fill: var(--field);
+  fill: var(--den-w);
 }
 :root[data-ui="poster"] .den-art .wd {
-  fill: var(--field-deep);
+  fill: var(--den-wd);
 }
 :root[data-ui="poster"] .den-art .wh {
-  fill: var(--field-hi);
+  fill: var(--den-wh);
 }
 :root[data-ui="poster"] .den-art .wo {
-  fill: var(--wood);
+  fill: var(--den-wo);
 }
 :root[data-ui="poster"] .den-art .wo2 {
-  fill: var(--wood-deep);
+  fill: var(--den-wo2);
 }
 
 /* Behind a dialog, the drawer or a full panel the Lobby holds still
@@ -641,17 +638,20 @@
 }
 
 /* The top bar (your card, the tabs, your coins, the gear) stands bare on the
-   field, its number in ink (lobby.css, owner's option F): under it the den
-   fades back to the plain field, so a pennant or a dark beam never sits
-   behind the count. */
+   field, its number in ink (lobby.css, owner's option F): it sits on a band
+   of the fighter's field with a hard ink edge, a poster's header strip, so
+   a pennant or a dark wall never sits behind the count. A fade read as fog
+   over the room (4 Dec). */
 :root[data-ui="poster"] #lobby-den::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: calc(var(--safe-top, 0px) + 96px);
-  background: linear-gradient(
-    var(--field) 0,
-    color-mix(in oklab, var(--field) 88%, transparent) 50%,
-    transparent 100%
-  );
+  height: calc(var(--safe-top, 0px) + 72px);
+  background: var(--field);
+  border-bottom: 3px solid var(--ink);
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] #lobby-den::after {
+    height: calc(var(--safe-top, 0px) + 52px);
+  }
 }

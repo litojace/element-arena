@@ -71,7 +71,8 @@ export default function roof() {
   );
   const cloud = (x: number, y: number, s: number) =>
     `<path transform="translate(${x} ${y}) scale(${s})" d="M0 30h120a26 26 0 0 0-34-30 34 34 0 0 0-62 6A22 22 0 0 0 0 30Z" fill="#3b3466" ${K} stroke-width="3" opacity=".92"/>`;
-  return svg(`
+  return svg(
+    `
 <rect width="1600" height="460" fill="url(#den-night)"/>${stars}
 <g class="den-m den-shoot"><path d="M0 0l-160 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><circle r="5" fill="#fff"/></g>
 <circle ${moves("den-glow")} cx="1240" cy="96" r="80" fill="url(#den-glow)" opacity=".6"/><circle cx="1240" cy="96" r="44" fill="${PAPER}" ${K} stroke-width="4"/><circle cx="1262" cy="84" r="40" fill="#1b1a3a"/>
@@ -88,5 +89,13 @@ ${rail}
 <ellipse ${moves("den-glow", -1)} cx="800" cy="600" rx="600" ry="80" fill="url(#den-tint)" opacity=".35"/>${floorShade}
 <g transform="translate(300 470)">${shadow(0, 6, 60, 10)}<path d="M0 0l-34 -2M0 0l30 -4M0 0l2 -6" ${K} stroke-width="5" stroke-linecap="round"/><path d="M-34 -2L0 -90 30 -4M0 -90v84" fill="none" ${K} stroke-width="5"/><g transform="translate(0 -96) rotate(-24)"><rect x="-60" y="-14" width="110" height="28" rx="6" class="wd" ${K} stroke-width="4"/><rect x="48" y="-18" width="16" height="36" rx="4" fill="${INK}"/><path d="M-50 -6h70" stroke="#fff" stroke-width="4" opacity=".35"/></g></g>
 ${plant(150, 700, 1.1, "#3a3a52", -0.6)}${plant(1480, 690, 1, HOT, -2.3)}
-<g transform="translate(1340 520)">${shadow(0, 60, 80, 10)}<rect x="-60" y="-10" width="120" height="16" class="wo" ${K} stroke-width="4"/><path d="M-50 6v54M50 6v54" ${K} stroke-width="7"/><circle cx="-20" cy="-26" r="16" fill="${GOLD}" ${K} stroke-width="3"/><path d="M-30 -26h20" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M14 -10v-30h26v30" fill="${PAPER}" ${K} stroke-width="3"/><g ${moves("den-steam", -0.6)}><path d="M26 -46c4-6-4-10 0-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>`);
+<g transform="translate(1340 520)">${shadow(0, 60, 80, 10)}<rect x="-60" y="-10" width="120" height="16" class="wo" ${K} stroke-width="4"/><path d="M-50 6v54M50 6v54" ${K} stroke-width="7"/><circle cx="-20" cy="-26" r="16" fill="${GOLD}" ${K} stroke-width="3"/><path d="M-30 -26h20" stroke="#fff" stroke-width="3" opacity=".6"/><path d="M14 -10v-30h26v30" fill="${PAPER}" ${K} stroke-width="3"/><g ${moves("den-steam", -0.6)}><path d="M26 -46c4-6-4-10 0-16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>`,
+    {
+      w: "#2a2f4a",
+      wd: "#171a2c",
+      wh: "#4a5175",
+      wo: "#6b5a4a",
+      wo2: "#3e342b",
+    },
+  );
 }

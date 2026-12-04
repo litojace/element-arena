@@ -59,8 +59,21 @@ const DEFS = `<defs>
 <linearGradient id="den-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
 <linearGradient id="den-holo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fighter)" stop-opacity="0"/><stop offset="1" stop-color="var(--fighter)" stop-opacity=".4"/></linearGradient>
 </defs>`;
-export const svg = (inner: string) =>
-  `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">${DEFS}${inner}</svg>`;
+/**
+ * A den's own colours, for the classes .w .wd .wh (wall, deep, light) and
+ * .wo .wo2 (wood, dark wood) in themes/poster/lobby-dens.css. A den is a
+ * place, so wood stays wood whoever stands in it; the fighter's colour shows
+ * in its accents (var(--fighter)), on the top bar's band and on the stage.
+ */
+export type Palette = {
+  w: string;
+  wd: string;
+  wh: string;
+  wo: string;
+  wo2: string;
+};
+export const svg = (inner: string, c: Palette) =>
+  `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" style="--den-w:${c.w};--den-wd:${c.wd};--den-wh:${c.wh};--den-wo:${c.wo};--den-wo2:${c.wo2}">${DEFS}${inner}</svg>`;
 
 /** The ceiling's shadow and the corners. */
 export const wallShade = `<rect width="1600" height="220" fill="url(#den-top)"/><rect width="1600" height="460" fill="url(#den-vig)"/>`;
@@ -70,7 +83,13 @@ export const shadow = (cx: number, cy: number, rx: number, ry = rx * 0.18) =>
   `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${INK}" opacity=".2"/>`;
 
 /** A string of flags, each swinging a little on its own. */
-export function pennants(x0: number, x1: number, y: number, sag: number, count: number) {
+export function pennants(
+  x0: number,
+  x1: number,
+  y: number,
+  sag: number,
+  count: number,
+) {
   let s = `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" ${K} stroke-width="3"/>`;
   const cols = [PAPER, HOT, INK, GOLD, "var(--fighter)"];
   for (let i = 0; i < count; i++) {

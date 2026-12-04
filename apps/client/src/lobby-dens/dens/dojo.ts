@@ -68,7 +68,8 @@ export default function dojo() {
     [1350, 140],
     [1300, 150],
   ].forEach(([x, y], i) => (branch += blossom(x, y, 0.9 + (i % 3) * 0.15)));
-  return svg(`
+  return svg(
+    `
 <rect class="wh" width="1600" height="150"/><rect width="1600" height="150" fill="url(#den-ht)" opacity=".5"/>
 <rect y="150" width="1600" height="310" class="wo2"/>${shoji}${bamboo}
 <rect y="128" width="1600" height="28" class="wo2" ${K} stroke-width="4"/><path d="M0 132H1600" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
@@ -83,5 +84,13 @@ ${lantern(470, 120, 0)}${lantern(1130, 120, -1.6)}
 <g ${moves("den-smoke")}><path d="M-4 -74c-10-14 8-22-2-36s10-24 0-40" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/></g><g ${moves("den-smoke", -2.2)}><path d="M4 -68c10-12-6-22 4-34s-8-22 2-36" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".45"/></g></g></g>
 <rect y="460" width="1600" height="260" fill="#cfc48a"/><rect y="460" width="1600" height="260" class="w" opacity=".18"/>${straw}${tatami}${floorShade}
 <g transform="translate(1480 610)">${shadow(0, 70, 110, 16)}<path d="M-80 -60h160v120h-160Z" fill="${HOT}" ${K} stroke-width="5"/><ellipse cx="0" cy="-60" rx="80" ry="22" fill="${PAPER}" ${K} stroke-width="5"/>${[-60, -30, 0, 30, 60].map((x) => `<circle cx="${x}" cy="-36" r="4" fill="${INK}"/>`).join("")}<path d="M-80 0h160" ${K} stroke-width="4"/><path d="M40 -100l60 -40M60 -96l50 -30" ${K} stroke-width="7" stroke-linecap="round"/></g>
-${petals}`);
+${petals}`,
+    {
+      w: "#efe4c8",
+      wd: "#7d3a2a",
+      wh: "#fbf6e8",
+      wo: "#a8744a",
+      wo2: "#6e4229",
+    },
+  );
 }
