@@ -802,7 +802,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Electric",
     role: "Ranged speedster",
     description:
-      "A sugar-glider kit that stores static in its antennae. Glides over trouble and stays deadly at range.",
+      "A sugar-glider kit packing static in its antennae. Glides over trouble, shockingly deadly at range.",
     color: 0xffd65b,
     health: 135,
     speed: 270,
@@ -822,7 +822,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         20,
         8,
-        "A fast bolt toward your aim. Briefly paralyses.",
+        "A fast bolt toward your aim. Briefly paralyzes.",
         { speed: 1500, radius: 12, status: "paralysis", statusDuration: 0.6 },
       ),
       ability(
@@ -831,7 +831,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         8,
         10,
-        "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralysed. Walls cut the line.",
+        "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralyzed. Walls cut the line.",
         // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
         // zaps few players noticed. The face of the game gets a skill that
         // rewards moving well.
@@ -866,7 +866,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "storm",
         14,
         20,
-        "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyses.",
+        "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyzes.",
         {
           cast: 0.4,
           count: 4,
@@ -888,7 +888,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Fire",
     role: "Burst damage fighter",
     description:
-      "A stout magma newt with a living flame crest. Layers burns and hits hardest up close.",
+      "A stout magma newt with a living flame crest. Layers burns, hits hardest up close. Small but spicy.",
     color: 0xff7a4f,
     health: 158,
     speed: 240,
@@ -981,7 +981,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Water",
     role: "Agile assassin",
     description:
-      "An axolotl duelist in a river sash. The quickest fighter; pokes, slips away, regrows, then finishes.",
+      "An axolotl duelist in a river sash. Fastest one here: pokes, slips away, regrows, then finishes you.",
     color: 0x4fd6e6,
     health: 136,
     speed: 285,
@@ -1062,7 +1062,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Aura",
     role: "Counter specialist",
     description:
-      "A crystal-fisted lynx monk. Durable, patient and brutal against careless attacks.",
+      "A crystal-fisted lynx monk. Durable, patient, brutal on careless attacks. Swing wild, get bonked.",
     color: 0x7f9cff,
     health: 170,
     speed: 235,
@@ -1115,7 +1115,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "cage",
         20,
         20,
-        "A ring of crystal rises round you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
+        "A ring of crystal rises around you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
         {
           radius: 180,
           cast: 0.4,
@@ -1132,7 +1132,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Light",
     role: "Versatile fighter",
     description:
-      "A fluffy moth that sheds glowing dust. Balanced at every range; Kindle turns pressure into a race.",
+      "A fluffy moth that sheds glowing dust. Balanced at every range; pop Kindle and every fight becomes a race.",
     color: 0x86f0c0,
     health: 141,
     speed: 265,
@@ -1142,7 +1142,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       6,
       310,
-      "A glowing star bolt.",
+      "A glowing little star bolt.",
       { speed: 820, radius: 10 },
     ),
     skills: [
@@ -1206,7 +1206,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Psychic",
     role: "High-power duelist",
     description:
-      "A floating three-eyed owl. Slow, heavy attacks; controls space with its third-eye ray, a silencing hush and its wing cloak.",
+      "A floating three-eyed owl that sees it all coming. Slow, heavy attacks; owns space with its third-eye ray, a silencing hush and its wing cloak.",
     color: 0xff79d2,
     health: 138,
     speed: 255,
@@ -1235,7 +1235,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "nova",
         10,
         12,
-        "Push back nearby enemies and Silence them: no skills for 1.2 seconds.",
+        "Push back nearby enemies and Silence them: no skills for 1.2 seconds. Shh.",
         { radius: 200, knockback: 160, status: "silence", statusDuration: 1.2 },
       ),
       ability(
@@ -1274,7 +1274,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Earth",
     role: "Defensive tank",
     description:
-      "A sleepy boulder tortoise who moves the ground itself: ricochets off the walls in its shell, shakes the court and wakes as a walking mountain.",
+      "A sleepy boulder tortoise who moves the ground itself. Ricochets off walls in its shell, shakes the court, then wakes up as a walking mountain.",
     color: 0xc79a5b,
     health: 186,
     speed: 222,
@@ -1363,7 +1363,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Shadow",
     role: "Trickster / area control",
     description:
-      "A hooded lantern wisp. Hangs its haunted lantern to hold ground, and strikes from the shadows at anything its ghostfire lights up.",
+      "A hooded lantern wisp, spooky but sweet. Hangs its haunted lantern to hold ground, then strikes from the shadows at anything its ghostfire lights up.",
     color: 0x9c6bff,
     health: 148,
     speed: 260,
@@ -1447,7 +1447,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Electric",
     role: "Grappler",
     description:
-      "A ring-tailed lemur whose striped tail is a living electromagnet. Yanks runners in, then won't let go.",
+      "A ring-tailed lemur whose tail is a living electromagnet. Yanks runners back in and won't let go. Clingy.",
     color: 0xf2c94c,
     health: 150,
     speed: 250,
@@ -1482,7 +1482,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "clamp",
         28,
         12,
-        "Clamp a charge on the enemy in front. It goes off a moment later, paralysing and arcing to enemies nearby.",
+        "Clamp a charge on the enemy in front. It goes off a moment later, paralyzing and arcing to enemies nearby.",
         {
           range: 150,
           arc: 0.35,
@@ -1500,7 +1500,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "tether",
         3,
         11,
-        "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyses it.",
+        "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyzes it.",
         {
           range: 380,
           radius: 60,
@@ -1548,7 +1548,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Fire",
     role: "Artillery",
     description:
-      'A shy red panda, the "fire fox", with a flame at the tip of its tail. Lobs burning chestnuts from the back line and curls up in its tail when caught.',
+      'A shy red panda, the "fire fox", with a flame at the tip of its tail. Lobs burning chestnuts from the back line and hides in its fluffy tail when caught.',
     color: 0xff8a3d,
     health: 152,
     speed: 235,
@@ -1642,7 +1642,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Water",
     role: "Frost controller",
     description:
-      "A floating sea angel from the ice shelf. Slows, then freezes you solid; the only champion with true Freeze.",
+      "A floating sea angel from the ice shelf, cute and very cold. Slows, then freezes you solid; the only champion with true Freeze.",
     color: 0x9fe8ff,
     health: 158,
     speed: 255,
@@ -1739,7 +1739,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Aura",
     role: "Marksman",
     description:
-      "A kingfisher who focuses aura through a crystal beak. The longest reach in the arena, and the frailest body.",
+      "A kingfisher focusing aura through a crystal beak. Longest reach in the arena, frailest body. Pure sniper.",
     color: 0x6f8dff,
     health: 141,
     speed: 260,
@@ -1803,7 +1803,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Light",
     role: "Support",
     description:
-      "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals teammates from afar.",
+      "A capybara who sunbathes with a glowing yuzu on its head. Everyone's bestie; heals the team from afar.",
     color: 0xffc26b,
     health: 203,
     speed: 240,
@@ -1834,7 +1834,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         0,
         12,
-        "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half.",
+        "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half. So cozy.",
         // At the aim, not at Sunbara's feet (30 Nov): teammates rarely stood
         // beside Sunbara, so its springs mostly healed Sunbara itself.
         {
@@ -1959,7 +1959,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Earth",
     role: "Charger",
     description:
-      "A wombat with a rump like a boulder. Bulldozes in, blocks with its back end, and never stops digging.",
+      "A wombat with a rump like a boulder. Bulldozes in, blocks with its back end (yes, really), keeps digging.",
     color: 0xb08a62,
     health: 173,
     speed: 232,
@@ -1969,7 +1969,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "melee",
       16,
       535,
-      "A wide shove with the rump.",
+      "A wide shove of the mighty rump.",
       { range: 140, arc: 0.15, knockback: 25 },
     ),
     skills: [
@@ -2112,7 +2112,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     id: "pangrove",
     name: "Pangrove",
     element: "Nature",
-    role: "Armoured burrower",
+    role: "Armored burrower",
     description:
       "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
     color: 0x7fcf6a,
@@ -2205,7 +2205,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Nature",
     role: "Time gardener",
     description:
-      "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and lazily swaps places.",
+      "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and swaps places. Lazily, of course.",
     color: 0x9bd36a,
     health: 148,
     speed: 240,
@@ -2395,7 +2395,7 @@ export const COMBOS: Record<CharacterId, Combo> = {
     damage: 1.15,
     status: "stun",
     statusDuration: 0.5,
-    text: "Static Glide charges Voltkit. A Static Lance thrown while Charged stuns instead of paralysing.",
+    text: "Static Glide charges Voltkit. A Static Lance thrown while Charged stuns instead of paralyzing.",
   },
   cindrake: {
     name: "Scorched",
