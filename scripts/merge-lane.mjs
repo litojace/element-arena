@@ -56,7 +56,7 @@ export const FULL_RULES = [
     "the shared UI changes (every screen uses it)",
   ],
   [
-    /^apps\/client\/src\/(fx-|skill-|battle-|arena-|boss-|raid-|spire-battle|spire-court|stadium|graphics-|render-|renderer-|phaser-|networking\/|predict-|cast-prediction|follow-camera|touch-controls|controls|mobile-input|hud-dom|frame-cap|game-feel|champion-|creature-|fighter-art|fighter-prepaint|animation\/|art\/|[^/]*-rig\.ts$|[^/]*attack-fx\.ts$|[^/]*-controls\.ts$)/,
+    /^apps\/client\/src\/(fx-|skill-|battle-|arena-|boss-|raid-|spire-battle|spire-court|stadium|graphics-|render-|renderer-|phaser-|networking\/|predict-|cast-prediction|follow-camera|touch-controls|controls|mobile-input|hud-dom|frame-cap|game-feel|champion-|creature-|fighter-art|fighter-prepaint|animation\/|art\/|pets\/pet-follow\.ts$|[^/]*-rig\.ts$|[^/]*attack-fx\.ts$|[^/]*-controls\.ts$)/,
     "the battle changes (frame rate on older phones)",
   ],
   [
