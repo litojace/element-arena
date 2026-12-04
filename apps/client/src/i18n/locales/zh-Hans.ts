@@ -21,6 +21,7 @@ import plaza from "../areas/plaza/zh-Hans";
 import chat from "../areas/chat/zh-Hans";
 import skills from "../areas/skills/zh-Hans";
 import battle from "../areas/battle/zh-Hans";
+import shop from "../areas/shop/zh-Hans";
 
 const lines: Messages = {
   ...settings,
@@ -40,5 +41,6 @@ const lines: Messages = {
   ...chat,
   ...skills,
   ...battle,
+  ...shop,
 };
 export default lines;

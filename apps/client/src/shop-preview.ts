@@ -22,6 +22,7 @@ import {
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotionQuery } from "./reduced-motion";
 import { previewDensity } from "./render-budget";
+import { t } from "./i18n";
 import { PreviewPerf, type PreviewPerfStats } from "./preview-perf";
 import type { AnimationPose, AnimationState } from "./animation/controller";
 import type { SkinLook } from "./creature-design";
@@ -447,13 +448,13 @@ export function mountShopPreview(
       compare!.setAttribute("aria-pressed", String(original));
       if (!hold)
         compare!.textContent = original
-          ? "Show selected look"
-          : "Compare original";
+          ? t("shop.preview.showSelected")
+          : t("shop.preview.compare");
       host.dataset.original = String(original);
       host.setAttribute(
         "aria-label",
         original
-          ? `${CHARACTERS[champion].name} original appearance`
+          ? t("shop.preview.original", { name: CHARACTERS[champion].name })
           : originalLabel,
       );
       reset();

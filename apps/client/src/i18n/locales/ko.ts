@@ -21,6 +21,7 @@ import plaza from "../areas/plaza/ko";
 import chat from "../areas/chat/ko";
 import skills from "../areas/skills/ko";
 import battle from "../areas/battle/ko";
+import shop from "../areas/shop/ko";
 
 const lines: Messages = {
   ...settings,
@@ -40,5 +41,6 @@ const lines: Messages = {
   ...chat,
   ...skills,
   ...battle,
+  ...shop,
 };
 export default lines;

@@ -13,7 +13,6 @@
  * person does: never in the pond or a wall.
  */
 import {
-  PETS,
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
@@ -36,6 +35,7 @@ import {
 } from "../pets/pet-rig";
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
+import { petSkinName } from "../cosmetic-names";
 
 /**
  * The pet's box in Plaza px (the art's 100 units). The drawn pet fills
@@ -119,7 +119,7 @@ export class PlazaPet {
   private pose = { lift: 0, tilt: 0, sx: 1, sy: 1 };
   constructor(skin: PetSkin) {
     this.skin = skin;
-    this.label = skin.name || PETS[skin.species].name;
+    this.label = petSkinName(skin);
     this.anim = new PetAnimator(skin, ++petCount);
     void paintPet(skin).then((c) => {
       this.art = c;
