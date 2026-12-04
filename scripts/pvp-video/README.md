@@ -43,15 +43,26 @@ choosing which round to film and where to point the camera.
    - `VIEW=phone`: an iPhone held sideways with the HUD and touch controls,
      as the round's winner (`PLAYER=<seat>` for another).
    - `FPS` (60), `SCALE` (2; 3 for sharper close-ups), `FROM`/`TO` (seconds),
-     `NAMES` (the four gamer tags), `STILLS=1` (a PNG each second).
+     `NAMES` (the four gamer tags), `STILLS=1` (a PNG each second),
+     `HOLD` (seconds after the last knockout, 1.5: the server's last
+     snapshot is the blow itself, so the moment is held as play to land).
      A high `FPS` over a short `FROM`/`TO` gives a true slow-motion replay.
+   - To redo only a part, record it with `FROM` a second or two early and
+     join it in ffmpeg (`trim` and `concat`) at a frame where both look alike:
+     effects already under way at `FROM` are missing from the new part, and
+     camera shake differs between runs.
 
 4. **Cut** (`direct.py`): a virtual camera over the wide master, framing
    where the fight is and easing there, a moment ahead of it (it knows the
    round). It only crops and scales.
 
    ```bash
-   python3 scripts/pvp-video/direct.py pvp-video/round.json pvp-video/wide-60fps.mp4 pvp-video/cut.mp4
+   python3 scripts/pvp-video/direct.py pvp-video/round.json pvp-video/wide-60fps.mp4 pvp-video/cut-16x9.mp4
    ```
 
-   `SIZE=1080x1920` for a vertical cut, `CLOSE` for the tightest framing.
+   `SIZE=1080x1920` for a vertical cut, `CLOSE` for the tightest framing,
+   `DRY=1` to print how the camera moves (its largest step and change of
+   step per frame, in master pixels) without making the video. The camera
+   widens before a fight spreads (the widest framing of the next 0.75 s),
+   keeps the fighters it follows and their names in frame, and stays on a
+   knocked-out fighter for 1.2 s.

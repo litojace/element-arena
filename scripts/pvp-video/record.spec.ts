@@ -15,7 +15,8 @@
  * and the master for close-ups). VIEW=phone: a phone held sideways with the
  * HUD, joystick and skill buttons, following "me".
  * FPS (default 60), SCALE (device pixel ratio, default 2), FROM/TO (seconds
- * of the dump to record, default all), STILLS=1 to save a PNG every second.
+ * of the dump to record, default all), STILLS=1 to save a PNG every second,
+ * HOLD (seconds after the last knockout, default 1.5).
  */
 import { test } from "@playwright/test";
 import { spawn } from "node:child_process";
@@ -90,6 +91,24 @@ test("pvp round", async ({ browser }) => {
     return s;
   });
   const tick: number = dump.tick;
+  // The match's last knockout is its last snapshot (the server stops
+  // there), so the clip would end on the blow. HOLD seconds (default 1.5)
+  // let it land: the last moment held as play, time still running, with
+  // nothing in flight and no tether to the fighter who fell. (As
+  // "finished", the client would open its results.)
+  const last = snaps[snaps.length - 1] as any;
+  if (last.phase === "finished")
+    for (let k = 1; k <= (Number(process.env.HOLD) || 1.5) * tick; k++) {
+      const time = last.time + k / tick;
+      snaps.push({
+        ...last,
+        phase: "playing",
+        time,
+        projectiles: [],
+        zones: last.zones.filter((z: any) => z.until > time),
+        players: last.players.map(({ tether, ...p }: any) => p),
+      });
+    }
   const from = Number(process.env.FROM) || 0;
   const to = Number(process.env.TO) || snaps.length / tick;
   const context = await browser.newContext({
