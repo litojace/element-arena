@@ -19,6 +19,55 @@ const BEST = {
 const led = (page: import("@playwright/test").Page) =>
   page.evaluate(() => (window as any).__plaza.led as string);
 
+// The wall gives way to anyone on the runway or the stage: the townsfolk's
+// two Runway Models walk it in turns, and a wanderer may stop on the stage
+// (CI's slow renderer, 4 Dec). Keep both clear for these tests: whoever
+// steps on is moved off, beside the stage, and stays there.
+const keepRunwayClear = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const world = (window as any).__plazaWorld;
+    // PLAZA_STAGE and PLAZA_WALK (packages/shared/src/plaza.ts), with room.
+    const near = (x: number, y: number) =>
+      (x > 1100 && x < 1600 && y > 300 && y < 490) ||
+      (x > 1260 && x < 1440 && y > 440 && y < 650);
+    const clear = () => {
+      for (const copy of world.copies.values())
+        for (const f of copy.folk)
+          if (f.ai === "runway" || near(f.body.x, f.body.y)) {
+            f.body.x = 1700;
+            f.body.y = 760;
+            f.wait = 1e9;
+          }
+    };
+    clear();
+    setInterval(clear, 100);
+  });
+
+// The wall gives way to an Orb Shower, which runs one minute in every
+// fifteen on the real clock (ORB_SHOWER: :00, :15, :30, :45 UTC). A run that
+// starts in one waited for the play of the day in vain (CI, 4 Dec, 19:00
+// UTC), so the page's date starts at a time with no shower near and runs on
+// from there. Only the date: Playwright's clock also takes over the timers
+// and the frames, which on CI's slow renderer then ran several times slower
+// than real time, and the wall's turns with them (4 Dec).
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript((at) => {
+    const Real = Date,
+      shift = at - Real.now();
+    class Shifted extends Real {
+      constructor(...args: unknown[]) {
+        if (args.length) super(...(args as [string]));
+        else super(Real.now() + shift);
+      }
+      static now() {
+        return Real.now() + shift;
+      }
+    }
+    (globalThis as { Date: DateConstructor }).Date =
+      Shifted as unknown as DateConstructor;
+  }, Date.parse("2026-12-04T19:07:00Z"));
+});
+
 for (const size of [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
@@ -30,6 +79,7 @@ for (const size of [
     test.setTimeout(90_000);
     await page.setViewportSize(size);
     const errors = await openPlaza(page);
+    await keepRunwayClear(page);
     // Beside the stage (off the runway), the wall in view.
     await page.evaluate(() => (window as any).__plazaPosition(1100, 400));
     // Nothing sent yet: the wall's own screen only.
@@ -60,6 +110,7 @@ test("a quiet day shows the play of the week", async ({ page }, info) => {
   test.setTimeout(90_000);
   await page.setViewportSize({ width: 844, height: 390 });
   const errors = await openPlaza(page);
+  await keepRunwayClear(page);
   await page.evaluate(() => (window as any).__plazaPosition(1100, 400));
   await page.evaluate(
     (best) => (window as any).__sock.fire("plaza-potd", best),
