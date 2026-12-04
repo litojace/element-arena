@@ -19,6 +19,14 @@ const BEST = {
 const led = (page: import("@playwright/test").Page) =>
   page.evaluate(() => (window as any).__plaza.led as string);
 
+// The wall gives way to an Orb Shower, which runs one minute in every
+// fifteen on the real clock (ORB_SHOWER: :00, :15, :30, :45 UTC). A run that
+// starts in one waited for the play of the day in vain (CI, 4 Dec, 19:00
+// UTC), so every test here starts at a time with no shower near.
+test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-04T19:07:00Z") });
+});
+
 for (const size of [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
