@@ -482,10 +482,10 @@ analytics services", and "Website visits" under Technical information).
 - **People, not robots (owner, 4 Dec):** the first three days counted far
   more visitors than came to play. The database's request logs showed why:
   of 75 counts in one day, about 11 came from Orange County (most likely the
-  owner) and perhaps 6 more looked like people; the rest were Googlebot and GoogleOther (which render
-  pages and run their scripts), Meta's link checkers, scanners on Amazon,
-  OVH, Scaleway and other hosts, and a burst of one old Chrome user agent
-  from many networks in 13 minutes. Each opens the page with empty storage,
+  owner) and perhaps 6 more looked like people; the rest were Googlebot and
+  GoogleOther (which render pages and run their scripts), Meta's link
+  checkers, scanners on Amazon, OVH, Scaleway and other hosts, and a burst
+  of one old Chrome user agent from many networks in 13 minutes. Each opens the page with empty storage,
   so each read as a new visitor. Since then `visit.js`:
   - skips a browser whose user agent says it is a crawler, an assistant
     (Claude, ChatGPT, Perplexity), a link preview or a headless or testing
