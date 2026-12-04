@@ -21,7 +21,7 @@ it("words the shared result from the sharer's side", () => {
   const ben = shareSummary(snap, "p2");
   expect(ben.won).toBe(false);
   expect(ben.headline).toBe("Fought hard 1–3");
-  expect(ben.text).toContain("Rematch me");
+  expect(ben.text).toContain("Run it back?");
 });
 
 it("names both rivals in a 2v2", () => {
