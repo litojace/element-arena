@@ -322,6 +322,20 @@ export class FighterRig {
   private kick(amount: number) {
     for (const s of this.springs.values()) s.v += amount;
   }
+  /**
+   * Start over from a still stand, as the Shop's stage does when a piece is
+   * pressed again: the next greeting or finale is a new one, so its burst
+   * (and a skin's greeting flourish) plays from the start, with the last
+   * play's particles gone. Resetting the controller alone left the rig
+   * remembering the greeting it was in, and the replay came without its
+   * burst.
+   */
+  restart() {
+    this.controller.reset();
+    this.fxState = "idle";
+    this.lastState = "idle";
+    this.particles = [];
+  }
   private emit(p: Omit<Particle, "age">) {
     addParticle(this.particles, { ...p, age: 0 }, MAX_PARTICLES);
   }
