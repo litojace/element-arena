@@ -25,6 +25,7 @@ export const SHOP_ARRIVALS: Readonly<Record<string, string>> = {
   "grand-prix": "2026-11-25",
   "sun-dynasty": "2026-11-25",
   singles: "2026-11-25",
+  "wa-no-kokoro": "2026-12-04",
 };
 /** How long an arrival stays "New". */
 export const NEW_DAYS = 14;

@@ -3231,6 +3231,12 @@ export interface GameEvent extends Vec {
   ty?: number;
   abilityId?: string;
   color: number;
+  /**
+   * A number the client floats up over the event (battle-numbers.ts): hit
+   * damage, health healed (an energy orb: ultimate charge) or gems banked
+   * (`gem-bank`). Never anything else (a radius, a count, a stage): an older
+   * app draws any value as a damage number.
+   */
   value?: number;
   owner?: string;
   /** Hit events: who was hit and who dealt it. */

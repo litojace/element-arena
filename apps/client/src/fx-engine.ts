@@ -216,6 +216,14 @@ export class Fx {
   /** Battle quality: trails emit this much less often. */
   trailScale = 1;
   /**
+   * Whether to draw an effect's extra layers (an ultimate's flourishes:
+   * forks, ground arcs, clouds, rays): at High and Medium. Low and Reduce
+   * motion keep the core: the warning, the strike, the hit's own light.
+   */
+  get lavish() {
+    return !this.reduced && this.density >= 0.5;
+  }
+  /**
    * Battle quality: most screens' worth of decorative glow light a frame
    * (Infinity: no limit). Over it, every decorative glow shrinks alike, so
    * the GPU fills less on an older phone and nothing blinks out. Glows drawn
@@ -236,6 +244,8 @@ export class Fx {
   private vignette?: Phaser.GameObjects.Image;
   private wash?: Phaser.GameObjects.Image;
   private ult = { start: 0, until: 0, color: 0xffffff, dark: false };
+  private flashFill?: Phaser.GameObjects.Rectangle;
+  private flashing = { start: 0, until: 0, color: 0xffffff, alpha: 0 };
   private frame = 0;
   /** Seconds between rendered frames, before Phaser smooths/clamps delta. */
   private elapsed = 0;
@@ -341,6 +351,7 @@ export class Fx {
     this.at(null);
     this.drawDecals(this.elapsed);
     this.drawUltimate();
+    this.drawFlash();
     for (let i = this.used; i < this.glows.length; i++)
       this.glows[i].setVisible(false);
     for (let i = this.usedFloor; i < this.floorGlows.length; i++)
@@ -420,6 +431,7 @@ export class Fx {
       this.floorSolid,
       ...(this.vignette ? [this.vignette] : []),
       ...(this.wash ? [this.wash] : []),
+      ...(this.flashFill ? [this.flashFill] : []),
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
@@ -954,6 +966,43 @@ export class Fx {
       .setScale((cam.width / z / 128) * 1.3, (cam.height / z / 128) * 1.3)
       .setTint(color)
       .setAlpha(0.22 * env * (1 - k));
+  }
+
+  /**
+   * An ultimate's flash (ultimate-moment.ts): the whole view lights up in
+   * the champion's colour for a moment, peaking at `alpha` within the
+   * first fifth of `ms` and fading out. One screen-sized fill, short and
+   * light; the glow budget does not count it (like the ultimate's dim and
+   * wash above), so keep it that way. None with Reduce motion; the
+   * graphics level decides the alpha (battle-quality.ts: none at Low).
+   */
+  flash(color: number, ms: number, alpha: number) {
+    if (this.reduced || ms <= 0 || alpha <= 0) return;
+    this.flashing = { start: this.time, until: this.time + ms, color, alpha };
+  }
+  private drawFlash() {
+    const { start, until, color, alpha } = this.flashing,
+      k = (this.time - start) / Math.max(1, until - start);
+    if (k < 0 || k >= 1) {
+      this.flashFill?.setVisible(false);
+      return;
+    }
+    const cam = this.scene.cameras.main,
+      z = cam.zoom || 1;
+    this.flashFill ??= this.scene.add
+      .rectangle(0, 0, 64, 64, 0xffffff)
+      .setScrollFactor(0)
+      .setDepth(4.97)
+      .setBlendMode(ADD);
+    // Up fast, then out along a curve, so it reads as a flash, not a fade.
+    const env = k < 0.2 ? k / 0.2 : (1 - (k - 0.2) / 0.8) ** 2;
+    this.flashFill
+      .setVisible(true)
+      .setPosition(cam.width / 2, cam.height / 2)
+      // Past the edges, so a shaking camera never shows one.
+      .setScale((cam.width / z / 64) * 1.2, (cam.height / z / 64) * 1.2)
+      .setFillStyle(color, 1)
+      .setAlpha(alpha * env);
   }
 
   shake(ms: number, intensity: number) {

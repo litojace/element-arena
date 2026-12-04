@@ -19,6 +19,7 @@ const COLLECTIONS = [
   "rainy-day",
   "grand-prix",
   "sun-dynasty",
+  "wa-no-kokoro",
 ];
 const SIZES = [
   { name: "844x390", width: 844, height: 390, phone: true, all: true },
@@ -39,33 +40,52 @@ const ids = Object.keys(CHARACTERS);
  * How wide the Rainbow's green band (0x5fdc7a) spreads across a picture, as
  * a share of its width: an arch spans it, a stray green speck doesn't.
  */
-const greenSpan = (page: Page, png: Buffer) =>
-  page.evaluate(async (b64) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${b64}`;
-    await img.decode();
-    const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
-    const ctx = c.getContext("2d")!;
-    ctx.drawImage(img, 0, 0);
-    const d = ctx.getImageData(0, 0, c.width, c.height).data;
-    let min = Infinity,
-      max = -Infinity;
-    for (let i = 0; i < d.length; i += 4) {
-      const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
-      if (
-        Math.abs(r - 95) < 40 &&
-        Math.abs(g - 220) < 40 &&
-        Math.abs(b - 122) < 45
-      ) {
-        const x = (i / 4) % c.width;
-        min = Math.min(min, x);
-        max = Math.max(max, x);
+const greenSpan = async (page: Page, png: Buffer) =>
+  (await band(page, png, GREEN)).span;
+/** The Rainbow's green band (0x5fdc7a) and its outer red one (0xff4f5a). */
+const GREEN = [95, 220, 122],
+  RED = [255, 79, 90];
+/**
+ * Where one of the Rainbow's bands runs across a picture: its share of the
+ * width, and how far its ends stay from the left and right edges (as
+ * shares too; an arch cut by an edge has 0 there).
+ */
+const band = (page: Page, png: Buffer, rgb: number[]) =>
+  page.evaluate(
+    async ([b64, [R, G, B]]) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(img, 0, 0);
+      const d = ctx.getImageData(0, 0, c.width, c.height).data;
+      let min = Infinity,
+        max = -Infinity;
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+        if (
+          Math.abs(r - R) < 40 &&
+          Math.abs(g - G) < 40 &&
+          Math.abs(b - B) < 45
+        ) {
+          const x = (i / 4) % c.width;
+          min = Math.min(min, x);
+          max = Math.max(max, x);
+        }
       }
-    }
-    return max > min ? (max - min) / c.width : 0;
-  }, png.toString("base64"));
+      return max > min
+        ? {
+            span: (max - min) / c.width,
+            left: min / c.width,
+            right: (c.width - 1 - max) / c.width,
+          }
+        : { span: 0, left: 0, right: 0 };
+    },
+    [png.toString("base64"), rgb] as const,
+  );
 
 for (const collection of COLLECTIONS)
   for (const size of SIZES)
@@ -217,15 +237,18 @@ for (const size of SIZES.filter(
         }
         if (item.id === "rainbow-entrance") {
           // The arch (DRAWN_ENTRANCES): its green band spans the tile's
-          // picture (about 0.7 of it in either look; Poster's phone tiles
-          // keep a smaller picture, 0.25 of the whole tile), and most of
-          // the stage (a phone's narrow stage cuts its feet).
+          // picture (about 0.7 of it in either look, 0.54 in a 667×375
+          // phone's narrower tile; Poster's phone tiles keep a smaller
+          // picture, 0.25 of the whole tile), and most of
+          // the stage the player sees, both feet on it: a phone's stage
+          // shows less of the canvas than it holds, and until 4 Dec 2026
+          // it cut the arch's feet and clouds off (stageSideZoom).
           expect(
             await greenSpan(
               page,
               await tile.locator(".shop-look-preview").screenshot(),
             ),
-          ).toBeGreaterThan(0.55);
+          ).toBeGreaterThan(0.5);
           // The stage shows the arch for only about a second and a half of
           // its 4.4 s cycle, and its clock runs slower than real time on a
           // slow renderer (CI's): sampling it at random missed every arch
@@ -233,16 +256,29 @@ for (const size of SIZES.filter(
           // tile again restarts the stage at 0) and looks a second in,
           // when the arch has grown and not yet rolled up (ARCH in
           // collection-fx.ts: grown by 0.34 s, rolls up from 1.45 s).
+          const shown = (await page.locator(".fit-stage").boundingBox())!;
+          let picture = Buffer.alloc(0);
           await expect
             .poll(
               async () => {
                 await tile.click();
                 await page.waitForTimeout(1000);
-                return greenSpan(page, await stage.screenshot());
+                picture = await page.screenshot({ clip: shown });
+                return greenSpan(page, picture);
               },
               { timeout: 30_000, intervals: [0] },
             )
             .toBeGreaterThan(0.6);
+          // The outer band comes down inside the stage on both sides, with
+          // room to spare: about 0.07 of the stage's width each side (cut
+          // off, it ran to the edge's last pixel, 0.004).
+          const red = await band(page, picture, RED);
+          expect(red.left, "arch's left foot on the stage").toBeGreaterThan(
+            0.03,
+          );
+          expect(red.right, "arch's right foot on the stage").toBeGreaterThan(
+            0.03,
+          );
         }
         await snap(page, info, `${item.id}-${size.name}`);
       }
