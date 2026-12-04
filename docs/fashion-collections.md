@@ -15,6 +15,8 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Neon Campus | Epic / 3,500 | A school club per champion with its kit; something on it lights up, a confetti dash trail |
 | Hero Squad | Epic / 3,500 | An original hero per champion with its own powers on show; a glowing chest emblem, lit gear, a star dash trail |
 | Hồn Việt | Legendary / 5,500 | A figure of Vietnamese heritage per champion in full costume with props of its story; glowing embroidery and lanterns, a drum landing, a lantern victory, a motif per champion and a petal trail |
+| Wa no Kokoro | Legendary / 5,500 | A figure of Japanese heritage per champion in full costume with props of its story; glowing lanterns, bells and embroidery, a lantern-ring landing, a hanabi victory, a motif per champion and a sakura trail |
+| Arirang | Legendary / 5,500 | A figure of Korean heritage per champion in hanbok with props of its story; a glowing norigae, lanterns and props, a bojagi landing, a sangmo-ribbon victory, a motif per champion and a five-colour trail |
 | Rainy Day | Rare / 1,500 | A raincoat per champion and its own way of keeping dry (sou'wester, bucket hat, frog hat, duck cap, an umbrella worn as a hat or resting on the shoulder, a lotus leaf, a toadstool); nothing lit, a raindrop dash trail |
 | Grand Prix | Epic / 3,500 | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
 | Starlight Idol | Epic / 3,500 | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail |
@@ -263,6 +265,112 @@ Vietnamese: the display face loads its Vietnamese letters
 (`barlow-condensed-vietnamese-*.woff2`), and one-line names leave room in
 their clip for marks above and below. Migration
 `20261118140000_hon_viet.sql` adds the skins and their set.
+
+## Legendary: Wa no Kokoro
+
+Japanese heritage at 5,500 coins (`WA_NO_KOKORO_SKINS` in `shop.ts`,
+`wa-art.ts`), the sixth Legendary collection and the first of the sets for
+the game's languages (Japanese; Vietnamese has Hồn Việt, English Stars &
+Stripes). "Wa no Kokoro" is "the heart of Wa", Japan's old name for itself
+and the word for its harmony. Every champion is a figure of its own, chosen
+for its animal and element, in `modern-wa.ts`, with a body colour of its
+own (`WA_TINTS`, at least 26 ΔE from the champion's other bodies).
+
+Names are in romaji, with no macrons: Anton and Archivo, Poster's faces,
+carry Latin letters (and Vietnamese) but no kana or kanji, which would fall
+back to the phone's own font, with Chinese letter forms on a device set to
+English. Romaji reads in Poster's own type in every language.
+
+| Champion | Skin | Figure and what glows |
+| --- | --- | --- |
+| Voltkit | Raiju | The thunder beast of folklore: storm-indigo haori with a running lightning fret, a storm-cloud headband with a bolt, a thunder-orb on its cord |
+| Cindrake | Wadaiko | Taiko drummer: indigo happi coat with a vermilion front band and wave hem, white hachimaki, its flame crest kept, a shime-daiko at the hip whose skin glows, bachi crossed on the back |
+| Tidefin | Koinobori | A carp streamer worn as a hat (gold mouth ring, a lit eye, scales, a fluttering tail), a koi-scale apron, a pinwheel (yaguruma) on a pole |
+| Auralynx | Maneki Neko | The beckoning lucky cat: a red bib, a gold bell under the collar's plum blossom, a gold koban coin, a red ribbon bow |
+| Lumoth | Hotaru | A summer night: navy yukata with blinking fireflies and reeds, an uchiwa fan over the shoulder, a firefly kanzashi |
+| Mystowl | Tanabata | The star festival: a kimono with the Milky Way lit in a run, a bamboo branch of wish strips (tanzaku), a star kanzashi with dangling beads |
+| Terradon | Yoroi Musha | Lamellar armour laced in vermilion, shoulder plates, a kabuto with a gold crescent crest, the agemaki knot on the back |
+| Duskveil | Chochin Obake | The friendly lantern ghost: paper ribs on its hood, a haori with flickering ghost-fire wisps, its lantern a red chochin with a wink and a tongue |
+| Coilemur | Karakuri | An Edo automaton: bamboo-green haori over a striped hakama, gear buttons lit in a run, a gear cap, a glowing wind-up key in the back |
+| Pyranda | Taiyaki | The festival-stall cook: a knotted tenugui, an indigo apron with a taiyaki on it, a fresh steaming taiyaki in hand for its chestnut |
+| Glacelle | Yukihime | The snow princess: a white furisode with twinkling snow rings (yukiwa), an ice-blue obi bow, camellia kanzashi with silver drops |
+| Halcyra | Kyudoka | Kyudo archer: white top, indigo hakama, black chest guard, the tall asymmetric yumi with a lit string, a quiver of fletched arrows |
+| Sunbara | Yuzu Onsen | A hot-spring soak: a folded towel with a glowing yuzu on top, a striped bath yukata, a wooden pail steaming in light |
+| Astrabun | Tsukimi Usagi | Moon viewing: a susuki-print kimono, the harvest moon glowing behind the ears, moon-viewing dango, its mallet a wooden kine for mochi |
+| Wombolder | Daruma | The lucky roly-poly: a round crimson hood framing the face, gold cloud swirls on the chest lit from within |
+| Shadopus | Shinobi | A ninja: dusk-indigo garb, a hood with a steel brow plate, a shuriken at the belt whose points flash |
+| Pangrove | Hanami | A cherry-blossom picnic: a sakura kimono with twinkling petals, a blossoming branch kanzashi, a red wagasa parasol |
+| Mossloth | Matcha Sensei | A tea master: moss-green haori over a hemp-leaf hakama, a chawan of frothy matcha steaming in light, a bamboo whisk at the obi |
+
+Kimono close left over right, as they are worn by the living. No flags, no
+rising-sun rays, no house crests (mon), no shrine or temple objects and no
+written words: every mark is a pattern (lightning fret, seigaiha waves,
+hemp leaf, snow rings, sakura, plum blossom).
+
+The signature effects (`epic-signature-fx.ts`, table `wa`, and its moments
+in `HERITAGE`, the data-driven table the language sets share):
+
+- Landing: paper chochin pop up one after another in a ring round the feet,
+  on a gold ring of light that spreads and fades, with a puff of sakura.
+- Victory: a hanabi: a rocket climbs, then a chrysanthemum of gold and
+  sakura bursts behind the champion, its trails drooping like a willow,
+  and a smaller burst to one side.
+- Ultimate: the champion's own motif for 1.9 s (a thundercloud and bolt, a
+  great taiko pulsing, three carp streamers, koban coins, fireflies, the
+  Milky Way, a gold crescent, a lantern parade, meshing gears, swimming
+  taiyaki, snow rings, a kyudo target struck by an arrow, onsen steam and a
+  yuzu, the harvest moon and susuki, a rocking daruma, shuriken, a cherry
+  branch in bloom, a tea bowl and whisk).
+- Moving: a trail of sakura petals; idle, a soft glint at the collar and,
+  with the ambient budget, a petal now and then. The aura's marks are
+  sakura-pink and gold five-pointed blossoms.
+
+## Legendary: Arirang
+
+Korean heritage at 5,500 coins (`ARIRANG_SKINS` in `shop.ts`, `han-art.ts`),
+the seventh Legendary collection and the second of the language sets
+(Korean). Arirang is the folk song every Korean knows. Each champion is a
+figure of its own in `modern-han.ts`, with a body colour of its own
+(`ARIRANG_TINTS`, at least 26 ΔE from the champion's other bodies). Names
+are in Revised Romanization, which has no diacritics, so Poster's own faces
+draw them in every language; hangul would fall back to the phone's font.
+
+| Champion | Skin | Figure and what glows |
+| --- | --- | --- |
+| Voltkit | Sangmo | A farmers' band dancer: white hanbok with crossed sashes in red, blue and yellow, a gong at the hip, the sangmo hat whose ribbon whirls in a loop of light |
+| Cindrake | Hwarang | A flower youth of Silla: crimson durumagi over jade, a gold belt with leaf dangles that flicker, a flower in the hair; its flame crest kept |
+| Tidefin | Haenyeo | A Jeju sea diver: black diving suit with white trim, goggles pushed up, an orange float (tewak) and net on a pole, a shell that glows |
+| Auralynx | Taekwondo | White dobok with a black V collar, a black belt whose knot glows, a red headband with flying tails |
+| Lumoth | Cheongsa Chorong | Blue-and-red silk lanterns lit on its antennae, a jade jeogori over a blue chima, gold cloud scrolls |
+| Mystowl | Seonbi | A Joseon scholar: jade dopo, a black gat with its bead string, a scroll whose ink line glows |
+| Terradon | Dol Hareubang | Jeju's stone grandfather: a robe of porous stone, a domed stone hat, moss that glows faintly |
+| Duskveil | Dokkaebi | The playful goblin: a horn on the hood, a striped vest, a studded club, its lantern turned to blue dokkaebi fire |
+| Coilemur | Talchum | A mask dancer: a smiling wooden mask pushed up on the head, long white dancing sleeves, a fringed red sash, wrist bells |
+| Pyranda | Gunbam | A winter roasted-chestnut seller: quilted vest, fluffy earmuffs, a paper bag of chestnuts glowing warm, its own chestnut kept |
+| Glacelle | Seollal | New year: saekdong rainbow sleeves, a pink chima, a jobawi cap, a lucky pouch that glows |
+| Halcyra | Pansori | The storytelling singer: pale-blue durumagi, a black gat, a plum-painted fan, the buk drum on the back |
+| Sunbara | Kimjang | The kimchi-making day: a headscarf, an apron, red rubber gloves, a napa cabbage whose leaves glow |
+| Astrabun | Buchaechum | The fan dancer: jade-and-red dangui, a floral crown with trembling jewels, its mallet a great peony fan |
+| Wombolder | Ssireum | The sand wrestler: shorts, red and blue satba sashes, a towel round the neck, a golden trophy charm |
+| Shadopus | Amhaengeosa | The secret royal inspector: a shabby scholar's robe, a battered gat, the brass horse token (mapae) flashing at the belt |
+| Pangrove | Hanok | The traditional house: a roof of tiles with upturned eaves as a hat, a robe with a paper lattice window glowing |
+| Mossloth | Onggi | The potter of fermenting jars: a clay-stained apron, a headband, an onggi jar on the back whose lid glows |
+
+No flags, national emblems, national flower or written words, and nothing
+from shamanist shrines: every mark is a pattern (saekdong, cloud scrolls,
+lattice, obangsaek). The clasp is a norigae: a red knot, a jade bead in
+gold and a tassel.
+
+Signature effects (`epic-signature-fx.ts`, table `han`, and its entry in
+`HERITAGE`): a landing on a bojagi (a patchwork wrapping cloth in the five
+colours) that unfolds under the feet; a victory of three white sangmo
+ribbons whirling up behind, with confetti in the five colours; a trail of
+five-colour confetti; aura marks as blue, red and yellow squares; and a
+motif per champion on the ultimate (a sangmo ribbon, peonies, a float on a
+ripple, a board break, silk lanterns, an ink stroke, a stone tower,
+dokkaebi fire, a dancing mask, roasting chestnuts, a shield kite, the buk
+drum and fan, cabbage and chillies, a fan flower, the sand ring, the royal
+token, hanok eaves, a row of onggi).
 
 ## Epic: Hero Squad
 

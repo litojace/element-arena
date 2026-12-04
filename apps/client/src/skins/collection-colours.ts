@@ -84,6 +84,60 @@ export const SUN_TINTS: Record<CharacterId, Tint> = {
   mossloth: T(350, 0.55), // Shade Bearer: desert rose
 };
 
+/**
+ * Wa no Kokoro (Legendary): Japanese heritage, each figure in a colour of
+ * its own story (aizome indigo, golden koi, a lucky gold cat, daruma
+ * crimson, sakura, matcha...), every one at least 26 ΔE from the
+ * champion's other bodies.
+ */
+export const WA_TINTS: Record<CharacterId, Tint> = {
+  voltkit: T(235, 0.55, -0.08), // Raiju: storm-cloud indigo
+  cindrake: T(220, 0.45, -0.06), // Wadaiko: aizome happi indigo
+  tidefin: T(40, 0.7), // Koinobori: golden koi
+  auralynx: T(45, 0.75, -0.12), // Maneki Neko: lucky gold
+  lumoth: T(250, 0.6, -0.22), // Hotaru: summer night
+  mystowl: T(205, 0.55, -0.2), // Tanabata: the Milky Way
+  terradon: T(235, 0.5, -0.12), // Yoroi Musha: navy lacing
+  duskveil: T(15, 0.7), // Chochin Obake: lantern vermilion
+  coilemur: T(120, 0.4), // Karakuri: young bamboo
+  pyranda: T(320, 0.45, 0.08), // Taiyaki: sakura mochi
+  glacelle: T(20, 0.5, 0.06), // Yukihime: fresh snow
+  halcyra: T(290, 0.4), // Kyudoka: murasaki purple
+  sunbara: T(180, 0.45), // Yuzu Onsen: hot-spring jade
+  astrabun: T(55, 0.45, -0.12), // Tsukimi Usagi: susuki grass gold
+  wombolder: T(335, 0.75, -0.02), // Daruma: daruma crimson
+  shadopus: T(5, 0.5, -0.18), // Shinobi: persimmon dusk
+  pangrove: T(330, 0.4, 0.08), // Hanami: sakura pink
+  mossloth: T(90, 0.7), // Matcha Sensei: matcha
+};
+
+/**
+ * Arirang (Legendary): Korean heritage, each figure in a colour of its own
+ * story (a rice-paddy green, Jeju's deep sea, a lantern red, hanji gold,
+ * dokkaebi fire, onggi clay...), every one at least 26 ΔE from the
+ * champion's other bodies.
+ */
+export const ARIRANG_TINTS: Record<CharacterId, Tint> = {
+  voltkit: T(120, 0.45, -0.08), // Sangmo: rice-paddy green
+  cindrake: T(280, 0.35, 0.1), // Hwarang: flower lilac
+  tidefin: T(215, 0.35, -0.2), // Haenyeo: Jeju deep sea
+  auralynx: T(0, 0.35, -0.2), // Taekwondo: dobok-belt red
+  lumoth: T(0, 0.55, -0.2), // Cheongsa Chorong: lantern red
+  mystowl: T(60, 0.45, -0.2), // Seonbi: hanji gold
+  terradon: T(220, 0.45, 0.1), // Dol Hareubang: Jeju basalt blue
+  duskveil: T(190, 0.65, -0.2), // Dokkaebi: dokkaebi fire
+  coilemur: T(240, 0.65, -0.08), // Talchum: mask-dance indigo
+  pyranda: T(150, 0.35, -0.2), // Gunbam: winter pine
+  glacelle: T(30, 0.65, -0.2), // Seollal: new-year gold
+  halcyra: T(270, 0.55, -0.2), // Pansori: twilight violet
+  sunbara: T(100, 0.35, -0.2), // Kimjang: napa cabbage
+  astrabun: T(120, 0.45, -0.2), // Buchaechum: jade
+  wombolder: T(195, 0.65, 0.1), // Ssireum: blue satba
+  shadopus: T(75, 0.35, -0.2), // Amhaengeosa: disguise drab
+  pangrove: T(210, 0.65, -0.08), // Hanok: roof-tile blue
+  mossloth: T(120, 0.35, -0.08), // Onggi: moss on the jar terrace
+};
+
 export const HERO_TINTS: Record<CharacterId, Tint> = {
   voltkit: T(275, 0.6, 0.04), // Volt Streak: electric violet
   cindrake: T(12, 0.25, -0.14), // Blaze Breaker: charcoal ember

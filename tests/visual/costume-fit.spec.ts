@@ -17,8 +17,20 @@ async function open(page: Page) {
   await page.goto("/costume-fit-page");
 }
 
-/** How many edge pixels of each image are drawn, per side. */
-const edges = (page: Page, items: { key: string; url: string }[]) =>
+/**
+ * How many edge pixels of each image are drawn, per side. Sent to the page
+ * in batches: every costume's crops at once (a few thousand pictures) is
+ * more than the browser's devtools pipe takes in one message, and the page
+ * closes ("not enough capacity").
+ */
+async function edges(page: Page, items: { key: string; url: string }[]) {
+  const out: Record<string, { l: number; r: number; t: number; b: number }> =
+    {};
+  for (let i = 0; i < items.length; i += 300)
+    Object.assign(out, await edgeBatch(page, items.slice(i, i + 300)));
+  return out;
+}
+const edgeBatch = (page: Page, items: { key: string; url: string }[]) =>
   page.evaluate(async (items) => {
     const out: Record<string, { l: number; r: number; t: number; b: number }> =
       {};

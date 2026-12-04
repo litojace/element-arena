@@ -272,15 +272,7 @@ import {
 import { watchGlint } from "./glint";
 import { PROFILE_COPY_KEY } from "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
-import {
-  LOCALES,
-  languagePickerOffered,
-  locale,
-  setLocale,
-  t,
-  translated,
-  type Locale,
-} from "./i18n";
+import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
 import { abilityIcon } from "./ability-icons";
 import { TouchControls } from "./touch-controls";
 import type Phaser from "phaser";
@@ -369,6 +361,12 @@ import {
 } from "./accounts";
 import { framedAvatar, identityPortrait, portraitAvatar } from "./portraits";
 import {
+  ultimateFeel,
+  ultimateRole,
+  ultimateZoomAt,
+  type UltimateFeel,
+} from "./ultimate-moment";
+import {
   curtainCovers,
   waitForServer,
   onServerStartupRetry,
@@ -453,6 +451,7 @@ import {
   setVibration,
   vibrationOn,
 } from "./game-feel";
+import { battleNumber } from "./battle-numbers";
 import {
   reducedMotion as reducedMotionChoice,
   reducedMotionQuery,
@@ -3034,6 +3033,7 @@ document.addEventListener("keydown", (event) => {
 /** The front door's quick buttons (title-screen.ts). */
 function quickAction(action: QuickAction) {
   if (action === "settings") return showSettings();
+  if (action === "language") return showLanguages("menu");
   if (action === "help") return showHowToPlay();
   if (action === "support")
     return void window.open(SUPPORT_URL, "_blank", "noopener");
@@ -6255,11 +6255,11 @@ function graphicsRow() {
   const setting = graphicsSetting();
   const option = (value: GraphicsSetting, label: string) =>
     `<button type="button" role="radio" data-graphics="${value}" aria-checked="${setting === value}">${label}</button>`;
-  return `<div class="st-row st-graphics"><span class="st-row-text"><b id="prefs-graphics">${t("settings.graphics")}</b><small class="prefs-graphics-note">${graphicsNote(setting)}</small></span><div class="prefs-choice" role="radiogroup" aria-labelledby="prefs-graphics">${option("auto", t("settings.graphics.auto"))}${option("high", t("settings.graphics.high"))}${option("low", t("settings.graphics.low"))}</div></div>${softwareRendering() ? GPU_OFF_NOTE : ""}`;
+  return `<div class="st-row st-graphics"><span class="st-row-text"><b id="prefs-graphics">${t("settings.graphics")}</b><small class="prefs-graphics-note">${graphicsNote(setting)}</small></span><div class="prefs-choice" role="radiogroup" aria-labelledby="prefs-graphics">${option("auto", t("settings.graphics.auto"))}${option("high", t("settings.graphics.high"))}${option("low", t("settings.graphics.low"))}</div></div>${softwareRendering() ? gpuOffNote() : ""}`;
 }
 /** Shown when the browser draws without the graphics card (gpu-check.ts). */
-const GPU_OFF_NOTE =
-  '<p class="prefs-gpu-off" role="note"><b>This browser is not using the graphics card</b>, so the game is drawn by the processor and can lag on any setting. In Edge: Settings → System and performance → turn on “Use graphics acceleration when available”, then restart Edge (in Chrome: Settings → System). If it is already on, the computer’s graphics driver may need an update.</p>';
+const gpuOffNote = () =>
+  `<p class="prefs-gpu-off" role="note">${t("settings.gpuOff", { title: `<b>${t("settings.gpuOff.title")}</b>` })}</p>`;
 function graphicsNote(setting: GraphicsSetting) {
   if (setting === "high") return t("settings.graphics.note.high");
   if (setting === "low") return t("settings.graphics.note.low");
@@ -6498,35 +6498,36 @@ function setConnection(text = connection.text, online = false) {
 const onOff = (on: boolean) => t(on ? "common.on" : "common.off");
 /**
  * Settings → Display → Language (i18n/index.ts): the language by its own
- * name. Offered only where `languagePickerOffered()` says, while most
- * screens are still English (docs/localization.md, "Rollout").
+ * name.
  */
 function languageRow() {
-  if (!languagePickerOffered()) return "";
   const name = LOCALES.find((l) => l.id === locale())!.name;
   return `<div class="st-row"><span class="st-row-text"><b id="prefs-language">${t("settings.language")}</b><small>${t("settings.language.note")}</small></span><button type="button" id="settings-language" class="secondary btn-secondary st-action" aria-describedby="prefs-language" lang="${locale()}">${iconLabel("language", name)}</button></div>`;
 }
-/** Settings → Language: each language in its own words, the one in use
- *  marked; picking one shows Settings again in it. */
-function showLanguages() {
+/** The Language list, from Settings or the front door's MENU: each
+ *  language in its own words, the one in use marked; picking another loads
+ *  the game again in it. Only Settings' list has a way back to Settings. */
+function showLanguages(from: "settings" | "menu" = "settings") {
   const list = LOCALES.map(
     (l) =>
       `<li><button type="button" class="secondary btn-secondary lang-choice" data-locale="${l.id}" lang="${l.id}" aria-pressed="${l.id === locale()}">${l.name}</button></li>`,
   ).join("");
   dialog(
-    `<div class="language-screen" data-dialog-size="s"><button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button><h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
+    `<div class="language-screen" data-dialog-size="s">${from === "settings" ? `<button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button>` : ""}<h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
   );
-  $("language-back").onclick = showSettings;
+  const back = () =>
+    from === "settings" ? showSettings() : $("close-dialog").click();
+  if (from === "settings") $("language-back").onclick = back;
   for (const b of Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-locale]"),
   ))
     b.onclick = () => {
       const id = b.dataset.locale as Locale;
-      if (id === locale()) return showSettings();
+      if (id === locale()) return back();
       void setLocale(id); // Kept at once; the reload loads its lines.
       // Every screen in the new language at once, the Lobby behind this
-      // one too: the game loads again (only offered in the hub, never in a
-      // match, so nothing is lost).
+      // one too: the game loads again (offered in the hub and at the front
+      // door, never in a match, so nothing is lost).
       location.reload();
     };
 }
@@ -6626,7 +6627,7 @@ function showSettings() {
     window.open(INSTAGRAM_URL, "_blank", "noopener"),
   );
   on("settings-credits", showCredits);
-  on("settings-language", showLanguages);
+  on("settings-language", () => showLanguages());
   on("settings-privacy", () => window.open(PRIVACY_URL, "_blank", "noopener"));
   on("settings-skills", showSkills);
   on("exit-room", () => void leave());
@@ -7418,6 +7419,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   }
   /** Knockout moment: camera push-in multiplier and its end time. */
   koZoom = 1;
+  /** Your own ultimate's camera punch: when it went off, and its feel. */
+  private ultPunch?: { at: number; feel: UltimateFeel };
   koUntil = 0;
   private inputClock = new BattleInputClock(
     () => this.sendInput(),
@@ -8559,14 +8562,15 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // A pet's power went off: its pet hops, and its name pops up.
     if (event.kind === "pet" && event.power && event.owner)
       this.petPowerText(event);
-    // An ultimate: its name, big, over the caster (never in the way).
+    // An ultimate: the moment every ultimate shares (ultimate-moment.ts),
+    // before its own art plays.
     if (
       event.kind === "cast" &&
       owner &&
       event.abilityId &&
       event.abilityId === CHARACTERS[owner.character].skills[ULT_SLOT]?.id
     )
-      this.ultimateCallout(event, owner);
+      this.ultimateMoment(owner);
     // The first hit out of stealth, and a charge that drives into a wall.
     if (event.kind === "hit" && event.ambush) this.comboText(event, "AMBUSH!");
     // A blinded fighter's basic attack (Ink Jet) misses.
@@ -8641,24 +8645,20 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         onComplete: () => ring.destroy(),
       });
     }
-    if (event.value) {
-      const bank = event.abilityId === "gem-bank",
-        heal = event.kind === "heal" || bank,
-        energy = event.kind === "heal" && event.abilityId === "energy-orb";
-      const strength = hitStrength(event.value, event.ko);
-      const value = event.value.toLocaleString(undefined, {
-        maximumFractionDigits: 1,
-      });
+    // Damage, healing, ultimate charge and banked gems only: other events'
+    // values are not numbers to show (battle-numbers.ts).
+    const number = battleNumber(event);
+    if (number) {
+      const bank = number.kind === "bank",
+        heal = number.kind !== "damage",
+        energy = number.kind === "ult";
+      const strength = hitStrength(event.value ?? 0, event.ko);
       const label = kit
         .addBattleText(
           this,
           event.x,
           event.y - 45,
-          bank
-            ? `+${value} GEM${event.value === 1 ? "" : "S"} BANKED`
-            : energy
-              ? `+${value}% ULT`
-              : `${heal ? "+" : "−"}${value}`,
+          number.text,
           {
             fontFamily: "DM Sans, sans-serif",
             fontStyle: "bold",
@@ -8841,17 +8841,43 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     });
   }
   /**
+   * The moment every ultimate shares (ultimate-moment.ts): its name over
+   * the caster, a colour flash, a harder shake, and for your own a punch of
+   * the camera and a buzz. Nothing waits for it: the fight runs on.
+   */
+  ultimateMoment(owner: Fighter) {
+    const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
+    const key = `ult:${owner.id}`;
+    const now = performance.now();
+    // The same cast seen twice (your prediction, then the server's).
+    if (!ult || (this.comboShown.get(key) ?? 0) > now) return;
+    this.comboShown.set(key, now + 1500);
+    const me = state?.players.find((p) => p.id === myId);
+    const role = ultimateRole(
+      owner.id,
+      myId,
+      !!me && (isTeams() || !!state?.raid) && teamOf(me) === teamOf(owner),
+    );
+    const feel = ultimateFeel(
+      role,
+      reducedMotion,
+      battleQuality.knobs().ultimateFlash,
+    );
+    const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
+    this.ultimateCallout(owner, ult.name, color);
+    // Its own art's shake comes after and doesn't cut this one short.
+    if (feel.shakeMs) this.cameras.main.shake(feel.shakeMs, feel.shake, true);
+    kit.fxFor(this).flash(color, feel.flashMs, feel.flash);
+    rumble(feel.rumbleMs, feel.rumble);
+    if (feel.zoom > 1) this.ultPunch = { at: now, feel };
+  }
+  /**
    * An ultimate's name over its caster, in the champion's colour: it
    * sweeps in, holds a beat and rises away in about a second. Drawn in the
    * world above the fighter, never over the controls or the middle of the
    * screen, and nothing waits for it.
    */
-  ultimateCallout(event: Snapshot["events"][number], owner: Fighter) {
-    const ult = CHARACTERS[owner.character].skills[ULT_SLOT];
-    const key = `ult:${owner.id}`;
-    const now = performance.now();
-    if (!ult || (this.comboShown.get(key) ?? 0) > now) return;
-    this.comboShown.set(key, now + 1500);
+  ultimateCallout(owner: Fighter, name: string, color: number) {
     const pos = this.positions.get(owner.id) ?? { x: owner.x, y: owner.y };
     // Above the name plate and its health row, which it must not cover:
     // the plate's foot (as the plates are placed) plus the plate itself,
@@ -8860,7 +8886,6 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     const plate = fighterPack(owner.character)?.kind === "layered" ? 68 : 90;
     const x = pos.x,
       y = pos.y - plate - 46 / Math.max(0.2, zoom) - 16;
-    const color = skillColorOf(owner) ?? CHARACTERS[owner.character].color;
     const dark = Ph.Display.Color.IntegerToColor(color).darken(55).color;
     const css = (n: number) => `#${n.toString(16).padStart(6, "0")}`;
     const label = kit
@@ -8868,7 +8893,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this,
         x,
         y,
-        ult.name.toUpperCase(),
+        name.toUpperCase(),
         {
           fontFamily: "system-ui, sans-serif",
           fontStyle: "italic 900",
@@ -9078,7 +9103,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
                 Math.hypot(b.x - raidFocus.x, b.y - raidFocus.y),
             )[0]
         : undefined;
-    const view = state?.raid
+    let view = state?.raid
       ? this.raidCamera.update(
           this.scale.width,
           this.scale.height,
@@ -9149,6 +9174,17 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             ? badgeClear.bottom / this.scale.zoom
             : 0,
         );
+    // Your ultimate's punch: in the view itself, so the aim, the name
+    // plates and the off-screen arrow follow what the camera shows.
+    const sincePunch = this.ultPunch ? feelNow - this.ultPunch.at : Infinity;
+    if (this.ultPunch && sincePunch >= this.ultPunch.feel.zoomMs)
+      this.ultPunch = undefined;
+    const punch =
+      this.ultPunch && !state?.raid && !ringside
+        ? ultimateZoomAt(this.ultPunch.feel, sincePunch)
+        : 1;
+    if (punch !== 1)
+      view = { ...view, zoomX: view.zoomX * punch, zoomY: view.zoomY * punch };
     // No knockout push-in while watching either: the view stays whole.
     const hitZoom = state?.raid || ringside ? 1 : this.koZoom;
     this.cameras.main

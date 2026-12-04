@@ -65,9 +65,12 @@ export interface TitleAccount {
   ready: boolean;
 }
 
-export type QuickAction = "settings" | "help" | "support" | "repair";
+export type QuickAction =
+  "settings" | "language" | "help" | "support" | "repair";
 const QUICK: [QuickAction, Parameters<typeof menuIcon>[0], MessageKey][] = [
   ["settings", "settings", "settings.title"],
+  // Before signing in too, in one tap (owner, 4 Dec 2026).
+  ["language", "language", "front.quick.language"],
   ["help", "help", "settings.tab.help"],
   ["support", "chat", "front.quick.support"],
   ["repair", "again", "front.quick.repair"],
@@ -103,7 +106,7 @@ export function quickBar(build?: string) {
   return `${welcomeTools("gate-quick", quickButtons())}${build ? `<p class="gate-build">${t("front.version", { build: esc(build) })}</p>` : ""}`;
 }
 /**
- * The four actions share their markup across the title and sign-in screens.
+ * The actions share their markup across the title and sign-in screens.
  * Poster groups them under MENU; the underlying look retains its round icons.
  */
 function quickButtons() {

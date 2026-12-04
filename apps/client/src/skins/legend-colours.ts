@@ -13,7 +13,7 @@ const S = (hue: number, sat: number): Second => ({ hue, sat });
 const FACE_LIGHT: CharacterId[] = ["voltkit", "coilemur", "mossloth", "pangrove", "wombolder"];
 
 const TABLE: Record<
-  "nova-vanguard" | "sky-pirates" | "hon-viet" | "stars-stripes" | "sun-dynasty",
+  "nova-vanguard" | "sky-pirates" | "hon-viet" | "stars-stripes" | "sun-dynasty" | "wa-no-kokoro" | "arirang",
   Record<CharacterId, Second>
 > = {
   // Nova Vanguard: markings in a colour of the hero's power.
@@ -121,6 +121,49 @@ const TABLE: Record<
     shadopus: S(215, 0.45), // papyrus, ink lapis
     pangrove: S(40, 0.55), // palm green, date gold
     mossloth: S(175, 0.4), // desert rose, turquoise
+  },
+  // Wa no Kokoro: lantern gold, vermilion and the figure's own accent.
+  "wa-no-kokoro": {
+    voltkit: S(50, 0.7), // storm indigo, lightning gold
+    cindrake: S(15, 0.65), // happi indigo, drum-fire vermilion
+    tidefin: S(5, 0.6), // golden koi, koi red
+    auralynx: S(355, 0.55), // lucky gold, bib red
+    lumoth: S(75, 0.6), // summer night, firefly lime
+    mystowl: S(48, 0.6), // Milky Way blue, star gold
+    terradon: S(10, 0.55), // navy lacing, vermilion lacquer
+    duskveil: S(45, 0.45), // lantern vermilion, candle gold
+    coilemur: S(30, 0.5), // young bamboo, karakuri brass
+    pyranda: S(38, 0.6), // sakura mochi, taiyaki gold
+    glacelle: S(205, 0.5), // fresh snow, icicle blue
+    halcyra: S(45, 0.35), // murasaki, bow-wood gold
+    sunbara: S(52, 0.7), // hot-spring jade, yuzu yellow
+    astrabun: S(230, 0.35), // susuki gold, moonlit blue
+    wombolder: S(45, 0.6), // daruma crimson, gold
+    shadopus: S(230, 0.4), // persimmon dusk, night indigo
+    pangrove: S(110, 0.45), // sakura pink, new leaves
+    mossloth: S(40, 0.4), // matcha, bamboo whisk
+  },
+  // Arirang: obangsaek, the five colours (blue, red, yellow, white, black),
+  // against the figure's body.
+  arirang: {
+    voltkit: S(355, 0.6), // paddy green, sash red
+    cindrake: S(45, 0.55), // flower lilac, Silla gold
+    tidefin: S(25, 0.65), // deep sea, tewak orange
+    auralynx: S(45, 0.3), // belt red, dobok cream
+    lumoth: S(220, 0.6), // lantern red, lantern blue
+    mystowl: S(160, 0.4), // hanji gold, jade
+    terradon: S(110, 0.35), // basalt blue, moss
+    duskveil: S(45, 0.6), // dokkaebi fire, club gold
+    coilemur: S(0, 0.5), // mask-dance indigo, sash red
+    pyranda: S(25, 0.55), // winter pine, roast chestnut
+    glacelle: S(330, 0.55), // new-year gold, chima pink
+    halcyra: S(45, 0.45), // twilight violet, fan gold
+    sunbara: S(5, 0.65), // napa cabbage, gochugaru red
+    astrabun: S(340, 0.55), // jade, peony pink
+    wombolder: S(355, 0.6), // blue satba, red satba
+    shadopus: S(45, 0.6), // disguise drab, mapae brass
+    pangrove: S(40, 0.45), // roof-tile blue, paper-window glow
+    mossloth: S(25, 0.45), // terrace moss, onggi clay
   },
 };
 

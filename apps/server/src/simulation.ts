@@ -1212,7 +1212,7 @@ export class Arena {
           "burst",
           target,
           0x9be37a,
-          target.plates,
+          undefined,
           target.id,
           "plate-break",
         );
@@ -1556,7 +1556,14 @@ export class Arena {
     if (p.hp <= 0 || p.out) return;
     const a = this.kit(p).skills[burrow.slot];
     if (!a) return;
-    this.event("burst", p, CHARACTERS[p.character].color, a.radius, p.id, a.id);
+    this.event(
+      "burst",
+      p,
+      CHARACTERS[p.character].color,
+      undefined,
+      p.id,
+      a.id,
+    );
     for (const enemy of this.enemiesOf(p))
       if (
         enemy.hp > 0 &&
@@ -1570,7 +1577,7 @@ export class Arena {
       a.tunnel?.plates
     ) {
       p.plates = Math.min(PLATES.max, platesOf(p) + a.tunnel.plates);
-      this.event("burst", p, 0x9be37a, p.plates, p.id, "plate-grow");
+      this.event("burst", p, 0x9be37a, undefined, p.id, "plate-grow");
     }
   }
   /** Leaf Storm ends: the blades burst outward (not when Pangrove is down). */
@@ -1591,7 +1598,7 @@ export class Arena {
       "burst",
       p,
       CHARACTERS[p.character].color,
-      a.explosion ?? 300,
+      undefined,
       p.id,
       a.id,
     );
@@ -1616,7 +1623,7 @@ export class Arena {
       statusDuration: (a.statusDuration ?? 1) * share,
     };
     zone.until = this.time;
-    this.event("burst", zone, zone.color, stage, zone.owner, a.id);
+    this.event("burst", zone, zone.color, undefined, zone.owner, a.id);
     for (const enemy of this.enemiesOfOwner(zone.owner))
       if (
         enemy.hp > 0 &&
@@ -3192,7 +3199,14 @@ export class Arena {
   /** Shell Up: the shell bursts open, shoving and hurting everyone close. */
   private shellBurst(p: Fighter, a: Ability) {
     const b = a.burst!;
-    this.event("burst", p, CHARACTERS[p.character].color, b.radius, p.id, a.id);
+    this.event(
+      "burst",
+      p,
+      CHARACTERS[p.character].color,
+      undefined,
+      p.id,
+      a.id,
+    );
     for (const enemy of this.enemiesOf(p))
       if (
         enemy.hp > 0 &&
@@ -3558,7 +3572,7 @@ export class Arena {
       if (platesOf(p) < PLATES.max && this.time >= (p.plateAt ?? 0)) {
         p.plates = platesOf(p) + 1;
         p.plateAt = this.time + PLATES.regrowEvery;
-        this.event("burst", p, 0x9be37a, p.plates, p.id, "plate-grow");
+        this.event("burst", p, 0x9be37a, undefined, p.id, "plate-grow");
       }
     } else if (passive === "moss") {
       const still =

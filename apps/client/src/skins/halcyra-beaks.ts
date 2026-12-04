@@ -18,6 +18,10 @@ export const HALCYRA_BEAKS: Record<string, BeakLook> = {
   "halcyra-stars-stripes": { colors: ["#ffffff", "#9fb2d8", "#2c3e6e"] },
   // Falcon Herald, falcon-sky body under gold wings: polished lapis.
   "halcyra-sun-dynasty": { colors: ["#e6f0ff", "#5a8ae0", "#1f3a7a"] },
+  // Kyudoka, murasaki body by a bow of pale wood: lacquer vermilion.
+  "halcyra-wa-no-kokoro": { colors: ["#fff0e8", "#e86a4a", "#8a2a1a"] },
+  // Pansori, violet body under a black gat: fan gold.
+  "halcyra-arirang": { colors: ["#fffbe8", "#e8c860", "#8a6a1a"] },
   // Skysight, tan body in a navy suit: hero gold.
   "halcyra-hero-squad": { colors: ["#fff8d0", "#f6cf3a", "#8a6a10"] },
   // Archery Ace, green body: warm wood orange.
