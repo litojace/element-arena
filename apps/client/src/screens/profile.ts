@@ -18,6 +18,7 @@ import {
   checkName,
   NAME_CHANGE_DAYS,
 } from "../../../../packages/shared/src/accounts";
+import { t } from "../i18n";
 import "./profile.css";
 import "./match-history.css";
 
@@ -108,10 +109,10 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     render();
     try {
       await hooks.avatar(id);
-      view.avatarStatus = "Avatar on. Other players see it now.";
+      view.avatarStatus = t("players.avatar.on");
     } catch (error) {
       view.avatarStatus =
-        error instanceof Error ? error.message : "That didn't work. Try again.";
+        error instanceof Error ? error.message : t("players.failed");
     }
     view.avatarBusy = null;
     render();
@@ -120,14 +121,14 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   async function wearPhoto(file: File) {
     if (view.avatarBusy !== null) return;
     view.avatarBusy = "photo";
-    view.avatarStatus = "Making your picture…";
+    view.avatarStatus = t("players.photo.making");
     render();
     try {
       await hooks.photo(file);
-      view.avatarStatus = "Picture on. Other players see it now.";
+      view.avatarStatus = t("players.photo.on");
     } catch (error) {
       view.avatarStatus =
-        error instanceof Error ? error.message : "That didn't work. Try again.";
+        error instanceof Error ? error.message : t("players.failed");
     }
     view.avatarBusy = null;
     render();
@@ -139,10 +140,10 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     render();
     try {
       await hooks.equip(id);
-      view.status = id ? "Title on. Other players see it now." : "Title off.";
+      view.status = id ? t("players.titles.on") : t("players.titles.off");
     } catch (error) {
       view.status =
-        error instanceof Error ? error.message : "That didn't work. Try again.";
+        error instanceof Error ? error.message : t("players.failed");
     }
     view.equipping = null;
     render();
@@ -153,10 +154,9 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     try {
       const result = await sharePlayerCard(hooks.data());
       // The picture opens large to share or save (share-preview.ts).
-      view.status =
-        result === "failed" ? "This browser couldn't make the picture." : "";
+      view.status = result === "failed" ? t("players.card.shareFailed") : "";
     } catch {
-      view.status = "This browser couldn't make the picture.";
+      view.status = t("players.card.shareFailed");
     }
     button.disabled = false;
     render();
@@ -188,14 +188,17 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       return;
     }
     const sure = await askConfirm({
-      kicker: "Your name",
-      title: "Change your name?",
+      kicker: t("players.name.yours"),
+      title: t("players.name.ask"),
       lines: [
-        ["Now", esc(current)],
-        ["New", `<b>${esc(name)}</b>`],
+        [t("players.name.now"), esc(current)],
+        [t("players.name.newShort"), `<b>${esc(name)}</b>`],
       ],
-      total: ["Next change", `in ${NAME_CHANGE_DAYS} days`],
-      confirm: "Change name",
+      total: [
+        t("players.name.next"),
+        t("players.name.inDays", { days: NAME_CHANGE_DAYS }),
+      ],
+      confirm: t("players.name.change"),
       confirmIcon: "edit",
     });
     if (!sure || closed) return;
@@ -205,10 +208,10 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     try {
       const kept = await hooks.rename(name);
       view.renaming = false;
-      view.nameMessage = `Name changed. Everyone sees ${kept} now.`;
+      view.nameMessage = t("players.name.changed", { name: kept });
     } catch (error) {
       view.nameMessage =
-        error instanceof Error ? error.message : "That didn't work. Try again.";
+        error instanceof Error ? error.message : t("players.failed");
     }
     view.nameBusy = false;
     render();
@@ -241,12 +244,14 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
   async function deleteAccount(typed: string) {
     if (view.deleteBusy) return;
     if (typed.trim().toUpperCase() !== DELETE_WORD) {
-      view.deleteMessage = `Type ${DELETE_WORD} to delete your account.`;
+      view.deleteMessage = t("players.delete.typeToDelete", {
+        word: DELETE_WORD,
+      });
       render();
       return;
     }
     view.deleteBusy = true;
-    view.deleteMessage = "Deleting your account…";
+    view.deleteMessage = t("players.delete.busy");
     render();
     try {
       await hooks.deleteAccount();
@@ -255,7 +260,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     } catch (error) {
       view.deleteBusy = false;
       view.deleteMessage =
-        error instanceof Error ? error.message : "That didn't work. Try again.";
+        error instanceof Error ? error.message : t("players.failed");
       render();
       // The box was disabled while waiting, which took the focus away: put
       // it back so Enter tries again (as the name form does).
@@ -327,7 +332,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
     const email = String(new FormData(form).get("email") ?? "").trim();
     const submit = form.querySelector<HTMLButtonElement>("button")!;
     submit.disabled = true;
-    view.saveStatus = "Please wait…";
+    view.saveStatus = t("players.wait");
     render();
     void hooks
       .save(email)
@@ -335,7 +340,7 @@ export function openProfile(hooks: ProfileHooks): ProfileScreen {
       .catch(
         (error) =>
           (view.saveStatus =
-            error instanceof Error ? error.message : "Couldn't save it."),
+            error instanceof Error ? error.message : t("players.save.failed")),
       )
       .finally(() => {
         submit.disabled = false;

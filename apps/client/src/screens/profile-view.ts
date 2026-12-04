@@ -64,8 +64,9 @@ import { mastery } from "./roster-view";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
 import { seasonState } from "./journey-view";
-import { rankProgress } from "./ranks-view";
+import { rankProgress, rankText } from "./ranks-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
+import { t, translated } from "../i18n";
 
 export interface ProfileData {
   name: string;
@@ -132,13 +133,13 @@ export interface ProfileView {
 }
 export type ProfileTab =
   "overview" | "matches" | "avatar" | "titles" | "mastery" | "trophies";
-const PROFILE_TABS: [ProfileTab, string][] = [
-  ["overview", "Overview"],
-  ["matches", "Matches"],
-  ["avatar", "Avatar"],
-  ["titles", "Titles"],
-  ["mastery", "Mastery"],
-  ["trophies", "Trophies"],
+const PROFILE_TABS: ProfileTab[] = [
+  "overview",
+  "matches",
+  "avatar",
+  "titles",
+  "mastery",
+  "trophies",
 ];
 export const profileView = (): ProfileView => ({
   equipping: null,
@@ -181,10 +182,13 @@ export function profileTiles(p: Progress | null, raids: RaidProgress | null) {
   const rate = p && p.matches ? Math.round((100 * p.wins) / p.matches) : 0;
   const clears = raids ? (raids.totalClears ?? raids.clears) : null;
   return [
-    { value: p ? num(p.matches) : "–", label: "Matches" },
-    { value: p ? num(p.wins) : "–", label: "Wins" },
-    { value: p ? `${rate}%` : "–", label: "Win rate" },
-    { value: clears === null ? "–" : num(clears), label: "Raid clears" },
+    { value: p ? num(p.matches) : "–", label: t("players.tile.matches") },
+    { value: p ? num(p.wins) : "–", label: t("players.tile.wins") },
+    { value: p ? `${rate}%` : "–", label: t("players.tile.winRate") },
+    {
+      value: clears === null ? "–" : num(clears),
+      label: t("players.tile.raidClears"),
+    },
   ];
 }
 /** Your best mastery: the tier and the fighter you've played most. */
@@ -199,9 +203,18 @@ export function bestMastery(p: Progress | null) {
   if (!best) return null;
   const tier = mastery(best.matches).tier;
   return tier
-    ? { id: best.id, text: `${tier.name} ${CHARACTERS[best.id].name}` }
+    ? {
+        id: best.id,
+        text: t("players.mastery.best", {
+          tier: masteryName(tier.name),
+          fighter: CHARACTERS[best.id].name,
+        }),
+      }
     : null;
 }
+/** A mastery tier's name (Bronze…Crystal) in the player's language. */
+export const masteryName = (name: string) =>
+  translated(`players.mastery.tier.${name}`, name);
 /** "Spark II · 1,040", or Unranked with placement matches left. */
 export function rankLine(p: Progress | null) {
   const r = p?.rating;
@@ -209,14 +222,22 @@ export function rankLine(p: Progress | null) {
   const placing = (r.placementLeft ?? 0) > 0;
   return {
     text: placing
-      ? `Unranked · ${num(r.rating)}`
-      : `${r.rank} · ${num(r.rating)}`,
+      ? `${t("players.rank.unranked")} · ${num(r.rating)}`
+      : `${rankText(r.rank)} · ${num(r.rating)}`,
     color: placing ? rankColor(undefined) : rankColor(r.rank),
     note: placing
-      ? `${r.placementLeft} placement ${r.placementLeft === 1 ? "match" : "matches"} left`
+      ? t(
+          r.placementLeft === 1
+            ? "players.rank.placementLeft.one"
+            : "players.rank.placementLeft.other",
+          { n: r.placementLeft ?? 0 },
+        )
       : r.next
-        ? `${num(r.next.at - r.rating)} more for ${r.next.name}`
-        : "Top of the road",
+        ? t("players.rank.moreFor", {
+            points: num(r.next.at - r.rating),
+            rank: r.next.name,
+          })
+        : t("players.rank.top"),
   };
 }
 
@@ -228,11 +249,18 @@ export function rankLine(p: Progress | null) {
 export function honorTag(p: Progress | null) {
   const n = p?.rating?.honors ?? 0;
   if (n <= 0) return "";
-  const words = `${num(n)} ${n === 1 ? "honor" : "honors"}`;
+  const one = n === 1;
+  const words = t(one ? "players.honors.one" : "players.honors.other", {
+    n: num(n),
+  });
+  const from = t(
+    one ? "players.honors.from.one" : "players.honors.from.other",
+    { n: num(n) },
+  );
   // Short, beside the mastery tag: a third row of tags shrank the avatar on
   // phones. The words are its label and tooltip; the toast that brings one
   // shows the same 👏 (main.ts, "honored").
-  return `<span class="ui-tag pf-honor-tag" role="img" aria-label="${esc(words)}" title="${esc(`${words} from GGs after matches`)}">👏 ${esc(num(n))}</span>`;
+  return `<span class="ui-tag pf-honor-tag" role="img" aria-label="${esc(words)}" title="${esc(from)}">👏 ${esc(num(n))}</span>`;
 }
 
 /**
@@ -247,11 +275,17 @@ export function rivalsMarkup(p: Progress | null) {
   const rows = rivals
     .map((r) => {
       const record = `${num(r.myWins)}–${num(r.theirWins)}`;
-      const label = `${r.name}: you ${record}${r.beaten ? ", beaten" : `, beat them for ${RIVAL.coins} coins`}`;
+      const label = r.beaten
+        ? t("players.rivals.beaten", { name: r.name, record })
+        : t("players.rivals.open", {
+            name: r.name,
+            record,
+            coins: RIVAL.coins,
+          });
       return `<li class="pf-rival${r.beaten ? " is-beaten" : ""}" title="${esc(label)}" aria-label="${esc(label)}"><span class="pf-rival-face" aria-hidden="true">${avatarImage(r.avatar)}</span><b class="pf-rival-name">${esc(r.name)}</b><span class="ui-num pf-rival-score" aria-hidden="true">${record}</span>${r.beaten ? '<span class="pf-rival-mark" aria-hidden="true">✓</span>' : ""}</li>`;
     })
     .join("");
-  return `<section class="pf-rivals" aria-labelledby="pf-rivals-h"><span class="ui-kicker" id="pf-rivals-h">Rivals</span><ul class="pf-rival-list">${rows}</ul></section>`;
+  return `<section class="pf-rivals" aria-labelledby="pf-rivals-h"><span class="ui-kicker" id="pf-rivals-h">${t("players.rivals.title")}</span><ul class="pf-rival-list">${rows}</ul></section>`;
 }
 
 /* ------------------------------------------------------------- pieces */
@@ -262,9 +296,9 @@ export function rivalsMarkup(p: Progress | null) {
  */
 function avatarPicker(d: ProfileData, view: ProfileView) {
   const current = d.avatar ?? DEFAULT_AVATAR;
-  const styles = `<div class="ui-seg pf-avatar-styles" role="group" aria-label="Avatar style">${AVATAR_STYLES.map(
+  const styles = `<div class="ui-seg pf-avatar-styles" role="group" aria-label="${t("players.avatar.style")}">${AVATAR_STYLES.map(
     (s) =>
-      `<button type="button" aria-pressed="${view.avatarStyle === s.id}" data-profile-avatar-style="${s.id}">${esc(s.name)}</button>`,
+      `<button type="button" aria-pressed="${view.avatarStyle === s.id}" data-profile-avatar-style="${s.id}">${esc(translated(`players.avatar.style.${s.id}`, s.name))}</button>`,
   ).join("")}</div>`;
   const tiles = AVATARS.filter((a) => a.style === view.avatarStyle)
     .map((a) => {
@@ -283,18 +317,18 @@ function avatarPicker(d: ProfileData, view: ProfileView) {
 function photoRow(d: ProfileData, view: ProfileView) {
   const mine = photoIdOf(d.avatar);
   if (!d.canUsePhoto)
-    return `<p class="ui-note pf-photo-note">Make an account to use your own picture.</p>`;
+    return `<p class="ui-note pf-photo-note">${t("players.photo.needAccount")}</p>`;
   const busy = view.avatarBusy === "photo";
-  return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="Your picture, worn now">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>Your own picture</b><small class="ui-note">A photo up to 10 MB. Everyone sees it; pictures that break the rules are removed.</small></span>${button(mine ? "Change photo" : "Use my photo", { size: "s", icon: "add-friend", disabled: view.avatarBusy !== null, attrs: { "data-profile-photo": true, "aria-busy": busy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="Choose a photo"></div>`;
+  return `<div class="pf-photo">${mine ? `<span class="pf-avatar is-on pf-photo-now" aria-label="${t("players.photo.worn")}">${avatarImage(d.avatar)}</span>` : ""}<span class="pf-photo-text"><b>${t("players.photo.title")}</b><small class="ui-note">${t("players.photo.note")}</small></span>${button(mine ? t("players.photo.change") : t("players.photo.use"), { size: "s", icon: "add-friend", disabled: view.avatarBusy !== null, attrs: { "data-profile-photo": true, "aria-busy": busy ? "true" : undefined } })}<input type="file" accept="image/*" hidden data-profile-photo-input aria-label="${t("players.photo.choose")}"></div>`;
 }
 
 /** The card other players see: your avatar, title, name and tags. */
-export function playerCard(d: ProfileData, label = "Your player card") {
+export function playerCard(d: ProfileData, label = t("players.card.yours")) {
   const level = d.journey ? playerLevel(d.journey.xp).level : null;
   const rank = rankLine(d.progress);
   const best = bestMastery(d.progress);
   const tags = [
-    level !== null ? tag(`Lv ${level}`, "mark") : "",
+    level !== null ? tag(t("players.card.lv", { level }), "mark") : "",
     rank
       ? `<span class="ui-tag pf-rank-tag" style="color:${rank.color}">${esc(rank.text)}</span>`
       : "",
@@ -320,14 +354,15 @@ const section = (title: string, note: string, id: string) =>
 function titleChips(d: ProfileData, view: ProfileView) {
   const sorted = sortTitles(d.titles);
   const current = sorted.find((t) => t.name === d.title)?.id ?? "";
+  const noTitle = t("players.titles.none");
   const chip = (t: Title | null) => {
     const id = t?.id ?? "";
     const on = id === current;
     const busy = view.equipping === id;
     const color = t ? safeColor(t.color) : "var(--ui-dim)";
-    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}${view.equipping !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : "<span>No title</span>"}</button>`;
+    return `<button type="button" class="pf-title-chip${on ? " is-on" : ""}" style="--title:${color}" aria-pressed="${on}" data-profile-title="${esc(id)}"${t?.description ? ` title="${esc(t.description)}"` : ""}${view.equipping !== null ? " disabled" : ""}${busy ? ' aria-busy="true"' : ""}>${t ? titleTag(t.name, t.color, { fit: true, still: true }) : `<span>${noTitle}</span>`}</button>`;
   };
-  return `<div class="pf-titles" role="group" aria-labelledby="pf-titles-h">${chip(null)}${sorted.map(chip).join("")}</div>${sorted.length ? "" : '<p class="ui-note">Earn titles from ranks, raids, achievements and events. They show up here.</p>'}<p class="ui-note pf-status" role="status">${esc(view.status)}</p>`;
+  return `<div class="pf-titles" role="group" aria-labelledby="pf-titles-h">${chip(null)}${sorted.map(chip).join("")}</div>${sorted.length ? "" : `<p class="ui-note">${t("players.titles.empty")}</p>`}<p class="ui-note pf-status" role="status">${esc(view.status)}</p>`;
 }
 
 function masteryGrid(d: ProfileData) {
@@ -335,26 +370,45 @@ function masteryGrid(d: ProfileData) {
     const matches = d.progress?.fighters[id]?.matches ?? 0;
     const wins = d.progress?.fighters[id]?.wins ?? 0;
     const m = mastery(matches);
-    const label = `${CHARACTERS[id].name}: ${m.tier?.name ?? "no"} mastery, ${matches} played, ${wins} won${m.next ? `, ${m.next.left} more for ${m.next.name}` : ""}`;
-    return `<li class="pf-mastery-chip${m.tier ? "" : " is-none"}" style="--el:${elVar(id)}" title="${esc(label)}" aria-label="${esc(label)}">${avatar(fighterPortrait(id), { element: CHARACTERS[id].element, size: 36 })}${ring(m.progress, 100, `<b class="ui-num">${m.tier ? m.tier.name[0] : "–"}</b>`, { label: `${m.tier?.name ?? "No"} mastery`, color: m.tier?.color ?? "var(--ui-faint)", size: 26 })}</li>`;
+    const which = m.tier
+      ? t("players.mastery.of", { tier: masteryName(m.tier.name) })
+      : t("players.mastery.none");
+    const facts = {
+      fighter: CHARACTERS[id].name,
+      mastery: which,
+      played: matches,
+      won: wins,
+    };
+    const label = m.next
+      ? t("players.mastery.labelNext", {
+          ...facts,
+          left: m.next.left,
+          next: masteryName(m.next.name),
+        })
+      : t("players.mastery.label", facts);
+    const letter = m.tier
+      ? translated(`players.mastery.letter.${m.tier.name}`, m.tier.name[0])
+      : "–";
+    const ringLabel = m.tier ? which : t("players.mastery.noneRing");
+    return `<li class="pf-mastery-chip${m.tier ? "" : " is-none"}" style="--el:${elVar(id)}" title="${esc(label)}" aria-label="${esc(label)}">${avatar(fighterPortrait(id), { element: CHARACTERS[id].element, size: 36 })}${ring(m.progress, 100, `<b class="ui-num">${esc(letter)}</b>`, { label: ringLabel, color: m.tier?.color ?? "var(--ui-faint)", size: 26 })}</li>`;
   }).join("")}</ul>`;
 }
 
 function summaries(d: ProfileData) {
   const lvl = d.journey ? playerLevel(d.journey.xp) : null;
   const s = d.journey ? seasonState(d.journey) : null;
-  const journey = `<button type="button" class="pf-mini" data-profile-go="journey"><span class="ui-kicker">Journey</span><span class="pf-mini-row"><b>${lvl ? `Level ${lvl.level}` : "Journey"}</b><span class="ui-note">${s ? `Tier ${s.tier} / ${s.rules.tiers} · ${esc(s.theme.name)}` : "Levels and the season road"}</span></span>${bar(lvl ? lvl.percent : 0, 100, { label: "Progress to the next level" })}</button>`;
+  const journey = `<button type="button" class="pf-mini" data-profile-go="journey"><span class="ui-kicker">${t("players.journey")}</span><span class="pf-mini-row"><b>${lvl ? t("players.level", { level: lvl.level }) : t("players.journey")}</b><span class="ui-note">${s ? t("players.journey.tier", { tier: s.tier, tiers: s.rules.tiers, theme: esc(s.theme.name) }) : t("players.journey.note")}</span></span>${bar(lvl ? lvl.percent : 0, 100, { label: t("players.journey.progress") })}</button>`;
   const r = d.progress?.rating;
   const rank = rankLine(d.progress);
   const p = r ? rankProgress(r) : null;
-  const ranked = `<button type="button" class="pf-mini" data-profile-go="ranks"><span class="ui-kicker">Ranked</span><span class="pf-mini-row"><b style="color:${rank?.color ?? "var(--ui-text)"}">${esc(rank?.text ?? "Ranks")}</b><span class="ui-note">${esc(p?.text ?? (d.progress ? "Play another player to get a rating" : "Loading…"))}</span></span>${bar(p?.value ?? 0, p?.max ?? 1, { label: "Progress to the next rank", color: rank?.color })}</button>`;
+  const ranked = `<button type="button" class="pf-mini" data-profile-go="ranks"><span class="ui-kicker">${t("players.ranked")}</span><span class="pf-mini-row"><b style="color:${rank?.color ?? "var(--ui-text)"}">${esc(rank?.text ?? t("players.ranks"))}</b><span class="ui-note">${esc(p?.text ?? (d.progress ? t("players.ranked.none") : t("players.loading")))}</span></span>${bar(p?.value ?? 0, p?.max ?? 1, { label: t("players.rank.progress"), color: rank?.color })}</button>`;
   return `<div class="pf-minis">${journey}${ranked}</div>`;
 }
 
 function trophies(d: ProfileData) {
   return `<ul class="pf-trophies">${RAID_BOSS_ORDER.map((b: RaidBossId) => {
     const clears = d.raids?.bosses?.[b]?.clears ?? 0;
-    return `<li><button type="button" class="pf-trophy${clears ? "" : " is-none"}" style="--boss:${RAID_BOSSES[b].color}" data-profile-boss="${b}" aria-label="${esc(`${RAID_BOSSES[b].name}: ${clears} ${clears === 1 ? "clear" : "clears"}. Open its rewards`)}">${raidSplashImage(b)}<span class="pf-trophy-name">${esc(RAID_BOSSES[b].name)}</span><b class="ui-num">${num(clears)}</b></button></li>`;
+    return `<li><button type="button" class="pf-trophy${clears ? "" : " is-none"}" style="--boss:${RAID_BOSSES[b].color}" data-profile-boss="${b}" aria-label="${esc(t(clears === 1 ? "players.trophy.label.one" : "players.trophy.label.other", { boss: RAID_BOSSES[b].name, n: clears }))}">${raidSplashImage(b)}<span class="pf-trophy-name">${esc(RAID_BOSSES[b].name)}</span><b class="ui-num">${num(clears)}</b></button></li>`;
   }).join("")}</ul>`;
 }
 
@@ -362,7 +416,7 @@ function achievements(d: ProfileData) {
   const list = d.progress?.achievements ?? [];
   if (!list.length) return "";
   const earned = list.filter((a) => a.earnedAt).length;
-  return `${section("Achievements", `${earned} / ${list.length} · each one gives its title`, "pf-ach-h")}<ul class="pf-achievements" aria-labelledby="pf-ach-h">${list
+  return `${section(t("players.achievements"), t("players.achievements.note", { earned, total: list.length }), "pf-ach-h")}<ul class="pf-achievements" aria-labelledby="pf-ach-h">${list
     .map(
       (a) =>
         `<li class="${a.earnedAt ? "is-earned" : ""}"><b>${esc(a.name)}</b><small>${esc(a.description)}</small></li>`,
@@ -372,19 +426,19 @@ function achievements(d: ProfileData) {
 
 /** Guests keep their progress by adding an email (Supabase sends a link). */
 function saveAccount(view: ProfileView) {
-  return `<form class="pf-save" data-profile-save><span class="pf-save-text"><b>Keep your progress</b><small class="ui-note">Guest accounts live only on this device. Add your email and your records, titles and name come with you.</small></span><span class="pf-save-row"><input name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="Email"><button type="submit" class="ui-btn is-s is-primary">${menuIcon("save")}<span>Save</span></button></span><small class="ui-note pf-save-status" role="status">${esc(view.saveStatus)}</small></form>`;
+  return `<form class="pf-save" data-profile-save><span class="pf-save-text"><b>${t("players.save.title")}</b><small class="ui-note">${t("players.save.note")}</small></span><span class="pf-save-row"><input name="email" type="email" required autocomplete="email" placeholder="you@example.com" aria-label="${t("players.save.email")}"><button type="submit" class="ui-btn is-s is-primary">${menuIcon("save")}<span>${t("players.save")}</span></button></span><small class="ui-note pf-save-status" role="status">${esc(view.saveStatus)}</small></form>`;
 }
 
 /** Your name: change it once every 14 days (the server keeps the count). */
 function nameRow(d: ProfileData, view: ProfileView) {
   const locked = nameLockedFor(d.nameStatus);
   const note = locked
-    ? `You can change it again in ${countdownText(locked)}`
-    : `You can change it once every ${NAME_CHANGE_DAYS} days`;
+    ? t("players.name.lockedFor", { time: countdownText(locked) })
+    : t("players.name.every", { days: NAME_CHANGE_DAYS });
   // The form is always in the markup (hidden when closed), so opening it
   // changes attributes and focus and the typed text stay put.
-  const form = `<form class="pf-name-form" data-profile-name-form${view.renaming ? "" : " hidden"}><input name="name" maxlength="20" required autocomplete="nickname" spellcheck="false" aria-label="New name" value="${esc(d.name)}"${view.nameBusy ? " disabled" : ""}>${button("Cancel", { icon: "cancel", size: "s", disabled: view.nameBusy, attrs: { "data-profile-name-cancel": true } })}<button type="submit" class="ui-btn is-s is-primary"${view.nameBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("save")}<span>Save</span></button></form>`;
-  return `${section("Name", note, "pf-name-h")}<div class="pf-name" aria-labelledby="pf-name-h"><div class="pf-name-row"${view.renaming ? " hidden" : ""}><b class="pf-name-now">${esc(d.name)}</b><small class="ui-note pf-name-note" aria-hidden="true">${esc(note)}</small>${button("Change name", { icon: "edit", size: "s", disabled: !!locked, attrs: { "data-profile-rename": true, title: locked ? note : undefined } })}</div>${form}<p class="ui-note pf-name-message" role="status">${esc(view.nameMessage)}</p></div>`;
+  const form = `<form class="pf-name-form" data-profile-name-form${view.renaming ? "" : " hidden"}><input name="name" maxlength="20" required autocomplete="nickname" spellcheck="false" aria-label="${t("players.name.new")}" value="${esc(d.name)}"${view.nameBusy ? " disabled" : ""}>${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.nameBusy, attrs: { "data-profile-name-cancel": true } })}<button type="submit" class="ui-btn is-s is-primary"${view.nameBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("save")}<span>${t("players.save")}</span></button></form>`;
+  return `${section(t("players.name"), note, "pf-name-h")}<div class="pf-name" aria-labelledby="pf-name-h"><div class="pf-name-row"${view.renaming ? " hidden" : ""}><b class="pf-name-now">${esc(d.name)}</b><small class="ui-note pf-name-note" aria-hidden="true">${esc(note)}</small>${button(t("players.name.change"), { icon: "edit", size: "s", disabled: !!locked, attrs: { "data-profile-rename": true, title: locked ? note : undefined } })}</div>${form}<p class="ui-note pf-name-message" role="status">${esc(view.nameMessage)}</p></div>`;
 }
 
 /**
@@ -394,24 +448,23 @@ function nameRow(d: ProfileData, view: ProfileView) {
 function deleteRow(d: ProfileData, view: ProfileView) {
   if (!d.canDelete) return "";
   const what = d.guest
-    ? "Your guest pass, records, titles and everything you've earned are removed for good."
-    : "Your login, records, titles, coins, skins and friends are removed for good. Matches and raids you played stay for the other players, under \u201cDeleted player\u201d.";
-  const form = `<form class="pf-delete-form" data-profile-delete-form${view.deleting ? "" : " hidden"}><p class="ui-note">${esc(what)} This can't be undone.</p><label class="pf-delete-label"><span>Type <b>${DELETE_WORD}</b> to confirm</span><input name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Type ${DELETE_WORD} to confirm"${view.deleteBusy ? " disabled" : ""}></label><span class="pf-delete-actions">${button("Cancel", { icon: "cancel", size: "s", disabled: view.deleteBusy, attrs: { "data-profile-delete-cancel": true } })}<button type="submit" class="ui-btn is-s is-danger"${view.deleteBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("trash")}<span>Delete forever</span></button></span></form>`;
-  return `${section("Delete account", "Remove your account and its data", "pf-delete-h")}<div class="pf-delete" aria-labelledby="pf-delete-h">${view.deleting ? "" : button("Delete account", { icon: "trash", size: "s", kind: "danger", attrs: { "data-profile-delete": true } })}${form}<p class="ui-note pf-delete-message" role="status">${esc(view.deleteMessage)}</p></div>`;
+    ? t("players.delete.guest")
+    : t("players.delete.account");
+  const form = `<form class="pf-delete-form" data-profile-delete-form${view.deleting ? "" : " hidden"}><p class="ui-note">${esc(what)}</p><label class="pf-delete-label"><span>${t("players.delete.type", { word: `<b>${DELETE_WORD}</b>` })}</span><input name="confirm" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${t("players.delete.type", { word: DELETE_WORD })}"${view.deleteBusy ? " disabled" : ""}></label><span class="pf-delete-actions">${button(t("players.cancel"), { icon: "cancel", size: "s", disabled: view.deleteBusy, attrs: { "data-profile-delete-cancel": true } })}<button type="submit" class="ui-btn is-s is-danger"${view.deleteBusy ? ' disabled aria-busy="true"' : ""}>${menuIcon("trash")}<span>${t("players.delete.forever")}</span></button></span></form>`;
+  return `${section(t("players.delete"), t("players.delete.note"), "pf-delete-h")}<div class="pf-delete" aria-labelledby="pf-delete-h">${view.deleting ? "" : button(t("players.delete"), { icon: "trash", size: "s", kind: "danger", attrs: { "data-profile-delete": true } })}${form}<p class="ui-note pf-delete-message" role="status">${esc(view.deleteMessage)}</p></div>`;
 }
 
 function main(d: ProfileData, view: ProfileView) {
   if (!d.progress && d.progressProblem)
-    return `${tiles(d)}${emptyState("Your records aren't available", d.progressProblem, button("Try again", { icon: "again", size: "s", attrs: { "data-profile-retry": true } }))}${deleteRow(d, view)}`;
-  const titles = `${section("Title", "Tap to wear it · saved at once", "pf-titles-h")}${titleChips(d, view)}`;
-  const avatars = `${section("Avatar", "Who you are, whatever fighter you play · saved at once", "pf-avatar-h")}${avatarPicker(d, view)}`;
-  const mastery = `${section("Fighter mastery", "Badges for matches played", "pf-mastery-h")}${masteryGrid(d)}`;
-  const trophy = `${section("Raid trophies", "Clears per boss", "pf-trophy-h")}${trophies(d)}${achievements(d)}`;
+    return `${tiles(d)}${emptyState(t("players.records.problem"), d.progressProblem, button(t("players.retry"), { icon: "again", size: "s", attrs: { "data-profile-retry": true } }))}${deleteRow(d, view)}`;
+  const titles = `${section(t("players.titles.title"), t("players.titles.note"), "pf-titles-h")}${titleChips(d, view)}`;
+  const avatars = `${section(t("players.avatar"), t("players.avatar.note"), "pf-avatar-h")}${avatarPicker(d, view)}`;
+  const mastery = `${section(t("players.mastery"), t("players.mastery.note"), "pf-mastery-h")}${masteryGrid(d)}`;
+  const trophy = `${section(t("players.trophies"), t("players.trophies.note"), "pf-trophy-h")}${trophies(d)}${achievements(d)}`;
   const who = `<p class="ui-note pf-who">${esc(d.role)}${d.email ? ` · ${esc(d.email)}` : ""}</p>`;
   const overview = `${tiles(d)}${d.guest ? saveAccount(view) : ""}${nameRow(d, view)}`;
   const matches = d.history
     ? historyMarkup(d.history, {
-        whose: "Your",
         canOpen: d.canOpen,
         replay: d.replay,
       })
@@ -430,22 +483,23 @@ function main(d: ProfileData, view: ProfileView) {
 }
 
 export function profileMarkup(view: ProfileView, d: ProfileData) {
-  const tools = button("Share card", {
+  const share = t("players.card.share");
+  const tools = button(share, {
     size: "s",
     icon: "share",
-    attrs: { "data-profile-share": true, "aria-label": "Share card" },
+    attrs: { "data-profile-share": true, "aria-label": share },
   });
   const tabRow =
     d.progress || !d.progressProblem
       ? tabs(
-          PROFILE_TABS.filter(([id]) => id !== "matches" || d.history).map(
-            ([id, label]) => ({
+          PROFILE_TABS.filter((id) => id !== "matches" || d.history).map(
+            (id) => ({
               id,
-              label,
+              label: t(`players.tab.${id}`),
               selected: view.tab === id,
             }),
           ),
-          "Player card",
+          t("players.card"),
           "profile-tab",
         )
       : "";
@@ -456,5 +510,5 @@ export function profileMarkup(view: ProfileView, d: ProfileData) {
   // 40% of all style recalculation in a duel (25 Nov 2026,
   // docs/network-performance.md "Style recalculation and :has()").
   const account = body.includes('class="pf-account"') ? " has-account" : "";
-  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="Player card">${panelHead(d.name, "Player card", tabRow + tools)}<div class="ui-panel-body pf-body">${playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
+  return `<section class="ui-panel profile-panel${tabRow ? " has-tabs" : ""}" role="dialog" aria-label="${t("players.card")}">${panelHead(d.name, t("players.card"), tabRow + tools)}<div class="ui-panel-body pf-body">${playerCard(d)}<div class="pf-main${account}" data-profile-main${tabRow ? ` role="tabpanel" data-tab="${view.tab}"` : ""}>${body}</div></div></section>`;
 }

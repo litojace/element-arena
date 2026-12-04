@@ -23,6 +23,7 @@ import { button, esc, panelHead } from "../ui/components";
 import { playerCard, profileTiles, type ProfileData } from "./profile-view";
 import { historyMarkup, type HistoryState } from "./match-history-view";
 import { historyController, type HistoryQuery } from "./match-history";
+import { t } from "../i18n";
 import "./profile.css";
 import "./match-history.css";
 
@@ -88,16 +89,17 @@ export function friendCardMarkup(
     )
     .join("")}</div>`;
   const tools = o.back
-    ? button("Friends", {
+    ? button(t("players.friends"), {
         size: "s",
         icon: "back",
         attrs: {
           "data-friend-card-back": true,
-          "aria-label": "Back to Friends",
+          "aria-label": t("players.friendCard.back"),
         },
       })
     : "";
-  return `<section class="ui-panel profile-panel friend-card-panel" role="dialog" aria-label="${esc(`${f.name}'s player card`)}">${panelHead(f.name, "Friend's card", tools)}<div class="ui-panel-body pf-body">${playerCard(d, `${f.name}'s player card`)}<div class="pf-main" data-profile-main>${tiles}${historyMarkup(h, { whose: `${f.name}'s`, canOpen: o.canOpen, now: o.now })}</div></div></section>`;
+  const label = t("players.friendCard.label", { name: f.name });
+  return `<section class="ui-panel profile-panel friend-card-panel" role="dialog" aria-label="${esc(label)}">${panelHead(f.name, t("players.friendCard.kicker"), tools)}<div class="ui-panel-body pf-body">${playerCard(d, label)}<div class="pf-main" data-profile-main>${tiles}${historyMarkup(h, { owner: f.name, canOpen: o.canOpen, now: o.now })}</div></div></section>`;
 }
 
 export interface FriendCardHooks {

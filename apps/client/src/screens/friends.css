@@ -375,7 +375,7 @@
     font-size: calc(16px * var(--text-scale, 1));
   }
   .fr-code-text b::before {
-    content: "Code ";
+    content: attr(data-label) " ";
     color: var(--ui-dim);
     font-size: var(--fs-small);
     letter-spacing: 0.06em;

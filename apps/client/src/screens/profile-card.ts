@@ -27,6 +27,7 @@ import {
   rankLine,
   type ProfileData,
 } from "./profile-view";
+import { t } from "../i18n";
 
 const W = 1200,
   H = 630;
@@ -37,13 +38,15 @@ export function cardSummary(d: ProfileData) {
   const rank = rankLine(d.progress);
   const best = bestMastery(d.progress);
   const facts = [
-    level !== null ? `Level ${level}` : "",
+    level !== null ? t("players.level", { level }) : "",
     rank ? rank.text : "",
     best ? best.text : "",
   ].filter(Boolean);
   return {
     facts,
-    text: `${d.name}${d.title ? `, ${d.title}` : ""}${facts.length ? ` · ${facts.join(" · ")}` : ""} in TussleTails.`,
+    text: t("players.card.shareText", {
+      card: `${d.name}${d.title ? `, ${d.title}` : ""}${facts.length ? ` · ${facts.join(" · ")}` : ""}`,
+    }),
   };
 }
 
@@ -84,7 +87,7 @@ export async function drawPlayerCard(
   g.textBaseline = "alphabetic";
   g.fillStyle = POSTER.dim;
   g.font = `600 20px ${BODY}`;
-  g.fillText("Play free at", 250, 520);
+  g.fillText(t("players.card.playFree"), 250, 520);
   g.fillStyle = POSTER.el;
   g.fillText(
     fitFont(g, shownSite(site).toUpperCase(), 380, 400, 32, 20, DISPLAY),
@@ -93,7 +96,7 @@ export async function drawPlayerCard(
   );
   // Right: who you are and your numbers.
   g.textAlign = "left";
-  posterTag(g, "TUSSLETAILS · PLAYER CARD", 510, 40);
+  posterTag(g, t("players.card.tag"), 510, 40);
   if (d.title) {
     // In ink on the page: a title's own colour is often pale (made for the
     // old look's navy) and would not read on the element colour.
@@ -159,6 +162,6 @@ export function sharePlayerCard(d: ProfileData, site = SHARE_SITE) {
   return sharePicture((withArt) => drawPlayerCard(canvas, d, site, withArt), {
     file: "element-arena-player-card.png",
     text: `${cardSummary(d).text} ${site}`,
-    label: "Your player card as a picture",
+    label: t("players.card.picture"),
   });
 }
