@@ -277,6 +277,7 @@ const lines: Lines<typeof players> = {
   "players.ranks.scope.everyone": "全体",
   "players.ranks.scope.friends": "フレンド",
   "players.ranks.scope.season": "シーズン",
+  "players.ranks.scope.cup": "カップ",
   "players.ranks.rules": "ランクのしくみ",
   "players.ranks.rules.start":
     "みんなレート{rating}からスタート。他のプレイヤーとの最初の{n}試合はランク決定戦で、レートが大きく動き、その間は「ランクなし」と表示されるよ。",
@@ -303,6 +304,30 @@ const lines: Lines<typeof players> = {
     "ランク決定戦{n}試合を終えて{tier}に届けば、シーズンバッジと{coins}コイン。",
   "players.ranks.season.pays": "シーズン終了時の各ティアの報酬",
   "players.ranks.season.none": "シーズンバッジはまだないよ。",
+  "players.cup.title": "週末カップ",
+  "players.cup.live": "開催中 · 残り{time}",
+  "players.cup.final": "最終順位 · 報酬配布済み",
+  "players.cup.next": "次のGolden Hourまで{time}",
+  "players.cup.when":
+    "金〜日、太平洋時間の夜6〜9時（Golden Hour）：プレイヤーとの対戦は全部ポイントに！",
+  "players.cup.you.none":
+    "まだポイントなし：Golden Hourにプレイヤーと戦えばランクイン！",
+  "players.cup.you.placing": "{points}pt · あと{n}戦で順位がつくよ",
+  "players.cup.you.placed":
+    "いま{place}位 · {points}pt · {coins}コインもらえる",
+  "players.cup.pays": "順位ごとの報酬",
+  "players.cup.place": "{place}位",
+  "players.cup.rest": "その他",
+  "players.cup.table": "週末カップの順位",
+  "players.cup.empty": "まだ誰もいないよ。一番乗りしよう！",
+  "players.cup.record": "{wins}勝{losses}敗",
+  "players.cup.points": "{n}pt",
+  "players.cup.rules":
+    "勝ち +{win}、負け +{loss}。同じ相手とは週末{pair}戦までカウント、ボット戦はなし。報酬は{min}戦から、1位は称号{title}！",
+  "players.cup.last": "先週のチャンピオン：{name}",
+  "players.cup.lastMine":
+    "先週：{name}が優勝 · あなたは{place}位、+{coins}コイン",
+  "players.cup.failed": "カップを読み込めなかったよ。もう一度試してね。",
   "players.ranks.yours": "あなたのランク",
   "players.ranks.unrated": "他のプレイヤーと1試合するとレートがつくよ。",
   "players.ranks.rating": "レート",

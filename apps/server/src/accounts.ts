@@ -1487,6 +1487,15 @@ export function installAccountRoutes(
       );
     }),
   );
+  // Ranks › Cup: this weekend's Weekend Cup table (migration
+  // 20261204120000, docs/weekend-cup.md). Names and pictures, no ids.
+  app.get(
+    "/api/cup",
+    route(false, async (_req, res, token) => {
+      res.setHeader("Cache-Control", "no-store");
+      res.json(await provider.rpc(token, "arena_weekend_cup", {}));
+    }),
+  );
   /** Read-only rows for the two social views, or a plain 503. */
   const socialStore = () => {
     if (!provider.social)

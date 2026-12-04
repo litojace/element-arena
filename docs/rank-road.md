@@ -137,3 +137,11 @@ rating after a match that month), and coins:
   coins. The road and the card had no room for it on a phone.
 - `arena_rating_of` adds `seasonBest` (this month's best tier so far) and
   `seasons` (the last twelve badges).
+
+## The Weekend Cup
+
+Owner, 4 Dec 2026. Ranks has a fifth tab, **Cup**, after Season: the
+Weekend Cup, a points table over each weekend's Golden Hours, paid by place
+once Sunday's ends. It is separate from the rating (a Cup match moves the
+rating as any rated match does; the Cup's points are its own). Rules,
+rewards and numbers: [docs/weekend-cup.md](weekend-cup.md).

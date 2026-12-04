@@ -332,12 +332,23 @@ const PACIFIC_DAY = new Intl.DateTimeFormat("en-CA", {
 });
 /** The Pacific calendar day of a moment, as YYYY-MM-DD. */
 export const pacificDay = (at: number) => PACIFIC_DAY.format(new Date(at));
-/** What Golden Hour's notification says (an announcement to sw.ts). */
+/**
+ * What Golden Hour's notification says (an announcement to sw.ts). The
+ * Weekend Cup scores in Golden Hour (docs/weekend-cup.md), so it says so:
+ * Friday it starts, Sunday is its last night.
+ */
 export function goldenPayload(day: string): AnnouncementPushPayload {
+  const weekday = new Date(`${day}T12:00:00Z`).getUTCDay();
+  const cup =
+    weekday === 5
+      ? "The Weekend Cup starts: every match scores Cup points."
+      : weekday === 0
+        ? "Last night of the Weekend Cup: climb the table!"
+        : "Weekend Cup points are on too.";
   return {
     kind: "announcement",
     title: "TussleTails · Golden Hour",
-    body: "Golden Hour is on until 9 PM Pacific: matches against players pay twice the coins and Void Shards.",
+    body: `On until 9 PM Pacific: matches against players pay twice the coins and Void Shards. ${cup}`,
     tag: `golden-${day}`,
   };
 }

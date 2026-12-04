@@ -39,6 +39,7 @@ import type { RaidScreen } from "./screens/raid-hall";
 import type { RaidSeat, RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
 import type { SpireProgress } from "../../../packages/shared/src/spire";
+import { weekendCupSchema } from "../../../packages/shared/src/weekend-cup";
 import { markSpireSeen, spireSeenKeys } from "./spire-nudge";
 import { iconLabel } from "./menu-icons";
 import { coinChip, coins } from "./shop-ui";
@@ -1732,6 +1733,10 @@ export class AccountUI {
       if (news) this.hooks.notify(news, "ok");
       const rival = rivalNews(before, economy);
       if (rival) this.hooks.notify(rival, "ok");
+      const cup = cupNews(before, economy);
+      if (cup) this.hooks.notify(cup, "ok");
+      const prize = cupPrizeNews(economy, this.account?.id);
+      if (prize) this.hooks.notify(prize, "ok");
     } catch {
       /* Shop storage needs migration 010. */
     }
@@ -2636,6 +2641,8 @@ export class AccountUI {
   private ranksBoardRaw: unknown;
   /** The server's answer `ranksData.friends` was read from. */
   private friendsBoardRaw: unknown;
+  /** The server's answer `ranksData.cup` was read from. */
+  private cupBoardRaw: unknown;
   /**
    * Ranks: your rank and the leaderboard, a panel inside the Lobby. The
    * Friends board loads the first time it is picked.
@@ -2660,7 +2667,11 @@ export class AccountUI {
         // shows the copy it has meanwhile): friends' ratings move between
         // matches, and it was never older than the pick before #681.
         load: (scope) =>
-          this.loadRanks(scope, accountId, scope === "friends" ? 0 : undefined),
+          this.loadRanks(
+            scope,
+            accountId,
+            scope === "friends" || scope === "cup" ? 0 : undefined,
+          ),
         reportPhoto: (photo, name) =>
           void this.hooks.reportPhoto?.(photo, name),
         friends: () => void this.showFriends(),
@@ -2673,11 +2684,32 @@ export class AccountUI {
     if (this.ranksData !== shown) this.ranksScreen?.refresh();
   }
   private async loadRanks(
-    scope: "everyone" | "friends",
+    scope: "everyone" | "friends" | "cup",
     accountId?: string,
     maxAge?: number,
   ) {
     const fresh = () => this.account?.id === accountId;
+    if (scope === "cup") {
+      // Ranks › Cup: the Weekend Cup's table (docs/weekend-cup.md).
+      if (this.ranksData.cupProblem)
+        this.ranksData = { ...this.ranksData, cupProblem: "" };
+      try {
+        const raw = await this.fetchCopy("/api/cup", maxAge);
+        if (fresh() && raw !== this.cupBoardRaw) {
+          this.cupBoardRaw = raw;
+          const cup = weekendCupSchema.parse(raw);
+          this.ranksData = { ...this.ranksData, cup };
+        }
+      } catch (error) {
+        if (fresh())
+          this.ranksData = {
+            ...this.ranksData,
+            cupProblem:
+              error instanceof Error ? error.message : t("players.cup.failed"),
+          };
+      }
+      return;
+    }
     if (scope === "everyone") {
       if (this.ranksData.problem)
         this.ranksData = { ...this.ranksData, problem: "" };
@@ -2830,6 +2862,52 @@ export function shardsGained(
  * A bounty collected, or a streak that just put one on you (BOUNTY), after
  * a match: null when neither (and on a first load).
  */
+/**
+ * After a match in Golden Hour: "+3 Cup points · 9 this weekend" (the
+ * Weekend Cup, docs/weekend-cup.md). Null on a first load or a new weekend.
+ */
+export function cupNews(
+  before: Economy | undefined,
+  after: Economy,
+): string | null {
+  if (!before?.cup || !after.cup || before.cup.week !== after.cup.week)
+    return null;
+  const got = after.cup.points - before.cup.points;
+  return got > 0
+    ? t("welcome.cup.points", { got, points: after.cup.points })
+    : null;
+}
+/**
+ * Once per weekend and device: what your last Weekend Cup paid ("Weekend
+ * Cup: 2nd place · +200 coins"). Remembered by its week in localStorage.
+ */
+export function cupPrizeNews(
+  economy: Economy,
+  account: string | undefined,
+  store: Pick<Storage, "getItem" | "setItem"> | undefined = safeStorage(),
+): string | null {
+  const last = economy.cupLast;
+  if (!last || !account || !store) return null;
+  const key = `tt-cup-seen:${account}`;
+  try {
+    if ((store.getItem(key) ?? "") >= last.week) return null;
+    store.setItem(key, last.week);
+  } catch {
+    return null;
+  }
+  return t(last.shards ? "welcome.cup.prizeShards" : "welcome.cup.prize", {
+    place: last.place,
+    coins: last.coins,
+    shards: last.shards,
+  });
+}
+function safeStorage() {
+  try {
+    return typeof localStorage === "undefined" ? undefined : localStorage;
+  } catch {
+    return undefined;
+  }
+}
 /** After a match: you beat a rival for the first time (RIVAL). */
 export function rivalNews(
   before: Economy | undefined,

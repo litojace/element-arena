@@ -23,6 +23,12 @@ import {
   type Leaderboard,
   type Rating,
 } from "../../../../packages/shared/src/accounts";
+import {
+  WEEKEND_CUP,
+  cupPrize,
+  weekendCup,
+  type WeekendCupBoard,
+} from "../../../../packages/shared/src/weekend-cup";
 import { serverNow } from "../server-clock";
 import { countdownText } from "../ui/countdown";
 import {
@@ -33,6 +39,7 @@ import {
   panel,
   price,
   segmented,
+  shardPrice,
   tag,
 } from "../ui/components";
 import { menuIcon } from "../menu-icons";
@@ -59,13 +66,16 @@ export function seasonName(id: string) {
   });
 }
 
-export type RanksScope = "road" | "everyone" | "friends" | "season";
+export type RanksScope = "road" | "everyone" | "friends" | "season" | "cup";
 export interface RanksData {
   board: Leaderboard | null;
   /** null until loaded (it loads the first time Friends is picked). */
   friends: FriendsBoard | null;
   problem?: string;
   friendsProblem?: string;
+  /** The Weekend Cup's table: null until loaded (when Cup is picked). */
+  cup?: WeekendCupBoard | null;
+  cupProblem?: string;
   /**
    * Your name and avatar, for your row (pinned when not in the top 20), and
    * the titles you own: a tier reached once stays ticked on the road.
@@ -212,6 +222,93 @@ export function seasonPanel(r: Rating | undefined, season: string) {
   return `<div class="rk-season" data-ranks-season>${head}${body}${
     all.length ? "" : `<p class="ui-note">${t("players.ranks.season.none")}</p>`
   }${rewards}</div>`;
+}
+
+/**
+ * The Cup tab (docs/weekend-cup.md): the Weekend Cup's state on the
+ * server's clock (on now, the next Golden Hour, or over), your line, what
+ * each place pays, the table (placed players first, then those under 3
+ * matches without a place), the rules and the weekend before's winner.
+ */
+export function cupStatus(now = serverNow()) {
+  const c = weekendCup(now);
+  if (c.on && c.hourEndsAt)
+    return {
+      live: true,
+      text: t("players.cup.live", { time: countdownText(c.hourEndsAt - now) }),
+    };
+  if (c.ended) return { live: false, text: t("players.cup.final") };
+  return {
+    live: false,
+    text: t("players.cup.next", {
+      time: countdownText((c.nextAt ?? now) - now),
+    }),
+  };
+}
+function cupYou(cup: WeekendCupBoard | null | undefined) {
+  const me = cup?.me;
+  if (!me) return t("players.cup.you.none");
+  if (me.place === null)
+    return t("players.cup.you.placing", {
+      points: me.points,
+      n: Math.max(1, WEEKEND_CUP.minMatches - me.matches),
+    });
+  return t("players.cup.you.placed", {
+    place: me.place,
+    points: me.points,
+    coins: cupPrize(me.place).coins,
+  });
+}
+function cupRow(r: WeekendCupBoard["rows"][number]) {
+  const color = "var(--tx-coin, #ffc83d)";
+  const photo = r.me ? null : photoIdOf(r.avatar);
+  const avatar = photo
+    ? `<button type="button" class="rk-avatar is-reportable" style="--rank:${color}" data-ranks-report-photo="${photo}" data-ranks-report-name="${esc(r.name)}" aria-label="${esc(t("players.ranks.reportPhoto", { name: r.name }))}" title="${t("players.ranks.reportThis")}">${avatarImage(r.avatar)}</button>`
+    : `<span class="rk-avatar" style="--rank:${color}" aria-hidden="true">${avatarImage(r.avatar)}</span>`;
+  return `<li class="rk-cup-row${r.me ? " is-me" : ""}">${placeCell(r.place)}${avatar}<span class="rk-name"><span class="rk-name-top"><b>${esc(r.name)}</b>${r.me ? tag(t("players.ranks.you"), "mark") : ""}</span><small>${t("players.cup.record", { wins: r.wins, losses: r.matches - r.wins })}</small></span><span class="rk-cup-points ui-num">${t("players.cup.points", { n: r.points })}</span></li>`;
+}
+export function cupPanel(
+  cup: WeekendCupBoard | null | undefined,
+  problem = "",
+  now = serverNow(),
+) {
+  const status = cupStatus(now);
+  const head = `<p class="rk-cup-head"><b>${t("players.cup.title")}</b><small class="${status.live ? "is-live" : ""}">${esc(status.text)}</small></p>`;
+  const when = `<p class="ui-note rk-cup-when">${t("players.cup.when")}</p>`;
+  const you = `<p class="rk-cup-you">${cupYou(cup)}</p>`;
+  const prizes = `<ul class="rk-cup-prizes" aria-label="${t("players.cup.pays")}">${[
+    1, 2, 3, 4,
+  ]
+    .map((place) => {
+      const p = cupPrize(place);
+      const label =
+        place <= 3 ? t("players.cup.place", { place }) : t("players.cup.rest");
+      return `<li class="is-${place}"><b>${label}</b><span>${price(p.coins)}${p.shards ? shardPrice(p.shards) : ""}</span></li>`;
+    })
+    .join("")}</ul>`;
+  const list = cup
+    ? cup.rows.length
+      ? `<ol class="rk-cup-list" data-ranks-cup-list aria-label="${t("players.cup.table")}">${cup.rows.map(cupRow).join("")}</ol>`
+      : `<p class="ui-note rk-cup-empty">${t("players.cup.empty")}</p>`
+    : `<p class="ui-note rk-cup-empty">${problem ? esc(problem) : t("players.ranks.loading")}</p>`;
+  const rules = `<p class="ui-note rk-cup-rules">${t("players.cup.rules", {
+    win: WEEKEND_CUP.win,
+    loss: WEEKEND_CUP.loss,
+    pair: WEEKEND_CUP.pairCap,
+    min: WEEKEND_CUP.minMatches,
+    title: `<b>${esc(WEEKEND_CUP.title)}</b>`,
+  })}</p>`;
+  const last = cup?.last?.winner
+    ? `<p class="ui-note rk-cup-last">${t(
+        cup.last.mine ? "players.cup.lastMine" : "players.cup.last",
+        {
+          name: `<b>${esc(cup.last.winner)}</b>`,
+          place: cup.last.mine?.place ?? 0,
+          coins: cup.last.mine?.coins ?? 0,
+        },
+      )}</p>`
+    : "";
+  return `<div class="rk-cup" data-ranks-cup>${head}${you}${prizes}${list}${last}${when}${rules}</div>`;
 }
 
 /** Your rank card: badge, rating, best, progress, your shield, the rules. */
@@ -508,7 +605,7 @@ export function ranksMarkup(view: RanksView, d: RanksData) {
       })
     : t("players.ranks.kicker", { season: seasonName(season) });
   const seg = segmented(
-    (["road", "everyone", "friends", "season"] as const).map((id) => ({
+    (["road", "everyone", "friends", "season", "cup"] as const).map((id) => ({
       id,
       label: t(`players.ranks.scope.${id}`),
       selected: view.scope === id,
@@ -518,7 +615,12 @@ export function ranksMarkup(view: RanksView, d: RanksData) {
   );
   let side = "",
     main = "";
-  if (view.scope === "season") {
+  if (view.scope === "cup") {
+    // The Weekend Cup (docs/weekend-cup.md): its own table, loaded when
+    // picked; your rank card stays on the left as on every tab.
+    side = rankCard(board?.rating);
+    main = cupPanel(d.cup, d.cupProblem);
+  } else if (view.scope === "season") {
     // This season's reward and the badges of those before (migration
     // 20261202110000): the road and the card have no room for it.
     side = rankCard(board?.rating);
