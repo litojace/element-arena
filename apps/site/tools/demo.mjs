@@ -3,8 +3,8 @@
 //
 //   node apps/site/tools/demo.mjs <out-dir>
 //
-// Writes <out-dir>/index.html; publish it with apps/site's img/ and
-// favicon-32.png beside it. Not part of the live site.
+// Writes <out-dir>/index.html; publish it with apps/site's img/ (WebP),
+// media/, data/ and favicon-32.png beside it. Not part of the live site.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +18,11 @@ const css = readFileSync(path.join(site, "site.css"), "utf8").replace(
   /@font-face\s*{[^}]*}\s*/g,
   "",
 );
-const body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+// The preview carries the WebP pictures only (an Artifact holds at most 511
+// files): drop the AVIF sources, so each <picture> uses its <img>.
+const body = html
+  .slice(html.indexOf("<body>") + 6, html.indexOf("</body>"))
+  .replace(/<source\s+type="image\/avif"[^>]*\/>/g, "");
 const script = readFileSync(path.join(site, "site.js"), "utf8");
 
 const demo = `<title>TussleTails Website</title>

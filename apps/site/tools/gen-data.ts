@@ -457,7 +457,7 @@ const pets = `<div class="shop-panel" id="pets" role="tabpanel" aria-labelledby=
   <div class="extra">
     <div class="extra-tx">
       <h3>A pet at your side</h3>
-      <p>A small companion follows your champion into battle and around the Plaza, joins in your emotes, and dances when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
+      <p>A small companion follows your champion into battle and around the Plaza, joins in your emotes, and dances when your side takes a round. ${["No", "One", "Two", "Three", "Four", "Five"][PET_SPECIES_IDS.length] ?? PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
       <p class="extra-note">${esc(PET_FAIR_NOTE)}</p>
     </div>
     <div class="plaza-show pet-show">
