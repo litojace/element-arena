@@ -9,6 +9,7 @@ import {
   type SnapshotMeta,
 } from "./snapshot-meta.js";
 export * from "./snapshot-meta.js";
+export * from "./legacy-courts.js";
 export * from "./snapshot-delta.js";
 import { inMeters } from "./units.js";
 export * from "./units.js";
@@ -4971,36 +4972,6 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     hazards: [],
   },
 };
-type LegacyCourtId =
-  "classic" | "tide-pools" | "ember-forge" | "shifting-ruins";
-const deepFreeze = <T>(v: T): T => {
-  if (v && typeof v === "object") {
-    for (const k of Object.keys(v))
-      deepFreeze((v as Record<string, unknown>)[k]);
-    Object.freeze(v);
-  }
-  return v;
-};
-/**
- * The four PvP courts as they were before the courts' redesign (Dec 2026).
- * A room holding a client that can't read a court from the match state
- * (an iPhone app built before) plays these, so what it draws and predicts
- * matches what the server plays. Never edit: it is what those builds have.
- */
-export const LEGACY_ARENAS: Readonly<Record<LegacyCourtId, ArenaDef>> =
-  deepFreeze(
-    // A JSON copy (not structuredClone: older iPhones' Safari lacks it).
-    JSON.parse(
-      JSON.stringify({
-        classic: ARENAS.classic,
-        "tide-pools": ARENAS["tide-pools"],
-        "ember-forge": ARENAS["ember-forge"],
-        "shifting-ruins": ARENAS["shifting-ruins"],
-      }),
-    ) as Record<LegacyCourtId, ArenaDef>,
-  );
-export const isLegacyCourt = (id: string): id is LegacyCourtId =>
-  id in LEGACY_ARENAS;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",

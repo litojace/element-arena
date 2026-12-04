@@ -639,15 +639,16 @@ export class Arena {
       this.players.some(
         (p) => !this.bots.has(p.id) && !this.courtsCapable(p.id),
       );
+    // The court it plays, legacy or not: a new build in a room with an old
+    // one draws what the server plays; old builds ignore the key.
     const layout = this.layout();
-    this.courtSent =
-      this.playsCourts() && !this.legacyCourts
-        ? {
-            obstacles: layout.obstacles,
-            hazards: layout.hazards,
-            ...(layout.shifting ? { shifting: layout.shifting } : {}),
-          }
-        : undefined;
+    this.courtSent = this.playsCourts()
+      ? {
+          obstacles: layout.obstacles,
+          hazards: layout.hazards,
+          ...(layout.shifting ? { shifting: layout.shifting } : {}),
+        }
+      : undefined;
     this.scores = Object.fromEntries(this.players.map((p) => [p.id, 0]));
     this.round = 1;
     this.winner = null;
@@ -4675,8 +4676,9 @@ export class Arena {
       roundLog: this.roundLog,
       matchId: this.matchId,
       arena: this.arenaId,
-      court: this.courtSent,
-      rushGoals: this.courtGoals,
+      // Not in the lobby, whose hidden picks send each side a whole copy.
+      court: this.phase === "lobby" ? undefined : this.courtSent,
+      rushGoals: this.phase === "lobby" ? undefined : this.courtGoals,
       hazardClock: this.hazardClock,
     };
   }

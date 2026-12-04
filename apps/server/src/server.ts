@@ -692,7 +692,8 @@ export function createArenaServer(
             : undefined;
           // Away right now: judge by the build they come back with, not
           // by the gap (an old build still reads today's courts' ids).
-          return !socket || socket.data.courts === true;
+          // Today's four courts need 1; a later build knows them too.
+          return !socket || socket.data.courts >= 1;
         }
       return true;
     };
@@ -2343,8 +2344,11 @@ export function createArenaServer(
       (socket.handshake.auth as { delta?: unknown } | undefined)?.delta === 1;
     // And one that draws a court from the match state says so: a room with
     // a client that doesn't plays the courts old builds know.
+    // The number is the court data it knows (client-caps.ts); 0 for none.
+    const courts = (socket.handshake.auth as { courts?: unknown } | undefined)
+      ?.courts;
     socket.data.courts =
-      (socket.handshake.auth as { courts?: unknown } | undefined)?.courts === 1;
+      typeof courts === "number" && Number.isFinite(courts) ? courts : 0;
     claimAccount(socket);
     if (draining || superseded) socket.emit("server-update", updateNotice());
     void loadChatBlocks(socket);

@@ -13,6 +13,7 @@ import {
   RaidCamera,
   raidFrame,
   underControls,
+  controlSidesRetry,
   type ControlSides,
   type ScreenRect,
 } from "./raid-camera";
@@ -358,8 +359,8 @@ import {
 } from "../../../packages/shared/src/index";
 import { AudioManager } from "./audio";
 import { InterpolationBuffer } from "./networking/interpolation";
-import { SNAPSHOT_AUTH, followSnapshots } from "./networking/snapshot-stream";
-import { CLIENT_CAPS } from "./networking/client-caps";
+import { followSnapshots } from "./networking/snapshot-stream";
+import { socketAuth } from "./networking/client-caps";
 import {
   LocalTimeline,
   ShotTimeline,
@@ -748,7 +749,7 @@ function recoverSnapshotMeta(code: string, rev: number) {
 const lobbySelection = new LobbySelection();
 const socket = io(import.meta.env.VITE_SERVER_URL || undefined, {
   autoConnect: false,
-  auth: { accessToken: null, ...SNAPSHOT_AUTH, ...CLIENT_CAPS },
+  auth: socketAuth(null),
 });
 // The iPhone app behind the App Store ("A new version is out", with
 // Update), or behind the server with nothing newer to install yet ("An
@@ -1011,12 +1012,14 @@ function measureRaidControls(): ControlSides {
 }
 /** The controls' sides, measured once they are laid out: a measure taken
  * before they show (the first frames of a match) is not kept, or a court's
- * camera would leave your fighter under them all match. */
+ * camera would leave your fighter under them all match; until then it is
+ * taken again every quarter second, not every frame. */
+const retryControlSides = controlSidesRetry(
+  measureRaidControls,
+  (sides) => (raidControlSides = sides),
+);
 function controlSidesNow(): ControlSides {
-  if (raidControlSides) return raidControlSides;
-  const sides = measureRaidControls();
-  if (sides.left > 0 && sides.right > 0) raidControlSides = sides;
-  return sides;
+  return raidControlSides ?? retryControlSides(performance.now());
 }
 let state: Snapshot | undefined,
   myId = "",
@@ -7138,7 +7141,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   /** Further back, above the stands: a phone's camera reaches it past the PvP badge. */
   courtBeyond = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Each court's plain ground past its walls and apron (phones look there). */
-  courtSurrounds = new Map<CourtId, Phaser.GameObjects.Image>();
+  courtSurrounds = new Map<CourtId, Phaser.GameObjects.Image[]>();
   /** Grumblecrag's raid plays on the Coliseum court (no stands strip). */
   courtRaid = false;
   /** Its pillars, shadows, rubble and crumbles (raid-grumble-pillars-rig.ts). */
@@ -7489,17 +7492,23 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         kit.paintCourtSurround(ctx, court);
         addCanvasTexture(this.textures, key, canvas);
       }
+      // Only round the court, never under its own pictures (a phone's
+      // whole screen filled once more each frame): one baked picture shown
+      // as cropped strips.
       this.courtSurrounds.set(
         court,
-        this.add
-          .image(r.x, r.y, key)
-          .setOrigin(0)
-          .setScale(1 / d)
-          .setDepth(-11),
+        kit.SURROUND_STRIPS.map((s) =>
+          this.add
+            .image(r.x, r.y, key)
+            .setOrigin(0)
+            .setScale(1 / d)
+            .setCrop((s.x - r.x) * d, (s.y - r.y) * d, s.w * d, s.h * d)
+            .setDepth(-11),
+        ),
       );
     }
-    for (const [cid, img] of this.courtSurrounds)
-      img.setVisible(standsOn && cid === court);
+    for (const [cid, imgs] of this.courtSurrounds)
+      for (const img of imgs) img.setVisible(standsOn && cid === court);
 
     if (this.courtRaid)
       this.pillarRig ??= new kit.PillarRig(this, fighterDepth);
@@ -11494,7 +11503,7 @@ accountsUI = new AccountUI({
     const previous = (
       socket.auth as { accessToken?: string | null } | undefined
     )?.accessToken;
-    socket.auth = { accessToken: token, ...SNAPSHOT_AUTH };
+    socket.auth = socketAuth(token);
     if (replacedAccount) return;
     // Already connecting or connected with this login: nothing to do. A
     // second connect() while the first waits for the server sends the
@@ -11517,7 +11526,7 @@ accountsUI = new AccountUI({
   onToken: (token) => {
     // Keep the live connection's login fresh (tokens expire hourly) and use
     // the new token if the socket ever has to reconnect.
-    socket.auth = { accessToken: token, ...SNAPSHOT_AUTH };
+    socket.auth = socketAuth(token);
     if (socket.connected) socket.emit("token", { token });
     // A connection the server refused or closed (an hour-old token on a
     // phone waking up) never retries by itself: without this, a player sat

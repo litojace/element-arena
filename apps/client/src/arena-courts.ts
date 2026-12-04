@@ -1523,6 +1523,28 @@ export const SURROUND_RECT = {
   h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
 };
 /**
+ * The parts of SURROUND_RECT drawn (world px): left and right of the court
+ * the whole height, and below its apron. Not under the world beyond the
+ * stands, the stands, the floor or the apron, which cover it: there it would
+ * fill a phone's whole screen once more every frame
+ * (tests/unit/court-surround.test.ts).
+ */
+export const SURROUND_STRIPS = [
+  {
+    x: SURROUND_RECT.x,
+    y: SURROUND_RECT.y,
+    w: COURT_SURROUND,
+    h: SURROUND_RECT.h,
+  },
+  { x: 1600, y: SURROUND_RECT.y, w: COURT_SURROUND, h: SURROUND_RECT.h },
+  {
+    x: 0,
+    y: 900 + COURT_APRON,
+    w: 1600,
+    h: SURROUND_RECT.y + SURROUND_RECT.h - (900 + COURT_APRON),
+  },
+] as const;
+/**
  * Everything past a court's left and right walls and below its apron, in
  * world px from SURROUND_RECT's corner: the court's own ground, plain and
  * darker away from the court, so a phone camera that looks past the walls

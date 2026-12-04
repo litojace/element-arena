@@ -216,6 +216,26 @@ export interface ControlSides {
   right: number;
 }
 const NO_SIDES: ControlSides = { left: 0, right: 0 };
+/**
+ * The controls' sides until they are laid out (a match's first frames):
+ * measured again at most every `every` ms, never every frame, and the first
+ * full measure (both sides) handed to `keep`.
+ */
+export function controlSidesRetry(
+  measure: () => ControlSides,
+  keep: (sides: ControlSides) => void,
+  every = 250,
+) {
+  let at = -Infinity,
+    last = NO_SIDES;
+  return (now: number): ControlSides => {
+    if (now - at < every) return last;
+    at = now;
+    last = measure();
+    if (last.left > 0 && last.right > 0) keep(last);
+    return last;
+  };
+}
 /** Room kept between your raider and the controls (world px, about a fighter's half-width). */
 const CONTROL_PAD = 55;
 

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   ARENAS,
@@ -36,10 +37,24 @@ describe("court layouts", () => {
   it("keeps today's four courts as the legacy set, frozen and unshared", () => {
     for (const id of ARENA_ROTATION) {
       const legacy = LEGACY_ARENAS[id as keyof typeof LEGACY_ARENAS];
-      expect(legacy).toEqual(ARENAS[id]);
+      const { obstacles, shifting, hazards } = ARENAS[id];
+      expect(legacy).toEqual({ obstacles, shifting, hazards });
       expect(legacy.obstacles).not.toBe(ARENAS[id].obstacles);
     }
     expect(Object.isFrozen(LEGACY_ARENAS.classic.obstacles)).toBe(true);
     expect(Object.isFrozen(LEGACY_ARENAS.classic.obstacles[0])).toBe(true);
+  });
+  it("writes the legacy courts out as data, never copied from today's courts", () => {
+    // Copied from ARENAS, they would follow a redesign of the courts, and old
+    // builds would meet walls they can't see (review, 4 Dec).
+    const src = readFileSync(
+      new URL("../../packages/shared/src/legacy-courts.ts", import.meta.url),
+      "utf8",
+    );
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    expect(code).not.toMatch(
+      /(?<![\w"])(ARENAS|OBSTACLES|PILLARS|CENTRE|vent)(?![\w"])/,
+    );
+    expect(src).not.toMatch(/^import (?!type )/m);
   });
 });

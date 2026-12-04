@@ -192,8 +192,16 @@ density as today, rather than growing the stands/apron/beyond strips of
   - **The court in the match state.** The server sends the match's court
     (walls, hazards, spawn zones, Orb Rush goals) with the snapshot, and
     clients from step 1 on draw and predict from that, not from their own
-    copy of `ARENAS`, so later courts and layout changes reach them without
-    an update (an unknown court's art falls back to a plain painted floor).
+    copy of `ARENAS`, so layout changes to the four known courts reach them
+    without an update. A build's art knows only the courts it shipped with,
+    so a court it doesn't know is drawn only by builds that say so: each new
+    court raises the capability (`courts: 2`, `3`…), and the draw uses a
+    court only when every seat's capability covers it. A step-1 build
+    (`courts: 1`) plays the four known ids, with whatever layout the server
+    sends (ruling, final review of step 1, 4 Dec).
+  - **The court in every court room's state, legacy too.** A legacy room
+    sends the legacy layout, so a new build in it draws what the server
+    plays once the four courts are re-laid-out; old builds ignore the key.
   - **Rooms with an old build play the legacy courts.** The draw uses only
     courts every player in the room can play. A player without the
     capability limits the room to today's four courts with today's layouts,
@@ -256,8 +264,8 @@ the strip with the painted world.
   under the controls (owner).
 - The four new themes as mocked up (owner: "Được đó").
 - The four old courts redesigned from scratch with new themes (owner);
-  Bamboo Dojo, Lily Marsh, Sweet Kitchen and Toy Box proposed (4 Dec,
-  awaiting the owner's look).
+  Bamboo Dojo, Lily Marsh, Sweet Kitchen and Toy Box (owner approved,
+  4 Dec: "duyệt 4 chủ đề mới thay cho sân cũ").
 - Final art for all eight: high detail, beautiful, professional (owner).
 - Spawns by player count, random, apart, in corners (owner); the per-mode
   table above (owner: "Ok làm thôi" to the proposal, with 2v2 a side per team).

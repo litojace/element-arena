@@ -2,13 +2,17 @@
  * PvP courts in the match state (docs/superpowers/specs/2026-12-04-pvp-
  * courts-redesign-design.md): a client that sends `courts: 1` at connect
  * is sent each match's court; a room with any seat whose client didn't
- * plays the courts old builds know, and is sent none.
+ * plays the courts old builds know, and is sent that court.
  */
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { io, type Socket } from "socket.io-client";
 import { createArenaServer } from "../../apps/server/src/server";
 import { fakeAccounts } from "../helpers/accounts";
-import type { Reply, WireSnapshot } from "../../packages/shared/src/index";
+import {
+  LEGACY_ARENAS,
+  type Reply,
+  type WireSnapshot,
+} from "../../packages/shared/src/index";
 
 let server: ReturnType<typeof createArenaServer>,
   accounts: ReturnType<typeof fakeAccounts>,
@@ -26,9 +30,15 @@ const emit = (
         error ? reject(error) : resolve(value),
       ),
   );
-const connect = async (courts: boolean, token = accounts.add(false).token) => {
+const connect = async (
+  courts: boolean | number,
+  token = accounts.add(false).token,
+) => {
   const socket = io(url, {
-    auth: { accessToken: token, ...(courts ? { courts: 1 } : {}) },
+    auth: {
+      accessToken: token,
+      ...(courts ? { courts: courts === true ? 1 : courts } : {}),
+    },
     transports: ["websocket"],
     reconnection: false,
   });
@@ -57,7 +67,7 @@ afterEach(async () => {
   await server.close();
 });
 
-async function duel(aCourts: boolean, bCourts: boolean) {
+async function duel(aCourts: boolean | number, bCourts: boolean | number) {
   const a = await connect(aCourts),
     b = await connect(bCourts);
   const host = await emit(a, "create", { name: "A", mode: "duel" });
@@ -70,10 +80,12 @@ async function duel(aCourts: boolean, bCourts: boolean) {
   return { a, b, arena, host };
 }
 
-it("sends no court to a room with an old build in it", async () => {
+it("sends the old court to a room with an old build in it", async () => {
   const { a, b, arena } = await duel(true, false);
   expect(arena.legacyCourts).toBe(true);
-  for (const s of [a, b]) expect(s.states.at(-1)!.court).toBeUndefined();
+  const legacy = LEGACY_ARENAS[arena.arenaId as keyof typeof LEGACY_ARENAS];
+  for (const s of [a, b])
+    expect(s.states.at(-1)!.court?.obstacles).toEqual(legacy.obstacles);
 });
 
 it("sends the court when every seat can read it", async () => {
@@ -84,6 +96,13 @@ it("sends the court when every seat can read it", async () => {
     expect(court.obstacles.length).toBeGreaterThanOrEqual(4);
     expect(court.obstacles).toEqual(arena.layout().obstacles);
   }
+});
+
+it("counts a later build's higher capability as able", async () => {
+  // Each new court raises the number (client-caps.ts): a build that knows
+  // more knows the four courts too.
+  const { arena } = await duel(2, true);
+  expect(arena.legacyCourts).toBe(false);
 });
 
 it("keeps sending to a seat that comes back on an old build", async () => {

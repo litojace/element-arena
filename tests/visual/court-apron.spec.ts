@@ -88,9 +88,11 @@ for (const size of [
           const s = (window as any).__edgeGame.scene.getScene("arena"),
             c = s.cameras.main;
           const v = c.worldView,
+            // Its strips, each the whole baked picture cropped: the
+            // picture's frame is the surround's extent.
             around = [...s.courtSurrounds]
-              .filter(([, i]: any) => i.visible)
-              .map(([, i]: any) => i);
+              .filter(([, list]: any) => list.every((i: any) => i.visible))
+              .map(([, list]: any) => list);
           return {
             bottom: v.bottom,
             aprons: [...s.courtAprons]
@@ -99,9 +101,10 @@ for (const size of [
             zoom: c.zoomX === c.zoomY,
             surround:
               around.length === 1 &&
-              around[0].x <= v.left &&
-              around[0].x + around[0].displayWidth >= v.right &&
-              around[0].y + around[0].displayHeight >= v.bottom,
+              around[0].length === 3 &&
+              around[0][0].x <= v.left &&
+              around[0][0].x + around[0][0].displayWidth >= v.right &&
+              around[0][0].y + around[0][0].displayHeight >= v.bottom,
           };
         });
         // The camera may look past the apron as far as a raid's (RAID_OVERSCROLL),
@@ -403,8 +406,8 @@ for (const size of [
             const s = (window as any).__edgeGame.scene.getScene("arena"),
               v = s.cameras.main.worldView;
             const around = [...s.courtSurrounds]
-              .filter(([, i]: any) => i.visible)
-              .map(([, i]: any) => i);
+              .filter(([, list]: any) => list.every((i: any) => i.visible))
+              .map(([, list]: any) => list[0]);
             return (
               around.length === 1 &&
               around[0].x <= v.left &&

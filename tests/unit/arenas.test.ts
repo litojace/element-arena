@@ -5,6 +5,7 @@ import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import {
   ARENAS,
   ARENA_ROTATION,
+  LEGACY_ARENAS,
   CHARACTERS,
   OBSTACLES,
   RULES,
@@ -80,7 +81,7 @@ describe("arenas", () => {
       expect(practice.arenaId).toBe("classic");
     }
   });
-  it("sends its court only when every seat can read it", () => {
+  it("sends the court it plays: the old one when a seat can't read courts", () => {
     const a = new Arena("CAPS");
     a.rotateArenas = true;
     a.add("one", "One", "voltkit");
@@ -88,7 +89,11 @@ describe("arenas", () => {
     a.courtsCapable = (id) => id !== "two";
     a.start();
     expect(a.legacyCourts).toBe(true);
-    expect(a.snapshot().court).toBeUndefined();
+    // New builds in the room draw what the server plays, even once the
+    // courts are redesigned; old builds ignore the key (review, 4 Dec).
+    const legacy = LEGACY_ARENAS[a.arenaId as keyof typeof LEGACY_ARENAS];
+    expect(a.snapshot().court?.obstacles).toBe(legacy.obstacles);
+    expect(a.snapshot().court?.hazards).toBe(legacy.hazards);
     expect(a.snapshot().rushGoals).toBeUndefined();
     a.courtsCapable = () => true;
     a.start();
@@ -99,6 +104,19 @@ describe("arenas", () => {
       hazards: def.hazards,
       ...(def.shifting ? { shifting: def.shifting } : {}),
     });
+  });
+  it("sends no court back in the lobby", () => {
+    // A PvP lobby sends each side its own whole copy every tick (hidden
+    // picks): a court there is bytes for nothing (review, 4 Dec).
+    const a = new Arena("LOBBY");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.start();
+    expect(a.snapshot().court).toBeDefined();
+    a.phase = "lobby";
+    expect(a.snapshot().court).toBeUndefined();
+    expect(a.snapshot().rushGoals).toBeUndefined();
   });
   it("a raid room never sends a PvP court", () => {
     const a = createRaidArena("CAPRAID", "tidewyrm");
