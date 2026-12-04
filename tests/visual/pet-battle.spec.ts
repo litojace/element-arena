@@ -258,10 +258,11 @@ for (const size of [
     // Gone again: nothing stays in the way.
     await page.waitForTimeout(1800);
     expect((await pet(page))!.texts).toBeLessThanOrEqual(shown - 2);
-    // You win: your pet celebrates beside you, facing you (owner, 4 Dec:
-    // "cho pet trong trận cũng làm trò khi thắng"), a cheer, a spin round
-    // through its sides (its back too: a turn, not a card's flip), a hop
-    // and a dance. Watched each frame: CI's slow renderer may look late.
+    // You take a round: over the break your pet celebrates beside you,
+    // facing you (owner, 4 Dec: "cho pet trong trận cũng làm trò khi
+    // thắng"), a cheer, a spin round through its sides (its back too: a
+    // turn, not a card's flip), a hop and a dance. Watched each frame:
+    // CI's slow renderer may look late.
     await page.evaluate(() => {
       const w = window as any,
         f = w.__petGame.scene.getScene("arena").pets.get("me");
@@ -275,8 +276,10 @@ for (const size of [
         requestAnimationFrame(look);
       };
       look();
-      w.__snap.phase = "finished";
-      w.__snap.winner = "me";
+      w.__snap.phase = "intermission";
+      w.__snap.roundWinner = "me";
+      w.__snap.roundWinnerTeam = 0;
+      w.__snap.remaining = 60;
       w.__push();
     });
     await expect
@@ -313,6 +316,23 @@ for (const size of [
       ),
     ).toBe("front");
     await snap(page, info, `pet-battle-${size.width}-won`);
+    // The match won: the results sheet covers the arena, and the pet
+    // stops (owner, 4 Dec: only between rounds).
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__snap.phase = "finished";
+      w.__snap.winner = "me";
+      w.__push();
+    });
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            (window as any).__petGame.scene.getScene("arena").pets.get("me")
+              .trick,
+        ),
+      )
+      .toBe(null);
     expect(errors).toEqual([]);
     await context.close();
   });

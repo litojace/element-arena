@@ -60,9 +60,10 @@ export const PET_SIZE = 44;
 const BEHIND = 44,
   BESIDE = 10;
 /**
- * Its victory routine while its side has won (owner, 4 Dec: "cho pet
- * trong trận cũng làm trò khi thắng nha"), round and round until the
- * results: a cheer, a spin, a hop, a cheer and a dance, facing you.
+ * Its victory routine while its side has taken a round (owner, 4 Dec:
+ * "cho pet trong trận cũng làm trò khi thắng nha"; only between rounds,
+ * not the match's win, which the results sheet covers), until the next
+ * round: a cheer, a spin, a hop, a cheer and a dance, facing you.
  */
 export const PET_VICTORY: readonly PetTrick[] = [
   "cheer",
@@ -135,7 +136,7 @@ export interface PetFrame {
   flat: number;
   /** Open ground at a ground point (no wall or pillar), for its wanders. */
   free?: (x: number, y: number) => boolean;
-  /** Its champion's side won the match or the round: it celebrates. */
+  /** Its champion's side took the round (the break before the next): it celebrates. */
   victory?: boolean;
 }
 

@@ -150,16 +150,17 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   plate, on a band in the caster's colour. It rises and fades after about
   0.8 s, once per 1.5 s per caster.
 - With Reduce motion, both show still and leave after about a second.
-- **Its side wins** (owner, 4 Dec 2026: "cho pet trong trận cũng làm trò
-  khi thắng nha"): the match, or a round in a match of rounds, as its
-  champion's own victory pose (the same `victory` in `main.ts`). The pet
-  stops wandering, turns to face you at its champion's heel and runs its
-  victory routine until the next round or the results (`PET_VICTORY`): a
-  cheer, a spin, a hop, a cheer and a dance, over and over. A cheer or a
-  spin throws a few sparks of its colours through the effects engine
-  (none at Low or with Reduce motion; with Reduce motion it stays still).
-  A round's win shows over the arena; the match's own is mostly behind
-  the results sheet, which opens at once.
+- **Its side takes a round** (owner, 4 Dec 2026: "cho pet trong trận cũng
+  làm trò khi thắng nha"; then "lúc thắng cả trận màn hình kết quả che hết
+  thì ko cần ... chỉ lúc giữa mỗi trận nhỏ thôi"): over the break before
+  the next round, as its champion strikes its victory pose (the same
+  `victory` in `main.ts`, in `intermission` only). The pet stops
+  wandering, turns to face you at its champion's heel and runs its victory
+  routine until the next round (`PET_VICTORY`): a cheer, a spin, a hop, a
+  cheer and a dance, over and over. A cheer or a spin throws a few sparks
+  of its colours through the effects engine (none at Low or with Reduce
+  motion; with Reduce motion it stays still). Not the match's win: the
+  results sheet covers the arena at once.
 - `tests/visual/pet-battle.spec.ts` checks:
   - the pet is shown, in parts, and its size;
   - its parts move while it stands;

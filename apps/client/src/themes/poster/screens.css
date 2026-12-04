@@ -1640,6 +1640,241 @@
   color: var(--el);
 }
 
+/* ── The match's boxed cards: a pause ("Opponent disconnected"), and in
+      practice a round's break and the result (they don't take the whole
+      screen there, main.ts). They were still the look underneath's dark
+      card 20 px round, its title in mixed case (owner, 4 Dec 2026: "update
+      lại mấy panel giữa trận ... còn bo tròn góc"). Now a Poster panel's
+      board, square with its hard shadow; the title Anton capitals and the
+      kicker the element colour, as the round's break over the whole
+      screen. The whole-screen moments (countdown, Reveal, break, results)
+      are styled above and in sheets.css. The card's own rule names #battle:
+      the battle's glass (ui/aero.css) takes no shadow, and its :is() list
+      weighs two ids. ── */
+:root[data-ui="poster"]
+  #battle
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card {
+  border: 0;
+  border-radius: 0;
+  background: var(--board-dots), var(--board);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, 0.45);
+  color: var(--paper);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  > h2 {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-shadow: none;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  > .eyebrow {
+  color: var(--el);
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  .live-seconds {
+  color: var(--el);
+}
+
+/* Inside practice's result card: the score in Anton (at the sizes
+   style.css gives it, a phone's smaller), the recap an ink table with its
+   hard shadow, the line over the buttons a Poster rule: the results sheet
+   (above) on the board's dark. */
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  .result-score
+  b {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  .result-score
+  i {
+  color: var(--el);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  .result-score
+  > span {
+  color: var(--paper);
+  font-weight: 700;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  table.recap {
+  background: var(--ink);
+  border: 1px solid var(--ui-line-2);
+  border-radius: 0;
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.45);
+  color: var(--paper);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  table.recap
+  thead
+  th {
+  padding-top: 8px;
+  color: #b8b8c0;
+  font-family: var(--font-body);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  table.recap
+  tbody
+  th {
+  padding-left: 10px;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  table.recap
+  td {
+  color: var(--paper);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(18px * var(--text-scale, 1));
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  table.recap
+  tr {
+  border-radius: 0;
+  box-shadow: none;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  table.recap
+  tr.me {
+  background: var(--ink-3);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  table.recap
+  .mvp {
+  border-radius: 0;
+  color: var(--ink);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  .panel-actions {
+  border-top: 3px solid var(--ui-line-2);
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay:not(
+    .is-sheet,
+    .is-break,
+    .is-countdown,
+    .is-reveal
+  )
+  > .overlay-card
+  .panel-actions
+  > :is(p, span, small) {
+  color: var(--paper);
+  font-weight: 700;
+}
+
 /* The stars a boss doesn't have, after the ones it has: dim, but still a
    3:1 shape on the banner. */
 :root[data-ui="poster"] :is(.room-stars, .rh-stars) i {

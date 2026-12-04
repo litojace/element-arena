@@ -10112,7 +10112,10 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           // Its wanders keep to open ground: the court's walls and pillars
           // (the rules' own ground, its feet as deep below as its champion's).
           free: (px, py) => !blocked(px, py - (feetY - y), 14),
-          victory,
+          // Its side took the round: it celebrates over the round's break.
+          // Not the match's win: the results sheet covers the arena then
+          // (owner, 4 Dec).
+          victory: victory && state.phase === "intermission",
         });
       }
       if (serverPlayer.statuses.some((s) => s.kind === "shield")) {
