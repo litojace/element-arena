@@ -59,5 +59,30 @@ const lines: Lines<typeof front> = {
     "Este enlace del email expiró o ya se usó. Si ya confirmaste tu email, solo inicia sesión.",
   "front.link.emailFailed":
     "Ese enlace del email no funcionó. Inténtalo otra vez.",
+  "front.quick.language": "Idioma",
+  "front.curtain.title": "Abriendo la arena…",
+  "front.curtain.paused": "Conexión en pausa",
+  "front.curtain.offline": "Estás sin conexión",
+  "front.curtain.connecting": "Conectando con el servidor…",
+  "front.curtain.waking":
+    "El servidor se está despertando. Entrarás solo en cuanto esté listo.",
+  "front.curtain.offlineText":
+    "Estás sin conexión. Volveremos a conectar cuando vuelva tu internet.",
+  "front.curtain.failed":
+    "La conexión está tardando más de lo normal. Revisa tu internet e inténtalo otra vez.",
+  "front.curtain.retry": "Reintentar",
+  "front.curtain.connected": "Conectado. Entrando a la arena…",
+  "front.curtain.entering": "Entrando a la arena…",
+  "front.curtain.aria": "Conectando con TussleTails",
+  "front.curtain.bar": "Conexión con el servidor",
+  "front.curtain.barReady": "Conectado",
+  "front.curtain.barOffline": "Esperando tu conexión",
+  "front.curtain.barFailed": "Conexión en pausa. Inténtalo otra vez.",
+  "front.curtain.barWaiting": "Esperando al servidor",
+  "front.curtain.account": "Revisando tu cuenta…",
+  "front.curtain.profile": "Cargando tu perfil…",
+  "front.curtain.plaza": "Entrando a Elemental Plaza…",
+  "front.curtain.fighter": "Preparando a tu luchador…",
+  "front.curtain.lobby": "Preparando el Lobby…",
 };
 export default lines;

@@ -15,12 +15,11 @@
  *   Chinese, Japanese or Korean glyphs and fonts (themes/poster/fonts.css).
  * - Kept on this device (`ea-locale`), like Vibration and Reduce motion.
  *
- * While most screens are still English, the picker (Settings → Display →
- * Language) is offered only on a device that opened the game with
- * `?lang=vi` (or es, zh-Hans, ja, ko, en) once: the owner and reviewers can
- * read the translated screens, and players don't get a half-translated
- * game. `LANGUAGES_FOR_EVERYONE` turns it on for all, and the device's own
- * language then picks the first one (docs/localization.md, "Rollout").
+ * Every player gets the picker (owner, 4 Dec 2026): Settings → Display →
+ * Language, and Language in the title screen's MENU, before signing in.
+ * The first visit follows the device's own language; `?lang=vi` (or es,
+ * zh-Hans, ja, ko, en) picks one and keeps it (docs/localization.md,
+ * "Rollout").
  */
 import type { Locale } from "./define";
 import { ENGLISH, LOCALES, type MessageKey, type Messages } from "./lines";
@@ -58,9 +57,6 @@ export async function loadLines(id: Locale): Promise<Messages | null> {
     return null;
   }
 }
-
-/** Every player gets the picker, and the device's language at first. */
-export const LANGUAGES_FOR_EVERYONE = false;
 
 const KEY = "ea-locale";
 
@@ -104,7 +100,7 @@ function write(value: Locale) {
   }
 }
 
-/** `?lang=xx` in the address: that language, kept, and the picker shown. */
+/** `?lang=xx` in the address: that language, kept. */
 function fromAddress(): Locale | null {
   if (typeof location === "undefined") return null;
   const asked = new URLSearchParams(location.search).get("lang");
@@ -118,7 +114,7 @@ function start(): Locale {
   if (asked) return asked;
   const kept = read();
   if (isLocale(kept)) return kept;
-  return LANGUAGES_FOR_EVERYONE ? deviceLocale() : "en";
+  return deviceLocale();
 }
 
 let current: Locale = start();
@@ -154,10 +150,6 @@ apply();
 
 /** The player's language. */
 export const locale = () => current;
-
-/** Whether Settings offers the picker on this device (see above). */
-export const languagePickerOffered = () =>
-  LANGUAGES_FOR_EVERYONE || read() !== null;
 
 /**
  * Switch language, for the next visits and, once its lines have loaded,

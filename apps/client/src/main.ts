@@ -272,15 +272,7 @@ import {
 import { watchGlint } from "./glint";
 import { PROFILE_COPY_KEY } from "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
-import {
-  LOCALES,
-  languagePickerOffered,
-  locale,
-  setLocale,
-  t,
-  translated,
-  type Locale,
-} from "./i18n";
+import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
 import { abilityIcon } from "./ability-icons";
 import { TouchControls } from "./touch-controls";
 import type Phaser from "phaser";
@@ -3034,6 +3026,7 @@ document.addEventListener("keydown", (event) => {
 /** The front door's quick buttons (title-screen.ts). */
 function quickAction(action: QuickAction) {
   if (action === "settings") return showSettings();
+  if (action === "language") return showLanguages("menu");
   if (action === "help") return showHowToPlay();
   if (action === "support")
     return void window.open(SUPPORT_URL, "_blank", "noopener");
@@ -6255,11 +6248,11 @@ function graphicsRow() {
   const setting = graphicsSetting();
   const option = (value: GraphicsSetting, label: string) =>
     `<button type="button" role="radio" data-graphics="${value}" aria-checked="${setting === value}">${label}</button>`;
-  return `<div class="st-row st-graphics"><span class="st-row-text"><b id="prefs-graphics">${t("settings.graphics")}</b><small class="prefs-graphics-note">${graphicsNote(setting)}</small></span><div class="prefs-choice" role="radiogroup" aria-labelledby="prefs-graphics">${option("auto", t("settings.graphics.auto"))}${option("high", t("settings.graphics.high"))}${option("low", t("settings.graphics.low"))}</div></div>${softwareRendering() ? GPU_OFF_NOTE : ""}`;
+  return `<div class="st-row st-graphics"><span class="st-row-text"><b id="prefs-graphics">${t("settings.graphics")}</b><small class="prefs-graphics-note">${graphicsNote(setting)}</small></span><div class="prefs-choice" role="radiogroup" aria-labelledby="prefs-graphics">${option("auto", t("settings.graphics.auto"))}${option("high", t("settings.graphics.high"))}${option("low", t("settings.graphics.low"))}</div></div>${softwareRendering() ? gpuOffNote() : ""}`;
 }
 /** Shown when the browser draws without the graphics card (gpu-check.ts). */
-const GPU_OFF_NOTE =
-  '<p class="prefs-gpu-off" role="note"><b>This browser is not using the graphics card</b>, so the game is drawn by the processor and can lag on any setting. In Edge: Settings → System and performance → turn on “Use graphics acceleration when available”, then restart Edge (in Chrome: Settings → System). If it is already on, the computer’s graphics driver may need an update.</p>';
+const gpuOffNote = () =>
+  `<p class="prefs-gpu-off" role="note">${t("settings.gpuOff", { title: `<b>${t("settings.gpuOff.title")}</b>` })}</p>`;
 function graphicsNote(setting: GraphicsSetting) {
   if (setting === "high") return t("settings.graphics.note.high");
   if (setting === "low") return t("settings.graphics.note.low");
@@ -6498,35 +6491,36 @@ function setConnection(text = connection.text, online = false) {
 const onOff = (on: boolean) => t(on ? "common.on" : "common.off");
 /**
  * Settings → Display → Language (i18n/index.ts): the language by its own
- * name. Offered only where `languagePickerOffered()` says, while most
- * screens are still English (docs/localization.md, "Rollout").
+ * name.
  */
 function languageRow() {
-  if (!languagePickerOffered()) return "";
   const name = LOCALES.find((l) => l.id === locale())!.name;
   return `<div class="st-row"><span class="st-row-text"><b id="prefs-language">${t("settings.language")}</b><small>${t("settings.language.note")}</small></span><button type="button" id="settings-language" class="secondary btn-secondary st-action" aria-describedby="prefs-language" lang="${locale()}">${iconLabel("language", name)}</button></div>`;
 }
-/** Settings → Language: each language in its own words, the one in use
- *  marked; picking one shows Settings again in it. */
-function showLanguages() {
+/** The Language list, from Settings or the front door's MENU: each
+ *  language in its own words, the one in use marked; picking another loads
+ *  the game again in it. Only Settings' list has a way back to Settings. */
+function showLanguages(from: "settings" | "menu" = "settings") {
   const list = LOCALES.map(
     (l) =>
       `<li><button type="button" class="secondary btn-secondary lang-choice" data-locale="${l.id}" lang="${l.id}" aria-pressed="${l.id === locale()}">${l.name}</button></li>`,
   ).join("");
   dialog(
-    `<div class="language-screen" data-dialog-size="s"><button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button><h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
+    `<div class="language-screen" data-dialog-size="s">${from === "settings" ? `<button type="button" class="quiet" id="language-back">${iconLabel("back", t("settings.title"))}</button>` : ""}<h2>${t("settings.language")}</h2><ul class="lang-list">${list}</ul></div>`,
   );
-  $("language-back").onclick = showSettings;
+  const back = () =>
+    from === "settings" ? showSettings() : $("close-dialog").click();
+  if (from === "settings") $("language-back").onclick = back;
   for (const b of Array.from(
     document.querySelectorAll<HTMLButtonElement>("[data-locale]"),
   ))
     b.onclick = () => {
       const id = b.dataset.locale as Locale;
-      if (id === locale()) return showSettings();
+      if (id === locale()) return back();
       void setLocale(id); // Kept at once; the reload loads its lines.
       // Every screen in the new language at once, the Lobby behind this
-      // one too: the game loads again (only offered in the hub, never in a
-      // match, so nothing is lost).
+      // one too: the game loads again (offered in the hub and at the front
+      // door, never in a match, so nothing is lost).
       location.reload();
     };
 }
@@ -6626,7 +6620,7 @@ function showSettings() {
     window.open(INSTAGRAM_URL, "_blank", "noopener"),
   );
   on("settings-credits", showCredits);
-  on("settings-language", showLanguages);
+  on("settings-language", () => showLanguages());
   on("settings-privacy", () => window.open(PRIVACY_URL, "_blank", "noopener"));
   on("settings-skills", showSkills);
   on("exit-room", () => void leave());

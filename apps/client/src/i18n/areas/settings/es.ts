@@ -116,5 +116,8 @@ const lines: Lines<typeof settings> = {
   "skills.basic": "Ataque básico · sin enfriamiento",
   "skills.ultimate": "Definitiva · se carga peleando",
   "skills.slot": "Habilidad {n} · {seconds} s de enfriamiento",
+  "settings.gpuOff.title": "Este navegador no está usando la tarjeta gráfica",
+  "settings.gpuOff":
+    "{title}, así que el juego lo dibuja el procesador y puede ir lento con cualquier ajuste. En la configuración del navegador → Sistema, activa la aceleración por hardware y reinicia el navegador. Si ya está activada, puede que el controlador de la tarjeta gráfica necesite actualizarse.",
 };
 export default lines;
