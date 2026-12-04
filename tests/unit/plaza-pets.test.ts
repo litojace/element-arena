@@ -130,12 +130,14 @@ describe("a pet in the Plaza", () => {
     }
     // Pressed against the edge it stands still: no trot on the spot.
     expect(pet.moving).toBe(false);
-    // Wandering about you on the dock, it keeps to the planks too.
-    for (let i = still; i < still + 600; i++) {
+    // On its errands about you on the dock, it keeps to the planks too.
+    let wandered = false;
+    for (let i = still; i < still + 2400; i++) {
       pet.step(me, 1 / 60, i / 60, false);
       onPlanks();
+      wandered ||= pet.roam.active;
     }
-    expect(pet.roam.active).toBe(true);
+    expect(wandered).toBe(true);
   });
 
   it("jumps to its person after a teleport, and stands still with Reduce motion", () => {

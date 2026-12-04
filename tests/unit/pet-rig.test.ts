@@ -10,6 +10,7 @@ import {
   PET_TRICK_SECONDS,
   spinTurn,
   spinYaw,
+  TURN_STEP,
   IDENTITY,
   PetAnimator,
   decompose,
@@ -213,6 +214,7 @@ describe("walking", () => {
   it("strides from the side, and from the front or back only lifts its feet", () => {
     const reach = (view: "front" | "side" | "back") => {
       const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
+      a.reset(false, view);
       let x = 0,
         y = 0,
         lean = 0;
@@ -342,17 +344,72 @@ describe("tricks and turns", () => {
     }
   });
 
-  it("turning to a new view squeezes through, then is itself again", () => {
-    const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
-    for (let f = 0; f < 30; f++) frame(a, f / 60);
-    const sx: number[] = [];
-    for (let f = 0; f < 30; f++) {
-      frame(a, 0.5 + f / 60, { view: "side" });
-      sx.push(a.pose.body.sx);
+  // Owner, 4 Dec: "xem lại animation xoay lúc pet chuyển góc nhìn ...
+  // làm nó giống như tờ giấy". A turn goes round through its drawings,
+  // never squeezing its picture to a line and back mirrored.
+  /** The drawings a turn shows, from (view, flip) to (view, flip). */
+  const turn = (
+    from: [PetView, boolean],
+    to: [PetView, boolean],
+    id = "pet-quillpup-classic",
+  ) => {
+    const a = new PetAnimator(skin(id), 1);
+    a.reset(from[1], from[0]);
+    frame(a, 0, { view: from[0], flip: from[1] });
+    const seen: string[] = [];
+    const faces = new Set<number>();
+    const widths: number[] = [];
+    let done = Infinity;
+    for (let f = 1; f < 60; f++) {
+      frame(a, f / 60, { view: to[0], flip: to[1] });
+      const key =
+        a.view === "front" || a.view === "back"
+          ? a.view
+          : `${a.view}:${a.face < 0 ? "right" : "left"}`;
+      if (seen.at(-1) !== key) seen.push(key);
+      faces.add(a.face);
+      widths.push(a.pose.body.sx);
+      if (key === seen.at(-1) && done === Infinity && a.view === to[0])
+        done = f / 60;
     }
-    expect(a.view).toBe("side");
-    expect(Math.min(...sx)).toBeLessThan(0.85);
-    expect(sx.at(-1)!).toBeGreaterThan(0.97);
+    return { seen, faces, widths, done, a };
+  };
+  it("turning to its other side goes round past its face, never flat", () => {
+    const r = turn(["side", false], ["side", true]);
+    expect(r.seen).toEqual([
+      "front3q:left",
+      "front",
+      "front3q:right",
+      "side:right",
+    ]);
+    // Its drawing is always facing one way or the other, never in between
+    // (in between is a sheet of paper edge on).
+    expect([...r.faces].sort()).toEqual([-1, 1]);
+    expect(Math.min(...r.widths)).toBeGreaterThan(0.97);
+    // Quick: about a fifth of a second.
+    expect(r.done).toBeLessThanOrEqual(4 * TURN_STEP + 2 / 60);
+  });
+  it("turning to walk up or down goes round through its three-quarters", () => {
+    expect(turn(["front", false], ["side", false]).seen).toEqual([
+      "front3q:left",
+      "side:left",
+    ]);
+    expect(turn(["side", true], ["back", true]).seen).toEqual([
+      "back3q:right",
+      "back",
+    ]);
+    // Half round from its face: round the side it ends up facing.
+    expect(turn(["front", true], ["back", true]).seen).toEqual([
+      "front3q:right",
+      "side:right",
+      "back3q:right",
+      "back",
+    ]);
+    // From its back to its other side: past its face is too far; the short way.
+    expect(turn(["back", false], ["side", true]).seen).toEqual([
+      "back3q:right",
+      "side:right",
+    ]);
   });
 
   it("a giggle shuts its eyes happily", () => {
@@ -361,15 +418,34 @@ describe("tricks and turns", () => {
     expect(a.pose.eyes.sy).toBeLessThan(0.4);
   });
 
-  it("turns round through a quick turn, not a jump", () => {
+  it("turned mid-turn, it carries on round from where it is", () => {
     const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
-    const faces: number[] = [];
-    for (let f = 0; f < 30; f++) {
-      frame(a, f / 60, { flip: true });
-      faces.push(a.face);
+    a.reset(false, "side");
+    frame(a, 0, { view: "side", flip: true });
+    frame(a, 1 / 60, { view: "side", flip: true });
+    expect(a.view).toBe("front3q");
+    // Told back the other way: it turns back, not on round past its face.
+    for (let f = 2; f < 30; f++)
+      frame(a, f / 60, { view: "side", flip: false });
+    expect(a.view).toBe("side");
+    expect(a.face).toBe(1);
+  });
+
+  it("a sniff bows its head to the ground and half shuts its eyes", () => {
+    for (const id of [
+      "pet-sproutling-classic",
+      "pet-quillpup-classic",
+      "pet-shellkin-classic",
+    ]) {
+      const a = new PetAnimator(skin(id), 1);
+      frame(a, 1, { trick: "sniff", trickP: 0.5 });
+      expect(a.pose.eyes.sy, id).toBeLessThan(0.7);
+      expect(a.pose.eyes.y, id).toBeGreaterThan(1);
+      if (id !== "pet-sproutling-classic")
+        expect(a.pose.head.y, id).toBeGreaterThan(2);
+      // It stays on the ground: a sniff is no hop.
+      expect(trickPose("sniff", 0.5, 1).lift).toBe(0);
     }
-    expect(faces.some((v) => v > -0.9 && v < 0.9)).toBe(true);
-    expect(faces.at(-1)).toBe(-1);
   });
 
   it("the eyes and ears go with the head", () => {
@@ -460,11 +536,11 @@ describe("a spin turns round like a fighter, not a card", () => {
     expect(order("side", true)).toEqual(from(6));
     expect(order("front3q", true)).toEqual(from(7));
   });
-  it("never flattens: the whole pet stays at least 0.9 wide", () => {
+  it("never flattens: the whole pet keeps its width", () => {
     let narrowest = Infinity;
     for (let q = 0; q <= 1; q += 0.002)
       narrowest = Math.min(narrowest, trickPose("spin", q, 0).sx);
-    expect(narrowest).toBeGreaterThanOrEqual(0.9 - 1e-9);
+    expect(narrowest).toBeGreaterThanOrEqual(1 - 1e-9);
     // Crouched before it, squashed landing after.
     expect(trickPose("spin", 0.07, 0).sy).toBeLessThan(0.95);
     expect(trickPose("spin", 0.93, 0).sy).toBeLessThan(0.95);
@@ -509,34 +585,48 @@ describe("a spin turns round like a fighter, not a card", () => {
       Math.max(...[0.3, 0.5, 0.7].map((q) => trickPose("spin", q, 0).lift)),
     ).toBeGreaterThan(6);
   });
-  it("its face slides toward the side it turns to; its tail the other way", () => {
-    const skin = PET_SKIN_BY_ID["pet-quillpup-classic"];
-    const a = new PetAnimator(skin, 1);
-    a.reset(false, "front");
-    // A little past the front's own angle, before the swap to its side.
-    let q = 0;
-    while (spinTurn("front", false, q).delta < Math.PI / 8 - 0.03) q += 0.001;
-    expect(spinTurn("front", false, q).view).toBe("front");
-    const step = (p: number) =>
-      a.step({
-        dt: 0.016,
-        t: 1,
-        speed: 0,
-        flip: false,
-        airborne: true,
-        trick: "spin",
-        trickP: p,
-        view: "front",
-      });
-    step(0);
-    const rest = a.matrices();
-    const eyes0 = rest.eyes![4],
-      tail0 = rest.tail![4];
-    step(q);
-    const m = a.matrices();
-    // (The art faces left: toward the left is -x.)
-    expect(m.eyes![4] - eyes0).toBeLessThan(-4);
-    expect(m.tail![4] - tail0).toBeGreaterThan(2.5);
-    expect(a.view).toBe("front");
+  // Owner, 4 Dec: "animation xoay vòng thì còn lộ ra mắt mũi miệng và các
+  // bộ phận cơ thể bị lệch lạc do thiếu góc". Each drawing of the turn is
+  // shown as drawn: its eyes stay on its face and its limbs on its body.
+  it("shows each drawing whole: no part slides off where it is drawn", () => {
+    for (const id of [
+      "pet-sproutling-classic",
+      "pet-quillpup-classic",
+      "pet-shellkin-classic",
+    ]) {
+      const a = new PetAnimator(PET_SKIN_BY_ID[id], 1);
+      a.reset(false, "front");
+      for (let q = 0.13; q < 0.9; q += 0.01) {
+        a.step({
+          dt: 0.013,
+          t: 1,
+          speed: 0,
+          flip: false,
+          airborne: true,
+          trick: "spin",
+          trickP: q,
+          view: "front",
+        });
+        const sk = a.skeleton;
+        for (const bone of [
+          "eyes",
+          "head",
+          "armL",
+          "armR",
+          "earL",
+          "earR",
+          "legBL",
+          "legBR",
+        ] as const) {
+          if (!sk[bone]) continue;
+          // Across, each part stays where its drawing has it.
+          expect(Math.abs(a.pose[bone].x), `${id} ${bone} ${q}`).toBeLessThan(
+            1e-9,
+          );
+        }
+        // Its arms hang as drawn (raised, they swung off its back).
+        expect(Math.abs(a.pose.armL.r), `${id} ${q}`).toBeLessThan(0.1);
+      }
+    }
   });
 });
