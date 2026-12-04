@@ -1312,9 +1312,6 @@ export function openPlaza(options) {
   const art = new Map();
   // The <img> (its src shows in cards and the feed) carries `sprite`, the
   // bitmap the canvas draws once it is painted (see plaza-sprite.ts).
-  // Drawn without the champion's brush marks ("materials"), like the back
-  // and side views: at the Plaza's size they don't show, and they cost most
-  // of a fighter's paint (plaza-sprite.ts, bakeView).
   // `colour`: the all-fighter Skin slot (a palette such as candy-colours),
   // shown when no champion skin is worn, as in battle and on portraits.
   const imageFor = (character, skin, colour = null) => {
@@ -1323,7 +1320,7 @@ export function openPlaza(options) {
     if (!im) {
       im = new Image();
       im.decoding = "async";
-      im.src = options.art(character, skin, "materials", colour);
+      im.src = options.art(character, skin, false, colour);
       im.sprite = null;
       bakeSprite(im, options.art(character, skin, true, colour)).then(
         (sprite) => (im.sprite = sprite),

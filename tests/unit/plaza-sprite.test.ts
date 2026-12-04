@@ -23,7 +23,7 @@ const alpha = (...boxes: [number, number, number, number][]) => {
   return d;
 };
 const overlayMasks = (svg: string) =>
-  (svg.match(/mask="url\(#[^)"]*-(?:m|surface)-[^)"]*\)"/g) ?? []).length;
+  (svg.match(/mask="url\(#[^)"]*-m-[^)"]*\)"/g) ?? []).length;
 
 describe("Plaza fighter sprites", () => {
   it("are painted at twice the pixels on dense screens, so phones show them sharp", () => {
@@ -68,7 +68,6 @@ describe("Plaza fighter sprites", () => {
         const full = fighterArt(id, undefined, look);
         const flat = fighterArt(id, undefined, look, true);
         const label = `${id} ${look?.skin ?? "original"}`;
-        expect(overlayMasks(full), label).toBeGreaterThan(0);
         expect(overlayMasks(flat), label).toBe(0);
         expect(flat, label).not.toContain("<pattern");
         // Everything else (accessories, awakenings, the face) is still drawn.
@@ -81,14 +80,10 @@ describe("Plaza fighter sprites", () => {
     expect(patterned).toBeGreaterThan(10);
   });
 
-  it("drops only the champion's brush marks at the Plaza's level, keeping a skin's pattern", () => {
-    // The Plaza draws every view without the material marks (a fifth of
-    // the paint, invisible at its size), but a skin bought for its pattern
-    // shows it from every side (plaza-sprite.ts, bakeView).
-    const marks = (svg: string) =>
-      (svg.match(/mask="url\(#[^)"]*-surface-[^)"]*\)"/g) ?? []).length;
-    const pattern = (svg: string) =>
-      (svg.match(/mask="url\(#[^)"]*-m-[^)"]*\)"/g) ?? []).length;
+  it("shows a skin's pattern from every side, and drops it only when flat", () => {
+    // The Plaza paints the front, back and side views (plaza-sprite.ts,
+    // bakeView) at the full level: a skin bought for its pattern shows it
+    // whichever way its fighter faces.
     let patterned = 0;
     for (const id of FIGHTER_IDS)
       for (const look of [
@@ -99,13 +94,12 @@ describe("Plaza fighter sprites", () => {
       ])
         for (const dir of ["down", "up", "left"] as const) {
           const full = fighterArt(id, undefined, look, false, dir);
-          const plaza = fighterArt(id, undefined, look, "materials", dir);
+          const flat = fighterArt(id, undefined, look, true, dir);
           const label = `${id} ${look?.skin ?? "original"} ${dir}`;
-          expect(marks(full), label).toBeGreaterThan(0);
-          expect(marks(plaza), label).toBe(0);
-          expect(pattern(plaza), label).toBe(pattern(full));
-          expect(overlayMasks(plaza), label).toBe(pattern(full));
-          if (pattern(full)) patterned++;
+          if (!look || !SKIN_ART[look.skin]?.pattern)
+            expect(overlayMasks(full), label).toBe(0);
+          expect(overlayMasks(flat), label).toBe(0);
+          if (overlayMasks(full)) patterned++;
         }
     expect(patterned).toBeGreaterThan(30);
   });

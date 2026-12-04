@@ -4,9 +4,11 @@ import { RAID_COSMETICS } from "../../../packages/shared/src/raid";
 import { LOOK_ITEM_BY_ID } from "../../../packages/shared/src/shop";
 import {
   DRAWN_ENTRANCES,
+  ENTRANCE_FRAME,
   drawCollectionAura,
   drawCollectionEntrance,
   drawCollectionVictory,
+  entranceReach,
   playCollectionEntrance,
 } from "./skins/collection-fx";
 import { canvasGraphics } from "./skins/fx-canvas";
@@ -136,13 +138,10 @@ function draw(live: Live, now: number, paint = true) {
     // World units around the fighter's feet, fitted to the thumbnail: an
     // effect alone fills it (the Shop's tiles drew it round a figure of the
     // fighter at the fighter's scale until 25 Nov 2026).
-    // An entrance that draws (Rainbow's arch) says how much room it takes.
-    const reach = (live.kind === "entrance" &&
-      DRAWN_ENTRANCES[live.id]?.reach) || {
-      w: 104,
-      h: 92,
-      feet: 0.82,
-    };
+    // An entrance says how much room it takes (Rainbow's arch, Skyfall's
+    // column of light: entranceReach).
+    const reach =
+      live.kind === "entrance" ? entranceReach(live.id) : ENTRANCE_FRAME;
     const scale =
       live.kind === "aura"
         ? Math.min((w * 0.86) / 128, h / 110)
