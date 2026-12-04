@@ -5008,6 +5008,15 @@ export const ARENA_ROTATION: ArenaId[] = [
   "ember-forge",
   "shifting-ruins",
 ];
+/** A court for the next match: any in the pool but the room's last one. */
+export function drawCourt(
+  pool: readonly ArenaId[],
+  last: ArenaId | undefined,
+  random: () => number,
+): ArenaId {
+  const choices = pool.length > 1 ? pool.filter((id) => id !== last) : pool;
+  return choices[Math.floor(random() * choices.length)] ?? pool[0];
+}
 const withCentre = new WeakMap<CourtLayout, Rect[]>();
 /** Is the shifting wall up at `t` seconds into the round? */
 export function shiftingUp(arena: CourtLayout, t: number) {

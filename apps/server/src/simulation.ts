@@ -3,6 +3,7 @@ import {
   CURRENT_HOLD,
   ARENAS,
   ARENA_ROTATION,
+  drawCourt,
   COMBOS,
   hazardAbility,
   wallsAt,
@@ -362,7 +363,8 @@ export class Arena {
   /** Arena for this match. Real rooms rotate (`rotateArenas`); tests stay on Classic. */
   arenaId: ArenaId = "classic";
   rotateArenas = false;
-  private arenaTurn = -1;
+  /** The court this room played last (the next draw skips it). */
+  private lastCourt?: ArenaId;
   /** Can this seat's client read a court from the match state (it sent
    * `courts: 1`)? The server sets this; bots always can. */
   courtsCapable: (id: string) => boolean = () => true;
@@ -627,9 +629,9 @@ export class Arena {
       if (!this.chosen.has(p.id)) this.chosen.set(p.id, p.character);
     if (this.rule("calm")) this.arenaId = "classic";
     else if (this.rotateArenas && !this.practice) {
-      if (this.arenaTurn < 0)
-        this.arenaTurn = Math.floor(this.random() * ARENA_ROTATION.length);
-      this.arenaId = ARENA_ROTATION[this.arenaTurn++ % ARENA_ROTATION.length];
+      // A random court each match, never the one this room just played.
+      this.arenaId = drawCourt(ARENA_ROTATION, this.lastCourt, this.random);
+      this.lastCourt = this.arenaId;
     }
     this.legacyCourts =
       this.playsCourts() &&

@@ -9,6 +9,7 @@ import {
   OBSTACLES,
   RULES,
   blocked,
+  drawCourt,
   hazardIn,
   obstaclesAt,
   shiftingUp,
@@ -32,19 +33,52 @@ const run = (arena: Arena, seconds: number) => {
 };
 
 describe("arenas", () => {
-  it("rotates through every arena, one per match", () => {
+  it("drawCourt never repeats the last court and reaches every other", () => {
+    let seed = 99;
+    const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+    const seen = new Set<ArenaId>();
+    for (let i = 0; i < 2000; i++) {
+      const got = drawCourt(ARENA_ROTATION, "ember-forge", random);
+      expect(got).not.toBe("ember-forge");
+      seen.add(got);
+    }
+    expect(seen.size).toBe(ARENA_ROTATION.length - 1);
+    expect(drawCourt(["classic"], "classic", random)).toBe("classic");
+  });
+  it("a room never plays the same court twice in a row, and sees them all", () => {
     const a = new Arena("ROTATE");
     a.rotateArenas = true;
     a.add("one", "One", "voltkit");
     a.add("two", "Two", "tidefin");
     const seen = new Set<ArenaId>();
-    for (let i = 0; i < ARENA_ROTATION.length; i++) {
+    let last: ArenaId | undefined;
+    for (let i = 0; i < 40; i++) {
       a.start();
+      expect(a.arenaId).not.toBe(last);
+      last = a.arenaId;
       seen.add(a.arenaId);
     }
     expect(seen.size).toBe(ARENA_ROTATION.length);
     // Rooms that don't rotate (tests, practice) stay on the original court.
     expect(new Arena("PLAIN").arenaId).toBe("classic");
+  });
+  it("calm and practice rooms still play Classic", () => {
+    const calm = new Arena("CALM");
+    calm.rotateArenas = true;
+    calm.mutators = new Set(["calm"]) as never;
+    calm.add("one", "One", "voltkit");
+    calm.add("two", "Two", "tidefin");
+    const practice = new Arena("PRACTICE");
+    practice.rotateArenas = true;
+    practice.practice = { unlimitedCooldowns: false, targetAttacks: false };
+    practice.add("one", "One", "voltkit");
+    practice.add("two", "Two", "tidefin");
+    for (let i = 0; i < 10; i++) {
+      calm.start();
+      practice.start();
+      expect(calm.arenaId).toBe("classic");
+      expect(practice.arenaId).toBe("classic");
+    }
   });
   it("sends its court only when every seat can read it", () => {
     const a = new Arena("CAPS");
