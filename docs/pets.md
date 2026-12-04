@@ -107,6 +107,13 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   - Quillpup: bandana, goggles, knight helm, headphones, comet crown and more.
   - Shellkin: sailor cap, top hat, scuba mask, coral crown, nebula crown and more.
 - Each skin idles in its own motion (bob, hop, float, sway or wiggle).
+- **Eyes** (owner, 4 Dec 2026: some skins' white eyes looked scary): no
+  eye is ever a blank white. Each has a dark pupil and an iris round it in
+  a soft gradient, a dark rim and two white sparkles (`eyeInk` in
+  `pet-art.ts`). A pale eye colour (a pale gold) gets a near-black pupil
+  and keeps its colour as the iris; a near-white one takes the skin's
+  accent as its iris instead; a dark one keeps its colour as the pupil
+  with a lighter, blue-tinted iris.
 
 ## In battle
 
@@ -285,6 +292,38 @@ walking down the screen, its side walking across, its back walking up.
   view; limbs; layer order; striding and waddling), `pet-rig.spec.ts`
   (every view's parts at rest are its picture; a pose sheet per view),
   `pet-turn.spec.ts` (the Plaza) and `pet-battle.spec.ts` (a match).
+
+### A mind of its own
+
+A pet doesn't just wait at its person's heel (owner, 4 Dec 2026: "pet sẽ
+thông minh, tướng đứng yên sau 1 chút thì nó sẽ di chuyển cử động làm trò
+xung quanh"). `pets/pet-roam.ts` decides where it goes; the Plaza
+(`plaza-pets.ts`) and the battle (`pet-follow.ts`) move and draw it.
+
+- **Once its person stands still for 2.5 s** it sets off: it strolls to a
+  spot round them, stops, turns to look back at them, and half the time
+  does a trick of its own there (a hop, a spin, a little dance, a giggle or
+  a cheer; never a heart, which is for friends). After 1–3 s it picks the
+  next spot.
+- **Where:** a ring round its person, 34–80 Plaza px (46–82 world px in
+  battle, outside the champion's ground ring), squeezed up and down for
+  the ground's depth. About half its spots are on the far side from where
+  it stands, so it circles rather than jitters, and now and then it comes
+  back to heel. Seeded per pet, so two pets never wander in step.
+- **It walks there at a stroll** (70 Plaza px/s; 55 world px/s in battle),
+  slowing as it arrives, turning and stepping like a fighter. Walls,
+  houses, the fountain and the pond stop it as they stop walkers; stuck
+  for 4 s, it stops where it is and picks another spot.
+- **The moment its person moves** (more than 0.6 px in a frame) it stops
+  wandering and trots back to heel; the 2.5 s starts again.
+- **A trick under way** (a tap, an emote, a friend's pet) holds it: it
+  doesn't walk off or start its own trick until that one ends.
+- **Reduce motion:** it stays at heel and does no tricks of its own.
+- **Tests:** `tests/unit/pet-roam.test.ts` (the wait, the ring, coming
+  back, tricks, a pet stuck against a wall, two pets apart),
+  `tests/visual/pet-roam.spec.ts` (the Plaza, at the three phones and a
+  desktop, and Reduce motion), and `pet-battle.spec.ts` (a standing
+  champion's pet).
 
 ### Playing in the Plaza
 

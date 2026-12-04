@@ -44,6 +44,7 @@ import {
   type PetTrick,
 } from "../pets/pet-rig";
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
+import { PetRoam, stroll } from "../pets/pet-roam";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 
 /**
@@ -64,6 +65,18 @@ const PLAZA_PET_NEAR = 6;
 export const PET_RIG_MAX = 12;
 /** Further than this (a teleport, joining): it is just there. */
 const SNAP = 320;
+/**
+ * Its wanders (pet-roam.ts): after 2.5 s of its person standing still, a
+ * stroll at about a third of a walker's pace to spots 34–80 px round them
+ * (a step or two past their shadow), the ground's depth halving up and down.
+ */
+export const PET_ROAM = {
+  after: 2.5,
+  near: 34,
+  far: 80,
+  speed: 70,
+  depth: 0.55,
+} as const;
 
 /** Who a pet follows: a body in the Plaza. */
 export interface PetOwner {
@@ -130,8 +143,11 @@ export class PlazaPet {
   private speed = 0;
   private side = -1;
   private pose = { lift: 0, tilt: 0, sx: 1, sy: 1 };
+  /** Its own wanders while its person stands (pet-roam.ts). */
+  readonly roam: PetRoam;
   constructor(skin: PetSkin) {
     this.skin = skin;
+    this.roam = new PetRoam(PET_ROAM, petCount + 1);
     this.label = skin.name || PETS[skin.species].name;
     this.anim = new PetAnimator(skin, ++petCount);
     for (const view of PET_VIEWS)
@@ -169,11 +185,25 @@ export class PlazaPet {
       this.x = tx;
       this.y = ty;
     }
-    const k = 1 - Math.exp(-Math.max(0, dt) / 0.15),
-      x0 = this.x,
+    const x0 = this.x,
       y0 = this.y;
-    this.x += (tx - this.x) * k;
-    this.y += (ty - this.y) * k;
+    // Its person stood still a while: it potters about them (pet-roam.ts);
+    // never with Reduce motion. A trick under way holds it where it is.
+    const roam = reduced
+      ? (this.roam.reset(), null)
+      : this.roam.step(o.x, o.y, this.x, this.y, dt, this.trickT > 0);
+    if (roam) {
+      if (roam.walking && this.trickT <= 0) {
+        const p = stroll(this.x, this.y, roam.x, roam.y, PET_ROAM.speed, dt);
+        this.x = p.x;
+        this.y = p.y;
+      }
+      if (roam.trick) this.play(roam.trick);
+    } else {
+      const k = 1 - Math.exp(-Math.max(0, dt) / 0.15);
+      this.x += (tx - this.x) * k;
+      this.y += (ty - this.y) * k;
+    }
     // Solid as the art: out of houses, trees, the fountain and the pond
     // (on the dock, kept on its planks), as a walker is (plazaCollide).
     plazaCollide(this);
@@ -192,7 +222,10 @@ export class PlazaPet {
       ((this.moving ? v : 0) / PLAZA_PET_PX - this.speed) *
       Math.min(1, dt * 12);
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
-    else if (!this.moving) this.flip = o.face > 0;
+    else if (roam?.faceOwner && Math.abs(o.x - this.x) > 2)
+      // At its spot it looks back at its person.
+      this.flip = o.x > this.x;
+    else if (!this.moving && !roam) this.flip = o.face > 0;
     this.tagT = Math.max(0, this.tagT - dt);
     this.greetCd = Math.max(0, this.greetCd - dt);
     if (this.trickT > 0) {

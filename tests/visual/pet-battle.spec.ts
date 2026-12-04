@@ -163,16 +163,20 @@ for (const size of [
       );
     // Standing, the way its champion faces. (Your own champion faces where
     // you aim, on your screen: the other player's pet is told by the
-    // server alone.)
+    // server alone.) A step first: a champion standing a while has its pet
+    // off wandering (pet-roam.ts), checked below.
     const facing = (angle: number) =>
       page.evaluate(async (angle) => {
         const w = window as any,
           them = w.__snap.players.find((p: any) => p.id !== "me"),
           follower = w.__petGame.scene.getScene("arena").pets.get(them.id);
+        them.x += 4;
+        w.__push();
+        await new Promise((r) => setTimeout(r, 100));
         them.angle = angle;
         them.vx = them.vy = 0;
         w.__push();
-        await new Promise((r) => setTimeout(r, 700));
+        await new Promise((r) => setTimeout(r, 1200));
         return follower?.view as string | undefined;
       }, angle);
     expect(await views(0, -12)).toContain("back");
@@ -182,6 +186,41 @@ for (const size of [
     await snap(page, info, `pet-battle-${size.width}-up`);
     expect(await facing(0)).toBe("side");
     expect(await facing(Math.PI / 2)).toBe("front");
+    // A champion standing a while: its pet wanders off round it, away
+    // from its heel, and does a trick of its own now and then (owner,
+    // 4 Dec). Its heel is where it stands now (it just came back).
+    const roam = () =>
+      page.evaluate(() => {
+        const w = window as any,
+          them = w.__snap.players.find((p: any) => p.id !== "me"),
+          f = w.__petGame.scene.getScene("arena").pets.get(them.id),
+          at = f.where() ?? { x: NaN, y: NaN };
+        return {
+          active: f.roam.active as boolean,
+          trick: !!f.trick,
+          x: at.x as number,
+          y: at.y as number,
+          // From its champion, in world px.
+          gap: Math.hypot(at.x - them.x, at.y - them.y),
+        };
+      });
+    const heel = await roam();
+    let sawTrick = false,
+      went = 0;
+    await expect
+      .poll(
+        async () => {
+          const r = await roam();
+          sawTrick ||= r.active && r.trick;
+          went = Math.max(went, Math.hypot(r.x - heel.x, r.y - heel.y));
+          return r.active && sawTrick && went > 20;
+        },
+        { timeout: 40_000, intervals: [100] },
+      )
+      .toBe(true);
+    // Never far from its champion: within its ring (46–82 world px).
+    expect((await roam()).gap).toBeLessThan(105);
+    await snap(page, info, `pet-battle-${size.width}-roam`);
     // Its power, then an ultimate.
     await page.evaluate(() => {
       const w = window as any;

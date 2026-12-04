@@ -145,6 +145,8 @@ interface Paint {
   c: PetColors;
   line: string;
   skin: PetSkin;
+  /** The pupils' and mouth's deep colour (never pale: see `eyeInk`). */
+  ink: string;
 }
 const url = (p: Paint, name: string) => `url(#${p.id(name)})`;
 
@@ -156,23 +158,55 @@ const url = (p: Paint, name: string) => `url(#${p.id(name)})`;
 export type PetView = "front" | "side" | "back";
 export const PET_VIEWS: readonly PetView[] = ["front", "side", "back"];
 
+/**
+ * How bright a colour is (0 dark – 1 white), as the eye sees it.
+ */
+const luma = (h: string) => {
+  const [r, g, b] = hex(h);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+};
+/**
+ * An eye's two colours: the deep pupil (also the mouth's line) and the
+ * iris that glows up from the bottom of it. A skin's eye colour is its
+ * iris: a pale one (white, gold, cyan: a "glowing" skin) used to fill the
+ * whole eye and read as a blank, staring white (owner, 4 Dec: "mắt trắng
+ * lè thấy sợ"). Now every eye is dark with a gleam of its colour and two
+ * sparkles, the cute kind.
+ */
+export function eyeInk(c: PetColors) {
+  const pale = luma(c.eye) > 0.5;
+  // A white eye's gleam takes the skin's accent (its magic colour).
+  const iris = !pale
+    ? mix(c.eye, "#6d8fe6", 0.55)
+    : luma(c.eye) > 0.9
+      ? light(c.accent, 0.12)
+      : c.eye;
+  const pupil = pale ? mix("#141026", c.eye, 0.08) : c.eye;
+  return { pupil, iris };
+}
+/** One eye, `rx` wide: dark, its colour gleaming up from below, two sparkles. */
+function eye(
+  p: Paint,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  glint: 1 | -1,
+) {
+  return (
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${url(p, "eye")}" stroke="${p.ink}" stroke-width=".5"/>` +
+    `<ellipse cx="${x}" cy="${y - ry * 0.14}" rx="${rx * 0.56}" ry="${ry * 0.6}" fill="${p.ink}" opacity=".55"/>` +
+    `<circle cx="${x + glint * rx * 0.34}" cy="${y - ry * 0.37}" r="${rx * 0.4}" fill="#fff"/>` +
+    `<circle cx="${x - glint * rx * 0.3}" cy="${y + ry * 0.4}" r="${rx * 0.18}" fill="#fff" opacity=".85"/>`
+  );
+}
 /** The eyes (their own layer: they blink, pet-rig.ts). */
 function eyes(p: Paint, x: number, y: number, gap: number, size = 1) {
-  const { c } = p;
-  const eye = (ex: number) =>
-    `<ellipse cx="${ex}" cy="${y}" rx="${3.9 * size}" ry="${4.7 * size}" fill="${c.eye}"/>` +
-    `<circle cx="${ex + 1.3 * size}" cy="${y - 1.7 * size}" r="${1.5 * size}" fill="#fff"/>` +
-    `<circle cx="${ex - 1.1 * size}" cy="${y + 1.8 * size}" r="${0.7 * size}" fill="#fff" opacity=".8"/>`;
-  return `<g class="pet-eyes">${eye(x - gap)}${eye(x + gap)}</g>`;
+  return `<g class="pet-eyes">${eye(p, x - gap, y, 3.9 * size, 4.7 * size, 1)}${eye(p, x + gap, y, 3.9 * size, 4.7 * size, 1)}</g>`;
 }
 /** One eye, seen from the side: a little narrower, looking ahead (left). */
 function sideEye(p: Paint, x: number, y: number, size = 1) {
-  const { c } = p;
-  return (
-    `<g class="pet-eyes"><ellipse cx="${x}" cy="${y}" rx="${3.3 * size}" ry="${4.7 * size}" fill="${c.eye}"/>` +
-    `<circle cx="${x - 0.9 * size}" cy="${y - 1.7 * size}" r="${1.4 * size}" fill="#fff"/>` +
-    `<circle cx="${x + 1 * size}" cy="${y + 1.9 * size}" r="${0.6 * size}" fill="#fff" opacity=".8"/></g>`
-  );
+  return `<g class="pet-eyes">${eye(p, x, y, 3.3 * size, 4.7 * size, -1)}</g>`;
 }
 function cheeks(p: Paint, x: number, y: number, gap: number, size = 1) {
   const { c } = p;
@@ -251,7 +285,7 @@ function sproutling(p: Paint, hat: boolean, view: PetView): Layers {
       `<ellipse cx="42" cy="44" rx="7.5" ry="4.6" fill="#fff" opacity=".35" transform="rotate(-25 42 44)"/>` +
       `<path d="M66 50 Q 70 60 67 72" fill="none" stroke="${dark(c.body, 0.18)}" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>` +
       cheek(p, 33.5, 61.6, 0.95) +
-      `<path d="M29.6 64.4 Q 31.8 66.8 34.6 64.9" fill="none" stroke="${c.eye}" stroke-width="1.6" stroke-linecap="round"/>`;
+      `<path d="M29.6 64.4 Q 31.8 66.8 34.6 64.9" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
     return [
       ["armR", arm(65, 67, -18, far(c.body2 ?? c.body))],
       ["footR", foot(56.5, 84.4, 5.6, far(dark(c.body, 0.12)))],
@@ -283,7 +317,7 @@ function sproutling(p: Paint, hat: boolean, view: PetView): Layers {
     `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
     `<ellipse cx="50" cy="69" rx="15" ry="12" fill="${c.belly}" opacity=".9"/>` +
     `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 41 44)"/>`;
-  const mouth = `<path d="M46.5 64.5 Q 50 67.8 53.5 64.5" fill="none" stroke="${c.eye}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const mouth = `<path d="M46.5 64.5 Q 50 67.8 53.5 64.5" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
   return [
     ["footL", foot(42)],
     ["footR", foot(58)],
@@ -481,7 +515,7 @@ function shellkin(p: Paint, view: PetView): Layers {
       `<path d="M23 79.5 C 26 80.8 29.5 80.8 32 79.8" fill="none" stroke="${dark(c.body, 0.2)}" stroke-width="1" opacity=".5"/>` +
       `<ellipse cx="16" cy="69" rx="11" ry="10.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
       `<ellipse cx="13" cy="63" rx="4.5" ry="2.6" fill="#fff" opacity=".3" transform="rotate(-20 13 63)"/>` +
-      `<path d="M6.8 72.4 Q 9.2 74.8 12.4 73.4" fill="none" stroke="${c.eye}" stroke-width="1.5" stroke-linecap="round"/>` +
+      `<path d="M6.8 72.4 Q 9.2 74.8 12.4 73.4" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
       cheek(p, 17, 73.6, 0.8);
     return [
       [
@@ -520,7 +554,7 @@ function shellkin(p: Paint, view: PetView): Layers {
   const head =
     `<ellipse cx="50" cy="69" rx="14" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
     `<ellipse cx="45" cy="62" rx="5" ry="3" fill="#fff" opacity=".3" transform="rotate(-20 45 62)"/>` +
-    `<path d="M46.5 74 Q 50 76.8 53.5 74" fill="none" stroke="${c.eye}" stroke-width="1.5" stroke-linecap="round"/>` +
+    `<path d="M46.5 74 Q 50 76.8 53.5 74" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
     cheeks(p, 50, 67, 5.6, 0.82);
   return [
     ["legBL", leg(27, 83, 7.5, 5.5)],
@@ -1349,7 +1383,8 @@ export function petLayers(
   const c = skin.colors;
   const id = (name: string) => `pet-${scope}-${name}`;
   const line = dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
-  const p: Paint = { id, c, line, skin };
+  const ink = eyeInk(c);
+  const p: Paint = { id, c, line, skin, ink: ink.pupil };
   const shape = SHAPES[skin.species][view];
   const acc = skin.accessory;
   const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
@@ -1425,6 +1460,7 @@ export function petLayers(
 <linearGradient id="${id("acc")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(c.trim, 0.3)}"/><stop offset="1" stop-color="${dark(c.trim, 0.15)}"/></linearGradient>
 <linearGradient id="${id("flame")}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c.accent}"/><stop offset=".6" stop-color="${c.body2 ?? c.trim}"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>
 <radialGradient id="${id("glass")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="${light(c.trim, 0.55)}"/><stop offset="1" stop-color="${mix(c.trim, "#2b6fa8", 0.45)}"/></radialGradient>
+<linearGradient id="${id("eye")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ink.pupil}"/><stop offset=".45" stop-color="${ink.pupil}"/><stop offset="1" stop-color="${ink.iris}"/></linearGradient>
 <radialGradient id="${id("pearl")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${mix(c.trim, "#d8cfe8", 0.5)}"/></radialGradient>
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;

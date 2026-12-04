@@ -32,13 +32,17 @@ import {
 import { bossView, type BossView } from "../boss-facing";
 import { facing } from "../animation/controller";
 import {
+  PET_TRICK_SECONDS,
   PetAnimator,
   decompose,
   mul,
   partsInOrder,
+  trickPose,
   type Mat,
   type PetBone,
+  type PetTrick,
 } from "./pet-rig";
+import { PetRoam, stroll } from "./pet-roam";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 
@@ -54,6 +58,18 @@ export const PET_SIZE = 44;
  */
 const BEHIND = 44,
   BESIDE = 10;
+/**
+ * Its wanders while its champion stands (pet-roam.ts): after 2.5 s still,
+ * a stroll to spots 46–82 world px round it (outside its ground ring, as
+ * BEHIND), a trick now and then, back to heel the moment it moves.
+ */
+export const PET_BATTLE_ROAM = {
+  after: 2.5,
+  near: 46,
+  far: 82,
+  speed: 55,
+  depth: 0.6,
+} as const;
 
 const PARTICLES: Record<
   PetEffect,
@@ -135,6 +151,10 @@ export class PetFollower {
   /** The parts drawn last frame (one view's). */
   private shown?: readonly PetPart[];
   private speed = 0;
+  /** Its own wanders and the trick it does there (pet-roam.ts). */
+  readonly roam: PetRoam;
+  private trick: PetTrick | null = null;
+  private trickT = 0;
   constructor(
     private scene: Phaser.Scene,
     skinId: string,
@@ -143,6 +163,7 @@ export class PetFollower {
     this.skin = PET_SKIN_BY_ID[skinId];
     this.key = `pet-art-${this.skin.id}`;
     this.anim = new PetAnimator(this.skin, hashId(id));
+    this.roam = new PetRoam(PET_BATTLE_ROAM, hashId(id) + 1);
     this.load();
   }
   /** While painting (or a failed paint's pause before trying again). */
@@ -189,6 +210,7 @@ export class PetFollower {
       .setVisible(false);
   }
   hide() {
+    this.drawn = false;
     this.image?.setVisible(false);
     this.images.forEach((i) => i.setVisible(false));
   }
@@ -220,9 +242,11 @@ export class PetFollower {
     this.procAt = now;
     this.procColor = PET_POWER_COLORS[power];
   }
+  /** Drawn last frame, as one picture or in parts. */
+  private drawn = false;
   /** Where it stands now (for the power's text), if it is drawn. */
   where() {
-    return Number.isFinite(this.x) && this.image?.visible
+    return Number.isFinite(this.x) && this.drawn
       ? { x: this.x, y: this.y }
       : undefined;
   }
@@ -242,12 +266,45 @@ export class PetFollower {
       // First sight, a new round or a teleport: just be there.
       this.x = tx;
       this.y = ty;
+      this.roam.reset();
     }
-    const k = 1 - Math.exp(-f.delta / 150);
-    const dx = (tx - this.x) * k,
-      dy = (ty - this.y) * k;
-    this.x += dx;
-    this.y += dy;
+    const sec = Math.max(0, f.delta) / 1000;
+    // Its champion stood still a while: it potters about (pet-roam.ts),
+    // never with Reduce motion. A trick holds it where it is.
+    const roam = f.reduced
+      ? (this.roam.reset(), null)
+      : this.roam.step(f.x, f.feetY, this.x, this.y, sec, this.trickT > 0);
+    const x0 = this.x,
+      y0 = this.y;
+    if (roam) {
+      if (roam.walking && this.trickT <= 0) {
+        const p = stroll(
+          this.x,
+          this.y,
+          roam.x,
+          roam.y,
+          PET_BATTLE_ROAM.speed,
+          sec,
+        );
+        this.x = p.x;
+        this.y = p.y;
+      }
+      if (roam.trick) {
+        this.trick = roam.trick;
+        this.trickT = PET_TRICK_SECONDS[roam.trick];
+      }
+    } else {
+      const k = 1 - Math.exp(-f.delta / 150);
+      this.x += (tx - this.x) * k;
+      this.y += (ty - this.y) * k;
+    }
+    const dx = this.x - x0,
+      dy = this.y - y0;
+    // Its trick (a spot's), counted down; its champion moving ends it.
+    const trick = roam ? this.trick : null;
+    const trickP = trick ? 1 - this.trickT / PET_TRICK_SECONDS[trick] : 0;
+    this.trickT = trick ? Math.max(0, this.trickT - sec) : 0;
+    if (this.trickT === 0) this.trick = null;
     const moving = Math.hypot(dx, dy) / Math.max(1, f.delta) > 0.02;
     // Its pace in its own lengths a second (its feet step to it).
     const pace = moving
@@ -255,13 +312,21 @@ export class PetFollower {
       : 0;
     this.speed += (pace - this.speed) * Math.min(1, f.delta / 80);
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
-    else if (!moving) this.flip = facingX > 0;
+    else if (roam?.faceOwner) {
+      // At its spot: its face, turned toward its champion.
+      if (Math.abs(f.x - this.x) > 2) this.flip = f.x > this.x;
+    } else if (!moving) this.flip = facingX > 0;
     // Its view: the way it trots, or, standing, the way its champion faces
-    // (up: its back, down: its face, across: its side). A new one waits a
-    // moment after the last turn, so a diagonal never flickers.
-    const next = moving
-      ? bossView(dx, dy, this.heading)
-      : CHAMPION_VIEW[facing(f.angle)];
+    // (up: its back, down: its face, across: its side); at a spot of its
+    // own, its face. A new one waits a moment after the last turn, so a
+    // diagonal never flickers. A trick keeps the view it began in.
+    const next = trick
+      ? this.heading
+      : moving
+        ? bossView(dx, dy, this.heading)
+        : roam
+          ? "front"
+          : CHAMPION_VIEW[facing(f.angle)];
     if (next !== this.heading && f.now - this.turnedAt >= 120) {
       this.heading = next;
       this.turnedAt = f.now;
@@ -304,6 +369,15 @@ export class PetFollower {
       lift += Math.sin(proc * Math.PI) * 14;
       sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
     }
+    if (trick && !proc) {
+      // A trick of its own: the whole pet's hop, spin or wiggle.
+      const pose = trickPose(trick, trickP, t);
+      lift += pose.lift;
+      tilt += pose.tilt;
+      sx *= pose.sx;
+      sy *= pose.sy;
+    }
+    this.drawn = f.alpha > 0;
     if (parts) {
       // A power goes off: a cheer, arms up (pet-rig.ts).
       this.anim.step({
@@ -311,9 +385,9 @@ export class PetFollower {
         t,
         speed: this.speed,
         flip: this.flip,
-        airborne: m === "float" || !!proc,
-        trick: proc ? "cheer" : null,
-        trickP: proc ? 1 - proc : 0,
+        airborne: m === "float" || !!proc || (!!trick && lift > 4),
+        trick: proc ? "cheer" : trick,
+        trickP: proc ? 1 - proc : trickP,
         view,
       });
       img.setVisible(false);
