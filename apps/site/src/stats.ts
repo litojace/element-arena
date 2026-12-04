@@ -285,6 +285,10 @@ if (!config.supabaseUrl || !config.supabaseAnonKey) {
     }
     render(data as Stats, days);
     show("st-on");
+    // An admin's device: its own visits stop counting (visit.js).
+    try {
+      localStorage.setItem("ea-visit-skip", "1");
+    } catch {}
     // Measured once shown: a hidden box has no width.
     chart($("st-chart"), (data as Stats).days);
   }
