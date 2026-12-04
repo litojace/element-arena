@@ -73,15 +73,18 @@ export const PET_VICTORY: readonly PetTrick[] = [
   "dance",
 ];
 /**
- * Its wanders while its champion stands (pet-roam.ts): after 2.5 s still,
- * a stroll to spots 46–82 world px round it (outside its ground ring, as
- * BEHIND), a trick now and then, back to heel the moment it moves.
+ * Its errands while its champion stands (pet-roam.ts): good as gold at
+ * heel (owner, 4 Dec: "đứng ngoan ngoãn hơn"), its first errand after 6 s
+ * still and then one every 10–18 s: a few steps to a spot 46–66 world px
+ * round it (outside its ground ring, as BEHIND) to sniff or do something
+ * cute, and back; back to heel the moment it moves.
  */
 export const PET_BATTLE_ROAM = {
-  after: 2.5,
+  after: 6,
+  rest: [10, 18],
   near: 46,
-  far: 82,
-  speed: 55,
+  far: 66,
+  speed: 45,
   depth: 0.6,
 } as const;
 
@@ -443,7 +446,9 @@ export class PetFollower {
     // never with Reduce motion: there, the one picture.
     const rig = !f.reduced && f.ambient && f.alpha >= 1;
     if (rig && !this.partsAsked) this.loadParts();
-    const parts = rig ? this.parts?.[drawn] : undefined;
+    // (Which view's parts: the animator's, once it has stepped, as it turns
+    // round through its drawings.)
+    const parts = rig ? this.parts : undefined;
     if (m === "float") lift = 7 + Math.sin(t * 2.4) * 2.5;
     // In parts it walks on its feet instead of bouncing along.
     else if (moving) lift = parts ? 0 : Math.abs(Math.sin(t * 11)) * 4;
@@ -484,7 +489,7 @@ export class PetFollower {
         view,
       });
       img.setVisible(false);
-      this.drawParts(parts, f, lift, tilt, sx, sy, proc);
+      this.drawParts(parts[this.anim.view], f, lift, tilt, sx, sy, proc);
     } else {
       this.images.forEach((i) => i.setVisible(false));
       // The art's 100 units are PET_SIZE world px.

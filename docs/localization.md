@@ -180,6 +180,29 @@ they lose, never smug.
 - **Legal wording does not change voice**: age gate statements, account
   deletion, privacy, terms and store listings stay as exact as they are.
 
+What English lines must stay word for word (owner, 4 Dec 2026):
+
+- **Server replies** (`areas/server/en.ts`): each line is the exact
+  sentence the server sends, and `server-text.ts` finds its translation by
+  that English sentence. Change one and the other five languages show the
+  server's English again (and a server deployed apart from the client
+  mismatches); `tests/unit/i18n-server.test.ts` fails. To make a server
+  reply friendlier, give the client a display line of its own, keyed apart
+  from the server's sentence; never edit the line in place.
+- **Lines that mirror `packages/shared`** (skills, combos, passives, rites,
+  roles, bios, skins, sets, collections, raid and Spire data): change the
+  data and the line together, word for word, every number as it was
+  (`tests/unit/i18n-skills.test.ts`, `i18n-shop`, `i18n-raid`,
+  `i18n-spire`). Names never change: code finds a skill by its English
+  name (`shownSkillName`), and the website's skill icons are keyed by it.
+  The website reads these descriptions too: regenerate it in the same
+  change (`npx tsx apps/site/tools/gen-data.ts`, `tests/unit/site.test.ts`).
+- **Tests quote English**: hundreds of spec files quote a line. Rewrite
+  one area at a time, in its own pull request, with that area's tests
+  fixed in it; and when a screen's words change what the README says or
+  shows, update the README and retake its pictures in `docs/readme/` (look
+  at them at 667×375 so no button's words spill).
+
 ### Tiếng Việt (vi)
 
 Xưng "bạn", nói về đội ngũ là "tụi mình". Thân thiện, lầy nhẹ, dễ thương:
