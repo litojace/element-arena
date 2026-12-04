@@ -140,6 +140,7 @@ import {
   saveHubScene,
   savedHubScene,
   sceneSwitchMarkup,
+  markHubScene,
   type HubScene,
 } from "./hub-scene";
 import { plazaOutfitKey } from "./plaza/plaza-outfit";
@@ -579,6 +580,8 @@ import "./result-extras.css";
 import { partyInviteRow } from "./screens/friends-view";
 import { partySheetMarkup, readyOf } from "./party-sheet";
 import {
+  closeDenPicker,
+  denPickerOpen,
   openDenPicker,
   refreshDenPicker,
   type DenPickerHooks,
@@ -3526,11 +3529,15 @@ function syncHubScenes(hub: boolean) {
   // den icon's SVG back differently (<path/> as <path></path>), so the
   // switch was redrawn on every sync and a tap between its pointerdown and
   // click was lost.
-  const markup = sceneSwitchMarkup(hubScene, levelNow());
+  // The scene is marked on the buttons, not drawn into them: a scene
+  // change keeps the switch, so the den icon folds away on the Plaza and
+  // comes back on the Lobby (lobby-dens.css).
+  const markup = sceneSwitchMarkup(levelNow());
   if (sceneSwitchShown !== markup || !nav.firstElementChild) {
     nav.innerHTML = markup;
     sceneSwitchShown = markup;
   }
+  markHubScene(nav, hubScene);
   // Centred, or between the player card and the pills on narrow phones.
   placeSceneSwitch ??= watchSceneSwitch(nav);
   placeSceneSwitch();
@@ -3627,11 +3634,16 @@ function lobbyView() {
   };
 }
 /**
- * The den icon beside the Lobby's tab: the picker, over the Lobby (from the
- * Plaza it goes there first). In someone else's party the den is theirs,
- * and the icon says so.
+ * The den icon beside the Lobby's tab (only on the Lobby): the picker over
+ * the Lobby, or, open, a second tap closes it, as the rail's icons close
+ * their screens. In someone else's party the den is theirs, and the icon
+ * says so.
  */
 function openDen() {
+  if (denPickerOpen()) {
+    closeDenPicker();
+    return;
+  }
   if (
     party &&
     party.members.length > 1 &&
@@ -3640,7 +3652,6 @@ function openDen() {
     toast(t("hub.den.guest"));
     return;
   }
-  if (hubScene !== "lobby") setHubScene("lobby");
   if (hubScene === "lobby") openDenPicker(denHooks);
 }
 /** The den sheet's view of your account (lobby-den-picker.ts). */

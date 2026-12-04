@@ -22,9 +22,11 @@ private match room (`party.room`, the `party-room` event).
   stage changes behind the sheet). A level ahead says which. Coins short
   says how many. Otherwise the usual purchase confirmation runs (price,
   coins after), then the den is yours and you stand in it.
-- The icon is always there, so the tabs never move. From the Plaza it
-  takes you to the Lobby and opens the sheet. In someone else's party it
-  says the den is the leader's.
+- The icon is the Lobby's: on the Plaza it folds away, and pops back
+  beside the Lobby tab when you return (owner, 4 Dec). A second tap on it
+  closes the sheet, as the rail's icons, the coins and the player card
+  close their screens. In someone else's party it says the den is the
+  leader's.
 - **In a party everyone stands in the leader's den** (`lobbyView` in
   `main.ts`: `den` is the leader's when you're in someone else's party).
 
@@ -146,10 +148,12 @@ much as a full den.
 - `tests/integration/lobby-dens-routes.test.ts`: the routes.
 - `tests/multiplayer/party.test.ts`: the den each member chose reaches the
   party.
+- `tests/visual/top-bar-toggles.spec.ts`: a second tap on the den icon,
+  the coins or the player card closes its screen.
 - `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon
   at four screen sizes. It also covers:
   - the sheet's states, choosing and buying;
-  - a guest in the leader's den, and the Plaza;
+  - a guest in the leader's den, and the icon folding away on the Plaza;
   - each den drawing and moving, and Reduce motion stopping them;
   - the den resting from a tap and under a sheet, and moving again when
     you linger.
