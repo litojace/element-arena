@@ -7121,6 +7121,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   /** What lies beyond each court's back edge, shown above it (world y < 0). */
   stands = new Map<CourtId, Phaser.GameObjects.Image>();
   courtAprons = new Map<CourtId, Phaser.GameObjects.Image>();
+  /** Further back, above the stands: a phone's camera reaches it past the PvP badge. */
+  courtBeyond = new Map<CourtId, Phaser.GameObjects.Image>();
   /** Grumblecrag's raid plays on the Coliseum court (no stands strip). */
   courtRaid = false;
   /** Its pillars, shadows, rubble and crumbles (raid-grumble-pillars-rig.ts). */
@@ -7436,6 +7438,26 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       );
     }
     for (const [cid, img] of this.courtAprons)
+      img.setVisible(standsOn && cid === court);
+    if (standsOn && court && !this.courtBeyond.has(court)) {
+      // Far off and mostly under the badge: baked at 1×, whatever the floor's density.
+      const bkey = `court-beyond-${court}`;
+      if (!this.textures.exists(bkey)) {
+        const canvas = document.createElement("canvas");
+        canvas.width = RULES.width;
+        canvas.height = kit.COURT_BEYOND;
+        kit.paintCourtBeyond(canvas.getContext("2d")!, court);
+        addCanvasTexture(this.textures, bkey, canvas);
+      }
+      this.courtBeyond.set(
+        court,
+        this.add
+          .image(0, -kit.STANDS - kit.COURT_BEYOND, bkey)
+          .setOrigin(0)
+          .setDepth(-10),
+      );
+    }
+    for (const [cid, img] of this.courtBeyond)
       img.setVisible(standsOn && cid === court);
 
     if (this.courtRaid)
@@ -9272,6 +9294,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           !ringside && touch.enabled && badgeClear
             ? badgeClear.bottom / this.scale.zoom
             : 0,
+          // On a court, no further up than its painted world goes.
+          this.activeCourt && !this.courtRaid ? kit.COURT_BEYOND : Infinity,
         );
     // Your ultimate's punch: in the view itself, so the aim, the name
     // plates and the off-screen arrow follow what the camera shows.
