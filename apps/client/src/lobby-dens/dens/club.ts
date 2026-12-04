@@ -6,8 +6,8 @@
  * middle under a string of flags that runs from a nail by the rod to a nail
  * by the board; a cork board of snaps, sticky notes and a ticket stub; a
  * trophy shelf (cup, books, a succulent, a medal) above an arcade cabinet; a
- * skateboard leaning on the rail; a striped rug, a beanbag in the fighter's
- * colour with a controller, a soda can and a comic on the floor, the sun
+ * skateboard leaning on the rail; a striped rug, a gold beanbag
+ * with a controller, a soda can and a comic on the floor, the sun
  * through the window on the planks. Light comes from the window (left).
  * Moves a little: the flags swing, the curtains stir, the cloud drifts, dust
  * floats in the sunbeam, the clock ticks, the arcade blinks.
@@ -163,7 +163,7 @@ ${[206, 224, 244, 262, 486, 504, 524, 542].map((x) => `<circle cx="${x}" cy="114
 <path d="M84 520a34 9 0 0 1 68 0Z" fill="${INK}"/><path d="M96 514h20" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M150 518C178 522 186 500 178 472S176 444 172 442" fill="none" ${K} stroke-width="3" stroke-linecap="round"/>
 <path d="M80 198h76l16 64H64Z" fill="${PAPER}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M98 200l-8 60M118 200v60M138 200l8 60" ${K} stroke-opacity=".14" stroke-width="2"/><path d="M84 204l-12 52" stroke="#fff" stroke-width="5" opacity=".7"/><path d="M134 200h20l14 58h-22Z" fill="${INK}" opacity=".1"/>
-<path d="M66 252h104l2 10H64Z" fill="var(--fighter)" ${K} stroke-width="3" stroke-linejoin="round"/>
+<path d="M66 252h104l2 10H64Z" fill="${GOLD}" ${K} stroke-width="3" stroke-linejoin="round"/>
 <path d="M146 262v28" ${K} stroke-width="1.5"/><circle cx="146" cy="292" r="3.5" fill="${GOLD}" ${K} stroke-width="1.5"/>`;
 
   const socket = `<rect x="160" y="400" width="24" height="30" rx="4" fill="${PAPER}" ${K} stroke-width="3"/><circle cx="168" cy="410" r="1.8" fill="${INK}"/><circle cx="176" cy="410" r="1.8" fill="${INK}"/><rect x="164" y="416" width="16" height="12" rx="2" fill="${INK}"/><path d="M172 428v14" ${K} stroke-width="3"/>`;
@@ -193,7 +193,7 @@ ${polaroid(
   1136,
   184,
   4,
-  `<rect width="50" height="44" fill="var(--fighter)"/><circle cx="25" cy="25" r="13" fill="${PAPER}" ${K} stroke-width="2"/><circle cx="20" cy="23" r="2" fill="${INK}"/><circle cx="30" cy="23" r="2" fill="${INK}"/><path d="M20 29q5 5 10 0" fill="none" ${K} stroke-width="2" stroke-linecap="round"/><path d="M6 8l3 3M44 8l-3 3M6 38l3-3" ${K} stroke-width="2" stroke-linecap="round"/>`,
+  `<rect width="50" height="44" fill="${GOLD}"/><circle cx="25" cy="25" r="13" fill="${PAPER}" ${K} stroke-width="2"/><circle cx="20" cy="23" r="2" fill="${INK}"/><circle cx="30" cy="23" r="2" fill="${INK}"/><path d="M20 29q5 5 10 0" fill="none" ${K} stroke-width="2" stroke-linecap="round"/><path d="M6 8l3 3M44 8l-3 3M6 38l3-3" ${K} stroke-width="2" stroke-linecap="round"/>`,
   GOLD,
 )}
 ${polaroid(
@@ -206,7 +206,7 @@ ${polaroid(
 <g transform="translate(1066 272) rotate(-4)"><rect x="3" y="4" width="54" height="40" fill="${INK}" opacity=".2"/><path d="M0 0h54v32l-8 8H0Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M46 40v-8h8" fill="#e8b54a" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M8 12c8-3 14 3 22 0s10-2 16 0M8 22c6 3 12-3 18 0" fill="none" ${K} stroke-width="2.2" stroke-linecap="round"/></g>
 <g transform="translate(1136 262) rotate(9)"><rect x="3" y="3" width="42" height="22" fill="${INK}" opacity=".2"/><rect width="42" height="22" fill="${HOT}" ${K} stroke-width="2.5"/><path d="M30 2v18" stroke="#fff" stroke-width="2" stroke-dasharray="2 3"/><path d="M8 7l3 4 3-4 3 4 3-4 3 4" fill="none" stroke="${PAPER}" stroke-width="2" stroke-linejoin="round"/><path d="M8 16h14" stroke="${PAPER}" stroke-width="2"/></g>
 <g transform="translate(1196 270) rotate(5)"><rect x="3" y="4" width="58" height="42" fill="${INK}" opacity=".2"/><rect width="58" height="42" fill="${MINT}" ${K} stroke-width="2.5"/><rect x="7" y="8" width="9" height="9" fill="#fff" ${K} stroke-width="1.8"/><rect x="7" y="24" width="9" height="9" fill="#fff" ${K} stroke-width="1.8"/><path d="M9 12l3 3 6-7M9 28l3 3 6-7" fill="none" ${K} stroke-width="2" stroke-linecap="round"/><path d="M22 13h28M22 29h22" ${K} stroke-width="2.2" stroke-linecap="round"/><circle cx="29" cy="-1" r="5" fill="${GOLD}" ${K} stroke-width="2"/></g>
-<circle cx="1094" cy="270" r="5" fill="var(--fighter)" ${K} stroke-width="2"/><circle cx="1156" cy="262" r="5" fill="${MINT}" ${K} stroke-width="2"/>`;
+<circle cx="1094" cy="270" r="5" fill="${GOLD}" ${K} stroke-width="2"/><circle cx="1156" cy="262" r="5" fill="${MINT}" ${K} stroke-width="2"/>`;
 
   const shelf = `<path d="M1326 194h230v8l-210 30h-20Z" fill="${INK}" opacity=".12"/>
 <path d="M1340 194h22l-22 30Z" class="wo2" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M1520 194h22v30Z" class="wo2" ${K} stroke-width="3" stroke-linejoin="round"/><circle cx="1345" cy="204" r="2" fill="${STEEL}" ${K} stroke-width="1"/><circle cx="1537" cy="204" r="2" fill="${STEEL}" ${K} stroke-width="1"/>
@@ -215,7 +215,7 @@ ${polaroid(
 <path d="M1352 108h38c0 26-6 36-19 36s-19-10-19-36Z" fill="${GOLD}" ${K} stroke-width="3.5" stroke-linejoin="round"/><path d="M1352 114c-12 0-14 18 4 22M1390 114c12 0 14 18-4 22" fill="none" ${K} stroke-width="3.5" stroke-linecap="round"/>
 <path d="M1376 112c0 18-2 26-8 30 12 0 18-10 18-30Z" fill="${INK}" opacity=".16"/><path d="M1359 113c0 12 2 20 6 24" fill="none" stroke="#fff" stroke-width="3.5" opacity=".65" stroke-linecap="round"/>
 <path d="M1371 116l2.4 5 5.4.6-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.6Z" fill="#fff6d8" ${K} stroke-width="1.5" stroke-linejoin="round"/>
-<rect x="1414" y="128" width="16" height="50" fill="${HOT}" ${K} stroke-width="3"/><rect x="1430" y="136" width="18" height="42" fill="${PAPER}" ${K} stroke-width="3"/><rect x="1448" y="122" width="15" height="56" fill="var(--fighter)" ${K} stroke-width="3"/>
+<rect x="1414" y="128" width="16" height="50" fill="${HOT}" ${K} stroke-width="3"/><rect x="1430" y="136" width="18" height="42" fill="${PAPER}" ${K} stroke-width="3"/><rect x="1448" y="122" width="15" height="56" fill="${GOLD}" ${K} stroke-width="3"/>
 <path d="M1414 138h16M1414 168h16M1430 146h18M1430 170h18M1448 132h15M1448 166h15" ${K} stroke-opacity=".5" stroke-width="2"/><path d="M1418 132v42M1452 128v46" stroke="#fff" stroke-opacity=".4" stroke-width="2.5"/>
 <path d="M1466 178l22-48 13 6-22 48Z" fill="${SKY}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M1478 152l11 5" ${K} stroke-opacity=".5" stroke-width="2"/>
 <path d="M1512 178l-4-20h28l-4 20Z" fill="#d9774a" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M1522 158c-10-4-14-14-10-22 8 2 12 10 10 22ZM1522 158c4-10 12-14 18-12 0 8-8 12-18 12ZM1522 158c-2-12 0-20 4-26 6 6 4 16-4 26Z" fill="#7cc46a" ${K} stroke-width="2.5" stroke-linejoin="round"/>
@@ -225,14 +225,14 @@ ${polaroid(
   // The arcade stands against the wall; its left side shows, narrowing to
   // the floor's vanishing point, and it casts its shadow to the right.
   const arcade = `<path d="M1492 240h18v220h-18Z" fill="${INK}" opacity=".14"/>${shadow(1414, 620, 104, 12)}
-<path d="M1352 232L1328 238V609L1352 620Z" fill="${CAB_D}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M1349 300l-18 4v60l18-4Z" fill="var(--fighter)" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1349 372l-18 4v14l18-4Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/>
+<path d="M1352 232L1328 238V609L1352 620Z" fill="${CAB_D}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M1349 300l-18 4v60l18-4Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1349 372l-18 4v14l18-4Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/>
 <rect x="1352" y="232" width="140" height="388" fill="${CAB}" ${K} stroke-width="5"/><path d="M1358 238v376" stroke="#fff" stroke-opacity=".16" stroke-width="5"/><path d="M1486 238v376" ${K} stroke-opacity=".25" stroke-width="4"/>
 <circle cx="1422" cy="258" r="70" fill="url(#den-glow)" opacity=".6"/>
 <rect x="1360" y="240" width="124" height="38" fill="${GOLD}" ${K} stroke-width="4"/><rect x="1360" y="240" width="124" height="38" fill="url(#den-htl)"/>
-<path d="M1384 246l-8 14h6l-4 12 12-16h-6l4-10Z" fill="${HOT}" ${K} stroke-width="1.8" stroke-linejoin="round"/><path d="M1422 247l2.6 5.4 6 .8-4.4 4.2 1 6-5.2-2.8-5.2 2.8 1-6-4.4-4.2 6-.8Z" fill="var(--fighter)" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M1462 246l-8 14h6l-4 12 12-16h-6l4-10Z" fill="${HOT}" ${K} stroke-width="1.8" stroke-linejoin="round"/><circle cx="1400" cy="259" r="2.5" fill="#fff"/><circle cx="1444" cy="259" r="2.5" fill="#fff"/><path d="M1364 244h116" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
+<path d="M1384 246l-8 14h6l-4 12 12-16h-6l4-10Z" fill="${HOT}" ${K} stroke-width="1.8" stroke-linejoin="round"/><path d="M1422 247l2.6 5.4 6 .8-4.4 4.2 1 6-5.2-2.8-5.2 2.8 1-6-4.4-4.2 6-.8Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M1462 246l-8 14h6l-4 12 12-16h-6l4-10Z" fill="${HOT}" ${K} stroke-width="1.8" stroke-linejoin="round"/><circle cx="1400" cy="259" r="2.5" fill="#fff"/><circle cx="1444" cy="259" r="2.5" fill="#fff"/><path d="M1364 244h116" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
 <path d="M1386 286h72" ${K} stroke-width="3" stroke-dasharray="4 4"/>
 <path d="M1362 294h120l-6 92h-108Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="1374" y="302" width="96" height="74" rx="6" fill="#16213a"/><rect x="1374" y="302" width="96" height="74" rx="6" fill="url(#den-csl)"/>
-<g ${moves("den-blink")}><path d="M1406 322h4v4h4v-4h12v4h4v-4h4v8h4v12h-4v4h-4v-4h-20v4h-4v-4h-4v-12h4Z" fill="var(--fighter)"/></g><rect x="1412" y="332" width="4" height="4" fill="#16213a"/><rect x="1428" y="332" width="4" height="4" fill="#16213a"/>
+<g ${moves("den-blink")}><path d="M1406 322h4v4h4v-4h12v4h4v-4h4v8h4v12h-4v4h-4v-4h-20v4h-4v-4h-4v-12h4Z" fill="${GOLD}"/></g><rect x="1412" y="332" width="4" height="4" fill="#16213a"/><rect x="1428" y="332" width="4" height="4" fill="#16213a"/>
 <path d="M1384 364h76" stroke="${MINT}" stroke-width="3" stroke-dasharray="6 6"/><circle cx="1386" cy="312" r="2" fill="#fff" opacity=".7"/><circle cx="1458" cy="316" r="1.6" fill="#fff" opacity=".6"/><circle cx="1396" cy="350" r="1.6" fill="#fff" opacity=".5"/>
 <path d="M1380 306l22 0-18 22Z" fill="#fff" opacity=".12"/>
 <path d="M1342 388H1502L1494 424H1350Z" fill="${PAPER}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M1348 392h148" stroke="#fff" stroke-width="2.5"/><path d="M1350 418h144" ${K} stroke-opacity=".2" stroke-width="4"/>
@@ -256,14 +256,14 @@ ${[
   // Leaning on the rail, wheels on the floor.
   const board2 = `<path d="M1296 344l14 4-8 114h-10Z" fill="${INK}" opacity=".13"/>${shadow(1252, 478, 30, 5)}
 <g transform="translate(1272 404) rotate(17)"><circle cx="-17" cy="-62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><circle cx="17" cy="-62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><circle cx="-17" cy="62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><circle cx="17" cy="62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><rect x="-14" y="-66" width="28" height="8" fill="${STEEL}" ${K} stroke-width="2"/><rect x="-14" y="58" width="28" height="8" fill="${STEEL}" ${K} stroke-width="2"/>
-<rect x="-16" y="-84" width="32" height="168" rx="16" fill="${HOT}" ${K} stroke-width="4"/><path d="M-16 -18h32v14h-32ZM-16 10h32v8h-32Z" fill="${GOLD}"/><path d="M0 -50l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="var(--fighter)" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M-10 -70v140" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><rect x="-16" y="-84" width="32" height="168" rx="16" fill="none" ${K} stroke-width="4"/></g>`;
+<rect x="-16" y="-84" width="32" height="168" rx="16" fill="${HOT}" ${K} stroke-width="4"/><path d="M-16 -18h32v14h-32ZM-16 10h32v8h-32Z" fill="${GOLD}"/><path d="M0 -50l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M-10 -70v140" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><rect x="-16" y="-84" width="32" height="168" rx="16" fill="none" ${K} stroke-width="4"/></g>`;
 
   const rug = `<ellipse cx="800" cy="612" rx="384" ry="72" fill="${INK}" opacity=".14"/><ellipse cx="800" cy="606" rx="380" ry="70" fill="${RUST}" ${K} stroke-width="5"/>
 <ellipse cx="800" cy="606" rx="344" ry="59" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="606" rx="300" ry="50" fill="#d9a35a" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="606" rx="230" ry="37" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/>
 <ellipse cx="800" cy="606" rx="362" ry="64" fill="none" stroke="${PAPER}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="7 7"/><ellipse cx="800" cy="606" rx="265" ry="43" fill="none" stroke="${RUST}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 7"/><ellipse cx="800" cy="606" rx="150" ry="22" fill="none" stroke="#d9a35a" stroke-width="3"/>
 <path d="M460 574C570 552 700 544 840 544" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>`;
 
-  const beanbag = `${shadow(364, 676, 116, 13)}<path d="M258 662C238 604 278 550 338 542C402 534 454 562 464 612C472 652 444 676 362 678C300 680 266 674 258 662Z" fill="var(--fighter)" ${K} stroke-width="5" stroke-linejoin="round"/>
+  const beanbag = `${shadow(364, 676, 116, 13)}<path d="M258 662C238 604 278 550 338 542C402 534 454 562 464 612C472 652 444 676 362 678C300 680 266 674 258 662Z" fill="${GOLD}" ${K} stroke-width="5" stroke-linejoin="round"/>
 <path d="M430 568C456 590 470 630 452 660 436 674 400 678 362 678 420 664 448 630 430 568Z" fill="${INK}" opacity=".2"/><path d="M268 640C258 604 284 566 324 556" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>
 <path d="M296 590Q350 608 420 584M300 648C330 640 370 646 400 670M362 544C352 570 354 594 360 604" fill="none" ${K} stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
 <g transform="translate(352 588) rotate(-10)"><path d="M-30 -8C-30 -18 -18 -18 -10 -14H10C18 -18 30 -18 30 -8 34 8 30 18 22 18 16 18 14 10 8 8H-8C-14 10 -16 18 -22 18 -30 18 -34 8 -30 -8Z" fill="#2a2a33" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-22 -4h10M-17 -9v10" stroke="${PAPER}" stroke-width="3"/><circle cx="14" cy="-7" r="3" fill="${HOT}"/><circle cx="20" cy="-1" r="3" fill="${MINT}"/><path d="M-6 -11h12" stroke="#fff" stroke-opacity=".3" stroke-width="2"/></g>`;

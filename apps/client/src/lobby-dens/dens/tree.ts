@@ -148,7 +148,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
   // A crayon drawing of the treehouse, taped up high in the middle.
   const drawing = `<g transform="rotate(-3 800 222)"><rect x="752" y="184" width="104" height="80" fill="${INK}" opacity=".18" transform="translate(5 6)"/><rect x="752" y="184" width="104" height="80" fill="${PAPER}" ${K} stroke-width="3.5"/>
 <path d="M786 254c2-18 0-34 2-50" fill="none" stroke="#8b5e3c" stroke-width="6" stroke-linecap="round"/><path d="M770 214c-8-14 6-24 16-18 4-12 22-10 24 2 12-2 16 14 6 20-6 8-40 8-46-4Z" fill="#7cc46a" stroke="#4f9c4b" stroke-width="3" stroke-linejoin="round"/>
-<path d="M778 224h22v14h-22Z" fill="none" stroke="var(--fighter)" stroke-width="3"/><path d="M774 225l15-11 15 11" fill="none" stroke="${HOT}" stroke-width="3" stroke-linejoin="round"/>
+<path d="M778 224h22v14h-22Z" fill="none" stroke="${GOLD}" stroke-width="3"/><path d="M774 225l15-11 15 11" fill="none" stroke="${HOT}" stroke-width="3" stroke-linejoin="round"/>
 <circle cx="834" cy="204" r="9" fill="${GOLD}" stroke="#e8a33a" stroke-width="2.5"/><path d="M834 188v-4M848 196l4-3M850 208h5M820 196l-4-3" stroke="#e8a33a" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M826 244c-4-6 4-10 7-4 3-6 11-2 7 4l-7 7Z" fill="${HOT}"/><path d="M760 256c30-4 60 2 88-2" fill="none" stroke="#5fae5a" stroke-width="3" stroke-linecap="round"/>
 <rect x="744" y="178" width="26" height="11" fill="#f3e3a0" fill-opacity=".85" transform="rotate(-24 757 183)"/><rect x="838" y="178" width="26" height="11" fill="#f3e3a0" fill-opacity=".85" transform="rotate(22 851 183)"/></g>`;
@@ -188,8 +188,8 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     6,
   )}" class="wo2" ${K} stroke-width="3"/>
 <path d="M1140 352l-18 46M1140 352l18 46" fill="none" ${K} stroke-width="3"/><g transform="translate(1140 412)"><rect x="-24" y="-18" width="20" height="34" rx="6" fill="#3a3d52" ${K} stroke-width="3"/><rect x="4" y="-18" width="20" height="34" rx="6" fill="#3a3d52" ${K} stroke-width="3"/><rect x="-6" y="-10" width="12" height="12" fill="#3a3d52" ${K} stroke-width="2.5"/><circle cx="-14" cy="12" r="6" fill="${SKY_GLASS}" ${K} stroke-width="2"/><circle cx="14" cy="12" r="6" fill="${SKY_GLASS}" ${K} stroke-width="2"/><path d="M-19 -12v16M9 -12v16" stroke="#fff" stroke-opacity=".3" stroke-width="3"/></g>
-<g transform="translate(1236 362)"><path d="M-8 -2C-8 -16 8 -16 8 -2" fill="none" ${K} stroke-width="4"/><path d="M-28 26C-28 6-16-4 0-4S28 6 28 26V60C28 68 22 70 14 70H-14C-22 70-28 68-28 60Z" fill="var(--fighter)" ${K} stroke-width="4"/><path d="M14 2C22 8 28 16 28 26V60C28 68 22 70 14 70H6C16 66 18 50 18 26 18 14 16 6 14 2Z" fill="${INK}" opacity=".18"/>
-<path d="M-28 26C-28 6-16-4 0-4S28 6 28 26C28 36 18 40 0 40S-28 36-28 26Z" fill="var(--fighter)" ${K} stroke-width="3.5"/><path d="M-28 26C-28 6-16-4 0-4S28 6 28 26C28 36 18 40 0 40S-28 36-28 26Z" fill="${INK}" opacity=".12"/><path d="M-20 10C-14 2-6 0 2 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(1236 362)"><path d="M-8 -2C-8 -16 8 -16 8 -2" fill="none" ${K} stroke-width="4"/><path d="M-28 26C-28 6-16-4 0-4S28 6 28 26V60C28 68 22 70 14 70H-14C-22 70-28 68-28 60Z" fill="${GOLD}" ${K} stroke-width="4"/><path d="M14 2C22 8 28 16 28 26V60C28 68 22 70 14 70H6C16 66 18 50 18 26 18 14 16 6 14 2Z" fill="${INK}" opacity=".18"/>
+<path d="M-28 26C-28 6-16-4 0-4S28 6 28 26C28 36 18 40 0 40S-28 36-28 26Z" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M-28 26C-28 6-16-4 0-4S28 6 28 26C28 36 18 40 0 40S-28 36-28 26Z" fill="${INK}" opacity=".12"/><path d="M-20 10C-14 2-6 0 2 0" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/>
 <path d="M-4 36h8v14h-8Z" fill="${INK}" opacity=".5"/><rect x="-7" y="44" width="14" height="10" rx="2" fill="${GOLD}" ${K} stroke-width="2"/><path d="M-18 56h36v8c0 4-2 6-6 6h-24c-4 0-6-2-6-6Z" fill="none" ${K} stroke-width="3"/><path d="M-14 60h28" ${K} stroke-opacity=".4" stroke-width="1.5" stroke-dasharray="3 3"/></g>`;
 
   // The trunk: through the floor and the ceiling, roots, moss, mushrooms, a
@@ -260,10 +260,10 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     fgrain += `M${n(X(i + 0.35, y))} ${n(y)}L${n(X(i + 0.35, y + 34))} ${n(y + 34)}M${n(X(i + 0.65, y + 50))} ${n(y + 50)}L${n(X(i + 0.65, y + 70))} ${n(y + 70)}`;
   }
   const rings: [number, number, string][] = [
-    [300, 64, "var(--fighter)"],
+    [300, 64, GOLD],
     [262, 55, PAPER],
     [222, 46, "#e58b5a"],
-    [180, 37, "var(--fighter)"],
+    [180, 37, GOLD],
     [134, 27, PAPER],
     [88, 18, "#e58b5a"],
     [42, 9, GOLD],
@@ -284,8 +284,8 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 
   // Foreground: a cushion with a book on it, a paper plane, a crate of
   // apples, a potted plant.
-  const cushion = `${shadow(360, 708, 126, 12)}<path d="M240 680C300 692 420 692 480 680C484 694 478 704 470 708C410 718 310 718 250 708C242 704 236 694 240 680Z" fill="var(--fighter)" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M240 680C300 692 420 692 480 680C484 694 478 704 470 708C410 718 310 718 250 708C242 704 236 694 240 680Z" fill="${INK}" opacity=".25"/>
-<path d="M258 650C300 638 420 638 462 650C476 660 482 672 480 680C420 692 300 692 240 680C238 672 244 660 258 650Z" fill="var(--fighter)" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M360 666C340 660 310 654 290 652M360 666C380 660 410 654 430 652M360 666C340 672 300 678 276 680M360 666C380 672 420 678 446 680" fill="none" ${K} stroke-opacity=".25" stroke-width="2.5" stroke-linecap="round"/>
+  const cushion = `${shadow(360, 708, 126, 12)}<path d="M240 680C300 692 420 692 480 680C484 694 478 704 470 708C410 718 310 718 250 708C242 704 236 694 240 680Z" fill="${GOLD}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M240 680C300 692 420 692 480 680C484 694 478 704 470 708C410 718 310 718 250 708C242 704 236 694 240 680Z" fill="${INK}" opacity=".25"/>
+<path d="M258 650C300 638 420 638 462 650C476 660 482 672 480 680C420 692 300 692 240 680C238 672 244 660 258 650Z" fill="${GOLD}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M360 666C340 660 310 654 290 652M360 666C380 660 410 654 430 652M360 666C340 672 300 678 276 680M360 666C380 672 420 678 446 680" fill="none" ${K} stroke-opacity=".25" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M270 652C310 644 410 644 450 652" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M252 692C310 704 410 704 468 692" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="5 6"/><circle cx="360" cy="666" r="5" fill="${GOLD}" ${K} stroke-width="2"/>
 <path d="M240 680l-12 6 4-12ZM480 680l12 6-4-12Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/>
 <path d="M386 652L446 648L456 670L392 675Z" fill="${PAPER}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M384 648L444 644L454 666L390 671Z" fill="#4f8fd8" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M418 650l2 5 5 1-4 3 1 5-4-3-4 3 1-5-4-3 5-1Z" fill="${GOLD}" ${K} stroke-width="1.2" stroke-linejoin="round"/><path d="M392 652l6 14" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>

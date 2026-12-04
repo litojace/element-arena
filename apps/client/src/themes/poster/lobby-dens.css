@@ -3,8 +3,8 @@
 
    Colour: the drawings' .w .wd .wh (wall, deep, light) and .wo .wo2 (wood)
    take the den's own palette (kit.ts svg(): --den-w…), so a den is a place
-   whoever stands in it. The fighter's colour is in each den's accents, on
-   the top bar's band (#lobby-den::after) and on the stage.
+   whoever stands in it. The fighter's colour is the top bar's band
+   (#lobby-den::after) and the stage's, never the drawing's (owner, 4 Dec).
 
    Motion: each moving piece names its loop (.den-sway, .den-flicker…) and
    its start (--d, a negative delay). Opacity loops that sit on a piece with

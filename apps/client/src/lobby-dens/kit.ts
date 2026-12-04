@@ -3,9 +3,10 @@
  * 1600×720 box, the wall meeting the floor at y 460, drawn to cover the stage
  * from the bottom (xMidYMax slice) so the floor always lies under the party.
  *
- * Colour: classes .w .wd .wh (the shown fighter's colour, softened, deep,
- * light) and .wo .wo2 (wood tinted by it), and var(--fighter) itself, so a
- * den takes the colour of whoever's den it is (themes/poster/lobby-dens.css).
+ * Colour: classes .w .wd .wh (wall, deep, light) and .wo .wo2 (wood, dark
+ * wood) take the den's own palette (themes/poster/lobby-dens.css), and the
+ * rest is fixed colours. Nothing in a den follows the shown fighter (owner,
+ * 4 Dec): the top bar's band does.
  *
  * Motion: classes .den-sway, .den-flicker, .den-fall… (the same file), each
  * piece's start set by --d. The stylesheet stops all of it for Reduce motion,
@@ -51,19 +52,19 @@ const DEFS = `<defs>
 <radialGradient id="den-vig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".3"/></radialGradient>
 <radialGradient id="den-glow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
 <radialGradient id="den-fire"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
-<radialGradient id="den-tint"><stop offset="0" stop-color="var(--fighter)" stop-opacity=".55"/><stop offset="1" stop-color="var(--fighter)" stop-opacity="0"/></radialGradient>
+<radialGradient id="den-tint"><stop offset="0" stop-color="${GOLD}" stop-opacity=".55"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient>
 <linearGradient id="den-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fcdf0"/><stop offset="1" stop-color="#d6f1fb"/></linearGradient>
 <linearGradient id="den-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2fa6c9"/><stop offset="1" stop-color="#5fd0e0"/></linearGradient>
 <linearGradient id="den-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14152e"/><stop offset=".7" stop-color="#2c2453"/><stop offset="1" stop-color="#4a3470"/></linearGradient>
 <linearGradient id="den-snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b7fb8"/><stop offset="1" stop-color="#a9c6e8"/></linearGradient>
 <linearGradient id="den-beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></linearGradient>
-<linearGradient id="den-holo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--fighter)" stop-opacity="0"/><stop offset="1" stop-color="var(--fighter)" stop-opacity=".4"/></linearGradient>
+<linearGradient id="den-holo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${GOLD}" stop-opacity="0"/><stop offset="1" stop-color="${GOLD}" stop-opacity=".4"/></linearGradient>
 </defs>`;
 /**
  * A den's own colours, for the classes .w .wd .wh (wall, deep, light) and
  * .wo .wo2 (wood, dark wood) in themes/poster/lobby-dens.css. A den is a
- * place, so wood stays wood whoever stands in it; the fighter's colour shows
- * in its accents (var(--fighter)), on the top bar's band and on the stage.
+ * place, so wood stays wood whoever stands in it. The fighter's colour is
+ * the top bar's band and the stage's, never the drawing's (owner, 4 Dec).
  */
 export type Palette = {
   w: string;
@@ -91,7 +92,7 @@ export function pennants(
   count: number,
 ) {
   let s = `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" ${K} stroke-width="3"/>`;
-  const cols = [PAPER, HOT, INK, GOLD, "var(--fighter)"];
+  const cols = [PAPER, HOT, INK, GOLD, SKY];
   for (let i = 0; i < count; i++) {
     const t = (i + 0.5) / count,
       x = n(x0 + (x1 - x0) * t),

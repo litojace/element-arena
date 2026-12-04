@@ -14,7 +14,8 @@ private match room (`party.room`, the `party-room` event).
 - Their den fills the Lobby behind the stage: walls, floor and props in
   the den's own colours (wood is wood, sand is sand), the ink slab and its
   cream stripe on top as before. The shown fighter's colour (`--fighter`)
-  is the top bar's band and each den's accents.
+  is the top bar's band only: nothing in a den changes with the fighter
+  (owner, 4 Dec).
 - A sofa icon is the first thing in the top bar's scene switch, beside the
   **Lobby** tab (`hub-scene.ts`). It opens **Your den**, a sheet of eight
   tiles, each with its picture and what it takes: _In use_, _Free_,
@@ -100,8 +101,10 @@ earned in the game, not real money.
   one colour (a purple log cabin), so both went.
 - Colour with the classes `.w` `.wd` `.wh` (wall, deep, light) and `.wo`
   `.wo2` (wood, dark wood): each den passes its palette to `svg()` in
-  `kit.ts`. Put the fighter in the accents with `var(--fighter)` (a photo,
-  a neon sign, a stripe).
+  `kit.ts`; accents are fixed colours (the kit's `GOLD`, `HOT`, `MINT`,
+  `SKY` …). Never `var(--fighter)` in a drawing: the top bar's band
+  carries the fighter's colour, and a den stays the same room whoever
+  stands in it (owner, 4 Dec; `tests/unit/den-colours.test.ts`).
 - **Motion:** every moving piece has the class `den-m` and one loop class
   (`den-sway`, `den-flicker`…, from `kit.ts`'s `moves()`). Its start goes in
   `--d`, a negative delay. Rules end in a class, never an attribute or `*`:

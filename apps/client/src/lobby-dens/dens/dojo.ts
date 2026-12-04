@@ -3,7 +3,7 @@
  * with brass nail covers, a carved wave transom over glowing shoji screens
  * (wooden kick plates, bamboo shadows) between dark pillars. In the middle
  * a plaster alcove with a natural post holds a hanging scroll: an ensō
- * circle and a red seal on a mount in the fighter's colour, a vase with a
+ * circle and a red seal on a gold mount, a vase with a
  * blossom sprig on its raised floor. Red lanterns hang from the lintel; on
  * the left a floor rack of bokken with two staffs leaning on the pillar, on
  * the right a bonsai on a low stand with an incense burner, and one screen
@@ -150,7 +150,7 @@ export default function dojo() {
       .join("") +
     `<path d="${arc(-1.7, 0.4)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="7 5"/><path d="${arc(2.4, 3.2)}" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="1" stroke-dasharray="3 3"/>`;
   const scroll = `<path d="M800 172l-40 22M800 172l40 22" ${K} stroke-width="2.5"/><circle cx="800" cy="172" r="4" fill="${GOLD}" ${K} stroke-width="2"/>
-<rect x="740" y="202" width="126" height="176" fill="${INK}" opacity=".16" transform="translate(6 6)"/><rect x="734" y="200" width="132" height="174" fill="#c9b98a" ${K} stroke-width="3"/><rect x="734" y="200" width="132" height="30" fill="var(--fighter)" ${K} stroke-width="2.5"/><rect x="734" y="344" width="132" height="30" fill="var(--fighter)" ${K} stroke-width="2.5"/><path d="M734 200h132v30h-132ZM734 344h132v30h-132Z" fill="${INK}" opacity=".12"/>
+<rect x="740" y="202" width="126" height="176" fill="${INK}" opacity=".16" transform="translate(6 6)"/><rect x="734" y="200" width="132" height="174" fill="#c9b98a" ${K} stroke-width="3"/><rect x="734" y="200" width="132" height="30" fill="${GOLD}" ${K} stroke-width="2.5"/><rect x="734" y="344" width="132" height="30" fill="${GOLD}" ${K} stroke-width="2.5"/><path d="M734 200h132v30h-132ZM734 344h132v30h-132Z" fill="${INK}" opacity=".12"/>
 <rect x="750" y="230" width="100" height="114" fill="${PAPER}" ${K} stroke-width="2"/><rect x="750" y="230" width="100" height="114" fill="url(#den-ht)" opacity=".3"/><path d="M750 230h100M750 344h100" stroke="${GOLD}" stroke-width="4"/>
 <path d="M776 200v28M824 200v28" stroke="#c9b98a" stroke-width="7"/><path d="M772 200v28M780 200v28M820 200v28M828 200v28M772 228h8M820 228h8" ${K} stroke-width="1.5"/>
 ${enso}<rect x="830" y="318" width="10" height="12" fill="${HOT}"/><rect x="832.5" y="320.5" width="5" height="7" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.2"/>
@@ -173,7 +173,7 @@ ${enso}<rect x="830" y="318" width="10" height="12" fill="${HOT}"/><rect x="832.
 <path d="M${x} 188c34 0 48 22 48 48s-14 48-48 48-48-22-48-48 14-48 48-48Z" fill="${HOT}" ${K} stroke-width="4"/><path d="M${x + 8} 190c30 6 38 26 38 46s-8 40-38 46c18-12 22-30 22-46s-4-34-22-46Z" fill="${INK}" opacity=".18"/>
 <path d="M${x - 44} 214h88M${x - 48} 236h96M${x - 44} 258h88" ${K} stroke-opacity=".4" stroke-width="2.5"/><path d="M${x - 12} 190c-14 12-18 30-18 46s4 34 18 46M${x + 12} 190c14 12 18 30 18 46s-4 34-18 46" fill="none" ${K} stroke-opacity=".25" stroke-width="2"/>
 <ellipse cx="${x - 22}" cy="216" rx="8" ry="16" fill="#fff" opacity=".4"/><rect x="${x - 18}" y="282" width="36" height="10" rx="2" fill="${INK}"/><path d="M${x} 292v14" ${K} stroke-width="3"/><path d="M${x - 7} 306h14l-3 28h-8Z" fill="${GOLD}" ${K} stroke-width="2"/><path d="M${x - 3} 312v18M${x + 2} 312v18" ${K} stroke-opacity=".35" stroke-width="1.5"/></g>`;
-  const chime = `<g ${moves("den-sway", -0.9)}><path d="M1250 140V172" ${K} stroke-width="2"/><path d="M1236 192c0-14 6-20 14-20s14 6 14 20Z" fill="#cdeef0" fill-opacity=".85" ${K} stroke-width="3"/><path d="M1240 186c2-6 6-9 10-10" fill="none" stroke="var(--fighter)" stroke-width="3" stroke-linecap="round"/><path d="M1250 192v18" ${K} stroke-width="1.5"/><path d="M1243 210h14v34h-14Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M1246 218h8M1246 226h8" stroke="var(--fighter)" stroke-width="2"/></g>`;
+  const chime = `<g ${moves("den-sway", -0.9)}><path d="M1250 140V172" ${K} stroke-width="2"/><path d="M1236 192c0-14 6-20 14-20s14 6 14 20Z" fill="#cdeef0" fill-opacity=".85" ${K} stroke-width="3"/><path d="M1240 186c2-6 6-9 10-10" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/><path d="M1250 192v18" ${K} stroke-width="1.5"/><path d="M1243 210h14v34h-14Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M1246 218h8M1246 226h8" stroke="${GOLD}" stroke-width="2"/></g>`;
 
   // Left: a floor rack of bokken, two staffs leaning on the pillar.
   const bokken = (y: number) =>
@@ -212,7 +212,7 @@ ${inked("M1056 340c-4-12 10-20 22-14 6-10 24-10 28 2 10 0 14 12 6 18h-50c-6 0-8-
   }
   for (let y = 468; y < 720; y += 8) weave += `M0 ${y}H1600`;
   const floor = `<rect y="460" width="1600" height="260" fill="#cfc48a"/><rect y="460" width="1600" height="260" class="w" opacity=".16"/><path d="${weave}" stroke="#8a7a3a" stroke-opacity=".16" stroke-width="1.5"/><path d="${sheen}" fill="#fff" opacity=".1"/>
-<path d="${joints}" ${K} stroke-opacity=".4" stroke-width="3"/><path d="${heri}" fill="#2c3a2c"/><path d="${trim}" stroke="var(--fighter)" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/>${floorShade}`;
+<path d="${joints}" ${K} stroke-opacity=".4" stroke-width="3"/><path d="${heri}" fill="#2c3a2c"/><path d="${trim}" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/>${floorShade}`;
 
   // Foreground: tea on a cushion (left), the taiko on its stand (right).
   const tea = `${shadow(306, 690, 120, 12)}${inked("M206 676C280 684 340 684 414 676C416 684 414 690 408 694C340 702 280 702 212 694C206 690 204 684 206 676Z", "#2f3d6e", 4)}${inked("M226 632C290 626 330 626 390 632C402 648 410 662 414 676C340 684 280 684 206 676C210 662 216 648 226 632Z", "#3d4f8a", 4.5)}<path d="M234 640C290 634 330 634 384 640C394 652 400 662 402 670C340 676 280 676 218 670C222 660 226 650 234 640Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6"/><path d="M234 635C290 630 330 630 384 635" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><path d="M206 676l-12 5 5-11ZM414 676l12 5-5-11Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/>
@@ -234,7 +234,7 @@ ${[322, 350]
 <path d="M1376 608c40 10 148 10 188 0" fill="none" ${K} stroke-opacity=".35" stroke-width="2.5"/><path d="M1420 568c-4 28-4 58 2 82M1470 568v82M1520 568c4 28 4 58-2 82" fill="none" ${K} stroke-opacity=".2" stroke-width="2"/>
 <path d="M1456 612c0-8 28-8 28 0v14c0 8-28 8-28 0Z" fill="${GOLD}" ${K} stroke-width="3"/><path d="M1462 618h16" ${K} stroke-opacity=".4" stroke-width="2"/>
 <ellipse cx="1470" cy="650" rx="80" ry="20" fill="none" ${K} stroke-width="4"/><path d="${dots(studs(650, 78), 3)}" fill="${INK}"/>
-<ellipse cx="1470" cy="566" rx="86" ry="22" fill="${PAPER}" ${K} stroke-width="5"/><ellipse cx="1470" cy="566" rx="64" ry="15" fill="none" ${K} stroke-opacity=".18" stroke-width="2"/><path d="M1462 560c4-6 14-6 16 0s-6 10-12 8M1484 566c-4 6-12 8-18 4" fill="none" stroke="var(--fighter)" stroke-width="5" stroke-linecap="round"/><path d="${dots(studs(566, 84), 3)}" fill="${INK}"/>
+<ellipse cx="1470" cy="566" rx="86" ry="22" fill="${PAPER}" ${K} stroke-width="5"/><ellipse cx="1470" cy="566" rx="64" ry="15" fill="none" ${K} stroke-opacity=".18" stroke-width="2"/><path d="M1462 560c4-6 14-6 16 0s-6 10-12 8M1484 566c-4 6-12 8-18 4" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/><path d="${dots(studs(566, 84), 3)}" fill="${INK}"/>
 <path d="M1420 540l92 40M1430 528l96 36" ${K} stroke-width="10" stroke-linecap="round"/><path d="M1420 540l92 40M1430 528l96 36" stroke="#d9b27c" stroke-width="5" stroke-linecap="round"/>`;
 
   // Far left: a chest of drawers with a folded gi, its belt and a daruma;
@@ -248,7 +248,7 @@ ${[322, 350]
 <path d="M80 350h76v44h-76ZM164 350h76v44h-76ZM80 402h160v52h-160Z" fill="#fff" fill-opacity=".06" ${K} stroke-width="3"/><path d="M84 354h68M168 354h68M84 406h152" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
 <path d="M70 352h10v-10M250 352h-10v-10M70 452h10v12M250 452h-10v12" fill="none" ${K} stroke-width="4"/>
 <path d="${dots(handles, 6)}" fill="${INK}" opacity=".85"/><path d="${handles.map(([x, y]) => `M${x - 8} ${y + 2}a8 8 0 0 0 16 0`).join("")}" fill="none" stroke="${GOLD}" stroke-width="3"/>
-<path d="M92 330c0-12 4-16 14-16h84c10 0 14 4 14 16Z" fill="${PAPER}" ${K} stroke-width="3"/><path d="M98 322h100" ${K} stroke-opacity=".25" stroke-width="2"/><path d="M136 314h14v16h-14Z" fill="var(--fighter)" ${K} stroke-width="2.5"/><path d="M138 330l-6 26M148 330l6 22" ${K} stroke-width="7" stroke-linecap="round"/><path d="M138 330l-6 26M148 330l6 22" stroke="var(--fighter)" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M92 330c0-12 4-16 14-16h84c10 0 14 4 14 16Z" fill="${PAPER}" ${K} stroke-width="3"/><path d="M98 322h100" ${K} stroke-opacity=".25" stroke-width="2"/><path d="M136 314h14v16h-14Z" fill="${GOLD}" ${K} stroke-width="2.5"/><path d="M138 330l-6 26M148 330l6 22" ${K} stroke-width="7" stroke-linecap="round"/><path d="M138 330l-6 26M148 330l6 22" stroke="${GOLD}" stroke-width="3.5" stroke-linecap="round"/>
 <g transform="translate(228 330)"><path d="M-16 0c-6-8-6-22 0-30 8-10 24-10 32 0 6 8 6 22 0 30Z" fill="${HOT}" ${K} stroke-width="3"/><path d="M-9 -24c0-6 4-8 9-8s9 2 9 8-4 10-9 10-9-4-9-10Z" fill="${PAPER}" ${K} stroke-width="2"/><circle cx="-4" cy="-24" r="2.4" fill="${INK}"/><circle cx="4" cy="-24" r="2.4" fill="none" ${K} stroke-width="1.5"/><path d="M-12 -8c6 4 18 4 24 0" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/><path d="M-12 -18c-2 6-2 10 0 14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/></g>
 ${[
   [124, 500, -8],
@@ -256,7 +256,7 @@ ${[
 ]
   .map(
     ([x, y, a]) =>
-      `<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="#d9b27c" ${K} stroke-width="3"/><path d="M${x - 9} ${y + 1}c4-8 14-8 18 0M${x} ${y - 6}v4" fill="none" stroke="var(--fighter)" stroke-width="3" stroke-linecap="round"/></g>`,
+      `<g transform="rotate(${a} ${x} ${y})"><ellipse cx="${x}" cy="${y}" rx="15" ry="7" fill="#d9b27c" ${K} stroke-width="3"/><path d="M${x - 9} ${y + 1}c4-8 14-8 18 0M${x} ${y - 6}v4" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/></g>`,
   )
   .join("")}`;
   const andon = `${shadow(1440, 468, 52, 6)}<circle ${moves("den-glow", -0.7)} cx="1440" cy="396" r="80" fill="url(#den-glow)"/>
