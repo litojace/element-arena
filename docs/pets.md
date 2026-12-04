@@ -334,24 +334,23 @@ a line and back mirrored: a card being flipped. Now (`spinTurn`,
   drawing falls where the two meet.
 - **It never flattens:** a round body keeps its width as it turns, so the
   whole pet narrows only to 0.9 at a swap (hiding it), never to a line.
-- **Held on each drawing, quick between them** (owner, 4 Dec: "cho lưng
-  hiện lâu hơn chút ... các bộ phận cơ thể ko bị quá lệch lạc"), as a 2D
-  cartoon turns round: it shows its side (about 0.2 s), its back
-  (about 0.45 s) and its other side, and goes from one to the next in a
-  quarter turn with a little hop, pausing a moment (about 0.1 s) on the
-  three-quarters drawing in the middle of it (`SPIN_TURN`, `SPIN_MID`,
-  `SPIN_HOLDS`). So the slid in-betweens flash past. Before, it turned at
-  one even pace, and its back showed for 0.2 s.
+- **One smooth turn** (owner, 4 Dec: "ko thích kiểu xoay khựng khựng ...
+  làm thành cú xoay bình thường"): it speeds up, goes round at an even
+  pace and slows down (`SPIN_EASE`), in one hop, each drawing showing for
+  about an eighth of the turn. For a while it held on its side and back
+  and hopped each quarter turn, to hurry past lopsided in-betweens; with a
+  drawing every eighth of a turn there are none, and the holds read as
+  stutters.
 - **A crouch before it, a squash as it lands;** its ears, tail and sprout
-  trail each quarter turn. It lasts 1.8 s.
+  trail the turn. It lasts 1.3 s.
 - As one picture (Low graphics) it swaps its views the same way, without
   the sliding parts.
 - **Tests:** `tests/unit/pet-rig.test.ts` (the eight drawings in order
   from every start, never under 0.9 wide, the face and tail sliding
-  opposite ways, the back held over 0.4 s, each side over 0.2 s and each
-  three-quarters over 0.08 s, the in-betweens under 0.2 of the spin, its
-  feet down on a hold; three-quarters round, the near limbs in front of
-  the body and the far ones behind) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
+  opposite ways; one smooth turn: never stopping or going back, an even
+  pace through the middle, each drawing over 0.08 s, one hop;
+  three-quarters round, the near limbs in front of the body and the far
+  ones behind) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
   of the turn: never under 0.75 of its narrower side's width drawn; the
   old card flip measured 0.04).
 

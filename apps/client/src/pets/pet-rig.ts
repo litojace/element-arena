@@ -481,7 +481,7 @@ export type PetTrick = "hop" | "spin" | "dance" | "love" | "giggle" | "cheer";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
-  spin: 1.8,
+  spin: 1.3,
   dance: 3,
   love: 1.4,
   giggle: 1,
@@ -493,7 +493,6 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
  * its right (pet-art.ts draws each; the right ones mirrored).
  */
 const EIGHTH = Math.PI / 4;
-const QUARTER = Math.PI / 2;
 const SPIN_VIEWS: readonly [PetView, boolean][] = [
   ["front", false],
   ["front3q", false],
@@ -506,50 +505,33 @@ const SPIN_VIEWS: readonly [PetView, boolean][] = [
 ];
 /**
  * A spin's turn: a crouch until SPIN_FROM, round once by SPIN_TO, then
- * the landing. Round as a 2D cartoon turns round: it holds on each side
- * it has a drawing for (its side, a longer while its back, its other side)
- * and goes from one to the next in a quick quarter turn with a little hop,
- * so the in-betweens its parts slide to (turnParts) flash past rather than
- * linger lopsided (owner, 4 Dec: "cho lưng hiện lâu hơn chút ... các bộ
- * phận cơ thể ko bị quá lệch lạc"). SPIN_TURN is each quarter turn's
- * share of the turn, SPIN_HOLDS the hold after each.
+ * the landing. One smooth turn, as a spin is (owner, 4 Dec: "ko thích
+ * kiểu xoay khựng khựng ... làm thành cú xoay bình thường"): with a
+ * drawing every eighth of a turn (pet-art.ts) there is nothing lopsided
+ * to hurry past, so it no longer holds on a side or hops each quarter.
+ * It speeds up over the first SPIN_EASE of the turn, goes round at an
+ * even pace, and slows over the last, in one hop.
  */
 const SPIN_FROM = 0.12,
   SPIN_TO = 0.9;
-const SPIN_TURN = 0.135;
-const SPIN_HOLDS = [0.1, 0.26, 0.1, 0];
-/**
- * Through a quarter turn, `v` 0–1: how far (0–1), pausing a moment on the
- * three-quarters drawing at its middle (SPIN_MID of it) so it shows.
- */
-const SPIN_MID = 0.26;
-function quarterTurn(v: number) {
-  const a = (1 - SPIN_MID) / 2;
-  if (v < a) {
-    const w = v / a;
-    return 0.5 * w * w * (3 - 2 * w);
-  }
-  if (v < 1 - a) return 0.5;
-  const w = (v - (1 - a)) / a;
-  return 0.5 + 0.5 * w * w * (3 - 2 * w);
-}
+const SPIN_EASE = 0.18;
 /**
  * Where its turn is at `q` (0–1) through a spin: how far round (radians)
- * and its hop, 0–1 over each quarter turn.
+ * and its hop (0–1, once over the whole turn).
  */
 function spinBeat(q: number) {
   const u = clamp((q - SPIN_FROM) / (SPIN_TO - SPIN_FROM), 0, 1);
-  let at = 0;
-  for (let k = 0; k < 4; k++) {
-    if (u < at + SPIN_TURN) {
-      const v = (u - at) / SPIN_TURN;
-      return { yaw: QUARTER * (k + quarterTurn(v)), hop: bump(v) };
-    }
-    at += SPIN_TURN;
-    if (u < at + SPIN_HOLDS[k]!) return { yaw: QUARTER * (k + 1), hop: 0 };
-    at += SPIN_HOLDS[k]!;
-  }
-  return { yaw: Math.PI * 2, hop: 0 };
+  // Even speed between a speeding up and a slowing down, each SPIN_EASE
+  // long (its speed a trapezoid): no jolt as it starts or stops.
+  const a = SPIN_EASE,
+    top = 1 / (1 - a);
+  const f =
+    u < a
+      ? (0.5 * top * u * u) / a
+      : u < 1 - a
+        ? top * (u - a / 2)
+        : 1 - (0.5 * top * (1 - u) * (1 - u)) / a;
+  return { yaw: Math.PI * 2 * f, hop: bump(u) };
 }
 /** How far round a spin has turned (radians) at `q` (0–1) through it. */
 export function spinYaw(q: number) {
@@ -597,9 +579,9 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       };
     }
     case "spin": {
-      // A crouch, round once through its four sides with a little hop at
-      // each quarter turn (spinTurn: its views swap and its parts slide
-      // round it, the rig's spin), and a squash as it lands. Never
+      // A crouch, round once through its eight drawings in one smooth
+      // hop (spinTurn: its views swap and its parts slide round it, the
+      // rig's spin), and a squash as it lands. Never
       // narrower than 0.9: a round body keeps its width as it turns; a
       // picture flattening to a line and coming back mirrored is a card
       // being flipped (owner, 4 Dec).
@@ -607,7 +589,7 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
         land = bump((q - SPIN_TO) / (1 - SPIN_TO));
       const d = spinTurn("front", false, q).delta / (EIGHTH / 2);
       return {
-        lift: spinBeat(q).hop * 9,
+        lift: spinBeat(q).hop * 10,
         tilt: 0,
         sx: (1 - 0.1 * d * d) * (1 + (crouch + land) * 0.08),
         sy: 1 - (crouch + land) * 0.1,

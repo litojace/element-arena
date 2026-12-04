@@ -9,6 +9,7 @@ import {
   trickPose,
   PET_TRICK_SECONDS,
   spinTurn,
+  spinYaw,
   IDENTITY,
   PetAnimator,
   decompose,
@@ -468,46 +469,45 @@ describe("a spin turns round like a fighter, not a card", () => {
     expect(trickPose("spin", 0.07, 0).sy).toBeLessThan(0.95);
     expect(trickPose("spin", 0.93, 0).sy).toBeLessThan(0.95);
   });
-  it("holds on each side it has a drawing for, its back longest, turning quickly between", () => {
-    // Owner, 4 Dec: "cho lưng hiện lâu hơn chút ... các bộ phận cơ thể ko
-    // bị quá lệch lạc". Time spent on each drawn side, and in the slid
-    // in-betweens (more than a sixth of a quarter turn off a drawing).
+  it("turns round in one smooth go: no stops, an even pace, one hop", () => {
+    // Owner, 4 Dec: "ko thích kiểu xoay khựng khựng ... làm thành cú xoay
+    // bình thường". Its turn never stops or goes back between its start
+    // and end; through the middle it keeps one speed; every drawing shows
+    // about an eighth of the turn; and it hops once.
+    const N = 4000,
+      len = PET_TRICK_SECONDS.spin;
     const time: Record<string, number> = {};
-    let between = 0,
-      hopped = 0,
-      heldInAir = 0;
-    const N = 4000;
-    for (let i = 0; i < N; i++) {
-      const q = (i + 0.5) / N;
+    const speeds: number[] = [];
+    let stopped = 0,
+      back = 0,
+      peaks = 0,
+      last = trickPose("spin", 0, 0).lift,
+      rising = true;
+    for (let i = 1; i < N; i++) {
+      const q = i / N,
+        dq = 1 / N;
       const s = spinTurn("front", false, q);
-      const key = named(s);
-      time[key] = (time[key] ?? 0) + 1 / N;
-      if (Math.abs(s.delta) > Math.PI / 24) between += 1 / N;
+      time[named(s)] = (time[named(s)] ?? 0) + dq;
+      const d = spinYaw(q) - spinYaw(q - dq);
+      if (d < 0) back++;
+      if (q > 0.15 && q < 0.87 && d < 1e-6) stopped++;
+      if (q > 0.3 && q < 0.72) speeds.push(d);
       const lift = trickPose("spin", q, 0).lift;
-      hopped = Math.max(hopped, lift);
-      // Held on its side or back, its feet are on the ground (it hops
-      // over each quarter turn, through the three-quarters drawing).
-      if (
-        s.delta === 0 &&
-        (s.view === "side" || s.view === "back") &&
-        lift > 0.01
-      )
-        heldInAir++;
+      if (rising && lift < last - 1e-9) {
+        peaks++;
+        rising = false;
+      } else if (lift > last + 1e-9) rising = true;
+      last = lift;
     }
-    // In seconds: the back for over 0.4 s (it was 0.2), each side 0.2,
-    // each three-quarters long enough to see (a few frames).
-    const len = PET_TRICK_SECONDS.spin;
-    expect(time.back! * len).toBeGreaterThan(0.4);
-    expect(time["side:left"]! * len).toBeGreaterThan(0.2);
-    expect(time["side:right"]! * len).toBeGreaterThan(0.2);
-    for (const k of ROUND.filter((k) => k.includes("3q")))
+    expect(back).toBe(0);
+    expect(stopped).toBe(0);
+    expect(Math.min(...speeds) / Math.max(...speeds)).toBeGreaterThan(0.97);
+    for (const k of ROUND.filter((k) => k !== "front"))
       expect(time[k]! * len, k).toBeGreaterThan(0.08);
-    expect(time.back).toBeGreaterThan(time["side:left"]! * 1.5);
-    // The lopsided in-betweens are a small share of the whole spin.
-    expect(between).toBeLessThan(0.2);
-    // A little hop on each quarter turn, none on a hold.
-    expect(hopped).toBeGreaterThan(6);
-    expect(heldInAir).toBe(0);
+    expect(peaks).toBe(1);
+    expect(
+      Math.max(...[0.3, 0.5, 0.7].map((q) => trickPose("spin", q, 0).lift)),
+    ).toBeGreaterThan(6);
   });
   it("its face slides toward the side it turns to; its tail the other way", () => {
     const skin = PET_SKIN_BY_ID["pet-quillpup-classic"];
