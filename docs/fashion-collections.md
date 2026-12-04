@@ -669,7 +669,12 @@ marks an Epic never has, so its price shows on the fighter itself:
   garment drawn through the kit's `garment` (and `torso`) gets a band along
   the inside of its edge with a darker bevel, gold for the Sky Pirates,
   Hồn Việt and Stars & Stripes, the suit's own light for Nova Vanguard
-  (breathing with its pulse layer).
+  (breathing with its pulse layer). The back is a garment too: `backUnder`
+  and the áo dài's `aoDaiBack` draw through `garment` with the champion's
+  back cut (`fashion-fits.ts`), so from behind the costume keeps the
+  pattern and the edge it has in front and in profile, never a plain box
+  (4 Dec). A piece seen only from behind (a cape, a panel) shows from the
+  front and side as well, behind the body.
 - **A clasp at the collar** (`legendClasp`), front and side views, under the
   chin, a step below a Mythical's rune gorget: Nova's hex gem in its light,
   the pirates' doubloon set with a ruby, Hồn Việt's jade ngọc bội with a
