@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FIGHTER_IDS } from "@arena/shared";
-import { LOCALES, MESSAGES } from "../../apps/client/src/i18n";
+import { LOCALES, MESSAGES } from "../../apps/client/src/i18n/all";
 import {
   CHAMPION_QUIPS,
   COMMON_QUIPS,
@@ -35,7 +35,7 @@ describe("Lobby fighter lines", () => {
     const keys = all.map((q) => q.key);
     expect(new Set(keys).size).toBe(keys.length);
   });
-  it("every line is in i18n/areas/quips.ts, and every line there is said", () => {
+  it("every line is in i18n/areas/quips/, and every line there is said", () => {
     const quipKeys = Object.keys(MESSAGES.en).filter((k) =>
       k.startsWith("quips."),
     );
@@ -92,6 +92,7 @@ describe("Lobby fighter lines", () => {
         getItem: (k: string) => (k === "ea-locale" ? "ja" : null),
         setItem: () => {},
       });
+      await (await import("../../apps/client/src/i18n")).languageReady();
       const quips = await import("../../apps/client/src/lobby-quips");
       const ja = MESSAGES.ja;
       expect(quips.CHAMPION_QUIPS.voltkit[0].text).toBe(

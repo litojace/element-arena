@@ -4,4 +4,5 @@ import "./title-skip";
 import "./fake-api";
 import "./plaza-sim";
 import "./rooms";
-import "../../../apps/client/src/main";
+// As index.html: boot.ts loads the player's language, then main.ts.
+import "../../../apps/client/src/boot";

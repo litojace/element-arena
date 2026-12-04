@@ -4,8 +4,11 @@
  * (cute, funny, Gen Z, never rude: docs/localization.md).
  *
  * - `t("settings.title")` gives a line in the player's language. Every
- *   language has every line (TypeScript checks it: areas/*.ts, one file
- *   per area of the game), and `{name}` in a line is filled from `params`.
+ *   language has every line (TypeScript checks it: areas/<area>/, one
+ *   folder per area of the game, en.ts and a file per language), and
+ *   `{name}` in a line is filled from `params`.
+ * - English is in the startup script; another language is its own script
+ *   (locales/), loaded before the game starts for the player who picked it.
  * - Lines are plain text, safe in HTML as they are
  *   (tests/unit/i18n.test.ts): escape a param that came from a player.
  * - `<html lang>` follows the language, so the browser picks the right
@@ -19,66 +22,42 @@
  * game. `LANGUAGES_FOR_EVERYONE` turns it on for all, and the device's own
  * language then picks the first one (docs/localization.md, "Rollout").
  */
-import { fighters } from "./areas/fighters";
-import { front } from "./areas/front";
-import { hub } from "./areas/hub";
-import { lobby } from "./areas/lobby";
-import { match } from "./areas/match";
-import { players } from "./areas/players";
-import { progress } from "./areas/progress";
-import { quips } from "./areas/quips";
-import { results } from "./areas/results";
-import { settings } from "./areas/settings";
-import { welcome } from "./areas/welcome";
-import type { Lines, Locale } from "./define";
+import type { Locale } from "./define";
+import { ENGLISH, LOCALES, type MessageKey, type Messages } from "./lines";
 
 export type { Locale } from "./define";
+export {
+  AREA_KEYS,
+  ENGLISH,
+  LOCALES,
+  type MessageKey,
+  type Messages,
+} from "./lines";
 
 /**
- * Every area of the game with its own lines (areas/*.ts, one file each, so
- * screens are translated apart). A key lives in one area only (the unit
- * test); its first word names the screen.
+ * The other languages, each its own script (locales/*.ts), loaded only for
+ * the player who picked it: six languages in the startup script made it
+ * too big to keep offline (scripts/verify-pwa.mjs).
  */
-const AREAS = [
-  settings,
-  hub,
-  match,
-  results,
-  players,
-  progress,
-  quips,
-  fighters,
-  welcome,
-  front,
-  lobby,
-] as const;
+const LOADERS: Readonly<
+  Record<Exclude<Locale, "en">, () => Promise<{ default: Messages }>>
+> = {
+  vi: () => import("./locales/vi"),
+  es: () => import("./locales/es"),
+  "zh-Hans": () => import("./locales/zh-Hans"),
+  ja: () => import("./locales/ja"),
+  ko: () => import("./locales/ko"),
+};
 
-type Area = (typeof AREAS)[number];
-type KeysOf<A> = A extends { en: infer E } ? keyof E : never;
-export type MessageKey = KeysOf<Area> & string;
-export type Messages = Lines<Record<MessageKey, string>>;
-
-/** Each language, by its own name, in the picker's order. */
-export const LOCALES: readonly { id: Locale; name: string }[] = [
-  { id: "en", name: "English" },
-  { id: "vi", name: "Tiếng Việt" },
-  { id: "es", name: "Español" },
-  { id: "zh-Hans", name: "简体中文" },
-  { id: "ja", name: "日本語" },
-  { id: "ko", name: "한국어" },
-];
-
-export const MESSAGES = Object.fromEntries(
-  LOCALES.map(({ id }) => [
-    id,
-    Object.assign({}, ...AREAS.map((area) => area[id])) as Messages,
-  ]),
-) as Readonly<Record<Locale, Messages>>;
-
-/** Each area's keys, for the test that no key is in two areas. */
-export const AREA_KEYS: readonly (readonly string[])[] = AREAS.map((area) =>
-  Object.keys(area.en),
-);
+/** A language's lines; English when its script can't load (offline). */
+export async function loadLines(id: Locale): Promise<Messages | null> {
+  if (id === "en") return ENGLISH;
+  try {
+    return (await LOADERS[id]()).default;
+  } catch {
+    return null;
+  }
+}
 
 /** Every player gets the picker, and the device's language at first. */
 export const LANGUAGES_FOR_EVERYONE = false;
@@ -143,6 +122,19 @@ function start(): Locale {
 }
 
 let current: Locale = start();
+let lines: Messages = ENGLISH;
+
+/**
+ * Loads the player's language: boot.ts waits for it before the game's
+ * scripts run, since screens word their lines as they load. A language
+ * that can't load (offline, a script missing) leaves this visit English.
+ */
+export async function languageReady(): Promise<void> {
+  const loaded = await loadLines(current);
+  if (loaded) lines = loaded;
+  else current = "en";
+  apply();
+}
 
 function apply() {
   if (typeof document === "undefined") return;
@@ -158,14 +150,17 @@ export const languagePickerOffered = () =>
   LANGUAGES_FOR_EVERYONE || read() !== null;
 
 /**
- * Switch language, now and for the next visits. Settings' Language list
- * then loads the game again, so every screen shows it; `ea-locale-change`
- * tells anything that wants to know sooner.
+ * Switch language, for the next visits and, once its lines have loaded,
+ * now. Settings' Language list then loads the game again, so every screen
+ * shows it; `ea-locale-change` tells anything that wants to know sooner.
  */
-export function setLocale(value: Locale) {
+export async function setLocale(value: Locale) {
   write(value);
   if (value === current) return;
+  const next = await loadLines(value);
+  if (!next) return;
   current = value;
+  lines = next;
   apply();
   if (typeof document !== "undefined")
     document.dispatchEvent(new Event("ea-locale-change"));
@@ -176,7 +171,7 @@ export function t(
   key: MessageKey,
   params?: Readonly<Record<string, string | number>>,
 ): string {
-  const line = MESSAGES[current][key] ?? MESSAGES.en[key];
+  const line = lines[key] ?? ENGLISH[key];
   if (!params) return line;
   return line.replace(/\{(\w+)\}/g, (whole, name: string) =>
     name in params ? String(params[name]) : whole,
@@ -194,7 +189,7 @@ export function translated(
   fallback: string,
   params?: Readonly<Record<string, string | number>>,
 ): string {
-  return key in MESSAGES.en
+  return key in ENGLISH
     ? t(key as MessageKey, params)
     : params
       ? fallback.replace(/\{(\w+)\}/g, (whole, name: string) =>

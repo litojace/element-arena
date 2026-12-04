@@ -6523,7 +6523,7 @@ function showLanguages() {
     b.onclick = () => {
       const id = b.dataset.locale as Locale;
       if (id === locale()) return showSettings();
-      setLocale(id);
+      void setLocale(id); // Kept at once; the reload loads its lines.
       // Every screen in the new language at once, the Lobby behind this
       // one too: the game loads again (only offered in the hub, never in a
       // match, so nothing is lost).

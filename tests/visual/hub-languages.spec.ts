@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   createRoom,
   openHub,
@@ -13,7 +13,7 @@ import {
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // The Lobby, its mode menu, the play drawer, Quick Match's search, a room
-// and a result in every language (apps/client/src/i18n/areas/hub.ts and
+// and a result in every language (apps/client/src/i18n/areas/hub/ and
 // match.ts, docs/localization.md): what lobby.spec, rooms.spec and
 // match-sheet.spec hold in English holds in Vietnamese, Spanish, Chinese,
 // Japanese and Korean, on the smallest phone held sideways, with the

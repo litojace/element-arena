@@ -1,11 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { shopServer } from "./shop-server";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // The roster, a fighter's page, its skill window and the fitting room (Shop
-// and Wardrobe) in every language (i18n/areas/fighters.ts): what roster.spec
+// and Wardrobe) in every language (i18n/areas/fighters/): what roster.spec
 // and fitting-room.spec hold in English holds in Vietnamese, Spanish,
 // Chinese, Japanese and Korean too. The shared layout rules find nothing;
 // no tab, chip, tag, title or button label is cut off or ends in "…"; no

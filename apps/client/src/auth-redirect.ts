@@ -9,18 +9,10 @@
  * already sitting in inboxes keep working wherever those paths are served.
  */
 import { t } from "./i18n";
-export type AuthReturn = "email-confirmed" | "reset-password" | "auth-callback";
+import { type AuthReturn, LEGACY_AUTH_PATHS, PATHS } from "./auth-paths";
 
-const PATHS: Record<string, AuthReturn> = {
-  "/email-confirmed": "email-confirmed",
-  "/reset-password": "reset-password",
-  "/auth/callback": "auth-callback",
-};
-/**
- * The old callback paths. The build copies the game page to each of them so a
- * static host serves it there with no rewrite rule (see vite.config.ts).
- */
-export const LEGACY_AUTH_PATHS = Object.keys(PATHS);
+export { type AuthReturn, LEGACY_AUTH_PATHS };
+
 const KINDS = new Set<string>(Object.values(PATHS));
 
 /** The URL to hand Supabase as `emailRedirectTo` / `redirectTo`. */

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { CharacterId } from "@arena/shared";
-import { MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   CHAMPION_QUIPS,
   COMMON_QUIPS,
@@ -11,7 +11,7 @@ import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // What a fighter says when tapped in the Lobby (lobby-quips.ts), in every
-// language (i18n/areas/quips.ts): every line of the language fits the
+// language (i18n/areas/quips/): every line of the language fits the
 // bubble in two lines at most, and the one that takes the most room, said
 // by the game itself, shows whole, inside the screen and clear of the
 // Lobby's controls, on the smallest phone held sideways, with the Dynamic

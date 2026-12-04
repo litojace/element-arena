@@ -1,0 +1,32 @@
+/**
+ * Every Simplified Chinese line, one file of the game's scripts that loads only for a
+ * player who picked Simplified Chinese (index.ts): the startup script carries English
+ * alone (scripts/verify-pwa.mjs, its size budget).
+ */
+import type { Messages } from "../lines";
+import settings from "../areas/settings/zh-Hans";
+import hub from "../areas/hub/zh-Hans";
+import match from "../areas/match/zh-Hans";
+import results from "../areas/results/zh-Hans";
+import players from "../areas/players/zh-Hans";
+import progress from "../areas/progress/zh-Hans";
+import quips from "../areas/quips/zh-Hans";
+import fighters from "../areas/fighters/zh-Hans";
+import welcome from "../areas/welcome/zh-Hans";
+import front from "../areas/front/zh-Hans";
+import lobby from "../areas/lobby/zh-Hans";
+
+const lines: Messages = {
+  ...settings,
+  ...hub,
+  ...match,
+  ...results,
+  ...players,
+  ...progress,
+  ...quips,
+  ...fighters,
+  ...welcome,
+  ...front,
+  ...lobby,
+};
+export default lines;

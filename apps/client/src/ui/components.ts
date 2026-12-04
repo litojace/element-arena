@@ -162,7 +162,7 @@ const RARITY_LABEL: Record<RarityName, string> = {
   mythical: "Mythical",
   mythic: "Mythical",
 };
-/** A rarity's word in the player's language (i18n/areas/fighters.ts). */
+/** A rarity's word in the player's language (i18n/areas/fighters/). */
 export const rarityName = (r: RarityName) =>
   translated(
     `fighters.rarity.${r === "mythic" ? "mythical" : r}`,

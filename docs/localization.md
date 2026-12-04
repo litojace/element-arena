@@ -5,8 +5,8 @@ Simplified Chinese, Japanese and Korean**, besides English: each written the
 way its own players talk, **cute, funny and Gen Z, never rude**.
 
 This page is the plan, the rules for the code, and the voice of each
-language. Code: `apps/client/src/i18n/` (`index.ts` and one file per
-area of the game in `areas/`, every language side by side).
+language. Code: `apps/client/src/i18n/` (`index.ts`, and one folder per
+area of the game in `areas/`: `en.ts` and a file for each other language).
 
 ## Where it stands
 
@@ -24,11 +24,13 @@ area of the game in `areas/`, every language side by side).
 | Raids, Spire, Plaza, chat                                                       | later      |
 | Fighter and skill names and descriptions (packages/shared)                      | later      |
 | Server messages (errors, toasts the server words)                               | later      |
-| The age gate's statements, account deletion messages                            | owner only |
-| Privacy policy, terms, store listings                                           | owner only |
+| The age gate's statements, account deletion messages                            | English    |
+| Privacy policy, terms, store listings                                           | English    |
 
-The last two rows are legal wording and store listings: CLAUDE.md asks
-the owner first. Translations of those come from a professional, not from a session.
+The last two rows are legal wording and store listings. **They stay in
+English in every language** (owner, 4 Dec 2026: "cứ để tiếng anh phần pháp
+lý cho chuẩn", keep the legal parts in English so they stay exact). Don't
+translate them; the buttons around them (Continue, Back) are translated.
 
 ## Rollout: nobody gets a half-translated game
 
@@ -48,13 +50,21 @@ the device (`ea-locale`).
 ## Rules for the code
 
 - **Words go through `t()`** on a translated screen:
-  `t("settings.motion.note")`. Lines live by area of the game, one file
-  each in `apps/client/src/i18n/areas/` (settings, lobby, battle…), English
-  first and then the five others side by side, registered in `AREAS`
-  (`i18n/index.ts`). A new line goes in all six languages in the same
-  change: TypeScript fails on a missing or extra one, and
-  `tests/unit/i18n.test.ts` on `{params}` that differ from English or a
-  key in two areas.
+  `t("settings.motion.note")`. Lines live by area of the game, one folder
+  each in `apps/client/src/i18n/areas/` (settings, lobby, hub…): `en.ts`,
+  the source, registered in `AREAS` (`i18n/lines.ts`), and `vi.ts`,
+  `es.ts`, `zh-Hans.ts`, `ja.ts`, `ko.ts` with the same keys in the same
+  order, gathered per language in `i18n/locales/`. A new line goes in all
+  six languages in the same change: TypeScript fails on a missing or extra
+  one, and `tests/unit/i18n.test.ts` on `{params}` that differ from English
+  or a key in two areas. A new area is a new folder, added to `AREAS` and
+  to each file in `locales/`.
+- **Only English is in the startup script.** Each other language is its
+  own script (`i18n/locales/`), loaded by `boot.ts` before the game's
+  scripts run, so `t()` stays synchronous and screens may word their lines
+  as they load. `scripts/verify-pwa.mjs` fails a build whose startup
+  scripts hold another language or outgrow their budget. Tests read every
+  language from `i18n/all.ts`; the game's code never imports it.
 - **Keys** name the screen, then the thing: `settings.logout.guestNote`.
 - **`{name}`** is filled by `t(key, { name })`. Escape a param that came
   from a player (`escape(account.displayName)`); the lines themselves are

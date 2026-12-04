@@ -1,0 +1,32 @@
+/**
+ * Every Japanese line, one file of the game's scripts that loads only for a
+ * player who picked Japanese (index.ts): the startup script carries English
+ * alone (scripts/verify-pwa.mjs, its size budget).
+ */
+import type { Messages } from "../lines";
+import settings from "../areas/settings/ja";
+import hub from "../areas/hub/ja";
+import match from "../areas/match/ja";
+import results from "../areas/results/ja";
+import players from "../areas/players/ja";
+import progress from "../areas/progress/ja";
+import quips from "../areas/quips/ja";
+import fighters from "../areas/fighters/ja";
+import welcome from "../areas/welcome/ja";
+import front from "../areas/front/ja";
+import lobby from "../areas/lobby/ja";
+
+const lines: Messages = {
+  ...settings,
+  ...hub,
+  ...match,
+  ...results,
+  ...players,
+  ...progress,
+  ...quips,
+  ...fighters,
+  ...welcome,
+  ...front,
+  ...lobby,
+};
+export default lines;

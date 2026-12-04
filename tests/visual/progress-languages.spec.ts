@@ -1,12 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { shopServer } from "./shop-server";
 
 // Missions (with the daily gift on top), the Journey's three tabs and the
 // Shop's Pets tab in Vietnamese, Spanish, Chinese, Japanese and Korean
-// (i18n/areas/progress.ts), on the smallest phone held sideways, with the
+// (i18n/areas/progress/), on the smallest phone held sideways, with the
 // Dynamic Island, and on a desktop: what missions, journey and pets.spec
 // hold in English. The shared layout rules pass (ui-measure.ts: buttons in
 // a group one size, labels whole, a finger's reach, inside the safe area),

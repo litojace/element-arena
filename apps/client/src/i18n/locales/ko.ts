@@ -1,0 +1,32 @@
+/**
+ * Every Korean line, one file of the game's scripts that loads only for a
+ * player who picked Korean (index.ts): the startup script carries English
+ * alone (scripts/verify-pwa.mjs, its size budget).
+ */
+import type { Messages } from "../lines";
+import settings from "../areas/settings/ko";
+import hub from "../areas/hub/ko";
+import match from "../areas/match/ko";
+import results from "../areas/results/ko";
+import players from "../areas/players/ko";
+import progress from "../areas/progress/ko";
+import quips from "../areas/quips/ko";
+import fighters from "../areas/fighters/ko";
+import welcome from "../areas/welcome/ko";
+import front from "../areas/front/ko";
+import lobby from "../areas/lobby/ko";
+
+const lines: Messages = {
+  ...settings,
+  ...hub,
+  ...match,
+  ...results,
+  ...players,
+  ...progress,
+  ...quips,
+  ...fighters,
+  ...welcome,
+  ...front,
+  ...lobby,
+};
+export default lines;

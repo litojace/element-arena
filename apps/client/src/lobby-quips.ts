@@ -8,7 +8,7 @@ import { t, type MessageKey } from "./i18n";
  * lines in its own voice; a shared pool keeps it fresh; tapping on and on
  * gets its own answers. Lines stay short so the bubble fits a phone.
  *
- * The words live in every language in i18n/areas/quips.ts, each line under
+ * The words live in every language in i18n/areas/quips/, each line under
  * a key of its own; a quip reads its text in the player's language when it
  * is said.
  */
@@ -22,7 +22,7 @@ export type QuipMove =
   | "skill1"
   | "skill2"
   | "skill3";
-/** A line's key in i18n/areas/quips.ts. */
+/** A line's key in i18n/areas/quips/. */
 export type QuipKey = Extract<MessageKey, `quips.${string}`>;
 export interface Quip {
   readonly key: QuipKey;

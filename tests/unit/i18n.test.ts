@@ -30,14 +30,20 @@ beforeEach(() => {
   });
   vi.stubGlobal("navigator", { languages: ["ko-KR"], language: "ko-KR" });
 });
-const load = () => import("../../apps/client/src/i18n");
+// As the game starts (boot.ts): the module, then the player's language.
+const load = async () => {
+  const m = await import("../../apps/client/src/i18n");
+  await m.languageReady();
+  return m;
+};
+const loadAll = () => import("../../apps/client/src/i18n/all");
 
 const params = (line: string) =>
   [...line.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 describe("the language files", () => {
   it("have every English line, and only those, with the same {params}", async () => {
-    const { MESSAGES } = await load();
+    const { MESSAGES } = await loadAll();
     const en = MESSAGES.en;
     for (const [id, lines] of Object.entries(MESSAGES)) {
       expect(Object.keys(lines).sort(), id).toEqual(Object.keys(en).sort());
@@ -51,13 +57,13 @@ describe("the language files", () => {
   });
 
   it("keep each key in one area of the game", async () => {
-    const { AREA_KEYS } = await load();
+    const { AREA_KEYS } = await loadAll();
     const all = AREA_KEYS.flat();
     expect(all.filter((k, i) => all.indexOf(k) !== i)).toEqual([]);
   });
 
   it("are plain text, safe to put in HTML as they are", async () => {
-    const { MESSAGES } = await load();
+    const { MESSAGES } = await loadAll();
     for (const [id, lines] of Object.entries(MESSAGES))
       for (const [key, line] of Object.entries(lines))
         // No tag, no quote that could end an attribute, no character
@@ -77,7 +83,7 @@ describe("the language files", () => {
       ja: /(クソ|くそ|糞|死ね|ファック|ぶっ殺|殺すぞ|うざ)/,
       ko: /(씨발|시발|ㅅㅂ|ㅆㅂ|개새끼|병신|ㅂㅅ|존나|ㅈㄴ|좆|닥쳐|꺼져)/,
     };
-    const { MESSAGES } = await load();
+    const { MESSAGES } = await loadAll();
     for (const [id, lines] of Object.entries(MESSAGES))
       for (const [key, line] of Object.entries(lines))
         expect(line, `${id} ${key}`).not.toMatch(words[id]);
@@ -117,12 +123,26 @@ describe("choosing a language", () => {
   it("switches now, keeps it and tells open screens", async () => {
     search = "?lang=en";
     const m = await load();
-    m.setLocale("ja");
+    await m.setLocale("ja");
     expect(m.locale()).toBe("ja");
     expect(root.lang).toBe("ja");
     expect(store.get("ea-locale")).toBe("ja");
     expect(events).toEqual(["ea-locale-change"]);
     expect(m.t("settings.title")).toBe("設定");
+  });
+
+  it("plays in English this visit when a language's script can't load", async () => {
+    vi.doMock("../../apps/client/src/i18n/locales/vi", () => {
+      throw new Error("offline");
+    });
+    search = "?lang=vi";
+    const m = await load();
+    expect(m.locale()).toBe("en");
+    expect(root.lang).toBe("en");
+    expect(m.t("settings.title")).toBe("Settings");
+    // The choice stays, for the next visit.
+    expect(store.get("ea-locale")).toBe("vi");
+    vi.doUnmock("../../apps/client/src/i18n/locales/vi");
   });
 
   it("fills {params}", async () => {
@@ -131,7 +151,7 @@ describe("choosing a language", () => {
     expect(m.t("skills.slot", { n: 2, seconds: 8 })).toBe(
       "Habilidad 2 · 8 s de enfriamiento",
     );
-    m.setLocale("ko");
+    await m.setLocale("ko");
     expect(m.t("skills.title", { name: "Pyranda" })).toBe("Pyranda의 스킬");
   });
 

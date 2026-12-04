@@ -1,0 +1,340 @@
+/** Vietnamese: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { progress } from "./en";
+
+const lines: Lines<typeof progress> = {
+  "progress.time.dh": "{d} ngày {h}h",
+  "progress.time.hm": "{h}h {m}p",
+  "progress.time.m": "{m} phút",
+  "progress.pets.time.dh": "{d} ngày {h}h",
+  "progress.pets.time.hm": "{h}h {m}p",
+  "progress.pets.time.m": "{m}p",
+
+  "progress.coinChip.unlimited": "Không giới hạn",
+  "progress.coinChip.coins": "xu",
+  "progress.coinChip.title": "Xu không giới hạn · Mua đồ không tốn xu",
+
+  "progress.missions.title": "Nhiệm vụ",
+  "progress.missions.kicker": "Mỗi ngày · làm mới sau {time}",
+  "progress.missions.tier.easy": "Dễ",
+  "progress.missions.tier.medium": "Vừa",
+  "progress.missions.tier.hard": "Khó",
+  "progress.missions.paid": "Đã nhận",
+  "progress.missions.swap": "Đổi sang nhiệm vụ solo: {mission}",
+  "progress.missions.change": "Đổi nhiệm vụ này: {mission}",
+  "progress.missions.howTo": "Cách hoàn thành: {mission}",
+  "progress.missions.saveNote":
+    "Đánh xong trận hoặc raid thì tiến độ mới được lưu nha. Chế độ thử solo không tính.",
+  "progress.missions.rowLabel":
+    "{mission}: {n} trên {target}. Xem cách hoàn thành",
+  "progress.missions.progress": "Tiến độ: {mission}",
+  "progress.missions.withOthers": "Cần bạn bè",
+  "progress.missions.streak": "Chuỗi",
+  "progress.missions.streakDays.one": "{n} ngày",
+  "progress.missions.streakDays.other": "{n} ngày",
+  "progress.missions.streakLabel":
+    "{lit} trên {days} ngày để nhận thưởng chuỗi +{bonus}",
+  "progress.missions.sum": "Xong {count} · đủ {total}: {price}",
+  "progress.missions.sumAll": "Xong {count} · đã nhận đủ {total} {price}",
+  "progress.missions.changesLeft.one": "Còn {n} lượt đổi",
+  "progress.missions.changesLeft.other": "Còn {n} lượt đổi",
+  "progress.missions.caps":
+    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Ghép trận nhanh (+{win} mỗi trận thắng).",
+  "progress.missions.pay":
+    "Xu và XP về túi ngay khi xong nhiệm vụ. Làm đủ {total} nhiệm vụ mỗi ngày: ngày thứ {days} được thêm +{bonus}.",
+  "progress.missions.payAllDone":
+    "Hôm nay xong hết rồi, đỉnh nha! Xu và XP về túi ngay khi xong nhiệm vụ. Làm đủ {total} nhiệm vụ mỗi ngày: ngày thứ {days} được thêm +{bonus}.",
+  "progress.missions.changes.one":
+    "Mỗi ngày được đổi miễn phí {n} nhiệm vụ; đổi rồi thì tiến độ về 0.",
+  "progress.missions.changes.other":
+    "Mỗi ngày được đổi miễn phí {n} nhiệm vụ; đổi rồi thì tiến độ về 0.",
+  "progress.missions.together":
+    "Nhiệm vụ có nhãn Cần bạn bè thì phải rủ thêm người: đổi sang nhiệm vụ làm một mình được nha.",
+  "progress.missions.tapHint": "Chạm vào nhiệm vụ để xem cách làm nè.",
+  "progress.missions.empty.title": "Chưa có nhiệm vụ",
+  "progress.missions.empty.text":
+    "Nhiệm vụ hôm nay sẽ tới ngay khi máy chủ trả lời lần đầu.",
+  "progress.missions.loading.title": "Đang tải nhiệm vụ",
+  "progress.missions.loading.text": "Chờ xíu nha…",
+  "progress.missions.problem.title": "Chưa mở được nhiệm vụ",
+  "progress.missions.guest.title": "Đăng nhập để nhận nhiệm vụ",
+  "progress.missions.guest.text":
+    "Đăng nhập để nhận {n} nhiệm vụ mỗi ngày, có xu thưởng luôn.",
+  "progress.missions.ready": "Có nhiệm vụ mới rồi nè!",
+  "progress.missions.failed": "Hổng được rồi. Thử lại nha.",
+
+  "progress.gift.label": "Quà mỗi ngày",
+  "progress.gift.kicker": "Quà mỗi ngày · Ngày {day}/{days}",
+  "progress.gift.taken": "Đã nhận: {gift}",
+  "progress.gift.tomorrow": "Mai: {gift}",
+  "progress.gift.today": "Hôm nay: {gift}",
+  "progress.gift.comeBack": "Ghé mỗi ngày, quà càng lúc càng xịn.",
+  "progress.gift.calendar": "Lịch quà",
+  "progress.gift.claim": "Nhận",
+
+  "progress.mission.play-2": "Chơi 2 trận",
+  "progress.mission.raid-1": "Phá đảo 1 raid bất kỳ",
+  "progress.mission.skills-30": "Dùng 30 chiêu",
+  "progress.mission.ults-3": "Tung tuyệt chiêu 3 lần",
+  "progress.mission.win-1": "Thắng 1 trận",
+  "progress.mission.raid-play-1": "Đánh xong 1 raid, thắng thua đều được",
+  "progress.mission.minutes-10": "Chơi 10 phút",
+  "progress.mission.pvp-wins-2": "Thắng 2 trận với người chơi",
+  "progress.mission.daily-1": "Phá đảo 1 raid với Voltkit hoặc Auralynx",
+  "progress.mission.revives-3": "Hồi sinh giúp 3 đồng đội trong raid",
+  "progress.mission.earth-water": "Thắng 1 trận với Terradon hoặc Tidefin",
+  "progress.mission.fire-light": "Thắng 1 trận với Cindrake hoặc Lumoth",
+  "progress.mission.electric-aura": "Thắng 1 trận với Voltkit hoặc Auralynx",
+  "progress.mission.psychic-shadow": "Thắng 1 trận với Mystowl hoặc Duskveil",
+  "progress.mission.hard-bot": "Hạ 1 bot Khó",
+  "progress.mission.bot-wins-3": "Thắng 3 trận với bot",
+  "progress.mission.raids-2": "Phá đảo 2 raid",
+  "progress.mission.raid-solo-1": "Solo phá đảo 1 raid",
+  "progress.mission.ults-8": "Tung tuyệt chiêu 8 lần",
+  "progress.mission.raid-party": "Phá đảo 1 raid cùng bạn bè",
+  "progress.mission.raid-p3": "Solo phá đảo 2 raid",
+  "progress.mission.raid-flawless": "Phá đảo 1 raid không ai bị hạ",
+  "progress.mission.teams-unharmed": "Thắng 1 trận 2v2 mà không bị hạ gục",
+  "progress.mission.feat-1": "Hoàn thành 1 thử thách boss",
+  "progress.mission.pvp-wins-5": "Thắng 5 trận với người chơi",
+  "progress.mission.hard-bots-3": "Hạ 3 bot Khó",
+  "progress.mission.raids-3": "Phá đảo 3 raid",
+  "progress.mission.raid-solo-p2": "Phá đảo 2 raid không ai bị hạ",
+  "progress.mission.minutes-30": "Chơi 30 phút",
+  "progress.mission.ffa-win": "Thắng 1 trận Hỗn chiến",
+
+  "progress.missionHelp.or": "{a} hoặc {b}",
+  "progress.missionHelp.unknown":
+    "Hoàn thành mục tiêu ghi trên thẻ này trong một trận hoặc raid đánh xong.",
+  "progress.missionHelp.play":
+    "Đánh xong các trận với bot hoặc người chơi khác. Thắng hay thua đều tính. Trận với bot không cần thời lượng tối thiểu; trận với người chơi phải kéo dài ít nhất 20 giây. Raid không tính cho nhiệm vụ này.",
+  "progress.missionHelp.wins":
+    "Thắng trọn 1 trận với bot hoặc người chơi khác. Trận với bot không cần thời lượng tối thiểu; trận với người chơi phải kéo dài ít nhất 20 giây. Phá đảo raid không tính là thắng trận.",
+  "progress.missionHelp.pvp-wins":
+    "Thắng trọn các trận với người chơi khác trong phòng không có bot. Trận phải kéo dài ít nhất 20 giây; thắng bot hay phá đảo raid đều không tính.",
+  "progress.missionHelp.skill-uses":
+    "Dùng chiêu 1–4 trong trận hoặc raid. Mỗi lần tung chiêu thành công, kể cả tuyệt chiêu, đều được cộng dồn qua nhiều trận. Đánh thường không tính.",
+  "progress.missionHelp.ults":
+    "Nạp đầy thanh tuyệt chiêu, rồi dùng chiêu 4 trong trận hoặc raid. Cứ lặp lại qua nhiều trận hoặc raid tới khi đủ mục tiêu. Chiêu EX không tính là tuyệt chiêu.",
+  "progress.missionHelp.raid-clear":
+    "Chọn Raid Boss và hạ một boss. Solo hay đi nhóm đều tính. Thua thì không tính.",
+  "progress.missionHelp.raid-clear.as":
+    "Chọn Raid Boss, dùng {champions} và hạ một boss. Solo hay đi nhóm đều tính. Thua thì không tính.",
+  "progress.missionHelp.revives":
+    "Chơi raid cùng đồng đội. Đứng sát đồng đội bị hạ để nạp đầy thanh hồi sinh. Mỗi lần hồi sinh xong mà bạn có góp sức đều tính, kể cả khi có người khác phụ. Tự hồi sinh khi solo không tính.",
+  "progress.missionHelp.raid-peril3":
+    "Chọn Raid Boss và hạ boss. Solo hay đi nhóm đều tính.",
+  "progress.missionHelp.raid-flawless":
+    "Hạ boss raid mà không ai trong nhóm bị hạ suốt cả lượt. Solo cũng được. Mất máu thì không sao; nhưng đã bị hạ thì hồi sinh lại cũng không tính là hoàn hảo.",
+  "progress.missionHelp.feat":
+    "Thắng raid và hoàn thành luôn thử thách đặc biệt của boss đó. Các thử thách bên dưới phải xong trong cùng một lượt.",
+  "progress.missionHelp.hard-bot-win":
+    "Ở màn hình chính, chọn độ khó bot là Khó, rồi chọn đấu với bot AI và thắng trọn trận. Trận đánh xong thì dài bao lâu cũng tính. Bot Dễ và Thường không tính.",
+  "progress.missionHelp.wins-with":
+    "Chọn {champions}, rồi thắng 1 trận với bot hoặc người chơi khác. Trận với bot không cần thời lượng tối thiểu; trận với người chơi phải kéo dài ít nhất 20 giây. Phá đảo raid không tính.",
+  "progress.missionHelp.teams-unharmed":
+    "Thắng trọn 1 trận 2v2 Đồng đội mà tướng của bạn không bị hạ gục ở hiệp nào. Đồng đội bị hạ thì không sao. Trận với bot không cần thời lượng tối thiểu; trận với người chơi phải kéo dài ít nhất 20 giây.",
+  "progress.missionHelp.bot-wins":
+    "Chọn đấu với bot AI và thắng trọn trận ở độ khó bất kỳ. Trận đánh xong thì dài bao lâu cũng tính. Thắng người chơi không tính cho nhiệm vụ này.",
+  "progress.missionHelp.minutes":
+    "Đánh xong các trận hoặc raid. Thời gian chiến đấu được cộng dồn qua các trận đã xong, kể cả số giây lẻ của trận ngắn; tiến độ hiện theo phút tròn. Thời gian ở menu không tính. Không cần đạt mục tiêu trong một trận.",
+  "progress.missionHelp.raid-play":
+    "Đánh xong 1 raid: hạ boss hoặc đánh tới khi có kết quả thua. Trận thua phải kéo dài ít nhất 20 giây mới tính. Rời sớm thì không tính.",
+  "progress.missionHelp.raid-solo":
+    "Vào Raid Boss khi nhóm chỉ có mình bạn và hạ boss. Phá đảo cùng người khác không tính là solo.",
+  "progress.missionHelp.raid-solo-p2":
+    "Vào Raid Boss khi nhóm chỉ có mình bạn và hạ boss.",
+  "progress.missionHelp.raid-party":
+    "Tạo phòng Raid Boss, mời một người trong danh sách Bạn bè, rồi cùng nhau hạ boss.",
+  "progress.missionHelp.ffa-wins":
+    "Chọn Hỗn chiến, đấu với người chơi khác không có bot, và thắng trọn trận. Trận phải kéo dài ít nhất 20 giây. Thắng 1v1 hay 2v2 không tính.",
+
+  "progress.journey.title": "Lộ trình",
+  "progress.journey.kicker": "Mùa · {season}",
+  "progress.journey.sections": "Các mục Lộ trình",
+  "progress.journey.tab.season": "Mùa",
+  "progress.journey.tab.levels": "Cấp độ",
+  "progress.journey.tab.arcade": "Arcade tuần",
+  "progress.journey.spark": "Tia lửa mỗi ngày",
+  "progress.journey.spark.usedUp": "Hết rồi",
+  "progress.journey.spark.left": "còn hôm nay, ×2 · làm mới sau {time}",
+  "progress.journey.spark.spent": "hôm nay · làm mới sau {time}",
+  "progress.journey.ring.level": "Cấp",
+  "progress.journey.ring.label": "Cấp {level}, {percent}% tới cấp sau",
+  "progress.journey.tierCount": "Bậc {tier} / {tiers}",
+  "progress.journey.tierProgress": "Tiến độ bậc mùa",
+  "progress.journey.allTiers": "Đã đạt đủ {tiers} bậc",
+  "progress.journey.toTier": "{into} / {need} XP tới bậc {next}",
+  "progress.journey.endsIn": "Còn {time}",
+  "progress.journey.nextAdventure": "Chặng kế tiếp",
+  "progress.journey.maxLevel": "Cấp tối đa",
+  "progress.journey.playerLevelProgress": "Tiến độ cấp {level}",
+  "progress.journey.nextMilestone": "Mốc kế · Cấp {level} · {names}",
+  "progress.journey.allMilestones":
+    "Đã đạt mọi mốc rồi. Mùa mới vẫn còn quà mới nha.",
+  "progress.journey.tier.earned": "đã đạt",
+  "progress.journey.tier.next": "kế tiếp",
+  "progress.journey.tier.coinsLabel": "Bậc {tier}: {coins} xu, {state}",
+  "progress.journey.tier.coins": "{coins} xu",
+  "progress.journey.tier.itemLabel": "Bậc {tier}: {name}, {state}",
+  "progress.journey.slot.frame": "Khung",
+  "progress.journey.slot.aura": "Hào quang",
+  "progress.journey.slot.skin": "Bộ màu",
+  "progress.journey.slot.victory": "Kết màn",
+  "progress.journey.slot.entrance": "Ra sân",
+  "progress.journey.goal.paid": "Đã nhận · +{xp} XP mùa",
+  "progress.journey.goal.xp": "+{xp} XP mùa",
+  "progress.journey.goal.play": "Đánh xong 5 trận hoặc lượt raid",
+  "progress.journey.goal.skills": "Dùng 50 chiêu",
+  "progress.journey.goal.raids": "Phá đảo 2 raid",
+  "progress.journey.goal.arcade": "Đánh xong 3 trận arcade tuần",
+  "progress.journey.titleName": "Danh hiệu: {title}",
+  "progress.journey.level": "Cấp {level}",
+  "progress.journey.levelRoad": "Đường cấp độ",
+  "progress.journey.coinsEveryLevel": "+{coins} xu mỗi cấp",
+  "progress.journey.levelStep": "Cấp {level} → {next}",
+  "progress.journey.max": "Tối đa",
+  "progress.journey.levelProgress": "Tiến độ cấp {level}",
+  "progress.journey.allLevelRewards": "Quà mọi cấp đều là của bạn rồi.",
+  "progress.journey.seasonRoad": "Đường mùa",
+  "progress.journey.seasonRoadNote":
+    "{tiers} bậc · {cosmetics} món trang trí · bậc nào cũng có {coins} xu",
+  "progress.journey.seasonRoadLabel": "Đường mùa, bậc {tier} trên {tiers}",
+  "progress.journey.weeklyGoals": "Mục tiêu tuần",
+  "progress.journey.goalXpEach": "+{xp} XP mỗi cái",
+  "progress.journey.resetsIn": "Làm mới sau {time}",
+  "progress.journey.seasonNote":
+    "Mọi XP tài khoản bạn kiếm được cũng đẩy mùa này lên. Quà tự vào túi; đồ trang trí đã nhận là của bạn luôn. Đồ trùng từ chủ đề quay lại sẽ đổi thành 100 xu.",
+  "progress.journey.prize.earned": "✓ Đã đạt",
+  "progress.journey.prize.title": "Danh hiệu",
+  "progress.journey.prize.reward": "Phần quà",
+  "progress.journey.milestonesTo": "{n} mốc tới cấp {max}",
+  "progress.journey.levelRewards": "Quà theo cấp",
+  "progress.journey.howToEarn": "Cách kiếm XP",
+  "progress.journey.earn.xp":
+    "Đánh xong 1 trận PvP: 50 XP, thắng thêm 25. Trận với AI: 25 XP. Phá đảo raid: 100 / 150 / 200 XP tùy độ Hiểm. Mỗi lượt raid được 20 XP cho mỗi giai đoạn tới được. Nhiệm vụ mỗi ngày thêm 50 XP. Tia lửa mỗi ngày: {spark} XP đầu tiên mỗi ngày được nhân đôi.",
+  "progress.journey.earn.rules":
+    "Kết quả cần ít nhất 20 giây chơi và có tham gia thật. Trận luyện tập hay bỏ giữa chừng không có XP. Quà tự vào túi.",
+  "progress.journey.levelsNote":
+    "Mỗi cấp được 30 xu, và 100 xu từ cấp 50 tới {max}. Các mốc tặng đồ trang trí và danh hiệu. Cấp độ không bao giờ đổi chỉ số chiến đấu.",
+  "progress.journey.arcade.kicker": "Arcade tuần này",
+  "progress.journey.arcade.motto.crown-chase": "Săn vương miện",
+  "progress.journey.arcade.motto.meteor-mayhem": "Ngó lên trời nha",
+  "progress.journey.arcade.motto.ultimate-overload": "Xả tuyệt chiêu",
+  "progress.journey.arcade.crown-chase.text":
+    "Đuổi theo vùng đồi di chuyển. Giữ nó 18 giây không ai tranh, hoặc hạ gục phe bên kia.",
+  "progress.journey.arcade.crown-chase.tip":
+    "Vòng vàng đổi chỗ mỗi 15 giây. Tới trước rồi giữ chặt chỗ của mình.",
+  "progress.journey.arcade.meteor-mayhem.text":
+    "Đánh nhau dưới mưa sao băng. Vòng đánh dấu báo trước mỗi cú rơi.",
+  "progress.journey.arcade.meteor-mayhem.tip":
+    "Né khỏi vòng đỏ. Thiên thạch trúng ai cũng đau, nên tận dụng để ép đối thủ.",
+  "progress.journey.arcade.ultimate-overload.text":
+    "Tuyệt chiêu nạp nhanh gấp bốn. Quả cầu năng lượng và hiệp ngắn giữ nhịp luôn căng.",
+  "progress.journey.arcade.ultimate-overload.tip":
+    "Hai bên đều xả tuyệt chiêu liên tục. Giữ lướt để né mấy đòn lớn.",
+  "progress.journey.arcade.move": "Tới lượt bạn",
+  "progress.journey.arcade.way": "Chơi kiểu của bạn",
+  "progress.journey.arcade.wayText":
+    "Đấu với AI, chia sẻ mã 1v1 riêng, hoặc rủ ba người bạn đánh 2v2. Arcade cho XP và tiến độ mục tiêu tuần. Điểm xếp hạng PvP tính riêng.",
+  "progress.journey.arcade.footNote": "Có XP và tiến độ mục tiêu tuần",
+  "progress.journey.arcade.duel": "1v1 riêng",
+  "progress.journey.arcade.teams": "2v2 riêng",
+  "progress.journey.arcade.bot": "Đấu với AI",
+  "progress.journey.source.season": "Bậc mùa {tier}",
+  "progress.journey.source.earlier": "Một mùa trước",
+  "progress.journey.preview.yourLevel": "Cấp của bạn",
+  "progress.journey.preview.seasonXp": "XP mùa",
+  "progress.journey.preview.howLevel":
+    "Lên cấp {level}. Trận, raid hay nhiệm vụ mỗi ngày đều cho XP.",
+  "progress.journey.preview.howSeason":
+    "Đạt bậc {tier} của mùa {season} ({xp} XP mùa).",
+  "progress.journey.preview.howEarlier": "Quà từ một mùa trước.",
+  "progress.journey.preview.levelKicker": "Quà cấp độ · {source}",
+  "progress.journey.preview.seasonKicker": "Quà mùa · Bậc {tier}",
+  "progress.journey.preview.seasonKickerOld": "Quà mùa · {source}",
+  "progress.journey.preview.whatItIs": "Là gì",
+  "progress.journey.preview.howToEarn": "Cách nhận",
+  "progress.journey.preview.titleWhat": "Danh hiệu hiện dưới tên bạn",
+  "progress.journey.preview.titleWhere": "Đeo ở đâu",
+  "progress.journey.preview.titleWhereText": "Trong Hồ sơ, khi đã đạt",
+  "progress.journey.state.wearing": "Đang dùng",
+  "progress.journey.state.owned": "Trong bộ sưu tập",
+  "progress.journey.state.claimable": "Đã đạt · sắp về",
+  "progress.journey.state.earned": "Đã đạt",
+  "progress.journey.state.locked": "Chưa mở",
+  "progress.journey.foot.pick": "Chọn một phần quà để xem nè.",
+  "progress.journey.foot.line": "{source} · {state}",
+  "progress.journey.foot.arriving": "Sắp về",
+  "progress.journey.foot.keepLevelling": "Lên cấp tiếp nha",
+  "progress.journey.foot.seasonXp": "{source} · {xp} XP mùa",
+  "progress.journey.wardrobe": "Tủ đồ",
+  "progress.journey.equip": "Trang bị",
+  "progress.journey.equipped": "Đã trang bị",
+  "progress.journey.equipping": "Đang trang bị…",
+  "progress.journey.problem": "Trục trặc",
+  "progress.journey.equipFailed": "Chưa trang bị được món này.",
+
+  "progress.pets.stageLabel": "Sân khấu thú cưng",
+  "progress.pets.inSkin": "{pet} mặc {skin}",
+  "progress.pets.state.following": "Đang theo bạn",
+  "progress.pets.state.itsLook": "Đang mặc",
+  "progress.pets.state.owned": "Đã có",
+  "progress.pets.state.preview": "Xem thử",
+  "progress.pets.awake": "Đang thức · {time}",
+  "progress.pets.asleep": "Đang ngủ",
+  "progress.pets.notAdoptedYet": "Chưa nhận nuôi",
+  "progress.pets.powerAsleep": "Năng lực đang ngủ",
+  "progress.pets.freeDay": "1 ngày free",
+  "progress.pets.notAdopted": "Chưa nhận nuôi",
+  "progress.pets.out": "Đang theo",
+  "progress.pets.card.label": "{pet}: {power}. {status}",
+  "progress.pets.card.labelOut": "{pet}: {power}. {status}. Đang theo bạn",
+  "progress.pets.card.awake": "Năng lực đang thức, còn {time}",
+  "progress.pets.free": "Free",
+  "progress.pets.trialHours": "{hours} giờ",
+  "progress.pets.trialLabel":
+    "Đánh thức năng lực của {pet} miễn phí {hours} giờ",
+  "progress.pets.plan.one": "{n} ngày",
+  "progress.pets.plan.other": "{n} ngày",
+  "progress.pets.planLabel": "{plan} {power} giá {price} xu",
+  "progress.pets.planTooLong": "Tối đa {days} ngày năng lực trả trước",
+  "progress.pets.awakeLeft": "Đang thức · còn {time}",
+  "progress.pets.asleepPlan": "Đang ngủ: chọn gói để đánh thức",
+  "progress.pets.adoptAny": "Nhận nuôi {pet}: gói nào cũng được",
+  "progress.pets.adoptFree": "Nhận nuôi {pet}: ngày free hoặc một gói",
+  "progress.pets.powerLabel": "Năng lực của {pet}",
+  "progress.pets.wakeGroup": "Đánh thức năng lực",
+  "progress.pets.fair":
+    "Năng lực có tác dụng khi đánh bot, boss và Tháp. Đấu với người thì bé chỉ đi chơi cùng thôi. Năng lực ngủ thì bé vẫn là của bạn; skin là của bạn mãi mãi.",
+  "progress.pets.power.mend": "Hồi phục",
+  "progress.pets.power.mend.text": "Khi bạn trúng đòn: 10% cơ hội hồi 5% máu.",
+  "progress.pets.power.thorns": "Gai nhọn",
+  "progress.pets.power.thorns.text":
+    "Khi bạn trúng đòn: 6% cơ hội chặn đòn và dội lại 30%.",
+  "progress.pets.power.guard": "Hộ thân",
+  "progress.pets.power.guard.text":
+    "Đòn nặng (từ 10% máu trở lên): 30% cơ hội giảm một nửa.",
+  "progress.pets.loading": "Đang gọi thú cưng của bạn…",
+  "progress.pets.unavailable.title": "Chưa mở được Thú cưng",
+  "progress.pets.unavailable.text":
+    "Thú cưng cần bản cập nhật dữ liệu mới nhất. Lát nữa thử lại nha.",
+  "progress.pets.retry": "Thử lại",
+  "progress.pets.group": "Thú cưng",
+  "progress.pets.skins": "Skin {pet}",
+  "progress.pets.ownedCount": "Có {have}/{total}",
+  "progress.pets.foot.title": "Thú cưng",
+  "progress.pets.foot.note": "Bạn đồng hành kề vai trong mọi trận.",
+  "progress.pets.buy": "Mua",
+  "progress.pets.needMore": "Bạn cần thêm {n} xu",
+  "progress.pets.testing": "Thử nghiệm: mua không tốn xu",
+  "progress.pets.skinForGood": "Skin {pet} · của bạn mãi mãi",
+  "progress.pets.earnCoins": "Kiếm xu",
+  "progress.pets.wakePlan": "Chọn gói ở trên để đánh thức {pet} và dẫn theo",
+  "progress.pets.wakeFree": "Đánh thức {pet} miễn phí ở trên để dẫn theo",
+  "progress.pets.following": "{pet} đang theo bạn",
+  "progress.pets.takeInto": "Dẫn {pet} vào trận với skin này",
+  "progress.pets.putAway": "Cất đi",
+  "progress.pets.takeAlong": "Dẫn theo",
+};
+export default lines;

@@ -24,7 +24,7 @@ export interface FeatureUnlock {
   level: number;
   /**
    * As the sheet and a locked button's message name it, in English: the
-   * player's language is unlockName() (i18n/areas/lobby.ts).
+   * player's language is unlockName() (i18n/areas/lobby/).
    */
   name: string;
   /** One line: what it is, for the "Unlocked" sheet (unlockText()). */

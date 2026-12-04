@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { LOCALES, MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openHub, settle, skipTour, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 

@@ -1,12 +1,12 @@
 import { expect, test, type Page, type TestInfo } from "@playwright/test";
-import { MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import { openLobby, snap } from "./helpers";
 import { settled, spills } from "./ui-checks";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { KAI_FRIEND, myHistory } from "./history-fixture";
 
 // The player card, Friends, Ranks and match history in every language
-// (apps/client/src/i18n/areas/players.ts, docs/localization.md): what
+// (apps/client/src/i18n/areas/players/, docs/localization.md): what
 // profile.spec, ranks-friends.spec and match-history.spec hold in English
 // holds in Vietnamese, Spanish, Chinese, Japanese and Korean too, on the
 // smallest phone held sideways (every state), with the Dynamic Island and on

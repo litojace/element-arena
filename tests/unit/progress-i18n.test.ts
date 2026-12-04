@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "@arena/shared";
-import { MESSAGES } from "../../apps/client/src/i18n";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
 import { missionHelp } from "../../apps/client/src/mission-help";
 import { MISSIONS, type Economy } from "../../packages/shared/src/shop";
 import { WEEKLY_GOALS } from "../../packages/shared/src/journey";
 import { ARCADE_EVENTS } from "../../packages/shared/src/arcade";
 import { PET_FAIR_NOTE, PET_POWERS } from "../../packages/shared/src/pets";
 
-// Missions, the Journey and Pets in six languages (i18n/areas/progress.ts).
+// Missions, the Journey and Pets in six languages (i18n/areas/progress/).
 // Their data (mission titles, how to complete them, weekly goals, the
 // arcade, pet powers) lives in packages/shared and is translated here by
 // id: each English line must still be the data's own words, or a player in
@@ -112,6 +112,8 @@ describe("the screens in another language", () => {
 
   it("translates Missions by id and keeps words it doesn't know", async () => {
     store.set("ea-locale", "vi");
+    // The game's start (boot.ts) loads the language.
+    await (await import("../../apps/client/src/i18n")).languageReady();
     const { missionsMarkup, missionsView, missionGuide } =
       await import("../../apps/client/src/screens/missions-view");
     const s = missionsMarkup(missionsView(), { economy: economy() });
@@ -126,6 +128,8 @@ describe("the screens in another language", () => {
 
   it("translates the Journey's three tabs", async () => {
     store.set("ea-locale", "ja");
+    // The game's start (boot.ts) loads the language.
+    await (await import("../../apps/client/src/i18n")).languageReady();
     const { journeyMarkup, journeyView } =
       await import("../../apps/client/src/screens/journey-view");
     const look = {} as never;
@@ -142,6 +146,8 @@ describe("the screens in another language", () => {
 
   it("words a pet's time left in the player's language", async () => {
     store.set("ea-locale", "ko");
+    // The game's start (boot.ts) loads the language.
+    await (await import("../../apps/client/src/i18n")).languageReady();
     const { petTimeWords } =
       await import("../../apps/client/src/screens/pets-view");
     expect(petTimeWords(6 * 86_400_000 + 23 * 3_600_000)).toBe("6일 23시간");

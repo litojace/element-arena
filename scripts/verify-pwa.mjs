@@ -153,19 +153,39 @@ for (const url of urls.filter((url) => /^assets\/[^/]+\.js$/.test(url)))
       urls.includes(needed),
       `${url} imports ${needed}, which is not precached`,
     );
-// The script the game starts with. The service worker precaches nothing
-// over 3 MiB (vite.config.ts), so a startup script that grows past it
-// leaves installed games without their entry. Battle-only code belongs in
-// the battle kit (apps/client/src/battle-kit.ts), a screen's code in its
-// own import(): this fails well before that limit, while there is room.
-const startup = entry.match(/src="\/(assets\/index-[\w-]+\.js)"/)?.[1];
-assert(startup && urls.includes(startup), "The startup script is precached");
-const startupBytes = readFileSync(root + startup).length;
+// The scripts the game starts with: boot.ts (index-*.js, with English)
+// and the game itself (main-*.js, which the page preloads). The service
+// worker precaches nothing over 3 MiB (vite.config.ts), so a startup
+// script that grows past it leaves installed games without their entry.
+// Battle-only code belongs in the battle kit (apps/client/src/battle-kit.ts),
+// a screen's code in its own import(), another language in i18n/locales/:
+// this fails well before that limit, while there is room.
 const STARTUP_BUDGET = 2_400_000;
-assert(
-  startupBytes <= STARTUP_BUDGET,
-  `The startup script is ${startupBytes} bytes, over its ${STARTUP_BUDGET} budget (the precache limit is 3,145,728): load battle-only code with the battle kit, or a screen's code on demand`,
-);
+const startupScripts = [
+  entry.match(
+    /<script type="module"[^>]* src="\/(assets\/index-[\w-]+\.js)"/,
+  )?.[1],
+  entry.match(
+    /rel="modulepreload"[^>]* href="\/(assets\/main-[\w-]+\.js)"/,
+  )?.[1],
+];
+for (const startup of startupScripts) {
+  assert(
+    startup && urls.includes(startup),
+    "The startup scripts are precached",
+  );
+  const startupBytes = readFileSync(root + startup).length;
+  assert(
+    startupBytes <= STARTUP_BUDGET,
+    `The startup script ${startup} is ${startupBytes} bytes, over its ${STARTUP_BUDGET} budget (the precache limit is 3,145,728): load battle-only code with the battle kit, a screen's code on demand, or another language from i18n/locales/`,
+  );
+}
+// Another language stays out of the startup scripts (i18n/index.ts).
+for (const startup of startupScripts)
+  assert(
+    !readFileSync(root + startup, "utf8").includes("Cài đặt"),
+    `${startup} holds the Vietnamese lines: they load only for a player who picked Vietnamese`,
+  );
 // The build's commit is on the page, for battle-perf and the title screen
 // (src/build-id.ts), and in no script: a script holding it would change
 // name on every deploy (vite.config.ts buildIdMeta).
@@ -186,7 +206,7 @@ for (const path of ["email-confirmed", "reset-password", "auth/callback"]) {
 assert(!existsSync(root + "touch-preview.html"));
 assert(!existsSync(root + "ability-preview.html"));
 console.log(
-  `PWA build verified: ${urls.length} static precache entries, icons, manifest, and preview exclusion. Startup script ${startupBytes} bytes of ${STARTUP_BUDGET}.`,
+  `PWA build verified: ${urls.length} static precache entries, icons, manifest, and preview exclusion. Startup scripts ${startupScripts.map((file) => readFileSync(root + file).length).join(" and ")} bytes, each of ${STARTUP_BUDGET}.`,
 );
 
 assert(!existsSync(root + "safe-preview.html"));

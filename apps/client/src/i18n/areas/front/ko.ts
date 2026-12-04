@@ -1,0 +1,60 @@
+/** Korean: every line of en.ts, in the same order. */
+import type { Lines } from "../../define";
+import type { front } from "./en";
+
+const lines: Lines<typeof front> = {
+  "front.kicker": "실시간 크리처 배틀",
+  "front.tap": "탭해서 시작",
+  "front.click": "클릭해서 시작",
+  "front.connecting": "연결 중…",
+  "front.tapHint": "화면 아무 데나 탭",
+  "front.clickHint": "아무 데나 클릭하거나 Enter",
+  "front.who": "{name}, 레벨 {level}, 로그인: {how}. 계정 전환",
+  "front.whoNew": "{name}, 로그인: {how}. 계정 전환",
+  "front.how.email": "이메일",
+  "front.how.guest": "게스트 패스",
+  "front.switch": "계정 전환",
+  "front.version": "버전 {build}",
+  "front.online": "서버 온라인",
+  "front.reaching": "서버 연결 중…",
+  "front.quick.support": "고객지원",
+  "front.quick.repair": "복구",
+  "front.replaced.title": "다른 기기에서 플레이 중",
+  "front.replaced.text":
+    "이 계정이 다른 기기나 탭에서 열렸어요. 게임은 한 번에 한 곳에서만 할 수 있어요.",
+  "front.replaced.note": "여기서 계속하면 다른 기기의 게임은 일시정지돼요.",
+  "front.replaced.here": "이 기기에서 플레이",
+  "front.otherAccount": "다른 계정 쓰기",
+  "front.checking": "계정 확인 중…",
+  "front.connectingPlaza": "Elemental Plaza에 연결 중…",
+  "front.error":
+    "프로필을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+  "front.retry": "다시 시도",
+  "front.unavailable": "지금은 로그인할 수 없어요. 잠시 후 다시 시도해 주세요.",
+  "front.invite":
+    "{room} 방에 초대받았어요. 로그인하거나 계정을 만들면 들어갈 수 있어요.",
+  "front.lead":
+    "원소 캐릭터 18명. 살아 숨 쉬는 광장. 다음 라이벌이 벌써 와 있어요.",
+  "front.guest.kicker": "게스트 패스",
+  "front.guest.title": "게스트로 플레이 중이에요",
+  "front.guest.ok.title": "전부 플레이 가능",
+  "front.guest.ok.text": "매치, 레이드, 친구, 상점: 지금 바로 다 즐겨요.",
+  "front.guest.danger.title": "이 기기에만 저장돼요",
+  "front.guest.danger.text":
+    "로그아웃하거나, 앱이나 데이터를 지우거나, 기기를 바꾸면 영영 사라져요. 아무도 되돌릴 수 없어요, 저희도요.",
+  "front.guest.keep.title": "이메일로 지켜요",
+  "front.guest.keep.text":
+    "플레이어 카드에서 언제든 이메일을 추가하세요. 기록, 매치, 코인, 칭호, 친구가 그대로 따라와요.",
+  "front.guest.gotIt": "알겠어요",
+  "front.guest.save": "계정 저장",
+  "front.link.resetExpired":
+    "이 비밀번호 재설정 링크는 만료됐거나 이미 사용됐어요. “비밀번호를 잊었나요?”에서 새 링크를 받으세요.",
+  "front.link.resetFailed":
+    "비밀번호 재설정 링크가 작동하지 않았어요. “비밀번호를 잊었나요?”에서 새 링크를 받으세요.",
+  "front.link.signIn": "로그인이 끝나지 않았어요. 다시 시도해 주세요.",
+  "front.link.emailExpired":
+    "이 이메일 링크는 만료됐거나 이미 사용됐어요. 이미 이메일을 인증했다면 그냥 로그인하세요.",
+  "front.link.emailFailed":
+    "이메일 링크가 작동하지 않았어요. 다시 시도해 주세요.",
+};
+export default lines;

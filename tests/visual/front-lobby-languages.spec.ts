@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   openHub,
   openPlayPanel,
@@ -12,7 +12,7 @@ import {
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
 // The front door and the Lobby's smaller pieces in every language
-// (apps/client/src/i18n/areas/front.ts and lobby.ts, docs/localization.md):
+// (apps/client/src/i18n/areas/front/ and lobby/, docs/localization.md):
 // the title screen, the Lobby/Plaza switch with the Plaza's padlock, the
 // "Unlocked" sheet, the Party sheet and Solo test's panel, on the smallest
 // phone held sideways, with the Dynamic Island, and on a desktop. What

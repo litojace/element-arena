@@ -1,5 +1,5 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { MESSAGES, type Locale } from "../../apps/client/src/i18n";
+import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   openHub,
   openPlayPanel,
@@ -11,7 +11,7 @@ import {
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 
-// After a match, in every language (apps/client/src/i18n/areas/results.ts,
+// After a match, in every language (apps/client/src/i18n/areas/results/,
 // docs/localization.md): the result sheet's reward tiles, the recap and
 // records, the reward reveal, the daily gift and the first match's coach
 // hold in Vietnamese, Spanish, Chinese, Japanese and Korean what their own
