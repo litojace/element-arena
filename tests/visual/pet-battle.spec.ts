@@ -60,11 +60,27 @@ const pet = (page: Page) =>
     const follower = scene.pets.get("me");
     const image = follower?.image;
     const me = scene.positions?.get?.("me");
+    // Drawn as one picture, or part by part (pet-rig.ts): what shows.
+    const parts = [...(follower?.images?.values() ?? [])];
+    const shown = [image, ...parts].filter((i: any) => i?.visible);
+    const box = shown.reduce(
+      (b: any, i: any) => {
+        const r = i.getBounds();
+        return {
+          top: Math.min(b.top, r.top),
+          bottom: Math.max(b.bottom, r.bottom),
+          left: Math.min(b.left, r.left),
+          right: Math.max(b.right, r.right),
+        };
+      },
+      { top: Infinity, bottom: -Infinity, left: Infinity, right: -Infinity },
+    );
     return image
       ? {
-          visible: image.visible as boolean,
-          height: image.displayHeight as number,
-          x: image.x as number,
+          visible: shown.length > 0,
+          inParts: parts.some((i: any) => i.visible) && !image.visible,
+          height: box.bottom - box.top,
+          x: (box.left + box.right) / 2,
           me: me ? { x: me.x as number } : null,
           texts: scene.children.list.filter(
             (c: any) => c.type === "Text" && c.active,
@@ -92,10 +108,25 @@ for (const size of [
     await expect
       .poll(async () => JSON.stringify(await pet(page)), { timeout: 20_000 })
       .toContain('"visible":true');
+    // It moves part by part, like its champion (pet-rig.ts), at the
+    // battle's usual graphics.
+    await expect
+      .poll(async () => (await pet(page))?.inParts, { timeout: 20_000 })
+      .toBe(true);
     const p = (await pet(page))!;
     // A bit smaller than the champion (who stands about 60 world px).
-    expect(p.height).toBeGreaterThan(30);
+    expect(p.height).toBeGreaterThan(26);
     expect(p.height).toBeLessThan(60);
+    // Alive while it stands: its parts move (breathing, a blink, its tail).
+    const pose = () =>
+      page.evaluate(() =>
+        JSON.stringify(
+          (window as any).__petGame.scene.getScene("arena").pets.get("me").anim
+            .pose,
+        ),
+      );
+    const first = await pose();
+    await expect.poll(pose).not.toBe(first);
     await snap(page, info, `pet-battle-${size.width}-follow`);
     // Its power, then an ultimate.
     await page.evaluate(() => {

@@ -54,7 +54,12 @@ export function paintPet(skin: PetSkin) {
 export function preparePets(skins: readonly string[]) {
   for (const id of skins) {
     const skin = PET_SKIN_BY_ID[id];
-    if (skin) void paintPet(skin);
+    if (skin) {
+      void paintPet(skin);
+      // Its parts too, for moving it part by part (pet-rig.ts): painted
+      // while the room fills, never mid-fight.
+      void paintPetParts(skin);
+    }
   }
 }
 
@@ -108,18 +113,32 @@ export function paintPetParts(skin: PetSkin) {
         const sheet = document.createElement("canvas");
         sheet.width = w;
         sheet.height = h;
-        // The same kind of canvas as the whole picture's (paintPet): where
-        // canvases draw on the graphics card, one read back here costs a
-        // little, but its edges are drawn exactly as the picture's are, so
-        // the parts put together are the picture (no jump between them).
+        // The same kind of canvas as the whole picture's (paintPet): its
+        // edges are drawn exactly as the picture's are, so the parts put
+        // together are the picture (no jump between them).
         const ctx = sheet.getContext("2d");
         if (!ctx) return undefined;
         ctx.drawImage(image, 0, 0, w, h);
+        // Where each part draws is read from a copy in memory, once.
+        // Where canvases draw on the graphics card, reading one back stalls
+        // the frame (plaza-sprite.ts: seconds of the Plaza's frames), and
+        // this read sixteen cells a skin as a pet first came into view: the
+        // likely cause of CI runners' Plaza tests losing time (4 Dec). The
+        // copy's edges can fall a pixel apart from the card's, so each box
+        // keeps a pixel more.
+        const probe = document.createElement("canvas");
+        probe.width = w;
+        probe.height = h;
+        const pg = probe.getContext("2d", { willReadFrequently: true });
+        if (!pg) return undefined;
+        pg.drawImage(image, 0, 0, w, h);
+        const data = pg.getImageData(0, 0, w, h).data;
+        probe.width = probe.height = 0;
         const parts: PetPart[] = [];
         layers.forEach(([layer], i) => {
           const cx = (i % COLS) * PET_TEXTURE,
             cy = Math.floor(i / COLS) * PET_TEXTURE;
-          const box = trim(ctx, cx, cy, PET_TEXTURE);
+          const box = trim(data, w, cx, cy, PET_TEXTURE);
           if (!box) return;
           const image = document.createElement("canvas");
           image.width = box.w;
@@ -160,26 +179,34 @@ export function paintPetParts(skin: PetSkin) {
   }
   return job;
 }
-/** What a cell draws: the box round its pixels (none for an empty cell). */
+/**
+ * What a cell draws: the box round its pixels and a pixel more each side
+ * (within the cell), or none for an empty cell. `data` is the whole
+ * sheet's pixels, `width` px across.
+ */
 function trim(
-  ctx: CanvasRenderingContext2D,
+  data: Uint8ClampedArray,
+  width: number,
   x0: number,
   y0: number,
   n: number,
 ) {
-  const data = ctx.getImageData(x0, y0, n, n).data;
   let minX = n,
     minY = n,
     maxX = -1,
     maxY = -1;
   for (let y = 0; y < n; y++)
     for (let x = 0; x < n; x++)
-      if (data[(y * n + x) * 4 + 3]) {
+      if (data[((y0 + y) * width + x0 + x) * 4 + 3]) {
         if (x < minX) minX = x;
         if (x > maxX) maxX = x;
         if (y < minY) minY = y;
         if (y > maxY) maxY = y;
       }
   if (maxX < 0) return null;
+  minX = Math.max(0, minX - 1);
+  minY = Math.max(0, minY - 1);
+  maxX = Math.min(n - 1, maxX + 1);
+  maxY = Math.min(n - 1, maxY + 1);
   return { x: minX, y: minY, w: maxX - minX + 1, h: maxY - minY + 1 };
 }

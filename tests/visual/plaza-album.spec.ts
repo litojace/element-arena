@@ -156,9 +156,25 @@ const fillAlbum = (page: Page, upTo: number) =>
   }, upTo);
 async function takePhoto(page: Page) {
   await page.evaluate(() => (window as any).__plazaPosition(1010, 520));
-  await expect(page.locator("#pz-interact")).toContainText("Take photo", {
-    timeout: 10_000,
-  });
+  try {
+    await expect(page.locator("#pz-interact")).toContainText("Take photo", {
+      timeout: 10_000,
+    });
+  } catch (e) {
+    // It failed on CI runners only (4 Dec): say what the Plaza was doing,
+    // so the failure explains itself (as plaza-fishing's toPond does).
+    const health = await page.evaluate(() => {
+      const w = window as any,
+        b = w.__plazaWorld.bodyOf("local");
+      return {
+        ...w.__plaza.health(),
+        server: b && { x: Math.round(b.x), y: Math.round(b.y) },
+      };
+    });
+    throw new Error(
+      `the photo prompt never showed at (1010, 520): ${JSON.stringify(health)}\n${(e as Error).message}`,
+    );
+  }
   await page.click("#pz-interact");
   const polaroid = page.locator("#pz-photo .polaroid");
   await expect(polaroid).toBeVisible();
