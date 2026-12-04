@@ -19,6 +19,8 @@ import server from "../areas/server/vi";
 import misc from "../areas/misc/vi";
 import plaza from "../areas/plaza/vi";
 import chat from "../areas/chat/vi";
+import skills from "../areas/skills/vi";
+import battle from "../areas/battle/vi";
 
 const lines: Messages = {
   ...settings,
@@ -36,5 +38,7 @@ const lines: Messages = {
   ...misc,
   ...plaza,
   ...chat,
+  ...skills,
+  ...battle,
 };
 export default lines;

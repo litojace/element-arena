@@ -7,6 +7,8 @@ import { fighters } from "./areas/fighters/en";
 import { front } from "./areas/front/en";
 import { hub } from "./areas/hub/en";
 import { lobby } from "./areas/lobby/en";
+import { skills } from "./areas/skills/en";
+import { battle } from "./areas/battle/en";
 import { match } from "./areas/match/en";
 import { misc } from "./areas/misc/en";
 import { players } from "./areas/players/en";
@@ -41,6 +43,8 @@ const AREAS = [
   misc,
   plaza,
   chat,
+  skills,
+  battle,
 ] as const;
 
 type Area = (typeof AREAS)[number];

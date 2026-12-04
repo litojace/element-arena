@@ -275,6 +275,16 @@ import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
 import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
 import { serverText } from "./i18n/server-text";
 import { abilityIcon } from "./ability-icons";
+import {
+  fighterRole,
+  riteName,
+  riteText,
+  shownComboName,
+  shownSkillName,
+  skillName,
+  skillText,
+  skillTitle,
+} from "./skill-words";
 import { TouchControls } from "./touch-controls";
 import type Phaser from "phaser";
 import {
@@ -475,7 +485,7 @@ import {
   wonReveal,
 } from "./result-rewards";
 import { fighterPortrait } from "./fighter-art";
-import { avatar } from "./ui/components";
+import { avatar, elementName } from "./ui/components";
 import {
   matchReportReplySchema,
   partyRoomSchema,
@@ -513,7 +523,12 @@ import { loadSpireSeen, spireLobbyCard } from "./spire-nudge";
 import type { IllustratedRaidFloor } from "./raid-arena-art";
 import type { LayerAt } from "./raid-layers";
 import type { CourtId } from "./arena-courts";
-import { RITE_EFFECTS, riteEffect, riteIcon } from "./rite-icons";
+import {
+  RITE_EFFECTS,
+  riteEffect,
+  riteEffectLabel,
+  riteIcon,
+} from "./rite-icons";
 import { ConnectionWatch, dropMessage } from "./connection-loss";
 import { freezesWhenHidden, watchBackgroundExit } from "./background-exit";
 import { watchSceneSwitch } from "./scene-switch-place";
@@ -1543,7 +1558,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .filter(Boolean)
       .map(
         (r) =>
-          `<span class="rite-chip ${r.tier}" title="${escape(r.text)}">${riteIcon(r, "chip")}${escape(r.name)}</span>`,
+          `<span class="rite-chip ${r.tier}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
       )
       .join("");
   const offer = me.riteOffer;
@@ -1553,7 +1568,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .map((id) => RITE_BY_ID[id])
       .map(
         (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(RITE_EFFECTS[riteEffect(r)].label)}</em></span></span><b>${escape(r.name)}</b><small>${escape(r.text)}</small></button>`,
+          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
       )
       .join("");
     return {
@@ -4640,6 +4655,31 @@ const HUD = {
     radius: Math.round((EX.radius - 1) * 100),
   }),
 };
+/**
+ * A skill button's "Name: what it does", written with every snapshot:
+ * worded once per ability (kitOf keeps the same objects), not per frame.
+ */
+const hudTitles = new WeakMap<Ability, string>();
+function hudTitle(a: Ability) {
+  let title = hudTitles.get(a);
+  if (title === undefined) hudTitles.set(a, (title = skillTitle(a)));
+  return title;
+}
+/**
+ * The words over a combo payoff, from what the server sends: a combo mark's
+ * English name ("Soaked"), "REAPED" (Wraith Hunt), or "EX <skill>" for an
+ * EX cast. Worded once per pop (comboText), never per frame.
+ */
+function comboWords(abilityId: string | undefined, combo: string) {
+  if (abilityId === "ex-cast")
+    return t("battle.float.ex", {
+      name: shownSkillName(combo.replace(/^EX /, "")).toUpperCase(),
+    });
+  if (combo === "REAPED") return t("battle.float.reaped");
+  return t("battle.float.combo", {
+    name: shownComboName(combo).toUpperCase(),
+  });
+}
 /** The badge's phase word ("COUNTDOWN"...), by phase. */
 const hudPhase = (phase: string) =>
   translated(`match.phase.${phase}`, phase.toUpperCase());
@@ -4765,7 +4805,7 @@ function renderBattle() {
     battleHudSize.observe($("game").parentElement!);
     const c = CHARACTERS[me.character];
     $("abilities").innerHTML =
-      `<div class="basic-hint" title="${c.basic.name}: ${c.basic.description} ${t("match.hud.basicTitle", { ms: Math.round(basicInterval(c, false, state?.mode, state?.players.length) * 1000) })}"><kbd data-action="basic">${keyText("basic")}</kbd><span>${abilityIcon(c.basic.name)}<small>${c.basic.name.toUpperCase()}</small></span></div>${c.skills.map((a, i) => `<div class="ability" id="ability-${i}" style="--element:#${c.color.toString(16)}"><kbd data-action="${SKILL_ACTIONS[i]}">${keyText(SKILL_ACTIONS[i])}</kbd><span>${abilityIcon(a.name)}<small id="cooldown-${i}">${HUD.ready}</small></span><i class="cooldown-fill" id="fill-${i}"></i><i class="skill-cooldown-ring" aria-hidden="true"></i></div>`).join("")}<div class="movement-ability"><kbd data-action="dash">${keyText("dash")}</kbd><span>${HUD.dash}<small id="dash-cd"></small></span></div><div class="movement-ability"><kbd data-action="jump">${keyText("jump")}</kbd><span>${HUD.jump}<small id="jump-cd"></small></span></div>`;
+      `<div class="basic-hint" title="${escape(skillTitle(c.basic))} ${t("match.hud.basicTitle", { ms: Math.round(basicInterval(c, false, state?.mode, state?.players.length) * 1000) })}"><kbd data-action="basic">${keyText("basic")}</kbd><span>${abilityIcon(c.basic.name)}<small>${escape(skillName(c.basic).toUpperCase())}</small></span></div>${c.skills.map((a, i) => `<div class="ability" id="ability-${i}" style="--element:#${c.color.toString(16)}"><kbd data-action="${SKILL_ACTIONS[i]}">${keyText(SKILL_ACTIONS[i])}</kbd><span>${abilityIcon(a.name)}<small id="cooldown-${i}">${HUD.ready}</small></span><i class="cooldown-fill" id="fill-${i}"></i><i class="skill-cooldown-ring" aria-hidden="true"></i></div>`).join("")}<div class="movement-ability"><kbd data-action="dash">${keyText("dash")}</kbd><span>${HUD.dash}<small id="dash-cd"></small></span></div><div class="movement-ability"><kbd data-action="jump">${keyText("jump")}</kbd><span>${HUD.jump}<small id="jump-cd"></small></span></div>`;
   }
   document.body.classList.toggle("pvp-badge", badge);
   $("hud").classList.toggle("hud-badge", badge);
@@ -4876,16 +4916,8 @@ function renderBattle() {
   ultWasReady = fullMeter;
   if (!touch.enabled) {
     kitOf(me.character, me.rites).skills.forEach((a, i) => {
-      setHudAttribute(
-        $(`ability-${i}`),
-        "title",
-        `${a.name}: ${a.description}`,
-      );
-      setHudAttribute(
-        $(`ability-${i}`),
-        "aria-label",
-        `${a.name}: ${a.description}`,
-      );
+      setHudAttribute($(`ability-${i}`), "title", hudTitle(a));
+      setHudAttribute($(`ability-${i}`), "aria-label", hudTitle(a));
       if (i === ULT_SLOT) {
         // The ultimate fills a meter by fighting instead of a cooldown.
         const charge = Math.floor(me.ult ?? 0),
@@ -4919,9 +4951,7 @@ function renderBattle() {
         setHudAttribute(
           $(`ability-${i}`),
           "title",
-          ready
-            ? `${a.name}: ${a.description}`
-            : `${a.name}: ${a.description} ${HUD.exTitle}`,
+          ready ? hudTitle(a) : `${hudTitle(a)} ${HUD.exTitle}`,
         );
         return;
       }
@@ -5157,7 +5187,7 @@ function renderBattle() {
         const waiting = delay === "wait";
         const c = CHARACTERS[p.character];
         const you = p.id === myId;
-        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(c.element)} · ${escape(c.role)}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
+        return `<div class="rv-card${you ? " me" : ""}${flip ? " vs-flip" : ""}${waiting ? " is-waiting" : ""}" style="--element:#${c.color.toString(16).padStart(6, "0")}${flip && !waiting ? `;--flip-delay:${delay}ms` : ""}"><div class="rv-face"><div class="rv-art">${arts.get(p.id)}</div><b class="rv-name">${escape(c.name)}</b><span class="rv-role">${escape(elementName(c.element))} · ${escape(fighterRole(c))}</span><small class="rv-player" title="${escape(p.name)}">${escape(p.name)}</small></div>${you ? `<i class="rv-you">${t("hub.seat.you")}</i>` : ""}${flip ? `<div class="vs-back" aria-hidden="true"><strong class="vs-q">?</strong><small>${escape(p.name)}</small></div>` : ""}</div>`;
       };
       const mine = (p: Fighter) => teamOf(p) === teamOf(me);
       const youFirst = (list: Fighter[]) =>
@@ -6683,17 +6713,17 @@ function showSkills() {
   if (!me) return showSettings();
   const c = CHARACTERS[me.character];
   const kit = kitOf(me.character, me.rites);
-  const row = (name: string, when: string, text: string) =>
-    `<li class="sk-row"><span class="sk-icon">${abilityIcon(name)}</span><span class="sk-text"><b>${escape(name)}</b><small>${escape(when)}</small><span>${escape(text)}</span></span></li>`;
+  // The icon goes by the English name (ability-icons.ts); the words are the player's.
+  const row = (a: Ability, when: string) =>
+    `<li class="sk-row"><span class="sk-icon">${abilityIcon(a.name)}</span><span class="sk-text"><b>${escape(skillName(a))}</b><small>${escape(when)}</small><span>${escape(skillText(a))}</span></span></li>`;
   const list = [
-    row(c.basic.name, t("skills.basic"), c.basic.description),
+    row(c.basic, t("skills.basic")),
     ...kit.skills.map((a, i) =>
       row(
-        a.name,
+        a,
         i === ULT_SLOT
           ? t("skills.ultimate")
           : t("skills.slot", { n: i + 1, seconds: a.cooldown }),
-        a.description,
       ),
     ),
   ].join("");
@@ -8567,14 +8597,19 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     )
       this.ultimateCallout(event, owner);
     // The first hit out of stealth, and a charge that drives into a wall.
-    if (event.kind === "hit" && event.ambush) this.comboText(event, "AMBUSH!");
+    if (event.kind === "hit" && event.ambush)
+      this.comboText(event, t("battle.float.ambush"));
     // A blinded fighter's basic attack (Ink Jet) misses.
-    if (event.kind === "hit" && event.miss) this.comboText(event, "MISS");
+    if (event.kind === "hit" && event.miss)
+      this.comboText(event, t("battle.float.miss"));
     // Mochi Pound: which pound of the chain.
     if (event.kind === "burst" && event.step && event.step > 1)
-      this.comboText(event, event.step >= 3 ? "POUND!" : `×${event.step}`);
+      this.comboText(
+        event,
+        event.step >= 3 ? t("battle.float.pound") : `×${event.step}`,
+      );
     if (event.kind === "burst" && event.slam) {
-      this.comboText(event, "WALL SLAM!");
+      this.comboText(event, t("battle.float.wallSlam"));
       if (!reducedMotion) this.cameras.main.shake(140, 0.004);
     }
     if (
@@ -8654,9 +8689,14 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           event.x,
           event.y - 45,
           bank
-            ? `+${value} GEM${event.value === 1 ? "" : "S"} BANKED`
+            ? t(
+                event.value === 1
+                  ? "battle.float.gems.one"
+                  : "battle.float.gems.other",
+                { n: value },
+              )
             : energy
-              ? `+${value}% ULT`
+              ? t("battle.float.ult", { n: value })
               : `${heal ? "+" : "−"}${value}`,
           {
             fontFamily: "DM Sans, sans-serif",
@@ -8727,10 +8767,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this,
         event.x,
         event.y - 75,
-        text ??
-          (event.abilityId === "ex-cast"
-            ? `${event.combo!.toUpperCase()}!`
-            : `${event.combo!.toUpperCase()} COMBO!`),
+        text ?? comboWords(event.abilityId, event.combo!),
         {
           fontFamily: "system-ui, sans-serif",
           fontStyle: "900",
@@ -8791,7 +8828,12 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this,
         at.x + lean,
         at.y - 58,
-        `${rule.word}!`,
+        t("battle.float.pet", {
+          power: translated(
+            `progress.pets.power.${power}`,
+            rule.word,
+          ).toUpperCase(),
+        }),
         {
           fontFamily: "system-ui, sans-serif",
           fontStyle: "900",
@@ -8867,7 +8909,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         this,
         x,
         y,
-        ult.name.toUpperCase(),
+        skillName(ult).toUpperCase(),
         {
           fontFamily: "system-ui, sans-serif",
           fontStyle: "italic 900",
