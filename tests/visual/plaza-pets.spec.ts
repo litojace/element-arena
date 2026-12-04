@@ -187,6 +187,14 @@ for (const size of SIZES) {
         const w = window as any,
           c = w.__plazaWorld.copies.get(1),
           f = c.folk.find((o: any) => o.profile.name === "Stroller");
+        // The others wait well away, so the tap finds the Stroller (on CI's
+        // slow renderer the Sightseer once wandered in front of them).
+        for (const o of c.folk)
+          if (o !== f) {
+            o.body.x = o.tx = 600;
+            o.body.y = o.ty = 1400;
+            o.wait = 600;
+          }
         f.body.x = 1400;
         f.body.y = 1000;
         f.tx = 1400;

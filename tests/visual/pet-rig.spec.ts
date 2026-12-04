@@ -46,10 +46,15 @@ test("a pet's parts at rest are its picture, for every skin", async ({
         drawn = 0;
       for (let i = 0; i < a.length; i += 4) {
         if (a[i + 3] || b[i + 3]) drawn++;
+        // Compared as they show: each colour weighed by its opacity. A
+        // nearly clear pixel's own colour is noise (a canvas drawn on the
+        // graphics card, as on CI, keeps it only roughly).
+        const pa = a[i + 3] / 255,
+          pb = b[i + 3] / 255;
         if (
-          Math.abs(a[i] - b[i]) > 24 ||
-          Math.abs(a[i + 1] - b[i + 1]) > 24 ||
-          Math.abs(a[i + 2] - b[i + 2]) > 24 ||
+          Math.abs(a[i] * pa - b[i] * pb) > 24 ||
+          Math.abs(a[i + 1] * pa - b[i + 1] * pb) > 24 ||
+          Math.abs(a[i + 2] * pa - b[i + 2] * pb) > 24 ||
           Math.abs(a[i + 3] - b[i + 3]) > 24
         )
           differ++;
@@ -59,13 +64,16 @@ test("a pet's parts at rest are its picture, for every skin", async ({
     return out;
   }, MODULES);
   expect(result.length).toBeGreaterThanOrEqual(63);
-  for (const r of result) {
-    // Several parts each (a pet that is one part can't move).
-    expect(r.parts, r.id).toBeGreaterThanOrEqual(7);
-    // Where parts overlap, their edges blend a hair differently; a part
-    // out of place would differ over far more.
-    expect(r.differ / r.drawn, r.id).toBeLessThan(0.01);
-  }
+  // Several parts each (a pet that is one part can't move).
+  expect(result.filter((r) => r.parts < 7).map((r) => r.id)).toEqual([]);
+  // Where parts overlap, their edges blend a hair differently; a part out
+  // of place would differ over far more. (Every skin that differs, with
+  // how much, so one run shows them all.)
+  expect(
+    result
+      .filter((r) => r.differ / r.drawn >= 0.01)
+      .map((r) => `${r.id} ${((100 * r.differ) / r.drawn).toFixed(1)}%`),
+  ).toEqual([]);
 });
 
 test("in motion, every part stays on its joint", async ({ page }, info) => {
