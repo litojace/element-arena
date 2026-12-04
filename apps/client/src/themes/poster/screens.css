@@ -1261,13 +1261,6 @@
   --gold-top: #ffe58f;
   --gold-bottom: #f2b93b;
 }
-:root[data-ui="poster"] .ui-coin {
-  background: radial-gradient(circle at 35% 30%, #fff6cf, #ffd65b 55%, #b8860b);
-}
-:root[data-ui="poster"] .coin-chip .button-icon,
-:root[data-ui="poster"] .coin-chip .button-icon svg {
-  color: #ffd65b;
-}
 
 /* The result sheet's level-up line (result-rewards.ts): an ink strip on the
    element-coloured sheet, where its own pale text could not be read. */

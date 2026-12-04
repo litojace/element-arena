@@ -1795,9 +1795,6 @@ body.hub-active #account-coins > * {
     padding-bottom: 1px;
     font-size: calc(10px * var(--text-scale, 1));
   }
-  body.hub-active #account-coins > * {
-    width: 96px;
-  }
 }
 @media (max-width: 760px) {
   .hub-scenes button {
@@ -1805,12 +1802,6 @@ body.hub-active #account-coins > * {
   }
   :root {
     --hub-card-w: 152px;
-  }
-  body.hub-active #account-coins > * {
-    width: 88px;
-  }
-  #account-coins .coin-chip b {
-    font-size: calc(14px * var(--text-scale, 1));
   }
 }
 /* The narrowest phones (iPhone SE, 640–700 px Android): the scene switch
@@ -1820,12 +1811,14 @@ body.hub-active #account-coins > * {
   .hub-scenes button {
     width: 56px;
   }
+}
+/* Phones: the balance's box, wide enough for "99,999" in Poster's 20 px
+   Anton beside its 32 px coin (themes/poster/lobby.css), and fixed, so the
+   switch beside it stays put as the balance changes. */
+@media (max-height: 500px), (max-width: 760px) {
   body.hub-active #account-coins > * {
-    width: 76px;
-    padding: 0 8px;
-  }
-  #account-coins .coin-chip b {
-    font-size: calc(13px * var(--text-scale, 1));
+    width: 112px;
+    padding: 0 4px;
   }
 }
 

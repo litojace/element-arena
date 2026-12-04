@@ -16,6 +16,7 @@
  * which); this file only plays it, on the server's clock. Low graphics and
  * reduced motion spray a fraction of the confetti and no glow.
  */
+import { COIN_MARK } from "../menu-icons";
 import {
   PLAZA_GIFT,
   type PlazaGift,
@@ -51,7 +52,8 @@ const RAINBOW = [
 ];
 const RAINBOW_BOX: [string, string, string] = ["#b88cff", "#ffffff", "#5fb3ff"];
 /** A lucky coin orb's colour. */
-const LUCKY = "#ffcf3d";
+// The coin's gold (menu-icons.ts, COIN_ART).
+const LUCKY = "#ffd65b";
 const ORB_COLORS = ["#ffd65b", "#8fd7ff", "#ff9bd2", "#a8f07a", "#c9a3ff"];
 /** The box's flight: how high its arc peaks (px). */
 const ARC = 150;
@@ -651,7 +653,12 @@ function drawOrb(
   g.globalAlpha = 1;
 }
 
-/** A lucky coin orb: a spinning gold coin with a soft shine. */
+/** The coin's mark (menu-icons.ts, COIN_ART), made on first use: tests
+ * load this file where there is no canvas. */
+let coinMark: Path2D | null = null;
+/** A lucky coin orb: the game's coin (flat gold in an ink ring, a darker
+ * ring and a brown mark: menu-icons.ts, COIN_ART), spinning, with a soft
+ * glow so it reads as something to catch. */
 function drawCoin(
   g: CanvasRenderingContext2D,
   x: number,
@@ -670,18 +677,33 @@ function drawCoin(
   g.beginPath();
   g.arc(x, y, 26, 0, 7);
   g.fill();
-  g.fillStyle = "#c99417";
+  // COIN_ART's 24 × 24 box drawn 22 px across, squeezed by the spin.
+  const k = 11 / 12;
+  g.save();
+  g.translate(x, y);
+  g.scale(w * k, k);
+  g.fillStyle = "#0d0d0f";
   g.beginPath();
-  g.ellipse(x, y, 11 * w, 11, 0, 0, 7);
+  g.arc(0, 0, 12, 0, 7);
   g.fill();
-  g.fillStyle = LUCKY;
+  g.fillStyle = "#ffd65b";
   g.beginPath();
-  g.ellipse(x, y, 9 * w, 9, 0, 0, 7);
+  g.arc(0, 0, 10.5, 0, 7);
   g.fill();
-  g.fillStyle = "#fff3b0";
+  g.strokeStyle = "#d9a12a";
+  g.lineWidth = 1.4;
   g.beginPath();
-  g.ellipse(x - 2 * w, y - 3, 3 * w, 3, 0, 0, 7);
-  g.fill();
+  g.arc(0, 0, 7.9, 0, 7);
+  g.stroke();
+  coinMark ??= new Path2D(COIN_MARK);
+  g.scale(0.875, 0.875);
+  g.translate(-12, -12);
+  g.strokeStyle = "#7a4a05";
+  g.lineWidth = 2.2;
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  g.stroke(coinMark);
+  g.restore();
   g.globalAlpha = 1;
 }
 

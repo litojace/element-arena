@@ -38,7 +38,7 @@ import {
 } from "../../../../packages/shared/src/arcade";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import type { Economy } from "../../../../packages/shared/src/shop";
-import { menuIcon } from "../menu-icons";
+import { coinIcon, menuIcon } from "../menu-icons";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { countdownWords, itemPicture, picksCountdown } from "../shop-ui";
 import { t, translated } from "../i18n";
@@ -248,7 +248,7 @@ function seasonTier(
         ? t("progress.journey.tier.next")
         : `${num(tier.xp)} XP`;
   if (!tier.item)
-    return `<div class="journey-tier is-${tier.state}" role="listitem" aria-label="${t("progress.journey.tier.coinsLabel", { tier: tier.tier, coins: SEASON_TIER_COINS, state })}"><small class="ui-num">${tier.tier}</small><span class="journey-tier-art"><i class="ui-coin"></i></span><em>${t("progress.journey.tier.coins", { coins: tier.coins })}</em>${tick}</div>`;
+    return `<div class="journey-tier is-${tier.state}" role="listitem" aria-label="${t("progress.journey.tier.coinsLabel", { tier: tier.tier, coins: SEASON_TIER_COINS, state })}"><small class="ui-num">${tier.tier}</small><span class="journey-tier-art">${coinIcon()}</span><em>${t("progress.journey.tier.coins", { coins: tier.coins })}</em>${tick}</div>`;
   const item = JOURNEY_ITEM_BY_ID[tier.item];
   return `<div role="listitem" class="journey-tier-slot"><button type="button" class="journey-tier is-big is-${tier.state}" data-journey-item="${tier.item}" aria-pressed="${view.selected === tier.item}" aria-haspopup="dialog" aria-label="${t("progress.journey.tier.itemLabel", { tier: tier.tier, name: esc(item.name), state })}"><small class="ui-num">${tier.tier}</small><span class="journey-tier-art">${picture(tier.item, d, `jt-${tier.item}`)}</span><em>${esc(seasonSlot(item.slot))}</em>${tick}</button></div>`;
 }

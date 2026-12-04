@@ -9,7 +9,7 @@
  *   share one width, primary last; colour is the only difference.
  * - A panel's Close is always its last head item and sits in the corner.
  */
-import { menuIcon } from "../menu-icons";
+import { coinIcon, menuIcon } from "../menu-icons";
 import { elementIcon } from "../element-icons";
 import { t, translated } from "../i18n";
 
@@ -139,7 +139,7 @@ export function chips(items: Choice[], label: string, key = "chip") {
 const number = (n: number) => n.toLocaleString("en-US");
 /** A coin amount; `was` shows a struck-through old price before it. */
 export function price(n: number, was?: number) {
-  return `<span class="ui-price"><i class="ui-coin" aria-hidden="true"></i>${was !== undefined && was !== n ? `<s><span class="sr-only">was </span>${number(was)}</s>` : ""}<span>${number(n)}<span class="sr-only"> coins</span></span></span>`;
+  return `<span class="ui-price">${coinIcon()}${was !== undefined && was !== n ? `<s><span class="sr-only">was </span>${number(was)}</s>` : ""}<span>${number(n)}<span class="sr-only"> coins</span></span></span>`;
 }
 /** Void Shards (MYTHIC_SHARDS): what a Mythical costs instead of coins. */
 export function shardPrice(n: number, of?: number) {

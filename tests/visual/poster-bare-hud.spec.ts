@@ -4,10 +4,10 @@ import { ISLAND, setInsets } from "./ui-measure";
 
 // More bare controls (docs/ui-themes.md, "Bare icons"; owner, 29 Nov:
 // "INVITE B, coin F, compare B, server C"):
-// - the top bar's balance: no ink pill. On the Lobby (and the Shop over it)
-//   the number is ink, since the ground is always a light element colour;
-//   on the Plaza it is the coin's gold with the ink edge. The button stays
-//   a 44 px target.
+// - the top bar's balance: no ink pill. The number is the coin's gold in a
+//   2 px ink outline (owner, 4 Dec: "X2"), on the Lobby's light ground, the
+//   Shop over it and the Plaza alike, beside the game's one coin. The
+//   button stays a 44 px target and keeps one width whatever the balance.
 // - the Shop stage's Hold to compare: a bare icon and word, no block.
 // - the title cover's server line: ink words with no chip.
 const SIZES = [
@@ -42,6 +42,8 @@ const style = (page: Page, sel: string) =>
       ink: rgb(root.getPropertyValue("--ink").trim()),
       coin: rgb(root.getPropertyValue("--tx-coin").trim()),
       edge: c.textShadow !== "none",
+      // The ink outline drawn with drop-shadows (themes/poster/lobby.css).
+      outline: (c.filter.match(/drop-shadow/g) ?? []).length,
       w: r.width,
       h: r.height,
     };
@@ -62,12 +64,48 @@ for (const size of SIZES)
       const errors = await openLobby(page);
       if (size.island) await setInsets(page, ISLAND);
 
-      // The Lobby: the pill gone, the number in ink, the button a finger big.
+      // The Lobby: the pill gone, the number gold in its ink outline (eight
+      // 1 px drop-shadows and the hard one), the button a finger big.
       const pill = await style(page, "#account-coins > .coin-chip");
       expect(pill.background).toBe("rgba(0, 0, 0, 0)");
       expect(pill.shadow).toBe("none");
       const lobby = await style(page, "#account-coins .coin-chip b");
-      expect(lobby.color).toBe(lobby.ink);
+      expect(lobby.color).toBe(lobby.coin);
+      expect(lobby.outline).toBe(9);
+      // The coin draws its own gold (menu-icons.ts, COIN_ART), not the
+      // button's colour.
+      expect(
+        await page
+          .locator("#account-coins .coin-chip .button-icon circle")
+          .nth(1)
+          .getAttribute("fill"),
+      ).toBe("#ffd65b");
+      // One width for any balance: the LOBBY/PLAZA switch never moves, and
+      // the longest balance ("99,999") fits inside it.
+      const fits = await page.evaluate(() => {
+        const chip = document.querySelector<HTMLElement>(
+          "#account-coins > .coin-chip",
+        )!;
+        const b = chip.querySelector("b")!;
+        const was = b.textContent;
+        const widths: number[] = [];
+        const over: string[] = [];
+        for (const t of ["1,140", "99,999", "999K", "9.99M", "—"]) {
+          b.textContent = t;
+          widths.push(chip.getBoundingClientRect().width);
+          const box = chip.getBoundingClientRect();
+          const coin = chip
+            .querySelector(".button-icon")!
+            .getBoundingClientRect();
+          const num = b.getBoundingClientRect();
+          if (coin.left < box.left - 0.5 || num.right > box.right + 0.5)
+            over.push(t);
+        }
+        b.textContent = was;
+        return { widths, over };
+      });
+      expect(new Set(fits.widths).size, JSON.stringify(fits)).toBe(1);
+      expect(fits.over).toEqual([]);
       // A finger's tap on a phone: the box is 34 px and phone-fit.css's
       // ::after reaches 44 (max(100%, 44px), centred), unchanged by the pill
       // going. A desktop's mouse has the 40 px box, as before.
@@ -96,12 +134,12 @@ for (const size of SIZES)
       expect(tap.above && tap.below, JSON.stringify(tap)).toBe(true);
       await snap(page, info, `bare-coin-lobby-${label(size)}`);
 
-      // The Shop over the Lobby: still ink; Hold to compare bare.
+      // The Shop over the Lobby: the same gold; Hold to compare bare.
       await hubMenu(page, "shop");
       const compare = page.locator(".fit-stage [data-preview-compare]");
       await expect(compare).toBeVisible({ timeout: 15_000 });
       expect((await style(page, "#account-coins .coin-chip b")).color).toBe(
-        lobby.ink,
+        lobby.coin,
       );
       const hold = await style(page, ".fit-stage [data-preview-compare]");
       expect(hold.background).toBe("rgba(0, 0, 0, 0)");
@@ -112,7 +150,7 @@ for (const size of SIZES)
       await snap(page, info, `bare-compare-${label(size)}`);
       await page.keyboard.press("Escape");
 
-      // The Plaza: the number in the coin's gold with the ink edge.
+      // The Plaza: the same gold in the same outline.
       await page.click('#hub-scenes [data-hub-scene="plaza"]');
       await expect(page.locator(".plaza-layer #pz-cv")).toBeVisible();
       await expect
@@ -120,8 +158,8 @@ for (const size of SIZES)
           async () => (await style(page, "#account-coins .coin-chip b")).color,
         )
         .toBe(lobby.coin);
-      expect((await style(page, "#account-coins .coin-chip b")).edge).toBe(
-        true,
+      expect((await style(page, "#account-coins .coin-chip b")).outline).toBe(
+        9,
       );
       await snap(page, info, `bare-coin-plaza-${label(size)}`);
       expect(errors).toEqual([]);
