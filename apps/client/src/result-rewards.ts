@@ -28,11 +28,11 @@ import {
   type Journey,
 } from "../../../packages/shared/src/journey";
 import {
+  MASTERY_REWARDS,
   MASTERY_TIERS,
   RANKS,
   masteryTier,
   nextMastery,
-  masteryRewardText,
   rankColor,
   type Rating,
 } from "../../../packages/shared/src/accounts";
@@ -41,6 +41,7 @@ import { menuIcon, type IconName } from "./menu-icons";
 import type { RevealItem } from "./reward-reveal";
 import { unlocksBetween } from "./feature-unlocks";
 import { xpAward, type XpAward } from "./adventure-ui";
+import { t, translated } from "./i18n";
 import "./result-rewards.css";
 
 export interface RewardFacts {
@@ -66,6 +67,12 @@ export interface RewardFacts {
 const num = (n: number) => n.toLocaleString("en-US");
 const clamp01 = (n: number) => Math.max(0, Math.min(1, n));
 const signed = (n: number) => `${n >= 0 ? "+" : "−"}${num(Math.abs(n))}`;
+/** A mastery tier's name ("Bronze") in the player's language. */
+export const masteryTierName = (name: string) =>
+  translated(`results.mastery.tier.${name}`, name);
+/** What a mastery tier pays, in words ("100 coins": MASTERY_REWARDS). */
+const masteryReward = (name: (typeof MASTERY_TIERS)[number]["name"]) =>
+  t("results.coins", { n: MASTERY_REWARDS[name].coins });
 
 /** A bar that runs from `from` to `to` (0–1); `wrap`: it filled and began again. */
 function bar(from: number, to: number, wrap = false, label = "") {
@@ -98,10 +105,10 @@ const tile = (t: Tile, i: number) =>
  */
 export function xpBreakdown(a: XpAward) {
   const parts = [
-    a.run ? `Match ${num(a.run)}` : "",
-    a.firstWin ? `First Win ${num(a.firstWin)}` : "",
-    a.missions ? `Missions ${num(a.missions)}` : "",
-    a.spark ? `Spark ${num(a.spark)}` : "",
+    a.run ? t("results.xp.from.match", { n: num(a.run) }) : "",
+    a.firstWin ? t("results.xp.from.firstWin", { n: num(a.firstWin) }) : "",
+    a.missions ? t("results.xp.from.missions", { n: num(a.missions) }) : "",
+    a.spark ? t("results.xp.from.spark", { n: num(a.spark) }) : "",
   ].filter(Boolean);
   return parts.length > 1 ? parts.join(" · ") : "";
 }
@@ -113,17 +120,20 @@ export function xpTile(a: XpAward): Tile {
   return {
     id: "xp",
     icon: "sparkle",
-    label: "XP",
-    value: `Lv ${after.level}${after.needed ? ` <small>${num(after.into)} / ${num(after.needed)} XP</small>` : after.level === MAX_PLAYER_LEVEL ? " <small>Max level</small>" : ""}`,
-    gain: `+${num(a.gained)} XP`,
+    label: t("results.xp.label"),
+    value: `${esc(t("results.xp.level", { level: after.level }))}${after.needed ? ` <small>${esc(t("results.xp.progress", { into: num(after.into), needed: num(after.needed) }))}</small>` : after.level === MAX_PLAYER_LEVEL ? ` <small>${esc(t("results.xp.max"))}</small>` : ""}`,
+    gain: esc(t("results.xp.gain", { n: num(a.gained) })),
     bar: bar(
       before.percent / 100,
       after.percent / 100,
       up,
-      `Level ${after.level}, ${Math.round(after.percent)}% of the way to the next`,
+      t("results.xp.bar", {
+        level: after.level,
+        percent: Math.round(after.percent),
+      }),
     ),
-    note: xpBreakdown(a) || undefined,
-    burst: up ? "Level up" : undefined,
+    note: esc(xpBreakdown(a)) || undefined,
+    burst: up ? t("results.xp.burst") : undefined,
   };
 }
 /** The rank tile: your rating's place between this rank and the next. */
@@ -150,8 +160,8 @@ export function rankTile(r: Rating): Tile | null {
     id: "rank",
     icon: "leaderboard",
     label: r.placementLeft
-      ? `Rank · ${r.placementLeft} placement left`
-      : "Rank",
+      ? t("results.rank.labelPlacement", { n: r.placementLeft })
+      : t("results.rank.label"),
     value: `<i style="color:${rankColor(r.rank)}">${esc(r.rank)}</i> <small>${num(r.rating)}</small>`,
     gain: signed(delta),
     // A new rank starts its bar again; a lost one shows where you landed.
@@ -160,26 +170,32 @@ export function rankTile(r: Rating): Tile | null {
       now.share,
       false,
       r.next
-        ? `${num(r.rating)} rating, ${esc(r.next.name)} at ${num(r.next.at)}`
-        : `${num(r.rating)} rating`,
+        ? t("results.rank.bar", {
+            rating: num(r.rating),
+            next: r.next.name,
+            at: num(r.next.at),
+          })
+        : t("results.rank.barTop", { rating: num(r.rating) }),
     ),
     // The shield that held this loss says so; else what comes next.
-    note: r.shielded
-      ? "Your shield held"
-      : r.next
-        ? `${esc(r.next.name)} at ${num(r.next.at)}`
-        : "The highest rank",
+    note: esc(
+      r.shielded
+        ? t("results.rank.shieldHeld")
+        : r.next
+          ? t("results.rank.next", { next: r.next.name, at: num(r.next.at) })
+          : t("results.rank.top"),
+    ),
     // Placement has no rank to rise in; the match that ends it gives one.
     burst: r.placementLeft
       ? undefined
       : r.shielded
-        ? "Shield"
+        ? t("results.rank.burst.shield")
         : r.previousRank === "Unranked"
-          ? "Ranked"
+          ? t("results.rank.burst.ranked")
           : tierUp
-            ? "New tier"
+            ? t("results.rank.burst.newTier")
             : promoted
-              ? "Rank up"
+              ? t("results.rank.burst.up")
               : undefined,
     tone: delta >= 0 ? "up" : "down",
   };
@@ -199,20 +215,25 @@ export function seasonTile(j: Journey, a: XpAward): Tile {
   return {
     id: "season",
     icon: "star",
-    label: "Season",
-    value: `Tier ${tierOf(now)} <small>of ${rules.tiers}</small>`,
+    label: t("results.season.label"),
+    value: `${esc(t("results.season.tier", { n: tierOf(now) }))} <small>${esc(t("results.season.of", { total: rules.tiers }))}</small>`,
     gain: `+${num(a.gained)}`,
     bar: bar(
       shareOf(was),
       shareOf(now),
       up,
-      `Season tier ${tierOf(now)} of ${rules.tiers}`,
+      t("results.season.bar", { n: tierOf(now), total: rules.tiers }),
     ),
-    note:
+    note: esc(
       tierOf(now) >= rules.tiers
-        ? "Every tier reached"
-        : `${num(Math.max(0, now) % rules.tierXp)} / ${num(rules.tierXp)} to tier ${tierOf(now) + 1}`,
-    burst: up ? "Tier up" : undefined,
+        ? t("results.season.done")
+        : t("results.season.toNext", {
+            into: num(Math.max(0, now) % rules.tierXp),
+            per: num(rules.tierXp),
+            next: tierOf(now) + 1,
+          }),
+    ),
+    burst: up ? t("results.season.burst") : undefined,
     mark: SEASON_THEMES[seasonTheme(j.season.id)].color,
   };
 }
@@ -229,27 +250,40 @@ export function masteryTile(m: { fighter: string; matches: number }): Tile {
   return {
     id: "mastery",
     icon: "user",
-    label: "Mastery",
+    label: t("results.mastery.label"),
     value: tier
-      ? `<i class="rw-tier">${tier.name}</i> <small>${esc(m.fighter)} · ${num(m.matches)}</small>`
-      : `${esc(m.fighter)} <small>${num(m.matches)} of ${MASTERY_TIERS[0].matches}</small>`,
+      ? `<i class="rw-tier">${esc(masteryTierName(tier.name))}</i> <small>${esc(m.fighter)} · ${num(m.matches)}</small>`
+      : `${esc(m.fighter)} <small>${esc(t("results.mastery.progress", { n: num(m.matches), total: MASTERY_TIERS[0].matches }))}</small>`,
     gain: "+1",
     bar: bar(
       reached ? 0 : share(m.matches - 1),
       share(m.matches),
       false,
       next
-        ? `${num(m.matches)} matches, ${next.name} at ${next.matches}`
-        : `${num(m.matches)} matches, the top tier`,
+        ? t("results.mastery.bar", {
+            n: num(m.matches),
+            next: masteryTierName(next.name),
+            at: next.matches,
+          })
+        : t("results.mastery.barTop", { n: num(m.matches) }),
     ),
     // What the next tier pays (MASTERY_REWARDS), and what this one paid.
     // (A reward of its own, paid by the database: not in the Coins tile.)
-    note: reached
-      ? `${tier.name} reward: ${masteryRewardText(tier.name)}`
-      : next
-        ? `${next.name} at ${next.matches}: ${masteryRewardText(next.name)}`
-        : "The top tier",
-    burst: reached ? tier.name : undefined,
+    note: esc(
+      reached
+        ? t("results.mastery.reward", {
+            tier: masteryTierName(tier.name),
+            reward: masteryReward(tier.name),
+          })
+        : next
+          ? t("results.mastery.next", {
+              tier: masteryTierName(next.name),
+              at: next.matches,
+              reward: masteryReward(next.name),
+            })
+          : t("results.mastery.top"),
+    ),
+    burst: reached ? masteryTierName(tier.name) : undefined,
     mark: tier?.color,
   };
 }
@@ -258,9 +292,9 @@ export function coinsTile(coins: number): Tile {
   return {
     id: "coins",
     icon: "coin",
-    label: "Coins",
+    label: t("results.coins.label"),
     value: `+${num(coins)}`,
-    note: "In your wallet",
+    note: esc(t("results.coins.note")),
   };
 }
 
@@ -289,11 +323,17 @@ export function levelUpLine(a: XpAward) {
   ).flatMap(milestoneNames);
   const opened = unlocksBetween(a.before, a.after).map((u) => u.name);
   const parts = [
-    `+${levelUpCoins(a.before, a.after)} coins`,
+    t("results.coins.gain", { n: levelUpCoins(a.before, a.after) }),
     ...milestones,
-    ...(opened.length ? [`Unlocked: ${opened.join(", ")}`] : []),
+    ...(opened.length
+      ? [
+          t("results.levelup.unlocked", {
+            list: opened.join(t("results.list.separator")),
+          }),
+        ]
+      : []),
   ];
-  return `<p class="rw-levelup" data-rw="levelup"><b>Level ${a.after}</b>${parts.map((p) => `<span>${esc(p)}</span>`).join("")}</p>`;
+  return `<p class="rw-levelup" data-rw="levelup"><b>${esc(t("results.levelup.title", { level: a.after }))}</b>${parts.map((p) => `<span>${esc(p)}</span>`).join("")}</p>`;
 }
 
 /**
@@ -344,8 +384,8 @@ export function wonReveal(j: Journey, a: XpAward): RevealItem[] {
       name: item.name,
       source:
         level !== undefined
-          ? `Level ${level} reward`
-          : `Season tier ${tier} reward`,
+          ? t("results.source.level", { level })
+          : t("results.source.season", { tier: String(tier) }),
       color: item.color,
     };
   });
@@ -375,8 +415,8 @@ export function rewardsMarkup(f: RewardFacts) {
   const tiles = rewardTiles(f);
   const pending = a
     ? ""
-    : `<p class="rw-pending" role="status">${f.status === "saved" && !f.eligible ? "No XP earned · finish at least 20 seconds of active play to qualify." : f.status === "unavailable" ? "XP could not be saved. Check your connection and database update." : "Updating your XP…"}</p>`;
-  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="What this match earned">${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
+    : `<p class="rw-pending" role="status">${esc(f.status === "saved" && !f.eligible ? t("results.pending.noXp") : f.status === "unavailable" ? t("results.pending.unavailable") : t("results.pending.updating"))}</p>`;
+  return `<section class="rw${f.still ? " is-still" : ""}" aria-label="${esc(t("results.rewards.aria"))}">${tiles.length ? `<ul class="rw-tiles" data-count="${tiles.length}">${tiles.map(tile).join("")}</ul>` : ""}${a ? levelUpLine(a) : ""}${pending}${f.gift ? `<p class="rw-gift">${menuIcon("star")}<span>${esc(f.gift)}</span></p>` : ""}</section>`;
 }
 
 /**
