@@ -1099,7 +1099,7 @@ export const MEX: Record<CharacterId, Design> = {
       );
     }
     const x = hx(k),
-      y = k.ht + 22,
+      y = k.ht + 10,
       w = k.side ? 40 : 48;
     const helmet =
       k.path(
