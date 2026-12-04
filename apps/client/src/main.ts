@@ -1009,6 +1009,15 @@ function measureRaidControls(): ControlSides {
       : 0,
   };
 }
+/** The controls' sides, measured once they are laid out: a measure taken
+ * before they show (the first frames of a match) is not kept, or a court's
+ * camera would leave your fighter under them all match. */
+function controlSidesNow(): ControlSides {
+  if (raidControlSides) return raidControlSides;
+  const sides = measureRaidControls();
+  if (sides.left > 0 && sides.right > 0) raidControlSides = sides;
+  return sides;
+}
 let state: Snapshot | undefined,
   myId = "",
   selected: CharacterId = lastHomeFighter(),
@@ -9334,7 +9343,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             landscape &&
             this.activeCourt &&
             !this.courtRaid
-            ? (raidControlSides ??= measureRaidControls())
+            ? controlSidesNow()
             : undefined,
         );
     // Your ultimate's punch: in the view itself, so the aim, the name

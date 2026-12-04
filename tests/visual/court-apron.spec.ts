@@ -379,12 +379,26 @@ for (const size of [
               },
               [x, y] as const,
             );
+          // Judge only once the fighter is drawn at its spot and the camera
+          // has eased there: on the way, the fighter passes clear of all.
           await expect
-            .poll(covered, {
-              message: `${arena} ${name}: the fighter is clear of the controls`,
-              timeout: 5000,
-            })
-            .toEqual([]);
+            .poll(() =>
+              page.evaluate(
+                ([x, y]) => {
+                  const p = (window as any).__edgeGame.scene
+                    .getScene("arena")
+                    .positions.get("me");
+                  return !!p && Math.hypot(p.x - x, p.y - y) < 1;
+                },
+                [x, y] as const,
+              ),
+            )
+            .toBe(true);
+          await page.waitForTimeout(1500);
+          expect(
+            await covered(),
+            `${arena} ${name}: the fighter is clear of the controls`,
+          ).toEqual([]);
           const painted = await page.evaluate(() => {
             const s = (window as any).__edgeGame.scene.getScene("arena"),
               v = s.cameras.main.worldView;
