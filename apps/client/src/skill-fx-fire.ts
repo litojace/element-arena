@@ -851,7 +851,7 @@ function chestnutLob(
           bx = tx + Math.cos(angle + off) * k * 60,
           by = ty - h + Math.sin(angle + off) * k * 26;
         fx.g
-          .lineStyle(3 * (1 - k) + 1, i % 2 ? GOLD : HOT, 0.7 * (1 - k))
+          .lineStyle(5 * (1 - k) + 1.5, i % 2 ? GOLD : HOT, 0.95 * (1 - k))
           .lineBetween(bx, by, bx - Math.cos(angle + off) * 16, by + 46);
       }
     }
@@ -1242,9 +1242,9 @@ function chestnutStorm(g: G, z: Zone, progress: number, now: number) {
           d = r * (1.35 - k * 0.5),
           px = z.x + Math.cos(a0) * d,
           py = z.y + Math.sin(a0) * d * SQ,
-          s = 9;
+          s = 14;
         fx.floor
-          .lineStyle(3, GOLD, 0.35 + k * 0.55)
+          .lineStyle(5, GOLD, 0.55 + k * 0.45)
           .beginPath()
           .moveTo(px + Math.cos(a0 + 2.4) * s, py + Math.sin(a0 + 2.4) * s * SQ)
           .lineTo(px, py)
@@ -1294,14 +1294,14 @@ function chestnutStorm(g: G, z: Zone, progress: number, now: number) {
     // shards skid away (lines and fills, High and Medium).
     if (fx.lavish)
       shotOn(g.scene)(460, (k) => {
-        const reach = r * (0.6 + ease(k) * 0.75),
-          fade = 1 - k;
-        for (let i = 0; i < 7; i++) {
-          const a0 = (i * TAU) / 7 + hash(z.id + i) * 0.4,
-            w = 0.12,
+        const reach = r * (0.7 + ease(k) * 0.85),
+          fade = 1 - k * k;
+        for (let i = 0; i < 8; i++) {
+          const a0 = (i * TAU) / 8 + hash(z.id + i) * 0.4,
+            w = 0.17,
             len = reach * (0.75 + hash(z.id * 5 + i) * 0.35);
           fx.floor
-            .fillStyle(i % 2 ? GOLD : c, 0.6 * fade)
+            .fillStyle(i % 2 ? GOLD : HOT, 0.9 * fade)
             .fillTriangle(
               z.x + Math.cos(a0 - w) * r * 0.3,
               z.y + Math.sin(a0 - w) * r * 0.3 * SQ,
@@ -1313,7 +1313,7 @@ function chestnutStorm(g: G, z: Zone, progress: number, now: number) {
         }
         if (k < 0.15)
           fx.floor
-            .fillStyle(HOT, 0.5 * (1 - k / 0.15))
+            .fillStyle(HOT, 0.75 * (1 - k / 0.15))
             .fillEllipse(z.x, z.y, r * 0.9, r * 0.9 * SQ);
       });
     if (creep) return;

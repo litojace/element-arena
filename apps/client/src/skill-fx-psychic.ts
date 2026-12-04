@@ -372,9 +372,9 @@ function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
       for (let i = 0; i < 9; i++) {
         const aa = Math.PI + (i / 8) * Math.PI,
           l0 = 34,
-          l1 = 34 + 14 * open;
+          l1 = 34 + 22 * open;
         fx.g
-          .lineStyle(2, i % 2 ? PINK : CYAN, 0.7 * open)
+          .lineStyle(3, i % 2 ? PINK : CYAN, 0.95 * open)
           .lineBetween(
             x + Math.cos(aa) * l0,
             ey + Math.sin(aa) * l0 * 0.55,
@@ -385,7 +385,7 @@ function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
       for (const side of [-1, -0.35, 0.35, 1]) {
         const gx = x + side * r * (1.1 - k * 0.4),
           gy = y + Math.abs(side) * r * 0.2;
-        fx.g.lineStyle(1.5, c, 0.15 + k * 0.35).lineBetween(x, ey + 10, gx, gy);
+        fx.g.lineStyle(2.5, c, 0.3 + k * 0.5).lineBetween(x, ey + 10, gx, gy);
       }
     }
     return;
@@ -428,18 +428,19 @@ function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
   if (fx.lavish) {
     // Walls of the maze: short spokes joining the turning rings.
     const grow = ease(Math.min(1, k * 2.5));
-    for (let i = 0; i < 8; i++) {
-      const aa = (i * TAU) / 8 + (i % 2 ? 1 : -1) * (now / 900),
-        r0 = r * (0.35 + (i % 2) * 0.3) * grow,
-        r1 = r0 + r * 0.3 * grow;
+    for (let i = 0; i < 12; i++) {
+      const aa = (i * TAU) / 12 + (i % 2 ? 1 : -1) * (now / 900),
+        r0 = r * (0.3 + (i % 2) * 0.32) * grow,
+        r1 = r0 + r * 0.34 * grow,
+        x0 = x + Math.cos(aa) * r0,
+        y0 = y + Math.sin(aa) * r0 * 0.82,
+        x1 = x + Math.cos(aa) * r1,
+        y1 = y + Math.sin(aa) * r1 * 0.82,
+        fade = 1 - k * 0.85;
       fx.floor
-        .lineStyle(3, i % 2 ? PINK : CYAN, 0.7 * (1 - k))
-        .lineBetween(
-          x + Math.cos(aa) * r0,
-          y + Math.sin(aa) * r0 * 0.82,
-          x + Math.cos(aa) * r1,
-          y + Math.sin(aa) * r1 * 0.82,
-        );
+        .lineStyle(6, i % 2 ? PINK : CYAN, 0.9 * fade)
+        .lineBetween(x0, y0, x1, y1);
+      fx.floor.lineStyle(2, WHITE, 0.8 * fade).lineBetween(x0, y0, x1, y1);
     }
     // The eye overhead breaks into glinting shards that fall away.
     if (k < 0.4) {
@@ -463,8 +464,8 @@ function thoughtstrike(g: G, z: Zone, progress: number, now: number) {
         y,
         r * (1.05 + ease((k - 0.25) / 0.75) * 0.4),
         c,
-        0.6 * (1 - k),
-        2,
+        0.9 * (1 - k),
+        3.5,
         0.82,
         true,
       );

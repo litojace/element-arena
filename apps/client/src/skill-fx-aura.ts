@@ -977,8 +977,8 @@ function focusWindup(
           hx = x + Math.cos(aa) * hr,
           hy = sy - 40 + Math.sin(aa) * hr * 0.35;
         fx.g
-          .lineStyle(3, i % 2 ? KING : GLASS, 0.3 + k * 0.5)
-          .lineBetween(hx, hy, hx + Math.cos(aa) * 9, hy - 8);
+          .lineStyle(4, i % 2 ? KING : GLASS, 0.45 + k * 0.5)
+          .lineBetween(hx, hy, hx + Math.cos(aa) * 12, hy - 10);
       }
       // Where the lance will stop: four marks closing on the lane's end.
       for (let i = 0; i < 4; i++) {
@@ -1299,7 +1299,8 @@ function skylineLance(
             y: sy + sin * d + ny * off * 0.82,
           });
         }
-        fx.g.lineStyle(2.5, c, 0.75 * fade).strokePoints(pts, false);
+        fx.g.lineStyle(4.5, c, 0.95 * fade).strokePoints(pts, false);
+        fx.g.lineStyle(1.5, 0xffffff, 0.7 * fade).strokePoints(pts, false);
       }
     }
     // Shock rings racing down the lance.
@@ -1327,13 +1328,13 @@ function skylineLance(
       fx.shockwave(tx, ty, w * 1.6 * ease(Math.min(1, k * 2)), k, CYAN, 10);
       if (fx.lavish) {
         // A sunburst of light where it stops, and a second ring.
-        const f = Math.max(0, 1 - k * 1.6);
-        for (let i = 0; i < 10; i++) {
-          const aa = (i * TAU) / 10 + dir,
+        const f = Math.max(0, 1 - k * 1.25);
+        for (let i = 0; i < 12; i++) {
+          const aa = (i * TAU) / 12 + dir,
             inner = w * 0.6,
-            outer = w * (1.4 + ease(Math.min(1, k * 2)) * 1.6);
+            outer = w * (1.6 + ease(Math.min(1, k * 2)) * 1.8);
           fx.g
-            .lineStyle(3, i % 2 ? GLASS : KING, 0.75 * f)
+            .lineStyle(5, i % 2 ? GLASS : KING, 0.95 * f)
             .lineBetween(
               tx + Math.cos(aa) * inner,
               ey + Math.sin(aa) * inner * 0.82,
