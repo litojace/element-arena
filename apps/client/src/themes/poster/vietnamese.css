@@ -16,11 +16,33 @@
 
 /* Display words at a line of 1.05 to 1.2: Oswald's two marks rise about
    0.3 em above it. */
-:root[data-ui="poster"]:lang(vi)
-  :is(.journey-banner-main .ui-h, .fit-foot-text .ui-h, .ui-tile-name),
+:root[data-ui="poster"]:lang(vi) .journey-banner-main .ui-h,
 :root[data-ui="poster"]:lang(vi) #arena-overlay#arena-overlay .rw-label {
   padding-top: 0.35em;
   margin-top: -0.35em;
+}
+/* Names of things in the Shop, Pets and Journey (translated, 4 Dec): a
+   tile's, a deal's, a slot's, the stage's and a footer's. At a line of
+   1.05 to 1.1 Oswald's letters already stand 3 to 4 px above the line, and
+   CI's renderer draws the marks higher still (0.35 em cut "Mưa Thiên
+   Thạch" in the Pets footer at 1440), so they get more room. */
+:root[data-ui="poster"]:lang(vi)
+  :is(
+    .ui-tile-name,
+    .fit-foot-text .ui-h,
+    .fit-deal-name,
+    .fit-slot b,
+    .fit-stage-name,
+    .journey-foot-text .ui-h
+  ) {
+  padding-top: 0.55em;
+  margin-top: -0.55em;
+}
+/* A tile's line below its name (the set and the fighter), Archivo at
+   11 px: 0.4 em held here but cut "Vương Triều Mặt Trời" in CI at 1440. */
+:root[data-ui="poster"]:lang(vi) .ui-tile-sub {
+  padding-top: 0.55em;
+  margin-top: -0.55em;
 }
 /* The Lobby's mode name: lobby.css gives every language but English
    0.3 em at its line of 1; Oswald's two marks need more. */

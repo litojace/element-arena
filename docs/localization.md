@@ -21,10 +21,14 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Results, rewards, level-up, daily gift, match recap, coach                      | translated |
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
 | Missions, Journey, pets, player card, friends, ranks, match history             | translated |
-| Battle HUD words cast in the fight (floating combat words)                      | later      |
-| Raids, Spire, Plaza, chat                                                       | later      |
-| Fighter and skill names and descriptions (packages/shared)                      | later      |
-| Server messages (errors, toasts the server words)                               | later      |
+| Shop items: skins, Looks, sets, pet skins, rewards, titles (not raid ones)      | translated |
+| Battle HUD words cast in the fight (floating combat words)                      | translated |
+| Plaza (signs, LED wall, Plaza today, map, fishing, album), chat, quick chat     | translated |
+| Raids: Raid Hall, briefing, fight callouts and HUD, rites, results, raid data   | translated |
+| Fighter and skill names and descriptions (packages/shared)                      | translated |
+| Server messages (errors, toasts the server words)                               | translated |
+| Updates, full screen help, invitations, sharing, Credits (`misc`)               | translated |
+| Spire (climb, floors, blessings, briefings, battle HUD line, results)           | translated |
 | The age gate's statements, account deletion messages                            | English    |
 | Privacy policy, terms, store listings                                           | English    |
 
@@ -50,8 +54,8 @@ do it, nobody is stopped by a language screen before playing:
 - `?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`) in the address picks one
   and keeps it, for reviewing a language on any device.
 
-Screens still in the "later" rows above show English inside a translated
-game until their turn comes.
+Every screen players see is translated. New words go through `t()` in all
+six languages in the same change, as the rules below say.
 
 ## Rules for the code
 
@@ -224,6 +228,9 @@ Casual and friendly (だよ, してね), no keigo in game lines, never rude
 | Orb Shower               | Mưa Ngọc                    | Lluvia de Orbes                      | 球雨               | オーブシャワー                 | 오브 샤워            |
 | Plaza Today              | Plaza Hôm nay               | Plaza Hoy                            | 今日广场           | 今日のプラザ                   | 오늘의 광장          |
 | Blessing                 | phước lành                  | bendición                            | 祝福               | 加護                           | 축복                 |
+| Rite (raid)              | phù chú                     | rito                                 | 秘仪               | 秘儀                           | 의식                 |
+| Revive                   | hồi sinh                    | reanimar                             | 复活               | 復活                           | 부활                 |
+| Ascendant (boss form)    | Thăng Hoa                   | Ascendido                            | 升格               | 覚醒                           | 각성                 |
 
 ## Review
 

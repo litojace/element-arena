@@ -39,19 +39,24 @@ import type { LayerAt } from "./raid-layers";
 import { CHARACTERS, type Fighter, type Snapshot } from "@arena/shared";
 import {
   RAID_RITE_PICKS,
-  RAID_ATTACKS,
-  raidChapters,
-  raidPerksOf,
-  raidPingLabel,
   RAID_PINGS,
-  RAID_RITES,
-  RAID_TRAITS,
   isRaider,
   type RaidAttack,
   type RaidPingKind,
   type RaidProgress,
-  raidBossName,
 } from "../../../packages/shared/src/raid";
+import { t } from "./i18n";
+import {
+  attackName,
+  attackTip,
+  raidBossTitle,
+  raidChapterLine,
+  raidPerk,
+  raidPing,
+  riteName,
+  traitName,
+  traitText,
+} from "./raid-words";
 import { raidGuideBossFor } from "./raid-guide-art";
 import { spireOverlay } from "./spire-ui";
 import { drawSpireCourt } from "./spire-battle";
@@ -170,60 +175,56 @@ export function renderRaidUI(
     actions = "";
   // A Spire climb: its own briefing, blessing cards and results.
   const spire = r.spire ? spireOverlay(state, me, arena) : undefined;
-  const kicker = spire?.kicker ?? "Boss raid · co-op";
+  const kicker = spire?.kicker ?? t("raid.brief.kicker");
   if (spire) ({ title, body, actions } = spire);
   else if (state.phase === "briefing") {
-    title = `${RAID_TRAITS[r.trait].name} ${raidBossName(r)}`;
+    title = t("raid.brief.name", {
+      trait: traitName(r.trait),
+      boss: raidBossTitle(r),
+    });
     const waiting = state.instructionsReady.includes(me.id);
-    body = `<div class="rc-body" tabindex="0" role="region" aria-label="Raid instructions">${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}<details class="rc-extra" id="raid-briefing-extra"><summary>Your fighter, team &amp; modifiers</summary><p><b>${escape(RAID_TRAITS[r.trait].name)}</b> · ${escape(RAID_TRAITS[r.trait].text)}</p>${perkLines(state, me.id)}${r.partySize > 1 ? `<p class="raid-signals">Team signals: ${(Object.keys(RAID_PINGS) as RaidPingKind[]).map((k) => `<b>${RAID_PINGS[k].key}</b> ${raidPingLabel(k, r.boss)}`).join(" · ")} (or use the on-screen buttons)</p>` : ""}</details></div>`;
-    actions = `<p class="ui-note rc-meta">Three phases · one shared fight · ${r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "Solo · one self-revive" : "Solo") : "Team · stand beside fallen allies to revive"}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${SOLO_NO_REVIVE}</p>` : ""}${uiActions(readyButton(waiting, arena, "I’m ready", "I’m ready — start raid"))}`;
+    const signals = (Object.keys(RAID_PINGS) as RaidPingKind[])
+      .map((k) => `<b>${RAID_PINGS[k].key}</b> ${escape(raidPing(k, r.boss))}`)
+      .join(" · ");
+    body = `<div class="rc-body" tabindex="0" role="region" aria-label="${escape(t("raid.brief.instructions"))}">${raidBriefingGuide(r.boss, me.character, r.partySize === 1)}<details class="rc-extra" id="raid-briefing-extra"><summary>${escape(t("raid.brief.extra"))}</summary><p><b>${escape(traitName(r.trait))}</b> · ${escape(traitText(r.trait))}</p>${perkLines(state, me.id)}${r.partySize > 1 ? `<p class="raid-signals">${t("raid.brief.signals", { signals })}</p>` : ""}</details></div>`;
+    actions = `<p class="ui-note rc-meta">${escape(t(r.partySize === 1 ? (soloRevives(r.boss, r.variant) ? "raid.brief.meta.soloRevive" : "raid.brief.meta.solo") : "raid.brief.meta.team"))}</p>${r.partySize === 1 && !soloRevives(r.boss, r.variant) ? `<p class="raid-solo-warning" role="note">${escape(SOLO_NO_REVIVE)}</p>` : ""}${uiActions(readyButton(waiting, arena, t("raid.brief.ready"), t("raid.brief.readyLabel")))}`;
   } else if (state.phase === "countdown") {
     title = LIVE_COUNTDOWN;
-    body = `<p>${raidChapters(r.boss, r.variant)[r.phase - 1].objective}</p>`;
+    body = `<p>${escape(raidChapterLine(r).objective)}</p>`;
   } else if (state.phase === "paused") {
-    title = "A teammate disconnected";
-    body = "<p>The raid is paused while they reconnect.</p>";
+    title = t("raid.paused.title");
+    body = `<p>${escape(t("raid.paused.text"))}</p>`;
   } else if (state.phase === "finished") {
     title =
       r.result === "victory"
-        ? `${raidBossName(r)} defeated!`
-        : r.boss === "storm-twins"
-          ? "The storm gathers again"
-          : r.boss === "emberwing"
-            ? "The sky still burns"
-            : r.boss === "prismatail"
-              ? "The heart stays shielded"
-              : r.boss === "tidewyrm"
-                ? "The tide keeps rising"
-                : r.boss === "somnara"
-                  ? "The dream drifts on"
-                  : r.boss === "gloomshade"
-                    ? "The night goes on"
-                    : "The mountain still stands";
+        ? t("raid.result.won", { boss: raidBossTitle(r) })
+        : t(`raid.result.lost.${r.boss}`);
     const heroes = state.players.filter((p) => isRaider(p) && !p.out);
     const readyCount = heroes.filter((p) => p.ready).length;
     const retryWait = me.ready || !heroes.every((p) => p.connected);
-    actions = `<p class="ui-note rc-meta">${heroes.length === 1 ? "Same champion and challenge · choose fresh rites" : `${readyCount}/${heroes.length} ready · everyone confirms to run again`}</p>${uiActions(
-      uiButton("Return to menu", {
+    actions = `<p class="ui-note rc-meta">${escape(heroes.length === 1 ? t("raid.result.soloAgain") : t("raid.result.teamAgain", { n: readyCount, all: heroes.length }))}</p>${uiActions(
+      uiButton(t("raid.result.exit"), {
         kind: "danger",
         icon: "home",
         attrs: { id: "raid-exit" },
       }),
-      uiButton("Change setup", {
+      uiButton(t("raid.result.change"), {
         icon: "swap",
         attrs: {
           id: "raid-lobby",
-          "aria-label": "Change champion or challenge",
-          title: "Change champion or challenge",
+          "aria-label": t("raid.result.changeLabel"),
+          title: t("raid.result.changeLabel"),
         },
       }),
-      uiButton(me.ready ? "Waiting…" : "Run again", {
+      uiButton(me.ready ? t("raid.result.waiting") : t("raid.result.again"), {
         kind: "primary",
         icon: me.ready ? undefined : "again",
         disabled: retryWait,
         attrs: {
           id: "raid-retry",
-          "aria-label": me.ready ? "Waiting for the team" : "Run again",
+          "aria-label": me.ready
+            ? t("raid.result.waitingLabel")
+            : t("raid.result.again"),
         },
       }),
     )}`;
@@ -232,14 +233,14 @@ export function renderRaidUI(
     const saved =
       r.result === "victory"
         ? r.rewardStatus === "saved"
-          ? "✓ Rewards saved to your account."
+          ? t("raid.result.saved")
           : r.rewardStatus === "unavailable"
-            ? "This clear could not be saved. Your reward progress has not been updated."
-            : "Saving your rewards…"
+            ? t("raid.result.unsaved")
+            : t("raid.result.saving")
         : r.rewardStatus === "saved"
-          ? `✓ Progress saved: your ${r.boss === "tidewyrm" ? "strands" : r.boss === "gloomshade" ? "relights" : r.boss === "storm-twins" ? "polarity pairs" : r.boss === "emberwing" ? "braziers lit" : r.boss === "prismatail" ? "light relays" : r.boss === "somnara" ? "correct runes" : "pillars"} and revives count towards titles.`
+          ? t(`raid.result.savedStats.${r.boss}`)
           : "";
-    body = `<div class="rc-summary"><span class="rc-art" aria-hidden="true"><svg viewBox="-65 -65 130 115">${raidGuideBossFor(r.boss)}</svg></span><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${time(r.elapsed)}</b><small>${r.result === "victory" ? "Clear time" : "Time survived"}</small></span><span class="rc-stat"><b class="ui-num">${r.revives}</b><small>Revives</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>Downs</small></span></div></div>${raidContributions(state, me.id)}${saved ? `<p class="rc-save${r.rewardStatus === "saved" ? " is-saved" : r.rewardStatus === "unavailable" ? " is-error" : ""}" role="status">${saved}</p>` : ""}${r.result === "victory" ? "" : `<p class="rc-tip">${defeatTip(state)}</p>`}${!heroes.every((p) => p.connected) ? '<p class="rc-tip">A teammate is disconnected. Return to the lobby to refill the party.</p>' : ""}`;
+    body = `<div class="rc-summary"><span class="rc-art" aria-hidden="true"><svg viewBox="-65 -65 130 115">${raidGuideBossFor(r.boss)}</svg></span><div class="rc-stats"><span class="rc-stat"><b class="ui-num">${time(r.elapsed)}</b><small>${escape(r.result === "victory" ? t("raid.result.clearTime") : t("raid.result.survived"))}</small></span><span class="rc-stat"><b class="ui-num">${r.revives}</b><small>${escape(t("raid.result.revives"))}</small></span><span class="rc-stat"><b class="ui-num">${r.downs}</b><small>${escape(t("raid.result.downs"))}</small></span></div></div>${raidContributions(state, me.id)}${saved ? `<p class="rc-save${r.rewardStatus === "saved" ? " is-saved" : r.rewardStatus === "unavailable" ? " is-error" : ""}" role="status">${escape(saved)}</p>` : ""}${r.result === "victory" ? "" : `<p class="rc-tip">${escape(defeatTip(state))}</p>`}${!heroes.every((p) => p.connected) ? `<p class="rc-tip">${escape(t("raid.result.disconnected"))}</p>` : ""}`;
   }
   if (state.phase === "finished" && !spire)
     body += resultXp(
@@ -289,8 +290,8 @@ export function renderRaidUI(
     rites
       ? (spire?.screen ?? ritesScreen(state, me, kicker))
       : shared
-        ? `<div class="ui rc-card ${state.phase === "finished" ? `is-results ${r.result === "victory" ? "is-victory" : "is-defeat"}` : "is-briefing"}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${state.phase === "finished" ? `<div class="rc-body panel-scroll" tabindex="0" role="region" aria-label="Raid details">${body}</div>` : body}<footer class="rc-foot">${actions}</footer></div>`
-        : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${escape(kicker)}</span><h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="Raid details">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
+        ? `<div class="ui rc-card ${state.phase === "finished" ? `is-results ${r.result === "victory" ? "is-victory" : "is-defeat"}` : "is-briefing"}" role="dialog" aria-label="${escape(title)}"><header class="rc-head"><span class="ui-kicker">${escape(kicker)}</span><h2 class="ui-title">${title}</h2></header>${state.phase === "finished" ? `<div class="rc-body panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div>` : body}<footer class="rc-foot">${actions}</footer></div>`
+        : `<div class="overlay-card raid-overlay${state.phase === "intermission" ? " raid-draft action-overlay" : state.phase === "countdown" ? " countdown-card" : ""}"><span class="eyebrow">${escape(kicker)}</span><h2>${title}</h2>${actions ? `<div class="panel-scroll" tabindex="0" role="region" aria-label="${escape(t("raid.result.details"))}">${body}</div><div class="panel-actions">${actions}</div>` : body}</div>`,
     undefined,
     // Picking a rite redraws the same panel: it doesn't pop in again.
     `raid:${state.phase}`,
@@ -325,7 +326,7 @@ export function renderRaidUI(
         .filter((p) => isRaider(p) && !p.out)
         .map(
           (p) =>
-            `<div><b>${escape(p.name)}</b><span>${(r.rites[p.id] ?? []).map((id) => RAID_RITES[id].name).join(" · ") || "Choosing rites"}${r.offers[p.id]?.length && r.rites[p.id]?.length ? " · Choosing…" : ""}</span></div>`,
+            `<div><b>${escape(p.name)}</b><span>${escape((r.rites[p.id] ?? []).map((id) => riteName(id)).join(" · ") || t("raid.rites.choosing"))}${r.offers[p.id]?.length && r.rites[p.id]?.length ? ` · ${escape(t("raid.rites.stillChoosing"))}` : ""}</span></div>`,
         )
         .join(""),
     );
@@ -379,7 +380,8 @@ function ritesScreen(state: Snapshot, me: Fighter, kicker: string) {
     { length: RAID_RITE_PICKS },
     (_, i) => `<i${i < picked ? ' class="on"' : ""}></i>`,
   ).join("");
-  return `<div class="rites-screen" role="dialog" aria-label="Choose ${RAID_RITE_PICKS} rites, ${picked} of ${RAID_RITE_PICKS} chosen"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${escape(kicker)} · Chapter ${r.phase}</span><h2 class="rites-title">Choose ${RAID_RITE_PICKS} rites <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective">${raidChapters(r.boss, r.variant)[r.phase - 1].detail}</p></div><span class="raid-choice-timer" role="timer" aria-label="Time left to choose">${LIVE_NUMBER}</span></header><div class="raid-rite-options">${raidRiteChoices(order, mine, !offers.length)}</div><footer class="rites-foot">${offers.length ? "" : '<span class="raid-rite-locked">Rites locked in · waiting for the team</span>'}${raidRiteDetails(order)}<details class="raid-team-summary"><summary>Team rites</summary><div class="raid-team-builds" aria-label="Team rites"></div></details></footer></div>`;
+  const team = escape(t("raid.rites.team"));
+  return `<div class="rites-screen" role="dialog" aria-label="${escape(t("raid.rites.label", { n: RAID_RITE_PICKS, picked }))}"><header class="rites-head"><div class="rites-lead"><span class="rites-kicker">${escape(t("raid.rites.kicker", { kicker, n: r.phase }))}</span><h2 class="rites-title">${escape(t("raid.rites.choose", { n: RAID_RITE_PICKS }))} <span class="rites-pips" aria-hidden="true">${pips}</span></h2><p class="rites-objective">${escape(raidChapterLine(r).detail)}</p></div><span class="raid-choice-timer" role="timer" aria-label="${escape(t("raid.rites.timer"))}">${LIVE_NUMBER}</span></header><div class="raid-rite-options">${raidRiteChoices(order, mine, !offers.length)}</div><footer class="rites-foot">${offers.length ? "" : `<span class="raid-rite-locked">${escape(t("raid.rites.locked"))}</span>`}${raidRiteDetails(order)}<details class="raid-team-summary"><summary>${team}</summary><div class="raid-team-builds" aria-label="${team}"></div></details></footer></div>`;
 }
 /** A small magma vent on the floor (a triangle in a dark notch). */
 function drawVent(
@@ -791,26 +793,21 @@ function defeatTip(state: Snapshot) {
   for (const d of Object.values(r.downed))
     if (d.cause) causes.set(d.cause, (causes.get(d.cause) ?? 0) + 1);
   const worst = [...causes].sort((a, b) => b[1] - a[1])[0]?.[0];
-  if (worst) return `${RAID_ATTACKS[worst].name}: ${RAID_ATTACKS[worst].tip}`;
-  if (r.boss === "storm-twins")
-    return "Lower both health bars before finishing either twin. Pair opposite Polarity signs, then finish both during the countdown.";
-  if (r.boss === "emberwing")
-    return "Light all three braziers together to ground Lumiwick. Solo flames last longer. Spread out for Heat Marks and save ultimates for the open heart.";
-  if (r.boss === "prismatail")
-    return "Stand inside the skylight ring, connect to the mirror posts, and hit a mirror to turn its arrow. Save ultimates for the open heart.";
-  if (r.boss === "somnara")
-    return "Call the runes, then enter their pads in order. Jump the rings and pop Dream Bubbles before three Drowsy stacks put you to sleep.";
+  if (worst)
+    return t("raid.tip.attack", {
+      attack: attackName(worst),
+      tip: attackTip(worst),
+    });
+  if (r.boss === "storm-twins") return t("raid.tip.storm-twins");
+  if (r.boss === "emberwing") return t("raid.tip.emberwing");
+  if (r.boss === "prismatail") return t("raid.tip.prismatail");
+  if (r.boss === "somnara") return t("raid.tip.somnara");
+  const later = Object.values(r.contributions ?? {}).some((c) => c.pillars > 0);
   if (r.boss === "gloomshade")
-    return Object.values(r.contributions ?? {}).some((c) => c.pillars > 0)
-      ? "Look for the one with a shadow in lantern light, then hit it six times in a row to expose its core."
-      : "Relight dark lanterns with two hits: their light cleanses curses and shows which Inkpurr is real.";
+    return later ? t("raid.tip.gloomshade.later") : t("raid.tip.gloomshade");
   if (r.boss === "tidewyrm")
-    return Object.values(r.contributions ?? {}).some((c) => c.pillars > 0)
-      ? "Save ultimates for when it's stranded. Get onto an island as soon as the water's edge glows."
-      : "When the ripple follows you, walk onto an island and step off just before it locks.";
-  return Object.values(r.contributions ?? {}).some((c) => c.pillars > 0)
-    ? "Save ultimates for the exposed core. Leave the slam circle if your jump is cooling down."
-    : "Try lining up a pillar between you and the boss, then dodge when the charge locks.";
+    return later ? t("raid.tip.tidewyrm.later") : t("raid.tip.tidewyrm");
+  return later ? t("raid.tip.grumblecrag.later") : t("raid.tip.grumblecrag");
 }
 /** "What downed you": the attack and how to avoid it next time. */
 export function downedCard(state: Snapshot, myId: string) {
@@ -820,40 +817,44 @@ export function downedCard(state: Snapshot, myId: string) {
     0,
     Math.min(100, Math.round((down?.progress ?? 0) * 100)),
   );
-  const head = down?.self ? "Self-revive" : percent > 0 ? "Reviving" : "Downed";
+  const head = down?.self
+    ? t("raid.down.self")
+    : percent > 0
+      ? t("raid.down.reviving")
+      : t("raid.down.downed");
   const instruction = down?.self
-    ? "Reviving automatically"
+    ? t("raid.down.auto")
     : r.partySize > 1
-      ? "Crawl toward an ally to revive"
-      : "Waiting for raid result";
+      ? t("raid.down.crawl")
+      : t("raid.down.wait");
   const cause = down?.cause;
   const causeText = cause
-    ? `Hit by ${RAID_ATTACKS[cause].name}`
+    ? t("raid.down.hitBy", { attack: attackName(cause) })
     : r.spire
-      ? "Downed by the Echoes"
+      ? t("spire.down.cause")
       : r.closingRadius
-        ? "Outside the closing ring"
+        ? t("raid.down.ring")
         : "";
   const tip = cause
-    ? RAID_ATTACKS[cause].tip
+    ? attackTip(cause)
     : r.spire
-      ? "Watch an Echo's wind-up and dodge it, as you would in a match."
-      : "Stay inside the shrinking ring.";
-  return `<div class="raid-revive-head">${menuIcon("motion")}<b>${head}</b><span>${percent}%</span></div><div class="raid-revive-progress" role="progressbar" aria-label="Revive progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div><p class="raid-revive-instruction">${instruction}</p>${causeText ? `<small class="raid-revive-cause" title="${escape(tip)}">${escape(causeText)}</small>` : ""}`;
+      ? t("spire.down.tip")
+      : t("raid.down.ringTip");
+  return `<div class="raid-revive-head">${menuIcon("motion")}<b>${escape(head)}</b><span>${percent}%</span></div><div class="raid-revive-progress" role="progressbar" aria-label="${escape(t("raid.down.progress"))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div><p class="raid-revive-instruction">${escape(instruction)}</p>${causeText ? `<small class="raid-revive-cause" title="${escape(tip)}">${escape(causeText)}</small>` : ""}`;
 }
 /** What the party's champions can do against this boss. */
 function perkLines(state: Snapshot, myId: string) {
   const party = state.players.filter((p) => isRaider(p) && !p.out);
   const lines = party
     .map((p) => {
-      const perk = raidPerksOf(state.raid!.boss)[p.character];
+      const perk = raidPerk(state.raid!.boss, p.character);
       return perk
-        ? `<li><b>${p.id === myId ? "You" : escape(p.name)} · ${CHARACTERS[p.character].name}</b> — ${perk.skill}: ${perk.text}</li>`
+        ? `<li><b>${escape(t("raid.brief.trick", { who: p.id === myId ? t("raid.brief.you") : p.name, fighter: CHARACTERS[p.character].name }))}</b> — ${escape(t("raid.picks.line", { skill: perk.skill, text: perk.text }))}</li>`
         : "";
     })
     .join("");
   return lines
-    ? `<div class="raid-perks"><h3>Champion tricks</h3><ul>${lines}</ul></div>`
+    ? `<div class="raid-perks"><h3>${escape(t("raid.brief.tricks"))}</h3><ul>${lines}</ul></div>`
     : "";
 }
 /** Ping buttons (Stack, Revive, Bait) and the bosses' own controls. */

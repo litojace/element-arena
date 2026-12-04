@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 export type StartupStatus =
   "connecting" | "waiting" | "offline" | "failed" | "ready";
 
@@ -69,8 +70,6 @@ export class ServerStartup {
       if (delay > 0) await new Promise((resolve) => setTimeout(resolve, delay));
     }
     this.status("failed");
-    throw new Error(
-      "The game server is taking longer to connect. Please try again.",
-    );
+    throw new Error(t("misc.connect.slow"));
   }
 }

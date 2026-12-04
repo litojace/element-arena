@@ -18,6 +18,8 @@ import {
   type RaidView,
 } from "./raid-hall-view";
 import "./raid-hall.css";
+import { serverText } from "../i18n/server-text";
+import { t as line } from "../i18n";
 import "./spire.css";
 import { spireStartState, type SpireTab } from "./spire-model";
 import { spireFloorPreview } from "./spire-view";
@@ -252,11 +254,13 @@ export function openRaids(
     render();
     const reply = await hooks
       .invite(id)
-      .catch(() => ({ ok: false, error: "Couldn't send this invitation." }));
+      .catch(() => ({ ok: false, error: line("raid.party.inviteFailed") }));
     if (closed) return;
     if (!reply.ok) {
       view.invited = view.invited.filter((f) => f !== id);
-      view.status = reply.error ?? "Couldn't send this invitation.";
+      view.status = reply.error
+        ? serverText(reply.error)
+        : line("raid.party.inviteFailed");
     }
     render();
   }
@@ -355,7 +359,7 @@ export function openRaids(
       if (!preview) return;
       if (preview.state?.key === "owned" && d.rewardKind !== "title")
         preview.action = {
-          label: "Wardrobe",
+          label: line("raid.rewards.wardrobe"),
           icon: "wardrobe",
           run: () => {
             rewardPreview?.close();

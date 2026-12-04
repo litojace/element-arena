@@ -64,7 +64,8 @@ import {
 } from "./pets-view";
 import { createPetFidget } from "./pet-stage-motion";
 import { reducedMotion } from "../reduced-motion";
-import { t as tr } from "../i18n";
+import { t as tr, translated } from "../i18n";
+import { bundleName, petSkinName } from "../cosmetic-names";
 import "./fitting-room.css";
 
 /**
@@ -590,7 +591,7 @@ export function openFittingRoom(
       kicker: p.shards
         ? tr("fighters.confirm.unlock")
         : tr("fighters.confirm.purchase"),
-      title: set?.name ?? item?.name ?? id,
+      title: set ? bundleName(set) : (item?.name ?? id),
       sub: set
         ? `<span class="ui-note">${setNote(id)}</span>`
         : `${rarityTag(rarityOf(id))}<span class="ui-note">${item?.source ?? ""}</span>`,
@@ -643,7 +644,9 @@ export function openFittingRoom(
     if (!(await answer) || closed) return;
     await work(button, async () => {
       await hooks.buy(id);
-      const name = set?.name ?? item?.name ?? tr("fighters.toast.it");
+      const name = set
+        ? bundleName(set)
+        : (item?.name ?? tr("fighters.toast.it"));
       if (!set && item && wear) {
         try {
           await equip(id);
@@ -677,7 +680,8 @@ export function openFittingRoom(
     const bill = cartBill(view, d);
     if (!d.economy || !bill.lines.length || bill.short) return;
     const name = (id: string) =>
-      fitItem(id)?.name ?? BUNDLE_BY_ID[id]?.name ?? id;
+      fitItem(id)?.name ??
+      (BUNDLE_BY_ID[id] ? bundleName(BUNDLE_BY_ID[id]) : id);
     const count = bill.lines.length;
     const answer = askConfirm({
       kicker: tr("fighters.confirm.purchase"),
@@ -879,7 +883,7 @@ export function openFittingRoom(
         await hooks.pets("choose", { species: skin.species, skin: skin.id });
         return tr("fighters.pet.follows", {
           pet: PETS[skin.species].name,
-          skin: skin.name,
+          skin: petSkinName(skin),
         });
       });
       return true;
@@ -897,7 +901,16 @@ export function openFittingRoom(
     const c = petPlanCheck(plan, species, data());
     if (c.tooLong) return;
     const info = PETS[species];
-    const power = PET_POWERS[info.power];
+    const power = {
+      name: translated(
+        `progress.pets.power.${info.power}`,
+        PET_POWERS[info.power].name,
+      ),
+      text: translated(
+        `progress.pets.power.${info.power}.text`,
+        PET_POWERS[info.power].text,
+      ),
+    };
     if (c.short) {
       hooks.notify(
         tr("fighters.pet.needCoins", { n: c.short.toLocaleString("en-US") }),
@@ -950,7 +963,7 @@ export function openFittingRoom(
     if (c.short) return;
     const answer = askConfirm({
       kicker: tr("fighters.confirm.purchase"),
-      title: skin.name,
+      title: petSkinName(skin),
       sub: `${rarityTag(skin.rarity)}<span class="ui-note">${tr("fighters.item.skinOf", { name: PETS[skin.species].name })}</span>`,
       art: petPicture(skin, "confirm"),
       lines: [
@@ -983,7 +996,7 @@ export function openFittingRoom(
         } catch (error) {
           throw new Error(
             tr("fighters.toast.wornFail", {
-              name: skin.name,
+              name: petSkinName(skin),
               why:
                 error instanceof Error
                   ? error.message
@@ -992,14 +1005,14 @@ export function openFittingRoom(
           );
         }
         return tr("fighters.pet.wears", {
-          skin: skin.name,
+          skin: petSkinName(skin),
           pet: PETS[skin.species].name,
         });
       }
       return adopted
-        ? tr("fighters.toast.yours", { name: skin.name })
+        ? tr("fighters.toast.yours", { name: petSkinName(skin) })
         : tr("fighters.pet.wakeToTake", {
-            skin: skin.name,
+            skin: petSkinName(skin),
             pet: PETS[skin.species].name,
           });
     });

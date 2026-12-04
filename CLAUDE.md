@@ -32,8 +32,15 @@ decides, merges and coordinates on its own, without waiting to be asked:
 - **Still ask the owner first** for what can't be taken back or reaches
   outside the game: real-money prices and in-app purchases, store listings
   and legal text, deleting or exposing player data, secrets and accounts,
-  production settings outside this repo, and anything a security finding
-  turns up.
+  and production settings outside this repo.
+- **Fix security holes without asking** (owner, 4 Dec): a hole in the
+  game's own code or database (a function players can call that only the
+  server should, a check the client can skip) is fixed like any bug, in
+  the usual lanes, with a test that proves it is closed. Keep how to
+  exploit it out of the repo and the PR, which are public: name the fix,
+  not the attack. Tell the owner after, in your summary. A fix that would
+  delete or expose player data, rotate a secret or change an account or a
+  production setting outside the repo still asks first.
 - **The owner lives in the US** (Orange County, California), though they
   write in Vietnamese (owner, 23 Nov). Give times in US Pacific time
   (`America/Los_Angeles`, PT), schedule check-ins and scheduled tasks in
@@ -144,6 +151,28 @@ game's Content-Security-Policy (`apps/client/security-headers.json`,
 in that file and in Render's headers in the same rollout, Render first, or
 the CSP blocks the script for every player. `tests/unit/security-headers.test.ts`
 prints the new hash; the Live headers workflow opens an issue on drift.
+
+## Designing skins: one costume from every side
+
+A skin is judged from the front, the side and the back, at battle size
+(owner, 4 Dec). Before calling a skin done, render it in all three views
+(`creatureSvg(id, "down" | "left" | "up", …, { skin })`) next to each other
+and check:
+
+- **The back is the same garment as the front.** Draw it through the kit's
+  `garment` (`backUnder`, `aoDaiBack`), which cuts it from the champion's
+  own back pattern (`fashion-fits.ts`) with the same edge as in front; never
+  a free box the width of the body. A piece seen from one side (a cape, a
+  back panel, a sash) shows from the others too, behind the body.
+- **Hats sit on the head, not in it.** A hat, cap, crown, helmet or band
+  rests on the crown of the head at a height that looks worn in every view:
+  its brim at or above the brow, the dome over the skull, clear of the eyes,
+  with the ears or crest where they would really come out. It never looks
+  sunk into the middle of the forehead or floating, from front, side or
+  back.
+
+Details: `docs/fashion-collections.md` ("The Legendary finish",
+"Legendary headwear and props").
 
 ## Rewards: worth the player's effort
 
@@ -360,6 +389,17 @@ production Supabase database (`.github/workflows/migrate.yml`,
 (`scripts/check-migrations.mjs <file>` runs it twice on an empty database),
 must ship in the same push as the code that needs it, and a migration that
 already ran is never edited: add a new one.
+
+**The Supabase connector runs without asking** (owner, 4 Dec):
+`.claude/settings.json` allows every `mcp__Supabase` tool, so no click stands
+between a session and the production database. The care is yours instead:
+
+- `execute_sql` is for reading (counts, logs, checking a row). Change the
+  schema or player data only through a migration file in
+  `supabase/migrations/` that ships in a PR, never with `execute_sql` or
+  `apply_migration` straight on production.
+- Deleting, exporting or exposing player data still needs the owner first,
+  asked in your session (see "Claude sessions run this repo" above).
 
 ## Merging to main: fast lane or full lane
 

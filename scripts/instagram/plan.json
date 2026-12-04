@@ -8,7 +8,7 @@
   "approval": {
     "sentAt": "2026-12-03T10:30:00Z",
     "approvedAt": "2026-12-03T10:30:00Z",
-    "note": "Owner, 3 Dec 2026: the game is now TussleTails; they renamed the account to @tussletails, archived every earlier post and asked for the plan to start again from scratch, timed sensibly. The full say given on 27 Nov (no paid ads) approves it."
+    "note": "Owner, 3 Dec 2026: the game is now TussleTails; they renamed the account to @tussletails, archived every earlier post and asked for the plan to start again from scratch, timed sensibly. The full say given on 27 Nov (no paid ads) approves it. Updated 4 Dec (owner via the coordinator: show the game's changes and promote the new features; full say of 27 Nov): post 17 What's new now covers the 4 Dec update (Weekend Cup, pets, dens, five heritage sets, ultimates), new posts 20 Heritage sets (Tue 8 Dec) and 19 Pets (Thu 10 Dec) on free or freed evenings, and 12 The Plaza moved to Fri 18 Dec so its picture can be retaken with pets. No coin amounts, no dates beyond the plan's own."
   },
   "paused": false,
   "posts": [
@@ -24,7 +24,7 @@
       "at": "2026-12-04T17:40:00-08:00",
       "kind": "feed",
       "image": "02-duels-feed.jpg",
-      "caption": "Dodge. Dash. Land the big one. ⚡\n\nEvery duel is live: aim your skills, read your rival and time your ultimate. No turns, no waiting.\n\nOpen beta, free in your browser. Tip: add it to your home screen and it plays fullscreen, like an app. Our \"Play it like an app\" post shows how. Link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev"
+      "caption": "Dodge. Dash. Land the big one. ⚡\n\nEvery duel is live: aim your skills, read your rival and time your ultimate. No turns, no waiting.\n\nOpen beta, free in your browser. On iPhone? TussleTails for iPhone is in beta on TestFlight: link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev"
     },
     {
       "id": "16-how-to-play",
@@ -95,9 +95,10 @@
         "17-whats-new-2-feed.jpg",
         "17-whats-new-3-feed.jpg",
         "17-whats-new-4-feed.jpg",
-        "17-whats-new-5-feed.jpg"
+        "17-whats-new-5-feed.jpg",
+        "17-whats-new-6-feed.jpg"
       ],
-      "caption": "What's new in TussleTails ✨\n\n🌅 Golden Hour: every Friday to Sunday, 6 to 9 PM Pacific, matches against people pay double, coins and Void Shards. Tonight's starts at 6.\n🎯 Win streaks: win 3 in a row and there's a bounty on you. End someone's streak and it's yours.\n💎 Earn your Mythical: each fighter collects Void Shards in raids, the Spire and matches against people. 300 unlock its Mythical, no coins needed. Mastery tiers pay out too.\n🎁 The Plaza: gift boxes send you thanks when friends catch their orbs, lucky coin orbs, rare rainbow boxes that make everyone sparkle, and townsfolk who wave back and high-five.\n\nOpen beta, free in your browser on phone, tablet or computer. Link in bio. See you at Golden Hour!\n\n#TussleTails #gameupdate #indiegame #mobilegame #pvp"
+      "caption": "What's new in TussleTails ✨\n\n🏆 Weekend Cup: every Golden Hour, Fri to Sun 6 to 9 PM Pacific, matches against people score points (a win 3, a loss 1). First place takes the title Weekend Champion; the top three win coins and Void Shards. Tonight is the first Cup's last night, from 6. Ranks → Cup shows the table.\n🐾 Pets: Sproutling, Quillpup and Shellkin follow your champion in battle and in the Plaza, with twenty skins each. Their powers work against bots, bosses and the Spire; against people a pet is company only.\n🛋️ Dens: your Lobby stands in a room you choose. Eight of them, three free, the rest to earn.\n🏮 Five Legendary heritage sets: Hồn Việt, Wa no Kokoro, Arirang, Hua Yun and Alma Mexicana, a figure for every champion.\n💥 Ultimates get their moment: a punch, a flash and the name over the caster.\n\nOpen beta, free in your browser on phone, tablet or computer. Link in bio. See you at Golden Hour!\n\n#TussleTails #gameupdate #indiegame #mobilegame #pvp"
     },
     {
       "id": "17-whats-new-story",
@@ -119,17 +120,24 @@
       "image": "04-raid-lumiwick-story.jpg"
     },
     {
-      "id": "12-plaza",
+      "id": "20-heritage",
       "at": "2026-12-08T17:40:00-08:00",
-      "kind": "feed",
-      "image": "12-plaza-feed.jpg",
-      "caption": "Hang out between fights. 🎪\n\nThe Plaza is TussleTails' shared playground, up to 40 players at once: bounce pads, a ball pitch, a dash track, a stage, a photo spot, gifts and daily quests. Every 15 minutes there's an Orb Shower: grab as many orbs as you can around the fountain. And the titles you earn ride over your name for everyone to see.\n\nOpen beta, free in your browser. Link in bio.\n\n#TussleTails #indiegame #mobilegame #browsergame #gamedev"
+      "kind": "carousel",
+      "images": [
+        "20-heritage-1-feed.jpg",
+        "20-heritage-2-feed.jpg",
+        "20-heritage-3-feed.jpg",
+        "20-heritage-4-feed.jpg",
+        "20-heritage-5-feed.jpg",
+        "20-heritage-6-feed.jpg"
+      ],
+      "caption": "Five heritages. Every champion. 🏮\n\nOur new Legendary sets celebrate where our players come from, with a figure for each of the 18 champions, its own landing and its own victory:\n\n🇻🇳 Hồn Việt: Lumoth as Đèn Lồng Hội An, the silk lanterns of Hội An's old town\n🇯🇵 Wa no Kokoro: Sunbara as Yuzu Onsen, a yuzu hot-spring soak, with hanabi fireworks\n🇰🇷 Arirang: Tidefin as Haenyeo, Jeju's sea divers, with sangmo ribbons\n🇨🇳 Hua Yun: Coilemur as Xingshi, the lion dance, with a silk dragon\n🇲🇽 Alma Mexicana: Cindrake as an Alebrije, Oaxaca's painted spirit creatures, under papel picado\n\nSwipe for each one, then try them all on in the Shop's fitting room. Which heritage is yours? Tell us below 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #gameart"
     },
     {
-      "id": "12-plaza-story",
+      "id": "20-heritage-story",
       "at": "2026-12-09T11:40:00-08:00",
       "kind": "story",
-      "image": "12-plaza-story.jpg"
+      "image": "20-heritage-story.jpg"
     },
     {
       "id": "05-teams",
@@ -143,6 +151,23 @@
       "at": "2026-12-10T11:40:00-08:00",
       "kind": "story",
       "image": "05-teams-story.jpg"
+    },
+    {
+      "id": "19-pets",
+      "at": "2026-12-10T17:40:00-08:00",
+      "kind": "carousel",
+      "images": [
+        "19-pets-1-feed.jpg",
+        "19-pets-2-feed.jpg",
+        "19-pets-3-feed.jpg"
+      ],
+      "caption": "Meet the pets. 🐾\n\nSproutling, Quillpup and Shellkin: small friends that trot after your champion in every match and around the Plaza, and show on your player card.\n\n🌱 Sproutling, Mend: sometimes heals you when you're hit\n🦔 Quillpup, Thorns: sometimes blocks a hit and sends part of it back\n🐢 Shellkin, Guard: sometimes halves a heavy blow\n\nPowers work against bots, raid bosses and the Spire. Against people your pet is company only, so every match stays fair. Twenty skins each, from DJ Spike to the Comet King. Find them in the Shop's Pets tab.\n\nOpen beta, free in your browser. Link in bio. Which one are you taking?\n\n#TussleTails #indiegame #mobilegame #gamepets #pvp"
+    },
+    {
+      "id": "19-pets-story",
+      "at": "2026-12-11T11:40:00-08:00",
+      "kind": "story",
+      "image": "19-pets-story.jpg"
     },
     {
       "id": "14-terradon",
@@ -235,6 +260,19 @@
       "at": "2026-12-18T11:40:00-08:00",
       "kind": "story",
       "image": "08-skins-story.jpg"
+    },
+    {
+      "id": "12-plaza",
+      "at": "2026-12-18T17:40:00-08:00",
+      "kind": "feed",
+      "image": "12-plaza-feed.jpg",
+      "caption": "Hang out between fights. 🎪\n\nThe Plaza is TussleTails' shared playground, up to 40 players at once: bounce pads, a ball pitch, a dash track, a stage, a photo spot, gifts and daily quests. Every 15 minutes there's an Orb Shower: grab as many orbs as you can around the fountain. And the titles you earn ride over your name for everyone to see.\n\nOpen beta, free in your browser. Link in bio.\n\n#TussleTails #indiegame #mobilegame #browsergame #gamedev"
+    },
+    {
+      "id": "12-plaza-story",
+      "at": "2026-12-19T11:40:00-08:00",
+      "kind": "story",
+      "image": "12-plaza-story.jpg"
     },
     {
       "id": "09-spire",

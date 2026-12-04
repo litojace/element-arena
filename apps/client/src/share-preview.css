@@ -52,8 +52,8 @@
   background: var(--fill-bar);
 }
 /* One width for every button in the bar (the shared layout rule), wide
-   enough for the longest label. */
+   enough for the longest label in every language (Spanish GUARDAR IMAGEN). */
 .sp-actions > .ui-btn {
-  min-width: 8.5em;
+  min-width: 10.5em;
   justify-content: center;
 }

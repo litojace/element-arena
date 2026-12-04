@@ -133,7 +133,9 @@ thắng liên tiếp có cái để khoe, người khác có lý do để "săn"
   Mỗi biên nhận trận chỉ được tính một lần (`arena_pvp_streak_receipts`).
 - **Truy nã:** chuỗi 3 trận trở lên là bị truy nã. Ai thắng người đó nhận
   **10 xu cho mỗi trận trong chuỗi của họ** (tối đa 50 xu một trận, tối đa 150 xu
-  một ngày) và **số mảnh bằng độ dài chuỗi** (tối đa 5) cho tướng đang chơi.
+  một ngày) và **số mảnh bằng độ dài chuỗi** (tối đa 5 một trận, tối đa 15 một
+  ngày từ 6/12: trước đó mảnh truy nã không có trần ngày, xem
+  [rewards-audit.md](rewards-audit.md)) cho tướng đang chơi.
   Trong trận 2v2 hay FFA, mỗi người thắng nhận phần thưởng theo chuỗi dài nhất
   trong số người thua. Shared: `BOUNTY`, `bountyFor` trong
   `packages/shared/src/shop.ts`; database: `arena_pvp_streak_step`.
