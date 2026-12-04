@@ -1185,8 +1185,8 @@
     height: 22px;
   }
 }
-/* raid room backdrop: the poster, in the Lobby fighter's colour as the
-   Lobby's field is */
+/* raid room backdrop: the poster, in the Lobby's field (the softened gold,
+   tokens.css) */
 :root[data-ui="poster"] body.lobby-active .room-screen {
   background:
     radial-gradient(circle, rgba(0, 0, 0, 0.14) 1.4px, transparent 1.8px) 0 0 /

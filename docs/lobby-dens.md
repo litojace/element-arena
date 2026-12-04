@@ -13,9 +13,9 @@ private match room (`party.room`, the `party-room` event).
 
 - Their den fills the Lobby behind the stage: walls, floor and props in
   the den's own colours (wood is wood, sand is sand), the ink slab and its
-  cream stripe on top as before. The shown fighter's colour (`--fighter`)
-  is the top bar's band only: nothing in a den changes with the fighter
-  (owner, 4 Dec).
+  cream stripe on top as before. The room runs up to the screen's top
+  edge, under the top bar (no band over it: owner, 4 Dec, option E), and
+  nothing in it changes with the fighter.
 - A sofa icon is the first thing in the top bar's scene switch, beside the
   **Lobby** tab (`hub-scene.ts`). It opens **Your den**, a sheet of eight
   tiles, each with its picture and what it takes: _In use_, _Free_,
@@ -77,16 +77,18 @@ earned in the game, not real money.
 - One SVG string, viewBox 1600×720, `preserveAspectRatio="xMidYMax slice"`,
   so the floor stays on the screen's bottom and the sides crop on narrow
   screens. Keep what matters inside x 300–1300.
-- The top bar stands bare on a band of the fighter's field, a hard ink
-  edge under it (`#lobby-den::after`, 52 px under the safe area on a phone,
-  72 px on larger screens), so its coin count never sits on a dark wall
-  or a pennant. The drawing starts under the band, not behind it
-  (`#lobby-den > svg`, owner, 4 Dec): a desktop or a tablet shows all of
-  it, but the widest phones (20:9, about 915×412) still crop up to about
-  100 units off its top. So **keep what matters below y 100**: what hangs
-  (lamps, lanterns, bulbs, flags, a clock, a mantel's things) starts at
-  y 100 or lower, and the strip above is plain wall, ceiling or sky. Look
-  at a new den at 915×412 and at 844×390 before calling it done.
+- **The top bar stands on the room** (owner, 4 Dec: option E, no band).
+  The drawing fills the stage up to the screen's top edge, and the bar's
+  card, chat, switch, coins and gear stand over its top strip: down to
+  about y 100 of the 720 units on a phone (667×375: the card's bottom), 58
+  on a desktop. So **keep the strip above y 106 plain**: wall, ceiling
+  boards, beams, a chimney, sky and stars. What hangs (lamps, lanterns,
+  bulbs, flags, a clock, a mantel's things, vines) starts at y 106 or
+  lower; a cord may run up into the strip to its hook. The card and the
+  switch are ink blocks, and the coins' number and the gear carry their
+  own outline and shadow, so they read on a light wall and a night sky
+  alike. `lobby-dens.spec.ts` lists small pieces above the line; look at
+  a new den at 667×375, 844×390 and 915×412 before calling it done.
 - **Nothing hangs behind something it should hang in front of** (owner,
   4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
   alone at full size (1600 wide, the stage hidden) and check that a
@@ -102,9 +104,8 @@ earned in the game, not real money.
 - Colour with the classes `.w` `.wd` `.wh` (wall, deep, light) and `.wo`
   `.wo2` (wood, dark wood): each den passes its palette to `svg()` in
   `kit.ts`; accents are fixed colours (the kit's `GOLD`, `HOT`, `MINT`,
-  `SKY` …). Never `var(--fighter)` in a drawing: the top bar's band
-  carries the fighter's colour, and a den stays the same room whoever
-  stands in it (owner, 4 Dec; `tests/unit/den-colours.test.ts`).
+  `SKY` …). Never `var(--fighter)` in a drawing: a den stays the same
+  room whoever stands in it (owner, 4 Dec; `tests/unit/den-colours.test.ts`).
 - **Motion:** every moving piece has the class `den-m` and one loop class
   (`den-sway`, `den-flicker`…, from `kit.ts`'s `moves()`). Its start goes in
   `--d`, a negative delay. Rules end in a class, never an attribute or `*`:

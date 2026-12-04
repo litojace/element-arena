@@ -5,14 +5,15 @@
  * mushrooms and a carved heart on its bark, a sleepy owl in its knot hole
  * and a leafy branch reaching into the room. A round window with a bolted
  * frame looks out on hills, a cloud and a bluebird on a branch; its light
- * falls across the floor. A rope ladder climbs to a hatch with the canopy
- * spilling in, string lights hang in two swags from brass hooks on the
- * beam, a crayon drawing of the treehouse is taped up high in the middle,
- * and a shelf holds firefly jars, a toadstool and books, with binoculars
- * and a backpack on pegs under it. On the floor boards: a braided rug in
- * the middle, a cushion with a book tented on it, a paper plane, a crate of
- * apples and a potted plant. Moves a little: leaves sway, the bulbs and the
- * fireflies glow, the owl dreams, the cloud drifts and the bird bobs.
+ * falls across the floor. A rope ladder hangs from the beam on two rings,
+ * string lights hang in two swags from brass hooks on it (the ceiling above
+ * stays plain: the top bar stands over it), a crayon drawing of the
+ * treehouse is taped up high in the middle, and a shelf holds firefly jars,
+ * a toadstool and books, with binoculars and a backpack on pegs under it.
+ * On the floor boards: a braided rug in the middle, a cushion with a book
+ * tented on it, a paper plane, a crate of apples and a potted plant. Moves
+ * a little: leaves sway, the bulbs and the fireflies glow, the owl dreams,
+ * the cloud drifts and the bird bobs.
  */
 import {
   GOLD,
@@ -88,8 +89,8 @@ export default function tree() {
 <path d="${grain}" fill="none" ${K} stroke-opacity=".14" stroke-width="2"/><path d="${knots}" fill="none" ${K} stroke-opacity=".28" stroke-width="2.5"/><path d="${cores}" fill="${INK}" opacity=".32"/>
 <path d="${hi}" stroke="#fff" stroke-opacity=".13" stroke-width="3"/><path d="${seams}" ${K} stroke-opacity=".5" stroke-width="3"/><path d="${dots(nails, 2.6)}" fill="${INK}" opacity=".5"/>`;
 
-  // The ceiling: boards running toward you, a hatch for the ladder, then
-  // the top beam the lights and the ladder hang from.
+  // The ceiling: boards running toward you (plain: the top bar stands over
+  // it), then the top beam the lights, the vines and the ladder hang from.
   let boards = "";
   for (let i = -12; i <= 12; i++)
     boards += `M${800 + i * 70} 92L${800 + i * 76} 0`;
@@ -98,22 +99,21 @@ export default function tree() {
     `<path d="${d}" fill="none" ${K} stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
   const leafAt = ([x, y, s, c]: number[]) => leaf(x - 32 * s, y, s, LEAF[c]);
   const ceiling = `<rect class="wo2" width="1600" height="110"/><rect width="1600" height="92" fill="${INK}" opacity=".3"/><path d="${boards}" ${K} stroke-opacity=".4" stroke-width="3"/>
-<path d="M165 92L275 92L245 28L128 28Z" fill="${INK}" opacity=".78"/><path d="M150 28c16-14 40-10 56 0 14-12 34-10 40 2" fill="#3f7d3c"/><path d="M165 92L275 92L245 28L128 28Z" fill="none" stroke="var(--den-wo)" stroke-width="7"/><path d="M165 92L275 92L245 28L128 28Z" fill="none" ${K} stroke-width="3"/>
 <rect y="92" width="1600" height="26" class="wo2" ${K} stroke-width="5"/><path d="M0 98H1600" stroke="#fff" stroke-opacity=".2" stroke-width="3"/><path d="M0 108c200 3 400-3 600 0s400 3 600 0 300-2 400 0" fill="none" ${K} stroke-opacity=".25" stroke-width="2"/>
 <rect y="118" width="1600" height="12" fill="${INK}" opacity=".16"/><path d="${dots(
     [60, 460, 860, 1260].map((x) => [x, 105]),
     5,
   )}" fill="#c9a46a" ${K} stroke-width="2"/>`;
 
-  // The rope ladder, from the hatch to the floor.
+  // The rope ladder, on two rings under the beam, down to the floor.
   const rungY = [150, 196, 242, 288, 334, 380, 426];
   const rope = (d: string) =>
     `<path d="${d}" fill="none" ${K} stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#dcbb7e" stroke-width="4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#9a6f3a" stroke-width="4" stroke-dasharray="3 7"/>`;
-  const ladder = `${shadow(206, 482, 70, 7)}${rope("M172 44C170 200 168 340 166 470")}${rope("M242 44C244 200 246 340 248 470")}
+  const ladder = `${shadow(206, 482, 70, 7)}${rope("M172 122C170 240 168 350 166 470")}${rope("M242 122C244 240 246 350 248 470")}<path d="M172 128a7 7 0 1 1 0-12M242 128a7 7 0 1 0 0-12" fill="none" stroke="#c9a46a" stroke-width="4"/><path d="M172 128a7 7 0 1 1 0-12M242 128a7 7 0 1 0 0-12" fill="none" ${K} stroke-width="1.5"/>
 ${rungY.map((y) => `<rect x="156" y="${y}" width="102" height="13" rx="3" class="wo" ${K} stroke-width="3"/>`).join("")}<path d="${rungY.map((y) => `M162 ${y + 3}h90`).join("")}" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/>
 <path d="${rungY.map((y) => `M162 ${y - 4}l12 20M174 ${y - 4}l-12 20M238 ${y - 4}l12 20M250 ${y - 4}l-12 20`).join("")}" stroke="#9a6f3a" stroke-width="3"/>
 <path d="M166 470c-14 2-22 8-10 12s26 0 22-6M248 470c14 2 22 8 10 12s-26 0-22-6" fill="none" ${K} stroke-width="3"/>
-<g ${moves("den-sway-slow", -0.4)}>${stem("M172 44C150 52 128 70 92 112", "#3f7d3c")}${leaf(94, 54, 0.9, LEAF[1])}${leaf(78, 72, 0.8, LEAF[2])}${leaf(47, 112, 0.7, LEAF[0])}</g><g ${moves("den-sway-slow", -2.1)}>${stem("M244 44C266 50 290 62 320 92", "#3f7d3c")}${leaf(264, 51, 0.9, LEAF[3])}${leaf(287, 64, 0.8, LEAF[1])}${leaf(320, 92, 0.7, LEAF[2])}</g>`;
+`;
 
   // The round window: a bolted frame, a cross, hills, a cloud and a bird.
   const cx = 430,
@@ -221,7 +221,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 <circle ${moves("den-zz", -0.4)} cx="1462" cy="262" r="6" fill="#fff" ${K} stroke-width="2"/><circle ${moves("den-zz", -2)} cx="1476" cy="240" r="4" fill="#fff" ${K} stroke-width="2"/>
 <path d="M1352 196c-40-4-80-22-110-50" fill="none" ${K} stroke-width="20" stroke-linecap="round"/><path d="M1352 196c-40-4-80-22-110-50" fill="none" stroke="${BARK}" stroke-width="13" stroke-linecap="round"/><path d="M1300 182c-10-14-12-26-8-40" fill="none" ${K} stroke-width="11" stroke-linecap="round"/><path d="M1300 182c-10-14-12-26-8-40" fill="none" stroke="${BARK}" stroke-width="5" stroke-linecap="round"/><path d="M1340 186c-30-4-56-16-80-32" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
 <g ${moves("den-sway-slow", -1.9)}>${leaf(1196, 152, 0.95, LEAF[2])}${leaf(1214, 128, 0.8, LEAF[3])}${leaf(1236, 170, 0.7, LEAF[1])}</g><g ${moves("den-sway-slow", -3.2)}>${leaf(1262, 134, 0.7, LEAF[2])}${leaf(1278, 158, 0.6, LEAF[0])}</g>
-<g ${moves("den-sway-slow", -0.9)}>${stem("M1352 34C1330 40 1300 56 1270 96", BARK)}${leaf(1256, 52, 0.9, LEAF[1])}${leaf(1236, 75, 0.8, LEAF[3])}${leaf(1225, 100, 0.7, LEAF[2])}</g><g ${moves("den-sway-slow", -2.6)}>${stem("M1498 40C1520 46 1540 60 1560 92", BARK)}${leaf(1530, 56, 0.9, LEAF[2])}${leaf(1560, 92, 0.8, LEAF[0])}</g>`;
+<g ${moves("den-sway-slow", -2.6)}>${stem("M1498 136C1520 142 1540 156 1560 188", BARK)}${leaf(1530, 152, 0.9, LEAF[2])}${leaf(1560, 188, 0.8, LEAF[0])}</g>`;
 
   // Ivy down the far left corner from the beam.
   const ivy = `<g ${moves("den-sway-slow", -1.3)}>${stem("M44 124c10 50-10 100 4 150s-6 80 2 110", "#4f9c4b")}${[

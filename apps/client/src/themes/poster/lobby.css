@@ -1,6 +1,5 @@
-/* Poster's Lobby and the hub's top bar: the field takes the fighter's
-   element colour, softened (--field, tokens.css; from --fighter, which
-   ui-theme.ts writes; the game's gold before a Lobby has said); an ink slab carries the rail, the party's den stands behind
+/* Poster's Lobby and the hub's top bar: the field is the game's gold,
+   softened (--field, tokens.css), the same for every fighter; an ink slab carries the rail, the party's den stands behind
    the stage (lobby-dens.css), the cards are cream clippings. Everything else
    here is the fixed chrome (tokens.css). */
 :root[data-ui="poster"] .lobby-layer {

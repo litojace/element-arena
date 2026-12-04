@@ -1,8 +1,8 @@
 /**
  * Space deck (3,500 coins, the dearest, so the most lavish): the bridge of a
- * little starship. A ribbed ceiling with lamps, two pipes on straps with a
+ * little starship. A plain ribbed ceiling, two pipes on straps with a
  * red valve wheel, riveted wall panels with vents and hatches, a winged-star
- * crest in the den's colour high in the middle, a light strip and a skirting
+ * crest in gold high in the middle, a light strip and a skirting
  * of floor lights. Two flanged, bolted portholes: an ocean world with
  * continents and clouds under a pink nebula, and a ringed planet in the
  * den's colour with its moon. On the left a hazard-striped airlock door
@@ -66,7 +66,8 @@ const HULL = "#2c2d42",
 export default function space() {
   const r = rng(17);
 
-  // --- Ceiling: ribs, lamps; two pipes on straps.
+  // --- Ceiling: plain ribs behind the top bar (nothing there it would
+  // hide); two pipes on straps.
   let ribs = "";
   for (let x = 100; x < 1600; x += 220) ribs += `M${x} 0V96`;
   const ceiling = `<rect width="1600" height="100" fill="#23243a"/>${L(ribs, INK, 6)}${L(
@@ -75,7 +76,6 @@ export default function space() {
     2,
     0.08,
   )}
-${[210, 650, 1100, 1450].map((x) => `<circle cx="${x}" cy="70" r="70" fill="url(#den-glow)" opacity=".35"/>${P(`M${x - 50} 52h100v14h-100Z`, "#fff6d8", 3)}`).join("")}
 <rect y="94" width="1600" height="8" fill="${INK}" opacity=".5"/>`;
   const straps = [150, 560, 1040, 1470];
   const pipes = `${P("M-10 104H1610V120H-10Z", METAL, 3.5)}${P("M-10 124H1610V134H-10Z", STEEL, 3)}${L("M0 108H1600M0 127H1600", "#fff", 2.5, 0.3)}
@@ -320,7 +320,7 @@ ${L("M572 136C690 160 910 160 1028 136", INK, 8)}${L("M572 136C690 160 910 160 1
   const bot = `<g transform="translate(1150 616)"><g ${moves("den-scuttle", -1.5)}>${shadow(0, 14, 46, 7)}${P("M-42 0v8c0 10 18 14 42 14s42-4 42-14V0Z", METAL, 3.5)}${P("M-42 0c0-12 18-20 42-20s42 8 42 20-18 12-42 12-42 0-42-12Z", PAPER, 3.5)}${P("M-16 -8c0-4 8-6 16-6s16 2 16 6-8 6-16 6-16-2-16-6Z", "#1e1e22", 2.5)}<path d="M-8 -9h4M4 -9h4" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/>${L("M28 -6v-26", INK, 2.5)}${P("M28 -32l14 5-14 5Z", HOT, 2)}${L("M-32 -6c8-6 20-8 30-8", "#fff", 3, 0.5)}<circle cx="-30" cy="12" r="2.5" fill="${GOLD}"/></g></g>`;
   const plush = `<g transform="translate(296 706)">${shadow(0, 0, 30, 5)}${P("M-24 0c-4-30 4-48 24-48s28 18 24 48Z", "#8fd27a", 4)}${F("M10 -44c10 8 14 24 14 44h-12c4-18 2-32-2-44Z", INK, 0.15)}${L("M0 -48c0-10 6-16 12-18", INK, 3)}<circle cx="12" cy="-66" r="5" fill="${HOT}" ${K} stroke-width="2"/><circle cx="0" cy="-28" r="10" fill="#fff" ${K} stroke-width="2.5"/><circle cx="2" cy="-27" r="4.5" fill="${INK}"/><circle cx="4" cy="-29" r="1.5" fill="#fff"/>${L("M-6 -12q6 5 12 0", INK, 2.5)}<circle cx="-14" cy="-16" r="3.5" fill="#ff9db0" opacity=".7"/><circle cx="14" cy="-16" r="3.5" fill="#ff9db0" opacity=".7"/>${L("M-16 -40c4-4 8-6 12-6", "#fff", 3, 0.5)}</g>`;
 
-  // --- A route map on the wall, the console's conduit, ceiling vents.
+  // --- A route map on the wall, the console's conduit.
   let route = "";
   for (let i = 0; i < 14; i++)
     route += `M${n(1474 + r() * 100)} ${n(162 + r() * 60)}h.1`;
@@ -334,15 +334,9 @@ ${L("M572 136C690 160 910 160 1028 136", INK, 8)}${L("M572 136C690 160 910 160 1
     1.8,
   )}" fill="${INK}"/>`;
   const extraWall = `${L("M272 138V330", INK, 12)}${L("M272 138V330", METAL, 6)}${L("M269 142V326", "#fff", 2, 0.22)}${P("M262 196h20v10h-20ZM262 280h20v10h-20Z", STEEL, 2.5)}${monitor}`;
-  const vents2 = [430, 870, 1280]
-    .map(
-      (x) =>
-        `${P(`M${x - 40} 30h80v40h-80Z`, DARK, 3)}${L(`M${x - 32} 40h64M${x - 32} 50h64M${x - 32} 60h64`, STEEL, 3, 0.5)}`,
-    )
-    .join("");
   return svg(
     `<defs><pattern id="den-haz" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="18" height="18" fill="${GOLD}"/><rect width="9" height="18" fill="${INK}"/></pattern><pattern id="den-dia" width="26" height="22" patternUnits="userSpaceOnUse"><path d="M4 8l7-4M17 19l7-4" stroke="#fff" stroke-opacity=".12" stroke-width="3" stroke-linecap="round"/><path d="M5 10l7-4M18 21l7-4" stroke="${INK}" stroke-opacity=".25" stroke-width="2" stroke-linecap="round"/></pattern><radialGradient id="den-neb"><stop offset="0" stop-color="#ff6fc8" stop-opacity=".45"/><stop offset=".55" stop-color="#7b5cff" stop-opacity=".22"/><stop offset="1" stop-color="#7b5cff" stop-opacity="0"/></radialGradient></defs>
-${wall}${extraWall}${ceiling}${vents2}${pipes}${wallShade}
+${wall}${extraWall}${ceiling}${pipes}${wallShade}
 ${conduits}${crest}${strip}
 ${port(420, 262, 96, world + comet, "p1")}
 ${port(1180, 262, 96, ringed(1186, 268), "p2")}

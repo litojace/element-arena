@@ -277,6 +277,74 @@ test("every den draws behind the stage, and moves only while motion is on", asyn
   }
 });
 
+// No band over the room (owner, 4 Dec: option E): the drawing runs up to
+// the screen's top edge and the top bar stands on it. So the strip the bar
+// covers (down to y 106 of the drawing's 720 units, where a phone's card
+// ends) holds no detail: a piece of the drawing that lies wholly in it is
+// a wall, a beam, a ceiling or a sky, or a dot, a star or a cord too small
+// to miss. A lamp, a hatch or leaves there hid behind the card or the coins.
+test("every den keeps the strip behind the top bar plain, and runs up under it", async ({
+  browser,
+}) => {
+  const size = SIZES[0];
+  for (const den of DENS) {
+    const { context, page, errors } = await openAt(browser, size, {
+      den,
+      owned: ["cabin", "roof", "space"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe(den);
+      const found = await page.evaluate(() => {
+        const host = document.getElementById("lobby-den")!,
+          svg = host.querySelector(":scope > svg") as SVGSVGElement,
+          toDrawing = svg.getScreenCTM()!.inverse(),
+          at = (x: number, y: number) =>
+            new DOMPoint(x, y).matrixTransform(toDrawing),
+          band = getComputedStyle(host, "::after"),
+          shown = svg.getBoundingClientRect();
+        const hidden: string[] = [];
+        for (const e of svg.querySelectorAll(
+          "path, rect, circle, ellipse, polygon, polyline, line",
+        )) {
+          if (e.closest("defs, clipPath, pattern")) continue;
+          // What travels across the room (petals, snow, a comet, a cloud)
+          // passes through the strip; what hangs there stays.
+          if (
+            e.closest(
+              ".den-fall, .den-petal, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
+            )
+          )
+            continue;
+          const r = e.getBoundingClientRect();
+          const a = at(r.left, r.top),
+            b = at(r.right, r.bottom),
+            w = b.x - a.x,
+            h = b.y - a.y;
+          // Wholly in the strip; not a whole wall or sky; not a dot, a star
+          // or a cord; not a moving piece still off the drawing's edge.
+          if (b.y > 106 || w > 500 || (w < 24 && h < 24) || w < 5 || h < 5)
+            continue;
+          if (a.x < 0 || b.x > 1600) continue;
+          hidden.push(
+            `${e.tagName} ${Math.round(a.x)},${Math.round(a.y)} → ${Math.round(b.x)},${Math.round(b.y)}`,
+          );
+        }
+        return {
+          hidden,
+          band: band.content !== "none" && band.display !== "none",
+          top: Math.round(shown.top),
+        };
+      });
+      expect(found.hidden, `${den}: detail behind the top bar`).toEqual([]);
+      expect(found.band, `${den}: a band over the room`).toBe(false);
+      expect(found.top, `${den}: the room starts at the top`).toBe(0);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test("Reduce motion and Low graphics keep the den still", async ({
   browser,
 }) => {

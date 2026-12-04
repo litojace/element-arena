@@ -202,16 +202,13 @@ game was yellow):
   The chosen tab is a cream block standing on that rule.
 - **A fighter's element colour only where it means the fighter**: what
   carries its own `--el` (a stage, a Fighters card, an element chip, a
-  boss's banner), and the Lobby fighter's (`--fighter`) on the Lobby's
-  field, name plate and seats, the raid room's backdrop and the battle's
-  sheets (a win is a sheet of it; their main button is gold all the same).
-  The title and sign-in screens are the game's gold.
-- **The field is softened**: where the Lobby fighter's colour fills a
-  whole screen (the Lobby, the raid room, a win's sheet) it is `--field`,
-  20% of the way to the cream (`color-mix(in oklab, …)`; in oklch the hue
-  travels an arc and Water's cyan turned green), so it sits calmer beside
-  the party's other fighters. The name plate and the seats keep `--fighter`
-  whole.
+  boss's banner), and the Lobby fighter's (`--fighter`) on its name plate
+  and seats only. The title and sign-in screens are the game's gold.
+- **The field is one gold for everyone** (owner, 4 Dec: nothing changes
+  colour with the fighter): where a field fills a whole screen (the Lobby
+  under its den, the raid room, a win's sheet) it is `--field`, the game's
+  gold 20% of the way to the cream (`color-mix(in oklab, …)`). It used to
+  be the Lobby fighter's colour.
 - **Voltkit's field is a lemon of its own** (`POSTER_FIELD` in
   `lobby-screen.ts`): its colour is the game's gold, and PLAY and the XP
   bar sat on a field of the same gold. Its art, card and chip keep its own

@@ -531,12 +531,12 @@ for (const size of [
 
 // One chrome for every fighter (owner, 27 Nov 2026): cream, ink, gold and
 // red. The Lobby fighter's element colour shows only on the fighter's own
-// things: the name plate and the seats take it, the Lobby's field a softer
-// mix of it (--fighter, written on the Lobby and not on the root:
-// ui-theme.ts; --field, tokens.css); the
-// switch, the rail, PLAY and a masthead stay as they are when the fighter
-// changes. (The chrome used to be the fighter's colour: with Voltkit the
-// whole game was yellow.)
+// things: the name plate and the seats take it (--fighter, written on the
+// Lobby and not on the root: ui-theme.ts). The field is the game's gold,
+// softened, for every fighter (--field, tokens.css; owner, 4 Dec: nothing
+// else changes colour with the fighter), and the switch, the rail, PLAY and
+// a masthead stay as they are when the fighter changes. (The chrome used to
+// be the fighter's colour: with Voltkit the whole game was yellow.)
 test("Poster: the fighter's colour stays on the fighter's things", async ({
   browser,
 }, info) => {
@@ -582,19 +582,13 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
               .style.getPropertyValue("--element"),
           ),
           // What the Lobby shows as the fighter's colour (--fighter), and
-          // its whole-screen field: 20% of the way to the cream.
+          // the whole-screen field: the gold, 20% of the way to the cream.
           fighter: rgb(
             getComputedStyle(document.querySelector(".lobby-layer")!)
               .getPropertyValue("--fighter")
               .trim(),
           ),
-          soft: rgb(
-            `color-mix(in oklab, ${getComputedStyle(
-              document.querySelector(".lobby-layer")!,
-            )
-              .getPropertyValue("--fighter")
-              .trim()} 80%, #f4ead5)`,
-          ),
+          soft: rgb("color-mix(in oklab, #ffd65b 80%, #f4ead5)"),
           rootInline: root.style.getPropertyValue("--el"),
           accent: rgb(getComputedStyle(root).getPropertyValue("--el").trim()),
           field: css(".lobby-layer", "backgroundColor"),
@@ -622,21 +616,21 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
     expect(first.play).toBe(GOLD);
     expect(first.lobbySwitch).toBe(CREAM);
     expect(first.xp).toBe(GOLD);
-    // The next fighter: the field and the name plate follow, the chrome
-    // does not.
+    // The next fighter: the name plate follows, the field and the chrome
+    // do not.
     await page.evaluate(() =>
       document
         .querySelector<HTMLElement>('.lobby-step[data-lobby-step="1"]')!
         .click(),
     );
     await expect
-      .poll(async () => (await colours()).field)
-      .not.toBe(first.field);
+      .poll(async () => (await colours()).plate)
+      .not.toBe(first.plate);
     const next = await colours();
     expect(next.fighter).not.toBe(first.fighter);
     // Any other fighter: its own colour.
     expect(next.fighter).toBe(next.own);
-    expect(next.field).toBe(next.soft);
+    expect(next.field).toBe(first.field);
     expect(next.plate).toBe(next.fighter);
     const chrome = (c: typeof next) => ({
       ...c,
