@@ -143,6 +143,7 @@ it("uses the numbers the client shows", async () => {
   expect(await rule("bountyCoinsMax")).toBe(BOUNTY.coinsMax);
   expect(await rule("bountyShardsMax")).toBe(BOUNTY.shardsMax);
   expect(await rule("bountyCoinsPerDay")).toBe(BOUNTY.coinsPerDay);
+  expect(await rule("bountyShardsPerDay")).toBe(BOUNTY.shardsPerDay);
   for (const [i, n] of MYTHIC_SHARDS.raid.entries())
     expect(await rule(`raid${i + 1}`)).toBe(n);
   for (const k of [
@@ -316,6 +317,17 @@ it("turned trial wins into shards once: 10 a win, a finished trial in full", asy
   await db.exec("commit");
   await db.exec(sql);
   await db.exec(sql);
+  // It also put back its own versions of functions later migrations
+  // replaced (the shard numbers, the streak step): run those again, so the
+  // tests after this one see the database production has.
+  for (const f of (await readdir("supabase/migrations"))
+    .filter(
+      (f) =>
+        f.endsWith(".sql") &&
+        f > "20261202090000_rewards_shards_golden_streaks.sql",
+    )
+    .sort())
+    await db.exec(await readFile(`supabase/migrations/${f}`, "utf8"));
   expect(await shards(ana, "tidefin")).toBe(40);
   expect(await shards(ana, "cindrake")).toBe(MYTHIC_SHARDS.need);
   await db.exec(
@@ -446,4 +458,28 @@ it("bounties are capped: 50 a match, 150 a day", async () => {
     BOUNTY.coinsMax,
     BOUNTY.coinsPerDay - 2 * BOUNTY.coinsMax,
   ]);
+});
+
+it("bounty shards are capped too: 5 a match, 15 a day", async () => {
+  // Before migration 20261206090000 the shards had no daily cap: two
+  // accounts taking turns could collect them without end.
+  await db.exec(
+    `reset role;insert into public.arena_pvp_streaks(player_id,streak,best) values ('${bo}',9,9)`,
+  );
+  for (let i = 0; i < 5; i++) {
+    await db.exec(
+      `reset role;update public.arena_pvp_streaks set streak=9 where player_id='${bo}'`,
+    );
+    await record(await duel(true));
+  }
+  const given = (
+    await db.query<{ amount: number }>(
+      "select amount from public.arena_mythic_shard_ledger where player_id=$1 and reason='bounty' order by id",
+      [ana],
+    )
+  ).rows.map((r) => r.amount);
+  expect(BOUNTY.shardsPerDay).toBe(3 * BOUNTY.shardsMax);
+  expect(given).toEqual([BOUNTY.shardsMax, BOUNTY.shardsMax, BOUNTY.shardsMax]);
+  // The match's own shards still come, under their own cap.
+  expect(await shards()).toBe(BOUNTY.shardsPerDay + 5 * MYTHIC_SHARDS.pvpWin);
 });
