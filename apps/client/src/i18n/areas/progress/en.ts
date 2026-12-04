@@ -83,7 +83,7 @@ export const progress = {
   "progress.gift.taken": "Taken: {gift}",
   "progress.gift.tomorrow": "Tomorrow: {gift}",
   "progress.gift.today": "Today: {gift}",
-  "progress.gift.comeBack": "Come back daily: it keeps growing.",
+  "progress.gift.comeBack": "See you tomorrow for a bigger one!",
   "progress.gift.calendar": "Calendar",
   "progress.gift.claim": "Claim",
 
@@ -189,7 +189,7 @@ export const progress = {
   "progress.journey.playerLevelProgress": "Player level {level} progress",
   "progress.journey.nextMilestone": "Next milestone · Level {level} · {names}",
   "progress.journey.allMilestones":
-    "Every milestone earned. Iconic! Seasons keep bringing new rewards.",
+    "Every milestone earned, legend. Seasons keep bringing new rewards.",
   "progress.journey.tier.earned": "earned",
   "progress.journey.tier.next": "next",
   "progress.journey.tier.coinsLabel": "Tier {tier}: {coins} coins, {state}",
