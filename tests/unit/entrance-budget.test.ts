@@ -4,6 +4,7 @@ import {
   playCollectionEntrance,
 } from "../../apps/client/src/skins/collection-fx";
 import type { FxParticle } from "../../apps/client/src/skins/skin-fx";
+import { addParticle } from "../../apps/client/src/animation/rig";
 import { LOOK_ITEMS } from "../../packages/shared/src/shop";
 
 /**
@@ -54,4 +55,56 @@ it("shows a Mythical entrance's own burst, not just its flourish", () => {
       .sort()
       .join();
   expect(shapes(galaxy)).not.toBe(shapes(borealis));
+});
+
+it("keeps an entrance's burst while the fighter gives off sparks (Skyfall's column)", () => {
+  // The rig's list (rig.ts addParticle): the entrance's particles are held;
+  // a skin's sparks and puffs, emitted every frame after it, make room
+  // among themselves. Until 4 Dec 2026 the first of those dropped the
+  // burst's oldest particle, Skyfall's column of light, 0.1 s in.
+  for (const id of [
+    "borealis-entrance",
+    "galaxy-entrance",
+    "portal-entrance",
+  ]) {
+    type P = FxParticle & { held?: boolean };
+    const list: P[] = [];
+    playCollectionEntrance(
+      (p) => addParticle(list, { ...p, held: true } as P, 48),
+      id,
+      0,
+      0,
+      1,
+    );
+    const burst = [...list];
+    expect(burst.length, id).toBeLessThanOrEqual(48);
+    for (let i = 0; i < 60; i++)
+      addParticle(
+        list,
+        {
+          x: 0,
+          y: 0,
+          vx: 0,
+          vy: 0,
+          life: 0.5,
+          size: 2,
+          color: 0xffffff,
+          shape: "spark",
+        },
+        48,
+      );
+    expect(list.length, id).toBeLessThanOrEqual(48);
+    for (const p of burst) expect(list, `${id}: ${p.shape}`).toContain(p);
+  }
+  // Sparks still take whatever room the burst leaves.
+  const list: (FxParticle & { held?: boolean })[] = [];
+  for (let i = 0; i < 60; i++)
+    addParticle(
+      list,
+      { x: i, y: 0, vx: 0, vy: 0, life: 1, size: 2, color: 0, shape: "dot" },
+      48,
+    );
+  expect(list.map((p) => p.x)).toEqual(
+    Array.from({ length: 48 }, (_, i) => i + 12),
+  );
 });
