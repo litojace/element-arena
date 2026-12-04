@@ -11,6 +11,7 @@ import { artForThisStart, prepareNextArt } from "./loading-art";
 import { lowGraphics } from "./graphics-quality";
 import { lastHomeFighter } from "./home-screen";
 import { wornSkin } from "./fighter-selection";
+import { t, type MessageKey } from "./i18n";
 
 /**
  * Where startup has got to, as main.ts sees it:
@@ -68,12 +69,12 @@ export function curtainWaitsFor(job: Promise<unknown>) {
 
 const STEPS: Record<
   Exclude<StartupStage, "gate" | "scene" | "provisional">,
-  [number, string]
+  [number, MessageKey]
 > = {
   // No floor: until the server answers, its own estimate paces the bar.
-  account: [0, "Checking your account…"],
-  profile: [0.5, "Loading your profile…"],
-  connecting: [0.72, "Entering Elemental Plaza…"],
+  account: [0, "front.curtain.account"],
+  profile: [0.5, "front.curtain.profile"],
+  connecting: [0.72, "front.curtain.plaza"],
 };
 
 /** The startup curtain has been started (later ones are covers again). */
@@ -183,7 +184,7 @@ export function startStartupCurtain(
     if (now === "gate") return finish(true);
     if (now === "scene" || now === "provisional") {
       sceneSince ??= performance.now();
-      curtainStep(0.88, "Preparing your fighter…");
+      curtainStep(0.88, t("front.curtain.fighter"));
       // Settle the scene, and again once if the fresh profile redrew it
       // (another fighter or skin from another device).
       if (!settling && settledFor !== now && settledFor !== "scene") {
@@ -204,14 +205,14 @@ export function startStartupCurtain(
         !document.body.classList.contains("battle-active") &&
         performance.now() - settledAt < LOBBY_WAIT_MS
       ) {
-        curtainStep(0.94, "Getting the Lobby ready…");
+        curtainStep(0.94, t("front.curtain.lobby"));
         return;
       }
       if (now === "scene" || performance.now() - sceneSince > COPY_GRACE_MS)
         finish();
       return;
     }
-    curtainStep(...STEPS[now]);
+    curtainStep(STEPS[now][0], t(STEPS[now][1]));
   };
   const poll = setInterval(tick, 100);
   tick();

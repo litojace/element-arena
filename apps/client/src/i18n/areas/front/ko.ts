@@ -56,5 +56,30 @@ const lines: Lines<typeof front> = {
     "이 이메일 링크는 만료됐거나 이미 사용됐어요. 이미 이메일을 인증했다면 그냥 로그인하세요.",
   "front.link.emailFailed":
     "이메일 링크가 작동하지 않았어요. 다시 시도해 주세요.",
+  "front.quick.language": "언어",
+  "front.curtain.title": "아레나 여는 중…",
+  "front.curtain.paused": "연결이 잠깐 멈췄어요",
+  "front.curtain.offline": "오프라인이에요",
+  "front.curtain.connecting": "게임 서버에 연결 중…",
+  "front.curtain.waking":
+    "서버가 일어나는 중이에요. 준비되면 자동으로 들어가요.",
+  "front.curtain.offlineText":
+    "오프라인이에요. 인터넷이 돌아오면 다시 연결할게요.",
+  "front.curtain.failed":
+    "연결이 생각보다 오래 걸려요. 인터넷을 확인하고 다시 시도해 주세요.",
+  "front.curtain.retry": "다시 시도",
+  "front.curtain.connected": "연결됐어요. 아레나 입장 중…",
+  "front.curtain.entering": "아레나 입장 중…",
+  "front.curtain.aria": "TussleTails에 연결 중",
+  "front.curtain.bar": "게임 서버 연결",
+  "front.curtain.barReady": "연결됨",
+  "front.curtain.barOffline": "인터넷 연결 대기 중",
+  "front.curtain.barFailed": "연결이 멈췄어요. 다시 시도해 주세요.",
+  "front.curtain.barWaiting": "게임 서버 대기 중",
+  "front.curtain.account": "계정 확인 중…",
+  "front.curtain.profile": "프로필 불러오는 중…",
+  "front.curtain.plaza": "Elemental Plaza 입장 중…",
+  "front.curtain.fighter": "캐릭터 준비 중…",
+  "front.curtain.lobby": "로비 준비 중…",
 };
 export default lines;

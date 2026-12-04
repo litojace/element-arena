@@ -6,8 +6,8 @@
  * The parts are the battle rig's own crops (animation/assets.ts,
  * `partLayout`: the same boxes and joints the Shop's Victory and Entrance
  * moves turn), cut from the same drawing the Plaza's sprite is painted
- * from: front view, without brush marks ("materials", or flat where this
- * browser can't draw masks), the Skin slot's palette applied the same way.
+ * from: front view (flat where this browser can't draw masks), the Skin
+ * slot's palette applied the same way.
  * At rest the parts put together are the sprite (tests/unit/plaza-rig.test.ts
  * and tests/visual/plaza-emote-moves.spec.ts compare them).
  *
@@ -231,7 +231,7 @@ export function plazaRig(
     for (const p of old.parts) (p.image as ImageBitmap | null)?.close?.();
     for (const h of old.heads.values()) (h as ImageBitmap).close?.();
   }
-  const flat = spritesFlatOnly() ? true : "materials";
+  const flat = spritesFlatOnly();
   const tinted = !!colour && !wornArt(id, look);
   const k = spriteScale(
     typeof devicePixelRatio === "number" ? devicePixelRatio : 1,

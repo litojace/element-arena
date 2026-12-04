@@ -61,4 +61,29 @@ export const front = {
   "front.link.emailExpired":
     "This email link has expired or was already used. If you already confirmed your email, just log in.",
   "front.link.emailFailed": "That email link didn't work. Please try again.",
+  "front.quick.language": "Language",
+  "front.curtain.title": "Opening the arena…",
+  "front.curtain.paused": "Connection paused",
+  "front.curtain.offline": "You’re offline",
+  "front.curtain.connecting": "Connecting to the game server…",
+  "front.curtain.waking":
+    "The server is waking up. You’ll enter automatically when it’s ready.",
+  "front.curtain.offlineText":
+    "You’re offline. We’ll reconnect when your connection returns.",
+  "front.curtain.failed":
+    "Connection is taking longer than expected. Check your connection and try again.",
+  "front.curtain.retry": "Try again",
+  "front.curtain.connected": "Connected. Entering the arena…",
+  "front.curtain.entering": "Entering the arena…",
+  "front.curtain.aria": "Connecting to TussleTails",
+  "front.curtain.bar": "Game server connection",
+  "front.curtain.barReady": "Connected",
+  "front.curtain.barOffline": "Waiting for your connection",
+  "front.curtain.barFailed": "Connection paused. Try again.",
+  "front.curtain.barWaiting": "Waiting for the game server",
+  "front.curtain.account": "Checking your account…",
+  "front.curtain.profile": "Loading your profile…",
+  "front.curtain.plaza": "Entering Elemental Plaza…",
+  "front.curtain.fighter": "Preparing your fighter…",
+  "front.curtain.lobby": "Getting the Lobby ready…",
 };
