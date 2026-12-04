@@ -9,8 +9,9 @@ import {
 
 // A pet in battle (docs/pets.md, pets/pet-follow.ts): it trots after its
 // champion, smaller than the champion, behind it; its power pops its word
-// over it; an ultimate's name sweeps in over the caster. None of it blocks
-// the fight: the popups are gone again within about a second and a half.
+// over it; an ultimate's cut-in sweeps along the top edge (ultimate-cutin.ts).
+// None of it blocks the fight: they are gone again within about a second
+// and a half.
 async function practice(page: Page) {
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch(),
@@ -160,11 +161,14 @@ for (const size of [
     // Counted before the picture: a 1280 px shot on this CPU renderer can
     // take longer than the popups last.
     const shown = (await pet(page))!.texts;
+    const cutIn = await page.locator("#ult-cutin").isVisible();
     await snap(page, info, `pet-battle-${size.width}-popups`);
-    expect(shown).toBeGreaterThanOrEqual(2);
+    expect(shown).toBeGreaterThanOrEqual(1);
+    expect(cutIn).toBe(true);
     // Gone again: nothing stays in the way.
     await page.waitForTimeout(1800);
-    expect((await pet(page))!.texts).toBeLessThanOrEqual(shown - 2);
+    expect((await pet(page))!.texts).toBeLessThanOrEqual(shown - 1);
+    await expect(page.locator("#ult-cutin")).toBeHidden();
     expect(errors).toEqual([]);
     await context.close();
   });

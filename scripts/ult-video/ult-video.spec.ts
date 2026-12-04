@@ -1,0 +1,183 @@
+/**
+ * Clips of ultimates for the owner to review (scripts/ult-video/README.md):
+ * each champion casts its ultimate at a training dummy, then the dummy
+ * casts its own back, at 844×390 (a phone in landscape). Run once on
+ * origin/main and once on the branch to compare.
+ *
+ *   CHAMPIONS=voltkit,cindrake OUT=/tmp/clips \
+ *     npx playwright test --config scripts/ult-video/playwright.config.ts
+ *
+ * The container draws on the CPU, a few frames a second, so a plain screen
+ * recording would stutter. Instead the page runs on Playwright's clock:
+ * time stands still between frames, each frame is stepped by 1/30 s (the
+ * game's loop, the arena's ticks and the page's CSS animations alike) and
+ * captured, and ffmpeg joins the frames at 30 fps. The clip shows the game
+ * as a phone at 30 fps would, whatever this machine's speed.
+ *
+ * GRAPHICS=low|medium|high (default high), MOTION=reduced for Reduce
+ * motion, FRAMES=<n> per champion (default 150, five seconds), SHOTS=1 to
+ * keep every frame's PNG.
+ */
+import { test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import {
+  createRoom,
+  openHub,
+  openPlayPanel,
+  pushUntilBattle,
+} from "../../tests/visual/helpers";
+
+const CHAMPIONS = (process.env.CHAMPIONS ?? "voltkit,cindrake").split(",");
+const OUT = resolve(process.env.OUT ?? "ult-video");
+const GRAPHICS = process.env.GRAPHICS ?? "high";
+const REDUCED = process.env.MOTION === "reduced";
+const FRAMES = Number(process.env.FRAMES) || 150;
+const FPS = 30;
+const VIEW = {
+  width: Number(process.env.WIDTH) || 844,
+  height: Number(process.env.HEIGHT) || 390,
+};
+const FFMPEG = process.env.FFMPEG ?? "ffmpeg";
+
+test("ultimate clips", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: VIEW,
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  await page.addInitScript(
+    ([graphics, reduced]) => {
+      try {
+        localStorage.setItem("ea-graphics", graphics as string);
+        if (reduced) localStorage.setItem("ea-reduce-motion", "on");
+      } catch {}
+    },
+    [GRAPHICS, REDUCED] as const,
+  );
+  await page.clock.install();
+  await openHub(page);
+  await page.evaluate(() =>
+    (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
+  );
+  await openPlayPanel(page);
+  await createRoom(page);
+  await pushUntilBattle(page);
+  mkdirSync(OUT, { recursive: true });
+
+  for (const champion of CHAMPIONS) {
+    // The arena, driven by the frame steps below rather than a timer.
+    await page.evaluate(async (champion) => {
+      const w = window as any;
+      const m = await import("/rooms.ts");
+      const a = new m.Arena("PVP123", "duel");
+      // Carry on the event numbering (the client skips events it has passed).
+      a.serial = w.__arena?.serial ?? 0;
+      a.add("me", "Player 1", champion);
+      a.add("dummy", "Dummy", champion === "voltkit" ? "cindrake" : "voltkit");
+      a.start();
+      a.phase = "playing";
+      a.deadline = a.time + 185;
+      const [me, dummy] = a.players;
+      me.x = 640;
+      me.y = 470;
+      dummy.x = 940;
+      dummy.y = 430;
+      w.__arena = a;
+      w.__cast = { me: -2, dummy: -2 };
+      w.__tick = () => {
+        for (const [p, other, key] of [
+          [me, dummy, "me"],
+          [dummy, me, "dummy"],
+        ] as const) {
+          p.hp = Math.max(p.hp, 500);
+          const cast = w.__cast[key];
+          w.__cast[key] = -2;
+          if (cast === -1) p.ult = 100;
+          a.submit(p, {
+            ...m.blankInput(),
+            seq: p.ack + 1,
+            aimX: other.x,
+            aimY: other.y,
+            skill: cast === -1 ? m.ULT_SLOT : -1,
+          });
+        }
+        a.tick();
+        w.__snap = m.packSnapshot(a.snapshot());
+        w.__push();
+      };
+    }, champion);
+    // The new fighter's art loads (real time: not filmed).
+    for (let i = 0; i < 40; i++) {
+      await page.evaluate(() => (window as any).__tick());
+      await page.clock.runFor(1000 / FPS);
+    }
+    await page.waitForTimeout(1500);
+    // From here time moves only in frame steps.
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    const dir = join(OUT, `${champion}-frames`);
+    rmSync(dir, { recursive: true, force: true });
+    mkdirSync(dir, { recursive: true });
+    await page.evaluate(() => {
+      // The page's CSS animations follow the stepped clock too.
+      const w = window as any;
+      w.__animClock = 0;
+      w.__animStart = new WeakMap();
+      w.__stepAnimations = (ms: number) => {
+        w.__animClock += ms;
+        for (const a of document.getAnimations()) {
+          if (!w.__animStart.has(a)) {
+            w.__animStart.set(
+              a,
+              w.__animClock - ms - (Number(a.currentTime) || 0),
+            );
+            a.pause();
+          }
+          a.currentTime = w.__animClock - w.__animStart.get(a);
+        }
+      };
+    });
+    for (let f = 0; f < FRAMES; f++) {
+      // Me at 0.3 s, the dummy's ultimate back at 2.6 s.
+      if (f === Math.round(0.3 * FPS))
+        await page.evaluate(() => ((window as any).__cast.me = -1));
+      if (f === Math.round(2.6 * FPS))
+        await page.evaluate(() => ((window as any).__cast.dummy = -1));
+      await page.evaluate(() => (window as any).__tick());
+      await page.clock.runFor(1000 / FPS);
+      await page.evaluate(
+        (ms) => (window as any).__stepAnimations(ms),
+        1000 / FPS,
+      );
+      writeFileSync(
+        join(dir, `${String(f).padStart(4, "0")}.png`),
+        await page.screenshot({ animations: "allow" }),
+      );
+    }
+    const clip = join(OUT, `${champion}.mp4`);
+    execFileSync(FFMPEG, [
+      "-y",
+      "-loglevel",
+      "error",
+      "-framerate",
+      String(FPS),
+      "-i",
+      join(dir, "%04d.png"),
+      // H.264 in MP4 plays on any phone.
+      "-c:v",
+      "libx264",
+      "-pix_fmt",
+      "yuv420p",
+      "-crf",
+      "18",
+      "-movflags",
+      "+faststart",
+      clip,
+    ]);
+    if (!process.env.SHOTS) rmSync(dir, { recursive: true, force: true });
+  }
+  await context.close();
+});

@@ -1,0 +1,385 @@
+/* The ultimate's cut-in (ultimate-cutin.ts, ultimate-moment.ts): a slanted
+   ink band at the top edge of the court, the score badge's slant and hard
+   drop, with the champion's portrait on a block of its colour and the
+   ultimate's name in Anton. About 0.8 s: it sweeps in from its side (yours
+   and your team's from the left, the other side's from the right), holds,
+   and sweeps on out. Only transform and opacity move (no layout, no
+   paint), and the rules are static: no :has() (battle-style-budget).
+
+   Where it sits: just under the row of the score badge, the chat and the
+   settings buttons, and clear of the controls (a phone's skill buttons
+   start a third of the way down; the joystick lower still). The middle of
+   the court stays clear: the band is under a fifth of the screen's height
+   and about half its width. */
+:root[data-ui="poster"] .ult-cutin {
+  --ult-color: var(--gold);
+  --ult-h: 58px;
+  --ult-portrait: 64px;
+  position: absolute;
+  z-index: 21;
+  top: calc(var(--safe-top, 0px) + var(--match-hud-height, 52px) + 4px);
+  /* Inside the safe area: the band sweeps out from its edge (a notch or
+     the Dynamic Island sits in the inset beside it). */
+  left: var(--safe-left, 0px);
+  right: var(--safe-right, 0px);
+  height: calc(var(--ult-portrait) + 8px);
+  overflow: hidden;
+  pointer-events: none;
+  contain: layout style;
+}
+:root[data-ui="poster"] .ult-cutin[hidden] {
+  display: none;
+}
+/* A desktop: inside the court, under the badge that sits in its top. */
+:root[data-ui="poster"] body.battle-active:not(.touch-mode) .ult-cutin {
+  top: calc(
+    var(--desktop-arena-top, 0px) + var(--match-hud-height, 64px) + 12px
+  );
+  left: 50%;
+  right: auto;
+  width: var(--desktop-arena-width, 100%);
+  margin-left: calc(var(--desktop-arena-width, 100%) / -2);
+}
+/* A phone raid: the raid's HUD lies over the top of the court. */
+:root[data-ui="poster"] body.battle-active.touch-mode.battle-raid .ult-cutin {
+  top: calc(var(--safe-top, 0px) + var(--desktop-raid-hud-height, 64px) + 14px);
+}
+
+/* The band: ink, slanted like the badge, from its side's edge. */
+:root[data-ui="poster"] .ult-cutin-band {
+  position: absolute;
+  top: calc((var(--ult-portrait) - var(--ult-h)) / 2);
+  height: var(--ult-h);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(54%, 460px);
+  box-sizing: border-box;
+  isolation: isolate;
+  will-change: transform, opacity;
+}
+:root[data-ui="poster"] .ult-cutin[data-side="left"] .ult-cutin-band {
+  left: 0;
+  padding: 0 28px 0 16px;
+}
+:root[data-ui="poster"] .ult-cutin[data-side="right"] .ult-cutin-band {
+  right: 0;
+  flex-direction: row-reverse;
+  padding: 0 16px 0 28px;
+  text-align: right;
+}
+:root[data-ui="poster"] .ult-cutin-band::before,
+:root[data-ui="poster"] .ult-cutin-band::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transform: skewX(-14deg);
+}
+/* The ink block, both edges slanted (its near edge's lower corner runs
+   past the edge, so the slant reads as coming out of it). */
+:root[data-ui="poster"] .ult-cutin-band::before {
+  inset: 0;
+  background: var(--ink);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.3);
+  border-bottom: 4px solid var(--ult-color);
+}
+:root[data-ui="poster"] .ult-cutin[data-side="right"] .ult-cutin-band::before {
+  box-shadow: -5px 5px 0 rgba(0, 0, 0, 0.3);
+}
+/* A stripe of the champion's colour along the far edge. */
+:root[data-ui="poster"] .ult-cutin-band::after {
+  top: 0;
+  bottom: 0;
+  right: -14px;
+  width: 8px;
+  background: var(--ult-color);
+}
+:root[data-ui="poster"] .ult-cutin[data-side="right"] .ult-cutin-band::after {
+  right: auto;
+  left: -14px;
+}
+
+/* The portrait: a square of the champion's colour, ink-edged, taller than
+   the band so it breaks out of it. */
+:root[data-ui="poster"] .ult-cutin-portrait {
+  flex: none;
+  width: var(--ult-portrait);
+  height: var(--ult-portrait);
+  box-sizing: border-box;
+  border: 3px solid var(--ink);
+  background: var(--ult-color);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  transform: skewX(-6deg);
+}
+:root[data-ui="poster"] .ult-cutin-portrait[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .ult-cutin-portrait > :is(img, svg) {
+  display: block;
+  width: 116%;
+  height: 116%;
+  margin: -4% 0 0 -8%;
+  transform: skewX(6deg);
+}
+
+:root[data-ui="poster"] .ult-cutin-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1;
+}
+:root[data-ui="poster"] .ult-cutin-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 30px;
+  letter-spacing: 0.02em;
+  color: var(--paper);
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.5);
+}
+/* Who cast it, in the champion's colour (every element colour reads on
+   ink: tokens.css). A long name may end in "…"; the ultimate's never. */
+:root[data-ui="poster"] .ult-cutin-who {
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ult-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-ui="poster"] .ult-cutin-who:empty {
+  display: none;
+}
+
+/* A phone in landscape: a slimmer band, so that even under the badge's
+   note ("Ring closing") it ends above the first third of the screen. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .ult-cutin {
+    --ult-h: 46px;
+    --ult-portrait: 52px;
+    top: calc(var(--safe-top, 0px) + var(--match-hud-height, 52px));
+  }
+  :root[data-ui="poster"] .ult-cutin-band {
+    gap: 10px;
+  }
+  :root[data-ui="poster"] .ult-cutin-name {
+    font-size: 25px;
+  }
+  :root[data-ui="poster"] .ult-cutin-who {
+    margin-top: 3px;
+    font-size: 10px;
+  }
+}
+/* Small phones (667×375 and the like): a little narrower and smaller. */
+@media (max-width: 720px) {
+  :root[data-ui="poster"] .ult-cutin {
+    --ult-h: 42px;
+    --ult-portrait: 48px;
+  }
+  :root[data-ui="poster"] .ult-cutin-band {
+    width: min(60%, 400px);
+  }
+  :root[data-ui="poster"] .ult-cutin-name {
+    font-size: 22px;
+  }
+}
+@media (min-width: 1100px) and (min-height: 640px) {
+  :root[data-ui="poster"] .ult-cutin {
+    --ult-h: 70px;
+    --ult-portrait: 78px;
+  }
+  :root[data-ui="poster"] .ult-cutin-name {
+    font-size: 38px;
+  }
+}
+
+/* The sweep: in fast from its side, a beat, on out. Two copies of the same
+   keyframes, taken in turn (data-beat), restart it for the next ultimate
+   without a layout read. 800 ms: CUT_IN_MS in ultimate-moment.ts. */
+:root[data-ui="poster"]
+  .ult-cutin[data-beat="a"][data-side="left"]
+  .ult-cutin-band {
+  animation: ult-cutin-left-a 800ms linear both;
+}
+:root[data-ui="poster"]
+  .ult-cutin[data-beat="b"][data-side="left"]
+  .ult-cutin-band {
+  animation: ult-cutin-left-b 800ms linear both;
+}
+:root[data-ui="poster"]
+  .ult-cutin[data-beat="a"][data-side="right"]
+  .ult-cutin-band {
+  animation: ult-cutin-right-a 800ms linear both;
+}
+:root[data-ui="poster"]
+  .ult-cutin[data-beat="b"][data-side="right"]
+  .ult-cutin-band {
+  animation: ult-cutin-right-b 800ms linear both;
+}
+/* The words follow the band a moment later, so the name lands on it. */
+:root[data-ui="poster"] .ult-cutin[data-beat="a"] .ult-cutin-words {
+  animation: ult-cutin-words-a 800ms linear both;
+}
+:root[data-ui="poster"] .ult-cutin[data-beat="b"] .ult-cutin-words {
+  animation: ult-cutin-words-b 800ms linear both;
+}
+@keyframes ult-cutin-left-a {
+  0% {
+    transform: translateX(-105%);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  18% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  76% {
+    transform: translateX(2%);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  100% {
+    transform: translateX(-105%);
+    opacity: 0;
+  }
+}
+@keyframes ult-cutin-left-b {
+  0% {
+    transform: translateX(-105%);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  18% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  76% {
+    transform: translateX(2%);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  100% {
+    transform: translateX(-105%);
+    opacity: 0;
+  }
+}
+@keyframes ult-cutin-right-a {
+  0% {
+    transform: translateX(105%);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  18% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  76% {
+    transform: translateX(-2%);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  100% {
+    transform: translateX(105%);
+    opacity: 0;
+  }
+}
+@keyframes ult-cutin-right-b {
+  0% {
+    transform: translateX(105%);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1.1);
+  }
+  18% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  76% {
+    transform: translateX(-2%);
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4);
+  }
+  100% {
+    transform: translateX(105%);
+    opacity: 0;
+  }
+}
+@keyframes ult-cutin-words-a {
+  0%,
+  8% {
+    transform: translateX(-24px);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  26% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(6px);
+    opacity: 1;
+  }
+}
+@keyframes ult-cutin-words-b {
+  0%,
+  8% {
+    transform: translateX(-24px);
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  26% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(6px);
+    opacity: 1;
+  }
+}
+
+/* Reduce motion (Settings): no sweep, it fades in, holds and fades out.
+   (As heavy as the sweep's rules, and later, so they win.) */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .ult-cutin[data-beat="a"][data-side]
+  .ult-cutin-band {
+  animation: ult-cutin-fade-a 800ms linear both;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .ult-cutin[data-beat="b"][data-side]
+  .ult-cutin-band {
+  animation: ult-cutin-fade-b 800ms linear both;
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .ult-cutin[data-beat]
+  .ult-cutin-words {
+  animation: none;
+}
+@keyframes ult-cutin-fade-a {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ult-cutin-fade-b {
+  0% {
+    opacity: 0;
+  }
+  20%,
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

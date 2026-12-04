@@ -255,6 +255,7 @@ it("only trims decoration, and at Low draws fewer pixels", () => {
         "particles",
         "stillBackground",
         "trails",
+        "ultimateFlash",
       ].sort(),
     );
     expect(knobs.particles).toBeGreaterThan(0.3);
@@ -275,6 +276,8 @@ it("only trims decoration, and at Low draws fewer pixels", () => {
   // never shrinks; below crowded fights' typical 0.66 screens.
   expect(BATTLE_QUALITY.low.glowBudget).toBeGreaterThan(0.45);
   expect(BATTLE_QUALITY.low.glowBudget).toBeLessThan(1);
+  // An ultimate's screen-wide flash is decoration: Low has none.
+  expect(BATTLE_QUALITY.low.ultimateFlash).toBe(0);
 });
 
 it("forgets once what Auto learned under an older build", () => {
