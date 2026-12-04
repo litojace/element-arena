@@ -16,9 +16,13 @@ import {
 } from "../../packages/shared/src/plaza";
 import {
   CHAMPION_SKINS,
+  COLLECTION_NAMES,
   LOOK_ITEMS,
   itemListPrice,
 } from "../../packages/shared/src/shop";
+import { PETS, PET_SPECIES_IDS } from "../../packages/shared/src/pets";
+import { DENS, DEN_IDS } from "../../packages/shared/src/lobby-dens";
+import { WEEKEND_CUP } from "../../packages/shared/src/weekend-cup";
 
 /** A skin loop and its pictures (scripts/site-clips/skins.spec.ts). */
 function expectLoop(name: string) {
@@ -48,7 +52,8 @@ const INSTAGRAM = "https://www.instagram.com/tussletails/";
 /** The site's config (tools/write-config.mjs): written at deploy, not in the repo. */
 const DEPLOY_CONFIG = "/config.js";
 
-const flatHtml = () => html.replace(/>\s+/g, ">").replace(/\s+</g, "<");
+const flatHtml = () =>
+  html.replace(/>\s+/g, ">").replace(/\s+</g, "<").replace(/\s+>/g, ">");
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -103,7 +108,7 @@ describe("website", () => {
       expect(html, b.name).toContain(
         `<h3>${b.name.replace("&", "&amp;")}</h3>`,
       );
-      expect(html).toContain(`<p class="trick">${b.signature}</p>`);
+      expect(flatHtml()).toContain(`<p class="trick">${b.signature}</p>`);
       expect(html).toContain(`img/bosses/${b.id}.webp`);
     }
   });
@@ -285,6 +290,102 @@ describe("website", () => {
     // No fishing lesson and no Fish book: players find those in the game.
     expect(flat).not.toMatch(/class="(pond-steps|fish-book)"/);
     expect(existsSync(path.join(SITE, "img/fish"))).toBe(false);
+  });
+
+  // Round 7 (owner, 4 Dec): fewer screens, and what's new promoted. Every
+  // tab names a panel that is there, every New link a place on the page, and
+  // the words for pets, dens, the heritage sets and the Weekend Cup are the
+  // game's (npx tsx apps/site/tools/gen-data.ts).
+  it("its tabs and New links lead to panels that are there", () => {
+    const tabs = [
+      ...flatHtml().matchAll(
+        /role="tab" id="tab-([\w-]+)" aria-controls="([\w-]+)"/g,
+      ),
+    ];
+    expect(tabs.map((m) => m[2])).toEqual([
+      "duels",
+      "teams",
+      "ffa",
+      "cup",
+      "raids",
+      "spire",
+      "plaza",
+      "skins",
+      "heritage",
+      "pets",
+      "dens",
+    ]);
+    for (const [, tab, panel] of tabs) {
+      expect(tab).toBe(panel);
+      expect(html).toMatch(
+        new RegExp(
+          `id="${panel}" role="tabpanel" aria-labelledby="tab-${panel}"`,
+        ),
+      );
+    }
+    const news = [...html.matchAll(/<li><a href="#([\w-]+)">/g)].map(
+      (m) => m[1],
+    );
+    expect(news.length).toBeGreaterThanOrEqual(4);
+    for (const id of news) expect(html).toContain(`id="${id}"`);
+    // The champion tape and the facts band are gone, and so are their rules.
+    expect(html).not.toMatch(/class="(ticker|facts)/);
+    expect(css).not.toMatch(/\.ticker|\.facts-row/);
+  });
+
+  it("shows the game's pets, dens, heritage sets and Weekend Cup as the game names them", () => {
+    const flat = flatHtml();
+    for (const sp of PET_SPECIES_IDS) {
+      expect(flat).toContain(`<b>${PETS[sp].name}</b><span>${PETS[sp].blurb}`);
+      for (const f of [
+        "640.webp",
+        "640.avif",
+        "1280.webp",
+        "1280.avif",
+        "thumb.webp",
+      ])
+        expect(
+          existsSync(path.join(SITE, `img/pets/${sp}-${f}`)),
+          `${sp}-${f}`,
+        ).toBe(true);
+    }
+    for (const d of DEN_IDS) {
+      expect(flat).toContain(`<b>${DENS[d].name}</b>`);
+      for (const f of [
+        "640.webp",
+        "640.avif",
+        "1280.webp",
+        "1280.avif",
+        "thumb.webp",
+      ])
+        expect(
+          existsSync(path.join(SITE, `img/dens/${d}-${f}`)),
+          `${d}-${f}`,
+        ).toBe(true);
+    }
+    // One figure of each heritage set on the stage, a real skin of that set.
+    for (const set of [
+      "wa-no-kokoro",
+      "arirang",
+      "hua-yun",
+      "alma-mexicana",
+    ] as const) {
+      const m = flat.match(
+        new RegExp(
+          `id="spot-${set}"[\\s\\S]*?<source src="media/skins/([\\w-]+)\\.mp4"`,
+        ),
+      );
+      expect(m, set).not.toBeNull();
+      const skin = CHAMPION_SKINS.find((k) => k.id === m![1]);
+      expect(skin?.collection, set).toBe(set);
+      expect(flat).toContain(`Legendary · ${COLLECTION_NAMES[set]}`);
+    }
+    // The Cup's rules, from the game; never what it pays.
+    expect(flat).toContain(
+      `${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss`,
+    );
+    expect(flat).toContain(WEEKEND_CUP.title);
+    expect(flat).not.toMatch(/void shards? (worth|of \d)/i);
   });
 
   it("never names an amount of the game's money (owner, 27 Nov)", () => {

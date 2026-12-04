@@ -222,6 +222,7 @@ body::before {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 44px;
   min-height: 44px;
   text-decoration: none;
   font: 400 1.4rem/1 var(--display);
@@ -283,12 +284,62 @@ body::before {
 .bar .btn-play {
   margin-left: auto;
 }
-@media (min-width: 820px) {
+.nav {
+  display: flex;
+}
+.nav + .btn-play {
+  margin-left: 10px;
+}
+/* The sections to jump to, always in reach: in the bar from 600 px (the
+   brand's name gives way below 900 px); on a phone held upright, a second
+   row under the brand and Play, the links one width across it. */
+@media (max-width: 899px) {
+  .brand span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .nav a {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 699px) {
+  .nav-wide {
+    display: none !important;
+  }
+}
+@media (max-width: 599px) {
+  :root {
+    --bar-h: 104px;
+  }
+  .bar-in {
+    flex-wrap: wrap;
+    row-gap: 0;
+    height: auto;
+    padding-top: 6px;
+  }
+  .brand span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
   .nav {
-    display: flex;
+    order: 3;
+    flex: 1 0 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 2px -8px 0;
+  }
+  .nav a {
+    padding: 0 4px;
   }
   .nav + .btn-play {
-    margin-left: 10px;
+    margin-left: auto;
   }
 }
 
@@ -393,27 +444,6 @@ body::before {
   mask-image: linear-gradient(to bottom, #000 30%, transparent 62%);
   pointer-events: none;
 }
-/* The game's name, huge and outlined, behind everything (the Lobby's
-   fighter name). */
-.hero-word {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--bar-h) + 10%);
-  z-index: -1;
-  transform: translateX(-50%) rotate(-6deg);
-  font: 400 clamp(110px, 19vw, 300px) / 0.8 var(--display);
-  text-transform: uppercase;
-  white-space: nowrap;
-  color: rgba(255, 255, 255, 0.22);
-  -webkit-text-stroke: 2px rgba(13, 13, 15, 0.14);
-  pointer-events: none;
-  user-select: none;
-}
-@media (max-width: 599px) {
-  .hero-word {
-    display: none;
-  }
-}
 .hero-frame {
   position: relative;
 }
@@ -460,14 +490,30 @@ body::before {
   box-shadow: 4px 4px 0 var(--hot);
 }
 .hero-in {
-  width: 100%;
-  max-width: 1180px;
-  margin-inline: auto;
-  padding: 30px max(20px, env(safe-area-inset-right, 0px)) 40px
-    max(20px, env(safe-area-inset-left, 0px));
+  grid-area: in;
   display: grid;
-  gap: 16px;
+  gap: 12px;
   justify-items: start;
+  align-content: center;
+  min-width: 0;
+}
+.hero {
+  display: grid;
+  grid-template-areas: "frame" "in" "new" "fine";
+  row-gap: 14px;
+  padding-bottom: 26px;
+}
+.hero-frame {
+  grid-area: frame;
+}
+.hero-in,
+.hero > .new,
+.hero > .fine {
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.hero-in {
+  padding-top: 8px;
 }
 .hero .eyebrow {
   background: var(--ink);
@@ -475,7 +521,7 @@ body::before {
   box-shadow: 3px 3px 0 var(--hot);
 }
 .hero h1 {
-  font-size: clamp(3rem, 12vw, 6.2rem);
+  font-size: clamp(2.5rem, 10.5vw, 4.6rem);
   line-height: 0.96;
   color: var(--ink);
 }
@@ -492,16 +538,16 @@ body::before {
   transform: skewX(8deg);
 }
 .lede {
-  font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+  font-size: clamp(1.02rem, 2.4vw, 1.2rem);
   font-weight: 500;
-  max-width: 36em;
+  max-width: 34em;
   color: rgba(13, 13, 15, 0.88);
 }
 .cta {
   display: flex;
   flex-wrap: wrap;
   gap: 14px 16px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 .hero .btn-play {
   --btn-bg: var(--ink);
@@ -516,75 +562,182 @@ body::before {
   box-shadow: inset 0 0 0 2px var(--ink);
 }
 .fine {
+  grid-area: fine;
   font-size: 0.95rem;
   font-weight: 500;
   color: rgba(13, 13, 15, 0.86);
 }
-/* Wide screens: the painting framed in ink with a hard shadow, cut to its
-   two fighters and the beam; the words under it, never over a creature
-   (owner, 26 Nov). The frame is as tall as the screen leaves room for. */
+/* What's new: a red "New" sticker and a link for each new thing, each
+   leading to where the page shows it (site.js opens its tab). */
+.new {
+  grid-area: new;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.new-list {
+  display: contents;
+}
+.new-tag {
+  padding: 6px 10px 5px;
+  background: var(--hot-fill);
+  color: var(--paper);
+  font: 400 1rem/1 var(--display);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  transform: rotate(-4deg);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+.new-list a,
+.new-list span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 13px;
+  background: var(--ink);
+  color: var(--paper);
+  font: 400 0.98rem/1 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+.new-list span {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+  clip-path: none;
+}
+.new-list a:hover,
+.new-list a:focus-visible {
+  background: var(--hot-fill);
+}
+/* A narrow phone: the two buttons side by side, one size. */
+@media (max-width: 480px) {
+  .hero .cta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 12px;
+  }
+  .hero .cta .btn {
+    padding-inline: 10px;
+    font-size: 1.15rem;
+  }
+}
+/* Wide screens and phones held sideways: the painting (never narrower than
+   a painting, so its whole width shows) with the New strip under it, and
+   the words beside them, so Play and what's new are on the first screen. */
 @media (min-width: 900px) and (min-height: 501px) {
-  .hero-frame {
-    max-width: 1180px;
-    margin: 26px auto 0;
-    padding-inline: max(20px, env(safe-area-inset-left, 0px));
+  .hero {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    grid-template-areas: "frame in" "frame fine" "new new";
+    align-items: start;
+    column-gap: 40px;
+    row-gap: 18px;
+    padding: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 26px)
+      max(20px, env(safe-area-inset-right, 0px), calc((100% - 1140px) / 2)) 34px
+      max(20px, env(safe-area-inset-left, 0px), calc((100% - 1140px) / 2));
+  }
+  .hero-in,
+  .hero > .new,
+  .hero > .fine {
+    padding: 0;
+  }
+  .hero-in {
+    align-self: end;
+  }
+  .hero > .fine {
+    align-self: start;
   }
   .hero-art {
-    aspect-ratio: auto;
-    height: clamp(280px, calc(100svh - var(--bar-h) - 400px), 38vw);
+    aspect-ratio: 1.5;
     border: 4px solid var(--ink);
     box-shadow: 12px 12px 0 var(--ink);
   }
-  .hero-art img {
-    object-position: 50% 33%;
-  }
   .stickers {
-    left: max(40px, env(safe-area-inset-left, 0px));
+    left: 20px;
     right: auto;
     top: -14px;
   }
-  .hero-in {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 12px 40px;
-    padding-block: 34px 44px;
-  }
-  .hero-in > * {
-    grid-column: 1;
-  }
-  .hero-in > .cta {
-    grid-column: 2;
-    grid-row: 2 / span 2;
-    align-self: end;
-  }
   .hero h1 {
-    font-size: clamp(2.8rem, 4.4vw, 4.6rem);
+    font-size: clamp(2.8rem, 4.4vw, 4.4rem);
+  }
+  .hero > .new {
+    margin-top: 6px;
   }
 }
-/* Phones held sideways: the painting a band across the top, the words under
-   it; nothing on top of the fighters. */
-@media (max-height: 500px) and (orientation: landscape) {
-  .hero-art {
-    aspect-ratio: auto;
-    height: clamp(220px, calc(100svh - var(--bar-h) - 30px), 40vw);
+@media (min-width: 600px) and (max-height: 500px) and (orientation: landscape) {
+  .hero {
+    grid-template-columns:
+      min(52%, calc((100svh - var(--bar-h) - 116px) * 1.5))
+      minmax(0, 1fr);
+    grid-template-areas: "frame in" "new in";
+    align-content: start;
+    column-gap: 22px;
+    row-gap: 10px;
+    padding: calc(var(--bar-h) + env(safe-area-inset-top, 0px) + 12px)
+      max(16px, env(safe-area-inset-right, 0px)) 16px
+      max(16px, env(safe-area-inset-left, 0px));
   }
-  .hero-art img {
-    object-position: 50% 40%;
+  .hero-in,
+  .hero > .new {
+    padding: 0;
   }
   .hero-in {
-    padding-block: 26px 28px;
-    gap: 12px;
+    gap: 10px;
+    padding-top: 0;
+  }
+  .hero-art {
+    aspect-ratio: 1.5;
+    border: 3px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--ink);
+  }
+  .stickers {
+    top: 8px;
+    right: 8px;
+    gap: 8px;
+  }
+  .sticker {
+    font-size: 0.9rem;
+    padding: 5px 9px 4px;
   }
   .hero h1 {
-    font-size: 2.6rem;
+    font-size: clamp(1.9rem, 4.4vw, 2.6rem);
   }
   .hero h1 br {
     display: none;
   }
   .lede {
-    font-size: 1rem;
+    font-size: 0.98rem;
+    line-height: 1.45;
   }
-  .fine {
+  .hero > .fine {
+    display: none;
+  }
+  .new {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .new-list a,
+  .new-list span {
+    padding: 0 9px;
+    font-size: 0.9rem;
+  }
+  .hero .cta .btn {
+    min-height: 46px;
+    padding-inline: 18px;
+    font-size: 1.15rem;
+  }
+}
+@media (min-width: 600px) and (max-width: 759px) and (max-height: 500px) and (orientation: landscape) {
+  .lede {
     display: none;
   }
 }
@@ -818,7 +971,7 @@ a.btn-play:focus-visible::before {
 /* ---------- Bands ---------- */
 .band {
   position: relative;
-  padding-block: clamp(64px, 9vw, 112px);
+  padding-block: clamp(40px, 6vw, 76px);
 }
 .band.alt {
   background: var(--ink-1);
@@ -827,8 +980,8 @@ a.btn-play:focus-visible::before {
   position: relative;
   isolation: isolate;
   display: grid;
-  gap: 14px;
-  margin-bottom: clamp(30px, 4vw, 48px);
+  gap: 10px;
+  margin-bottom: clamp(18px, 2.6vw, 30px);
   max-width: 760px;
 }
 /* The section's number, outlined and huge, behind its title. */
@@ -844,15 +997,28 @@ a.btn-play:focus-visible::before {
   pointer-events: none;
 }
 .head h2 {
-  font-size: clamp(2.6rem, 7.4vw, 5rem);
+  font-size: clamp(2.2rem, 6vw, 4rem);
   line-height: 0.92;
+}
+/* Phones held sideways: a smaller title, so the band starts sooner. */
+@media (min-width: 600px) and (max-height: 500px) {
+  .head {
+    max-width: 46em;
+  }
+  .head h2 {
+    font-size: 2.2rem;
+  }
+  .head .sub {
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
 }
 .head h2 .hi {
   color: var(--brand);
 }
 .sub {
   color: var(--dim);
-  font-size: 1.08rem;
+  font-size: 1.05rem;
   max-width: 42em;
 }
 .note {
@@ -861,95 +1027,28 @@ a.btn-play:focus-visible::before {
   max-width: 48em;
 }
 
-/* ---------- At a glance: the facts, then the champion tape ---------- */
-.facts {
-  padding-block: 0;
-  overflow: hidden;
-}
-.facts-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  padding-block: 30px 18px;
-  gap: 22px 12px;
-}
-.facts-row li {
-  display: grid;
-  gap: 4px;
-  padding-left: 14px;
-  border-left: 4px solid var(--brand);
-}
-.facts-row b {
-  font: 400 clamp(2.8rem, 7vw, 4.2rem) / 0.9 var(--display);
-  color: var(--brand);
-  font-variant-numeric: tabular-nums;
-}
-.facts-row span {
-  color: var(--dim);
-  font: 400 0.98rem/1.2 var(--display);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-@media (min-width: 700px) {
-  .facts-row {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-/* The champion ticker: a tilted tape of the roster drifting across. */
-.ticker {
-  position: relative;
-  margin: 22px -2vw 26px;
-  padding: 10px 0;
-  background: var(--brand);
-  transform: rotate(-1.6deg);
-  box-shadow: 0 6px 0 var(--hot);
-  overflow: hidden;
-}
-.ticker-run {
-  display: flex;
-  gap: 10px;
-  width: max-content;
-}
-.tick {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 52px;
-  padding: 4px 16px 4px 4px;
-  background: var(--ink);
-  color: var(--paper);
-  text-decoration: none;
-  font: 400 1.05rem/1 var(--display);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: transform 0.15s var(--ease-out);
-}
-.tick img {
-  width: 44px;
-  height: 44px;
-  background: var(--dots), var(--el);
-}
-.tick:hover,
-.tick:focus-visible {
-  transform: translateY(-3px) rotate(-2deg);
-  background: var(--paper);
-  color: var(--ink);
-}
-
-/* ---------- Roster: poster cards, two per element ---------- */
+/* ---------- Roster: a compact grid, two per element ---------- */
+/* Every champion on one or two screens' worth (owner, 4 Dec: less
+   scrolling): the portrait on its element's colour, the name and element
+   under it; a tap opens the champion's panel. */
 .roster {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
-@media (min-width: 640px) {
+@media (min-width: 360px) {
   .roster {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
-@media (min-width: 1000px) {
+@media (min-width: 600px) {
   .roster {
     grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@media (min-width: 760px) {
+  .roster {
+    grid-template-columns: repeat(9, minmax(0, 1fr));
   }
 }
 .mon {
@@ -971,7 +1070,7 @@ a.btn-play:focus-visible::before {
   position: relative;
   display: grid;
   place-items: center;
-  padding: 12px 10px 4px;
+  padding: 8px 6px 2px;
   background: var(--dots), var(--el);
   overflow: hidden;
 }
@@ -980,36 +1079,34 @@ a.btn-play:focus-visible::before {
   content: "";
   position: absolute;
   inset: auto -2px -1px;
-  height: 22px;
+  height: 14px;
   background: var(--ink-2);
   clip-path: polygon(0 60%, 100% 0, 100% 100%, 0 100%);
 }
 .mon img {
   position: relative;
   z-index: 1;
-  width: min(150px, 92%);
+  width: min(110px, 92%);
   aspect-ratio: 200 / 202;
   transition: transform 0.25s var(--ease-out);
 }
 .mon-tx {
   display: grid;
   align-content: start;
-  gap: 3px;
-  padding: 6px 12px 14px;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px 4px 10px;
+  text-align: center;
 }
 .mon h3 {
-  font-size: 1.75rem;
+  font-size: clamp(0.95rem, 1.7vw, 1.3rem);
+  letter-spacing: 0.01em;
 }
 .el {
-  font: 400 0.95rem/1.3 var(--display);
-  letter-spacing: 0.12em;
+  font: 400 0.875rem/1.2 var(--display);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--el-text);
-}
-.role {
-  color: var(--dim);
-  font-size: 0.95rem;
-  line-height: 1.35;
 }
 .mon-btn:hover,
 .mon-btn:focus-visible {
@@ -1026,11 +1123,21 @@ a.btn-play:focus-visible::before {
 }
 
 /* ---------- Element filter: slanted tabs ---------- */
+/* One row: on a narrow screen it slides sideways inside itself (the page
+   never scrolls sideways). */
 .chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 22px;
+  gap: 6px;
+  margin: 0 calc(-1 * max(20px, env(safe-area-inset-left, 0px))) 16px;
+  padding: 0 max(20px, env(safe-area-inset-left, 0px)) 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.chips::-webkit-scrollbar {
+  display: none;
+}
+.chip {
+  flex: none;
 }
 .chip {
   --el: var(--paper);
@@ -1070,72 +1177,128 @@ a.btn-play:focus-visible::before {
 .chip[data-filter="all"][aria-pressed="true"] {
   background: var(--brand);
 }
-.hint {
-  color: var(--dim);
-  font-size: 0.98rem;
-  margin-top: 16px;
-}
 .roster > li[hidden] {
   display: none;
 }
 
-/* ---------- Modes ---------- */
-.modes {
+/* ---------- Tabs: Ways to play and the Shop ---------- */
+/* One panel at a time under a row of slanted tabs (Poster's tabs): the
+   modes, the Weekend Cup, the raids and the Plaza share one band, and the
+   Shop's skins, heritage sets, pets and dens one stage (owner, 4 Dec: less
+   scrolling). Every tab one size in its row; a link to a panel's id opens
+   its tab (site.js). Without the script every panel shows, one after
+   another. */
+/* Each tab as wide as its word, and a row filled edge to edge, so the
+   tabs line up on both sides wherever the row wraps. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 6px;
+  margin-bottom: 18px;
+  padding-top: 6px;
+}
+.tabs > .tab {
+  flex: 1 1 auto;
+}
+:root:not(.js) .tabs {
+  display: none;
+}
+:root:not(.js) .way[hidden],
+:root:not(.js) .shop-panel[hidden] {
+  display: grid !important;
+  margin-top: 28px;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 4px 14px;
+  border: 0;
+  white-space: nowrap;
+  color: var(--paper);
+  font: 400 1rem/1.05 var(--display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  isolation: isolate;
+  background: none;
+}
+.tab::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--ink-3);
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  transition: background-color 0.15s;
+}
+.tab:hover::before {
+  background: #3a3a42;
+}
+.tab[aria-selected="true"] {
+  color: var(--ink);
+}
+.tab[aria-selected="true"]::before {
+  background: var(--brand);
+}
+/* "New" on a tab: a small red tag in its corner. */
+.tab-new {
+  position: absolute;
+  top: -6px;
+  right: 6px;
+  z-index: 1;
+  padding: 2px 5px 1px;
+  background: var(--hot-fill);
+  color: var(--paper);
+  font: 400 0.7rem/1 var(--display);
+  letter-spacing: 0.08em;
+}
+.tab .tab-new {
+  pointer-events: none;
+}
+/* A mode: its picture beside its words (one above the other on a phone). */
+.way {
   display: grid;
-  gap: 18px;
-  grid-template-columns: minmax(0, 1fr);
+  gap: 16px 28px;
+  align-items: center;
 }
 @media (min-width: 640px) {
-  .modes {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .way:not(.way-raids, .way-plaza) {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
 }
-@media (min-width: 1000px) {
-  .modes {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-.modes li {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-content: start;
-  gap: 8px 12px;
-  padding: 0 18px 22px;
-  background: var(--ink-2);
-  transition:
-    transform 0.2s var(--ease-out),
-    box-shadow 0.2s var(--ease-out);
-}
-.modes li:hover {
-  transform: translate(-4px, -4px);
-  box-shadow: 8px 8px 0 var(--brand);
-}
-/* Each mode's picture runs edge to edge across the top of its card. */
-.mode-art {
-  grid-column: 1 / -1;
+.way-art {
   display: block;
-  margin: 0 -18px 8px;
   aspect-ratio: 16 / 9;
   overflow: hidden;
   background: var(--ink);
-  border-bottom: 4px solid var(--brand);
+  border: 4px solid var(--brand);
+  box-shadow: 8px 8px 0 var(--hot);
 }
-.mode-art img {
-  display: block;
+.way-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.6s var(--ease-out);
 }
-.modes li:hover .mode-art img {
-  transform: scale(1.06);
+.way-tx {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
 }
-.modes h3 {
-  font-size: 2rem;
+.way-tx h3 {
+  font-size: clamp(2rem, 4.4vw, 3rem);
 }
-.modes .count {
-  align-self: center;
+.way-tx > p:last-child,
+.way-intro {
+  color: var(--dim);
+  max-width: 44em;
+}
+.count {
+  display: inline-block;
   padding: 6px 9px 5px;
   background: var(--brand);
   color: var(--ink);
@@ -1145,12 +1308,124 @@ a.btn-play:focus-visible::before {
   white-space: nowrap;
   transform: rotate(-3deg);
 }
-.modes li > p:last-child {
-  grid-column: 1 / -1;
+.way-intro .count {
+  margin-right: 8px;
+}
+.way-raids,
+.way-plaza {
+  gap: 16px;
+}
+/* The Weekend Cup's table, drawn: the top three, the winner's title on
+   first place (no amounts: the website never names the game's money). */
+.cup-board {
+  display: grid;
+  gap: 10px;
+  padding: clamp(14px, 3vw, 20px) clamp(14px, 3vw, 20px) clamp(16px, 3vw, 24px);
+  background: var(--dots), var(--brand);
+  color: var(--ink);
+  border: 4px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--hot);
+}
+.cup-k {
+  justify-self: start;
+  padding: 6px 10px 5px;
+  background: var(--ink);
+  color: var(--brand);
+  font: 400 1.3rem/1 var(--display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transform: rotate(-2deg);
+}
+.cup-rows {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cup-rows li {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 22%;
+  align-items: center;
+  gap: 10px;
+  min-height: clamp(40px, 6vw, 48px);
+  padding-right: 12px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.cup-rows b {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  background: var(--hot-fill);
+  font: 400 1.5rem/1 var(--display);
+}
+.cup-rows span {
+  font: 400 1rem/1.1 var(--display);
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.cup-rows span:empty::before,
+.cup-rows i {
+  content: "";
+  display: block;
+  height: 10px;
+  background: var(--ink-3);
+}
+.cup-rows i {
+  height: 14px;
+  background: var(--brand);
+  transform-origin: left;
+}
+.cup-rows li:nth-child(2) i {
+  transform: scaleX(0.8);
+}
+.cup-rows li:nth-child(3) i {
+  transform: scaleX(0.62);
+}
+.cup-rows li:nth-child(1) span:empty::before {
+  width: 70%;
+}
+
+/* The Shop's other tabs: a few words beside a picture that turns, as the
+   Plaza's places do. */
+.extra {
+  display: grid;
+  gap: 16px 32px;
+  align-items: center;
+}
+@media (min-width: 760px) {
+  .extra {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+  }
+  .extra-tx {
+    padding-top: 8px;
+  }
+}
+.extra-tx {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.extra-tx h3 {
+  font-size: clamp(2rem, 4.4vw, 3rem);
+}
+.extra-tx p {
   color: var(--dim);
 }
-.modes li > p a {
-  color: var(--paper);
+.extra-note {
+  font-size: 0.95rem;
+  padding-left: 12px;
+  border-left: 4px solid var(--brand);
+}
+.shop-picks-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+}
+.plaza-picks-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
 }
 
 /* ---------- Raid bosses: a stage and a picker ---------- */
@@ -1421,21 +1696,6 @@ a.btn-play:focus-visible::before {
 /* Everything the Plaza has, not how to fish (owner, 29 Nov). The band takes
    Water's blue as its colour, as a champion's panel takes its element's:
    the title's key words, the places' edges, the numbers and the button. */
-.plaza {
-  --brand: var(--el-water);
-  --el: var(--el-water);
-}
-.plaza-top {
-  align-items: center;
-}
-@media (min-width: 900px) {
-  .plaza-top {
-    grid-template-columns: minmax(0, 6fr) minmax(0, 7fr);
-  }
-  .plaza-top .head {
-    margin-bottom: 0;
-  }
-}
 /* A picture for each place on the Plaza's map, one at a time, turning on
    its own like the Shop's spotlight (owner, 29 Nov): the frame holds the
    place on show with its name and line under the picture, and the picker
@@ -1576,21 +1836,8 @@ a.btn-play:focus-visible::before {
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-.plaza-cta {
-  margin-top: 26px;
-}
 
 /* ---------- Make it yours: the Shop's window ---------- */
-.split {
-  display: grid;
-  gap: 8px 48px;
-}
-@media (min-width: 900px) {
-  .split {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: start;
-  }
-}
 /* One piece at a time on a lit stage: the fitting room's own loop at 60
    frames a second, light rays turning behind it in its rarity's colour,
    sparks rising; six pieces to pick from under it. site.js turns it every
@@ -1916,6 +2163,28 @@ a.btn-play:focus-visible::before {
 .app .wrap {
   position: relative;
 }
+.app-in {
+  display: grid;
+  gap: 22px 44px;
+  align-items: center;
+}
+.app-tx {
+  display: grid;
+  gap: 4px;
+}
+@media (min-width: 600px) {
+  .app-in {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+}
+@media (min-width: 600px) and (max-height: 500px) {
+  .app .head .sub {
+    font-size: 0.95rem;
+  }
+  .app .head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 /* Play in the browser and Join the iPhone beta: one column, one width (the
    wider label's), so they read as one set. */
 .app .cta {
@@ -1985,7 +2254,7 @@ a.btn-play:focus-visible::before {
 .stores {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   align-self: center;
 }
 .store {
@@ -2054,11 +2323,11 @@ a.btn-play:focus-visible::before {
   position: relative;
   overflow: hidden;
   border-top: 4px solid var(--brand);
-  padding-block: 40px calc(36px + env(safe-area-inset-bottom, 0px));
+  padding-block: 28px calc(28px + env(safe-area-inset-bottom, 0px));
   background: var(--ink);
 }
 .foot-word {
-  font: 400 clamp(3.4rem, 13vw, 9rem) / 0.85 var(--display);
+  font: 400 clamp(2.6rem, 9vw, 6rem) / 0.85 var(--display);
   text-transform: uppercase;
   color: transparent;
   -webkit-text-stroke: 2px var(--line-2);
@@ -2574,11 +2843,6 @@ a.btn-play:focus-visible::before {
     transform: translateX(-36px) skewX(-8deg);
   }
 }
-@keyframes ticker {
-  to {
-    transform: translateX(calc(-50% - 5px));
-  }
-}
 @keyframes turn {
   to {
     transform: rotate(1turn);
@@ -2613,23 +2877,6 @@ a.btn-play:focus-visible::before {
     transform: scaleX(1);
   }
 }
-:root:not([data-motion="paused"]) .ticker-run {
-  animation: ticker 70s linear infinite;
-}
-/* The tape holds still under a mouse, or while the keyboard is on one of
-   its names. Not after a tap: a phone keeps :hover on what was last
-   tapped, and closing a champion's panel puts focus back on the name that
-   opened it, so the tape stood still until the reader tapped somewhere
-   else (owner, 27 Nov). Nor under a mouse left on it by the click that
-   closed the panel (.free, site.js), until it leaves. */
-@media (hover: hover) and (pointer: fine) {
-  .ticker:not(.free):hover .ticker-run {
-    animation-play-state: paused;
-  }
-}
-.ticker:has(:focus-visible) .ticker-run {
-  animation-play-state: paused;
-}
 :root:not([data-motion="paused"]) .stage-rays {
   animation: turn 30s linear infinite;
 }
@@ -2658,6 +2905,7 @@ a.btn-play:focus-visible::before {
 :root:not([data-motion="paused"]) .hero-in > :nth-child(n + 4) {
   animation-delay: 0.21s;
 }
+:root:not([data-motion="paused"]) :is(.way, .shop-panel).enter,
 :root:not([data-motion="paused"]) .plaza-scene.enter,
 :root:not([data-motion="paused"]) .move.pop,
 :root:not([data-motion="paused"]) .enter .raid-tx > *,
@@ -2684,14 +2932,7 @@ a.btn-play:focus-visible::before {
     animation-range: entry 0% entry 80%;
   }
   :root:not([data-motion="paused"])
-    :is(
-      .roster > li,
-      .modes > li,
-      .stores > li,
-      .raid-week,
-      .shop-show,
-      .plaza-show
-    ) {
+    :is(.roster > li, .stores > li, .raid-week, .shop-show, .plaza-show) {
     animation: rise linear both;
     animation-timeline: view();
     animation-range: entry var(--lag, 0%) entry calc(60% + var(--lag, 0%));
@@ -2716,8 +2957,7 @@ a.btn-play:focus-visible::before {
       entry 0% entry 80%,
       exit-crossing 0% exit-crossing 100%;
   }
-  :root:not([data-motion="paused"])
-    :is(.roster > li, .modes > li, .stores > li) {
+  :root:not([data-motion="paused"]) :is(.roster > li, .stores > li) {
     animation:
       rise linear both,
       lift-off linear none;
@@ -2771,8 +3011,11 @@ a.btn-play:focus-visible::before {
   /* A view() timeline follows the nearest scroll container, and
      overflow: hidden makes one: these bands clip instead (the same cut, not
      a scroller), so what is inside them follows the page. flow-root keeps
-     the block formatting context hidden gave them. */
-  .hero,
+     the block formatting context hidden gave them (the hero is a grid,
+     which makes one of its own). */
+  .hero {
+    overflow: clip;
+  }
   .app {
     display: flow-root;
     overflow: clip;
@@ -2803,26 +3046,8 @@ a.btn-play:focus-visible::before {
     animation-timeline: --hero-frame;
     animation-range: exit-crossing 0% exit-crossing 85%;
   }
-  :root:not([data-motion="paused"]) .hero-word {
-    animation: word-drift linear both;
-    animation-timeline: --hero;
-    animation-range: exit-crossing 0% exit-crossing 100%;
-  }
   /* 3. Cards in a row arrive one after another, left to right; the boss
      faces come in from above and below in turn. */
-  @media (min-width: 640px) and (max-width: 999px) {
-    .modes > li:nth-child(2n) {
-      --lag: 12%;
-    }
-  }
-  @media (min-width: 1000px) {
-    .modes > li:nth-child(3n + 2) {
-      --lag: 10%;
-    }
-    .modes > li:nth-child(3n) {
-      --lag: 20%;
-    }
-  }
   :root:not([data-motion="paused"]) .pick {
     animation: face-up linear both;
     animation-timeline: view();
@@ -2854,11 +3079,6 @@ a.btn-play:focus-visible::before {
 @keyframes sink-back {
   to {
     transform: scale(0.9) rotate(-1.5deg);
-  }
-}
-@keyframes word-drift {
-  to {
-    transform: translate(calc(-50% - 9vw), 38%) rotate(-6deg);
   }
 }
 @keyframes face-up {
@@ -3425,12 +3645,6 @@ button.btn-play:disabled {
   ::view-transition-new(*) {
     animation: none !important;
   }
-  .ticker {
-    overflow-x: auto;
-  }
-}
-[data-motion="paused"] .ticker {
-  overflow-x: auto;
 }
 
 /* ---------- /iphone/: the iPhone beta's short link ---------- */
@@ -3447,12 +3661,4 @@ button.btn-play:disabled {
 }
 .go-page p {
   color: var(--dim);
-}
-/* A phone stacks the hero's two buttons: one column, one width. */
-@media (max-width: 480px) {
-  .hero .cta {
-    display: grid;
-    width: max-content;
-    max-width: 100%;
-  }
 }
