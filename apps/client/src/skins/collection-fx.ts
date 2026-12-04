@@ -1205,6 +1205,33 @@ export const DRAWN_ENTRANCES: Record<string, DrawnEntrance> = {
   "rainbow-entrance": { length: ARCH.clouds[1], reach: { w: 256, h: 136, feet: 0.74 }, still: 0.55, draw: drawRainbowArch },
   ...RAID_DRAWN_ENTRANCES,
 };
+/** The room an entrance's burst takes in a thumbnail (DrawnEntrance.reach). */
+export type EntranceReach = DrawnEntrance["reach"];
+/** The usual thumbnail frame: a burst round the fighter's feet. */
+export const ENTRANCE_FRAME: EntranceReach = { w: 104, h: 92, feet: 0.82 };
+/**
+ * Bursts that need more room than the usual frame, so a thumbnail shows
+ * their columns of light whole and their rings and pops whole at the
+ * still (owner, 4 Dec 2026: Skyfall's tile cut off its top). Until then
+ * Skyfall's 144-unit column and Portal's 108-unit one were sliced flat by
+ * the tile's top edge, a Legendary flourish's column (Star tunnel, Nova)
+ * by a few units, Bubble's rings and Firecracker's pops at the sides, and
+ * the Gift box's lid and bow as they pop off its top.
+ * tests/unit/entrance-frame.test.ts checks every entrance against its
+ * frame; the match and the Shop's stage are not framed by this.
+ */
+const BURST_REACH: Record<string, EntranceReach> = {
+  "borealis-entrance": { w: 150, h: 168, feet: 0.875 },
+  "portal-entrance": { w: 120, h: 134, feet: 0.825 },
+  "galaxy-entrance": { w: 120, h: 108, feet: 0.77 },
+  "bubble-entrance": { w: 126, h: 124, feet: 0.73 },
+  "festival-entrance": { w: 126, h: 112, feet: 0.82 },
+  "nova-entrance": { w: 136, h: 112, feet: 0.83 },
+  "candy-entrance": { w: 120, h: 120, feet: 0.835 },
+};
+/** The room an entrance takes in a thumbnail: drawn, wide burst or usual. */
+export const entranceReach = (id: string): EntranceReach =>
+  DRAWN_ENTRANCES[id]?.reach ?? BURST_REACH[id] ?? ENTRANCE_FRAME;
 /** Draw an entrance's drawn part. False when it has none or has played. */
 export function drawCollectionEntrance(under: G, id: string, x: number, y: number, sc: number, t: number) {
   const drawn = DRAWN_ENTRANCES[id];
