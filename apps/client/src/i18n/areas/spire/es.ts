@@ -248,6 +248,10 @@ const lines: Lines<typeof spire> = {
   "spire.hud.wave.one": "Piso {floor} · Oleada {wave}/{waves} · {n} Eco",
   "spire.hud.wave.other": "Piso {floor} · Oleada {wave}/{waves} · {n} Ecos",
   "spire.hud.waveLabel": "Oleada {wave}/{waves}",
+  "spire.hud.reeling": "ATURDIDO · ¡PÉGALE YA!",
+  "spire.down.cause": "Te tumbaron los Ecos",
+  "spire.down.tip":
+    "Fíjate cuando un Eco carga su ataque y esquívalo, como en una partida.",
   "spire.cue.bossCleared": "¡Venciste a {boss}! Piso {floor} superado.",
   "spire.cue.cleared": "¡Piso {floor} superado! Se abre la escalera…",
   "spire.cue.reels": "¡El capitán se tambalea, pégale ya!",

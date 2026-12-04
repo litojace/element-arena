@@ -297,6 +297,10 @@ export const spire = {
   "spire.hud.wave.one": "Floor {floor} · Wave {wave}/{waves} · {n} Echo",
   "spire.hud.wave.other": "Floor {floor} · Wave {wave}/{waves} · {n} Echoes",
   "spire.hud.waveLabel": "Wave {wave}/{waves}",
+  "spire.hud.reeling": "REELING · HIT IT NOW",
+  "spire.down.cause": "Downed by the Echoes",
+  "spire.down.tip":
+    "Watch an Echo's wind-up and dodge it, as you would in a match.",
   "spire.cue.bossCleared": "{boss} kneels! Floor {floor} cleared.",
   "spire.cue.cleared": "Floor {floor} cleared! The stairs open…",
   "spire.cue.reels": "The captain reels — hit it now!",

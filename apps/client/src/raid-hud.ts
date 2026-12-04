@@ -13,7 +13,7 @@ import { healthTrail } from "./raid-health-trail";
 import { twinBars, type TwinBarView } from "./storm-twins-controls";
 import { raidCue } from "./raid-presentation";
 import { prismRelayHold } from "../../../packages/shared/src/raid";
-import { t } from "./i18n";
+import { locale, t } from "./i18n";
 import { raidBossTitle } from "./raid-words";
 import type { Fighter, Snapshot } from "@arena/shared";
 import {
@@ -36,6 +36,27 @@ const time = (s: number) =>
   `${Math.floor(s / 60)}:${Math.floor(s % 60)
     .toString()
     .padStart(2, "0")}`;
+
+/**
+ * A Spire floor's HUD title in the player's language, in capitals ("THE
+ * SPIRE · FLOOR 7", or the floor and its elite). Worded once per floor:
+ * the HUD is painted with every snapshot.
+ */
+const spireTitles = new Map<string, string>();
+function spireTitle(floor: number, elite?: string) {
+  const key = `${floor}|${elite ?? ""}`;
+  let title = spireTitles.get(key);
+  if (title === undefined) {
+    title = (
+      elite
+        ? t("spire.floorTitle", { floor, name: elite })
+        : t("spire.kicker", { floor })
+    ).toLocaleUpperCase(locale());
+    spireTitles.set(key, title);
+  }
+  return title;
+}
+
 /** Phase thresholds on the health bar (rite choices open there). */
 const MARKS = [67, 33] as const;
 const TWIN_COLOURS = ["#ffe18b", "#8edfff"] as const;
@@ -183,15 +204,15 @@ export function spireHudView(state: Snapshot): RaidHudView {
   return {
     key: `spire|${s.kind}|${elite ? "elite" : `floor|${s.waves}`}`,
     stormTwins: false,
-    title: elite
-      ? `FLOOR ${s.floor} · ${elite.name.toUpperCase()}`
-      : `THE SPIRE · FLOOR ${s.floor}`,
+    title: spireTitle(s.floor, elite?.name),
     phase: 1,
     health,
     trail: healthTrail(elite ? `spire:elite` : `spire:floor`, health),
     stagger: r.staggerUntil > state.time ? 100 : r.stagger,
     staggerLabel:
-      r.staggerUntil > state.time ? "REELING · HIT IT NOW" : "STAGGER",
+      r.staggerUntil > state.time
+        ? t("spire.hud.reeling")
+        : t("raid.hud.stagger"),
     cue: spireCue(state),
     elapsed: time(Math.max(0, s.limit - r.elapsed)),
     twins: [],

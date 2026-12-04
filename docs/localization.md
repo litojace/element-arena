@@ -54,8 +54,8 @@ do it, nobody is stopped by a language screen before playing:
 - `?lang=vi` (or `es`, `zh-Hans`, `ja`, `ko`, `en`) in the address picks one
   and keeps it, for reviewing a language on any device.
 
-Screens still in the "later" rows above show English inside a translated
-game until their turn comes.
+Every screen players see is translated. New words go through `t()` in all
+six languages in the same change, as the rules below say.
 
 ## Rules for the code
 

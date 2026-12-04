@@ -831,14 +831,14 @@ export function downedCard(state: Snapshot, myId: string) {
   const causeText = cause
     ? t("raid.down.hitBy", { attack: attackName(cause) })
     : r.spire
-      ? "Downed by the Echoes"
+      ? t("spire.down.cause")
       : r.closingRadius
         ? t("raid.down.ring")
         : "";
   const tip = cause
     ? attackTip(cause)
     : r.spire
-      ? "Watch an Echo's wind-up and dodge it, as you would in a match."
+      ? t("spire.down.tip")
       : t("raid.down.ringTip");
   return `<div class="raid-revive-head">${menuIcon("motion")}<b>${escape(head)}</b><span>${percent}%</span></div><div class="raid-revive-progress" role="progressbar" aria-label="${escape(t("raid.down.progress"))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><i style="width:${percent}%"></i></div><p class="raid-revive-instruction">${escape(instruction)}</p>${causeText ? `<small class="raid-revive-cause" title="${escape(tip)}">${escape(causeText)}</small>` : ""}`;
 }

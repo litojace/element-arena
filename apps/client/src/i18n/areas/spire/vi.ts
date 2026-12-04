@@ -245,6 +245,10 @@ const lines: Lines<typeof spire> = {
   "spire.hud.wave.one": "Tầng {floor} · Đợt {wave}/{waves} · {n} Echo",
   "spire.hud.wave.other": "Tầng {floor} · Đợt {wave}/{waves} · {n} Echo",
   "spire.hud.waveLabel": "Đợt {wave}/{waves}",
+  "spire.hud.reeling": "CHOÁNG · ĐÁNH LIỀN!",
+  "spire.down.cause": "Bị Echo hạ gục rồi",
+  "spire.down.tip":
+    "Canh lúc Echo vung chiêu rồi né, như đánh trận thường nha.",
   "spire.cue.bossCleared": "{boss} quỳ gối rồi! Qua tầng {floor}.",
   "spire.cue.cleared": "Qua tầng {floor}! Cầu thang mở ra…",
   "spire.cue.reels": "Đội trưởng choáng rồi — đánh ngay!",

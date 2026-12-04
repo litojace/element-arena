@@ -4644,6 +4644,7 @@ const HUD = {
   overtime: t("match.hud.overtime"),
   ring: t("match.hud.ring"),
   raid: t("match.hud.raid"),
+  spire: t("spire.name"),
   practiceKind: t("match.hud.practiceKind"),
   boss: t("match.hud.boss"),
   online: t("match.hud.online"),
@@ -4856,7 +4857,7 @@ function renderBattle() {
   );
   setHudText(
     $("network"),
-    `${state.raid?.spire ? "The Spire" : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
+    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : ARENAS[state.arena!].name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
   );
   const seconds = Math.ceil(state.remaining);
   setHudText(
