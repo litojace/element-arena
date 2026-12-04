@@ -1,5 +1,6 @@
 import { confirmAge, saidUnderAge } from "./age-gate";
 import { t, translated } from "./i18n";
+import { serverText } from "./i18n/server-text";
 import {
   isNativeApp,
   nativePlatform,
@@ -916,7 +917,7 @@ export class AccountUI {
     const value = await response.json();
     if (!response.ok)
       throw Object.assign(
-        new Error(value.error ?? t("welcome.requestFailed")),
+        new Error(serverText(value.error) ?? t("welcome.requestFailed")),
         {
           status: response.status,
         },
@@ -1027,7 +1028,7 @@ export class AccountUI {
       error?: string;
     };
     if (!response.ok || !isAvatar(reply.avatar))
-      throw new Error(reply.error ?? t("welcome.photo.saveFailed"));
+      throw new Error(serverText(reply.error) ?? t("welcome.photo.saveFailed"));
     this.avatar = reply.avatar as string;
     this.syncAvatar();
     this.hooks.onChange();

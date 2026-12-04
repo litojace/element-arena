@@ -281,6 +281,7 @@ import {
   translated,
   type Locale,
 } from "./i18n";
+import { serverText } from "./i18n/server-text";
 import { abilityIcon } from "./ability-icons";
 import { TouchControls } from "./touch-controls";
 import type Phaser from "phaser";
@@ -1215,6 +1216,8 @@ let toastWait = 0;
  */
 type ToastKind = "ok" | "warn" | "error";
 function toast(message: string, kind?: ToastKind) {
+  // Often the server's own words (a reply's error): in the player's language.
+  message = serverText(message);
   if (curtainCovers()) {
     toastWaiting = message;
     toastWaitingKind = kind;

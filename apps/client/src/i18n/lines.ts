@@ -12,6 +12,7 @@ import { players } from "./areas/players/en";
 import { progress } from "./areas/progress/en";
 import { quips } from "./areas/quips/en";
 import { results } from "./areas/results/en";
+import { server } from "./areas/server/en";
 import { settings } from "./areas/settings/en";
 import { welcome } from "./areas/welcome/en";
 import type { Lines, Locale } from "./define";
@@ -33,6 +34,7 @@ const AREAS = [
   welcome,
   front,
   lobby,
+  server,
 ] as const;
 
 type Area = (typeof AREAS)[number];

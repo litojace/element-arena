@@ -1,0 +1,225 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
+import { serverKey, serverText } from "../../apps/client/src/i18n/server-text";
+
+// The server's messages in six languages (i18n/areas/server/, server-text.ts).
+// The server words its replies in English and the app looks each one up by
+// its exact words: so every message a player can see needs its line, word
+// for word, or it reaches them in English.
+
+const en = MESSAGES.en as Record<string, string>;
+const root = join(__dirname, "../..");
+
+/**
+ * Where the server words what players read: `fail(cb, "…")`,
+ * `new AccountError(status, "…")`, `new Error("…")`, `{ error | reason |
+ * message: "…" }`, `x.error = "…"`, a `…MESSAGE` constant, a `reason = "…"`
+ * default and a sentence returned from a function. Raids' and the Spire's
+ * call-outs (raid*.ts, spire.ts) are their own lines, not here. The shared
+ * chat rules the server answers with are read too.
+ */
+function messages(): { at: string; text: string }[] {
+  const files = readdirSync(join(root, "apps/server/src"))
+    .filter(
+      (f) =>
+        f.endsWith(".ts") &&
+        !f.includes(".test.") &&
+        !f.startsWith("raid") &&
+        !f.startsWith("spire"),
+    )
+    .map((f) => `apps/server/src/${f}`)
+    .concat([
+      "packages/shared/src/chat.ts",
+      "packages/shared/src/chat-filter.ts",
+    ]);
+  const found: { at: string; text: string }[] = [];
+  for (const file of files) {
+    const source = ts.createSourceFile(
+      file,
+      readFileSync(join(root, file), "utf8"),
+      ts.ScriptTarget.Latest,
+      true,
+    );
+    const visit = (node: ts.Node) => {
+      if (
+        ts.isStringLiteral(node) ||
+        ts.isNoSubstitutionTemplateLiteral(node) ||
+        ts.isTemplateExpression(node)
+      ) {
+        // Through `a ? "x" : "y"`, `(…)` and `x ?? "y"` to what takes it.
+        let at: ts.Node = node;
+        let up = node.parent;
+        while (
+          (ts.isConditionalExpression(up) && up.condition !== at) ||
+          ts.isParenthesizedExpression(up) ||
+          (ts.isBinaryExpression(up) &&
+            ["??", "||"].includes(up.operatorToken.getText()) &&
+            up.right === at)
+        ) {
+          at = up;
+          up = up.parent;
+        }
+        const callee =
+          ts.isCallExpression(up) || ts.isNewExpression(up)
+            ? up.expression.getText()
+            : "";
+        const sentence = /^[A-Z].*[.!?…]$/s;
+        const text = ts.isTemplateExpression(node)
+          ? // A sample for each ${…}: a number fits a name too.
+            node.head.text +
+            node.templateSpans.map((s) => "7" + s.literal.text).join("")
+          : node.text;
+        const shown =
+          (callee === "fail" &&
+            (up as ts.CallExpression).arguments[1] === at) ||
+          (callee === "AccountError" &&
+            (up as ts.NewExpression).arguments?.[1] === at) ||
+          (callee === "Error" &&
+            (up as ts.NewExpression).arguments?.[0] === at) ||
+          (ts.isPropertyAssignment(up) &&
+            ["error", "reason", "message"].includes(up.name.getText())) ||
+          (ts.isBinaryExpression(up) &&
+            up.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+            /\.(error|reason|message)$/.test(up.left.getText())) ||
+          (ts.isVariableDeclaration(up) &&
+            /(MESSAGE|^CHAT_NO_\w+)$/.test(up.name.getText())) ||
+          (ts.isParameter(up) &&
+            ["reason", "message", "error"].includes(up.name.getText())) ||
+          (ts.isReturnStatement(up) && sentence.test(text));
+        if (shown && text) {
+          const line = source.getLineAndCharacterOfPosition(node.getStart());
+          found.push({ at: `${file}:${line.line + 1}`, text });
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  return found;
+}
+
+/**
+ * What stays English, and why: words for whoever runs the server (setup,
+ * the database's migrations, admin tools), the server's own log, and
+ * mistakes only a broken or altered app can make.
+ */
+const NOT_FOR_PLAYERS: readonly (string | RegExp)[] = [
+  // Setting the server up.
+  /^The database needs an update/,
+  /^Shop appearance support needs a database update/,
+  /^Your appearance couldn't be kept: the database's raid functions/,
+  "Accounts are not configured yet.",
+  "Server storage is not configured.",
+  "Apple tokens are unavailable.",
+  "Raid rewards require server storage configuration.",
+  "Plaza rewards require server storage configuration.",
+  "Coins require server storage configuration.",
+  "Account storage is unavailable. Check the Supabase migration.",
+  "Friends' ratings and recent players need server storage configuration.",
+  "Notifications aren't set up on the server.",
+  "Raid rewards need server storage configuration.",
+  "Spire progress needs server storage.",
+  "This origin is not allowed.",
+  "Unknown API endpoint.",
+  // The owner's admin tools.
+  "Admin access is required.",
+  "Administrators cannot delete their own account here.",
+  "Invalid report filter.",
+  // The server's own log and errors it never sends.
+  "unknown",
+  "Apple's answer had no player id.",
+  "Raids never enter the PvP match ledger.",
+  "Progress took too long",
+  /^lookup /,
+  // Only an app out of step with the server sends these.
+  "Instructions are not awaiting confirmation.",
+];
+const exempt = (text: string) =>
+  NOT_FOR_PLAYERS.some((e) =>
+    typeof e === "string" ? e === text : e.test(text),
+  );
+
+/** The English line a message matched, filled as the app would. */
+function lineFor(text: string) {
+  const found = serverKey(text);
+  if (!found) return undefined;
+  return en[found.key].replace(/\{(\w+)\}/g, (_, n) => found.params?.[n] ?? "");
+}
+
+describe("the server's messages", () => {
+  const said = messages();
+
+  it("finds the messages to check", () => {
+    expect(said.length).toBeGreaterThan(150);
+    expect(said.map((m) => m.text)).toContain("That party is full.");
+  });
+
+  it("each have a line, word for word", () => {
+    const missing = said
+      .filter((m) => !exempt(m.text) && lineFor(m.text) !== m.text)
+      .map((m) => `${m.at}: ${m.text}`);
+    expect(missing).toEqual([]);
+  });
+
+  it("has no line the server no longer says", () => {
+    const keys = new Set(
+      said.map((m) => serverKey(m.text)?.key).filter(Boolean),
+    );
+    const stale = Object.keys(en).filter(
+      (k) =>
+        k.startsWith("server.") &&
+        !k.startsWith("server.db.") &&
+        !keys.has(k as never),
+    );
+    expect(stale).toEqual([]);
+  });
+
+  it("has the database's refusals word for word", () => {
+    const dir = join(root, "supabase/migrations");
+    const raised = new Set<string>();
+    for (const f of readdirSync(dir))
+      for (const m of readFileSync(join(dir, f), "utf8").matchAll(
+        /raise exception '((?:[^']|'')*)'/gi,
+      ))
+        raised.add(m[1].replace(/''/g, "'"));
+    const missing = Object.entries(en)
+      .filter(([k]) => k.startsWith("server.db."))
+      .filter(([, line]) => !raised.has(line.replace(/\{\w+\}/g, "%")))
+      .map(([k]) => k);
+    expect(missing).toEqual([]);
+  });
+});
+
+describe("serverText", () => {
+  it("gives a known message's line, and an unknown one as sent", () => {
+    expect(serverText("That party is full.")).toBe("That party is full.");
+    expect(serverKey("That party is full.")?.key).toBe("server.party.full");
+    expect(serverText("Something new from a newer server.")).toBe(
+      "Something new from a newer server.",
+    );
+    expect(serverText(undefined)).toBeUndefined();
+  });
+
+  it("carries a name or a number into the line", () => {
+    expect(serverKey("Mochi Bun went offline.")).toEqual({
+      key: "server.friends.wentOffline",
+      params: { name: "Mochi Bun" },
+    });
+    expect(serverKey("A party has at most 4 players.")).toEqual({
+      key: "server.party.max",
+      params: { count: "4" },
+    });
+  });
+
+  it("has every language's line for each", () => {
+    for (const [id, lines] of Object.entries(MESSAGES))
+      for (const key of Object.keys(en).filter((k) => k.startsWith("server.")))
+        expect(
+          (lines as Record<string, string>)[key],
+          `${id} ${key}`,
+        ).toBeTruthy();
+  });
+});

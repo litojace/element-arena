@@ -29,6 +29,7 @@ import {
 } from "../../../../packages/shared/src/chat";
 import { filterChat } from "../../../../packages/shared/src/chat-filter";
 import { iconLabel, menuIcon } from "../menu-icons";
+import { serverText } from "../i18n/server-text";
 import { setHudAttribute, setHudHidden, setHudText } from "../hud-dom";
 import { needsStamp, stampLong, stampText } from "./chat-time";
 import type { PushState } from "./push-setup";
@@ -206,7 +207,8 @@ export function mountChat(hooks: ChatHooks): ChatView {
   let noteTimer = 0;
 
   const say = (text: string) => {
-    note.textContent = text;
+    // Often the server's own words (a reply's error): in the player's language.
+    note.textContent = serverText(text);
     clearTimeout(noteTimer);
     noteTimer = window.setTimeout(() => (note.textContent = ""), 4000);
   };

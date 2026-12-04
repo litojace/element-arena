@@ -15,6 +15,7 @@ import fighters from "../areas/fighters/ja";
 import welcome from "../areas/welcome/ja";
 import front from "../areas/front/ja";
 import lobby from "../areas/lobby/ja";
+import server from "../areas/server/ja";
 
 const lines: Messages = {
   ...settings,
@@ -28,5 +29,6 @@ const lines: Messages = {
   ...welcome,
   ...front,
   ...lobby,
+  ...server,
 };
 export default lines;
