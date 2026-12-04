@@ -43,7 +43,7 @@ const html = readFileSync(path.join(SITE, "index.html"), "utf8")
 const css = readFileSync(path.join(SITE, "site.css"), "utf8");
 const GAME = "https://play.tussletails.com/";
 /** The game's Instagram (docs/instagram.md). */
-const INSTAGRAM = "https://www.instagram.com/elementarena.usa/";
+const INSTAGRAM = "https://www.instagram.com/tussletails/";
 
 /** The site's config (tools/write-config.mjs): written at deploy, not in the repo. */
 const DEPLOY_CONFIG = "/config.js";

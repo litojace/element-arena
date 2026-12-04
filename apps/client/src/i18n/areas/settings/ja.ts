@@ -93,8 +93,7 @@ const lines: Lines<typeof settings> = {
   "settings.beta.note":
     "ゲームはまだまだ成長中で、変わることもあるよ。感想を聞かせてね！",
   "settings.beta.button": "サポート",
-  "settings.instagram.note":
-    "@elementarena.usa：最新情報、新キャラ、神クリップ。",
+  "settings.instagram.note": "@tussletails：最新情報、新キャラ、神クリップ。",
   "settings.credits": "クレジット",
   "settings.credits.note": "このゲームを作った人と、使ったもの。",
   "settings.privacy": "プライバシーポリシー",

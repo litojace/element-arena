@@ -92,7 +92,7 @@ const lines: Lines<typeof settings> = {
   "settings.beta.note":
     "게임은 아직 쑥쑥 크는 중이라 바뀔 수 있어요. 의견 들려주세요!",
   "settings.beta.button": "지원",
-  "settings.instagram.note": "@elementarena.usa: 소식, 새 캐릭터, 꿀잼 클립.",
+  "settings.instagram.note": "@tussletails: 소식, 새 캐릭터, 꿀잼 클립.",
   "settings.credits": "크레딧",
   "settings.credits.note": "이 게임을 만든 사람들과 도구.",
   "settings.privacy": "개인정보 처리방침",
