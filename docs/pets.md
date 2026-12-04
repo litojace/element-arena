@@ -375,3 +375,21 @@ So a pet wins about 3–4 more of every 100 duels against the Expert bot and
 5–10 more against Hard: a help worth paying for, never a sure win. To turn
 one down, change its `chance` or `cooldown` in `pets.ts` and measure again. None of it applies in a match
 against a person.
+
+### Against bots that bring pets (4 Dec)
+
+Since bots bring a pet of the player's species ("Bots bring pets too"), the
+numbers above are what a pet is worth in raids and the Spire, not against
+bots. `PET_MIRROR=1 npx tsx scripts/balance/pet-edge.ts …` gives the other
+side the same species, as a bot now has, and pairs each game with the same
+game with no pets. Same seeds and pairings as above (612 duels each):
+
+| Pet               | Expert: edge | Expert: pet side wins | Hard: edge | Hard: pet side wins | Powers a match (both pets) |
+| ----------------- | ------------ | --------------------- | ---------- | ------------------- | -------------------------- |
+| Sproutling (Mend) | +0.2 ±3.4    | 51.5%                 | +2.5 ±4.4  | 50.0%               | 7.0–7.1                    |
+| Quillpup (Thorns) | −3.6 ±3.7    | 47.7%                 | +1.3 ±4.7  | 48.9%               | 4.7–4.9                    |
+| Shellkin (Guard)  | −2.3 ±3.1    | 49.0%                 | +4.6 ±4.1  | 52.1%               | 3.1–3.4                    |
+
+(± is 95%.) Both sides carry the same power and the sides swap, so the true
+edge is zero: every number is within the noise, and the earlier +3 to +10
+is gone. HARD_SHELLKIN_RERUN
