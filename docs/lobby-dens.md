@@ -90,8 +90,32 @@ earned in the game, not real money.
 - Nothing moves for **Reduce motion** (`:where([data-motion="reduced"])`),
   **Low graphics** or in a thumbnail (`.den-art.is-still`).
 - A free den moves a little, a level den more, a bought den the most.
+- The loop is the one endless CSS animation Poster allows besides the
+  title's sunburst (`tests/unit/ui-theme.test.ts`, `docs/ui-themes.md`). It
+  pauses while a screen covers the Lobby (`.lobby-layer.is-covered`).
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
+
+## What the motion costs
+
+Measured 4 Dec 2026 in headless Chrome at 844×390, 4× CPU slowdown, 10 s in
+the Lobby on High graphics, the harness drawing on the CPU (so frames are
+low everywhere; compare the rows, not the numbers with a phone):
+
+| Den behind the stage | Frames drawn | Style recalculations |
+| -------------------- | ------------ | -------------------- |
+| none moving          | about 275    | (fighter only)       |
+| Clubhouse            | 190–245      | about 246            |
+| Snow Cabin           | about 237    | —                    |
+| Space Deck           | 207–225      | about 214            |
+
+A running animation restyles once per frame, and most of the cost is that
+fixed recalculation, not the number of pieces: one small moving piece
+costs nearly as much as a full den. `contain: strict` on the den did not
+change it, and stepping the motion at 20 fps halved the recalculations
+without drawing measurably more frames, so the motion stays plain CSS.
+Players who want the Lobby still have Reduce motion and Low graphics, and
+nothing of it runs in a battle.
 
 ## Tests
 

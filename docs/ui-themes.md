@@ -129,6 +129,16 @@ battle canvas, which no look touches) and the frame-rate profiles
     either way; on the title the sunburst already draws every frame and the
     glint adds nothing measurable. On Low graphics and with Reduce motion,
     the only settings where those screens rest, there is no glint.
+  - **The Lobby's den, by the owner's leave (4 Dec 2026):** "làm chi tiết
+    và sinh động hơn nữa" (more detailed and lively). Each den's moving
+    pieces (`.den-m`, `themes/poster/lobby-dens.css`) loop for ever: the
+    one endless rule the unit test allows in that file. They pause while a
+    screen covers the Lobby (`.lobby-layer.is-covered`), stop with Reduce
+    motion, on Low graphics and in the picker's thumbnails (`.is-still`),
+    and the Lobby leaves the page for a battle and the Plaza, so they never
+    run in a fight. They cost main-thread time while the Lobby shows: one
+    style recalculation per frame (measured below in `docs/lobby-dens.md`).
+    `tests/visual/lobby-dens.spec.ts`.
 - Fonts are self-hosted woff2 (latin and Vietnamese subsets) with their OFL
   licence files, inside the folder (`font-src 'self'` is already allowed).
 - Markup Poster added while the look underneath was still there sits in the
