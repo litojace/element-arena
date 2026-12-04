@@ -5,7 +5,10 @@ import {
   previewViewBox,
   shopPreviewCamera,
   shopPreviewZoom,
+  stageSideRoom,
+  stageSideZoom,
 } from "../../apps/client/src/shop-preview-layout";
+import { DRAWN_ENTRANCES } from "../../apps/client/src/skins/collection-fx";
 import { WORLD_ART } from "../../packages/shared/src/world-art";
 
 /**
@@ -72,6 +75,42 @@ describe("the Shop's preview camera", () => {
     // A short stage: smaller, so all of it fits.
     expect(shopPreviewCamera("victory", 240).zoom).toBeLessThan(
       shopPreviewZoom("victory", 240),
+    );
+  });
+
+  it("fits a drawn entrance's width on a phone's narrow stage (Rainbow's arch)", () => {
+    // 667×375 (measured 4 Dec 2026): 314 px of canvas in a 210 px stage,
+    // the fighter at the stage's middle.
+    const el = (left: number, width: number) =>
+      ({
+        getBoundingClientRect: () => ({ left, width, right: left + width }),
+      }) as unknown as Element;
+    const room = stageSideRoom(el(38, 314), el(90, 210));
+    expect(room).toBeCloseTo((105 * 400) / 314, 1);
+    expect(stageSideRoom(el(38, 314), null)).toBe(Infinity);
+    const half = DRAWN_ENTRANCES["rainbow-entrance"].reach.w / 2;
+    const limit = stageSideZoom(room, half);
+    const height = 363,
+      top = 41.5;
+    const cam = shopPreviewCamera("entrance", height, top, limit);
+    // The arch's reach, to either side of the fighter, inside the stage.
+    expect(half * scale * cam.zoom).toBeLessThanOrEqual(room + 1e-9);
+    expect(cam.zoom).toBeLessThan(
+      shopPreviewCamera("entrance", height, top).zoom,
+    );
+    // Still all of it from top to floor, the fighter's feet a little
+    // higher than before but on the stage.
+    const at = (worldY: number) =>
+      height / 2 + (worldY - cam.centerY) * cam.zoom;
+    expect(at(y - PREVIEW_FX_TOP * scale)).toBeGreaterThanOrEqual(0);
+    expect(at(y + WORLD_ART.fighterFeet * scale)).toBeLessThanOrEqual(height);
+    // Nothing changes without a drawn entrance, or where the stage is wide.
+    expect(stageSideZoom(room, 0)).toBe(Infinity);
+    expect(shopPreviewCamera("entrance", height, top, Infinity)).toEqual(
+      shopPreviewCamera("entrance", height, top),
+    );
+    expect(shopPreviewCamera("entrance", height, top, 5)).toEqual(
+      shopPreviewCamera("entrance", height, top),
     );
   });
 });

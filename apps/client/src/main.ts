@@ -446,6 +446,7 @@ import {
   setVibration,
   vibrationOn,
 } from "./game-feel";
+import { battleNumber } from "./battle-numbers";
 import {
   reducedMotion as reducedMotionChoice,
   reducedMotionQuery,
@@ -8636,24 +8637,20 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         onComplete: () => ring.destroy(),
       });
     }
-    if (event.value) {
-      const bank = event.abilityId === "gem-bank",
-        heal = event.kind === "heal" || bank,
-        energy = event.kind === "heal" && event.abilityId === "energy-orb";
-      const strength = hitStrength(event.value, event.ko);
-      const value = event.value.toLocaleString(undefined, {
-        maximumFractionDigits: 1,
-      });
+    // Damage, healing, ultimate charge and banked gems only: other events'
+    // values are not numbers to show (battle-numbers.ts).
+    const number = battleNumber(event);
+    if (number) {
+      const bank = number.kind === "bank",
+        heal = number.kind !== "damage",
+        energy = number.kind === "ult";
+      const strength = hitStrength(event.value ?? 0, event.ko);
       const label = kit
         .addBattleText(
           this,
           event.x,
           event.y - 45,
-          bank
-            ? `+${value} GEM${event.value === 1 ? "" : "S"} BANKED`
-            : energy
-              ? `+${value}% ULT`
-              : `${heal ? "+" : "−"}${value}`,
+          number.text,
           {
             fontFamily: "DM Sans, sans-serif",
             fontStyle: "bold",
