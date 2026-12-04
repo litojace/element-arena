@@ -10,7 +10,9 @@
  * (plaza-depth.ts). No particles or glows: a skin's rarity shows in the
  * picture, and in a match. With Reduce motion it stands still beside its
  * person; it still follows them. It keeps out of what is solid, as its
- * person does: never in the pond or a wall.
+ * person does: never in the pond or a wall. Like its person it shows its
+ * face walking down, its back walking up and its side walking across
+ * (plaza-view.ts), and its face again once it stands a moment.
  */
 import {
   PET_SKIN_BY_ID,
@@ -23,17 +25,26 @@ import {
   paintPet,
   paintPetParts,
   type PetPart,
+  type PetParts,
 } from "../pets/pet-paint";
+import { PET_VIEWS, type PetView } from "../pets/pet-art";
+import {
+  stepPlazaView,
+  type PlazaView,
+  type PlazaViewState,
+} from "./plaza-view";
 import {
   PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
+  spinTurn,
   trickPose,
   type Mat,
   type PetBone,
   type PetTrick,
 } from "../pets/pet-rig";
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
+import { PetRoam, stroll } from "../pets/pet-roam";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 import { petSkinName } from "../cosmetic-names";
 
@@ -55,6 +66,23 @@ const PLAZA_PET_NEAR = 6;
 export const PET_RIG_MAX = 12;
 /** Further than this (a teleport, joining): it is just there. */
 const SNAP = 320;
+/**
+ * Its wanders (pet-roam.ts): after 2.5 s of its person standing still, a
+ * stroll at about a third of a walker's pace to spots 38–80 px round them
+ * (a step or two past their shadow), the ground's depth halving up and down.
+ */
+/** Open ground: walls, houses, trees, the pond leave a pet standing here. */
+function plazaGround(x: number, y: number) {
+  const b = plazaCollide({ x, y });
+  return Math.abs(b.x - x) < 0.5 && Math.abs(b.y - y) < 0.5;
+}
+export const PET_ROAM = {
+  after: 2.5,
+  near: 38,
+  far: 80,
+  speed: 70,
+  depth: 0.55,
+} as const;
 
 /** Who a pet follows: a body in the Plaza. */
 export interface PetOwner {
@@ -106,9 +134,13 @@ export class PlazaPet {
   tagT = 0;
   /** Seconds until it may greet another pet again. */
   greetCd = 0;
-  private art?: HTMLCanvasElement;
+  /** Its picture in each view, as each is painted. */
+  private art: Partial<Record<PetView, HTMLCanvasElement>> = {};
+  /** Which way it shows itself (plaza-view.ts: as its person does). */
+  view: PetView = "front";
+  private heading: PlazaViewState = {};
   /** Its parts, to move like a fighter (pets/pet-rig.ts); once asked for. */
-  private parts?: PetPart[];
+  private parts?: PetParts;
   private partsAsked = false;
   /** Its walk, breath, blinks and tricks, part by part. */
   readonly anim: PetAnimator;
@@ -117,13 +149,17 @@ export class PlazaPet {
   private speed = 0;
   private side = -1;
   private pose = { lift: 0, tilt: 0, sx: 1, sy: 1 };
+  /** Its own wanders while its person stands (pet-roam.ts). */
+  readonly roam: PetRoam;
   constructor(skin: PetSkin) {
     this.skin = skin;
+    this.roam = new PetRoam(PET_ROAM, petCount + 1);
     this.label = petSkinName(skin);
     this.anim = new PetAnimator(skin, ++petCount);
-    void paintPet(skin).then((c) => {
-      this.art = c;
-    });
+    for (const view of PET_VIEWS)
+      void paintPet(skin, view).then((c) => {
+        if (c) this.art[view] = c;
+      });
   }
   /** Its parts are painted: it moves part by part (not with Reduce motion or at Low). */
   get rigged() {
@@ -131,7 +167,7 @@ export class PlazaPet {
   }
   /** Painted and placed: something to draw. */
   get ready() {
-    return !!this.art && Number.isFinite(this.x);
+    return !!this.art.front && Number.isFinite(this.x);
   }
   /** Do `trick` now, for `seconds` (its usual length otherwise). */
   play(trick: PetTrick, seconds = PET_TRICK_SECONDS[trick], lookX?: number) {
@@ -145,7 +181,12 @@ export class PlazaPet {
   }
   /** Follow its person one frame (`dt` seconds, `time` seconds). */
   step(o: PetOwner, dt: number, time: number, reduced: boolean) {
-    if (o.face) this.side = o.face > 0 ? -1 : 1;
+    if (o.face) {
+      const side = o.face > 0 ? -1 : 1;
+      // Its person turned round: back to heel, on its new side.
+      if (side !== this.side) this.roam.reset();
+      this.side = side;
+    }
     const tx = o.x + this.side * PLAZA_PET_BEHIND,
       ty = o.y + PLAZA_PET_NEAR;
     if (
@@ -155,11 +196,36 @@ export class PlazaPet {
       this.x = tx;
       this.y = ty;
     }
-    const k = 1 - Math.exp(-Math.max(0, dt) / 0.15),
-      x0 = this.x,
+    const x0 = this.x,
       y0 = this.y;
-    this.x += (tx - this.x) * k;
-    this.y += (ty - this.y) * k;
+    // Its person stood still a while: it potters about them (pet-roam.ts);
+    // never with Reduce motion. A trick under way holds it where it is.
+    const roam = reduced
+      ? (this.roam.reset(), null)
+      : this.roam.step(
+          o.x,
+          o.y,
+          this.x,
+          this.y,
+          dt,
+          this.trickT > 0,
+          plazaGround,
+        );
+    if (roam) {
+      if (roam.walking && this.trickT <= 0) {
+        const p = stroll(this.x, this.y, roam.x, roam.y, PET_ROAM.speed, dt);
+        // Something solid in the way: it stops short.
+        if (plazaGround(p.x, p.y)) {
+          this.x = p.x;
+          this.y = p.y;
+        } else this.roam.halt();
+      }
+      if (roam.trick) this.play(roam.trick);
+    } else {
+      const k = 1 - Math.exp(-Math.max(0, dt) / 0.15);
+      this.x += (tx - this.x) * k;
+      this.y += (ty - this.y) * k;
+    }
     // Solid as the art: out of houses, trees, the fountain and the pond
     // (on the dock, kept on its planks), as a walker is (plazaCollide).
     plazaCollide(this);
@@ -168,12 +234,20 @@ export class PlazaPet {
       dy = this.y - y0;
     const v = Math.hypot(dx, dy) / Math.max(1e-3, dt);
     this.moving = v > 20;
+    // Face, back or side by how it moves, as its person; a trick keeps the
+    // face it was made for.
+    this.heading.vx = dx / Math.max(1e-3, dt);
+    this.heading.vy = dy / Math.max(1e-3, dt);
+    this.view = PET_VIEW[stepPlazaView(this.heading, dt, this.trickT > 0)];
     // Its pace in its own lengths a second, smoothed (feet step to it).
     this.speed +=
       ((this.moving ? v : 0) / PLAZA_PET_PX - this.speed) *
       Math.min(1, dt * 12);
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
-    else if (!this.moving) this.flip = o.face > 0;
+    else if (roam?.faceOwner && Math.abs(o.x - this.x) > 2)
+      // At its spot it looks back at its person.
+      this.flip = o.x > this.x;
+    else if (!this.moving && !roam) this.flip = o.face > 0;
     this.tagT = Math.max(0, this.tagT - dt);
     this.greetCd = Math.max(0, this.greetCd - dt);
     if (this.trickT > 0) {
@@ -207,6 +281,7 @@ export class PlazaPet {
         trick,
         trickP: trick ? 1 - this.trickT / this.trickLen : 0,
         look: this.lookX !== null ? 1 : this.tagT > 0 ? 0 : null,
+        view: this.view,
       });
   }
   /**
@@ -219,17 +294,24 @@ export class PlazaPet {
     reduced: boolean,
     flat = false,
   ) {
-    const art = this.art;
+    // A spin turns it round through its sides, as one picture too (Low
+    // graphics); with Reduce motion it doesn't spin.
+    const turn =
+      this.trick === "spin" && !reduced
+        ? spinTurn(this.view, this.flip, 1 - this.trickT / this.trickLen)
+        : null;
+    // (A view still painting shows its face meanwhile.)
+    const art = this.art[turn?.view ?? this.view] ?? this.art.front;
     if (!art || !Number.isFinite(this.x)) return;
     if (!reduced && !flat && !this.partsAsked) {
       this.partsAsked = true;
       void paintPetParts(this.skin).then((p) => {
         if (!p) return;
         this.parts = p;
-        this.anim.reset(this.flip);
+        this.anim.reset(this.flip, this.view);
       });
     }
-    const rig = !reduced && !flat ? this.parts : undefined;
+    const rig = !reduced && !flat ? this.parts?.[this.anim.view] : undefined;
     const s = PLAZA_PET_PX,
       lift = this.lift,
       shade = Math.max(0.4, 1 - lift / 30),
@@ -272,7 +354,7 @@ export class PlazaPet {
         } else g.drawImage(p.image, p.x, p.y, p.w, p.h);
       }
     } else {
-      g.scale((this.flip ? -1 : 1) * sx, sy);
+      g.scale(((turn?.flip ?? this.flip) ? -1 : 1) * sx, sy);
       // The art's feet are at 92% of its box (pet-art.ts).
       g.drawImage(art, 0, 0, PET_TEXTURE, PET_TEXTURE, -s / 2, -s * 0.92, s, s);
     }
@@ -321,6 +403,13 @@ export class PlazaPet {
     g.restore();
   }
 }
+
+/** The pet's view for its heading (the side is the left view, mirrored by `flip`). */
+const PET_VIEW: Record<PlazaView, PetView> = {
+  down: "front",
+  up: "back",
+  left: "side",
+};
 
 /** A rarity's colour, as the Shop and the cards show it. */
 export function petRarityColour(rarity: string) {

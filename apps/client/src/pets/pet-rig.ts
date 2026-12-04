@@ -16,6 +16,11 @@
  * - **Tricks** (a tap, its person's emote, a power in a match) move the
  *   parts too: arms up for a cheer, a wave, eyes shut with a giggle.
  * - **Turning** is a quick turn, not a jump from one side to the other.
+ * - **Three views** (owner, 4 Dec: "đủ góc và hướng như tướng"): its face
+ *   walking down the screen, its side walking across, its back walking
+ *   up (pet-art.ts draws each). Each view has its own joints; a walk
+ *   strides from the side and waddles from the front or back, and a
+ *   change of view squeezes through, as a fighter's does.
  *
  * Only numbers here: `PetAnimator` keeps the motion and gives each part a
  * matrix in the art's own units (100 × 100, ground at y = 92); the Plaza
@@ -28,7 +33,7 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
-import type { PetLayerName } from "./pet-art";
+import { PET_VIEWS, type PetLayerName, type PetView } from "./pet-art";
 
 /* ------------------------------------------------------------- matrices */
 
@@ -106,38 +111,165 @@ type Skeleton = Partial<Record<PetBone, Bone>>;
  * Each species' joints, in the art's units (pet-art.ts draws them): where
  * an arm meets the shoulder, an ear the head, a foot the ground.
  */
-const SKELETONS: Record<PetSpecies, Skeleton> = {
+const SKELETONS: Record<PetSpecies, Record<PetView, Skeleton>> = {
   // Round, all head: arms and feet on a body that is its face.
   sproutling: {
-    body: { pivot: [50, 85] },
-    eyes: { pivot: [50, 56], parent: "body" },
-    top: { pivot: [50, 36], parent: "body" },
-    armL: { pivot: [28.2, 60.5], parent: "body" },
-    armR: { pivot: [71.8, 60.5], parent: "body" },
-    footL: { pivot: [42, 86] },
-    footR: { pivot: [58, 86] },
+    front: {
+      body: { pivot: [50, 85] },
+      eyes: { pivot: [50, 56], parent: "body" },
+      top: { pivot: [50, 36], parent: "body" },
+      armL: { pivot: [28.2, 60.5], parent: "body" },
+      armR: { pivot: [71.8, 60.5], parent: "body" },
+      footL: { pivot: [42, 86] },
+      footR: { pivot: [58, 86] },
+    },
+    front3q: {
+      body: { pivot: [50, 85] },
+      eyes: { pivot: [37, 56], parent: "body" },
+      top: { pivot: [50.5, 36], parent: "body" },
+      armL: { pivot: [30, 60.5], parent: "body" },
+      armR: { pivot: [67.5, 61.5], parent: "body" },
+      footL: { pivot: [40, 86] },
+      footR: { pivot: [53.5, 86] },
+    },
+    side: {
+      body: { pivot: [50, 85] },
+      eyes: { pivot: [36.6, 55.4], parent: "body" },
+      top: { pivot: [51.5, 36], parent: "body" },
+      armL: { pivot: [52.4, 62.2], parent: "body" },
+      armR: { pivot: [63, 60.8], parent: "body" },
+      footL: { pivot: [43, 86] },
+      footR: { pivot: [56.5, 85.4] },
+    },
+    back3q: {
+      body: { pivot: [50, 85] },
+      top: { pivot: [50.5, 36], parent: "body" },
+      armL: { pivot: [33.5, 61.5], parent: "body" },
+      armR: { pivot: [70, 60.5], parent: "body" },
+      footL: { pivot: [41.5, 86] },
+      footR: { pivot: [55, 85.6] },
+    },
+    back: {
+      body: { pivot: [50, 85] },
+      top: { pivot: [50, 36], parent: "body" },
+      armL: { pivot: [28.2, 60.5], parent: "body" },
+      armR: { pivot: [71.8, 60.5], parent: "body" },
+      footL: { pivot: [42, 86] },
+      footR: { pivot: [58, 86] },
+    },
   },
   // A big head on a small body: the head nods, the ears flop, the tail wags.
   quillpup: {
-    body: { pivot: [50, 88] },
-    head: { pivot: [50, 69], parent: "body" },
-    eyes: { pivot: [50, 49], parent: "head" },
-    quills: { pivot: [50, 56], parent: "head" },
-    earL: { pivot: [40, 38], parent: "head" },
-    earR: { pivot: [60, 38], parent: "head" },
-    tail: { pivot: [64, 78], parent: "body" },
-    footL: { pivot: [42, 90] },
-    footR: { pivot: [58, 90] },
+    front: {
+      body: { pivot: [50, 88] },
+      head: { pivot: [50, 69], parent: "body" },
+      eyes: { pivot: [50, 49], parent: "head" },
+      quills: { pivot: [50, 56], parent: "head" },
+      earL: { pivot: [40, 38], parent: "head" },
+      earR: { pivot: [60, 38], parent: "head" },
+      tail: { pivot: [64, 78], parent: "body" },
+      armL: { pivot: [41.4, 72.8], parent: "body" },
+      armR: { pivot: [58.6, 72.8], parent: "body" },
+      footL: { pivot: [42, 90] },
+      footR: { pivot: [58, 90] },
+    },
+    front3q: {
+      body: { pivot: [50.5, 88] },
+      head: { pivot: [48, 69], parent: "body" },
+      eyes: { pivot: [39, 49], parent: "head" },
+      quills: { pivot: [52.5, 52.5], parent: "head" },
+      earL: { pivot: [38.5, 37], parent: "head" },
+      earR: { pivot: [61, 38], parent: "head" },
+      tail: { pivot: [66, 78], parent: "body" },
+      armL: { pivot: [37, 72.5], parent: "body" },
+      armR: { pivot: [50.5, 72.8], parent: "body" },
+      footL: { pivot: [41.5, 90] },
+      footR: { pivot: [56, 90] },
+    },
+    side: {
+      body: { pivot: [53, 88] },
+      head: { pivot: [47, 69], parent: "body" },
+      eyes: { pivot: [38.6, 48.4], parent: "head" },
+      quills: { pivot: [55, 53], parent: "head" },
+      earL: { pivot: [51, 37], parent: "head" },
+      earR: { pivot: [61, 37], parent: "head" },
+      tail: { pivot: [67, 78], parent: "body" },
+      armL: { pivot: [46.5, 72.7], parent: "body" },
+      armR: { pivot: [58, 71.6], parent: "body" },
+      footL: { pivot: [44.5, 90] },
+      footR: { pivot: [58, 89.5] },
+    },
+    back3q: {
+      body: { pivot: [50.5, 88] },
+      head: { pivot: [50, 69], parent: "body" },
+      quills: { pivot: [55, 52], parent: "head" },
+      earL: { pivot: [39, 38], parent: "head" },
+      earR: { pivot: [54, 36], parent: "head" },
+      tail: { pivot: [58, 86], parent: "body" },
+      armL: { pivot: [37, 71.6], parent: "body" },
+      armR: { pivot: [62.5, 71.6], parent: "body" },
+      footL: { pivot: [42.5, 90] },
+      footR: { pivot: [55.5, 90] },
+    },
+    back: {
+      body: { pivot: [50, 88] },
+      head: { pivot: [50, 69], parent: "body" },
+      quills: { pivot: [50, 52], parent: "head" },
+      earL: { pivot: [40, 38], parent: "head" },
+      earR: { pivot: [60, 38], parent: "head" },
+      tail: { pivot: [50, 86], parent: "body" },
+      armL: { pivot: [37, 71.6], parent: "body" },
+      armR: { pivot: [63, 71.6], parent: "body" },
+      footL: { pivot: [42, 90] },
+      footR: { pivot: [58, 90] },
+    },
   },
   // A shell on four legs: the head pokes out and back, the legs paddle.
   shellkin: {
-    body: { pivot: [50, 84] },
-    head: { pivot: [50, 80], parent: "body" },
-    eyes: { pivot: [50, 67], parent: "head" },
-    legBL: { pivot: [27, 84] },
-    legBR: { pivot: [73, 84] },
-    footL: { pivot: [39, 89] },
-    footR: { pivot: [61, 89] },
+    front: {
+      body: { pivot: [50, 84] },
+      head: { pivot: [50, 80], parent: "body" },
+      eyes: { pivot: [50, 67], parent: "head" },
+      legBL: { pivot: [27, 84] },
+      legBR: { pivot: [73, 84] },
+      footL: { pivot: [39, 89] },
+      footR: { pivot: [61, 89] },
+    },
+    front3q: {
+      body: { pivot: [53.5, 84] },
+      head: { pivot: [38, 79], parent: "body" },
+      eyes: { pivot: [29.2, 67], parent: "head" },
+      legBL: { pivot: [58, 82] },
+      legBR: { pivot: [80.5, 85] },
+      footL: { pivot: [40, 86] },
+      footR: { pivot: [52, 89] },
+    },
+    side: {
+      body: { pivot: [58.5, 84] },
+      head: { pivot: [31, 77], parent: "body" },
+      eyes: { pivot: [12.6, 66.4], parent: "head" },
+      tail: { pivot: [88, 79], parent: "body" },
+      legBL: { pivot: [78, 85] },
+      legBR: { pivot: [86, 84] },
+      footL: { pivot: [36, 85] },
+      footR: { pivot: [44, 84] },
+    },
+    back3q: {
+      body: { pivot: [53, 84] },
+      tail: { pivot: [72, 80], parent: "body" },
+      legBL: { pivot: [80.5, 85] },
+      legBR: { pivot: [60, 88] },
+      footL: { pivot: [51.5, 83] },
+      footR: { pivot: [37, 85] },
+    },
+    back: {
+      body: { pivot: [50, 84] },
+      tail: { pivot: [50, 81], parent: "body" },
+      legBL: { pivot: [33, 85] },
+      legBR: { pivot: [67, 85] },
+      footL: { pivot: [21, 79] },
+      footR: { pivot: [79, 79] },
+    },
   },
 };
 
@@ -173,7 +305,7 @@ const ACC_MOVES: Partial<Record<PetAccessory, AccMove>> = {
   "starlit-halo": "halo",
   "comet-crown": "streak",
 };
-/** Where each accessory's own move turns (art units). */
+/** Where each accessory's own move turns (art units), from the front... */
 const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
   "bee-wings": [50, 50],
   "vine-cape": [50, 42],
@@ -182,19 +314,42 @@ const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
   "starlit-halo": [50, 20],
   "comet-crown": [58, 30],
 };
+/** ...and from the side (from behind: as from the front). */
+const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
+  "bee-wings": [67, 52],
+  "vine-cape": [59, 38],
+  "hero-cape": [54, 65],
+  "flame-mane": [58, 48],
+  "starlit-halo": [51.5, 20],
+  "comet-crown": [57, 30],
+};
 
 /** The bone each layer turns on. */
 export function boneOf(layer: PetLayerName): PetBone {
   return layer;
 }
 
-/** A skin's skeleton: its species', with what it wears hung on head or body. */
-export function skeletonFor(skin: PetSkin): Skeleton {
-  const base = SKELETONS[skin.species];
+/**
+ * A skin's skeleton in a view: its species', with what it wears hung on
+ * head or body (on the body where the head is hidden: a Shellkin's back).
+ */
+export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
+  const base = SKELETONS[skin.species][view];
   const acc = skin.accessory;
   const carrier: PetBone =
     acc && WORN_ON_HEAD.has(acc) && base.head ? "head" : "body";
-  const pivot = (acc && ACC_PIVOT[acc]) || base[carrier]!.pivot;
+  // Three-quarters round: halfway between the front's and the side's.
+  const from = acc && ACC_PIVOT[acc],
+    side = acc && ACC_PIVOT_SIDE[acc];
+  const pivot =
+    (view === "side"
+      ? side
+      : (view === "front3q" || view === "back3q") && from && side
+        ? ([(from[0] + side[0]) / 2, (from[1] + side[1]) / 2] as [
+            number,
+            number,
+          ])
+        : from) || base[carrier]!.pivot;
   return {
     ...base,
     accBack: { pivot, parent: carrier },
@@ -221,6 +376,101 @@ const BONE_ORDER: readonly PetBone[] = [
   "accFront",
 ];
 
+/**
+ * How far each part stands toward you (+) or away (-) in each view, in its
+ * body's radius (SPIN_RADIUS): the face in front, the tail and a cape
+ * behind; from the side the near limbs toward you, the far ones away. A
+ * spin slides each part round by it (spinTurn).
+ */
+const FRONT_DEPTH: Partial<Record<PetBone, number>> = {
+  eyes: 0.9,
+  quills: -0.45,
+  earL: -0.1,
+  earR: -0.1,
+  tail: -0.75,
+  armL: 0.25,
+  armR: 0.25,
+  footL: 0.3,
+  footR: 0.3,
+  legBL: -0.5,
+  legBR: -0.5,
+  accBack: -0.8,
+  accFront: 0.6,
+};
+const SPIN_DEPTH: Record<PetView, Partial<Record<PetBone, number>>> = {
+  front: FRONT_DEPTH,
+  side: {
+    eyes: 0.35,
+    earL: 0.3,
+    earR: -0.3,
+    armL: 0.5,
+    armR: -0.5,
+    footL: 0.4,
+    footR: -0.4,
+    legBL: 0.4,
+    legBR: -0.4,
+  },
+  // From behind, the front's depths turned round.
+  back: Object.fromEntries(
+    Object.entries(FRONT_DEPTH).map(([b, z]) => [b, -z]),
+  ),
+  // Three-quarters round (pet-art.ts draws them so): its face turned to
+  // its left, the near (R) limbs toward you, the far (L) ones away...
+  front3q: {
+    eyes: 0.75,
+    quills: -0.5,
+    earL: -0.3,
+    earR: 0.2,
+    tail: -0.5,
+    armL: -0.45,
+    armR: 0.6,
+    footL: -0.2,
+    footR: 0.45,
+    legBL: -0.6,
+    legBR: 0.2,
+    accBack: -0.8,
+    accFront: 0.6,
+  },
+  // ...and its back, its face turned away to the left: the L limbs near.
+  back3q: {
+    eyes: -0.75,
+    quills: 0.45,
+    earL: 0,
+    earR: -0.3,
+    tail: 0.6,
+    armL: 0.6,
+    armR: -0.45,
+    footL: 0.45,
+    footR: -0.2,
+    legBL: 0.1,
+    legBR: 0.6,
+    accBack: 0.8,
+    accFront: -0.6,
+  },
+};
+/** Where a species' four legs stand otherwise three-quarters round. */
+const SPIN_DEPTH_OWN: Partial<
+  Record<PetSpecies, Partial<Record<PetView, Partial<Record<PetBone, number>>>>>
+> = {
+  shellkin: {
+    front3q: { footL: 0.1, footR: 0.6, legBL: -0.7, legBR: 0.1 },
+    back3q: { footL: -0.6, footR: -0.1, legBL: 0.1, legBR: 0.6 },
+  },
+};
+/** A Shellkin's head stands out in front of its shell (side: as drawn). */
+const SHELL_HEAD: Partial<Record<PetView, number>> = {
+  front: 0.7,
+  front3q: 0.5,
+  back3q: -0.5,
+  back: -0.7,
+};
+/** Each species' body radius (art units), for SPIN_DEPTH. */
+const SPIN_RADIUS: Record<PetSpecies, number> = {
+  sproutling: 20,
+  quillpup: 18,
+  shellkin: 24,
+};
+
 /* --------------------------------------------------------------- tricks */
 
 /**
@@ -231,12 +481,89 @@ export type PetTrick = "hop" | "spin" | "dance" | "love" | "giggle" | "cheer";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
-  spin: 0.8,
+  spin: 1.3,
   dance: 3,
   love: 1.4,
   giggle: 1,
   cheer: 0.7,
 };
+/**
+ * Its sides on a turntable, an eighth of a turn each: face, three-quarters
+ * left, its left, its back three-quarters left, its back, and the same on
+ * its right (pet-art.ts draws each; the right ones mirrored).
+ */
+const EIGHTH = Math.PI / 4;
+const SPIN_VIEWS: readonly [PetView, boolean][] = [
+  ["front", false],
+  ["front3q", false],
+  ["side", false],
+  ["back3q", false],
+  ["back", false],
+  ["back3q", true],
+  ["side", true],
+  ["front3q", true],
+];
+/**
+ * A spin's turn: a crouch until SPIN_FROM, round once by SPIN_TO, then
+ * the landing. One smooth turn, as a spin is (owner, 4 Dec: "ko thích
+ * kiểu xoay khựng khựng ... làm thành cú xoay bình thường"): with a
+ * drawing every eighth of a turn (pet-art.ts) there is nothing lopsided
+ * to hurry past, so it no longer holds on a side or hops each quarter.
+ * It speeds up over the first SPIN_EASE of the turn, goes round at an
+ * even pace, and slows over the last, in one hop.
+ */
+const SPIN_FROM = 0.12,
+  SPIN_TO = 0.9;
+const SPIN_EASE = 0.18;
+/**
+ * Where its turn is at `q` (0–1) through a spin: how far round (radians)
+ * and its hop (0–1, once over the whole turn).
+ */
+function spinBeat(q: number) {
+  const u = clamp((q - SPIN_FROM) / (SPIN_TO - SPIN_FROM), 0, 1);
+  // Even speed between a speeding up and a slowing down, each SPIN_EASE
+  // long (its speed a trapezoid): no jolt as it starts or stops.
+  const a = SPIN_EASE,
+    top = 1 / (1 - a);
+  const f =
+    u < a
+      ? (0.5 * top * u * u) / a
+      : u < 1 - a
+        ? top * (u - a / 2)
+        : 1 - (0.5 * top * (1 - u) * (1 - u)) / a;
+  return { yaw: Math.PI * 2 * f, hop: bump(u) };
+}
+/** How far round a spin has turned (radians) at `q` (0–1) through it. */
+export function spinYaw(q: number) {
+  return spinBeat(q).yaw;
+}
+/**
+ * Where a spin is `q` through, for a pet showing `view` (`flip`: facing
+ * right) when it began: the view to draw and which way, and `delta`, how
+ * far (radians, -π/8 to π/8) past that view's own angle it has turned.
+ *
+ * As a 2D fighter turns on the spot: round through its eight drawn sides
+ * (SPIN_VIEWS), each for an eighth of the turn: its face, three-quarters,
+ * its left, its back three-quarters, its back, and round its right
+ * (owner, 4 Dec: "vẽ thêm góc 3/4"). Between them the rig slides its
+ * parts round its body by their depth (`SPIN_DEPTH`), a little: the face
+ * toward the edge it turns to, the tail the other way, so the swap to the
+ * next drawing falls where the two meet.
+ */
+export function spinTurn(view: PetView, flip: boolean, q: number) {
+  const start = SPIN_VIEWS.findIndex(
+    ([v, f]) => v === view && (f === flip || v === "front" || v === "back"),
+  );
+  const yaw = Math.max(0, start) * EIGHTH + spinYaw(q);
+  const k = Math.round(yaw / EIGHTH);
+  const [to, mirrored] = SPIN_VIEWS[((k % 8) + 8) % 8]!;
+  return {
+    view: to,
+    flip: to === "front" || to === "back" ? flip : mirrored,
+    delta: yaw - k * EIGHTH,
+  };
+}
+
 /** The whole pet's pose in a trick: how high (px), tilted and squashed, `p` (0–1) through it at `t` s. */
 export function trickPose(trick: PetTrick, p: number, t: number) {
   const q = Math.max(0, Math.min(1, p));
@@ -251,15 +578,23 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
         sy: 1 - (1 - h) * 0.07,
       };
     }
-    case "spin":
-      // Up and round once (turning shows as the picture narrowing and
-      // flipping), down again.
+    case "spin": {
+      // A crouch, round once through its eight drawings in one smooth
+      // hop (spinTurn: its views swap and its parts slide round it, the
+      // rig's spin), and a squash as it lands. Never
+      // narrower than 0.9: a round body keeps its width as it turns; a
+      // picture flattening to a line and coming back mirrored is a card
+      // being flipped (owner, 4 Dec).
+      const crouch = bump(q / SPIN_FROM),
+        land = bump((q - SPIN_TO) / (1 - SPIN_TO));
+      const d = spinTurn("front", false, q).delta / (EIGHTH / 2);
       return {
-        lift: Math.sin(q * Math.PI) * 14,
+        lift: spinBeat(q).hop * 10,
         tilt: 0,
-        sx: Math.cos(q * Math.PI * 2),
-        sy: 1,
+        sx: (1 - 0.1 * d * d) * (1 + (crouch + land) * 0.08),
+        sy: 1 - (crouch + land) * 0.1,
       };
+    }
     case "dance":
       return {
         lift: Math.abs(Math.sin(t * 7)) * 5,
@@ -341,6 +676,8 @@ export interface PetMoveInput {
   trickP: number;
   /** Where it looks, -1 (back) to 1 (ahead), or none. */
   look?: number | null;
+  /** Which way it shows itself (its face, unless told). */
+  view?: PetView;
 }
 
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
@@ -355,7 +692,11 @@ const bump = (p: number) => Math.sin(clamp(p, 0, 1) * Math.PI);
  */
 export class PetAnimator {
   readonly skin: PetSkin;
-  readonly skeleton: Skeleton;
+  /** Its joints in each view. */
+  readonly skeletons: Record<PetView, Skeleton>;
+  /** The view it shows now, and seconds since it turned to it. */
+  view: PetView = "front";
+  private turnT = 1;
   /** Each bone's move this frame. */
   readonly pose: Record<PetBone, Joint>;
   /** Which way it faces, eased through a turn: -1 right ... 1 left (the art's own way). */
@@ -379,7 +720,9 @@ export class PetAnimator {
   private rnd: () => number;
   constructor(skin: PetSkin, seed = 1) {
     this.skin = skin;
-    this.skeleton = skeletonFor(skin);
+    this.skeletons = Object.fromEntries(
+      PET_VIEWS.map((v) => [v, skeletonFor(skin, v)]),
+    ) as Record<PetView, Skeleton>;
     const pose = {} as Record<PetBone, Joint>;
     for (const b of BONE_ORDER) pose[b] = rest();
     this.pose = pose;
@@ -394,9 +737,15 @@ export class PetAnimator {
     this.gazeIn = 1 + this.rnd() * 2;
     this.fidgetIn = 4 + this.rnd() * 5;
   }
+  /** Its joints in the view it shows now. */
+  get skeleton(): Skeleton {
+    return this.skeletons[this.view];
+  }
   /** Back to standing still, facing `flip`'s way (a teleport, a new round). */
-  reset(flip: boolean) {
+  reset(flip: boolean, view: PetView = this.view) {
     this.face = flip ? -1 : 1;
+    this.view = view;
+    this.turnT = 1;
     this.walk = 0;
     this.fidget = null;
     this.flop.reset();
@@ -415,8 +764,28 @@ export class PetAnimator {
       t = i.t,
       sp = Math.max(0, i.speed),
       species = this.skin.species;
-    // A quick turn: through narrow, never a jump.
-    this.face = ease(this.face, i.flip ? -1 : 1, dt, 0.045);
+    // A spin turns it round through its sides (spinTurn), from the view
+    // and way it showed as it began.
+    const spin =
+      i.trick === "spin"
+        ? spinTurn(i.view ?? this.view, i.flip, i.trickP)
+        : null;
+    // A new view (it turns to walk up, down or across): a quick squeeze
+    // through the turn, as a fighter's (a spin's are its own).
+    const view = spin ? spin.view : (i.view ?? this.view);
+    if (view !== this.view) {
+      this.view = view;
+      if (!spin) this.turnT = 0;
+    }
+    this.turnT += dt;
+    const side = view === "side";
+    // A quick turn: through narrow, never a jump. (In a spin, at once: the
+    // mirror swaps where its side turns to its back or face.)
+    this.face = spin
+      ? spin.flip
+        ? -1
+        : 1
+      : ease(this.face, i.flip ? -1 : 1, dt, 0.045);
     if (Math.abs(this.face) > 0.995) this.face = Math.sign(this.face);
     // The walk: steps as fast as it really goes; eased in and out.
     const moving = sp > 0.25;
@@ -507,20 +876,28 @@ export class PetAnimator {
     const breath = Math.sin(t * 2.4);
     P.body.sy = 1 + breath * 0.022 * (1 - w);
     P.body.sx = 1 - breath * 0.01 * (1 - w);
-    // Walking: bob twice a stride, lean into it.
+    // Walking: bob twice a stride; from the side lean into it, from the
+    // front or back waddle side to side.
     const bob = Math.abs(Math.sin(ph));
     P.body.y -= bob * 1.6 * w;
-    P.body.r -= 0.06 * w;
+    if (side) P.body.r -= 0.06 * w;
+    else P.body.r += Math.sin(ph) * 0.035 * w;
     P.body.sy *= 1 + (bob - 0.5) * 0.04 * w;
+    // Through a turn of view: narrow for a moment, then itself again.
+    if (this.turnT < 0.14) P.body.sx *= 1 - 0.28 * bump(this.turnT / 0.14);
     // Setting off leans it back a moment, stopping forward (a spring's swing).
     const sway = this.flop.step(
       clamp(sp * 0.12 + accel * 0.012, -0.35, 0.45),
       dt,
     );
-    // Feet: in turn, up and forward (forward is -x: the art faces left).
+    // Feet: in turn, up and forward (forward is -x: the art faces left);
+    // seen from the front or back, only up.
     const step = (k: number) => {
       const s = Math.sin(ph + k);
-      return { x: -Math.cos(ph + k) * 2.4 * w, y: -Math.max(0, s) * 2.8 * w };
+      return {
+        x: side ? -Math.cos(ph + k) * 2.4 * w : 0,
+        y: -Math.max(0, s) * (side ? 2.8 : 3.2) * w,
+      };
     };
     const fl = step(0),
       fr = step(Math.PI);
@@ -532,17 +909,35 @@ export class PetAnimator {
       P.footL.y += 1.2 + d;
       P.footR.y += 1.2 - d;
     }
-    // Eyes: blink, look.
+    // Eyes: blink, look (from the side, a glance along its way).
     P.eyes.sy = 1 - blink * 0.88;
-    P.eyes.x = -this.gaze * 1.6;
+    P.eyes.x = -this.gaze * (side ? 0.7 : 1.6);
+    // What swings back as it goes: only from the side (from the front or
+    // back, the way back is into the screen).
+    const swayBack = side ? sway : sway * 0.25;
 
+    if (species === "sproutling" || species === "quillpup") {
+      // Arms: from the side they swing against the feet (the near arm
+      // forward as the near foot goes back); from the front or back they
+      // sway out and in with the waddle.
+      if (side) {
+        const swing = Math.cos(ph) * 0.45 * w;
+        P.armL.r = -swing + 0.03 * breath;
+        P.armR.r = swing + 0.03 * breath;
+      } else {
+        const s = Math.sin(ph) * w;
+        P.armL.r = s * 0.14 + 0.04 * breath;
+        P.armR.r = s * 0.14 - 0.04 * breath;
+        P.armL.y = -Math.max(0, -s) * 0.9;
+        P.armR.y = -Math.max(0, s) * 0.9;
+      }
+    }
     if (species === "sproutling") {
-      // Arms swing against the feet; the sprout bends back, then settles.
-      const swing = Math.sin(ph) * 0.38 * w;
-      P.armL.r = swing + 0.04 * breath;
-      P.armR.r = swing - 0.04 * breath;
+      // The sprout bends back, then settles.
       P.top.r =
-        sway + Math.sin(t * 1.7) * 0.07 * (1 - w) + Math.sin(ph * 2) * 0.05 * w;
+        swayBack +
+        Math.sin(t * 1.7) * 0.07 * (1 - w) +
+        Math.sin(ph * 2) * 0.05 * w;
     }
     if (species === "quillpup") {
       // The head nods a beat after each step; the ears and tail lag behind.
@@ -555,7 +950,7 @@ export class PetAnimator {
       );
       P.earL.r = ears;
       P.earR.r = ears;
-      P.quills.r = sway * 0.3;
+      P.quills.r = swayBack * 0.3;
       const tail = this.flopTail.step(clamp(sp * 0.16, 0, 0.5), dt);
       P.tail.r = tail + Math.sin(t * (moving ? 13 : 9)) * 0.26 * this.wag;
     }
@@ -566,10 +961,14 @@ export class PetAnimator {
       Object.assign(P.legBL, { x: lb.x * 0.8, y: lb.y * 0.75 });
       Object.assign(P.legBR, { x: rb.x * 0.8, y: rb.y * 0.75 });
       P.body.r *= 0.5;
-      P.body.r += Math.sin(ph) * 0.025 * w;
-      P.head.x -= (1.2 + Math.sin(ph * 2) * 0.8) * w;
+      if (side) P.body.r += Math.sin(ph) * 0.025 * w;
+      // Its head reaches out with each step: forward from the side, a
+      // little up and out from the front.
+      if (side) P.head.x -= (1.2 + Math.sin(ph * 2) * 0.8) * w;
+      else P.head.y -= (0.6 + Math.sin(ph * 2) * 0.5) * w;
       P.head.y += breath * 0.35;
       P.head.r = this.gaze * -0.05;
+      P.tail.r = Math.sin(t * (moving ? 8 : 3)) * 0.12 * (0.4 + w);
     }
 
     // ---- its own moves ----
@@ -596,7 +995,11 @@ export class PetAnimator {
     if (fid === "peek") {
       // Into its shell and out again.
       const b = fp < 0.7 ? bump(fp / 0.7) : 0;
-      P.head.y += b * 7;
+      // (From the side, back under the shell; from the front, down.)
+      if (side) {
+        P.head.x += b * 9;
+        P.head.y += b * 2;
+      } else P.head.y += b * 7;
       P.head.sy *= 1 - b * 0.15;
       P.eyes.sy *= 1 - b * 0.4;
     }
@@ -665,13 +1068,16 @@ export class PetAnimator {
       P.accBack.r = 0;
     }
     if (move === "cape") {
-      // It streams back as the pet goes, and ripples.
-      P.accBack.r = sway * 0.6 + Math.sin(t * 6) * 0.03 * (0.3 + w);
-      P.accBack.sx = 1 + w * 0.06;
+      // It streams back as the pet goes (from the side its hem lifts
+      // behind: a turn against the walk), and ripples.
+      const ripple = Math.sin(t * 6) * 0.03 * (0.3 + w);
+      P.accBack.r = side ? -sway * 0.6 + ripple : ripple * 0.6;
+      P.accBack.sx = 1 + w * (side ? 0.06 : 0.02);
+      if (!side) P.accBack.sy = 1 + Math.sin(t * 6 + 1) * 0.015 * (0.3 + w);
     }
     if (move === "flicker") {
       P.accBack.sy = 1 + Math.sin(t * 11) * 0.05 + Math.sin(t * 17) * 0.03;
-      P.accBack.r = sway * 0.3;
+      P.accBack.r = swayBack * 0.3;
     }
     if (move === "halo") {
       const h = Math.sin(t * 2.2) * 1.2;
@@ -679,8 +1085,50 @@ export class PetAnimator {
       P.accFront.y = h;
     }
     if (move === "streak") {
-      P.accBack.r = sway * 0.5 + Math.sin(t * 4) * 0.04;
+      P.accBack.r = swayBack * 0.5 + Math.sin(t * 4) * 0.04;
     }
+
+    // ---- a spin: its parts round its body ----
+    if (spin) this.turnParts(spin.delta, i.trickP);
+  }
+  /** Each part's slide this spin frame (art units), for its children. */
+  private slid: Partial<Record<PetBone, number>> = {};
+  /**
+   * A spin `delta` past its view's own angle: each part slides round its
+   * body by its depth (a point x across, z toward you, turned: x cos − z
+   * sin), on screen, then back into the art's own way (mirrored or not).
+   * What trails (ears, tail, the sprout) lags the turn a little.
+   */
+  private turnParts(delta: number, q: number) {
+    const sk = this.skeleton,
+      P = this.pose,
+      f = this.face,
+      R = SPIN_RADIUS[this.skin.species],
+      depth = SPIN_DEPTH[this.view],
+      own = SPIN_DEPTH_OWN[this.skin.species]?.[this.view],
+      c = Math.cos(delta),
+      s = Math.sin(delta),
+      cx = sk.body?.pivot[0] ?? 50;
+    for (const b of BONE_ORDER) {
+      const bone = sk[b];
+      if (!bone) continue;
+      let z = (own?.[b] ?? depth[b] ?? 0) * R;
+      // A Shellkin's head stands out in front of its shell.
+      if (b === "head" && this.skin.species === "shellkin")
+        z = (SHELL_HEAD[this.view] ?? 0) * R;
+      const x = (bone.pivot[0] - cx) * f;
+      const slide = (x * c - z * s - x) * f;
+      this.slid[b] = slide;
+      // A child moves with its parent already: only its own extra.
+      P[b].x += slide - (bone.parent ? (this.slid[bone.parent] ?? 0) : 0);
+    }
+    // Trailing parts lag the turn, most at its fastest.
+    const w = (spinYaw(Math.min(1, q + 0.01)) - spinYaw(q)) / 0.01 / 24;
+    P.earL.r += 0.25 * w * f;
+    P.earR.r += 0.25 * w * f;
+    P.tail.r += 0.3 * w * f;
+    P.top.r += 0.3 * w * f;
+    P.quills.r += 0.12 * w * f;
   }
   /**
    * Each bone's matrix in the art's units, carried by its parents. Read
@@ -714,8 +1162,10 @@ export function decompose(m: Mat) {
 const RAISED = 0.9;
 /**
  * The parts back to front, this frame: as the art stacks them, except that
- * a raised arm (a cheer, a wave) comes in front of the body; behind it, it
- * would vanish. Fills `out` (no garbage each frame).
+ * seen from the front a raised arm (a cheer, a wave) comes in front of the
+ * body; behind it, it would vanish. (From behind or the side, the art's
+ * own order is right: the far arm stays beyond the body.) Fills `out` (no
+ * garbage each frame).
  */
 export function partsInOrder<T extends { layer: PetLayerName }>(
   parts: readonly T[],
@@ -723,8 +1173,11 @@ export function partsInOrder<T extends { layer: PetLayerName }>(
   out: T[] = [],
 ): T[] {
   out.length = 0;
+  const front = anim.view === "front";
   const up = (l: PetLayerName) =>
-    (l === "armL" || l === "armR") && Math.abs(anim.pose[l].r) > RAISED;
+    front &&
+    (l === "armL" || l === "armR") &&
+    Math.abs(anim.pose[l].r) > RAISED;
   let held: T[] | null = null;
   for (const p of parts) {
     if (up(p.layer)) {

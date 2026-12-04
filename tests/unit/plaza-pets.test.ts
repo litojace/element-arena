@@ -15,6 +15,7 @@ import {
   isPetSpecies,
 } from "../../packages/shared/src/pets";
 import {
+  PET_ROAM,
   PLAZA_PET_BEHIND,
   PLAZA_PET_PX,
   PlazaPet,
@@ -110,8 +111,7 @@ describe("a pet in the Plaza", () => {
     const pet = new PlazaPet(PET_SKIN_BY_ID["pet-shellkin-classic"]);
     // At the end of the dock, facing the shore: behind is the water.
     const me = { x: PLAZA_DOCK.walk.x1, y: 1426, face: -1 };
-    for (let i = 0; i < 180; i++) {
-      pet.step(me, 1 / 60, i / 60, false);
+    const onPlanks = () => {
       const inPond =
         ((pet.x - PLAZA_POND.x) / PLAZA_POND.rx) ** 2 +
           ((pet.y - PLAZA_POND.y) / PLAZA_POND.ry) ** 2 <
@@ -121,9 +121,21 @@ describe("a pet in the Plaza", () => {
         expect(pet.y).toBeGreaterThanOrEqual(PLAZA_DOCK.walk.y0);
         expect(pet.y).toBeLessThanOrEqual(PLAZA_DOCK.walk.y1);
       }
+    };
+    // (Before it may wander off on its own: PET_ROAM.after.)
+    const still = Math.floor((PET_ROAM.after - 0.2) * 60);
+    for (let i = 0; i < still; i++) {
+      pet.step(me, 1 / 60, i / 60, false);
+      onPlanks();
     }
     // Pressed against the edge it stands still: no trot on the spot.
     expect(pet.moving).toBe(false);
+    // Wandering about you on the dock, it keeps to the planks too.
+    for (let i = still; i < still + 600; i++) {
+      pet.step(me, 1 / 60, i / 60, false);
+      onPlanks();
+    }
+    expect(pet.roam.active).toBe(true);
   });
 
   it("jumps to its person after a teleport, and stands still with Reduce motion", () => {
