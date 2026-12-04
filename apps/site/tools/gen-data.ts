@@ -420,7 +420,7 @@ const cup = `<div class="way way-cup" id="cup" role="tabpanel" aria-labelledby="
   <div class="way-tx">
     <p class="count">Golden Hour</p>
     <h3>Weekend Cup</h3>
-    <p>Every match vs real players in Golden Hour (${esc(goldenWhen)}) counts for the weekend table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} to get on the board, flex in the top ${WEEKEND_CUP.shown} in Ranks, and #1 grabs the title ${esc(WEEKEND_CUP.title)} plus the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top. Cup-only, can't buy it.</p>
+    <p>Every match against real players in Golden Hour (${esc(goldenWhen)}) counts for the weekend table: ${WEEKEND_CUP.win} points for a win, ${WEEKEND_CUP.loss} for a loss. Play ${WEEKEND_CUP.minMatches} to get on the board, the top ${WEEKEND_CUP.shown} show in Ranks, and #1 takes the title ${esc(WEEKEND_CUP.title)} plus the ${esc(CUP_FRAME.name)}: gold laurels, a red ribbon and the Cup on top. Only the Cup gives it, so it's lowkey iconic.</p>
   </div>
 </div>`;
 
@@ -480,7 +480,7 @@ const pets = `<div class="shop-panel" id="pets" role="tabpanel" aria-labelledby=
   <div class="extra">
     <div class="extra-tx">
       <h3>A pet at your side</h3>
-      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and busts a dance when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
+      <p>A tiny sidekick follows your champion into battle and around the Plaza, joins your emotes and dances when your side takes a round. ${PET_SPECIES_IDS.length} kinds, ${petLooks} looks to dress them in, and a free day to try each one.</p>
       <p class="extra-note">${esc(PET_FAIR_NOTE)}</p>
     </div>
     <div class="plaza-show pet-show">
