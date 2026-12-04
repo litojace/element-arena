@@ -694,7 +694,7 @@ function addRow(view: FriendsView) {
   return `<form class="fr-add" data-friend-add-form${view.adding ? "" : " hidden"}><label class="fr-add-label" for="fr-add-code">${t("players.friends.code")}</label><input id="fr-add-code" name="code" maxlength="9" required placeholder="${t("players.friends.code.placeholder")}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="fr-add-hint"><button type="submit" class="ui-btn is-s is-primary"><span>${t("players.friends.send")}</span></button><small id="fr-add-hint" class="ui-note">${t("players.friends.code.hint")}</small></form>`;
 }
 function codeRow(code: string) {
-  return `<div class="fr-code"><span class="fr-code-text"><small class="ui-note">${t("players.friends.yourCode")}</small><b class="ui-num" data-friend-code="${esc(code)}">${esc(spacedCode(code))}</b></span>${button(t("players.friends.copy"), { size: "s", icon: "copy", attrs: { "data-friend-copy": true, "aria-label": t("players.friends.copyCode") } })}${button(t("players.friends.share"), { size: "s", icon: "share", attrs: { "data-friend-share": true, "aria-label": t("players.friends.shareCode") } })}</div>`;
+  return `<div class="fr-code"><span class="fr-code-text"><small class="ui-note">${t("players.friends.yourCode")}</small><b class="ui-num" data-friend-code="${esc(code)}" data-label="${esc(t("players.friends.codeShort"))}">${esc(spacedCode(code))}</b></span>${button(t("players.friends.copy"), { size: "s", icon: "copy", attrs: { "data-friend-copy": true, "aria-label": t("players.friends.copyCode") } })}${button(t("players.friends.share"), { size: "s", icon: "share", attrs: { "data-friend-share": true, "aria-label": t("players.friends.shareCode") } })}</div>`;
 }
 
 export function friendsMarkup(
