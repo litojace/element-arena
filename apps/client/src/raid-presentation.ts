@@ -3,10 +3,16 @@ import { ascendantPrismellCue } from "./ascendant-prismell-art";
 import { ascendantLumiwickCue } from "./ascendant-lumiwick-art";
 import { ascendantStormTwinsCue } from "./ascendant-storm-twins-art";
 import { CHARACTERS, meters, type Snapshot } from "@arena/shared";
+import { t } from "./i18n";
 import {
-  raidChapters,
-  DREAM_RUNE_NAMES,
-  raidPingLabel,
+  raidBossTitle,
+  raidChapterLine,
+  raidPing,
+  rewardGoal,
+  rewardName,
+  runeName,
+} from "./raid-words";
+import {
   RAID_REWARDS,
   EMBERWING,
   type RaidBossId,
@@ -14,7 +20,6 @@ import {
   type RaidContribution,
   type RaidProgress,
   type RaidReward,
-  raidBossName,
   isRaider,
 } from "../../../packages/shared/src/raid";
 const escape = (s: string) =>
@@ -42,101 +47,101 @@ export function cueWarning(
 
 export function raidCue(state: Snapshot, myId: string) {
   const r = state.raid!;
-  if (state.phase !== "playing")
-    return raidChapters(r.boss, r.variant)[r.phase - 1].objective;
-  if (r.staggerUntil > state.time)
-    return "Core exposed — unleash your ultimates!";
+  if (state.phase !== "playing") return raidChapterLine(r).objective;
+  if (r.staggerUntil > state.time) return t("raid.cue.coreExposed");
   // The soft enrage is announced for a few seconds when it starts or grows.
   if ((r.enrage ?? 0) > 0 && state.time - (r.enrageAt ?? -99) < 3)
     return r.enrage === 1
-      ? `${raidBossName(r)} grows furious — faster, harder attacks!`
-      : `${raidBossName(r)}'s fury builds (${r.enrage}/4)!`;
+      ? t("raid.cue.furious", { boss: raidBossTitle(r) })
+      : t("raid.cue.fury", { boss: raidBossTitle(r), n: r.enrage! });
   const w = cueWarning(state, myId);
   if (r.boss === "storm-twins") {
     const fallen = r.twins?.find(
       (t) => (state.players.find((p) => p.id === t.id)?.hp ?? 0) <= 0,
     );
     if (fallen && state.players.some((p) => p.raidBoss && p.hp > 0))
-      return `${fallen.name} revives in ${Math.max(0, Math.ceil((fallen.reviveAt ?? state.time) - state.time))}s — finish the other twin!`;
+      return t("raid.cue.twinRevives", {
+        twin: fallen.name,
+        n: Math.max(0, Math.ceil((fallen.reviveAt ?? state.time) - state.time)),
+      });
     const ascendant = ascendantStormTwinsCue(state, myId, w);
     if (ascendant) return ascendant;
     const mark = r.polarities?.find((m) => m.playerId === myId && !m.cancelled);
     if (mark)
-      return r.polarityPad
-        ? "Polarity — enter your opposite-sign floor pad!"
-        : "Polarity — stand next to an opposite sign!";
-    if (w?.kind === "link-beam" || r.stormBeam)
-      return "Link Beam — jump across the bright ribbon; watch the copper bends!";
+      return r.polarityPad ? t("raid.cue.polarityPad") : t("raid.cue.polarity");
+    if (w?.kind === "link-beam" || r.stormBeam) return t("raid.cue.linkBeam");
     if (w?.kind === "chain-lightning")
-      return `Chain Lightning — spread out, ${meters(200)} apart!`;
-    if (w?.kind === "twin-rush")
-      return "Twin Rush — leave both crossing lanes!";
-    if (w?.kind === "thunderclap")
-      return "Thunderclap — jump the marked circle or step outside!";
-    if (w?.kind === "static-field")
-      return "Static Field — leave the circle or jump across it!";
-    const exposed = r.twins?.find((t) => t.exposedUntil > state.time);
-    if (exposed) return `${exposed.name} staggered — strike its exposed core!`;
+      return t("raid.cue.chain", { distance: meters(200) });
+    if (w?.kind === "twin-rush") return t("raid.cue.twinRush");
+    if (w?.kind === "thunderclap") return t("raid.cue.thunderclap");
+    if (w?.kind === "static-field") return t("raid.cue.staticField");
+    const exposed = r.twins?.find((x) => x.exposedUntil > state.time);
+    if (exposed) return t("raid.cue.twinStaggered", { twin: exposed.name });
     return r.phase === 3
-      ? "Keep both low, then finish together. Tap Fizz or Crackle to aim."
-      : "Balance both health bars. Rites open at 67% and 33% combined health.";
+      ? t("raid.cue.twinsFinish")
+      : t("raid.cue.twinsBalance");
   }
   if (r.boss === "emberwing") {
     if (r.permanentGround && !w && !r.flameRings?.length)
-      return "Wings broken — the heart stays exposed!";
-    if (r.exposedUntil > state.time)
-      return "Grounded — unleash your ultimates! Fire patches have shrunk.";
+      return t("raid.cue.wingsBroken");
+    if (r.exposedUntil > state.time) return t("raid.cue.grounded");
     const ascendant = ascendantLumiwickCue(state, myId, w);
     if (ascendant) return ascendant;
-    if (w?.kind === "heat-mark")
-      return "Heat Marks — spread out from every marked ally!";
-    if (w?.kind === "dive-bomb")
-      return "Dive locked — sidestep the lane and avoid its burning trail!";
-    if (w?.kind === "wing-gust")
-      return "Hot Gust — leave the cone or dash into the wind!";
+    if (w?.kind === "heat-mark") return t("raid.cue.heatMark");
+    if (w?.kind === "dive-bomb") return t("raid.cue.diveLocked");
+    if (w?.kind === "wing-gust") return t("raid.cue.hotGust");
     if ((r.flameRings?.length ?? 0) > 0 || w?.kind === "flame-ring")
-      return "Flame Ring — jump as the expanding edge reaches you!";
-    if (w?.kind === "ember-rain")
-      return "Ember Rain — step between the marked circles!";
-    if (w?.kind === "scorched-earth")
-      return "Fire spreading — keep away from the growing patches!";
+      return t("raid.cue.flameRing");
+    if (w?.kind === "ember-rain") return t("raid.cue.emberRain");
+    if (w?.kind === "scorched-earth") return t("raid.cue.fireSpreading");
     if (
       r.airborne &&
       r.trait === "updraft" &&
       state.time - (r.takeoffAt ?? 0) < 2
     )
-      return `Updraft — braziers ready in ${Math.ceil(2 - (state.time - (r.takeoffAt ?? 0)))}s. Get into position!`;
-    if (r.airborne)
-      return `Airborne · ${(r.braziers ?? []).filter((b) => b.litUntil > state.time).length}/3 braziers lit · stand in the rings${r.phase === 3 ? ` · ${r.chapterGroundings ?? 0}/${EMBERWING.permanentGround.after} groundings` : ""}`;
-    return "Sidestep dives, jump flame rings, and keep out of burning ground.";
+      return t("raid.cue.updraft", {
+        n: Math.ceil(2 - (state.time - (r.takeoffAt ?? 0))),
+      });
+    if (r.airborne) {
+      const lit = (r.braziers ?? []).filter(
+        (b) => b.litUntil > state.time,
+      ).length;
+      return r.phase === 3
+        ? t("raid.cue.airborneGroundings", {
+            lit,
+            n: r.chapterGroundings ?? 0,
+            max: EMBERWING.permanentGround.after,
+          })
+        : t("raid.cue.airborne", { lit });
+    }
+    return t("raid.cue.emberwing");
   }
   if (r.boss === "prismatail") {
-    if (r.exposedUntil > state.time)
-      return "Heart exposed — unleash your ultimates!";
-    if ((r.blinded?.[myId] ?? 0) > state.time)
-      return "Dazzled — keep moving until your vision clears.";
+    if (r.exposedUntil > state.time) return t("raid.cue.heartExposed");
+    if ((r.blinded?.[myId] ?? 0) > state.time) return t("raid.cue.dazzled");
     const ascendant = ascendantPrismellCue(state, myId, w);
     if (ascendant) return ascendant;
-    if (w?.kind === "glare")
-      return "Glare — aim away from the boss or hold Look away!";
+    if (w?.kind === "glare") return t("raid.cue.glare");
     if (w?.kind === "fan-display")
-      return `Fan ${(w.prismIndex ?? 0) + 1} fires — leave the matching color and pip count!`;
-    if (w?.kind === "halo-crush")
-      return "Halo closing — move through the teal gap!";
-    if (w?.kind === "refraction")
-      return "Refraction — leave both marked lanes!";
-    if (w?.kind === "prism-lance")
-      return "Lance locked — sidestep the thin lane!";
+      return t("raid.cue.fan", { n: (w.prismIndex ?? 0) + 1 });
+    if (w?.kind === "halo-crush") return t("raid.cue.halo");
+    if (w?.kind === "refraction") return t("raid.cue.refraction");
+    if (w?.kind === "prism-lance") return t("raid.cue.lance");
     if (r.mirrors?.some((m) => (m.scrambleAt ?? 0) > state.time))
-      return "Mirrors flashing — they will turn; get ready to re-aim them!";
-    const arrivals = (r.lightArrivals ?? []).filter((t) => t >= 0);
+      return t("raid.cue.mirrors");
+    const arrivals = (r.lightArrivals ?? []).filter((x) => x >= 0);
     if (r.phase === 3 && r.partySize > 1 && arrivals.length)
-      return `Split Light · ${arrivals.length}/2 paths · pair within ${Math.max(0, Math.ceil(3 - (state.time - Math.min(...arrivals))))}s!`;
+      return t("raid.cue.splitLight", {
+        n: arrivals.length,
+        s: Math.max(0, Math.ceil(3 - (state.time - Math.min(...arrivals)))),
+      });
     return r.phase === 3
       ? r.partySize === 1
-        ? `Hold the light path: ${Math.min(2, r.lightHold ?? 0).toFixed(1)}/2s`
-        : "Split Light — connect both paths within 3 seconds!"
-      : "Relay skylight → raider → mirrors → heart. Hit mirrors to turn them.";
+        ? t("raid.cue.holdLight", {
+            n: Math.min(2, r.lightHold ?? 0).toFixed(1),
+          })
+        : t("raid.cue.splitLightAll")
+      : t("raid.cue.relay");
   }
   const tide =
     somnaraCue(state, myId) ||
@@ -145,71 +150,73 @@ export function raidCue(state: Snapshot, myId: string) {
   if (tide) return tide;
   if (w?.kind === "charge") {
     const locked = w.lockAt !== undefined && state.time >= w.lockAt;
-    if (locked) return "Charge locked — clear the lane!";
-    const who =
-      w.targetId === myId
-        ? "You are"
-        : `${state.players.find((p) => p.id === w.targetId)?.name ?? "An ally"} is`;
-    return `${who} targeted${w.teach ? " — lead the charge into a pillar!" : " — bait the charge!"}`;
+    if (locked) return t("raid.cue.chargeLocked");
+    if (w.targetId === myId)
+      return t(w.teach ? "raid.cue.chargeYouTeach" : "raid.cue.chargeYou");
+    return t(w.teach ? "raid.cue.chargeTeach" : "raid.cue.charge", {
+      name:
+        state.players.find((p) => p.id === w.targetId)?.name ??
+        t("raid.cue.allyName"),
+    });
   }
   if (w?.kind === "avalanche")
     return w.targetId === myId
-      ? "Avalanche on you — leave the lane, then stay off it!"
-      : "Avalanche — clear the lane; it splits into magma!";
-  if (w?.kind === "fissure")
-    return "The lane erupts — stay off the magma line!";
+      ? t("raid.cue.avalancheYou")
+      : t("raid.cue.avalanche");
+  if (w?.kind === "fissure") return t("raid.cue.fissure");
   if (w?.kind === "twin-slam")
     return !r.warnings.some((v) => v.kind === "twin-slam" && v.chain === 2)
-      ? "Second ring — jump again or leave it!"
-      : "Twin Slam — jump ring 1, then ring 2!";
+      ? t("raid.cue.secondRing")
+      : t("raid.cue.twinSlam");
   if (w?.kind === "slam")
     return w.followUp
-      ? "Second slam — jump again or leave the circle!"
+      ? t("raid.cue.secondSlam")
       : w.teach
-        ? "Ground slam — jump as the ring fills!"
-        : "Slam — jump!";
+        ? t("raid.cue.slamTeach")
+        : t("raid.cue.slam");
   if (w?.kind === "debris")
-    return w.teach
-      ? "Falling debris — move out of the marked circles!"
-      : "Debris — keep moving!";
+    return w.teach ? t("raid.cue.debrisTeach") : t("raid.cue.debris");
   const name = (id?: string) =>
     id === myId
-      ? "you"
-      : (state.players.find((p) => p.id === id)?.name ?? "an ally");
+      ? t("raid.cue.you")
+      : (state.players.find((p) => p.id === id)?.name ?? t("raid.cue.ally"));
   if (w?.kind === "volley")
-    return w.teach
-      ? "Rock volley — leave the cone or hide behind a pillar!"
-      : "Volley — get out of the cone!";
+    return w.teach ? t("raid.cue.volleyTeach") : t("raid.cue.volley");
   if (w?.kind === "eruption")
     return w.targetId === myId
-      ? "Eruptions are chasing you — keep running, away from your team!"
-      : `Eruptions chase ${name(w.targetId)} — give them room!`;
+      ? t("raid.cue.eruptionYou")
+      : t("raid.cue.eruption", { name: name(w.targetId) });
   if (w?.kind === "share") {
     if (w.lockAt !== undefined)
       return state.time >= w.lockAt
-        ? "Meteor locked — step out of the circle!"
-        : "Meteor on you — wait for it to lock, then step out!";
+        ? t("raid.cue.meteorLocked")
+        : t("raid.cue.meteorWait");
     return w.targetId === myId
-      ? `Meteor on you — gather your team! (${w.sharers ?? 1} sharing)`
-      : `Meteor on ${name(w.targetId)} — stack on them to share it! (${w.sharers ?? 1} sharing)`;
+      ? t("raid.cue.meteorYou", { n: w.sharers ?? 1 })
+      : t("raid.cue.meteor", { name: name(w.targetId), n: w.sharers ?? 1 });
   }
   // A teammate's signal.
   const ping = [...(r.pings ?? [])]
     .reverse()
     .find((q) => q.until > state.time && q.playerId !== myId);
   if (ping)
-    return `${state.players.find((p) => p.id === ping.playerId)?.name ?? "An ally"}: ${raidPingLabel(ping.kind, r.boss)}!`;
+    return t("raid.cue.ping", {
+      name:
+        state.players.find((p) => p.id === ping.playerId)?.name ??
+        t("raid.cue.allyName"),
+      signal: raidPing(ping.kind, r.boss),
+    });
   const down = state.players.find(
     (p) => !p.out && r.downed[p.id] && p.id !== myId,
   );
-  if (down) return `Revive ${down.name} — stand inside their green ring.`;
+  if (down) return t("raid.cue.revive", { name: down.name });
   if (r.exposedUntil > state.time)
     return r.boss === "tidewyrm"
-      ? "Stranded — hit it while it's on dry land!"
+      ? t("raid.cue.stranded")
       : r.boss === "gloomshade"
-        ? "Found it — strike the glowing core!"
-        : "Armor broken — strike the glowing core!";
-  return raidChapters(r.boss, r.variant)[r.phase - 1].objective;
+        ? t("raid.cue.found")
+        : t("raid.cue.armorBroken");
+  return raidChapterLine(r).objective;
 }
 /** Tidewyrm's callouts, most urgent first. */
 function tidewyrmCue(state: Snapshot, myId: string) {
@@ -217,62 +224,56 @@ function tidewyrmCue(state: Snapshot, myId: string) {
   if (r.boss !== "tidewyrm") return "";
   const name = (id?: string) =>
     id === myId
-      ? "you"
-      : (state.players.find((p) => p.id === id)?.name ?? "an ally");
+      ? t("raid.cue.you")
+      : (state.players.find((p) => p.id === id)?.name ?? t("raid.cue.ally"));
   const prison = r.prisons?.[0];
   if (prison)
     return prison.playerId === myId
       ? r.partySize > 1
-        ? "Trapped in a bubble — mash attack while your team pops it!"
-        : "Trapped in a bubble — mash attack to break out!"
-      : `${name(prison.playerId)} is trapped — pop the bubble: three hits!`;
+        ? t("raid.cue.bubbleTeam")
+        : t("raid.cue.bubbleSolo")
+      : t("raid.cue.trapped", { name: name(prison.playerId) });
   if ((r.floodUntil ?? 0) > state.time)
     return r.partySize > 1
-      ? "High Tide — stay on an island, two per island!"
-      : "High Tide — stay on an island!";
-  if (r.undertow) return "Undertow — dash outward, away from the whirlpool!";
+      ? t("raid.cue.highTideTeam")
+      : t("raid.cue.highTide");
+  if (r.undertow) return t("raid.cue.undertowNow");
   const wave = (r.waves ?? [])[0];
   if (wave)
     return wave.gaps
-      ? "Breaker Wall — stay in a calm lane or on an island!"
+      ? t("raid.cue.breakerNow")
       : wave.high
-        ? "High wave — be on an island!"
-        : "Low wave — jump it!";
+        ? t("raid.cue.highWaveNow")
+        : t("raid.cue.lowWaveNow");
   const w = cueWarning(state, myId);
   if (!w) return "";
-  if (w.kind === "breaker")
-    return "Breaker Wall — get into a calm lane (or onto an island): it can't be jumped!";
+  if (w.kind === "breaker") return t("raid.cue.breaker");
   if (w.kind === "geyser")
     return w.targetId === myId
-      ? "Geysers under you — step sideways off the line!"
-      : `Geysers rise under ${name(w.targetId)} — step off the line!`;
+      ? t("raid.cue.geyserYou")
+      : t("raid.cue.geyser", { name: name(w.targetId) });
   if (w.kind === "dive") {
     const locked = w.lockAt !== undefined && state.time >= w.lockAt;
     if (locked)
       return w.targetId === myId
-        ? "It's locked — step off now!"
-        : "Splash coming — clear the ring!";
+        ? t("raid.cue.diveLockedYou")
+        : t("raid.cue.splash");
     return w.targetId === myId
       ? w.teach
-        ? "The ripple follows you — walk it onto an island, then step off!"
-        : "Ripple on you — lead it onto an island!"
-      : `The ripple follows ${name(w.targetId)} — give them room near an island.`;
+        ? t("raid.cue.rippleTeach")
+        : t("raid.cue.rippleYou")
+      : t("raid.cue.ripple", { name: name(w.targetId) });
   }
   if (w.kind === "wave")
-    return w.high
-      ? "A high wave is coming — get on an island!"
-      : "A low wave is coming — get ready to jump!";
+    return w.high ? t("raid.cue.highWave") : t("raid.cue.lowWave");
   if (w.kind === "bubbles")
-    return w.teach
-      ? "Bubbles — weave through or pop them with attacks!"
-      : "Bubbles — weave through!";
-  if (w.kind === "hightide") return "The water's rising — get on an island!";
-  if (w.kind === "undertow")
-    return "A whirlpool forms — move away from the centre!";
+    return w.teach ? t("raid.cue.bubblesTeach") : t("raid.cue.bubbles");
+  if (w.kind === "hightide") return t("raid.cue.rising");
+  if (w.kind === "undertow") return t("raid.cue.whirlpool");
   if (w.kind === "prison")
     return w.targetId === myId
-      ? "A bubble is closing on you!"
-      : `A bubble is closing on ${name(w.targetId)}!`;
+      ? t("raid.cue.prisonYou")
+      : t("raid.cue.prison", { name: name(w.targetId) });
   return "";
 }
 
@@ -282,49 +283,39 @@ function gloomshadeCue(state: Snapshot, myId: string) {
   if (r.boss !== "gloomshade") return "";
   const name = (id?: string) =>
     id === myId
-      ? "you"
-      : (state.players.find((p) => p.id === id)?.name ?? "an ally");
+      ? t("raid.cue.you")
+      : (state.players.find((p) => p.id === id)?.name ?? t("raid.cue.ally"));
   const mine = r.curses?.[myId];
-  if (mine && mine.hauntedUntil > state.time)
-    return "Haunted — get into lantern light to cleanse it!";
+  if (mine && mine.hauntedUntil > state.time) return t("raid.cue.haunted");
   const w = cueWarning(state, myId);
   // Ascendant Inkpurr's Nightfall and Shade Pounce.
-  if (w?.kind === "nightfall")
-    return "Nightfall — get into a pool of moonlight or lantern light!";
+  if (w?.kind === "nightfall") return t("raid.cue.nightfall");
   if (w?.kind === "pounce")
     return w.targetId === myId
-      ? "It pounces at you — step out of the circle (the last leap is the real one)!"
-      : `Shade Pounce at ${name(w.targetId)} — keep out of the circles!`;
+      ? t("raid.cue.pounceYou")
+      : t("raid.cue.pounce", { name: name(w.targetId) });
   if (w?.kind === "hands")
     return w.shiftAt !== undefined && state.time < w.shiftAt
-      ? "Grasping Hands — the tiles will flip! Watch for the flicker."
-      : "Grasping Hands — stand on a tile without hands!";
+      ? t("raid.cue.handsFlip")
+      : t("raid.cue.hands");
   if (w?.kind === "pulse")
-    return w.teach
-      ? "Nightmare Pulse — jump as the ring fills (every copy shows one)!"
-      : "Nightmare Pulse — jump!";
+    return w.teach ? t("raid.cue.pulseTeach") : t("raid.cue.pulse");
   if (w?.kind === "lunge")
     return w.targetId === myId
-      ? "Shadow Lunge on you — sidestep the lane!"
-      : `Shadow Lunge at ${name(w.targetId)} — keep out of the lane!`;
+      ? t("raid.cue.lungeYou")
+      : t("raid.cue.lunge", { name: name(w.targetId) });
   if (mine && mine.stacks > 0)
-    return r.partySize > 1
-      ? "Cursed — move away from your team and find lantern light!"
-      : "Cursed — keep moving and find lantern light!";
-  if (w?.kind === "snuff") return "A lantern is going out!";
+    return r.partySize > 1 ? t("raid.cue.cursedTeam") : t("raid.cue.cursed");
+  if (w?.kind === "snuff") return t("raid.cue.snuff");
   if (w?.kind === "curse")
     return w.targetId === myId
-      ? "A curse is coming for you — find lantern light!"
-      : `A curse is coming for ${name(w.targetId)} — spread out!`;
-  if (w?.kind === "split")
-    return "It's splitting — watch which one casts a shadow in the light!";
+      ? t("raid.cue.curseYou")
+      : t("raid.cue.curse", { name: name(w.targetId) });
+  if (w?.kind === "split") return t("raid.cue.split");
   if (r.exposedUntil > state.time) return "";
-  if ((r.revealUntil ?? 0) > state.time)
-    return "The real one is marked — hit it six times in a row!";
-  if ((r.decoys?.length ?? 0) > 0)
-    return "Find the real one: only it casts a shadow in lantern light. Copies curse you.";
-  if ((r.lanterns ?? []).some((l) => !l.lit))
-    return "A lantern is out — hit it twice to relight it.";
+  if ((r.revealUntil ?? 0) > state.time) return t("raid.cue.marked");
+  if ((r.decoys?.length ?? 0) > 0) return t("raid.cue.findReal");
+  if ((r.lanterns ?? []).some((l) => !l.lit)) return t("raid.cue.lanternOut");
   return "";
 }
 
@@ -333,34 +324,53 @@ function somnaraCue(state: Snapshot, myId: string) {
   const r = state.raid!;
   if (r.boss !== "somnara") return "";
   const drowsy = r.drowsy?.[myId];
-  if (drowsy && drowsy.sleepUntil > state.time)
-    return "Asleep — a teammate can tap you awake without hurting you!";
-  if (r.quietZone) return "Thunder Snore — follow the moving teal Quiet Zone!";
+  if (drowsy && drowsy.sleepUntil > state.time) return t("raid.cue.asleep");
+  if (r.quietZone) return t("raid.cue.snore");
   // Ascendant Snoozaku's Dream Tide: the Seer calls, everyone runs.
   const tide = r.warnings.find((w) => w.kind === "dream-tide");
   if (tide) {
     const view = state.raidDream;
     if (view?.tide && view.id === tide.id)
-      return `Only you see it: the ${DREAM_RUNE_NAMES[view.runes[0]]} pad stays awake. Call it (1–4), then go!`;
+      return t("raid.cue.tideSeer", { rune: runeName(view.runes[0]) });
     const call = [...(r.runeCalls ?? [])]
       .reverse()
       .find((q) => q.step === -1 && q.playerId === tide.targetId);
     const seer = state.players.find((p) => p.id === tide.targetId);
     return call
-      ? `${DREAM_RUNE_NAMES[call.rune]} called — get onto that pad before the Dream Tide!`
-      : `Dream Tide — listen for ${seer?.name ?? "the Seer"}'s call!`;
+      ? t("raid.cue.tideCalled", { rune: runeName(call.rune) })
+      : t("raid.cue.tideListen", { name: seer?.name ?? t("raid.cue.seer") });
   }
   if (r.warnings.some((w) => w.kind === "falling-stars"))
-    return "Falling Stars — stand between the constellation points!";
+    return t("raid.cue.stars");
   const dream = r.dream,
     view = state.raidDream;
   if (dream) {
     const twin = !!dream.partnerId;
     const mine = dream.dreamerId === myId || dream.partnerId === myId;
+    const steps = { step: dream.step, length: dream.length };
     if (view?.id === dream.id && view.full && twin && mine)
-      return `Twin Dream: you see half the runes (? are your partner's). Call yours in turn (${dream.step}/${dream.length}).`;
-    if (view?.id === dream.id && view.full)
-      return `${mine ? "You are the Dreamer" : "Dream revealed"}${view.backwards ? " — read RIGHT TO LEFT" : ""}${view.hidden?.length ? " — it has faded: remember it" : ""}. Call 1–4, then step the pads (${dream.step}/${dream.length}).`;
+      return t("raid.cue.twinDream", steps);
+    if (view?.id === dream.id && view.full) {
+      const faded = !!view.hidden?.length;
+      return t(
+        mine
+          ? view.backwards
+            ? faded
+              ? "raid.cue.dreamerBackwardsFaded"
+              : "raid.cue.dreamerBackwards"
+            : faded
+              ? "raid.cue.dreamerFaded"
+              : "raid.cue.dreamer"
+          : view.backwards
+            ? faded
+              ? "raid.cue.revealedBackwardsFaded"
+              : "raid.cue.revealedBackwards"
+            : faded
+              ? "raid.cue.revealedFaded"
+              : "raid.cue.revealed",
+        steps,
+      );
+    }
     const called = [...(r.runeCalls ?? [])]
       .reverse()
       .find(
@@ -370,16 +380,15 @@ function somnaraCue(state: Snapshot, myId: string) {
           (q.playerId === dream.dreamerId || q.playerId === dream.partnerId),
       );
     return called
-      ? `${DREAM_RUNE_NAMES[called.rune]} called — enter that rune pad (${dream.step}/${dream.length})!`
-      : "Listen to the Dreamer's rune calls, then enter the pads in order.";
+      ? t("raid.cue.runeCalled", { rune: runeName(called.rune), ...steps })
+      : t("raid.cue.listen");
   }
-  if (r.exposedUntil > state.time)
-    return "Dream solved — strike Snoozaku's shining heart!";
+  if (r.exposedUntil > state.time) return t("raid.cue.solved");
   if (r.warnings.some((w) => w.kind === "lullaby") || r.dreamRings?.length)
-    return "Lullaby Rings — jump! Three Drowsy stacks put you to sleep.";
+    return t("raid.cue.lullaby");
   if (r.warnings.some((w) => w.kind === "tail-splash"))
-    return "Trunk Slam — leave the marked lane!";
-  if (r.dreamBubbles?.length) return "Pop the Dream Bubbles or outrun them.";
+    return t("raid.cue.trunk");
+  if (r.dreamBubbles?.length) return t("raid.cue.dreamBubbles");
   return "";
 }
 type RaidStat = "damage" | "revives" | "pillars";
@@ -400,70 +409,15 @@ export function raidRoles(
     )[0];
     if (top && top[1][stat] > 0) (roles[top[0]] ??= []).push({ stat, label });
   };
-  best("damage", "Heavy Hitter");
-  best("revives", "Medic");
-  best(
-    "pillars",
-    boss === "tidewyrm"
-      ? "Strand Master"
-      : boss === "gloomshade"
-        ? "Lantern Keeper"
-        : boss === "storm-twins"
-          ? "Perfect Pair"
-          : boss === "emberwing"
-            ? "Torchbearer"
-            : boss === "prismatail"
-              ? "Lightkeeper"
-              : boss === "somnara"
-                ? "Dream Guide"
-                : "Bait Master",
-  );
+  best("damage", t("raid.role.damage"));
+  best("revives", t("raid.role.revives"));
+  best("pillars", t(`raid.role.${boss}`));
   return roles;
 }
 /** What the boss-feature column counts (pillars baited, strands …). */
-export const featureLabel = (boss: RaidBossId) =>
-  boss === "tidewyrm"
-    ? "Strands"
-    : boss === "gloomshade"
-      ? "Relights"
-      : boss === "storm-twins"
-        ? "Pairs"
-        : boss === "emberwing"
-          ? "Braziers"
-          : boss === "prismatail"
-            ? "Relays"
-            : boss === "somnara"
-              ? "Runes"
-              : "Pillars";
+export const featureLabel = (boss: RaidBossId) => t(`raid.feature.${boss}`);
 /** The boss-feature column's full name, for its header tooltip. */
-const featureTitle = (boss: RaidBossId) =>
-  boss === "tidewyrm"
-    ? "Strands"
-    : boss === "gloomshade"
-      ? "Lanterns relit"
-      : boss === "storm-twins"
-        ? "Polarity pairs"
-        : boss === "emberwing"
-          ? "Braziers lit"
-          : boss === "prismatail"
-            ? "Light relays"
-            : boss === "somnara"
-              ? "Correct runes"
-              : "Pillars broken";
-const featureNote = (boss: RaidBossId) =>
-  boss === "storm-twins"
-    ? "Pairs credit every raider who cancels an opposite sign (including the solo pad)."
-    : boss === "emberwing"
-      ? "Braziers credit the raider who finishes lighting them."
-      : boss === "prismatail"
-        ? "Relays credit every raider in a completed light path."
-        : boss === "somnara"
-          ? "Runes credit the raider whose fighter or clone entered the correct pad."
-          : boss === "tidewyrm"
-            ? "Strands credit the raider who baited the dive."
-            : boss === "gloomshade"
-              ? "Relights credit the raider who lit the lantern."
-              : "Pillars credit the raider who baited the charge.";
+const featureTitle = (boss: RaidBossId) => t(`raid.feature.title.${boss}`);
 /** Small stroke icons for each stat's award chip. */
 const STAT_ICONS: Record<RaidStat, string> = {
   damage:
@@ -509,7 +463,7 @@ export function raidContributions(state: Snapshot, myId?: string) {
     const cls = [best ? "is-best" : "", value > 0 ? "" : "is-zero"]
       .filter(Boolean)
       .join(" ");
-    return `<td${cls ? ` class="${cls}"` : ""} data-stat="${stat}">${number(value)}${best ? '<span class="sr-only"> (team best)</span>' : ""}${extra}</td>`;
+    return `<td${cls ? ` class="${cls}"` : ""} data-stat="${stat}">${number(value)}${best ? `<span class="sr-only"> ${escape(t("raid.score.best"))}</span>` : ""}${extra}</td>`;
   };
   const rows = raiders
     .map(({ p, stats }) => {
@@ -517,30 +471,31 @@ export function raidContributions(state: Snapshot, myId?: string) {
         team && total > 0 ? Math.round((stats.damage / total) * 100) : -1;
       const notes = [
         CHARACTERS[p.character].name,
-        p.out ? "Left" : "",
-        r.standIns?.includes(p.id) ? "AI stand-in" : "",
+        p.out ? t("raid.score.left") : "",
+        r.standIns?.includes(p.id) ? t("raid.score.standIn") : "",
       ]
         .filter(Boolean)
         .join(" · ");
       const chips = (roles[p.id] ?? [])
         .map(
           (role) =>
-            `<em class="ui-tag rc-role" data-stat="${role.stat}">${statIcon(role.stat)}${role.label}</em>`,
+            `<em class="ui-tag rc-role" data-stat="${role.stat}">${statIcon(role.stat)}${escape(role.label)}</em>`,
         )
         .join("");
-      return `<tr class="rc-score-row${p.id === myId ? " is-me" : ""}${p.out ? " is-out" : ""}"><th scope="row"><div class="rc-player"><span class="rc-portrait"><span class="raid-score-avatar" aria-hidden="true">${framedAvatar(p, "raid-result-" + p.id)}</span></span><span class="rc-id"><span class="rc-name" title="${escape(p.name)}"><b>${escape(p.name)}</b>${p.id === myId ? '<small class="ui-tag is-mark rc-you">You</small>' : ""}</span><span class="rc-sub"><small class="rc-champ" title="${notes}">${notes}</small>${chips ? `<span class="rc-roles">${chips}</span>` : ""}</span></span></div></th>${cell(
+      return `<tr class="rc-score-row${p.id === myId ? " is-me" : ""}${p.out ? " is-out" : ""}"><th scope="row"><div class="rc-player"><span class="rc-portrait"><span class="raid-score-avatar" aria-hidden="true">${framedAvatar(p, "raid-result-" + p.id)}</span></span><span class="rc-id"><span class="rc-name" title="${escape(p.name)}"><b>${escape(p.name)}</b>${p.id === myId ? `<small class="ui-tag is-mark rc-you">${escape(t("raid.score.you"))}</small>` : ""}</span><span class="rc-sub"><small class="rc-champ" title="${escape(notes)}">${escape(notes)}</small>${chips ? `<span class="rc-roles">${chips}</span>` : ""}</span></span></div></th>${cell(
         "damage",
         stats.damage,
         share >= 0
-          ? `<span class="rc-share" title="${share}% of the team's damage"><span class="rc-share-bar" aria-hidden="true"><i style="width:${share}%"></i></span><small>${share}%</small></span>`
+          ? `<span class="rc-share" title="${escape(t("raid.score.share", { n: share }))}"><span class="rc-share-bar" aria-hidden="true"><i style="width:${share}%"></i></span><small>${share}%</small></span>`
           : "",
       )}${cell("revives", stats.revives)}${cell("pillars", stats.pillars)}</tr>`;
     })
     .join("");
   const meta = team
-    ? `${raiders.length} raiders · ${number(total)} damage`
-    : `Solo · ${number(total)} damage`;
-  return `<section class="rc-contrib" aria-label="Team contributions"><div class="rc-contrib-top"><h3 class="ui-h">Team contributions</h3><span class="ui-note">${meta}</span></div><table class="rc-score"><thead><tr><th scope="col">Raider</th><th scope="col" title="Damage dealt">Damage</th><th scope="col">Revives</th><th scope="col" title="${featureTitle(r.boss)}">${featureLabel(r.boss)}</th></tr></thead><tbody>${rows}</tbody></table><p class="ui-note rc-score-note">Revives credit everyone who helped. ${featureNote(r.boss)}</p></section>`;
+    ? t("raid.score.team", { n: raiders.length, damage: number(total) })
+    : t("raid.score.solo", { damage: number(total) });
+  const title = escape(t("raid.score.title"));
+  return `<section class="rc-contrib" aria-label="${title}"><div class="rc-contrib-top"><h3 class="ui-h">${title}</h3><span class="ui-note">${escape(meta)}</span></div><table class="rc-score"><thead><tr><th scope="col">${escape(t("raid.score.raider"))}</th><th scope="col" title="${escape(t("raid.score.damageTitle"))}">${escape(t("raid.score.damage"))}</th><th scope="col">${escape(t("raid.score.revives"))}</th><th scope="col" title="${escape(featureTitle(r.boss))}">${escape(featureLabel(r.boss))}</th></tr></thead><tbody>${rows}</tbody></table><p class="ui-note rc-score-note">${escape(t(`raid.feature.note.${r.boss}`))}</p></section>`;
 }
 
 export interface RaidGoal {
@@ -579,7 +534,10 @@ export function raidGoal(p: RaidProgress, reward: RaidReward): RaidGoal {
     highestPeril: count(saved?.highestPeril),
   };
   const rule = reward.rule;
-  const label = reward.slot === "title" ? `${reward.name} title` : reward.name;
+  const label =
+    reward.slot === "title"
+      ? t("raid.reward.titleName", { name: rewardName(reward) })
+      : rewardName(reward);
   const goal = (value: number, max: number, text: string) => {
     const done = earnedReward(p, reward, value >= max);
     return {
@@ -598,11 +556,18 @@ export function raidGoal(p: RaidProgress, reward: RaidReward): RaidGoal {
         record.clears,
         rule.n,
         rule.n === 1
-          ? reward.goal
-          : `${Math.min(record.clears, rule.n)}/${rule.n} clears`,
+          ? rewardGoal(reward)
+          : t("raid.goal.progress", {
+              n: Math.min(record.clears, rule.n),
+              max: rule.n,
+            }),
       );
     case "peril":
-      return goal(Math.min(record.highestPeril, rule.n), rule.n, reward.goal);
+      return goal(
+        Math.min(record.highestPeril, rule.n),
+        rule.n,
+        rewardGoal(reward),
+      );
     case "stat": {
       const stats = p.stats?.[boss];
       const known =
@@ -616,8 +581,13 @@ export function raidGoal(p: RaidProgress, reward: RaidReward): RaidGoal {
         have,
         rule.n,
         known
-          ? `${Math.min(have, rule.n)}/${rule.n} ${rule.stat === "pillars" ? (boss === "tidewyrm" ? "strands" : boss === "gloomshade" ? "lanterns relit" : boss === "storm-twins" ? "polarity pairs" : boss === "emberwing" ? "braziers lit" : boss === "prismatail" ? "light relays" : boss === "somnara" ? "correct runes" : "pillars baited") : "revives"} · wins and losses count`
-          : "Counts from the next raid update",
+          ? t(
+              rule.stat === "pillars"
+                ? STAT_GOAL[boss]
+                : "raid.goal.statRevives",
+              { n: Math.min(have, rule.n), max: rule.n },
+            )
+          : t("raid.goal.statLater"),
       );
     }
     case "total-clears": {
@@ -625,13 +595,23 @@ export function raidGoal(p: RaidProgress, reward: RaidReward): RaidGoal {
       return goal(
         total,
         rule.n,
-        `${Math.min(total, rule.n)}/${rule.n} clears across every boss`,
+        t("raid.goal.total", { n: Math.min(total, rule.n), max: rule.n }),
       );
     }
     default:
-      return goal(0, 1, reward.goal);
+      return goal(0, 1, rewardGoal(reward));
   }
 }
+/** A boss's own count on a stat goal ("12/25 pillars baited …"). */
+const STAT_GOAL = {
+  grumblecrag: "raid.goal.statPillars",
+  tidewyrm: "raid.goal.statStrands",
+  gloomshade: "raid.goal.statRelights",
+  "storm-twins": "raid.goal.statPairs",
+  emberwing: "raid.goal.statBraziers",
+  prismatail: "raid.goal.statRelays",
+  somnara: "raid.goal.statRunes",
+} as const satisfies Record<RaidBossId, string>;
 /** Every reward for a boss (and the cross-boss ones), with exact progress. */
 export function raidGoals(p: RaidProgress, boss: RaidBossId = "grumblecrag") {
   return RAID_REWARDS.filter((r) => r.boss === boss).map((r) => raidGoal(p, r));
@@ -641,15 +621,15 @@ export function raidRewardProgress(
   boss: RaidBossId = "grumblecrag",
 ) {
   if (!progress)
-    return `<div class="raid-next-reward"><b>Your next reward</b><p>${progress === null ? "Open the Raid Hub to check your progress." : "Loading your reward progress…"}</p></div>`;
+    return `<div class="raid-next-reward"><b>${escape(t("raid.next.title"))}</b><p>${escape(progress === null ? t("raid.next.open") : t("raid.next.loading"))}</p></div>`;
   // Rare Gilded encounters are never "next": they can't be worked towards.
   const goal = raidGoals(progress, boss).find(
     (g) => !g.done && g.reward.rule.kind !== "gilded",
   ) ?? {
-    name: "All milestone rewards earned",
-    text: "Try a new champion, a different boss or a faster clear.",
+    name: t("raid.next.allName"),
+    text: t("raid.next.allText"),
     value: 1,
     max: 1,
   };
-  return `<div class="raid-next-reward"><span>Your next milestone</span><b>${goal.name}</b><progress aria-label="${goal.name}" value="${goal.value}" max="${goal.max}"></progress><p>${goal.text}</p></div>`;
+  return `<div class="raid-next-reward"><span>${escape(t("raid.next.milestone"))}</span><b>${escape(goal.name)}</b><progress aria-label="${escape(goal.name)}" value="${goal.value}" max="${goal.max}"></progress><p>${escape(goal.text)}</p></div>`;
 }

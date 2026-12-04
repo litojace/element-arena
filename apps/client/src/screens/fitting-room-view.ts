@@ -10,6 +10,7 @@
  * shown mirrors the database (`shopPrice`), and the server's answer to a
  * purchase or an equip is what the screen shows afterwards.
  */
+import { raidRewardDescription, raidRewardName } from "../raid-words";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   AWAKENING,
@@ -254,8 +255,8 @@ export function fitItem(id: string): FitItem | undefined {
   if (raid)
     return {
       id,
-      name: raid.name,
-      description: raid.description,
+      name: raidRewardName(raid.name) ?? raid.name,
+      description: raidRewardDescription(raid.name) ?? raid.description,
       slot: raid.slot,
       source: raid.boss
         ? t("fighters.item.bossRewardOf", { boss: RAID_BOSSES[raid.boss].name })

@@ -12,10 +12,9 @@
 import { healthTrail } from "./raid-health-trail";
 import { twinBars, type TwinBarView } from "./storm-twins-controls";
 import { raidCue } from "./raid-presentation";
-import {
-  prismRelayHold,
-  raidBossName,
-} from "../../../packages/shared/src/raid";
+import { prismRelayHold } from "../../../packages/shared/src/raid";
+import { t } from "./i18n";
+import { raidBossTitle } from "./raid-words";
 import type { Fighter, Snapshot } from "@arena/shared";
 import {
   spireCue,
@@ -94,10 +93,18 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
     r.boss === "emberwing"
       ? (r.braziers ?? []).filter((b) => b.litUntil > state.time).length
       : 0;
+  let title = raidBossTitle(r).toUpperCase();
+  if (r.gilded) title = t("raid.hud.gilded", { boss: title });
+  if (
+    !stormTwins &&
+    (exposed || r.staggerUntil > state.time || r.permanentGround)
+  )
+    title = t("raid.hud.exposed", { title });
+  if ((r.enrage ?? 0) > 0) title = t("raid.hud.furious", { title });
   return {
-    key: `${r.boss}|${twins.map((t) => `${t.id}:${t.name}`).join(",")}`,
+    key: `${r.boss}|${twins.map((x) => `${x.id}:${x.name}`).join(",")}`,
     stormTwins,
-    title: `${r.gilded ? "✦ GILDED " : ""}${raidBossName(r).toUpperCase()}${!stormTwins && (exposed || r.staggerUntil > state.time || r.permanentGround) ? " · EXPOSED" : ""}${(r.enrage ?? 0) > 0 ? " · FURIOUS" : ""}`,
+    title,
     phase: r.phase,
     health,
     trail: healthTrail(`raid:${r.boss}`, health),
@@ -122,19 +129,19 @@ export function raidHudView(state: Snapshot, me: Fighter): RaidHudView {
     staggerLabel:
       r.boss === "emberwing"
         ? r.permanentGround
-          ? "PAPER TORN · HEART OPEN"
+          ? t("raid.hud.paperTorn")
           : r.airborne
-            ? `AIRBORNE · ${lit}/3 BRAZIERS`
+            ? t("raid.hud.airborne", { n: lit })
             : exposed
-              ? "GROUNDED · HEART EXPOSED"
-              : "STAGGER"
+              ? t("raid.hud.grounded")
+              : t("raid.hud.stagger")
         : r.boss === "prismatail"
           ? exposed
-            ? "HEART EXPOSED"
-            : "LIGHT RELAY · SHIELDED"
+            ? t("raid.hud.heartExposed")
+            : t("raid.hud.relay")
           : r.staggerUntil > state.time
-            ? "STAGGER · CORE EXPOSED"
-            : "STAGGER",
+            ? t("raid.hud.staggerOpen")
+            : t("raid.hud.stagger"),
     cue: raidCue(state, me.id),
     elapsed: time(r.elapsed),
     twins,
@@ -204,9 +211,9 @@ export function spireHudView(state: Snapshot): RaidHudView {
 function skeleton(view: RaidHudView) {
   const twins = view.stormTwins
     ? `<div class="raid-twin-health">${view.twins
-        .map((t, i) => {
-          const name = escape(t.name);
-          return `<div class="raid-twin-bar" style="--twin-color:${TWIN_COLOURS[i ? 1 : 0]}"><div><b>${name}</b><span data-hud="t${i}-status"></span></div><div class="raid-twin-track" role="progressbar" aria-label="${name} health" aria-valuemin="0" aria-valuemax="100" data-hud="t${i}-track"><i class="raid-boss-trail" data-hud="t${i}-trail"></i><i class="raid-boss-fill" data-hud="t${i}-fill"></i><span class="raid-boss-pct" aria-hidden="true" data-hud="t${i}-pct"></span></div><div class="raid-twin-stagger" title="${name} stagger"><i data-hud="t${i}-stagger"></i></div></div>`;
+        .map((tw, i) => {
+          const name = escape(tw.name);
+          return `<div class="raid-twin-bar" style="--twin-color:${TWIN_COLOURS[i ? 1 : 0]}"><div><b>${name}</b><span data-hud="t${i}-status"></span></div><div class="raid-twin-track" role="progressbar" aria-label="${escape(t("raid.twins.health", { twin: tw.name }))}" aria-valuemin="0" aria-valuemax="100" data-hud="t${i}-track"><i class="raid-boss-trail" data-hud="t${i}-trail"></i><i class="raid-boss-fill" data-hud="t${i}-fill"></i><span class="raid-boss-pct" aria-hidden="true" data-hud="t${i}-pct"></span></div><div class="raid-twin-stagger" title="${escape(t("raid.twins.stagger", { twin: tw.name }))}"><i data-hud="t${i}-stagger"></i></div></div>`;
         })
         .join("")}</div>`
     : "";
@@ -220,7 +227,7 @@ function skeleton(view: RaidHudView) {
             `<span class="raid-health-mark spire-wave-mark" style="left:${(((i + 1) / spire.waves!) * 100).toFixed(3)}%" aria-hidden="true" data-hud="wave${i}"></span>`,
         ).join("")
       : "";
-  return `<div class="raid-boss-heading"><b data-hud="title"></b><span class="raid-boss-phase" data-hud="phase"></span></div>${twins}<div class="raid-boss-health${spire?.bar === "floor" ? " is-spire-floor" : ""}" role="progressbar" aria-label="${spire?.bar === "floor" ? "Floor progress" : "Boss health"}" aria-valuemin="0" aria-valuemax="100" data-hud="health"><i class="raid-boss-trail" data-hud="trail"></i><i class="raid-boss-fill" data-hud="fill"></i>${waveMarks}${spire && spire.bar !== "boss" ? "" : MARKS.map((mark, i) => `<span class="raid-health-mark" style="left:${mark}%" aria-hidden="true" data-hud="mark${i}"></span>`).join("")}<span class="raid-boss-pct" aria-hidden="true" data-hud="pct"></span></div><div class="raid-stagger"${view.stormTwins || spire?.bar === "floor" ? " hidden" : ""}><i data-hud="stagger"></i><span data-hud="stagger-label"></span></div><div class="raid-status-row"><p class="raid-callout" role="status" data-hud="cue"></p><div class="raid-elapsed" role="timer" aria-label="${spire ? "Time left on this floor" : "Raid elapsed time"}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><b data-hud="elapsed"></b></div></div>`;
+  return `<div class="raid-boss-heading"><b data-hud="title"></b><span class="raid-boss-phase" data-hud="phase"></span></div>${twins}<div class="raid-boss-health${spire?.bar === "floor" ? " is-spire-floor" : ""}" role="progressbar" aria-label="${spire?.bar === "floor" ? "Floor progress" : escape(t("raid.hud.health"))}" aria-valuemin="0" aria-valuemax="100" data-hud="health"><i class="raid-boss-trail" data-hud="trail"></i><i class="raid-boss-fill" data-hud="fill"></i>${waveMarks}${spire && spire.bar !== "boss" ? "" : MARKS.map((mark, i) => `<span class="raid-health-mark" style="left:${mark}%" aria-hidden="true" data-hud="mark${i}"></span>`).join("")}<span class="raid-boss-pct" aria-hidden="true" data-hud="pct"></span></div><div class="raid-stagger"${view.stormTwins || spire?.bar === "floor" ? " hidden" : ""}><i data-hud="stagger"></i><span data-hud="stagger-label"></span></div><div class="raid-status-row"><p class="raid-callout" role="status" data-hud="cue"></p><div class="raid-elapsed" role="timer" aria-label="${spire ? "Time left on this floor" : escape(t("raid.hud.elapsed"))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><b data-hud="elapsed"></b></div></div>`;
 }
 
 interface Mounted {
@@ -282,12 +289,17 @@ export function paintRaidHud(hud: HTMLElement, view: RaidHudView): boolean {
   }
   m = m!;
   write(m, "title", "text", view.title);
-  write(m, "phase", "text", view.spire?.line ?? `Phase ${view.phase}/3`);
+  write(
+    m,
+    "phase",
+    "text",
+    view.spire?.line ?? t("raid.hud.phase", { n: view.phase }),
+  );
   write(
     m,
     "phase",
     "aria-label",
-    view.spire?.line ?? `Phase ${view.phase} of 3`,
+    view.spire?.line ?? t("raid.hud.phaseLabel", { n: view.phase }),
   );
   view.twins.forEach((t, i) => {
     write(m, `t${i}-status`, "text", t.status);
@@ -307,7 +319,7 @@ export function paintRaidHud(hud: HTMLElement, view: RaidHudView): boolean {
       ? `${view.spire.label}: ${rounded}% of the floor beaten.`
       : view.spire
         ? `${rounded}% health.`
-        : `${rounded}% health. Rite choices open at 67% and 33% health.`,
+        : t("raid.hud.healthText", { n: rounded }),
   );
   write(m, "trail", "width", `${view.trail}%`);
   write(m, "fill", "width", `${view.health}%`);

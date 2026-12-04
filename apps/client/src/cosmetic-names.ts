@@ -8,6 +8,7 @@
  * Raid rewards (and raid titles) are the raid area's: titleName() and
  * fitItem() leave them in English until it hooks them in.
  */
+import { raidRewardName } from "./raid-words";
 import { CHARACTERS, FIGHTER_IDS } from "@arena/shared";
 import {
   CHAMPION_SKIN_BY_ID,
@@ -143,7 +144,8 @@ export function titleName(name: string): string {
   const fighter = MASTERY.get(name);
   if (fighter)
     return t("shop.title.mastery", { fighter: CHARACTERS[fighter].name });
-  return translated(titleKey(name), name);
+  // Raid titles live in the raid area (raid-words.ts).
+  return raidRewardName(name) ?? translated(titleKey(name), name);
 }
 
 /**

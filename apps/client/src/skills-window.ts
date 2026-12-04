@@ -8,6 +8,7 @@ import {
   type Ability,
   type CharacterId,
 } from "@arena/shared";
+import { raidPerk } from "./raid-words";
 import {
   RAID_BOSSES,
   RAID_BOSS_PERKS,
@@ -72,7 +73,7 @@ export function skillTricks(c: CharacterId, name: string) {
       )
       .map(([boss, perks]) => ({
         boss: RAID_BOSSES[boss].name,
-        text: perks![c]!.text,
+        text: raidPerk(boss, c)?.text ?? perks![c]!.text,
       }))
   );
 }

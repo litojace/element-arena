@@ -71,10 +71,6 @@ const lines: Lines<typeof battle> = {
   "battle.dream.call": "喊",
   "battle.dream.callGroup": "向队友喊出一个符文",
   "battle.dream.callRune": "喊出{rune}（{n}）",
-  "battle.dream.rune.circle": "圆",
-  "battle.dream.rune.star": "星",
-  "battle.dream.rune.moon": "月",
-  "battle.dream.rune.wave": "波",
 
   "battle.guide.ultReady": "大招就绪",
   "battle.guide.meter": "⅓ 能量条",

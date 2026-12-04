@@ -98,14 +98,14 @@ export interface TwinBarView {
 /** One twin's bar (Storm Twins). Moves its damage trail along. */
 export function twinBars(state: Snapshot): TwinBarView[] {
   const r = state.raid!;
-  return (r.twins ?? []).map((t) => {
-    const p = state.players.find((p) => p.id === t.id),
+  return (r.twins ?? []).map((twin) => {
+    const p = state.players.find((p) => p.id === twin.id),
       hp = Math.max(0, p?.hp ?? 0),
-      percent = Math.max(0, Math.min(100, (hp / t.maxHp) * 100)),
+      percent = Math.max(0, Math.min(100, (hp / twin.maxHp) * 100)),
       down = hp <= 0;
     return {
-      id: t.id,
-      name: t.name,
+      id: twin.id,
+      name: twin.name,
       status: down
         ? state.phase === "finished"
           ? r.result === "victory"
@@ -114,15 +114,18 @@ export function twinBars(state: Snapshot): TwinBarView[] {
           : TWIN_WORDS.revives.replace(
               "{seconds}",
               String(
-                Math.max(0, Math.ceil((t.reviveAt ?? state.time) - state.time)),
+                Math.max(
+                  0,
+                  Math.ceil((twin.reviveAt ?? state.time) - state.time),
+                ),
               ),
             )
-        : t.exposedUntil > state.time
+        : twin.exposedUntil > state.time
           ? TWIN_WORDS.exposed
           : "",
       percent,
-      trail: healthTrail(`twin:${t.id}`, percent),
-      stagger: t.exposedUntil > state.time ? 100 : t.stagger,
+      trail: healthTrail(`twin:${twin.id}`, percent),
+      stagger: twin.exposedUntil > state.time ? 100 : twin.stagger,
     };
   });
 }

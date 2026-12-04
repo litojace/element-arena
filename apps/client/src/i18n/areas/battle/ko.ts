@@ -72,10 +72,6 @@ const lines: Lines<typeof battle> = {
   "battle.dream.call": "외치기",
   "battle.dream.callGroup": "팀에게 룬 외치기",
   "battle.dream.callRune": "{rune} 외치기 ({n})",
-  "battle.dream.rune.circle": "동그라미",
-  "battle.dream.rune.star": "별",
-  "battle.dream.rune.moon": "달",
-  "battle.dream.rune.wave": "물결",
 
   "battle.guide.ultReady": "궁극기 준비",
   "battle.guide.meter": "게이지 ⅓",

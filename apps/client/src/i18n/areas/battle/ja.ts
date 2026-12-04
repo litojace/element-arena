@@ -72,10 +72,6 @@ const lines: Lines<typeof battle> = {
   "battle.dream.call": "コール",
   "battle.dream.callGroup": "チームにルーンをコール",
   "battle.dream.callRune": "{rune}をコール（{n}）",
-  "battle.dream.rune.circle": "まる",
-  "battle.dream.rune.star": "ほし",
-  "battle.dream.rune.moon": "つき",
-  "battle.dream.rune.wave": "なみ",
 
   "battle.guide.ultReady": "必殺技OK",
   "battle.guide.meter": "ゲージ⅓",

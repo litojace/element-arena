@@ -1,15 +1,9 @@
 import type { Snapshot, Fighter } from "@arena/shared";
-import {
-  DREAM_RUNES,
-  DREAM_RUNE_NAMES,
-  type DreamRune,
-} from "../../../packages/shared/src/raid";
+import { DREAM_RUNES, type DreamRune } from "../../../packages/shared/src/raid";
 import { setHudAttribute, setHudText } from "./hud-dom";
-import { t, translated } from "./i18n";
+import { t } from "./i18n";
+import { runeName } from "./raid-words";
 
-/** A rune's name in the player's language. */
-const runeName = (rune: DreamRune) =>
-  translated(`battle.dream.rune.${rune}`, DREAM_RUNE_NAMES[rune]);
 /**
  * The countdown's words, worded once: the timer is written with every
  * snapshot (hud-dom.ts), the seconds filled in place.

@@ -72,10 +72,6 @@ const lines: Lines<typeof battle> = {
   "battle.dream.call": "gọi",
   "battle.dream.callGroup": "Gọi một ký hiệu cho đội",
   "battle.dream.callRune": "Gọi {rune} ({n})",
-  "battle.dream.rune.circle": "Tròn",
-  "battle.dream.rune.star": "Sao",
-  "battle.dream.rune.moon": "Trăng",
-  "battle.dream.rune.wave": "Sóng",
 
   "battle.guide.ultReady": "TUYỆT CHIÊU SẴN SÀNG",
   "battle.guide.meter": "⅓ THANH",

@@ -73,10 +73,6 @@ const lines: Lines<typeof battle> = {
   "battle.dream.call": "anuncia",
   "battle.dream.callGroup": "Anuncia una runa a tu equipo",
   "battle.dream.callRune": "Anunciar {rune} ({n})",
-  "battle.dream.rune.circle": "Círculo",
-  "battle.dream.rune.star": "Estrella",
-  "battle.dream.rune.moon": "Luna",
-  "battle.dream.rune.wave": "Ola",
 
   "battle.guide.ultReady": "DEFINITIVA LISTA",
   "battle.guide.meter": "⅓ DE BARRA",

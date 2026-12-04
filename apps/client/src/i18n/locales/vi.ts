@@ -22,6 +22,7 @@ import chat from "../areas/chat/vi";
 import skills from "../areas/skills/vi";
 import battle from "../areas/battle/vi";
 import shop from "../areas/shop/vi";
+import raid from "../areas/raid/vi";
 
 const lines: Messages = {
   ...settings,
@@ -42,5 +43,6 @@ const lines: Messages = {
   ...skills,
   ...battle,
   ...shop,
+  ...raid,
 };
 export default lines;

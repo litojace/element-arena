@@ -14,6 +14,7 @@ import { misc } from "./areas/misc/en";
 import { players } from "./areas/players/en";
 import { progress } from "./areas/progress/en";
 import { quips } from "./areas/quips/en";
+import { raid } from "./areas/raid/en";
 import { results } from "./areas/results/en";
 import { server } from "./areas/server/en";
 import { settings } from "./areas/settings/en";
@@ -47,6 +48,7 @@ const AREAS = [
   skills,
   battle,
   shop,
+  raid,
 ] as const;
 
 type Area = (typeof AREAS)[number];

@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS, COMBOS, PASSIVES, RITES } from "@arena/shared";
 import { RITE_EFFECTS } from "../../apps/client/src/rite-icons";
-import { DREAM_RUNE_NAMES } from "../../packages/shared/src/raid";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 
 // Fighters' skills in six languages (i18n/areas/skills/, and the battle's
@@ -77,11 +76,6 @@ describe("skill lines follow the shared data", () => {
     expect(keys("skills.passive.").length).toBe(
       Object.keys(PASSIVES).length * 2,
     );
-  });
-
-  it("has the dream runes' names", () => {
-    for (const [id, name] of Object.entries(DREAM_RUNE_NAMES))
-      expect(en[`battle.dream.rune.${id}`], id).toBe(name);
   });
 
   it("keeps fighter names as they are in every language", () => {

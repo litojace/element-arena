@@ -146,10 +146,9 @@ import { plazaOutfitKey } from "./plaza/plaza-outfit";
 import {
   bossClears,
   pacificDate,
-  raidPingLabel,
   isRaider,
-  raidBossName,
 } from "../../../packages/shared/src/raid";
+import { raidBossTitle, raidPing } from "./raid-words";
 import { segmentClear } from "../../../packages/shared/src/raid-volley";
 import { arcadeWeek, ARCADE_EVENTS } from "../../../packages/shared/src/arcade";
 import { stormTarget } from "./storm-twins-controls";
@@ -911,7 +910,7 @@ socket.on("connect", () => {
 const battleChat = mountBattleChat({
   send: (quick) => request("chat-send", { channel: "room", quick }),
   ping: (kind) => void request("raid-ping", { kind }),
-  pingLabel: (kind) => raidPingLabel(kind, state?.raid?.boss ?? "grumblecrag"),
+  pingLabel: (kind) => raidPing(kind, state?.raid?.boss ?? "grumblecrag"),
 });
 let authConnectionAttempt = 0;
 const connectionWatch = new ConnectionWatch();
@@ -2413,15 +2412,15 @@ function renderWatchOverlay(overlay: HTMLElement) {
     const raiders = state!.players.filter((p) => isRaider(p) && !p.out);
     if (state!.phase === "briefing") {
       heading = t("match.watch.raidReady");
-      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossName(raid)) })}</p>`;
+      details = `<p>${t("match.watch.raidVs", { names: raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · "), boss: escape(raidBossTitle(raid)) })}</p>`;
     } else if (state!.phase === "intermission") {
       heading = t("match.watch.raidRites");
       details = `<p class="rite-timer">${t("match.watch.nextPhase", { seconds: LIVE_SECONDS })}</p>`;
     } else if (state!.phase === "finished") {
       heading =
         raid.result === "victory"
-          ? t("match.watch.raidWon", { boss: escape(raidBossName(raid)) })
-          : t("match.watch.raidLost", { boss: escape(raidBossName(raid)) });
+          ? t("match.watch.raidWon", { boss: escape(raidBossTitle(raid)) })
+          : t("match.watch.raidLost", { boss: escape(raidBossTitle(raid)) });
       details = `<p>${raiders.map((p) => `<b>${escape(p.name)}</b>`).join(" · ")} · ${Math.floor(raid.elapsed / 60)}:${String(Math.floor(raid.elapsed % 60)).padStart(2, "0")} · ${t("match.watch.revives", { n: raid.revives })}</p>`;
       actions = `<div class="result-actions"><button class="secondary btn-secondary leave-button" id="watch-stop">${iconLabel("stop-watching", t("settings.stopWatching"))}</button></div>`;
     }

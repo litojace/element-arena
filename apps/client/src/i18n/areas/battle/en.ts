@@ -81,10 +81,6 @@ export const battle = {
   "battle.dream.call": "call",
   "battle.dream.callGroup": "Call a rune to your team",
   "battle.dream.callRune": "Call {rune} ({n})",
-  "battle.dream.rune.circle": "Circle",
-  "battle.dream.rune.star": "Star",
-  "battle.dream.rune.moon": "Moon",
-  "battle.dream.rune.wave": "Wave",
 
   "battle.guide.ultReady": "ULT READY",
   "battle.guide.meter": "⅓ METER",

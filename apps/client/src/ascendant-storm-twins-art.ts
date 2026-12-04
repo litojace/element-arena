@@ -31,6 +31,7 @@ import {
 import type { Fx } from "./fx-engine";
 import type { BossCast } from "./boss-performance";
 import { stageOn } from "./raid-piece-stage";
+import { t } from "./i18n";
 
 type G = Phaser.GameObjects.Graphics;
 type Glow = (
@@ -480,7 +481,7 @@ export function ascendantStormTwinsCue(
   if (r?.boss !== "storm-twins" || r.variant !== "ascendant") return "";
   const me = state.players.find((p) => p.id === myId);
   const name = (id?: string) =>
-    r.twins?.find((t) => t.id === id)?.name ?? "the twin";
+    r.twins?.find((x) => x.id === id)?.name ?? t("raid.cue.theTwin");
   const ring = r.warnings.find(
     (x) =>
       x.kind === "mirror-charge" &&
@@ -488,7 +489,7 @@ export function ascendantStormTwinsCue(
       !!me &&
       Math.hypot(me.x - x.x, me.y - x.y) < x.radius + RULES.radius + 20,
   );
-  if (ring) return `Overload — get out of ${name(ring.casterId)}'s ring!`;
+  if (ring) return t("raid.cue.overload", { twin: name(ring.casterId) });
   const short = r.warnings.find((x) => x.kind === "short-circuit");
   if (short) {
     const alive = state.players.filter(
@@ -496,9 +497,10 @@ export function ascendantStormTwinsCue(
     );
     const on = alive.filter((p) => onShortCircuit(short, p)).length;
     const left = Math.max(0, Math.ceil(short.at - state.time));
-    return me && onShortCircuit(short, me)
-      ? `Short Circuit — hold on the beam! ${on}/${alive.length} sharing · ${left}s`
-      : `Short Circuit — stand on the thick beam together! ${on}/${alive.length} on it · ${left}s`;
+    return t(
+      me && onShortCircuit(short, me) ? "raid.cue.shortHold" : "raid.cue.short",
+      { on, all: alive.length, n: left },
+    );
   }
   const m = r.stormMirror;
   if (m && (!w || w.kind === "mirror-charge")) {
@@ -506,14 +508,23 @@ export function ascendantStormTwinsCue(
     const left = Math.max(0, Math.ceil(m.until - state.time));
     const goal = mirrorTwinFor(state, myId);
     const mine = sign === undefined ? "" : sign > 0 ? "+" : "−";
-    const flip =
-      m.flipAt !== undefined && state.time < m.flipAt
-        ? ` · flips in ${Math.ceil(m.flipAt - state.time)}s`
-        : "";
-    if (!goal)
-      return `Mirror Charge — your twin is discharged. Keep clear · ${left}s`;
+    const flips = m.flipAt !== undefined && state.time < m.flipAt;
+    if (!goal) return t("raid.cue.mirrorDone", { n: left });
     const c = m.twins.find((x) => x.id === goal.id)!;
-    return `Mirror Charge — you are ${mine}: hit ${goal.name} (${c.sign > 0 ? "+" : "−"}) ${c.hits}/${c.need} · ${left}s${flip}`;
+    const params = {
+      sign: mine,
+      twin: goal.name,
+      twinSign: c.sign > 0 ? "+" : "−",
+      hits: c.hits,
+      need: c.need,
+      n: left,
+    };
+    return flips
+      ? t("raid.cue.mirrorFlip", {
+          ...params,
+          flip: Math.ceil(m.flipAt! - state.time),
+        })
+      : t("raid.cue.mirror", params);
   }
   return "";
 }

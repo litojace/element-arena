@@ -3,6 +3,7 @@ import {
   type RaidBossId,
   type RaidVariant,
 } from "../../../packages/shared/src/raid";
+import { t } from "./i18n";
 
 /**
  * Solo raiders get one self-revive, except against ★★★ bosses and Ascendant
@@ -12,5 +13,4 @@ import {
  */
 export const soloRevives = (boss: RaidBossId, variant?: RaidVariant) =>
   !!raidSoloRevive(boss, variant);
-export const SOLO_NO_REVIVE =
-  "No revive solo at ★★★ · one knockout ends the run";
+export const SOLO_NO_REVIVE = t("raid.solo.noRevive");
