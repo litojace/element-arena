@@ -144,6 +144,18 @@ battle canvas, which no look touches) and the frame-rate profiles
       layout, held inside the den, per frame. The numbers are in
       `docs/lobby-dens.md`.
       `tests/visual/lobby-dens.spec.ts`.
+  - **The Shop's pet, by the owner's leave (5 Dec 2026):** "trong shop pet
+    cứng đờ ... ko cử động được sinh động như ở ngoài plaza". The Pets
+    tab's stage pet moves part by part for as long as the stage shows:
+    a canvas drawn by one rAF (`screens/pet-stage-rig.ts`), not a CSS
+    animation, so the unit test's rule is untouched.
+    - **When it waits:** while the page is hidden, and once the stage is
+      gone (another tab, the Shop closed).
+    - **When it doesn't run:** with Reduce motion and on Low graphics: the
+      svg's pet stands still there, as before.
+    - **Cost while it runs:** about a dozen `drawImage` calls a frame on a
+      canvas measured once and on a resize; no layout reads per frame.
+      `tests/visual/pets.spec.ts`.
 - Fonts are self-hosted woff2 (latin and Vietnamese subsets) with their OFL
   licence files, inside the folder (`font-src 'self'` is already allowed).
 - Markup Poster added while the look underneath was still there sits in the

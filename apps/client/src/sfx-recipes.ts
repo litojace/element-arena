@@ -579,7 +579,8 @@ export type CueId =
   | "ui"
   | "hazard-vent"
   | "hazard-pool"
-  | "hazard-wall";
+  | "hazard-wall"
+  | "hazard-wind";
 export const CUES: Record<CueId, SfxRecipe> = {
   // A rising whoosh.
   dash: {
@@ -814,6 +815,28 @@ export const CUES: Record<CueId, SfxRecipe> = {
         attack: 0.02,
         level: 0.22,
         filter: { type: "bandpass", from: 900, to: 500, q: 1.4 },
+      },
+    ],
+  },
+  // A gust: a rising, fluttering rush of sand.
+  "hazard-wind": {
+    gain: fromDb(4),
+    layers: [
+      {
+        noise: true,
+        length: 1.1,
+        attack: 0.25,
+        hold: 0.4,
+        level: 0.32,
+        filter: { type: "bandpass", from: 400, to: 1400, q: 0.9 },
+        flutter: { rate: 9, depth: 0.35 },
+      },
+      {
+        noise: true,
+        length: 0.9,
+        attack: 0.3,
+        level: 0.12,
+        filter: { type: "highpass", from: 3500, to: 5000, q: 0.7 },
       },
     ],
   },
