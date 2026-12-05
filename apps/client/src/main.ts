@@ -1,4 +1,5 @@
 // First: before any schema parses (zod-jitless.ts).
+import { windChevrons } from "./wind-band";
 import { arenaName, arenaTip } from "./court-names";
 import "./zod-jitless";
 import {
@@ -11007,9 +11008,8 @@ function drawWind(
     light = 0xf6dcae;
   const chevrons = (alpha: number, shift: number) => {
     g.lineStyle(4, light, alpha);
-    for (let x = 70; x < r.w - 40; x += 170) {
-      const cx = r.x + ((x + shift) % (r.w - 60)) + 30,
-        cy = r.y + r.h / 2;
+    const cy = r.y + r.h / 2;
+    for (const cx of windChevrons(r, shift)) {
       g.beginPath();
       g.moveTo(cx - dir * 14, cy - 16);
       g.lineTo(cx + dir * 6, cy);
@@ -11023,9 +11023,12 @@ function drawWind(
         0,
         Math.min(1, since / 0.25, ((h.blow ?? 0) - since) / 0.4),
       );
-    g.fillStyle(sand, 0.2 * fade).fillRect(r.x, r.y, r.w, r.h);
+    // Blowing reads at least as clearly as the warning did: the strip stays
+    // filled and edged while it carries anyone in it.
+    g.fillStyle(sand, 0.3 * fade).fillRect(r.x, r.y, r.w, r.h);
+    g.lineStyle(2, light, 0.55 * fade).strokeRect(r.x, r.y, r.w, r.h);
     const speed = Math.abs(h.push.x) * 2.2;
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 26; i++) {
       const lane = r.y + 8 + ((i * 37) % (r.h - 16)),
         len = 40 + ((i * 53) % 60);
       const off = reducedMotion
@@ -11033,7 +11036,7 @@ function drawWind(
         : (i * 151 + (time / 1000) * speed * (0.7 + (i % 3) * 0.2)) % r.w;
       const head = dir > 0 ? r.x + off : r.x + r.w - off;
       const tail = Math.max(r.x, Math.min(r.x + r.w, head - dir * len));
-      g.lineStyle(2 + (i % 2), light, 0.6 * fade).lineBetween(
+      g.lineStyle(2 + (i % 2), light, 0.75 * fade).lineBetween(
         head,
         lane,
         tail,
@@ -11041,7 +11044,7 @@ function drawWind(
       );
     }
     chevrons(
-      0.35 * fade,
+      0.55 * fade,
       reducedMotion ? 0 : ((time / 1000) * speed * dir + r.w * 4) % (r.w - 60),
     );
     return;
