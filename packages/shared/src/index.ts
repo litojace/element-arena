@@ -5028,7 +5028,9 @@ const FROST: Rect[] = pairs(
   { x: 760, y: 130, w: 80, h: 60 },
 );
 /** The frozen lake: on it a fighter slides (Black Ice's grip), the whole
- * time it stands there. It never fires. */
+ * time it stands there. It never fires. Radius 120: at 150 the open, slippery
+ * middle let marksmen win too often (Halcyra 63% against the Expert bot, 67%
+ * against Hard; at 120, 57% and 62%: 204 games each). */
 const frozenLake = (x: number, y: number, radius: number): Hazard => ({
   kind: "ice",
   x,
@@ -5120,7 +5122,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     tip: "The frozen lake in the middle is slippery: on it you slide, so turn early. The ice boulders round it are your cover.",
     obstacles: FROST,
     spawns: PVP_SPAWNS,
-    hazards: [frozenLake(800, 450, 150)],
+    hazards: [frozenLake(800, 450, 120)],
   },
   lagoon: {
     id: "lagoon",
