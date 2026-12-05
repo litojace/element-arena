@@ -235,6 +235,11 @@ space cho tướng"), so a glance says which pet comes into the match.
   there, a floating skin too: pets fly only on the move, and land when
   their champion stands. A tap on your fighter makes it hop (a cheer after
   four taps).
+- **Its shadow** is the same kind as its champion's (owner, 5 Dec, the
+  fighter's shadow in the Lobby): one soft dark ellipse, 5 wide to 1 tall,
+  under its feet on the floor, black at half strength in the middle, a
+  quarter at 60% out, nothing at the edge; no ring, no rim. Sized to the
+  pet, a Shellkin's wider.
 - **Cheap:** one canvas the size of the pet, about nine images a frame,
   stopped while a screen covers the Lobby. Measured in the cloud
   container's Chromium (844×390, 5 s): about 7 ms more script a second

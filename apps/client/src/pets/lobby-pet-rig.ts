@@ -128,13 +128,26 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     // its skin's motion: pets fly only on the move (pet-gait.ts, the
     // Plaza and matches), and land when their champion stands.
     const lift = pose.lift;
-    // Its shadow on the floor, smaller and fainter as it rises.
+    // Its shadow: the same kind as its champion's (owner, 5 Dec, the
+    // Lobby's fighter shadow in themes/poster/lobby.css): one soft dark
+    // ellipse, 5 wide to 1 tall, under its feet on the floor, black at half
+    // strength in the middle, a quarter at 60% of the way out, nothing at
+    // the edge; no ring, no rim. Sized to the pet (a Shellkin's shell is
+    // wider); fainter as it rises in a hop.
     const shade = Math.max(0.45, 1 - lift / 40);
-    const w = (skin.species === "shellkin" ? 30 : 24) * shade;
-    c.fillStyle = `rgba(8,12,28,${0.32 * shade})`;
+    const rx = (skin.species === "shellkin" ? 34 : 26) * shade;
+    c.save();
+    c.translate(50, 92);
+    c.scale(1, 0.2);
+    const fall = c.createRadialGradient(0, 0, 0, 0, 0, rx);
+    fall.addColorStop(0, `rgba(0,0,0,${0.5 * shade})`);
+    fall.addColorStop(0.6, `rgba(0,0,0,${0.24 * shade})`);
+    fall.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = fall;
     c.beginPath();
-    c.ellipse(50, 92, w, w * 0.3, 0, 0, Math.PI * 2);
+    c.arc(0, 0, rx, 0, Math.PI * 2);
     c.fill();
+    c.restore();
     const rig = live && anim ? parts?.[anim.view] : undefined;
     c.translate(50, 92 - lift);
     if (pose.tilt) c.rotate(pose.tilt);
