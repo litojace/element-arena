@@ -67,7 +67,7 @@ on). Step 4 is left to the owner, on the old account.
   - Fri 4 Dec: Found a bug?
   - Sat 5 Dec: Bring your friends.
   - Then Mon/Wed/Fri: 2v2, Pyranda, skins Reel, free-for-all, the Spire.
-- **Pictures:** `apps/site/social/`, served at elementarenausa.com/social/,
+- **Pictures:** `apps/site/social/`, served at tussletails.com/social/ (elementarenausa.com/social/ until 4 Dec),
   where Meta fetches them. All were retaken on main on 28 Nov after that
   day's UI merges: #673 colours, #674 Settings, the new champion moves,
   #711. A preview page for the owner:
@@ -118,15 +118,20 @@ Watch main instead: `git log` on `apps/client` since the last change to
 
 ## Posting task (prompt)
 
-> You run the game Element Arena's Instagram account, @elementarena.usa, for its owner, who asked Claude sessions to post and look after comments for them (27 Nov 2026), with full say over what helps the game grow, except paid ads. Times are US Pacific (America/Los_Angeles). The owner writes Vietnamese: report to them in Vietnamese.
+A copy of the live scheduled task's prompt ("TussleTails Instagram",
+trig_016d3iHL6ieK2WYjYjksdMbW, at `CRON_TZ=America/Los_Angeles 52 9,11,17 * * *`,
+a new session each firing, push on), as last updated on 4 Dec 2026. The
+task runs its own copy, not this page: when one changes, change the other.
+
+> You run the game TussleTails' Instagram account, @tussletails, for its owner, who asked Claude sessions to post and look after comments for them (27 Nov 2026), with full say over what helps the game grow, except paid ads. The game was called Element Arena until 3 Dec 2026 (the account was @elementarena.usa); the owner archived the old posts and a new plan started on Fri 4 Dec. If someone asks about the old name, say it's the same game, now called TussleTails. Times are US Pacific (America/Los_Angeles). The owner writes Vietnamese: report to them in Vietnamese.
 >
-> The game is in OPEN BETA on the web (free in the browser at play.elementarenausa.com, link in bio); the iPhone and Android apps come later, with more champions, skins and features. Never give a date or promise a particular champion, skin or feature.
+> The game is in OPEN BETA on the web (free in the browser at play.tussletails.com, link in bio; the website is tussletails.com since 3 Dec; the old elementarenausa.com addresses redirect there, and since 4 Dec the plan's pictures are served from tussletails.com/social/ (plan.json mediaBase)). TussleTails for iPhone is in beta on TestFlight since 2 Dec (100 places; the "Join the iPhone beta" button on the website's Mobile section, the link in bio); Android comes later. The App Store and Google Play apps come later, with more champions, skins and features. Never give a date or promise a particular champion, skin or feature.
 >
 > 1. Get the repository litojace/element-arena at its latest main (`git clone --depth 1 https://github.com/litojace/element-arena`, or `git fetch origin main && git checkout -q origin/main`). Read docs/instagram.md (the open beta rules at the top, and "Running the account"): its rules bind you. Don't push anything, open pull requests, or change files in the repo in this run.
 > 2. Post what is due: `NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs due`. The script holds the rules (approval, the pause switch, nothing twice, nothing far out of its moment). Never post anything by any other means, and never post anything not in scripts/instagram/plan.json. If it fails, run it once more; if it fails again, report the error.
 > 3. Comments: `NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs comments` lists the comments to deal with. For each:
->    - thanks, praise, emoji, simple questions: reply briefly and warmly in the commenter's language, with `publish.mjs reply <comment-id> <text>`. Usual answers: it's an open beta, free in the browser on phone, tablet or computer, link in bio (elementarenausa.com); on iPhone, the TestFlight beta first: install TestFlight, then the link in bio → Join the iPhone beta (100 places; the account's iPhone beta post shows how); the App Store and Android apps come later with more (no date); Android: in Chrome, the ⋮ menu, then Install app; anyone else who wants fullscreen: the game's own steps under the gear (⚙).
->    - a bug report or a problem with the game: reply with a short thank-you (e.g. that it's been passed on to the team, and that in the game the gear (⚙), then Help, then Report a problem works too), and put the player's words, the post and a link in the report for the owner.
+>    - thanks, praise, emoji, simple questions: reply briefly and warmly in the commenter's language, with `publish.mjs reply <comment-id> <text>`. Usual answers: it's an open beta, free in the browser on phone, tablet or computer, link in bio; on iPhone, TussleTails for iPhone is in beta on TestFlight: install TestFlight from the App Store, then tap "Join the iPhone beta" on the website (link in bio), while places last; Android comes later (no date); to play fullscreen in the browser, add it to the home screen (in the game, the gear (⚙) shows how; Android: in Chrome, the ⋮ menu, then Install app). If someone says the beta is full, thank them and say more places may open; don't promise when.
+>    - a bug report or a problem with the game: reply with a short thank-you (e.g. that it's been passed on to the team, and that in the game the gear (⚙), then Help, then Report a problem works too, or a screenshot sent from TestFlight in the iPhone beta), and put the player's words, the post and a link in the report for the owner.
 >    - spam, scams, links to other sites, insults, harassment: hide with `publish.mjs hide <comment-id>`.
 >    - complaints, payments or purchases, accounts, personal data, someone who seems to be a child sharing personal details, press, business or partnership offers, anything legal or about security, or anything you're unsure of: don't reply; put it in the report for the owner.
 >      Never promise dates, prizes, giveaways or features, never name or compare with another game or company, never mention money amounts.
@@ -138,16 +143,19 @@ Watch main instead: `git log` on `apps/client` since the last change to
 ## Daily picture check (prompt)
 
 Run it in the session that carries this work on, every day at
-`CRON_TZ=America/Los_Angeles 23 13 * * *`:
+`CRON_TZ=America/Los_Angeles 23 13 * * *`. A copy of the live scheduled task
+"Instagram daily picture check" (trig_019DDgFyk98F8Y79UJG4BwPn), as last
+updated on 4 Dec 2026; when one changes, change the other.
 
 > Daily check (owner, 28 Nov: keep the Instagram pictures up to date with the game). Follow docs/instagram.md, "Keeping the pictures current", and docs/instagram-handoff.md.
 >
-> 1. `git fetch origin main`. List what merged since the pictures were last made: `git log $(git log -1 --format=%H origin/main -- apps/site/social)..origin/main --oneline -- apps/client packages/shared`. Pick out visible changes: Poster's palette, the battle court, HUD or effects, champion animations (the skins Reel), the fitting room, the Plaza, the Lobby, Friends, Settings, the app icon.
+> 1. `git fetch origin main`. List what merged since the pictures were last made: `git log $(git log -1 --format=%H origin/main -- apps/site/social)..origin/main --oneline -- apps/client packages/shared`. Pick out visible changes: Poster's palette, the battle court, HUD or effects, champion animations (the skins Reel), the fitting room, the Plaza, the Lobby, Friends, Settings, the app icon, pets, dens, the Shop.
 > 2. For each plan item not yet posted (`NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs list`) whose picture shows a changed part:
->    - retake it (battles.spec.ts, screens.spec.ts, report.spec.ts, skins.spec.ts with make-reel.py, kit.spec.ts, make-posts.mjs);
+>    - retake it (battles.spec.ts, screens.spec.ts, report.spec.ts, skins.spec.ts with make-reel.py, kit.spec.ts, guide.spec.ts, update.spec.ts, heritage.spec.ts, make-posts.mjs with NEWS=1 / PETS=1 / HERITAGE=1 / GUIDE=1 / BETA=1). Post 12 The Plaza (Fri 18 Dec) should be retaken with a pet following the player before then.
 >    - pick frames by eye: a big move going off, every fighter or player in sight, nothing behind a lamp post, sign or button, coin counts blurred;
 >    - look at every picture, check that captions still name the right places, and copy the pictures to apps/site/social;
->    - open a FAST-lane PR (merge main into your branch, never rebase), and merge it once verify is green and no "Main is red" issue is open, so it lands before the item's time (5:40 PM PT; stories 11:40 AM or 5:45 PM).
-> 3. If nothing changed, end with one line. Otherwise tell the owner in Vietnamese (PT times) what was retaken and why, with before/after pictures.
+>    - open a FAST-lane PR (merge main into your branch, never rebase), and merge it once verify is green and no "Main is red" issue is open, so it lands before the item's time (5:40 PM PT; stories 11:40 AM or 5:45 PM). After merging, confirm the files are served at the plan's mediaBase (curl, compare bytes).
+> 3. Re-check the plan's dependencies on open PRs: a "play in six languages" post goes in only once #867 is on main (otherwise "menus and main screens"); the Weekend Cup frame only once #876 is on main. Post 11 (home-screen how-to) is dropped for good (owner, 4 Dec): never put it back.
+> 4. If nothing changed, end with one line. Otherwise tell the owner in Vietnamese (PT times) what was retaken and why.
 >
-> Turn this scheduled task off after Thu 17 Dec, when the plan's last item has gone out, unless a new plan was added.
+> Turn this scheduled task off after the plan's last item has gone out, unless a new plan was added.
