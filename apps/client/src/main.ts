@@ -1997,6 +1997,10 @@ function renderPickRoom() {
     room.addEventListener("click", onPickClick);
     room.addEventListener("click", onRoomClick);
     pickTemplate = parse(markup);
+    // Where the fighters' rows scroll (a small phone), your fighter in sight.
+    room
+      .querySelector(".pr-tile.is-focus")
+      ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     return;
   }
   const next = parse(markup);

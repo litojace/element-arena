@@ -76,7 +76,13 @@ function seat(s: RoomSeat, random = false) {
     ? `<b class="pr-mystery" aria-hidden="true">?</b>`
     : fighter
       ? (p!.art ?? "")
-      : `<span class="pr-avatar">${s.avatar}</span>`;
+      : `<b class="pr-mystery is-empty" aria-hidden="true">?</b>`;
+  // The player, in their portrait and frame, on the pick's corner (as team
+  // games badge the champion with the player's icon). Another player's own
+  // picture is a button: a tap reports it.
+  const portrait = s.reportPhoto
+    ? `<button type="button" class="pr-portrait player-avatar is-reportable" data-room-report-photo="${esc(s.reportPhoto)}" data-room-report-name="${esc(s.name)}" aria-label="${esc(t("hub.room.reportPhoto.aria", { name: s.name }))}" title="${t("hub.room.reportPhoto")}">${s.avatar}</button>`
+    : `<span class="pr-portrait player-avatar">${s.avatar}</span>`;
   const sub = random
     ? t("hub.pick.randomSeat")
     : p?.hidden
@@ -102,7 +108,7 @@ function seat(s: RoomSeat, random = false) {
   const el = fighter
     ? ` style="--el:var(--el-${fighter.element.toLowerCase()})"`
     : "";
-  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-art">${art}</span><span class="pr-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small>${state(s, random)}</span></div>`;
+  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-art">${art}</span>${portrait}<span class="pr-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small>${state(s, random)}</span></div>`;
 }
 
 /** The two sides: yours first (left), then the other (right). */
