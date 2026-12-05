@@ -7,7 +7,12 @@ import {
   arenaInfo,
   layoutOf,
   wallsAt,
+  CORNER_GOALS,
+  RING,
+  RULES,
+  rushGoals,
   type CourtLayout,
+  type Rect,
 } from "@arena/shared";
 
 describe("court layouts", () => {
@@ -30,15 +35,16 @@ describe("court layouts", () => {
   });
   it("raises and sinks the shifting wall from a layout", () => {
     const ruins = ARENAS["shifting-ruins"];
-    expect(wallsAt(ruins, 0)).toHaveLength(5);
-    expect(wallsAt(ruins, 8)).toHaveLength(4);
+    expect(wallsAt(ruins, 0)).toHaveLength(ruins.obstacles.length + 1);
+    expect(wallsAt(ruins, 8)).toHaveLength(ruins.obstacles.length);
     expect(wallsAt(ruins, 0)).toBe(wallsAt(ruins, 0.5));
   });
   it("keeps today's four courts as the legacy set, frozen and unshared", () => {
     for (const id of ARENA_ROTATION) {
       const legacy = LEGACY_ARENAS[id as keyof typeof LEGACY_ARENAS];
       const { obstacles, shifting, hazards } = ARENAS[id];
-      expect(legacy).toEqual({ obstacles, shifting, hazards });
+      // The redesign moved every court's cover: the legacy set keeps the old.
+      expect(legacy).not.toEqual({ obstacles, shifting, hazards });
       expect(legacy.obstacles).not.toBe(ARENAS[id].obstacles);
     }
     expect(Object.isFrozen(LEGACY_ARENAS.classic.obstacles)).toBe(true);
@@ -57,4 +63,147 @@ describe("court layouts", () => {
     );
     expect(src).not.toMatch(/^import (?!type )/m);
   });
+});
+
+/*
+ * The redesigned courts' rules (docs/superpowers/specs/2026-12-04-pvp-courts-
+ * redesign-design.md, "The courts"): fair from either side, every spot
+ * reachable, the goals and the ring's middle usable.
+ */
+describe("the redesigned courts", () => {
+  const turned = (r: Rect): Rect => ({
+    x: 1600 - r.x - r.w,
+    y: 900 - r.y - r.h,
+    w: r.w,
+    h: r.h,
+  });
+  const same = (a: Rect, b: Rect) =>
+    a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
+  const allWalls = (id: (typeof ARENA_ROTATION)[number]) => {
+    const a = ARENAS[id];
+    return a.shifting ? [...a.obstacles, a.shifting.rect] : a.obstacles;
+  };
+  const gap = (x: number, y: number, w: Rect) =>
+    Math.hypot(
+      Math.max(w.x - x, 0, x - (w.x + w.w)),
+      Math.max(w.y - y, 0, y - (w.y + w.h)),
+    );
+
+  for (const id of ARENA_ROTATION) {
+    it(`${id}: every block and hazard has its half-turn twin`, () => {
+      const walls = allWalls(id);
+      for (const w of walls)
+        expect(
+          walls.some((o) => same(o, turned(w))),
+          JSON.stringify(w),
+        ).toBe(true);
+      for (const h of ARENAS[id].hazards)
+        expect(
+          ARENAS[id].hazards.some(
+            (o) =>
+              o.x === 1600 - h.x &&
+              o.y === 900 - h.y &&
+              o.radius === h.radius &&
+              o.kind === h.kind,
+          ),
+        ).toBe(true);
+    });
+    it(`${id}: blocks sit inside the court and apart from each other`, () => {
+      const walls = allWalls(id);
+      for (const w of walls) {
+        expect(w.x).toBeGreaterThanOrEqual(0);
+        expect(w.y).toBeGreaterThanOrEqual(0);
+        expect(w.x + w.w).toBeLessThanOrEqual(RULES.width);
+        expect(w.y + w.h).toBeLessThanOrEqual(RULES.height);
+      }
+      // Touching is fine (an L of two rects); overlapping is a mistake.
+      for (let i = 0; i < walls.length; i++)
+        for (let j = i + 1; j < walls.length; j++) {
+          const a = walls[i],
+            b = walls[j];
+          const overlap =
+            a.x < b.x + b.w &&
+            b.x < a.x + a.w &&
+            a.y < b.y + b.h &&
+            b.y < a.y + a.h;
+          expect(overlap, `${i} and ${j}`).toBe(false);
+        }
+    });
+    it(`${id}: the Orb Rush goals stand clear of blocks and hazards`, () => {
+      for (const g of [...rushGoals("duel"), ...CORNER_GOALS]) {
+        for (const w of allWalls(id))
+          expect(gap(g.x, g.y, w)).toBeGreaterThan(90);
+        for (const h of ARENAS[id].hazards)
+          expect(Math.hypot(g.x - h.x, g.y - h.y)).toBeGreaterThan(
+            h.radius + 60,
+          );
+      }
+    });
+    it(`${id}: there is room to stand in the ring at its smallest`, () => {
+      // Spots inside the last ring a fighter fits in, clear of every block.
+      let free = 0;
+      for (
+        let y = RING.y - RING.minRadius;
+        y <= RING.y + RING.minRadius;
+        y += 10
+      )
+        for (
+          let x = RING.x - RING.minRadius;
+          x <= RING.x + RING.minRadius;
+          x += 10
+        )
+          if (
+            Math.hypot(x - RING.x, y - RING.y) <=
+              RING.minRadius - RULES.radius &&
+            allWalls(id).every((w) => gap(x, y, w) >= RULES.radius)
+          )
+            free++;
+      // Over half of the smallest ring stays open.
+      const all = Math.PI * ((RING.minRadius - RULES.radius) / 10) ** 2;
+      expect(free / all).toBeGreaterThan(0.5);
+    });
+    it(`${id}: every open spot can be walked to`, () => {
+      // A fighter-sized flood fill over a 10-unit grid, the shifting wall up.
+      const step = 10,
+        cols = RULES.width / step,
+        rows = RULES.height / step;
+      const open = (cx: number, cy: number) => {
+        const x = cx * step + step / 2,
+          y = cy * step + step / 2;
+        return (
+          x >= RULES.radius &&
+          y >= RULES.radius &&
+          x <= RULES.width - RULES.radius &&
+          y <= RULES.height - RULES.radius &&
+          allWalls(id).every((w) => gap(x, y, w) >= RULES.radius)
+        );
+      };
+      const seen = new Set<number>();
+      const start = [Math.floor(250 / step), Math.floor(450 / step)];
+      const queue = [start];
+      seen.add(start[1] * cols + start[0]);
+      while (queue.length) {
+        const [cx, cy] = queue.pop()!;
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const nx = cx + dx,
+            ny = cy + dy,
+            k = ny * cols + nx;
+          if (nx < 0 || ny < 0 || nx >= cols || ny >= rows || seen.has(k))
+            continue;
+          if (!open(nx, ny)) continue;
+          seen.add(k);
+          queue.push([nx, ny]);
+        }
+      }
+      let total = 0;
+      for (let cy = 0; cy < rows; cy++)
+        for (let cx = 0; cx < cols; cx++) if (open(cx, cy)) total++;
+      expect(seen.size).toBe(total);
+    });
+  }
 });

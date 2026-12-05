@@ -239,8 +239,12 @@ describe("arenas", () => {
     const s = def.shifting!;
     expect(shiftingUp(def, 1)).toBe(true);
     expect(shiftingUp(def, s.up + 1)).toBe(false);
-    expect(obstaclesAt("shifting-ruins", 1)).toHaveLength(5);
-    expect(obstaclesAt("shifting-ruins", s.up + 1)).toHaveLength(4);
+    expect(obstaclesAt("shifting-ruins", 1)).toHaveLength(
+      def.obstacles.length + 1,
+    );
+    expect(obstaclesAt("shifting-ruins", s.up + 1)).toHaveLength(
+      def.obstacles.length,
+    );
     const { arena, p } = live("shifting-ruins");
     run(arena, s.up + 0.5);
     const centre = { x: s.rect.x + s.rect.w / 2, y: s.rect.y + s.rect.h / 2 };

@@ -43,6 +43,7 @@ import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import path from "node:path";
 import { Server } from "socket.io";
 import {
+  COURTS_VERSION,
   ABILITY_IDS,
   characterSchema,
   identitySchema,
@@ -680,7 +681,7 @@ export function createArenaServer(
   const presenceHistory = new PresenceHistory(accounts);
   /**
    * A room that rotates the PvP courts, sending each match's court in the
-   * state to seats whose client reads it (`courts: 1` at connect).
+   * state to seats whose client reads it (`courts` at connect, COURTS_VERSION).
    */
   const enableCourts = (arena: Arena) => {
     arena.rotateArenas = true;
@@ -692,8 +693,9 @@ export function createArenaServer(
             : undefined;
           // Away right now: judge by the build they come back with, not
           // by the gap (an old build still reads today's courts' ids).
-          // Today's four courts need 1; a later build knows them too.
-          return !socket || socket.data.courts >= 1;
+          // The redesigned courts need COURTS_VERSION; a later build
+          // knows them too.
+          return !socket || socket.data.courts >= COURTS_VERSION;
         }
       return true;
     };

@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { COURTS_VERSION } from "@arena/shared";
 import { socketAuth } from "../../apps/client/src/networking/client-caps";
 import { SNAPSHOT_AUTH } from "../../apps/client/src/networking/snapshot-stream";
 
@@ -14,9 +15,9 @@ describe("the connection's auth", () => {
     expect(socketAuth("tok")).toEqual({
       accessToken: "tok",
       ...SNAPSHOT_AUTH,
-      courts: 1,
+      courts: COURTS_VERSION,
     });
-    expect(socketAuth(null).courts).toBe(1);
+    expect(socketAuth(null).courts).toBe(COURTS_VERSION);
   });
 
   it("is only ever built by socketAuth in the client", () => {

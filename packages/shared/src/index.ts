@@ -4884,8 +4884,6 @@ export interface ArenaDef {
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
 }
-const PILLARS = OBSTACLES.slice(0, 4);
-const CENTRE = OBSTACLES[4];
 const vent = (x: number, y: number, offset: number): Hazard => ({
   kind: "vent",
   x,
@@ -4900,58 +4898,113 @@ const vent = (x: number, y: number, offset: number): Hazard => ({
   status: "burn",
   statusDuration: 2,
 });
+/**
+ * The other one of a half-turn pair: the same block turned about the court's
+ * middle (800, 450), so both sides and every corner get the same cover.
+ */
+const turned = (r: Rect): Rect => ({
+  x: 1600 - r.x - r.w,
+  y: 900 - r.y - r.h,
+  w: r.w,
+  h: r.h,
+});
+const pairs = (...rects: Rect[]): Rect[] =>
+  rects.flatMap((r) => [r, turned(r)]);
+/**
+ * The redesigned courts (docs/superpowers/specs/2026-12-04-pvp-courts-
+ * redesign-design.md, "The courts"): cover between the sides' start areas,
+ * every block a half-turn pair, the start areas, the Orb Rush goals and the
+ * ring's middle kept clear (tests/unit/court-layout.test.ts). The ids stay:
+ * match history, the client's art keys and older builds use them.
+ */
+/** Bamboo Dojo: paper screens, stone lanterns and bamboo planters. */
+const DOJO: Rect[] = pairs(
+  // Paper screens, long and low.
+  { x: 540, y: 230, w: 200, h: 44 },
+  // Stone lanterns.
+  { x: 470, y: 480, w: 80, h: 80 },
+  // Bamboo planters.
+  { x: 600, y: 580, w: 50, h: 140 },
+);
+/** Lily Marsh: hollow logs and frog statues round two lily ponds. */
+const MARSH: Rect[] = pairs(
+  // Hollow logs.
+  { x: 420, y: 510, w: 190, h: 70 },
+  // Frog statues, top and bottom.
+  { x: 760, y: 170, w: 80, h: 70 },
+);
+/** Sweet Kitchen: a mixing bowl in the middle, cakes and cupcake stacks. */
+const KITCHEN: Rect[] = [
+  // The mixing bowl.
+  { x: 735, y: 385, w: 130, h: 130 },
+  ...pairs(
+    // Layer cakes.
+    { x: 520, y: 200, w: 110, h: 90 },
+    // Cupcake stacks.
+    { x: 430, y: 600, w: 80, h: 80 },
+  ),
+];
+/** Toy Box: L-shaped block towers and a toy train top and bottom. */
+const TOYS: Rect[] = pairs(
+  // A block tower, as an L: its long arm and its foot.
+  { x: 500, y: 240, w: 120, h: 60 },
+  { x: 500, y: 300, w: 60, h: 80 },
+  // The toy train.
+  { x: 660, y: 150, w: 280, h: 50 },
+);
+/** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
+const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
+const pond = (x: number, y: number, offset: number): Hazard => ({
+  kind: "pool",
+  x,
+  y,
+  radius: 100,
+  period: 7,
+  offset,
+  warn: 1.2,
+  damage: 8,
+  knockback: 170,
+  ground: false,
+  status: "slow",
+  statusDuration: 0.3,
+});
 export const ARENAS: Record<ArenaId, ArenaDef> = {
   classic: {
     id: "classic",
-    name: "Coliseum Sands",
-    tip: "The coliseum floor: four stone blocks and a centre block for cover.",
-    obstacles: OBSTACLES,
+    name: "Bamboo Dojo",
+    tip: "A dojo deck in a bamboo grove: paper screens, stone lanterns and planters for cover, and no hazards.",
+    obstacles: DOJO,
     spawns: PVP_SPAWNS,
     hazards: [],
   },
   "tide-pools": {
     id: "tide-pools",
-    name: "Tide Pools",
-    tip: "The centre is a tide pool: it slows you, and every 7 seconds it surges and throws everyone out.",
-    obstacles: PILLARS,
+    name: "Lily Marsh",
+    tip: "Two lily ponds slow you, and they surge in turn every 7 seconds, throwing everyone out.",
+    obstacles: MARSH,
     spawns: PVP_SPAWNS,
-    hazards: [
-      {
-        kind: "pool",
-        x: 800,
-        y: 450,
-        radius: 120,
-        period: 7,
-        offset: 7,
-        warn: 1.2,
-        damage: 8,
-        knockback: 170,
-        ground: false,
-        status: "slow",
-        statusDuration: 0.3,
-      },
-    ],
+    hazards: [pond(600, 300, 3.5), pond(1000, 600, 7)],
   },
   "ember-forge": {
     id: "ember-forge",
-    name: "Ember Forge",
-    tip: "Four vents erupt in turn (they glow first). Jump or step out to avoid the burn.",
-    obstacles: OBSTACLES,
+    name: "Sweet Kitchen",
+    tip: "Four oven grates puff heat in turn (they glow first). Jump or step off to dodge the burn.",
+    obstacles: KITCHEN,
     spawns: PVP_SPAWNS,
     hazards: [
-      vent(650, 160, 4),
-      vent(950, 740, 4),
-      vent(950, 160, 8),
-      vent(650, 740, 8),
+      vent(800, 190, 4),
+      vent(800, 710, 4),
+      vent(560, 450, 8),
+      vent(1040, 450, 8),
     ],
   },
   "shifting-ruins": {
     id: "shifting-ruins",
-    name: "Shifting Ruins",
-    tip: "The centre block sinks and rises again: cover comes and goes, and it shakes before it rises.",
-    obstacles: PILLARS,
+    name: "Toy Box",
+    tip: "The toy box in the middle sinks and pops back up: it shakes first, so cover comes and goes.",
+    obstacles: TOYS,
     spawns: PVP_SPAWNS,
-    shifting: { rect: CENTRE, up: 7, down: 5, warn: 1 },
+    shifting: { rect: TOY_BOX, up: 7, down: 5, warn: 1 },
     hazards: [],
   },
   lagoon: {
@@ -4997,6 +5050,13 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     hazards: [],
   },
 };
+/**
+ * The court data a build must know to be sent this server's courts
+ * (apps/client/src/networking/client-caps.ts): 1 drew the four courts as
+ * they were laid out first; 2 draws the redesigned four. A room with a seat
+ * below it plays the legacy courts (LEGACY_ARENAS). Each new court raises it.
+ */
+export const COURTS_VERSION = 2;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",

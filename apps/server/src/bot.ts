@@ -1,7 +1,6 @@
 import {
   CHARACTERS,
   maxHealth,
-  OBSTACLES,
   RULES,
   blankInput,
   blocked,
@@ -675,24 +674,17 @@ const cornersOf = (o: Rect): Point[] => {
     { x: o.x + o.w + m, y: o.y + o.h + m },
   ];
 };
-/** Corners just outside every PvP pillar. */
-const CORNERS: Point[] = OBSTACLES.flatMap(cornersOf);
 const cornerCache = new WeakMap<readonly Rect[], Point[]>();
 /**
- * The corners for the walls in use: the PvP pillars' (as always), plus
- * those of any other blocks the room has (the Spire's court layouts).
+ * The corners of the walls in use: the room's own court, its shifting wall
+ * when up, or the Spire's layout. Each court has its own cover now, so a
+ * fixed list would send bots round blocks that aren't there.
  */
 export function cornersNow(): Point[] {
   const walls = currentObstacles();
   let list = cornerCache.get(walls);
   if (!list) {
-    const extra = walls.filter(
-      (w) =>
-        !OBSTACLES.some(
-          (o) => o.x === w.x && o.y === w.y && o.w === w.w && o.h === w.h,
-        ),
-    );
-    list = extra.length ? [...CORNERS, ...extra.flatMap(cornersOf)] : CORNERS;
+    list = walls.flatMap(cornersOf);
     cornerCache.set(walls, list);
   }
   return list;

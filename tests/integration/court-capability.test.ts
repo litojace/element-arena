@@ -9,6 +9,7 @@ import { io, type Socket } from "socket.io-client";
 import { createArenaServer } from "../../apps/server/src/server";
 import { fakeAccounts } from "../helpers/accounts";
 import {
+  COURTS_VERSION,
   LEGACY_ARENAS,
   type Reply,
   type WireSnapshot,
@@ -37,7 +38,7 @@ const connect = async (
   const socket = io(url, {
     auth: {
       accessToken: token,
-      ...(courts ? { courts: courts === true ? 1 : courts } : {}),
+      ...(courts ? { courts: courts === true ? COURTS_VERSION : courts } : {}),
     },
     transports: ["websocket"],
     reconnection: false,
@@ -101,8 +102,18 @@ it("sends the court when every seat can read it", async () => {
 it("counts a later build's higher capability as able", async () => {
   // Each new court raises the number (client-caps.ts): a build that knows
   // more knows the four courts too.
-  const { arena } = await duel(2, true);
+  const { arena } = await duel(COURTS_VERSION + 1, true);
   expect(arena.legacyCourts).toBe(false);
+});
+
+it("keeps a step-1 build on the old courts it can draw", async () => {
+  // Version 1 drew the old layouts' art; the redesigned courts need 2
+  // (client-caps.ts), or it would collide with walls it doesn't draw.
+  const { a, b, arena } = await duel(1, true);
+  expect(arena.legacyCourts).toBe(true);
+  const legacy = LEGACY_ARENAS[arena.arenaId as keyof typeof LEGACY_ARENAS];
+  for (const s of [a, b])
+    expect(s.states.at(-1)!.court?.obstacles).toEqual(legacy.obstacles);
 });
 
 it("keeps sending to a seat that comes back on an old build", async () => {
