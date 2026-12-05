@@ -21,14 +21,22 @@ call it done:
    rarity or a state keeps the same colour on every screen it appears
    on (the PLAY mode picker, the rooms list, the Lobby, results). A row of
    tiles is not a rainbow: tiles take their own thing's colour, or all
-   share one calm style with only the icon or one edge in colour.
+   share one calm style with only the icon or one edge in colour. A
+   thing's colour is the one the game already gives it (the Spire is
+   violet, from its Lobby card; owner, 5 Dec), defined once as a token
+   (`--mode-*`, `--el-*`) that every screen reads; pick a new colour only
+   for what has none, and say so in the PR.
 4. **Drop the ink box behind words** that are only read; keep it on
    controls and panels.
 5. **Sizes and alignment:** neighbouring buttons one size, centred
    content, 44 px touch targets, nothing cut or overlapping.
-6. **Six languages** through `t()`, checked at 667×375 in Spanish and
+6. **Fewer buttons, each in its place.** Two controls for one job: keep
+   the one players should use. A menu lists only what belongs to it (the
+   PLAY mode picker lists things you play, not the Plaza, which has its
+   own tab; owner, 5 Dec).
+7. **Six languages** through `t()`, checked at 667×375 in Spanish and
    Vietnamese.
-7. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+8. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
    box by box.
 
 Every PR that changes UI has a **Design check** section: how its buttons
