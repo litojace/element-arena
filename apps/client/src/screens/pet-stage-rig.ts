@@ -1,0 +1,312 @@
+/**
+ * The Shop's pet moves part by part on its stage, as it does in the Plaza
+ * (owner, 5 Dec 2026: "trong shop pet cứng đờ, tay chân body mắt mũi bộ
+ * phận cơ thể ko cử động được sinh động như ở ngoài plaza"). The same rig
+ * (pets/pet-rig.ts) and the same painted parts (pets/pet-paint.ts): it
+ * breathes, blinks, looks about and fidgets; now and then it turns to show
+ * a side, does a little trick, and a flier (Sproutling, Quillpup) takes off
+ * for a moment and lands again (pets/pet-gait.ts).
+ *
+ * A canvas over the stage's svg, which keeps its glow, particles and label
+ * and hides its own figure and shadow once the parts are painted (until
+ * then, and if they fail, the svg's pet shows as before). Moving for as
+ * long as the stage shows, by the owner's leave like the Lobby's den
+ * (docs/ui-themes.md): it waits while the page is hidden or the stage is
+ * gone, and doesn't run at all with Reduce motion or on Low graphics (the
+ * svg's pet stands still there, as before). One rAF, a dozen pictures a
+ * frame; the canvas is measured once and on a resize, never per frame.
+ */
+import {
+  PET_SKIN_BY_ID,
+  type PetSkin,
+} from "../../../../packages/shared/src/pets";
+import { paintPetParts, type PetPart, type PetParts } from "../pets/pet-paint";
+import { petShadowSpan, type PetView } from "../pets/pet-art";
+import {
+  PET_TRICK_SECONDS,
+  PetAnimator,
+  partsInOrder,
+  trickPose,
+  type Mat,
+  type PetBone,
+  type PetTrick,
+} from "../pets/pet-rig";
+import { PetGait } from "../pets/pet-gait";
+
+/** On the stage's svg once the canvas draws its pet. */
+export const RIGGED_CLASS = "is-rigged";
+/** The canvas's class. */
+export const RIG_CANVAS_CLASS = "pet-stage-rig";
+/**
+ * Room over the pet's box for a hop or a flight (art units; the canvas
+ * reaches this far above the svg: themes/poster/pets.css).
+ */
+export const RIG_HEADROOM = 30;
+/** Art units per Plaza px (a pet's box there is 52 px): the same hop and flight. */
+const UNITS_PER_PX = 100 / 52;
+/** Seconds between its acts (a turn, a trick, a flight). */
+export const STAGE_ACT_EVERY: readonly [number, number] = [4, 7];
+
+/** What it does next on the stage. */
+export type StageAct =
+  | { kind: "turn"; view: PetView; flip: boolean; seconds: number }
+  | { kind: "trick"; trick: PetTrick }
+  | { kind: "fly"; seconds: number };
+
+/**
+ * Its acts in turn, by species: a look at its side, a trick, its other
+ * side, and for a flier a short flight. A walker (Shellkin) never flies.
+ */
+export function stageActs(skin: PetSkin, flies: boolean): StageAct[] {
+  const acts: StageAct[] = [
+    { kind: "turn", view: "side", flip: false, seconds: 2.4 },
+    { kind: "trick", trick: "hop" },
+    { kind: "turn", view: "side", flip: true, seconds: 2.4 },
+  ];
+  if (flies) acts.push({ kind: "fly", seconds: 1.8 });
+  acts.push({
+    kind: "trick",
+    trick: skin.species === "shellkin" ? "sniff" : "cheer",
+  });
+  return acts;
+}
+
+interface StageEnv {
+  /** The stage's live pet svg now, if any. */
+  pet: () => SVGSVGElement | null;
+  /** Nothing should move: Reduce motion, Low graphics. */
+  still: () => boolean;
+}
+
+let seed = 0;
+
+/** The stage's rig, apart from fitting-room.ts. */
+export function createPetStageRig(env: StageEnv) {
+  let svg: SVGSVGElement | null = null;
+  let skin: PetSkin | null = null;
+  let canvas: HTMLCanvasElement | null = null;
+  let g: CanvasRenderingContext2D | null = null;
+  let parts: PetParts | null = null;
+  let anim: PetAnimator | null = null;
+  let gait: PetGait | null = null;
+  let acts: StageAct[] = [];
+  let actN = 0;
+  let actIn = 0;
+  let view: PetView = "front";
+  let flip = false;
+  let viewT = 0;
+  let flyT = 0;
+  let trick: PetTrick | null = null;
+  let trickT = 0;
+  let raf = 0;
+  let last = 0;
+  let px = 0;
+  let pxH = 0;
+  let stopped = false;
+  const mats: Partial<Record<PetBone, Mat>> = {};
+  const order: PetPart[] = [];
+  const sizer = new ResizeObserver(() => measure());
+
+  function measure() {
+    if (!canvas) return;
+    const r = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    px = Math.max(1, Math.round(r.width * dpr));
+    pxH = Math.max(1, Math.round(r.height * dpr));
+    if (canvas.width !== px) canvas.width = px;
+    if (canvas.height !== pxH) canvas.height = pxH;
+  }
+  function teardown() {
+    cancelAnimationFrame(raf);
+    raf = 0;
+    sizer.disconnect();
+    canvas?.remove();
+    svg?.classList.remove(RIGGED_CLASS);
+    svg = skin = canvas = g = parts = anim = gait = null;
+  }
+  function play(t: PetTrick) {
+    trick = t;
+    trickT = PET_TRICK_SECONDS[t];
+  }
+  function act(a = acts[actN++ % acts.length]) {
+    if (!a) return;
+    if (a.kind === "turn") {
+      view = a.view;
+      flip = a.flip;
+      viewT = a.seconds;
+    } else if (a.kind === "fly") flyT = a.seconds;
+    else play(a.trick);
+  }
+  function frame(now: number) {
+    raf = 0;
+    if (stopped || !svg?.isConnected || !anim || !parts || !g || !canvas)
+      return;
+    if (document.hidden) {
+      last = 0;
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+    last = now;
+    const t = now / 1000;
+    // Its acts: one every few seconds, none over another.
+    if (viewT > 0) {
+      viewT -= dt;
+      if (viewT <= 0) view = "front";
+    }
+    flyT = Math.max(0, flyT - dt);
+    if (trickT > 0) {
+      trickT = Math.max(0, trickT - dt);
+      if (!trickT) trick = null;
+    }
+    if (viewT <= 0 && !flyT && !trick && !gait!.air) {
+      actIn -= dt;
+      if (actIn <= 0) {
+        act();
+        actIn =
+          STAGE_ACT_EVERY[0] +
+          Math.random() * (STAGE_ACT_EVERY[1] - STAGE_ACT_EVERY[0]);
+      }
+    }
+    gait!.step(flyT > 0, dt);
+    const p = trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0;
+    const pose = trick
+      ? trickPose(trick, p, t)
+      : { lift: 0, tilt: 0, sx: 1, sy: 1 };
+    anim.step({
+      dt,
+      t,
+      speed: 0,
+      flip,
+      airborne: gait!.airborne || pose.lift > 4,
+      air: gait!.air,
+      trick,
+      trickP: p,
+      look: null,
+      view,
+    });
+    draw(t, pose);
+    raf = requestAnimationFrame(frame);
+  }
+  function draw(
+    t: number,
+    pose: { lift: number; tilt: number; sx: number; sy: number },
+  ) {
+    const rig = parts![anim!.view];
+    if (!g || !canvas || !rig) return;
+    const k = px / 100;
+    // In art units (100 to the box, the ground at y = 92), as high as it
+    // would go in the Plaza.
+    const lift = (pose.lift + gait!.lift(t)) * UNITS_PER_PX;
+    const q = gait!.squash();
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, px, pxH);
+    g.setTransform(k, 0, 0, k, 0, RIG_HEADROOM * k);
+    // Its shadow on the ground, smaller as it rises (the svg's, moved here).
+    const shade = Math.max(0.4, 1 - lift / 30);
+    const span = petShadowSpan(skin!, anim!.view);
+    const rx = span?.rx ?? 24;
+    g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
+    g.beginPath();
+    g.ellipse(
+      50 + (span ? span.cx * anim!.face : 0),
+      span ? 92 : 93,
+      rx * shade,
+      (span ? rx * 0.19 : 4.5) * shade,
+      0,
+      0,
+      7,
+    );
+    g.fill();
+    g.translate(50, 92 - lift);
+    if (pose.tilt) g.rotate(pose.tilt);
+    g.scale(anim!.face * pose.sx * q.sx, pose.sy * q.sy);
+    g.translate(-50, -92);
+    const m = anim!.matrices(mats);
+    for (const part of partsInOrder(rig, anim!, order)) {
+      const tr = m[part.layer];
+      if (tr) {
+        g.save();
+        g.transform(tr[0], tr[1], tr[2], tr[3], tr[4], tr[5]);
+        g.drawImage(part.image, part.x, part.y, part.w, part.h);
+        g.restore();
+      } else g.drawImage(part.image, part.x, part.y, part.w, part.h);
+    }
+  }
+  // Visual tests drive and read it (development builds only).
+  if (import.meta.env.DEV)
+    (window as unknown as { __petStage?: unknown }).__petStage = {
+      act: (a: StageAct) => act(a),
+      state: () => ({
+        skin: skin?.id ?? null,
+        running: raf !== 0,
+        air: gait?.air ?? 0,
+        view: anim?.view ?? null,
+        trick,
+      }),
+      /** Its acts wait this long (s) before the next. */
+      hold: (seconds: number) => (actIn = seconds),
+    };
+  return {
+    /** After each render: a new skin on the stage gets its own rig. */
+    sync() {
+      if (stopped) return;
+      const next = env.still() ? null : env.pet();
+      const id = next?.getAttribute("data-pet-skin") ?? null;
+      if (next && id === skin?.id && canvas) {
+        // The same skin, its stage drawn again (a purchase, a timer): the
+        // same pet carries on, on the new stage.
+        if (next !== svg) {
+          svg?.classList.remove(RIGGED_CLASS);
+          svg = next;
+          next.parentElement?.append(canvas);
+          if (parts) next.classList.add(RIGGED_CLASS);
+          measure();
+        }
+        if (!raf && parts) raf = requestAnimationFrame(frame);
+        return;
+      }
+      teardown();
+      const s = id ? PET_SKIN_BY_ID[id] : undefined;
+      const host = next?.parentElement;
+      if (!next || !s || !host) return;
+      svg = next;
+      skin = s;
+      anim = new PetAnimator(s, ++seed);
+      gait = new PetGait(s);
+      acts = stageActs(s, gait.flies);
+      actN = 0;
+      actIn = 1.2;
+      view = "front";
+      flip = false;
+      viewT = flyT = trickT = 0;
+      trick = null;
+      last = 0;
+      canvas = document.createElement("canvas");
+      canvas.className = RIG_CANVAS_CLASS;
+      canvas.setAttribute("aria-hidden", "true");
+      host.append(canvas);
+      g = canvas.getContext("2d");
+      measure();
+      sizer.observe(canvas);
+      const mine = canvas;
+      void paintPetParts(s).then((painted) => {
+        if (!painted || canvas !== mine || stopped) return;
+        parts = painted;
+        anim!.reset(false, "front");
+        svg!.classList.add(RIGGED_CLASS);
+        // A skin picked: a hop at once, so a tap shows it moving.
+        play("hop");
+        raf = requestAnimationFrame(frame);
+      });
+    },
+    /** It moves now (tests). */
+    get running() {
+      return raf !== 0;
+    },
+    stop() {
+      stopped = true;
+      teardown();
+    },
+  };
+}

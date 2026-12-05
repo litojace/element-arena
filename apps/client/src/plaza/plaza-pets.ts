@@ -27,7 +27,7 @@ import {
   type PetPart,
   type PetParts,
 } from "../pets/pet-paint";
-import { PET_VIEWS, type PetView } from "../pets/pet-art";
+import { PET_VIEWS, petShadowSpan, type PetView } from "../pets/pet-art";
 import {
   stepPlazaView,
   type PlazaView,
@@ -45,6 +45,8 @@ import {
 } from "../pets/pet-rig";
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
 import { PetRoam, stroll } from "../pets/pet-roam";
+import { PetGait, petLift } from "../pets/pet-gait";
+export { petLift } from "../pets/pet-gait";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 import { petSkinName } from "../cosmetic-names";
 
@@ -167,8 +169,14 @@ export class PlazaPet {
   private pose = { lift: 0, tilt: 0, sx: 1, sy: 1 };
   /** Its own wanders while its person stands (pet-roam.ts). */
   readonly roam: PetRoam;
+  /** Flying while its person moves, or on the ground (pet-gait.ts). */
+  readonly gait: PetGait;
+  /** Where its person was last frame (to tell whether they move). */
+  private ox = NaN;
+  private oy = NaN;
   constructor(skin: PetSkin) {
     this.skin = skin;
+    this.gait = new PetGait(skin);
     this.roam = new PetRoam(PET_ROAM, petCount + 1);
     this.label = petSkinName(skin);
     this.anim = new PetAnimator(skin, ++petCount);
@@ -212,7 +220,16 @@ export class PlazaPet {
     ) {
       this.x = tx;
       this.y = ty;
+      this.gait.reset();
+      this.ox = o.x;
+      this.oy = o.y;
     }
+    // Its person on the move (a walk, not a teleport): a flier takes off.
+    const ov = Number.isFinite(this.ox)
+      ? Math.hypot(o.x - this.ox, o.y - this.oy) / Math.max(1e-3, dt)
+      : 0;
+    this.ox = o.x;
+    this.oy = o.y;
     const x0 = this.x,
       y0 = this.y;
     // Its person stood still a while: it potters about them (pet-roam.ts);
@@ -278,6 +295,14 @@ export class PlazaPet {
     this.speed +=
       ((this.moving ? v : 0) / PLAZA_PET_PX - this.speed) *
       Math.min(1, dt * 12);
+    // A flier flies while its person goes (or it catches up with them),
+    // and lands at heel; on errands of its own it walks (pet-gait.ts).
+    this.gait.step(
+      ov > 25 ||
+        (!roam && this.moving && Math.hypot(tx - this.x, ty - this.y) > 24),
+      dt,
+      reduced,
+    );
     if (Math.abs(dx) > 0.05) this.flip = dx > 0;
     else if (roam?.faceOwner && Math.abs(o.x - this.x) > 2)
       // At its spot it looks back at its person.
@@ -304,15 +329,17 @@ export class PlazaPet {
     this.lift = reduced
       ? 0
       : trick
-        ? this.pose.lift + (this.skin.motion === "float" ? 7 : 0)
-        : petLift(this.skin, this.moving, time, !!this.parts);
+        ? this.pose.lift + this.gait.lift(time)
+        : petLift(this.skin, this.moving, time, !!this.parts, this.gait);
     if (!reduced && this.parts)
       this.anim.step({
         dt,
         t: time,
-        speed: this.speed,
+        // Aloft its feet hang instead of stepping.
+        speed: this.speed * (1 - this.gait.air),
         flip: this.flip,
-        airborne: this.skin.motion === "float" || this.pose.lift > 4,
+        airborne: this.gait.airborne || this.pose.lift > 4,
+        air: this.gait.air,
         trick,
         trickP: trick ? 1 - this.trickT / this.trickLen : 0,
         look: this.lookX !== null ? 1 : this.tagT > 0 ? 0 : null,
@@ -349,11 +376,19 @@ export class PlazaPet {
     const rig = !reduced && !flat ? this.parts?.[this.anim.view] : undefined;
     const s = PLAZA_PET_PX,
       lift = this.lift,
-      shade = Math.max(0.4, 1 - lift / 30),
-      w = (this.skin.species === "shellkin" ? 17 : 13) * shade;
+      shade = Math.max(0.4, 1 - lift / 30);
+    // Its shadow: a Shellkin's as wide as its shell and under it in each
+    // view (pet-art.ts, SHELLKIN_SHADOW), the others' as always.
+    const span = petShadowSpan(
+        this.skin,
+        rig ? this.anim.view : (turn?.view ?? this.view),
+      ),
+      face = rig ? this.anim.face : (turn?.flip ?? this.flip) ? -1 : 1,
+      w = (span ? (span.rx * s) / 100 : 13) * shade,
+      sx0 = span ? (span.cx * face * s) / 100 : 0;
     g.fillStyle = `rgba(8,31,25,${0.28 * shade})`;
     g.beginPath();
-    g.ellipse(this.x, this.y, w, w * 0.36, 0, 0, 7);
+    g.ellipse(this.x + sx0, this.y, w, w * 0.36, 0, 0, 7);
     g.fill();
     const t = reduced ? 0 : time;
     let tilt = this.pose.tilt,
@@ -366,8 +401,15 @@ export class PlazaPet {
         sy = 1 - Math.sin(t * 5) * 0.04;
       }
       // (Moving part by part, it leans into its walk itself.)
-      if (this.moving && this.skin.motion !== "float" && !rig)
+      if (this.moving && !this.gait.airborne && !rig)
         tilt += (this.flip ? 1 : -1) * 0.06;
+      // Flying across, it leans into its flight; it squashes as it lands
+      // and crouches as it springs up (from its feet).
+      if (this.view === "side")
+        tilt += (this.flip ? 1 : -1) * 0.1 * this.gait.air;
+      const q = this.gait.squash();
+      sx *= q.sx;
+      sy *= q.sy;
     }
     g.save();
     g.translate(this.x, this.y - lift);
@@ -454,28 +496,14 @@ export function petRarityColour(rarity: string) {
 }
 
 /**
- * How high it is off the ground this frame (px), by its skin's motion.
- * Moving part by part (`stepping`), it walks on its feet instead of
- * bouncing along.
- */
-export function petLift(
-  skin: PetSkin,
-  moving: boolean,
-  t: number,
-  stepping = false,
-) {
-  const m = skin.motion;
-  if (m === "float") return 7 + Math.sin(t * 2.4) * 2.5;
-  if (moving) return stepping ? 0 : Math.abs(Math.sin(t * 11)) * 4;
-  if (m === "hop") return Math.max(0, Math.sin(t * 3.2)) ** 3 * 5;
-  return (Math.sin(t * 3) + 1) * 0.8;
-}
-
-/**
  * Keep a body's pet as its profile wants: a new one for a new skin, none
- * when it has none (or a skin the game doesn't know).
+ * when it has none (or a skin the game doesn't know). A profile that
+ * doesn't say yet (`undefined`: the server hasn't read the database since
+ * they came back) keeps the pet it has: back from the Lobby, your pet
+ * blinked out until the read came, then back in (owner, 5 Dec).
  */
 export function petFor(current: PlazaPet | null | undefined, wish: PetWish) {
+  if (wish === undefined) return current ?? null;
   const skin = wish ? PET_SKIN_BY_ID[wish.skin] : undefined;
   if (!skin || skin.species !== wish?.species) return null;
   return current?.skin.id === skin.id ? current : new PlazaPet(skin);

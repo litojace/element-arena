@@ -59,6 +59,9 @@ describe("a pet in the Plaza", () => {
 
   it("is kept for its skin, and none for a skin the game doesn't know", () => {
     expect(petFor(null, null)).toBeNull();
+    // A profile that doesn't say yet (the server reading the database
+    // again) keeps the pet it has: none, or the one it walks.
+    expect(petFor(null, undefined)).toBeNull();
     expect(petFor(null, { species: "quillpup", skin: "nope" })).toBeNull();
     // A skin of another species is no pet.
     expect(
@@ -75,6 +78,34 @@ describe("a pet in the Plaza", () => {
     expect(
       petFor(a, { species: "sproutling", skin: "pet-sproutling-classic" }),
     ).not.toBe(a);
+    expect(petFor(a, undefined)).toBe(a);
+  });
+
+  it("flies after its walking person, lands when they stop; a Shellkin walks", () => {
+    const fly = new PlazaPet(PET_SKIN_BY_ID["pet-sproutling-sakura"]);
+    const walk = new PlazaPet(PET_SKIN_BY_ID["pet-shellkin-classic"]);
+    const me = { x: 1260, y: 1000, face: 1 };
+    let t = 0;
+    const frame = () => {
+      t += 1 / 60;
+      fly.step(me, 1 / 60, t, false);
+      walk.step(me, 1 / 60, t, false);
+    };
+    for (let i = 0; i < 30; i++) frame();
+    expect(fly.lift).toBe(0);
+    // Walking right at 160 px/s.
+    for (let i = 0; i < 60; i++) {
+      me.x += 160 / 60;
+      frame();
+    }
+    expect(fly.gait.airborne).toBe(true);
+    expect(fly.lift).toBeGreaterThan(5);
+    expect(walk.gait.air).toBe(0);
+    expect(walk.lift).toBeLessThan(2);
+    // Stopped: down at heel, on the ground.
+    for (let i = 0; i < 90; i++) frame();
+    expect(fly.gait.air).toBe(0);
+    expect(fly.lift).toBeLessThan(0.01);
   });
 
   it("follows a little behind the way its person faces", () => {

@@ -2168,14 +2168,48 @@ ${bodyDefs(c, id)}
   return { defs, layers };
 }
 
+/**
+ * A Shellkin's shadow in each view, in the art's units (100 to its box),
+ * the art facing its own way (left): as wide as its shell stands, centred
+ * under it (owner, 5 Dec 2026: "chỉnh bóng rùa cho hợp lý với kích cỡ của
+ * nó"). Measured from its drawings: its shell's foot spans 12.5–87.5 from
+ * the front and back, 17–89 three-quarters, and 24.5–97.75 from the side
+ * (its head reaches out in front, its shell sits back), where the old
+ * shadow, 66 wide and centred, was narrower than the shell and slid out
+ * behind it. Each picture keeps its own depth for the shadow (the Plaza's
+ * ground is seen more from above than a match's).
+ */
+export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
+  front: { cx: 0, rx: 40 },
+  front3q: { cx: 3, rx: 38.5 },
+  side: { cx: 10, rx: 40 },
+  back3q: { cx: 4, rx: 38 },
+  back: { cx: 0, rx: 40 },
+};
+/**
+ * A pet's shadow in a view (art units, its centre's offset from the box's
+ * middle with the art facing left, and its half width): a Shellkin's by its
+ * shell (SHELLKIN_SHADOW); the others' the size each picture always gave.
+ */
+export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
+  return skin.species === "shellkin" ? SHELLKIN_SHADOW[view] : null;
+}
+
+/** The svg's shadow under its feet (pets/pet-paint.ts parts have none). */
+function petShadowEllipse(skin: PetSkin, view: PetView) {
+  const span = petShadowSpan(skin, view);
+  const rx = span?.rx ?? 24;
+  // As deep for its width as the others' (24 wide, 4.5 deep).
+  const ry = span ? Math.round(rx * 0.19 * 10) / 10 : 4.5;
+  return `<ellipse class="pet-shadow" cx="${50 + (span?.cx ?? 0)}" cy="${span ? 92 : 93}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
+}
+
 export function petSvg(skin: PetSkin, o: PetSvgOptions) {
   const c = skin.colors;
   const id = (name: string) => `pet-${o.scope}-${name}`;
   const view = o.view ?? "front";
   const { defs, layers } = petLayers(skin, o.scope, view);
-  const shadow = o.shadow
-    ? `<ellipse class="pet-shadow" cx="50" cy="${skin.species === "shellkin" ? 92 : 93}" rx="${skin.species === "shellkin" ? 34 : 24}" ry="4.5" fill="#0a0c1c" opacity=".28"/>`
-    : "";
+  const shadow = o.shadow ? petShadowEllipse(skin, view) : "";
   const glow =
     o.fx && skin.glow
       ? `<ellipse class="pet-glow" cx="50" cy="70" rx="44" ry="30" fill="url(#${id("glow")})"/>`

@@ -33,22 +33,31 @@ export interface PetSpeciesInfo {
   power: PetPower;
   /** One line under the name. */
   blurb: string;
+  /**
+   * How it gets about (owner, 5 Dec 2026): a flier takes off while its
+   * person moves and lands when they stop, feet on the ground and its
+   * shadow under them; a walker walks on the ground always.
+   */
+  flies: boolean;
 }
 export const PETS: Record<PetSpecies, PetSpeciesInfo> = {
   sproutling: {
     name: "Sproutling",
     power: "mend",
     blurb: "A seedling sprite that hums you back to health.",
+    flies: true,
   },
   quillpup: {
     name: "Quillpup",
     power: "thorns",
     blurb: "A prickly pup that bites back for you.",
+    flies: true,
   },
   shellkin: {
     name: "Shellkin",
     power: "guard",
     blurb: "A tiny tortoise that takes the big blows on its shell.",
+    flies: false,
   },
 };
 
@@ -198,7 +207,12 @@ export type PetEffect =
   | "snow"
   | "stars"
   | "notes";
-/** How a skin idles. */
+/**
+ * How a skin idles. "float" (Legendary and Mythical) no longer holds a pet
+ * up for good (owner, 5 Dec 2026: the shadow and feet didn't meet the
+ * ground): a flier in it flies a little higher while its person moves, and
+ * every pet stands on the ground when they stop (PetSpeciesInfo.flies).
+ */
 export type PetMotion = "bob" | "hop" | "float" | "sway" | "wiggle";
 
 export interface PetColors {
