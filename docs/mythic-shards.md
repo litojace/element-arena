@@ -173,8 +173,10 @@ Giờ mỗi bậc **trả một lần cho mỗi tướng**, ngay khi trận đ�
   Bronze và 9 tướng đạt Silver, tổng khoảng 2.100 xu và 90 mảnh.
 - Ô Mastery trên màn kết quả trận ghi bậc tiếp theo trả gì ("Silver at 15:
   100 coins"), và trận vừa đạt bậc thì ghi "+50 coins".
-- Mọi trận đều tính, kể cả trận với bot (như huy hiệu trước giờ). Thưởng chỉ
-  một lần cho mỗi tướng, nên đánh bot cũng không cày được mãi.
+- Tính trận với người và trận với bot Normal/Hard. Từ 5/12 (migration
+  `20261206130000`) bot Easy không còn tính; mọi trận đã chơi trước đó vẫn
+  tính. Mảnh của một bậc không vào được (tướng đã có Mythical, hoặc đủ 300)
+  trả 5 xu mỗi mảnh ([rewards-audit.md](rewards-audit.md) 6.3–6.4).
 
 ## 9. Vinh danh sau trận
 

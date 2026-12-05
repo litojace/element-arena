@@ -334,7 +334,13 @@ export const progressSchema = z.object({
   ),
   fighters: z.record(
     z.string(),
-    z.object({ matches: z.number(), wins: z.number() }),
+    z.object({
+      matches: z.number(),
+      wins: z.number(),
+      /** Matches that count for mastery (MASTERY_RULE; migration
+       *  20261206130000). Missing from an older database: all matches. */
+      mastery: z.number().optional(),
+    }),
   ),
   season: z.object({ id: z.string(), matches: z.number(), wins: z.number() }),
   rating: ratingSchema.optional(),
@@ -512,6 +518,16 @@ export const MASTERY_REWARDS: Record<
   Gold: { coins: 150, shards: 20, title: false },
   Crystal: { coins: 250, shards: 30, title: true },
 };
+/**
+ * What counts for mastery (migration 20261206130000, docs/rewards-audit.md
+ * 6.3 and 6.4): matches against people, or against these bots (Easy bots
+ * don't count; matches before the rule all do). A tier's shards that can't
+ * be given (Mythical owned, or 300 full) pay `coinsPerShard` each.
+ */
+export const MASTERY_RULE = {
+  botLevels: ["normal", "hard"],
+  coinsPerShard: 5,
+} as const;
 /** "100 coins" for a tier (the shards and title are in the docs and Shop). */
 export const masteryRewardText = (
   name: (typeof MASTERY_TIERS)[number]["name"],

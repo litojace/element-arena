@@ -3790,7 +3790,8 @@ export function createArenaServer(
           await accounts.rpc(socket.data.accessToken, "arena_my_progress", {}),
         );
         if (!requirePlayer(cb) || getSession(socket.id) !== s) return;
-        const played = progress.fighters[p.character]?.matches ?? 0;
+        const f = progress.fighters[p.character];
+        const played = f?.mastery ?? f?.matches ?? 0;
         if (played < wanted.matches)
           return fail(cb, "That mastery tier isn't unlocked for this fighter.");
         p.flair = wanted.name;

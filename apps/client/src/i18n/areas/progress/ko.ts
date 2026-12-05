@@ -38,7 +38,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "변경 {n}번 남음",
   "progress.missions.changesLeft.other": "변경 {n}번 남음",
   "progress.missions.caps":
-    "오늘의 코인: 레이드 클리어 {raids}/{raidCap}번 지급, 플레이어 매치 {pvp}/{pvpCap}판 지급. 봇 매치도 미션에는 인정되지만, 코인은 빠른 매치에서 봇이 대신 들어올 때만 나와요(승리마다 +{win}).",
+    "오늘의 코인: 레이드 클리어 {raids}/{raidCap}번 지급, 플레이어 매치 {pvp}/{pvpCap}판 지급. 봇 매치도 미션에는 인정되지만, 코인은 빠른 매치에서 봇이 대신 들어올 때만 나와요(승리마다 +{win}, 하루 최대 {cap}승).",
   "progress.missions.pay":
     "미션을 끝내는 순간 코인과 XP가 들어와요. 매일 {total}개를 모두 끝내면 {days}일째에 +{bonus}!",
   "progress.missions.payAllDone":
