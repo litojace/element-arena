@@ -1489,8 +1489,10 @@ export class FighterRig {
         ax = 100 + (ax - 100) * PROFILE_HEAD_WIDTH;
       return screenPoint(part, { x: (ax - 100) * 0.5, y: (ay - 130) * 0.5 });
     };
-    // The tail tip sits on the far side when facing right.
-    const tailX = (ax: number) => (dir === "right" ? 200 - ax : ax);
+    // The tail tip sits on the far side when facing right, and on the
+    // left from behind (the rear tail is mirrored).
+    const tailX = (ax: number) =>
+      dir === "right" || dir === "up" ? 200 - ax : ax;
     if (this.entrance) {
       this.entrance = false;
       for (let i = 0; i < 22; i++) {

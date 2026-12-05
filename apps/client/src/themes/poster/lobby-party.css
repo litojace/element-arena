@@ -1,0 +1,374 @@
+/* The party on the Lobby's stage (owner, 4 Dec: "kiểu 1", one line).
+
+   Alone: your fighter in the middle and one INVITE beside it, on the right.
+   With friends (lobby-screen.ts lineup(), .lobby-party[data-count]):
+   everyone stands in one row, the same size, the leader in the middle and
+   the INVITE at the open end until the party is full. The rail and the
+   cards fold away (.lobby-layer.is-folded) so the row has the room: the
+   rail to its icons on a narrow slab, the cards to square tabs, and
+   the mode button beside PLAY. A tap on the folded rail or a tab opens the
+   whole panel over the stage at once (no slide), with a scrim behind it;
+   the scrim, Escape or using the panel folds it again. */
+
+/* Alone: the INVITE stands in the right seat, where the second seat was. */
+:root[data-ui="poster"] .lobby-layer #lobby-invite {
+  grid-area: second;
+  justify-self: start;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-fold-scrim,
+:root[data-ui="poster"] .lobby-layer .lobby-tabs,
+:root[data-ui="poster"] .lobby-layer .lobby-fighter-tag:empty {
+  display: none;
+}
+
+/* ---- With friends: one row, everyone the same size. ---- */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"]) {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  /* A member's place in the row, as a share of its frame: a frame's sides
+     are empty, and 0.92 keeps a clear gap between fighters, so wings,
+     skins and their effects don't run into a neighbour's (owner, 5 Dec:
+     "khoảng cách giữa các tướng xa nhau tí xíu nữa"). */
+  --place: 0.92;
+  /* Width in fighters: the members' places, the INVITE's 0.55, and 0.2 of
+     air at the ends, so the row stands clear of the slab and the tabs
+     (owner, 5 Dec: smaller fighters before a crowded row). */
+  --units: calc(2 * var(--place) + 0.75);
+  /* Room under the floor for the names. */
+  --tag-room: 22px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-party[data-count="3"] {
+  --units: calc(3 * var(--place) + 0.75);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-party[data-count="4"] {
+  --units: calc(4 * var(--place) + 0.2);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > * {
+  /* One size for all: as tall as the row under the party bar and over the
+     names, as wide as the row shares out, never past what the rig draws
+     sharply. */
+  --member: max(
+    72px,
+    min(
+      calc((100cqh - var(--lobby-bar-room) - var(--tag-room)) / 0.888),
+      calc(100cqw / var(--units)),
+      400px
+    )
+  );
+  --fighter-size: var(--member);
+  --seat: var(--member);
+  --seat-w: calc(var(--member) * var(--place));
+  --floor: calc(var(--member) * 0.0693 + var(--tag-room));
+}
+/* The fighter's frame keeps its size; its place in the row is --place of it. */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > .lobby-fighter {
+  margin: 0 calc(var(--member) * (var(--place) - 1) / 2) var(--tag-room);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > #lobby-slot-2 {
+  --seat: var(--member);
+  --floor: calc(var(--member) * 0.0693 + var(--tag-room));
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > #lobby-slot-2
+  .lobby-slot {
+  margin-bottom: 0;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > #lobby-invite {
+  --seat: calc(var(--member) * 0.55);
+  --seat-w: calc(var(--member) * 0.55);
+  /* The plus stands at the height of a fighter's chest. */
+  padding-bottom: calc(var(--member) * 0.2 + var(--tag-room));
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > #lobby-invite
+  .lobby-podium {
+  bottom: calc(var(--tag-room) + var(--member) * 0.0693 - var(--seat) * 0.09);
+}
+/* In a row every shadow and its ring is one size, 0.76 by 0.152 of a
+   frame (5:1), round the same point (6.93% above the frame's bottom), so
+   the rings keep a gap between neighbours (a member's place is
+   --place of its frame). Alone, yours is 0.78 by 0.156 and a member's podium 0.9. */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > .lobby-fighter
+  .lobby-floor {
+  top: calc(93.07% - 7.6%);
+  width: 76%;
+  height: 15.2%;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  .lobby-member
+  .lobby-podium {
+  bottom: calc(var(--floor) - var(--member) * 0.076);
+  width: calc(var(--member) * 0.76);
+  height: calc(var(--member) * 0.152);
+}
+/* A name under every fighter, yours too (the nameplate folds away), all
+   on one line over the front of the podiums: 3% of the frame under the
+   shadow, which lies 6.93% above the frame's bottom. */
+:root[data-ui="poster"] .lobby-layer .lobby-fighter-tag {
+  position: absolute;
+  left: 50%;
+  top: 96.07%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(var(--member, 120px) * 0.8 + 16px);
+  margin: 0;
+  padding: 2px 8px;
+  overflow: hidden;
+  background: var(--ink);
+  color: var(--paper);
+  font: 700 clamp(10px, calc(var(--member, 120px) * 0.075), 13px) / 1.3
+    var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  .lobby-member
+  figcaption {
+  top: calc(100% - var(--tag-room) - var(--member) * 0.0393);
+  max-width: calc(var(--member) * 0.8 + 16px);
+  border-radius: 0;
+  background: var(--ink);
+  font-size: clamp(10px, calc(var(--member) * 0.075), 13px);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-fighter-tag .lobby-crown {
+  color: var(--gold);
+}
+
+/* ---- Folded: the rail and the cards step aside for the party. ---- */
+:root[data-ui="poster"] .lobby-layer.is-folded {
+  --fold-tabs: 52px;
+}
+/* The slab folds with the rail (owner, 5 Dec): it hugs the icons, a
+   narrow ink strip, so the party has the room. Its edge counts from
+   --slab-x, which already takes the notch's inset: 14 px of gutter, the
+   48 px column, and a little ink past it. */
+:root[data-ui="poster"] .lobby-layer.is-folded:not(.is-rail-open) {
+  --lobby-rail: 48px;
+  --slab-top: 72px;
+  --slab-bottom: 66px;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded:not(.is-rail-open) .lobby-rail {
+  width: 48px;
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded:not(.is-rail-open)
+  .lobby-rail
+  button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded:not(.is-rail-open)
+  .lobby-rail
+  span {
+  display: none;
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded:not(.is-rail-open)
+  .lobby-rail
+  svg {
+  width: 22px;
+  height: 22px;
+}
+/* The stage takes the room the panels gave: from the slab to the tabs,
+   over the row of the mode and PLAY. */
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-stage {
+  /* Just past the slab's white stripe (slab-top + 12 px). */
+  left: calc(var(--slab-x) + 72px + 14px);
+  right: calc(var(--lobby-gutter-r) + var(--fold-tabs) + 16px);
+  bottom: calc(var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px);
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-nameplate {
+  display: none;
+}
+/* The cards fold to their tabs. */
+:root[data-ui="poster"]
+  .lobby-layer.is-folded:not(.is-cards-open)
+  .lobby-cards {
+  display: none;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded:not(.is-cards-open) .lobby-tabs {
+  position: absolute;
+  z-index: 4;
+  top: var(--lobby-top);
+  right: calc(var(--lobby-gutter-r) + 6px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tabs > button {
+  display: grid;
+  place-items: center;
+  width: var(--fold-tabs);
+  height: var(--fold-tabs);
+  padding: 0;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--gold);
+  box-shadow: 4px 4px 0 var(--ink);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tabs > button[hidden] {
+  display: none;
+}
+/* Each tab wears its card's sticker: Journey a star on gold, Missions a
+   target on red, the Spire its tower on ink. Friends has no card or tab:
+   the rail has Friends (owner, 4 Dec). */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-tabs
+  > :is(.is-journey, .is-missions) {
+  background-position: center;
+  background-size: 26px 26px;
+  background-repeat: no-repeat;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-tabs
+  > :is(.is-journey, .is-missions)
+  > svg {
+  display: none;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tabs > .is-journey {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%230d0d0f'%3E%3Cpath d='m12 2 2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7Z'/%3E%3C/svg%3E");
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tabs > .is-missions {
+  background-color: var(--hot-fill);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath fill-rule='evenodd' d='M12 1.7a10.3 10.3 0 1 0 0 20.6 10.3 10.3 0 0 0 0-20.6Zm0 2.6a7.7 7.7 0 1 1 0 15.4 7.7 7.7 0 0 1 0-15.4Z'/%3E%3Ccircle cx='12' cy='12' r='3.6'/%3E%3C/svg%3E");
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tabs > .is-spire {
+  background: var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tabs > .is-spire {
+  box-shadow: 4px 4px 0 rgba(13, 13, 15, 0.35);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tabs svg {
+  width: 24px;
+  height: 24px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-tab-spire svg {
+  width: 30px;
+  height: 30px;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-tabs
+  > button:is(:hover, :focus-visible) {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+/* The mode beside PLAY, in one row under the stage: the mode's name (two
+   lines at most) and its caret, then PLAY. */
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-play {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  align-items: stretch;
+  width: clamp(260px, 44vw, 380px);
+}
+/* Golden Hour leaves the gap over the mode for the floor beside the row,
+   level with PLAY: over the mode it sat on the right-hand member's name. */
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-golden {
+  right: calc(100% + 12px);
+  bottom: auto;
+  top: 50%;
+  translate: 0 -50%;
+  max-width: 34vw;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-mode {
+  grid-template-columns: minmax(0, 1fr) 14px;
+  width: auto;
+  height: auto;
+  min-height: 44px;
+  padding: 0 8px 0 10px;
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-mode
+  :is(.lobby-mode-icon, .lobby-mode-text small, .ai-level) {
+  display: none;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-mode-text b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.1;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-play-button {
+  height: var(--fold-play-h, 56px);
+  font-size: calc(36px * var(--text-scale, 1)) !important;
+}
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer.is-folded {
+    --fold-tabs: 46px;
+    --fold-play-h: 50px;
+  }
+  :root[data-ui="poster"] .lobby-layer.is-folded .lobby-play-button {
+    font-size: calc(30px * var(--text-scale, 1)) !important;
+  }
+  :root[data-ui="poster"]
+    .lobby-layer.is-folded:not(.is-cards-open)
+    .lobby-tabs {
+    gap: 10px;
+  }
+}
+
+/* ---- A folded panel opened: over the stage, a scrim behind it. ---- */
+:root[data-ui="poster"]
+  .lobby-layer.is-folded:is(.is-rail-open, .is-cards-open)
+  .lobby-fold-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: rgba(13, 13, 15, 0.32);
+}
+:root[data-ui="poster"] .lobby-layer.is-folded.is-cards-open .lobby-cards,
+:root[data-ui="poster"] .lobby-layer.is-folded.is-rail-open .lobby-rail {
+  z-index: 6;
+}
+/* The slab grows back over the stage with the rail. */
+:root[data-ui="poster"] .lobby-layer.is-folded.is-rail-open::after {
+  z-index: 5;
+}
+/* The party bar's caret stays readable on a phone (0.85em of its 10 px
+   came to 8.5 px, under the 10 px the game allows). */
+:root[data-ui="poster"] .lobby-layer .lobby-party-more {
+  font-size: max(10px, 0.85em);
+}

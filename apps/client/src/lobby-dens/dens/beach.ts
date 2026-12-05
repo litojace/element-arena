@@ -8,7 +8,8 @@
  * tucked in its corner. Right: shell chimes on a driftwood bar hung from a
  * nail (clear of the top bar), a life ring on a peg, a ukulele with a sticker on a peg by a strap and two
  * surfboards leaning on the wall. Left: a fishing net with glass floats and a
- * tiki torch. On the sand: a woven mat, a sandcastle with a flag, a bucket
+ * tiki torch. On the sand: a woven mat under the party, and back by the
+ * wall (behind the party, owner 4 Dec) a sandcastle with a flag, a bucket
  * and spade, a starfish, a hermit crab, a beach ball and a cooler with a
  * coconut drink. More moves than a free den: the waves roll, clouds, a boat
  * and gulls cross, the palm, the thatch fringe and the chimes sway in the
@@ -24,6 +25,8 @@ import {
   PAPER,
   SKY,
   floorShade,
+  ground,
+  placed,
   moves,
   n,
   rng,
@@ -330,7 +333,10 @@ function rightFloor() {
   const ball = `<g transform="translate(1298 676)">${shadow(6, 34, 44, 8)}<circle r="36" fill="#fff"/><path d="M0 -36C-22 -20-22 20 0 36C-30 30-40 -24 0 -36Z" fill="${HOT}"/><path d="M0 -36C22 -20 22 20 0 36C30 30 40 -24 0 -36Z" fill="${GOLD}"/><path d="M-36 0C-20 -10 20 -10 36 0C24 -32 -24 -32 -36 0Z" fill="${GOLD}"/><circle r="36" fill="none" ${K} stroke-width="4"/><path d="M0 -36C-22 -20-22 20 0 36M0 -36C22 -20 22 20 0 36M-36 0C-20 -10 20 -10 36 0" fill="none" ${K} stroke-width="2.5"/><path d="M-22 -18a26 26 0 0 1 12-10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M30 14a34 34 0 0 1-20 18" fill="none" ${K} stroke-opacity=".2" stroke-width="7" stroke-linecap="round"/></g>`;
   const cooler = `<g transform="translate(1486 640)">${shadow(0, 50, 104, 14)}<rect x="-84" y="-48" width="168" height="96" rx="8" fill="${SKY}" ${K} stroke-width="5"/><path d="M-80 -6h160" ${K} stroke-opacity=".3" stroke-width="2.5"/><path d="M40 -44h40v88h-40Z" fill="${INK}" opacity=".12"/><path d="M-72 -34v66" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/><rect x="-90" y="-70" width="180" height="26" rx="6" fill="#fff" ${K} stroke-width="5"/><path d="M-80 -62h150" stroke="${SKY}" stroke-width="3" stroke-linecap="round"/><path d="M-46 -70v-16h92v16" fill="none" ${K} stroke-width="6" stroke-linejoin="round"/><circle cx="-56" cy="18" r="9" fill="${PAPER}" ${K} stroke-width="3"/><path d="M8 4l10 8-10 8-10-8Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/>
 <g transform="translate(-6 -70)"><path d="M-22 0c-4-26 8-38 22-38s26 12 22 38Z" fill="#7a4a24" ${K} stroke-width="3.5"/><ellipse cx="0" cy="-30" rx="15" ry="5" fill="#fff" ${K} stroke-width="2.5"/><path d="M-14 -16q4-10 10-14" fill="none" ${K} stroke-opacity=".35" stroke-width="2"/><path d="M4 -32l14-38" stroke="${HOT}" stroke-width="5" stroke-linecap="round"/><path d="M4 -32l14-38" fill="none" ${K} stroke-width="1.5"/><path d="M-12 -32l-6-22" ${K} stroke-width="2"/><path d="M-36 -52q18-20 36 0Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M-18 -64v12" ${K} stroke-width="1.5"/></g></g>`;
-  return ball + cooler;
+  return (
+    placed(ball, [1298, 710], [1228, 497], 0.8) +
+    placed(cooler, [1486, 690], [1548, 497], 0.7)
+  );
 }
 
 export default function beach() {
@@ -353,10 +359,10 @@ ${windowArt()}
 <path d="M-50 -40h100" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
 <g transform="translate(46 -38)">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-9" rx="7" ry="10" transform="rotate(${a})" fill="${PINK}" ${K} stroke-width="2"/>`).join("")}<circle r="4.5" fill="${GOLD}" ${K} stroke-width="2"/></g></g>
 ${chimes()}${ukulele()}${lifeRing()}
-${floor()}
+${ground(floor())}
 ${tiki()}${board(1372, 470, -8, 360, 106, PAPER, `<path d="M0 6V-330" stroke="${HOT}" stroke-width="16"/><path d="M-8 6V-326M8 6V-326" ${K} stroke-width="2"/><path d="M-30 -60h60M-33 -70h66" stroke="${SKY}" stroke-width="4"/>`)}
 ${board(1466, 476, -15, 330, 100, GOLD, `<path d="M-30 -70h60v12h-60ZM-32 -94h64v6h-64Z" fill="#fff"/><path d="M-30 -70h60M-30 -58h60M-32 -94h64M-32 -88h64" ${K} stroke-width="2"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-205" rx="8" ry="13" transform="rotate(${a} 0 -192)" fill="#fff" ${K} stroke-width="2.5"/>`).join("")}<circle cx="0" cy="-192" r="7" fill="${HOT}" ${K} stroke-width="2.5"/>`)}
-${sandcastle()}${hermit()}${rightFloor()}`,
+${placed(sandcastle(), [260, 700], [400, 497], 0.7)}${placed(hermit(), [372, 578], [606, 499], 0.85)}${rightFloor()}`,
     {
       w: "#f2dfb4",
       wd: "#4aa0b8",

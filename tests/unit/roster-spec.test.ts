@@ -215,7 +215,7 @@ const ROSTER: Record<
   pangrove: {
     name: "Pangrove",
     element: "Nature",
-    role: "Armoured burrower",
+    role: "Armored burrower",
     basic: ["Scale Swipe", 455],
     skills: [
       ["Tongue Grapple", 8],
