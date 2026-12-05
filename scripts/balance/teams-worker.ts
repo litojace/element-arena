@@ -46,6 +46,8 @@ for (let m = 0; m < +matches; m++) {
   if (only && !pick.some((id) => only.includes(id))) continue;
   if (m % +shards !== +shard) continue;
   const arena = new Arena(`teams-${m}`, "teams");
+  // RR_COURTS=1: a random court and the round's spawn zones, as real rooms play.
+  if (process.env.RR_COURTS === "1") arena.rotateArenas = true;
   // Join order alternates teams: 0 and 2 blue, 1 and 3 red.
   pick.forEach((c, i) => {
     arena.add(`P${i}`, `P${i}`, c);

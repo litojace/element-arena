@@ -281,6 +281,10 @@ export class RaidArena extends Arena {
       this.chargeMisses === 0
     );
   }
+  /** A raid's arena is its own, never a PvP court sent in the state. */
+  protected override playsCourts() {
+    return false;
+  }
   override start() {
     this.players = this.players.filter((p) => isRaider(p) && !p.out);
     super.start();

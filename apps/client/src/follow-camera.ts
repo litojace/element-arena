@@ -1,4 +1,10 @@
 import { arenaViewport } from "./arena-viewport";
+import {
+  RAID_OVERSCROLL,
+  apronFor,
+  clearBand,
+  type ControlSides,
+} from "./raid-camera";
 
 export interface CameraFocus {
   x: number;
@@ -45,6 +51,11 @@ export class FollowCamera {
     /** The most world (units) that coveredTop may add above `top`: where
      * the painted world ends (a court's COURT_BEYOND). */
     coveredLimit = Infinity,
+    /** A phone's joystick and skill columns (game px) on a court painted
+     * all round: the view may then look past the walls as a raid's does
+     * (RAID_OVERSCROLL, plus the controls' apron at the sides, and below),
+     * so the fighter by a wall stands clear of the controls. */
+    sides?: ControlSides,
   ): CameraView {
     const base = arenaViewport(width, height, landscape, top);
     const snap = key !== this.identity;
@@ -70,22 +81,28 @@ export class FollowCamera {
       ? clamp(focus.vy * 0.16, -65, 65) +
         (focus.attacking ? Math.sin(focus.angle) * 45 : 0)
       : 0;
-    const tx = clamp(
-      focus && !reduced ? focus.x + aheadX : 800,
-      halfW,
-      1600 - halfW,
-    );
+    const apron = sides ? apronFor(sides, zoomX) : { left: 0, right: 0 };
+    const over = sides ? RAID_OVERSCROLL : 0;
+    const xLo = halfW - apron.left / zoomX - over,
+      xHi = 1600 - halfW + apron.right / zoomX + over;
+    let wantX = focus && !reduced ? focus.x + aheadX : 800;
+    if (sides && focus && !reduced) {
+      const [lo, hi] = clearBand(focus.x, zoomX, width, sides);
+      if (lo <= hi) wantX = clamp(wantX, lo, hi);
+    }
+    const tx = xLo <= xHi ? clamp(wantX, xLo, xHi) : 800;
+    const maxY = 900 + bottom - halfH + over;
     const minY =
       halfH - top - Math.min(coveredLimit, Math.max(0, coveredTop) / zoomY);
     const ty = clamp(
       focus && !reduced ? focus.y + aheadY : 450 - top / 2,
       minY,
-      900 + bottom - halfH,
+      maxY,
     );
     this.x = snap || reduced ? tx : this.x + (tx - this.x) * blend;
     this.y = snap || reduced ? ty : this.y + (ty - this.y) * blend;
-    this.x = clamp(this.x, halfW, 1600 - halfW);
-    this.y = clamp(this.y, minY, 900 + bottom - halfH);
+    this.x = xLo <= xHi ? clamp(this.x, xLo, xHi) : 800;
+    this.y = clamp(this.y, minY, maxY);
     return {
       x: this.x,
       y: this.y,
