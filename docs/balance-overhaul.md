@@ -1242,6 +1242,13 @@ bring each champion inside both bands.
 | Pyranda   |         31.9% → 40.8% |       44.1% → 54.8% |
 | Voltkit   |         38.7% → 38.1% |       44.5% → 43.5% |
 
+**Normal** (random courts, 24 games a pair, `main` → this pass): Pyranda
+46.6% → 54.9%, about what it now does on Hard (54.8%), so its Normal daze
+stays; Pangrove 50.0% → 49.3%, Mossloth 50.5% → 50.5%. Normal's spread is
+6.7 → 6.9 points; on random courts Terradon (68.6%) and Sunbara (63.7%)
+were already far above the rest on `main`, untouched here (Normal's daze is
+the next thing to recalibrate for random courts).
+
 **Checked on other games.** On a fresh seed (91000, 24 games a pair), `main`
 → this pass: Pyranda 35.5% → 43.6% expert and 46.8% → 52.9% Hard; Pangrove
 59.8% → 56.1% and 55.9% → 47.3%. The others move within the noise. That
