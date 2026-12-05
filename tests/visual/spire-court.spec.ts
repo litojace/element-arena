@@ -3408,7 +3408,12 @@ test("floor 60: Lumiwick's Sky Terrace with its summit grade, painted on floor 5
         await terraceReadability(page, "arena-floor-sky-terrace"),
       );
     console.log(JSON.stringify({ light, graded, plain }));
-    expect(light.graded.all.lum).toBeLessThan(light.plain.all.lum * 0.9);
+    // The repainted terrace (5 Dec) is near black already (about 49 of
+    // 255), so the grade's fixed lanterns weigh more and it darkens about
+    // 8.5% where the old court darkened 10%; the graded floor is still as
+    // dark as before (about 45) and every cue below reads as well or better.
+    expect(light.graded.all.lum).toBeLessThan(light.plain.all.lum * 0.93);
+    expect(light.graded.all.lum).toBeLessThan(47);
     expect(light.graded.all.red).toBeGreaterThan(light.plain.all.red);
     expect(light.graded.middle.lum).toBeGreaterThan(
       light.plain.middle.lum * 0.75,

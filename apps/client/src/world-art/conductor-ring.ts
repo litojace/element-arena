@@ -682,6 +682,13 @@ function court(c: Ctx) {
     bottom.addColorStop(1, "rgba(6,10,20,0)");
     c.fillStyle = bottom;
     c.fillRect(0, H - 40, W, 40);
+    // Keep the deck as deep as the old one's (about 72 of 255): the twins'
+    // pale cues (marks, pads, links, the filament) lose contrast on a
+    // lighter steel, and the Spire's summit grade sits on top of this.
+    c.globalCompositeOperation = "multiply";
+    c.fillStyle = "#d8dce4";
+    c.fillRect(0, 0, W, H);
+    c.globalCompositeOperation = "source-over";
   });
 }
 

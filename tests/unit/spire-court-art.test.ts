@@ -796,7 +796,7 @@ describe("spireZoneTheme", () => {
     } finally {
       undo();
     }
-    expect(fingerprint(log)).toBe("29486:bc326fd6");
+    expect(fingerprint(log)).toBe("29490:45aa2882");
   });
   it("zone 2's high floors add bioluminescence (none low down)", () => {
     const low = paintZone(2, [11]).join("\n"),
