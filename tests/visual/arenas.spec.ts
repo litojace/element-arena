@@ -202,6 +202,20 @@ test("a block's picture is exactly its solid area", async ({ page }, info) => {
       },
       [x0, y0, x1, y1],
     );
+  // On a cold harness server the game can start late: wait for the arena
+  // scene to run before reading its camera.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            !!(window as any).__targetGame?.scene
+              ?.getScene("arena")
+              ?.sys.isActive(),
+        ),
+      { timeout: 30_000, message: "the arena scene runs" },
+    )
+    .toBe(true);
   // The camera eases its zoom in over a few frames (a slow renderer draws
   // only a few a second): measure once it has come to rest.
   const resting = async () => {
