@@ -702,7 +702,7 @@ export function createArenaServer(
    */
   const enableCourts = (arena: Arena) => {
     arena.rotateArenas = true;
-    arena.courtsCapable = (id) => {
+    arena.courtsVersion = (id) => {
       for (const s of sessions.values())
         if (s.code === arena.code && s.id === id) {
           const socket = s.socketId
@@ -710,11 +710,9 @@ export function createArenaServer(
             : undefined;
           // Away right now: judge by the build they come back with, not
           // by the gap (an old build still reads today's courts' ids).
-          // The redesigned courts need COURTS_VERSION; a later build
-          // knows them too.
-          return !socket || socket.data.courts >= COURTS_VERSION;
+          return socket ? socket.data.courts : COURTS_VERSION;
         }
-      return true;
+      return COURTS_VERSION;
     };
   };
   /** Friends watching a room: socket id → room code and display name. */

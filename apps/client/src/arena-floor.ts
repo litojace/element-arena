@@ -210,6 +210,46 @@ export const FLOOR_PALETTES: Record<
     pillar: [0x7f6f55, 0x968566, 0xc9b892],
     lines: 0xfbf3df,
   },
+  "crystal-hollow": {
+    surround: 0x1c1830,
+    blades: [0x3b3560, 0x2a2548, 0x4d4778],
+    grout: 0x191528,
+    tones: [0x3d3858, 0x433d60, 0x373250, 0x494366],
+    speck: 0x2b2742,
+    moss: 0x3f7f8a,
+    pillar: [0x4b3f7a, 0x6a5aa8, 0xb8a6f0],
+    lines: 0xd9d2ff,
+  },
+  "neon-rooftop": {
+    surround: 0x161a2a,
+    blades: [0x2c3350, 0x232842, 0x39416a],
+    grout: 0x141826,
+    tones: [0x3a4058, 0x404660, 0x353b52, 0x464d68],
+    speck: 0x2a2f44,
+    moss: 0x2f6f7a,
+    pillar: [0x4a5068, 0x5f6684, 0xb4bcd8],
+    lines: 0xff6ad5,
+  },
+  "frostbite-lake": {
+    surround: 0xc9d8e8,
+    blades: [0xe8f0f8, 0xdce8f2, 0xf4f8fc],
+    grout: 0xb8c8d8,
+    tones: [0xe6eef6, 0xdfe9f3, 0xedf3f9, 0xd8e4ef],
+    speck: 0xc4d4e4,
+    moss: 0x7fb0c8,
+    pillar: [0x8fb4d0, 0xb4d4ea, 0xeaf6ff],
+    lines: 0x4a8fc0,
+  },
+  "sandstorm-canyon": {
+    surround: 0x7a3b22,
+    blades: [0xc98a55, 0xb97a48, 0xd59a62],
+    grout: 0x8e5534,
+    tones: [0xc68752, 0xbf8049, 0xcd9058, 0xb87a45],
+    speck: 0xa86a3e,
+    moss: 0x7c8a4a,
+    pillar: [0x8f3f24, 0xb4553a, 0xe08a62],
+    lines: 0xfff0d0,
+  },
 };
 export function paintArenaFloor(
   g: FloorPainter,
@@ -334,7 +374,14 @@ export function paintArenaFloor(
       for (const k of [0.35, 0.6, 0.85])
         g.lineStyle(2, 0xd9f5f0, 0.22).strokeCircle(h.x, h.y, h.radius * k);
       g.lineStyle(5, 0xe8dcae, 0.9).strokeCircle(h.x, h.y, h.radius + 6);
-    } else {
+    } else if (h.kind === "wind" && h.rect) {
+      const r = h.rect;
+      g.fillStyle(0xe8b77a, 0.35).fillRect(r.x, r.y, r.w, r.h);
+    } else if (h.kind === "ice") {
+      g.fillStyle(0x9fd0ec, 0.9).fillCircle(h.x, h.y, h.radius + 4);
+      g.fillStyle(0xcdeaf8, 0.95).fillCircle(h.x, h.y, h.radius - 6);
+      g.lineStyle(4, 0xffffff, 0.8).strokeCircle(h.x, h.y, h.radius + 4);
+    } else if (h.kind === "vent") {
       const r = h.radius * 0.6;
       g.lineStyle(2, 0xff7a3d, 0.28).strokeCircle(h.x, h.y, h.radius);
       g.fillStyle(0x140d0b).fillCircle(h.x, h.y, r);

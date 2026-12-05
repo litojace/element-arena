@@ -34,7 +34,7 @@ Two of each element, each with a basic attack, three skills and an ultimate that
 <td width="50%" valign="top">
 <img src="docs/readme/duel.webp" alt="A one-on-one duel in Lily Marsh: Pyranda casts fire at Glacelle beside a lily pond that is about to surge, between hollow logs, with the round clock at the top and the skill buttons and joystick on the phone screen.">
 <br><b>Duels</b><br>
-Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Four courts, each with its own cover and its own trick.
+Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts, from a bamboo dojo to a windswept canyon, each with its own cover and its own trick.
 </td>
 </tr>
 <tr>
@@ -77,7 +77,7 @@ Hundreds of skins in five rarities, all for coins you earn by playing. Try anyth
 <td valign="top">
 <img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a crown and a comet over its head, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
 <br><b>Pets</b><br>
-A Sproutling, Quillpup or Shellkin follows you everywhere. Its power helps against bots, raids and the Spire; against people it's just company.
+A Sproutling, Quillpup or Shellkin follows you everywhere: the first two flutter after you and land when you stop, the Shellkin plods along. Its power helps against bots, raids and the Spire; against people it's just company.
 </td>
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
