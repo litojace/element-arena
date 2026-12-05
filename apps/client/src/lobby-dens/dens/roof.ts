@@ -11,7 +11,9 @@
  * with a cushion, a mug, a sleeping cat and a balloon tied to it, a
  * skateboard leaning on it and a pizza box, an air-con unit with stickers
  * and a lantern on top, a planter of tomatoes and basil, a watering can
- * and a big pilea in a pot.
+ * and a big pilea in a pot. All of it stands back against the parapet,
+ * behind the party, but the rug and the pilea in its far corner (owner,
+ * 4 Dec).
  *
  * Very lively for its price: stars twinkle, a shooting star crosses now and
  * then, windows light up and go dark, the neon buzzes and the marquee
@@ -29,6 +31,8 @@ import {
   PAPER,
   bulbs,
   floorShade,
+  ground,
+  placed,
   leaf,
   moves,
   n,
@@ -330,7 +334,8 @@ ${L(vents, INK, 3, 0.55)}${L(
 ${P(neonStar(1440, 470, 9), GOLD, 2.5)}${P("M1574 378c-8-6-10-12-6-15 3-2 6-1 6 2 0-3 3-4 6-2 4 3 2 9-6 15Z", HOT, 2)}
 ${P("M1410 484v6h20v-6M1560 484v6h20v-6", IRON, 3)}${L("M1398 452h-22V484", INK, 9)}${L("M1398 452h-22V484", "#d08a4a", 4)}`;
 
-  // --- Foreground: the planter, a watering can, the monstera, fireflies.
+  // --- The planter (with a watering can and fireflies), put back against
+  // the parapet behind the party (placed); the monstera in the far corner.
   const bush = (x: number, y: number, s: number, c: string) =>
     P(
       `M${x - 34 * s} ${y}c${-8 * s} ${-26 * s} ${8 * s} ${-44 * s} ${26 * s} ${-36 * s}c${6 * s} ${-18 * s} ${34 * s} ${-18 * s} ${38 * s} 0c${18 * s} ${-4 * s} ${30 * s} ${16 * s} ${22 * s} ${36 * s}Z`,
@@ -369,7 +374,7 @@ ${P("M-58 -98H58L46 0H-46Z", "#c8643c", 5)}${P("M-64 -110H64V-92H-64Z", "#d97a4e
 <g transform="translate(1340 640) rotate(-14)">${P("M0 0L34 -10 30 6Z", GOLD, 3)}${L("M33 -10l-1 16", "#c98f52", 5)}<circle cx="14" cy="-1" r="3" fill="${HOT}"/></g>`;
   const shoe = (x: number, y: number) =>
     `<g transform="translate(${x} ${y})">${P("M0 0V-12c0-4 4-6 8-6 4 6 14 8 22 10 6 2 8 6 8 8Z", "#f6f2ea", 3)}${P("M-1 0H39V4H-1Z", GOLD, 2.5)}${L("M10 -12l6 4M13 -15l6 4", INK, 1.5, 0.6)}</g>`;
-  const extras = `${skate}${pizza}${shoe(26, 498)}${shoe(40, 510)}
+  const extras = `${placed(pizza, [1262, 652], [930, 497], 0.78)}${shoe(26, 498)}${shoe(40, 510)}
 ${L("M40 418c-10-10-12-18-6-22 4-3 8-1 10 3 2-4 6-6 10-3 6 4 4 12-14 22ZM34 420v12M48 418v18", "#ff5fa2", 4)}`;
   return svg(
     `<defs><pattern id="den-rw" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="10" height="13" fill="#141331"/><rect x="6" y="6" width="10" height="3" fill="#fff" fill-opacity=".08"/></pattern><pattern id="den-brick" width="44" height="22" y="410" patternUnits="userSpaceOnUse"><path d="M0 .5H44M0 11.5H44M11 0V11M33 11V22" fill="none" stroke="${INK}" stroke-opacity=".38" stroke-width="2.5"/><path d="M1 2.5H10M23 13.5H32" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></pattern><pattern id="den-rdot" width="17" height="19" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="3" height="4" fill="${GOLD}" fill-opacity=".35"/><rect x="11" y="13" width="3" height="4" fill="${GOLD}" fill-opacity=".18"/></pattern><linearGradient id="den-rhz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6fa3" stop-opacity="0"/><stop offset="1" stop-color="#ff9b73" stop-opacity=".42"/></linearGradient><linearGradient id="den-rsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient></defs>
@@ -379,10 +384,10 @@ ${moon}${clouds}${plane}
 <circle cx="800" cy="430" r="420" fill="url(#den-tint)" opacity=".35"/>
 ${city}${L(rims, "#fff", 3, 0.12)}${tower}${billboard}
 <g transform="translate(1548 330)">${L("M0 0V-150M-18 -70h36M-12 -108h24", INK, 4)}<circle ${moves("den-beacon", -0.9)} cx="0" cy="-154" r="14" fill="${HOT}" opacity=".5"/><circle cx="0" cy="-154" r="6" fill="${HOT}" ${K} stroke-width="2"/></g>
-${rail}${parapet}${floor}
-${hut}${telescope}${pole}${bench}${ac}${crateT}${extras}
+${rail}${parapet}${ground(floor)}
+${hut}${placed(telescope, [420, 556], [430, 497], 0.92)}${pole}${placed(bench + skate, [1180, 578], [1180, 497], 0.9)}${ac}${crateT}${extras}
 ${bulbs(226, 1336, 104, 22, 15, [GOLD, "#ff9d8a", PAPER, "#9fe8ff"], true)}
-${planter}${monstera}`,
+${placed(planter, [170, 724], [660, 497], 0.68)}${monstera}`,
     {
       w: "#2a2f4a",
       wd: "#171a2c",

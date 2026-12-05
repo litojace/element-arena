@@ -1,12 +1,13 @@
 /**
  * Dens on the page (docs/lobby-dens.md): each den's drawing is its own
- * small script, loaded the first time it is shown, so the game's start
- * carries none of them. Rules and prices are in
+ * small script, loaded behind the loading screen (preloadDens) or the first
+ * time it is shown, so the game's own code carries none of them. Rules and prices are in
  * packages/shared/src/lobby-dens.ts; the look and the motion in
  * themes/poster/lobby-dens.css.
  */
 import {
   DEFAULT_DEN,
+  DEN_IDS,
   isDenId,
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
@@ -39,6 +40,17 @@ export function denArt(id: DenId): Promise<string> {
     loading.set(id, load);
   }
   return load;
+}
+
+/**
+ * Every den's drawing, loaded ahead while the loading screen is up
+ * (accounts.ts warmLobby), so the Lobby's den, the picker's pictures and a
+ * den you choose all show at once (owner, 5 Dec: "cho khách đợi chút cũng
+ * không sao"). Eight small scripts, about 190 KB before compression.
+ * Never fails: a den that didn't load loads when it shows.
+ */
+export function preloadDens(): Promise<unknown> {
+  return Promise.allSettled(DEN_IDS.map((id) => denArt(id)));
 }
 
 let drawings = 0;
