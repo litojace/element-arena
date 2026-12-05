@@ -1,5 +1,6 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
-import { ARENAS, OBSTACLES, RULES } from "@arena/shared";
+import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
+import { COURT_ART } from "./courts";
 
 /**
  * The duel courts (Coliseum Sands, Tide Pools, Ember Forge, Shifting Ruins):
@@ -241,14 +242,44 @@ const STONE = {
   },
 } satisfies Record<CourtId, unknown>;
 
-/** Where each court's blocks stand (shifting ruins' centre block is drawn by itself, see SHIFTING_BLOCK). */
-export function courtBlocks(id: CourtId): Rect[] {
-  return id === "classic" || id === "ember-forge"
-    ? OBSTACLES
-    : OBSTACLES.slice(0, 4);
+/** A block on a court: its solid footprint, and whether it sinks and rises. */
+export interface CourtPiece {
+  o: Rect;
+  shifting: boolean;
 }
-/** Shifting Ruins' centre block: rises out of its pit and sinks again. */
-export const SHIFTING_BLOCK = OBSTACLES[4];
+/** Where a court layout's blocks stand (the shifting wall last, flagged). */
+export function courtBlocks(layout: CourtLayout): CourtPiece[] {
+  const list = layout.obstacles.map((o) => ({ o, shifting: false }));
+  if (layout.shifting) list.push({ o: layout.shifting.rect, shifting: true });
+  return list;
+}
+const layoutText = (l: CourtLayout) =>
+  JSON.stringify([l.obstacles, l.shifting?.rect ?? null, l.hazards]);
+const layoutKeys = new WeakMap<CourtLayout, string>();
+/**
+ * A name for a court as laid out: its id for this build's own layout, else
+ * the id and a hash of the layout (a room with an older build plays the
+ * courts as they were: same look, its own blocks and hazards), so each
+ * layout bakes its own floor and blocks.
+ */
+export function courtLayoutKey(id: CourtId, layout: CourtLayout): string {
+  let key = layoutKeys.get(layout);
+  if (key === undefined) {
+    const text = layoutText(layout);
+    if (text === layoutText(ARENAS[id])) key = id;
+    else {
+      let h = 5381;
+      for (let i = 0; i < text.length; i++)
+        h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+      key = `${id}~${h.toString(36)}`;
+    }
+    layoutKeys.set(layout, key);
+  }
+  return key;
+}
+/** The court being painted (paintCourtFloor sets it for the painters below). */
+let painting: CourtLayout = ARENAS.classic;
+const paintedBlocks = () => painting.obstacles;
 
 /** Light pools from the court's own flames, as [x, y, radius, strength, rgb] (see Light). */
 
@@ -569,7 +600,7 @@ function coliseum(c: Ctx) {
   c.stroke();
   spawnPlates(c, "#8a7c60", "#cbbd9e");
   kerbs(c, "#a89a7c", "#ddd2bb");
-  courtShadows(c, bareCourt ? [] : courtBlocks("classic"), 48);
+  courtShadows(c, paintedBlocks(), 48);
   backWall(c, "#b6a585", "#8f7f62", 9);
   // Banner tails on the wall, torches, and the light they throw.
   for (const [x, col] of [
@@ -634,7 +665,7 @@ function tidePools(c: Ctx) {
   wet.addColorStop(1, "rgba(80,66,44,0)");
   c.fillStyle = wet;
   c.fillRect(0, 0, W, 220);
-  const pool = ARENAS["tide-pools"].hazards[0];
+  const pool = painting.hazards[0];
   {
     const g = c.createRadialGradient(
       pool.x,
@@ -793,7 +824,7 @@ function tidePools(c: Ctx) {
   }
   spawnPlates(c, "#7d7a70", "#c4c2b6");
   kerbs(c, "#9a968a", "#d4d2c6");
-  courtShadows(c, courtBlocks("tide-pools"), 0);
+  courtShadows(c, paintedBlocks(), 0);
   // The sea along the back edge: foam where it meets the sand.
   const sea = c.createLinearGradient(0, 0, 0, WALL_FOOT + 4);
   sea.addColorStop(0, "#1f6f8f");
@@ -860,7 +891,7 @@ function emberForge(c: Ctx) {
     ell(c, R() * W, R() * H, 1 + R() * 2, 0.8);
     c.fill();
   }
-  const vents = ARENAS["ember-forge"].hazards;
+  const vents = painting.hazards;
   // Scorch marks round each vent, then the vent: a stone collar, an iron grate, embers below.
   for (const h of vents) {
     const g = c.createRadialGradient(
@@ -879,7 +910,7 @@ function emberForge(c: Ctx) {
   }
   spawnPlates(c, "#2e2a27", "#5a534c");
   kerbs(c, "#3a3531", "#6a625a");
-  courtShadows(c, courtBlocks("ember-forge"), 48);
+  courtShadows(c, paintedBlocks(), 48);
   for (const h of vents) {
     const r = h.radius * 0.6;
     c.fillStyle = "#3a3531";
@@ -978,7 +1009,7 @@ function shiftingRuins(c: Ctx) {
   c.stroke();
   c.setLineDash([]);
   // The pit the centre block rises from: its far wall in shade, near lip lit.
-  const p = SHIFTING_BLOCK,
+  const p = painting.shifting?.rect ?? { x: 740, y: 390, w: 120, h: 120 },
     depth = 22;
   c.fillStyle = "#2a2318";
   c.fillRect(p.x - 6, p.y - 6, p.w + 12, p.h + 12);
@@ -1004,7 +1035,7 @@ function shiftingRuins(c: Ctx) {
   c.strokeRect(p.x - 7.5, p.y - 7.5, p.w + 15, p.h + 15);
   spawnPlates(c, "#7d7058", "#c4b896");
   kerbs(c, "#9d8f6e", "#d4c8a8");
-  courtShadows(c, courtBlocks("shifting-ruins"), 48);
+  courtShadows(c, paintedBlocks(), 48);
   // The ruined wall at the back: broken coping, ivy hanging down.
   backWall(c, "#b8a984", "#8d7d62", 35);
   seed = 36;
@@ -1034,32 +1065,27 @@ function shiftingRuins(c: Ctx) {
   grade(c, 0.14, 0.3);
 }
 
-/** Set while baking the Coliseum floor with no block shadows (for rubble). */
-let bareCourt = false;
-/**
- * Paint a court's floor: everything but its blocks (see paintCourtBlock).
- * `bare` leaves out the blocks' shadows (Coliseum only), so a broken
- * pillar's patch of floor can be cut from it.
- */
-export function paintCourtFloor(c: Ctx, id: CourtId, bare = false) {
-  bareCourt = bare;
+/** Paint a court's floor as laid out: everything but its blocks (see paintCourtBlock). */
+export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
+  const art = COURT_ART[id];
+  if (art) return art.floor(c, layout);
+  painting = layout;
   if (id === "tide-pools") tidePools(c);
   else if (id === "ember-forge") emberForge(c);
   else if (id === "shifting-ruins") shiftingRuins(c);
   else coliseum(c);
-  bareCourt = false;
+  painting = ARENAS.classic;
 }
 
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */
 export const BLOCK_PAD = 14;
 /** A block's picture size (world px) and where its top-left sits. */
 export function courtBlockFrame(foot: Rect) {
-  const o = stoneBase(foot);
   return {
-    x: o.x - BLOCK_PAD,
-    y: o.y - BLOCK_H - BLOCK_PAD,
-    w: o.w + BLOCK_PAD * 2,
-    h: o.h + BLOCK_H + BLOCK_PAD * 2,
+    x: foot.x - BLOCK_PAD,
+    y: foot.y - BLOCK_PAD,
+    w: foot.w + BLOCK_PAD * 2,
+    h: foot.h + BLOCK_PAD * 2,
   };
 }
 /**
@@ -1073,7 +1099,16 @@ export function paintCourtBlock(
   foot: Rect,
   index: number,
   id: CourtId,
+  shifting = false,
 ) {
+  const art = COURT_ART[id];
+  if (art) {
+    c.save();
+    c.translate(-(foot.x - BLOCK_PAD), -(foot.y - BLOCK_PAD));
+    art.block(c, foot, index, shifting);
+    c.restore();
+    return;
+  }
   // Drawn from its base, so the picture fills the footprint exactly.
   const o = stoneBase(foot);
   const m = STONE[id];
@@ -1269,6 +1304,8 @@ export const STANDS = 96;
  * here, so it's free to be crowds, sea or walls.
  */
 export function paintCourtStands(c: Ctx, id: CourtId) {
+  const art = COURT_ART[id];
+  if (art) return art.stands(c);
   const S = STANDS;
   if (id === "classic") {
     // Tiers of seats rising away, a crowd on them, the parapet's coping at the front.
@@ -1552,6 +1589,8 @@ export const SURROUND_STRIPS = [
  * apron and the world beyond the stands are drawn over it.
  */
 export function paintCourtSurround(c: Ctx, id: CourtId) {
+  const art = COURT_ART[id];
+  if (art) return art.surround(c);
   const { w, h } = SURROUND_RECT;
   const sea = id === "tide-pools",
     forge = id === "ember-forge",
@@ -1613,6 +1652,8 @@ export function paintCourtSurround(c: Ctx, id: CourtId) {
  * and under the badge, so it's baked once at 1× and kept soft.
  */
 export function paintCourtBeyond(c: Ctx, id: CourtId) {
+  const art = COURT_ART[id];
+  if (art) return art.beyond(c);
   const B = COURT_BEYOND;
   const band = (y0: number, y1: number, top: string, bottom: string) => {
     const g = c.createLinearGradient(0, y0, 0, y1);
@@ -1841,6 +1882,8 @@ export const paintKit = {
 export type Light = [number, number, number, number, string];
 
 export function paintCourtApron(c: Ctx, id: CourtId) {
+  const art = COURT_ART[id];
+  if (art) return art.apron(c);
   const h = COURT_APRON;
   const sea = id === "tide-pools";
   const forge = id === "ember-forge";

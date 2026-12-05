@@ -4920,7 +4920,7 @@ const pairs = (...rects: Rect[]): Rect[] =>
 /** Bamboo Dojo: paper screens, stone lanterns and bamboo planters. */
 const DOJO: Rect[] = pairs(
   // Paper screens, long and low.
-  { x: 540, y: 230, w: 200, h: 44 },
+  { x: 540, y: 220, w: 200, h: 60 },
   // Stone lanterns.
   { x: 470, y: 480, w: 80, h: 80 },
   // Bamboo planters.

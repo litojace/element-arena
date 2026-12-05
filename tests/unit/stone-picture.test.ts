@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { OBSTACLES, blocked, useObstacles } from "@arena/shared";
-import { BLOCK_H, BLOCK_PAD, courtBlockFrame, stoneBase } from "../../apps/client/src/arena-courts";
+import { ARENAS, OBSTACLES, blocked, useObstacles } from "@arena/shared";
+import { LEGACY_ARENAS } from "../../packages/shared/src/legacy-courts";
+import {
+  BLOCK_H,
+  BLOCK_PAD,
+  courtBlockFrame,
+  courtBlocks,
+  courtLayoutKey,
+  stoneBase,
+} from "../../apps/client/src/arena-courts";
 
 describe("stone blocks: what you see is what's solid", () => {
   it("draws each block's picture over exactly its footprint", () => {
@@ -29,5 +37,45 @@ describe("stone blocks: what you see is what's solid", () => {
     // Anywhere on the drawn stone is solid, including its raised top.
     expect(blocked(o.x + o.w / 2, o.y + 5)).toBe(true);
     expect(blocked(o.x + o.w / 2, o.y + o.h - 5)).toBe(true);
+  });
+});
+
+describe("court blocks come from the court as laid out", () => {
+  const ids = ["classic", "tide-pools", "ember-forge", "shifting-ruins"] as const;
+
+  it("frames every block of every court, old layouts included, over its footprint", () => {
+    for (const id of ids)
+      for (const layout of [ARENAS[id], LEGACY_ARENAS[id]])
+        for (const { o } of courtBlocks(layout)) {
+          const f = courtBlockFrame(o);
+          expect([f.x + BLOCK_PAD, f.y + BLOCK_PAD, f.w - 2 * BLOCK_PAD, f.h - 2 * BLOCK_PAD])
+            .toEqual([o.x, o.y, o.w, o.h]);
+        }
+  });
+
+  it("lists the shifting wall last, flagged, and only where the court has one", () => {
+    for (const id of ids)
+      for (const layout of [ARENAS[id], LEGACY_ARENAS[id]]) {
+        const list = courtBlocks(layout);
+        expect(list.filter((b) => b.shifting).map((b) => b.o)).toEqual(
+          layout.shifting ? [layout.shifting.rect] : [],
+        );
+        if (layout.shifting) expect(list.at(-1)!.shifting).toBe(true);
+        expect(list.filter((b) => !b.shifting).map((b) => b.o)).toEqual(layout.obstacles);
+      }
+  });
+
+  it("names this build's layout by the court's id and an older room's layout apart", () => {
+    const names = new Set<string>();
+    for (const id of ids) {
+      expect(courtLayoutKey(id, ARENAS[id])).toBe(id);
+      expect(courtLayoutKey(id, structuredClone(ARENAS[id]))).toBe(id);
+      const old = courtLayoutKey(id, LEGACY_ARENAS[id]);
+      expect(old.startsWith(`${id}~`)).toBe(true);
+      // A copy from the wire names the same bake.
+      expect(courtLayoutKey(id, structuredClone(LEGACY_ARENAS[id]))).toBe(old);
+      names.add(id).add(old);
+    }
+    expect(names.size).toBe(ids.length * 2);
   });
 });

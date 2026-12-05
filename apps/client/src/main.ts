@@ -7138,7 +7138,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
    * Shifting Ruins centre block is flagged so it can rise and sink.
    */
   courtBlocks = new Map<
-    CourtId,
+    string,
     {
       img: Phaser.GameObjects.Image;
       o: { x: number; y: number; w: number; h: number };
@@ -7146,6 +7146,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     }[]
   >();
   activeCourt?: CourtId;
+  /** The active court's layout key (courtLayoutKey): which baked blocks are on show. */
+  activeBlocks?: string;
   /** What lies beyond each court's back edge, shown above it (world y < 0). */
   stands = new Map<CourtId, Phaser.GameObjects.Image>();
   courtAprons = new Map<CourtId, Phaser.GameObjects.Image>();
@@ -7167,22 +7169,20 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
   spireView?: SpireCourtView;
   spirePrepared = "";
   /** Bake an arena's floor once (2x on dense screens); returns its texture key. */
-  floorTexture(id: string) {
+  floorTexture(id: string, layout?: CourtLayout) {
     const key = `arena-floor-${id}`;
     const bake = floorBake();
     if (!this.textures.exists(key)) {
       this.floorScale.set(key, bake);
-      const bare = id.endsWith("-bare");
-      const court = id.startsWith("court-")
-        ? id.slice(6).replace(/-bare$/, "")
-        : "";
+      // A court's floor: `court-<courtLayoutKey>`, painted as laid out.
+      const court = id.startsWith("court-") ? id.slice(6).split("~")[0] : "";
       if (kit.isCourt(court)) {
         const canvas = document.createElement("canvas");
         canvas.width = RULES.width * bake;
         canvas.height = RULES.height * bake;
         const ctx = canvas.getContext("2d")!;
         ctx.scale(bake, bake);
-        kit.paintCourtFloor(ctx, court, bare);
+        kit.paintCourtFloor(ctx, court, layout ?? ARENAS[court]);
         addCanvasTexture(this.textures, key, canvas);
       } else if (kit.isSpireFloorId(id)) {
         const canvas = document.createElement("canvas");
@@ -7321,23 +7321,21 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     });
     this.cameras.main.setBackgroundColor(kit.RAID_WORLDS[id].edge);
   }
-  /** Bake and place a court's blocks (once per court). */
-  private ensureBlocks(id: CourtId) {
-    if (this.courtBlocks.has(id)) return this.courtBlocks.get(id)!;
+  /** Bake and place a court's blocks (once per court and layout). */
+  private ensureBlocks(id: CourtId, layout: CourtLayout) {
+    const name = kit.courtLayoutKey(id, layout);
+    if (this.courtBlocks.has(name)) return this.courtBlocks.get(name)!;
     const bake = floorBake();
-    const list = kit.courtBlocks(id).map((o) => ({ o, shifting: false }));
-    if (id === "shifting-ruins")
-      list.push({ o: kit.SHIFTING_BLOCK, shifting: true });
-    const made = list.map(({ o, shifting }, i) => {
+    const made = kit.courtBlocks(layout).map(({ o, shifting }, i) => {
       const frame = kit.courtBlockFrame(o),
-        key = `court-block-${id}-${i}`;
+        key = `court-block-${name}-${i}`;
       if (!this.textures.exists(key)) {
         const canvas = document.createElement("canvas");
         canvas.width = Math.ceil(frame.w * bake);
         canvas.height = Math.ceil(frame.h * bake);
         const ctx = canvas.getContext("2d")!;
         ctx.scale(bake, bake);
-        kit.paintCourtBlock(ctx, o, i, id);
+        kit.paintCourtBlock(ctx, o, i, id, shifting);
         addCanvasTexture(this.textures, key, canvas);
       }
       const img = this.add
@@ -7349,11 +7347,16 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         .setVisible(false);
       return { img, o, shifting };
     });
-    this.courtBlocks.set(id, made);
+    this.courtBlocks.set(name, made);
     return made;
   }
   /** Duels play on the painted courts; raids keep their own floors. */
-  showArena(arena: ArenaId, raid: boolean, spire?: SpireCourtView) {
+  showArena(
+    arena: ArenaId,
+    raid: boolean,
+    spire?: SpireCourtView,
+    layout?: CourtLayout,
+  ) {
     // The Spire's wave and elite floors have their own court; its boss
     // floor keeps the raid's (with the summit grade and the Spire's sky).
     const spireCourt = spire && spire.kind !== "boss" ? spire : undefined;
@@ -7363,10 +7366,13 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       !spireCourt && kit.isCourt(arena) && (!raid || arena === "classic")
         ? arena
         : undefined;
+    // A court as laid out (a room with an older build plays the old layout).
+    const laid =
+      court && !raid ? kit.courtLayoutKey(court, layout ?? ARENAS[court]) : "";
     const id = spire
       ? `spire-${spire.zone}-${spire.floor}-${spire.kind}`
       : court
-        ? `court-${court}${raid ? ":raid" : ""}`
+        ? `court-${laid || court}${raid ? ":raid" : ""}`
         : `${arena}${raid ? ":raid" : ""}`;
     if (id === this.floorArena || !this.floor) return;
     this.floorArena = id;
@@ -7390,8 +7396,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           : this.courtRaid
             ? "raid-coliseum"
             : court
-              ? `court-${court}`
+              ? `court-${laid}`
               : arena,
+      court ? (layout ?? ARENAS[court]) : undefined,
     );
     const previous = this.floor.texture.key;
     this.floor
@@ -7418,11 +7425,12 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
             : undefined
         : undefined,
     );
-    if (court) this.ensureBlocks(court);
-    // Grumblecrag's raid shows its own pillars (the PvP blocks stay as they are).
-    for (const [cid, list] of this.courtBlocks)
+    // Grumblecrag's raid shows its own pillars, not the court's blocks.
+    if (court && !raid) this.ensureBlocks(court, layout ?? ARENAS[court]);
+    this.activeBlocks = court && !raid ? laid : undefined;
+    for (const [name, list] of this.courtBlocks)
       for (const b of list)
-        b.img.setVisible(cid === court && !b.shifting && !this.courtRaid);
+        b.img.setVisible(name === this.activeBlocks && !b.shifting);
     if (standsOn && court && !this.stands.has(court)) {
       const bake = floorBake(),
         skey = `court-stands-${court}`;
@@ -7574,7 +7582,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       kit.fxFor(this).setOccluders(fronts, fighterDepth);
       return;
     }
-    const list = this.activeCourt && this.courtBlocks.get(this.activeCourt);
+    const list = this.activeBlocks && this.courtBlocks.get(this.activeBlocks);
     // Effects pass behind the blocks on show (see Fx.at); none off the courts.
     kit
       .fxFor(this)
@@ -7586,7 +7594,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       );
     if (!list) return;
     for (const { img, shifting } of list) {
-      if (shifting) img.setVisible(shiftingUp(ARENAS["shifting-ruins"], t));
+      if (shifting) img.setVisible(shiftingUp(layoutOf(state ?? {}), t));
       // The stone fills its footprint, so whatever stands behind it is clear
       // of the picture: blocks stay solid.
       img.setAlpha(1);
@@ -9553,6 +9561,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       state.arena ?? "classic",
       !!state.raid,
       kit.spireCourtView(state.raid),
+      layoutOf(state),
     );
     // Duel courts have their own background sound (crowd, sea, forge, wind).
     audio.setAmbience(
