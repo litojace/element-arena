@@ -1459,11 +1459,6 @@
     width: 10px;
     height: 10px;
   }
-  /* Beside an open sheet the name stands alone in 150 px
-     (ui/components.css): the chip comes back when the sheet closes. */
-  .lobby-layer[data-ui-sheet] .lobby-rank-chip {
-    display: none;
-  }
   .lobby-party {
     row-gap: 4px;
   }
@@ -1859,8 +1854,9 @@ body.hub-active #account-coins > * {
   justify-content: center;
 }
 
-/* Behind a dialog, a full-screen drawer or a hub panel the Lobby holds
-   still; the screen open on top (ui/hub-panel.ts) keeps moving.
+/* Behind a dialog, a full-screen drawer or a full hub panel the Lobby
+   holds still; the screen open on top (ui/hub-panel.ts) keeps moving. A
+   sheet (Missions, Friends) opens over a Lobby that moves on.
    - Under a full panel, the parts it covers (data-ui-covered, hidden by
      ui/components.css) pause whatever moves in them, a cosmetic's too. Set
      with their visibility, the pause costs no restyle of its own.

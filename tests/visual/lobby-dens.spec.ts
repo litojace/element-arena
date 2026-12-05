@@ -611,13 +611,15 @@ for (const lang of ["es", "vi"]) {
   });
 }
 
-test("the den moves while you linger and rests while you go from screen to screen", async ({
+test("the den moves while you linger and under a sheet, and rests while you go from screen to screen", async ({
   page,
 }) => {
   // Its moving SVG pieces lay out every frame (panel-open-budget.spec.ts
-  // counts layouts), so it rests from a tap off the stage, under a sheet,
-  // and for 10 s once the Lobby shows again (lobby-screen.ts denSettle).
-  test.setTimeout(60_000);
+  // counts layouts), so it rests from a tap off the stage and through a
+  // sheet's opening, then moves on under the sheet like the fighter (owner,
+  // 5 Dec). Under a full panel it rests, and for 10 s once the Lobby shows
+  // again (lobby-screen.ts denSettle).
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
   const errors = await openLobby(page);
@@ -627,13 +629,29 @@ test("the den moves while you linger and rests while you go from screen to scree
   await page.click('[data-lobby-step="1"]');
   await page.waitForTimeout(300);
   expect(await running()).toBeGreaterThan(0);
-  // A sheet from the rail: it rests from the tap, and stays resting a
-  // while after the sheet closes.
+  // A sheet from the rail: it rests from the tap, through the opening…
   await page.click('.lobby-rail [data-lobby-action="missions"]');
   expect(await running()).toBe(0);
   await expect(
     page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
   ).toBeVisible();
+  expect(await running()).toBe(0);
+  // …then moves under the sheet, well before the 10 s rest,
+  await expect
+    .poll(running, { timeout: 4000, intervals: [250] })
+    .toBeGreaterThan(0);
+  // and keeps moving once the sheet closes.
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
+  await page.waitForTimeout(600);
+  expect(await running()).toBeGreaterThan(0);
+  // A full panel (Ranks) covers the den: it rests, and stays resting a
+  // while after the panel closes.
+  await page.click('.lobby-rail [data-lobby-action="ranks"]');
+  await expect(
+    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-panel"),
+  ).toBeVisible();
+  await page.waitForTimeout(2500);
   expect(await running()).toBe(0);
   await page.keyboard.press("Escape");
   await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
@@ -762,10 +780,10 @@ test("a den you choose moves at once, even right after another screen", async ({
   const errors = await openLobby(page);
   const running = () => denMoving(page);
   await expect.poll(running).toBeGreaterThan(0);
-  // A screen just closed: the den rests…
-  await page.click('.lobby-rail [data-lobby-action="missions"]');
+  // A screen that covered it just closed: the den rests…
+  await page.click('.lobby-rail [data-lobby-action="ranks"]');
   await expect(
-    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
+    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-panel"),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);

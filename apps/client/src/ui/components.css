@@ -70,7 +70,7 @@
 /* A panel fills the space right of the rail and under the HUD. A sheet is
    the narrow version that leaves the Lobby (and PLAY) visible. */
 /* The layer a hub screen is mounted in (ui/hub-panel.ts): the whole Lobby,
-   clicks pass through to the rail and the Lobby beside a sheet. */
+   clicks pass through to the rail and the Lobby around a sheet. */
 .ui-panel-host,
 .lobby-layer > .ui-panel-host {
   position: absolute;
@@ -128,41 +128,13 @@
       var(--lobby-rail, 60px) - var(--sp-3)
   );
 }
-/* The Lobby beside a sheet (step 4): its stage re-centres in the room right
-   of the sheet, so the fighter stays whole and in view while it keeps
-   moving. The emote tile stays in the rail's column, which the sheet leaves
-   free (moved beside the sheet it landed on PLAY on narrow phones). On
-   phones the side cards make way (the sheet shows what they say) and the
-   stage takes the room above PLAY.
-   ui/hub-panel.ts sets data-ui-sheet on the Lobby while a sheet is open. */
-.lobby-layer[data-ui-sheet] {
-  --ui-sheet-end: calc(
-    var(--lobby-gutter) + var(--lobby-rail) + var(--sp-3) + var(--sheet-w)
-  );
-}
-.lobby-layer[data-ui-sheet] > .lobby-stage {
-  left: calc(var(--ui-sheet-end) + var(--sp-4));
-}
-@media (max-height: 500px) {
-  .lobby-layer[data-ui-sheet] > .lobby-cards {
-    display: none;
-  }
-  .lobby-layer[data-ui-sheet] > .lobby-stage {
-    right: var(--lobby-gutter-r);
-    /* PLAY and the mode (98 px on phones) and a gap. */
-    bottom: calc(var(--lobby-bottom) + 106px);
-  }
-  /* That room is ~200 px wide on a 667 px phone: the fighter alone with its
-     name. The party seats (with their podiums) and the ‹ › arrows (226 px
-     with the name) ran off the screen and over each other; they come back
-     when the sheet closes. */
-  .lobby-layer[data-ui-sheet] :is(.lobby-slot-wrap, .lobby-step) {
-    display: none;
-  }
-  .lobby-layer[data-ui-sheet] .lobby-nameplate {
-    grid-template-columns: minmax(0, 150px);
-  }
-}
+/* A sheet opens over the Lobby: the stage stays where it is, at its size,
+   and keeps moving (owner, 5 Dec: with the Lobby's background, the slide
+   aside wasn't needed). Which screen is a sheet goes by width, not by
+   name: a screen whose content fits --sheet-w (460 px, 380 px on phones)
+   is a sheet and leaves the stage mostly in view, PLAY and the rail
+   always; one that needs more is a panel and covers the stage
+   (data-ui-covered, above). docs/ui-remodel/PLAN.md, "Sheets and panels". */
 .ui-panel-head {
   --close-gap: calc((var(--head-h) - var(--close)) / 2);
   position: relative;
