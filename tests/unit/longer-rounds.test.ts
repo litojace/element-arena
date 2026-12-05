@@ -79,8 +79,7 @@ describe("longer rounds against people", () => {
     expect(a.orbs).toHaveLength(1);
   });
 
-  it("tunes a few champions for duels only, never for a raid", () => {
-    expect(Object.keys(DUEL_TUNING).length).toBeGreaterThan(0);
+  it("tunes champions for duels only, never for a raid", () => {
     for (const [id, f] of Object.entries(DUEL_TUNING)) {
       expect(f).toBeGreaterThan(0.9);
       expect(f).toBeLessThan(1.1);

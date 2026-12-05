@@ -2578,18 +2578,7 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * (docs/balance-notes.md, "Longer rounds"). Factors within 1.5% of 1 are
  * left out. Raids and the Spire never read it.
  */
-export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
-  cindrake: 0.944,
-  coilemur: 0.969,
-  glacelle: 1.027,
-  mossloth: 0.981,
-  mystowl: 1.035,
-  pangrove: 0.977,
-  pyranda: 0.984,
-  shadopus: 0.972,
-  sunbara: 0.982,
-  terradon: 1.06,
-};
+export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {};
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
  * same form as the duel tuning, health × f and basic-attack interval ÷ √f
