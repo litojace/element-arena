@@ -196,7 +196,9 @@ export function bestMastery(p: Progress | null) {
   if (!p) return null;
   let best: { id: CharacterId; matches: number } | null = null;
   for (const id of FIGHTER_IDS) {
-    const matches = p.fighters[id]?.matches ?? 0;
+    // The matches that count for mastery (MASTERY_RULE).
+    const f = p.fighters[id];
+    const matches = f?.mastery ?? f?.matches ?? 0;
     if (matches > 0 && (!best || matches > best.matches))
       best = { id, matches };
   }
@@ -367,9 +369,11 @@ function titleChips(d: ProfileData, view: ProfileView) {
 
 function masteryGrid(d: ProfileData) {
   return `<ul class="pf-mastery">${FIGHTER_IDS.map((id) => {
-    const matches = d.progress?.fighters[id]?.matches ?? 0;
-    const wins = d.progress?.fighters[id]?.wins ?? 0;
-    const m = mastery(matches);
+    const f = d.progress?.fighters[id];
+    const matches = f?.matches ?? 0;
+    const wins = f?.wins ?? 0;
+    // The tier counts the matches MASTERY_RULE counts (Easy bots don't).
+    const m = mastery(f?.mastery ?? matches);
     const which = m.tier
       ? t("players.mastery.of", { tier: masteryName(m.tier.name) })
       : t("players.mastery.none");

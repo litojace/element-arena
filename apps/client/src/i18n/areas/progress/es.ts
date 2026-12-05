@@ -39,7 +39,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "Te queda {n} cambio",
   "progress.missions.changesLeft.other": "Te quedan {n} cambios",
   "progress.missions.caps":
-    "Monedas de hoy: raids superados {raids}/{raidCap} pagados, partidas contra jugadores {pvp}/{pvpCap} pagadas. Las partidas contra bots cuentan para misiones; solo pagan monedas cuando el bot sustituye a un rival en Partida rápida (+{win} por victoria).",
+    "Monedas de hoy: raids superados {raids}/{raidCap} pagados, partidas contra jugadores {pvp}/{pvpCap} pagadas. Las partidas contra bots cuentan para misiones; solo pagan monedas cuando el bot sustituye a un rival en Partida rápida (+{win} por victoria, hasta {cap} victorias al día).",
   "progress.missions.pay":
     "Las monedas y la XP llegan en cuanto completas una misión. Completa las {total} cada día: el día {days} paga +{bonus}.",
   "progress.missions.payAllDone":

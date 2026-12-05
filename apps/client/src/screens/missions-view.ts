@@ -168,6 +168,7 @@ function list(e: Economy, view: MissionsView) {
     pvp: Math.min(e.today.pvpMatches, COINS.pvpMatchesPaidPerDay),
     pvpCap: COINS.pvpMatchesPaidPerDay,
     win: COINS.quickBotWin,
+    cap: COINS.quickBotPerDay,
   });
   const pay = t(
     all ? "progress.missions.payAllDone" : "progress.missions.pay",

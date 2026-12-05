@@ -283,25 +283,30 @@ Season và cấp độ không đổi. Rủi ro chấp nhận: hai tài khoản �
 nhanh hơn một chút; XP không có trần ngày nhưng chỉ ra xu tới 1.500 Season mỗi
 tháng và xu cấp độ một lần, và không bao giờ đổi chỉ số chiến đấu.
 
-### 6.3 Mastery chỉ tính trận có công
+### 6.3–6.5 (đã làm, 5/12)
 
-Chỉ tính trận với người, hoặc bot Normal/Hard dài ≥ 20 giây (như điều kiện xu
-PvP). Người chơi thật gần như không đổi; cày bot Easy chậm lại ~2–3 lần. Đổi
-cách đếm (trigger trên `arena_match_players`), nên cần migration và trả lời
-được "trận cũ có tính không" (giữ: không lấy lại gì).
+Chủ game: "làm luôn 3 đề xuất còn lại". Một migration,
+`20261206130000_mastery_and_quick_bot.sql`; `MASTERY_RULE` (`accounts.ts`) và
+`COINS.quickBotPerDay` (`shop.ts`) giữ cùng số.
 
-### 6.4 Mảnh thừa thành xu
+|                                                             | Trước                                                     | Sau                                                                                                                       |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **6.3** Trận tính Mastery                                   | mọi trận, kể cả bot Easy (không có thời lượng tối thiểu)  | trận với người, hoặc bot Normal/Hard. **Mọi trận đã chơi trước ngày đổi vẫn tính**, nên không ai tụt bậc hay mất huy hiệu |
+| Cày Mastery bằng bot Easy                                   | 60 trận (~1 giờ) = 550 xu + 60 mảnh + danh hiệu mỗi tướng | không còn được; phải đánh bot Normal/Hard (trận dài và khó hơn) hoặc người                                                |
+| **6.4** Mảnh Mastery cho tướng đã có Mythical (hoặc đủ 300) | mất                                                       | **5 xu mỗi mảnh** không vào được (Silver 50, Gold 100, Crystal 150 xu)                                                    |
+| **6.5** Thắng Quick Match bot thay người                    | 5 xu, dùng chung 15 trận PvP có xu                        | 5 xu, **trần riêng 5 lần/ngày**; 15 trận PvP vẫn nguyên                                                                   |
+| Ngày chỉ toàn bot thay người                                | tối đa 75 xu                                              | tối đa 25 xu                                                                                                              |
 
-Mảnh Mastery cho tướng đã có Mythical (hoặc đã đủ 300) đổi thành **5 xu mỗi
-mảnh** (Crystal: 30 mảnh = 150 xu). 5 xu/mảnh ≈ giá trị xu của một trận PvP
-(15 xu, 2 mảnh). Nhỏ, làm khi chạm vào Mastery lần tới.
-
-### 6.5 Quick Match bot có trần riêng
-
-Thắng bot thay người: 5 xu, **trần riêng 5 lần/ngày** (25 xu), không ăn vào 15
-trận PvP. Cày tối đa 25 xu/ngày thay vì 75, và người chơi lúc vắng không mất
-xu PvP. Đổi một quyết định cũ (`docs/pvp-rewards.md`), nên làm khi có số liệu
-cho thấy người chơi chạm trần vì bot.
+- Đề xuất ban đầu của 6.3 còn có "dài ≥ 20 giây". Bỏ, vì bản tóm tắt trận
+  không lưu thời lượng (`docs/match-history.md`); loại bot Easy là đủ chặn
+  cách cày nhanh nhất.
+- Người chơi thấy: ô Mastery trên màn kết quả của trận bot Easy không còn
+  "+1" mà ghi "Easy bots don't count for mastery: try Normal or Hard" (6
+  ngôn ngữ, tên độ khó lấy đúng chữ của nút chọn bot); hồ sơ và Roster tính
+  bậc theo số trận được tính; Missions ghi trần 5 trận của bot thay người.
+- 6.4 áp dụng cho bậc đạt từ nay, không trả bù bậc đã nhận (production mới có
+  1 Mythical được mở). 6.5 hiếm khi chạm tới hôm nay (2 lần thắng bot thay
+  người trong 28 ngày), nhưng sẽ quan trọng khi Quick Match đông hơn.
 
 ### 6.6 Weekend Cup với bảng vắng (cho session Cup)
 

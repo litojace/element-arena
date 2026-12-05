@@ -38,7 +38,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "変更あと{n}回",
   "progress.missions.changesLeft.other": "変更あと{n}回",
   "progress.missions.caps":
-    "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。BOT戦もミッションには入るけど、コインが出るのはクイックマッチの代役BOTのときだけ（1勝+{win}）。",
+    "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。BOT戦もミッションには入るけど、コインが出るのはクイックマッチの代役BOTのときだけ（1勝+{win}、1日{cap}勝まで）。",
   "progress.missions.pay":
     "ミッションを達成した瞬間にコインとXPが入るよ。毎日{total}個ぜんぶクリアすると、{days}日目に+{bonus}！",
   "progress.missions.payAllDone":

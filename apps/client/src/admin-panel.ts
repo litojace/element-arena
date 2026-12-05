@@ -146,6 +146,13 @@ const COIN_REASONS: Record<string, string> = {
   "leaf-trade": "Leaf trade",
   "leaf-retire": "Leaves retired",
   buy: "Shop",
+  mastery: "Mastery",
+  "mastery-shards": "Mastery (shards as coins)",
+  "quick-bot": "Quick Match bot",
+  bounty: "Bounty",
+  rival: "Rival",
+  golden: "Golden Hour",
+  pet: "Pet",
 };
 /** A fresh id for one coin change (the database pays each id once). */
 export function newRef() {
