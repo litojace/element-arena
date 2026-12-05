@@ -225,10 +225,9 @@ others open when they tap you (owner, 4 Dec 2026).
   - with Reduce motion it is one still picture, and still follows. At
     Low graphics, and beyond the dozen pets nearest you, it is one
     picture with its skin's motion.
-- **Townsfolk walk pets** to show them off: the Stroller a Sakura Bud
-  Sproutling, the Sightseer a Bandit Quillpup, and the Café Regular a
-  Captain Shellkin. Only Common and Rare skins
-  (`tests/unit/plaza-pets.test.ts`), so the top tiers stay players'.
+- **Townsfolk walk no pets** (owner, 4 Dec 2026: "đừng cho NPC plaza có
+  pet để đỡ bị rối"): with players' pets, theirs made the Plaza busy.
+  Every pet there is a player's (`tests/unit/plaza-pets.test.ts`).
 - **The Plaza's card** (tap someone):
   - On a desktop, the pet has a row under the name: the pet, its rarity
     and kind, and its skin's name, edged in its rarity's colour.
@@ -477,7 +476,12 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
   slowing as it arrives, turning and stepping like a fighter. Something
   solid in its way stops it short, there; boxed in, it stays put.
 - **The moment its person moves** (more than 0.6 px in a frame) it stops
-  its errand and trots back to heel; the wait starts again.
+  its errand and trots back to heel; the wait starts again. A trick of its
+  own ends there too (an errand's, or a hello to a pet it met), so it
+  turns to follow at once; a trick asked of it (a tap, its person's emote)
+  plays on. A dance left to run kept its face to you as its person walked
+  off, for tens of seconds on a slow phone, whose frames the Plaza caps at
+  0.05 s.
 - **A trick under way** (a tap, an emote, a friend's pet) holds it: it
   doesn't walk off or start its own trick until that one ends.
 - **Reduce motion:** it stays at heel and does no tricks of its own.

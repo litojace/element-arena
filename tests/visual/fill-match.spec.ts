@@ -99,7 +99,7 @@ for (const size of SIZES) {
       await expect(sheet).toContainText("1 other player online");
       // A step or two of the clock may have passed since it opened.
       await expect(sheet.locator(".quick-fill")).toHaveText(
-        /^Bots take the empty seats in 1[45] s\. They're labelled \(Bot\)\.$/,
+        /^Bots take the empty seats in 1[45] s\. They're labeled \(Bot\)\.$/,
       );
       expect((await sent(page, "quick-join"))[0].data).toMatchObject({
         mode: "teams",
