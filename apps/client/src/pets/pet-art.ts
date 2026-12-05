@@ -406,12 +406,76 @@ function dewOnLeaf(p: Paint, view: PetView) {
   const cx = x + 10.8 * k,
     cy = y0 - 8.6;
   const rx = 3.8 * k;
+  // Firefly Night, "glows softly after sundown": its drop is a firefly's
+  // light, lit from inside, its glow wide and warm.
+  const lit = p.skin.motif === "firefly";
   return (
-    `<circle cx="${n1(cx)}" cy="${n1(cy + 0.6)}" r="8" fill="${url(p, "glow")}"/>` +
+    (lit
+      ? `<circle cx="${n1(cx)}" cy="${n1(cy + 0.6)}" r="15" fill="${url(p, "glow")}"/>` +
+        `<circle cx="${n1(cx)}" cy="${n1(cy + 0.6)}" r="8.5" fill="${p.c.trim}" opacity=".38"/>`
+      : `<circle cx="${n1(cx)}" cy="${n1(cy + 0.6)}" r="8" fill="${url(p, "glow")}"/>`) +
     `<path d="M${n1(cx)} ${n1(cy - 5.8)} C ${n1(cx + rx * 0.5)} ${n1(cy - 2.6)} ${n1(cx + rx)} ${n1(cy - 0.6)} ${n1(cx + rx)} ${n1(cy + 1.2)} C ${n1(cx + rx)} ${n1(cy + 3.9)} ${n1(cx + rx * 0.5)} ${n1(cy + 4.8)} ${n1(cx)} ${n1(cy + 4.8)} C ${n1(cx - rx * 0.5)} ${n1(cy + 4.8)} ${n1(cx - rx)} ${n1(cy + 3.9)} ${n1(cx - rx)} ${n1(cy + 1.2)} C ${n1(cx - rx)} ${n1(cy - 0.6)} ${n1(cx - rx * 0.5)} ${n1(cy - 2.6)} ${n1(cx)} ${n1(cy - 5.8)} Z" fill="${url(p, "acc")}" fill-opacity=".92" stroke="${dark(p.c.trim, 0.35)}" stroke-width=".9"/>` +
     `<ellipse cx="${n1(cx - rx * 0.38)}" cy="${n1(cy + 0.6)}" rx="${n1(0.8 * k)}" ry="1.5" fill="#fff" opacity=".9"/>` +
     `<circle cx="${n1(cx + rx * 0.4)}" cy="${n1(cy + 2.6)}" r=".55" fill="#fff" opacity=".7"/>` +
+    (lit
+      ? `<ellipse cx="${n1(cx)}" cy="${n1(cy + 1.8)}" rx="${n1(rx * 0.55)}" ry="2.2" fill="#fffde8"/>`
+      : "") +
     star(cx + 4.6 * k, cy - 4.4, 1.6, "#fff")
+  );
+}
+
+/**
+ * Frost Knight, "its helm never thaws": snow packed on the crown of its
+ * helm, round the plume's foot, and icicles hanging from the brim at its
+ * sides, clear of its eyes. `side`: the helm in profile (its face left).
+ */
+function helmFrost(p: Paint, h: { x: number; y: number }, side: boolean) {
+  const snow = "#f4fbff",
+    ice = "#9fd6f5",
+    edge = dark("#7fb8dc", 0.25);
+  const X = (dx: number) => n1(h.x + dx),
+    Y = (dy: number) => n1(h.y + dy);
+  // The cap: over the dome's top, its lower edge in soft lumps.
+  const [l, r, lt, rt] = side ? [-13, 16.5, 3, 4.6] : [-17, 17, 3.6, 3.6];
+  const lumps = side
+    ? [
+        [10, 2],
+        [4, 0.8],
+        [-2, 0.6],
+        [-8, 1.4],
+      ]
+    : [
+        [11, 1.6],
+        [5.5, 0.6],
+        [0, 0.4],
+        [-5.5, 0.6],
+        [-11, 1.6],
+      ];
+  let lower = "",
+    px = r,
+    py = rt;
+  for (const [x, y] of [...lumps, [l, lt]]) {
+    lower += ` Q ${X((px + x) / 2)} ${Y(Math.max(py, y) + 2.4)} ${X(x)} ${Y(y)}`;
+    [px, py] = [x, y];
+  }
+  const cap =
+    `M${X(l)} ${Y(lt)} C ${X(l - 0.8)} ${Y(-6.8)} ${X(r + 0.8)} ${Y(-6.8)} ${X(r)} ${Y(rt)}` +
+    lower +
+    " Z";
+  const icicle = (dx: number, dy: number, len: number) =>
+    `<path d="M${X(dx - 1.3)} ${Y(dy)} L ${X(dx)} ${Y(dy + len)} L ${X(dx + 1.3)} ${Y(dy)} Z"/>`;
+  const icicles = side
+    ? icicle(9, 11.4, 5.4) + icicle(13, 12.3, 6.6) + icicle(16.6, 13.3, 4.6)
+    : icicle(-18.6, 11.4, 6.2) +
+      icicle(-15.2, 10.9, 4.2) +
+      icicle(15.2, 10.9, 4.2) +
+      icicle(18.6, 11.4, 6.2);
+  return (
+    `<g fill="${ice}" stroke="${edge}" stroke-width=".7" stroke-linejoin="round">${icicles}</g>` +
+    `<path d="${cap}" fill="${snow}" stroke="${edge}" stroke-width="1" stroke-linejoin="round"/>` +
+    `<path d="M${X(side ? -9 : -12)} ${Y(-1)} Q ${X(side ? 1 : 0)} ${Y(-5)} ${X(side ? 11 : 12)} ${Y(-1)}" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>` +
+    star(h.x + (side ? 6 : 8), h.y + 6, 1.7, "#fff") +
+    star(h.x + (side ? -6 : -10), h.y + 7, 1.2, "#fff")
   );
 }
 
@@ -673,25 +737,26 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       [n.x, n.y + 6.5],
     ),
   }),
+  // Over the sprout, clear of its leaves (World Seed's stars grow on them).
   "starlit-halo": (p, { head: h }) => ({
-    back: `<ellipse cx="${h.x}" cy="${h.y - 16}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${light(p.c.trim, 0.3)}" stroke-width="5" opacity=".45"/>`,
+    back: `<ellipse cx="${h.x}" cy="${h.y - 24}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${light(p.c.trim, 0.3)}" stroke-width="5" opacity=".45"/>`,
     front:
-      `<ellipse cx="${h.x}" cy="${h.y - 16}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${p.c.trim}" stroke-width="2.4"/>` +
+      `<ellipse cx="${h.x}" cy="${h.y - 24}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${p.c.trim}" stroke-width="2.4"/>` +
       star(
         h.x - h.w * 0.42,
-        h.y - 16,
+        h.y - 24,
         4,
         p.c.trim,
         ` stroke="${p.line}" stroke-width=".7"`,
       ) +
       star(
         h.x + h.w * 0.42,
-        h.y - 16,
+        h.y - 24,
         4,
         p.c.trim,
         ` stroke="${p.line}" stroke-width=".7"`,
       ) +
-      star(h.x, h.y - 22, 3, "#fff"),
+      star(h.x, h.y - 30, 3, "#fff"),
   }),
 
   /* ---- Quillpup ---- */
@@ -724,7 +789,8 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M${h.x - 20} ${h.y + 13} C ${h.x - 21} ${h.y - 7} ${h.x + 21} ${h.y - 7} ${h.x + 20} ${h.y + 13} Q ${h.x} ${h.y + 8} ${h.x - 20} ${h.y + 13} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7"/>` +
       `<path d="M${h.x} ${h.y - 4} L ${h.x} ${h.y + 10}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="2"/>` +
       `<path d="M${h.x - 20} ${h.y + 12} Q ${h.x} ${h.y + 7} ${h.x + 20} ${h.y + 12}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none"/>` +
-      `<path d="M${h.x} ${h.y - 3} C ${h.x - 3} ${h.y - 14} ${h.x + 8} ${h.y - 18} ${h.x + 14} ${h.y - 14} C ${h.x + 8} ${h.y - 13} ${h.x + 4} ${h.y - 8} ${h.x + 2} ${h.y - 2} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>`,
+      `<path d="M${h.x} ${h.y - 3} C ${h.x - 3} ${h.y - 14} ${h.x + 8} ${h.y - 18} ${h.x + 14} ${h.y - 14} C ${h.x + 8} ${h.y - 13} ${h.x + 4} ${h.y - 8} ${h.x + 2} ${h.y - 2} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>` +
+      (p.skin.motif === "frost" ? helmFrost(p, h, false) : ""),
   }),
   "bow-tie": (p, { neck: n }) => ({
     front:
@@ -1227,7 +1293,8 @@ const ACC_TURNED: Partial<
         `<path d="M${h.x - 16} ${h.y + 12} C ${h.x - 17} ${h.y - 7} ${h.x + 19} ${h.y - 7} ${h.x + 19} ${h.y + 15} Q ${h.x + 2} ${h.y + 9} ${h.x - 16} ${h.y + 12} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.7"/>` +
         `<path d="M${h.x - 15} ${h.y + 4} C ${h.x - 9} ${h.y - 5} ${h.x + 6} ${h.y - 6} ${h.x + 15} ${h.y + 1}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="2" fill="none"/>` +
         `<path d="M${h.x - 16} ${h.y + 11} Q ${h.x + 2} ${h.y + 7} ${h.x + 19} ${h.y + 14}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.4" fill="none"/>` +
-        `<path d="M${h.x + 2} ${h.y - 4} C ${h.x + 4} ${h.y - 14} ${h.x + 14} ${h.y - 16} ${h.x + 22} ${h.y - 10} C ${h.x + 15} ${h.y - 10} ${h.x + 9} ${h.y - 6} ${h.x + 6} ${h.y - 1} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>`,
+        `<path d="M${h.x + 2} ${h.y - 4} C ${h.x + 4} ${h.y - 14} ${h.x + 14} ${h.y - 16} ${h.x + 22} ${h.y - 10} C ${h.x + 15} ${h.y - 10} ${h.x + 9} ${h.y - 6} ${h.x + 6} ${h.y - 1} Z" fill="${p.c.accent === p.c.trim ? "#e63946" : light(p.c.accent, 0.15)}" stroke="${p.line}" stroke-width="1.2"/>` +
+        (p.skin.motif === "frost" ? helmFrost(p, h, true) : ""),
     }),
   },
   "scuba-mask": {
@@ -1876,6 +1943,50 @@ function mossCoat(p: Paint, view: PetView) {
 }
 
 /**
+ * World Seed, "stars grow on its leaves": little gold stars along each
+ * leaf of its sprout (pet-bodies.ts, `leaf`), in every view.
+ */
+function leafStars(p: Paint, view: PetView) {
+  const { x, k } = SPROUT_AT[view];
+  const y0 = sproutLeafY(false);
+  const at = (dir: 1 | -1, t: number) => {
+    // Along the leaf's midrib, from its stem to its tip.
+    const mid = [x + dir * 9, y0 - 8.4],
+      tip = [x + dir * 18, y0 - 12];
+    const px = (1 - t) ** 2 * x + 2 * (1 - t) * t * mid[0] + t * t * tip[0];
+    const py = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * mid[1] + t * t * tip[1];
+    return [x + (px - x) * k, py];
+  };
+  const edge = ` stroke="${p.line}" stroke-width=".55" stroke-linejoin="round"`;
+  return ([-1, 1] as const)
+    .map((dir) => {
+      const [ax, ay] = at(dir, 0.42),
+        [bx, by] = at(dir, 0.78);
+      return (
+        star(ax, ay - 0.6, 2.5, p.c.trim, edge) +
+        star(bx, by - 0.4, 1.8, p.c.trim, edge)
+      );
+    })
+    .join("");
+}
+
+/**
+ * Void Howler, "howls at a moon from another sky": a crescent moon in its
+ * glowing pink, up behind its quills, with two small stars.
+ */
+function voidMoon(p: Paint, view: PetView) {
+  const [cx, cy] = view === "side" ? [77, 18] : [75, 18];
+  const moon = p.c.trim;
+  return (
+    `<circle cx="${cx}" cy="${cy}" r="13" fill="${url(p, "glow")}" opacity=".7"/>` +
+    `<path d="M${cx + 2} ${cy - 8} A 8 8 0 1 0 ${cx + 2} ${cy + 8} A 11 11 0 0 1 ${cx + 2} ${cy - 8} Z" fill="${light(moon, 0.2)}" stroke="${dark(moon, 0.45)}" stroke-width="1.2" stroke-linejoin="round"/>` +
+    `<path d="M${cx - 4.5} ${cy - 3.5} Q ${cx - 6} ${cy + 1} ${cx - 3.2} ${cy + 4.6}" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".6"/>` +
+    star(cx + 9, cy - 5, 1.8, "#fff") +
+    star(cx + 6.5, cy + 8, 1.2, light(moon, 0.5))
+  );
+}
+
+/**
  * Painted over a pet's own parts (`motif`): which part it goes on in each
  * view, and what. Moss Stone's garden rises from its shell; Mossy's moss
  * sits on its head and quills (its quills go over its head from behind).
@@ -1884,27 +1995,34 @@ const ON_TOP: Partial<
   Record<
     PetSpecies,
     Partial<
-      Record<PetMotif, (p: Paint, view: PetView) => [PetLayerName, string]>
+      Record<
+        PetMotif,
+        (p: Paint, view: PetView) => [PetLayerName, string, "behind"?]
+      >
     >
   >
 > = {
+  sproutling: { stars: (p, view) => ["top", leafStars(p, view)] },
   shellkin: { moss: (p, view) => ["body", mossGarden(p, view)] },
   quillpup: {
     moss: (p, view) => [
       view === "back" || view === "back3q" ? "quills" : "head",
       mossCoat(p, view),
     ],
+    // Behind its quills, up over its head.
+    voidmoon: (p, view) => ["quills", voidMoon(p, view), "behind"],
   },
 };
 
 /** What its story says it carries, painted on its shell (`motif`). */
-const ON_SHELL: Record<PetMotif, (p: Paint, view: PetView) => string> = {
-  // Nebula Shell: "carries a galaxy on its back, and a crown of stars".
-  galaxy: galaxyShell,
-  reef: reefShell,
-  moon: tideShell,
-  moss: mossShell,
-};
+const ON_SHELL: Partial<Record<PetMotif, (p: Paint, view: PetView) => string>> =
+  {
+    // Nebula Shell: "carries a galaxy on its back, and a crown of stars".
+    galaxy: galaxyShell,
+    reef: reefShell,
+    moon: tideShell,
+    moss: mossShell,
+  };
 
 const SHELLKIN_HEADWEAR: readonly string[] = [
   "sailor-cap",
@@ -1953,7 +2071,7 @@ export function petLayers(
   const acc = skin.accessory;
   const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
   if (skin.species === "shellkin" && skin.motif)
-    p.onShell = ON_SHELL[skin.motif](p, view);
+    p.onShell = ON_SHELL[skin.motif]?.(p, view);
   // Shellkin's head is the smallest: what it wears on it is drawn larger.
   const grow =
     skin.species === "shellkin" && acc
@@ -1986,7 +2104,11 @@ export function petLayers(
   const top = skin.motif && ON_TOP[skin.species]?.[skin.motif]?.(p, view);
   if (top) {
     const i = parts.findIndex(([n]) => n === top[0]);
-    if (i >= 0) parts[i] = [top[0], parts[i][1] + top[1]];
+    if (i >= 0)
+      parts[i] = [
+        top[0],
+        top[2] === "behind" ? top[1] + parts[i][1] : parts[i][1] + top[1],
+      ];
   }
   let back = scaled(drawn.back),
     front = scaled(drawn.front);
