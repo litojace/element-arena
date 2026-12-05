@@ -22,7 +22,7 @@ import {
   type Rect,
   type SpawnZones,
   type Vec,
-} from "@arena/shared";
+} from "../../../packages/shared/src/index.js";
 
 export type Corner = 0 | 1 | 2 | 3;
 export interface SpawnPlan {

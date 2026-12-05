@@ -372,7 +372,7 @@ export const skills = {
   // Pangrove
   "skills.role.pangrove": "Armored burrower",
   "skills.bio.pangrove":
-    "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
+    "A pangolin whose scales are living leaves. Three armor plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
   "skills.name.scale-swipe": "Scale Swipe",
   "skills.text.scale-swipe": "A swipe of leafy scales in front of you.",
   "skills.name.tongue-grapple": "Tongue Grapple",
@@ -380,7 +380,7 @@ export const skills = {
     "A sticky tongue: the first enemy hit is slowed and you zip to it. Hit a wall and you zip to the wall.",
   "skills.name.scale-shrapnel": "Scale Shrapnel",
   "skills.text.scale-shrapnel":
-    "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
+    "Shed two armor plates as a fan of blades: more blades the more plates you have. They grow back.",
   "skills.name.tunnel": "Tunnel",
   "skills.text.tunnel":
     "Dig underground for up to 1 second (cast again to come up): nothing can hit you. Coming up flings nearby enemies and regrows a plate.",
@@ -414,7 +414,7 @@ export const skills = {
     "A seedling set off by an enemy with a harmful status (in Sloth Time, slowed by a swap, rooted) deals 40% more.",
 
   // Passives
-  "skills.passive.plates": "Armour Plates",
+  "skills.passive.plates": "Armor Plates",
   "skills.passive.plates.text":
     "Three leaf plates on your back. A hit of 10 damage or more breaks one, and only 40% of it gets through. After 2.5 seconds without taking damage they grow back, one every 2 seconds. Scale Shrapnel spends them; coming up from Tunnel grows one back.",
   "skills.passive.moss": "Moss",

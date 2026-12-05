@@ -243,7 +243,7 @@
     "role": "Artillery",
     "description": "A shy red panda, the \"fire fox\", with a flame at the tip of its tail. Lobs burning chestnuts from the back line and hides in its fluffy tail when caught.",
     "color": "#ff8a3d",
-    "health": 152,
+    "health": 158,
     "speed": 235,
     "reach": 760,
     "basic": {
@@ -252,7 +252,7 @@
       "description": "A long-range ember. Knocks back enemies it hits up close.",
       "kind": "projectile",
       "damage": 10,
-      "interval": 0.44
+      "interval": 0.43
     },
     "skills": [
       {
@@ -1260,19 +1260,19 @@
     "name": "Pangrove",
     "element": "Nature",
     "role": "Armored burrower",
-    "description": "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
+    "description": "A pangolin whose scales are living leaves. Three armor plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
     "color": "#7fcf6a",
-    "health": 140,
+    "health": 137,
     "speed": 245,
     "reach": 150,
-    "passive": "Armour plates",
+    "passive": "Armor plates",
     "basic": {
       "name": "Scale Swipe",
       "icon": "scale-swipe",
       "description": "A swipe of leafy scales in front of you.",
       "kind": "melee",
       "damage": 15,
-      "interval": 0.45
+      "interval": 0.455
     },
     "skills": [
       {
@@ -1287,7 +1287,7 @@
       {
         "name": "Scale Shrapnel",
         "icon": "scale-shrapnel",
-        "description": "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
+        "description": "Shed two armor plates as a fan of blades: more blades the more plates you have. They grow back.",
         "kind": "shrapnel",
         "damage": 6,
         "cooldown": 11
@@ -1341,7 +1341,7 @@
     "role": "Time gardener",
     "description": "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and swaps places. Lazily, of course.",
     "color": "#9bd36a",
-    "health": 148,
+    "health": 146,
     "speed": 240,
     "reach": 640,
     "passive": "Moss garden",

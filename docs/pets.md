@@ -124,7 +124,7 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 
 | Rarity    | Adds                                                                                |
 | --------- | ----------------------------------------------------------------------------------- |
-| Common    | its own colours                                                                     |
+| Common    | its own colours (Mossy and Moss Stone also wear the moss they're named for)         |
 | Rare      | an accessory made for that species                                                  |
 | Epic      | particles (sparkles, hearts, bubbles, leaves, petals, embers, snow, stars or notes) |
 | Legendary | a two-colour body, a glow and a trail                                               |
@@ -437,7 +437,7 @@ Some skins' words promised something their art didn't show (owner, 5 Dec:
 "còn skin nào bị wrong như vậy nữa ko"). A skin can name a `motif`
 (`PetSkin.motif` in `packages/shared/src/pets.ts`), and the art paints it
 (`ON_SHELL` in `pet-art.ts`, inside the shell's outline and under the
-head's shade, so it fits every view):
+head's shade, so it fits every view; `ON_TOP` over a part, below):
 
 - **Nebula Shell** (`galaxy`): "carries a galaxy on its back", but its
   shell was plain sky blue. Now it's a night sky in its body colour, its
@@ -450,6 +450,43 @@ head's shade, so it fits every view):
 - **Moon Tide** (`moon`): "its lantern pulls the tide in and out". Its
   lantern now holds a crescent moon instead of a flame, and the tide's
   waves run across its shell.
+
+- **Moss Stone** (`moss`) and **Mossy** (`moss`): two commons named for
+  moss that showed none (owner, 5 Dec: "thêm rêu cho Moss Stone với Mossy
+  luôn đi"). Moss Stone, "has sat still so long it grew a garden", wears a
+  mat of moss over the top of its shell, hanging in soft lumps, a few
+  patches lower down, and on top a clover, a white flower and a sprout
+  rising over the shell's edge (`mossShell` in the shell, `mossGarden`
+  over it). Mossy, "naps in the forest so long it grew moss", has soft
+  clumps of moss on its crown and quills, a sprout in the biggest
+  (`mossCoat`). They are the only commons with more than a palette: the
+  owner's call, since their names promise it.
+
+- A third pass over every skin (owner, 5 Dec: "còn skin nào khác bị sai
+  nữa không") found five more:
+  - **World Seed** (`stars`): "stars grow on its leaves", but its leaves
+    were plain. Now two gold stars grow along each leaf (`leafStars`), and
+    its halo floats above the sprout instead of round its leaves, where it
+    hid them.
+  - **Void Howler** (`voidmoon`): "howls at a moon from another sky", with
+    no moon. A pink crescent moon now hangs up behind its quills, glowing,
+    with two small stars (`voidMoon`).
+  - **Frost Knight** (`frost`): "its helm never thaws", but the helm was
+    plain steel. Now snow is packed on its crown and icicles hang from the
+    brim at its sides, clear of its eyes (`helmFrost`).
+  - **Firefly Night** (`firefly`): "glows softly after sundown", but its
+    drop was a dull yellow. Now it's lit from inside, with a wide, warm
+    glow, a firefly's light.
+  - **Golden Fortress**: "a shell of solid gold" looked bronze. Its shell
+    colour is a brighter gold now (palette only).
+
+Art drawn over a pet's own parts rather than inside its shell goes in
+`ON_TOP`, with the part it rides on in each view (a Shellkin's `body`; a
+Quillpup's `head`, or its `quills` from behind, where they cover its head;
+a Sproutling's sprout, `top`), so it moves with that part in the Plaza;
+`"behind"` puts it under that part instead (Void Howler's moon, behind its
+quills). A motif that changes an accessory (Moon Tide's lantern, Firefly
+Night's drop, Frost Knight's helm) is read in that accessory's art.
 
 A new skin whose story names something on it should get a motif rather
 than a branch on its id.

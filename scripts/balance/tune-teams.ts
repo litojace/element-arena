@@ -1,6 +1,6 @@
 /**
- * 2v2 / free-for-all auto-tune: random line-up bot matches (Hard and Normal),
- * each champion's win rate averaged over both, its mode factor nudged toward
+ * 2v2 / free-for-all auto-tune: random line-up bot matches (Hard and Normal,
+ * or --levels), each champion's win rate averaged over the levels, its mode factor nudged toward
  * the fair rate (50% in 2v2, 1 / players in a free-for-all), repeat. The
  * factors are for that mode only (TEAM_TUNING, FFA_TUNING or, with
  * --players 3, FFA_THREE_TUNING in
@@ -14,6 +14,9 @@
  *   --out <dir>        where round files go (default balance-out/<mode>)
  *   --start <file>     starting factors JSON (default: the mode's table as shipped)
  *   --shards <n>       parallel processes per difficulty (default 4)
+ *   --levels <a,b>     bot levels to average (default hard,normal); "expert"
+ *                      is the balance-only bot (EXPERT_OFF and RR_COURTS pass
+ *                      through to the workers, as in round-robin.ts)
  *   --gain <g>         how hard a round pushes toward the fair rate (default 1)
  *   --fresh            new line-ups every round instead of the same ones
  *                      (FRESH_BASE, default 5000, + round picks them)
@@ -60,6 +63,7 @@ const label = ffa ? `FFA (${players} players)` : "2v2";
 const table = ffa ? (players < 4 ? FFA_THREE_TUNING : FFA_TUNING) : TEAM_TUNING;
 const out = opt("--out") ?? `balance-out/${mode}`;
 const shards = +(opt("--shards") ?? 4);
+const levels = (opt("--levels") ?? "hard,normal").split(",");
 mkdirSync(out, { recursive: true });
 // A factor moves at most 12% a round, toward TARGET at GAIN per point.
 const [LO, HI, STEP] = [0.6, 1.6, 0.12];
@@ -97,7 +101,7 @@ for (let r = 1; r <= rounds; r++) {
   writeFileSync(file, JSON.stringify(factors));
   used.push(factors);
   const rates: Record<string, Record<string, number>> = {};
-  for (const difficulty of ["hard", "normal"]) {
+  for (const difficulty of levels) {
     const parts = Array.from({ length: shards }, (_, s) =>
       join(out, `round-${r}-${difficulty}-${s}.json`),
     );
@@ -148,7 +152,8 @@ for (let r = 1; r <= rounds; r++) {
         Math.max(1, games[id] ?? 0)
       ).toFixed(1);
   }
-  const avg = (id: string) => (rates[id].hard + rates[id].normal) / 2;
+  const avg = (id: string) =>
+    levels.reduce((s, l) => s + rates[id][l], 0) / levels.length;
   const next: Record<string, number> = {};
   for (const id of FIGHTER_IDS) {
     if (only && !only.includes(id)) {
@@ -174,7 +179,7 @@ for (let r = 1; r <= rounds; r++) {
   );
   for (const id of [...FIGHTER_IDS].sort((a, b) => avg(b) - avg(a)))
     console.log(
-      `  ${id.padEnd(10)} ${avg(id).toFixed(1)}%  (hard ${rates[id].hard}, normal ${rates[id].normal})  factor ${(factors[id] ?? 1).toFixed(3)} -> ${next[id].toFixed(3)}`,
+      `  ${id.padEnd(10)} ${avg(id).toFixed(1)}%  (${levels.map((l) => `${l} ${rates[id][l]}`).join(", ")})  factor ${(factors[id] ?? 1).toFixed(3)} -> ${next[id].toFixed(3)}`,
     );
   factors = next;
 }
