@@ -78,8 +78,12 @@ function measure(page: Page) {
           const range = document.createRange();
           range.selectNodeContents(n);
           r = range.getBoundingClientRect();
-        } else if (n instanceof Element) r = n.getBoundingClientRect();
-        else continue;
+        } else if (n instanceof Element) {
+          // A badge placed outside the words (the host's crown on a phone's
+          // pick corner) is not part of them.
+          if (getComputedStyle(n).position === "absolute") continue;
+          r = n.getBoundingClientRect();
+        } else continue;
         if (r.width <= 1) continue;
         left = Math.min(left, r.left);
         right = Math.max(right, r.right);
@@ -167,9 +171,20 @@ function misaligned(m: M) {
           `${name}: pictures not in one column: ${taken.map((s) => `${s.art.x}+${s.art.w}`)}`,
         );
       const textEdge = (b: Box) => (side.theirs ? b.x + b.w : b.x);
-      if (spread(taken.map((s) => textEdge(s.name))) > 1)
+      // The narrowest phones stack each seat: its picture, its name under
+      // it, both centred in the seat (pick-room.css, max-width 600px).
+      const stacked = taken.every((s) => s.name.y >= s.art.y + s.art.h - 1);
+      if (stacked) {
+        for (const s of taken) {
+          const cx = (b: Box) => b.x + b.w / 2;
+          if (!near(cx(s.art), cx(s.row), 1))
+            out.push(`${name}: picture off its seat's middle`);
+          if (!near(cx(s.text), cx(s.row), 1.5))
+            out.push(`${name}: name off its seat's middle`);
+        }
+      } else if (spread(taken.map((s) => textEdge(s.name))) > 1)
         out.push(`${name}: names not in one column`);
-      for (const s of taken) {
+      for (const s of stacked ? [] : taken) {
         if (!near(mid(s.art), mid(s.row)))
           out.push(
             `${name}: picture off its row's middle (${mid(s.art)} / ${mid(s.row)})`,
@@ -261,15 +276,12 @@ for (const size of SIZES)
         const look = await page.evaluate(() =>
           ["#chat-button", ".pick-room .room-more"].map((q) => {
             const c = getComputedStyle(document.querySelector(q)!);
-            return [c.backgroundColor, c.borderTopColor, c.color];
+            return [c.backgroundColor, c.borderTopWidth, c.color];
           }),
         );
         // Bare icons, as the Lobby's gear and chat: no block, no rim.
         for (const l of look)
-          expect(l.slice(0, 2)).toEqual([
-            "rgba(0, 0, 0, 0)",
-            "rgba(0, 0, 0, 0)",
-          ]);
+          expect(l.slice(0, 2)).toEqual(["rgba(0, 0, 0, 0)", "0px"]);
         // A hidden pick's "?" sits in its picture's middle: its ink, from
         // the picture drawn with and without it.
         const tile = page.locator(".pr-seat.is-hidden .pr-seat-art").first();
@@ -356,7 +368,9 @@ for (const size of SIZES)
             w.__push();
           });
           const rae = page.locator('.pick-room [data-room-seat="p3"]');
-          await expect(rae.locator(".pr-state.is-locked")).toBeVisible();
+          // (The narrowest phones show the state as the picture's frame:
+          // the tag is in the page, not on show.)
+          await expect(rae.locator(".pr-state.is-locked")).toHaveCount(1);
           await expect(rae).toHaveClass(/is-locked/);
           await expect(rae).not.toHaveClass(/is-hidden/);
           await expect(rae.locator(".pr-seat-fighter")).toHaveText("Tidefin");

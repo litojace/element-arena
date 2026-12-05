@@ -348,11 +348,10 @@ for (const size of SIZES)
         // (a phone shows one skill's words under the row of icons).
         await expect(room.locator(".pr-stat")).toHaveCount(3);
         await expect(room.locator(".pr-skill-btn")).toHaveCount(5);
-        await room.locator('[data-pick-skill="3"]').click();
-        await expect(room.locator('[data-pick-skill="3"]')).toHaveAttribute(
-          "aria-expanded",
-          "true",
-        );
+        await room.locator('.pr-skills [data-pick-skill="3"]').click();
+        await expect(
+          room.locator('.pr-skills [data-pick-skill="3"]'),
+        ).toHaveAttribute("aria-expanded", "true");
         if (size.phone)
           await expect(room.locator(".pr-skill-detail")).toBeVisible();
         await expect(tile).toHaveAttribute("aria-pressed", "true");
