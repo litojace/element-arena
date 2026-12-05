@@ -126,9 +126,11 @@ for (const size of SIZES)
       const ink = await petInk(page);
       const fighter = (await rects(page, "#lobby-fighter"))[0];
       const fw = fighter.r - fighter.l;
-      // A pet's size: a third to a half of the fighter's box tall.
-      expect(ink.b - ink.t).toBeGreaterThan(fw * 0.22);
-      expect(ink.b - ink.t).toBeLessThan(fw * 0.5);
+      // A pet's size: about a third of the fighter's box (its longer side:
+      // a Shellkin is wide and low, shorter still ducked into its shell).
+      const long = Math.max(ink.b - ink.t, ink.r - ink.l);
+      expect(long).toBeGreaterThan(fw * 0.22);
+      expect(long).toBeLessThan(fw * 0.5);
       // Close beside the fighter, on its left (owner, 5 Dec: "đứng sát sát
       // vô tướng"), behind its edge: never into the middle of it.
       expect(ink.r).toBeLessThan(fighter.l + fw * 0.25);

@@ -228,10 +228,10 @@ space cho tướng"), so a glance says which pet comes into the match.
   member without one keeps the row as it was beside them.
 - **Moving** (`pets/lobby-pet.ts`): in one spot, never wandering (owner,
   5 Dec: "đừng cho nó chạy lung tung, chỉ cần đứng 1 chỗ lâu lâu làm mấy
-  hành động"). Part by part as in the Plaza: it breathes, blinks, looks
-  about, stands three-quarters turned to its champion, turns its face to
-  you every 8–14 s, and every 10–16 s does one small trick where it stands
-  (a hop, a giggle, a heart or a cheer). Every pet stands on the floor
+  hành động"). Part by part as in the Plaza: it faces straight ahead, as
+  its champion does (owner, 5 Dec: "nhìn hướng thẳng phía trước ... chứ ko
+  phải 3/4"), breathes, blinks, looks about, and every 10–16 s does one
+  small trick where it stands (a hop, a giggle, a heart or a cheer). Every pet stands on the floor
   there, a floating skin too: pets fly only on the move, and land when
   their champion stands. A tap on your fighter makes it hop (a cheer after
   four taps).
@@ -239,8 +239,7 @@ space cho tướng"), so a glance says which pet comes into the match.
   stopped while a screen covers the Lobby. Measured in the cloud
   container's Chromium (844×390, 5 s): about 7 ms more script a second
   (0.12 ms a frame), the frame rate unchanged at 60. With Reduce motion or
-  at Low graphics it is one still picture, drawn once, turned to its
-  champion.
+  at Low graphics it is one still picture, drawn once, facing ahead.
 - **Tests:** `tests/visual/lobby-pet.spec.ts` at 667×375, 844×390,
   852×393 with the Dynamic Island and 1280×720: its size and place, close
   beside its fighter and drawn under it, in one spot, never over a button,

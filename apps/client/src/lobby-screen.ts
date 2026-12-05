@@ -1529,7 +1529,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       }
       // With friends the row makes room for each pet: a little more of it
       // on the left of everyone who has one (themes/poster/lobby-pet.css).
-      const pets = (pet.canvas ? 1 : 0) + seatPets.filter(Boolean).length;
+      const pets = (pet.shown ? 1 : 0) + seatPets.filter(Boolean).length;
       const row = layer.querySelector<HTMLElement>(".lobby-party")!;
       row.classList.toggle("has-pet", pets > 0);
       row.style.setProperty("--pets", String(pets));
