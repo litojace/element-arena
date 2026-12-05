@@ -451,9 +451,11 @@ export class PlazaPet {
     if (this.tagT > 0) this.drawTag(g, lift);
   }
   /**
-   * Its name over it, for a moment after a tap: a dark pill with the
-   * skin's name in its rarity's colour (as on the cards), a rarity diamond
-   * before it.
+   * Its name over it, for a moment after a tap: the skin's name in its
+   * rarity's colour (as on the cards) with a rarity diamond before it, as
+   * bare words with the thin dark outline the Plaza's names have. It sat in
+   * a dark pill; the owner's rule (5 Dec) drops a box that is only there to
+   * be read.
    */
   private drawTag(g: CanvasRenderingContext2D, lift: number) {
     const a = Math.min(1, this.tagT / 0.3),
@@ -465,30 +467,28 @@ export class PlazaPet {
     const text = this.label.toUpperCase(),
       tw = g.measureText(text).width,
       d = 4,
-      w = tw + 14 + d * 2 + 6,
-      h = 20,
-      x0 = this.x - w / 2;
-    g.fillStyle = "rgba(11,16,32,0.88)";
-    g.beginPath();
-    g.roundRect(x0, y - h, w, h, h / 2);
-    g.fill();
-    g.strokeStyle = colour;
-    g.lineWidth = 1.5;
-    g.stroke();
+      gap = 5,
+      x0 = this.x - (tw + d * 2 + gap) / 2,
+      cy = y - 10;
+    g.lineJoin = "round";
+    g.miterLimit = 2;
+    g.lineWidth = 2.6;
+    g.strokeStyle = "rgba(11,16,32,.8)";
     // The rarity diamond.
-    const cx = x0 + 9 + d,
-      cy = y - h / 2;
-    g.fillStyle = colour;
+    const cx = x0 + d;
     g.beginPath();
     g.moveTo(cx, cy - d);
     g.lineTo(cx + d, cy);
     g.lineTo(cx, cy + d);
     g.lineTo(cx - d, cy);
     g.closePath();
+    g.stroke();
+    g.fillStyle = colour;
     g.fill();
     g.textAlign = "left";
     g.textBaseline = "middle";
-    g.fillText(text, cx + d + 5, cy + 1);
+    g.strokeText(text, cx + d + gap, cy + 1);
+    g.fillText(text, cx + d + gap, cy + 1);
     g.restore();
   }
 }

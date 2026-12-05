@@ -703,7 +703,10 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
 
 - **Tap a pet** (yours or anyone's): it does a trick (a hop, a spin, a
   cheer or a giggle, in turn), and its name shows over it for 2.4 s, with
-  a little sparkle. This is only on your screen. It opens no card.
+  a little sparkle. This is only on your screen. It opens no card. The
+  name is bare words in its rarity's colour behind a rarity diamond, with
+  the thin dark outline the Plaza's names have; it sat in a dark pill until
+  the owner's rule against boxes kept only to be read (5 Dec).
 - **It joins in its person's emotes:**
   - a hop for a wave;
   - hearts for a heart;
