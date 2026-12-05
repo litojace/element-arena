@@ -1,7 +1,7 @@
 /**
  * One shard of 2v2 bot matches with random teams (used by tune-teams.ts).
  *
- *   npx tsx scripts/balance/teams-worker.ts <factors.json|-> <shard> <shards> <matches> <hard|normal> <out.json>
+ *   npx tsx scripts/balance/teams-worker.ts <factors.json|-> <shard> <shards> <matches> <expert|hard|normal> <out.json>
  *
  * Teams are drawn from a fixed seed, so every round plays the same line-ups
  * and only the 2v2 factors change between rounds. Writes
@@ -15,9 +15,12 @@ import {
 } from "../../packages/shared/src/index.ts";
 import { Arena } from "../../apps/server/src/simulation.ts";
 import {
+  BALANCE_PROFILES,
   BOT_PROFILES,
   BotBrain,
+  EXPERT_FLAGS,
   type BotDifficulty,
+  type BotLevel,
 } from "../../apps/server/src/bot.ts";
 
 const [factorsFile, shard, shards, matches, difficulty, out] =
@@ -30,6 +33,15 @@ for (const [d, o] of Object.entries(
   JSON.parse(process.env.BOT_OVERRIDE ?? "{}") as Record<string, object>,
 ))
   Object.assign(BOT_PROFILES[d as BotDifficulty], o);
+// "expert" plays the balance-only bot; EXPERT_OFF (comma-separated
+// ExpertFlags, e.g. lookAhead) switches some of its behaviours off, as in
+// round-robin.ts.
+for (const flag of process.env.EXPERT_OFF?.split(",").filter(Boolean) ?? []) {
+  if (!EXPERT_FLAGS.includes(flag as never))
+    throw new Error(`unknown expert flag ${flag}`);
+  BALANCE_PROFILES.expert.expert![flag as (typeof EXPERT_FLAGS)[number]] =
+    false;
+}
 
 // TEAMS_SEED picks another set of line-ups (to check tuned factors on fresh matches).
 let seed =
@@ -46,12 +58,14 @@ for (let m = 0; m < +matches; m++) {
   if (only && !pick.some((id) => only.includes(id))) continue;
   if (m % +shards !== +shard) continue;
   const arena = new Arena(`teams-${m}`, "teams");
+  // RR_COURTS=1: a random court and the round's spawn zones, as real rooms play.
+  if (process.env.RR_COURTS === "1") arena.rotateArenas = true;
   // Join order alternates teams: 0 and 2 blue, 1 and 3 red.
   pick.forEach((c, i) => {
     arena.add(`P${i}`, `P${i}`, c);
     arena.bots.set(
       `P${i}`,
-      new BotBrain(`P${i}`, difficulty as BotDifficulty, 1000 + m * 13 + i),
+      new BotBrain(`P${i}`, difficulty as BotLevel, 1000 + m * 13 + i),
     );
   });
   arena.start();
