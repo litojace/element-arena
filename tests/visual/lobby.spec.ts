@@ -1641,7 +1641,8 @@ test("on a 667x375 phone the cards' lines and the mode screen's words read in fu
           };
         }),
       );
-    expect(fit.length).toBe(10);
+    // Four cards and five tiles (no Plaza tile: it is its own tab).
+    expect(fit.length).toBe(9);
     for (const f of fit) {
       expect(f.height, f.what).toBeGreaterThanOrEqual(44);
       expect(f.inside, `${f.what}'s words inside it`).toBe(true);
