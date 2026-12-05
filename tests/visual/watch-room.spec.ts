@@ -346,10 +346,23 @@ test("a player sees a watcher's cheer, and Mute others hides it", async ({
     await page.click("#battle-chat");
     await page.click("[data-battle-mute]");
     await page.click("#battle-chat");
-    await cheer(2);
-    await expect(page.locator(".battle-chat-feed li.is-watcher")).toHaveCount(
-      1,
+    // A feed line lives 5 s (chat.css battle-chat-line), and CI's slow
+    // renderer can take that long to open, mute and close: the first cheer
+    // may be gone by now. What counts is that the muted cheer adds nothing.
+    await page.evaluate(() =>
+      document
+        .querySelectorAll(".battle-chat-feed li")
+        .forEach((li) => li.setAttribute("data-seen", "")),
     );
+    await cheer(2);
+    // Read once, well inside a line's 5 s: an auto-retrying toHaveCount
+    // would wait until a wrongly shown line faded and pass anyway.
+    await page.waitForTimeout(600);
+    expect(
+      await page
+        .locator(".battle-chat-feed li.is-watcher:not([data-seen])")
+        .count(),
+    ).toBe(0);
   } finally {
     await context.close();
   }
