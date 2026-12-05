@@ -9179,6 +9179,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       kind,
       fighterDepth(y) - 0.0001,
       reducedMotion,
+      layoutOf(state ?? {}).hazards,
     );
   }
   /** Freeze, shake, flash and rumble for one hit, scaled by its size. */

@@ -29,7 +29,9 @@ describe("court names and tips", () => {
   it("shows a court in the player's language, and another arena by its own name", () => {
     useLanguage(MESSAGES.vi as never);
     expect(arenaName("classic")).toBe("Võ Đường Trúc");
-    expect(arenaTip("tide-pools")).toBe((MESSAGES.vi as Record<string, string>)["match.arena.tide-pools.tip"]);
+    expect(arenaTip("tide-pools")).toBe(
+      (MESSAGES.vi as Record<string, string>)["match.arena.tide-pools.tip"],
+    );
     expect(arenaName("lagoon")).toBe(ARENAS.lagoon.name);
     useLanguage(MESSAGES.en as never);
     expect(arenaName("classic")).toBe("Bamboo Dojo");
