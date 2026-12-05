@@ -463,6 +463,9 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
     dodge: 0.8,
     think: 0.08,
     rest: 0,
+    // Stands its ground on an opponent's Aftershock, as players should (owner,
+    // 5 Dec 2026: Hard walked out of it and lost every melee duel to Terradon).
+    expert: { ...RAID_BOT_PROFILES.hard.expert!, standQuakes: true },
   },
 };
 /**

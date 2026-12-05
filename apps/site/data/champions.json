@@ -164,7 +164,7 @@
     "role": "Burst damage fighter",
     "description": "A stout magma newt with a living flame crest. Layers burns, hits hardest up close. Small but spicy.",
     "color": "#ff7a4f",
-    "health": 158,
+    "health": 150,
     "speed": 240,
     "reach": 170,
     "basic": {
@@ -181,7 +181,7 @@
         "icon": "crest-flare",
         "description": "A short cone of fire for half a second. Burns.",
         "kind": "cone",
-        "damage": 3,
+        "damage": 4,
         "cooldown": 8,
         "status": "burn"
       },
@@ -498,7 +498,7 @@
         "icon": "prism-shot",
         "description": "Fling a crystal shard that slows.",
         "kind": "projectile",
-        "damage": 22,
+        "damage": 28,
         "cooldown": 6,
         "status": "slow"
       },
@@ -971,7 +971,7 @@
       {
         "name": "Shell Up",
         "icon": "shell-up",
-        "description": "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
+        "description": "Shell up for 1.5 seconds (you can't move): take 45% less damage, bounce 40% of shots back and heal, then burst out, shoving enemies away.",
         "kind": "rest",
         "damage": 0,
         "cooldown": 16,

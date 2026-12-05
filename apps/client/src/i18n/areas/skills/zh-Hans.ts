@@ -133,7 +133,7 @@ const lines: Lines<typeof skills> = {
     "缩进壳里沿瞄准方向射出，最多在 2 面墙上反弹，把敌人撞开。",
   "skills.name.shell-up": "缩壳",
   "skills.text.shell-up":
-    "缩进壳里 1.5 秒（无法移动）：受到的伤害减少 45% 并回复生命，然后破壳而出推开敌人。",
+    "缩进壳里 1.5 秒（无法移动）：受到的伤害减少 45%，反弹 40% 的飞行攻击并回复生命，然后破壳而出推开敌人。",
   "skills.name.aftershock": "余震",
   "skills.text.aftershock":
     "你周围的地面震动 3 秒：移动的敌人会受伤并减速；冲刺或跳跃的会被眩晕。",

@@ -139,3 +139,21 @@ describe("Facet Guard", () => {
     expect(strike.back).toBe(0);
   });
 });
+
+describe("Shell Up", () => {
+  it("bounces 40% of a shot back at the shooter in PvP, not a strike", () => {
+    const hit = (by: CharacterId) => {
+      const a = arena("terradon", by);
+      const [me, them] = a.players;
+      a.status(me, "shell", 1.5);
+      const [mine, theirs] = [me.hp, them.hp];
+      a.damage(me, 20, "them", CHARACTERS[by].basic);
+      return { taken: mine - me.hp, back: theirs - them.hp };
+    };
+    expect(STATUS_RULES.shellReflection).toBe(0.4);
+    const shot = hit("voltkit");
+    expect(shot.taken).toBeCloseTo(20 * STATUS_RULES.shellReduction);
+    expect(shot.back).toBeCloseTo(8);
+    expect(hit("cindrake").back).toBe(0);
+  });
+});

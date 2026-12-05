@@ -70,6 +70,7 @@ describe("expert bot", () => {
       lookAway: true,
       jumpSeeds: true,
       dodgeMarks: true,
+      standQuakes: true,
     });
     expect(BOT_PROFILES.normal.expert).toEqual({
       lookAway: true,
@@ -255,8 +256,9 @@ describe("expert bot", () => {
       expect(input.dash).toBe(false);
       expect(input.jump).toBe(false);
     }
-    // Hard (what players meet) still walks out at full speed.
-    expect(step(think(a, "hard"))).toBeGreaterThan(quake.quake!.move);
+    // Hard stands its ground too (owner, 5 Dec 2026); Normal walks out.
+    expect(step(think(a, "hard"))).toBeLessThan(quake.quake!.move);
+    expect(step(think(a, "normal"))).toBeGreaterThan(quake.quake!.move);
     // Off the shaking ground, the expert moves as it likes.
     a.zones = [];
     expect(step(think(a, "expert"))).toBeGreaterThan(quake.quake!.move);

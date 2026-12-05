@@ -142,7 +142,7 @@ const lines: Lines<typeof skills> = {
     "Sal disparado en tu caparazón hacia donde apuntas, rebotando en hasta 2 paredes y apartando enemigos.",
   "skills.name.shell-up": "A la Concha",
   "skills.text.shell-up":
-    "Métete en tu caparazón por 1.5 segundos (no te mueves): recibes 45% menos daño y te curas, luego sales de golpe empujando enemigos.",
+    "Métete en tu caparazón por 1.5 segundos (no te mueves): recibes 45% menos daño, devuelves el 40% de los disparos y te curas, luego sales de golpe empujando enemigos.",
   "skills.name.aftershock": "Réplica",
   "skills.text.aftershock":
     "El suelo a tu alrededor tiembla por 3 segundos: los enemigos que se mueven reciben daño y se ralentizan; un impulso o salto los aturde.",

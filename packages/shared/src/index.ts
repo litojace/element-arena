@@ -233,6 +233,11 @@ export const STATUS_RULES = {
   sleepVulnerability: 1.2,
   /** Shell Up: damage multiplier while in the shell. */
   shellReduction: 0.55,
+  /**
+   * Share of a shot or beam that bounces off Shell Up back to the shooter
+   * (5 Dec 2026): the shell is Terradon's answer to being kited.
+   */
+  shellReflection: 0.4,
   /** Sloth Time: speed multiplier inside the bubble (movement and enemy shots). */
   warpMultiplier: 0.35,
   /** Black Ice: how much grip a sliding fighter keeps (its acceleration multiplier). */
@@ -896,7 +901,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     description:
       "A stout magma newt with a living flame crest. Layers burns, hits hardest up close. Small but spicy.",
     color: 0xff7a4f,
-    health: 158,
+    health: 150,
     speed: 240,
     basic: basic(
       "cinder-snap",
@@ -912,7 +917,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "crest-flare",
         "Crest Flare",
         "cone",
-        3,
+        4,
         8,
         "A short cone of fire for half a second. Burns.",
         {
@@ -1086,10 +1091,10 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "prism-shot",
         "Prism Shot",
         "projectile",
-        22,
+        28,
         6,
         "Fling a crystal shard that slows.",
-        { speed: 700, radius: 20, status: "slow", statusDuration: 1 },
+        { speed: 900, radius: 20, status: "slow", statusDuration: 1 },
       ),
       ability(
         "shatter-paw",
@@ -1317,7 +1322,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "rest",
         0,
         16,
-        "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
+        "Shell up for 1.5 seconds (you can't move): take 45% less damage, bounce 40% of shots back and heal, then burst out, shoving enemies away.",
         {
           duration: 1.5,
           heal: 7,
@@ -1707,7 +1712,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         12,
         "A freezing cone for 1 second that slows. Four breaths in a row freeze an enemy solid.",
         {
-          range: 230,
+          range: 270,
           arc: 0.7,
           duration: 1,
           tickDelay: 0.1,

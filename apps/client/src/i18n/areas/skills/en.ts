@@ -160,7 +160,7 @@ export const skills = {
     "Shoot along your aim in your shell, bouncing off up to 2 walls and knocking enemies aside.",
   "skills.name.shell-up": "Shell Up",
   "skills.text.shell-up":
-    "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
+    "Shell up for 1.5 seconds (you can't move): take 45% less damage, bounce 40% of shots back and heal, then burst out, shoving enemies away.",
   "skills.name.aftershock": "Aftershock",
   "skills.text.aftershock":
     "The ground around you shakes for 3 seconds: enemies who move are hit and slowed; a dash or jump stuns them.",
