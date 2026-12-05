@@ -990,10 +990,18 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     );
     layer.classList.toggle("is-covered", covered);
     // The den (lobby-dens.css) also rests under a sheet, and for a few
-    // seconds once the Lobby shows again (denSettle).
-    const panel = !!document.querySelector(".ui-panel:not([data-ui-leaving])");
+    // seconds once the Lobby shows again (denSettle). Not under the den
+    // picker: that is where you look at it (owner, 5 Dec: a den chosen
+    // there stood still a while), nor once its purchase confirmation
+    // closes over it.
+    const picking = !!document.querySelector(
+      `#${DEN_PICKER}:not([data-ui-leaving])`,
+    );
+    const panel = !!document.querySelector(
+      `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
+    );
     layer.classList.toggle("has-panel", panel);
-    if (denAway && !covered && !panel) denSettle();
+    if (denAway && !covered && !panel && !picking) denSettle();
     denAway = covered || panel;
     // A screen opened while the Today cards were still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
@@ -1238,7 +1246,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // a control off the stage (the rail, a card, the top bar), which mostly
   // opens a screen that loads a moment before syncCovered sees it, and for
   // DEN_SETTLE_MS once the Lobby shows again, when the next tap often
-  // comes. Taps on the stage (the arrows, the fighter) leave it moving.
+  // comes. Taps on the stage (the arrows, the fighter) leave it moving, and
+  // the sofa icon and the den picker's tiles wake it: you came to see the
+  // den, so it moves at once (owner, 5 Dec).
   let denTimer = 0;
   let denAway = false;
   function denSettle() {
@@ -1249,10 +1259,18 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       DEN_SETTLE_MS,
     );
   }
+  function denWake() {
+    clearTimeout(denTimer);
+    layer.classList.remove("is-settling");
+  }
   const onTapDown = (event: PointerEvent) => {
     const at = event.target as Element | null;
     if (!at?.closest?.("button, a, [role='button']")) return;
     if (at.closest(".lobby-stage")) return;
+    // The sofa, and any tap while the picker is up (its tiles, a purchase's
+    // confirmation over it).
+    if (at.closest("[data-hub-den]") || document.getElementById(DEN_PICKER))
+      return denWake();
     denSettle();
   };
   document.addEventListener("pointerdown", onTapDown, true);
@@ -1633,6 +1651,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
  * around), not between the taps of one going from screen to screen.
  */
 const DEN_SETTLE_MS = 10_000;
+/** The den picker's sheet (lobby-den-picker.ts): the den never rests under it. */
+const DEN_PICKER = "den-picker";
 /** Time left as h:mm (whole minutes, rounded up). */
 export function goldenClock(ms: number) {
   const minutes = Math.max(1, Math.ceil(ms / 60_000));

@@ -77,6 +77,21 @@ const shownDen = (page: Page) =>
     const den = document.getElementById("lobby-den")!;
     return den.querySelector(":scope > svg") ? den.dataset.den : undefined;
   });
+/** How many of the den's pieces are moving now. */
+const denMoving = (page: Page) =>
+  page.evaluate(
+    () =>
+      document
+        .getAnimations()
+        .filter(
+          (a) =>
+            a.playState === "running" &&
+            (a.effect as KeyframeEffect | null)?.target instanceof Element &&
+            ((a.effect as KeyframeEffect).target as Element).classList.contains(
+              "den-m",
+            ),
+        ).length,
+  );
 
 for (const size of SIZES) {
   const name = `${size.width}x${size.height}${size.inset ? "-notch" : ""}`;
@@ -601,20 +616,7 @@ test("the den moves while you linger and rests while you go from screen to scree
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
   const errors = await openLobby(page);
-  const running = () =>
-    page.evaluate(
-      () =>
-        document
-          .getAnimations()
-          .filter(
-            (a) =>
-              a.playState === "running" &&
-              (a.effect as KeyframeEffect | null)?.target instanceof Element &&
-              (
-                (a.effect as KeyframeEffect).target as Element
-              ).classList.contains("den-m"),
-          ).length,
-    );
+  const running = () => denMoving(page);
   await expect.poll(running).toBeGreaterThan(0);
   // A tap on the stage (the next fighter) leaves it moving.
   await page.click('[data-lobby-step="1"]');
@@ -636,5 +638,61 @@ test("the den moves while you linger and rests while you go from screen to scree
   await expect
     .poll(running, { timeout: 15_000, intervals: [500] })
     .toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test("every den's drawing loads behind the loading screen", async ({
+  page,
+}) => {
+  // owner, 5 Dec: better a moment's wait at the start than a den that
+  // shows late (accounts.ts warmLobby, lobby-dens preloadDens).
+  const asked = new Set<string>();
+  page.on("request", (r) => {
+    const m = /lobby-dens\/dens\/([a-z]+)\.ts/.exec(r.url());
+    if (m) asked.add(m[1]);
+  });
+  await page.setViewportSize({ width: 844, height: 390 });
+  await skipTour(page);
+  const errors = await openLobby(page);
+  await expect.poll(() => [...asked].sort()).toEqual([...DENS].sort());
+  expect(errors).toEqual([]);
+});
+
+test("a den you choose moves at once, even right after another screen", async ({
+  page,
+}) => {
+  // The owner (5 Dec): a den chosen in the picker stood still a while
+  // before it moved. The picker is where you look at the den, so it never
+  // rests the den, and the sofa icon or a tile wakes a den still resting
+  // from the screen before (lobby-screen.ts denSettle).
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await skipTour(page);
+  const errors = await openLobby(page);
+  const running = () => denMoving(page);
+  await expect.poll(running).toBeGreaterThan(0);
+  // A screen just closed: the den rests…
+  await page.click('.lobby-rail [data-lobby-action="missions"]');
+  await expect(
+    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
+  expect(await running()).toBe(0);
+  // …and the sofa wakes it: it moves behind the picker,
+  await page.locator("#hub-den").click();
+  const sheet = page.locator("#den-picker");
+  await expect(sheet).toBeVisible();
+  await expect.poll(running, { timeout: 2000 }).toBeGreaterThan(0);
+  // the den you pick moves as soon as it shows,
+  await sheet.locator('[data-den="tree"]').click();
+  await expect.poll(() => shownDen(page)).toBe("tree");
+  await expect.poll(running, { timeout: 2000 }).toBeGreaterThan(0);
+  // and keeps moving once the picker closes.
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
+  await page.waitForTimeout(600);
+  expect(await running()).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });

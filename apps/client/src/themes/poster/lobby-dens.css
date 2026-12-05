@@ -50,7 +50,8 @@
    a sheet (has-panel), from a tap off the stage and for 10 s once the
    Lobby shows again (is-settling): its SVG pieces lay out every frame
    they move, which tripled a screen's layouts as it opened
-   (panel-open-budget.spec.ts, lobby-screen.ts denSettle). Paused, not
+   (panel-open-budget.spec.ts, lobby-screen.ts denSettle). Never under
+   the den picker, where you look at it (owner, 5 Dec). Paused, not
    stopped: it picks up where it was. */
 :root[data-ui="poster"] .lobby-layer.is-covered .den-art .den-m,
 :root[data-ui="poster"] .lobby-layer.has-panel .den-art .den-m,
