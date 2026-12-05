@@ -67,7 +67,7 @@ on). Step 4 is left to the owner, on the old account.
   - Fri 4 Dec: Found a bug?
   - Sat 5 Dec: Bring your friends.
   - Then Mon/Wed/Fri: 2v2, Pyranda, skins Reel, free-for-all, the Spire.
-- **Pictures:** `apps/site/social/`, served at elementarenausa.com/social/,
+- **Pictures:** `apps/site/social/`, served at tussletails.com/social/ (elementarenausa.com/social/ until 4 Dec),
   where Meta fetches them. All were retaken on main on 28 Nov after that
   day's UI merges: #673 colours, #674 Settings, the new champion moves,
   #711. A preview page for the owner:
@@ -120,12 +120,12 @@ Watch main instead: `git log` on `apps/client` since the last change to
 
 > You run the game Element Arena's Instagram account, @elementarena.usa, for its owner, who asked Claude sessions to post and look after comments for them (27 Nov 2026), with full say over what helps the game grow, except paid ads. Times are US Pacific (America/Los_Angeles). The owner writes Vietnamese: report to them in Vietnamese.
 >
-> The game is in OPEN BETA on the web (free in the browser at play.elementarenausa.com, link in bio); the iPhone and Android apps come later, with more champions, skins and features. Never give a date or promise a particular champion, skin or feature.
+> The game is in OPEN BETA on the web (free in the browser at play.tussletails.com, link in bio); the iPhone and Android apps come later, with more champions, skins and features. Never give a date or promise a particular champion, skin or feature.
 >
 > 1. Get the repository litojace/element-arena at its latest main (`git clone --depth 1 https://github.com/litojace/element-arena`, or `git fetch origin main && git checkout -q origin/main`). Read docs/instagram.md (the open beta rules at the top, and "Running the account"): its rules bind you. Don't push anything, open pull requests, or change files in the repo in this run.
 > 2. Post what is due: `NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs due`. The script holds the rules (approval, the pause switch, nothing twice, nothing far out of its moment). Never post anything by any other means, and never post anything not in scripts/instagram/plan.json. If it fails, run it once more; if it fails again, report the error.
 > 3. Comments: `NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs comments` lists the comments to deal with. For each:
->    - thanks, praise, emoji, simple questions: reply briefly and warmly in the commenter's language, with `publish.mjs reply <comment-id> <text>`. Usual answers: it's an open beta, free in the browser on phone, tablet or computer, link in bio (elementarenausa.com); on iPhone, the TestFlight beta first: install TestFlight, then the link in bio → Join the iPhone beta (100 places; the account's iPhone beta post shows how); the App Store and Android apps come later with more (no date); Android: in Chrome, the ⋮ menu, then Install app; anyone else who wants fullscreen: the game's own steps under the gear (⚙).
+>    - thanks, praise, emoji, simple questions: reply briefly and warmly in the commenter's language, with `publish.mjs reply <comment-id> <text>`. Usual answers: it's an open beta, free in the browser on phone, tablet or computer, link in bio (tussletails.com); on iPhone, the TestFlight beta first: install TestFlight, then the link in bio → Join the iPhone beta (100 places; the account's iPhone beta post shows how); the App Store and Android apps come later with more (no date); Android: in Chrome, the ⋮ menu, then Install app; anyone else who wants fullscreen: the game's own steps under the gear (⚙).
 >    - a bug report or a problem with the game: reply with a short thank-you (e.g. that it's been passed on to the team, and that in the game the gear (⚙), then Help, then Report a problem works too), and put the player's words, the post and a link in the report for the owner.
 >    - spam, scams, links to other sites, insults, harassment: hide with `publish.mjs hide <comment-id>`.
 >    - complaints, payments or purchases, accounts, personal data, someone who seems to be a child sharing personal details, press, business or partnership offers, anything legal or about security, or anything you're unsure of: don't reply; put it in the report for the owner.
