@@ -4917,15 +4917,24 @@ const pairs = (...rects: Rect[]): Rect[] =>
  * ring's middle kept clear (tests/unit/court-layout.test.ts). The ids stay:
  * match history, the client's art keys and older builds use them.
  */
-/** Bamboo Dojo: paper screens, stone lanterns and bamboo planters. */
-const DOJO: Rect[] = pairs(
-  // Paper screens, long and low.
-  { x: 540, y: 220, w: 200, h: 60 },
-  // Stone lanterns.
-  { x: 470, y: 480, w: 80, h: 80 },
-  // Bamboo planters.
-  { x: 600, y: 580, w: 50, h: 140 },
-);
+/**
+ * Bamboo Dojo: paper screens, stone lanterns and bamboo planters, with one
+ * lantern in the middle. Without it the open middle let Pangrove's dives win
+ * three games in four against the Expert bot (77%, 62% with it: 408 games
+ * each, two seeds).
+ */
+const DOJO: Rect[] = [
+  // The middle lantern.
+  { x: 760, y: 410, w: 80, h: 80 },
+  ...pairs(
+    // Paper screens, long and low.
+    { x: 540, y: 220, w: 200, h: 60 },
+    // Stone lanterns.
+    { x: 470, y: 480, w: 80, h: 80 },
+    // Bamboo planters.
+    { x: 600, y: 580, w: 50, h: 140 },
+  ),
+];
 /** Lily Marsh: hollow logs and frog statues round two lily ponds. */
 const MARSH: Rect[] = pairs(
   // Hollow logs.

@@ -83,8 +83,8 @@ test("Grumblecrag raid plays on the court with broken pillars", async ({ page },
 // to be drawn over the stone's raised top, looking like it passed through).
 test("a block's picture is exactly its solid area", async ({ page }, info) => {
   const errors = await openHub(page);
-  // The top-left block's footprint is 490–580 × 240–370; the shot is just behind it.
-  const shot: [number, number] = [535, 212];
+  // The top folding screen's footprint is 540–740 × 220–280; the shot is just behind it.
+  const shot: [number, number] = [640, 192];
   const enter = async (shots: [number, number][]) => {
     await page.evaluate(
       (shots) => (window as any).__room("practice", { arena: "classic", character: "tidefin", pos: [300, 760, 1300, 760], shots }),
@@ -105,8 +105,8 @@ test("a block's picture is exactly its solid area", async ({ page }, info) => {
     width: (x1 - x0) * s,
     height: (y1 - y0) * s,
   });
-  const stone = clip(495, 250, 575, 362);
-  const behind = clip(510, 196, 560, 234);
+  const stone = clip(545, 230, 735, 275);
+  const behind = clip(615, 176, 665, 214);
   const withShot = { stone: await page.screenshot({ clip: stone }), behind: await page.screenshot({ clip: behind }) };
   await snap(page, info, "shot-behind-block");
   await enter([]);
