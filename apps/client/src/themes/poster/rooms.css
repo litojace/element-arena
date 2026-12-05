@@ -306,19 +306,9 @@
   font-weight: 600;
   opacity: 0.75;
 }
-/* The mode's word in the paper twin nearest its badge's field. */
-:root[data-ui="poster"] .rooms-kind-word.is-duel {
-  color: var(--tx-time-paper);
-}
-:root[data-ui="poster"] .rooms-kind-word.is-teams {
-  color: var(--sev-warn-paper);
-}
-:root[data-ui="poster"] .rooms-kind-word.is-ffa {
-  color: var(--tx-new-paper);
-}
-:root[data-ui="poster"] .rooms-kind-word.is-roulette {
-  color: var(--tx-coin-paper);
-}
+/* The mode's word stays ink: the badge beside it carries the mode's colour
+   (rule 2: the --tx and --sev tones mean states, not modes). It takes the
+   --mode-* tokens once #956 defines them. */
 :root[data-ui="poster"] .rooms-line b {
   font-weight: 800;
 }
