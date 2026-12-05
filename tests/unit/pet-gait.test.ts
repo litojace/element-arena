@@ -6,6 +6,7 @@ import {
 } from "../../packages/shared/src/pets";
 import {
   PET_FLIGHT,
+  PET_FOLLOW_SCALE,
   PetGait,
   petFlies,
   petLift,
@@ -33,7 +34,7 @@ describe("how a pet gets about (pet-gait.ts)", () => {
     expect(g.air).toBe(0);
     run(g, true, 0.6);
     expect(g.air).toBeGreaterThan(0.95);
-    expect(g.lift(0)).toBeGreaterThan(PET_FLIGHT.height - 1);
+    expect(g.lift(0)).toBeGreaterThan(PET_FLIGHT.height * PET_FOLLOW_SCALE - 1);
     // A pause shorter than landAfter: still aloft.
     run(g, false, PET_FLIGHT.landAfter * 0.5);
     expect(g.airborne).toBe(true);
@@ -76,7 +77,7 @@ describe("how a pet gets about (pet-gait.ts)", () => {
     expect(floaty.length).toBeGreaterThan(0);
     for (const s of floaty) {
       const g = new PetGait(s);
-      expect(g.height).toBe(PET_FLIGHT.floatHeight);
+      expect(g.height).toBe(PET_FLIGHT.floatHeight * PET_FOLLOW_SCALE);
       run(g, false, 1);
       for (const t of [0, 0.5, 1.7])
         expect(petLift(s, false, t, true, g)).toBe(0);

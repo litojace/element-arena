@@ -18,7 +18,7 @@ import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
  * để tiết kiệm space"). Its shadow, flight and steps scale with it. The
  * Shop's stage shows it at its own size.
  */
-export const PET_FOLLOW_SCALE = 1;
+export const PET_FOLLOW_SCALE = 0.85;
 
 export const PET_FLIGHT = {
   /** How high a flier flies (px: the Plaza's and the battle's). */
