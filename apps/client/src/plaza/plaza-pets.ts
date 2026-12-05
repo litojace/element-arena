@@ -67,6 +67,13 @@ export const PET_RIG_MAX = 12;
 /** Further than this (a teleport, joining): it is just there. */
 const SNAP = 320;
 /**
+ * The longest step a pet takes in one frame (seconds). It moves by the
+ * time that really passed, as its person does, so a slow phone's long
+ * frames don't leave it behind; past this (a frame of a quarter second,
+ * 4 fps) it eases after them instead of leaping.
+ */
+export const PET_STEP_MAX = 0.25;
+/**
  * Its errands (pet-roam.ts): well-behaved at heel (owner, 4 Dec: "đứng
  * ngoan ngoãn hơn"), its first errand after 5 s of its person standing
  * still and then one every 9–16 s: a stroll at about a quarter of a

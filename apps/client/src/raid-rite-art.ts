@@ -161,7 +161,7 @@ const buffs: Record<
     art: `<circle cx="27" cy="45" r="21" fill="currentColor" fill-opacity=".12" stroke-dasharray="12 7"/><path d="m12 61 30-32M74 96q10-8 20 0t20 0 20 0 20 0M74 106q10-6 20 0t20 0 20 0 20 0" fill="none"/>${arrow(54, 51, 14)}${paw(113, 32, 0.62)}<rect x="73" y="47" width="80" height="46" rx="15" fill="#203b4b" stroke-opacity=".6"/>`,
     value: "+15%",
     unit: "water speed",
-    trigger: "Bubbles cannot root you",
+    trigger: "Bubbles can’t root you",
   },
   lamplighter: {
     art: `${lantern(29, 55)}<path d="M7 18h10m-5-5v10" stroke="#ffe9a6"/>${arrow(54, 51, 14)}${heart(113, 51, 1.55)}${plus(113, 27, 0.45)}`,
