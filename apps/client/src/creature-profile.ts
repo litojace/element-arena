@@ -59,6 +59,9 @@ export function profileFaceOrder(
       : ["flame", "earFar", "head", "ears", "eyes"];
   if (id === "tidefin" && dir !== "up")
     return ["earFar", "head", "flame", "ears", "eyes"];
+  // Small round ears on the side of the head: the near one shows over it.
+  if ((id === "pangrove" || id === "mossloth") && dir !== "up")
+    return ["earFar", "head", "ears", "eyes", "flame"];
   return dir !== "up" && id === "voltkit"
     ? ["earFar", "head", "ears", "eyes", "flame"]
     : ["earFar", "ears", "head", "eyes", "flame"];
@@ -72,13 +75,15 @@ export function profilePartOrder(
   const face = profileFaceOrder(id, dir);
   if (dir !== "up")
     // A skin's headwear on an animated crest rides the head, over the face.
+    // Mystowl's folded wing is its near wing: on its side, over the body.
     return [
       "tail",
-      "wings",
+      ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
       "armL",
       "legL",
       "legR",
       "body",
+      ...(id === "mystowl" ? (["wings"] as CreaturePart[]) : []),
       "armR",
       ...face,
       "hat",
@@ -237,6 +242,16 @@ export function creatureProfile(
 ): { layers: Record<CreaturePart, string>; defs: string } {
   const { palette: p, prefix, mood, eye, expression } = drawing;
   const back = direction === "up";
+  /**
+   * Whether the champion's own left side faces the viewer: true facing
+   * left (the view shows its left side), false facing right (the same
+   * drawing mirrored shows its right side). A piece worn on one side (a
+   * magnet on one ear, a visor over one eye, a bracer on one arm) goes on
+   * the near side only when that is its side, so the side views agree with
+   * the front. Held props stay in the near paw either way, which the
+   * attacks swing.
+   */
+  const leftNear = direction === "left";
   const body = `url(#${prefix}-body)`,
     face = `url(#${prefix}-face)`,
     pearl = `url(#${prefix}-pearl)`,
@@ -477,9 +492,11 @@ export function creatureProfile(
         path("M115 73L127 60L122 77Z", p.mid, ' stroke="none"') +
         line("M116 73l8-9", p.light, 1.4, 0.6);
     if (!back)
+      // The far horn stands just ahead of the near one, its base behind the
+      // head: seen side on, the two horns are side by side across the head.
       profiles.earFar =
-        path("M77 77Q73 65 58 50L64 81Z", p.dark) +
-        path("M69 73L62 59L67 76Z", p.mid, ' stroke="none"');
+        path("M93 76Q97 63 117 49L111 81Z", p.dark) +
+        path("M101 72L112 59L107 76Z", p.mid, ' stroke="none"');
     profiles.flame = back
       ? path(
           "M76 64Q60 40 82 15Q80 39 96 43Q89 17 109 4Q104 31 119 38Q127 24 128 19Q145 46 127 65Z",
@@ -537,11 +554,16 @@ export function creatureProfile(
           "M115 124Q134 115 146 97Q144 114 150 111Q147 126 136 132Q140 141 119 146Z",
           p.accent,
         ) + line("M120 137Q136 122 143 107", p.glow, 1.8, 0.7);
-    // The wrist band is part of the near forearm, so it follows the paw.
-    if (!back)
+    // The wrist band is on its right forearm (the front's left), so it
+    // follows that paw: the near one facing right, the far one facing left.
+    if (!back && !leftNear)
       profiles.armR +=
         path("M101 139Q111 143 121 139V146Q111 150 101 146Z", p.accent) +
         e(111, 144, 2, 2, p.glow, ' stroke="none"');
+    if (!back && leftNear)
+      profiles.armL +=
+        path("M67 139Q77 143 87 139V146Q77 150 67 146Z", p.accent) +
+        e(77, 144, 2, 2, p.glow, ' stroke="none"');
     if (back)
       profiles.body += [121, 137, 153]
         .map((y) => path(`M91 ${y + 5}L100 ${y - 5}L109 ${y + 5}Z`, p.accent))
@@ -1137,7 +1159,8 @@ export function creatureProfile(
     } else {
       profiles.ears = ear(112, 24, 6);
       profiles.earFar = ear(90, 28, -2);
-      profiles.flame = magnet(114, 30);
+      // On its left ear: the near ear facing left, the far one facing right.
+      profiles.flame = leftNear ? magnet(114, 30) : magnet(90, 34, -1);
       profiles.head =
         path(
           "M128 88Q127 60 102 56Q80 52 68 66Q62 74 62 84Q56 90 52 94Q49 98 53 100Q59 104 66 104Q72 116 90 120Q118 122 126 102Z",
@@ -1327,9 +1350,10 @@ export function creatureProfile(
         "#ffffff",
         ' opacity=".9" stroke="none"',
       );
+      // The far fin sweeps back as the near one does, behind the body.
       profiles.armL = flap(
-        "M92 128Q72 112 60 120Q54 132 68 142Q82 146 92 138Z",
-        "M88 132Q76 124 64 124",
+        "M90 126Q112 106 132 112Q140 126 124 138Q108 144 90 136Z",
+        "M96 128Q112 118 128 116",
       );
       profiles.armR = flap(
         "M106 128Q128 108 146 118Q152 134 134 146Q118 150 106 140Z",
@@ -1414,8 +1438,17 @@ export function creatureProfile(
         '</g><g data-swap="1">' +
         path("M84 60L89 67L84 74L79 67Z", jewel) +
         e(84, 67, 8, 8, halo, ' stroke="none" opacity=".6"') +
-        e(80, 93, 17, 17, "none", ` stroke="${p.glow}" stroke-width="2.6"`) +
-        line("M96 98Q103 104 99 111", p.glow, 1.6) +
+        // The visor rides its left eye: hidden on the far side facing right.
+        (leftNear
+          ? e(
+              80,
+              93,
+              17,
+              17,
+              "none",
+              ` stroke="${p.glow}" stroke-width="2.6"`,
+            ) + line("M96 98Q103 104 99 111", p.glow, 1.6)
+          : "") +
         "</g>";
       profiles.body =
         e(100, 121, 20, 17) +
@@ -1502,7 +1535,8 @@ export function creatureProfile(
       profiles.scarf =
         path("M72 120Q96 132 124 120L126 130Q96 144 74 130Z", "#ffffff") +
         line("M74 125Q96 137 124 125", "#ff8f6b", 2, 0.85) +
-        path("M118 126L130 152L120 152L112 130Z", "#ffffff");
+        // The towel's end hangs on its left: behind it facing right.
+        (leftNear ? path("M118 126L130 152L120 152L112 130Z", "#ffffff") : "");
     }
   }
   if (id === "astrabun") {
@@ -1540,20 +1574,24 @@ export function creatureProfile(
           inner,
           ' stroke="none"',
         ) +
-        path("M114 12Q126 2 142 6Q136 16 120 18Z");
+        // Its left ear folds at the tip: the near ear facing left, the far
+        // one facing right.
+        (leftNear ? path("M114 12Q126 2 142 6Q136 16 120 18Z") : "");
       profiles.earFar =
         path("M86 60Q78 30 84 10Q94 6 96 30Q98 46 96 62Z") +
         path(
           "M88 54Q83 34 87 16Q92 18 92 32Q93 44 92 54Z",
           inner,
           ' stroke="none"',
-        );
+        ) +
+        (leftNear ? "" : path("M88 14Q100 2 118 6Q112 16 94 20Z"));
       profiles.head =
         e(94, 88, 34, 33, face) +
-        path("M58 98Q61 95 64 98Q61 101 58 98Z", "#ff8fb8", ' stroke="none"') +
-        line("M61 100v3M61 103q-2 3 -4 2M61 103q2 3 5 2", p.dark, 1.5) +
+        // Nose, mouth and buck tooth on the muzzle, inside its outline.
+        path("M61 98Q64 95 67 98Q64 101 61 98Z", "#ff8fb8", ' stroke="none"') +
+        line("M64 100v3M64 103q-2 3 -4 2M64 103q2 3 5 2", p.dark, 1.5) +
         path(
-          "M60 104h3v3h-3Z",
+          "M63 104h3v3h-3Z",
           "#ffffff",
           ` stroke="${p.dark}" stroke-width=".9"`,
         ) +
