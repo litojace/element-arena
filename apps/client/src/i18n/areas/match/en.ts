@@ -138,11 +138,27 @@ export const match = {
   "match.phase.paused": "PAUSED",
   "match.phase.finished": "FINISHED",
   "match.arena.classic.name": "Bamboo Dojo",
-  "match.arena.classic.tip": "No hazards here: the folding screens, stone lanterns and bamboo planters are your cover.",
+  "match.arena.classic.tip":
+    "No hazards here: the folding screens, stone lanterns and bamboo planters are your cover.",
   "match.arena.tide-pools.name": "Lily Marsh",
-  "match.arena.tide-pools.tip": "Two lily ponds slow you. Each one surges every 7 seconds (they take turns) and splashes everyone out.",
+  "match.arena.tide-pools.tip":
+    "Two lily ponds slow you. Each one surges every 7 seconds (they take turns) and splashes everyone out.",
   "match.arena.ember-forge.name": "Sweet Kitchen",
-  "match.arena.ember-forge.tip": "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
+  "match.arena.ember-forge.tip":
+    "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
   "match.arena.shifting-ruins.name": "Toy Box",
-  "match.arena.shifting-ruins.tip": "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
+  "match.arena.shifting-ruins.tip":
+    "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
+  "match.arena.crystal-hollow.name": "Crystal Hollow",
+  "match.arena.crystal-hollow.tip":
+    "No hazards, just crystal pillars in an X. Every corner is a hiding spot, for them too.",
+  "match.arena.neon-rooftop.name": "Neon Rooftop",
+  "match.arena.neon-rooftop.tip":
+    "Two electric rails take turns zapping every 4 seconds. They glow first: jump over or step off, or get paralysed for a sec.",
+  "match.arena.frostbite-lake.name": "Frostbite Lake",
+  "match.arena.frostbite-lake.tip":
+    "The frozen lake in the middle is slippery: you slide on it, so turn early. The ice boulders are your cover.",
+  "match.arena.sandstorm-canyon.name": "Sandstorm Canyon",
+  "match.arena.sandstorm-canyon.tip":
+    "Two sand bands take turns blowing, one each way. Dust rises first: get out, jump, or ride it for 3 seconds.",
 };
