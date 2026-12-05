@@ -412,6 +412,43 @@ function dewOnLeaf(p: Paint, view: PetView) {
   );
 }
 
+/**
+ * A comet's tail from its head at (x, y): three tapering plumes fanning
+ * up and back to the right, rooted under the star so they read as its.
+ */
+function cometTail(p: Paint, x: number, y: number) {
+  const plume = (
+    len: number,
+    rise: number,
+    w: number,
+    fill: string,
+    o: number,
+  ) =>
+    `<path d="M${n1(x - w * 0.2)} ${n1(y - w)} Q ${n1(x + len * 0.5)} ${n1(y - rise * 0.75 - w * 0.9)} ${n1(x + len)} ${n1(y - rise)} Q ${n1(x + len * 0.5)} ${n1(y - rise * 0.45 + w * 0.8)} ${n1(x - w * 0.2)} ${n1(y + w)} Z" fill="${fill}" opacity="${o}"/>`;
+  const glow = light(p.c.accent, 0.2);
+  return (
+    plume(30, 11, 4.6, glow, 0.55) +
+    plume(25, 1, 3.4, glow, 0.5) +
+    plume(26, 7, 3.2, light(p.c.accent, 0.55), 0.85) +
+    plume(18, 5, 1.6, "#fff", 0.9) +
+    [
+      [x + 17, y - 10.5, 1.1],
+      [x + 25, y - 3, 0.9],
+      [x + 30, y - 8.5, 0.8],
+    ]
+      .map(
+        ([cx, cy, r]) =>
+          `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" opacity=".85"/>`,
+      )
+      .join("")
+  );
+}
+
+/** A vine cape's tie at one side (d: -1 left, 1 right) of its chest. */
+const capeTie = (p: Paint, b: Anchor, d: number) =>
+  `<path d="M${b.x + d * 14} ${b.y + 13} q ${d * 3} -3 ${d * 7} 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
+  `<circle cx="${b.x + d * 21}" cy="${b.y + 13}" r="2.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`;
+
 const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   /* ---- Sproutling ---- */
   "flower-crown": (p, { head: h }) => {
@@ -475,17 +512,36 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     front: `<path d="M37.4 76.2 Q 50 79.2 62.6 76.2 M34 68.6 Q 50 72.6 66 68.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
   }),
   "lotus-crown": (p, { head: h }) => {
-    const petals = [-2, -1, 0, 1, 2]
+    // Petals in its trim round a golden heart; on a dark trim (a brown
+    // like Sunflower's) it opens as a sunflower instead: golden petals
+    // round a seeded disc in the trim, never brown petals.
+    const sun = luma(p.c.trim) < 0.4;
+    const tones = sun
+      ? [light(p.c.body, 0.25), mix(p.c.body, p.c.body2 ?? p.c.body, 0.5)]
+      : [p.c.trim, light(p.c.trim, 0.35)];
+    const petals = (sun ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2])
       .map((i) => {
-        const a = i * 22;
-        return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${i % 2 ? light(p.c.trim, 0.35) : p.c.trim}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
+        const a = i * (sun ? 19 : 22);
+        return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${tones[Math.abs(i) % 2]}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
       })
       .join("");
-    return {
-      front:
-        petals +
-        `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`,
-    };
+    const heart = sun
+      ? `<circle cx="${h.x}" cy="${h.y + 1}" r="5.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
+        [
+          [-2, -1.6],
+          [1, -2.4],
+          [2.6, 0],
+          [-0.4, 0.6],
+          [-2.8, 1.6],
+          [0.8, 2.8],
+        ]
+          .map(
+            ([dx, dy]) =>
+              `<circle cx="${n1(h.x + dx)}" cy="${n1(h.y + 1 + dy)}" r=".75" fill="${light(p.c.trim, 0.4)}"/>`,
+          )
+          .join("")
+      : `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`;
+    return { front: petals + heart };
   },
   "vine-cape": (p, { back: b }) => ({
     back:
@@ -496,13 +552,7 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
             `<ellipse cx="${b.x + dx}" cy="${b.y + 24 - (i % 2) * 6}" rx="5" ry="2.6" fill="${p.c.body2 ?? p.c.accent}" transform="rotate(${dx > 0 ? -35 : 35} ${b.x + dx} ${b.y + 24 - (i % 2) * 6})"/>`,
         )
         .join(""),
-    front: [-1, 1]
-      .map(
-        (d) =>
-          `<path d="M${b.x + d * 14} ${b.y + 13} q ${d * 3} -3 ${d * 7} 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
-          `<circle cx="${b.x + d * 21}" cy="${b.y + 13}" r="2.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`,
-      )
-      .join(""),
+    front: capeTie(p, b, -1) + capeTie(p, b, 1),
   }),
   "starlit-halo": (p, { head: h }) => ({
     back: `<ellipse cx="${h.x}" cy="${h.y - 16}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${light(p.c.trim, 0.3)}" stroke-width="5" opacity=".45"/>`,
@@ -629,12 +679,10 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       .join(""),
   }),
   "comet-crown": (p, { head: h }) => ({
-    back: [0, 1, 2]
-      .map(
-        (i) =>
-          `<path d="M${h.x + 8} ${h.y - 4 + i * 3} q 14 ${-6 + i * 3} 26 ${-4 + i * 4}" stroke="${light(p.c.accent, 0.2)}" stroke-width="${2.6 - i * 0.6}" fill="none" stroke-linecap="round" opacity="${0.8 - i * 0.2}"/>`,
-      )
-      .join(""),
+    // The comet is the star on its crown: its tail streams back from the
+    // star (tapering to points, a bright core down the middle), never a
+    // streak in the air beside it.
+    back: cometTail(p, h.x, h.y - 13),
     front:
       `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
       star(
@@ -665,10 +713,17 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       <rect x="${h.x - 5.5}" y="${h.y - 12}" width="2.4" height="9" rx="1" fill="#fff" opacity=".25"/></g>`,
   }),
   "scuba-mask": (p, { eyes: e }) => ({
+    // The mask over its eyes, strapped round its head; the snorkel clips
+    // to the strap and runs up the side of its head, its mouthpiece by its
+    // mouth and its tip just over its crown: gear it wears, not a pole
+    // standing off its shell.
     front:
+      `<path d="M${e.x - 11} ${e.y - 1} L ${e.x - 13.4} ${e.y - 1.6} M${e.x + 11} ${e.y - 1} L ${e.x + 13.4} ${e.y - 1.6}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.6" stroke-linecap="round"/>` +
       `<rect x="${e.x - 11}" y="${e.y - 6}" width="22" height="12" rx="5" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.6"/>` +
       `<path d="M${e.x - 7} ${e.y - 3} q 2 -2 5 -1.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>` +
-      `<path d="M${e.x + 12} ${e.y + 2} L ${e.x + 16} ${e.y + 2} L ${e.x + 16} ${e.y - 14} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<path d="M${e.x + 6} ${e.y + 8.6} Q ${e.x + 12.6} ${e.y + 8.6} ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} Q ${e.x + 12.6} ${e.y - 12} ${e.x + 9.8} ${e.y - 12.4}" fill="none" stroke="${p.line}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M${e.x + 6} ${e.y + 8.6} Q ${e.x + 12.6} ${e.y + 8.6} ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} Q ${e.x + 12.6} ${e.y - 12} ${e.x + 9.8} ${e.y - 12.4}" fill="none" stroke="${p.c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="${e.x + 10.6}" y="${e.y - 2.6}" width="4" height="2.6" rx="1" fill="${dark(p.c.trim, 0.35)}"/>`,
   }),
   // Rolled round under its chin and knotted (its head lies over the rim,
   // its neck tucked under it: SHELL_CHIN), never a bib hung on its face.
@@ -1053,8 +1108,12 @@ const ACC_TURNED: Partial<
     }),
   },
   "scuba-mask": {
+    // From behind its head is under its shell, and the mask with it: only
+    // a rim of glass would peek out, so nothing shows.
+    back: () => ({}),
     side: (p, { eyes: e }) => ({
-      back: `<path d="M${e.x + 9} ${e.y + 3} L ${e.x + 13} ${e.y + 3} L ${e.x + 13} ${e.y - 13} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+      // The snorkel up its far side, tipping just over its crown.
+      back: `<path d="M${e.x + 9} ${e.y + 3} L ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} q 0 -3 -2.8 -3.4" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
       front:
         `<path d="M${e.x + 4} ${e.y - 3} Q ${e.x + 10} ${e.y - 5} ${e.x + 14} ${e.y - 1}" fill="none" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.2"/>` +
         `<rect x="${e.x - 4.5}" y="${e.y - 6}" width="9.5" height="12" rx="4" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.4"/>` +
@@ -1090,6 +1149,12 @@ const ACC_TURNED: Partial<
     },
   },
   "vine-cape": {
+    // Three-quarters round, its near tie would land on its face: only the
+    // far one shows, at the cape's edge.
+    front3q: (p, s) => ({
+      back: ACCESSORIES["vine-cape"](p, s).back,
+      front: capeTie(p, s.back, 1),
+    }),
     // From the side it covers the back of its body, tied at its middle;
     // from behind, all of its back.
     side: (p, { back: b }) => ({
@@ -1357,6 +1422,11 @@ const SHELLKIN_HEADWEAR: readonly string[] = [
   "nebula-crown",
 ];
 
+/** Shellkin hats too low to show over its shell straight from behind. */
+const LOW_FROM_BEHIND: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
+  "top-hat",
+]);
+
 export interface PetSvgOptions {
   /** Makes the gradient ids unique where several copies share a page. */
   scope: string;
@@ -1433,6 +1503,9 @@ export function petLayers(
       back = (back ?? "") + (front ?? "");
       front = undefined;
     } else if (kind === "neck") back = front = undefined;
+    // Straight from behind, a hat that only just clears the shell would
+    // show as a stray sliver over its rim: it stays hidden.
+    if (view === "back" && LOW_FROM_BEHIND.has(acc)) back = undefined;
   }
   // Behind everything and in front of everything: what it wears. (The
   // sprout comes before a hat: a hat covers its stem, its leaves show.)
