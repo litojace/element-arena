@@ -266,7 +266,7 @@ export const PASSIVES: Record<
   { name: string; text: string }
 > = {
   plates: {
-    name: "Armour Plates",
+    name: "Armor Plates",
     text: `Three leaf plates on your back. A hit of ${PLATES.minHit} damage or more breaks one, and only ${Math.round(PLATES.block * 100)}% of it gets through. After ${PLATES.regrowDelay} seconds without taking damage they grow back, one every ${PLATES.regrowEvery} seconds. Scale Shrapnel spends them; coming up from Tunnel grows one back.`,
   },
   moss: {
@@ -2115,7 +2115,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Nature",
     role: "Armored burrower",
     description:
-      "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
+      "A pangolin whose scales are living leaves. Three armor plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
     color: 0x7fcf6a,
     health: 137,
     speed: 245,
@@ -2152,7 +2152,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "shrapnel",
         6,
         11,
-        "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
+        "Shed two armor plates as a fan of blades: more blades the more plates you have. They grow back.",
         {
           count: 6,
           perPlate: 2,
