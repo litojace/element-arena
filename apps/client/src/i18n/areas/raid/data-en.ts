@@ -80,7 +80,7 @@ export const raidData = {
     "Jump across the bright ribbon or leave its path. From phase 2 copper posts bend it. Facet Guard reflects it into a twin.",
   "raid.attack.chain-lightning": "Chain Lightning",
   "raid.attack.chain-lightning.summary":
-    "A marked raider starts a chain. Spread out so it cannot jump.",
+    "A marked raider starts a chain. Spread out so it can’t jump.",
   "raid.attack.chain-lightning.tip":
     "Spread more than 4 m apart. The strike jumps up to three raiders. Voltkit absorbs it for 15 ultimate charge; Grounded prevents it jumping from you.",
   "raid.attack.static-field": "Static Field",
@@ -189,9 +189,9 @@ export const raidData = {
     "Get onto an island before the water rises. Two fit on an island; a third gets pushed off.",
   "raid.attack.undertow": "Undertow",
   "raid.attack.undertow.summary":
-    "A whirlpool pulls everyone to the centre. Walk and dash outward.",
+    "A whirlpool pulls everyone to the center. Walk and dash outward.",
   "raid.attack.undertow.tip":
-    "Dash away from the whirlpool and keep walking outward. Touching its centre hurts.",
+    "Dash away from the whirlpool and keep walking outward. Touching its center hurts.",
   "raid.attack.prison": "Bubble Prison",
   "raid.attack.prison.summary":
     "A bubble seals you and drifts to the boss. Mash attack (or have friends pop it).",
@@ -249,7 +249,7 @@ export const raidData = {
   "raid.attack.whale-song.summary":
     "Follow the moving Quiet Zone for four seconds.",
   "raid.attack.whale-song.tip":
-    "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it is small.",
+    "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it’s small.",
   "raid.attack.dream-sequence": "Dream Sequence",
   "raid.attack.dream-sequence.summary":
     "Read your private sequence and step on the pads in order. Solo gives you 14 seconds.",
@@ -289,7 +289,7 @@ export const raidData = {
   "raid.attack.short-circuit.summary":
     "Stand on the overcharged beam together to share the shock.",
   "raid.attack.short-circuit.tip":
-    "The twins overcharge their link: a thick beam that cannot be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together.",
+    "The twins overcharge their link: a thick beam that can’t be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together.",
   "raid.attack.umbral-prism": "Umbral Prism",
   "raid.attack.umbral-prism.summary":
     "Hand the light to the marked raider before the prism shatters.",
@@ -303,31 +303,31 @@ export const raidData = {
   "raid.info.grumblecrag.epithet": "The crystal-horned ram",
   "raid.info.grumblecrag.signature": "Bait its charge into a pillar",
   "raid.info.grumblecrag.blurb":
-    "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to knock it dizzy and strike the crystal core on its chest.",
+    "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
   "raid.info.tidewyrm.epithet": "The rising tide",
   "raid.info.tidewyrm.signature": "Strand it on an island",
   "raid.info.tidewyrm.blurb":
-    "A mischievous axolotl who calls itself lord of the tides, with a pearl on its brow. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+    "A mischievous axolotl with a pearl on its brow, who’s decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
   "raid.info.gloomshade.epithet": "Lights out",
   "raid.info.gloomshade.signature": "Find the one that casts a shadow",
   "raid.info.gloomshade.blurb":
-    "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, find the real one among its copies, and spread out when the curse creeps.",
+    "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
   "raid.info.somnara.epithet": "The dream-eating baku",
   "raid.info.somnara.signature": "Step the runes only the Dreamer sees",
   "raid.info.somnara.blurb":
-    "A chubby, sleepy baku in a starry nightcap that snacks on dreams. One raider sees its dream; the team must step the runes in order to wake it.",
+    "A chubby, sleepy baku in a starry nightcap whose favorite snack is dreams. One raider sees its dream; the team steps the runes in order to wake it.",
   "raid.info.prismatail.epithet": "The prism-shelled snail",
   "raid.info.prismatail.signature": "Relay the sunbeam to its heart",
   "raid.info.prismatail.blurb":
-    "A proud, sparkly snail in a spiral shell of prism crystal that splits the light into rainbows. Its heart glows in the coil behind a shield: pass the sunbeam raider to raider until it reaches the heart and shatters the shield.",
+    "A sparkly, main-character snail with a spiral prism-crystal shell that splits light into rainbows. Its heart glows in the coil behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
   "raid.info.emberwing.epithet": "Ground the sky",
   "raid.info.emberwing.signature": "Light three braziers at once",
   "raid.info.emberwing.blurb":
-    "A smug sky-lantern spirit that refuses to come down. Light all three braziers together to pull it out of the sky.",
+    "A smug sky-lantern spirit that just won’t come down. Light all three braziers together to pull it out of the sky.",
   "raid.info.storm-twins.epithet": "Fizz & Crackle",
   "raid.info.storm-twins.signature": "Beat both twins together",
   "raid.info.storm-twins.blurb":
-    "Two floating thunder-jellies tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
+    "Two floating thunder-jelly besties tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
   "raid.chapter.grumblecrag.1": "Wake the mountain",
   "raid.chapter.grumblecrag.1.objective":
     "Bait charges into pillars. Jump the slam.",
@@ -411,7 +411,7 @@ export const raidData = {
   "raid.chapter.emberwing.2.objective":
     "Light all three braziers together to ground Lumiwick.",
   "raid.chapter.emberwing.2.detail":
-    "Stand on a brazier for 2 seconds. Team flames last 5 seconds; solo flames last 11 seconds. Once two burn, Lumiwick rains fire on the last one: light it from its clear side. Grounding exposes Lumiwick for 5 seconds and shrinks fire patches. Melee cannot hit it in the air; ranged damage is halved. Spread out for Heat Marks.",
+    "Stand on a brazier for 2 seconds. Team flames last 5 seconds; solo flames last 11 seconds. Once two burn, Lumiwick rains fire on the last one: light it from its clear side. Grounding exposes Lumiwick for 5 seconds and shrinks fire patches. Melee can’t hit it in the air; ranged damage is halved. Spread out for Heat Marks.",
   "raid.chapter.emberwing.3": "Blazing Sky",
   "raid.chapter.emberwing.3.objective":
     "Ground it twice to keep the heart open.",
@@ -587,7 +587,7 @@ export const raidData = {
   "raid.perk.gloomshade.wombolder":
     "Its eruption shakes off every copy, leaving the real Inkpurr.",
   "raid.perk.gloomshade.shadopus":
-    "While you are hidden, Inkpurr's attacks never pick you as their target.",
+    "While you’re hidden, Inkpurr's attacks never pick you as their target.",
   "raid.perk.somnara.cindrake": "Wakes sleeping allies caught in the cone.",
   "raid.perk.somnara.tidefin":
     "Your double can enter a rune pad and count as a step.",
@@ -600,7 +600,7 @@ export const raidData = {
   "raid.perk.somnara.astrabun":
     "Landing on (or right beside) a rune pad counts as stepping on it.",
   "raid.perk.somnara.shadopus":
-    "While you are hidden, Drowsy and sleep can't touch you.",
+    "While you’re hidden, Drowsy and sleep can't touch you.",
   "raid.perk.somnara.mossloth":
     "Allies inside your Sloth Time bubble stay awake: no Drowsy, no sleep.",
   "raid.perk.prismatail.cindrake":
@@ -641,7 +641,7 @@ export const raidData = {
   "raid.perk.storm-twins.coilemur":
     "Twins in its pull drift toward you, shortening the Link Beam.",
   "raid.perk.storm-twins.halcyra":
-    "Pierces the first twin and also hits the other if it is on the line.",
+    "Pierces the first twin and also hits the other if it’s on the line.",
   "raid.perk.storm-twins.wombolder":
     "Braced, you stop Twin Rush completely and add 15 stagger to that twin.",
   "raid.perk.storm-twins.pangrove":
@@ -931,7 +931,7 @@ export const raidData = {
     "Fewer copies, but the real one's shadow is fainter.",
   "raid.rite.grounded": "Grounded",
   "raid.rite.grounded.text":
-    "Chain Lightning cannot jump from you. A Polarity mismatch deals normal damage to you.",
+    "Chain Lightning can’t jump from you. A Polarity mismatch deals normal damage to you.",
   "raid.rite.fireproof": "Fireproof",
   "raid.rite.fireproof.text":
     "Take 50% less damage from burning ground and light braziers twice as fast.",
@@ -940,7 +940,7 @@ export const raidData = {
     "Carry sunlight without burning. Your relay range grows by 1.2 m.",
   "raid.rite.lucid": "Lucid",
   "raid.rite.lucid.text":
-    "Dream Bubbles cannot make you Drowsy. See the first rune of every sequence, even when someone else is the Dreamer.",
+    "Dream Bubbles can’t make you Drowsy. See the first rune of every sequence, even when someone else is the Dreamer.",
   "raid.rite.shelter": "Sheltering Step",
   "raid.rite.shelter.text":
     "Dashing leaves a ward. Nearby allies take 25% less damage for 3 seconds.",
