@@ -5140,7 +5140,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   "frostbite-lake": {
     id: "frostbite-lake",
     name: "Frostbite Lake",
-    tip: "The frozen lake in the middle is slippery: on it you slide, so turn early. The ice boulders round it are your cover.",
+    tip: "The frozen lake in the middle is slippery: you slide on it, so turn early. The ice boulders are your cover.",
     obstacles: FROST,
     spawns: PVP_SPAWNS,
     hazards: [frozenLake(800, 450, 120)],
