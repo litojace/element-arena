@@ -59,6 +59,7 @@ export type LobbyMode =
   | "duel"
   | "teams"
   | "ffa"
+  | "roulette"
   | "raid"
   | "bot-easy"
   | "bot-normal"
@@ -128,6 +129,12 @@ export const LOBBY_MODES: readonly {
     label: t("hub.mode.ffa"),
     hint: t("hub.mode.ffa.hint"),
     icon: "target",
+  },
+  {
+    id: "roulette",
+    label: t("hub.modes.roulette"),
+    hint: t("hub.modes.tag.random"),
+    icon: "shuffle",
   },
   {
     id: "raid",
@@ -203,7 +210,7 @@ export function partyLobbyMode(mode: LobbyMode, size: number): LobbyMode {
     return mode;
   return size === 2 ? "duel" : size === 3 ? "ffa" : "teams";
 }
-function saveLobbyMode(mode: LobbyMode) {
+export function saveLobbyMode(mode: LobbyMode) {
   try {
     localStorage.setItem(MODE_KEY, mode);
   } catch {
@@ -228,7 +235,7 @@ export function modeListed(
   // "Bots fill in"); a party needs its own full room.
   if (mode === "teams") return size < 2 || size >= 4;
   if (mode === "ffa") return size < 2 || size >= 3;
-  if (mode === "quick") return size < 2;
+  if (mode === "quick" || mode === "roulette") return size < 2;
   return true;
 }
 export type LobbyAction =

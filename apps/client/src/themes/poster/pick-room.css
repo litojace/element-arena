@@ -1,0 +1,631 @@
+/* The PvP pick room (screens/pick-room-view.ts; owner, 5 Dec 2026): your
+   side on the left, the other side on the right, the fighter on show
+   large in the middle with one Lock in, every fighter under it, the mode
+   and the pick clock on top. Poster: ink, cream words, hard shadows; the
+   fighter's element colour only on what means the fighter (its picture's
+   field, its tile, a seat's pick). Blue and red are the two sides. */
+:root[data-ui="poster"] .room-screen.is-pick,
+:root[data-ui="poster"] body.lobby-active .room-screen.is-pick {
+  inset: 0;
+  top: 0;
+  z-index: 5;
+  background:
+    radial-gradient(circle, rgba(244, 234, 213, 0.05) 1.2px, transparent 1.7px)
+      0 0 / 9px 9px,
+    radial-gradient(120% 90% at 50% 40%, #222228 0%, var(--ink) 70%);
+}
+:root[data-ui="poster"] .pick-room {
+  --blue: #5fb8ff;
+  --red: #ff5268;
+  --side-w: clamp(124px, 19vw, 300px);
+  display: grid;
+  grid-template-columns: var(--side-w) minmax(0, 1fr) var(--side-w);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: clamp(6px, 1.4vh, 14px) clamp(8px, 1.2vw, 16px);
+  height: 100%;
+  /* Its top bar from the room's top (room.css --room-top), as every room. */
+  padding: var(--room-top, 8px) calc(var(--safe-right) + 12px)
+    max(8px, var(--safe-bottom)) calc(var(--safe-left) + 12px);
+  box-sizing: border-box;
+  color: var(--paper);
+}
+
+/* ------------------------------------------------------------- top bar */
+:root[data-ui="poster"] .pr-top {
+  grid-column: 1 / -1;
+  /* Level with the room's chat button, which room.css places from the
+     same variables (its top, the room's padding, the button's size). */
+  margin-top: calc(
+    1px + var(--room-pad, 12px) + var(--room-btn-in, 8px) +
+      (var(--room-btn, 40px) - 44px) / 2
+  );
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+:root[data-ui="poster"] .pr-menu {
+  position: relative;
+}
+/* The room's ⋯ (room-view.ts more()): drawn as the chat button beside it
+   is, a bare gold icon in a 44 px box, its menu dropping under it. */
+:root[data-ui="poster"] .pick-room .room-more {
+  position: static;
+  width: 44px;
+  height: 44px;
+}
+:root[data-ui="poster"] .pick-room .room-menu {
+  top: calc(100% + 6px);
+  right: 0;
+  left: auto;
+  z-index: 3;
+}
+:root[data-ui="poster"] .pr-mode {
+  display: grid;
+  min-width: 0;
+  /* The room's chat button stands fixed in the top left corner (room.css):
+     the mode's name starts 8 px after it. */
+  padding-left: calc(
+    max(14px, var(--safe-left, 0px)) + 1px + var(--room-pad, 12px) +
+      var(--room-btn-in, 8px) + var(--room-btn, 40px) + 8px -
+      var(--safe-left, 0px) - 12px
+  );
+}
+:root[data-ui="poster"] .pr-kicker {
+  color: var(--gold);
+  font: 700 calc(10.5px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-ui="poster"] .pr-mode-name {
+  font: 400 clamp(18px, 4.6vh, 30px) / 1.05 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The clock: the seconds big in a block, what to do beside it. */
+:root[data-ui="poster"] .pr-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: center;
+}
+:root[data-ui="poster"] .pr-clock-num {
+  display: grid;
+  place-items: center;
+  min-width: 52px;
+  height: 44px;
+  padding: 0 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 calc(30px * var(--text-scale, 1)) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 4px 4px 0 #000;
+}
+:root[data-ui="poster"] .pr-clock-num small {
+  font-size: 0.55em;
+  opacity: 0.7;
+}
+:root[data-ui="poster"] .pr-clock.is-open .pr-clock-num {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  padding-top: 6px;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .pr-clock.is-low .pr-clock-num {
+  background: var(--hot-fill);
+  color: #fff;
+  /* Once a second for the last five seconds (finite: nothing in Poster
+     loops for ever, docs/ui-themes.md). */
+  animation: pr-tick 1s ease-in-out 5;
+}
+@keyframes pr-tick {
+  10% {
+    transform: scale(1.12);
+  }
+  30% {
+    transform: scale(1);
+  }
+}
+:root[data-ui="poster"] .pr-clock-text {
+  display: grid;
+  gap: 1px;
+}
+:root[data-ui="poster"] .pr-clock-text b {
+  font: 400 clamp(16px, 4vh, 24px) / 1.05 var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .pr-clock-text small {
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.25 var(--font-body);
+}
+:root[data-ui="poster"] .pr-clock.is-low .pr-clock-text small {
+  color: var(--tx-hot);
+}
+:root[data-ui="poster"] .pr-top-end {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+:root[data-ui="poster"] :is(.pr-leave, .pr-shuffle) {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-3);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .pr-leave {
+  color: var(--tx-hot);
+}
+:root[data-ui="poster"] :is(.pr-leave, .pr-shuffle) svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* --------------------------------------------------------------- sides */
+:root[data-ui="poster"] .pr-side {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(4px, 1vh, 10px);
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+:root[data-ui="poster"] .pr-side-title {
+  margin: 0;
+  padding: 3px 8px 2px;
+  align-self: flex-start;
+  background: var(--side);
+  color: var(--ink);
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.15 var(--font-display);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 #000;
+}
+:root[data-ui="poster"] .pr-side.is-team-0 {
+  --side: var(--blue);
+}
+:root[data-ui="poster"] .pr-side.is-team-1 {
+  --side: var(--red);
+}
+:root[data-ui="poster"] .pr-side.is-theirs .pr-side-title {
+  align-self: flex-end;
+}
+:root[data-ui="poster"] .pr-seats {
+  display: grid;
+  gap: clamp(5px, 1.2vh, 10px);
+}
+:root[data-ui="poster"] .pr-seat {
+  display: grid;
+  grid-template-columns: var(--seat-art) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  --seat-art: clamp(42px, 12vh, 92px);
+  padding: 5px;
+  background: var(--ink-2);
+  border-left: 5px solid var(--side);
+  box-shadow: 4px 4px 0 #000;
+}
+:root[data-ui="poster"] .pr-side.is-theirs .pr-seat {
+  grid-template-columns: minmax(0, 1fr) var(--seat-art);
+  border-left: 0;
+  border-right: 5px solid var(--side);
+  text-align: right;
+}
+:root[data-ui="poster"] .pr-side.is-theirs .pr-seat-art {
+  order: 2;
+}
+:root[data-ui="poster"] .pr-seat.is-me {
+  background: var(--ink-3);
+  outline: 2px solid var(--paper);
+  outline-offset: -2px;
+}
+:root[data-ui="poster"] .pr-seat.is-away {
+  opacity: 0.55;
+}
+:root[data-ui="poster"] .pr-seat-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--seat-art);
+  height: var(--seat-art);
+  background: var(--el, var(--ink));
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+:root[data-ui="poster"] .pr-seat-art :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .pr-seat.is-looking .pr-seat-art {
+  outline: 2px dashed var(--paper);
+  outline-offset: -5px;
+}
+:root[data-ui="poster"] .pr-seat.is-locked .pr-seat-art {
+  box-shadow: 0 0 0 3px var(--gold);
+}
+:root[data-ui="poster"] .pr-seat.is-ready .pr-seat-art {
+  box-shadow: 0 0 0 3px var(--tx-ok);
+}
+:root[data-ui="poster"] .pr-avatar {
+  display: block;
+  width: 78%;
+  height: 78%;
+}
+:root[data-ui="poster"] .pr-mystery {
+  color: var(--side);
+  font: 400 calc(var(--seat-art) * 0.7) / 1 var(--font-display);
+}
+:root[data-ui="poster"] .pr-seat-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .pr-seat-text > b {
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-ui="poster"] .pr-you {
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.85em;
+}
+:root[data-ui="poster"] .pr-seat-fighter {
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-ui="poster"] .pr-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  justify-self: start;
+  padding: 2px 5px 1px;
+  background: var(--ink);
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.15 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .pr-side.is-theirs .pr-state {
+  justify-self: end;
+}
+:root[data-ui="poster"] .pr-state svg {
+  width: 11px;
+  height: 11px;
+}
+:root[data-ui="poster"] .pr-state.is-locked {
+  background: var(--gold);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .pr-state.is-ready {
+  background: var(--tx-ok);
+  color: var(--ink);
+}
+/* Open seats (room-view.ts openSeat): a dashed slot to invite or switch. */
+:root[data-ui="poster"] .pick-room .room-seat.is-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 5px 8px;
+  border: 2px dashed rgba(244, 234, 213, 0.35);
+  background: transparent;
+  color: var(--paper);
+  text-align: left;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .pick-room .room-seat.is-open .room-plus {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  background: var(--ink-3);
+  font: 400 22px / 1 var(--font-display);
+}
+:root[data-ui="poster"] .pick-room .room-seat.is-open .room-seat-text {
+  display: grid;
+  min-width: 0;
+}
+:root[data-ui="poster"] .pick-room .room-seat.is-open b {
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .pick-room .room-seat.is-open small {
+  color: var(--ui-dim);
+  font-size: calc(10.5px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .pr-hidden-note {
+  margin: 0;
+  color: var(--ui-faint);
+  font: 400 calc(10.5px * var(--text-scale, 1)) / 1.3 var(--font-body);
+  text-align: right;
+}
+:root[data-ui="poster"] .pick-room .room-teamup,
+:root[data-ui="poster"] .pick-room .teamup-note {
+  font-size: calc(11px * var(--text-scale, 1));
+}
+
+/* -------------------------------------------------------------- middle */
+:root[data-ui="poster"] .pr-center {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(6px, 1.4vh, 12px);
+  min-width: 0;
+  min-height: 0;
+}
+:root[data-ui="poster"] .pr-splash {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  border: 3px solid var(--ink);
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.18) 1.4px, transparent 1.9px) 0
+      0 / 8px 8px,
+    linear-gradient(100deg, var(--el) 0 44%, var(--ink-2) 44.2%);
+  box-shadow: 6px 6px 0 #000;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .pr-splash-art {
+  grid-row: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  padding: 4px;
+}
+:root[data-ui="poster"] .pr-splash-art svg {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  filter: drop-shadow(5px 6px 0 rgba(13, 13, 15, 0.45));
+  animation: pr-splash-in 220ms ease-out both;
+}
+@keyframes pr-splash-in {
+  from {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.96);
+  }
+}
+:root[data-ui="poster"] .pr-splash-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(3px, 0.9vh, 8px);
+  min-width: 0;
+  min-height: 0;
+  padding: 8px 12px 4px 6%;
+}
+:root[data-ui="poster"] .pr-splash-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+:root[data-ui="poster"] .pr-splash-name {
+  color: var(--paper);
+  font: 400 clamp(26px, 8vh, 64px) / 0.95 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #000;
+}
+:root[data-ui="poster"] .pr-splash-role {
+  color: var(--ui-dim);
+  font: 400 calc(12px * var(--text-scale, 1)) / 1.25 var(--font-body);
+}
+:root[data-ui="poster"] .pr-splash-bio {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--paper);
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.4 var(--font-body);
+}
+:root[data-ui="poster"] .pr-skills {
+  display: flex;
+  gap: 5px;
+}
+:root[data-ui="poster"] .pr-skill {
+  display: grid;
+  place-items: center;
+  width: clamp(26px, 7.5vh, 48px);
+  height: clamp(26px, 7.5vh, 48px);
+  background: var(--ink);
+  border: 2px solid var(--ink-3);
+}
+:root[data-ui="poster"] .pr-skill svg {
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .pr-cta-row {
+  grid-column: 2;
+  display: flex;
+  gap: 8px;
+  padding: 0 12px 10px 6%;
+}
+:root[data-ui="poster"] .pr-cta {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: clamp(44px, 12vh, 60px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--gold);
+  color: var(--ink);
+  font: 400 clamp(16px, min(5vh, 2.9vw), 28px) / 1 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 5px 5px 0 #000;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .pr-cta svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+:root[data-ui="poster"] .pr-cta:disabled {
+  background: var(--ink-3);
+  color: var(--ui-dim);
+  cursor: default;
+}
+:root[data-ui="poster"] .pr-cta.is-ready {
+  background: var(--tx-ok);
+}
+:root[data-ui="poster"] .pr-cta:not(:disabled):active {
+  transform: translate(3px, 3px);
+  box-shadow: 2px 2px 0 #000;
+}
+:root[data-ui="poster"] .pr-change {
+  flex: none;
+  min-width: 44px;
+  min-height: clamp(44px, 12vh, 60px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-3);
+  color: var(--paper);
+  font: 400 calc(15px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+}
+
+/* Every fighter, one tap each: nine a row. */
+:root[data-ui="poster"] .pr-grid {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: clamp(4px, 0.7vw, 8px);
+}
+:root[data-ui="poster"] .pr-tile {
+  position: relative;
+  aspect-ratio: 1;
+  min-width: 44px;
+  max-height: clamp(44px, 13vh, 96px);
+  justify-self: center;
+  width: 100%;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--el);
+  overflow: hidden;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .pr-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .pr-tile.is-focus {
+  outline: 3px solid var(--paper);
+  outline-offset: 1px;
+  z-index: 1;
+}
+:root[data-ui="poster"] .pr-tile:disabled {
+  cursor: default;
+}
+:root[data-ui="poster"] .pr-tile:disabled:not(.is-focus) img {
+  filter: grayscale(0.85) brightness(0.55);
+}
+:root[data-ui="poster"] .pr-tile.is-taken img {
+  filter: grayscale(1) brightness(0.45);
+}
+:root[data-ui="poster"] .pr-tile .roster-range-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 15px;
+  height: 15px;
+}
+:root[data-ui="poster"] .pr-mate {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 1px 2px;
+  background: var(--blue);
+  color: var(--ink);
+  font: 700 9.5px / 1.2 var(--font-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root[data-ui="poster"] .pr-mate.is-locked {
+  background: var(--paper);
+}
+@media (hover: hover) {
+  :root[data-ui="poster"] .pr-tile:not(:disabled):hover {
+    outline: 3px solid var(--gold);
+    outline-offset: 1px;
+    z-index: 1;
+  }
+  :root[data-ui="poster"] .pr-cta:not(:disabled):hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 #000;
+  }
+}
+:root[data-ui="poster"] .pr-tile:focus-visible,
+:root[data-ui="poster"] .pr-cta:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+
+/* Short phones in landscape: the seats lose their fighter line (the pick's
+   picture says it), the role line goes, the skills shrink. */
+@media (max-height: 520px) {
+  :root[data-ui="poster"] .pr-seat-fighter,
+  :root[data-ui="poster"] .pr-hidden-note,
+  :root[data-ui="poster"] .pr-you,
+  :root[data-ui="poster"] .pick-room .room-seat.is-open small,
+  :root[data-ui="poster"] .pr-splash-bio,
+  :root[data-ui="poster"] .pr-clock-text small {
+    display: none;
+  }
+  :root[data-ui="poster"] .pr-splash-role {
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .pr-seat {
+    --seat-art: 40px;
+    gap: 6px;
+    padding: 4px;
+  }
+  /* The state's colour and word say it; its icon goes for the width. */
+  :root[data-ui="poster"] .pr-state svg {
+    display: none;
+  }
+  :root[data-ui="poster"] .pr-state {
+    letter-spacing: 0.03em;
+  }
+}
+/* Reduce motion (Settings): no tick, no slide. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .pr-clock.is-low
+  .pr-clock-num,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-splash-art svg {
+  animation: none;
+}

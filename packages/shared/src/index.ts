@@ -28,9 +28,25 @@ export const QUICK_MATCH_OFFER_MS = 6_000;
  * take the empty seats (the client asks then; a player can ask sooner).
  */
 export const QUICK_FILL_MS = 15_000;
-/** The modes a lone player can search, with bots for the empty seats. */
-export const FILL_MODES = ["teams", "ffa"] as const;
+/** A matchmade room's pick clock (Snapshot.pickLeft), in seconds. */
+export const PICK_SECONDS = 30;
+/**
+ * The modes a lone player can search, with bots for the empty seats.
+ * Roulette is a Free-for-all where nobody picks: everyone gets a random
+ * fighter each round (the "random" rule, fighter roulette), and the match
+ * starts as soon as the group is seated, with no pick room.
+ */
+export const FILL_MODES = ["teams", "ffa", "roulette"] as const;
 export type FillMode = (typeof FILL_MODES)[number];
+/** The match a search plays: its mode, and the rules it switches on. */
+export const FILL_MATCH: Record<
+  FillMode,
+  { mode: "teams" | "ffa"; rules: readonly MutatorId[] }
+> = {
+  teams: { mode: "teams", rules: [] },
+  ffa: { mode: "ffa", rules: [] },
+  roulette: { mode: "ffa", rules: ["random"] },
+};
 export const RULES = {
   width: 1600,
   height: 900,
@@ -3267,6 +3283,13 @@ export type Phase =
   | "finished";
 export interface Snapshot {
   activityStatus?: "saving" | "saved" | "unavailable";
+  /**
+   * A matchmade PvP room in its lobby (Quick Match, a searched 2v2 or
+   * Free-for-all): seconds left on the pick clock. At zero everyone still
+   * choosing is locked in with the fighter on show and the match starts.
+   * Private rooms have no clock.
+   */
+  pickLeft?: number;
   activityEligible?: string[];
   arcade?: import("./arcade.js").ArcadeState;
   raid?: RaidState;
