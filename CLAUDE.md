@@ -66,6 +66,19 @@ Poster overrides; when you find one Poster always overrides, delete it.
 Poster's computed colours can come back as `oklch(…)`: resolve them through
 a canvas before comparing RGB.
 
+**Drop the ink box behind words where it can go** (owner, 5 Dec: "chỗ nào
+bỏ được ô mực đen cho text thì cứ bỏ, miễn hợp lý"). When you build or
+change UI and a word sits in a black ink box only to be read (a label, a
+status line, a name or a note over a scene or stage), drop the box and
+keep the bare words, with Poster's bare recipe so they still read
+(`--bare-ink`, `--bare-word-edge`; on a light scene, ink words or the 2 px
+outline: [docs/ui-themes.md](docs/ui-themes.md), "Bare icons on scenes,
+blocks in panels"). Keep the box where it is the control or the panel:
+buttons and calls to action (PLAY, Buy), menus, panels and dialogs, the
+touch controls in a fight, and prices or counters on cards. Check the bare
+words' contrast (`poster-contrast.spec.ts`) and say in the PR which boxes
+you dropped.
+
 **Look at every UI change before calling it done** (owner, 22 Nov): take
 screenshots (`VISUAL_SHOTS=<folder>`, or a page.screenshot) at a small
 phone in landscape (667×375 and 844×390, plus 852×393 with the Dynamic

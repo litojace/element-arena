@@ -224,4 +224,41 @@ describe("expert bot", () => {
     // With its jump spent, it steps round instead.
     expect(walking("expert", a.time + 1).jump).toBe(false);
   });
+
+  it("stands its ground on an enemy Aftershock instead of walking out", () => {
+    // Aftershock hurts and slows whoever moves on it and stuns a dash or a
+    // jump; standing still is safe (its own text). Walking out of a zone that
+    // follows Terradon meant being hit all the way.
+    const { a, me, foe } = duel("shadopus", "terradon", 700, 900);
+    busy(me, a.time);
+    const quake = CHARACTERS.terradon.skills.find((s) => s.quake)!;
+    expect(quake.id).toBe("aftershock");
+    a.zones.push({
+      id: 902,
+      owner: foe.id,
+      x: foe.x,
+      y: foe.y,
+      radius: quake.radius,
+      until: a.time + 2,
+      nextTick: a.time + 0.3,
+      ability: quake,
+      color: 0,
+      born: a.time - 0.5,
+    });
+    const speed = CHARACTERS.shadopus.speed;
+    // Slower than the quake notices: under `quake.move` px a tick.
+    const step = (input: Input) =>
+      Math.hypot(input.dx, input.dy) * speed * (quake.tickInterval ?? 0.5);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const input = think(a, "expert", seed);
+      expect(step(input)).toBeLessThan(quake.quake!.move);
+      expect(input.dash).toBe(false);
+      expect(input.jump).toBe(false);
+    }
+    // Hard (what players meet) still walks out at full speed.
+    expect(step(think(a, "hard"))).toBeGreaterThan(quake.quake!.move);
+    // Off the shaking ground, the expert moves as it likes.
+    a.zones = [];
+    expect(step(think(a, "expert"))).toBeGreaterThan(quake.quake!.move);
+  });
 });
