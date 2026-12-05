@@ -52,7 +52,11 @@
 }
 :root[data-ui="poster"] .plaza-layer .pz-banner span {
   color: transparent;
-  background: linear-gradient(90deg, #a77bff, var(--zc, #c047ff));
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--zc, #c047ff), #fff 30%),
+    var(--zc, #c047ff)
+  );
   -webkit-background-clip: text;
   background-clip: text;
   /* --bare-icon-edge's outline twice (2 px), then its shadow, as the
