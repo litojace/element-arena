@@ -1,5 +1,41 @@
 # Notes for Claude sessions
 
+## Before you design anything: the design rules
+
+The owner should never have to repeat these (owner, 5 Dec: "luật màu sắc
+và style ... trước khi design bất cứ cái gì sẽ đọc nó đầu tiên để tự làm,
+t ko cần phải nhắc nhở hoài"). Before you build or change anything a
+player sees (a screen, a button, a tile, a label, a badge, a menu), read
+"Product UI priorities" below and [docs/ui-themes.md](docs/ui-themes.md)
+("Colour that means something", "Text colour"), apply them yourself from
+the first draft, and check your screenshots against this list before you
+call it done:
+
+1. **Poster only**, selectors under `:root[data-ui="poster"]`.
+2. **Colour has a meaning, never decoration.** Red: leaving and danger
+   (danger confirms with `confirmModal({ danger: true })`). Gold: the main
+   action and coins. Cream: chosen. Words: ink or cream. Other colour only
+   through the tokens (`--el-*` elements, `--r-*` rarities, `--tx-*`,
+   `--sev-*`), never a new hex.
+3. **One thing, one colour, everywhere.** A game mode, an element, a
+   rarity or a state keeps the same colour on every screen it appears
+   on (the PLAY mode picker, the rooms list, the Lobby, results). A row of
+   tiles is not a rainbow: tiles take their own thing's colour, or all
+   share one calm style with only the icon or one edge in colour.
+4. **Drop the ink box behind words** that are only read; keep it on
+   controls and panels.
+5. **Sizes and alignment:** neighbouring buttons one size, centred
+   content, 44 px touch targets, nothing cut or overlapping.
+6. **Six languages** through `t()`, checked at 667×375 in Spanish and
+   Vietnamese.
+7. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+   box by box.
+
+Every PR that changes UI has a **Design check** section: how its buttons
+and colours map to rules 2 and 3, which ink boxes it dropped, and which
+screenshots you looked at. A session that coordinates others doesn't
+pass these rules on each time: they are here.
+
 ## Claude sessions run this repo
 
 The owner has handed the day-to-day running of the game to Claude sessions
@@ -65,6 +101,40 @@ whole visual suite runs in Poster. The shared stylesheets Poster sits on
 Poster overrides; when you find one Poster always overrides, delete it.
 Poster's computed colours can come back as `oklch(…)`: resolve them through
 a canvas before comparing RGB.
+
+**Colour means something, the same everywhere** (owner, 27–29 Nov; again
+5 Dec: "nhớ apply luật design, như nút thoát ra sẽ là màu đỏ"). Every new
+or changed screen follows the colour standard in
+[docs/ui-themes.md](docs/ui-themes.md) ("Colour that means something",
+"Text colour"), so players learn it once:
+
+- **Red is leaving and danger:** a button that leaves something (a room, a
+  party, a match, a queue, a pick room) is red. So is one that can't be
+  taken back (remove, kick, delete), and that one confirms with
+  `confirmModal({ danger: true })`. A panel's own close (the × on its
+  masthead) is not leaving and keeps its block.
+- **Gold is what to press, and coins:** the main action (PLAY, Join,
+  Create, Buy) and every price or coin amount.
+- **Cream is what is chosen. Words are ink or cream.** Colour sits only on
+  an element, a rarity, a state or how serious a word is, through the
+  tokens (`--tx-ok` joinable or online, `--tx-new` new, `--tx-time`
+  countdowns and XP, `--tx-hot` urgent, `--sev-*`), never a new hex.
+
+Check a new screen against these before calling it done, and say in the PR
+how its buttons map to them.
+
+**Drop the ink box behind words where it can go** (owner, 5 Dec: "chỗ nào
+bỏ được ô mực đen cho text thì cứ bỏ, miễn hợp lý"). When you build or
+change UI and a word sits in a black ink box only to be read (a label, a
+status line, a name or a note over a scene or stage), drop the box and
+keep the bare words, with Poster's bare recipe so they still read
+(`--bare-ink`, `--bare-word-edge`; on a light scene, ink words or the 2 px
+outline: [docs/ui-themes.md](docs/ui-themes.md), "Bare icons on scenes,
+blocks in panels"). Keep the box where it is the control or the panel:
+buttons and calls to action (PLAY, Buy), menus, panels and dialogs, the
+touch controls in a fight, and prices or counters on cards. Check the bare
+words' contrast (`poster-contrast.spec.ts`) and say in the PR which boxes
+you dropped.
 
 **Look at every UI change before calling it done** (owner, 22 Nov): take
 screenshots (`VISUAL_SHOTS=<folder>`, or a page.screenshot) at a small
