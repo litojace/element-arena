@@ -90,6 +90,9 @@ for (const size of SIZES)
     test(`the Orb Shower headline sits above the player's name at ${label} in ${lang}`, async ({
       browser,
     }, info) => {
+      // A whole Plaza at desktop size on CI's software renderer: 1.2 min
+      // in one run, past 90 s in the next.
+      test.setTimeout(180_000);
       const phone = size.width < 1000;
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
@@ -114,7 +117,9 @@ for (const size of SIZES)
           ([x, y]) => (window as any).__plazaPosition(x, y),
           [spot.x, spot.y],
         );
-        await page.clock.runFor(2500);
+        // The measurements read where the camera is, so a second of frames
+        // is enough (each frame is slow on CI's renderer).
+        await page.clock.runFor(1000);
         await startShower(page);
 
         const banner = await page.locator("#pz-banner").evaluate((el) => {
@@ -298,6 +303,9 @@ for (const size of SIZES)
     test(`the time to the next Orb Shower is bare words at ${label} in ${lang}`, async ({
       browser,
     }, info) => {
+      // A whole Plaza at desktop size on CI's software renderer: 1.2 min
+      // in one run, past 90 s in the next.
+      test.setTimeout(180_000);
       const phone = size.width < 1000;
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
