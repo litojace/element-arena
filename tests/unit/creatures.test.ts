@@ -50,14 +50,14 @@ it("pins roster health (champion balance overhaul) and movement speeds", () => {
     terradon: [186, 222],
     duskveil: [148, 260],
     coilemur: [150, 250],
-    pyranda: [152, 235],
+    pyranda: [158, 235],
     glacelle: [158, 255],
     halcyra: [141, 260],
     sunbara: [203, 240],
     astrabun: [132, 262],
     wombolder: [173, 232],
     shadopus: [132, 278],
-    pangrove: [140, 245],
+    pangrove: [137, 245],
     mossloth: [148, 240],
   };
   for (const [id, stats] of Object.entries(baseline)) {

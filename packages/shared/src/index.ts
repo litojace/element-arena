@@ -1550,14 +1550,14 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     description:
       'A shy red panda, the "fire fox", with a flame at the tip of its tail. Lobs burning chestnuts from the back line and curls up in its tail when caught.',
     color: 0xff8a3d,
-    health: 152,
+    health: 158,
     speed: 235,
     basic: basic(
       "ember-lob",
       "Ember Lob",
       "projectile",
       10,
-      440,
+      430,
       "A long-range ember. Knocks back enemies it hits up close.",
       { speed: 760, range: 760, radius: 12, knockback: 65, knockbackNear: 260 },
     ),
@@ -2116,7 +2116,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     description:
       "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
     color: 0x7fcf6a,
-    health: 140,
+    health: 137,
     speed: 245,
     passive: "plates",
     basic: basic(
@@ -2124,7 +2124,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "Scale Swipe",
       "melee",
       15,
-      450,
+      455,
       "A swipe of leafy scales in front of you.",
       { range: 150, arc: 0.25, knockback: 12 },
     ),
