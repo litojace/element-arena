@@ -292,6 +292,11 @@ export interface MatchSummary {
     kos: number;
     combos: number;
   }[];
+  /**
+   * A custom room a player made (Rooms, or a code room outside a party):
+   * coins and XP as usual, no rating change (owner, 5 Dec 2026).
+   */
+  custom?: true;
 }
 export const matchReportSchema = z
   .object({ matchId: z.string().min(8).max(64) })

@@ -787,6 +787,14 @@ export function createArenaServer(
    * server, and nothing here outlives it.
    */
   const listings = new WeakMap<Arena, RoomListingState>();
+  /**
+   * Custom rooms (owner, 5 Dec 2026): rooms a player made for themselves,
+   * listed in Rooms or shared by code, outside a party. Their matches pay
+   * coins and XP as any match against people, but never move rank: friends
+   * could trade wins there. A party's room (its leader's, two or more in
+   * the party, not listed) stays ranked, as do matchmade rooms.
+   */
+  const customRooms = new WeakSet<Arena>();
   /** Password tries per account: five a minute, whichever room. */
   const passwordTries = new WindowLimits(5, 60_000);
   /**
@@ -1989,10 +1997,10 @@ export function createArenaServer(
       logMatch(arena);
       const owners = fighterAccounts.get(arena);
       if (!arena.arcade)
-        ledger.add(
-          matchId,
-          matchSummary(arena, (id) => owners?.get(id) ?? null),
-        );
+        ledger.add(matchId, {
+          ...matchSummary(arena, (id) => owners?.get(id) ?? null),
+          ...(customRooms.has(arena) ? { custom: true as const } : {}),
+        });
       // Coins and missions: reported by the server, never by the players.
       const humans = arena.players.filter(
         (p) => !arena.bots.has(p.id) && owners?.get(p.id),
@@ -2050,6 +2058,7 @@ export function createArenaServer(
     snapshot.watchers = watchersOf(arena.code);
     const listing = listings.get(arena);
     if (listing) snapshot.listing = { locked: !!listing.lock };
+    if (customRooms.has(arena)) snapshot.unranked = true;
     const pickEnd = pickClocks.get(arena);
     if (pickEnd !== undefined && arena.phase === "lobby")
       snapshot.pickLeft =
@@ -3191,6 +3200,11 @@ export function createArenaServer(
       enableCourts(arena);
       if (result.data.random) arena.mutators.add("random");
       if (listed) listings.set(arena, { lock, removed: new Set() });
+      const party = parties.of(account()!.id);
+      const partyRoom =
+        !!party && party.leader === account()!.id && party.members.length >= 2;
+      if (arena.mode !== "raid" && (listed || !partyRoom))
+        customRooms.add(arena);
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
     });

@@ -286,9 +286,8 @@ it("a room takes you out of the Quick Match queue, and a seat keeps you out of i
   ).toMatchObject({ ok: false, error: "Leave your current room first." });
 });
 
-it("a party follows its leader into a locked room without the password", async () => {
-  // Friends first (a party starts from a friend's invitation), loaded as
-  // each one connects.
+/** A leader and a friend in a party (friends first, as the game needs). */
+async function partyOfTwo() {
   const lead = accounts.add(false),
     pal = accounts.add(false);
   accounts.provider.rpc = async (token, name) => {
@@ -311,9 +310,10 @@ it("a party follows its leader into a locked room without the password", async (
     await new Promise<void>((r) => socket.once("connect", () => r()));
     return socket;
   };
-  const leader = await join(lead.token),
-    friend = await join(pal.token),
-    stranger = await connect();
+  const leader = Object.assign(await join(lead.token), {
+      account: lead.account,
+    }),
+    friend = Object.assign(await join(pal.token), { account: pal.account });
   await new Promise((r) => setTimeout(r, 50));
   const invited = new Promise<{ code: string }>((r) =>
     friend.once("room-invite", r),
@@ -335,6 +335,12 @@ it("a party follows its leader into a locked room without the password", async (
       })
     ).ok,
   ).toBe(true);
+  return { leader, friend };
+}
+
+it("a party follows its leader into a locked room without the password", async () => {
+  const { leader, friend } = await partyOfTwo();
+  const stranger = await connect();
   const room = await emit(leader, "create", {
     name: "L",
     mode: "teams",
@@ -387,4 +393,38 @@ it("a player who blocked the host, or was blocked, neither sees the room nor joi
     ok: false,
     error: "Room not found. Check the code with your friend.",
   });
+});
+
+it("custom rooms are unranked: their summary says so; a party's room and its matches stay ranked", async () => {
+  /** Two players in a room made by `make`; the match ends; its summary. */
+  const finish = async (code: string) => {
+    const arena = server.rooms.get(code)!;
+    arena.forfeit(arena.players[1].id);
+    server.broadcast(arena);
+    expect(arena.matchId).toBeTruthy();
+    const owner = [...server.sessions.values()].find((x) => x.code === code)!;
+    return server.ledger.forPlayer(arena.matchId!, owner.accountId)!;
+  };
+  // A listed room.
+  const a = await connect(),
+    b = await connect();
+  const listed = await emit(a, "create", {
+    name: "A",
+    mode: "duel",
+    listed: true,
+  });
+  await emit(b, "join", { name: "B", code: listed.code });
+  expect(server.rooms.get(listed.code!)!.snapshot(0)).toBeTruthy();
+  expect((await finish(listed.code!)).custom).toBe(true);
+  // A code room made outside a party.
+  const c = await connect(),
+    d = await connect();
+  const coded = await emit(c, "create", { name: "C", mode: "duel" });
+  await emit(d, "join", { name: "D", code: coded.code });
+  expect((await finish(coded.code!)).custom).toBe(true);
+  // A party's own room: ranked as before.
+  const { leader, friend } = await partyOfTwo();
+  const party = await emit(leader, "create", { name: "L", mode: "duel" });
+  await emit(friend, "join", { name: "F", code: party.code });
+  expect((await finish(party.code!)).custom).toBeUndefined();
 });

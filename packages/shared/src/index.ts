@@ -3329,6 +3329,8 @@ export interface Snapshot {
   pickLeft?: number;
   /** A room in the public list (Rooms): and whether it asks for a password. */
   listing?: { locked: boolean };
+  /** A custom room a player made: its matches don't move rank. */
+  unranked?: boolean;
   activityEligible?: string[];
   arcade?: import("./arcade.js").ArcadeState;
   raid?: RaidState;
