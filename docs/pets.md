@@ -477,7 +477,12 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
   slowing as it arrives, turning and stepping like a fighter. Something
   solid in its way stops it short, there; boxed in, it stays put.
 - **The moment its person moves** (more than 0.6 px in a frame) it stops
-  its errand and trots back to heel; the wait starts again.
+  its errand and trots back to heel; the wait starts again. A trick of its
+  own ends there too (an errand's, or a hello to a pet it met), so it
+  turns to follow at once; a trick asked of it (a tap, its person's emote)
+  plays on. A dance left to run kept its face to you as its person walked
+  off, for tens of seconds on a slow phone, whose frames the Plaza caps at
+  0.05 s.
 - **A trick under way** (a tap, an emote, a friend's pet) holds it: it
   doesn't walk off or start its own trick until that one ends.
 - **Reduce motion:** it stays at heel and does no tricks of its own.
