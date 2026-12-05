@@ -2579,8 +2579,15 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * the Spire never read it.
  */
 export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
-  terradon: 1.045,
-  shadopus: 0.982,
+  terradon: 1.079,
+  astrabun: 1.021,
+  auralynx: 1.017,
+  glacelle: 1.017,
+  mossloth: 0.982,
+  shadopus: 0.98,
+  cindrake: 0.978,
+  sunbara: 0.978,
+  coilemur: 0.968,
 };
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
@@ -2592,27 +2599,28 @@ export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
  * (2v2 focus fire, docs/smarter-bots.md).
  * Retuned again for the second round of smarter bots (2026-11-22), and on
  * random PvP courts with the expert bot and Hard averaged (2026-12-05,
- * docs/balance-overhaul.md, "Seventh pass").
+ * docs/balance-overhaul.md, "Seventh pass"). Retuned for the longer rounds
+ * (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 1.054,
-  cindrake: 0.967,
-  tidefin: 1.081,
-  auralynx: 0.856,
-  lumoth: 1.048,
-  mystowl: 1.011,
-  terradon: 0.832,
-  duskveil: 1.032,
-  coilemur: 0.929,
-  pyranda: 0.987,
-  glacelle: 0.927,
-  halcyra: 1.034,
-  sunbara: 0.905,
-  astrabun: 0.969,
-  wombolder: 0.917,
-  shadopus: 1.03,
-  pangrove: 0.87,
-  mossloth: 1.042,
+  voltkit: 1.078,
+  cindrake: 0.861,
+  tidefin: 1.076,
+  auralynx: 0.864,
+  lumoth: 1.085,
+  mystowl: 1.06,
+  terradon: 0.786,
+  duskveil: 1.077,
+  coilemur: 0.884,
+  pyranda: 1.051,
+  glacelle: 0.976,
+  halcyra: 1.088,
+  sunbara: 0.948,
+  astrabun: 0.931,
+  wombolder: 0.919,
+  shadopus: 0.945,
+  pangrove: 0.893,
+  mossloth: 0.964,
 };
 /**
  * Free-for-all tuning, for mode "ffa" only, in the same form as TEAM_TUNING
@@ -2622,53 +2630,56 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * a duel repays with their higher damage but a free-for-all does not. Tuned
  * with scripts/balance/tune-teams.ts --mode ffa on four-player matches.
  * Retuned again for the second round of smarter bots (2026-11-22), and on
- * random PvP courts with the expert bot and Hard averaged (2026-12-05).
+ * random PvP courts with the expert bot and Hard averaged (2026-12-05), and
+ * for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.97,
-  cindrake: 1.067,
-  tidefin: 0.924,
-  auralynx: 0.974,
-  lumoth: 0.947,
-  mystowl: 0.871,
-  terradon: 0.965,
-  duskveil: 0.908,
-  coilemur: 1.133,
-  pyranda: 0.844,
-  glacelle: 0.949,
-  halcyra: 0.823,
+  voltkit: 0.931,
+  cindrake: 1.021,
+  tidefin: 0.925,
+  auralynx: 1.04,
+  lumoth: 0.895,
+  mystowl: 0.853,
+  terradon: 1.012,
+  duskveil: 0.876,
+  coilemur: 1.079,
+  pyranda: 0.807,
+  glacelle: 0.968,
+  halcyra: 0.845,
   sunbara: 0.799,
-  astrabun: 1.06,
-  wombolder: 1.058,
-  shadopus: 1.045,
-  pangrove: 0.961,
-  mossloth: 0.92,
+  astrabun: 1.072,
+  wombolder: 1.084,
+  shadopus: 1.044,
+  pangrove: 1.008,
+  mossloth: 0.921,
 };
 /**
  * The same for a free-for-all that started with three players, tuned on
  * three-player matches (--mode ffa --players 3): with one enemy fewer the
  * gap between melee and ranged champions is wider than with four. Retuned
- * on random PvP courts with the expert bot and Hard averaged (2026-12-05).
+ * on random PvP courts with the expert bot and Hard averaged (2026-12-05),
+ * and for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer
+ * rounds").
  */
 export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.881,
-  cindrake: 1.104,
-  tidefin: 0.886,
-  auralynx: 1.147,
-  lumoth: 0.866,
-  mystowl: 0.846,
-  terradon: 1.019,
-  duskveil: 0.824,
-  coilemur: 1.198,
-  pyranda: 0.825,
-  glacelle: 0.897,
-  halcyra: 0.786,
-  sunbara: 0.836,
-  astrabun: 1.185,
-  wombolder: 1.133,
-  shadopus: 1.138,
-  pangrove: 1.039,
-  mossloth: 1.008,
+  voltkit: 0.905,
+  cindrake: 1.024,
+  tidefin: 0.978,
+  auralynx: 1.07,
+  lumoth: 0.914,
+  mystowl: 0.896,
+  terradon: 1.037,
+  duskveil: 0.909,
+  coilemur: 1.073,
+  pyranda: 0.822,
+  glacelle: 0.955,
+  halcyra: 0.852,
+  sunbara: 0.88,
+  astrabun: 1.062,
+  wombolder: 1.076,
+  shadopus: 1.04,
+  pangrove: 1.013,
+  mossloth: 0.937,
 };
 /**
  * A champion's strength factor in this mode (1 in a raid, and for champions
