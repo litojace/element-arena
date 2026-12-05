@@ -349,8 +349,25 @@ for (const size of PHONES)
       await touch("touchMove", [held]);
       await expect.poll(moving).toBe(true);
       // Rae stays put on the court while you move (the fake server), but
-      // the camera follows you past the court's edge on a phone: find her
-      // on screen right before each tap.
+      // the camera follows you past the court's edge on a phone: about 2 s
+      // at some 180 px a second here, until you reach the wall. Tap once it
+      // rests: on CI's slow renderer a frame can take 300 ms, and a camera
+      // still gliding put her 50 px or more from where the tap was aimed.
+      // The thumb keeps holding the stick throughout (still moving).
+      let last = await toScreen(page, 1090, 160);
+      await expect
+        .poll(
+          async () => {
+            await page.waitForTimeout(300);
+            const now = await toScreen(page, 1090, 160);
+            const moved = Math.hypot(now.x - last.x, now.y - last.y);
+            last = now;
+            return moved;
+          },
+          { timeout: 15_000 },
+        )
+        .toBeLessThan(1);
+      expect(await moving()).toBe(true);
       let rae = { x: 0, y: 0 };
       const tap = async () => {
         rae = await toScreen(page, 1090, 160);
