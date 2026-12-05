@@ -8903,12 +8903,38 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
         )
         .setStrokeStyle(4, event.color, 0.95)
         .setDepth(5);
+      // Two jagged arcs crackle along it.
+      const bolt = this.add.graphics().setDepth(6);
+      for (const [width, color, alpha] of [
+        [7, event.color, 0.55],
+        [2.5, 0xffffff, 0.95],
+      ] as const)
+        for (let arc = 0; arc < 2; arc++) {
+          bolt.lineStyle(width, color, alpha).beginPath();
+          const mid = strip.y + strip.h / 2;
+          for (let x = strip.x, k = 0; x <= strip.x + strip.w; x += 24, k++) {
+            // Fixed per zap (its id), so both strokes share one path.
+            const n =
+              Math.sin((event.id + arc * 7) * 12.9898 + k * 78.233) * 43758.5;
+            const jag = (n - Math.floor(n)) * 2 - 1;
+            const y = mid + (jag * strip.h) / 1.6;
+            if (k === 0) bolt.moveTo(x, y);
+            else bolt.lineTo(x, y);
+          }
+          bolt.strokePath();
+        }
       this.tweens.add({
         targets: flash,
         scaleY: 2.4,
         alpha: 0,
         duration: 360,
         onComplete: () => flash.destroy(),
+      });
+      this.tweens.add({
+        targets: bolt,
+        alpha: 0,
+        duration: 320,
+        onComplete: () => bolt.destroy(),
       });
       const me = state?.players.find((p) => p.id === myId);
       if (me && hazard && inHazard(hazard, me.x, me.y, 60))
