@@ -40,6 +40,16 @@
    behind words where it can go). Cream, in the 2 px ink outline words on
    a light scene get (docs/ui-themes.md, "Bare icons on scenes"): it lands
    on the plaza's pale stones by day and the water. */
+/* Words are ink or cream (CLAUDE.md, "Colour means something"): the
+   headline is cream too; its purple glow is the Orb Shower's own, as its
+   pill's. */
+:root[data-ui="poster"] .plaza-layer .pz-banner b {
+  color: var(--bare-ink);
+  /* The bare words' ink edge, so it reads on the pale stones by day. */
+  text-shadow:
+    var(--bare-word-edge),
+    0 0 30px var(--zc, var(--ui-accent));
+}
 :root[data-ui="poster"] .plaza-layer .pz-banner span {
   color: var(--bare-ink);
   text-shadow: none;
