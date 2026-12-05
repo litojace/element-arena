@@ -267,3 +267,124 @@ it("the host fills the empty seats with bots once everyone is ready", async () =
   expect(arena.bots.size).toBe(2);
   expect(arena.phase).not.toBe("lobby");
 });
+
+it("a room takes you out of the Quick Match queue, and a seat keeps you out of it", async () => {
+  const a = await connect();
+  expect(
+    await emit(a, "quick-join", { name: "A", character: "voltkit" }),
+  ).toMatchObject({ ok: true, queued: true });
+  expect(
+    (await emit(a, "create", { name: "A", mode: "duel", listed: true })).ok,
+  ).toBe(true);
+  // A second player searching now meets nobody: the first left the queue.
+  const b = await connect();
+  expect(
+    await emit(b, "quick-join", { name: "B", character: "voltkit" }),
+  ).toMatchObject({ ok: true, queued: true });
+  expect(
+    await emit(a, "quick-join", { name: "A", character: "voltkit" }),
+  ).toMatchObject({ ok: false, error: "Leave your current room first." });
+});
+
+it("a party follows its leader into a locked room without the password", async () => {
+  // Friends first (a party starts from a friend's invitation), loaded as
+  // each one connects.
+  const lead = accounts.add(false),
+    pal = accounts.add(false);
+  accounts.provider.rpc = async (token, name) => {
+    if (name !== "arena_friends") return {};
+    const other = token === lead.token ? pal : lead;
+    return {
+      code: "ABCDEF12",
+      friends: [{ id: other.account.id, name: other.account.displayName }],
+      incoming: [],
+      outgoing: [],
+    };
+  };
+  const join = async (token: string) => {
+    const socket = io(url, {
+      auth: { accessToken: token },
+      transports: ["websocket"],
+      reconnection: false,
+    });
+    clients.push(socket);
+    await new Promise<void>((r) => socket.once("connect", () => r()));
+    return socket;
+  };
+  const leader = await join(lead.token),
+    friend = await join(pal.token),
+    stranger = await connect();
+  await new Promise((r) => setTimeout(r, 50));
+  const invited = new Promise<{ code: string }>((r) =>
+    friend.once("room-invite", r),
+  );
+  expect(
+    (
+      await emit(leader, "party-invite", {
+        playerId: pal.account.id,
+        character: "voltkit",
+      })
+    ).ok,
+  ).toBe(true);
+  const invite = await invited;
+  expect(
+    (
+      await emit(friend, "party-accept", {
+        code: invite.code,
+        character: "tidefin",
+      })
+    ).ok,
+  ).toBe(true);
+  const room = await emit(leader, "create", {
+    name: "L",
+    mode: "teams",
+    listed: true,
+    password: "partytime",
+  });
+  expect(room.ok).toBe(true);
+  const follow = new Promise<{ code: string }>((r) =>
+    friend.once("party-room", r),
+  );
+  expect((await emit(leader, "party-room")).ok).toBe(true);
+  expect((await follow).code).toBe(room.code);
+  expect((await emit(friend, "join", { name: "F", code: room.code })).ok).toBe(
+    true,
+  );
+  // Everyone else still needs it.
+  expect(
+    await emit(stranger, "join", { name: "S", code: room.code }),
+  ).toMatchObject({ ok: false, password: true });
+});
+
+it("a player who blocked the host, or was blocked, neither sees the room nor joins it by code", async () => {
+  const host = await connect();
+  const blocked: Record<string, string[]> = {};
+  accounts.provider.rpc = async (token, fn) => {
+    if (fn !== "arena_blocked_players") throw new Error("no rpc");
+    const who = accounts.users.get(token)!;
+    return (blocked[who.id] ?? []).map((id) => ({ id }));
+  };
+  const room = await emit(host, "create", {
+    name: "H",
+    mode: "ffa",
+    listed: true,
+  });
+  // The guest blocked the host; their block list loads as they connect.
+  const next = accounts.add(false);
+  blocked[next.account.id] = [host.account.id];
+  const guest = io(url, {
+    auth: { accessToken: next.token },
+    transports: ["websocket"],
+    reconnection: false,
+  });
+  clients.push(guest);
+  await new Promise<void>((r) => guest.once("connect", () => r()));
+  await new Promise((r) => setTimeout(r, 100));
+  expect(await list(guest)).toEqual([]);
+  expect(
+    await emit(guest, "join", { name: "G", code: room.code }),
+  ).toMatchObject({
+    ok: false,
+    error: "Room not found. Check the code with your friend.",
+  });
+});

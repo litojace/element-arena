@@ -3214,8 +3214,22 @@ export function createArenaServer(
         if (arena.bots.size) return "Bot matches cannot be joined.";
         if (arena.players.length >= arena.size) return "This room is full.";
         if (arena.phase !== "lobby") return "This match has already started.";
-        if (listings.get(arena)?.removed.has(account()!.id))
+        const listing = listings.get(arena);
+        if (listing?.removed.has(account()!.id))
           return "The host removed you from this room.";
+        // A listed room is found by anyone: never with someone you blocked
+        // or who blocked you, even by its code (it reads as not there).
+        if (listing) {
+          const me = account()!.id;
+          const ids = fighterAccounts.get(arena);
+          if (
+            arena.players.some((p) => {
+              const id = ids?.get(p.id);
+              return !!id && chat.blocks(id, me);
+            })
+          )
+            return "Room not found. Check the code with your friend.";
+        }
         return undefined;
       };
       const arena = rooms.get(result.data.code);

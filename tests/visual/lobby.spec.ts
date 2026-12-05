@@ -298,7 +298,8 @@ for (const view of [
       await expect(last).toHaveAttribute("data-play", "room");
       await last.click();
       await expect(page.locator(".play-modes")).toHaveCount(0);
-      await expect(page.locator("#home-play-panel")).toBeVisible();
+      // Rooms (rooms-browser.ts) opens.
+      await expect(page.locator(".rooms-screen")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
