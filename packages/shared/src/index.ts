@@ -2588,7 +2588,6 @@ export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
   shadopus: 0.972,
   sunbara: 0.982,
   terradon: 1.06,
-  voltkit: 0.97,
 };
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
