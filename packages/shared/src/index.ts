@@ -4262,7 +4262,7 @@ export const RITES: Rite[] = [
     "major",
     "magnet-lash",
     "Quick Lash",
-    "Magnet Lash cooldown 12s → 9s.",
+    "Magnet Lash cooldown 11s → 9s.",
     { set: { cooldown: 9 } },
   ),
   rite(
@@ -4673,7 +4673,7 @@ export const RITES: Rite[] = [
     "minor",
     "lazy-swap",
     "Lazier",
-    "Lazy Swap cooldown 12s → 9s.",
+    "Lazy Swap cooldown 11s → 9s.",
     { set: { cooldown: 9 } },
   ),
   rite(

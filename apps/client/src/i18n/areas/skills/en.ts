@@ -562,7 +562,7 @@ export const skills = {
   "skills.rite.coilemur-hot-coil.text":
     "Coil Swipe deals 14 damage instead of 12.",
   "skills.rite.coilemur-quick-lash": "Quick Lash",
-  "skills.rite.coilemur-quick-lash.text": "Magnet Lash cooldown 12s → 9s.",
+  "skills.rite.coilemur-quick-lash.text": "Magnet Lash cooldown 11s → 9s.",
   "skills.rite.coilemur-superconductor": "Superconductor",
   "skills.rite.coilemur-superconductor.text":
     "Electromagnet is 25% wider and pulls harder.",
@@ -697,7 +697,7 @@ export const skills = {
   "skills.rite.mossloth-wide-bubble": "Wide Bubble",
   "skills.rite.mossloth-wide-bubble.text": "Sloth Time's bubble is 20% wider.",
   "skills.rite.mossloth-lazier": "Lazier",
-  "skills.rite.mossloth-lazier.text": "Lazy Swap cooldown 12s → 9s.",
+  "skills.rite.mossloth-lazier.text": "Lazy Swap cooldown 11s → 9s.",
   "skills.rite.mossloth-hard-seed": "Hard Seed",
   "skills.rite.mossloth-hard-seed.text":
     "Seed Spit deals 10 damage instead of 9.",
