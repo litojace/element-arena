@@ -84,9 +84,13 @@ Stars): it is the lasting unit and rooms come and go under it.
   each named under their fighter; you are "You" (a tap on your seat opens
   Fighters). One **+ Invite** stands at the open end of the row until the
   party is full; alone, it stands beside your fighter. Anyone in the party
-  may use it.
+  may use it. Every fighter stands in a soft light ring round its shadow
+  (owner, 5 Dec), one size for all in a row, with a gap between rings;
+  the row keeps some air at its ends, and the fighters grow smaller
+  before it gets crowded.
 - **The menus fold aside for the party.** With friends on the stage the
-  rail folds to its icons, the cards to square tabs (Journey, the Spire,
+  rail folds to its icons, its ink slab with it to a narrow strip that
+  hugs them (owner, 5 Dec), the cards to square tabs (Journey, the Spire,
   Missions), the nameplate goes (each name
   stands under its fighter) and the mode sits beside PLAY. A tap on the
   folded rail or a tab opens the whole panel over the stage at once, with

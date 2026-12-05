@@ -30,16 +30,18 @@
   align-items: flex-end;
   gap: 0;
   /* Width in fighters: a member's place is 0.8 of its frame (a frame's
-     sides are empty), the INVITE's 0.55. */
-  --units: 2.15;
+     sides are empty), the INVITE's 0.55, and 0.3 of air at the ends, so
+     the row stands clear of the slab and the tabs (owner, 5 Dec: smaller
+     fighters before a crowded row). */
+  --units: 2.45;
   /* Room under the floor for the names. */
   --tag-room: 22px;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party[data-count="3"] {
-  --units: 2.95;
+  --units: 3.25;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party[data-count="4"] {
-  --units: 3.2;
+  --units: 3.5;
 }
 :root[data-ui="poster"]
   .lobby-layer
@@ -98,6 +100,28 @@
   .lobby-podium {
   bottom: calc(var(--tag-room) + var(--member) * 0.0693 - var(--seat) * 0.09);
 }
+/* In a row every shadow and its ring is one size, 0.76 by 0.152 of a
+   frame (5:1), round the same point (6.93% above the frame's bottom), so
+   the rings keep a gap between neighbours (a member's place is 0.8 of
+   its frame). Alone, yours is 0.78 by 0.156 and a member's podium 0.9. */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > .lobby-fighter
+  .lobby-floor {
+  top: calc(93.07% - 7.6%);
+  width: 76%;
+  height: 15.2%;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
+  .lobby-member
+  .lobby-podium {
+  bottom: calc(var(--floor) - var(--member) * 0.076);
+  width: calc(var(--member) * 0.76);
+  height: calc(var(--member) * 0.152);
+}
 /* A name under every fighter, yours too (the nameplate folds away), all
    on one line over the front of the podiums: 3% of the frame under the
    shadow, which lies 6.93% above the frame's bottom. */
@@ -141,10 +165,14 @@
 :root[data-ui="poster"] .lobby-layer.is-folded {
   --fold-tabs: 52px;
 }
+/* The slab folds with the rail (owner, 5 Dec): it hugs the icons, a
+   narrow ink strip, so the party has the room. Its edge counts from
+   --slab-x, which already takes the notch's inset: 14 px of gutter, the
+   48 px column, and a little ink past it. */
 :root[data-ui="poster"] .lobby-layer.is-folded:not(.is-rail-open) {
   --lobby-rail: 48px;
-  --slab-top: calc(var(--lobby-gutter) + 76px);
-  --slab-bottom: calc(var(--lobby-gutter) + 58px);
+  --slab-top: 72px;
+  --slab-bottom: 66px;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded:not(.is-rail-open) .lobby-rail {
   width: 48px;
@@ -174,7 +202,8 @@
 /* The stage takes the room the panels gave: from the slab to the tabs,
    over the row of the mode and PLAY. */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-stage {
-  left: calc(var(--lobby-gutter) + 48px + 22px);
+  /* Just past the slab's white stripe (slab-top + 12 px). */
+  left: calc(var(--slab-x) + 72px + 14px);
   right: calc(var(--lobby-gutter-r) + var(--fold-tabs) + 16px);
   bottom: calc(var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px);
 }
