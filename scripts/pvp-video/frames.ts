@@ -8,6 +8,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { CHARACTERS, RITES } from "../../packages/shared/src/index.ts";
+import { riteShort } from "./rite-short.ts";
 import { promoTimeline } from "./timeline.ts";
 
 const [file, out, intro, beat, hold] = process.argv.slice(2);
@@ -54,7 +55,10 @@ writeFileSync(
     rites: Object.fromEntries(
       RITES.filter((r) =>
         frames.some((f) => f.players.some((p) => p.rites.includes(r.id))),
-      ).map((r) => [r.id, { name: r.name, text: r.text, tier: r.tier }]),
+      ).map((r) => [
+        r.id,
+        { name: r.name, text: r.text, tier: r.tier, short: riteShort(r) },
+      ]),
     ),
     frames,
   }),

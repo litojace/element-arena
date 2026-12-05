@@ -59,7 +59,7 @@ test("a raid briefing is ready at once: the court is painted in code, nothing to
       { timeout: 20_000, intervals: [300] },
     )
     .toBe(true);
-  await expect(ready).toContainText("I’m ready");
+  await expect(ready).toContainText("I'm ready");
   await snap(page, info, "raid-briefing-ready");
   expect(pictures).toEqual([]);
 });
