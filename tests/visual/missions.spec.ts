@@ -157,11 +157,22 @@ for (const size of SIZES)
       await page
         .locator(".missions-body")
         .evaluate((e) => e.scrollTo({ top: 0 }));
-      // The fighter keeps moving behind a sheet (the rig pauses only behind
-      // full panels): two pictures a few seconds apart differ.
+      // The fighter keeps moving under a sheet (the rig pauses only behind
+      // full panels): two pictures a few seconds apart differ. The sheet,
+      // still open, is made see-through for the pictures: on phones it
+      // stands over the fighter (owner, 5 Dec), and the rig's pause goes
+      // by what is open, not by this style.
+      const see = (on: boolean) =>
+        page.evaluate((v) => {
+          document.querySelector<HTMLElement>(
+            ".missions-sheet",
+          )!.style.visibility = v ? "hidden" : "";
+        }, on);
+      await see(true);
       const first = await page.locator(art).screenshot();
       await page.waitForTimeout(4000);
       const second = await page.locator(art).screenshot();
+      await see(false);
       expect(first.equals(second)).toBe(false);
       await snap(page, info, `missions-${size.name}`);
 
