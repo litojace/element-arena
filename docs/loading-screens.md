@@ -67,14 +67,24 @@ after another and the saved fighter and avatar were not waited for at all.
    way the panel does (the player card's records, name status and first
    page of matches; Friends; Ranks, both boards; the Raids panel's friends)
    and loads the code of the screens that load on demand (Raids, the Shop,
-   the Journey). Once the scene is complete the curtain waits for that too,
+   the Journey), every den's drawing (`preloadDens`) and every font the
+   game downloads (`font-warm.ts`: the Plaza's Barlow Condensed and DM Sans
+   used to swap in a moment after it opened). Once the scene is complete the curtain waits for that too,
    at most 1.5 s more (`LOBBY_WAIT_MS`), with "Tidying the Lobby…" on
    the bar while it does; a slow or failed answer never holds it longer,
-   and `CURTAIN_CAP_MS` still caps everything. Small JSON and code;
-   of pictures only the Raids hall's first four cards are downloaded ahead
-   (about 0.5 MB, once Raids is unlocked, not with Save-Data), none decoded. Never during a battle (a room rejoined at
-   startup): the warm-up waits for the battle to end and the curtain
-   doesn't wait for it.
+   and `CURTAIN_CAP_MS` still caps everything. Small JSON, code and fonts.
+   Then, without the curtain waiting, every picture Raids shows is
+   downloaded, none decoded (owner, 5 Dec: the game is light, load what a
+   tap would wait for; `warmRaidPictures`): first the hall's (the Spire's
+   poster and the seven cards, about 1 MB), then, once no battle is on, a
+   boss's painting, a room's banner and the trophies (about 2.3 MB). Raid
+   art is not installed with the game, so this is what has it on the phone
+   before the first tap; the service worker keeps it after. Once Raids is
+   unlocked, never with Save-Data. The rest of what a tap shows is already
+   on the phone: the frames' pictures and the fonts are installed by the
+   service worker, and the fighters are drawn by the client. Never during a
+   battle (a room rejoined at startup): the warm-up waits for the battle to
+   end and the curtain doesn't wait for it.
    Each panel then opens on the copy it has, whatever its age, and asks
    again behind it once the copy is older than `COPY_MAX_AGE_MS` (30 s;
    Friends 10 s). An answer the same as the last one is the same object
@@ -83,7 +93,9 @@ after another and the saved fighter and avatar were not waited for at all.
    account forget the copies as before; another account also forgets what
    was drawn from them. `tests/visual/lobby-ready.spec.ts` opens each panel
    the moment the curtain lifts, with every API answer 600 ms late, and
-   fails on any loading state or a panel built again after its first frame.
+   fails on any loading state or a panel built again after its first frame;
+   it also checks that every Raids picture and every font are in soon after
+   the curtain lifts.
 
 7. **This device's copy of the profile** (`profile-copy.ts`): what the first
    screen shows (account, coins, worn skins, raid look, Journey and missions
