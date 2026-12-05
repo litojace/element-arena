@@ -357,7 +357,7 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
           `<ellipse cx="${b.x + d * 24}" cy="${b.y + 2}" rx="8" ry="5.5" fill="${p.c.trim}" opacity=".6" stroke="${p.line}" stroke-width="1.2" transform="rotate(${d * 20} ${b.x + d * 24} ${b.y + 2})"/>`,
       )
       .join(""),
-    front: `<path d="M38 74 Q 50 77 62 74 M34 66 Q 50 70 66 66" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+    front: `<path d="M37.4 76.2 Q 50 79.2 62.6 76.2 M34 68.6 Q 50 72.6 66 68.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
   }),
   "lotus-crown": (p, { head: h }) => {
     const petals = [-2, -1, 0, 1, 2]
@@ -384,8 +384,8 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     front: [-1, 1]
       .map(
         (d) =>
-          `<path d="M${b.x + d * 14} ${b.y + 10} q ${d * 3} -3 ${d * 7} 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
-          `<circle cx="${b.x + d * 21}" cy="${b.y + 10}" r="2.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`,
+          `<path d="M${b.x + d * 14} ${b.y + 13} q ${d * 3} -3 ${d * 7} 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
+          `<circle cx="${b.x + d * 21}" cy="${b.y + 13}" r="2.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`,
       )
       .join(""),
   }),
@@ -898,7 +898,7 @@ const ACC_TURNED: Partial<
         front:
           wing(5, -13, -40, 1) +
           wing(9, -1, 8, 0.65) +
-          `<path d="M29.5 66 Q 50 71 71.5 64.5 M33.5 75 Q 50 79.5 69 72.5" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+          `<path d="M29.8 68.4 Q 50 73.2 71.5 66.8 M33.8 77 Q 50 81.4 69 74.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
       };
     },
     back: (p, s) => {
