@@ -693,9 +693,10 @@ const throat = (n: Anchor) => ({ x: n.x - n.w / 2 + 1.5, y: n.y + 1.4 });
 const collarBack = (p: Paint, n: Anchor, fill: string) =>
   `<path d="M${n.x - n.w / 2} ${n.y - 3} Q ${n.x} ${n.y + 5} ${n.x + n.w / 2} ${n.y - 3} L ${n.x + n.w / 2} ${n.y + 1.5} Q ${n.x} ${n.y + 9.5} ${n.x - n.w / 2} ${n.y + 1.5} Z" fill="${fill}" stroke="${p.line}" stroke-width="1.3"/>`;
 
-/** The side and back views of what doesn't just turn with the head. */
+/** The side and back views of what doesn't just turn with the head (and
+ *  three-quarters round, what the front's drawing can't turn into). */
 const ACC_TURNED: Partial<
-  Record<PetAccessory, Partial<Record<"side" | "back", AccTurned>>>
+  Record<PetAccessory, Partial<Record<"front3q" | "side" | "back", AccTurned>>>
 > = {
   /* ---- neckwear ---- */
   "petal-scarf": {
@@ -799,6 +800,43 @@ const ACC_TURNED: Partial<
     }),
   },
   bandana: {
+    // Three-quarters round a band tied behind the head is tilted: highest
+    // over the brow, where its face points, it wraps out of sight past the
+    // far edge and slopes down round the near side to the knot at the back.
+    // Its tails stick out past the head there. Above both eyes.
+    front3q: (p, { head: h }) => {
+      const at = (dx: number, dy: number) =>
+        `${(h.x + dx).toFixed(1)} ${(h.y + dy).toFixed(1)}`;
+      const band =
+        `M${at(-16.9, 6)} C ${at(-15.5, 4.6)} ${at(-13.1, 3.5)} ${at(-10.5, 3.4)}` +
+        ` C ${at(-0.5, 3.4)} ${at(11.5, 6.6)} ${at(20.9, 12.6)} L ${at(20.9, 17.5)}` +
+        ` C ${at(9.5, 11.5)} ${at(-2.5, 8.6)} ${at(-10.5, 8.6)}` +
+        ` C ${at(-15.5, 8.6)} ${at(-18.1, 9.2)} ${at(-19.7, 10)} Z`;
+      const clip = p.id("bandana-3q");
+      return {
+        front:
+          `<path d="M${at(19.9, 13.4)} l 8.6 -3 l -2.4 6 l 6 3.6 l -9.2 -.4 Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
+          `<clipPath id="${clip}"><path d="${band}"/></clipPath>` +
+          `<path d="${band}" fill="${url(p, "acc")}"/>` +
+          // The side turning away is in shade; the brow catches the light.
+          `<g clip-path="url(#${clip})"><rect x="${h.x + 6}" y="${h.y}" width="18" height="22" fill="${dark(p.c.trim, 0.45)}" opacity=".28"/></g>` +
+          `<path d="M${at(-14.6, 4.9)} Q ${at(-8, 3.7)} ${at(2, 4.6)}" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".4"/>` +
+          `<path d="${band}" fill="none" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
+          (
+            [
+              [-16, 7.1, 0.75],
+              [-10, 6, 1.1],
+              [-2, 6.7, 1.1],
+              [6.5, 8.6, 0.95],
+            ] as const
+          )
+            .map(
+              ([dx, dy, rx]) =>
+                `<ellipse cx="${(h.x + dx).toFixed(1)}" cy="${(h.y + dy).toFixed(1)}" rx="${rx}" ry="1.1" fill="#fff"/>`,
+            )
+            .join(""),
+      };
+    },
     side: (p, { head: h }) => ({
       front:
         // Across its brow, above its eye (its top at h.y + 11.3).
@@ -1017,6 +1055,9 @@ function accessoryIn(
     // Three-quarters round: the front's or the back's drawing, at the
     // turned anchors (SHAPES), what sits on the head or neck narrower.
     const behind = view === "back3q";
+    // A drawing of its own for three-quarters round, as drawn.
+    const turned = behind ? undefined : ACC_TURNED[acc]?.front3q;
+    if (turned) return turned(p, shape);
     const own = behind ? ACC_TURNED[acc]?.back : undefined;
     const kind = ACC_KIND[acc];
     // What sits on the face itself (goggles over the eyes) turns with the

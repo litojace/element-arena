@@ -181,32 +181,35 @@ for (const size of SIZES) {
         expect(dock.y).toBeLessThanOrEqual(1432.5);
       }
 
-      // The Stroller walks a Sakura Bud Sproutling: tap them (on the
-      // right: a phone's left half is the joystick's).
+      // Mai walks a Sakura Bud Sproutling: tap them (on the right: a
+      // phone's left half is the joystick's). Townsfolk walk no pets
+      // (owner, 4 Dec): the Plaza's pets are players'.
       await page.evaluate(() => {
-        const w = window as any,
-          c = w.__plazaWorld.copies.get(1),
-          f = c.folk.find((o: any) => o.profile.name === "Stroller");
-        // The others wait well away, so the tap finds the Stroller (on CI's
-        // slow renderer the Sightseer once wandered in front of them).
-        for (const o of c.folk)
-          if (o !== f) {
-            o.body.x = o.tx = 600;
-            o.body.y = o.ty = 1400;
-            o.wait = 600;
-          }
-        f.body.x = 1400;
-        f.body.y = 1000;
-        f.tx = 1400;
-        f.ty = 1000;
-        f.wait = 60;
+        const w = window as any;
+        w.__plazaWorld.join("other", "acct-other", {
+          name: "Mai",
+          title: null,
+          titleColor: null,
+          level: 5,
+          character: "mystowl",
+          skin: null,
+          pet: { species: "sproutling", skin: "pet-sproutling-sakura" },
+        });
+        Object.assign(w.__plazaWorld.bodyOf("other"), { x: 1400, y: 1000 });
+        // The townsfolk wait well away, so the tap finds Mai (on CI's slow
+        // renderer the Sightseer once wandered in front of them).
+        for (const o of w.__plazaWorld.copies.get(1).folk) {
+          o.body.x = o.tx = 600;
+          o.body.y = o.ty = 1400;
+          o.wait = 600;
+        }
         w.__plazaPosition(1300, 1000);
       });
       await expect
         .poll(() =>
           page.evaluate(() => {
             const b = [...(window as any).__plaza.others.values()].find(
-              (o: any) => o.name === "Stroller",
+              (o: any) => o.name === "Mai",
             );
             return b?.pet?.ready
               ? Math.hypot(b.pet.x - b.x, b.pet.y - b.y) < 50
@@ -218,7 +221,7 @@ for (const size of SIZES) {
       const aim = () =>
         page.evaluate(() => {
           const p = (window as any).__plaza,
-            b = [...p.others.values()].find((o: any) => o.name === "Stroller");
+            b = [...p.others.values()].find((o: any) => o.name === "Mai");
           const c = p.worldClient(b.x, b.y - 30);
           return { x: Math.round(c.x), y: Math.round(c.y) };
         });
@@ -239,8 +242,8 @@ for (const size of SIZES) {
           );
         })
         .toBe(true);
-      // A finger on a phone, the mouse on a desktop. (Aimed again if the
-      // Stroller took a step while CI's slow renderer drew.)
+      // A finger on a phone, the mouse on a desktop. (Aimed again if Mai
+      // moved while CI's slow renderer drew.)
       const card = page.locator("#pz-card");
       await expect(async () => {
         s = await aim();
@@ -248,7 +251,7 @@ for (const size of SIZES) {
         else await page.mouse.click(s.x, s.y);
         await expect(card).toBeVisible({ timeout: 2_000 });
       }).toPass({ timeout: 20_000 });
-      await expect(card).toContainText("Stroller");
+      await expect(card).toContainText("Mai");
       await settle(page);
       const pet = await cardPet(
         page,
