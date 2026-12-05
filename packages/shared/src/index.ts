@@ -2571,17 +2571,24 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
 /**
  * Duel tuning, for duels only, in the same form as TEAM_TUNING: health × f
  * and basic-attack interval ÷ √f (rounded to 5 ms). PVP_HEALTH's longer
- * rounds moved a few champions (Hard bots: Mystowl 60% → 39%, Coilemur 40% →
- * 53%, Mossloth and Shadopus +10 points; Expert: Terradon −18); these bring
- * them back (scripts/balance/tune.ts on Hard and Expert, 8 games a pairing,
- * the last three rounds' average). Raids and the Spire never read it.
+ * rounds moved some champions' Hard duels (24 games a pairing: Glacelle and
+ * Mossloth −10 points, Voltkit +9, Cindrake +8, Pyranda +7); these bring each
+ * back to its rate before the change, within the measurement's noise
+ * (docs/balance-notes.md, "Longer rounds"). Factors within 1.5% of 1 are
+ * left out. Raids and the Spire never read it.
  */
 export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
-  mystowl: 1.038,
-  coilemur: 0.964,
-  mossloth: 0.946,
-  terradon: 1.027,
-  shadopus: 0.964,
+  cindrake: 0.944,
+  coilemur: 0.969,
+  glacelle: 1.027,
+  mossloth: 0.981,
+  mystowl: 1.035,
+  pangrove: 0.977,
+  pyranda: 0.984,
+  shadopus: 0.972,
+  sunbara: 0.982,
+  terradon: 1.06,
+  voltkit: 0.97,
 };
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
