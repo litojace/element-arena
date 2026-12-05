@@ -111,7 +111,7 @@ describe("the boss list", () => {
         }),
       }),
     );
-    expect(none).toContain("Every boss here is cleared");
+    expect(none).toContain("You cleared every boss here!");
     expect(none).toContain('data-raid-filter="all"');
   });
   it("shows three fighters with a trick on each card, and the rewards earned", () => {
