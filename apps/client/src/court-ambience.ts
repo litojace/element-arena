@@ -79,6 +79,18 @@ export class CourtAmbience {
     } else if (id === "ember-forge") {
       layer("hum", "lowpass", 120, 1.2, 0.08);
       layer("simmer", "bandpass", 1100, 0.9, 0.012);
+    } else if (id === "neon-rooftop") {
+      layer("rain", "highpass", 2600, 0.4, 0.03);
+      layer("city", "lowpass", 260, 0.7, 0.025);
+    } else if (id === "sandstorm-canyon") {
+      layer("gale", "bandpass", 700, 0.5, 0.025);
+      layer("sand", "highpass", 4200, 0.5, 0.006);
+    } else if (id === "frostbite-lake") {
+      layer("wind", "bandpass", 520, 0.6, 0.03);
+      layer("hiss", "highpass", 5200, 0.4, 0.004);
+    } else if (id === "crystal-hollow") {
+      layer("cave", "lowpass", 170, 0.8, 0.05);
+      layer("air", "bandpass", 2400, 0.6, 0.004);
     } else {
       layer("room", "lowpass", 300, 0.5, 0.02);
     }
@@ -139,6 +151,51 @@ export class CourtAmbience {
           at += 0.22 + Math.random() * 0.12;
         }
         this.wave = t + 9 + Math.random() * 6;
+      }
+    } else if (this.id === "neon-rooftop") {
+      // Rain comes and goes; a neon sign buzzes now and then.
+      set("rain", 0.022 + Math.random() * 0.02, 1.2);
+      if (t >= this.wave) {
+        this.crackle(t, 120, 240, 0.35, 0.05);
+        this.wave = t + 4 + Math.random() * 4;
+      }
+    } else if (this.id === "sandstorm-canyon") {
+      // A dry wind through the canyon; now and then a pebble skitters down.
+      set("gale", 0.015 + Math.random() * 0.035, 1.3);
+      set("sand", 0.004 + Math.random() * 0.01, 0.8);
+      if (t >= this.wave) {
+        const n = 2 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < n; k++)
+          this.crackle(
+            t + k * (0.08 + Math.random() * 0.1),
+            1800,
+            1200,
+            0.07,
+            0.03,
+          );
+        this.wave = t + 6 + Math.random() * 6;
+      }
+    } else if (this.id === "frostbite-lake") {
+      // The wind gusts over the snow; now and then the lake's ice groans.
+      set("wind", 0.018 + Math.random() * 0.04, 1.6);
+      (
+        L["wind-filter"] as BiquadFilterNode | undefined
+      )?.frequency.setTargetAtTime(380 + Math.random() * 360, t, 1.6);
+      if (t >= this.wave) {
+        this.crackle(t, 160, 120, 0.3, 0.35, "lowpass");
+        if (Math.random() < 0.4) this.crackle(t + 0.3, 2600, 1800, 0.08, 0.03);
+        this.wave = t + 7 + Math.random() * 6;
+      }
+    } else if (this.id === "crystal-hollow") {
+      // Water drips in the dark; now and then the crystals ring together.
+      set("cave", 0.035 + Math.random() * 0.03, 1.4);
+      if (t >= this.wave) {
+        this.chime(t, 1900 + Math.random() * 900);
+        if (Math.random() < 0.3) {
+          const ring = [2637, 3136, 3520];
+          ring.forEach((f, k) => this.chime(t + 0.5 + k * 0.16, f));
+        }
+        this.wave = t + 2 + Math.random() * 3.5;
       }
     }
   }

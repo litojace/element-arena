@@ -374,3 +374,102 @@ for (const quality of ["high", "low"] as const)
       await context.close();
     }
   });
+
+// The battle laid out again mid-fight (a resize, the HUD's height, a
+// graphics change): the court camera's controls are measured there and
+// then, never in the next frame. On CI's slow renderer a layout pass in a
+// match's first seconds once landed in the fight and cost 32 reads in one
+// frame (the camera measuring the joystick and the skills), 0.7 a frame.
+test("laid out again mid-fight, a court match reads almost no layout in its frames", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await instrument(page);
+    const errors = await openHub(page);
+    await page.evaluate(async () => {
+      const w = window as any;
+      w.__room("pvp", { mode: "duel", phase: "briefing" });
+      const m = await import("/rooms.ts");
+      const a = new m.Arena("PVP123", "duel");
+      a.add("me", "Player 1", "pyranda");
+      a.add("p2", "Player 2", "sunbara");
+      a.start();
+      w.__arena = a;
+      w.__pack = () => m.packSnapshot(a.snapshot());
+      w.__snap = w.__pack();
+    });
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    await page.evaluate((snapshotHz) => {
+      const w = window as any;
+      const step = w.__perfGame.loop.callback;
+      w.__perfGame.loop.callback = (time: number, delta: number) => {
+        const live = w.__live;
+        if (live) w.__layout.frames++;
+        w.__inFrame = live;
+        try {
+          step(time, delta);
+        } finally {
+          w.__inFrame = false;
+        }
+      };
+      const a = w.__arena;
+      a.phase = "playing";
+      a.deadline = a.time + 1e6;
+      w.__fight = setInterval(() => {
+        a.tick();
+        w.__snap = w.__pack();
+        w.__push();
+      }, 1000 / snapshotHz);
+    }, RULES.snapshot);
+    // The fight under way, on a court, with the touch controls laid out.
+    await page.waitForTimeout(3000);
+    const court = await page.evaluate(
+      () => !!(window as any).__perfGame.scene.getScene("arena").activeCourt,
+    );
+    expect(court, "the match is on a court").toBe(true);
+    await page.evaluate(() => {
+      const w = window as any;
+      w.__layout = { reads: 0, phaser: 0, by: {}, frames: 0 };
+      w.__live = true;
+    });
+    // Laid out again twice, as a resize does (fitRenderer, touch layout).
+    for (let i = 0; i < 2; i++) {
+      await page.evaluate(() => window.dispatchEvent(new Event("resize")));
+      await page.waitForTimeout(1500);
+    }
+    // Enough frames after them to have measured in: CI's renderer drew
+    // under one frame in those 3 s.
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__layout.frames), {
+        timeout: 60_000,
+      })
+      .toBeGreaterThan(5);
+    const layout = await page.evaluate(() => {
+      const w = window as any;
+      w.__live = false;
+      clearInterval(w.__fight);
+      return w.__layout;
+    });
+    expect(layout.frames).toBeGreaterThan(5);
+    // At most the skill cluster's box once per layout (touch-controls.ts,
+    // setCovered, kept until the next layout): 2 here. The camera measuring
+    // the controls in a frame read 32 per layout (130 here).
+    expect(
+      layout.reads,
+      `layout reads (${JSON.stringify(layout.by)})`,
+    ).toBeLessThanOrEqual(2);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
