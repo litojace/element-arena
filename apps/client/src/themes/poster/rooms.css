@@ -286,6 +286,11 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+:root[data-ui="poster"] .rooms-line .is-open {
+  /* Joinable (the colour standard's ok, on paper). */
+  color: var(--tx-ok-paper);
+  font-weight: 800;
+}
 :root[data-ui="poster"] .rooms-line b {
   font-weight: 800;
 }

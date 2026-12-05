@@ -337,7 +337,13 @@ export function more(d: RoomData) {
       ? d.seats
           .filter((s) => !s.me)
           .map((s) =>
-            item(`kick:${s.id}`, "block", t("hub.room.kick", { name: s.name })),
+            // Red: it can't be taken back (main.ts asks first).
+            item(
+              `kick:${s.id}`,
+              "block",
+              t("hub.room.kick", { name: s.name }),
+              true,
+            ),
           )
       : []),
     d.watch

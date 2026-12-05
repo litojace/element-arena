@@ -401,6 +401,15 @@ for (const lang of ["es", "vi"])
     });
   });
 
+const events = (page: Page, name: string) =>
+  page.evaluate(
+    (name) =>
+      (window as any).__events
+        .filter(([ev]: [string]) => ev === name)
+        .map(([, d]: [string, unknown]) => d),
+    name,
+  );
+
 for (const size of [SIZES[0], SIZES[3]])
   test.describe(`A listed room's host at ${size.name}`, () => {
     test.use({
@@ -444,6 +453,16 @@ for (const size of [SIZES[0], SIZES[3]])
       ).toEqual([]);
       const target = (await kicks.first().getAttribute("data-room-menu"))!;
       await kicks.first().click();
+      // It can't be taken back: a red confirm first, then the request.
+      const ok = page.locator("[data-ui-confirm-ok]");
+      await expect(ok).toBeVisible();
+      await settle(page);
+      await snap(page, info, `rooms-kick-confirm-${size.name}`);
+      expect(
+        await events(page, "room-kick"),
+        "nothing sent before the confirm",
+      ).toEqual([]);
+      await ok.click();
       expect(
         await page.evaluate(() =>
           (window as any).__events

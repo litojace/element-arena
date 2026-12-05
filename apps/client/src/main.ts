@@ -2359,7 +2359,7 @@ function onRoomClick(event: MouseEvent) {
     else if (d.roomMenu === "stop-watching") void stopWatching();
     else if (d.roomMenu === "bots") void request("room-bots");
     else if (d.roomMenu.startsWith("kick:"))
-      void request("room-kick", { playerId: d.roomMenu.slice(5) });
+      void kickFromRoom(d.roomMenu.slice(5));
     return;
   }
   if (d.roomReportPhoto)
@@ -2774,6 +2774,22 @@ async function enterRoom(
     settingsOpen = false;
   }
   return reply;
+}
+/**
+ * The host of a listed room removes a player: it can't be taken back (they
+ * can't come back into this room), so it asks first, in red.
+ */
+async function kickFromRoom(playerId: string) {
+  const name = state?.players.find((p) => p.id === playerId)?.name ?? "";
+  const sure = await askConfirm({
+    kicker: t("hub.rooms.title"),
+    title: t("hub.room.kick.title", { name }),
+    lines: [[t("hub.room.kick.seat"), t("hub.room.kick.back")]],
+    confirm: t("hub.room.kick.confirm"),
+    confirmIcon: "block",
+    danger: true,
+  });
+  if (sure) await request("room-kick", { playerId });
 }
 /**
  * Rooms (rooms-browser.ts, owner 5 Dec 2026): the rooms players opened for

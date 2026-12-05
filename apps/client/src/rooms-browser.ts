@@ -106,7 +106,7 @@ function rowMarkup(r: RoomListing) {
       ? // The column stays one set: a full room's slot says so, unpressable.
         `<button type="button" class="rooms-act is-full" disabled>${menuIcon("friends")}<span>${t("hub.rooms.state.full")}</span></button>`
       : `<button type="button" class="rooms-act" data-rooms-join="${r.code}">${menuIcon(r.locked ? "lock" : "enter")}<span>${t("hub.rooms.join")}</span></button>`;
-  return `<li class="rooms-row${r.playing || full ? " is-closed" : ""}" style="--mode:${KIND_FIELD[kind]}"><span class="rooms-mode" aria-hidden="true"><b>${kindTag(kind)}</b></span><span class="rooms-host"><b><i class="rooms-crown" aria-hidden="true">♛</i><span class="rooms-host-name">${esc(r.host)}</span></b><small>${r.locked ? `<span class="rooms-lock">${menuIcon("lock")}${t("hub.rooms.locked")}</span>` : ""}<span class="rooms-line"><b>${esc(kindName(kind))}</b> · ${esc(state)}</span></small></span>${seats(r)}<span class="rooms-act-slot">${action}</span></li>`;
+  return `<li class="rooms-row${r.playing || full ? " is-closed" : ""}" style="--mode:${KIND_FIELD[kind]}"><span class="rooms-mode" aria-hidden="true"><b>${kindTag(kind)}</b></span><span class="rooms-host"><b><i class="rooms-crown" aria-hidden="true">♛</i><span class="rooms-host-name">${esc(r.host)}</span></b><small>${r.locked ? `<span class="rooms-lock">${menuIcon("lock")}${t("hub.rooms.locked")}</span>` : ""}<span class="rooms-line"><b>${esc(kindName(kind))}</b> · <span${full || r.playing ? "" : ' class="is-open"'}>${esc(state)}</span></span></small></span>${seats(r)}<span class="rooms-act-slot">${action}</span></li>`;
 }
 
 /**
