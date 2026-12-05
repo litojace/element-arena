@@ -75,7 +75,7 @@ A rank road that pays every month, levels 1 to 100, daily missions, titles and r
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row in front of portholes onto space, with the 'Party · 4/4' bar and the Play button.">
+<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row in front of portholes onto space, with the 'Party · 4/4' bar in the bottom-left corner beside the Play button.">
 <br><b>Friends, parties and dens</b><br>
 Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from.
 </td>

@@ -1,0 +1,58 @@
+/* The party bar (faces, size, Rejoin room, Leave party) in the stage's
+   bottom-left corner, on the row of PLAY (owner, 5 Dec: "dời party bar
+   xuống góc trái dưới, canh theo đường xéo của panel trái"). Over the
+   fighters' heads it covered the den's wall and clock.
+
+   It is the folded slab's foot: an ink block flush against the slab's
+   white stripe, as tall as PLAY and level with it, its far end cut on the
+   Lobby's slant (the slab's edge and every Poster button lean the same
+   way). The bar shows only in a party, where the Lobby is folded
+   (lobby-party.css); the stage then starts 86 px past --slab-x and the
+   stripe's outer side, at the bottom, is 78 px past it. */
+:root[data-ui="poster"] .lobby-layer.is-folded {
+  /* The far end's cut: PLAY's height times tan(10°). */
+  --party-bar-cut: calc(var(--fold-play-h, 56px) * 0.176);
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-bar {
+  /* The stage ends 8 px over PLAY's row (lobby-party.css). */
+  top: calc(100% + 8px);
+  left: -8px;
+  transform: none;
+  height: var(--fold-play-h, 56px);
+  /* Up to PLAY's row, 12 px short of it. */
+  max-width: calc(
+    100vw - var(--lobby-gutter-r) - var(--fold-play-w) - 12px - var(--slab-x) -
+      78px
+  );
+  gap: 6px;
+  padding: 0 calc(var(--party-bar-cut) + 6px) 0 8px;
+  box-sizing: border-box;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    calc(100% - var(--party-bar-cut)) 100%,
+    0 100%
+  );
+  /* The cut takes the drop shadow with it: the slab has none either. */
+  box-shadow: none;
+}
+/* A finger tall in the bar itself: no reach past its edges is needed. */
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-bar button {
+  height: 44px;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-bar button::after {
+  inset: 0;
+}
+/* The party (faces and size) gives way first when the row is short: the
+   buttons keep their words. */
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-open {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-party-bar
+  > button:not(.lobby-party-open) {
+  flex: 0 0 auto;
+}

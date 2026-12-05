@@ -846,9 +846,9 @@ for (const [width, height] of [
       const line = [s1, fighter, s0, s2];
       for (let i = 1; i < line.length; i++)
         expect((line[i].l + line[i].r) / 2).toBeGreaterThan(line[i - 1].r - 1);
-      // The bar covers only a frame's empty top band (11.2%).
+      // The bar sits under the row, on PLAY's row (lobby-party-bar.css).
       for (const m of line) {
-        expect(bar.b).toBeLessThanOrEqual(m.t + m.w * 0.112 + 1);
+        expect(bar.t).toBeGreaterThanOrEqual(row.b - 1);
         expect(m.l).toBeGreaterThanOrEqual(row.l - m.w * 0.1 - 1);
         expect(m.r).toBeLessThanOrEqual(row.r + m.w * 0.1 + 1);
       }
@@ -857,7 +857,7 @@ for (const [width, height] of [
         a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1;
       for (const other of [tabs, play, rail])
         expect(apart(row, other)).toBe(true);
-      // Every member's name reads on its pill (WCAG AA, 4.5:1).
+      // Every member's name reads on its ink outline (WCAG AA, 4.5:1).
       const names = await page.evaluate(() => {
         // Any CSS colour (rgb(), oklch(), …) as [r, g, b, alpha 0–1], drawn on a
         // canvas: computed styles keep oklch() as oklch().
@@ -882,22 +882,34 @@ for (const [width, height] of [
         return [...document.querySelectorAll(".lobby-member figcaption")].map(
           (f) => {
             const cs = getComputedStyle(f);
-            const [a, b] = [lum(cs.color), lum(cs.backgroundColor)].sort(
-              (x, y) => y - x,
-            );
+            // A bare name (owner, 5 Dec) wears a 2 px ink outline, eight
+            // opaque ink drop-shadows: its letters' backdrop is the ink
+            // (as poster-contrast.spec reads it). With no outline, the pill.
+            const ink = (
+              cs.filter.match(/drop-shadow\((rgba?\([^)]*\)|#[0-9a-f]+)/gi) ??
+              []
+            ).filter((d) => {
+              const c = rgba(d.slice("drop-shadow(".length));
+              return c[3] === 1 && c[0] < 24 && c[1] < 24 && c[2] < 24;
+            }).length;
+            const back = ink >= 8 ? "rgb(13, 13, 15)" : cs.backgroundColor;
+            const [a, b] = [lum(cs.color), lum(back)].sort((x, y) => y - x);
             return {
               name: f.textContent!.trim(),
+              outlined: ink >= 8,
               contrast: Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10,
             };
           },
         );
       });
       expect(names.length).toBe(3);
-      for (const n of names)
+      for (const n of names) {
+        expect(n.outlined, `${n.name}'s name is outlined`).toBe(true);
         expect(
           n.contrast,
-          `${n.name}'s name on its pill`,
+          `${n.name}'s name on its outline`,
         ).toBeGreaterThanOrEqual(4.5);
+      }
       if (width === 844) await snap(page, info, "lobby-party-grown-844x390");
       expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
     } finally {

@@ -2,6 +2,24 @@ import { expect, test } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
+/**
+ * The rig's canvas: the artwork's box (its padded frame, 480 by 500 in the
+ * framing's pixels) grown by the room the rig makes around the fighter
+ * (--pad-x, --pad-top, --pad-bottom on its stage: lobbyPad in
+ * shop-preview-layout.ts), so the fighter lies exactly on the artwork.
+ */
+const grownByPad = (host: HTMLElement, svg: number[]) => {
+  const pad = (k: string) => Number(host.style.getPropertyValue(k) || 0);
+  const kx = svg[2] / 480,
+    ky = svg[3] / 500;
+  return [
+    svg[0] - pad("--pad-x") * kx,
+    svg[1] - pad("--pad-top") * ky,
+    svg[2] + 2 * pad("--pad-x") * kx,
+    svg[3] + (pad("--pad-top") + pad("--pad-bottom")) * ky,
+  ];
+};
+
 // The Lobby's fighter moves with the same live rig as the Fighters roster
 // (shop-preview.ts, "selection" framing), laid over its still artwork.
 const SIZES = [
@@ -43,21 +61,37 @@ for (const size of SIZES)
       const t1 = await clock();
       await expect.poll(clock, { timeout: 10_000 }).toBeGreaterThan(t1);
 
-      // The canvas lies exactly on the artwork, in the rig's padded frame.
+      // The canvas lies on the artwork, grown by the room the rig makes
+      // around the fighter, so the fighter lies exactly on the artwork.
       const boxes = await page.evaluate((s) => {
         const host = document.querySelector(s)!;
         const svg = host.querySelector(":scope > svg:not(.ta-front-layer)")!;
         const r = (e: Element) => {
           const b = e.getBoundingClientRect();
-          return [b.x, b.y, b.width, b.height].map((v) => Math.round(v));
+          return [b.x, b.y, b.width, b.height];
         };
         return {
           svg: r(svg),
           canvas: r(host.querySelector(":scope > canvas")!),
+          pad: ["--pad-x", "--pad-top", "--pad-bottom"].map((k) =>
+            Number((host as HTMLElement).style.getPropertyValue(k) || 0),
+          ),
           frame: svg.getAttribute("viewBox"),
         };
       }, art);
-      expect(boxes.canvas).toEqual(boxes.svg);
+      // Room around the fighter for its moves (lobbyPad's `moves`).
+      expect(Math.min(...boxes.pad)).toBeGreaterThan(0);
+      const want = await page.evaluate(
+        ([s, svg, fn]) =>
+          new Function("host", "svg", `return (${fn})(host, svg)`)(
+            document.querySelector(s as string),
+            svg,
+          ),
+        [art, boxes.svg, grownByPad.toString()] as const,
+      );
+      boxes.canvas.forEach((v, i) =>
+        expect(Math.abs(v - (want as number[])[i])).toBeLessThanOrEqual(1),
+      );
       expect(boxes.frame).toBe("-20 -40 240 250");
       // The still fighter steps aside once the rig is drawn (no double fighter).
       expect(
@@ -220,19 +254,27 @@ test("friends stand in their saved skin and look, live, on the same floor", asyn
       "data-preview-look",
       encodeURIComponent(JSON.stringify(friend.look)),
     );
-    // The same live rig as yours, lying exactly on the still artwork.
+    // The same live rig as yours, its fighter lying exactly on the still
+    // artwork (the canvas grown by its room: grownByPad).
     await expect(seat(i)).toHaveClass(/is-ready/, { timeout: 40_000 });
     const boxes = await seat(i).evaluate((host) => {
       const r = (e: Element) => {
         const b = e.getBoundingClientRect();
-        return [b.x, b.y, b.width, b.height].map((v) => Math.round(v));
+        return [b.x, b.y, b.width, b.height];
       };
       return [
         r(host.querySelector(":scope > svg:not(.ta-front-layer)")!),
         r(host.querySelector(":scope > canvas")!),
       ];
     });
-    expect(boxes[1]).toEqual(boxes[0]);
+    const want = await seat(i).evaluate(
+      (host, [svg, fn]) =>
+        new Function("host", "svg", `return (${fn})(host, svg)`)(host, svg),
+      [boxes[0], grownByPad.toString()] as const,
+    );
+    boxes[1].forEach((v, k) =>
+      expect(Math.abs(v - (want as number[])[k])).toBeLessThanOrEqual(1),
+    );
   }
   // One row, everyone the same size (owner, 4 Dec): Bo, you, Pal, and the
   // INVITE at the open end.

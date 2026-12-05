@@ -364,7 +364,10 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
 // items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía sau lưng").
 // Four friends fill the stage from x 300 to 1300 of the drawing, their feet
 // at about y 500 on a phone (625 on a desktop), so what stands on the floor
-// there stands with its foot at or above y 510, by the wall: behind them.
+// stands with its foot at or above y 510, by the wall: behind them. That
+// goes for the corners too (owner, 5 Dec: the Clubhouse's arcade still
+// stood in front, "t bảo m move items của background về phía vách tường
+// phía sau rồi mà sao còn cái máy chơi game đặt ở đằng trước").
 // The floor itself (planks, tiles, sand, a rug, a mat, light on it) is
 // kit.ts's ground(); a glow (a gradient with no outline) is light, not a
 // thing; a mark too thin or too small to stand (a scuff, a mote) is skipped.
@@ -405,7 +408,6 @@ test("every den keeps the floor in front of the party clear: its props stand beh
             w = b.x - a.x,
             h = b.y - a.y;
           if (b.y <= 510 || w > 1000 || h < 6 || (w < 14 && h < 14)) continue;
-          if (b.x < 300 || a.x > 1300) continue;
           found.push(
             `${e.tagName} ${Math.round(a.x)},${Math.round(a.y)} → ${Math.round(b.x)},${Math.round(b.y)}`,
           );

@@ -532,9 +532,13 @@ for (const size of [
           };
         });
         expect(party.size, JSON.stringify(party)).toBeGreaterThanOrEqual(44);
-        expect(party.seat.top, JSON.stringify(party)).toBeGreaterThanOrEqual(
-          party.bar.bottom,
-        );
+        // Clear of the party bar, which sits under the stage on PLAY's row.
+        expect(
+          party.seat.bottom <= party.bar.top ||
+            party.seat.right <= party.bar.left ||
+            party.seat.left >= party.bar.right,
+          JSON.stringify(party),
+        ).toBe(true);
         // Past the friend's middle, and above the mode and PLAY.
         expect(party.seat.left, JSON.stringify(party)).toBeGreaterThanOrEqual(
           (party.beside.left + party.beside.right) / 2,
