@@ -29,6 +29,7 @@ import {
   vignette,
   leaf,
   moss,
+  layer,
   clamp01,
 } from "./kit";
 
@@ -1761,6 +1762,27 @@ function marshWater(x: number, y: number, far: number): RGB {
 const reedBed = (x: number, y: number, far: number) =>
   clamp01((fbm(x / 210, y / 160, 53, 3) - 0.55) * 7) *
   clamp01((far - 60) / 120);
+const BANK_SHADE: RGB = hex("#1a2a1c");
+/** How far a point lies outside the court and its apron (world px). */
+const farFrom = (x: number, y: number) =>
+  Math.hypot(Math.max(0, -x, x - W), Math.max(0, y - (H + APRON_H)));
+/**
+ * The water round the court as both the apron and the surround paint it
+ * (world px): the marsh water, darkened where the banks are reflected in it.
+ * One function of world position, so the strips' edges match exactly.
+ */
+function waterAround(x: number, y: number): RGB {
+  const col = marshWater(x, y, farFrom(x, y));
+  const out = x < 0 ? -x : x > W ? x - W : 0;
+  // The far bank, the court's side banks, and its near bank (fading past the corners).
+  let shade = smooth(40, 0, y) * 0.5;
+  if (out > 0 && y < H + 20) shade = Math.max(shade, smooth(40, 14, out) * 0.4);
+  if (y >= H) {
+    const d = y - nearWaterline(Math.min(W, Math.max(0, x)));
+    shade = Math.max(shade, smooth(26, 0, d) * 0.5 * smooth(40, 10, out));
+  }
+  return mix(col, BANK_SHADE, shade);
+}
 
 /** The earth face of the far bank in [x0, x1] × [y0, y1] (world): roots, stones, moss, grass over its lip. */
 function bankFace(
@@ -2373,10 +2395,34 @@ function apron(c: Ctx) {
   c.save();
   c.translate(0, -H);
   const y0 = H;
-  // Water, darker where the bank is reflected in it.
-  texture(c, 0, y0 + 10, W, APRON_H - 10, 2, (x, y) => {
-    const col = marshWater(x, y, y - y0);
-    return mix(col, hex("#1a2a1c"), smooth(26, 0, y - nearWaterline(x)) * 0.5);
+  // Water: first the surround's own, on the surround's texel grid (cell 6 from
+  // world (-800, -6)) and a texel past every edge, so the strip's ends and
+  // bottom are exactly the surround's colour; then the same water finer,
+  // faded out toward those edges.
+  texture(c, -8, y0 - 6, W + 20, APRON_H + 12, 6, waterAround);
+  layer(c, (l) => {
+    texture(l, 0, y0 + 10, W, APRON_H - 10, 2, waterAround);
+    l.globalCompositeOperation = "destination-out";
+    const fb = l.createLinearGradient(
+      0,
+      y0 + APRON_H - 22,
+      0,
+      y0 + APRON_H - 2,
+    );
+    fb.addColorStop(0, "rgba(0,0,0,0)");
+    fb.addColorStop(1, "rgba(0,0,0,1)");
+    l.fillStyle = fb;
+    l.fillRect(0, y0 + APRON_H - 22, W, 22);
+    for (const [xa, xb] of [
+      [20, 2],
+      [W - 20, W - 2],
+    ]) {
+      const fs = l.createLinearGradient(xa, 0, xb, 0);
+      fs.addColorStop(0, "rgba(0,0,0,0)");
+      fs.addColorStop(1, "rgba(0,0,0,1)");
+      l.fillStyle = fs;
+      l.fillRect(Math.min(xa, xb) - 2, y0, 22, APRON_H);
+    }
   });
   // The bank's front face.
   texture(c, 0, y0, W, 26, 1.5, (x, y) => {
@@ -2476,25 +2522,6 @@ function apron(c: Ctx) {
   }
   dragonfly(c, 760, y0 + 36, "#4fb8c8", 0.3);
   dragonfly(c, 1420, y0 + 30, "#d86a5a", -0.2);
-  // Feather the water's bottom and side edges, so it melts into the surround's water.
-  c.save();
-  c.globalCompositeOperation = "destination-out";
-  const fb = c.createLinearGradient(0, y0 + APRON_H - 18, 0, y0 + APRON_H);
-  fb.addColorStop(0, "rgba(0,0,0,0)");
-  fb.addColorStop(1, "rgba(0,0,0,1)");
-  c.fillStyle = fb;
-  c.fillRect(0, y0 + APRON_H - 18, W, 18);
-  for (const [xa, xb] of [
-    [14, 0],
-    [W - 14, W],
-  ]) {
-    const fs = c.createLinearGradient(xa, 0, xb, 0);
-    fs.addColorStop(0, "rgba(0,0,0,0)");
-    fs.addColorStop(1, "rgba(0,0,0,1)");
-    c.fillStyle = fs;
-    c.fillRect(Math.min(xa, xb), y0 + 25, 14, APRON_H - 25);
-  }
-  c.restore();
   c.restore();
 }
 
@@ -2513,16 +2540,7 @@ function surround(c: Ctx) {
   const far = (x: number, y: number) =>
     Math.hypot(Math.max(0, -x, x - W), Math.max(0, y - A));
   // Water everywhere below the back bank.
-  texture(c, SR.x, -6, SR.w, bottom + 6, 6, (x, y) => {
-    const col = marshWater(x, y, far(x, y));
-    // The back bank's reflection, and the side banks' (the apron paints its own).
-    const side = y < H + 20 ? Math.min(Math.abs(x), Math.abs(x - W)) : 999;
-    return mix(
-      col,
-      hex("#1a2a1c"),
-      Math.max(smooth(40, 0, y) * 0.5, smooth(40, 14, side) * 0.4),
-    );
-  });
+  texture(c, SR.x, -6, SR.w, bottom + 6, 6, waterAround);
   // The scene behind the court, to its sides.
   for (const [x0, x1] of [
     [SR.x, 0],
