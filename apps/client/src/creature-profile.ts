@@ -1352,7 +1352,8 @@ export function creatureProfile(
       );
       // The far fin sweeps back as the near one does, behind the body.
       profiles.armL = flap(
-        "M90 126Q112 106 132 112Q140 126 124 138Q108 144 90 136Z",
+        // Its root covers the shoulder joint it turns on (85, 124).
+        "M76 118Q106 102 132 112Q140 126 124 138Q104 146 76 134Z",
         "M96 128Q112 118 128 116",
       );
       profiles.armR = flap(
@@ -1587,11 +1588,10 @@ export function creatureProfile(
         (leftNear ? "" : path("M88 14Q100 2 118 6Q112 16 94 20Z"));
       profiles.head =
         e(94, 88, 34, 33, face) +
-        // Nose, mouth and buck tooth on the muzzle, inside its outline.
-        path("M61 98Q64 95 67 98Q64 101 61 98Z", "#ff8fb8", ' stroke="none"') +
-        line("M64 100v3M64 103q-2 3 -4 2M64 103q2 3 5 2", p.dark, 1.5) +
+        path("M58 98Q61 95 64 98Q61 101 58 98Z", "#ff8fb8", ' stroke="none"') +
+        line("M61 100v3M61 103q-2 3 -4 2M61 103q2 3 5 2", p.dark, 1.5) +
         path(
-          "M63 104h3v3h-3Z",
+          "M60 104h3v3h-3Z",
           "#ffffff",
           ` stroke="${p.dark}" stroke-width=".9"`,
         ) +
