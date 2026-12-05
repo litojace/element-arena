@@ -58,7 +58,7 @@ const TRACK = 0.5;
 /** Room round the lettering for its outlines. */
 const M = 4;
 /** Room at each end for a star (Legendary and Mythical). */
-const STAR = 9;
+const STAR = 14;
 
 export interface PlazaTitleArt {
   tier: TitleTier;
@@ -208,7 +208,9 @@ function paint(
   if (rank >= 3) {
     // A star at each end, outlined as the letters are.
     const sy = M + H / 2 + 0.5;
-    for (const sx of [M + 3.5, M + pw - 3.5]) {
+    // Its inner point about 2 px clear of the letters' outline (closer,
+    // the two outlines met and the point looked cut; owner, 5 Dec).
+    for (const sx of [M + 4.5, M + pw - 4.5]) {
       star(g, sx, sy, 4.4);
       g.lineWidth = 2;
       g.strokeStyle = INK;
