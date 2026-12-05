@@ -261,6 +261,63 @@ describe("what it wears", () => {
     }
   });
 
+  it("paints what five more skins' words promise, in every view", () => {
+    const part = (id: string, view: PetView, name: string) =>
+      petLayers(skin(id), "t", view).layers.find(([n]) => n === name)?.[1] ??
+      "";
+    const count = (svg: string, bit: string) => svg.split(bit).length - 1;
+    for (const view of PET_VIEWS) {
+      // World Seed: "stars grow on its leaves" (two on each leaf).
+      const seed = skin("pet-sproutling-worldseed");
+      expect(seed.motif).toBe("stars");
+      expect(
+        count(part(seed.id, view, "top"), `fill="${seed.colors.trim}"`),
+        view,
+      ).toBe(4);
+      expect(count(part("pet-sproutling-fairy", view, "top"), "<polygon")).toBe(
+        0,
+      );
+      // Void Howler: "howls at a moon from another sky", behind its quills.
+      expect(skin("pet-quillpup-voidhowler").motif).toBe("voidmoon");
+      const quills = part("pet-quillpup-voidhowler", view, "quills");
+      expect(quills.indexOf(" A 11 11 "), view).toBeGreaterThan(-1);
+      // Drawn before its quills, so they cover its edge.
+      expect(quills.indexOf(" A 11 11 "), view).toBeLessThan(
+        quills.indexOf('stroke-width="1.6" stroke-linejoin="round"'),
+      );
+      expect(part("pet-quillpup-dragonling", view, "quills")).not.toContain(
+        " A 11 11 ",
+      );
+    }
+    // Frost Knight: "its helm never thaws": snow on its helm, icicles at
+    // its brim, from the front and in profile; Little Knight's stays bare.
+    expect(skin("pet-quillpup-frostknight").motif).toBe("frost");
+    for (const view of ["front", "side"] as PetView[]) {
+      expect(
+        layer("pet-quillpup-frostknight", view, "accFront"),
+        view,
+      ).toContain("#f4fbff");
+      expect(
+        layer("pet-quillpup-knight", view, "accFront"),
+        view,
+      ).not.toContain("#f4fbff");
+    }
+    // Firefly Night: "glows softly after sundown": its drop lit, its glow
+    // wide; Morning Dew's drop keeps its small glow.
+    expect(skin("pet-sproutling-firefly").motif).toBe("firefly");
+    expect(layer("pet-sproutling-firefly", "front", "accFront")).toContain(
+      'r="15"',
+    );
+    expect(layer("pet-sproutling-dew", "front", "accFront")).not.toContain(
+      'r="15"',
+    );
+    // Golden Fortress: "a shell of solid gold": a bright gold, not bronze.
+    const [r, g, b] = (
+      skin("pet-shellkin-fortress").colors.accent.match(/[0-9a-f]{2}/gi) ?? []
+    ).map((h) => parseInt(h, 16));
+    expect((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255).toBeGreaterThan(0.55);
+  });
+
   it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
     const sun = skin("pet-sproutling-sunflower");
     const crown = layer(sun.id, "front", "accFront");
