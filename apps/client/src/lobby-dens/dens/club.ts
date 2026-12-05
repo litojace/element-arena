@@ -6,9 +6,10 @@
  * middle under a string of flags that runs from a nail by the rod to a nail
  * by the board; a cork board of snaps, sticky notes and a ticket stub; a
  * trophy shelf (cup, books, a succulent, a medal) above an arcade cabinet; a
- * skateboard leaning on the rail; a striped rug, a gold beanbag
- * with a controller, a soda can and a comic on the floor, the sun
- * through the window on the planks. Light comes from the window (left).
+ * skateboard leaning on the rail; a striped rug under the party, and
+ * back by the wainscot (behind the party, owner 4 Dec) a gold beanbag with
+ * a controller, a comic and a soda can; the sun through the window on the
+ * planks. Light comes from the window (left).
  * Moves a little: the flags swing, the curtains stir, the cloud drifts, dust
  * floats in the sunbeam, the clock ticks, the arcade blinks.
  */
@@ -28,6 +29,8 @@ import {
   svg,
   wallShade,
   woodFloor,
+  ground,
+  placed,
 } from "../kit";
 
 const CAB = "#2b3566",
@@ -284,9 +287,9 @@ ${pennants(578, 1302, 102, 7, 11)}<circle cx="578" cy="102" r="5" fill="${INK}"/
 ${clock(800, 226, 44)}
 ${board}${shelf}
 ${woodFloor(7)}<path d="M150 540c8-3 14 0 18 3M640 504c6-2 10 0 12 2M1060 512c8-2 12 0 15 3M1180 668c10-3 16 0 20 4M560 690c10-3 18 0 22 4" fill="none" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
-${rug}
-<path d="M300 466L604 466L770 646L380 646Z" fill="#fff6d8" opacity=".17"/>${dust}
-${lamp}${board2}${arcade}${beanbag}${can}${comic}`,
+${ground(`${rug}<path d="M300 466L604 466L770 646L380 646Z" fill="#fff6d8" opacity=".17"/>`)}${dust}
+${lamp}${board2}${arcade}
+${placed(comic, [214, 694], [266, 497], 0.8)}${placed(beanbag, [364, 678], [386, 496], 0.8)}${placed(can, [492, 672], [482, 494], 0.85)}`,
     {
       w: "#efe2c6",
       wd: "#b8875a",

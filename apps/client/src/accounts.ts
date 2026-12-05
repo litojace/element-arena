@@ -120,6 +120,7 @@ import { noteServerTime } from "./server-clock";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
+import { preloadDens } from "./lobby-dens";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
 import { setTitleColors } from "./title-colors";
@@ -817,8 +818,8 @@ export class AccountUI {
    * each panel's data is asked for at once, the way the panel itself asks
    * (the same copies: it then opens on them, and asks again behind them
    * only once they are old), and the code of the screens that load on
-   * demand comes in, so preloadScreens has nothing left to do. Small JSON
-   * and code; of pictures only the Raids hall's first cards, downloaded
+   * demand comes in, so preloadScreens has nothing left to do, with every
+   * den's drawing (preloadDens). Small JSON and code; of pictures only the Raids hall's first cards, downloaded
    * and not decoded (warmHallPictures, below). Never while a battle runs
    * (a room rejoined at startup): it waits for the battle to end. Never
    * fails.
@@ -846,6 +847,9 @@ export class AccountUI {
       // Ranks, both boards.
       this.loadRanks("everyone", accountId),
       this.loadRanks("friends", accountId),
+      // Every den's drawing: the Lobby stands in one, and a den chosen in
+      // the picker shows and moves at once.
+      preloadDens(),
       // The screens whose code loads on demand.
       this.raidHall ?? this.loadRaids(),
       this.shopCode ?? this.loadShop(),

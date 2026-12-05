@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openLobby, snap } from "./helpers";
+import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 
 // The Lobby's fighter moves with the same live rig as the Fighters roster
@@ -70,7 +70,8 @@ for (const size of SIZES)
       ).toBe("hidden");
       // No empty band above the fighter: the party row takes the stage's
       // free height, and the fighter grows until the row's height, the room
-      // beside a seat on each side (36% of the fighter), or the 560 px cap.
+      // beside a seat's width on each side (36% of the fighter: the INVITE
+      // stands in the right one), or the 560 px cap.
       const fit = await page.evaluate(() => {
         const box = (s: string) => {
           const b = document.querySelector(s)!.getBoundingClientRect();
@@ -80,11 +81,7 @@ for (const size of SIZES)
         const css = getComputedStyle(row);
         return {
           gap: parseFloat(css.columnGap),
-          podiums: [
-            ".lobby-floor",
-            "#lobby-slot-0 .lobby-podium",
-            "#lobby-slot-1 .lobby-podium",
-          ].map((s) => {
+          podiums: [".lobby-floor", "#lobby-invite .lobby-podium"].map((s) => {
             const b = document.querySelector(s)!.getBoundingClientRect();
             return b.top + b.height / 2;
           }),
@@ -92,9 +89,12 @@ for (const size of SIZES)
           party: box(".lobby-party"),
           fighter: box("#lobby-fighter"),
           plate: box(".lobby-nameplate"),
-          seats: [0, 1].map((i) => box(`#lobby-slot-${i} > *`)),
-          third: getComputedStyle(document.getElementById("lobby-slot-2")!)
-            .display,
+          invite: box("#lobby-invite > *"),
+          seats: [0, 1, 2].map(
+            (i) =>
+              getComputedStyle(document.getElementById(`lobby-slot-${i}`)!)
+                .display,
+          ),
           rail: box(".lobby-rail"),
           cards: box(".lobby-cards"),
           play: box(".lobby-play"),
@@ -117,27 +117,20 @@ for (const size of SIZES)
       expect(plate.t).toBeGreaterThanOrEqual(fighter.b);
       const overlaps = (a: typeof stage, b: typeof stage) =>
         a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
-      // Balanced: the fighter and its nameplate share one axis, and a seat
-      // stands the same distance from each side of it. Alone, there is no
-      // third seat (it appears above the right one once both are taken; see
-      // lobby.spec). No seat covers the fighter.
-      const [left, right] = fit.seats;
+      // The fighter and its nameplate share one axis; alone, the one INVITE
+      // stands beside it on the right, and no seat shows (owner, 4 Dec: one
+      // invite button beside your fighter; see lobby.spec for a party).
       const mid = (b: typeof stage) => (b.l + b.r) / 2;
       expect(Math.abs(mid(fighter) - mid(plate))).toBeLessThanOrEqual(1);
-      expect(
-        Math.abs(fighter.l - left.r - (right.l - fighter.r)),
-      ).toBeLessThanOrEqual(1);
-      expect(left.b).toBeCloseTo(right.b, 0);
-      expect(fit.third).toBe("none");
+      expect(fit.invite.l).toBeGreaterThanOrEqual(fighter.r - 0.5);
+      expect(fit.seats).toEqual(["none", "none", "none"]);
       // One floor: every podium is centred on the fighter's shadow line.
       const floor = fighter.t + 0.9307 * side;
       for (const y of fit.podiums)
         expect(Math.abs(y - floor), "podium on the floor").toBeLessThan(1.5);
-      for (const seat of fit.seats) {
-        expect(overlaps(seat, fighter)).toBe(false);
-        expect(overlaps(seat, party) && seat.l >= party.l - 0.5).toBe(true);
-        expect(seat.r).toBeLessThanOrEqual(party.r + 0.5);
-      }
+      expect(overlaps(fit.invite, fighter)).toBe(false);
+      expect(overlaps(fit.invite, party)).toBe(true);
+      expect(fit.invite.r).toBeLessThanOrEqual(party.r + 0.5);
       for (const other of [fit.rail, fit.cards, fit.play, fit.toast])
         expect(overlaps(stage, other)).toBe(false);
       await page.evaluate(() =>
@@ -241,10 +234,30 @@ test("friends stand in their saved skin and look, live, on the same floor", asyn
     });
     expect(boxes[1]).toEqual(boxes[0]);
   }
-  // The fourth seat is open, further back above the right friend.
+  // One row, everyone the same size (owner, 4 Dec): Bo, you, Pal, and the
+  // INVITE at the open end.
+  await settle(page);
   await expect(
-    page.locator("#lobby-slot-2 [data-lobby-action=invite]"),
+    page.locator("#lobby-invite [data-lobby-action=invite]"),
   ).toBeVisible();
+  const row = await page.evaluate(() =>
+    ["#lobby-slot-1", "#lobby-fighter", "#lobby-slot-0", "#lobby-invite"].map(
+      (s) => {
+        const b = document.querySelector(s)!.getBoundingClientRect();
+        return { mid: b.left + b.width / 2, w: b.width };
+      },
+    ),
+  );
+  for (let i = 1; i < row.length; i++)
+    expect(row[i].mid).toBeGreaterThan(row[i - 1].mid);
+  const sizes = await page.evaluate(() =>
+    [
+      "#lobby-fighter",
+      "#lobby-slot-0 .lobby-member-art",
+      "#lobby-slot-1 .lobby-member-art",
+    ].map((s) => document.querySelector(s)!.getBoundingClientRect().width),
+  );
+  for (const w of sizes) expect(Math.abs(w - sizes[0])).toBeLessThanOrEqual(1);
   // Your fighter and both friends stand on one floor line.
   const lines = await page.evaluate(() => {
     const f = document.getElementById("lobby-fighter")!.getBoundingClientRect();
@@ -264,7 +277,9 @@ test("friends stand in their saved skin and look, live, on the same floor", asyn
   for (const y of lines.podiums)
     expect(Math.abs(y - lines.floor)).toBeLessThan(1.5);
   await snap(page, info, "lobby-party-rigs-1440x900");
-  // A screen over the Lobby puts every rig to sleep.
+  // A screen over the Lobby puts every rig to sleep. (A party folds the
+  // rail: the first tap opens it, the second the Shop.)
+  await page.click('.lobby-rail [data-lobby-action="shop"]');
   await page.click('.lobby-rail [data-lobby-action="shop"]');
   for (const i of [0, 1])
     await expect(seat(i)).toHaveAttribute("data-rendering", "false");
@@ -327,7 +342,9 @@ test("the Lobby fighter follows Settings → Graphics at once", async ({
   await expect(read).toContainText("fighter: still art (Low graphics)");
   await expect(page.locator(`${art} > canvas`)).toHaveCount(0);
   const pick = async (value: "high" | "low") => {
-    await page.evaluate(() => document.getElementById("home-settings")!.click());
+    await page.evaluate(() =>
+      document.getElementById("home-settings")!.click(),
+    );
     await page.locator(`#dialog [data-graphics="${value}"]`).click();
     await page.keyboard.press("Escape");
     await expect(page.locator("#dialog")).not.toBeVisible();
