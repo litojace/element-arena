@@ -537,20 +537,13 @@ for (const size of SIZES) {
         await expect
           .poll(async () => {
             await page.evaluate(() => (window as any).__push());
-            return page.locator(".room-screen .roster-room").count();
+            // The room picks in its pick room (screens/pick-room-view.ts).
+            return page.locator(".pr-grid").count();
           })
           .toBe(1);
+        await settle(page);
         report.room = await problems(page, size.inset);
         await snap(page, info, `phone-fit-room-${size.name}`);
-        // The room's heading keeps clear of its element chips.
-        const [title, chips] = await Promise.all([
-          page.locator(".room-screen .roster-head .ui-title").boundingBox(),
-          page
-            .locator(".room-screen .roster-elements .ui-chip")
-            .first()
-            .boundingBox(),
-        ]);
-        expect(title!.x + title!.width).toBeLessThanOrEqual(chips!.x);
 
         await page.goto("/");
         await openHub(page);

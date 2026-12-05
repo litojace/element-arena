@@ -476,9 +476,9 @@
   font: 400 calc(15px * var(--text-scale, 1)) / 1.1 var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Never cut with "…" (Japanese "プライベート部屋") nor clipped (the
+     marks over Vietnamese capitals): a long name takes a second line. */
+  overflow-wrap: normal;
 }
 :root[data-ui="poster"] .pm-tile-text small {
   color: var(--on-el-dim);
@@ -522,8 +522,9 @@
   outline-offset: -3px;
 }
 :root[data-ui="poster"] .pm-level[aria-current="true"] {
-  background: var(--paper);
-  color: var(--ink);
+  /* The level you played last: a cream frame round its ink block, so
+     its coloured name keeps its contrast (amber on cream was 1.55:1). */
+  box-shadow: inset 0 0 0 3px var(--paper);
 }
 
 /* Short phones in landscape: the cards keep their pictures and names; the
@@ -531,6 +532,15 @@
 @media (max-height: 520px) {
   :root[data-ui="poster"] .pm-tile-text small,
   :root[data-ui="poster"] .pm-bots .pm-tile-text {
+    display: none;
+  }
+  /* Vs AI that can't be played (in a party): its reason in the levels'
+     place, as every other tile says why. */
+  :root[data-ui="poster"] .pm-bots[aria-disabled="true"] .pm-tile-text,
+  :root[data-ui="poster"] .pm-bots[aria-disabled="true"] .pm-tile-text small {
+    display: grid;
+  }
+  :root[data-ui="poster"] .pm-bots[aria-disabled="true"] .pm-levels {
     display: none;
   }
   /* A tile stands its icon over its name, so the name has the tile's

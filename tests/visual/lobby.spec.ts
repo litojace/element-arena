@@ -132,7 +132,8 @@ for (const viewport of VIEWPORTS) {
       expect(clashes).toEqual([]);
 
       // Buttons line up: the rail is one column, PLAY stands under the
-      // cards in their column: the same middle, and its slanted corners
+      // cards in their column: the same middle (within 4 px: the cards are
+      // tilted stickers, which widens the column's box), and its slanted corners
       // (Poster leans PLAY 10°, which widens its box by tan 10° of half its
       // height a side) no further out than the slant.
       const lines = await page.evaluate(() => {
@@ -162,7 +163,8 @@ for (const viewport of VIEWPORTS) {
           ),
         };
       });
-      expect(lines).toEqual({
+      expect(lines.playMiddle).toBeLessThanOrEqual(4);
+      expect({ ...lines, playMiddle: 0 }).toEqual({
         railLefts: 1,
         railWidths: 1,
         playMiddle: 0,
@@ -575,6 +577,7 @@ test("a party shows friends beside you, and a party invitation joins it", async 
       "data-play",
       "duel",
     );
+    await snap(page, info, "lobby-party-modes-844x390");
     const party2: Record<string, string> = {};
     for (const id of [
       "duel",
@@ -598,7 +601,6 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     await expect(page.locator('.play-modes [data-play="quick"]')).toHaveCount(
       0,
     );
-    await snap(page, info, "lobby-party-modes-844x390");
     await page.keyboard.press("Escape");
     await expect(page.locator(".play-modes")).toHaveCount(0);
     // A third player: Bo stands on your left, the INVITE moves to the right.
@@ -1778,15 +1780,16 @@ const SPIRE_VIEWPORTS: {
     height: 390,
     inset: NOTCH,
     label: "notch",
-    expect: ["journey", "spire"],
+    expect: ALL_CARDS,
   },
-  // Poster's cards are taller than the old look's: a 390 px phone has room
-  // for two (Missions stays one tap away on the rail), a 320 px one for one.
-  { width: 844, height: 390, expect: ["journey", "spire"] },
-  { width: 700, height: 390, expect: ["journey", "spire"] },
-  { width: 667, height: 375, expect: ["journey", "spire"] },
-  { width: 568, height: 320, expect: ["spire"], seen: ["journey"] },
-  { width: 844, height: 280, expect: ["spire"], seen: ["journey"] },
+  // With the mode button gone from under the cards (PLAY opens the mode
+  // screen, 5 Dec 2026), a 390 px phone has room for all three, a 320 px
+  // one for two.
+  { width: 844, height: 390, expect: ALL_CARDS },
+  { width: 700, height: 390, expect: ALL_CARDS },
+  { width: 667, height: 375, expect: ALL_CARDS },
+  { width: 568, height: 320, expect: ["journey", "spire"] },
+  { width: 844, height: 280, expect: ["journey", "spire"] },
   { width: 1280, height: 800, expect: ALL_CARDS },
   { width: 1180, height: 820, expect: ALL_CARDS },
   { width: 1024, height: 768, expect: ALL_CARDS },

@@ -83,19 +83,18 @@
 :root[data-ui="poster"] .pr-kicker {
   color: var(--gold);
   font: 700 calc(10.5px * var(--text-scale, 1)) / 1.2 var(--font-body);
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Two lines rather than "…" (Spanish's "gana quien llegue a tres"). */
+  overflow-wrap: break-word;
 }
 :root[data-ui="poster"] .pr-mode-name {
   font: 400 clamp(18px, 4.6vh, 30px) / 1.05 var(--font-display);
   letter-spacing: 0.03em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Never cut: a long name ("Todos contra todos") takes a second line,
+     and nothing clips the marks over Vietnamese capitals ("Đội 2v2"). */
+  overflow-wrap: break-word;
 }
 /* The clock: the seconds big in a block, what to do beside it. */
 :root[data-ui="poster"] .pr-clock {
@@ -281,6 +280,8 @@
 :root[data-ui="poster"] .pr-mystery {
   color: var(--side);
   font: 400 calc(var(--seat-art) * 0.7) / 1 var(--font-display);
+  /* Anton's "?" sits high in its line: down to the box's middle. */
+  translate: 0 0.03em;
 }
 :root[data-ui="poster"] .pr-seat-text {
   display: grid;
@@ -381,6 +382,8 @@
 
 /* -------------------------------------------------------------- middle */
 :root[data-ui="poster"] .pr-center {
+  /* Its width decides the fighters' rows (.pr-grid, below). */
+  container-type: inline-size;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   gap: clamp(6px, 1.4vh, 12px);
@@ -540,6 +543,14 @@
   display: grid;
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: clamp(4px, 0.7vw, 8px);
+}
+/* Where nine 44 px tiles a row don't fit (small phones, a notch's inset),
+   six a row in three rows: every tile keeps its 44 px. */
+@container (max-width: 440px) {
+  :root[data-ui="poster"] .pr-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
 }
 :root[data-ui="poster"] .pr-tile {
   position: relative;

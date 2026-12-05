@@ -303,7 +303,7 @@ for (const size of SIZES) {
       await snap(page, info, `locks-modes-${name}`);
       // A tap on a locked tile opens nothing: the screen stays, its line
       // still saying when.
-      await tile("raid").click();
+      await tile("raid").click({ force: true });
       await expect(tile("raid")).toHaveClass(/is-nope/);
       await expect(page.locator(".play-modes")).toBeVisible();
       await expect(page.locator(".ui-panel")).toHaveCount(0);

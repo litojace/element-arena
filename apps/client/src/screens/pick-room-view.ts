@@ -60,7 +60,8 @@ function state(s: RoomSeat, random = false) {
     return `<span class="pr-state is-away">${t("hub.room.offline")}</span>`;
   if (s.ready)
     return `<span class="pr-state is-ready">${menuIcon("check")}${t("hub.room.ready")}</span>`;
-  if (s.pick?.locked)
+  // Roulette: nothing is picked, so only Ready counts.
+  if (s.pick?.locked && !random)
     return `<span class="pr-state is-locked">${PADLOCK}${t("hub.room.locked")}</span>`;
   return `<span class="pr-state">${random ? t("hub.pick.notReady") : t("hub.room.choosing")}</span>`;
 }
