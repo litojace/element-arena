@@ -71,6 +71,8 @@ export interface RoomData {
   host: boolean;
   /** This week's arcade: its rules are fixed. */
   arcade?: { name: string; text: string };
+  /** Roulette: everyone gets a random fighter each round (nothing to pick). */
+  random?: boolean;
   /** The 2v2 team-up line (markup built by main.ts), or "". */
   teamUp: string;
   watchers: string[];
@@ -78,6 +80,7 @@ export interface RoomData {
   menu?: boolean;
 }
 
+export { firstTo, TEAM_NAMES };
 export const MODE_NAMES: Record<RoomMode, string> = {
   raid: t("hub.room.mode.raid"),
   duel: t("hub.mode.duel"),
@@ -186,7 +189,7 @@ function seat(s: RoomSeat) {
       : `<span class="room-avatar player-avatar"${s.pick ? "" : ` title="${esc(CHARACTERS[s.character].name)}"`}>${s.avatar}</span>`
   }<span class="room-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="ui-note">${t("hub.room.you")}</small>` : ""}</b><small class="ui-note room-seat-fighter">${esc(sub || "\u00a0")}</small></span>${s.pick ? `<span class="room-seat-side">${pickTile(s.pick, s)}${state}</span>` : state}</div>`;
 }
-function openSeat(
+export function openSeat(
   label: string,
   o: { team?: 0 | 1; watch?: boolean; first?: boolean } = {},
 ) {
@@ -306,7 +309,7 @@ function seats(d: RoomData) {
  * Settings, Invite and Leave live here. Chat is the button in the banner's
  * other corner (chat/chat.css places it).
  */
-function more(d: RoomData) {
+export function more(d: RoomData) {
   const full = d.seats.length >= roomSize(d.mode).seats;
   const item = (
     id: string,

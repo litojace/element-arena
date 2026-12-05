@@ -99,6 +99,7 @@ const lines: Lines<typeof server> = {
   "server.room.partyMode":
     "パーティーで遊ぶなら部屋を選んでね:1v1、2v2、乱戦。",
   "server.room.arcadeMode": "今週のアーケードイベントは1v1か2v2で選んでね。",
+  "server.room.rouletteFfa": "ルーレットの部屋は乱戦だけだよ。",
   "server.room.arcadeChanged":
     "今週のアーケードイベントが変わったよ。メニューを開き直してね。",
   "server.room.practiceFighter": "キャラ変更はソロ練習中だけできるよ。",

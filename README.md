@@ -15,6 +15,18 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 <table>
 <tr>
 <td width="50%" valign="top">
+<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays: four big cards (Quick Match, 2v2 Teams, Free-for-all and the new Roulette with a big question mark over a reel of fighters), and a row of coloured tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids, Spire, Plaza and Private room.">
+<br><b>One tap to play</b><br>
+PLAY opens every mode at once: Quick Match, 2v2, free-for-all and Roulette, then bots, practice, raids, the Spire, the Plaza and private rooms.
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: the blue team's seats on the left, the red team's hidden picks as question marks on the right, Cindrake in the middle on a lit stage with Lock in under it, its card beside it with Fire and Close range, three stat bars, five skill icons and its combo, every fighter in two rows below and a 24-second pick clock on top.">
+<br><b>The pick room</b><br>
+Your side on the left, their hidden picks on the right, your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/readme/roster.webp" alt="The Fighters screen: a grid of creature cards (Voltkit, Astrabun, Auralynx, Cindrake, Coilemur, Duskveil, Glacelle and more), each with its element badge, filters for the nine elements along the top, and Glacelle picked at the bottom with Details and Select.">
 <br><b>18 fighters, 9 elements</b><br>
 Two of each element, each with a basic attack, three skills and an ultimate that lights up the whole court. Tap any skill to see what it does.
@@ -34,7 +46,7 @@ Team up with a friend: partners who stick close hit harder. Searching alone? Bot
 <td valign="top">
 <img src="docs/readme/ffa.webp" alt="A four-player free-for-all in Sweet Kitchen: Blaze's Pyranda, Ink, Zap and Sunny between stove burners, a mixing bowl and cupcakes, the scores and round clock at the top and the warning 'Ring closing · stay inside'.">
 <br><b>Free-for-all</b><br>
-Three or four fighters, last one standing takes the round. Private rooms can add party rules like Turbo or Crown Hill.
+Three or four fighters, last one standing takes the round. Or Roulette: a random fighter for everyone each round, straight in, alone or with your party.
 </td>
 </tr>
 <tr>
@@ -87,7 +99,7 @@ English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean, each writ
 </tr>
 </table>
 
-The [player guide](docs/player-guide.md) has the details: modes, courts, party rules, controls, raids, the Plaza, the Shop and pets.
+The [player guide](docs/player-guide.md) has the details: modes, courts, match rules, controls, raids, the Plaza, the Shop and pets.
 
 ## For developers
 

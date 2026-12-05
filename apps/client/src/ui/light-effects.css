@@ -40,7 +40,6 @@
   body:not(.battle-active)
   :is(
     .home-drawer,
-    .lobby-mode-menu,
     .room-panel,
     .room-invite-notice,
     #toast,

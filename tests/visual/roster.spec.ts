@@ -4,6 +4,7 @@ import {
   createRoom,
   inside,
   openLobby,
+  openPlayPanel,
   pickRoomMode,
   pushUntilBattle,
   skipTour,
@@ -791,23 +792,23 @@ test("a Fighters screen kept between opens shows what a new one would", async ({
   await open();
   expect(await marked()).toBe(false);
 
-  // A room's picker takes no kept screen: one roster in the page.
+  // A room's picker takes no kept screen: the room picks in its own pick
+  // room (screens/pick-room-view.ts), and no Fighters screen shows over it.
   await close();
   await expect(page.locator(KEPT)).toHaveCount(1);
   await page.evaluate(() =>
     (window as any).__room("pvp", { mode: "duel", phase: "lobby" }),
   );
-  await page.click("#lobby-mode");
-  await page.click('#lobby-mode-menu [data-lobby-action="more-play"]');
+  await openPlayPanel(page);
   await pickRoomMode(page, "duel");
   await createRoom(page);
   await expect
     .poll(async () => {
       await page.evaluate(() => (window as any).__push());
-      return page.locator(".room-screen .roster-room").count();
+      return page.locator(".pr-grid").count();
     })
     .toBe(1);
-  await expect(page.locator(".roster-room")).toHaveCount(1);
+  await expect(page.locator(SHOWN)).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 

@@ -3,6 +3,7 @@ import {
   hubMenu,
   openHub,
   openPlaza,
+  openPlayModes,
   openPlayPanel,
   pushUntilBattle,
   startPractice,
@@ -296,17 +297,14 @@ const HUB_SCREENS: Screen[] = [
     },
   },
   {
-    // The mode menu by itself: on a phone it shows three modes and scrolls.
-    name: "mode menu",
-    root: "#lobby-mode-menu",
-    open: async (page) => {
-      await page.click("#lobby-mode");
-      await expect(page.locator("#lobby-mode-menu")).toBeVisible();
-    },
+    // PLAY's mode screen: every way to play, over the Lobby.
+    name: "mode screen",
+    root: ".play-modes",
+    open: openPlayModes,
   },
   {
-    // More ways to play: the drawer (the mode menu closes as it opens).
-    name: "play modes",
+    // Private room: the drawer (the mode screen closes as it opens).
+    name: "play drawer",
     root: "#home-play-panel",
     open: openPlayPanel,
   },
@@ -317,14 +315,14 @@ type Report = Record<
   { problems: string[]; cuts: string[]; seen: string[] }
 >;
 
-/** Close whatever is open (a dialog, a hub panel, a menu)
+/** Close whatever is open (a dialog, a hub panel, the mode screen)
  * and stand on the Lobby. */
 async function closeAll(page: Page) {
   const open = () =>
     page.evaluate(
       () =>
         !!document.querySelector(
-          "dialog[open], .ui-panel-host .ui-panel, #lobby-mode-menu:not([hidden]), #home-play-panel:not([hidden])",
+          "dialog[open], .ui-panel-host .ui-panel, .play-modes, #home-play-panel:not([hidden])",
         ),
     );
   for (let i = 0; i < 5 && (await open()); i++) {
@@ -336,13 +334,11 @@ async function closeAll(page: Page) {
       .querySelectorAll<HTMLDialogElement>("dialog[open]")
       .forEach((d) => d.close()),
   );
-  // The play drawer and the mode menu close from their own buttons.
+  // The play drawer closes from its own button.
   const close = page.locator(
     "#home-play-panel:not([hidden]) [data-home-close]",
   );
   if (await close.count()) await close.first().click();
-  if (await page.locator("#lobby-mode-menu:not([hidden])").count())
-    await page.click("#lobby-mode");
   if (!(await page.locator("#lobby-play").isVisible()))
     await page
       .click('#hub-scenes [data-hub-scene="lobby"]', { timeout: 3000 })

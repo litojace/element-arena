@@ -72,6 +72,8 @@ import {
   INTRO_ROUNDS,
   introRounds,
   FILL_MODES,
+  FILL_MATCH,
+  PICK_SECONDS,
   MODE_SIZE,
   type CharacterId,
   type FillMode,
@@ -181,6 +183,12 @@ const createSchema = identitySchema
           SPIRE_BUILT_ZONES.some((zone) => spireZoneStart(zone) === f),
       )
       .optional(),
+    /**
+     * Roulette with friends (owner, 5 Dec 2026): a private Free-for-all
+     * where everyone gets a random fighter each round. Bots take the empty
+     * seats once everyone in it is ready.
+     */
+    random: z.literal(true).optional(),
   })
   .strict();
 const teamSchema = z
@@ -296,6 +304,8 @@ export function createArenaServer(
     partyAwayMs?: number;
     /** A party ready check's answer time, and how long its ticks show. */
     readyCheckMs?: number;
+    /** A matchmade room's pick clock, in ms (PICK_SECONDS); tests shorten it. */
+    pickMs?: number;
     readyCheckShownMs?: number;
     /**
      * Typed chat lines on (quick chat is always on). Defaults to the
@@ -741,8 +751,11 @@ export function createArenaServer(
   type FillEntry = QueueEntry & {
     name: string;
     character: CharacterId;
-    /** Seat this socket in the room and tell it ("quick-found"). */
-    matched: (arena: Arena, alone: boolean) => void;
+    /**
+     * Seat this socket in the room and tell it ("quick-found"); `started`:
+     * the match starts at once (alone with bots, or Roulette).
+     */
+    matched: (arena: Arena, started: boolean) => void;
   };
   const fillQueues: Record<FillMode, GroupQueue<FillEntry>> = {
     teams: new GroupQueue<FillEntry>(
@@ -750,6 +763,12 @@ export function createArenaServer(
       (a, b) => !chat.blocks(a, b),
     ),
     ffa: new GroupQueue<FillEntry>(MODE_SIZE.ffa, (a, b) => !chat.blocks(a, b)),
+    // Its own queue: a Roulette searcher never lands in a room where the
+    // others picked, nor the other way round.
+    roulette: new GroupQueue<FillEntry>(
+      MODE_SIZE.ffa,
+      (a, b) => !chat.blocks(a, b),
+    ),
   };
   /** Rooms Quick Match made: "human" (two searchers) or "bot" (fallback). */
   const quickRooms = new WeakMap<Arena, "human" | "bot">();
@@ -828,6 +847,67 @@ export function createArenaServer(
     }
   }
   /**
+   * The pick clock of a matchmade room (Quick Match, a searched 2v2 or
+   * Free-for-all with other players): when it ends (Date.now() ms). Two
+   * strangers can't ask each other to hurry, so the room doesn't wait on
+   * whoever stopped choosing. Private rooms have none: friends wait for
+   * each other. Only the first pick after matchmaking runs on it.
+   */
+  const pickClocks = new WeakMap<Arena, number>();
+  const pickMs = options.pickMs ?? PICK_SECONDS * 1000;
+  function startPickClock(arena: Arena) {
+    pickClocks.set(arena, Date.now() + pickMs);
+    // later(): the server's own timers, cleared when it closes.
+    later(pickMs + 50, () => {
+      try {
+        pickTimeUp(arena);
+      } catch (error) {
+        faultLog("arena-pick-clock-fault", { error: faultText(error) });
+      }
+    });
+  }
+  /**
+   * The pick clock ran out: everyone still choosing is locked in with the
+   * fighter on show (or, if their teammate took it, a free one) and made
+   * ready, and the match starts if everyone is there.
+   */
+  function pickTimeUp(arena: Arena) {
+    const end = pickClocks.get(arena);
+    if (end === undefined || rooms.get(arena.code) !== arena) return;
+    pickClocks.delete(arena);
+    if (arena.phase !== "lobby") return;
+    for (const p of arena.players) {
+      if (p.ready || !p.connected || arena.bots.has(p.id)) continue;
+      if (!p.locked) {
+        let pick = p.browse ?? p.character;
+        if (takenBy(arena, p, pick)) {
+          const free = FIGHTER_IDS.filter((f) => !takenBy(arena, p, f));
+          pick = free[randomInt(free.length)] ?? pick;
+        }
+        if (p.character !== pick) p.flair = undefined;
+        p.character = pick;
+        lockPick(arena, p);
+      }
+      p.ready = true;
+    }
+    if (fillLevels.has(arena)) {
+      seatBots(arena);
+      if (arena.bots.size) quickRooms.set(arena, "bot");
+    }
+    if (canStart(arena)) startArena(arena);
+    broadcast(arena);
+  }
+  /** Everyone is seated, ready and connected (and 2v2's teams are even). */
+  function canStart(a: Arena) {
+    const half = a.size / 2;
+    return (
+      a.players.length >= a.minPlayers &&
+      (a.mode !== "teams" ||
+        a.players.filter((p) => a.teamOf(p) === 0).length === half) &&
+      a.players.every((p) => p.ready && p.connected)
+    );
+  }
+  /**
    * A searched 2v2 or Free-for-all room: its players seated in the order
    * they searched (so two strangers land on opposite teams), bots in the
    * seats left, labelled as bots. One player alone with bots starts at
@@ -836,7 +916,7 @@ export function createArenaServer(
    * team, Ready), with the bots seated and ready.
    */
   function openFilledRoom(
-    mode: FillMode,
+    fill: FillMode,
     group: FillEntry[],
     difficulty: BotDifficulty,
   ) {
@@ -844,15 +924,18 @@ export function createArenaServer(
     do {
       code = randomBytes(12).toString("hex");
     } while (rooms.has(code));
+    const { mode, rules } = FILL_MATCH[fill];
     const arena = new Arena(code, mode);
     enableCourts(arena);
+    for (const rule of rules) arena.mutators.add(rule);
     rooms.set(code, arena);
-    const alone = group.length === 1;
+    // Roulette has nothing to pick: it starts as soon as everyone sits.
+    const startNow = group.length === 1 || arena.rule("random");
     const seats = MODE_SIZE[mode] - group.length;
     quickRooms.set(arena, seats > 0 ? "bot" : "human");
     for (const entry of group) {
       logQueue(entry, seats > 0 ? "bot" : "human");
-      entry.matched(arena, alone);
+      entry.matched(arena, startNow);
     }
     // Whoever couldn't be seated (their connection went as they were
     // paired) leaves a seat for a bot.
@@ -863,7 +946,8 @@ export function createArenaServer(
       rooms.delete(code);
       return;
     }
-    if (alone) arena.start();
+    if (startNow) arena.start();
+    else startPickClock(arena);
     broadcast(arena);
   }
   /** Players connected with an account, for "N online" while searching. */
@@ -1566,6 +1650,8 @@ export function createArenaServer(
       });
   }
   function startArena(a: Arena) {
+    // The pick is over: a lobby after this match has no clock.
+    pickClocks.delete(a);
     if (isSpireArena(a)) return void startSpire(a);
     const secret = picksHidden(a);
     a.start();
@@ -1947,6 +2033,10 @@ export function createArenaServer(
     }
     const snapshot = arena.snapshot(remaining);
     snapshot.watchers = watchersOf(arena.code);
+    const pickEnd = pickClocks.get(arena);
+    if (pickEnd !== undefined && arena.phase === "lobby")
+      snapshot.pickLeft =
+        Math.round(Math.max(0, pickEnd - Date.now()) / 100) / 10;
     const cursor = eventCursors.get(arena) ?? 0;
     snapshot.events = snapshot.events.filter((e) => e.id > cursor);
     if (snapshot.events.length)
@@ -3046,6 +3136,11 @@ export function createArenaServer(
           !["duel", "teams"].includes(result.data.mode ?? "duel"))
       )
         return fail(cb, "Choose this week’s arcade event in 1v1 or 2v2.");
+      if (
+        result.data.random &&
+        (result.data.mode !== "ffa" || result.data.arcade)
+      )
+        return fail(cb, "Roulette rooms are Free-for-all.");
       const arena =
         result.data.mode === "raid"
           ? result.data.spire !== undefined
@@ -3060,6 +3155,7 @@ export function createArenaServer(
               )
             : new Arena(code, result.data.mode ?? "duel");
       enableCourts(arena);
+      if (result.data.random) arena.mutators.add("random");
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
     });
@@ -3387,7 +3483,7 @@ export function createArenaServer(
           since: Date.now(),
           name,
           character,
-          matched: (arena, alone) => {
+          matched: (arena, started) => {
             // The connection may have gone as the group formed.
             if (!socket.connected || !ownsConnection(socket) || !account())
               return;
@@ -3395,12 +3491,11 @@ export function createArenaServer(
             attach(
               arena,
               name,
-              (r: Reply) =>
-                socket.emit("quick-found", { ...r, started: alone }),
+              (r: Reply) => socket.emit("quick-found", { ...r, started }),
               false,
             );
             const me = arena.players.at(-1)!;
-            if (alone) me.character = character;
+            if (started) me.character = character;
             else me.browse = character;
           },
         });
@@ -3445,6 +3540,7 @@ export function createArenaServer(
       quickRooms.set(arena, "human");
       other.matched(arena);
       enter(arena, (r) => reply(cb, r));
+      startPickClock(arena);
       broadcast(arena);
     });
     socket.on("quick-leave", (_data: unknown, cb: unknown) => {
@@ -3685,14 +3781,19 @@ export function createArenaServer(
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }
-        const half = a.size / 2;
+        // A Roulette room with friends: once everyone in it is ready, bots
+        // take the empty seats (Normal), and it is a bot match from then on.
         if (
-          a.players.length >= a.minPlayers &&
-          (a.mode !== "teams" ||
-            a.players.filter((p) => a.teamOf(p) === 0).length === half) &&
-          a.players.every((p) => p.ready && p.connected)
-        )
-          startArena(a);
+          a.rule("random") &&
+          !fillLevels.has(a) &&
+          a.players.length < MODE_SIZE[a.mode] &&
+          a.players.every((o) => o.ready && o.connected)
+        ) {
+          fillLevels.set(a, "normal");
+          seatBots(a);
+          if (a.bots.size) quickRooms.set(a, "bot");
+        }
+        if (canStart(a)) startArena(a);
         reply(cb, { ok: true });
         broadcast(a);
       }),
