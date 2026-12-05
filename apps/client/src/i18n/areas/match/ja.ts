@@ -145,5 +145,7 @@ const lines: Lines<typeof match> = {
   "match.arena.shifting-ruins.tip": "真ん中のおもちゃ箱は7秒出て5秒沈む。先に揺れるから、遮蔽物は出たり消えたり。",
   "match.arena.crystal-hollow.name": "クリスタルの洞窟",
   "match.arena.crystal-hollow.tip": "ギミックなし、X字に並ぶクリスタルの柱だけ。どの角も隠れ場所。相手にとってもね。",
+  "match.arena.neon-rooftop.name": "ネオンの屋上",
+  "match.arena.neon-rooftop.tip": "2本の電気レールが4秒ごとに交代でビリッ(先に光る)。ジャンプか離れないと、少しマヒしちゃう。",
 };
 export default lines;

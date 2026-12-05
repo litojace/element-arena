@@ -8,6 +8,7 @@ import {
   arenaInfo,
   layoutOf,
   wallsAt,
+  inHazard,
   CORNER_GOALS,
   RING,
   RULES,
@@ -18,11 +19,11 @@ import {
 
 describe("court layouts", () => {
   it("falls back to Classic for a court this build doesn't know", () => {
-    expect(layoutOf({ arena: "neon-rooftop" as never })).toBe(ARENAS.classic);
+    expect(layoutOf({ arena: "made-up-court" as never })).toBe(ARENAS.classic);
     expect(layoutOf({})).toBe(ARENAS.classic);
   });
   it("names an arena this build doesn't know as Classic, never throwing", () => {
-    expect(arenaInfo("neon-rooftop")).toBe(ARENAS.classic);
+    expect(arenaInfo("made-up-court")).toBe(ARENAS.classic);
     expect(arenaInfo(undefined)).toBe(ARENAS.classic);
     expect(arenaInfo("toString")).toBe(ARENAS.classic);
     expect(arenaInfo("tide-pools")).toBe(ARENAS["tide-pools"]);
@@ -114,9 +115,9 @@ describe("the redesigned courts", () => {
           ).toBeGreaterThan(RULES.radius + 20);
         for (const h of ARENAS[id].hazards)
           expect(
-            Math.hypot(x - h.x, y - h.y),
+            inHazard(h, x, y, RULES.radius),
             `${x},${y} by ${h.kind}`,
-          ).toBeGreaterThan(h.radius + RULES.radius);
+          ).toBe(false);
       }
     });
 
@@ -135,7 +136,8 @@ describe("the redesigned courts", () => {
               o.x === 1600 - h.x &&
               o.y === 900 - h.y &&
               o.radius === h.radius &&
-              o.kind === h.kind,
+              o.kind === h.kind &&
+              (!h.rect || (!!o.rect && same(o.rect, turned(h.rect)))),
           ),
         ).toBe(true);
     });
@@ -165,9 +167,7 @@ describe("the redesigned courts", () => {
         for (const w of allWalls(id))
           expect(gap(g.x, g.y, w)).toBeGreaterThan(90);
         for (const h of ARENAS[id].hazards)
-          expect(Math.hypot(g.x - h.x, g.y - h.y)).toBeGreaterThan(
-            h.radius + 60,
-          );
+          expect(inHazard(h, g.x, g.y, 60)).toBe(false);
       }
     });
     it(`${id}: there is room to stand in the ring at its smallest`, () => {

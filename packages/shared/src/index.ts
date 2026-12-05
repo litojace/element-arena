@@ -4795,6 +4795,7 @@ export type ArenaId =
   | "ember-forge"
   | "shifting-ruins"
   | "crystal-hollow"
+  | "neon-rooftop"
   /** Tidewyrm's raid arena (not in the PvP rotation). */
   | "lagoon"
   /** Gloomshade's raid arena (not in the PvP rotation). */
@@ -4804,10 +4805,15 @@ export type ArenaId =
   | "sky-terrace"
   | "conductor-ring";
 export interface Hazard {
-  kind: "pool" | "vent";
+  /** pool: slows, then surges; vent: glows, then burns; rail: glows, then zaps. */
+  kind: "pool" | "vent" | "rail";
+  /** The middle (of the circle, or of the rail's strip). */
   x: number;
   y: number;
+  /** A circle's radius; a rail's half-length. */
   radius: number;
+  /** A rail is a strip, not a circle: this is its area. */
+  rect?: Rect;
   /** Seconds between triggers, the first at `offset` into the round. */
   period: number;
   offset: number;
@@ -4977,6 +4983,36 @@ const CRYSTALS: Rect[] = pairs(
   // The bottom-left crystal (and the top-right one), taller.
   { x: 460, y: 600, w: 60, h: 80 },
 );
+/**
+ * Neon Rooftop: AC units and a water tank in the middle, round two electric
+ * rails across the top and bottom lanes.
+ */
+const ROOFTOP: Rect[] = [
+  // The water tank.
+  { x: 745, y: 395, w: 110, h: 110 },
+  ...pairs(
+    // AC units: a wide one by the top edge, a deep one in the side lane.
+    { x: 430, y: 120, w: 110, h: 70 },
+    { x: 520, y: 420, w: 80, h: 110 },
+  ),
+];
+/** A live rail: it glows, then zaps everyone on it (jump over it). */
+const rail = (rect: Rect, offset: number): Hazard => ({
+  kind: "rail",
+  x: rect.x + rect.w / 2,
+  y: rect.y + rect.h / 2,
+  radius: rect.w / 2,
+  rect,
+  period: 8,
+  offset,
+  warn: 1.2,
+  damage: 12,
+  knockback: 0,
+  ground: true,
+  status: "paralysis",
+  statusDuration: 0.6,
+});
+const RAIL: Rect = { x: 500, y: 236, w: 600, h: 28 };
 /** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
 const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
 const pond = (x: number, y: number, offset: number): Hazard => ({
@@ -5040,6 +5076,14 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     spawns: PVP_SPAWNS,
     hazards: [],
   },
+  "neon-rooftop": {
+    id: "neon-rooftop",
+    name: "Neon Rooftop",
+    tip: "Two electric rails take turns zapping every 4 seconds. They glow first: jump over or step off, or get paralysed for a sec.",
+    obstacles: ROOFTOP,
+    spawns: PVP_SPAWNS,
+    hazards: [rail(RAIL, 4), rail(turned(RAIL), 8)],
+  },
   lagoon: {
     id: "lagoon",
     name: "Lagoon Court",
@@ -5086,9 +5130,10 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
 /**
  * The court data this build knows (apps/client/src/networking/client-caps.ts,
  * sent at connect): 1 drew the four courts as they were laid out first; 2
- * draws the redesigned four; 3 also Crystal Hollow. Each new court raises it.
+ * draws the redesigned four; 3 also Crystal Hollow; 4 also Neon Rooftop (its
+ * rails). Each new court raises it.
  */
-export const COURTS_VERSION = 3;
+export const COURTS_VERSION = 4;
 /** The court data a room needs for the redesigned layouts: a room with a
  * seat below it plays the legacy courts (LEGACY_ARENAS). */
 export const REDESIGNED_COURTS = 2;
@@ -5099,11 +5144,13 @@ export const ARENA_ROTATION: ArenaId[] = [
   "ember-forge",
   "shifting-ruins",
   "crystal-hollow",
+  "neon-rooftop",
 ];
 /** The court data a build needs to draw a court that came after the first
  * four (older builds don't know its id, its art or its name). */
 const COURT_SINCE: Partial<Record<ArenaId, number>> = {
   "crystal-hollow": 3,
+  "neon-rooftop": 4,
 };
 /** The courts a room can draw when its oldest seat knows court data
  * `version` (0 for a build that sends none: the first four, as legacy). */
@@ -5172,11 +5219,20 @@ export function hazardIn(h: Hazard, t: number) {
   const since = (t - h.offset) % h.period;
   return since === 0 ? 0 : h.period - since;
 }
+/** Is (x, y) on hazard `h`, `pad` units of reach included? A rail's area is
+ * its strip; the others' a circle. */
+export function inHazard(h: Hazard, x: number, y: number, pad: number) {
+  const r = h.rect;
+  if (!r) return Math.hypot(x - h.x, y - h.y) < h.radius + pad;
+  return (
+    x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad
+  );
+}
 /** What a hazard hit looks like to the damage rules (status, jump to avoid). */
 export function hazardAbility(h: Hazard): Ability {
   return ability(
     `hazard-${h.kind}`,
-    h.kind === "vent" ? "Vent" : "Surge",
+    h.kind === "vent" ? "Vent" : h.kind === "rail" ? "Zap" : "Surge",
     "zone",
     h.damage,
     0,
@@ -5185,7 +5241,7 @@ export function hazardAbility(h: Hazard): Ability {
       ground: h.ground,
       knockback: 0,
       radius: h.radius,
-      ...(h.kind === "vent" && h.status
+      ...(h.kind !== "pool" && h.status
         ? { status: h.status, statusDuration: h.statusDuration }
         : {}),
     },

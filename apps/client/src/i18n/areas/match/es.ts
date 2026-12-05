@@ -149,5 +149,7 @@ const lines: Lines<typeof match> = {
   "match.arena.shifting-ruins.tip": "La caja de juguetes del centro sube 7 segundos y se hunde 5. Tiembla antes, así que la cobertura va y viene.",
   "match.arena.crystal-hollow.name": "Gruta de Cristal",
   "match.arena.crystal-hollow.tip": "Aquí no hay trampas, solo pilares de cristal en X. Cada esquina es un escondite… también para ellos.",
+  "match.arena.neon-rooftop.name": "Azotea Neón",
+  "match.arena.neon-rooftop.tip": "Dos rieles eléctricos dan descargas por turnos cada 4 segundos (brillan antes). Salta o apártate, o te quedas paralizado un ratito.",
 };
 export default lines;

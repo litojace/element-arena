@@ -141,5 +141,7 @@ const lines: Lines<typeof match> = {
   "match.arena.shifting-ruins.tip": "中间的玩具箱升起 7 秒、沉下 5 秒。它会先抖一抖，所以掩体时有时无。",
   "match.arena.crystal-hollow.name": "水晶洞",
   "match.arena.crystal-hollow.tip": "这里没有陷阱，只有排成 X 形的水晶柱。每个拐角都能躲，对手也能哦。",
+  "match.arena.neon-rooftop.name": "霓虹天台",
+  "match.arena.neon-rooftop.tip": "两条电轨每 4 秒轮流放电（会先发亮）。跳过去或走开，不然会麻痹一下。",
 };
 export default lines;

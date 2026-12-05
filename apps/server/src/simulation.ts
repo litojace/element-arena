@@ -8,6 +8,7 @@ import {
   REDESIGNED_COURTS,
   COMBOS,
   hazardAbility,
+  inHazard,
   wallsAt,
   isLegacyCourt,
   LEGACY_ARENAS,
@@ -641,11 +642,7 @@ export class Arena {
     else if (this.rotateArenas && !this.practice) {
       // A random court each match from those every seat can draw, never
       // the one this room just played.
-      this.arenaId = drawCourt(
-        courtPool(version),
-        this.lastCourt,
-        this.random,
-      );
+      this.arenaId = drawCourt(courtPool(version), this.lastCourt, this.random);
       this.lastCourt = this.arenaId;
     }
     this.legacyCourts =
@@ -2709,8 +2706,8 @@ export class Arena {
       );
     }
     for (const h of def.hazards) {
-      const inside = alive.filter(
-        (p) => Math.hypot(p.x - h.x, p.y - h.y) < h.radius + RULES.radius * 0.5,
+      const inside = alive.filter((p) =>
+        inHazard(h, p.x, p.y, RULES.radius * 0.5),
       );
       if (h.kind === "pool" && h.status)
         for (const p of inside)
@@ -2720,7 +2717,7 @@ export class Arena {
       this.event(
         "hazard",
         h,
-        h.kind === "vent" ? 0xff7a3d : 0x4fd6e6,
+        h.kind === "vent" ? 0xff7a3d : h.kind === "rail" ? 0x7df9ff : 0x4fd6e6,
         undefined,
         undefined,
         `hazard-${h.kind}`,

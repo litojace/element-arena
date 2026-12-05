@@ -146,5 +146,7 @@ const lines: Lines<typeof match> = {
   "match.arena.shifting-ruins.tip": "가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 먼저 흔들리니 엄폐물이 생겼다 사라져요.",
   "match.arena.crystal-hollow.name": "수정 동굴",
   "match.arena.crystal-hollow.tip": "함정은 없고 X자로 선 수정 기둥뿐이에요. 모서리마다 숨을 곳, 상대한테도요.",
+  "match.arena.neon-rooftop.name": "네온 옥상",
+  "match.arena.neon-rooftop.tip": "전기 레일 두 개가 4초마다 번갈아 찌릿해요(먼저 빛나요). 점프하거나 비키지 않으면 잠깐 마비돼요.",
 };
 export default lines;

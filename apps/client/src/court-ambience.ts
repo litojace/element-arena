@@ -79,6 +79,9 @@ export class CourtAmbience {
     } else if (id === "ember-forge") {
       layer("hum", "lowpass", 120, 1.2, 0.08);
       layer("simmer", "bandpass", 1100, 0.9, 0.012);
+    } else if (id === "neon-rooftop") {
+      layer("rain", "highpass", 2600, 0.4, 0.03);
+      layer("city", "lowpass", 260, 0.7, 0.025);
     } else if (id === "crystal-hollow") {
       layer("cave", "lowpass", 170, 0.8, 0.05);
       layer("air", "bandpass", 2400, 0.6, 0.004);
@@ -142,6 +145,13 @@ export class CourtAmbience {
           at += 0.22 + Math.random() * 0.12;
         }
         this.wave = t + 9 + Math.random() * 6;
+      }
+    } else if (this.id === "neon-rooftop") {
+      // Rain comes and goes; a neon sign buzzes now and then.
+      set("rain", 0.022 + Math.random() * 0.02, 1.2);
+      if (t >= this.wave) {
+        this.crackle(t, 120, 240, 0.35, 0.05);
+        this.wave = t + 4 + Math.random() * 4;
       }
     } else if (this.id === "crystal-hollow") {
       // Water drips in the dark; now and then the crystals ring together.

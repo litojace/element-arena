@@ -179,6 +179,7 @@ export const COURT_ARENAS = [
   "ember-forge",
   "shifting-ruins",
   "crystal-hollow",
+  "neon-rooftop",
 ] as const;
 export type CourtId = (typeof COURT_ARENAS)[number];
 export const isCourt = (id: string): id is CourtId =>

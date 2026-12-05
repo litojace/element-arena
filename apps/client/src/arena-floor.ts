@@ -220,6 +220,16 @@ export const FLOOR_PALETTES: Record<
     pillar: [0x4b3f7a, 0x6a5aa8, 0xb8a6f0],
     lines: 0xd9d2ff,
   },
+  "neon-rooftop": {
+    surround: 0x161a2a,
+    blades: [0x2c3350, 0x232842, 0x39416a],
+    grout: 0x141826,
+    tones: [0x3a4058, 0x404660, 0x353b52, 0x464d68],
+    speck: 0x2a2f44,
+    moss: 0x2f6f7a,
+    pillar: [0x4a5068, 0x5f6684, 0xb4bcd8],
+    lines: 0xff6ad5,
+  },
 };
 export function paintArenaFloor(
   g: FloorPainter,
@@ -344,7 +354,7 @@ export function paintArenaFloor(
       for (const k of [0.35, 0.6, 0.85])
         g.lineStyle(2, 0xd9f5f0, 0.22).strokeCircle(h.x, h.y, h.radius * k);
       g.lineStyle(5, 0xe8dcae, 0.9).strokeCircle(h.x, h.y, h.radius + 6);
-    } else {
+    } else if (h.kind === "vent") {
       const r = h.radius * 0.6;
       g.lineStyle(2, 0xff7a3d, 0.28).strokeCircle(h.x, h.y, h.radius);
       g.fillStyle(0x140d0b).fillCircle(h.x, h.y, r);

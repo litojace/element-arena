@@ -97,6 +97,14 @@ describe("arenas", () => {
     }
     expect(seen.has("crystal-hollow")).toBe(true);
   });
+  it("each new court waits for the builds that can draw it", () => {
+    // Crystal Hollow came with court data 3, Neon Rooftop (rails) with 4.
+    expect(courtPool(2)).not.toContain("crystal-hollow");
+    expect(courtPool(3)).toContain("crystal-hollow");
+    expect(courtPool(3)).not.toContain("neon-rooftop");
+    expect(courtPool(4)).toContain("neon-rooftop");
+    expect(courtPool(COURTS_VERSION)).toEqual(ARENA_ROTATION);
+  });
   it("calm and practice rooms still play Classic", () => {
     const calm = new Arena("CALM");
     calm.rotateArenas = true;
@@ -257,6 +265,37 @@ describe("arenas", () => {
     p.jumpUntil = arena.time + 1;
     run(arena, 0.6);
     expect(p.hp).toBe(hp);
+  });
+  it("Neon Rooftop rails zap whoever stands on one as it fires, but not a jumper or a neighbour", () => {
+    const { arena, p, q } = live("neon-rooftop");
+    const rail = ARENAS["neon-rooftop"].hazards.find((h) => h.kind === "rail")!;
+    const r = rail.rect!;
+    // On the rail near its end (well off its middle), and beside it: a long
+    // thin strip, not a circle.
+    Object.assign(p, { x: r.x + 12, y: r.y + r.h / 2 });
+    Object.assign(q, { x: r.x + r.w / 2, y: r.y + r.h + 40 });
+    run(arena, rail.offset - 0.5);
+    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    run(arena, 0.6);
+    expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
+    expect(p.statuses.some((s) => s.kind === "paralysis")).toBe(true);
+    expect(q.hp).toBe(CHARACTERS.terradon.health);
+    expect(
+      arena.events.some(
+        (e) => e.kind === "hazard" && e.abilityId === "hazard-rail",
+      ),
+    ).toBe(true);
+    // Jump over the next zap (past the paralysis's immunity).
+    run(arena, rail.period - 0.7);
+    const hp = p.hp;
+    p.jumpUntil = arena.time + 1;
+    run(arena, 0.6);
+    expect(p.hp).toBe(hp);
+  });
+  it("Neon Rooftop's rails take turns", () => {
+    const [a, b] = ARENAS["neon-rooftop"].hazards;
+    expect(a.period).toBe(b.period);
+    expect(Math.abs(a.offset - b.offset)).toBeCloseTo(a.period / 2);
   });
   it("the tide pool slows, then surges and throws fighters out", () => {
     const { arena, p } = live("tide-pools");

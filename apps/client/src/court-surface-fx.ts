@@ -92,6 +92,12 @@ const LOOK: Record<
     grains: [0x5d5878, 0x7fe3f0, 0xc59cff, 0x48416a],
     extra: "spark",
   },
+  // Rain-slick roof grit, and neon sparks.
+  "neon-rooftop": {
+    dust: 0x9aa6c8,
+    grains: [0x50586f, 0xff6ad5, 0x7df9ff, 0x3b4157],
+    extra: "spark",
+  },
 };
 
 /** Spray of water instead of grass when the hit lands in or by a pond. */

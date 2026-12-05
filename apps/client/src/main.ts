@@ -322,6 +322,7 @@ import {
   COMBOS,
   DEBUFFS,
   hazardIn,
+  inHazard,
   wallsAt,
   layoutOf,
   arenaInfo,
@@ -5503,9 +5504,7 @@ function renderBattle() {
               ? t("match.mode.bot")
               : t("hub.mode.duel"),
         place: escape(
-          state.arcade
-            ? arcadeName(state.arcade.id)
-            : arenaName(state.arena),
+          state.arcade ? arcadeName(state.arcade.id) : arenaName(state.arena),
         ),
       });
       // What happens next, on the left of the foot as on the Reveal's.
@@ -8890,6 +8889,32 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     );
     const radius = hazard?.radius ?? 90;
     if (reducedMotion) return;
+    const strip = hazard?.rect;
+    if (strip) {
+      // A rail zaps: its strip flashes white-hot and spreads a little.
+      const flash = this.add
+        .rectangle(
+          strip.x + strip.w / 2,
+          strip.y + strip.h / 2,
+          strip.w + 12,
+          strip.h + 12,
+          0xffffff,
+          0.55,
+        )
+        .setStrokeStyle(4, event.color, 0.95)
+        .setDepth(5);
+      this.tweens.add({
+        targets: flash,
+        scaleY: 2.4,
+        alpha: 0,
+        duration: 360,
+        onComplete: () => flash.destroy(),
+      });
+      const me = state?.players.find((p) => p.id === myId);
+      if (me && hazard && inHazard(hazard, me.x, me.y, 60))
+        this.cameras.main.shake(140, 0.004, false);
+      return;
+    }
     const ring = this.add
       .circle(event.x, event.y, radius * 0.4, event.color, 0.35)
       .setStrokeStyle(4, event.color, 0.9)
@@ -11003,6 +11028,32 @@ function drawArenaLive(
     const next = hazardIn(h, t);
     if (next > h.warn) continue;
     const k = 1 - next / h.warn; // 0 → 1 as it fires
+    const strip = h.rect;
+    if (strip) {
+      // A rail about to zap: its strip charges up, flickering faster.
+      const flicker = reducedMotion
+        ? 1
+        : 0.75 + 0.25 * Math.sin(time / (70 - 40 * k));
+      g.fillStyle(0x7df9ff, (0.14 + 0.3 * k) * flicker).fillRect(
+        strip.x - 6,
+        strip.y - 6,
+        strip.w + 12,
+        strip.h + 12,
+      );
+      g.lineStyle(3, 0x7df9ff, 0.55 + 0.45 * k).strokeRect(
+        strip.x - 6,
+        strip.y - 6,
+        strip.w + 12,
+        strip.h + 12,
+      );
+      g.lineStyle(2, 0xffffff, 0.35 + 0.5 * k).strokeRect(
+        strip.x,
+        strip.y,
+        strip.w,
+        strip.h,
+      );
+      continue;
+    }
     const color = h.kind === "vent" ? 0xff7a3d : 0x9fefff;
     g.fillStyle(color, 0.12 + 0.25 * k).fillCircle(h.x, h.y, h.radius);
     g.lineStyle(3, color, 0.5 + 0.5 * k).strokeCircle(

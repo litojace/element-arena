@@ -147,4 +147,6 @@ export const match = {
   "match.arena.shifting-ruins.tip": "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
   "match.arena.crystal-hollow.name": "Crystal Hollow",
   "match.arena.crystal-hollow.tip": "No hazards, just crystal pillars in an X. Every corner is a hiding spot, for them too.",
+  "match.arena.neon-rooftop.name": "Neon Rooftop",
+  "match.arena.neon-rooftop.tip": "Two electric rails take turns zapping every 4 seconds. They glow first: jump over or step off, or get paralysed for a sec.",
 };
