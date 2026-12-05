@@ -212,7 +212,11 @@ function problems(m: M, size: Size) {
 
 /** A computed colour as [r, g, b] (Poster's can be oklch(): a canvas reads
  * any CSS colour back as sRGB). */
-const rgbOf = (page: Page, selector: string, prop: "backgroundColor") =>
+const rgbOf = (
+  page: Page,
+  selector: string,
+  prop: "backgroundColor" | "color",
+) =>
   page.locator(selector).evaluate((el, prop) => {
     const cx = document.createElement("canvas").getContext("2d")!;
     cx.fillStyle = getComputedStyle(el)[prop];
@@ -254,11 +258,12 @@ for (const size of SIZES)
           await layoutProblems(page, { inset: size.inset, phone: size.phone }),
         ).toEqual([]);
 
-        // Leaving is red, everywhere in the game (owner, 5 Dec 2026).
-        const [r, g, b] = await rgbOf(page, "#leave", "backgroundColor");
+        // Leaving is red, everywhere in the game (owner, 5 Dec 2026): here
+        // a bare red icon, as the room's other icons are bare.
+        const [r, g, b] = await rgbOf(page, "#leave", "color");
         expect(
           r >= 180 && r - g >= 80 && r - b >= 60,
-          `leave's background rgb(${r}, ${g}, ${b})`,
+          `leave's icon rgb(${r}, ${g}, ${b})`,
         ).toBe(true);
 
         // The clock: a matchmade room counts down; a private room counts

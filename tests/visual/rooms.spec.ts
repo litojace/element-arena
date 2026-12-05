@@ -223,8 +223,9 @@ for (const size of SIZES)
             "aria-label",
             "Leave the room",
           );
-          // Leaving is red (owner, 5 Dec): a red block, its icon white.
-          expect(await isRed(page, "#leave", "background")).toBe(true);
+          // Leaving is red (owner, 5 Dec): a bare red icon, as the room's
+          // other icons are bare (the Lobby's gear and chat).
+          expect(await isRed(page, "#leave", "icon")).toBe(true);
         }
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);

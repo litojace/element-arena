@@ -1079,10 +1079,12 @@
     /* The open skill's words drop down past the card's foot. */
     overflow: visible;
   }
-  /* Five equal cells across the card's inner width, never past it. */
+  /* Five equal cells across the card's inner width, never past it, each
+     its 44 px button tall (never squeezed by the card's height). */
   :root[data-ui="poster"] .pr-skills {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: auto;
     gap: 4px;
   }
   :root[data-ui="poster"] .pr-skill-row {
@@ -1422,4 +1424,117 @@
 }
 :root[data-ui="poster"] .pick-room .pr-leave:is(:hover, :focus-visible) {
   color: #ff6b80;
+}
+/* The smallest phones (568 × 320, an iPhone SE): one row of fighters that
+   scrolls sideways, so the card above has room for all it holds; the tags
+   may take a second row, and the card never runs past its own column. */
+@media (max-height: 340px) {
+  :root[data-ui="poster"] .pr-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-template-rows: 44px;
+    grid-auto-columns: 44px;
+    gap: 4px;
+    padding: 5px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  :root[data-ui="poster"] .pr-grid .pr-tile {
+    width: 44px;
+    height: 44px;
+    max-height: none;
+    scroll-snap-align: start;
+  }
+  /* The name on its row, the two tags small on the next, side by side. */
+  :root[data-ui="poster"] .pr-splash-name {
+    flex-basis: 100%;
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .pr-plate .ui-tag {
+    padding: 2px 5px 1px;
+    font-size: calc(9.5px * var(--text-scale, 1));
+    letter-spacing: 0.04em;
+  }
+  :root[data-ui="poster"] .pr-stat > small {
+    font-size: calc(9.5px * var(--text-scale, 1));
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  :root[data-ui="poster"] .pr-info {
+    row-gap: 4px;
+    padding-block: 6px;
+  }
+}
+/* Narrow phones (568 px, an iPhone SE): the two sides become columns of
+   picks, each its 44 px picture with the name under it (its state reads
+   in the picture's gold or green frame), so the middle keeps room for the
+   stage and five 44 px skills. */
+@media (max-width: 600px) {
+  :root[data-ui="poster"] .pick-room {
+    --side-w: 66px;
+  }
+  :root[data-ui="poster"] .pr-side-title {
+    align-self: stretch;
+    padding: 2px 3px 1px;
+    font-size: calc(9.5px * var(--text-scale, 1));
+    letter-spacing: 0.02em;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  :root[data-ui="poster"] .pr-seat,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat {
+    --seat-art: 44px;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 2px;
+    padding: 4px 2px 3px;
+    text-align: center;
+  }
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-art {
+    order: 0;
+  }
+  :root[data-ui="poster"] .pr-seat-text,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-text {
+    width: 100%;
+    padding: 0;
+    justify-items: center;
+  }
+  :root[data-ui="poster"] .pr-seat-text > b {
+    max-width: 100%;
+    font-size: calc(11px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .pr-seat .pr-state {
+    display: none;
+  }
+  /* The portrait on the picture's lower right, over its corner. */
+  :root[data-ui="poster"] .pr-portrait,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-portrait {
+    --badge: 20px;
+    left: calc(50% + 22px - 16px);
+    right: auto;
+    top: calc(4px + 44px - 18px);
+  }
+  :root[data-ui="poster"] .pr-seat .room-crown {
+    left: calc(50% - 22px + 1px);
+    right: auto;
+  }
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat .room-crown {
+    left: calc(50% - 22px + 1px);
+    right: auto;
+  }
+  /* An open seat: its + alone (its words stay its name). */
+  :root[data-ui="poster"] .pick-room .room-seat.is-open {
+    justify-content: center;
+    min-height: 44px;
+    padding: 4px;
+  }
+  :root[data-ui="poster"] .pick-room .room-seat.is-open .room-seat-text {
+    display: none;
+  }
+  :root[data-ui="poster"] .pick-room .room-teamup,
+  :root[data-ui="poster"] .pick-room .teamup-note {
+    display: none;
+  }
 }

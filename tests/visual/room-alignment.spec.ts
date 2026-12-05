@@ -264,11 +264,12 @@ for (const size of SIZES)
             return [c.backgroundColor, c.borderTopColor, c.color];
           }),
         );
-        expect(look[0]).toEqual(look[1]);
-        expect(look[0].slice(0, 2)).toEqual([
-          "rgba(0, 0, 0, 0)",
-          "rgba(0, 0, 0, 0)",
-        ]);
+        // Bare icons, as the Lobby's gear and chat: no block, no rim.
+        for (const l of look)
+          expect(l.slice(0, 2)).toEqual([
+            "rgba(0, 0, 0, 0)",
+            "rgba(0, 0, 0, 0)",
+          ]);
         // A hidden pick's "?" sits in its picture's middle: its ink, from
         // the picture drawn with and without it.
         const tile = page.locator(".pr-seat.is-hidden .pr-seat-art").first();
