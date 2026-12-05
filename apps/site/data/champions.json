@@ -1260,12 +1260,12 @@
     "name": "Pangrove",
     "element": "Nature",
     "role": "Armored burrower",
-    "description": "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
+    "description": "A pangolin whose scales are living leaves. Three armor plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
     "color": "#7fcf6a",
     "health": 140,
     "speed": 245,
     "reach": 150,
-    "passive": "Armour plates",
+    "passive": "Armor plates",
     "basic": {
       "name": "Scale Swipe",
       "icon": "scale-swipe",
@@ -1287,7 +1287,7 @@
       {
         "name": "Scale Shrapnel",
         "icon": "scale-shrapnel",
-        "description": "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
+        "description": "Shed two armor plates as a fan of blades: more blades the more plates you have. They grow back.",
         "kind": "shrapnel",
         "damage": 6,
         "cooldown": 11

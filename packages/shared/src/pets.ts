@@ -232,11 +232,22 @@ export interface PetSkin {
   /**
    * What its story says it carries, painted on it (the client's pet art):
    * a galaxy on its shell, a reef grown over an old shell, the moon in its
-   * lantern and the tide on its shell.
+   * lantern and the tide on its shell, moss grown over it, stars on its
+   * leaves, a firefly's glow, a helm of ice, the moon it howls at. Commons are a
+   * palette only, but for moss: Mossy and Moss Stone are named for it
+   * (owner, 5 Dec 2026).
    */
   motif?: PetMotif;
 }
-export type PetMotif = "galaxy" | "reef" | "moon";
+export type PetMotif =
+  | "galaxy"
+  | "reef"
+  | "moon"
+  | "moss"
+  | "stars"
+  | "firefly"
+  | "frost"
+  | "voidmoon";
 
 /**
  * What each rarity buys, the same way skins for champions do
@@ -492,22 +503,25 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "flower-crown",
         "leaves",
       ),
-      E(
-        "Firefly Night",
-        "firefly",
-        "Glows softly after sundown.",
-        {
-          body: "#3b4d8f",
-          belly: "#c7d2ff",
-          accent: "#9bf26b",
-          trim: "#fff38a",
-          eye: "#fff38a",
-          cheek: "#7a8bff",
-        },
-        "dew-pendant",
-        "sparkle",
-        "float",
-      ),
+      {
+        ...E(
+          "Firefly Night",
+          "firefly",
+          "Glows softly after sundown.",
+          {
+            body: "#3b4d8f",
+            belly: "#c7d2ff",
+            accent: "#9bf26b",
+            trim: "#fff38a",
+            eye: "#fff38a",
+            cheek: "#7a8bff",
+          },
+          "dew-pendant",
+          "sparkle",
+          "float",
+        ),
+        motif: "firefly",
+      },
       L(
         "Ancient Grove",
         "grove",
@@ -554,23 +568,26 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "sparkle",
         "#ffd24d",
       ),
-      M(
-        "World Seed",
-        "worldseed",
-        "The seed every forest came from. Stars grow on its leaves.",
-        {
-          body: "#5b3fd1",
-          body2: "#33d1a6",
-          belly: "#e6dcff",
-          accent: "#7cf2c4",
-          trim: "#fff2a8",
-          eye: "#ffffff",
-          cheek: "#ff9be0",
-        },
-        "starlit-halo",
-        "stars",
-        "#9b8cff",
-      ),
+      {
+        ...M(
+          "World Seed",
+          "worldseed",
+          "The seed every forest came from. Stars grow on its leaves.",
+          {
+            body: "#5b3fd1",
+            body2: "#33d1a6",
+            belly: "#e6dcff",
+            accent: "#7cf2c4",
+            trim: "#fff2a8",
+            eye: "#ffffff",
+            cheek: "#ff9be0",
+          },
+          "starlit-halo",
+          "stars",
+          "#9b8cff",
+        ),
+        motif: "stars",
+      },
       M(
         "Aurora Bloom",
         "aurora",
@@ -627,12 +644,15 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         accent: "#7a2e1d",
         trim: "#ffe08a",
       }),
-      C("Mossy", "mossy", "Naps in the forest so long it grew moss.", {
-        body: "#7fa65a",
-        belly: "#e4f0cf",
-        accent: "#4a6b30",
-        trim: "#f2d16b",
-      }),
+      {
+        ...C("Mossy", "mossy", "Naps in the forest so long it grew moss.", {
+          body: "#7fa65a",
+          belly: "#e4f0cf",
+          accent: "#4a6b30",
+          trim: "#f2d16b",
+        }),
+        motif: "moss",
+      },
       R(
         "Desert Bandit",
         "bandit",
@@ -723,20 +743,23 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "goggles",
         "embers",
       ),
-      E(
-        "Frost Knight",
-        "frostknight",
-        "Its helm never thaws.",
-        {
-          body: "#a9d6f5",
-          belly: "#f1faff",
-          accent: "#3c7fb1",
-          trim: "#e8f4ff",
-          eye: "#18324d",
-        },
-        "knight-helm",
-        "snow",
-      ),
+      {
+        ...E(
+          "Frost Knight",
+          "frostknight",
+          "Its helm never thaws.",
+          {
+            body: "#a9d6f5",
+            belly: "#f1faff",
+            accent: "#3c7fb1",
+            trim: "#e8f4ff",
+            eye: "#18324d",
+          },
+          "knight-helm",
+          "snow",
+        ),
+        motif: "frost",
+      },
       E(
         "Rockstar",
         "rockstar",
@@ -815,23 +838,26 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "stars",
         "#7fdbff",
       ),
-      M(
-        "Void Howler",
-        "voidhowler",
-        "Howls at a moon from another sky.",
-        {
-          body: "#240046",
-          body2: "#9d4edd",
-          belly: "#e0c3fc",
-          accent: "#c77dff",
-          trim: "#f72585",
-          eye: "#f72585",
-          cheek: "#7b2cbf",
-        },
-        "dragon-horns",
-        "stars",
-        "#c77dff",
-      ),
+      {
+        ...M(
+          "Void Howler",
+          "voidhowler",
+          "Howls at a moon from another sky.",
+          {
+            body: "#240046",
+            body2: "#9d4edd",
+            belly: "#e0c3fc",
+            accent: "#c77dff",
+            trim: "#f72585",
+            eye: "#f72585",
+            cheek: "#7b2cbf",
+          },
+          "dragon-horns",
+          "stars",
+          "#c77dff",
+        ),
+        motif: "voidmoon",
+      },
     ],
   },
   shellkin: {
@@ -866,12 +892,20 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         accent: "#d1495b",
         trim: "#ffe6a7",
       }),
-      C("Moss Stone", "mossstone", "Has sat still so long it grew a garden.", {
-        body: "#93a85b",
-        belly: "#eef2d6",
-        accent: "#5a6b2e",
-        trim: "#d4a373",
-      }),
+      {
+        ...C(
+          "Moss Stone",
+          "mossstone",
+          "Has sat still so long it grew a garden.",
+          {
+            body: "#93a85b",
+            belly: "#eef2d6",
+            accent: "#5a6b2e",
+            trim: "#d4a373",
+          },
+        ),
+        motif: "moss",
+      },
       C("Plum", "plum", "Ripe, round and in no hurry.", {
         body: "#a56cc1",
         belly: "#f3e6fb",
@@ -1023,7 +1057,7 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
           body: "#e9b949",
           body2: "#fff1a8",
           belly: "#fff8e1",
-          accent: "#a6761d",
+          accent: "#d29a1c",
           trim: "#e63946",
         },
         "gem-shell",
