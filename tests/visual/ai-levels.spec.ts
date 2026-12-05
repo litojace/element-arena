@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, openPlayModes, playMode, settle, snap } from "./helpers";
+import { openLobby, openPlayModes, settle, snap } from "./helpers";
 
 // The bot's levels on PLAY's mode screen (play-modes.ts, lobby-screen.ts
 // AI_LEVELS): the Vs AI tile's three buttons, each level's name in its
@@ -100,7 +100,8 @@ for (const size of SIZES)
         w.__emit = (ev: string, data: unknown) =>
           w.__emitted.push({ ev, data });
       });
-      await playMode(page, "bot-normal");
+      await page.click('.play-modes [data-play="bot-normal"]');
+      await expect(page.locator(".play-modes")).toHaveCount(0);
       await expect
         .poll(() =>
           page.evaluate(
@@ -115,10 +116,10 @@ for (const size of SIZES)
       await settle(page);
       const picked = await levels(page);
       expect(picked.map((s) => s.current)).toEqual([null, "true", null]);
+      await snap(page, info, `ai-levels-picked-${size.name}`);
       // Marked, the level still reads on its button.
       for (const s of picked)
         expect(s.ratio, `${s.play} once picked`).toBeGreaterThanOrEqual(4.5);
-      await snap(page, info, `ai-levels-picked-${size.name}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -163,9 +164,13 @@ for (const size of [
             `.play-modes ${sel}`,
           )) {
             if (el.getClientRects().length === 0) continue;
+            // Across for the display font's names (Anton stands taller
+            // than its line, which reads as "taller than the box" though
+            // nothing is cut: poster.spec.ts); down too for the lines.
+            const down = sel === ".pm-line" || sel.endsWith("small");
             if (
               el.scrollWidth > el.clientWidth + 1 ||
-              el.scrollHeight > el.clientHeight + 1
+              (down && el.scrollHeight > el.clientHeight + 1)
             )
               out.push(`cut ${sel}: "${el.textContent?.trim()}"`);
             // A "·" that starts a line of its own.

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
+import { expectMarksWhole } from "./marks-cut";
 
 // PLAY's mode screen (apps/client/src/play-modes.ts, owner 5 Dec 2026):
 // PLAY covers the Lobby with every way to play. Four big PvP cards
@@ -9,7 +10,14 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 // in sight inside the safe area at a small phone held sideways, with the
 // Dynamic Island, and on a desktop: nothing overlapping, every button a
 // finger wide and tall, every name whole.
-const SIZES = [
+type Size = {
+  name: string;
+  width: number;
+  height: number;
+  phone: boolean;
+  inset?: Insets;
+};
+const SIZES: Size[] = [
   { name: "667x375", width: 667, height: 375, phone: true },
   { name: "844x390", width: 844, height: 390, phone: true },
   {
@@ -20,13 +28,7 @@ const SIZES = [
     inset: ISLAND,
   },
   { name: "1440x900", width: 1440, height: 900, phone: false },
-] as const satisfies readonly {
-  name: string;
-  width: number;
-  height: number;
-  phone: boolean;
-  inset?: Insets;
-}[];
+];
 
 const CARDS = ["quick", "teams", "ffa", "roulette"];
 const TILES = ["bot-easy", "practice", "raid", "spire", "plaza", "room"];
@@ -46,7 +48,10 @@ function measure(page: Page) {
     /** Words cut with "…", spilling out, or a word broken over lines. */
     const cut = (e: HTMLElement) => {
       const cs = getComputedStyle(e);
-      if (e.scrollWidth > e.clientWidth + (cs.textOverflow === "ellipsis" ? 0 : 1))
+      if (
+        e.scrollWidth >
+        e.clientWidth + (cs.textOverflow === "ellipsis" ? 0 : 1)
+      )
         return "spills or ellipsis";
       // A box that clips: its lines past its bottom. Anton's line box runs
       // a few px past a 1.05 line-height with no ink there (looked at on
@@ -106,15 +111,24 @@ type M = Awaited<ReturnType<typeof measure>>;
 type B = M["head"];
 
 /** What is wrong on the screen, in words (empty when it is right). */
-function problems(m: M, size: { width: number; height: number; inset?: Insets }) {
+function problems(
+  m: M,
+  size: { width: number; height: number; inset?: Insets },
+) {
   const out: string[] = [];
   const L = size.inset?.left ?? 0,
     Rt = size.width - (size.inset?.right ?? 0),
     Bt = size.height - (size.inset?.bottom ?? 0);
   const inside = (b: B) =>
-    b.x >= L - 0.5 && b.x + b.w <= Rt + 0.5 && b.y >= -0.5 && b.y + b.h <= Bt + 0.5;
+    b.x >= L - 0.5 &&
+    b.x + b.w <= Rt + 0.5 &&
+    b.y >= -0.5 &&
+    b.y + b.h <= Bt + 0.5;
   const overlap = (a: B, b: B) =>
-    a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
+    a.x < b.x + b.w - 1 &&
+    b.x < a.x + a.w - 1 &&
+    a.y < b.y + b.h - 1 &&
+    b.y < a.y + a.h - 1;
   const f = (b: B) =>
     `${b.x.toFixed(0)},${b.y.toFixed(0)} ${b.w.toFixed(0)}×${b.h.toFixed(0)}`;
   const all: [string, B][] = [
@@ -143,7 +157,10 @@ async function setUp(
 ): Promise<string[]> {
   await skipTour(page);
   if (lang)
-    await page.addInitScript((id) => localStorage.setItem("ea-locale", id), lang);
+    await page.addInitScript(
+      (id) => localStorage.setItem("ea-locale", id),
+      lang,
+    );
   const errors = await openHub(page);
   if (size.inset) await setInsets(page, size.inset);
   await page.evaluate(() => {
@@ -286,7 +303,9 @@ for (const size of SIZES)
       expect(problems(m, size)).toEqual([]);
       // A tap on a mode that waits says why where it stands, and starts
       // nothing.
-      await teams.click();
+      // (aria-disabled: Playwright won't tap it unless forced; a finger can.)
+      await teams.click({ force: true });
+      await expect(teams).toHaveClass(/is-nope/);
       await expect(page.locator(".play-modes")).toBeVisible();
       expect(await sent(page, "create")).toEqual([]);
       await snap(page, info, `play-modes-party2-${size.name}`);
@@ -306,7 +325,10 @@ test("PLAY's mode screen with reduced motion runs no animation", async ({
   try {
     const page = await context.newPage();
     const errors = await setUp(page, {});
-    await expect(page.locator("html")).toHaveAttribute("data-motion", "reduced");
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-motion",
+      "reduced",
+    );
     await openPlayModes(page);
     // Read at once, before anything could have finished on its own.
     const running = await page.evaluate(() =>
@@ -336,7 +358,9 @@ test("PLAY's mode screen with reduced motion runs no animation", async ({
 // The two longest languages at the smallest phone: every card and tile name
 // whole (no "…", no word broken over two lines), still in sight.
 for (const lang of ["es", "vi"] as const)
-  test(`PLAY's mode screen in ${lang} at 667x375`, async ({ browser }, info) => {
+  test(`PLAY's mode screen in ${lang} at 667x375`, async ({
+    browser,
+  }, info) => {
     const size = SIZES[0];
     const context = await browser.newContext({
       viewport: { width: size.width, height: size.height },
@@ -354,6 +378,8 @@ for (const lang of ["es", "vi"] as const)
       await page.evaluate(() => document.fonts.ready);
       await snap(page, info, `play-modes-${lang}-667x375`);
       expect(problems(await measure(page), size)).toEqual([]);
+      // Vietnamese marks (and Spanish accents) whole over the capitals.
+      await expectMarksWhole(page, `play-modes-${lang}-667x375`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

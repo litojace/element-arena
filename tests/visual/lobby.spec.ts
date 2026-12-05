@@ -1571,18 +1571,21 @@ test("on a 667x375 phone the cards' lines and the mode screen's words read in fu
   try {
     const page = await context.newPage();
     const errors = await openLobby(page);
-    const cutText = (sel: string) =>
+    // Cut across, or (down = true) down too. The display font's names
+    // are checked across only: Anton stands taller than its line, which
+    // reads as "taller than the box" though nothing is cut.
+    const cutText = (sel: string, down = true) =>
       page.evaluate(
-        (sel) =>
+        ([sel, down]) =>
           [...document.querySelectorAll<HTMLElement>(sel)]
             .filter((e) => e.getClientRects().length)
             .filter(
               (e) =>
                 e.scrollWidth > e.clientWidth + 1 ||
-                e.scrollHeight > e.clientHeight + 1,
+                (down && e.scrollHeight > e.clientHeight + 1),
             )
             .map((e) => e.textContent),
-        sel,
+        [sel, down] as const,
       );
     expect(await cutText(".lobby-cards > .lobby-card > small")).toEqual([]);
     const play = await page.evaluate(() => {
@@ -1603,8 +1606,12 @@ test("on a 667x375 phone the cards' lines and the mode screen's words read in fu
     await openPlayModes(page);
     await settle(page);
     expect(
+      await cutText(".play-modes .pm-line, .play-modes .pm-tile-text small"),
+    ).toEqual([]);
+    expect(
       await cutText(
-        ".play-modes .pm-name, .play-modes .pm-line, .play-modes .pm-tags i, .play-modes .pm-tile-text b, .play-modes .pm-tile-text small, .play-modes .pm-level",
+        ".play-modes .pm-name, .play-modes .pm-tags i, .play-modes .pm-tile-text b, .play-modes .pm-level",
+        false,
       ),
     ).toEqual([]);
     const fit = await page

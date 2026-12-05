@@ -1,20 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
-  openHub,
+  openHub as openHubOnly,
   openPlayPanel,
   pickRoomMode,
   createRoom,
   settle,
+  skipTour,
   snap,
 } from "./helpers";
 import { ISLAND, setInsets, layoutProblems } from "./ui-measure";
 
-// The PvP room's seats and banner line up (docs/hidden-picks.md), in every
-// mode, from a small phone to a desktop: the pick tiles in one column, the
-// state tags one width, avatars and the pick/state block centred on their
-// row, the left edges of the team heads and the seats flush, the chat and
-// ⋯ buttons level in the banner's corners, the mode's name centred between
-// them, and no text wrapped or cut (the owner, 18 Nov).
+// The PvP pick room's seats and top bar line up (docs/hidden-picks.md,
+// screens/pick-room-view.ts), in every mode, from a small phone to a
+// desktop: on each side the seats one width and flush with their side's
+// title, the pictures in one column and centred on their row, the names
+// and state tags in one column, the chat, ⋯ and leave buttons level in the
+// top bar, the clock in its middle, and no text wrapped or cut (the owner,
+// 18 Nov; the pick room, 5 Dec 2026).
 const SIZES = [
   { name: "1440x900", width: 1440, height: 900 },
   { name: "1280x720", width: 1280, height: 720 },
@@ -28,6 +30,12 @@ const SIZES = [
   },
   { name: "568x320", width: 568, height: 320, phone: true },
 ];
+
+/** The hub, past the Lobby tour (PLAY opens the mode screen). */
+async function openHub(page: Page) {
+  await skipTour(page);
+  return openHubOnly(page);
+}
 
 type Box = { x: number; y: number; w: number; h: number };
 const mid = (b: Box) => b.y + b.h / 2;
@@ -54,70 +62,73 @@ function measure(page: Page) {
       const r = e.getBoundingClientRect();
       return r.width > 1 && r.height > 1;
     };
+    /** Text wider than its box (or a centred label running out both sides). */
+    const cut = (e: HTMLElement) => {
+      if (e.scrollWidth > e.clientWidth + 1) return true;
+      const cs = getComputedStyle(e);
+      const room =
+        e.clientWidth -
+        parseFloat(cs.paddingLeft) -
+        parseFloat(cs.paddingRight);
+      let left = Infinity,
+        right = -Infinity;
+      for (const n of e.childNodes) {
+        let r: DOMRect;
+        if (n.nodeType === Node.TEXT_NODE) {
+          const range = document.createRange();
+          range.selectNodeContents(n);
+          r = range.getBoundingClientRect();
+        } else if (n instanceof Element) r = n.getBoundingClientRect();
+        else continue;
+        if (r.width <= 1) continue;
+        left = Math.min(left, r.left);
+        right = Math.max(right, r.right);
+      }
+      // Letter-spacing's gap after the last letter is not ink.
+      const text = right - left - (parseFloat(cs.letterSpacing) || 0);
+      return e.clientWidth > 0 && text > room + 0.5;
+    };
+    const top = document.querySelector(".pr-top")!;
     return {
-      banner: R(document.querySelector(".room-banner"))!,
-      title: R(document.querySelector(".room-banner-name"))!,
+      top: R(top)!,
       chat: R(document.querySelector("#chat-button"))!,
-      more: R(document.querySelector(".room-more"))!,
-      bannerText: [
-        ...document.querySelectorAll(
-          ".room-banner .ui-kicker, .room-banner-name, .room-banner-line",
+      more: R(document.querySelector(".pick-room .room-more"))!,
+      leave: R(document.querySelector("#leave"))!,
+      mode: R(document.querySelector(".pr-mode"))!,
+      name: R(document.querySelector(".pr-mode-name"))!,
+      clock: R(document.querySelector(".pr-clock"))!,
+      topText: [
+        ...top.querySelectorAll<HTMLElement>(
+          ".pr-kicker, .pr-mode-name, .pr-clock-text b, .pr-clock-text small",
         ),
       ]
         .filter(visible)
-        .map((e) => ({ text: e.textContent ?? "", lines: lines(e) })),
-      heads: [...document.querySelectorAll(".room-seats .room-head")].map((h) =>
-        R(h)!,
-      ),
-      seats: [...document.querySelectorAll(".room-seats .room-seat")].map(
-        (s) => ({
-          open: s.classList.contains("is-open"),
-          row: R(s)!,
-          avatar: R(s.querySelector(".room-avatar, .room-plus"))!,
-          text: R(s.querySelector(".room-seat-text"))!,
-          pick: R(s.querySelector(".room-pick")),
-          state: R(s.querySelector(".room-state")),
-          cut: [
-            ...s.querySelectorAll(
-              ".room-seat-text b, .room-seat-text small, .ui-tag",
-            ),
-          ]
-            .filter(visible)
-            .filter((e) => {
-              const el = e as HTMLElement;
-              if (el.scrollWidth > el.clientWidth + 1) return true;
-              // A centred label (the state tag) runs out on both sides, and
-              // scrollWidth counts only the right one: "CHOOSING" was 11 px
-              // wider than its tag's room and read as 1 px over. Its text
-              // against the room inside the padding sees all of it.
-              const cs = getComputedStyle(el);
-              const room =
-                el.clientWidth -
-                parseFloat(cs.paddingLeft) -
-                parseFloat(cs.paddingRight);
-              // What is drawn: its text and icons, not a screen-reader-only
-              // "(you)" (1 px, clipped).
-              let left = Infinity,
-                right = -Infinity;
-              for (const n of el.childNodes) {
-                let r: DOMRect;
-                if (n.nodeType === Node.TEXT_NODE) {
-                  const range = document.createRange();
-                  range.selectNodeContents(n);
-                  r = range.getBoundingClientRect();
-                } else if (n instanceof Element) r = n.getBoundingClientRect();
-                else continue;
-                if (r.width <= 1) continue;
-                left = Math.min(left, r.left);
-                right = Math.max(right, r.right);
-              }
-              // Letter-spacing's gap after the last letter is not ink.
-              const text = right - left - (parseFloat(cs.letterSpacing) || 0);
-              return el.clientWidth > 0 && text > room + 0.5;
-            })
-            .map((e) => e.textContent ?? ""),
-        }),
-      ),
+        .map((e) => ({
+          text: e.textContent ?? "",
+          lines: lines(e),
+          cut: cut(e),
+        })),
+      sides: [...document.querySelectorAll(".pr-side")].map((side) => ({
+        theirs: side.classList.contains("is-theirs"),
+        title: R(side.querySelector(".pr-side-title"))!,
+        seats: [...side.querySelectorAll(".pr-seat, .room-seat.is-open")].map(
+          (s) => ({
+            open: s.classList.contains("is-open"),
+            row: R(s)!,
+            art: R(s.querySelector(".pr-seat-art, .room-plus"))!,
+            text: R(s.querySelector(".pr-seat-text, .room-seat-text"))!,
+            state: R(s.querySelector(".pr-state")),
+            cut: [
+              ...s.querySelectorAll<HTMLElement>(
+                ".pr-seat-text > b, .pr-seat-text > small, .pr-state, .room-seat-text b, .room-seat-text small",
+              ),
+            ]
+              .filter(visible)
+              .filter(cut)
+              .map((e) => e.textContent ?? ""),
+          }),
+        ),
+      })),
       topbar: getComputedStyle(document.querySelector(".topbar")!).display,
     };
   });
@@ -128,43 +139,59 @@ type M = Awaited<ReturnType<typeof measure>>;
 function misaligned(m: M) {
   const out: string[] = [];
   const near = (a: number, b: number, d = 1) => Math.abs(a - b) <= d;
-  const taken = m.seats.filter((s) => !s.open);
-  const picks = taken.map((s) => s.pick!.x);
-  if (Math.max(...picks) - Math.min(...picks) > 1)
-    out.push(`pick tiles not in one column: ${picks.join(", ")}`);
-  const states = taken.map((s) => s.state!);
-  if (!states.every((s) => near(s.x, states[0].x) && near(s.w, states[0].w)))
-    out.push(`state tags differ: ${states.map((s) => `${s.x}+${s.w}`)}`);
-  for (const s of taken) {
-    if (!near(mid(s.avatar), mid(s.row)))
-      out.push(
-        `avatar off its row's middle (${mid(s.avatar)} / ${mid(s.row)})`,
-      );
-    const top = Math.min(s.pick!.y, s.state!.y);
-    const bottom = Math.max(s.pick!.y + s.pick!.h, s.state!.y + s.state!.h);
-    if (!near((top + bottom) / 2, mid(s.row), 1.5))
-      out.push(`pick and state off the row's middle`);
-    if (s.cut.length) out.push(`cut text: ${s.cut.join(" | ")}`);
+  const spread = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
+  for (const side of m.sides) {
+    const name = side.theirs ? "their side" : "your side";
+    const all = side.seats;
+    const taken = all.filter((s) => !s.open);
+    // One width, flush on the side's outer edge with its title.
+    if (
+      spread(all.map((s) => s.row.x)) > 1 ||
+      spread(all.map((s) => s.row.w)) > 1
+    )
+      out.push(`${name}: seats not one width and column`);
+    const edge = (b: Box) => (side.theirs ? b.x + b.w : b.x);
+    if (all.length && !near(edge(side.title), edge(all[0].row)))
+      out.push(`${name}: title not flush with the seats`);
+    // Pictures in one column, one size; names and states in one column.
+    if (taken.length) {
+      if (
+        spread(taken.map((s) => s.art.x)) > 1 ||
+        spread(taken.map((s) => s.art.w)) > 1
+      )
+        out.push(
+          `${name}: pictures not in one column: ${taken.map((s) => `${s.art.x}+${s.art.w}`)}`,
+        );
+      const textEdge = (b: Box) => (side.theirs ? b.x + b.w : b.x);
+      if (spread(taken.map((s) => textEdge(s.text))) > 1)
+        out.push(`${name}: names not in one column`);
+      for (const s of taken) {
+        if (!near(mid(s.art), mid(s.row)))
+          out.push(
+            `${name}: picture off its row's middle (${mid(s.art)} / ${mid(s.row)})`,
+          );
+        if (!near(mid(s.text), mid(s.row), 1.5))
+          out.push(`${name}: name and state off the row's middle`);
+        if (s.state && !near(textEdge(s.state), textEdge(s.text)))
+          out.push(`${name}: state tag not in the names' column`);
+      }
+    }
+    for (const s of all)
+      if (s.cut.length) out.push(`${name}: cut text: ${s.cut.join(" | ")}`);
   }
-  const texts = m.seats.map((s) => s.text.x);
-  if (Math.max(...texts) - Math.min(...texts) > 1)
-    out.push(`seat text doesn't start in one column: ${texts.join(", ")}`);
-  const lefts = [...m.heads.map((h) => h.x), ...m.seats.map((s) => s.row.x)];
-  if (Math.max(...lefts) - Math.min(...lefts) > 1)
-    out.push(`heads and seats not flush left: ${lefts.join(", ")}`);
-  const { banner: b, chat: c, more: o, title: t } = m;
-  if (!near(mid(c), mid(o), 0.6)) out.push("chat and ⋯ not level");
-  if (!near(c.x - b.x, b.x + b.w - (o.x + o.w), 0.6))
-    out.push("chat and ⋯ not the same distance from their corners");
-  if (c.y < b.y - 0.5 || c.y + c.h > b.y + b.h + 0.5 || c.x < b.x - 0.5)
-    out.push("chat button outside the banner");
-  if (!near(t.x + t.w / 2, b.x + b.w / 2, 1.5))
-    out.push("mode name off centre");
-  if (t.x < c.x + c.w || t.x + t.w > o.x)
-    out.push("mode name runs under a button");
-  if (t.y + t.h > b.y + b.h + 0.5) out.push("mode name below the banner");
-  for (const line of m.bannerText)
-    if (line.lines > 1) out.push(`"${line.text}" wraps (${line.lines} lines)`);
+  const { top, chat: c, more: o, leave: l, name: n, clock } = m;
+  if (!near(mid(o), mid(l), 0.6)) out.push("⋯ and leave not level");
+  if (!near(mid(c), mid(l), 1))
+    out.push(`chat and leave not level (${mid(c)} / ${mid(l)})`);
+  if (c.x + c.w > n.x) out.push("the mode's name runs under the chat button");
+  if (!near(clock.x + clock.w / 2, top.x + top.w / 2, 1.5))
+    out.push("clock off the top bar's middle");
+  if (n.x + n.w > clock.x) out.push("the mode's name runs into the clock");
+  if (clock.x + clock.w > o.x) out.push("the clock runs into the ⋯ button");
+  for (const t of m.topText) {
+    if (t.lines > 1) out.push(`"${t.text}" wraps (${t.lines} lines)`);
+    if (t.cut) out.push(`"${t.text}" cut`);
+  }
   if (m.topbar !== "none") out.push("the top bar shows in a room");
   return out;
 }
@@ -200,45 +227,35 @@ for (const size of SIZES)
         await expect
           .poll(async () => {
             await page.evaluate(() => (window as any).__push());
-            return page.locator(".room-screen .roster-room").count();
+            return page.locator(".room-screen.is-pick > .pick-room").count();
           })
           .toBe(1);
+        await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);
+        await settle(page);
         expect(misaligned(await measure(page))).toEqual([]);
-        // The picker's buttons: an icon beside each label (Details, Lock
-        // in, Ready), and no label cut, even on a phone's 104 px buttons.
-        const foot = await page.evaluate(() =>
-          [
-            ...document.querySelectorAll<HTMLElement>(
-              ".roster-room .ui-panel-foot .ui-btn",
-            ),
-          ].map((b) => {
-            const label = b.querySelector("span")!;
-            const svg = b.querySelector("svg");
-            const br = b.getBoundingClientRect(),
-              lr = label.getBoundingClientRect();
-            return {
-              text: label.textContent,
-              icon: !!svg && getComputedStyle(svg).display !== "none",
-              cut:
-                label.scrollWidth > label.clientWidth + 1 ||
-                lr.left < br.left + 4 ||
-                lr.right > br.right - 4,
-            };
-          }),
-        );
-        expect(foot.map((b) => [b.text, b.icon, b.cut])).toEqual([
-          ["Details", true, false],
-          ["Lock in", true, false],
-          ["Ready", true, false],
-        ]);
-        // The banner's chat and ⋯ buttons belong to it: no disc or rim of
+        // Lock in: its padlock icon beside the label, the label whole.
+        const cta = await page.evaluate(() => {
+          const b = document.querySelector<HTMLElement>(".pr-cta")!;
+          const label = b.querySelector("span")!;
+          const svg = b.querySelector("svg");
+          const br = b.getBoundingClientRect(),
+            lr = label.getBoundingClientRect();
+          return [
+            label.textContent,
+            !!svg && getComputedStyle(svg).display !== "none",
+            label.scrollWidth > label.clientWidth + 1 ||
+              lr.left < br.left + 4 ||
+              lr.right > br.right - 4,
+          ];
+        });
+        expect(cta).toEqual(["Lock in", true, false]);
+        // The top bar's chat and ⋯ buttons belong to it: no disc or rim of
         // their own until hovered (owner, 19 Nov), and alike. Read once
-        // the chat button's disc has faded out (0.15 s from the Lobby's
-        // look; a slow runner read it 0.4 % of the way from there).
+        // the chat button's disc has faded out.
         await settle(page);
         const look = await page.evaluate(() =>
-          ["#chat-button", ".room-more"].map((q) => {
+          ["#chat-button", ".pick-room .room-more"].map((q) => {
             const c = getComputedStyle(document.querySelector(q)!);
             return [c.backgroundColor, c.borderTopColor, c.color];
           }),
@@ -248,17 +265,17 @@ for (const size of SIZES)
           "rgba(0, 0, 0, 0)",
           "rgba(0, 0, 0, 0)",
         ]);
-        // A hidden pick's "?" sits in its tile's middle (it sat 3 px low
-        // on phones): its ink, from the tile drawn with and without it.
-        const tile = page.locator(".room-seats .room-pick.is-hidden").first();
+        // A hidden pick's "?" sits in its picture's middle: its ink, from
+        // the picture drawn with and without it.
+        const tile = page.locator(".pr-seat.is-hidden .pr-seat-art").first();
         const shot = async () => (await tile.screenshot()).toString("base64");
         const withQ = await shot();
         await tile
-          .locator("b")
+          .locator(".pr-mystery")
           .evaluate((e) => ((e as HTMLElement).style.visibility = "hidden"));
         const without = await shot();
         await tile
-          .locator("b")
+          .locator(".pr-mystery")
           .evaluate((e) => ((e as HTMLElement).style.visibility = ""));
         const off = await page.evaluate(
           async ([a, b]) => {
@@ -300,21 +317,23 @@ for (const size of SIZES)
           },
           [withQ, without] as const,
         );
-        // A phone's 26 px tile, drawn here at 1x, rounds to a whole pixel
-        // (0.25 px off at a phone's own 2x); it sat 3 px low before.
+        // A phone's small picture, drawn here at 1x, rounds to a whole
+        // pixel.
         const slack = size.phone ? 1 : 0.5;
-        expect(Math.abs(off.dx)).toBeLessThanOrEqual(slack);
-        expect(Math.abs(off.dy)).toBeLessThanOrEqual(slack);
+        expect(Math.abs(off.dx), `"?" ${off.dx},${off.dy}`).toBeLessThanOrEqual(
+          slack,
+        );
+        expect(Math.abs(off.dy), `"?" ${off.dx},${off.dy}`).toBeLessThanOrEqual(
+          slack,
+        );
         // One padlock per locked seat: on its state tag, none on the
         // fighter's picture (it showed twice on desktop, owner 18 Nov).
         const PADLOCK = 'path[d="M8 11V8a4 4 0 0 1 8 0v3"]';
         expect(
-          await page.locator(`.room-seats .room-pick ${PADLOCK}`).count(),
+          await page.locator(`.pr-seat .pr-seat-art ${PADLOCK}`).count(),
         ).toBe(0);
         expect(
-          await page
-            .locator(`.room-seats .room-state.is-locked ${PADLOCK}`)
-            .count(),
+          await page.locator(`.pr-seat .pr-state.is-locked ${PADLOCK}`).count(),
         ).toBeGreaterThan(0);
         expect(
           await layoutProblems(page, {
@@ -331,13 +350,14 @@ for (const size of SIZES)
             w.__snap.players.find((p: any) => p.id === "p3").ready = false;
             w.__push();
           });
-          const rae = page.locator('.room-seats [data-room-seat="p3"]');
-          await expect(rae.locator(".room-state.is-locked")).toBeVisible();
-          await expect(rae.locator(".room-pick.is-locked")).not.toHaveClass(
-            /is-hidden/,
-          );
-          expect(await rae.locator(`.room-pick ${PADLOCK}`).count()).toBe(0);
-          expect(await rae.locator(`.room-state ${PADLOCK}`).count()).toBe(1);
+          const rae = page.locator('.pick-room [data-room-seat="p3"]');
+          await expect(rae.locator(".pr-state.is-locked")).toBeVisible();
+          await expect(rae).toHaveClass(/is-locked/);
+          await expect(rae).not.toHaveClass(/is-hidden/);
+          await expect(rae.locator(".pr-seat-fighter")).toHaveText("Tidefin");
+          expect(await rae.locator(`.pr-seat-art ${PADLOCK}`).count()).toBe(0);
+          expect(await rae.locator(`.pr-state ${PADLOCK}`).count()).toBe(1);
+          expect(misaligned(await measure(page))).toEqual([]);
           await snap(page, info, `room-alignment-locked-${size.name}`);
         }
         expect(errors).toEqual([]);
