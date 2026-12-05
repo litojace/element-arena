@@ -12,6 +12,13 @@ import {
   type Palette as CreaturePalette,
 } from "./creature-palette";
 import { pyrandaMarks } from "./champion-markings";
+import {
+  finishLayers,
+  finishOutline,
+  FINE_LINE,
+  mixColour,
+  rimLight,
+} from "./creature-finish";
 import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
@@ -240,8 +247,8 @@ export function creatureLayers(
     jewel = `url(#${prefix}-jewel)`,
     shine = `url(#${prefix}-shine)`;
   let defs = `<defs>
-    <radialGradient id="${prefix}-body" cx="30%" cy="18%" r="95%"><stop stop-color="${p.light}"/><stop offset=".42" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></radialGradient>
-    <radialGradient id="${prefix}-face" cx="34%" cy="22%" r="85%"><stop stop-color="${p.light}"/><stop offset=".62" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></radialGradient>
+    <radialGradient id="${prefix}-body" cx="30%" cy="18%" r="92%"><stop stop-color="${p.light}"/><stop offset=".4" stop-color="${p.mid}"/><stop offset=".8" stop-color="${mixColour(p.mid, p.dark, 0.62)}"/><stop offset=".9" stop-color="${mixColour(p.mid, p.dark, 0.8)}"/><stop offset="1" stop-color="${rimLight(p)}"/></radialGradient>
+    <radialGradient id="${prefix}-face" cx="34%" cy="22%" r="84%"><stop stop-color="${p.light}"/><stop offset=".58" stop-color="${p.mid}"/><stop offset=".86" stop-color="${mixColour(p.mid, p.dark, 0.55)}"/><stop offset=".93" stop-color="${mixColour(p.mid, p.dark, 0.72)}"/><stop offset="1" stop-color="${rimLight(p)}"/></radialGradient>
     <radialGradient id="${prefix}-pearl" cx="32%" cy="15%"><stop stop-color="#ffffff"/><stop offset=".55" stop-color="${p.light}"/><stop offset="1" stop-color="${p.mid}"/></radialGradient>
     <linearGradient id="${prefix}-jewel" x2=".8" y2="1"><stop stop-color="#ffffff"/><stop offset=".3" stop-color="${p.glow}"/><stop offset="1" stop-color="${p.mid}"/></linearGradient>
     <radialGradient id="${prefix}-shine"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="${p.glow}"/><stop offset="1" stop-color="${p.glow}" stop-opacity="0"/></radialGradient>
@@ -1163,6 +1170,15 @@ export function creatureLayers(
       if (layers[part])
         layers[part] =
           `<g transform="matrix(${PROFILE_HEAD_WIDTH} 0 0 1 ${+(100 - 100 * PROFILE_HEAD_WIDTH).toFixed(3)} 0)">${layers[part]}</g>`;
+  if (!flat)
+    finishLayers(
+      id,
+      dir,
+      layers,
+      p,
+      prefix,
+      dir === "down" ? [] : profilePartOrder(dir, id),
+    );
   return { defs, layers };
 }
 /**
@@ -1280,7 +1296,7 @@ export function creatureSvgRenderer(
   flat: Flat = false,
 ) {
   const { defs, layers } = creatureLayers(id, dir, mood, look, flat);
-  const stroke = paletteFor(id, lookFor(id, look)).dark;
+  const stroke = finishOutline(paletteFor(id, lookFor(id, look)));
   const FACE_PARTS: CreaturePart[] = [
     "head",
     "earFar",
@@ -1333,6 +1349,6 @@ export function creatureSvgRenderer(
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>${omit.includes("scarf") ? "" : group("scarf")}</g>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="${FINE_LINE}" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
   };
 }
