@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { Arena } from "../../apps/server/src/simulation.js";
 import {
   CHARACTERS,
+  maxHealth,
   RULES,
   ULT_SLOT,
   advanceMovement,
@@ -55,7 +56,7 @@ describe("authoritative simulation", () => {
     p.lastInput = input({ aimX: q.x, aimY: q.y, basic: true });
     a.tick();
     for (let i = 0; i < 10; i++) a.tick();
-    expect(q.hp).toBeLessThan(CHARACTERS[q.character].health);
+    expect(q.hp).toBeLessThan(maxHealth(q.character, "duel"));
     expect(p.stats.dealt).toBeGreaterThan(0);
     expect(q.x).toBeGreaterThan(400);
   });
@@ -111,7 +112,7 @@ describe("authoritative simulation", () => {
       [p, q] = a.players;
     a.status(q, "burn", 1);
     for (let i = 0; i < 20; i++) a.tick();
-    expect(q.hp).toBeLessThan(CHARACTERS.cindrake.health);
+    expect(q.hp).toBeLessThan(maxHealth("cindrake", "duel"));
     a.status(q, "stun", 0.3);
     const until = q.statuses.find((s) => s.kind === "stun")!.until;
     a.status(q, "stun", 5);
@@ -136,7 +137,7 @@ describe("authoritative simulation", () => {
     for (const p of a.players) a.pickRite(p.id, p.riteOffer![0]);
     for (let i = 0; i < 80; i++) a.tick();
     expect(a.phase).toBe("countdown");
-    expect(a.players[1].hp).toBe(CHARACTERS.cindrake.health);
+    expect(a.players[1].hp).toBe(maxHealth("cindrake", "duel"));
     expect(a.players[0].cooldowns).toEqual([0, 0, 0, 0]);
     // Rounds two and three: the match ends on the third win.
     for (const last of [false, true]) {
@@ -220,7 +221,7 @@ describe("authoritative simulation", () => {
     q.y = 300;
     p.lastInput = input({ aimX: q.x, aimY: q.y, skill: 0 });
     for (let i = 0; i < 30; i++) a.tick();
-    expect(q.hp).toBe(CHARACTERS.cindrake.health);
+    expect(q.hp).toBe(maxHealth("cindrake", "duel"));
     expect(a.projectiles).toHaveLength(0);
   });
   it("preserves a skill edge arriving between movement packets", () => {
@@ -237,7 +238,7 @@ describe("authoritative simulation", () => {
     a.submit(q, input({ dash: true, dx: 1 }));
     a.tick();
     a.damage(q, 10, p.id);
-    expect(q.hp).toBe(CHARACTERS.cindrake.health - 10);
+    expect(q.hp).toBe(maxHealth("cindrake", "duel") - 10);
   });
 });
 

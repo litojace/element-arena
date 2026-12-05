@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation";
 import {
   CHARACTERS,
+  maxHealth,
   TREMOR,
   FIGHTER_IDS,
   RULES,
@@ -73,7 +74,7 @@ describe("basic attacks", () => {
     arena.cast(p, CHARACTERS.lumoth.skills[2]);
     expect(p.statuses.some((s) => s.kind === "empower")).toBe(true);
     arena.damage(q, 8, p.id, CHARACTERS.lumoth.basic);
-    expect(CHARACTERS.terradon.health - q.hp).toBe(
+    expect(maxHealth("terradon", "duel") - q.hp).toBe(
       8 * STATUS_RULES.empowerDamage,
     );
     expect(basicInterval(CHARACTERS.lumoth, true)).toBeCloseTo(0.217, 3);
@@ -137,7 +138,7 @@ describe("special skills", () => {
         arena.submit(p, input({ skill: i }));
         // Radiant Flare bursts 2.35 s after it is pressed.
         for (let k = 0; k < 80; k++) arena.tick();
-        expect(q.hp, a.name).toBeLessThan(CHARACTERS.terradon.health);
+        expect(q.hp, a.name).toBeLessThan(maxHealth("terradon", "duel"));
         expect(p.stats.dealt, a.name).toBeGreaterThan(0);
       }
   });
@@ -150,7 +151,7 @@ describe("special skills", () => {
     expect(arena.zones).toHaveLength(1);
     // Shots at 0.4s, 1.7s and 3.0s; each wisp lands for turret.damage.
     for (let k = 0; k < 30 * 4.2; k++) arena.tick();
-    const lost = CHARACTERS.terradon.health - q.hp;
+    const lost = maxHealth("terradon", "duel") - q.hp;
     expect(lost).toBe(lantern.turret!.damage * 3);
     // Out of the light: the lantern holds its fire.
     const far = duel("duskveil");
@@ -158,7 +159,7 @@ describe("special skills", () => {
     Object.assign(far.q, { x: 700 + lantern.turret!.range + 120, y: 150 });
     far.arena.cast(far.p, lantern);
     for (let k = 0; k < 30 * 4.2; k++) far.arena.tick();
-    expect(far.q.hp).toBe(CHARACTERS.terradon.health);
+    expect(far.q.hp).toBe(maxHealth("terradon", "duel"));
   });
   it("Static Glide lifts Voltkit over ground attacks, hastes it, and its takeoff pop shoves and slows", () => {
     const glide = CHARACTERS.voltkit.skills[2];
@@ -168,7 +169,7 @@ describe("special skills", () => {
     expect(arena.has(p, "haste")).toBe(true);
     expect(arena.has(p, "empower")).toBe(false);
     // Terradon (100px away) is inside the pop: hurt, slowed and pushed away.
-    expect(q.hp).toBe(CHARACTERS.terradon.health - glide.pop!.damage);
+    expect(q.hp).toBe(maxHealth("terradon", "duel") - glide.pop!.damage);
     expect(arena.has(q, "slow")).toBe(true);
     expect(q.x).toBeGreaterThan(700);
     // A ground attack misses while gliding.
@@ -191,13 +192,13 @@ describe("special skills", () => {
     const look = duel("lumoth");
     Object.assign(look.q, { x: 450, y: 150, angle: 0 });
     look.arena.cast(look.p, flash);
-    expect(look.q.hp).toBe(CHARACTERS.terradon.health - flash.damage);
+    expect(look.q.hp).toBe(maxHealth("terradon", "duel") - flash.damage);
     expect(look.arena.has(look.q, "stun")).toBe(true);
     // Looking away: hit, not stunned.
     const away = duel("lumoth");
     Object.assign(away.q, { x: 750, y: 150, angle: 0 });
     away.arena.cast(away.p, flash);
-    expect(away.q.hp).toBe(CHARACTERS.terradon.health - flash.damage);
+    expect(away.q.hp).toBe(maxHealth("terradon", "duel") - flash.damage);
     expect(away.arena.has(away.q, "stun")).toBe(false);
     // Out of reach: untouched.
     const far = duel("lumoth");
@@ -207,7 +208,7 @@ describe("special skills", () => {
       angle: Math.PI,
     });
     far.arena.cast(far.p, flash);
-    expect(far.q.hp).toBe(CHARACTERS.terradon.health);
+    expect(far.q.hp).toBe(maxHealth("terradon", "duel"));
   });
   it("Shell Up heals 21 over its duration, blocks actions and takes 45% less damage", () => {
     const { arena, q } = duel("cindrake");
@@ -232,7 +233,7 @@ describe("special skills", () => {
     const open = duel("mystowl");
     open.arena.cast(open.p, CHARACTERS.mystowl.skills[0]);
     expect(open.q.hp).toBe(
-      CHARACTERS.terradon.health - CHARACTERS.mystowl.skills[0].damage,
+      maxHealth("terradon", "duel") - CHARACTERS.mystowl.skills[0].damage,
     );
     const beam = open.arena.events.find((e) => e.kind === "beam")!;
     expect(beam.tx).toBeGreaterThan(open.p.x);
@@ -240,14 +241,14 @@ describe("special skills", () => {
     Object.assign(wall.p, { x: 400, y: 300, angle: 0 });
     Object.assign(wall.q, { x: 680, y: 300 });
     wall.arena.cast(wall.p, CHARACTERS.mystowl.skills[0]);
-    expect(wall.q.hp).toBe(CHARACTERS.terradon.health);
+    expect(wall.q.hp).toBe(maxHealth("terradon", "duel"));
   });
   it("jumping avoids grounded skills such as Tremor and Riptide Wave", () => {
     const { arena, p, q } = duel("terradon", "voltkit");
     q.jumpUntil = 99;
     arena.cast(p, TREMOR);
     arena.damage(q, 20, p.id, CHARACTERS.tidefin.skills[3]);
-    expect(q.hp).toBe(CHARACTERS.voltkit.health);
+    expect(q.hp).toBe(maxHealth("voltkit", "duel"));
   });
   it("Heat Cracks follows Cindrake", () => {
     const { arena, p } = duel("cindrake");

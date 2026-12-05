@@ -8,6 +8,8 @@ import {
   TEAM_TUNING,
   basicInterval,
   maxHealth,
+  pvpHealth,
+  PVP_HEALTH,
   modeFactor,
   type CharacterId,
   type MatchMode,
@@ -50,12 +52,16 @@ describe("free-for-all tuning", () => {
     const c = CHARACTERS.cindrake;
     for (const mode of [undefined, "duel", "raid"] as const) {
       expect(modeFactor("cindrake", mode)).toBe(1);
-      expect(maxHealth("cindrake", mode)).toBe(c.health);
+      expect(maxHealth("cindrake", mode)).toBe(
+        Math.round(c.health * pvpHealth(mode)),
+      );
       expect(basicInterval(c, false, mode)).toBe(c.basic.interval);
     }
     expect(modeFactor("cindrake", "teams")).toBe(TEAM_TUNING.cindrake ?? 1);
     expect(modeFactor("cindrake", "ffa")).toBe(1.44);
-    expect(maxHealth("cindrake", "ffa")).toBe(Math.round(c.health * 1.44));
+    expect(maxHealth("cindrake", "ffa")).toBe(
+      Math.round(c.health * 1.44 * PVP_HEALTH),
+    );
     // Interval ÷ √1.44 = ÷ 1.2, rounded to 5 ms.
     const ms = Math.round(((c.basic.interval ?? 0.3) * 1000) / 1.2 / 5) * 5;
     expect(basicInterval(c, false, "ffa")).toBeCloseTo(ms / 1000, 9);
@@ -97,8 +103,12 @@ describe("free-for-all tuning", () => {
     const hp = (arena: Arena, id: string) =>
       arena.players.find((p) => p.id === id)!.hp;
     // Three players: the three-player table.
-    expect(hp(a, "a")).toBe(Math.round(CHARACTERS.voltkit.health * 0.7));
-    expect(hp(a, "b")).toBe(Math.round(CHARACTERS.astrabun.health * 1.45));
+    expect(hp(a, "a")).toBe(
+      Math.round(CHARACTERS.voltkit.health * 0.7 * PVP_HEALTH),
+    );
+    expect(hp(a, "b")).toBe(
+      Math.round(CHARACTERS.astrabun.health * 1.45 * PVP_HEALTH),
+    );
     const four = new Arena("f4", "ffa");
     for (const [id, c] of [
       ["a", "voltkit"],
@@ -108,8 +118,12 @@ describe("free-for-all tuning", () => {
     ] as const)
       four.add(id, id.toUpperCase(), c);
     four.start();
-    expect(hp(four, "a")).toBe(Math.round(CHARACTERS.voltkit.health * 0.8));
-    expect(hp(four, "b")).toBe(Math.round(CHARACTERS.astrabun.health * 1.3));
+    expect(hp(four, "a")).toBe(
+      Math.round(CHARACTERS.voltkit.health * 0.8 * PVP_HEALTH),
+    );
+    expect(hp(four, "b")).toBe(
+      Math.round(CHARACTERS.astrabun.health * 1.3 * PVP_HEALTH),
+    );
   });
 
   it("leaves seeded duels and 2v2 matches exactly as they were", () => {

@@ -4,6 +4,7 @@ import {
   ARENAS,
   ARENA_ROTATION,
   CHARACTERS,
+  maxHealth,
   OBSTACLES,
   RULES,
   blocked,
@@ -65,11 +66,11 @@ describe("arenas", () => {
     Object.assign(p, { x: vent.x, y: vent.y });
     Object.assign(q, { x: vent.x + 300, y: vent.y + 300 });
     run(arena, vent.offset - 0.5);
-    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(p.hp).toBe(maxHealth("terradon", "duel"));
     run(arena, 0.6);
-    expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
+    expect(p.hp).toBeLessThan(maxHealth("terradon", "duel"));
     expect(p.statuses.some((s) => s.kind === "burn")).toBe(true);
-    expect(q.hp).toBe(CHARACTERS.terradon.health);
+    expect(q.hp).toBe(maxHealth("terradon", "duel"));
     expect(arena.events.some((e) => e.kind === "hazard")).toBe(true);
     // Jump through the next eruption.
     run(arena, vent.period - 0.7);
@@ -85,10 +86,8 @@ describe("arenas", () => {
     arena.tick();
     expect(p.statuses.some((s) => s.kind === "slow")).toBe(true);
     run(arena, pool.offset);
-    expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
-    expect(Math.hypot(p.x - pool.x, p.y - pool.y)).toBeGreaterThan(
-      pool.radius,
-    );
+    expect(p.hp).toBeLessThan(maxHealth("terradon", "duel"));
+    expect(Math.hypot(p.x - pool.x, p.y - pool.y)).toBeGreaterThan(pool.radius);
   });
   it("the Shifting Ruins block sinks and rises, pushing anyone out", () => {
     const def = ARENAS["shifting-ruins"];
