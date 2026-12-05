@@ -5,6 +5,8 @@ import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import {
   ARENAS,
   ARENA_ROTATION,
+  COURTS_VERSION,
+  courtPool,
   LEGACY_ARENAS,
   maxHealth,
   OBSTACLES,
@@ -12,6 +14,7 @@ import {
   RULES,
   blocked,
   drawCourt,
+  blankInput,
   hazardIn,
   obstaclesAt,
   shiftingUp,
@@ -64,6 +67,52 @@ describe("arenas", () => {
     // Rooms that don't rotate (tests, practice) stay on the original court.
     expect(new Arena("PLAIN").arenaId).toBe("classic");
   });
+  it("a room draws only the courts its oldest build knows", () => {
+    const a = new Arena("POOL");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    // A build from before Crystal Hollow: the redesigned four, never the new
+    // court (it has no art or name for it), and not the legacy layouts.
+    a.courtsVersion = (id) => (id === "two" ? 2 : COURTS_VERSION);
+    const seen = new Set<ArenaId>();
+    for (let i = 0; i < 60; i++) {
+      a.start();
+      expect(a.legacyCourts).toBe(false);
+      seen.add(a.arenaId);
+    }
+    expect([...seen].sort()).toEqual(courtPool(2).sort());
+    expect(seen.has("crystal-hollow")).toBe(false);
+    // An old build: the first four, as they were.
+    a.courtsVersion = (id) => (id === "two" ? 0 : COURTS_VERSION);
+    for (let i = 0; i < 30; i++) {
+      a.start();
+      expect(a.legacyCourts).toBe(true);
+      expect(a.arenaId).not.toBe("crystal-hollow");
+    }
+    // Everyone up to date: Crystal Hollow comes up too.
+    a.courtsVersion = () => COURTS_VERSION;
+    seen.clear();
+    for (let i = 0; i < 60; i++) {
+      a.start();
+      seen.add(a.arenaId);
+    }
+    expect(seen.has("crystal-hollow")).toBe(true);
+  });
+  it("each new court waits for the builds that can draw it", () => {
+    // Crystal Hollow came with court data 3, Neon Rooftop (rails) with 4.
+    expect(courtPool(2)).not.toContain("crystal-hollow");
+    expect(courtPool(3)).toContain("crystal-hollow");
+    expect(courtPool(3)).not.toContain("neon-rooftop");
+    expect(courtPool(4)).toContain("neon-rooftop");
+    // Frostbite Lake (its ice) came with 5.
+    expect(courtPool(4)).not.toContain("frostbite-lake");
+    expect(courtPool(5)).toContain("frostbite-lake");
+    // Sandstorm Canyon (its wind) came with 6.
+    expect(courtPool(5)).not.toContain("sandstorm-canyon");
+    expect(courtPool(6)).toContain("sandstorm-canyon");
+    expect(courtPool(COURTS_VERSION)).toEqual(ARENA_ROTATION);
+  });
   it("calm and practice rooms still play Classic", () => {
     const calm = new Arena("CALM");
     calm.rotateArenas = true;
@@ -87,7 +136,7 @@ describe("arenas", () => {
     a.rotateArenas = true;
     a.add("one", "One", "voltkit");
     a.add("two", "Two", "tidefin");
-    a.courtsCapable = (id) => id !== "two";
+    a.courtsVersion = (id) => (id === "two" ? 0 : COURTS_VERSION);
     a.start();
     expect(a.legacyCourts).toBe(true);
     // New builds in the room draw what the server plays, even once the
@@ -96,7 +145,7 @@ describe("arenas", () => {
     expect(a.snapshot().court?.obstacles).toBe(legacy.obstacles);
     expect(a.snapshot().court?.hazards).toBe(legacy.hazards);
     expect(a.snapshot().rushGoals).toBeUndefined();
-    a.courtsCapable = () => true;
+    a.courtsVersion = () => COURTS_VERSION;
     a.start();
     expect(a.legacyCourts).toBe(false);
     const def = ARENAS[a.arenaId];
@@ -123,7 +172,7 @@ describe("arenas", () => {
     const a = createRaidArena("CAPRAID", "tidewyrm");
     a.rotateArenas = true;
     a.add("one", "One", "voltkit");
-    a.courtsCapable = () => false;
+    a.courtsVersion = () => 0;
     a.start();
     expect(a.snapshot().court).toBeUndefined();
     expect(a.legacyCourts).toBe(false);
@@ -134,7 +183,7 @@ describe("arenas", () => {
     a.add("one", "One", "voltkit");
     a.add("b", "Bot", "tidefin");
     a.bots.set("b", new BotBrain("b", "normal", 1));
-    a.courtsCapable = (id) => id === "one";
+    a.courtsVersion = (id) => (id === "one" ? COURTS_VERSION : 0);
     a.start();
     expect(a.legacyCourts).toBe(false);
   });
@@ -169,7 +218,7 @@ describe("arenas", () => {
     a.mutators = new Set(["rush"]) as never;
     a.add("one", "One", "voltkit");
     a.add("two", "Two", "tidefin");
-    a.courtsCapable = (id) => id === "one";
+    a.courtsVersion = (id) => (id === "one" ? COURTS_VERSION : 0);
     a.start();
     expect(a.players.map((p) => [p.x, p.y])).toEqual([
       [260, 450],
@@ -224,6 +273,105 @@ describe("arenas", () => {
     p.jumpUntil = arena.time + 1;
     run(arena, 0.6);
     expect(p.hp).toBe(hp);
+  });
+  it("Neon Rooftop rails zap whoever stands on one as it fires, but not a jumper or a neighbour", () => {
+    const { arena, p, q } = live("neon-rooftop");
+    const rail = ARENAS["neon-rooftop"].hazards.find((h) => h.kind === "rail")!;
+    const r = rail.rect!;
+    // On the rail near its end (well off its middle), and beside it: a long
+    // thin strip, not a circle.
+    Object.assign(p, { x: r.x + 12, y: r.y + r.h / 2 });
+    Object.assign(q, { x: r.x + r.w / 2, y: r.y + r.h + 40 });
+    run(arena, rail.offset - 0.5);
+    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    run(arena, 0.6);
+    expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
+    expect(p.statuses.some((s) => s.kind === "paralysis")).toBe(true);
+    expect(q.hp).toBe(CHARACTERS.terradon.health);
+    expect(
+      arena.events.some(
+        (e) => e.kind === "hazard" && e.abilityId === "hazard-rail",
+      ),
+    ).toBe(true);
+    // Jump over the next zap (past the paralysis's immunity).
+    run(arena, rail.period - 0.7);
+    const hp = p.hp;
+    p.jumpUntil = arena.time + 1;
+    run(arena, 0.6);
+    expect(p.hp).toBe(hp);
+  });
+  it("Neon Rooftop's rails take turns", () => {
+    const [a, b] = ARENAS["neon-rooftop"].hazards;
+    expect(a.period).toBe(b.period);
+    expect(Math.abs(a.offset - b.offset)).toBeCloseTo(a.period / 2);
+  });
+  it("Frostbite Lake's ice slides whoever stands on it, and never goes off", () => {
+    const { arena, p, q } = live("frostbite-lake");
+    const ice = ARENAS["frostbite-lake"].hazards.find((h) => h.kind === "ice")!;
+    Object.assign(p, { x: ice.x + ice.radius - 20, y: ice.y });
+    Object.assign(q, { x: ice.x - ice.radius - 80, y: ice.y });
+    arena.tick();
+    expect(p.statuses.some((s) => s.kind === "float")).toBe(true);
+    expect(q.statuses.some((s) => s.kind === "float")).toBe(false);
+    // It never fires: no burst, no damage, however long they stand there.
+    for (let i = 0; i < 40; i++) {
+      run(arena, 1);
+      Object.assign(p, { x: ice.x, y: ice.y });
+    }
+    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(arena.events.some((e) => e.kind === "hazard")).toBe(false);
+    expect(hazardIn(ice, 12)).toBe(Infinity);
+  });
+  it("the ice keeps a fighter sliding after it lets go of the stick", () => {
+    const { arena, p, q } = live("frostbite-lake");
+    const ice = ARENAS["frostbite-lake"].hazards.find((h) => h.kind === "ice")!;
+    // Both run right, then let go: the one on the ice slides on.
+    Object.assign(p, { x: ice.x - 60, y: ice.y });
+    Object.assign(q, { x: 300, y: 450 });
+    for (const f of [p, q]) f.lastInput = { ...blankInput(), dx: 1 };
+    run(arena, 0.6);
+    const [px, qx] = [p.x, q.x];
+    for (const f of [p, q]) f.lastInput = blankInput();
+    run(arena, 0.3);
+    expect(p.x - px).toBeGreaterThan(3 * Math.max(1, q.x - qx));
+  });
+  it("Sandstorm Canyon's wind carries whoever is in its band while it blows, but not a jumper", () => {
+    const { arena, p, q } = live("sandstorm-canyon");
+    const wind = ARENAS["sandstorm-canyon"].hazards.find(
+      (h) => h.kind === "wind",
+    )!;
+    const r = wind.rect!;
+    const at = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    // Calm before it blows: no drift.
+    Object.assign(p, at);
+    Object.assign(q, { x: 300, y: 450 });
+    run(arena, wind.offset - 0.3);
+    expect(Math.hypot(p.x - at.x, p.y - at.y)).toBeLessThan(1);
+    // It blows: carried along its push, hurt by nothing.
+    Object.assign(p, at);
+    run(arena, 1.3);
+    const moved = { x: p.x - at.x, y: p.y - at.y };
+    expect(moved.x * wind.push!.x + moved.y * wind.push!.y).toBeGreaterThan(80);
+    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(q.x).toBeCloseTo(300, 0);
+    // A jumper rides over it.
+    Object.assign(p, at);
+    p.jumpUntil = arena.time + 1;
+    run(arena, 0.4);
+    expect(Math.hypot(p.x - at.x, p.y - at.y)).toBeLessThan(1);
+    // Once the gust is over, it's calm again.
+    run(arena, wind.blow!);
+    Object.assign(p, at);
+    run(arena, 0.5);
+    expect(Math.hypot(p.x - at.x, p.y - at.y)).toBeLessThan(1);
+  });
+  it("Sandstorm Canyon's two bands blow opposite ways, taking turns", () => {
+    const [a, b] = ARENAS["sandstorm-canyon"].hazards;
+    expect(a.period).toBe(b.period);
+    expect(Math.abs(a.offset - b.offset)).toBeCloseTo(a.period / 2);
+    expect(a.push!.x + b.push!.x).toBe(0);
+    expect(a.push!.y + b.push!.y).toBe(0);
+    expect(a.blow!).toBeLessThan(a.period / 2);
   });
   it("orbs appear at the court's own spots, and where they always did on an old court", () => {
     const { arena } = live("tide-pools");

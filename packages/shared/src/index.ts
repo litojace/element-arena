@@ -4841,6 +4841,10 @@ export type ArenaId =
   | "tide-pools"
   | "ember-forge"
   | "shifting-ruins"
+  | "crystal-hollow"
+  | "neon-rooftop"
+  | "frostbite-lake"
+  | "sandstorm-canyon"
   /** Tidewyrm's raid arena (not in the PvP rotation). */
   | "lagoon"
   /** Gloomshade's raid arena (not in the PvP rotation). */
@@ -4850,10 +4854,17 @@ export type ArenaId =
   | "sky-terrace"
   | "conductor-ring";
 export interface Hazard {
-  kind: "pool" | "vent";
+  /** pool: slows, then surges; vent: glows, then burns; rail: glows, then
+   * zaps; ice: slides whoever stands on it (its status), and never goes off;
+   * wind: dust rises, then it blows along its strip for `blow` seconds. */
+  kind: "pool" | "vent" | "rail" | "ice" | "wind";
+  /** The middle (of the circle, or of the rail's strip). */
   x: number;
   y: number;
+  /** A circle's radius; a rail's half-length. */
   radius: number;
+  /** A rail is a strip, not a circle: this is its area. */
+  rect?: Rect;
   /** Seconds between triggers, the first at `offset` into the round. */
   period: number;
   offset: number;
@@ -4865,6 +4876,9 @@ export interface Hazard {
   ground: boolean;
   status?: StatusKind;
   statusDuration?: number;
+  /** Wind: how it carries whoever is in it (px/s), and for how long each gust lasts (s). */
+  push?: Vec;
+  blow?: number;
 }
 /** What a client needs of a court to draw and predict it: its walls, the
  * wall that sinks and rises, and its hazards. The server sends it in the
@@ -5014,6 +5028,114 @@ const TOYS: Rect[] = pairs(
   // The toy train.
   { x: 660, y: 150, w: 280, h: 50 },
 );
+/**
+ * Crystal Hollow: crystal pillars in an X on the two diagonals, and no hazard
+ * (its cover is its identity). Two small crystals keep the very middle from
+ * being open. A denser X (ten pillars) gave melee fighters too many corners
+ * to close in from: Mystowl fell to 32% against the Expert bot and Cindrake
+ * rose to 68% (204 games each; six pillars: 40% and 67%).
+ */
+const CRYSTALS: Rect[] = pairs(
+  // The top-left crystal (and the bottom-right one).
+  { x: 440, y: 170, w: 70, h: 70 },
+  // The middle pair.
+  { x: 680, y: 380, w: 50, h: 50 },
+  // The bottom-left crystal (and the top-right one), taller.
+  { x: 460, y: 600, w: 60, h: 80 },
+);
+/**
+ * Neon Rooftop: AC units and a water tank in the middle, round two electric
+ * rails across the top and bottom lanes.
+ */
+const ROOFTOP: Rect[] = [
+  // The water tank.
+  { x: 745, y: 395, w: 110, h: 110 },
+  ...pairs(
+    // AC units: a wide one by the top edge, a deep one in the side lane.
+    { x: 430, y: 120, w: 110, h: 70 },
+    { x: 520, y: 420, w: 80, h: 110 },
+  ),
+];
+/** A live rail: it glows, then zaps everyone on it (jump over it). */
+const rail = (rect: Rect, offset: number): Hazard => ({
+  kind: "rail",
+  x: rect.x + rect.w / 2,
+  y: rect.y + rect.h / 2,
+  radius: rect.w / 2,
+  rect,
+  period: 8,
+  offset,
+  warn: 1.2,
+  damage: 12,
+  knockback: 0,
+  ground: true,
+  status: "paralysis",
+  statusDuration: 0.6,
+});
+const RAIL: Rect = { x: 500, y: 236, w: 600, h: 28 };
+/**
+ * Sandstorm Canyon: staggered red rock pillars between two sand bands that
+ * blow opposite ways along the top and bottom lanes, one after the other.
+ * A third pair of pillars in the middle gave melee fighters too much cover
+ * to close in from: Mystowl fell to 35% against the Expert bot and Halcyra to
+ * 43% against Hard (four pillars: 45% and 58%; 204 games each).
+ */
+const CANYON: Rect[] = pairs(
+  // A tall pillar in the left side's middle lane (and the right side's).
+  { x: 480, y: 380, w: 80, h: 100 },
+  // A low rock by the top edge, above the band (and the bottom one).
+  { x: 700, y: 110, w: 70, h: 60 },
+);
+/** A sand band: dust rises for `warn`, then it carries everyone in it along
+ * `push` for `blow` seconds (jumping rides over it). */
+const sandBand = (rect: Rect, push: Vec, offset: number): Hazard => ({
+  kind: "wind",
+  x: rect.x + rect.w / 2,
+  y: rect.y + rect.h / 2,
+  radius: rect.w / 2,
+  rect,
+  period: 10,
+  offset,
+  warn: 1.2,
+  damage: 0,
+  knockback: 0,
+  ground: true,
+  push,
+  blow: 3,
+});
+// Its ends stay 40 px clear of the corner and 2v2 start zones (PVP_SPAWNS),
+// so no one starts on a band.
+const BAND: Rect = { x: 420, y: 200, w: 760, h: 90 };
+/**
+ * Frostbite Lake: ice boulders round a frozen lake in the middle, and pines
+ * top and bottom.
+ */
+const FROST: Rect[] = pairs(
+  // A boulder pile by the top-left start (and the bottom-right one).
+  { x: 450, y: 190, w: 100, h: 70 },
+  // A boulder on the lake's shore, bottom-left (and top-right).
+  { x: 560, y: 560, w: 80, h: 90 },
+  // A pine stand by the top edge (and the bottom one).
+  { x: 760, y: 130, w: 80, h: 60 },
+);
+/** The frozen lake: on it a fighter slides (Black Ice's grip), the whole
+ * time it stands there. It never fires. Radius 120: at 150 the open, slippery
+ * middle let marksmen win too often (Halcyra 63% against the Expert bot, 67%
+ * against Hard; at 120, 57% and 62%: 204 games each). */
+const frozenLake = (x: number, y: number, radius: number): Hazard => ({
+  kind: "ice",
+  x,
+  y,
+  radius,
+  period: 1,
+  offset: 0,
+  warn: 0,
+  damage: 0,
+  knockback: 0,
+  ground: false,
+  status: "float",
+  statusDuration: 0.25,
+});
 /** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
 const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
 const pond = (x: number, y: number, offset: number): Hazard => ({
@@ -5084,6 +5206,51 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
       { x: 800, y: 610 },
     ],
   },
+  "crystal-hollow": {
+    id: "crystal-hollow",
+    name: "Crystal Hollow",
+    tip: "No hazards, just crystal pillars in an X. Every corner is a hiding spot, for them too.",
+    obstacles: CRYSTALS,
+    spawns: PVP_SPAWNS,
+    hazards: [],
+  },
+  "neon-rooftop": {
+    id: "neon-rooftop",
+    name: "Neon Rooftop",
+    tip: "Two electric rails take turns zapping every 4 seconds. They glow first: jump over or step off, or get paralysed for a sec.",
+    obstacles: ROOFTOP,
+    spawns: PVP_SPAWNS,
+    hazards: [rail(RAIL, 4), rail(turned(RAIL), 8)],
+  },
+  "frostbite-lake": {
+    id: "frostbite-lake",
+    name: "Frostbite Lake",
+    tip: "The frozen lake in the middle is slippery: you slide on it, so turn early. The ice boulders are your cover.",
+    obstacles: FROST,
+    spawns: PVP_SPAWNS,
+    hazards: [frozenLake(800, 450, 120)],
+    // Below the top pine stand (and above the bottom one), off the ice.
+    orbs: [
+      { x: 800, y: 260 },
+      { x: 800, y: 640 },
+    ],
+  },
+  "sandstorm-canyon": {
+    id: "sandstorm-canyon",
+    name: "Sandstorm Canyon",
+    tip: "Two sand bands take turns blowing, one each way. Dust rises first: get out, jump, or ride it for 3 seconds.",
+    obstacles: CANYON,
+    spawns: PVP_SPAWNS,
+    hazards: [
+      sandBand(BAND, { x: -170, y: 0 }, 4),
+      sandBand(turned(BAND), { x: 170, y: 0 }, 9),
+    ],
+    // Between the bands, either side of the middle.
+    orbs: [
+      { x: 800, y: 370 },
+      { x: 800, y: 530 },
+    ],
+  },
   lagoon: {
     id: "lagoon",
     name: "Lagoon Court",
@@ -5128,19 +5295,40 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   },
 };
 /**
- * The court data a build must know to be sent this server's courts
- * (apps/client/src/networking/client-caps.ts): 1 drew the four courts as
- * they were laid out first; 2 draws the redesigned four. A room with a seat
- * below it plays the legacy courts (LEGACY_ARENAS). Each new court raises it.
+ * The court data this build knows (apps/client/src/networking/client-caps.ts,
+ * sent at connect): 1 drew the four courts as they were laid out first; 2
+ * draws the redesigned four; 3 also Crystal Hollow; 4 also Neon Rooftop (its
+ * rails); 5 also Frostbite Lake (its ice); 6 also Sandstorm Canyon (its
+ * wind). Each new court raises it.
  */
-export const COURTS_VERSION = 2;
+export const COURTS_VERSION = 6;
+/** The court data a room needs for the redesigned layouts: a room with a
+ * seat below it plays the legacy courts (LEGACY_ARENAS). */
+export const REDESIGNED_COURTS = 2;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",
   "tide-pools",
   "ember-forge",
   "shifting-ruins",
+  "crystal-hollow",
+  "neon-rooftop",
+  "frostbite-lake",
+  "sandstorm-canyon",
 ];
+/** The court data a build needs to draw a court that came after the first
+ * four (older builds don't know its id, its art or its name). */
+const COURT_SINCE: Partial<Record<ArenaId, number>> = {
+  "crystal-hollow": 3,
+  "neon-rooftop": 4,
+  "frostbite-lake": 5,
+  "sandstorm-canyon": 6,
+};
+/** The courts a room can draw when its oldest seat knows court data
+ * `version` (0 for a build that sends none: the first four, as legacy). */
+export function courtPool(version: number): ArenaId[] {
+  return ARENA_ROTATION.filter((id) => (COURT_SINCE[id] ?? 0) <= version);
+}
 /** A court for the next match: any in the pool but the room's last one. */
 export function drawCourt(
   pool: readonly ArenaId[],
@@ -5199,15 +5387,42 @@ export function arenaInfo(id: ArenaId | string | undefined): ArenaDef {
 }
 /** Seconds until hazard `h` next triggers, `t` seconds into the round. */
 export function hazardIn(h: Hazard, t: number) {
+  // Ice never goes off: it slides whoever is on it, all the time.
+  if (h.kind === "ice") return Infinity;
   if (t < h.offset) return h.offset - t;
   const since = (t - h.offset) % h.period;
   return since === 0 ? 0 : h.period - since;
+}
+/** Is wind hazard `h` blowing `t` seconds into the round? */
+export function windBlowing(h: Hazard, t: number) {
+  return (
+    h.kind === "wind" &&
+    t >= h.offset &&
+    (t - h.offset) % h.period < (h.blow ?? 0)
+  );
+}
+/** Is (x, y) on hazard `h`, `pad` units of reach included? A rail's area is
+ * its strip; the others' a circle. */
+export function inHazard(h: Hazard, x: number, y: number, pad: number) {
+  const r = h.rect;
+  if (!r) return Math.hypot(x - h.x, y - h.y) < h.radius + pad;
+  return (
+    x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad
+  );
 }
 /** What a hazard hit looks like to the damage rules (status, jump to avoid). */
 export function hazardAbility(h: Hazard): Ability {
   return ability(
     `hazard-${h.kind}`,
-    h.kind === "vent" ? "Vent" : "Surge",
+    h.kind === "vent"
+      ? "Vent"
+      : h.kind === "rail"
+        ? "Zap"
+        : h.kind === "ice"
+          ? "Ice"
+          : h.kind === "wind"
+            ? "Gust"
+            : "Surge",
     "zone",
     h.damage,
     0,
@@ -5216,7 +5431,7 @@ export function hazardAbility(h: Hazard): Ability {
       ground: h.ground,
       knockback: 0,
       radius: h.radius,
-      ...(h.kind === "vent" && h.status
+      ...(h.kind !== "pool" && h.status
         ? { status: h.status, statusDuration: h.statusDuration }
         : {}),
     },

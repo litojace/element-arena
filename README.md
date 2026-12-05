@@ -22,7 +22,7 @@ Two of each element, each with a basic attack, three skills and an ultimate that
 <td width="50%" valign="top">
 <img src="docs/readme/duel.webp" alt="A one-on-one duel in Lily Marsh: Pyranda casts fire at Glacelle beside a lily pond that is about to surge, between hollow logs, with the round clock at the top and the skill buttons and joystick on the phone screen.">
 <br><b>Duels</b><br>
-Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Four courts, each with its own cover and its own trick.
+Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts, from a bamboo dojo to a windswept canyon, each with its own cover and its own trick.
 </td>
 </tr>
 <tr>

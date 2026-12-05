@@ -2,10 +2,14 @@ import {
   CHARACTERS,
   CURRENT_HOLD,
   ARENAS,
-  ARENA_ROTATION,
   drawCourt,
+  courtPool,
+  COURTS_VERSION,
+  REDESIGNED_COURTS,
   COMBOS,
   hazardAbility,
+  inHazard,
+  windBlowing,
   wallsAt,
   isLegacyCourt,
   LEGACY_ARENAS,
@@ -366,9 +370,10 @@ export class Arena {
   rotateArenas = false;
   /** The court this room played last (the next draw skips it). */
   private lastCourt?: ArenaId;
-  /** Can this seat's client read a court from the match state (it sent
-   * `courts: 1`)? The server sets this; bots always can. */
-  courtsCapable: (id: string) => boolean = () => true;
+  /** The court data this seat's client knows (`courts` at connect, 0 for
+   * none): it decides the courts a room can draw and whether it plays the
+   * legacy ones. The server sets this; bots know them all. */
+  courtsVersion: (id: string) => number = () => COURTS_VERSION;
   /** This match plays today's courts as old builds know them
    * (LEGACY_ARENAS): a seated client can't read a court from the state. */
   legacyCourts = false;
@@ -628,18 +633,22 @@ export class Arena {
     // Remember picks (rematches keep the first ones) before roulette changes them.
     for (const p of this.players)
       if (!this.chosen.has(p.id)) this.chosen.set(p.id, p.character);
+    // The oldest build seated: it knows only the courts up to its version.
+    const version = Math.min(
+      COURTS_VERSION,
+      ...this.players
+        .filter((p) => !this.bots.has(p.id))
+        .map((p) => this.courtsVersion(p.id)),
+    );
     if (this.rule("calm")) this.arenaId = "classic";
     else if (this.rotateArenas && !this.practice) {
-      // A random court each match, never the one this room just played.
-      this.arenaId = drawCourt(ARENA_ROTATION, this.lastCourt, this.random);
+      // A random court each match from those every seat can draw, never
+      // the one this room just played.
+      this.arenaId = drawCourt(courtPool(version), this.lastCourt, this.random);
       this.lastCourt = this.arenaId;
     }
     this.legacyCourts =
-      this.playsCourts() &&
-      !this.practice &&
-      this.players.some(
-        (p) => !this.bots.has(p.id) && !this.courtsCapable(p.id),
-      );
+      this.playsCourts() && !this.practice && version < REDESIGNED_COURTS;
     // The court it plays, legacy or not: a new build in a room with an old
     // one draws what the server plays; old builds ignore the key.
     const layout = this.layout();
@@ -2703,18 +2712,29 @@ export class Arena {
       );
     }
     for (const h of def.hazards) {
-      const inside = alive.filter(
-        (p) => Math.hypot(p.x - h.x, p.y - h.y) < h.radius + RULES.radius * 0.5,
+      const inside = alive.filter((p) =>
+        inHazard(h, p.x, p.y, RULES.radius * 0.5),
       );
-      if (h.kind === "pool" && h.status)
+      // A pool's slow and the ice's slide last as long as you stand in it.
+      if ((h.kind === "pool" || h.kind === "ice") && h.status)
         for (const p of inside)
           if (p.jumpUntil <= this.time)
             this.status(p, h.status, h.statusDuration ?? 0.3);
-      if (!triggers(h, before, t)) continue;
+      // A sand band carries whoever is in it while it blows (Riptide's
+      // current, so the client predicts the drift); jumping rides over it.
+      if (h.kind === "wind" && h.push && windBlowing(h, t))
+        for (const p of inside)
+          if (p.jumpUntil <= this.time) this.carry(p, h.push.x, h.push.y);
+      if (h.kind === "ice" || !triggers(h, before, t)) continue;
+      if (h.kind === "wind") {
+        // The gust starts: dust and a whoosh, no damage.
+        this.event("hazard", h, 0xe0a060, undefined, undefined, "hazard-wind");
+        continue;
+      }
       this.event(
         "hazard",
         h,
-        h.kind === "vent" ? 0xff7a3d : 0x4fd6e6,
+        h.kind === "vent" ? 0xff7a3d : h.kind === "rail" ? 0x7df9ff : 0x4fd6e6,
         undefined,
         undefined,
         `hazard-${h.kind}`,
@@ -2730,6 +2750,22 @@ export class Arena {
         }
       }
     }
+  }
+  /** A current carries `p` at (vx, vy) px/s while it is refreshed (Riptide
+   * Wave's lane, a sand band). */
+  private carry(p: Fighter, vx: number, vy: number, by?: string) {
+    const old = p.statuses.find((s) => s.kind === "current");
+    if (old)
+      Object.assign(old, { until: this.time + CURRENT_HOLD, tx: vx, ty: vy });
+    else
+      p.statuses.push({
+        kind: "current",
+        until: this.time + CURRENT_HOLD,
+        nextTick: this.time + CURRENT_HOLD,
+        tx: vx,
+        ty: vy,
+        ...(by ? { by } : {}),
+      });
   }
   /** Haunted Lantern: shoot a wisp at the nearest enemy in the lantern's light. */
   private fireTurret(zone: Zone) {
@@ -3354,20 +3390,7 @@ export class Arena {
         this.damage(enemy, a.damage * a.wallSlam, zone.owner, a);
         continue;
       }
-      const old = enemy.statuses.find((s) => s.kind === "current");
-      const vx = ux * a.speed,
-        vy = uy * a.speed;
-      if (old)
-        Object.assign(old, { until: this.time + CURRENT_HOLD, tx: vx, ty: vy });
-      else
-        enemy.statuses.push({
-          kind: "current",
-          until: this.time + CURRENT_HOLD,
-          nextTick: this.time + CURRENT_HOLD,
-          tx: vx,
-          ty: vy,
-          by: zone.owner,
-        });
+      this.carry(enemy, ux * a.speed, uy * a.speed, zone.owner);
     }
   }
   /**
