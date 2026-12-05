@@ -40,6 +40,7 @@ import {
 import express from "express";
 import { createServer } from "node:http";
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
+import { lockWith, opens, type RoomListingState } from "./room-lock.js";
 import path from "node:path";
 import { Server } from "socket.io";
 import {
@@ -49,6 +50,8 @@ import {
   identitySchema,
   inputSchema,
   joinSchema,
+  roomPasswordSchema,
+  type RoomListing,
   resumeSchema,
   RULES,
   CHARACTERS,
@@ -165,6 +168,10 @@ const quickFillSchema = z
 const createSchema = identitySchema
   .extend({
     mode: z.enum(["duel", "teams", "ffa", "raid"]).optional(),
+    /** In the public list (Rooms): anyone can find it and join. */
+    listed: z.boolean().optional(),
+    /** A listed room's password (kept only as a hash: room-lock.ts). */
+    password: roomPasswordSchema.optional(),
     arcade: z.enum(ARCADE_IDS as [ArcadeId, ...ArcadeId[]]).optional(),
     // Only bosses that are built can be raided.
     boss: z
@@ -774,6 +781,14 @@ export function createArenaServer(
   const quickRooms = new WeakMap<Arena, "human" | "bot">();
   /** A searched room's bot level, for the seats bots take (seatBots). */
   const fillLevels = new WeakMap<Arena, BotDifficulty>();
+  /**
+   * Rooms their host listed (Rooms: "rooms-list"), with the password's hash
+   * and the players the host removed. Memory only: a room lives on one
+   * server, and nothing here outlives it.
+   */
+  const listings = new WeakMap<Arena, RoomListingState>();
+  /** Password tries per account: five a minute, whichever room. */
+  const passwordTries = new WindowLimits(5, 60_000);
   /**
    * Bots in every empty seat of a searched 2v2 or Free-for-all room,
    * labelled as bots, ready and locked in. Called as the room opens, and
@@ -2033,6 +2048,8 @@ export function createArenaServer(
     }
     const snapshot = arena.snapshot(remaining);
     snapshot.watchers = watchersOf(arena.code);
+    const listing = listings.get(arena);
+    if (listing) snapshot.listing = { locked: !!listing.lock };
     const pickEnd = pickClocks.get(arena);
     if (pickEnd !== undefined && arena.phase === "lobby")
       snapshot.pickLeft =
@@ -2602,6 +2619,8 @@ export function createArenaServer(
       const arena = rooms.get(code);
       if (!arena || arena.practice || arena.bots.size)
         return fail(cb, "Room not found. Check the code with your friend.");
+      if (listings.get(arena)?.lock && !welcomeIn(code))
+        return fail(cb, "This room is locked.");
       // Check the seat before leaving any room already being watched, so a
       // full room doesn't also end the current watch.
       const already = watchers.get(socket.id)?.code === code;
@@ -3103,14 +3122,29 @@ export function createArenaServer(
         fail(cb, error instanceof Error ? error.message : "Login required.");
       }
     });
-    socket.on("create", (data: unknown, cb: unknown) => {
+    socket.on("create", async (data: unknown, cb: unknown) => {
       if (!requirePlayer(cb)) return;
       stopWatching();
       if (!allowed(15))
         return fail(cb, "Too many requests. Try again in a moment.");
       const result = createSchema.safeParse(data);
       if (!result.success)
-        return fail(cb, "Use a display name of 1–20 characters.");
+        return fail(
+          cb,
+          (data as { password?: unknown } | null)?.password !== undefined
+            ? "Use a password of 4–16 characters."
+            : "Use a display name of 1–20 characters.",
+        );
+      const listed = !!result.data.listed;
+      if (listed && (result.data.mode === "raid" || result.data.arcade))
+        return fail(cb, "Only 1v1, 2v2 and Free-for-all rooms can be listed.");
+      if (result.data.password && !listed)
+        return fail(cb, "Only listed rooms take a password.");
+      // Hashed before any check of the room, so the checks below see the
+      // state as it is once the hash is ready.
+      const lock = result.data.password
+        ? await lockWith(result.data.password)
+        : undefined;
       if (getSession(socket.id))
         return fail(cb, "Leave your current room first.");
       if (updating(cb)) return;
@@ -3156,35 +3190,175 @@ export function createArenaServer(
             : new Arena(code, result.data.mode ?? "duel");
       enableCourts(arena);
       if (result.data.random) arena.mutators.add("random");
+      if (listed) listings.set(arena, { lock, removed: new Set() });
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
     });
-    socket.on("join", (data: unknown, cb: unknown) => {
+    socket.on("join", async (data: unknown, cb: unknown) => {
       if (!requirePlayer(cb)) return;
       stopWatching();
       if (!allowed(15)) return fail(cb, "Too many requests.");
       const result = joinSchema.safeParse(data);
       if (!result.success)
         return fail(cb, "Enter your name and a six-character room code.");
-      if (getSession(socket.id))
-        return fail(cb, "Leave your current room first.");
-      if (updating(cb)) return;
-      releaseDisconnected();
-      if ([...sessions.values()].some((s) => s.accountId === account()!.id))
-        return fail(cb, "This account already has a room.");
+      /** Why this room can't be joined now, or undefined. */
+      const refusal = (arena: Arena | undefined) => {
+        if (getSession(socket.id)) return "Leave your current room first.";
+        if (draining || superseded) return "";
+        releaseDisconnected();
+        if ([...sessions.values()].some((s) => s.accountId === account()!.id))
+          return "This account already has a room.";
+        if (!arena || rooms.get(arena.code) !== arena)
+          return "Room not found. Check the code with your friend.";
+        if (arena.practice) return "Solo practice sessions cannot be joined.";
+        if (arena.bots.size) return "Bot matches cannot be joined.";
+        if (arena.players.length >= arena.size) return "This room is full.";
+        if (arena.phase !== "lobby") return "This match has already started.";
+        if (listings.get(arena)?.removed.has(account()!.id))
+          return "The host removed you from this room.";
+        return undefined;
+      };
       const arena = rooms.get(result.data.code);
-      if (!arena)
-        return fail(cb, "Room not found. Check the code with your friend.");
-      if (arena.practice)
-        return fail(cb, "Solo practice sessions cannot be joined.");
-      if (arena.bots.size) return fail(cb, "Bot matches cannot be joined.");
-      if (arena.players.length >= arena.size)
-        return fail(cb, "This room is full.");
-      if (arena.phase !== "lobby")
-        return fail(cb, "This match has already started.");
-      attach(arena, result.data.name, cb);
-      joinedByInvite(arena);
+      const before = refusal(arena);
+      if (before === "") return void updating(cb);
+      if (before !== undefined) return fail(cb, before);
+      // A locked room asks for its password, except from a player the host
+      // invited or whose party leader is in it.
+      const lock = listings.get(arena!)?.lock;
+      if (lock && !welcomeIn(arena!.code)) {
+        if (!result.data.password)
+          return reply(cb, {
+            ok: false,
+            error: "This room needs a password.",
+            password: true,
+          });
+        if (!passwordTries.take(account()!.id))
+          return fail(cb, "Too many attempts. Try again shortly.");
+        if (!(await opens(lock, result.data.password)))
+          return reply(cb, {
+            ok: false,
+            error: "Wrong password. Try again.",
+            password: true,
+          });
+        // The room may have filled or started while the hash was checked.
+        const after = refusal(arena);
+        if (after === "") return void updating(cb);
+        if (after !== undefined) return fail(cb, after);
+      }
+      attach(arena!, result.data.name, cb);
+      joinedByInvite(arena!);
     });
+    /** You were invited into this room, or your party's leader is in it. */
+    const welcomeIn = (code: string) => {
+      const me = account()!.id;
+      if (parties.of(me)?.room?.code === code) return true;
+      const now = Date.now();
+      for (const [key, out] of roomInvitesOut)
+        if (key.endsWith(`:${me}`) && out.code === code && out.expiresAt > now)
+          return true;
+      return false;
+    };
+    /**
+     * The public list of rooms (Rooms): rooms waiting for players, and
+     * matches on in them that can be watched. Never a room of someone you
+     * blocked or who blocked you, nor one whose host removed you.
+     */
+    socket.on("rooms-list", (_data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const me = account()!.id;
+      const list: RoomListing[] = [];
+      for (const arena of rooms.values()) {
+        const listing = listings.get(arena);
+        if (!listing || listing.removed.has(me)) continue;
+        if (arena.mode === "raid") continue;
+        const accountsIn = fighterAccounts.get(arena);
+        const humans = arena.players.filter((p) => !arena.bots.has(p.id));
+        const host = humans.find((p) => p.connected) ?? humans[0];
+        if (!host) continue;
+        if (
+          humans.some((p) => {
+            const id = accountsIn?.get(p.id);
+            return !!id && (chat.blocks(id, me) || chat.blocks(me, id));
+          })
+        )
+          continue;
+        const playing = arena.phase !== "lobby";
+        // A finished match, or one with bots in it, has nothing to offer.
+        if (playing && (arena.phase === "finished" || arena.bots.size))
+          continue;
+        list.push({
+          code: arena.code,
+          host: host.name,
+          mode: arena.mode,
+          ...(arena.rule("random") ? { random: true } : {}),
+          players: humans.length,
+          size: arena.size,
+          locked: !!listing.lock,
+          playing,
+        });
+      }
+      // Rooms you can join first, the fullest first (closest to starting).
+      const rank = (r: RoomListing) =>
+        r.playing ? 2 : r.players >= r.size ? 1 : 0;
+      list.sort(
+        (a, b) =>
+          rank(a) - rank(b) ||
+          b.players - a.players ||
+          a.host.localeCompare(b.host),
+      );
+      reply(cb, { ok: true, rooms: list.slice(0, 50) });
+    });
+    /** The host of a listed room removes a player from it (lobby only). */
+    socket.on("room-kick", (data: unknown, cb: unknown) =>
+      withRoom(cb, (a, id) => {
+        const target =
+          data && typeof data === "object"
+            ? (data as { playerId?: unknown }).playerId
+            : undefined;
+        const listing = listings.get(a);
+        if (!listing || a.phase !== "lobby")
+          return fail(cb, "Players can only be removed before the match.");
+        if (a.players[0]?.id !== id)
+          return fail(cb, "Only the room host can remove players.");
+        if (typeof target !== "string" || target === id)
+          return fail(cb, "Invalid request.");
+        const seat = [...sessions.values()].find(
+          (s) => s.code === a.code && s.id === target,
+        );
+        if (!seat) return fail(cb, "That player has already left.");
+        listing.removed.add(seat.accountId);
+        for (const s of accountSockets(seat.accountId)) {
+          if (seat.socketId === s.id) s.leave(a.code);
+          s.emit("room-kicked", { code: a.code });
+        }
+        detach(seat, true);
+        reply(cb, { ok: true });
+      }),
+    );
+    /**
+     * The host of a listed 2v2 or Free-for-all room, everyone in it ready:
+     * bots (Normal) take the empty seats and the match starts. A bot match
+     * from then on, as when a search fills with bots.
+     */
+    socket.on("room-bots", (_data: unknown, cb: unknown) =>
+      withRoom(cb, (a, id) => {
+        if (!listings.has(a) || a.phase !== "lobby" || a.mode === "duel")
+          return fail(cb, "Bots can fill a listed 2v2 or Free-for-all room.");
+        if (a.players[0]?.id !== id)
+          return fail(cb, "Only the room host can add bots.");
+        if (a.players.length >= a.size) return fail(cb, "This room is full.");
+        if (!a.players.every((p) => p.ready && p.connected))
+          return fail(cb, "Everyone in the room must be ready first.");
+        if (updating(cb)) return;
+        fillLevels.set(a, "normal");
+        seatBots(a);
+        if (a.bots.size) quickRooms.set(a, "bot");
+        if (canStart(a)) startArena(a);
+        reply(cb, { ok: true });
+        broadcast(a);
+      }),
+    );
     /**
      * Joined a room a friend invited you to: you join their party as well
      * (party.ts link), so the two of you stay together back on the Lobby
