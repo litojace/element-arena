@@ -447,6 +447,13 @@ test("laid out again mid-fight, a court match reads almost no layout in its fram
       await page.evaluate(() => window.dispatchEvent(new Event("resize")));
       await page.waitForTimeout(1500);
     }
+    // Enough frames after them to have measured in: CI's renderer drew
+    // under one frame in those 3 s.
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__layout.frames), {
+        timeout: 60_000,
+      })
+      .toBeGreaterThan(5);
     const layout = await page.evaluate(() => {
       const w = window as any;
       w.__live = false;
