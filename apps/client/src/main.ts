@@ -977,8 +977,9 @@ let gameInstance: Phaser.Game | undefined;
 let battleResizeObserver: ResizeObserver | undefined;
 let raidCameraHudBottom = 0;
 /** Phones: how far the joystick and the skill buttons reach in from each side
- * of the arena (game px). Measured once on the first raid frame after the
- * battle is laid out (fitRenderer clears it), never every frame. */
+ * of the arena (game px). Measured when the battle is laid out
+ * (keepControlSides, from fitRenderer and the touch layout), never in a frame
+ * once the controls show. */
 let raidControlSides: ControlSides | undefined;
 /** Phones: each touch control's box over the arena (game px), measured with
  * raidControlSides: a court-wide moment's warnings stay clear of them. */
@@ -1025,6 +1026,20 @@ const retryControlSides = controlSidesRetry(
 );
 function controlSidesNow(): ControlSides {
   return raidControlSides ?? retryControlSides(performance.now());
+}
+/**
+ * Measure the controls where the battle is laid out (fitRenderer, a touch
+ * layout), not in the next frame: a camera measuring them mid-frame forced
+ * a layout of about 30 reads each time the battle was laid out again (CI's
+ * slow renderer caught one in a fight). A measure taken before they show
+ * (hidden, or a touch layout still to come) is not kept: the camera's
+ * quarter-second retry takes them once they do. Without touch controls,
+ * nothing is ever to come, so their none is kept.
+ */
+function keepControlSides() {
+  const sides = measureRaidControls();
+  raidControlSides =
+    !touch.enabled || (sides.left > 0 && sides.right > 0) ? sides : undefined;
 }
 let state: Snapshot | undefined,
   myId = "",
@@ -1381,7 +1396,7 @@ const touch: TouchControls = new TouchControls(
   },
 );
 // Controls laid out again (resize, settings, toggled): measure them anew.
-touch.onLayout = () => (raidControlSides = undefined);
+touch.onLayout = keepControlSides;
 if (touch.available)
   setupBattleDock(
     $("battle"),
@@ -11078,7 +11093,9 @@ function fitRenderer() {
       ? Math.max(0, raidHud.getBoundingClientRect().bottom - frame.top + 6) *
         dpr
       : 0;
-  raidControlSides = undefined;
+  // Measured now, with the page just laid out (the reads above), so no
+  // frame has to.
+  keepControlSides();
   $("battle").style.setProperty("--desktop-arena-width", `${frame.width}px`);
   $("battle").style.setProperty(
     "--desktop-arena-top",
