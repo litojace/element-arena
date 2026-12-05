@@ -8,10 +8,10 @@ rush like Wombolder's, fans of shots and slow zones like half the roster), so
 both were rebuilt around new mechanics, borrowing proven ideas from other
 games but none of their characters.
 
-| Champion | Role              | Creature                                        | What no one else does                                                                                                           |
-| -------- | ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Pangrove | Armored burrower | Pangolin with living leaf scales and a sprout   | **Armour plates** it spends as blades; **tunnels** where nothing can hit it; a **grappling tongue**; a **storm of leaf blades** |
-| Mossloth | Time gardener     | Three-toed sloth with a moss garden on its back | **Moss** that grows while it stands still; **seeds that grow**; a **time bubble**; **swapping places**                          |
+| Champion | Role             | Creature                                        | What no one else does                                                                                                          |
+| -------- | ---------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Pangrove | Armored burrower | Pangolin with living leaf scales and a sprout   | **Armor plates** it spends as blades; **tunnels** where nothing can hit it; a **grappling tongue**; a **storm of leaf blades** |
+| Mossloth | Time gardener    | Three-toed sloth with a moss garden on its back | **Moss** that grows while it stands still; **seeds that grow**; a **time bubble**; **swapping places**                         |
 
 ## Kits
 
@@ -22,7 +22,7 @@ below are the shipped values.
 
 | Slot     | Move           | What it does                                                                                                                                                                                                                               | Idea from                                                    |
 | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
-| Passive  | Armour Plates  | Three leaf plates. A hit of 10 or more breaks one and only 40% of it gets through; after 2.5 s without taking damage they grow back, one every 2 s                                                                                         | armour charges in hero shooters                              |
+| Passive  | Armor Plates   | Three leaf plates. A hit of 10 or more breaks one and only 40% of it gets through; after 2.5 s without taking damage they grow back, one every 2 s                                                                                         | armour charges in hero shooters                              |
 | Basic    | Scale Swipe    | 15 damage every 450 ms, 150 px                                                                                                                                                                                                             |                                                              |
 | 1 (8 s)  | Tongue Grapple | The tongue shoots 480 px: the first enemy it reaches takes 14 and is slowed 1.2 s, and Pangrove zips to it (following it if it moves); a wall pulls Pangrove to the wall                                                                   | grappling hooks (Zelda, hero shooters)                       |
 | 2 (9 s)  | Scale Shrapnel | A 69° fan of blades (6 damage each): 3, plus 3 for each plate it has. Every plate is spent                                                                                                                                                 | spending defence for offence                                 |
