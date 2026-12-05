@@ -52,6 +52,7 @@ const lines: Lines<typeof results> = {
   "results.mastery.reward": "{tier}奖励：{reward}",
   "results.mastery.next": "{at} 场达成{tier}：{reward}",
   "results.mastery.top": "已达最高级",
+  "results.mastery.easy": "{easy}人机不计入熟练度：试试{normal}或{hard}吧",
 
   "results.coins.label": "金币",
   "results.coins.note": "已到账～",

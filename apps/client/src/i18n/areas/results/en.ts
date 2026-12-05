@@ -55,6 +55,8 @@ export const results = {
   "results.mastery.reward": "{tier} reward: {reward}",
   "results.mastery.next": "{tier} at {at}: {reward}",
   "results.mastery.top": "The top tier",
+  "results.mastery.easy":
+    "{easy} bots don't count for mastery: try {normal} or {hard}",
 
   "results.coins.label": "Coins",
   "results.coins.note": "Safe in your wallet",
