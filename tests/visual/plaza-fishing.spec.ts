@@ -448,10 +448,12 @@ test("Fish walks you out onto the dock, facing the water, and the line goes out 
     P = PLAZA_POND;
   // The server (the harness's real PlazaWorld) walks you out too: onto the
   // dock's planks, at its outer end, over the water. Not to the pixel: on a
-  // runner drawing a few frames a second the browser steps at most 0.05 s
-  // a frame while the server plays the stick for the real time, so the
-  // server's copy can walk on to the planks' far corner (main, 22 Nov:
-  // 18.7 px from the stand, at x1/y1).
+  // runner drawing a frame or two a second, one long frame carries you past
+  // the stand to the planks' far corner (main, 22 Nov: 18.7 px from the
+  // stand, at x1/y1). The harness's server ticks in the page, behind those
+  // frames; it catches up on the time they held it (harness/plaza-ticks.ts),
+  // or it lost a second of the walk, the browser was pulled back, and a late
+  // input's rewind then walked it on off the dock (#941, 5 Dec).
   const onDockEnd = (at: { x: number; y: number }) =>
     at.x >= S.x - 12 &&
     at.x <= W.x1 + 0.5 &&
@@ -470,7 +472,8 @@ test("Fish walks you out onto the dock, facing the water, and the line goes out 
   }
   // And it stays there (you're not walking on past it).
   await page.waitForTimeout(800);
-  expect(onDockEnd(await local())).toBe(true);
+  const after = await local();
+  expect(onDockEnd(after), `server at ${JSON.stringify(after)}`).toBe(true);
   // Still fishing, and the cast works from the dock.
   await expect(page.locator("#pz-fishhud")).toBeVisible();
   await cast(page);
