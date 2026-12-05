@@ -37,30 +37,16 @@
 }
 /* The Orb Shower headline's line ("grab orbs around the fountain") stands
    bare on the scene, its ink box gone (owner, 5 Dec: drop the ink box
-   behind words where it can go). Cream, in the 2 px ink outline words on
+   behind words where it can go). The headline stays white with its purple
+   glow and no ink edge: an edge on it looked too heavy (owner, 5 Dec,
+   who chose this look). Cream, in the 2 px ink outline words on
    a light scene get (docs/ui-themes.md, "Bare icons on scenes"): it lands
    on the plaza's pale stones by day and the water. */
-/* The headline white with its purple glow, and its line in the Orb
-   Shower's purple gradient, as its pill's (owner, 5 Dec: "màu tím gradient
-   như cũ đẹp", over cream): the event's own colours, an exception to
-   words in ink or cream. The headline gets the bare words' ink edge, so it
-   reads on the pale stones by day. */
-:root[data-ui="poster"] .plaza-layer .pz-banner b {
-  text-shadow:
-    var(--bare-word-edge),
-    0 0 30px var(--zc, var(--ui-accent));
-}
 :root[data-ui="poster"] .plaza-layer .pz-banner span {
-  color: transparent;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--zc, #c047ff), #fff 30%),
-    var(--zc, #c047ff)
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
+  color: var(--bare-ink);
+  text-shadow: none;
   /* --bare-icon-edge's outline twice (2 px), then its shadow, as the
-     balance's number: the letters' backdrop on stones and water. */
+     balance's number. */
   filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
     drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
     drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
