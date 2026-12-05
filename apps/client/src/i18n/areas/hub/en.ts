@@ -59,8 +59,6 @@ export const hub = {
   "hub.modes.raid.line": "Team up vs a boss",
   "hub.modes.spire": "Spire",
   "hub.modes.spire.line": "Climb it floor by floor",
-  "hub.modes.plaza": "Plaza",
-  "hub.modes.plaza.line": "Hang out with everyone",
   "hub.modes.room": "Rooms",
   "hub.modes.room.line": "Find a room or open your own",
   "hub.modes.blocked.solo": "Solo only · not in a party",

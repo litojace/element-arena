@@ -59,8 +59,6 @@ const lines: Lines<typeof hub> = {
   "hub.modes.raid.line": "みんなでボスに挑む",
   "hub.modes.spire": "Spire",
   "hub.modes.spire.line": "1階ずつ登ろう",
-  "hub.modes.plaza": "プラザ",
-  "hub.modes.plaza.line": "みんなとまったり",
   "hub.modes.room": "ルーム",
   "hub.modes.room.line": "部屋を探すか自分で開こう",
   "hub.modes.blocked.solo": "ソロ専用 · パーティ中は不可",

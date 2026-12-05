@@ -59,8 +59,6 @@ const lines: Lines<typeof hub> = {
   "hub.modes.raid.line": "함께 보스에 도전",
   "hub.modes.spire": "Spire",
   "hub.modes.spire.line": "한 층씩 올라가기",
-  "hub.modes.plaza": "광장",
-  "hub.modes.plaza.line": "모두와 함께 놀기",
   "hub.modes.room": "방 목록",
   "hub.modes.room.line": "방을 찾거나 직접 열어요",
   "hub.modes.blocked.solo": "솔로 전용 · 파티 중엔 불가",

@@ -58,8 +58,6 @@ const lines: Lines<typeof hub> = {
   "hub.modes.raid.line": "组队挑战首领",
   "hub.modes.spire": "Spire",
   "hub.modes.spire.line": "一层一层往上爬",
-  "hub.modes.plaza": "广场",
-  "hub.modes.plaza.line": "和大家一起闲逛",
   "hub.modes.room": "房间",
   "hub.modes.room.line": "找个房间或自己开一个",
   "hub.modes.blocked.solo": "仅限单人 · 组队时不可用",
