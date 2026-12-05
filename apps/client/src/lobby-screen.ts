@@ -43,7 +43,7 @@ import {
 import { t } from "./i18n";
 import { rewardName, seasonLook } from "./cosmetic-names";
 import { elementName } from "./ui/components";
-import { showDen } from "./lobby-dens";
+import { placeGusts, showDen, stirDen } from "./lobby-dens";
 import type { DenId } from "../../../packages/shared/src/lobby-dens";
 
 /**
@@ -1352,6 +1352,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           : t("hub.stage.poke"),
       );
       if (key !== artKey) {
+        // A new fighter in the middle stirs the den (not the first one).
+        if (artKey) stirDen($("lobby-den"));
         artKey = key;
         if (champion !== character) {
           champion = character;
@@ -1428,6 +1430,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         // The rail and the cards fold while friends share the stage.
         layer.classList.toggle("is-folded", count > 1);
         if (count < 2) unfold(null);
+        // A friend joining stirs the den.
+        if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
         if (before) glide(before);
       }
@@ -1447,6 +1451,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const denBox = $("lobby-den");
       denBox.classList.toggle("is-still", lowGraphics() || options.reduced);
       void showDen(denBox, view.den);
+      // A den drawn while hidden learns where its pieces stand once seen.
+      if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
       $("lobby-party-bar").hidden = view.partySize < 2;
       $("lobby-party-size").textContent = t("hub.party.size", {
         n: view.partySize,
