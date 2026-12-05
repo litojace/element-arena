@@ -191,26 +191,104 @@ export function bodyDefs(c: PetColors, id: (n: string) => string) {
 
 /* ------------------------------------------------------------ the face */
 
+/* Each species has eyes of its own (owner, 5 Dec 2026: "3 con đều có mắt
+ * giống nhau ... mỗi con 1 vẻ"): the Sproutling's dreamy and round, the
+ * Quillpup's glossy buttons, the Shellkin's drowsy under a heavy lid. */
 /**
- * One eye, `rx` wide: dark, its colour gleaming up from below, a lash line
- * over it and three sparkles.
+ * Sproutling's eyes: big and round, dreamy, nearly all colour, a highlight
+ * shaped like a leaf and a dewdrop glint.
  */
-function eye(p: P, x: number, y: number, rx: number, ry: number, g: 1 | -1) {
+function eyeSprout(
+  p: P,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  g: 1 | -1,
+) {
+  const lx = x + g * rx * 0.3,
+    ly = y - ry * 0.36,
+    a = g * -35;
   return (
     `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${u(p, "eye")}"/>` +
-    `<ellipse cx="${x}" cy="${f(y + ry * 0.3)}" rx="${f(rx * 0.7)}" ry="${f(ry * 0.5)}" fill="${p.iris}" opacity=".55"/>` +
-    `<ellipse cx="${x}" cy="${f(y - ry * 0.08)}" rx="${f(rx * 0.48)}" ry="${f(ry * 0.56)}" fill="${p.ink}" opacity=".75"/>` +
-    `<path d="M${f(x - rx * 1.02)} ${f(y - ry * 0.12)} Q ${x} ${f(y - ry * 1.32)} ${f(x + rx * 1.02)} ${f(y - ry * 0.12)}" fill="none" stroke="${p.ink}" stroke-width="1.25" stroke-linecap="round"/>` +
-    `<circle cx="${f(x + g * rx * 0.3)}" cy="${f(y - ry * 0.36)}" r="${f(rx * 0.4)}" fill="#fff"/>` +
-    `<circle cx="${f(x - g * rx * 0.34)}" cy="${f(y + ry * 0.38)}" r="${f(rx * 0.17)}" fill="#fff" opacity=".9"/>` +
-    `<circle cx="${f(x + g * rx * 0.42)}" cy="${f(y + ry * 0.22)}" r="${f(rx * 0.09)}" fill="#fff" opacity=".7"/>`
+    `<ellipse cx="${x}" cy="${f(y + ry * 0.22)}" rx="${f(rx * 0.86)}" ry="${f(ry * 0.66)}" fill="${p.iris}" opacity=".85"/>` +
+    `<ellipse cx="${x}" cy="${f(y + ry * 0.6)}" rx="${f(rx * 0.56)}" ry="${f(ry * 0.22)}" fill="${light(p.iris, 0.5)}" opacity=".6"/>` +
+    `<ellipse cx="${x}" cy="${f(y - ry * 0.02)}" rx="${f(rx * 0.42)}" ry="${f(ry * 0.46)}" fill="${p.ink}" opacity=".85"/>` +
+    `<path d="M${f(x - rx * 1.04)} ${f(y - ry * 0.08)} Q ${x} ${f(y - ry * 1.32)} ${f(x + rx * 1.04)} ${f(y - ry * 0.08)}" fill="none" stroke="${p.ink}" stroke-width="1.35" stroke-linecap="round"/>` +
+    `<g transform="rotate(${a} ${f(lx)} ${f(ly)})"><path d="M${f(lx - rx * 0.56)} ${f(ly)} Q ${f(lx)} ${f(ly - ry * 0.4)} ${f(lx + rx * 0.56)} ${f(ly)} Q ${f(lx)} ${f(ly + ry * 0.4)} ${f(lx - rx * 0.56)} ${f(ly)} Z" fill="#fff"/><path d="M${f(lx - rx * 0.4)} ${f(ly)} L ${f(lx + rx * 0.4)} ${f(ly)}" stroke="${light(p.iris, 0.35)}" stroke-width="${f(rx * 0.08)}" stroke-linecap="round" opacity=".7"/></g>` +
+    `<path d="M${f(x - g * rx * 0.38)} ${f(y + ry * 0.2)} q ${f(-rx * 0.16)} ${f(ry * 0.2)} 0 ${f(ry * 0.3)} q ${f(rx * 0.16)} ${f(-ry * 0.1)} 0 ${f(-ry * 0.3)} Z" fill="#fff" opacity=".9"/>`
+  );
+}
+/**
+ * Quillpup's eyes: glossy black buttons, as a real hedgehog's, one big
+ * glint each, and a tuft of a brow raised at its outer end (`out`): up to
+ * something.
+ */
+function eyeQuill(
+  p: P,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  g: 1 | -1,
+  out: 1 | -1 | 0,
+) {
+  const bead = mix(p.ink, "#120c0a", 0.6);
+  const brow = out
+    ? `<path class="pet-brow" d="M${f(x - out * rx * 0.85)} ${f(y - ry * 1.38)} Q ${f(x + out * rx * 0.1)} ${f(y - ry * 2.05)} ${f(x + out * rx * 1.0)} ${f(y - ry * 1.5)}" fill="none" stroke="${p.line}" stroke-width="1.5" stroke-linecap="round"/>`
+    : "";
+  return (
+    `<ellipse cx="${x}" cy="${y}" rx="${f(rx * 1.12)}" ry="${f(ry * 1.08)}" fill="${light(p.c.belly, 0.2)}" opacity=".7"/>` +
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${bead}"/>` +
+    `<ellipse cx="${x}" cy="${f(y + ry * 0.5)}" rx="${f(rx * 0.6)}" ry="${f(ry * 0.26)}" fill="${p.iris}" opacity=".45"/>` +
+    `<circle cx="${f(x + g * rx * 0.28)}" cy="${f(y - ry * 0.32)}" r="${f(rx * 0.42)}" fill="#fff"/>` +
+    `<circle cx="${f(x - g * rx * 0.36)}" cy="${f(y + ry * 0.36)}" r="${f(rx * 0.16)}" fill="#fff" opacity=".85"/>` +
+    brow
+  );
+}
+/**
+ * Shellkin's eyes: drowsy and content, a heavy lid over the top third, a
+ * star of a glint and a lash at the outer corner (`out`). Chill.
+ */
+function eyeShell(
+  p: P,
+  x: number,
+  y: number,
+  rx: number,
+  ry: number,
+  g: 1 | -1,
+  out: 1 | -1 | 0,
+) {
+  const y0 = y - ry * 0.22,
+    dx = rx * 0.975;
+  const sx = x + g * rx * 0.3,
+    sy = y + ry * 0.05,
+    r = rx * 0.42;
+  return (
+    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${u(p, "eye")}"/>` +
+    `<ellipse cx="${x}" cy="${f(y + ry * 0.36)}" rx="${f(rx * 0.8)}" ry="${f(ry * 0.5)}" fill="${p.iris}" opacity=".85"/>` +
+    `<ellipse cx="${x}" cy="${f(y + ry * 0.08)}" rx="${f(rx * 0.5)}" ry="${f(ry * 0.5)}" fill="${p.ink}" opacity=".8"/>` +
+    `<path d="M${f(sx)} ${f(sy - r)} Q ${f(sx)} ${f(sy)} ${f(sx + r)} ${f(sy)} Q ${f(sx)} ${f(sy)} ${f(sx)} ${f(sy + r)} Q ${f(sx)} ${f(sy)} ${f(sx - r)} ${f(sy)} Q ${f(sx)} ${f(sy)} ${f(sx)} ${f(sy - r)} Z" fill="#fff"/>` +
+    `<circle cx="${f(x - g * rx * 0.4)}" cy="${f(y + ry * 0.5)}" r="${f(rx * 0.13)}" fill="#fff" opacity=".85"/>` +
+    // The lid: its skin over the top of the eye, a heavy line along its edge.
+    `<path d="M${f(x - dx - 0.4)} ${f(y0)} A ${f(rx + 0.4)} ${f(ry + 0.4)} 0 0 1 ${f(x + dx + 0.4)} ${f(y0)} Q ${x} ${f(y0 - ry * 0.3)} ${f(x - dx - 0.4)} ${f(y0)} Z" fill="${u(p, "head")}"/>` +
+    `<path d="M${f(x - dx - 0.5)} ${f(y0 + 0.2)} Q ${x} ${f(y0 - ry * 0.3)} ${f(x + dx + 0.5)} ${f(y0 + 0.2)}" fill="none" stroke="${p.ink}" stroke-width="1.7" stroke-linecap="round"/>` +
+    (out
+      ? `<path d="M${f(x + out * dx)} ${f(y0)} q ${f(out * rx * 0.34)} ${f(-ry * 0.02)} ${f(out * rx * 0.5)} ${f(-ry * 0.2)}" fill="none" stroke="${p.ink}" stroke-width="1.1" stroke-linecap="round"/>`
+      : "")
   );
 }
 /** The eyes: their own layer (they blink, pet-rig.ts). */
 const eyes = (...e: string[]) => `<g class="pet-eyes">${e.join("")}</g>`;
 /** A rosy cheek with a glint. */
 const blush = (p: P, x: number, y: number, s = 1) =>
-  `<ellipse cx="${x}" cy="${y}" rx="${f(3.4 * s)}" ry="${f(2 * s)}" fill="${p.c.cheek}" opacity=".55"/>` +
+  `<ellipse cx="${x}" cy="${y}" rx="${f(4 * s)}" ry="${f(2.3 * s)}" fill="${p.c.cheek}" opacity=".6"/>` +
+  [-1.4, 0, 1.4]
+    .map(
+      (d) =>
+        `<path d="M${f(x + d * s - 0.5 * s)} ${f(y + 0.9 * s)} l ${f(0.9 * s)} ${f(-1.8 * s)}" stroke="${dark(p.c.cheek, 0.25)}" stroke-width="${f(0.5 * s)}" stroke-linecap="round" opacity=".55"/>`,
+    )
+    .join("") +
   `<ellipse cx="${x}" cy="${y}" rx="${f(2 * s)}" ry="${f(1.1 * s)}" fill="${p.c.cheek}" opacity=".5"/>` +
   `<circle cx="${f(x + 1.1 * s)}" cy="${f(y - 0.6 * s)}" r="${f(0.45 * s)}" fill="#fff" opacity=".8"/>`;
 /** A cheek seen at the edge, turned away. */
@@ -356,15 +434,15 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
         [42, 44],
       ) +
       knot(51.5) +
-      blush(p, 33.6, 61.6, 0.95) +
-      `<path d="M30.8 64.2 Q 33 67.8 36.4 65.2 Q 33.6 66 30.8 64.2 Z" fill="${p.ink}" stroke="${p.ink}" stroke-width="1.1" stroke-linejoin="round"/>`;
+      blush(p, 37, 66.2, 0.95) +
+      `<path d="M30.6 65.4 Q 32 67.6 34 66.2 Q 32.2 66.6 30.6 65.4 Z" fill="${p.ink}" stroke="${p.ink}" stroke-width="1.1" stroke-linejoin="round"/>`;
     return [
       ["armR", arm(65, 67, -18, shade(b2))],
       ["footR", foot(56.5, 84.4, 5.6, farFoot)],
       ["body", body],
       ["footL", foot(43, 85.4, 6.4, u(p, "foot"))],
       ["armL", arm(51, 68.5, 12, u(p, "seed"))],
-      ["eyes", eyes(eye(p, 36.6, 55.4, 3.3, 4.7, -1))],
+      ["eyes", eyes(eyeSprout(p, 35.8, 57.2, 4.6, 5.8, -1))],
       ["top", sprout(p, 51.5, hat)],
     ];
   }
@@ -380,9 +458,9 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
         [41, 44],
       ) +
       knot(50.5) +
-      blush(p, 48.5, 62.2, 0.95) +
+      blush(p, 50.5, 66, 0.95) +
       sliver(p, 29.4, 62.4) +
-      smile(36.4, 64.4, 3.2);
+      smile(37.2, 65.4, 1.9);
     return [
       ["armL", arm(27.5, 66, 28, shade(b2))],
       ["footL", foot(40, 84.6, 5.2, farFoot)],
@@ -391,7 +469,10 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
       ["armR", arm(70, 67, -20, u(p, "seed"))],
       [
         "eyes",
-        eyes(eye(p, 43, 56, 3.8, 4.7, -1), eye(p, 31.2, 56, 2.1, 4.5, -1)),
+        eyes(
+          eyeSprout(p, 43.8, 57.4, 5.2, 5.9, -1),
+          eyeSprout(p, 30.6, 57.4, 2.8, 5.6, -1),
+        ),
       ],
       ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)],
     ];
@@ -448,9 +529,9 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
       [41, 44],
     ) +
     knot(50) +
-    blush(p, 39.4, 62.4) +
-    blush(p, 60.6, 62.4) +
-    smile(50, 64.2);
+    blush(p, 37, 66.2) +
+    blush(p, 63, 66.2) +
+    smile(50, 65, 2.1);
   return [
     ["footL", foot(42, 85, 5.6, u(p, "foot"))],
     ["footR", foot(58, 85, 5.6, u(p, "foot"))],
@@ -459,7 +540,10 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
     ["body", body],
     [
       "eyes",
-      eyes(eye(p, 41.5, 56, 3.9, 4.7, 1), eye(p, 58.5, 56, 3.9, 4.7, 1)),
+      eyes(
+        eyeSprout(p, 40, 57.6, 5.4, 6, 1),
+        eyeSprout(p, 60, 57.6, 5.4, 6, 1),
+      ),
     ],
     ["top", sprout(p, 50, hat)],
   ];
@@ -702,8 +786,10 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
   const whiskers = (x: number, y: number, dir: 1 | -1) =>
     `<g fill="none" stroke="${dark(c.body, 0.55)}" stroke-width=".45" stroke-linecap="round" opacity=".55">` +
     `<path d="M${x} ${y} q ${dir * 4} -1.6 ${dir * 8} -1.2"/><path d="M${x} ${y + 1.4} q ${dir * 4} 0 ${dir * 8.4} .8"/><path d="M${x} ${y + 2.8} q ${dir * 3.6} 1.2 ${dir * 7.4} 2.8"/></g>`;
-  const mouth = (x: number, y: number) =>
-    `<path d="M${x} ${y} L ${x} ${f(y + 1.6)} M${f(x - 3.4)} ${f(y + 1)} Q ${f(x - 1.6)} ${f(y + 3.4)} ${x} ${f(y + 1.6)} Q ${f(x + 1.6)} ${f(y + 3.4)} ${f(x + 3.4)} ${f(y + 1)}" fill="none" stroke="#2a1d18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const fang = (x: number, y: number, s = 1) =>
+    `<path d="M${f(x + 0.5 * s)} ${f(y + 1.9 * s)} l ${f(1.5 * s)} ${f(0.3 * s)} l ${f(-0.8 * s)} ${f(1.6 * s)} Z" fill="#fff" stroke="#2a1d18" stroke-width=".4" stroke-linejoin="round"/>`;
+  const mouth = (x: number, y: number, s = 1) =>
+    `<path d="M${x} ${y} L ${x} ${f(y + 1.6 * s)} M${f(x - 3.4 * s)} ${f(y + 1 * s)} Q ${f(x - 1.6 * s)} ${f(y + 3.4 * s)} ${x} ${f(y + 1.6 * s)} Q ${f(x + 1.6 * s)} ${f(y + 3.4 * s)} ${f(x + 3.4 * s)} ${f(y + 1 * s)}" fill="none" stroke="#2a1d18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
   // Its round body: fur, and (where it shows) a pale belly fringed with fur.
   const bodyAt = (cx: number, rx: number) =>
     `<path d="M${cx} 64 C ${f(cx + rx * 0.61)} 64 ${cx + rx} 70 ${cx + rx} 77 C ${cx + rx} 84.4 ${f(cx + rx * 0.59)} 90 ${cx} 90 C ${f(cx - rx * 0.59)} 90 ${cx - rx} 84.4 ${cx - rx} 77 C ${cx - rx} 70 ${f(cx - rx * 0.61)} 64 ${cx} 64 Z" fill="${u(p, "fur")}" stroke="${line}" stroke-width="2"/>`;
@@ -756,10 +842,10 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       headShade(
         "M44 68.6 C 52 70.6 62 68 67.4 60.4 C 64 65.6 57 67.6 50.6 67.4 Z",
       ) +
-      nose(25.6, 57.6, 0.75) +
+      nose(25.6, 57.6, 0.6) +
       `<path d="M27.4 61.2 Q 30.6 64.2 35 62.2" fill="none" stroke="#2a1d18" stroke-width="1.3" stroke-linecap="round"/>` +
       whiskers(30.4, 59.4, -1) +
-      blush(p, 42.4, 59.4, 0.9);
+      blush(p, 41.6, 59.6, 0.85);
     const body =
       bodyAt(53, 16.6) +
       `<path d="M38.4 74 L 40.6 72.6 L 41.4 75 L 44 73.6 L 44.6 76.2 L 47.4 75.2 C 51 78 52.2 82 51 86.4 C 47.6 88.8 41.4 87.8 38.6 83.6 C 37 81 37 77 38.4 74 Z" fill="${u(p, "bellyR")}"/>` +
@@ -785,7 +871,7 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       ["earR", ear(62.4, 37, 20, farFur, false)],
       ["earL", ear(54, 35, 4, u(p, "fur"))],
       ["head", head],
-      ["eyes", eyes(eye(p, 38.6, 49, 3, 4.2, -1))],
+      ["eyes", eyes(eyeQuill(p, 38.4, 50.4, 2.7, 3.4, -1, 1))],
     ];
   }
   if (view === "front3q") {
@@ -816,11 +902,12 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       headShade(
         "M62 69 C 67 66.4 71 61 71.1 54 C 69.2 60.4 64.6 65 56.6 67 Z",
       ) +
-      nose(38, 56.4, 0.9) +
-      mouth(38, 59.6) +
+      nose(38.6, 57.6, 0.6) +
+      mouth(38.6, 59.4, 0.65) +
+      fang(38.2, 59.4, 0.75) +
       whiskers(32, 59.6, -1) +
       whiskers(45, 59.8, 1) +
-      blush(p, 50.4, 56, 0.9) +
+      blush(p, 52, 59, 0.85) +
       sliver(p, 30.6, 55.6);
     const body =
       bodyAt(50.5, 17) +
@@ -847,7 +934,10 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       ["head", head],
       [
         "eyes",
-        eyes(eye(p, 45, 49, 3.6, 4.4, -1), eye(p, 33.4, 49, 1.9, 4.2, -1)),
+        eyes(
+          eyeQuill(p, 45.4, 50.4, 3.1, 3.7, -1, 1),
+          eyeQuill(p, 33.4, 50.4, 1.7, 3.5, -1, -1),
+        ),
       ],
     ];
   }
@@ -958,12 +1048,13 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
       [50, 20],
     ) +
     headShade("M62 69 C 67 66.4 71.4 61 71.6 54 C 69.6 60.4 65 65 57 67 Z") +
-    nose(50, 56.2) +
-    mouth(50, 59.6) +
+    nose(50, 57.6, 0.62) +
+    mouth(50, 59.4, 0.7) +
+    fang(50, 59.4, 0.8) +
     whiskers(43.4, 59.6, -1) +
     whiskers(56.6, 59.6, 1) +
-    blush(p, 39.2, 56.2, 0.92) +
-    blush(p, 60.8, 56.2, 0.92);
+    blush(p, 37.6, 59.2, 0.9) +
+    blush(p, 62.4, 59.2, 0.9);
   const body =
     bodyAt(50, 17) +
     fringe(50, 8.6) +
@@ -990,7 +1081,13 @@ export function quillpupBody(p: P, view: BodyView): BodyLayers {
     ["earL", ear(31.4, 39.4, -28, u(p, "fur"))],
     ["earR", ear(68.6, 39.4, 28, u(p, "fur"))],
     ["head", head],
-    ["eyes", eyes(eye(p, 41, 49, 3.6, 4.4, 1), eye(p, 59, 49, 3.6, 4.4, 1))],
+    [
+      "eyes",
+      eyes(
+        eyeQuill(p, 41, 50.4, 3.2, 3.8, 1, -1),
+        eyeQuill(p, 59, 50.4, 3.2, 3.8, 1, 1),
+      ),
+    ],
   ];
 }
 
@@ -1388,11 +1485,9 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
         "M16 80.6 C 21.4 80.6 25 76 25.5 70.5 C 23 75.6 19.5 78.4 14 78.6 Z",
       ) +
       `<ellipse cx="12.5" cy="60.2" rx="4.4" ry="2" fill="#fff" opacity=".4" transform="rotate(-18 12.5 60.2)"/>` +
-      `<path d="M4.6 71.8 C 6.6 74.6 10 75.4 14.6 74" fill="none" stroke="${p.ink}" stroke-width="1.4" stroke-linecap="round"/>` +
-      `<path d="M4.6 71.8 C 4.9 73 5.6 73.6 6.4 73.8" fill="none" stroke="${p.ink}" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<path d="M4.8 71.6 C 6 73.6 8.2 74.2 10.6 73.4" fill="none" stroke="${p.ink}" stroke-width="1.3" stroke-linecap="round"/>` +
       `<path d="M7.2 76.8 C 10 78.4 13.6 78.6 16.6 77.6" fill="none" stroke="${dark(c.body, 0.4)}" stroke-width=".7" opacity=".55"/>` +
-      `<ellipse cx="5.6" cy="67.4" rx=".6" ry=".85" fill="${p.ink}"/>` +
-      blush(p, 17.4, 72.6, 0.85) +
+      blush(p, 16.4, 66.4, 0.78) +
       `</g>`;
     return [
       [
@@ -1474,7 +1569,7 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
       ],
       ["body", body],
       ["head", head],
-      ["eyes", eyes(eye(p, 10.6, 58.8, 2.6, 3.4, -1))],
+      ["eyes", eyes(eyeShell(p, 10.4, 60, 3.4, 4, -1, -1))],
     ];
   }
   if (view === "front3q") {
@@ -1490,9 +1585,8 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
         "M38 80.4 C 41.6 78.4 43.4 74 43.4 69.4 C 42.2 74.2 38.8 77.6 32 78.6 Z",
       ) +
       shine(25.4, 61) +
-      `<ellipse cx="25.6" cy="72.2" rx=".5" ry=".7" fill="${p.ink}"/><ellipse cx="28" cy="72.2" rx=".5" ry=".7" fill="${p.ink}"/>` +
-      `<path d="M22.2 75.2 Q 24.8 77 27 76.2 Q 28.8 77 31 75.4" fill="none" stroke="${p.ink}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>` +
-      blush(p, 37.6, 72.8, 0.82) +
+      `<path d="M24.6 75.4 Q 27.4 77.8 30.2 75.6" fill="none" stroke="${p.ink}" stroke-width="1.3" stroke-linecap="round"/>` +
+      blush(p, 38.4, 74.4, 0.78) +
       sliver(p, 20.2, 72.6);
     return [
       ["legBL", columnLeg(p, 62.5, 66, 88.4, 10, false)],
@@ -1503,7 +1597,10 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
       ["head", head],
       [
         "eyes",
-        eyes(eye(p, 33.4, 67.2, 3, 3.85, -1), eye(p, 24.8, 67.2, 1.6, 3.6, -1)),
+        eyes(
+          eyeShell(p, 33.8, 68.2, 4, 4.6, -1, 1),
+          eyeShell(p, 24.2, 68.2, 2.1, 4.3, -1, -1),
+        ),
       ],
     ];
   }
@@ -1556,11 +1653,10 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
       "M57 79.6 C 61.4 77.6 63.6 73 63.6 67.6 C 62.4 72.6 58.4 76.6 51 77.6 Z",
     ) +
     shine(44.4, 58.6) +
-    `<ellipse cx="48.6" cy="70.6" rx=".55" ry=".75" fill="${p.ink}"/><ellipse cx="51.4" cy="70.6" rx=".55" ry=".75" fill="${p.ink}"/>` +
-    `<path d="M46 73.8 Q 48.2 75.8 50 74.9 Q 51.8 75.8 54 73.8" fill="none" stroke="${p.ink}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="M46.8 74 Q 50 76.6 53.2 74" fill="none" stroke="${p.ink}" stroke-width="1.3" stroke-linecap="round"/>` +
     `<path d="M44.6 77.2 Q 50 79.4 55.4 77.2" fill="none" stroke="${dark(c.body, 0.4)}" stroke-width=".7" opacity=".5"/>` +
-    blush(p, 41, 71.4, 0.82) +
-    blush(p, 59, 71.4, 0.82);
+    blush(p, 41, 73.6, 0.8) +
+    blush(p, 59, 73.6, 0.8);
   return [
     ["legBL", columnLeg(p, 20, 63, 88.6, 10.6, false)],
     ["legBR", columnLeg(p, 80, 63, 88.6, 10.6, false)],
@@ -1570,7 +1666,10 @@ export function shellkinBody(p: P, view: BodyView): BodyLayers {
     ["head", head],
     [
       "eyes",
-      eyes(eye(p, 44.4, 65.8, 3.1, 3.9, 1), eye(p, 55.6, 65.8, 3.1, 3.9, 1)),
+      eyes(
+        eyeShell(p, 43.2, 67.2, 4.1, 4.6, 1, -1),
+        eyeShell(p, 56.8, 67.2, 4.1, 4.6, 1, 1),
+      ),
     ],
   ];
 }

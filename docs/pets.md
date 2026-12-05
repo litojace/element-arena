@@ -348,6 +348,26 @@ dynamic với từng góc nhìn"). What changed:
   mask) must keep over half of their light and dark. On the art before
   these fixes it failed 22 times.
 
+### Eyes of its own (5 Dec 2026)
+
+The three had the same eyes (owner, 5 Dec 2026: "3 con đều có mắt giống
+nhau, giờ thử cho 3 con mỗi con 1 vẻ"). After a chibi demo, each got eyes
+that fit it (`eyeSprout`, `eyeQuill`, `eyeShell` in `pet-bodies.ts`):
+
+- **Sproutling, dreamy:** big round eyes, nearly all colour, a leaf of a
+  glint with a vein and a dewdrop; a tiny smile.
+- **Quillpup, up to something:** glossy black buttons, as a real
+  hedgehog's, one big glint each, a perky arched brow (`pet-brow`, which
+  may tuck under a helm's brim); a small ω mouth with a little fang.
+- **Shellkin, chill:** drowsy eyes under a heavy lid arched over their top
+  quarter, a star of a glint and a lash at the outer corner; a content
+  smile.
+- Cheeks are bigger, with three little strokes, under the eyes. The
+  honeybee's stripes and the vine cape's clasps moved down to clear the
+  new mouth and cheeks.
+- `tests/visual/pet-faces.spec.ts` checks every skin still shows these
+  eyes in every view with a face (a brow doesn't count).
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và
