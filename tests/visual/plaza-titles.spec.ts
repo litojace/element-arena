@@ -127,6 +127,40 @@ for (const viewport of [
       expect(d.crowd[TITLE_CROWD.findIndex((c) => c[1] === "Sol")]?.tier).toBe(
         null,
       );
+      // Titles never pile up (pickTitles): yours shows, and no two shown
+      // titles cross; one with no room waits, its name still there.
+      const titles = await page.evaluate(() => {
+        const p = (window as any).__plaza;
+        return [p.P, ...p.others.values()]
+          .filter((b: any) => b.titleTier && b.titleY != null)
+          .map((b: any) => ({
+            name: b.name,
+            me: b === p.P,
+            shown: b.titleShown !== false,
+            r: [
+              b.x - b.titleW / 2,
+              b.titleY - 6,
+              b.x + b.titleW / 2,
+              b.titleY + 6,
+            ],
+          }));
+      });
+      expect(titles.find((x) => x.me)?.shown).toBe(true);
+      const shown = titles.filter((x) => x.shown);
+      const crossing = shown.flatMap((a, i) =>
+        shown
+          .slice(i + 1)
+          .filter(
+            (b) =>
+              a.r[0] < b.r[2] &&
+              b.r[0] < a.r[2] &&
+              a.r[1] < b.r[3] &&
+              b.r[1] < a.r[3],
+          )
+          .map((b) => `${a.name} × ${b.name}`),
+      );
+      expect(crossing).toEqual([]);
+      expect(shown.length).toBeGreaterThan(1);
       await snap(
         page,
         info,
