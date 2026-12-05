@@ -1,7 +1,9 @@
 /**
- * The README's pictures: the App Store scenes (scripts/app-store/scenes.ts)
- * and the Lobby, in the look players have (Poster), at 844×390 (a notched
- * iPhone in landscape) and 2x. PNGs land in readme-shots/ (not committed);
+ * The README's pictures: the App Store scenes (scripts/app-store/scenes.ts),
+ * the Lobby and one scene for each block of "What's in the game" (the Spire,
+ * the Shop, pets, ranks, a party in a den, the Lobby in Japanese), in the
+ * look players have (Poster), at 844×390 (a notched iPhone in landscape) and
+ * 2x. PNGs land in readme-shots/ (not committed);
  * scripts/readme/to-webp.py turns them into docs/readme/*.webp.
  *
  *   npx playwright test --config scripts/readme/playwright.config.ts
@@ -9,7 +11,15 @@
  */
 import { expect, test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
-import { openLobby, openPlaza } from "../../tests/visual/helpers";
+import {
+  createRoom,
+  openLobby,
+  openPlaza,
+  openPlayPanel,
+  pushUntilBattle,
+  settle,
+} from "../../tests/visual/helpers";
+import { shopServer } from "../../tests/visual/shop-server";
 import {
   INSET,
   SCENES,
@@ -96,12 +106,176 @@ const plaza: Scene = {
     await page.waitForTimeout(2500);
   },
 };
-/** The scenes the README shows (the roster and free-for-all are not used). */
-const README = ["lobby", "duel", "teams", "raid", "plaza"];
+/**
+ * The Spire: floor 50, the Ascendant Prismell at the top of zone 5 (the Sun
+ * Atrium), a real Spire room run on the page (harness/rooms.ts), a few
+ * seconds into the fight with a teammate.
+ */
+const spire: Scene = {
+  name: "spire",
+  caption: "",
+  async capture(page) {
+    await openLobby(page);
+    await phone(page);
+    await page.evaluate(
+      (floor) =>
+        (window as any).__room("spire", { stage: "playing", floor, seats: 2 }),
+      Number(process.env.SPIRE_FLOOR ?? 50),
+    );
+    await openPlayPanel(page);
+    await createRoom(page);
+    await pushUntilBattle(page);
+    await page.evaluate(() => {
+      const w = window as any;
+      // The player in every shot (the harness's climber is "tester").
+      w.__spireArena.players.find((p: any) => p.id === "me").name = "Blaze";
+    });
+    for (let i = 0; i < 4; i++)
+      await page.evaluate(() => (window as any).__spireStep(0.4));
+    await page.waitForTimeout(800);
+  },
+};
+/** The Shop: Pyranda's Legendary Cinder Medic on the stage, in a gold halo. */
+const shop: Scene = {
+  name: "shop",
+  caption: "",
+  async capture(page) {
+    await shopServer(page, { balance: 6240, cost: 500 });
+    await openLobby(page);
+    await phone(page);
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await expect(page.locator(".fit-room")).toBeVisible();
+    await page.click('[data-ui-section="skins"]');
+    await page.click('.fit-room [data-ui-item="pyranda-nova-vanguard"]');
+    await expect(page.locator(".fit-stage .shop-live-stage")).toHaveClass(
+      /is-ready/,
+    );
+    await settle(page);
+    await page.waitForTimeout(1500);
+  },
+};
+/** The Shop's Pets tab: the crowned Quillpup on the stage, its power awake. */
+const pets: Scene = {
+  name: "pets",
+  caption: "",
+  async capture(page) {
+    await shopServer(page, {
+      balance: 6240,
+      pets: {
+        pets: {
+          quillpup: {
+            adopted: true,
+            trialUsed: true,
+            powerUntil: new Date(Date.now() + 6 * 86_400_000).toISOString(),
+          },
+        },
+        skins: ["pet-quillpup-cometking"],
+        active: "quillpup",
+        wearing: { quillpup: "pet-quillpup-cometking" },
+      },
+    });
+    await openLobby(page);
+    await phone(page);
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await expect(page.locator(".fit-room")).toBeVisible();
+    await page.click('[data-ui-section="pets"]');
+    await page.click('[data-pet-species="quillpup"]');
+    await page.click('.pet-grid [data-pet-skin="pet-quillpup-cometking"]');
+    await settle(page);
+    await page.waitForTimeout(1500);
+  },
+};
+/** Ranks: the rank road, each tier's rating and coins, the player on it. */
+const ranks: Scene = {
+  name: "ranks",
+  caption: "",
+  async capture(page) {
+    await openLobby(page);
+    await phone(page);
+    await page.click('.lobby-rail [data-lobby-action="ranks"]');
+    await settle(page);
+    await page.waitForTimeout(1500);
+  },
+};
+/** A party of four in the leader's den (the Space Deck), the leader in the middle. */
+const party: Scene = {
+  name: "party",
+  caption: "",
+  async capture(page) {
+    await page.addInitScript(() => {
+      (window as any).__dens = { den: "space", owned: ["space"] };
+    });
+    await openLobby(page);
+    await phone(page);
+    const me = "11111111-1111-4111-8111-111111111111";
+    await page.evaluate((me) => {
+      (window as any).__sock.fire("party", {
+        code: "PARTY4",
+        leader: me,
+        members: [
+          { id: me, name: "Blaze", character: "pyranda" },
+          {
+            id: "22222222-2222-4222-8222-222222222222",
+            name: "Mika",
+            avatar: "ea-avatar-003",
+            character: "tidefin",
+          },
+          {
+            id: "33333333-3333-4333-8333-333333333333",
+            name: "Juno",
+            avatar: "ea-avatar-014",
+            character: "astrabun",
+          },
+          {
+            id: "66666666-6666-4666-8666-666666666666",
+            name: "Bo",
+            avatar: "ea-avatar-011",
+            character: "glacelle",
+          },
+        ],
+        room: null,
+        invites: [],
+      });
+    }, me);
+    await expect(page.locator("#lobby-party-bar")).toContainText("4/4");
+    await page.waitForTimeout(2500);
+  },
+};
+/** The Lobby in Japanese (the phone's language, or Settings → Display → Language). */
+const languages: Scene = {
+  name: "languages",
+  caption: "",
+  async capture(page) {
+    await page.addInitScript(() => localStorage.setItem("ea-locale", "ja"));
+    await lobby.capture(page);
+  },
+};
+/** The scenes the README shows, in its order. */
+const README = [
+  "lobby",
+  "roster",
+  "duel",
+  "teams",
+  "ffa",
+  "raid",
+  "spire",
+  "plaza",
+  "shop",
+  "pets",
+  "ranks",
+  "party",
+  "languages",
+];
 const scenes = [
   lobby,
   ...SCENES.filter((s) => s.name !== "plaza"),
   plaza,
+  spire,
+  shop,
+  pets,
+  ranks,
+  party,
+  languages,
 ].filter((s) => README.includes(s.name));
 const only = process.env.SCENES?.split(",");
 
