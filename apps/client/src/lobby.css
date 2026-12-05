@@ -1377,14 +1377,6 @@
     --lobby-rail-btn: 48px;
   }
 }
-/* Phones: two cards beside the fighter, Journey and today's missions (the
-   Raids card is gone: the rail already opens it). */
-@media (max-height: 500px) {
-  .lobby-friends-card {
-    display: none !important;
-  }
-}
-
 /* Phones in landscape (and short windows): compact everything. */
 @media (max-height: 500px) {
   .lobby-layer {

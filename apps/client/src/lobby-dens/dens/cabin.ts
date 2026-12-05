@@ -7,13 +7,15 @@
  * On its timber mantel, under a pine garland with berries: a steaming mug, a
  * photo with a heart, a snow globe and a candle; a wreath hangs on the
  * chimney and two knitted stockings on brass hooks. High across the middle,
- * a twine of knitted mittens on clothespins between two nails; the wall under
- * it stays calm for the party. Right, a frosted window on a snowy pine wood
+ * a twine of knitted mittens on clothespins between two nails, with only the
+ * armchair low under it. Right, a frosted window on a snowy pine wood
  * at dusk (far mountains, a tiny cabin with a lit window, a snowman in the
- * gold scarf) between plaid curtains on a brass rod; a tufted leather
- * armchair with a knitted throw and a cushion, a side table with an oil
- * lantern and books, a peg rail with a beanie and a scarf, skis and poles.
- * On the floor a braided rug, the cat asleep on it and its ball of yarn.
+ * gold scarf) between plaid curtains on a brass rod, a side table with an
+ * oil lantern and books under it; a peg rail with a beanie and a scarf,
+ * skis and poles. Back by the wall, behind the party (owner, 4 Dec): a
+ * tufted leather armchair with a knitted throw and a cushion under the
+ * mittens, the cat asleep on the hearth and its ball of yarn rolled off.
+ * On the floor a braided rug.
  * The most alive of the paid dens' start: the fire dances and its light
  * breathes on the wall and the floor, sparks rise, two layers of snow fall
  * outside, smoke rises from the far chimney, a star twinkles, steam curls off
@@ -35,6 +37,8 @@ import {
   svg,
   wallShade,
   woodFloor,
+  ground,
+  placed,
 } from "../kit";
 
 const CHINK = "#e8d8b8",
@@ -289,7 +293,10 @@ function hearthAndFloorProps() {
   for (let x = 72; x < 210; x += 14) weave += `M${x} 618v52`;
   const basket = `<g>${shadow(140, 676, 84, 10)}<g transform="translate(112 600) rotate(-8)"><rect x="-14" y="-10" width="80" height="24" rx="11" fill="#7a4a2c" ${K} stroke-width="3"/><ellipse cx="66" cy="2" rx="9" ry="12" fill="${CUT}" ${K} stroke-width="3"/><ellipse cx="66" cy="2" rx="3.5" ry="5" fill="none" ${K} stroke-opacity=".5" stroke-width="1.5"/></g><g transform="translate(150 596) rotate(14)"><rect x="-10" y="-10" width="72" height="22" rx="10" fill="#8a5a34" ${K} stroke-width="3"/><ellipse cx="62" cy="1" rx="8" ry="11" fill="${CUT}" ${K} stroke-width="3"/><path d="M0 -2h40" ${K} stroke-opacity=".4" stroke-width="2"/></g>
 <path d="M60 612h164l-14 62H74Z" fill="#c9924f" ${K} stroke-width="4" stroke-linejoin="round"/><path d="${weave}" ${K} stroke-opacity=".3" stroke-width="2"/><path d="M64 630h156M67 646h150M70 662h144" stroke="#a87436" stroke-width="5"/><path d="M64 630h156M67 646h150M70 662h144" ${K} stroke-opacity=".25" stroke-width="1.5"/><rect x="54" y="606" width="176" height="14" rx="6" fill="#d9a35e" ${K} stroke-width="4"/><path d="M196 620l-10 54" stroke="${INK}" stroke-opacity=".14" stroke-width="20"/></g>`;
-  return `${hearth}${tools}<ellipse ${moves("den-glow", -0.6)} cx="380" cy="540" rx="260" ry="50" fill="#ffb347" opacity=".26"/>${rug}${cat}${yarn}${basket}`;
+  // The cat asleep at the warm end of the hearth (clear of the fire), its
+  // yarn rolled off onto the floor, and the log basket by the hearth:
+  // behind the party (owner, 4 Dec).
+  return `${hearth}${tools}${ground(`<ellipse ${moves("den-glow", -0.6)} cx="380" cy="540" rx="260" ry="50" fill="#ffb347" opacity=".26"/>${rug}`)}${placed(basket, [140, 676], [150, 496], 0.75)}${placed(cat + yarn, [590, 628], [648, 498], 0.75)}`;
 }
 
 export default function cabin() {
@@ -303,7 +310,7 @@ ${windowArt()}${curtains()}
 ${pegsAndSkis()}
 ${woodFloor(23, "wo2")}
 ${hearthAndFloorProps()}
-${armchair()}${sideTable()}`,
+${placed(armchair(), [1230, 608], [930, 495], 0.85)}${placed(sideTable(), [1404, 534], [1090, 497], 0.9)}`,
     {
       w: "#e9cfa6",
       wd: "#7a4a2c",

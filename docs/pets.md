@@ -401,6 +401,36 @@ five views:
   (`SPROUT_AT` in `pet-bodies.ts`), and in the Plaza it sways with the
   sprout (`pet-rig.ts`). On Firefly Night it glows gold.
 
+A second look over every skin (owner, 5 Dec: "còn skin nào weird nữa thì
+xem kỹ sửa luôn") fixed the rest:
+
+- **Comet crown (Comet King):** the comet is the star on its crown. Its
+  tail (`cometTail`: tapering plumes with a bright core) now streams back
+  from that star and sways about it, instead of three lines floating in
+  the air beside the crown.
+- **Lotus crown on a dark trim (Sunflower Sovereign):** brown petals read
+  as dead leaves. A lotus crown on a dark trim opens as a sunflower:
+  golden petals (from the skin's body colours) round a seeded disc in the
+  trim. Light trims (Lotus Dream, Aurora Bloom) keep the lotus.
+- **Scuba mask (Deep Diver):** the mask is strapped round its head and the
+  snorkel runs up the side of its head, mouthpiece by its mouth and tip
+  just over its crown, instead of a pole standing off its shell. From
+  behind, nothing shows (only a rim of glass peeked out past the shell).
+- **Top hat (Gentleman), straight from behind:** only a stray sliver
+  cleared the shell, so it stays hidden there (`LOW_FROM_BEHIND`); from
+  three-quarters behind the hat still shows. A wizard's hat is tall
+  enough to show its tip.
+- **Vine cape (Ancient Grove):** "A thousand years old... wears the
+  forest", but it wore a dark green sack over its back (green on green,
+  a blob from behind, a slab from the side) tied with gold ties that sat
+  at its cheeks like whiskers (owner, 5 Dec: "ancient grove là gì mà lạ
+  vậy"). Now it's a cloak of overlapping leaves (`leafCloak`: rows from
+  the hem up in three greens, outer leaves swinging out, a moss collar,
+  a toadstool and a white flower growing on it), and from the front a
+  garland of leaves on a vine under its smile with a gold leaf clasp
+  (`leafGarland`). From the front only the cloak's tips show round its
+  sides: its moss collar is left out there, as it stood up like ears.
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và
