@@ -136,15 +136,6 @@ beforeAll(async () => {
   }
 }, 120000);
 beforeEach(async () => db.exec("begin"));
-/**
- * Golden Hour on or off for this test's transaction only. Tests of what an
- * ordinary match pays turn it off: run on a Friday to Sunday evening
- * (Pacific), the real clock would double what they expect.
- */
-const goldenHour = (on: boolean) =>
-  db.exec(
-    `create or replace function public.arena_golden_hour(t timestamptz default now()) returns boolean language sql stable as $$ select ${on} $$`,
-  );
 afterEach(async () => db.exec("rollback;reset role"));
 afterAll(async () => db.close());
 

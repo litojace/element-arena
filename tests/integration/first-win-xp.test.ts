@@ -208,8 +208,10 @@ it("still pays the Quick Match bot's coins (migration 20261119170000)", async ()
   const r = await receipt({ quick: "bot" });
   await record(r);
   await record(r);
-  expect(await coins("pvp")).toEqual([5]);
+  // Its own reason and cap since migration 20261206130000.
+  expect(await coins("quick-bot")).toEqual([5]);
   await record(await receipt({ quick: null, intro: null }));
   await record(await receipt({ quick: "bot", won: false }));
-  expect(await coins("pvp")).toEqual([5]);
+  expect(await coins("quick-bot")).toEqual([5]);
+  expect(await coins("pvp")).toEqual([]);
 });

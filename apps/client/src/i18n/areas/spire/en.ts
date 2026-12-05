@@ -470,7 +470,7 @@ export const spire = {
   "spire.blessing.keen.tag": "Damage",
   "spire.blessing.stoneskin.name": "Stoneskin",
   "spire.blessing.stoneskin.text": "Take {v} less damage.",
-  "spire.blessing.stoneskin.tag": "Defence",
+  "spire.blessing.stoneskin.tag": "Defense",
   "spire.blessing.leech.name": "Leeching Strikes",
   "spire.blessing.leech.text": "Heal for {v} of the damage you deal.",
   "spire.blessing.leech.tag": "Healing",
@@ -493,7 +493,7 @@ export const spire = {
   "spire.blessing.bastion.name": "Bastion",
   "spire.blessing.bastion.text":
     "Once a floor, a shield guards you for {v} s when your health drops below 30%.",
-  "spire.blessing.bastion.tag": "Defence",
+  "spire.blessing.bastion.tag": "Defense",
   "spire.blessing.wake.name": "Static Wake",
   "spire.blessing.wake.text":
     "Dashing leaves a crackling trail: Echoes touching it take {v} damage.",

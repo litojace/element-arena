@@ -212,6 +212,112 @@ describe("what it wears", () => {
     expect(front).toContain(`fill="${skin(id).colors.trim}"`);
   });
 
+  it("paints what a Shellkin's story says it carries (its motif), in every view", () => {
+    const body = (id: string, view: PetView) =>
+      petLayers(skin(id), "t", view).layers.find(([n]) => n === "body")![1];
+    // What a motif lays over the whole shell, clipped to it.
+    const SKY = '<rect x="0" y="28" width="100" height="62"';
+    const galaxy = skin("pet-shellkin-nebula");
+    expect(galaxy.motif).toBe("galaxy");
+    expect(skin("pet-shellkin-leviathan").motif).toBe("reef");
+    expect(skin("pet-shellkin-moontide").motif).toBe("moon");
+    for (const view of PET_VIEWS) {
+      // The night sky in its body colour, on its shell (inside its clip).
+      const nebula = body(galaxy.id, view);
+      const clip = nebula.indexOf("clip-path=");
+      expect(clip, view).toBeGreaterThan(-1);
+      expect(nebula.indexOf(SKY, clip), view).toBeGreaterThan(clip);
+      // A plain shell paints none of it.
+      expect(body("pet-shellkin-sandy", view)).not.toContain(SKY);
+    }
+    // The moon in Moon Tide's lantern, not a flame; other lanterns keep theirs.
+    const lantern = (id: string) => layer(id, "front", "accFront");
+    expect(lantern("pet-shellkin-moontide")).toContain(" A 3.9 3.9 ");
+    expect(lantern("pet-shellkin-lantern")).not.toContain(" A 3.9 3.9 ");
+  });
+
+  it("grows moss on Moss Stone and Mossy, as their names say, in every view", () => {
+    const part = (id: string, view: PetView, name: string) =>
+      petLayers(skin(id), "t", view).layers.find(([n]) => n === name)![1];
+    const circles = (svg: string) => svg.split("<circle").length - 1;
+    expect(skin("pet-shellkin-mossstone").motif).toBe("moss");
+    expect(skin("pet-quillpup-mossy").motif).toBe("moss");
+    for (const view of PET_VIEWS) {
+      // Moss Stone: a mat of moss flecked with light over its shell, and
+      // its garden's white flower (a gold heart) rising over the edge.
+      const stone = part("pet-shellkin-mossstone", view, "body");
+      const sandy = part("pet-shellkin-sandy", view, "body");
+      expect(circles(stone) - circles(sandy), view).toBeGreaterThanOrEqual(20);
+      expect(stone, view).toContain("#f6c343");
+      expect(sandy, view).not.toContain("#f6c343");
+      // Mossy: clumps of moss on its head, or its quills from behind.
+      const on = view === "back" || view === "back3q" ? "quills" : "head";
+      const mossy = part("pet-quillpup-mossy", view, on);
+      const ash = part("pet-quillpup-ash", view, on);
+      expect(circles(mossy) - circles(ash), view).toBeGreaterThanOrEqual(24);
+      expect(circles(ash), view).toBe(
+        circles(part("pet-quillpup-snowball", view, on)),
+      );
+    }
+  });
+
+  it("paints what five more skins' words promise, in every view", () => {
+    const part = (id: string, view: PetView, name: string) =>
+      petLayers(skin(id), "t", view).layers.find(([n]) => n === name)?.[1] ??
+      "";
+    const count = (svg: string, bit: string) => svg.split(bit).length - 1;
+    for (const view of PET_VIEWS) {
+      // World Seed: "stars grow on its leaves" (two on each leaf).
+      const seed = skin("pet-sproutling-worldseed");
+      expect(seed.motif).toBe("stars");
+      expect(
+        count(part(seed.id, view, "top"), `fill="${seed.colors.trim}"`),
+        view,
+      ).toBe(4);
+      expect(count(part("pet-sproutling-fairy", view, "top"), "<polygon")).toBe(
+        0,
+      );
+      // Void Howler: "howls at a moon from another sky", behind its quills.
+      expect(skin("pet-quillpup-voidhowler").motif).toBe("voidmoon");
+      const quills = part("pet-quillpup-voidhowler", view, "quills");
+      expect(quills.indexOf(" A 11 11 "), view).toBeGreaterThan(-1);
+      // Drawn before its quills, so they cover its edge.
+      expect(quills.indexOf(" A 11 11 "), view).toBeLessThan(
+        quills.indexOf('stroke-width="1.6" stroke-linejoin="round"'),
+      );
+      expect(part("pet-quillpup-dragonling", view, "quills")).not.toContain(
+        " A 11 11 ",
+      );
+    }
+    // Frost Knight: "its helm never thaws": snow on its helm, icicles at
+    // its brim, from the front and in profile; Little Knight's stays bare.
+    expect(skin("pet-quillpup-frostknight").motif).toBe("frost");
+    for (const view of ["front", "side"] as PetView[]) {
+      expect(
+        layer("pet-quillpup-frostknight", view, "accFront"),
+        view,
+      ).toContain("#f4fbff");
+      expect(
+        layer("pet-quillpup-knight", view, "accFront"),
+        view,
+      ).not.toContain("#f4fbff");
+    }
+    // Firefly Night: "glows softly after sundown": its drop lit, its glow
+    // wide; Morning Dew's drop keeps its small glow.
+    expect(skin("pet-sproutling-firefly").motif).toBe("firefly");
+    expect(layer("pet-sproutling-firefly", "front", "accFront")).toContain(
+      'r="15"',
+    );
+    expect(layer("pet-sproutling-dew", "front", "accFront")).not.toContain(
+      'r="15"',
+    );
+    // Golden Fortress: "a shell of solid gold": a bright gold, not bronze.
+    const [r, g, b] = (
+      skin("pet-shellkin-fortress").colors.accent.match(/[0-9a-f]{2}/gi) ?? []
+    ).map((h) => parseInt(h, 16));
+    expect((0.2126 * r + 0.7152 * g + 0.0722 * b) / 255).toBeGreaterThan(0.55);
+  });
+
   it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
     const sun = skin("pet-sproutling-sunflower");
     const crown = layer(sun.id, "front", "accFront");

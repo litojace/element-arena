@@ -15,6 +15,8 @@ const duel = (enemy: CharacterId = "terradon") => {
   a.add("me", "Me", "voltkit");
   a.add("them", "Them", enemy);
   a.start();
+  // These tests aim at the old Classic's blocks (LEGACY_ARENAS, frozen).
+  a.legacyCourts = true;
   a.phase = "playing";
   a.deadline = 999;
   const [me, them] = a.players;

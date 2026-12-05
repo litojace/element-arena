@@ -3,6 +3,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
 import {
   MASTERY_REWARDS,
+  MASTERY_RULE,
   MASTERY_TIERS,
 } from "../../packages/shared/src/accounts";
 import { titleTier } from "../../packages/shared/src/title-tier";
@@ -13,12 +14,17 @@ import { titleTier } from "../../packages/shared/src/title-tier";
 let db: PGlite;
 const ana = "00000000-0000-4000-8000-000000001401";
 let serial = 0;
-const play = async (character = "voltkit", n = 1) => {
+/** Matches with a fighter: against people, or a bot at `bot`. */
+const play = async (
+  character = "voltkit",
+  n = 1,
+  bot: "easy" | "normal" | "hard" | null = null,
+) => {
   for (let i = 0; i < n; i++) {
     const id = `mastery-${++serial}`;
     await db.query(
-      "insert into public.arena_matches(id, mode, summary) values ($1, 'duel', '{}')",
-      [id],
+      "insert into public.arena_matches(id, mode, vs_bot, summary) values ($1, 'duel', $2, $3::jsonb)",
+      [id, bot !== null, JSON.stringify({ bot })],
     );
     await db.query(
       "insert into public.arena_match_players(match_id, player_id, character, team, won) values ($1, $2, $3, 0, true)",
@@ -119,6 +125,14 @@ it("the migration pays matches already played, once", async () => {
   await db.exec("commit");
   await db.exec(sql);
   await db.exec(sql);
+  // It put back its own versions of functions later migrations replaced:
+  // run those again, so the tests after this one see production's.
+  for (const f of (await readdir("supabase/migrations"))
+    .filter(
+      (f) => f.endsWith(".sql") && f > "20261202093000_mastery_rewards.sql",
+    )
+    .sort())
+    await db.exec(await readFile(`supabase/migrations/${f}`, "utf8"));
   expect((await paid()).map((r) => r.ref)).toEqual([
     "tidefin:bronze",
     "tidefin:silver",
@@ -127,4 +141,86 @@ it("the migration pays matches already played, once", async () => {
   await db.exec(
     `begin;delete from public.arena_coin_ledger where player_id='${ana}';delete from public.arena_mythic_shard_ledger where player_id='${ana}';delete from public.arena_mythic_shards where player_id='${ana}';delete from public.arena_matches where id like 'mastery-%';commit;begin`,
   );
+});
+
+it("counts matches against people and Normal or Hard bots, not Easy ones", async () => {
+  expect(MASTERY_RULE.botLevels).toEqual(["normal", "hard"]);
+  await play("glacelle", 10, "easy");
+  expect(await paid()).toEqual([]);
+  await play("glacelle", 2, "normal");
+  await play("glacelle", 2, "hard");
+  expect(await paid()).toEqual([]);
+  await play("glacelle", 1);
+  expect((await paid()).map((r) => r.ref)).toEqual(["glacelle:bronze"]);
+  // Your records say the same: 15 played, 5 that count.
+  await db.exec(
+    `select set_config('request.jwt.claim.sub','${ana}',false);set role authenticated`,
+  );
+  const progress = (
+    await db.query<{ v: { fighters: Record<string, object> } }>(
+      "select public.arena_my_progress() v",
+    )
+  ).rows[0].v;
+  expect(progress.fighters.glacelle).toMatchObject({
+    matches: 15,
+    mastery: 5,
+  });
+  await db.exec("reset role");
+});
+
+it("matches from before the rule all still count", async () => {
+  await play("halcyra", 4, "easy");
+  // As if those were played before the migration first ran.
+  await db.query(
+    "update public.arena_matches set played_at = (select since from public.arena_mastery_since) - interval '1 day' where id in (select match_id from public.arena_match_players where player_id=$1 and character='halcyra')",
+    [ana],
+  );
+  await play("halcyra", 1, "easy");
+  expect(await paid()).toEqual([]);
+  await play("halcyra", 1, "normal");
+  // 4 old + 1 Normal: Bronze (the new Easy match doesn't count).
+  expect((await paid()).map((r) => r.ref)).toEqual(["halcyra:bronze"]);
+});
+
+it("pays a tier's shards as coins when its fighter's Mythical is owned", async () => {
+  await db.query(
+    "insert into public.arena_owned_items(player_id, item_id) values ($1, 'voltkit-stormcrown')",
+    [ana],
+  );
+  await play("voltkit", 15);
+  expect(await shards()).toBe(0);
+  const extra = (
+    await db.query<{ ref: string; amount: number }>(
+      "select ref, amount from public.arena_coin_ledger where player_id=$1 and reason='mastery-shards'",
+      [ana],
+    )
+  ).rows;
+  expect(extra).toEqual([
+    {
+      ref: "voltkit:silver",
+      amount: MASTERY_REWARDS.Silver.shards * MASTERY_RULE.coinsPerShard,
+    },
+  ]);
+  expect((await paid()).map((r) => r.ref)).toEqual([
+    "voltkit:bronze",
+    "voltkit:silver",
+  ]);
+});
+
+it("pays only the shards that don't fit as coins", async () => {
+  await db.query(
+    "insert into public.arena_mythic_shards(player_id, champion, shards) values ($1, 'cindrake', 296)",
+    [ana],
+  );
+  await play("cindrake", 15);
+  expect(await shards("cindrake")).toBe(300);
+  const extra = (
+    await db.query<{ amount: number }>(
+      "select amount from public.arena_coin_ledger where player_id=$1 and reason='mastery-shards'",
+      [ana],
+    )
+  ).rows.map((r) => r.amount);
+  expect(extra).toEqual([
+    (MASTERY_REWARDS.Silver.shards - 4) * MASTERY_RULE.coinsPerShard,
+  ]);
 });

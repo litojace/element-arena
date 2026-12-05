@@ -1731,7 +1731,7 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
   stoneskin: {
     name: "Stoneskin",
     text: "Take {v} less damage.",
-    tag: "Defence",
+    tag: "Defense",
     values: [0.1, 0.18, 0.25],
     unit: "percent",
   },
@@ -1780,7 +1780,7 @@ export const SPIRE_BLESSINGS: Record<SpireBlessingId, SpireBlessing> = {
   bastion: {
     name: "Bastion",
     text: "Once a floor, a shield guards you for {v} s when your health drops below 30%.",
-    tag: "Defence",
+    tag: "Defense",
     values: [3, 4, 5],
     unit: "flat",
   },
