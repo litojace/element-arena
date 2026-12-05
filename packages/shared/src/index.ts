@@ -213,9 +213,15 @@ export const STATUS_RULES = {
   giantSpeed: 1.4,
   /** Mountain Wake's size: its hit radius and how big it is drawn (×). */
   giantSize: 1.5,
-  /** Damage multiplier while Facet Guard is active. */
+  /** Damage multiplier while Facet Guard is active, for shots and beams. */
   counterReduction: 0.5,
-  counterReflection: 0.2,
+  /**
+   * The same for a strike up close (a kind it doesn't refract): it guards
+   * against shots, so a brawler's hits only lose 30% (5 Dec 2026).
+   */
+  counterStrikeReduction: 0.7,
+  /** Share of a refracted shot that goes back to the shooter. */
+  counterReflection: 0.35,
   /** Damage multiplier while Wing Cloak is active. */
   shieldReduction: 0.4,
   /** Kindle: outgoing damage multiplier and basic attack interval multiplier. */
@@ -829,7 +835,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "lightning-rod",
         "Lightning Rod",
         "zone",
-        8,
+        10,
         10,
         "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralyzed. Walls cut the line.",
         // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
@@ -1106,7 +1112,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "counter",
         0,
         15,
-        "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
+        "Vault toward your aim. For 1.6 seconds, shots deal half damage and 35% bounces back; hits up close deal 30% less.",
         { duration: 1.6, lunge: 240, speed: 900 },
       ),
       ability(

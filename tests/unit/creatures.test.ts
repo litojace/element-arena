@@ -225,7 +225,8 @@ it("applies counter, barrier and grounded area counterplay on the server", () =>
   guard.cast(p, CHARACTERS.auralynx.skills[2]);
   guard.damage(p, 20, "two");
   expect(p.hp).toBe(CHARACTERS.auralynx.health - 10);
-  expect(guard.players[1].hp).toBe(CHARACTERS.voltkit.health - 4);
+  // 35% of a refracted hit goes back.
+  expect(guard.players[1].hp).toBe(CHARACTERS.voltkit.health - 7);
   const shield = duel("mystowl"),
     m = shield.players[0];
   shield.cast(m, CHARACTERS.mystowl.skills[2]);

@@ -81,7 +81,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.shatter-paw": "앞발 강타! 크게 넉백시키고 잠깐 기절시켜요.",
   "skills.name.facet-guard": "패싯 가드",
   "skills.text.facet-guard":
-    "조준 방향으로 뛰어들어요. 1.6초 동안 받는 피해가 절반이 되고 투사체의 20%를 튕겨 내요.",
+    "조준 방향으로 뛰어들어요. 1.6초 동안 투사체 피해는 절반이 되고 35%를 튕겨 내요. 근접 공격 피해는 30% 줄어요.",
   "skills.name.crystal-cage": "수정 감옥",
   "skills.text.crystal-cage":
     "2.5초 동안 주변에 수정 고리가 솟아요. 아무것도 넘지 못해요. 안에 있는 적은 피해를 입고 끌려와요.",

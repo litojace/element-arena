@@ -81,7 +81,7 @@ const lines: Lines<typeof skills> = {
     "Một cú vả vuốt: đẩy lùi cực mạnh và choáng chốc lát.",
   "skills.name.facet-guard": "Khiên Mặt Ngọc",
   "skills.text.facet-guard":
-    "Bật về hướng ngắm. Trong 1,6 giây, chỉ nhận nửa dame và phản lại 20% phát bắn.",
+    "Bật về hướng ngắm. Trong 1,6 giây, phát bắn chỉ gây nửa dame và bị phản lại 35%; đòn cận chiến gây ít hơn 30%.",
   "skills.name.crystal-cage": "Lồng Pha Lê",
   "skills.text.crystal-cage":
     "Một vòng pha lê mọc lên quanh bạn trong 2,5 giây: không gì vượt qua được. Địch bên trong nhận dame và bị hút vào.",

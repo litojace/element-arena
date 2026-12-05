@@ -121,7 +121,7 @@ describe("authoritative simulation", () => {
       source = p.hp;
     a.damage(q, 20, p.id);
     expect(q.hp).toBe(hp - 10);
-    expect(p.hp).toBe(source - 4);
+    expect(p.hp).toBe(source - 7); // 35% of it is refracted back
     a.status(q, "slow", 1);
     a.status(q, "haste", 1);
     expect(q.statuses.map((s) => s.kind)).toContain("slow");

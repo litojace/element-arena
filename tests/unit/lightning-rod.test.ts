@@ -49,13 +49,13 @@ describe("Lightning Rod", () => {
     const hp = them.hp;
     a.cast(me, rod);
     a.tick();
-    expect(hp - them.hp).toBe(8);
+    expect(hp - them.hp).toBe(rod.damage);
     expect(a.has(them, "paralysis")).toBe(true);
     // Still on the line: not again until half a second has passed.
     ticks(a, 10);
-    expect(hp - them.hp).toBe(8);
+    expect(hp - them.hp).toBe(rod.damage);
     ticks(a, 6);
-    expect(hp - them.hp).toBe(16);
+    expect(hp - them.hp).toBe(rod.damage * 2);
   });
   it("misses an enemy off the line, and Voltkit sweeps it onto them", () => {
     const { a, me, them } = duel();
@@ -69,7 +69,7 @@ describe("Lightning Rod", () => {
     // through (400, 300), where the enemy stands.
     place(me, 200, Y + 300, 600, Y);
     a.tick();
-    expect(hp - them.hp).toBe(8);
+    expect(hp - them.hp).toBe(rod.damage);
   });
   it("is cut by a wall in between", () => {
     const { a, me, them } = duel();

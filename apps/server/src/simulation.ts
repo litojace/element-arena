@@ -1174,7 +1174,12 @@ export class Arena {
           (s) => !(s.kind === "mark" && s.by === source!.id),
         );
     }
-    if (counter) dealt *= STATUS_RULES.counterReduction;
+    // Facet Guard halves shots and beams; a strike up close loses less.
+    if (counter)
+      dealt *=
+        ability && UNREFRACTED.includes(ability.kind)
+          ? STATUS_RULES.counterStrikeReduction
+          : STATUS_RULES.counterReduction;
     if (this.has(target, "shield")) dealt *= STATUS_RULES.shieldReduction;
     if (this.has(target, "sleep")) dealt *= STATUS_RULES.sleepVulnerability;
     if (this.has(target, "shell")) dealt *= STATUS_RULES.shellReduction;
@@ -1283,7 +1288,7 @@ export class Arena {
           PET_POWERS.mend.heal,
         "pet-mend",
       );
-    // Facet Guard refracts shots and beams; a strike up close is only halved.
+    // Facet Guard refracts shots and beams; a strike up close only loses 30%.
     // A raid boss's attacks (no champion ability) are refracted too.
     if (
       counter &&

@@ -81,7 +81,7 @@ const lines: Lines<typeof skills> = {
     "Un zarpazo aplastante: empuje enorme y un aturdimiento breve.",
   "skills.name.facet-guard": "Guardia Facetada",
   "skills.text.facet-guard":
-    "Lánzate hacia donde apuntas. Por 1.6 segundos, recibes la mitad del daño y reflejas el 20% de los disparos.",
+    "Lánzate hacia donde apuntas. Por 1.6 segundos, los disparos te hacen la mitad del daño y reflejas el 35%; los golpes de cerca, un 30% menos.",
   "skills.name.crystal-cage": "Jaula de Cristal",
   "skills.text.crystal-cage":
     "Un anillo de cristal se alza a tu alrededor por 2.5 segundos: nada lo cruza. Los enemigos dentro reciben daño y son atraídos.",

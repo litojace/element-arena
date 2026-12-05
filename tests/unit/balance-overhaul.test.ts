@@ -113,7 +113,7 @@ describe("Ink Cloud", () => {
 });
 
 describe("Facet Guard", () => {
-  it("refracts shots, only halves strikes up close, and vaults Auralynx", () => {
+  it("refracts shots, cuts strikes up close by less, and vaults Auralynx", () => {
     const hit = (by: CharacterId) => {
       const a = arena("auralynx", by);
       const [me, them] = a.players;
@@ -121,13 +121,21 @@ describe("Facet Guard", () => {
       expect(a.has(me, "counter")).toBe(true);
       // It vaults toward the aim behind the guard.
       expect(me.dashUntil).toBeGreaterThan(a.time);
-      const before = them.hp;
+      const [mine, theirs] = [me.hp, them.hp];
       a.damage(me, 20, "them", CHARACTERS[by].basic);
-      return before - them.hp;
+      return { taken: mine - me.hp, back: theirs - them.hp };
     };
-    // A shot (Voltkit's Spark Dart): 20% of it comes back.
-    expect(hit("voltkit")).toBeCloseTo(20 * STATUS_RULES.counterReflection);
-    // A strike (Cindrake's Cinder Snap): nothing comes back.
-    expect(hit("cindrake")).toBe(0);
+    // A shot (Voltkit's Spark Dart): halved, and 35% of it comes back.
+    expect(STATUS_RULES.counterReduction).toBe(0.5);
+    expect(STATUS_RULES.counterReflection).toBe(0.35);
+    const shot = hit("voltkit");
+    expect(shot.taken).toBeCloseTo(10);
+    expect(shot.back).toBeCloseTo(7);
+    // A strike (Cindrake's Cinder Snap): 30% less, nothing comes back (5 Dec
+    // 2026: halving strikes too made Auralynx beat every brawler).
+    expect(STATUS_RULES.counterStrikeReduction).toBe(0.7);
+    const strike = hit("cindrake");
+    expect(strike.taken).toBeCloseTo(14);
+    expect(strike.back).toBe(0);
   });
 });

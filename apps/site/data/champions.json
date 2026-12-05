@@ -32,7 +32,7 @@
         "icon": "lightning-rod",
         "description": "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralyzed. Walls cut the line.",
         "kind": "zone",
-        "damage": 8,
+        "damage": 10,
         "cooldown": 10,
         "status": "paralysis"
       },
@@ -514,7 +514,7 @@
       {
         "name": "Facet Guard",
         "icon": "facet-guard",
-        "description": "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
+        "description": "Vault toward your aim. For 1.6 seconds, shots deal half damage and 35% bounces back; hits up close deal 30% less.",
         "kind": "counter",
         "damage": 0,
         "cooldown": 15
