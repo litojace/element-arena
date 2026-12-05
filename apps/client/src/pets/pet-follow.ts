@@ -44,7 +44,7 @@ import {
   type PetTrick,
 } from "./pet-rig";
 import { PetRoam, stroll } from "./pet-roam";
-import { PetGait, petLift } from "./pet-gait";
+import { PET_FOLLOW_SCALE, PetGait, petLift } from "./pet-gait";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 
@@ -53,7 +53,7 @@ import { addCanvasTexture } from "../canvas-texture";
  * about 80% of it: some 35 px, three fifths of its champion, "a bit
  * smaller" (owner, 3 Dec). 34 px read as a toy at the champion's feet.
  */
-export const PET_SIZE = 44;
+export const PET_SIZE = Math.round(44 * PET_FOLLOW_SCALE);
 /**
  * How far behind and beside its champion it stands (world px): just
  * outside the champion's ground ring, never on its feet.
@@ -544,15 +544,16 @@ export class PetFollower {
     // (pet-art.ts, SHELLKIN_SHADOW); the others' as always.
     const span = petShadowSpan(this.skin, parts ? this.anim.view : drawn),
       face = parts ? this.anim.face : (spun?.flip ?? this.flip) ? -1 : 1,
-      sw = span ? (span.rx * 2 * PET_SIZE) / 100 : 26;
-    f.ground
-      .fillStyle(0x081f19, 0.3 * f.alpha * shade)
-      .fillEllipse(
-        this.x + (span ? (span.cx * face * PET_SIZE) / 100 : 0),
-        this.y,
-        sw * shade,
-        sw * f.flat * 1.6 * shade,
-      );
+      // (In the art's units, so it grows and shrinks with the pet.)
+      sw = ((span ? span.rx * 2 : 59) * PET_SIZE) / 100;
+    const sh = sw * f.flat * 1.6 * shade;
+    f.ground.fillStyle(0x081f19, 0.3 * f.alpha * shade).fillEllipse(
+      this.x + (span ? (span.cx * face * PET_SIZE) / 100 : 0),
+      // (A Shellkin's under its shell, its feet standing in it.)
+      this.y - (span ? (sh / 2) * span.up : 0),
+      sw * shade,
+      sh,
+    );
     const cy = this.y - lift - PET_SIZE * 0.4;
     if (proc && !f.reduced)
       f.fx.glow(this.x, cy, 26 + 20 * (1 - proc), this.procColor, 0.5 * proc);

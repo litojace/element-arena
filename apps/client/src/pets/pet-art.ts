@@ -2169,6 +2169,15 @@ ${bodyDefs(c, id)}
 }
 
 /**
+ * How far above its feet a Shellkin's shadow is centred, as a share of the
+ * shadow's depth (owner, 5 Dec: centred on its feet, half of it lay out in
+ * front of them, "hơi xa chân", not where a body standing there casts it).
+ * Its shell sits over the ground behind its front feet, so the shadow lies
+ * under the shell, its feet stand in it and only its rim shows past the
+ * toes; the shell hides the rest.
+ */
+export const SHELLKIN_SHADOW_UP = 0.7;
+/**
  * A Shellkin's shadow in each view, in the art's units (100 to its box),
  * the art facing its own way (left): as wide as its shell stands, centred
  * under it (owner, 5 Dec 2026: "chỉnh bóng rùa cho hợp lý với kích cỡ của
@@ -2179,12 +2188,15 @@ ${bodyDefs(c, id)}
  * behind it. Each picture keeps its own depth for the shadow (the Plaza's
  * ground is seen more from above than a match's).
  */
-export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
-  front: { cx: 0, rx: 40 },
-  front3q: { cx: 3, rx: 38.5 },
-  side: { cx: 10, rx: 40 },
-  back3q: { cx: 4, rx: 38 },
-  back: { cx: 0, rx: 40 },
+export const SHELLKIN_SHADOW: Record<
+  PetView,
+  { cx: number; rx: number; up: number }
+> = {
+  front: { cx: 0, rx: 40, up: SHELLKIN_SHADOW_UP },
+  front3q: { cx: 3, rx: 38.5, up: SHELLKIN_SHADOW_UP },
+  side: { cx: 10, rx: 40, up: SHELLKIN_SHADOW_UP },
+  back3q: { cx: 4, rx: 38, up: SHELLKIN_SHADOW_UP },
+  back: { cx: 0, rx: 40, up: SHELLKIN_SHADOW_UP },
 };
 /**
  * A pet's shadow in a view (art units, its centre's offset from the box's
@@ -2201,7 +2213,8 @@ function petShadowEllipse(skin: PetSkin, view: PetView) {
   const rx = span?.rx ?? 24;
   // As deep for its width as the others' (24 wide, 4.5 deep).
   const ry = span ? Math.round(rx * 0.19 * 10) / 10 : 4.5;
-  return `<ellipse class="pet-shadow" cx="${50 + (span?.cx ?? 0)}" cy="${span ? 92 : 93}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
+  const cy = span ? Math.round((92 - ry * span.up) * 10) / 10 : 93;
+  return `<ellipse class="pet-shadow" cx="${50 + (span?.cx ?? 0)}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
 }
 
 export function petSvg(skin: PetSkin, o: PetSvgOptions) {

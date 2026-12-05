@@ -45,7 +45,7 @@ import {
 } from "../pets/pet-rig";
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
 import { PetRoam, stroll } from "../pets/pet-roam";
-import { PetGait, petLift } from "../pets/pet-gait";
+import { PET_FOLLOW_SCALE, PetGait, petLift } from "../pets/pet-gait";
 export { petLift } from "../pets/pet-gait";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 import { petSkinName } from "../cosmetic-names";
@@ -54,7 +54,9 @@ import { petSkinName } from "../cosmetic-names";
  * The pet's box in Plaza px (the art's 100 units). The drawn pet fills
  * about 80% of it: three fifths of a fighter, as in a match.
  */
-export const PLAZA_PET_PX = Math.round(PLAZA_SPRITE_PX * 0.62);
+export const PLAZA_PET_PX = Math.round(
+  PLAZA_SPRITE_PX * 0.62 * PET_FOLLOW_SCALE,
+);
 /** How far behind its person it stands, and a step nearer the viewer. */
 export const PLAZA_PET_BEHIND = 40;
 const PLAZA_PET_NEAR = 6;
@@ -384,11 +386,21 @@ export class PlazaPet {
         rig ? this.anim.view : (turn?.view ?? this.view),
       ),
       face = rig ? this.anim.face : (turn?.flip ?? this.flip) ? -1 : 1,
-      w = (span ? (span.rx * s) / 100 : 13) * shade,
+      // (In the art's units, so it grows and shrinks with the pet.)
+      w = (((span?.rx ?? 25) * s) / 100) * shade,
       sx0 = span ? (span.cx * face * s) / 100 : 0;
     g.fillStyle = `rgba(8,31,25,${0.28 * shade})`;
     g.beginPath();
-    g.ellipse(this.x + sx0, this.y, w, w * 0.36, 0, 0, 7);
+    // (A Shellkin's under its shell, its feet standing in it.)
+    g.ellipse(
+      this.x + sx0,
+      this.y - (span ? w * 0.36 * span.up : 0),
+      w,
+      w * 0.36,
+      0,
+      0,
+      7,
+    );
     g.fill();
     const t = reduced ? 0 : time;
     let tilt = this.pose.tilt,

@@ -12,6 +12,14 @@
  */
 import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
 
+/**
+ * The size of a pet following someone (the Plaza, a match), against what it
+ * was (owner, 5 Dec 2026: "giảm kích cỡ pet đi theo tướng xuống 1 tí xíu
+ * để tiết kiệm space"). Its shadow, flight and steps scale with it. The
+ * Shop's stage shows it at its own size.
+ */
+export const PET_FOLLOW_SCALE = 1;
+
 export const PET_FLIGHT = {
   /** How high a flier flies (px: the Plaza's and the battle's). */
   height: 8,
@@ -49,7 +57,7 @@ export class PetGait {
   private springT = 9;
   constructor(skin: PetSkin) {
     this.flies = petFlies(skin);
-    this.height = flightHeight(skin);
+    this.height = flightHeight(skin) * PET_FOLLOW_SCALE;
   }
   /**
    * One frame: `going`, its person is on the move. A walker, or with Reduce
@@ -86,7 +94,10 @@ export class PetGait {
   /** How high it is (px) at clock `t` (s): its hover bobs only aloft. */
   lift(t: number) {
     if (!this.air) return 0;
-    return this.air * (this.height + Math.sin(t * 2.4) * PET_FLIGHT.hover);
+    return (
+      this.air *
+      (this.height + Math.sin(t * 2.4) * PET_FLIGHT.hover * PET_FOLLOW_SCALE)
+    );
   }
   /**
    * Its squash this frame, from its feet: down as it touches down, a quick
@@ -135,5 +146,5 @@ export function petLift(
     if (!stepping) ground = Math.abs(Math.sin(t * 11)) * (flies ? 4 : 1.2);
   } else if (flies && skin.motion === "hop")
     ground = Math.max(0, Math.sin(t * 3.2)) ** 3 * 5;
-  return (gait?.lift(t) ?? 0) + ground * (1 - air);
+  return (gait?.lift(t) ?? 0) + ground * PET_FOLLOW_SCALE * (1 - air);
 }

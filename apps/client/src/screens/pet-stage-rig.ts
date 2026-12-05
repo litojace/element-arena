@@ -31,7 +31,7 @@ import {
   type PetBone,
   type PetTrick,
 } from "../pets/pet-rig";
-import { PetGait } from "../pets/pet-gait";
+import { PET_FOLLOW_SCALE, PetGait } from "../pets/pet-gait";
 
 /** On the stage's svg once the canvas draws its pet. */
 export const RIGGED_CLASS = "is-rigged";
@@ -43,7 +43,7 @@ export const RIG_CANVAS_CLASS = "pet-stage-rig";
  */
 export const RIG_HEADROOM = 30;
 /** Art units per Plaza px (a pet's box there is 52 px): the same hop and flight. */
-const UNITS_PER_PX = 100 / 52;
+const UNITS_PER_PX = 100 / (52 * PET_FOLLOW_SCALE);
 /** Seconds between its acts (a turn, a trick, a flight). */
 export const STAGE_ACT_EVERY: readonly [number, number] = [4, 7];
 
@@ -210,7 +210,7 @@ export function createPetStageRig(env: StageEnv) {
     g.beginPath();
     g.ellipse(
       50 + (span ? span.cx * anim!.face : 0),
-      span ? 92 : 93,
+      span ? 92 - rx * 0.19 * span.up : 93,
       rx * shade,
       (span ? rx * 0.19 : 4.5) * shade,
       0,
