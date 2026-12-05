@@ -228,7 +228,7 @@ const POSTS = [
     art: screen("ffa/011.png"),
     eyebrow: "Free-for-all",
     title: "Four fighters. One winner.",
-    line: "Everyone against everyone in the Ember Forge.",
+    line: "Everyone against everyone in the Sweet Kitchen.",
   },
   {
     id: 8,
