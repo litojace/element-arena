@@ -306,11 +306,12 @@
    ellipse nhẹ ở chỗ bóng mỗi nhân vật"), so each one reads as standing in
    its own spot, on a light floor or a dark deck alike: the shadow fades
    out, a cream band glows at the ellipse's rim, and a faint ink line
-   outside it keeps the band visible on pale wood and sand. Not under the
-   INVITE: nobody stands there yet. */
+   outside it keeps the band visible on pale wood and sand. The INVITE's
+   spot wears the same ring, fainter (owner, 5 Dec: a soft shadow under
+   it too, so the seat reads as a place waiting for a friend). */
 :root[data-ui="poster"]
   .lobby-layer
-  :is(.lobby-floor, .lobby-member .lobby-podium) {
+  :is(.lobby-floor, .lobby-member .lobby-podium, .lobby-podium.is-open) {
   background: radial-gradient(
     closest-side,
     rgba(0, 0, 0, 0.36),
@@ -321,6 +322,10 @@
     rgba(13, 13, 15, 0.12) 97%,
     transparent 100%
   );
+}
+:root[data-ui="poster"] .lobby-layer .lobby-podium.is-open {
+  box-shadow: none;
+  opacity: 0.6;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot {
   /* An open seat: a bare plus and word on the stage, no card, no pill
