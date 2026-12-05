@@ -27,21 +27,9 @@ import { petBadge, petLine } from "../../apps/client/src/pets/pet-badge";
 // Pets beyond the match (docs/pets.md, owner 4 Dec): in the Plaza and on
 // player cards.
 
-describe("the townsfolk's pets", () => {
-  const withPets = TOWNSFOLK.filter((f) => f.pet);
-
-  it("some walk one, each a Common or Rare skin of its own species", () => {
-    expect(withPets.length).toBeGreaterThan(0);
-    for (const f of withPets) {
-      const skin = PET_SKIN_BY_ID[f.pet!.skin];
-      expect(skin, f.pet!.skin).toBeDefined();
-      expect(skin.species).toBe(f.pet!.species);
-      // A showcase, not the Shop's best: the bought top tiers stay players'.
-      expect(["common", "rare"]).toContain(skin.rarity);
-    }
-  });
-
-  it("their profiles carry it into the Plaza", () => {
+describe("the townsfolk", () => {
+  // Owner, 4 Dec 2026: "đừng cho NPC plaza có pet để đỡ bị rối".
+  it("walk no pets: the Plaza's pets are players'", () => {
     const world = new PlazaWorld(() => 0.5);
     world.join(
       "me",
@@ -57,13 +45,9 @@ describe("the townsfolk's pets", () => {
       Date.parse("2026-11-02T21:16:00.000Z"),
     );
     const folk: any[] = (world as any).copies.get(1).folk;
-    for (const def of withPets) {
-      const f = folk.find((o) => o.profile.name === def.name);
-      if (!f) continue;
-      expect(f.profile.pet).toEqual(def.pet);
-      // A copy: a profile never shares the roster's object.
-      expect(f.profile.pet).not.toBe(def.pet);
-    }
+    expect(folk.length).toBeGreaterThan(0);
+    for (const f of folk) expect(f.profile.pet, f.profile.name).toBeUndefined();
+    for (const def of TOWNSFOLK) expect(def).not.toHaveProperty("pet");
   });
 });
 
