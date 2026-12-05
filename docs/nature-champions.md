@@ -10,7 +10,7 @@ games but none of their characters.
 
 | Champion | Role              | Creature                                        | What no one else does                                                                                                           |
 | -------- | ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Pangrove | Armoured burrower | Pangolin with living leaf scales and a sprout   | **Armour plates** it spends as blades; **tunnels** where nothing can hit it; a **grappling tongue**; a **storm of leaf blades** |
+| Pangrove | Armored burrower | Pangolin with living leaf scales and a sprout   | **Armour plates** it spends as blades; **tunnels** where nothing can hit it; a **grappling tongue**; a **storm of leaf blades** |
 | Mossloth | Time gardener     | Three-toed sloth with a moss garden on its back | **Moss** that grows while it stands still; **seeds that grow**; a **time bubble**; **swapping places**                          |
 
 ## Kits

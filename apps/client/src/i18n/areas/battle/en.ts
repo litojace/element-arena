@@ -39,9 +39,9 @@ export const battle = {
   "battle.touch.on": "Touch controls: ON",
   "battle.touch.off": "Touch controls: OFF",
   "battle.touch.noFullscreen":
-    "Use Add to Home Screen for standalone play. This browser does not support fullscreen.",
+    "This browser can't go fullscreen. Add the game to your Home Screen to play it full size.",
   "battle.touch.fullscreenFailed":
-    "Fullscreen is unavailable here. Touch controls still work in the browser.",
+    "Fullscreen isn't available here, but touch controls still work in the browser.",
   "battle.touch.ultReady": "{name} · ultimate ready",
   "battle.touch.charging": "{name} · charging {meter}",
   "battle.touch.chargingEx": "{name} · charging {meter} · tap to arm EX",
@@ -51,7 +51,7 @@ export const battle = {
 
   "battle.picker.last": "{name}, played last",
   "battle.picker.rematch": "Rematch with {name}",
-  "battle.picker.note": "Pick one and the rematch starts with it.",
+  "battle.picker.note": "Pick one to run it back with.",
 
   "battle.prism.turn": "Turn mirror",
   "battle.prism.turn.title": "Attack the nearby mirror to rotate it 45°",
