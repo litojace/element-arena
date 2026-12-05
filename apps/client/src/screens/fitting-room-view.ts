@@ -81,7 +81,7 @@ import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
-import { menuIcon } from "../menu-icons";
+import { coinIcon, menuIcon } from "../menu-icons";
 import { petStageMarkup, petsBody, petsFoot, type PetsView } from "./pets-view";
 import type { PetState } from "../../../../packages/shared/src/pets";
 import {
@@ -1224,7 +1224,7 @@ function filters(
             "price",
             t("fighters.order.cheapest"),
             t("fighters.order.cheapestFirst"),
-            '<i class="ui-coin" aria-hidden="true"></i>',
+            coinIcon(),
           ],
         ] as const
       )
