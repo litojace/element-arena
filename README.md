@@ -34,6 +34,10 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 - **Dens**: the Lobby stands in a room you pick with the sofa beside the Lobby tab, the top bar right on its wall. The Clubhouse, Locker Room and Treehouse are free; the Dojo and the Beach Hut open at levels 8 and 15; the Snow Cabin, Rooftop and Space Deck cost 1,500, 2,500 and 3,500 coins, and the dearer the den, the more there is to see and the more it moves (falling petals, waves and gulls, a crackling fire and snow, shooting stars, a hovering robot). Everything in a den stands back by the wall, so the floor in front is the party's. In a party everyone hangs out in the leader's den.
 
 <p align="center">
+  <img src="docs/readme/play-modes.webp" width="49%" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays: four big cards (Quick Match, 2v2 Teams, Free-for-all and the new Roulette with a big question mark over a reel of fighters), and a row of coloured tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids, Spire, Plaza and Private room.">
+  <img src="docs/readme/pick-room.webp" width="49%" alt="The 2v2 pick room: the blue team's seats on the left, the red team's hidden picks as question marks on the right, Cindrake in the middle on a lit stage with Lock in under it, its card beside it with Fire and Close range, three stat bars, five skill icons and its combo, every fighter in two rows below and a 24-second pick clock on top.">
+</p>
+<p align="center">
   <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close.">
 </p>
 

@@ -290,11 +290,15 @@
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px 0 var(--ink);
 }
-/* PLAY alone under the stage (its modes are PLAY's mode screen). */
+/* PLAY alone under the stage (its modes are PLAY's mode screen); its
+   width a variable, for what stands beside it on that row. */
+:root[data-ui="poster"] .lobby-layer.is-folded {
+  --fold-play-w: clamp(180px, 26vw, 240px);
+}
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-play {
   grid-template-columns: minmax(0, 1fr);
   align-items: stretch;
-  width: clamp(180px, 26vw, 240px);
+  width: var(--fold-play-w);
 }
 /* Golden Hour beside PLAY, level with it, on the floor (above it, it sat
    on the right-hand member's name). */
