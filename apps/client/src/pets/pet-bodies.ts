@@ -330,10 +330,29 @@ function leaf(p: P, dir: 1 | -1, x: number, y0: number) {
     `<path d="M${x + dir * 3} ${y0 - 6.5} C ${x + dir * 6} ${y0 - 12} ${x + dir * 11} ${y0 - 14.6} ${x + dir * 15} ${y0 - 13.4}" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".45"/>`
   );
 }
+/**
+ * Where each view draws the sprout: its stem's x and how much the view
+ * narrows it (a dewdrop worn on a leaf sits by it: pet-art.ts).
+ */
+export const SPROUT_AT: Record<BodyView, { x: number; k: number }> = {
+  front: { x: 50, k: 1 },
+  front3q: { x: 50.5, k: 0.8 },
+  side: { x: 51.5, k: 1 },
+  back3q: { x: 50.5, k: 0.8 },
+  back: { x: 50, k: 1 },
+};
+/** Where its leaves join the stem (lower under a hat). */
+export const sproutLeafY = (hat: boolean) => (hat ? 26.5 : 30);
+/** The view's sprout, at SPROUT_AT. */
+const sproutIn = (p: P, view: BodyView, hat: boolean) => {
+  const { x, k } = SPROUT_AT[view];
+  const s = sprout(p, x, hat);
+  return k === 1 ? s : squeeze(s, x, k);
+};
 /** The sprout: a stem, two leaves, a bud between, a dewdrop on one. */
 function sprout(p: P, x: number, hat: boolean) {
   const { c, line } = p;
-  const y0 = hat ? 26.5 : 30;
+  const y0 = sproutLeafY(hat);
   const stem = `M${x} ${hat ? 31 : 37} C ${x - 0.6} ${hat ? 29.4 : 34} ${x + 0.8} ${y0 + 1.4} ${x} ${y0 - 1}`;
   return (
     `<g class="pet-sprout">` +
@@ -443,7 +462,7 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
       ["footL", foot(43, 85.4, 6.4, u(p, "foot"))],
       ["armL", arm(51, 68.5, 12, u(p, "seed"))],
       ["eyes", eyes(eyeSprout(p, 35.8, 57.2, 4.6, 5.8, -1))],
-      ["top", sprout(p, 51.5, hat)],
+      ["top", sproutIn(p, "side", hat)],
     ];
   }
   if (view === "front3q") {
@@ -474,7 +493,7 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
           eyeSprout(p, 30.6, 57.4, 2.8, 5.6, -1),
         ),
       ],
-      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)],
+      ["top", sproutIn(p, "front3q", hat)],
     ];
   }
   if (view === "back3q") {
@@ -497,7 +516,7 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
       ["body", body],
       ["footL", foot(41.5, 85.2, 6, u(p, "foot"))],
       ["armL", arm(31, 67, 18, u(p, "seed"))],
-      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)],
+      ["top", sproutIn(p, "back3q", hat)],
     ];
   }
   if (view === "back") {
@@ -517,7 +536,7 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
       ["armL", arm(25.5, 66, 25, u(p, "seed"))],
       ["armR", arm(74.5, 66, -25, u(p, "seed"))],
       ["body", body],
-      ["top", sprout(p, 50, hat)],
+      ["top", sproutIn(p, "back", hat)],
     ];
   }
   const body =
@@ -545,7 +564,7 @@ export function sproutlingBody(p: P, hat: boolean, view: BodyView): BodyLayers {
         eyeSprout(p, 60, 57.6, 5.4, 6, 1),
       ),
     ],
-    ["top", sprout(p, 50, hat)],
+    ["top", sproutIn(p, "front", hat)],
   ];
 }
 
