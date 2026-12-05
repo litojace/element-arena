@@ -309,7 +309,7 @@ function seats(d: RoomData) {
  * Settings, Invite and Leave live here. Chat is the button in the banner's
  * other corner (chat/chat.css places it).
  */
-export function more(d: RoomData) {
+export function more(d: RoomData, o: { leave?: boolean } = {}) {
   const full = d.seats.length >= roomSize(d.mode).seats;
   const item = (
     id: string,
@@ -324,9 +324,20 @@ export function more(d: RoomData) {
     ...(d.watch || full
       ? []
       : [item("invite", "add-friend", t("hub.room.menu.invite"))]),
-    d.watch
-      ? item("stop-watching", "stop-watching", t("settings.stopWatching"), true)
-      : item("leave", "leave", t("hub.room.menu.leave"), true),
+    // The pick room has its own red Leave beside the menu: one control
+    // for one job (CLAUDE.md, design rule 6), so its menu leaves it out.
+    ...(o.leave === false
+      ? []
+      : [
+          d.watch
+            ? item(
+                "stop-watching",
+                "stop-watching",
+                t("settings.stopWatching"),
+                true,
+              )
+            : item("leave", "leave", t("hub.room.menu.leave"), true),
+        ]),
   ];
   return `<button type="button" class="room-more" data-room-more aria-label="${t("hub.room.menu.aria")}" aria-haspopup="menu" aria-expanded="${!!d.menu}">${menuIcon("more")}</button>${d.menu ? `<div class="room-menu" role="menu" aria-label="${t("hub.room.menu")}">${items.join("")}</div>` : ""}`;
 }
