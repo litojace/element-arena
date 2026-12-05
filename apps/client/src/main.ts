@@ -1792,11 +1792,56 @@ let roomWatchTemplate: HTMLElement | undefined;
  * markup as last drawn, and the pick clock's end (performance.now()).
  */
 let pickFocus: CharacterId | undefined;
+/** The skill whose words are open in the pick room (a tap on a phone). */
+let pickSkillOpen: import("./skills-window").SkillSlot | undefined;
 let pickRoomCode = "";
 let pickTemplate: HTMLElement | undefined;
 let pickClockEnd: number | undefined;
 let pickClockSeen: Snapshot | undefined;
 let pickClockTimer: ReturnType<typeof setInterval> | undefined;
+/**
+ * The pick room's live fighter (shop-preview.ts, as the roster's stage):
+ * mounted once, moved to each new stage as the fighter on show changes,
+ * dropped when the room goes. Not on Low graphics (the still fighter).
+ */
+let pickRig: import("./shop-preview").ShopPreviewHandle | undefined;
+let pickRigHost: Element | null = null;
+let pickRigLoading = false;
+function dropPickRig() {
+  pickRig?.();
+  pickRig = undefined;
+  pickRigHost = null;
+}
+function syncPickRig(room: HTMLElement) {
+  if (lowGraphics()) return dropPickRig();
+  const stage = room.querySelector<HTMLElement>(".pr-stage");
+  const host = stage?.querySelector(".fighter-rig-stage") ?? null;
+  if (!stage || !host) return void pickRig?.suspend(true);
+  if (pickRig) {
+    if (host !== pickRigHost) {
+      pickRig.update(stage, "selection");
+      pickRigHost = host;
+    }
+    pickRig.suspend(false);
+    return;
+  }
+  if (pickRigLoading) return;
+  pickRigLoading = true;
+  void import("./shop-preview")
+    .then(({ mountShopPreview }) => {
+      pickRigLoading = false;
+      const now = $("menu").querySelector<HTMLElement>(
+        ":scope > .room-screen.is-pick .pr-stage",
+      );
+      if (!now || pickRig) return;
+      pickRig = mountShopPreview(now, "selection");
+      pickRigHost = now.querySelector(".fighter-rig-stage");
+    })
+    .catch(() => {
+      // The still fighter stays.
+      pickRigLoading = false;
+    });
+}
 /** In a PvP pick room, not yet locked in: the fighter you're looking at. */
 function pickShown() {
   return pickFocus && state?.phase === "lobby" && !state.raid && !myLocked()
@@ -1982,6 +2027,10 @@ function renderPickRoom() {
       saving: !!savingRoomPick,
     },
     mates: mateData() ?? {},
+    keys: rosterData().keys,
+    look: rosterData().look,
+    low: lowGraphics(),
+    skillOpen: pickSkillOpen,
     clock:
       pickClockEnd === undefined
         ? undefined
@@ -1992,6 +2041,7 @@ function renderPickRoom() {
   if (!room) {
     roomPicker?.close();
     roomPicker = undefined;
+    dropPickRig();
     menu.innerHTML = `<div class="room-screen is-pick ui" data-room-watch="false" data-graphics="${lowGraphics() ? "low" : "high"}">${markup}</div>`;
     room = menu.querySelector<HTMLElement>(":scope > .room-screen")!;
     room.addEventListener("click", onPickClick);
@@ -2001,19 +2051,38 @@ function renderPickRoom() {
     room
       .querySelector(".pr-tile.is-focus")
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    syncPickRig(room);
     return;
   }
   const next = parse(markup);
-  patch(room.querySelector(".pick-room")!, pickTemplate!, next);
+  // The live fighter's host is swapped whole when the fighter on show
+  // changes (its insides are the rig's canvas), then the rig moves to it.
+  patch(
+    room.querySelector(".pick-room")!,
+    pickTemplate!,
+    next,
+    ".shop-live-stage, .raid-cosmetic-preview, .fighter-rig-stage",
+  );
   pickTemplate = next;
+  syncPickRig(room);
 }
 /** The pick room's own buttons: look at a fighter, Lock in, Change, Leave. */
 function onPickClick(event: MouseEvent) {
   const b = (event.target as Element).closest<HTMLButtonElement>("button");
   if (!b || b.disabled) return;
   const d = b.dataset;
+  // A skill: on a phone its words open under the row of icons (no room
+  // for all five); a desktop shows them all anyway.
+  if (d.pickSkill !== undefined) {
+    const slot = (
+      d.pickSkill === "basic" ? "basic" : Number(d.pickSkill)
+    ) as import("./skills-window").SkillSlot;
+    pickSkillOpen = slot;
+    return refreshRoom();
+  }
   if (d.pickFocus) {
     audio.unlock();
+    pickSkillOpen = undefined;
     pickFocus = d.pickFocus as CharacterId;
     browseFighter(pickFocus);
     return refreshRoom();
@@ -4419,6 +4488,8 @@ async function startSpire(options: {
 }
 function renderMenu(revealSelection = false) {
   coach.stop();
+  // The pick room has gone: its live fighter goes with it.
+  if (pickRigHost && !pickRigHost.isConnected) dropPickRig();
   // In a raid room, the boss's atlas is painted ahead (boss-prepaint.ts).
   if (phaser()) kit.syncBossPrepaint(state);
   syncFighterArt();
@@ -4938,6 +5009,7 @@ const hudPhase = (phase: string) =>
   translated(`match.phase.${phase}`, phase.toUpperCase());
 function renderBattle() {
   document.body.classList.remove("home-active", "lobby-active", "gate-active");
+  dropPickRig();
   if (!state?.practice) document.body.classList.remove("practice-active");
   syncHubInBattle();
   if (state) {

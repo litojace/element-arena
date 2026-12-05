@@ -20,12 +20,17 @@
  * Styles: themes/poster/pick-room.css.
  */
 import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
+import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
+import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import { abilityIcon } from "../ability-icons";
-import { fighterArt, fighterPortrait, svgBackdrop } from "../fighter-art";
+import { fighterPortrait } from "../fighter-art";
+import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
+import { stageLight } from "../stage-light";
+import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { t } from "../i18n";
 import { menuIcon } from "../menu-icons";
-import { fighterBio, fighterRole, skillName } from "../skill-words";
-import { elementTag, esc } from "../ui/components";
+import { fighterRole, skillName, skillText } from "../skill-words";
+import { bar, elementTag, esc, type RarityName } from "../ui/components";
 import {
   firstTo,
   MODE_NAMES,
@@ -35,7 +40,7 @@ import {
   type RoomData,
   type RoomSeat,
 } from "./room-view";
-import { rangeBadge, rangeName } from "./roster-view";
+import { fighterStats, rangeBadge, rangeName } from "./roster-view";
 
 export interface PickRoomData {
   room: RoomData;
@@ -49,6 +54,14 @@ export interface PickRoomData {
   mates: Partial<Record<CharacterId, { name: string; locked: boolean }>>;
   /** Seconds left on the pick clock (a matchmade room), if it runs. */
   clock?: number;
+  /** Your keys for the skills, as the list shows them. */
+  keys: { skills: string[]; basic: string };
+  /** Your shared looks (Colors, aura…) for the live fighter. */
+  look: RaidLoadout;
+  /** Low graphics: the still fighter, no live rig. */
+  low: boolean;
+  /** The skill whose words are open (a phone shows them on a tap). */
+  skillOpen?: SkillSlot;
 }
 
 const PADLOCK =
@@ -165,30 +178,47 @@ function sides(d: RoomData) {
   ];
 }
 
-/** The fighter on show, as large as the middle allows, in your skin. */
-function splashArt(c: CharacterId, d: PickRoomData) {
-  const skin = d.looks[c] ?? undefined;
-  return svgBackdrop(
-    `pick-splash ${c} ${skin ? JSON.stringify(skin) : ""}`,
-    () => fighterArt(c, undefined, skin),
-    c,
-  );
-}
-
-function splash(d: PickRoomData) {
+/**
+ * The fighter on show (owner, 5 Dec 2026: "like the Shop"): on a stage lit
+ * by the rarity of the skin you wear on it, the live fighter in that skin
+ * moving as in the Shop and the roster (shop-preview.ts mounts on
+ * `.fighter-rig-stage`; main.ts keeps it across redraws), its name and
+ * role beside it (no skin words: owner, 5 Dec); every stat as a bar and every skill as a row,
+ * on show without a tap; Lock in under the stage.
+ */
+function show(d: PickRoomData) {
   const c = d.focus;
   const f = CHARACTERS[c];
-  const skills = [f.basic, ...f.skills];
+  const worn = d.looks[c] ?? null;
+  const skin = worn ? CHAMPION_SKIN_BY_ID[worn.skin] : undefined;
+  const rarity = (skin?.rarity ?? "common") as RarityName;
   const taken = d.mates[c]?.locked ? d.mates[c]!.name : undefined;
   const { ready, saving } = d.me;
   const cta = ready
-    ? `<button type="button" class="pr-cta is-ready" data-pick-change aria-label="${esc(t("hub.pick.changeAria", { name: f.name }))}">${menuIcon("check")}<span>${t("fighters.room.lockedIn")}</span></button><button type="button" class="pr-change" data-pick-change>${t("hub.pick.change")}</button>`
+    ? `<button type="button" class="pr-cta is-ready" data-pick-change aria-label="${esc(t("hub.pick.changeAria", { name: f.name }))}">${menuIcon("check")}<span>${t("fighters.room.lockedIn")}</span></button><button type="button" class="pr-change" data-pick-change aria-label="${t("hub.pick.change")}" title="${t("hub.pick.change")}">${menuIcon("again")}<span>${t("hub.pick.change")}</span></button>`
     : saving
       ? `<button type="button" class="pr-cta" disabled>${t("fighters.room.confirming")}</button>`
       : taken
         ? `<button type="button" class="pr-cta" disabled aria-label="${esc(t("fighters.room.takenName", { name: f.name }))}">${t("fighters.taken")}</button>`
         : `<button type="button" class="pr-cta" data-pick-lock="${c}" aria-label="${esc(t("fighters.room.lockInName", { name: f.name }))}">${PADLOCK}<span>${t("fighters.room.lockIn")}</span></button>`;
-  return `<div class="pr-splash" style="--el:var(--el-${f.element.toLowerCase()})"><div class="pr-splash-art" role="img" aria-label="${esc(f.name)}">${splashArt(c, d)}</div><div class="pr-splash-info"><span class="pr-splash-tags">${elementTag(f.element)}<span class="ui-tag pr-range">${rangeName(c)}</span></span><b class="pr-splash-name">${esc(f.name)}</b><small class="pr-splash-role">${esc(fighterRole(f))}</small><p class="pr-splash-bio">${esc(fighterBio(f))}</p><span class="pr-skills" role="list" aria-label="${t("hub.pick.skills")}">${skills.map((s) => `<span class="pr-skill" role="listitem" title="${esc(skillName(s))}" aria-label="${esc(skillName(s))}">${abilityIcon(s.name)}</span>`).join("")}</span></div><div class="pr-cta-row">${cta}</div></div>`;
+  const stats = fighterStats(c)
+    .map(
+      ([label, value, max]) =>
+        `<span class="pr-stat"><small>${esc(label)}</small>${bar(value, max, { label, color: `var(--el-${f.element.toLowerCase()})` })}<b class="ui-num">${value}</b></span>`,
+    )
+    .join("");
+  const skills = SKILL_ORDER.map((slot: SkillSlot) => {
+    const a = slot === "basic" ? f.basic : f.skills[slot];
+    const key = slot === "basic" ? d.keys.basic : d.keys.skills[slot];
+    const open = (d.skillOpen ?? 0) === slot;
+    return `<li class="pr-skill-row${slot === 3 ? " is-ult" : ""}${open ? " is-open" : ""}"><button type="button" class="pr-skill-btn" data-pick-skill="${slot}" aria-expanded="${open}"><span class="pr-skill-icon">${abilityIcon(a.name)}</span><span class="pr-skill-text"><b>${esc(skillName(a))}</b><small>${esc(skillText(a))}</small></span><span class="pr-skill-key"><kbd>${esc(key)}</kbd><small class="ui-num">${esc(skillWhen(c, slot))}</small></span></button></li>`;
+  }).join("");
+  // A phone shows the skills as a row of icons and one skill's words
+  // under it (the one tapped; the first until then).
+  const openSlot = d.skillOpen ?? 0;
+  const oa = openSlot === "basic" ? f.basic : f.skills[openSlot];
+  const detail = `<div class="pr-skill-detail" aria-live="polite"><b>${esc(skillName(oa))} <small class="ui-num">${esc(skillWhen(c, openSlot))}</small></b><p>${esc(skillText(oa))}</p></div>`;
+  return `<div class="pr-show" style="--el:var(--el-${f.element.toLowerCase()})"><div class="pr-stage-col"><section class="pr-stage" data-rarity="${rarity}" data-pick-stage aria-label="${esc(f.name)}"><div class="fighter-rig-stage pr-rig${d.low ? " is-still" : ""}" data-preview-champion="${c}" data-preview-item="${esc(worn?.skin ?? "")}" data-preview-stage="${worn?.stage ?? 1}" data-preview-look="${previewLook(d.look)}" data-preview-action="idle" role="img" aria-label="${esc(f.name)}">${stageLight(RIG_FRAME, "pick")}${fighterStageArt(c, "pick", worn, d.look)}</div></section><div class="pr-cta-row">${cta}</div></div><section class="pr-info" aria-label="${esc(f.name)}"><div class="pr-plate"><b class="pr-splash-name">${esc(f.name)}</b><span class="pr-splash-tags">${elementTag(f.element)}<span class="ui-tag pr-range">${rangeName(c)}</span></span><small class="pr-plate-line">${esc(fighterRole(f))}</small></div><div class="pr-stats">${stats}</div><ol class="pr-skills">${skills}</ol>${detail}</section></div>`;
 }
 
 /**
@@ -251,5 +281,5 @@ export function pickRoomMarkup(d: PickRoomData) {
   const r = d.room;
   const [mine, theirs] = sides(r);
   const kicker = `${r.arcade ? `${esc(r.arcade.name)} · ` : ""}${firstTo(r.rounds)}`;
-  return `<section class="pick-room" data-room-mode="${r.mode}" aria-label="${esc(t("hub.room.aria", { mode: MODE_NAMES[r.mode] }))}"><header class="pr-top"><div class="pr-mode"><span class="pr-kicker">${kicker}</span><b class="pr-mode-name">${MODE_NAMES[r.mode]}</b></div>${clock(d)}<div class="pr-top-end"><div class="pr-menu">${more(r)}</div>${r.host && r.mode === "teams" ? `<button type="button" class="pr-shuffle" id="shuffle" data-room-shuffle aria-label="${t("hub.room.shuffle")}" title="${t("hub.room.shuffle")}">${menuIcon("shuffle")}</button>` : ""}<button type="button" class="pr-leave" id="leave" data-pick-leave aria-label="${t("fighters.room.leave")}" title="${t("fighters.room.leave")}">${menuIcon("leave")}</button></div></header><section class="pr-side ${mine.cls} is-mine" aria-label="${esc(mine.title)}"><h3 class="pr-side-title">${esc(mine.title)}</h3><div class="pr-seats">${mine.body}</div>${r.teamUp}</section><section class="pr-center${r.random ? " is-roulette" : ""}">${r.random ? roulette(d) : `${splash(d)}${grid(d)}`}</section><section class="pr-side ${theirs.cls} is-theirs" aria-label="${esc(theirs.title)}"><h3 class="pr-side-title">${esc(theirs.title)}</h3><div class="pr-seats">${theirs.body}</div>${r.random ? "" : `<p class="pr-hidden-note">${t("hub.pick.hiddenNote")}</p>`}</section></section>`;
+  return `<section class="pick-room" data-room-mode="${r.mode}" aria-label="${esc(t("hub.room.aria", { mode: MODE_NAMES[r.mode] }))}"><header class="pr-top"><div class="pr-mode"><span class="pr-kicker">${kicker}</span><b class="pr-mode-name">${MODE_NAMES[r.mode]}</b></div>${clock(d)}<div class="pr-top-end"><div class="pr-menu">${more(r)}</div>${r.host && r.mode === "teams" ? `<button type="button" class="pr-shuffle" id="shuffle" data-room-shuffle aria-label="${t("hub.room.shuffle")}" title="${t("hub.room.shuffle")}">${menuIcon("shuffle")}</button>` : ""}<button type="button" class="pr-leave" id="leave" data-pick-leave aria-label="${t("fighters.room.leave")}" title="${t("fighters.room.leave")}">${menuIcon("leave")}</button></div></header><section class="pr-side ${mine.cls} is-mine" aria-label="${esc(mine.title)}"><h3 class="pr-side-title">${esc(mine.title)}</h3><div class="pr-seats">${mine.body}</div>${r.teamUp}</section><section class="pr-center${r.random ? " is-roulette" : ""}">${r.random ? roulette(d) : `${show(d)}${grid(d)}`}</section><section class="pr-side ${theirs.cls} is-theirs" aria-label="${esc(theirs.title)}"><h3 class="pr-side-title">${esc(theirs.title)}</h3><div class="pr-seats">${theirs.body}</div>${r.random ? "" : `<p class="pr-hidden-note">${t("hub.pick.hiddenNote")}</p>`}</section></section>`;
 }
