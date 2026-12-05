@@ -2579,7 +2579,7 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * the Spire never read it.
  */
 export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
-  terradon: 1.079,
+  terradon: 1.04,
   astrabun: 1.021,
   auralynx: 1.017,
   glacelle: 1.017,
