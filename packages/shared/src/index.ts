@@ -5056,7 +5056,9 @@ const sandBand = (rect: Rect, push: Vec, offset: number): Hazard => ({
   push,
   blow: 3,
 });
-const BAND: Rect = { x: 360, y: 200, w: 880, h: 90 };
+// Its ends stay 40 px clear of the corner and 2v2 start zones (PVP_SPAWNS),
+// so no one starts on a band.
+const BAND: Rect = { x: 420, y: 200, w: 760, h: 90 };
 /**
  * Frostbite Lake: ice boulders round a frozen lake in the middle, and pines
  * top and bottom.
