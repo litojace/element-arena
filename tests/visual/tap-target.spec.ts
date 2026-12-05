@@ -346,9 +346,12 @@ for (const size of PHONES)
       await touch("touchStart", [thumb]);
       await touch("touchMove", [held]);
       await expect.poll(moving).toBe(true);
-      // Rae stays put on the court while you move (the fake server).
-      const rae = await toScreen(page, 1000, 160);
+      // Rae stays put on the court while you move (the fake server), but
+      // the camera follows you past the court's edge on a phone: find her
+      // on screen right before each tap.
+      let rae = { x: 0, y: 0 };
       const tap = async () => {
+        rae = await toScreen(page, 1000, 160);
         await touch("touchStart", [held, { x: rae.x, y: rae.y, id: 2 }]);
         // Lifting the tapping finger only (touchEnd lifts the points it lists).
         await touch("touchEnd", [{ x: rae.x, y: rae.y, id: 2 }]);
