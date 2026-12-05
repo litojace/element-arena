@@ -306,16 +306,21 @@
    floor's own (owner, 5 Dec: the cream ring round it went, "giữ shadow bỏ
    luôn vòng trắng"; a thin line instead was no better). The INVITE's spot
    wears the same shadow, fainter, so the seat reads as a place waiting
-   for a friend. */
-:root[data-ui="poster"]
-  .lobby-layer
-  :is(.lobby-floor, .lobby-member .lobby-podium, .lobby-podium.is-open) {
-  background: radial-gradient(
+   for a friend. Anything else that stands on the stage (a pet beside its
+   fighter) takes the same shadow, --lobby-shadow, on a 5:1 ellipse under
+   its feet (owner, 5 Dec: one kind of shadow for all). */
+:root[data-ui="poster"] .lobby-layer {
+  --lobby-shadow: radial-gradient(
     closest-side,
     rgba(0, 0, 0, 0.5),
     rgba(0, 0, 0, 0.24) 60%,
     transparent 100%
   );
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  :is(.lobby-floor, .lobby-member .lobby-podium, .lobby-podium.is-open) {
+  background: var(--lobby-shadow);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-podium.is-open {
   box-shadow: none;
