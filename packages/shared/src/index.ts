@@ -2571,27 +2571,29 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * the bot fixes (bots pick their own target, Normal no longer flips
  * champions) every factor is within 12% of 1. Retuned for the smarter bots
  * (2v2 focus fire, docs/smarter-bots.md).
- * Retuned again for the second round of smarter bots (2026-11-22).
+ * Retuned again for the second round of smarter bots (2026-11-22), and on
+ * random PvP courts with the expert bot and Hard averaged (2026-12-05,
+ * docs/balance-overhaul.md, "Seventh pass").
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 1,
-  cindrake: 0.974,
-  tidefin: 1.062,
-  auralynx: 0.853,
-  lumoth: 1.062,
-  mystowl: 0.987,
-  terradon: 0.823,
-  duskveil: 1.064,
-  coilemur: 0.936,
-  pyranda: 0.993,
-  glacelle: 0.947,
-  halcyra: 1.053,
-  sunbara: 0.93,
-  astrabun: 0.992,
-  wombolder: 0.902,
-  shadopus: 1.014,
-  pangrove: 0.896,
-  mossloth: 1.01,
+  voltkit: 1.054,
+  cindrake: 0.967,
+  tidefin: 1.081,
+  auralynx: 0.856,
+  lumoth: 1.048,
+  mystowl: 1.011,
+  terradon: 0.832,
+  duskveil: 1.032,
+  coilemur: 0.929,
+  pyranda: 0.987,
+  glacelle: 0.927,
+  halcyra: 1.034,
+  sunbara: 0.905,
+  astrabun: 0.969,
+  wombolder: 0.917,
+  shadopus: 1.03,
+  pangrove: 0.87,
+  mossloth: 1.042,
 };
 /**
  * Free-for-all tuning, for mode "ffa" only, in the same form as TEAM_TUNING
@@ -2600,52 +2602,54 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * take about twice the damage per second of ranged ones (as in a duel), which
  * a duel repays with their higher damage but a free-for-all does not. Tuned
  * with scripts/balance/tune-teams.ts --mode ffa on four-player matches.
- * Retuned again for the second round of smarter bots (2026-11-22).
+ * Retuned again for the second round of smarter bots (2026-11-22), and on
+ * random PvP courts with the expert bot and Hard averaged (2026-12-05).
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.9,
-  cindrake: 1.097,
-  tidefin: 0.886,
-  auralynx: 1.02,
-  lumoth: 0.936,
-  mystowl: 0.861,
-  terradon: 0.95,
-  duskveil: 0.898,
-  coilemur: 1.149,
-  pyranda: 0.817,
-  glacelle: 0.915,
-  halcyra: 0.835,
-  sunbara: 0.792,
-  astrabun: 1.113,
-  wombolder: 1.069,
-  shadopus: 1.102,
-  pangrove: 1.011,
-  mossloth: 0.914,
+  voltkit: 0.97,
+  cindrake: 1.067,
+  tidefin: 0.924,
+  auralynx: 0.974,
+  lumoth: 0.947,
+  mystowl: 0.871,
+  terradon: 0.965,
+  duskveil: 0.908,
+  coilemur: 1.133,
+  pyranda: 0.844,
+  glacelle: 0.949,
+  halcyra: 0.823,
+  sunbara: 0.799,
+  astrabun: 1.06,
+  wombolder: 1.058,
+  shadopus: 1.045,
+  pangrove: 0.961,
+  mossloth: 0.92,
 };
 /**
  * The same for a free-for-all that started with three players, tuned on
  * three-player matches (--mode ffa --players 3): with one enemy fewer the
- * gap between melee and ranged champions is wider than with four.
+ * gap between melee and ranged champions is wider than with four. Retuned
+ * on random PvP courts with the expert bot and Hard averaged (2026-12-05).
  */
 export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.86,
-  cindrake: 1.156,
-  tidefin: 0.839,
-  auralynx: 1.17,
-  lumoth: 0.824,
-  mystowl: 0.832,
-  terradon: 1.007,
-  duskveil: 0.826,
-  coilemur: 1.2,
-  pyranda: 0.827,
-  glacelle: 0.91,
-  halcyra: 0.774,
-  sunbara: 0.8,
-  astrabun: 1.21,
-  wombolder: 1.185,
-  shadopus: 1.151,
-  pangrove: 1.06,
-  mossloth: 1.05,
+  voltkit: 0.881,
+  cindrake: 1.104,
+  tidefin: 0.886,
+  auralynx: 1.147,
+  lumoth: 0.866,
+  mystowl: 0.846,
+  terradon: 1.019,
+  duskveil: 0.824,
+  coilemur: 1.198,
+  pyranda: 0.825,
+  glacelle: 0.897,
+  halcyra: 0.786,
+  sunbara: 0.836,
+  astrabun: 1.185,
+  wombolder: 1.133,
+  shadopus: 1.138,
+  pangrove: 1.039,
+  mossloth: 1.008,
 };
 /**
  * A champion's strength factor in this mode (1 outside 2v2 and free-for-all).
