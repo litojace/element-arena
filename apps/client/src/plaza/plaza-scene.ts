@@ -4425,28 +4425,8 @@ export function openPlaza(options) {
         hy = d.y - 34 + Math.sin(time * 5 + d.x) * 2,
         face = d.tx >= d.x ? 1 : -1;
       GFX.shadow(g, d.x, d.y, 5, 1.6, 0.14);
-      g.save();
-      g.translate(hx, hy);
-      g.scale(face, 1);
-      // Wings: a blur of four, flickering.
-      const f = 0.55 + 0.45 * Math.abs(Math.sin(time * 40 + d.x));
-      g.fillStyle = `rgba(230,250,255,${0.55 * f})`;
-      for (const [wx, wy, r] of [
-        [-1, -1, -0.5],
-        [-1, 1, 0.5],
-        [2, -1, -0.3],
-        [2, 1, 0.3],
-      ]) {
-        g.beginPath();
-        g.ellipse(wx, wy * 4, 6, 2, r, 0, 7);
-        g.fill();
-      }
-      g.fillStyle = d.c;
-      g.fillRect(-9, -0.8, 12, 1.6);
-      g.beginPath();
-      g.arc(4.5, 0, 2.2, 0, 7);
-      g.fill();
-      g.restore();
+      // Eyes, a ringed body and four veined wings (gfx-animals.ts).
+      GFX.dragonfly(g, time, hx, hy, face, d.c);
     }
   }
   /** How each kind of PLAZA_DECOR is drawn: its picture, footprint half
@@ -5363,7 +5343,7 @@ export function openPlaza(options) {
     // Fish under the water: half seen, and a little blue with the depth.
     g.globalAlpha = 0.82;
     FISH.forEach((f) => {
-      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang);
+      if (!f.jump) GFX.fish(g, time, f.x, f.y, f.ang, f.c);
     });
     g.globalAlpha = 1;
     if (!low) {
