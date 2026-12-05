@@ -132,7 +132,7 @@ const ROSTER: Record<
     name: "Pyranda",
     element: "Fire",
     role: "Artillery",
-    basic: ["Ember Lob", 440],
+    basic: ["Ember Lob", 430],
     skills: [
       ["Chestnut Mortar", 8],
       ["Hot Coals", 12],
@@ -216,7 +216,7 @@ const ROSTER: Record<
     name: "Pangrove",
     element: "Nature",
     role: "Armoured burrower",
-    basic: ["Scale Swipe", 450],
+    basic: ["Scale Swipe", 455],
     skills: [
       ["Tongue Grapple", 8],
       ["Scale Shrapnel", 11],
