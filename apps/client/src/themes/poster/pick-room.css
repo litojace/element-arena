@@ -574,7 +574,7 @@
 /* The fighter's card: name, tags and skin; stats; skills. */
 :root[data-ui="poster"] .pr-info {
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
   gap: clamp(4px, 1vh, 10px);
   min-width: 0;
   min-height: 0;
@@ -733,9 +733,13 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-/* One skill's words under the icons: a phone's (below). */
+/* One skill's words, dropped down from the icons: a phone's (below). */
 :root[data-ui="poster"] .pr-skill-detail {
   display: none;
+}
+:root[data-ui="poster"] .pr-skills-wrap {
+  position: relative;
+  min-height: 0;
 }
 :root[data-ui="poster"] .pr-skill-detail b {
   color: var(--paper);
@@ -746,7 +750,7 @@
   color: var(--tx-time);
   font-size: calc(12px * var(--text-scale, 1));
 }
-:root[data-ui="poster"] .pr-skill-detail p {
+:root[data-ui="poster"] .pr-skill-detail > span {
   margin: 0;
   color: var(--paper);
   font: 400 calc(12.5px * var(--text-scale, 1)) / 1.35 var(--font-body);
@@ -1051,13 +1055,7 @@
   :root[data-ui="poster"] .pr-skill-text b {
     font-size: calc(11px * var(--text-scale, 1));
   }
-  /* The card on a short phone: name and element on one line (the stage
-     shows the skin; reach is on every tile's badge), the stats' words
-     tight, five skill rows of 20 px. */
-  :root[data-ui="poster"] .pr-plate {
-    flex-wrap: nowrap;
-  }
-  :root[data-ui="poster"] .pr-plate .pr-range,
+  /* The card on a short phone: no role line, the stats' words tight. */
   :root[data-ui="poster"] .pr-plate-line {
     display: none;
   }
@@ -1076,7 +1074,10 @@
      the tapped one's name and words open under the row (the first until
      a tap). */
   :root[data-ui="poster"] .pr-info {
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto;
+    align-content: start;
+    /* The open skill's words drop down past the card's foot. */
+    overflow: visible;
   }
   /* Five equal cells across the card's inner width, never past it. */
   :root[data-ui="poster"] .pr-skills {
@@ -1112,14 +1113,7 @@
     width: 34px;
     height: 34px;
   }
-  :root[data-ui="poster"] .pr-skill-detail {
-    display: grid;
-    align-content: start;
-    gap: 3px;
-    min-height: 0;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
+
   :root[data-ui="poster"] .pr-seat {
     --seat-art: 40px;
     gap: 6px;
@@ -1216,4 +1210,216 @@
   :root[data-ui="poster"] .pr-stats {
     column-gap: 6px;
   }
+}
+
+/* Reach, in words beside the element (owner, 5 Dec 2026: say plainly
+   close or long range), with the tiles' own range badge before it. */
+:root[data-ui="poster"] .pr-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+:root[data-ui="poster"] .pr-range .roster-range-badge {
+  position: static;
+  width: 14px;
+  height: 14px;
+}
+/* The combo: how the skills chain (owner, 5 Dec 2026), under the skills.
+   A desktop shows its words; a phone shows its name and drops its words
+   down on a tap, as a skill's. */
+:root[data-ui="poster"] .pr-combo-wrap {
+  position: relative;
+  min-width: 0;
+}
+:root[data-ui="poster"] .pr-combo {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 0;
+  border-left: 3px solid var(--gold);
+  border-radius: 0;
+  background: var(--ink);
+  color: inherit;
+  text-align: left;
+  font: inherit;
+  cursor: default;
+}
+:root[data-ui="poster"] .pr-combo-more {
+  display: none;
+}
+:root[data-ui="poster"] .pr-combo-tag {
+  flex: none;
+  padding: 2px 6px 1px;
+  background: var(--gold);
+  color: var(--ink);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .pr-combo-text {
+  min-width: 0;
+  color: #d6d0c4;
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .pr-combo-text b {
+  color: var(--paper);
+  font-weight: 700;
+}
+@media (max-height: 520px) {
+  /* The combo as one row, its name and a ▾: a tap drops its words. */
+  :root[data-ui="poster"] .pr-combo {
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 0 8px;
+    cursor: pointer;
+  }
+  :root[data-ui="poster"] .pr-combo-tag {
+    flex: none;
+    font-size: calc(10.5px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .pr-combo-text {
+    flex: 1;
+    min-width: 0;
+    font-size: calc(12.5px * var(--text-scale, 1));
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  :root[data-ui="poster"] .pr-combo-words {
+    display: none;
+  }
+  :root[data-ui="poster"] .pr-combo-more {
+    display: block;
+    flex: none;
+    color: var(--gold);
+    font-style: normal;
+    font-size: 12px;
+  }
+  :root[data-ui="poster"] .pr-combo[aria-expanded="true"] {
+    background: var(--ink-3);
+    outline: 2px solid var(--paper);
+    outline-offset: -2px;
+  }
+  /* The host's crown on the pick's top corner, not before the name: a
+     short phone's seat keeps the name's width for the name. */
+  :root[data-ui="poster"] .pr-seat .room-crown {
+    position: absolute;
+    top: 1px;
+    left: 1px;
+    margin: 0;
+    font-size: calc(11px * var(--text-scale, 1));
+    z-index: 2;
+  }
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat .room-crown {
+    left: auto;
+    right: 1px;
+  }
+}
+
+/* A short phone: reach on the stage's foot (the card keeps one line for
+   the name and element); a tapped skill's words drop down from the row of
+   icons over the fighters below, a tap on them puts them away. */
+@media (max-height: 520px) {
+  /* Reach beside the element (owner, 5 Dec 2026), the two tags one row
+     under the name where they don't fit beside it. */
+  :root[data-ui="poster"] .pr-plate {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  :root[data-ui="poster"] .pr-splash-tags {
+    flex-wrap: nowrap;
+  }
+  :root[data-ui="poster"] .pr-plate .ui-tag {
+    font-size: calc(10px * var(--text-scale, 1));
+    white-space: nowrap;
+  }
+  :root[data-ui="poster"] .pr-skill-detail {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: -3px;
+    right: -3px;
+    z-index: 6;
+    display: grid;
+    gap: 3px;
+    padding: 8px 10px 9px;
+    border: 2px solid var(--paper);
+    border-radius: 0;
+    background: var(--ink-3);
+    box-shadow: 5px 5px 0 #000;
+    color: inherit;
+    text-align: left;
+    font: inherit;
+    cursor: pointer;
+    animation: pr-drop 140ms ease-out both;
+  }
+  /* Its pointer, under the open icon's column. */
+  :root[data-ui="poster"] .pr-skill-detail > b {
+    display: block;
+  }
+}
+@keyframes pr-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-skill-detail {
+  animation: none;
+}
+
+/* The room's icons (owner, 5 Dec 2026): chat, the ⋯ menu, Shuffle, Change
+   and Leave are bare icons, as the Lobby's and the Plaza's gear and chat
+   (docs/ui-themes.md, "Bare icons"): no block behind, the icon cream with
+   the ink outline and its hard shadow, gold under a finger. Leave keeps
+   its red, the game's colour for leaving, as a red icon. Each keeps its
+   44 px box. */
+:root[data-ui="poster"] .chat-button[data-place="room"],
+:root[data-ui="poster"]
+  .pick-room
+  :is(.room-more, .pr-shuffle, .pr-leave, .pr-change) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  color: var(--bare-ink);
+}
+:root[data-ui="poster"] .chat-button[data-place="room"] > svg,
+:root[data-ui="poster"]
+  .pick-room
+  :is(.room-more, .pr-shuffle, .pr-leave, .pr-change)
+  > svg {
+  width: 28px;
+  height: 28px;
+  color: inherit;
+  opacity: 1;
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"] .pick-room .pr-leave {
+  color: var(--hot);
+}
+:root[data-ui="poster"]
+  .chat-button[data-place="room"]:is(
+    :hover,
+    :focus-visible,
+    [aria-expanded="true"]
+  ),
+:root[data-ui="poster"]
+  .pick-room
+  :is(.room-more, .pr-shuffle, .pr-change):is(
+    :hover,
+    :focus-visible,
+    [aria-expanded="true"]
+  ) {
+  color: var(--bare-hot);
+  background: none;
+}
+:root[data-ui="poster"] .pick-room .pr-leave:is(:hover, :focus-visible) {
+  color: #ff6b80;
 }

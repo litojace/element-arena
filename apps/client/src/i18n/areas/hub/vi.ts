@@ -82,6 +82,8 @@ const lines: Lines<typeof hub> = {
   "hub.pick.hiddenNote": "Tướng của họ lộ diện khi vào trận",
   "hub.pick.skills": "Chiêu",
   "hub.pick.fighters": "Tướng",
+  "hub.pick.range.close": "Đánh gần",
+  "hub.pick.range.long": "Đánh xa",
   "hub.modes.roulette.party": "Party của bạn, tướng ngẫu nhiên · bot lấp chỗ",
   "hub.pick.roulette.title": "Tướng ngẫu nhiên",
   "hub.pick.roulette.text":

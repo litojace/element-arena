@@ -82,6 +82,8 @@ const lines: Lines<typeof hub> = {
   "hub.pick.hiddenNote": "상대 캐릭터는 매치 시작 때 공개",
   "hub.pick.skills": "스킬",
   "hub.pick.fighters": "캐릭터",
+  "hub.pick.range.close": "근거리 공격",
+  "hub.pick.range.long": "원거리 공격",
   "hub.modes.roulette.party": "내 파티, 랜덤 캐릭터 · 빈자리는 AI",
   "hub.pick.roulette.title": "랜덤 캐릭터",
   "hub.pick.roulette.text":

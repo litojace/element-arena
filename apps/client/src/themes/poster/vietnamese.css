@@ -74,3 +74,12 @@
     letter-spacing: 0;
   }
 }
+
+/* The pick room's card (pick-room.css): a stat's word, a skill's name and
+   the combo's words sit in boxes that cut their overflow; room above for
+   the marks. */
+:root[data-ui="poster"]:lang(vi)
+  :is(.pr-stat > small, .pr-skill-text b, .pr-skill-text small) {
+  padding-top: 0.25em;
+  margin-top: -0.25em;
+}

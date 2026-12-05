@@ -24,12 +24,23 @@ import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
 import { abilityIcon } from "../ability-icons";
 import { fighterPortrait } from "../fighter-art";
-import { fighterStageArt, previewLook, RIG_FRAME } from "../fighter-selection";
+import {
+  attackRange,
+  fighterStageArt,
+  previewLook,
+  RIG_FRAME,
+} from "../fighter-selection";
 import { stageLight } from "../stage-light";
 import { SKILL_ORDER, skillWhen, type SkillSlot } from "../skills-window";
 import { t } from "../i18n";
 import { menuIcon } from "../menu-icons";
-import { fighterRole, skillName, skillText } from "../skill-words";
+import {
+  comboName,
+  comboText,
+  fighterRole,
+  skillName,
+  skillText,
+} from "../skill-words";
 import { bar, elementTag, esc, type RarityName } from "../ui/components";
 import {
   firstTo,
@@ -40,7 +51,7 @@ import {
   type RoomData,
   type RoomSeat,
 } from "./room-view";
-import { fighterStats, rangeBadge, rangeName } from "./roster-view";
+import { fighterStats, rangeBadge } from "./roster-view";
 
 export interface PickRoomData {
   room: RoomData;
@@ -61,7 +72,7 @@ export interface PickRoomData {
   /** Low graphics: the still fighter, no live rig. */
   low: boolean;
   /** The skill whose words are open (a phone shows them on a tap). */
-  skillOpen?: SkillSlot;
+  skillOpen?: SkillSlot | "combo";
 }
 
 const PADLOCK =
@@ -210,15 +221,22 @@ function show(d: PickRoomData) {
   const skills = SKILL_ORDER.map((slot: SkillSlot) => {
     const a = slot === "basic" ? f.basic : f.skills[slot];
     const key = slot === "basic" ? d.keys.basic : d.keys.skills[slot];
-    const open = (d.skillOpen ?? 0) === slot;
+    const open = d.skillOpen === slot;
     return `<li class="pr-skill-row${slot === 3 ? " is-ult" : ""}${open ? " is-open" : ""}"><button type="button" class="pr-skill-btn" data-pick-skill="${slot}" aria-expanded="${open}"><span class="pr-skill-icon">${abilityIcon(a.name)}</span><span class="pr-skill-text"><b>${esc(skillName(a))}</b><small>${esc(skillText(a))}</small></span><span class="pr-skill-key"><kbd>${esc(key)}</kbd><small class="ui-num">${esc(skillWhen(c, slot))}</small></span></button></li>`;
   }).join("");
   // A phone shows the skills as a row of icons and one skill's words
   // under it (the one tapped; the first until then).
-  const openSlot = d.skillOpen ?? 0;
-  const oa = openSlot === "basic" ? f.basic : f.skills[openSlot];
-  const detail = `<div class="pr-skill-detail" aria-live="polite"><b>${esc(skillName(oa))} <small class="ui-num">${esc(skillWhen(c, openSlot))}</small></b><p>${esc(skillText(oa))}</p></div>`;
-  return `<div class="pr-show" style="--el:var(--el-${f.element.toLowerCase()})"><div class="pr-stage-col"><section class="pr-stage" data-rarity="${rarity}" data-pick-stage aria-label="${esc(f.name)}"><div class="fighter-rig-stage pr-rig${d.low ? " is-still" : ""}" data-preview-champion="${c}" data-preview-item="${esc(worn?.skin ?? "")}" data-preview-stage="${worn?.stage ?? 1}" data-preview-look="${previewLook(d.look)}" data-preview-action="idle" role="img" aria-label="${esc(f.name)}">${stageLight(RIG_FRAME, "pick")}${fighterStageArt(c, "pick", worn, d.look)}</div></section><div class="pr-cta-row">${cta}</div></div><section class="pr-info" aria-label="${esc(f.name)}"><div class="pr-plate"><b class="pr-splash-name">${esc(f.name)}</b><span class="pr-splash-tags">${elementTag(f.element)}<span class="ui-tag pr-range">${rangeName(c)}</span></span><small class="pr-plate-line">${esc(fighterRole(f))}</small></div><div class="pr-stats">${stats}</div><ol class="pr-skills">${skills}</ol>${detail}</section></div>`;
+  // A phone: the tapped skill's words drop down from its row, over the
+  // fighters under it (owner, 5 Dec 2026: "tap to expand"); a tap on them,
+  // or on the skill again, puts them away.
+  let detail = "";
+  if (d.skillOpen !== undefined && d.skillOpen !== "combo") {
+    const slot = d.skillOpen;
+    const oa = slot === "basic" ? f.basic : f.skills[slot];
+    detail = `<button type="button" class="pr-skill-detail" data-pick-skill="${slot}" aria-live="polite"><b>${esc(skillName(oa))} <small class="ui-num">${esc(skillWhen(c, slot))}</small></b><span>${esc(skillText(oa))}</span></button>`;
+  }
+  const range = `<span class="ui-tag pr-range is-${attackRange(c)}">${rangeBadge(c)}${t(attackRange(c) === "long" ? "hub.pick.range.long" : "hub.pick.range.close")}</span>`;
+  return `<div class="pr-show" style="--el:var(--el-${f.element.toLowerCase()})"><div class="pr-stage-col"><section class="pr-stage" data-rarity="${rarity}" data-pick-stage aria-label="${esc(f.name)}"><div class="fighter-rig-stage pr-rig${d.low ? " is-still" : ""}" data-preview-champion="${c}" data-preview-item="${esc(worn?.skin ?? "")}" data-preview-stage="${worn?.stage ?? 1}" data-preview-look="${previewLook(d.look)}" data-preview-action="idle" role="img" aria-label="${esc(f.name)}">${stageLight(RIG_FRAME, "pick")}${fighterStageArt(c, "pick", worn, d.look)}</div></section><div class="pr-cta-row">${cta}</div></div><section class="pr-info" aria-label="${esc(f.name)}"><div class="pr-plate"><b class="pr-splash-name">${esc(f.name)}</b><span class="pr-splash-tags">${elementTag(f.element)}${range}</span><small class="pr-plate-line">${esc(fighterRole(f))}</small></div><div class="pr-stats">${stats}</div><div class="pr-skills-wrap"><ol class="pr-skills">${skills}</ol>${detail}</div><div class="pr-combo-wrap"><button type="button" class="pr-combo" data-pick-skill="combo" aria-expanded="${d.skillOpen === "combo"}"><span class="pr-combo-tag">${t("fighters.combo")}</span><span class="pr-combo-text"><b>${esc(comboName(c))}</b> <span class="pr-combo-words">${esc(comboText(c))}</span></span><i class="pr-combo-more" aria-hidden="true">${d.skillOpen === "combo" ? "▴" : "▾"}</i></button>${d.skillOpen === "combo" ? `<button type="button" class="pr-skill-detail is-combo" data-pick-skill="combo" aria-live="polite"><b>${esc(comboName(c))}</b><span>${esc(comboText(c))}</span></button>` : ""}</div></section></div>`;
 }
 
 /**

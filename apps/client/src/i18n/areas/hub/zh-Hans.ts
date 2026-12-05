@@ -81,6 +81,8 @@ const lines: Lines<typeof hub> = {
   "hub.pick.hiddenNote": "对方英雄开局时揭晓",
   "hub.pick.skills": "技能",
   "hub.pick.fighters": "英雄",
+  "hub.pick.range.close": "近战攻击",
+  "hub.pick.range.long": "远程攻击",
   "hub.modes.roulette.party": "你的小队，随机英雄 · 人机补位",
   "hub.pick.roulette.title": "随机英雄",
   "hub.pick.roulette.text":

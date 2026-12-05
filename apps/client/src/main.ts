@@ -1810,7 +1810,7 @@ let roomWatchTemplate: HTMLElement | undefined;
  */
 let pickFocus: CharacterId | undefined;
 /** The skill whose words are open in the pick room (a tap on a phone). */
-let pickSkillOpen: import("./skills-window").SkillSlot | undefined;
+let pickSkillOpen: import("./skills-window").SkillSlot | "combo" | undefined;
 let pickRoomCode = "";
 let pickTemplate: HTMLElement | undefined;
 let pickClockEnd: number | undefined;
@@ -2088,13 +2088,15 @@ function onPickClick(event: MouseEvent) {
   const b = (event.target as Element).closest<HTMLButtonElement>("button");
   if (!b || b.disabled) return;
   const d = b.dataset;
-  // A skill: on a phone its words open under the row of icons (no room
-  // for all five); a desktop shows them all anyway.
+  // A skill: on a phone its words drop down under its row (no room for
+  // all five); a second tap, on the row or the words, puts them away.
   if (d.pickSkill !== undefined) {
     const slot = (
-      d.pickSkill === "basic" ? "basic" : Number(d.pickSkill)
-    ) as import("./skills-window").SkillSlot;
-    pickSkillOpen = slot;
+      d.pickSkill === "basic" || d.pickSkill === "combo"
+        ? d.pickSkill
+        : Number(d.pickSkill)
+    ) as import("./skills-window").SkillSlot | "combo";
+    pickSkillOpen = pickSkillOpen === slot ? undefined : slot;
     return refreshRoom();
   }
   if (d.pickFocus) {
@@ -5755,9 +5757,7 @@ function renderBattle() {
               ? t("match.mode.bot")
               : t("hub.mode.duel"),
         place: escape(
-          state.arcade
-            ? arcadeName(state.arcade.id)
-            : arenaName(state.arena),
+          state.arcade ? arcadeName(state.arcade.id) : arenaName(state.arena),
         ),
       });
       // What happens next, on the left of the foot as on the Reveal's.

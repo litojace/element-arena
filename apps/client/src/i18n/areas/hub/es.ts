@@ -82,6 +82,8 @@ const lines: Lines<typeof hub> = {
   "hub.pick.hiddenNote": "Sus luchadores se ven al empezar",
   "hub.pick.skills": "Habilidades",
   "hub.pick.fighters": "Luchadores",
+  "hub.pick.range.close": "Cuerpo a cuerpo",
+  "hub.pick.range.long": "A distancia",
   "hub.modes.roulette.party": "Tu grupo, luchadores al azar · con bots",
   "hub.pick.roulette.title": "Luchadores al azar",
   "hub.pick.roulette.text":

@@ -82,6 +82,8 @@ export const hub = {
   "hub.pick.hiddenNote": "Their picks show when the match starts",
   "hub.pick.skills": "Skills",
   "hub.pick.fighters": "Fighters",
+  "hub.pick.range.close": "Close range",
+  "hub.pick.range.long": "Long range",
   "hub.modes.roulette.party": "Your party, random fighters · bots fill in",
   "hub.pick.roulette.title": "Random fighters",
   "hub.pick.roulette.text":
