@@ -127,6 +127,22 @@ interface ProfileDrawing {
 export const REAR_ARMS_MIRRORED: ReadonlySet<CharacterId> =
   new Set<CharacterId>(["astrabun", "tidefin"]);
 
+/**
+ * Where each tail leaves the lower back from behind (after its mirroring):
+ * the point it turns on, measured on the art (a spot both the tail and the
+ * body paint solidly).
+ */
+const REAR_TAIL_ROOTS: Partial<Record<CharacterId, [number, number]>> = {
+  voltkit: [102, 150],
+  cindrake: [102, 150],
+  auralynx: [100, 148],
+  mystowl: [101, 150],
+  terradon: [98, 160],
+  duskveil: [77, 146],
+  pyranda: [81, 146],
+  halcyra: [108, 161],
+  shadopus: [98, 144],
+};
 /** Authored joints, before the same cute-proportion transform as the front art. */
 export function profilePivot(
   id: CharacterId,
@@ -142,8 +158,9 @@ export function profilePivot(
         legL: [82, 151],
         legR: [118, 151],
         // From behind the tail is mirrored (creatureLayers), so it comes
-        // out on the same side of the body as from the front.
-        tail: [id === "duskveil" ? 77 : 100, 146],
+        // out on the same side of the body as from the front; it turns
+        // where it leaves the lower back (REAR_TAIL_ROOTS).
+        tail: REAR_TAIL_ROOTS[id] ?? [100, 146],
         wings: id === "auralynx" ? [100, 115] : [100, 126],
       }
     : {
@@ -2024,7 +2041,11 @@ export function creatureProfile(
     }
   }
   // The disc that fills the tail's joint as it swings. From behind the tail
-  // lies over the body, which already fills it, and the disc would show.
+  // lies over the body, which already fills it, and the disc would show
+  // (but Duskveil's cord keeps a small knot where it leaves the cloak).
+  if (back && id === "duskveil")
+    profiles.tail =
+      e(123, 146, 3.5, 3.5, p.dark, ' stroke="none"') + profiles.tail;
   if (profiles.tail && !back) {
     const [px, py] = profilePivot(id, direction, "tail")!;
     profiles.tail =
