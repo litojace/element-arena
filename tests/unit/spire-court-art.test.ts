@@ -786,7 +786,7 @@ describe("spireZoneTheme", () => {
     paintStormSummitGrade(recordingContext(log));
     expect(fingerprint(log)).toBe("49627:7ada9f39");
   });
-  // Recorded with the raid worlds painted in code (world-art/, 23 Nov 2026).
+  // Recorded with the raid worlds repainted to the PvP courts' standard (world-art/, 5 Dec 2026).
   it("the Storm Twins' own Conductor Ring paints exactly as it did (recipe recorded with the painted worlds)", () => {
     const log: string[] = [];
     const undo = installRecordingDocument(log);
@@ -796,7 +796,7 @@ describe("spireZoneTheme", () => {
     } finally {
       undo();
     }
-    expect(fingerprint(log)).toBe("14546:3c9dd43");
+    expect(fingerprint(log)).toBe("29486:bc326fd6");
   });
   it("zone 2's high floors add bioluminescence (none low down)", () => {
     const low = paintZone(2, [11]).join("\n"),
