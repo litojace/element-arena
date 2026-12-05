@@ -83,7 +83,9 @@ async function ffa(page: Page) {
       at: Record<string, [number, number]> = {
         me: [500, 380],
         p2: [650, 380],
-        p3: [1000, 200],
+        // Clear of the Bamboo Dojo's planters: a block picture in front of
+        // her would hide part of the lock marker.
+        p3: [1090, 200],
         p4: [900, 330],
       };
     w.__snap.remaining = 90;
@@ -259,23 +261,23 @@ for (const size of PHONES)
       await aimNear(page, 650, 380);
       expect(await lockedId(page)).toBeUndefined();
       await page.waitForTimeout(300);
-      const bare = await markerAt(page, 1000, 200);
+      const bare = await markerAt(page, 1090, 200);
       await snap(
         page,
         info,
         `tap-target-pvp-auto-${size.width}x${size.height}`,
       );
       // Tap Rae (her body, above her feet): locked, the marker on her.
-      await tapWorld(page, 1000, 160);
+      await tapWorld(page, 1090, 160);
       await expect.poll(() => lockedId(page)).toBe("p3");
-      await aimNear(page, 1000, 200);
+      await aimNear(page, 1090, 200);
       await snap(page, info, `tap-target-pvp-${size.width}x${size.height}`);
-      await expectMarker(page, { x: 1000, y: 200 }, true, bare);
+      await expectMarker(page, { x: 1090, y: 200 }, true, bare);
       // Again: back to automatic aiming, the marker gone.
-      await tapWorld(page, 1000, 160);
+      await tapWorld(page, 1090, 160);
       await expect.poll(() => lockedId(page)).toBeUndefined();
       await aimNear(page, 650, 380);
-      await expectMarker(page, { x: 1000, y: 200 }, false, bare);
+      await expectMarker(page, { x: 1090, y: 200 }, false, bare);
       // Mina: locked; a tap on empty ground keeps her.
       await tapWorld(page, 900, 300);
       await expect.poll(() => lockedId(page)).toBe("p4");
@@ -351,14 +353,14 @@ for (const size of PHONES)
       // on screen right before each tap.
       let rae = { x: 0, y: 0 };
       const tap = async () => {
-        rae = await toScreen(page, 1000, 160);
+        rae = await toScreen(page, 1090, 160);
         await touch("touchStart", [held, { x: rae.x, y: rae.y, id: 2 }]);
         // Lifting the tapping finger only (touchEnd lifts the points it lists).
         await touch("touchEnd", [{ x: rae.x, y: rae.y, id: 2 }]);
       };
       await tap();
       await expect.poll(() => lockedId(page)).toBe("p3");
-      await aimNear(page, 1000, 200);
+      await aimNear(page, 1090, 200);
       expect(await moving()).toBe(true);
       // Again: automatic, once (no double toggle).
       await page.waitForTimeout(300);
@@ -562,7 +564,7 @@ test("the court tap is for touch play only", async ({ page }) => {
   await page.waitForTimeout(500);
   await noTargetRow(page);
   await page.mouse.click(
-    ...(await toScreen(page, 1000, 160).then((s) => [s.x, s.y] as const)),
+    ...(await toScreen(page, 1090, 160).then((s) => [s.x, s.y] as const)),
   );
   await page.waitForTimeout(400);
   expect(await lockedId(page)).toBeUndefined();
