@@ -36,10 +36,20 @@
   transition: none;
 }
 
+/* A friend's pet stands beside them the same way: its host lies over the
+   friend's art box (lobby-screen.ts slotMarkup), under their fighter. */
+:root[data-ui="poster"] .lobby-layer .lobby-seat-pet {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
 /* With friends everyone stands close (lobby-party.css, --place): the row
-   takes 0.18 of a fighter more on your left for the pet, so it stands
-   beside you, not over the friend there. Everyone grows a little smaller
-   to make that room (owner: "zoom ra xíu nữa cho có chỗ"). */
+   takes 0.18 of a fighter more on the left of everyone with a pet (--pets,
+   set by lobby-screen.ts), so each pet stands beside its own fighter, not
+   over the friend there. Everyone grows a little smaller to make that room
+   (owner, 5 Dec: "zoom ra xíu nữa cho có chỗ"; four pets: "kiểu ảnh 2"). */
 :root[data-ui="poster"]
   .lobby-layer
   .lobby-party.has-pet:is(
@@ -47,17 +57,23 @@
     [data-count="3"],
     [data-count="4"]
   ) {
-  --units: calc(2 * var(--place) + 0.75 + 0.18);
+  --units: calc(2 * var(--place) + 0.75 + var(--pets, 1) * 0.18);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party.has-pet[data-count="3"] {
-  --units: calc(3 * var(--place) + 0.75 + 0.18);
+  --units: calc(3 * var(--place) + 0.75 + var(--pets, 1) * 0.18);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party.has-pet[data-count="4"] {
-  --units: calc(4 * var(--place) + 0.2 + 0.18);
+  --units: calc(4 * var(--place) + 0.2 + var(--pets, 1) * 0.18);
 }
 :root[data-ui="poster"]
   .lobby-layer
   .lobby-party.has-pet:is([data-count="2"], [data-count="3"], [data-count="4"])
-  > .lobby-fighter {
+  > .lobby-fighter.has-pet {
   margin-left: calc(var(--member) * ((var(--place) - 1) / 2 + 0.18));
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party.has-pet:is([data-count="2"], [data-count="3"], [data-count="4"])
+  > .lobby-slot-wrap.has-pet {
+  margin-left: calc(var(--member) * 0.18);
 }

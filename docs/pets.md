@@ -207,16 +207,25 @@ space cho tướng"), so a glance says which pet comes into the match.
   skin it wears: `accountsUI.companion`, loaded with your profile at login
   (`/api/pets`) and changed at once by _Take along_ or _Put away_ in the
   Shop. Like a match (`arena_my_pet`), it shows whether or not its power is
-  awake: the companion is kept for good, only the power runs out. None in
-  someone else's party, where their leader stands in the middle.
+  awake: the companion is kept for good, only the power runs out.
+- **Friends' pets too** (owner, 5 Dec: "làm luôn pet của bạn bè trong
+  party, kiểu ảnh 2"): every party member's pet stands beside them on
+  everyone's stage. The game server reads it from the member's own account
+  (`arena_my_pet`, in `loadPartyAppearance`, with their skins and den) and
+  sends only its look (`members[].pet`: species and skin), never its power
+  or time. _Take along_ and _Put away_ reach the party at once (the pet
+  routes ask the server to read the player again). In someone else's
+  party, their leader stands in the middle with their pet, and yours stands
+  by your seat. An older app ignores the field.
 - **Where** (`themes/poster/lobby-pet.css`): close on your fighter's left
   (owner, 5 Dec: "đứng sát sát vô tướng xíu để tiết kiệm space"), a little
   behind: its feet a step up the floor from the fighter's shadow, drawn
   under the fighter's edge, so it never covers the fighter; its box 40% of
   the fighter's (it draws about a third of the fighter's height). Alone, it
   stands in the room the left seat leaves; the INVITE keeps the right. With
-  friends the row takes 0.18 of a fighter more on your left for it,
-  everyone a little smaller.
+  friends the row takes 0.18 of a fighter more on the left of everyone with
+  a pet (`--pets`, set by `lobby-screen.ts`), everyone a little smaller; a
+  member without one keeps the row as it was beside them.
 - **Moving** (`pets/lobby-pet.ts`): in one spot, never wandering (owner,
   5 Dec: "đừng cho nó chạy lung tung, chỉ cần đứng 1 chỗ lâu lâu làm mấy
   hành động"). Part by part as in the Plaza: it breathes, blinks, looks
@@ -234,9 +243,12 @@ space cho tướng"), so a glance says which pet comes into the match.
   champion.
 - **Tests:** `tests/visual/lobby-pet.spec.ts` at 667×375, 844×390,
   852×393 with the Dynamic Island and 1280×720: its size and place, close
-  beside the fighter and drawn under it, in one spot, a button, a card, a friend or a safe area; that it
-  moves; parties of two to four; none without a pet; Take along and Put
-  away in the Shop; Reduce motion and Low graphics.
+  beside its fighter and drawn under it, in one spot, never over a button,
+  a card, another fighter, another pet or a safe area; that it moves;
+  parties of two to four with friends' pets; a guest's pet by their seat;
+  none without a pet; Take along and Put away in the Shop; Reduce motion
+  and Low graphics. `tests/multiplayer/party.test.ts` checks that each
+  member's pet is read from their own account and only its look is sent.
 
 ## In the Plaza and on cards
 

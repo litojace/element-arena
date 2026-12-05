@@ -54,9 +54,9 @@ const taking = (skin: string): ShopServer => {
 };
 
 /** What the pet's canvas draws (its inked pixels), in page px; and a hash of them. */
-const petInk = (page: Page) =>
-  page.evaluate(() => {
-    const c = document.querySelector<HTMLCanvasElement>(".lobby-pet")!;
+const petInk = (page: Page, selector = "#lobby-fighter > .lobby-pet") =>
+  page.evaluate((selector) => {
+    const c = document.querySelector<HTMLCanvasElement>(selector)!;
     const g = c.getContext("2d")!;
     const d = g.getImageData(0, 0, c.width, c.height).data;
     let x0 = c.width,
@@ -84,7 +84,7 @@ const petInk = (page: Page) =>
       b: r.top + (y1 + 1) * k,
       hash: h,
     };
-  });
+  }, selector);
 const rects = (page: Page, selector: string) =>
   page.evaluate(
     (s) =>
@@ -206,6 +206,7 @@ for (const size of [SIZES[1], SIZES[3]])
           id: "33333333-3333-4333-8333-333333333333",
           name: "Pal",
           character: "tidefin",
+          pet: { species: "shellkin", skin: "pet-shellkin-classic" },
         },
         {
           id: "66666666-6666-4666-8666-666666666666",
@@ -216,6 +217,7 @@ for (const size of [SIZES[1], SIZES[3]])
           id: "77777777-7777-4777-8777-777777777777",
           name: "Kit",
           character: "cindrake",
+          pet: { species: "quillpup", skin: "pet-quillpup-cometking" },
         },
       ];
       for (const n of [1, 2, 3]) {
@@ -238,25 +240,84 @@ for (const size of [SIZES[1], SIZES[3]])
         await settle(page);
         await page.waitForTimeout(700);
         await snap(page, info, `lobby-pet-party${n + 1}-${size.name}`);
-        const ink = await petInk(page);
-        const fighter = (await rects(page, "#lobby-fighter"))[0];
-        const fw = fighter.r - fighter.l;
-        expect(ink.r).toBeLessThan(fighter.l + fw * 0.25);
-        // Never over a friend's fighter (the middle 70% of their box) or
-        // the INVITE beside you.
-        for (const r of await rects(
+        // Everyone's pet (yours, Pal's, Kit's; Bo has none) stands close on
+        // its own fighter's left, never over another fighter, another pet,
+        // the INVITE, the folded rail, the tabs or PLAY.
+        const owners = ["#lobby-fighter"];
+        for (const f of friends.slice(0, n))
+          if (f.pet) owners.push(`[data-pet-owner="${f.name}"]`);
+        await expect(page.locator(".lobby-pet.is-rigged")).toHaveCount(
+          owners.length,
+          { timeout: 20_000 },
+        );
+        // Tag each seat's art with its friend's name, to find their pet.
+        await page.evaluate(() => {
+          for (const fig of document.querySelectorAll<HTMLElement>(
+            ".lobby-slot-wrap:not([hidden]) .lobby-member",
+          ))
+            fig
+              .querySelector(".lobby-member-art")!
+              .setAttribute(
+                "data-pet-owner",
+                fig.querySelector("figcaption")!.textContent!.trim(),
+              );
+        });
+        const arts = await rects(
           page,
-          ".lobby-slot-wrap:not([hidden]) .lobby-member-art, .lobby-invite:not([hidden]) .lobby-slot",
-        )) {
-          const w = r.r - r.l;
-          const core = { ...r, l: r.l + w * 0.15, r: r.r - w * 0.15 };
-          expect(overlap(ink, core), "pet over a friend").toBe(0);
+          "#lobby-fighter, .lobby-slot-wrap:not([hidden]) .lobby-member-art",
+        );
+        const inks: Box[] = [];
+        for (const owner of owners) {
+          const ink = await petInk(page, `${owner} .lobby-pet`);
+          const box = (await rects(page, owner))[0];
+          const w = box.r - box.l;
+          expect(ink.r, `${owner}'s pet close beside it`).toBeLessThan(
+            box.l + w * 0.25,
+          );
+          expect(ink.l).toBeGreaterThan(box.l - w * 0.3);
+          for (const r of arts) {
+            if (Math.abs(r.l - box.l) < 1) continue;
+            const rw = r.r - r.l;
+            const core = { ...r, l: r.l + rw * 0.15, r: r.r - rw * 0.15 };
+            expect(overlap(ink, core), `${owner}'s pet over a fighter`).toBe(0);
+          }
+          for (const other of inks)
+            expect(overlap(ink, other), "two pets overlap").toBe(0);
+          for (const sel of [
+            ".lobby-invite:not([hidden]) .lobby-slot",
+            ".lobby-rail",
+            ".lobby-tabs",
+            "#lobby-play",
+          ])
+            for (const r of await rects(page, sel))
+              expect(overlap(ink, r), `pet over ${sel}`).toBe(0);
+          inks.push(ink);
         }
-        // On the screen, clear of the folded rail and the tabs.
-        for (const s of [".lobby-rail", ".lobby-tabs", "#lobby-play"])
-          for (const r of await rects(page, s))
-            expect(overlap(ink, r), `pet over ${s}`).toBe(0);
       }
+      // In Pal's party Pal leads from the middle with their pet, and yours
+      // stands by your own seat.
+      await page.evaluate(
+        ([me, members]) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTY2",
+            leader: members[0].id,
+            members: [
+              { id: me, name: "tester", character: "voltkit" },
+              ...members,
+            ],
+          }),
+        [me, friends.slice(0, 1)] as const,
+      );
+      await expect(page.locator("#lobby-fighter > .lobby-pet")).toHaveAttribute(
+        "data-pet",
+        "pet-shellkin-classic",
+      );
+      await expect(
+        page.locator(".lobby-member.is-you .lobby-pet"),
+      ).toHaveAttribute("data-pet", size.pet);
+      await settle(page);
+      await page.waitForTimeout(700);
+      await snap(page, info, `lobby-pet-guest-${size.name}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
