@@ -160,6 +160,7 @@ import { depthSort, slices, spot } from "./plaza-depth";
 import {
   PET_MEET,
   PET_RIG_MAX,
+  PET_STEP_MAX,
   PET_TAG_SECONDS,
   petFor,
   petTrickFor,
@@ -6867,8 +6868,11 @@ export function openPlaza(options) {
         );
         b.trail.forEach((t) => (t.t += dt));
         b.trail = b.trail.filter((t) => t.t < 0.3);
-        // Their pet trots after them (plaza-pets.ts).
-        if (b.pet) b.pet.step(b, dt, T, reduced);
+        // Their pet trots after them (plaza-pets.ts), by the time that
+        // really passed as they walk by it: on the capped dt, under 20 fps,
+        // it fell behind, stopped and turned its face to you while its
+        // person walked on (up to PET_STEP_MAX a frame).
+        if (b.pet) b.pet.step(b, Math.min(moveDt, PET_STEP_MAX), T, reduced);
       }
       // Your pet says hello to a pet it meets: both turn to each other
       // with a heart (once in a while each).
