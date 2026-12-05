@@ -44,6 +44,7 @@ import {
   texture,
   speckle,
   drum,
+  layer,
 } from "./brush";
 
 const EDGE = hex("#170b08");
@@ -923,9 +924,20 @@ const LAVA: RGB[] = [
   hex("#ffe08a"),
 ];
 
+const FCELL = 9;
+const smooth = (a: number, b: number, v: number) => {
+  const t = clamp01((v - a) / (b - a));
+  return t * t * (3 - 2 * t);
+};
+
 function field(c: Ctx) {
   const { x, y, width, height } = WORLD;
-  texture(c, x, y, width, height, 8, (wx, wy) => {
+  const tw = Math.ceil(width / FCELL),
+    th = Math.ceil(height / FCELL);
+  // The river level at each texel (1 at a river's edge, below 1 inside),
+  // kept for the vector pass that draws the edges and the crust.
+  const vn = new Float32Array(tw * th).fill(9);
+  texture(c, x, y, width, height, FCELL, (wx, wy) => {
     if (underTerrace(wx, wy, -12)) return [24, 18, 16];
     const n = fbm(wx / 260, wy / 260, 611, 3);
     const fine = valueNoise(wx / 14, wy / 14, 612);
@@ -946,63 +958,212 @@ function field(c: Ctx) {
     const cw = (n - 0.5) * 90;
     const [c1, c2] = cellular(wx + cw, wy - cw * 0.7, 130, 615);
     const cg = c2 - c1;
-    if (cg < 10)
-      col = mix(col, hex("#0a0706"), (1 - cg / 10) * 0.5 * (0.5 + fine));
-    else if (cg < 17) col = add(col, [36, 30, 26], (1 - (cg - 10) / 7) * 0.22);
+    if (cg < 12)
+      col = mix(col, hex("#0a0706"), smooth(12, 4, cg) * 0.5 * (0.5 + fine));
+    else if (cg < 20) col = add(col, [36, 30, 26], smooth(20, 12, cg) * 0.22);
     const room = riverRoom(wx, wy);
-    const v = room > 0 ? riverAt(wx, wy) : 1;
-    const rw = RIVER_W * room;
-    if (v < rw) {
-      // Lava: dark crust plates drifting on it, thin glowing seams between,
-      // the channel opening up hotter along its middle.
-      const m = 1 - v / rw;
-      const wq = valueNoise(wx / 38, wy / 38, 623) - 0.5;
-      const [f1, f2] = cellular(wx + wq * 34, wy - wq * 26, 58, 620);
-      const gap = f2 - f1;
-      const seamW = 3.5 + m * m * 9;
-      const heat =
-        0.3 + m * 0.45 + (valueNoise(wx / 70, wy / 70, 621) - 0.5) * 0.3;
-      const lava = ramp(LAVA, heat);
-      const sm = clamp01((gap - seamW) / 5);
-      if (sm > 0) {
-        const crust = mix(
-          hex("#1c120e"),
-          hex("#3a241a"),
-          valueNoise(wx / 16, wy / 16, 622) * 0.8 + f1 / 120,
-        );
-        // Each plate glows dull red just inside its rim.
-        const rim = clamp01(1 - (gap - seamW) / 7);
-        col = mix(
-          ramp(LAVA, heat),
-          mix(crust, hex("#8e2a0e"), rim * rim * 0.7),
-          sm,
-        );
-      } else col = mix(lava, ramp(LAVA, heat + 0.2), 1 - gap / seamW);
-      if (m < 0.12) col = mix(col, hex("#c8461a"), (0.12 - m) * 4);
-    } else if (v < rw * 1.7) {
-      // The bank: cooled glassy black rock, lit from the river.
-      const k = (v - rw) / (rw * 0.7);
-      col = mix(hex("#0c0908"), col, k * 0.6);
-      col = add(col, [170, 56, 14], (1 - k) * 0.45);
-    }
-    // Heat on the rock round the rivers.
-    if (room > 0 && v >= rw) {
+    if (room > 0) {
+      const v = riverAt(wx, wy);
+      const rw = RIVER_W * room;
+      const q = v / rw;
+      const i = Math.round((wx - x - FCELL / 2) / FCELL),
+        j = Math.round((wy - y - FCELL / 2) / FCELL);
+      vn[j * tw + i] = q;
+      if (q < 2.2) {
+        // Glassy black bank, lit from the river, then the heat on the rock.
+        const bank = smooth(1.9, 1.05, q);
+        col = mix(col, hex("#0c0908"), bank * 0.55);
+        col = add(col, [170, 56, 14], bank * 0.4);
+        // The glowing bed (the crust plates are drawn over it as shapes).
+        const bed = smooth(1.15, 0.8, q);
+        if (bed > 0) {
+          const m = clamp01(1 - q);
+          const heat =
+            0.42 + m * 0.4 + (valueNoise(wx / 70, wy / 70, 621) - 0.5) * 0.25;
+          col = mix(col, ramp(LAVA, heat), bed);
+        }
+      }
       const hk = clamp01(1 - (v - rw) / 0.09) * room;
-      col = add(col, [110, 34, 6], hk * hk * 0.45);
+      if (q >= 1) col = add(col, [110, 34, 6], hk * hk * 0.45);
     }
     // Thin glowing cracks in the rock.
     const cr = Math.abs(fbm(wx / 230, wy / 230, 630, 3) - 0.5);
     const crMask = clamp01((valueNoise(wx / 400, wy / 400, 631) - 0.5) * 4);
-    if (cr < 0.012 && crMask > 0) {
+    if (cr < 0.02 && crMask > 0) {
       const k =
-        (1 - cr / 0.012) ** 0.6 * crMask * clamp01(fromTerrace(wx, wy) / 120);
-      col = mix(col, hex("#c8561a"), k * 0.6);
+        smooth(0.02, 0.003, cr) * crMask * clamp01(fromTerrace(wx, wy) / 120);
+      col = mix(col, hex("#c8561a"), k * 0.5);
     }
     // Haze: far rock sinks into smoke.
     const far = clamp01((fromTerrace(wx, wy) - 420) / 900);
     col = mix(col, hex("#2a1b16"), far * 0.4);
     return col;
   });
+  rivers(c, vn, tw, th);
+}
+
+/**
+ * The rivers as shapes: their outline traced from the level grid (marching
+ * squares, so the edge is a smooth line, not texels), crust plates as
+ * rounded polygons clipped to it over the glowing bed, and the bank's lip
+ * and glow stroked along the outline.
+ */
+function rivers(c: Ctx, vn: Float32Array, tw: number, th: number) {
+  const ox = WORLD.x + FCELL / 2,
+    oy = WORLD.y + FCELL / 2;
+  const L = 1;
+  const inside = new Path2D();
+  const edge = new Path2D();
+  for (let j = 0; j < th - 1; j++) {
+    let run = -1;
+    const flush = (i: number) => {
+      if (run >= 0)
+        inside.rect(ox + run * FCELL, oy + j * FCELL, (i - run) * FCELL, FCELL);
+      run = -1;
+    };
+    for (let i = 0; i < tw - 1; i++) {
+      const a = vn[j * tw + i],
+        b = vn[j * tw + i + 1],
+        cc = vn[(j + 1) * tw + i + 1],
+        d = vn[(j + 1) * tw + i];
+      const ina = a < L,
+        inb = b < L,
+        inc = cc < L,
+        ind = d < L;
+      if (!ina && !inb && !inc && !ind) {
+        flush(i);
+        continue;
+      }
+      const x0 = ox + i * FCELL,
+        y0 = oy + j * FCELL,
+        x1 = x0 + FCELL,
+        y1 = y0 + FCELL;
+      if (ina && inb && inc && ind) {
+        if (run < 0) run = i;
+        continue;
+      }
+      flush(i);
+      const corners: [number, number, number, boolean][] = [
+        [x0, y0, a, ina],
+        [x1, y0, b, inb],
+        [x1, y1, cc, inc],
+        [x0, y1, d, ind],
+      ];
+      const pts: [number, number][] = [];
+      const cross: [number, number][] = [];
+      for (let k = 0; k < 4; k++) {
+        const [px, py, pv, pin] = corners[k];
+        const [qx, qy, qv, qin] = corners[(k + 1) % 4];
+        if (pin) pts.push([px, py]);
+        if (pin !== qin) {
+          const t = (L - pv) / (qv - pv);
+          const p: [number, number] = [px + (qx - px) * t, py + (qy - py) * t];
+          pts.push(p);
+          cross.push(p);
+        }
+      }
+      inside.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k < pts.length; k++) inside.lineTo(pts[k][0], pts[k][1]);
+      inside.closePath();
+      for (let k = 0; k + 1 < cross.length; k += 2) {
+        edge.moveTo(cross[k][0], cross[k][1]);
+        edge.lineTo(cross[k + 1][0], cross[k + 1][1]);
+      }
+    }
+    flush(tw - 1);
+  }
+  // Crust plates over the bed: bigger and closer near the banks, the
+  // channel opening up hotter along its middle.
+  const r = rng(640);
+  const S = 58;
+  layer(c, (c) => {
+    for (let gy = WORLD.y; gy < WORLD.y + WORLD.height; gy += S)
+      for (let gx = WORLD.x; gx < WORLD.x + WORLD.width; gx += S) {
+        const px = gx + (0.15 + r() * 0.7) * S,
+          py = gy + (0.15 + r() * 0.7) * S;
+        const rr1 = r(),
+          rr2 = r();
+        const i = Math.round((px - ox) / FCELL),
+          j = Math.round((py - oy) / FCELL);
+        if (i < 0 || j < 0 || i >= tw || j >= th) continue;
+        const q = vn[j * tw + i];
+        if (q > 1.05) continue;
+        const m = clamp01(1 - q);
+        const rad = S * (0.68 - m * m * m * 0.26) * (0.85 + rr1 * 0.3);
+        const n = 7 + ((rr2 * 3) | 0);
+        const a0 = r() * TAU,
+          stretch = 1 + r() * 0.35;
+        const pts: [number, number][] = [];
+        for (let k = 0; k < n; k++) {
+          const a = a0 + (k / n) * TAU + (r() - 0.5) * 0.4;
+          const rk = rad * (0.75 + r() * 0.3);
+          pts.push([px + Math.cos(a) * rk * stretch, py + Math.sin(a) * rk]);
+        }
+        const shape = (k: number) => {
+          c.beginPath();
+          const f = (p: [number, number]): [number, number] => [
+            px + (p[0] - px) * k,
+            py + (p[1] - py) * k,
+          ];
+          const s0 = f(pts[0]),
+            sN = f(pts[n - 1]);
+          c.moveTo((s0[0] + sN[0]) / 2, (s0[1] + sN[1]) / 2);
+          for (let e = 0; e < n; e++) {
+            const p = f(pts[e]),
+              nq = f(pts[(e + 1) % n]);
+            c.quadraticCurveTo(
+              p[0],
+              p[1],
+              (p[0] + nq[0]) / 2,
+              (p[1] + nq[1]) / 2,
+            );
+          }
+          c.closePath();
+        };
+        // A dull red rim glowing just inside the plate's edge, then the crust.
+        shape(1);
+        c.fillStyle = "#7a240c";
+        c.fill();
+        shape(0.87);
+        const g = c.createLinearGradient(
+          px - rad,
+          py - rad,
+          px + rad,
+          py + rad,
+        );
+        g.addColorStop(0, "#3e281e");
+        g.addColorStop(1, "#160e0b");
+        c.fillStyle = g;
+        c.fill();
+        if (rad > 16 && r() < 0.6) {
+          c.beginPath();
+          c.moveTo(px - rad * 0.4, py - rad * 0.1);
+          c.lineTo(px + (r() - 0.5) * rad * 0.3, py + (r() - 0.5) * rad * 0.3);
+          c.lineTo(px + rad * 0.45, py + rad * 0.2);
+          c.strokeStyle = "rgba(200,70,20,0.5)";
+          c.lineWidth = 1.4;
+          c.stroke();
+        }
+      }
+    c.strokeStyle = "rgba(255,170,70,0.55)";
+    c.lineWidth = 6;
+    c.stroke(edge);
+    c.globalCompositeOperation = "destination-in";
+    c.fillStyle = "#000";
+    c.fill(inside);
+  });
+  // The bank's lip: a glow over the edge, a dark glassy line, a hot inner rim.
+  c.save();
+  c.lineCap = "round";
+  c.globalCompositeOperation = "lighter";
+  c.strokeStyle = "rgba(200,70,18,0.22)";
+  c.lineWidth = 16;
+  c.stroke(edge);
+  c.globalCompositeOperation = "source-over";
+  c.strokeStyle = "rgba(10,7,6,0.9)";
+  c.lineWidth = 5;
+  c.stroke(edge);
+  c.restore();
 }
 
 // Field props, placed once.
@@ -1751,7 +1912,7 @@ function cliff(c: Ctx) {
 function apron(c: Ctx) {
   const ROW = 62,
     LEN = 104;
-  texture(c, -T, -T, W + 2 * T, H + 2 * T, 4, (x, y) => {
+  texture(c, -T, -T, W + 2 * T, H + 2 * T, 5, (x, y) => {
     if (x > -PA + 2 && x < W + PA - 2 && y > -PA + 2 && y < H + PA - 2)
       return [0, 0, 0, 0];
     const j = Math.floor((y + T) / ROW);
@@ -2442,7 +2603,7 @@ function air(c: Ctx) {
     n++;
   }
   // A thin drifting veil over the far field.
-  texture(c, WORLD.x, WORLD.y, WORLD.width, WORLD.height, 12, (x, y) => {
+  texture(c, WORLD.x, WORLD.y, WORLD.width, WORLD.height, 16, (x, y) => {
     if (underTerrace(x, y, -20)) return [0, 0, 0, 0];
     const v = fbm(x / 520 + y / 1400, y / 360, 9102, 3);
     const far = clamp01(fromTerrace(x, y) / 500);
