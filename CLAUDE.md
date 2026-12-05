@@ -57,6 +57,15 @@ decides, merges and coordinates on its own, without waiting to be asked:
 - **Merge** your PR yourself once its lane says it is safe (below): green
   checks, no conflict, the main-red rule respected. Then watch main's next
   run, and fix or revert what your merge broke.
+- **Start from what is waiting, not only from main** (owner, 5 Dec: many
+  PRs wait for their tests before they reach main). Before your first edit,
+  list the open PRs and their files
+  (`gh api "repos/litojace/element-arena/pulls?state=open&per_page=100"`,
+  then `.../pulls/<n>/files`) and the branches of sessions still working
+  (`list_sessions`). Where one changes the screen, files or behaviour you
+  are about to change, read its diff, build so the two fit (the same
+  tokens, markup and names), and agree the merge order with its session.
+  Don't redo or undo what an open PR already does.
 - **Talk to the other sessions.** Before you change files another open PR
   changes, find that PR's session (the session link at the end of its
   description, or `list_sessions`) and message it with `send_message`:
