@@ -482,3 +482,158 @@ for (const size of SIZES.filter((s) => s.name !== "852x393-island"))
       await ctx.close();
     }
   });
+
+// Back from the Lobby, your pet is there in every frame (owner, 5 Dec: "pet
+// bị chớp tắt xong hiện lại mỗi lần thoát plaza xong vô lại"). Coming
+// back joins the Plaza again, and the server's new profile didn't say
+// which pet you walk until it had read the database again: the client
+// dropped the pet meanwhile. Here the database answers late (as on a phone
+// line), once with the server remembering your pet and once without.
+test("back from the Lobby, your pet never blinks out", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  const errors = await openPlaza(page);
+  await page.evaluate(() => {
+    const w = window as any,
+      world = w.__plazaWorld,
+      pet = { species: "quillpup", skin: "pet-quillpup-cometking" };
+    w.__plazaPosition(1260, 1000);
+    world.updateProfile("local", { pet });
+    // The database's answer comes 0.8 s after each join (plaza-appearance.ts).
+    const join = world.join.bind(world);
+    world.join = (key: string, ...rest: unknown[]) => {
+      const v = join(key, ...rest);
+      if (key === "local")
+        setTimeout(() => world.updateProfile("local", { pet }), 800);
+      return v;
+    };
+    // Every frame drawn while the Plaza shows: you, and your pet with you?
+    w.__petFrames = [];
+    w.__plaza.drawOrder();
+    const look = () => {
+      const layer = document.querySelector(".plaza-layer") as HTMLElement;
+      if (layer?.checkVisibility()) {
+        const o = w.__plaza.drawOrder();
+        w.__petFrames.push(o.includes("me") && !o.includes("my-pet"));
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await expect
+    .poll(() => page.evaluate(() => (window as any).__plaza.P.pet?.ready), {
+      timeout: 15_000,
+    })
+    .toBe(true);
+  for (const forget of [false, true]) {
+    await page.click('#hub-scenes [data-hub-scene="lobby"]');
+    await expect(page.locator(".plaza-layer")).toBeHidden();
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__plazaWorld.size))
+      .toBe(0);
+    // The second time the server has forgotten (restarted, or a long
+    // while): only the client keeps it.
+    if (forget)
+      await page.evaluate(() => (window as any).__plazaWorld.lastSpot.clear());
+    await page.evaluate(() => ((window as any).__petFrames = []));
+    await page.click('#hub-scenes [data-hub-scene="plaza"]');
+    await expect(page.locator(".plaza-layer")).toBeVisible();
+    // Past the database's answer.
+    await page.waitForTimeout(1800);
+    const frames: boolean[] = await page.evaluate(
+      () => (window as any).__petFrames,
+    );
+    expect(frames.length, "frames drawn").toBeGreaterThan(10);
+    expect(
+      frames.filter(Boolean).length,
+      `frames without your pet (${forget ? "server forgot" : "server remembers"})`,
+    ).toBe(0);
+  }
+  expect(errors).toEqual([]);
+});
+
+// Owner, 5 Dec: "cho sproutling với quillpup bay được lúc di chuyển, xong
+// đáp xuống khi tướng ngưng đi. còn shellkin thì cho đi bộ dưới đất". A
+// flier flies after you while you walk (its shadow on the ground under it)
+// and lands when you stop, feet on its shadow; a Shellkin walks.
+for (const size of SIZES)
+  test(`fliers fly while you walk and land when you stop; a Shellkin walks (${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const ctx = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await ctx.newPage();
+      const errors = await openPlaza(page);
+      if (size.island) await setInsets(page, ISLAND);
+      const layer = page.locator(".plaza-layer");
+      const pet = () =>
+        page.evaluate(() => {
+          const p = (window as any).__plaza.P.pet;
+          return p?.ready
+            ? {
+                skin: p.skin.id as string,
+                air: p.gait.air as number,
+                lift: p.lift as number,
+                rigged: !!p.rigged,
+              }
+            : null;
+        });
+      for (const [species, skin, flies] of [
+        ["quillpup", "pet-quillpup-cometking", true],
+        ["sproutling", "pet-sproutling-sakura", true],
+        ["shellkin", "pet-shellkin-captain", false],
+      ] as const) {
+        await page.evaluate(
+          ([species, skin]) => {
+            const w = window as any;
+            w.__plazaPosition(1100, 1000);
+            w.__plazaWorld.updateProfile("local", { pet: { species, skin } });
+          },
+          [species, skin],
+        );
+        await expect
+          .poll(
+            async () => (await pet())?.skin === skin && (await pet())!.rigged,
+            {
+              timeout: 15_000,
+            },
+          )
+          .toBe(true);
+        // Standing: on the ground, feet on its shadow.
+        await expect.poll(async () => (await pet())!.lift).toBe(0);
+        await snap(page, info, `plaza-pet-${species}-standing-${size.name}`);
+        // Walking right.
+        await layer.focus();
+        await page.keyboard.down("d");
+        try {
+          await page.waitForTimeout(700);
+          const going = (await pet())!;
+          if (flies) {
+            expect(going.air, `${species} flies`).toBeGreaterThan(0.9);
+            expect(going.lift).toBeGreaterThan(5);
+          } else {
+            expect(going.air, `${species} walks`).toBe(0);
+            expect(going.lift).toBe(0);
+          }
+          await snap(page, info, `plaza-pet-${species}-walking-${size.name}`);
+        } finally {
+          await page.keyboard.up("d");
+        }
+        // Stopped: down at heel.
+        await expect
+          .poll(async () => {
+            const p = (await pet())!;
+            return p.air === 0 && p.lift === 0;
+          })
+          .toBe(true);
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await ctx.close();
+    }
+  });

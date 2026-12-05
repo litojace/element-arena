@@ -4,6 +4,7 @@ import {
   ARENA_ROTATION,
   CORNER_GOALS,
   PVP_SPAWNS,
+  inHazard,
   wallsAt,
   type MatchMode,
   type Rect,
@@ -202,10 +203,10 @@ describe("smart spawns", () => {
             clear,
           );
         }
+        // By the hazard's own shape: a band or rail is a strip, not a
+        // circle of its half-length.
         for (const h of def.hazards)
-          expect(dist(v, h), `${id} hazard`).toBeGreaterThanOrEqual(
-            h.radius + clear,
-          );
+          expect(inHazard(h, v.x, v.y, clear), `${id} hazard`).toBe(false);
         expect(
           v.x >= clear &&
             v.x <= 1600 - clear &&
