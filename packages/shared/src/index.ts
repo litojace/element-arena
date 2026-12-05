@@ -54,8 +54,13 @@ export const RULES = {
   roundSeconds: 180,
   /** First to three round wins (best of five) in every mode. */
   roundsToWin: 3,
-  /** Healing orbs: first spawn after the countdown, then every interval. */
+  /**
+   * Healing orbs: first spawn after the countdown, then every interval. A
+   * match against people (duel, 2v2, free-for-all) has its first orb sooner
+   * (`orbFirstPvp`), so a round's first trade can end at one; raids keep 12 s.
+   */
   orbFirst: 12,
+  orbFirstPvp: 8,
   orbInterval: 18,
   /** Share of the picker's full health an orb restores. */
   orbHeal: 0.25,
@@ -2661,9 +2666,21 @@ export function modeFactor(
   if (mode !== "ffa") return 1;
   return (players < MODE_SIZE.ffa ? FFA_THREE_TUNING : FFA_TUNING)[id] ?? 1;
 }
+/**
+ * Rounds against people last longer (owner, 5 Dec 2026): every champion has
+ * this much more health in a duel, 2v2 and free-for-all. Raids and the Spire
+ * keep their health. Hard bots' duel rounds had a median of 11.5 s and over
+ * half ended before the first orb; with this, 16 s (docs/balance-notes.md,
+ * "Longer rounds").
+ */
+export const PVP_HEALTH = 1.3;
+/** The health scale of a mode: PVP_HEALTH against people, 1 in a raid. */
+export function pvpHealth(mode?: MatchMode) {
+  return mode === undefined || mode === "raid" ? 1 : PVP_HEALTH;
+}
 /** A champion's full health in this mode (and free-for-all size). */
 export function maxHealth(id: CharacterId, mode?: MatchMode, players?: number) {
-  const f = modeFactor(id, mode, players);
+  const f = modeFactor(id, mode, players) * pvpHealth(mode);
   return f === 1
     ? CHARACTERS[id].health
     : Math.round(CHARACTERS[id].health * f);
