@@ -3591,6 +3591,8 @@ function lobbyView() {
     look: m.look ?? {},
     ...(m.away ? { away: true } : {}),
     ...(party?.check ? { ready: readyOf(party, m.id) } : {}),
+    // The pet they take along stands beside them (lobby-pet.ts).
+    pet: m.pet ?? null,
   });
   // In someone else's party the leader stands in the middle, as on every
   // member's screen, and you stand beside them (your seat first).
@@ -3608,6 +3610,7 @@ function lobbyView() {
     skin: accountsUI.economy?.looks?.[selected] ?? null,
     look: accountsUI.raidLook ?? {},
     you: true,
+    pet: accountsUI.companion,
     ...(party?.check && me ? { ready: readyOf(party, me) } : {}),
   };
   return {
@@ -3643,6 +3646,9 @@ function lobbyView() {
     den: lead
       ? (lead.den ?? DEFAULT_DEN)
       : (accountsUI.dens?.den ?? DEFAULT_DEN),
+    // The pet of whoever stands in the middle (lobby-pet.ts): yours, or
+    // your party's leader's (yours then stands by your seat).
+    pet: lead ? (lead.pet ?? null) : accountsUI.companion,
   };
 }
 /**
@@ -11568,6 +11574,8 @@ accountsUI = new AccountUI({
       accountsUI?.economy?.journey ?? null,
       accountsUI ? (lobbySpire()?.key ?? null) : null,
       accountsUI?.dens ?? null,
+      // The pet that stands with your fighter (Take along in the Shop).
+      accountsUI?.companion ?? null,
     ]);
     // An open den sheet shows your new dens, level and coins.
     refreshDenPicker(denHooks);
