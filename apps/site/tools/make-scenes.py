@@ -29,9 +29,9 @@ SCENES = ROOT / "site-clips/scenes"
 OUT = ROOT / "apps/site/img/modes"
 # name: (source, frame, centre x, centre y, crop width), as shares of the capture.
 PICKS = {
-    "duels": ("duels", 14, 0.53, 0.47, 0.42),
-    "teams": ("teams", 14, 0.50, 0.36, 0.56),
-    "ffa": ("ffa", 16, 0.57, 0.40, 0.46),
+    "duels": ("duels", 8, 0.53, 0.45, 0.42),
+    "teams": ("teams", 8, 0.52, 0.36, 0.56),
+    "ffa": ("ffa", 16, 0.57, 0.36, 0.46),
     "spire": ("spire", 16, 0.47, 0.61, 0.48),
 }
 # The Plaza's pictures (scripts/site-clips/plaza.spec.ts), scenes without
