@@ -10,12 +10,17 @@ export type Ctx = CanvasRenderingContext2D;
 export const W = 1600,
   H = 900;
 /**
- * The world rectangle each raid painting covers, centred on the court. Wider
- * than any landscape view needs (a 2.2:1 phone below the raid HUD sees about
- * 850 px past each side at the whole-court zoom); beyond it the camera's
- * background colour (the painting's `edge`) carries on.
+ * The world rectangle each raid painting covers, centred on the court: as
+ * far as a landscape camera ever looks, and no further, since every pixel
+ * of it is painted when a raid loads (owner, 5 Dec 2026: paint only what a
+ * player can see). The raid camera never zooms out past the whole court
+ * (raid-camera.ts), so the widest view is a short, wide window: 844 x 280
+ * under a tall HUD sees about 960 px past each side; the most above or below
+ * is under 300 px (5:4 and 4:3 screens), plus the follow camera's 120 px.
+ * Beyond it the camera's background colour (the painting's `edge`) carries
+ * on, as it does for a portrait tablet.
  */
-export const WORLD = { x: -1000, y: -900, width: 3600, height: 2700 } as const;
+export const WORLD = { x: -1000, y: -450, width: 3600, height: 1800 } as const;
 
 /** What a painter draws: the whole world, or only the court rectangle. */
 export type Part = "all" | "court";

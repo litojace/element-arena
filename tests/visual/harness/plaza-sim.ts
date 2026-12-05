@@ -1,6 +1,7 @@
 // The Plaza server, in the page: the real PlazaWorld with the player in it.
 import { PlazaWorld } from "../../../apps/server/src/plaza";
 import { positionPlazaVisitor } from "./plaza-position";
+import { plazaTicker } from "./plaza-ticks";
 import {
   PLAZA,
   PLAZA_EMOTES,
@@ -231,6 +232,8 @@ function fire(e: ReturnType<PlazaWorld["step"]>[number]) {
     w.__plazaOrbRefs = [...(w.__plazaOrbRefs ?? []), e.ref];
 }
 let ticks = 0;
+/** The server's ticks, through the time a busy page held them back (plaza-ticks.ts). */
+const tickTo = plazaTicker(world, fire);
 setInterval(() => {
   // Tests: a bite that waits for the tap (__plazaBiteHold), so a slow
   // machine's tap still lands inside the window.
@@ -242,7 +245,7 @@ setInterval(() => {
     line.hookedAt === null
   )
     line.bitAt = Date.now();
-  for (const e of world.step(1 / PLAZA.tick, Date.now())) fire(e);
+  tickTo(Date.now());
   if (++ticks % 2) return;
   const v = w.__sock && world.view(ME);
   if (!v) return;
