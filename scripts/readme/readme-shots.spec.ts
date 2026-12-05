@@ -9,8 +9,8 @@
  *   npx playwright test --config scripts/readme/playwright.config.ts
  *   SCENES=lobby,plaza npx playwright test --config scripts/readme/playwright.config.ts
  */
-import { expect, test } from "@playwright/test";
-import { mkdirSync } from "node:fs";
+import { expect, test, type Page } from "@playwright/test";
+import { mkdirSync, writeFileSync } from "node:fs";
 import {
   createRoom,
   openLobby,
@@ -20,6 +20,7 @@ import {
   settle,
 } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
+import { decodePng } from "../../tests/visual/png";
 import {
   INSET,
   SCENES,
@@ -279,6 +280,52 @@ const scenes = [
 ].filter((s) => README.includes(s.name));
 const only = process.env.SCENES?.split(",");
 
+/**
+ * The Lobby's fighters blink every few seconds and shut their eyes in some
+ * idle moves (animation/rig.ts), so one screenshot at a fixed moment can
+ * catch them with their eyes closed (owner, 5 Dec). Scenes with fighters on
+ * the Lobby's stage take a burst and keep the frame where every fighter's
+ * eyes are most open: the most near-black pixels (pupils) in the top half
+ * of each fighter's canvas, each against its own best in the burst.
+ */
+const STAGE = ".fighter-rig-stage > canvas, #lobby-fighter-art > canvas";
+async function eyesOpenShot(page: Page) {
+  const boxes = (
+    await page.evaluate((sel) => {
+      const seen = new Set<Element>();
+      return [...document.querySelectorAll(sel)]
+        .filter((c) => !seen.has(c) && seen.add(c))
+        .map((c) => c.getBoundingClientRect())
+        .filter((b) => b.width > 40 && b.height > 40)
+        .map((b) => [b.x, b.y, b.width, b.height]);
+    }, STAGE)
+  ).map((b) => b.map((v) => Math.round(v * 2)));
+  const shots: { png: Buffer; dark: number[] }[] = [];
+  for (let i = 0; i < 10; i++) {
+    const png = await page.screenshot();
+    const { width, data } = decodePng(png);
+    const dark = boxes.map(([x, y, w, h]) => {
+      let n = 0;
+      for (let yy = y; yy < y + h / 2; yy++)
+        for (let xx = x; xx < x + w; xx++) {
+          const k = (yy * width + xx) * 4;
+          if (data[k] < 50 && data[k + 1] < 50 && data[k + 2] < 60) n++;
+        }
+      return n;
+    });
+    shots.push({ png, dark });
+    await page.waitForTimeout(280);
+  }
+  const best = boxes.map((_, i) => Math.max(1, ...shots.map((s) => s.dark[i])));
+  const score = (s: (typeof shots)[number]) =>
+    Math.min(...s.dark.map((d, i) => d / best[i]));
+  // EYES_DEBUG=1 prints each frame's counts, to check a burst caught a blink.
+  if (process.env.EYES_DEBUG)
+    console.log(shots.map((s) => s.dark.join("/")).join("  "));
+  return shots.reduce((a, b) => (score(b) > score(a) ? b : a)).png;
+}
+const EYES = new Set(["lobby", "party", "languages"]);
+
 for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
   test(`readme ${scene.name}`, async ({ browser }) => {
     const context = await browser.newContext({
@@ -297,7 +344,9 @@ for (const scene of scenes.filter((s) => !only || only.includes(s.name)))
         await page.evaluate(() => document.documentElement.dataset.ui),
       ).toBe("poster");
       mkdirSync(OUT, { recursive: true });
-      await page.screenshot({ path: `${OUT}/${scene.name}.png` });
+      if (EYES.has(scene.name))
+        writeFileSync(`${OUT}/${scene.name}.png`, await eyesOpenShot(page));
+      else await page.screenshot({ path: `${OUT}/${scene.name}.png` });
     } finally {
       await context.close();
     }
