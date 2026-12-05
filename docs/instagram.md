@@ -172,7 +172,7 @@ hashtags; five works under either rule.
 | 4. Raid boss: Lumiwick      | Lumiwick's raid splash                                                     |
 | 5. 2v2 teams                | a real 2v2                                                                 |
 | 6. Champion spotlight       | Pyranda and its kit                                                        |
-| 7. Free-for-all             | a real four-way fight in the Ember Forge                                   |
+| 7. Free-for-all             | a real four-way fight in the Sweet Kitchen                                 |
 | 8. The Shop: Mythical skins | a Reel (below)                                                             |
 | 9. The Spire                | a real Spire floor                                                         |
 | 10. Found a bug? Tell us.   | Settings' Help tab, rings on the gear, Help and Report (report.spec.ts)    |

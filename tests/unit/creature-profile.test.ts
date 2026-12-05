@@ -76,7 +76,12 @@ describe("complete articulated champion profiles", () => {
         expect(svg.indexOf('class="fighter-earFar"')).toBeLessThan(
           svg.indexOf('class="fighter-head"'),
         );
-        if (["voltkit", "cindrake", "tidefin"].includes(id))
+        // Ears that stand or sit on the side of the head show over it.
+        if (
+          ["voltkit", "cindrake", "tidefin", "pangrove", "mossloth"].includes(
+            id,
+          )
+        )
           expect(svg.indexOf('class="fighter-ears"')).toBeGreaterThan(
             svg.indexOf('class="fighter-head"'),
           );
@@ -127,5 +132,34 @@ describe("complete articulated champion profiles", () => {
         rigAnchorsFor(id, "down").headY,
       );
     }
+  });
+});
+
+describe("side views agree with the front", () => {
+  // A piece worn on one side shows on the near side only when that is its
+  // side: the left view shows the champion's left, the right view its right.
+  const has = (
+    id: Parameters<typeof creatureLayers>[0],
+    dir: "left" | "right",
+    part: keyof ReturnType<typeof creatureLayers>["layers"],
+    needle: string,
+  ) => creatureLayers(id, dir).layers[part].includes(needle);
+  it("keeps Halcyra's visor on its left eye", () => {
+    expect(has("halcyra", "left", "flame", "r" + 'x="17"')).toBe(true);
+    expect(has("halcyra", "right", "flame", "r" + 'x="17"')).toBe(false);
+  });
+  it("keeps Cindrake's bracer on its right forearm", () => {
+    expect(has("cindrake", "right", "armR", "M101 139")).toBe(true);
+    expect(has("cindrake", "left", "armR", "M101 139")).toBe(false);
+    expect(has("cindrake", "left", "armL", "M67 139")).toBe(true);
+  });
+  it("hangs Sunbara's towel end on its left", () => {
+    expect(has("sunbara", "left", "scarf", "M118 126")).toBe(true);
+    expect(has("sunbara", "right", "scarf", "M118 126")).toBe(false);
+  });
+  it("folds Astrabun's left ear", () => {
+    expect(has("astrabun", "left", "ears", "M114 12")).toBe(true);
+    expect(has("astrabun", "right", "ears", "M114 12")).toBe(false);
+    expect(has("astrabun", "right", "earFar", "M88 14")).toBe(true);
   });
 });
