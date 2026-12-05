@@ -135,6 +135,107 @@ describe("a pet's skeleton", () => {
     expect(skeletonFor(skin("pet-sproutling-honeybee")).accBack!.parent).toBe(
       "body",
     );
+    // A dewdrop on its leaf sways with the sprout, in every view.
+    for (const view of PET_VIEWS)
+      expect(
+        skeletonFor(skin("pet-sproutling-dew"), view).accFront!.parent,
+      ).toBe("top");
+  });
+});
+
+describe("what it wears", () => {
+  it("never strokes with a gradient (a straight stroke would vanish)", () => {
+    // An objectBoundingBox gradient on a line with no width paints nothing:
+    // the coral crown's branches were invisible, leaving tips afloat.
+    const bad: string[] = [];
+    for (const s of Object.values(PET_SKIN_BY_ID))
+      for (const view of PET_VIEWS)
+        for (const [name, svg] of petLayers(s, "t", view).layers)
+          if (name.startsWith("acc") && /stroke="url\(/.test(svg))
+            bad.push(`${s.id} ${view}`);
+    expect(bad).toEqual([]);
+  });
+
+  it("keeps a Shellkin's scarf and pearls under its chin, clear of its face", () => {
+    for (const id of ["pet-shellkin-captain", "pet-shellkin-pearl"])
+      for (const view of ["front", "front3q"] as PetView[]) {
+        const acc = petLayers(skin(id), "t", view).layers.find(
+          ([n]) => n === "accFront",
+        )![1];
+        // Every point it draws is below the bottom of its eyes (about 72).
+        const ys = [
+          ...acc.matchAll(/(?:cy|[ML]\s?[\d.]+)[=" ]+"?([\d.]+)/g),
+        ].map((m) => Number(m[1]));
+        expect(ys.length).toBeGreaterThan(5);
+        expect(Math.min(...ys)).toBeGreaterThan(72);
+      }
+  });
+
+  const layer = (id: string, view: PetView, name: string) =>
+    petLayers(skin(id), "t", view).layers.find(([n]) => n === name)?.[1] ?? "";
+
+  it("roots a comet's tail at the star on its crown, in every view", () => {
+    // The star sits at the head's top less 13 (quillpup front: 50, 20);
+    // every plume of the tail starts there, not in the air beside it.
+    const tail = layer("pet-quillpup-cometking", "front", "accBack");
+    const starts = [...tail.matchAll(/<path d="M([\d.]+) ([\d.]+)/g)].map(
+      (m) => [Number(m[1]), Number(m[2])],
+    );
+    expect(starts.length).toBeGreaterThan(2);
+    for (const [x, y] of starts) {
+      expect(Math.abs(x - 50)).toBeLessThan(2);
+      expect(Math.abs(y - 20)).toBeLessThan(5);
+    }
+    for (const view of PET_VIEWS)
+      expect(layer("pet-quillpup-cometking", view, "accBack"), view).not.toBe(
+        "",
+      );
+  });
+
+  it("dresses Ancient Grove in a cloak of leaves with a garland under its smile", () => {
+    const id = "pet-sproutling-grove";
+    // From behind: rows of leaves (each with its midrib), over its back.
+    const back = layer(id, "back", "accBack");
+    expect(
+      (back.match(/<g transform="rotate\(/g) ?? []).length,
+    ).toBeGreaterThan(15);
+    // From the front only the leaves' tips show round its sides: no moss
+    // collar standing up over its shoulders like ears.
+    for (const view of ["front", "front3q"] as PetView[])
+      expect(layer(id, view, "accBack"), view).not.toContain("<ellipse");
+    // The garland hangs below its smile (about 62), fastened in gold.
+    const front = layer(id, "front", "accFront");
+    const ys = [...front.matchAll(/M([\d.]+) ([\d.]+)/g)].map((m) =>
+      Number(m[2]),
+    );
+    expect(Math.min(...ys)).toBeGreaterThan(64);
+    expect(front).toContain(`fill="${skin(id).colors.trim}"`);
+  });
+
+  it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
+    const sun = skin("pet-sproutling-sunflower");
+    const crown = layer(sun.id, "front", "accFront");
+    const petals = [...crown.matchAll(/<path [^>]*fill="(#[0-9a-f]{6})"/g)];
+    expect(petals.length).toBe(7);
+    for (const [, fill] of petals) expect(fill).not.toBe(sun.colors.trim);
+    // Its seeded heart is in the trim.
+    expect(crown).toContain(`r="5.2" fill="${sun.colors.trim}"`);
+    // A light trim keeps the lotus: petals in the trim.
+    const lotus = skin("pet-sproutling-lotus");
+    expect(layer(lotus.id, "front", "accFront")).toContain(
+      `fill="${lotus.colors.trim}"`,
+    );
+  });
+
+  it("hides what a Shellkin wears on its face from behind, and a low hat straight from behind", () => {
+    for (const view of ["back", "back3q"] as PetView[])
+      for (const name of ["accBack", "accFront"])
+        expect(layer("pet-shellkin-diver", view, name), view).toBe("");
+    expect(layer("pet-shellkin-gentleman", "back", "accBack")).toBe("");
+    // From three-quarters behind its hat still shows past its shell.
+    expect(layer("pet-shellkin-gentleman", "back3q", "accBack")).not.toBe("");
+    // A tall wizard's hat still shows its tip straight from behind.
+    expect(layer("pet-shellkin-bubblewizard", "back", "accBack")).not.toBe("");
   });
 });
 

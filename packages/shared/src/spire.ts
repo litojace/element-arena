@@ -1606,8 +1606,11 @@ export const SPIRE_TUNING: Record<
   // 49 (the elite), 47, 44, 38 and 35% on floor 59. (Floor 53's step
   // down from 52 came from its power (0.63) as its armour sat on a cliff;
   // floor 54 keeps its power above it, 0.635 clearing 54% as 0.63 did.)
+  // Floor 52's armour 2.62 (was 2.45) since the seventh balance pass
+  // (Pyranda, Pangrove and Mossloth retuned, 2026-12-05): 140 of 216 seeds
+  // against main's 133; at 2.45 it fell to 113.
   51: { difficulty: "normal", power: 0.6, armour: 3.27, limit: 180 },
-  52: { difficulty: "normal", power: 0.61, armour: 2.45, limit: 180 },
+  52: { difficulty: "normal", power: 0.61, armour: 2.62, limit: 180 },
   53: { difficulty: "normal", power: 0.63, armour: 4.0, limit: 180 },
   54: { difficulty: "normal", power: 0.635, armour: 3.12, limit: 180 },
   55: { difficulty: "normal", power: 0.66, armour: 0.71, limit: 240 },

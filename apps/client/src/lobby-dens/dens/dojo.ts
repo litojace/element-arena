@@ -9,8 +9,8 @@
  * the right a bonsai on a low stand with an incense burner, and one screen
  * slid open on the garden: a stone lantern with a bird, a blossom tree and
  * the veranda, a wind chime in the opening. Tatami underfoot with dark
- * cloth borders; a tea set on a cushion and a taiko drum on its stand in
- * front. More moves than a free den: the lanterns swing and glow, petals
+ * cloth borders; back by the wall on the right (behind the party, owner
+ * 4 Dec), a tea set on a cushion and a taiko drum on its stand. More moves than a free den: the lanterns swing and glow, petals
  * drift in from the garden, incense and tea steam curl up, the chime sways,
  * the screens glow as if the sun moved behind them.
  */
@@ -21,6 +21,8 @@ import {
   K,
   PAPER,
   floorShade,
+  ground,
+  placed,
   moves,
   n,
   rng,
@@ -214,7 +216,8 @@ ${inked("M1056 340c-4-12 10-20 22-14 6-10 24-10 28 2 10 0 14 12 6 18h-50c-6 0-8-
   const floor = `<rect y="460" width="1600" height="260" fill="#cfc48a"/><rect y="460" width="1600" height="260" class="w" opacity=".16"/><path d="${weave}" stroke="#8a7a3a" stroke-opacity=".16" stroke-width="1.5"/><path d="${sheen}" fill="#fff" opacity=".1"/>
 <path d="${joints}" ${K} stroke-opacity=".4" stroke-width="3"/><path d="${heri}" fill="#2c3a2c"/><path d="${trim}" stroke="${GOLD}" stroke-opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/>${floorShade}`;
 
-  // Foreground: tea on a cushion (left), the taiko on its stand (right).
+  // Tea on a cushion and the taiko on its stand: drawn at the front, put
+  // back by the wall on the right (placed), behind the party.
   const tea = `${shadow(306, 690, 120, 12)}${inked("M206 676C280 684 340 684 414 676C416 684 414 690 408 694C340 702 280 702 212 694C206 690 204 684 206 676Z", "#2f3d6e", 4)}${inked("M226 632C290 626 330 626 390 632C402 648 410 662 414 676C340 684 280 684 206 676C210 662 216 648 226 632Z", "#3d4f8a", 4.5)}<path d="M234 640C290 634 330 634 384 640C394 652 400 662 402 670C340 676 280 676 218 670C222 660 226 650 234 640Z" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="5 6"/><path d="M234 635C290 630 330 630 384 635" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><path d="M206 676l-12 5 5-11ZM414 676l12 5-5-11Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/>
 ${inked("M238 662L376 662V668H238Z", "var(--den-wo2)", 3)}${inked("M246 640L366 640L376 662L238 662Z", "var(--den-wo)", 3)}<path d="M250 644h112" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><path d="M262 654c30-2 60 2 96 0" fill="none" ${K} stroke-opacity=".18" stroke-width="1.5"/>
 <g transform="translate(278 650)"><path d="M-18 0c-4-18 6-28 18-28s22 10 18 28Z" fill="#3a3a4a" ${K} stroke-width="3"/><path d="M16 -14l14-6" ${K} stroke-width="6" stroke-linecap="round"/><path d="M-18 -16l-10-6" ${K} stroke-width="4" stroke-linecap="round"/><path d="M-10 -28h20" ${K} stroke-width="3"/><circle cx="0" cy="-31" r="3" fill="#3a3a4a" ${K} stroke-width="2"/><path d="M-10 -20c-2 6-2 12 0 16" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><path d="M-12 -8h24" stroke="${GOLD}" stroke-opacity=".7" stroke-width="2"/></g>
@@ -271,15 +274,17 @@ ${[
   return svg(
     `${top}${screens}${glow}${shadows}${garden}${alcove}${scroll}${vase}${[0, 300, 560, 1300, 1600].map(pillar).join("")}${post}${lintel}${wallShade}
 <path d="M-4 436H575V460H-4ZM1025 436H1604V460H1025Z" class="wo" ${K} stroke-width="4"/><path d="M0 441H571M1029 441H1600" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
-${lantern(430, 0)}${lantern(1170, -1.6)}${chime}${floor}${[
-      [640, 604, 30],
-      [992, 648, 120],
-      [724, 694, 70],
-      [1210, 566, 160],
-      [470, 560, 10],
-    ]
-      .map(([x, y, a]) => petal(x, y, a))
-      .join("")}${tansu}${andon}${rack}${bonsai}${tea}${taiko}${petals}`,
+${lantern(430, 0)}${lantern(1170, -1.6)}${chime}${ground(
+      `${floor}${[
+        [640, 604, 30],
+        [992, 648, 120],
+        [724, 694, 70],
+        [1210, 566, 160],
+        [470, 560, 10],
+      ]
+        .map(([x, y, a]) => petal(x, y, a))
+        .join("")}`,
+    )}${tansu}${andon}${rack}${bonsai}${placed(tea, [306, 700], [1240, 497], 0.72)}${placed(taiko, [1470, 704], [1545, 497], 0.62)}${petals}`,
     {
       w: "#efe4c8",
       wd: "#7d3a2a",

@@ -78,8 +78,30 @@ export const svg = (inner: string, c: Palette) =>
 
 /** The ceiling's shadow and the corners. */
 export const wallShade = `<rect width="1600" height="220" fill="url(#den-top)"/><rect width="1600" height="460" fill="url(#den-vig)"/>`;
+/**
+ * The floor itself, flat under the party: planks, tiles, sand, a rug, a mat,
+ * sunlight on it. Everything else that stands on the floor stands behind
+ * the party (owner, 4 Dec: "đặt items ở đằng phía sau lưng"), its foot at
+ * or above y 500, where a phone shows the fighters' feet; see `placed`.
+ * `lobby-dens.spec.ts` holds every den to it.
+ */
+export const ground = (markup: string) => `<g class="den-ground">${markup}</g>`;
+/**
+ * A prop moved back to the wall: its markup, drawn with its foot at `from`,
+ * stands with its foot at `to`, `s` times its size (a little smaller, being
+ * further away). Its shadow and motion come with it.
+ */
+export const placed = (
+  markup: string,
+  from: readonly [number, number],
+  to: readonly [number, number],
+  s = 1,
+) =>
+  `<g transform="translate(${n(to[0] - s * from[0])} ${n(to[1] - s * from[1])})${s === 1 ? "" : ` scale(${s})`}">${markup}</g>`;
 /** The floor's depth and the wall's foot. */
-export const floorShade = `<rect y="460" width="1600" height="260" fill="url(#den-floor)"/><path d="M0 460H1600" ${K} stroke-width="8"/>`;
+export const floorShade = ground(
+  `<rect y="460" width="1600" height="260" fill="url(#den-floor)"/><path d="M0 460H1600" ${K} stroke-width="8"/>`,
+);
 export const shadow = (cx: number, cy: number, rx: number, ry = rx * 0.18) =>
   `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${INK}" opacity=".2"/>`;
 
@@ -175,7 +197,7 @@ export function woodFloor(seed: number, base = "wo") {
     (y) =>
       (s += `<path d="M0 ${y}H1600" ${K} stroke-opacity=".12" stroke-width="3"/>`),
   );
-  return s + floorShade;
+  return ground(s) + floorShade;
 }
 /** A soft leaf, for canopies and hanging plants. */
 export const leaf = (x: number, y: number, s: number, c: string) =>

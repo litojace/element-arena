@@ -46,14 +46,29 @@ const watch = (page: Page) =>
 const seen = (page: Page) =>
   page.evaluate(() => [...(window as any).__petViews] as string[]);
 
+/**
+ * Hold a key until your pet shows `want`. On a miss, the failure lists
+ * every view it showed and where you and it stood (`you:` and `pet:`,
+ * `moving`), so a run on CI says what happened instead of just "false".
+ */
 async function walk(page: Page, key: string, want: RegExp) {
   await watch(page);
   await page.keyboard.down(key);
   await expect
-    .poll(async () => (await seen(page)).some((v) => want.test(v)), {
-      timeout: 30_000,
-    })
-    .toBe(true);
+    .poll(
+      async () => [
+        ...(await seen(page)),
+        ...(await page.evaluate(() => {
+          const P = (window as any).__plaza.P;
+          return [
+            `you:${Math.round(P.x)},${Math.round(P.y)}`,
+            `pet:${Math.round(P.pet.x)},${Math.round(P.pet.y)}${P.pet.moving ? ":moving" : ""}`,
+          ];
+        })),
+      ],
+      { timeout: 30_000 },
+    )
+    .toContainEqual(expect.stringMatching(want));
 }
 
 for (const size of SIZES)

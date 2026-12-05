@@ -348,6 +348,89 @@ dynamic với từng góc nhìn"). What changed:
   mask) must keep over half of their light and dark. On the art before
   these fixes it failed 22 times.
 
+### Eyes of its own (5 Dec 2026)
+
+The three had the same eyes (owner, 5 Dec 2026: "3 con đều có mắt giống
+nhau, giờ thử cho 3 con mỗi con 1 vẻ"). After a chibi demo, each got eyes
+that fit it (`eyeSprout`, `eyeQuill`, `eyeShell` in `pet-bodies.ts`):
+
+- **Sproutling, dreamy:** big round eyes, nearly all colour, a leaf of a
+  glint with a vein and a dewdrop; a tiny smile.
+- **Quillpup, up to something:** glossy black buttons, as a real
+  hedgehog's, one big glint each, a perky arched brow (`pet-brow`, which
+  may tuck under a helm's brim); a small ω mouth with a little fang.
+- **Shellkin, chill:** drowsy eyes under a heavy lid arched over their top
+  quarter, a star of a glint and a lash at the outer corner; a content
+  smile.
+- Cheeks are bigger, with three little strokes, under the eyes. The
+  honeybee's stripes and the vine cape's clasps moved down to clear the
+  new mouth and cheeks.
+- `tests/visual/pet-faces.spec.ts` checks every skin still shows these
+  eyes in every view with a face (a brow doesn't count).
+
+### Accessories that fit (5 Dec 2026)
+
+Some skins wore odd-looking accessories (owner, 5 Dec 2026: "nhiều skin
+pet thiết kế lạ lùng phụ kiện weird quá như con rùa captain scarf rồi
+pearl"). Each was redrawn to sit where it would really be worn, in all
+five views:
+
+- **Shellkin captain scarf:** a neckerchief rolled round under its chin
+  with a sailor's knot and two short tails, not a red bib hanging on its
+  face. Three-quarters round it follows that view's chin (`SHELL_CHIN`),
+  and from the side it wraps the neck where it leaves the shell, knotted
+  at the throat. These drawings are placed as drawn (`AS_DRAWN`), not
+  turned with the neck, so nothing sticks out sideways.
+- **Shellkin pearl necklace:** a strand of small pearls under its chin
+  with one big drop in a gold cap, instead of big pearls ringing its jaw;
+  from the side it wraps the neck the same way.
+- **Coral crown:** its branches were invisible (a gradient can't paint a
+  straight stroke, so only twigs and tips showed, floating), and redrawn
+  as sticks it still didn't read as coral (owner: "nhìn có giống đâu").
+  Now it's a tiara of the sea: three trees of branching coral (thick at
+  the root, forking unevenly, blunt knobbly tips; `CORAL_TREE`) round a
+  scallop shell, with pearls on the band.
+- **Nebula crown:** smaller (it towered over its head), with a gem in the
+  band. The pink blob behind it is gone (from the side it read as ears).
+- **Quillpup flame mane:** a crest of flames fanned up round its crown,
+  rising from behind its quills, instead of flames sticking out sideways
+  from its cheeks.
+- **Sproutling dew pendant** ("Wears the first drop of the day"): a big
+  dewdrop on its leaf that catches the light, instead of a cord across
+  its face. The drop is drawn where each view puts the sprout
+  (`SPROUT_AT` in `pet-bodies.ts`), and in the Plaza it sways with the
+  sprout (`pet-rig.ts`). On Firefly Night it glows gold.
+
+A second look over every skin (owner, 5 Dec: "còn skin nào weird nữa thì
+xem kỹ sửa luôn") fixed the rest:
+
+- **Comet crown (Comet King):** the comet is the star on its crown. Its
+  tail (`cometTail`: tapering plumes with a bright core) now streams back
+  from that star and sways about it, instead of three lines floating in
+  the air beside the crown.
+- **Lotus crown on a dark trim (Sunflower Sovereign):** brown petals read
+  as dead leaves. A lotus crown on a dark trim opens as a sunflower:
+  golden petals (from the skin's body colours) round a seeded disc in the
+  trim. Light trims (Lotus Dream, Aurora Bloom) keep the lotus.
+- **Scuba mask (Deep Diver):** the mask is strapped round its head and the
+  snorkel runs up the side of its head, mouthpiece by its mouth and tip
+  just over its crown, instead of a pole standing off its shell. From
+  behind, nothing shows (only a rim of glass peeked out past the shell).
+- **Top hat (Gentleman), straight from behind:** only a stray sliver
+  cleared the shell, so it stays hidden there (`LOW_FROM_BEHIND`); from
+  three-quarters behind the hat still shows. A wizard's hat is tall
+  enough to show its tip.
+- **Vine cape (Ancient Grove):** "A thousand years old... wears the
+  forest", but it wore a dark green sack over its back (green on green,
+  a blob from behind, a slab from the side) tied with gold ties that sat
+  at its cheeks like whiskers (owner, 5 Dec: "ancient grove là gì mà lạ
+  vậy"). Now it's a cloak of overlapping leaves (`leafCloak`: rows from
+  the hem up in three greens, outer leaves swinging out, a moss collar,
+  a toadstool and a white flower growing on it), and from the front a
+  garland of leaves on a vine under its smile with a gold leaf clasp
+  (`leafGarland`). From the front only the cloak's tips show round its
+  sides: its moss collar is left out there, as it stood up like ears.
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và

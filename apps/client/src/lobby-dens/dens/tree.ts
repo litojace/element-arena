@@ -10,8 +10,9 @@
  * stays plain: the top bar stands over it), a crayon drawing of the
  * treehouse is taped up high in the middle, and a shelf holds firefly jars,
  * a toadstool and books, with binoculars and a backpack on pegs under it.
- * On the floor boards: a braided rug in the middle, a cushion with a book
- * tented on it, a paper plane, a crate of apples and a potted plant. Moves
+ * On the floor boards: a braided rug in the middle; back by the wall
+ * (behind the party, owner 4 Dec) a cushion with a book tented on it, a
+ * paper plane and a crate of apples; a potted plant in the far corner. Moves
  * a little: leaves sway, the bulbs and the fireflies glow, the owl dreams,
  * the cloud drifts and the bird bobs.
  */
@@ -23,6 +24,8 @@ import {
   PAPER,
   bulbs,
   floorShade,
+  ground,
+  placed,
   leaf,
   moves,
   n,
@@ -282,8 +285,9 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
 <ellipse cx="470" cy="532" rx="112" ry="24" fill="#ffd98a" opacity=".2"/><path d="M470 510V554M362 532H578" stroke="#74472a" stroke-opacity=".35" stroke-width="7"/>${floorShade}
 <rect y="436" width="1600" height="24" class="wo2" ${K} stroke-width="4"/><path d="M0 441H1600" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>`;
 
-  // Foreground: a cushion with a book on it, a paper plane, a crate of
-  // apples, a potted plant.
+  // A cushion with a book on it and a paper plane, a crate of apples: drawn
+  // here at the front, put back by the wall (placed) behind the party; the
+  // potted plant in the far corner.
   const cushion = `${shadow(360, 708, 126, 12)}<path d="M240 680C300 692 420 692 480 680C484 694 478 704 470 708C410 718 310 718 250 708C242 704 236 694 240 680Z" fill="${GOLD}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M240 680C300 692 420 692 480 680C484 694 478 704 470 708C410 718 310 718 250 708C242 704 236 694 240 680Z" fill="${INK}" opacity=".25"/>
 <path d="M258 650C300 638 420 638 462 650C476 660 482 672 480 680C420 692 300 692 240 680C238 672 244 660 258 650Z" fill="${GOLD}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M360 666C340 660 310 654 290 652M360 666C380 660 410 654 430 652M360 666C340 672 300 678 276 680M360 666C380 672 420 678 446 680" fill="none" ${K} stroke-opacity=".25" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M270 652C310 644 410 644 450 652" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"/><path d="M252 692C310 704 410 704 468 692" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2" stroke-dasharray="5 6"/><circle cx="360" cy="666" r="5" fill="${GOLD}" ${K} stroke-width="2"/>
@@ -331,7 +335,7 @@ ${[
     .join("");
 
   return svg(
-    `${ceiling}${wall}${wallShade}${ivy}${windowArt}${drawing}${shelf}${lights}${floor}${rug}${trunk}${ladder}${cushion}${crate}${plant(1520, 700, 0.8, "#c97a3d", -1.1)}${motes}`,
+    `${ceiling}${wall}${wallShade}${ivy}${windowArt}${drawing}${shelf}${lights}${ground(floor + rug)}${trunk}${ladder}${placed(cushion, [360, 716], [440, 497], 0.8)}${placed(crate, [1214, 694], [1020, 497], 0.8)}${plant(1520, 700, 0.8, "#c97a3d", -1.1)}${motes}`,
     {
       w: "#e2cfa2",
       wd: "#8a6a3c",

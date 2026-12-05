@@ -61,11 +61,17 @@ test("what a pet wears leaves its eyes showing, in every view with a face", asyn
         const bare = layers.filter(
           ([n]: [string]) => n !== "accBack" && n !== "accFront",
         );
-        // Where the eyes are: the eyes layer alone, opaque pixels.
+        // Where the eyes are: the eyes layer alone, opaque pixels (a brow
+        // over them may tuck under a helm's brim).
         const eyes = await toCanvas(
           svgOf(
             defs,
-            layers.filter(([n]: [string]) => n === "eyes"),
+            layers
+              .filter(([n]: [string]) => n === "eyes")
+              .map(([n, svg]: [string, string]) => [
+                n,
+                svg.replace(/<path class="pet-brow"[^>]*\/>/g, ""),
+              ]),
           ),
         );
         const [a, b] = await Promise.all([
