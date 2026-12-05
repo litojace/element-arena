@@ -77,13 +77,25 @@ Stars): it is the lasting unit and rooms come and go under it.
   **Invited** until the friend answers or it lapses, and **In party** /
   **In your room** once they are with you. A Decline (party or room)
   reaches the sender, whose button can then be used again.
-- **The leader stands in the middle.** On every member's Lobby the leader
-  is the big fighter in the middle with their name under it; you stand
-  beside them, labelled "You" (a tap opens Fighters), and the arrows that
-  step your own fighter wait. Only the leader sees the + Invite seats.
+- **The leader stands in the middle, everyone in one row** (owner, 4 Dec:
+  "kiểu 1"). On every member's Lobby the party stands in one line, all the
+  same size: the leader in the middle with ♛ and their name under them,
+  the others filling right, left, right (`lineup()` in `lobby-screen.ts`),
+  each named under their fighter; you are "You" (a tap on your seat opens
+  Fighters). One **+ Invite** stands at the open end of the row until the
+  party is full; alone, it stands beside your fighter. Anyone in the party
+  may use it.
+- **The menus fold aside for the party.** With friends on the stage the
+  rail folds to its icons, the cards to square tabs (Journey, the Spire,
+  Missions), the nameplate goes (each name
+  stands under its fighter) and the mode sits beside PLAY. A tap on the
+  folded rail or a tab opens the whole panel over the stage at once, with
+  a dim layer behind it; a tap on that layer, Escape or using the panel
+  folds it again. Someone joining or leaving glides everyone to their new
+  place and pops the newcomer in (not with Reduce motion).
 
 - **Members invite too; the leader keeps control.** Any member can invite
-  their own friends (Friends, Invite a friend, the + seats on their
+  their own friends (Friends, Invite a friend, the + Invite on their
   Lobby), and the invitation says whose party it is ("Bo invited you to
   Kai's party"); a member's room invitation brings the friend into the
   party too. The leader removes a member with **Kick**: a tap on their seat swaps the

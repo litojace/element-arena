@@ -567,11 +567,6 @@
 :root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete small {
   color: var(--ink);
 }
-/* Friends: two heads, gold on ink. */
-:root[data-ui="poster"] .lobby-layer .lobby-friends-card::before {
-  background-color: var(--ink);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffd65b'%3E%3Ccircle cx='8.5' cy='7.5' r='3.7'/%3E%3Cpath d='M1.5 21c0-4.3 3-7 7-7s7 2.7 7 7Z'/%3E%3Ccircle cx='17.2' cy='8.5' r='2.9'/%3E%3Cpath d='M16.8 13.300c3.3 0 5.7 2.3 5.7 6.200h-5.100c-.2-2.4-1-4.3-2.5-5.7.6-.3 1.2-.5 1.9-.5Z'/%3E%3C/svg%3E");
-}
 /* The Spire's card stands apart (owner, 27 Nov 2026: it should catch the
    eye): ink among the cream cards, gold words, a Spire-violet edge and
    hard shadow, and the tower larger, breaking out of the frame as a

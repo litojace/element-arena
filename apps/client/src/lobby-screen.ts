@@ -24,7 +24,7 @@ import {
   goldenHour,
 } from "../../../packages/shared/src/golden-hour";
 import "./lobby.css";
-import { fadeIn, uiMotion } from "./ui/motion";
+import { DUR, EASE_OUT, fadeIn, uiMotion } from "./ui/motion";
 import { setInner } from "./ui/patch";
 import { avatarImage } from "./portraits";
 import { openHubPanelNow } from "./ui/hub-panel";
@@ -335,8 +335,6 @@ export interface LobbyView {
   look?: RaidLoadout;
   /** Friend requests waiting for an answer. */
   friendRequests: number;
-  /** Friends online right now (null: not loaded). */
-  friendsOnline: number | null;
   /** Getting started, for a new player: in the Journey card's place. */
   guide?: GuideView;
   /** The Spire's card once it is open, and a dot on Raids while it's new (spire-nudge.ts). */
@@ -420,14 +418,33 @@ function modeButton(mode: LobbyMode, introRounds?: number, partySize = 0) {
 const lookData = (look: RaidLoadout | undefined) =>
   encodeURIComponent(JSON.stringify(look ?? {}));
 /**
+ * The one way to invite a friend from the stage (owner, 4 Dec): a single
+ * INVITE beside the party's last member, on its own podium. Anyone in the
+ * party may use it; it goes once the party is full.
+ */
+export function inviteMarkup() {
+  return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="${t("hub.seat.invite.aria")}"><span aria-hidden="true">+</span><small>${t("hub.seat.invite")}</small></button><span class="lobby-podium is-open" aria-hidden="true"></span>`;
+}
+/**
+ * Where everyone stands, left to right, for a party of `count` (1–4): the
+ * middle of the stage holds you or your party's leader ("fighter"), the
+ * other members (seats 0–2, in the order view.party lists them) fill right,
+ * left, right, and the invite stands at the open end until the party is
+ * full. One line, so nobody needs to circle round (owner, 4 Dec: "kiểu 1").
+ */
+export function lineup(count: number): ("fighter" | "invite" | 0 | 1 | 2)[] {
+  if (count <= 1) return ["fighter", "invite"];
+  if (count === 2) return ["invite", "fighter", 0];
+  if (count === 3) return [1, "fighter", 0, "invite"];
+  return [1, "fighter", 0, 2];
+}
+/**
  * A party seat: a friend's fighter in their saved skin and look (the same
- * live rig as yours, laid over still artwork), or a way to invite one. Both
- * stand on a podium on the stage's floor, like your fighter.
+ * live rig as yours, laid over still artwork), standing on a podium on the
+ * stage's floor, like your fighter. An empty seat is hidden.
  */
 export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
-  // An open seat: anyone in the party may invite a friend into it.
-  if (!member)
-    return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="${t("hub.seat.invite.aria")}"><span aria-hidden="true">+</span><small>${t("hub.seat.invite")}</small></button><span class="lobby-podium is-open" aria-hidden="true"></span>`;
+  if (!member) return "";
   const skin = member.skin ?? null;
   const who = member.you ? t("hub.seat.you") : escape(member.name);
   const leader = member.leader ? t("hub.seat.leaderLabel", { name: who }) : who;
@@ -568,10 +585,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 <section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
   <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
-    <div class="lobby-slot-wrap" id="lobby-slot-0"></div>
-    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle"></div><span class="lobby-floor" aria-hidden="true"></span><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
-    <div class="lobby-slot-wrap" id="lobby-slot-1"></div>
-    <div class="lobby-slot-wrap lobby-slot-third" id="lobby-slot-2" hidden></div>
+    <div class="lobby-slot-wrap" id="lobby-slot-0" hidden></div>
+    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle"></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
+    <div class="lobby-slot-wrap" id="lobby-slot-1" hidden></div>
+    <div class="lobby-slot-wrap" id="lobby-slot-2" hidden></div>
+    <div class="lobby-slot-wrap lobby-invite" id="lobby-invite">${inviteMarkup()}</div>
   </div>
   <div class="lobby-nameplate">
     <button type="button" class="lobby-step" data-lobby-step="-1" aria-label="${t("hub.stage.previous")}">‹</button>
@@ -583,8 +601,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   <button type="button" class="lobby-card" data-lobby-action="journey" id="lobby-journey-card"></button>
   <button type="button" class="lobby-card lobby-spire-card" data-lobby-action="spire" id="lobby-spire-card" hidden><span class="lobby-spire-art" aria-hidden="true">${spireLobbyIcon()}</span><span class="lobby-spire-text" id="lobby-spire-text"></span></button>
   <button type="button" class="lobby-card lobby-missions-card" data-lobby-action="missions" id="lobby-missions-card"></button>
-  <button type="button" class="lobby-card lobby-friends-card" data-lobby-action="friends" id="lobby-friends-card"><span class="lobby-card-kicker">${t("hub.rail.friends")}</span><b id="lobby-friends-online">${t("hub.friends.online")}</b><small>${t("hub.friends.note")}</small></button>
 </aside>
+<nav class="lobby-tabs" id="lobby-tabs" aria-label="${t("hub.cards.aria")}">
+  <button type="button" class="is-journey" data-lobby-unfold="cards" aria-label="${t("hub.journey")}">${menuIcon("star")}</button>
+  <button type="button" class="is-spire" data-lobby-unfold="cards" id="lobby-spire-tab" aria-label="${t("spire.name")}" hidden><span class="lobby-tab-spire" aria-hidden="true">${spireLobbyIcon()}</span></button>
+  <button type="button" class="is-missions" data-lobby-unfold="cards" aria-label="${t("hub.rail.missions")}">${menuIcon("target")}</button>
+</nav>
+<button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
 <div class="lobby-play">
   <div class="lobby-mode-menu" id="lobby-mode-menu" role="menu" aria-label="${t("hub.mode.menu")}" hidden>${LOBBY_MODES.map(
     (m) =>
@@ -671,6 +694,84 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       figure
         .querySelector("[data-lobby-member]")
         ?.setAttribute("aria-expanded", "false");
+    }
+  };
+  /** The rail and the cards are folded: a party stands on the stage. */
+  const folded = () =>
+    layer.classList.contains("is-folded") &&
+    !layer.classList.contains("has-panel");
+  /** Open one folded side panel over the stage, or fold both again. */
+  const unfold = (side: "rail" | "cards" | null) => {
+    layer.classList.toggle("is-rail-open", side === "rail");
+    layer.classList.toggle("is-cards-open", side === "cards");
+    // The tab that opened the cards hides with them: focus moves to the
+    // first card, so the keyboard (and Escape) stays in the Lobby.
+    if (side === "cards")
+      cardsColumn
+        .querySelector<HTMLElement>(".lobby-card:not([hidden])")
+        ?.focus({ preventScroll: true });
+  };
+  /** How many stand on the stage (you or your leader, and the others). */
+  let stageCount = 0;
+  /** Each place on the stage, by the lineup()'s names. */
+  const places = () => ({
+    fighter: $("lobby-fighter"),
+    invite: $("lobby-invite"),
+    0: $("lobby-slot-0"),
+    1: $("lobby-slot-1"),
+    2: $("lobby-slot-2"),
+  });
+  /**
+   * Where each shown place stands now (its bottom middle and height), to
+   * glide it from there to its new place (FLIP) when someone joins or
+   * leaves. Read only when the party changes, never per frame.
+   */
+  const standing = (withInvite = false) => {
+    const at = new Map<HTMLElement, { x: number; y: number; h: number }>();
+    for (const el of Object.values(places())) {
+      // Before a change the invite isn't counted: it pops in at its new end
+      // rather than crossing the row.
+      if (el.hidden || (!withInvite && el.id === "lobby-invite")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width)
+        at.set(el, { x: r.left + r.width / 2, y: r.bottom, h: r.height });
+    }
+    return at;
+  };
+  /** Glide everyone from where they stood; a newcomer pops in. */
+  const glide = (
+    before: Map<HTMLElement, { x: number; y: number; h: number }>,
+  ) => {
+    const after = standing(true);
+    for (const [el, now] of after) {
+      const was = before.get(el);
+      if (!was) {
+        el.animate(
+          [
+            { opacity: 0, transform: "translateY(8%) scale(0.7)" },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            duration: DUR.glide + 80,
+            easing: EASE_OUT,
+            delay: 120,
+            fill: "backwards",
+          },
+        );
+        continue;
+      }
+      const dx = was.x - now.x,
+        dy = was.y - now.y,
+        k = now.h ? was.h / now.h : 1;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(k - 1) < 0.01)
+        continue;
+      el.animate(
+        [
+          { transform: `translate(${dx}px, ${dy}px) scale(${k})` },
+          { transform: "none" },
+        ],
+        { duration: DUR.glide + 40, easing: EASE_OUT },
+      );
     }
   };
   /** The bubble over your fighter: a line it says. */
@@ -778,6 +879,19 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   layer.addEventListener("click", (event) => {
     const target = event.target as Element;
+    // A party on the stage folds the rail and the cards (CSS: is-folded). A
+    // tap on the folded strip opens the whole panel over the stage, with no
+    // slide (owner, 4 Dec); the scrim, or using the panel, folds it again.
+    if (folded()) {
+      if (target.closest("#lobby-fold-scrim")) return unfold(null);
+      if (target.closest("[data-lobby-unfold]")) return unfold("cards");
+      if (
+        target.closest(".lobby-rail") &&
+        !layer.classList.contains("is-rail-open")
+      )
+        return unfold("rail");
+      if (target.closest(".lobby-rail, .lobby-cards")) unfold(null);
+    }
     const action = target.closest<HTMLElement>("[data-lobby-action]")?.dataset
       .lobbyAction as LobbyAction | undefined;
     const step =
@@ -851,6 +965,14 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (action) options.onAction(action);
   });
   const onKey = (event: KeyboardEvent) => {
+    if (
+      event.key === "Escape" &&
+      layer.matches(".is-rail-open, .is-cards-open")
+    ) {
+      event.preventDefault();
+      unfold(null);
+      return;
+    }
     if (event.key === "Escape" && !menu.hidden) {
       // Handled: an open hub panel (ui/hub-panel.ts) stays open.
       event.preventDefault();
@@ -1034,8 +1156,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   /**
    * The cards' column ends 8px above the mode button. Where the cards don't
    * all fit (short phones, a safe area, the Spire card shown), the least
-   * urgent one steps aside: Friends, then Missions (the rail's badge still
-   * counts them). Where only one card fits, a new zone keeps the Spire card
+   * urgent one steps aside: Missions (the rail's badge still counts them). Where only one card fits, a new zone keeps the Spire card
    * over the Journey or guide card; otherwise the Journey stays (the Spire
    * is still a tap away on Raids).
    * On a narrow phone the cards' lines and the mode's hint take two lines
@@ -1052,7 +1173,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const spireCardEl = $("lobby-spire-card");
     const spireShown = !spireCardEl.hidden;
     const order = [
-      $("lobby-friends-card"),
       $("lobby-missions-card"),
       ...(spireShown
         ? spireCardEl.classList.contains("is-new")
@@ -1061,7 +1181,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         : []),
     ];
     for (const card of [
-      $("lobby-friends-card"),
       $("lobby-missions-card"),
       $("lobby-journey-card"),
       spireCardEl,
@@ -1340,6 +1459,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         if (rig) rig.update($("lobby-fighter"), "selection");
         else mountRig();
       }
+      // The party changed size: everyone glides to their new place.
+      const count = 1 + Math.min(3, view.party.length);
+      const before =
+        stageCount && count !== stageCount && uiMotion() && !options.reduced
+          ? standing()
+          : undefined;
       // Only a seat whose friend (or look) changed is drawn again.
       for (let i = 0; i < 3; i++) {
         const member = view.party[i];
@@ -1353,10 +1478,35 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       }
       // Graphics may have changed since (Auto settling on Low elsewhere).
       syncGraphics();
-      // One seat on each side keeps the stage even; the third seat (above
-      // the right one) appears once both are taken. The server still allows
-      // four players, and Friends can invite at any time.
-      $("lobby-slot-2").hidden = view.party.length < 2;
+      // One line (lineup()): you alone in the middle with the invite beside
+      // you; with friends, everyone the same size, the invite at the open
+      // end until the party is full. Friends can also invite from Friends.
+      if (count !== stageCount) {
+        const at = places();
+        const order = lineup(count);
+        for (const [name, el] of Object.entries(at)) {
+          const i = order.indexOf(
+            (/^\d$/.test(name) ? Number(name) : name) as (typeof order)[number],
+          );
+          el.hidden = i < 0;
+          el.style.order = i < 0 ? "" : String(i);
+        }
+        layer.querySelector<HTMLElement>(".lobby-party")!.dataset.count =
+          String(count);
+        // The rail and the cards fold while friends share the stage.
+        layer.classList.toggle("is-folded", count > 1);
+        if (count < 2) unfold(null);
+        stageCount = count;
+        if (before) glide(before);
+      }
+      // In a party the nameplate folds away: the crown and name stand under
+      // the middle fighter, as each friend's name stands under theirs.
+      setInner(
+        $("lobby-fighter-tag"),
+        count > 1 && crown
+          ? `<b class="lobby-crown">♛</b>${escape(crown)}`
+          : "",
+      );
       // Low graphics: PLAY keeps its glow but stops its light sweep.
       layer.dataset.graphics = lowGraphics() ? "low" : "auto";
       // The den behind the party: its drawing loads the first time it shows
@@ -1404,12 +1554,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         featureLocked("missions", view.level),
       );
       syncLocks(view);
-      $("lobby-friends-online").textContent =
-        view.friendsOnline === null
-          ? t("hub.friends.online")
-          : view.friendsOnline === 1
-            ? t("hub.friends.online.one", { n: view.friendsOnline })
-            : t("hub.friends.online.other", { n: view.friendsOnline });
       const badge = layer.querySelector<HTMLElement>(
         '[data-badge-for="friends"]',
       )!;
@@ -1432,6 +1576,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       const spire = view.spire ?? null;
       const spireCardEl = $("lobby-spire-card");
       spireCardEl.hidden = !spire;
+      $("lobby-spire-tab").hidden = !spire;
       spireCardEl.classList.toggle("is-new", !!spire?.fresh);
       layer.classList.toggle("has-spire", !!spire);
       if (spire) setInner($("lobby-spire-text"), spireCard(spire));

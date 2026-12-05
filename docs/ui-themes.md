@@ -165,8 +165,9 @@ motion pack"; `themes/poster/lobby.css`, `tests/visual/poster-today-cards.spec.t
 
 - Each card wears a tilted **sticker** on its top right corner with a
   picture of its own (a star for the Journey, a flag for Getting started, a
-  target for Missions, two heads for Friends), drawn in CSS on the card's
-  `::before`, so the markup is unchanged. A kicker takes its card's colour.
+  target for Missions), drawn in CSS on the card's `::before`, so the
+  markup is unchanged. A kicker takes its card's colour. There is no
+  Friends card: the rail's Friends opens the same screen (owner, 4 Dec).
 - Bars are an ink trough with a gold fill. **Today's six missions are six
   pips**: the same `<progress>`, cut into sixths by a mask. With all six
   done the card turns gold with a tick and says "All 6 done" (`.is-complete`;
@@ -243,7 +244,7 @@ game was yellow):
   - **On a scene that is always light, ink:** the Lobby's stage is always
     its element colour, and every element colour is light, where cream
     words read at 1.0–2.4:1 (`poster-contrast.spec.ts` doesn't count the
-    outline). So the Lobby's invite seats are a bare plus and word in ink,
+    outline). So the Lobby's INVITE is a bare plus and word in ink,
     no card, no outline (5.2:1 or more); under a finger the seat's dashed
     outline shows (owner, 29 Nov: "do the INVITE tiles"). The top bar's
     balance is the one exception (owner, 29 Nov: option F, no pill; 4 Dec:

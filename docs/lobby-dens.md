@@ -91,6 +91,17 @@ earned in the game, not real money.
   own outline and shadow, so they read on a light wall and a night sky
   alike. `lobby-dens.spec.ts` lists small pieces above the line; look at
   a new den at 667×375, 844×390 and 915×412 before calling it done.
+- **Nothing stands on the floor in front of the party** (owner, 4 Dec:
+  "hạn chế đặt items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía
+  sau lưng hay hơn"). Four friends fill the stage from x 300 to 1300, their
+  feet at about y 500 on a phone. So a beanbag, a crate, a chair or a toy
+  stands back by the wall, its foot at or above y 500 (the wall meets the
+  floor at 460): behind the party, never in front of it. Draw it where it
+  reads best and put it there with `placed(markup, from, to, scale)`
+  (`kit.ts`), a little smaller for the distance. What lies flat (planks,
+  tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. Big
+  pieces outside x 300–1300 (an arcade, a pot in the far corner) may stay
+  where they are. `lobby-dens.spec.ts` holds every den to this.
 - **Nothing hangs behind something it should hang in front of** (owner,
   4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
   alone at full size (1600 wide, the stage hidden) and check that a

@@ -345,6 +345,69 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
   }
 });
 
+// Nothing on the floor in front of the party (owner, 4 Dec: "hạn chế đặt
+// items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía sau lưng").
+// Four friends fill the stage from x 300 to 1300 of the drawing, their feet
+// at about y 500 on a phone (625 on a desktop), so what stands on the floor
+// there stands with its foot at or above y 510, by the wall: behind them.
+// The floor itself (planks, tiles, sand, a rug, a mat, light on it) is
+// kit.ts's ground(); a glow (a gradient with no outline) is light, not a
+// thing; a mark too thin or too small to stand (a scuff, a mote) is skipped.
+test("every den keeps the floor in front of the party clear: its props stand behind", async ({
+  browser,
+}) => {
+  for (const den of DENS) {
+    const { context, page, errors } = await openAt(browser, SIZES[3], {
+      den,
+      owned: ["cabin", "roof", "space"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe(den);
+      const front = await page.evaluate(() => {
+        const svg = document.querySelector("#lobby-den > svg") as SVGSVGElement,
+          toDrawing = svg.getScreenCTM()!.inverse(),
+          at = (x: number, y: number) =>
+            new DOMPoint(x, y).matrixTransform(toDrawing);
+        const found: string[] = [];
+        for (const e of svg.querySelectorAll(
+          "path, rect, circle, ellipse, polygon, polyline, line",
+        )) {
+          if (e.closest("defs, clipPath, pattern, .den-ground")) continue;
+          if (
+            e.closest(
+              ".den-fall, .den-petal, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
+            )
+          )
+            continue;
+          if (
+            e.getAttribute("fill")?.startsWith("url(") &&
+            !e.hasAttribute("stroke")
+          )
+            continue;
+          const r = e.getBoundingClientRect();
+          const a = at(r.left, r.top),
+            b = at(r.right, r.bottom),
+            w = b.x - a.x,
+            h = b.y - a.y;
+          if (b.y <= 510 || w > 1000 || h < 6 || (w < 14 && h < 14)) continue;
+          if (b.x < 300 || a.x > 1300) continue;
+          found.push(
+            `${e.tagName} ${Math.round(a.x)},${Math.round(a.y)} → ${Math.round(b.x)},${Math.round(b.y)}`,
+          );
+        }
+        return found;
+      });
+      expect(
+        front,
+        `${den}: a prop on the floor in front of the party`,
+      ).toEqual([]);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
 test("Reduce motion and Low graphics keep the den still", async ({
   browser,
 }) => {

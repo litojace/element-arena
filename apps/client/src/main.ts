@@ -3513,10 +3513,8 @@ async function showRaidBestiary() {
 /** The hub's scenes (Lobby, Plaza), switched from the top bar. */
 let hubScene: HubScene = savedHubScene();
 let lobby: LobbyHandle | undefined;
-let lobbyFriends: { requests: number; online: number | null } = {
-  requests: 0,
-  online: null,
-};
+/** Friend requests waiting, for the rail's Friends badge. */
+let lobbyFriends = { requests: 0 };
 let lobbyFriendsTimer: ReturnType<typeof setInterval> | undefined;
 function syncHubScenes(hub: boolean) {
   const nav = $("hub-scenes");
@@ -3555,10 +3553,7 @@ function setHubScene(scene: HubScene) {
 async function refreshLobbyFriends() {
   try {
     const list = await accountsUI.nearbyFriends();
-    lobbyFriends = {
-      requests: list.incoming.length,
-      online: list.friends.filter((f) => f.online).length,
-    };
+    lobbyFriends = { requests: list.incoming.length };
   } catch {
     /* Friends are optional on the Lobby. */
   }
@@ -3620,7 +3615,6 @@ function lobbyView() {
     economy: accountsUI.economy ?? undefined,
     giftWaiting: giftState()?.claimed === false,
     friendRequests: lobbyFriends.requests,
-    friendsOnline: lobbyFriends.online,
     guide: guide.view(),
     spire: lobbySpire(),
     level: levelNow(),
