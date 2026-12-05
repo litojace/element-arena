@@ -1463,24 +1463,23 @@ export function openPlaza(options) {
     fullFx = new Set([P, ...near]);
   }
   /**
-   * Titles over heads never pile up (owner, 22 Nov: nothing overlaps): from
-   * where each was drawn last frame, yours shows first, then the nearest
-   * to you; a title that would cross one already shown waits (the name
-   * stays, and the player's card still shows it) until there is room.
+   * Titles over heads never pile up (owner, 22 Nov: nothing overlaps):
+   * yours shows first, then the nearest to you; a title that would cross
+   * one already shown waits (the name stays, and the player's card still
+   * shows it) until there is room. Each title's place is worked out from
+   * where its player stands now, as drawBody places it, so the first frame
+   * a crowd is drawn is already right.
    */
-  function pickTitles() {
+  function pickTitles(photo) {
     const shown = [];
     const titled = BODIES()
-      .filter((b) => b.title && b.titleY != null)
+      .filter((b) => b.title)
       .map((b) => [b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y), b])
       .sort((a, b) => a[0] - b[0]);
     for (const [, b] of titled) {
-      const r = [
-        b.x - b.titleW / 2 - 2,
-        b.titleY - 7,
-        b.x + b.titleW / 2 + 2,
-        b.titleY + 7,
-      ];
+      const w = plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z).pw,
+        y = titleCentreY(b);
+      const r = [b.x - w / 2 - 2, y - 7, b.x + w / 2 + 2, y + 7];
       const free = !shown.some(
         (o) => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3],
       );
@@ -1488,6 +1487,8 @@ export function openPlaza(options) {
       if (free) shown.push(r);
     }
   }
+  /** Where a title's middle sits over its player (drawBody). */
+  const titleCentreY = (b) => b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
   /** Entrances play for who arrives while you're here, not for everyone
    *  already in the Plaza when you join (a burst for the whole crowd). */
   const enteredAt = performance.now();
@@ -6105,7 +6106,7 @@ export function openPlaza(options) {
     // A skin's ambient particles: you and the nearest few only (a crowd
     // costs a phone's GPU; plaza-cosmetics.ts).
     if (!photo) pickFullFx();
-    pickTitles();
+    pickTitles(photo);
     // Everything standing, each with its footprint on the ground, drawn in
     // depth order (plaza-depth.ts): long things (hurdles, goals, the
     // gantry, the food truck) behind or in front of each walker where they

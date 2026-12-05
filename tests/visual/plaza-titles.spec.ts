@@ -128,39 +128,53 @@ for (const viewport of [
         null,
       );
       // Titles never pile up (pickTitles): yours shows, and no two shown
-      // titles cross; one with no room waits, its name still there.
-      const titles = await page.evaluate(() => {
+      // titles cross, on any of ten frames in a row (CI's slow renderer
+      // once caught a frame the scene had decided from a stale place); one
+      // with no room waits, its name still there.
+      const frames = await page.evaluate(async () => {
         const p = (window as any).__plaza;
-        return [p.P, ...p.others.values()]
-          .filter((b: any) => b.titleTier && b.titleY != null)
-          .map((b: any) => ({
-            name: b.name,
-            me: b === p.P,
-            shown: b.titleShown !== false,
-            r: [
-              b.x - b.titleW / 2,
-              b.titleY - 6,
-              b.x + b.titleW / 2,
-              b.titleY + 6,
-            ],
-          }));
+        const look = () => {
+          const titles = [p.P, ...p.others.values()]
+            .filter((b: any) => b.titleTier && b.titleY != null)
+            .map((b: any) => ({
+              name: b.name,
+              me: b === p.P,
+              shown: b.titleShown !== false,
+              r: [
+                b.x - b.titleW / 2,
+                b.titleY - 6,
+                b.x + b.titleW / 2,
+                b.titleY + 6,
+              ],
+            }));
+          const shown = titles.filter((x: any) => x.shown);
+          return {
+            mine: titles.find((x: any) => x.me)?.shown ?? false,
+            shown: shown.length,
+            crossing: shown.flatMap((a: any, i: number) =>
+              shown
+                .slice(i + 1)
+                .filter(
+                  (b: any) =>
+                    a.r[0] < b.r[2] &&
+                    b.r[0] < a.r[2] &&
+                    a.r[1] < b.r[3] &&
+                    b.r[1] < a.r[3],
+                )
+                .map((b: any) => `${a.name} × ${b.name}`),
+            ),
+          };
+        };
+        const out = [];
+        for (let i = 0; i < 10; i++) {
+          await new Promise((r) => requestAnimationFrame(() => r(0)));
+          out.push(look());
+        }
+        return out;
       });
-      expect(titles.find((x) => x.me)?.shown).toBe(true);
-      const shown = titles.filter((x) => x.shown);
-      const crossing = shown.flatMap((a, i) =>
-        shown
-          .slice(i + 1)
-          .filter(
-            (b) =>
-              a.r[0] < b.r[2] &&
-              b.r[0] < a.r[2] &&
-              a.r[1] < b.r[3] &&
-              b.r[1] < a.r[3],
-          )
-          .map((b) => `${a.name} × ${b.name}`),
-      );
-      expect(crossing).toEqual([]);
-      expect(shown.length).toBeGreaterThan(1);
+      expect(frames.filter((f) => !f.mine)).toEqual([]);
+      expect(frames.flatMap((f) => f.crossing)).toEqual([]);
+      expect(Math.min(...frames.map((f) => f.shown))).toBeGreaterThan(1);
       await snap(
         page,
         info,
