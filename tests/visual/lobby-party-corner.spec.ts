@@ -114,7 +114,11 @@ for (const size of SIZES)
             .map((b) => {
               const box = b.getBoundingClientRect();
               const after = getComputedStyle(b, "::after");
+              const label = b.querySelector("span");
               return {
+                // An icon-only stub (Leave beside Rejoin) has no words to
+                // match its neighbour's width.
+                iconOnly: !!label && getComputedStyle(label).display === "none",
                 h: box.height,
                 // The finger's reach: the drawn box plus its ::after's inset.
                 reach: box.height - 2 * Math.min(0, parseFloat(after.top) || 0),
@@ -180,7 +184,7 @@ for (const size of SIZES)
             44,
           );
         }
-        const actions = m.buttons.slice(1);
+        const actions = m.buttons.slice(1).filter((b) => !b.iconOnly);
         for (const a of actions)
           expect(Math.abs(a.w - actions[0].w)).toBeLessThanOrEqual(1);
         // The bar opens the Party sheet.
