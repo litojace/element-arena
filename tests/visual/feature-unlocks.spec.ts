@@ -262,12 +262,12 @@ for (const size of SIZES) {
       await settle(page);
       const tile = (id: string) =>
         page.locator(`.play-modes .pm-tile[data-play="${id}"]`);
-      // Raids and the Spire open at Lv 2, the Plaza at Lv 4: each tile
-      // says so in its line, in full, and can't be picked.
+      // Raids and the Spire open at Lv 2: each tile says so in its line,
+      // in full, and can't be picked. (The Plaza is its own tab, not a
+      // mode: owner, 5 Dec 2026.)
       for (const [id, level] of [
         ["raid", 2],
         ["spire", 2],
-        ["plaza", 4],
       ] as const) {
         await expect(tile(id)).toHaveAttribute("aria-disabled", "true");
         const why = tile(id).locator(".pm-tile-text small");
