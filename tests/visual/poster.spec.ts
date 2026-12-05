@@ -168,7 +168,9 @@ for (const size of SIZES) {
             };
           }),
         );
-      expect(choices.length).toBeGreaterThanOrEqual(13);
+      // Four cards, five tiles (Vs AI with its three levels, Practice,
+      // Raids, Spire, Private room: no Plaza, it is its own tab).
+      expect(choices.length).toBeGreaterThanOrEqual(12);
       expect(
         choices.filter((c) => Math.min(c.w, c.h) < 44).map((c) => c.what),
       ).toEqual([]);
