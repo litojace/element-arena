@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   CHARACTERS,
+  DUEL_TUNING,
   FFA_THREE_TUNING,
   FFA_TUNING,
   FIGHTER_IDS,
@@ -50,13 +51,15 @@ describe("free-for-all tuning", () => {
   it("only changes champions in a free-for-all", () => {
     FFA_TUNING.cindrake = 1.44;
     const c = CHARACTERS.cindrake;
-    for (const mode of [undefined, "duel", "raid"] as const) {
+    for (const mode of [undefined, "raid"] as const) {
       expect(modeFactor("cindrake", mode)).toBe(1);
       expect(maxHealth("cindrake", mode)).toBe(
         Math.round(c.health * pvpHealth(mode)),
       );
       expect(basicInterval(c, false, mode)).toBe(c.basic.interval);
     }
+    // A duel reads its own table, never the free-for-all's.
+    expect(modeFactor("cindrake", "duel")).toBe(DUEL_TUNING.cindrake ?? 1);
     expect(modeFactor("cindrake", "teams")).toBe(TEAM_TUNING.cindrake ?? 1);
     expect(modeFactor("cindrake", "ffa")).toBe(1.44);
     expect(maxHealth("cindrake", "ffa")).toBe(
@@ -86,7 +89,7 @@ describe("free-for-all tuning", () => {
     expect(modeFactor("cindrake", "ffa")).toBe(1.5);
     expect(modeFactor("cindrake", "ffa", 3)).toBe(1.25);
     // Player count means nothing outside a free-for-all.
-    expect(modeFactor("cindrake", "duel", 3)).toBe(1);
+    expect(modeFactor("cindrake", "duel", 3)).toBe(DUEL_TUNING.cindrake ?? 1);
     expect(modeFactor("cindrake", "teams", 3)).toBe(TEAM_TUNING.cindrake ?? 1);
   });
 
