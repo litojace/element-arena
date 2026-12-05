@@ -11,6 +11,11 @@ import { hubMenu, openHub, skipTour } from "./helpers";
 // Not covered yet: the battle, the result and the raid screens. Words
 // whose own element or a parent is aria-hidden, and SVG text, are skipped:
 // they are decoration or have a label.
+// Words drawn in a 2 px ink outline (eight opaque ink drop-shadows, 1 px
+// each way twice: the top bar's balance, themes/poster/lobby.css) are
+// measured against the ink: an outline that wide is the letters' backdrop,
+// as WCAG reads a halo (Understanding SC 1.4.3, "letter borders"), and
+// this screenshot hides words without their filter.
 const COLOURS: Record<string, string> = {
   electric: "#ffd84a",
   fire: "#ff7a45",
@@ -31,6 +36,8 @@ type Word = {
   h: number;
   fg: [number, number, number, number];
   need: number;
+  /** In a 2 px ink outline: measured against the ink (above). */
+  outlined: boolean;
 };
 
 /** The words on screen, with their colour and the contrast they need. */
@@ -86,6 +93,12 @@ const words = (page: Page) =>
       // Any colour syntax (since --el-text, accents compute as oklch()):
       // paint one pixel with it and read the pixel back.
       const p = toRgba(cs.color);
+      const inkShadows = (
+        cs.filter.match(/drop-shadow\((rgba?\([^)]*\)|#[0-9a-f]+)/gi) ?? []
+      ).filter((d) => {
+        const c = toRgba(d.slice("drop-shadow(".length));
+        return c[3] === 1 && c[0] < 24 && c[1] < 24 && c[2] < 24;
+      }).length;
       const size = parseFloat(cs.fontSize);
       const bold =
         Number(cs.fontWeight) >= 700 || cs.fontFamily.includes("Anton");
@@ -108,6 +121,7 @@ const words = (page: Page) =>
         h: r.height,
         fg: [p[0], p[1], p[2], (p[3] ?? 1) * op],
         need: large ? 3 : 4.5,
+        outlined: inkShadows >= 8,
       });
     }
     return out;
@@ -176,7 +190,7 @@ async function measure(page: Page, where: string) {
         for (let i = 0; i < data.length; i += 4)
           px.push([data[i], data[i + 1], data[i + 2]]);
         px.sort((a, b) => lum(a) - lum(b));
-        const bg = px[px.length >> 1];
+        const bg = w.outlined ? [13, 13, 15] : px[px.length >> 1];
         const a = w.fg[3];
         const fg = [0, 1, 2].map((i) => w.fg[i] * a + bg[i] * (1 - a));
         const l1 = lum(fg);
@@ -239,7 +253,9 @@ test("Poster: words keep AA contrast in every element colour", async ({
       await panel.locator(".ui-close").click();
       await expect(panel).toBeHidden();
     }
-    await page.evaluate(() => document.getElementById("home-settings")!.click());
+    await page.evaluate(() =>
+      document.getElementById("home-settings")!.click(),
+    );
     await expect(page.locator("#dialog .settings-screen")).toBeVisible();
     await page.waitForTimeout(400);
     failures.push(...(await measure(page, `${name} settings`)));

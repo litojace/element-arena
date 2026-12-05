@@ -63,6 +63,15 @@ async function open(
 async function turnTo(page: Page, size: Size) {
   await page.setViewportSize({ width: size.width, height: size.height });
   await setInsets(page, size.island ? ISLAND : NO_INSET);
+  // The scene switch takes its place for the new width on the next frame
+  // (scene-switch-place.ts): measured at once, it still stood where the
+  // wider window had it, over the coins ("scenes overlaps coins", CI only).
+  await page.evaluate(
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done)),
+      ),
+  );
 }
 /** Every running animation at its end (a card's flip, a tile's pop). */
 const finishMotion = (page: Page) =>

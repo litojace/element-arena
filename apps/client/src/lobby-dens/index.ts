@@ -5,7 +5,12 @@
  * packages/shared/src/lobby-dens.ts; the look and the motion in
  * themes/poster/lobby-dens.css.
  */
-import { DEFAULT_DEN, isDenId, type DenId } from "../../../../packages/shared/src/lobby-dens";
+import {
+  DEFAULT_DEN,
+  isDenId,
+  type DenId,
+} from "../../../../packages/shared/src/lobby-dens";
+import { handAngles } from "./kit";
 
 type Draw = () => string;
 const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
@@ -44,7 +49,9 @@ let drawings = 0;
  */
 export function ownIds(art: string) {
   const prefix = `den${++drawings}-`;
-  return art.replace(/id="den-/g, `id="${prefix}`).replace(/url\(#den-/g, `url(#${prefix}`);
+  return art
+    .replace(/id="den-/g, `id="${prefix}`)
+    .replace(/url\(#den-/g, `url(#${prefix}`);
 }
 
 /**
@@ -52,7 +59,10 @@ export function ownIds(art: string) {
  * loaded (no empty flash), and a newer call wins over an older one still
  * loading. Resolves to whether this den is now showing.
  */
-export async function showDen(box: HTMLElement, wanted: unknown): Promise<boolean> {
+export async function showDen(
+  box: HTMLElement,
+  wanted: unknown,
+): Promise<boolean> {
   const id: DenId = isDenId(wanted) ? wanted : DEFAULT_DEN;
   if (box.dataset.den === id && box.firstElementChild) return true;
   box.dataset.denWanted = id;
@@ -66,5 +76,40 @@ export async function showDen(box: HTMLElement, wanted: unknown): Promise<boolea
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
+  setClocks(box);
+  keepClocks();
   return true;
+}
+
+/**
+ * Turn the hands of every den clock under `root` to the device's time now
+ * (kit.ts clock()). A den resting under a screen (paused, lobby-dens.css)
+ * is skipped and catches up when it shows again. Returns how many clocks
+ * are on the page.
+ */
+export function setClocks(root: ParentNode = document, now = new Date()) {
+  const at = handAngles(now);
+  const hands = root.querySelectorAll<SVGGElement>(".den-hand");
+  for (const hand of Array.from(hands)) {
+    if (hand.closest(".is-covered, .has-panel, .is-settling")) continue;
+    const turn = at[hand.dataset.hand as "h" | "m" | "s"];
+    if (turn === undefined) continue;
+    hand.setAttribute(
+      "transform",
+      `rotate(${Math.round(turn * 10) / 10} ${hand.dataset.c})`,
+    );
+  }
+  return hands.length;
+}
+let clockTimer: ReturnType<typeof setInterval> | undefined;
+/** One timer for every clock on the page, while there is one. */
+function keepClocks() {
+  if (clockTimer) return;
+  clockTimer = setInterval(() => {
+    if (document.hidden) return;
+    if (!setClocks()) {
+      clearInterval(clockTimer);
+      clockTimer = undefined;
+    }
+  }, 1000);
 }

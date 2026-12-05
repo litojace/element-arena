@@ -10,6 +10,8 @@
    Used in HTML (I(name)) and drawn on canvas (ICON_IMG(name)),
    so the tool bar, the cursor and canvas signs always match.
    ====================================================================== */
+import { COIN_ART } from "../menu-icons";
+
 const ICON_SRC = (() => {
   // No dark ink outline: every shape is outlined in a deeper shade of its own
   // colour, so icons read on the navy UI and on the grass without a white rim.
@@ -44,10 +46,9 @@ const ICON_SRC = (() => {
   const hl = (d) =>
     `<path d="${d}" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.3" stroke-linecap="round"/>`;
   return {
-    coin:
-      c(12, 12, 8, "#ffd65b") +
-      c(12, 12, 5, "#ffe58f") +
-      l("M12 9.5v5", 1.5, "#b8862a"),
+    // The game's one coin (menu-icons.ts), not a duotone of its own, so
+    // the Plaza's coins match the top bar's and the Shop's (owner, 4 Dec).
+    coin: COIN_ART,
     // Plaza today: a checklist on a clipboard (owner, 22 Nov).
     quests:
       r(4.5, 4, 15, 17.5, 2.5, "#fff1cf") +

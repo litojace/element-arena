@@ -840,13 +840,13 @@
 }
 
 /* --------------------------------------------------- money and state */
+/* The coin (menu-icons.ts, coinIcon): an <svg> that draws its own gold. */
 .ui-coin {
   width: 1em;
   height: 1em;
-  border-radius: 50%;
   flex: none;
   display: inline-block;
-  box-shadow: inset 0 0 0 1.5px #8a6410;
+  overflow: visible;
 }
 .ui-price {
   display: inline-flex;

@@ -155,19 +155,17 @@
   --scroll-thumb: var(--el);
   --scroll-thumb-light: var(--el);
 }
-/* The Lobby fighter's colour as a whole-screen field (the Lobby, the raid
-   room, a win's sheet): 20% of the way to the cream, so a fighter's field
-   sits calmer beside the party's other fighters, each in a colour of its
-   own (owner, 27 Nov 2026). The name plate and the seats keep --fighter
-   whole. Mixed in oklab, a straight line to the cream: in oklch the hue
-   travels an arc and Water's cyan turned green. Without color-mix it is
-   the fighter's colour as it is. */
+/* The whole-screen field (the Lobby under its den, the raid room, a win's
+   sheet): the game's gold, 20% of the way to the cream, the same for every
+   fighter (owner, 4 Dec: nothing changes colour with the fighter but the
+   fighter's own name plate and seats, which keep --fighter). Mixed in
+   oklab; without color-mix it is the gold as it is. */
 :root[data-ui="poster"] :is(.lobby-layer, .room-screen, #arena-overlay) {
-  --field: var(--fighter, var(--gold));
+  --field: var(--gold);
 }
 @supports (color: color-mix(in oklab, red 80%, white)) {
   :root[data-ui="poster"] :is(.lobby-layer, .room-screen, #arena-overlay) {
-    --field: color-mix(in oklab, var(--fighter, var(--gold)) 80%, #f4ead5);
+    --field: color-mix(in oklab, var(--gold) 80%, #f4ead5);
   }
 }
 @supports (color: oklch(from red l c h)) {

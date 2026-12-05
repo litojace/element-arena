@@ -202,16 +202,13 @@ game was yellow):
   The chosen tab is a cream block standing on that rule.
 - **A fighter's element colour only where it means the fighter**: what
   carries its own `--el` (a stage, a Fighters card, an element chip, a
-  boss's banner), and the Lobby fighter's (`--fighter`) on the Lobby's
-  field, name plate and seats, the raid room's backdrop and the battle's
-  sheets (a win is a sheet of it; their main button is gold all the same).
-  The title and sign-in screens are the game's gold.
-- **The field is softened**: where the Lobby fighter's colour fills a
-  whole screen (the Lobby, the raid room, a win's sheet) it is `--field`,
-  20% of the way to the cream (`color-mix(in oklab, …)`; in oklch the hue
-  travels an arc and Water's cyan turned green), so it sits calmer beside
-  the party's other fighters. The name plate and the seats keep `--fighter`
-  whole.
+  boss's banner), and the Lobby fighter's (`--fighter`) on its name plate
+  and seats only. The title and sign-in screens are the game's gold.
+- **The field is one gold for everyone** (owner, 4 Dec: nothing changes
+  colour with the fighter): where a field fills a whole screen (the Lobby
+  under its den, the raid room, a win's sheet) it is `--field`, the game's
+  gold 20% of the way to the cream (`color-mix(in oklab, …)`). It used to
+  be the Lobby fighter's colour.
 - **Voltkit's field is a lemon of its own** (`POSTER_FIELD` in
   `lobby-screen.ts`): its colour is the game's gold, and PLAY and the XP
   bar sat on a field of the same gold. Its art, card and chip keep its own
@@ -248,12 +245,17 @@ game was yellow):
     words read at 1.0–2.4:1 (`poster-contrast.spec.ts` doesn't count the
     outline). So the Lobby's invite seats are a bare plus and word in ink,
     no card, no outline (5.2:1 or more); under a finger the seat's dashed
-    outline shows (owner, 29 Nov: "do the INVITE tiles"). The same goes
-    for the top bar's balance (owner, 29 Nov: option F): no pill, the coin
-    gold with the ink outline, the number ink on the Lobby and every
-    screen over it (`#7a5200`, the coin's dark twin, passed on only three
-    of the nine element colours), and the coin's gold with the ink edge on
-    the Plaza (`body.hub-plaza`), whose scene is light and dark. And the
+    outline shows (owner, 29 Nov: "do the INVITE tiles"). The top bar's
+    balance is the one exception (owner, 29 Nov: option F, no pill; 4 Dec:
+    "P1" and "X2"): the coin is the game's one coin ("One coin", below) with the
+    gear's hard shadow, and the number is slanted Anton in the coin's gold
+    with a **2 px** ink outline (eight 1 px drop-shadows, then the hard
+    one), the same on the Lobby, every screen over it and the Plaza. An
+    outline that wide is the letters' backdrop, as WCAG reads a halo
+    (Understanding SC 1.4.3), so `poster-contrast.spec.ts` measures a word
+    in eight opaque ink drop-shadows against the ink (gold on ink, 13:1).
+    The 1 px edge of `--bare-word-edge` is not enough for this: keep cream
+    or gold words on a light scene to that 2 px outline. And the
     title cover's server line is ink words with no chip (on the gold
     rays). On a dark scene the cream recipe holds: the Shop stage's Hold
     to compare is a bare icon and word.
@@ -315,9 +317,22 @@ game was yellow):
 - **Numbers that line up:** Anton has no tabular figures (its 1 is about a
   third narrower than its other digits, with or without `tabular-nums`). So
   numbers in columns or that change in place (`.ui-num`, `.ui-price`, the
-  header's coins, the battle clock) take Archivo's tabular figures, heavy;
-  Anton stays for words and labels ("Lv 12", "Tier 0 / 20", the medals).
-  `tests/visual/poster-numbers.spec.ts` checks the Ranks road's column.
+  battle clock) take Archivo's tabular figures, heavy; Anton stays for
+  words and labels ("Lv 12", "Tier 0 / 20", the medals) and for the top
+  bar's balance (owner, 4 Dec), which is redrawn whole, never counted up,
+  in a box of one width (`lobby.css`), so a narrow 1 moves nothing beside
+  it. `tests/visual/poster-numbers.spec.ts` checks the Ranks road's column.
+- **One coin** (owner, 4 Dec: "P1"): every coin in the game is one
+  drawing, `COIN_ART` in `menu-icons.ts`: a flat gold disc (`--gold`) in an
+  ink ring, a darker gold ring inside (`#d9a12a`) and a brown mark
+  (`#7a4a05`). It carries its own fills, so it looks the same wherever it
+  sits: `menuIcon("coin")` and `buttonIcon("coin")` (the top bar, a
+  result's coins tile, a buy button), `coinIcon()` for a price or reward
+  (`.ui-coin`, 1em: Shop prices, the Journey's tiers, a Spire floor's
+  rewards), the Plaza's coin icon in HTML and on its canvas signs
+  (`hub-art/icons.ts`) and its lucky coin orb (`plaza-gifts.ts`). A new
+  coin uses one of these, never an emoji or a coin of its own. (A skin
+  effect's coin-shaped particles are sparks, not this icon.)
 - **Tabs a finger can't miss:** a tab's box is its touch target, so a
   slanted or inset block draws inside the box rather than moving it. A tab
   row's 2 px between tabs is covered by each tab's invisible reach (a
@@ -366,8 +381,7 @@ game was yellow):
     headings, labels and body copy stay cream or ink. Today: every price
     and coin amount on a panel (`kit.css`; a price on a button keeps the
     button's ink, a struck-out price stays grey) are gold, and so is the
-    top bar's balance on the Plaza (on the Lobby and the screens over it
-    the bare balance's number is ink beside its gold coin: "Bare icons"); the Journey card's next reward is the gold's twin; countdowns
+    top bar's balance, in its 2 px ink outline ("Bare icons"); the Journey card's next reward is the gold's twin; countdowns
     (`.ui-timer`) are blue, red for the Shop's deal of the day and for a
     Journey clock in its last hour (`journey-view.ts` marks it `is-soon`);
     a mission's XP and a match's XP and season XP are blue; Missions' done
