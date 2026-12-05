@@ -12,7 +12,7 @@ for (const size of SIZES)
     test(`${arena} court fits its frame at ${size.width}×${size.height}`, async ({ page }, info) => {
       await page.setViewportSize(size);
       const errors = await openHub(page);
-      await page.evaluate((arena) => (window as any).__room("practice", { arena, pos: [535, 226, 1065, 676] }), arena);
+      await page.evaluate((arena) => (window as any).__room("practice", { arena, pos: [380, 380, 1220, 520] }), arena);
       await openPlayPanel(page);
       await startPractice(page);
       await pushUntilBattle(page);
