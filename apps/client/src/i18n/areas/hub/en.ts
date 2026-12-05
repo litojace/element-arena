@@ -83,6 +83,8 @@ export const hub = {
   "hub.rooms.emptyLine":
     "Be the first: open one and anyone can hop in. Or jump into Quick Match.",
   "hub.rooms.players": "{n} players",
+  "hub.rooms.unranked": "Unranked",
+  "hub.rooms.unrankedLine": "Custom rooms are unranked: coins and XP as usual.",
   "hub.rooms.mode": "Mode",
   "hub.rooms.password": "Password",
   "hub.rooms.passwordHint": "{min}–{max} characters",
@@ -92,8 +94,6 @@ export const hub = {
   "hub.rooms.back": "Back",
   "hub.rooms.createGo": "Create",
   "hub.rooms.askPassword": "Enter the password",
-  "hub.room.public": "Public",
-  "hub.room.publicLocked": "Locked",
   "hub.room.kick": "Remove {name}",
   "hub.room.bots": "Fill with bots",
   "hub.seat.rooms": "Rooms",

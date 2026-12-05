@@ -80,6 +80,8 @@ export interface RoomData {
   menu?: boolean;
   /** In Rooms' public list (rooms-browser.ts), and whether it is locked. */
   listed?: { locked: boolean };
+  /** A custom room a player made: its matches don't move rank. */
+  unranked?: boolean;
 }
 
 export { firstTo, TEAM_NAMES };
@@ -121,8 +123,6 @@ export function roomKicker(d: RoomData) {
       ? t("hub.room.kicker.spireZone", { zone, floor: spireZoneStart(zone) })
       : t("hub.room.kicker.spire");
   }
-  if (d.listed && d.mode !== "raid")
-    return `${t(d.listed.locked ? "hub.room.publicLocked" : "hub.room.public")} · ${firstTo(d.rounds)}`;
   return d.mode === "raid" && d.boss
     ? t("hub.room.kicker.raid", { boss: RAID_BOSSES[d.boss].name })
     : t("hub.room.kicker.private", {

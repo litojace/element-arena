@@ -262,6 +262,10 @@ for (const size of SIZES)
       const errors = await setUp(page, size, ROOMS);
       await openFromTile(page);
       await expect(page.locator(".rooms-row")).toHaveCount(ROOMS.length);
+      // Custom rooms don't move rank: the head says so.
+      await expect(page.locator(".rooms-unranked")).toHaveText(
+        "Custom rooms are unranked: coins and XP as usual.",
+      );
       // A full room and a match without a lock: no Join; Watch for the match.
       await expect(page.locator(".rooms-act")).toHaveCount(5);
       await expect(page.locator('[data-rooms-watch="FFFF77"]')).toBeVisible();
@@ -371,6 +375,7 @@ for (const lang of ["es", "vi"])
       await openFromTile(page);
       await snap(page, info, `rooms-list-${lang}-667x375`);
       expect(problems(await measure(page))).toEqual([]);
+      expect(await layoutProblems(page, { phone: true })).toEqual([]);
       await page.click(".rooms-tools [data-rooms-create]");
       await page.click(".rooms-switch");
       await settle(page);
@@ -406,6 +411,7 @@ for (const size of [SIZES[0], SIZES[3]])
         w.__emit = (ev: string, data: unknown) => w.__events.push([ev, data]);
         w.__room("pvp", { mode: "ffa", phase: "lobby", seats: 3 });
         w.__snap.listing = { locked: true };
+        w.__snap.unranked = true;
       });
       await page.click("#lobby-invite .lobby-rooms");
       await page.click(".rooms-empty [data-rooms-create]");
@@ -418,7 +424,7 @@ for (const size of [SIZES[0], SIZES[3]])
           return page.locator("section.pick-room").count();
         })
         .toBe(1);
-      await expect(page.locator(".pr-kicker")).toContainText("Locked · ");
+      await expect(page.locator(".pr-kicker")).toHaveText("Unranked");
       await page.click("[data-room-more]");
       await expect(page.locator('[data-room-menu="bots"]')).toBeVisible();
       const kicks = page.locator('[data-room-menu^="kick:"]');

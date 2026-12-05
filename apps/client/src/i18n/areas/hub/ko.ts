@@ -83,6 +83,9 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.emptyLine":
     "첫 방의 주인공이 돼 봐요: 열면 누구나 들어와요. 빠른 대전도 있어요.",
   "hub.rooms.players": "{n}명",
+  "hub.rooms.unranked": "랭크 미반영",
+  "hub.rooms.unrankedLine":
+    "커스텀 방은 랭크에 반영되지 않아요: 코인과 XP는 그대로.",
   "hub.rooms.mode": "모드",
   "hub.rooms.password": "비밀번호",
   "hub.rooms.passwordHint": "{min}~{max}자",
@@ -92,8 +95,6 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.back": "뒤로",
   "hub.rooms.createGo": "만들기",
   "hub.rooms.askPassword": "비밀번호 입력",
-  "hub.room.public": "공개",
-  "hub.room.publicLocked": "잠김",
   "hub.room.kick": "{name} 내보내기",
   "hub.room.bots": "봇으로 채우기",
   "hub.seat.rooms": "방 목록",

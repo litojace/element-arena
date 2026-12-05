@@ -1951,6 +1951,7 @@ function roomData(watch: boolean): RoomData {
     watchers: s.watchers ?? [],
     menu: roomMenuOpen,
     listed: s.listing,
+    unranked: !!s.unranked,
   };
 }
 /**

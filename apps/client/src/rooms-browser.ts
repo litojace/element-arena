@@ -153,9 +153,10 @@ export function openRooms(o: RoomsOptions): RoomsHandle {
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-labelledby", "rooms-title");
-  layer.innerHTML = `<div class="pm-sheet rooms-sheet"><header class="pm-head"><div class="pm-heading"><span class="pm-kicker">${t("hub.play")}</span><h2 class="pm-title" id="rooms-title">${t("hub.rooms.title")}</h2></div><div class="rooms-head-tools"><div class="rooms-tools"></div><button type="button" class="rooms-refresh" data-rooms-refresh aria-label="${esc(t("hub.rooms.refresh"))}">${menuIcon("again")}</button><button type="button" class="pm-close" data-rooms-close aria-label="${esc(t("hub.modes.close"))}">${menuIcon("cancel")}</button></div></header><div class="rooms-body"></div></div>`;
+  layer.innerHTML = `<div class="pm-sheet rooms-sheet"><header class="pm-head"><div class="pm-heading"><span class="pm-kicker">${t("hub.play")}</span><h2 class="pm-title" id="rooms-title">${t("hub.rooms.title")}</h2></div><div class="rooms-head-tools"><div class="rooms-tools"></div><button type="button" class="rooms-refresh" data-rooms-refresh aria-label="${esc(t("hub.rooms.refresh"))}">${menuIcon("again")}</button><button type="button" class="pm-close" data-rooms-close aria-label="${esc(t("hub.modes.close"))}">${menuIcon("cancel")}</button></div></header><p class="rooms-unranked">${t("hub.rooms.unrankedLine")}</p><div class="rooms-body"></div></div>`;
   const body = layer.querySelector<HTMLElement>(".rooms-body")!;
   const tools = layer.querySelector<HTMLElement>(".rooms-tools")!;
+  const note = layer.querySelector<HTMLElement>(".rooms-unranked")!;
   const sheet = layer.querySelector<HTMLElement>(".rooms-sheet")!;
   let open = true;
   let view: View = { name: "list" };
@@ -167,6 +168,7 @@ export function openRooms(o: RoomsOptions): RoomsHandle {
 
   const render = () => {
     sheet.dataset.view = view.name;
+    note.hidden = view.name !== "list";
     const head = toolsMarkup(view, rooms);
     if (tools.innerHTML !== head) tools.innerHTML = head;
     if (view.name === "list") body.innerHTML = listMarkup(rooms);

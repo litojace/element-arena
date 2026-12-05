@@ -83,6 +83,9 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.emptyLine":
     "一番乗りしちゃお：部屋を開けば誰でも入れるよ。クイックマッチもあるよ。",
   "hub.rooms.players": "{n}人",
+  "hub.rooms.unranked": "ランク外",
+  "hub.rooms.unrankedLine":
+    "カスタムルームはランク外：コインとXPはいつも通り。",
   "hub.rooms.mode": "モード",
   "hub.rooms.password": "パスワード",
   "hub.rooms.passwordHint": "{min}〜{max}文字",
@@ -92,8 +95,6 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.back": "戻る",
   "hub.rooms.createGo": "作る",
   "hub.rooms.askPassword": "パスワードを入力",
-  "hub.room.public": "公開",
-  "hub.room.publicLocked": "ロック中",
   "hub.room.kick": "{name}を外す",
   "hub.room.bots": "ボットで埋める",
   "hub.seat.rooms": "ルーム",

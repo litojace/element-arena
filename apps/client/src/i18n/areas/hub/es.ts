@@ -83,6 +83,9 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.emptyLine":
     "Sé el primero: abre una y cualquiera se une. O lánzate a Partida rápida.",
   "hub.rooms.players": "{n} jugadores",
+  "hub.rooms.unranked": "Sin rango",
+  "hub.rooms.unrankedLine":
+    "Las salas personalizadas no cuentan para el rango: monedas y XP como siempre.",
   "hub.rooms.mode": "Modo",
   "hub.rooms.password": "Contraseña",
   "hub.rooms.passwordHint": "{min}–{max} caracteres",
@@ -92,8 +95,6 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.back": "Atrás",
   "hub.rooms.createGo": "Crear",
   "hub.rooms.askPassword": "Escribe la contraseña",
-  "hub.room.public": "Pública",
-  "hub.room.publicLocked": "Con candado",
   "hub.room.kick": "Sacar a {name}",
   "hub.room.bots": "Llenar con bots",
   "hub.seat.rooms": "Salas",

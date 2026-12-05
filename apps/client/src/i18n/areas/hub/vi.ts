@@ -83,6 +83,9 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.emptyLine":
     "Làm người mở bát đi: tạo phòng là ai cũng vào được. Hoặc vào Đấu nhanh luôn.",
   "hub.rooms.players": "{n} người",
+  "hub.rooms.unranked": "Không tính hạng",
+  "hub.rooms.unrankedLine":
+    "Phòng tự tạo không tính hạng: xu và XP vẫn như thường.",
   "hub.rooms.mode": "Chế độ",
   "hub.rooms.password": "Mật khẩu",
   "hub.rooms.passwordHint": "{min}–{max} ký tự",
@@ -92,8 +95,6 @@ const lines: Lines<typeof hub> = {
   "hub.rooms.back": "Quay lại",
   "hub.rooms.createGo": "Tạo",
   "hub.rooms.askPassword": "Nhập mật khẩu",
-  "hub.room.public": "Công khai",
-  "hub.room.publicLocked": "Có khóa",
   "hub.room.kick": "Mời {name} ra",
   "hub.room.bots": "Thêm bot cho đủ",
   "hub.seat.rooms": "Phòng",
