@@ -1378,7 +1378,8 @@ test("PLAY has a drawn icon (no emoji), stands out by its shadow, and only its g
       const drawn = (s: CSSStyleDeclaration) =>
         s.content !== "none" && s.display !== "none";
       return {
-        text: play.textContent!.trim(),
+        // The word; "Choose a mode" is its second line (rooms-browser.ts).
+        text: play.querySelector(".lobby-play-label > b")!.textContent!.trim(),
         icon: !!play.querySelector("svg path"),
         sweepShown: drawn(sweep) && sweep.animationName !== "none",
         glowShown: drawn(glow) && glow.animationName !== "none",
