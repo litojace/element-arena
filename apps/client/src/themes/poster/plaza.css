@@ -37,21 +37,13 @@
 }
 /* The Orb Shower headline's line ("grab orbs around the fountain") stands
    bare on the scene, its ink box gone (owner, 5 Dec: drop the ink box
-   behind words where it can go). The headline stays white with its purple
-   glow and no ink edge: an edge on it looked too heavy (owner, 5 Dec,
-   who chose this look). Cream, in the 2 px ink outline words on
-   a light scene get (docs/ui-themes.md, "Bare icons on scenes"): it lands
-   on the plaza's pale stones by day and the water. */
+   behind words where it can go): cream with the bare words' 1 px ink edge.
+   The owner chose this look from the screenshots (5 Dec): the headline
+   white with its purple glow and no ink edge, and the line's outline
+   thinner than the 2 px one (it looked too heavy). */
 :root[data-ui="poster"] .plaza-layer .pz-banner span {
   color: var(--bare-ink);
-  text-shadow: none;
-  /* --bare-icon-edge's outline twice (2 px), then its shadow, as the
-     balance's number. */
-  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
-    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
-    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
-    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
-    drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
+  text-shadow: var(--bare-word-edge);
 }
 :root[data-ui="poster"] .plaza-layer .pz-feed div {
   border: 0;

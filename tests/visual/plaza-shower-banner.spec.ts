@@ -175,7 +175,11 @@ for (const size of SIZES)
             stops: stops.length,
             // Its outline: ink drop-shadows (eight make 2 px, the
             // letters' backdrop), and its colour against that ink.
-            outline: (cs.filter.match(/drop-shadow/g) ?? []).length,
+            // Its ink edge: the bare words' text shadows (1 px each way,
+            // the owner's pick over the 2 px outline) or drop-shadows.
+            outline:
+              (cs.textShadow.match(/(-?1px|0px) (-?1px|0px) 0px/g) ?? [])
+                .length + (cs.filter.match(/drop-shadow/g) ?? []).length,
             contrast,
             subCut: span.scrollWidth > span.clientWidth + 1,
             headCut:
@@ -229,11 +233,11 @@ for (const size of SIZES)
         expect(banner.headCut, "headline cut").toBe(false);
         expect(banner.subCut, "line cut").toBe(false);
         expect(banner.subBg).toMatch(/^rgba\(0, 0, 0, 0\)$|^transparent$/);
-        // Bare on the plaza's pale stones by day: the 2 px outline, and
-        // every colour of its words AA against it (docs/ui-themes.md, "Bare icons on scenes").
+        // Bare on the plaza's pale stones by day: an ink edge round its
+        // letters, and every colour of its words AA against that ink.
         expect(banner.subBox, "a box behind the line").toBe(false);
         expect(banner.stops).toBeGreaterThan(0);
-        expect(banner.outline).toBeGreaterThanOrEqual(8);
+        expect(banner.outline).toBeGreaterThanOrEqual(4);
         expect(banner.contrast).toBeGreaterThanOrEqual(4.5);
         // A phone's Plaza Today list runs under that place: open, the
         // headline keeps away.
