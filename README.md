@@ -7,7 +7,7 @@
 Free in your browser, on a phone (best in landscape) or a computer, in open beta: we're still adding and polishing, and your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with an Invite beside her, the Fighters, Shop, Raids, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button on the right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with Invite and Rooms beside her, the Fighters, Shop, Raids, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button reading 'Choose a mode' on the right.">
 </p>
 
 ## What's in the game
@@ -15,9 +15,9 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 <table>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays: four big cards (Quick Match, 2v2 Teams, Free-for-all and the new Roulette with a big question mark over a reel of fighters), and a row of coloured tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids, Spire, Plaza and Private room.">
+<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays: four big cards (Quick Match, 2v2 Teams, Free-for-all and the new Roulette with a big question mark over a reel of fighters), and a row of coloured tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids, Spire, Plaza and Rooms.">
 <br><b>One tap to play</b><br>
-PLAY opens every mode at once: Quick Match, 2v2, free-for-all and Roulette, then bots, practice, raids, the Spire, the Plaza and private rooms.
+PLAY opens every mode at once: Quick Match, 2v2, free-for-all and Roulette, then bots, practice, raids, the Spire and the Plaza. Rooms lists the rooms players opened for anyone: see who hosts, what they play and the free seats, and hop in. Open your own, with a password if you like.
 </td>
 <td width="50%" valign="top">
 <img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: the blue team's seats on the left, the red team's hidden picks as question marks on the right, Cindrake in the middle on a lit stage with Lock in under it, its card beside it with Fire and Close range, three stat bars, five skill icons and its combo, every fighter in two rows below and a 24-second pick clock on top.">

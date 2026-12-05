@@ -140,6 +140,7 @@ import {
   type Feature,
 } from "./feature-unlocks";
 import { openPlayModes } from "./play-modes";
+import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
 import {
@@ -1949,6 +1950,7 @@ function roomData(watch: boolean): RoomData {
         : "",
     watchers: s.watchers ?? [],
     menu: roomMenuOpen,
+    listed: s.listing,
   };
 }
 /**
@@ -2354,6 +2356,9 @@ function onRoomClick(event: MouseEvent) {
     else if (d.roomMenu === "invite") void accountsUI.showFriends();
     else if (d.roomMenu === "leave") void leave();
     else if (d.roomMenu === "stop-watching") void stopWatching();
+    else if (d.roomMenu === "bots") void request("room-bots");
+    else if (d.roomMenu.startsWith("kick:"))
+      void request("room-kick", { playerId: d.roomMenu.slice(5) });
     return;
   }
   if (d.roomReportPhoto)
@@ -2732,21 +2737,33 @@ function teamUpNote(me: Fighter) {
 }
 /** Join a friend's room from the friends list. */
 async function joinByCode(code: string) {
-  if (!accountsUI.ensurePlayer()) return false;
+  return (await enterRoom("join", { code })).ok;
+}
+/**
+ * Into a room: one you join (a friend's, or one in Rooms with its password)
+ * or one you open (Rooms' Create). `quiet`: Rooms shows the refusal itself.
+ */
+async function enterRoom(
+  event: "join" | "create",
+  data: Record<string, unknown>,
+  quiet = false,
+): Promise<Reply> {
+  if (!accountsUI.ensurePlayer()) return { ok: false };
   if (myId) {
     toast(t("hub.toast.leaveRoomFirst"), "warn");
-    return false;
+    return { ok: false };
   }
   if (!connected) {
     toast(t("hub.toast.waitServer"), "warn");
-    return false;
+    return { ok: false };
   }
   if (watching) await stopWatching();
   audio.unlock();
-  const reply = await request("join", {
-    name: accountsUI.account?.displayName ?? "Player",
-    code,
-  });
+  const reply = await request(
+    event,
+    { name: accountsUI.account?.displayName ?? "Player", ...data },
+    quiet,
+  );
   identity(reply);
   if (reply.ok) {
     // Show your Lobby fighter in the room; Lock in (or Ready) picks it.
@@ -2755,7 +2772,44 @@ async function joinByCode(code: string) {
     menuOpen = false;
     settingsOpen = false;
   }
-  return reply.ok;
+  return reply;
+}
+/**
+ * Rooms (rooms-browser.ts, owner 5 Dec 2026): the rooms players opened for
+ * anyone, from PLAY's Rooms tile and ROOMS under the Lobby's INVITE.
+ */
+function showRooms() {
+  if (!accountsUI.ensurePlayer()) return;
+  openRooms({
+    list: async () => {
+      if (!connected) return undefined;
+      const reply = await request("rooms-list", {}, true);
+      return reply.ok ? (reply.rooms ?? []) : undefined;
+    },
+    join: (code, password) =>
+      enterRoom(
+        "join",
+        { code, ...(password !== undefined ? { password } : {}) },
+        true,
+      ),
+    create: (kind: ListedKind, password) =>
+      enterRoom(
+        "create",
+        {
+          mode: kind === "roulette" ? "ffa" : kind,
+          ...(kind === "roulette" ? { random: true } : {}),
+          listed: true,
+          ...(password ? { password } : {}),
+        },
+        true,
+      ),
+    watch: watchRoom,
+    quickMatch: () => {
+      saveLobbyMode("quick");
+      void lobbyPlay("quick");
+    },
+    withCode: () => lobbyAction("more-play"),
+  });
 }
 
 /** Room code being watched (no seat), or "". */
@@ -3154,16 +3208,17 @@ function syncParty() {
   }
 }
 async function watchRoom(raw: string) {
-  if (!accountsUI.ensurePlayer()) return;
+  if (!accountsUI.ensurePlayer()) return false;
   const code = raw.trim().toUpperCase();
   const reply = await request("watch", { code });
   if (!reply.ok) {
     toast(reply.error ?? t("hub.watch.failed"), "error");
-    return;
+    return false;
   }
   watching = code;
   screen = "";
   toast(t("hub.watch.started", { code }));
+  return true;
 }
 async function stopWatching(notice?: string) {
   if (watching) await request("unwatch");
@@ -4192,6 +4247,7 @@ function lobbyAction(action: LobbyAction) {
   if (action !== "shop" && action !== "wardrobe") openHubPanelNow()?.close();
   if (action === "fighters") openRosterScreen();
   else if (action === "more-play") homeNavigation.open("play");
+  else if (action === "rooms") showRooms();
   else if (action === "guide") guide.open();
   else if (action === "wardrobe") void accountsUI.showWardrobe();
   else if (action === "shop") void accountsUI.showShop();
@@ -4353,7 +4409,7 @@ function playModes(fallback: LobbyMode) {
     onPick: (choice) => {
       if (choice === "spire") return lobbyAction("spire");
       if (choice === "plaza") return setHubScene("plaza");
-      if (choice === "room") return lobbyAction("more-play");
+      if (choice === "room") return showRooms();
       saveLobbyMode(choice);
       void lobbyPlay(choice);
     },
@@ -6111,6 +6167,12 @@ socket.on("party", (data: unknown) => {
   invitesChanged();
   syncPartySheet();
   syncReadyCheck();
+});
+// The host of a listed room removed you from it: back to the Lobby.
+socket.on("room-kicked", () => {
+  if (!myId) return;
+  void leave();
+  toast(serverText("The host removed you from this room."), "warn");
 });
 socket.on("party-kicked", (data: unknown) => {
   const parsed = partyKickedSchema.safeParse(data);

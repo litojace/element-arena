@@ -78,6 +78,8 @@ export interface RoomData {
   watchers: string[];
   /** The ⋯ menu (settings, invite, leave) is open. */
   menu?: boolean;
+  /** In Rooms' public list (rooms-browser.ts), and whether it is locked. */
+  listed?: { locked: boolean };
 }
 
 export { firstTo, TEAM_NAMES };
@@ -119,6 +121,8 @@ export function roomKicker(d: RoomData) {
       ? t("hub.room.kicker.spireZone", { zone, floor: spireZoneStart(zone) })
       : t("hub.room.kicker.spire");
   }
+  if (d.listed && d.mode !== "raid")
+    return `${t(d.listed.locked ? "hub.room.publicLocked" : "hub.room.public")} · ${firstTo(d.rounds)}`;
   return d.mode === "raid" && d.boss
     ? t("hub.room.kicker.raid", { boss: RAID_BOSSES[d.boss].name })
     : t("hub.room.kicker.private", {
@@ -324,6 +328,18 @@ export function more(d: RoomData) {
     ...(d.watch || full
       ? []
       : [item("invite", "add-friend", t("hub.room.menu.invite"))]),
+    // The host of a listed room (Rooms): bots in the empty seats, once
+    // everyone is ready (2v2, Free-for-all), and Remove for each player.
+    ...(d.host && d.listed && !full && d.mode !== "duel" && d.mode !== "raid"
+      ? [item("bots", "bot", t("hub.room.bots"))]
+      : []),
+    ...(d.host && d.listed
+      ? d.seats
+          .filter((s) => !s.me)
+          .map((s) =>
+            item(`kick:${s.id}`, "block", t("hub.room.kick", { name: s.name })),
+          )
+      : []),
     d.watch
       ? item("stop-watching", "stop-watching", t("settings.stopWatching"), true)
       : item("leave", "leave", t("hub.room.menu.leave"), true),

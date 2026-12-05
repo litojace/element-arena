@@ -253,7 +253,8 @@ export type LobbyAction =
   | "party-room"
   | "guide"
   | "spire"
-  | "more-play";
+  | "more-play"
+  | "rooms";
 /**
  * Six, so each is a finger (44 pt) tall on every phone. The Wardrobe is the
  * Shop's other tab (the same screen), and the Journey has its card on the
@@ -421,7 +422,10 @@ const lookData = (look: RaidLoadout | undefined) =>
  * party may use it; it goes once the party is full.
  */
 export function inviteMarkup() {
-  return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="${t("hub.seat.invite.aria")}"><span aria-hidden="true">+</span><small>${t("hub.seat.invite")}</small></button><span class="lobby-podium is-open" aria-hidden="true"></span>`;
+  // Alone, ROOMS stands under INVITE (owner, 5 Dec 2026): play with a
+  // friend, or find a room someone opened (rooms-browser.ts). A party
+  // hides it: the leader finds rooms through PLAY.
+  return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="${t("hub.seat.invite.aria")}"><span aria-hidden="true">+</span><small>${t("hub.seat.invite")}</small></button><span class="lobby-podium is-open" aria-hidden="true"></span><button type="button" class="lobby-rooms" data-lobby-action="rooms" aria-label="${t("hub.seat.rooms.aria")}">${menuIcon("enter")}<span>${t("hub.seat.rooms")}</span></button>`;
 }
 /**
  * Where everyone stands, left to right, for a party of `count` (1–4): the
@@ -595,7 +599,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
 <div class="lobby-play">
   <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
-  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span>${t("hub.play")}</span></button>
+  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b>${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button>
 </div>`;
   document.body.append(layer);
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
@@ -925,7 +929,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const covered = !!document.querySelector(
       // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
       // (play-modes.ts).
-      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes",
+      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen",
     );
     layer.classList.toggle("is-covered", covered);
     // The den (lobby-dens.css) also rests under a sheet, and for a few
@@ -1285,6 +1289,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   return {
     update(view) {
+      // "Choose a mode" under PLAY, unless PLAY goes straight in: a new
+      // player's coached bot match, or a member following their leader.
+      $("lobby-play-sub").hidden =
+        !!view.host || (!!view.guide?.active && !view.guide.done.bot);
       // The middle of the stage: your fighter, or your party's leader.
       const host = view.host;
       const character = host?.character ?? view.character;
