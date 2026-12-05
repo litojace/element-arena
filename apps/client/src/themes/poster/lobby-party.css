@@ -29,19 +29,23 @@
   justify-content: center;
   align-items: flex-end;
   gap: 0;
-  /* Width in fighters: a member's place is 0.8 of its frame (a frame's
-     sides are empty), the INVITE's 0.55, and 0.3 of air at the ends, so
-     the row stands clear of the slab and the tabs (owner, 5 Dec: smaller
-     fighters before a crowded row). */
-  --units: 2.45;
+  /* A member's place in the row, as a share of its frame: a frame's sides
+     are empty, and 0.92 keeps a clear gap between fighters, so wings,
+     skins and their effects don't run into a neighbour's (owner, 5 Dec:
+     "khoảng cách giữa các tướng xa nhau tí xíu nữa"). */
+  --place: 0.92;
+  /* Width in fighters: the members' places, the INVITE's 0.55, and 0.2 of
+     air at the ends, so the row stands clear of the slab and the tabs
+     (owner, 5 Dec: smaller fighters before a crowded row). */
+  --units: calc(2 * var(--place) + 0.75);
   /* Room under the floor for the names. */
   --tag-room: 22px;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party[data-count="3"] {
-  --units: 3.25;
+  --units: calc(3 * var(--place) + 0.75);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-party[data-count="4"] {
-  --units: 3.5;
+  --units: calc(4 * var(--place) + 0.2);
 }
 :root[data-ui="poster"]
   .lobby-layer
@@ -60,15 +64,15 @@
   );
   --fighter-size: var(--member);
   --seat: var(--member);
-  --seat-w: calc(var(--member) * 0.8);
+  --seat-w: calc(var(--member) * var(--place));
   --floor: calc(var(--member) * 0.0693 + var(--tag-room));
 }
-/* The fighter's frame keeps its size; its place in the row is 0.8 of it. */
+/* The fighter's frame keeps its size; its place in the row is --place of it. */
 :root[data-ui="poster"]
   .lobby-layer
   .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
   > .lobby-fighter {
-  margin: 0 calc(var(--member) * -0.1) var(--tag-room);
+  margin: 0 calc(var(--member) * (var(--place) - 1) / 2) var(--tag-room);
 }
 :root[data-ui="poster"]
   .lobby-layer
@@ -102,8 +106,8 @@
 }
 /* In a row every shadow and its ring is one size, 0.76 by 0.152 of a
    frame (5:1), round the same point (6.93% above the frame's bottom), so
-   the rings keep a gap between neighbours (a member's place is 0.8 of
-   its frame). Alone, yours is 0.78 by 0.156 and a member's podium 0.9. */
+   the rings keep a gap between neighbours (a member's place is
+   --place of its frame). Alone, yours is 0.78 by 0.156 and a member's podium 0.9. */
 :root[data-ui="poster"]
   .lobby-layer
   .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])

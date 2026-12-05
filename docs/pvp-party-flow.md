@@ -85,9 +85,10 @@ Stars): it is the lasting unit and rooms come and go under it.
   Fighters). One **+ Invite** stands at the open end of the row until the
   party is full; alone, it stands beside your fighter. Anyone in the party
   may use it. Every fighter stands in a soft light ring round its shadow
-  (owner, 5 Dec), one size for all in a row, with a gap between rings;
-  the row keeps some air at its ends, and the fighters grow smaller
-  before it gets crowded.
+  (owner, 5 Dec), one size for all in a row. Fighters stand apart, each
+  place 0.92 of its frame (`--place` in `lobby-party.css`), so skins and
+  effects don't run into a neighbour's; the row keeps some air at its
+  ends, and the fighters grow smaller before it gets crowded.
 - **The menus fold aside for the party.** With friends on the stage the
   rail folds to its icons, its ink slab with it to a narrow strip that
   hugs them (owner, 5 Dec), the cards to square tabs (Journey, the Spire,
