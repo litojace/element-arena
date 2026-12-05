@@ -131,6 +131,34 @@ for (const size of SIZES)
     await expect(toast).toContainText(
       "Update: the server restarts in about 5\u00a0min. Finish your match, then update.",
     );
+    // DIAGNOSTIC (not to merge): where the toast is, over time.
+    const t0 = Date.now();
+    for (let i = 0; i < 12; i++) {
+      const d = await page.locator("#toast").evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const b = document.body;
+        return {
+          r: [r.left, r.top, r.right, r.bottom].map((v) => Math.round(v)),
+          vw: innerWidth,
+          vh: innerHeight,
+          show: el.classList.contains("show"),
+          op: cs.opacity,
+          tf: cs.transform,
+          left: cs.left,
+          bottom: cs.bottom,
+          top: cs.top,
+          maxw: cs.maxWidth,
+          cls: b.className,
+          ov: b.dataset.battleOverlay ?? null,
+          mg: getComputedStyle(b).getPropertyValue("--movement-gutter"),
+          cg: getComputedStyle(b).getPropertyValue("--combat-gutter"),
+          phase: (window as any).__snap?.phase,
+        };
+      });
+      console.log("DIAG", Date.now() - t0, JSON.stringify(d));
+      await page.waitForTimeout(500);
+    }
     // Measured once it has risen into place (its 20 px slide up, slow on
     // CI's renderer: a fixed 0.5 s still caught it mid-slide there).
     await expect
