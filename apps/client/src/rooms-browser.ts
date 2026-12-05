@@ -29,12 +29,12 @@ export const ROOM_KINDS: readonly RoomKind[] = [
   "ffa",
   "roulette",
 ];
-/** Each mode its own colour, the mode screen's fields (play-modes.ts). */
+/** Each mode its one colour, everywhere (tokens.css --mode-*). */
 const KIND_FIELD: Record<RoomKind, string> = {
-  duel: "#7cc6ff",
-  teams: "#ff8a73",
-  ffa: "#b99bff",
-  roulette: "#f3e53b",
+  duel: "var(--mode-duel)",
+  teams: "var(--mode-teams)",
+  ffa: "var(--mode-ffa)",
+  roulette: "var(--mode-roulette)",
 };
 export const kindOf = (r: Pick<RoomListing, "mode" | "random">): RoomKind =>
   r.random ? "roulette" : r.mode;
