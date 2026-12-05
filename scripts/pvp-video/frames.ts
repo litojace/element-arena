@@ -1,13 +1,13 @@
 /**
  * The recording's timeline, frame by frame, for a cut in Python (reel.py):
  * what timeline.ts plays (one snapshot a frame at 30 fps), boiled down to
- * what a camera and a scoreboard need, and the fighters as the game names
- * and colours them.
+ * what a camera and a scoreboard need, the fighters as the game names and
+ * colours them, and the rites they take (with their cards' words).
  *
  *   npx tsx scripts/pvp-video/frames.ts <dump.json> <out.json> INTRO BEAT HOLD
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { CHARACTERS } from "../../packages/shared/src/index.ts";
+import { CHARACTERS, RITES } from "../../packages/shared/src/index.ts";
 import { promoTimeline } from "./timeline.ts";
 
 const [file, out, intro, beat, hold] = process.argv.slice(2);
@@ -29,6 +29,7 @@ const frames = timeline.map((s) => ({
     y: Math.round(p.y),
     hp: p.hp,
     out: !!p.out,
+    rites: (p.rites ?? []) as string[],
   })),
   // Each event once, on the frame it arrives.
   events: (s.events as any[])
@@ -49,6 +50,12 @@ writeFileSync(
     tick: dump.tick,
     players,
     winner: dump.snaps.at(-1).winner,
+    // Each rite taken in the match, as its card says it.
+    rites: Object.fromEntries(
+      RITES.filter((r) =>
+        frames.some((f) => f.players.some((p) => p.rites.includes(r.id))),
+      ).map((r) => [r.id, { name: r.name, text: r.text, tier: r.tier }]),
+    ),
     frames,
   }),
 );

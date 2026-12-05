@@ -44,6 +44,7 @@ WIN, WIN_X, WIN_Y = 972, 54, 560
 meta = json.loads((folder / "wide-30fps.json").read_text())
 data = json.loads((folder / "frames.json").read_text())
 frames, tick, players = data["frames"], data["tick"], data["players"]
+RITES = data.get("rites", {})
 FPS = meta["fps"]
 assert FPS == tick, "one snapshot a frame"
 master = folder / "wide-30fps.mp4"
@@ -267,6 +268,80 @@ def view(img, f):
     return img.resize((WIN, WIN), Image.LANCZOS, box=(cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2))
 
 
+# The rites each side took in a break: the game shows them small on its
+# cards (1000 px across a 1600 page), so the Reel says them again, large,
+# from the player's pick until the next round starts.
+last_play, newest = [], {}
+seen_play = -1
+for f, fr in enumerate(frames):
+    if fr["phase"] == "playing" and not fr["beat"]:
+        seen_play = f
+    last_play.append(seen_play)
+picked_at = {}  # (player, rite) -> frame
+for f, fr in enumerate(frames):
+    for p in fr["players"]:
+        for r in p["rites"]:
+            picked_at.setdefault((p["id"], r), f)
+
+
+def rite_picks(f):
+    """[(player id, rite id)] taken in this break, once the player has
+    picked, while the break and the countdown last."""
+    fr = frames[f]
+    if fr["phase"] not in ("intermission", "countdown"):
+        return None
+    picks = []
+    for p in fr["players"]:
+        new = [r for r in p["rites"] if picked_at[(p["id"], r)] > last_play[f]]
+        if new:
+            picks.append((p["id"], new[-1]))
+    return picks if any(pid == me_id for pid, _ in picks) else None
+
+
+def wrap(text, fnt, width):
+    d = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    lines, line_ = [], ""
+    for word in text.split():
+        trial = f"{line_} {word}".strip()
+        if d.textlength(trial, font=fnt) > width and line_:
+            lines.append(line_)
+            line_ = word
+        else:
+            line_ = trial
+    return lines + [line_]
+
+
+def rite_banner(picks):
+    """The break's rites over the foot of the window: whose, its name in
+    the game's gold (a major one marked) and what it does."""
+    rows = sorted(picks, key=lambda x: x[0] != me_id)
+    fnt_text = look.archivo(27, 600)
+    blocks = []
+    for pid, rid in rows:
+        rite = RITES.get(rid, {"name": rid, "text": "", "tier": "minor"})
+        blocks.append((pid, rite, wrap(rite["text"], fnt_text, WIN - 80)))
+    height = 64 + sum(74 + 36 * len(lines) for *_, lines in blocks) + 2
+    band = Image.new("RGBA", (WIN, height), (13, 13, 15, 228))
+    d = ImageDraw.Draw(band)
+    d.rectangle((0, 0, WIN, 5), fill=GOLD)
+    look.chip(band, 36, 18, "RITES PICKED", look.archivo(22), GOLD, INK, pad=(12, 6))
+    y = 64
+    for pid, rite, lines in blocks:
+        x, _ = look.plate(band, 36, y, name[pid], look.anton(36), colour[pid], INK, pad=(16, 4))
+        x, _ = look.plate(band, x + 14, y, rite["name"].upper(), look.anton(36), GOLD, INK, pad=(16, 4))
+        if rite["tier"] == "major":
+            look.chip(band, x + 14, y + 8, "MAJOR", look.archivo(20), HOT, WHITE, pad=(10, 6))
+        y += 60
+        for text in lines:
+            d.text((40, y), text, font=fnt_text, fill=WHITE)
+            y += 36
+        y += 14
+    return band
+
+
+banners = {}
+
+
 def compose(img, f, base, tops):
     """Reel frame f: the frame around the window (cached while its words
     stay), the game's picture in it."""
@@ -283,6 +358,13 @@ def compose(img, f, base, tops):
         tops[key] = top
     frame = tops[key].copy()
     frame.paste(view(img, f), (WIN_X, WIN_Y))
+    picks = rite_picks(f)
+    if picks:
+        k = tuple(picks)
+        if k not in banners:
+            banners[k] = rite_banner(picks)
+        band = banners[k]
+        frame.paste(band, (WIN_X, WIN_Y + WIN - band.height), band)
     return frame
 
 

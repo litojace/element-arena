@@ -11,8 +11,11 @@
  *
  * A match scores for a close score line (3–2 best, a comeback from 0–2
  * better still), and in each round for a close finish, a winner who came
- * back from low, the lead changing hands and ultimates; it loses for quiet
- * stretches and for running past a Reel's length.
+ * back from low, the lead changing hands, ultimates, and play that reads
+ * as a person's: orbs taken (healing and energy only come 12 s in, so a
+ * round over in 8 s never shows one), dashes and jumps out of the way, and
+ * rounds long enough to see it (14–30 s). It loses for quiet stretches,
+ * rounds over in a flurry, and running past a Reel's length.
  */
 import { writeFileSync } from "node:fs";
 import {
@@ -83,6 +86,8 @@ for (let m = 0; m < matches; m++) {
     hp: number[][];
     ults: [number, number][];
     damage: number[];
+    orbs: number;
+    dodges: number;
   } | null = null;
   const finish = (t: number) => {
     if (!live) return;
@@ -115,6 +120,19 @@ for (let m = 0; m < matches; m++) {
       parts.leadChanges = 2 * Math.min(changes, 4);
       parts.ults = 1.5 * Math.min(l.ults.length, 4);
     }
+    // Like a person: taking the orbs, and getting out of the way.
+    parts.orbs = 4 * Math.min(l.orbs, 3);
+    parts.dodges = 0.3 * Math.min(l.dodges, 12);
+    // Long enough to see it, not over in a flurry.
+    const secs = n * dt;
+    parts.pace =
+      secs < 10
+        ? -1.5 * (10 - secs)
+        : secs < 14
+          ? 0
+          : secs <= 30
+            ? 3
+            : -0.5 * (secs - 30);
     let quiet = 0,
       run = 0;
     for (const d of l.damage) {
@@ -134,10 +152,12 @@ for (let m = 0; m < matches; m++) {
     });
   };
 
-  let t = 0;
+  let t = 0,
+    seen = 0;
   for (; t < 30 * 60 * 10 && arena.phase !== "finished"; t++) {
     const before = arena.players.map((p) => p.hp);
     const ultBefore = arena.players.map((p) => p.ult ?? 0);
+    const orbsBefore = arena.orbs.length;
     promoTick(arena);
     if (arena.phase !== "playing") {
       finish(t);
@@ -149,8 +169,17 @@ for (let m = 0; m < matches; m++) {
       hp: [],
       ults: [],
       damage: [],
+      orbs: 0,
+      dodges: 0,
     };
     const l = live;
+    if (orbsBefore > arena.orbs.length)
+      l.orbs += orbsBefore - arena.orbs.length;
+    for (const e of arena.events)
+      if (e.id > seen) {
+        seen = e.id;
+        if (e.kind === "dash" || e.kind === "jump") l.dodges++;
+      }
     const s = l.hp.length * dt;
     l.hp.push(arena.players.map((p) => Math.max(0, p.out ? 0 : p.hp)));
     l.damage.push(
@@ -186,11 +215,12 @@ for (let m = 0; m < matches; m++) {
       (sum, r) => sum + Object.values(r.parts).reduce((a, b) => a + b, 0),
       0,
     );
+    // Up to two minutes: room for longer rounds, short of losing people.
     parts.length =
-      reelSeconds > 90
-        ? -1.5 * (reelSeconds - 90)
-        : reelSeconds < 45
-          ? -(45 - reelSeconds)
+      reelSeconds > 120
+        ? -1.5 * (reelSeconds - 120)
+        : reelSeconds < 60
+          ? -(60 - reelSeconds)
           : 0;
   }
   results.push({

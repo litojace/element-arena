@@ -19,7 +19,7 @@
  * INTRO, BEAT and HOLD (seconds: timeline.ts), SEAT, OVERLAY, FULLPAGE,
  * VIEWPORT and SHOTS (below).
  */
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -144,6 +144,26 @@ test("pvp round", async ({ browser }) => {
       localStorage.setItem("ea-graphics", "high");
     } catch {}
   });
+  // Playing a seat: its fighter is the server's, as recorded. The client
+  // would otherwise draw "me" as it predicts from this browser's input (no
+  // keys held, the aim on a mouse that never moves), so it would stand
+  // facing that still pointer, its back to the fight, between snapshots.
+  if (phone || seat) {
+    const marker = "if (!state || !local) return;";
+    await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      expect(body.split(marker).length, "sendInput's guard in main.ts").toBe(2);
+      await route.fulfill({
+        response,
+        body: body.replace(
+          marker,
+          "if (!state || !local || window.__promoSeat) return;",
+        ),
+      });
+    });
+    await page.addInitScript(() => ((window as any).__promoSeat = true));
+  }
   await page.clock.install();
   await openHub(page);
   if (phone) await setInsets(page, PRO_MAX);
