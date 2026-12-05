@@ -257,7 +257,7 @@ ${P("M-46 -6c-14 2-20 10-18 22l8 0c0-6 4-12 10-14Z", STEEL, 3)}${P("M-66 16h12l-
     ],
     2.2,
   )}" fill="${INK}"/>`;
-  const holo = `<g transform="translate(1418 656)">${shadow(0, 6, 90, 12)}<path d="M-56 -10 L-96 -248 H96 L56 -10Z" fill="url(#den-holo)"/>
+  const holo = `<g transform="translate(1430 486) scale(.8)">${shadow(0, 6, 90, 12)}<path d="M-56 -10 L-96 -248 H96 L56 -10Z" fill="url(#den-holo)"/>
 <g class="den-m den-spin"><circle cx="0" cy="-196" r="50" fill="none" stroke="${GOLD}" stroke-width="4" opacity=".9"/><ellipse cx="0" cy="-196" rx="50" ry="16" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><ellipse cx="0" cy="-196" rx="18" ry="50" fill="none" stroke="${GOLD}" stroke-width="3" opacity=".9"/><circle cx="0" cy="-246" r="5" fill="#fff"/></g><circle cx="0" cy="-196" r="50" fill="${GOLD}" opacity=".12"/>
 ${L("M-88 -150h28M-88 -140h18M-88 -130h24M-84 -228h26M-84 -218h16", GOLD, 3, 0.6)}<path d="M-94 -158h40v36h-40ZM-90 -236h40v26h-40Z" fill="none" stroke="${GOLD}" stroke-width="2" stroke-opacity=".5"/>
 <rect class="den-m den-scan" x="-64" y="-252" width="128" height="5" fill="#fff" opacity=".5"/>
@@ -310,7 +310,7 @@ ${P("M-82 4c0-18 36-24 82-24s82 6 82 24-36 20-82 20-82-2-82-20Z", METAL, 4.5)}${
 <path ${moves("den-glow", -0.8)} d="${dots(guide, 5)}" fill="${GOLD}"/><ellipse cx="800" cy="476" rx="520" ry="22" fill="url(#den-tint)" opacity=".5"/>${floorShade}`;
 
   // --- The cargo case with a toolbox and a wrench, front left.
-  const cargo = `<g transform="translate(150 712)">${shadow(0, 0, 130, 10)}${P("M-110 -96H110L120 -114H-96Z", "#5d5f7c", 4.5)}${L("M-100 -105H112", "#fff", 2, 0.2)}${P("M-110 -96H110V0H-110Z", "#4a4c66", 5)}<rect x="-108" y="-94" width="216" height="92" fill="url(#den-ht)" opacity=".6"/>${F("M-108 -94H-88V-2H-108Z", INK, 0.2)}${L("M-100 -60H100M-100 -30H100", INK, 2.5, 0.4)}${L("M-100 -88H100", "#fff", 3, 0.3)}
+  const cargo = `<g transform="translate(128 498) scale(.76)">${shadow(0, 0, 130, 10)}${P("M-110 -96H110L120 -114H-96Z", "#5d5f7c", 4.5)}${L("M-100 -105H112", "#fff", 2, 0.2)}${P("M-110 -96H110V0H-110Z", "#4a4c66", 5)}<rect x="-108" y="-94" width="216" height="92" fill="url(#den-ht)" opacity=".6"/>${F("M-108 -94H-88V-2H-108Z", INK, 0.2)}${L("M-100 -60H100M-100 -30H100", INK, 2.5, 0.4)}${L("M-100 -88H100", "#fff", 3, 0.3)}
 ${P("M-110 -96h28v18h-28ZM82 -96h28v18H82ZM-110 -18h28V0h-28ZM82 -18h28V0H82Z", "url(#den-haz)", 3)}${P("M-24 -66h48v26h-48Z", DARK, 3)}${P("M0 -62l4 8 9 1-6 6 1 9-8-4-8 4 1-9-6-6 9-1Z", GOLD, 1.5)}
 <g transform="translate(0 -8)">${P("M-84 -96v-40h96v40Z", HOT, 4.5)}${F("M-6 -134h18v38h-18Z", INK, 0.18)}${P("M-88 -136h104v-10h-104Z", "#ff5470", 3.5)}${L("M-56 -146v-14h40v14", INK, 5)}${L("M-56 -146v-14h40v14", STEEL, 2)}${P("M-44 -122h20v10h-20Z", STEEL, 2.5)}${L("M-78 -128h20", "#fff", 3, 0.4)}</g>
 <g transform="translate(62 -104) rotate(-6)">${P("M-30 -4h46v8h-46Z", STEEL, 3)}${P("M16 -10c10-4 18 2 18 10s-8 14-18 10l4-6c4 1 6-1 6-4s-2-5-6-4Z", STEEL, 3)}${P("M-40 -7a7 7 0 1 0 12 0 7 7 0 0 0-12 0Z", STEEL, 3)}</g></g>`;
@@ -344,7 +344,7 @@ ${conduits}${crest}${strip}
 ${port(420, 262, 96, world + comet, "p1")}
 ${port(1180, 262, 96, ringed(1186, 268), "p2")}
 ${door}${console}${tanks}${helmet}${robot}
-${ground(floor + lightPools)}${placed(bot, [1150, 637], [1150, 497], 0.85)}${placed(chair, [436, 595], [606, 497], 0.88)}${holo}${cargo}${placed(plush, [296, 706], [236, 497], 0.85)}`,
+${ground(floor + lightPools)}${placed(bot, [1150, 637], [1150, 497], 0.85)}${placed(chair, [436, 595], [606, 497], 0.88)}${holo}${cargo}${placed(plush, [296, 706], [300, 497], 0.85)}`,
     {
       w: "#2b3150",
       wd: "#151a30",

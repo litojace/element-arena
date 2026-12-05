@@ -14,6 +14,7 @@ import type { RaidLoadout } from "../../../packages/shared/src/raid";
 import { iconLabel, menuIcon } from "./menu-icons";
 import { fighterStageArt, wornSkin } from "./fighter-selection";
 import { lowGraphics } from "./graphics-quality";
+import { reducedMotion } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
 import type { ShopPreviewHandle } from "./shop-preview";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
@@ -388,6 +389,41 @@ export function releaseParkedLobbyRig() {
   parked = undefined;
 }
 
+/**
+ * Who stands on your stage already greeted (account id, else name). A
+ * friend who joins the party arrives with their entrance (owner, 5 Dec:
+ * "mỗi lần ai vào party nếu có hiệu ứng xuất hiện thì cũng phải hiện
+ * lên"), once: not again on every Lobby update, nor when the Lobby is
+ * built again after a match or the Plaza. Someone who leaves and joins
+ * again is greeted again.
+ */
+const greeted = new Set<string>();
+const memberKey = (m: LobbyPartyMember) => m.id ?? `name:${m.name}`;
+/**
+ * The friends a party update brings onto your stage who are owed a
+ * greeting: those wearing an entrance or a skin (a skin greets with its
+ * own flourish), as the Plaza greets who arrives (plaza-scene.ts,
+ * greetArrival). Never your own seat. Forgets who has left.
+ */
+export function arrivals(
+  members: (LobbyPartyMember | undefined)[],
+): LobbyPartyMember[] {
+  const here = new Set<string>();
+  const out: LobbyPartyMember[] = [];
+  for (const m of members) {
+    if (!m || m.you) continue;
+    const k = memberKey(m);
+    here.add(k);
+    if (greeted.has(k)) continue;
+    greeted.add(k);
+    if (m.look?.entrance || m.skin?.skin) out.push(m);
+  }
+  for (const k of greeted) if (!here.has(k)) greeted.delete(k);
+  return out;
+}
+/** How long a greeting plays: the Shop's Entrance preview's 3.5 s. */
+export const ARRIVAL_GREET_MS = 3500;
+
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -586,7 +622,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
     <div class="lobby-slot-wrap" id="lobby-slot-0" hidden></div>
-    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle"></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
+    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle" data-preview-moves></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
     <div class="lobby-slot-wrap" id="lobby-slot-1" hidden></div>
     <div class="lobby-slot-wrap" id="lobby-slot-2" hidden></div>
     <div class="lobby-slot-wrap lobby-invite" id="lobby-invite">${inviteMarkup()}</div>
@@ -829,7 +865,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       ) || 0) + 6;
     for (const e of Array.from(
       document.querySelectorAll(
-        ".hub-scenes, #account-profile, #account-coins, #home-settings, .lobby-party-bar:not([hidden])",
+        // The party bar sits under the stage (themes/poster/lobby-party-bar.css).
+        ".hub-scenes, #account-profile, #account-coins, #home-settings",
       ),
     )) {
       const r = e.getBoundingClientRect();
@@ -1025,12 +1062,37 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         // Closed, or the seat changed again while the renderer loaded.
         if (closed || !figure || seatKeys[seat] !== key || seatRigs[seat])
           return;
-        seatRigs[seat] = mountShopPreview(figure, "selection");
+        seatRigs[seat] = mountShopPreview(figure, "lobby");
         seatRigs[seat]!.suspend(layer.classList.contains("is-covered"));
       })
       .catch(() => {
         // The still artwork stays when the renderer can't load.
       });
+  };
+  /**
+   * A friend's entrance as they arrive: their rig plays the greeting
+   * ("wave"), which bursts their equipped entrance and their skin's
+   * flourish (animation/rig.ts), once. Their rig loads after the seat is
+   * drawn, so this waits for it (up to 20 s: a slow phone loads three
+   * friends at once). Low graphics
+   * (still artwork, no rig) and Reduce motion (a still rig) skip it, as
+   * they keep every other Lobby effect still.
+   */
+  const greetTimers = new Set<ReturnType<typeof setTimeout>>();
+  const greetArrival = (handle: () => ShopPreviewHandle | undefined) => {
+    const started = performance.now();
+    const attempt = () => {
+      if (closed || lowGraphics() || options.reduced || reducedMotion()) return;
+      const live = handle();
+      if (live?.play("wave", ARRIVAL_GREET_MS)) return;
+      if (performance.now() - started > 20_000) return;
+      const timer = setTimeout(() => {
+        greetTimers.delete(timer);
+        attempt();
+      }, 150);
+      greetTimers.add(timer);
+    };
+    attempt();
   };
   /**
    * Your fighter appears once, already moving: while the live rig is on its
@@ -1114,7 +1176,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       parked = undefined;
       rig = kept.rig;
       stillWhy = "";
-      rig.update($("lobby-fighter"), "selection", kept.key === artKey);
+      rig.update($("lobby-fighter"), "lobby", kept.key === artKey);
       rig.suspend(layer.classList.contains("is-covered"));
       arrive();
       return;
@@ -1126,7 +1188,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       .then(({ mountShopPreview }) => {
         rigLoading = false;
         if (closed || rig || lowGraphics()) return arrived();
-        rig = mountShopPreview($("lobby-fighter"), "selection");
+        rig = mountShopPreview($("lobby-fighter"), "lobby");
         rig.suspend(layer.classList.contains("is-covered"));
       })
       .catch((error: unknown) => {
@@ -1474,7 +1536,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         );
         art.classList.toggle("is-still", options.reduced);
         // New artwork: the rig re-attaches its canvas and poses the new look.
-        if (rig) rig.update($("lobby-fighter"), "selection");
+        if (rig) rig.update($("lobby-fighter"), "lobby");
         else mountRig();
       }
       // The party changed size: everyone glides to their new place.
@@ -1496,6 +1558,17 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       }
       // Graphics may have changed since (Auto settling on Low elsewhere).
       syncGraphics();
+      // Who just joined greets with their entrance: a friend in a seat, or
+      // the leader in the middle when you join their party.
+      for (const m of arrivals([host, ...view.party.slice(0, 3)])) {
+        if (m === host) greetArrival(() => rig);
+        else {
+          const seat = view.party.indexOf(m);
+          greetArrival(() =>
+            seatKeys[seat] === JSON.stringify(m) ? seatRigs[seat] : undefined,
+          );
+        }
+      }
       // One line (lineup()): you alone in the middle with the invite beside
       // you; with friends, everyone the same size, the invite at the open
       // end until the party is full. Friends can also invite from Friends.
@@ -1608,6 +1681,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     close(options = {}) {
       closed = true;
       clearInterval(goldenTimer);
+      for (const timer of greetTimers) clearTimeout(timer);
+      greetTimers.clear();
       arrived();
       cancelAnimationFrame(revealFrame);
       releaseParkedLobbyRig();

@@ -51,13 +51,13 @@
   .lobby-layer
   .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
   > * {
-  /* One size for all: as tall as the row under the party bar and over the
-     names, as wide as the row shares out, never past what the rig draws
+  /* One size for all: as tall as the row over the names (the party bar
+     sits under the stage, lobby-party-bar.css), as wide as the row shares out, never past what the rig draws
      sharply. */
   --member: max(
     72px,
     min(
-      calc((100cqh - var(--lobby-bar-room) - var(--tag-room)) / 0.888),
+      calc((100cqh - var(--tag-room)) / 0.888),
       calc(100cqw / var(--units)),
       400px
     )
@@ -292,10 +292,15 @@
 }
 /* The mode beside PLAY, in one row under the stage: the mode's name (two
    lines at most) and its caret, then PLAY. */
+:root[data-ui="poster"] .lobby-layer.is-folded {
+  /* The row of the mode and PLAY: the party bar ends short of it
+     (lobby-party-bar.css). */
+  --fold-play-w: clamp(260px, 44vw, 380px);
+}
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-play {
   grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
   align-items: stretch;
-  width: clamp(260px, 44vw, 380px);
+  width: var(--fold-play-w);
 }
 /* Golden Hour leaves the gap over the mode for the floor beside the row,
    level with PLAY: over the mode it sat on the right-hand member's name. */

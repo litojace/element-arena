@@ -846,9 +846,9 @@ for (const [width, height] of [
       const line = [s1, fighter, s0, s2];
       for (let i = 1; i < line.length; i++)
         expect((line[i].l + line[i].r) / 2).toBeGreaterThan(line[i - 1].r - 1);
-      // The bar covers only a frame's empty top band (11.2%).
+      // The bar sits under the row, on PLAY's row (lobby-party-bar.css).
       for (const m of line) {
-        expect(bar.b).toBeLessThanOrEqual(m.t + m.w * 0.112 + 1);
+        expect(bar.t).toBeGreaterThanOrEqual(row.b - 1);
         expect(m.l).toBeGreaterThanOrEqual(row.l - m.w * 0.1 - 1);
         expect(m.r).toBeLessThanOrEqual(row.r + m.w * 0.1 + 1);
       }

@@ -100,9 +100,11 @@ earned in the game, not real money.
   floor at 460): behind the party, never in front of it. Draw it where it
   reads best and put it there with `placed(markup, from, to, scale)`
   (`kit.ts`), a little smaller for the distance. What lies flat (planks,
-  tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. Big
-  pieces outside x 300–1300 (an arcade, a pot in the far corner) may stay
-  where they are. `lobby-dens.spec.ts` holds every den to this.
+  tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. The
+  corners too: an arcade or a pot in the far corner stands by the wall
+  like the rest (owner, 5 Dec: the Clubhouse's arcade still stood out on
+  the floor). `lobby-dens.spec.ts` holds every den to this, across the
+  whole drawing.
 - **Nothing hangs behind something it should hang in front of** (owner,
   4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
   alone at full size (1600 wide, the stage hidden) and check that a

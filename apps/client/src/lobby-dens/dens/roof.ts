@@ -335,7 +335,8 @@ ${P(neonStar(1440, 470, 9), GOLD, 2.5)}${P("M1574 378c-8-6-10-12-6-15 3-2 6-1 6 
 ${P("M1410 484v6h20v-6M1560 484v6h20v-6", IRON, 3)}${L("M1398 452h-22V484", INK, 9)}${L("M1398 452h-22V484", "#d08a4a", 4)}`;
 
   // --- The planter (with a watering can and fireflies), put back against
-  // the parapet behind the party (placed); the monstera in the far corner.
+  // the parapet behind the party (placed); the monstera back in the far
+  // corner, by the parapet too (owner, 5 Dec).
   const bush = (x: number, y: number, s: number, c: string) =>
     P(
       `M${x - 34 * s} ${y}c${-8 * s} ${-26 * s} ${8 * s} ${-44 * s} ${26 * s} ${-36 * s}c${6 * s} ${-18 * s} ${34 * s} ${-18 * s} ${38 * s} 0c${18 * s} ${-4 * s} ${30 * s} ${16 * s} ${22 * s} ${36 * s}Z`,
@@ -363,7 +364,7 @@ ${[
   .join("")}`;
   const mleaf = (a: number, s: number, c: string) =>
     `<g transform="rotate(${a}) scale(${s})">${P("M0 0C-46 -10-62 -64-40 -100-20 -126 20 -126 40 -100 62 -64 46 -10 0 0Z", c, 4.5)}${L("M0 -4V-112M0 -30-32 -54M0 -54-38 -84M0 -30 32 -54M0 -54 38 -84M0 -80-20 -104M0 -80 20 -104", INK, 2, 0.4)}${L("M-30 -104c10-10 20-12 26-10", "#fff", 3, 0.4)}</g>`;
-  const monstera = `<g transform="translate(1528 716) scale(.84)">${shadow(0, 0, 70, 9)}<g ${moves("den-sway-slow den-from-foot", -2.3)}><g transform="translate(0 -96)">${L("M0 0-50 -60M0 0 56 -50M0 0 6 -96M0 0-10 -40", "#3f8a3e", 5)}<g transform="translate(-50 -60)">${mleaf(-38, 0.9, "#4f9e4a")}</g><g transform="translate(56 -50)">${mleaf(42, 0.85, "#5fae5a")}</g><g transform="translate(6 -96)">${mleaf(4, 1, "#6dbb5c")}</g></g></g>
+  const monstera = `<g transform="translate(1520 500) scale(.66)">${shadow(0, 0, 70, 9)}<g ${moves("den-sway-slow den-from-foot", -2.3)}><g transform="translate(0 -96)">${L("M0 0-50 -60M0 0 56 -50M0 0 6 -96M0 0-10 -40", "#3f8a3e", 5)}<g transform="translate(-50 -60)">${mleaf(-38, 0.9, "#4f9e4a")}</g><g transform="translate(56 -50)">${mleaf(42, 0.85, "#5fae5a")}</g><g transform="translate(6 -96)">${mleaf(4, 1, "#6dbb5c")}</g></g></g>
 ${P("M-58 -98H58L46 0H-46Z", "#c8643c", 5)}${P("M-64 -110H64V-92H-64Z", "#d97a4e", 5)}${F("M-56 -90H-34L-28 -2H-44Z", INK, 0.2)}${L("M30 -84 26 -14", "#fff", 5, 0.35)}${L("M-50 -60H50", INK, 2, 0.3)}<path d="M-52 -40h104" stroke="${GOLD}" stroke-width="8"/>${L("M-52 -44h104M-52 -36h104", INK, 2)}</g>`;
 
   // --- Little things: a skateboard, a pizza box, sneakers, a heart tag.
