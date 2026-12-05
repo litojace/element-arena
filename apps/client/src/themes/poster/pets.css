@@ -604,3 +604,21 @@
   font-weight: 700;
   color: var(--r);
 }
+
+/* ── the stage's pet, part by part (screens/pet-stage-rig.ts) ──
+   A canvas over the svg, as wide as its box and reaching 30 of its 100
+   units higher (RIG_HEADROOM) for a hop or a flight. Once it draws, the
+   svg keeps its glow and particles and hides its own figure and shadow. */
+:root[data-ui="poster"] .pet-stage-pet > .pet-stage-rig {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: -30%;
+  height: 130%;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .pet-art.is-rigged .pet-figure,
+:root[data-ui="poster"] .pet-art.is-rigged .pet-shadow {
+  visibility: hidden;
+  animation: none;
+}

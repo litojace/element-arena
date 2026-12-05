@@ -544,8 +544,14 @@ export class PlazaWorld {
     return this.visitors.get(key)?.body;
   }
 
-  /** Where each account last stood, for PLAZA_RETURN_MS after it left. */
-  private lastSpot = new Map<string, { x: number; y: number; at: number }>();
+  /**
+   * Where each account last stood, for PLAZA_RETURN_MS after it left, and
+   * the pet that followed it (as the database last said: plaza-appearance.ts).
+   */
+  private lastSpot = new Map<
+    string,
+    { x: number; y: number; at: number; pet?: PlazaProfile["pet"] }
+  >();
   join(
     key: string,
     accountId: string,
@@ -562,9 +568,10 @@ export class PlazaWorld {
     // you stand where you left; otherwise by the fountain.
     const back = this.lastSpot.get(accountId);
     this.lastSpot.delete(accountId);
+    const recent = !!back && now - back.at < PLAZA_RETURN_MS;
     const a = this.random() * Math.PI * 2,
       spot = plazaCollide(
-        back && now - back.at < PLAZA_RETURN_MS
+        recent
           ? { x: back.x, y: back.y }
           : {
               x: PLAZA_SPAWN.x + Math.cos(a) * 70 * this.random(),
@@ -603,7 +610,17 @@ export class PlazaWorld {
       orbs: new Map(),
       line: null,
       nextCast: -Infinity,
-      profile: { ...profile, accountId, id: this.nextId++ },
+      profile: {
+        // Back within a few minutes: their pet comes back with them, as the
+        // database last said, instead of a profile without one until the
+        // database is read again (plaza-appearance.ts). The pet blinked out
+        // and back each time someone came back to the Plaza (owner, 5 Dec).
+        // The read that follows still corrects it.
+        ...(recent && back.pet !== undefined ? { pet: back.pet } : {}),
+        ...profile,
+        accountId,
+        id: this.nextId++,
+      },
       version: 1,
     };
     this.visitors.set(key, visitor);
@@ -616,7 +633,12 @@ export class PlazaWorld {
     this.visitors.delete(key);
     this.told.delete(key);
     if (v) {
-      this.lastSpot.set(v.accountId, { x: v.body.x, y: v.body.y, at: now });
+      this.lastSpot.set(v.accountId, {
+        x: v.body.x,
+        y: v.body.y,
+        at: now,
+        pet: v.profile.pet,
+      });
       // Old spots are forgotten as others leave, so the map stays small.
       if (this.lastSpot.size > 256)
         for (const [id, s] of this.lastSpot)

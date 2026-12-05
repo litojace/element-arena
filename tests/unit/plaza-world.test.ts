@@ -92,6 +92,42 @@ describe("the Plaza world", () => {
     expect(Math.abs(late.body.x - 1350)).toBeLessThan(80);
   });
 
+  it("brings your pet back with you when you return, until the database says again", () => {
+    const world = new PlazaWorld(() => 0.5);
+    const pet = {
+      species: "quillpup" as const,
+      skin: "pet-quillpup-cometking",
+    };
+    world.join("s1", "acc-1", profile("Ann"), QUIET);
+    world.updateProfile("s1", { pet });
+    world.leave("s1", QUIET);
+    // Back a few minutes later: the pet is on the profile from the start
+    // (it blinked out until the database was read again: owner, 5 Dec).
+    const back = world.join("s2", "acc-1", profile("Ann"), QUIET + 60_000);
+    expect(back.profile.pet).toEqual(pet);
+    // Someone else never gets it.
+    expect(world.join("s3", "acc-2", profile("Ben"), QUIET).profile.pet).toBe(
+      undefined,
+    );
+    // Put away (the database said none): back without one.
+    world.updateProfile("s2", { pet: null });
+    world.leave("s2", QUIET + 60_000);
+    expect(
+      world.join("s4", "acc-1", profile("Ann"), QUIET + 120_000).profile.pet,
+    ).toBeNull();
+    // Too long away: the profile waits for the database.
+    world.updateProfile("s4", { pet });
+    world.leave("s4", QUIET + 120_000);
+    expect(
+      world.join(
+        "s5",
+        "acc-1",
+        profile("Ann"),
+        QUIET + 120_000 + PLAZA_RETURN_MS,
+      ).profile.pet,
+    ).toBe(undefined);
+  });
+
   it("spawns players by the fountain, one body per account, with four pitch bots per copy", () => {
     const world = new PlazaWorld(() => 0.5);
     const a = world.join("s1", "acc-1", profile("Ann"), QUIET);

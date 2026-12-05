@@ -229,6 +229,8 @@ test("the stage's pet stands still with Reduce motion", async ({ browser }) => {
           ).length,
     );
     expect(running).toBe(0);
+    // ...and the svg's pet shows, not the moving one (pet-stage-rig.ts).
+    await expect(page.locator(".pet-stage-show .pet-stage-rig")).toHaveCount(0);
     expect((await box(page, ".pet-stage-show .pet-art")).width).toBeGreaterThan(
       80,
     );
@@ -271,3 +273,131 @@ test("the stage's pet fidgets once at a time, never for ever", async ({
     await context.close();
   }
 });
+
+/**
+ * The stage's canvas, read: the lowest row its pet's solid pixels reach
+ * (its feet, in the box's 100 units: the ground is at 92), and a hash of
+ * what it draws (to tell it moves).
+ */
+const stageRig = (page: Page) =>
+  page.evaluate(() => {
+    const c = document.querySelector<HTMLCanvasElement>(
+      ".pet-stage-show .pet-stage-rig",
+    );
+    if (!c || !c.width) return null;
+    const g = c.getContext("2d")!,
+      d = g.getImageData(0, 0, c.width, c.height).data;
+    let low = -1,
+      sum = 0;
+    for (let y = 0; y < c.height; y++)
+      for (let x = 0; x < c.width; x++) {
+        const a = d[(y * c.width + x) * 4 + 3];
+        sum = (sum + a * (x + 1) * (y + 7)) % 1e9;
+        if (a > 200) low = y;
+      }
+    const k = c.width / 100;
+    return { feet: low / k - 30, sum };
+  });
+
+// Owner, 5 Dec: "trong shop pet cứng đờ, tay chân body mắt mũi bộ phận cơ
+// thể ko cử động được sinh động như ở ngoài plaza". The stage's pet moves
+// part by part as in the Plaza (screens/pet-stage-rig.ts): it breathes and
+// blinks standing on its floor, turns to show a side, and a flier takes off
+// and lands; a Shellkin stays on the ground.
+for (const size of SIZES)
+  test(`the stage's pet moves part by part, like the Plaza's (${size.name})`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await shopServer(page, { pets: { skins: [], active: null } });
+      const errors = await openPets(page, size.island);
+      await page.click('[data-pet-species="sproutling"]');
+      await page.click('.pet-grid [data-pet-skin="pet-sproutling-sakura"]');
+      await expect(page.locator(".pet-stage-show .pet-art")).toHaveClass(
+        /is-rigged/,
+      );
+      // Its acts held, past its hop on being picked: standing on its floor.
+      await page.evaluate(() => (window as any).__petStage.hold(60));
+      await expect
+        .poll(() =>
+          page.evaluate(() => (window as any).__petStage.state().trick),
+        )
+        .toBe(null);
+      await page.waitForTimeout(400);
+      const a = (await stageRig(page))!;
+      // (Its shadow lies from 88.5 to 97.5: its feet stand on it.)
+      expect(a.feet, "feet on the floor").toBeGreaterThan(87);
+      expect(a.feet, "feet on the floor").toBeLessThan(95);
+      // Alive: what it draws changes as it breathes and looks about.
+      await page.waitForTimeout(700);
+      expect((await stageRig(page))!.sum).not.toBe(a.sum);
+      await settle(page);
+      await snap(page, info, `pets-rig-${size.name}-standing`);
+      // Its side.
+      await page.evaluate(() =>
+        (window as any).__petStage.act({
+          kind: "turn",
+          view: "side",
+          flip: false,
+          seconds: 3,
+        }),
+      );
+      await expect
+        .poll(() =>
+          page.evaluate(() => (window as any).__petStage.state().view),
+        )
+        .toBe("side");
+      await page.waitForTimeout(300);
+      await snap(page, info, `pets-rig-${size.name}-side`);
+      // A flight: up off its floor, wings beating, then down again.
+      await page.evaluate(() =>
+        (window as any).__petStage.act({ kind: "fly", seconds: 2 }),
+      );
+      await expect
+        .poll(() => page.evaluate(() => (window as any).__petStage.state().air))
+        .toBeGreaterThan(0.9);
+      const up = (await stageRig(page))!;
+      expect(up.feet, "aloft").toBeLessThan(a.feet - 8);
+      await snap(page, info, `pets-rig-${size.name}-flying`);
+      await expect
+        .poll(
+          () => page.evaluate(() => (window as any).__petStage.state().air),
+          { timeout: 6000 },
+        )
+        .toBe(0);
+      await page.waitForTimeout(400);
+      expect(
+        Math.abs((await stageRig(page))!.feet - a.feet),
+        "landed",
+      ).toBeLessThan(1.5);
+
+      // A Shellkin: on the ground, even asked to fly.
+      await page.click('[data-pet-species="shellkin"]');
+      await expect
+        .poll(() =>
+          page.evaluate(() => (window as any).__petStage.state().skin),
+        )
+        .toMatch(/^pet-shellkin/);
+      await page.evaluate(() => {
+        const s = (window as any).__petStage;
+        s.hold(60);
+        s.act({ kind: "fly", seconds: 2 });
+      });
+      await page.waitForTimeout(1500);
+      expect(
+        await page.evaluate(() => (window as any).__petStage.state().air),
+      ).toBe(0);
+      await settle(page);
+      await snap(page, info, `pets-rig-${size.name}-shellkin`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
