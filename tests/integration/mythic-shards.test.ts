@@ -105,6 +105,17 @@ const economy = async (id = ana) => {
   return e;
 };
 
+/**
+ * Golden Hour on or off for this test's transaction only, whatever the clock
+ * says. The tests of the usual pay pin it off: on a Friday, Saturday or
+ * Sunday evening (Pacific) the real clock is in Golden Hour, a match pays
+ * twice and their sums came out doubled (CI, 4 Dec, 6:28 PM PT).
+ */
+const goldenHour = (on: boolean) =>
+  db.exec(
+    `create or replace function public.arena_golden_hour(t timestamptz default now()) returns boolean language sql stable as $$ select ${on} $$`,
+  );
+
 beforeAll(async () => {
   db = new PGlite();
   await db.exec(
@@ -235,6 +246,7 @@ it("raids pay at most 50 a day", async () => {
 });
 
 it("matches against people pay a win 3 and a loss 1, up to 15 a day; bots nothing", async () => {
+  await goldenHour(false);
   await record(await duel(true));
   await record(await duel(false));
   expect(await shards()).toBe(MYTHIC_SHARDS.pvpWin + MYTHIC_SHARDS.pvpLoss);
@@ -243,6 +255,7 @@ it("matches against people pay a win 3 and a loss 1, up to 15 a day; bots nothin
   expect(await shards()).toBe(MYTHIC_SHARDS.pvpPerDay);
   // A bot match: none.
   await db.exec("rollback;begin");
+  await goldenHour(false);
   await record({
     id: `bot:shards-${++serial}`,
     kind: "match",
@@ -377,10 +390,7 @@ it("Golden Hour is Friday to Sunday, 6 to 9 PM Pacific, as the Lobby shows it", 
 });
 
 it("in Golden Hour a match against people pays twice the coins and shards", async () => {
-  // Golden Hour now (inside this test's transaction only).
-  await db.exec(
-    "create or replace function public.arena_golden_hour(t timestamptz default now()) returns boolean language sql stable as $$ select true $$",
-  );
+  await goldenHour(true);
   const m = await duel(true);
   await record(m);
   await record(m);
@@ -407,6 +417,7 @@ it("in Golden Hour a match against people pays twice the coins and shards", asyn
 });
 
 it("wins in a row make a streak; beating someone on 3 or more collects the bounty", async () => {
+  await goldenHour(false);
   const streak = async (id: string) =>
     (
       await db.query<{ streak: number; best: number }>(
@@ -476,6 +487,7 @@ it("bounties are capped: 50 a match, 150 a day", async () => {
 });
 
 it("bounty shards are capped too: 5 a match, 15 a day", async () => {
+  await goldenHour(false);
   // Before migration 20261206090000 the shards had no daily cap: two
   // accounts taking turns could collect them without end.
   await db.exec(
