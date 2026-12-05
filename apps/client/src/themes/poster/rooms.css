@@ -224,9 +224,6 @@
   grid-template-columns: 64px minmax(0, 1fr) auto;
   padding-right: 14px;
 }
-:root[data-ui="poster"] .rooms-row.is-closed {
-  background: #d9d0bd;
-}
 :root[data-ui="poster"] .rooms-mode {
   align-self: stretch;
   display: grid;
@@ -286,10 +283,41 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-:root[data-ui="poster"] .rooms-line .is-open {
-  /* Joinable (the colour standard's ok, on paper). */
-  color: var(--tx-ok-paper);
+/* Colour-coded status (owner, 5 Dec: "color coded … sống động và dễ nhận
+   biết"), through the colour standard's paper twins only (each 4.5:1 or
+   more on cream): joinable green, a match on in live red with a dot, full
+   in muted ink. */
+:root[data-ui="poster"] .rooms-state {
   font-weight: 800;
+}
+:root[data-ui="poster"] .rooms-state.is-open {
+  color: var(--tx-ok-paper);
+}
+:root[data-ui="poster"] .rooms-state.is-live {
+  color: var(--tx-hot-paper);
+}
+:root[data-ui="poster"] .rooms-state.is-live::before {
+  content: "●";
+  margin-right: 3px;
+  font-size: 0.8em;
+}
+:root[data-ui="poster"] .rooms-state.is-full {
+  color: var(--ink);
+  font-weight: 600;
+  opacity: 0.75;
+}
+/* The mode's word in the paper twin nearest its badge's field. */
+:root[data-ui="poster"] .rooms-kind-word.is-duel {
+  color: var(--tx-time-paper);
+}
+:root[data-ui="poster"] .rooms-kind-word.is-teams {
+  color: var(--sev-warn-paper);
+}
+:root[data-ui="poster"] .rooms-kind-word.is-ffa {
+  color: var(--tx-new-paper);
+}
+:root[data-ui="poster"] .rooms-kind-word.is-roulette {
+  color: var(--tx-coin-paper);
 }
 :root[data-ui="poster"] .rooms-line b {
   font-weight: 800;

@@ -167,6 +167,43 @@ function measure(page: Page) {
     return { rows, acts, buttons, cut };
   });
 }
+/**
+ * Each status and mode word's contrast on its row (Poster's colours can come
+ * back as oklch: resolved through a canvas), its opacity counted.
+ */
+function rowContrast(page: Page) {
+  return page.evaluate(() => {
+    const ctx = document.createElement("canvas").getContext("2d")!;
+    const rgb = (c: string) => {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = "#000";
+      ctx.fillStyle = c;
+      ctx.fillRect(0, 0, 1, 1);
+      const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+      return [r, g, b];
+    };
+    const lum = ([r, g, b]: number[]) => {
+      const f = (v: number) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    return [
+      ...document.querySelectorAll<HTMLElement>(
+        ".rooms-row .rooms-state, .rooms-row .rooms-kind-word, .rooms-row .rooms-lock",
+      ),
+    ].map((e) => {
+      const row = e.closest(".rooms-row")!;
+      const bg = rgb(getComputedStyle(row).backgroundColor);
+      const fg = rgb(getComputedStyle(e).color);
+      const a = Number(getComputedStyle(e).opacity);
+      const seen = fg.map((v, i) => v * a + bg[i] * (1 - a));
+      const [hi, lo] = [lum(seen), lum(bg)].sort((x, y) => y - x);
+      return { word: e.textContent!.trim(), ratio: (hi + 0.05) / (lo + 0.05) };
+    });
+  });
+}
 function problems(m: Awaited<ReturnType<typeof measure>>) {
   const out: string[] = [];
   for (const b of m.buttons)
@@ -279,6 +316,9 @@ for (const size of SIZES)
       await expect(page.locator('[data-rooms-watch="FFFF77"]')).toBeVisible();
       await snap(page, info, `rooms-list-${size.name}`);
       expect(problems(await measure(page))).toEqual([]);
+      // The colour-coded words read on their rows (AA, 4.5:1).
+      const low = (await rowContrast(page)).filter((c) => c.ratio < 4.5);
+      expect(low).toEqual([]);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
       ).toEqual([]);
@@ -366,40 +406,45 @@ for (const size of SIZES)
     });
   });
 
-for (const lang of ["es", "vi"])
-  test.describe(`Rooms in ${lang} at 667x375`, () => {
-    test.use({
-      viewport: { width: 667, height: 375 },
-      isMobile: true,
-      hasTouch: true,
+// Every language at both small phones (owner, 5 Dec: the colour-coded
+// lines checked in all six; English is the tests above).
+for (const lang of ["es", "vi", "zh-Hans", "ja", "ko"])
+  for (const size of [SIZES[0], SIZES[1]])
+    test.describe(`Rooms in ${lang} at ${size.name}`, () => {
+      test.use({
+        viewport: { width: size.width, height: size.height },
+        isMobile: true,
+        hasTouch: true,
+      });
+      test("the list, Create and the Lobby read in full", async ({
+        page,
+      }, info) => {
+        const errors = await setUp(page, size, ROOMS, lang);
+        await settle(page);
+        await snap(page, info, `rooms-lobby-${lang}-${size.name}`);
+        await openFromTile(page);
+        await snap(page, info, `rooms-list-${lang}-${size.name}`);
+        expect(problems(await measure(page))).toEqual([]);
+        expect(await layoutProblems(page, { phone: true })).toEqual([]);
+        expect((await rowContrast(page)).filter((c) => c.ratio < 4.5)).toEqual(
+          [],
+        );
+        await page.click(".rooms-tools [data-rooms-create]");
+        await page.click(".rooms-switch");
+        await settle(page);
+        await snap(page, info, `rooms-create-${lang}-${size.name}`);
+        expect(problems(await measure(page))).toEqual([]);
+        if (lang === "vi") await expectMarksWhole(page, ".rooms-screen");
+        await page.click("[data-rooms-back]");
+        await page.evaluate(() => ((window as any).__rooms = []));
+        await page.click("[data-rooms-refresh]");
+        await expect(page.locator(".rooms-empty")).toBeVisible();
+        await settle(page);
+        await snap(page, info, `rooms-empty-${lang}-${size.name}`);
+        expect(problems(await measure(page))).toEqual([]);
+        expect(errors).toEqual([]);
+      });
     });
-    const size = SIZES[0];
-    test("the list, Create and the Lobby read in full", async ({
-      page,
-    }, info) => {
-      const errors = await setUp(page, size, ROOMS, lang);
-      await settle(page);
-      await snap(page, info, `rooms-lobby-${lang}-667x375`);
-      await openFromTile(page);
-      await snap(page, info, `rooms-list-${lang}-667x375`);
-      expect(problems(await measure(page))).toEqual([]);
-      expect(await layoutProblems(page, { phone: true })).toEqual([]);
-      await page.click(".rooms-tools [data-rooms-create]");
-      await page.click(".rooms-switch");
-      await settle(page);
-      await snap(page, info, `rooms-create-${lang}-667x375`);
-      expect(problems(await measure(page))).toEqual([]);
-      if (lang === "vi") await expectMarksWhole(page, ".rooms-screen");
-      await page.click("[data-rooms-back]");
-      await page.evaluate(() => ((window as any).__rooms = []));
-      await page.click("[data-rooms-refresh]");
-      await expect(page.locator(".rooms-empty")).toBeVisible();
-      await settle(page);
-      await snap(page, info, `rooms-empty-${lang}-667x375`);
-      expect(problems(await measure(page))).toEqual([]);
-      expect(errors).toEqual([]);
-    });
-  });
 
 const events = (page: Page, name: string) =>
   page.evaluate(
