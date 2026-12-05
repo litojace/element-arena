@@ -4827,6 +4827,9 @@ export interface CourtLayout {
   /** A wall that sinks and rises (Shifting Ruins). */
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
+  /** Where health and energy orbs appear, when not ORB_SPOTS (the server
+   * reads it; it isn't sent). */
+  orbs?: Vec[];
 }
 /** Four areas, one per corner of the court: top-left, top-right, bottom-right, bottom-left. */
 export type CornerZones = [tl: Rect, tr: Rect, br: Rect, bl: Rect];
@@ -4883,6 +4886,9 @@ export interface ArenaDef {
   /** A wall that sinks and rises (Shifting Ruins). */
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
+  /** Where health and energy orbs appear, when not ORB_SPOTS: a half-turn
+   * pair in the open (tests/unit/court-layout.test.ts). */
+  orbs?: Vec[];
 }
 const vent = (x: number, y: number, offset: number): Hazard => ({
   kind: "vent",
@@ -4993,6 +4999,11 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     obstacles: MARSH,
     spawns: PVP_SPAWNS,
     hazards: [pond(600, 300, 3.5), pond(1000, 600, 7)],
+    // Below the top frog statue (and above the bottom one), between the ponds.
+    orbs: [
+      { x: 800, y: 320 },
+      { x: 800, y: 580 },
+    ],
   },
   "ember-forge": {
     id: "ember-forge",
@@ -5006,6 +5017,11 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
       vent(560, 450, 8),
       vent(1040, 450, 8),
     ],
+    // Between the top burner and the bowl (and the bottom one), off both.
+    orbs: [
+      { x: 800, y: 310 },
+      { x: 800, y: 590 },
+    ],
   },
   "shifting-ruins": {
     id: "shifting-ruins",
@@ -5015,6 +5031,11 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     spawns: PVP_SPAWNS,
     shifting: { rect: TOY_BOX, up: 7, down: 5, warn: 1 },
     hazards: [],
+    // Below the top toy train (and above the bottom one), clear of the box.
+    orbs: [
+      { x: 800, y: 290 },
+      { x: 800, y: 610 },
+    ],
   },
   lagoon: {
     id: "lagoon",

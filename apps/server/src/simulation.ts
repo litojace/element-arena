@@ -4534,9 +4534,10 @@ export class Arena {
     }
     p.gems = (p.gems ?? 0) - n;
   }
-  /** Where orbs appear (a court with its own cover may move them off it). */
+  /** Where orbs appear: the court's own spots (off its cover and hazards),
+   * else the usual top and bottom middle. */
   orbSpots(): readonly Vec[] {
-    return ORB_SPOTS;
+    return this.layout().orbs ?? ORB_SPOTS;
   }
   /** Spawn healing orbs on schedule; the first fighter to touch one heals. */
   stepOrbs() {

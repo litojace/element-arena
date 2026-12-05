@@ -8,6 +8,7 @@ import {
   LEGACY_ARENAS,
   CHARACTERS,
   OBSTACLES,
+  ORB_SPOTS,
   RULES,
   blocked,
   drawCourt,
@@ -223,6 +224,21 @@ describe("arenas", () => {
     p.jumpUntil = arena.time + 1;
     run(arena, 0.6);
     expect(p.hp).toBe(hp);
+  });
+  it("orbs appear at the court's own spots, and where they always did on an old court", () => {
+    const { arena } = live("tide-pools");
+    // Both spots in turn (a duel fills one at a time).
+    arena.nextOrb = arena.time;
+    arena.tick();
+    arena.nextOrb = arena.time;
+    arena.tick();
+    const spots = ARENAS["tide-pools"].orbs!;
+    expect(arena.orbs).toHaveLength(2);
+    for (const o of arena.orbs)
+      expect(spots.some((s) => s.x === o.x && s.y === o.y)).toBe(true);
+    // A room with an old build plays the legacy court: the usual spots.
+    arena.legacyCourts = true;
+    expect(arena.orbSpots()).toBe(ORB_SPOTS);
   });
   it("the tide pool slows, then surges and throws fighters out", () => {
     const { arena, p } = live("tide-pools");
