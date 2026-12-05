@@ -79,9 +79,10 @@ const pieces = (page: Page) =>
       fx,
       keys: [...keys],
       drawn: scene.pillarRig?.drawn as number,
-      blocks: scene.courtBlocks
+      // A raid never makes the PvP blocks; if they were made, none shows.
+      blocks: (scene.courtBlocks
         .get("classic")
-        ?.some((b: any) => b.img.visible) as boolean,
+        ?.some((b: any) => b.img.visible) ?? false) as boolean,
     };
   });
 const freeze = (page: Page) =>

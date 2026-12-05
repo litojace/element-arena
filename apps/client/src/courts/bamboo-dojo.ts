@@ -88,7 +88,8 @@ function planks(c: Ctx) {
   const rows: { joints: number[]; tone: number[] }[] = [];
   for (let y = 0; y < H; y += PLANK) {
     const joints = [-r() * 320];
-    while (joints[joints.length - 1] < W) joints.push(joints[joints.length - 1] + 230 + r() * 280);
+    while (joints[joints.length - 1] < W)
+      joints.push(joints[joints.length - 1] + 230 + r() * 280);
     rows.push({ joints, tone: joints.map(() => r()) });
   }
   texture(c, 0, 0, W, H, 2, (x, y) => {
@@ -102,11 +103,20 @@ function planks(c: Ctx) {
     // Long streaks along the board, slow growth rings, fine pores.
     const streak = valueNoise(u / 150 + seg * 7.1, y / 2.4, 5);
     const ring =
-      0.5 + 0.5 * Math.sin(y * 0.6 + valueNoise(u / 210, y / 36 + seg, 9) * 16 + seg * 2.3);
+      0.5 +
+      0.5 *
+        Math.sin(
+          y * 0.6 + valueNoise(u / 210, y / 36 + seg, 9) * 16 + seg * 2.3,
+        );
     const pore = valueNoise(x / 7, y / 1.3, 13);
     const patch = fbm(x / 420, y / 260, 21, 3);
     let t =
-      0.16 + row.tone[k] * 0.56 + (streak - 0.5) * 0.36 + (ring - 0.5) * 0.14 + (pore - 0.5) * 0.1 + (patch - 0.5) * 0.25;
+      0.16 +
+      row.tone[k] * 0.56 +
+      (streak - 0.5) * 0.36 +
+      (ring - 0.5) * 0.14 +
+      (pore - 0.5) * 0.1 +
+      (patch - 0.5) * 0.25;
     // Each board's edges are eased off, so they catch less light.
     const edge = Math.min(v, 1 - v);
     if (edge < 0.1) t -= (0.1 - edge) * 2.2;
@@ -154,7 +164,8 @@ function polish(c: Ctx) {
       y = 70 + r() * (H - 140),
       rad = 6 + r() * 14,
       a = r() * 6.28;
-    c.strokeStyle = r() < 0.6 ? "rgba(70,40,20,0.06)" : "rgba(255,236,200,0.06)";
+    c.strokeStyle =
+      r() < 0.6 ? "rgba(70,40,20,0.06)" : "rgba(255,236,200,0.06)";
     c.lineWidth = 0.8 + r() * 1.6;
     c.beginPath();
     c.ellipse(x, y, rad, rad * K, 0, a, a + 0.6 + r() * 0.8);
@@ -173,11 +184,23 @@ function markings(c: Ctx) {
       y = -r() * 200;
       while (y < H) {
         const len = 160 + r() * 200;
-        texture(c, x, Math.max(0, y), 26, Math.min(H, y + len) - Math.max(0, y), 2, (wx, wy) => {
-          const streak = valueNoise(wx / 2.2 + k * 9, (wy - y) / 140, 31 + k);
-          const t = 0.3 + r() * 0.04 + (streak - 0.5) * 0.4 + (fbm(wx / 300, wy / 200, 7, 2) - 0.5) * 0.25;
-          return ramp(WOOD, t - 0.06);
-        });
+        texture(
+          c,
+          x,
+          Math.max(0, y),
+          26,
+          Math.min(H, y + len) - Math.max(0, y),
+          2,
+          (wx, wy) => {
+            const streak = valueNoise(wx / 2.2 + k * 9, (wy - y) / 140, 31 + k);
+            const t =
+              0.3 +
+              r() * 0.04 +
+              (streak - 0.5) * 0.4 +
+              (fbm(wx / 300, wy / 200, 7, 2) - 0.5) * 0.25;
+            return ramp(WOOD, t - 0.06);
+          },
+        );
         c.fillStyle = "rgba(42,22,10,0.6)";
         c.fillRect(x, Math.max(0, y + len - 0.6), 26, 1.3);
         y += len;
@@ -197,7 +220,10 @@ function markings(c: Ctx) {
   const at = (t: number, off = 0) => {
     const a = start + sweep * t;
     const wob = 1 + (valueNoise(t * 7, 2, 3) - 0.5) * 0.05;
-    return [cx + Math.cos(a) * (R * wob + off), cy + Math.sin(a) * (R * wob + off) * K] as const;
+    return [
+      cx + Math.cos(a) * (R * wob + off),
+      cy + Math.sin(a) * (R * wob + off) * K,
+    ] as const;
   };
   // Heavy where the brush lands, tapering as it lifts.
   const widthAt = (t: number) =>
@@ -213,7 +239,9 @@ function markings(c: Ctx) {
           t1 = (i + 1) / N;
         const [x0, y0] = at(t0),
           [x1, y1] = at(t1);
-        l.lineWidth = widthAt(t0) * (0.85 + 0.3 * Math.abs(Math.sin(start + sweep * t0)) * (1 - K));
+        l.lineWidth =
+          widthAt(t0) *
+          (0.85 + 0.3 * Math.abs(Math.sin(start + sweep * t0)) * (1 - K));
         l.beginPath();
         l.moveTo(x0, y0);
         l.lineTo(x1, y1);
@@ -324,13 +352,18 @@ function shafts(c: Ctx) {
 function pieceShadow(s: Ctx, f: Rect) {
   const p = pieceOf(f),
     z = heightOf(f);
-  if (p === "screen") boxShadow(s, { x: f.x + 2, y: f.y + f.h - 6, w: f.w - 4, h: 6 }, z);
-  else if (p === "planter") boxShadow(s, { x: f.x, y: f.y + z, w: f.w, h: f.h - z }, z);
+  if (p === "screen")
+    boxShadow(s, { x: f.x + 2, y: f.y + f.h - 6, w: f.w - 4, h: 6 }, z);
+  else if (p === "planter")
+    boxShadow(s, { x: f.x, y: f.y + z, w: f.w, h: f.h - z }, z);
   else {
     // The slab, then the lantern on it: post, firebox and roof at their heights.
     const L = lanternFrame(f);
     boxShadow(s, { x: f.x, y: f.y + SLAB, w: f.w, h: f.h - SLAB }, SLAB);
-    const up = (h: number): [number, number] => [L.cx + SUN.x * h, L.base + SUN.y * h];
+    const up = (h: number): [number, number] => [
+      L.cx + SUN.x * h,
+      L.base + SUN.y * h,
+    ];
     s.save();
     s.lineCap = "round";
     s.lineWidth = 16 * L.sx;
@@ -390,7 +423,9 @@ function sills(c: Ctx) {
     [W - 14, 0, 14, H, false],
     [0, H - 12, W, 12, true],
   ] as const) {
-    const g = across ? c.createLinearGradient(0, y, 0, y + h) : c.createLinearGradient(x, 0, x + w, 0);
+    const g = across
+      ? c.createLinearGradient(0, y, 0, y + h)
+      : c.createLinearGradient(x, 0, x + w, 0);
     g.addColorStop(0, TIMBER_LIT);
     g.addColorStop(1, TIMBER);
     c.fillStyle = g;
@@ -440,7 +475,12 @@ function screen(c: Ctx, f: Rect, index: number) {
     c.fillRect(x, top, pw, z);
     // Brocade border
     c.fillStyle = away ? "#20304a" : "#2c4266";
-    c.fillRect(x + inset, top + inset, pw - inset * 2, py1 - top - inset + brocade);
+    c.fillRect(
+      x + inset,
+      top + inset,
+      pw - inset * 2,
+      py1 - top - inset + brocade,
+    );
     c.fillStyle = "rgba(220,190,110,0.5)";
     for (let k = 0; k < pw / 5; k++) {
       c.fillRect(x + inset + 1 + k * 5, top + inset + 1.5, 1.5, 1);
@@ -451,7 +491,11 @@ function screen(c: Ctx, f: Rect, index: number) {
       gw = pw - inset * 2 - 3;
     for (let gy = py0; gy < py1; gy += 9)
       for (let gx = gx0; gx < gx0 + gw; gx += 9) {
-        const t = 0.35 + r() * 0.35 + (1 - (gy - py0) / (py1 - py0)) * 0.25 - (away ? 0.32 : 0);
+        const t =
+          0.35 +
+          r() * 0.35 +
+          (1 - (gy - py0) / (py1 - py0)) * 0.25 -
+          (away ? 0.32 : 0);
         c.fillStyle = css(ramp(GOLD, t));
         c.fillRect(gx, gy, Math.min(9, gx0 + gw - gx), Math.min(9, py1 - gy));
       }
@@ -478,7 +522,8 @@ function screen(c: Ctx, f: Rect, index: number) {
   // The painting: bamboo culms and leaves running across the panels.
   c.save();
   c.beginPath();
-  for (let i = 0; i < n; i++) c.rect(f.x + i * pw + inset + 1.5, py0, pw - inset * 2 - 3, py1 - py0);
+  for (let i = 0; i < n; i++)
+    c.rect(f.x + i * pw + inset + 1.5, py0, pw - inset * 2 - 3, py1 - py0);
   c.clip();
   const culms = Math.max(2, Math.round(f.w / 60));
   for (let k = 0; k < culms; k++) {
@@ -507,7 +552,15 @@ function screen(c: Ctx, f: Rect, index: number) {
         lx = x + lean * ((py1 - ly) / (py1 - py0));
       for (let l = 0; l < 4; l++) {
         const a = (r() < 0.5 ? Math.PI : 0) + (r() - 0.5) * 1.2 + 0.25;
-        leaf(c, lx, ly, a, 9 + r() * 6, 1.6, r() < 0.5 ? "rgba(36,72,40,0.92)" : "rgba(58,104,54,0.92)");
+        leaf(
+          c,
+          lx,
+          ly,
+          a,
+          9 + r() * 6,
+          1.6,
+          r() < 0.5 ? "rgba(36,72,40,0.92)" : "rgba(58,104,54,0.92)",
+        );
       }
     }
   }
@@ -544,7 +597,8 @@ function lanternFrame(f: Rect) {
 /** A stone lantern (tōrō) on a mossy granite slab: plinth, post, platform, lit firebox, curved roof, finial. */
 function lantern(c: Ctx, f: Rect, index: number) {
   const r = rng(500 + index);
-  const { sx, cx, by, base, plinthTop, postTop, deckTop, boxTop, eave, apex } = lanternFrame(f);
+  const { sx, cx, by, base, plinthTop, postTop, deckTop, boxTop, eave, apex } =
+    lanternFrame(f);
   // Slab: its top face fills the footprint, its front a low stone edge.
   const top = by - SLAB;
   c.beginPath();
@@ -556,7 +610,17 @@ function lantern(c: Ctx, f: Rect, index: number) {
   c.fill();
   c.save();
   c.clip();
-  speckle(c, r, f.x, f.y, f.w, top - f.y, Math.round(f.w * f.h * 0.08), "rgba(255,255,240,0.25)", "rgba(40,44,36,0.25)");
+  speckle(
+    c,
+    r,
+    f.x,
+    f.y,
+    f.w,
+    top - f.y,
+    Math.round(f.w * f.h * 0.08),
+    "rgba(255,255,240,0.25)",
+    "rgba(40,44,36,0.25)",
+  );
   // Moss creeping in from the edges, gravel in a raked ring round the lantern.
   for (let i = 0; i < 14; i++) {
     const t = r() * Math.PI * 2;
@@ -612,7 +676,12 @@ function lantern(c: Ctx, f: Rect, index: number) {
   const rw = 38 * sx;
   const eaveLine = (c2: Ctx, dy: number) => {
     c2.quadraticCurveTo(cx - rw * 0.6, eave + 3 + dy, cx, eave + 3 + dy);
-    c2.quadraticCurveTo(cx + rw * 0.6, eave + 3 + dy, cx + rw + 2, eave - 3 + dy);
+    c2.quadraticCurveTo(
+      cx + rw * 0.6,
+      eave + 3 + dy,
+      cx + rw + 2,
+      eave - 3 + dy,
+    );
   };
   c.beginPath();
   c.moveTo(cx - rw - 2, eave - 3);
@@ -703,7 +772,14 @@ function planter(c: Ctx, f: Rect, index: number) {
   c.fillRect(sx0, sy0, 2.5, sh);
   // Moss cushions and pebbles.
   for (let i = 0; i < 16; i++)
-    moss(c, r, sx0 + 4 + r() * (sw - 8), sy0 + 5 + r() * (sh - 8), 7 + r() * 8, MOSS);
+    moss(
+      c,
+      r,
+      sx0 + 4 + r() * (sw - 8),
+      sy0 + 5 + r() * (sh - 8),
+      7 + r() * 8,
+      MOSS,
+    );
   for (let i = 0; i < 14; i++) {
     const x = sx0 + 2 + r() * (sw - 4),
       y = sy0 + 4 + r() * (sh - 6),
@@ -735,7 +811,16 @@ function planter(c: Ctx, f: Rect, index: number) {
       const ox = bx + (r() - 0.5) * 8,
         oy = by - 6 - r() * 10;
       leaf(c, ox + 0.8, oy + 1.2, a, len, 2.2, "rgba(10,20,6,0.25)");
-      leaf(c, ox, oy, a, len, 2.2, LEAVES[(l + k) % LEAVES.length], "rgba(220,240,170,0.35)");
+      leaf(
+        c,
+        ox,
+        oy,
+        a,
+        len,
+        2.2,
+        LEAVES[(l + k) % LEAVES.length],
+        "rgba(220,240,170,0.35)",
+      );
     }
   }
   // Front face: cedar boards, iron corner straps.
@@ -752,7 +837,12 @@ function planter(c: Ctx, f: Rect, index: number) {
     c.fillStyle = "rgba(30,16,6,0.18)";
     for (let i = 0; i < 6; i++) {
       const gx = f.x + 4 + r() * (f.w - 8);
-      c.fillRect(gx, y + 2 + r() * (bh - 4), Math.min(8 + r() * 14, f.x + f.w - 4 - gx), 0.7);
+      c.fillRect(
+        gx,
+        y + 2 + r() * (bh - 4),
+        Math.min(8 + r() * 14, f.x + f.w - 4 - gx),
+        0.7,
+      );
     }
   }
   c.fillStyle = "rgba(255,226,180,0.3)";
@@ -826,7 +916,15 @@ function stands(c: Ctx) {
     pg.addColorStop(1, css(PAPER));
     c.fillStyle = pg;
     c.fillRect(x0, lintel, x1 - x0, sill - lintel);
-    glow(c, (x0 + x1) / 2, (lintel + sill) / 2, (x1 - x0) * 0.6, 40, [255, 230, 180], 0.25);
+    glow(
+      c,
+      (x0 + x1) / 2,
+      (lintel + sill) / 2,
+      (x1 - x0) * 0.6,
+      40,
+      [255, 230, 180],
+      0.25,
+    );
     c.strokeStyle = "rgba(70,44,24,0.75)";
     c.lineWidth = 1.2;
     for (let x = x0 + 15; x < x1; x += 15) {
@@ -872,7 +970,17 @@ function stands(c: Ctx) {
   plaster.addColorStop(1, "#b39e7c");
   c.fillStyle = plaster;
   c.fillRect(ax0 + 6, lintel, ax1 - ax0 - 12, sill - lintel);
-  speckle(c, r, ax0 + 6, lintel, ax1 - ax0 - 12, sill - lintel, 500, "rgba(255,240,210,0.15)", "rgba(60,40,20,0.15)");
+  speckle(
+    c,
+    r,
+    ax0 + 6,
+    lintel,
+    ax1 - ax0 - 12,
+    sill - lintel,
+    500,
+    "rgba(255,240,210,0.15)",
+    "rgba(60,40,20,0.15)",
+  );
   // Scroll
   const sx = 800;
   c.fillStyle = "rgba(0,0,0,0.3)";
@@ -908,7 +1016,16 @@ function stands(c: Ctx) {
   ellipse(c, 700, sill - 6, 16, 5);
   c.fill();
   c.fillRect(686, sill - 14, 28, 8);
-  for (let i = 0; i < 6; i++) leaf(c, 700, sill - 14, -Math.PI / 2 + (i - 2.5) * 0.35, 18 + (i % 3) * 6, 2.2, LEAVES[i % 5]);
+  for (let i = 0; i < 6; i++)
+    leaf(
+      c,
+      700,
+      sill - 14,
+      -Math.PI / 2 + (i - 2.5) * 0.35,
+      18 + (i % 3) * 6,
+      2.2,
+      LEAVES[i % 5],
+    );
   ellipse(c, 708, sill - 26, 4, 3.4);
   c.fillStyle = "#c2302b";
   c.fill();
@@ -1061,7 +1178,15 @@ function beyond(c: Ctx) {
     c.fill();
   }
   for (let i = 0; i < 40; i++)
-    leaf(c, r() * W, ridge + 10 + r() * (eave - ridge - 20), r() * 6.28, 7, 1.6, "rgba(196,170,90,0.85)");
+    leaf(
+      c,
+      r() * W,
+      ridge + 10 + r() * (eave - ridge - 20),
+      r() * 6.28,
+      7,
+      1.6,
+      "rgba(196,170,90,0.85)",
+    );
   // Shade from the grove on the roof's upper part.
   const shade = c.createLinearGradient(0, ridge, 0, ridge + 50);
   shade.addColorStop(0, "rgba(10,20,10,0.35)");
@@ -1113,7 +1238,14 @@ function apron(c: Ctx) {
   rock(c, r, 800, 58, 34, 0.25);
 }
 
-function rock(c: Ctx, r: () => number, x: number, y: number, s: number, flat = 0.7) {
+function rock(
+  c: Ctx,
+  r: () => number,
+  x: number,
+  y: number,
+  s: number,
+  flat = 0.7,
+) {
   shadowLayer(c, (sh) => {
     ellipse(sh, x + SUN.x * s * flat, y + 3, s * 1.05, s * K * 0.8);
     sh.fill();
@@ -1122,7 +1254,10 @@ function rock(c: Ctx, r: () => number, x: number, y: number, s: number, flat = 0
   for (let i = 0; i < 9; i++) {
     const a = (i / 9) * Math.PI * 2,
       k = 0.8 + r() * 0.3;
-    pts.push([x + Math.cos(a) * s * k, y + Math.sin(a) * s * K * k - (Math.sin(a) < 0 ? s * flat * 0.6 : 0)]);
+    pts.push([
+      x + Math.cos(a) * s * k,
+      y + Math.sin(a) * s * K * k - (Math.sin(a) < 0 ? s * flat * 0.6 : 0),
+    ]);
   }
   poly(c, pts);
   const g = c.createLinearGradient(x - s, y - s, x + s, y + s * 0.5);
@@ -1132,22 +1267,42 @@ function rock(c: Ctx, r: () => number, x: number, y: number, s: number, flat = 0
   c.fillStyle = g;
   c.fill();
   for (let i = 0; i < 8; i++) {
-    ellipse(c, x + (r() - 0.5) * s, y + s * 0.2 * K + (r() - 0.2) * s * 0.3, 2 + r() * 4, 1.4 + r() * 2);
+    ellipse(
+      c,
+      x + (r() - 0.5) * s,
+      y + s * 0.2 * K + (r() - 0.2) * s * 0.3,
+      2 + r() * 4,
+      1.4 + r() * 2,
+    );
     c.fillStyle = MOSS[i % 4];
     c.fill();
   }
 }
 
-/** Raked white gravel: grains, and furrows along the rake (wy0: world y of the rect's top). */
-function gravel(c: Ctx, x0: number, y0: number, w: number, h: number, wx0: number, wy0: number) {
-  texture(c, x0, y0, w, h, 2, (x, y) => {
-    const wx = x - x0 + wx0,
-      wy = y - y0 + wy0;
-    const furrow = 0.5 + 0.5 * Math.sin(wy * 0.75 + valueNoise(wx / 260, wy / 80, 4) * 3);
-    const grain = valueNoise(wx / 1.8, wy / 1.6, 8);
-    const t = 0.35 + (furrow - 0.5) * 0.45 + (grain - 0.5) * 0.5;
-    return ramp(GRAVEL, t);
-  });
+/**
+ * Raked white gravel at a world spot: grains, and furrows that follow the
+ * deck's edge (its sides, and its front at y 900), mitred at the corners. The
+ * apron and the surround both paint it from world coordinates, so the gravel
+ * runs on without a seam.
+ */
+function gravelAt(x: number, y: number): RGB {
+  const d = Math.max(-x, x - W, y - H);
+  const furrow =
+    0.5 + 0.5 * Math.sin(d * 0.75 + valueNoise(x / 200, y / 200, 4) * 2);
+  const grain = valueNoise(x / 1.8, y / 1.6, 8);
+  return ramp(GRAVEL, 0.35 + (furrow - 0.5) * 0.4 + (grain - 0.5) * 0.5);
+}
+/** Raked gravel over a rect (wx0, wy0: world x and y of the rect's corner). */
+function gravel(
+  c: Ctx,
+  x0: number,
+  y0: number,
+  w: number,
+  h: number,
+  wx0: number,
+  wy0: number,
+) {
+  texture(c, x0, y0, w, h, 2, (x, y) => gravelAt(x - x0 + wx0, y - y0 + wy0));
 }
 
 /** The deck's outline grown by d (world px), corners rounded: where the gravel ends. */
@@ -1184,20 +1339,14 @@ function surround(c: Ctx) {
   c.save();
   gravelEdge(c, G, ox, oy);
   c.clip();
-  const raked = (lx: number, ly: number) => {
-    const x = lx + SR.x,
-      y = ly + SR.y;
-    const d = Math.max(-x, x - W, y - (H + 96));
-    // Furrows run along the deck's edge.
-    const furrow = 0.5 + 0.5 * Math.sin(d * 0.75 + valueNoise(x / 200, y / 200, 4) * 2);
-    const grain = valueNoise(x / 1.8, y / 1.6, 8);
-    return ramp(GRAVEL, 0.35 + (furrow - 0.5) * 0.4 + (grain - 0.5) * 0.5);
-  };
+  const raked = (lx: number, ly: number) => gravelAt(lx + SR.x, ly + SR.y);
   // Only round the deck (the floor, stands and apron cover the rest).
   const bandH = oy + H + 96 + G + 4;
-  texture(c, ox - G - 4, 0, G + 4, bandH, 2, raked);
-  texture(c, ox + W, 0, G + 4, bandH, 2, raked);
-  texture(c, ox, oy + H + 96, W, G + 4, 2, raked);
+  // Each band reaches 8 px under the strips beside it, so their edges blend
+  // into gravel, not moss.
+  texture(c, ox - G - 4, 0, G + 12, bandH, 2, raked);
+  texture(c, ox + W - 8, 0, G + 12, bandH, 2, raked);
+  texture(c, ox, oy + H + 96 - 8, W, G + 12, 2, raked);
   c.restore();
   // Edging stones along the gravel's edge.
   const edge: [number, number][] = [];
@@ -1210,7 +1359,12 @@ function surround(c: Ctx) {
     c.fillStyle = "rgba(10,14,6,0.45)";
     c.fill();
     ellipse(c, x + ox, y + oy, s, s * 0.7);
-    const g = c.createLinearGradient(x + ox - s, y + oy - s, x + ox + s, y + oy + s);
+    const g = c.createLinearGradient(
+      x + ox - s,
+      y + oy - s,
+      x + ox + s,
+      y + oy + s,
+    );
     g.addColorStop(0, "#a9a596");
     g.addColorStop(1, "#5a5a50");
     c.fillStyle = g;
@@ -1222,7 +1376,15 @@ function surround(c: Ctx) {
       y = SR.y + r() * SR.h;
     const d = far(x, y);
     if (d < G + 14) continue;
-    leaf(c, x + ox, y + oy, -Math.PI / 2 + (r() - 0.5) * 2.4, 7 + r() * 7, 2, LEAVES[i % LEAVES.length]);
+    leaf(
+      c,
+      x + ox,
+      y + oy,
+      -Math.PI / 2 + (r() - 0.5) * 2.4,
+      7 + r() * 7,
+      2,
+      LEAVES[i % LEAVES.length],
+    );
   }
   // Bamboo culms, back to front.
   const culms: { x: number; y: number; h: number; w: number }[] = [];
@@ -1267,7 +1429,15 @@ function surround(c: Ctx) {
     // A crown of leaves, in two tones.
     for (let l = 0; l < 14; l++) {
       const a = Math.PI * (r() < 0.5 ? 0.92 : 0.08) + (r() - 0.5) * 1.1;
-      leaf(c, x + (r() - 0.5) * 6, y - k.h + r() * 40, a, 16 + r() * 14, 3.2, l < 7 ? "#2f5a26" : LEAVES[l % LEAVES.length]);
+      leaf(
+        c,
+        x + (r() - 0.5) * 6,
+        y - k.h + r() * 40,
+        a,
+        16 + r() * 14,
+        3.2,
+        l < 7 ? "#2f5a26" : LEAVES[l % LEAVES.length],
+      );
     }
   }
   // Stone lanterns at the deck's front corners.
