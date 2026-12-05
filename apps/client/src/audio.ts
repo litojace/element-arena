@@ -110,7 +110,7 @@ export class AudioManager {
     );
     this.ambience.play(id, this.ambienceLevel());
   }
-  /** The Coliseum crowd reacts to a knockout. */
+  /** A knockout on the Bamboo Dojo: its drum beats (court-ambience.ts). */
   cheer() {
     this.ambience?.cheer();
   }

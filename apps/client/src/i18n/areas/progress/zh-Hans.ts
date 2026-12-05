@@ -37,7 +37,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "还能换{n}次",
   "progress.missions.changesLeft.other": "还能换{n}次",
   "progress.missions.caps":
-    "今日金币：团本通关{raids}/{raidCap}次有奖励，玩家对战{pvp}/{pvpCap}场有奖励。人机对战也计入任务；只有快速匹配里人机替补时才给金币（每胜+{win}）。",
+    "今日金币：团本通关{raids}/{raidCap}次有奖励，玩家对战{pvp}/{pvpCap}场有奖励。人机对战也计入任务；只有快速匹配里人机替补时才给金币（每胜+{win}，每天最多{cap}胜）。",
   "progress.missions.pay":
     "任务一完成，金币和XP立刻到账。每天做完全部{total}个：第{days}天额外+{bonus}。",
   "progress.missions.payAllDone":

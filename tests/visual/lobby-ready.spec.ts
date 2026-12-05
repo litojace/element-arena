@@ -286,6 +286,71 @@ test("the screens' code is in before the curtain lifts", async ({ page }) => {
     expect(ms!, `${screen}: loaded before the lift`).toBeLessThanOrEqual(0);
 });
 
+// What a tap deeper in would still wait for comes in behind the curtain
+// too (owner, 5 Dec: the game is light, load what a tap would wait for):
+// every picture Raids shows (the hall's cards and the Spire's poster, each
+// boss's painting, a room's banner, the trophies: accounts.ts
+// warmRaidPictures), which the service worker keeps only once fetched, and
+// every font (font-warm.ts), so the Plaza's words don't swap fonts.
+test("every Raids picture and every font load after the lift", async ({
+  page,
+}) => {
+  test.skip(MEASURE, "LOBBY_READY_MEASURE: measuring instead");
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await prepare(page, 60);
+  await start(page);
+  const bosses = [
+    "grumblecrag",
+    "tidewyrm",
+    "gloomshade",
+    "somnara",
+    "prismatail",
+    "emberwing",
+    "storm-twins",
+  ];
+  const pictures = [
+    "spire/tower-portrait",
+    "raid-splash/somnara-mobile",
+    ...bosses.flatMap((b) =>
+      ["portrait", "lower", "thumb"].map((k) => `raid-splash/${b}-${k}`),
+    ),
+  ];
+  const faces = [
+    '400 16px "Anton"',
+    '400 16px "Archivo"',
+    '600 16px "Barlow Condensed"',
+    '700 16px "Barlow Condensed"',
+    '800 16px "Barlow Condensed"',
+    '400 16px "DM Sans"',
+    '500 16px "DM Sans"',
+    '600 16px "DM Sans"',
+    '700 16px "DM Sans"',
+  ];
+  const missing = () =>
+    page.evaluate(
+      ({ pictures, faces }) => {
+        const got = (
+          performance.getEntriesByType(
+            "resource",
+          ) as PerformanceResourceTiming[]
+        )
+          // The picture itself (fetched or shown), not the dev server's
+          // module for its import.
+          .filter((e) => e.responseEnd > 0 && e.initiatorType !== "script")
+          .map((e) => e.name);
+        return [
+          ...pictures.filter(
+            (p) => !got.some((n) => n.includes(`/art/${p}.webp`)),
+          ),
+          ...faces.filter((f) => !document.fonts.check(f, "Aa")),
+        ];
+      },
+      { pictures, faces },
+    );
+  await expect.poll(missing, { timeout: 30_000 }).toEqual([]);
+});
+
 test.describe("measure", () => {
   test.skip(!MEASURE, "set LOBBY_READY_MEASURE=1");
   const SETUPS = [

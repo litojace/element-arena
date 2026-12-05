@@ -660,3 +660,63 @@ test("a match that reached no cosmetic shows no reward card", async ({
   await expect(page.locator("#reward-reveal")).toHaveCount(0);
   expect(errors).toEqual([]);
 });
+
+// An Easy bot doesn't count for mastery (MASTERY_RULE, migration
+// 20261206130000): the tile shows no +1 and says why, in full, on a phone,
+// in the longest languages too.
+for (const [lang, width, height, words] of [
+  ["en", 667, 375, "count for mastery"],
+  ["en", 844, 390, "count for mastery"],
+  ["es", 667, 375, "maestría"],
+  ["vi", 667, 375, "Thông thạo"],
+] as const)
+  test(`an Easy bot win: mastery says it doesn't count (${lang} ${width}x${height})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await prepare(page);
+      await page.addInitScript((lang) => {
+        const w = window as any;
+        // Six played, five that count (one was an Easy bot).
+        w.__progress.fighters.voltkit = { matches: 6, wins: 4, mastery: 5 };
+        try {
+          localStorage.setItem("ea-locale", lang);
+        } catch {
+          /* No storage. */
+        }
+      }, lang);
+      const errors = await openHub(page);
+      await finish(page, { won: true, bot: true });
+      await saved(page);
+      const tile = page.locator('.rw-tile[data-rw="mastery"]');
+      await expect(tile).toBeVisible();
+      await expect(tile).toContainText(words);
+      await expect(tile.locator(".rw-gain")).toHaveCount(0);
+      await page.evaluate(() => {
+        for (const a of document.getAnimations())
+          if (a.effect?.getTiming().iterations !== Infinity) a.finish();
+      });
+      // The note reads whole: not cut, and inside the tile.
+      const note = await tile.evaluate((t) => {
+        const n = t.querySelector(".rw-note") as HTMLElement | null;
+        if (!n) return null;
+        const a = n.getBoundingClientRect(),
+          b = t.getBoundingClientRect();
+        return {
+          cut: n.scrollWidth > n.clientWidth + 1,
+          inside: a.left >= b.left - 0.5 && a.right <= b.right + 0.5,
+        };
+      });
+      expect(note).toEqual({ cut: false, inside: true });
+      await snap(page, info, `rewards-easy-mastery-${lang}-${width}x${height}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

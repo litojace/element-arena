@@ -431,6 +431,29 @@ xem kỹ sửa luôn") fixed the rest:
   (`leafGarland`). From the front only the cloak's tips show round its
   sides: its moss collar is left out there, as it stood up like ears.
 
+### What its story says (motif, 5 Dec 2026)
+
+Some skins' words promised something their art didn't show (owner, 5 Dec:
+"còn skin nào bị wrong như vậy nữa ko"). A skin can name a `motif`
+(`PetSkin.motif` in `packages/shared/src/pets.ts`), and the art paints it
+(`ON_SHELL` in `pet-art.ts`, inside the shell's outline and under the
+head's shade, so it fits every view):
+
+- **Nebula Shell** (`galaxy`): "carries a galaxy on its back", but its
+  shell was plain sky blue. Now it's a night sky in its body colour, its
+  plates faint under it, with nebula clouds in its pink and blue, a band
+  of stardust and a few stars.
+- **Ancient Leviathan** (`reef`): "the oldest turtle in the sea, its
+  shell a reef of jewels", but it looked like a pale glass turtle. Now
+  its shell is an old sea green, deeper toward the rim, with barnacles,
+  tufts of coral and a strand of kelp under its gems.
+- **Moon Tide** (`moon`): "its lantern pulls the tide in and out". Its
+  lantern now holds a crescent moon instead of a flame, and the tide's
+  waves run across its shell.
+
+A new skin whose story names something on it should get a motif rather
+than a branch on its id.
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và

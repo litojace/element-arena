@@ -139,5 +139,13 @@ const lines: Lines<typeof match> = {
   "match.phase.intermission": "DESCANSO",
   "match.phase.paused": "EN PAUSA",
   "match.phase.finished": "TERMINADA",
+  "match.arena.classic.name": "Dojo de Bambú",
+  "match.arena.classic.tip": "Aquí no hay trampas: los biombos, las linternas de piedra y las macetas de bambú son tu cobertura.",
+  "match.arena.tide-pools.name": "Pantano de Nenúfares",
+  "match.arena.tide-pools.tip": "Dos estanques de nenúfares te frenan. Cada uno se desborda cada 7 segundos (por turnos) y saca a todos de un chapuzón.",
+  "match.arena.ember-forge.name": "Cocina Dulce",
+  "match.arena.ember-forge.tip": "Cuatro fogones se encienden por parejas cada 8 segundos (brillan antes). Salta o apártate para no quemarte.",
+  "match.arena.shifting-ruins.name": "Caja de Juguetes",
+  "match.arena.shifting-ruins.tip": "La caja de juguetes del centro sube 7 segundos y se hunde 5. Tiembla antes, así que la cobertura va y viene.",
 };
 export default lines;
