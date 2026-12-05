@@ -323,6 +323,8 @@ import {
   DEBUFFS,
   hazardIn,
   inHazard,
+  windBlowing,
+  type Hazard,
   wallsAt,
   layoutOf,
   arenaInfo,
@@ -8885,7 +8887,8 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
       (h) => Math.hypot(h.x - event.x, h.y - event.y) < 2,
     );
     const radius = hazard?.radius ?? 90;
-    if (reducedMotion) return;
+    // A sand band's gust draws itself (drawWind) and needs no burst.
+    if (reducedMotion || hazard?.kind === "wind") return;
     const strip = hazard?.rect;
     if (strip) {
       // A rail zaps: its strip flashes white-hot and spreads a little.
@@ -10987,6 +10990,74 @@ function arenaClock() {
     : -1;
 }
 /** The moving parts of an arena: the shifting block and hazard telegraphs. */
+/**
+ * A sand band: dust gathers in its strip with arrows the way it will blow,
+ * then streaks of sand race along it while it blows.
+ */
+function drawWind(
+  g: Phaser.GameObjects.Graphics,
+  h: Hazard,
+  t: number,
+  time: number,
+) {
+  const r = h.rect;
+  if (!r || !h.push) return;
+  const dir = Math.sign(h.push.x) || 1;
+  const sand = 0xe0a060,
+    light = 0xf6dcae;
+  const chevrons = (alpha: number, shift: number) => {
+    g.lineStyle(4, light, alpha);
+    for (let x = 70; x < r.w - 40; x += 170) {
+      const cx = r.x + ((x + shift) % (r.w - 60)) + 30,
+        cy = r.y + r.h / 2;
+      g.beginPath();
+      g.moveTo(cx - dir * 14, cy - 16);
+      g.lineTo(cx + dir * 6, cy);
+      g.lineTo(cx - dir * 14, cy + 16);
+      g.strokePath();
+    }
+  };
+  if (windBlowing(h, t)) {
+    const since = (t - h.offset) % h.period,
+      fade = Math.max(
+        0,
+        Math.min(1, since / 0.25, ((h.blow ?? 0) - since) / 0.4),
+      );
+    g.fillStyle(sand, 0.2 * fade).fillRect(r.x, r.y, r.w, r.h);
+    const speed = Math.abs(h.push.x) * 2.2;
+    for (let i = 0; i < 18; i++) {
+      const lane = r.y + 8 + ((i * 37) % (r.h - 16)),
+        len = 40 + ((i * 53) % 60);
+      const off = reducedMotion
+        ? (i * 151) % r.w
+        : (i * 151 + (time / 1000) * speed * (0.7 + (i % 3) * 0.2)) % r.w;
+      const head = dir > 0 ? r.x + off : r.x + r.w - off;
+      const tail = Math.max(r.x, Math.min(r.x + r.w, head - dir * len));
+      g.lineStyle(2 + (i % 2), light, 0.6 * fade).lineBetween(
+        head,
+        lane,
+        tail,
+        lane,
+      );
+    }
+    chevrons(
+      0.35 * fade,
+      reducedMotion ? 0 : ((time / 1000) * speed * dir + r.w * 4) % (r.w - 60),
+    );
+    return;
+  }
+  const next = hazardIn(h, t);
+  if (next > h.warn) return;
+  // Dust rising: the strip fills and its arrows show which way it will blow.
+  const k = 1 - next / h.warn;
+  const flicker = reducedMotion
+    ? 1
+    : 0.8 + 0.2 * Math.sin(time / (90 - 50 * k));
+  g.fillStyle(sand, (0.08 + 0.16 * k) * flicker).fillRect(r.x, r.y, r.w, r.h);
+  g.lineStyle(2, light, 0.3 + 0.5 * k).strokeRect(r.x, r.y, r.w, r.h);
+  chevrons(0.25 + 0.6 * k, 0);
+}
+
 function drawArenaLive(
   g: Phaser.GameObjects.Graphics,
   /** The court being played (the state's own, see layoutOf). */
@@ -11046,6 +11117,10 @@ function drawArenaLive(
   }
   if (t < 0) return;
   for (const h of arena.hazards) {
+    if (h.kind === "wind") {
+      drawWind(g, h, t, time);
+      continue;
+    }
     const next = hazardIn(h, t);
     if (next > h.warn) continue;
     const k = 1 - next / h.warn; // 0 → 1 as it fires

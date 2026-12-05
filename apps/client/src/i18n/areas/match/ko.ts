@@ -157,5 +157,8 @@ const lines: Lines<typeof match> = {
   "match.arena.frostbite-lake.name": "얼음 호수",
   "match.arena.frostbite-lake.tip":
     "가운데 얼어붙은 호수는 미끄러워요. 올라가면 쭉 미끄러지니 일찍 꺾어요. 얼음 바위 뒤에 숨어요.",
+  "match.arena.sandstorm-canyon.name": "모래폭풍 협곡",
+  "match.arena.sandstorm-canyon.tip":
+    "모래 띠 두 개가 번갈아 반대로 불어요. 먼지가 먼저 일어나니 피하거나 점프하거나 3초 동안 실려 가요.",
 };
 export default lines;

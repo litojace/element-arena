@@ -158,5 +158,8 @@ const lines: Lines<typeof match> = {
   "match.arena.frostbite-lake.name": "Hồ Băng Giá",
   "match.arena.frostbite-lake.tip":
     "Mặt hồ băng ở giữa trơn lắm: lên đó là trượt, nên rẽ sớm nha. Mấy tảng băng quanh hồ là chỗ nấp.",
+  "match.arena.sandstorm-canyon.name": "Hẻm Núi Bão Cát",
+  "match.arena.sandstorm-canyon.tip":
+    "Hai dải cát thay phiên thổi, mỗi dải một chiều. Bụi bốc lên trước: tránh ra, nhảy, hoặc lướt theo 3 giây.",
 };
 export default lines;

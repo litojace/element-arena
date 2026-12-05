@@ -160,5 +160,8 @@ const lines: Lines<typeof match> = {
   "match.arena.frostbite-lake.name": "Lago Escarcha",
   "match.arena.frostbite-lake.tip":
     "El lago helado del centro resbala: ahí patinas, así que gira con tiempo. Las rocas de hielo te cubren.",
+  "match.arena.sandstorm-canyon.name": "Cañón Tormenta",
+  "match.arena.sandstorm-canyon.tip":
+    "Dos franjas de arena soplan por turnos, cada una a un lado. Antes se levanta polvo: sal, salta o déjate llevar.",
 };
 export default lines;

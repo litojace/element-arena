@@ -156,5 +156,8 @@ const lines: Lines<typeof match> = {
   "match.arena.frostbite-lake.name": "凍てつく湖",
   "match.arena.frostbite-lake.tip":
     "真ん中の凍った湖はツルツル。乗るとすべるから早めに曲がってね。まわりの氷の岩に隠れよう。",
+  "match.arena.sandstorm-canyon.name": "砂嵐の峡谷",
+  "match.arena.sandstorm-canyon.tip":
+    "2本の砂の帯が交代で吹くよ、向きは逆。先に砂ぼこりが立つから、よけるかジャンプ、または3秒流されよう。",
 };
 export default lines;

@@ -240,6 +240,16 @@ export const FLOOR_PALETTES: Record<
     pillar: [0x8fb4d0, 0xb4d4ea, 0xeaf6ff],
     lines: 0x4a8fc0,
   },
+  "sandstorm-canyon": {
+    surround: 0x7a3b22,
+    blades: [0xc98a55, 0xb97a48, 0xd59a62],
+    grout: 0x8e5534,
+    tones: [0xc68752, 0xbf8049, 0xcd9058, 0xb87a45],
+    speck: 0xa86a3e,
+    moss: 0x7c8a4a,
+    pillar: [0x8f3f24, 0xb4553a, 0xe08a62],
+    lines: 0xfff0d0,
+  },
 };
 export function paintArenaFloor(
   g: FloorPainter,
@@ -364,6 +374,9 @@ export function paintArenaFloor(
       for (const k of [0.35, 0.6, 0.85])
         g.lineStyle(2, 0xd9f5f0, 0.22).strokeCircle(h.x, h.y, h.radius * k);
       g.lineStyle(5, 0xe8dcae, 0.9).strokeCircle(h.x, h.y, h.radius + 6);
+    } else if (h.kind === "wind" && h.rect) {
+      const r = h.rect;
+      g.fillStyle(0xe8b77a, 0.35).fillRect(r.x, r.y, r.w, r.h);
     } else if (h.kind === "ice") {
       g.fillStyle(0x9fd0ec, 0.9).fillCircle(h.x, h.y, h.radius + 4);
       g.fillStyle(0xcdeaf8, 0.95).fillCircle(h.x, h.y, h.radius - 6);

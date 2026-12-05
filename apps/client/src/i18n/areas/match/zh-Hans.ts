@@ -152,5 +152,8 @@ const lines: Lines<typeof match> = {
   "match.arena.frostbite-lake.name": "冰霜湖",
   "match.arena.frostbite-lake.tip":
     "中间的冰湖超滑：踩上去会打滑，要提前转向。湖边的冰石可以躲。",
+  "match.arena.sandstorm-canyon.name": "沙暴峡谷",
+  "match.arena.sandstorm-canyon.tip":
+    "两条沙带轮流刮风，方向相反。先扬起尘土：躲开、跳过，或者顺风滑 3 秒。",
 };
 export default lines;

@@ -158,4 +158,7 @@ export const match = {
   "match.arena.frostbite-lake.name": "Frostbite Lake",
   "match.arena.frostbite-lake.tip":
     "The frozen lake in the middle is slippery: you slide on it, so turn early. The ice boulders are your cover.",
+  "match.arena.sandstorm-canyon.name": "Sandstorm Canyon",
+  "match.arena.sandstorm-canyon.tip":
+    "Two sand bands take turns blowing, one each way. Dust rises first: get out, jump, or ride it for 3 seconds.",
 };

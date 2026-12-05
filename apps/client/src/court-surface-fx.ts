@@ -92,6 +92,11 @@ const LOOK: Record<
     grains: [0x5d5878, 0x7fe3f0, 0xc59cff, 0x48416a],
     extra: "spark",
   },
+  // Red dust and grit.
+  "sandstorm-canyon": {
+    dust: 0xe8b07a,
+    grains: [0xb4553a, 0xd98c5a, 0x8f3f24, 0xf0c890],
+  },
   // Powder snow and ice chips.
   "frostbite-lake": {
     dust: 0xf4f9ff,

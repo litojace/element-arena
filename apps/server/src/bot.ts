@@ -9,6 +9,7 @@ import {
   COMBOS,
   hazardIn,
   inHazard,
+  windBlowing,
   RING,
   ringRadius,
   hasMark,
@@ -1623,6 +1624,8 @@ export class BotBrain {
           if (h.kind === "pool") score -= 1;
           // Ice: you can cross it, but you steer badly on it.
           if (h.kind === "ice") score -= 0.5;
+          // A sand band blowing (or about to) throws your footing off.
+          if (h.kind === "wind" && windBlowing(h, clock)) score -= 1;
           if (clock >= 0 && hazardIn(h, clock) < h.warn + 0.3)
             score -= 6 * this.profile.dodge;
         }

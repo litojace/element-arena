@@ -4797,6 +4797,7 @@ export type ArenaId =
   | "crystal-hollow"
   | "neon-rooftop"
   | "frostbite-lake"
+  | "sandstorm-canyon"
   /** Tidewyrm's raid arena (not in the PvP rotation). */
   | "lagoon"
   /** Gloomshade's raid arena (not in the PvP rotation). */
@@ -4807,8 +4808,9 @@ export type ArenaId =
   | "conductor-ring";
 export interface Hazard {
   /** pool: slows, then surges; vent: glows, then burns; rail: glows, then
-   * zaps; ice: slides whoever stands on it (its status), and never goes off. */
-  kind: "pool" | "vent" | "rail" | "ice";
+   * zaps; ice: slides whoever stands on it (its status), and never goes off;
+   * wind: dust rises, then it blows along its strip for `blow` seconds. */
+  kind: "pool" | "vent" | "rail" | "ice" | "wind";
   /** The middle (of the circle, or of the rail's strip). */
   x: number;
   y: number;
@@ -4827,6 +4829,9 @@ export interface Hazard {
   ground: boolean;
   status?: StatusKind;
   statusDuration?: number;
+  /** Wind: how it carries whoever is in it (px/s), and for how long each gust lasts (s). */
+  push?: Vec;
+  blow?: number;
 }
 /** What a client needs of a court to draw and predict it: its walls, the
  * wall that sinks and rises, and its hazards. The server sends it in the
@@ -5022,6 +5027,36 @@ const rail = (rect: Rect, offset: number): Hazard => ({
 });
 const RAIL: Rect = { x: 500, y: 236, w: 600, h: 28 };
 /**
+ * Sandstorm Canyon: staggered red rock pillars between two sand bands that
+ * blow opposite ways along the top and bottom lanes, one after the other.
+ */
+const CANYON: Rect[] = pairs(
+  // A tall pillar in the left side's middle lane (and the right side's).
+  { x: 480, y: 380, w: 80, h: 100 },
+  // A low rock by the top edge, above the band (and the bottom one).
+  { x: 700, y: 110, w: 70, h: 60 },
+  // A pillar under the top band, left of the middle (and over the bottom).
+  { x: 620, y: 520, w: 60, h: 70 },
+);
+/** A sand band: dust rises for `warn`, then it carries everyone in it along
+ * `push` for `blow` seconds (jumping rides over it). */
+const sandBand = (rect: Rect, push: Vec, offset: number): Hazard => ({
+  kind: "wind",
+  x: rect.x + rect.w / 2,
+  y: rect.y + rect.h / 2,
+  radius: rect.w / 2,
+  rect,
+  period: 10,
+  offset,
+  warn: 1.2,
+  damage: 0,
+  knockback: 0,
+  ground: true,
+  push,
+  blow: 3,
+});
+const BAND: Rect = { x: 360, y: 200, w: 880, h: 90 };
+/**
  * Frostbite Lake: ice boulders round a frozen lake in the middle, and pines
  * top and bottom.
  */
@@ -5150,6 +5185,22 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
       { x: 800, y: 640 },
     ],
   },
+  "sandstorm-canyon": {
+    id: "sandstorm-canyon",
+    name: "Sandstorm Canyon",
+    tip: "Two sand bands take turns blowing, one each way. Dust rises first: get out, jump, or ride it for 3 seconds.",
+    obstacles: CANYON,
+    spawns: PVP_SPAWNS,
+    hazards: [
+      sandBand(BAND, { x: -170, y: 0 }, 4),
+      sandBand(turned(BAND), { x: 170, y: 0 }, 9),
+    ],
+    // Between the bands, either side of the middle.
+    orbs: [
+      { x: 800, y: 370 },
+      { x: 800, y: 530 },
+    ],
+  },
   lagoon: {
     id: "lagoon",
     name: "Lagoon Court",
@@ -5197,9 +5248,10 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
  * The court data this build knows (apps/client/src/networking/client-caps.ts,
  * sent at connect): 1 drew the four courts as they were laid out first; 2
  * draws the redesigned four; 3 also Crystal Hollow; 4 also Neon Rooftop (its
- * rails); 5 also Frostbite Lake (its ice). Each new court raises it.
+ * rails); 5 also Frostbite Lake (its ice); 6 also Sandstorm Canyon (its
+ * wind). Each new court raises it.
  */
-export const COURTS_VERSION = 5;
+export const COURTS_VERSION = 6;
 /** The court data a room needs for the redesigned layouts: a room with a
  * seat below it plays the legacy courts (LEGACY_ARENAS). */
 export const REDESIGNED_COURTS = 2;
@@ -5212,6 +5264,7 @@ export const ARENA_ROTATION: ArenaId[] = [
   "crystal-hollow",
   "neon-rooftop",
   "frostbite-lake",
+  "sandstorm-canyon",
 ];
 /** The court data a build needs to draw a court that came after the first
  * four (older builds don't know its id, its art or its name). */
@@ -5219,6 +5272,7 @@ const COURT_SINCE: Partial<Record<ArenaId, number>> = {
   "crystal-hollow": 3,
   "neon-rooftop": 4,
   "frostbite-lake": 5,
+  "sandstorm-canyon": 6,
 };
 /** The courts a room can draw when its oldest seat knows court data
  * `version` (0 for a build that sends none: the first four, as legacy). */
@@ -5289,6 +5343,14 @@ export function hazardIn(h: Hazard, t: number) {
   const since = (t - h.offset) % h.period;
   return since === 0 ? 0 : h.period - since;
 }
+/** Is wind hazard `h` blowing `t` seconds into the round? */
+export function windBlowing(h: Hazard, t: number) {
+  return (
+    h.kind === "wind" &&
+    t >= h.offset &&
+    (t - h.offset) % h.period < (h.blow ?? 0)
+  );
+}
 /** Is (x, y) on hazard `h`, `pad` units of reach included? A rail's area is
  * its strip; the others' a circle. */
 export function inHazard(h: Hazard, x: number, y: number, pad: number) {
@@ -5308,7 +5370,9 @@ export function hazardAbility(h: Hazard): Ability {
         ? "Zap"
         : h.kind === "ice"
           ? "Ice"
-          : "Surge",
+          : h.kind === "wind"
+            ? "Gust"
+            : "Surge",
     "zone",
     h.damage,
     0,

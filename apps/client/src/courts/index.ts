@@ -7,6 +7,7 @@ import { TOY_BOX } from "./toy-box";
 import { CRYSTAL_HOLLOW } from "./crystal-hollow";
 import { NEON_ROOFTOP } from "./neon-rooftop";
 import { FROSTBITE_LAKE } from "./frostbite-lake";
+import { SANDSTORM_CANYON } from "./sandstorm-canyon";
 
 /** Each PvP court's pictures, by court id (the ids are the old courts' names). */
 export const COURT_ART: Record<CourtId, CourtArt> = {
@@ -17,4 +18,5 @@ export const COURT_ART: Record<CourtId, CourtArt> = {
   "crystal-hollow": CRYSTAL_HOLLOW,
   "neon-rooftop": NEON_ROOFTOP,
   "frostbite-lake": FROSTBITE_LAKE,
+  "sandstorm-canyon": SANDSTORM_CANYON,
 };

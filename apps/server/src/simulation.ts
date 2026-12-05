@@ -9,6 +9,7 @@ import {
   COMBOS,
   hazardAbility,
   inHazard,
+  windBlowing,
   wallsAt,
   isLegacyCourt,
   LEGACY_ARENAS,
@@ -2714,7 +2715,17 @@ export class Arena {
         for (const p of inside)
           if (p.jumpUntil <= this.time)
             this.status(p, h.status, h.statusDuration ?? 0.3);
+      // A sand band carries whoever is in it while it blows (Riptide's
+      // current, so the client predicts the drift); jumping rides over it.
+      if (h.kind === "wind" && h.push && windBlowing(h, t))
+        for (const p of inside)
+          if (p.jumpUntil <= this.time) this.carry(p, h.push.x, h.push.y);
       if (h.kind === "ice" || !triggers(h, before, t)) continue;
+      if (h.kind === "wind") {
+        // The gust starts: dust and a whoosh, no damage.
+        this.event("hazard", h, 0xe0a060, undefined, undefined, "hazard-wind");
+        continue;
+      }
       this.event(
         "hazard",
         h,
@@ -2734,6 +2745,22 @@ export class Arena {
         }
       }
     }
+  }
+  /** A current carries `p` at (vx, vy) px/s while it is refreshed (Riptide
+   * Wave's lane, a sand band). */
+  private carry(p: Fighter, vx: number, vy: number, by?: string) {
+    const old = p.statuses.find((s) => s.kind === "current");
+    if (old)
+      Object.assign(old, { until: this.time + CURRENT_HOLD, tx: vx, ty: vy });
+    else
+      p.statuses.push({
+        kind: "current",
+        until: this.time + CURRENT_HOLD,
+        nextTick: this.time + CURRENT_HOLD,
+        tx: vx,
+        ty: vy,
+        ...(by ? { by } : {}),
+      });
   }
   /** Haunted Lantern: shoot a wisp at the nearest enemy in the lantern's light. */
   private fireTurret(zone: Zone) {
@@ -3358,20 +3385,7 @@ export class Arena {
         this.damage(enemy, a.damage * a.wallSlam, zone.owner, a);
         continue;
       }
-      const old = enemy.statuses.find((s) => s.kind === "current");
-      const vx = ux * a.speed,
-        vy = uy * a.speed;
-      if (old)
-        Object.assign(old, { until: this.time + CURRENT_HOLD, tx: vx, ty: vy });
-      else
-        enemy.statuses.push({
-          kind: "current",
-          until: this.time + CURRENT_HOLD,
-          nextTick: this.time + CURRENT_HOLD,
-          tx: vx,
-          ty: vy,
-          by: zone.owner,
-        });
+      this.carry(enemy, ux * a.speed, uy * a.speed, zone.owner);
     }
   }
   /**

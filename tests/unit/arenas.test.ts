@@ -108,6 +108,9 @@ describe("arenas", () => {
     // Frostbite Lake (its ice) came with 5.
     expect(courtPool(4)).not.toContain("frostbite-lake");
     expect(courtPool(5)).toContain("frostbite-lake");
+    // Sandstorm Canyon (its wind) came with 6.
+    expect(courtPool(5)).not.toContain("sandstorm-canyon");
+    expect(courtPool(6)).toContain("sandstorm-canyon");
     expect(courtPool(COURTS_VERSION)).toEqual(ARENA_ROTATION);
   });
   it("calm and practice rooms still play Classic", () => {
@@ -331,6 +334,44 @@ describe("arenas", () => {
     for (const f of [p, q]) f.lastInput = blankInput();
     run(arena, 0.3);
     expect(p.x - px).toBeGreaterThan(3 * Math.max(1, q.x - qx));
+  });
+  it("Sandstorm Canyon's wind carries whoever is in its band while it blows, but not a jumper", () => {
+    const { arena, p, q } = live("sandstorm-canyon");
+    const wind = ARENAS["sandstorm-canyon"].hazards.find(
+      (h) => h.kind === "wind",
+    )!;
+    const r = wind.rect!;
+    const at = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
+    // Calm before it blows: no drift.
+    Object.assign(p, at);
+    Object.assign(q, { x: 300, y: 450 });
+    run(arena, wind.offset - 0.3);
+    expect(Math.hypot(p.x - at.x, p.y - at.y)).toBeLessThan(1);
+    // It blows: carried along its push, hurt by nothing.
+    Object.assign(p, at);
+    run(arena, 1.3);
+    const moved = { x: p.x - at.x, y: p.y - at.y };
+    expect(moved.x * wind.push!.x + moved.y * wind.push!.y).toBeGreaterThan(80);
+    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(q.x).toBeCloseTo(300, 0);
+    // A jumper rides over it.
+    Object.assign(p, at);
+    p.jumpUntil = arena.time + 1;
+    run(arena, 0.4);
+    expect(Math.hypot(p.x - at.x, p.y - at.y)).toBeLessThan(1);
+    // Once the gust is over, it's calm again.
+    run(arena, wind.blow!);
+    Object.assign(p, at);
+    run(arena, 0.5);
+    expect(Math.hypot(p.x - at.x, p.y - at.y)).toBeLessThan(1);
+  });
+  it("Sandstorm Canyon's two bands blow opposite ways, taking turns", () => {
+    const [a, b] = ARENAS["sandstorm-canyon"].hazards;
+    expect(a.period).toBe(b.period);
+    expect(Math.abs(a.offset - b.offset)).toBeCloseTo(a.period / 2);
+    expect(a.push!.x + b.push!.x).toBe(0);
+    expect(a.push!.y + b.push!.y).toBe(0);
+    expect(a.blow!).toBeLessThan(a.period / 2);
   });
   it("orbs appear at the court's own spots, and where they always did on an old court", () => {
     const { arena } = live("tide-pools");

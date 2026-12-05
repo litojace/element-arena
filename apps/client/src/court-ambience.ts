@@ -82,6 +82,9 @@ export class CourtAmbience {
     } else if (id === "neon-rooftop") {
       layer("rain", "highpass", 2600, 0.4, 0.03);
       layer("city", "lowpass", 260, 0.7, 0.025);
+    } else if (id === "sandstorm-canyon") {
+      layer("gale", "bandpass", 700, 0.5, 0.025);
+      layer("sand", "highpass", 4200, 0.5, 0.006);
     } else if (id === "frostbite-lake") {
       layer("wind", "bandpass", 520, 0.6, 0.03);
       layer("hiss", "highpass", 5200, 0.4, 0.004);
@@ -155,6 +158,22 @@ export class CourtAmbience {
       if (t >= this.wave) {
         this.crackle(t, 120, 240, 0.35, 0.05);
         this.wave = t + 4 + Math.random() * 4;
+      }
+    } else if (this.id === "sandstorm-canyon") {
+      // A dry wind through the canyon; now and then a pebble skitters down.
+      set("gale", 0.015 + Math.random() * 0.035, 1.3);
+      set("sand", 0.004 + Math.random() * 0.01, 0.8);
+      if (t >= this.wave) {
+        const n = 2 + Math.floor(Math.random() * 3);
+        for (let k = 0; k < n; k++)
+          this.crackle(
+            t + k * (0.08 + Math.random() * 0.1),
+            1800,
+            1200,
+            0.07,
+            0.03,
+          );
+        this.wave = t + 6 + Math.random() * 6;
       }
     } else if (this.id === "frostbite-lake") {
       // The wind gusts over the snow; now and then the lake's ice groans.

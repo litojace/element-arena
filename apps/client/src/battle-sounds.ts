@@ -156,7 +156,9 @@ export function eventSound(
           ? "hazard-wall"
           : event.abilityId === "hazard-pool"
             ? "hazard-pool"
-            : "hazard-vent";
+            : event.abilityId === "hazard-wind"
+              ? "hazard-wind"
+              : "hazard-vent";
       return call(CUES[id], `cue:${id}`, 0.2, 0.8 * near, 1, false);
     }
     default:
