@@ -551,7 +551,7 @@ const lines: Lines<typeof skills> = {
     "Zarpazo Bobina hace 14 de daño en vez de 12.",
   "skills.rite.coilemur-quick-lash": "Látigo Rápido",
   "skills.rite.coilemur-quick-lash.text":
-    "Enfriamiento de Látigo Imán 12s → 9s.",
+    "Enfriamiento de Látigo Imán 11s → 9s.",
   "skills.rite.coilemur-superconductor": "Superconductor",
   "skills.rite.coilemur-superconductor.text":
     "Electroimán es 25% más amplio y jala más fuerte.",
@@ -697,7 +697,7 @@ const lines: Lines<typeof skills> = {
     "La burbuja de Hora Perezosa es 20% más amplia.",
   "skills.rite.mossloth-lazier": "Más Flojito",
   "skills.rite.mossloth-lazier.text":
-    "Enfriamiento de Cambio Flojito 12s → 9s.",
+    "Enfriamiento de Cambio Flojito 11s → 9s.",
   "skills.rite.mossloth-hard-seed": "Semilla Dura",
   "skills.rite.mossloth-hard-seed.text":
     "Escupe Semillas hace 10 de daño en vez de 9.",

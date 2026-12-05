@@ -735,3 +735,25 @@ describe("Geyser Line on a phone", () => {
     }
   });
 });
+
+describe("the controls' sides before they are laid out", () => {
+  it("measures again at most every quarter second, and keeps the first full measure", async () => {
+    const { controlSidesRetry } =
+      await import("../../apps/client/src/raid-camera");
+    let calls = 0,
+      sides = { left: 0, right: 0 };
+    const kept: { left: number; right: number }[] = [];
+    const now = controlSidesRetry(
+      () => (calls++, sides),
+      (s) => kept.push(s),
+    );
+    // Every frame of a briefing (60 fps for a second): layout reads at
+    // most four times, not sixty (CLAUDE.md: never read layout every frame).
+    for (let t = 0; t < 1000; t += 1000 / 60) now(t);
+    expect(calls).toBeLessThanOrEqual(4);
+    sides = { left: 300, right: 460 };
+    now(1300);
+    expect(now(1301)).toEqual(sides);
+    expect(kept).toEqual([sides]);
+  });
+});

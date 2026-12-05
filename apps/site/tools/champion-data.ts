@@ -39,7 +39,7 @@ export const FEATURED_SKINS = 4;
 const RARITY_RANK = { mythical: 0, legendary: 1, epic: 2, rare: 3, common: 4 };
 
 const PASSIVES = {
-  plates: "Armour plates",
+  plates: "Armor plates",
   moss: "Moss garden",
 } as const;
 

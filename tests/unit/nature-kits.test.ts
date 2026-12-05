@@ -24,6 +24,8 @@ const arena = (me: CharacterId, them: CharacterId = "voltkit") => {
   a.add("me", "Me", me);
   a.add("them", "Them", them);
   a.start();
+  // These tests aim at the old Classic's blocks (LEGACY_ARENAS, frozen).
+  a.legacyCourts = true;
   a.phase = "playing";
   a.deadline = 999;
   return a;

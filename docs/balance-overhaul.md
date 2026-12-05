@@ -1183,6 +1183,123 @@ above): 43.1% (Mossloth) - 56.6% (Auralynx), Mystowl 44.1%. Hard, Normal
 and Easy never read the expert's hands or styles, so this branch leaves
 their numbers as they are.
 
+## Seventh pass: random courts (2026-12-05)
+
+Players now get a random PvP court each match, so this pass measures on
+random courts as real rooms play: `RR_COURTS=1` in
+`scripts/balance/round-robin.ts`, `teams-worker.ts` and `ffa-worker.ts`
+(the same lines as the courts PR, #913). The expert is measured with its
+look-ahead off (`EXPERT_OFF=lookAhead`): with it on, both sides dodge
+almost everything and the table isn't one to tune by (see "Look-ahead"
+above). The 2v2 and free-for-all workers now take the expert too, and
+`tune-teams.ts --levels expert,hard` tunes those modes on the two levels
+averaged.
+
+**Before.** On `main`, 48 games a pair (seed 5000, 7,344 duels a level),
+Hard was inside 42% - 58% for every champion (43.6% - 57.1%, sd 4.4), and
+the expert (35% - 65%) had one champion out: Pyranda at 31.9%. Pangrove was
+the top of both levels (61.0% expert, 56.3% Hard).
+
+**Changes.**
+
+- **Pyranda**: health 158 (was 152), Ember Lob every 430 ms (was 440).
+- **Pangrove**: health 137 (was 140), Scale Swipe every 455 ms (was 450).
+- **Mossloth**: health 146 (was 148). On `main`'s courts it was inside
+  both bands; on #913's new court layouts it was 59.4% on Hard with the two
+  changes above (58.8% without them), and 146 brings it to 56.5% there
+  (52.9% on `main`'s courts).
+- **2v2, 4-player and 3-player free-for-all**: `TEAM_TUNING`,
+  `FFA_TUNING` and `FFA_THREE_TUNING` retuned on random courts (three
+  rounds of `tune-teams.ts --levels expert,hard --fresh`, 1,000 matches a
+  level a round; the factors averaged over the three rounds).
+- **Spire floor 52**: armour 2.62 (was 2.45), below.
+
+Small strength changes move these bots a lot: Pyranda at ×1.08 went from
+31.9% to 46.4% for experts and from 44.1% to 57.8% on Hard, Mossloth at
+×0.98 lost 8 points on both. The shipped numbers are the smallest that
+bring each champion inside both bands.
+
+**Duels after** (the same seeds; Normal: below):
+
+| Champion  | Expert before → after | Hard before → after |
+| --------- | --------------------: | ------------------: |
+| Cindrake  |         59.4% → 59.6% |       53.3% → 52.0% |
+| Terradon  |         59.3% → 58.8% |       57.1% → 56.7% |
+| Pangrove  |         61.0% → 58.0% |       56.3% → 53.7% |
+| Mossloth  |         57.5% → 56.9% |       54.2% → 52.9% |
+| Halcyra   |         55.8% → 54.2% |       54.2% → 53.7% |
+| Astrabun  |         54.0% → 53.3% |       48.0% → 48.4% |
+| Sunbara   |         52.7% → 52.6% |       55.0% → 55.9% |
+| Auralynx  |         52.5% → 51.6% |       51.5% → 50.2% |
+| Glacelle  |         50.4% → 50.5% |       53.3% → 52.2% |
+| Wombolder |         49.5% → 49.6% |       47.9% → 48.3% |
+| Mystowl   |         48.7% → 49.4% |       47.8% → 48.5% |
+| Coilemur  |         46.6% → 47.5% |       45.5% → 44.7% |
+| Duskveil  |         47.7% → 46.8% |       48.7% → 47.2% |
+| Shadopus  |         45.0% → 45.3% |       44.1% → 43.3% |
+| Lumoth    |         44.6% → 44.2% |       51.0% → 50.2% |
+| Tidefin   |         44.9% → 42.8% |       43.6% → 43.8% |
+| Pyranda   |         31.9% → 40.8% |       44.1% → 54.8% |
+| Voltkit   |         38.7% → 38.1% |       44.5% → 43.5% |
+
+**Normal** (random courts, 24 games a pair, `main` → this pass): Pyranda
+46.6% → 54.9%, about what it now does on Hard (54.8%), so its Normal daze
+stays; Pangrove 50.0% → 49.3%, Mossloth 50.5% → 50.5%. Normal's spread is
+6.7 → 6.9 points; on random courts Terradon (68.6%) and Sunbara (63.7%)
+were already far above the rest on `main`, untouched here (Normal's daze is
+the next thing to recalibrate for random courts).
+
+**Checked on other games.** On a fresh seed (91000, 24 games a pair), `main`
+→ this pass: Pyranda 35.5% → 43.6% expert and 46.8% → 52.9% Hard; Pangrove
+59.8% → 56.1% and 55.9% → 47.3%. The others move within the noise. That
+seed also shows how far a champion's rate moves between sets of games:
+Tidefin 38.7% and Shadopus 40.4% on Hard, Sunbara 58.1% and Terradon 57.6%
+(on `main` as well). Both seeds together put those four at the edges of
+the band (about 42%, 42%, 57% and 58%), not clearly outside it.
+
+**On #913's courts** (its new spawns and court layouts, merged with this
+pass, 48 games a pair): expert 41.3% (Voltkit) - 61.8% (Pangrove), Hard
+42.4% (Shadopus) - 59.4% (Mossloth, before its change above). Without this
+pass, #913 alone put Pangrove out of both bands (66.8% expert, 61.0% Hard).
+
+**2v2 and free-for-all** (unused line-ups, `TEAMS_SEED` / `FFA_SEED` 7777,
+2,000 matches a level; the expert and Hard averaged, the old tables with
+this pass's champion numbers against the new ones):
+
+| Mode                  | Fair | Old tables    | New tables    |
+| --------------------- | ---: | ------------- | ------------- |
+| 2v2                   |  50% | 39.6% - 57.2% | 45.6% - 54.2% |
+| 4-player free-for-all |  25% | 14.3% - 33.7% | 21.3% - 28.6% |
+| 3-player free-for-all |  33% | 27.1% - 42.9% | 27.3% - 40.2% |
+
+Distance from the fair rate (root mean square) fell from 4.4 to 2.1 points
+(2v2), 4.9 to 2.5 (4 players) and 4.4 to 3.1 (3 players). The free-for-all
+rates jump between rounds far more than the factors move (Voltkit 19.8% at
+0.979 and 33.2% at 1.031), so the three rounds' average is what ships, and
+only after this check on games none of the rounds used.
+
+**Spire.** Pyranda, Pangrove and Mossloth are Echoes on 28 floors. Played by
+the play-tests' solo Normal Halcyra (seeds 1 - 72), six floors moved by
+more than 5 clears (11, 28, 51, 52, 54, 59), but on 216 seeds only floor 52
+moved by more than the noise: `main` 133 clears, this pass 113. Its armour
+2.62 clears it 140 times. The others on 216 seeds, `main` / now: 8 25 / 15,
+11 155 / 163, 28 66 / 77, 51 159 / 163, 54 112 / 113, 59 96 / 101. A
+72-seed comparison is too noisy to retune by: on floor 28 a change of
+armour from 1.89 to 2.09 moved clears from 19 to 40. Raids are played with
+the same kits, so a Pyranda, Pangrove or Mossloth raider is a little
+different there too.
+
+**Lopsided pairs.** Champion rates hide matchups: 49 of 153 pairs are 80% or
+more one way for experts (43 on Hard), and some near 100% (Mossloth over
+Terradon, Terradon over Shadopus, Shadopus over Sunbara). Stats can't fix
+those; the kit review that follows this pass looks at them, starting with
+Terradon's Aftershock, which the bots flee instead of standing still.
+
+**Left out.** Voltkit is the lowest for experts (38.1%) and low in every
+mode, a kit question more than a stat one (the kit review). The four
+champions at the edges of Hard's band on the second seed are left as they
+are.
+
 ### Standing still on Aftershock (2026-12-05)
 
 Terradon's Aftershock shakes the ground round it for 3 s: whoever moves

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { OBSTACLES, blankInput } from "@arena/shared";
+import { ARENAS, blankInput } from "@arena/shared";
 import { Arena } from "../../apps/server/src/simulation";
 import {
   BOT_PROFILES,
@@ -128,7 +128,8 @@ describe("AI bot", () => {
     }
   });
   it("walks around pillars instead of into them", () => {
-    const o = OBSTACLES[4];
+    // A stone lantern on the court the room plays (Classic, Bamboo Dojo).
+    const o = ARENAS.classic.obstacles[1];
     const clear = (a: { x: number; y: number }, b: { x: number; y: number }) =>
       new Arena("w").lineClear(a, b);
     const from = { x: o.x - 80, y: o.y + o.h / 2 },

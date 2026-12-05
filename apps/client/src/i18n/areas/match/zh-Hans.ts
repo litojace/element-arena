@@ -131,5 +131,13 @@ const lines: Lines<typeof match> = {
   "match.phase.intermission": "局间休息",
   "match.phase.paused": "已暂停",
   "match.phase.finished": "已结束",
+  "match.arena.classic.name": "竹林道场",
+  "match.arena.classic.tip": "这里没有陷阱：屏风、石灯笼和竹子花槽就是你的掩体。",
+  "match.arena.tide-pools.name": "睡莲沼泽",
+  "match.arena.tide-pools.tip": "两个睡莲池会让你减速。每个池子每 7 秒涌一次水（轮流来），把所有人冲出去。",
+  "match.arena.ember-forge.name": "甜蜜厨房",
+  "match.arena.ember-forge.tip": "四个灶眼每 8 秒成对喷火（会先发亮）。跳起来或走开就不会被烫到。",
+  "match.arena.shifting-ruins.name": "玩具箱",
+  "match.arena.shifting-ruins.tip": "中间的玩具箱升起 7 秒、沉下 5 秒。它会先抖一抖，所以掩体时有时无。",
 };
 export default lines;

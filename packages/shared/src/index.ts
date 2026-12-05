@@ -9,6 +9,7 @@ import {
   type SnapshotMeta,
 } from "./snapshot-meta.js";
 export * from "./snapshot-meta.js";
+export * from "./legacy-courts.js";
 export * from "./snapshot-delta.js";
 import { inMeters } from "./units.js";
 export * from "./units.js";
@@ -265,7 +266,7 @@ export const PASSIVES: Record<
   { name: string; text: string }
 > = {
   plates: {
-    name: "Armour Plates",
+    name: "Armor Plates",
     text: `Three leaf plates on your back. A hit of ${PLATES.minHit} damage or more breaks one, and only ${Math.round(PLATES.block * 100)}% of it gets through. After ${PLATES.regrowDelay} seconds without taking damage they grow back, one every ${PLATES.regrowEvery} seconds. Scale Shrapnel spends them; coming up from Tunnel grows one back.`,
   },
   moss: {
@@ -802,7 +803,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Electric",
     role: "Ranged speedster",
     description:
-      "A sugar-glider kit that stores static in its antennae. Glides over trouble and stays deadly at range.",
+      "A sugar-glider kit packing static in its antennae. Glides over trouble, shockingly deadly at range.",
     color: 0xffd65b,
     health: 135,
     speed: 270,
@@ -822,7 +823,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "projectile",
         20,
         8,
-        "A fast bolt toward your aim. Briefly paralyses.",
+        "A fast bolt toward your aim. Briefly paralyzes.",
         { speed: 1500, radius: 12, status: "paralysis", statusDuration: 0.6 },
       ),
       ability(
@@ -831,7 +832,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         8,
         10,
-        "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralysed. Walls cut the line.",
+        "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralyzed. Walls cut the line.",
         // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
         // zaps few players noticed. The face of the game gets a skill that
         // rewards moving well.
@@ -866,7 +867,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "storm",
         14,
         20,
-        "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyses.",
+        "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyzes.",
         {
           cast: 0.4,
           count: 4,
@@ -888,7 +889,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Fire",
     role: "Burst damage fighter",
     description:
-      "A stout magma newt with a living flame crest. Layers burns and hits hardest up close.",
+      "A stout magma newt with a living flame crest. Layers burns, hits hardest up close. Small but spicy.",
     color: 0xff7a4f,
     health: 158,
     speed: 240,
@@ -981,7 +982,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Water",
     role: "Agile assassin",
     description:
-      "An axolotl duelist in a river sash. The quickest fighter; pokes, slips away, regrows, then finishes.",
+      "An axolotl duelist in a river sash. Fastest one here: pokes, slips away, regrows, then finishes you.",
     color: 0x4fd6e6,
     health: 136,
     speed: 285,
@@ -1062,7 +1063,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Aura",
     role: "Counter specialist",
     description:
-      "A crystal-fisted lynx monk. Durable, patient and brutal against careless attacks.",
+      "A crystal-fisted lynx monk. Durable, patient, brutal on careless attacks. Swing wild, get bonked.",
     color: 0x7f9cff,
     health: 170,
     speed: 235,
@@ -1115,7 +1116,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "cage",
         20,
         20,
-        "A ring of crystal rises round you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
+        "A ring of crystal rises around you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
         {
           radius: 180,
           cast: 0.4,
@@ -1132,7 +1133,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Light",
     role: "Versatile fighter",
     description:
-      "A fluffy moth that sheds glowing dust. Balanced at every range; Kindle turns pressure into a race.",
+      "A fluffy moth that sheds glowing dust. Balanced at every range; pop Kindle and every fight becomes a race.",
     color: 0x86f0c0,
     health: 141,
     speed: 265,
@@ -1142,7 +1143,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "projectile",
       6,
       310,
-      "A glowing star bolt.",
+      "A glowing little star bolt.",
       { speed: 820, radius: 10 },
     ),
     skills: [
@@ -1206,7 +1207,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Psychic",
     role: "High-power duelist",
     description:
-      "A floating three-eyed owl. Slow, heavy attacks; controls space with its third-eye ray, a silencing hush and its wing cloak.",
+      "A floating three-eyed owl that sees it all coming. Slow, heavy attacks; owns space with its third-eye ray, a silencing hush and its wing cloak.",
     color: 0xff79d2,
     health: 138,
     speed: 255,
@@ -1235,7 +1236,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "nova",
         10,
         12,
-        "Push back nearby enemies and Silence them: no skills for 1.2 seconds.",
+        "Push back nearby enemies and Silence them: no skills for 1.2 seconds. Shh.",
         { radius: 200, knockback: 160, status: "silence", statusDuration: 1.2 },
       ),
       ability(
@@ -1274,7 +1275,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Earth",
     role: "Defensive tank",
     description:
-      "A sleepy boulder tortoise who moves the ground itself: ricochets off the walls in its shell, shakes the court and wakes as a walking mountain.",
+      "A sleepy boulder tortoise who moves the ground itself. Ricochets off walls in its shell, shakes the court, then wakes up as a walking mountain.",
     color: 0xc79a5b,
     health: 186,
     speed: 222,
@@ -1363,7 +1364,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Shadow",
     role: "Trickster / area control",
     description:
-      "A hooded lantern wisp. Hangs its haunted lantern to hold ground, and strikes from the shadows at anything its ghostfire lights up.",
+      "A hooded lantern wisp, spooky but sweet. Hangs its haunted lantern to hold ground, then strikes from the shadows at anything its ghostfire lights up.",
     color: 0x9c6bff,
     health: 148,
     speed: 260,
@@ -1447,7 +1448,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Electric",
     role: "Grappler",
     description:
-      "A ring-tailed lemur whose striped tail is a living electromagnet. Yanks runners in, then won't let go.",
+      "A ring-tailed lemur whose tail is a living electromagnet. Yanks runners back in and won't let go. Clingy.",
     color: 0xf2c94c,
     health: 150,
     speed: 250,
@@ -1482,7 +1483,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "clamp",
         28,
         12,
-        "Clamp a charge on the enemy in front. It goes off a moment later, paralysing and arcing to enemies nearby.",
+        "Clamp a charge on the enemy in front. It goes off a moment later, paralyzing and arcing to enemies nearby.",
         {
           range: 150,
           arc: 0.35,
@@ -1500,7 +1501,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "tether",
         3,
         11,
-        "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyses it.",
+        "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyzes it.",
         {
           range: 380,
           radius: 60,
@@ -1548,7 +1549,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Fire",
     role: "Artillery",
     description:
-      'A shy red panda, the "fire fox", with a flame at the tip of its tail. Lobs burning chestnuts from the back line and curls up in its tail when caught.',
+      'A shy red panda, the "fire fox", with a flame at the tip of its tail. Lobs burning chestnuts from the back line and hides in its fluffy tail when caught.',
     color: 0xff8a3d,
     health: 158,
     speed: 235,
@@ -1642,7 +1643,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Water",
     role: "Frost controller",
     description:
-      "A floating sea angel from the ice shelf. Slows, then freezes you solid; the only champion with true Freeze.",
+      "A floating sea angel from the ice shelf, cute and very cold. Slows, then freezes you solid; the only champion with true Freeze.",
     color: 0x9fe8ff,
     health: 158,
     speed: 255,
@@ -1739,7 +1740,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Aura",
     role: "Marksman",
     description:
-      "A kingfisher who focuses aura through a crystal beak. The longest reach in the arena, and the frailest body.",
+      "A kingfisher focusing aura through a crystal beak. Longest reach in the arena, frailest body. Pure sniper.",
     color: 0x6f8dff,
     health: 141,
     speed: 260,
@@ -1803,7 +1804,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Light",
     role: "Support",
     description:
-      "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals teammates from afar.",
+      "A capybara who sunbathes with a glowing yuzu on its head. Everyone's bestie; heals the team from afar.",
     color: 0xffc26b,
     health: 203,
     speed: 240,
@@ -1834,7 +1835,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "zone",
         0,
         12,
-        "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half.",
+        "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half. So cozy.",
         // At the aim, not at Sunbara's feet (30 Nov): teammates rarely stood
         // beside Sunbara, so its springs mostly healed Sunbara itself.
         {
@@ -1959,7 +1960,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Earth",
     role: "Charger",
     description:
-      "A wombat with a rump like a boulder. Bulldozes in, blocks with its back end, and never stops digging.",
+      "A wombat with a boulder of a rump. Bulldozes in, blocks with it (yes, really), never stops digging.",
     color: 0xb08a62,
     health: 173,
     speed: 232,
@@ -1969,7 +1970,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
       "melee",
       16,
       535,
-      "A wide shove with the rump.",
+      "A wide shove of the mighty rump.",
       { range: 140, arc: 0.15, knockback: 25 },
     ),
     skills: [
@@ -2112,9 +2113,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     id: "pangrove",
     name: "Pangrove",
     element: "Nature",
-    role: "Armoured burrower",
+    role: "Armored burrower",
     description:
-      "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
+      "A pangolin whose scales are living leaves. Three armor plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
     color: 0x7fcf6a,
     health: 137,
     speed: 245,
@@ -2151,7 +2152,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "shrapnel",
         6,
         11,
-        "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
+        "Shed two armor plates as a fan of blades: more blades the more plates you have. They grow back.",
         {
           count: 6,
           perPlate: 2,
@@ -2205,9 +2206,9 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Nature",
     role: "Time gardener",
     description:
-      "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and lazily swaps places.",
+      "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and swaps places. Lazily, of course.",
     color: 0x9bd36a,
-    health: 148,
+    health: 146,
     speed: 240,
     passive: "moss",
     basic: basic(
@@ -2395,7 +2396,7 @@ export const COMBOS: Record<CharacterId, Combo> = {
     damage: 1.15,
     status: "stun",
     statusDuration: 0.5,
-    text: "Static Glide charges Voltkit. A Static Lance thrown while Charged stuns instead of paralysing.",
+    text: "Static Glide charges Voltkit. A Static Lance thrown while Charged stuns instead of paralyzing.",
   },
   cindrake: {
     name: "Scorched",
@@ -2571,27 +2572,29 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * the bot fixes (bots pick their own target, Normal no longer flips
  * champions) every factor is within 12% of 1. Retuned for the smarter bots
  * (2v2 focus fire, docs/smarter-bots.md).
- * Retuned again for the second round of smarter bots (2026-11-22).
+ * Retuned again for the second round of smarter bots (2026-11-22), and on
+ * random PvP courts with the expert bot and Hard averaged (2026-12-05,
+ * docs/balance-overhaul.md, "Seventh pass").
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 1,
-  cindrake: 0.974,
-  tidefin: 1.062,
-  auralynx: 0.853,
-  lumoth: 1.062,
-  mystowl: 0.987,
-  terradon: 0.823,
-  duskveil: 1.064,
-  coilemur: 0.936,
-  pyranda: 0.993,
-  glacelle: 0.947,
-  halcyra: 1.053,
-  sunbara: 0.93,
-  astrabun: 0.992,
-  wombolder: 0.902,
-  shadopus: 1.014,
-  pangrove: 0.896,
-  mossloth: 1.01,
+  voltkit: 1.054,
+  cindrake: 0.967,
+  tidefin: 1.081,
+  auralynx: 0.856,
+  lumoth: 1.048,
+  mystowl: 1.011,
+  terradon: 0.832,
+  duskveil: 1.032,
+  coilemur: 0.929,
+  pyranda: 0.987,
+  glacelle: 0.927,
+  halcyra: 1.034,
+  sunbara: 0.905,
+  astrabun: 0.969,
+  wombolder: 0.917,
+  shadopus: 1.03,
+  pangrove: 0.87,
+  mossloth: 1.042,
 };
 /**
  * Free-for-all tuning, for mode "ffa" only, in the same form as TEAM_TUNING
@@ -2600,52 +2603,54 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * take about twice the damage per second of ranged ones (as in a duel), which
  * a duel repays with their higher damage but a free-for-all does not. Tuned
  * with scripts/balance/tune-teams.ts --mode ffa on four-player matches.
- * Retuned again for the second round of smarter bots (2026-11-22).
+ * Retuned again for the second round of smarter bots (2026-11-22), and on
+ * random PvP courts with the expert bot and Hard averaged (2026-12-05).
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.9,
-  cindrake: 1.097,
-  tidefin: 0.886,
-  auralynx: 1.02,
-  lumoth: 0.936,
-  mystowl: 0.861,
-  terradon: 0.95,
-  duskveil: 0.898,
-  coilemur: 1.149,
-  pyranda: 0.817,
-  glacelle: 0.915,
-  halcyra: 0.835,
-  sunbara: 0.792,
-  astrabun: 1.113,
-  wombolder: 1.069,
-  shadopus: 1.102,
-  pangrove: 1.011,
-  mossloth: 0.914,
+  voltkit: 0.97,
+  cindrake: 1.067,
+  tidefin: 0.924,
+  auralynx: 0.974,
+  lumoth: 0.947,
+  mystowl: 0.871,
+  terradon: 0.965,
+  duskveil: 0.908,
+  coilemur: 1.133,
+  pyranda: 0.844,
+  glacelle: 0.949,
+  halcyra: 0.823,
+  sunbara: 0.799,
+  astrabun: 1.06,
+  wombolder: 1.058,
+  shadopus: 1.045,
+  pangrove: 0.961,
+  mossloth: 0.92,
 };
 /**
  * The same for a free-for-all that started with three players, tuned on
  * three-player matches (--mode ffa --players 3): with one enemy fewer the
- * gap between melee and ranged champions is wider than with four.
+ * gap between melee and ranged champions is wider than with four. Retuned
+ * on random PvP courts with the expert bot and Hard averaged (2026-12-05).
  */
 export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.86,
-  cindrake: 1.156,
-  tidefin: 0.839,
-  auralynx: 1.17,
-  lumoth: 0.824,
-  mystowl: 0.832,
-  terradon: 1.007,
-  duskveil: 0.826,
-  coilemur: 1.2,
-  pyranda: 0.827,
-  glacelle: 0.91,
-  halcyra: 0.774,
-  sunbara: 0.8,
-  astrabun: 1.21,
-  wombolder: 1.185,
-  shadopus: 1.151,
-  pangrove: 1.06,
-  mossloth: 1.05,
+  voltkit: 0.881,
+  cindrake: 1.104,
+  tidefin: 0.886,
+  auralynx: 1.147,
+  lumoth: 0.866,
+  mystowl: 0.846,
+  terradon: 1.019,
+  duskveil: 0.824,
+  coilemur: 1.198,
+  pyranda: 0.825,
+  glacelle: 0.897,
+  halcyra: 0.786,
+  sunbara: 0.836,
+  astrabun: 1.185,
+  wombolder: 1.133,
+  shadopus: 1.138,
+  pangrove: 1.039,
+  mossloth: 1.008,
 };
 /**
  * A champion's strength factor in this mode (1 outside 2v2 and free-for-all).
@@ -3023,7 +3028,7 @@ export const MUTATORS = {
   },
   calm: {
     name: "Calm court",
-    description: "Always the Coliseum Sands: no arena hazards.",
+    description: "Always the Bamboo Dojo: no hazards, just cover.",
   },
   crown: {
     name: "Crown Hill",
@@ -3316,6 +3321,10 @@ export interface Snapshot {
   banked?: number[];
   /** Which arena this match is played in, and when its hazards' clock started. */
   arena?: ArenaId;
+  /** The court's walls and hazards (PvP rooms whose every seat can read it). */
+  court?: CourtLayout;
+  /** Where each side banks Orb Rush gems, when not `rushGoals(mode)`. */
+  rushGoals?: Vec[];
   hazardClock?: number;
 }
 export type WireSnapshot = Omit<
@@ -4262,7 +4271,7 @@ export const RITES: Rite[] = [
     "major",
     "magnet-lash",
     "Quick Lash",
-    "Magnet Lash cooldown 12s → 9s.",
+    "Magnet Lash cooldown 11s → 9s.",
     { set: { cooldown: 9 } },
   ),
   rite(
@@ -4673,7 +4682,7 @@ export const RITES: Rite[] = [
     "minor",
     "lazy-swap",
     "Lazier",
-    "Lazy Swap cooldown 12s → 9s.",
+    "Lazy Swap cooldown 11s → 9s.",
     { set: { cooldown: 9 } },
   ),
   rite(
@@ -4814,18 +4823,77 @@ export interface Hazard {
   status?: StatusKind;
   statusDuration?: number;
 }
+/** What a client needs of a court to draw and predict it: its walls, the
+ * wall that sinks and rises, and its hazards. The server sends it in the
+ * match state, so a client draws a court it was built before. */
+export interface CourtLayout {
+  obstacles: Rect[];
+  /** A wall that sinks and rises (Shifting Ruins). */
+  shifting?: { rect: Rect; up: number; down: number; warn: number };
+  hazards: Hazard[];
+  /** Where health and energy orbs appear, when not ORB_SPOTS (the server
+   * reads it; it isn't sent). */
+  orbs?: Vec[];
+}
+/** Four areas, one per corner of the court: top-left, top-right, bottom-right, bottom-left. */
+export type CornerZones = [tl: Rect, tr: Rect, br: Rect, bl: Rect];
+/** Where a PvP court's fighters start, by mode (apps/server/src/spawns.ts). */
+export interface SpawnZones {
+  /** Free-for-all: a corner each. */
+  corners: CornerZones;
+  /** Duel: the left side's area and the right side's. */
+  duel: [left: Rect, right: Rect];
+  /** 2v2: each side's top and bottom partner (in corner order). */
+  teams: CornerZones;
+}
+/**
+ * Today's courts' start areas, clear of the blocks, vents and the pool, a
+ * half-turn apart (each court plays the same from either side). Every mode
+ * starts about where it did before the courts, at a random spot near there
+ * (a free-for-all's corners shuffled): from the corners, a melee fighter could pin the other in one at once
+ * (Pangrove won 67% of duels against Hard bots) and 2v2 partners started
+ * twice as far apart (tests/unit/spawns.test.ts).
+ */
+export const PVP_SPAWNS: SpawnZones = {
+  corners: [
+    { x: 180, y: 170, w: 160, h: 160 },
+    { x: 1260, y: 170, w: 160, h: 160 },
+    { x: 1260, y: 570, w: 160, h: 160 },
+    { x: 180, y: 570, w: 160, h: 160 },
+  ],
+  duel: [
+    { x: 170, y: 370, w: 160, h: 160 },
+    { x: 1270, y: 370, w: 160, h: 160 },
+  ],
+  teams: [
+    { x: 120, y: 230, w: 260, h: 200 },
+    { x: 1220, y: 230, w: 260, h: 200 },
+    { x: 1220, y: 470, w: 260, h: 200 },
+    { x: 120, y: 470, w: 260, h: 200 },
+  ],
+};
+/** Orb Rush goals in free-for-all, one per corner (in CornerZones order). */
+export const CORNER_GOALS: [Vec, Vec, Vec, Vec] = [
+  { x: 130, y: 130 },
+  { x: 1470, y: 130 },
+  { x: 1470, y: 770 },
+  { x: 130, y: 770 },
+];
 export interface ArenaDef {
   id: ArenaId;
   name: string;
   /** One line for the briefing. */
   tip: string;
   obstacles: Rect[];
+  /** Where PvP fighters start (the rotation's courts). */
+  spawns?: SpawnZones;
   /** A wall that sinks and rises (Shifting Ruins). */
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
+  /** Where health and energy orbs appear, when not ORB_SPOTS: a half-turn
+   * pair in the open (tests/unit/court-layout.test.ts). */
+  orbs?: Vec[];
 }
-const PILLARS = OBSTACLES.slice(0, 4);
-const CENTRE = OBSTACLES[4];
 const vent = (x: number, y: number, offset: number): Hazard => ({
   kind: "vent",
   x,
@@ -4840,55 +4908,138 @@ const vent = (x: number, y: number, offset: number): Hazard => ({
   status: "burn",
   statusDuration: 2,
 });
+/**
+ * The other one of a half-turn pair: the same block turned about the court's
+ * middle (800, 450), so both sides and every corner get the same cover.
+ */
+const turned = (r: Rect): Rect => ({
+  x: 1600 - r.x - r.w,
+  y: 900 - r.y - r.h,
+  w: r.w,
+  h: r.h,
+});
+const pairs = (...rects: Rect[]): Rect[] =>
+  rects.flatMap((r) => [r, turned(r)]);
+/**
+ * The redesigned courts (docs/superpowers/specs/2026-12-04-pvp-courts-
+ * redesign-design.md, "The courts"): cover between the sides' start areas,
+ * every block a half-turn pair, the start areas, the Orb Rush goals and the
+ * ring's middle kept clear (tests/unit/court-layout.test.ts). The ids stay:
+ * match history, the client's art keys and older builds use them.
+ */
+/**
+ * Bamboo Dojo: paper screens, stone lanterns and bamboo planters, with one
+ * lantern in the middle. Without it the open middle let Pangrove's dives win
+ * three games in four against the Expert bot (77%, 62% with it: 408 games
+ * each, two seeds).
+ */
+const DOJO: Rect[] = [
+  // The middle lantern.
+  { x: 760, y: 410, w: 80, h: 80 },
+  ...pairs(
+    // Paper screens, long and low.
+    { x: 540, y: 220, w: 200, h: 60 },
+    // Stone lanterns.
+    { x: 470, y: 480, w: 80, h: 80 },
+    // Bamboo planters.
+    { x: 600, y: 580, w: 50, h: 140 },
+  ),
+];
+/** Lily Marsh: hollow logs and frog statues round two lily ponds. */
+const MARSH: Rect[] = pairs(
+  // Hollow logs.
+  { x: 420, y: 510, w: 190, h: 70 },
+  // Frog statues, top and bottom.
+  { x: 760, y: 170, w: 80, h: 70 },
+);
+/** Sweet Kitchen: a mixing bowl in the middle, cakes and cupcake stacks. */
+const KITCHEN: Rect[] = [
+  // The mixing bowl.
+  { x: 735, y: 385, w: 130, h: 130 },
+  ...pairs(
+    // Layer cakes.
+    { x: 520, y: 200, w: 110, h: 90 },
+    // Cupcake stacks.
+    { x: 430, y: 600, w: 80, h: 80 },
+  ),
+];
+/** Toy Box: L-shaped block towers and a toy train top and bottom. */
+const TOYS: Rect[] = pairs(
+  // A block tower, as an L: its long arm and its foot.
+  { x: 500, y: 240, w: 120, h: 60 },
+  { x: 500, y: 300, w: 60, h: 80 },
+  // The toy train.
+  { x: 660, y: 150, w: 280, h: 50 },
+);
+/** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
+const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
+const pond = (x: number, y: number, offset: number): Hazard => ({
+  kind: "pool",
+  x,
+  y,
+  radius: 100,
+  period: 7,
+  offset,
+  warn: 1.2,
+  damage: 8,
+  knockback: 170,
+  ground: false,
+  status: "slow",
+  statusDuration: 0.3,
+});
 export const ARENAS: Record<ArenaId, ArenaDef> = {
   classic: {
     id: "classic",
-    name: "Coliseum Sands",
-    tip: "The coliseum floor: four stone blocks and a centre block for cover.",
-    obstacles: OBSTACLES,
+    name: "Bamboo Dojo",
+    tip: "No hazards here: the folding screens, stone lanterns and bamboo planters are your cover.",
+    obstacles: DOJO,
+    spawns: PVP_SPAWNS,
     hazards: [],
   },
   "tide-pools": {
     id: "tide-pools",
-    name: "Tide Pools",
-    tip: "The centre is a tide pool: it slows you, and every 7 seconds it surges and throws everyone out.",
-    obstacles: PILLARS,
-    hazards: [
-      {
-        kind: "pool",
-        x: 800,
-        y: 450,
-        radius: 120,
-        period: 7,
-        offset: 7,
-        warn: 1.2,
-        damage: 8,
-        knockback: 170,
-        ground: false,
-        status: "slow",
-        statusDuration: 0.3,
-      },
+    name: "Lily Marsh",
+    tip: "Two lily ponds slow you. Each one surges every 7 seconds (they take turns) and splashes everyone out.",
+    obstacles: MARSH,
+    spawns: PVP_SPAWNS,
+    hazards: [pond(600, 300, 3.5), pond(1000, 600, 7)],
+    // Below the top frog statue (and above the bottom one), between the ponds.
+    orbs: [
+      { x: 800, y: 320 },
+      { x: 800, y: 580 },
     ],
   },
   "ember-forge": {
     id: "ember-forge",
-    name: "Ember Forge",
-    tip: "Four vents erupt in turn (they glow first). Jump or step out to avoid the burn.",
-    obstacles: OBSTACLES,
+    name: "Sweet Kitchen",
+    tip: "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
+    obstacles: KITCHEN,
+    spawns: PVP_SPAWNS,
     hazards: [
-      vent(650, 160, 4),
-      vent(950, 740, 4),
-      vent(950, 160, 8),
-      vent(650, 740, 8),
+      vent(800, 190, 4),
+      vent(800, 710, 4),
+      vent(560, 450, 8),
+      vent(1040, 450, 8),
+    ],
+    // Between the top burner and the bowl (and the bottom one), off both.
+    orbs: [
+      { x: 800, y: 310 },
+      { x: 800, y: 590 },
     ],
   },
   "shifting-ruins": {
     id: "shifting-ruins",
-    name: "Shifting Ruins",
-    tip: "The centre block sinks and rises again: cover comes and goes, and it shakes before it rises.",
-    obstacles: PILLARS,
-    shifting: { rect: CENTRE, up: 7, down: 5, warn: 1 },
+    name: "Toy Box",
+    tip: "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
+    obstacles: TOYS,
+    spawns: PVP_SPAWNS,
+    shifting: { rect: TOY_BOX, up: 7, down: 5, warn: 1 },
     hazards: [],
+    // Below the top toy train (and above the bottom one), clear of the box.
+    orbs: [
+      { x: 800, y: 290 },
+      { x: 800, y: 610 },
+    ],
   },
   lagoon: {
     id: "lagoon",
@@ -4933,6 +5084,13 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     hazards: [],
   },
 };
+/**
+ * The court data a build must know to be sent this server's courts
+ * (apps/client/src/networking/client-caps.ts): 1 drew the four courts as
+ * they were laid out first; 2 draws the redesigned four. A room with a seat
+ * below it plays the legacy courts (LEGACY_ARENAS). Each new court raises it.
+ */
+export const COURTS_VERSION = 2;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",
@@ -4940,9 +5098,18 @@ export const ARENA_ROTATION: ArenaId[] = [
   "ember-forge",
   "shifting-ruins",
 ];
-const withCentre = new Map<ArenaId, Rect[]>();
+/** A court for the next match: any in the pool but the room's last one. */
+export function drawCourt(
+  pool: readonly ArenaId[],
+  last: ArenaId | undefined,
+  random: () => number,
+): ArenaId {
+  const choices = pool.length > 1 ? pool.filter((id) => id !== last) : pool;
+  return choices[Math.floor(random() * choices.length)] ?? pool[0];
+}
+const withCentre = new WeakMap<CourtLayout, Rect[]>();
 /** Is the shifting wall up at `t` seconds into the round? */
-export function shiftingUp(arena: ArenaDef, t: number) {
+export function shiftingUp(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s) return false;
   return (
@@ -4950,7 +5117,7 @@ export function shiftingUp(arena: ArenaDef, t: number) {
   );
 }
 /** Seconds until the shifting wall rises (0 if it is up). */
-export function shiftingRisesIn(arena: ArenaDef, t: number) {
+export function shiftingRisesIn(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s || shiftingUp(arena, t)) return 0;
   const cycle = s.up + s.down;
@@ -4958,14 +5125,34 @@ export function shiftingRisesIn(arena: ArenaDef, t: number) {
 }
 /** The walls of `arena` at `t` seconds into the round. */
 export function obstaclesAt(id: ArenaId | undefined, t: number): Rect[] {
-  const arena = ARENAS[id ?? "classic"];
-  if (!arena.shifting || !shiftingUp(arena, t)) return arena.obstacles;
-  let list = withCentre.get(arena.id);
+  return wallsAt(ARENAS[id ?? "classic"] ?? ARENAS.classic, t);
+}
+/** The walls of a court layout at `t` seconds into the round. */
+export function wallsAt(layout: CourtLayout, t: number): Rect[] {
+  if (!layout.shifting || !shiftingUp(layout, t)) return layout.obstacles;
+  let list = withCentre.get(layout);
   if (!list) {
-    list = [...arena.obstacles, arena.shifting.rect];
-    withCentre.set(arena.id, list);
+    list = [...layout.obstacles, layout.shifting.rect];
+    withCentre.set(layout, list);
   }
   return list;
+}
+/**
+ * The court a snapshot is played on: the layout the server sent, else this
+ * build's own copy of the arena, else Classic (an arena added after this
+ * build, from a server that sent no layout, never throws).
+ */
+export function layoutOf(s: {
+  arena?: ArenaId | string;
+  court?: CourtLayout;
+}): CourtLayout {
+  return s.court ?? arenaInfo(s.arena);
+}
+/** This build's arena of that id (its name and tip), else Classic. */
+export function arenaInfo(id: ArenaId | string | undefined): ArenaDef {
+  return id !== undefined && Object.hasOwn(ARENAS, id)
+    ? ARENAS[id as ArenaId]
+    : ARENAS.classic;
 }
 /** Seconds until hazard `h` next triggers, `t` seconds into the round. */
 export function hazardIn(h: Hazard, t: number) {

@@ -137,5 +137,13 @@ const lines: Lines<typeof match> = {
   "match.phase.intermission": "NGHỈ GIỮA HIỆP",
   "match.phase.paused": "TẠM DỪNG",
   "match.phase.finished": "KẾT THÚC",
+  "match.arena.classic.name": "Võ Đường Trúc",
+  "match.arena.classic.tip": "Không có bẫy nào: bình phong, đèn đá và chậu trúc là chỗ núp của bạn.",
+  "match.arena.tide-pools.name": "Đầm Sen",
+  "match.arena.tide-pools.tip": "Hai đầm sen làm bạn chậm lại. Mỗi đầm cứ 7 giây dâng nước một lần (thay phiên nhau) và hất văng mọi người.",
+  "match.arena.ember-forge.name": "Bếp Ngọt",
+  "match.arena.ember-forge.tip": "Bốn bếp ga phụt lửa theo cặp, cứ 8 giây một lần (sáng lên trước). Nhảy hoặc bước ra để né bỏng.",
+  "match.arena.shifting-ruins.name": "Hộp Đồ Chơi",
+  "match.arena.shifting-ruins.tip": "Hộp đồ chơi ở giữa trồi lên 7 giây rồi chìm 5 giây. Nó rung trước, nên chỗ núp lúc có lúc không.",
 };
 export default lines;

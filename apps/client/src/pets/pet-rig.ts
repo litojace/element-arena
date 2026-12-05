@@ -325,8 +325,8 @@ const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
   "vine-cape": [50, 42],
   "hero-cape": [50, 66],
   "flame-mane": [50, 48],
-  "starlit-halo": [50, 20],
-  "comet-crown": [58, 30],
+  "starlit-halo": [50, 12],
+  "comet-crown": [50, 20],
 };
 /** ...and from the side (from behind: as from the front). */
 const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
@@ -334,8 +334,8 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
   "vine-cape": [59, 38],
   "hero-cape": [54, 65],
   "flame-mane": [58, 48],
-  "starlit-halo": [51.5, 20],
-  "comet-crown": [57, 30],
+  "starlit-halo": [51.5, 12],
+  "comet-crown": [51, 20.5],
 };
 
 /** The bone each layer turns on. */
@@ -350,8 +350,13 @@ export function boneOf(layer: PetLayerName): PetBone {
 export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
   const base = SKELETONS[skin.species][view];
   const acc = skin.accessory;
+  // A dewdrop on its leaf sways with its sprout.
   const carrier: PetBone =
-    acc && WORN_ON_HEAD.has(acc) && base.head ? "head" : "body";
+    acc === "dew-pendant" && base.top
+      ? "top"
+      : acc && WORN_ON_HEAD.has(acc) && base.head
+        ? "head"
+        : "body";
   // Three-quarters round: halfway between the front's and the side's.
   const from = acc && ACC_PIVOT[acc],
     side = acc && ACC_PIVOT_SIDE[acc];

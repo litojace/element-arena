@@ -54,6 +54,8 @@ const lines: Lines<typeof results> = {
   "results.mastery.reward": "{tier} 보상: {reward}",
   "results.mastery.next": "{at}매치에 {tier}: {reward}",
   "results.mastery.top": "최고 단계",
+  "results.mastery.easy":
+    "{easy} 봇은 숙련도에 안 들어가요: {normal}이나 {hard}으로 도전!",
 
   "results.coins.label": "코인",
   "results.coins.note": "지갑에 쏙!",

@@ -7,34 +7,87 @@
 Free in your browser, on a phone (best in landscape) or a computer, in open beta: we're still adding and polishing, and your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="49%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in the Clubhouse den (pennants, a window, a cork board) with Invite slots on each side, the Fighters, Shop, Raids, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button on the right.">
-  <img src="docs/readme/duel.webp" width="49%" alt="A one-on-one duel in Tide Pools: Pyranda casts fire at Glacelle across a rock pool, with the round clock at the top and the skill buttons and joystick on the phone screen.">
-</p>
-<p align="center">
-  <img src="docs/readme/raid.webp" width="49%" alt="A four-player raid against Lumiwick: the boss's health bar and phase at the top, a ring of fire warning on the floor and the warning 'Flame Ring: jump as the expanding edge reaches you!'.">
-  <img src="docs/readme/plaza.webp" width="49%" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons round the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with an Invite beside her, the Fighters, Shop, Raids, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button on the right.">
 </p>
 
 ## What's in the game
 
-- **18 original fighters across 9 elements**: Electric, Fire, Water, Aura, Light, Psychic, Earth, Shadow and Nature, two of each, every one with its own kit of a basic attack, three skills and an ultimate (an ultimate's name sweeps in over its caster as it lights the court in its colour and jolts the camera, without pausing the fight), and its own way of walking on and of celebrating a win. Tap a skill in Fighters to see it large: what it does, its cooldown, the area it covers on the court, and its part in the fighter's combo and against raid bosses, with ‹ › to the next.
-- **Duels**: best-of-five 1v1 against a player or a bot (Easy, Normal or Hard), from Quick match or a private room with a code.
-- **2v2 teams and free-for-all**: team up with a friend, or fight three or four players at once; bots fill the empty seats when you search alone. Hosts of private rooms can turn on party rules like Turbo, Glass cannon or Crown Hill.
-- **Co-op raids**: 1 to 4 players against seven giant bosses, each with its own phases, attacks to read and dodge, and cosmetic rewards.
-- **The Spire**: a 70-floor climb for up to 4 players in seven zones, each with an elite halfway up and an Ascendant raid boss at the top.
-- **The Plaza**: a shared playground for up to 40 players: bounce pads, a stage whose LED wall shows the play of the day (the most KOs in a match against people in the last 24 hours, or on a quiet day the play of the week), a ball pitch, a dash track, a photo spot, daily quests and gift boxes to toss: their orbs are for the players nearby, and every few they catch pay the thrower coins. Fighters turn as they walk, showing their back going up the screen and their side going across, and their emotes move arms, legs and body: a wave, a clap, a laugh, a dance, a jump, and in pairs a high five or a hug where the two step in to meet. Townsfolk keep it lively: they wave when you come near, answer your emotes, wander over to say hi and take a high five, a hug or a dance when you tap them. Players wear their title over their name, and the harder the title was to earn (Common to Mythical), the more special it looks.
-- **Shop and cosmetics**: hundreds of champion skins in five rarities and themed collections, bought with coins you earn by playing. Try anything on for free: whatever you try on and don't own goes in a cart with its total, to buy in one go (a whole Look set at its set price). Each fighter's Mythical unlocks with 300 Void Shards that the fighter collects in raids (the most), new Spire floors and matches against players. Golden Hour (Friday to Sunday, 6 to 9 PM Pacific) doubles what matches against players pay. Three wins in a row put a bounty on you, for whoever ends your streak. Each fighter's mastery tiers (Bronze to Crystal) pay coins and shards, and Crystal a title. Tap a reward in the Journey, a raid or the rank road, a floor of the Spire, or a fighter's look, to see it large and as it looks worn (a title under your name in its own colour, a frame round your portrait, an effect playing), with how to earn it.
-- **Pets**: a small companion that trots after your champion in every match, moving part by part like a fighter (stepping feet, a wagging tail, a cheer when its power goes off): Sproutling, Quillpup or Shellkin, each with one power that can go off when you're hit (Mend heals, Thorns blocks the hit and sends some back, Guard halves a heavy blow), its word popping over it when it does. Powers work against bots, raid bosses and the Spire; against people a pet is company only, so matches against players stay fair. Bring a pet with its power awake to a match with bots, and each bot brings one of the same kind, so the fight stays even. Each species has a free day, then its power runs on plans of 1, 7 or 30 days for coins, and the pet stays yours when its power sleeps. The Shop's Pets tab has 20 skins a species in five rarities, with accessories made for each, particles, glows and a pet that fidgets on its stage. Each pet is drawn with the Plaza's light and shade: the Sproutling a glossy seed with a veined sprout, the Quillpup a coat of cream-tipped quills, the Shellkin a plated tortoise shell whose legs come out from under its rim and whose neck stretches as it reaches its head out. Like a fighter, a pet shows its face, side or back the way it goes, with every limb moving. Your pet follows you around the Plaza too, moving part by part like a fighter (stepping feet, a swinging tail, blinks and stretches), and shows on the card others open when they tap you there. Stand still, in the Plaza or a match, and it waits at your heel like a good pet, now and then trotting off a few steps to sniff the ground or do something cute before coming back to sit; it turns round through its three-quarter views, never flipping like a card, and trots back to heel when you move. When your side takes a round, your pet celebrates with you over the break: a cheer, a spin round through its front, sides and back, a hop and a dance. Tap a pet for a trick and its name; it joins in your emotes, cheers your catches and greets the pets it meets.
-- **Missions, levels and ranks**: daily missions, player levels 1 to 100 with a seasonal reward journey, a rank road to climb with a badge and coins for your best tier each month, achievements, titles and mastery badges. Saying GG after a match against players honors the others; honors pay coins along the way, earn the title Good Sport at 50, and their count shows on your player card. Whoever beats you three times becomes your rival: your profile lists them with your record, and your first win over each pays coins and earns the title Rival Slayer. Every weekend's Golden Hours hold the Weekend Cup: each match against players scores points on a table in Ranks → Cup, and when Sunday's Golden Hour ends the top three win coins and Void Shards, first place also takes the title Weekend Champion and the Weekend Cup frame (a gold laurel frame the Shop never sells), and everyone else who played three matches gets coins.
-- **Six languages**: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean, each written the way its own players talk (cute, funny, never rude). The game starts in your phone's language; change it in Settings → Display → Language, or before signing in from the title screen's MENU. Everything is translated, from fighters' skills and every skin's name to raids, the Spire, the Plaza and chat; only legal pages stay in English.
-- **Friends and parties**: friend codes, chat, and watching a friend's match live. Invite up to three friends into your party, or join theirs; the party follows its leader into each room. The leader chooses who can join (open, ask first, or invite only), runs a ready check, and can hand the lead to someone else.
-- **Dens**: the Lobby stands in a room you pick with the sofa beside the Lobby tab, the top bar right on its wall. The Clubhouse, Locker Room and Treehouse are free; the Dojo and the Beach Hut open at levels 8 and 15; the Snow Cabin, Rooftop and Space Deck cost 1,500, 2,500 and 3,500 coins, and the dearer the den, the more there is to see and the more it moves (falling petals, waves and gulls, a crackling fire and snow, shooting stars, a hovering robot). In a party everyone hangs out in the leader's den.
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/readme/roster.webp" alt="The Fighters screen: a grid of creature cards (Voltkit, Astrabun, Auralynx, Cindrake, Coilemur, Duskveil, Glacelle and more), each with its element badge, filters for the nine elements along the top, and Glacelle picked at the bottom with Details and Select.">
+<br><b>18 fighters, 9 elements</b><br>
+Two of each element, each with a basic attack, three skills and an ultimate that lights up the whole court. Tap any skill to see what it does.
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/duel.webp" alt="A one-on-one duel in Lily Marsh: Pyranda casts fire at Glacelle beside a lily pond that is about to surge, between hollow logs, with the round clock at the top and the skill buttons and joystick on the phone screen.">
+<br><b>Duels</b><br>
+Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Four courts, each with its own cover and its own trick.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/readme/teams.webp" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close.">
+<br><b>2v2 teams</b><br>
+Team up with a friend: partners who stick close hit harder. Searching alone? Bots fill the empty seats.
+</td>
+<td valign="top">
+<img src="docs/readme/ffa.webp" alt="A four-player free-for-all in Sweet Kitchen: Blaze's Pyranda, Ink, Zap and Sunny between stove burners, a mixing bowl and cupcakes, the scores and round clock at the top and the warning 'Ring closing · stay inside'.">
+<br><b>Free-for-all</b><br>
+Three or four fighters, last one standing takes the round. Private rooms can add party rules like Turbo or Crown Hill.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/readme/raid.webp" alt="A four-player raid against Lumiwick on the basalt Sky Terrace: the boss's health bar and phase at the top, Ember Rain's marked circles on the floor round the bronze ritual ring and the warning 'Ember Rain: step between the marked circles!'.">
+<br><b>Co-op raids</b><br>
+1 to 4 players against seven giant bosses, each in its own hand-painted arena, with attacks to read and dodge and cosmetics to win.
+</td>
+<td valign="top">
+<img src="docs/readme/spire.webp" alt="The Spire's floor 50: Blaze and Kai fight the Ascendant Prismell, a crystal snail, in the Sun Atrium, between mirrors that bounce its light beams, with its health bar and 'Heart exposed: unleash your ultimates!' at the top.">
+<br><b>The Spire</b><br>
+A 70-floor climb for up to 4 players: seven zones, an elite halfway up each, and an Ascendant raid boss at the top.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/readme/plaza.webp" alt="The Plaza at midday: a player's Pyranda by the fountain with two other players, each with a title over their name, the player's crowned Quillpup and Juno's Shellkin following them, the corgi and pigeons round the fountain and butterflies by the flowers, and bounce pads, lamp posts, benches, the Plaza map board, the clock with the Map under it, and the Emote, gifts, Album, Dash and Jump buttons.">
+<br><b>The Plaza</b><br>
+A hangout for up to 40 players: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests.
+</td>
+<td valign="top">
+<img src="docs/readme/shop.webp" alt="The Shop's Skins tab: Pyranda in the Legendary Cinder Medic skin on a lit stage, with Legendary skins at 5,500 coins each in the grid beside it and a Buy button.">
+<br><b>Shop</b><br>
+Hundreds of skins in five rarities, all for coins you earn by playing. Try anything on for free; Mythicals unlock with Void Shards.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a crown and a comet over its head, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
+<br><b>Pets</b><br>
+A Sproutling, Quillpup or Shellkin follows you everywhere. Its power helps against bots, raids and the Spire; against people it's just company.
+</td>
+<td valign="top">
+<img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
+<br><b>Ranks and rewards</b><br>
+A rank road that pays every month, levels 1 to 100, daily missions, titles and rivals. Golden Hour (Fri–Sun, 6–9 PM PT) doubles match pay and runs the Weekend Cup.
+</td>
+</tr>
+<tr>
+<td valign="top">
+<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row in front of portholes onto space, with the 'Party · 4/4' bar and the Play button.">
+<br><b>Friends, parties and dens</b><br>
+Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from.
+</td>
+<td valign="top">
+<img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu, the Journey and Daily missions cards and the big 対戦 (Battle) button in Japanese, with Pyranda on the stage.">
+<br><b>Six languages</b><br>
+English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean, each written the way its own players talk.
+</td>
+</tr>
+</table>
 
-<p align="center">
-  <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Shifting Ruins: Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close.">
-</p>
-
-The [player guide](docs/player-guide.md) has the details: rooms and modes, party rules, controls for keyboard, controller and touch, raids, the Plaza and the Shop.
+The [player guide](docs/player-guide.md) has the details: modes, courts, party rules, controls, raids, the Plaza, the Shop and pets.
 
 ## For developers
 

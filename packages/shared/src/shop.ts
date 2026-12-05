@@ -2214,8 +2214,10 @@ export const COINS = {
   pvpWin: 20,
   pvpLoss: 10,
   pvpFfaRound: 14,
-  /** Quick Match's stand-in bot: a win, under the same daily cap. */
+  /** Quick Match's stand-in bot: a win, under its own daily cap
+   * (migration 20261206130000; it used the PvP matches' cap before). */
   quickBotWin: 5,
+  quickBotPerDay: 5,
   raidClearsPaidPerDay: 5,
   pvpMatchesPaidPerDay: 15,
   /** Shorter matches (mostly idle) pay nothing. */

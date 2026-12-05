@@ -120,6 +120,8 @@ import { noteServerTime } from "./server-clock";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
+import { preloadDens } from "./lobby-dens";
+import { warmFonts } from "./font-warm";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
 import { setTitleColors } from "./title-colors";
@@ -817,10 +819,11 @@ export class AccountUI {
    * each panel's data is asked for at once, the way the panel itself asks
    * (the same copies: it then opens on them, and asks again behind them
    * only once they are old), and the code of the screens that load on
-   * demand comes in, so preloadScreens has nothing left to do. Small JSON
-   * and code; of pictures only the Raids hall's first cards, downloaded
-   * and not decoded (warmHallPictures, below). Never while a battle runs
-   * (a room rejoined at startup): it waits for the battle to end. Never
+   * demand comes in, so preloadScreens has nothing left to do, with every
+   * den's drawing (preloadDens) and every font (warmFonts). Small JSON,
+   * code and fonts; then, without the curtain waiting for them, every
+   * picture Raids shows, downloaded and not decoded (warmRaidPictures,
+   * below). Never while a battle runs (a room rejoined at startup): it waits for the battle to end. Never
    * fails.
    */
   private async warmLobby(accountId: string, version: number) {
@@ -846,16 +849,21 @@ export class AccountUI {
       // Ranks, both boards.
       this.loadRanks("everyone", accountId),
       this.loadRanks("friends", accountId),
+      // Every den's drawing: the Lobby stands in one, and a den chosen in
+      // the picker shows and moves at once.
+      preloadDens(),
+      // Every font, so no screen draws its words in a stand-in first.
+      warmFonts(),
       // The screens whose code loads on demand.
       this.raidHall ?? this.loadRaids(),
       this.shopCode ?? this.loadShop(),
       this.journeyCode ?? this.loadJourney(),
     ]);
-    // The pictures of the Raids hall's first view (downloaded, not decoded:
-    // warmHallPictures), once the player has Raids. Behind the data and
+    // Every picture Raids shows (downloaded, not decoded:
+    // warmRaidPictures), once the player has Raids. Behind the data and
     // code, and the curtain doesn't wait for them.
     if (fresh() && this.raidHall && !featureLocked("raids", this.level ?? 0))
-      void this.raidHall.warmHallPictures(this.raidProgress);
+      void this.raidHall.warmRaidPictures();
   }
   async refresh() {
     await this.setSession(this.session, true);

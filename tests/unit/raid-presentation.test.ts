@@ -32,7 +32,7 @@ it("shows personal charge guidance and changes to the dodge cue at lock time", (
       teach: true,
     },
   ];
-  expect(raidCue(a.snapshot(), "hero")).toContain("You are targeted — lead");
+  expect(raidCue(a.snapshot(), "hero")).toContain("You're targeted — lead");
   a.time = 1;
   expect(raidCue(a.snapshot(), "hero")).toContain("locked — clear");
 });

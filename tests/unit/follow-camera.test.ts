@@ -4,6 +4,12 @@ import {
   outsideView,
   screenToWorld,
 } from "../../apps/client/src/follow-camera";
+import {
+  COURT_APRON,
+  COURT_BEYOND,
+  COURT_SURROUND,
+  STANDS,
+} from "../../apps/client/src/arena-courts";
 const focus = (x = 800, y = 450) => ({
   x,
   y,
@@ -109,7 +115,16 @@ describe("fighter follow camera", () => {
 describe("stands above the court", () => {
   it("fits the court plus the stands on desktop, the court's bottom on the screen's bottom", () => {
     const top = 96;
-    const view = new FollowCamera().update(1600, 996, false, undefined, "a", 16, false, top);
+    const view = new FollowCamera().update(
+      1600,
+      996,
+      false,
+      undefined,
+      "a",
+      16,
+      false,
+      top,
+    );
     expect(view.zoomX).toBeCloseTo(1);
     // Shows world y from -top to 900.
     expect(view.y - 996 / view.zoomY / 2).toBeCloseTo(-top);
@@ -121,15 +136,41 @@ describe("stands above the court", () => {
       [0, 0],
       [1600, 900],
     ]) {
-      const view = new FollowCamera().update(726, 310, true, focus(x, y), "room:1", 16, false, top);
+      const view = new FollowCamera().update(
+        726,
+        310,
+        true,
+        focus(x, y),
+        "room:1",
+        16,
+        false,
+        top,
+      );
       const halfH = 310 / view.zoomY / 2;
       expect(view.y - halfH).toBeGreaterThanOrEqual(-top - 1e-6);
       expect(view.y + halfH).toBeLessThanOrEqual(900 + 1e-6);
     }
   });
   it("keeps the old view when there are no stands", () => {
-    const a = new FollowCamera().update(800, 450, false, undefined, "a", 16, false);
-    const b = new FollowCamera().update(800, 450, false, undefined, "a", 16, false, 0);
+    const a = new FollowCamera().update(
+      800,
+      450,
+      false,
+      undefined,
+      "a",
+      16,
+      false,
+    );
+    const b = new FollowCamera().update(
+      800,
+      450,
+      false,
+      undefined,
+      "a",
+      16,
+      false,
+      0,
+    );
     expect(b).toEqual(a);
   });
 });
@@ -163,23 +204,58 @@ it("widens the phone PvP view while preserving projection and court boundaries",
 });
 
 it("reveals the same decorative margin at both mobile court edges without zooming out", () => {
-  for (const [w,h] of [[844,390],[932,430],[844,280]]) {
-    const make = (y:number,bottom:number) => new FollowCamera().update(w,h,true,{...focus(800,y),vx:0,vy:0},"edge",16,false,96,1.2,bottom);
-    const old = make(900,0),lower=make(900,96),upper=make(0,96);
+  for (const [w, h] of [
+    [844, 390],
+    [932, 430],
+    [844, 280],
+  ]) {
+    const make = (y: number, bottom: number) =>
+      new FollowCamera().update(
+        w,
+        h,
+        true,
+        { ...focus(800, y), vx: 0, vy: 0 },
+        "edge",
+        16,
+        false,
+        96,
+        1.2,
+        bottom,
+      );
+    const old = make(900, 0),
+      lower = make(900, 96),
+      upper = make(0, 96);
     expect(lower.zoomX).toBe(old.zoomX);
     expect(lower.zoomY).toBe(old.zoomY);
-    expect(lower.y+h/lower.zoomY/2).toBeCloseTo(996);
-    expect(upper.y-h/upper.zoomY/2).toBeCloseTo(-96);
+    expect(lower.y + h / lower.zoomY / 2).toBeCloseTo(996);
+    expect(upper.y - h / upper.zoomY / 2).toBeCloseTo(-96);
     expect(lower.y).toBeGreaterThan(old.y);
-    const point=screenToWorld(w/2,h/2,w,h,lower);
+    const point = screenToWorld(w / 2, h / 2, w, h, lower);
     expect(point.y).toBe(lower.y);
   }
 });
 
 it("scrolls up under a covered top no further than the painted world goes", () => {
-  for (const [w, h] of [[568, 320], [667, 375], [852, 393]]) {
+  for (const [w, h] of [
+    [568, 320],
+    [667, 375],
+    [852, 393],
+  ]) {
     const make = (covered: number, limit?: number) =>
-      new FollowCamera().update(w, h, true, { ...focus(800, 0), vx: 0, vy: 0 }, "top", 16, false, 96, 1.2, 96, covered, limit);
+      new FollowCamera().update(
+        w,
+        h,
+        true,
+        { ...focus(800, 0), vx: 0, vy: 0 },
+        "top",
+        16,
+        false,
+        96,
+        1.2,
+        96,
+        covered,
+        limit,
+      );
     const top = (v: ReturnType<typeof make>) => v.y - h / v.zoomY / 2;
     // A small badge: the court's top edge just under it, the limit unused.
     expect(top(make(30, 192))).toBeCloseTo(top(make(30)));
@@ -190,4 +266,103 @@ it("scrolls up under a covered top no further than the painted world goes", () =
     // The zoom never changes for it.
     expect(make(400, 192).zoomX).toBe(make(0).zoomX);
   }
+});
+
+describe("on a court with a phone's controls", () => {
+  // A 667×375 phone at 2× (game px), the joystick and the skill buttons'
+  // columns as measureRaidControls reports them.
+  const [w, h] = [1334, 750];
+  const sides = { left: 300, right: 460 };
+  const look = (
+    x: number,
+    y: number,
+    withSides: typeof sides | null = sides,
+    zoom = 1.2,
+    size: [number, number] = [w, h],
+  ) => {
+    const cam = new FollowCamera();
+    const f = { ...focus(x, y), vx: 0, vy: 0 };
+    let view = cam.update(
+      size[0],
+      size[1],
+      true,
+      f,
+      "room:1",
+      16,
+      false,
+      STANDS,
+      zoom,
+      COURT_APRON,
+      0,
+      COURT_BEYOND,
+      withSides,
+    );
+    // Settle any easing.
+    for (let i = 0; i < 200; i++)
+      view = cam.update(
+        size[0],
+        size[1],
+        true,
+        f,
+        "room:1",
+        16,
+        false,
+        STANDS,
+        zoom,
+        COURT_APRON,
+        0,
+        COURT_BEYOND,
+        withSides ?? undefined,
+      );
+    return {
+      view,
+      sx: (x - view.x) * view.zoomX + size[0] / 2,
+      sy: (y - view.y) * view.zoomY + size[1] / 2,
+    };
+  };
+  it("keeps a fighter at the right wall clear of the skill column", () => {
+    const { view, sx } = look(1580, 450);
+    expect(sx + 30 * view.zoomX).toBeLessThanOrEqual(w - sides.right);
+  });
+  it("keeps a fighter at the left wall clear of the joystick", () => {
+    const { view, sx } = look(20, 450);
+    expect(sx - 30 * view.zoomX).toBeGreaterThanOrEqual(sides.left);
+  });
+  it("keeps a fighter in the bottom-right corner clear and off the screen's bottom", () => {
+    const { view, sx, sy } = look(1580, 880);
+    expect(sx + 30 * view.zoomX).toBeLessThanOrEqual(w - sides.right);
+    expect(sy + 30 * view.zoomY).toBeLessThanOrEqual(h);
+  });
+  it("never shows past the painted surround", () => {
+    for (const size of [
+      [w, h],
+      [1688, 780],
+      [1704, 786],
+      [1136, 640],
+    ] as [number, number][])
+      for (const zoom of [1.2, 1.65])
+        for (const [x, y] of [
+          [20, 20],
+          [1580, 20],
+          [1580, 880],
+          [20, 880],
+        ]) {
+          const wide = { left: size[0] * 0.25, right: size[0] * 0.38 };
+          const { view } = look(x, y, wide, zoom, size);
+          const halfW = size[0] / view.zoomX / 2,
+            halfH = size[1] / view.zoomY / 2;
+          expect(view.x - halfW).toBeGreaterThanOrEqual(-COURT_SURROUND);
+          expect(view.x + halfW).toBeLessThanOrEqual(1600 + COURT_SURROUND);
+          expect(view.y + halfH).toBeLessThanOrEqual(
+            900 + COURT_APRON + COURT_SURROUND,
+          );
+        }
+  });
+  it("without the controls' sides it is today's camera", () => {
+    const { view } = look(1580, 880, null);
+    const halfW = w / view.zoomX / 2,
+      halfH = h / view.zoomY / 2;
+    expect(view.x).toBeCloseTo(1600 - halfW, 6);
+    expect(view.y).toBeCloseTo(900 + COURT_APRON - halfH, 6);
+  });
 });

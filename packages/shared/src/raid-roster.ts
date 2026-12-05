@@ -39,7 +39,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 1,
     signature: "Bait its charge into a pillar",
     blurb:
-      "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to knock it dizzy and strike the crystal core on its chest.",
+      "A grumpy, stubborn mountain ram in a coat of mossy stone wool, with curled horns of glowing amber crystal. Lead its charges into pillars to bonk it dizzy, then hit the crystal core on its chest.",
     playable: true,
   },
   tidewyrm: {
@@ -51,7 +51,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 2,
     signature: "Strand it on an island",
     blurb:
-      "A mischievous axolotl who calls itself lord of the tides, with a pearl on its brow. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+      "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
     playable: true,
   },
   gloomshade: {
@@ -64,7 +64,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 2,
     signature: "Find the one that casts a shadow",
     blurb:
-      "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, find the real one among its copies, and spread out when the curse creeps.",
+      "A round, cat-eared sprite of living ink with a crescent-moon tail. Keep the lanterns lit, spot the real one in the crowd of copies, and spread out when the curse creeps in.",
     playable: true,
   },
   somnara: {
@@ -76,7 +76,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 2,
     signature: "Step the runes only the Dreamer sees",
     blurb:
-      "A chubby, sleepy baku in a starry nightcap that snacks on dreams. One raider sees its dream; the team must step the runes in order to wake it.",
+      "A chubby, sleepy baku in a starry nightcap whose favorite snack is dreams. One raider sees its dream; the team steps the runes in order to wake it.",
     playable: true,
   },
   prismatail: {
@@ -88,7 +88,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Relay the sunbeam to its heart",
     blurb:
-      "A proud, sparkly snail in a spiral shell of prism crystal that splits the light into rainbows. Its heart glows in the coil behind a shield: pass the sunbeam raider to raider until it reaches the heart and shatters the shield.",
+      "A sparkly, main-character snail with a spiral prism-crystal shell that splits light into rainbows. Its heart glows in the coil behind a shield: pass the sunbeam raider to raider till it hits the heart and shatters the shield.",
     playable: true,
   },
   emberwing: {
@@ -100,7 +100,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Light three braziers at once",
     blurb:
-      "A smug sky-lantern spirit that refuses to come down. Light all three braziers together to pull it out of the sky.",
+      "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
     playable: true,
   },
   "storm-twins": {
@@ -112,7 +112,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Beat both twins together",
     blurb:
-      "Two floating thunder-jellies tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
+      "Two floating thunder-jelly besties tied by a crackling ribbon. Pair up with opposite charges and bring both down before either can revive the other.",
     playable: true,
   },
 };

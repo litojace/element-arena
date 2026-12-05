@@ -70,8 +70,9 @@ earned in the game, not real money.
 - **The client:**
   - `accounts.ts`: `dens`, `chooseDen`, `buyDen`.
   - `lobby-den-picker.ts`: the sheet.
-  - `lobby-dens/`: the drawings, one module each in `dens/`, loaded the
-    first time it shows. `kit.ts` holds the shared pieces.
+  - `lobby-dens/`: the drawings, one module each in `dens/`, all loaded
+    behind the loading screen (`preloadDens`). `kit.ts` holds the shared
+    pieces.
   - `themes/poster/lobby-dens.css`: colours, motion, the icon and the sheet.
 
 ## Drawing a den
@@ -91,6 +92,17 @@ earned in the game, not real money.
   own outline and shadow, so they read on a light wall and a night sky
   alike. `lobby-dens.spec.ts` lists small pieces above the line; look at
   a new den at 667×375, 844×390 and 915×412 before calling it done.
+- **Nothing stands on the floor in front of the party** (owner, 4 Dec:
+  "hạn chế đặt items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía
+  sau lưng hay hơn"). Four friends fill the stage from x 300 to 1300, their
+  feet at about y 500 on a phone. So a beanbag, a crate, a chair or a toy
+  stands back by the wall, its foot at or above y 500 (the wall meets the
+  floor at 460): behind the party, never in front of it. Draw it where it
+  reads best and put it there with `placed(markup, from, to, scale)`
+  (`kit.ts`), a little smaller for the distance. What lies flat (planks,
+  tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. Big
+  pieces outside x 300–1300 (an arcade, a pot in the far corner) may stay
+  where they are. `lobby-dens.spec.ts` holds every den to this.
 - **Nothing hangs behind something it should hang in front of** (owner,
   4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
   alone at full size (1600 wide, the stage hidden) and check that a
@@ -124,6 +136,16 @@ earned in the game, not real money.
   a tap on a control off the stage, and for 10 s once the Lobby shows again
   (`is-settling`, `denSettle` and `DEN_SETTLE_MS` in `lobby-screen.ts`).
   Taps on the stage (the arrows, the fighter) leave it moving.
+- **A den you look at moves at once** (owner, 5 Dec: a den chosen in the
+  picker stood still a while). The den picker never rests it, the sofa
+  icon and any tap while the picker is up wake a den still resting from
+  the screen before (`denWake`), and closing the picker or a purchase's
+  confirmation over it doesn't start the 10 s.
+- **Every den loads behind the loading screen** (`preloadDens`, called
+  from `warmLobby` in `accounts.ts`; owner, 5 Dec: a moment's wait at the
+  start is fine). Eight small scripts, about 190 KB before compression, so
+  the Lobby's den, the picker's pictures and a den you choose show at
+  once.
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
 
@@ -176,4 +198,6 @@ much as a full den.
   - a guest in the leader's den, and the icon folding away on the Plaza;
   - each den drawing and moving, and Reduce motion stopping them;
   - the den resting from a tap and under a sheet, and moving again when
-    you linger.
+    you linger;
+  - a den you choose moving at once, even right after another screen;
+  - every den's drawing loading behind the loading screen.

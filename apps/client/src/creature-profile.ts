@@ -30,7 +30,7 @@ export function profileEmissionPoint(
 ): [number, number] {
   const x = (value: number) => (dir === "right" ? 200 - value : value);
   if (part === "tail" && id === "voltkit")
-    return dir === "up" ? [161, 114] : [x(164), 101];
+    return dir === "up" ? [39, 114] : [x(164), 101];
   if (part === "flame" && id === "cindrake" && dir !== "up")
     return [x(profileArtX(dir, part, 108 + ax - 100)), ay];
   if (part === "wings" && id === "lumoth" && dir !== "up") return [x(148), ay];
@@ -59,35 +59,53 @@ export function profileFaceOrder(
       : ["flame", "earFar", "head", "ears", "eyes"];
   if (id === "tidefin" && dir !== "up")
     return ["earFar", "head", "flame", "ears", "eyes"];
+  // Small round ears on the side of the head: the near one shows over it.
+  if ((id === "pangrove" || id === "mossloth") && dir !== "up")
+    return ["earFar", "head", "ears", "eyes", "flame"];
   return dir !== "up" && id === "voltkit"
     ? ["earFar", "head", "ears", "eyes", "flame"]
     : ["earFar", "ears", "head", "eyes", "flame"];
 }
+/** Champions whose back piece (a shell, a boulder) covers the nape from behind. */
+const BACK_OVER_NAPE = new Set<CharacterId>(["terradon", "wombolder"]);
 export function profilePartOrder(
   dir: ArticulatedFacing,
   id: CharacterId = "voltkit",
 ): CreaturePart[] {
-  const lower: CreaturePart[] =
-    dir === "up"
-      ? id === "terradon"
-        ? // From behind, the shell (drawn after the head, below) hides its arms.
-          ["tail", "legL", "legR", "armL", "armR", "body"]
-        : ["tail", "legL", "legR", "armL", "armR", "body", "wings"]
-      : ["tail", "wings", "armL", "legL", "legR", "body", "armR"];
   const face = profileFaceOrder(id, dir);
-  // Terradon's shell rises behind its head: from behind it covers the nape
-  // (but not the sapling on top).
-  if (id === "terradon" && dir === "up")
+  if (dir !== "up")
+    // A skin's headwear on an animated crest rides the head, over the face.
+    // Mystowl's folded wing is its near wing: on its side, over the body.
+    return [
+      "tail",
+      ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
+      "armL",
+      "legL",
+      "legR",
+      "body",
+      ...(id === "mystowl" ? (["wings"] as CreaturePart[]) : []),
+      "armR",
+      ...face,
+      "hat",
+      "scarf",
+    ];
+  const lower: CreaturePart[] = ["legL", "legR", "armL", "armR", "body"];
+  // Terradon's shell and Wombolder's boulder ride its back: from behind they
+  // cover the nape (but not what sits on its head), and the tail tucks
+  // under them.
+  if (BACK_OVER_NAPE.has(id))
     return [
       ...lower,
+      "tail",
       ...face.filter((p) => p !== "flame"),
       "wings",
       "flame",
       "hat",
       "scarf",
     ];
-  // A skin's headwear on an animated crest rides the head, over the face.
-  return [...lower, ...face, "hat", "scarf"];
+  // From behind, the tail is the nearest part: it grows from the lower back
+  // over the body, the wings and, where it curls up beside it, the head.
+  return [...lower, "wings", ...face, "hat", "scarf", "tail"];
 }
 interface ProfileDrawing {
   palette: Palette;
@@ -111,8 +129,25 @@ interface ProfileDrawing {
  * shoulder joints swap sides here and the rig mirrors their arm poses, so
  * every move reads the same from behind.
  */
-export const REAR_ARMS_MIRRORED: ReadonlySet<CharacterId> = new Set<CharacterId>(["astrabun"]);
+export const REAR_ARMS_MIRRORED: ReadonlySet<CharacterId> =
+  new Set<CharacterId>(["astrabun", "tidefin"]);
 
+/**
+ * Where each tail leaves the lower back from behind (after its mirroring):
+ * the point it turns on, measured on the art (a spot both the tail and the
+ * body paint solidly).
+ */
+const REAR_TAIL_ROOTS: Partial<Record<CharacterId, [number, number]>> = {
+  voltkit: [102, 150],
+  cindrake: [102, 150],
+  auralynx: [100, 148],
+  mystowl: [101, 150],
+  terradon: [98, 160],
+  duskveil: [77, 146],
+  pyranda: [81, 146],
+  halcyra: [108, 161],
+  shadopus: [98, 144],
+};
 /** Authored joints, before the same cute-proportion transform as the front art. */
 export function profilePivot(
   id: CharacterId,
@@ -127,7 +162,10 @@ export function profilePivot(
         armR: [128, 122],
         legL: [82, 151],
         legR: [118, 151],
-        tail: [id === "duskveil" ? 123 : 100, 146],
+        // From behind the tail is mirrored (creatureLayers), so it comes
+        // out on the same side of the body as from the front; it turns
+        // where it leaves the lower back (REAR_TAIL_ROOTS).
+        tail: REAR_TAIL_ROOTS[id] ?? [100, 146],
         wings: id === "auralynx" ? [100, 115] : [100, 126],
       }
     : {
@@ -159,6 +197,9 @@ export function profilePartBounds(
   // Shadopus's tentacle tips curl below the usual leg box.
   if (id === "shadopus" && part === "legL") return [50, 135, 90, 58];
   if (id === "shadopus" && part === "legR") return [60, 135, 90, 58];
+  // From behind, Tidefin's fin-blade rises past the usual arm box.
+  if (id === "tidefin" && _dir === "up" && part === "armR")
+    return [32, 92, 136, 87];
   // Astrabun carries its mallet in the near paw (over the shoulder in profile;
   // its head reaches back past x 32 facing right).
   if (id === "astrabun" && part === "armR") return [24, 60, 158, 119];
@@ -201,6 +242,16 @@ export function creatureProfile(
 ): { layers: Record<CreaturePart, string>; defs: string } {
   const { palette: p, prefix, mood, eye, expression } = drawing;
   const back = direction === "up";
+  /**
+   * Whether the champion's own left side faces the viewer: true facing
+   * left (the view shows its left side), false facing right (the same
+   * drawing mirrored shows its right side). A piece worn on one side (a
+   * magnet on one ear, a visor over one eye, a bracer on one arm) goes on
+   * the near side only when that is its side, so the side views agree with
+   * the front. Held props stay in the near paw either way, which the
+   * attacks swing.
+   */
+  const leftNear = direction === "left";
   const body = `url(#${prefix}-body)`,
     face = `url(#${prefix}-face)`,
     pearl = `url(#${prefix}-pearl)`,
@@ -441,9 +492,11 @@ export function creatureProfile(
         path("M115 73L127 60L122 77Z", p.mid, ' stroke="none"') +
         line("M116 73l8-9", p.light, 1.4, 0.6);
     if (!back)
+      // The far horn stands just ahead of the near one, its base behind the
+      // head: seen side on, the two horns are side by side across the head.
       profiles.earFar =
-        path("M77 77Q73 65 58 50L64 81Z", p.dark) +
-        path("M69 73L62 59L67 76Z", p.mid, ' stroke="none"');
+        path("M93 76Q97 63 117 49L111 81Z", p.dark) +
+        path("M101 72L112 59L107 76Z", p.mid, ' stroke="none"');
     profiles.flame = back
       ? path(
           "M76 64Q60 40 82 15Q80 39 96 43Q89 17 109 4Q104 31 119 38Q127 24 128 19Q145 46 127 65Z",
@@ -487,17 +540,30 @@ export function creatureProfile(
       );
     }
     profiles.wings = back
-      ? path("M77 122L58 112L63 142L81 150Z", p.accent) +
-        path("M123 122L142 112L137 142L119 150Z", p.accent)
+      ? // Sprouting up and out from its shoulder blades, as from the front.
+        path(
+          "M84 126Q58 108 46 86Q60 94 64 90Q66 102 74 100Q72 112 88 120Z",
+          p.accent,
+        ) +
+        path(
+          "M116 126Q142 108 154 86Q140 94 136 90Q134 102 126 100Q128 112 112 120Z",
+          p.accent,
+        ) +
+        line("M80 118Q64 104 52 92M120 118Q136 104 148 92", p.glow, 1.8, 0.7)
       : path(
           "M115 124Q134 115 146 97Q144 114 150 111Q147 126 136 132Q140 141 119 146Z",
           p.accent,
         ) + line("M120 137Q136 122 143 107", p.glow, 1.8, 0.7);
-    // The wrist band is part of the near forearm, so it follows the paw.
-    if (!back)
+    // The wrist band is on its right forearm (the front's left), so it
+    // follows that paw: the near one facing right, the far one facing left.
+    if (!back && !leftNear)
       profiles.armR +=
         path("M101 139Q111 143 121 139V146Q111 150 101 146Z", p.accent) +
         e(111, 144, 2, 2, p.glow, ' stroke="none"');
+    if (!back && leftNear)
+      profiles.armL +=
+        path("M67 139Q77 143 87 139V146Q77 150 67 146Z", p.accent) +
+        e(77, 144, 2, 2, p.glow, ' stroke="none"');
     if (back)
       profiles.body += [121, 137, 153]
         .map((y) => path(`M91 ${y + 5}L100 ${y - 5}L109 ${y + 5}Z`, p.accent))
@@ -560,6 +626,16 @@ export function creatureProfile(
           : "M78 143Q101 152 122 143L123 152Q103 162 78 152Z",
         p.accent,
       ) + (back ? "" : path("M113 152Q130 158 135 171L118 161Z", p.accent));
+    if (back)
+      // The fin-blade, held beside it as from the front (the arms are
+      // mirrored from behind: REAR_ARMS_MIRRORED).
+      profiles.armR =
+        '<g data-held="1">' +
+        path("M124 152Q128 124 145 98Q157 122 137 153Z", jewel) +
+        line("M130 148l12-42", "#ffffff", 1.5, 0.7) +
+        "</g>" +
+        profiles.armR +
+        path("M118 150h20v6H118Z", "#ffe7c2");
     if (!back)
       profiles.armR =
         // The fin-blade, marked as held (SkinArt.heldOff).
@@ -872,8 +948,9 @@ export function creatureProfile(
           : "M108 98Q114 78 132 78Q148 80 156 100Q146 94 136 96Q126 88 116 96Z",
         p.glow,
       ) +
-      flower(back ? 76 : 124, back ? 116 : 90) +
-      flower(back ? 126 : 150, back ? 120 : 104, "#ffffff") +
+      // From behind, the white flower sits by the crystals, as from the front.
+      flower(back ? 124 : 124, back ? 116 : 90) +
+      flower(back ? 76 : 150, back ? 120 : 104, "#ffffff") +
       path(
         back
           ? "M56 120L60 96L67 110L72 92L76 118Z"
@@ -1052,7 +1129,7 @@ export function creatureProfile(
         p.light,
         ' stroke="none"',
       );
-    const magnet = (x: number, y: number) =>
+    const magnet = (x: number, y: number, side = 1) =>
       path(
         `M${x - 10} ${y + 12}Q${x - 10} ${y} ${x} ${y}Q${x + 10} ${y} ${x + 10} ${y + 12}L${x + 5} ${y + 12}Q${x + 5} ${y + 5} ${x} ${y + 5}Q${x - 5} ${y + 5} ${x - 5} ${y + 12}Z`,
         "#e8473f",
@@ -1061,7 +1138,7 @@ export function creatureProfile(
         `M${x - 10} ${y + 12}H${x - 5}V${y + 16}H${x - 10}ZM${x + 5} ${y + 12}H${x + 10}V${y + 16}H${x + 5}Z`,
         "#e6ecf5",
       ) +
-      star(x + 14, y, 4);
+      star(x + 14 * side, y, 4);
     const coil = (x: number) =>
       [138, 144, 150]
         .map((y) =>
@@ -1070,7 +1147,9 @@ export function creatureProfile(
         .join("");
     if (back) {
       profiles.ears = ear(70, 26, -14) + ear(130, 26, 14);
-      profiles.flame = magnet(124, 36);
+      // On the same ear as from the front: its left, on the viewer's left
+      // from behind.
+      profiles.flame = magnet(76, 36, -1);
       profiles.head = e(100, 88, 40, 33, face) + shine(76, 71, 22);
       profiles.tail = bandedTail(
         "M104 150Q146 158 154 128Q158 104 142 92Q130 80 142 62Q150 50 166 52",
@@ -1080,7 +1159,8 @@ export function creatureProfile(
     } else {
       profiles.ears = ear(112, 24, 6);
       profiles.earFar = ear(90, 28, -2);
-      profiles.flame = magnet(114, 30);
+      // On its left ear: the near ear facing left, the far one facing right.
+      profiles.flame = leftNear ? magnet(114, 30) : magnet(90, 34, -1);
       profiles.head =
         path(
           "M128 88Q127 60 102 56Q80 52 68 66Q62 74 62 84Q56 90 52 94Q49 98 53 100Q59 104 66 104Q72 116 90 120Q118 122 126 102Z",
@@ -1153,7 +1233,9 @@ export function creatureProfile(
       profiles.tail = tail(false);
       profiles.body =
         e(100, 139, 29, 29) + line("M82 132q18 8 36 0", marks.mark, 5, 0.3);
-      profiles.scarf = line("M74 122L126 156", "#6b3a1e", 6);
+      // Over its right shoulder (the viewer's right from behind) down to
+      // its left hip, as it crosses its chest from the front.
+      profiles.scarf = line("M126 122L74 156", "#6b3a1e", 6);
     } else {
       profiles.ears = ear(114, 4);
       profiles.earFar = ear(92, -4);
@@ -1268,9 +1350,11 @@ export function creatureProfile(
         "#ffffff",
         ' opacity=".9" stroke="none"',
       );
+      // The far fin sweeps back as the near one does, behind the body.
       profiles.armL = flap(
-        "M92 128Q72 112 60 120Q54 132 68 142Q82 146 92 138Z",
-        "M88 132Q76 124 64 124",
+        // Its root covers the shoulder joint it turns on (85, 124).
+        "M76 118Q106 102 132 112Q140 126 124 138Q104 146 76 134Z",
+        "M96 128Q112 118 128 116",
       );
       profiles.armR = flap(
         "M106 128Q128 108 146 118Q152 134 134 146Q118 150 106 140Z",
@@ -1355,8 +1439,17 @@ export function creatureProfile(
         '</g><g data-swap="1">' +
         path("M84 60L89 67L84 74L79 67Z", jewel) +
         e(84, 67, 8, 8, halo, ' stroke="none" opacity=".6"') +
-        e(80, 93, 17, 17, "none", ` stroke="${p.glow}" stroke-width="2.6"`) +
-        line("M96 98Q103 104 99 111", p.glow, 1.6) +
+        // The visor rides its left eye: hidden on the far side facing right.
+        (leftNear
+          ? e(
+              80,
+              93,
+              17,
+              17,
+              "none",
+              ` stroke="${p.glow}" stroke-width="2.6"`,
+            ) + line("M96 98Q103 104 99 111", p.glow, 1.6)
+          : "") +
         "</g>";
       profiles.body =
         e(100, 121, 20, 17) +
@@ -1443,7 +1536,8 @@ export function creatureProfile(
       profiles.scarf =
         path("M72 120Q96 132 124 120L126 130Q96 144 74 130Z", "#ffffff") +
         line("M74 125Q96 137 124 125", "#ff8f6b", 2, 0.85) +
-        path("M118 126L130 152L120 152L112 130Z", "#ffffff");
+        // The towel's end hangs on its left: behind it facing right.
+        (leftNear ? path("M118 126L130 152L120 152L112 130Z", "#ffffff") : "");
     }
   }
   if (id === "astrabun") {
@@ -1457,12 +1551,16 @@ export function creatureProfile(
       path(`M${x} 76L${x - 2} 104L${x + 4} 105L${x + 6} 76Z`, p.glow) +
       line(`M${x - 8} 82Q${x + 6} 82 ${x + 22} 86`, "#ffffff", 1.6, 0.5);
     if (back) {
+      // The folded ear is its left, as from the front: the viewer's left
+      // from behind.
       profiles.ears =
+        '<g transform="matrix(-1 0 0 1 200 0)">' +
         path("M78 64Q64 30 72 8Q84 4 88 30Q90 50 90 62Z") +
         path(
           "M110 62Q110 40 118 22Q124 12 134 14Q132 24 126 22Q124 34 124 64Z",
         ) +
-        path("M118 22Q128 6 146 8Q140 18 128 22Z");
+        path("M118 22Q128 6 146 8Q140 18 128 22Z") +
+        "</g>";
       profiles.head = e(100, 88, 39, 33, face) + shine(76, 71, 22);
       profiles.armR = `<g data-held="1">${mallet(140)}</g>` + profiles.armR;
       // The cotton tail sits over the back.
@@ -1477,14 +1575,17 @@ export function creatureProfile(
           inner,
           ' stroke="none"',
         ) +
-        path("M114 12Q126 2 142 6Q136 16 120 18Z");
+        // Its left ear folds at the tip: the near ear facing left, the far
+        // one facing right.
+        (leftNear ? path("M114 12Q126 2 142 6Q136 16 120 18Z") : "");
       profiles.earFar =
         path("M86 60Q78 30 84 10Q94 6 96 30Q98 46 96 62Z") +
         path(
           "M88 54Q83 34 87 16Q92 18 92 32Q93 44 92 54Z",
           inner,
           ' stroke="none"',
-        );
+        ) +
+        (leftNear ? "" : path("M88 14Q100 2 118 6Q112 16 94 20Z"));
       profiles.head =
         e(94, 88, 34, 33, face) +
         path("M58 98Q61 95 64 98Q61 101 58 98Z", "#ff8fb8", ' stroke="none"') +
@@ -1504,7 +1605,8 @@ export function creatureProfile(
         ) + star(86, 62, 3);
       // Carried over the near shoulder.
       profiles.armR =
-        `<g transform="rotate(35 112 154)"><g data-held="1">${mallet(112)}</g></g>` + profiles.armR;
+        `<g transform="rotate(35 112 154)"><g data-held="1">${mallet(112)}</g></g>` +
+        profiles.armR;
       profiles.tail =
         e(128, 150, 13, 12, "#ffffff") +
         e(124, 146, 5, 4, "#ffffff", ' stroke="none" opacity=".9"');
@@ -1517,11 +1619,13 @@ export function creatureProfile(
       e(x, y + 1, 5, 5, p.dark, ' opacity=".45" stroke="none"');
     const claws = (x: number) =>
       line(`M${x - 6} 156l-1 5M${x} 157v5M${x + 6} 156l1 5`, "#f4ead8", 2.6);
+    // The pebble sits on its left (the viewer's right from the front, left
+    // from behind).
     profiles.flame =
-      e(back ? 112 : 106, 60, 9, 6, stone) +
+      e(back ? 88 : 106, 60, 9, 6, stone) +
       path(
         back
-          ? "M104 58Q108 50 116 54Q112 58 104 58Z"
+          ? "M96 58Q92 50 84 54Q88 58 96 58Z"
           : "M98 58Q102 50 110 54Q106 58 98 58Z",
         p.glow,
         ' stroke="none"',
@@ -1531,21 +1635,22 @@ export function creatureProfile(
     if (back) {
       profiles.ears = ear(64) + ear(136);
       profiles.head = e(100, 90, 44, 32, face) + shine(72, 72, 26);
-      // The boulder-hard rump plate covers its whole back.
+      // The boulder-hard rump plate covers its whole back, and its top
+      // edge the nape (it's drawn over the head: profilePartOrder).
       profiles.wings =
         path(
-          "M50 156Q40 120 58 102Q76 88 100 88Q124 88 142 102Q160 120 150 156Q130 172 100 172Q70 172 50 156Z",
+          "M50 156Q40 124 58 112Q76 104 100 104Q124 104 142 112Q160 124 150 156Q130 172 100 172Q70 172 50 156Z",
           stone,
         ) +
         line(
-          "M70 108L82 122L76 136M134 106L122 120L128 134M64 150L76 156M100 92V104",
+          "M70 118L82 130L76 142M134 116L122 128L128 140M64 152L76 158M100 108V118",
           p.dark,
           1.8,
           0.45,
         ) +
-        path("M58 108Q72 94 88 98Q80 106 62 112Z", p.glow, ' opacity=".9"') +
+        path("M58 118Q72 106 88 108Q80 114 62 120Z", p.glow, ' opacity=".9"') +
         path(
-          "M126 98Q140 98 146 112Q136 108 124 104Z",
+          "M126 108Q140 108 146 120Q136 116 124 112Z",
           p.glow,
           ' opacity=".9"',
         );
@@ -1641,7 +1746,11 @@ export function creatureProfile(
         tentacle(110, 150, 130, 176, 128, 160) +
         tentacle(104, 154, 108, 182, 100, 170);
       profiles.body = e(100, 136, 26, 22);
-      profiles.tail = "";
+      // The curled tentacle, behind it as from the front (and on its left:
+      // back tails are mirrored in creatureLayers).
+      const curl = "M104 140Q146 150 154 116Q158 96 142 92";
+      profiles.tail =
+        line(curl, p.dark, 15) + line(curl, body, 11.5) + e(142, 92, 5.6, 5.6);
     } else {
       // The mantle swells up and back from the face.
       profiles.head =
@@ -1738,7 +1847,10 @@ export function creatureProfile(
           10,
         );
       // The scale mantle down its back, and the tail curling out below it.
+      // The tail curls out on its left, as from the front: the viewer's
+      // left from behind.
       profiles.wings =
+        '<g transform="matrix(-1 0 0 1 200 0)">' +
         path(
           "M112 158Q150 170 166 146Q176 126 162 112Q154 108 150 118Q160 130 150 144Q138 154 112 150Z",
           leaves,
@@ -1752,6 +1864,7 @@ export function creatureProfile(
           6,
           8,
         ) +
+        "</g>" +
         path(
           "M66 140Q62 108 100 102Q138 108 134 140Q120 156 100 156Q80 156 66 140Z",
           leaves,
@@ -1965,7 +2078,13 @@ export function creatureProfile(
         e(direction === "right" ? 200 - px : px, py, 12, 13) + profiles.body;
     }
   }
-  if (profiles.tail) {
+  // The disc that fills the tail's joint as it swings. From behind the tail
+  // lies over the body, which already fills it, and the disc would show
+  // (but Duskveil's cord keeps a small knot where it leaves the cloak).
+  if (back && id === "duskveil")
+    profiles.tail =
+      e(123, 146, 3.5, 3.5, p.dark, ' stroke="none"') + profiles.tail;
+  if (profiles.tail && !back) {
     const [px, py] = profilePivot(id, direction, "tail")!;
     profiles.tail =
       e(
@@ -1976,6 +2095,7 @@ export function creatureProfile(
         id === "duskveil" ? p.dark : body,
       ) + profiles.tail;
   }
+
   for (const part of Object.keys(profiles) as CreaturePart[]) {
     if (!profiles[part]) continue;
     const canonical = profiles[part];

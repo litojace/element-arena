@@ -26,28 +26,28 @@ export const skills = {
   // Voltkit
   "skills.role.voltkit": "Ranged speedster",
   "skills.bio.voltkit":
-    "A sugar-glider kit that stores static in its antennae. Glides over trouble and stays deadly at range.",
+    "A sugar-glider kit packing static in its antennae. Glides over trouble, shockingly deadly at range.",
   "skills.name.spark-dart": "Spark Dart",
   "skills.text.spark-dart": "A fast electric bolt.",
   "skills.name.static-lance": "Static Lance",
-  "skills.text.static-lance": "A fast bolt toward your aim. Briefly paralyses.",
+  "skills.text.static-lance": "A fast bolt toward your aim. Briefly paralyzes.",
   "skills.name.lightning-rod": "Lightning Rod",
   "skills.text.lightning-rod":
-    "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralysed. Walls cut the line.",
+    "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralyzed. Walls cut the line.",
   "skills.name.static-glide": "Static Glide",
   "skills.text.static-glide":
     "A pop shoves and slows nearby enemies, then you glide: airborne and 30% faster.",
   "skills.name.thunderstorm": "Thunderstorm",
   "skills.text.thunderstorm":
-    "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyses.",
+    "Four bolts strike the enemy nearest your aim, anywhere on the court. Each paralyzes.",
   "skills.combo.voltkit": "Charged",
   "skills.combo.voltkit.text":
-    "Static Glide charges Voltkit. A Static Lance thrown while Charged stuns instead of paralysing.",
+    "Static Glide charges Voltkit. A Static Lance thrown while Charged stuns instead of paralyzing.",
 
   // Cindrake
   "skills.role.cindrake": "Burst damage fighter",
   "skills.bio.cindrake":
-    "A stout magma newt with a living flame crest. Layers burns and hits hardest up close.",
+    "A stout magma newt with a living flame crest. Layers burns, hits hardest up close. Small but spicy.",
   "skills.name.cinder-snap": "Cinder Snap",
   "skills.text.cinder-snap": "A short burst of fire in front of you.",
   "skills.name.crest-flare": "Crest Flare",
@@ -68,7 +68,7 @@ export const skills = {
   // Tidefin
   "skills.role.tidefin": "Agile assassin",
   "skills.bio.tidefin":
-    "An axolotl duelist in a river sash. The quickest fighter; pokes, slips away, regrows, then finishes.",
+    "An axolotl duelist in a river sash. Fastest one here: pokes, slips away, regrows, then finishes you.",
   "skills.name.tide-needle": "Tide Needle",
   "skills.text.tide-needle": "A fast water bolt.",
   "skills.name.gill-siphon": "Gill Siphon",
@@ -90,7 +90,7 @@ export const skills = {
   // Auralynx
   "skills.role.auralynx": "Counter specialist",
   "skills.bio.auralynx":
-    "A crystal-fisted lynx monk. Durable, patient and brutal against careless attacks.",
+    "A crystal-fisted lynx monk. Durable, patient, brutal on careless attacks. Swing wild, get bonked.",
   "skills.name.prism-jab": "Prism Jab",
   "skills.text.prism-jab": "A close-range energy punch.",
   "skills.name.prism-shot": "Prism Shot",
@@ -102,7 +102,7 @@ export const skills = {
     "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
   "skills.name.crystal-cage": "Crystal Cage",
   "skills.text.crystal-cage":
-    "A ring of crystal rises round you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
+    "A ring of crystal rises around you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
   "skills.combo.auralynx": "Primed",
   "skills.combo.auralynx.text":
     "Refract a shot with Facet Guard to prime Shatter Paw: 40% more damage and a longer stun.",
@@ -110,9 +110,9 @@ export const skills = {
   // Lumoth
   "skills.role.lumoth": "Versatile fighter",
   "skills.bio.lumoth":
-    "A fluffy moth that sheds glowing dust. Balanced at every range; Kindle turns pressure into a race.",
+    "A fluffy moth that sheds glowing dust. Balanced at every range; pop Kindle and every fight becomes a race.",
   "skills.name.glint": "Glint",
-  "skills.text.glint": "A glowing star bolt.",
+  "skills.text.glint": "A glowing little star bolt.",
   "skills.name.wing-dust": "Wing Dust",
   "skills.text.wing-dust": "Five motes of wing dust in a spread.",
   "skills.name.eyespot-flash": "Eyespot Flash",
@@ -131,7 +131,7 @@ export const skills = {
   // Mystowl
   "skills.role.mystowl": "High-power duelist",
   "skills.bio.mystowl":
-    "A floating three-eyed owl. Slow, heavy attacks; controls space with its third-eye ray, a silencing hush and its wing cloak.",
+    "A floating three-eyed owl that sees it all coming. Slow, heavy attacks; owns space with its third-eye ray, a silencing hush and its wing cloak.",
   "skills.name.mind-dart": "Mind Dart",
   "skills.text.mind-dart": "A psychic bolt.",
   "skills.name.third-eye-ray": "Third-Eye Ray",
@@ -139,7 +139,7 @@ export const skills = {
     "An instant beam toward your aim. Slows. Walls block it.",
   "skills.name.hush": "Hush",
   "skills.text.hush":
-    "Push back nearby enemies and Silence them: no skills for 1.2 seconds.",
+    "Push back nearby enemies and Silence them: no skills for 1.2 seconds. Shh.",
   "skills.name.wing-cloak": "Wing Cloak",
   "skills.text.wing-cloak": "Block 60% of damage for 3 seconds.",
   "skills.name.mind-maze": "Mind Maze",
@@ -152,7 +152,7 @@ export const skills = {
   // Terradon
   "skills.role.terradon": "Defensive tank",
   "skills.bio.terradon":
-    "A sleepy boulder tortoise who moves the ground itself: ricochets off the walls in its shell, shakes the court and wakes as a walking mountain.",
+    "A sleepy boulder tortoise who moves the ground itself. Ricochets off walls in its shell, shakes the court, then wakes up as a walking mountain.",
   "skills.name.boulder-swipe": "Boulder Swipe",
   "skills.text.boulder-swipe": "A wide swing in front of you.",
   "skills.name.shell-ricochet": "Shell Ricochet",
@@ -174,7 +174,7 @@ export const skills = {
   // Duskveil
   "skills.role.duskveil": "Trickster / area control",
   "skills.bio.duskveil":
-    "A hooded lantern wisp. Hangs its haunted lantern to hold ground, and strikes from the shadows at anything its ghostfire lights up.",
+    "A hooded lantern wisp, spooky but sweet. Hangs its haunted lantern to hold ground, then strikes from the shadows at anything its ghostfire lights up.",
   "skills.name.lantern-wisp": "Lantern Wisp",
   "skills.text.lantern-wisp": "A ghostly bolt.",
   "skills.name.shade-crawl": "Shade Crawl",
@@ -196,7 +196,7 @@ export const skills = {
   // Coilemur
   "skills.role.coilemur": "Grappler",
   "skills.bio.coilemur":
-    "A ring-tailed lemur whose striped tail is a living electromagnet. Yanks runners in, then won't let go.",
+    "A ring-tailed lemur whose tail is a living electromagnet. Yanks runners back in and won't let go. Clingy.",
   "skills.name.coil-swipe": "Coil Swipe",
   "skills.text.coil-swipe": "A quick crackling swipe in front of you.",
   "skills.name.magnet-lash": "Magnet Lash",
@@ -204,10 +204,10 @@ export const skills = {
     "Crack your tail toward your aim: the first enemy hit is dragged to you.",
   "skills.name.static-clamp": "Static Clamp",
   "skills.text.static-clamp":
-    "Clamp a charge on the enemy in front. It goes off a moment later, paralysing and arcing to enemies nearby.",
+    "Clamp a charge on the enemy in front. It goes off a moment later, paralyzing and arcing to enemies nearby.",
   "skills.name.live-wire": "Live Wire",
   "skills.text.live-wire":
-    "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyses it.",
+    "Run 30% faster and wire the enemy nearest your aim for 2.5 seconds. If it gets too far, the wire yanks it back and paralyzes it.",
   "skills.name.electromagnet": "Electromagnet",
   "skills.text.electromagnet":
     "For 2 seconds, drag every nearby enemy toward you and shock them.",
@@ -218,7 +218,7 @@ export const skills = {
   // Pyranda
   "skills.role.pyranda": "Artillery",
   "skills.bio.pyranda":
-    "A shy red panda, the “fire fox”, with a flame at the tip of its tail. Lobs burning chestnuts from the back line and curls up in its tail when caught.",
+    "A shy red panda, the “fire fox”, with a flame at the tip of its tail. Lobs burning chestnuts from the back line and hides in its fluffy tail when caught.",
   "skills.name.ember-lob": "Ember Lob",
   "skills.text.ember-lob":
     "A long-range ember. Knocks back enemies it hits up close.",
@@ -241,7 +241,7 @@ export const skills = {
   // Glacelle
   "skills.role.glacelle": "Frost controller",
   "skills.bio.glacelle":
-    "A floating sea angel from the ice shelf. Slows, then freezes you solid; the only champion with true Freeze.",
+    "A floating sea angel from the ice shelf, cute and very cold. Slows, then freezes you solid; the only champion with true Freeze.",
   "skills.name.rime-shard": "Rime Shard",
   "skills.text.rime-shard": "A small shard of ice.",
   "skills.name.black-ice": "Black Ice",
@@ -263,7 +263,7 @@ export const skills = {
   // Halcyra
   "skills.role.halcyra": "Marksman",
   "skills.bio.halcyra":
-    "A kingfisher who focuses aura through a crystal beak. The longest reach in the arena, and the frailest body.",
+    "A kingfisher focusing aura through a crystal beak. Longest reach in the arena, frailest body. Pure sniper.",
   "skills.name.aura-quill": "Aura Quill",
   "skills.text.aura-quill":
     "A fast, long-range feather: up to 50% more damage the farther it flies.",
@@ -286,7 +286,7 @@ export const skills = {
   // Sunbara
   "skills.role.sunbara": "Support",
   "skills.bio.sunbara":
-    "A capybara who bathes in sunlight with a glowing yuzu on its head. Everyone's friend; heals teammates from afar.",
+    "A capybara who sunbathes with a glowing yuzu on its head. Everyone's bestie; heals the team from afar.",
   "skills.name.sunseed": "Sunseed",
   "skills.text.sunseed": "A warm seed of light.",
   "skills.name.yuzu-toss": "Yuzu Toss",
@@ -294,7 +294,7 @@ export const skills = {
     "A bursting yuzu: you heal a fifth of the damage it deals.",
   "skills.name.warm-spring": "Warm Spring",
   "skills.text.warm-spring":
-    "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half.",
+    "Open a warm spring at your aim for 3.5 seconds: it heals allies inside, and you for half. So cozy.",
   "skills.name.daybreak": "Daybreak",
   "skills.text.daybreak": "A flash of light around you that briefly stuns.",
   "skills.name.sunlink": "Sunlink",
@@ -329,9 +329,9 @@ export const skills = {
   // Wombolder
   "skills.role.wombolder": "Charger",
   "skills.bio.wombolder":
-    "A wombat with a rump like a boulder. Bulldozes in, blocks with its back end, and never stops digging.",
+    "A wombat with a boulder of a rump. Bulldozes in, blocks with it (yes, really), never stops digging.",
   "skills.name.rump-bump": "Rump Bump",
-  "skills.text.rump-bump": "A wide shove with the rump.",
+  "skills.text.rump-bump": "A wide shove of the mighty rump.",
   "skills.name.burrow-rush": "Burrow Rush",
   "skills.text.burrow-rush":
     "Charge toward your aim: the first enemy hit is knocked back and stunned, harder into a wall.",
@@ -370,9 +370,9 @@ export const skills = {
     "Ink Jet inks (and blinds) enemies. Ink Strike deals 40% more to Inked targets.",
 
   // Pangrove
-  "skills.role.pangrove": "Armoured burrower",
+  "skills.role.pangrove": "Armored burrower",
   "skills.bio.pangrove":
-    "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
+    "A pangolin whose scales are living leaves. Three armor plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
   "skills.name.scale-swipe": "Scale Swipe",
   "skills.text.scale-swipe": "A swipe of leafy scales in front of you.",
   "skills.name.tongue-grapple": "Tongue Grapple",
@@ -380,7 +380,7 @@ export const skills = {
     "A sticky tongue: the first enemy hit is slowed and you zip to it. Hit a wall and you zip to the wall.",
   "skills.name.scale-shrapnel": "Scale Shrapnel",
   "skills.text.scale-shrapnel":
-    "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
+    "Shed two armor plates as a fan of blades: more blades the more plates you have. They grow back.",
   "skills.name.tunnel": "Tunnel",
   "skills.text.tunnel":
     "Dig underground for up to 1 second (cast again to come up): nothing can hit you. Coming up flings nearby enemies and regrows a plate.",
@@ -394,7 +394,7 @@ export const skills = {
   // Mossloth
   "skills.role.mossloth": "Time gardener",
   "skills.bio.mossloth":
-    "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and lazily swaps places.",
+    "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and swaps places. Lazily, of course.",
   "skills.name.seed-spit": "Seed Spit",
   "skills.text.seed-spit": "Spit a hard seed.",
   "skills.name.seedling": "Seedling",
@@ -414,7 +414,7 @@ export const skills = {
     "A seedling set off by an enemy with a harmful status (in Sloth Time, slowed by a swap, rooted) deals 40% more.",
 
   // Passives
-  "skills.passive.plates": "Armour Plates",
+  "skills.passive.plates": "Armor Plates",
   "skills.passive.plates.text":
     "Three leaf plates on your back. A hit of 10 damage or more breaks one, and only 40% of it gets through. After 2.5 seconds without taking damage they grow back, one every 2 seconds. Scale Shrapnel spends them; coming up from Tunnel grows one back.",
   "skills.passive.moss": "Moss",
@@ -562,7 +562,7 @@ export const skills = {
   "skills.rite.coilemur-hot-coil.text":
     "Coil Swipe deals 14 damage instead of 12.",
   "skills.rite.coilemur-quick-lash": "Quick Lash",
-  "skills.rite.coilemur-quick-lash.text": "Magnet Lash cooldown 12s → 9s.",
+  "skills.rite.coilemur-quick-lash.text": "Magnet Lash cooldown 11s → 9s.",
   "skills.rite.coilemur-superconductor": "Superconductor",
   "skills.rite.coilemur-superconductor.text":
     "Electromagnet is 25% wider and pulls harder.",
@@ -697,7 +697,7 @@ export const skills = {
   "skills.rite.mossloth-wide-bubble": "Wide Bubble",
   "skills.rite.mossloth-wide-bubble.text": "Sloth Time's bubble is 20% wider.",
   "skills.rite.mossloth-lazier": "Lazier",
-  "skills.rite.mossloth-lazier.text": "Lazy Swap cooldown 12s → 9s.",
+  "skills.rite.mossloth-lazier.text": "Lazy Swap cooldown 11s → 9s.",
   "skills.rite.mossloth-hard-seed": "Hard Seed",
   "skills.rite.mossloth-hard-seed.text":
     "Seed Spit deals 10 damage instead of 9.",

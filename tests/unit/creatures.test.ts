@@ -58,7 +58,7 @@ it("pins roster health (champion balance overhaul) and movement speeds", () => {
     wombolder: [173, 232],
     shadopus: [132, 278],
     pangrove: [137, 245],
-    mossloth: [148, 240],
+    mossloth: [146, 240],
   };
   for (const [id, stats] of Object.entries(baseline)) {
     const c = CHARACTERS[id as CharacterId];

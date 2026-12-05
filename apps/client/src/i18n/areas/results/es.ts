@@ -54,6 +54,8 @@ const lines: Lines<typeof results> = {
   "results.mastery.reward": "Premio {tier}: {reward}",
   "results.mastery.next": "{tier} en {at}: {reward}",
   "results.mastery.top": "El tier más alto",
+  "results.mastery.easy":
+    "Los bots en {easy} no cuentan para la maestría: prueba {normal} o {hard}",
 
   "results.coins.label": "Monedas",
   "results.coins.note": "Directo a tu billetera",

@@ -6,8 +6,9 @@ import { COINS, PVP_XP } from "../../packages/shared/src/shop";
 // PvP rewards in every mode (migration 20261201120000, docs/pvp-rewards.md):
 // against people a win pays 20 coins and 130 XP, a loss 10 and 80, a
 // free-for-all loss that took a round 14 and 100 (XP from migration
-// 20261206120000, PVP_XP); 15 paid matches a day,
-// shared with Quick Match's stand-in bot (5 a win). Bot matches keep 25 XP.
+// 20261206120000, PVP_XP); 15 paid matches a day. Quick Match's stand-in
+// bot pays 5 a win under its own cap (20261206130000). Bot matches keep
+// 25 XP.
 const MIGRATION = "20261201120000_pvp_rewards.sql";
 let db: PGlite;
 const player = "00000000-0000-4000-8000-000000001201";
@@ -143,7 +144,8 @@ it("pays 15 matches a day, then still records XP and missions", async () => {
   expect(await matchXp()).toHaveLength(17);
 });
 
-it("Quick Match's stand-in bot still pays 5 a win, under the same cap", async () => {
+it("Quick Match's stand-in bot pays 5 a win under its own cap, not the PvP one", async () => {
+  // Migration 20261206130000: it used to use up the 15 paid matches.
   const bot = async () => ({
     id: `quick-${++serial}`,
     kind: "match",
@@ -157,10 +159,17 @@ it("Quick Match's stand-in bot still pays 5 a win, under the same cap", async ()
       }),
     ],
   });
-  for (let i = 0; i < 14; i++) await record(await match());
-  await record(await bot());
-  await record(await bot());
-  expect(await pvpCoins()).toEqual([...Array(14).fill(10), COINS.quickBotWin]);
+  for (let i = 0; i < COINS.quickBotPerDay + 2; i++) await record(await bot());
+  const quick = (
+    await db.query<{ amount: number }>(
+      "select amount from public.arena_coin_ledger where player_id=$1 and reason='quick-bot'",
+      [player],
+    )
+  ).rows.map((r) => r.amount);
+  expect(quick).toEqual(Array(COINS.quickBotPerDay).fill(COINS.quickBotWin));
+  // Matches against people still pay all 15.
+  for (let i = 0; i < 16; i++) await record(await match());
+  expect(await pvpCoins()).toHaveLength(COINS.pvpMatchesPaidPerDay);
 });
 
 it("bot matches keep 25 XP and no coins from the menu", async () => {
