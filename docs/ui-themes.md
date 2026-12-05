@@ -379,18 +379,18 @@ game was yellow):
   list's badges) and never a new hex. All are light, so ink goes on them.
   None is red (leaving), gold (the main action) or cream (chosen).
 
-  | Token             | Mode                     | Why this colour                   |
-  | ----------------- | ------------------------ | --------------------------------- |
-  | `--mode-duel`     | Quick Match, 1v1 Duel    | sky blue: one on one, clear       |
-  | `--mode-teams`    | 2v2 Teams                | coral: two sides, warm            |
-  | `--mode-ffa`      | Free-for-all             | violet: everyone against everyone |
-  | `--mode-roulette` | Roulette                 | hazard yellow, its striped card   |
-  | `--mode-bots`     | Vs AI                    | steel blue: the machine           |
-  | `--mode-practice` | Practice                 | sand: the training ground         |
-  | `--mode-raids`    | Raids                    | ember orange: boss fire           |
-  | `--mode-spire`    | The Spire                | teal: the tower's crystal light   |
-  | `--mode-plaza`    | The Plaza                | leaf green: the park              |
-  | `--mode-room`     | A private or custom room | periwinkle: your own space        |
+  | Token             | Mode                     | Colour   | Where the game already shows it                                                                                    |
+  | ----------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
+  | `--mode-duel`     | Quick Match, 1v1 Duel    | sky blue | PLAY's Quick Match card (owner-approved, 5 Dec)                                                                    |
+  | `--mode-teams`    | 2v2 Teams                | coral    | PLAY's 2v2 card (owner-approved, 5 Dec)                                                                            |
+  | `--mode-ffa`      | Free-for-all             | pink     | none before; moved off violet, which the Spire owns                                                                |
+  | `--mode-roulette` | Roulette                 | yellow   | PLAY's Roulette card, its hazard stripes                                                                           |
+  | `--mode-bots`     | Vs AI                    | steel    | none before (the machine); its levels use the severity ramp                                                        |
+  | `--mode-practice` | Practice                 | sand     | none before (the training ground)                                                                                  |
+  | `--mode-raids`    | Raids                    | ember    | none as a mode: each raid wears its boss's colour; ember for boss fire                                             |
+  | `--mode-spire`    | The Spire                | violet   | the Lobby's Spire card (edge and kicker, since 27 Nov), which now reads this token; `--mode-spire-deep` its shadow |
+  | `--mode-plaza`    | The Plaza                | leaf     | the Plaza's grass (`#4fae46`), lightened so ink reads on it                                                        |
+  | `--mode-room`     | A private or custom room | teal     | none before (your own space)                                                                                       |
 
   A big card takes its mode's colour as its whole field. A row of small
   tiles shares one ink style and carries the colour only on its icon's
