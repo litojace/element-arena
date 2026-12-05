@@ -53,6 +53,8 @@ const lines: Lines<typeof results> = {
   "results.mastery.reward": "{tier}報酬：{reward}",
   "results.mastery.next": "{at}試合で{tier}：{reward}",
   "results.mastery.top": "最高段階",
+  "results.mastery.easy":
+    "{easy}BOTは熟練度に入らないよ：{normal}か{hard}でどうぞ",
 
   "results.coins.label": "コイン",
   "results.coins.note": "お財布にイン！",

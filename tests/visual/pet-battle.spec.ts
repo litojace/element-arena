@@ -89,9 +89,13 @@ const pet = (page: Page) =>
           height: box.bottom - box.top,
           x: (box.left + box.right) / 2,
           me: me ? { x: me.x as number } : null,
-          texts: scene.children.list.filter(
-            (c: any) => c.type === "Text" && c.active,
-          ).length as number,
+          // Popups float on their own or in a group (an ultimate's name
+          // rides in a container with its band, kept inside the view).
+          texts: scene.children.list
+            .flatMap((c: any) =>
+              c.type === "Container" && c.active ? c.list : [c],
+            )
+            .filter((c: any) => c.type === "Text" && c.active).length as number,
         }
       : null;
   });

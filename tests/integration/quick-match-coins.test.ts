@@ -1,9 +1,11 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile, readdir } from "node:fs/promises";
 import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from "vitest";
+import { COINS } from "../../packages/shared/src/shop";
 
 // Quick Match's fallback bot (migration 20261119170000): a won match pays 5
-// coins under the shared PvP cap; bot matches from the menu still pay none.
+// coins, under its own cap of 5 a day since 20261206130000 (it shared the
+// PvP cap before); bot matches from the menu still pay none.
 let db: PGlite;
 const player = "00000000-0000-4000-8000-000000000171";
 let serial = 0;
@@ -40,11 +42,11 @@ const record = async (p: object) => {
   ]);
   await db.exec("reset role");
 };
-const pvpCoins = async () =>
+const quickCoins = async (reason = "quick-bot") =>
   (
     await db.query<{ amount: number }>(
-      "select amount from public.arena_coin_ledger where player_id=$1 and reason='pvp' order by id",
-      [player],
+      "select amount from public.arena_coin_ledger where player_id=$1 and reason=$2 order by id",
+      [player, reason],
     )
   ).rows.map((r) => r.amount);
 
@@ -75,19 +77,23 @@ it("a won Quick Match bot pays 5 coins, once per match", async () => {
   const r = await receipt();
   await record(r);
   await record(r);
-  expect(await pvpCoins()).toEqual([5]);
+  expect(await quickCoins()).toEqual([COINS.quickBotWin]);
+  // Not a paid match against people.
+  expect(await quickCoins("pvp")).toEqual([]);
 });
 
 it("menu bot matches, losses and abandoned matches pay no PvP coins", async () => {
   await record(await receipt({ quick: null }));
   await record(await receipt({ won: false }));
   await record(await receipt({ abandoned: true }));
-  expect(await pvpCoins()).toEqual([]);
+  expect(await quickCoins()).toEqual([]);
+  expect(await quickCoins("pvp")).toEqual([]);
 });
 
-it("shares the PvP cap of 15 paid matches a day (20261201120000)", async () => {
-  for (let i = 0; i < 17; i++) await record(await receipt());
-  expect(await pvpCoins()).toHaveLength(15);
+it("has its own cap of 5 wins a day (20261206130000)", async () => {
+  for (let i = 0; i < COINS.quickBotPerDay + 3; i++)
+    await record(await receipt());
+  expect(await quickCoins()).toHaveLength(COINS.quickBotPerDay);
 });
 
 it("still records missions and XP through the earlier function", async () => {

@@ -475,18 +475,51 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     await expect(page.locator("#lobby-slot-0 .lobby-member")).toContainText(
       "Pal",
     );
-    // You lead: your crown under your fighter, in the element pill's place.
-    await expect(page.locator("#lobby-host-name")).toHaveText("♛ You");
-    await expect(page.locator("#lobby-host-name")).toBeVisible();
-    await expect(page.locator("#lobby-fighter-element")).toBeHidden();
-    await expect(
-      page.locator("#lobby-slot-1 [data-lobby-action=invite]"),
-    ).toBeVisible();
-    // With one friend, one seat on each side: the third waits.
-    await expect(page.locator("#lobby-slot-2")).toBeHidden();
+    // One row (owner, 4 Dec, "kiểu 1"): the INVITE at the open end, you in
+    // the middle with your crown under you, Pal on your right. The
+    // nameplate folds away, and so do the rail's words and the cards.
+    const order = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".lobby-party > *")]
+          .filter((e) => !e.hidden && e.getBoundingClientRect().width > 0)
+          .sort(
+            (x, y) =>
+              x.getBoundingClientRect().left - y.getBoundingClientRect().left,
+          )
+          .map((e) => e.id),
+      );
+    await expect
+      .poll(order)
+      .toEqual(["lobby-invite", "lobby-fighter", "lobby-slot-0"]);
+    await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛You");
+    await expect(page.locator(".lobby-nameplate")).toBeHidden();
+    await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
+    await expect(page.locator(".lobby-cards")).toBeHidden();
+    await expect(page.locator(".lobby-tabs")).toBeVisible();
+    await expect(page.locator(".lobby-rail span").first()).toBeHidden();
+    // Everyone the same size, nobody covering another.
+    const row = () =>
+      page.evaluate(() =>
+        [
+          "#lobby-fighter",
+          ...[0, 1, 2].map((i) => `#lobby-slot-${i} .lobby-member-art`),
+        ]
+          .map((s) => document.querySelector(s))
+          .filter((e) => e && e.getBoundingClientRect().width > 0)
+          .map((e) => {
+            const b = e!.getBoundingClientRect();
+            return { l: b.left, r: b.right, w: b.width, b: b.bottom };
+          })
+          .sort((x, y) => x.l - y.l),
+      );
+    await settle(page);
+    for (const m of await row()) {
+      const first = (await row())[0];
+      expect(Math.abs(m.w - first.w)).toBeLessThanOrEqual(1);
+      expect(Math.abs(m.b - first.b)).toBeLessThanOrEqual(1);
+    }
     await snap(page, info, "lobby-party-844x390");
-    // A third player fills the right seat, and the fourth seat appears
-    // straight above it, clear of the fighter.
+    // A third player: Bo stands on your left, the INVITE moves to the right.
     await page.evaluate(
       ([me, pal]) =>
         (window as any).__sock.fire("party", {
@@ -508,21 +541,58 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     await expect(page.locator("#lobby-slot-1 .lobby-member")).toContainText(
       "Bo",
     );
-    const third = page.locator("#lobby-slot-2 [data-lobby-action=invite]");
-    await expect(third).toBeVisible();
-    const seats = await page.evaluate(() =>
-      ["#lobby-slot-1 > *", "#lobby-slot-2 > *", "#lobby-fighter"].map((s) => {
-        const b = document.querySelector(s)!.getBoundingClientRect();
-        return { l: b.left, t: b.top, r: b.right, b: b.bottom };
-      }),
-    );
-    const [right, above, fighter] = seats;
-    expect(
-      Math.abs((above.l + above.r) / 2 - (right.l + right.r) / 2),
-    ).toBeLessThanOrEqual(1);
-    expect(above.b).toBeLessThanOrEqual(right.t);
-    expect(above.l).toBeGreaterThanOrEqual(fighter.r);
+    await expect
+      .poll(order)
+      .toEqual([
+        "lobby-slot-1",
+        "lobby-fighter",
+        "lobby-slot-0",
+        "lobby-invite",
+      ]);
+    // The row fits between the folded rail and the tabs, over the mode and
+    // PLAY, and no fighter's frame covers the next one's middle.
+    await settle(page);
+    const fit = await page.evaluate(() => {
+      const b = (s: string) => {
+        const r = document.querySelector(s)!.getBoundingClientRect();
+        return { l: r.left, t: r.top, r: r.right, b: r.bottom };
+      };
+      return {
+        stage: b(".lobby-stage"),
+        rail: b(".lobby-rail"),
+        tabs: b(".lobby-tabs"),
+        play: b(".lobby-play"),
+      };
+    });
+    const apart = (a: typeof fit.stage, b: typeof fit.stage) =>
+      a.r <= b.l + 0.5 ||
+      b.r <= a.l + 0.5 ||
+      a.b <= b.t + 0.5 ||
+      b.b <= a.t + 0.5;
+    for (const other of [fit.rail, fit.tabs, fit.play])
+      expect(apart(fit.stage, other)).toBe(true);
+    const members = await row();
+    for (let i = 1; i < members.length; i++)
+      expect(members[i].l + members[i].w / 2).toBeGreaterThan(
+        members[i - 1].r - members[i - 1].w * 0.2,
+      );
     await snap(page, info, "lobby-party-full-844x390");
+    // A tap on the folded rail opens it over the stage, words and all, and
+    // opens nothing else; the scrim folds it again.
+    await page.locator('.lobby-rail [data-lobby-action="shop"]').click();
+    await expect(page.locator(".lobby-layer")).toHaveClass(/is-rail-open/);
+    await expect(page.locator(".lobby-rail span").first()).toBeVisible();
+    await expect(page.locator("#dialog[open]")).toHaveCount(0);
+    await page
+      .locator("#lobby-fold-scrim")
+      .click({ position: { x: 420, y: 200 } });
+    await expect(page.locator(".lobby-layer")).not.toHaveClass(/is-rail-open/);
+    // A tab opens the cards over the stage; Escape folds them.
+    await page.locator(".lobby-tabs .is-journey").click();
+    await expect(page.locator(".lobby-cards")).toBeVisible();
+    await expect(page.locator(".lobby-tabs")).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".lobby-cards")).toBeHidden();
     // A party invitation from someone else.
     await page.evaluate(
       (lead) =>
@@ -623,10 +693,11 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
       "data-preview-champion",
       "tidefin",
     );
-    await expect(page.locator("#lobby-host-name")).toHaveText("♛ Leader");
-    await expect(page.locator("#lobby-host-name")).toBeVisible();
-    await expect(page.locator("#lobby-fighter-element")).toBeHidden();
-    // Your own seat first (left), then the others; your arrows wait.
+    // In one row (owner, 4 Dec): Pal on the left, the leader in the
+    // middle with the crown under them, you on the right, then the INVITE
+    // (a member may invite too). The nameplate and its arrows fold away.
+    await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛Leader");
+    await expect(page.locator(".lobby-nameplate")).toBeHidden();
     const mine = page.locator("#lobby-slot-0 .lobby-member");
     await expect(mine).toHaveClass(/is-you/);
     await expect(mine.locator("figcaption")).toHaveText("You");
@@ -636,35 +707,24 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
     await expect(page.locator("#lobby-slot-1 .lobby-member")).toHaveClass(
       /is-away/,
     );
-    for (const step of await page.locator(".lobby-step").all())
-      await expect(step).toHaveCSS("visibility", "hidden");
-    // The leader's name stays on the fighter's axis (the arrows keep their
-    // place in the nameplate).
-    const axis = await page.evaluate(() => {
-      const mid = (s: string) => {
-        const b = document.querySelector(s)!.getBoundingClientRect();
-        return b.left + b.width / 2;
-      };
-      return [mid("#lobby-fighter"), mid(".lobby-name")];
-    });
-    expect(Math.abs(axis[0] - axis[1])).toBeLessThanOrEqual(2);
-    // A member may invite too: the open seat (above Pal) offers it.
     await expect(
-      page.locator("#lobby-slot-2 [data-lobby-action=invite]"),
+      page.locator("#lobby-invite [data-lobby-action=invite]"),
     ).toBeVisible();
-    // Nothing on the stage overlaps: seats beside the leader, all on screen.
-    const boxes = await page.evaluate(() =>
-      ["#lobby-slot-0 > *", "#lobby-fighter", "#lobby-slot-1 > *"].map((s) => {
-        const b = document.querySelector(s)!.getBoundingClientRect();
-        return { l: b.left, r: b.right, t: b.top, b: b.bottom };
-      }),
-    );
-    expect(boxes[0].r).toBeLessThanOrEqual(boxes[1].l + 1);
-    expect(boxes[2].l).toBeGreaterThanOrEqual(boxes[1].r - 1);
-    for (const b of boxes) {
-      expect(b.l).toBeGreaterThanOrEqual(0);
-      expect(b.r).toBeLessThanOrEqual(844);
-    }
+    // Nothing on the stage overlaps the next one's middle, all on screen.
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          ["#lobby-slot-1", "#lobby-fighter", "#lobby-slot-0", "#lobby-invite"]
+            .map((s) => document.querySelector(s)!.getBoundingClientRect())
+            .every(
+              (b, i, all) =>
+                b.left >= 0 &&
+                b.right <= 844 &&
+                (i === 0 || b.left + b.width / 2 > all[i - 1].right - 1),
+            ),
+        ),
+      )
+      .toBe(true);
     // Tapping your seat opens Fighters, to change your fighter.
     const tap = page.locator("#lobby-slot-0 .lobby-member-tap");
     await expect(tap).toHaveAttribute("data-lobby-action", "fighters");
@@ -753,43 +813,50 @@ for (const [width, height] of [
         [me, lead] as const,
       );
       await expect(page.locator("#lobby-rejoin")).toBeVisible();
+      await settle(page);
       const box = (s: string) =>
         page.locator(s).evaluate((e) => {
           const b = e.getBoundingClientRect();
           return { l: b.left, t: b.top, r: b.right, b: b.bottom, w: b.width };
         });
-      const [bar, fighter, row, s0, s1, s2] = await Promise.all(
-        [
-          "#lobby-party-bar",
-          "#lobby-fighter",
-          ".lobby-party",
-          "#lobby-slot-0",
-          "#lobby-slot-1",
-          "#lobby-slot-2",
-        ].map(box),
-      );
+      const [bar, fighter, row, s0, s1, s2, tabs, play, rail] =
+        await Promise.all(
+          [
+            "#lobby-party-bar",
+            "#lobby-fighter",
+            ".lobby-party",
+            "#lobby-slot-0 .lobby-member-art",
+            "#lobby-slot-1 .lobby-member-art",
+            "#lobby-slot-2 .lobby-member-art",
+            ".lobby-tabs",
+            ".lobby-play",
+            ".lobby-rail",
+          ].map(box),
+        );
+      // One row, everyone the same size (owner, 4 Dec): the leader in the
+      // middle, a full party of four, so no INVITE.
+      await expect(page.locator("#lobby-invite")).toBeHidden();
+      for (const seat of [s0, s1, s2])
+        expect(Math.abs(seat.w - fighter.w)).toBeLessThanOrEqual(1);
+      // The row grew into the room the folded panels gave: wider than the
+      // seats beside a big fighter used to be (a seat was 36-45% of it).
+      expect(fighter.w).toBeGreaterThan(width > 568 ? 120 : 90);
+      // Left to right: Bo, the leader, you, Rae; each one's middle clear of
+      // the next one's frame.
+      const line = [s1, fighter, s0, s2];
+      for (let i = 1; i < line.length; i++)
+        expect((line[i].l + line[i].r) / 2).toBeGreaterThan(line[i - 1].r - 1);
+      // The bar covers only a frame's empty top band (11.2%).
+      for (const m of line) {
+        expect(bar.b).toBeLessThanOrEqual(m.t + m.w * 0.112 + 1);
+        expect(m.l).toBeGreaterThanOrEqual(row.l - m.w * 0.1 - 1);
+        expect(m.r).toBeLessThanOrEqual(row.r + m.w * 0.1 + 1);
+      }
+      // The stage clears the folded rail, the tabs and the mode and PLAY.
       const apart = (a: typeof bar, b: typeof bar) =>
         a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1;
-      // The seats grew past 36% of the fighter, but stay under 46% of it.
-      // A 568x320 phone has no room to grow into: Poster's name plate
-      // (TIDEFIN in its display type) is taller than the old look's, so the
-      // fighter stands at its 120 px floor and the seats at theirs (36%).
-      if (width > 568) expect(s0.w).toBeGreaterThan(fighter.w * 0.36 + 2);
-      else expect(s0.w).toBeGreaterThanOrEqual(fighter.w * 0.36 - 0.5);
-      expect(s0.w).toBeLessThanOrEqual(fighter.w * 0.451);
-      // Nothing overlaps: the bar, the seats and the fighter beside them.
-      for (const seat of [s0, s1, s2]) {
-        expect(apart(seat, bar)).toBe(true);
-        expect(apart(seat, fighter)).toBe(true);
-        expect(seat.t).toBeGreaterThanOrEqual(row.t - 1);
-        expect(seat.l).toBeGreaterThanOrEqual(row.l - 1);
-        expect(seat.r).toBeLessThanOrEqual(row.r + 1);
-      }
-      // The bar covers only the fighter frame's empty top band (11.2%).
-      expect(bar.b).toBeLessThanOrEqual(fighter.t + fighter.w * 0.112 + 1);
-      expect(fighter.b).toBeLessThanOrEqual(row.b + 1);
-      // The Plaza still shows: the stage leaves room on both sides.
-      expect(s0.l - row.l + (row.r - s1.r)).toBeGreaterThan(0);
+      for (const other of [tabs, play, rail])
+        expect(apart(row, other)).toBe(true);
       // Every member's name reads on its pill (WCAG AA, 4.5:1).
       const names = await page.evaluate(() => {
         // Any CSS colour (rgb(), oklch(), …) as [r, g, b, alpha 0–1], drawn on a
@@ -1142,7 +1209,7 @@ test("Invite a friend says In party and Invited for friends already asked", asyn
         }),
       [me, pal, asked] as const,
     );
-    await page.locator("#lobby-slot-1 [data-lobby-action=invite]").click();
+    await page.locator("#lobby-invite [data-lobby-action=invite]").click();
     const row = (id: string) =>
       page.locator(`#party-invite-list [data-party-invite="${id}"]`);
     await expect(row(pal)).toContainText("In party");
@@ -1570,7 +1637,8 @@ async function spireSeen(page: Page) {
     };
   });
 }
-const ALL_CARDS = ["journey", "spire", "missions", "friends"];
+// No Friends card (owner, 4 Dec): the rail has Friends.
+const ALL_CARDS = ["journey", "spire", "missions"];
 type Inset = { left: number; right: number; bottom: number };
 const ISLAND: Inset = { left: 59, right: 59, bottom: 21 };
 const NOTCH: Inset = { left: 47, right: 47, bottom: 21 };

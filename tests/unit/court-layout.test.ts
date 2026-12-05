@@ -10,6 +10,7 @@ import {
   wallsAt,
   inHazard,
   CORNER_GOALS,
+  ORB_SPOTS,
   RING,
   RULES,
   rushGoals,
@@ -168,6 +169,26 @@ describe("the redesigned courts", () => {
           expect(gap(g.x, g.y, w)).toBeGreaterThan(90);
         for (const h of ARENAS[id].hazards)
           expect(inHazard(h, g.x, g.y, 60)).toBe(false);
+      }
+    });
+    it(`${id}: health and energy orbs appear in the open, a half-turn pair`, () => {
+      const spots = ARENAS[id].orbs ?? ORB_SPOTS;
+      expect(spots.length).toBe(2);
+      // Each side's orb is the other's turned about the middle, and both are
+      // the same distance from the two sides' start areas (x = 800).
+      for (const s of spots) {
+        expect(spots.some((o) => o.x === 1600 - s.x && o.y === 900 - s.y)).toBe(
+          true,
+        );
+        expect(s.x).toBe(800);
+        // Room for a fighter between the orb and any block (none sits in one).
+        for (const w of allWalls(id))
+          expect(gap(s.x, s.y, w), JSON.stringify(w)).toBeGreaterThan(
+            RULES.radius * 2,
+          );
+        // Not on a hazard: picking it up never means standing in one.
+        for (const h of ARENAS[id].hazards)
+          expect(inHazard(h, s.x, s.y, RULES.orbRadius), h.kind).toBe(false);
       }
     });
     it(`${id}: there is room to stand in the ring at its smallest`, () => {

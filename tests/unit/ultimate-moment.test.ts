@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  calloutX,
   ultimateFeel,
   ultimateRole,
   ultimateZoomAt,
@@ -82,5 +83,18 @@ describe("the ultimate moment", () => {
       last = z;
     }
     expect(ultimateZoomAt(ultimateFeel("enemy"), 100)).toBe(1);
+  });
+
+  it("keeps the ultimate's name inside the view at the court's edge", () => {
+    const view = { x: 0, width: 1600 };
+    // In the open: right over the caster.
+    expect(calloutX(800, 150, view)).toBe(800);
+    // A caster at either edge: moved in until the whole name shows.
+    expect(calloutX(1590, 150, view)).toBe(1450);
+    expect(calloutX(10, 150, view)).toBe(150);
+    // A view that follows the fighter (a phone) is measured from its edge.
+    expect(calloutX(420, 150, { x: 300, width: 900 })).toBe(450);
+    // Narrower than the name: its middle.
+    expect(calloutX(100, 400, { x: 50, width: 600 })).toBe(350);
   });
 });

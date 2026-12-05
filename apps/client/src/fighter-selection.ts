@@ -72,13 +72,17 @@ export function attackRange(id: CharacterId): "long" | "close" {
   return CHARACTERS[id].basic.range >= 400 ? "long" : "close";
 }
 /** Your matches per fighter (from your records), for mastery badges. */
-let mastery: Record<string, { matches: number; wins: number }> = {};
+let mastery: Record<
+  string,
+  { matches: number; wins: number; mastery?: number }
+> = {};
 export function setMastery(
-  value: Record<string, { matches: number; wins: number }>,
+  value: Record<string, { matches: number; wins: number; mastery?: number }>,
 ) {
   mastery = value;
 }
-/** Matches you've played with a fighter (0 until your records load). */
+/** Matches with a fighter that count for mastery (MASTERY_RULE: Easy bots
+ *  don't), 0 until your records load. */
 export function masteryMatches(id: CharacterId) {
-  return mastery[id]?.matches ?? 0;
+  return mastery[id]?.mastery ?? mastery[id]?.matches ?? 0;
 }
