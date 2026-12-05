@@ -81,13 +81,20 @@ export { RAID_WORLDS, WORLD, WORLD_DENSITY, paintRaidWorld } from "./world-art";
 export {
   courtBlockFrame,
   courtBlocks,
+  courtLayoutKey,
   isCourt,
   paintCourtBlock,
   paintCourtFloor,
   paintCourtStands,
   paintCourtApron,
+  paintCourtBeyond,
+  paintCourtSurround,
   COURT_APRON,
-  SHIFTING_BLOCK,
+  COURT_BEYOND,
+  COURT_SURROUND,
+  SURROUND_RECT,
+  SURROUND_STRIPS,
+  SURROUND_DENSITY,
   STANDS,
 } from "./arena-courts";
 export { PetFollower, preparePets, PET_POWER_COLORS } from "./pets/pet-follow";

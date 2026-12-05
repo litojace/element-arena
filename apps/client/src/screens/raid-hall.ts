@@ -1,14 +1,13 @@
 import type {
   RaidAttack,
   RaidBossId,
-  RaidProgress,
 } from "../../../../packages/shared/src/raid";
 import { openHubPanel, type HubPanel } from "../ui/hub-panel";
 import { parse, patch } from "../ui/patch";
 import { enter, markTabs, playTabSwitch, whenSettled } from "../ui/motion";
 import {
-  hallFirstPictures,
   raidMarkup,
+  raidPictures,
   raidRewardPreview,
   raidView,
   startState,
@@ -74,22 +73,33 @@ const FOCUS_KEYS = [
 ];
 
 /**
- * Download, ahead, the pictures the hall's first view shows (its first
- * four cards, about 0.5 MB): on a first start they are not on the device
- * yet (the service worker keeps them once used), and the cards would open
- * blank on a slow connection. Bytes only: nothing is decoded or kept in
- * memory here (four decoded cards would hold about 13 MB); the cards decode
- * as the hall shows them. Not when the player asked to save data.
+ * Download, ahead, every picture Raids shows (raidPictures: the hall's
+ * first, about 1 MB, then a boss's page, a room and the trophies, about
+ * 2.3 MB), so a tap anywhere in Raids opens on its pictures (owner, 5 Dec:
+ * the game is light, load what a tap would wait for). The raid art is not
+ * installed with the game (vite.config.ts precached): without this, a first
+ * start (or one after the art changed) opened each picture blank on a slow
+ * connection, and the service worker keeps each once fetched (sw.ts).
+ * Bytes only: nothing is decoded or kept in memory here (the hall's cards
+ * alone would hold about 25 MB decoded); each decodes as a screen shows it.
+ * Low priority, the second wave only once no battle is on, and not at all
+ * when the player asked to save data.
  */
-export async function warmHallPictures(p: RaidProgress | null) {
+export async function warmRaidPictures() {
   const saveData = (navigator as { connection?: { saveData?: boolean } })
     .connection?.saveData;
   if (saveData) return;
-  await Promise.allSettled(
-    hallFirstPictures(p).map((url) =>
-      fetch(url, { priority: "low" } as RequestInit).then((r) => r.blob()),
-    ),
-  );
+  const download = (urls: string[]) =>
+    Promise.allSettled(
+      urls.map((url) =>
+        fetch(url, { priority: "low" } as RequestInit).then((r) => r.blob()),
+      ),
+    );
+  const { hall, more } = raidPictures();
+  await download(hall);
+  while (document.body.classList.contains("battle-active"))
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  await download(more);
 }
 
 export function openRaids(

@@ -10850,7 +10850,7 @@ body.lobby-active #account-profile,
 body.hub-screen #account-profile {
   display: grid;
   grid-template-columns: 46px auto auto;
-  grid-template-areas: "art name level" "art xp xp" "art title title";
+  grid-template-areas: "art name level" "art xp xp";
   align-items: center;
   column-gap: 8px;
   row-gap: 3px;
@@ -10899,12 +10899,6 @@ body.hub-screen .nav-xp i {
   border-radius: 3px;
   background: linear-gradient(90deg, var(--ui-accent-hi), #f2b93b);
 }
-body.lobby-active .nav-title,
-body.hub-screen .nav-title {
-  display: block;
-  grid-area: title;
-  font: 700 calc(11px * var(--text-scale, 1))/1 var(--font-body);
-}
 /* Coins: pushed to the right, a glass pill. */
 body.lobby-active #account-coins,
 body.hub-screen #account-coins {
@@ -10943,8 +10937,7 @@ body.hub-screen .home-settings {
   background: rgba(14, 26, 49, 0.82);
   backdrop-filter: blur(6px);
 }
-.nav-xp,
-.nav-title {
+.nav-xp {
   display: none;
 }
 @media (max-height: 500px) {
@@ -10958,10 +10951,6 @@ body.hub-screen .home-settings {
   body.hub-screen #account-profile .account-avatar {
     width: 36px;
     height: 36px;
-  }
-  body.lobby-active .nav-title,
-  body.hub-screen .nav-title {
-    display: none;
   }
   body.lobby-active .nav-xp,
   body.hub-screen .nav-xp {

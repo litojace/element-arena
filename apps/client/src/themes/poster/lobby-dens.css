@@ -3,8 +3,8 @@
 
    Colour: the drawings' .w .wd .wh (wall, deep, light) and .wo .wo2 (wood)
    take the den's own palette (kit.ts svg(): --den-w…), so a den is a place
-   whoever stands in it. The fighter's colour is in each den's accents, on
-   the top bar's band (#lobby-den::after) and on the stage.
+   whoever stands in it. Nothing in a den follows the shown fighter
+   (owner, 4 Dec).
 
    Motion: each moving piece names its loop (.den-sway, .den-flicker…) and
    its start (--d, a negative delay). Opacity loops that sit on a piece with
@@ -50,7 +50,8 @@
    a sheet (has-panel), from a tap off the stage and for 10 s once the
    Lobby shows again (is-settling): its SVG pieces lay out every frame
    they move, which tripled a screen's layouts as it opened
-   (panel-open-budget.spec.ts, lobby-screen.ts denSettle). Paused, not
+   (panel-open-budget.spec.ts, lobby-screen.ts denSettle). Never under
+   the den picker, where you look at it (owner, 5 Dec). Paused, not
    stopped: it picks up where it was. */
 :root[data-ui="poster"] .lobby-layer.is-covered .den-art .den-m,
 :root[data-ui="poster"] .lobby-layer.has-panel .den-art .den-m,
@@ -81,11 +82,6 @@
 }
 :root[data-ui="poster"] .den-art .den-from-foot {
   transform-origin: 50% 100%;
-}
-:root[data-ui="poster"] .den-art .den-tick {
-  animation-name: den-turn;
-  animation-duration: 60s;
-  animation-timing-function: steps(60);
 }
 :root[data-ui="poster"] .den-art .den-orbit {
   animation-name: den-turn;
@@ -260,6 +256,12 @@
 :root[data-ui="poster"] .den-art.is-still .den-m,
 :root[data-ui="poster"]:where([data-motion="reduced"]) .den-art .den-m {
   animation: none !important;
+}
+/* A clock's second hand (kit.ts clock(), turned each second by index.ts)
+   hides there too; the hour and minute hands keep the time. */
+:root[data-ui="poster"] .den-art.is-still .den-sec,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .den-art .den-sec {
+  display: none;
 }
 
 @keyframes den-sway {
@@ -547,6 +549,40 @@
     height: 19px;
   }
 }
+/* The den is the Lobby's room: on the Plaza its icon folds away, and pops
+   back as the Lobby returns (owner, 4 Dec; hub-scene.ts markHubScene makes
+   it inert there). It closes to nothing, the gap beside it too, so the
+   switch shrinks to its two tabs and stays centred where it was placed. */
+:root[data-ui="poster"] .hub-scenes > .hub-den {
+  transition:
+    width 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    margin 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.2s ease 0.06s,
+    scale 0.3s cubic-bezier(0.34, 1.6, 0.64, 1),
+    visibility 0s;
+}
+:root[data-ui="poster"]
+  .hub-scenes[data-scene]:where(:not([data-scene="lobby"]))
+  > .hub-den {
+  width: 0;
+  margin-right: -2px;
+  opacity: 0;
+  scale: 0.4;
+  visibility: hidden;
+  overflow: hidden;
+  transition:
+    width 0.24s ease,
+    margin 0.24s ease,
+    opacity 0.14s ease,
+    scale 0.2s ease,
+    visibility 0s linear 0.24s;
+}
+/* As strong as the rule above, and after it: no fold, no pop. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .hub-scenes[data-scene]
+  > .hub-den {
+  transition: none;
+}
 
 /* The picker: a tile per den, its picture over its name and what it takes
    (in use, free, yours, a level, a price). Four across on a wide screen,
@@ -643,21 +679,9 @@
   border: 3px solid var(--ink);
 }
 
-/* The top bar (your card, the tabs, your coins, the gear) stands bare on the
-   field, its number in ink (lobby.css, owner's option F): it sits on a band
-   of the fighter's field with a hard ink edge, a poster's header strip, so
-   a pennant or a dark wall never sits behind the count. A fade read as fog
-   over the room (4 Dec). */
-:root[data-ui="poster"] #lobby-den::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--safe-top, 0px) + 72px);
-  background: var(--field);
-  border-bottom: 3px solid var(--ink);
-}
-@media (max-height: 500px) {
-  :root[data-ui="poster"] #lobby-den::after {
-    height: calc(var(--safe-top, 0px) + 52px);
-  }
-}
+/* No band over the room (owner, 4 Dec: option E). The drawing runs up
+   under the top bar, which stands bare on it: the card and the switch are
+   ink blocks, the coins' number and the gear carry their own outline and
+   shadow. Every den keeps the strip behind the bar (above y 106 of its 720
+   units, where a phone's card ends) to plain wall, ceiling or sky
+   (docs/lobby-dens.md, "Drawing a den"; lobby-dens.spec.ts). */

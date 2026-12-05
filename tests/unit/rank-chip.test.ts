@@ -117,7 +117,7 @@ describe("what a rated match says about your rank", () => {
           shielded: true,
         }),
       ),
-    ).toBe("Your shield held: you stay in Tempest.");
+    ).toBe("Shield held! You stay in Tempest.");
   });
   it("the first rank, when placement ends", () => {
     expect(

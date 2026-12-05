@@ -1,3 +1,20 @@
+/** The coin's mark, in COIN_ART's box before its scale (the Plaza's canvas
+ * coin draws it too: plaza-gifts.ts). */
+export const COIN_MARK =
+  "M12 7v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8-1 1.5-2.5 1.8-2.5.8-2.5 1.9 1 1.8 2.5 1.8 2.5-.8 2.5-1.8";
+/**
+ * The game's one coin (owner, 4 Dec 2026, "P1"): a flat gold disc
+ * (--gold) in an ink ring, a darker gold ring inside and a brown mark.
+ * Every coin draws this (the top bar, prices, rewards, the Journey, the
+ * Plaza's icons and its canvas signs): it carries its own fill and stroke,
+ * which beat what an icon's <svg> passes down (currentColor, its stroke
+ * width). It fills its 24 × 24 box edge to edge.
+ */
+export const COIN_ART =
+  '<circle cx="12" cy="12" r="12" fill="#0d0d0f" stroke="none"/>' +
+  '<circle cx="12" cy="12" r="10.5" fill="#ffd65b" stroke="none"/>' +
+  '<circle cx="12" cy="12" r="7.9" fill="none" stroke="#d9a12a" stroke-width="1.4"/>' +
+  `<path d="${COIN_MARK}" transform="translate(12 12) scale(.875) translate(-12 -12)" fill="none" stroke="#7a4a05" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
 const paths = {
   chat: '<path d="M4 5h16v11H10l-5 4v-4H4Z"/><path d="M8 9.5h8M8 12.5h5"/>',
   star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9Z"/>',
@@ -76,7 +93,9 @@ const paths = {
   shop: '<path d="M3 9 5 4h14l2 5"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>',
   // A shopping cart: the Shop's cart (fitting-room-view.ts).
   cart: '<path d="M2.5 4h2.6l2.3 10.6a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.1"/><circle cx="9.5" cy="19.6" r="1.4"/><circle cx="17.5" cy="19.6" r="1.4"/>',
-  coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.8 2.5-1.8s2.5.8 2.5 1.8-1 1.5-2.5 1.8-2.5.8-2.5 1.9 1 1.8 2.5 1.8 2.5-.8 2.5-1.8"/>',
+  // The coin: drawn in its own colours, not the button's, so it reads the
+  // same everywhere (owner, 4 Dec 2026: "P1"). See COIN_ART above.
+  coin: COIN_ART,
   missions:
     '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m8 9 1.5 1.5L12 8M8 15l1.5 1.5L12 14M14 9h3M14 15h3"/>',
   // A speaker with two sound waves.
@@ -101,6 +120,9 @@ export function menuIcon(name: IconName) {
 export function buttonIcon(name: IconName) {
   return `<svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]}</svg>`;
 }
+/** The coin on its own, sized by the class given (`.ui-coin`: 1em). */
+export const coinIcon = (cls = "ui-coin") =>
+  `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${COIN_ART}</svg>`;
 /** Icon + label, ready to drop inside a <button>. */
 export const iconLabel = (name: IconName, label: string) =>
   `${buttonIcon(name)}<span>${label}</span>`;

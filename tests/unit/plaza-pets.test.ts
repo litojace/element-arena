@@ -27,21 +27,9 @@ import { petBadge, petLine } from "../../apps/client/src/pets/pet-badge";
 // Pets beyond the match (docs/pets.md, owner 4 Dec): in the Plaza and on
 // player cards.
 
-describe("the townsfolk's pets", () => {
-  const withPets = TOWNSFOLK.filter((f) => f.pet);
-
-  it("some walk one, each a Common or Rare skin of its own species", () => {
-    expect(withPets.length).toBeGreaterThan(0);
-    for (const f of withPets) {
-      const skin = PET_SKIN_BY_ID[f.pet!.skin];
-      expect(skin, f.pet!.skin).toBeDefined();
-      expect(skin.species).toBe(f.pet!.species);
-      // A showcase, not the Shop's best: the bought top tiers stay players'.
-      expect(["common", "rare"]).toContain(skin.rarity);
-    }
-  });
-
-  it("their profiles carry it into the Plaza", () => {
+describe("the townsfolk", () => {
+  // Owner, 4 Dec 2026: "đừng cho NPC plaza có pet để đỡ bị rối".
+  it("walk no pets: the Plaza's pets are players'", () => {
     const world = new PlazaWorld(() => 0.5);
     world.join(
       "me",
@@ -57,13 +45,9 @@ describe("the townsfolk's pets", () => {
       Date.parse("2026-11-02T21:16:00.000Z"),
     );
     const folk: any[] = (world as any).copies.get(1).folk;
-    for (const def of withPets) {
-      const f = folk.find((o) => o.profile.name === def.name);
-      if (!f) continue;
-      expect(f.profile.pet).toEqual(def.pet);
-      // A copy: a profile never shares the roster's object.
-      expect(f.profile.pet).not.toBe(def.pet);
-    }
+    expect(folk.length).toBeGreaterThan(0);
+    for (const f of folk) expect(f.profile.pet, f.profile.name).toBeUndefined();
+    for (const def of TOWNSFOLK) expect(def).not.toHaveProperty("pet");
   });
 });
 
@@ -130,12 +114,38 @@ describe("a pet in the Plaza", () => {
     }
     // Pressed against the edge it stands still: no trot on the spot.
     expect(pet.moving).toBe(false);
-    // Wandering about you on the dock, it keeps to the planks too.
-    for (let i = still; i < still + 600; i++) {
+    // On its errands about you on the dock, it keeps to the planks too.
+    let wandered = false;
+    for (let i = still; i < still + 2400; i++) {
       pet.step(me, 1 / 60, i / 60, false);
       onPlanks();
+      wandered ||= pet.roam.active;
     }
-    expect(pet.roam.active).toBe(true);
+    expect(wandered).toBe(true);
+  });
+
+  it("drops a trick of its own when its person sets off; one asked of it plays on", () => {
+    const pet = new PlazaPet(PET_SKIN_BY_ID["pet-quillpup-classic"]);
+    const me = { x: 1350, y: 1560, face: -1 };
+    for (let i = 0; i < 30; i++) pet.step(me, 1 / 60, i / 60, false);
+    // A dance on an errand of its own: its person walks off, it follows.
+    pet.play("dance");
+    pet.ownTrick = true;
+    pet.step(me, 1 / 60, 0.5, false);
+    expect(pet.trick).toBe("dance");
+    me.y -= 5;
+    pet.step(me, 1 / 60, 0.52, false);
+    expect(pet.trick).toBeNull();
+    // A hello to a pet it met is its own too.
+    pet.play("love", undefined, me.x + 40);
+    me.y -= 5;
+    pet.step(me, 1 / 60, 0.54, false);
+    expect(pet.trick).toBeNull();
+    // A tap's trick (or its person's emote) plays on as they walk.
+    pet.play("hop");
+    me.y -= 5;
+    pet.step(me, 1 / 60, 0.56, false);
+    expect(pet.trick).toBe("hop");
   });
 
   it("jumps to its person after a teleport, and stands still with Reduce motion", () => {

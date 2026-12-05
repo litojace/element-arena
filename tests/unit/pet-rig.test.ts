@@ -10,6 +10,7 @@ import {
   PET_TRICK_SECONDS,
   spinTurn,
   spinYaw,
+  TURN_STEP,
   IDENTITY,
   PetAnimator,
   decompose,
@@ -134,6 +135,156 @@ describe("a pet's skeleton", () => {
     expect(skeletonFor(skin("pet-sproutling-honeybee")).accBack!.parent).toBe(
       "body",
     );
+    // A dewdrop on its leaf sways with the sprout, in every view.
+    for (const view of PET_VIEWS)
+      expect(
+        skeletonFor(skin("pet-sproutling-dew"), view).accFront!.parent,
+      ).toBe("top");
+  });
+});
+
+describe("what it wears", () => {
+  it("never strokes with a gradient (a straight stroke would vanish)", () => {
+    // An objectBoundingBox gradient on a line with no width paints nothing:
+    // the coral crown's branches were invisible, leaving tips afloat.
+    const bad: string[] = [];
+    for (const s of Object.values(PET_SKIN_BY_ID))
+      for (const view of PET_VIEWS)
+        for (const [name, svg] of petLayers(s, "t", view).layers)
+          if (name.startsWith("acc") && /stroke="url\(/.test(svg))
+            bad.push(`${s.id} ${view}`);
+    expect(bad).toEqual([]);
+  });
+
+  it("keeps a Shellkin's scarf and pearls under its chin, clear of its face", () => {
+    for (const id of ["pet-shellkin-captain", "pet-shellkin-pearl"])
+      for (const view of ["front", "front3q"] as PetView[]) {
+        const acc = petLayers(skin(id), "t", view).layers.find(
+          ([n]) => n === "accFront",
+        )![1];
+        // Every point it draws is below the bottom of its eyes (about 72).
+        const ys = [
+          ...acc.matchAll(/(?:cy|[ML]\s?[\d.]+)[=" ]+"?([\d.]+)/g),
+        ].map((m) => Number(m[1]));
+        expect(ys.length).toBeGreaterThan(5);
+        expect(Math.min(...ys)).toBeGreaterThan(72);
+      }
+  });
+
+  const layer = (id: string, view: PetView, name: string) =>
+    petLayers(skin(id), "t", view).layers.find(([n]) => n === name)?.[1] ?? "";
+
+  it("roots a comet's tail at the star on its crown, in every view", () => {
+    // The star sits at the head's top less 13 (quillpup front: 50, 20);
+    // every plume of the tail starts there, not in the air beside it.
+    const tail = layer("pet-quillpup-cometking", "front", "accBack");
+    const starts = [...tail.matchAll(/<path d="M([\d.]+) ([\d.]+)/g)].map(
+      (m) => [Number(m[1]), Number(m[2])],
+    );
+    expect(starts.length).toBeGreaterThan(2);
+    for (const [x, y] of starts) {
+      expect(Math.abs(x - 50)).toBeLessThan(2);
+      expect(Math.abs(y - 20)).toBeLessThan(5);
+    }
+    for (const view of PET_VIEWS)
+      expect(layer("pet-quillpup-cometking", view, "accBack"), view).not.toBe(
+        "",
+      );
+  });
+
+  it("dresses Ancient Grove in a cloak of leaves with a garland under its smile", () => {
+    const id = "pet-sproutling-grove";
+    // From behind: rows of leaves (each with its midrib), over its back.
+    const back = layer(id, "back", "accBack");
+    expect(
+      (back.match(/<g transform="rotate\(/g) ?? []).length,
+    ).toBeGreaterThan(15);
+    // From the front only the leaves' tips show round its sides: no moss
+    // collar standing up over its shoulders like ears.
+    for (const view of ["front", "front3q"] as PetView[])
+      expect(layer(id, view, "accBack"), view).not.toContain("<ellipse");
+    // The garland hangs below its smile (about 62), fastened in gold.
+    const front = layer(id, "front", "accFront");
+    const ys = [...front.matchAll(/M([\d.]+) ([\d.]+)/g)].map((m) =>
+      Number(m[2]),
+    );
+    expect(Math.min(...ys)).toBeGreaterThan(64);
+    expect(front).toContain(`fill="${skin(id).colors.trim}"`);
+  });
+
+  it("paints what a Shellkin's story says it carries (its motif), in every view", () => {
+    const body = (id: string, view: PetView) =>
+      petLayers(skin(id), "t", view).layers.find(([n]) => n === "body")![1];
+    // What a motif lays over the whole shell, clipped to it.
+    const SKY = '<rect x="0" y="28" width="100" height="62"';
+    const galaxy = skin("pet-shellkin-nebula");
+    expect(galaxy.motif).toBe("galaxy");
+    expect(skin("pet-shellkin-leviathan").motif).toBe("reef");
+    expect(skin("pet-shellkin-moontide").motif).toBe("moon");
+    for (const view of PET_VIEWS) {
+      // The night sky in its body colour, on its shell (inside its clip).
+      const nebula = body(galaxy.id, view);
+      const clip = nebula.indexOf("clip-path=");
+      expect(clip, view).toBeGreaterThan(-1);
+      expect(nebula.indexOf(SKY, clip), view).toBeGreaterThan(clip);
+      // A plain shell paints none of it.
+      expect(body("pet-shellkin-sandy", view)).not.toContain(SKY);
+    }
+    // The moon in Moon Tide's lantern, not a flame; other lanterns keep theirs.
+    const lantern = (id: string) => layer(id, "front", "accFront");
+    expect(lantern("pet-shellkin-moontide")).toContain(" A 3.9 3.9 ");
+    expect(lantern("pet-shellkin-lantern")).not.toContain(" A 3.9 3.9 ");
+  });
+
+  it("grows moss on Moss Stone and Mossy, as their names say, in every view", () => {
+    const part = (id: string, view: PetView, name: string) =>
+      petLayers(skin(id), "t", view).layers.find(([n]) => n === name)![1];
+    const circles = (svg: string) => svg.split("<circle").length - 1;
+    expect(skin("pet-shellkin-mossstone").motif).toBe("moss");
+    expect(skin("pet-quillpup-mossy").motif).toBe("moss");
+    for (const view of PET_VIEWS) {
+      // Moss Stone: a mat of moss flecked with light over its shell, and
+      // its garden's white flower (a gold heart) rising over the edge.
+      const stone = part("pet-shellkin-mossstone", view, "body");
+      const sandy = part("pet-shellkin-sandy", view, "body");
+      expect(circles(stone) - circles(sandy), view).toBeGreaterThanOrEqual(20);
+      expect(stone, view).toContain("#f6c343");
+      expect(sandy, view).not.toContain("#f6c343");
+      // Mossy: clumps of moss on its head, or its quills from behind.
+      const on = view === "back" || view === "back3q" ? "quills" : "head";
+      const mossy = part("pet-quillpup-mossy", view, on);
+      const ash = part("pet-quillpup-ash", view, on);
+      expect(circles(mossy) - circles(ash), view).toBeGreaterThanOrEqual(24);
+      expect(circles(ash), view).toBe(
+        circles(part("pet-quillpup-snowball", view, on)),
+      );
+    }
+  });
+
+  it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
+    const sun = skin("pet-sproutling-sunflower");
+    const crown = layer(sun.id, "front", "accFront");
+    const petals = [...crown.matchAll(/<path [^>]*fill="(#[0-9a-f]{6})"/g)];
+    expect(petals.length).toBe(7);
+    for (const [, fill] of petals) expect(fill).not.toBe(sun.colors.trim);
+    // Its seeded heart is in the trim.
+    expect(crown).toContain(`r="5.2" fill="${sun.colors.trim}"`);
+    // A light trim keeps the lotus: petals in the trim.
+    const lotus = skin("pet-sproutling-lotus");
+    expect(layer(lotus.id, "front", "accFront")).toContain(
+      `fill="${lotus.colors.trim}"`,
+    );
+  });
+
+  it("hides what a Shellkin wears on its face from behind, and a low hat straight from behind", () => {
+    for (const view of ["back", "back3q"] as PetView[])
+      for (const name of ["accBack", "accFront"])
+        expect(layer("pet-shellkin-diver", view, name), view).toBe("");
+    expect(layer("pet-shellkin-gentleman", "back", "accBack")).toBe("");
+    // From three-quarters behind its hat still shows past its shell.
+    expect(layer("pet-shellkin-gentleman", "back3q", "accBack")).not.toBe("");
+    // A tall wizard's hat still shows its tip straight from behind.
+    expect(layer("pet-shellkin-bubblewizard", "back", "accBack")).not.toBe("");
   });
 });
 
@@ -213,6 +364,7 @@ describe("walking", () => {
   it("strides from the side, and from the front or back only lifts its feet", () => {
     const reach = (view: "front" | "side" | "back") => {
       const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
+      a.reset(false, view);
       let x = 0,
         y = 0,
         lean = 0;
@@ -342,17 +494,72 @@ describe("tricks and turns", () => {
     }
   });
 
-  it("turning to a new view squeezes through, then is itself again", () => {
-    const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
-    for (let f = 0; f < 30; f++) frame(a, f / 60);
-    const sx: number[] = [];
-    for (let f = 0; f < 30; f++) {
-      frame(a, 0.5 + f / 60, { view: "side" });
-      sx.push(a.pose.body.sx);
+  // Owner, 4 Dec: "xem lại animation xoay lúc pet chuyển góc nhìn ...
+  // làm nó giống như tờ giấy". A turn goes round through its drawings,
+  // never squeezing its picture to a line and back mirrored.
+  /** The drawings a turn shows, from (view, flip) to (view, flip). */
+  const turn = (
+    from: [PetView, boolean],
+    to: [PetView, boolean],
+    id = "pet-quillpup-classic",
+  ) => {
+    const a = new PetAnimator(skin(id), 1);
+    a.reset(from[1], from[0]);
+    frame(a, 0, { view: from[0], flip: from[1] });
+    const seen: string[] = [];
+    const faces = new Set<number>();
+    const widths: number[] = [];
+    let done = Infinity;
+    for (let f = 1; f < 60; f++) {
+      frame(a, f / 60, { view: to[0], flip: to[1] });
+      const key =
+        a.view === "front" || a.view === "back"
+          ? a.view
+          : `${a.view}:${a.face < 0 ? "right" : "left"}`;
+      if (seen.at(-1) !== key) seen.push(key);
+      faces.add(a.face);
+      widths.push(a.pose.body.sx);
+      if (key === seen.at(-1) && done === Infinity && a.view === to[0])
+        done = f / 60;
     }
-    expect(a.view).toBe("side");
-    expect(Math.min(...sx)).toBeLessThan(0.85);
-    expect(sx.at(-1)!).toBeGreaterThan(0.97);
+    return { seen, faces, widths, done, a };
+  };
+  it("turning to its other side goes round past its face, never flat", () => {
+    const r = turn(["side", false], ["side", true]);
+    expect(r.seen).toEqual([
+      "front3q:left",
+      "front",
+      "front3q:right",
+      "side:right",
+    ]);
+    // Its drawing is always facing one way or the other, never in between
+    // (in between is a sheet of paper edge on).
+    expect([...r.faces].sort()).toEqual([-1, 1]);
+    expect(Math.min(...r.widths)).toBeGreaterThan(0.97);
+    // Quick: about a fifth of a second.
+    expect(r.done).toBeLessThanOrEqual(4 * TURN_STEP + 2 / 60);
+  });
+  it("turning to walk up or down goes round through its three-quarters", () => {
+    expect(turn(["front", false], ["side", false]).seen).toEqual([
+      "front3q:left",
+      "side:left",
+    ]);
+    expect(turn(["side", true], ["back", true]).seen).toEqual([
+      "back3q:right",
+      "back",
+    ]);
+    // Half round from its face: round the side it ends up facing.
+    expect(turn(["front", true], ["back", true]).seen).toEqual([
+      "front3q:right",
+      "side:right",
+      "back3q:right",
+      "back",
+    ]);
+    // From its back to its other side: past its face is too far; the short way.
+    expect(turn(["back", false], ["side", true]).seen).toEqual([
+      "back3q:right",
+      "side:right",
+    ]);
   });
 
   it("a giggle shuts its eyes happily", () => {
@@ -361,15 +568,34 @@ describe("tricks and turns", () => {
     expect(a.pose.eyes.sy).toBeLessThan(0.4);
   });
 
-  it("turns round through a quick turn, not a jump", () => {
+  it("turned mid-turn, it carries on round from where it is", () => {
     const a = new PetAnimator(skin("pet-quillpup-classic"), 1);
-    const faces: number[] = [];
-    for (let f = 0; f < 30; f++) {
-      frame(a, f / 60, { flip: true });
-      faces.push(a.face);
+    a.reset(false, "side");
+    frame(a, 0, { view: "side", flip: true });
+    frame(a, 1 / 60, { view: "side", flip: true });
+    expect(a.view).toBe("front3q");
+    // Told back the other way: it turns back, not on round past its face.
+    for (let f = 2; f < 30; f++)
+      frame(a, f / 60, { view: "side", flip: false });
+    expect(a.view).toBe("side");
+    expect(a.face).toBe(1);
+  });
+
+  it("a sniff bows its head to the ground and half shuts its eyes", () => {
+    for (const id of [
+      "pet-sproutling-classic",
+      "pet-quillpup-classic",
+      "pet-shellkin-classic",
+    ]) {
+      const a = new PetAnimator(skin(id), 1);
+      frame(a, 1, { trick: "sniff", trickP: 0.5 });
+      expect(a.pose.eyes.sy, id).toBeLessThan(0.7);
+      expect(a.pose.eyes.y, id).toBeGreaterThan(1);
+      if (id !== "pet-sproutling-classic")
+        expect(a.pose.head.y, id).toBeGreaterThan(2);
+      // It stays on the ground: a sniff is no hop.
+      expect(trickPose("sniff", 0.5, 1).lift).toBe(0);
     }
-    expect(faces.some((v) => v > -0.9 && v < 0.9)).toBe(true);
-    expect(faces.at(-1)).toBe(-1);
   });
 
   it("the eyes and ears go with the head", () => {
@@ -379,6 +605,49 @@ describe("tricks and turns", () => {
     expect(m.eyes![5]).toBeCloseTo(3);
     expect(m.earL![5]).toBeCloseTo(3);
     expect(m.footL![5]).toBeCloseTo(0);
+  });
+
+  it("a Shellkin's neck stays joined to its head as it pulls in and reaches out", () => {
+    // Side view: the neck runs from under the shell (38, 75) out to the
+    // head 24 units left. Its far end must ride with the head.
+    const a = new PetAnimator(skin("pet-shellkin-classic"), 1);
+    a.reset(false, "side");
+    const end = () => {
+      const m = a.matrices().neck!;
+      return [m[0] * 14 + m[2] * 75 + m[4], m[1] * 14 + m[3] * 75 + m[5]];
+    };
+    const body = () => a.matrices().body!;
+    const joined = () => {
+      // Where the head carries the same point, in the body's frame.
+      const b = body();
+      const [x, y] = end();
+      const hx = b[0] * (14 + a.pose.head.x) + b[2] * (75 + a.pose.head.y);
+      const hy = b[1] * (14 + a.pose.head.x) + b[3] * (75 + a.pose.head.y);
+      expect(Math.hypot(x - hx - b[4], y - hy - b[5])).toBeLessThan(0.05);
+    };
+    // Peek: the head goes back under the shell and the neck shortens.
+    a.fidgetNow("peek");
+    let shortest = 1;
+    for (let k = 0; k < 40; k++) {
+      frame(a, k / 60);
+      shortest = Math.min(shortest, a.pose.neck.sx);
+      joined();
+    }
+    expect(shortest).toBeLessThan(0.8);
+    // Walking: the head bobs forward and the neck stretches to meet it.
+    a.reset(false, "side");
+    let longest = 0;
+    for (let k = 0; k < 60; k++) {
+      frame(a, k / 60, { speed: 3 });
+      longest = Math.max(longest, a.pose.neck.sx);
+      joined();
+    }
+    expect(longest).toBeGreaterThan(1);
+    // Only the side view has a neck to stretch.
+    for (const view of PET_VIEWS)
+      expect(!!skeletonFor(skin("pet-shellkin-classic"), view).neck).toBe(
+        view === "side",
+      );
   });
 
   it("a long frame never throws a part off", () => {
@@ -460,11 +729,11 @@ describe("a spin turns round like a fighter, not a card", () => {
     expect(order("side", true)).toEqual(from(6));
     expect(order("front3q", true)).toEqual(from(7));
   });
-  it("never flattens: the whole pet stays at least 0.9 wide", () => {
+  it("never flattens: the whole pet keeps its width", () => {
     let narrowest = Infinity;
     for (let q = 0; q <= 1; q += 0.002)
       narrowest = Math.min(narrowest, trickPose("spin", q, 0).sx);
-    expect(narrowest).toBeGreaterThanOrEqual(0.9 - 1e-9);
+    expect(narrowest).toBeGreaterThanOrEqual(1 - 1e-9);
     // Crouched before it, squashed landing after.
     expect(trickPose("spin", 0.07, 0).sy).toBeLessThan(0.95);
     expect(trickPose("spin", 0.93, 0).sy).toBeLessThan(0.95);
@@ -509,34 +778,48 @@ describe("a spin turns round like a fighter, not a card", () => {
       Math.max(...[0.3, 0.5, 0.7].map((q) => trickPose("spin", q, 0).lift)),
     ).toBeGreaterThan(6);
   });
-  it("its face slides toward the side it turns to; its tail the other way", () => {
-    const skin = PET_SKIN_BY_ID["pet-quillpup-classic"];
-    const a = new PetAnimator(skin, 1);
-    a.reset(false, "front");
-    // A little past the front's own angle, before the swap to its side.
-    let q = 0;
-    while (spinTurn("front", false, q).delta < Math.PI / 8 - 0.03) q += 0.001;
-    expect(spinTurn("front", false, q).view).toBe("front");
-    const step = (p: number) =>
-      a.step({
-        dt: 0.016,
-        t: 1,
-        speed: 0,
-        flip: false,
-        airborne: true,
-        trick: "spin",
-        trickP: p,
-        view: "front",
-      });
-    step(0);
-    const rest = a.matrices();
-    const eyes0 = rest.eyes![4],
-      tail0 = rest.tail![4];
-    step(q);
-    const m = a.matrices();
-    // (The art faces left: toward the left is -x.)
-    expect(m.eyes![4] - eyes0).toBeLessThan(-4);
-    expect(m.tail![4] - tail0).toBeGreaterThan(2.5);
-    expect(a.view).toBe("front");
+  // Owner, 4 Dec: "animation xoay vòng thì còn lộ ra mắt mũi miệng và các
+  // bộ phận cơ thể bị lệch lạc do thiếu góc". Each drawing of the turn is
+  // shown as drawn: its eyes stay on its face and its limbs on its body.
+  it("shows each drawing whole: no part slides off where it is drawn", () => {
+    for (const id of [
+      "pet-sproutling-classic",
+      "pet-quillpup-classic",
+      "pet-shellkin-classic",
+    ]) {
+      const a = new PetAnimator(PET_SKIN_BY_ID[id], 1);
+      a.reset(false, "front");
+      for (let q = 0.13; q < 0.9; q += 0.01) {
+        a.step({
+          dt: 0.013,
+          t: 1,
+          speed: 0,
+          flip: false,
+          airborne: true,
+          trick: "spin",
+          trickP: q,
+          view: "front",
+        });
+        const sk = a.skeleton;
+        for (const bone of [
+          "eyes",
+          "head",
+          "armL",
+          "armR",
+          "earL",
+          "earR",
+          "legBL",
+          "legBR",
+        ] as const) {
+          if (!sk[bone]) continue;
+          // Across, each part stays where its drawing has it.
+          expect(Math.abs(a.pose[bone].x), `${id} ${bone} ${q}`).toBeLessThan(
+            1e-9,
+          );
+        }
+        // Its arms hang as drawn (raised, they swung off its back).
+        expect(Math.abs(a.pose.armL.r), `${id} ${q}`).toBeLessThan(0.1);
+      }
+    }
   });
 });

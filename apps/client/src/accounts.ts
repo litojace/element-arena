@@ -117,10 +117,11 @@ import {
 } from "./screens/friends";
 import type { FriendsData, FriendsRoom } from "./screens/friends-view";
 import { noteServerTime } from "./server-clock";
-import { titleTag } from "./title-tag";
 import { ServerCopies } from "./server-copies";
 import { featureLocked } from "./feature-unlocks";
 import { curtainWaitsFor } from "./startup-curtain";
+import { preloadDens } from "./lobby-dens";
+import { warmFonts } from "./font-warm";
 import { historyState } from "./screens/match-history-view";
 import { setStoredTitleTiers } from "../../../packages/shared/src/title-tier";
 import { setTitleColors } from "./title-colors";
@@ -818,10 +819,11 @@ export class AccountUI {
    * each panel's data is asked for at once, the way the panel itself asks
    * (the same copies: it then opens on them, and asks again behind them
    * only once they are old), and the code of the screens that load on
-   * demand comes in, so preloadScreens has nothing left to do. Small JSON
-   * and code; of pictures only the Raids hall's first cards, downloaded
-   * and not decoded (warmHallPictures, below). Never while a battle runs
-   * (a room rejoined at startup): it waits for the battle to end. Never
+   * demand comes in, so preloadScreens has nothing left to do, with every
+   * den's drawing (preloadDens) and every font (warmFonts). Small JSON,
+   * code and fonts; then, without the curtain waiting for them, every
+   * picture Raids shows, downloaded and not decoded (warmRaidPictures,
+   * below). Never while a battle runs (a room rejoined at startup): it waits for the battle to end. Never
    * fails.
    */
   private async warmLobby(accountId: string, version: number) {
@@ -847,16 +849,21 @@ export class AccountUI {
       // Ranks, both boards.
       this.loadRanks("everyone", accountId),
       this.loadRanks("friends", accountId),
+      // Every den's drawing: the Lobby stands in one, and a den chosen in
+      // the picker shows and moves at once.
+      preloadDens(),
+      // Every font, so no screen draws its words in a stand-in first.
+      warmFonts(),
       // The screens whose code loads on demand.
       this.raidHall ?? this.loadRaids(),
       this.shopCode ?? this.loadShop(),
       this.journeyCode ?? this.loadJourney(),
     ]);
-    // The pictures of the Raids hall's first view (downloaded, not decoded:
-    // warmHallPictures), once the player has Raids. Behind the data and
+    // Every picture Raids shows (downloaded, not decoded:
+    // warmRaidPictures), once the player has Raids. Behind the data and
     // code, and the curtain doesn't wait for them.
     if (fresh() && this.raidHall && !featureLocked("raids", this.level ?? 0))
-      void this.raidHall.warmHallPictures(this.raidProgress);
+      void this.raidHall.warmRaidPictures();
   }
   async refresh() {
     await this.setSession(this.session, true);
@@ -1183,13 +1190,26 @@ export class AccountUI {
   renderNav() {
     const root = element("account-nav");
     if (!root) return;
+    // The player card: picture, name, level and the bar to the next one. No
+    // title (owner, 4 Dec): the Profile and the Plaza show it, and the name
+    // has the room.
     root.innerHTML = this.account
-      ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}${this.account.title ? `<small class="nav-title" style="color:${escape(this.account.titleColor ?? "#ffe58f")}">${titleTag(this.account.title, this.account.titleColor ?? "#ffe58f", { fit: true, still: true })}</small>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
+      ? `<button class="quiet coin-button" id="account-coins" aria-label="${this.economy?.unlimitedCoins ? t("welcome.nav.shopUnlimited") : this.economy ? t("welcome.nav.shopCoins", { coins: coins(this.economy.balance) }) : t("welcome.nav.shopYour")}">${coinChip(this.economy?.balance, "", this.economy?.unlimitedCoins, true)}</button><button class="quiet" id="account-profile"><span class="account-avatar" data-champion="${this.hooks.selectedCharacter?.() ?? "voltkit"}" aria-hidden="true"></span><span class="account-name">${escape(this.account.displayName)}</span>${this.economy?.journey ? `<small class="nav-level">${t("welcome.nav.level", { level: playerLevel(this.economy.journey.xp).level })}</small><span class="nav-xp" aria-hidden="true"><i style="width:${Math.round(playerLevel(this.economy.journey.xp).percent)}%"></i></span>` : ""}</button>${this.account.isAdmin ? `<button class="quiet" id="account-admin" aria-label="Admin" title="Admin">${iconLabel("admin", "Admin")}</button>` : ""}<button class="quiet" id="account-logout" aria-label="${t("welcome.nav.logout")}" title="${t("welcome.nav.logout")}">${iconLabel("leave", t("welcome.nav.logout"))}</button>`
       : `<button class="quiet" id="account-login">${iconLabel("enter", t("welcome.auth.login"))}</button><button class="secondary" id="account-signup">${iconLabel("add-friend", t("welcome.nav.signup"))}</button>`;
     this.syncAvatar();
     if (this.account) {
-      element("account-profile").onclick = () => void this.showProfile();
-      element("account-coins").onclick = () => void this.showShop();
+      // A second tap on the card or the coins closes the screen it opened,
+      // as the rail's icons and the den icon close theirs. The coins close
+      // only the Shop: on the Wardrobe they switch to the Shop.
+      element("account-profile").onclick = () => {
+        if (this.profileScreen?.isOpen) this.profileScreen.close();
+        else void this.showProfile();
+      };
+      element("account-coins").onclick = () => {
+        if (this.fittingRoom?.isOpen && this.fittingRoom.view.mode === "shop")
+          this.fittingRoom.close();
+        else void this.showShop();
+      };
       element("account-logout").onclick = () => void this.logOut();
       if (this.account.isAdmin)
         element("account-admin").onclick = () => void this.showAdmin();

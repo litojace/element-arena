@@ -5,9 +5,13 @@ import { ISLAND, setInsets } from "./ui-measure";
 /*
  * A pet with a mind of its own (owner, 4 Dec: "pet sẽ thông minh, tướng
  * đứng yên sau 1 chút thì nó sẽ di chuyển cử động làm trò xung quanh"):
- * you stand still a moment and your pet potters about you, stops to look
- * back at you, does a trick; you walk and it comes back to heel
- * (pets/pet-roam.ts). With Reduce motion it stays at heel.
+ * you stand still a while and your pet, good as gold at your heel (owner,
+ * 4 Dec: "đứng ngoan ngoãn hơn"), now and then goes on a little errand
+ * round you, stops to look back at you, sniffs or does a trick; you walk
+ * and it comes back to heel (pets/pet-roam.ts). With Reduce motion it
+ * stays at heel. How long it sits between errands, and how many stay by
+ * its heel, is pet-roam.test.ts's: here its rests are cut short and its
+ * errands are all strolls (`__roamHurry`), to see them.
  */
 const SIZES = [
   { name: "667x375", width: 667, height: 375, phone: true },
@@ -38,6 +42,7 @@ const watch = (page: Page) =>
       tricks: [] as string[],
       facedYou: false,
     };
+    w.__roamHurry = true;
     if (w.__roamWatch) return;
     w.__roamWatch = true;
     let last: string | null = null;
@@ -46,6 +51,22 @@ const watch = (page: Page) =>
         pet = P.pet,
         r = w.__roam;
       if (pet?.ready) {
+        if (w.__roamHurry) {
+          const roam = pet.roam;
+          if (!roam.active) roam.nextIn = Math.min(roam.nextIn, 0.3);
+          // An errand that stays by its heel (one at heel, or a spot just
+          // beside it) is picked again, so each one here is a stroll to
+          // see. On CI's slow renderer the Plaza's 0.05 s frame cap leaves
+          // only a few seconds of its time in the polls' 40 s.
+          else if (
+            roam.leg === "out" &&
+            Math.hypot(roam.spot.x - roam.home.x, roam.spot.y - roam.home.y) <
+              36
+          ) {
+            roam.active = false;
+            roam.nextIn = 0;
+          }
+        }
         r.far = Math.max(r.far, Math.hypot(pet.x - r.x0, pet.y - r.y0));
         if (pet.roam.active && pet.trick && pet.trick !== last)
           r.tricks.push(pet.trick);
@@ -122,7 +143,7 @@ for (const size of SIZES)
           { timeout: 40_000 },
         )
         .toBe(true);
-      // Never far: within its ring round you (pet-roam's 34–80 px; the
+      // Never far: within its ring round you (pet-roam's 34–60 px; the
       // ground's depth squeezes up and down).
       const gap = await page.evaluate(() => {
         const P = (window as any).__plaza.P;
@@ -144,6 +165,7 @@ for (const size of SIZES)
       await snap(page, info, `pet-roam-trick-${size.name}`);
 
       // You walk off: it stops wandering and trots back to heel.
+      await page.evaluate(() => ((window as any).__roamHurry = false));
       const layer = page.locator(".plaza-layer");
       await layer.focus();
       await page.keyboard.down("d");
@@ -154,7 +176,8 @@ for (const size of SIZES)
         .toBe(false);
       await page.keyboard.up("d");
       // Back at heel (40 px behind you, a step aside) within a moment of
-      // stopping, well before it may set off again (2.5 s).
+      // stopping, well before it may set off again (5 s of the Plaza's
+      // time, which on CI's slow renderer runs well behind the clock).
       await expect
         .poll(
           () =>
@@ -166,7 +189,7 @@ for (const size of SIZES)
                 Math.abs(P.pet.y - P.y) < 16
               );
             }),
-          { timeout: 2_000, intervals: [50] },
+          { timeout: 5_000, intervals: [50] },
         )
         .toBe(true);
       expect(errors).toEqual([]);

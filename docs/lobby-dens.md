@@ -13,8 +13,9 @@ private match room (`party.room`, the `party-room` event).
 
 - Their den fills the Lobby behind the stage: walls, floor and props in
   the den's own colours (wood is wood, sand is sand), the ink slab and its
-  cream stripe on top as before. The shown fighter's colour (`--fighter`)
-  is the top bar's band and each den's accents.
+  cream stripe on top as before. The room runs up to the screen's top
+  edge, under the top bar (no band over it: owner, 4 Dec, option E), and
+  nothing in it changes with the fighter.
 - A sofa icon is the first thing in the top bar's scene switch, beside the
   **Lobby** tab (`hub-scene.ts`). It opens **Your den**, a sheet of eight
   tiles, each with its picture and what it takes: _In use_, _Free_,
@@ -22,9 +23,11 @@ private match room (`party.room`, the `party-room` event).
   stage changes behind the sheet). A level ahead says which. Coins short
   says how many. Otherwise the usual purchase confirmation runs (price,
   coins after), then the den is yours and you stand in it.
-- The icon is always there, so the tabs never move. From the Plaza it
-  takes you to the Lobby and opens the sheet. In someone else's party it
-  says the den is the leader's.
+- The icon is the Lobby's: on the Plaza it folds away, and pops back
+  beside the Lobby tab when you return (owner, 4 Dec). A second tap on it
+  closes the sheet, as the rail's icons, the coins and the player card
+  close their screens. In someone else's party it says the den is the
+  leader's.
 - **In a party everyone stands in the leader's den** (`lobbyView` in
   `main.ts`: `den` is the leader's when you're in someone else's party).
 
@@ -67,8 +70,9 @@ earned in the game, not real money.
 - **The client:**
   - `accounts.ts`: `dens`, `chooseDen`, `buyDen`.
   - `lobby-den-picker.ts`: the sheet.
-  - `lobby-dens/`: the drawings, one module each in `dens/`, loaded the
-    first time it shows. `kit.ts` holds the shared pieces.
+  - `lobby-dens/`: the drawings, one module each in `dens/`, all loaded
+    behind the loading screen (`preloadDens`). `kit.ts` holds the shared
+    pieces.
   - `themes/poster/lobby-dens.css`: colours, motion, the icon and the sheet.
 
 ## Drawing a den
@@ -76,16 +80,46 @@ earned in the game, not real money.
 - One SVG string, viewBox 1600×720, `preserveAspectRatio="xMidYMax slice"`,
   so the floor stays on the screen's bottom and the sides crop on narrow
   screens. Keep what matters inside x 300–1300.
-- The top bar stands bare on a band of the fighter's field, a hard ink
-  edge under it (`#lobby-den::after`, 52 px under the safe area on a phone,
-  72 px on larger screens), so its ink coin count never sits on a dark wall
-  or a pennant. A soft fade to the field there read as fog over the room
+- **The top bar stands on the room** (owner, 4 Dec: option E, no band).
+  The drawing fills the stage up to the screen's top edge, and the bar's
+  card, chat, switch, coins and gear stand over its top strip: down to
+  about y 100 of the 720 units on a phone (667×375: the card's bottom), 58
+  on a desktop. So **keep the strip above y 106 plain**: wall, ceiling
+  boards, beams, a chimney, sky and stars. What hangs (lamps, lanterns,
+  bulbs, flags, a clock, a mantel's things, vines) starts at y 106 or
+  lower; a cord may run up into the strip to its hook. The card and the
+  switch are ink blocks, and the coins' number and the gear carry their
+  own outline and shadow, so they read on a light wall and a night sky
+  alike. `lobby-dens.spec.ts` lists small pieces above the line; look at
+  a new den at 667×375, 844×390 and 915×412 before calling it done.
+- **Nothing stands on the floor in front of the party** (owner, 4 Dec:
+  "hạn chế đặt items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía
+  sau lưng hay hơn"). Four friends fill the stage from x 300 to 1300, their
+  feet at about y 500 on a phone. So a beanbag, a crate, a chair or a toy
+  stands back by the wall, its foot at or above y 500 (the wall meets the
+  floor at 460): behind the party, never in front of it. Draw it where it
+  reads best and put it there with `placed(markup, from, to, scale)`
+  (`kit.ts`), a little smaller for the distance. What lies flat (planks,
+  tiles, sand, a rug, a mat, light on the floor) goes in `ground()`. Big
+  pieces outside x 300–1300 (an arcade, a pot in the far corner) may stay
+  where they are. `lobby-dens.spec.ts` holds every den to this.
+- **Nothing hangs behind something it should hang in front of** (owner,
+  4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
+  alone at full size (1600 wide, the stage hidden) and check that a
+  garland, a string of lights or a rope ends on a nail, a pole or a rod,
+  never in the air or behind a window; that a shelf, a rack or a lamp
+  doesn't sit half behind another prop; and that a porthole or a window
+  clears the pipes and rails around it. Colour inside a drawing comes from
+  the den's own variables (`--den-w`, `--den-wo`, `--den-wo2` …, set by
+  `svg()` in `kit.ts`): a variable nobody sets draws nothing.
+  A soft fade to the field there read as fog over the room
   (owner, 4 Dec), and walls tinted in the fighter's colour made every den
   one colour (a purple log cabin), so both went.
 - Colour with the classes `.w` `.wd` `.wh` (wall, deep, light) and `.wo`
   `.wo2` (wood, dark wood): each den passes its palette to `svg()` in
-  `kit.ts`. Put the fighter in the accents with `var(--fighter)` (a photo,
-  a neon sign, a stripe).
+  `kit.ts`; accents are fixed colours (the kit's `GOLD`, `HOT`, `MINT`,
+  `SKY` …). Never `var(--fighter)` in a drawing: a den stays the same
+  room whoever stands in it (owner, 4 Dec; `tests/unit/den-colours.test.ts`).
 - **Motion:** every moving piece has the class `den-m` and one loop class
   (`den-sway`, `den-flicker`…, from `kit.ts`'s `moves()`). Its start goes in
   `--d`, a negative delay. Rules end in a class, never an attribute or `*`:
@@ -102,6 +136,16 @@ earned in the game, not real money.
   a tap on a control off the stage, and for 10 s once the Lobby shows again
   (`is-settling`, `denSettle` and `DEN_SETTLE_MS` in `lobby-screen.ts`).
   Taps on the stage (the arrows, the fighter) leave it moving.
+- **A den you look at moves at once** (owner, 5 Dec: a den chosen in the
+  picker stood still a while). The den picker never rests it, the sofa
+  icon and any tap while the picker is up wake a den still resting from
+  the screen before (`denWake`), and closing the picker or a purchase's
+  confirmation over it doesn't start the 10 s.
+- **Every den loads behind the loading screen** (`preloadDens`, called
+  from `warmLobby` in `accounts.ts`; owner, 5 Dec: a moment's wait at the
+  start is fine). Eight small scripts, about 190 KB before compression, so
+  the Lobby's den, the picker's pictures and a den you choose show at
+  once.
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
 
@@ -146,10 +190,14 @@ much as a full den.
 - `tests/integration/lobby-dens-routes.test.ts`: the routes.
 - `tests/multiplayer/party.test.ts`: the den each member chose reaches the
   party.
+- `tests/visual/top-bar-toggles.spec.ts`: a second tap on the den icon,
+  the coins or the player card closes its screen.
 - `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon
   at four screen sizes. It also covers:
   - the sheet's states, choosing and buying;
-  - a guest in the leader's den, and the Plaza;
+  - a guest in the leader's den, and the icon folding away on the Plaza;
   - each den drawing and moving, and Reduce motion stopping them;
   - the den resting from a tap and under a sheet, and moving again when
-    you linger.
+    you linger;
+  - a den you choose moving at once, even right after another screen;
+  - every den's drawing loading behind the loading screen.

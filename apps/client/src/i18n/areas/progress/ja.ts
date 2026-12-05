@@ -38,7 +38,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "変更あと{n}回",
   "progress.missions.changesLeft.other": "変更あと{n}回",
   "progress.missions.caps":
-    "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。BOT戦もミッションには入るけど、コインが出るのはクイックマッチの代役BOTのときだけ（1勝+{win}）。",
+    "今日のコイン：レイドクリア{raids}/{raidCap}回分、対人戦{pvp}/{pvpCap}試合分が支払い済み。BOT戦もミッションには入るけど、コインが出るのはクイックマッチの代役BOTのときだけ（1勝+{win}、1日{cap}勝まで）。",
   "progress.missions.pay":
     "ミッションを達成した瞬間にコインとXPが入るよ。毎日{total}個ぜんぶクリアすると、{days}日目に+{bonus}！",
   "progress.missions.payAllDone":
@@ -212,7 +212,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "レベル報酬",
   "progress.journey.howToEarn": "XPのもらい方",
   "progress.journey.earn.xp":
-    "対人戦を最後までプレイ：50 XP、勝てば+25。AI戦：25 XP。レイドクリア：危険度に応じて100 / 150 / 200 XP。レイド挑戦は到達したフェーズごとに20 XP。デイリーミッションで+50 XP。デイリースパーク：毎日最初の{spark} XPは2倍！",
+    "対人戦：勝ち{win} XP、負け{loss} XP（乱戦で1ラウンド取って負けたら{ffa} XP）。AI戦：{bot} XP。レイドクリア：ボスの星に応じて{one} / {two} / {three} XP、1日の最初の{full}回を過ぎると半分。レイド挑戦は到達したフェーズごとに{phase} XP。デイリーミッションで+50 XP。デイリースパーク：毎日最初の{spark} XPは2倍！",
   "progress.journey.earn.rules":
     "結果には20秒以上のプレイと参加が必要だよ。練習と途中で抜けた試合ではXPはもらえないよ。報酬は自動で届くよ。",
   "progress.journey.levelsNote":

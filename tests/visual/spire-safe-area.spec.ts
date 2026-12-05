@@ -1355,7 +1355,7 @@ for (const s of ZONE5_SIZES)
       );
       await expect(
         page.locator(".rc-card.is-results .spire-conquered"),
-      ).toContainText("all 7 zones of the Spire are conquered");
+      ).toContainText("all 7 zones of the Spire conquered");
       await cardFits(page, s, ".rc-card.is-results", "#raid-retry");
       await snap(page, info, `spire-z7-safe-results-${s.name}`);
       expect(errors).toEqual([]);

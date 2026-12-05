@@ -124,7 +124,7 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
 
 | Rarity    | Adds                                                                                |
 | --------- | ----------------------------------------------------------------------------------- |
-| Common    | its own colours                                                                     |
+| Common    | its own colours (Mossy and Moss Stone also wear the moss they're named for)         |
 | Rare      | an accessory made for that species                                                  |
 | Epic      | particles (sparkles, hearts, bubbles, leaves, petals, embers, snow, stars or notes) |
 | Legendary | a two-colour body, a glow and a trail                                               |
@@ -225,10 +225,9 @@ others open when they tap you (owner, 4 Dec 2026).
   - with Reduce motion it is one still picture, and still follows. At
     Low graphics, and beyond the dozen pets nearest you, it is one
     picture with its skin's motion.
-- **Townsfolk walk pets** to show them off: the Stroller a Sakura Bud
-  Sproutling, the Sightseer a Bandit Quillpup, and the Café Regular a
-  Captain Shellkin. Only Common and Rare skins
-  (`tests/unit/plaza-pets.test.ts`), so the top tiers stay players'.
+- **Townsfolk walk no pets** (owner, 4 Dec 2026: "đừng cho NPC plaza có
+  pet để đỡ bị rối"): with players' pets, theirs made the Plaza busy.
+  Every pet there is a player's (`tests/unit/plaza-pets.test.ts`).
 - **The Plaza's card** (tap someone):
   - On a desktop, the pet has a row under the name: the pet, its rarity
     and kind, and its skin's name, edged in its rarity's colour.
@@ -268,10 +267,18 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
   the pet sets off and overshoot a little as it stops: a Sproutling's
   sprout, a Quillpup's ears and tail, a cape. Bee wings flap (fast in the
   air), a flame mane flickers, a halo bobs.
-- **Turning** is a quick turn (a few frames through narrow), not a jump,
-  between left and right and between views.
+- **Turning** goes round through its drawings (owner, 4 Dec: "hiệu ứng
+  xoay làm nó giống như tờ giấy"): an eighth of a turn every 0.05 s
+  (`TURN_STEP`, `turnWay` in `pet-rig.ts`). Left to right shows its
+  three-quarters, its face and its other three-quarters (about a fifth of
+  a second); to walk up or down it turns through its three-quarters. Half
+  round, it goes past its face, not its back. Turned again mid-turn, it
+  carries on from where it is. It never narrows a picture to a line and
+  back mirrored, which looked like a sheet of paper turned over.
 - **Tricks** move the parts:
   - a cheer and a hop raise the arms (a hop waves one);
+  - a sniff bows its head (a Sproutling, all head, its body) to the
+    ground, half shuts its eyes and sniffs a few times, its tail wagging;
   - a dance swings them in turn and taps the feet;
   - a giggle and a heart shut the eyes happily.
   - A raised arm comes in front of the body (`partsInOrder`); behind it,
@@ -290,6 +297,179 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
 - **In battle** it moves part by part too (`pet-follow.ts`, "In battle"
   above).
 
+### Drawn like the Plaza (4 Dec 2026)
+
+The owner asked for pets drawn with the Plaza's care (owner, 4 Dec 2026: a
+Shellkin's front legs looked cut off from its body; "vẽ trau chuốt và chi
+tiết, sinh động và chân thật hơn"). All three are drawn again in
+`pet-bodies.ts`, in all five views, on the same parts and joints:
+
+- **Light and shade** like the Plaza's: each body has a lit side and a
+  shaded one (gradients from `bodyDefs`), a soft shadow where parts meet,
+  and a rim of reflected light.
+- **Sproutling:** a glossy seed with a seam, its sprout's leaves veined.
+- **Quillpup:** a coat of layered quills with cream tips (`quillCoat`),
+  clipped to its back, and a cap of quills over its brow; round ears and
+  soft paws with little pale claws.
+- **Shellkin:** a tortoise shell with raised plates (scutes), growth rings
+  and a scalloped rim; scaly legs that come out from under the rim (drawn
+  first, so the rim covers each top); a small smile.
+- Every view keeps the parts it had, so the rig, the accessories
+  (`SHAPES`, where each sits) and the tests read it as before. Clip ids
+  carry the view (`shell-side`), since `paintPetParts` puts all five views
+  in one picture.
+
+### Faces and what they wear, view by view (4 Dec 2026)
+
+Every skin was looked over face by face in all five views (owner, 4 Dec
+2026: "soi kỹ mắt mũi miệng từng pet và skin ... phụ kiện phải phù hợp và
+dynamic với từng góc nhìn"). What changed:
+
+- **Hats sit on the crown, brims above the eyes.** A Shellkin's head
+  anchors (`SHAPES`) are raised so a sailor cap, top hat, wizard hat or
+  nebula crown rests on its crown in every view; the sailor cap is
+  shallower, the top hat's brim sits lower on its head. The coral crown
+  has a band to sit on instead of floating, and the diver's mask has a
+  see-through lens: its eyes show through.
+- **Quillpup:** goggles are pushed up on its brow (they covered the tops
+  of its eyes), and three-quarters round they turn with its face, the
+  strap still ending at the head's edges (`Anchor.span`). The bandana
+  crosses its brow above the eye from the side. Three-quarters round,
+  the far headphone cup is behind its head, peeking past it, not over its
+  far eye. Its quills vary a little in length and lean, and the smear of
+  light on its back is gone.
+- **Others:** the vine cape has a rounded hem (no box corners), the dew
+  pendant's cord shows as a clasp from behind (it read as a smile), the
+  gem shell's gems move with the shell three-quarters round (they sat on
+  its head), and the Sproutling's side smile is a curve, not a line.
+- **Test:** `tests/visual/pet-faces.spec.ts` paints every skin with and
+  without what it wears, in the views with a face, and fails if more than
+  12% of its eyes are covered; a mask meant to go over them (the scuba
+  mask) must keep over half of their light and dark. On the art before
+  these fixes it failed 22 times.
+
+### Eyes of its own (5 Dec 2026)
+
+The three had the same eyes (owner, 5 Dec 2026: "3 con đều có mắt giống
+nhau, giờ thử cho 3 con mỗi con 1 vẻ"). After a chibi demo, each got eyes
+that fit it (`eyeSprout`, `eyeQuill`, `eyeShell` in `pet-bodies.ts`):
+
+- **Sproutling, dreamy:** big round eyes, nearly all colour, a leaf of a
+  glint with a vein and a dewdrop; a tiny smile.
+- **Quillpup, up to something:** glossy black buttons, as a real
+  hedgehog's, one big glint each, a perky arched brow (`pet-brow`, which
+  may tuck under a helm's brim); a small ω mouth with a little fang.
+- **Shellkin, chill:** drowsy eyes under a heavy lid arched over their top
+  quarter, a star of a glint and a lash at the outer corner; a content
+  smile.
+- Cheeks are bigger, with three little strokes, under the eyes. The
+  honeybee's stripes and the vine cape's clasps moved down to clear the
+  new mouth and cheeks.
+- `tests/visual/pet-faces.spec.ts` checks every skin still shows these
+  eyes in every view with a face (a brow doesn't count).
+
+### Accessories that fit (5 Dec 2026)
+
+Some skins wore odd-looking accessories (owner, 5 Dec 2026: "nhiều skin
+pet thiết kế lạ lùng phụ kiện weird quá như con rùa captain scarf rồi
+pearl"). Each was redrawn to sit where it would really be worn, in all
+five views:
+
+- **Shellkin captain scarf:** a neckerchief rolled round under its chin
+  with a sailor's knot and two short tails, not a red bib hanging on its
+  face. Three-quarters round it follows that view's chin (`SHELL_CHIN`),
+  and from the side it wraps the neck where it leaves the shell, knotted
+  at the throat. These drawings are placed as drawn (`AS_DRAWN`), not
+  turned with the neck, so nothing sticks out sideways.
+- **Shellkin pearl necklace:** a strand of small pearls under its chin
+  with one big drop in a gold cap, instead of big pearls ringing its jaw;
+  from the side it wraps the neck the same way.
+- **Coral crown:** its branches were invisible (a gradient can't paint a
+  straight stroke, so only twigs and tips showed, floating), and redrawn
+  as sticks it still didn't read as coral (owner: "nhìn có giống đâu").
+  Now it's a tiara of the sea: three trees of branching coral (thick at
+  the root, forking unevenly, blunt knobbly tips; `CORAL_TREE`) round a
+  scallop shell, with pearls on the band.
+- **Nebula crown:** smaller (it towered over its head), with a gem in the
+  band. The pink blob behind it is gone (from the side it read as ears).
+- **Quillpup flame mane:** a crest of flames fanned up round its crown,
+  rising from behind its quills, instead of flames sticking out sideways
+  from its cheeks.
+- **Sproutling dew pendant** ("Wears the first drop of the day"): a big
+  dewdrop on its leaf that catches the light, instead of a cord across
+  its face. The drop is drawn where each view puts the sprout
+  (`SPROUT_AT` in `pet-bodies.ts`), and in the Plaza it sways with the
+  sprout (`pet-rig.ts`). On Firefly Night it glows gold.
+
+A second look over every skin (owner, 5 Dec: "còn skin nào weird nữa thì
+xem kỹ sửa luôn") fixed the rest:
+
+- **Comet crown (Comet King):** the comet is the star on its crown. Its
+  tail (`cometTail`: tapering plumes with a bright core) now streams back
+  from that star and sways about it, instead of three lines floating in
+  the air beside the crown.
+- **Lotus crown on a dark trim (Sunflower Sovereign):** brown petals read
+  as dead leaves. A lotus crown on a dark trim opens as a sunflower:
+  golden petals (from the skin's body colours) round a seeded disc in the
+  trim. Light trims (Lotus Dream, Aurora Bloom) keep the lotus.
+- **Scuba mask (Deep Diver):** the mask is strapped round its head and the
+  snorkel runs up the side of its head, mouthpiece by its mouth and tip
+  just over its crown, instead of a pole standing off its shell. From
+  behind, nothing shows (only a rim of glass peeked out past the shell).
+- **Top hat (Gentleman), straight from behind:** only a stray sliver
+  cleared the shell, so it stays hidden there (`LOW_FROM_BEHIND`); from
+  three-quarters behind the hat still shows. A wizard's hat is tall
+  enough to show its tip.
+- **Vine cape (Ancient Grove):** "A thousand years old... wears the
+  forest", but it wore a dark green sack over its back (green on green,
+  a blob from behind, a slab from the side) tied with gold ties that sat
+  at its cheeks like whiskers (owner, 5 Dec: "ancient grove là gì mà lạ
+  vậy"). Now it's a cloak of overlapping leaves (`leafCloak`: rows from
+  the hem up in three greens, outer leaves swinging out, a moss collar,
+  a toadstool and a white flower growing on it), and from the front a
+  garland of leaves on a vine under its smile with a gold leaf clasp
+  (`leafGarland`). From the front only the cloak's tips show round its
+  sides: its moss collar is left out there, as it stood up like ears.
+
+### What its story says (motif, 5 Dec 2026)
+
+Some skins' words promised something their art didn't show (owner, 5 Dec:
+"còn skin nào bị wrong như vậy nữa ko"). A skin can name a `motif`
+(`PetSkin.motif` in `packages/shared/src/pets.ts`), and the art paints it
+(`ON_SHELL` in `pet-art.ts`, inside the shell's outline and under the
+head's shade, so it fits every view; `ON_TOP` over a part, below):
+
+- **Nebula Shell** (`galaxy`): "carries a galaxy on its back", but its
+  shell was plain sky blue. Now it's a night sky in its body colour, its
+  plates faint under it, with nebula clouds in its pink and blue, a band
+  of stardust and a few stars.
+- **Ancient Leviathan** (`reef`): "the oldest turtle in the sea, its
+  shell a reef of jewels", but it looked like a pale glass turtle. Now
+  its shell is an old sea green, deeper toward the rim, with barnacles,
+  tufts of coral and a strand of kelp under its gems.
+- **Moon Tide** (`moon`): "its lantern pulls the tide in and out". Its
+  lantern now holds a crescent moon instead of a flame, and the tide's
+  waves run across its shell.
+
+- **Moss Stone** (`moss`) and **Mossy** (`moss`): two commons named for
+  moss that showed none (owner, 5 Dec: "thêm rêu cho Moss Stone với Mossy
+  luôn đi"). Moss Stone, "has sat still so long it grew a garden", wears a
+  mat of moss over the top of its shell, hanging in soft lumps, a few
+  patches lower down, and on top a clover, a white flower and a sprout
+  rising over the shell's edge (`mossShell` in the shell, `mossGarden`
+  over it). Mossy, "naps in the forest so long it grew moss", has soft
+  clumps of moss on its crown and quills, a sprout in the biggest
+  (`mossCoat`). They are the only commons with more than a palette: the
+  owner's call, since their names promise it.
+
+Art drawn over a pet's own parts rather than inside its shell goes in
+`ON_TOP`, with the part it rides on in each view (a Shellkin's `body`; a
+Quillpup's `head`, or its `quills` from behind, where they cover its head),
+so it moves with that part in the Plaza.
+
+A new skin whose story names something on it should get a motif rather
+than a branch on its id.
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và
@@ -306,7 +486,11 @@ walking down the screen, its side walking across, its back walking up.
   up its back.
 - **Shellkin:** from the side a long dome on four legs, its head out in
   front on its neck and a pointed tail; from behind the whole shell, its
-  back legs and tail toward you and its front feet peeking out.
+  back legs and tail toward you and its front feet peeking out. Its legs
+  are drawn before the shell, so each comes out from under the rim, never
+  floating below it. From the side its neck is a part of its own (`neck`,
+  below the shell): it stretches as the head reaches out and shortens as
+  it ducks in (`neck()` in `pet-rig.ts`).
 - **What it wears turns too** (`ACC_TURNED`): collars wrap round the neck
   from the side (a Shellkin's stands upright on its forward neck) and show
   as a band from behind; capes cover the back of the body from the side
@@ -336,7 +520,7 @@ walking down the screen, its side walking across, its back walking up.
 
 ### A spin, not a card flip
 
-A pet's spin (a tap, a wander, a win) turns it round on the spot as a 2D
+A pet's spin (a tap, an errand, a win) turns it round on the spot as a 2D
 fighter turns (owner, 4 Dec 2026: "làm pet nó xoay vòng như thế nào cho
 ko giống tờ giấy xoay qua xoay lại"). The old spin squeezed the picture to
 a line and back mirrored: a card being flipped. Now (`spinTurn`,
@@ -353,70 +537,83 @@ a line and back mirrored: a card being flipped. Now (`spinTurn`,
   round, only a cheek's edge of the face. What it wears is the front's
   (or the back's) at the turned anchors (`SHAPES`), headwear and collars
   a little narrower.
-- **Its parts slide round its body between them** by how far each stands
-  toward you or away (`SPIN_DEPTH`, in its body's radius): its eyes and
-  face slide toward the edge it turns to, its tail, cape and wings the
-  other way, near limbs more than far ones. A point x across and z toward
-  you turned by an angle d lands at x·cos d − z·sin d. With a drawing
-  every eighth of a turn they slide at most π/8 (before the three-quarter
-  drawings: π/4, and the parts leaned lopsided), and the swap to the next
-  drawing falls where the two meet.
-- **It never flattens:** a round body keeps its width as it turns, so the
-  whole pet narrows only to 0.9 at a swap (hiding it), never to a line.
+- **Each drawing is shown whole, as drawn** (owner, 4 Dec: "animation
+  xoay vòng thì còn lộ ra mắt mũi miệng và các bộ phận cơ thể bị lệch lạc
+  do thiếu góc"). For a while the rig slid each part round the body
+  between drawings by how far it stood toward you; the eyes slid off the
+  mouth drawn on the body, a face showed where the back was turning in,
+  and limbs came apart from it. Now nothing slides: only its tail and
+  sprout trail the turn a little. Its arms and ears stay as drawn too:
+  raised, they swung off its body in the side and back drawings.
+- **It never flattens:** a round body keeps its width as it turns.
 - **One smooth turn** (owner, 4 Dec: "ko thích kiểu xoay khựng khựng ...
   làm thành cú xoay bình thường"): it speeds up, goes round at an even
   pace and slows down (`SPIN_EASE`), in one hop, each drawing showing for
-  about an eighth of the turn. For a while it held on its side and back
-  and hopped each quarter turn, to hurry past lopsided in-betweens; with a
-  drawing every eighth of a turn there are none, and the holds read as
-  stutters.
-- **A crouch before it, a squash as it lands;** its ears, tail and sprout
-  trail the turn. It lasts 1.3 s.
-- As one picture (Low graphics) it swaps its views the same way, without
-  the sliding parts.
+  about an eighth of the turn.
+- **A crouch before it, a squash as it lands.** It lasts 1.3 s.
+- As one picture (Low graphics) it swaps its views the same way.
 - **Tests:** `tests/unit/pet-rig.test.ts` (the eight drawings in order
-  from every start, never under 0.9 wide, the face and tail sliding
-  opposite ways; one smooth turn: never stopping or going back, an even
-  pace through the middle, each drawing over 0.08 s, one hop;
+  from every start, never narrower than itself, no part sliding off where
+  it is drawn, arms hanging; one smooth turn: never stopping or going
+  back, an even pace through the middle, each drawing over 0.08 s, one
+  hop; a turn of view round through its drawings, never in between;
   three-quarters round, the near limbs in front of the body and the far
-  ones behind) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a sheet
-  of the turn: never under 0.75 of its narrower side's width drawn; the
-  old card flip measured 0.04).
+  ones behind) and `tests/visual/pet-rig.spec.ts` ("a spin turns round", a
+  sheet of the turn: never under 0.75 of its narrower side's width drawn;
+  the old card flip measured 0.04).
 
 ### A mind of its own
 
 A pet doesn't just wait at its person's heel (owner, 4 Dec 2026: "pet sẽ
 thông minh, tướng đứng yên sau 1 chút thì nó sẽ di chuyển cử động làm trò
-xung quanh"). `pets/pet-roam.ts` decides where it goes; the Plaza
-(`plaza-pets.ts`) and the battle (`pet-follow.ts`) move and draw it.
+xung quanh"), but it is well-behaved about it (owner, 4 Dec: "cho pet bớt
+năng động lại, tại vì giờ đứng yên thì nó di chuyển hơi nhiều. thông minh
+thì vẫn thông minh nhưng đứng ngoan ngoãn hơn xong rồi lâu lâu làm những
+hành động cute tương tác với xung quanh"). `pets/pet-roam.ts` decides
+where it goes; the Plaza (`plaza-pets.ts`) and the battle
+(`pet-follow.ts`) move and draw it.
 
-- **Once its person stands still for 2.5 s** it sets off: it strolls to a
-  spot round them, stops, turns to look back at them, and half the time
-  does a trick of its own there (a hop, a spin, a little dance, a giggle or
-  a cheer; never a heart, which is for friends). After 1–3 s it picks the
-  next spot.
-- **Where:** a ring round its person, 38–80 Plaza px (46–82 world px in
+- **Good as gold at heel:** while its person stands it stays at their
+  heel, breathing, blinking, looking about and now and then stretching or
+  wagging (`pet-rig.ts`, "Standing").
+- **Now and then, an errand:** the first after its person has stood still
+  5 s (6 s in battle), then one every 9–16 s (10–18 s in battle,
+  `rest`). About two in three are a few steps to a spot nearby; the rest
+  it does right at heel, looking up at its person. There it does one cute
+  thing: most often a **sniff** at the ground, or a giggle or a hop; now
+  and then a little dance or a spin; never a heart, which is for friends.
+  Then it walks back to heel and sits again. In two minutes still it
+  walks about a tenth of the time and sits at heel most of it
+  (`tests/unit/pet-roam.test.ts`, "is calm").
+- **Where:** a ring round its person, 34–60 Plaza px (46–66 world px in
   battle, outside the champion's ground ring), squeezed up and down for
   the ground's depth, never on its person's body (well to their side, or
   clearly in front of their feet: straight behind them they'd hide it,
   just in front it would stand on their feet; `clearOfOwner`) and only on
   open ground (the Plaza's houses, trees and pond; the court's walls and
-  pillars, by the rules' own `blocked`). About half its spots are on the
-  far side from where it stands, so it circles rather than jitters, and
-  now and then it comes back to heel. Seeded per pet, so two pets never wander in step.
-- **It walks there at a stroll** (70 Plaza px/s; 55 world px/s in battle),
+  pillars, by the rules' own `blocked`). Often on the far side from where
+  it stands, so its errands go round its person. Seeded per pet, so two
+  pets never wander in step.
+- **It walks there at a stroll** (55 Plaza px/s; 45 world px/s in battle),
   slowing as it arrives, turning and stepping like a fighter. Something
   solid in its way stops it short, there; boxed in, it stays put.
 - **The moment its person moves** (more than 0.6 px in a frame) it stops
-  wandering and trots back to heel; the 2.5 s starts again.
+  its errand and trots back to heel; the wait starts again. A trick of its
+  own ends there too (an errand's, or a hello to a pet it met), so it
+  turns to follow at once; a trick asked of it (a tap, its person's emote)
+  plays on. A dance left to run kept its face to you as its person walked
+  off, for tens of seconds on a slow phone, whose frames the Plaza caps at
+  0.05 s.
 - **A trick under way** (a tap, an emote, a friend's pet) holds it: it
   doesn't walk off or start its own trick until that one ends.
 - **Reduce motion:** it stays at heel and does no tricks of its own.
-- **Tests:** `tests/unit/pet-roam.test.ts` (the wait, the ring, coming
-  back, tricks, clear of its person, open ground only, stopping short,
-  two pets apart), `tests/visual/pet-roam.spec.ts` (the Plaza, at the three phones and a
-  desktop, and Reduce motion), and `pet-battle.spec.ts` (a standing
-  champion's pet).
+- **Tests:** `tests/unit/pet-roam.test.ts` (the wait, calm and resting
+  between errands, walking back, the ring, mostly sniffs, clear of its
+  person, open ground only, stopping short, two pets apart),
+  `tests/visual/pet-roam.spec.ts` (the Plaza, at the three phones and a
+  desktop, and Reduce motion) and `pet-battle.spec.ts` (a standing
+  champion's pet). The two visual specs cut its rests short to see its
+  errands; how long it sits is the unit test's.
 
 ### Playing in the Plaza
 

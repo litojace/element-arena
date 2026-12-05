@@ -67,9 +67,18 @@ export const PET_RIG_MAX = 12;
 /** Further than this (a teleport, joining): it is just there. */
 const SNAP = 320;
 /**
- * Its wanders (pet-roam.ts): after 2.5 s of its person standing still, a
- * stroll at about a third of a walker's pace to spots 38–80 px round them
- * (a step or two past their shadow), the ground's depth halving up and down.
+ * The longest step a pet takes in one frame (seconds). It moves by the
+ * time that really passed, as its person does, so a slow phone's long
+ * frames don't leave it behind; past this (a frame of a quarter second,
+ * 4 fps) it eases after them instead of leaping.
+ */
+export const PET_STEP_MAX = 0.25;
+/**
+ * Its errands (pet-roam.ts): well-behaved at heel (owner, 4 Dec: "đứng
+ * ngoan ngoãn hơn"), its first errand after 5 s of its person standing
+ * still and then one every 9–16 s: a stroll at about a quarter of a
+ * walker's pace to a spot 34–60 px round them (a step or two past their
+ * shadow, the ground's depth halving up and down), or a trick at heel.
  */
 /** Open ground: walls, houses, trees, the pond leave a pet standing here. */
 function plazaGround(x: number, y: number) {
@@ -77,10 +86,11 @@ function plazaGround(x: number, y: number) {
   return Math.abs(b.x - x) < 0.5 && Math.abs(b.y - y) < 0.5;
 }
 export const PET_ROAM = {
-  after: 2.5,
-  near: 38,
-  far: 80,
-  speed: 70,
+  after: 5,
+  rest: [9, 16],
+  near: 34,
+  far: 60,
+  speed: 55,
   depth: 0.55,
 } as const;
 
@@ -130,6 +140,12 @@ export class PlazaPet {
   trickLen = 0;
   /** Where it looks during a trick (a friend it greets), or none. */
   lookX: number | null = null;
+  /**
+   * The trick under way is its own (an errand's, or a hello to a pet it
+   * met), not one asked of it (a tap, its person's emote): its person
+   * setting off ends it, and it follows.
+   */
+  ownTrick = false;
   /** Seconds its name tag still shows (a tap). */
   tagT = 0;
   /** Seconds until it may greet another pet again. */
@@ -174,6 +190,7 @@ export class PlazaPet {
     this.trick = trick;
     this.trickT = this.trickLen = Math.max(0.1, seconds);
     this.lookX = lookX ?? null;
+    this.ownTrick = lookX !== undefined;
   }
   /** Busy with a trick (it doesn't start another greeting meanwhile). */
   get busy() {
@@ -211,6 +228,21 @@ export class PlazaPet {
           this.trickT > 0,
           plazaGround,
         );
+    // Its person set off (roam's still time starts again): a trick of its
+    // own ends there and it trots after them. Left to run (a dance is 3 s),
+    // it kept its face to you while they walked away, all the longer on a
+    // slow phone, whose frames the Plaza caps at 0.05 s.
+    if (
+      !reduced &&
+      this.ownTrick &&
+      this.trickT > 0 &&
+      this.roam.stillT === 0
+    ) {
+      this.trickT = 0;
+      this.trick = null;
+      this.lookX = null;
+      this.ownTrick = false;
+    }
     if (roam) {
       if (roam.walking && this.trickT <= 0) {
         const p = stroll(this.x, this.y, roam.x, roam.y, PET_ROAM.speed, dt);
@@ -220,7 +252,10 @@ export class PlazaPet {
           this.y = p.y;
         } else this.roam.halt();
       }
-      if (roam.trick) this.play(roam.trick);
+      if (roam.trick) {
+        this.play(roam.trick);
+        this.ownTrick = true;
+      }
     } else {
       const k = 1 - Math.exp(-Math.max(0, dt) / 0.15);
       this.x += (tx - this.x) * k;

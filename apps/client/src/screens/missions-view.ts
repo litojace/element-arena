@@ -82,7 +82,7 @@ export interface MissionsView {
   help: number | null;
   /** A change on its way (its slot): every change button waits. */
   busy: number | null;
-  /** The last change's answer ("New mission ready." or the server's reason). */
+  /** The last change's answer ("Fresh mission ready!" or the server's reason). */
   status: string;
 }
 export const missionsView = (): MissionsView => ({
@@ -168,6 +168,7 @@ function list(e: Economy, view: MissionsView) {
     pvp: Math.min(e.today.pvpMatches, COINS.pvpMatchesPaidPerDay),
     pvpCap: COINS.pvpMatchesPaidPerDay,
     win: COINS.quickBotWin,
+    cap: COINS.quickBotPerDay,
   });
   const pay = t(
     all ? "progress.missions.payAllDone" : "progress.missions.pay",

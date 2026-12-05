@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, hubMenu, inside, openHub, skipTour, snap } from "./helpers";
+import {
+  box,
+  hubMenu,
+  inside,
+  openHub,
+  settle,
+  skipTour,
+  snap,
+} from "./helpers";
 
 // The Poster look (apps/client/src/themes/poster): one sweep of the Lobby,
 // the hub's screens and Settings with the look on, at the sizes the game is
@@ -446,7 +454,8 @@ for (const size of [
             };
           }),
       );
-      expect(seats.length).toBe(2);
+      // Alone, one INVITE beside your fighter (owner, 4 Dec).
+      expect(seats.length).toBe(1);
       for (const seat of seats) {
         expect(seat.size, "a finger wide").toBeGreaterThanOrEqual(44);
         expect(seat.word, JSON.stringify(seat)).toBe(size.word);
@@ -464,10 +473,11 @@ for (const size of [
         // What is shown stands in the middle of the card.
         expect(Math.abs(seat.middle - seat.room / 2)).toBeLessThanOrEqual(1.5);
       }
-      // With three in the party the fourth seat is an invite card above the
-      // third player: a finger wide too (it was 31 px at 568 x 320, the word
-      // spilling over both sides), under the party bar and clear of the
-      // player below. Under 300 px of height the row has no room for that.
+      // With three in the party the INVITE stands at the row's open end
+      // (owner, 4 Dec: one row): a finger wide (it was 31 px at 568 x 320,
+      // the word spilling over both sides), under the party bar, past the
+      // friend beside it and clear of the mode and PLAY. Under 300 px of
+      // height the row has no room for that.
       if (size.height >= 300) {
         await page.evaluate(() =>
           (window as any).__sock.fire("party", {
@@ -492,8 +502,9 @@ for (const size of [
             ],
           }),
         );
-        const fourth = page.locator("#lobby-slot-2 .lobby-slot");
-        await expect(fourth).toBeVisible();
+        const invite = page.locator("#lobby-invite .lobby-slot");
+        await expect(invite).toBeVisible();
+        await settle(page);
         await snap(
           page,
           info,
@@ -502,24 +513,34 @@ for (const size of [
         const party = await page.evaluate(() => {
           const rect = (sel: string) => {
             const r = document.querySelector(sel)!.getBoundingClientRect();
-            return { top: r.top, bottom: r.bottom };
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              left: r.left,
+              right: r.right,
+            };
           };
           const seat = document.querySelector<HTMLElement>(
-            "#lobby-slot-2 .lobby-slot",
+            "#lobby-invite .lobby-slot",
           )!;
           return {
             size: seat.offsetWidth,
-            seat: rect("#lobby-slot-2 .lobby-slot"),
+            seat: rect("#lobby-invite .lobby-slot"),
             bar: rect("#lobby-party-bar"),
-            below: rect("#lobby-slot-1 .lobby-member"),
+            beside: rect("#lobby-slot-0 .lobby-member-art"),
+            play: rect(".lobby-play"),
           };
         });
         expect(party.size, JSON.stringify(party)).toBeGreaterThanOrEqual(44);
         expect(party.seat.top, JSON.stringify(party)).toBeGreaterThanOrEqual(
           party.bar.bottom,
         );
+        // Past the friend's middle, and above the mode and PLAY.
+        expect(party.seat.left, JSON.stringify(party)).toBeGreaterThanOrEqual(
+          (party.beside.left + party.beside.right) / 2,
+        );
         expect(party.seat.bottom, JSON.stringify(party)).toBeLessThanOrEqual(
-          party.below.top,
+          party.play.top,
         );
       }
       expect(errors).toEqual([]);
@@ -531,12 +552,12 @@ for (const size of [
 
 // One chrome for every fighter (owner, 27 Nov 2026): cream, ink, gold and
 // red. The Lobby fighter's element colour shows only on the fighter's own
-// things: the name plate and the seats take it, the Lobby's field a softer
-// mix of it (--fighter, written on the Lobby and not on the root:
-// ui-theme.ts; --field, tokens.css); the
-// switch, the rail, PLAY and a masthead stay as they are when the fighter
-// changes. (The chrome used to be the fighter's colour: with Voltkit the
-// whole game was yellow.)
+// things: the name plate and the seats take it (--fighter, written on the
+// Lobby and not on the root: ui-theme.ts). The field is the game's gold,
+// softened, for every fighter (--field, tokens.css; owner, 4 Dec: nothing
+// else changes colour with the fighter), and the switch, the rail, PLAY and
+// a masthead stay as they are when the fighter changes. (The chrome used to
+// be the fighter's colour: with Voltkit the whole game was yellow.)
 test("Poster: the fighter's colour stays on the fighter's things", async ({
   browser,
 }, info) => {
@@ -582,19 +603,13 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
               .style.getPropertyValue("--element"),
           ),
           // What the Lobby shows as the fighter's colour (--fighter), and
-          // its whole-screen field: 20% of the way to the cream.
+          // the whole-screen field: the gold, 20% of the way to the cream.
           fighter: rgb(
             getComputedStyle(document.querySelector(".lobby-layer")!)
               .getPropertyValue("--fighter")
               .trim(),
           ),
-          soft: rgb(
-            `color-mix(in oklab, ${getComputedStyle(
-              document.querySelector(".lobby-layer")!,
-            )
-              .getPropertyValue("--fighter")
-              .trim()} 80%, #f4ead5)`,
-          ),
+          soft: rgb("color-mix(in oklab, #ffd65b 80%, #f4ead5)"),
           rootInline: root.style.getPropertyValue("--el"),
           accent: rgb(getComputedStyle(root).getPropertyValue("--el").trim()),
           field: css(".lobby-layer", "backgroundColor"),
@@ -622,21 +637,21 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
     expect(first.play).toBe(GOLD);
     expect(first.lobbySwitch).toBe(CREAM);
     expect(first.xp).toBe(GOLD);
-    // The next fighter: the field and the name plate follow, the chrome
-    // does not.
+    // The next fighter: the name plate follows, the field and the chrome
+    // do not.
     await page.evaluate(() =>
       document
         .querySelector<HTMLElement>('.lobby-step[data-lobby-step="1"]')!
         .click(),
     );
     await expect
-      .poll(async () => (await colours()).field)
-      .not.toBe(first.field);
+      .poll(async () => (await colours()).plate)
+      .not.toBe(first.plate);
     const next = await colours();
     expect(next.fighter).not.toBe(first.fighter);
     // Any other fighter: its own colour.
     expect(next.fighter).toBe(next.own);
-    expect(next.field).toBe(next.soft);
+    expect(next.field).toBe(first.field);
     expect(next.plate).toBe(next.fighter);
     const chrome = (c: typeof next) => ({
       ...c,

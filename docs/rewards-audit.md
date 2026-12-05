@@ -253,34 +253,60 @@ Chủ game duyệt ngày 4/12. Báo cáo trận giờ đi qua đường chỉ d�
 `arena_report_match` cũ (migration `20261206110000`). Chi tiết không ghi ở
 đây vì repo công khai.
 
-### 6.2 XP raid và XP PvP
+### 6.2 XP raid và XP PvP (đã làm, 4/12)
 
-Raid luôn trả 200 XP (≈ 80 XP/phút, không trần), PvP ≈ 27. Hai hướng:
-(a) giữ raid, nâng XP PvP (thắng 100 → 130, thua 60 → 80: ~36 XP/phút), hoặc
-(b) giữ nguyên và đo. **Khuyên (b)** đến khi có ~50 người chơi mỗi tuần trong
-4 tuần: nếu > 30 % người chơi đủ 30 bậc Season trước ngày 15, hoặc XP raid >
-50 % tổng XP trận, thì làm (a). Không hạ thưởng raid: chủ game muốn người chơi
-đánh boss nhiều hơn.
+Raid luôn trả 200 XP (mọi raid là Peril 3) ≈ 80 XP/phút không trần, PvP ≈ 27.
+Chủ game duyệt làm ngay khi còn ít người chơi (migration
+`20261206120000_raid_pvp_xp.sql`, `RAID_XP` và `PVP_XP` trong `shop.ts`):
 
-### 6.3 Mastery chỉ tính trận có công
+|                                            | Trước           | Sau                                |
+| ------------------------------------------ | --------------- | ---------------------------------- |
+| Raid qua boss                              | 200 XP mọi boss | theo sao: 1★ 120 · 2★ 160 · 3★ 200 |
+| Từ lần qua thứ 11 trong ngày               | 200             | một nửa (60 / 80 / 100)            |
+| Raid thua                                  | 20 XP mỗi pha   | như cũ, không tính vào 10 lần      |
+| Trận người: thắng / thua / thua FFA có ván | 100 / 60 / 75   | 130 / 80 / 100                     |
+| Trận bot                                   | 25              | 25                                 |
 
-Chỉ tính trận với người, hoặc bot Normal/Hard dài ≥ 20 giây (như điều kiện xu
-PvP). Người chơi thật gần như không đổi; cày bot Easy chậm lại ~2–3 lần. Đổi
-cách đếm (trigger trên `arena_match_players`), nên cần migration và trả lời
-được "trận cũ có tính không" (giữ: không lấy lại gì).
+Ước tính (thời gian qua boss trung vị trên production: Cragmuff 97 s, Inkpurr
+91 s):
 
-### 6.4 Mảnh thừa thành xu
+| XP/phút                                    |            Trước |                  Sau |
+| ------------------------------------------ | ---------------: | -------------------: |
+| Raid Cragmuff (1★)                         |              ~76 | ~46 (từ lần 11: ~23) |
+| Raid Inkpurr (2★)                          |              ~79 |                  ~64 |
+| Trận người (50 % thắng, ~3 phút)           |              ~27 |                  ~36 |
+| 30 bậc Season chỉ bằng raid / chỉ bằng PvP | ~5 giờ / ~15 giờ |   ~7–8 giờ / ~11 giờ |
 
-Mảnh Mastery cho tướng đã có Mythical (hoặc đã đủ 300) đổi thành **5 xu mỗi
-mảnh** (Crystal: 30 mảnh = 150 xu). 5 xu/mảnh ≈ giá trị xu của một trận PvP
-(15 xu, 2 mảnh). Nhỏ, làm khi chạm vào Mastery lần tới.
+Ảnh hưởng xu (28 ngày qua, nếu chạy luật mới): người cày raid ~−110 xu Season,
+người đánh PvP ~+310: không đáng kể. Xu, mảnh, trần, Daily Spark, nhiệm vụ,
+Season và cấp độ không đổi. Rủi ro chấp nhận: hai tài khoản đánh nhau lên XP
+nhanh hơn một chút; XP không có trần ngày nhưng chỉ ra xu tới 1.500 Season mỗi
+tháng và xu cấp độ một lần, và không bao giờ đổi chỉ số chiến đấu.
 
-### 6.5 Quick Match bot có trần riêng
+### 6.3–6.5 (đã làm, 5/12)
 
-Thắng bot thay người: 5 xu, **trần riêng 5 lần/ngày** (25 xu), không ăn vào 15
-trận PvP. Cày tối đa 25 xu/ngày thay vì 75, và người chơi lúc vắng không mất
-xu PvP. Đổi một quyết định cũ (`docs/pvp-rewards.md`), nên làm khi có số liệu
-cho thấy người chơi chạm trần vì bot.
+Chủ game: "làm luôn 3 đề xuất còn lại". Một migration,
+`20261206130000_mastery_and_quick_bot.sql`; `MASTERY_RULE` (`accounts.ts`) và
+`COINS.quickBotPerDay` (`shop.ts`) giữ cùng số.
+
+|                                                             | Trước                                                     | Sau                                                                                                                       |
+| ----------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| **6.3** Trận tính Mastery                                   | mọi trận, kể cả bot Easy (không có thời lượng tối thiểu)  | trận với người, hoặc bot Normal/Hard. **Mọi trận đã chơi trước ngày đổi vẫn tính**, nên không ai tụt bậc hay mất huy hiệu |
+| Cày Mastery bằng bot Easy                                   | 60 trận (~1 giờ) = 550 xu + 60 mảnh + danh hiệu mỗi tướng | không còn được; phải đánh bot Normal/Hard (trận dài và khó hơn) hoặc người                                                |
+| **6.4** Mảnh Mastery cho tướng đã có Mythical (hoặc đủ 300) | mất                                                       | **5 xu mỗi mảnh** không vào được (Silver 50, Gold 100, Crystal 150 xu)                                                    |
+| **6.5** Thắng Quick Match bot thay người                    | 5 xu, dùng chung 15 trận PvP có xu                        | 5 xu, **trần riêng 5 lần/ngày**; 15 trận PvP vẫn nguyên                                                                   |
+| Ngày chỉ toàn bot thay người                                | tối đa 75 xu                                              | tối đa 25 xu                                                                                                              |
+
+- Đề xuất ban đầu của 6.3 còn có "dài ≥ 20 giây". Bỏ, vì bản tóm tắt trận
+  không lưu thời lượng (`docs/match-history.md`); loại bot Easy là đủ chặn
+  cách cày nhanh nhất.
+- Người chơi thấy: ô Mastery trên màn kết quả của trận bot Easy không còn
+  "+1" mà ghi "Easy bots don't count for mastery: try Normal or Hard" (6
+  ngôn ngữ, tên độ khó lấy đúng chữ của nút chọn bot); hồ sơ và Roster tính
+  bậc theo số trận được tính; Missions ghi trần 5 trận của bot thay người.
+- 6.4 áp dụng cho bậc đạt từ nay, không trả bù bậc đã nhận (production mới có
+  1 Mythical được mở). 6.5 hiếm khi chạm tới hôm nay (2 lần thắng bot thay
+  người trong 28 ngày), nhưng sẽ quan trọng khi Quick Match đông hơn.
 
 ### 6.6 Weekend Cup với bảng vắng (cho session Cup)
 

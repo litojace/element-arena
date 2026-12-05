@@ -115,3 +115,17 @@ export function ultimateRole(
   if (caster === me) return "self";
   return sameTeam ? "ally" : "enemy";
 }
+
+/**
+ * Where an ultimate's name goes across: over its caster, but moved in so
+ * all of it (`half` either side) stays inside the camera's view, or the
+ * view's middle when the view is narrower than the name.
+ */
+export function calloutX(
+  x: number,
+  half: number,
+  view: { x: number; width: number },
+) {
+  if (view.width <= 2 * half) return view.x + view.width / 2;
+  return Math.min(Math.max(x, view.x + half), view.x + view.width - half);
+}

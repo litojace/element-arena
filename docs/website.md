@@ -74,11 +74,21 @@ game's, not this page's.
 - **Sizes:** sentences 16 to 17 px, secondary lines at least 15 px, small
   capital labels at least 14 px; the skill tabs' names are 12.8 px and
   hidden under 480 px wide (the move below names it in full).
-- **Words:** US spelling on the page's own copy (center, practice; names
-  and descriptions from the game stay as the game writes them), and plain
-  lines over gamer shorthand ("beat it once and the other six open", "every
-  piece changes your look, never your power"). "Coming soon" is white on the
-  red fill: the red as words on ink was 3.65:1.
+- **Words** (owner, 4 Dec: "write the numbers as numbers, not formal like
+  'eighteen'; and a bit of Gen Z language, fresher"): numbers as digits
+  ("18 creatures, 9 elements", "Best of 5", "7 zones, 10 floors each"), and
+  the page's own lines in the game's English voice (docs/localization.md,
+  "English (en)", owner 4 Dec): "you", contractions, a friend on voice
+  chat; slang that lasts, one at most in a line ("a lot of clutch plays",
+  "you're the main character", "bring your bestie", "a glow-up, never extra
+  power", "lowkey iconic"); no chat abbreviations, fresh memes or emoji;
+  buttons plain (Play now, Join the iPhone beta). Still readable first:
+  short sentences, no slang a newcomer can't guess, US spelling. Words the
+  game writes itself (boss blurbs, skin lines, the pets' fair-play note)
+  stay as the game has them,
+  and the heritage sets keep a warm, respectful line ("Japanese heritage,
+  made with love"). "Coming soon" is white on the red fill: the red as
+  words on ink was 3.65:1.
 
 ## Champion data comes from the game
 
@@ -342,11 +352,94 @@ nothing reads it, so the page must not use it (`site.test.ts` fails on a
 weekday name). From 600 px wide the splash and its words sit side by side, never on top
 of each other, so no word covers a boss's face (owner, 26 Nov); each boss's
 `face` in gen-data keeps its face in view where the picture is cut. Only
-the boss on show downloads its splash (`img/raids/`,
-from the game's raid splash art by `make-images.py`). The panels and picks
+the boss on show downloads its picture, a real fight on that boss
+(`img/raids/<boss>-fight-*`, Round 8; it was the raid splash art before). The panels and picks
 are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
+
+## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
+
+- **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and
+  the move below them show each move's own icon, the illustrated one the
+  game draws (`apps/client/src/skill-art.ts`). `gen-data.ts` writes each as
+  a file of its own, `img/skills/<move>.svg`, with only the gradients it
+  uses (`tools/skill-icons.ts`), so it is a plain picture under the CSP; the
+  JSON names it (`icon`). `site.test.ts` checks every move has its icon,
+  current with the game and whole, and none is left over.
+- **Thumbnails standing.** A skin's thumbnail (the panel's strip, the Shop's
+  and heritage picks) is cut from the end of its first action, where every
+  action settles back into the stance, not from the poster: a victory's
+  poster caught some mid-move (Hua Yun's Cindrake crouched).
+  `make-skin-clips.py --thumbs` cuts them from the recorded frames.
+- **Pets and Dens on a wide screen** (900 px and up): the picks stand under
+  the words, so the left column has no empty band, and the picture beside
+  them is larger (7 of 12 columns).
+
+## Round 8: sharp pictures, smooth swaps, framed paintings (owner, 4 Dec)
+
+The owner's notes on the live redesign (through the coordinator, about
+12:30 PM PT): raids should show real, sharper pictures; the Plaza's are
+blurry; switching pictures goes black and isn't smooth; some hero paintings
+have too much floor under the fighters; and at about 900 px wide the hero's
+words looked cut off.
+
+- **Real raid pictures.** The raid stage shows each boss's own fight, not its
+  splash: `RAID_SCENES` in `scripts/site-clips/scenes.ts` stages four
+  climbers round each of the seven bosses in the real client and server,
+  every ultimate going off (kept apart from `SCENES`, which Instagram's
+  specs walk too). `make-scenes.py raids` cuts the frame picked by eye 3:2:
+  `img/raids/<boss>-fight-960/1440`. Tidelotl dives as the fight warms up,
+  so its scene keeps it above the water. The owner then asked for pictures where
+  the boss shows clearly, using a big skill: `BOSS_SKILL_SCENES` lets each
+  boss fight back for 12 seconds while the climbers use basics only, and a
+  sheet of options (the climbers' ultimates, or the boss's own attack cut
+  closer) was picked from: Cragmuff, Tidelotl, Inkpurr, Lumiwick and the
+  Storm Twins show the boss's attack; Snoozaku and Prismell keep the
+  ultimates, their own attacks being quiet from above (`RAIDS` in
+  make-scenes.py). The splash copies are gone
+  (`make-images.py` makes only the picks' portraits).
+- **Sharp everywhere.** Fights are captured at four device pixels, modes
+  exported at 640/960/1440, the Plaza's places at 640/1280/1600, the picks'
+  thumbnails at twice their old size (skins 384, Plaza, pets and dens 480 ×
+  320; `make-skin-clips.py --thumbs` cuts them from the posters), and each
+  `sizes` says how wide the page really draws the picture. The Plaza tab
+  draws its picture at most 780 px wide on a desktop (its numbers stand
+  beside it) instead of across the whole band. `website.spec.ts` ("every
+  picture is sharp") checks every picture on show, in every tab, has the
+  pixels it is drawn at, at 390 × 844 (3x), 852 × 393 (3x) and
+  1440 × 900 (2x).
+- **No black between pictures.** Every stage that swaps one picture for
+  another (the raid boss, the Shop's pieces and heritage sets, the Plaza's
+  places, the pets, the dens, the tabs) waits for the next one's pictures to
+  download and decode (`decodeIn` in `site.js`, at most 4 s), then lays it
+  over the last in the same grid cell and fades between them (`crossfade`,
+  0.42 s; at once with motion paused). A pick or tab under the pointer or
+  focus starts its download before the tap, and a turning stage fetches the
+  next one while the current one is on show. The view-transition "cut" for
+  these is gone: it captured the stage before the new picture had drawn.
+  `website.spec.ts` ("never shows an empty stage") delays every picture by
+  0.7 s and checks through each swap that something is always drawn and
+  nothing on show is blank; with the decode taken out it fails.
+- **Each painting framed round its fighters** (replaces 29 Nov's "scaled
+  just enough to fill the frame"): the hero's frame is 1.9:1 at every size,
+  and each painting has its own window: `--fy` (how far down, 0 to 1),
+  `--fx` (how far across) and `--z` (a little zoom where the fighters are
+  small, at most 1.15, so a 1536 px painting is never drawn past its own
+  pixels on a 2x desktop). The values are chosen per painting so the
+  fighters fill the frame with room above their heads and their feet in it;
+  all 13 were checked at 390 × 844, 667 × 375, 900 × 700 and 1440 × 900.
+  The no-blur rule stands: the zoom stays inside the painting's pixels.
+  "Free to play" and "Open beta" moved off the painting (under it on a phone
+  held upright, beside it held sideways, over the frame's top edge on a
+  desktop), so no sticker covers a fighter.
+- **900 to 1280 px wide:** checked at 900 × 700, 960 × 600, 1100 × 800,
+  1280 × 720 and short windows (900 × 480, 1100 × 500, 1280 × 460): nothing
+  runs past the right edge or is clipped, and the bar's logo is whole. The
+  cut-off words in the owner's picture were most likely the screenshot's
+  own crop. Nothing on the page is sized from `100vw` (which would overshoot
+  by a desktop's scrollbar) except the champion panel's width, which also
+  subtracts a margin.
 
 ## Round 7: fewer screens, what's new up front (owner, 4 Dec)
 
@@ -404,9 +497,8 @@ before.)
     picked by eye; Hồn Việt's figures are featured skins already, so their
     loops are recorded with the champions', and skins.spec.ts records the
     other four). The words are the
-    catalog's own, and the line says what each set is: "A set of Japanese
-    heritage, made with care: 18 figures, one for every champion, each with
-    its own story."
+    catalog's own, and the line says what each set is: "Japanese heritage, made
+    with love: 18 figures, 1 for every champion, each with its own story."
   - **Pets** (#843 to #852): what a pet is and does, the three kinds with
     their game lines and powers, the number of looks (63, from the
     catalog), the free day to try each, and the game's own fair-play line
@@ -479,6 +571,30 @@ analytics services", and "Website visits" under Technical information).
   it last counted (`ea-visit-day`), so a visitor counts once a day per
   browser. Only on `tussletails.com` and `www.`, never in an automated
   browser (`navigator.webdriver`), so tests and local copies count nothing.
+- **People, not robots (owner, 4 Dec):** the first three days counted far
+  more visitors than came to play. The database's request logs showed why:
+  of 75 counts in one day, about 11 came from Orange County (most likely the
+  owner) and perhaps 6 more looked like people; the rest were Googlebot and
+  GoogleOther (which render pages and run their scripts), Meta's link
+  checkers, scanners on Amazon, OVH, Scaleway and other hosts, and a burst
+  of one old Chrome user agent from many networks in 13 minutes. Each opens the page with empty storage,
+  so each read as a new visitor. Since then `visit.js`:
+  - skips a browser whose user agent says it is a crawler, an assistant
+    (Claude, ChatGPT, Perplexity), a link preview or a headless or testing
+    browser ("Cubot", a phone brand, is not a bot);
+  - counts a page only at the first sign of a person: `pointerdown`,
+    `pointermove`, `touchstart`, `keydown` or `wheel` (not `scroll`: a link
+    to `/#champions` scrolls with nobody there). `/iphone/` still counts at
+    once: it moves on to TestFlight in a second, and whoever opened it
+    tapped a link;
+  - skips the admins' own devices: the stats page, once it shows the counts,
+    sets `ea-visit-skip` on the device.
+
+  Counts from before 4 Dec include those robots and can't be told apart
+  (the table keeps totals only). A robot that fakes a normal browser and
+  moves the mouse still counts; the request logs (Supabase, about a day)
+  are the place to check by hand.
+
 - **What is kept:** `site_visit_days`, one row per Pacific day, page and
   source, with views and visitors: no account, IP address, cookie or id.
   Paths and sources that don't look like ours fold into `/(other)` and
@@ -501,7 +617,9 @@ analytics services", and "Website visits" under Technical information).
   `select day, sum(visitors), sum(views) from site_visit_days group by day order by day desc;`
 - **Tests:** `tests/integration/site-visits.test.ts` (counts, admin only,
   junk and the day's cap), `tests/visual/website-stats.spec.ts` (what each
-  page sends, and the stats page at phone and desktop sizes) and
+  page sends, from the first sign of a person; robots, Claude and an
+  admin's device sending nothing; and the stats page at phone and desktop
+  sizes) and
   `tests/unit/site.test.ts` (every page loads it; the bundle is current).
 
 ## What we took from big games' sites
@@ -597,11 +715,10 @@ which skips the larger widths without it). The master is not in the repo
 heights, so a phone picks a copy wide enough for the crop.
 
 The gallery's paintings (`img/gallery/`, `make-images.py gallery`) are
-the game's loading paintings, whole and uncut; the page scales each just
-enough to fill the hero frame (owner, 29 Nov: no zooming in to the
-fighters, no blur at the sides), so a painting's whole width shows and its
-fighters stand where they were painted. Each slide's `--y` (its vertical
-object-position) keeps its fighters' heads and feet in the frame.
+the game's loading paintings, whole and uncut. The page frames each round
+its fighters (Round 8, owner 4 Dec: "too much left over at the bottom"):
+`--fx`, `--fy` and `--z` per slide, the zoom at most 1.15 so nothing is drawn
+past its own pixels (owner, 29 Nov: no blur).
 
 ## Preview locally
 
@@ -668,6 +785,10 @@ and Google Play badges linking to the listings (Apple and Google allow their
 badges only for a live listing), and add the app links to the hero.
 
 ## Progress (keep current)
+
+Round 9 (owner, 4 Dec, evening): see "Round 9" above.
+
+Round 8 (owner, 4 Dec, afternoon): see "Round 8" above.
 
 Round 7 (owner, 4 Dec): see "Round 7" above.
 

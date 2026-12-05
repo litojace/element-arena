@@ -39,7 +39,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "Còn {n} lượt đổi",
   "progress.missions.changesLeft.other": "Còn {n} lượt đổi",
   "progress.missions.caps":
-    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Ghép trận nhanh (+{win} mỗi trận thắng).",
+    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Ghép trận nhanh (+{win} mỗi trận thắng, tối đa {cap} trận mỗi ngày).",
   "progress.missions.pay":
     "Xu và XP về túi ngay khi xong nhiệm vụ. Làm đủ {total} nhiệm vụ mỗi ngày: ngày thứ {days} được thêm +{bonus}.",
   "progress.missions.payAllDone":
@@ -212,7 +212,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "Quà theo cấp",
   "progress.journey.howToEarn": "Cách kiếm XP",
   "progress.journey.earn.xp":
-    "Đánh xong 1 trận PvP: 50 XP, thắng thêm 25. Trận với AI: 25 XP. Phá đảo raid: 100 / 150 / 200 XP tùy độ Hiểm. Mỗi lượt raid được 20 XP cho mỗi giai đoạn tới được. Nhiệm vụ mỗi ngày thêm 50 XP. Tia lửa mỗi ngày: {spark} XP đầu tiên mỗi ngày được nhân đôi.",
+    "Đấu với người: thắng {win} XP, thua {loss} XP (thua Hỗn chiến mà thắng được 1 ván: {ffa} XP). Trận với AI: {bot} XP. Phá đảo raid: {one} / {two} / {three} XP theo số sao của boss, còn một nửa sau {full} lần đầu mỗi ngày. Mỗi lượt raid được {phase} XP cho mỗi giai đoạn tới được. Nhiệm vụ mỗi ngày thêm 50 XP. Tia lửa mỗi ngày: {spark} XP đầu tiên mỗi ngày được nhân đôi.",
   "progress.journey.earn.rules":
     "Kết quả cần ít nhất 20 giây chơi và có tham gia thật. Trận luyện tập hay bỏ giữa chừng không có XP. Quà tự vào túi.",
   "progress.journey.levelsNote":

@@ -198,21 +198,21 @@ it("doubles mission and match XP from real results and shows the bonus in the jo
     JSON.stringify(p),
   ]);
   const j = await journey(racer);
-  // A PvP win is 100 XP (migration 20261201120000), doubled by the Spark.
-  expect(j.xp).toBe(200);
+  // A PvP win is 130 XP (migration 20261206120000), doubled by the Spark.
+  expect(j.xp).toBe(260);
   expect(
     j.recent.find((r: any) => r.ref === p.id && r.source === "match"),
-  ).toMatchObject({ amount: 100 });
+  ).toMatchObject({ amount: 130 });
   expect(j.recent.find((r: any) => r.ref === `match:${p.id}`)).toMatchObject({
     source: "spark",
-    amount: 100,
+    amount: 130,
   });
   await db.exec("reset role");
   await db.query(
     "select public.arena_grant($1,40,'mission','spark-mission',$2)",
     [racer, d],
   );
-  expect((await journey(racer)).xp).toBe(300);
+  expect((await journey(racer)).xp).toBe(360);
 });
 
 it("keeps 20 × 400 for the month in progress and runs 30 × 800 from the next month", async () => {

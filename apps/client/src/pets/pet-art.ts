@@ -12,11 +12,20 @@
 import {
   PET_SKIN_BY_ID,
   type PetAccessory,
+  type PetMotif,
   type PetColors,
   type PetEffect,
   type PetSkin,
   type PetSpecies,
 } from "../../../../packages/shared/src/pets";
+import {
+  bodyDefs,
+  quillpupBody,
+  shellkinBody,
+  SPROUT_AT,
+  sproutLeafY,
+  sproutlingBody,
+} from "./pet-bodies";
 
 /* ---------------------------------------------------------------- colour */
 
@@ -64,6 +73,8 @@ interface Anchor {
   w: number;
   /** Turned (degrees): a neck that runs forward, not up. */
   r?: number;
+  /** Where a strap or headphones round the head end (left, right), if not even about `x`. */
+  span?: [number, number];
 }
 interface Shape {
   /** The top of the head (hats sit here) and its width. */
@@ -142,33 +153,35 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
   },
   shellkin: {
     front: {
-      head: { x: 50, y: 56, w: 26 },
+      // Hats rest on its crown: their brims clear its eyes (tops at 61.9).
+      head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
       eyes: { x: 50, y: 66, w: 14 },
     },
     front3q: {
-      head: { x: 31, y: 57.5, w: 23 },
+      head: { x: 31, y: 52.8, w: 23 },
       neck: { x: 38, y: 79, w: 17, r: -40 },
       back: { x: 55, y: 50, w: 60 },
       eyes: { x: 29.5, y: 67, w: 12 },
     },
     side: {
-      head: { x: 16, y: 58.5, w: 20 },
-      neck: { x: 30, y: 76, w: 13, r: -78 },
+      // Its head at the end of its neck, lifted forward (pet-bodies.ts).
+      head: { x: 14.4, y: 44.9, w: 18.4 },
+      neck: { x: 21, y: 69.6, w: 12.6, r: -74 },
       back: { x: 60, y: 51, w: 60 },
-      eyes: { x: 12.6, y: 66.4, w: 10 },
+      eyes: { x: 10.6, y: 58.8, w: 9.4 },
     },
     back3q: {
       // Its head hidden in front of the shell, behind it on the left: only
       // the top of a tall hat shows over it.
-      head: { x: 31, y: 58, w: 20 },
+      head: { x: 31, y: 52.8, w: 20 },
       neck: { x: 34, y: 79, w: 14, r: -40 },
       back: { x: 57, y: 50, w: 60 },
       eyes: { x: 30, y: 67, w: 10 },
     },
     back: {
-      head: { x: 50, y: 56, w: 26 },
+      head: { x: 50, y: 51.4, w: 26 },
       neck: { x: 50, y: 80, w: 22 },
       back: { x: 50, y: 50, w: 60 },
       eyes: { x: 50, y: 66, w: 14 },
@@ -179,12 +192,16 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
 /* ------------------------------------------------------------ the bodies */
 
 interface Paint {
+  /** Painted on a Shellkin's shell (`ON_SHELL`), set once it's known. */
+  onShell?: string;
   id: (name: string) => string;
   c: PetColors;
   line: string;
   skin: PetSkin;
   /** The pupils' and mouth's deep colour (never pale: see `eyeInk`). */
   ink: string;
+  /** The gleam at the bottom of an eye. */
+  iris: string;
 }
 const url = (p: Paint, name: string) => `url(#${p.id(name)})`;
 
@@ -234,53 +251,18 @@ export function eyeInk(c: PetColors) {
   const pupil = pale ? mix("#141026", c.eye, 0.08) : c.eye;
   return { pupil, iris };
 }
-/** One eye, `rx` wide: dark, its colour gleaming up from below, two sparkles. */
-function eye(
-  p: Paint,
-  x: number,
-  y: number,
-  rx: number,
-  ry: number,
-  glint: 1 | -1,
-) {
-  return (
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${url(p, "eye")}" stroke="${p.ink}" stroke-width=".5"/>` +
-    `<ellipse cx="${x}" cy="${y - ry * 0.14}" rx="${rx * 0.56}" ry="${ry * 0.6}" fill="${p.ink}" opacity=".55"/>` +
-    `<circle cx="${x + glint * rx * 0.34}" cy="${y - ry * 0.37}" r="${rx * 0.4}" fill="#fff"/>` +
-    `<circle cx="${x - glint * rx * 0.3}" cy="${y + ry * 0.4}" r="${rx * 0.18}" fill="#fff" opacity=".85"/>`
-  );
-}
-/** The eyes (their own layer: they blink, pet-rig.ts). */
-function eyes(p: Paint, x: number, y: number, gap: number, size = 1) {
-  return `<g class="pet-eyes">${eye(p, x - gap, y, 3.9 * size, 4.7 * size, 1)}${eye(p, x + gap, y, 3.9 * size, 4.7 * size, 1)}</g>`;
-}
-/** One eye, seen from the side: a little narrower, looking ahead (left). */
-function sideEye(p: Paint, x: number, y: number, size = 1) {
-  return `<g class="pet-eyes">${eye(p, x, y, 3.3 * size, 4.7 * size, -1)}</g>`;
-}
-function cheeks(p: Paint, x: number, y: number, gap: number, size = 1) {
-  const { c } = p;
-  return (
-    `<ellipse cx="${x - gap - 5.5 * size}" cy="${y + 6 * size}" rx="${3.6 * size}" ry="${2.2 * size}" fill="${c.cheek}" opacity=".7"/>` +
-    `<ellipse cx="${x + gap + 5.5 * size}" cy="${y + 6 * size}" rx="${3.6 * size}" ry="${2.2 * size}" fill="${c.cheek}" opacity=".7"/>`
-  );
-}
-const cheek = (p: Paint, x: number, y: number, size = 1) =>
-  `<ellipse cx="${x}" cy="${y}" rx="${3.2 * size}" ry="${2.1 * size}" fill="${p.c.cheek}" opacity=".7"/>`;
-/** Little toes on a foot (a line or two of its outline colour). */
-const toes = (p: Paint, x: number, y: number, w: number) =>
-  `<path d="M${x - w * 0.3} ${y - 1.2} v 2.2 M${x + w * 0.3} ${y - 1.2} v 2.2" stroke="${p.line}" stroke-width=".8" stroke-linecap="round" opacity=".45"/>`;
-/** A far limb: the same colour in shade. */
-const far = (c: string) => dark(c, 0.2);
 
 /**
  * A pet's parts, back to front: each its own layer, so the Plaza can move
  * them like a fighter's (pets/pet-rig.ts). Put together they are the pet.
  * Seen from the side, a far arm or foot comes before the body (behind
- * it) and the near one after.
+ * it) and the near one after; a Shellkin's legs all come before its shell
+ * (its rim lies over them), its neck between its far and near legs.
+ * The bodies are drawn in pet-bodies.ts.
  */
 export type PetLayerName =
   | "accBack"
+  | "neck"
   | "quills"
   | "tail"
   | "legBL"
@@ -297,514 +279,6 @@ export type PetLayerName =
   | "top"
   | "accFront";
 type Layers = [PetLayerName, string][];
-
-/** The Sproutling's sprout: two leaves on a stem, its stem at `x`. */
-function sprout(p: Paint, x: number, hat: boolean) {
-  const { c, line } = p;
-  const leaf = (dir: 1 | -1) => {
-    const tip = x + dir * 17;
-    const y0 = hat ? 27 : 31;
-    return (
-      `<path d="M${x} ${y0} C ${x + dir * 4} ${y0 - 10} ${tip - dir * 3} ${y0 - 14} ${tip} ${y0 - 12} C ${tip - dir * 2} ${y0 - 2} ${x + dir * 6} ${y0 + 2} ${x} ${y0} Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.6" stroke-linejoin="round"/>` +
-      `<path d="M${x + dir * 2} ${y0 - 1} Q ${x + dir * 9} ${y0 - 8} ${tip - dir * 2} ${y0 - 11}" fill="none" stroke="${light(c.accent, 0.45)}" stroke-width="1.1" stroke-linecap="round"/>`
-    );
-  };
-  return (
-    `<g class="pet-sprout">` +
-    `<path d="M${x} ${hat ? 30 : 36} L${x} ${hat ? 26 : 30}" stroke="${dark(c.accent, 0.2)}" stroke-width="2.4" stroke-linecap="round"/>` +
-    leaf(-1) +
-    leaf(1) +
-    `</g>`
-  );
-}
-
-function sproutling(p: Paint, hat: boolean, view: PetView): Layers {
-  const { c, line } = p;
-  const arm = (x: number, y: number, r: number, fill = c.body2 ?? c.body) =>
-    `<ellipse cx="${x}" cy="${y}" rx="4.5" ry="6.5" fill="${fill}" stroke="${line}" stroke-width="1.6" transform="rotate(${r} ${x} ${y})"/>` +
-    `<ellipse cx="${x}" cy="${y + 3.6}" rx="2.4" ry="1.6" fill="#fff" opacity=".18" transform="rotate(${r} ${x} ${y})"/>`;
-  const foot = (x: number, y = 85, rx = 5.5, fill = dark(c.body, 0.12)) =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="3.6" fill="${fill}" stroke="${line}" stroke-width="1.5"/>` +
-    toes(p, x, y + 1, rx);
-  // Its round body is the same from every side: three-quarters round, the
-  // outline stays and what is on it moves round (its face to the left).
-  const round = `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>`;
-  if (view === "front3q") {
-    // Its face turned to its left: the near eye full, the far one narrow
-    // by the edge, the smile between them, the near cheek; the near arm on
-    // its body, the far arm and foot in shade behind.
-    const body =
-      round +
-      `<ellipse cx="39.5" cy="69.5" rx="12.5" ry="11.5" fill="${c.belly}" opacity=".9"/>` +
-      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 41 44)"/>` +
-      `<path d="M68.5 49 Q 72.5 60 69.5 73" fill="none" stroke="${dark(c.body, 0.18)}" stroke-width="1.4" opacity=".3" stroke-linecap="round"/>` +
-      cheek(p, 48.5, 62.2, 0.95) +
-      `<ellipse cx="29.4" cy="62.4" rx="1.3" ry="2" fill="${c.cheek}" opacity=".6"/>` +
-      `<path d="M33.2 64.6 Q 36.4 67.6 39.6 64.6" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
-    return [
-      ["armL", arm(27.5, 66, 28, far(c.body2 ?? c.body))],
-      ["footL", foot(40, 84.6, 5.2, far(dark(c.body, 0.12)))],
-      ["body", body],
-      ["footR", foot(53.5, 85.2, 6)],
-      ["armR", arm(70, 67, -20, url(p, "body"))],
-      [
-        "eyes",
-        `<g class="pet-eyes">${eye(p, 43, 56, 3.8, 4.7, -1)}${eye(p, 31.2, 56, 2.1, 4.5, -1)}</g>`,
-      ],
-      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)!],
-    ] as Layers;
-  }
-  if (view === "back3q") {
-    // Its back, its face turned away to the left: the seed's seam round to
-    // the right, the near arm on its body, the far one in shade behind.
-    const body =
-      round +
-      `<ellipse cx="60" cy="67" rx="11" ry="12" fill="${light(c.body, 0.14)}" opacity=".45"/>` +
-      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".3" transform="rotate(-25 41 44)"/>` +
-      `<path d="M50.5 37.5 Q 83 60 51 83" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.4" opacity=".4" stroke-linecap="round"/>` +
-      `<path d="M57 76.5 q 5 2.4 9.5 -0.8" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.2" opacity=".3" stroke-linecap="round"/>` +
-      `<ellipse cx="28.6" cy="63" rx="1.1" ry="1.8" fill="${c.cheek}" opacity=".5"/>`;
-    return [
-      ["armR", arm(72.5, 66, -28, far(c.body2 ?? c.body))],
-      ["footR", foot(55, 84.6, 5.2, far(dark(c.body, 0.12)))],
-      ["body", body],
-      ["footL", foot(41.5, 85.2, 6)],
-      ["armL", arm(31, 67, 18, url(p, "body"))],
-      ["top", squeeze(sprout(p, 50.5, hat), 50.5, 0.8)!],
-    ] as Layers;
-  }
-  if (view === "side") {
-    // Its round body from the side, the face on its left: one eye, one
-    // cheek, the smile at its edge; the near arm and foot in front.
-    const body =
-      `<path d="M52 35 C 70 35 74.5 51 73 63.5 C 71.5 77.5 61.5 85 50.5 85 C 39 85 29.5 78.5 27.5 65 C 26 53 33 35 52 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="40.5" cy="69.5" rx="10.5" ry="11" fill="${c.belly}" opacity=".9"/>` +
-      `<ellipse cx="42" cy="44" rx="7.5" ry="4.6" fill="#fff" opacity=".35" transform="rotate(-25 42 44)"/>` +
-      `<path d="M66 50 Q 70 60 67 72" fill="none" stroke="${dark(c.body, 0.18)}" stroke-width="1.4" opacity=".35" stroke-linecap="round"/>` +
-      cheek(p, 33.5, 61.6, 0.95) +
-      `<path d="M29.6 64.4 Q 31.8 66.8 34.6 64.9" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
-    return [
-      ["armR", arm(65, 67, -18, far(c.body2 ?? c.body))],
-      ["footR", foot(56.5, 84.4, 5.6, far(dark(c.body, 0.12)))],
-      ["body", body],
-      ["footL", foot(43, 85.4, 6.4)],
-      ["armL", arm(51, 68.5, 12, url(p, "body"))],
-      ["eyes", sideEye(p, 36.6, 55.4)],
-      ["top", sprout(p, 51.5, hat)],
-    ] as Layers;
-  }
-  if (view === "back") {
-    // From behind: no face, the seed's seam down its back.
-    const body =
-      `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="50" cy="67" rx="14" ry="12" fill="${light(c.body, 0.14)}" opacity=".45"/>` +
-      `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".3" transform="rotate(-25 41 44)"/>` +
-      `<path d="M50 38.5 Q 47.6 60 50 83" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.4" opacity=".4" stroke-linecap="round"/>` +
-      `<path d="M44.5 77 q 5.5 3 11 0" fill="none" stroke="${dark(c.body, 0.22)}" stroke-width="1.2" opacity=".3" stroke-linecap="round"/>`;
-    return [
-      ["footL", foot(42)],
-      ["footR", foot(58)],
-      ["armL", arm(25.5, 66, 25)],
-      ["armR", arm(74.5, 66, -25)],
-      ["body", body],
-      ["top", sprout(p, 50, hat)],
-    ] as Layers;
-  }
-  const body =
-    `<path d="M50 35 C 70 35 76 52 74.5 64 C 73 78 62.5 85 50 85 C 37.5 85 27 78 25.5 64 C 24 52 30 35 50 35 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="50" cy="69" rx="15" ry="12" fill="${c.belly}" opacity=".9"/>` +
-    `<ellipse cx="41" cy="44" rx="8" ry="5" fill="#fff" opacity=".35" transform="rotate(-25 41 44)"/>`;
-  const mouth = `<path d="M46.5 64.5 Q 50 67.8 53.5 64.5" fill="none" stroke="${p.ink}" stroke-width="1.6" stroke-linecap="round"/>`;
-  return [
-    ["footL", foot(42)],
-    ["footR", foot(58)],
-    ["armL", arm(25.5, 66, 25)],
-    ["armR", arm(74.5, 66, -25)],
-    ["body", body + cheeks(p, 50, 56, 8.5) + mouth],
-    ["eyes", eyes(p, 50, 56, 8.5)],
-    ["top", sprout(p, 50, hat)],
-  ] as Layers;
-}
-
-/** Spikes round a centre (cx, cy), from angle a0 to a1 (radians). */
-function spikes(
-  p: Paint,
-  cx: number,
-  cy: number,
-  a0: number,
-  a1: number,
-  n: number,
-  r1: number,
-  r2: number,
-  dip = 1.2,
-) {
-  const out: string[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = a0 + ((a1 - a0) * i) / (n - 1);
-    const len = r2 - Math.abs(i - (n - 1) / 2) * dip;
-    const pt = (aa: number, r: number) =>
-      `${(cx + Math.cos(aa) * r).toFixed(1)},${(cy + Math.sin(aa) * r).toFixed(1)}`;
-    out.push(
-      `<polygon points="${pt(a - 0.17, r1)} ${pt(a, len)} ${pt(a + 0.17, r1)}"/>`,
-    );
-  }
-  return `<g fill="${url(p, "leaf")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round">${out.join("")}</g>`;
-}
-
-function quillpup(p: Paint, view: PetView): Layers {
-  const { c, line } = p;
-  const paw = (x: number, y: number, r: number, fill = url(p, "body")) =>
-    `<ellipse cx="${x}" cy="${y}" rx="4" ry="6" fill="${fill}" stroke="${line}" stroke-width="1.5" transform="rotate(${r} ${x} ${y})"/>` +
-    `<ellipse cx="${x}" cy="${y + 4}" rx="2.6" ry="1.7" fill="${light(c.belly, 0.2)}" opacity=".85" transform="rotate(${r} ${x} ${y})"/>`;
-  const foot = (x: number, y = 89, rx = 6, fill = light(c.body, 0.1)) =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="3.8" fill="${fill}" stroke="${line}" stroke-width="1.5"/>` +
-    toes(p, x, y + 1, rx);
-  const tailPath = `M63 80 C 74 80 78 72 76 62 L 79 60 L 76 58 L 78 54 L 73 55 C 74 66 70 73 62 75 Z`;
-  if (view === "front3q") {
-    // Its face turned to its left: the snout and near eye left of middle,
-    // the far eye narrow by the edge; its quills fanning back to the right.
-    const head =
-      `<ellipse cx="50" cy="52" rx="21.5" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="42" cy="41" rx="7" ry="4" fill="#fff" opacity=".3" transform="rotate(-20 42 41)"/>` +
-      `<ellipse cx="39" cy="60" rx="8.6" ry="7.4" fill="${c.belly}"/>` +
-      `<ellipse cx="37" cy="56.5" rx="3.1" ry="2.5" fill="#2a1d18"/>` +
-      `<circle cx="37.8" cy="55.8" r=".85" fill="#fff" opacity=".8"/>` +
-      `<path d="M37 59 L37 61.3 M33.8 60.8 Q 37.2 64.2 40.8 60.8" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 50, 55.5, 0.92);
-    const ear = (near: boolean) =>
-      near
-        ? `<path d="M57 35.5 L 68.5 24.5 L 70 42 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-          `<path d="M59.8 36 L 67 29.5 L 67.8 39.5 Z" fill="${c.cheek}" opacity=".75"/>`
-        : `<path d="M41 35 L 34.5 24 L 31 39 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    const body =
-      `<ellipse cx="50.5" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="44" cy="80" rx="8.4" ry="7.8" fill="${c.belly}"/>`;
-    return [
-      [
-        "quills",
-        spikes(
-          p,
-          52.5,
-          52.5,
-          (223 * Math.PI) / 180,
-          (372 * Math.PI) / 180,
-          10,
-          19.5,
-          32,
-          0.9,
-        ),
-      ],
-      [
-        "tail",
-        `<path d="${tailPath}" transform="translate(2 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-      ["armL", paw(35, 78, 22, far(c.body))],
-      ["footL", foot(41.5, 88.6, 5.6, far(light(c.body, 0.1)))],
-      ["body", body],
-      ["footR", foot(56, 89.2, 6.4)],
-      ["armR", paw(52, 78.5, -12)],
-      ["earL", ear(false)],
-      ["earR", ear(true)],
-      ["head", head],
-      [
-        "eyes",
-        `<g class="pet-eyes">${eye(p, 44.5, 49, 3.6, 4.3, -1)}${eye(p, 33, 49, 1.9, 4.1, -1)}</g>`,
-      ],
-    ] as Layers;
-  }
-  if (view === "back3q") {
-    // Its back, its face turned away to the left: the crown of quills and
-    // its tail round to the right, one ear at the left edge.
-    const head =
-      `<ellipse cx="50" cy="52" rx="21.5" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="47" cy="66" rx="9" ry="4" fill="${light(c.body, 0.15)}" opacity=".5"/>` +
-      `<ellipse cx="30.4" cy="58" rx="1.2" ry="2" fill="${c.cheek}" opacity=".55"/>`;
-    const cap =
-      spikes(p, 53, 52, Math.PI * 0.98, Math.PI * 2.1, 12, 16, 30, 0.85) +
-      `<ellipse cx="56" cy="48" rx="16" ry="15" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.6"/>` +
-      `<g stroke="${dark(c.accent, 0.3)}" stroke-width="1.1" stroke-linecap="round" opacity=".55">` +
-      [
-        [48.5, 41, -0.6],
-        [56, 38, 0],
-        [63.5, 41, 0.7],
-        [45, 50, -1],
-        [52, 49, -0.3],
-        [60, 49, 0.4],
-        [66, 50, 1.1],
-        [56, 56, 0],
-      ]
-        .map(
-          ([x, y, a]) =>
-            `<path d="M${x} ${y + 3} l ${(Math.sin(a) * 4).toFixed(1)} ${(-Math.cos(a) * 4).toFixed(1)}"/>`,
-        )
-        .join("") +
-      `</g>` +
-      `<ellipse cx="51" cy="40" rx="5.5" ry="3" fill="#fff" opacity=".22" transform="rotate(-20 51 40)"/>`;
-    const body =
-      `<ellipse cx="50.5" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="45" cy="72" rx="5" ry="3" fill="#fff" opacity=".22"/>`;
-    const tail = `<path d="M45 87 C 41.5 80.5 43.5 73 47.5 68.5 L 46.6 64.6 L 50.4 66.8 L 53.6 64.2 L 53.2 68.6 C 56.8 73 58.6 80.5 55 87 Z" transform="translate(8 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
-    return [
-      ["armR", paw(64.5, 77, -22, far(c.body))],
-      ["footR", foot(55.5, 88.6, 5.6, far(light(c.body, 0.1)))],
-      ["body", body],
-      ["footL", foot(42.5)],
-      ["armL", paw(35.5, 77.5, 20)],
-      [
-        "earR",
-        `<path d="M47 36 L 53 23.5 L 61 34 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`,
-      ],
-      [
-        "earL",
-        `<path d="M41 36 L 29 25 L 29.5 43 Z" fill="${dark(c.body, 0.06)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`,
-      ],
-      ["head", head],
-      ["quills", cap],
-      ["tail", tail],
-    ] as Layers;
-  }
-  if (view === "side") {
-    // In profile: a snout to the left, one eye, both ears up (the far one
-    // in shade), its quills fanning back over head and back.
-    const head =
-      `<path d="M52 33 C 63.5 33 70.5 41.5 70.5 51.5 C 70.5 62.5 62.5 70 51.5 70 C 45 70 40.5 68 36.5 64.8 C 31.5 64 26.5 62 25.6 58 C 24.8 54.4 27.5 51.6 32.2 50.6 C 33.6 40.5 41 33 52 33 Z" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="50" cy="39.5" rx="7" ry="3.8" fill="#fff" opacity=".3" transform="rotate(-12 50 39.5)"/>` +
-      `<ellipse cx="34.8" cy="59.6" rx="8.4" ry="4.6" fill="${c.belly}"/>` +
-      `<ellipse cx="26.8" cy="56.6" rx="2.7" ry="2.2" fill="#2a1d18"/>` +
-      `<circle cx="26.3" cy="55.8" r=".8" fill="#fff" opacity=".8"/>` +
-      `<path d="M27.6 60.4 Q 30.6 63.2 34.6 61.4" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 42.5, 58.6, 0.92);
-    const ear = (near: boolean) =>
-      near
-        ? `<path d="M45 38 L 49 22.5 L 58 36 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-          `<path d="M47.8 35.4 L 49.6 27 L 54.8 35 Z" fill="${c.cheek}" opacity=".75"/>`
-        : `<path d="M55 36 L 63 24 L 66.5 39 Z" fill="${far(c.body)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    const body =
-      `<ellipse cx="53" cy="77" rx="16.5" ry="12.8" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="45.5" cy="80" rx="8" ry="7.6" fill="${c.belly}"/>`;
-    return [
-      [
-        "quills",
-        spikes(
-          p,
-          55,
-          53,
-          (-108 * Math.PI) / 180,
-          (38 * Math.PI) / 180,
-          10,
-          18.5,
-          31.5,
-          0.9,
-        ),
-      ],
-      [
-        "tail",
-        `<path d="${tailPath}" transform="translate(4 0)" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-      ["armR", paw(59, 77.5, -10, far(c.body))],
-      ["footR", foot(58, 88.4, 6, far(light(c.body, 0.1)))],
-      ["body", body],
-      ["footL", foot(44.5, 89, 6.8)],
-      ["armL", paw(45, 78.5, 14)],
-      ["earR", ear(false)],
-      ["earL", ear(true)],
-      ["head", head],
-      ["eyes", sideEye(p, 38.6, 48.4, 0.92)],
-    ] as Layers;
-  }
-  if (view === "back") {
-    // From behind: the back of its head under a crown of quills, its tail
-    // curling up its back.
-    const head =
-      `<ellipse cx="50" cy="52" rx="22" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="50" cy="66" rx="10" ry="4" fill="${light(c.body, 0.15)}" opacity=".5"/>`;
-    const cap =
-      spikes(p, 50, 52, Math.PI * 0.93, Math.PI * 2.07, 13, 16, 30, 0.85) +
-      `<ellipse cx="50" cy="48" rx="18.5" ry="15" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.6"/>` +
-      `<g stroke="${dark(c.accent, 0.3)}" stroke-width="1.1" stroke-linecap="round" opacity=".55">` +
-      [
-        [41, 41, -0.7],
-        [50, 38, 0],
-        [59, 41, 0.7],
-        [37, 50, -1.1],
-        [45, 49, -0.4],
-        [55, 49, 0.4],
-        [63, 50, 1.1],
-        [50, 56, 0],
-      ]
-        .map(
-          ([x, y, a]) =>
-            `<path d="M${x} ${y + 3} l ${(Math.sin(a) * 4).toFixed(1)} ${(-Math.cos(a) * 4).toFixed(1)}"/>`,
-        )
-        .join("") +
-      `</g>` +
-      `<ellipse cx="44" cy="40" rx="6" ry="3" fill="#fff" opacity=".22" transform="rotate(-20 44 40)"/>`;
-    const ear = (dir: 1 | -1) =>
-      `<path d="M${50 + dir * 9} 36 L ${50 + dir * 21} 25 L ${50 + dir * 21} 43 Z" fill="${dark(c.body, 0.06)}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    const body =
-      `<ellipse cx="50" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="44" cy="72" rx="5" ry="3" fill="#fff" opacity=".22"/>`;
-    const tail = `<path d="M45 87 C 41.5 80.5 43.5 73 47.5 68.5 L 46.6 64.6 L 50.4 66.8 L 53.6 64.2 L 53.2 68.6 C 56.8 73 58.6 80.5 55 87 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
-    return [
-      ["armL", paw(34.5, 77, 25)],
-      ["armR", paw(65.5, 77, -25)],
-      ["footL", foot(42)],
-      ["footR", foot(58)],
-      ["body", body],
-      ["earL", ear(-1)],
-      ["earR", ear(1)],
-      ["head", head],
-      ["quills", cap],
-      ["tail", tail],
-    ] as Layers;
-  }
-  const tail = `<path d="${tailPath}" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`;
-  const body =
-    `<ellipse cx="50" cy="77" rx="17" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="50" cy="80" rx="9" ry="8" fill="${c.belly}"/>`;
-  const ear = (dir: 1 | -1) =>
-    `<path d="M${50 + dir * 9} 36 L ${50 + dir * 21} 25 L ${50 + dir * 21} 43 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-    `<path d="M${50 + dir * 12} 36 L ${50 + dir * 19} 29 L ${50 + dir * 19} 40 Z" fill="${c.cheek}" opacity=".75"/>`;
-  const head =
-    `<ellipse cx="50" cy="52" rx="22" ry="19.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="42" cy="41" rx="7" ry="4" fill="#fff" opacity=".3" transform="rotate(-20 42 41)"/>` +
-    `<ellipse cx="50" cy="60" rx="10.5" ry="7.5" fill="${c.belly}"/>` +
-    `<ellipse cx="50" cy="56.5" rx="3.4" ry="2.5" fill="#2a1d18"/>` +
-    `<circle cx="51" cy="55.8" r=".9" fill="#fff" opacity=".8"/>` +
-    `<path d="M50 59 L50 61.5 M46.5 61 Q 50 64.5 53.5 61" fill="none" stroke="#2a1d18" stroke-width="1.5" stroke-linecap="round"/>` +
-    cheeks(p, 50, 49, 9, 0.92);
-  return [
-    ["quills", spikes(p, 50, 52, Math.PI * 1.08, Math.PI * 1.92, 9, 20, 33)],
-    ["tail", tail],
-    ["body", body],
-    ["footL", foot(42)],
-    ["footR", foot(58)],
-    ["armL", paw(39.5, 78.5, 18)],
-    ["armR", paw(60.5, 78.5, -18)],
-    ["earL", ear(-1)],
-    ["earR", ear(1)],
-    ["head", head],
-    ["eyes", eyes(p, 50, 49, 9, 0.92)],
-  ] as Layers;
-}
-
-/** A shell plate: a soft hexagon. */
-function plate(p: Paint, x: number, y: number, r: number) {
-  const pts = Array.from({ length: 6 }, (_, i) => {
-    const a = (Math.PI / 3) * i + Math.PI / 6;
-    return `${(x + Math.cos(a) * r).toFixed(1)},${(y + Math.sin(a) * r * 0.82).toFixed(1)}`;
-  }).join(" ");
-  return `<polygon points="${pts}" fill="${light(p.c.accent, 0.22)}" stroke="${dark(p.c.accent, 0.35)}" stroke-width="1.2" opacity=".95"/>`;
-}
-
-function shellkin(p: Paint, view: PetView): Layers {
-  const { c, line } = p;
-  const leg = (x: number, y: number, rx: number, ry: number, fill = c.body) =>
-    `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${fill}" stroke="${line}" stroke-width="1.6"/>` +
-    `<path d="M${x - rx * 0.45} ${y + ry * 0.35} l .4 1.4 M${x} ${y + ry * 0.45} l 0 1.5 M${x + rx * 0.45} ${y + ry * 0.35} l -.4 1.4" stroke="${line}" stroke-width=".8" stroke-linecap="round" opacity=".45"/>`;
-  if (view === "side") {
-    // A long dome on four legs (the far two in shade), the head out in
-    // front on its neck, a little pointed tail behind.
-    const shell =
-      `<path d="M27 80 C 26.5 53 43 42 60 42 C 77 42 91 55 90 80 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<g class="pet-plates">${plate(p, 59, 52.5, 8.5)}${plate(p, 44, 61.5, 7.2)}${plate(p, 74, 60.5, 7.5)}${plate(p, 34, 72, 4.6)}${plate(p, 84.5, 71, 4.8)}${plate(p, 59, 70.5, 5.6)}</g>` +
-      `<ellipse cx="47" cy="48" rx="9" ry="4" fill="#fff" opacity=".28" transform="rotate(-18 47 48)"/>` +
-      `<path d="M26 80 Q 58.5 87 91 80 Q 58.5 83 26 80 Z" fill="${c.belly}" stroke="${line}" stroke-width="1.6"/>`;
-    const head =
-      `<path d="M21 70.5 C 25 69 30 70 33 73 L 33 81 C 29 82.5 24.5 82 21.5 80 Z" fill="${c.body}" stroke="${line}" stroke-width="1.8" stroke-linejoin="round"/>` +
-      `<path d="M23 79.5 C 26 80.8 29.5 80.8 32 79.8" fill="none" stroke="${dark(c.body, 0.2)}" stroke-width="1" opacity=".5"/>` +
-      `<ellipse cx="16" cy="69" rx="11" ry="10.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="13" cy="63" rx="4.5" ry="2.6" fill="#fff" opacity=".3" transform="rotate(-20 13 63)"/>` +
-      `<path d="M6.8 72.4 Q 9.2 74.8 12.4 73.4" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 17, 73.6, 0.8);
-    return [
-      [
-        "tail",
-        `<path d="M88 76.5 C 92 77 95.5 79.2 97 82 C 93.5 82.6 90.5 82.2 88 81 Z" fill="${c.body}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-      ["footR", leg(44, 84.6, 6, 4.4, far(c.body))],
-      ["legBR", leg(86, 84.4, 5.6, 4.4, far(c.body))],
-      ["body", shell],
-      ["head", head],
-      ["eyes", sideEye(p, 12.6, 66.4, 0.82)],
-      ["legBL", leg(78, 87, 7, 5.2)],
-      ["footL", leg(36, 87.2, 6.8, 5)],
-    ] as Layers;
-  }
-  if (view === "front3q" || view === "back3q") {
-    // Three-quarters round: the shell a little longer, its head out at
-    // the front left (from behind, hidden there), the near legs in front.
-    const behind = view === "back3q";
-    const shell =
-      `<path d="M19 77 C 17.5 48 36 39.5 53.5 39.5 C 71 39.5 89 48.5 87.5 77 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<g class="pet-plates">${plate(p, 55, 51, 8.5)}${plate(p, 39, 61, 7.4)}${plate(p, 70, 60.5, 7.5)}${plate(p, 28.5, 72, 4.8)}${plate(p, 80.5, 71.5, 5)}${plate(p, behind ? 58 : 55, 69.5, behind ? 6 : 5)}</g>` +
-      `<ellipse cx="${behind ? 47 : 42}" cy="46" rx="9" ry="4" fill="#fff" opacity=".28" transform="rotate(-18 ${behind ? 47 : 42} 46)"/>` +
-      `<path d="M18 77 Q 53 85.5 88.5 77 Q 53 80.5 18 77 Z" fill="${c.belly}" stroke="${line}" stroke-width="1.6"/>`;
-    if (behind)
-      return [
-        ["footL", leg(51.5, 82.5, 5.8, 4.2, far(c.body))],
-        ["footR", leg(37, 84.5, 6.4, 4.6, far(c.body))],
-        ["legBL", leg(80.5, 84.5, 6.8, 5)],
-        ["body", shell],
-        ["legBR", leg(60, 87.6, 7.8, 5.6)],
-        [
-          "tail",
-          `<path d="M71 79.5 C 72.5 84 76 87.4 78 88.2 C 78.6 86.4 78.4 82.8 77 79 Z" fill="${c.body}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-        ],
-      ] as Layers;
-    const head =
-      `<ellipse cx="31" cy="69.5" rx="12.5" ry="12.5" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-      `<ellipse cx="27" cy="63" rx="4.6" ry="2.7" fill="#fff" opacity=".3" transform="rotate(-20 27 63)"/>` +
-      `<path d="M24.6 74.6 Q 27.6 77.2 30.8 74.6" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
-      cheek(p, 38, 72.6, 0.82);
-    return [
-      ["legBL", leg(58, 81.5, 6.2, 4.4, far(c.body))],
-      ["legBR", leg(80.5, 84.5, 7, 5.2)],
-      ["footL", leg(40, 85.5, 6.4, 4.6)],
-      ["body", shell],
-      ["head", head],
-      [
-        "eyes",
-        `<g class="pet-eyes">${eye(p, 33.6, 67, 3, 3.85, -1)}${eye(p, 24.8, 67, 1.6, 3.6, -1)}</g>`,
-      ],
-      ["footR", leg(52, 88, 7, 5)],
-    ] as Layers;
-  }
-  const shell =
-    `<path d="M16 76 C 14 46 34 38 50 38 C 66 38 86 46 84 76 Z" fill="${url(p, "leaf")}" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>` +
-    `<g class="pet-plates">${plate(p, 50, 50, 8.5)}${plate(p, 34, 60, 7.5)}${plate(p, 66, 60, 7.5)}${plate(p, 26, 71, 5)}${plate(p, 74, 71, 5)}${view === "back" ? plate(p, 50, 68, 6) : ""}</g>` +
-    `<ellipse cx="38" cy="45" rx="9" ry="4" fill="#fff" opacity=".28" transform="rotate(-18 38 45)"/>` +
-    `<path d="M15 76 Q 50 86 85 76 Q 50 80 15 76 Z" fill="${c.belly}" stroke="${line}" stroke-width="1.6"/>`;
-  if (view === "back") {
-    // From behind: the whole shell, its back legs and tail toward us, the
-    // front feet peeking out at its sides; the head hidden in front.
-    return [
-      ["footL", leg(21, 80.5, 6, 4.4, far(c.body))],
-      ["footR", leg(79, 80.5, 6, 4.4, far(c.body))],
-      ["body", shell],
-      ["legBL", leg(33, 85.5, 7.5, 5.5)],
-      ["legBR", leg(67, 85.5, 7.5, 5.5)],
-      [
-        "tail",
-        `<path d="M46.5 80.5 C 47 85 49 88.6 50 89.6 C 51 88.6 53 85 53.5 80.5 Z" fill="${c.body}" stroke="${line}" stroke-width="1.5" stroke-linejoin="round"/>`,
-      ],
-    ] as Layers;
-  }
-  const head =
-    `<ellipse cx="50" cy="69" rx="14" ry="13" fill="${url(p, "body")}" stroke="${line}" stroke-width="2"/>` +
-    `<ellipse cx="45" cy="62" rx="5" ry="3" fill="#fff" opacity=".3" transform="rotate(-20 45 62)"/>` +
-    `<path d="M46.5 74 Q 50 76.8 53.5 74" fill="none" stroke="${p.ink}" stroke-width="1.5" stroke-linecap="round"/>` +
-    cheeks(p, 50, 67, 5.6, 0.82);
-  return [
-    ["legBL", leg(27, 83, 7.5, 5.5)],
-    ["legBR", leg(73, 83, 7.5, 5.5)],
-    ["footL", leg(39, 88, 6.5, 4.5)],
-    ["footR", leg(61, 88, 6.5, 4.5)],
-    ["body", shell],
-    ["head", head],
-    ["eyes", eyes(p, 50, 67, 5.6, 0.82)],
-  ] as Layers;
-}
 
 /* ------------------------------------------------------------ accessories */
 
@@ -823,6 +297,276 @@ const flower = (x: number, y: number, r: number, petal: string, mid: string) =>
     return `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="${(r * 0.8).toFixed(1)}" fill="${petal}"/>`;
   }).join("") +
   `<circle cx="${x}" cy="${y}" r="${(r * 0.7).toFixed(1)}" fill="${mid}"/>`;
+
+/* ----------------------------------------------------------- coral */
+
+/**
+ * One coral tree, its root at (0, 0) and growing up (each limb's path and
+ * its width): a stout trunk forking unevenly into limbs and twigs.
+ */
+const CORAL_TREE: readonly [string, number][] = [
+  ["M0 0 Q -0.4 -3 0.4 -5.6", 3.6],
+  ["M0.3 -4.6 Q -2.8 -6 -3.8 -9.6", 2.7],
+  ["M-3.1 -7.8 Q -5.4 -8.4 -6.2 -10.8", 1.9],
+  ["M-3.6 -9 Q -3.2 -11.4 -2.4 -12.4", 1.6],
+  ["M0.5 -5 Q 3.6 -6.4 3.8 -10.6", 2.6],
+  ["M3.6 -8.2 Q 5.8 -8.6 6.8 -10.2", 1.8],
+  ["M0.4 -5.4 Q 0 -9.4 0.9 -13.4", 2.3],
+  ["M0.6 -10.2 Q -1.3 -11.6 -1.4 -13.6", 1.5],
+];
+/** A path mirrored about x = `at` (its numbers in x y pairs). */
+const mirror = (d: string, at: number) =>
+  d.replace(
+    /(-?[\d.]+) (-?[\d.]+)/g,
+    (_, x, y) => `${n1(2 * at - Number(x))} ${y}`,
+  );
+
+/* --------------------------------------- worn under a Shellkin's chin */
+
+/**
+ * Under a Shellkin's chin, where it shows its face (pet-bodies.ts draws
+ * the heads): a scarf or a strand runs from jaw to jaw, `dip` below them
+ * at the middle, its knot or drop at `at` (its face's middle).
+ */
+interface Chin {
+  l: [number, number];
+  r: [number, number];
+  dip: number;
+  at: number;
+}
+const SHELL_CHIN: Record<"front" | "front3q", Chin> = {
+  front: { l: [39.6, 77.2], r: [60.4, 77.2], dip: 4.3, at: 52.4 },
+  front3q: { l: [21.6, 76.6], r: [41.4, 75.4], dip: 5, at: 29.4 },
+};
+/** The chin's curve: a point `t` of the way along, `down` below it. */
+const chinAt = (ch: Chin, t: number, down = 0): [number, number] => {
+  const [lx, ly] = ch.l,
+    [rx, ry] = ch.r;
+  const cx = (lx + rx) / 2,
+    cy = (ly + ry) / 2 + 2 * ch.dip;
+  const u = 1 - t;
+  return [
+    u * u * lx + 2 * t * u * cx + t * t * rx,
+    u * u * ly + 2 * t * u * cy + t * t * ry + down,
+  ];
+};
+const tOf = (ch: Chin, x: number) => (x - ch.l[0]) / (ch.r[0] - ch.l[0]);
+const n1 = (v: number) => v.toFixed(1);
+
+/** A sailor's knot: two short tails from it, the near one longer. */
+const knotTails = (p: Paint, kx: number, ky: number) =>
+  `<path d="M${n1(kx - 1)} ${n1(ky + 1)} C ${n1(kx - 1.8)} ${n1(ky + 3.4)} ${n1(kx - 3)} ${n1(ky + 5.4)} ${n1(kx - 4.6)} ${n1(ky + 7.2)} L ${n1(kx - 2.6)} ${n1(ky + 6.6)} L ${n1(kx - 1.4)} ${n1(ky + 8.4)} C ${n1(kx - 0.4)} ${n1(ky + 6)} ${n1(kx + 0.2)} ${n1(ky + 3.6)} ${n1(kx + 0.6)} ${n1(ky + 1.4)} Z` +
+  ` M${n1(kx + 0.8)} ${n1(ky + 1)} C ${n1(kx + 2)} ${n1(ky + 2.8)} ${n1(kx + 3.4)} ${n1(ky + 4)} ${n1(kx + 5.4)} ${n1(ky + 5)} L ${n1(kx + 4)} ${n1(ky + 5.8)} L ${n1(kx + 4.6)} ${n1(ky + 7.6)} C ${n1(kx + 2.4)} ${n1(ky + 6.4)} ${n1(kx + 0.8)} ${n1(ky + 4.4)} ${n1(kx - 0.2)} ${n1(ky + 1.6)} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>` +
+  `<ellipse cx="${n1(kx)}" cy="${n1(ky)}" rx="2.5" ry="2.2" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.1"/>` +
+  `<path d="M${n1(kx - 1.2)} ${n1(ky - 0.8)} q 1 -.8 2.2 -.3" fill="none" stroke="#fff" stroke-width=".7" stroke-linecap="round" opacity=".6"/>`;
+
+/** A neckerchief rolled round under its chin, knotted at its face's middle. */
+function neckerchief(p: Paint, ch: Chin) {
+  const th = 4;
+  const [lx, ly] = ch.l,
+    [rx, ry] = ch.r;
+  const cx = (lx + rx) / 2,
+    cy = (ly + ry) / 2 + 2 * ch.dip;
+  const band = `M${lx} ${ly} Q ${n1(cx)} ${n1(cy)} ${rx} ${ry} L ${n1(rx + 0.3)} ${n1(ry + th)} Q ${n1(cx)} ${n1(cy + th + 1.4)} ${n1(lx - 0.3)} ${n1(ly + th)} Z`;
+  const stripe = `M${n1(lx + 0.6)} ${n1(ly + th * 0.55)} Q ${n1(cx)} ${n1(cy + th * 0.55 + 0.7)} ${n1(rx - 0.6)} ${n1(ry + th * 0.55)}`;
+  const [kx, ky] = chinAt(ch, tOf(ch, ch.at), th * 0.62);
+  return (
+    `<path d="${band}" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
+    `<path d="${stripe}" fill="none" stroke="#fff" stroke-width=".6" opacity=".65"/>` +
+    knotTails(p, kx, ky)
+  );
+}
+
+/** A pearl, its shine up and to the left. */
+const pearl = (p: Paint, x: number, y: number, r: number) =>
+  `<circle cx="${n1(x)}" cy="${n1(y)}" r="${r}" fill="${url(p, "pearl")}" stroke="${dark(p.c.trim, 0.35)}" stroke-width=".55"/>` +
+  `<circle cx="${n1(x - r * 0.35)}" cy="${n1(y - r * 0.35)}" r="${n1(r * 0.3)}" fill="#fff" opacity=".9"/>`;
+/** Its drop: a big pearl in a little gold cap, hung from the strand. */
+const pearlDrop = (p: Paint, x: number, y: number) =>
+  `<path d="M${n1(x)} ${n1(y - 1.6)} L ${n1(x)} ${n1(y + 0.6)}" stroke="#c9a227" stroke-width=".9"/>` +
+  pearl(p, x, y + 2.6, 2.2) +
+  `<path d="M${n1(x - 1.5)} ${n1(y + 1)} Q ${n1(x)} ${n1(y - 0.2)} ${n1(x + 1.5)} ${n1(y + 1)} L ${n1(x)} ${n1(y + 1.9)} Z" fill="#ffd166" stroke="#a8841c" stroke-width=".5"/>`;
+
+/** A strand of pearls under its chin, a drop at its face's middle. */
+function pearlStrand(p: Paint, ch: Chin) {
+  const n = 12;
+  const beads = Array.from({ length: n }, (_, i) => {
+    const [x, y] = chinAt(ch, (i + 0.5) / n, 1.6);
+    return pearl(p, x, y, 1.3);
+  }).join("");
+  const [dx, dy] = chinAt(ch, tOf(ch, ch.at), 2.4);
+  return beads + pearlDrop(p, dx, dy);
+}
+
+/** The dewdrop it wears on its right leaf, and the light it catches. */
+function dewOnLeaf(p: Paint, view: PetView) {
+  const { x, k } = SPROUT_AT[view];
+  const y0 = sproutLeafY(false);
+  // On the leaf's face, where the sprout's own little drop sits.
+  const cx = x + 10.8 * k,
+    cy = y0 - 8.6;
+  const rx = 3.8 * k;
+  return (
+    `<circle cx="${n1(cx)}" cy="${n1(cy + 0.6)}" r="8" fill="${url(p, "glow")}"/>` +
+    `<path d="M${n1(cx)} ${n1(cy - 5.8)} C ${n1(cx + rx * 0.5)} ${n1(cy - 2.6)} ${n1(cx + rx)} ${n1(cy - 0.6)} ${n1(cx + rx)} ${n1(cy + 1.2)} C ${n1(cx + rx)} ${n1(cy + 3.9)} ${n1(cx + rx * 0.5)} ${n1(cy + 4.8)} ${n1(cx)} ${n1(cy + 4.8)} C ${n1(cx - rx * 0.5)} ${n1(cy + 4.8)} ${n1(cx - rx)} ${n1(cy + 3.9)} ${n1(cx - rx)} ${n1(cy + 1.2)} C ${n1(cx - rx)} ${n1(cy - 0.6)} ${n1(cx - rx * 0.5)} ${n1(cy - 2.6)} ${n1(cx)} ${n1(cy - 5.8)} Z" fill="${url(p, "acc")}" fill-opacity=".92" stroke="${dark(p.c.trim, 0.35)}" stroke-width=".9"/>` +
+    `<ellipse cx="${n1(cx - rx * 0.38)}" cy="${n1(cy + 0.6)}" rx="${n1(0.8 * k)}" ry="1.5" fill="#fff" opacity=".9"/>` +
+    `<circle cx="${n1(cx + rx * 0.4)}" cy="${n1(cy + 2.6)}" r=".55" fill="#fff" opacity=".7"/>` +
+    star(cx + 4.6 * k, cy - 4.4, 1.6, "#fff")
+  );
+}
+
+/**
+ * A comet's tail from its head at (x, y): three tapering plumes fanning
+ * up and back to the right, rooted under the star so they read as its.
+ */
+function cometTail(p: Paint, x: number, y: number) {
+  const plume = (
+    len: number,
+    rise: number,
+    w: number,
+    fill: string,
+    o: number,
+  ) =>
+    `<path d="M${n1(x - w * 0.2)} ${n1(y - w)} Q ${n1(x + len * 0.5)} ${n1(y - rise * 0.75 - w * 0.9)} ${n1(x + len)} ${n1(y - rise)} Q ${n1(x + len * 0.5)} ${n1(y - rise * 0.45 + w * 0.8)} ${n1(x - w * 0.2)} ${n1(y + w)} Z" fill="${fill}" opacity="${o}"/>`;
+  const glow = light(p.c.accent, 0.2);
+  return (
+    plume(30, 11, 4.6, glow, 0.55) +
+    plume(25, 1, 3.4, glow, 0.5) +
+    plume(26, 7, 3.2, light(p.c.accent, 0.55), 0.85) +
+    plume(18, 5, 1.6, "#fff", 0.9) +
+    [
+      [x + 17, y - 10.5, 1.1],
+      [x + 25, y - 3, 0.9],
+      [x + 30, y - 8.5, 0.8],
+    ]
+      .map(
+        ([cx, cy, r]) =>
+          `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" opacity=".85"/>`,
+      )
+      .join("")
+  );
+}
+
+/**
+ * One leaf of a leaf cloak, hanging tip down from (x, y), turned `r`
+ * degrees (its tip swings left for r > 0), with its midrib.
+ */
+const cloakLeaf = (
+  p: Paint,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string,
+) =>
+  `<g transform="rotate(${n1(r)} ${n1(x)} ${n1(y)})">` +
+  `<path d="M${n1(x)} ${n1(y - h * 0.42)} C ${n1(x + w * 0.62)} ${n1(y - h * 0.2)} ${n1(x + w * 0.5)} ${n1(y + h * 0.28)} ${n1(x)} ${n1(y + h * 0.58)} C ${n1(x - w * 0.5)} ${n1(y + h * 0.28)} ${n1(x - w * 0.62)} ${n1(y - h * 0.2)} ${n1(x)} ${n1(y - h * 0.42)} Z" fill="${fill}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>` +
+  `<path d="M${n1(x)} ${n1(y - h * 0.3)} L ${n1(x)} ${n1(y + h * 0.42)}" stroke="${dark(fill, 0.3)}" stroke-width=".8" stroke-linecap="round" opacity=".7"/></g>`;
+
+/** A leaf cloak's three greens: fresh, mid and deep. */
+const cloakTones = (p: Paint) => {
+  const fresh = p.c.body2 ?? light(p.c.accent, 0.45);
+  return [fresh, mix(p.c.accent, fresh, 0.45), light(p.c.accent, 0.08)];
+};
+
+/**
+ * "Wears the forest": a cloak of overlapping leaves hung from its
+ * shoulders (rows from the hem up, each over the one below; outer leaves
+ * swing out), a collar of moss, and a toadstool and a flower growing on
+ * it, old as it is. Drawn about the back's middle `b`, `k` wide; `seen`:
+ * from behind or the side (not from the front, its back unseen).
+ */
+function leafCloak(p: Paint, b: Anchor, k = 1, seen = true) {
+  const tone = cloakTones(p);
+  const rows: [number, number[]][] = [
+    [20, [-20, -12, -4, 4, 12, 20]],
+    [12, [-20, -10, 0, 10, 20]],
+    [2, [-16.5, -5.5, 5.5, 16.5]],
+    [-8, [-11, 0, 11]],
+  ];
+  const leaves = rows
+    .map(([dy, xs], row) =>
+      xs
+        .map((dx, i) =>
+          cloakLeaf(
+            p,
+            b.x + dx * k,
+            b.y + dy,
+            11.5 * k,
+            17,
+            -dx * 1.3,
+            tone[(i + row) % 3],
+          ),
+        )
+        .join(""),
+    )
+    .join("");
+  const moss = [-14, -7, 0, 7, 14]
+    .map(
+      (dx) =>
+        `<ellipse cx="${n1(b.x + dx * k)}" cy="${n1(b.y - 17.5 + Math.abs(dx) * 0.08)}" rx="${n1(4.6 * k)}" ry="2.6" fill="${tone[0]}" stroke="${p.line}" stroke-width=".7" transform="rotate(${dx * 2} ${n1(b.x + dx * k)} ${n1(b.y - 17.5)})"/>`,
+    )
+    .join("");
+  const mx = b.x + 15 * k,
+    my = b.y + 19;
+  const toadstool =
+    `<rect x="${n1(mx - 1.4)}" y="${n1(my - 1)}" width="2.8" height="4.6" rx="1.2" fill="#fff4dc" stroke="${p.line}" stroke-width=".7"/>` +
+    `<path d="M${n1(mx - 4.4)} ${n1(my)} Q ${n1(mx)} ${n1(my - 7)} ${n1(mx + 4.4)} ${n1(my)} Z" fill="#e5484d" stroke="${p.line}" stroke-width=".8" stroke-linejoin="round"/>` +
+    `<circle cx="${n1(mx - 1.4)}" cy="${n1(my - 2.4)}" r=".8" fill="#fff"/><circle cx="${n1(mx + 1.6)}" cy="${n1(my - 1.6)}" r=".6" fill="#fff"/>`;
+  // Seen from the front only its leaves' tips show round its sides: the
+  // moss over its shoulders would stand up like ears, so it's left out.
+  if (!seen) return leaves + toadstool;
+  return (
+    leaves +
+    moss +
+    toadstool +
+    flower(b.x - 11 * k, b.y - 1, 1.7, "#fff", p.c.trim)
+  );
+}
+
+/**
+ * The cloak's front: a garland of leaves on a vine from its shoulders
+ * round under its smile, fastened with a gold leaf (l and r: where the
+ * vine goes round behind; the low point at `low`).
+ */
+function leafGarland(
+  p: Paint,
+  l: [number, number],
+  r: [number, number],
+  low: [number, number],
+) {
+  const [cx, cy] = [
+    2 * low[0] - (l[0] + r[0]) / 2,
+    2 * low[1] - (l[1] + r[1]) / 2,
+  ];
+  const at = (t: number): [number, number] => [
+    (1 - t) ** 2 * l[0] + 2 * (1 - t) * t * cx + t * t * r[0],
+    (1 - t) ** 2 * l[1] + 2 * (1 - t) * t * cy + t * t * r[1],
+  ];
+  const tone = cloakTones(p);
+  const leaves = [0.14, 0.3, 0.68, 0.86]
+    .map((t, i) => {
+      const [x, y] = at(t);
+      return cloakLeaf(
+        p,
+        x,
+        y + 2.2,
+        4.6,
+        7,
+        i < 2 ? 18 : -18,
+        tone[i % 2 ? 0 : 1],
+      );
+    })
+    .join("");
+  const [bx, by] = at(0.5);
+  return (
+    `<path d="M${n1(l[0])} ${n1(l[1])} Q ${n1(cx)} ${n1(cy)} ${n1(r[0])} ${n1(r[1])}" fill="none" stroke="${dark(p.c.accent, 0.15)}" stroke-width="2.4" stroke-linecap="round"/>` +
+    leaves +
+    `<path d="M${n1(bx)} ${n1(by - 3.4)} C ${n1(bx + 3.4)} ${n1(by - 1.4)} ${n1(bx + 2.6)} ${n1(by + 2.6)} ${n1(bx)} ${n1(by + 4)} C ${n1(bx - 2.6)} ${n1(by + 2.6)} ${n1(bx - 3.4)} ${n1(by - 1.4)} ${n1(bx)} ${n1(by - 3.4)} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".9"/>` +
+    `<path d="M${n1(bx)} ${n1(by - 2)} L ${n1(bx)} ${n1(by + 2.8)}" stroke="${dark(p.c.trim, 0.35)}" stroke-width=".7"/>`
+  );
+}
 
 const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   /* ---- Sproutling ---- */
@@ -874,12 +618,8 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M${n.x + 8} ${n.y + 3} C ${n.x + 14} ${n.y + 10} ${n.x + 12} ${n.y + 15} ${n.x + 17} ${n.y + 17} C ${n.x + 11} ${n.y + 18} ${n.x + 8} ${n.y + 12} ${n.x + 5} ${n.y + 5} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3"/>` +
       flower(n.x - 6, n.y + 3, 1.9, light(p.c.trim, 0.55), "#ffd84d"),
   }),
-  "dew-pendant": (p, { neck: n }) => ({
-    front:
-      `<path d="M${n.x - n.w * 0.38} ${n.y - 4} Q ${n.x} ${n.y + 4} ${n.x + n.w * 0.38} ${n.y - 4}" fill="none" stroke="${dark(p.c.accent, 0.2)}" stroke-width="1.2"/>` +
-      `<path d="M${n.x} ${n.y + 1} C ${n.x + 4.5} ${n.y + 7} ${n.x + 4.5} ${n.y + 11} ${n.x} ${n.y + 11} C ${n.x - 4.5} ${n.y + 11} ${n.x - 4.5} ${n.y + 7} ${n.x} ${n.y + 1} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.2"/>` +
-      `<ellipse cx="${n.x - 1.3}" cy="${n.y + 7.5}" rx="1.1" ry="1.8" fill="#fff" opacity=".9"/>`,
-  }),
+  // "Wears the first drop of the day": a dewdrop on its leaf.
+  "dew-pendant": (p) => ({ front: dewOnLeaf(p, "front") }),
   "bee-wings": (p, { back: b }) => ({
     back: [-1, 1]
       .map(
@@ -888,37 +628,50 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
           `<ellipse cx="${b.x + d * 24}" cy="${b.y + 2}" rx="8" ry="5.5" fill="${p.c.trim}" opacity=".6" stroke="${p.line}" stroke-width="1.2" transform="rotate(${d * 20} ${b.x + d * 24} ${b.y + 2})"/>`,
       )
       .join(""),
-    front: `<path d="M38 74 Q 50 77 62 74 M34 66 Q 50 70 66 66" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+    front: `<path d="M37.4 76.2 Q 50 79.2 62.6 76.2 M34 68.6 Q 50 72.6 66 68.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
   }),
   "lotus-crown": (p, { head: h }) => {
-    const petals = [-2, -1, 0, 1, 2]
+    // Petals in its trim round a golden heart; on a dark trim (a brown
+    // like Sunflower's) it opens as a sunflower instead: golden petals
+    // round a seeded disc in the trim, never brown petals.
+    const sun = luma(p.c.trim) < 0.4;
+    const tones = sun
+      ? [light(p.c.body, 0.25), mix(p.c.body, p.c.body2 ?? p.c.body, 0.5)]
+      : [p.c.trim, light(p.c.trim, 0.35)];
+    const petals = (sun ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2])
       .map((i) => {
-        const a = i * 22;
-        return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${i % 2 ? light(p.c.trim, 0.35) : p.c.trim}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
+        const a = i * (sun ? 19 : 22);
+        return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${tones[Math.abs(i) % 2]}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
       })
       .join("");
-    return {
-      front:
-        petals +
-        `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`,
-    };
+    const heart = sun
+      ? `<circle cx="${h.x}" cy="${h.y + 1}" r="5.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
+        [
+          [-2, -1.6],
+          [1, -2.4],
+          [2.6, 0],
+          [-0.4, 0.6],
+          [-2.8, 1.6],
+          [0.8, 2.8],
+        ]
+          .map(
+            ([dx, dy]) =>
+              `<circle cx="${n1(h.x + dx)}" cy="${n1(h.y + 1 + dy)}" r=".75" fill="${light(p.c.trim, 0.4)}"/>`,
+          )
+          .join("")
+      : `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`;
+    return { front: petals + heart };
   },
-  "vine-cape": (p, { back: b }) => ({
-    back:
-      `<path d="M${b.x - 18} ${b.y - 18} C ${b.x - 30} ${b.y} ${b.x - 32} ${b.y + 22} ${b.x - 24} ${b.y + 30} L ${b.x + 24} ${b.y + 30} C ${b.x + 32} ${b.y + 22} ${b.x + 30} ${b.y} ${b.x + 18} ${b.y - 18} Z" fill="${dark(p.c.accent, 0.1)}" stroke="${p.line}" stroke-width="1.6"/>` +
-      [-22, -12, 12, 22]
-        .map(
-          (dx, i) =>
-            `<ellipse cx="${b.x + dx}" cy="${b.y + 24 - (i % 2) * 6}" rx="5" ry="2.6" fill="${p.c.body2 ?? p.c.accent}" transform="rotate(${dx > 0 ? -35 : 35} ${b.x + dx} ${b.y + 24 - (i % 2) * 6})"/>`,
-        )
-        .join(""),
-    front: [-1, 1]
-      .map(
-        (d) =>
-          `<path d="M${b.x + d * 14} ${b.y + 10} q ${d * 3} -3 ${d * 7} 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
-          `<circle cx="${b.x + d * 21}" cy="${b.y + 10}" r="2.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`,
-      )
-      .join(""),
+  // "Wears the forest": a cloak of leaves, its tips peeking out round its
+  // sides, and a garland of leaves under its smile.
+  "vine-cape": (p, { back: b, neck: n }) => ({
+    back: leafCloak(p, b, 1.18, false),
+    front: leafGarland(
+      p,
+      [n.x - n.w * 0.66, n.y - 3],
+      [n.x + n.w * 0.66, n.y - 3],
+      [n.x, n.y + 6.5],
+    ),
   }),
   "starlit-halo": (p, { head: h }) => ({
     back: `<ellipse cx="${h.x}" cy="${h.y - 16}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${light(p.c.trim, 0.3)}" stroke-width="5" opacity=".45"/>`,
@@ -954,13 +707,14 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
         .join(""),
   }),
   goggles: (p, { head: h }) => {
+    // Pushed up on its brow, clear of its eyes (their tops at h.y + 11.6).
     const lens = (dx: number) =>
-      `<circle cx="${h.x + dx}" cy="${h.y + 8}" r="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
-      `<circle cx="${h.x + dx}" cy="${h.y + 8}" r="4.4" fill="${url(p, "glass")}"/>` +
-      `<path d="M${h.x + dx - 2.5} ${h.y + 6} q 1.5 -1.5 3.5 -1.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
+      `<circle cx="${h.x + dx}" cy="${h.y + 4}" r="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
+      `<circle cx="${h.x + dx}" cy="${h.y + 4}" r="4.4" fill="${url(p, "glass")}"/>` +
+      `<path d="M${h.x + dx - 2.5} ${h.y + 2} q 1.5 -1.5 3.5 -1.2" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`;
     return {
       front:
-        `<path d="M${h.x - 21} ${h.y + 12} Q ${h.x} ${h.y + 3} ${h.x + 21} ${h.y + 12}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none"/>` +
+        `<path d="M${(h.span?.[0] ?? h.x - 21).toFixed(1)} ${h.y + 9} Q ${h.x} ${h.y} ${(h.span?.[1] ?? h.x + 21).toFixed(1)} ${h.y + 9}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none"/>` +
         lens(-7) +
         lens(7),
     };
@@ -977,17 +731,18 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M${n.x} ${n.y + 2} L ${n.x - 9} ${n.y - 3} L ${n.x - 9} ${n.y + 7} Z M${n.x} ${n.y + 2} L ${n.x + 9} ${n.y - 3} L ${n.x + 9} ${n.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4" stroke-linejoin="round"/>` +
       `<circle cx="${n.x}" cy="${n.y + 2}" r="2.6" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1"/>`,
   }),
-  headphones: (p, { head: h }) => ({
-    front:
-      `<path d="M${h.x - 20} ${h.y + 16} C ${h.x - 22} ${h.y - 6} ${h.x + 22} ${h.y - 6} ${h.x + 20} ${h.y + 16}" fill="none" stroke="${dark(p.c.trim, 0.55)}" stroke-width="3.4" stroke-linecap="round"/>` +
-      [-1, 1]
-        .map(
-          (d) =>
-            `<rect x="${h.x + d * 21 - 4.5}" y="${h.y + 12}" width="9" height="12" rx="4" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>` +
-            `<rect x="${h.x + d * 21 - 2}" y="${h.y + 15}" width="4" height="6" rx="2" fill="#fff" opacity=".55"/>`,
-        )
-        .join(""),
-  }),
+  headphones: (p, { head: h }) => {
+    // Cups over its ears. Turned (`span`: far, near), the far cup is behind
+    // its head, just peeking past it, never over its far eye.
+    const [l, r] = h.span ?? [h.x - 21, h.x + 21];
+    const cup = (x: number) =>
+      `<rect x="${(x - 4.5).toFixed(1)}" y="${h.y + 12}" width="9" height="12" rx="4" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>` +
+      `<rect x="${(x - 2).toFixed(1)}" y="${h.y + 15}" width="4" height="6" rx="2" fill="#fff" opacity=".55"/>`;
+    const band = `<path d="M${(l + 1).toFixed(1)} ${h.y + 16} C ${(l - 1).toFixed(1)} ${h.y - 6} ${(r + 1).toFixed(1)} ${h.y - 6} ${(r - 1).toFixed(1)} ${h.y + 16}" fill="none" stroke="${dark(p.c.trim, 0.55)}" stroke-width="3.4" stroke-linecap="round"/>`;
+    return h.span
+      ? { back: cup(l), front: band + cup(r) }
+      : { front: band + cup(l) + cup(r) };
+  },
   "hero-cape": (p, { back: b }) => ({
     back: `<path d="M${b.x - 13} ${b.y - 8} C ${b.x - 26} ${b.y + 2} ${b.x - 30} ${b.y + 14} ${b.x - 26} ${b.y + 18} L ${b.x - 14} ${b.y + 14} L ${b.x - 4} ${b.y + 19} L ${b.x + 6} ${b.y + 14} L ${b.x + 17} ${b.y + 18} L ${b.x + 28} ${b.y + 14} C ${b.x + 30} ${b.y + 6} ${b.x + 24} ${b.y - 2} ${b.x + 13} ${b.y - 8} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>`,
     front:
@@ -1012,12 +767,23 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       ),
   }),
   "flame-mane": (p, { head: h }) => {
-    const flames = [-28, -18, -8, 0, 8, 18, 28]
-      .map((dx, i) => {
-        const tall = 14 + (3 - Math.abs(i - 3)) * 4;
-        const x = h.x + dx,
-          y = h.y + 12 + Math.abs(dx) * 0.35;
-        return `<path d="M${x - 7} ${y} C ${x - 8} ${y - tall * 0.5} ${x - 1} ${y - tall * 0.7} ${x} ${y - tall} C ${x + 2} ${y - tall * 0.6} ${x + 8} ${y - tall * 0.45} ${x + 7} ${y} Z" fill="${url(p, "flame")}" stroke="${dark(p.c.accent, 0.1)}" stroke-width="1.2"/>`;
+    // A crest of flames fanned up round its crown, rising from behind its
+    // head and its quills (their roots hidden by them), never out sideways.
+    const cx = h.x,
+      cy = h.y + 19;
+    const flames = [-56, 56, -36, 36, -17, 17, 0]
+      .map((a) => {
+        const len = 47 - Math.abs(a) * 0.12,
+          w = 8 - Math.abs(a) * 0.03,
+          flick = a < 0 ? -1 : 1;
+        const tip = `${n1(flick * w * 0.25)} ${n1(-len)}`;
+        const body = `M${n1(-w)} 0 C ${n1(-w)} ${n1(-len * 0.45)} ${n1(-w * 0.2 + flick * 2)} ${n1(-len * 0.62)} ${tip} C ${n1(w * 0.3 + flick * 2)} ${n1(-len * 0.62)} ${n1(w * 1.05)} ${n1(-len * 0.42)} ${n1(w)} 0 Z`;
+        const core = `M${n1(-w * 0.45)} ${n1(-len * 0.5)} C ${n1(-w * 0.45)} ${n1(-len * 0.7)} ${n1(flick * 0.8)} ${n1(-len * 0.78)} ${n1(flick * w * 0.2)} ${n1(-len * 0.88)} C ${n1(w * 0.4)} ${n1(-len * 0.76)} ${n1(w * 0.5)} ${n1(-len * 0.66)} ${n1(w * 0.45)} ${n1(-len * 0.5)} Z`;
+        return (
+          `<g transform="translate(${cx} ${cy}) rotate(${a})">` +
+          `<path d="${body}" fill="${url(p, "flame")}" stroke="${dark(p.c.accent, 0.25)}" stroke-width="1.2" stroke-linejoin="round"/>` +
+          `<path d="${core}" fill="#fff3b0" opacity=".85"/></g>`
+        );
       })
       .join("");
     return { back: flames };
@@ -1032,12 +798,10 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       .join(""),
   }),
   "comet-crown": (p, { head: h }) => ({
-    back: [0, 1, 2]
-      .map(
-        (i) =>
-          `<path d="M${h.x + 8} ${h.y - 4 + i * 3} q 14 ${-6 + i * 3} 26 ${-4 + i * 4}" stroke="${light(p.c.accent, 0.2)}" stroke-width="${2.6 - i * 0.6}" fill="none" stroke-linecap="round" opacity="${0.8 - i * 0.2}"/>`,
-      )
-      .join(""),
+    // The comet is the star on its crown: its tail streams back from the
+    // star (tapering to points, a bright core down the middle), never a
+    // streak in the air beside it.
+    back: cometTail(p, h.x, h.y - 13),
     front:
       `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
       star(
@@ -1052,60 +816,133 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
 
   /* ---- Shellkin ---- */
   "sailor-cap": (p, { head: h }) => ({
+    // A white crown over its head, the band at its brow, ribbons behind.
     front:
-      `<ellipse cx="${h.x}" cy="${h.y + 1}" rx="13" ry="6" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
-      `<path d="M${h.x - 10} ${h.y + 3} Q ${h.x} ${h.y + 8} ${h.x + 10} ${h.y + 3} L ${h.x + 10} ${h.y + 6} Q ${h.x} ${h.y + 11} ${h.x - 10} ${h.y + 6} Z" fill="${p.c.accent}" stroke="${p.line}" stroke-width="1.2"/>` +
-      `<path d="M${h.x + 9} ${h.y + 6} l 4 7 l 2 -1 l -3 -7 Z" fill="${p.c.accent}"/>` +
-      `<circle cx="${h.x}" cy="${h.y - 4}" r="1.8" fill="${p.c.accent}"/>`,
+      `<path d="M${h.x + 8.6} ${h.y + 3.6} l 3.2 6.6 l 2 -.9 l -2.6 -6 Z M${h.x + 10} ${h.y + 3.2} l 4.6 5.2 l 1.6 -1.3 l -3.9 -4.6 Z" fill="${p.c.accent}" stroke="${p.line}" stroke-width=".8" stroke-linejoin="round"/>` +
+      `<ellipse cx="${h.x}" cy="${h.y}" rx="12.5" ry="5.6" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
+      `<ellipse cx="${h.x - 3}" cy="${h.y - 2.2}" rx="5" ry="1.6" fill="#fff" opacity=".5"/>` +
+      `<path d="M${h.x - 10.5} ${h.y + 1.6} Q ${h.x} ${h.y + 5.2} ${h.x + 10.5} ${h.y + 1.6} L ${h.x + 10.5} ${h.y + 4.4} Q ${h.x} ${h.y + 8} ${h.x - 10.5} ${h.y + 4.4} Z" fill="${p.c.accent}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<circle cx="${h.x}" cy="${h.y - 5.2}" r="1.8" fill="${p.c.accent}" stroke="${p.line}" stroke-width=".7"/>`,
   }),
   "top-hat": (p, { head: h }) => ({
-    front: `<g transform="rotate(-8 ${h.x} ${h.y + 4})">
-      <ellipse cx="${h.x}" cy="${h.y + 4}" rx="13" ry="3.6" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
-      <rect x="${h.x - 8}" y="${h.y - 13}" width="16" height="17" rx="1.5" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
-      <rect x="${h.x - 8}" y="${h.y - 1}" width="16" height="3.6" fill="${p.c.accent}"/>
-      <rect x="${h.x - 5.5}" y="${h.y - 11}" width="2.4" height="9" rx="1" fill="#fff" opacity=".25"/></g>`,
+    front: `<g transform="rotate(-8 ${h.x} ${h.y + 3})">
+      <ellipse cx="${h.x}" cy="${h.y + 3}" rx="13" ry="3.2" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
+      <rect x="${h.x - 8}" y="${h.y - 14}" width="16" height="17" rx="1.5" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>
+      <rect x="${h.x - 8}" y="${h.y - 2}" width="16" height="3.6" fill="${p.c.accent}"/>
+      <rect x="${h.x - 5.5}" y="${h.y - 12}" width="2.4" height="9" rx="1" fill="#fff" opacity=".25"/></g>`,
   }),
   "scuba-mask": (p, { eyes: e }) => ({
+    // The mask over its eyes, strapped round its head; the snorkel clips
+    // to the strap and runs up the side of its head, its mouthpiece by its
+    // mouth and its tip just over its crown: gear it wears, not a pole
+    // standing off its shell.
     front:
-      `<rect x="${e.x - 11}" y="${e.y - 6}" width="22" height="12" rx="5" fill="${url(p, "glass")}" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.6"/>` +
+      `<path d="M${e.x - 11} ${e.y - 1} L ${e.x - 13.4} ${e.y - 1.6} M${e.x + 11} ${e.y - 1} L ${e.x + 13.4} ${e.y - 1.6}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<rect x="${e.x - 11}" y="${e.y - 6}" width="22" height="12" rx="5" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.6"/>` +
       `<path d="M${e.x - 7} ${e.y - 3} q 2 -2 5 -1.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>` +
-      `<path d="M${e.x + 12} ${e.y + 2} L ${e.x + 16} ${e.y + 2} L ${e.x + 16} ${e.y - 14} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<path d="M${e.x + 6} ${e.y + 8.6} Q ${e.x + 12.6} ${e.y + 8.6} ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} Q ${e.x + 12.6} ${e.y - 12} ${e.x + 9.8} ${e.y - 12.4}" fill="none" stroke="${p.line}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M${e.x + 6} ${e.y + 8.6} Q ${e.x + 12.6} ${e.y + 8.6} ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} Q ${e.x + 12.6} ${e.y - 12} ${e.x + 9.8} ${e.y - 12.4}" fill="none" stroke="${p.c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="${e.x + 10.6}" y="${e.y - 2.6}" width="4" height="2.6" rx="1" fill="${dark(p.c.trim, 0.35)}"/>`,
   }),
-  "captain-scarf": (p, { neck: n }) => ({
-    front:
-      `<path d="M${n.x - n.w / 2 - 2} ${n.y - 4} Q ${n.x} ${n.y + 1} ${n.x + n.w / 2 + 2} ${n.y - 4} L ${n.x + 3} ${n.y + 9} L ${n.x} ${n.y + 6} L ${n.x - 3} ${n.y + 9} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
-      `<circle cx="${n.x}" cy="${n.y}" r="2.2" fill="#ffd166" stroke="${p.line}" stroke-width=".8"/>`,
-  }),
-  "pearl-necklace": (p, { neck: n }) => ({
-    front: Array.from({ length: 9 }, (_, i) => {
-      const t = i / 8,
-        x = n.x - n.w * 0.55 + t * n.w * 1.1,
-        y = n.y - 4 + Math.sin(t * Math.PI) * 5;
-      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === 4 ? 2.6 : 1.8}" fill="${url(p, "pearl")}" stroke="${dark(p.c.trim, 0.3)}" stroke-width=".5"/>`;
-    }).join(""),
-  }),
+  // Rolled round under its chin and knotted (its head lies over the rim,
+  // its neck tucked under it: SHELL_CHIN), never a bib hung on its face.
+  "captain-scarf": (p) => ({ front: neckerchief(p, SHELL_CHIN.front) }),
+  "pearl-necklace": (p) => ({ front: pearlStrand(p, SHELL_CHIN.front) }),
   "shell-lantern": (p) => ({
     front:
       `<path d="M50 38 L 50 33" stroke="${p.line}" stroke-width="1.4"/>` +
       `<circle cx="50" cy="28" r="9" fill="${p.c.trim}" opacity=".25"/>` +
       `<path d="M44 26 L 56 26 L 54 36 L 46 36 Z" fill="${url(p, "glass")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
-      `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>` +
+      // Moon Tide's lantern holds the moon that pulls its tide.
+      (p.skin.motif === "moon"
+        ? `<path d="M51.2 27.2 A 3.9 3.9 0 1 0 51.2 34.8 A 3 3 0 1 1 51.2 27.2 Z" fill="${p.c.trim}" stroke="${dark(p.c.trim, 0.3)}" stroke-width=".6"/>` +
+          star(53.4, 28.6, 0.9, "#fff")
+        : `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>`) +
       `<path d="M43 26 L 57 26 L 54 22 L 46 22 Z" fill="${dark(p.c.accent, 0.25)}" stroke="${p.line}" stroke-width="1.2"/>` +
       `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`,
   }),
-  "coral-crown": (p, { head: h }) => ({
-    front: [-9, -3, 4, 10]
-      .map((dx, i) => {
-        const x = h.x + dx,
-          tall = 9 + (i % 2) * 4;
-        return (
-          `<path d="M${x} ${h.y + 4} L ${x} ${h.y - tall}" stroke="${url(p, "acc")}" stroke-width="3.2" stroke-linecap="round"/>` +
-          `<path d="M${x} ${h.y - tall * 0.4} l ${i % 2 ? 4 : -4} -4" stroke="${p.c.trim}" stroke-width="2.4" stroke-linecap="round"/>` +
-          `<circle cx="${x}" cy="${h.y - tall}" r="1.9" fill="${light(p.c.trim, 0.4)}"/>`
-        );
+  "coral-crown": (p, { head: h }) => {
+    // A tiara of the sea: branching coral (thick at the root, forking
+    // unevenly, blunt knobbly tips dotted with polyps) round a scallop
+    // shell and pearls on a band. Each limb is a round-capped stroke, an
+    // outline under it, so the coral reads as one solid branching piece.
+    type Limb = [string, number];
+    const tree = (ox: number, oy: number, k: number, lean: number): Limb[] =>
+      CORAL_TREE.map(([d, w]) => [
+        d.replace(
+          /(-?[\d.]+) (-?[\d.]+)/g,
+          (_, x, y) =>
+            `${n1(ox + (Number(x) + (lean * -Number(y)) / 10) * k)} ${n1(oy + Number(y) * k)}`,
+        ),
+        w * k,
+      ]);
+    const limbs: Limb[] = [
+      ...tree(h.x + 8.4, h.y + 3.6, 0.62, 4.5),
+      ...tree(h.x - 8.4, h.y + 3.6, 0.62, 4.5).map(
+        ([d, w]) => [mirror(d, h.x - 8.4), w] as Limb,
+      ),
+      ...tree(h.x + 0.4, h.y + 3.4, 0.95, 0.6),
+    ];
+    const pass = (extra: number, fill: string, more = "") =>
+      `<g fill="none" stroke="${fill}" stroke-linecap="round" stroke-linejoin="round"${more}>` +
+      limbs
+        .map(([d, w]) => `<path d="${d}" stroke-width="${n1(w + extra)}"/>`)
+        .join("") +
+      `</g>`;
+    // Its knobbly tips and the polyps dotted along it.
+    const ends = limbs
+      .map(([d, w]) => {
+        const nums = d.match(/-?[\d.]+/g)!.map(Number);
+        const [x, y] = nums.slice(-2);
+        return `<circle cx="${x}" cy="${y}" r="${n1(w * 0.52)}" fill="${light(p.c.trim, 0.18)}" stroke="${p.line}" stroke-width=".7"/><circle cx="${n1(x - w * 0.18)}" cy="${n1(y - w * 0.2)}" r="${n1(w * 0.2)}" fill="${light(p.c.trim, 0.6)}"/>`;
       })
-      .join(""),
-  }),
+      .join("");
+    const band = `<path d="M${h.x - 11.5} ${h.y + 2} Q ${h.x} ${h.y + 5.8} ${h.x + 11.5} ${h.y + 2} L ${h.x + 11.5} ${h.y + 4.6} Q ${h.x} ${h.y + 8.4} ${h.x - 11.5} ${h.y + 4.6} Z" fill="${dark(p.c.trim, 0.25)}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    const pearls = [-8.6, -5.4, 5.4, 8.6]
+      .map((dx) => {
+        const y = h.y + 3.3 + (1 - (dx / 11.5) ** 2) * 1.9;
+        return pearl(p, h.x + dx, y, 1.2);
+      })
+      .join("");
+    // The scallop at its front: a fan of ribs over a little hinge.
+    const sx = h.x,
+      sy = h.y + 4.6;
+    const ribs = [-3, -1.5, 0, 1.5, 3]
+      .map(
+        (dx) =>
+          `M${n1(sx)} ${n1(sy + 1.6)} L ${n1(sx + dx * 1.15)} ${n1(sy - 3.6 + Math.abs(dx) * 0.35)}`,
+      )
+      .join(" ");
+    const scallop =
+      `<path d="M${n1(sx - 1.6)} ${n1(sy + 2.2)} L ${n1(sx - 4.4)} ${n1(sy - 1.6)} Q ${n1(sx - 4.4)} ${n1(sy - 4.8)} ${n1(sx)} ${n1(sy - 5)} Q ${n1(sx + 4.4)} ${n1(sy - 4.8)} ${n1(sx + 4.4)} ${n1(sy - 1.6)} L ${n1(sx + 1.6)} ${n1(sy + 2.2)} Z" fill="#fff1dc" stroke="${p.line}" stroke-width=".9" stroke-linejoin="round"/>` +
+      `<path d="${ribs}" fill="none" stroke="${mix(p.c.trim, "#e8a07a", 0.5)}" stroke-width=".7" stroke-linecap="round"/>` +
+      `<path d="M${n1(sx - 1.9)} ${n1(sy + 2.2)} L ${n1(sx + 1.9)} ${n1(sy + 2.2)} L ${n1(sx + 1.3)} ${n1(sy + 3.4)} L ${n1(sx - 1.3)} ${n1(sy + 3.4)} Z" fill="#ffe2b8" stroke="${p.line}" stroke-width=".7" stroke-linejoin="round"/>`;
+    return {
+      front:
+        pass(1.7, p.line) +
+        pass(0, p.c.trim) +
+        pass(
+          -0.4,
+          dark(p.c.trim, 0.18),
+          ` transform="translate(.45 .35)" opacity=".55"`,
+        ).replace(
+          /stroke-width="([\d.]+)"/g,
+          (_, w) => `stroke-width="${n1(Number(w) * 0.45)}"`,
+        ) +
+        pass(
+          0,
+          light(p.c.trim, 0.4),
+          ` transform="translate(-.4 -.2)" opacity=".7"`,
+        ).replace(
+          /stroke-width="([\d.]+)"/g,
+          (_, w) => `stroke-width="${n1(Number(w) * 0.3)}"`,
+        ) +
+        ends +
+        band +
+        pearls +
+        scallop,
+    };
+  },
   "wizard-hat": (p, { head: h }) => ({
     front:
       `<ellipse cx="${h.x}" cy="${h.y + 3}" rx="15" ry="4" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.4"/>` +
@@ -1113,45 +950,58 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       star(h.x - 1, h.y - 7, 2.6, "#ffd60a") +
       star(h.x + 4, h.y - 1, 1.8, "#fff"),
   }),
-  "gem-shell": (p) => ({
-    front: [
-      [50, 49, 4.4, p.c.trim],
-      [34, 59, 3.6, light(p.c.trim, 0.3)],
-      [66, 59, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
-      [42, 41.5, 2.4, "#fff"],
-      [58, 41.5, 2.4, "#fff"],
-    ]
-      .map(([x, y, r, fill]) =>
-        gem(x as number, y as number, r as number, fill as string, p.line),
-      )
-      .join(""),
-  }),
+  "gem-shell": (p, { back: b }) => {
+    // On the shell, clear of its head (which lies over the shell: from
+    // three-quarters round, out on the left, so the gems move right).
+    const q = b.x - 50;
+    return {
+      front: [
+        [50 + q, 49, 4.4, p.c.trim],
+        [33 + q * 1.4, 59 - q, 3.6, light(p.c.trim, 0.3)],
+        [67 + q, 59, 3.6, mix(p.c.trim, "#ff4d6d", 0.5)],
+        [42 + q, 41.5, 2.4, "#fff"],
+        [58 + q, 41.5, 2.4, "#fff"],
+      ]
+        .map(([x, y, r, fill]) =>
+          gem(x as number, y as number, r as number, fill as string, p.line),
+        )
+        .join(""),
+    };
+  },
   "nebula-crown": (p, { head: h }) => ({
-    back: `<circle cx="${h.x}" cy="${h.y - 6}" r="12" fill="${p.c.body2 ?? p.c.trim}" opacity=".25"/>`,
+    // A small crown of starlight on its crown: three points over a band,
+    // a gem in the band and a star over the middle point.
     front:
-      [-8, 0, 8]
+      [-7, 0, 7]
         .map((dx) => {
-          const tall = dx ? 12 : 17,
+          const tall = dx ? 5 : 8,
             x = h.x + dx;
-          return `<path d="M${x - 3.6} ${h.y + 4} L ${x} ${h.y - tall} L ${x + 3.6} ${h.y + 4} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>`;
+          return `<path d="M${x - 3.4} ${h.y + 4} L ${x} ${h.y - tall} L ${x + 3.4} ${h.y + 4} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>`;
         })
         .join("") +
-      `<path d="M${h.x - 12} ${h.y + 4} Q ${h.x} ${h.y + 1} ${h.x + 12} ${h.y + 4} L ${h.x + 11} ${h.y + 7} Q ${h.x} ${h.y + 4} ${h.x - 11} ${h.y + 7} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
-      star(h.x, h.y - 21, 3, "#fff"),
+      `<path d="M${h.x - 11} ${h.y + 3.4} Q ${h.x} ${h.y + 1} ${h.x + 11} ${h.y + 3.4} L ${h.x + 10.4} ${h.y + 6.6} Q ${h.x} ${h.y + 4.2} ${h.x - 10.4} ${h.y + 6.6} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
+      gem(h.x, h.y + 4.2, 1.8, p.c.body2 ?? light(p.c.trim, 0.3), p.line) +
+      star(
+        h.x,
+        h.y - 11.2,
+        2.2,
+        "#fff",
+        ` stroke="${p.line}" stroke-width=".5"`,
+      ),
   }),
 };
 
 /* ------------------------------------------------- accessories, turned */
 
 /** What each accessory is worn on: it decides how it looks turned. */
-type AccKind = "head" | "neck" | "back" | "shell";
+type AccKind = "head" | "neck" | "back" | "shell" | "sprout";
 const ACC_KIND: Record<PetAccessory, AccKind> = {
   "flower-crown": "head",
   "acorn-cap": "head",
   "mushroom-cap": "head",
   "straw-hat": "head",
   "petal-scarf": "neck",
-  "dew-pendant": "neck",
+  "dew-pendant": "sprout",
   "bee-wings": "back",
   "lotus-crown": "head",
   "vine-cape": "back",
@@ -1206,9 +1056,10 @@ const throat = (n: Anchor) => ({ x: n.x - n.w / 2 + 1.5, y: n.y + 1.4 });
 const collarBack = (p: Paint, n: Anchor, fill: string) =>
   `<path d="M${n.x - n.w / 2} ${n.y - 3} Q ${n.x} ${n.y + 5} ${n.x + n.w / 2} ${n.y - 3} L ${n.x + n.w / 2} ${n.y + 1.5} Q ${n.x} ${n.y + 9.5} ${n.x - n.w / 2} ${n.y + 1.5} Z" fill="${fill}" stroke="${p.line}" stroke-width="1.3"/>`;
 
-/** The side and back views of what doesn't just turn with the head. */
+/** The side and back views of what doesn't just turn with the head (and
+ *  three-quarters round, what the front's drawing can't turn into). */
 const ACC_TURNED: Partial<
-  Record<PetAccessory, Partial<Record<"side" | "back", AccTurned>>>
+  Record<PetAccessory, Partial<Record<"front3q" | "side" | "back", AccTurned>>>
 > = {
   /* ---- neckwear ---- */
   "petal-scarf": {
@@ -1228,18 +1079,8 @@ const ACC_TURNED: Partial<
     }),
   },
   "dew-pendant": {
-    side: (p, { neck: n }) => {
-      const f = throat(n);
-      return {
-        front:
-          `<path d="M${n.x + n.w / 2} ${n.y - 5} Q ${n.x} ${n.y + 1.5} ${f.x} ${f.y - 1}" fill="none" stroke="${dark(p.c.accent, 0.2)}" stroke-width="1.2"/>` +
-          `<path d="M${f.x + 1} ${f.y - 1} C ${f.x + 4.6} ${f.y + 5} ${f.x + 4} ${f.y + 9} ${f.x + 0.6} ${f.y + 9} C ${f.x - 2.6} ${f.y + 9} ${f.x - 2.2} ${f.y + 5} ${f.x + 1} ${f.y - 1} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.2"/>` +
-          `<ellipse cx="${f.x}" cy="${f.y + 5.6}" rx=".8" ry="1.5" fill="#fff" opacity=".9"/>`,
-      };
-    },
-    back: (p, { neck: n }) => ({
-      front: `<path d="M${n.x - n.w * 0.38} ${n.y - 4} Q ${n.x} ${n.y + 4} ${n.x + n.w * 0.38} ${n.y - 4}" fill="none" stroke="${dark(p.c.accent, 0.2)}" stroke-width="1.2"/><circle cx="${n.x}" cy="${n.y}" r="1.3" fill="${dark(p.c.accent, 0.2)}"/>`,
-    }),
+    front3q: (p) => ({ front: dewOnLeaf(p, "front3q") }),
+    side: (p) => ({ front: dewOnLeaf(p, "side") }),
   },
   "bow-tie": {
     side: (p, { neck: n }) => {
@@ -1272,25 +1113,31 @@ const ACC_TURNED: Partial<
     },
     back: (p, { neck: n }) => ({ front: collarBack(p, n, url(p, "acc")) }),
   },
+  // From the side its head is out on its neck: the scarf round the neck
+  // where it leaves the shell, knotted at its throat, its tails hanging.
   "captain-scarf": {
-    side: (p, { neck: n }) => {
-      const f = throat(n);
-      return {
-        front:
-          collarSide(p, n, url(p, "acc"), 5) +
-          `<path d="M${f.x + 2} ${f.y} L ${f.x + 3} ${f.y + 9} L ${f.x - 2} ${f.y + 6} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>` +
-          `<circle cx="${f.x + 1}" cy="${f.y}" r="2" fill="#ffd166" stroke="${p.line}" stroke-width=".8"/>`,
-      };
-    },
+    front3q: (p) => ({ front: neckerchief(p, SHELL_CHIN.front3q) }),
+    side: (p) => ({
+      front:
+        `<path d="M21.4 62.8 Q 19.8 70 22.4 77.4 L 25.8 78.2 Q 23.4 70.4 25 63.4 Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
+        `<path d="M23.2 63.1 Q 21.6 70.2 24.1 77.8" fill="none" stroke="#fff" stroke-width=".8" opacity=".7"/>` +
+        knotTails(p, 23.6, 78.4),
+    }),
   },
   "pearl-necklace": {
-    side: (p, { neck: n }) => ({
-      front: Array.from({ length: 6 }, (_, i) => {
-        const t = i / 5,
-          x = n.x - n.w / 2 + 1 + t * (n.w - 2),
-          y = n.y + 1.6 - t * 5.5 + Math.sin(t * Math.PI) * 1.8;
-        return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === 0 ? 2.5 : 1.8}" fill="${url(p, "pearl")}" stroke="${dark(p.c.trim, 0.3)}" stroke-width=".5"/>`;
-      }).join(""),
+    front3q: (p) => ({ front: pearlStrand(p, SHELL_CHIN.front3q) }),
+    side: (p) => ({
+      front:
+        Array.from({ length: 7 }, (_, i) => {
+          const t = (i + 0.5) / 7,
+            u = 1 - t;
+          return pearl(
+            p,
+            u * u * 22.6 + 2 * t * u * 20.6 + t * t * 23.6,
+            u * u * 63.6 + 2 * t * u * 70.4 + t * t * 77.4,
+            1.3,
+          );
+        }).join("") + pearlDrop(p, 23.8, 78.6),
     }),
   },
 
@@ -1298,10 +1145,10 @@ const ACC_TURNED: Partial<
   goggles: {
     side: (p, { head: h }) => ({
       front:
-        `<path d="M${h.x - 12} ${h.y + 9} Q ${h.x + 2} ${h.y + 4} ${h.x + 19} ${h.y + 11}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
-        `<ellipse cx="${h.x - 12}" cy="${h.y + 8.5}" rx="4" ry="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
-        `<ellipse cx="${h.x - 13.2}" cy="${h.y + 8.5}" rx="2.4" ry="4.4" fill="${url(p, "glass")}"/>` +
-        `<path d="M${h.x - 14} ${h.y + 6} q .6 -1.6 1.8 -1.6" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/>`,
+        `<path d="M${h.x - 11} ${h.y + 4.5} Q ${h.x + 2} ${h.y} ${h.x + 19} ${h.y + 8}" stroke="${dark(p.c.trim, 0.3)}" stroke-width="3.2" fill="none" stroke-linecap="round"/>` +
+        `<ellipse cx="${h.x - 11}" cy="${h.y + 4}" rx="4" ry="6.2" fill="${dark(p.c.trim, 0.2)}" stroke="${p.line}" stroke-width="1.5"/>` +
+        `<ellipse cx="${h.x - 12.2}" cy="${h.y + 4}" rx="2.4" ry="4.4" fill="${url(p, "glass")}"/>` +
+        `<path d="M${h.x - 13} ${h.y + 1.5} q .6 -1.6 1.8 -1.6" stroke="#fff" stroke-width="1.1" fill="none" stroke-linecap="round"/>`,
     }),
     back: (p, { head: h }) => ({
       front:
@@ -1310,14 +1157,52 @@ const ACC_TURNED: Partial<
     }),
   },
   bandana: {
+    // Three-quarters round a band tied behind the head is tilted: highest
+    // over the brow, where its face points, it wraps out of sight past the
+    // far edge and slopes down round the near side to the knot at the back.
+    // Its tails stick out past the head there. Above both eyes.
+    front3q: (p, { head: h }) => {
+      const at = (dx: number, dy: number) =>
+        `${(h.x + dx).toFixed(1)} ${(h.y + dy).toFixed(1)}`;
+      const band =
+        `M${at(-16.9, 6)} C ${at(-15.5, 4.6)} ${at(-13.1, 3.5)} ${at(-10.5, 3.4)}` +
+        ` C ${at(-0.5, 3.4)} ${at(11.5, 6.6)} ${at(20.9, 12.6)} L ${at(20.9, 17.5)}` +
+        ` C ${at(9.5, 11.5)} ${at(-2.5, 8.6)} ${at(-10.5, 8.6)}` +
+        ` C ${at(-15.5, 8.6)} ${at(-18.1, 9.2)} ${at(-19.7, 10)} Z`;
+      const clip = p.id("bandana-3q");
+      return {
+        front:
+          `<path d="M${at(19.9, 13.4)} l 8.6 -3 l -2.4 6 l 6 3.6 l -9.2 -.4 Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
+          `<clipPath id="${clip}"><path d="${band}"/></clipPath>` +
+          `<path d="${band}" fill="${url(p, "acc")}"/>` +
+          // The side turning away is in shade; the brow catches the light.
+          `<g clip-path="url(#${clip})"><rect x="${h.x + 6}" y="${h.y}" width="18" height="22" fill="${dark(p.c.trim, 0.45)}" opacity=".28"/></g>` +
+          `<path d="M${at(-14.6, 4.9)} Q ${at(-8, 3.7)} ${at(2, 4.6)}" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".4"/>` +
+          `<path d="${band}" fill="none" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
+          (
+            [
+              [-16, 7.1, 0.75],
+              [-10, 6, 1.1],
+              [-2, 6.7, 1.1],
+              [6.5, 8.6, 0.95],
+            ] as const
+          )
+            .map(
+              ([dx, dy, rx]) =>
+                `<ellipse cx="${(h.x + dx).toFixed(1)}" cy="${(h.y + dy).toFixed(1)}" rx="${rx}" ry="1.1" fill="#fff"/>`,
+            )
+            .join(""),
+      };
+    },
     side: (p, { head: h }) => ({
       front:
-        `<path d="M${h.x - 16} ${h.y + 11} Q ${h.x} ${h.y + 1} ${h.x + 17} ${h.y + 9} L ${h.x + 17} ${h.y + 14} Q ${h.x} ${h.y + 6} ${h.x - 15} ${h.y + 16} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
+        // Across its brow, above its eye (its top at h.y + 11.3).
+        `<path d="M${h.x - 16} ${h.y + 6} Q ${h.x} ${h.y - 1} ${h.x + 17} ${h.y + 9} L ${h.x + 17} ${h.y + 14} Q ${h.x} ${h.y + 5} ${h.x - 15} ${h.y + 10.5} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5"/>` +
         `<path d="M${h.x + 16} ${h.y + 11} l 8 -2 l -2 6 l 6 4 l -9 -1 Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
         [-10, -3, 4, 11]
           .map(
             (dx) =>
-              `<circle cx="${h.x + dx}" cy="${h.y + 9 - dx * 0.05}" r="1.1" fill="#fff"/>`,
+              `<circle cx="${h.x + dx}" cy="${h.y + 7.6 + dx * 0.1}" r="1.1" fill="#fff"/>`,
           )
           .join(""),
     }),
@@ -1346,11 +1231,15 @@ const ACC_TURNED: Partial<
     }),
   },
   "scuba-mask": {
+    // From behind its head is under its shell, and the mask with it: only
+    // a rim of glass would peek out, so nothing shows.
+    back: () => ({}),
     side: (p, { eyes: e }) => ({
-      back: `<path d="M${e.x + 9} ${e.y + 3} L ${e.x + 13} ${e.y + 3} L ${e.x + 13} ${e.y - 13} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+      // The snorkel up its far side, tipping just over its crown.
+      back: `<path d="M${e.x + 9} ${e.y + 3} L ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} q 0 -3 -2.8 -3.4" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
       front:
         `<path d="M${e.x + 4} ${e.y - 3} Q ${e.x + 10} ${e.y - 5} ${e.x + 14} ${e.y - 1}" fill="none" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.2"/>` +
-        `<rect x="${e.x - 4.5}" y="${e.y - 6}" width="9.5" height="12" rx="4" fill="${url(p, "glass")}" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.4"/>` +
+        `<rect x="${e.x - 4.5}" y="${e.y - 6}" width="9.5" height="12" rx="4" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.4"/>` +
         `<path d="M${e.x - 2.4} ${e.y - 3} q 1 -1.6 2.6 -1.4" stroke="#fff" stroke-width="1.2" fill="none" stroke-linecap="round"/>`,
     }),
   },
@@ -1370,7 +1259,7 @@ const ACC_TURNED: Partial<
         front:
           wing(5, -13, -40, 1) +
           wing(9, -1, 8, 0.65) +
-          `<path d="M29.5 66 Q 50 71 71.5 64.5 M33.5 75 Q 50 79.5 69 72.5" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+          `<path d="M29.8 68.4 Q 50 73.2 71.5 66.8 M33.8 77 Q 50 81.4 69 74.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
       };
     },
     back: (p, s) => {
@@ -1383,54 +1272,61 @@ const ACC_TURNED: Partial<
     },
   },
   "vine-cape": {
-    // From the side it covers the back of its body, tied at its middle;
-    // from behind, all of its back.
-    side: (p, { back: b }) => ({
-      back:
-        `<path d="M${b.x - 4} ${b.y - 21} C ${b.x + 8} ${b.y - 20} ${b.x + 16} ${b.y - 6} ${b.x + 19} ${b.y + 8} C ${b.x + 21} ${b.y + 17} ${b.x + 22} ${b.y + 22} ${b.x + 21} ${b.y + 26} Q ${b.x + 9} ${b.y + 29} ${b.x - 3} ${b.y + 26} C ${b.x - 5} ${b.y + 16} ${b.x - 5} ${b.y + 4} ${b.x - 3} ${b.y - 6} C ${b.x - 2} ${b.y - 12} ${b.x - 4} ${b.y - 18} ${b.x - 4} ${b.y - 21} Z" fill="${url(p, "leaf")}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>` +
-        vine(p, [
-          [b.x + 2, b.y - 16],
-          [b.x + 8, b.y - 4],
-          [b.x + 6, b.y + 8],
-          [b.x + 11, b.y + 20],
-        ]) +
-        [b.x + 1, b.x + 9, b.x + 17]
-          .map(
-            (x, i) =>
-              `<ellipse cx="${x}" cy="${b.y + 26 - (i % 2) * 1.5}" rx="4.6" ry="2.4" fill="${p.c.body2 ?? p.c.accent}" stroke="${p.line}" stroke-width=".7" transform="rotate(${i % 2 ? -20 : 20} ${x} ${b.y + 26 - (i % 2) * 1.5})"/>`,
-          )
-          .join("") +
-        `<path d="M${b.x - 4} ${b.y + 8} q -4 -2.5 -7.5 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
-        `<circle cx="${b.x - 4}" cy="${b.y + 8}" r="2.4" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`,
-      over: true,
+    // Three-quarters round: its cloak behind, the garland turned with
+    // its body, its fastening nearer its near side.
+    front3q: (p, s) => ({
+      back: leafCloak(p, s.back, 1.05, false),
+      front: leafGarland(p, [27, 67.5], [70.5, 66.5], [44, 77.5]),
     }),
-    back: (p, { back: b }) => ({
-      back: squeeze(
-        `<path d="M${b.x - 16} ${b.y - 19} C ${b.x - 28} ${b.y - 2} ${b.x - 31} ${b.y + 20} ${b.x - 25} ${b.y + 27} Q ${b.x - 12} ${b.y + 30} ${b.x} ${b.y + 27} Q ${b.x + 12} ${b.y + 30} ${b.x + 25} ${b.y + 27} C ${b.x + 31} ${b.y + 20} ${b.x + 28} ${b.y - 2} ${b.x + 16} ${b.y - 19} Q ${b.x} ${b.y - 23} ${b.x - 16} ${b.y - 19} Z" fill="${url(p, "leaf")}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>` +
-          `<path d="M${b.x - 20} ${b.y + 20} Q ${b.x} ${b.y + 25} ${b.x + 20} ${b.y + 20}" fill="none" stroke="${light(p.c.accent, 0.35)}" stroke-width="1.2" opacity=".6"/>` +
-          vine(p, [
-            [b.x, b.y - 17],
-            [b.x - 5, b.y - 5],
-            [b.x + 5, b.y + 7],
-            [b.x - 2, b.y + 19],
-          ]) +
-          [-14, -7, 0, 7, 14]
-            .map(
-              (dx) =>
-                `<ellipse cx="${b.x + dx}" cy="${b.y - 18.5 + Math.abs(dx) * 0.06}" rx="4.4" ry="2.4" fill="${p.c.body2 ?? light(p.c.accent, 0.3)}" stroke="${p.line}" stroke-width=".7" transform="rotate(${dx * 2} ${b.x + dx} ${b.y - 18.5})"/>`,
+    // From the side: leaves down its back, swinging back, the moss over
+    // its shoulder; the garland runs from the cloak round its chest.
+    side: (p, { back: b }) => {
+      const tone = cloakTones(p);
+      const rows: [number, number[]][] = [
+        [22, [-4, 4, 11.5]],
+        [12, [-3, 5, 12]],
+        [2, [-2, 6, 12]],
+        [-8, [0, 7.5]],
+      ];
+      return {
+        back:
+          rows
+            .map(([dy, xs], row) =>
+              xs
+                .map((dx, i) =>
+                  cloakLeaf(
+                    p,
+                    b.x + dx,
+                    b.y + dy,
+                    10.5,
+                    17,
+                    -10 - dx * 1.2,
+                    tone[(i + row) % 3],
+                  ),
+                )
+                .join(""),
             )
             .join("") +
-          [-22, -11, 11, 22]
+          [-3, 3, 9]
             .map(
-              (dx, i) =>
-                `<ellipse cx="${b.x + dx}" cy="${b.y + 26 - (i % 2) * 2}" rx="5" ry="2.6" fill="${p.c.body2 ?? p.c.accent}" stroke="${p.line}" stroke-width=".7" transform="rotate(${dx > 0 ? -30 : 30} ${b.x + dx} ${b.y + 26 - (i % 2) * 2})"/>`,
+              (dx) =>
+                `<ellipse cx="${b.x + dx}" cy="${n1(b.y - 17.5 + dx * 0.25)}" rx="4.4" ry="2.5" fill="${tone[0]}" stroke="${p.line}" stroke-width=".7" transform="rotate(${20 + dx * 2} ${b.x + dx} ${n1(b.y - 17.5 + dx * 0.25)})"/>`,
             )
-            .join(""),
-        b.x,
-        0.86,
-      ),
-      over: true,
-    }),
+            .join("") +
+          `<rect x="${b.x + 9.6}" y="${b.y + 18}" width="2.8" height="4.6" rx="1.2" fill="#fff4dc" stroke="${p.line}" stroke-width=".7"/>` +
+          `<path d="M${b.x + 6.6} ${b.y + 19} Q ${b.x + 11} ${b.y + 12} ${b.x + 15.4} ${b.y + 19} Z" fill="#e5484d" stroke="${p.line}" stroke-width=".8" stroke-linejoin="round"/>` +
+          `<circle cx="${b.x + 9.6}" cy="${b.y + 16.6}" r=".8" fill="#fff"/>`,
+        front: leafGarland(
+          p,
+          [b.x - 5, b.y + 7],
+          [33, b.y + 17],
+          [b.x - 16, b.y + 18.5],
+        ),
+        over: true,
+      };
+    },
+    // From behind it covers its back (the garland is in front, unseen).
+    back: (p, { back: b }) => ({ back: leafCloak(p, b, 0.9), over: true }),
   },
   "hero-cape": {
     side: (p, { back: b }) => ({
@@ -1481,29 +1377,6 @@ const ACC_TURNED: Partial<
   },
 };
 
-/** A vine through `pts`, a leaf at each bend. */
-function vine(p: Paint, pts: [number, number][]) {
-  const [first, ...rest] = pts;
-  const d =
-    `M${first[0]} ${first[1]}` +
-    rest
-      .map(([x, y], i) => {
-        const [px, py] = pts[i];
-        return ` Q ${(px + x) / 2 + (i % 2 ? 4 : -4)} ${(py + y) / 2} ${x} ${y}`;
-      })
-      .join("");
-  const leaf = light(p.c.accent, 0.45);
-  return (
-    `<path d="${d}" fill="none" stroke="${leaf}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>` +
-    rest
-      .map(
-        ([x, y], i) =>
-          `<ellipse cx="${x + (i % 2 ? -2.6 : 2.6)}" cy="${y - 1}" rx="2.8" ry="1.5" fill="${leaf}" opacity=".9" transform="rotate(${i % 2 ? 35 : -35} ${x + (i % 2 ? -2.6 : 2.6)} ${y - 1})"/>`,
-      )
-      .join("")
-  );
-}
-
 /** A cut gem (a diamond with a glint). */
 function gem(x: number, y: number, r: number, fill: string, line: string) {
   return (
@@ -1511,6 +1384,13 @@ function gem(x: number, y: number, r: number, fill: string, line: string) {
     `<path d="M${x - r * 0.3} ${y - r * 0.4} l ${r * 0.4} -0.2" stroke="#fff" stroke-width=".9"/>`
   );
 }
+
+/** Neckwear whose turned drawings are where they go, not round the neck's
+ *  turn (a Shellkin's scarf and pearls: SHELL_CHIN, and from the side). */
+const AS_DRAWN: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
+  "captain-scarf",
+  "pearl-necklace",
+]);
 
 /**
  * An accessory in a view: the front as drawn; turned, its own side or back
@@ -1523,13 +1403,44 @@ function accessoryIn(
   view: PetView,
 ): AccParts {
   if (view === "front") return ACCESSORIES[acc](p, shape);
+  // On a Sproutling's leaf: where the view draws its sprout.
+  if (ACC_KIND[acc] === "sprout") return { front: dewOnLeaf(p, view) };
   if (view === "front3q" || view === "back3q") {
     // Three-quarters round: the front's or the back's drawing, at the
     // turned anchors (SHAPES), what sits on the head or neck narrower.
     const behind = view === "back3q";
+    // A drawing of its own for three-quarters round, as drawn.
+    const turned = behind ? undefined : ACC_TURNED[acc]?.front3q;
+    if (turned) return turned(p, shape);
     const own = behind ? ACC_TURNED[acc]?.back : undefined;
-    const drawn = own ? own(p, shape) : ACCESSORIES[acc](p, shape);
     const kind = ACC_KIND[acc];
+    // What sits on the face itself (goggles over the eyes) turns with the
+    // face, not the round of the skull: over its eyes' middle.
+    if (!behind && acc === "goggles") {
+      // Its strap still runs from the head's edge round to the back (the
+      // view narrows it about its new middle: these are the ends before).
+      const { x, w } = shape.head,
+        at = shape.eyes.x,
+        out = (to: number) => at + (to - at) / 0.9;
+      shape = {
+        ...shape,
+        head: { ...shape.head, x: at, span: [out(x - w / 2), out(x + w / 2)] },
+      };
+    }
+    if (!behind && acc === "headphones") {
+      // Its far ear is by the edge of its head: the far cup goes behind
+      // it, out past its far eye (`out` undoes the view's narrowing).
+      const { x, w } = shape.head,
+        out = (to: number) => x + (to - x) / 0.9;
+      shape = {
+        ...shape,
+        head: {
+          ...shape.head,
+          span: [out(shape.eyes.x - 11.5), x + w / 2 + 2],
+        },
+      };
+    }
+    const drawn = own ? own(p, shape) : ACCESSORIES[acc](p, shape);
     const { neck: n } = shape;
     const at =
       kind === "head" ? shape.head.x : kind === "neck" ? n.x : undefined;
@@ -1545,7 +1456,7 @@ function accessoryIn(
   if (own) {
     const drawn = own(p, shape);
     const { neck: n } = shape;
-    if (ACC_KIND[acc] !== "neck" || !n.r) return drawn;
+    if (ACC_KIND[acc] !== "neck" || !n.r || AS_DRAWN.has(acc)) return drawn;
     const turn = (svg?: string) =>
       svg && `<g transform="rotate(${n.r} ${n.x} ${n.y})">${svg}</g>`;
     return { ...drawn, back: turn(drawn.back), front: turn(drawn.front) };
@@ -1604,6 +1515,397 @@ function particle(effect: PetEffect, c: PetColors, i: number) {
 
 /* ---------------------------------------------------------------- the svg */
 
+/**
+ * "Carries a galaxy on its back": the night sky over its shell (deep in
+ * its body colour, its plates faint under it), nebula clouds in its two
+ * colours, a band of stardust and a few bright stars. Drawn across the
+ * shell's whole box; the shell's outline clips it, whatever the view.
+ */
+function galaxyShell(p: Paint, view: PetView) {
+  // From the side its dome is longer and further back.
+  const k = view === "side" ? 1.12 : 1,
+    dx =
+      view === "side" ? 8 : view === "front3q" || view === "back3q" ? 3.5 : 0;
+  const X = (x: number) => n1(50 + dx + (x - 50) * k);
+  const cloud = (
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    fill: string,
+    o: number,
+  ) =>
+    `<ellipse cx="${X(x)}" cy="${y}" rx="${n1(rx * k)}" ry="${ry}" fill="${fill}" opacity="${o}" transform="rotate(-18 ${X(x)} ${y})"/>`;
+  const pink = p.c.body2 ?? p.c.trim;
+  const dust = Array.from({ length: 16 }, (_, i) => {
+    const t = i / 15;
+    const x = 16 + t * 68,
+      y = 66 - t * 22 + Math.sin(i * 2.3) * 3.2;
+    return `<circle cx="${X(x)}" cy="${n1(y)}" r="${i % 3 ? 0.45 : 0.7}" fill="#fff" opacity="${i % 2 ? 0.55 : 0.85}"/>`;
+  }).join("");
+  const stars = (
+    [
+      [27, 52, 1.6],
+      [62, 44, 1.3],
+      [74, 64, 1.7],
+      [41, 69, 1.1],
+      [52, 57, 1.2],
+    ] as const
+  )
+    .map(([x, y, r], i) =>
+      star(Number(X(x)), y, r, i % 2 ? "#fff" : light(p.c.trim, 0.2)),
+    )
+    .join("");
+  return (
+    `<rect x="0" y="28" width="100" height="62" fill="${dark(p.c.body, 0.35)}" opacity=".8"/>` +
+    cloud(38, 52, 24, 9, pink, 0.42) +
+    cloud(66, 61, 22, 8, p.c.accent, 0.32) +
+    cloud(45, 54, 11, 4, light(pink, 0.35), 0.38) +
+    cloud(71, 47, 12, 5.5, mix(pink, p.c.accent, 0.5), 0.28) +
+    dust +
+    stars +
+    `<ellipse cx="${X(36)}" cy="44" rx="${n1(11 * k)}" ry="4" fill="#fff" opacity=".14" transform="rotate(-16 ${X(36)} 44)"/>`
+  );
+}
+
+/** Where the shell's dome sits in a view (its middle moved, its width). */
+const domeIn = (view: PetView) => ({
+  k: view === "side" ? 1.12 : 1,
+  dx: view === "side" ? 8 : view === "front3q" || view === "back3q" ? 3.5 : 0,
+});
+
+/**
+ * "The oldest turtle in the sea. Its shell is a reef": the sea's patina
+ * deep over its lower plates, barnacles, tufts of coral and a strand of
+ * kelp grown on it (its gems, the accessory, stay on top).
+ */
+function reefShell(p: Paint, view: PetView) {
+  const { k, dx } = domeIn(view);
+  const X = (x: number) => 50 + dx + (x - 50) * k;
+  const deep = dark(p.c.body2 ?? p.c.body, 0.35);
+  const barnacle = (x: number, y: number, r: number) =>
+    `<circle cx="${n1(X(x))}" cy="${y}" r="${r}" fill="${light(p.c.belly, 0.1)}" stroke="${dark(p.c.body, 0.2)}" stroke-width=".7"/>` +
+    `<circle cx="${n1(X(x))}" cy="${y}" r="${n1(r * 0.42)}" fill="${dark(p.c.body, 0.25)}"/>`;
+  const coral = (x: number, y: number, s: number, fill: string) => {
+    const cx = X(x);
+    return `<path d="M${n1(cx)} ${y} L ${n1(cx)} ${n1(y - 4 * s)} M${n1(cx)} ${n1(y - 2 * s)} L ${n1(cx - 2.2 * s)} ${n1(y - 4.4 * s)} M${n1(cx)} ${n1(y - 2.6 * s)} L ${n1(cx + 2.4 * s)} ${n1(y - 4.8 * s)}" stroke="${fill}" stroke-width="${n1(1.6 * s)}" stroke-linecap="round" fill="none"/>`;
+  };
+  return (
+    // Old, deep-sea green over its plates (they still show through).
+    `<rect x="0" y="28" width="100" height="62" fill="${mix(p.c.body2 ?? p.c.accent, p.c.body, 0.45)}" opacity=".55"/>` +
+    `<path d="M0 60 Q 50 52 100 60 L 100 90 L 0 90 Z" fill="${deep}" opacity=".5"/>` +
+    `<path d="M${n1(X(16))} 63 C ${n1(X(26))} 56 ${n1(X(32))} 70 ${n1(X(42))} 63 C ${n1(X(50))} 57 ${n1(X(58))} 70 ${n1(X(68))} 64 C ${n1(X(74))} 60 ${n1(X(80))} 66 ${n1(X(86))} 62" fill="none" stroke="${mix(p.c.body2 ?? p.c.accent, "#2f7d32", 0.5)}" stroke-width="2.6" stroke-linecap="round"/>` +
+    barnacle(22, 55, 2.8) +
+    barnacle(27.5, 59.5, 2) +
+    barnacle(24, 62.5, 1.4) +
+    barnacle(79, 53, 2.5) +
+    barnacle(83, 58, 1.6) +
+    barnacle(60, 68.5, 1.8) +
+    barnacle(38, 45, 1.6) +
+    coral(70, 71, 1.35, "#ff7f6e") +
+    coral(74.5, 71.5, 0.9, light(p.c.trim, 0.15)) +
+    coral(30, 72, 1.15, light(p.c.trim, 0.15)) +
+    coral(86, 68, 0.9, "#ff7f6e") +
+    coral(17, 69, 0.8, "#ff7f6e")
+  );
+}
+
+/** "Its lantern pulls the tide in and out": the tide's waves on its shell. */
+function tideShell(p: Paint, view: PetView) {
+  const { k, dx } = domeIn(view);
+  const X = (x: number) => n1(50 + dx + (x - 50) * k);
+  const wave = (y: number, o: number) =>
+    `<path d="M${X(4)} ${y} ` +
+    Array.from(
+      { length: 8 },
+      (_, i) => `q ${n1(6 * k)} -4 ${n1(12 * k)} 0`,
+    ).join(" ") +
+    `" fill="none" stroke="${light(p.c.body2 ?? p.c.accent, 0.35)}" stroke-width="1.6" stroke-linecap="round" opacity="${o}"/>`;
+  return wave(60, 0.75) + wave(66, 0.5);
+}
+
+/**
+ * Moss: a fresh green that reads against any shell or quills (a little of
+ * the skin's body in it), its light tips and its shade.
+ */
+const mossTones = (p: Paint) => {
+  const moss = mix("#86b83f", p.c.body, 0.2);
+  return { moss, hi: light(moss, 0.32), lo: dark(moss, 0.3) };
+};
+
+/** Where the top of a Shellkin's shell runs in a view (shellkinBody's dome). */
+const DOME: Record<PetView, number[][]> = {
+  front: [
+    [12.5, 76],
+    [10.5, 49],
+    [30, 35.5],
+    [50, 35.5],
+    [70, 35.5],
+    [89.5, 49],
+    [87.5, 76],
+  ],
+  back: [
+    [12.5, 76],
+    [10.5, 49],
+    [30, 35.5],
+    [50, 35.5],
+    [70, 35.5],
+    [89.5, 49],
+    [87.5, 76],
+  ],
+  front3q: [
+    [19, 77],
+    [17.5, 48],
+    [36, 39.5],
+    [53.5, 39.5],
+    [71, 39.5],
+    [89, 48.5],
+    [87.5, 77],
+  ],
+  back3q: [
+    [19, 77],
+    [17.5, 48],
+    [36, 39.5],
+    [53.5, 39.5],
+    [71, 39.5],
+    [89, 48.5],
+    [87.5, 77],
+  ],
+  side: [
+    [25.5, 80],
+    [25, 53],
+    [42, 41.5],
+    [59.5, 41.5],
+    [77, 41.5],
+    [92, 54],
+    [91, 80],
+  ],
+};
+/** The shell's top edge at `x`, from its two curves (sampled). */
+function domeY(view: PetView, x: number) {
+  const d = DOME[view];
+  const cubic = (
+    a: number[],
+    b: number[],
+    c: number[],
+    e: number[],
+    t: number,
+  ) =>
+    [0, 1].map(
+      (i) =>
+        (1 - t) ** 3 * a[i] +
+        3 * (1 - t) ** 2 * t * b[i] +
+        3 * (1 - t) * t * t * c[i] +
+        t ** 3 * e[i],
+    );
+  const half = x <= d[3][0] ? d.slice(0, 4) : d.slice(3, 7);
+  let best = half[0],
+    gap = Infinity;
+  for (let i = 0; i <= 60; i++) {
+    const q = cubic(half[0], half[1], half[2], half[3], i / 60);
+    if (Math.abs(q[0] - x) < gap) [best, gap] = [q, Math.abs(q[0] - x)];
+  }
+  return best[1];
+}
+
+/**
+ * Moss Stone, "has sat still so long it grew a garden": a mat of moss over
+ * the top of its shell, hanging down in soft lumps, flecked with light,
+ * and patches of it lower down (inside the shell's outline).
+ */
+function mossShell(p: Paint, view: PetView) {
+  const { moss, hi, lo } = mossTones(p);
+  const d = DOME[view];
+  const x0 = d[0][0] + 1,
+    x1 = d[6][0] - 1;
+  const mid = d[3][0];
+  // The mat's lower edge: lumps hanging down, deeper toward the sides.
+  const n = 12,
+    step = (x1 - x0) / n;
+  const low = (i: number) => {
+    const x = x0 + i * step;
+    const side = Math.abs(x - mid) / (x1 - x0);
+    return domeY(view, x) + 8 + side * 9 + ((i * 7) % 3) * 1.2;
+  };
+  let edge = `M${n1(x0)} ${n1(low(0))}`;
+  for (let i = 1; i <= n; i++) {
+    const x = x0 + i * step;
+    edge += ` Q ${n1(x - step / 2)} ${n1(Math.max(low(i - 1), low(i)) + 3.2)} ${n1(x)} ${n1(low(i))}`;
+  }
+  const mat = `${edge} L ${n1(x1 + 6)} 20 L ${n1(x0 - 6)} 20 Z`;
+  const flecks: string[] = [];
+  for (let i = 0; i < 22; i++) {
+    const x = x0 + 4 + ((i * 37) % 97) * ((x1 - x0 - 8) / 97);
+    const top = domeY(view, x);
+    const y = top + 2 + ((i * 53) % 11) * 0.62;
+    flecks.push(
+      `<circle cx="${n1(x)}" cy="${n1(y)}" r="${i % 3 ? 0.75 : 1.05}"/>`,
+    );
+  }
+  const patch = (x: number, y: number, r: number) =>
+    `<path d="M${n1(x - r)} ${n1(y)} q ${n1(r * 0.25)} ${n1(-r * 0.9)} ${n1(r)} ${n1(-r * 0.7)} q ${n1(r * 0.6)} ${n1(-r * 0.4)} ${n1(r)} ${n1(r * 0.3)} q ${n1(r * 0.5)} ${n1(r * 0.7)} ${n1(-r * 0.2)} ${n1(r * 0.9)} q ${n1(-r * 0.9)} ${n1(r * 0.5)} ${n1(-r * 1.8)} ${n1(-r * 0.5)} Z" fill="${moss}" stroke="${lo}" stroke-width=".7"/>` +
+    `<circle cx="${n1(x - r * 0.2)}" cy="${n1(y - r * 0.45)}" r=".7" fill="${hi}"/>`;
+  const side = view === "side";
+  return (
+    `<path d="${mat}" fill="${moss}" stroke="${lo}" stroke-width=".9" stroke-linejoin="round"/>` +
+    // its own shade along the lumps, and light on its top
+    `<path d="${edge}" fill="none" stroke="${lo}" stroke-width="2.2" opacity=".45" transform="translate(0 -1.4)"/>` +
+    `<g fill="${hi}" opacity=".9">${flecks.join("")}</g>` +
+    (side
+      ? patch(78, 64, 3.6) + patch(40, 66, 2.8)
+      : patch(mid - 25, 61, 3.4) + patch(mid + 26, 59, 3))
+  );
+}
+
+/**
+ * Its garden, growing up from the moss over the top of its shell: a
+ * clover, a little white flower and a sprout (outside the shell's
+ * outline, so they rise over its edge).
+ */
+function mossGarden(p: Paint, view: PetView) {
+  const { moss, lo } = mossTones(p);
+  const mid = DOME[view][3][0];
+  const at = (dx: number) => [mid + dx, domeY(view, mid + dx) + 1.2];
+  const leaf = (x: number, y: number, a: number, r: number) =>
+    `<ellipse cx="${n1(x)}" cy="${n1(y - r)}" rx="${n1(r * 0.62)}" ry="${n1(r)}" transform="rotate(${a} ${n1(x)} ${n1(y)})"/>`;
+  const clover = ([x, y]: number[]) =>
+    `<path d="M${n1(x)} ${n1(y)} q -.4 -2.6 .4 -4.8" fill="none" stroke="${lo}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<g fill="${light(moss, 0.12)}" stroke="${lo}" stroke-width=".7">` +
+    leaf(x + 0.4, y - 4.8, -55, 2.4) +
+    leaf(x + 0.4, y - 4.8, 55, 2.4) +
+    leaf(x + 0.4, y - 4.8, 180, 2.4) +
+    `</g>`;
+  const flower = ([x, y]: number[]) => {
+    const fy = y - 6;
+    const petals = Array.from({ length: 5 }, (_, i) => {
+      const a = (i * 72 - 90) * (Math.PI / 180);
+      return `<circle cx="${n1(x + Math.cos(a) * 1.9)}" cy="${n1(fy + Math.sin(a) * 1.9)}" r="1.45"/>`;
+    }).join("");
+    return (
+      `<path d="M${n1(x)} ${n1(y)} q .8 -3 0 -6" fill="none" stroke="${lo}" stroke-width=".9" stroke-linecap="round"/>` +
+      `<g fill="#fffaf0" stroke="${dark(p.c.trim, 0.25)}" stroke-width=".55">${petals}</g>` +
+      `<circle cx="${n1(x)}" cy="${n1(fy)}" r="1.25" fill="#f6c343" stroke="${dark("#f6c343", 0.35)}" stroke-width=".5"/>`
+    );
+  };
+  const sprout = ([x, y]: number[]) =>
+    `<path d="M${n1(x)} ${n1(y)} l 0 -3.4" stroke="${lo}" stroke-width=".9" stroke-linecap="round"/>` +
+    `<g fill="${light(moss, 0.2)}" stroke="${lo}" stroke-width=".6">` +
+    leaf(x, y - 3.2, -60, 1.9) +
+    leaf(x, y - 3.2, 60, 1.6) +
+    `</g>`;
+  // From the side its garden lies along the dome; from behind, the same.
+  return view === "side"
+    ? clover(at(-10)) + flower(at(4)) + sprout(at(15))
+    : clover(at(-12)) + flower(at(6)) + sprout(at(16));
+}
+
+/**
+ * Mossy, "naps in the forest so long it grew moss": soft clumps of moss on
+ * the crown of its head and over its quills, a sprout in the biggest.
+ */
+function mossCoat(p: Paint, view: PetView) {
+  const { moss, hi, lo } = mossTones(p);
+  const clump = (x: number, y: number, r: number) => {
+    const balls: [number, number, number][] = [
+      [x, y, r],
+      [x - r * 0.85, y + r * 0.35, r * 0.68],
+      [x + r * 0.9, y + r * 0.3, r * 0.72],
+      [x + r * 0.15, y - r * 0.5, r * 0.7],
+    ];
+    const c = (k: number, grow = 0) =>
+      balls
+        .map(
+          ([bx, by, br]) =>
+            `<circle cx="${n1(bx)}" cy="${n1(by + k)}" r="${n1(br + grow)}"/>`,
+        )
+        .join("");
+    return (
+      // An outline round them all, then the moss, its shade under it and
+      // light on its top.
+      `<g fill="${p.line}">${c(0, 0.9)}</g>` +
+      `<g fill="${moss}">${c(0)}</g>` +
+      `<path d="M${n1(x - r * 1.4)} ${n1(y + r * 0.55)} Q ${n1(x)} ${n1(y + r * 1.25)} ${n1(x + r * 1.5)} ${n1(y + r * 0.5)}" fill="none" stroke="${lo}" stroke-width="${n1(r * 0.35)}" stroke-linecap="round" opacity=".55"/>` +
+      `<g fill="${hi}">` +
+      `<circle cx="${n1(x - r * 0.3)}" cy="${n1(y - r * 0.35)}" r="${n1(r * 0.22)}"/>` +
+      `<circle cx="${n1(x + r * 0.55)}" cy="${n1(y - r * 0.05)}" r="${n1(r * 0.16)}"/>` +
+      `<circle cx="${n1(x - r * 0.95)}" cy="${n1(y + r * 0.2)}" r="${n1(r * 0.14)}"/>` +
+      `</g>`
+    );
+  };
+  const sprout = (x: number, y: number) =>
+    `<path d="M${n1(x)} ${n1(y)} q .3 -1.8 0 -3.2" fill="none" stroke="${lo}" stroke-width=".8" stroke-linecap="round"/>` +
+    `<g fill="${light(moss, 0.2)}" stroke="${lo}" stroke-width=".55">` +
+    `<ellipse cx="${n1(x - 1.3)}" cy="${n1(y - 3.6)}" rx=".95" ry="1.7" transform="rotate(-55 ${n1(x)} ${n1(y - 3.2)})"/>` +
+    `<ellipse cx="${n1(x + 1.2)}" cy="${n1(y - 3.6)}" rx=".85" ry="1.5" transform="rotate(55 ${n1(x)} ${n1(y - 3.2)})"/>` +
+    `</g>`;
+  const at: Record<PetView, [number, number, number][]> = {
+    front: [
+      [44, 32, 4.6],
+      [58.5, 32.5, 3.5],
+      [71.5, 42, 2.7],
+    ],
+    front3q: [
+      [47, 32, 4.6],
+      [61.5, 33.5, 3.5],
+      [77, 45, 2.8],
+    ],
+    side: [
+      [53, 33, 4.4],
+      [67, 36.5, 3.6],
+      [80.5, 49, 3],
+    ],
+    back3q: [
+      [45.5, 30.5, 4.8],
+      [69, 34, 3.4],
+      [64.5, 49.5, 3.2],
+      [39.5, 50.5, 2.9],
+    ],
+    back: [
+      [43, 31, 4.8],
+      [58.5, 30.5, 3.7],
+      [61.5, 48.5, 3.2],
+      [37.5, 50, 2.9],
+    ],
+  };
+  const [first, ...rest] = at[view];
+  return (
+    rest.map(([x, y, r]) => clump(x, y, r)).join("") +
+    clump(...first) +
+    sprout(first[0] + 0.6, first[1] - first[2] * 0.95)
+  );
+}
+
+/**
+ * Painted over a pet's own parts (`motif`): which part it goes on in each
+ * view, and what. Moss Stone's garden rises from its shell; Mossy's moss
+ * sits on its head and quills (its quills go over its head from behind).
+ */
+const ON_TOP: Partial<
+  Record<
+    PetSpecies,
+    Partial<
+      Record<PetMotif, (p: Paint, view: PetView) => [PetLayerName, string]>
+    >
+  >
+> = {
+  shellkin: { moss: (p, view) => ["body", mossGarden(p, view)] },
+  quillpup: {
+    moss: (p, view) => [
+      view === "back" || view === "back3q" ? "quills" : "head",
+      mossCoat(p, view),
+    ],
+  },
+};
+
+/** What its story says it carries, painted on its shell (`motif`). */
+const ON_SHELL: Record<PetMotif, (p: Paint, view: PetView) => string> = {
+  // Nebula Shell: "carries a galaxy on its back, and a crown of stars".
+  galaxy: galaxyShell,
+  reef: reefShell,
+  moon: tideShell,
+  moss: mossShell,
+};
+
 const SHELLKIN_HEADWEAR: readonly string[] = [
   "sailor-cap",
   "top-hat",
@@ -1611,6 +1913,11 @@ const SHELLKIN_HEADWEAR: readonly string[] = [
   "wizard-hat",
   "nebula-crown",
 ];
+
+/** Shellkin hats too low to show over its shell straight from behind. */
+const LOW_FROM_BEHIND: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
+  "top-hat",
+]);
 
 export interface PetSvgOptions {
   /** Makes the gradient ids unique where several copies share a page. */
@@ -1641,10 +1948,12 @@ export function petLayers(
   const id = (name: string) => `pet-${scope}-${name}`;
   const line = dark(c.body2 ? mix(c.body, c.body2, 0.5) : c.body, 0.62);
   const ink = eyeInk(c);
-  const p: Paint = { id, c, line, skin, ink: ink.pupil };
+  const p: Paint = { id, c, line, skin, ink: ink.pupil, iris: ink.iris };
   const shape = SHAPES[skin.species][view];
   const acc = skin.accessory;
   const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
+  if (skin.species === "shellkin" && skin.motif)
+    p.onShell = ON_SHELL[skin.motif](p, view);
   // Shellkin's head is the smallest: what it wears on it is drawn larger.
   const grow =
     skin.species === "shellkin" && acc
@@ -1668,12 +1977,17 @@ export function petLayers(
       "lotus-crown",
       "flower-crown",
     ].includes(acc);
-  const parts =
+  const parts: Layers =
     skin.species === "sproutling"
-      ? sproutling(p, hatted, view)
+      ? sproutlingBody(p, hatted, view)
       : skin.species === "quillpup"
-        ? quillpup(p, view)
-        : shellkin(p, view);
+        ? quillpupBody(p, view)
+        : shellkinBody(p, view);
+  const top = skin.motif && ON_TOP[skin.species]?.[skin.motif]?.(p, view);
+  if (top) {
+    const i = parts.findIndex(([n]) => n === top[0]);
+    if (i >= 0) parts[i] = [top[0], parts[i][1] + top[1]];
+  }
   let back = scaled(drawn.back),
     front = scaled(drawn.front);
   if (
@@ -1688,6 +2002,9 @@ export function petLayers(
       back = (back ?? "") + (front ?? "");
       front = undefined;
     } else if (kind === "neck") back = front = undefined;
+    // Straight from behind, a hat that only just clears the shell would
+    // show as a stray sliver over its rim: it stays hidden.
+    if (view === "back" && LOW_FROM_BEHIND.has(acc)) back = undefined;
   }
   // Behind everything and in front of everything: what it wears. (The
   // sprout comes before a hat: a hat covers its stem, its leaves show.)
@@ -1717,12 +2034,13 @@ export function petLayers(
   const body2 = c.body2 ?? dark(c.body, 0.16);
   const defs = `<defs>
 <linearGradient id="${id("body")}" x1="0" y1="0" x2="0.35" y2="1"><stop offset="0" stop-color="${light(c.body, 0.28)}"/><stop offset=".5" stop-color="${c.body}"/><stop offset="1" stop-color="${body2}"/></linearGradient>
-<linearGradient id="${id("leaf")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(c.accent, 0.25)}"/><stop offset="1" stop-color="${dark(c.accent, 0.12)}"/></linearGradient>
+<linearGradient id="${id("leaf")}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${light(c.accent, 0.35)}"/><stop offset=".55" stop-color="${c.accent}"/><stop offset="1" stop-color="${dark(c.accent, 0.18)}"/></linearGradient>
 <linearGradient id="${id("acc")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${light(c.trim, 0.3)}"/><stop offset="1" stop-color="${dark(c.trim, 0.15)}"/></linearGradient>
 <linearGradient id="${id("flame")}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c.accent}"/><stop offset=".6" stop-color="${c.body2 ?? c.trim}"/><stop offset="1" stop-color="#fff3b0"/></linearGradient>
 <radialGradient id="${id("glass")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="${light(c.trim, 0.55)}"/><stop offset="1" stop-color="${mix(c.trim, "#2b6fa8", 0.45)}"/></radialGradient>
 <linearGradient id="${id("eye")}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ink.pupil}"/><stop offset=".45" stop-color="${ink.pupil}"/><stop offset="1" stop-color="${ink.iris}"/></linearGradient>
 <radialGradient id="${id("pearl")}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="${mix(c.trim, "#d8cfe8", 0.5)}"/></radialGradient>
+${bodyDefs(c, id)}
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
   return { defs, layers };

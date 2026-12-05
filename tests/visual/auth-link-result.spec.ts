@@ -24,7 +24,7 @@ test("a working confirmation link says the email is confirmed", async ({
   await page.goto("/?auth=email-confirmed");
   await expect(page.locator(".auth-panel")).toBeVisible();
   await expect(
-    page.getByText("Email confirmed. You can now log in."),
+    page.getByText("Email confirmed! You can log in now."),
   ).toBeVisible();
   expect(new URL(page.url()).search).toBe("");
 });
@@ -41,7 +41,7 @@ test("an expired confirmation link says so instead of claiming success", async (
       exact: false,
     }),
   ).toBeVisible();
-  await expect(page.getByText("Email confirmed.")).toHaveCount(0);
+  await expect(page.getByText("Email confirmed!")).toHaveCount(0);
   const url = new URL(page.url());
   expect(url.search + url.hash).toBe("");
 });

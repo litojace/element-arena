@@ -37,7 +37,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "还能换{n}次",
   "progress.missions.changesLeft.other": "还能换{n}次",
   "progress.missions.caps":
-    "今日金币：团本通关{raids}/{raidCap}次有奖励，玩家对战{pvp}/{pvpCap}场有奖励。人机对战也计入任务；只有快速匹配里人机替补时才给金币（每胜+{win}）。",
+    "今日金币：团本通关{raids}/{raidCap}次有奖励，玩家对战{pvp}/{pvpCap}场有奖励。人机对战也计入任务；只有快速匹配里人机替补时才给金币（每胜+{win}，每天最多{cap}胜）。",
   "progress.missions.pay":
     "任务一完成，金币和XP立刻到账。每天做完全部{total}个：第{days}天额外+{bonus}。",
   "progress.missions.payAllDone":
@@ -206,7 +206,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "等级奖励",
   "progress.journey.howToEarn": "怎么获得XP",
   "progress.journey.earn.xp":
-    "打完一场PvP对战：50 XP，赢了再+25。AI对战：25 XP。团本通关：按危险等级100 / 150 / 200 XP。团本挑战每打到一个阶段得20 XP。每日任务+50 XP。每日火花：每天最先获得的{spark} XP翻倍。",
+    "和玩家对战：赢{win} XP，输{loss} XP（大乱斗赢过一局但输了：{ffa} XP）。AI对战：{bot} XP。团本通关：按Boss星级{one} / {two} / {three} XP，每天前{full}次之后减半。团本挑战每打到一个阶段得{phase} XP。每日任务+50 XP。每日火花：每天最先获得的{spark} XP翻倍。",
   "progress.journey.earn.rules":
     "结算需要至少20秒的游戏时间并实际参与。练习和中途放弃的对战没有XP。奖励自动到账。",
   "progress.journey.levelsNote":

@@ -146,7 +146,7 @@ they merge.
   Free to play in your browser 👇
   ```
 
-- **Link**: https://elementarenausa.com
+- **Link**: https://tussletails.com (until 3 Dec 2026, https://elementarenausa.com)
 - **Profile picture**: `instagram/profile-picture.png`, the app icon's
   circle-safe drawing (Instagram shows it in a circle).
 
@@ -322,8 +322,8 @@ gets accounts locked).
   business portfolio "elementarena.usa", use case Instagram API, **API setup
   with Unified login** (apps made since late October 2026 no longer offer
   "Instagram login"). Its configuration: a **system-user access token** that
-  **never expires**, for the Instagram account @elementarena.usa (id
-  `17841460513990684`), with `instagram_basic`,
+  **never expires**, for the Instagram account @tussletails (formerly
+  @elementarena.usa; id `17841460513990684`), with `instagram_basic`,
   `instagram_content_publish`, `instagram_manage_comments` and
   `instagram_manage_insights` (reach for the weekly report). The
   configuration also grants `instagram_manage_messages`,
@@ -363,8 +363,9 @@ gets accounts locked).
   any session (it sets `paused` in plan.json, or turns the task off), or
   turn the task off in the Claude app's scheduled tasks.
 - **The pictures** are in `apps/site/social/`, served by the website at
-  `https://elementarenausa.com/social/`, where Meta fetches them; a new plan
-  copies its files there in the same pull request.
+  `https://tussletails.com/social/` (until 4 Dec 2026,
+  `https://elementarenausa.com/social/`), where Meta fetches them; a new
+  plan copies its files there in the same pull request.
 - **Not through the API**: the profile (name, bio, link, picture: the owner
   sets them in the app), music from Instagram's library, link and poll
   stickers, and DMs. So a Reel carries its own sound (the game's own music,

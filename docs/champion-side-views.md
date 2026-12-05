@@ -67,3 +67,31 @@ They run all 24 facings through fourteen states at five phases, validate
 finite sprite transforms and no positional drift, and exercise rare and
 stage III Mythical skins in WebGL and Canvas. Client art tests also check
 expressions, palette/skin application, occlusion and symmetric side pivots.
+
+## Every view agrees with the others (5 Dec 2026)
+
+The owner asked for each champion's views to be checked against each
+other: nothing hidden that should show, nothing covering what it shouldn't
+("Mỗi góc nhìn phải hợp lý với các góc còn lại"). All 18 were looked at in
+all four facings. What changed:
+
+- **One side stays one side.** What sits on a champion's left in its front
+  view (the viewer's right) is on the viewer's left from behind. The rear
+  tail, with everything a skin puts on it, is mirrored in `creatureLayers`;
+  its joint (`REAR_TAIL_ROOTS`) is where it leaves the lower back, and the
+  rig's sparks follow it. Coilemur's magnet, Astrabun's folded ear, Pyranda's
+  bandolier, Terradon's white flower by its crystals, Wombolder's pebble and
+  Pangrove's tail swap sides from behind the same way.
+- **From behind, the tail is the nearest part.** It is drawn last
+  (`profilePartOrder`), over the body, the wings and the head where it curls
+  up beside it, so Voltkit's membranes, Coilemur's head and the birds' wings
+  no longer hide it. A tail tucks under a shell or boulder (Terradon,
+  Wombolder), whose top edge covers the nape. The joint disc is left out from
+  behind, where the body already fills the joint.
+- **Nothing goes missing.** Tidefin holds its fin-blade from behind too (its
+  arms are mirrored from behind, `REAR_ARMS_MIRRORED`, as Astrabun's are);
+  Shadopus curls its tentacle; Cindrake's wings sweep up and out from its
+  shoulder blades as they do from the front.
+- **Left and right side views** stay one drawing mirrored, as every sprite
+  game does: a piece held in one hand (Tidefin's blade, Halcyra's visor) is
+  in the near hand facing either way.

@@ -39,7 +39,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "Te queda {n} cambio",
   "progress.missions.changesLeft.other": "Te quedan {n} cambios",
   "progress.missions.caps":
-    "Monedas de hoy: raids superados {raids}/{raidCap} pagados, partidas contra jugadores {pvp}/{pvpCap} pagadas. Las partidas contra bots cuentan para misiones; solo pagan monedas cuando el bot sustituye a un rival en Partida rápida (+{win} por victoria).",
+    "Monedas de hoy: raids superados {raids}/{raidCap} pagados, partidas contra jugadores {pvp}/{pvpCap} pagadas. Las partidas contra bots cuentan para misiones; solo pagan monedas cuando el bot sustituye a un rival en Partida rápida (+{win} por victoria, hasta {cap} victorias al día).",
   "progress.missions.pay":
     "Las monedas y la XP llegan en cuanto completas una misión. Completa las {total} cada día: el día {days} paga +{bonus}.",
   "progress.missions.payAllDone":
@@ -213,7 +213,7 @@ const lines: Lines<typeof progress> = {
   "progress.journey.levelRewards": "Premios de nivel",
   "progress.journey.howToEarn": "Cómo ganar XP",
   "progress.journey.earn.xp":
-    "Termina una partida PvP: 50 XP, más 25 si ganas. Partidas contra IA: 25 XP. Raids superados: 100 / 150 / 200 XP según el Peligro. Los intentos de raid dan 20 XP por fase alcanzada. Las misiones diarias suman 50 XP. Chispa diaria: los primeros {spark} XP que ganes cada día cuentan doble.",
+    "Partida contra jugadores: {win} XP si ganas, {loss} si pierdes ({ffa} si pierdes un todos contra todos tras ganar una ronda). Partidas contra IA: {bot} XP. Raids superados: {one} / {two} / {three} XP según las estrellas del jefe, la mitad después de tus primeros {full} del día. Los intentos de raid dan {phase} XP por fase alcanzada. Las misiones diarias suman 50 XP. Chispa diaria: los primeros {spark} XP que ganes cada día cuentan doble.",
   "progress.journey.earn.rules":
     "Los resultados piden al menos 20 segundos de juego y participación. Las prácticas y partidas abandonadas no dan XP. Los premios llegan solitos.",
   "progress.journey.levelsNote":

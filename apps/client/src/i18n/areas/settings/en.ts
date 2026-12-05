@@ -91,7 +91,7 @@ export const settings = {
   "settings.version.dev": "Development build",
   "settings.beta": "Open beta",
   "settings.beta.note":
-    "The game is still growing, and things may change. Tell us what you think.",
+    "Still growing, so things may change. We'd love to hear what you think.",
   "settings.beta.button": "Support",
   "settings.instagram.note": "@tussletails: news, new fighters and clips.",
   "settings.credits": "Credits",
@@ -111,7 +111,7 @@ export const settings = {
   "skills.basic": "Basic attack · no cooldown",
   "skills.ultimate": "Ultimate · fills by fighting",
   "skills.slot": "Skill {n} · {seconds}s cooldown",
-  "settings.gpuOff.title": "This browser is not using the graphics card",
+  "settings.gpuOff.title": "This browser isn't using the graphics card",
   "settings.gpuOff":
     "{title}, so the game is drawn by the processor and can lag on any setting. In Edge: Settings → System and performance → turn on “Use graphics acceleration when available”, then restart Edge (in Chrome: Settings → System). If it is already on, the computer’s graphics driver may need an update.",
 };

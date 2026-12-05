@@ -17,6 +17,8 @@ const duel = () => {
   a.add("one", "One");
   a.add("two", "Two", "cindrake");
   a.start();
+  // These tests aim at the old Classic's blocks (LEGACY_ARENAS, frozen).
+  a.legacyCourts = true;
   a.phase = "playing";
   a.deadline = 180;
   return a;
@@ -288,6 +290,8 @@ describe("projectile impact events", () => {
     a.add("one", "One", "tidefin");
     a.add("two", "Two", "cindrake");
     a.start();
+    // These tests aim at the old Classic's blocks (LEGACY_ARENAS, frozen).
+    a.legacyCourts = true;
     a.phase = "playing";
     a.deadline = 180;
     const [p, q] = a.players;
