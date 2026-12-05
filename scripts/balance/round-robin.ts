@@ -16,9 +16,18 @@
  * Hard plus the counterplay a decent player knows). EXPERT_OFF
  * (comma-separated ExpertFlags, e.g. lookAway,jumpSeeds) switches some of
  * its behaviours off, to measure what each one changes.
+ *
+ * RR_SKILL_OFF (comma-separated champion:skill ids, e.g.
+ * voltkit:lightning-rod) switches skills off for a skill audit: each gets a
+ * kind no bot chooses, so it is never cast (docs/balance-overhaul.md, "Live
+ * Wire replaces Spark Trail": a long cooldown still lets it be cast once).
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { FIGHTER_IDS } from "../../packages/shared/src/index.ts";
+import {
+  CHARACTERS,
+  FIGHTER_IDS,
+  type CharacterId,
+} from "../../packages/shared/src/index.ts";
 import { Arena } from "../../apps/server/src/simulation.ts";
 import {
   BALANCE_PROFILES,
@@ -49,6 +58,15 @@ for (const flag of process.env.EXPERT_OFF?.split(",").filter(Boolean) ?? []) {
     throw new Error(`unknown expert flag ${flag}`);
   BALANCE_PROFILES.expert.expert![flag as (typeof EXPERT_FLAGS)[number]] =
     false;
+}
+
+for (const pair of process.env.RR_SKILL_OFF?.split(",").filter(Boolean) ?? []) {
+  const [who, skillId] = pair.split(":");
+  const skill = CHARACTERS[who as CharacterId]?.skills.find(
+    (s) => s.id === skillId,
+  );
+  if (!skill) throw new Error(`unknown skill ${pair}`);
+  skill.kind = "none" as never;
 }
 
 const ids: string[] = [...FIGHTER_IDS];
