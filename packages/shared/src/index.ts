@@ -2207,7 +2207,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     description:
       "A three-toed sloth with a moss garden on its back. Moss grows while it stands still; it plants seeds that grow, slows time itself, and lazily swaps places.",
     color: 0x9bd36a,
-    health: 148,
+    health: 146,
     speed: 240,
     passive: "moss",
     basic: basic(
