@@ -54,6 +54,8 @@ const lines: Lines<typeof results> = {
   "results.mastery.reward": "Quà {tier}: {reward}",
   "results.mastery.next": "{tier} ở trận {at}: {reward}",
   "results.mastery.top": "Bậc cao nhất rồi",
+  "results.mastery.easy":
+    "Bot {easy} không tính Thông thạo: thử {normal} hoặc {hard} nha",
 
   "results.coins.label": "Xu",
   "results.coins.note": "Vào ví rồi nha",

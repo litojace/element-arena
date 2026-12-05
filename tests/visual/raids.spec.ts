@@ -526,6 +526,10 @@ test("a party's leader raids with it; a member waits for the leader", async ({
       [ME, PAL, leader],
     );
   await party(ME);
+  // A party folds the rail: the first tap opens it over the stage, the
+  // second opens Raids.
+  await page.click('.lobby-rail [data-lobby-action="raids"]');
+  await expect(page.locator(".lobby-layer")).toHaveClass(/is-rail-open/);
   await page.click('.lobby-rail [data-lobby-action="raids"]');
   const room = page.locator(".rh-room");
   await room.locator('[data-raid-card="grumblecrag"]').click();

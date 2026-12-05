@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, hubMenu, inside, openHub, skipTour, snap } from "./helpers";
+import {
+  box,
+  hubMenu,
+  inside,
+  openHub,
+  settle,
+  skipTour,
+  snap,
+} from "./helpers";
 
 // The Poster look (apps/client/src/themes/poster): one sweep of the Lobby,
 // the hub's screens and Settings with the look on, at the sizes the game is
@@ -446,7 +454,8 @@ for (const size of [
             };
           }),
       );
-      expect(seats.length).toBe(2);
+      // Alone, one INVITE beside your fighter (owner, 4 Dec).
+      expect(seats.length).toBe(1);
       for (const seat of seats) {
         expect(seat.size, "a finger wide").toBeGreaterThanOrEqual(44);
         expect(seat.word, JSON.stringify(seat)).toBe(size.word);
@@ -464,10 +473,11 @@ for (const size of [
         // What is shown stands in the middle of the card.
         expect(Math.abs(seat.middle - seat.room / 2)).toBeLessThanOrEqual(1.5);
       }
-      // With three in the party the fourth seat is an invite card above the
-      // third player: a finger wide too (it was 31 px at 568 x 320, the word
-      // spilling over both sides), under the party bar and clear of the
-      // player below. Under 300 px of height the row has no room for that.
+      // With three in the party the INVITE stands at the row's open end
+      // (owner, 4 Dec: one row): a finger wide (it was 31 px at 568 x 320,
+      // the word spilling over both sides), under the party bar, past the
+      // friend beside it and clear of the mode and PLAY. Under 300 px of
+      // height the row has no room for that.
       if (size.height >= 300) {
         await page.evaluate(() =>
           (window as any).__sock.fire("party", {
@@ -492,8 +502,9 @@ for (const size of [
             ],
           }),
         );
-        const fourth = page.locator("#lobby-slot-2 .lobby-slot");
-        await expect(fourth).toBeVisible();
+        const invite = page.locator("#lobby-invite .lobby-slot");
+        await expect(invite).toBeVisible();
+        await settle(page);
         await snap(
           page,
           info,
@@ -502,24 +513,34 @@ for (const size of [
         const party = await page.evaluate(() => {
           const rect = (sel: string) => {
             const r = document.querySelector(sel)!.getBoundingClientRect();
-            return { top: r.top, bottom: r.bottom };
+            return {
+              top: r.top,
+              bottom: r.bottom,
+              left: r.left,
+              right: r.right,
+            };
           };
           const seat = document.querySelector<HTMLElement>(
-            "#lobby-slot-2 .lobby-slot",
+            "#lobby-invite .lobby-slot",
           )!;
           return {
             size: seat.offsetWidth,
-            seat: rect("#lobby-slot-2 .lobby-slot"),
+            seat: rect("#lobby-invite .lobby-slot"),
             bar: rect("#lobby-party-bar"),
-            below: rect("#lobby-slot-1 .lobby-member"),
+            beside: rect("#lobby-slot-0 .lobby-member-art"),
+            play: rect(".lobby-play"),
           };
         });
         expect(party.size, JSON.stringify(party)).toBeGreaterThanOrEqual(44);
         expect(party.seat.top, JSON.stringify(party)).toBeGreaterThanOrEqual(
           party.bar.bottom,
         );
+        // Past the friend's middle, and above the mode and PLAY.
+        expect(party.seat.left, JSON.stringify(party)).toBeGreaterThanOrEqual(
+          (party.beside.left + party.beside.right) / 2,
+        );
         expect(party.seat.bottom, JSON.stringify(party)).toBeLessThanOrEqual(
-          party.below.top,
+          party.play.top,
         );
       }
       expect(errors).toEqual([]);

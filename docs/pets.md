@@ -420,8 +420,39 @@ xem kỹ sửa luôn") fixed the rest:
   cleared the shell, so it stays hidden there (`LOW_FROM_BEHIND`); from
   three-quarters behind the hat still shows. A wizard's hat is tall
   enough to show its tip.
-- **Vine cape (Ancient Grove), three-quarters round:** its near tie landed
-  on its face by its mouth. Only the far tie shows, at the cape's edge.
+- **Vine cape (Ancient Grove):** "A thousand years old... wears the
+  forest", but it wore a dark green sack over its back (green on green,
+  a blob from behind, a slab from the side) tied with gold ties that sat
+  at its cheeks like whiskers (owner, 5 Dec: "ancient grove là gì mà lạ
+  vậy"). Now it's a cloak of overlapping leaves (`leafCloak`: rows from
+  the hem up in three greens, outer leaves swinging out, a moss collar,
+  a toadstool and a white flower growing on it), and from the front a
+  garland of leaves on a vine under its smile with a gold leaf clasp
+  (`leafGarland`). From the front only the cloak's tips show round its
+  sides: its moss collar is left out there, as it stood up like ears.
+
+### What its story says (motif, 5 Dec 2026)
+
+Some skins' words promised something their art didn't show (owner, 5 Dec:
+"còn skin nào bị wrong như vậy nữa ko"). A skin can name a `motif`
+(`PetSkin.motif` in `packages/shared/src/pets.ts`), and the art paints it
+(`ON_SHELL` in `pet-art.ts`, inside the shell's outline and under the
+head's shade, so it fits every view):
+
+- **Nebula Shell** (`galaxy`): "carries a galaxy on its back", but its
+  shell was plain sky blue. Now it's a night sky in its body colour, its
+  plates faint under it, with nebula clouds in its pink and blue, a band
+  of stardust and a few stars.
+- **Ancient Leviathan** (`reef`): "the oldest turtle in the sea, its
+  shell a reef of jewels", but it looked like a pale glass turtle. Now
+  its shell is an old sea green, deeper toward the rim, with barnacles,
+  tufts of coral and a strand of kelp under its gems.
+- **Moon Tide** (`moon`): "its lantern pulls the tide in and out". Its
+  lantern now holds a crescent moon instead of a flame, and the tide's
+  waves run across its shell.
+
+A new skin whose story names something on it should get a motif rather
+than a branch on its id.
 
 ### Three views
 
