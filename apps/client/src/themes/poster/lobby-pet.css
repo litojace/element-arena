@@ -67,10 +67,19 @@
   );
   pointer-events: none;
 }
+/* A Shellkin's shadow is its shell's on the floor (owner, 5 Dec: "đúng
+   với vật lý học hơn", option B moved forward, "B4"): a little wider than
+   the shell (90 of its 100 art units against the shell's 78) and deeper,
+   4:1, as a low, wide dome casts; its feet stand inside it, and its front
+   edge lies 6 units in front of them (the ground at 92, the feet at 91), so
+   the shell reads as shading the floor round it rather than standing on
+   the shadow's back edge. */
 :root[data-ui="poster"]
   .lobby-layer
   .lobby-pet-shadow[data-species="shellkin"] {
-  --w: calc(var(--pet) * 0.68);
+  --w: calc(var(--pet) * 0.9);
+  aspect-ratio: 4;
+  transform: translateY(-77%);
 }
 
 /* A friend's pet stands beside them the same way: its host lies over the

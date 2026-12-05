@@ -239,7 +239,10 @@ space cho tướng"), so a glance says which pet comes into the match.
   fighter's shadow in the Lobby): a flat ellipse, 5 wide to 1 tall, under
   its feet, painted with the Lobby's `--lobby-shadow`
   (`themes/poster/lobby.css`), so whatever kind of shadow the fighters
-  wear, the pets wear too. Sized to the pet, a Shellkin's wider.
+  wear, the pets wear too. Sized to the pet. A Shellkin's is its shell's
+  on the floor (owner, 5 Dec: "đúng với vật lý học hơn", option B moved
+  forward, "B4"): 90 of its 100 art units wide (the shell is 78), 4:1, its
+  feet inside it and its front edge 6 units in front of them.
 - **Cheap:** one canvas the size of the pet, about nine images a frame,
   stopped while a screen covers the Lobby. Measured in the cloud
   container's Chromium (844×390, 5 s): about 7 ms more script a second
