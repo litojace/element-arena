@@ -50,31 +50,38 @@
   height: 100%;
   overflow: visible;
 }
-/* The power, top left of the stage: its name and whether it is awake. */
+/* The power under the pet, centred below its floor: its name and whether
+   it is awake, as words on the stage with no box round them (owner, 5 Dec:
+   the box sat over the pet's head on a phone, "move xuống phía bên dưới",
+   then "Bỏ ô mực luôn còn text thôi"). A soft shadow keeps them clear on
+   the stage's dark. */
 :root[data-ui="poster"] .pet-stage-power {
   position: absolute;
-  top: 10px;
-  left: 10px;
+  bottom: calc(var(--fit-info-h) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
   display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  column-gap: 6px;
-  padding: 5px 9px;
-  background: var(--ink);
-  box-shadow: 3px 3px 0 color-mix(in srgb, var(--pet-power) 70%, var(--ink));
+  justify-items: center;
+  width: max-content;
+  max-width: calc(100% - 16px);
+  text-align: center;
   color: var(--paper);
   line-height: 1.15;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.85),
+    0 0 8px rgb(0 0 0 / 0.6);
+  pointer-events: none;
 }
 :root[data-ui="poster"] .pet-stage-power > b {
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  font-size: 14px;
+  font-size: 15px;
+  color: color-mix(in srgb, var(--pet-power) 55%, var(--paper));
 }
 :root[data-ui="poster"] .pet-stage-power > small {
-  grid-column: 1 / -1;
-  color: var(--ui-dim);
+  color: color-mix(in srgb, var(--paper) 82%, transparent);
   font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -82,31 +89,11 @@
 :root[data-ui="poster"] .pet-stage-power.is-awake > small {
   color: var(--tx-ok);
 }
-:root[data-ui="poster"] .pet-power-dot {
-  width: 9px;
-  height: 9px;
-  background: var(--ui-faint);
-}
-:root[data-ui="poster"] .pet-stage-power.is-awake .pet-power-dot {
-  background: var(--pet-power);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pet-power) 35%, transparent);
-}
-
-/* On a phone held sideways the chip sat over the pet's head (its leaf, its
-   crown): it goes under the pet instead, centred below the floor,
-   where the stage is empty (owner, 5 Dec: "move xuống phía bên dưới đi vì
-   còn nhiều khoảng trống kìa để tránh che mất chi tiết của pet"). A
-   desktop keeps it top left, clear of the pet. */
+/* On a phone held sideways the action bar holds the skin's name, so the
+   band above it is empty: the words sit there, clear of the floor. */
 @media (max-height: 500px) {
   :root[data-ui="poster"] .pet-stage-power {
-    top: auto;
     bottom: 8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: max-content;
-    max-width: calc(100% - 16px);
-    justify-items: center;
-    text-align: center;
   }
 }
 
