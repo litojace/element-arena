@@ -325,7 +325,7 @@ const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
   "vine-cape": [50, 42],
   "hero-cape": [50, 66],
   "flame-mane": [50, 48],
-  "starlit-halo": [50, 20],
+  "starlit-halo": [50, 12],
   "comet-crown": [50, 20],
 };
 /** ...and from the side (from behind: as from the front). */
@@ -334,7 +334,7 @@ const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
   "vine-cape": [59, 38],
   "hero-cape": [54, 65],
   "flame-mane": [58, 48],
-  "starlit-halo": [51.5, 20],
+  "starlit-halo": [51.5, 12],
   "comet-crown": [51, 20.5],
 };
 
