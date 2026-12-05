@@ -345,10 +345,12 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+/* A tag after the first is a word to read, bare on the card's ink (owner,
+   5 Dec 2026: drop an ink box that only holds words); the first, on the
+   mode's colour, stays the card's chip. */
 :root[data-ui="poster"] .pm-tags i {
-  padding: 2px 6px 1px;
-  background: var(--ink-3);
-  color: var(--paper);
+  padding: 2px 6px 1px 0;
+  color: var(--bare-ink);
   font: 700 calc(10.5px * var(--text-scale, 1)) / 1.25 var(--font-body);
   font-style: normal;
   letter-spacing: 0.04em;
@@ -356,6 +358,7 @@
   white-space: nowrap;
 }
 :root[data-ui="poster"] .pm-tags i:first-child {
+  padding-left: 6px;
   background: var(--pm);
   color: var(--ink);
 }

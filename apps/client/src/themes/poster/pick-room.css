@@ -372,9 +372,11 @@
   align-items: center;
   gap: 3px;
   justify-self: start;
-  padding: 2px 5px 1px;
-  background: var(--ink);
-  color: var(--ui-dim);
+  /* Choosing / Not ready: bare words on the seat (owner, 5 Dec 2026: no ink
+     box only to hold words); Locked and Ready keep their colour chip. */
+  padding: 2px 0 1px;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-edge);
   font: 400 calc(11px * var(--text-scale, 1)) / 1.15 var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -388,12 +390,16 @@
   height: 11px;
 }
 :root[data-ui="poster"] .pr-state.is-locked {
+  padding: 2px 5px 1px;
   background: var(--gold);
   color: var(--ink);
+  text-shadow: none;
 }
 :root[data-ui="poster"] .pr-state.is-ready {
+  padding: 2px 5px 1px;
   background: var(--tx-ok);
   color: var(--ink);
+  text-shadow: none;
 }
 /* Open seats (room-view.ts openSeat): a dashed slot to invite or switch. */
 :root[data-ui="poster"] .pick-room .room-seat.is-open {
@@ -1220,6 +1226,12 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  /* Bare words beside the element's chip (owner, 5 Dec 2026). */
+  padding-inline: 2px 0;
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--bare-ink);
 }
 :root[data-ui="poster"] .pr-range .roster-range-badge {
   position: static;
