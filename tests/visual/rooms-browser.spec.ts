@@ -267,7 +267,15 @@ for (const size of SIZES)
         "Custom rooms are unranked: coins and XP as usual.",
       );
       // A full room and a match without a lock: no Join; Watch for the match.
-      await expect(page.locator(".rooms-act")).toHaveCount(5);
+      await expect(page.locator(".rooms-act")).toHaveCount(6);
+      await expect(page.locator(".rooms-act.is-full")).toBeDisabled();
+      // The lock is drawn, in ink.
+      expect(
+        await page.evaluate(() => {
+          const svg = document.querySelector(".rooms-lock svg")!;
+          return getComputedStyle(svg).color;
+        }),
+      ).toBe("rgb(13, 13, 15)");
       await expect(page.locator('[data-rooms-watch="FFFF77"]')).toBeVisible();
       await snap(page, info, `rooms-list-${size.name}`);
       expect(problems(await measure(page))).toEqual([]);

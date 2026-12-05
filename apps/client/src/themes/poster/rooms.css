@@ -141,6 +141,14 @@
   background: var(--ink-3);
   color: var(--paper);
 }
+:root[data-ui="poster"] .rooms-body .rooms-act.is-full {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  outline: 2px dashed rgba(13, 13, 15, 0.45);
+  outline-offset: -2px;
+  cursor: default;
+}
 :root[data-ui="poster"] .rooms-body .rooms-act.is-watch {
   background: var(--paper);
   color: var(--ink);
@@ -157,12 +165,17 @@
   outline: 3px solid var(--paper);
   outline-offset: 2px;
 }
-:root[data-ui="poster"] .rooms-sheet button:active {
+:root[data-ui="poster"] .rooms-sheet button:active:not(:disabled) {
   transform: translate(2px, 2px);
   box-shadow: 2px 2px 0 #000;
 }
+/* style.css brightens any button under a finger or mouse: here it keeps
+   its one gold (a hovered button gets the outline instead). */
+:root[data-ui="poster"] .rooms-sheet button:hover {
+  filter: none;
+}
 @media (hover: hover) {
-  :root[data-ui="poster"] .rooms-sheet button:hover,
+  :root[data-ui="poster"] .rooms-sheet button:hover:not(:disabled),
   :root[data-ui="poster"] .rooms-refresh:hover {
     outline: 3px solid var(--paper);
     outline-offset: 2px;
@@ -287,6 +300,11 @@
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.04em;
+}
+:root[data-ui="poster"] .rooms-sheet .rooms-lock svg {
+  /* Ink, as its word (the icons' accent colour is cream on the row). */
+  color: currentColor;
+  opacity: 1;
 }
 :root[data-ui="poster"] .rooms-lock svg {
   width: 13px;
