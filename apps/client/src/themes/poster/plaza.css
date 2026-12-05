@@ -193,8 +193,8 @@
 /* Where it sits in a line of its own (the Profile's card and title picker,
    a reward tile's name): the size is that line's; the font, weight, case,
    spacing, paint and stars are every title's (owner, 5 Dec: titles match
-   everywhere). It is plain inline text there, so the line's own cutting
-   ("…") works as it did for the bare title. */
+   everywhere). It is plain inline text there, so the line's own wrapping
+   and cutting ("…") work as they did for the bare title. */
 :root[data-ui="poster"] .title-tag.is-fit {
   display: inline;
   max-width: none;
@@ -202,9 +202,13 @@
   overflow: visible;
   font-size: inherit;
   line-height: inherit;
+  white-space: inherit;
 }
+/* A tile's two lines: each line painted in full. */
 :root[data-ui="poster"] .title-tag.is-fit > span {
   overflow: visible;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 :root[data-ui="poster"] .title-tag.is-fit > i {
   display: inline-block;

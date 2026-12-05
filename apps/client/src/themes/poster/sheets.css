@@ -693,3 +693,18 @@
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-extra {
   padding: 8px 14px;
 }
+
+/* A title on a narrow reward tile (the Journey's level titles, a raid's
+   rewards): every title's look (title-tag.ts, `fit`), a step smaller than
+   the tile's own names, since its capitals are wider, and on two lines at
+   most, as a phone's tiles already are. */
+:root[data-ui="poster"] :is(.journey-prize, .rh-reward-text) b .title-tag {
+  font-size: 0.86em;
+}
+:root[data-ui="poster"] .journey-prize.is-title b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
+}
