@@ -2569,10 +2569,25 @@ for (const character of Object.values(CHARACTERS)) {
 for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
 /** Seconds between basic attacks, including Kindle. */
 /**
+ * Duel tuning, for duels only, in the same form as TEAM_TUNING: health × f
+ * and basic-attack interval ÷ √f (rounded to 5 ms). PVP_HEALTH's longer
+ * rounds moved a few champions (Hard bots: Mystowl 60% → 39%, Coilemur 40% →
+ * 53%, Mossloth and Shadopus +10 points; Expert: Terradon −18); these bring
+ * them back (scripts/balance/tune.ts on Hard and Expert, 8 games a pairing,
+ * the last three rounds' average). Raids and the Spire never read it.
+ */
+export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
+  mystowl: 1.038,
+  coilemur: 0.964,
+  mossloth: 0.946,
+  terradon: 1.027,
+  shadopus: 0.964,
+};
+/**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
  * same form as the duel tuning, health × f and basic-attack interval ÷ √f
- * (rounded to 5 ms). Duels and raids use the champions' own numbers;
- * free-for-all has FFA_TUNING. Tuned with scripts/balance/tune-teams.ts; since
+ * (rounded to 5 ms). Raids use the champions' own numbers; duels have
+ * DUEL_TUNING and free-for-all FFA_TUNING. Tuned with scripts/balance/tune-teams.ts; since
  * the bot fixes (bots pick their own target, Normal no longer flips
  * champions) every factor is within 12% of 1. Retuned for the smarter bots
  * (2v2 focus fire, docs/smarter-bots.md).
@@ -2653,7 +2668,8 @@ export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
   mossloth: 1.05,
 };
 /**
- * A champion's strength factor in this mode (1 outside 2v2 and free-for-all).
+ * A champion's strength factor in this mode (1 in a raid, and for champions
+ * a mode's table leaves out).
  * `players` is how many fighters the match started with; only a
  * free-for-all reads it (default: a full room).
  */
@@ -2663,6 +2679,7 @@ export function modeFactor(
   players = MODE_SIZE.ffa,
 ) {
   if (mode === "teams") return TEAM_TUNING[id] ?? 1;
+  if (mode === "duel") return DUEL_TUNING[id] ?? 1;
   if (mode !== "ffa") return 1;
   return (players < MODE_SIZE.ffa ? FFA_THREE_TUNING : FFA_TUNING)[id] ?? 1;
 }

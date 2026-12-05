@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   CHARACTERS,
+  DUEL_TUNING,
   maxHealth,
+  modeFactor,
   pvpHealth,
   PVP_HEALTH,
   RULES,
@@ -29,7 +31,7 @@ describe("longer rounds against people", () => {
     expect(pvpHealth(undefined)).toBe(1);
     for (const id of ["voltkit", "terradon", "mystowl"] as const) {
       expect(maxHealth(id, "duel")).toBe(
-        Math.round(CHARACTERS[id].health * PVP_HEALTH),
+        Math.round(CHARACTERS[id].health * (DUEL_TUNING[id] ?? 1) * PVP_HEALTH),
       );
       expect(maxHealth(id, "raid")).toBe(CHARACTERS[id].health);
     }
@@ -75,5 +77,18 @@ describe("longer rounds against people", () => {
     expect(a.orbs).toHaveLength(0);
     tick(a, 0.6);
     expect(a.orbs).toHaveLength(1);
+  });
+
+  it("tunes a few champions for duels only, never for a raid", () => {
+    expect(Object.keys(DUEL_TUNING).length).toBeGreaterThan(0);
+    for (const [id, f] of Object.entries(DUEL_TUNING)) {
+      expect(f).toBeGreaterThan(0.9);
+      expect(f).toBeLessThan(1.1);
+      expect(modeFactor(id as never, "duel")).toBe(f);
+      expect(modeFactor(id as never, "raid")).toBe(1);
+      expect(maxHealth(id as never, "raid")).toBe(
+        CHARACTERS[id as keyof typeof CHARACTERS].health,
+      );
+    }
   });
 });
