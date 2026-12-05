@@ -595,12 +595,12 @@
 :root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card {
   grid-template-columns: minmax(0, 1fr);
   padding-left: 48px;
-  border-color: #a98bf0;
+  border-color: var(--mode-spire);
   background: var(--ink);
-  box-shadow: 6px 6px 0 #5b3fa0;
+  box-shadow: 6px 6px 0 var(--mode-spire-deep);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card:active {
-  box-shadow: 2px 2px 0 #5b3fa0;
+  box-shadow: 2px 2px 0 var(--mode-spire-deep);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-art {
   position: absolute;
@@ -615,7 +615,7 @@
   filter: drop-shadow(2px 2px 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink));
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-card-kicker {
-  background: #a98bf0;
+  background: var(--mode-spire);
   color: var(--ink);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card b {
