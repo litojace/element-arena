@@ -134,7 +134,22 @@
    name: a screen whose content fits --sheet-w (460 px, 380 px on phones)
    is a sheet and leaves the stage mostly in view, PLAY and the rail
    always; one that needs more is a panel and covers the stage
-   (data-ui-covered, above). docs/ui-remodel/PLAN.md, "Sheets and panels". */
+   (data-ui-covered, above). docs/ui-remodel/PLAN.md, "Sheets and panels".
+   ui/hub-panel.ts marks the Lobby (data-ui-sheet) while a sheet is open,
+   and only words rest, in place, without moving anything:
+   - the fighter's nameplate (name, element, rank, the ‹ › arrows): the
+     fighter stands under the sheet's edge, which cut it in half on a
+     desktop ("OLTKIT");
+   - on phones, the Today cards beside the sheet: they repeat what the
+     sheet shows (Daily missions beside Missions), as before this change. */
+.lobby-layer[data-ui-sheet] .lobby-nameplate {
+  visibility: hidden;
+}
+@media (max-height: 500px) {
+  .lobby-layer[data-ui-sheet] > .lobby-cards {
+    visibility: hidden;
+  }
+}
 .ui-panel-head {
   --close-gap: calc((var(--head-h) - var(--close)) / 2);
   position: relative;

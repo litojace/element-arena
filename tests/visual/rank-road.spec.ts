@@ -538,11 +538,12 @@ test("the chip while placing, before a first match, and under a leader", async (
   }
 });
 
-test("an open sheet on a phone leaves the rank chip where it was", async ({
+test("under an open sheet the nameplate rests in place; the chip comes back", async ({
   browser,
 }) => {
-  // A sheet opens over a stage that stays as it is (owner, 5 Dec): the chip
-  // beside the name no longer hides to make room.
+  // A sheet opens over a stage that doesn't move (owner, 5 Dec); the
+  // nameplate, chip included, hides where it stands, since the sheet's
+  // edge would cut it (ui/components.css).
   const { context, page } = await page0(browser, SIZES[0]);
   try {
     await player(page);
@@ -552,9 +553,7 @@ test("an open sheet on a phone leaves the rank chip where it was", async ({
     const before = await chip.boundingBox();
     await page.click('.lobby-rail [data-lobby-action="friends"]');
     await expect(page.locator(".friends-sheet")).toBeVisible();
-    expect(await chip.evaluate((e) => getComputedStyle(e).display)).not.toBe(
-      "none",
-    );
+    await expect(chip).toBeHidden();
     expect(await chip.boundingBox()).toEqual(before);
     await page.keyboard.press("Escape");
     await expect(page.locator(".friends-sheet")).toHaveCount(0);

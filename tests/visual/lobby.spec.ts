@@ -1416,8 +1416,9 @@ for (const view of [
 // (your fighter, the seats, the arrows, the nameplate) stays where it is,
 // at its size, and keeps moving (owner, 5 Dec: the slide aside and shrink
 // weren't needed with the Lobby's background). PLAY, the mode and the rail
-// stay clear of the sheet. Fails if the stage moves, shrinks, hides a
-// part or pauses its fighter when a sheet opens.
+// stay clear of the sheet; only words its edge would cut rest in place.
+// Fails if the stage moves, shrinks, is covered or pauses its fighter when
+// a sheet opens.
 for (const [width, height] of [
   [667, 375],
   [1440, 900],
@@ -1449,8 +1450,10 @@ for (const [width, height] of [
           for (const s of sels) {
             const el = document.querySelector<HTMLElement>(s);
             const r = el?.getBoundingClientRect();
+            // Where it is, shown or not (a sheet hides the nameplate in
+            // place; below).
             out[s] =
-              el && r && r.width && getComputedStyle(el).visibility !== "hidden"
+              el && r && r.width
                 ? [r.left, r.top, r.width, r.height].map(Math.round)
                 : null;
           }
@@ -1496,6 +1499,13 @@ for (const [width, height] of [
         expect(m.stage).toBe("none");
         expect(m.covered).toBe(0);
         expect(m.still).toBe(false);
+        // Words the sheet's edge would cut rest in place: the nameplate
+        // (half of "VOLTKIT" showed on a desktop), and on phones the Today
+        // cards, which repeat the sheet (Daily missions beside Missions).
+        await expect(page.locator(".lobby-nameplate")).toBeHidden();
+        if (phone) await expect(page.locator(".lobby-cards")).toBeHidden();
+        else await expect(page.locator(".lobby-cards")).toBeVisible();
+        await expect(page.locator(".lobby-play")).toBeVisible();
         // PLAY, the mode and the rail stay clear of the sheet.
         for (const k of ["play", "mode"] as const)
           expect(
@@ -1509,6 +1519,8 @@ for (const [width, height] of [
         await page.keyboard.press("Escape");
         await expect(sheet).toHaveCount(0);
         expect(await look(), `${action} closed`).toEqual(home);
+        await expect(page.locator(".lobby-nameplate")).toBeVisible();
+        await expect(page.locator(".lobby-cards")).toBeVisible();
       }
       expect(errors).toEqual([]);
     } finally {

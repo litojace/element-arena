@@ -147,6 +147,9 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     // (ui/components.css .ui-sheet); a panel covers it: the parts behind
     // leave the tab order and stop drawing (nothing peeks out at the edges).
     const sheet = root.classList.contains("ui-sheet");
+    // Marks the Lobby while a sheet is open: only words the sheet would cut
+    // rest (ui/components.css); nothing moves.
+    host.toggleAttribute("data-ui-sheet", sheet);
     for (const el of covered) uncover(el);
     covered = sheet
       ? []
@@ -231,6 +234,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     else {
       const back = covered;
       for (const el of back) uncover(el);
+      host.removeAttribute("data-ui-sheet");
       // The Lobby is simply there under the screen as it leaves (it fades
       // and slides away over it). The Lobby's parts used to fade in from
       // nothing as well, so the Today cards and PLAY seemed to arrive again
