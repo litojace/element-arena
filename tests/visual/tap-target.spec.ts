@@ -90,7 +90,35 @@ async function ffa(page: Page) {
     for (const p of w.__snap.players) [p.x, p.y] = at[p.id];
     w.__push();
   });
+  await cameraStill(page);
   return errors;
+}
+/**
+ * Wait for the camera to stop gliding: on a phone it can look past the
+ * court's edge, so after the fighters move it travels for about a second,
+ * and a tap worked out before then lands somewhere else.
+ */
+async function cameraStill(page: Page) {
+  const view = () =>
+    page.evaluate(() => {
+      const v = (window as any).__targetGame.scene.getScene("arena").cameras
+        .main.worldView;
+      return `${Math.round(v.x)},${Math.round(v.y)},${Math.round(v.width)}`;
+    });
+  // Unchanged over two reads in a row: one slow frame isn't a stop.
+  let last = "",
+    still = 0;
+  await expect
+    .poll(
+      async () => {
+        const now = await view();
+        still = now === last ? still + 1 : 0;
+        last = now;
+        return still >= 2;
+      },
+      { timeout: 8000, intervals: [250] },
+    )
+    .toBe(true);
 }
 /** A raid on a phone, with only the fighters in `keep` beside the boss. */
 async function raidBattle(page: Page, boss: string, keep: string[]) {
@@ -252,7 +280,9 @@ for (const size of PHONES)
       await tapWorld(page, 900, 300);
       await expect.poll(() => lockedId(page)).toBe("p4");
       await aimNear(page, 900, 330);
-      await tapWorld(page, 780, 470);
+      // Ground up and to the left, clear of every enemy's tap column (below
+      // right of the fighters sits under the skill buttons on a phone).
+      await tapWorld(page, 300, 200);
       await page.waitForTimeout(400);
       expect(await lockedId(page)).toBe("p4");
       await aimNear(page, 900, 330);
