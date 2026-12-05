@@ -295,6 +295,29 @@ const flower = (x: number, y: number, r: number, petal: string, mid: string) =>
   }).join("") +
   `<circle cx="${x}" cy="${y}" r="${(r * 0.7).toFixed(1)}" fill="${mid}"/>`;
 
+/* ----------------------------------------------------------- coral */
+
+/**
+ * One coral tree, its root at (0, 0) and growing up (each limb's path and
+ * its width): a stout trunk forking unevenly into limbs and twigs.
+ */
+const CORAL_TREE: readonly [string, number][] = [
+  ["M0 0 Q -0.4 -3 0.4 -5.6", 3.6],
+  ["M0.3 -4.6 Q -2.8 -6 -3.8 -9.6", 2.7],
+  ["M-3.1 -7.8 Q -5.4 -8.4 -6.2 -10.8", 1.9],
+  ["M-3.6 -9 Q -3.2 -11.4 -2.4 -12.4", 1.6],
+  ["M0.5 -5 Q 3.6 -6.4 3.8 -10.6", 2.6],
+  ["M3.6 -8.2 Q 5.8 -8.6 6.8 -10.2", 1.8],
+  ["M0.4 -5.4 Q 0 -9.4 0.9 -13.4", 2.3],
+  ["M0.6 -10.2 Q -1.3 -11.6 -1.4 -13.6", 1.5],
+];
+/** A path mirrored about x = `at` (its numbers in x y pairs). */
+const mirror = (d: string, at: number) =>
+  d.replace(
+    /(-?[\d.]+) (-?[\d.]+)/g,
+    (_, x, y) => `${n1(2 * at - Number(x))} ${y}`,
+  );
+
 /* --------------------------------------- worn under a Shellkin's chin */
 
 /**
@@ -661,48 +684,85 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`,
   }),
   "coral-crown": (p, { head: h }) => {
-    // Branching coral growing up from a band of coral round its head, each
-    // branch leaning out a little, polyps at the tips (an outline under
-    // each stroke: a gradient can't paint a straight stroke).
-    const branches = [-8, -2.6, 2.6, 8].map((dx, i) => {
-      const x = h.x + dx,
-        tall = i === 1 || i === 2 ? 7.5 : 5,
-        side = dx < 0 ? -1 : 1,
-        lean = dx * 0.32 + side * 0.8,
-        tx = x + lean,
-        ty = h.y - tall,
-        mx = x + lean * 0.35,
-        my = h.y + 3 - (tall + 3) * 0.45,
-        fx = mx + side * 2.8,
-        fy = my - 3;
-      return {
-        d: `M${n1(x)} ${n1(h.y + 3)} Q ${n1(x)} ${n1(my)} ${n1(tx)} ${n1(ty)} M${n1(mx)} ${n1(my)} Q ${n1(mx + side * 1.6)} ${n1(my)} ${n1(fx)} ${n1(fy)}`,
-        tips: [
-          [tx, ty],
-          [fx, fy],
-        ],
-      };
-    });
-    const d = branches.map((b) => b.d).join(" ");
+    // A tiara of the sea: branching coral (thick at the root, forking
+    // unevenly, blunt knobbly tips dotted with polyps) round a scallop
+    // shell and pearls on a band. Each limb is a round-capped stroke, an
+    // outline under it, so the coral reads as one solid branching piece.
+    type Limb = [string, number];
+    const tree = (ox: number, oy: number, k: number, lean: number): Limb[] =>
+      CORAL_TREE.map(([d, w]) => [
+        d.replace(
+          /(-?[\d.]+) (-?[\d.]+)/g,
+          (_, x, y) =>
+            `${n1(ox + (Number(x) + (lean * -Number(y)) / 10) * k)} ${n1(oy + Number(y) * k)}`,
+        ),
+        w * k,
+      ]);
+    const limbs: Limb[] = [
+      ...tree(h.x + 8.4, h.y + 3.6, 0.62, 4.5),
+      ...tree(h.x - 8.4, h.y + 3.6, 0.62, 4.5).map(
+        ([d, w]) => [mirror(d, h.x - 8.4), w] as Limb,
+      ),
+      ...tree(h.x + 0.4, h.y + 3.4, 0.95, 0.6),
+    ];
+    const pass = (extra: number, fill: string, more = "") =>
+      `<g fill="none" stroke="${fill}" stroke-linecap="round" stroke-linejoin="round"${more}>` +
+      limbs
+        .map(([d, w]) => `<path d="${d}" stroke-width="${n1(w + extra)}"/>`)
+        .join("") +
+      `</g>`;
+    // Its knobbly tips and the polyps dotted along it.
+    const ends = limbs
+      .map(([d, w]) => {
+        const nums = d.match(/-?[\d.]+/g)!.map(Number);
+        const [x, y] = nums.slice(-2);
+        return `<circle cx="${x}" cy="${y}" r="${n1(w * 0.52)}" fill="${light(p.c.trim, 0.18)}" stroke="${p.line}" stroke-width=".7"/><circle cx="${n1(x - w * 0.18)}" cy="${n1(y - w * 0.2)}" r="${n1(w * 0.2)}" fill="${light(p.c.trim, 0.6)}"/>`;
+      })
+      .join("");
+    const band = `<path d="M${h.x - 11.5} ${h.y + 2} Q ${h.x} ${h.y + 5.8} ${h.x + 11.5} ${h.y + 2} L ${h.x + 11.5} ${h.y + 4.6} Q ${h.x} ${h.y + 8.4} ${h.x - 11.5} ${h.y + 4.6} Z" fill="${dark(p.c.trim, 0.25)}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    const pearls = [-8.6, -5.4, 5.4, 8.6]
+      .map((dx) => {
+        const y = h.y + 3.3 + (1 - (dx / 11.5) ** 2) * 1.9;
+        return pearl(p, h.x + dx, y, 1.2);
+      })
+      .join("");
+    // The scallop at its front: a fan of ribs over a little hinge.
+    const sx = h.x,
+      sy = h.y + 4.6;
+    const ribs = [-3, -1.5, 0, 1.5, 3]
+      .map(
+        (dx) =>
+          `M${n1(sx)} ${n1(sy + 1.6)} L ${n1(sx + dx * 1.15)} ${n1(sy - 3.6 + Math.abs(dx) * 0.35)}`,
+      )
+      .join(" ");
+    const scallop =
+      `<path d="M${n1(sx - 1.6)} ${n1(sy + 2.2)} L ${n1(sx - 4.4)} ${n1(sy - 1.6)} Q ${n1(sx - 4.4)} ${n1(sy - 4.8)} ${n1(sx)} ${n1(sy - 5)} Q ${n1(sx + 4.4)} ${n1(sy - 4.8)} ${n1(sx + 4.4)} ${n1(sy - 1.6)} L ${n1(sx + 1.6)} ${n1(sy + 2.2)} Z" fill="#fff1dc" stroke="${p.line}" stroke-width=".9" stroke-linejoin="round"/>` +
+      `<path d="${ribs}" fill="none" stroke="${mix(p.c.trim, "#e8a07a", 0.5)}" stroke-width=".7" stroke-linecap="round"/>` +
+      `<path d="M${n1(sx - 1.9)} ${n1(sy + 2.2)} L ${n1(sx + 1.9)} ${n1(sy + 2.2)} L ${n1(sx + 1.3)} ${n1(sy + 3.4)} L ${n1(sx - 1.3)} ${n1(sy + 3.4)} Z" fill="#ffe2b8" stroke="${p.line}" stroke-width=".7" stroke-linejoin="round"/>`;
     return {
       front:
-        `<path d="${d}" fill="none" stroke="${p.line}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<path d="${d}" fill="none" stroke="${p.c.trim}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
-        `<path d="${d}" fill="none" stroke="${light(p.c.trim, 0.35)}" stroke-width=".8" stroke-linecap="round" opacity=".8" transform="translate(-.5 0)"/>` +
-        branches
-          .flatMap((b) => b.tips)
-          .map(
-            ([x, y]) =>
-              `<circle cx="${n1(x)}" cy="${n1(y)}" r="1.5" fill="${light(p.c.trim, 0.45)}" stroke="${p.line}" stroke-width=".7"/>`,
-          )
-          .join("") +
-        `<path d="M${h.x - 11.5} ${h.y + 1.6} Q ${h.x} ${h.y + 5.6} ${h.x + 11.5} ${h.y + 1.6} L ${h.x + 11.5} ${h.y + 4.6} Q ${h.x} ${h.y + 8.6} ${h.x - 11.5} ${h.y + 4.6} Z" fill="${dark(p.c.trim, 0.12)}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>` +
-        [-7.5, -2.5, 2.5, 7.5]
-          .map(
-            (dx) =>
-              `<circle cx="${h.x + dx}" cy="${(h.y + 4.2 + (1 - (dx / 11.5) ** 2) * 1.6).toFixed(1)}" r="1" fill="${light(p.c.trim, 0.45)}"/>`,
-          )
-          .join(""),
+        pass(1.7, p.line) +
+        pass(0, p.c.trim) +
+        pass(
+          -0.4,
+          dark(p.c.trim, 0.18),
+          ` transform="translate(.45 .35)" opacity=".55"`,
+        ).replace(
+          /stroke-width="([\d.]+)"/g,
+          (_, w) => `stroke-width="${n1(Number(w) * 0.45)}"`,
+        ) +
+        pass(
+          0,
+          light(p.c.trim, 0.4),
+          ` transform="translate(-.4 -.2)" opacity=".7"`,
+        ).replace(
+          /stroke-width="([\d.]+)"/g,
+          (_, w) => `stroke-width="${n1(Number(w) * 0.3)}"`,
+        ) +
+        ends +
+        band +
+        pearls +
+        scallop,
     };
   },
   "wizard-hat": (p, { head: h }) => ({

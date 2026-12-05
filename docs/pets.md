@@ -385,9 +385,11 @@ five views:
   with one big drop in a gold cap, instead of big pearls ringing its jaw;
   from the side it wraps the neck the same way.
 - **Coral crown:** its branches were invisible (a gradient can't paint a
-  straight stroke, so only twigs and tips showed, floating). Now they're
-  branching coral with an outline, leaning out from the band, with polyps
-  at the tips.
+  straight stroke, so only twigs and tips showed, floating), and redrawn
+  as sticks it still didn't read as coral (owner: "nhìn có giống đâu").
+  Now it's a tiara of the sea: three trees of branching coral (thick at
+  the root, forking unevenly, blunt knobbly tips; `CORAL_TREE`) round a
+  scallop shell, with pearls on the band.
 - **Nebula crown:** smaller (it towered over its head), with a gem in the
   band. The pink blob behind it is gone (from the side it read as ears).
 - **Quillpup flame mane:** a crest of flames fanned up round its crown,
