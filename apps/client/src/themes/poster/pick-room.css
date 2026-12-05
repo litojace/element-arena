@@ -39,6 +39,13 @@
   box-sizing: border-box;
   color: var(--paper);
 }
+/* Desktop: the sides as wide as names and their states need beside a
+   large pick (at 1280 px, 15 vw cut "tester You"). */
+@media (min-width: 1000px) {
+  :root[data-ui="poster"] .pick-room {
+    --side-w: clamp(220px, 19vw, 300px);
+  }
+}
 
 /* ------------------------------------------------------------- top bar */
 :root[data-ui="poster"] .pr-top {
@@ -294,14 +301,22 @@
 :root[data-ui="poster"] .pr-portrait {
   position: absolute;
   left: calc(5px + var(--seat-art) - var(--badge) * 0.7);
-  top: calc(5px + var(--seat-art) - var(--badge) * 0.7);
+  /* Its foot level with the pick's, inside the seat. */
+  top: calc(5px + var(--seat-art) - var(--badge) + 2px);
   display: block;
   width: var(--badge);
   height: var(--badge);
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
+  overflow: visible;
   z-index: 1;
+}
+:root[data-ui="poster"] .pr-portrait > :is(svg, span, img) {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 :root[data-ui="poster"] .pr-side.is-theirs .pr-portrait {
   left: auto;
@@ -583,6 +598,13 @@
   grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: clamp(4px, 0.7vw, 8px);
 }
+/* Tight middles (an 852 px phone with the island's insets): the gaps
+   shrink to 4 px first, so nine 44 px tiles still fit a row. */
+@container (max-width: 470px) {
+  :root[data-ui="poster"] .pr-grid {
+    gap: 4px;
+  }
+}
 /* Where nine 44 px tiles a row still don't fit (a 667 px phone), the two
    rows run on sideways and scroll: every tile keeps its 44 px, and the
    fighter on show keeps its room (three rows squeezed its tags and skills
@@ -594,8 +616,8 @@
     grid-template-rows: repeat(2, 44px);
     grid-auto-columns: 44px;
     gap: 4px;
+    /* Room inside the row for a tile's focus frame (3 px, 2 px out). */
     padding: 5px;
-    margin: -5px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x proximity;

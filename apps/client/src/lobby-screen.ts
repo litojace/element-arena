@@ -1307,7 +1307,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // the stage doesn't move on a short phone).
       // You lead: the same crown under your own fighter, "♛ You".
       const crown = host ? host.name : view.leading ? t("hub.seat.you") : "";
-      $("lobby-host-name").textContent = crown ? `♛ ${crown}` : "";
+      const hostName = crown
+        ? `<b class="lobby-crown" aria-hidden="true">♛</b>${escape(crown)}`
+        : "";
+      const hostEl = $("lobby-host-name");
+      if (hostEl.innerHTML !== hostName) hostEl.innerHTML = hostName;
       // Your rank: not under a leader's fighter, where it would read as theirs.
       const rank = host ? null : (view.rank ?? null);
       const chipKey = rankChipKey(rank);

@@ -104,10 +104,20 @@ function measure(page: Page) {
       // The fighter on show, or in a Roulette room the reel in its place.
       splash: R(q(".pr-splash, .pr-roulette")),
       cta: R(q(".pr-cta-row")),
-      tiles: [...room.querySelectorAll<HTMLElement>(".pr-tile")].map((t) => ({
-        id: t.dataset.pickFocus!,
-        box: R(t),
-      })),
+      // The fighters' rows (on a small phone they scroll sideways: a tile
+      // scrolled out of the row's own box is not on show).
+      grid: room.querySelector(".pr-grid")
+        ? R(room.querySelector(".pr-grid")!)
+        : null,
+      tiles: [...room.querySelectorAll<HTMLElement>(".pr-tile")].map((t) => {
+        const g = room.querySelector(".pr-grid")!.getBoundingClientRect();
+        const r = t.getBoundingClientRect();
+        return {
+          id: t.dataset.pickFocus!,
+          box: R(t),
+          shown: r.left >= g.left - 0.5 && r.right <= g.right + 0.5,
+        };
+      }),
       seats: [
         ...room.querySelectorAll<HTMLElement>(
           ".pr-side .pr-seat, .pr-side .room-seat.is-open",
@@ -180,7 +190,9 @@ function problems(m: M, size: Size) {
     out.push("the top bar overlaps the columns");
   if (!within(m.splash, m.center)) out.push(`splash outside the middle`);
   if (!within(m.cta, m.splash)) out.push(`Lock in outside the splash`);
-  for (const t of m.tiles)
+  if (m.grid && !within(m.grid, m.center))
+    out.push(`the fighters' rows outside the middle: ${f(m.grid)}`);
+  for (const t of m.tiles.filter((t) => t.shown))
     if (!within(t.box, m.center))
       out.push(
         `tile ${t.id} outside the middle: ${f(t.box)} / middle ${f(m.center)}`,

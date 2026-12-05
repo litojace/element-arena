@@ -117,6 +117,10 @@ function measure(page: Page) {
             row: R(s)!,
             art: R(s.querySelector(".pr-seat-art, .room-plus"))!,
             text: R(s.querySelector(".pr-seat-text, .room-seat-text"))!,
+            // The name's own box: the column names and states share (the
+            // text keeps room for the portrait badged on the pick's corner
+            // in its padding).
+            name: R(s.querySelector(".pr-seat-text > b, .room-seat-text"))!,
             state: R(s.querySelector(".pr-state")),
             cut: [
               ...s.querySelectorAll<HTMLElement>(
@@ -163,7 +167,7 @@ function misaligned(m: M) {
           `${name}: pictures not in one column: ${taken.map((s) => `${s.art.x}+${s.art.w}`)}`,
         );
       const textEdge = (b: Box) => (side.theirs ? b.x + b.w : b.x);
-      if (spread(taken.map((s) => textEdge(s.text))) > 1)
+      if (spread(taken.map((s) => textEdge(s.name))) > 1)
         out.push(`${name}: names not in one column`);
       for (const s of taken) {
         if (!near(mid(s.art), mid(s.row)))
@@ -172,7 +176,7 @@ function misaligned(m: M) {
           );
         if (!near(mid(s.text), mid(s.row), 1.5))
           out.push(`${name}: name and state off the row's middle`);
-        if (s.state && !near(textEdge(s.state), textEdge(s.text)))
+        if (s.state && !near(textEdge(s.state), textEdge(s.name)))
           out.push(`${name}: state tag not in the names' column`);
       }
     }
