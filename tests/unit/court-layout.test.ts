@@ -89,6 +89,36 @@ describe("the redesigned courts", () => {
       Math.max(w.y - y, 0, y - (w.y + w.h)),
     );
 
+  // Practice and rooms with an old build start fighters on fixed spots
+  // (simulation.ts: duel and 2v2 sides, the free-for-all corners).
+  const FIXED_SPOTS = [
+    [260, 450],
+    [1340, 450],
+    [260, 330],
+    [260, 570],
+    [1340, 330],
+    [1340, 570],
+    [260, 250],
+    [1340, 650],
+    [1340, 250],
+    [260, 650],
+  ] as const;
+  for (const id of ARENA_ROTATION)
+    it(`${id}: the fixed starting spots are clear of every block and hazard`, () => {
+      for (const [x, y] of FIXED_SPOTS) {
+        for (const w of allWalls(id))
+          expect(
+            gap(x, y, w),
+            `${x},${y} by ${JSON.stringify(w)}`,
+          ).toBeGreaterThan(RULES.radius + 20);
+        for (const h of ARENAS[id].hazards)
+          expect(
+            Math.hypot(x - h.x, y - h.y),
+            `${x},${y} by ${h.kind}`,
+          ).toBeGreaterThan(h.radius + RULES.radius);
+      }
+    });
+
   for (const id of ARENA_ROTATION) {
     it(`${id}: every block and hazard has its half-turn twin`, () => {
       const walls = allWalls(id);

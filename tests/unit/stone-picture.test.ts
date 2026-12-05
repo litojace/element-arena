@@ -41,15 +41,24 @@ describe("stone blocks: what you see is what's solid", () => {
 });
 
 describe("court blocks come from the court as laid out", () => {
-  const ids = ["classic", "tide-pools", "ember-forge", "shifting-ruins"] as const;
+  const ids = [
+    "classic",
+    "tide-pools",
+    "ember-forge",
+    "shifting-ruins",
+  ] as const;
 
   it("frames every block of every court, old layouts included, over its footprint", () => {
     for (const id of ids)
       for (const layout of [ARENAS[id], LEGACY_ARENAS[id]])
         for (const { o } of courtBlocks(layout)) {
           const f = courtBlockFrame(o);
-          expect([f.x + BLOCK_PAD, f.y + BLOCK_PAD, f.w - 2 * BLOCK_PAD, f.h - 2 * BLOCK_PAD])
-            .toEqual([o.x, o.y, o.w, o.h]);
+          expect([
+            f.x + BLOCK_PAD,
+            f.y + BLOCK_PAD,
+            f.w - 2 * BLOCK_PAD,
+            f.h - 2 * BLOCK_PAD,
+          ]).toEqual([o.x, o.y, o.w, o.h]);
         }
   });
 
@@ -61,7 +70,9 @@ describe("court blocks come from the court as laid out", () => {
           layout.shifting ? [layout.shifting.rect] : [],
         );
         if (layout.shifting) expect(list.at(-1)!.shifting).toBe(true);
-        expect(list.filter((b) => !b.shifting).map((b) => b.o)).toEqual(layout.obstacles);
+        expect(list.filter((b) => !b.shifting).map((b) => b.o)).toEqual(
+          layout.obstacles,
+        );
       }
   });
 
