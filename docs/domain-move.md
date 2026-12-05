@@ -56,19 +56,19 @@ session until they redirect.
 
 ### Steps
 
-| #   | Step                                                                                                                                                                                                                                                                                                                           | Who              | Undo                                       |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------ |
-| 1   | Render custom domains: `play.tussletails.com` on the game's Static Site (`2D-POKEMON`); `tussletails.com` and `www.tussletails.com` (redirect to the apex) on `element-arena-site`                                                                                                                                             | session          | remove the domains                         |
-| 2   | Cloudflare, zone `tussletails.com`: `CNAME play → twod-pokemon.onrender.com`, `CNAME @ → element-arena-site.onrender.com`, `CNAME www → element-arena-site.onrender.com`, all DNS only (grey)                                                                                                                                  | session          | delete the records                         |
-| 3   | Check HTTPS on the three hosts, then `/sw.js`, `/privacy.html`, `/support.html`, `/?room=` on `play.`                                                                                                                                                                                                                          | session          |                                            |
-| 4   | Render web service `element-arena`: `CLIENT_ORIGIN=https://play.tussletails.com,https://play.elementarenausa.com` (redeploys, matches drain)                                                                                                                                                                                   | session          | back to `https://play.elementarenausa.com` |
-| 5   | Supabase → Authentication → URL Configuration: Site URL `https://play.tussletails.com`; add Redirect URLs `https://play.tussletails.com/**` and `https://tussletails.com/**`; keep the `elementarenausa.com` ones                                                                                                              | owner            | Site URL back                              |
-| 6   | Merge the code PR (FULL lane: `render.yaml`): links, share card (TUSSLETAILS.COM), privacy and support pages, email templates, the move itself                                                                                                                                                                                 | session          | revert                                     |
-| 7   | Render env: game Static Site `VITE_SITE_URL=https://play.tussletails.com` (redeploy: from this build the old address moves players); website `SITE_GAME_URL=https://play.tussletails.com/`                                                                                                                                     | session          | set back, redeploy                         |
-| 8   | Check on `play.tussletails.com`: guest carried over from the old address keeps its account; signed-in player arrives signed in; sign up, sign in, forgot password, `?room=` invite, a match, install, privacy and support                                                                                                      | session          |                                            |
-| 9   | Supabase email templates: paste the four from `supabase/templates/` (their links and pictures now use `play.tussletails.com`)                                                                                                                                                                                                  | owner            |                                            |
-| 10  | iPhone: Xcode Cloud workflow variable `VITE_SITE_URL=https://play.tussletails.com`; App Store Connect privacy and support URLs to `https://play.tussletails.com/privacy.html` and `/support.html`                                                                                                                              | owner            |                                            |
-| 11  | Later, with the owner's OK: Cloudflare 301 from `elementarenausa.com` and `play.elementarenausa.com` to the same path on `tussletails.com`, except `elementarenausa.com/social/*` until the Instagram plan's `mediaBase` moves (Meta fetches each picture from there at post time) and Render's `/.well-known/acme-challenge/` | owner or session | turn the rule off                          |
+| #   | Step                                                                                                                                                                                                                                                                                                                                                  | Who              | Undo                                       |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ------------------------------------------ |
+| 1   | Render custom domains: `play.tussletails.com` on the game's Static Site (`2D-POKEMON`); `tussletails.com` and `www.tussletails.com` (redirect to the apex) on `element-arena-site`                                                                                                                                                                    | session          | remove the domains                         |
+| 2   | Cloudflare, zone `tussletails.com`: `CNAME play → twod-pokemon.onrender.com`, `CNAME @ → element-arena-site.onrender.com`, `CNAME www → element-arena-site.onrender.com`, all DNS only (grey)                                                                                                                                                         | session          | delete the records                         |
+| 3   | Check HTTPS on the three hosts, then `/sw.js`, `/privacy.html`, `/support.html`, `/?room=` on `play.`                                                                                                                                                                                                                                                 | session          |                                            |
+| 4   | Render web service `element-arena`: `CLIENT_ORIGIN=https://play.tussletails.com,https://play.elementarenausa.com` (redeploys, matches drain)                                                                                                                                                                                                          | session          | back to `https://play.elementarenausa.com` |
+| 5   | Supabase → Authentication → URL Configuration: Site URL `https://play.tussletails.com`; add Redirect URLs `https://play.tussletails.com/**` and `https://tussletails.com/**`; keep the `elementarenausa.com` ones                                                                                                                                     | owner            | Site URL back                              |
+| 6   | Merge the code PR (FULL lane: `render.yaml`): links, share card (TUSSLETAILS.COM), privacy and support pages, email templates, the move itself                                                                                                                                                                                                        | session          | revert                                     |
+| 7   | Render env: game Static Site `VITE_SITE_URL=https://play.tussletails.com` (redeploy: from this build the old address moves players); website `SITE_GAME_URL=https://play.tussletails.com/`                                                                                                                                                            | session          | set back, redeploy                         |
+| 8   | Check on `play.tussletails.com`: guest carried over from the old address keeps its account; signed-in player arrives signed in; sign up, sign in, forgot password, `?room=` invite, a match, install, privacy and support                                                                                                                             | session          |                                            |
+| 9   | Supabase email templates: paste the four from `supabase/templates/` (their links and pictures now use `play.tussletails.com`)                                                                                                                                                                                                                         | owner            |                                            |
+| 10  | iPhone: Xcode Cloud workflow variable `VITE_SITE_URL=https://play.tussletails.com`; App Store Connect privacy and support URLs to `https://play.tussletails.com/privacy.html` and `/support.html`                                                                                                                                                     | owner            |                                            |
+| 11  | Done 4 Dec (Progress, below). With the owner's OK: Cloudflare 301 from `elementarenausa.com` and `play.elementarenausa.com` to the same path on `tussletails.com`, except `elementarenausa.com/social/*` until the Instagram plan's `mediaBase` moves (Meta fetches each picture from there at post time) and Render's `/.well-known/acme-challenge/` | owner or session | turn the rule off                          |
 
 A 301 on `play.elementarenausa.com` (step 11) ends the hand-off: a redirect
 from Cloudflare never runs the page, so a player who hasn't opened the old
@@ -132,25 +132,25 @@ before step 7 and not since (`auth.sessions.refreshed_at`).
     - rule `388bbf2d…`: `http.host eq "play.elementarenausa.com"` →
       `concat("https://play.tussletails.com", http.request.uri.path)`;
     - rule `630188d0…`: `elementarenausa.com` and `www.` →
-      `concat("https://tussletails.com", http.request.uri.path)`, **except
-      `/social/`**, where Meta fetches the Instagram plan's pictures
-      (`mediaBase`). The Instagram session was asked to move `mediaBase` to
-      `https://tussletails.com/social/` (same files); drop the exception
-      once that is on main.
+      `concat("https://tussletails.com", http.request.uri.path)`. Until
+      4 Dec, ~6:15 PM PT it left out `/social/`, where Meta fetched the
+      Instagram plan's pictures; the plan's `mediaBase` moved to
+      `https://tussletails.com/social/` (#900, 1:42 PM PT) and the exception
+      came out once that evening's 5:52 PM PT posts were up.
     - Both leave `/.well-known/acme-challenge/` on Render, which renews the
       old hosts' certificates (needed to undo).
   - The `elementarenausa.com`, `www` and `play` CNAMEs are **Proxied**
     (orange); the universal certificate covers `*.elementarenausa.com`
     (until 23 Feb 2027). The mail records are untouched.
-  - A cache rule (`http_request_cache_settings`, rule `d21b4fae…`) bypasses
-    Cloudflare's cache for `elementarenausa.com/social/`, so a retaken
-    picture never reaches Meta stale.
+  - A cache rule that kept `elementarenausa.com/social/` out of Cloudflare's
+    cache while Meta still fetched from there was deleted with the
+    exception; the zone has no cache rules.
   - Checked: `play…/?room=TEST`, `/privacy.html?x=1`, `/sw.js` and
     `?auth=email-confirmed` land on the same path and query on
     `play.tussletails.com`; `http://` too; the website's `/`, `/support/`
-    and `/account/?a=1` on `tussletails.com`; `/social/…jpg` answers 200
-    with the same bytes as `tussletails.com/social/`; the ACME path reaches
-    Render (404).
+    and `/account/?a=1` on `tussletails.com`; the ACME path reaches Render
+    (404). After the exception came out, `/social/…jpg` answers 301 to the
+    same file on `tussletails.com`.
   - Search: the game's page names `https://play.tussletails.com/` as its
     canonical and the website carries `WebSite` structured data (#899).
     The owner filed Search Console's Change of address from

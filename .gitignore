@@ -20,5 +20,8 @@ __pycache__/
 /instagram/
 /instagram-clips/
 
+# The PvP promo video (scripts/pvp-video): rendered on demand.
+/pvp-video/
+
 # README pictures before WebP (scripts/readme): rendered on demand.
 /readme-shots/
