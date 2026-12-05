@@ -2568,17 +2568,20 @@ for (const character of Object.values(CHARACTERS)) {
   }
 }
 for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
-/** Seconds between basic attacks, including Kindle. */
 /**
- * Duel tuning, for duels only, in the same form as TEAM_TUNING: health × f
- * and basic-attack interval ÷ √f (rounded to 5 ms). PVP_HEALTH's longer
- * rounds moved some champions' Hard duels (24 games a pairing: Glacelle and
- * Mossloth −10 points, Voltkit +9, Cindrake +8, Pyranda +7); these bring each
- * back to its rate before the change, within the measurement's noise
- * (docs/balance-notes.md, "Longer rounds"). Factors within 1.5% of 1 are
- * left out. Raids and the Spire never read it.
+ * Duel tuning, a PvP-only correction for the longer rounds (PVP_HEALTH), in
+ * the same form as TEAM_TUNING: health × f and basic-attack interval ÷ √f
+ * (rounded to 5 ms). CHARACTERS stays the primary duel number; a champion is
+ * listed here only when 30% more health moved its duels away from where they
+ * were, measured with Expert (no look-ahead) and Hard bots on random courts
+ * and tuned back to each champion's rate before the change. Factors within
+ * 1.5% of 1 are left out (docs/balance-notes.md, "Longer rounds"). Raids and
+ * the Spire never read it.
  */
-export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {};
+export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
+  terradon: 1.045,
+  shadopus: 0.982,
+};
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
  * same form as the duel tuning, health × f and basic-attack interval ÷ √f
