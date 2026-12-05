@@ -136,6 +136,28 @@ earned in the game, not real money.
   the page's rules are rechecked on every battle HUD change, even a closed
   screen's (CLAUDE.md, "Keeping battles smooth"). The Lobby leaves the page
   during a match, so a den costs nothing there.
+- **It moves like a room, not a metronome** (owner, 5 Dec: _"thông minh và
+  tự nhiên hơn"_, smarter and more natural):
+  - **Each piece keeps its own tempo.** `moves()` writes `--s`, a tempo
+    from 0.8 to 1.25 drawn from the piece's class and delay (`tempo()` in
+    `kit.ts`), and every loop's length is multiplied by it. Two flags side
+    by side drift in and out of step, and the same piece keeps its tempo every
+    time.
+  - **Loops are uneven on purpose:** a flame's seven steps, a glow that
+    swells fast and fades slow, a neon tube that stutters twice in 11 s, a
+    blink that is sometimes double, steam that leans and spreads.
+  - **Gusts cross the room.** Swaying pieces (`den-sway`, `den-sway-slow`)
+    add a second animation over their flutter, `den-gust`: a weak gust and
+    a strong one every 21 s, each dying away. `placeGusts()` in
+    `lobby-dens/index.ts` writes each piece's place across the den as
+    `--gx` (0 left, 1 right) once a drawing shows, and the gust's delay
+    follows it, so it reaches the left of the room first.
+  - **The stage stirs it.** A new fighter in the middle, or a friend
+    joining the party, adds `.is-stirred` for 3.4 s (`stirDen()`, called
+    from `lobby-screen.ts`): one extra gust over the swaying, travelling
+    left to right, and the flames flare once. The running loops carry on
+    where they were (`animation-composition: add`); a browser without it
+    keeps the plain flutter.
 - Nothing moves for **Reduce motion** (`:where([data-motion="reduced"])`),
   **Low graphics** or in a thumbnail (`.den-art.is-still`).
 - A free den moves a little, a level den more, a bought den the most.
@@ -207,7 +229,10 @@ much as a full den.
   at four screen sizes. It also covers:
   - the sheet's states, choosing and buying;
   - a guest in the leader's den, and the icon folding away on the Plaza;
-  - each den drawing and moving, and Reduce motion stopping them;
+  - each den drawing and moving, and Reduce motion stopping them (a new
+    fighter doesn't stir a still den);
+  - pieces on their own tempos, gusts placed left to right, and a new
+    fighter stirring the den without restarting what was moving;
   - the den resting from a tap and under a sheet, and moving again when
     you linger;
   - a den you choose moving at once, even right after another screen;

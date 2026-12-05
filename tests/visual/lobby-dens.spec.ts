@@ -444,6 +444,11 @@ test("Reduce motion and Low graphics keep the den still", async ({
     expect(await moving()).toBeGreaterThan(0);
     await askReducedMotion(page, true);
     await expect.poll(moving).toBe(0);
+    // A new fighter in the middle doesn't stir a still den either.
+    await page.click('[data-lobby-step="1"]');
+    await page.waitForTimeout(300);
+    await expect(page.locator("#lobby-den")).not.toHaveClass(/is-stirred/);
+    expect(await moving()).toBe(0);
   } finally {
     await context.close();
   }
@@ -640,6 +645,92 @@ test("the den moves while you linger and rests while you go from screen to scree
   await expect
     .poll(running, { timeout: 15_000, intervals: [500] })
     .toBeGreaterThan(0);
+  expect(errors).toEqual([]);
+});
+
+test("the den moves like a room, not a metronome, and stirs when the stage changes", async ({
+  page,
+}) => {
+  // The owner (5 Dec) asked for den motion that feels smart and natural:
+  // each piece keeps its own tempo, gusts cross the room from left to
+  // right, and a new fighter in the middle (or a friend joining) stirs it
+  // (lobby-dens index.ts placeGusts and stirDen, lobby-dens.css).
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 844, height: 390 });
+  await skipTour(page);
+  await page.addInitScript(() => {
+    (window as any).__dens = { den: "club", owned: [] };
+  });
+  const errors = await openLobby(page);
+  await expect.poll(() => shownDen(page)).toBe("club");
+  const den = page.locator("#lobby-den");
+  await expect(den).toHaveAttribute("data-gusts", "club");
+  const pieces = await page.evaluate(() =>
+    [
+      ...document.querySelectorAll<HTMLElement>(
+        "#lobby-den .den-sway, #lobby-den .den-sway-slow",
+      ),
+    ].map((el) => {
+      const r = el.getBoundingClientRect();
+      return {
+        x: r.x + r.width / 2,
+        s: Number(el.style.getPropertyValue("--s")),
+        gx: Number(el.style.getPropertyValue("--gx")),
+      };
+    }),
+  );
+  expect(pieces.length).toBeGreaterThan(4);
+  // Tempos differ from piece to piece, within a gentle range.
+  for (const p of pieces) {
+    expect(p.s).toBeGreaterThanOrEqual(0.8);
+    expect(p.s).toBeLessThanOrEqual(1.25);
+  }
+  expect(new Set(pieces.map((p) => p.s)).size).toBeGreaterThan(
+    pieces.length / 2,
+  );
+  // A gust reaches a piece on the left before one on the right.
+  const byX = [...pieces].sort((a, b) => a.x - b.x);
+  for (let i = 1; i < byX.length; i++)
+    expect(byX[i].gx).toBeGreaterThanOrEqual(byX[i - 1].gx);
+  expect(byX[0].gx).toBeLessThan(byX[byX.length - 1].gx);
+  for (const p of pieces) {
+    expect(p.gx).toBeGreaterThanOrEqual(0);
+    expect(p.gx).toBeLessThanOrEqual(1);
+  }
+
+  /** The sway animations running now: name and start time, per piece. */
+  const sway = () =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter(
+          (a) =>
+            a.playState === "running" &&
+            (
+              (a.effect as KeyframeEffect | null)?.target as Element | null
+            )?.matches?.("#lobby-den :is(.den-sway, .den-sway-slow)"),
+        )
+        .map((a) => ({
+          name: (a as CSSAnimation).animationName,
+          start: a.startTime,
+        })),
+    );
+  await expect.poll(async () => (await sway()).length).toBeGreaterThan(0);
+  const steady = (await sway()).filter((a) => a.name !== "den-stir");
+  expect(steady.some((a) => a.name === "den-gust")).toBe(true);
+  // The next fighter stirs the room: an extra gust over the swaying that
+  // was already going, which carries on where it was.
+  await page.click('[data-lobby-step="1"]');
+  await expect(den).toHaveClass(/is-stirred/);
+  await expect
+    .poll(
+      async () => (await sway()).filter((a) => a.name === "den-stir").length,
+    )
+    .toBeGreaterThan(0);
+  const during = (await sway()).filter((a) => a.name !== "den-stir");
+  expect(during).toEqual(steady);
+  // It settles on its own.
+  await expect(den).not.toHaveClass(/is-stirred/, { timeout: 6000 });
   expect(errors).toEqual([]);
 });
 

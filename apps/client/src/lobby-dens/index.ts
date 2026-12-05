@@ -88,10 +88,84 @@ export async function showDen(
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
+  delete box.dataset.gusts;
+  placeGusts(box);
   setClocks(box);
   keepClocks();
   return true;
 }
+
+/** What a gust or a stir moves (lobby-dens.css). */
+const WINDBLOWN = ".den-sway, .den-sway-slow, .den-flicker";
+/**
+ * Where each piece the wind moves stands across the den, 0 (left) to 1
+ * (right), as its --gx: a gust reaches it that much later, so it crosses
+ * the room instead of striking everything at once (lobby-dens.css). Read
+ * once per drawing, when the den is on screen: a hidden den (the Plaza, a
+ * still thumbnail) waits until it shows (stirDen, the Lobby's update).
+ */
+export function placeGusts(box: HTMLElement) {
+  const den = box.dataset.den;
+  if (!den || box.dataset.gusts === den || box.classList.contains("is-still"))
+    return;
+  // Never a layout read while a battle runs (the Lobby updates behind it).
+  if (document.body.classList.contains("battle-active")) return;
+  const svg = box.querySelector<SVGSVGElement>(":scope > svg");
+  const whole = svg?.getBoundingClientRect();
+  if (!svg || !whole || whole.width < 1) return;
+  const pieces = Array.from(svg.querySelectorAll<SVGElement>(WINDBLOWN));
+  // Every box read first, then every --gx written: one layout, not one each.
+  const at = pieces.map((piece) => {
+    const r = piece.getBoundingClientRect();
+    return (r.left + r.width / 2 - whole.left) / whole.width;
+  });
+  pieces.forEach((piece, i) =>
+    piece.style.setProperty(
+      "--gx",
+      String(Math.round(Math.min(1, Math.max(0, at[i])) * 100) / 100),
+    ),
+  );
+  box.dataset.gusts = den;
+}
+
+const stirs = new WeakMap<
+  HTMLElement,
+  { since: number; timer: ReturnType<typeof setTimeout> }
+>();
+/**
+ * Something happened on the stage (a new fighter in the middle, a friend
+ * joining): a gust crosses the den and its flames flare, once (owner,
+ * 5 Dec: "thông minh"). Nothing for Reduce motion or Low graphics, where
+ * the den stands still (lobby-dens.css).
+ */
+export function stirDen(box: HTMLElement) {
+  if (!box.firstElementChild || box.classList.contains("is-still")) return;
+  placeGusts(box);
+  const now = performance.now();
+  const was = stirs.get(box);
+  if (was) clearTimeout(was.timer);
+  // A stir already going loops on (lobby-dens.css): keep it, and let it
+  // run whole loops, so the class goes between two gusts, never in one.
+  const since = was?.since ?? now;
+  const loops = Math.max(1, Math.ceil((now - since) / STIR_MS + 1));
+  box.classList.add("is-stirred");
+  stirs.set(box, {
+    since,
+    timer: setTimeout(
+      () => {
+        box.classList.remove("is-stirred");
+        stirs.delete(box);
+      },
+      since + loops * STIR_MS - now,
+    ),
+  });
+}
+/**
+ * How long a stir stays: one loop of den-stir and den-flare in
+ * lobby-dens.css (3.4 s), whose motion ends by 2.4 s plus the 0.9 s a gust
+ * takes to cross the room.
+ */
+export const STIR_MS = 3400;
 
 /**
  * Turn the hands of every den clock under `root` to the device's time now
