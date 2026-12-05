@@ -44,6 +44,7 @@ import { t } from "./i18n";
 import { rewardName, seasonLook } from "./cosmetic-names";
 import { elementName } from "./ui/components";
 import { showDen } from "./lobby-dens";
+import { mountLobbyPet, type LobbyPetLook } from "./pets/lobby-pet";
 import type { DenId } from "../../../packages/shared/src/lobby-dens";
 
 /**
@@ -350,6 +351,11 @@ export interface LobbyView {
   rank?: RankChip | null;
   /** The den behind the party (lobby-dens.ts): the leader's in their party. */
   den?: DenId;
+  /**
+   * The pet you take along (docs/pets.md, "In the Lobby"): it stands beside
+   * your fighter. None in someone else's party (their leader stands there).
+   */
+  pet?: LobbyPetLook | null;
 }
 export interface LobbyOptions {
   onAction(action: LobbyAction): void;
@@ -650,6 +656,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.body.classList.add("hub-screen");
   const $ = <T extends HTMLElement>(id: string) =>
     layer.querySelector<T>(`#${id}`)!;
+  // The pet you take along, beside your fighter (pets/lobby-pet.ts).
+  const pet = mountLobbyPet($("lobby-fighter"));
   // Golden Hour (golden-hour.ts): a sticker on PLAY from a few hours before
   // it starts to its end, with the time left. Text only, a few times a
   // minute.
@@ -867,6 +875,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (now < movingUntil || options.reduced) return;
     const ms = QUIP_MOVE_MS[quip.move];
     movingUntil = now + ms;
+    // Its pet joins in: a hop, a cheer once you keep poking.
+    pet.play(taps.length >= 4 ? "cheer" : "hop");
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
     if (rig?.play(quip.move, ms)) return;
@@ -1009,6 +1019,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (cardsColumn.hasAttribute("data-ui-covered"))
       layer.classList.remove("lobby-arriving");
     rig?.suspend(covered);
+    pet.suspend(covered);
     for (const seat of seatRigs) seat?.suspend(covered);
     // PLAY's glint rests while the Lobby is covered (glint.ts).
     if (!covered) wakeGlint();
@@ -1375,6 +1386,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     update(view) {
       partySize = view.partySize;
       listModes();
+      pet.set(view.pet);
+      // With friends the row makes room for it (themes/poster/lobby-pet.css).
+      layer
+        .querySelector(".lobby-party")!
+        .classList.toggle("has-pet", !!pet.canvas);
       // The middle of the stage: your fighter, or your party's leader.
       const host = view.host;
       const character = host?.character ?? view.character;
@@ -1624,6 +1640,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         parked = { rig, key: artKey };
       } else rig?.();
       rig = undefined;
+      pet.destroy();
       for (const seat of seatRigs.splice(0)) seat?.();
       clearTimeout(bubbleTimer);
       clearTimeout(hopTimer);

@@ -33,10 +33,21 @@ const OUT = "readme-shots";
 // A notched iPhone in landscape (iPhone 14: 47 pt each side, 21 pt home bar).
 Object.assign(INSET, { left: 47, right: 47, bottom: 21, top: 0 });
 
+/** The Lobby, with the pet the player takes along beside their fighter. */
 const lobby: Scene = {
   name: "lobby",
   caption: "",
   async capture(page) {
+    await shopServer(page, {
+      pets: {
+        pets: {
+          sproutling: { adopted: true, trialUsed: true, powerUntil: null },
+        },
+        skins: ["pet-sproutling-grove"],
+        active: "sproutling",
+        wearing: { sproutling: "pet-sproutling-grove" },
+      },
+    });
     await openLobby(page);
     await phone(page);
     await page.waitForTimeout(2500);

@@ -3643,6 +3643,9 @@ function lobbyView() {
     den: lead
       ? (lead.den ?? DEFAULT_DEN)
       : (accountsUI.dens?.den ?? DEFAULT_DEN),
+    // The pet you take along stands with your fighter (lobby-pet.ts); not
+    // in someone else's party, where their leader takes the middle.
+    pet: lead ? null : accountsUI.companion,
   };
 }
 /**
@@ -11568,6 +11571,8 @@ accountsUI = new AccountUI({
       accountsUI?.economy?.journey ?? null,
       accountsUI ? (lobbySpire()?.key ?? null) : null,
       accountsUI?.dens ?? null,
+      // The pet that stands with your fighter (Take along in the Shop).
+      accountsUI?.companion ?? null,
     ]);
     // An open den sheet shows your new dens, level and coins.
     refreshDenPicker(denHooks);

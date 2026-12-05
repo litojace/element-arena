@@ -16,6 +16,7 @@ Code:
 - The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts` and `themes/poster/pets.css`.
 - In the Plaza: `apps/client/src/plaza/plaza-pets.ts` (drawn by `plaza-scene.ts`); the server reads the pet into the Plaza profile (`apps/server/src/plaza-appearance.ts`).
 - On the Plaza's card: `apps/client/src/pets/pet-badge.ts` (drawn by `plaza-scene.ts`).
+- In the Lobby, beside your fighter: `apps/client/src/pets/lobby-pet.ts` and `themes/poster/lobby-pet.css`.
 - The art painted once per skin for the battle and the Plaza: `apps/client/src/pets/pet-paint.ts` (whole, and part by part: `paintPetParts`).
 - Moving part by part, like a fighter: `apps/client/src/pets/pet-rig.ts` (the art's parts: `petLayers` in `pet-art.ts`).
 
@@ -195,6 +196,47 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   - its parts move while it stands;
   - both popups appear;
   - they are gone within 1.8 s.
+
+## In the Lobby
+
+The pet you take along stands with your fighter in the Lobby (owner, 5 Dec
+2026: "pet vô lobby đứng với tướng luôn ... canh chỉnh vị trí + personal
+space cho tướng"), so a glance says which pet comes into the match.
+
+- **Who:** the pet you take along (`PetState.active`, woken once), in the
+  skin it wears: `accountsUI.companion`, loaded with your profile at login
+  (`/api/pets`) and changed at once by _Take along_ or _Put away_ in the
+  Shop. Like a match (`arena_my_pet`), it shows whether or not its power is
+  awake: the companion is kept for good, only the power runs out. None in
+  someone else's party, where their leader stands in the middle.
+- **Where** (`themes/poster/lobby-pet.css`): close on your fighter's left
+  (owner, 5 Dec: "đứng sát sát vô tướng xíu để tiết kiệm space"), a little
+  behind: its feet a step up the floor from the fighter's shadow, drawn
+  under the fighter's edge, so it never covers the fighter; its box 40% of
+  the fighter's (it draws about a third of the fighter's height). Alone, it
+  stands in the room the left seat leaves; the INVITE keeps the right. With
+  friends the row takes 0.18 of a fighter more on your left for it,
+  everyone a little smaller.
+- **Moving** (`pets/lobby-pet.ts`): in one spot, never wandering (owner,
+  5 Dec: "đừng cho nó chạy lung tung, chỉ cần đứng 1 chỗ lâu lâu làm mấy
+  hành động"). Part by part as in the Plaza: it breathes, blinks, looks
+  about, stands three-quarters turned to its champion, turns its face to
+  you every 8–14 s, and every 10–16 s does one small trick where it stands
+  (a hop, a giggle, a heart or a cheer). Every pet stands on the floor
+  there, a floating skin too: pets fly only on the move, and land when
+  their champion stands. A tap on your fighter makes it hop (a cheer after
+  four taps).
+- **Cheap:** one canvas the size of the pet, about nine images a frame,
+  stopped while a screen covers the Lobby. Measured in the cloud
+  container's Chromium (844×390, 5 s): about 7 ms more script a second
+  (0.12 ms a frame), the frame rate unchanged at 60. With Reduce motion or
+  at Low graphics it is one still picture, drawn once, turned to its
+  champion.
+- **Tests:** `tests/visual/lobby-pet.spec.ts` at 667×375, 844×390,
+  852×393 with the Dynamic Island and 1280×720: its size and place, close
+  beside the fighter and drawn under it, in one spot, a button, a card, a friend or a safe area; that it
+  moves; parties of two to four; none without a pet; Take along and Put
+  away in the Shop; Reduce motion and Low graphics.
 
 ## In the Plaza and on cards
 
