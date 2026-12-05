@@ -842,9 +842,11 @@ describe("play-test (bot raiders vs the floors)", () => {
     mine: Record<string, number>,
   ) => blessingOffer(a.spire.seed, f, seat, mine)[0];
   it("floor 1 is cleared solo every time; floor 9 less often; and floors take longer", () => {
+    // 24 seeds: floor 9 is cleared about one time in seven (30 to 36 of
+    // 216 seeds), so six seeds missed it entirely about a third of the time.
     const rate = (floor: number) => {
-      const runs = [1, 2, 3, 4, 5, 6].map((s) =>
-        playFloor(floor, ["halcyra"], s),
+      const runs = Array.from({ length: 24 }, (_, i) =>
+        playFloor(floor, ["halcyra"], i + 1),
       );
       return {
         rate: runs.filter((r) => r.cleared).length / runs.length,
