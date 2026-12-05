@@ -3,9 +3,13 @@ import {
   CURRENT_HOLD,
   ARENAS,
   ARENA_ROTATION,
+  drawCourt,
   COMBOS,
   hazardAbility,
-  obstaclesAt,
+  wallsAt,
+  isLegacyCourt,
+  LEGACY_ARENAS,
+  type CourtLayout,
   shiftingUp,
   useObstacles,
   useSpeedScale,
@@ -85,6 +89,7 @@ import {
 } from "../../../packages/shared/src/index.js";
 import { chooseRite, type BotBrain } from "./bot.js";
 import { projectileContact } from "./projectile-collision.js";
+import { planSpawns, rushGoalsFor } from "./spawns.js";
 import { segmentClear } from "../../../packages/shared/src/raid-volley.js";
 /** Free-for-all starting corners (seat order), opposite corners first. */
 const FFA_SPAWNS = [
@@ -358,7 +363,18 @@ export class Arena {
   /** Arena for this match. Real rooms rotate (`rotateArenas`); tests stay on Classic. */
   arenaId: ArenaId = "classic";
   rotateArenas = false;
-  private arenaTurn = -1;
+  /** The court this room played last (the next draw skips it). */
+  private lastCourt?: ArenaId;
+  /** Can this seat's client read a court from the match state (it sent
+   * `courts: 1`)? The server sets this; bots always can. */
+  courtsCapable: (id: string) => boolean = () => true;
+  /** This match plays today's courts as old builds know them
+   * (LEGACY_ARENAS): a seated client can't read a court from the state. */
+  legacyCourts = false;
+  /** Orb Rush goals this round when not `rushGoals(mode)` (free-for-all on a court). */
+  courtGoals?: Vec[];
+  /** The layout sent in the state, made once per match. */
+  private courtSent?: CourtLayout;
   /** When the live round began: hazards and the shifting wall run from here. */
   hazardClock = 0;
   players: Fighter[] = [];
@@ -613,10 +629,26 @@ export class Arena {
       if (!this.chosen.has(p.id)) this.chosen.set(p.id, p.character);
     if (this.rule("calm")) this.arenaId = "classic";
     else if (this.rotateArenas && !this.practice) {
-      if (this.arenaTurn < 0)
-        this.arenaTurn = Math.floor(this.random() * ARENA_ROTATION.length);
-      this.arenaId = ARENA_ROTATION[this.arenaTurn++ % ARENA_ROTATION.length];
+      // A random court each match, never the one this room just played.
+      this.arenaId = drawCourt(ARENA_ROTATION, this.lastCourt, this.random);
+      this.lastCourt = this.arenaId;
     }
+    this.legacyCourts =
+      this.playsCourts() &&
+      !this.practice &&
+      this.players.some(
+        (p) => !this.bots.has(p.id) && !this.courtsCapable(p.id),
+      );
+    // The court it plays, legacy or not: a new build in a room with an old
+    // one draws what the server plays; old builds ignore the key.
+    const layout = this.layout();
+    this.courtSent = this.playsCourts()
+      ? {
+          obstacles: layout.obstacles,
+          hazards: layout.hazards,
+          ...(layout.shifting ? { shifting: layout.shifting } : {}),
+        }
+      : undefined;
     this.scores = Object.fromEntries(this.players.map((p) => [p.id, 0]));
     this.round = 1;
     this.winner = null;
@@ -688,26 +720,42 @@ export class Arena {
     this.nextGem = this.time + RULES.countdown + 1.5;
     for (const p of this.players) p.gems = 0;
     const slot = [0, 0];
+    // A court room: a fresh corner spot each round (spawns.ts). Tests,
+    // practice and rooms with an old build keep the fixed spots below.
+    const zones = ARENAS[this.arenaId].spawns;
+    const plan =
+      this.playsCourts() && !this.practice && !this.legacyCourts && zones
+        ? planSpawns(
+            zones,
+            this.layout(),
+            this.mode,
+            this.players.map((p) => ({ id: p.id, side: this.teamOf(p) })),
+            this.random,
+          )
+        : undefined;
+    this.courtGoals = plan ? rushGoalsFor(this.mode, plan) : undefined;
     for (const p of this.players) {
       const team = this.teamOf(p),
         index = this.mode === "ffa" ? 0 : slot[team]++;
       // Duel: one each side. 2v2: partners side by side, a lane apart.
       // Free-for-all: one corner each, facing the middle.
       const spot =
-        this.mode === "ffa"
+        plan?.spots.get(p.id) ??
+        (this.mode === "ffa"
           ? FFA_SPAWNS[team % FFA_SPAWNS.length]
           : {
               x: team === 0 ? 260 : 1340,
               y: this.mode === "teams" ? (index === 0 ? 330 : 570) : 450,
-            };
+            });
       Object.assign(p, {
         hp: p.out ? 0 : maxHealth(p.character, this.mode, this.players.length),
         x: spot.x,
         y: spot.y,
         vx: 0,
         vy: 0,
+        // Facing the middle from a corner; straight across from a side.
         angle:
-          this.mode === "ffa"
+          this.mode === "ffa" || plan
             ? Math.atan2(450 - spot.y, 800 - spot.x)
             : team === 0
               ? 0
@@ -2626,7 +2674,17 @@ export class Arena {
   }
   /** The court's own walls right now (modes with other courts override this). */
   courtWalls(): readonly Rect[] {
-    return obstaclesAt(this.arenaId, this.arenaTime());
+    return wallsAt(this.layout(), this.arenaTime());
+  }
+  /** Does this room play the PvP courts (raids and the arcade have their own)? */
+  protected playsCourts() {
+    return this.rotateArenas;
+  }
+  /** The court this match plays: as old builds know it in a legacy room. */
+  layout(): CourtLayout {
+    return this.legacyCourts && isLegacyCourt(this.arenaId)
+      ? LEGACY_ARENAS[this.arenaId]
+      : ARENAS[this.arenaId];
   }
   /** Walls right now; also makes them the ones collision uses. */
   walls() {
@@ -2636,7 +2694,7 @@ export class Arena {
   }
   /** Hazards, the shifting wall and the pools' slow, once per tick. */
   stepArena(dt: number) {
-    const def = ARENAS[this.arenaId];
+    const def = this.layout();
     const t = this.arenaTime(),
       before = t - dt;
     const alive = this.players.filter((p) => p.hp > 0 && !p.out);
@@ -4443,7 +4501,7 @@ export class Arena {
             x: 300 + this.random() * 1000,
             y: 120 + this.random() * 660,
           };
-          const goals = rushGoals(this.mode);
+          const goals = this.courtGoals ?? rushGoals(this.mode);
           if (
             blocked(spot.x, spot.y, 22) ||
             goals.some((g) => Math.hypot(g.x - spot.x, g.y - spot.y) < 260)
@@ -4454,7 +4512,7 @@ export class Arena {
           break;
         }
     }
-    const goals = rushGoals(this.mode);
+    const goals = this.courtGoals ?? rushGoals(this.mode);
     for (const p of this.players) {
       if (p.hp <= 0 || p.out) continue;
       this.gems = this.gems.filter((g) => {
@@ -4494,9 +4552,10 @@ export class Arena {
     }
     p.gems = (p.gems ?? 0) - n;
   }
-  /** Where orbs appear (a court with its own cover may move them off it). */
+  /** Where orbs appear: the court's own spots (off its cover and hazards),
+   * else the usual top and bottom middle. */
   orbSpots(): readonly Vec[] {
-    return ORB_SPOTS;
+    return this.layout().orbs ?? ORB_SPOTS;
   }
   /** Spawn healing orbs on schedule; the first fighter to touch one heals. */
   stepOrbs() {
@@ -4636,6 +4695,9 @@ export class Arena {
       roundLog: this.roundLog,
       matchId: this.matchId,
       arena: this.arenaId,
+      // Not in the lobby, whose hidden picks send each side a whole copy.
+      court: this.phase === "lobby" ? undefined : this.courtSent,
+      rushGoals: this.phase === "lobby" ? undefined : this.courtGoals,
       hazardClock: this.hazardClock,
     };
   }

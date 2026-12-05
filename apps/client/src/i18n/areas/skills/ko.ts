@@ -527,7 +527,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.coilemur-hot-coil": "뜨거운 코일",
   "skills.rite.coilemur-hot-coil.text": "코일 할퀴기 피해 12 → 14.",
   "skills.rite.coilemur-quick-lash": "빠른 채찍",
-  "skills.rite.coilemur-quick-lash.text": "자석 채찍 쿨타임 12초 → 9초.",
+  "skills.rite.coilemur-quick-lash.text": "자석 채찍 쿨타임 11초 → 9초.",
   "skills.rite.coilemur-superconductor": "초전도체",
   "skills.rite.coilemur-superconductor.text":
     "전자석이 25% 넓어지고 더 세게 끌어당겨요.",
@@ -647,7 +647,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.mossloth-wide-bubble.text":
     "나무늘보 타임의 버블이 20% 넓어져요.",
   "skills.rite.mossloth-lazier": "더 느긋하게",
-  "skills.rite.mossloth-lazier.text": "느긋한 자리바꿈 쿨타임 12초 → 9초.",
+  "skills.rite.mossloth-lazier.text": "느긋한 자리바꿈 쿨타임 11초 → 9초.",
   "skills.rite.mossloth-hard-seed": "단단한 씨앗",
   "skills.rite.mossloth-hard-seed.text": "씨앗 뱉기 피해 9 → 10.",
   "skills.rite.mossloth-deep-roots": "깊은 뿌리",

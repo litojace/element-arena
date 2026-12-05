@@ -21,6 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
@@ -219,6 +220,87 @@ def rounds_row(img, f):
     look.chip(img, x + 5 * 74 + 12, y - 12, "BEST OF 5", look.archivo(22), INK, "#8a8a96")
 
 
+def held_rites(f):
+    """Every rite each fighter holds at frame f, the viewer's fighter first."""
+    held = {p["id"]: p["rites"] for p in frames[f]["players"]}
+    return [(pid, tuple(held[pid])) for pid in sorted(held, key=lambda i: i != me_id)]
+
+
+ICON = 78  # a rite icon's side in the row, its badge included
+
+
+def rite_icon(rid):
+    """The game's own rite icon (rite-icons.spec.ts), lifted off the black
+    and white it was shot on: alpha from how much the two differ."""
+    if rid not in rite_icons:
+        base = folder / "rite-icons" / rid
+        try:
+            black = np.asarray(Image.open(f"{base}.black.png").convert("RGB"), float)
+            white = np.asarray(Image.open(f"{base}.white.png").convert("RGB"), float)
+        except FileNotFoundError:
+            rite_icons[rid] = None
+            return None
+        alpha = np.clip(255 - (white - black).mean(axis=2), 0, 255)
+        colour = np.clip(black * 255 / np.maximum(alpha, 1)[..., None], 0, 255)
+        rgba = np.dstack([colour, alpha]).astype(np.uint8)
+        rite_icons[rid] = Image.fromarray(rgba, "RGBA").resize((ICON, ICON), Image.LANCZOS)
+    return rite_icons[rid]
+
+
+rite_icons = {}
+
+
+def rites_row(img, f):
+    """Under the round marks, all match long: each rite a fighter holds so
+    far as the game's rite cards draw it (the icon of the skill it changes,
+    a badge for the kind of change) and what it changes in a few characters
+    ("5s › 6.5s", "+20%"), so a viewer always knows what each one carries.
+    The break's banner says each pick in words."""
+    held = held_rites(f)
+    if not any(r for _, r in held):
+        return
+    d = ImageDraw.Draw(img)
+    fnt, label, right = look.anton(30), look.anton(30), WIN_X + WIN
+    y = WIN_Y + WIN + 84
+    look.chip(img, WIN_X, y, "RITES SO FAR", look.archivo(22), GOLD, INK, pad=(12, 6))
+    y += 48
+    # Both names one width, so the rites start in one column.
+    widths = {pid: d.textlength(name[pid], font=fnt) for pid, _ in held}
+    widest = max(widths.values())
+
+    def short(rid):
+        rite = RITES.get(rid, {"name": rid, "tier": "minor", "short": ""})
+        return rite, rite.get("short") or rite["name"].upper()
+
+    def slot(rid):
+        return ICON + 8 + d.textlength(short(rid)[1], font=label) + 20
+
+    # The k-th rites of both fighters share a column when the columns fit
+    # the window's width; otherwise each row flows on its own.
+    columns = [max((slot(r[k]) for _, r in held if k < len(r)), default=0)
+               for k in range(max(len(r) for _, r in held))]
+    for pid, rites in held:
+        pad = (round(14 + (widest - widths[pid]) / 2), 4)
+        _, t, _, b = d.textbbox((0, 0), name[pid], font=fnt)
+        x, _ = look.plate(img, WIN_X, y + (ICON - (b - t + 8)) // 2, name[pid], fnt,
+                          colour[pid], INK, pad=pad)
+        start = x = x + 16
+        aligned = start + sum(columns) <= right
+        for k, rid in enumerate(rites):
+            rite, text = short(rid)
+            w = columns[k] if aligned else slot(rid)
+            if x + slot(rid) > right and x > start:
+                x, y = start, y + ICON + 10
+            icon = rite_icon(rid)
+            if icon is not None:
+                img.paste(icon, (int(x), y), icon)
+            l, t, r, b = d.textbbox((0, 0), text, font=label)
+            ink = HOT if rite["tier"] == "major" else WHITE
+            d.text((x + ICON + 8 - l, y + (ICON - (b - t)) / 2 - t), text, font=label, fill=ink)
+            x += w
+        y += ICON + 12
+
+
 first_frame_of = {}
 for f in range(len(frames)):
     s = shown_scores(f)
@@ -348,13 +430,15 @@ def compose(img, f, base, tops):
     a, b = shown_scores(f)
     since = f - first_frame_of[(a, b)]
     pop = max(0.0, 1 - since / 8) if since < 8 and (a, b) != (0, 0) else 0.0
-    key = (a, b, line(f), round(pop, 2), sum(1 for c in first_frame_of.values() if c <= f))
+    key = (a, b, line(f), round(pop, 2), sum(1 for c in first_frame_of.values() if c <= f),
+           tuple(held_rites(f)))
     if key not in tops:
         top = base.copy()
         scoreboard(top, a, b, pop)
         look.plate(top, 84, 452, line(f), look.anton(48), HOT, WHITE, pad=(22, 8),
                    shadow=((8, 8), (0, 0, 0, 120)))
         rounds_row(top, f)
+        rites_row(top, f)
         tops[key] = top
     frame = tops[key].copy()
     frame.paste(view(img, f), (WIN_X, WIN_Y))

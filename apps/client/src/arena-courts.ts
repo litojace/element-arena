@@ -1,10 +1,12 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
-import { ARENAS, OBSTACLES, RULES } from "@arena/shared";
+import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
+import { COURT_ART } from "./courts";
 
 /**
- * The duel courts (Coliseum Sands, Tide Pools, Ember Forge, Shifting Ruins):
- * realistic floors and stone blocks standing on their collision footprints.
- * Painted once into canvases (no per-frame cost).
+ * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
+ * the pictures themselves are in courts/), and the painting kit the raid
+ * arenas and the Spire share (paintKit). Everything is painted once into
+ * canvases (no per-frame cost).
  *
  * One camera and one sun for everything:
  *  - K: the camera's squash of the ground (a ground circle of radius r is
@@ -12,8 +14,6 @@ import { ARENAS, OBSTACLES, RULES } from "@arena/shared";
  *  - A point at height z is drawn z px above its ground spot.
  *  - SUNV: a point at height z casts its shadow z·SUNV from its foot
  *    (light from the upper left).
- * The court's walkable area reaches RULES.radius from every edge, so the back
- * wall stands just beyond it and nothing walkable is painted as solid.
  */
 type Ctx = CanvasRenderingContext2D;
 type Rect = { x: number; y: number; w: number; h: number };
@@ -32,13 +32,6 @@ export function stoneBase(o: Rect): Rect {
 const K = WORLD_ART.groundY;
 const SUNV = WORLD_ART.sun;
 const SHADOW = WORLD_ART.shadow;
-/** The arena wall's foot: just above the walkable area, so fighters stand in front of it. */
-const WALL_FOOT = RULES.radius - 2;
-/** Where duelists start (see the server's Arena.add), marked with plates. */
-const SPAWNS: [number, string][] = [
-  [260, "#e9b53a"],
-  [1340, "#3f9fd9"],
-];
 
 let seed = 1;
 const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -161,25 +154,6 @@ function shadows(c: Ctx, draw: (s: Ctx) => void) {
   c.drawImage(layer, -(cw + 100), 0);
   c.restore();
 }
-/** A block's shadow: its footprint swept along the sun by its height. */
-function blockShadow(s: Ctx, footprint: Rect) {
-  const o = stoneBase(footprint);
-  const dx = SUNV.x * BLOCK_H,
-    dy = SUNV.y * BLOCK_H;
-  const foot: [number, number][] = [
-    [o.x, o.y],
-    [o.x + o.w, o.y],
-    [o.x + o.w, o.y + o.h],
-    [o.x, o.y + o.h],
-  ];
-  fillPoly(
-    s,
-    hull([
-      ...foot,
-      ...foot.map(([x, y]) => [x + dx, y + dy] as [number, number]),
-    ]),
-  );
-}
 /** The ground darkens right where something stands on it. */
 function contact(
   c: Ctx,
@@ -209,62 +183,42 @@ export type CourtId = (typeof COURT_ARENAS)[number];
 export const isCourt = (id: string): id is CourtId =>
   (COURT_ARENAS as readonly string[]).includes(id);
 
-/** Each court's materials. */
-const STONE = {
-  classic: {
-    top: ["#f2eada", "#ddd2bb"],
-    front: ["#b9ab8f", "#8b7e64"],
-    vary: ["#c9bd9f", "#a5977b"],
-    growth: ["#4f7a34", "#638f3f", "#7aa64c", "#3f6a2c"],
-    seam: null as string | null,
-  },
-  "tide-pools": {
-    top: ["#e3e6e0", "#c4c9c3"],
-    front: ["#a3aaa6", "#737c7a"],
-    vary: ["#b5bcb7", "#8c9592"],
-    growth: ["#2f7a6a", "#3f8f7c", "#5aa58c", "#256456"],
-    seam: null,
-  },
-  "ember-forge": {
-    top: ["#7a726a", "#5a534c"],
-    front: ["#4c4641", "#2e2a27"],
-    vary: ["#585049", "#3a3531"],
-    growth: [] as string[],
-    seam: "#ff7a2a",
-  },
-  "shifting-ruins": {
-    top: ["#e6dcc4", "#cbbf9f"],
-    front: ["#a99a78", "#7d7058"],
-    vary: ["#b8a984", "#968866"],
-    growth: ["#4f7a34", "#638f3f", "#7aa64c", "#3f6a2c"],
-    seam: null,
-  },
-} satisfies Record<CourtId, unknown>;
-
-/** Where each court's blocks stand (shifting ruins' centre block is drawn by itself, see SHIFTING_BLOCK). */
-export function courtBlocks(id: CourtId): Rect[] {
-  return id === "classic" || id === "ember-forge"
-    ? OBSTACLES
-    : OBSTACLES.slice(0, 4);
+/** A block on a court: its solid footprint, and whether it sinks and rises. */
+export interface CourtPiece {
+  o: Rect;
+  shifting: boolean;
 }
-/** Shifting Ruins' centre block: rises out of its pit and sinks again. */
-export const SHIFTING_BLOCK = OBSTACLES[4];
-
-/** Light pools from the court's own flames, as [x, y, radius, strength, rgb] (see Light). */
-
-function sandBase(c: Ctx, top: string, bottom: string, s0: number) {
-  const sand = c.createLinearGradient(0, 0, 0, H);
-  sand.addColorStop(0, top);
-  sand.addColorStop(1, bottom);
-  c.fillStyle = sand;
-  c.fillRect(0, 0, W, H);
-  grain(c, 0, 0, W, H, 0.55, s0, [
-    [140, 1],
-    [40, 0.6],
-    [6, 0.35],
-    [2, 0.3],
-  ]);
+/** Where a court layout's blocks stand (the shifting wall last, flagged). */
+export function courtBlocks(layout: CourtLayout): CourtPiece[] {
+  const list = layout.obstacles.map((o) => ({ o, shifting: false }));
+  if (layout.shifting) list.push({ o: layout.shifting.rect, shifting: true });
+  return list;
 }
+const layoutText = (l: CourtLayout) =>
+  JSON.stringify([l.obstacles, l.shifting?.rect ?? null, l.hazards]);
+const layoutKeys = new WeakMap<CourtLayout, string>();
+/**
+ * A name for a court as laid out: its id for this build's own layout, else
+ * the id and a hash of the layout (a room with an older build plays the
+ * courts as they were: same look, its own blocks and hazards), so each
+ * layout bakes its own floor and blocks.
+ */
+export function courtLayoutKey(id: CourtId, layout: CourtLayout): string {
+  let key = layoutKeys.get(layout);
+  if (key === undefined) {
+    const text = layoutText(layout);
+    if (text === layoutText(ARENAS[id])) key = id;
+    else {
+      let h = 5381;
+      for (let i = 0; i < text.length; i++)
+        h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+      key = `${id}~${h.toString(36)}`;
+    }
+    layoutKeys.set(layout, key);
+  }
+  return key;
+}
+
 function pebbles(c: Ctx, n: number, light: string, dark: string, s0: number) {
   seed = s0;
   for (let i = 0; i < n; i++) {
@@ -279,19 +233,6 @@ function pebbles(c: Ctx, n: number, light: string, dark: string, s0: number) {
     c.fill();
     c.fillStyle = "rgba(255,255,240,0.45)";
     ell(c, x - r * 0.3, y - r * 0.3, r * 0.35, r * 0.25);
-    c.fill();
-  }
-}
-function footprints(c: Ctx, n: number, color: string, s0: number) {
-  seed = s0;
-  for (let i = 0; i < n; i++) {
-    const x = 240 + R() * 1120,
-      y = 120 + R() * 660,
-      a = R() * 6.28;
-    c.fillStyle = color;
-    ell(c, x, y, 5, 2.6, a);
-    c.fill();
-    ell(c, x + Math.cos(a + 1.57) * 7, y + Math.sin(a + 1.57) * 7, 5, 2.6, a);
     c.fill();
   }
 }
@@ -388,75 +329,6 @@ function flagstones(
   ]);
   return joints;
 }
-/** Spawn plates where the two sides start, in each court's material. */
-function spawnPlates(c: Ctx, rim: string, face: string) {
-  for (const [x, col] of SPAWNS) {
-    c.fillStyle = rim;
-    gEll(c, x, 456, 74);
-    c.fill();
-    c.fillStyle = face;
-    gEll(c, x, 453, 70);
-    c.fill();
-    grain(c, x - 70, 453 - 70 * K, 140, 140 * K, 0.35, x, [
-      [12, 1],
-      [3, 0.5],
-    ]);
-    c.strokeStyle = col;
-    c.globalAlpha = 0.7;
-    c.lineWidth = 3;
-    gEll(c, x, 453, 58);
-    c.stroke();
-    c.globalAlpha = 1;
-  }
-}
-/** Low kerbs down the sides and along the front (ground level, so they never hide anyone). */
-function kerbs(c: Ctx, side: string, top: string) {
-  for (const [x, y, w, h] of [
-    [0, 0, 16, H],
-    [W - 16, 0, 16, H],
-    [0, H - 16, W, 16],
-  ] as const) {
-    c.fillStyle = side;
-    c.fillRect(x, y, w, h);
-    c.fillStyle = top;
-    c.fillRect(x, y, w, 4);
-    grain(c, x, y, w, h, 0.4, x + y + 5, [
-      [10, 1],
-      [3, 0.5],
-    ]);
-  }
-}
-/** The back edge: a wall face (only its lower part is in view), coursed in stone. */
-function backWall(c: Ctx, light: string, dark: string, s0: number) {
-  const face = c.createLinearGradient(0, 0, 0, WALL_FOOT);
-  face.addColorStop(0, light);
-  face.addColorStop(1, dark);
-  c.fillStyle = face;
-  c.fillRect(0, 0, W, WALL_FOOT);
-  seed = s0;
-  for (let row = 0; row < 2; row++)
-    for (let x = row * -20; x < W;) {
-      const w = 40 + R() * 30;
-      c.fillStyle = mix(light, dark, R());
-      c.fillRect(x + 1, row * 11 + 1, w - 2, 10);
-      c.fillStyle = "rgba(255,248,230,0.22)";
-      c.fillRect(x + 1, row * 11 + 1, w - 2, 2);
-      x += w;
-    }
-  c.fillStyle = "rgba(20,14,8,0.45)";
-  c.fillRect(0, WALL_FOOT - 3, W, 3);
-}
-function torch(c: Ctx, x: number) {
-  c.fillStyle = "#2a2e36";
-  c.fillRect(x - 6, 8, 12, 5);
-  const f = c.createRadialGradient(x, 6, 0, x, 6, 10);
-  f.addColorStop(0, "#fff2a8");
-  f.addColorStop(0.5, "#ffa02a");
-  f.addColorStop(1, "rgba(255,90,30,0)");
-  c.fillStyle = f;
-  ell(c, x, 5, 8, 9);
-  c.fill();
-}
 function lights(c: Ctx, list: Light[]) {
   for (const [x, y, r, a, col] of list) {
     const g = c.createRadialGradient(x, y, 0, x, y, r);
@@ -500,566 +372,21 @@ function grade(c: Ctx, warm: number, vignette: number) {
   c.fillStyle = v;
   c.fillRect(0, 0, W, H);
 }
-/** Every shadow and contact shade for a court's blocks and back wall. */
-function courtShadows(
-  c: Ctx,
-  blocks: Rect[],
-  wallHeight: number,
-  extra?: (s: Ctx) => void,
-) {
-  shadows(c, (s) => {
-    for (const o of blocks) blockShadow(s, o);
-    s.fillRect(0, 0, W, WALL_FOOT + SUNV.y * wallHeight + 2);
-    extra?.(s);
-  });
-  for (const o of blocks) {
-    c.save();
-    c.translate(o.x + o.w / 2, o.y + o.h + 1);
-    c.scale(1, 0.18);
-    const g = c.createRadialGradient(0, 0, 0, 0, 0, o.w * 0.62);
-    g.addColorStop(0, "rgba(25,20,10,0.42)");
-    g.addColorStop(0.7, "rgba(25,20,10,0.18)");
-    g.addColorStop(1, "rgba(25,20,10,0)");
-    c.fillStyle = g;
-    c.beginPath();
-    c.arc(0, 0, o.w * 0.62, 0, Math.PI * 2);
-    c.fill();
-    c.restore();
-  }
-  contact(c, 0, WALL_FOOT, W, 30, 0.35);
-}
 
-// ── Coliseum Sands ──
-function coliseum(c: Ctx) {
-  sandBase(c, "#d4bc8c", "#cdb283", 3);
-  c.lineWidth = 1.6;
-  for (let k = 1; k < 13; k++) {
-    c.strokeStyle = k % 2 ? "rgba(120,92,52,0.18)" : "rgba(255,244,214,0.16)";
-    c.beginPath();
-    for (let a = 0; a <= Math.PI * 2 + 0.01; a += 0.02) {
-      const r = k * 64 + Math.sin(a * 7 + k) * 2;
-      const x = 800 + Math.cos(a) * r,
-        y = 450 + Math.sin(a) * r * K;
-      if (a === 0) c.moveTo(x, y);
-      else c.lineTo(x, y);
-    }
-    c.stroke();
-  }
-  for (const [x, y] of [
-    [SPAWNS[0][0], 450],
-    [SPAWNS[1][0], 450],
-    [800, 450],
-  ] as const) {
-    const g = c.createRadialGradient(x, y, 0, x, y, 170);
-    g.addColorStop(0, "rgba(150,118,72,0.3)");
-    g.addColorStop(1, "rgba(150,118,72,0)");
-    c.fillStyle = g;
-    gEll(c, x, y, 170);
-    c.fill();
-  }
-  footprints(c, 70, "rgba(110,84,48,0.26)", 55);
-  pebbles(c, 260, "#bfae8a", "#8d7d62", 56);
-  c.strokeStyle = "rgba(255,246,224,0.45)";
-  c.lineWidth = 5;
-  gEll(c, 800, 450, 150);
-  c.stroke();
-  c.strokeStyle = "rgba(255,246,224,0.3)";
-  c.lineWidth = 2;
-  gEll(c, 800, 450, 200);
-  c.stroke();
-  spawnPlates(c, "#8a7c60", "#cbbd9e");
-  kerbs(c, "#a89a7c", "#ddd2bb");
-  courtShadows(c, bareCourt ? [] : courtBlocks("classic"), 48);
-  backWall(c, "#b6a585", "#8f7f62", 9);
-  // Banner tails on the wall, torches, and the light they throw.
-  for (const [x, col] of [
-    [150, "#d9a52a"],
-    [560, "#c9482e"],
-    [1040, "#2f8fc9"],
-    [1450, "#4f9a3e"],
-  ] as const) {
-    const g = c.createLinearGradient(x - 20, 0, x + 20, 0);
-    g.addColorStop(0, mix(col, "#000000", 0.25));
-    g.addColorStop(0.45, mix(col, "#ffffff", 0.15));
-    g.addColorStop(1, mix(col, "#000000", 0.3));
-    c.fillStyle = g;
-    c.beginPath();
-    c.moveTo(x - 20, 0);
-    c.lineTo(x + 20, 0);
-    c.lineTo(x + 20, WALL_FOOT - 4);
-    c.lineTo(x, WALL_FOOT - 10);
-    c.lineTo(x - 20, WALL_FOOT - 4);
-    c.closePath();
-    c.fill();
-  }
-  for (const x of [355, 800, 1245]) torch(c, x);
-  lights(
-    c,
-    [355, 800, 1245].map(
-      (x) => [x, WALL_FOOT + 18, 170, 0.32, "255,190,110"] as Light,
-    ),
-  );
-  grade(c, 0.16, 0.3);
-}
-
-// ── Tide Pools: damp sand by the sea, a rock-rimmed pool in the middle ──
-function tidePools(c: Ctx) {
-  sandBase(c, "#c9b48a", "#bfa979", 13);
-  // Sand ripples left by the tide: gentle wavy lines across the court.
-  c.lineWidth = 1.5;
-  seed = 14;
-  for (let y = 60; y < H - 20; y += 22 + R() * 10) {
-    c.strokeStyle = "rgba(110,90,58,0.2)";
-    c.beginPath();
-    const ph = R() * 6;
-    for (let x = 0; x <= W; x += 8) {
-      const yy = y + Math.sin(x / 38 + ph) * 3 + Math.sin(x / 97 + ph * 2) * 4;
-      if (x === 0) c.moveTo(x, yy);
-      else c.lineTo(x, yy);
-    }
-    c.stroke();
-    c.strokeStyle = "rgba(255,246,220,0.14)";
-    c.beginPath();
-    for (let x = 0; x <= W; x += 8) {
-      const yy =
-        y - 2 + Math.sin(x / 38 + ph) * 3 + Math.sin(x / 97 + ph * 2) * 4;
-      if (x === 0) c.moveTo(x, yy);
-      else c.lineTo(x, yy);
-    }
-    c.stroke();
-  }
-  // Damp sand: darker near the sea and around the pool.
-  const wet = c.createLinearGradient(0, 0, 0, 220);
-  wet.addColorStop(0, "rgba(80,66,44,0.42)");
-  wet.addColorStop(1, "rgba(80,66,44,0)");
-  c.fillStyle = wet;
-  c.fillRect(0, 0, W, 220);
-  const pool = ARENAS["tide-pools"].hazards[0];
-  {
-    const g = c.createRadialGradient(
-      pool.x,
-      pool.y,
-      pool.radius,
-      pool.x,
-      pool.y,
-      pool.radius + 120,
-    );
-    g.addColorStop(0, "rgba(80,66,44,0.4)");
-    g.addColorStop(1, "rgba(80,66,44,0)");
-    c.fillStyle = g;
-    gEll(c, pool.x, pool.y, pool.radius + 120);
-    c.fill();
-  }
-  // Shells, seaweed and pebbles.
-  seed = 15;
-  for (let i = 0; i < 46; i++) {
-    const x = 30 + R() * (W - 60),
-      y = 60 + R() * (H - 90),
-      s = 3 + R() * 3,
-      a = (R() - 0.5) * 1.2;
-    c.save();
-    c.translate(x, y);
-    c.rotate(a);
-    c.fillStyle = ["#f2e2d2", "#e8c2b0", "#f6efe2", "#d9b8a4"][i % 4];
-    c.beginPath();
-    c.moveTo(0, s * 0.5);
-    c.arc(0, s * 0.5, s, Math.PI * 1.1, Math.PI * 1.9);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = "rgba(120,90,70,0.45)";
-    c.lineWidth = 0.6;
-    for (let k = -2; k <= 2; k++) {
-      c.beginPath();
-      c.moveTo(0, s * 0.5);
-      c.lineTo(Math.sin(k * 0.35) * s, s * 0.5 - Math.cos(k * 0.35) * s);
-      c.stroke();
-    }
-    c.restore();
-  }
-  for (let i = 0; i < 26; i++) {
-    const x = 30 + R() * (W - 60),
-      y = 70 + R() * (H - 100);
-    c.strokeStyle = ["#2f5a3a", "#3f6a3a", "#4f5a2a"][i % 3];
-    c.lineWidth = 2.2;
-    c.beginPath();
-    c.moveTo(x, y);
-    c.bezierCurveTo(x + 8, y - 4, x + 12, y + 6, x + 20 + R() * 8, y + 2);
-    c.stroke();
-  }
-  pebbles(c, 200, "#b8b0a2", "#6f6a62", 16);
-  footprints(c, 40, "rgba(90,72,44,0.24)", 17);
-  // The tide pool: a rim of boulders, then water deepening to the middle.
-  const r = pool.radius;
-  shadows(c, (s) => {
-    seed = 18;
-    for (let k = 0; k < 26; k++) {
-      const a = (k / 26) * Math.PI * 2,
-        rr = r + 14;
-      const x = pool.x + Math.cos(a) * rr,
-        y = pool.y + Math.sin(a) * rr * K;
-      s.beginPath();
-      s.ellipse(x + SUNV.x * 14, y + SUNV.y * 14, 16, 10, 0, 0, Math.PI * 2);
-      s.fill();
-    }
-  });
-  const water = c.createRadialGradient(
-    pool.x - 20,
-    pool.y - 14,
-    10,
-    pool.x,
-    pool.y,
-    r + 4,
-  );
-  water.addColorStop(0, "#155f78");
-  water.addColorStop(0.65, "#1f86a0");
-  water.addColorStop(1, "#59c2c8");
-  c.fillStyle = water;
-  gEll(c, pool.x, pool.y, r + 6);
-  c.fill();
-  // Sand and stones on the bottom, seen through the water.
-  seed = 19;
-  for (let k = 0; k < 40; k++) {
-    const a = R() * 6.28,
-      d = Math.sqrt(R()) * r * 0.9;
-    c.fillStyle = `rgba(${R() > 0.5 ? "190,180,150" : "90,110,100"},0.22)`;
-    ell(
-      c,
-      pool.x + Math.cos(a) * d,
-      pool.y + Math.sin(a) * d * K,
-      3 + R() * 6,
-      2 + R() * 3,
-    );
-    c.fill();
-  }
-  // Caustic light lines and a sky reflection.
-  c.save();
-  gEll(c, pool.x, pool.y, r + 4);
-  c.clip();
-  c.strokeStyle = "rgba(220,250,255,0.22)";
-  c.lineWidth = 1.4;
-  for (let k = 0; k < 14; k++) {
-    const y = pool.y - r + k * 18;
-    c.beginPath();
-    for (let x = pool.x - r; x <= pool.x + r; x += 10) {
-      const yy = y + Math.sin(x / 14 + k) * 4;
-      if (x === pool.x - r) c.moveTo(x, yy);
-      else c.lineTo(x, yy);
-    }
-    c.stroke();
-  }
-  const sky = c.createLinearGradient(
-    pool.x - r,
-    pool.y - r * K,
-    pool.x + r,
-    pool.y + r * K,
-  );
-  sky.addColorStop(0, "rgba(255,255,255,0.28)");
-  sky.addColorStop(0.35, "rgba(255,255,255,0)");
-  c.fillStyle = sky;
-  c.fillRect(pool.x - r, pool.y - r, r * 2, r * 2);
-  c.restore();
-  // Wet edge, then the boulders.
-  c.strokeStyle = "rgba(240,252,255,0.55)";
-  c.lineWidth = 2;
-  gEll(c, pool.x, pool.y, r + 5);
-  c.stroke();
-  seed = 18;
-  for (let k = 0; k < 26; k++) {
-    const a = (k / 26) * Math.PI * 2,
-      rr = r + 14;
-    const x = pool.x + Math.cos(a) * rr,
-      y = pool.y + Math.sin(a) * rr * K,
-      bw = 13 + R() * 6,
-      bh = 9 + R() * 4;
-    const g = c.createRadialGradient(
-      x - bw * 0.4,
-      y - bh * 0.6,
-      1,
-      x,
-      y,
-      bw * 1.2,
-    );
-    g.addColorStop(0, "#c9ccc4");
-    g.addColorStop(0.6, "#8d938c");
-    g.addColorStop(1, "#5d635e");
-    c.fillStyle = g;
-    ell(c, x, y - bh * 0.3, bw, bh);
-    c.fill();
-    if (R() < 0.5) {
-      c.fillStyle = "rgba(47,122,106,0.7)";
-      ell(c, x - 3, y - bh * 0.7, bw * 0.5, bh * 0.3);
-      c.fill();
-    }
-  }
-  spawnPlates(c, "#7d7a70", "#c4c2b6");
-  kerbs(c, "#9a968a", "#d4d2c6");
-  courtShadows(c, courtBlocks("tide-pools"), 0);
-  // The sea along the back edge: foam where it meets the sand.
-  const sea = c.createLinearGradient(0, 0, 0, WALL_FOOT + 4);
-  sea.addColorStop(0, "#1f6f8f");
-  sea.addColorStop(1, "#4fb6c4");
-  c.fillStyle = sea;
-  c.fillRect(0, 0, W, WALL_FOOT + 2);
-  c.strokeStyle = "rgba(255,255,255,0.75)";
-  c.lineWidth = 3;
-  c.beginPath();
-  for (let x = 0; x <= W; x += 8) {
-    const y = WALL_FOOT + 1 + Math.sin(x / 30) * 2 + Math.sin(x / 71) * 2;
-    if (x === 0) c.moveTo(x, y);
-    else c.lineTo(x, y);
-  }
-  c.stroke();
-  c.strokeStyle = "rgba(255,255,255,0.35)";
-  c.lineWidth = 1.5;
-  c.beginPath();
-  for (let x = 0; x <= W; x += 8) {
-    const y = 8 + Math.sin(x / 24 + 1) * 2;
-    if (x === 0) c.moveTo(x, y);
-    else c.lineTo(x, y);
-  }
-  c.stroke();
-  grade(c, 0.12, 0.26);
-}
-
-// ── Ember Forge: basalt flagstones, glowing cracks, vents in iron grates ──
-function emberForge(c: Ctx) {
-  const joints = flagstones(c, ["#4a4440", "#5e5650"], "#1d1714", 21);
-  // Heat glows up through some of the joints between slabs.
-  seed = 22;
-  c.save();
-  c.shadowColor = "rgba(255,110,30,0.95)";
-  c.shadowBlur = 10;
-  c.strokeStyle = "#ff8a3a";
-  c.lineWidth = 2;
-  for (const [x1, y1, x2, y2] of joints) {
-    if (R() > 0.12) continue;
-    // Only a stretch of the joint glows, not the whole line.
-    const t0 = R() * 0.5,
-      t1 = t0 + 0.2 + R() * 0.3;
-    const len = Math.hypot(x2 - x1, y2 - y1);
-    if (len > 300) {
-      const sx = R() * W,
-        span = 60 + R() * 120;
-      c.beginPath();
-      c.moveTo(sx, y1);
-      c.lineTo(sx + span, y1);
-      c.stroke();
-    } else {
-      c.beginPath();
-      c.moveTo(x1 + (x2 - x1) * t0, y1 + (y2 - y1) * t0);
-      c.lineTo(x1 + (x2 - x1) * t1, y1 + (y2 - y1) * t1);
-      c.stroke();
-    }
-  }
-  c.restore();
-  // Ash dusting and soot.
-  pebbles(c, 160, "#6a625a", "#2a2420", 23);
-  seed = 24;
-  for (let i = 0; i < 300; i++) {
-    c.fillStyle = `rgba(200,190,180,${0.05 + R() * 0.08})`;
-    ell(c, R() * W, R() * H, 1 + R() * 2, 0.8);
-    c.fill();
-  }
-  const vents = ARENAS["ember-forge"].hazards;
-  // Scorch marks round each vent, then the vent: a stone collar, an iron grate, embers below.
-  for (const h of vents) {
-    const g = c.createRadialGradient(
-      h.x,
-      h.y,
-      h.radius * 0.5,
-      h.x,
-      h.y,
-      h.radius * 1.7,
-    );
-    g.addColorStop(0, "rgba(10,6,4,0.55)");
-    g.addColorStop(1, "rgba(10,6,4,0)");
-    c.fillStyle = g;
-    gEll(c, h.x, h.y, h.radius * 1.7);
-    c.fill();
-  }
-  spawnPlates(c, "#2e2a27", "#5a534c");
-  kerbs(c, "#3a3531", "#6a625a");
-  courtShadows(c, courtBlocks("ember-forge"), 48);
-  for (const h of vents) {
-    const r = h.radius * 0.6;
-    c.fillStyle = "#3a3531";
-    gEll(c, h.x, h.y + 3, r + 14);
-    c.fill();
-    c.fillStyle = "#6a625a";
-    gEll(c, h.x, h.y, r + 12);
-    c.fill();
-    const pit = c.createRadialGradient(h.x, h.y, 2, h.x, h.y, r);
-    pit.addColorStop(0, "#ffd27a");
-    pit.addColorStop(0.35, "#ff6a1e");
-    pit.addColorStop(0.8, "#6a1a08");
-    pit.addColorStop(1, "#1a0a06");
-    c.fillStyle = pit;
-    gEll(c, h.x, h.y, r);
-    c.fill();
-    c.save();
-    gEll(c, h.x, h.y, r);
-    c.clip();
-    c.strokeStyle = "#1e1b19";
-    c.lineWidth = 5;
-    for (let k = -3; k <= 3; k++) {
-      c.beginPath();
-      c.moveTo(h.x + k * r * 0.28, h.y - r);
-      c.lineTo(h.x + k * r * 0.28, h.y + r);
-      c.stroke();
-    }
-    c.strokeStyle = "rgba(255,180,120,0.35)";
-    c.lineWidth = 1;
-    for (let k = -3; k <= 3; k++) {
-      c.beginPath();
-      c.moveTo(h.x + k * r * 0.28 - 2, h.y - r);
-      c.lineTo(h.x + k * r * 0.28 - 2, h.y + r);
-      c.stroke();
-    }
-    c.restore();
-    c.strokeStyle = "#2a2622";
-    c.lineWidth = 3;
-    gEll(c, h.x, h.y, r);
-    c.stroke();
-  }
-  // The forge wall at the back, with furnace mouths glowing.
-  backWall(c, "#4c4641", "#2a2622", 25);
-  for (const x of [260, 800, 1340]) {
-    const g = c.createLinearGradient(0, 0, 0, WALL_FOOT);
-    g.addColorStop(0, "#ffd27a");
-    g.addColorStop(1, "#ff5a1e");
-    c.fillStyle = "#1a1210";
-    c.beginPath();
-    c.roundRect(x - 46, 0, 92, WALL_FOOT - 2, [0, 0, 6, 6]);
-    c.fill();
-    c.fillStyle = g;
-    c.beginPath();
-    c.roundRect(x - 38, 0, 76, WALL_FOOT - 6, [0, 0, 4, 4]);
-    c.fill();
-  }
-  lights(c, [
-    ...vents.map((h) => [h.x, h.y, 180, 0.4, "255,120,50"] as Light),
-    ...[260, 800, 1340].map(
-      (x) => [x, WALL_FOOT + 30, 240, 0.4, "255,140,60"] as Light,
-    ),
-  ]);
-  grade(c, 0.06, 0.42);
-}
-
-// ── Shifting Ruins: old mossy flagstones, a pit in the middle, a ruined wall ──
-function shiftingRuins(c: Ctx) {
-  flagstones(c, ["#b8a984", "#9d8f6e"], "#4f4430", 31, 0.06);
-  // Grass and moss in the joints.
-  seed = 32;
-  for (let i = 0; i < 1400; i++) {
-    const x = R() * W,
-      y = R() * H;
-    c.fillStyle = `rgba(${R() > 0.5 ? "80,120,50" : "100,140,60"},${0.25 + R() * 0.3})`;
-    ell(c, x, y, 2 + R() * 3, 1 + R());
-    c.fill();
-  }
-  for (let i = 0; i < 160; i++) {
-    const x = R() * W,
-      y = 30 + R() * (H - 40);
-    c.strokeStyle = R() > 0.5 ? "#4f7a34" : "#6f9a48";
-    c.lineWidth = 1.2;
-    for (let k = 0; k < 3; k++) {
-      c.beginPath();
-      c.moveTo(x + k * 2, y);
-      c.lineTo(x + k * 2 + (R() - 0.5) * 4, y - 5 - R() * 5);
-      c.stroke();
-    }
-  }
-  footprints(c, 30, "rgba(70,56,30,0.25)", 33);
-  // A carved ring round the centre, mostly worn away.
-  c.strokeStyle = "rgba(60,48,30,0.35)";
-  c.lineWidth = 3;
-  c.setLineDash([22, 14]);
-  gEll(c, 800, 450, 200);
-  c.stroke();
-  c.setLineDash([]);
-  // The pit the centre block rises from: its far wall in shade, near lip lit.
-  const p = SHIFTING_BLOCK,
-    depth = 22;
-  c.fillStyle = "#2a2318";
-  c.fillRect(p.x - 6, p.y - 6, p.w + 12, p.h + 12);
-  const wall = c.createLinearGradient(0, p.y - 6, 0, p.y - 6 + depth);
-  wall.addColorStop(0, "#5a4c36");
-  wall.addColorStop(1, "#2a2318");
-  c.fillStyle = wall;
-  c.fillRect(p.x - 6, p.y - 6, p.w + 12, depth);
-  seed = 34;
-  for (let k = 0; k < 9; k++) {
-    c.fillStyle = mix("#8d7d62", "#5a4c36", R());
-    ell(
-      c,
-      p.x + R() * p.w,
-      p.y + depth + R() * (p.h - depth - 4),
-      4 + R() * 5,
-      3 + R() * 2,
-    );
-    c.fill();
-  }
-  c.strokeStyle = "#cbbf9f";
-  c.lineWidth = 3;
-  c.strokeRect(p.x - 7.5, p.y - 7.5, p.w + 15, p.h + 15);
-  spawnPlates(c, "#7d7058", "#c4b896");
-  kerbs(c, "#9d8f6e", "#d4c8a8");
-  courtShadows(c, courtBlocks("shifting-ruins"), 48);
-  // The ruined wall at the back: broken coping, ivy hanging down.
-  backWall(c, "#b8a984", "#8d7d62", 35);
-  seed = 36;
-  for (let x = 0; x < W; x += 60 + R() * 80) {
-    c.fillStyle = "#4f4430";
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.lineTo(x + 18 + R() * 20, 0);
-    c.lineTo(x + 10, 6 + R() * 6);
-    c.closePath();
-    c.fill();
-  }
-  for (let i = 0; i < 18; i++) {
-    const x = R() * W;
-    c.strokeStyle = "#3f6a2c";
-    c.lineWidth = 2;
-    c.beginPath();
-    c.moveTo(x, 0);
-    c.bezierCurveTo(x + 6, 6, x - 4, 12, x + 2, WALL_FOOT + 4);
-    c.stroke();
-    for (let k = 0; k < 4; k++) {
-      c.fillStyle = k % 2 ? "#6f9a48" : "#4f7a34";
-      ell(c, x + (k % 2 ? 4 : -3), 3 + k * 5, 3.2, 2, k % 2 ? 0.6 : -0.6);
-      c.fill();
-    }
-  }
-  grade(c, 0.14, 0.3);
-}
-
-/** Set while baking the Coliseum floor with no block shadows (for rubble). */
-let bareCourt = false;
-/**
- * Paint a court's floor: everything but its blocks (see paintCourtBlock).
- * `bare` leaves out the blocks' shadows (Coliseum only), so a broken
- * pillar's patch of floor can be cut from it.
- */
-export function paintCourtFloor(c: Ctx, id: CourtId, bare = false) {
-  bareCourt = bare;
-  if (id === "tide-pools") tidePools(c);
-  else if (id === "ember-forge") emberForge(c);
-  else if (id === "shifting-ruins") shiftingRuins(c);
-  else coliseum(c);
-  bareCourt = false;
+/** Paint a court's floor as laid out: everything but its blocks (see paintCourtBlock). */
+export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
+  COURT_ART[id].floor(c, layout);
 }
 
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */
 export const BLOCK_PAD = 14;
 /** A block's picture size (world px) and where its top-left sits. */
 export function courtBlockFrame(foot: Rect) {
-  const o = stoneBase(foot);
   return {
-    x: o.x - BLOCK_PAD,
-    y: o.y - BLOCK_H - BLOCK_PAD,
-    w: o.w + BLOCK_PAD * 2,
-    h: o.h + BLOCK_H + BLOCK_PAD * 2,
+    x: foot.x - BLOCK_PAD,
+    y: foot.y - BLOCK_PAD,
+    w: foot.w + BLOCK_PAD * 2,
+    h: foot.h + BLOCK_PAD * 2,
   };
 }
 /**
@@ -1073,189 +400,11 @@ export function paintCourtBlock(
   foot: Rect,
   index: number,
   id: CourtId,
+  shifting = false,
 ) {
-  // Drawn from its base, so the picture fills the footprint exactly.
-  const o = stoneBase(foot);
-  const m = STONE[id];
   c.save();
-  c.translate(-(o.x - BLOCK_PAD), -(o.y - BLOCK_H - BLOCK_PAD));
-  seed = (index + 1) * 97 + 13 + id.length;
-  const top = o.y - BLOCK_H,
-    front = o.y + o.h - BLOCK_H;
-  // Front: courses of stone, each its own tone. Side-on to the sun, so it's
-  // evenly lit, darkening toward the ground.
-  const courses = 3,
-    ch = BLOCK_H / courses;
-  for (let r = 0; r < courses; r++) {
-    let x = o.x;
-    const y = front + r * ch;
-    while (x < o.x + o.w - 1) {
-      const sw = Math.min(o.x + o.w - x, 26 + R() * 30);
-      c.fillStyle = mix(
-        mix(m.front[0], m.front[1], 0.25),
-        R() > 0.5 ? m.vary[0] : m.vary[1],
-        0.25,
-      );
-      c.fillRect(x, y, sw, ch);
-      c.fillStyle = "rgba(255,248,230,0.28)";
-      c.fillRect(x + 1, y + 1, sw - 2, 2);
-      c.fillStyle = "rgba(20,14,8,0.35)";
-      c.fillRect(x, y + ch - 2, sw, 2);
-      c.fillRect(x + sw - 1.5, y, 1.5, ch);
-      x += sw;
-    }
-  }
-  const ao = c.createLinearGradient(0, front, 0, front + BLOCK_H);
-  ao.addColorStop(0, "rgba(0,0,0,0)");
-  ao.addColorStop(1, "rgba(20,14,8,0.34)");
-  c.fillStyle = ao;
-  c.fillRect(o.x, front, o.w, BLOCK_H);
-  // Top slab: faces the sky, the brightest surface.
-  const tg = c.createLinearGradient(o.x, top, o.x + o.w, top + o.h);
-  tg.addColorStop(0, m.top[0]);
-  tg.addColorStop(1, m.top[1]);
-  c.fillStyle = tg;
-  c.fillRect(o.x, top, o.w, o.h);
-  grain(c, o.x, top, o.w, o.h, 0.35, index * 7 + 1, [
-    [24, 1],
-    [6, 0.6],
-    [2, 0.4],
-  ]);
-  c.strokeStyle = "rgba(40,30,18,0.35)";
-  c.lineWidth = 1.2;
-  c.beginPath();
-  c.moveTo(o.x, top + o.h * 0.48);
-  c.lineTo(o.x + o.w, top + o.h * 0.5);
-  c.stroke();
-  c.fillStyle = "rgba(255,250,236,0.5)";
-  c.fillRect(o.x, top, o.w, 3);
-  c.fillRect(o.x, top, 3, o.h);
-  c.fillStyle = "rgba(40,30,18,0.35)";
-  c.fillRect(o.x + o.w - 3, top, 3, o.h);
-  c.fillStyle = mix(m.top[0], "#ffffff", 0.2);
-  c.fillRect(o.x, front - 2, o.w, 3);
-  c.fillStyle = "rgba(20,14,8,0.35)";
-  c.fillRect(o.x, front + 1, o.w, 2);
-  // A chipped corner and a crack.
-  c.fillStyle = m.vary[1];
-  c.beginPath();
-  c.moveTo(o.x + o.w, front - 1);
-  c.lineTo(o.x + o.w - 9, front - 1);
-  c.lineTo(o.x + o.w, front + 8);
-  c.closePath();
-  c.fill();
-  const cx = o.x + o.w * (0.3 + R() * 0.3);
-  const crack = () => {
-    c.beginPath();
-    c.moveTo(cx, top + 4);
-    c.lineTo(cx + 6, top + o.h * 0.25);
-    c.lineTo(cx + 1, top + o.h * 0.42);
-    c.lineTo(cx + 9, top + o.h * 0.6);
-    c.stroke();
-  };
-  if (m.seam) {
-    // Basalt: the crack runs with magma, glowing.
-    c.save();
-    c.shadowColor = m.seam;
-    c.shadowBlur = 8;
-    c.strokeStyle = m.seam;
-    c.lineWidth = 2;
-    crack();
-    c.beginPath();
-    c.moveTo(o.x + 6, front + ch * 1.5);
-    c.lineTo(o.x + o.w * 0.4, front + ch * 1.3);
-    c.lineTo(o.x + o.w * 0.7, front + ch * 1.8);
-    c.stroke();
-    c.restore();
-  } else {
-    c.strokeStyle = "rgba(60,46,28,0.55)";
-    c.lineWidth = 1.3;
-    crack();
-  }
-  // Growth: moss (or algae by the sea), and a vine down the front.
-  if (m.growth.length) {
-    const tuft = (x: number, y: number, r: number) => {
-      for (let k = 0; k < 6; k++) {
-        c.fillStyle = m.growth[k % m.growth.length];
-        ell(
-          c,
-          x + (R() - 0.5) * r * 1.6,
-          y + (R() - 0.5) * r * 0.6,
-          r * (0.35 + R() * 0.4),
-          r * (0.25 + R() * 0.25),
-        );
-        c.fill();
-      }
-    };
-    tuft(o.x + 8 + R() * 14, top + 6 + R() * 10, 12);
-    tuft(o.x + o.w * 0.6, top + o.h - 6, 8);
-    for (let k = 0; k < 4; k++)
-      tuft(o.x + R() * o.w, o.y + o.h - 4, 6 + R() * 4);
-    c.strokeStyle = m.growth[0];
-    c.lineWidth = 2;
-    const vx = o.x + 10 + R() * 18;
-    c.beginPath();
-    c.moveTo(vx, front);
-    c.bezierCurveTo(vx + 6, front + 14, vx - 4, front + 28, vx + 3, front + 40);
-    c.stroke();
-    for (let k = 0; k < 5; k++) {
-      c.fillStyle = m.growth[2];
-      ell(
-        c,
-        vx + (k % 2 ? 5 : -3),
-        front + 6 + k * 8,
-        3.4,
-        2,
-        k % 2 ? 0.6 : -0.6,
-      );
-      c.fill();
-    }
-  }
-  if (id === "tide-pools") {
-    // Barnacles low on the front, and a darker band the water reaches.
-    c.fillStyle = "rgba(30,40,40,0.25)";
-    c.fillRect(o.x, front + BLOCK_H - 16, o.w, 16);
-    for (let k = 0; k < 14; k++) {
-      const x = o.x + 4 + R() * (o.w - 8),
-        y = front + BLOCK_H - 4 - R() * 14;
-      c.fillStyle = "#e2ddd0";
-      ell(c, x, y, 2.4, 2);
-      c.fill();
-      c.fillStyle = "#6a6a62";
-      ell(c, x, y - 0.3, 0.9, 0.7);
-      c.fill();
-    }
-  }
-  if (id === "shifting-ruins") {
-    // An old carved rune on the front.
-    const rx = o.x + o.w / 2,
-      ry = front + BLOCK_H / 2;
-    c.strokeStyle = "rgba(60,46,28,0.6)";
-    c.lineWidth = 2;
-    ell(c, rx, ry, 11, 11);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(rx, ry - 11);
-    c.lineTo(rx, ry + 11);
-    c.moveTo(rx - 8, ry - 4);
-    c.lineTo(rx + 8, ry + 4);
-    c.stroke();
-  }
-  // The coliseum's centre block carries its gold gem.
-  if (id === "classic" && index === 4) {
-    const gx = o.x + o.w / 2,
-      gy = front + BLOCK_H / 2;
-    c.fillStyle = "#2c2638";
-    ell(c, gx, gy, 10, 10);
-    c.fill();
-    const g = c.createRadialGradient(gx - 3, gy - 3, 1, gx, gy, 8);
-    g.addColorStop(0, "#ffffff");
-    g.addColorStop(0.35, "#ffcf4a");
-    g.addColorStop(1, "#99781e");
-    c.fillStyle = g;
-    ell(c, gx, gy, 7.5, 7.5);
-    c.fill();
-  }
+  c.translate(-(foot.x - BLOCK_PAD), -(foot.y - BLOCK_PAD));
+  COURT_ART[id].block(c, foot, index, shifting);
   c.restore();
 }
 
@@ -1269,231 +418,7 @@ export const STANDS = 96;
  * here, so it's free to be crowds, sea or walls.
  */
 export function paintCourtStands(c: Ctx, id: CourtId) {
-  const S = STANDS;
-  if (id === "classic") {
-    // Tiers of seats rising away, a crowd on them, the parapet's coping at the front.
-    const back = c.createLinearGradient(0, 0, 0, S);
-    back.addColorStop(0, "#4e4434");
-    back.addColorStop(1, "#8f7f62");
-    c.fillStyle = back;
-    c.fillRect(0, 0, W, S);
-    const rows = 4;
-    for (let r = 0; r < rows; r++) {
-      const y = 2 + r * 20;
-      c.fillStyle = mix("#5e5240", "#8c7c5f", r / rows);
-      c.fillRect(0, y, W, 20);
-      c.fillStyle = mix("#7d6d52", "#b8a684", r / rows);
-      c.fillRect(0, y + 14, W, 6);
-      seed = 400 + r * 31;
-      for (let x = 6 + (r % 2) * 9; x < W; x += 15 + R() * 6) {
-        if (R() < 0.08) continue;
-        const shirt = [
-          "#c94f4f",
-          "#3f7fc9",
-          "#e0b43a",
-          "#7b5cc9",
-          "#4f9a5a",
-          "#d9824a",
-          "#e8e2d4",
-          "#2f3a52",
-        ][Math.floor(R() * 8)];
-        const skin = ["#f2d2a2", "#d9a878", "#a8703f", "#7a4f2e", "#f6e0c0"][
-          Math.floor(R() * 5)
-        ];
-        const bob = R() < 0.25 ? -3 : 0;
-        c.fillStyle = mix(shirt, "#000000", 0.15);
-        c.beginPath();
-        c.roundRect(x - 5, y + 4 + bob, 10, 11, [4, 4, 1, 1]);
-        c.fill();
-        c.fillStyle = shirt;
-        c.fillRect(x - 5, y + 4 + bob, 5, 10);
-        c.fillStyle = skin;
-        ell(c, x, y + 1 + bob, 3.6, 3.8);
-        c.fill();
-        c.fillStyle = "rgba(0,0,0,0.25)";
-        ell(c, x + 1.4, y + 1.6 + bob, 1.8, 3);
-        c.fill();
-        if (bob) {
-          c.strokeStyle = skin;
-          c.lineWidth = 2;
-          c.beginPath();
-          c.moveTo(x + 4, y + 5 + bob);
-          c.lineTo(x + 7, y - 4 + bob);
-          c.stroke();
-        }
-      }
-    }
-    grain(c, 0, 0, W, S - 12, 0.25, 77, [
-      [40, 1],
-      [8, 0.5],
-    ]);
-    // The parapet's coping, and the banners' poles and heads above it.
-    c.fillStyle = "#8f7f60";
-    c.fillRect(0, S - 12, W, 12);
-    c.fillStyle = "#e6dac0";
-    c.fillRect(0, S - 12, W, 6);
-    for (const [x, col] of [
-      [150, "#d9a52a"],
-      [560, "#c9482e"],
-      [1040, "#2f8fc9"],
-      [1450, "#4f9a3e"],
-    ] as const) {
-      c.fillStyle = "#3a2e22";
-      c.fillRect(x - 2, S - 46, 4, 46);
-      c.fillStyle = "#e9c25a";
-      ell(c, x, S - 47, 4, 4);
-      c.fill();
-      const g = c.createLinearGradient(x - 20, 0, x + 20, 0);
-      g.addColorStop(0, mix(col, "#000000", 0.25));
-      g.addColorStop(0.45, mix(col, "#ffffff", 0.15));
-      g.addColorStop(1, mix(col, "#000000", 0.3));
-      c.fillStyle = g;
-      c.fillRect(x - 20, S - 38, 40, 38);
-      c.fillStyle = "rgba(255,240,200,0.8)";
-      c.beginPath();
-      c.moveTo(x, S - 30);
-      c.lineTo(x + 7, S - 19);
-      c.lineTo(x, S - 8);
-      c.lineTo(x - 7, S - 19);
-      c.closePath();
-      c.fill();
-      c.fillStyle = "#2a2014";
-      c.fillRect(x - 22, S - 40, 44, 4);
-    }
-  } else if (id === "tide-pools") {
-    // Open sea: deeper further out, whitecaps, a couple of rocks.
-    const sea = c.createLinearGradient(0, 0, 0, S);
-    sea.addColorStop(0, "#0f4a66");
-    sea.addColorStop(1, "#1f6f8f");
-    c.fillStyle = sea;
-    c.fillRect(0, 0, W, S);
-    seed = 61;
-    for (let k = 0; k < 9; k++) {
-      const y = 6 + k * 10 + R() * 4;
-      c.strokeStyle = `rgba(255,255,255,${0.12 + (k / 9) * 0.2})`;
-      c.lineWidth = 1.5;
-      c.beginPath();
-      const ph = R() * 6;
-      for (let x = 0; x <= W; x += 8) {
-        const yy = y + Math.sin(x / (30 + k * 3) + ph) * 2;
-        if (x === 0) c.moveTo(x, yy);
-        else c.lineTo(x, yy);
-      }
-      c.stroke();
-    }
-    for (const [x, y, s] of [
-      [240, 40, 1],
-      [1180, 26, 1.4],
-      [1420, 60, 0.8],
-    ] as const) {
-      c.fillStyle = "#3d4a4c";
-      ell(c, x, y, 26 * s, 12 * s);
-      c.fill();
-      c.fillStyle = "#6a7a7a";
-      ell(c, x - 6 * s, y - 4 * s, 16 * s, 7 * s);
-      c.fill();
-      c.strokeStyle = "rgba(255,255,255,0.55)";
-      c.lineWidth = 2;
-      ell(c, x, y + 6 * s, 32 * s, 8 * s);
-      c.stroke();
-    }
-  } else if (id === "ember-forge") {
-    // The forge wall rising into smoke: dark courses, chains, the furnaces' arches.
-    const wall = c.createLinearGradient(0, 0, 0, S);
-    wall.addColorStop(0, "#16110e");
-    wall.addColorStop(1, "#3a3531");
-    c.fillStyle = wall;
-    c.fillRect(0, 0, W, S);
-    seed = 71;
-    for (let row = 0; row < 8; row++)
-      for (let x = (row % 2) * -24; x < W;) {
-        const w = 44 + R() * 30;
-        c.fillStyle = mix("#2e2a27", "#4c4641", R() * (row / 8));
-        c.fillRect(x + 1, row * 12 + 1, w - 2, 11);
-        x += w;
-      }
-    for (const x of [260, 800, 1340]) {
-      const g = c.createLinearGradient(0, S - 60, 0, S);
-      g.addColorStop(0, "#ff9a3a");
-      g.addColorStop(1, "#ffd27a");
-      c.fillStyle = "#1a1210";
-      c.beginPath();
-      c.roundRect(x - 46, S - 64, 92, 64, [46, 46, 0, 0]);
-      c.fill();
-      c.fillStyle = g;
-      c.beginPath();
-      c.roundRect(x - 38, S - 56, 76, 56, [38, 38, 0, 0]);
-      c.fill();
-      const glow = c.createRadialGradient(x, S - 20, 10, x, S - 20, 140);
-      glow.addColorStop(0, "rgba(255,140,60,0.35)");
-      glow.addColorStop(1, "rgba(255,140,60,0)");
-      c.fillStyle = glow;
-      c.fillRect(x - 140, 0, 280, S);
-    }
-    for (const x of [100, 530, 1070, 1500]) {
-      c.strokeStyle = "#5a524c";
-      c.lineWidth = 3;
-      c.setLineDash([6, 4]);
-      c.beginPath();
-      c.moveTo(x, 0);
-      c.lineTo(x, S - 20);
-      c.stroke();
-      c.setLineDash([]);
-    }
-  } else {
-    // Beyond the ruined wall: the wall's broken top, and woodland behind.
-    c.fillStyle = "#4f7a34";
-    c.fillRect(0, 0, W, S);
-    grain(c, 0, 0, W, S, 0.5, 81, [
-      [30, 1],
-      [6, 0.5],
-    ]);
-    seed = 82;
-    for (let i = 0; i < 40; i++) {
-      const x = R() * W,
-        y = 10 + R() * 40,
-        r = 20 + R() * 26;
-      const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, 2, x, y, r);
-      g.addColorStop(0, ["#7aa64c", "#6f9a48", "#8bbf5a"][i % 3]);
-      g.addColorStop(1, ["#2f5a24", "#3f6a2c", "#36602a"][i % 3]);
-      c.fillStyle = g;
-      ell(c, x, y, r, r * 0.8);
-      c.fill();
-    }
-    // The wall's upper courses and its broken coping.
-    const face = c.createLinearGradient(0, S - 34, 0, S);
-    face.addColorStop(0, "#c4b896");
-    face.addColorStop(1, "#b8a984");
-    c.fillStyle = face;
-    c.beginPath();
-    c.moveTo(0, S);
-    for (let x = 0; x <= W; x += 40)
-      c.lineTo(
-        x,
-        S - 26 - Math.abs(Math.sin(x * 0.013) * 14) - (x % 120 === 0 ? 8 : 0),
-      );
-    c.lineTo(W, S);
-    c.closePath();
-    c.fill();
-    for (let row = 0; row < 3; row++)
-      for (let x = (row % 2) * -20; x < W; x += 50) {
-        c.strokeStyle = "rgba(60,46,28,0.3)";
-        c.lineWidth = 1;
-        c.strokeRect(x, S - 11 * (row + 1), 50, 11);
-      }
-    for (let i = 0; i < 18; i++) {
-      const x = R() * W;
-      c.fillStyle = "#3f6a2c";
-      ell(c, x, S - 30 + R() * 8, 14, 6);
-      c.fill();
-    }
-  }
-  // Settle it into the same light as the court.
-  const v = c.createLinearGradient(0, 0, 0, S);
-  v.addColorStop(0, "rgba(10,8,4,0.35)");
-  v.addColorStop(1, "rgba(10,8,4,0)");
-  c.fillStyle = v;
-  c.fillRect(0, 0, W, S);
+  COURT_ART[id].stands(c);
 }
 
 /**
@@ -1505,209 +430,62 @@ export function paintCourtStands(c: Ctx, id: CourtId) {
  */
 export const COURT_BEYOND = 192;
 /**
+ * How far each court's plain painted surround reaches past its left and
+ * right walls and below its apron (world px): further than a phone's follow
+ * camera can look with the controls' apron and RAID_OVERSCROLL
+ * (follow-camera.ts), even with the skill buttons a third of the screen.
+ */
+/** Non-playable foreground revealed only as the mobile camera reaches the edge. */
+export const COURT_APRON = 96;
+export const COURT_SURROUND = 800;
+/** The surround's picture: world px per canvas px is 1 / SURROUND_DENSITY. */
+export const SURROUND_DENSITY = 0.5;
+/** The surround's world rect (its picture's top-left and size). */
+export const SURROUND_RECT = {
+  x: -COURT_SURROUND,
+  y: -(STANDS + COURT_BEYOND),
+  w: 1600 + 2 * COURT_SURROUND,
+  h: STANDS + COURT_BEYOND + 900 + COURT_APRON + COURT_SURROUND,
+};
+/**
+ * The parts of SURROUND_RECT drawn (world px): left and right of the court
+ * the whole height, and below its apron. Not under the world beyond the
+ * stands, the stands, the floor or the apron, which cover it: there it would
+ * fill a phone's whole screen once more every frame
+ * (tests/unit/court-surround.test.ts).
+ */
+export const SURROUND_STRIPS = [
+  {
+    x: SURROUND_RECT.x,
+    y: SURROUND_RECT.y,
+    w: COURT_SURROUND,
+    h: SURROUND_RECT.h,
+  },
+  { x: 1600, y: SURROUND_RECT.y, w: COURT_SURROUND, h: SURROUND_RECT.h },
+  {
+    x: 0,
+    y: 900 + COURT_APRON,
+    w: 1600,
+    h: SURROUND_RECT.y + SURROUND_RECT.h - (900 + COURT_APRON),
+  },
+] as const;
+/**
+ * Everything past a court's left and right walls and below its apron, in
+ * world px from SURROUND_RECT's corner: the court's own ground, plain and
+ * darker away from the court, so a phone camera that looks past the walls
+ * (follow-camera.ts) never shows the empty background. The stands, the
+ * apron and the world beyond the stands are drawn over it.
+ */
+export function paintCourtSurround(c: Ctx, id: CourtId) {
+  COURT_ART[id].surround(c);
+}
+/**
  * The far side of each court above its stands, a W×COURT_BEYOND picture
  * whose bottom row meets the stands' top row (world y = -STANDS). Far away
  * and under the badge, so it's baked once at 1× and kept soft.
  */
 export function paintCourtBeyond(c: Ctx, id: CourtId) {
-  const B = COURT_BEYOND;
-  const band = (y0: number, y1: number, top: string, bottom: string) => {
-    const g = c.createLinearGradient(0, y0, 0, y1);
-    g.addColorStop(0, top);
-    g.addColorStop(1, bottom);
-    c.fillStyle = g;
-    c.fillRect(0, y0, W, y1 - y0);
-  };
-  if (id === "classic") {
-    // The coliseum rises on: more tiers of the crowd, smaller further up,
-    // the outer wall's arcade at the top with the sky through its arches.
-    band(0, 64, "#86a9c0", "#c4d2cf");
-    const tiers = 6,
-      rowH = 20;
-    const crowdTop = B - tiers * rowH;
-    // The arcade: a stone wall with arched openings, its cornice above.
-    band(16, crowdTop, "#7d705a", "#5a4f3d");
-    for (let x = 20; x < W; x += 80) {
-      c.fillStyle = "#a9c1cb";
-      c.beginPath();
-      c.roundRect(x, 30, 40, crowdTop - 34, [20, 20, 0, 0]);
-      c.fill();
-      c.fillStyle = "rgba(40,30,20,0.35)";
-      c.fillRect(x, crowdTop - 8, 40, 4);
-    }
-    c.fillStyle = "#9b8d70";
-    c.fillRect(0, 12, W, 8);
-    c.fillStyle = "#c9bb98";
-    c.fillRect(0, 12, W, 3);
-    for (let r = 0; r < tiers; r++) {
-      // r = 0 is the top tier; the last meets the stands' first.
-      const t = r / tiers;
-      const y = crowdTop + r * rowH;
-      c.fillStyle = mix("#3f3629", "#5e5240", t);
-      c.fillRect(0, y, W, rowH);
-      c.fillStyle = mix("#5a4d3a", "#7d6d52", t);
-      c.fillRect(0, y + 14, W, 6);
-      const s = 0.72 + 0.28 * t;
-      seed = 900 + r * 37;
-      for (let x = 6 + (r % 2) * 8; x < W; x += (13 + R() * 6) * s) {
-        if (R() < 0.1) continue;
-        const shirt = [
-          "#c94f4f",
-          "#3f7fc9",
-          "#e0b43a",
-          "#7b5cc9",
-          "#4f9a5a",
-          "#d9824a",
-          "#e8e2d4",
-          "#2f3a52",
-        ][Math.floor(R() * 8)];
-        const skin = ["#f2d2a2", "#d9a878", "#a8703f", "#7a4f2e", "#f6e0c0"][
-          Math.floor(R() * 5)
-        ];
-        const by = y + 14 - 10 * s;
-        c.fillStyle = mix(shirt, "#000000", 0.25);
-        c.beginPath();
-        c.roundRect(x - 5 * s, by + 3 * s, 10 * s, 10 * s, [3, 3, 1, 1]);
-        c.fill();
-        c.fillStyle = mix(skin, "#000000", 0.1);
-        ell(c, x, by, 3.4 * s, 3.6 * s);
-        c.fill();
-      }
-    }
-  } else if (id === "tide-pools") {
-    // The open sea runs out to a hazy horizon with an islet on it.
-    band(0, 40, "#9cc3cf", "#cfe0dc");
-    band(40, B, "#0b3a52", "#0f4a66");
-    c.fillStyle = "#5d7f86";
-    c.beginPath();
-    c.moveTo(1040, 41);
-    c.quadraticCurveTo(1120, 18, 1200, 30);
-    c.quadraticCurveTo(1260, 22, 1330, 41);
-    c.closePath();
-    c.fill();
-    c.fillStyle = "#6f8f93";
-    c.beginPath();
-    c.moveTo(240, 41);
-    c.quadraticCurveTo(290, 30, 350, 41);
-    c.closePath();
-    c.fill();
-    c.fillStyle = "rgba(255,255,255,0.35)";
-    c.fillRect(0, 40, W, 1.5);
-    seed = 161;
-    for (let k = 0; k < 12; k++) {
-      const y = 50 + k * 12 + R() * 4;
-      c.strokeStyle = `rgba(255,255,255,${0.06 + (k / 12) * 0.14})`;
-      c.lineWidth = 1 + k / 12;
-      const ph = R() * 6;
-      c.beginPath();
-      for (let x = 0; x <= W; x += 10) {
-        const yy = y + Math.sin(x / (40 + k * 3) + ph) * (1 + k / 8);
-        if (x === 0) c.moveTo(x, yy);
-        else c.lineTo(x, yy);
-      }
-      c.stroke();
-    }
-    for (const [x, y, s] of [
-      [620, 120, 0.7],
-      [1500, 150, 0.9],
-    ] as const) {
-      c.fillStyle = "#33403f";
-      ell(c, x, y, 26 * s, 11 * s);
-      c.fill();
-      c.fillStyle = "#5b6a69";
-      ell(c, x - 6 * s, y - 4 * s, 16 * s, 6 * s);
-      c.fill();
-      c.strokeStyle = "rgba(255,255,255,0.4)";
-      c.lineWidth = 1.5;
-      ell(c, x, y + 5 * s, 32 * s, 7 * s);
-      c.stroke();
-    }
-  } else if (id === "ember-forge") {
-    // The forge wall goes up into the dark: its courses, an iron beam
-    // across it, the chains hanging from the beam, smoke under the roof.
-    band(0, B, "#0b0807", "#16110e");
-    seed = 171;
-    for (let row = 0; row < B / 12; row++)
-      for (let x = (row % 2) * -24; x < W;) {
-        const w = 44 + R() * 30;
-        c.fillStyle = mix("#1a1614", "#2e2a27", R() * (row / (B / 12)));
-        c.fillRect(x + 1, row * 12 + 1, w - 2, 11);
-        x += w;
-      }
-    band(0, 36, "rgba(40,34,30,0.9)", "rgba(40,34,30,0)");
-    c.fillStyle = "#2a2522";
-    c.fillRect(0, 54, W, 18);
-    c.fillStyle = "#3f3833";
-    c.fillRect(0, 54, W, 4);
-    c.fillStyle = "#15110f";
-    c.fillRect(0, 70, W, 3);
-    for (let x = 20; x < W; x += 40) {
-      c.fillStyle = "#56504a";
-      ell(c, x, 63, 2.2, 2.2);
-      c.fill();
-    }
-    for (const x of [100, 530, 1070, 1500]) {
-      c.strokeStyle = "#5a524c";
-      c.lineWidth = 3;
-      c.setLineDash([6, 4]);
-      c.beginPath();
-      c.moveTo(x, 72);
-      c.lineTo(x, B);
-      c.stroke();
-      c.setLineDash([]);
-    }
-    for (const x of [260, 800, 1340]) {
-      const glow = c.createRadialGradient(x, B, 10, x, B, 150);
-      glow.addColorStop(0, "rgba(255,140,60,0.16)");
-      glow.addColorStop(1, "rgba(255,140,60,0)");
-      c.fillStyle = glow;
-      c.fillRect(x - 150, B - 150, 300, 150);
-    }
-  } else {
-    // The woods behind the ruined wall: crowns further back, darker and
-    // smaller, under a pale sky.
-    band(0, 60, "#b7cfb4", "#dfe8cf");
-    band(36, B, "#2c4a22", "#4f7a34");
-    seed = 182;
-    for (const [y0, y1, rMin, rMax, light, dark] of [
-      [30, 80, 18, 30, "#5d7f45", "#2a4420"],
-      [70, 140, 22, 36, "#6a9046", "#2d5022"],
-      [130, 196, 24, 42, "#7aa64c", "#2f5a24"],
-    ] as const)
-      for (let i = 0; i < 60; i++) {
-        const x = R() * W,
-          y = y0 + R() * (y1 - y0),
-          r = rMin + R() * (rMax - rMin);
-        const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, 2, x, y, r);
-        g.addColorStop(0, light);
-        g.addColorStop(1, dark);
-        c.fillStyle = g;
-        ell(c, x, y, r, r * 0.8);
-        c.fill();
-      }
-    // The stands' own crowns again (the same seed and sizes as in
-    // paintCourtStands), B lower: their tops, cut off at the stands' top
-    // row, carry on here, so the two pictures meet without a straight seam.
-    seed = 82;
-    for (let i = 0; i < 40; i++) {
-      const x = R() * W,
-        y = B + 10 + R() * 40,
-        r = 20 + R() * 26;
-      const g = c.createRadialGradient(x - r * 0.3, y - r * 0.4, 2, x, y, r);
-      g.addColorStop(0, ["#7aa64c", "#6f9a48", "#8bbf5a"][i % 3]);
-      g.addColorStop(1, ["#2f5a24", "#3f6a2c", "#36602a"][i % 3]);
-      c.fillStyle = g;
-      ell(c, x, y, r, r * 0.8);
-      c.fill();
-    }
-  }
-  // The stands are settled 35% darker at their top row: start there and
-  // fade a little more into the distance, so the two meet without a seam.
-  const v = c.createLinearGradient(0, 0, 0, B);
-  v.addColorStop(0, "rgba(10,8,4,0.45)");
-  v.addColorStop(1, "rgba(10,8,4,0.35)");
-  c.fillStyle = v;
-  c.fillRect(0, 0, W, B);
+  COURT_ART[id].beyond(c);
 }
 
 /**
@@ -1737,78 +515,6 @@ export const paintKit = {
 };
 export type Light = [number, number, number, number, string];
 
-/** Non-playable foreground revealed only as the mobile camera reaches the edge. */
-export const COURT_APRON = 96;
 export function paintCourtApron(c: Ctx, id: CourtId) {
-  const h = COURT_APRON;
-  const sea = id === "tide-pools";
-  const forge = id === "ember-forge";
-  const ruins = id === "shifting-ruins";
-  const base = c.createLinearGradient(0, 0, 0, h);
-  base.addColorStop(
-    0,
-    sea ? "#287d91" : forge ? "#514139" : ruins ? "#6b7950" : "#ab9673",
-  );
-  base.addColorStop(
-    1,
-    sea ? "#154d67" : forge ? "#272321" : ruins ? "#3d5c35" : "#77684e",
-  );
-  c.fillStyle = base;
-  c.fillRect(0, 0, W, h);
-  seed = 512;
-  if (sea) {
-    for (let row = 0; row < 8; row++) {
-      c.strokeStyle = `rgba(215,247,248,${0.26 - row * 0.02})`;
-      c.lineWidth = row === 0 ? 3 : 1.5;
-      c.beginPath();
-      for (let x = 0; x <= W; x += 8) {
-        const y = 8 + row * 11 + Math.sin(x / (35 + row * 8) + row) * 2;
-        if (!x) c.moveTo(x, y);
-        else c.lineTo(x, y);
-      }
-      c.stroke();
-    }
-  } else {
-    // Shallow paving beyond the existing court border, keeping the same sun
-    // and ground perspective. It never looks like extra walkable sand.
-    for (let row = 0; row < 3; row++)
-      for (let x = -((row % 2) * 48); x < W; x += 96) {
-        const y = 6 + row * 28;
-        const tone = forge ? "#51483e" : ruins ? "#aaa084" : "#b4a17e";
-        c.fillStyle = mix(tone, "#181b1a", R() * 0.2);
-        c.beginPath();
-        c.roundRect(x + 2, y, 92, 25, 2);
-        c.fill();
-        c.fillStyle = "rgba(255,239,202,0.16)";
-        c.fillRect(x + 4, y, 88, 2);
-        c.fillStyle = "rgba(10,16,13,0.26)";
-        c.fillRect(x + 4, y + 23, 88, 2);
-        if (ruins && R() < 0.42) {
-          c.fillStyle = "#496333";
-          ell(c, x + 7, y + 20, 10, 3);
-          c.fill();
-        }
-      }
-    if (forge)
-      for (const x of [300, 800, 1300]) {
-        c.fillStyle = "#1a1715";
-        c.fillRect(x - 44, 35, 88, 30);
-        const glow = c.createLinearGradient(0, 36, 0, 64);
-        glow.addColorStop(0, "#c45d26");
-        glow.addColorStop(1, "#502b1c");
-        c.fillStyle = glow;
-        c.fillRect(x - 40, 39, 80, 22);
-        c.fillStyle = "#27231f";
-        for (let dx = -36; dx <= 36; dx += 12) c.fillRect(x + dx, 38, 4, 24);
-      }
-    grain(c, 0, 0, W, h, 0.25, 513, [
-      [25, 1],
-      [4, 0.5],
-    ]);
-  }
-  // A continuous coping/shadow anchors the foreground to the court at y=900.
-  c.fillStyle = sea ? "#c8c8ad" : forge ? "#776655" : "#c7b692";
-  c.fillRect(0, 0, W, 5);
-  c.fillStyle = "rgba(7,14,18,0.3)";
-  c.fillRect(0, 5, W, 5);
+  COURT_ART[id].apron(c);
 }

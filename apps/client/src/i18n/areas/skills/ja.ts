@@ -516,7 +516,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.coilemur-hot-coil.text": "コイルスワイプのダメージ 12 → 14。",
   "skills.rite.coilemur-quick-lash": "クイックウィップ",
   "skills.rite.coilemur-quick-lash.text":
-    "マグネットウィップのクールダウン 12秒 → 9秒。",
+    "マグネットウィップのクールダウン 11秒 → 9秒。",
   "skills.rite.coilemur-superconductor": "超伝導",
   "skills.rite.coilemur-superconductor.text":
     "電磁石が25%広がり、引き寄せも強くなる。",
@@ -634,7 +634,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.mossloth-wide-bubble.text": "ナマケタイムのバブルが20%広がる。",
   "skills.rite.mossloth-lazier": "もっとぐうたら",
   "skills.rite.mossloth-lazier.text":
-    "ぐうたらスワップのクールダウン 12秒 → 9秒。",
+    "ぐうたらスワップのクールダウン 11秒 → 9秒。",
   "skills.rite.mossloth-hard-seed": "かたいタネ",
   "skills.rite.mossloth-hard-seed.text": "タネ飛ばしのダメージ 9 → 10。",
   "skills.rite.mossloth-deep-roots": "深い根",

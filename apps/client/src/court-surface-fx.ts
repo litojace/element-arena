@@ -1,13 +1,14 @@
 import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
-import { ARENAS } from "@arena/shared";
+import type { Hazard } from "@arena/shared";
 import type { CourtId } from "./arena-courts";
 
 /**
- * What a fight kicks up from each court's ground: sand on the Coliseum, wet
- * sand (and spray by the pool) at Tide Pools, sparks and ash on the forge's
- * stone, chips and grit in the ruins. Bursts sit on the ground, under the
- * fighters' feet, and sort with them.
+ * What a fight kicks up from each court's ground: wood dust, chips and a
+ * bamboo leaf on the Bamboo Dojo's deck, grass and earth (and spray by the
+ * ponds) in the Lily Marsh, flour and sprinkles on the Sweet Kitchen's
+ * counter, felt fluff and confetti off the Toy Box's rug. Bursts sit on the
+ * ground, under the fighters' feet, and sort with them.
  */
 export type SurfaceKind = "hit" | "ko" | "land" | "dash";
 
@@ -71,24 +72,25 @@ const LOOK: Record<
   CourtId,
   { dust: number; grains: number[]; extra?: "spark" | "leaf" }
 > = {
-  classic: { dust: 0xe2cfa4, grains: [0xd9c08c, 0xbfa472, 0xeadbb8] },
-  "tide-pools": { dust: 0xcdbf9c, grains: [0x9e8c66, 0x8a7a58, 0xbcae8c] },
+  classic: {
+    dust: 0xe6cfa2,
+    grains: [0xc08450, 0xa86c3c, 0xe0b47c],
+    extra: "leaf",
+  },
+  "tide-pools": { dust: 0xcbd5a6, grains: [0x6f8f37, 0x86a645, 0x7a5c3a] },
   "ember-forge": {
-    dust: 0x8a817a,
-    grains: [0x5a534c, 0x77706a],
-    extra: "spark",
+    dust: 0xfff6ea,
+    grains: [0xff7eb6, 0x7ad3ff, 0xffe066, 0x9be37a],
   },
   "shifting-ruins": {
-    dust: 0xd8ccae,
-    grains: [0xb8a984, 0x968866, 0xcbbf9f],
-    extra: "leaf",
+    dust: 0xf4e8da,
+    grains: [0xf28b82, 0x8ecae6, 0xffd166, 0xb8e0a0],
   },
 };
 
-/** Spray of water instead of sand when the hit lands in or by the tide pool. */
-function nearPool(court: CourtId, x: number, y: number) {
-  if (court !== "tide-pools") return false;
-  return ARENAS["tide-pools"].hazards.some(
+/** Spray of water instead of grass when the hit lands in or by a pond. */
+function nearPool(hazards: readonly Hazard[], x: number, y: number) {
+  return hazards.some(
     (h) => h.kind === "pool" && Math.hypot(x - h.x, y - h.y) < h.radius + 20,
   );
 }
@@ -101,10 +103,11 @@ export function surfaceBurst(
   kind: SurfaceKind,
   depth: number,
   reduced: boolean,
+  hazards: readonly Hazard[] = [],
 ) {
   textures(scene);
   const look = LOOK[court];
-  const wet = nearPool(court, x, y);
+  const wet = nearPool(hazards, x, y);
   const size =
     kind === "ko" ? 1.8 : kind === "hit" ? 1 : kind === "land" ? 0.8 : 0.55;
   // A low cloud along the ground.

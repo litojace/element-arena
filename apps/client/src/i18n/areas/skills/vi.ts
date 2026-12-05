@@ -539,7 +539,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.coilemur-hot-coil.text":
     "Quét Cuộn Điện gây 14 dame thay vì 12.",
   "skills.rite.coilemur-quick-lash": "Roi Nhanh",
-  "skills.rite.coilemur-quick-lash.text": "Hồi chiêu Roi Nam Châm 12s → 9s.",
+  "skills.rite.coilemur-quick-lash.text": "Hồi chiêu Roi Nam Châm 11s → 9s.",
   "skills.rite.coilemur-superconductor": "Siêu Dẫn",
   "skills.rite.coilemur-superconductor.text":
     "Nam Châm Điện rộng hơn 25% và kéo mạnh hơn.",
@@ -667,7 +667,7 @@ const lines: Lines<typeof skills> = {
   "skills.rite.mossloth-wide-bubble.text":
     "Bong bóng của Giờ Lười rộng hơn 20%.",
   "skills.rite.mossloth-lazier": "Lười Hơn Nữa",
-  "skills.rite.mossloth-lazier.text": "Hồi chiêu Đổi Chỗ Lười 12s → 9s.",
+  "skills.rite.mossloth-lazier.text": "Hồi chiêu Đổi Chỗ Lười 11s → 9s.",
   "skills.rite.mossloth-hard-seed": "Hạt Cứng",
   "skills.rite.mossloth-hard-seed.text": "Nhổ Hạt gây 10 dame thay vì 9.",
   "skills.rite.mossloth-deep-roots": "Rễ Sâu",

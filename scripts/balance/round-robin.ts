@@ -72,7 +72,8 @@ for (const pair of process.env.RR_SKILL_OFF?.split(",").filter(Boolean) ?? []) {
 const ids: string[] = [...FIGHTER_IDS];
 applyFactors(file === "-" ? {} : JSON.parse(readFileSync(file, "utf8")));
 
-const rows: [string, string, string | null][] = [];
+// With RR_COURTS=1 each row also names the court it was played on.
+const rows: [string, string, string | null, string?][] = [];
 const only = process.env.RR_ONLY?.split(",");
 // Pairings are numbered over the whole roster (k, which seeds the matches)
 // whatever RR_ONLY leaves out; shards split the pairings actually played.
@@ -101,7 +102,9 @@ for (let i = 0; i < ids.length; i++)
         arena.tick();
       const winner =
         arena.phase === "finished" ? (arena.winner === "A" ? a : b) : null;
-      rows.push([a, b, winner]);
+      rows.push(
+        arena.rotateArenas ? [a, b, winner, arena.arenaId] : [a, b, winner],
+      );
     }
   }
 writeFileSync(out, JSON.stringify(rows));

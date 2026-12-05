@@ -9,6 +9,7 @@ import {
   type SnapshotMeta,
 } from "./snapshot-meta.js";
 export * from "./snapshot-meta.js";
+export * from "./legacy-courts.js";
 export * from "./snapshot-delta.js";
 import { inMeters } from "./units.js";
 export * from "./units.js";
@@ -276,7 +277,7 @@ export const PASSIVES: Record<
   { name: string; text: string }
 > = {
   plates: {
-    name: "Armour Plates",
+    name: "Armor Plates",
     text: `Three leaf plates on your back. A hit of ${PLATES.minHit} damage or more breaks one, and only ${Math.round(PLATES.block * 100)}% of it gets through. After ${PLATES.regrowDelay} seconds without taking damage they grow back, one every ${PLATES.regrowEvery} seconds. Scale Shrapnel spends them; coming up from Tunnel grows one back.`,
   },
   moss: {
@@ -2125,7 +2126,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     element: "Nature",
     role: "Armored burrower",
     description:
-      "A pangolin whose scales are living leaves. Three armour plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
+      "A pangolin whose scales are living leaves. Three armor plates soak up hits; it grapples in with its tongue, tunnels under the court to burst up beneath you, sheds its plates as blades, and whips them into a storm.",
     color: 0x7fcf6a,
     health: 137,
     speed: 245,
@@ -2162,7 +2163,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "shrapnel",
         6,
         11,
-        "Shed two armour plates as a fan of blades: more blades the more plates you have. They grow back.",
+        "Shed two armor plates as a fan of blades: more blades the more plates you have. They grow back.",
         {
           count: 6,
           perPlate: 2,
@@ -3038,7 +3039,7 @@ export const MUTATORS = {
   },
   calm: {
     name: "Calm court",
-    description: "Always the Coliseum Sands: no arena hazards.",
+    description: "Always the Bamboo Dojo: no hazards, just cover.",
   },
   crown: {
     name: "Crown Hill",
@@ -3331,6 +3332,10 @@ export interface Snapshot {
   banked?: number[];
   /** Which arena this match is played in, and when its hazards' clock started. */
   arena?: ArenaId;
+  /** The court's walls and hazards (PvP rooms whose every seat can read it). */
+  court?: CourtLayout;
+  /** Where each side banks Orb Rush gems, when not `rushGoals(mode)`. */
+  rushGoals?: Vec[];
   hazardClock?: number;
 }
 export type WireSnapshot = Omit<
@@ -4277,7 +4282,7 @@ export const RITES: Rite[] = [
     "major",
     "magnet-lash",
     "Quick Lash",
-    "Magnet Lash cooldown 12s → 9s.",
+    "Magnet Lash cooldown 11s → 9s.",
     { set: { cooldown: 9 } },
   ),
   rite(
@@ -4688,7 +4693,7 @@ export const RITES: Rite[] = [
     "minor",
     "lazy-swap",
     "Lazier",
-    "Lazy Swap cooldown 12s → 9s.",
+    "Lazy Swap cooldown 11s → 9s.",
     { set: { cooldown: 9 } },
   ),
   rite(
@@ -4829,18 +4834,77 @@ export interface Hazard {
   status?: StatusKind;
   statusDuration?: number;
 }
+/** What a client needs of a court to draw and predict it: its walls, the
+ * wall that sinks and rises, and its hazards. The server sends it in the
+ * match state, so a client draws a court it was built before. */
+export interface CourtLayout {
+  obstacles: Rect[];
+  /** A wall that sinks and rises (Shifting Ruins). */
+  shifting?: { rect: Rect; up: number; down: number; warn: number };
+  hazards: Hazard[];
+  /** Where health and energy orbs appear, when not ORB_SPOTS (the server
+   * reads it; it isn't sent). */
+  orbs?: Vec[];
+}
+/** Four areas, one per corner of the court: top-left, top-right, bottom-right, bottom-left. */
+export type CornerZones = [tl: Rect, tr: Rect, br: Rect, bl: Rect];
+/** Where a PvP court's fighters start, by mode (apps/server/src/spawns.ts). */
+export interface SpawnZones {
+  /** Free-for-all: a corner each. */
+  corners: CornerZones;
+  /** Duel: the left side's area and the right side's. */
+  duel: [left: Rect, right: Rect];
+  /** 2v2: each side's top and bottom partner (in corner order). */
+  teams: CornerZones;
+}
+/**
+ * Today's courts' start areas, clear of the blocks, vents and the pool, a
+ * half-turn apart (each court plays the same from either side). Every mode
+ * starts about where it did before the courts, at a random spot near there
+ * (a free-for-all's corners shuffled): from the corners, a melee fighter could pin the other in one at once
+ * (Pangrove won 67% of duels against Hard bots) and 2v2 partners started
+ * twice as far apart (tests/unit/spawns.test.ts).
+ */
+export const PVP_SPAWNS: SpawnZones = {
+  corners: [
+    { x: 180, y: 170, w: 160, h: 160 },
+    { x: 1260, y: 170, w: 160, h: 160 },
+    { x: 1260, y: 570, w: 160, h: 160 },
+    { x: 180, y: 570, w: 160, h: 160 },
+  ],
+  duel: [
+    { x: 170, y: 370, w: 160, h: 160 },
+    { x: 1270, y: 370, w: 160, h: 160 },
+  ],
+  teams: [
+    { x: 120, y: 230, w: 260, h: 200 },
+    { x: 1220, y: 230, w: 260, h: 200 },
+    { x: 1220, y: 470, w: 260, h: 200 },
+    { x: 120, y: 470, w: 260, h: 200 },
+  ],
+};
+/** Orb Rush goals in free-for-all, one per corner (in CornerZones order). */
+export const CORNER_GOALS: [Vec, Vec, Vec, Vec] = [
+  { x: 130, y: 130 },
+  { x: 1470, y: 130 },
+  { x: 1470, y: 770 },
+  { x: 130, y: 770 },
+];
 export interface ArenaDef {
   id: ArenaId;
   name: string;
   /** One line for the briefing. */
   tip: string;
   obstacles: Rect[];
+  /** Where PvP fighters start (the rotation's courts). */
+  spawns?: SpawnZones;
   /** A wall that sinks and rises (Shifting Ruins). */
   shifting?: { rect: Rect; up: number; down: number; warn: number };
   hazards: Hazard[];
+  /** Where health and energy orbs appear, when not ORB_SPOTS: a half-turn
+   * pair in the open (tests/unit/court-layout.test.ts). */
+  orbs?: Vec[];
 }
-const PILLARS = OBSTACLES.slice(0, 4);
-const CENTRE = OBSTACLES[4];
 const vent = (x: number, y: number, offset: number): Hazard => ({
   kind: "vent",
   x,
@@ -4855,55 +4919,138 @@ const vent = (x: number, y: number, offset: number): Hazard => ({
   status: "burn",
   statusDuration: 2,
 });
+/**
+ * The other one of a half-turn pair: the same block turned about the court's
+ * middle (800, 450), so both sides and every corner get the same cover.
+ */
+const turned = (r: Rect): Rect => ({
+  x: 1600 - r.x - r.w,
+  y: 900 - r.y - r.h,
+  w: r.w,
+  h: r.h,
+});
+const pairs = (...rects: Rect[]): Rect[] =>
+  rects.flatMap((r) => [r, turned(r)]);
+/**
+ * The redesigned courts (docs/superpowers/specs/2026-12-04-pvp-courts-
+ * redesign-design.md, "The courts"): cover between the sides' start areas,
+ * every block a half-turn pair, the start areas, the Orb Rush goals and the
+ * ring's middle kept clear (tests/unit/court-layout.test.ts). The ids stay:
+ * match history, the client's art keys and older builds use them.
+ */
+/**
+ * Bamboo Dojo: paper screens, stone lanterns and bamboo planters, with one
+ * lantern in the middle. Without it the open middle let Pangrove's dives win
+ * three games in four against the Expert bot (77%, 62% with it: 408 games
+ * each, two seeds).
+ */
+const DOJO: Rect[] = [
+  // The middle lantern.
+  { x: 760, y: 410, w: 80, h: 80 },
+  ...pairs(
+    // Paper screens, long and low.
+    { x: 540, y: 220, w: 200, h: 60 },
+    // Stone lanterns.
+    { x: 470, y: 480, w: 80, h: 80 },
+    // Bamboo planters.
+    { x: 600, y: 580, w: 50, h: 140 },
+  ),
+];
+/** Lily Marsh: hollow logs and frog statues round two lily ponds. */
+const MARSH: Rect[] = pairs(
+  // Hollow logs.
+  { x: 420, y: 510, w: 190, h: 70 },
+  // Frog statues, top and bottom.
+  { x: 760, y: 170, w: 80, h: 70 },
+);
+/** Sweet Kitchen: a mixing bowl in the middle, cakes and cupcake stacks. */
+const KITCHEN: Rect[] = [
+  // The mixing bowl.
+  { x: 735, y: 385, w: 130, h: 130 },
+  ...pairs(
+    // Layer cakes.
+    { x: 520, y: 200, w: 110, h: 90 },
+    // Cupcake stacks.
+    { x: 430, y: 600, w: 80, h: 80 },
+  ),
+];
+/** Toy Box: L-shaped block towers and a toy train top and bottom. */
+const TOYS: Rect[] = pairs(
+  // A block tower, as an L: its long arm and its foot.
+  { x: 500, y: 240, w: 120, h: 60 },
+  { x: 500, y: 300, w: 60, h: 80 },
+  // The toy train.
+  { x: 660, y: 150, w: 280, h: 50 },
+);
+/** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
+const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
+const pond = (x: number, y: number, offset: number): Hazard => ({
+  kind: "pool",
+  x,
+  y,
+  radius: 100,
+  period: 7,
+  offset,
+  warn: 1.2,
+  damage: 8,
+  knockback: 170,
+  ground: false,
+  status: "slow",
+  statusDuration: 0.3,
+});
 export const ARENAS: Record<ArenaId, ArenaDef> = {
   classic: {
     id: "classic",
-    name: "Coliseum Sands",
-    tip: "The coliseum floor: four stone blocks and a centre block for cover.",
-    obstacles: OBSTACLES,
+    name: "Bamboo Dojo",
+    tip: "No hazards here: the folding screens, stone lanterns and bamboo planters are your cover.",
+    obstacles: DOJO,
+    spawns: PVP_SPAWNS,
     hazards: [],
   },
   "tide-pools": {
     id: "tide-pools",
-    name: "Tide Pools",
-    tip: "The centre is a tide pool: it slows you, and every 7 seconds it surges and throws everyone out.",
-    obstacles: PILLARS,
-    hazards: [
-      {
-        kind: "pool",
-        x: 800,
-        y: 450,
-        radius: 120,
-        period: 7,
-        offset: 7,
-        warn: 1.2,
-        damage: 8,
-        knockback: 170,
-        ground: false,
-        status: "slow",
-        statusDuration: 0.3,
-      },
+    name: "Lily Marsh",
+    tip: "Two lily ponds slow you. Each one surges every 7 seconds (they take turns) and splashes everyone out.",
+    obstacles: MARSH,
+    spawns: PVP_SPAWNS,
+    hazards: [pond(600, 300, 3.5), pond(1000, 600, 7)],
+    // Below the top frog statue (and above the bottom one), between the ponds.
+    orbs: [
+      { x: 800, y: 320 },
+      { x: 800, y: 580 },
     ],
   },
   "ember-forge": {
     id: "ember-forge",
-    name: "Ember Forge",
-    tip: "Four vents erupt in turn (they glow first). Jump or step out to avoid the burn.",
-    obstacles: OBSTACLES,
+    name: "Sweet Kitchen",
+    tip: "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
+    obstacles: KITCHEN,
+    spawns: PVP_SPAWNS,
     hazards: [
-      vent(650, 160, 4),
-      vent(950, 740, 4),
-      vent(950, 160, 8),
-      vent(650, 740, 8),
+      vent(800, 190, 4),
+      vent(800, 710, 4),
+      vent(560, 450, 8),
+      vent(1040, 450, 8),
+    ],
+    // Between the top burner and the bowl (and the bottom one), off both.
+    orbs: [
+      { x: 800, y: 310 },
+      { x: 800, y: 590 },
     ],
   },
   "shifting-ruins": {
     id: "shifting-ruins",
-    name: "Shifting Ruins",
-    tip: "The centre block sinks and rises again: cover comes and goes, and it shakes before it rises.",
-    obstacles: PILLARS,
-    shifting: { rect: CENTRE, up: 7, down: 5, warn: 1 },
+    name: "Toy Box",
+    tip: "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
+    obstacles: TOYS,
+    spawns: PVP_SPAWNS,
+    shifting: { rect: TOY_BOX, up: 7, down: 5, warn: 1 },
     hazards: [],
+    // Below the top toy train (and above the bottom one), clear of the box.
+    orbs: [
+      { x: 800, y: 290 },
+      { x: 800, y: 610 },
+    ],
   },
   lagoon: {
     id: "lagoon",
@@ -4948,6 +5095,13 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     hazards: [],
   },
 };
+/**
+ * The court data a build must know to be sent this server's courts
+ * (apps/client/src/networking/client-caps.ts): 1 drew the four courts as
+ * they were laid out first; 2 draws the redesigned four. A room with a seat
+ * below it plays the legacy courts (LEGACY_ARENAS). Each new court raises it.
+ */
+export const COURTS_VERSION = 2;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",
@@ -4955,9 +5109,18 @@ export const ARENA_ROTATION: ArenaId[] = [
   "ember-forge",
   "shifting-ruins",
 ];
-const withCentre = new Map<ArenaId, Rect[]>();
+/** A court for the next match: any in the pool but the room's last one. */
+export function drawCourt(
+  pool: readonly ArenaId[],
+  last: ArenaId | undefined,
+  random: () => number,
+): ArenaId {
+  const choices = pool.length > 1 ? pool.filter((id) => id !== last) : pool;
+  return choices[Math.floor(random() * choices.length)] ?? pool[0];
+}
+const withCentre = new WeakMap<CourtLayout, Rect[]>();
 /** Is the shifting wall up at `t` seconds into the round? */
-export function shiftingUp(arena: ArenaDef, t: number) {
+export function shiftingUp(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s) return false;
   return (
@@ -4965,7 +5128,7 @@ export function shiftingUp(arena: ArenaDef, t: number) {
   );
 }
 /** Seconds until the shifting wall rises (0 if it is up). */
-export function shiftingRisesIn(arena: ArenaDef, t: number) {
+export function shiftingRisesIn(arena: CourtLayout, t: number) {
   const s = arena.shifting;
   if (!s || shiftingUp(arena, t)) return 0;
   const cycle = s.up + s.down;
@@ -4973,14 +5136,34 @@ export function shiftingRisesIn(arena: ArenaDef, t: number) {
 }
 /** The walls of `arena` at `t` seconds into the round. */
 export function obstaclesAt(id: ArenaId | undefined, t: number): Rect[] {
-  const arena = ARENAS[id ?? "classic"];
-  if (!arena.shifting || !shiftingUp(arena, t)) return arena.obstacles;
-  let list = withCentre.get(arena.id);
+  return wallsAt(ARENAS[id ?? "classic"] ?? ARENAS.classic, t);
+}
+/** The walls of a court layout at `t` seconds into the round. */
+export function wallsAt(layout: CourtLayout, t: number): Rect[] {
+  if (!layout.shifting || !shiftingUp(layout, t)) return layout.obstacles;
+  let list = withCentre.get(layout);
   if (!list) {
-    list = [...arena.obstacles, arena.shifting.rect];
-    withCentre.set(arena.id, list);
+    list = [...layout.obstacles, layout.shifting.rect];
+    withCentre.set(layout, list);
   }
   return list;
+}
+/**
+ * The court a snapshot is played on: the layout the server sent, else this
+ * build's own copy of the arena, else Classic (an arena added after this
+ * build, from a server that sent no layout, never throws).
+ */
+export function layoutOf(s: {
+  arena?: ArenaId | string;
+  court?: CourtLayout;
+}): CourtLayout {
+  return s.court ?? arenaInfo(s.arena);
+}
+/** This build's arena of that id (its name and tip), else Classic. */
+export function arenaInfo(id: ArenaId | string | undefined): ArenaDef {
+  return id !== undefined && Object.hasOwn(ARENAS, id)
+    ? ARENAS[id as ArenaId]
+    : ARENAS.classic;
 }
 /** Seconds until hazard `h` next triggers, `t` seconds into the round. */
 export function hazardIn(h: Hazard, t: number) {
