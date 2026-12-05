@@ -16,7 +16,7 @@ export const raidUi = {
   "raid.filter.all": "All",
   "raid.filter.all.label": "All bosses",
   "raid.filter.open": "Not cleared",
-  "raid.filter.open.label": "Bosses you haven’t cleared",
+  "raid.filter.open.label": "Bosses you haven't cleared",
   "raid.filter.stars.1": "One-star bosses",
   "raid.filter.stars.2": "Two-star bosses",
   "raid.filter.stars.3": "Three-star bosses",
@@ -82,7 +82,7 @@ export const raidUi = {
   "raid.party.loadingFriends": "Loading your friends…",
   "raid.party.noFriends": "No friends online right now. Solo time?",
   "raid.party.friends": "Friends",
-  "raid.party.inviteFailed": "Invite didn’t send. Try again?",
+  "raid.party.inviteFailed": "Invite didn't send. Try again?",
   "raid.picks.title": "Good picks here",
   "raid.picks.note": "Fighters with a trick against {boss}",
   "raid.picks.line": "{skill}: {text}",
@@ -164,8 +164,8 @@ export const raidUi = {
     "Three phases · one shared fight · Solo · one self-revive",
   "raid.brief.meta.team":
     "Three phases · one shared fight · Team · stand beside fallen allies to revive",
-  "raid.brief.ready": "I’m ready",
-  "raid.brief.readyLabel": "I’m ready — start raid",
+  "raid.brief.ready": "I'm ready",
+  "raid.brief.readyLabel": "I'm ready — start raid",
   "raid.brief.waiting": "Waiting for the team…",
   "raid.brief.waitingLabel": "Waiting for the team",
   "raid.brief.loading": "Loading the arena · {percent}%",
@@ -195,7 +195,7 @@ export const raidUi = {
     "When its armor returns, lead the next charge into another pillar.",
   "raid.how.grumblecrag.3.action.team":
     "Stand beside a fallen teammate to revive them. Bait another pillar crash when armor returns.",
-  "raid.how.grumblecrag.3.cue": "Rinse and repeat until it’s down.",
+  "raid.how.grumblecrag.3.cue": "Rinse and repeat until it's down.",
   "raid.how.grumblecrag.avoid":
     "Step out of red attack zones. Jump over ground shockwaves.",
   "raid.how.tidewyrm.goal":
@@ -204,7 +204,7 @@ export const raidUi = {
   "raid.how.tidewyrm.1.action":
     "When the dive ripple follows you, move onto an island. Step off before it lands.",
   "raid.how.tidewyrm.1.cue": "It flops onto the island instead of the water.",
-  "raid.how.tidewyrm.2": "Attack while it’s stranded",
+  "raid.how.tidewyrm.2": "Attack while it's stranded",
   "raid.how.tidewyrm.2.action":
     "Use your strongest skills while the boss is stuck on land.",
   "raid.how.tidewyrm.2.cue": "Move away again when it returns to the water.",
@@ -218,7 +218,7 @@ export const raidUi = {
   "raid.how.tidewyrm.avoid.solo":
     "Jump over waves. Trapped in a bubble? Keep tapping basic attack to escape.",
   "raid.how.tidewyrm.avoid.team":
-    "Jump over waves. Hit a trapped teammate’s bubble three times to free them.",
+    "Jump over waves. Hit a trapped teammate's bubble three times to free them.",
   "raid.how.gloomshade.goal":
     "Keep the lanterns lit so you can find and hit the real boss.",
   "raid.how.gloomshade.1": "Light a dark lantern",
@@ -242,10 +242,10 @@ export const raidUi = {
     "Read the rune sequence, then walk onto the matching pads in order.",
   "raid.how.somnara.1": "Read the dream",
   "raid.how.somnara.1.action.solo":
-    "You’re the Dreamer. Read the rune symbols shown above the arena.",
+    "You're the Dreamer. Read the rune symbols shown above the arena.",
   "raid.how.somnara.1.action.team":
     "The marked Dreamer sees the sequence. They tap the rune bar to share its symbols.",
-  "raid.how.somnara.1.cue": "Follow the symbols, not the pads’ positions.",
+  "raid.how.somnara.1.cue": "Follow the symbols, not the pads' positions.",
   "raid.how.somnara.2": "Step on the matching pads",
   "raid.how.somnara.2.action":
     "Walk onto a pad for the first rune, then the next one. Follow the shown order.",
@@ -257,12 +257,12 @@ export const raidUi = {
   "raid.how.somnara.avoid":
     "Jump over rings, pop dream bubbles, and follow the moving Quiet Zone.",
   "raid.how.prismatail.goal":
-    "Connect the skylight to the boss’s heart to break its shield.",
+    "Connect the skylight to the boss's heart to break its shield.",
   "raid.how.prismatail.1": "Pick up the light",
   "raid.how.prismatail.1.action":
     "Stand near the glowing skylight on the left of the arena. Your fighter carries its light onward.",
   "raid.how.prismatail.1.cue":
-    "A gold beam connects to you when you’re close enough.",
+    "A gold beam connects to you when you're close enough.",
   "raid.how.prismatail.2": "Point the mirrors onward",
   "raid.how.prismatail.2.action":
     "Stand near a mirror. Use Turn mirror to point its arrow at the next post, then the heart.",
@@ -273,12 +273,12 @@ export const raidUi = {
     "Use your strongest skills as soon as HEART OPEN appears.",
   "raid.how.prismatail.3.cue": "Reconnect the light when the shield returns.",
   "raid.how.prismatail.avoid":
-    "Fan: leave the wedge matching the crest’s color and dot count. Glare: hold Look away until the flash ends.",
+    "Fan: leave the wedge matching the crest's color and dot count. Glare: hold Look away until the flash ends.",
   "raid.how.emberwing.goal":
     "Light all three braziers at the same time to bring Lumiwick down.",
   "raid.how.emberwing.1": "Stand on a brazier",
   "raid.how.emberwing.1.action":
-    "Stay inside a brazier’s circle for 2 seconds.",
+    "Stay inside a brazier's circle for 2 seconds.",
   "raid.how.emberwing.1.cue": "Move to the next brazier when this one lights.",
   "raid.how.emberwing.2": "Keep all three burning",
   "raid.how.emberwing.2.action.solo":
@@ -300,13 +300,13 @@ export const raidUi = {
   "raid.how.storm-twins.1.action":
     "Switch targets often. Tap Fizz or Crackle to choose who you attack.",
   "raid.how.storm-twins.1.cue":
-    "Don’t leave one healthy while the other is nearly down.",
+    "Don't leave one healthy while the other is nearly down.",
   "raid.how.storm-twins.2": "Pair + with −",
   "raid.how.storm-twins.2.action.solo":
     "When you get a sign, walk onto the floor pad with the opposite sign.",
   "raid.how.storm-twins.2.action.team":
     "When signs appear, meet a teammate with the opposite sign before the timer ends.",
-  "raid.how.storm-twins.2.cue": "Opposite signs cancel. Same signs don’t.",
+  "raid.how.storm-twins.2.cue": "Opposite signs cancel. Same signs don't.",
   "raid.how.storm-twins.3": "Finish the survivor quickly",
   "raid.how.storm-twins.3.action":
     "When one falls, switch to the other and finish before the revive timer ends.",
@@ -425,7 +425,7 @@ export const raidUi = {
   "raid.cue.refraction": "Refraction — leave both marked lanes!",
   "raid.cue.lance": "Lance locked — sidestep the thin lane!",
   "raid.cue.mirrors":
-    "Mirrors flashing — they’ll turn, so get ready to re-aim!",
+    "Mirrors flashing — they'll turn, so get ready to re-aim!",
   "raid.cue.splitLight": "Split Light · {n}/2 paths · pair within {s}s!",
   "raid.cue.holdLight": "Hold the light path: {n}/2s",
   "raid.cue.splitLightAll":
@@ -433,8 +433,8 @@ export const raidUi = {
   "raid.cue.relay":
     "Relay skylight → raider → mirrors → heart. Hit mirrors to turn them.",
   "raid.cue.chargeLocked": "Charge locked — clear the lane!",
-  "raid.cue.chargeYouTeach": "You’re targeted — lead the charge into a pillar!",
-  "raid.cue.chargeYou": "You’re targeted — bait the charge!",
+  "raid.cue.chargeYouTeach": "You're targeted — lead the charge into a pillar!",
+  "raid.cue.chargeYou": "You're targeted — bait the charge!",
   "raid.cue.chargeTeach": "{name} is targeted — lead the charge into a pillar!",
   "raid.cue.charge": "{name} is targeted — bait the charge!",
   "raid.cue.avalancheYou":
@@ -532,21 +532,21 @@ export const raidUi = {
   "raid.cue.twinDream":
     "Twin Dream: you see half the runes (? are your partner's). Call yours in turn ({step}/{length}).",
   "raid.cue.dreamer":
-    "You’re the Dreamer. Call 1–4, then step the pads ({step}/{length}).",
+    "You're the Dreamer. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.dreamerBackwards":
-    "You’re the Dreamer — read RIGHT TO LEFT. Call 1–4, then step the pads ({step}/{length}).",
+    "You're the Dreamer — read RIGHT TO LEFT. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.dreamerFaded":
-    "You’re the Dreamer — it’s faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
+    "You're the Dreamer — it's faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.dreamerBackwardsFaded":
-    "You’re the Dreamer — read RIGHT TO LEFT — it’s faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
+    "You're the Dreamer — read RIGHT TO LEFT — it's faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.revealed":
     "Dream revealed. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.revealedBackwards":
     "Dream revealed — read RIGHT TO LEFT. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.revealedFaded":
-    "Dream revealed — it’s faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
+    "Dream revealed — it's faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.revealedBackwardsFaded":
-    "Dream revealed — read RIGHT TO LEFT — it’s faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
+    "Dream revealed — read RIGHT TO LEFT — it's faded: remember it. Call 1–4, then step the pads ({step}/{length}).",
   "raid.cue.runeCalled":
     "{rune} called — enter that rune pad ({step}/{length})!",
   "raid.cue.listen":
@@ -581,9 +581,9 @@ export const raidUi = {
   "raid.cue.mirrorDone":
     "Mirror Charge — your twin is discharged. Keep clear · {n}s",
   "raid.cue.mirror":
-    "Mirror Charge — you’re {sign}: hit {twin} ({twinSign}) {hits}/{need} · {n}s",
+    "Mirror Charge — you're {sign}: hit {twin} ({twinSign}) {hits}/{need} · {n}s",
   "raid.cue.mirrorFlip":
-    "Mirror Charge — you’re {sign}: hit {twin} ({twinSign}) {hits}/{need} · {n}s · flips in {flip}s",
+    "Mirror Charge — you're {sign}: hit {twin} ({twinSign}) {hits}/{need} · {n}s · flips in {flip}s",
 
   // The rites.
   "raid.rites.choose": "Choose {n} rites",
@@ -626,7 +626,7 @@ export const raidUi = {
   "raid.buff.lucid.unit": "rune revealed",
   "raid.buff.lucid.trigger": "Dream Bubbles: no Drowsy",
   "raid.buff.footing.unit": "water speed",
-  "raid.buff.footing.trigger": "Bubbles can’t root you",
+  "raid.buff.footing.trigger": "Bubbles can't root you",
   "raid.buff.lamplighter.unit": "HP / second",
   "raid.buff.lamplighter.trigger": "1 hit relights · heal in lantern light",
 
@@ -651,7 +651,7 @@ export const raidUi = {
   "raid.result.again": "Run again",
   "raid.result.saved": "✓ Rewards saved to your account.",
   "raid.result.unsaved":
-    "Couldn’t save this clear, so your reward progress didn’t update.",
+    "Couldn't save this clear, so your reward progress didn't update.",
   "raid.result.saving": "Saving your rewards…",
   "raid.result.savedStats.grumblecrag":
     "✓ Progress saved: your pillars and revives count toward titles.",
