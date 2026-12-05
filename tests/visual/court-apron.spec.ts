@@ -53,6 +53,7 @@ for (const size of [
         "tide-pools",
         "ember-forge",
         "shifting-ruins",
+        "crystal-hollow",
       ]) {
         await page.evaluate((arena) => {
           const w = window as any;
@@ -181,6 +182,7 @@ for (const size of [
         "tide-pools",
         "ember-forge",
         "shifting-ruins",
+        "crystal-hollow",
       ])
         // 95 s left: the badge alone; 3 s left: "Ring closing" under it too.
         for (const remaining of [95, 3]) {
@@ -320,6 +322,7 @@ for (const size of [
         "tide-pools",
         "ember-forge",
         "shifting-ruins",
+        "crystal-hollow",
       ])
         for (const [x, y, name] of [
           [1560, 860, "bottom-right"],
