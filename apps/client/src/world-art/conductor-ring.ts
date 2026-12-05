@@ -237,24 +237,94 @@ function oil(c: Ctx, r: () => number, x: number, y: number, s: number) {
   }
 }
 
-/** Faded stencil text. */
-function stencil(
+type Picto = "bolt" | "noentry" | "hand" | "zone";
+/**
+ * A painted stencil pictogram (no words: the game ships in six languages),
+ * centred on (x, y), about `size` px across, in one flat colour.
+ */
+function pictogram(
   c: Ctx,
-  text: string,
+  kind: Picto,
   x: number,
   y: number,
   size: number,
+  col: string,
   rot = 0,
-  a = 0.17,
 ) {
+  const s = size / 2;
   c.save();
   c.translate(x, y);
   c.rotate(rot);
-  c.font = `700 ${size}px "Arial Black", Arial, sans-serif`;
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  c.fillStyle = `rgba(200,210,224,${a})`;
-  c.fillText(text, 0, 0);
+  c.fillStyle = col;
+  c.strokeStyle = col;
+  c.lineJoin = "round";
+  if (kind === "bolt") {
+    // A lightning bolt in a triangle.
+    c.lineWidth = s * 0.16;
+    poly(c, [
+      [0, -s],
+      [s * 1.1, s * 0.85],
+      [-s * 1.1, s * 0.85],
+    ]);
+    c.stroke();
+    poly(c, [
+      [s * 0.12, -s * 0.5],
+      [-s * 0.28, s * 0.2],
+      [0, s * 0.16],
+      [-s * 0.14, s * 0.68],
+      [s * 0.3, -s * 0.04],
+      [s * 0.02, 0],
+    ]);
+    c.fill();
+  } else if (kind === "noentry") {
+    // A disc with a bar across.
+    c.lineWidth = s * 0.18;
+    c.beginPath();
+    c.arc(0, 0, s * 0.9, 0, TAU);
+    c.stroke();
+    c.fillRect(-s * 0.6, -s * 0.16, s * 1.2, s * 0.32);
+  } else if (kind === "hand") {
+    // An open palm: stop.
+    c.beginPath();
+    c.roundRect(-s * 0.5, -s * 0.05, s * 1.0, s * 0.85, s * 0.25);
+    c.fill();
+    for (let k = 0; k < 4; k++) {
+      c.beginPath();
+      c.roundRect(
+        -s * 0.5 + k * s * 0.26,
+        -s * (0.85 - Math.abs(k - 1.5) * 0.1),
+        s * 0.2,
+        s * 0.95,
+        s * 0.1,
+      );
+      c.fill();
+    }
+    c.save();
+    c.translate(s * 0.45, s * 0.25);
+    c.rotate(-0.7);
+    c.beginPath();
+    c.roundRect(-s * 0.1, -s * 0.55, s * 0.2, s * 0.6, s * 0.1);
+    c.fill();
+    c.restore();
+  } else {
+    // A zone marker: a framed block of diagonal stripes.
+    c.lineWidth = s * 0.1;
+    c.strokeRect(-s, -s * 0.55, s * 2, s * 1.1);
+    c.save();
+    c.beginPath();
+    c.rect(-s, -s * 0.55, s * 2, s * 1.1);
+    c.clip();
+    for (let k = -3; k <= 3; k++) {
+      poly(c, [
+        [k * s * 0.5 - s * 0.6, s * 0.6],
+        [k * s * 0.5 - s * 0.35, s * 0.6],
+        [k * s * 0.5 + s * 0.35, -s * 0.6],
+        [k * s * 0.5 + s * 0.1, -s * 0.6],
+      ]);
+      c.fill();
+    }
+    c.restore();
+  }
   c.restore();
 }
 
@@ -476,12 +546,21 @@ function court(c: Ctx) {
     corner(0, H, 1, -1, 143);
     corner(W, H, -1, -1, 144);
     // Stencils on the edges and corner warning plates.
-    stencil(c, "BAY 07", 430, 52, 24);
-    stencil(c, "11 kV", 1170, 52, 24);
-    stencil(c, "KEEP CLEAR", 430, 850, 22);
-    stencil(c, "BAY 08", 1170, 850, 24);
-    stencil(c, "ZONE A", 38, 450, 20, -Math.PI / 2, 0.15);
-    stencil(c, "ZONE B", W - 38, 450, 20, Math.PI / 2, 0.15);
+    const faded = "rgba(200,210,224,0.16)";
+    pictogram(c, "bolt", 430, 50, 34, faded);
+    pictogram(c, "noentry", 1170, 50, 32, faded);
+    pictogram(c, "hand", 430, 852, 30, faded);
+    pictogram(c, "bolt", 1170, 852, 34, faded);
+    pictogram(c, "zone", 38, 450, 30, "rgba(200,210,224,0.13)", Math.PI / 2);
+    pictogram(
+      c,
+      "zone",
+      W - 38,
+      450,
+      30,
+      "rgba(200,210,224,0.13)",
+      Math.PI / 2,
+    );
     for (const [x, y, rot] of [
       [600, 38, 0],
       [1000, 38, Math.PI],
@@ -1388,22 +1467,19 @@ function world(c: Ctx) {
   hazardBand(c);
   walkway(c);
   conduit(c);
-  // Floor stencils on the walkway.
-  const sten = (t: string, x: number, y: number, rot: number) => {
-    c.save();
-    c.translate(x, y);
-    c.rotate(rot);
-    c.font = '700 26px "Arial Black", Arial, sans-serif';
-    c.textAlign = "center";
-    c.textBaseline = "middle";
-    c.fillStyle = "rgba(196,160,58,0.55)";
-    c.fillText(t, 0, 0);
-    c.restore();
+  // Floor pictograms on the walkway (no words: six languages).
+  const ochre = "rgba(196,160,58,0.55)";
+  const row = (x: number, y: number, rot: number) => {
+    const dx = Math.cos(rot) * 46,
+      dy = Math.sin(rot) * 46;
+    pictogram(c, "bolt", x - dx, y - dy, 34, ochre, rot);
+    pictogram(c, "noentry", x, y, 32, ochre, rot);
+    pictogram(c, "hand", x + dx, y + dy, 30, ochre, rot);
   };
-  sten("DANGER  HIGH VOLTAGE", 400, -184, 0);
-  sten("DANGER  HIGH VOLTAGE", 1200, H + 184, 0);
-  sten("NO ENTRY WHILE LIVE", -184, 450, -Math.PI / 2);
-  sten("NO ENTRY WHILE LIVE", W + 184, 450, Math.PI / 2);
+  row(400, -184, 0);
+  row(1200, H + 184, 0);
+  row(-184, 450, -Math.PI / 2);
+  row(W + 184, 450, Math.PI / 2);
   // The court's own interior is never seen in the world bake.
   c.fillStyle = "#3a4556";
   c.fillRect(0, 0, W, H);

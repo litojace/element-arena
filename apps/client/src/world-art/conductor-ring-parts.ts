@@ -1214,14 +1214,23 @@ export function crate(
       c.moveTo(x + 3, ft + 3);
       c.lineTo(x + w - 3, fy - 3);
       c.stroke();
+      // A "this way up" stencil: two arrows, no words.
       c.fillStyle = "rgba(25,18,10,0.55)";
-      c.font = `700 ${Math.round(h * 0.28)}px sans-serif`;
-      c.fillText(
-        hash(seed, 2) < 0.5 ? "FRAGILE" : "HV-3",
-        x + w * 0.18,
-        ft + h * 0.62,
-        w * 0.64,
-      );
+      const ah = h * 0.32,
+        aw = ah * 0.5;
+      for (const ax of [x + w * 0.35, x + w * 0.62]) {
+        const ay = ft + h * 0.5 + (hash(seed, 2) - 0.5) * 4;
+        poly(c, [
+          [ax, ay - ah / 2],
+          [ax + aw / 2, ay - ah / 8],
+          [ax + aw / 6, ay - ah / 8],
+          [ax + aw / 6, ay + ah / 2],
+          [ax - aw / 6, ay + ah / 2],
+          [ax - aw / 6, ay - ah / 8],
+          [ax - aw / 2, ay - ah / 8],
+        ]);
+        c.fill();
+      }
     } else {
       c.fillStyle = "rgba(196,160,58,0.8)";
       c.fillRect(x + 4, ft + h * 0.4, w - 8, 4);
