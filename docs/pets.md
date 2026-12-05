@@ -420,8 +420,16 @@ xem kỹ sửa luôn") fixed the rest:
   cleared the shell, so it stays hidden there (`LOW_FROM_BEHIND`); from
   three-quarters behind the hat still shows. A wizard's hat is tall
   enough to show its tip.
-- **Vine cape (Ancient Grove), three-quarters round:** its near tie landed
-  on its face by its mouth. Only the far tie shows, at the cape's edge.
+- **Vine cape (Ancient Grove):** "A thousand years old... wears the
+  forest", but it wore a dark green sack over its back (green on green,
+  a blob from behind, a slab from the side) tied with gold ties that sat
+  at its cheeks like whiskers (owner, 5 Dec: "ancient grove là gì mà lạ
+  vậy"). Now it's a cloak of overlapping leaves (`leafCloak`: rows from
+  the hem up in three greens, outer leaves swinging out, a moss collar,
+  a toadstool and a white flower growing on it), and from the front a
+  garland of leaves on a vine under its smile with a gold leaf clasp
+  (`leafGarland`). From the front only the cloak's tips show round its
+  sides: its moss collar is left out there, as it stood up like ears.
 
 ### Three views
 
