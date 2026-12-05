@@ -3,14 +3,14 @@
 The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after a demo:
 
 - a random-champion PvP mode that keeps the same win condition;
-- PLAY opening a full-screen, blurred overlay that shows every mode;
+- PLAY opening a full-screen overlay that shows every mode (asked with a blur; the owner then chose a colour backdrop instead);
 - the champion-select room redesigned "like big games".
 
 ## PLAY's mode screen
 
 `apps/client/src/play-modes.ts`, `themes/poster/play-modes.css`.
 
-**Layout.** A tap on PLAY covers the Lobby, which is blurred behind it:
+**Layout.** A tap on PLAY covers the Lobby:
 
 - Four big cards: Quick Match, 2v2, Free-for-all and Roulette. Each has its own field colour, the game's fighters drawn on it and short tags. In a party, Quick Match becomes 1v1 Duel.
 - A row of tiles under them: Vs AI (with its three level buttons), Practice, Raids, the Spire, the Plaza and Private room. The Private room tile opens the play drawer, which has Join / Watch by code and the room types with Create. Each tile has its own colour; the owner's rule is "never one colour".
@@ -23,11 +23,7 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 - A new player's first PLAY still goes straight to the coached Easy bot.
 - A party member who isn't the leader still follows the party's room.
 
-**The blur.** It is Poster's one blur (`tests/unit/ui-theme.test.ts` allows it in this file only).
-
-- While the screen is open the Lobby stops moving: its rigs, the den and PLAY's glint. The open screen counts as covering the Lobby, the same as a dialog does (`lobby-screen.ts`). The blur is then drawn once rather than every frame.
-- Low graphics drops the blur and keeps only a darker tint.
-- `?backdrop=poster` shows the other backdrop the owner was offered: a Poster burst of colour rays, with no blur.
+**The backdrop.** A Poster burst of colour rays over the halftone, which hides the Lobby. The owner chose it over a blur of the Lobby (5 Dec 2026): Poster still blurs nothing (`tests/unit/ui-theme.test.ts`), and there is nothing to draw behind it. While the screen is open the Lobby rests (its rigs, the den and PLAY's glint), as under a dialog (`lobby-screen.ts`).
 
 ## The pick room
 

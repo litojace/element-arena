@@ -404,6 +404,16 @@ for (const view of [
             note: small.textContent,
             noteSize: parseFloat(getComputedStyle(small).fontSize),
             noteShown: small.getBoundingClientRect().height > 0,
+            // The Spire's card gives up its ladder and note before a card
+            // steps aside (lobby-screen.ts fitCards): with the mode button
+            // gone, Missions fits beside it on a 375 px phone.
+            tight: document
+              .querySelector(".lobby-layer")!
+              .classList.contains("lobby-spire-tight"),
+            missionsShown:
+              document
+                .querySelector<HTMLElement>("#lobby-missions-card")!
+                .getBoundingClientRect().height > 0,
             steps: Array.from(
               card.querySelectorAll(".lobby-spire-ladder i"),
               (i) => i.className,
@@ -428,7 +438,8 @@ for (const view of [
         // Ink, where the Journey's card is cream.
         expect(s.background, where).toEqual([13, 13, 15]);
         expect(s.journeyBackground, where).toEqual([244, 234, 213]);
-        expect(s.noteShown, where).toBe(true);
+        // The note shows, unless it gave way so Missions could stay.
+        expect(s.noteShown || (s.tight && s.missionsShown), where).toBe(true);
         expect(s.noteSize, where).toBeGreaterThanOrEqual(11);
         if (news) {
           expect(s.title).toBe("Zone 2 is open");

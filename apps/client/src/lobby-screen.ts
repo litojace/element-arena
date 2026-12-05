@@ -923,8 +923,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // the device, and resume when it closes. A sheet leaves the Lobby showing.
   const syncCovered = () => {
     const covered = !!document.querySelector(
-      // PLAY's mode screen too: under its blur, a Lobby that stands still
-      // is drawn once, not every frame (play-modes.ts).
+      // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
+      // (play-modes.ts).
       "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes",
     );
     layer.classList.toggle("is-covered", covered);

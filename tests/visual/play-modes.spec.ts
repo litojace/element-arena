@@ -91,10 +91,13 @@ function measure(page: Page) {
       })),
       head: R(layer.querySelector(".pm-heading")!),
       close: R(layer.querySelector(".pm-close")!),
-      buttons: [...layer.querySelectorAll<HTMLElement>("button")].map((b) => ({
-        id: named(b),
-        box: R(b),
-      })),
+      // Buttons on show (Vs AI's levels give way to its reason in a party).
+      buttons: [...layer.querySelectorAll<HTMLElement>("button")]
+        .filter((b) => b.getClientRects().length > 0)
+        .map((b) => ({
+          id: named(b),
+          box: R(b),
+        })),
       cut: [
         ...layer.querySelectorAll<HTMLElement>(
           ".pm-name, .pm-tile-text b, .pm-title, .pm-tags i",

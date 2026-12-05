@@ -4236,7 +4236,6 @@ function playModes(fallback: LobbyMode) {
     fighter: selected,
     partySize: size,
     last: chosenLobbyMode() ?? undefined,
-    still: lowGraphics(),
     blocked: (choice) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
       if (choice === "plaza") return lockedAt("plaza");

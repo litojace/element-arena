@@ -95,15 +95,7 @@ describe("the look as shipped", () => {
         // No rule that runs for ever or blurs what is behind it (the
         // reference's rules for both looks). `none` is allowed: a look
         // turns off the blurs the look underneath writes by value.
-        // One blur, by the owner's ask (5 Dec 2026): PLAY's mode screen
-        // covers the Lobby "with blur" (play-modes.css), off on Low
-        // graphics. Its own rule, once; nothing else blurs.
-        if (t.id === "poster" && file.endsWith("play-modes.css"))
-          expect(
-            css.match(/(?<!-webkit-)backdrop-filter\s*:(?!\s*none\b)/g) ?? [],
-            file,
-          ).toHaveLength(1);
-        else expect(css, file).not.toMatch(BLURS);
+        expect(css, file).not.toMatch(BLURS);
         // One animation runs for ever, by the owner's leave (27 Nov 2026):
         // the title cover's slow turn (docs/ui-themes.md). Nothing else.
         // The glint on PLAY and "Tap to start", the owner's second motion

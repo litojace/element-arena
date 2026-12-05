@@ -280,8 +280,10 @@
 :root[data-ui="poster"] .pr-mystery {
   color: var(--side);
   font: 400 calc(var(--seat-art) * 0.7) / 1 var(--font-display);
-  /* Anton's "?" sits high in its line: down to the box's middle. */
-  translate: 0 0.03em;
+  /* Anton's "?" sits high in its line at desktop sizes (1.5 to 2 px in
+     the 86 to 92 px seats, measured): 1.75 px down there; a phone's small
+     seat is already centred. */
+  translate: 0 clamp(0px, calc((var(--seat-art) - 60px) * 100), 1.75px);
 }
 :root[data-ui="poster"] .pr-seat-text {
   display: grid;

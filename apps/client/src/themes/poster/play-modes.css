@@ -1,9 +1,12 @@
 /* PLAY's mode screen (play-modes.ts; owner, 5 Dec 2026): every way to play
-   over the Lobby, which blurs behind it. Four big PvP cards, each mode on
-   its own field colour with the game's fighters drawn on it (ink words on
-   the field, as on every --el); the row under them for bots, practice,
-   raids, the Spire, the Plaza and a private room. Poster: ink blocks, hard
-   offset shadows, nothing rounded. */
+   over the Lobby. Four big PvP cards, each mode on its own field colour
+   with the game's fighters drawn on it (ink words on the field, as on
+   every --el); the row under them for bots, practice, raids, the Spire,
+   the Plaza and a private room. Poster: ink blocks, hard offset shadows,
+   nothing rounded.
+   Its backdrop is Poster's burst of colour rays over the halftone, which
+   hides the Lobby (the owner chose it over a blur, 5 Dec 2026: nothing to
+   blur, nothing behind it to draw while it is open). */
 :root[data-ui="poster"] .play-modes {
   position: fixed;
   inset: 0;
@@ -13,25 +16,6 @@
   place-items: center;
   padding: max(10px, var(--safe-top)) calc(var(--safe-right) + 12px)
     max(10px, var(--safe-bottom)) calc(var(--safe-left) + 12px);
-  background: rgba(13, 13, 15, 0.62);
-  /* The Lobby blurred behind it, as the owner asked (5 Dec 2026): Poster's
-     one blur (tests/unit/ui-theme.test.ts). Low graphics keeps the tint
-     only (.is-still), sparing an older phone's GPU. */
-  -webkit-backdrop-filter: blur(10px) saturate(0.85);
-  backdrop-filter: blur(10px) saturate(0.85);
-  animation: pm-fade 160ms ease-out both;
-}
-:root[data-ui="poster"] .play-modes.is-still {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  background: rgba(13, 13, 15, 0.86);
-}
-/* The other backdrop, for the owner to choose between (5 Dec 2026): no
-   blur, a Poster burst of colour rays from the middle over the halftone,
-   the Lobby hidden. Nothing behind it to draw while it is open. */
-:root[data-ui="poster"] .play-modes.is-poster {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
   background:
     radial-gradient(circle, rgba(244, 234, 213, 0.08) 1.3px, transparent 1.8px)
       0 0 / 9px 9px,
@@ -45,6 +29,7 @@
       #2b1d5c 0 9deg,
       #1a2f63 9deg 18deg
     );
+  animation: pm-fade 160ms ease-out both;
 }
 :root[data-ui="poster"] .play-modes.is-leaving {
   animation: pm-fade 140ms ease-in reverse both;

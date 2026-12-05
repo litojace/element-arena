@@ -1,6 +1,6 @@
 /**
  * PLAY's mode screen (owner, 5 Dec 2026): a tap on PLAY covers the Lobby
- * with every way to play, big and easy to tap, over the Lobby blurred.
+ * with every way to play, big and easy to tap, on a burst of colour rays.
  * The four PvP modes are the big cards; bots, practice, raids, the Spire,
  * the Plaza and a private room are the row under them. A tap on a mode
  * starts it: Quick Match, 2v2 and Free-for-all go on to the pick room,
@@ -27,8 +27,6 @@ export interface PlayModesOptions {
   partySize: number;
   /** The mode you played last: its card says so. */
   last?: LobbyMode;
-  /** Low graphics: no blur behind the screen, only a darker tint. */
-  still?: boolean;
   /** Why a choice can't be picked now ("Lv 5"…), or undefined. */
   blocked(choice: PlayChoice): string | undefined;
   onPick(choice: PlayChoice): void;
@@ -202,12 +200,7 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
   current?.close();
   const back = document.activeElement as HTMLElement | null;
   const layer = document.createElement("div");
-  // The backdrop: the Lobby blurred, or (for the owner to compare, until
-  // one is chosen) Poster's colour burst with `?backdrop=poster`.
-  const poster =
-    typeof location !== "undefined" &&
-    new URLSearchParams(location.search).get("backdrop") === "poster";
-  layer.className = `play-modes${o.still ? " is-still" : poster ? " is-poster" : ""}`;
+  layer.className = "play-modes";
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-labelledby", "pm-title");
