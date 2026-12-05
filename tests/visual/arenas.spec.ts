@@ -18,6 +18,7 @@ const COURTS = [
   "crystal-hollow",
   "neon-rooftop",
   "frostbite-lake",
+  "sandstorm-canyon",
 ] as const;
 const SIZES = [
   { width: 1440, height: 900 },

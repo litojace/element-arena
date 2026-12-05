@@ -5029,14 +5029,15 @@ const RAIL: Rect = { x: 500, y: 236, w: 600, h: 28 };
 /**
  * Sandstorm Canyon: staggered red rock pillars between two sand bands that
  * blow opposite ways along the top and bottom lanes, one after the other.
+ * A third pair of pillars in the middle gave melee fighters too much cover
+ * to close in from: Mystowl fell to 35% against the Expert bot and Halcyra to
+ * 43% against Hard (four pillars: 45% and 58%; 204 games each).
  */
 const CANYON: Rect[] = pairs(
   // A tall pillar in the left side's middle lane (and the right side's).
   { x: 480, y: 380, w: 80, h: 100 },
   // A low rock by the top edge, above the band (and the bottom one).
   { x: 700, y: 110, w: 70, h: 60 },
-  // A pillar under the top band, left of the middle (and over the bottom).
-  { x: 620, y: 520, w: 60, h: 70 },
 );
 /** A sand band: dust rises for `warn`, then it carries everyone in it along
  * `push` for `blow` seconds (jumping rides over it). */

@@ -56,6 +56,7 @@ for (const size of [
         "crystal-hollow",
         "neon-rooftop",
         "frostbite-lake",
+        "sandstorm-canyon",
       ]) {
         await page.evaluate((arena) => {
           const w = window as any;
@@ -187,6 +188,7 @@ for (const size of [
         "crystal-hollow",
         "neon-rooftop",
         "frostbite-lake",
+        "sandstorm-canyon",
       ])
         // 95 s left: the badge alone; 3 s left: "Ring closing" under it too.
         for (const remaining of [95, 3]) {
@@ -329,6 +331,7 @@ for (const size of [
         "crystal-hollow",
         "neon-rooftop",
         "frostbite-lake",
+        "sandstorm-canyon",
       ])
         for (const [x, y, name] of [
           [1560, 860, "bottom-right"],
