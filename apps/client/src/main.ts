@@ -5445,6 +5445,8 @@ function renderBattle() {
               ? {
                   fighter: CHARACTERS[me.character].name,
                   matches: masteryMatches(me.character),
+                  // Easy bots don't count for mastery (MASTERY_RULE).
+                  counted: state.vsBot !== "easy",
                 }
               : undefined,
           coins: matchCoins(),
