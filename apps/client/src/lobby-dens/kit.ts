@@ -73,8 +73,57 @@ export type Palette = {
   wo: string;
   wo2: string;
 };
+/**
+ * The ink pen's width: every ink line is drawn at this share of the width
+ * its piece names (owner, 5 Dec: the dens looked drawn with too thick a
+ * pen; of 100%, 70% and 50% side by side they chose 60%). One number for
+ * every den, so a new piece is drawn at the old widths and comes out
+ * matching. Only ink lines: white shines, coloured lines and the ink
+ * filled in as shapes keep their size.
+ */
+export const INK_LINE = 0.6;
+const INK_STROKE = `stroke="${INK}"`;
+const widthOf = (tag: string) =>
+  Number(tag.match(/stroke-width="([\d.]+)"/)?.[1] ?? 1);
+const GEOMETRY =
+  /^(d|cx|cy|r|rx|ry|x|y|x1|y1|x2|y2|width|height|points|transform)$/;
+/** A tag's shape (its kind and where it lies), its paint aside. */
+const shapeOf = (tag: string) =>
+  `${tag.match(/^<(\w+)/)![1]} ${[...tag.matchAll(/ ([\w-]+)="([^"]*)"/g)]
+    .filter(([, name]) => GEOMETRY.test(name))
+    .map(([, name, value]) => `${name}=${value}`)
+    .join(" ")}`;
+/**
+ * Each tag drawn with an ink line gets its stroke-width times INK_LINE. An
+ * ink line laid under a coloured line of the same shape (a rope, a band, a
+ * neon tube, a wreath) is that line's outline: only the ink showing past it thins,
+ * so the outline stays round the colour instead of vanishing under it.
+ */
+export function thinInk(markup: string) {
+  const tags = [...markup.matchAll(/<[a-zA-Z][^>]*>/g)];
+  let out = "";
+  let at = 0;
+  tags.forEach(({ 0: tag, index }, i) => {
+    if (!tag.includes(INK_STROKE) || !/stroke-width="/.test(tag)) return;
+    const w = widthOf(tag);
+    const next = tags[i + 1]?.[0];
+    const inner =
+      next &&
+      shapeOf(next) === shapeOf(tag) &&
+      !next.includes(INK_STROKE) &&
+      / stroke="/.test(next)
+        ? widthOf(next)
+        : 0;
+    const thin = inner < w ? inner + (w - inner) * INK_LINE : w * INK_LINE;
+    out +=
+      markup.slice(at, index) +
+      tag.replace(/stroke-width="[\d.]+"/, `stroke-width="${n(thin)}"`);
+    at = index! + tag.length;
+  });
+  return out + markup.slice(at);
+}
 export const svg = (inner: string, c: Palette) =>
-  `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" style="--den-w:${c.w};--den-wd:${c.wd};--den-wh:${c.wh};--den-wo:${c.wo};--den-wo2:${c.wo2}">${DEFS}${inner}</svg>`;
+  `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" style="--den-w:${c.w};--den-wd:${c.wd};--den-wh:${c.wh};--den-wo:${c.wo};--den-wo2:${c.wo2}">${DEFS}${thinInk(inner)}</svg>`;
 
 /** The ceiling's shadow and the corners. */
 export const wallShade = `<rect width="1600" height="220" fill="url(#den-top)"/><rect width="1600" height="460" fill="url(#den-vig)"/>`;
