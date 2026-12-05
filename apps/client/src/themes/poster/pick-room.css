@@ -9,10 +9,18 @@
   inset: 0;
   top: 0;
   z-index: 5;
+  /* Colour, not plain black (owner, 5 Dec 2026): your side's blue on
+     the left, the other side's red on the right, a deep violet between,
+     under Poster's halftone and a few wide diagonal bands. */
   background:
-    radial-gradient(circle, rgba(244, 234, 213, 0.05) 1.2px, transparent 1.7px)
+    radial-gradient(circle, rgba(244, 234, 213, 0.07) 1.2px, transparent 1.7px)
       0 0 / 9px 9px,
-    radial-gradient(120% 90% at 50% 40%, #222228 0%, var(--ink) 70%);
+    repeating-linear-gradient(
+      -62deg,
+      rgba(255, 255, 255, 0.035) 0 70px,
+      transparent 70px 150px
+    ),
+    linear-gradient(90deg, #123a6e 0%, #241d4f 34%, #2b1a4a 66%, #6a1832 100%);
 }
 :root[data-ui="poster"] .pick-room {
   --blue: #5fb8ff;
@@ -170,7 +178,9 @@
   cursor: pointer;
 }
 :root[data-ui="poster"] .pr-leave {
-  color: var(--tx-hot);
+  /* Leaving is red, everywhere in the game (owner, 5 Dec 2026). */
+  background: var(--hot-fill);
+  color: #fff;
 }
 :root[data-ui="poster"] :is(.pr-leave, .pr-shuffle) svg {
   width: 22px;
@@ -380,7 +390,9 @@
 :root[data-ui="poster"] .pr-splash {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  /* The picture's column is the colour's own width (the field's slant
+     crosses 44% at mid-height), so the fighter stands in its middle. */
+  grid-template-columns: 42% minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
   border: 3px solid var(--ink);
@@ -396,12 +408,16 @@
   display: grid;
   place-items: center;
   min-height: 0;
-  padding: 4px;
+  min-width: 0;
+  /* Room above the head (ears, flames, crests stand above the art's
+     box), and the slant's width taken off the right. */
+  padding: 8% 6% 5% 2%;
 }
 :root[data-ui="poster"] .pr-splash-art svg {
   width: 100%;
   height: 100%;
   max-height: 100%;
+  overflow: visible;
   filter: drop-shadow(5px 6px 0 rgba(13, 13, 15, 0.45));
   animation: pr-splash-in 220ms ease-out both;
 }
@@ -486,6 +502,9 @@
 :root[data-ui="poster"] .pr-cta svg {
   width: 0.9em;
   height: 0.9em;
+  /* The button's own ink (a menu icon carries a colour of its own). */
+  color: currentColor;
+  stroke-width: 2.6;
 }
 :root[data-ui="poster"] .pr-cta:disabled {
   background: var(--ink-3);
@@ -562,21 +581,35 @@
   width: 15px;
   height: 15px;
 }
+/* Your teammate's fighter stands out from every fighter's own colour: a
+   blue frame outside the tile, on the dark board (dashed while they look,
+   solid once locked), and their name on an ink band with a blue edge. */
+:root[data-ui="poster"] .pr-tile.has-mate {
+  outline: 3px dashed var(--blue);
+  outline-offset: 2px;
+  z-index: 1;
+}
+:root[data-ui="poster"] .pr-tile.is-mate-locked {
+  outline-style: solid;
+}
 :root[data-ui="poster"] .pr-mate {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  padding: 1px 2px;
-  background: var(--blue);
-  color: var(--ink);
-  font: 700 9.5px / 1.2 var(--font-body);
+  padding: 2px 2px 1px;
+  background: var(--ink);
+  border-top: 2px solid var(--blue);
+  color: var(--blue);
+  font: 800 calc(10px * var(--text-scale, 1)) / 1.15 var(--font-body);
+  text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 :root[data-ui="poster"] .pr-mate.is-locked {
-  background: var(--paper);
+  background: var(--blue);
+  color: var(--ink);
 }
 @media (hover: hover) {
   :root[data-ui="poster"] .pr-tile:not(:disabled):hover {
@@ -593,6 +626,99 @@
 :root[data-ui="poster"] .pr-cta:focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 1px;
+}
+
+/* Roulette with friends: no picture to pick from; a reel of fighters
+   behind a big "?", what happens, and Ready. */
+:root[data-ui="poster"] .pr-center.is-roulette {
+  grid-template-rows: minmax(0, 1fr);
+}
+:root[data-ui="poster"] .pr-roulette {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: clamp(6px, 1.6vh, 14px);
+  min-height: 0;
+  padding-bottom: clamp(8px, 2vh, 18px);
+  border: 3px solid var(--ink);
+  background: var(--ink-2);
+  box-shadow: 6px 6px 0 #000;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .pr-reel {
+  position: relative;
+  container-type: size;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      rgba(13, 13, 15, 0.12) 0 12px,
+      transparent 12px 24px
+    ),
+    #f3e53b;
+  border-bottom: 3px solid var(--ink);
+}
+:root[data-ui="poster"] .pr-reel-run {
+  display: flex;
+  gap: 10px;
+  padding-left: 10px;
+  animation: pr-reel 2.8s cubic-bezier(0.15, 0.65, 0.25, 1) 1 both;
+}
+@keyframes pr-reel {
+  to {
+    transform: translateX(calc(-50% - 5px));
+  }
+}
+:root[data-ui="poster"] .pr-reel-face {
+  flex: none;
+  width: 58cqh;
+  height: 58cqh;
+  background: var(--el);
+  border: 3px solid var(--ink);
+  overflow: hidden;
+}
+:root[data-ui="poster"] .pr-reel-face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .pr-reel-dice {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 74cqh;
+  height: 74cqh;
+  translate: -50% -50%;
+  rotate: -8deg;
+  background: var(--ink);
+  color: #f3e53b;
+  border: 3px solid var(--paper);
+  box-shadow: 6px 6px 0 rgba(13, 13, 15, 0.6);
+  font: 400 54cqh / 1 var(--font-display);
+}
+:root[data-ui="poster"] .pr-roulette-text {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0 16px;
+  text-align: center;
+}
+:root[data-ui="poster"] .pr-roulette-line {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--paper);
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .pr-roulette .pr-cta-row {
+  grid-column: auto;
+  width: min(420px, 86%);
+  padding: 0;
 }
 
 /* Short phones in landscape: the seats lose their fighter line (the pick's
@@ -626,6 +752,16 @@
 :root[data-ui="poster"]:where([data-motion="reduced"])
   .pr-clock.is-low
   .pr-clock-num,
-:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-splash-art svg {
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-splash-art svg,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-reel-run {
   animation: none;
+}
+/* An icon in a button takes the button's words' colour (a menu icon brings
+   the old look's accent otherwise): white on the red leave, ink on gold. */
+:root[data-ui="poster"]
+  .pick-room
+  :is(.pr-leave, .pr-shuffle, .pr-change, .pr-cta)
+  .menu-option-icon {
+  color: currentColor;
+  opacity: 1;
 }

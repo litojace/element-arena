@@ -71,6 +71,8 @@ export interface RoomData {
   host: boolean;
   /** This week's arcade: its rules are fixed. */
   arcade?: { name: string; text: string };
+  /** Roulette: everyone gets a random fighter each round (nothing to pick). */
+  random?: boolean;
   /** The 2v2 team-up line (markup built by main.ts), or "". */
   teamUp: string;
   watchers: string[];

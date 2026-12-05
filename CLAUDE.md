@@ -89,6 +89,16 @@ them box by box:
   playfield's middle; touch targets stay at least 44 px.
 - Fewer buttons beat more: when two controls do the same job, keep the one
   players should use and drop the other.
+- Colour, never one colour (owner, 5 Dec): a row or set of buttons,
+  tiles or cards gives each its own lively colour (as the PLAY mode
+  screen's tiles do, `play-modes.ts` TILE_FIELD), and a screen's
+  backdrop has colour too, not plain black. Words and icons on a colour
+  stay readable: ink on a light field, never the field's own colour on
+  it, and check that no label or icon blends into its button.
+- Leaving is red (owner, 5 Dec): every exit, leave or quit button in the
+  game (leave a room, a match, a screen's way out) is red (`--hot-fill`
+  with white icon or words), so it is recognised at a glance. A plain
+  "close" (×) on a sheet is not an exit.
 - The game world agrees with its art: what looks solid (a wall, a basin, a
   dock's edge) is solid for walking, and props in hand (a rod, a cup) sit in
   the hand, clear of the face.

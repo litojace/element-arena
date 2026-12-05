@@ -1842,6 +1842,7 @@ function roomData(watch: boolean): RoomData {
       ? { problem: s.raid.spire.problem, zone: s.raid.spire.zone }
       : undefined,
     rounds: roundsNeeded(s.mutators, s.introRounds),
+    random: !!s.mutators?.includes("random"),
     seats: players.map((p, i) => {
       const character = p.id === myId ? selected : p.character;
       const scope = `room-${watch ? "watch" : "seat"}-${i}`;
@@ -2014,6 +2015,11 @@ function onPickClick(event: MouseEvent) {
     return refreshRoom();
   }
   if (d.pickLock) return void roomReady(d.pickLock as CharacterId);
+  // Roulette: Ready, with nothing to lock in.
+  if (d.pickReady !== undefined) {
+    audio.unlock();
+    return void request("ready");
+  }
   if (d.pickChange !== undefined) {
     audio.unlock();
     return void request("ready");
@@ -4237,7 +4243,6 @@ function playModes(fallback: LobbyMode) {
       if (size < 2 || choice === "room") return undefined;
       if (
         choice === "quick" ||
-        choice === "roulette" ||
         choice === "practice" ||
         choice.startsWith("bot-")
       )
@@ -4259,6 +4264,8 @@ function playModes(fallback: LobbyMode) {
     },
   });
 }
+/** The next room PLAY creates is a Roulette room (a party's Roulette). */
+let createRandom = false;
 /** PLAY: the remembered mode, through the same controls as the Play panel. */
 async function lobbyPlay(chosen: LobbyMode) {
   audio.unlock();
@@ -4270,12 +4277,7 @@ async function lobbyPlay(chosen: LobbyMode) {
     if (!partyLeader() && party?.room)
       return void followPartyRoom(undefined, true);
     if (!partyLeader()) return toast(t("hub.play.leaderStarts"));
-    if (
-      mode.startsWith("bot-") ||
-      mode === "practice" ||
-      mode === "quick" ||
-      mode === "roulette"
-    )
+    if (mode.startsWith("bot-") || mode === "practice" || mode === "quick")
       return toast(t("hub.play.partyRoom"));
     if ((mode === "duel" && size > 2) || (mode === "teams" && size > 4))
       return toast(t("hub.play.partyBig", { n: size }));
@@ -4285,8 +4287,17 @@ async function lobbyPlay(chosen: LobbyMode) {
     return void accountsUI.showRaids();
   }
   if (mode === "quick") return void quickMatch();
-  // Roulette: a Free-for-all search where nobody picks (fighter roulette).
-  if (mode === "roulette") return void fillMatch("roulette");
+  // Roulette: a Free-for-all search where nobody picks (fighter roulette);
+  // a party gets its own Free-for-all room with the same rule, bots in the
+  // seats left once everyone is ready.
+  if (mode === "roulette" && size < 2) return void fillMatch("roulette");
+  if (mode === "roulette") {
+    document
+      .querySelector<HTMLButtonElement>('#menu [data-mode="ffa"]')
+      ?.click();
+    createRandom = true;
+    return document.getElementById("play-create")?.click();
+  }
   // Alone, 2v2 and Free-for-all are searches bots fill; a party makes a room.
   if ((mode === "teams" || mode === "ffa") && size < 2)
     return void fillMatch(mode);
@@ -4512,7 +4523,7 @@ function renderMenu(revealSelection = false) {
   // room types, bot levels and the practice room are the mode menu's; their
   // buttons stay here, hidden, because PLAY starts a match through them
   // (lobbyPlay) and they keep one code path for every way in.
-  const panelMarkup = `<label for="name">${t("hub.drawer.name")}</label><input id="name" maxlength="20" placeholder="${t("hub.drawer.namePlaceholder")}" value="${escape(accountsUI?.account?.displayName ?? localStorage.getItem("arena-name") ?? "")}" autocomplete="nickname"><div class="home-play-options"><section><label for="code">${t("hub.drawer.code")}</label><div class="join-row"><input id="code" maxlength="6" placeholder="ABC123" aria-label="${t("hub.drawer.code")}"><button id="join" class="secondary btn-secondary">${iconLabel("enter", t("hub.drawer.join"))}</button></div><button id="watch" class="quiet full">${iconLabel("watch", t("hub.drawer.watch"))}</button></section></div><div class="play-engine" hidden>${startRoomSection(roomMode)}<div class="bot-picker" role="radiogroup" aria-label="${t("hub.drawer.botLevel")}">${BOT_LEVELS.map(([id, label, hint]) => `<button type="button" role="radio" class="bot-level${botLevel === id ? " active" : ""}" data-bot="${id}" aria-checked="${botLevel === id}"><b>${label}</b><small>${hint}</small></button>`).join("")}</div><button class="secondary btn-secondary full" id="bot-match">${iconLabel("bot", t("hub.drawer.bot"))}</button>${accountsUI?.account ? '<button class="quiet full" id="practice">' + iconLabel("target", t("hub.drawer.practice")) + "</button>" : ""}</div>`;
+  const panelMarkup = `<label for="name">${t("hub.drawer.name")}</label><input id="name" maxlength="20" placeholder="${t("hub.drawer.namePlaceholder")}" value="${escape(accountsUI?.account?.displayName ?? localStorage.getItem("arena-name") ?? "")}" autocomplete="nickname"><div class="home-play-options"><section><label for="code">${t("hub.drawer.code")}</label><div class="join-row"><input id="code" maxlength="6" placeholder="ABC123" aria-label="${t("hub.drawer.code")}"><button id="join" class="secondary btn-secondary">${iconLabel("enter", t("hub.drawer.join"))}</button></div><button id="watch" class="quiet full">${iconLabel("watch", t("hub.drawer.watch"))}</button></section>${startRoomSection(roomMode)}</div><div class="play-engine" hidden><div class="bot-picker" role="radiogroup" aria-label="${t("hub.drawer.botLevel")}">${BOT_LEVELS.map(([id, label, hint]) => `<button type="button" role="radio" class="bot-level${botLevel === id ? " active" : ""}" data-bot="${id}" aria-checked="${botLevel === id}"><b>${label}</b><small>${hint}</small></button>`).join("")}</div><button class="secondary btn-secondary full" id="bot-match">${iconLabel("bot", t("hub.drawer.bot"))}</button>${accountsUI?.account ? '<button class="quiet full" id="practice">' + iconLabel("target", t("hub.drawer.practice")) + "</button>" : ""}</div>`;
   updateMenuShell(
     $("menu"),
     panelMarkup,
@@ -4538,13 +4549,19 @@ function renderMenu(revealSelection = false) {
       const reply = await request(
         event,
         event === "create"
-          ? { name, mode: roomMode }
+          ? {
+              name,
+              mode: roomMode,
+              // Roulette with friends: a Free-for-all room, random fighters.
+              ...(createRandom && roomMode === "ffa" ? { random: true } : {}),
+            }
           : {
               name,
               code: $<HTMLInputElement>("code").value.trim().toUpperCase(),
             },
       );
       (button as HTMLButtonElement).disabled = false;
+      createRandom = false;
       identity(reply);
       if (reply.ok) await request("browse", selected);
     };
@@ -7107,10 +7124,8 @@ function helpGo(to: HelpGo) {
   if (to === "plaza") return setHubScene("plaza");
   if (to === "practice") return void lobbyPlay("practice");
   if (hubScene !== "lobby") setHubScene("lobby");
-  if (to === "play")
-    return requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>("#lobby-mode")?.click(),
-    );
+  // The modes: PLAY's mode screen (play-modes.ts).
+  if (to === "play") return requestAnimationFrame(() => playModes("quick"));
   if (to === "controls") return showControls();
   lobbyAction(to);
 }

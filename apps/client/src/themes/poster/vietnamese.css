@@ -44,16 +44,9 @@
   padding-top: 0.55em;
   margin-top: -0.55em;
 }
-/* The Lobby's mode name: lobby.css gives every language but English
-   0.3 em at its line of 1; Oswald's two marks need more. */
-:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-mode-text b {
-  padding-top: 0.4em;
-  margin-top: -0.4em;
-}
 /* Archivo words at their roomier lines: ~0.15 em. */
 :root[data-ui="poster"]:lang(vi)
-  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *),
-:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-mode-text small {
+  :is(.fit-slot small, .lobby-card small, .room-banner-line, .pf-mini-row > *) {
   padding-top: 0.2em;
   margin-top: -0.2em;
 }

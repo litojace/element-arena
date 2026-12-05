@@ -182,6 +182,12 @@ const createSchema = identitySchema
           SPIRE_BUILT_ZONES.some((zone) => spireZoneStart(zone) === f),
       )
       .optional(),
+    /**
+     * Roulette with friends (owner, 5 Dec 2026): a private Free-for-all
+     * where everyone gets a random fighter each round. Bots take the empty
+     * seats once everyone in it is ready.
+     */
+    random: z.literal(true).optional(),
   })
   .strict();
 const teamSchema = z
@@ -3101,6 +3107,11 @@ export function createArenaServer(
           !["duel", "teams"].includes(result.data.mode ?? "duel"))
       )
         return fail(cb, "Choose this week’s arcade event in 1v1 or 2v2.");
+      if (
+        result.data.random &&
+        (result.data.mode !== "ffa" || result.data.arcade)
+      )
+        return fail(cb, "Roulette rooms are Free-for-all.");
       const arena =
         result.data.mode === "raid"
           ? result.data.spire !== undefined
@@ -3115,6 +3126,7 @@ export function createArenaServer(
               )
             : new Arena(code, result.data.mode ?? "duel");
       arena.rotateArenas = true;
+      if (result.data.random) arena.mutators.add("random");
       rooms.set(code, arena);
       attach(arena, result.data.name, cb);
     });
@@ -3737,6 +3749,18 @@ export function createArenaServer(
         // A searched room a player left: bots take the empty seats, and
         // it is a bot match from then on.
         if (p.ready && fillLevels.has(a)) {
+          seatBots(a);
+          if (a.bots.size) quickRooms.set(a, "bot");
+        }
+        // A Roulette room with friends: once everyone in it is ready, bots
+        // take the empty seats (Normal), and it is a bot match from then on.
+        if (
+          a.rule("random") &&
+          !fillLevels.has(a) &&
+          a.players.length < MODE_SIZE[a.mode] &&
+          a.players.every((o) => o.ready && o.connected)
+        ) {
+          fillLevels.set(a, "normal");
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }

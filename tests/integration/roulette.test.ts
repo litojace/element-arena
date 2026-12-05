@@ -168,3 +168,37 @@ it("the clock rides on the lobby's snapshots, and only in matchmade rooms", asyn
   await wait(PICK_MS + 250);
   expect(server.rooms.get(made.code!)!.phase).toBe("lobby");
 });
+
+it("Roulette with friends: a private Free-for-all room; bots take the empty seats once everyone is ready", async () => {
+  const a = await connect();
+  const b = await connect();
+  const made = await emit(a, "create", {
+    name: "A",
+    mode: "ffa",
+    random: true,
+  });
+  expect(made.ok).toBe(true);
+  const arena = server.rooms.get(made.code!)!;
+  expect(arena.rule("random")).toBe(true);
+  expect((await emit(b, "join", { name: "B", code: made.code })).ok).toBe(true);
+  // One ready is not everyone: no bots yet, so a friend can still come in.
+  expect((await emit(a, "ready")).ok).toBe(true);
+  expect(arena.bots.size).toBe(0);
+  expect(arena.phase).toBe("lobby");
+  expect((await emit(b, "ready")).ok).toBe(true);
+  expect(arena.players).toHaveLength(4);
+  expect(arena.bots.size).toBe(2);
+  expect(arena.phase).not.toBe("lobby");
+  // No pick clock in a room of friends.
+  expect(server.rooms.get(made.code!)).toBe(arena);
+});
+
+it("Roulette rooms are Free-for-all only", async () => {
+  const a = await connect();
+  const reply = await emit(a, "create", {
+    name: "A",
+    mode: "duel",
+    random: true,
+  });
+  expect(reply.ok).toBe(false);
+});

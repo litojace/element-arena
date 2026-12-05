@@ -71,33 +71,6 @@
   color: var(--ui-accent-hi);
 }
 
-/* The mode menu: the pill under the mode's name, in its hint's place, so
-   a locked row is no taller than the others on the narrowest phone. */
-.lobby-mode-menu button.is-locked > svg {
-  opacity: 0.6;
-}
-.lobby-mode-menu button.is-locked b {
-  color: #c9d6ee;
-}
-.lobby-mode-menu button.is-locked small {
-  display: none;
-}
-.lobby-mode-menu .feature-lock {
-  justify-self: start;
-  height: 16px;
-}
-.lobby-mode-menu .feature-lock b {
-  font: inherit;
-  letter-spacing: 0;
-  text-transform: none;
-  color: inherit;
-}
-.lobby-mode-menu .feature-lock svg {
-  width: 10px;
-  height: 10px;
-  color: inherit;
-}
-
 /* The Lobby / Plaza switch: its tabs have a fixed width (down to 40 px on
    a phone), so the pill rides the locked tab's top right corner, like a
    badge, and the switch keeps its size and place. */

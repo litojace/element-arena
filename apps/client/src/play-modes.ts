@@ -85,7 +85,9 @@ function bigCards(partySize: number): BigCard[] {
     {
       id: "roulette",
       name: t("hub.modes.roulette"),
-      line: t("hub.modes.roulette.line"),
+      line: party
+        ? t("hub.modes.roulette.party")
+        : t("hub.modes.roulette.line"),
       tags: [t("hub.modes.tag.4"), t("hub.modes.tag.random")],
       field: "#f3e53b",
       isNew: true,
@@ -135,6 +137,18 @@ function bigCard(c: BigCard, o: PlayModesOptions) {
 }
 
 /** A small tile in the row under the cards. */
+/**
+ * Each tile its own colour (owner, 5 Dec 2026: lively colours, never a
+ * row in one colour), as each big card has its own field.
+ */
+const TILE_FIELD: Partial<Record<PlayChoice, string>> = {
+  "bot-easy": "#4fe08a",
+  practice: "#ffa94d",
+  raid: "#ff7a7a",
+  spire: "#5eead4",
+  plaza: "#f9a8d4",
+  room: "#a5b4fc",
+};
 function tile(
   id: PlayChoice,
   icon: Parameters<typeof menuIcon>[0],
@@ -143,12 +157,12 @@ function tile(
   o: PlayModesOptions,
 ) {
   const why = o.blocked(id);
-  return `<button type="button" class="pm-tile" data-play="${id}"${why ? ' aria-disabled="true"' : ""}><span class="pm-tile-icon">${menuIcon(icon)}</span><span class="pm-tile-text"><b>${esc(name)}</b><small>${esc(why ?? line)}</small></span></button>`;
+  return `<button type="button" class="pm-tile" data-play="${id}" style="--tile:${TILE_FIELD[id]}"${why ? ' aria-disabled="true"' : ""}><span class="pm-tile-icon">${menuIcon(icon)}</span><span class="pm-tile-text"><b>${esc(name)}</b><small>${esc(why ?? line)}</small></span></button>`;
 }
 /** Vs AI: one tile, its three levels as three buttons. */
 function botsTile(o: PlayModesOptions) {
   const why = o.blocked("bot-easy");
-  return `<div class="pm-tile pm-bots" role="group" aria-label="${esc(t("hub.modes.bots"))}"${why ? ' aria-disabled="true"' : ""}><span class="pm-tile-icon">${menuIcon("bot")}</span><span class="pm-tile-text"><b>${t("hub.modes.bots")}</b>${why ? `<small>${esc(why)}</small>` : ""}</span><span class="pm-levels">${AI_LEVELS.map(
+  return `<div class="pm-tile pm-bots" style="--tile:${TILE_FIELD["bot-easy"]}" role="group" aria-label="${esc(t("hub.modes.bots"))}"${why ? ' aria-disabled="true"' : ""}><span class="pm-tile-icon">${menuIcon("bot")}</span><span class="pm-tile-text"><b>${t("hub.modes.bots")}</b>${why ? `<small>${esc(why)}</small>` : ""}</span><span class="pm-levels">${AI_LEVELS.map(
     (l) =>
       `<button type="button" class="pm-level" data-play="bot-${l.id}" aria-label="${esc(t("hub.mode.vsAi", { level: l.name }))}"${why ? ' aria-disabled="true"' : ""}${o.last === `bot-${l.id}` ? ' aria-current="true"' : ""}>${aiLevelMark(l.id)}</button>`,
   ).join("")}</span></div>`;
@@ -188,7 +202,12 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
   current?.close();
   const back = document.activeElement as HTMLElement | null;
   const layer = document.createElement("div");
-  layer.className = `play-modes${o.still ? " is-still" : ""}`;
+  // The backdrop: the Lobby blurred, or (for the owner to compare, until
+  // one is chosen) Poster's colour burst with `?backdrop=poster`.
+  const poster =
+    typeof location !== "undefined" &&
+    new URLSearchParams(location.search).get("backdrop") === "poster";
+  layer.className = `play-modes${o.still ? " is-still" : poster ? " is-poster" : ""}`;
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-labelledby", "pm-title");

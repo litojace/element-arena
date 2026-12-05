@@ -26,6 +26,26 @@
   backdrop-filter: none;
   background: rgba(13, 13, 15, 0.86);
 }
+/* The other backdrop, for the owner to choose between (5 Dec 2026): no
+   blur, a Poster burst of colour rays from the middle over the halftone,
+   the Lobby hidden. Nothing behind it to draw while it is open. */
+:root[data-ui="poster"] .play-modes.is-poster {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background:
+    radial-gradient(circle, rgba(244, 234, 213, 0.08) 1.3px, transparent 1.8px)
+      0 0 / 9px 9px,
+    radial-gradient(
+      circle at 50% 55%,
+      transparent 0 30%,
+      rgba(13, 13, 15, 0.55) 85%
+    ),
+    repeating-conic-gradient(
+      from 0deg at 50% 55%,
+      #2b1d5c 0 9deg,
+      #1a2f63 9deg 18deg
+    );
+}
 :root[data-ui="poster"] .play-modes.is-leaving {
   animation: pm-fade 140ms ease-in reverse both;
 }
@@ -173,8 +193,9 @@
     outline-offset: 0;
   }
   :root[data-ui="poster"] button.pm-tile:not([aria-disabled]):hover {
-    background: var(--ink-3);
-    outline: 3px solid var(--gold);
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 #000;
+    outline: 3px solid var(--paper);
     outline-offset: 0;
   }
   :root[data-ui="poster"] .pm-level:not([aria-disabled]):hover {
@@ -401,39 +422,49 @@
   min-width: 0;
   min-height: 52px;
   padding: 6px 10px;
-  border: 0;
+  border: 3px solid var(--ink);
   border-radius: 0;
-  background: var(--ink-2);
-  color: var(--paper);
+  /* Its own colour (play-modes.ts TILE_FIELD) under Poster's halftone;
+     ink words on it, as on every field. */
+  background:
+    radial-gradient(circle, rgba(13, 13, 15, 0.14) 1.2px, transparent 1.7px) 0
+      0 / 7px 7px,
+    var(--tile, var(--paper));
+  color: var(--ink);
   text-align: left;
   box-shadow: 4px 4px 0 #000;
   cursor: pointer;
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
   animation: pm-card-in 260ms 140ms ease-out both;
 }
 :root[data-ui="poster"] button.pm-tile:focus-visible {
-  background: var(--ink-3);
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--paper);
   outline-offset: 0;
+}
+:root[data-ui="poster"] button.pm-tile:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #000;
 }
 :root[data-ui="poster"] .pm-tile[aria-disabled="true"] {
   cursor: not-allowed;
+  filter: grayscale(0.9) brightness(0.75);
 }
-:root[data-ui="poster"] .pm-tile[aria-disabled="true"] .pm-tile-icon {
-  opacity: 0.45;
-}
+/* The icon: an ink block with the tile's colour in it. */
 :root[data-ui="poster"] .pm-tile-icon {
   flex: none;
   display: grid;
   place-items: center;
   width: 30px;
   height: 30px;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--tile, var(--paper));
 }
 :root[data-ui="poster"] .pm-tile-icon svg {
   width: 20px;
   height: 20px;
-  color: var(--ink);
+  color: var(--tile, var(--paper));
   stroke-width: 2.2;
 }
 :root[data-ui="poster"] .pm-tile-text {
@@ -450,11 +481,12 @@
   text-overflow: ellipsis;
 }
 :root[data-ui="poster"] .pm-tile-text small {
-  color: #b8b8c0;
+  color: var(--on-el-dim);
   font: 400 calc(11px * var(--text-scale, 1)) / 1.25 var(--font-body);
 }
 :root[data-ui="poster"] .pm-tile[aria-disabled="true"] small {
-  color: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
 }
 /* Vs AI: its three levels, each its own 44 px button. */
 :root[data-ui="poster"] .pm-bots {
@@ -567,4 +599,10 @@
 }
 :root[data-ui="poster"]:where([data-motion="reduced"]) .pm-card {
   transition: none;
+}
+/* The close button's icon in its own words' colour (a menu icon brings the
+   old look's accent otherwise). */
+:root[data-ui="poster"] .pm-close .menu-option-icon {
+  color: currentColor;
+  opacity: 1;
 }
