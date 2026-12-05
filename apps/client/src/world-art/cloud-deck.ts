@@ -6,7 +6,7 @@
  * The court: clouded lavender marble in large slabs set with gold seams and
  * little star inlays, a polished medallion under the boss framed by a plum
  * band for the constellation inlay, a plum frieze of moon phases and stars
- * round the walls, two plush rugs by the side walls, fine veins, stardust,
+ * round the walls (no rugs: the boss's pads carry the moon and star), fine veins, stardust,
  * moonlight and lantern pools, all flat and calm in the middle.
  *
  * Past it: the deck's marble ledge and its carved plum face, a faceted cloud
@@ -107,11 +107,6 @@ const BAL_N = -36,
   BAL_S = H + 64,
   BAL_W = -38,
   BAL_E = W + 38;
-/** Rugs by the side walls (flat). */
-const RUGS = [
-  { x: 92, y: 318, w: 250, h: 264, motif: "moon" as const },
-  { x: W - 342, y: 318, w: 250, h: 264, motif: "star" as const },
-];
 
 // ───────────────────────────── court ─────────────────────────────
 
@@ -437,123 +432,6 @@ function noiseBand(c: Ctx) {
   c.restore();
 }
 
-/** A plush rug, flat on the marble: border, field of stars, a motif, fringe. */
-function rug(c: Ctx, g: (typeof RUGS)[number], seed: number) {
-  const { x, y, w, h } = g;
-  const r = rng(seed);
-  // Fringe at the short ends.
-  c.strokeStyle = "rgba(236,226,200,0.85)";
-  c.lineWidth = 1.6;
-  c.lineCap = "round";
-  for (let i = 0; i <= 26; i++) {
-    const fx = x + 12 + (i * (w - 24)) / 26;
-    for (const [fy, d] of [
-      [y, -1],
-      [y + h, 1],
-    ]) {
-      c.beginPath();
-      c.moveTo(fx, fy);
-      c.lineTo(fx + (r() - 0.5) * 3, fy + d * (8 + r() * 4));
-      c.stroke();
-    }
-  }
-  // Thickness: a thin shade on the lower right.
-  c.beginPath();
-  c.roundRect(x + 2.5, y + 3, w, h, 12);
-  c.fillStyle = `rgba(${SHADE},0.28)`;
-  c.fill();
-  c.beginPath();
-  c.roundRect(x, y, w, h, 12);
-  c.fillStyle = "#5d58a6";
-  c.fill();
-  const b = 18;
-  c.beginPath();
-  c.roundRect(x + b, y + b, w - 2 * b, h - 2 * b, 6);
-  const fg = c.createLinearGradient(x, y, x + w, y + h);
-  fg.addColorStop(0, "#a29ddc");
-  fg.addColorStop(1, "#8a84c9");
-  c.fillStyle = fg;
-  c.fill();
-  // Border pattern: little diamonds.
-  c.fillStyle = "rgba(226,196,130,0.7)";
-  for (let i = 0; i < 12; i++) {
-    for (const [px, py] of [
-      [x + 22 + (i * (w - 44)) / 11, y + b / 2],
-      [x + 22 + (i * (w - 44)) / 11, y + h - b / 2],
-    ]) {
-      poly(c, [
-        [px, py - 3.5],
-        [px + 3.5, py],
-        [px, py + 3.5],
-        [px - 3.5, py],
-      ]);
-      c.fill();
-    }
-  }
-  for (let i = 1; i < 12; i++)
-    for (const px of [x + b / 2, x + w - b / 2]) {
-      const py = y + (i * h) / 12;
-      poly(c, [
-        [px, py - 3.5],
-        [px + 3.5, py],
-        [px, py + 3.5],
-        [px - 3.5, py],
-      ]);
-      c.fill();
-    }
-  c.strokeStyle = "rgba(226,196,130,0.85)";
-  c.lineWidth = 1.5;
-  c.beginPath();
-  c.roundRect(x + b - 3, y + b - 3, w - 2 * b + 6, h - 2 * b + 6, 7);
-  c.stroke();
-  // Field: a scatter of small stars.
-  for (let i = 0; i < 22; i++) {
-    const sx = x + b + 12 + r() * (w - 2 * b - 24),
-      sy = y + b + 12 + r() * (h - 2 * b - 24);
-    if (Math.hypot(sx - (x + w / 2), sy - (y + h / 2)) < 70) continue;
-    sparkPath(c, sx, sy, 3 + r() * 3, 0.3);
-    c.fillStyle = "rgba(246,232,190,0.55)";
-    c.fill();
-  }
-  // Centre motif.
-  const cx = x + w / 2,
-    cy = y + h / 2;
-  c.beginPath();
-  c.arc(cx, cy, 52, 0, TAU);
-  c.fillStyle = "rgba(80,74,150,0.5)";
-  c.fill();
-  c.strokeStyle = "rgba(226,196,130,0.8)";
-  c.lineWidth = 1.4;
-  c.stroke();
-  if (g.motif === "moon") {
-    crescent(c, cx - 4, cy, 34, 15, -10, 30, "rgba(246,228,176,0.88)");
-    starPath(c, cx + 20, cy - 16, 6, 0.45);
-    c.fillStyle = "rgba(246,228,176,0.85)";
-    c.fill();
-    starPath(c, cx + 26, cy + 10, 4, 0.45);
-    c.fill();
-  } else {
-    starPath(c, cx, cy, 34, 0.46, 5);
-    c.fillStyle = "rgba(246,228,176,0.88)";
-    c.fill();
-    starPath(c, cx, cy, 15, 0.46, 5);
-    c.fillStyle = "rgba(150,140,220,0.7)";
-    c.fill();
-  }
-  // Pile: fine speckle of light and dark tufts.
-  c.save();
-  c.beginPath();
-  c.roundRect(x, y, w, h, 12);
-  c.clip();
-  for (let i = 0; i < 1400; i++) {
-    c.fillStyle = r() < 0.5 ? "rgba(255,250,255,0.07)" : "rgba(30,20,70,0.08)";
-    c.fillRect(x + r() * w, y + r() * h, 1.6, 1.6);
-  }
-  // A soft fold of light on the upper left.
-  blob(c, x + w * 0.3, y + h * 0.25, w * 0.6, h * 0.35, [255, 250, 255], 0.1);
-  c.restore();
-}
-
 /** Fine hairline veins, calmer in the middle. */
 function fineVeins(c: Ctx) {
   layer(
@@ -669,7 +547,6 @@ function court(c: Ctx) {
   slabs(c);
   frieze(c);
   fineVeins(c);
-  RUGS.forEach((g, i) => rug(c, g, 951 + i));
   stardust(c);
   lightPools(c);
   edgeShade(c);
