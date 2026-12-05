@@ -2392,6 +2392,10 @@ async function lockIn(choice: CharacterId) {
   rememberHomeFighter(choice);
   const revision = lobbySelection.choose(choice);
   renderMenu(true);
+  // The pick room says Confirming… at once: renderMenu skips a redraw when
+  // nothing in its key moved (the fighter was already the one on show), and
+  // a slow phone then kept a live Lock in until the next snapshot.
+  refreshRoom();
   const reply = await request("select", choice);
   const mine = state?.players.find((p) => p.id === myId);
   let ok = false;
