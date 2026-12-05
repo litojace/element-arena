@@ -7,8 +7,9 @@
  * door. A play drawn on the whiteboard (dots, triangles and arrows, no
  * letters), two pendant lamps, the clock over the lockers, a hook rail with
  * a towel, a cap and a whistle over a water cooler, a slatted bench with a
- * folded towel and a bottle, a cone, a ball and a kit bag on the tiled
- * floor. Moves a little: the lamps hum, the clock ticks, the open door
+ * folded towel and a bottle, and a cone, a ball and a kit bag by the wall
+ * at its ends (nothing on the tiles in front of the party, owner 4 Dec).
+ * Moves a little: the lamps hum, the clock ticks, the open door
  * swings, the jersey sways on its hook.
  */
 import {
@@ -21,6 +22,8 @@ import {
   SKY,
   clock,
   floorShade,
+  ground,
+  placed,
   moves,
   shadow,
   svg,
@@ -199,9 +202,9 @@ ${lockers()}${open}${stickers}${towel}
 <path d="M318 146H1302L1296 160H324Z" class="wd" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M322 150H1298" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
 <rect x="320" y="440" width="980" height="20" fill="${PLINTH}" ${K} stroke-width="4"/><path d="M324 444H1296" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>
 ${board}${right}
-${floor}
+${ground(floor)}
 ${lamp(470, 0)}${lamp(1130, -1.7)}
-${cooler}${bench}${cone}${ball}${bag}`,
+${cooler}${placed(bench, [800, 532], [800, 502])}${placed(cone, [150, 640], [222, 498], 0.8)}${placed(ball, [262, 674], [284, 500], 0.8)}${placed(bag, [1440, 642], [1352, 500], 0.6)}`,
     {
       w: "#c4d0d8",
       wd: "#56677a",

@@ -39,7 +39,7 @@ const lines: Lines<typeof progress> = {
   "progress.missions.changesLeft.one": "Còn {n} lượt đổi",
   "progress.missions.changesLeft.other": "Còn {n} lượt đổi",
   "progress.missions.caps":
-    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Ghép trận nhanh (+{win} mỗi trận thắng).",
+    "Xu hôm nay: phá đảo raid {raids}/{raidCap} lượt có xu, trận với người chơi {pvp}/{pvpCap} lượt có xu. Trận với bot vẫn tính nhiệm vụ; chỉ có xu khi bot vào thay trong Ghép trận nhanh (+{win} mỗi trận thắng, tối đa {cap} trận mỗi ngày).",
   "progress.missions.pay":
     "Xu và XP về túi ngay khi xong nhiệm vụ. Làm đủ {total} nhiệm vụ mỗi ngày: ngày thứ {days} được thêm +{bonus}.",
   "progress.missions.payAllDone":

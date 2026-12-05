@@ -8,7 +8,9 @@
  * interval ÷ √f, rounded to 5 ms); "-" means none. BOT_OVERRIDE (JSON, e.g.
  * {"hard":{"rest":0.34}}) overrides bot profile settings for the run;
  * RR_SEED (default 5000) picks another set of seeded matches; RR_ONLY
- * (comma-separated ids) plays only the pairings that include one of them.
+ * (comma-separated ids) plays only the pairings that include one of them;
+ * RR_COURTS=1 plays each match on a random PvP court with the spawn zones, as
+ * real rooms do (the default stays on Classic with the fixed spawns).
  *
  * "expert" is the balance-only bot (EXPERT_PROFILE in apps/server/src/bot.ts:
  * Hard plus the counterplay a decent player knows). EXPERT_OFF
@@ -52,7 +54,8 @@ for (const flag of process.env.EXPERT_OFF?.split(",").filter(Boolean) ?? []) {
 const ids: string[] = [...FIGHTER_IDS];
 applyFactors(file === "-" ? {} : JSON.parse(readFileSync(file, "utf8")));
 
-const rows: [string, string, string | null][] = [];
+// With RR_COURTS=1 each row also names the court it was played on.
+const rows: [string, string, string | null, string?][] = [];
 const only = process.env.RR_ONLY?.split(",");
 // Pairings are numbered over the whole roster (k, which seeds the matches)
 // whatever RR_ONLY leaves out; shards split the pairings actually played.
@@ -67,6 +70,9 @@ for (let i = 0; i < ids.length; i++)
       const [a, b] = g % 2 ? [ids[j], ids[i]] : [ids[i], ids[j]];
       const seed = +(process.env.RR_SEED ?? 5000) + k * 97 + g;
       const arena = new Arena(`balance${seed}`);
+      // RR_COURTS=1: a random court and the spawn zones each match, as real
+      // rooms play (simulation.ts start(), spawns.ts).
+      if (process.env.RR_COURTS === "1") arena.rotateArenas = true;
       arena.add("A", "A", a as never);
       arena.add("B", "B", b as never);
       arena.bots.set("A", new BotBrain("A", diff, seed));
@@ -78,7 +84,9 @@ for (let i = 0; i < ids.length; i++)
         arena.tick();
       const winner =
         arena.phase === "finished" ? (arena.winner === "A" ? a : b) : null;
-      rows.push([a, b, winner]);
+      rows.push(
+        arena.rotateArenas ? [a, b, winner, arena.arenaId] : [a, b, winner],
+      );
     }
   }
 writeFileSync(out, JSON.stringify(rows));

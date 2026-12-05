@@ -265,6 +265,21 @@ describe("the tiles", () => {
       "The top tier",
     );
   });
+  it("mastery: an Easy bot match doesn't count, and says so", () => {
+    // MASTERY_RULE (migration 20261206130000): no +1, no growth, no burst.
+    const easy = masteryTile({
+      fighter: "Voltkit",
+      matches: 5,
+      counted: false,
+    });
+    expect(easy.gain).toBeUndefined();
+    expect(easy.burst).toBeUndefined();
+    // (Escaped markup: the note is HTML.)
+    expect(easy.note).toBe(
+      "Easy bots don&#39;t count for mastery: try Normal or Hard",
+    );
+    expect(style(easy.bar!, "from")).toBeCloseTo(style(easy.bar!, "to"), 5);
+  });
   it("coins", () => {
     expect(coinsTile(1250).value).toBe("+1,250");
   });

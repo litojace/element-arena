@@ -8,6 +8,8 @@ function duel(angle: number) {
   arena.add("one", "One", "voltkit");
   arena.add("two", "Two", "voltkit");
   arena.start();
+  // These tests aim at the old Classic's blocks (LEGACY_ARENAS, frozen).
+  arena.legacyCourts = true;
   arena.phase = "playing";
   arena.deadline = 999;
   const [p, q] = arena.players;

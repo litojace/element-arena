@@ -26,10 +26,12 @@ import {
 import { raidGoals, type RaidGoal } from "../raid-presentation";
 import {
   RAID_PORTRAIT,
+  RAID_SPLASH,
   raidPortraitImage,
   raidSplashImage,
 } from "../raid-splash-art";
 import snoozakuMobile from "../art/raid-splash/somnara-mobile.webp";
+import spirePoster from "../art/spire/tower-portrait.webp";
 import { fighterAvatar, fighterPortrait } from "../fighter-art";
 import { friendStatus } from "./friends-view";
 import { itemPicture } from "../shop-ui";
@@ -259,13 +261,20 @@ const presenceOf = (f: Friend): Presence =>
 const cardPicture = (id: RaidBossId) =>
   id === "somnara" ? snoozakuMobile : RAID_PORTRAIT[id];
 /**
- * The cards the hall shows before any scrolling on a phone held sideways
- * (844×390 and 852×393: four; 667×375: three and a part).
+ * Every picture Raids shows, for warmRaidPictures (raid-hall.ts), in two
+ * waves: `hall`, what opening Raids shows (the Spire's poster and each
+ * boss's card, in the hall's order), then `more`, a tap further in (each
+ * boss's painting on its page, a room's banner, the player card's
+ * trophies). About 1 MB and 2.3 MB.
  */
-export const HALL_FIRST_CARDS = 4;
-/** The pictures of those cards, in the hall's order (all bosses shown). */
-export function hallFirstPictures(p: RaidProgress | null) {
-  return hallBosses("all", p).slice(0, HALL_FIRST_CARDS).map(cardPicture);
+export function raidPictures() {
+  const hall = [spirePoster, ...hallBosses("all", null).map(cardPicture)];
+  const more = RAID_BOSS_ORDER.flatMap((id) => [
+    RAID_SPLASH[id].hero,
+    RAID_PORTRAIT[id],
+    RAID_SPLASH[id].thumb,
+  ]).filter((url) => !hall.includes(url));
+  return { hall, more };
 }
 
 function bossCard(id: RaidBossId, d: RaidData) {

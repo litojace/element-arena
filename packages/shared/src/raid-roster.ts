@@ -51,7 +51,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 2,
     signature: "Strand it on an island",
     blurb:
-      "A mischievous axolotl with a pearl on its brow, who’s decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
+      "A mischievous axolotl with a pearl on its brow, who's decided it rules the tides. Lure its dive onto dry land, share the islands when the tide rises, and pop your friends out of bubbles.",
     playable: true,
   },
   gloomshade: {
@@ -100,7 +100,7 @@ export const RAID_BOSSES: Record<RaidBossId, RaidBossInfo> = {
     stars: 3,
     signature: "Light three braziers at once",
     blurb:
-      "A smug sky-lantern spirit that just won’t come down. Light all three braziers together to pull it out of the sky.",
+      "A smug sky-lantern spirit that just won't come down. Light all three braziers together to pull it out of the sky.",
     playable: true,
   },
   "storm-twins": {

@@ -19,7 +19,8 @@
 > không đổi.
 >
 > Bot giữ nguyên: 25 XP, không xu (Quick Match gặp bot thay người: thắng 5 xu,
-> dùng chung trần). Tổng xu vào của cả game tăng khoảng **3–5 %**; kinh tế vẫn xa
+> dùng chung trần; từ 5/12 trần riêng 5 lần/ngày, xem
+> [rewards-audit.md](rewards-audit.md) 6.5). Tổng xu vào của cả game tăng khoảng **3–5 %**; kinh tế vẫn xa
 > lạm phát (0 lần mua từ 21/11, ví trung vị 302 xu).
 
 Chỉ đọc số tổng hợp (`SELECT` trên production, log `arena-match` của server

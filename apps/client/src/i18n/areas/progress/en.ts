@@ -53,7 +53,7 @@ export const progress = {
   "progress.missions.changesLeft.one": "{n} change left",
   "progress.missions.changesLeft.other": "{n} changes left",
   "progress.missions.caps":
-    "Coins today: raid clears {raids}/{raidCap} paid, matches against players {pvp}/{pvpCap} paid. Matches against bots count for missions; they pay coins only as Quick Match's stand-in (+{win} a win).",
+    "Coins today: raid clears {raids}/{raidCap} paid, matches against players {pvp}/{pvpCap} paid. Matches against bots count for missions; they pay coins only as Quick Match's stand-in (+{win} a win, up to {cap} wins a day).",
   "progress.missions.pay":
     "Coins and XP land the moment a mission's done. Finish all {total} every day and the {days}th day pays +{bonus}.",
   "progress.missions.payAllDone":

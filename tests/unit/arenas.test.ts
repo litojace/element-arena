@@ -1,13 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation";
+import { BotBrain } from "../../apps/server/src/bot";
+import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import {
   ARENAS,
   ARENA_ROTATION,
-  CHARACTERS,
+  LEGACY_ARENAS,
   maxHealth,
   OBSTACLES,
+  ORB_SPOTS,
   RULES,
   blocked,
+  drawCourt,
   hazardIn,
   obstaclesAt,
   shiftingUp,
@@ -31,19 +35,161 @@ const run = (arena: Arena, seconds: number) => {
 };
 
 describe("arenas", () => {
-  it("rotates through every arena, one per match", () => {
+  it("drawCourt never repeats the last court and reaches every other", () => {
+    let seed = 99;
+    const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+    const seen = new Set<ArenaId>();
+    for (let i = 0; i < 2000; i++) {
+      const got = drawCourt(ARENA_ROTATION, "ember-forge", random);
+      expect(got).not.toBe("ember-forge");
+      seen.add(got);
+    }
+    expect(seen.size).toBe(ARENA_ROTATION.length - 1);
+    expect(drawCourt(["classic"], "classic", random)).toBe("classic");
+  });
+  it("a room never plays the same court twice in a row, and sees them all", () => {
     const a = new Arena("ROTATE");
     a.rotateArenas = true;
     a.add("one", "One", "voltkit");
     a.add("two", "Two", "tidefin");
     const seen = new Set<ArenaId>();
-    for (let i = 0; i < ARENA_ROTATION.length; i++) {
+    let last: ArenaId | undefined;
+    for (let i = 0; i < 40; i++) {
       a.start();
+      expect(a.arenaId).not.toBe(last);
+      last = a.arenaId;
       seen.add(a.arenaId);
     }
     expect(seen.size).toBe(ARENA_ROTATION.length);
     // Rooms that don't rotate (tests, practice) stay on the original court.
     expect(new Arena("PLAIN").arenaId).toBe("classic");
+  });
+  it("calm and practice rooms still play Classic", () => {
+    const calm = new Arena("CALM");
+    calm.rotateArenas = true;
+    calm.mutators = new Set(["calm"]) as never;
+    calm.add("one", "One", "voltkit");
+    calm.add("two", "Two", "tidefin");
+    const practice = new Arena("PRACTICE");
+    practice.rotateArenas = true;
+    practice.practice = { unlimitedCooldowns: false, targetAttacks: false };
+    practice.add("one", "One", "voltkit");
+    practice.add("two", "Two", "tidefin");
+    for (let i = 0; i < 10; i++) {
+      calm.start();
+      practice.start();
+      expect(calm.arenaId).toBe("classic");
+      expect(practice.arenaId).toBe("classic");
+    }
+  });
+  it("sends the court it plays: the old one when a seat can't read courts", () => {
+    const a = new Arena("CAPS");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.courtsCapable = (id) => id !== "two";
+    a.start();
+    expect(a.legacyCourts).toBe(true);
+    // New builds in the room draw what the server plays, even once the
+    // courts are redesigned; old builds ignore the key (review, 4 Dec).
+    const legacy = LEGACY_ARENAS[a.arenaId as keyof typeof LEGACY_ARENAS];
+    expect(a.snapshot().court?.obstacles).toBe(legacy.obstacles);
+    expect(a.snapshot().court?.hazards).toBe(legacy.hazards);
+    expect(a.snapshot().rushGoals).toBeUndefined();
+    a.courtsCapable = () => true;
+    a.start();
+    expect(a.legacyCourts).toBe(false);
+    const def = ARENAS[a.arenaId];
+    expect(a.snapshot().court).toEqual({
+      obstacles: def.obstacles,
+      hazards: def.hazards,
+      ...(def.shifting ? { shifting: def.shifting } : {}),
+    });
+  });
+  it("sends no court back in the lobby", () => {
+    // A PvP lobby sends each side its own whole copy every tick (hidden
+    // picks): a court there is bytes for nothing (review, 4 Dec).
+    const a = new Arena("LOBBY");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.start();
+    expect(a.snapshot().court).toBeDefined();
+    a.phase = "lobby";
+    expect(a.snapshot().court).toBeUndefined();
+    expect(a.snapshot().rushGoals).toBeUndefined();
+  });
+  it("a raid room never sends a PvP court", () => {
+    const a = createRaidArena("CAPRAID", "tidewyrm");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.courtsCapable = () => false;
+    a.start();
+    expect(a.snapshot().court).toBeUndefined();
+    expect(a.legacyCourts).toBe(false);
+  });
+  it("a bot never makes a room legacy", () => {
+    const a = new Arena("CAPBOT");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("b", "Bot", "tidefin");
+    a.bots.set("b", new BotBrain("b", "normal", 1));
+    a.courtsCapable = (id) => id === "one";
+    a.start();
+    expect(a.legacyCourts).toBe(false);
+  });
+  it("without rotateArenas spawns stay where they always were", () => {
+    const a = new Arena("FIXED");
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.start();
+    expect(a.players.map((p) => [p.x, p.y])).toEqual([
+      [260, 450],
+      [1340, 450],
+    ]);
+  });
+  it("a court room re-draws spawns each round", () => {
+    let moved = false;
+    for (let i = 0; i < 20 && !moved; i++) {
+      const a = new Arena(`REDRAW${i}`);
+      a.rotateArenas = true;
+      a.add("one", "One", "voltkit");
+      a.add("two", "Two", "tidefin");
+      a.start();
+      const first = a.players.map((p) => `${p.x},${p.y}`).join();
+      a.resetRound();
+      moved = a.players.map((p) => `${p.x},${p.y}`).join() !== first;
+      expect(a.players[0].x).toBeLessThan(800);
+    }
+    expect(moved).toBe(true);
+  });
+  it("a legacy room keeps fixed spawns and sends no rushGoals", () => {
+    const a = new Arena("LEGACYSPAWN", "duel");
+    a.rotateArenas = true;
+    a.mutators = new Set(["rush"]) as never;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    a.courtsCapable = (id) => id === "one";
+    a.start();
+    expect(a.players.map((p) => [p.x, p.y])).toEqual([
+      [260, 450],
+      [1340, 450],
+    ]);
+    expect(a.snapshot().rushGoals).toBeUndefined();
+  });
+  it("an Orb Rush ffa court room sends goals at its spawn corners", () => {
+    const a = new Arena("RUSHFFA", "ffa");
+    a.rotateArenas = true;
+    a.mutators = new Set(["rush"]) as never;
+    for (const id of ["a", "b", "c", "d"]) a.add(id, id, "voltkit");
+    a.start();
+    const goals = a.snapshot().rushGoals!;
+    expect(goals).toHaveLength(4);
+    a.players.forEach((p, side) => {
+      // Each fighter starts in the corner of its own goal.
+      expect(Math.sign(p.x - 800)).toBe(Math.sign(goals[side].x - 800));
+      expect(Math.sign(p.y - 450)).toBe(Math.sign(goals[side].y - 450));
+    });
   });
   it("keeps spawns, orbs and hazards clear of walls", () => {
     for (const id of ARENA_ROTATION) {
@@ -79,6 +225,21 @@ describe("arenas", () => {
     run(arena, 0.6);
     expect(p.hp).toBe(hp);
   });
+  it("orbs appear at the court's own spots, and where they always did on an old court", () => {
+    const { arena } = live("tide-pools");
+    // Both spots in turn (a duel fills one at a time).
+    arena.nextOrb = arena.time;
+    arena.tick();
+    arena.nextOrb = arena.time;
+    arena.tick();
+    const spots = ARENAS["tide-pools"].orbs!;
+    expect(arena.orbs).toHaveLength(2);
+    for (const o of arena.orbs)
+      expect(spots.some((s) => s.x === o.x && s.y === o.y)).toBe(true);
+    // A room with an old build plays the legacy court: the usual spots.
+    arena.legacyCourts = true;
+    expect(arena.orbSpots()).toBe(ORB_SPOTS);
+  });
   it("the tide pool slows, then surges and throws fighters out", () => {
     const { arena, p } = live("tide-pools");
     const pool = ARENAS["tide-pools"].hazards[0];
@@ -94,8 +255,12 @@ describe("arenas", () => {
     const s = def.shifting!;
     expect(shiftingUp(def, 1)).toBe(true);
     expect(shiftingUp(def, s.up + 1)).toBe(false);
-    expect(obstaclesAt("shifting-ruins", 1)).toHaveLength(5);
-    expect(obstaclesAt("shifting-ruins", s.up + 1)).toHaveLength(4);
+    expect(obstaclesAt("shifting-ruins", 1)).toHaveLength(
+      def.obstacles.length + 1,
+    );
+    expect(obstaclesAt("shifting-ruins", s.up + 1)).toHaveLength(
+      def.obstacles.length,
+    );
     const { arena, p } = live("shifting-ruins");
     run(arena, s.up + 0.5);
     const centre = { x: s.rect.x + s.rect.w / 2, y: s.rect.y + s.rect.h / 2 };

@@ -55,7 +55,7 @@ export interface RewardFacts {
   /** Your rating after a rated match, once every player's game saved it. */
   rating?: Rating;
   /** The fighter you played, and your matches with it. */
-  mastery?: { fighter: string; matches: number };
+  mastery?: { fighter: string; matches: number; counted?: boolean };
   /** Coins this match paid, once the balance has moved. */
   coins?: number;
   /** No motion: reduced motion or Low graphics. */
@@ -238,7 +238,13 @@ export function seasonTile(j: Journey, a: XpAward): Tile {
   };
 }
 /** The mastery tile: matches with this fighter toward its next tier. */
-export function masteryTile(m: { fighter: string; matches: number }): Tile {
+export function masteryTile(m: {
+  fighter: string;
+  matches: number;
+  /** False for a match that doesn't count (an Easy bot: MASTERY_RULE). */
+  counted?: boolean;
+}): Tile {
+  const counted = m.counted !== false;
   const tier = masteryTier(m.matches),
     next = nextMastery(m.matches);
   const floor = tier?.matches ?? 0,
@@ -246,7 +252,7 @@ export function masteryTile(m: { fighter: string; matches: number }): Tile {
   const share = (matches: number) =>
     next ? (Math.max(floor, matches) - floor) / span : 1;
   // This match is the one that reached the tier.
-  const reached = !!tier && tier.matches === m.matches;
+  const reached = counted && !!tier && tier.matches === m.matches;
   return {
     id: "mastery",
     icon: "user",
@@ -254,9 +260,9 @@ export function masteryTile(m: { fighter: string; matches: number }): Tile {
     value: tier
       ? `<i class="rw-tier">${esc(masteryTierName(tier.name))}</i> <small>${esc(m.fighter)} · ${num(m.matches)}</small>`
       : `${esc(m.fighter)} <small>${esc(t("results.mastery.progress", { n: num(m.matches), total: MASTERY_TIERS[0].matches }))}</small>`,
-    gain: "+1",
+    gain: counted ? "+1" : undefined,
     bar: bar(
-      reached ? 0 : share(m.matches - 1),
+      reached ? 0 : share(counted ? m.matches - 1 : m.matches),
       share(m.matches),
       false,
       next
@@ -270,18 +276,24 @@ export function masteryTile(m: { fighter: string; matches: number }): Tile {
     // What the next tier pays (MASTERY_REWARDS), and what this one paid.
     // (A reward of its own, paid by the database: not in the Coins tile.)
     note: esc(
-      reached
-        ? t("results.mastery.reward", {
-            tier: masteryTierName(tier.name),
-            reward: masteryReward(tier.name),
+      !counted
+        ? t("results.mastery.easy", {
+            easy: t("hub.ai.easy"),
+            normal: t("hub.ai.normal"),
+            hard: t("hub.ai.hard"),
           })
-        : next
-          ? t("results.mastery.next", {
-              tier: masteryTierName(next.name),
-              at: next.matches,
-              reward: masteryReward(next.name),
+        : reached
+          ? t("results.mastery.reward", {
+              tier: masteryTierName(tier.name),
+              reward: masteryReward(tier.name),
             })
-          : t("results.mastery.top"),
+          : next
+            ? t("results.mastery.next", {
+                tier: masteryTierName(next.name),
+                at: next.matches,
+                reward: masteryReward(next.name),
+              })
+            : t("results.mastery.top"),
     ),
     burst: reached ? masteryTierName(tier.name) : undefined,
     mark: tier?.color,

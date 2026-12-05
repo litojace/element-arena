@@ -47,6 +47,8 @@ const arena = (mode: MatchMode = "duel", count = 2) => {
   const a = new Arena("MECHS", mode);
   for (let i = 0; i < count; i++) a.add(`p${i}`, `P${i}`);
   a.start();
+  // These tests aim at the old Classic's blocks (LEGACY_ARENAS, frozen).
+  a.legacyCourts = true;
   a.phase = "playing";
   a.deadline = 999;
   return a;

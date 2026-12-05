@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { CHARACTERS, COMBOS, PASSIVES, RITES } from "@arena/shared";
+import { CHARACTERS, COMBOS, PASSIVES, RITES, kitOf } from "@arena/shared";
 import { RITE_EFFECTS } from "../../apps/client/src/rite-icons";
 import { MESSAGES } from "../../apps/client/src/i18n/all";
 
@@ -61,6 +61,33 @@ describe("skill lines follow the shared data", () => {
     expect(keys("battle.rite.effect.").length).toBe(
       Object.keys(RITE_EFFECTS).length,
     );
+  });
+
+  it("quotes each cooldown rite's real before and after, in every language", () => {
+    // "Magnet Lash cooldown 12s → 9s." kept saying 12 after the skill went
+    // to 11 s (balance-overhaul.md), in all six languages. The first number
+    // is the ability's own cooldown, the second the rite's; each translation
+    // carries the same two (Vietnamese writes 6,5 for 6.5).
+    const quoted = RITES.flatMap((r) => {
+      const m = r.text.match(/cooldown (\d+(?:\.\d+)?)s → (\d+(?:\.\d+)?)s/);
+      return m ? [{ r, before: Number(m[1]), after: Number(m[2]) }] : [];
+    });
+    expect(quoted.length).toBeGreaterThanOrEqual(10);
+    for (const { r, before, after } of quoted) {
+      const own = (id: string, kit: typeof CHARACTERS.voltkit) =>
+        [kit.basic, ...kit.skills].find((a) => a.id === id)!;
+      expect(own(r.skill, CHARACTERS[r.fighter]).cooldown, r.id).toBe(before);
+      expect(own(r.skill, kitOf(r.fighter, [r.id])).cooldown, r.id).toBe(after);
+      for (const [lang, lines] of Object.entries(MESSAGES)) {
+        const text = (lines as Record<string, string>)[
+          `skills.rite.${r.id}.text`
+        ];
+        const numbers = (text.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) =>
+          Number(n.replace(",", ".")),
+        );
+        expect(numbers, `${lang} ${r.id}`).toEqual([before, after]);
+      }
+    }
   });
 
   it("has every combo and passive", () => {
