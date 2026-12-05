@@ -372,6 +372,32 @@ game was yellow):
     (`confirmModal`); the battle clock's `data-clock` is `ring` (amber, a
     sign before RING CLOSING) or `low` (the last 10 seconds, red).
     `tests/visual/severity.spec.ts` measures them on the real surfaces.
+- **Mode colours** (owner, 5 Dec 2026: the tiles under PLAY's modes were
+  "too randomly coloured, not fitting each mode"; one thing, one colour,
+  everywhere). Each way to play has one colour, as a token in `tokens.css`.
+  Use it wherever the mode shows (PLAY's mode cards and tiles, the rooms
+  list's badges) and never a new hex. All are light, so ink goes on them.
+  None is red (leaving), gold (the main action) or cream (chosen).
+
+  | Token             | Mode                     | Why this colour                   |
+  | ----------------- | ------------------------ | --------------------------------- |
+  | `--mode-duel`     | Quick Match, 1v1 Duel    | sky blue: one on one, clear       |
+  | `--mode-teams`    | 2v2 Teams                | coral: two sides, warm            |
+  | `--mode-ffa`      | Free-for-all             | violet: everyone against everyone |
+  | `--mode-roulette` | Roulette                 | hazard yellow, its striped card   |
+  | `--mode-bots`     | Vs AI                    | steel blue: the machine           |
+  | `--mode-practice` | Practice                 | sand: the training ground         |
+  | `--mode-raids`    | Raids                    | ember orange: boss fire           |
+  | `--mode-spire`    | The Spire                | teal: the tower's crystal light   |
+  | `--mode-plaza`    | The Plaza                | leaf green: the park              |
+  | `--mode-room`     | A private or custom room | periwinkle: your own space        |
+
+  A big card takes its mode's colour as its whole field. A row of small
+  tiles shares one ink style and carries the colour only on its icon's
+  block and a 3 px edge on top, so the row reads as a set, not a rainbow.
+  A bot's level (Easy, Normal, Hard) follows the severity ramp
+  (`--sev-ok`, `--sev-warn`, `--tx-hot`), not three new hues.
+
 - **Text colour** (owner, 28 Nov 2026: "more colour in text than plain
   cream, above all what needs the player's attention, should stand out or
   feel lively"; 29 Nov, from a demo of a light and a strong version: "the
