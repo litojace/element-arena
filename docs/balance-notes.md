@@ -27,28 +27,36 @@ Terradon is kept below its rate on main on purpose: tuned all the way back for E
 
 **Duel win rates by champion** (Expert first, then Hard and Normal; eight-court mix after #945 and the Expert bot's Aftershock fix #960, seed 77000, 816 games a champion a level; main → longer rounds). Pangrove's row at 0.98 comes from its own pairings with the same seeds. Spread from 50%: Expert sd 9.0 → 7.5 points (range 35.7–66.3% → 38.8–62.3%), Hard 5.6 → 4.0 (40.7–59.3% → 43.8–58.8%). Every champion is inside Expert's 35–65% band; in Hard only Cindrake is just over (58.8%; the kit review lowers its health next). Normal widens, 6.3 → 7.9 (42.2–68.0% → 37.9–71.4%): Normal is not a tuning target, and Terradon (71.4%) and Sunbara (62.0%) were already its top two on main. An independent seed on the same branch (91000, the balance session) put all 18 inside both bands, with Pangrove at the top edge before its 0.98.
 
-| Champion | Duel factor | Expert | Hard | Normal |
-| --- | --- | --- | --- | --- |
-| Astrabun | 1.021 | 60.5% → 58.3% | 57.0% → 52.6% | 50.4% → 48.8% |
-| Auralynx | 1.017 | 56.3% → 54.3% | 51.0% → 50.6% | 48.3% → 47.4% |
-| Cindrake | 0.978 | 62.9% → 61.9% | 56.9% → 58.8% | 53.9% → 42.4% |
-| Coilemur | 0.968 | 51.7% → 53.2% | 47.4% → 46.9% | 47.3% → 45.2% |
-| Duskveil | — | 45.0% → 42.4% | 46.6% → 46.0% | 47.5% → 49.8% |
-| Glacelle | 1.017 | 49.3% → 50.0% | 47.8% → 52.9% | 46.6% → 53.1% |
-| Halcyra | — | 51.3% → 51.1% | 54.8% → 52.3% | 46.9% → 52.6% |
-| Lumoth | — | 35.7% → 40.3% | 43.5% → 43.8% | 43.4% → 46.3% |
-| Mossloth | 0.982 | 62.9% → 55.8% | 56.3% → 52.7% | 48.9% → 44.9% |
-| Mystowl | — | 43.1% → 47.8% | 43.5% → 46.4% | 44.5% → 48.4% |
-| Pangrove | 0.98 | 66.3% → 62.3% | 56.5% → 54.9% | 49.5% → 37.9% |
-| Pyranda | — | 38.0% → 41.3% | 50.7% → 53.6% | 53.3% → 56.0% |
-| Shadopus | 0.98 | 49.8% → 52.0% | 40.7% → 44.4% | 42.2% → 39.1% |
-| Sunbara | 0.978 | 52.3% → 54.7% | 52.0% → 51.0% | 61.5% → 62.0% |
-| Terradon | 1.04 | 47.5% → 40.7% | 59.3% → 49.8% | 68.0% → 71.4% |
-| Tidefin | — | 40.2% → 39.5% | 45.3% → 45.1% | 43.0% → 45.2% |
-| Voltkit | — | 36.9% → 38.8% | 43.9% → 50.7% | 54.0% → 56.1% |
-| Wombolder | — | 50.4% → 52.0% | 46.9% → 46.1% | 50.7% → 51.5% |
+| Champion  | Duel factor | Expert        | Hard          | Normal        |
+| --------- | ----------- | ------------- | ------------- | ------------- |
+| Astrabun  | 1.021       | 60.5% → 58.3% | 57.0% → 52.6% | 50.4% → 48.8% |
+| Auralynx  | 1.017       | 56.3% → 54.3% | 51.0% → 50.6% | 48.3% → 47.4% |
+| Cindrake  | 0.978       | 62.9% → 61.9% | 56.9% → 58.8% | 53.9% → 42.4% |
+| Coilemur  | 0.968       | 51.7% → 53.2% | 47.4% → 46.9% | 47.3% → 45.2% |
+| Duskveil  | —           | 45.0% → 42.4% | 46.6% → 46.0% | 47.5% → 49.8% |
+| Glacelle  | 1.017       | 49.3% → 50.0% | 47.8% → 52.9% | 46.6% → 53.1% |
+| Halcyra   | —           | 51.3% → 51.1% | 54.8% → 52.3% | 46.9% → 52.6% |
+| Lumoth    | —           | 35.7% → 40.3% | 43.5% → 43.8% | 43.4% → 46.3% |
+| Mossloth  | 0.982       | 62.9% → 55.8% | 56.3% → 52.7% | 48.9% → 44.9% |
+| Mystowl   | —           | 43.1% → 47.8% | 43.5% → 46.4% | 44.5% → 48.4% |
+| Pangrove  | 0.98        | 66.3% → 62.3% | 56.5% → 54.9% | 49.5% → 37.9% |
+| Pyranda   | —           | 38.0% → 41.3% | 50.7% → 53.6% | 53.3% → 56.0% |
+| Shadopus  | 0.98        | 49.8% → 52.0% | 40.7% → 44.4% | 42.2% → 39.1% |
+| Sunbara   | 0.978       | 52.3% → 54.7% | 52.0% → 51.0% | 61.5% → 62.0% |
+| Terradon  | 1.04        | 47.5% → 40.7% | 59.3% → 49.8% | 68.0% → 71.4% |
+| Tidefin   | —           | 40.2% → 39.5% | 45.3% → 45.1% | 43.0% → 45.2% |
+| Voltkit   | —           | 36.9% → 38.8% | 43.9% → 50.7% | 54.0% → 56.1% |
+| Wombolder | —           | 50.4% → 52.0% | 46.9% → 46.1% | 50.7% → 51.5% |
 
-MODES_PLACEHOLDER
+**2v2 and free-for-all** (the per-mode tables were retuned with `tune-teams.ts` on the longer rounds, Expert and Hard, then checked as #938 checked them: seed 7777, 2,000 matches a level a mode, eight-court mix). Spread from the fair rate as RMS points over the 18 champions, of each champion's Expert and Hard average (main → longer rounds):
+
+| Mode                    | Fair  | RMS, Expert+Hard average | Expert    | Hard      | Range                   |
+| ----------------------- | ----- | ------------------------ | --------- | --------- | ----------------------- |
+| 2v2                     | 50%   | 4.1 → 3.6                | 5.9 → 4.6 | 3.1 → 3.9 | 42.5–57.7% → 44.9–59.2% |
+| Free-for-all, 4 players | 25%   | 2.8 → 2.6                | 5.1 → 3.7 | 2.8 → 3.4 | 18.2–29.8% → 19.7–28.4% |
+| Free-for-all, 3 players | 33.3% | 4.9 → 2.6                | 5.6 → 3.8 | 5.2 → 2.7 | 22.5–45.7% → 27.4–38.1% |
+
+Without retuning, the longer rounds had pushed the spread well past main's (on the single court before #945: 2v2 3.3 → 7.4, four-player 3.3 → 5.1, three-player 4.7 → 10.1); the retuned tables brought it to 2.2, 2.3 and 3.0 there, and the eight-court check above keeps every mode at or under main's spread.
 
 **Lightning Rod replaces Ball Lightning (1 December 2026).** Voltkit is the face of the game, and its Ball Lightning felt weak: a slow orb whose 3-damage zaps came to about 12 damage a cast for Hard bots (10 s cooldown). **Lightning Rod** (10 s): Voltkit plants a rod at the aim (up to 450 px) for 3 s, and a line of lightning runs from Voltkit to it. Every enemy the line crosses takes 8 and is paralysed 0.4 s, each at most every half second. Voltkit runs, glides and circles to sweep it through them. Walls cut the line, and it fades while Voltkit is more than 750 px from the rod (drawn as a dotted thread). No other skill draws a line from its caster to a point it placed. Bots plant the rod 140 px past their target, so the line runs through it. Rites: Tall Rod (4 s), High Voltage (11). Its Lantern Yard trick: the rod lights the ground round it for 3 s. 2v2 factor 1.054 → 1. Voltkit's duels, Ball Lightning → Lightning Rod (8 games a pairing): Expert 42.6% → 48.5%, Hard 42.6% → 44.1% (at 6 damage a hit: 43.4% and 39.7%, below Hard's band). 2v2 at 1.054: 55.2%; at 1: 49.0%. Four-player free-for-all stays at 0.9 (18.5–26.1% over three noisy rounds; fair 25%).
 
