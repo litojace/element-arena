@@ -229,7 +229,14 @@ export interface PetSkin {
   trail?: boolean;
   /** Mythical: the body's colours shimmer. */
   shimmer?: boolean;
+  /**
+   * What its story says it carries, painted on it (the client's pet art):
+   * a galaxy on its shell, a reef grown over an old shell, the moon in its
+   * lantern and the tide on its shell.
+   */
+  motif?: PetMotif;
 }
+export type PetMotif = "galaxy" | "reef" | "moon";
 
 /**
  * What each rarity buys, the same way skins for champions do
@@ -1023,54 +1030,63 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         "sparkle",
         "#ffd447",
       ),
-      L(
-        "Moon Tide",
-        "moontide",
-        "Its lantern pulls the tide in and out.",
-        {
-          body: "#5a6fd6",
-          body2: "#b8c4ff",
-          belly: "#eef1ff",
-          accent: "#2b3a8c",
-          trim: "#f1f5ff",
-        },
-        "shell-lantern",
-        "bubbles",
-        "#b8c4ff",
-      ),
-      M(
-        "Nebula Shell",
-        "nebula",
-        "Carries a galaxy on its back, and a crown of stars.",
-        {
-          body: "#3a0ca3",
-          body2: "#f72585",
-          belly: "#f1e4ff",
-          accent: "#4cc9f0",
-          trim: "#fff3b0",
-          eye: "#ffffff",
-          cheek: "#ff99c8",
-        },
-        "nebula-crown",
-        "stars",
-        "#b5179e",
-      ),
-      M(
-        "Ancient Leviathan",
-        "leviathan",
-        "The oldest turtle in the sea. Its shell is a reef of jewels.",
-        {
-          body: "#0f4c5c",
-          body2: "#5fd3bc",
-          belly: "#e0fbfc",
-          accent: "#9bf6ff",
-          trim: "#ffb703",
-          eye: "#ffe66d",
-        },
-        "gem-shell",
-        "bubbles",
-        "#5fd3bc",
-      ),
+      {
+        ...L(
+          "Moon Tide",
+          "moontide",
+          "Its lantern pulls the tide in and out.",
+          {
+            body: "#5a6fd6",
+            body2: "#b8c4ff",
+            belly: "#eef1ff",
+            accent: "#2b3a8c",
+            trim: "#f1f5ff",
+          },
+          "shell-lantern",
+          "bubbles",
+          "#b8c4ff",
+        ),
+        motif: "moon",
+      },
+      {
+        ...M(
+          "Nebula Shell",
+          "nebula",
+          "Carries a galaxy on its back, and a crown of stars.",
+          {
+            body: "#3a0ca3",
+            body2: "#f72585",
+            belly: "#f1e4ff",
+            accent: "#4cc9f0",
+            trim: "#fff3b0",
+            eye: "#ffffff",
+            cheek: "#ff99c8",
+          },
+          "nebula-crown",
+          "stars",
+          "#b5179e",
+        ),
+        motif: "galaxy",
+      },
+      {
+        ...M(
+          "Ancient Leviathan",
+          "leviathan",
+          "The oldest turtle in the sea. Its shell is a reef of jewels.",
+          {
+            body: "#0f4c5c",
+            body2: "#5fd3bc",
+            belly: "#e0fbfc",
+            accent: "#9bf6ff",
+            trim: "#ffb703",
+            eye: "#ffe66d",
+          },
+          "gem-shell",
+          "bubbles",
+          "#5fd3bc",
+        ),
+        motif: "reef",
+      },
     ],
   },
 };

@@ -59,6 +59,11 @@ export interface BodyPaint {
   ink: string;
   /** The gleam at the bottom of an eye. */
   iris: string;
+  /**
+   * What a Shellkin wears painted on its shell (a galaxy: pet-art.ts,
+   * `ON_SHELL`), drawn inside the shell's outline, under its head's shade.
+   */
+  onShell?: string;
 }
 type P = BodyPaint;
 export type BodyView = "front" | "front3q" | "side" | "back3q" | "back";
@@ -1191,6 +1196,7 @@ function shell(
     `<ellipse cx="${hi[0]}" cy="${hi[1]}" rx="${hi[2]}" ry="${f(hi[2] * 0.48)}" fill="${u(p, "domeglow")}" transform="rotate(-16 ${hi[0]} ${hi[1]})"/>` +
     `<path d="${outline}" fill="${u(p, "domeshade")}"/>` +
     `<ellipse cx="${f(hi[0] - 2)}" cy="${f(hi[1] - 1.5)}" rx="4.6" ry="1.5" fill="#fff" opacity=".55" transform="rotate(-18 ${hi[0]} ${hi[1]})"/>` +
+    (p.onShell ?? "") +
     inside +
     `</g>` +
     `<path d="${outline}" fill="none" stroke="${p.line}" stroke-width="2" stroke-linejoin="round"/>`

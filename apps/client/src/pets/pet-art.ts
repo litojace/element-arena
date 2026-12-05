@@ -12,6 +12,7 @@
 import {
   PET_SKIN_BY_ID,
   type PetAccessory,
+  type PetMotif,
   type PetColors,
   type PetEffect,
   type PetSkin,
@@ -191,6 +192,8 @@ const SHAPES: Record<PetSpecies, Record<PetView, Shape>> = {
 /* ------------------------------------------------------------ the bodies */
 
 interface Paint {
+  /** Painted on a Shellkin's shell (`ON_SHELL`), set once it's known. */
+  onShell?: string;
   id: (name: string) => string;
   c: PetColors;
   line: string;
@@ -850,7 +853,11 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       `<path d="M50 38 L 50 33" stroke="${p.line}" stroke-width="1.4"/>` +
       `<circle cx="50" cy="28" r="9" fill="${p.c.trim}" opacity=".25"/>` +
       `<path d="M44 26 L 56 26 L 54 36 L 46 36 Z" fill="${url(p, "glass")}" stroke="${p.line}" stroke-width="1.3" stroke-linejoin="round"/>` +
-      `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>` +
+      // Moon Tide's lantern holds the moon that pulls its tide.
+      (p.skin.motif === "moon"
+        ? `<path d="M51.2 27.2 A 3.9 3.9 0 1 0 51.2 34.8 A 3 3 0 1 1 51.2 27.2 Z" fill="${p.c.trim}" stroke="${dark(p.c.trim, 0.3)}" stroke-width=".6"/>` +
+          star(53.4, 28.6, 0.9, "#fff")
+        : `<ellipse cx="50" cy="31" rx="2.6" ry="3.6" fill="${p.c.trim}"/>`) +
       `<path d="M43 26 L 57 26 L 54 22 L 46 22 Z" fill="${dark(p.c.accent, 0.25)}" stroke="${p.line}" stroke-width="1.2"/>` +
       `<path d="M46 22 Q 50 16 54 22" fill="none" stroke="${p.line}" stroke-width="1.3"/>`,
   }),
@@ -1508,6 +1515,123 @@ function particle(effect: PetEffect, c: PetColors, i: number) {
 
 /* ---------------------------------------------------------------- the svg */
 
+/**
+ * "Carries a galaxy on its back": the night sky over its shell (deep in
+ * its body colour, its plates faint under it), nebula clouds in its two
+ * colours, a band of stardust and a few bright stars. Drawn across the
+ * shell's whole box; the shell's outline clips it, whatever the view.
+ */
+function galaxyShell(p: Paint, view: PetView) {
+  // From the side its dome is longer and further back.
+  const k = view === "side" ? 1.12 : 1,
+    dx =
+      view === "side" ? 8 : view === "front3q" || view === "back3q" ? 3.5 : 0;
+  const X = (x: number) => n1(50 + dx + (x - 50) * k);
+  const cloud = (
+    x: number,
+    y: number,
+    rx: number,
+    ry: number,
+    fill: string,
+    o: number,
+  ) =>
+    `<ellipse cx="${X(x)}" cy="${y}" rx="${n1(rx * k)}" ry="${ry}" fill="${fill}" opacity="${o}" transform="rotate(-18 ${X(x)} ${y})"/>`;
+  const pink = p.c.body2 ?? p.c.trim;
+  const dust = Array.from({ length: 16 }, (_, i) => {
+    const t = i / 15;
+    const x = 16 + t * 68,
+      y = 66 - t * 22 + Math.sin(i * 2.3) * 3.2;
+    return `<circle cx="${X(x)}" cy="${n1(y)}" r="${i % 3 ? 0.45 : 0.7}" fill="#fff" opacity="${i % 2 ? 0.55 : 0.85}"/>`;
+  }).join("");
+  const stars = (
+    [
+      [27, 52, 1.6],
+      [62, 44, 1.3],
+      [74, 64, 1.7],
+      [41, 69, 1.1],
+      [52, 57, 1.2],
+    ] as const
+  )
+    .map(([x, y, r], i) =>
+      star(Number(X(x)), y, r, i % 2 ? "#fff" : light(p.c.trim, 0.2)),
+    )
+    .join("");
+  return (
+    `<rect x="0" y="28" width="100" height="62" fill="${dark(p.c.body, 0.35)}" opacity=".8"/>` +
+    cloud(38, 52, 24, 9, pink, 0.42) +
+    cloud(66, 61, 22, 8, p.c.accent, 0.32) +
+    cloud(45, 54, 11, 4, light(pink, 0.35), 0.38) +
+    cloud(71, 47, 12, 5.5, mix(pink, p.c.accent, 0.5), 0.28) +
+    dust +
+    stars +
+    `<ellipse cx="${X(36)}" cy="44" rx="${n1(11 * k)}" ry="4" fill="#fff" opacity=".14" transform="rotate(-16 ${X(36)} 44)"/>`
+  );
+}
+
+/** Where the shell's dome sits in a view (its middle moved, its width). */
+const domeIn = (view: PetView) => ({
+  k: view === "side" ? 1.12 : 1,
+  dx: view === "side" ? 8 : view === "front3q" || view === "back3q" ? 3.5 : 0,
+});
+
+/**
+ * "The oldest turtle in the sea. Its shell is a reef": the sea's patina
+ * deep over its lower plates, barnacles, tufts of coral and a strand of
+ * kelp grown on it (its gems, the accessory, stay on top).
+ */
+function reefShell(p: Paint, view: PetView) {
+  const { k, dx } = domeIn(view);
+  const X = (x: number) => 50 + dx + (x - 50) * k;
+  const deep = dark(p.c.body2 ?? p.c.body, 0.35);
+  const barnacle = (x: number, y: number, r: number) =>
+    `<circle cx="${n1(X(x))}" cy="${y}" r="${r}" fill="${light(p.c.belly, 0.1)}" stroke="${dark(p.c.body, 0.2)}" stroke-width=".7"/>` +
+    `<circle cx="${n1(X(x))}" cy="${y}" r="${n1(r * 0.42)}" fill="${dark(p.c.body, 0.25)}"/>`;
+  const coral = (x: number, y: number, s: number, fill: string) => {
+    const cx = X(x);
+    return `<path d="M${n1(cx)} ${y} L ${n1(cx)} ${n1(y - 4 * s)} M${n1(cx)} ${n1(y - 2 * s)} L ${n1(cx - 2.2 * s)} ${n1(y - 4.4 * s)} M${n1(cx)} ${n1(y - 2.6 * s)} L ${n1(cx + 2.4 * s)} ${n1(y - 4.8 * s)}" stroke="${fill}" stroke-width="${n1(1.6 * s)}" stroke-linecap="round" fill="none"/>`;
+  };
+  return (
+    // Old, deep-sea green over its plates (they still show through).
+    `<rect x="0" y="28" width="100" height="62" fill="${mix(p.c.body2 ?? p.c.accent, p.c.body, 0.45)}" opacity=".55"/>` +
+    `<path d="M0 60 Q 50 52 100 60 L 100 90 L 0 90 Z" fill="${deep}" opacity=".5"/>` +
+    `<path d="M${n1(X(16))} 63 C ${n1(X(26))} 56 ${n1(X(32))} 70 ${n1(X(42))} 63 C ${n1(X(50))} 57 ${n1(X(58))} 70 ${n1(X(68))} 64 C ${n1(X(74))} 60 ${n1(X(80))} 66 ${n1(X(86))} 62" fill="none" stroke="${mix(p.c.body2 ?? p.c.accent, "#2f7d32", 0.5)}" stroke-width="2.6" stroke-linecap="round"/>` +
+    barnacle(22, 55, 2.8) +
+    barnacle(27.5, 59.5, 2) +
+    barnacle(24, 62.5, 1.4) +
+    barnacle(79, 53, 2.5) +
+    barnacle(83, 58, 1.6) +
+    barnacle(60, 68.5, 1.8) +
+    barnacle(38, 45, 1.6) +
+    coral(70, 71, 1.35, "#ff7f6e") +
+    coral(74.5, 71.5, 0.9, light(p.c.trim, 0.15)) +
+    coral(30, 72, 1.15, light(p.c.trim, 0.15)) +
+    coral(86, 68, 0.9, "#ff7f6e") +
+    coral(17, 69, 0.8, "#ff7f6e")
+  );
+}
+
+/** "Its lantern pulls the tide in and out": the tide's waves on its shell. */
+function tideShell(p: Paint, view: PetView) {
+  const { k, dx } = domeIn(view);
+  const X = (x: number) => n1(50 + dx + (x - 50) * k);
+  const wave = (y: number, o: number) =>
+    `<path d="M${X(4)} ${y} ` +
+    Array.from(
+      { length: 8 },
+      (_, i) => `q ${n1(6 * k)} -4 ${n1(12 * k)} 0`,
+    ).join(" ") +
+    `" fill="none" stroke="${light(p.c.body2 ?? p.c.accent, 0.35)}" stroke-width="1.6" stroke-linecap="round" opacity="${o}"/>`;
+  return wave(60, 0.75) + wave(66, 0.5);
+}
+
+/** What its story says it carries, painted on its shell (`motif`). */
+const ON_SHELL: Record<PetMotif, (p: Paint, view: PetView) => string> = {
+  // Nebula Shell: "carries a galaxy on its back, and a crown of stars".
+  galaxy: galaxyShell,
+  reef: reefShell,
+  moon: tideShell,
+};
+
 const SHELLKIN_HEADWEAR: readonly string[] = [
   "sailor-cap",
   "top-hat",
@@ -1554,6 +1678,8 @@ export function petLayers(
   const shape = SHAPES[skin.species][view];
   const acc = skin.accessory;
   const drawn: AccParts = acc ? accessoryIn(p, acc, shape, view) : {};
+  if (skin.species === "shellkin" && skin.motif)
+    p.onShell = ON_SHELL[skin.motif](p, view);
   // Shellkin's head is the smallest: what it wears on it is drawn larger.
   const grow =
     skin.species === "shellkin" && acc
