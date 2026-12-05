@@ -9,7 +9,6 @@
 :root[data-ui="poster"]
   .plaza-layer
   :is(
-    .pz-banner span,
     .pz-event,
     .pz-clock,
     .pz-timer,
@@ -35,6 +34,22 @@
 :root[data-ui="poster"] .plaza-layer .pz-event.soon b {
   /* The countdown to the next event in the time colour (tokens.css). */
   color: var(--tx-time);
+}
+/* The Orb Shower headline's line ("grab orbs around the fountain") stands
+   bare on the scene, its ink box gone (owner, 5 Dec: drop the ink box
+   behind words where it can go). Cream, in the 2 px ink outline words on
+   a light scene get (docs/ui-themes.md, "Bare icons on scenes"): it lands
+   on the plaza's pale stones by day and the water. */
+:root[data-ui="poster"] .plaza-layer .pz-banner span {
+  color: var(--bare-ink);
+  text-shadow: none;
+  /* --bare-icon-edge's outline twice (2 px), then its shadow, as the
+     balance's number. */
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
 }
 :root[data-ui="poster"] .plaza-layer .pz-feed div {
   border: 0;

@@ -1,0 +1,229 @@
+import { expect, test, type Page } from "@playwright/test";
+import { openPlaza, snap } from "./helpers";
+import { expectMarksWhole } from "./marks-cut";
+import { ISLAND, setInsets, type Insets } from "./ui-measure";
+import { PLAZA_FOUNTAIN } from "../../packages/shared/src/plaza";
+import { PLAZA_SPRITE_PX } from "../../apps/client/src/plaza/plaza-cosmetics";
+
+// The Orb Shower's headline ("ORB SHOWER!" and "grab orbs around the
+// fountain") shows for a moment when a shower starts. It stood in the middle
+// of the screen, over the player's name tag and the pet's (owner, 5 Dec:
+// "dời banner Orb Shower lên cao đi"). It belongs in the band under the top
+// HUD, above the champion's name, clear of every HUD control and the safe
+// areas, with its words bare on the scene (no ink box behind the line).
+
+type Box = { name: string; x: number; y: number; w: number; h: number };
+const overlap = (a: Box, b: Box) =>
+  a.x < b.x + b.w - 1 &&
+  b.x < a.x + a.w - 1 &&
+  a.y < b.y + b.h - 1 &&
+  b.y < a.y + a.h - 1;
+
+// A shower starts on the quarter hour (UTC) and lasts a minute.
+const BEFORE = new Date("2026-11-04T05:14:57Z").getTime();
+const DURING = new Date("2026-11-04T05:15:02Z").getTime();
+
+async function hudBoxes(page: Page) {
+  return page.evaluate(() => {
+    const out: { name: string; x: number; y: number; w: number; h: number }[] =
+      [];
+    for (const [name, sel] of [
+      ["profile", "#account-profile"],
+      ["scenes", "#hub-scenes"],
+      ["coins", "#account-coins > *"],
+      ["menu", "#home-settings"],
+      ["chat", "#chat-button"],
+      ["event", "#pz-event"],
+      ["clock", "#pz-clock"],
+      ["map", "#pz-map-btn"],
+      ["quests", "#pz-quests"],
+      ["buttons", ".pz-left"],
+      ["actions", ".pz-actions"],
+    ]) {
+      for (const el of document.querySelectorAll(sel)) {
+        const r = el.getBoundingClientRect(),
+          cs = getComputedStyle(el);
+        if (
+          r.width &&
+          r.height &&
+          cs.display !== "none" &&
+          cs.visibility !== "hidden"
+        )
+          out.push({ name, x: r.left, y: r.top, w: r.width, h: r.height });
+      }
+    }
+    return out;
+  });
+}
+
+/** Start a shower now: a frame sees it off, then on, so the headline plays;
+ *  then stop the clock so it stays up to be measured. */
+async function startShower(page: Page) {
+  await page.clock.setSystemTime(BEFORE);
+  await page.clock.runFor(400);
+  await page.clock.setSystemTime(DURING);
+  await page.clock.runFor(400);
+  await expect(page.locator("#pz-banner")).toHaveClass(/\bon\b/);
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 50);
+  // Its fade and lift are CSS, on the real clock.
+  await page.waitForTimeout(700);
+}
+
+const SIZES: {
+  width: number;
+  height: number;
+  inset?: Insets;
+  langs: string[];
+}[] = [
+  { width: 1440, height: 900, langs: ["en"] },
+  { width: 844, height: 390, langs: ["en"] },
+  { width: 852, height: 393, inset: ISLAND, langs: ["en"] },
+  // The narrowest phone, and the longest lines (Spanish, Vietnamese).
+  { width: 667, height: 375, langs: ["en", "es", "vi"] },
+];
+
+for (const size of SIZES)
+  for (const lang of size.langs) {
+    const label = `${size.width}x${size.height}${size.inset ? "-island" : ""}`;
+    test(`the Orb Shower headline sits above the player's name at ${label} in ${lang}`, async ({
+      browser,
+    }, info) => {
+      const phone = size.width < 1000;
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: phone,
+        hasTouch: phone,
+      });
+      try {
+        const page = await context.newPage();
+        await page.clock.install({ time: BEFORE });
+        await page.addInitScript((id) => {
+          localStorage.setItem("ea-locale", id);
+        }, lang);
+        const errors = await openPlaza(page);
+        if (size.inset) await setInsets(page, size.inset);
+        // The champion by the fountain, south of its wall, where the
+        // camera holds them in the middle of the screen.
+        const spot = {
+          x: PLAZA_FOUNTAIN.x,
+          y: PLAZA_FOUNTAIN.y + PLAZA_FOUNTAIN.ry + PLAZA_FOUNTAIN.wall + 30,
+        };
+        await page.evaluate(
+          ([x, y]) => (window as any).__plazaPosition(x, y),
+          [spot.x, spot.y],
+        );
+        await page.clock.runFor(2500);
+        await startShower(page);
+
+        const banner = await page.locator("#pz-banner").evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const span = el.querySelector("span")!,
+            cs = getComputedStyle(span);
+          // Colours through a canvas: Poster's can come back as oklch().
+          const paint = document.createElement("canvas").getContext("2d", {
+            willReadFrequently: true,
+          })!;
+          paint.canvas.width = paint.canvas.height = 1;
+          const rgb = (c: string) => {
+            paint.clearRect(0, 0, 1, 1);
+            paint.fillStyle = c;
+            paint.fillRect(0, 0, 1, 1);
+            return [...paint.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+          };
+          const lum = (c: number[]) => {
+            const [r, g, b] = c.map((v) => {
+              const s = v / 255;
+              return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+            });
+            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          };
+          const ink = rgb(
+            getComputedStyle(document.documentElement).getPropertyValue(
+              "--ink",
+            ),
+          );
+          const [hi, lo] = [lum(rgb(cs.color)), lum(ink)].sort((a, b) => b - a);
+          return {
+            box: {
+              name: "banner",
+              x: r.left,
+              y: r.top,
+              w: r.width,
+              h: r.height,
+            },
+            opacity: Number(getComputedStyle(el).opacity),
+            subBg: cs.backgroundColor,
+            // Its outline: ink drop-shadows (eight make 2 px, the
+            // letters' backdrop), and its colour against that ink.
+            outline: (cs.filter.match(/drop-shadow/g) ?? []).length,
+            contrast: (hi + 0.05) / (lo + 0.05),
+            subCut: span.scrollWidth > span.clientWidth + 1,
+            headCut:
+              el.querySelector("b")!.scrollWidth >
+              el.querySelector("b")!.clientWidth + 1,
+          };
+        });
+        // The player's name tag: drawn on the canvas at
+        // y − z − sprite × 0.92 − 6 (its baseline), 13 px type above it.
+        const tag = await page.evaluate(
+          ([x, y, s]) => {
+            const d = (window as any).__plaza;
+            const top = d.worldClient(x - 40, y - s * 0.92 - 6 - 14),
+              bottom = d.worldClient(x + 40, y - s * 0.92 - 6 + 3),
+              feet = d.worldClient(x, y);
+            return {
+              box: {
+                name: "name tag",
+                x: top.x,
+                y: top.y,
+                w: bottom.x - top.x,
+                h: bottom.y - top.y,
+              },
+              feet,
+            };
+          },
+          [spot.x, spot.y, PLAZA_SPRITE_PX],
+        );
+        await snap(page, info, `plaza-shower-banner-${label}-${lang}`);
+        await expectMarksWhole(page, `plaza-shower-banner-${label}-${lang}`);
+
+        expect(banner.opacity).toBeGreaterThan(0.9);
+        // Above the champion's name, with a little air.
+        expect(
+          banner.box.y + banner.box.h,
+          "the headline's bottom over the name tag's top",
+        ).toBeLessThanOrEqual(tag.box.y - 2);
+        // Clear of the HUD and inside the safe area.
+        for (const b of await hudBoxes(page))
+          expect(overlap(banner.box, b), `the headline on ${b.name}`).toBe(
+            false,
+          );
+        const inset = size.inset ?? { left: 0, right: 0, top: 0, bottom: 0 };
+        expect(banner.box.x).toBeGreaterThanOrEqual(inset.left - 1);
+        expect(banner.box.x + banner.box.w).toBeLessThanOrEqual(
+          size.width - inset.right + 1,
+        );
+        expect(banner.box.y).toBeGreaterThanOrEqual(inset.top - 1);
+        // Its words read in full, and the line under the headline is bare
+        // (no ink box behind it).
+        expect(banner.headCut, "headline cut").toBe(false);
+        expect(banner.subCut, "line cut").toBe(false);
+        expect(banner.subBg).toMatch(/^rgba\(0, 0, 0, 0\)$|^transparent$/);
+        // Bare on the plaza's pale stones by day: the 2 px outline, and AA
+        // against it (docs/ui-themes.md, "Bare icons on scenes").
+        expect(banner.outline).toBeGreaterThanOrEqual(8);
+        expect(banner.contrast).toBeGreaterThanOrEqual(4.5);
+        // A phone's Plaza Today list runs under that place: open, the
+        // headline keeps away.
+        if (phone && lang === "en") {
+          await page.locator("#pz-quests > .pz-qbtn").click();
+          await expect(page.locator(".plaza-layer")).toHaveClass(/quests-open/);
+          await expect(page.locator("#pz-banner")).toBeHidden();
+        }
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }

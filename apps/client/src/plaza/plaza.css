@@ -28,10 +28,16 @@
 .plaza-layer.phone .pz-hud {
   font-size: calc(10px * var(--text-scale, 1));
 }
+/* The Orb Shower's headline, for a moment as a shower starts: high, in the
+   band under the top HUD and over the champion, whom the camera keeps in
+   the middle of the screen. At 22% down it stood on the player's name and
+   their pet's (owner, 5 Dec: "dời banner Orb Shower lên cao đi"). On a wide
+   screen under the event pill (44 px tall) with a gap twice the HUD's,
+   as its glow reaches up; a phone's takes the pill's place (below). */
 .plaza-layer .pz-banner {
   position: absolute;
   left: 50%;
-  top: 22%;
+  top: calc(var(--hud-row2) + 44px + 2 * var(--hud-gap));
   transform: translateX(-50%);
   text-align: center;
   pointer-events: none;
@@ -52,6 +58,8 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   line-height: 0.9;
+  /* One line in every language ("¡Lluvia de Orbes!" broke in two). */
+  white-space: nowrap;
   color: #fff;
   text-shadow:
     0 4px 0 #0007,
@@ -59,13 +67,10 @@
 }
 .plaza-layer .pz-banner span {
   display: inline-block;
-  margin-top: 0.5em;
+  margin-top: 0.4em;
   font-weight: 700;
   font-size: 1.05em;
-  color: var(--zc, var(--ui-accent));
-  background: #0b1020b3;
-  border-radius: 999px;
-  padding: 0.2em 0.9em;
+  white-space: nowrap;
 }
 .plaza-layer .pz-banner i {
   display: block;
@@ -152,10 +157,26 @@
 .plaza-layer.phone.lap-timing .pz-timer {
   top: var(--hud-row2);
 }
-/* The event's headline ("ORB SHOWER!") says it for a moment, where the
-   chip sat on top of it: the chip waits for the headline to go. */
+/* The event's headline ("ORB SHOWER!") says it for a moment in the chip's
+   place, a size down, with the line under it: under the pill it ran onto
+   the player's name, as high as the middle of a phone's screen. The chip
+   waits for the headline to go. */
+.plaza-layer.phone .pz-banner {
+  top: var(--hud-row2);
+}
+.plaza-layer.phone .pz-banner b {
+  font-size: 3em;
+}
+.plaza-layer.phone .pz-banner span {
+  font-size: 1.2em;
+}
 .plaza-layer.phone .pz-banner.on ~ .pz-event {
   visibility: hidden;
+}
+/* A lap being timed has the place (its time is there), and so has an open
+   Plaza Today list: the headline stays away while they do. */
+.plaza-layer.phone:is(.lap-timing, .quests-open) .pz-banner {
+  display: none;
 }
 /* Plaza Today open: its list runs under the chip's left half ("…er in
    7:48"). The chip waits for the list to close. */
@@ -672,14 +693,6 @@
   padding: 0.05em 0;
   text-align: center;
   white-space: nowrap;
-}
-.plaza-layer .pz-banner span {
-  box-sizing: border-box;
-  width: 22em;
-  max-width: 100%;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 /* As wide as its label (Sit, Volt Boba…), up to 14em; longer ones end in "…". */
 .plaza-layer .pz-interact {
