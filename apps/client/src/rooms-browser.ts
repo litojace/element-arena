@@ -7,8 +7,8 @@
  * host wants one. With today's few players the list is mostly empty, so
  * the empty list offers to make the first room, or Quick Match.
  *
- * Opened from PLAY's mode screen (the Rooms tile) and from ROOMS under the
- * Lobby's INVITE when you are alone. Markup and its events only: main.ts
+ * Opened from PLAY's mode screen (the Rooms tile): the one way in (owner,
+ * 5 Dec 2026: no second button for it on the Lobby). Markup and its events only: main.ts
  * talks to the server. Passwords are only typed here and sent with the
  * join or create; the server checks them and never sends one back.
  * Styles: themes/poster/rooms.css (on the mode screen's layer and head).

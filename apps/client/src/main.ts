@@ -2793,7 +2793,7 @@ async function kickFromRoom(playerId: string) {
 }
 /**
  * Rooms (rooms-browser.ts, owner 5 Dec 2026): the rooms players opened for
- * anyone, from PLAY's Rooms tile and ROOMS under the Lobby's INVITE.
+ * anyone, from PLAY's Rooms tile.
  */
 function showRooms() {
   if (!accountsUI.ensurePlayer()) return;
@@ -4264,7 +4264,6 @@ function lobbyAction(action: LobbyAction) {
   if (action !== "shop" && action !== "wardrobe") openHubPanelNow()?.close();
   if (action === "fighters") openRosterScreen();
   else if (action === "more-play") homeNavigation.open("play");
-  else if (action === "rooms") showRooms();
   else if (action === "guide") guide.open();
   else if (action === "wardrobe") void accountsUI.showWardrobe();
   else if (action === "shop") void accountsUI.showShop();

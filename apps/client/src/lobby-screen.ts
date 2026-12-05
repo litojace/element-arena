@@ -253,8 +253,7 @@ export type LobbyAction =
   | "party-room"
   | "guide"
   | "spire"
-  | "more-play"
-  | "rooms";
+  | "more-play";
 /**
  * Six, so each is a finger (44 pt) tall on every phone. The Wardrobe is the
  * Shop's other tab (the same screen), and the Journey has its card on the
@@ -422,10 +421,7 @@ const lookData = (look: RaidLoadout | undefined) =>
  * party may use it; it goes once the party is full.
  */
 export function inviteMarkup() {
-  // Alone, ROOMS stands under INVITE (owner, 5 Dec 2026): play with a
-  // friend, or find a room someone opened (rooms-browser.ts). A party
-  // hides it: the leader finds rooms through PLAY.
-  return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="${t("hub.seat.invite.aria")}"><span aria-hidden="true">+</span><small>${t("hub.seat.invite")}</small></button><span class="lobby-podium is-open" aria-hidden="true"></span><button type="button" class="lobby-rooms" data-lobby-action="rooms" aria-label="${t("hub.seat.rooms.aria")}">${menuIcon("enter")}<span>${t("hub.seat.rooms")}</span></button>`;
+  return `<button type="button" class="lobby-slot" data-lobby-action="invite" aria-label="${t("hub.seat.invite.aria")}"><span aria-hidden="true">+</span><small>${t("hub.seat.invite")}</small></button><span class="lobby-podium is-open" aria-hidden="true"></span>`;
 }
 /**
  * Where everyone stands, left to right, for a party of `count` (1–4): the

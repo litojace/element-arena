@@ -98,8 +98,6 @@ export const hub = {
   "hub.room.kick.back": "Opens up, and they can't come back into this room",
   "hub.room.kick.confirm": "Remove",
   "hub.room.bots": "Fill with bots",
-  "hub.seat.rooms": "Rooms",
-  "hub.seat.rooms.aria": "Rooms: join one or open your own",
   "hub.play.sub": "Choose a mode",
   "hub.pick.title": "Pick your fighter",
   "hub.pick.you": "You",

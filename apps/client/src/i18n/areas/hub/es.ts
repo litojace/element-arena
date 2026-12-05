@@ -99,8 +99,6 @@ const lines: Lines<typeof hub> = {
   "hub.room.kick.back": "Queda libre y no podrá volver a esta sala",
   "hub.room.kick.confirm": "Sacar",
   "hub.room.bots": "Llenar con bots",
-  "hub.seat.rooms": "Salas",
-  "hub.seat.rooms.aria": "Salas: entra a una o abre la tuya",
   "hub.play.sub": "Elige un modo",
   "hub.pick.title": "Elige luchador",
   "hub.pick.you": "Tú",

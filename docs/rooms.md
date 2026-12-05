@@ -5,7 +5,7 @@ The owner asked for it on 5 Dec 2026 ("tạo phòng và xem được game đang 
 ## Where players find it
 
 - **PLAY → Rooms.** The tile that said "Private room" on PLAY's mode screen now opens Rooms. Rooms' **Code** button still opens the play drawer, for joining or watching by code and for the unlisted private room. One tile does both jobs, so the mode screen gets no extra button.
-- **ROOMS under INVITE.** Alone in the Lobby, a ROOMS button stands under the INVITE seat: play with a friend, or find a room someone opened. It hides once you are in a party, where the leader finds rooms through PLAY.
+- **No second button on the Lobby** (owner, 5 Dec): a ROOMS button under INVITE was tried and dropped, because PLAY → Rooms already does the job in one more tap, and two buttons for one job is one too many. INVITE stays alone beside your fighter, for inviting a friend.
 - **PLAY's second line.** PLAY now reads "PLAY / CHOOSE A MODE", because a tap opens the mode screen and doesn't start a match. The line hides when PLAY goes straight in: a new player's coached bot match, or a party member following their leader.
 
 ## The screen

@@ -99,8 +99,6 @@ const lines: Lines<typeof hub> = {
   "hub.room.kick.back": "空きになって、この部屋にはもう戻れないよ",
   "hub.room.kick.confirm": "外す",
   "hub.room.bots": "ボットで埋める",
-  "hub.seat.rooms": "ルーム",
-  "hub.seat.rooms.aria": "ルーム：参加するか自分で開く",
   "hub.play.sub": "モードを選ぼう",
   "hub.pick.title": "キャラを選ぶ",
   "hub.pick.you": "あなた",

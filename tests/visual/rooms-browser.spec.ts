@@ -4,8 +4,8 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
 // Rooms (apps/client/src/rooms-browser.ts, owner 5 Dec 2026): the list of
-// rooms players opened for anyone, from PLAY's Rooms tile and ROOMS under
-// the Lobby's INVITE. Every state at a small phone held sideways, with the
+// rooms players opened for anyone, from PLAY's Rooms tile (the only way in,
+// owner 5 Dec). Every state at a small phone held sideways, with the
 // Dynamic Island, and on a desktop: the empty list (what players see most
 // today), a full list, a locked room's password, and Create. Rows line up,
 // every action is one width on one edge, buttons are a finger big, and the
@@ -227,32 +227,22 @@ for (const size of SIZES)
       hasTouch: size.phone,
     });
 
-    test("alone in the Lobby: ROOMS under INVITE, and PLAY says it picks a mode", async ({
+    test("the Lobby: PLAY says it picks a mode, and Rooms is only behind it", async ({
       page,
     }, info) => {
       const errors = await setUp(page, size, []);
-      const rooms = page.locator("#lobby-invite .lobby-rooms");
-      await expect(rooms).toBeVisible();
       await expect(page.locator("#lobby-play-sub")).toBeVisible();
+      // One way to Rooms (owner, 5 Dec): PLAY's Rooms tile, no second
+      // button on the Lobby.
+      await expect(page.locator(".lobby-layer .lobby-rooms")).toHaveCount(0);
       await settle(page);
       const boxes = await page.evaluate(() => {
         const R = (s: string) => {
           const r = document.querySelector(s)!.getBoundingClientRect();
           return { x: r.x, y: r.y, w: r.width, h: r.height };
         };
-        return {
-          rooms: R("#lobby-invite .lobby-rooms"),
-          invite: R("#lobby-invite .lobby-slot"),
-          play: R("#lobby-play"),
-          sub: R("#lobby-play-sub"),
-        };
+        return { play: R("#lobby-play"), sub: R("#lobby-play-sub") };
       });
-      expect(boxes.rooms.w).toBeGreaterThanOrEqual(44);
-      expect(boxes.rooms.h).toBeGreaterThanOrEqual(44);
-      // Under the INVITE, not on it.
-      expect(boxes.rooms.y).toBeGreaterThanOrEqual(
-        boxes.invite.y + boxes.invite.h - 1,
-      );
       // The second line sits inside PLAY.
       expect(boxes.sub.x).toBeGreaterThanOrEqual(boxes.play.x);
       expect(boxes.sub.x + boxes.sub.w).toBeLessThanOrEqual(
@@ -272,7 +262,7 @@ for (const size of SIZES)
       page,
     }, info) => {
       const errors = await setUp(page, size, []);
-      await page.click("#lobby-invite .lobby-rooms");
+      await openFromTile(page);
       await expect(page.locator(".rooms-empty")).toBeVisible();
       await expect(
         page.locator(".rooms-empty [data-rooms-create]"),
@@ -475,7 +465,7 @@ for (const size of [SIZES[0], SIZES[3]])
         w.__snap.listing = { locked: true };
         w.__snap.unranked = true;
       });
-      await page.click("#lobby-invite .lobby-rooms");
+      await openFromTile(page);
       await page.click(".rooms-empty [data-rooms-create]");
       await page.click('[data-rooms-kind="ffa"]');
       await page.click(".rooms-go");

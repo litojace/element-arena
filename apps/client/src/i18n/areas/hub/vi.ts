@@ -99,8 +99,6 @@ const lines: Lines<typeof hub> = {
   "hub.room.kick.back": "Trống ra, và họ không vào lại phòng này được",
   "hub.room.kick.confirm": "Mời ra",
   "hub.room.bots": "Thêm bot cho đủ",
-  "hub.seat.rooms": "Phòng",
-  "hub.seat.rooms.aria": "Phòng: vào phòng hoặc tự mở",
   "hub.play.sub": "Chọn chế độ",
   "hub.pick.title": "Chọn tướng",
   "hub.pick.you": "Bạn",

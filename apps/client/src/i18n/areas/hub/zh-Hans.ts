@@ -95,8 +95,6 @@ const lines: Lines<typeof hub> = {
   "hub.room.kick.back": "会空出来，对方也不能再进这个房间",
   "hub.room.kick.confirm": "请出去",
   "hub.room.bots": "用机器人补满",
-  "hub.seat.rooms": "房间",
-  "hub.seat.rooms.aria": "房间：加入或自己开一个",
   "hub.play.sub": "选个模式",
   "hub.pick.title": "选择英雄",
   "hub.pick.you": "你",

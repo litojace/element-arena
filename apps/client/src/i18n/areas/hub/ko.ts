@@ -99,8 +99,6 @@ const lines: Lines<typeof hub> = {
   "hub.room.kick.back": "비게 되고, 이 방에는 다시 못 들어와요",
   "hub.room.kick.confirm": "내보내기",
   "hub.room.bots": "봇으로 채우기",
-  "hub.seat.rooms": "방 목록",
-  "hub.seat.rooms.aria": "방 목록: 참가하거나 직접 열기",
   "hub.play.sub": "모드를 골라요",
   "hub.pick.title": "캐릭터 선택",
   "hub.pick.you": "나",

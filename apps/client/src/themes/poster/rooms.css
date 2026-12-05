@@ -658,58 +658,6 @@
   transition: none;
 }
 
-/* ---- The Lobby: ROOMS under INVITE when you are alone ---- */
-/* Drawn as the INVITE is (#955, owner 5 Dec: the gear's style, no ink
-   pill): cream icon and word with the 2 px ink outline and the gear's
-   drop, gold under a finger, so the two read as one pair on a light den's
-   wood and a dark deck alike. A 44 px target round them. */
-:root[data-ui="poster"] .lobby-layer .lobby-rooms {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  min-width: 44px;
-  min-height: 44px;
-  margin-top: 2px;
-  padding: 0 8px;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  color: var(--bare-ink);
-  font: 400
-    calc(clamp(12px, calc(var(--seat) * 0.17), 16px) * var(--text-scale, 1)) /
-    1.35 var(--font-display);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
-    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
-    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
-    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
-    drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
-  cursor: pointer;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-rooms svg {
-  width: 1.2em;
-  height: 1.2em;
-  color: inherit;
-  opacity: 1;
-  stroke-width: 2.4;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-rooms:is(:hover, :focus-visible) {
-  color: var(--bare-hot);
-  outline: 3px dashed var(--ink);
-  outline-offset: -3px;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
-  .lobby-rooms {
-  display: none;
-}
-
 /* ---- PLAY's second line: what PLAY does ---- */
 :root[data-ui="poster"] .lobby-layer .lobby-play-label {
   display: flex;
