@@ -8,6 +8,23 @@ import {
   settle,
 } from "./helpers";
 
+// Every PvP court, each visited in one page: switching courts is part of what
+// these tests check (a court's cached strips hide when another shows).
+const COURTS = [
+  "classic",
+  "tide-pools",
+  "ember-forge",
+  "shifting-ruins",
+  "crystal-hollow",
+  "neon-rooftop",
+  "frostbite-lake",
+  "sandstorm-canyon",
+];
+// Each court bakes its pictures on arrival, slow on CI's software renderer
+// (a phone-sized corner sweep took 78 s for four courts, 844×390 over 90 s),
+// so the time allowed grows with the courts visited.
+const perCourt = (ms: number) => test.setTimeout(60_000 + COURTS.length * ms);
+
 for (const size of [
   { width: 844, height: 390 },
   { width: 844, height: 280 },
@@ -15,6 +32,7 @@ for (const size of [
   test(`mobile camera reveals themed foreground at the lower court edge ${size.height}`, async ({
     browser,
   }, info) => {
+    perCourt(40_000);
     const context = await browser.newContext({
       viewport: size,
       isMobile: true,
@@ -48,16 +66,7 @@ for (const size of [
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
-      for (const arena of [
-        "classic",
-        "tide-pools",
-        "ember-forge",
-        "shifting-ruins",
-        "crystal-hollow",
-        "neon-rooftop",
-        "frostbite-lake",
-        "sandstorm-canyon",
-      ]) {
+      for (const arena of COURTS) {
         await page.evaluate((arena) => {
           const w = window as any;
           w.__snap.arena = arena;
@@ -147,6 +156,7 @@ for (const size of [
   test(`phone camera shows painted world above the stands at ${size.width}×${size.height}`, async ({
     browser,
   }, info) => {
+    perCourt(40_000);
     const context = await browser.newContext({
       viewport: size,
       isMobile: true,
@@ -180,16 +190,7 @@ for (const size of [
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
-      for (const arena of [
-        "classic",
-        "tide-pools",
-        "ember-forge",
-        "shifting-ruins",
-        "crystal-hollow",
-        "neon-rooftop",
-        "frostbite-lake",
-        "sandstorm-canyon",
-      ])
+      for (const arena of COURTS)
         // 95 s left: the badge alone; 3 s left: "Ring closing" under it too.
         for (const remaining of [95, 3]) {
           await page.evaluate(
@@ -289,6 +290,7 @@ for (const size of [
   test(`phone camera keeps a corner fighter clear of the controls at ${size.width}×${size.height}`, async ({
     browser,
   }, info) => {
+    perCourt(40_000);
     const context = await browser.newContext({
       viewport: size,
       isMobile: true,
@@ -323,16 +325,7 @@ for (const size of [
       await createRoom(page);
       await pushUntilBattle(page);
       await settle(page);
-      for (const arena of [
-        "classic",
-        "tide-pools",
-        "ember-forge",
-        "shifting-ruins",
-        "crystal-hollow",
-        "neon-rooftop",
-        "frostbite-lake",
-        "sandstorm-canyon",
-      ])
+      for (const arena of COURTS)
         for (const [x, y, name] of [
           [1560, 860, "bottom-right"],
           [40, 860, "bottom-left"],
