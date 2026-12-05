@@ -65,7 +65,12 @@
     0 4px 0 #0007,
     0 0 30px var(--zc, var(--ui-accent));
 }
-.plaza-layer .pz-banner span {
+.plaza-layer .pz-banner-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+}
+.plaza-layer .pz-banner-sub {
   display: inline-block;
   margin-top: 0.4em;
   font-weight: 700;
@@ -167,7 +172,7 @@
 .plaza-layer.phone .pz-banner b {
   font-size: 3em;
 }
-.plaza-layer.phone .pz-banner span {
+.plaza-layer.phone .pz-banner-sub {
   font-size: 1.2em;
 }
 .plaza-layer.phone .pz-banner.on ~ .pz-event {

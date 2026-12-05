@@ -35,15 +35,106 @@
   /* The countdown to the next event in the time colour (tokens.css). */
   color: var(--tx-time);
 }
-/* The Orb Shower headline's line ("grab orbs around the fountain") stands
-   bare on the scene, its ink box gone (owner, 5 Dec: drop the ink box
-   behind words where it can go): cream with the bare words' 1 px ink edge.
-   The owner chose this look from the screenshots (5 Dec): the headline
-   white with its purple glow and no ink edge, and the line's outline
-   thinner than the 2 px one (it looked too heavy). */
-:root[data-ui="poster"] .plaza-layer .pz-banner span {
+/* The Orb Shower's headline (owner, 5 Dec: "chưa nổi bật ... thiết kế lại
+   sôi động và đẹp mắt hơn"): its name slanted, white on a stacked purple
+   shadow in the event's colour (no black outline: it looked heavy), between
+   two glowing orbs that bob; it pops in and its line rises under it. The
+   line is bare, its ink box gone (drop the ink box behind words): cream
+   with the bare words' 1 px ink edge. Purple only from the event's own
+   colour (--zc). */
+:root[data-ui="poster"] .plaza-layer .pz-banner b {
+  transform: skewX(-8deg);
+  letter-spacing: 0.05em;
+  color: #fff;
+  text-shadow:
+    2px 2px 0 var(--zc),
+    4px 4px 0 color-mix(in srgb, var(--zc), #000 45%),
+    0 0 26px color-mix(in srgb, var(--zc) 85%, transparent);
+}
+:root[data-ui="poster"] .plaza-layer .pz-banner-orb {
+  flex: none;
+  width: 0.9em;
+  height: 0.9em;
+  font-size: 2em;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 30%,
+    #fff 0 14%,
+    color-mix(in srgb, var(--zc), #fff 35%) 32%,
+    var(--zc) 72%
+  );
+  box-shadow:
+    0 0 14px var(--zc),
+    2px 2px 0 color-mix(in srgb, var(--zc), #000 45%);
+}
+:root[data-ui="poster"] .plaza-layer .pz-banner i {
+  width: 70%;
+  height: 4px;
+  transform-origin: center;
+}
+:root[data-ui="poster"] .plaza-layer .pz-banner-sub {
   color: var(--bare-ink);
   text-shadow: var(--bare-word-edge);
+}
+/* Its moment: the name pops in, the rule draws out, the line rises, the
+   orbs bob (out of step). */
+:root[data-ui="poster"] .plaza-layer .pz-banner.on .pz-banner-row {
+  animation: pz-shower-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+:root[data-ui="poster"] .plaza-layer .pz-banner.on i {
+  animation: pz-shower-draw 0.4s ease-out 0.2s both;
+}
+:root[data-ui="poster"] .plaza-layer .pz-banner.on .pz-banner-sub {
+  animation: pz-shower-rise 0.35s ease-out 0.25s both;
+}
+:root[data-ui="poster"] .plaza-layer .pz-banner.on .pz-banner-orb {
+  animation: pz-shower-bob 0.9s ease-in-out 0.5s infinite;
+}
+:root[data-ui="poster"] .plaza-layer .pz-banner.on .pz-banner-orb:last-child {
+  animation-delay: 0.95s;
+}
+@keyframes pz-shower-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3) rotate(-8deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.15) rotate(2deg);
+  }
+  78% {
+    transform: scale(0.96) rotate(0);
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes pz-shower-draw {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pz-shower-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+  }
+}
+@keyframes pz-shower-bob {
+  0%,
+  100% {
+    transform: translateY(0.08em);
+  }
+  50% {
+    transform: translateY(-0.1em);
+  }
+}
+/* Reduce motion (the player's switch): it just shows, nothing moves. */
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .plaza-layer
+  .pz-banner.on
+  :is(.pz-banner-row, .pz-banner-orb, .pz-banner-sub, i) {
+  animation: none;
 }
 :root[data-ui="poster"] .plaza-layer .pz-feed div {
   border: 0;

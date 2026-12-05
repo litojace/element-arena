@@ -118,7 +118,7 @@ for (const size of SIZES)
 
         const banner = await page.locator("#pz-banner").evaluate((el) => {
           const r = el.getBoundingClientRect();
-          const span = el.querySelector("span")!,
+          const span = el.querySelector(".pz-banner-sub")!,
             cs = getComputedStyle(span);
           // Colours through a canvas: Poster's can come back as oklch().
           const paint = document.createElement("canvas").getContext("2d", {
@@ -252,3 +252,37 @@ for (const size of SIZES)
       }
     });
   }
+
+// Its moment moves (the name pops in, the orbs bob, the line rises), but
+// with Reduce motion on (the player's switch) it just shows.
+for (const reduce of [false, true])
+  test(`the Orb Shower headline ${reduce ? "holds still with Reduce motion" : "pops in, its orbs bob"}`, async ({
+    page,
+  }) => {
+    if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.clock.install({ time: BEFORE });
+    const errors = await openPlaza(page);
+    await page.clock.runFor(1000);
+    await startShower(page);
+    const names = await page.evaluate(() =>
+      [
+        ".pz-banner-row",
+        ".pz-banner-orb",
+        ".pz-banner-sub",
+        "#pz-banner i",
+      ].map((s) => getComputedStyle(document.querySelector(s)!).animationName),
+    );
+    if (reduce) expect(names).toEqual(["none", "none", "none", "none"]);
+    else
+      expect(names).toEqual([
+        "pz-shower-pop",
+        "pz-shower-bob",
+        "pz-shower-rise",
+        "pz-shower-draw",
+      ]);
+    // Two orbs, out of the reading (aria-hidden), round the name.
+    await expect(
+      page.locator("#pz-banner .pz-banner-orb[aria-hidden]"),
+    ).toHaveCount(2);
+    expect(errors).toEqual([]);
+  });
