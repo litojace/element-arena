@@ -86,6 +86,28 @@ const LOOK: Record<
     dust: 0xf4e8da,
     grains: [0xf28b82, 0x8ecae6, 0xffd166, 0xb8e0a0],
   },
+  // Cave grit and crystal chips that catch the light.
+  "crystal-hollow": {
+    dust: 0x8f86b0,
+    grains: [0x5d5878, 0x7fe3f0, 0xc59cff, 0x48416a],
+    extra: "spark",
+  },
+  // Red dust and grit.
+  "sandstorm-canyon": {
+    dust: 0xe8b07a,
+    grains: [0xb4553a, 0xd98c5a, 0x8f3f24, 0xf0c890],
+  },
+  // Powder snow and ice chips.
+  "frostbite-lake": {
+    dust: 0xf4f9ff,
+    grains: [0xffffff, 0xd6ecfa, 0xa9d4f0, 0xe8f2fb],
+  },
+  // Rain-slick roof grit, and neon sparks.
+  "neon-rooftop": {
+    dust: 0x9aa6c8,
+    grains: [0x50586f, 0xff6ad5, 0x7df9ff, 0x3b4157],
+    extra: "spark",
+  },
 };
 
 /** Spray of water instead of grass when the hit lands in or by a pond. */

@@ -137,12 +137,28 @@ const lines: Lines<typeof match> = {
   "match.phase.paused": "일시 정지",
   "match.phase.finished": "종료",
   "match.arena.classic.name": "대나무 도장",
-  "match.arena.classic.tip": "함정은 없어요. 병풍, 석등, 대나무 화분이 엄폐물이에요.",
+  "match.arena.classic.tip":
+    "함정은 없어요. 병풍, 석등, 대나무 화분이 엄폐물이에요.",
   "match.arena.tide-pools.name": "수련 늪",
-  "match.arena.tide-pools.tip": "수련 연못 두 곳에선 느려져요. 연못마다 7초에 한 번(번갈아) 물이 넘쳐 모두를 밀어내요.",
+  "match.arena.tide-pools.tip":
+    "수련 연못 두 곳에선 느려져요. 연못마다 7초에 한 번(번갈아) 물이 넘쳐 모두를 밀어내요.",
   "match.arena.ember-forge.name": "달콤 주방",
-  "match.arena.ember-forge.tip": "화구 네 개가 8초마다 두 개씩 불을 뿜어요(먼저 빛나요). 점프하거나 비켜서 화상을 피하세요.",
+  "match.arena.ember-forge.tip":
+    "화구 네 개가 8초마다 두 개씩 불을 뿜어요(먼저 빛나요). 점프하거나 비켜서 화상을 피하세요.",
   "match.arena.shifting-ruins.name": "장난감 상자",
-  "match.arena.shifting-ruins.tip": "가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 먼저 흔들리니 엄폐물이 생겼다 사라져요.",
+  "match.arena.shifting-ruins.tip":
+    "가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 먼저 흔들리니 엄폐물이 생겼다 사라져요.",
+  "match.arena.crystal-hollow.name": "수정 동굴",
+  "match.arena.crystal-hollow.tip":
+    "함정은 없고 X자로 선 수정 기둥뿐이에요. 모서리마다 숨을 곳, 상대한테도요.",
+  "match.arena.neon-rooftop.name": "네온 옥상",
+  "match.arena.neon-rooftop.tip":
+    "전기 레일 두 개가 4초마다 번갈아 찌릿해요(먼저 빛나요). 점프하거나 비키지 않으면 잠깐 마비돼요.",
+  "match.arena.frostbite-lake.name": "얼음 호수",
+  "match.arena.frostbite-lake.tip":
+    "가운데 얼어붙은 호수는 미끄러워요. 올라가면 쭉 미끄러지니 일찍 꺾어요. 얼음 바위 뒤에 숨어요.",
+  "match.arena.sandstorm-canyon.name": "모래폭풍 협곡",
+  "match.arena.sandstorm-canyon.tip":
+    "모래 띠 두 개가 번갈아 반대로 불어요. 먼지가 먼저 일어나니 피하거나 점프하거나 3초 동안 실려 가요.",
 };
 export default lines;

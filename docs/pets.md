@@ -13,7 +13,8 @@ Code:
 - Powers in the fight: `apps/server/src/simulation.ts` (`petPower`, `petAwake`, `dealPetReflects`).
 - Art: `apps/client/src/pets/pet-art.ts`.
 - In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
-- The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts` and `themes/poster/pets.css`.
+- The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts`, `pet-stage-rig.ts` and `themes/poster/pets.css`.
+- Flying or walking, and the size of a following pet: `apps/client/src/pets/pet-gait.ts`.
 - In the Plaza: `apps/client/src/plaza/plaza-pets.ts` (drawn by `plaza-scene.ts`); the server reads the pet into the Plaza profile (`apps/server/src/plaza-appearance.ts`).
 - On the Plaza's card: `apps/client/src/pets/pet-badge.ts` (drawn by `plaza-scene.ts`).
 - The art painted once per skin for the battle and the Plaza: `apps/client/src/pets/pet-paint.ts` (whole, and part by part: `paintPetParts`).
@@ -136,6 +137,8 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   - Quillpup: bandana, goggles, knight helm, headphones, comet crown and more.
   - Shellkin: sailor cap, top hat, scuba mask, coral crown, nebula crown and more.
 - Each skin idles in its own motion (bob, hop, float, sway or wiggle).
+  "float" (Legendary and Mythical) no longer holds a pet up for good: see
+  "Flying or walking" below.
 - **Eyes** (owner, 4 Dec 2026: some skins' white eyes looked scary): no
   eye is ever a blank white. Each has a dark pupil and an iris round it in
   a soft gradient, a dark rim and two white sparkles (`eyeInk` in
@@ -143,6 +146,54 @@ adds what it promises (`tests/unit/pets.test.ts` checks every skin):
   and keeps its colour as the iris; a near-white one takes the skin's
   accent as its iris instead; a dark one keeps its colour as the pupil
   with a lighter, blue-tinted iris.
+
+## Flying or walking (5 Dec 2026)
+
+The owner, 5 Dec: "cả 3 pet là bay lơ lửng hay đi dưới đất? ... cho
+sproutling với quillpup bay được lúc di chuyển, xong đáp xuống khi tướng
+ngưng đi. còn shellkin thì cho đi bộ dưới đất". All three looked as if
+they flew: a "float" skin hung 7 px up even standing, and the idle bob
+lifted every pet a pixel or two off its shadow.
+
+- **By species, not by skin** (`PETS[species].flies` in
+  `packages/shared/src/pets.ts`, `pet-gait.ts`):
+  - **Sproutling and Quillpup fly** while their person moves, or while they
+    catch up. They spring up with a little crouch, rise in about 0.12 s and
+    hover about 7 px up with a slow bob. Sproutling beats its leafy arms
+    and its sprout flutters; Quillpup's big ears beat like wings, arms
+    tucked and tail streaming. Flying across, they lean into it.
+  - Their person stops: after 0.3 s (so a pause mid-walk doesn't count)
+    they settle in about 0.2 s and land with a small squash, feet on their
+    shadow. On their own errands (pet-roam.ts) and in a victory they walk.
+  - **Shellkin walks**, always: feet stepping in time, its shadow under it.
+- **Legendary and Mythical "float" skins:** a flier in one flies a little
+  higher (about 9 px against 7). Every pet stands on the ground when it
+  lands. A floating tortoise read wrong, and a hovering pet's shadow never
+  met its feet. Its rarity still shows in its glow, trail and shimmer.
+- **Standing**, a pet moving part by part has no lift at all: its body
+  breathes and bobs by itself and its feet stay on its shadow. As one
+  picture (Low graphics, a far crowd), a flier's "hop" skin hops now and
+  then; a walker never leaves the ground.
+- **Its shadow stays on the ground** under it, smaller and fainter as it
+  rises.
+- **With Reduce motion** no pet leaves the ground.
+- **Size** (owner, 5 Dec: "giảm kích cỡ pet đi theo tướng xuống 1 tí xíu để
+  tiết kiệm space"; option C of four): a following pet is 85% of its old
+  size (`PET_FOLLOW_SCALE`): 44 px in the Plaza (was 52) and 37 px in a match
+  (was 44). Its shadow, flight and steps scale with it. The Shop's stage
+  keeps its own size.
+- **Shellkin's shadow** (owner, 5 Dec: "chỉnh bóng rùa cho hợp lý với kích
+  cỡ của nó", then "bóng nó nhìn còn hơi xa chân"): as wide as its shell
+  stands and centred under it in each view (`SHELLKIN_SHADOW` in
+  `pet-art.ts`). Its shell's foot spans 12.5–87.5 of the box's 100 from
+  the front and 24.5–97.75 from the side, where the old shadow was 66 wide
+  and centred. The shadow sits under the shell, its centre 0.7 of its depth
+  above the feet, so the feet stand in it and only its rim shows past the
+  toes. Sproutling's and Quillpup's shadows keep their old size, now in the
+  art's units so they scale with the pet.
+- **Tests:** `tests/unit/pet-gait.test.ts`, and in
+  `tests/visual/plaza-pets.spec.ts` "fliers fly while you walk and land
+  when you stop; a Shellkin walks" at the four sizes.
 
 ## In battle
 
@@ -204,9 +255,21 @@ others open when they tap you (owner, 4 Dec 2026).
 - **Who has which pet:** the game server reads it with `arena_my_pet()`,
   as for a match, when you join the Plaza and whenever your account
   changes. _Take along_ in the Shop therefore shows in the Plaza at once.
-  The profile carries only the look (`PlazaProfile.pet`: species and
-  skin). A power, or how long it has left, never leaves the server. An
-  older server sends none, and an older app ignores it.
+- **Back from the Lobby, no blink** (owner, 5 Dec: "pet bị chớp tắt xong
+  hiện lại mỗi lần thoát plaza xong vô lại"): leaving for the Lobby leaves
+  the Plaza on the server, and coming back joins it again. The new profile
+  didn't say which pet you walk until the database was read again, and the
+  client dropped the pet meanwhile. Now:
+  - the server remembers the pet with your spot for 10 minutes
+    (`PLAZA_RETURN_MS`) and puts it on the new profile at once;
+  - a profile that doesn't say yet (`pet` missing, not `null`) keeps the
+    pet the client has (`petFor`).
+  - `tests/visual/plaza-pets.spec.ts` ("back from the Lobby, your pet never
+    blinks out") checks every frame, with the server remembering and
+    without; it failed on the old code (47 frames without the pet).
+    The profile carries only the look (`PlazaProfile.pet`: species and
+    skin). A power, or how long it has left, never leaves the server. An
+    older server sends none, and an older app ignores it.
 - **Following:** it trots a little behind you, on the side you came from,
   and a step nearer the viewer. It eases after you (about 0.15 s to close
   the gap), turns the way it moves, and faces your way once it stands.
@@ -220,7 +283,7 @@ others open when they tap you (owner, 4 Dec 2026).
   - depth-sorted with everyone else;
   - part by part, like a fighter (below), on top of its skin's motion (a
     bob, a hop, a float, a sway or a wiggle);
-  - 52 Plaza px, about three fifths of a fighter, as in a match;
+  - 44 Plaza px, about half a fighter (`PET_FOLLOW_SCALE`, above);
   - no particles or glows;
   - with Reduce motion it is one still picture, and still follows. At
     Low graphics, and beyond the dozen pets nearest you, it is one
@@ -640,7 +703,10 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
 
 - **Tap a pet** (yours or anyone's): it does a trick (a hop, a spin, a
   cheer or a giggle, in turn), and its name shows over it for 2.4 s, with
-  a little sparkle. This is only on your screen. It opens no card.
+  a little sparkle. This is only on your screen. It opens no card. The
+  name is bare words in its rarity's colour behind a rarity diamond, with
+  the thin dark outline the Plaza's names have; it sat in a dark pill until
+  the owner's rule against boxes kept only to be read (5 Dec).
 - **It joins in its person's emotes:**
   - a hop for a wave;
   - hearts for a heart;
@@ -666,7 +732,11 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
 **Shop → Pets** is a tab of its own beside the champion sections.
 
 - On the left, the **stage** shows the chosen pet in the chosen skin, with:
-  - its power chip ("Awake · 5d 23h", "Asleep" or "Not adopted yet");
+  - its power and whether it is awake ("Awake · 5d 23h", "Asleep" or
+    "Not adopted yet"), as words with no box, centred under the pet's floor
+    (owner, 5 Dec: the box sat over the pet's head on a phone, then "Bỏ ô
+    mực luôn còn text thôi"). The power's name is tinted its colour, the
+    state green when awake, with a soft shadow on the stage's dark;
   - the skin's name, rarity and description.
 - On the right:
   1. **Three species cards** (art, name, power and status, with "Out" on
@@ -687,9 +757,26 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
 - On phones the cards stack their name under the art, the plans become
   two-line buttons, and "Mythic Hall" shortens to "Mythic" so five tabs
   fit at 667 px.
-- **The stage pet fidgets:** about every 5 s, and at once for a newly
-  picked skin, it plays its skin's motion once with its glow and
-  particles, then rests.
+- **The stage pet moves part by part** (owner, 5 Dec: "trong shop pet cứng
+  đờ, tay chân body mắt mũi bộ phận cơ thể ko cử động được sinh động như ở
+  ngoài plaza"): the same rig and painted parts as the Plaza
+  (`pet-stage-rig.ts`), on a canvas over the stage's svg.
+  - It breathes, blinks, looks about and fidgets. Every 4–7 s it does one
+    thing: turns to show a side, hops, turns to its other side, a flier
+    takes off for 1.8 s and lands, a cheer (a Shellkin sniffs instead). A
+    newly picked skin hops at once.
+  - The svg keeps the label, glow and particles and hides its own figure
+    and shadow once the parts are painted; until then, or if they fail,
+    the svg's pet shows as before.
+  - It runs while the stage shows, waits while the page is hidden, and
+    doesn't run at all with Reduce motion or on Low graphics (the svg's pet
+    stands still, as before). One rAF, about a dozen pictures a frame; the
+    canvas is measured once and on a resize.
+  - `tests/visual/pets.spec.ts` ("the stage's pet moves part by part") at
+    the four sizes: its feet on the floor, what it draws changing, a side,
+    a flight up and back down, and a Shellkin that won't fly.
+- **The glow and particles fidget:** about every 5 s, and at once for a
+  newly picked skin, they play once, then rest.
   - It is a timed class (`pet-stage-motion.ts`), as the glint on PLAY,
     not a CSS animation that runs for ever: Poster allows none
     (`tests/unit/ui-theme.test.ts`).
