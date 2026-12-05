@@ -49,6 +49,21 @@ async function openRaid(page: Page, boss: string) {
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  // On a cold harness server Phaser's chunk can still be loading when the
+  // battle shows (ensureBattleRenderer waits for it): wait until the arena
+  // scene has been created before reading what it built.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            !!(window as any).__arenaGame?.scene
+              .getScene("arena")
+              ?.sys.isActive(),
+        ),
+      { timeout: 60_000, intervals: [250] },
+    )
+    .toBe(true);
   return errors;
 }
 type Piece = {

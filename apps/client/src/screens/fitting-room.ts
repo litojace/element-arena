@@ -63,6 +63,7 @@ import {
   petSpeciesOf,
 } from "./pets-view";
 import { createPetFidget } from "./pet-stage-motion";
+import { createPetStageRig } from "./pet-stage-rig";
 import { reducedMotion } from "../reduced-motion";
 import { t as tr, translated } from "../i18n";
 import { bundleName, petSkinName } from "../cosmetic-names";
@@ -420,8 +421,19 @@ export function openFittingRoom(
     clearTimeout: (handle) => window.clearTimeout(handle as number),
     frame: (run) => requestAnimationFrame(() => run()),
   });
+  // ...and moves part by part, as in the Plaza (pet-stage-rig.ts).
+  const petRig = createPetStageRig({
+    pet: () =>
+      closed
+        ? null
+        : (root()?.querySelector<SVGSVGElement>(
+            ".pet-stage-show .pet-art.is-live",
+          ) ?? null),
+    still: () => reducedMotion() || low,
+  });
   function afterRender() {
     fidget.sync();
+    petRig.sync();
     markSeen();
     syncRail();
     frameStage();
@@ -1275,6 +1287,7 @@ export function openFittingRoom(
       stageSize.disconnect();
       clearInterval(clock);
       fidget.stop();
+      petRig.stop();
       // (Its screen may be taken over by the next Shop: let go of it.)
       for (const [type, fn] of listeners)
         root().removeEventListener(type, fn as EventListener);
