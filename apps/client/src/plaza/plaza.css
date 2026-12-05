@@ -101,7 +101,7 @@
   border-radius: 999px;
   font-weight: 700;
   white-space: nowrap;
-  background: linear-gradient(90deg, #6b3cff, #c047ff);
+  background: linear-gradient(90deg, #6b3cff, var(--orb-shower));
   box-shadow:
     0 6px 20px #6b3cff66,
     inset 0 1px 0 #fff6;
@@ -873,6 +873,9 @@ body.hub-plaza #pwa-banner:has(.pwa-actions:not([hidden])) {
 .plaza-layer {
   /* The prototype's colour tokens the Plaza uses that the game doesn't define. */
   --dim: var(--ui-dim);
+  /* The Orb Shower's colour, everywhere it shows (its pill, its headline,
+     the time to the next one). */
+  --orb-shower: #c047ff;
   --line-2: #ffffff33;
   /* One frame for the whole HUD, the header's own (style.css: its sides
      are max(14px, safe area), its top max(10px, safe area)). These are

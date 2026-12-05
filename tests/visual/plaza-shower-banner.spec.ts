@@ -286,3 +286,90 @@ for (const reduce of [false, true])
     ).toHaveCount(2);
     expect(errors).toEqual([]);
   });
+
+// The time to the next shower ("Orb Shower in 9:22") stands bare on the
+// scene, its ink box gone (owner, 5 Dec: "bỏ ô mực đen luôn"): cream words
+// with an ink edge, the countdown in the time colour, centred in the HUD's
+// second row and clear of the rest of the HUD.
+for (const size of SIZES)
+  for (const lang of size.langs) {
+    const label = `${size.width}x${size.height}${size.inset ? "-island" : ""}`;
+    test(`the time to the next Orb Shower is bare words at ${label} in ${lang}`, async ({
+      browser,
+    }, info) => {
+      const phone = size.width < 1000;
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: phone,
+        hasTouch: phone,
+      });
+      try {
+        const page = await context.newPage();
+        // Nine minutes before a shower.
+        await page.clock.install({
+          time: new Date("2026-11-04T05:06:00Z").getTime(),
+        });
+        await page.addInitScript((id) => {
+          localStorage.setItem("ea-locale", id);
+        }, lang);
+        const errors = await openPlaza(page);
+        if (size.inset) await setInsets(page, size.inset);
+        await page.clock.runFor(1500);
+        const chip = page.locator("#pz-event");
+        await expect(chip).toHaveClass(/\bsoon\b/);
+        await expect(chip).toBeVisible();
+        const look = await chip.evaluate((el) => {
+          const cs = getComputedStyle(el),
+            r = el.getBoundingClientRect(),
+            time = el.querySelector("b")!;
+          return {
+            box: {
+              name: "event",
+              x: r.left,
+              y: r.top,
+              w: r.width,
+              h: r.height,
+            },
+            bg: cs.backgroundColor,
+            image: cs.backgroundImage,
+            shadow: cs.boxShadow,
+            edge: (cs.textShadow.match(/(-?1px|0px) (-?1px|0px) 0px/g) ?? [])
+              .length,
+            cut: [...el.children].some(
+              (c) =>
+                (c as HTMLElement).scrollWidth >
+                (c as HTMLElement).clientWidth + 1,
+            ),
+            timeColour: getComputedStyle(time).color,
+            word: cs.color,
+          };
+        });
+        await snap(page, info, `plaza-event-soon-${label}-${lang}`);
+        await expectMarksWhole(page, `plaza-event-soon-${label}-${lang}`);
+        // No box: no fill, no gradient, no shadow round it.
+        expect(look.bg).toMatch(/^rgba\(0, 0, 0, 0\)$|^transparent$/);
+        expect(look.image).toBe("none");
+        expect(look.shadow).toBe("none");
+        // The bare words' ink edge, so they read on the stones and grass.
+        expect(look.edge).toBeGreaterThanOrEqual(4);
+        expect(look.timeColour).not.toBe(look.word);
+        expect(look.cut, "a word cut").toBe(false);
+        // Centred in the screen's middle, clear of the rest of the HUD and
+        // inside the safe area.
+        const mid = look.box.x + look.box.w / 2;
+        const inset = size.inset ?? { left: 0, right: 0, top: 0, bottom: 0 };
+        const centre = inset.left + (size.width - inset.left - inset.right) / 2;
+        expect(Math.abs(mid - centre)).toBeLessThanOrEqual(2);
+        for (const b of await hudBoxes(page))
+          if (b.name !== "event")
+            expect(overlap(look.box, b), `the time on ${b.name}`).toBe(false);
+        expect(look.box.x).toBeGreaterThanOrEqual(inset.left - 1);
+        expect(look.box.x + look.box.w).toBeLessThanOrEqual(
+          size.width - inset.right + 1,
+        );
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+  }
