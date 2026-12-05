@@ -104,6 +104,15 @@ VICTORY.
    builds that timeline, shared with the sound so the two line up. About
    an hour at `SCALE=2`.
 
+   The harness's Vite server reloads the page when a source file changes,
+   which ends the recording ("Execution context was destroyed"). So change
+   nothing in the checkout while it records: no edits, no merge, no branch
+   switch. A git worktree is not apart from the checkout it came from, as
+   its `@arena/*` packages resolve through that checkout's `node_modules`.
+   `FROM=<seconds>` records from part way, but its first seconds replay old
+   effects at once; to mend a broken master, record from a break before the
+   gap and splice where the two agree frame for frame.
+
 3. **Sound** (`audio.spec.ts`): the game's own music, court ambience and
    effects, played by the game's code into an OfflineAudioContext frame for
    frame (about four minutes). Same `INTRO`, `BEAT`, `HOLD`; `TAIL` carries
@@ -119,7 +128,10 @@ VICTORY.
    (`scripts/instagram/make-reel.py`): the badge, the score with each name
    in its fighter's colour, a line for the moment ("DOWN 0–2. IT'S OVER…
    RIGHT?"), a square window on the game, five round marks, then the end
-   card. The window follows the fight with the same virtual camera as
+   card. In each break a "RITES PICKED" banner over the window's foot names
+   the rite each fighter took and what it does; under the round marks,
+   "RITES SO FAR" lists every rite each fighter holds, all match long (a
+   major one in hot pink), so a viewer always knows what each one carries. The window follows the fight with the same virtual camera as
    `direct.py` (`camera.py`) at about the master's own pixels (sharp), holds
    still from a knockout to the round's card, and shows the game's cards
    whole. The sound is raised to −14 LUFS, peaks held under −1.5 dBTP by an

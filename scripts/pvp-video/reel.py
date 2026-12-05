@@ -219,6 +219,46 @@ def rounds_row(img, f):
     look.chip(img, x + 5 * 74 + 12, y - 12, "BEST OF 5", look.archivo(22), INK, "#8a8a96")
 
 
+def held_rites(f):
+    """Every rite each fighter holds at frame f, the viewer's fighter first."""
+    held = {p["id"]: p["rites"] for p in frames[f]["players"]}
+    return [(pid, tuple(held[pid])) for pid in sorted(held, key=lambda i: i != me_id)]
+
+
+def rites_row(img, f):
+    """Under the round marks, all match long: the rites each fighter holds
+    so far, by name (a major one in the hot pink), so a viewer always knows
+    what each one carries. The break's banner says what each does."""
+    held = held_rites(f)
+    if not any(r for _, r in held):
+        return
+    d = ImageDraw.Draw(img)
+    fnt, right = look.anton(30), WIN_X + WIN
+    y = WIN_Y + WIN + 96
+    look.chip(img, WIN_X, y, "RITES SO FAR", look.archivo(22), GOLD, INK, pad=(12, 6))
+    y += 54
+    # Both names one width, so the rites start in one column.
+    widths = {pid: d.textlength(name[pid], font=fnt) for pid, _ in held}
+    widest = max(widths.values())
+    for pid, rites in held:
+        pad = (round(14 + (widest - widths[pid]) / 2), 4)
+        x, bottom = look.plate(img, WIN_X, y, name[pid], fnt, colour[pid], INK, pad=pad)
+        start = x + 12
+        x = start
+        for rid in rites or ("",):
+            rite = RITES.get(rid, {"name": rid, "tier": "minor"})
+            text = rite["name"].upper() or "NONE YET"
+            l, t, r, b = d.textbbox((0, 0), text, font=fnt)
+            w = r - l + 28 + (b - t + 8) * look.SKEW
+            if x + w > right and x > start:
+                x, y = start, bottom + 8
+            fill, ink = (HOT, WHITE) if rite["tier"] == "major" else ("#2a2a33", GOLD)
+            x, row_bottom = look.plate(img, x, y, text, fnt, fill, ink, pad=(14, 4))
+            bottom = max(bottom, row_bottom)
+            x += 8
+        y = bottom + 12
+
+
 first_frame_of = {}
 for f in range(len(frames)):
     s = shown_scores(f)
@@ -348,13 +388,15 @@ def compose(img, f, base, tops):
     a, b = shown_scores(f)
     since = f - first_frame_of[(a, b)]
     pop = max(0.0, 1 - since / 8) if since < 8 and (a, b) != (0, 0) else 0.0
-    key = (a, b, line(f), round(pop, 2), sum(1 for c in first_frame_of.values() if c <= f))
+    key = (a, b, line(f), round(pop, 2), sum(1 for c in first_frame_of.values() if c <= f),
+           tuple(held_rites(f)))
     if key not in tops:
         top = base.copy()
         scoreboard(top, a, b, pop)
         look.plate(top, 84, 452, line(f), look.anton(48), HOT, WHITE, pad=(22, 8),
                    shadow=((8, 8), (0, 0, 0, 120)))
         rounds_row(top, f)
+        rites_row(top, f)
         tops[key] = top
     frame = tops[key].copy()
     frame.paste(view(img, f), (WIN_X, WIN_Y))
