@@ -4,10 +4,13 @@ import { LILY_MARSH } from "./lily-marsh";
 import { SWEET_KITCHEN } from "./sweet-kitchen";
 import { TOY_BOX } from "./toy-box";
 
-/** Each court's pictures (a court not painted yet still uses arena-courts.ts). */
-export const COURT_ART: Partial<Record<string, CourtArt>> = {
+/** Each PvP court's pictures, by court id (the ids are the old courts' names). */
+export const COURT_ART: Record<
+  "classic" | "tide-pools" | "ember-forge" | "shifting-ruins",
+  CourtArt
+> = {
   classic: BAMBOO_DOJO,
-  ...(LILY_MARSH && { "tide-pools": LILY_MARSH }),
-  ...(SWEET_KITCHEN && { "ember-forge": SWEET_KITCHEN }),
-  ...(TOY_BOX && { "shifting-ruins": TOY_BOX }),
+  "tide-pools": LILY_MARSH,
+  "ember-forge": SWEET_KITCHEN,
+  "shifting-ruins": TOY_BOX,
 };
