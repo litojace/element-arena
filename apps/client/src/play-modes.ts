@@ -57,28 +57,28 @@ function bigCards(partySize: number): BigCard[] {
           name: t("hub.modes.duel"),
           line: t("hub.modes.duel.line"),
           tags: [t("hub.modes.tag.1v1"), t("hub.modes.tag.pick")],
-          field: "#7cc6ff",
+          field: "var(--mode-duel)",
         }
       : {
           id: "quick",
           name: t("hub.modes.quick"),
           line: t("hub.modes.quick.line"),
           tags: [t("hub.modes.tag.1v1"), t("hub.modes.tag.pick")],
-          field: "#7cc6ff",
+          field: "var(--mode-duel)",
         },
     {
       id: "teams",
       name: t("hub.modes.teams"),
       line: party ? t("hub.modes.teams.party") : t("hub.modes.teams.line"),
       tags: [t("hub.modes.tag.2v2"), t("hub.modes.tag.pick")],
-      field: "#ff8a73",
+      field: "var(--mode-teams)",
     },
     {
       id: "ffa",
       name: t("hub.modes.ffa"),
       line: party ? t("hub.modes.ffa.party") : t("hub.modes.ffa.line"),
       tags: [t("hub.modes.tag.4"), t("hub.modes.tag.pick")],
-      field: "#b99bff",
+      field: "var(--mode-ffa)",
     },
     {
       id: "roulette",
@@ -87,7 +87,7 @@ function bigCards(partySize: number): BigCard[] {
         ? t("hub.modes.roulette.party")
         : t("hub.modes.roulette.line"),
       tags: [t("hub.modes.tag.4"), t("hub.modes.tag.random")],
-      field: "#f3e53b",
+      field: "var(--mode-roulette)",
       isNew: true,
     },
   ];
@@ -136,16 +136,18 @@ function bigCard(c: BigCard, o: PlayModesOptions) {
 
 /** A small tile in the row under the cards. */
 /**
- * Each tile its own colour (owner, 5 Dec 2026: lively colours, never a
- * row in one colour), as each big card has its own field.
+ * Each tile's mode colour (tokens.css --mode-*, one colour per mode,
+ * everywhere: owner, 5 Dec 2026). The tiles share one ink style and carry
+ * the colour on their icon only, as the cards above carry it whole: a calm
+ * row, not a rainbow.
  */
 const TILE_FIELD: Partial<Record<PlayChoice, string>> = {
-  "bot-easy": "#4fe08a",
-  practice: "#ffa94d",
-  raid: "#ff7a7a",
-  spire: "#5eead4",
-  plaza: "#f9a8d4",
-  room: "#a5b4fc",
+  "bot-easy": "var(--mode-bots)",
+  practice: "var(--mode-practice)",
+  raid: "var(--mode-raids)",
+  spire: "var(--mode-spire)",
+  plaza: "var(--mode-plaza)",
+  room: "var(--mode-room)",
 };
 function tile(
   id: PlayChoice,
