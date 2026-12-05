@@ -1,5 +1,49 @@
 # Notes for Claude sessions
 
+## Before you design anything: the design rules
+
+The owner should never have to repeat these (owner, 5 Dec: "luật màu sắc
+và style ... trước khi design bất cứ cái gì sẽ đọc nó đầu tiên để tự làm,
+t ko cần phải nhắc nhở hoài"). Before you build or change anything a
+player sees (a screen, a button, a tile, a label, a badge, a menu), read
+"Product UI priorities" below and [docs/ui-themes.md](docs/ui-themes.md)
+("Colour that means something", "Text colour"), apply them yourself from
+the first draft, and check your screenshots against this list before you
+call it done:
+
+1. **Poster only**, selectors under `:root[data-ui="poster"]`.
+2. **Colour has a meaning, never decoration.** Red: leaving and danger
+   (danger confirms with `confirmModal({ danger: true })`). Gold: the main
+   action and coins. Cream: chosen. Words: ink or cream. Other colour only
+   through the tokens (`--el-*` elements, `--r-*` rarities, `--tx-*`,
+   `--sev-*`), never a new hex.
+3. **One thing, one colour, everywhere.** A game mode, an element, a
+   rarity or a state keeps the same colour on every screen it appears
+   on (the PLAY mode picker, the rooms list, the Lobby, results). A row of
+   tiles is not a rainbow: tiles take their own thing's colour, or all
+   share one calm style with only the icon or one edge in colour. A
+   thing's colour is the one the game already gives it (the Spire is
+   violet, from its Lobby card; owner, 5 Dec), defined once as a token
+   (`--mode-*`, `--el-*`) that every screen reads; pick a new colour only
+   for what has none, and say so in the PR.
+4. **Drop the ink box behind words** that are only read; keep it on
+   controls and panels.
+5. **Sizes and alignment:** neighbouring buttons one size, centred
+   content, 44 px touch targets, nothing cut or overlapping.
+6. **Fewer buttons, each in its place.** Two controls for one job: keep
+   the one players should use. A menu lists only what belongs to it (the
+   PLAY mode picker lists things you play, not the Plaza, which has its
+   own tab; owner, 5 Dec).
+7. **Six languages** through `t()`, checked at 667×375 in Spanish and
+   Vietnamese.
+8. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+   box by box.
+
+Every PR that changes UI has a **Design check** section: how its buttons
+and colours map to rules 2 and 3, which ink boxes it dropped, and which
+screenshots you looked at. A session that coordinates others doesn't
+pass these rules on each time: they are here.
+
 ## Claude sessions run this repo
 
 The owner has handed the day-to-day running of the game to Claude sessions
