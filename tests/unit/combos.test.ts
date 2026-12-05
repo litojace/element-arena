@@ -79,7 +79,7 @@ describe("signature combos", () => {
     expect(before - q.hp).toBe(20);
     expect(arena.events[arena.events.length - 1]?.combo).toBeUndefined();
   });
-  it("Voltkit's Static Lance stuns instead of paralysing after Static Glide, even though it lands later", () => {
+  it("Voltkit's Static Lance stuns instead of paralyzing after Static Glide, even though it lands later", () => {
     const lance = skill("voltkit", "static-lance");
     const throwLance = (glideFirst: boolean) => {
       const { arena, p, q } = duel("voltkit");

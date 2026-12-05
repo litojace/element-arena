@@ -8,11 +8,12 @@
  * den's colour with its moon. On the left a hazard-striped airlock door
  * with its round window, status lamp and keypad, then the console: a radar
  * tower, a graph screen, buttons, sliders and a lever, a mug, a sticky
- * note, a sprout under a glass dome, and a swivel chair in front. On the
+ * note, a sprout under a glass dome, and a swivel chair pulled up to it. On the
  * right a robot buddy hovering on its jet, a helmet on a hook, two oxygen
  * tanks strapped to the wall and a hologram projector; a cargo case with a
  * toolbox and a wrench in the left corner, plates and a lit grate walkway
- * on the floor.
+ * on the floor. The chair, the cleaning bot and the plush alien stand back
+ * by the wall, behind the party (owner, 4 Dec).
  *
  * The liveliest den: stars stream past both portholes, the ocean world's
  * clouds turn, a comet crosses, the ringed planet's moon orbits, light
@@ -30,6 +31,8 @@ import {
   PAPER,
   SKY,
   floorShade,
+  ground,
+  placed,
   moves,
   n,
   rng,
@@ -341,7 +344,7 @@ ${conduits}${crest}${strip}
 ${port(420, 262, 96, world + comet, "p1")}
 ${port(1180, 262, 96, ringed(1186, 268), "p2")}
 ${door}${console}${tanks}${helmet}${robot}
-${floor}${lightPools}${bot}${chair}${holo}${cargo}${plush}`,
+${ground(floor + lightPools)}${placed(bot, [1150, 637], [1150, 497], 0.85)}${placed(chair, [436, 595], [606, 497], 0.88)}${holo}${cargo}${placed(plush, [296, 706], [236, 497], 0.85)}`,
     {
       w: "#2b3150",
       wd: "#151a30",

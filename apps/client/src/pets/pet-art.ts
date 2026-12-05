@@ -412,6 +412,159 @@ function dewOnLeaf(p: Paint, view: PetView) {
   );
 }
 
+/**
+ * A comet's tail from its head at (x, y): three tapering plumes fanning
+ * up and back to the right, rooted under the star so they read as its.
+ */
+function cometTail(p: Paint, x: number, y: number) {
+  const plume = (
+    len: number,
+    rise: number,
+    w: number,
+    fill: string,
+    o: number,
+  ) =>
+    `<path d="M${n1(x - w * 0.2)} ${n1(y - w)} Q ${n1(x + len * 0.5)} ${n1(y - rise * 0.75 - w * 0.9)} ${n1(x + len)} ${n1(y - rise)} Q ${n1(x + len * 0.5)} ${n1(y - rise * 0.45 + w * 0.8)} ${n1(x - w * 0.2)} ${n1(y + w)} Z" fill="${fill}" opacity="${o}"/>`;
+  const glow = light(p.c.accent, 0.2);
+  return (
+    plume(30, 11, 4.6, glow, 0.55) +
+    plume(25, 1, 3.4, glow, 0.5) +
+    plume(26, 7, 3.2, light(p.c.accent, 0.55), 0.85) +
+    plume(18, 5, 1.6, "#fff", 0.9) +
+    [
+      [x + 17, y - 10.5, 1.1],
+      [x + 25, y - 3, 0.9],
+      [x + 30, y - 8.5, 0.8],
+    ]
+      .map(
+        ([cx, cy, r]) =>
+          `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" opacity=".85"/>`,
+      )
+      .join("")
+  );
+}
+
+/**
+ * One leaf of a leaf cloak, hanging tip down from (x, y), turned `r`
+ * degrees (its tip swings left for r > 0), with its midrib.
+ */
+const cloakLeaf = (
+  p: Paint,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+  fill: string,
+) =>
+  `<g transform="rotate(${n1(r)} ${n1(x)} ${n1(y)})">` +
+  `<path d="M${n1(x)} ${n1(y - h * 0.42)} C ${n1(x + w * 0.62)} ${n1(y - h * 0.2)} ${n1(x + w * 0.5)} ${n1(y + h * 0.28)} ${n1(x)} ${n1(y + h * 0.58)} C ${n1(x - w * 0.5)} ${n1(y + h * 0.28)} ${n1(x - w * 0.62)} ${n1(y - h * 0.2)} ${n1(x)} ${n1(y - h * 0.42)} Z" fill="${fill}" stroke="${p.line}" stroke-width="1.1" stroke-linejoin="round"/>` +
+  `<path d="M${n1(x)} ${n1(y - h * 0.3)} L ${n1(x)} ${n1(y + h * 0.42)}" stroke="${dark(fill, 0.3)}" stroke-width=".8" stroke-linecap="round" opacity=".7"/></g>`;
+
+/** A leaf cloak's three greens: fresh, mid and deep. */
+const cloakTones = (p: Paint) => {
+  const fresh = p.c.body2 ?? light(p.c.accent, 0.45);
+  return [fresh, mix(p.c.accent, fresh, 0.45), light(p.c.accent, 0.08)];
+};
+
+/**
+ * "Wears the forest": a cloak of overlapping leaves hung from its
+ * shoulders (rows from the hem up, each over the one below; outer leaves
+ * swing out), a collar of moss, and a toadstool and a flower growing on
+ * it, old as it is. Drawn about the back's middle `b`, `k` wide; `seen`:
+ * from behind or the side (not from the front, its back unseen).
+ */
+function leafCloak(p: Paint, b: Anchor, k = 1, seen = true) {
+  const tone = cloakTones(p);
+  const rows: [number, number[]][] = [
+    [20, [-20, -12, -4, 4, 12, 20]],
+    [12, [-20, -10, 0, 10, 20]],
+    [2, [-16.5, -5.5, 5.5, 16.5]],
+    [-8, [-11, 0, 11]],
+  ];
+  const leaves = rows
+    .map(([dy, xs], row) =>
+      xs
+        .map((dx, i) =>
+          cloakLeaf(
+            p,
+            b.x + dx * k,
+            b.y + dy,
+            11.5 * k,
+            17,
+            -dx * 1.3,
+            tone[(i + row) % 3],
+          ),
+        )
+        .join(""),
+    )
+    .join("");
+  const moss = [-14, -7, 0, 7, 14]
+    .map(
+      (dx) =>
+        `<ellipse cx="${n1(b.x + dx * k)}" cy="${n1(b.y - 17.5 + Math.abs(dx) * 0.08)}" rx="${n1(4.6 * k)}" ry="2.6" fill="${tone[0]}" stroke="${p.line}" stroke-width=".7" transform="rotate(${dx * 2} ${n1(b.x + dx * k)} ${n1(b.y - 17.5)})"/>`,
+    )
+    .join("");
+  const mx = b.x + 15 * k,
+    my = b.y + 19;
+  const toadstool =
+    `<rect x="${n1(mx - 1.4)}" y="${n1(my - 1)}" width="2.8" height="4.6" rx="1.2" fill="#fff4dc" stroke="${p.line}" stroke-width=".7"/>` +
+    `<path d="M${n1(mx - 4.4)} ${n1(my)} Q ${n1(mx)} ${n1(my - 7)} ${n1(mx + 4.4)} ${n1(my)} Z" fill="#e5484d" stroke="${p.line}" stroke-width=".8" stroke-linejoin="round"/>` +
+    `<circle cx="${n1(mx - 1.4)}" cy="${n1(my - 2.4)}" r=".8" fill="#fff"/><circle cx="${n1(mx + 1.6)}" cy="${n1(my - 1.6)}" r=".6" fill="#fff"/>`;
+  // Seen from the front only its leaves' tips show round its sides: the
+  // moss over its shoulders would stand up like ears, so it's left out.
+  if (!seen) return leaves + toadstool;
+  return (
+    leaves +
+    moss +
+    toadstool +
+    flower(b.x - 11 * k, b.y - 1, 1.7, "#fff", p.c.trim)
+  );
+}
+
+/**
+ * The cloak's front: a garland of leaves on a vine from its shoulders
+ * round under its smile, fastened with a gold leaf (l and r: where the
+ * vine goes round behind; the low point at `low`).
+ */
+function leafGarland(
+  p: Paint,
+  l: [number, number],
+  r: [number, number],
+  low: [number, number],
+) {
+  const [cx, cy] = [
+    2 * low[0] - (l[0] + r[0]) / 2,
+    2 * low[1] - (l[1] + r[1]) / 2,
+  ];
+  const at = (t: number): [number, number] => [
+    (1 - t) ** 2 * l[0] + 2 * (1 - t) * t * cx + t * t * r[0],
+    (1 - t) ** 2 * l[1] + 2 * (1 - t) * t * cy + t * t * r[1],
+  ];
+  const tone = cloakTones(p);
+  const leaves = [0.14, 0.3, 0.68, 0.86]
+    .map((t, i) => {
+      const [x, y] = at(t);
+      return cloakLeaf(
+        p,
+        x,
+        y + 2.2,
+        4.6,
+        7,
+        i < 2 ? 18 : -18,
+        tone[i % 2 ? 0 : 1],
+      );
+    })
+    .join("");
+  const [bx, by] = at(0.5);
+  return (
+    `<path d="M${n1(l[0])} ${n1(l[1])} Q ${n1(cx)} ${n1(cy)} ${n1(r[0])} ${n1(r[1])}" fill="none" stroke="${dark(p.c.accent, 0.15)}" stroke-width="2.4" stroke-linecap="round"/>` +
+    leaves +
+    `<path d="M${n1(bx)} ${n1(by - 3.4)} C ${n1(bx + 3.4)} ${n1(by - 1.4)} ${n1(bx + 2.6)} ${n1(by + 2.6)} ${n1(bx)} ${n1(by + 4)} C ${n1(bx - 2.6)} ${n1(by + 2.6)} ${n1(bx - 3.4)} ${n1(by - 1.4)} ${n1(bx)} ${n1(by - 3.4)} Z" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".9"/>` +
+    `<path d="M${n1(bx)} ${n1(by - 2)} L ${n1(bx)} ${n1(by + 2.8)}" stroke="${dark(p.c.trim, 0.35)}" stroke-width=".7"/>`
+  );
+}
+
 const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   /* ---- Sproutling ---- */
   "flower-crown": (p, { head: h }) => {
@@ -475,34 +628,47 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
     front: `<path d="M37.4 76.2 Q 50 79.2 62.6 76.2 M34 68.6 Q 50 72.6 66 68.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
   }),
   "lotus-crown": (p, { head: h }) => {
-    const petals = [-2, -1, 0, 1, 2]
+    // Petals in its trim round a golden heart; on a dark trim (a brown
+    // like Sunflower's) it opens as a sunflower instead: golden petals
+    // round a seeded disc in the trim, never brown petals.
+    const sun = luma(p.c.trim) < 0.4;
+    const tones = sun
+      ? [light(p.c.body, 0.25), mix(p.c.body, p.c.body2 ?? p.c.body, 0.5)]
+      : [p.c.trim, light(p.c.trim, 0.35)];
+    const petals = (sun ? [-3, -2, -1, 0, 1, 2, 3] : [-2, -1, 0, 1, 2])
       .map((i) => {
-        const a = i * 22;
-        return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${i % 2 ? light(p.c.trim, 0.35) : p.c.trim}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
+        const a = i * (sun ? 19 : 22);
+        return `<path d="M${h.x} ${h.y + 4} C ${h.x - 6} ${h.y - 4} ${h.x - 3} ${h.y - 12} ${h.x} ${h.y - 15} C ${h.x + 3} ${h.y - 12} ${h.x + 6} ${h.y - 4} ${h.x} ${h.y + 4} Z" fill="${tones[Math.abs(i) % 2]}" stroke="${p.line}" stroke-width="1.2" transform="rotate(${a} ${h.x} ${h.y + 4})"/>`;
       })
       .join("");
-    return {
-      front:
-        petals +
-        `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`,
-    };
+    const heart = sun
+      ? `<circle cx="${h.x}" cy="${h.y + 1}" r="5.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width="1"/>` +
+        [
+          [-2, -1.6],
+          [1, -2.4],
+          [2.6, 0],
+          [-0.4, 0.6],
+          [-2.8, 1.6],
+          [0.8, 2.8],
+        ]
+          .map(
+            ([dx, dy]) =>
+              `<circle cx="${n1(h.x + dx)}" cy="${n1(h.y + 1 + dy)}" r=".75" fill="${light(p.c.trim, 0.4)}"/>`,
+          )
+          .join("")
+      : `<circle cx="${h.x}" cy="${h.y + 1}" r="3.4" fill="#ffd84d" stroke="${p.line}" stroke-width="1"/>`;
+    return { front: petals + heart };
   },
-  "vine-cape": (p, { back: b }) => ({
-    back:
-      `<path d="M${b.x - 9} ${b.y - 20} C ${b.x - 24} ${b.y - 10} ${b.x - 31} ${b.y + 14} ${b.x - 25} ${b.y + 29} Q ${b.x - 12} ${b.y + 32} ${b.x} ${b.y + 29.5} Q ${b.x + 12} ${b.y + 32} ${b.x + 25} ${b.y + 29} C ${b.x + 31} ${b.y + 14} ${b.x + 24} ${b.y - 10} ${b.x + 9} ${b.y - 20} Q ${b.x} ${b.y - 23} ${b.x - 9} ${b.y - 20} Z" fill="${dark(p.c.accent, 0.1)}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>` +
-      [-22, -12, 12, 22]
-        .map(
-          (dx, i) =>
-            `<ellipse cx="${b.x + dx}" cy="${b.y + 24 - (i % 2) * 6}" rx="5" ry="2.6" fill="${p.c.body2 ?? p.c.accent}" transform="rotate(${dx > 0 ? -35 : 35} ${b.x + dx} ${b.y + 24 - (i % 2) * 6})"/>`,
-        )
-        .join(""),
-    front: [-1, 1]
-      .map(
-        (d) =>
-          `<path d="M${b.x + d * 14} ${b.y + 13} q ${d * 3} -3 ${d * 7} 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
-          `<circle cx="${b.x + d * 21}" cy="${b.y + 13}" r="2.2" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`,
-      )
-      .join(""),
+  // "Wears the forest": a cloak of leaves, its tips peeking out round its
+  // sides, and a garland of leaves under its smile.
+  "vine-cape": (p, { back: b, neck: n }) => ({
+    back: leafCloak(p, b, 1.18, false),
+    front: leafGarland(
+      p,
+      [n.x - n.w * 0.66, n.y - 3],
+      [n.x + n.w * 0.66, n.y - 3],
+      [n.x, n.y + 6.5],
+    ),
   }),
   "starlit-halo": (p, { head: h }) => ({
     back: `<ellipse cx="${h.x}" cy="${h.y - 16}" rx="${h.w * 0.42}" ry="5" fill="none" stroke="${light(p.c.trim, 0.3)}" stroke-width="5" opacity=".45"/>`,
@@ -629,12 +795,10 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       .join(""),
   }),
   "comet-crown": (p, { head: h }) => ({
-    back: [0, 1, 2]
-      .map(
-        (i) =>
-          `<path d="M${h.x + 8} ${h.y - 4 + i * 3} q 14 ${-6 + i * 3} 26 ${-4 + i * 4}" stroke="${light(p.c.accent, 0.2)}" stroke-width="${2.6 - i * 0.6}" fill="none" stroke-linecap="round" opacity="${0.8 - i * 0.2}"/>`,
-      )
-      .join(""),
+    // The comet is the star on its crown: its tail streams back from the
+    // star (tapering to points, a bright core down the middle), never a
+    // streak in the air beside it.
+    back: cometTail(p, h.x, h.y - 13),
     front:
       `<path d="M${h.x - 13} ${h.y + 7} L ${h.x - 15} ${h.y - 6} L ${h.x - 7} ${h.y + 1} L ${h.x} ${h.y - 9} L ${h.x + 7} ${h.y + 1} L ${h.x + 15} ${h.y - 6} L ${h.x + 13} ${h.y + 7} Z" fill="${url(p, "acc")}" stroke="${p.line}" stroke-width="1.5" stroke-linejoin="round"/>` +
       star(
@@ -665,10 +829,17 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
       <rect x="${h.x - 5.5}" y="${h.y - 12}" width="2.4" height="9" rx="1" fill="#fff" opacity=".25"/></g>`,
   }),
   "scuba-mask": (p, { eyes: e }) => ({
+    // The mask over its eyes, strapped round its head; the snorkel clips
+    // to the strap and runs up the side of its head, its mouthpiece by its
+    // mouth and its tip just over its crown: gear it wears, not a pole
+    // standing off its shell.
     front:
+      `<path d="M${e.x - 11} ${e.y - 1} L ${e.x - 13.4} ${e.y - 1.6} M${e.x + 11} ${e.y - 1} L ${e.x + 13.4} ${e.y - 1.6}" stroke="${dark(p.c.trim, 0.35)}" stroke-width="2.6" stroke-linecap="round"/>` +
       `<rect x="${e.x - 11}" y="${e.y - 6}" width="22" height="12" rx="5" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.6"/>` +
       `<path d="M${e.x - 7} ${e.y - 3} q 2 -2 5 -1.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/>` +
-      `<path d="M${e.x + 12} ${e.y + 2} L ${e.x + 16} ${e.y + 2} L ${e.x + 16} ${e.y - 14} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`,
+      `<path d="M${e.x + 6} ${e.y + 8.6} Q ${e.x + 12.6} ${e.y + 8.6} ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} Q ${e.x + 12.6} ${e.y - 12} ${e.x + 9.8} ${e.y - 12.4}" fill="none" stroke="${p.line}" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M${e.x + 6} ${e.y + 8.6} Q ${e.x + 12.6} ${e.y + 8.6} ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} Q ${e.x + 12.6} ${e.y - 12} ${e.x + 9.8} ${e.y - 12.4}" fill="none" stroke="${p.c.accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<rect x="${e.x + 10.6}" y="${e.y - 2.6}" width="4" height="2.6" rx="1" fill="${dark(p.c.trim, 0.35)}"/>`,
   }),
   // Rolled round under its chin and knotted (its head lies over the rim,
   // its neck tucked under it: SHELL_CHIN), never a bib hung on its face.
@@ -1053,8 +1224,12 @@ const ACC_TURNED: Partial<
     }),
   },
   "scuba-mask": {
+    // From behind its head is under its shell, and the mask with it: only
+    // a rim of glass would peek out, so nothing shows.
+    back: () => ({}),
     side: (p, { eyes: e }) => ({
-      back: `<path d="M${e.x + 9} ${e.y + 3} L ${e.x + 13} ${e.y + 3} L ${e.x + 13} ${e.y - 13} q 0 -3 3 -3" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
+      // The snorkel up its far side, tipping just over its crown.
+      back: `<path d="M${e.x + 9} ${e.y + 3} L ${e.x + 12.6} ${e.y + 3} L ${e.x + 12.6} ${e.y - 9} q 0 -3 -2.8 -3.4" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`,
       front:
         `<path d="M${e.x + 4} ${e.y - 3} Q ${e.x + 10} ${e.y - 5} ${e.x + 14} ${e.y - 1}" fill="none" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.2"/>` +
         `<rect x="${e.x - 4.5}" y="${e.y - 6}" width="9.5" height="12" rx="4" fill="${url(p, "glass")}" fill-opacity=".45" stroke="${dark(p.c.trim, 0.2)}" stroke-width="2.4"/>` +
@@ -1090,54 +1265,61 @@ const ACC_TURNED: Partial<
     },
   },
   "vine-cape": {
-    // From the side it covers the back of its body, tied at its middle;
-    // from behind, all of its back.
-    side: (p, { back: b }) => ({
-      back:
-        `<path d="M${b.x - 4} ${b.y - 21} C ${b.x + 8} ${b.y - 20} ${b.x + 16} ${b.y - 6} ${b.x + 19} ${b.y + 8} C ${b.x + 21} ${b.y + 17} ${b.x + 22} ${b.y + 22} ${b.x + 21} ${b.y + 26} Q ${b.x + 9} ${b.y + 29} ${b.x - 3} ${b.y + 26} C ${b.x - 5} ${b.y + 16} ${b.x - 5} ${b.y + 4} ${b.x - 3} ${b.y - 6} C ${b.x - 2} ${b.y - 12} ${b.x - 4} ${b.y - 18} ${b.x - 4} ${b.y - 21} Z" fill="${url(p, "leaf")}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>` +
-        vine(p, [
-          [b.x + 2, b.y - 16],
-          [b.x + 8, b.y - 4],
-          [b.x + 6, b.y + 8],
-          [b.x + 11, b.y + 20],
-        ]) +
-        [b.x + 1, b.x + 9, b.x + 17]
-          .map(
-            (x, i) =>
-              `<ellipse cx="${x}" cy="${b.y + 26 - (i % 2) * 1.5}" rx="4.6" ry="2.4" fill="${p.c.body2 ?? p.c.accent}" stroke="${p.line}" stroke-width=".7" transform="rotate(${i % 2 ? -20 : 20} ${x} ${b.y + 26 - (i % 2) * 1.5})"/>`,
-          )
-          .join("") +
-        `<path d="M${b.x - 4} ${b.y + 8} q -4 -2.5 -7.5 0" stroke="${p.c.trim}" stroke-width="2" fill="none"/>` +
-        `<circle cx="${b.x - 4}" cy="${b.y + 8}" r="2.4" fill="${p.c.trim}" stroke="${p.line}" stroke-width=".8"/>`,
-      over: true,
+    // Three-quarters round: its cloak behind, the garland turned with
+    // its body, its fastening nearer its near side.
+    front3q: (p, s) => ({
+      back: leafCloak(p, s.back, 1.05, false),
+      front: leafGarland(p, [27, 67.5], [70.5, 66.5], [44, 77.5]),
     }),
-    back: (p, { back: b }) => ({
-      back: squeeze(
-        `<path d="M${b.x - 16} ${b.y - 19} C ${b.x - 28} ${b.y - 2} ${b.x - 31} ${b.y + 20} ${b.x - 25} ${b.y + 27} Q ${b.x - 12} ${b.y + 30} ${b.x} ${b.y + 27} Q ${b.x + 12} ${b.y + 30} ${b.x + 25} ${b.y + 27} C ${b.x + 31} ${b.y + 20} ${b.x + 28} ${b.y - 2} ${b.x + 16} ${b.y - 19} Q ${b.x} ${b.y - 23} ${b.x - 16} ${b.y - 19} Z" fill="${url(p, "leaf")}" stroke="${p.line}" stroke-width="1.6" stroke-linejoin="round"/>` +
-          `<path d="M${b.x - 20} ${b.y + 20} Q ${b.x} ${b.y + 25} ${b.x + 20} ${b.y + 20}" fill="none" stroke="${light(p.c.accent, 0.35)}" stroke-width="1.2" opacity=".6"/>` +
-          vine(p, [
-            [b.x, b.y - 17],
-            [b.x - 5, b.y - 5],
-            [b.x + 5, b.y + 7],
-            [b.x - 2, b.y + 19],
-          ]) +
-          [-14, -7, 0, 7, 14]
-            .map(
-              (dx) =>
-                `<ellipse cx="${b.x + dx}" cy="${b.y - 18.5 + Math.abs(dx) * 0.06}" rx="4.4" ry="2.4" fill="${p.c.body2 ?? light(p.c.accent, 0.3)}" stroke="${p.line}" stroke-width=".7" transform="rotate(${dx * 2} ${b.x + dx} ${b.y - 18.5})"/>`,
+    // From the side: leaves down its back, swinging back, the moss over
+    // its shoulder; the garland runs from the cloak round its chest.
+    side: (p, { back: b }) => {
+      const tone = cloakTones(p);
+      const rows: [number, number[]][] = [
+        [22, [-4, 4, 11.5]],
+        [12, [-3, 5, 12]],
+        [2, [-2, 6, 12]],
+        [-8, [0, 7.5]],
+      ];
+      return {
+        back:
+          rows
+            .map(([dy, xs], row) =>
+              xs
+                .map((dx, i) =>
+                  cloakLeaf(
+                    p,
+                    b.x + dx,
+                    b.y + dy,
+                    10.5,
+                    17,
+                    -10 - dx * 1.2,
+                    tone[(i + row) % 3],
+                  ),
+                )
+                .join(""),
             )
             .join("") +
-          [-22, -11, 11, 22]
+          [-3, 3, 9]
             .map(
-              (dx, i) =>
-                `<ellipse cx="${b.x + dx}" cy="${b.y + 26 - (i % 2) * 2}" rx="5" ry="2.6" fill="${p.c.body2 ?? p.c.accent}" stroke="${p.line}" stroke-width=".7" transform="rotate(${dx > 0 ? -30 : 30} ${b.x + dx} ${b.y + 26 - (i % 2) * 2})"/>`,
+              (dx) =>
+                `<ellipse cx="${b.x + dx}" cy="${n1(b.y - 17.5 + dx * 0.25)}" rx="4.4" ry="2.5" fill="${tone[0]}" stroke="${p.line}" stroke-width=".7" transform="rotate(${20 + dx * 2} ${b.x + dx} ${n1(b.y - 17.5 + dx * 0.25)})"/>`,
             )
-            .join(""),
-        b.x,
-        0.86,
-      ),
-      over: true,
-    }),
+            .join("") +
+          `<rect x="${b.x + 9.6}" y="${b.y + 18}" width="2.8" height="4.6" rx="1.2" fill="#fff4dc" stroke="${p.line}" stroke-width=".7"/>` +
+          `<path d="M${b.x + 6.6} ${b.y + 19} Q ${b.x + 11} ${b.y + 12} ${b.x + 15.4} ${b.y + 19} Z" fill="#e5484d" stroke="${p.line}" stroke-width=".8" stroke-linejoin="round"/>` +
+          `<circle cx="${b.x + 9.6}" cy="${b.y + 16.6}" r=".8" fill="#fff"/>`,
+        front: leafGarland(
+          p,
+          [b.x - 5, b.y + 7],
+          [33, b.y + 17],
+          [b.x - 16, b.y + 18.5],
+        ),
+        over: true,
+      };
+    },
+    // From behind it covers its back (the garland is in front, unseen).
+    back: (p, { back: b }) => ({ back: leafCloak(p, b, 0.9), over: true }),
   },
   "hero-cape": {
     side: (p, { back: b }) => ({
@@ -1187,29 +1369,6 @@ const ACC_TURNED: Partial<
     }),
   },
 };
-
-/** A vine through `pts`, a leaf at each bend. */
-function vine(p: Paint, pts: [number, number][]) {
-  const [first, ...rest] = pts;
-  const d =
-    `M${first[0]} ${first[1]}` +
-    rest
-      .map(([x, y], i) => {
-        const [px, py] = pts[i];
-        return ` Q ${(px + x) / 2 + (i % 2 ? 4 : -4)} ${(py + y) / 2} ${x} ${y}`;
-      })
-      .join("");
-  const leaf = light(p.c.accent, 0.45);
-  return (
-    `<path d="${d}" fill="none" stroke="${leaf}" stroke-width="1.5" stroke-linecap="round" opacity=".85"/>` +
-    rest
-      .map(
-        ([x, y], i) =>
-          `<ellipse cx="${x + (i % 2 ? -2.6 : 2.6)}" cy="${y - 1}" rx="2.8" ry="1.5" fill="${leaf}" opacity=".9" transform="rotate(${i % 2 ? 35 : -35} ${x + (i % 2 ? -2.6 : 2.6)} ${y - 1})"/>`,
-      )
-      .join("")
-  );
-}
 
 /** A cut gem (a diamond with a glint). */
 function gem(x: number, y: number, r: number, fill: string, line: string) {
@@ -1357,6 +1516,11 @@ const SHELLKIN_HEADWEAR: readonly string[] = [
   "nebula-crown",
 ];
 
+/** Shellkin hats too low to show over its shell straight from behind. */
+const LOW_FROM_BEHIND: ReadonlySet<PetAccessory> = new Set<PetAccessory>([
+  "top-hat",
+]);
+
 export interface PetSvgOptions {
   /** Makes the gradient ids unique where several copies share a page. */
   scope: string;
@@ -1433,6 +1597,9 @@ export function petLayers(
       back = (back ?? "") + (front ?? "");
       front = undefined;
     } else if (kind === "neck") back = front = undefined;
+    // Straight from behind, a hat that only just clears the shell would
+    // show as a stray sliver over its rim: it stays hidden.
+    if (view === "back" && LOW_FROM_BEHIND.has(acc)) back = undefined;
   }
   // Behind everything and in front of everything: what it wears. (The
   // sprout comes before a hat: a hat covers its stem, its leaves show.)

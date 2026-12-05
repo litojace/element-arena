@@ -1158,6 +1158,11 @@ export function creatureLayers(
       if (layers[part])
         layers[part] =
           `<g transform="matrix(-1 0 0 1 200 0)">${layers[part]}</g>`;
+  // Seen from behind, the tail (with all it wears) is mirrored, so it comes
+  // out on the same side of the body as from the front: the champion's
+  // left, the viewer's right from the front and left from behind.
+  if (back && layers.tail)
+    layers.tail = `<g transform="matrix(-1 0 0 1 200 0)">${layers.tail}</g>`;
   if (profile)
     for (const part of PROFILE_FACE_PARTS)
       if (layers[part])
@@ -1302,6 +1307,11 @@ export function creatureSvgRenderer(
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);
+  // Parts drawn over everything else (the tail from behind).
+  const topParts: CreaturePart[] =
+    dir === "down"
+      ? []
+      : order.slice(lastFace + 1).filter((p) => p !== "scarf");
   const group = (p: CreaturePart) =>
     `<g class="fighter-${p === "body" ? "torso" : p}">${layers[p]}</g>`;
   const ground = groundEllipse(id);
@@ -1332,7 +1342,12 @@ export function creatureSvgRenderer(
         )
           .filter((p) => !omit.includes(p))
           .map(group)
-          .join("")}</g>${omit.includes("scarf") ? "" : group("scarf")}</g>`;
+          .join(
+            "",
+          )}</g>${omit.includes("scarf") ? "" : group("scarf")}${topParts
+          .filter((p) => !omit.includes(p))
+          .map(group)
+          .join("")}</g>`;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
   };
 }

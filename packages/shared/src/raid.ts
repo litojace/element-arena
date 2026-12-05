@@ -387,7 +387,7 @@ export const RAID_ATTACKS: Record<
     tip: inMeters(
       "Spread more than 200px apart. The strike jumps up to three raiders. Voltkit absorbs it for 15 ultimate charge; Grounded prevents it jumping from you.",
     ),
-    summary: "A marked raider starts a chain. Spread out so it cannot jump.",
+    summary: "A marked raider starts a chain. Spread out so it can’t jump.",
   },
   "static-field": {
     name: "Static Field",
@@ -516,8 +516,8 @@ export const RAID_ATTACKS: Record<
   },
   undertow: {
     name: "Undertow",
-    tip: "Dash away from the whirlpool and keep walking outward. Touching its centre hurts.",
-    summary: "A whirlpool pulls everyone to the centre. Walk and dash outward.",
+    tip: "Dash away from the whirlpool and keep walking outward. Touching its center hurts.",
+    summary: "A whirlpool pulls everyone to the center. Walk and dash outward.",
   },
   prison: {
     name: "Bubble Prison",
@@ -580,7 +580,7 @@ export const RAID_ATTACKS: Record<
   "whale-song": {
     name: "Thunder Snore",
     view: "court",
-    tip: "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it is small.",
+    tip: "Stay inside the moving teal Quiet Zone until the snore ends. Everyone fits, but it’s small.",
     summary: "Follow the moving Quiet Zone for four seconds.",
   },
   "dream-sequence": {
@@ -632,7 +632,7 @@ export const RAID_ATTACKS: Record<
   "short-circuit": {
     name: "Short Circuit",
     view: "court",
-    tip: "The twins overcharge their link: a thick beam that cannot be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together.",
+    tip: "The twins overcharge their link: a thick beam that can’t be jumped. Raiders standing on the beam when it fires share its shock between them; nobody on it, and the shock arcs across the whole court. Stand on it together.",
     summary: "Stand on the overcharged beam together to share the shock.",
   },
   "umbral-prism": {
@@ -1176,7 +1176,7 @@ export const RAID_BOSS_PERKS: Partial<
     },
     halcyra: {
       skill: "Focus Shot",
-      text: "Pierces the first twin and also hits the other if it is on the line.",
+      text: "Pierces the first twin and also hits the other if it’s on the line.",
     },
     wombolder: {
       skill: "Grudge Thump",
@@ -1257,7 +1257,7 @@ export const RAID_BOSS_PERKS: Partial<
     },
     shadopus: {
       skill: "Ink Cloud",
-      text: "While you are hidden, Inkpurr's attacks never pick you as their target.",
+      text: "While you’re hidden, Inkpurr's attacks never pick you as their target.",
     },
   },
   somnara: {
@@ -1287,7 +1287,7 @@ export const RAID_BOSS_PERKS: Partial<
     },
     shadopus: {
       skill: "Ink Cloud",
-      text: "While you are hidden, Drowsy and sleep can't touch you.",
+      text: "While you’re hidden, Drowsy and sleep can't touch you.",
     },
     mossloth: {
       skill: "Sloth Time",
@@ -1335,7 +1335,7 @@ export const RAID_BOSS_CHAPTERS: Partial<
       name: "High Flight",
       objective: "Light all three braziers together to ground Lumiwick.",
       detail:
-        "Stand on a brazier for 2 seconds. Team flames last 5 seconds; solo flames last 11 seconds. Once two burn, Lumiwick rains fire on the last one: light it from its clear side. Grounding exposes Lumiwick for 5 seconds and shrinks fire patches. Melee cannot hit it in the air; ranged damage is halved. Spread out for Heat Marks.",
+        "Stand on a brazier for 2 seconds. Team flames last 5 seconds; solo flames last 11 seconds. Once two burn, Lumiwick rains fire on the last one: light it from its clear side. Grounding exposes Lumiwick for 5 seconds and shrinks fire patches. Melee can’t hit it in the air; ranged damage is halved. Spread out for Heat Marks.",
     },
     {
       name: "Blazing Sky",
@@ -2381,7 +2381,7 @@ export const raidTraitFor = (boss: RaidBossId, seed: number) => {
 export const RAID_RITES = {
   grounded: {
     name: "Grounded",
-    text: "Chain Lightning cannot jump from you. A Polarity mismatch deals normal damage to you.",
+    text: "Chain Lightning can’t jump from you. A Polarity mismatch deals normal damage to you.",
     icon: "Livewire Field",
   },
   fireproof: {
@@ -2398,7 +2398,7 @@ export const RAID_RITES = {
   },
   lucid: {
     name: "Lucid",
-    text: "Dream Bubbles cannot make you Drowsy. See the first rune of every sequence, even when someone else is the Dreamer.",
+    text: "Dream Bubbles can’t make you Drowsy. See the first rune of every sequence, even when someone else is the Dreamer.",
     icon: "Rest",
   },
   shelter: {
