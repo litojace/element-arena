@@ -192,6 +192,26 @@ describe("what it wears", () => {
       );
   });
 
+  it("dresses Ancient Grove in a cloak of leaves with a garland under its smile", () => {
+    const id = "pet-sproutling-grove";
+    // From behind: rows of leaves (each with its midrib), over its back.
+    const back = layer(id, "back", "accBack");
+    expect(
+      (back.match(/<g transform="rotate\(/g) ?? []).length,
+    ).toBeGreaterThan(15);
+    // From the front only the leaves' tips show round its sides: no moss
+    // collar standing up over its shoulders like ears.
+    for (const view of ["front", "front3q"] as PetView[])
+      expect(layer(id, view, "accBack"), view).not.toContain("<ellipse");
+    // The garland hangs below its smile (about 62), fastened in gold.
+    const front = layer(id, "front", "accFront");
+    const ys = [...front.matchAll(/M([\d.]+) ([\d.]+)/g)].map((m) =>
+      Number(m[2]),
+    );
+    expect(Math.min(...ys)).toBeGreaterThan(64);
+    expect(front).toContain(`fill="${skin(id).colors.trim}"`);
+  });
+
   it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
     const sun = skin("pet-sproutling-sunflower");
     const crown = layer(sun.id, "front", "accFront");
