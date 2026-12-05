@@ -622,7 +622,9 @@ for (const size of SIZES)
                 timeout: 10_000,
               })
               .toBeGreaterThan(0.9);
-            expect((await pet())!.lift).toBeGreaterThan(5);
+            // Off the ground: 6.8 px up (×0.85), bobbing ±1.7 px, so at
+            // least about 4.6 px at air 0.9 in the bob's trough.
+            expect((await pet())!.lift).toBeGreaterThan(3.5);
           } else {
             // As long as a flier takes to get up (a dozen frames or more).
             await expect
