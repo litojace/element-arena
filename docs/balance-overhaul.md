@@ -1182,3 +1182,42 @@ change for now. Hard on the current roster (24 games a pair, the seeds
 above): 43.1% (Mossloth) - 56.6% (Auralynx), Mystowl 44.1%. Hard, Normal
 and Easy never read the expert's hands or styles, so this branch leaves
 their numbers as they are.
+
+### Standing still on Aftershock (2026-12-05)
+
+Terradon's Aftershock shakes the ground round it for 3 s: whoever moves
+more than 50 px in half a second is hit and slowed, and a dash or jump is
+stunned. Standing still is the answer, and its text says so. Every bot
+walked out of it instead, as out of any hostile zone, and since the zone
+follows Terradon they were hit and slowed all the way. Terradon beat the
+melee champions nearly every time on both levels (Shadopus, Wombolder
+100%, Coilemur, Astrabun 98%), and no small Aftershock number changed that
+(stun 0.3 s, 4 damage, 250 px, a 0.3 s slow: all still 96 - 100%), while
+with Aftershock switched off those pairs went 17 - 58% for Terradon.
+
+The expert now plays the counterplay (`standQuakes`, one of `EXPERT_FLAGS`,
+off with `EXPERT_OFF=standQuakes`): on an opponent's Aftershock it creeps
+slower than the quake notices (80% of `quake.move` a tick) instead of
+walking out, and neither dashes nor jumps there. Hard, Normal and Easy are
+unchanged, byte for byte: their profiles don't carry the flag, so bot
+matches play as before and their round robins don't move.
+
+Whole Expert round robins, look-ahead off, random courts (`RR_COURTS=1`),
+before / after:
+
+| Seed (games a pair) | Terradon      | Range                       | Pairs at 80%+ | Pairs at 90%+ |
+| ------------------- | ------------- | --------------------------- | ------------: | ------------: |
+| 5000 (48)           | 58.8% / 42.8% | 37.3 - 58.9% / 37.3 - 61.2% |       49 / 43 |       18 / 15 |
+| 91000 (24)          | 59.8% / 40.2% | 38.7 - 59.8% / 38.5 - 60.5% |       43 / 44 |       25 / 22 |
+
+No other champion moves by more than 3.5 points; Pangrove, which meets
+Terradon most in close, is the next (58.0% to 61.2%, 56.1% to 60.5%), still
+under 65%. Terradon's pairs on seed 5000: Shadopus 100% to 85%, Wombolder
+100% to 54%, Coilemur 98% to 83%, Astrabun 98% to 77%, Auralynx 85% to 29%,
+Pangrove 83% to 29%. Terradon's Expert top was mostly bots fleeing the
+quake: it is now 40 - 43% for experts and still about 57% on Hard, both
+inside the owner's bands (35% - 65%, 42% - 58%). That gap between the
+levels is this fix, not a kit problem, so Terradon's numbers stay. Hard
+bots (what players meet) still walk out of Aftershock, so in bot matches
+Terradon keeps beating melee bots: a bot-quality note, not a balance
+target.
