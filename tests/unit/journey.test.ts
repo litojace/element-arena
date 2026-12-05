@@ -338,8 +338,10 @@ it("shows mission XP, level-ups and the actual coin reward together on the resul
   expect(spark).toContain("LEVEL UP · 1 → 3");
   expect(spark).toContain("+60 coins");
   expect(resultXp(j, "unknown", "saved")).toContain("Updating your XP");
-  expect(resultXp(j, "unknown", "saved", false)).toContain("No XP earned");
-  expect(resultXp(j, "unknown", "unavailable")).toContain("could not be saved");
+  expect(resultXp(j, "unknown", "saved", false)).toContain("No XP this time");
+  expect(resultXp(j, "unknown", "unavailable")).toContain(
+    "Couldn't save your XP",
+  );
 });
 describe("the Journey panel's rewards", () => {
   const season = (xp: number) => ({

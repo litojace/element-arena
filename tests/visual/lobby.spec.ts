@@ -1320,11 +1320,10 @@ for (const view of [
           document.querySelector(s)!.getBoundingClientRect();
         const card = r("#account-profile"),
           name = r("#account-profile .account-name"),
-          title = r("#account-profile .nav-title"),
           xp = r("#account-profile .nav-xp");
         return {
           top: name.top - card.top,
-          order: name.bottom <= title.top && title.bottom <= xp.top,
+          order: name.bottom <= xp.top,
           bottom: card.bottom - xp.bottom,
         };
       });
@@ -1334,7 +1333,7 @@ for (const view of [
       expect(rows.top, "name inside the card's top").toBeGreaterThanOrEqual(
         -0.5,
       );
-      expect(rows.order, "name, title, bar in order, apart").toBe(true);
+      expect(rows.order, "name above the bar, apart").toBe(true);
       expect(
         rows.bottom,
         "bar inside the card's bottom",

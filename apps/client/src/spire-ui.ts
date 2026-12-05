@@ -35,7 +35,7 @@ import {
   spireRoleName,
   spireZoneName,
 } from "./spire-words";
-import { menuIcon } from "./menu-icons";
+import { coinIcon, menuIcon } from "./menu-icons";
 import { raidBriefingGuide } from "./raid-briefing";
 import { soloRevives } from "./raid-solo";
 import { LIVE_COUNTDOWN, LIVE_NUMBER, LIVE_SECONDS } from "./overlay";
@@ -336,7 +336,7 @@ export function spireOverlay(state: Snapshot, me: Fighter, arena?: ArenaLoad) {
             );
     const rewards =
       coins || titles.length
-        ? `<div class="spire-rewards" role="status"><span class="ui-kicker">${t("spire.end.firstClears")}</span>${coins ? `<span class="ui-price"><i class="ui-coin" aria-hidden="true"></i><span>${coins}<span class="sr-only"> ${t("spire.coins")}</span></span></span>` : ""}${titles.map((t) => `<span class="ui-tag">${menuIcon("leaderboard")}${escape(t)}</span>`).join("")}</div>`
+        ? `<div class="spire-rewards" role="status"><span class="ui-kicker">${t("spire.end.firstClears")}</span>${coins ? `<span class="ui-price">${coinIcon()}<span>${coins}<span class="sr-only"> ${t("spire.coins")}</span></span></span>` : ""}${titles.map((t) => `<span class="ui-tag">${menuIcon("leaderboard")}${escape(t)}</span>`).join("")}</div>`
         : "";
     // This room climbs its zone again from its start; the account's
     // checkpoint moves on to the next zone once this one is conquered.

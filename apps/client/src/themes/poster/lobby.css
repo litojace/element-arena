@@ -1,6 +1,5 @@
-/* Poster's Lobby and the hub's top bar: the field takes the fighter's
-   element colour, softened (--field, tokens.css; from --fighter, which
-   ui-theme.ts writes; the game's gold before a Lobby has said); an ink slab carries the rail, the party's den stands behind
+/* Poster's Lobby and the hub's top bar: the field is the game's gold,
+   softened (--field, tokens.css), the same for every fighter; an ink slab carries the rail, the party's den stands behind
    the stage (lobby-dens.css), the cards are cream clippings. Everything else
    here is the fixed chrome (tokens.css). */
 :root[data-ui="poster"] .lobby-layer {
@@ -81,19 +80,6 @@
   padding-top: 0.34em;
   margin-top: -0.34em;
 }
-/* The title, in its tier's lettering (title-tag.ts) and in the condensed
-   face it has over heads in the Plaza: the body face at this size cut
-   every title past fourteen letters short ("MOUNTAIN CONQUE…"), and the
-   card has no room to grow. The longest titles now read in full. */
-:root[data-ui="poster"] body.hub-active .nav-title {
-  color: #bbb;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-:root[data-ui="poster"] body.hub-active #account-profile .nav-title {
-  font-family: "Barlow Condensed", "Arial Narrow", var(--font-body);
-  font-size: calc(var(--hub-card-title) + 1px);
-}
 :root[data-ui="poster"] body.hub-active #account-profile .nav-level {
   background: var(--hot-fill);
   color: #fff;
@@ -117,44 +103,64 @@
   letter-spacing: 0;
 }
 /* The balance, bare: the coin and the number on the top bar with no ink
-   pill (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option F). The
-   button keeps its size (34 px on a phone, where phone-fit.css's ::after
-   reaches 44 for a finger; 40 px on a desktop). On the Lobby (and the Shop and every screen
-   over it) the bar stands on the element colour, always light, where gold
-   or cream words fail AA (poster-contrast.spec), so the number is ink; the
-   coin beside it stays gold with the ink outline and says what it is. On
-   the Plaza the bar stands on the scene, light and dark, so the number is
-   the coin's gold with the bare ink edge. (The ids and classes outweigh
-   ui/aero.css's glass and its Low graphics rule.) */
+   pill (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: option F; 4 Dec:
+   the flat coin "P1" and the number "X2"). The coin is the game's one coin
+   (menu-icons.ts, COIN_ART) with the gear's hard shadow. The number is
+   Anton, slanted as the Lobby's buttons are, in the coin's gold with a 2 px
+   ink outline and the gear's shadow, so it reads on the Lobby's light
+   field, the Plaza's grass and its night alike: the outline is the
+   backdrop its gold is measured on (poster-contrast.spec, "outlined").
+   The button keeps its height (34 px on a phone, where phone-fit.css's
+   ::after reaches 44 for a finger; 40 px on a desktop) and a fixed width
+   (below), so the LOBBY/PLAZA switch beside it never moves. (The ids and
+   classes outweigh ui/aero.css's glass and its Low graphics rule.) */
 :root[data-ui="poster"] body.hub-active #account-coins > .coin-chip {
-  gap: 6px;
+  gap: 8px;
+  /* No pill to pad: only the coin's shadow and the number's edge. */
+  padding: 0 6px;
   border: 0;
   background: none;
   box-shadow: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  /* What it holds inherits this (its screen reader's "coins" too). */
+  /* Ink: what it holds inherits this, its screen reader's "coins" too
+     (on the light field). The number sets its own gold. */
   color: var(--ink);
-}
-:root[data-ui="poster"] body.hub-active.hub-plaza #account-coins > .coin-chip {
-  color: var(--tx-coin);
 }
 :root[data-ui="poster"]
   body.hub-active
   #account-coins
   .coin-chip
   :is(.button-icon, .button-icon svg) {
-  width: 24px;
-  height: 24px;
-  filter: var(--bare-icon-edge);
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
 }
 :root[data-ui="poster"] body.hub-active #account-coins .coin-chip b {
-  color: var(--ink);
-  font-size: calc(19px * var(--text-scale, 1));
-}
-:root[data-ui="poster"] body.hub-active.hub-plaza #account-coins .coin-chip b {
+  display: inline-block;
   color: var(--tx-coin);
-  text-shadow: var(--bare-word-edge);
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(22px * var(--text-scale, 1));
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-shadow: none;
+  transform: skewX(-10deg);
+  /* --bare-icon-edge's outline twice (2 px), then its shadow. */
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
+}
+@media (max-height: 500px), (max-width: 760px) {
+  :root[data-ui="poster"] body.hub-active #account-coins > .coin-chip {
+    padding: 0 4px;
+  }
+  :root[data-ui="poster"] body.hub-active #account-coins .coin-chip b {
+    font-size: calc(20px * var(--text-scale, 1));
+  }
 }
 :root[data-ui="poster"]
   body.hub-active

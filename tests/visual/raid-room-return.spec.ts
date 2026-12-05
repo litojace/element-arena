@@ -116,7 +116,7 @@ for (const viewport of [
       });
       await page.click("#exit-room");
       await expect(page.locator("#toast")).toContainText(
-        "Could not leave the room yet",
+        "Couldn't leave the room yet",
       );
       await expect(page.locator("dialog[open] .settings-screen")).toBeVisible();
       await expect(page.locator(".rh-room")).toHaveCount(0);

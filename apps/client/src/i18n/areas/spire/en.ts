@@ -142,21 +142,21 @@ export const spire = {
   // The Climb tab.
   "spire.climb.yours": "The Spire is yours!",
   "spire.climb.yoursText":
-    "All {zones} zones and {floors} floors conquered. Pick a zone to climb again.",
+    "All {zones} zones and {floors} floors conquered. Pick a zone for a victory lap.",
   "spire.climb.note.one":
-    "{n} climb · Checkpoint {checkpoint}. Floor previews do not change where a climb starts.",
+    "{n} climb · Checkpoint {checkpoint}. Floor previews don't change where a climb starts.",
   "spire.climb.note.other":
-    "{n} climbs · Checkpoint {checkpoint}. Floor previews do not change where a climb starts.",
+    "{n} climbs · Checkpoint {checkpoint}. Floor previews don't change where a climb starts.",
   "spire.how.title": "How to play",
   "spire.how.waves": "Waves of Echoes.",
   "spire.how.wavesText":
-    "Shadow copies of the champions, with their whole kits. Beat every wave to open the stairs.",
+    "Shadow copies of the champions, whole kits included. Beat every wave to open the stairs.",
   "spire.how.blessing": "A blessing a floor.",
   "spire.how.blessingText":
-    "After each floor, pick one of three. They stack, and last until the climb ends.",
+    "After each floor, pick one of three. They stack and stay until the climb ends.",
   "spire.how.saved": "Every floor counts.",
   "spire.how.savedText":
-    "A cleared floor is saved at once and pays its first-clear reward, even if the climb ends later.",
+    "A cleared floor is saved right away, first-clear reward and all, even if the climb ends later.",
   "spire.how.zone": "One zone a climb.",
   "spire.how.zoneText":
     "A new climb starts at the first floor of the zone you pick, with no blessings, and ends at its boss. Conquer a zone to open the next; you can always climb an earlier one again. Everyone in a party needs the zone's checkpoint.",
@@ -173,7 +173,7 @@ export const spire = {
   "spire.floors.range": "floors {from}–{top}",
   "spire.floors.listLabel": "Floors of the Spire, Zone {zone}",
   "spire.blessings.note":
-    "After every floor each climber picks one of three. Picking one you hold stacks it. Blessings end with the climb.",
+    "After every floor each climber picks one of three. Pick one you already hold and it stacks. Blessings end with the climb.",
   "spire.blessings.stacks": "{tag} · stacks {n}× · {values}",
 
   // The Lobby's Spire card.
@@ -194,12 +194,12 @@ export const spire = {
   "spire.brief.floorLabel": "Floor briefing",
   "spire.brief.bossLabel": "Boss floor briefing",
   "spire.brief.lead":
-    "Echoes are shadow copies of the champions, with their whole kits. Read their wind-ups as you would in a match, and beat every wave to open the stairs.",
+    "Echoes are shadow copies of the champions, whole kits included. Read their wind-ups like you would in a match, and beat every wave to open the stairs.",
   "spire.brief.bossLead": "The top of {zone}: {lead}",
   "spire.brief.newAttacks": "New attacks",
   "spire.brief.readsYou": "It reads you.",
   "spire.brief.blessingsFight":
-    "Your {blessings} fight with you. You pick one more before the fight.",
+    "Your {blessings} fight alongside you. Pick one more before the fight.",
   "spire.brief.blessingsWord": "blessings",
   "spire.brief.blessingAfter":
     "After each floor you pick a {blessing}. They stack until the climb ends.",
@@ -211,7 +211,8 @@ export const spire = {
     "Every floor you clear is {saved}, with its first-clear reward.",
   "spire.brief.savedWord": "saved at once",
   "spire.brief.reviveOne": "One self-revive in this fight.",
-  "spire.brief.reviveNone": "No self-revive in this fight: dodge carefully.",
+  "spire.brief.reviveNone":
+    "No self-revive this fight, so dodge like you mean it.",
   "spire.brief.reviveAlly": "Stand beside a fallen ally to revive them.",
   "spire.brief.reviveFloor": "One self-revive on each floor.",
   "spire.brief.defeatEnds": "A defeat ends the climb.",
@@ -257,7 +258,7 @@ export const spire = {
 
   // A pause, and the results.
   "spire.paused.title": "A teammate disconnected",
-  "spire.paused.text": "The climb is paused while they reconnect.",
+  "spire.paused.text": "Climb on hold while they reconnect. Hang tight.",
   "spire.end.summit": "Zone {zone} conquered — the Spire is yours!",
   "spire.end.conquered": "Zone {zone} conquered!",
   "spire.end.cleared": "Floor {floor} cleared!",
@@ -265,17 +266,17 @@ export const spire = {
   "spire.end.echoesHeld": "The Echoes held floor {floor}",
   "spire.end.saving": "Saving your floors…",
   "spire.end.saveFailed":
-    "Some floors could not be saved. Your climb records have not been updated.",
+    "Some floors couldn't be saved, so your climb records didn't update.",
   "spire.end.saved.one": "✓ {n} floor saved to your account.",
   "spire.end.saved.other": "✓ {n} floors saved to your account.",
   "spire.end.firstClears": "First clears",
   "spire.end.defeated": "{boss} defeated.",
   "spire.end.zoneYours": "{zone} is yours.",
   "spire.end.nextZone":
-    "Zone {zone} opens at floor {floor}: pick it in the Spire to climb on.",
+    "Zone {zone} is open from floor {floor}: pick it in the Spire and keep climbing.",
   "spire.end.moreSoon": "More floors are coming.",
   "spire.end.summitText":
-    "You stand on the summit: all {n} zones of the Spire are conquered. Climb any of them again from the Spire.",
+    "You made the summit: all {n} zones of the Spire conquered. Iconic. Climb any again from the Spire.",
   "spire.end.best": "Best floor",
   "spire.end.checkpoint": "Checkpoint",
   "spire.end.time": "Climb time",
@@ -300,13 +301,13 @@ export const spire = {
   "spire.hud.reeling": "REELING · HIT IT NOW",
   "spire.down.cause": "Downed by the Echoes",
   "spire.down.tip":
-    "Watch an Echo's wind-up and dodge it, as you would in a match.",
+    "Watch for an Echo's wind-up and dodge it, just like in a match.",
   "spire.cue.bossCleared": "{boss} kneels! Floor {floor} cleared.",
   "spire.cue.cleared": "Floor {floor} cleared! The stairs open…",
   "spire.cue.reels": "The captain reels — hit it now!",
   "spire.cue.borrowed": "Echo Captain · it borrowed {borrowed}",
   "spire.cue.spawning": "Echoes are taking shape — get ready!",
-  "spire.cue.waveBeaten": "Wave beaten — more are coming!",
+  "spire.cue.waveBeaten": "Wave down — more on the way!",
   "spire.cue.climbFloor": "The Spire · Floor {floor}: {name}",
   "spire.cue.floor": "Floor {floor}: {name}",
   "spire.cue.waits": "Floor {floor}: {boss} waits at the top.",

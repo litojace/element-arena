@@ -12,12 +12,12 @@
 export const players = {
   // Shared by the screens.
   "players.retry": "Try again",
-  "players.moment": "One moment…",
+  "players.moment": "Just a sec…",
   "players.loading": "Loading…",
   "players.failed": "That didn't work. Try again.",
   "players.cancel": "Cancel",
   "players.save": "Save",
-  "players.wait": "Please wait…",
+  "players.wait": "Hang tight…",
 
   // Player card (profile-view.ts, profile.ts, profile-card.ts).
   "players.card": "Player card",
@@ -79,12 +79,12 @@ export const players = {
 
   "players.avatar": "Avatar",
   "players.avatar.note":
-    "Who you are, whatever fighter you play · saved at once",
+    "The real you, whatever fighter you play · saved instantly",
   "players.avatar.style": "Avatar style",
   "players.avatar.style.soft-3d": "Soft 3D",
   "players.avatar.style.anime-2d": "Anime 2D",
   "players.avatar.style.expressions": "Expressions",
-  "players.avatar.on": "Avatar on. Other players see it now.",
+  "players.avatar.on": "Avatar on. Everyone sees it now.",
   "players.photo.needAccount": "Make an account to use your own picture.",
   "players.photo.worn": "Your picture, worn now",
   "players.photo.title": "Your own picture",
@@ -94,14 +94,14 @@ export const players = {
   "players.photo.use": "Use my photo",
   "players.photo.choose": "Choose a photo",
   "players.photo.making": "Making your picture…",
-  "players.photo.on": "Picture on. Other players see it now.",
+  "players.photo.on": "Picture on. Everyone sees it now.",
 
   "players.titles.title": "Title",
-  "players.titles.note": "Tap to wear it · saved at once",
+  "players.titles.note": "Tap to wear it · saved instantly",
   "players.titles.none": "No title",
   "players.titles.empty":
-    "Earn titles from ranks, raids, achievements and events. They show up here.",
-  "players.titles.on": "Title on. Other players see it now.",
+    "Titles from ranks, raids, achievements and events land here.",
+  "players.titles.on": "Title on. Everyone sees it now.",
   "players.titles.off": "Title off.",
 
   "players.journey": "Journey",
@@ -136,7 +136,7 @@ export const players = {
   "players.name.newShort": "New",
   "players.name.next": "Next change",
   "players.name.inDays": "in {days} days",
-  "players.name.changed": "Name changed. Everyone sees {name} now.",
+  "players.name.changed": "Fresh name! Everyone sees {name} now.",
 
   "players.delete": "Delete account",
   "players.delete.note": "Remove your account and its data",
@@ -181,7 +181,7 @@ export const players = {
   "players.friends.status.matchAs": "In a match as {fighter}",
   "players.friends.status.roomOpen": "In a room · open to join",
   "players.friends.status.room": "In a room",
-  "players.friends.status.practice": "Practising",
+  "players.friends.status.practice": "Practicing",
   "players.friends.status.plaza": "In the Plaza",
   "players.friends.status.partyOpen": "Open party · {n}/{max}",
   "players.friends.status.party": "In a party · {n}/{max}",
@@ -260,13 +260,13 @@ export const players = {
   "players.friends.copyCode": "Copy your friend code",
   "players.friends.shareCode": "Share your friend code",
   "players.friends.shareTitle": "Add me in TussleTails",
-  "players.friends.shareText": "Add me in TussleTails with friend code {code}",
+  "players.friends.shareText": "Add me in TussleTails! My friend code: {code}",
   "players.friends.copiedShare": "Code copied: paste it to your friend.",
   "players.friends.copied": "Friend code copied.",
   "players.friends.codeIs": "Your friend code is {code}.",
   "players.friends.noParties": "Parties are unavailable.",
   "players.friends.askFailed": "Couldn't ask. Try again.",
-  "players.friends.joinedParty": "You joined the party.",
+  "players.friends.joinedParty": "You're in the party!",
   "players.friends.askSent": "Asked. Your friend will answer on their screen.",
   "players.friends.inviteFailed": "Couldn't send the invite. Try again.",
   "players.friends.roomInviteSent": "Room invite sent.",
@@ -274,9 +274,9 @@ export const players = {
   "players.friends.pinNotSaved":
     "Pinned for this visit: your browser couldn't save it.",
   "players.friends.removed": "Friend removed.",
-  "players.friends.nowFriends": "You're now friends.",
+  "players.friends.nowFriends": "You're friends now!",
   "players.friends.declined": "Request declined.",
-  "players.friends.cancelled": "Request cancelled.",
+  "players.friends.cancelled": "Request canceled.",
   "players.friends.isBlocked": "{name} is blocked.",
   "players.friends.thisPlayer": "this player",
   "players.friends.unblocked": "Unblocked.",
@@ -304,7 +304,7 @@ export const players = {
     "Reaching a new tier also gives you a {shield}: the first loss that would drop you out of the tier holds you on its first step instead.",
   "players.ranks.rules.shieldWord": "shield",
   "players.ranks.rules.season":
-    "Each month is a season. At its end you get that month's badge for the best tier you reached in it, and coins: Spark {spark}, up to Legend {legend}. Then everyone's rating moves a quarter of the way back towards 1000, so a new season is a fresh race. Titles you've earned stay, old ones too.",
+    "Each month is a season. At its end you get that month's badge for the best tier you reached in it, and coins: Spark {spark}, up to Legend {legend}. Then everyone's rating moves a quarter of the way back toward 1000, so a new season is a fresh race. Titles you've earned stay, old ones too.",
   "players.ranks.shield": "Shield ready",
   "players.ranks.shield.more": "· holds one loss",
   "players.ranks.season.now":
@@ -316,7 +316,7 @@ export const players = {
   "players.ranks.season.placing":
     "Finish your {n} placement matches against players, then reach {tier} for a season badge and {coins} coins.",
   "players.ranks.season.pays": "What each tier pays at the season's end",
-  "players.ranks.season.none": "No season badges yet.",
+  "players.ranks.season.none": "No season badges yet. Go get one!",
 
   // The Weekend Cup (ranks-view.ts cupPanel; docs/weekend-cup.md).
   "players.cup.title": "Weekend Cup",
