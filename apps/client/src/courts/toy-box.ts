@@ -145,13 +145,25 @@ function shapePath(
 // ── floorboards (world-anchored, so every strip that shows them agrees) ──
 const PL = 28;
 const rowLen = (row: number) => 210 + hash(row, 1) * 230;
-function boardColor(wx: number, wy: number, fine: boolean): RGB {
+/** Where a row's s-th butt joint falls (world x, on an even px). */
+const jointX = (s: number, len: number, off: number) =>
+  2 * Math.round((s * len - off) / 2);
+/**
+ * The boards' grain at a world point, as a light or dark wash over the board's
+ * flat tone: streaks along the board, slow growth rings, fine pores.
+ */
+function boardGrain(
+  wx: number,
+  wy: number,
+  fine: boolean,
+): [number, number, number, number] {
   const row = Math.floor(wy / PL);
   const len = rowLen(row),
     off = hash(row, 2) * len;
-  const seg = Math.floor((wx + off) / len);
-  const u = wx + off - seg * len,
-    v = (wy - row * PL) / PL;
+  let seg = Math.floor((wx + off) / len);
+  if (wx < jointX(seg, len, off)) seg--;
+  else if (wx >= jointX(seg + 1, len, off)) seg++;
+  const u = wx - jointX(seg, len, off);
   const streak = valueNoise(u / 130 + seg * 7.1, wy / 2.4, 5);
   const ring =
     0.5 +
@@ -160,17 +172,17 @@ function boardColor(wx: number, wy: number, fine: boolean): RGB {
         wy * 0.55 + valueNoise(u / 200, wy / 34 + seg, 9) * 14 + seg * 2.3,
       );
   const pore = fine ? valueNoise(wx / 7, wy / 1.3, 13) - 0.5 : 0;
-  let t =
-    0.3 +
-    hash(row, seg, 3) * 0.42 +
-    (streak - 0.5) * 0.3 +
-    (ring - 0.5) * 0.12 +
-    pore * 0.08;
-  const edge = Math.min(v, 1 - v);
-  if (edge < 0.1) t -= (0.1 - edge) * 2;
-  return ramp(BOARDS, t);
+  const v = (streak - 0.5) * 0.3 + (ring - 0.5) * 0.12 + pore * 0.08;
+  return v > 0
+    ? [255, 236, 200, Math.round(v * 420)]
+    : [70, 38, 18, Math.round(-v * 380)];
 }
-/** Boards over a world rect, drawn at (world + o): grain, seams and butt joints. */
+/**
+ * Boards over a world rect, drawn at (world + o). Every piece is anchored to
+ * the world (rows of PL from y 0, each row's joints from its hash) and drawn
+ * as vectors, so the floor, apron and surround agree at any bake density:
+ * flat board tones, the grain washed over them, eased edges, seams, joints.
+ */
 function boards(
   c: Ctx,
   x0: number,
@@ -181,37 +193,74 @@ function boards(
   oy: number,
   cell: number,
 ) {
-  texture(c, x0 + ox, y0 + oy, w, h, cell, (lx, ly) =>
-    boardColor(lx - ox, ly - oy, cell <= 2),
-  );
+  const fine = cell <= 2;
+  const r0 = Math.floor(y0 / PL),
+    r1 = Math.floor((y0 + h) / PL);
+  const each = (
+    fn: (row: number, y: number, len: number, off: number) => void,
+  ) => {
+    for (let row = r0; row <= r1; row++) {
+      const len = rowLen(row);
+      fn(row, row * PL + oy, len, hash(row, 2) * len);
+    }
+  };
   c.save();
   c.beginPath();
   c.rect(x0 + ox, y0 + oy, w, h);
   c.clip();
-  const lw = cell <= 2 ? 1 : 2;
-  for (let row = Math.floor(y0 / PL); row * PL <= y0 + h; row++) {
-    const y = row * PL + oy;
-    c.fillStyle = "rgba(52,28,14,0.6)";
-    c.fillRect(x0 + ox, y - lw * 0.6, w, lw * 1.3);
-    c.fillStyle = "rgba(255,230,190,0.16)";
-    c.fillRect(x0 + ox, y + lw * 0.8, w, lw);
-    const len = rowLen(row),
-      off = hash(row, 2) * len;
+  // Each board's own tone.
+  each((row, y, len, off) => {
     for (let s = Math.floor((x0 + off) / len); s * len - off <= x0 + w; s++) {
-      const x = s * len - off + ox;
-      c.fillStyle = "rgba(52,28,14,0.55)";
-      c.fillRect(x - lw * 0.6, y + 1, lw * 1.3, PL - 1.5);
-      c.fillStyle = "rgba(255,230,190,0.14)";
-      c.fillRect(x + lw * 0.8, y + 1, lw, PL - 1.5);
-      if (cell <= 2)
-        for (const dx of [-8, 8]) {
-          ellipse(c, x + dx, y + PL * 0.5, 1.6, 1.3);
-          c.fillStyle = "rgba(70,38,18,0.45)";
-          c.fill();
-        }
+      const a = jointX(s, len, off),
+        b = jointX(s + 1, len, off);
+      c.fillStyle = css(ramp(BOARDS, 0.3 + hash(row, s, 3) * 0.42));
+      c.fillRect(a + ox, y, b - a, PL);
     }
-  }
+  });
+  texture(c, x0 + ox, y0 + oy, w, h, cell, (lx, ly) =>
+    boardGrain(lx - ox, ly - oy, fine),
+  );
+  // Eased edges: each board darkens toward its long sides.
+  each((_row, y) => {
+    const g = c.createLinearGradient(0, y, 0, y + PL);
+    g.addColorStop(0, "rgba(60,30,12,0.3)");
+    g.addColorStop(0.1, "rgba(60,30,12,0)");
+    g.addColorStop(0.9, "rgba(60,30,12,0)");
+    g.addColorStop(1, "rgba(60,30,12,0.3)");
+    c.fillStyle = g;
+    c.fillRect(x0 + ox, y, w, PL);
+  });
+  // Seams and butt joints: the same world px at every density, on even world
+  // px so a half-density bake keeps them crisp.
+  each((_row, y, len, off) => {
+    c.fillStyle = "rgba(52,28,14,0.42)";
+    c.fillRect(x0 + ox, y - 2, w, 2);
+    c.fillStyle = "rgba(255,230,190,0.09)";
+    c.fillRect(x0 + ox, y, w, 2);
+    for (let s = Math.floor((x0 + off) / len); s * len - off <= x0 + w; s++) {
+      const x = jointX(s, len, off) + ox;
+      c.fillStyle = "rgba(52,28,14,0.38)";
+      c.fillRect(x - 2, y, 2, PL - 2);
+      c.fillStyle = "rgba(255,230,190,0.08)";
+      c.fillRect(x, y, 2, PL - 2);
+      for (const dx of [-8, 8]) {
+        ellipse(c, x + dx, y + PL * 0.5, 1.6, 1.3);
+        c.fillStyle = "rgba(70,38,18,0.45)";
+        c.fill();
+      }
+    }
+  });
   c.restore();
+}
+
+/** The shelf and the wall's foot shade the boards just in front of them (world x0..x1, drawn at +o). */
+function wallShade(c: Ctx, x0: number, x1: number, ox: number, oy: number) {
+  const g = c.createLinearGradient(0, oy + WALL_FOOT, 0, oy + WALL_FOOT + 30);
+  g.addColorStop(0, "rgba(30,18,10,0.42)");
+  g.addColorStop(0.35, "rgba(30,18,10,0.2)");
+  g.addColorStop(1, "rgba(30,18,10,0)");
+  c.fillStyle = g;
+  c.fillRect(x0 + ox, oy + WALL_FOOT, x1 - x0, 30);
 }
 
 /** The painted skirting along the back wall (world y 0..WALL_FOOT), for world x0..x1 drawn at +o. */
@@ -824,7 +873,7 @@ function windowLight(c: Ctx) {
   l.scale(q, q);
   for (const [x0, w] of WINDOWS) {
     const top = WALL_FOOT,
-      run = 330,
+      run = 220,
       bottom = H - 30;
     l.save();
     poly(l, [
@@ -913,8 +962,6 @@ function floor(c: Ctx, layout: CourtLayout) {
   const pieces = layout.obstacles;
   shadowLayer(c, (s) => {
     for (const f of pieces) pieceShadow(s, f);
-    // The toy shelf along the back wall.
-    s.fillRect(0, 0, W, WALL_FOOT + SUN.y * 90 + 3);
   });
   for (const f of pieces)
     contact(
@@ -928,7 +975,7 @@ function floor(c: Ctx, layout: CourtLayout) {
   windowLight(c);
   // The wall's foot: the shelf's painted plinth.
   skirting(c, 0, W, 0, 0);
-  contact(c, 0, WALL_FOOT, W, 22, 0.3);
+  wallShade(c, 0, W, 0, 0);
   roomGrade(c, 0, 0, W, H, 0, 0);
   // A lens falloff on the rug only, so the boards at its sides meet the surround's evenly.
   c.save();
@@ -2641,8 +2688,8 @@ function surround(c: Ctx) {
   // The wall beside the stands and beyond, and the floorboards.
   wallpaper(c, SR.x, SR.y, SR.w, -SR.y, ox, oy);
   boards(c, SR.x, WALL_FOOT, SR.w, SR.h + SR.y - WALL_FOOT, ox, oy, 6);
-  shadowLayer(c, (s) => s.fillRect(0, oy, SR.w, WALL_FOOT + 8), 0.35, 6);
   skirting(c, SR.x, SR.x + SR.w, ox, oy);
+  wallShade(c, SR.x, SR.x + SR.w, ox, oy);
   // The shelf's ends shade the wallpaper beside them.
   for (const [x, d] of [
     [0, -26],
