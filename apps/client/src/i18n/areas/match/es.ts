@@ -147,5 +147,7 @@ const lines: Lines<typeof match> = {
   "match.arena.ember-forge.tip": "Cuatro fogones se encienden por parejas cada 8 segundos (brillan antes). Salta o apártate para no quemarte.",
   "match.arena.shifting-ruins.name": "Caja de Juguetes",
   "match.arena.shifting-ruins.tip": "La caja de juguetes del centro sube 7 segundos y se hunde 5. Tiembla antes, así que la cobertura va y viene.",
+  "match.arena.crystal-hollow.name": "Gruta de Cristal",
+  "match.arena.crystal-hollow.tip": "Aquí no hay trampas, solo pilares de cristal en X. Cada esquina es un escondite… también para ellos.",
 };
 export default lines;

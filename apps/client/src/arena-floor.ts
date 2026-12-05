@@ -210,6 +210,16 @@ export const FLOOR_PALETTES: Record<
     pillar: [0x7f6f55, 0x968566, 0xc9b892],
     lines: 0xfbf3df,
   },
+  "crystal-hollow": {
+    surround: 0x1c1830,
+    blades: [0x3b3560, 0x2a2548, 0x4d4778],
+    grout: 0x191528,
+    tones: [0x3d3858, 0x433d60, 0x373250, 0x494366],
+    speck: 0x2b2742,
+    moss: 0x3f7f8a,
+    pillar: [0x4b3f7a, 0x6a5aa8, 0xb8a6f0],
+    lines: 0xd9d2ff,
+  },
 };
 export function paintArenaFloor(
   g: FloorPainter,

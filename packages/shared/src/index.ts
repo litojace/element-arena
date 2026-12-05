@@ -4794,6 +4794,7 @@ export type ArenaId =
   | "tide-pools"
   | "ember-forge"
   | "shifting-ruins"
+  | "crystal-hollow"
   /** Tidewyrm's raid arena (not in the PvP rotation). */
   | "lagoon"
   /** Gloomshade's raid arena (not in the PvP rotation). */
@@ -4961,6 +4962,20 @@ const TOYS: Rect[] = pairs(
   // The toy train.
   { x: 660, y: 150, w: 280, h: 50 },
 );
+/**
+ * Crystal Hollow: crystal pillars on the two diagonals, an X of small cover
+ * with many corners and a gap between every pair, and no hazard (its cover is
+ * its identity). Two small crystals keep the very middle from being open.
+ */
+const CRYSTALS: Rect[] = pairs(
+  // From the top-left corner in to the middle.
+  { x: 440, y: 170, w: 70, h: 70 },
+  { x: 560, y: 280, w: 60, h: 60 },
+  { x: 680, y: 380, w: 50, h: 50 },
+  // From the bottom-left corner in to the middle.
+  { x: 460, y: 600, w: 60, h: 80 },
+  { x: 640, y: 540, w: 50, h: 50 },
+);
 /** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
 const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
 const pond = (x: number, y: number, offset: number): Hazard => ({
@@ -5016,6 +5031,14 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     shifting: { rect: TOY_BOX, up: 7, down: 5, warn: 1 },
     hazards: [],
   },
+  "crystal-hollow": {
+    id: "crystal-hollow",
+    name: "Crystal Hollow",
+    tip: "No hazards, just crystal pillars in an X. Every corner is a hiding spot, for them too.",
+    obstacles: CRYSTALS,
+    spawns: PVP_SPAWNS,
+    hazards: [],
+  },
   lagoon: {
     id: "lagoon",
     name: "Lagoon Court",
@@ -5060,19 +5083,32 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   },
 };
 /**
- * The court data a build must know to be sent this server's courts
- * (apps/client/src/networking/client-caps.ts): 1 drew the four courts as
- * they were laid out first; 2 draws the redesigned four. A room with a seat
- * below it plays the legacy courts (LEGACY_ARENAS). Each new court raises it.
+ * The court data this build knows (apps/client/src/networking/client-caps.ts,
+ * sent at connect): 1 drew the four courts as they were laid out first; 2
+ * draws the redesigned four; 3 also Crystal Hollow. Each new court raises it.
  */
-export const COURTS_VERSION = 2;
+export const COURTS_VERSION = 3;
+/** The court data a room needs for the redesigned layouts: a room with a
+ * seat below it plays the legacy courts (LEGACY_ARENAS). */
+export const REDESIGNED_COURTS = 2;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",
   "tide-pools",
   "ember-forge",
   "shifting-ruins",
+  "crystal-hollow",
 ];
+/** The court data a build needs to draw a court that came after the first
+ * four (older builds don't know its id, its art or its name). */
+const COURT_SINCE: Partial<Record<ArenaId, number>> = {
+  "crystal-hollow": 3,
+};
+/** The courts a room can draw when its oldest seat knows court data
+ * `version` (0 for a build that sends none: the first four, as legacy). */
+export function courtPool(version: number): ArenaId[] {
+  return ARENA_ROTATION.filter((id) => (COURT_SINCE[id] ?? 0) <= version);
+}
 /** A court for the next match: any in the pool but the room's last one. */
 export function drawCourt(
   pool: readonly ArenaId[],

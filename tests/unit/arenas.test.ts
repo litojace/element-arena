@@ -5,6 +5,8 @@ import { createRaidArena } from "../../apps/server/src/raid-bosses";
 import {
   ARENAS,
   ARENA_ROTATION,
+  COURTS_VERSION,
+  courtPool,
   LEGACY_ARENAS,
   CHARACTERS,
   OBSTACLES,
@@ -63,6 +65,38 @@ describe("arenas", () => {
     // Rooms that don't rotate (tests, practice) stay on the original court.
     expect(new Arena("PLAIN").arenaId).toBe("classic");
   });
+  it("a room draws only the courts its oldest build knows", () => {
+    const a = new Arena("POOL");
+    a.rotateArenas = true;
+    a.add("one", "One", "voltkit");
+    a.add("two", "Two", "tidefin");
+    // A build from before Crystal Hollow: the redesigned four, never the new
+    // court (it has no art or name for it), and not the legacy layouts.
+    a.courtsVersion = (id) => (id === "two" ? 2 : COURTS_VERSION);
+    const seen = new Set<ArenaId>();
+    for (let i = 0; i < 60; i++) {
+      a.start();
+      expect(a.legacyCourts).toBe(false);
+      seen.add(a.arenaId);
+    }
+    expect([...seen].sort()).toEqual(courtPool(2).sort());
+    expect(seen.has("crystal-hollow")).toBe(false);
+    // An old build: the first four, as they were.
+    a.courtsVersion = (id) => (id === "two" ? 0 : COURTS_VERSION);
+    for (let i = 0; i < 30; i++) {
+      a.start();
+      expect(a.legacyCourts).toBe(true);
+      expect(a.arenaId).not.toBe("crystal-hollow");
+    }
+    // Everyone up to date: Crystal Hollow comes up too.
+    a.courtsVersion = () => COURTS_VERSION;
+    seen.clear();
+    for (let i = 0; i < 60; i++) {
+      a.start();
+      seen.add(a.arenaId);
+    }
+    expect(seen.has("crystal-hollow")).toBe(true);
+  });
   it("calm and practice rooms still play Classic", () => {
     const calm = new Arena("CALM");
     calm.rotateArenas = true;
@@ -86,7 +120,7 @@ describe("arenas", () => {
     a.rotateArenas = true;
     a.add("one", "One", "voltkit");
     a.add("two", "Two", "tidefin");
-    a.courtsCapable = (id) => id !== "two";
+    a.courtsVersion = (id) => (id === "two" ? 0 : COURTS_VERSION);
     a.start();
     expect(a.legacyCourts).toBe(true);
     // New builds in the room draw what the server plays, even once the
@@ -95,7 +129,7 @@ describe("arenas", () => {
     expect(a.snapshot().court?.obstacles).toBe(legacy.obstacles);
     expect(a.snapshot().court?.hazards).toBe(legacy.hazards);
     expect(a.snapshot().rushGoals).toBeUndefined();
-    a.courtsCapable = () => true;
+    a.courtsVersion = () => COURTS_VERSION;
     a.start();
     expect(a.legacyCourts).toBe(false);
     const def = ARENAS[a.arenaId];
@@ -122,7 +156,7 @@ describe("arenas", () => {
     const a = createRaidArena("CAPRAID", "tidewyrm");
     a.rotateArenas = true;
     a.add("one", "One", "voltkit");
-    a.courtsCapable = () => false;
+    a.courtsVersion = () => 0;
     a.start();
     expect(a.snapshot().court).toBeUndefined();
     expect(a.legacyCourts).toBe(false);
@@ -133,7 +167,7 @@ describe("arenas", () => {
     a.add("one", "One", "voltkit");
     a.add("b", "Bot", "tidefin");
     a.bots.set("b", new BotBrain("b", "normal", 1));
-    a.courtsCapable = (id) => id === "one";
+    a.courtsVersion = (id) => (id === "one" ? COURTS_VERSION : 0);
     a.start();
     expect(a.legacyCourts).toBe(false);
   });
@@ -168,7 +202,7 @@ describe("arenas", () => {
     a.mutators = new Set(["rush"]) as never;
     a.add("one", "One", "voltkit");
     a.add("two", "Two", "tidefin");
-    a.courtsCapable = (id) => id === "one";
+    a.courtsVersion = (id) => (id === "one" ? COURTS_VERSION : 0);
     a.start();
     expect(a.players.map((p) => [p.x, p.y])).toEqual([
       [260, 450],

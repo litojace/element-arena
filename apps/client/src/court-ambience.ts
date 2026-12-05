@@ -79,6 +79,9 @@ export class CourtAmbience {
     } else if (id === "ember-forge") {
       layer("hum", "lowpass", 120, 1.2, 0.08);
       layer("simmer", "bandpass", 1100, 0.9, 0.012);
+    } else if (id === "crystal-hollow") {
+      layer("cave", "lowpass", 170, 0.8, 0.05);
+      layer("air", "bandpass", 2400, 0.6, 0.004);
     } else {
       layer("room", "lowpass", 300, 0.5, 0.02);
     }
@@ -139,6 +142,17 @@ export class CourtAmbience {
           at += 0.22 + Math.random() * 0.12;
         }
         this.wave = t + 9 + Math.random() * 6;
+      }
+    } else if (this.id === "crystal-hollow") {
+      // Water drips in the dark; now and then the crystals ring together.
+      set("cave", 0.035 + Math.random() * 0.03, 1.4);
+      if (t >= this.wave) {
+        this.chime(t, 1900 + Math.random() * 900);
+        if (Math.random() < 0.3) {
+          const ring = [2637, 3136, 3520];
+          ring.forEach((f, k) => this.chime(t + 0.5 + k * 0.16, f));
+        }
+        this.wave = t + 2 + Math.random() * 3.5;
       }
     }
   }

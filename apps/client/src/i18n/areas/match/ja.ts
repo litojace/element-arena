@@ -143,5 +143,7 @@ const lines: Lines<typeof match> = {
   "match.arena.ember-forge.tip": "4つのコンロが8秒ごとに2つずつ火を噴く(先に光る)。ジャンプか離れてやけどを避けよう。",
   "match.arena.shifting-ruins.name": "おもちゃ箱",
   "match.arena.shifting-ruins.tip": "真ん中のおもちゃ箱は7秒出て5秒沈む。先に揺れるから、遮蔽物は出たり消えたり。",
+  "match.arena.crystal-hollow.name": "クリスタルの洞窟",
+  "match.arena.crystal-hollow.tip": "ギミックなし、X字に並ぶクリスタルの柱だけ。どの角も隠れ場所。相手にとってもね。",
 };
 export default lines;

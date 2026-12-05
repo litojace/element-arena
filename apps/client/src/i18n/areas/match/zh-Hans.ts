@@ -139,5 +139,7 @@ const lines: Lines<typeof match> = {
   "match.arena.ember-forge.tip": "四个灶眼每 8 秒成对喷火（会先发亮）。跳起来或走开就不会被烫到。",
   "match.arena.shifting-ruins.name": "玩具箱",
   "match.arena.shifting-ruins.tip": "中间的玩具箱升起 7 秒、沉下 5 秒。它会先抖一抖，所以掩体时有时无。",
+  "match.arena.crystal-hollow.name": "水晶洞",
+  "match.arena.crystal-hollow.tip": "这里没有陷阱，只有排成 X 形的水晶柱。每个拐角都能躲，对手也能哦。",
 };
 export default lines;

@@ -2,8 +2,10 @@ import {
   CHARACTERS,
   CURRENT_HOLD,
   ARENAS,
-  ARENA_ROTATION,
   drawCourt,
+  courtPool,
+  COURTS_VERSION,
+  REDESIGNED_COURTS,
   COMBOS,
   hazardAbility,
   wallsAt,
@@ -365,9 +367,10 @@ export class Arena {
   rotateArenas = false;
   /** The court this room played last (the next draw skips it). */
   private lastCourt?: ArenaId;
-  /** Can this seat's client read a court from the match state (it sent
-   * `courts: 1`)? The server sets this; bots always can. */
-  courtsCapable: (id: string) => boolean = () => true;
+  /** The court data this seat's client knows (`courts` at connect, 0 for
+   * none): it decides the courts a room can draw and whether it plays the
+   * legacy ones. The server sets this; bots know them all. */
+  courtsVersion: (id: string) => number = () => COURTS_VERSION;
   /** This match plays today's courts as old builds know them
    * (LEGACY_ARENAS): a seated client can't read a court from the state. */
   legacyCourts = false;
@@ -627,18 +630,26 @@ export class Arena {
     // Remember picks (rematches keep the first ones) before roulette changes them.
     for (const p of this.players)
       if (!this.chosen.has(p.id)) this.chosen.set(p.id, p.character);
+    // The oldest build seated: it knows only the courts up to its version.
+    const version = Math.min(
+      COURTS_VERSION,
+      ...this.players
+        .filter((p) => !this.bots.has(p.id))
+        .map((p) => this.courtsVersion(p.id)),
+    );
     if (this.rule("calm")) this.arenaId = "classic";
     else if (this.rotateArenas && !this.practice) {
-      // A random court each match, never the one this room just played.
-      this.arenaId = drawCourt(ARENA_ROTATION, this.lastCourt, this.random);
+      // A random court each match from those every seat can draw, never
+      // the one this room just played.
+      this.arenaId = drawCourt(
+        courtPool(version),
+        this.lastCourt,
+        this.random,
+      );
       this.lastCourt = this.arenaId;
     }
     this.legacyCourts =
-      this.playsCourts() &&
-      !this.practice &&
-      this.players.some(
-        (p) => !this.bots.has(p.id) && !this.courtsCapable(p.id),
-      );
+      this.playsCourts() && !this.practice && version < REDESIGNED_COURTS;
     // The court it plays, legacy or not: a new build in a room with an old
     // one draws what the server plays; old builds ignore the key.
     const layout = this.layout();

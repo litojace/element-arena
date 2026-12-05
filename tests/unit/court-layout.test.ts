@@ -4,6 +4,7 @@ import {
   ARENAS,
   ARENA_ROTATION,
   LEGACY_ARENAS,
+  isLegacyCourt,
   arenaInfo,
   layoutOf,
   wallsAt,
@@ -40,8 +41,8 @@ describe("court layouts", () => {
     expect(wallsAt(ruins, 0)).toBe(wallsAt(ruins, 0.5));
   });
   it("keeps today's four courts as the legacy set, frozen and unshared", () => {
-    for (const id of ARENA_ROTATION) {
-      const legacy = LEGACY_ARENAS[id as keyof typeof LEGACY_ARENAS];
+    for (const id of ARENA_ROTATION.filter(isLegacyCourt)) {
+      const legacy = LEGACY_ARENAS[id];
       const { obstacles, shifting, hazards } = ARENAS[id];
       // The redesign moved every court's cover: the legacy set keeps the old.
       expect(legacy).not.toEqual({ obstacles, shifting, hazards });

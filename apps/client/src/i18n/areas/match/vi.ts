@@ -145,5 +145,7 @@ const lines: Lines<typeof match> = {
   "match.arena.ember-forge.tip": "Bốn bếp ga phụt lửa theo cặp, cứ 8 giây một lần (sáng lên trước). Nhảy hoặc bước ra để né bỏng.",
   "match.arena.shifting-ruins.name": "Hộp Đồ Chơi",
   "match.arena.shifting-ruins.tip": "Hộp đồ chơi ở giữa trồi lên 7 giây rồi chìm 5 giây. Nó rung trước, nên chỗ núp lúc có lúc không.",
+  "match.arena.crystal-hollow.name": "Hang Pha Lê",
+  "match.arena.crystal-hollow.tip": "Không có bẫy nào, chỉ có cột pha lê xếp hình chữ X. Góc nào cũng núp được, mà đối thủ cũng vậy đó.",
 };
 export default lines;

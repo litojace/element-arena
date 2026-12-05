@@ -86,6 +86,12 @@ const LOOK: Record<
     dust: 0xf4e8da,
     grains: [0xf28b82, 0x8ecae6, 0xffd166, 0xb8e0a0],
   },
+  // Cave grit and crystal chips that catch the light.
+  "crystal-hollow": {
+    dust: 0x8f86b0,
+    grains: [0x5d5878, 0x7fe3f0, 0xc59cff, 0x48416a],
+    extra: "spark",
+  },
 };
 
 /** Spray of water instead of grass when the hit lands in or by a pond. */

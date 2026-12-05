@@ -145,4 +145,6 @@ export const match = {
   "match.arena.ember-forge.tip": "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
   "match.arena.shifting-ruins.name": "Toy Box",
   "match.arena.shifting-ruins.tip": "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
+  "match.arena.crystal-hollow.name": "Crystal Hollow",
+  "match.arena.crystal-hollow.tip": "No hazards, just crystal pillars in an X. Every corner is a hiding spot, for them too.",
 };

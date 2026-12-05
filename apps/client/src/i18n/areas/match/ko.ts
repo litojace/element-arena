@@ -144,5 +144,7 @@ const lines: Lines<typeof match> = {
   "match.arena.ember-forge.tip": "화구 네 개가 8초마다 두 개씩 불을 뿜어요(먼저 빛나요). 점프하거나 비켜서 화상을 피하세요.",
   "match.arena.shifting-ruins.name": "장난감 상자",
   "match.arena.shifting-ruins.tip": "가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 먼저 흔들리니 엄폐물이 생겼다 사라져요.",
+  "match.arena.crystal-hollow.name": "수정 동굴",
+  "match.arena.crystal-hollow.tip": "함정은 없고 X자로 선 수정 기둥뿐이에요. 모서리마다 숨을 곳, 상대한테도요.",
 };
 export default lines;
