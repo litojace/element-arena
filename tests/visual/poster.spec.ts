@@ -155,7 +155,9 @@ for (const size of SIZES) {
         ]),
       ).toEqual([]);
       const choices = await page
-        .locator(".play-modes .pm-card, .play-modes .pm-tile, .play-modes .pm-level")
+        .locator(
+          ".play-modes .pm-card, .play-modes .pm-tile, .play-modes .pm-level",
+        )
         .evaluateAll((els) =>
           els.map((el) => {
             const r = el.getBoundingClientRect();

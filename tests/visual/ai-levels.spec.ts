@@ -1,14 +1,55 @@
-import { expect, test } from "@playwright/test";
-import { openLobby, snap } from "./helpers";
+import { expect, test, type Page } from "@playwright/test";
+import { openLobby, openPlayModes, playMode, settle, snap } from "./helpers";
 
-// and the levels' colours have to read on it.
-// The bot's levels in the Lobby's mode menu (lobby-screen.ts AI_LEVELS):
-// each level's name in its colour (green, amber, red) with 1 to 3 pips, so
-// it reads without the colour too, and a line of its own under it.
+// The bot's levels on PLAY's mode screen (play-modes.ts, lobby-screen.ts
+// AI_LEVELS): the Vs AI tile's three buttons, each level's name in its
+// colour (green, amber, red) with 1 to 3 pips, so it reads without the
+// colour too, and the level played last marked.
 const SIZES = [
   { name: "844x390", width: 844, height: 390, phone: true },
   { name: "1440x900", width: 1440, height: 900, phone: false },
 ];
+
+/** Each level button: its words, colours, pips, size and contrast. */
+const levels = (page: Page) =>
+  page.locator(".play-modes .pm-level").evaluateAll((buttons) => {
+    // Painted once to read any colour as sRGB bytes.
+    const ink = document
+      .createElement("canvas")
+      .getContext("2d", { willReadFrequently: true })!;
+    const lum = (c: string) => {
+      ink.fillStyle = "#fff";
+      ink.fillRect(0, 0, 1, 1);
+      ink.fillStyle = c;
+      ink.fillRect(0, 0, 1, 1);
+      const [r, g, b] = [...ink.getImageData(0, 0, 1, 1).data]
+        .slice(0, 3)
+        .map((v) => {
+          v /= 255;
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    return buttons.map((b) => {
+      const mark = b.querySelector<HTMLElement>(".ai-level")!;
+      const r = b.getBoundingClientRect();
+      const a = lum(getComputedStyle(mark).color);
+      const bg = lum(getComputedStyle(b).backgroundColor);
+      return {
+        play: (b as HTMLElement).dataset.play,
+        label: b.getAttribute("aria-label"),
+        current: b.getAttribute("aria-current"),
+        text: mark.textContent,
+        colour: getComputedStyle(mark).color,
+        pips: mark.querySelectorAll(".ai-pips > i.on").length,
+        width: r.width,
+        height: r.height,
+        cut: b.scrollWidth > b.clientWidth + 1,
+        ratio: (Math.max(a, bg) + 0.05) / (Math.min(a, bg) + 0.05),
+      };
+    });
+  });
+
 for (const size of SIZES)
   test(`the bot's levels are colour-coded, with pips, at ${size.name}`, async ({
     browser,
@@ -21,108 +62,79 @@ for (const size of SIZES)
     try {
       const page = await context.newPage();
       const errors = await openLobby(page);
-      await page.click("#lobby-mode");
-      const menu = page.locator("#lobby-mode-menu");
-      await expect(menu).toBeVisible();
-      const rows = ["easy", "normal", "hard"].map((l) =>
-        menu.locator(`[data-lobby-mode="bot-${l}"]`),
-      );
-      await rows[2].scrollIntoViewIfNeeded();
-      const seen = [];
-      for (const row of rows)
-        seen.push(
-          await row.evaluate((b) => {
-            const mark = b.querySelector(".ai-level")!;
-            return {
-              text: b.querySelector("b")!.textContent,
-              hint: b.querySelector("small")!.textContent,
-              colour: getComputedStyle(mark).color,
-              title: getComputedStyle(b.querySelector("b")!).color,
-              pips: mark.querySelectorAll(".ai-pips > i.on").length,
-            };
-          }),
-        );
-      expect(seen.map((s) => s.text)).toEqual([
+      await openPlayModes(page);
+      await settle(page);
+      const seen = await levels(page);
+      expect(seen.map((s) => s.play)).toEqual([
+        "bot-easy",
+        "bot-normal",
+        "bot-hard",
+      ]);
+      expect(seen.map((s) => s.text)).toEqual(["Easy", "Normal", "Hard"]);
+      expect(seen.map((s) => s.label)).toEqual([
         "Vs AI · Easy",
         "Vs AI · Normal",
         "Vs AI · Hard",
       ]);
-      expect(seen.map((s) => s.hint)).toEqual([
-        "Learning · best of five",
-        "A fair fight · best of five",
-        "No mercy · best of five",
-      ]);
       expect(seen.map((s) => s.pips)).toEqual([1, 2, 3]);
-      // Three colours, none of them the title's own.
+      // Three colours, each reading on its button (light green on white
+      // was 1.9:1 in the old mode box, UI audit 27 Nov 2026; text needs
+      // 4.5:1).
       expect(new Set(seen.map((s) => s.colour)).size).toBe(3);
-      for (const s of seen) expect(s.colour).not.toBe(s.title);
-      // A level adds no height: its rows are as tall as Solo test's.
-      const height = (l: string) =>
-        menu
-          .locator(`[data-lobby-mode="${l}"]`)
-          .evaluate((b) => b.getBoundingClientRect().height);
-      const plain = await height("practice");
-      for (const l of ["bot-easy", "bot-normal", "bot-hard"])
-        expect(await height(l), l).toBe(plain);
-      await snap(page, info, `ai-levels-menu-${size.name}`);
-      // Picked: the mode button shows the level the same way.
-      await rows[1].click();
-      await expect(menu).toBeHidden();
-      await expect(
-        page.locator('#lobby-mode .ai-level[data-ai-level="normal"]'),
-      ).toHaveText("Normal");
-      await snap(page, info, `ai-levels-picked-${size.name}`);
-      // On the mode box each level's name reads against the box: light
-      // green on white was 1.9:1 (UI audit, 27 Nov 2026). Text needs 4.5:1.
-      for (const level of ["easy", "normal", "hard"]) {
-        await page.click("#lobby-mode");
-        await menu.locator(`[data-lobby-mode="bot-${level}"]`).click();
-        await expect(menu).toBeHidden();
-        const ratio = await page
-          .locator(`#lobby-mode .ai-level[data-ai-level="${level}"]`)
-          .evaluate((mark) => {
-            // Painted once to read any colour as sRGB bytes.
-            const ink = document
-              .createElement("canvas")
-              .getContext("2d", { willReadFrequently: true })!;
-            const lum = (c: string) => {
-              ink.fillStyle = "#fff";
-              ink.fillRect(0, 0, 1, 1);
-              ink.fillStyle = c;
-              ink.fillRect(0, 0, 1, 1);
-              const [r, g, b] = [...ink.getImageData(0, 0, 1, 1).data]
-                .slice(0, 3)
-                .map((v) => {
-                  v /= 255;
-                  return v <= 0.03928
-                    ? v / 12.92
-                    : ((v + 0.055) / 1.055) ** 2.4;
-                });
-              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            };
-            const box = mark.closest("#lobby-mode")!;
-            const a = lum(getComputedStyle(mark).color);
-            const b = lum(getComputedStyle(box).backgroundColor);
-            return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
-          });
-        expect(ratio, `${level} on the mode box`).toBeGreaterThanOrEqual(4.5);
+      for (const s of seen) {
+        expect(s.ratio, `${s.play} on its button`).toBeGreaterThanOrEqual(4.5);
+        expect(s.cut, `${s.play} reads whole`).toBe(false);
+        // A finger's size, and the three alike (one set).
+        expect(Math.min(s.width, s.height), s.play).toBeGreaterThanOrEqual(44);
+        expect(Math.abs(s.height - seen[0].height), s.play).toBeLessThan(1);
       }
+      // Nothing is marked before a level is played.
+      expect(seen.map((s) => s.current)).toEqual([null, null, null]);
+      await snap(page, info, `ai-levels-menu-${size.name}`);
+
+      // Picked: the match starts at that level, and next time the mode
+      // screen marks it.
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__emitted = [];
+        w.__emit = (ev: string, data: unknown) =>
+          w.__emitted.push({ ev, data });
+      });
+      await playMode(page, "bot-normal");
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              (window as any).__emitted.find((e: any) => e.ev === "bot-match")
+                ?.data,
+          ),
+        )
+        .toMatchObject({ difficulty: "normal" });
+      await openLobby(page);
+      await openPlayModes(page);
+      await settle(page);
+      const picked = await levels(page);
+      expect(picked.map((s) => s.current)).toEqual([null, "true", null]);
+      // Marked, the level still reads on its button.
+      for (const s of picked)
+        expect(s.ratio, `${s.play} once picked`).toBeGreaterThanOrEqual(4.5);
+      await snap(page, info, `ai-levels-picked-${size.name}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
     }
   });
 
-// The mode box under the cards, on phones held sideways: the chosen mode's
-// title and hint read whole. At 844 x 390 the hint was cut on one line ("A
-// fair fight · best of …", and the private rooms' and the raid's as long);
-// at 667 the level's pips cut the title to "NORMAL…" (UI audit, 27 Nov).
+// PLAY's mode screen on phones held sideways: every card's and tile's
+// words read whole (the old mode box cut "A fair fight · best of …" at
+// 844 x 390 and "NORMAL…" at 667: UI audit, 27 Nov), and where a line
+// breaks, the dot stays with the words before it.
 for (const size of [
   { name: "667x375", width: 667, height: 375 },
   { name: "844x390", width: 844, height: 390 },
   { name: "932x430", width: 932, height: 430 },
 ])
-  test(`the mode box reads whole at ${size.name}`, async ({
+  test(`the mode screen reads whole at ${size.name}`, async ({
     browser,
   }, info) => {
     const context = await browser.newContext({
@@ -133,40 +145,50 @@ for (const size of [
     try {
       const page = await context.newPage();
       const errors = await openLobby(page);
-      for (const mode of ["bot-normal", "duel", "raid", "teams", "quick"]) {
-        await page.click("#lobby-mode");
-        const row = page.locator(
-          `#lobby-mode-menu [data-lobby-mode="${mode}"]`,
-        );
-        await row.scrollIntoViewIfNeeded();
-        await row.click();
-        await expect(page.locator("#lobby-mode-menu")).toBeHidden();
-        // The title is one line (cut across with "…"); the hint may take
-        // two (cut down, past its second line).
-        const cut = await page.locator("#lobby-mode").evaluate((box) => {
-          const title = box.querySelector("b")!;
-          const hint = box.querySelector("small")!;
-          return [
-            ...(title.scrollWidth > title.clientWidth + 1
-              ? [`title: ${title.textContent}`]
-              : []),
-            ...(hint.scrollWidth > hint.clientWidth + 1 ||
-            hint.scrollHeight > hint.clientHeight + 1
-              ? [`hint: ${hint.textContent}`]
-              : []),
-          ];
-        });
-        expect(cut, mode).toEqual([]);
-        // Where the hint breaks, the dot stays with the words before it.
-        expect(
-          await page
-            .locator("#lobby-mode small")
-            .evaluate((small) => small.textContent ?? ""),
-          mode,
-        ).not.toMatch(/ ·/);
-        if (mode === "bot-normal")
-          await snap(page, info, `mode-box-${size.name}`);
-      }
+      await openPlayModes(page);
+      await settle(page);
+      const problems = await page.evaluate(() => {
+        const out: string[] = [];
+        const sels = [
+          ".pm-title",
+          ".pm-name",
+          ".pm-tags i",
+          ".pm-line",
+          ".pm-tile-text b",
+          ".pm-tile-text small",
+          ".pm-level",
+        ];
+        for (const sel of sels)
+          for (const el of document.querySelectorAll<HTMLElement>(
+            `.play-modes ${sel}`,
+          )) {
+            if (el.getClientRects().length === 0) continue;
+            if (
+              el.scrollWidth > el.clientWidth + 1 ||
+              el.scrollHeight > el.clientHeight + 1
+            )
+              out.push(`cut ${sel}: "${el.textContent?.trim()}"`);
+            // A "·" that starts a line of its own.
+            const text = el.firstChild;
+            if (!(text instanceof Text)) continue;
+            const s = text.data;
+            for (let i = s.indexOf("·"); i > 0; i = s.indexOf("·", i + 1)) {
+              let j = i - 1;
+              while (j > 0 && /\s/.test(s[j])) j--;
+              const at = (k: number) => {
+                const r = document.createRange();
+                r.setStart(text, k);
+                r.setEnd(text, k + 1);
+                return r.getBoundingClientRect();
+              };
+              if (at(i).top > at(j).top + 2)
+                out.push(`"·" starts a line in ${sel}: "${s}"`);
+            }
+          }
+        return out;
+      });
+      expect(problems).toEqual([]);
+      await snap(page, info, `mode-screen-${size.name}`);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

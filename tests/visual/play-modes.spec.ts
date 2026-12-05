@@ -48,8 +48,14 @@ function measure(page: Page) {
       const cs = getComputedStyle(e);
       if (e.scrollWidth > e.clientWidth + (cs.textOverflow === "ellipsis" ? 0 : 1))
         return "spills or ellipsis";
-      if (e.scrollHeight > e.clientHeight + 1 && cs.overflow !== "visible")
-        return "cut at the bottom";
+      // A box that clips: its lines past its bottom. Anton's line box runs
+      // a few px past a 1.05 line-height with no ink there (looked at on
+      // the screenshots), so a quarter of the font size is allowed.
+      if (
+        cs.overflow !== "visible" &&
+        e.scrollHeight > e.clientHeight + parseFloat(cs.fontSize) * 0.25
+      )
+        return `cut at the bottom (${e.scrollHeight} > ${e.clientHeight} px)`;
       // A word whose letters land on two lines (overflow-wrap: anywhere).
       const text = e.firstChild;
       if (!text || text.nodeType !== Node.TEXT_NODE) return "";
@@ -190,11 +196,11 @@ for (const size of SIZES)
         await expect(
           page.locator(`.play-modes [data-play="${id}"]`),
         ).toBeVisible();
+      await snap(page, info, `play-modes-${size.name}`);
       expect(problems(m, size)).toEqual([]);
       expect(
         await layoutProblems(page, { inset: size.inset, phone: size.phone }),
       ).toEqual([]);
-      await snap(page, info, `play-modes-${size.name}`);
       expect(errors).toEqual([]);
     });
 
@@ -346,8 +352,8 @@ for (const lang of ["es", "vi"] as const)
       await openPlayModes(page);
       await settle(page);
       await page.evaluate(() => document.fonts.ready);
-      expect(problems(await measure(page), size)).toEqual([]);
       await snap(page, info, `play-modes-${lang}-667x375`);
+      expect(problems(await measure(page), size)).toEqual([]);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

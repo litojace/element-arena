@@ -3,7 +3,10 @@ import {
   openHub,
   openPlayModes,
   playMode,
-  settle, skipTour, snap } from "./helpers";
+  settle,
+  skipTour,
+  snap,
+} from "./helpers";
 
 // 2v2 and Free-for-all on your own (docs/pvp-plan.md, "Bots fill in"):
 // PLAY's mode screen offers them to a lone player and says bots fill in;

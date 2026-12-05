@@ -4,6 +4,7 @@ import {
   createRoom,
   inside,
   openLobby,
+  openPlayPanel,
   pickRoomMode,
   pushUntilBattle,
   skipTour,
@@ -797,8 +798,7 @@ test("a Fighters screen kept between opens shows what a new one would", async ({
   await page.evaluate(() =>
     (window as any).__room("pvp", { mode: "duel", phase: "lobby" }),
   );
-  await page.click("#lobby-mode");
-  await page.click('#lobby-mode-menu [data-lobby-action="more-play"]');
+  await openPlayPanel(page);
   await pickRoomMode(page, "duel");
   await createRoom(page);
   await expect
