@@ -66,6 +66,27 @@ Poster overrides; when you find one Poster always overrides, delete it.
 Poster's computed colours can come back as `oklch(…)`: resolve them through
 a canvas before comparing RGB.
 
+**Colour means something, the same everywhere** (owner, 27–29 Nov; again
+5 Dec: "nhớ apply luật design, như nút thoát ra sẽ là màu đỏ"). Every new
+or changed screen follows the colour standard in
+[docs/ui-themes.md](docs/ui-themes.md) ("Colour that means something",
+"Text colour"), so players learn it once:
+
+- **Red is leaving and danger:** a button that leaves something (a room, a
+  party, a match, a queue, a pick room) is red. So is one that can't be
+  taken back (remove, kick, delete), and that one confirms with
+  `confirmModal({ danger: true })`. A panel's own close (the × on its
+  masthead) is not leaving and keeps its block.
+- **Gold is what to press, and coins:** the main action (PLAY, Join,
+  Create, Buy) and every price or coin amount.
+- **Cream is what is chosen. Words are ink or cream.** Colour sits only on
+  an element, a rarity, a state or how serious a word is, through the
+  tokens (`--tx-ok` joinable or online, `--tx-new` new, `--tx-time`
+  countdowns and XP, `--tx-hot` urgent, `--sev-*`), never a new hex.
+
+Check a new screen against these before calling it done, and say in the PR
+how its buttons map to them.
+
 **Drop the ink box behind words where it can go** (owner, 5 Dec: "chỗ nào
 bỏ được ô mực đen cho text thì cứ bỏ, miễn hợp lý"). When you build or
 change UI and a word sits in a black ink box only to be read (a label, a
