@@ -323,41 +323,57 @@
   );
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot {
-  /* An open seat: a bare plus and word on the stage, no card
+  /* An open seat: a bare plus and word on the stage, no card, no pill
      (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: "do the INVITE
-     tiles"). The tilted card covered the fighter's big name and read as a
-     second panel. The stage stands in a den now (lobby-dens.css), light
-     wood or a dark deck: the plus is ink with a cream edge, and the word
-     sits on an ink pill in cream, as a member's name does under their
-     fighter, so both read on any floor (poster-contrast.spec: ink alone
-     fell to 3.9:1 on a tinted floor). The box stays, a 44 px target where
-     it was; under a finger the seat's dashed outline shows where the
-     friend will stand. */
+     tiles"; 5 Dec: the word needs no ink box, try the gear's style). The
+     plus and the word are drawn as the top bar's gear is: cream with an
+     ink outline and a hard drop (tokens.css, --bare-*), so they read on a
+     light den's wood and a dark deck alike (plain ink vanished on the
+     Space Deck and the night Rooftop), and turn gold under a finger. The
+     box stays, a 44 px target where it was; under a finger the seat's
+     dashed outline shows where the friend will stand. */
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: var(--ink);
+  color: var(--bare-ink);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot:is(:hover, :focus-visible) {
+  color: var(--bare-hot);
   outline: 3px dashed var(--ink);
   outline-offset: -3px;
 }
+/* The plus is big: a 2 px outline and a deeper drop, the gear's at its
+   size. */
 :root[data-ui="poster"] .lobby-layer .lobby-slot span {
   color: inherit;
   text-shadow:
-    2px 0 0 var(--paper),
-    -2px 0 0 var(--paper),
-    0 2px 0 var(--paper),
-    0 -2px 0 var(--paper);
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    3px 4px 0 rgba(0, 0, 0, 0.55);
   font: 800 clamp(32px, calc(var(--seat) * 0.46), 46px) / 0.8 var(--font-body);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot small {
-  padding: 0 6px;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0 4px;
+  background: none;
+  color: inherit;
+  /* The balance's 2 px ink outline, then the gear's shadow: the outline is
+     the backdrop its cream is measured on (poster-contrast.spec,
+     "outlined"); the 1 px word edge left 4.48:1 on the Clubhouse's wood. */
+  text-shadow: none;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
   font: 400
-    calc(clamp(11px, calc(var(--seat) * 0.16), 15px) * var(--text-scale, 1)) /
+    calc(clamp(12px, calc(var(--seat) * 0.17), 16px) * var(--text-scale, 1)) /
     1.35 var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
