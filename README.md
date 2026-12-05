@@ -8,7 +8,7 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 
 <p align="center">
   <img src="docs/readme/lobby.webp" width="49%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in the Clubhouse den (pennants, a window, a cork board) with Invite slots on each side, the Fighters, Shop, Raids, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button on the right.">
-  <img src="docs/readme/duel.webp" width="49%" alt="A one-on-one duel in Tide Pools: Pyranda casts fire at Glacelle across a rock pool, with the round clock at the top and the skill buttons and joystick on the phone screen.">
+  <img src="docs/readme/duel.webp" width="49%" alt="A one-on-one duel in Lily Marsh: Pyranda casts fire at Glacelle beside a lily pond that is about to surge, between hollow logs, with the round clock at the top and the skill buttons and joystick on the phone screen.">
 </p>
 <p align="center">
   <img src="docs/readme/raid.webp" width="49%" alt="A four-player raid against Lumiwick: the boss's health bar and phase at the top, a ring of fire warning on the floor and the warning 'Flame Ring: jump as the expanding edge reaches you!'.">
@@ -32,7 +32,7 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 - **Dens**: the Lobby stands in a room you pick with the sofa beside the Lobby tab, the top bar right on its wall. The Clubhouse, Locker Room and Treehouse are free; the Dojo and the Beach Hut open at levels 8 and 15; the Snow Cabin, Rooftop and Space Deck cost 1,500, 2,500 and 3,500 coins, and the dearer the den, the more there is to see and the more it moves (falling petals, waves and gulls, a crackling fire and snow, shooting stars, a hovering robot). In a party everyone hangs out in the leader's den.
 
 <p align="center">
-  <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Shifting Ruins: Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close.">
+  <img src="docs/readme/teams.webp" width="70%" alt="A 2v2 battle in Toy Box: by the toy chest in the middle of a play-rug town, Pyranda calls Chestnut Storm, its name over its head, as the landing marks close on the red team; its blue teammate Glacelle stays close.">
 </p>
 
 The [player guide](docs/player-guide.md) has the details: rooms and modes, party rules, controls for keyboard, controller and touch, raids, the Plaza and the Shop.
