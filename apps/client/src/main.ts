@@ -1,4 +1,5 @@
 // First: before any schema parses (zod-jitless.ts).
+import { arenaName, arenaTip } from "./court-names";
 import "./zod-jitless";
 import {
   autoChoosesLow,
@@ -2468,7 +2469,7 @@ function renderWatchOverlay(overlay: HTMLElement) {
       )
       .join(
         '<span class="vs-mark">VS</span>',
-      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(arenaInfo(state!.arena).name) })}</b>${escape(arenaInfo(state!.arena).tip)}</p>${partyRulesNote()}`;
+      )}</div><p class="arena-brief"><b>${t("match.brief.arena", { name: escape(arenaName(state!.arena)) })}</b>${escape(arenaTip(state!.arena))}</p>${partyRulesNote()}`;
   }
   if (state!.phase === "countdown") {
     heading = LIVE_COUNTDOWN;
@@ -4943,7 +4944,7 @@ function renderBattle() {
   );
   setHudText(
     $("network"),
-    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : (state.arena ?? "classic") === "classic" ? "Coliseum" : arenaInfo(state.arena).name} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
+    `${state.raid?.spire ? HUD.spire : state.raid ? HUD.raid : arenaName(state.arena)} · ${state.practice ? HUD.practiceKind : state.raid?.spire ? t("match.hud.floor", { n: state.raid.spire.floor }) : state.raid ? HUD.boss : HUD.online}`,
   );
   const seconds = Math.ceil(state.remaining);
   setHudText(
@@ -4957,7 +4958,7 @@ function renderBattle() {
             .padStart(2, "0")}:${(seconds % 60).toString().padStart(2, "0")}`,
   );
   const liveText = t("match.hud.live", {
-    arena: arenaInfo(state.arena).name.toUpperCase(),
+    arena: arenaName(state.arena).toUpperCase(),
   });
   const phaseText =
     state.phase === "playing"
@@ -5331,7 +5332,7 @@ function renderBattle() {
       const place = event
         ? `<p class="brief-arena">${t("match.brief.arcade", { tip: escape(event.tip) })}</p>`
         : hazards.length
-          ? `<p class="brief-arena">${escape(arena.tip)}</p>`
+          ? `<p class="brief-arena">${escape(arenaTip(arena.id))}</p>`
           : "";
       details =
         versus +
@@ -5385,7 +5386,7 @@ function renderBattle() {
       actions = rites.actions;
       eyebrow = t("match.round.eyebrow", {
         n: state.round,
-        arena: escape(arenaInfo(state.arena).name),
+        arena: escape(arenaName(state.arena)),
       });
     }
     if (state.phase === "paused") {
@@ -5504,7 +5505,7 @@ function renderBattle() {
         place: escape(
           state.arcade
             ? arcadeName(state.arcade.id)
-            : arenaInfo(state.arena).name,
+            : arenaName(state.arena),
         ),
       });
       // What happens next, on the left of the foot as on the Reveal's.

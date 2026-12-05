@@ -4972,7 +4972,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   classic: {
     id: "classic",
     name: "Bamboo Dojo",
-    tip: "A dojo deck in a bamboo grove: paper screens, stone lanterns and planters for cover, and no hazards.",
+    tip: "No hazards here: the folding screens, stone lanterns and bamboo planters are your cover.",
     obstacles: DOJO,
     spawns: PVP_SPAWNS,
     hazards: [],
@@ -4980,7 +4980,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   "tide-pools": {
     id: "tide-pools",
     name: "Lily Marsh",
-    tip: "Two lily ponds slow you, and they surge in turn every 7 seconds, throwing everyone out.",
+    tip: "Two lily ponds slow you. Each one surges every 7 seconds (they take turns) and splashes everyone out.",
     obstacles: MARSH,
     spawns: PVP_SPAWNS,
     hazards: [pond(600, 300, 3.5), pond(1000, 600, 7)],
@@ -4988,7 +4988,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   "ember-forge": {
     id: "ember-forge",
     name: "Sweet Kitchen",
-    tip: "Four oven grates puff heat in turn (they glow first). Jump or step off to dodge the burn.",
+    tip: "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
     obstacles: KITCHEN,
     spawns: PVP_SPAWNS,
     hazards: [
@@ -5001,7 +5001,7 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   "shifting-ruins": {
     id: "shifting-ruins",
     name: "Toy Box",
-    tip: "The toy box in the middle sinks and pops back up: it shakes first, so cover comes and goes.",
+    tip: "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
     obstacles: TOYS,
     spawns: PVP_SPAWNS,
     shifting: { rect: TOY_BOX, up: 7, down: 5, warn: 1 },

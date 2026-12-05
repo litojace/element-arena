@@ -136,5 +136,13 @@ const lines: Lines<typeof match> = {
   "match.phase.intermission": "휴식",
   "match.phase.paused": "일시 정지",
   "match.phase.finished": "종료",
+  "match.arena.classic.name": "대나무 도장",
+  "match.arena.classic.tip": "함정은 없어요. 병풍, 석등, 대나무 화분이 엄폐물이에요.",
+  "match.arena.tide-pools.name": "수련 늪",
+  "match.arena.tide-pools.tip": "수련 연못 두 곳에선 느려져요. 연못마다 7초에 한 번(번갈아) 물이 넘쳐 모두를 밀어내요.",
+  "match.arena.ember-forge.name": "달콤 주방",
+  "match.arena.ember-forge.tip": "화구 네 개가 8초마다 두 개씩 불을 뿜어요(먼저 빛나요). 점프하거나 비켜서 화상을 피하세요.",
+  "match.arena.shifting-ruins.name": "장난감 상자",
+  "match.arena.shifting-ruins.tip": "가운데 장난감 상자는 7초 올라와 있다가 5초 가라앉아요. 먼저 흔들리니 엄폐물이 생겼다 사라져요.",
 };
 export default lines;
