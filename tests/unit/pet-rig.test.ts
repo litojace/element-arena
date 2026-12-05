@@ -236,6 +236,31 @@ describe("what it wears", () => {
     expect(lantern("pet-shellkin-lantern")).not.toContain(" A 3.9 3.9 ");
   });
 
+  it("grows moss on Moss Stone and Mossy, as their names say, in every view", () => {
+    const part = (id: string, view: PetView, name: string) =>
+      petLayers(skin(id), "t", view).layers.find(([n]) => n === name)![1];
+    const circles = (svg: string) => svg.split("<circle").length - 1;
+    expect(skin("pet-shellkin-mossstone").motif).toBe("moss");
+    expect(skin("pet-quillpup-mossy").motif).toBe("moss");
+    for (const view of PET_VIEWS) {
+      // Moss Stone: a mat of moss flecked with light over its shell, and
+      // its garden's white flower (a gold heart) rising over the edge.
+      const stone = part("pet-shellkin-mossstone", view, "body");
+      const sandy = part("pet-shellkin-sandy", view, "body");
+      expect(circles(stone) - circles(sandy), view).toBeGreaterThanOrEqual(20);
+      expect(stone, view).toContain("#f6c343");
+      expect(sandy, view).not.toContain("#f6c343");
+      // Mossy: clumps of moss on its head, or its quills from behind.
+      const on = view === "back" || view === "back3q" ? "quills" : "head";
+      const mossy = part("pet-quillpup-mossy", view, on);
+      const ash = part("pet-quillpup-ash", view, on);
+      expect(circles(mossy) - circles(ash), view).toBeGreaterThanOrEqual(24);
+      expect(circles(ash), view).toBe(
+        circles(part("pet-quillpup-snowball", view, on)),
+      );
+    }
+  });
+
   it("opens Sunflower's crown as a sunflower: golden petals, not brown", () => {
     const sun = skin("pet-sproutling-sunflower");
     const crown = layer(sun.id, "front", "accFront");

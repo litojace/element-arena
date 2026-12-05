@@ -232,11 +232,13 @@ export interface PetSkin {
   /**
    * What its story says it carries, painted on it (the client's pet art):
    * a galaxy on its shell, a reef grown over an old shell, the moon in its
-   * lantern and the tide on its shell.
+   * lantern and the tide on its shell, moss grown over it. Commons are a
+   * palette only, but for moss: Mossy and Moss Stone are named for it
+   * (owner, 5 Dec 2026).
    */
   motif?: PetMotif;
 }
-export type PetMotif = "galaxy" | "reef" | "moon";
+export type PetMotif = "galaxy" | "reef" | "moon" | "moss";
 
 /**
  * What each rarity buys, the same way skins for champions do
@@ -627,12 +629,15 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         accent: "#7a2e1d",
         trim: "#ffe08a",
       }),
-      C("Mossy", "mossy", "Naps in the forest so long it grew moss.", {
-        body: "#7fa65a",
-        belly: "#e4f0cf",
-        accent: "#4a6b30",
-        trim: "#f2d16b",
-      }),
+      {
+        ...C("Mossy", "mossy", "Naps in the forest so long it grew moss.", {
+          body: "#7fa65a",
+          belly: "#e4f0cf",
+          accent: "#4a6b30",
+          trim: "#f2d16b",
+        }),
+        motif: "moss",
+      },
       R(
         "Desert Bandit",
         "bandit",
@@ -866,12 +871,20 @@ const SEEDS: Record<PetSpecies, { classic: SkinSeed; skins: SkinSeed[] }> = {
         accent: "#d1495b",
         trim: "#ffe6a7",
       }),
-      C("Moss Stone", "mossstone", "Has sat still so long it grew a garden.", {
-        body: "#93a85b",
-        belly: "#eef2d6",
-        accent: "#5a6b2e",
-        trim: "#d4a373",
-      }),
+      {
+        ...C(
+          "Moss Stone",
+          "mossstone",
+          "Has sat still so long it grew a garden.",
+          {
+            body: "#93a85b",
+            belly: "#eef2d6",
+            accent: "#5a6b2e",
+            trim: "#d4a373",
+          },
+        ),
+        motif: "moss",
+      },
       C("Plum", "plum", "Ripe, round and in no hurry.", {
         body: "#a56cc1",
         belly: "#f3e6fb",
