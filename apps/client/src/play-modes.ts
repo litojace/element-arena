@@ -18,7 +18,7 @@ import { esc } from "./ui/components";
 import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
 
 /** What a tap on the mode screen asks for. */
-export type PlayChoice = LobbyMode | "spire" | "plaza" | "room";
+export type PlayChoice = LobbyMode | "spire" | "room";
 
 export interface PlayModesOptions {
   /** Your fighter, on the cards that show you. */
@@ -146,7 +146,6 @@ const TILE_FIELD: Partial<Record<PlayChoice, string>> = {
   practice: "var(--mode-practice)",
   raid: "var(--mode-raids)",
   spire: "var(--mode-spire)",
-  plaza: "var(--mode-plaza)",
   room: "var(--mode-room)",
 };
 function tile(
@@ -189,7 +188,6 @@ export function playModesMarkup(o: PlayModesOptions) {
       t("hub.modes.spire.line"),
       o,
     ),
-    tile("plaza", "sofa", t("hub.modes.plaza"), t("hub.modes.plaza.line"), o),
     tile("room", "enter", t("hub.modes.room"), t("hub.modes.room.line"), o),
   ].join("");
   return `<div class="pm-sheet"><header class="pm-head"><div class="pm-heading"><span class="pm-kicker">${t("hub.play")}</span><h2 class="pm-title" id="pm-title">${t("hub.modes.title")}</h2></div><button type="button" class="pm-close" data-play-close aria-label="${t("hub.modes.close")}">${menuIcon("cancel")}</button></header><div class="pm-body"><section class="pm-cards" aria-label="${esc(t("hub.modes.pvp"))}">${cards}</section><section class="pm-more" aria-label="${esc(t("hub.modes.more"))}">${more}</section></div></div>`;

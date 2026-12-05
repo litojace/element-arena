@@ -31,7 +31,7 @@ const SIZES: Size[] = [
 ];
 
 const CARDS = ["quick", "teams", "ffa", "roulette"];
-const TILES = ["bot-easy", "practice", "raid", "spire", "plaza", "room"];
+const TILES = ["bot-easy", "practice", "raid", "spire", "room"];
 
 /** Everything on the mode screen, measured. */
 function measure(page: Page) {

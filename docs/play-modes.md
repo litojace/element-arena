@@ -13,7 +13,8 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 **Layout.** A tap on PLAY covers the Lobby:
 
 - Four big cards: Quick Match, 2v2, Free-for-all and Roulette. Each has its own field colour, the game's fighters drawn on it and short tags. In a party, Quick Match becomes 1v1 Duel.
-- A row of tiles under them: Vs AI (with its three level buttons), Practice, Raids, the Spire, the Plaza and Private room. The Private room tile opens the play drawer, which has Join / Watch by code and the room types with Create. Each tile has its own colour; the owner's rule is "never one colour".
+- A row of tiles under them: Vs AI (with its three level buttons), Practice, Raids, the Spire and Private room. The Private room tile opens the play drawer, which has Join / Watch by code and the room types with Create. The tiles share one ink style, with each mode's colour (tokens.css `--mode-*`, docs/ui-themes.md "Mode colours") on its icon and a thin top edge.
+- The Plaza is not on it (owner, 5 Dec 2026: "why is Plaza a mode?"): it is a place to hang out, reached by the hub's Plaza tab.
 - A choice that can't be played now stays on the screen and says why ("Opens at Lv 2", "Needs a party of 4", "Solo only · not in a party").
 
 **What it replaced.** The old mode button and its dropdown beside PLAY are gone, because two controls did one job.

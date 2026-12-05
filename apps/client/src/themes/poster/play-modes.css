@@ -402,7 +402,7 @@
 /* ------------------------------------------------- the row under them */
 :root[data-ui="poster"] .pm-more {
   display: grid;
-  grid-template-columns: auto repeat(5, minmax(0, 1fr));
+  grid-template-columns: auto repeat(4, minmax(0, 1fr));
   gap: clamp(6px, 1vw, 12px);
 }
 :root[data-ui="poster"] .pm-tile {

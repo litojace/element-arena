@@ -382,7 +382,6 @@ game was yellow):
   | `--mode-practice` | Practice                 | sand     | none before (the training ground)                                                                                  |
   | `--mode-raids`    | Raids                    | ember    | none as a mode: each raid wears its boss's colour; ember for boss fire                                             |
   | `--mode-spire`    | The Spire                | violet   | the Lobby's Spire card (edge and kicker, since 27 Nov), which now reads this token; `--mode-spire-deep` its shadow |
-  | `--mode-plaza`    | The Plaza                | leaf     | the Plaza's grass (`#4fae46`), lightened so ink reads on it                                                        |
   | `--mode-room`     | A private or custom room | teal     | none before (your own space)                                                                                       |
 
   A big card takes its mode's colour as its whole field. A row of small

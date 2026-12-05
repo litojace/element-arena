@@ -4334,7 +4334,6 @@ function playModes(fallback: LobbyMode) {
     last: chosenLobbyMode() ?? undefined,
     blocked: (choice) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
-      if (choice === "plaza") return lockedAt("plaza");
       if (size < 2 || choice === "room") return undefined;
       if (
         choice === "quick" ||
@@ -4352,7 +4351,6 @@ function playModes(fallback: LobbyMode) {
     },
     onPick: (choice) => {
       if (choice === "spire") return lobbyAction("spire");
-      if (choice === "plaza") return setHubScene("plaza");
       if (choice === "room") return lobbyAction("more-play");
       saveLobbyMode(choice);
       void lobbyPlay(choice);

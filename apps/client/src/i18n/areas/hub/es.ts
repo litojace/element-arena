@@ -59,8 +59,6 @@ const lines: Lines<typeof hub> = {
   "hub.modes.raid.line": "En equipo contra un jefe",
   "hub.modes.spire": "Spire",
   "hub.modes.spire.line": "Súbela piso a piso",
-  "hub.modes.plaza": "Plaza",
-  "hub.modes.plaza.line": "Pasa el rato con todos",
   "hub.modes.room": "Sala privada",
   "hub.modes.room.line": "Crea una sala o entra con código",
   "hub.modes.blocked.solo": "Solo · sin grupo",
