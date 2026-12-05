@@ -4963,18 +4963,19 @@ const TOYS: Rect[] = pairs(
   { x: 660, y: 150, w: 280, h: 50 },
 );
 /**
- * Crystal Hollow: crystal pillars on the two diagonals, an X of small cover
- * with many corners and a gap between every pair, and no hazard (its cover is
- * its identity). Two small crystals keep the very middle from being open.
+ * Crystal Hollow: crystal pillars in an X on the two diagonals, and no hazard
+ * (its cover is its identity). Two small crystals keep the very middle from
+ * being open. A denser X (ten pillars) gave melee fighters too many corners
+ * to close in from: Mystowl fell to 32% against the Expert bot and Cindrake
+ * rose to 68% (204 games each; six pillars: 40% and 67%).
  */
 const CRYSTALS: Rect[] = pairs(
-  // From the top-left corner in to the middle.
+  // The top-left crystal (and the bottom-right one).
   { x: 440, y: 170, w: 70, h: 70 },
-  { x: 560, y: 280, w: 60, h: 60 },
+  // The middle pair.
   { x: 680, y: 380, w: 50, h: 50 },
-  // From the bottom-left corner in to the middle.
+  // The bottom-left crystal (and the top-right one), taller.
   { x: 460, y: 600, w: 60, h: 80 },
-  { x: 640, y: 540, w: 50, h: 50 },
 );
 /** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
 const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
