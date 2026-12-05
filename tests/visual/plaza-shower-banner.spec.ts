@@ -61,11 +61,12 @@ async function hudBoxes(page: Page) {
 async function startShower(page: Page) {
   await page.clock.setSystemTime(BEFORE);
   await page.clock.runFor(400);
-  await page.clock.setSystemTime(DURING);
+  // Stop the clock at the shower's start, then step its frames by hand: no
+  // time read from the page and paused a moment later, which a slow runner
+  // had already passed ("Cannot fast-forward to the past" on CI).
+  await page.clock.pauseAt(DURING);
   await page.clock.runFor(400);
   await expect(page.locator("#pz-banner")).toHaveClass(/\bon\b/);
-  const now = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(now + 50);
   // Its fade and lift are CSS, on the real clock.
   await page.waitForTimeout(700);
 }
