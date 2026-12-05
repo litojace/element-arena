@@ -20,12 +20,12 @@ passives in `PLATES` and `MOSS`, and the code wins when they disagree. The
 tables below were last checked against it on 5 Dec 2026, after the balance
 passes ([balance-overhaul.md](balance-overhaul.md)).
 
-**Pangrove** (melee) — health 140, speed 245
+**Pangrove** (melee) — health 137, speed 245
 
 | Slot     | Move           | What it does                                                                                                                                                                                                                               | Idea from                                                    |
 | -------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------ |
 | Passive  | Armor Plates   | Three leaf plates. A hit of 10 or more breaks one and only 40% of it gets through; after 2.5 s without taking damage they grow back, one every 2 s                                                                                         | armour charges in hero shooters                              |
-| Basic    | Scale Swipe    | 15 damage every 450 ms, 150 px                                                                                                                                                                                                             |                                                              |
+| Basic    | Scale Swipe    | 15 damage every 455 ms, 150 px                                                                                                                                                                                                             |                                                              |
 | 1 (8 s)  | Tongue Grapple | The tongue shoots 480 px: the first enemy it reaches takes 14 and is slowed 1.2 s, and Pangrove zips to it (following it if it moves); a wall pulls Pangrove to the wall                                                                   | grappling hooks (Zelda, hero shooters)                       |
 | 2 (11 s) | Scale Shrapnel | A 69° fan of blades (6 damage each): 6, plus 2 for each plate it has (up to 12). It spends two plates                                                                                                                                      | spending defence for offence                                 |
 | 3 (14 s) | Tunnel         | Underground for up to 1 s, 10% faster (cast again to come up). Nothing can hit it or give it a status, and it can't attack; its mound of dirt shows where it is. Coming up deals 12 within 110 px, flings enemies away and regrows a plate | Rek'Sai's Burrow (League), Sand King's Burrowstrike (Dota 2) |
@@ -34,7 +34,7 @@ passes ([balance-overhaul.md](balance-overhaul.md)).
 Combo **Latched**: Tongue Grapple latches Pangrove on; Scale Shrapnel within
 2.5 s deals 35% more.
 
-**Mossloth** (ranged) — health 148, speed 240
+**Mossloth** (ranged) — health 146, speed 240
 
 | Slot     | Move       | What it does                                                                                                                                                                                                                                                                  | Idea from                               |
 | -------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |

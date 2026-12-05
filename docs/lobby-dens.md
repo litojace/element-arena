@@ -80,6 +80,14 @@ earned in the game, not real money.
 - One SVG string, viewBox 1600×720, `preserveAspectRatio="xMidYMax slice"`,
   so the floor stays on the screen's bottom and the sides crop on narrow
   screens. Keep what matters inside x 300–1300.
+- **A thin pen** (owner, 5 Dec: the dens looked drawn with too thick a
+  pen; shown 100%, 70% and 50%, they chose 60%). Draw at the old widths
+  (outlines 2–5, the wall's foot 8): `svg()` in `kit.ts` draws every ink
+  line at `INK_LINE` (0.6) of the width it names. An ink line under a
+  coloured line of the same shape (a rope, a band, a neon tube, a wreath)
+  is its outline, and only the ink showing past the colour thins, so the
+  rim stays. White shines, coloured lines and ink filled in as shapes (a
+  window's bars) keep their size. `tests/unit/den-ink.test.ts`.
 - **The top bar stands on the room** (owner, 4 Dec: option E, no band).
   The drawing fills the stage up to the screen's top edge, and the bar's
   card, chat, switch, coins and gear stand over its top strip: down to
@@ -190,6 +198,7 @@ much as a full den.
 - `tests/integration/lobby-dens.test.ts`: the rules, defaults, the level
   gate, buying and the ledger, isolation, bad ids.
 - `tests/integration/lobby-dens-routes.test.ts`: the routes.
+- `tests/unit/den-ink.test.ts`: the thin pen in every den, outlines kept.
 - `tests/multiplayer/party.test.ts`: the den each member chose reaches the
   party.
 - `tests/visual/top-bar-toggles.spec.ts`: a second tap on the den icon,
