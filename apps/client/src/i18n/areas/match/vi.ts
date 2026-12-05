@@ -138,16 +138,25 @@ const lines: Lines<typeof match> = {
   "match.phase.paused": "TẠM DỪNG",
   "match.phase.finished": "KẾT THÚC",
   "match.arena.classic.name": "Võ Đường Trúc",
-  "match.arena.classic.tip": "Không có bẫy nào: bình phong, đèn đá và chậu trúc là chỗ núp của bạn.",
+  "match.arena.classic.tip":
+    "Không có bẫy nào: bình phong, đèn đá và chậu trúc là chỗ núp của bạn.",
   "match.arena.tide-pools.name": "Đầm Sen",
-  "match.arena.tide-pools.tip": "Hai đầm sen làm bạn chậm lại. Mỗi đầm cứ 7 giây dâng nước một lần (thay phiên nhau) và hất văng mọi người.",
+  "match.arena.tide-pools.tip":
+    "Hai đầm sen làm bạn chậm lại. Mỗi đầm cứ 7 giây dâng nước một lần (thay phiên nhau) và hất văng mọi người.",
   "match.arena.ember-forge.name": "Bếp Ngọt",
-  "match.arena.ember-forge.tip": "Bốn bếp ga phụt lửa theo cặp, cứ 8 giây một lần (sáng lên trước). Nhảy hoặc bước ra để né bỏng.",
+  "match.arena.ember-forge.tip":
+    "Bốn bếp ga phụt lửa theo cặp, cứ 8 giây một lần (sáng lên trước). Nhảy hoặc bước ra để né bỏng.",
   "match.arena.shifting-ruins.name": "Hộp Đồ Chơi",
-  "match.arena.shifting-ruins.tip": "Hộp đồ chơi ở giữa trồi lên 7 giây rồi chìm 5 giây. Nó rung trước, nên chỗ núp lúc có lúc không.",
+  "match.arena.shifting-ruins.tip":
+    "Hộp đồ chơi ở giữa trồi lên 7 giây rồi chìm 5 giây. Nó rung trước, nên chỗ núp lúc có lúc không.",
   "match.arena.crystal-hollow.name": "Hang Pha Lê",
-  "match.arena.crystal-hollow.tip": "Không có bẫy nào, chỉ có cột pha lê xếp hình chữ X. Góc nào cũng núp được, mà đối thủ cũng vậy đó.",
+  "match.arena.crystal-hollow.tip":
+    "Không có bẫy nào, chỉ có cột pha lê xếp hình chữ X. Góc nào cũng núp được, mà đối thủ cũng vậy đó.",
   "match.arena.neon-rooftop.name": "Sân Thượng Neon",
-  "match.arena.neon-rooftop.tip": "Hai thanh ray điện thay phiên giật, cứ 4 giây một lần (sáng lên trước). Nhảy qua hoặc bước ra, không thì tê liệt một chút.",
+  "match.arena.neon-rooftop.tip":
+    "Hai thanh ray điện thay phiên giật, cứ 4 giây một lần (sáng lên trước). Nhảy qua hoặc bước ra, không thì tê liệt một chút.",
+  "match.arena.frostbite-lake.name": "Hồ Băng Giá",
+  "match.arena.frostbite-lake.tip":
+    "Mặt hồ băng ở giữa trơn lắm: lên đó là trượt, nên rẽ sớm nha. Mấy tảng băng quanh hồ là chỗ nấp.",
 };
 export default lines;

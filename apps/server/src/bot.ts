@@ -1621,6 +1621,8 @@ export class BotBrain {
       for (const h of arena.layout().hazards)
         if (inHazard(h, x, y, RULES.radius)) {
           if (h.kind === "pool") score -= 1;
+          // Ice: you can cross it, but you steer badly on it.
+          if (h.kind === "ice") score -= 0.5;
           if (clock >= 0 && hazardIn(h, clock) < h.warn + 0.3)
             score -= 6 * this.profile.dodge;
         }

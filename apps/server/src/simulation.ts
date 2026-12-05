@@ -2709,11 +2709,12 @@ export class Arena {
       const inside = alive.filter((p) =>
         inHazard(h, p.x, p.y, RULES.radius * 0.5),
       );
-      if (h.kind === "pool" && h.status)
+      // A pool's slow and the ice's slide last as long as you stand in it.
+      if ((h.kind === "pool" || h.kind === "ice") && h.status)
         for (const p of inside)
           if (p.jumpUntil <= this.time)
             this.status(p, h.status, h.statusDuration ?? 0.3);
-      if (!triggers(h, before, t)) continue;
+      if (h.kind === "ice" || !triggers(h, before, t)) continue;
       this.event(
         "hazard",
         h,

@@ -140,16 +140,25 @@ const lines: Lines<typeof match> = {
   "match.phase.paused": "EN PAUSA",
   "match.phase.finished": "TERMINADA",
   "match.arena.classic.name": "Dojo de Bambú",
-  "match.arena.classic.tip": "Aquí no hay trampas: los biombos, las linternas de piedra y las macetas de bambú son tu cobertura.",
+  "match.arena.classic.tip":
+    "Aquí no hay trampas: los biombos, las linternas de piedra y las macetas de bambú son tu cobertura.",
   "match.arena.tide-pools.name": "Pantano de Nenúfares",
-  "match.arena.tide-pools.tip": "Dos estanques de nenúfares te frenan. Cada uno se desborda cada 7 segundos (por turnos) y saca a todos de un chapuzón.",
+  "match.arena.tide-pools.tip":
+    "Dos estanques de nenúfares te frenan. Cada uno se desborda cada 7 segundos (por turnos) y saca a todos de un chapuzón.",
   "match.arena.ember-forge.name": "Cocina Dulce",
-  "match.arena.ember-forge.tip": "Cuatro fogones se encienden por parejas cada 8 segundos (brillan antes). Salta o apártate para no quemarte.",
+  "match.arena.ember-forge.tip":
+    "Cuatro fogones se encienden por parejas cada 8 segundos (brillan antes). Salta o apártate para no quemarte.",
   "match.arena.shifting-ruins.name": "Caja de Juguetes",
-  "match.arena.shifting-ruins.tip": "La caja de juguetes del centro sube 7 segundos y se hunde 5. Tiembla antes, así que la cobertura va y viene.",
+  "match.arena.shifting-ruins.tip":
+    "La caja de juguetes del centro sube 7 segundos y se hunde 5. Tiembla antes, así que la cobertura va y viene.",
   "match.arena.crystal-hollow.name": "Gruta de Cristal",
-  "match.arena.crystal-hollow.tip": "Aquí no hay trampas, solo pilares de cristal en X. Cada esquina es un escondite… también para ellos.",
+  "match.arena.crystal-hollow.tip":
+    "Aquí no hay trampas, solo pilares de cristal en X. Cada esquina es un escondite… también para ellos.",
   "match.arena.neon-rooftop.name": "Azotea Neón",
-  "match.arena.neon-rooftop.tip": "Dos rieles eléctricos dan descargas por turnos cada 4 segundos (brillan antes). Salta o apártate, o te quedas paralizado un ratito.",
+  "match.arena.neon-rooftop.tip":
+    "Dos rieles eléctricos dan descargas por turnos cada 4 segundos (brillan antes). Salta o apártate, o te quedas paralizado un ratito.",
+  "match.arena.frostbite-lake.name": "Lago Escarcha",
+  "match.arena.frostbite-lake.tip":
+    "El lago helado del centro resbala: ahí patinas, así que gira con tiempo. Las rocas de hielo te cubren.",
 };
 export default lines;

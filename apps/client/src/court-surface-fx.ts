@@ -92,6 +92,11 @@ const LOOK: Record<
     grains: [0x5d5878, 0x7fe3f0, 0xc59cff, 0x48416a],
     extra: "spark",
   },
+  // Powder snow and ice chips.
+  "frostbite-lake": {
+    dust: 0xf4f9ff,
+    grains: [0xffffff, 0xd6ecfa, 0xa9d4f0, 0xe8f2fb],
+  },
   // Rain-slick roof grit, and neon sparks.
   "neon-rooftop": {
     dust: 0x9aa6c8,

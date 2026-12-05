@@ -13,6 +13,7 @@ import {
   RULES,
   blocked,
   drawCourt,
+  blankInput,
   hazardIn,
   obstaclesAt,
   shiftingUp,
@@ -103,6 +104,9 @@ describe("arenas", () => {
     expect(courtPool(3)).toContain("crystal-hollow");
     expect(courtPool(3)).not.toContain("neon-rooftop");
     expect(courtPool(4)).toContain("neon-rooftop");
+    // Frostbite Lake (its ice) came with 5.
+    expect(courtPool(4)).not.toContain("frostbite-lake");
+    expect(courtPool(5)).toContain("frostbite-lake");
     expect(courtPool(COURTS_VERSION)).toEqual(ARENA_ROTATION);
   });
   it("calm and practice rooms still play Classic", () => {
@@ -296,6 +300,36 @@ describe("arenas", () => {
     const [a, b] = ARENAS["neon-rooftop"].hazards;
     expect(a.period).toBe(b.period);
     expect(Math.abs(a.offset - b.offset)).toBeCloseTo(a.period / 2);
+  });
+  it("Frostbite Lake's ice slides whoever stands on it, and never goes off", () => {
+    const { arena, p, q } = live("frostbite-lake");
+    const ice = ARENAS["frostbite-lake"].hazards.find((h) => h.kind === "ice")!;
+    Object.assign(p, { x: ice.x + ice.radius - 20, y: ice.y });
+    Object.assign(q, { x: ice.x - ice.radius - 80, y: ice.y });
+    arena.tick();
+    expect(p.statuses.some((s) => s.kind === "float")).toBe(true);
+    expect(q.statuses.some((s) => s.kind === "float")).toBe(false);
+    // It never fires: no burst, no damage, however long they stand there.
+    for (let i = 0; i < 40; i++) {
+      run(arena, 1);
+      Object.assign(p, { x: ice.x, y: ice.y });
+    }
+    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(arena.events.some((e) => e.kind === "hazard")).toBe(false);
+    expect(hazardIn(ice, 12)).toBe(Infinity);
+  });
+  it("the ice keeps a fighter sliding after it lets go of the stick", () => {
+    const { arena, p, q } = live("frostbite-lake");
+    const ice = ARENAS["frostbite-lake"].hazards.find((h) => h.kind === "ice")!;
+    // Both run right, then let go: the one on the ice slides on.
+    Object.assign(p, { x: ice.x - 60, y: ice.y });
+    Object.assign(q, { x: 300, y: 450 });
+    for (const f of [p, q]) f.lastInput = { ...blankInput(), dx: 1 };
+    run(arena, 0.6);
+    const [px, qx] = [p.x, q.x];
+    for (const f of [p, q]) f.lastInput = blankInput();
+    run(arena, 0.3);
+    expect(p.x - px).toBeGreaterThan(3 * Math.max(1, q.x - qx));
   });
   it("the tide pool slows, then surges and throws fighters out", () => {
     const { arena, p } = live("tide-pools");

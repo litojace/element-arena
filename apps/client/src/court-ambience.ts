@@ -82,6 +82,9 @@ export class CourtAmbience {
     } else if (id === "neon-rooftop") {
       layer("rain", "highpass", 2600, 0.4, 0.03);
       layer("city", "lowpass", 260, 0.7, 0.025);
+    } else if (id === "frostbite-lake") {
+      layer("wind", "bandpass", 520, 0.6, 0.03);
+      layer("hiss", "highpass", 5200, 0.4, 0.004);
     } else if (id === "crystal-hollow") {
       layer("cave", "lowpass", 170, 0.8, 0.05);
       layer("air", "bandpass", 2400, 0.6, 0.004);
@@ -152,6 +155,17 @@ export class CourtAmbience {
       if (t >= this.wave) {
         this.crackle(t, 120, 240, 0.35, 0.05);
         this.wave = t + 4 + Math.random() * 4;
+      }
+    } else if (this.id === "frostbite-lake") {
+      // The wind gusts over the snow; now and then the lake's ice groans.
+      set("wind", 0.018 + Math.random() * 0.04, 1.6);
+      (
+        L["wind-filter"] as BiquadFilterNode | undefined
+      )?.frequency.setTargetAtTime(380 + Math.random() * 360, t, 1.6);
+      if (t >= this.wave) {
+        this.crackle(t, 160, 120, 0.3, 0.35, "lowpass");
+        if (Math.random() < 0.4) this.crackle(t + 0.3, 2600, 1800, 0.08, 0.03);
+        this.wave = t + 7 + Math.random() * 6;
       }
     } else if (this.id === "crystal-hollow") {
       // Water drips in the dark; now and then the crystals ring together.

@@ -230,6 +230,16 @@ export const FLOOR_PALETTES: Record<
     pillar: [0x4a5068, 0x5f6684, 0xb4bcd8],
     lines: 0xff6ad5,
   },
+  "frostbite-lake": {
+    surround: 0xc9d8e8,
+    blades: [0xe8f0f8, 0xdce8f2, 0xf4f8fc],
+    grout: 0xb8c8d8,
+    tones: [0xe6eef6, 0xdfe9f3, 0xedf3f9, 0xd8e4ef],
+    speck: 0xc4d4e4,
+    moss: 0x7fb0c8,
+    pillar: [0x8fb4d0, 0xb4d4ea, 0xeaf6ff],
+    lines: 0x4a8fc0,
+  },
 };
 export function paintArenaFloor(
   g: FloorPainter,
@@ -354,6 +364,10 @@ export function paintArenaFloor(
       for (const k of [0.35, 0.6, 0.85])
         g.lineStyle(2, 0xd9f5f0, 0.22).strokeCircle(h.x, h.y, h.radius * k);
       g.lineStyle(5, 0xe8dcae, 0.9).strokeCircle(h.x, h.y, h.radius + 6);
+    } else if (h.kind === "ice") {
+      g.fillStyle(0x9fd0ec, 0.9).fillCircle(h.x, h.y, h.radius + 4);
+      g.fillStyle(0xcdeaf8, 0.95).fillCircle(h.x, h.y, h.radius - 6);
+      g.lineStyle(4, 0xffffff, 0.8).strokeCircle(h.x, h.y, h.radius + 4);
     } else if (h.kind === "vent") {
       const r = h.radius * 0.6;
       g.lineStyle(2, 0xff7a3d, 0.28).strokeCircle(h.x, h.y, h.radius);

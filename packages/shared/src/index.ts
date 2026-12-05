@@ -4796,6 +4796,7 @@ export type ArenaId =
   | "shifting-ruins"
   | "crystal-hollow"
   | "neon-rooftop"
+  | "frostbite-lake"
   /** Tidewyrm's raid arena (not in the PvP rotation). */
   | "lagoon"
   /** Gloomshade's raid arena (not in the PvP rotation). */
@@ -4805,8 +4806,9 @@ export type ArenaId =
   | "sky-terrace"
   | "conductor-ring";
 export interface Hazard {
-  /** pool: slows, then surges; vent: glows, then burns; rail: glows, then zaps. */
-  kind: "pool" | "vent" | "rail";
+  /** pool: slows, then surges; vent: glows, then burns; rail: glows, then
+   * zaps; ice: slides whoever stands on it (its status), and never goes off. */
+  kind: "pool" | "vent" | "rail" | "ice";
   /** The middle (of the circle, or of the rail's strip). */
   x: number;
   y: number;
@@ -5013,6 +5015,34 @@ const rail = (rect: Rect, offset: number): Hazard => ({
   statusDuration: 0.6,
 });
 const RAIL: Rect = { x: 500, y: 236, w: 600, h: 28 };
+/**
+ * Frostbite Lake: ice boulders round a frozen lake in the middle, and pines
+ * top and bottom.
+ */
+const FROST: Rect[] = pairs(
+  // A boulder pile by the top-left start (and the bottom-right one).
+  { x: 450, y: 190, w: 100, h: 70 },
+  // A boulder on the lake's shore, bottom-left (and top-right).
+  { x: 560, y: 560, w: 80, h: 90 },
+  // A pine stand by the top edge (and the bottom one).
+  { x: 760, y: 130, w: 80, h: 60 },
+);
+/** The frozen lake: on it a fighter slides (Black Ice's grip), the whole
+ * time it stands there. It never fires. */
+const frozenLake = (x: number, y: number, radius: number): Hazard => ({
+  kind: "ice",
+  x,
+  y,
+  radius,
+  period: 1,
+  offset: 0,
+  warn: 0,
+  damage: 0,
+  knockback: 0,
+  ground: false,
+  status: "float",
+  statusDuration: 0.25,
+});
 /** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
 const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
 const pond = (x: number, y: number, offset: number): Hazard => ({
@@ -5084,6 +5114,14 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
     spawns: PVP_SPAWNS,
     hazards: [rail(RAIL, 4), rail(turned(RAIL), 8)],
   },
+  "frostbite-lake": {
+    id: "frostbite-lake",
+    name: "Frostbite Lake",
+    tip: "The frozen lake in the middle is slippery: on it you slide, so turn early. The ice boulders round it are your cover.",
+    obstacles: FROST,
+    spawns: PVP_SPAWNS,
+    hazards: [frozenLake(800, 450, 150)],
+  },
   lagoon: {
     id: "lagoon",
     name: "Lagoon Court",
@@ -5131,9 +5169,9 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
  * The court data this build knows (apps/client/src/networking/client-caps.ts,
  * sent at connect): 1 drew the four courts as they were laid out first; 2
  * draws the redesigned four; 3 also Crystal Hollow; 4 also Neon Rooftop (its
- * rails). Each new court raises it.
+ * rails); 5 also Frostbite Lake (its ice). Each new court raises it.
  */
-export const COURTS_VERSION = 4;
+export const COURTS_VERSION = 5;
 /** The court data a room needs for the redesigned layouts: a room with a
  * seat below it plays the legacy courts (LEGACY_ARENAS). */
 export const REDESIGNED_COURTS = 2;
@@ -5145,12 +5183,14 @@ export const ARENA_ROTATION: ArenaId[] = [
   "shifting-ruins",
   "crystal-hollow",
   "neon-rooftop",
+  "frostbite-lake",
 ];
 /** The court data a build needs to draw a court that came after the first
  * four (older builds don't know its id, its art or its name). */
 const COURT_SINCE: Partial<Record<ArenaId, number>> = {
   "crystal-hollow": 3,
   "neon-rooftop": 4,
+  "frostbite-lake": 5,
 };
 /** The courts a room can draw when its oldest seat knows court data
  * `version` (0 for a build that sends none: the first four, as legacy). */
@@ -5215,6 +5255,8 @@ export function arenaInfo(id: ArenaId | string | undefined): ArenaDef {
 }
 /** Seconds until hazard `h` next triggers, `t` seconds into the round. */
 export function hazardIn(h: Hazard, t: number) {
+  // Ice never goes off: it slides whoever is on it, all the time.
+  if (h.kind === "ice") return Infinity;
   if (t < h.offset) return h.offset - t;
   const since = (t - h.offset) % h.period;
   return since === 0 ? 0 : h.period - since;
@@ -5232,7 +5274,13 @@ export function inHazard(h: Hazard, x: number, y: number, pad: number) {
 export function hazardAbility(h: Hazard): Ability {
   return ability(
     `hazard-${h.kind}`,
-    h.kind === "vent" ? "Vent" : h.kind === "rail" ? "Zap" : "Surge",
+    h.kind === "vent"
+      ? "Vent"
+      : h.kind === "rail"
+        ? "Zap"
+        : h.kind === "ice"
+          ? "Ice"
+          : "Surge",
     "zone",
     h.damage,
     0,
