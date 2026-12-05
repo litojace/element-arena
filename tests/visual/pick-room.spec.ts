@@ -102,7 +102,7 @@ function measure(page: Page) {
       center: R(q(".pr-center")),
       theirs: R(q(".pr-side.is-theirs")),
       // The fighter on show, or in a Roulette room the reel in its place.
-      splash: R(q(".pr-splash, .pr-roulette")),
+      splash: R(q(".pr-show, .pr-roulette")),
       cta: R(q(".pr-cta-row")),
       // The fighters' rows (on a small phone they scroll sideways: a tile
       // scrolled out of the row's own box is not on show).
@@ -339,6 +339,17 @@ for (const size of SIZES)
         const tile = room.locator('.pr-tile[data-pick-focus="pangrove"]');
         await tile.click();
         await expect(room.locator(".pr-splash-name")).toHaveText("Pangrove");
+        // Its stats and skills are on show; a skill's words open on a tap
+        // (a phone shows one skill's words under the row of icons).
+        await expect(room.locator(".pr-stat")).toHaveCount(3);
+        await expect(room.locator(".pr-skill-btn")).toHaveCount(5);
+        await room.locator('[data-pick-skill="3"]').click();
+        await expect(room.locator('[data-pick-skill="3"]')).toHaveAttribute(
+          "aria-expanded",
+          "true",
+        );
+        if (size.phone)
+          await expect(room.locator(".pr-skill-detail")).toBeVisible();
         await expect(tile).toHaveAttribute("aria-pressed", "true");
         await expect(tile).toHaveClass(/is-focus/);
         await snap(page, info, `pick-room-${s}-looking`);
@@ -386,7 +397,7 @@ test("a Roulette room: Ready, and every seat a ?", async ({
     await expect(
       room.locator(".pr-center.is-roulette > .pr-roulette"),
     ).toBeVisible();
-    await expect(room.locator(".pr-grid, .pr-splash")).toHaveCount(0);
+    await expect(room.locator(".pr-grid, .pr-show")).toHaveCount(0);
     const seats = room.locator(".pr-seat");
     expect(await seats.count()).toBe(3);
     for (const seat of await seats.all())

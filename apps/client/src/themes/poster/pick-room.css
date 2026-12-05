@@ -1098,6 +1098,7 @@
   }
   :root[data-ui="poster"] .pr-skill-btn {
     display: grid;
+    grid-template-columns: 1fr;
     place-items: center;
     height: 44px;
     padding: 0;
