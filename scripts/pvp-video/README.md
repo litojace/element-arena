@@ -130,8 +130,17 @@ VICTORY.
    RIGHT?"), a square window on the game, five round marks, then the end
    card. In each break a "RITES PICKED" banner over the window's foot names
    the rite each fighter took and what it does; under the round marks,
-   "RITES SO FAR" lists every rite each fighter holds, all match long (a
-   major one in hot pink), so a viewer always knows what each one carries. The window follows the fight with the same virtual camera as
+   "RITES SO FAR" shows every rite each fighter holds, all match long, as
+   the game's rite cards draw it (the icon of the skill it changes, a badge
+   for the kind of change) and what it changes in a few characters
+   (`rite-short.ts`: "5s › 6.5s", "+20%", a major one in hot pink), so a
+   viewer always knows what each one carries. The icons come from the game
+   itself (`rite-icons.spec.ts`), before the Reel:
+
+   ```bash
+   PW_CHROMIUM=... FRAMES=pvp-video/duel/frames.json OUT=pvp-video/duel/rite-icons \
+     npx playwright test --config scripts/pvp-video/playwright.config.ts rite-icons.spec.ts
+   ``` The window follows the fight with the same virtual camera as
    `direct.py` (`camera.py`) at about the master's own pixels (sharp), holds
    still from a knockout to the round's card, and shows the game's cards
    whole. The sound is raised to −14 LUFS, peaks held under −1.5 dBTP by an

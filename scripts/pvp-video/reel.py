@@ -21,6 +21,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
@@ -225,38 +226,79 @@ def held_rites(f):
     return [(pid, tuple(held[pid])) for pid in sorted(held, key=lambda i: i != me_id)]
 
 
+ICON = 78  # a rite icon's side in the row, its badge included
+
+
+def rite_icon(rid):
+    """The game's own rite icon (rite-icons.spec.ts), lifted off the black
+    and white it was shot on: alpha from how much the two differ."""
+    if rid not in rite_icons:
+        base = folder / "rite-icons" / rid
+        try:
+            black = np.asarray(Image.open(f"{base}.black.png").convert("RGB"), float)
+            white = np.asarray(Image.open(f"{base}.white.png").convert("RGB"), float)
+        except FileNotFoundError:
+            rite_icons[rid] = None
+            return None
+        alpha = np.clip(255 - (white - black).mean(axis=2), 0, 255)
+        colour = np.clip(black * 255 / np.maximum(alpha, 1)[..., None], 0, 255)
+        rgba = np.dstack([colour, alpha]).astype(np.uint8)
+        rite_icons[rid] = Image.fromarray(rgba, "RGBA").resize((ICON, ICON), Image.LANCZOS)
+    return rite_icons[rid]
+
+
+rite_icons = {}
+
+
 def rites_row(img, f):
-    """Under the round marks, all match long: the rites each fighter holds
-    so far, by name (a major one in the hot pink), so a viewer always knows
-    what each one carries. The break's banner says what each does."""
+    """Under the round marks, all match long: each rite a fighter holds so
+    far as the game's rite cards draw it (the icon of the skill it changes,
+    a badge for the kind of change) and what it changes in a few characters
+    ("5s › 6.5s", "+20%"), so a viewer always knows what each one carries.
+    The break's banner says each pick in words."""
     held = held_rites(f)
     if not any(r for _, r in held):
         return
     d = ImageDraw.Draw(img)
-    fnt, right = look.anton(30), WIN_X + WIN
-    y = WIN_Y + WIN + 96
+    fnt, label, right = look.anton(30), look.anton(30), WIN_X + WIN
+    y = WIN_Y + WIN + 84
     look.chip(img, WIN_X, y, "RITES SO FAR", look.archivo(22), GOLD, INK, pad=(12, 6))
-    y += 54
+    y += 48
     # Both names one width, so the rites start in one column.
     widths = {pid: d.textlength(name[pid], font=fnt) for pid, _ in held}
     widest = max(widths.values())
+
+    def short(rid):
+        rite = RITES.get(rid, {"name": rid, "tier": "minor", "short": ""})
+        return rite, rite.get("short") or rite["name"].upper()
+
+    def slot(rid):
+        return ICON + 8 + d.textlength(short(rid)[1], font=label) + 20
+
+    # The k-th rites of both fighters share a column when the columns fit
+    # the window's width; otherwise each row flows on its own.
+    columns = [max((slot(r[k]) for _, r in held if k < len(r)), default=0)
+               for k in range(max(len(r) for _, r in held))]
     for pid, rites in held:
         pad = (round(14 + (widest - widths[pid]) / 2), 4)
-        x, bottom = look.plate(img, WIN_X, y, name[pid], fnt, colour[pid], INK, pad=pad)
-        start = x + 12
-        x = start
-        for rid in rites or ("",):
-            rite = RITES.get(rid, {"name": rid, "tier": "minor"})
-            text = rite["name"].upper() or "NONE YET"
-            l, t, r, b = d.textbbox((0, 0), text, font=fnt)
-            w = r - l + 28 + (b - t + 8) * look.SKEW
-            if x + w > right and x > start:
-                x, y = start, bottom + 8
-            fill, ink = (HOT, WHITE) if rite["tier"] == "major" else ("#2a2a33", GOLD)
-            x, row_bottom = look.plate(img, x, y, text, fnt, fill, ink, pad=(14, 4))
-            bottom = max(bottom, row_bottom)
-            x += 8
-        y = bottom + 12
+        _, t, _, b = d.textbbox((0, 0), name[pid], font=fnt)
+        x, _ = look.plate(img, WIN_X, y + (ICON - (b - t + 8)) // 2, name[pid], fnt,
+                          colour[pid], INK, pad=pad)
+        start = x = x + 16
+        aligned = start + sum(columns) <= right
+        for k, rid in enumerate(rites):
+            rite, text = short(rid)
+            w = columns[k] if aligned else slot(rid)
+            if x + slot(rid) > right and x > start:
+                x, y = start, y + ICON + 10
+            icon = rite_icon(rid)
+            if icon is not None:
+                img.paste(icon, (int(x), y), icon)
+            l, t, r, b = d.textbbox((0, 0), text, font=label)
+            ink = HOT if rite["tier"] == "major" else WHITE
+            d.text((x + ICON + 8 - l, y + (ICON - (b - t)) / 2 - t), text, font=label, fill=ink)
+            x += w
+        y += ICON + 12
 
 
 first_frame_of = {}
