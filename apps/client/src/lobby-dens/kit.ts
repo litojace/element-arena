@@ -36,8 +36,20 @@ export function rng(seed: number) {
 export const n = (v: number) => Math.round(v * 10) / 10;
 
 /** A moving piece: its class, and where its loop starts (a negative delay). */
+/**
+ * A piece's own tempo, 0.8 to 1.25 times its loop's (lobby-dens.css --s):
+ * two flags, two flames or two wisps of steam never keep time together, so
+ * a den never moves like clockwork (owner, 5 Dec: "tự nhiên hơn"). From the
+ * piece's loop and start, so the same piece always keeps the same tempo.
+ */
+export function tempo(key: string) {
+  let h = 2166136261;
+  for (let i = 0; i < key.length; i++)
+    h = Math.imul(h ^ key.charCodeAt(i), 16777619);
+  return Math.round((0.8 + ((h >>> 0) % 1000) * 0.00045) * 100) / 100;
+}
 export const moves = (cls: string, delay = 0) =>
-  `class="den-m ${cls}"${delay ? ` style="--d:${n(delay)}s"` : ""}`;
+  `class="den-m ${cls}" style="--s:${tempo(`${cls} ${n(delay)}`)}${delay ? `;--d:${n(delay)}s` : ""}"`;
 
 /**
  * Gradients and dots every den may use. Ids start with "den-" here; a den
