@@ -274,6 +274,13 @@ game was yellow):
     and counters on panels and cards, and calls to action (PLAY, Buy). An icon
     beside its word on a stage on a desktop (Entrance, Victory) is a text
     button, and stays a block.
+  - **Words lose their ink box too** (owner, 5 Dec 2026: "chỗ nào bỏ được
+    ô mực đen cho text thì cứ bỏ, miễn hợp lý"): a label, status line,
+    name or note that sits in an ink box only to be read, over a scene or
+    a stage, drops the box and keeps bare words with this recipe (cream
+    with `--bare-word-edge` on a dark scene; ink or the 2 px outline on a
+    light one). First: the Shop pet preview's power and adoption line
+    (#959). The blocks above still stay.
   - **The battle's glass is ink** (`battle-hud.css`): in a match Poster sets
     `--aero-tint-solid` to ink and `--aero-rim` to clear, so the score
     badge, its phase note, Jump, Dash, the target button, the spectate bar,
