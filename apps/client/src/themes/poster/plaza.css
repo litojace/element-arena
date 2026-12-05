@@ -20,15 +20,36 @@
   ) {
   border-radius: 0;
 }
+/* The time to the next Orb Shower ("Orb Shower in 9:22") stands bare on
+   the scene, its ink box gone (owner, 5 Dec: "bỏ ô mực đen luôn"): a
+   status line, not a control. Its words cream with the bare words' ink
+   edge, the countdown in the time colour, the orb in the event's purple
+   with the bare icons' edge; as wide as its words, centred where the box
+   was. A live shower keeps its purple pill. */
 :root[data-ui="poster"] .plaza-layer .pz-event.soon {
+  width: auto;
+  justify-content: center;
+  padding: 0;
   border: 0;
-  border-left: 4px solid var(--el);
-  background: var(--ink);
+  background: none;
+  color: var(--bare-ink);
+  text-shadow: var(--bare-word-edge);
+}
+:root[data-ui="poster"] .plaza-layer .pz-event.soon .ic {
+  width: auto;
+  height: auto;
+  background: none;
+  color: var(--orb-shower);
+  filter: var(--bare-icon-edge);
+}
+:root[data-ui="poster"] .plaza-layer .pz-event.soon small {
+  margin-left: 0.4em;
+  opacity: 1;
 }
 /* The event and the clock cast a hard shadow, not a glow; the time to the
    next event reads in the element colour (the UI-overhaul session's
    block). A live event keeps its own colours. */
-:root[data-ui="poster"] .plaza-layer :is(.pz-event, .pz-clock) {
+:root[data-ui="poster"] .plaza-layer :is(.pz-event:not(.soon), .pz-clock) {
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
 }
 :root[data-ui="poster"] .plaza-layer .pz-event.soon b {
@@ -905,4 +926,9 @@
 :root[data-ui="poster"] .plaza-layer:not(.phone) .pz-event {
   width: auto;
   min-width: 24em;
+}
+/* The time to the next shower is bare words (above): as wide as they are,
+   its "where" note beside its time, not pushed to the far edge. */
+:root[data-ui="poster"] .plaza-layer .pz-event.soon {
+  min-width: 0;
 }
