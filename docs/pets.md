@@ -729,7 +729,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
 **Shop → Pets** is a tab of its own beside the champion sections.
 
 - On the left, the **stage** shows the chosen pet in the chosen skin, with:
-  - its power chip ("Awake · 5d 23h", "Asleep" or "Not adopted yet");
+  - its power chip ("Awake · 5d 23h", "Asleep" or "Not adopted yet"): top
+    left on a desktop; on a phone held sideways centred under the pet's
+    floor, where it covered the pet's head before (owner, 5 Dec);
   - the skin's name, rarity and description.
 - On the right:
   1. **Three species cards** (art, name, power and status, with "Out" on

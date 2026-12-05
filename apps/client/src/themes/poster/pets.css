@@ -92,6 +92,24 @@
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--pet-power) 35%, transparent);
 }
 
+/* On a phone held sideways the chip sat over the pet's head (its leaf, its
+   crown): it goes under the pet instead, centred below the floor,
+   where the stage is empty (owner, 5 Dec: "move xuống phía bên dưới đi vì
+   còn nhiều khoảng trống kìa để tránh che mất chi tiết của pet"). A
+   desktop keeps it top left, clear of the pet. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .pet-stage-power {
+    top: auto;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 16px);
+    justify-items: center;
+    text-align: center;
+  }
+}
+
 /* ── the three pets ── */
 :root[data-ui="poster"] .pet-cards {
   display: grid;
