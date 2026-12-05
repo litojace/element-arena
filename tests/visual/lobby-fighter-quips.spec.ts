@@ -193,8 +193,8 @@ for (const size of [
         await page.waitForTimeout(800);
       }
       expect(seen.size).toBeGreaterThanOrEqual(2);
-      // One of the longest lines (35 of the 36 characters any line has),
-      // placed by the game: a pinned Math.random picks Voltkit's fourth.
+      // One of the longest lines (44 characters, the most a line may have),
+      // placed by the game: a pinned Math.random picks Voltkit's fifth.
       await expect(page.locator(art)).toHaveAttribute(
         "data-preview-champion",
         "voltkit",
@@ -203,7 +203,9 @@ for (const size of [
       // it: under 2/3 (the own pool), and on that line's place among the
       // lines left once the one just said is set aside. One value for every
       // draw, so other code drawing in the same click can't shift it.
-      const target = "Fully charged. One hundred percent.";
+      const target = CHAMPION_QUIPS.voltkit.find(
+        (q) => q.key === "quips.voltkit.lightningRod",
+      )!.text;
       const sayPinned = async (line: string) => {
         const said = (await page.locator(bubble).textContent()) ?? "";
         const left = CHAMPION_QUIPS.voltkit

@@ -6,12 +6,15 @@ import { hubMenu, openHub, skipTour } from "./helpers";
 // numbers in columns or that change in place take Archivo's tabular
 // figures (themes/poster/kit.css, "numbers"). The Ranks road's "From"
 // column has 1,600 and 1,210 and 1,105: in Anton those were three widths.
+// The top bar's coin balance is the exception (docs/ui-themes.md, "Numbers
+// that line up"): it stands alone, in slanted Anton, and its box keeps one
+// width whatever the number (poster-bare-hud.spec), so nothing beside it moves.
 test("Poster: numbers in columns line up", async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
   const errors = await openHub(page);
   await page.evaluate(() => document.fonts.ready);
-  // The coins in the header change in place.
+  // The coins in the header: Anton, in a box of one width.
   const coin = await page
     .locator("body.hub-active #account-coins .coin-chip b")
     .evaluate((b) => {
@@ -21,7 +24,7 @@ test("Poster: numbers in columns line up", async ({ page }) => {
         cs.fontVariantNumeric,
       ];
     });
-  expect(coin).toEqual(["Archivo", "tabular-nums"]);
+  expect(coin[0]).toBe("Anton");
 
   await hubMenu(page, "ranks");
   const from = page.locator(".rk-road .rk-from.ui-num");

@@ -405,12 +405,10 @@
   width: 14px;
   height: 14px;
 }
-/* On the lit (gold) half the marks take the ink colour or an edge. */
+/* On the lit (gold) half the gem takes the ink colour (the coin carries
+   its own ink ring). */
 .fit-sort > button[aria-pressed="true"] .fit-gem {
   background: var(--ui-accent-ink);
-}
-.fit-sort > button[aria-pressed="true"] .ui-coin {
-  box-shadow: 0 0 0 1.5px var(--ui-accent-ink);
 }
 .fit-count {
   margin-left: auto;

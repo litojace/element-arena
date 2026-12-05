@@ -1185,8 +1185,8 @@
     height: 22px;
   }
 }
-/* raid room backdrop: the poster, in the Lobby fighter's colour as the
-   Lobby's field is */
+/* raid room backdrop: the poster, in the Lobby's field (the softened gold,
+   tokens.css) */
 :root[data-ui="poster"] body.lobby-active .room-screen {
   background:
     radial-gradient(circle, rgba(0, 0, 0, 0.14) 1.4px, transparent 1.8px) 0 0 /
@@ -1260,13 +1260,6 @@
 :root[data-ui="poster"] {
   --gold-top: #ffe58f;
   --gold-bottom: #f2b93b;
-}
-:root[data-ui="poster"] .ui-coin {
-  background: radial-gradient(circle at 35% 30%, #fff6cf, #ffd65b 55%, #b8860b);
-}
-:root[data-ui="poster"] .coin-chip .button-icon,
-:root[data-ui="poster"] .coin-chip .button-icon svg {
-  color: #ffd65b;
 }
 
 /* The result sheet's level-up line (result-rewards.ts): an ink strip on the
