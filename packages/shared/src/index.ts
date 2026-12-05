@@ -3024,7 +3024,7 @@ export const MUTATORS = {
   },
   calm: {
     name: "Calm court",
-    description: "Always the Coliseum Sands: no arena hazards.",
+    description: "Always the Bamboo Dojo: no hazards, just cover.",
   },
   crown: {
     name: "Crown Hill",
