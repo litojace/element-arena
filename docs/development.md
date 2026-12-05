@@ -59,12 +59,12 @@ Balance is provisional. Physical iPhone/Android frame-rate, install/update behav
 
 ## README pictures
 
-The README's screenshots (`docs/readme/*.webp`) are real screens of the game in Poster, the look players have, on a notched phone in landscape (844×390 at 2x). CLAUDE.md asks for them to be retaken whenever a change alters what they show. They come from the same staged scenes as the App Store screenshots (`scripts/app-store/scenes.ts`), plus the Lobby:
+The README's screenshots (`docs/readme/*.webp`) are real screens of the game in Poster, the look players have, on a notched phone in landscape (844×390 at 2x). CLAUDE.md asks for them to be retaken whenever a change alters what they show. They come from the same staged scenes as the App Store screenshots (`scripts/app-store/scenes.ts`), plus the Lobby and one scene for each block of "What's in the game" (`scripts/readme/readme-shots.spec.ts`):
 
 ```bash
-npx playwright test --config scripts/readme/playwright.config.ts   # all five: lobby, duel, teams, raid, plaza
+npx playwright test --config scripts/readme/playwright.config.ts   # all 13: lobby, roster, duel, teams, ffa, raid, spire, plaza, shop, pets, ranks, party, languages
 SCENES=lobby,plaza npx playwright test --config scripts/readme/playwright.config.ts
 python3 scripts/readme/to-webp.py lobby plaza   # readme-shots/*.png to docs/readme/*.webp, 150 KB or less
 ```
 
-In the cloud container, set `PW_CHROMIUM` as CLAUDE.md says. Look at each picture before committing it (no "…", no test overlays, only the harness's made-up names), and keep the README's alt text in step with what the picture shows.
+In the cloud container, set `PW_CHROMIUM` as CLAUDE.md says. Look at each picture before committing it (no "…", no test overlays, only the harness's made-up names), and keep the README's alt text in step with what the picture shows. "What's in the game" is a two-column table, one block a feature: a picture, a bold name and one or two short lines. Keep it that way: a new feature gets a block (and a scene in the spec), and the details go in the [player guide](player-guide.md), not the README.
