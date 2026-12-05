@@ -350,8 +350,13 @@ export function boneOf(layer: PetLayerName): PetBone {
 export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
   const base = SKELETONS[skin.species][view];
   const acc = skin.accessory;
+  // A dewdrop on its leaf sways with its sprout.
   const carrier: PetBone =
-    acc && WORN_ON_HEAD.has(acc) && base.head ? "head" : "body";
+    acc === "dew-pendant" && base.top
+      ? "top"
+      : acc && WORN_ON_HEAD.has(acc) && base.head
+        ? "head"
+        : "body";
   // Three-quarters round: halfway between the front's and the side's.
   const from = acc && ACC_PIVOT[acc],
     side = acc && ACC_PIVOT_SIDE[acc];

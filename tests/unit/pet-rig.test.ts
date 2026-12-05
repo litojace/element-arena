@@ -135,6 +135,40 @@ describe("a pet's skeleton", () => {
     expect(skeletonFor(skin("pet-sproutling-honeybee")).accBack!.parent).toBe(
       "body",
     );
+    // A dewdrop on its leaf sways with the sprout, in every view.
+    for (const view of PET_VIEWS)
+      expect(
+        skeletonFor(skin("pet-sproutling-dew"), view).accFront!.parent,
+      ).toBe("top");
+  });
+});
+
+describe("what it wears", () => {
+  it("never strokes with a gradient (a straight stroke would vanish)", () => {
+    // An objectBoundingBox gradient on a line with no width paints nothing:
+    // the coral crown's branches were invisible, leaving tips afloat.
+    const bad: string[] = [];
+    for (const s of Object.values(PET_SKIN_BY_ID))
+      for (const view of PET_VIEWS)
+        for (const [name, svg] of petLayers(s, "t", view).layers)
+          if (name.startsWith("acc") && /stroke="url\(/.test(svg))
+            bad.push(`${s.id} ${view}`);
+    expect(bad).toEqual([]);
+  });
+
+  it("keeps a Shellkin's scarf and pearls under its chin, clear of its face", () => {
+    for (const id of ["pet-shellkin-captain", "pet-shellkin-pearl"])
+      for (const view of ["front", "front3q"] as PetView[]) {
+        const acc = petLayers(skin(id), "t", view).layers.find(
+          ([n]) => n === "accFront",
+        )![1];
+        // Every point it draws is below the bottom of its eyes (about 72).
+        const ys = [
+          ...acc.matchAll(/(?:cy|[ML]\s?[\d.]+)[=" ]+"?([\d.]+)/g),
+        ].map((m) => Number(m[1]));
+        expect(ys.length).toBeGreaterThan(5);
+        expect(Math.min(...ys)).toBeGreaterThan(72);
+      }
   });
 });
 

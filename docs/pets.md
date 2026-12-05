@@ -368,6 +368,37 @@ that fit it (`eyeSprout`, `eyeQuill`, `eyeShell` in `pet-bodies.ts`):
 - `tests/visual/pet-faces.spec.ts` checks every skin still shows these
   eyes in every view with a face (a brow doesn't count).
 
+### Accessories that fit (5 Dec 2026)
+
+Some skins wore odd-looking accessories (owner, 5 Dec 2026: "nhiều skin
+pet thiết kế lạ lùng phụ kiện weird quá như con rùa captain scarf rồi
+pearl"). Each was redrawn to sit where it would really be worn, in all
+five views:
+
+- **Shellkin captain scarf:** a neckerchief rolled round under its chin
+  with a sailor's knot and two short tails, not a red bib hanging on its
+  face. Three-quarters round it follows that view's chin (`SHELL_CHIN`),
+  and from the side it wraps the neck where it leaves the shell, knotted
+  at the throat. These drawings are placed as drawn (`AS_DRAWN`), not
+  turned with the neck, so nothing sticks out sideways.
+- **Shellkin pearl necklace:** a strand of small pearls under its chin
+  with one big drop in a gold cap, instead of big pearls ringing its jaw;
+  from the side it wraps the neck the same way.
+- **Coral crown:** its branches were invisible (a gradient can't paint a
+  straight stroke, so only twigs and tips showed, floating). Now they're
+  branching coral with an outline, leaning out from the band, with polyps
+  at the tips.
+- **Nebula crown:** smaller (it towered over its head), with a gem in the
+  band. The pink blob behind it is gone (from the side it read as ears).
+- **Quillpup flame mane:** a crest of flames fanned up round its crown,
+  rising from behind its quills, instead of flames sticking out sideways
+  from its cheeks.
+- **Sproutling dew pendant** ("Wears the first drop of the day"): a big
+  dewdrop on its leaf that catches the light, instead of a cord across
+  its face. The drop is drawn where each view puts the sprout
+  (`SPROUT_AT` in `pet-bodies.ts`), and in the Plaza it sways with the
+  sprout (`pet-rig.ts`). On Firefly Night it glows gold.
+
 ### Three views
 
 A pet shows itself as a fighter does (owner, 4 Dec 2026: "làm pet đủ góc và
