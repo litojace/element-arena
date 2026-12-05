@@ -143,7 +143,23 @@ for (const size of SIZES)
               "--ink",
             ),
           );
-          const [hi, lo] = [lum(rgb(cs.color)), lum(ink)].sort((a, b) => b - a);
+          // The line's colours: its gradient's stops where its words are
+          // painted with one (clipped to the letters), else its colour.
+          const clipped =
+            cs.backgroundImage !== "none" &&
+            /text/.test(
+              cs.backgroundClip ||
+                (cs as unknown as Record<string, string>).webkitBackgroundClip,
+            );
+          const stops = clipped
+            ? (cs.backgroundImage.match(/(rgba?|oklch|color)\([^)]*\)/g) ?? [])
+            : [cs.color];
+          const contrast = Math.min(
+            ...stops.map((c) => {
+              const [hi, lo] = [lum(rgb(c)), lum(ink)].sort((a, b) => b - a);
+              return (hi + 0.05) / (lo + 0.05);
+            }),
+          );
           return {
             box: {
               name: "banner",
@@ -154,10 +170,13 @@ for (const size of SIZES)
             },
             opacity: Number(getComputedStyle(el).opacity),
             subBg: cs.backgroundColor,
+            // A background image only as the letters' paint, never a box.
+            subBox: cs.backgroundImage !== "none" && !clipped,
+            stops: stops.length,
             // Its outline: ink drop-shadows (eight make 2 px, the
             // letters' backdrop), and its colour against that ink.
             outline: (cs.filter.match(/drop-shadow/g) ?? []).length,
-            contrast: (hi + 0.05) / (lo + 0.05),
+            contrast,
             subCut: span.scrollWidth > span.clientWidth + 1,
             headCut:
               el.querySelector("b")!.scrollWidth >
@@ -210,8 +229,10 @@ for (const size of SIZES)
         expect(banner.headCut, "headline cut").toBe(false);
         expect(banner.subCut, "line cut").toBe(false);
         expect(banner.subBg).toMatch(/^rgba\(0, 0, 0, 0\)$|^transparent$/);
-        // Bare on the plaza's pale stones by day: the 2 px outline, and AA
-        // against it (docs/ui-themes.md, "Bare icons on scenes").
+        // Bare on the plaza's pale stones by day: the 2 px outline, and
+        // every colour of its words AA against it (docs/ui-themes.md, "Bare icons on scenes").
+        expect(banner.subBox, "a box behind the line").toBe(false);
+        expect(banner.stops).toBeGreaterThan(0);
         expect(banner.outline).toBeGreaterThanOrEqual(8);
         expect(banner.contrast).toBeGreaterThanOrEqual(4.5);
         // A phone's Plaza Today list runs under that place: open, the

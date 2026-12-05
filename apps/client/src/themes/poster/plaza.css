@@ -40,21 +40,23 @@
    behind words where it can go). Cream, in the 2 px ink outline words on
    a light scene get (docs/ui-themes.md, "Bare icons on scenes"): it lands
    on the plaza's pale stones by day and the water. */
-/* Words are ink or cream (CLAUDE.md, "Colour means something"): the
-   headline is cream too; its purple glow is the Orb Shower's own, as its
-   pill's. */
+/* The headline white with its purple glow, and its line in the Orb
+   Shower's purple gradient, as its pill's (owner, 5 Dec: "màu tím gradient
+   như cũ đẹp", over cream): the event's own colours, an exception to
+   words in ink or cream. The headline gets the bare words' ink edge, so it
+   reads on the pale stones by day. */
 :root[data-ui="poster"] .plaza-layer .pz-banner b {
-  color: var(--bare-ink);
-  /* The bare words' ink edge, so it reads on the pale stones by day. */
   text-shadow:
     var(--bare-word-edge),
     0 0 30px var(--zc, var(--ui-accent));
 }
 :root[data-ui="poster"] .plaza-layer .pz-banner span {
-  color: var(--bare-ink);
-  text-shadow: none;
+  color: transparent;
+  background: linear-gradient(90deg, #a77bff, var(--zc, #c047ff));
+  -webkit-background-clip: text;
+  background-clip: text;
   /* --bare-icon-edge's outline twice (2 px), then its shadow, as the
-     balance's number. */
+     balance's number: the letters' backdrop on stones and water. */
   filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
     drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
     drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
