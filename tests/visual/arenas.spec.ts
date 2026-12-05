@@ -146,6 +146,19 @@ test("Grumblecrag raid plays on the court with broken pillars", async ({
 // block shows on the open sand there and leaves the stone untouched (it used
 // to be drawn over the stone's raised top, looking like it passed through).
 test("a block's picture is exactly its solid area", async ({ page }, info) => {
+  // Expose the battle's game, to read the follow camera's view (as
+  // tap-target.spec.ts does, through the route).
+  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
+    const response = await route.fetch(),
+      body = await response.text();
+    const game =
+      "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
+    expect(body).toContain(game);
+    await route.fulfill({
+      response,
+      body: body.replace(game, "window.__targetGame=gameInstance;" + game),
+    });
+  });
   const errors = await openHub(page);
   // The top folding screen's footprint is 540–740 × 220–280; the shot is just behind it.
   const shot: [number, number] = [640, 192];
@@ -155,7 +168,10 @@ test("a block's picture is exactly its solid area", async ({ page }, info) => {
         (window as any).__room("practice", {
           arena: "classic",
           character: "tidefin",
-          pos: [300, 760, 1300, 760],
+          // You stand just below the block, so the follow camera (desktop
+          // duels fill the window and follow you, as on phones) has the
+          // block and the shot behind it in view.
+          pos: [640, 420, 1300, 760],
           shots,
         }),
       shots,
@@ -166,17 +182,45 @@ test("a block's picture is exactly its solid area", async ({ page }, info) => {
   await startPractice(page);
   await pushUntilBattle(page);
   await page.waitForTimeout(1500);
-  // World → screen: on desktop the court view shows x 0–1600, y −96–900.
-  const canvas = await box(page, "#game canvas");
-  const s = canvas.width / 1600;
-  const clip = (x0: number, y0: number, x1: number, y1: number) => ({
-    x: canvas.x + x0 * s,
-    y: canvas.y + (y0 + 96) * s,
-    width: (x1 - x0) * s,
-    height: (y1 - y0) * s,
-  });
-  const stone = clip(545, 230, 735, 275);
-  const behind = clip(615, 176, 665, 214);
+  // World → screen through the follow camera's view (it rests on you).
+  const clip = (x0: number, y0: number, x1: number, y1: number) =>
+    page.evaluate(
+      ([x0, y0, x1, y1]) => {
+        const v = (window as any).__targetGame.scene.getScene("arena").cameras
+          .main.worldView;
+        const c = document
+          .querySelector("#game canvas")!
+          .getBoundingClientRect();
+        const sx = c.width / v.width,
+          sy = c.height / v.height;
+        return {
+          x: c.left + (x0 - v.x) * sx,
+          y: c.top + (y0 - v.y) * sy,
+          width: (x1 - x0) * sx,
+          height: (y1 - y0) * sy,
+        };
+      },
+      [x0, y0, x1, y1],
+    );
+  // The camera eases its zoom in over a few frames (a slow renderer draws
+  // only a few a second): measure once it has come to rest.
+  const resting = async () => {
+    let last = JSON.stringify(await clip(545, 230, 735, 275));
+    await expect
+      .poll(
+        async () => {
+          const now = JSON.stringify(await clip(545, 230, 735, 275));
+          const same = now === last;
+          last = now;
+          return same;
+        },
+        { timeout: 20_000, intervals: [400], message: "the camera rests" },
+      )
+      .toBe(true);
+  };
+  await resting();
+  const stone = await clip(545, 230, 735, 275);
+  const behind = await clip(615, 176, 665, 214);
   const withShot = {
     stone: await page.screenshot({ clip: stone }),
     behind: await page.screenshot({ clip: behind }),
@@ -188,6 +232,10 @@ test("a block's picture is exactly its solid area", async ({ page }, info) => {
     await page.waitForTimeout(400);
   }
   await page.waitForTimeout(1200);
+  await resting();
+  // The camera rests in the same place in the second room (you stand on
+  // the same spot), so the same clips frame the same court.
+  expect(await clip(545, 230, 735, 275)).toEqual(stone);
   const without = {
     stone: await page.screenshot({ clip: stone }),
     behind: await page.screenshot({ clip: behind }),

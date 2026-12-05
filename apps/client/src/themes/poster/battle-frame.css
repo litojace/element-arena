@@ -86,3 +86,14 @@
   padding: 0 calc(12px + var(--safe-right)) calc(6px + var(--safe-bottom))
     calc(12px + var(--safe-left));
 }
+
+/* The badge over a desktop court: its row's ink sat a pixel lower than on
+   a phone (the name 2 px under the badge's middle), so it rises a pixel
+   more than the phone's -1.5 px, putting the name and score as close to
+   the middle as they sit on a phone (match-badge.spec.ts). */
+:root[data-ui="poster"]
+  body.court-fill:not(.touch-mode)
+  #hud.hud-badge
+  .hud-fighter {
+  top: -2px;
+}
