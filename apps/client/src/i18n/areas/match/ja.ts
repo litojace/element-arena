@@ -135,5 +135,13 @@ const lines: Lines<typeof match> = {
   "match.phase.intermission": "インターバル",
   "match.phase.paused": "一時停止",
   "match.phase.finished": "終了",
+  "match.arena.classic.name": "竹の道場",
+  "match.arena.classic.tip": "ギミックなし。屏風、石灯籠、竹のプランターに隠れよう。",
+  "match.arena.tide-pools.name": "スイレンの沼",
+  "match.arena.tide-pools.tip": "スイレンの池2つで足が遅くなる。どちらも7秒ごとに(交互に)水があふれて、みんなを押し出すよ。",
+  "match.arena.ember-forge.name": "スイーツキッチン",
+  "match.arena.ember-forge.tip": "4つのコンロが8秒ごとに2つずつ火を噴く(先に光る)。ジャンプか離れてやけどを避けよう。",
+  "match.arena.shifting-ruins.name": "おもちゃ箱",
+  "match.arena.shifting-ruins.tip": "真ん中のおもちゃ箱は7秒出て5秒沈む。先に揺れるから、遮蔽物は出たり消えたり。",
 };
 export default lines;

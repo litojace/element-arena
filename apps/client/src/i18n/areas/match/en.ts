@@ -137,4 +137,12 @@ export const match = {
   "match.phase.intermission": "INTERMISSION",
   "match.phase.paused": "PAUSED",
   "match.phase.finished": "FINISHED",
+  "match.arena.classic.name": "Bamboo Dojo",
+  "match.arena.classic.tip": "No hazards here: the folding screens, stone lanterns and bamboo planters are your cover.",
+  "match.arena.tide-pools.name": "Lily Marsh",
+  "match.arena.tide-pools.tip": "Two lily ponds slow you. Each one surges every 7 seconds (they take turns) and splashes everyone out.",
+  "match.arena.ember-forge.name": "Sweet Kitchen",
+  "match.arena.ember-forge.tip": "Four stove burners flare up in pairs every 8 seconds (they glow first). Jump or step off to dodge the burn.",
+  "match.arena.shifting-ruins.name": "Toy Box",
+  "match.arena.shifting-ruins.tip": "The toy box in the middle pops up for 7 seconds, then sinks for 5. It shakes first, so cover comes and goes.",
 };

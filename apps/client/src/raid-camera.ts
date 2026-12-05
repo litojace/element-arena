@@ -216,6 +216,26 @@ export interface ControlSides {
   right: number;
 }
 const NO_SIDES: ControlSides = { left: 0, right: 0 };
+/**
+ * The controls' sides until they are laid out (a match's first frames):
+ * measured again at most every `every` ms, never every frame, and the first
+ * full measure (both sides) handed to `keep`.
+ */
+export function controlSidesRetry(
+  measure: () => ControlSides,
+  keep: (sides: ControlSides) => void,
+  every = 250,
+) {
+  let at = -Infinity,
+    last = NO_SIDES;
+  return (now: number): ControlSides => {
+    if (now - at < every) return last;
+    at = now;
+    last = measure();
+    if (last.left > 0 && last.right > 0) keep(last);
+    return last;
+  };
+}
 /** Room kept between your raider and the controls (world px, about a fighter's half-width). */
 const CONTROL_PAD = 55;
 
@@ -223,7 +243,7 @@ const CONTROL_PAD = 55;
  * The camera centres (world x) that put `p` on screen between the controls
  * at this zoom, with CONTROL_PAD to spare.
  */
-function clearBand(
+export function clearBand(
   p: number,
   zoom: number,
   width: number,
@@ -243,7 +263,7 @@ export function underControls(x: number, width: number, sides: ControlSides) {
   );
 }
 /** The court's edges may scroll past the screen's edges this far (screen px), so a raider at a wall can still stand clear of the controls. */
-function apronFor(sides: ControlSides, zoom: number): ControlSides {
+export function apronFor(sides: ControlSides, zoom: number): ControlSides {
   const pad = CONTROL_PAD * zoom;
   return {
     left: sides.left ? sides.left + pad : 0,

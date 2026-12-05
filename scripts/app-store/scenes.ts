@@ -181,7 +181,7 @@ export const SCENES: Scene[] = [
     },
   },
   {
-    // Fire against ice, as on the app icon: Pyranda and Glacelle in Tide Pools.
+    // Fire against ice, as on the app icon: Pyranda and Glacelle in Lily Marsh.
     name: "duel",
     caption: "Real-time creature duels",
     async capture(page) {
