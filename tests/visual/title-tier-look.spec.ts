@@ -3,8 +3,9 @@ import { openLobby } from "./helpers";
 import { titleTier } from "../../packages/shared/src/title-tier";
 
 // A title wears its tier's lettering wherever a player's name and title
-// show (title-tag.ts): the Lobby's corner and the Profile, as over heads in
-// the Plaza (plaza-titles.spec.ts). No plate or frame anywhere.
+// show (title-tag.ts): the Profile, as over heads in the Plaza
+// (plaza-titles.spec.ts). No plate or frame anywhere. The Lobby's corner
+// card shows no title (owner, 4 Dec): the name has its room.
 const TITLES: [string, string][] = [
   ["First Victory", "#9ee6a8"],
   ["Cragbreaker", "#e5bc73"],
@@ -48,21 +49,14 @@ const tag = (page: Page, selector: string) =>
 
 for (const title of TITLES) {
   const tier = titleTier(title[0]);
-  test(`the Lobby's corner and the Profile show a ${tier} title in its lettering`, async ({
+  test(`the Profile shows a ${tier} title in its lettering, the corner none`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: 844, height: 390 });
     await wear(page, title);
     const errors = await openLobby(page);
     const stars = tier === "legendary" || tier === "mythic" ? 2 : 0;
-    // The corner: always on screen, so it never moves.
-    expect(await tag(page, "#account-profile .nav-title .title-tag")).toEqual({
-      tier,
-      stars,
-      moving: false,
-      plate: false,
-      title: title[0],
-    });
+    await expect(page.locator("#account-profile .title-tag")).toHaveCount(0);
     // The Profile's card: the tier's lettering; Epic and up may move (a
     // few times, as the card opens).
     await page.click("#account-profile");
@@ -132,19 +126,16 @@ test("an admin-made title wears the tier its administrator chose", async ({
     };
   });
   const errors = await openLobby(page);
+  await page.click("#account-profile");
   await expect(
-    page.locator(
-      '#account-profile .nav-title .title-tag[data-tier="legendary"]',
-    ),
+    page.locator('.pf-card-title .title-tag[data-tier="legendary"]'),
   ).toHaveCount(1);
-  expect(await tag(page, "#account-profile .nav-title .title-tag")).toEqual({
+  expect(await tag(page, ".pf-card-title .title-tag")).toMatchObject({
     tier: "legendary",
     stars: 2,
-    moving: false,
     plate: false,
     title: "Friend of the Owner",
   });
-  await page.click("#account-profile");
   await page.locator('[data-ui-profile-tab="titles"]').click();
   const chips = page.locator(".pf-title-chip .title-tag");
   await expect(chips).toHaveCount(2);
@@ -164,38 +155,64 @@ test("an admin-made title wears the tier its administrator chose", async ({
   expect(errors).toEqual([]);
 });
 
-// The corner's card is narrow: its title is set in the condensed face the
-// Plaza's titles have, so an eighteen-letter title reads in full even on
-// the smallest phone (it was cut to "MOUNTAIN CONQUE…").
+// The corner's card shows no title (owner, 4 Dec: the Profile and the
+// Plaza show it): the name and the level on the top row, the bar under
+// them, the two rows spread evenly over the card. A long name ends in "…".
 for (const viewport of [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
   { width: 1440, height: 900 },
 ])
-  test(`"Mountain Conqueror" reads in full in the corner at ${viewport.width}x${viewport.height}`, async ({
+  test(`the corner card is the name, the level and the bar, no title, at ${viewport.width}x${viewport.height}`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
-    await wear(page, TITLES[2]);
+    await page.addInitScript(
+      (patch) => {
+        (window as any).__accountPatch = patch;
+      },
+      {
+        title: TITLES[4][0],
+        titleColor: TITLES[4][1],
+        ownedTitles: owned,
+        displayName: "Nguyễn Hồng Ân",
+      },
+    );
     const errors = await openLobby(page);
-    const line = page.locator("#account-profile .nav-title");
-    await expect(line).toHaveText("Mountain Conqueror");
-    await expect
-      .poll(() => line.evaluate((el) => el.scrollWidth - el.clientWidth))
-      .toBeLessThanOrEqual(0);
-    // Inside the card, between the name and the bar.
+    const card = page.locator("#account-profile");
+    await expect(card.locator(".account-name")).toBeVisible();
+    await expect(card).not.toContainText("Stormbreaker");
+    await expect(card.locator(".nav-title, .title-tag")).toHaveCount(0);
     const rows = await page.evaluate(() => {
-      const r = (s: string) =>
-        document.querySelector(s)!.getBoundingClientRect();
+      const el = (s: string) => document.querySelector(s)!;
+      const r = (s: string) => el(s).getBoundingClientRect();
       const card = r("#account-profile"),
         name = r("#account-profile .account-name"),
-        title = r("#account-profile .nav-title"),
+        level = r("#account-profile .nav-level"),
         xp = r("#account-profile .nav-xp");
+      // The name's capitals stand about 0.72 of its size tall on the middle
+      // of its line, which starts under the room kept over them for
+      // Vietnamese marks (the name's padding-top).
+      const style = getComputedStyle(el("#account-profile .account-name")),
+        size = parseFloat(style.fontSize),
+        mid = (name.top + parseFloat(style.paddingTop) + name.bottom) / 2,
+        capTop = mid - 0.36 * size;
       return {
-        order: name.bottom <= title.top + 1 && title.bottom <= xp.top + 1,
-        inside: title.left >= card.left && title.right <= card.right + 0.5,
+        apart: name.right <= level.left + 1,
+        below: name.bottom <= xp.top && level.bottom <= xp.top + 3,
+        level: Math.abs((level.top + level.bottom) / 2 - mid),
+        inside: xp.left >= card.left && xp.right <= card.right + 0.5,
+        over: Math.round(capTop - card.top),
+        under: Math.round(card.bottom - xp.bottom),
       };
     });
-    expect(rows).toEqual({ order: true, inside: true });
+    expect(rows.apart, "the name stops before the level").toBe(true);
+    expect(rows.below, "the bar under the name and the level").toBe(true);
+    expect(rows.level, "the level on the name's line").toBeLessThanOrEqual(2);
+    expect(rows.inside, "the bar inside the card").toBe(true);
+    expect(
+      Math.abs(rows.over - rows.under),
+      `even: ${rows.over} over the name, ${rows.under} under the bar`,
+    ).toBeLessThanOrEqual(5);
     expect(errors).toEqual([]);
   });

@@ -68,7 +68,7 @@ after another and the saved fighter and avatar were not waited for at all.
    page of matches; Friends; Ranks, both boards; the Raids panel's friends)
    and loads the code of the screens that load on demand (Raids, the Shop,
    the Journey). Once the scene is complete the curtain waits for that too,
-   at most 1.5 s more (`LOBBY_WAIT_MS`), with "Getting the Lobby ready…" on
+   at most 1.5 s more (`LOBBY_WAIT_MS`), with "Tidying the Lobby…" on
    the bar while it does; a slow or failed answer never holds it longer,
    and `CURTAIN_CAP_MS` still caps everything. Small JSON and code;
    of pictures only the Raids hall's first four cards are downloaded ahead

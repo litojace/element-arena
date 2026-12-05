@@ -276,7 +276,7 @@ export const players = {
   "players.friends.removed": "Friend removed.",
   "players.friends.nowFriends": "You're friends now!",
   "players.friends.declined": "Request declined.",
-  "players.friends.cancelled": "Request cancelled.",
+  "players.friends.cancelled": "Request canceled.",
   "players.friends.isBlocked": "{name} is blocked.",
   "players.friends.thisPlayer": "this player",
   "players.friends.unblocked": "Unblocked.",
