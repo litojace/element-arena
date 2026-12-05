@@ -6,11 +6,17 @@
  * No plate or frame behind any of them (owner, 28 Nov: frames would make a
  * full town look busy): the tier shows in the lettering alone.
  *
+ * The paint is every title's (title-tag.ts, themes/poster/plaza.css: the
+ * same font, case, colours and steps; owner, 5 Dec: "they should match
+ * 100%"); on the open square it adds the outline a name has, which a
+ * fighter's nameplate in battle has too (the title tag's `scene`):
+ *
  *   Common     the title in its own colour, outlined like the name
  *   Rare       the lettering shaded, light at the top
  *   Epic       a second outline in the title's colour, and a slow glint
  *              across the letters
- *   Legendary  a gold outline, a star at each end, the glint, small sparks
+ *   Legendary  gold-lit letters, a gold outline, a star at each end, the
+ *              glint, small sparks
  *   Mythical   letters whose colours drift, a pale outline, stars, sparks
  *
  * A town full of players pays for this on a phone, so:
@@ -33,7 +39,18 @@ import {
 import { titleName } from "../cosmetic-names";
 
 const INK = "rgba(11,16,32,.85)";
-const FONT = "700 11px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+/** The title tag's type: Poster's body font at 800, in this language's
+ *  stack (themes/poster/fonts.css), read once. */
+let stack: string | null = null;
+function font() {
+  stack ??=
+    (typeof getComputedStyle === "function" &&
+      getComputedStyle(document.documentElement)
+        .getPropertyValue("--font-body")
+        .trim()) ||
+    "Archivo, system-ui, sans-serif";
+  return `800 11px ${stack}`;
+}
 /** The line's height in world px, and the room it takes over a name. */
 const H = 13;
 export const PLAZA_TITLE_LIFT = 14;
@@ -93,6 +110,7 @@ function paint(
 ): PlazaTitleArt {
   // In the player's language (the tier and the cache key stay the English name).
   const text = titleName(title).toUpperCase();
+  const FONT = font();
   const probe = document.createElement("canvas").getContext("2d")!;
   probe.font = FONT;
   const tw = Math.ceil(
@@ -140,27 +158,32 @@ function paint(
     g.fillStyle = style;
     for (const [ch, cx] of at) g.fillText(ch, cx, y);
   };
-  /** Light at the top of the letters, the title's colour below. */
-  const shaded = (g: CanvasRenderingContext2D, top: number) => {
+  /** Light at the top of the letters, the title's colour from 60% down
+   *  (the tag's Rare and Epic). */
+  const shaded = (g: CanvasRenderingContext2D) => {
     const gr = g.createLinearGradient(0, M + 1, 0, M + H - 2);
-    gr.addColorStop(0, lighten(color, top));
-    gr.addColorStop(0.55, color);
+    gr.addColorStop(0, lighten(color, 0.6));
+    gr.addColorStop(0.6, color);
     gr.addColorStop(1, color);
     return gr;
   };
-  /** Mythical's colours along the line: the title's own, the tier's pink, a
-   *  pale light; `shift` moves them half a turn for the other painting. */
+  /** Legendary's gold-lit letters: a pale light at the top, the tier's gold,
+   *  the title's colour at the foot (the tag's Legendary). */
+  const golden = (g: CanvasRenderingContext2D) => {
+    const gr = g.createLinearGradient(0, M + 1, 0, M + H - 2);
+    gr.addColorStop(0, "#fff3c4");
+    gr.addColorStop(0.45, TIER_COLORS.legendary);
+    gr.addColorStop(1, color);
+    return gr;
+  };
+  /** Mythical's colours along the line, as the tag shows them at rest: the
+   *  title's own, the tier's pink, a pale light; `shift` is the next stretch
+   *  of the same band (light, pink, the title's), for the other painting. */
   const drift = (g: CanvasRenderingContext2D, shift: boolean) => {
     const gr = g.createLinearGradient(x0, 0, x0 + tw, 0);
     const stops = shift
-      ? [
-          TIER_COLORS.mythic,
-          "#fff3c4",
-          TIER_COLORS.mythic,
-          color,
-          TIER_COLORS.mythic,
-        ]
-      : [color, TIER_COLORS.mythic, "#fff3c4", TIER_COLORS.mythic, color];
+      ? ["#fff3c4", TIER_COLORS.mythic, color]
+      : [color, TIER_COLORS.mythic, "#fff3c4"];
     stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c));
     return gr;
   };
@@ -172,7 +195,16 @@ function paint(
   if (rank === 3) stroke(g, TIER_COLORS.legendary, 4.2);
   if (rank === 4) stroke(g, "#fff6fb", 4.4);
   stroke(g, INK, rank >= 2 ? 2.8 : 2.4);
-  fill(g, rank === 0 ? color : rank === 4 ? drift(g, false) : shaded(g, 0.6));
+  fill(
+    g,
+    rank === 0
+      ? color
+      : rank === 4
+        ? drift(g, false)
+        : rank === 3
+          ? golden(g)
+          : shaded(g),
+  );
   if (rank >= 3) {
     // A star at each end, outlined as the letters are.
     const sy = M + H / 2 + 0.5;
@@ -217,12 +249,12 @@ export function plazaTitleArt(
 ): PlazaTitleArt {
   const res = Math.max(1, Math.min(4, Math.ceil(scale * 2) / 2));
   // A webfont that arrives later repaints (its key changes once it's there).
-  const font = document.fonts?.check?.(FONT) ? 1 : 0;
+  const loaded = document.fonts?.check?.(font()) ? 1 : 0;
   const c = color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : "#ffd65b";
   // Its tier is part of the key: an administrator's tier for a title they
   // made can arrive, or change, after the title was first painted.
   const tier = titleTier(title);
-  const key = `${title}|${c}|${res}|${font}|${tier}`;
+  const key = `${title}|${c}|${res}|${loaded}|${tier}`;
   let art = cache.get(key);
   if (!art) {
     // A zoom or a resize leaves old sizes behind: start over now and then.

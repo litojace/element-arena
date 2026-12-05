@@ -28,3 +28,12 @@
     0 0 0 1.5px var(--ink),
     2px 2px 0 1.5px var(--ink);
 }
+
+/* A fighter's title over their name (player-nameplate.ts): every title's
+   look (title-tag.ts, plaza.css), outlined for the court, at the plate's
+   size. */
+:root[data-ui="poster"] .battle-nameplate .player-title .title-tag {
+  min-height: 0;
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.5;
+}

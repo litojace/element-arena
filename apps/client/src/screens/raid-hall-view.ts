@@ -60,6 +60,8 @@ import { cosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
 import type { SpireProgress } from "../../../../packages/shared/src/spire";
 import { spireCard, spireMarkup, type SpireTab } from "./spire-view";
 import { t } from "../i18n";
+import { titleColorOf } from "../title-colors";
+import { titleTag } from "../title-tag";
 import { elementName } from "../ui/components";
 import {
   attackName,
@@ -433,7 +435,7 @@ function rewardCard(g: RaidGoal, d: RaidData, scope: string) {
     r.slot === "title"
       ? ""
       : rarityTag(cosmeticTier(r.id, stars) as RarityName);
-  return `<button type="button" class="rh-reward${g.done ? " is-done" : ""}" data-raid-reward="${esc(r.id)}" data-reward-kind="${r.slot === "title" ? "title" : "look"}" aria-haspopup="dialog" title="${esc(rewardGoal(r))}"><span class="rh-reward-art">${art}</span><span class="rh-reward-text"><b>${esc(g.name)}</b><span class="rh-reward-line">${rarity}<small class="ui-note">${esc(g.text)}</small></span>${bar(g.value, g.max, { label: t("raid.rewards.progress", { name: g.name }), color: g.done ? "var(--ui-ok)" : "var(--boss)" })}</span>${g.done ? `<span class="rh-check" role="img" aria-label="${esc(t("raid.rewards.check"))}">${menuIcon("check")}</span>` : ""}</button>`;
+  return `<button type="button" class="rh-reward${g.done ? " is-done" : ""}" data-raid-reward="${esc(r.id)}" data-reward-kind="${r.slot === "title" ? "title" : "look"}" aria-haspopup="dialog" title="${esc(rewardGoal(r))}"><span class="rh-reward-art">${art}</span><span class="rh-reward-text"><b>${r.slot === "title" ? titleTag(r.name, titleColorOf(r.name), { fit: true, still: true }) : esc(g.name)}</b><span class="rh-reward-line">${rarity}<small class="ui-note">${esc(g.text)}</small></span>${bar(g.value, g.max, { label: t("raid.rewards.progress", { name: g.name }), color: g.done ? "var(--ui-ok)" : "var(--boss)" })}</span>${g.done ? `<span class="rh-check" role="img" aria-label="${esc(t("raid.rewards.check"))}">${menuIcon("check")}</span>` : ""}</button>`;
 }
 /**
  * A raid reward's large preview (item-preview.ts): the item, where it comes
