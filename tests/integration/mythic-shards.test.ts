@@ -123,8 +123,22 @@ beforeAll(async () => {
     await db.query("select public.arena_me()");
     await db.exec("reset role");
   }
+  goldenHourDef = (
+    await db.query<{ d: string }>(
+      "select pg_get_functiondef('public.arena_golden_hour(timestamptz)'::regprocedure) d",
+    )
+  ).rows[0].d;
 }, 120000);
-beforeEach(async () => db.exec("begin"));
+// Every test runs outside Golden Hour, whenever the suite runs (it used to
+// fail on Friday to Sunday evenings, Pacific): the real schedule is put back
+// for the test that checks it, and the Golden Hour test switches it on.
+let goldenHourDef = "";
+beforeEach(async () => {
+  await db.exec("begin");
+  await db.exec(
+    "create or replace function public.arena_golden_hour(t timestamptz default now()) returns boolean language sql stable as $$ select false $$",
+  );
+});
 afterEach(async () => db.exec("rollback;reset role"));
 afterAll(async () => db.close());
 
@@ -336,6 +350,7 @@ it("turned trial wins into shards once: 10 a win, a finished trial in full", asy
 });
 
 it("Golden Hour is Friday to Sunday, 6 to 9 PM Pacific, as the Lobby shows it", async () => {
+  await db.exec(goldenHourDef);
   // Around both clock changes, weekdays and the hour's edges.
   const at = [
     "2026-12-04T17:59:00-08:00", // Fri 5:59 PM: no
