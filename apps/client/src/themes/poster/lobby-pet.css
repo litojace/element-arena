@@ -12,10 +12,12 @@
 
    The canvas is 1.3 of the pet's box (room for a hover, a hop, raised
    arms), with the ground 93.85% down it (LOBBY_PET_GROUND). */
-:root[data-ui="poster"] .lobby-layer .lobby-pet {
+:root[data-ui="poster"] .lobby-layer :is(.lobby-pet, .lobby-pet-shadow) {
   --pet: 40%;
   --pet-x: 3%;
   --pet-floor: 89%;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-pet {
   position: absolute;
   z-index: 0;
   left: calc(var(--pet-x) - var(--pet) * 0.65);
@@ -34,6 +36,39 @@
 }
 :root[data-ui="poster"]:where([data-motion="reduced"]) .lobby-layer .lobby-pet {
   transition: none;
+}
+
+/* Its shadow: the same as its champion's, whatever kind the Lobby's
+   fighters wear (--lobby-shadow, themes/poster/lobby.css; owner, 5 Dec:
+   the pet's shadow must match the fighter's). A flat ellipse, 5 wide to 1
+   tall, centred under its feet: 52 of the pet's 100 art units wide, a
+   Shellkin's 68 (its shell is wider). Until the Lobby sets
+   --lobby-shadow, the soft dark shadow the fighter's became. */
+:root[data-ui="poster"] .lobby-layer .lobby-pet-shadow {
+  --w: calc(var(--pet) * 0.52);
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--pet-x) - var(--w) / 2);
+  width: var(--w);
+  aspect-ratio: 5;
+  top: var(--pet-floor);
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: var(
+    --lobby-shadow,
+    radial-gradient(
+      closest-side,
+      rgba(0, 0, 0, 0.5),
+      rgba(0, 0, 0, 0.24) 60%,
+      transparent 100%
+    )
+  );
+  pointer-events: none;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-pet-shadow[data-species="shellkin"] {
+  --w: calc(var(--pet) * 0.68);
 }
 
 /* A friend's pet stands beside them the same way: its host lies over the
