@@ -6,7 +6,7 @@ import { ISLAND, setInsets } from "./ui-measure";
  * Golden Hour (golden-hour.ts): Friday to Sunday, 6 to 9 PM Pacific,
  * matches against people pay twice. The Lobby shows a strip over the mode
  * and PLAY from three hours before it starts to its end, in the stack: it
- * covers neither the mode button nor the cards.
+ * covers neither PLAY nor the cards.
  */
 const CASES = [
   // Friday 7:10 PM Pacific: on, 1:50 left.
@@ -67,7 +67,6 @@ for (const size of SIZES)
         ).toBe(true);
         const s = await box(page, "#lobby-golden");
         for (const other of [
-          "#lobby-mode",
           "#lobby-play",
           ...(await page
             .locator(".lobby-cards > .lobby-card:visible")
@@ -80,11 +79,14 @@ for (const size of SIZES)
           const o = await box(page, other);
           expect(overlaps(s, o), other).toBe(false);
         }
-        // The mode button keeps its full height (the strip is outside the
+        // PLAY keeps its full size and word (the strip is outside the
         // stack).
+        expect((await box(page, "#lobby-play")).height).toBeGreaterThanOrEqual(
+          44,
+        );
         expect(
           await page
-            .locator("#lobby-mode small")
+            .locator("#lobby-play span")
             .first()
             .evaluate(
               (el) =>

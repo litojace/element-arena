@@ -1,10 +1,14 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, skipTour, snap } from "./helpers";
+import {
+  openHub,
+  openPlayModes,
+  playMode,
+  settle, skipTour, snap } from "./helpers";
 
-// 2v2 and Free-for-all on your own (docs/pvp-plan.md, "Bots fill in"): the
-// mode menu lists them for a lone player and says bots fill in; PLAY opens
-// a search sheet that says when bots take the empty seats, counts down to
-// it, and starts at once on "Start with bots".
+// 2v2 and Free-for-all on your own (docs/pvp-plan.md, "Bots fill in"):
+// PLAY's mode screen offers them to a lone player and says bots fill in;
+// picking one opens a search sheet that says when bots take the empty
+// seats, counts down to it, and starts at once on "Start with bots".
 const SIZES = [
   { width: 667, height: 375 },
   { width: 844, height: 390 },
@@ -60,26 +64,33 @@ for (const size of SIZES) {
         }, size.inset);
       await lonelyQueue(page);
 
-      // The mode menu lists both for a lone player, and says bots fill in.
-      await page.click("#lobby-mode");
-      const teams = page.locator('#lobby-mode-menu [data-lobby-mode="teams"]'),
-        ffa = page.locator('#lobby-mode-menu [data-lobby-mode="ffa"]');
+      // PLAY's mode screen offers both to a lone player, and says bots
+      // fill in, in full.
+      await openPlayModes(page);
+      const teams = page.locator('.play-modes .pm-card[data-play="teams"]'),
+        ffa = page.locator('.play-modes .pm-card[data-play="ffa"]');
       await expect(teams).toBeVisible();
       await expect(ffa).toBeVisible();
-      await expect(teams.locator("small")).toHaveText(
-        "Bots fill in · best of five",
+      await expect(teams).not.toHaveAttribute("aria-disabled", "true");
+      await expect(ffa).not.toHaveAttribute("aria-disabled", "true");
+      await expect(teams.locator(".pm-line")).toHaveText(
+        "Team up · bots fill empty seats",
       );
-      await expect(ffa.locator("small")).toHaveText(
-        "Bots fill in · 4 fighters",
+      await expect(ffa.locator(".pm-line")).toHaveText(
+        "Everyone vs everyone · bots fill in",
       );
+      await settle(page);
+      for (const line of [teams.locator(".pm-line"), ffa.locator(".pm-line")])
+        expect(
+          await line.evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1,
+          ),
+        ).toBe(true);
       await snap(page, info, `fill-modes-${name}`);
-      await teams.click();
-      await expect(page.locator("#lobby-mode")).toContainText("2v2 Teams");
-      await expect(page.locator("#lobby-mode small")).toHaveText(
-        "Bots fill in · best of five",
-      );
 
-      // PLAY: the search, with your fighter. From here the page's clock is
+      // 2v2: the search, with your fighter. From here the page's clock is
       // ours and stands still between steps, so the countdown reads the
       // same however slow the runner is (running beside real time it read
       // "5" where "9" was expected on CI, 26 Nov 2026). The long steps jump
@@ -87,12 +98,15 @@ for (const size of SIZES) {
       // the Lobby on the way, which takes minutes on a slow renderer.
       await page.clock.install();
       await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
-      await page.click("#lobby-play");
+      await teams.click();
       const sheet = page.locator("#quick-search");
       // The queue's answer comes on a timer: step until the sheet is up.
       await expect(async () => {
         await page.clock.runFor(20);
         await expect(sheet).toBeVisible({ timeout: 250 });
+        await expect(page.locator(".play-modes")).toHaveCount(0, {
+          timeout: 250,
+        });
       }).toPass({ timeout: 30_000 });
       await expect(sheet.locator(".ui-kicker")).toHaveText("2v2 Teams");
       await expect(sheet).toContainText("Searching for players");
@@ -166,9 +180,7 @@ test("Start with bots skips the wait; Cancel leaves the search", async ({
   await skipTour(page);
   const errors = await openHub(page);
   await lonelyQueue(page);
-  await page.click("#lobby-mode");
-  await page.click('#lobby-mode-menu [data-lobby-mode="ffa"]');
-  await page.click("#lobby-play");
+  await playMode(page, "ffa");
   const sheet = page.locator("#quick-search");
   await expect(sheet.locator(".ui-kicker")).toHaveText("Free-for-all");
   await sheet.locator("[data-quick-cancel]").click();
@@ -176,7 +188,12 @@ test("Start with bots skips the wait; Cancel leaves the search", async ({
   expect(await sent(page, "quick-leave")).toHaveLength(1);
   expect(await sent(page, "quick-fill")).toHaveLength(0);
 
-  await page.click("#lobby-play");
+  // PLAY again: the mode screen marks Free-for-all as last played.
+  await openPlayModes(page);
+  const ffa = page.locator('.play-modes .pm-card[data-play="ffa"]');
+  await expect(ffa.locator(".pm-last")).toHaveText("Last played");
+  await expect(page.locator(".play-modes .pm-last")).toHaveCount(1);
+  await ffa.click();
   await expect(sheet).toBeVisible();
   await sheet.locator("[data-quick-fill]").click();
   await expect(sheet).toHaveAttribute("data-state", "starting");

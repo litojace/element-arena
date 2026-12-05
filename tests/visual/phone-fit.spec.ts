@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   hubMenu,
   openHub,
+  openPlayModes,
   openPlayPanel,
   settle,
   snap,
@@ -377,10 +378,10 @@ const rail = (action: string) => async (page: Page) => {
 const HUB: [string, (page: Page) => Promise<void>][] = [
   ["lobby", async () => {}],
   [
-    "mode menu",
+    "mode screen",
     async (page) => {
-      await page.click("#lobby-mode");
-      await expect(page.locator("#lobby-mode-menu")).toBeVisible();
+      await openPlayModes(page);
+      await settle(page);
     },
   ],
   ["play panel", openPlayPanel],
@@ -501,7 +502,11 @@ for (const size of SIZES) {
           await open(page);
           await page.waitForTimeout(400);
           report[screen] = await problems(page, size.inset);
-          if (screen === "lobby" || screen === "fighter detail")
+          if (
+            screen === "lobby" ||
+            screen === "mode screen" ||
+            screen === "fighter detail"
+          )
             await snap(
               page,
               info,

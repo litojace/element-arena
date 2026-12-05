@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, skipTour, snap } from "./helpers";
+import { openHub, openPlayModes, settle, skipTour, snap } from "./helpers";
 
 // Features that open by level (feature-unlocks.ts): a new player's Lobby
 // shows every button, the side systems with a padlock and the level that
@@ -178,10 +178,6 @@ for (const size of SIZES) {
           .locator("b")
           .evaluate((el) => el.scrollWidth - el.clientWidth),
       ).toBeLessThanOrEqual(1);
-      // A first match is one round, and the mode says so.
-      await expect(page.locator("#lobby-mode")).toContainText(
-        "Learning · one round",
-      );
       await snap(page, info, `locks-lobby-${name}`);
 
       // A tap on a locked button says when it opens, and opens nothing.
@@ -203,31 +199,6 @@ for (const size of SIZES) {
         page.locator('#hub-scenes [data-hub-scene="lobby"]'),
       ).toHaveAttribute("aria-pressed", "true");
 
-      // The mode menu: Boss Raid is listed with its padlock and can't be
-      // picked; the bots are open.
-      await page.click("#lobby-mode");
-      const raid = page.locator('#lobby-mode-menu [data-lobby-mode="raid"]');
-      await expect(raid).toHaveClass(/is-locked/);
-      await expect(raid.locator(".feature-lock")).toHaveText("Lv 2");
-      expect(
-        within(
-          (await raid.locator(".feature-lock").boundingBox())!,
-          (await raid.boundingBox())!,
-        ),
-      ).toBe(true);
-      // Its row is as tall as an open mode's (the name stays on one line).
-      expect((await raid.boundingBox())!.height).toBeLessThanOrEqual(
-        (await page
-          .locator('#lobby-mode-menu [data-lobby-mode="duel"]')
-          .boundingBox())!.height + 1,
-      );
-      await snap(page, info, `locks-modes-${name}`);
-      await raid.click();
-      await expect(page.locator("#toast")).toContainText(
-        "Boss Raids open at Lv 2",
-      );
-      await expect(page.locator("#lobby-mode")).toContainText("Easy");
-
       // Getting started: the boss step shows the padlock where Go was.
       await page.locator("#lobby-journey-card").click();
       const sheet = page.locator("[data-guide]");
@@ -247,6 +218,97 @@ for (const size of SIZES) {
       expect(title.text).toBe("Getting started");
       expect(title.cut).toBeLessThanOrEqual(0);
       await snap(page, info, `locks-guide-${name}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test(`PLAY's mode screen says what is still locked, and when it opens (${name})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      // Lv 1 still, the coached bot match played (lost): PLAY now opens
+      // the mode screen rather than the Easy bot.
+      await playerAt(page, 1, { matches: 1 });
+      await page.addInitScript((account) => {
+        try {
+          localStorage.setItem(
+            `arena-guide:${account}`,
+            JSON.stringify({ done: { bot: true }, started: true }),
+          );
+        } catch {
+          /* No storage. */
+        }
+      }, ACCOUNT);
+      const errors = await openHub(page);
+      if (size.inset) {
+        await page.evaluate((inset) => {
+          for (const [key, value] of Object.entries(inset))
+            document.documentElement.style.setProperty(
+              `--safe-${key}`,
+              `${value}px`,
+            );
+        }, size.inset);
+        await page.waitForTimeout(100);
+      }
+      await openPlayModes(page);
+      await settle(page);
+      const tile = (id: string) =>
+        page.locator(`.play-modes .pm-tile[data-play="${id}"]`);
+      // Raids and the Spire open at Lv 2, the Plaza at Lv 4: each tile
+      // says so in its line, in full, and can't be picked.
+      for (const [id, level] of [
+        ["raid", 2],
+        ["spire", 2],
+        ["plaza", 4],
+      ] as const) {
+        await expect(tile(id)).toHaveAttribute("aria-disabled", "true");
+        const why = tile(id).locator(".pm-tile-text small");
+        await expect(why).toHaveText(`Opens at Lv ${level}`);
+        expect(
+          await why.evaluate(
+            (el) =>
+              el.scrollWidth <= el.clientWidth + 1 &&
+              el.scrollHeight <= el.clientHeight + 1,
+          ),
+          `${id}'s reason reads in full`,
+        ).toBe(true);
+        // As tall as an open tile (the name stays on one line).
+        expect((await tile(id).boundingBox())!.height).toBeLessThanOrEqual(
+          (await tile("practice").boundingBox())!.height + 1,
+        );
+      }
+      // Playing is open: the cards, practice, the bots and a private room.
+      for (const id of ["quick", "teams", "ffa", "roulette"])
+        await expect(
+          page.locator(`.play-modes .pm-card[data-play="${id}"]`),
+        ).not.toHaveAttribute("aria-disabled", "true");
+      for (const id of ["practice", "room"])
+        await expect(tile(id)).not.toHaveAttribute("aria-disabled", "true");
+      await expect(page.locator(".play-modes .pm-bots")).not.toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+      for (const level of ["easy", "normal", "hard"])
+        await expect(
+          page.locator(`.play-modes [data-play="bot-${level}"]`),
+        ).not.toHaveAttribute("aria-disabled", "true");
+      await snap(page, info, `locks-modes-${name}`);
+      // A tap on a locked tile opens nothing: the screen stays, its line
+      // still saying when.
+      await tile("raid").click();
+      await expect(tile("raid")).toHaveClass(/is-nope/);
+      await expect(page.locator(".play-modes")).toBeVisible();
+      await expect(page.locator(".ui-panel")).toHaveCount(0);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".play-modes")).toHaveCount(0);
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -290,17 +352,13 @@ for (const size of SIZES) {
         await sheet.evaluate((el) => el.scrollWidth - el.clientWidth),
       ).toBeLessThanOrEqual(1);
       await snap(page, info, `unlock-sheet-${name}`);
-      // Raids are open now; the next one still wears its padlock, and the
-      // second match is first to two.
+      // Raids are open now; the next one still wears its padlock.
       await expect(
         page.locator('.lobby-rail [data-lobby-action="raids"]'),
       ).not.toHaveClass(/is-locked/);
       await expect(
         page.locator('.lobby-rail [data-lobby-action="missions"]'),
       ).toHaveClass(/is-locked/);
-      await expect(page.locator("#lobby-mode small")).toContainText(
-        "best of 3",
-      );
 
       // Open goes to the feature.
       await sheet.locator("[data-ui-confirm-ok]").click();
@@ -372,12 +430,11 @@ test("an account this browser has never seen keeps quiet, and an older account h
   await expect(page.locator("#lobby-play")).toBeVisible();
   await expect(page.locator(".is-locked")).toHaveCount(0);
   await expect(page.locator(".feature-lock")).toHaveCount(0);
-  // Its bot matches have their full length.
-  await page.click("#lobby-mode");
-  await expect(
-    page.locator('#lobby-mode-menu [data-lobby-mode="bot-easy"] small'),
-  ).toHaveText("Learning · best of five");
+  // Nothing on PLAY's mode screen is locked.
+  await openPlayModes(page);
+  await expect(page.locator(".play-modes [aria-disabled]")).toHaveCount(0);
   await page.keyboard.press("Escape");
+  await expect(page.locator(".play-modes")).toHaveCount(0);
   await page.waitForTimeout(1500);
   await expect(page.locator("[data-ui-confirm]")).toHaveCount(0);
   // Its level is remembered, so a later level-up doesn't replay old unlocks.
