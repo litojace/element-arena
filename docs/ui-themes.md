@@ -384,6 +384,17 @@ game was yellow):
     (`confirmModal`); the battle clock's `data-clock` is `ring` (amber, a
     sign before RING CLOSING) or `low` (the last 10 seconds, red).
     `tests/visual/severity.spec.ts` measures them on the real surfaces.
+  - **Leaving is one red block** (owner, 5 and 6 Dec 2026: "nút exit màu
+    đỏ cho dễ nhận diện, nhớ áp dụng toàn game"). Every button that leaves
+    something (a room, a party, a match, a raid or Spire run, a queue, a
+    pick room, watching, test mode, fishing, the account) is `--hot-fill`
+    with white icon and words, from one recipe: `themes/poster/leave.css`.
+    A new one takes the class `is-leave`; the older ones are listed there
+    by the hook their screen gives them. The pick room's Leave, the room ⋯
+    menu's Leave row and Quick Match's Cancel set the same red where they
+    live. A panel's own close (×) is not leaving and keeps its look; what
+    can't be taken back (Block, Remove, Delete) is red words, confirmed by a
+    red block. `tests/visual/leave-red.spec.ts` checks each one.
 - **Mode colours** (owner, 5 Dec 2026: the tiles under PLAY's modes were
   "too randomly coloured, not fitting each mode"; one thing, one colour,
   everywhere). Each way to play has one colour, as a token in `tokens.css`.

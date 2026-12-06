@@ -1,0 +1,136 @@
+/* Leaving is red, everywhere in the game (owner, 5 Dec 2026: "nút exit màu
+   đỏ cho dễ nhận diện, nhớ áp dụng toàn game"; 6 Dec: "ok làm luôn").
+
+   One recipe for every button that leaves something: a room, a party, a
+   match, a raid or Spire run, a pick room, watching, test mode, fishing,
+   or the account (Log out). A red block (--hot-fill, 4.85:1 behind white)
+   with white icon and words, on every screen, so players learn it once
+   (CLAUDE.md, "Colour means something, the same everywhere";
+   docs/ui-themes.md, "Colour that means something").
+
+   New leave controls take the class `is-leave`. The others are listed here
+   by the hook their screen already gives them, so their markup (and the
+   files of other open work) stays as it is. Not here, on purpose:
+   - a panel's own close (the × on a sheet or masthead): not leaving;
+   - the pick room's Leave (.pr-leave, pick-room.css), the room ⋯ menu's
+     Leave row (.room-menu-item.is-danger, room.css) and Quick Match's
+     Cancel (cards.css): the same red, set where they live (#956);
+   - what can't be taken back (Block, Remove, Delete account): red words,
+     confirmed by a red block (severity.css).
+   tests/visual/leave-red.spec.ts checks each one computes to this fill. */
+:root[data-ui="poster"] {
+  --leave-fill: var(--hot-fill);
+  --leave-fill-press: color-mix(in srgb, var(--hot-fill) 82%, #000);
+  --leave-ink: #fff;
+}
+
+/* Every leave control, by the hook its screen gives it:
+   - .is-leave: new ones;
+   - button.leave-button: Settings' Leave room / match / raid and Stop
+     watching, a spectator's result sheet's Stop watching, the practice
+     panel's Exit test mode;
+   - #settings-logout, #account-logout: Settings → Account's Log out, the
+     title screen's Log out;
+   - #raid-exit: a raid result sheet's Exit, the Spire's Menu;
+   - #stop-watching: the room's watch panel;
+   - [data-roster-leave]: Fighters opened from a room, Leave the room;
+   - the party bar's Leave party; the Plaza fishing's Leave.
+   Each rule is written twice: the result sheet paints its buttons paper
+   with two ids (screens.css), and the second copy outweighs that. */
+:root[data-ui="poster"]
+  :is(
+    .is-leave,
+    button.leave-button,
+    #settings-logout,
+    #account-logout,
+    #raid-exit,
+    #stop-watching,
+    [data-roster-leave],
+    .lobby-party-bar > [data-lobby-action="leave-party"],
+    .pz-fish-exit
+  ),
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(
+    .is-leave,
+    button.leave-button,
+    #settings-logout,
+    #account-logout,
+    #raid-exit,
+    #stop-watching,
+    [data-roster-leave],
+    .lobby-party-bar > [data-lobby-action="leave-party"],
+    .pz-fish-exit
+  ) {
+  border-color: transparent;
+  background: var(--leave-fill);
+  color: var(--leave-ink);
+  text-shadow: none;
+}
+:root[data-ui="poster"]
+  :is(
+    .is-leave,
+    button.leave-button,
+    #settings-logout,
+    #account-logout,
+    #raid-exit,
+    #stop-watching,
+    [data-roster-leave],
+    .lobby-party-bar > [data-lobby-action="leave-party"],
+    .pz-fish-exit
+  ):is(:hover:not(:disabled), :focus-visible, :active),
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(
+    .is-leave,
+    button.leave-button,
+    #settings-logout,
+    #account-logout,
+    #raid-exit,
+    #stop-watching,
+    [data-roster-leave],
+    .lobby-party-bar > [data-lobby-action="leave-party"],
+    .pz-fish-exit
+  ):is(:hover:not(:disabled), :focus-visible, :active) {
+  border-color: transparent;
+  background: var(--leave-fill-press);
+  color: var(--leave-ink);
+}
+/* Icons and every line inside (Leave match's "Counts as a forfeit") are
+   the same white: the pale pinks they had were made for an ink field. */
+:root[data-ui="poster"]
+  :is(
+    .is-leave,
+    button.leave-button,
+    #settings-logout,
+    #account-logout,
+    #raid-exit,
+    #stop-watching,
+    [data-roster-leave],
+    .lobby-party-bar > [data-lobby-action="leave-party"],
+    .pz-fish-exit
+  )
+  :is(svg, span, small, b),
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  :is(
+    .is-leave,
+    button.leave-button,
+    #settings-logout,
+    #account-logout,
+    #raid-exit,
+    #stop-watching,
+    [data-roster-leave],
+    .lobby-party-bar > [data-lobby-action="leave-party"],
+    .pz-fish-exit
+  )
+  :is(svg, span, small, b) {
+  color: var(--leave-ink);
+  opacity: 1;
+}
+/* Fishing's Leave stands on the scene: Poster's hard shadow, as the pick
+   room's Leave (pick-room.css), not the old rounded 3D press. */
+:root[data-ui="poster"] .plaza-layer .pz-fish-exit {
+  border: 0;
+  box-shadow: 4px 4px 0 #000;
+}
