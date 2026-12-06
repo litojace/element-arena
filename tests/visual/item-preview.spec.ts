@@ -416,7 +416,7 @@ for (const lang of ["en", "es", "vi"] as const)
     test(`every raid title reads whole as worn, ${lang} at ${size.name}`, async ({
       browser,
     }, info) => {
-      test.setTimeout(420_000);
+      test.setTimeout(240_000);
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
         isMobile: size.phone,
@@ -471,7 +471,9 @@ for (const lang of ["en", "es", "vi"] as const)
                 cut:
                   el.scrollWidth > el.clientWidth + 1 ||
                   words.scrollWidth > words.clientWidth + 1,
-                width: words.scrollWidth,
+                // Inline words (a wrapped title) have no scroll width:
+                // the longest is the one with the most letters.
+                width: (words.textContent ?? "").length,
               };
             });
             if (r.cut || r.outside)
