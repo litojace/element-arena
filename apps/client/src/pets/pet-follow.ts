@@ -31,6 +31,7 @@ import {
 import { bossView, type BossView } from "../boss-facing";
 import { facing } from "../animation/controller";
 import {
+  PET_MOVES,
   PET_TRICK_SECONDS,
   PetAnimator,
   decompose,
@@ -43,7 +44,7 @@ import {
   type PetTrick,
 } from "./pet-rig";
 import { PetRoam, stroll } from "./pet-roam";
-import { PET_FOLLOW_SCALE, PetGait, petLift } from "./pet-gait";
+import { PET_FOLLOW_SCALE, PetGait, petLift, trickLift } from "./pet-gait";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 
@@ -495,14 +496,24 @@ export class PetFollower {
     // A power: a jump and a pulse of its colour.
     const since = f.now - this.procAt;
     const proc = since >= 0 && since < 520 ? 1 - since / 520 : 0;
+    // Its species' power move (pet-rig.ts PET_MOVES): a Sproutling's cheer
+    // jumps; a Quillpup curls into a spiky ball, a Shellkin into its shell.
+    const power = PET_MOVES[this.skin.species].power;
     if (proc && !f.reduced) {
-      lift += Math.sin(proc * Math.PI) * 14;
-      sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
+      if (power === "cheer") {
+        lift += Math.sin(proc * Math.PI) * 14;
+        sy *= 1 + Math.sin(proc * Math.PI) * 0.12;
+      } else {
+        const pose = trickPose(power, 1 - proc, t);
+        tilt += pose.tilt;
+        sx *= pose.sx;
+        sy *= pose.sy;
+      }
     }
     if (trick && !proc) {
       // A trick of its own: the whole pet's hop, spin or wiggle.
       const pose = trickPose(trick, trickP, t);
-      lift += pose.lift;
+      lift += trickLift(this.gait, pose.lift);
       tilt += pose.tilt;
       sx *= pose.sx;
       sy *= pose.sy;
@@ -517,7 +528,8 @@ export class PetFollower {
         flip: this.flip,
         airborne: this.gait.airborne || !!proc || (!!trick && lift > 4),
         air: this.gait.air,
-        trick: proc ? "cheer" : trick,
+        flight: this.gait.flight,
+        trick: proc ? power : trick,
         trickP: proc ? 1 - proc : trickP,
         view,
       });

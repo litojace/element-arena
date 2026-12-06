@@ -167,6 +167,7 @@ import {
   petTrickForPair,
 } from "./plaza-pets";
 import { petBadge, petLine } from "../pets/pet-badge";
+import { PET_MOVES } from "../pets/pet-rig";
 import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
@@ -2300,7 +2301,10 @@ export function openPlaza(options) {
           w.y < p.y + 10,
       );
     if (pet) {
-      pet.play(TAP_TRICKS[tapTrick++ % TAP_TRICKS.length]);
+      // Its own species' moves (pets/pet-rig.ts PET_MOVES): a Quillpup
+      // curls into a ball, a Shellkin tucks into its shell.
+      const taps = PET_MOVES[pet.skin.species].tap;
+      pet.play(taps[tapTrick++ % taps.length]);
       pet.tagT = PET_TAG_SECONDS;
       burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
       return;
@@ -2347,11 +2351,7 @@ export function openPlaza(options) {
     for (const b of list) b.petRig = !near || near.has(b);
     return list;
   }
-  /**
-   * What a tapped pet does, in turn: never a spin round (owner, 6 Dec:
-   * the hop is good, the turn isn't needed).
-   */
-  const TAP_TRICKS = ["hop", "cheer", "giggle"];
+  /** Taps so far: a tapped pet does its species' tap moves in turn (never a spin). */
   let tapTrick = 0;
   /** The rest of the way after `target`, and where it ends. */
   const MOVE_KEYS = [

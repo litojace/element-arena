@@ -10,6 +10,7 @@
  * or the shell).
  */
 import {
+  PETS,
   PET_SKIN_BY_ID,
   type PetAccessory,
   type PetMotif,
@@ -2285,6 +2286,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
     "pet-art",
     `pet-${skin.species}`,
     `pet-motion-${skin.motion}`,
+    PETS[skin.species]?.flies ? "pet-flies" : "",
     skin.shimmer ? "pet-shimmer" : "",
     o.className ?? "",
   ]

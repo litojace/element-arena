@@ -611,19 +611,35 @@
 }
 
 /* ── the stage's pet, part by part (screens/pet-stage-rig.ts) ──
-   A canvas over the svg, as wide as its box and reaching 30 of its 100
-   units higher (RIG_HEADROOM) for a hop or a flight. Once it draws, the
+   A canvas over the svg, as wide as its box and reaching 48 of its 100
+   units higher (RIG_HEADROOM) for a hop or a flight: a Sproutling hovers,
+   and hops from its hover. Once it draws, the
    svg keeps its glow and particles and hides its own figure and shadow. */
 :root[data-ui="poster"] .pet-stage-pet > .pet-stage-rig {
   position: absolute;
   left: 0;
   width: 100%;
-  top: -30%;
-  height: 130%;
+  top: -48%;
+  height: 148%;
   pointer-events: none;
 }
 :root[data-ui="poster"] .pet-art.is-rigged .pet-figure,
 :root[data-ui="poster"] .pet-art.is-rigged .pet-shadow {
   visibility: hidden;
   animation: none;
+}
+
+/* A flier (Sproutling) hovers on its stage (owner, 6 Dec: "cho nó bay hẳn
+   luôn"): drawn as one picture (Reduce motion, Low graphics, or while its
+   parts paint), it floats 11 units over its floor, its shadow smaller and
+   fainter under it. `translate` and `scale`, not `transform`: the stage's
+   fidgets animate `transform` and add to these. */
+:root[data-ui="poster"] .pet-stage-show .pet-art.pet-flies .pet-figure {
+  translate: 0 -11px;
+}
+:root[data-ui="poster"] .pet-stage-show .pet-art.pet-flies .pet-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  scale: 0.75;
+  opacity: 0.7;
 }
