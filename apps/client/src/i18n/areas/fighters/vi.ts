@@ -152,7 +152,7 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "Shop",
   "fighters.wardrobe": "Tủ đồ",
-  "fighters.mode.label": "Shop hay Tủ đồ",
+  "fighters.mode.label": "Shop, Tủ đồ hay Pet của bạn",
   "fighters.sections": "Mục Shop",
   "fighters.section.today": "Hôm nay",
   "fighters.section.mythic": "Điện Thần thoại",
@@ -220,6 +220,8 @@ const lines: Lines<typeof fighters> = {
     "Giai đoạn {stage} · {wins}/{need} trận thắng và một raid để lên giai đoạn sau.",
 
   "fighters.wardrobe.hint": "Đồ của bạn · thử rồi Trang bị",
+  "fighters.myPets": "Pet của bạn",
+  "fighters.myPets.hint": "Thú cưng của bạn · gia hạn, thay skin, dẫn theo",
   "fighters.new": "Mới",
   "fighters.notForSale": "Không bán",
   "fighters.deal.off": "Giảm 20% hôm nay",

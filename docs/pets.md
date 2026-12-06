@@ -14,7 +14,7 @@ Code:
 - Art: `apps/client/src/pets/pet-art.ts`.
 - In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
 - In the pick room: `pickPets` in `main.ts`, `petRow` in `apps/client/src/screens/pick-room-view.ts` (below, "In the pick room").
-- The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts`, `pet-stage-rig.ts` and `themes/poster/pets.css`.
+- The Shop's Pets tab and My Pets: `apps/client/src/screens/pets-view.ts` (wired in `fitting-room.ts`), `pet-stage-motion.ts`, `pet-stage-rig.ts` and `themes/poster/pets.css`.
 - Flying or walking, and the size of a following pet: `apps/client/src/pets/pet-gait.ts`.
 - In the Plaza: `apps/client/src/plaza/plaza-pets.ts` (drawn by `plaza-scene.ts`); the server reads the pet into the Plaza profile (`apps/server/src/plaza-appearance.ts`).
 - On the Plaza's card: `apps/client/src/pets/pet-badge.ts` (drawn by `plaza-scene.ts`).
@@ -858,9 +858,11 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
      "N/21 owned".
 - The bar below has one action for the selected skin:
   - **Buy**, with **Earn coins** when short;
-  - **Take along**;
-  - **Put away**;
+  - **My Pets**, on a skin you own (dressing the pet in it is My Pets'
+    job, below);
   - or a note to wake the pet first.
+- On a pet you have already, the power panel says how long it has and
+  that it is renewed in My Pets, with no plans of its own.
 - Buying a skin asks to confirm, with a "Take it along now" box.
 - On phones the cards stack their name under the art, the plans become
   two-line buttons, and "Mythic Hall" shortens to "Mythic" so five tabs
@@ -890,6 +892,49 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     (`tests/unit/ui-theme.test.ts`).
   - It waits while the page is hidden, with Reduce motion and on Low
     graphics.
+
+## My Pets, beside the Wardrobe (6 Dec 2026)
+
+The owner asked for "a new, separate tab for pets next to the Wardrobe,
+where you can both renew and dress your pet in skins, for convenience".
+The fitting room's switch is now **Shop | Wardrobe | My Pets**
+(`FitMode` "pets" in `fitting-room-view.ts`), and the two pet places
+split the work, one place for each job (rule 6, fewer buttons):
+
+| Job                                    | Where              |
+| -------------------------------------- | ------------------ |
+| Adopt a pet (its free day, a 1st plan) | Shop → Pets        |
+| Buy a skin                             | Shop → Pets        |
+| Renew an adopted pet's power           | My Pets            |
+| Dress a pet in a skin you own          | My Pets (**Wear**) |
+| Take it along, put it away             | My Pets            |
+
+- **My Pets** shows only what you have: a card for each adopted pet (and
+  "Adopt more", a dashed card to the Shop, while one is missing), the
+  picked pet's power with its three plans in gold (the main action here),
+  then the skins you own with a "More in the Shop" tile for the rest. The
+  stage is the Shop's: the pet alive in the picked skin, glow, particles
+  and the part-by-part rig included.
+- The action bar: **Wear** (gold) when the pet is out in another skin,
+  **Take along** (gold) when it isn't out, **Put away** when it is out in
+  this skin. Put away is undone by Take along, so it is not red.
+- With no pet yet: "No pets yet" and one gold **Find a pet**, to the
+  Shop's Pets tab on the first pet you haven't adopted.
+- A Shop pick of a pet or skin you don't have gives way to yours
+  (`petsManageView`), and the Shop's **My Pets** button opens My Pets on
+  the skin it was showing.
+- Room for the switch in the Shop: on a phone held sideways it shows the
+  three places as icons (a bag, a hanger, a paw; the chosen one cream;
+  named for touch and screen readers), narrower than Shop | Wardrobe was.
+  Taller screens (tablets, desktops) put the Shop's five tabs on a row of
+  their own under the switch, as tablets already did. The Wardrobe and My
+  Pets have no tabs and show all three words.
+- Same routes, same prices, no new server rule: `/api/pets/rent` and
+  `/api/pets/choose`, through the Shop's own confirm.
+- `tests/visual/my-pets.spec.ts`: the four sizes, the wear / put away /
+  take along / renew flow and the calls it sends, the links both ways,
+  no pet yet, and Spanish, Vietnamese, Chinese, Japanese and Korean at
+  667×375.
 
 Tests:
 

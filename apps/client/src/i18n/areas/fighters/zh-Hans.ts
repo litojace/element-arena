@@ -151,7 +151,7 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "商店",
   "fighters.wardrobe": "衣橱",
-  "fighters.mode.label": "商店或衣橱",
+  "fighters.mode.label": "商店、衣橱或我的宠物",
   "fighters.sections": "商店分区",
   "fighters.section.today": "今日",
   "fighters.section.mythic": "神话殿堂",
@@ -218,6 +218,8 @@ const lines: Lines<typeof fighters> = {
     "阶段{stage} · {wins}/{need} 胜并通关一次团本，即可进入下一阶段。",
 
   "fighters.wardrobe.hint": "你的物品 · 先试穿，再装备",
+  "fighters.myPets": "我的宠物",
+  "fighters.myPets.hint": "你的宠物 · 续期、换装、带上",
   "fighters.new": "新",
   "fighters.notForSale": "非卖品",
   "fighters.deal.off": "今日8折",
