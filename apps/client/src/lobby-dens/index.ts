@@ -11,7 +11,10 @@ import {
   isDenId,
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
-import { handAngles } from "./kit";
+import { handAngles } from "./hand-angles";
+import { cameraTransform, STILL_CAMERA, type DenCamera } from "./camera";
+
+export { denCamera, type DenCamera } from "./camera";
 
 type Draw = () => string;
 const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
@@ -88,11 +91,30 @@ export async function showDen(
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
+  // A new drawing stands where the camera already is, without a move.
+  aim(box, cameras.get(box) ?? STILL_CAMERA);
   delete box.dataset.gusts;
   placeGusts(box);
   setClocks(box);
   keepClocks();
   return true;
+}
+
+const cameras = new WeakMap<HTMLElement, DenCamera>();
+const aim = (box: HTMLElement, camera: DenCamera) => {
+  const svg = box.querySelector<SVGSVGElement>(":scope > svg");
+  if (svg) svg.style.transform = cameraTransform(camera);
+};
+/**
+ * Point the den's camera (camera.ts): the drawing moves there with the
+ * stage's glide (its transition in lobby-dens.css; none for Reduce motion).
+ * Only the drawing's own transform changes: nothing in it restyles.
+ */
+export function aimDen(box: HTMLElement, camera: DenCamera) {
+  const was = cameras.get(box) ?? STILL_CAMERA;
+  if (was.z === camera.z && was.dy === camera.dy) return;
+  cameras.set(box, camera);
+  aim(box, camera);
 }
 
 /** What a gust or a stir moves (lobby-dens.css). */

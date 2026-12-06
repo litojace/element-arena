@@ -1,0 +1,63 @@
+/**
+ * The Lobby's camera on the den (docs/lobby-dens.md, "The camera"): when
+ * friends join, the fighters shrink to share the stage, and the camera
+ * dollies back so the room shrinks with them and more of it comes into view,
+ * instead of the same picture staying put behind smaller fighters (owner,
+ * 6 Dec: Pal stood on the beanbag and Bo's feet on the wainscot).
+ *
+ * Alone, the den is drawn as it always was: 1600×720 covering the stage from
+ * the bottom (xMidYMax slice). With friends the drawing is scaled by `z`
+ * about the screen's bottom middle and lifted by `dy`, so the fighters'
+ * feet land on the floor at y FLOOR_Y, well in front of the wall (its foot
+ * at y 460) and of what stands against it (feet at or above y 500). The
+ * room shrinks less than the fighters (their size goes 1 → 0.74 on a
+ * phone, the room's 1 → 0.8): the far wall moves less than the near
+ * fighters, as it would for a real camera.
+ *
+ * Pure numbers, no page: lobby-screen.ts measures the feet once when the
+ * party changes size or the window does, and the den's CSS transition
+ * moves the drawing (themes/poster/lobby-dens.css).
+ */
+
+/** How far each den is drawn past its 1600×720 box (docs/lobby-dens.md). */
+export const DEN_BOUNDS = { x0: -400, x1: 2000, y0: -300, y1: 1000 } as const;
+/** Where a party's feet stand on the floor (the wall's foot is at 460). */
+export const FLOOR_Y = 600;
+/** The room's scale for a party of 1 to 4. */
+export const DEN_ZOOM = [1, 1, 0.92, 0.85, 0.8] as const;
+
+export type DenCamera = { z: number; dy: number };
+export const STILL_CAMERA: DenCamera = { z: 1, dy: 0 };
+
+/**
+ * The camera for a stage `w`×`h` (px) whose party of `count` stands with
+ * its feet at `feet` px from the top. Alone (or unmeasured) the den stays
+ * as drawn. The room zooms out no further than it is drawn: never a band of
+ * empty field at an edge.
+ */
+export function denCamera(
+  w: number,
+  h: number,
+  feet: number | null,
+  count: number,
+): DenCamera {
+  if (count < 2 || feet === null || !(w > 0 && h > 0)) return STILL_CAMERA;
+  // The slice's scale: px per drawing unit, alone.
+  const s0 = Math.max(w / 1600, h / 720);
+  const b = DEN_BOUNDS;
+  const fits = Math.max(
+    w / 2 / (s0 * (800 - b.x0)),
+    w / 2 / (s0 * (b.x1 - 800)),
+    feet / (s0 * (FLOOR_Y - b.y0)),
+    (h - feet) / (s0 * (b.y1 - FLOOR_Y)),
+  );
+  const z = Math.min(1, Math.max(DEN_ZOOM[Math.min(4, count)], fits));
+  // Floor point (800, FLOOR_Y) sits at h + (FLOOR_Y - 720)·s0 alone; scaled
+  // by z about the bottom middle and lifted by dy, it lands on the feet.
+  const dy = feet - h - (FLOOR_Y - 720) * s0 * z;
+  return { z: Math.round(z * 1000) / 1000, dy: Math.round(dy * 10) / 10 };
+}
+
+/** The camera as the drawing's CSS transform (origin: its bottom middle). */
+export const cameraTransform = (c: DenCamera) =>
+  c.z === 1 && c.dy === 0 ? "" : `translateY(${c.dy}px) scale(${c.z})`;
