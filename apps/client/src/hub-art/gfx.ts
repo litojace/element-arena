@@ -489,13 +489,7 @@ const GFX = (() => {
         for (let i = 0; i < 10; i++) {
           g.fillStyle = i % 3 ? "rgba(70,74,92,.3)" : "rgba(230,224,170,.55)";
           g.beginPath();
-          g.arc(
-            (rnd() - 0.5) * w * 0.8,
-            -rnd() * w * 0.4,
-            0.6 + rnd() * 0.8,
-            0,
-            7,
-          );
+          g.arc((rnd() - 0.5) * w * 0.8, -rnd() * w * 0.4, 0.6 + rnd() * 0.8, 0, 7);
           g.fill();
         }
         g.fillStyle = "rgba(255,255,255,.35)";
@@ -577,14 +571,7 @@ const GFX = (() => {
           g.beginPath();
           g.moveTo(d * 2, -70);
           g.quadraticCurveTo(d * 10, -74, d * 9, -82);
-          g.arc(
-            d * 7,
-            -81,
-            2,
-            d > 0 ? 0 : Math.PI,
-            d > 0 ? Math.PI * 1.6 : -Math.PI * 0.6,
-            d < 0,
-          );
+          g.arc(d * 7, -81, 2, d > 0 ? 0 : Math.PI, d > 0 ? Math.PI * 1.6 : -Math.PI * 0.6, d < 0);
           g.stroke();
         }
         // The lantern's floor.
@@ -835,121 +822,119 @@ const GFX = (() => {
    * edge, owner 22 Nov). Painted again once the fonts have loaded.
    */
   const chalkboard = () =>
-    memo(
-      `chalkboard:${typeof document !== "undefined" ? document.fonts?.status : ""}`,
-      () =>
-        sprite(92, 112, 46, 104, (g) => {
-          // Back legs, then the front frame's legs.
-          g.strokeStyle = "#4e321c";
-          g.lineWidth = 3.4;
+    memo(`chalkboard:${typeof document !== "undefined" ? document.fonts?.status : ""}`, () =>
+      sprite(92, 112, 46, 104, (g) => {
+        // Back legs, then the front frame's legs.
+        g.strokeStyle = "#4e321c";
+        g.lineWidth = 3.4;
+        g.beginPath();
+        g.moveTo(-22, 0);
+        g.lineTo(-14, -86);
+        g.moveTo(22, 0);
+        g.lineTo(14, -86);
+        g.stroke();
+        g.strokeStyle = "#7a4e2c";
+        g.lineWidth = 4;
+        g.beginPath();
+        g.moveTo(-30, 0);
+        g.lineTo(-26, -24);
+        g.moveTo(30, 0);
+        g.lineTo(26, -24);
+        g.stroke();
+        // The frame: wood with a lit top and left, grain, nail heads.
+        rr(g, -34, -98, 68, 78, 5);
+        g.fillStyle = vg(g, -98, -20, "#d39a58", "#8a5a30");
+        g.fill();
+        g.strokeStyle = "#5e3a1c";
+        g.lineWidth = 1.4;
+        g.stroke();
+        g.fillStyle = "rgba(255,230,190,.45)";
+        g.fillRect(-32, -96, 64, 2);
+        g.fillRect(-32, -96, 2, 74);
+        g.fillStyle = "#3a2410";
+        for (const [nx, ny] of [
+          [-30, -94],
+          [30, -94],
+          [-30, -24],
+          [30, -24],
+        ]) {
           g.beginPath();
-          g.moveTo(-22, 0);
-          g.lineTo(-14, -86);
-          g.moveTo(22, 0);
-          g.lineTo(14, -86);
-          g.stroke();
-          g.strokeStyle = "#7a4e2c";
-          g.lineWidth = 4;
+          g.arc(nx, ny, 1.2, 0, 7);
+          g.fill();
+        }
+        // The slate: dark green with chalk dust and a smudge.
+        rr(g, -29, -93, 58, 68, 3);
+        g.fillStyle = "#26352f";
+        g.fill();
+        g.fillStyle = "rgba(255,255,255,.05)";
+        g.fillRect(-27, -91, 20, 64);
+        g.fillStyle = "rgba(255,255,255,.07)";
+        g.beginPath();
+        g.ellipse(8, -36, 16, 5, -0.2, 0, 7);
+        g.fill();
+        // A chalk border, dashed.
+        g.strokeStyle = "rgba(255,251,230,.35)";
+        g.lineWidth = 1;
+        g.setLineDash([3, 2.5]);
+        rr(g, -26, -90, 52, 62, 2);
+        g.stroke();
+        g.setLineDash([]);
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.fillStyle = "#ff9bd2";
+        g.font = "800 12px 'Barlow Condensed', sans-serif";
+        g.fillText("VOLT BOBA", 0, -82);
+        // The board's words in the player's language (i18n/areas/plaza/),
+        // held to the chalk border (it is baked once).
+        g.fillStyle = "#fffbe6";
+        g.font = "800 19px 'Barlow Condensed', sans-serif";
+        g.fillText(t("plaza.boba.free"), 0, -67, 48);
+        g.fillStyle = "#8fe0ff";
+        g.font = "700 10px 'DM Sans', sans-serif";
+        g.fillText(t("plaza.boba.speed"), 0, -54, 48);
+        // A boba cup in chalk: lid, straw, cup, pearls.
+        g.strokeStyle = "#fffbe6";
+        g.lineWidth = 1.3;
+        g.beginPath();
+        g.moveTo(-8, -45);
+        g.lineTo(8, -45);
+        g.moveTo(-7, -45);
+        g.lineTo(-5, -31);
+        g.lineTo(5, -31);
+        g.lineTo(7, -45);
+        g.moveTo(2, -45);
+        g.lineTo(5, -51);
+        g.stroke();
+        g.fillStyle = "rgba(255,251,230,.85)";
+        for (const [px, py] of [
+          [-3, -34],
+          [0, -34.5],
+          [3, -34],
+          [-1.5, -37],
+          [1.5, -37],
+        ]) {
           g.beginPath();
-          g.moveTo(-30, 0);
-          g.lineTo(-26, -24);
-          g.moveTo(30, 0);
-          g.lineTo(26, -24);
-          g.stroke();
-          // The frame: wood with a lit top and left, grain, nail heads.
-          rr(g, -34, -98, 68, 78, 5);
-          g.fillStyle = vg(g, -98, -20, "#d39a58", "#8a5a30");
+          g.arc(px, py, 1.1, 0, 7);
           g.fill();
-          g.strokeStyle = "#5e3a1c";
-          g.lineWidth = 1.4;
-          g.stroke();
-          g.fillStyle = "rgba(255,230,190,.45)";
-          g.fillRect(-32, -96, 64, 2);
-          g.fillRect(-32, -96, 2, 74);
-          g.fillStyle = "#3a2410";
-          for (const [nx, ny] of [
-            [-30, -94],
-            [30, -94],
-            [-30, -24],
-            [30, -24],
-          ]) {
-            g.beginPath();
-            g.arc(nx, ny, 1.2, 0, 7);
-            g.fill();
-          }
-          // The slate: dark green with chalk dust and a smudge.
-          rr(g, -29, -93, 58, 68, 3);
-          g.fillStyle = "#26352f";
-          g.fill();
-          g.fillStyle = "rgba(255,255,255,.05)";
-          g.fillRect(-27, -91, 20, 64);
-          g.fillStyle = "rgba(255,255,255,.07)";
-          g.beginPath();
-          g.ellipse(8, -36, 16, 5, -0.2, 0, 7);
-          g.fill();
-          // A chalk border, dashed.
-          g.strokeStyle = "rgba(255,251,230,.35)";
-          g.lineWidth = 1;
-          g.setLineDash([3, 2.5]);
-          rr(g, -26, -90, 52, 62, 2);
-          g.stroke();
-          g.setLineDash([]);
-          g.textAlign = "center";
-          g.textBaseline = "middle";
-          g.fillStyle = "#ff9bd2";
-          g.font = "800 12px 'Barlow Condensed', sans-serif";
-          g.fillText("VOLT BOBA", 0, -82);
-          // The board's words in the player's language (i18n/areas/plaza/),
-          // held to the chalk border (it is baked once).
-          g.fillStyle = "#fffbe6";
-          g.font = "800 19px 'Barlow Condensed', sans-serif";
-          g.fillText(t("plaza.boba.free"), 0, -67, 48);
-          g.fillStyle = "#8fe0ff";
-          g.font = "700 10px 'DM Sans', sans-serif";
-          g.fillText(t("plaza.boba.speed"), 0, -54, 48);
-          // A boba cup in chalk: lid, straw, cup, pearls.
-          g.strokeStyle = "#fffbe6";
-          g.lineWidth = 1.3;
-          g.beginPath();
-          g.moveTo(-8, -45);
-          g.lineTo(8, -45);
-          g.moveTo(-7, -45);
-          g.lineTo(-5, -31);
-          g.lineTo(5, -31);
-          g.lineTo(7, -45);
-          g.moveTo(2, -45);
-          g.lineTo(5, -51);
-          g.stroke();
-          g.fillStyle = "rgba(255,251,230,.85)";
-          for (const [px, py] of [
-            [-3, -34],
-            [0, -34.5],
-            [3, -34],
-            [-1.5, -37],
-            [1.5, -37],
-          ]) {
-            g.beginPath();
-            g.arc(px, py, 1.1, 0, 7);
-            g.fill();
-          }
-          // A lightning bolt beside it.
-          g.fillStyle = "#ffd84a";
-          g.beginPath();
-          g.moveTo(15, -47);
-          g.lineTo(11, -39);
-          g.lineTo(14, -39);
-          g.lineTo(12, -32);
-          g.lineTo(17, -41);
-          g.lineTo(14, -41);
-          g.closePath();
-          g.fill();
-          // The chalk tray along the bottom, with a stick of chalk.
-          rr(g, -30, -25, 60, 4, 1.5);
-          g.fillStyle = "#6e4424";
-          g.fill();
-          g.fillStyle = "#fffbe6";
-          g.fillRect(-14, -26, 8, 1.6);
-        }),
+        }
+        // A lightning bolt beside it.
+        g.fillStyle = "#ffd84a";
+        g.beginPath();
+        g.moveTo(15, -47);
+        g.lineTo(11, -39);
+        g.lineTo(14, -39);
+        g.lineTo(12, -32);
+        g.lineTo(17, -41);
+        g.lineTo(14, -41);
+        g.closePath();
+        g.fill();
+        // The chalk tray along the bottom, with a stick of chalk.
+        rr(g, -30, -25, 60, 4, 1.5);
+        g.fillStyle = "#6e4424";
+        g.fill();
+        g.fillStyle = "#fffbe6";
+        g.fillRect(-14, -26, 8, 1.6);
+      }),
     );
   /** A café table under a striped parasol, with two stools and a cup. */
   const parasol = () =>
@@ -1232,7 +1217,7 @@ const GFX = (() => {
           g.clip();
           g.lineWidth = 1;
           for (let row = 0; row < 2; row++)
-            for (let x = x0 - 4 - row * 7; x < x1 + 4;) {
+            for (let x = x0 - 4 - row * 7; x < x1 + 4; ) {
               const sw = 10 + rnd() * 12,
                 y = -12 + row * 7;
               rr(g, x + 0.8, y + 0.8, sw - 1.6, 5.4, 2);
@@ -1307,13 +1292,7 @@ const GFX = (() => {
           g.beginPath();
           g.arc(dx + dw / 2, -12 - dh + dw / 2, dw / 2 - 3.5, Math.PI, 0);
           g.closePath();
-          g.fillStyle = vg(
-            g,
-            -12 - dh,
-            -12 - dh + dw / 2,
-            "#d6f0ff",
-            "#7fb4dc",
-          );
+          g.fillStyle = vg(g, -12 - dh, -12 - dh + dw / 2, "#d6f0ff", "#7fb4dc");
           g.fill();
           g.strokeStyle = dk(door, 0.45);
           g.lineWidth = 1.2;
@@ -1499,11 +1478,7 @@ const GFX = (() => {
             g.strokeRect(cx, ridge + roofH * 0.1, 18, roofH * 0.6);
             g.strokeStyle = "rgba(94,42,26,.45)";
             g.lineWidth = 0.8;
-            for (
-              let r = 0, y = ridge + roofH * 0.1 + 5;
-              y < ridge + roofH * 0.7;
-              y += 5, r++
-            ) {
+            for (let r = 0, y = ridge + roofH * 0.1 + 5; y < ridge + roofH * 0.7; y += 5, r++) {
               g.beginPath();
               g.moveTo(cx, y);
               g.lineTo(cx + 18, y);
@@ -1555,11 +1530,7 @@ const GFX = (() => {
           // Tiles row by row: each a shade lighter or darker than the
           // next, staggered, with its lit lower lip and a shadow line.
           for (let y = ridge + 8, row = 0; y < top + 4; y += 11, row++) {
-            for (
-              let x = x0 - ov - 10 + (row % 2) * 6;
-              x < x1 + ov + depth;
-              x += 12
-            ) {
+            for (let x = x0 - ov - 10 + (row % 2) * 6; x < x1 + ov + depth; x += 12) {
               const v = rnd();
               if (v < 0.3 || v > 0.82) {
                 g.fillStyle =
@@ -1578,11 +1549,7 @@ const GFX = (() => {
             g.strokeStyle = rgba(dk(roof, 0.6), 0.8);
             g.lineWidth = 2.2;
             g.beginPath();
-            for (
-              let x = x0 - ov - 10 + (row % 2) * 6;
-              x < x1 + ov + depth;
-              x += 12
-            ) {
+            for (let x = x0 - ov - 10 + (row % 2) * 6; x < x1 + ov + depth; x += 12) {
               g.moveTo(x, y);
               g.arc(x + 6, y, 6, Math.PI, 0, true);
             }
@@ -1590,11 +1557,7 @@ const GFX = (() => {
             g.strokeStyle = rgba(lt(roof, 0.5), 0.35);
             g.lineWidth = 1;
             g.beginPath();
-            for (
-              let x = x0 - ov - 10 + (row % 2) * 6;
-              x < x1 + ov + depth;
-              x += 12
-            ) {
+            for (let x = x0 - ov - 10 + (row % 2) * 6; x < x1 + ov + depth; x += 12) {
               g.moveTo(x + 1.5, y + 3.5);
               g.arc(x + 6, y + 1.5, 4.5, Math.PI * 0.8, Math.PI * 0.2, true);
             }
