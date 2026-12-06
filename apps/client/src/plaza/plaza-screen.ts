@@ -1,3 +1,5 @@
+// DEMO (not for merge): the Plaza pen switch, ?plazaInk=0.6.
+import "./plaza-ink";
 import type { ChatQuick } from "../../../../packages/shared/src/chat";
 import type { Socket } from "socket.io-client";
 import type { CharacterId, Reply } from "@arena/shared";
