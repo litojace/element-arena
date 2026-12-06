@@ -1974,8 +1974,16 @@ export class BotBrain {
         case "rest":
           // Shell Up protects, so it is for when you're hurt and under fire
           // (or safely away). It comes first: nothing else saves the round.
+          // Not with a brawler in your face: rooted for 1.5 s you take 45%
+          // less but deal nothing, and the shell's bounce only turns shots
+          // (5 Dec 2026, docs/balance-overhaul.md, "Kit review").
           if (a.status === "shell") {
-            if (s.hpRatio < 0.6 && (s.threatened || s.dist > 430)) score = 100;
+            if (
+              s.hpRatio < 0.6 &&
+              s.dist > 200 &&
+              (s.threatened || s.dist > 430)
+            )
+              score = 100;
           } else if (s.hpRatio < 0.45 && s.dist > 430 && !s.threatened)
             score = 30;
           break;
