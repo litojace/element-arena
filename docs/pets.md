@@ -11,7 +11,7 @@ Code:
 - Server routes `/api/pets*`: `apps/server/src/accounts.ts`.
 - The fighter's pet at join (`arena_my_pet`): `apps/server/src/fighter-appearance.ts`.
 - Powers in the fight: `apps/server/src/simulation.ts` (`petPower`, `petAwake`, `dealPetReflects`).
-- Art: `apps/client/src/pets/pet-art.ts`.
+- Art: `apps/client/src/pets/pet-art.ts`. Lines are drawn at the usual widths (a 2-unit outline) and thinned to 0.8 in `petLayers` ([art-line-weight.md](art-line-weight.md)).
 - In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
 - In the pick room: `pickPets` in `main.ts`, `petRow` in `apps/client/src/screens/pick-room-view.ts` (below, "In the pick room").
 - The Shop's Pets tab and My Pets: `apps/client/src/screens/pets-view.ts` (wired in `fitting-room.ts`), `pet-stage-motion.ts`, `pet-stage-rig.ts` and `themes/poster/pets.css`.
