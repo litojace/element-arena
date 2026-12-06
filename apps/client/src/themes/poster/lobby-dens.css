@@ -67,18 +67,18 @@
   animation-iteration-count: infinite;
 }
 :root[data-ui="poster"] .den-art .den-sway {
+  --amp: 3deg;
   transform-origin: 50% 0;
-  animation-name: den-sway;
-  animation-duration: 3.4s;
+  animation-name: den-flutter;
+  animation-duration: calc(4.6s * var(--s, 1));
   animation-timing-function: ease-in-out;
-  animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-sway-slow {
+  --amp: 1.6deg;
   transform-origin: 50% 0;
-  animation-name: den-sway-slow;
-  animation-duration: 5.2s;
+  animation-name: den-flutter;
+  animation-duration: calc(7s * var(--s, 1));
   animation-timing-function: ease-in-out;
-  animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-from-foot {
   transform-origin: 50% 100%;
@@ -95,38 +95,37 @@
 }
 :root[data-ui="poster"] .den-art .den-mote {
   animation-name: den-mote;
-  animation-duration: 7.8s;
+  animation-duration: calc(7.8s * var(--s, 1));
   animation-timing-function: ease-in-out;
 }
 :root[data-ui="poster"] .den-art .den-drift {
   animation-name: den-drift;
-  animation-duration: 14s;
+  animation-duration: calc(14s * var(--s, 1));
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-bob {
   animation-name: den-bob;
-  animation-duration: 1.8s;
+  animation-duration: calc(1.8s * var(--s, 1));
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-hover {
   animation-name: den-hover;
-  animation-duration: 2.6s;
+  animation-duration: calc(2.6s * var(--s, 1));
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-breathe {
   transform-origin: 50% 100%;
   animation-name: den-breathe;
-  animation-duration: 3.2s;
+  animation-duration: calc(4.2s * var(--s, 1));
   animation-timing-function: ease-in-out;
-  animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-door {
   transform-origin: 100% 50%;
   animation-name: den-door;
-  animation-duration: 4.6s;
+  animation-duration: calc(4.6s * var(--s, 1));
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
@@ -139,19 +138,17 @@
 :root[data-ui="poster"] .den-art .den-flicker {
   transform-origin: 50% 100%;
   animation-name: den-flicker;
-  animation-duration: 0.9s;
+  animation-duration: calc(1.9s * var(--s, 1));
   animation-timing-function: ease-in-out;
-  animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-glow {
   animation-name: den-glow;
-  animation-duration: 3s;
+  animation-duration: calc(4.6s * var(--s, 1));
   animation-timing-function: ease-in-out;
-  animation-direction: alternate;
 }
 :root[data-ui="poster"] .den-art .den-hum {
   animation-name: den-hum;
-  animation-duration: 2.2s;
+  animation-duration: calc(2.2s * var(--s, 1));
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
@@ -172,7 +169,7 @@
 }
 :root[data-ui="poster"] .den-art .den-neon {
   animation-name: den-neon;
-  animation-duration: 6s;
+  animation-duration: calc(11s * var(--s, 1));
   animation-timing-function: steps(1);
 }
 :root[data-ui="poster"] .den-art .den-beacon {
@@ -182,27 +179,27 @@
 }
 :root[data-ui="poster"] .den-art .den-wink {
   animation-name: den-wink;
-  animation-duration: 4.4s;
+  animation-duration: calc(7s * var(--s, 1));
   animation-timing-function: linear;
 }
 :root[data-ui="poster"] .den-art .den-steam {
   animation-name: den-steam;
-  animation-duration: 2.8s;
+  animation-duration: calc(2.8s * var(--s, 1));
   animation-timing-function: ease-out;
 }
 :root[data-ui="poster"] .den-art .den-smoke {
   animation-name: den-steam;
-  animation-duration: 4.4s;
+  animation-duration: calc(4.4s * var(--s, 1));
   animation-timing-function: ease-out;
 }
 :root[data-ui="poster"] .den-art .den-zz {
   animation-name: den-steam;
-  animation-duration: 3.4s;
+  animation-duration: calc(3.4s * var(--s, 1));
   animation-timing-function: ease-out;
 }
 :root[data-ui="poster"] .den-art .den-spark {
   animation-name: den-spark;
-  animation-duration: 2.4s;
+  animation-duration: calc(2.4s * var(--s, 1));
   animation-timing-function: ease-out;
 }
 :root[data-ui="poster"] .den-art .den-fall {
@@ -251,6 +248,46 @@
   animation-timing-function: linear;
 }
 
+/* Wind (owner, 5 Dec: "thông minh và tự nhiên hơn"): now and then a gust
+   crosses the room from left to right, a weak one and a strong one in each
+   21 s, swinging what hangs or grows (each piece's --gx, its place across
+   the den, 0 to 1: lobby-dens/index.ts placeGusts) on top of its own idle
+   flutter. A stir (.is-stirred, stirDen: a new fighter in the middle, a
+   friend joining) sends one more gust through and makes the flames flare.
+   Only where a piece can add two motions (animation-composition); elsewhere
+   the flutter alone. The stir and the flare loop like every den piece (one
+   rule loops them all, tests/unit/ui-theme.test.ts), but over 3.4 s, the
+   time .is-stirred stays (STIR_MS), and they move only in its first 2.4 s
+   (the flare 1.6 s), so each piece, its delay included, has come to rest
+   before the class goes. */
+@supports (animation-composition: add) {
+  :root[data-ui="poster"] .den-art :is(.den-sway, .den-sway-slow) {
+    animation-name: den-flutter, den-gust;
+    animation-duration: calc(var(--beat) * var(--s, 1)), 21s;
+    animation-delay: var(--d, 0s), calc(var(--gx, 0) * 1.6s - 5s);
+    animation-composition: replace, add;
+  }
+  :root[data-ui="poster"] .den-art .den-sway {
+    --beat: 4.6s;
+  }
+  :root[data-ui="poster"] .den-art .den-sway-slow {
+    --beat: 7s;
+  }
+  :root[data-ui="poster"] .den-art.is-stirred :is(.den-sway, .den-sway-slow) {
+    animation-name: den-flutter, den-gust, den-stir;
+    animation-duration: calc(var(--beat) * var(--s, 1)), 21s, 3.4s;
+    animation-delay:
+      var(--d, 0s), calc(var(--gx, 0) * 1.6s - 5s), calc(var(--gx, 0) * 0.9s);
+    animation-composition: replace, add, add;
+  }
+  :root[data-ui="poster"] .den-art.is-stirred .den-flicker {
+    animation-name: den-flicker, den-flare;
+    animation-duration: calc(1.9s * var(--s, 1)), 3.4s;
+    animation-delay: var(--d, 0s), calc(var(--gx, 0) * 0.9s);
+    animation-composition: replace, add;
+  }
+}
+
 /* Nothing moves for Reduce motion (the player's switch), Low graphics and
    the picker's thumbnails. */
 :root[data-ui="poster"] .den-art.is-still .den-m,
@@ -264,20 +301,98 @@
   display: none;
 }
 
-@keyframes den-sway {
-  from {
-    transform: rotate(-3deg);
+/* A swing that never quite repeats within its beat: uneven reaches either
+   side, as a light draught moves a thing. */
+@keyframes den-flutter {
+  0%,
+  100% {
+    transform: rotate(calc(var(--amp) * -0.8));
   }
-  to {
-    transform: rotate(3deg);
+  18% {
+    transform: rotate(calc(var(--amp) * 0.6));
+  }
+  33% {
+    transform: rotate(calc(var(--amp) * -0.2));
+  }
+  52% {
+    transform: rotate(calc(var(--amp) * 0.9));
+  }
+  71% {
+    transform: rotate(calc(var(--amp) * -0.5));
+  }
+  86% {
+    transform: rotate(calc(var(--amp) * 0.3));
   }
 }
-@keyframes den-sway-slow {
-  from {
-    transform: rotate(-1.6deg);
+/* Two gusts in 21 s, a weak one and a strong one, each dying away. */
+@keyframes den-gust {
+  0%,
+  26%,
+  38%,
+  72%,
+  92%,
+  100% {
+    transform: rotate(0deg);
   }
-  to {
-    transform: rotate(1.6deg);
+  29% {
+    transform: rotate(calc(var(--amp) * 1.2));
+  }
+  32% {
+    transform: rotate(calc(var(--amp) * -0.5));
+  }
+  35% {
+    transform: rotate(calc(var(--amp) * 0.25));
+  }
+  75% {
+    transform: rotate(calc(var(--amp) * 2.4));
+  }
+  78.5% {
+    transform: rotate(calc(var(--amp) * -1.1));
+  }
+  82% {
+    transform: rotate(calc(var(--amp) * 1.4));
+  }
+  85.5% {
+    transform: rotate(calc(var(--amp) * -0.6));
+  }
+  89% {
+    transform: rotate(calc(var(--amp) * 0.3));
+  }
+}
+/* A stir's gust: quick and lively, settling in 2.4 s. */
+@keyframes den-stir {
+  0%,
+  70%,
+  100% {
+    transform: rotate(0deg);
+  }
+  8.5% {
+    transform: rotate(calc(var(--amp) * 2.2));
+  }
+  21% {
+    transform: rotate(calc(var(--amp) * -1.4));
+  }
+  34% {
+    transform: rotate(calc(var(--amp) * 0.9));
+  }
+  46.5% {
+    transform: rotate(calc(var(--amp) * -0.45));
+  }
+  59.5% {
+    transform: rotate(calc(var(--amp) * 0.15));
+  }
+}
+@keyframes den-flare {
+  0%,
+  47%,
+  100% {
+    transform: scale(1);
+  }
+  12% {
+    transform: scale(1.12, 1.22);
+  }
+  28% {
+    transform: scale(0.98, 0.95);
   }
 }
 @keyframes den-turn {
@@ -285,15 +400,24 @@
     transform: rotate(360deg);
   }
 }
+/* Dust wanders up on the air, not along a line. */
 @keyframes den-mote {
   0%,
   100% {
     transform: translate(0, 0);
     opacity: 0;
   }
+  25% {
+    transform: translate(10px, -9px);
+    opacity: 0.7;
+  }
   50% {
-    transform: translate(14px, -26px);
+    transform: translate(4px, -20px);
     opacity: 0.85;
+  }
+  75% {
+    transform: translate(16px, -30px);
+    opacity: 0.45;
   }
 }
 @keyframes den-drift {
@@ -308,11 +432,17 @@
 }
 @keyframes den-hover {
   to {
-    transform: translateY(-14px);
+    transform: translateY(-14px) rotate(1.5deg);
   }
 }
+/* Breathing in, a short hold, and a slower breath out. */
 @keyframes den-breathe {
-  to {
+  0%,
+  100% {
+    transform: scale(1, 1);
+  }
+  38%,
+  52% {
     transform: scale(1.03, 1.07);
   }
 }
@@ -331,28 +461,49 @@
     transform: translateX(64px);
   }
 }
+/* A flame never beats in time: seven uneven licks in each turn. */
 @keyframes den-flicker {
-  0% {
+  0%,
+  100% {
     transform: scale(1, 1);
   }
-  40% {
-    transform: scale(1.05, 0.9);
+  13% {
+    transform: scale(1.04, 0.93);
   }
-  70% {
-    transform: scale(0.96, 1.07);
+  27% {
+    transform: scale(0.97, 1.06);
   }
-  100% {
-    transform: scale(1.02, 0.96);
+  41% {
+    transform: scale(1.06, 0.95);
+  }
+  56% {
+    transform: scale(0.98, 1.03);
+  }
+  68% {
+    transform: scale(1.03, 0.9);
+  }
+  83% {
+    transform: scale(0.95, 1.08);
   }
 }
+/* A glow brightens slowly, wavers, and fades back. */
 @keyframes den-glow {
-  from {
+  0%,
+  100% {
     fill-opacity: 0.6;
     stroke-opacity: 0.6;
   }
-  to {
+  35% {
     fill-opacity: 1;
     stroke-opacity: 1;
+  }
+  48% {
+    fill-opacity: 0.84;
+    stroke-opacity: 0.84;
+  }
+  62% {
+    fill-opacity: 0.97;
+    stroke-opacity: 0.97;
   }
 }
 @keyframes den-hum {
@@ -390,15 +541,23 @@
     fill-opacity: 0.08;
   }
 }
+/* A neon tube holds, then stutters: twice in each turn, never alike. */
 @keyframes den-neon {
   0%,
-  44%,
-  48% {
+  30.5%,
+  32.5%,
+  34%,
+  71.5%,
+  73.5% {
     opacity: 1;
   }
-  42%,
-  46% {
-    opacity: 0.35;
+  30%,
+  32%,
+  33.4% {
+    opacity: 0.3;
+  }
+  71% {
+    opacity: 0.5;
   }
 }
 @keyframes den-beacon {
@@ -411,26 +570,37 @@
     opacity: 0;
   }
 }
+/* A blink, and now and then a double one. */
 @keyframes den-wink {
   0%,
-  92%,
+  58%,
+  62%,
+  86%,
+  89.5%,
+  93.5%,
   100% {
     transform: scaleY(1);
   }
-  95% {
+  60%,
+  88%,
+  91.5% {
     transform: scaleY(0.1);
   }
 }
+/* Steam and smoke rise, lean and spread as they thin. */
 @keyframes den-steam {
   0% {
-    transform: translateY(0);
+    transform: translate(0, 0) scale(0.85);
     opacity: 0;
   }
-  30% {
+  28% {
     opacity: 0.85;
   }
+  60% {
+    transform: translate(4px, -15px) scale(1.12);
+  }
   100% {
-    transform: translateY(-26px);
+    transform: translate(-3px, -30px) scale(1.45);
     opacity: 0;
   }
 }

@@ -3,6 +3,8 @@ export function fitDesktopBattleHud(battle: HTMLElement) {
   if (
     document.body.classList.contains("touch-mode") ||
     document.body.classList.contains("battle-raid") ||
+    // A court that fills the window keeps its rows in place (court-fill).
+    document.body.classList.contains("court-fill") ||
     battle.hidden
   ) {
     battle.classList.remove("desktop-hud-outside");

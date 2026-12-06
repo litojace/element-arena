@@ -160,6 +160,21 @@ for (const size of [
       await openPlayPanel(page);
       await createRoom(page);
       await pushUntilBattle(page);
+      // On a cold harness server Phaser's chunk can still be loading when the
+      // battle shows (ensureBattleRenderer waits for it): wait until the arena
+      // scene has been created before reading what it built.
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              () =>
+                !!(window as any).__raidLayoutGame?.scene
+                  .getScene("arena")
+                  ?.sys.isActive(),
+            ),
+          { timeout: 60_000, intervals: [250] },
+        )
+        .toBe(true);
 
       /** The whole-court zoom, read while a court-wide warning shows. */
       let overviewZoom = 1;
@@ -229,8 +244,8 @@ for (const size of [
           )
           .toEqual(
             [
-              "-1000,-900,3600,900",
-              "-1000,900,3600,900",
+              "-1000,-450,3600,450",
+              "-1000,900,3600,450",
               "-1000,0,1000,900",
               "1600,0,1000,900",
             ].sort(),

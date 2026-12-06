@@ -55,8 +55,13 @@ export const RULES = {
   roundSeconds: 180,
   /** First to three round wins (best of five) in every mode. */
   roundsToWin: 3,
-  /** Healing orbs: first spawn after the countdown, then every interval. */
+  /**
+   * Healing orbs: first spawn after the countdown, then every interval. A
+   * match against people (duel, 2v2, free-for-all) has its first orb sooner
+   * (`orbFirstPvp`), so a round's first trade can end at one; raids keep 12 s.
+   */
   orbFirst: 12,
+  orbFirstPvp: 8,
   orbInterval: 18,
   /** Share of the picker's full health an orb restores. */
   orbHeal: 0.25,
@@ -2574,38 +2579,60 @@ for (const character of Object.values(CHARACTERS)) {
   }
 }
 for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
-/** Seconds between basic attacks, including Kindle. */
+/**
+ * Duel tuning, a PvP-only correction for the longer rounds (PVP_HEALTH), in
+ * the same form as TEAM_TUNING: health × f and basic-attack interval ÷ √f
+ * (rounded to 5 ms). CHARACTERS stays the primary duel number; a champion is
+ * listed here only when 30% more health moved its duels away from where they
+ * were, measured with Expert (no look-ahead) and Hard bots on random courts
+ * and tuned back to each champion's rate before the change. Factors within
+ * 1.5% of 1 are left out (docs/balance-notes.md, "Longer rounds"). Raids and
+ * the Spire never read it.
+ */
+export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
+  terradon: 1.04,
+  astrabun: 1.021,
+  auralynx: 1.017,
+  glacelle: 1.017,
+  mossloth: 0.982,
+  shadopus: 0.98,
+  cindrake: 0.978,
+  sunbara: 0.978,
+  coilemur: 0.968,
+  pangrove: 0.98,
+};
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
  * same form as the duel tuning, health × f and basic-attack interval ÷ √f
- * (rounded to 5 ms). Duels and raids use the champions' own numbers;
- * free-for-all has FFA_TUNING. Tuned with scripts/balance/tune-teams.ts; since
+ * (rounded to 5 ms). Raids use the champions' own numbers; duels have
+ * DUEL_TUNING and free-for-all FFA_TUNING. Tuned with scripts/balance/tune-teams.ts; since
  * the bot fixes (bots pick their own target, Normal no longer flips
  * champions) every factor is within 12% of 1. Retuned for the smarter bots
  * (2v2 focus fire, docs/smarter-bots.md).
  * Retuned again for the second round of smarter bots (2026-11-22), and on
  * random PvP courts with the expert bot and Hard averaged (2026-12-05,
- * docs/balance-overhaul.md, "Seventh pass").
+ * docs/balance-overhaul.md, "Seventh pass"). Retuned for the longer rounds
+ * (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 1.054,
-  cindrake: 0.967,
-  tidefin: 1.081,
-  auralynx: 0.856,
-  lumoth: 1.048,
-  mystowl: 1.011,
-  terradon: 0.832,
-  duskveil: 1.032,
-  coilemur: 0.929,
-  pyranda: 0.987,
-  glacelle: 0.927,
-  halcyra: 1.034,
-  sunbara: 0.905,
-  astrabun: 0.969,
-  wombolder: 0.917,
-  shadopus: 1.03,
-  pangrove: 0.87,
-  mossloth: 1.042,
+  voltkit: 1.078,
+  cindrake: 0.861,
+  tidefin: 1.076,
+  auralynx: 0.864,
+  lumoth: 1.085,
+  mystowl: 1.06,
+  terradon: 0.786,
+  duskveil: 1.077,
+  coilemur: 0.884,
+  pyranda: 1.051,
+  glacelle: 0.976,
+  halcyra: 1.088,
+  sunbara: 0.948,
+  astrabun: 0.931,
+  wombolder: 0.919,
+  shadopus: 0.945,
+  pangrove: 0.893,
+  mossloth: 0.964,
 };
 /**
  * Free-for-all tuning, for mode "ffa" only, in the same form as TEAM_TUNING
@@ -2615,56 +2642,60 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * a duel repays with their higher damage but a free-for-all does not. Tuned
  * with scripts/balance/tune-teams.ts --mode ffa on four-player matches.
  * Retuned again for the second round of smarter bots (2026-11-22), and on
- * random PvP courts with the expert bot and Hard averaged (2026-12-05).
+ * random PvP courts with the expert bot and Hard averaged (2026-12-05), and
+ * for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.97,
-  cindrake: 1.067,
-  tidefin: 0.924,
-  auralynx: 0.974,
-  lumoth: 0.947,
-  mystowl: 0.871,
-  terradon: 0.965,
-  duskveil: 0.908,
-  coilemur: 1.133,
-  pyranda: 0.844,
-  glacelle: 0.949,
-  halcyra: 0.823,
+  voltkit: 0.931,
+  cindrake: 1.021,
+  tidefin: 0.925,
+  auralynx: 1.04,
+  lumoth: 0.895,
+  mystowl: 0.853,
+  terradon: 1.012,
+  duskveil: 0.876,
+  coilemur: 1.079,
+  pyranda: 0.807,
+  glacelle: 0.968,
+  halcyra: 0.845,
   sunbara: 0.799,
-  astrabun: 1.06,
-  wombolder: 1.058,
-  shadopus: 1.045,
-  pangrove: 0.961,
-  mossloth: 0.92,
+  astrabun: 1.072,
+  wombolder: 1.084,
+  shadopus: 1.044,
+  pangrove: 1.008,
+  mossloth: 0.921,
 };
 /**
  * The same for a free-for-all that started with three players, tuned on
  * three-player matches (--mode ffa --players 3): with one enemy fewer the
  * gap between melee and ranged champions is wider than with four. Retuned
- * on random PvP courts with the expert bot and Hard averaged (2026-12-05).
+ * on random PvP courts with the expert bot and Hard averaged (2026-12-05),
+ * and for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer
+ * rounds").
  */
 export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.881,
-  cindrake: 1.104,
-  tidefin: 0.886,
-  auralynx: 1.147,
-  lumoth: 0.866,
-  mystowl: 0.846,
-  terradon: 1.019,
-  duskveil: 0.824,
-  coilemur: 1.198,
-  pyranda: 0.825,
-  glacelle: 0.897,
-  halcyra: 0.786,
-  sunbara: 0.836,
-  astrabun: 1.185,
-  wombolder: 1.133,
-  shadopus: 1.138,
-  pangrove: 1.039,
-  mossloth: 1.008,
+  voltkit: 0.905,
+  cindrake: 1.024,
+  tidefin: 0.978,
+  auralynx: 1.07,
+  lumoth: 0.914,
+  mystowl: 0.896,
+  terradon: 1.037,
+  duskveil: 0.909,
+  coilemur: 1.073,
+  pyranda: 0.822,
+  glacelle: 0.955,
+  halcyra: 0.852,
+  sunbara: 0.88,
+  astrabun: 1.062,
+  wombolder: 1.076,
+  shadopus: 1.04,
+  pangrove: 1.013,
+  mossloth: 0.937,
 };
 /**
- * A champion's strength factor in this mode (1 outside 2v2 and free-for-all).
+ * A champion's strength factor in this mode (1 in a raid, and for champions
+ * a mode's table leaves out).
  * `players` is how many fighters the match started with; only a
  * free-for-all reads it (default: a full room).
  */
@@ -2674,12 +2705,25 @@ export function modeFactor(
   players = MODE_SIZE.ffa,
 ) {
   if (mode === "teams") return TEAM_TUNING[id] ?? 1;
+  if (mode === "duel") return DUEL_TUNING[id] ?? 1;
   if (mode !== "ffa") return 1;
   return (players < MODE_SIZE.ffa ? FFA_THREE_TUNING : FFA_TUNING)[id] ?? 1;
 }
+/**
+ * Rounds against people last longer (owner, 5 Dec 2026): every champion has
+ * this much more health in a duel, 2v2 and free-for-all. Raids and the Spire
+ * keep their health. Hard bots' duel rounds had a median of 11.5 s and over
+ * half ended before the first orb; with this, 16 s (docs/balance-notes.md,
+ * "Longer rounds").
+ */
+export const PVP_HEALTH = 1.3;
+/** The health scale of a mode: PVP_HEALTH against people, 1 in a raid. */
+export function pvpHealth(mode?: MatchMode) {
+  return mode === undefined || mode === "raid" ? 1 : PVP_HEALTH;
+}
 /** A champion's full health in this mode (and free-for-all size). */
 export function maxHealth(id: CharacterId, mode?: MatchMode, players?: number) {
-  const f = modeFactor(id, mode, players);
+  const f = modeFactor(id, mode, players) * pvpHealth(mode);
   return f === 1
     ? CHARACTERS[id].health
     : Math.round(CHARACTERS[id].health * f);
@@ -4809,6 +4853,10 @@ export type ArenaId =
   | "tide-pools"
   | "ember-forge"
   | "shifting-ruins"
+  | "crystal-hollow"
+  | "neon-rooftop"
+  | "frostbite-lake"
+  | "sandstorm-canyon"
   /** Tidewyrm's raid arena (not in the PvP rotation). */
   | "lagoon"
   /** Gloomshade's raid arena (not in the PvP rotation). */
@@ -4818,10 +4866,17 @@ export type ArenaId =
   | "sky-terrace"
   | "conductor-ring";
 export interface Hazard {
-  kind: "pool" | "vent";
+  /** pool: slows, then surges; vent: glows, then burns; rail: glows, then
+   * zaps; ice: slides whoever stands on it (its status), and never goes off;
+   * wind: dust rises, then it blows along its strip for `blow` seconds. */
+  kind: "pool" | "vent" | "rail" | "ice" | "wind";
+  /** The middle (of the circle, or of the rail's strip). */
   x: number;
   y: number;
+  /** A circle's radius; a rail's half-length. */
   radius: number;
+  /** A rail is a strip, not a circle: this is its area. */
+  rect?: Rect;
   /** Seconds between triggers, the first at `offset` into the round. */
   period: number;
   offset: number;
@@ -4833,6 +4888,9 @@ export interface Hazard {
   ground: boolean;
   status?: StatusKind;
   statusDuration?: number;
+  /** Wind: how it carries whoever is in it (px/s), and for how long each gust lasts (s). */
+  push?: Vec;
+  blow?: number;
 }
 /** What a client needs of a court to draw and predict it: its walls, the
  * wall that sinks and rises, and its hazards. The server sends it in the
@@ -4982,6 +5040,114 @@ const TOYS: Rect[] = pairs(
   // The toy train.
   { x: 660, y: 150, w: 280, h: 50 },
 );
+/**
+ * Crystal Hollow: crystal pillars in an X on the two diagonals, and no hazard
+ * (its cover is its identity). Two small crystals keep the very middle from
+ * being open. A denser X (ten pillars) gave melee fighters too many corners
+ * to close in from: Mystowl fell to 32% against the Expert bot and Cindrake
+ * rose to 68% (204 games each; six pillars: 40% and 67%).
+ */
+const CRYSTALS: Rect[] = pairs(
+  // The top-left crystal (and the bottom-right one).
+  { x: 440, y: 170, w: 70, h: 70 },
+  // The middle pair.
+  { x: 680, y: 380, w: 50, h: 50 },
+  // The bottom-left crystal (and the top-right one), taller.
+  { x: 460, y: 600, w: 60, h: 80 },
+);
+/**
+ * Neon Rooftop: AC units and a water tank in the middle, round two electric
+ * rails across the top and bottom lanes.
+ */
+const ROOFTOP: Rect[] = [
+  // The water tank.
+  { x: 745, y: 395, w: 110, h: 110 },
+  ...pairs(
+    // AC units: a wide one by the top edge, a deep one in the side lane.
+    { x: 430, y: 120, w: 110, h: 70 },
+    { x: 520, y: 420, w: 80, h: 110 },
+  ),
+];
+/** A live rail: it glows, then zaps everyone on it (jump over it). */
+const rail = (rect: Rect, offset: number): Hazard => ({
+  kind: "rail",
+  x: rect.x + rect.w / 2,
+  y: rect.y + rect.h / 2,
+  radius: rect.w / 2,
+  rect,
+  period: 8,
+  offset,
+  warn: 1.2,
+  damage: 12,
+  knockback: 0,
+  ground: true,
+  status: "paralysis",
+  statusDuration: 0.6,
+});
+const RAIL: Rect = { x: 500, y: 236, w: 600, h: 28 };
+/**
+ * Sandstorm Canyon: staggered red rock pillars between two sand bands that
+ * blow opposite ways along the top and bottom lanes, one after the other.
+ * A third pair of pillars in the middle gave melee fighters too much cover
+ * to close in from: Mystowl fell to 35% against the Expert bot and Halcyra to
+ * 43% against Hard (four pillars: 45% and 58%; 204 games each).
+ */
+const CANYON: Rect[] = pairs(
+  // A tall pillar in the left side's middle lane (and the right side's).
+  { x: 480, y: 380, w: 80, h: 100 },
+  // A low rock by the top edge, above the band (and the bottom one).
+  { x: 700, y: 110, w: 70, h: 60 },
+);
+/** A sand band: dust rises for `warn`, then it carries everyone in it along
+ * `push` for `blow` seconds (jumping rides over it). */
+const sandBand = (rect: Rect, push: Vec, offset: number): Hazard => ({
+  kind: "wind",
+  x: rect.x + rect.w / 2,
+  y: rect.y + rect.h / 2,
+  radius: rect.w / 2,
+  rect,
+  period: 10,
+  offset,
+  warn: 1.2,
+  damage: 0,
+  knockback: 0,
+  ground: true,
+  push,
+  blow: 3,
+});
+// Its ends stay 40 px clear of the corner and 2v2 start zones (PVP_SPAWNS),
+// so no one starts on a band.
+const BAND: Rect = { x: 420, y: 200, w: 760, h: 90 };
+/**
+ * Frostbite Lake: ice boulders round a frozen lake in the middle, and pines
+ * top and bottom.
+ */
+const FROST: Rect[] = pairs(
+  // A boulder pile by the top-left start (and the bottom-right one).
+  { x: 450, y: 190, w: 100, h: 70 },
+  // A boulder on the lake's shore, bottom-left (and top-right).
+  { x: 560, y: 560, w: 80, h: 90 },
+  // A pine stand by the top edge (and the bottom one).
+  { x: 760, y: 130, w: 80, h: 60 },
+);
+/** The frozen lake: on it a fighter slides (Black Ice's grip), the whole
+ * time it stands there. It never fires. Radius 120: at 150 the open, slippery
+ * middle let marksmen win too often (Halcyra 63% against the Expert bot, 67%
+ * against Hard; at 120, 57% and 62%: 204 games each). */
+const frozenLake = (x: number, y: number, radius: number): Hazard => ({
+  kind: "ice",
+  x,
+  y,
+  radius,
+  period: 1,
+  offset: 0,
+  warn: 0,
+  damage: 0,
+  knockback: 0,
+  ground: false,
+  status: "float",
+  statusDuration: 0.25,
+});
 /** The toy box in Toy Box's middle: it sinks into the rug and pops back up. */
 const TOY_BOX: Rect = { x: 740, y: 390, w: 120, h: 120 };
 const pond = (x: number, y: number, offset: number): Hazard => ({
@@ -5052,6 +5218,51 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
       { x: 800, y: 610 },
     ],
   },
+  "crystal-hollow": {
+    id: "crystal-hollow",
+    name: "Crystal Hollow",
+    tip: "No hazards, just crystal pillars in an X. Every corner is a hiding spot, for them too.",
+    obstacles: CRYSTALS,
+    spawns: PVP_SPAWNS,
+    hazards: [],
+  },
+  "neon-rooftop": {
+    id: "neon-rooftop",
+    name: "Neon Rooftop",
+    tip: "Two electric rails take turns zapping every 4 seconds. They glow first: jump over or step off, or get paralysed for a sec.",
+    obstacles: ROOFTOP,
+    spawns: PVP_SPAWNS,
+    hazards: [rail(RAIL, 4), rail(turned(RAIL), 8)],
+  },
+  "frostbite-lake": {
+    id: "frostbite-lake",
+    name: "Frostbite Lake",
+    tip: "The frozen lake in the middle is slippery: you slide on it, so turn early. The ice boulders are your cover.",
+    obstacles: FROST,
+    spawns: PVP_SPAWNS,
+    hazards: [frozenLake(800, 450, 120)],
+    // Below the top pine stand (and above the bottom one), off the ice.
+    orbs: [
+      { x: 800, y: 260 },
+      { x: 800, y: 640 },
+    ],
+  },
+  "sandstorm-canyon": {
+    id: "sandstorm-canyon",
+    name: "Sandstorm Canyon",
+    tip: "Two sand bands take turns blowing, one each way. Dust rises first: get out, jump, or ride it for 3 seconds.",
+    obstacles: CANYON,
+    spawns: PVP_SPAWNS,
+    hazards: [
+      sandBand(BAND, { x: -170, y: 0 }, 4),
+      sandBand(turned(BAND), { x: 170, y: 0 }, 9),
+    ],
+    // Between the bands, either side of the middle.
+    orbs: [
+      { x: 800, y: 370 },
+      { x: 800, y: 530 },
+    ],
+  },
   lagoon: {
     id: "lagoon",
     name: "Lagoon Court",
@@ -5096,19 +5307,40 @@ export const ARENAS: Record<ArenaId, ArenaDef> = {
   },
 };
 /**
- * The court data a build must know to be sent this server's courts
- * (apps/client/src/networking/client-caps.ts): 1 drew the four courts as
- * they were laid out first; 2 draws the redesigned four. A room with a seat
- * below it plays the legacy courts (LEGACY_ARENAS). Each new court raises it.
+ * The court data this build knows (apps/client/src/networking/client-caps.ts,
+ * sent at connect): 1 drew the four courts as they were laid out first; 2
+ * draws the redesigned four; 3 also Crystal Hollow; 4 also Neon Rooftop (its
+ * rails); 5 also Frostbite Lake (its ice); 6 also Sandstorm Canyon (its
+ * wind). Each new court raises it.
  */
-export const COURTS_VERSION = 2;
+export const COURTS_VERSION = 6;
+/** The court data a room needs for the redesigned layouts: a room with a
+ * seat below it plays the legacy courts (LEGACY_ARENAS). */
+export const REDESIGNED_COURTS = 2;
 /** Matches rotate through every arena. */
 export const ARENA_ROTATION: ArenaId[] = [
   "classic",
   "tide-pools",
   "ember-forge",
   "shifting-ruins",
+  "crystal-hollow",
+  "neon-rooftop",
+  "frostbite-lake",
+  "sandstorm-canyon",
 ];
+/** The court data a build needs to draw a court that came after the first
+ * four (older builds don't know its id, its art or its name). */
+const COURT_SINCE: Partial<Record<ArenaId, number>> = {
+  "crystal-hollow": 3,
+  "neon-rooftop": 4,
+  "frostbite-lake": 5,
+  "sandstorm-canyon": 6,
+};
+/** The courts a room can draw when its oldest seat knows court data
+ * `version` (0 for a build that sends none: the first four, as legacy). */
+export function courtPool(version: number): ArenaId[] {
+  return ARENA_ROTATION.filter((id) => (COURT_SINCE[id] ?? 0) <= version);
+}
 /** A court for the next match: any in the pool but the room's last one. */
 export function drawCourt(
   pool: readonly ArenaId[],
@@ -5167,15 +5399,42 @@ export function arenaInfo(id: ArenaId | string | undefined): ArenaDef {
 }
 /** Seconds until hazard `h` next triggers, `t` seconds into the round. */
 export function hazardIn(h: Hazard, t: number) {
+  // Ice never goes off: it slides whoever is on it, all the time.
+  if (h.kind === "ice") return Infinity;
   if (t < h.offset) return h.offset - t;
   const since = (t - h.offset) % h.period;
   return since === 0 ? 0 : h.period - since;
+}
+/** Is wind hazard `h` blowing `t` seconds into the round? */
+export function windBlowing(h: Hazard, t: number) {
+  return (
+    h.kind === "wind" &&
+    t >= h.offset &&
+    (t - h.offset) % h.period < (h.blow ?? 0)
+  );
+}
+/** Is (x, y) on hazard `h`, `pad` units of reach included? A rail's area is
+ * its strip; the others' a circle. */
+export function inHazard(h: Hazard, x: number, y: number, pad: number) {
+  const r = h.rect;
+  if (!r) return Math.hypot(x - h.x, y - h.y) < h.radius + pad;
+  return (
+    x > r.x - pad && x < r.x + r.w + pad && y > r.y - pad && y < r.y + r.h + pad
+  );
 }
 /** What a hazard hit looks like to the damage rules (status, jump to avoid). */
 export function hazardAbility(h: Hazard): Ability {
   return ability(
     `hazard-${h.kind}`,
-    h.kind === "vent" ? "Vent" : "Surge",
+    h.kind === "vent"
+      ? "Vent"
+      : h.kind === "rail"
+        ? "Zap"
+        : h.kind === "ice"
+          ? "Ice"
+          : h.kind === "wind"
+            ? "Gust"
+            : "Surge",
     "zone",
     h.damage,
     0,
@@ -5184,7 +5443,7 @@ export function hazardAbility(h: Hazard): Ability {
       ground: h.ground,
       knockback: 0,
       radius: h.radius,
-      ...(h.kind === "vent" && h.status
+      ...(h.kind !== "pool" && h.status
         ? { status: h.status, statusDuration: h.statusDuration }
         : {}),
     },

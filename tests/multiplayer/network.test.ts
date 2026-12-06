@@ -7,6 +7,7 @@ import {
   CHARACTERS,
   RULES,
   blankInput,
+  maxHealth,
   type Reply,
   type Snapshot,
 } from "../../packages/shared/src/index.js";
@@ -105,10 +106,10 @@ it("runs all eight characters in solo mode with real skill damage and no second 
     await wait();
     for (let i = 0; i < 30; i++) server.step();
     expect(a.players[0].stats.dealt).toBeGreaterThan(0);
-    expect(a.players[1].hp).toBeLessThan(CHARACTERS.voltkit.health);
+    expect(a.players[1].hp).toBeLessThan(maxHealth("voltkit", a.mode));
     a.players[1].hp = 0;
     server.step();
-    expect(a.players[1].hp).toBe(CHARACTERS.voltkit.health);
+    expect(a.players[1].hp).toBe(maxHealth("voltkit", a.mode));
     expect(a.phase).toBe("playing");
     a.deadline = 0;
     server.step();
@@ -153,12 +154,12 @@ it("switches practice characters, resets the arena, and optionally removes skill
   expect(a.players[0].stats.skills).toBe(2);
   expect((await emit(client, "practice-character", "tidefin")).ok).toBe(true);
   expect(a.players[0].character).toBe("tidefin");
-  expect(a.players[0].hp).toBe(CHARACTERS.tidefin.health);
+  expect(a.players[0].hp).toBe(maxHealth("tidefin", a.mode));
   expect(a.zones).toHaveLength(0);
   a.players[0].hp = 12;
   a.players[0].x = 1200;
   await emit(client, "practice-reset");
-  expect(a.players[0].hp).toBe(CHARACTERS.tidefin.health);
+  expect(a.players[0].hp).toBe(maxHealth("tidefin", a.mode));
   expect(a.players[0].x).toBe(650);
   expect(a.players[0].stats.skills).toBe(0);
   expect((await emit(client, "practice-character", "bogus")).ok).toBe(false);
@@ -285,7 +286,7 @@ it("synchronizes both players movement, skills, health, death, match results and
   for (let i = 0; i < 12; i++) server.step();
   await wait();
   // The skill landed: below full health, and both clients agree.
-  expect(s1!.players[1].hp).toBeLessThan(CHARACTERS[q.character].health);
+  expect(s1!.players[1].hp).toBeLessThan(maxHealth(q.character, arena.mode));
   expect(s2!.players[1].hp).toBe(s1!.players[1].hp);
   expect(s2!.players[0].cooldowns[0]).toBeGreaterThan(arena.time);
   expect(receivedEvents.some((e) => e.kind === "cast")).toBe(true);

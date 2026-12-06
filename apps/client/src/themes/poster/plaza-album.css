@@ -18,6 +18,53 @@
   color: var(--paper);
 }
 
+/* At the dock the same button is the round Fish button (plaza.css): Dash's
+   size, beside Dash and Jump. Round and pond blue again, as before Poster
+   and like fishing's own Cast (owner, 5 Dec: "the round blue button"), but
+   in Poster's hand: one flat blue, a cream ring, a hard blue step under
+   it instead of the old glossy dome, and the label in the display face
+   like Dash and Jump's. No gold edge on one side, so the fish and the word
+   sit in the middle. */
+:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] {
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: #2f8fd8;
+  box-shadow: 0 4px 0 #1d5f9a;
+  color: #fff;
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s;
+}
+:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"]:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1d5f9a;
+}
+:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] > span {
+  /* Dash's and Jump's face and case. Not cut at its edge: a short word
+     that fits the circle, and Vietnamese marks (Câu cá) rise above a line
+     of 1. */
+  overflow: visible;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1em;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 #10406b;
+}
+/* On a phone its words at Dash's and Jump's size (the pill's 12 px was a
+   size under them). */
+:root[data-ui="poster"] .plaza-layer.phone .pz-interact[data-id="fish"] {
+  font-size: calc(14px * var(--text-scale, 1));
+}
+/* The icon's fish is the same blue as the button: a cream sticker edge and
+   a hard ink step lift it off the disc. */
+:root[data-ui="poster"] .plaza-layer .pz-interact[data-id="fish"] .ico {
+  width: 2em;
+  height: 2em;
+  filter: drop-shadow(1px 0 0 var(--paper)) drop-shadow(-1px 0 0 var(--paper))
+    drop-shadow(0 1px 0 var(--paper)) drop-shadow(0 -1px 0 var(--paper))
+    drop-shadow(1px 1px 0 rgba(13, 13, 15, 0.55));
+}
+
 /* The album with nothing in it: an ink card, not a navy one. */
 :root[data-ui="poster"] .plaza-layer .pz-album-empty {
   border: 0;

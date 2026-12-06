@@ -1842,13 +1842,16 @@ export function openPlaza(options) {
     setTimeout(() => d.classList.add("out"), 5200);
     setTimeout(() => d.remove(), 6000);
   }
+  /** An event's headline for a moment: its name between two glowing orbs,
+   * popping in, and its line rising under it (themes/poster/plaza.css). */
   function banner(name, sub, color) {
     const b = $("pz-banner");
     b.style.setProperty("--zc", color);
-    b.innerHTML = `<b>${name}</b><i></i><span>${sub}</span>`;
+    const orb = `<span class="pz-banner-orb" aria-hidden="true"></span>`;
+    b.innerHTML = `<span class="pz-banner-row">${orb}<b>${name}</b>${orb}</span><i></i><span class="pz-banner-sub">${sub}</span>`;
     b.classList.add("on");
     clearTimeout(bannerT);
-    bannerT = setTimeout(() => b.classList.remove("on"), 2200);
+    bannerT = setTimeout(() => b.classList.remove("on"), 2800);
   }
   socket.on("plaza-news", onNews);
   function onNews(n) {
@@ -3853,6 +3856,9 @@ export function openPlaza(options) {
     if (!wasOn) {
       wasOn = true;
       banner(t("plaza.event.banner"), t("plaza.event.bannerSub"), "#c047ff");
+      // Sparkles off the fountain as the shower starts (fewer on Low and
+      // with Reduce motion, as every burst).
+      burst(FOUNT.x, FOUNT.y, 60, "✦", low ? 6 : 16, "#c047ff", 0.9);
     }
     // Shown here too: arriving mid-shower, the pill had never been unhidden.
     el.hidden = false;

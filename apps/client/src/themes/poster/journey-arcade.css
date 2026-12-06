@@ -17,3 +17,9 @@
 :root[data-ui="poster"] .journey-arcade-art span {
   color: var(--arcade);
 }
+/* The footer's note under the arcade's name may take a second line: in
+   Japanese "XPとウィークリー目標が進むよ" was wider than the footer's text
+   column at 852x393 and lost its end to "…" (progress-languages.spec). */
+:root[data-ui="poster"] .journey-foot-text > .ui-note {
+  white-space: normal;
+}

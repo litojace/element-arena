@@ -6,6 +6,8 @@ import {
   TEAM_TUNING,
   basicInterval,
   maxHealth,
+  pvpHealth,
+  PVP_HEALTH,
   modeFactor,
   type CharacterId,
 } from "../../packages/shared/src/index";
@@ -23,13 +25,17 @@ describe("2v2 tuning", () => {
     const c = CHARACTERS.voltkit;
     for (const mode of [undefined, "duel", "raid"] as const) {
       expect(modeFactor("voltkit", mode)).toBe(1);
-      expect(maxHealth("voltkit", mode)).toBe(c.health);
+      expect(maxHealth("voltkit", mode)).toBe(
+        Math.round(c.health * pvpHealth(mode)),
+      );
       expect(basicInterval(c, false, mode)).toBe(c.basic.interval);
     }
     // A free-for-all reads its own table, never the 2v2 one.
     expect(modeFactor("voltkit", "ffa")).toBe(FFA_TUNING.voltkit ?? 1);
     expect(modeFactor("voltkit", "teams")).toBe(1.21);
-    expect(maxHealth("voltkit", "teams")).toBe(Math.round(c.health * 1.21));
+    expect(maxHealth("voltkit", "teams")).toBe(
+      Math.round(c.health * 1.21 * PVP_HEALTH),
+    );
     // Interval ÷ √1.21 = ÷ 1.1, rounded to 5 ms.
     const ms = Math.round(((c.basic.interval ?? 0.3) * 1000) / 1.1 / 5) * 5;
     expect(basicInterval(c, false, "teams")).toBeCloseTo(ms / 1000, 9);
@@ -54,13 +60,17 @@ describe("2v2 tuning", () => {
     teams.start();
     const hp = (arena: Arena, id: string) =>
       arena.players.find((p) => p.id === id)!.hp;
-    expect(hp(teams, "a")).toBe(Math.round(CHARACTERS.voltkit.health * 1.3));
-    expect(hp(teams, "b")).toBe(Math.round(CHARACTERS.auralynx.health * 0.8));
+    expect(hp(teams, "a")).toBe(
+      Math.round(CHARACTERS.voltkit.health * 1.3 * PVP_HEALTH),
+    );
+    expect(hp(teams, "b")).toBe(
+      Math.round(CHARACTERS.auralynx.health * 0.8 * PVP_HEALTH),
+    );
     const duel = new Arena("d", "duel");
     duel.add("a", "A", "voltkit");
     duel.add("b", "B", "auralynx");
     duel.start();
-    expect(hp(duel, "a")).toBe(CHARACTERS.voltkit.health);
-    expect(hp(duel, "b")).toBe(CHARACTERS.auralynx.health);
+    expect(hp(duel, "a")).toBe(maxHealth("voltkit", "duel"));
+    expect(hp(duel, "b")).toBe(maxHealth("auralynx", "duel"));
   });
 });

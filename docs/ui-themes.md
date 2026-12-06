@@ -144,6 +144,18 @@ battle canvas, which no look touches) and the frame-rate profiles
       layout, held inside the den, per frame. The numbers are in
       `docs/lobby-dens.md`.
       `tests/visual/lobby-dens.spec.ts`.
+  - **The Shop's pet, by the owner's leave (5 Dec 2026):** "trong shop pet
+    cứng đờ ... ko cử động được sinh động như ở ngoài plaza". The Pets
+    tab's stage pet moves part by part for as long as the stage shows:
+    a canvas drawn by one rAF (`screens/pet-stage-rig.ts`), not a CSS
+    animation, so the unit test's rule is untouched.
+    - **When it waits:** while the page is hidden, and once the stage is
+      gone (another tab, the Shop closed).
+    - **When it doesn't run:** with Reduce motion and on Low graphics: the
+      svg's pet stands still there, as before.
+    - **Cost while it runs:** about a dozen `drawImage` calls a frame on a
+      canvas measured once and on a resize; no layout reads per frame.
+      `tests/visual/pets.spec.ts`.
 - Fonts are self-hosted woff2 (latin and Vietnamese subsets) with their OFL
   licence files, inside the folder (`font-src 'self'` is already allowed).
 - Markup Poster added while the look underneath was still there sits in the
@@ -274,6 +286,13 @@ game was yellow):
     and counters on panels and cards, and calls to action (PLAY, Buy). An icon
     beside its word on a stage on a desktop (Entrance, Victory) is a text
     button, and stays a block.
+  - **Words lose their ink box too** (owner, 5 Dec 2026: "chỗ nào bỏ được
+    ô mực đen cho text thì cứ bỏ, miễn hợp lý"): a label, status line,
+    name or note that sits in an ink box only to be read, over a scene or
+    a stage, drops the box and keeps bare words with this recipe (cream
+    with `--bare-word-edge` on a dark scene; ink or the 2 px outline on a
+    light one). First: the Shop pet preview's power and adoption line
+    (#959). The blocks above still stay.
   - **The battle's glass is ink** (`battle-hud.css`): in a match Poster sets
     `--aero-tint-solid` to ink and `--aero-rim` to clear, so the score
     badge, its phase note, Jump, Dash, the target button, the spectate bar,
