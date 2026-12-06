@@ -30,13 +30,17 @@ call it done:
    controls and panels.
 5. **Sizes and alignment:** neighbouring buttons one size, centred
    content, 44 px touch targets, nothing cut or overlapping.
-6. **Fewer buttons, each in its place.** Two controls for one job: keep
+6. **Clearance:** stacked words never touch. A big heading keeps room
+   above its tallest mark (Vietnamese Ỗ, Ắ) and below its descenders,
+   checked in Vietnamese (`tests/visual/clearance.ts`, run by every
+   language spec; [docs/ui-themes.md](docs/ui-themes.md), "Clearance").
+7. **Fewer buttons, each in its place.** Two controls for one job: keep
    the one players should use. A menu lists only what belongs to it (the
    PLAY mode picker lists things you play, not the Plaza, which has its
    own tab; owner, 5 Dec).
-7. **Six languages** through `t()`, checked at 667×375 in Spanish and
+8. **Six languages** through `t()`, checked at 667×375 in Spanish and
    Vietnamese.
-8. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+9. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
    box by box.
 
 Every PR that changes UI has a **Design check** section: how its buttons

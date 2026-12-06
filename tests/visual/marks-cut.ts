@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { expectClearance } from "./clearance";
 
 /**
  * Vietnamese marks cut off by their box (owner, 4 Dec 2026: "CHẶNG KẾ TIẾP"
@@ -239,6 +240,9 @@ export async function marksCut(
  * the spec goes on to its other screens). Other languages: nothing.
  */
 export async function expectMarksWhole(page: Page, name: string) {
+  // Every language: a heading's marks and descenders stay clear of the
+  // words above and below it (clearance.ts).
+  await expectClearance(page, name);
   const lang = await page.evaluate(() => document.documentElement.lang);
   if (lang !== "vi") return;
   const { found, seen } = await marksCut(page);
