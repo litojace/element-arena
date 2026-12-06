@@ -783,21 +783,24 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const aimCamera = () => {
     cameraFrame = 0;
     const denBox = $("lobby-den");
+    // Alone the den stands as drawn: nothing to measure.
+    if (stageCount < 2) {
+      cameraDue = false;
+      aimDen(denBox, denCamera(0, 0, null, stageCount));
+      return;
+    }
     if (document.body.classList.contains("battle-active")) return;
     const w = denBox.offsetWidth,
       h = denBox.offsetHeight;
     if (!w || !h) return;
-    let feet: number | null = null;
-    if (stageCount > 1) {
-      // The middle fighter's shadow: its centre is where the feet stand.
-      // Read through offsets, so a glide still running (a transform) counts
-      // where it ends.
-      const floor = layer.querySelector<HTMLElement>(
-        "#lobby-fighter > .lobby-floor",
-      );
-      if (!floor?.offsetHeight) return;
-      feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
-    }
+    // The middle fighter's shadow: its centre is where the feet stand.
+    // Read through offsets, so a glide still running (a transform) counts
+    // where it ends.
+    const floor = layer.querySelector<HTMLElement>(
+      "#lobby-fighter > .lobby-floor",
+    );
+    if (!floor?.offsetHeight) return;
+    const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
     cameraDue = false;
     aimDen(denBox, denCamera(w, h, feet, stageCount));
   };
@@ -1620,7 +1623,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // A den drawn while hidden learns where its pieces stand once seen.
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
       // A camera that couldn't be measured (hidden, a battle) aims now.
-      if (cameraDue) aimCamera();
+      if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
       $("lobby-party-bar").hidden = view.partySize < 2;
       $("lobby-party-size").textContent = t("hub.party.size", {
         n: view.partySize,
