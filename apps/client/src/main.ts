@@ -2915,10 +2915,22 @@ let partyCharacterSent = "";
 /** Your saved look as the party last saw it (see syncParty). */
 let partyLookSeen: string | undefined;
 const partyLeader = () => !!party && party.leader === accountsUI?.account?.id;
-/** The leader removes a member (Kick on their seat). */
+/** The leader removes a member (Kick on their seat), after asking in red. */
 async function kickFromParty(playerId: string) {
   const name =
     party?.members.find((m) => m.id === playerId)?.name ?? t("hub.party.they");
+  const sure = await askConfirm({
+    kicker: t("hub.party.kicker"),
+    title: t("hub.seat.kick.title", { name }),
+    lines: [
+      [t("hub.seat.kick.seat"), t("hub.seat.kick.seatWhat")],
+      [t("hub.seat.kick.back"), t("hub.seat.kick.backWhat")],
+    ],
+    confirm: t("hub.seat.kick.confirm"),
+    confirmIcon: "block",
+    danger: true,
+  });
+  if (!sure) return;
   const reply = await request("party-kick", { playerId });
   toast(
     reply.ok
