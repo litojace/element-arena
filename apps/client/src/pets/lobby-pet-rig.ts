@@ -224,7 +224,10 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       s ^= s << 5;
       return (s >>> 0) / 4294967296;
     };
-    trickIn = between([6, 10]);
+    // Its first trick a while after it appears: it settles in first (and
+    // the README's Lobby pictures, taken in its first seconds, show it
+    // standing).
+    trickIn = between([12, 16]);
     trick = null;
     trickT = 0;
     anim = new PetAnimator(next, n + 101);

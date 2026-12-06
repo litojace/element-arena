@@ -281,7 +281,8 @@ space cho tướng"), so a glance says which pet comes into the match.
   5 Dec: "đừng cho nó chạy lung tung, chỉ cần đứng 1 chỗ lâu lâu làm mấy
   hành động"). Part by part as in the Plaza: it faces straight ahead, as
   its champion does (owner, 5 Dec: "nhìn hướng thẳng phía trước ... chứ ko
-  phải 3/4"), breathes, blinks, looks about, and every 10–16 s does one
+  phải 3/4"), breathes, blinks, looks about, and (after settling in for its
+  first 12–16 s) every 10–16 s does one
   small trick where it stands (a hop, a giggle, a heart or a cheer). Every pet stands on the floor
   there, a floating skin too: pets fly only on the move, and land when
   their champion stands. A tap on your fighter makes it hop (a cheer after
