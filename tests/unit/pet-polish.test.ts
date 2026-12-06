@@ -5,7 +5,7 @@ import {
   PET_PAINT_RES,
   petPaintRes,
 } from "../../apps/client/src/pets/pet-paint";
-import { PET_STAND_DROP } from "../../apps/client/src/pets/pet-art";
+import { PET_STAND_DROP, petSvg } from "../../apps/client/src/pets/pet-art";
 import { PET_MOVES, skeletonFor } from "../../apps/client/src/pets/pet-rig";
 import { stageActs } from "../../apps/client/src/screens/pet-stage-rig";
 import {
@@ -86,5 +86,40 @@ describe("a skin's particles on a canvas (pets/pet-fx.ts)", () => {
     drawPetParticles(g, fx, 1.1, false);
     expect(calls.map((c) => c[1])).not.toEqual(first);
     expect(calls.length).toBeGreaterThan(0);
+  });
+});
+
+// Owner, 6 Dec: Honeybee's four wings sat at its four corners and its
+// stripes crossed its face, blush, mouth and arms. Now one pair of wings
+// rises high on its back, and its stripes lie low on its belly.
+describe("Honeybee's wings and stripes", () => {
+  const bee = PET_SKIN_BY_ID["pet-sproutling-honeybee"]!;
+  for (const view of ["front", "side", "back"] as const)
+    it(`its stripes stay under its blush and inside its arms (${view})`, () => {
+      const svg = petSvg(bee, { scope: "bee", view });
+      const d = svg.match(
+        /<path d="([^"]+)" fill="none" stroke="[^"]+" stroke-width="2\.6"/,
+      )![1]!;
+      const nums = d.match(/-?\d+(\.\d+)?/g)!.map(Number);
+      for (let i = 0; i < nums.length; i += 2) {
+        // Its blush and mouth are at about y 63–68 (65.5–70.5 standing on
+        // the ground, PET_STAND_DROP adds 2.5 outside this group); its arms
+        // reach in to about x 31 and 69.
+        expect(nums[i + 1], d).toBeGreaterThanOrEqual(73);
+        expect(nums[i], d).toBeGreaterThanOrEqual(34);
+        expect(nums[i], d).toBeLessThanOrEqual(68);
+      }
+    });
+  it("one pair of wings, rising from its upper back (front)", () => {
+    const svg = petSvg(bee, { scope: "bee2", view: "front" });
+    const roots = [
+      ...svg.matchAll(
+        /<g transform="translate\(([\d.]+) ([\d.]+)\) rotate\(([-\d.]+)\)"><path d="M0 0 C/g,
+      ),
+    ];
+    // Two wings a side, each pair from one root above its middle.
+    expect(roots).toHaveLength(4);
+    for (const r of roots) expect(Number(r[2])).toBeLessThan(46);
+    expect(new Set(roots.map((r) => r[1])).size).toBe(2);
   });
 });

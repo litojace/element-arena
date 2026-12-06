@@ -577,6 +577,18 @@ that fit it (`eyeSprout`, `eyeQuill`, `eyeShell` in `pet-bodies.ts`):
 
 ### Accessories that fit (5 Dec 2026)
 
+- **Honeybee, redrawn** (owner, 6 Dec: "nhìn 4 góc hơi kì và đường sọc
+  đen ngang người hơi che bộ phận cơ thể"). Its four wings stuck out at its
+  four corners, and its two black stripes crossed its face, blush, mouth and
+  arms. Now (`beeWing`, `beeStripes` in `pet-art.ts`):
+  - one pair of wings set high on its back and rising behind it, on each
+    side a big teardrop wing over a small one from the same root, a vein
+    in each. They read as one shape from the front, the side and behind,
+    and flap from their root (`ACC_PIVOT`);
+  - two thin, softer stripes (its dark brown, not black) low on its belly,
+    curved to its roundness, clear of its face, blush, mouth and arms.
+  - `tests/unit/pet-polish.test.ts` checks both in every view.
+
 Some skins wore odd-looking accessories (owner, 5 Dec 2026: "nhiều skin
 pet thiết kế lạ lùng phụ kiện weird quá như con rùa captain scarf rồi
 pearl"). Each was redrawn to sit where it would really be worn, in all

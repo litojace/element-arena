@@ -633,6 +633,32 @@ function leafGarland(
   );
 }
 
+/**
+ * One side of a bee's wings (bee-wings), rooted at (x, y) on its upper
+ * back: a big teardrop wing rising up and out, a small one tucked under
+ * it from the same root, see-through in its trim with a vein each. `d`:
+ * -1 its left, 1 its right; `turn`: degrees more (a side view's tilt).
+ */
+function beeWing(p: Paint, x: number, y: number, d: number, turn = 0) {
+  const big = d * 38 + turn,
+    small = d * 72 + turn;
+  const wing = (rx: number, ry: number, r: number, o: number) =>
+    `<g transform="translate(${x} ${y}) rotate(${r})">` +
+    `<path d="M0 0 C ${-ry} ${-rx * 0.5} ${-ry * 0.9} ${-rx * 1.7} 0 ${-rx * 2} C ${ry * 0.9} ${-rx * 1.7} ${ry} ${-rx * 0.5} 0 0 Z" fill="${p.c.trim}" fill-opacity="${o}" stroke="${p.line}" stroke-width="1.2" stroke-linejoin="round"/>` +
+    `<path d="M0 -1.5 Q ${ry * 0.2} ${-rx} 0 ${-rx * 1.75}" stroke="${p.line}" stroke-width=".7" fill="none" opacity=".45"/>` +
+    `</g>`;
+  return wing(7, 6.6, small, 0.62) + wing(11, 8.6, big, 0.74);
+}
+/** A bee's stripes: two thin, soft bands low on its belly, curved to it. */
+function beeStripes(p: Paint, view: "front" | "side") {
+  const ink = mix(p.c.accent, p.c.body, 0.12);
+  const bands =
+    view === "side"
+      ? "M36 74.5 Q 51 78.8 67 73.5 M40 80.6 Q 51 83.8 63 80"
+      : "M35 74 Q 50 78.4 65 74 M39 80.2 Q 50 83.6 61 80.2";
+  return `<path d="${bands}" fill="none" stroke="${ink}" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`;
+}
+
 const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   /* ---- Sproutling ---- */
   "flower-crown": (p, { head: h }) => {
@@ -685,15 +711,14 @@ const ACCESSORIES: Record<PetAccessory, AccDraw> = {
   }),
   // "Wears the first drop of the day": a dewdrop on its leaf.
   "dew-pendant": (p) => ({ front: dewOnLeaf(p, "front") }),
+  // A bee's pair of wings, set high on its back and rising behind it: on
+  // each side a big wing over a small one, one shape from every view (owner,
+  // 6 Dec: four wings at its four corners looked odd). Its stripes lie low
+  // on its belly, thin, soft and curved to its roundness, clear of its face,
+  // blush, mouth and arms (they crossed them).
   "bee-wings": (p, { back: b }) => ({
-    back: [-1, 1]
-      .map(
-        (d) =>
-          `<ellipse cx="${b.x + d * 26}" cy="${b.y - 10}" rx="13" ry="8.5" fill="${p.c.trim}" opacity=".75" stroke="${p.line}" stroke-width="1.3" transform="rotate(${d * -28} ${b.x + d * 26} ${b.y - 10})"/>` +
-          `<ellipse cx="${b.x + d * 24}" cy="${b.y + 2}" rx="8" ry="5.5" fill="${p.c.trim}" opacity=".6" stroke="${p.line}" stroke-width="1.2" transform="rotate(${d * 20} ${b.x + d * 24} ${b.y + 2})"/>`,
-      )
-      .join(""),
-    front: `<path d="M37.4 76.2 Q 50 79.2 62.6 76.2 M34 68.6 Q 50 72.6 66 68.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
+    back: [-1, 1].map((d) => beeWing(p, b.x + d * 15, b.y - 15, d)).join(""),
+    front: beeStripes(p, "front"),
   }),
   "lotus-crown": (p, { head: h }) => {
     // Petals in its trim round a golden heart; on a dark trim (a brown
@@ -1319,17 +1344,12 @@ const ACC_TURNED: Partial<
 
   /* ---- on the back ---- */
   "bee-wings": {
-    side: (p, { back: b }) => {
-      const wing = (dx: number, dy: number, r: number, k: number) =>
-        `<ellipse cx="${b.x + dx}" cy="${b.y + dy}" rx="${13 * k}" ry="${8 * k}" fill="${p.c.trim}" opacity=".75" stroke="${p.line}" stroke-width="1.3" transform="rotate(${r} ${b.x + dx} ${b.y + dy})"/>`;
-      return {
-        back: wing(10, -17, -58, 0.9) + wing(14, -4, -12, 0.6),
-        front:
-          wing(5, -13, -40, 1) +
-          wing(9, -1, 8, 0.65) +
-          `<path d="M29.8 68.4 Q 50 73.2 71.5 66.8 M33.8 77 Q 50 81.4 69 74.6" fill="none" stroke="${p.c.accent}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`,
-      };
-    },
+    // From the side: the far pair behind its back, the near pair over it,
+    // both rising from its shoulders.
+    side: (p, { back: b }) => ({
+      back: beeWing(p, b.x + 4, b.y - 15, 1, -18),
+      front: beeWing(p, b.x - 1, b.y - 14, 1, 6) + beeStripes(p, "side"),
+    }),
     back: (p, s) => {
       const { back, front } = ACCESSORIES["bee-wings"](p, s);
       return {

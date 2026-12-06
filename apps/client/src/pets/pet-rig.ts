@@ -326,7 +326,7 @@ const ACC_MOVES: Partial<Record<PetAccessory, AccMove>> = {
 };
 /** Where each accessory's own move turns (art units), from the front... */
 const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
-  "bee-wings": [50, 50],
+  "bee-wings": [50, 43],
   "vine-cape": [50, 42],
   "hero-cape": [50, 66],
   "flame-mane": [50, 48],
@@ -335,7 +335,7 @@ const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
 };
 /** ...and from the side (from behind: as from the front). */
 const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
-  "bee-wings": [67, 52],
+  "bee-wings": [61, 44],
   "vine-cape": [59, 38],
   "hero-cape": [54, 65],
   "flame-mane": [58, 48],
