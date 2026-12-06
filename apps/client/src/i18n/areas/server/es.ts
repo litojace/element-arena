@@ -70,6 +70,22 @@ const lines: Lines<typeof server> = {
   "server.room.notOpen": "Esta sala ya no está abierta.",
   "server.room.openFirst": "Primero abre una sala.",
   "server.room.closed": "La sala se cerró.",
+  "server.rooms.passwordLength": "Usa una contraseña de 4 a 16 caracteres.",
+  "server.rooms.listModes":
+    "Solo las salas 1v1, 2v2 y Todos contra todos pueden ir en la lista.",
+  "server.rooms.passwordListed":
+    "Solo las salas en la lista llevan contraseña.",
+  "server.rooms.removed": "El anfitrión te sacó de esta sala.",
+  "server.rooms.needsPassword": "Esta sala pide contraseña.",
+  "server.rooms.wrongPassword": "Contraseña incorrecta. Prueba otra vez.",
+  "server.rooms.locked": "Esta sala tiene candado.",
+  "server.rooms.kickLobby": "Solo puedes sacar jugadores antes de la partida.",
+  "server.rooms.kickHost": "Solo el anfitrión puede sacar jugadores.",
+  "server.rooms.kickGone": "Ese jugador ya se fue.",
+  "server.rooms.botsMode":
+    "Los bots llenan salas 2v2 o Todos contra todos de la lista.",
+  "server.rooms.botsHost": "Solo el anfitrión puede añadir bots.",
+  "server.rooms.botsReady": "Primero todos en la sala tienen que estar listos.",
   "server.room.full": "Esta sala está llena.",
   "server.room.started": "Esta partida ya empezó.",
   "server.room.matchStarted": "La partida ya empezó.",

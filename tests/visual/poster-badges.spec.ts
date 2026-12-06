@@ -126,9 +126,21 @@ test("a badge's ping plays on beside an open screen", async ({ browser }) => {
     });
   const first = await ping();
   expect(first.state).not.toBe("paused");
-  await page.waitForTimeout(500);
-  const later = await ping();
-  expect(later.state).not.toBe("paused");
-  if (later.state === "running") expect(later.time).toBeGreaterThan(first.time);
+  // It moves on (or has played out). Asked over a few seconds, not once
+  // after 500 ms: on CI's slow renderer, opening the fitting room can hold
+  // the page's frames for that long, and the ping's clock then reads the
+  // same twice while it is running (CI, 6 Dec 2026).
+  await expect
+    .poll(
+      async () => {
+        const later = await ping();
+        return (
+          later.state !== "paused" &&
+          (later.state !== "running" || later.time > first.time)
+        );
+      },
+      { timeout: 4000 },
+    )
+    .toBe(true);
   await context.close();
 });

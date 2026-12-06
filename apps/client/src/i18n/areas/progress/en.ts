@@ -355,4 +355,17 @@ export const progress = {
   "progress.pets.takeInto": "Take {pet} into battle in it",
   "progress.pets.putAway": "Put away",
   "progress.pets.takeAlong": "Take along",
+  "progress.pets.mine": "Your pets",
+  "progress.pets.yoursAlready": "{pet} is yours! Renew it in My Pets.",
+  "progress.pets.renewGroup": "Renew its power",
+  "progress.pets.none.title": "No pets yet",
+  "progress.pets.none.text":
+    "Adopt one in the Shop. Every pet's first day is on the house.",
+  "progress.pets.findOne": "Find a pet",
+  "progress.pets.morePets": "Adopt more",
+  "progress.pets.morePetsSub": "{n} more in the Shop",
+  "progress.pets.moreSkins": "{n} more to collect",
+  "progress.pets.wear": "Wear",
+  "progress.pets.wearNote": "{pet} switches into it right away",
+  "progress.pets.dressIn": "Yours! Dress {pet} up in it in My Pets",
 };

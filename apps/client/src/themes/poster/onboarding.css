@@ -773,3 +773,10 @@
   color: #f5eedb;
   text-shadow: none;
 }
+
+/* ── the Lobby tour's bubble: its title clears the step count and the
+   close button above it, where a long title (PRESIONA JUGAR PARA PELEAR)
+   runs under them (docs/ui-themes.md, "Clearance"). ── */
+:root[data-ui="poster"] .tour-bubble-head {
+  margin-bottom: 4px;
+}

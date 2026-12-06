@@ -81,8 +81,14 @@ import { avatarImage, framePortrait } from "../portraits";
 import { itemPicture, picksCountdown } from "../shop-ui";
 import { originalThumbnail } from "../skin-thumbnails";
 import { isNewArrival } from "../shop-arrivals";
-import { coinIcon, menuIcon } from "../menu-icons";
-import { petStageMarkup, petsBody, petsFoot, type PetsView } from "./pets-view";
+import { coinIcon, menuIcon, type IconName } from "../menu-icons";
+import {
+  petStageMarkup,
+  petsBody,
+  petsFoot,
+  petsManageView,
+  type PetsView,
+} from "./pets-view";
 import type { PetState } from "../../../../packages/shared/src/pets";
 import {
   actionBar,
@@ -114,7 +120,8 @@ const tierName = (name: string) =>
 
 /* ------------------------------------------------------------- the model */
 
-export type FitMode = "shop" | "wardrobe";
+/** The fitting room's three places: buy, dress your fighter, your pets. */
+export type FitMode = "shop" | "wardrobe" | "pets";
 export type ShopSection = "today" | "skins" | "mythic" | "collections" | "pets";
 export const SHOP_SECTIONS: [ShopSection, string][] = [
   ["today", t("fighters.section.today")],
@@ -897,20 +904,19 @@ const MYTHIC_TAB = (() => {
 const tierWord = (tier: keyof typeof TIER_NAMES) =>
   rarityName(tier as RarityName);
 
+/** The fitting room's switch: each place with its icon (the phones' Shop
+ * shows the two you're not on as icons alone: shop-stage.css). */
+const MODES: [FitMode, IconName, string][] = [
+  ["shop", "shop", t("fighters.shop")],
+  ["wardrobe", "wardrobe", t("fighters.wardrobe")],
+  // My Pets (owner, 6 Dec): beside the Wardrobe, the pets you have.
+  ["pets", "paw", t("fighters.myPets")],
+];
 function headMarkup(view: FitView, d: FitData) {
-  const mode = segmented(
-    [
-      { id: "shop", label: t("fighters.shop"), selected: view.mode === "shop" },
-      {
-        id: "wardrobe",
-        label: t("fighters.wardrobe"),
-        selected: view.mode === "wardrobe",
-      },
-    ],
-    t("fighters.mode.label"),
-    "mode",
-    true,
-  );
+  const mode = `<div class="ui-seg is-display fit-modes" role="group" aria-label="${esc(t("fighters.mode.label"))}">${MODES.map(
+    ([id, icon, label]) =>
+      `<button type="button" aria-pressed="${view.mode === id}" data-ui-mode="${id}" aria-label="${esc(label)}" title="${esc(label)}">${menuIcon(icon)}<span>${esc(label)}</span></button>`,
+  ).join("")}</div>`;
   const fresh = d.economy && d.seenDay !== d.economy.picks.day;
   const sections =
     view.mode === "shop"
@@ -931,7 +937,7 @@ function headMarkup(view: FitView, d: FitData) {
           // The narrowest phones say "Mythic": five tabs beside Shop |
           // Wardrobe at 667 px (themes/poster/shop-stage.css).
           .replace(`>${esc(MYTHIC_HALL)}<`, `>${MYTHIC_TAB}<`)
-      : `<span class="ui-note fit-hint">${t("fighters.wardrobe.hint")}</span>`;
+      : `<span class="ui-note fit-hint">${t(view.mode === "pets" ? "fighters.myPets.hint" : "fighters.wardrobe.hint")}</span>`;
   return `<header class="ui-panel-head fit-head" data-fit-region="head">${mode}${sections}${iconButton("cancel", t("fighters.back"), { class: "ui-close", "data-ui-close": true })}</header>`;
 }
 
@@ -2029,8 +2035,15 @@ export interface FitParts {
 }
 export function fittingRoomParts(view: FitView, d: FitData): FitParts {
   const e = d.economy;
-  // The Pets tab: the pet on the stage, its own catalogue and action bar.
-  if (view.mode === "shop" && view.section === "pets") {
+  // The Shop's Pets tab and My Pets: the pet on the stage, its own
+  // catalogue and action bar.
+  const place =
+    view.mode === "pets"
+      ? "mine"
+      : view.mode === "shop" && view.section === "pets"
+        ? "shop"
+        : null;
+  if (place) {
     const pd = {
       pets: d.pets,
       petsAt: d.petsAt,
@@ -2038,11 +2051,12 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
       loading: d.petsLoading,
       problem: d.petsProblem,
     };
+    const shown = place === "mine" ? petsManageView(view, pd) : view;
     return {
-      stage: petStageMarkup(view, pd),
+      stage: petStageMarkup(shown, pd),
       head: headMarkup(view, d),
-      body: `<div class="ui-panel-body fit-body" data-fit-region="body" data-mode="shop" data-section="pets">${petsBody(view, pd)}</div>`,
-      foot: petsFoot(view, pd).replace(
+      body: `<div class="ui-panel-body fit-body" data-fit-region="body" data-mode="${view.mode}" data-section="pets">${petsBody(view, pd, place)}</div>`,
+      foot: petsFoot(view, pd, place).replace(
         '<footer class="ui-panel-foot"',
         '<footer class="ui-panel-foot" data-fit-region="foot"',
       ),
@@ -2096,8 +2110,17 @@ export function fittingRoomParts(view: FitView, d: FitData): FitParts {
     ),
   };
 }
+/** The screen's name, as its switch says it. */
+export const fitTitle = (mode: FitMode) =>
+  t(
+    mode === "shop"
+      ? "fighters.shop"
+      : mode === "wardrobe"
+        ? "fighters.wardrobe"
+        : "fighters.myPets",
+  );
 /** The whole screen: the stage beside the catalogue, in one panel. */
 export function fittingRoomMarkup(view: FitView, d: FitData) {
   const p = fittingRoomParts(view, d);
-  return `<section class="ui-panel is-split fit-room" role="dialog" aria-label="${view.mode === "shop" ? t("fighters.shop") : t("fighters.wardrobe")}" data-fit-mode="${view.mode}">${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
+  return `<section class="ui-panel is-split fit-room" role="dialog" aria-label="${fitTitle(view.mode)}" data-fit-mode="${view.mode}">${p.stage}<div class="ui-split-main">${p.head}${p.body}${p.foot}</div></section>`;
 }

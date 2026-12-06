@@ -83,3 +83,52 @@
   padding-top: 0.25em;
   margin-top: -0.25em;
 }
+
+/* Clearance (owner, 6 Dec 2026: "phần chữ level của skin đang bị tên skin
+   che xíu, cho thêm clearance đi"). Oswald's marks stand about 1.12 em over
+   the baseline (Ắ, Ỗ) and Ự's horn, Ọ's dot and a p's tail hang below it,
+   so a display heading's marks touched the kicker, the rarity band or the
+   line right above or below it. Each heading here gets back enough of its
+   room to stay at least 1 px clear (docs/ui-themes.md, "Clearance";
+   tests/visual/clearance.ts finds a touch on every language spec's
+   screens). */
+/* Under a band or a kicker: the room taken back from the margin is less.
+   A footer's name under its rarity too: CI's renderer left "MẦM SƯƠNG"
+   in the Pets footer 1.0 px clear at 1440 (6 Dec). */
+:root[data-ui="poster"]:lang(vi)
+  :is(
+    .ui-tile > .ui-tile-name,
+    .fit-stage-info > .fit-stage-name,
+    .fit-foot-text > .ui-h
+  ) {
+  margin-top: -0.45em;
+}
+/* A panel's title under its kicker: it no longer sits higher (kit.css),
+   its room above reaches its marks' tops, and it takes back less of it. */
+:root[data-ui="poster"]:lang(vi) .ui-panel-head .ui-heading > .ui-title {
+  top: 0;
+  padding-top: 0.3em;
+  margin-top: -0.25em;
+}
+/* Under a kicker, with no room taken: a little more. */
+:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-card > b,
+:root[data-ui="poster"]:lang(vi) :is(.pm-name, .pr-mode-name) {
+  margin-top: 0.2em;
+}
+/* The drawer's title under its line. */
+:root[data-ui="poster"]:lang(vi) .eyebrow + #home-play-title {
+  margin-top: calc(4px + 0.15em);
+}
+/* A match's result: its headline under the mode line. */
+:root[data-ui="poster"]:lang(vi)
+  #arena-overlay#arena-overlay
+  .overlay-card
+  > .eyebrow
+  + h2 {
+  margin-top: calc(2px + 0.3em);
+}
+/* Over a line of small words: room for what hangs below. */
+:root[data-ui="poster"]:lang(vi)
+  :is(.gift-modal .ui-title, .journey-foot-text .ui-h, .pp-title b) {
+  margin-bottom: 0.15em;
+}

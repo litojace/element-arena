@@ -152,7 +152,7 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "Tienda",
   "fighters.wardrobe": "Vestidor",
-  "fighters.mode.label": "Tienda o Vestidor",
+  "fighters.mode.label": "Tienda, Vestidor o Mis mascotas",
   "fighters.sections": "Secciones de la Tienda",
   "fighters.section.today": "Hoy",
   "fighters.section.mythic": "Salón Mítico",
@@ -220,6 +220,8 @@ const lines: Lines<typeof fighters> = {
     "Etapa {stage} · {wins}/{need} victorias y un raid para la siguiente.",
 
   "fighters.wardrobe.hint": "Tus cosas · pruébalas y luego Equipa",
+  "fighters.myPets": "Mis mascotas",
+  "fighters.myPets.hint": "Tus mascotas · renueva, viste y llévalas",
   "fighters.new": "Nuevo",
   "fighters.notForSale": "No se vende",
   "fighters.deal.off": "20% menos hoy",

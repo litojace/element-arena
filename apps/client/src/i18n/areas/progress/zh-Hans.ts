@@ -326,5 +326,17 @@ const lines: Lines<typeof progress> = {
   "progress.pets.takeInto": "让{pet}穿这套出战",
   "progress.pets.putAway": "收起",
   "progress.pets.takeAlong": "带上",
+  "progress.pets.mine": "你的宠物",
+  "progress.pets.yoursAlready": "{pet}已经是你的啦！去「我的宠物」续期。",
+  "progress.pets.renewGroup": "续期能力",
+  "progress.pets.none.title": "还没有宠物",
+  "progress.pets.none.text": "去商店领养一只吧，每只宠物第一天都免费。",
+  "progress.pets.findOne": "找宠物",
+  "progress.pets.morePets": "领养更多",
+  "progress.pets.morePetsSub": "商店还有{n}只",
+  "progress.pets.moreSkins": "还有{n}款可收集",
+  "progress.pets.wear": "穿上",
+  "progress.pets.wearNote": "{pet}马上换上",
+  "progress.pets.dressIn": "到手啦！去「我的宠物」给{pet}换上",
 };
 export default lines;
