@@ -578,151 +578,11 @@ function reportPost(post, size) {
   );
 }
 
-/**
- * "Play it like an app" (owner, 27 Nov: the first posts show how to add
- * the game to the home screen, from a real phone, never drawings): the
- * owner's own iPhone screenshots, scrubbed and cropped by phone-howto.py
- * (instagram-clips/phone/steps.json), with a ring on what to tap. A
- * carousel (cover, five steps, done) and a story for each step.
- */
-// phone-howto.py's scrubbed crops (committed; the raw screenshots never are).
-const PHONE = "scripts/instagram/phone";
-const STEP_TEXT = [
-  [
-    "Open the game in Safari",
-    `Go to <b>play.tussletails.com</b>, then tap the button at the left end of the address bar.`,
-  ],
-  ["Tap Share", "It's near the top of the menu."],
-  ["Tap View More", "At the end of the row of buttons."],
-  ["Tap Add to Home Screen", "At the bottom of the list."],
-  [
-    "Keep Open as Web App on. Tap Add.",
-    "The switch makes it open fullscreen, like an app.",
-  ],
-];
-
-/** One screenshot crop as a dark phone clipping, its rings drawn on. */
-function phoneShot(step, maxH) {
-  const [w, h] = step.size;
-  const rings = step.rings
-    .map(
-      ([x0, y0, x1, y1]) =>
-        `<i class="ring" style="left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%"></i>`,
-    )
-    .join("");
-  // A wide crop is held to the column's width (860 px of screen inside
-  // the frame), a tall one to maxH.
-  const tall = Math.min(maxH, Math.round((860 * h) / w) + 24);
-  return `<div class="pshot" style="height:min(100%, ${tall}px)"><div class="win" style="aspect-ratio:${w} / ${h}"><img src="${url(`${PHONE}/${step.file}`)}">${rings}</div></div>`;
-}
-const PHONE_CSS = `
-.pshot { flex: none; padding: 12px; background: var(--ink); border-radius: 34px; box-shadow: 14px 14px 0 rgba(0,0,0,.35); }
-.pshot .win { position: relative; height: 100%; border-radius: 24px; overflow: hidden; }
-.pshot img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.ring { position: absolute; border: 6px solid var(--hot); border-radius: 14px; box-shadow: 0 0 0 5px #fff, 0 0 30px rgba(255,46,77,.8); }
-.chip.step { background: var(--ink); color: var(--el); }
-p b { font-weight: 800; }
-`;
-
-function howtoStep(size, n, phone) {
-  const [title, line] = STEP_TEXT[n];
-  const story = size === "story";
-  return (
-    `<div class="halftone"></div>` +
-    flow(
-      size,
-      `<div class="chip step">iPhone · Step ${n + 1} of 5</div><h1>${title}</h1>`,
-      phoneShot(phone.steps[n], story ? 980 : 760),
-      `<p>${line}</p>`,
-      PHONE_CSS +
-        `h1 { font-size: ${story ? 104 : 92}px; } p { font-size: ${story ? 38 : 34}px; }`,
-    )
-  );
-}
-
-/**
- * The icon on the home screen, over the game held sideways: our own
- * battle, the whole screen with its HUD and touch controls (the owner,
- * 28 Nov: not their screenshots, and never cropped). The icon sits above
- * the phone, so it covers nothing on its screen. The cover has the duel's
- * lightning field going off between both fighters, the last slide the
- * four-way fight's chestnut storm with all four in sight.
- */
+/** How to play's last slide: the four-way fight's chestnut storm, all four
+ * in sight (our own battle, the whole screen with its HUD). */
 const HOWTO_SHOTS = {
-  cover: screen("duels/026.png"),
   done: screen("ffa/018.png"),
 };
-function iconAndGame(phone, size, shot, feedWidth = 800, own = false) {
-  const w = size === "story" ? 900 : feedWidth;
-  // `own`: the game's own icon and name, drawn as a home screen shows them,
-  // where the phone's icon would show an older name (the iPhone beta post).
-  const icon = own
-    ? `<div class="icon-shot own"><img src="${ICON}"><span>TussleTails</span></div>`
-    : `<div class="icon-shot"><img src="${url(`${PHONE}/${phone.icon.file}`)}"></div>`;
-  return `<div class="pair" style="width:${w}px">${icon}<div class="land" style="width:${w}px"><img src="${url(shot.file)}"></div></div>`;
-}
-const PAIR_CSS = `
-.pair { position: relative; display: grid; justify-items: center; gap: 14px; }
-.icon-shot { position: relative; z-index: 2; width: 170px; padding: 9px; background: var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 rgba(0,0,0,.35); transform: rotate(-4deg); }
-.icon-shot img { width: 100%; display: block; border-radius: 18px; }
-.icon-shot.own { padding: 14px 14px 10px; }
-.icon-shot.own img { border-radius: 30px; }
-.icon-shot.own span { display: block; margin-top: 8px; text-align: center; font: 500 21px/1.2 Archivo; color: #fff; }
-.land { aspect-ratio: 2868 / 1320; border: 14px solid var(--ink); border-radius: 44px; overflow: hidden; box-shadow: 16px 16px 0 rgba(0,0,0,.35); transform: rotate(-1.5deg); background: var(--ink); }
-.land img { width: 100%; height: 100%; display: block; }
-p b { font-weight: 800; }
-`;
-
-function howtoCover(size, phone) {
-  return (
-    `<div class="halftone"></div>` +
-    flow(
-      size,
-      `<div class="chip">Open beta · iPhone · 30 seconds</div><h1>Play it like an app.</h1>`,
-      iconAndGame(phone, size, HOWTO_SHOTS.cover),
-      `<p>Add TussleTails to your home screen: fullscreen, no download, one tap to open. <b>Swipe for the 5 steps.</b></p>`,
-      PAIR_CSS,
-    )
-  );
-}
-
-function howtoDone(size, phone) {
-  return (
-    `<div class="halftone"></div>` +
-    flow(
-      size,
-      `<div class="chip">Done</div><h1>Tap the icon. Turn it sideways. Play.</h1>`,
-      // Narrower in the feed: the last slide's words take three lines.
-      iconAndGame(phone, size, HOWTO_SHOTS.done, 720),
-      `<p>Fullscreen, no browser bars. On Android: Chrome's menu, then <b>Install app</b>. Found a bug? Report it from the gear <b>(⚙)</b> in the game.</p>${PLAY}`,
-      PAIR_CSS + `h1 { font-size: ${size === "story" ? 110 : 96}px; }`,
-    )
-  );
-}
-
-/** The carousel's slides and the stories: [file, size, body, colour]. */
-function howto(id, phone) {
-  const out = [
-    [`${id}-1-feed.jpg`, "feed", howtoCover("feed", phone), EL.electric],
-  ];
-  for (let n = 0; n < 5; n++)
-    out.push([
-      `${id}-${n + 2}-feed.jpg`,
-      "feed",
-      howtoStep("feed", n, phone),
-      EL.water,
-    ]);
-  out.push([`${id}-7-feed.jpg`, "feed", howtoDone("feed", phone), EL.fire]);
-  for (let n = 0; n < 5; n++)
-    out.push([
-      `${id}-story-${n + 1}.jpg`,
-      "story",
-      howtoStep("story", n, phone),
-      EL.water,
-    ]);
-  out.push([`${id}-story-6.jpg`, "story", howtoDone("story", phone), EL.fire]);
-  return out;
-}
 
 /*
  * Post 16, "How to play" (owner, 1 Dec: controls, how to use skills, basic
@@ -1072,7 +932,7 @@ function newsSlides(id) {
       3,
       EL.nature,
       `<div class="chip">Pets</div><h1>A friend at your heels.</h1>`,
-      newsShot("pets.png"),
+      newsShot("pets-1.png"),
       pts([
         [
           Object.keys(PETS).length,
@@ -1136,7 +996,7 @@ function newsSlides(id) {
         flow(
           "story",
           `<div class="chip">Update</div><h1>Pets, dens and five heritage sets.</h1>`,
-          newsShot("pets.png", 470),
+          newsShot("pets-1.png", 470),
           `<p>Swipe through our latest post for everything new. <b>Link in bio.</b></p>${PLAY}`,
           GUIDE_CSS + `h1 { font-size: 112px; }`,
         ),
@@ -1165,7 +1025,7 @@ function petSlides(id) {
       1,
       EL.nature,
       `<div class="chip">New · Pets · swipe →</div><h1>Meet the pets.</h1>`,
-      newsShot("pets.png", 460),
+      newsShot("pets-1.png", 460),
       `<p>${species
         .map((p) => p.name)
         .join(", ")
@@ -1261,56 +1121,6 @@ function heritageSlides(id) {
   ];
 }
 
-/*
- * Post 18, "iPhone beta" (owner, 2 Dec: the TestFlight link works, 100
- * places): the app icon over the game held sideways (as post 11), and how
- * to join. The link itself goes in no picture or caption (the API can't
- * link): the website's Mobile section has the "Join the iPhone beta"
- * button, from the link in bio. BETA=1 makes only these.
- */
-function betaSlides(id, phone) {
-  const steps = pts(
-    [
-      [
-        1,
-        "<b>Install TestFlight</b>, Apple's free app for beta tests, from the App Store.",
-      ],
-      [2, "<b>Open the link in bio</b>, then tap <b>Join the iPhone beta</b>."],
-      [3, "<b>Accept, then Install.</b> Play it as an app, held sideways."],
-      [
-        4,
-        "<b>Found a bug?</b> Take a screenshot and send it to us from TestFlight.",
-      ],
-    ],
-    "ol",
-  );
-  const body = (size) =>
-    `<div class="halftone"></div>` +
-    flow(
-      size,
-      `<div class="chip">iPhone beta · 100 places</div><h1>Test the iPhone app.</h1>`,
-      // The story's column is taller: the same 700 px pair, so the steps
-      // keep their room (iconAndGame makes a story's 900 px wide).
-      iconAndGame(
-        phone,
-        "feed",
-        HOWTO_SHOTS.cover,
-        size === "story" ? 700 : 640,
-        true,
-      ),
-      steps,
-      GUIDE_CSS +
-        PAIR_CSS +
-        (size === "story"
-          ? `h1 { font-size: 104px; } .pts li { font-size: 28px; }`
-          : `h1 { font-size: 100px; } .pts { gap: 8px; } .pts li { padding: 8px 14px; font-size: 24px; }`),
-    );
-  return [
-    [`${id}-feed.jpg`, "feed", body("feed"), EL.water],
-    [`${id}-story.jpg`, "story", body("story"), EL.water],
-  ];
-}
-
 const LAYOUTS = {
   art: artPost,
   shot: shotPost,
@@ -1353,22 +1163,6 @@ const browser = await chromium.launch(
 );
 const page = await browser.newPage();
 if (!only) await avatar(page);
-// The home-screen how-to (HOWTO=1 makes only it), once phone-howto.py has
-// made its pictures from the owner's screenshots.
-if (!only || process.env.HOWTO) {
-  const steps = at(`${PHONE}/steps.json`);
-  if (!existsSync(steps))
-    console.warn("skipped the how-to: scripts/instagram/phone/ is missing");
-  else {
-    const phone = JSON.parse(readFileSync(steps, "utf8"));
-    for (const [file, size, body, el] of howto("11-home-screen", phone)) {
-      const [w, h] = SIZES[size];
-      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
-      await shoot(page, html, [w, h], path.join(OUT, file));
-    }
-    console.log("how-to: 7 slides, 6 stories");
-  }
-}
 // How to play (GUIDE=1 makes only it), once guide.spec.ts has run.
 if (!only || process.env.GUIDE) {
   if (!existsSync(at(`${GUIDE}/controls.json`)))
@@ -1380,21 +1174,6 @@ if (!only || process.env.GUIDE) {
       await shoot(page, html, [w, h], path.join(OUT, file));
     }
     console.log("how to play: 8 slides, 1 story");
-  }
-}
-// The iPhone beta (BETA=1 makes only it).
-if (!only || process.env.BETA) {
-  const steps = at(`${PHONE}/steps.json`);
-  if (!existsSync(steps) || !existsSync(at(HOWTO_SHOTS.cover.file)))
-    console.warn("skipped the iPhone beta: run battles.spec.ts first");
-  else {
-    const phone = JSON.parse(readFileSync(steps, "utf8"));
-    for (const [file, size, body, el] of betaSlides("18-iphone-beta", phone)) {
-      const [w, h] = SIZES[size];
-      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
-      await shoot(page, html, [w, h], path.join(OUT, file));
-    }
-    console.log("iphone beta: 1 post, 1 story");
   }
 }
 // What's new (NEWS=1 makes only it), once update.spec.ts has run; Pets

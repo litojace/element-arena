@@ -78,8 +78,8 @@ on). Step 4 is left to the owner, on the old account.
   #715 is closed and verify is green, before Thu 3 Dec 5:40 PM PT. If it
   conflicts, merge main into `claude/elegant-feynman-aw515e`; never rebase.
 - **Not on main anyway:** the owner's raw iPhone screenshots
-  (`instagram-clips/`, ignored). The how-to's scrubbed crops are committed
-  in `scripts/instagram/phone/`.
+  (`instagram-clips/`, ignored). The how-to's scrubbed crops were removed
+  on 6 Dec with post 11.
 
 ## Keeping pictures current
 
@@ -151,7 +151,7 @@ updated on 4 Dec 2026; when one changes, change the other.
 >
 > 1. `git fetch origin main`. List what merged since the pictures were last made: `git log $(git log -1 --format=%H origin/main -- apps/site/social)..origin/main --oneline -- apps/client packages/shared`. Pick out visible changes: Poster's palette, the battle court, HUD or effects, champion animations (the skins Reel), the fitting room, the Plaza, the Lobby, Friends, Settings, the app icon, pets, dens, the Shop.
 > 2. For each plan item not yet posted (`NODE_USE_ENV_PROXY=1 node scripts/instagram/publish.mjs list`) whose picture shows a changed part:
->    - retake it (battles.spec.ts, screens.spec.ts, report.spec.ts, skins.spec.ts with make-reel.py, kit.spec.ts, guide.spec.ts, update.spec.ts, heritage.spec.ts, make-posts.mjs with NEWS=1 / PETS=1 / HERITAGE=1 / GUIDE=1 / BETA=1). Post 12 The Plaza (Fri 18 Dec) should be retaken with a pet following the player before then.
+>    - retake it (battles.spec.ts, screens.spec.ts, report.spec.ts, skins.spec.ts with make-reel.py, kit.spec.ts, guide.spec.ts, update.spec.ts, heritage.spec.ts, make-posts.mjs with NEWS=1 / PETS=1 / HERITAGE=1 / GUIDE=1). Post 12 The Plaza (Fri 18 Dec) should be retaken with a pet following the player before then.
 >    - pick frames by eye: a big move going off, every fighter or player in sight, nothing behind a lamp post, sign or button, coin counts blurred;
 >    - look at every picture, check that captions still name the right places, and copy the pictures to apps/site/social;
 >    - open a FAST-lane PR (merge main into your branch, never rebase), and merge it once verify is green and no "Main is red" issue is open, so it lands before the item's time (5:40 PM PT; stories 11:40 AM or 5:45 PM). After merging, confirm the files are served at the plan's mediaBase (curl, compare bytes).
