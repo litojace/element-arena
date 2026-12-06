@@ -1337,4 +1337,4 @@ inside the owner's bands (35% - 65%, 42% - 58%). That gap between the
 levels is this fix, not a kit problem, so Terradon's numbers stay. Hard
 bots (what players meet) still walk out of Aftershock, so in bot matches
 Terradon keeps beating melee bots: a bot-quality note, not a balance
-target.
+target. (Hard stands its ground too since the kit review below.)
