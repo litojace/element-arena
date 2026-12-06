@@ -8,7 +8,7 @@ import {
   COURTS_VERSION,
   courtPool,
   LEGACY_ARENAS,
-  CHARACTERS,
+  maxHealth,
   OBSTACLES,
   ORB_SPOTS,
   RULES,
@@ -261,11 +261,11 @@ describe("arenas", () => {
     Object.assign(p, { x: vent.x, y: vent.y });
     Object.assign(q, { x: vent.x + 300, y: vent.y + 300 });
     run(arena, vent.offset - 0.5);
-    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(p.hp).toBe(maxHealth("terradon", "duel"));
     run(arena, 0.6);
-    expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
+    expect(p.hp).toBeLessThan(maxHealth("terradon", "duel"));
     expect(p.statuses.some((s) => s.kind === "burn")).toBe(true);
-    expect(q.hp).toBe(CHARACTERS.terradon.health);
+    expect(q.hp).toBe(maxHealth("terradon", "duel"));
     expect(arena.events.some((e) => e.kind === "hazard")).toBe(true);
     // Jump through the next eruption.
     run(arena, vent.period - 0.7);
@@ -283,11 +283,11 @@ describe("arenas", () => {
     Object.assign(p, { x: r.x + 12, y: r.y + r.h / 2 });
     Object.assign(q, { x: r.x + r.w / 2, y: r.y + r.h + 40 });
     run(arena, rail.offset - 0.5);
-    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(p.hp).toBe(maxHealth("terradon", "duel"));
     run(arena, 0.6);
-    expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
+    expect(p.hp).toBeLessThan(maxHealth("terradon", "duel"));
     expect(p.statuses.some((s) => s.kind === "paralysis")).toBe(true);
-    expect(q.hp).toBe(CHARACTERS.terradon.health);
+    expect(q.hp).toBe(maxHealth("terradon", "duel"));
     expect(
       arena.events.some(
         (e) => e.kind === "hazard" && e.abilityId === "hazard-rail",
@@ -318,7 +318,7 @@ describe("arenas", () => {
       run(arena, 1);
       Object.assign(p, { x: ice.x, y: ice.y });
     }
-    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(p.hp).toBe(maxHealth("terradon", "duel"));
     expect(arena.events.some((e) => e.kind === "hazard")).toBe(false);
     expect(hazardIn(ice, 12)).toBe(Infinity);
   });
@@ -352,7 +352,7 @@ describe("arenas", () => {
     run(arena, 1.3);
     const moved = { x: p.x - at.x, y: p.y - at.y };
     expect(moved.x * wind.push!.x + moved.y * wind.push!.y).toBeGreaterThan(80);
-    expect(p.hp).toBe(CHARACTERS.terradon.health);
+    expect(p.hp).toBe(maxHealth("terradon", "duel"));
     expect(q.x).toBeCloseTo(300, 0);
     // A jumper rides over it.
     Object.assign(p, at);
@@ -395,7 +395,7 @@ describe("arenas", () => {
     arena.tick();
     expect(p.statuses.some((s) => s.kind === "slow")).toBe(true);
     run(arena, pool.offset);
-    expect(p.hp).toBeLessThan(CHARACTERS.terradon.health);
+    expect(p.hp).toBeLessThan(maxHealth("terradon", "duel"));
     expect(Math.hypot(p.x - pool.x, p.y - pool.y)).toBeGreaterThan(pool.radius);
   });
   it("the Shifting Ruins block sinks and rises, pushing anyone out", () => {

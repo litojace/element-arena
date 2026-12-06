@@ -50,7 +50,7 @@ for (const size of SIZES)
         await expect
           .poll(async () => {
             await page.evaluate(() => (window as any).__push());
-            return page.locator(".room-screen .roster-room").count();
+            return page.locator(".room-screen .pick-room").count();
           })
           .toBe(1);
         // Watch the Reveal every frame: once in, it stays in. (When the arena

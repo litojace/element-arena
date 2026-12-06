@@ -519,14 +519,14 @@ test("the chip while placing, before a first match, and under a leader", async (
           [ME, leader, LEAD] as const,
         );
       await party(LEAD);
-      await expect(page.locator("#lobby-host-name")).toHaveText("♛ Leader");
+      await expect(page.locator("#lobby-host-name")).toHaveText("♛Leader");
       await expect(chip).toBeHidden();
       await snap(page, info, "rank-chip-under-leader-667x375");
       // Leading, the nameplate folds away with the party on the stage
       // (owner, 4 Dec: one row): the crown stands under your fighter, and
       // the chip comes back with the nameplate once the party ends.
       await party(ME);
-      await expect(page.locator("#lobby-host-name")).toHaveText("♛ You");
+      await expect(page.locator("#lobby-host-name")).toHaveText("♛You");
       await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛You");
       await expect(chip).toBeHidden();
       await snap(page, info, "rank-chip-leading-667x375");

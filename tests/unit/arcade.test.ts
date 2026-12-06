@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { ArcadeArena } from "../../apps/server/src/arcade";
 import { Arena } from "../../apps/server/src/simulation";
 import { ARCADE_IDS } from "../../packages/shared/src/arcade";
-import { blankInput, CHARACTERS } from "@arena/shared";
+import { blankInput, CHARACTERS, maxHealth } from "@arena/shared";
 const setup = (id = ARCADE_IDS[0]) => {
   const a = new ArcadeArena("ARCADE", id, "2026-10-19");
   a.add("a", "A", "voltkit");
@@ -86,7 +86,7 @@ describe("weekly arcade", () => {
   it("charges the ultimate four times faster without changing health or attack damage", () => {
     const a = setup("ultimate-overload"),
       p = a.players[0];
-    expect(p.hp).toBe(CHARACTERS.voltkit.health);
+    expect(p.hp).toBe(maxHealth("voltkit", "duel"));
     a.chargeUlt(p, 10);
     expect(p.ult).toBe(40);
     expect(CHARACTERS.voltkit.basic.damage).toBe(6);

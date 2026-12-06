@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   openHub,
-  openPlayPanel,
   pushUntilBattle,
   snap,
   startPractice,
@@ -99,16 +98,10 @@ test("a new player's first PLAY at 956x440 is one tap to an Easy bot, coached fo
     const page = await context.newPage();
     await newPlayer(page);
     const errors = await openHub(page);
-    const mode = (await page.locator("#lobby-mode").innerText()).replace(
-      /\s+/g,
-      " ",
-    );
     const guide = (
       await page.locator("#lobby-journey-card").innerText()
     ).replace(/\s+/g, " ");
-    console.log(
-      `[first-match] Lobby mode button: "${mode}"; guide card: "${guide}"`,
-    );
+    console.log(`[first-match] guide card: "${guide}"`);
     await snap(page, info, "first-match-lobby-956");
     // PLAY, once: the client asks the server for a bot match at Easy.
     await page.evaluate(() => ((window as any).__emitted = []));
@@ -124,11 +117,13 @@ test("a new player's first PLAY at 956x440 is one tap to an Easy bot, coached fo
     );
     console.log(`[first-match] PLAY sent bot-match ${JSON.stringify(sent)}`);
     expect(sent.difficulty).toBe("easy");
+    // Straight there: no mode screen for the coached first match.
+    await expect(page.locator(".play-modes")).toHaveCount(0);
 
     // The harness has no bot: a practice room made into a bot match, as in
-    // battle-coach.spec.ts.
+    // battle-coach.spec.ts. (This player's PLAY has no mode screen yet, so
+    // the practice room's own button, which PLAY's Practice presses.)
     await page.evaluate(() => (window as any).__room("practice"));
-    await openPlayPanel(page);
     await startPractice(page);
     await page.evaluate(() => {
       const w = window as any;

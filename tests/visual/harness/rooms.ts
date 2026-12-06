@@ -28,6 +28,7 @@ import {
   veilPlayers,
   type ArenaId,
   type CharacterId,
+  type MutatorId,
   type RaidBossId,
 } from "../../../packages/shared/src/index";
 
@@ -49,6 +50,8 @@ export interface RoomOptions {
   stage?: "briefing" | "playing" | "intermission" | "finished";
   /** Spire: how high the party may climb (default: below the zone's boss floor). */
   ceiling?: number;
+  /** PvP: match rules on (Roulette's "random": a random fighter each round). */
+  rules?: MutatorId[];
 }
 /**
  * A real Spire climb (the server's SpireArena on the page): the floor's
@@ -242,6 +245,7 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
       a.add("p3", "Rae", "tidefin");
       if (o.seats !== 3) a.add("p4", "Mina", "lumoth");
     }
+    for (const rule of o.rules ?? []) a.mutators.add(rule);
     a.start();
     a.phase = o.phase ?? "lobby";
     // The others have picked; you have just come in (Lock in is yours).
