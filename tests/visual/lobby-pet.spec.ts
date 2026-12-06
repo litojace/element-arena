@@ -1,0 +1,407 @@
+import { expect, test, type Page } from "@playwright/test";
+import { askReducedMotion, openLobby, settle, snap } from "./helpers";
+import { shopServer, type ShopServer } from "./shop-server";
+import { ISLAND, setInsets } from "./ui-measure";
+
+// The pet you take along stands with your fighter in the Lobby
+// (pets/lobby-pet.ts, docs/pets.md "In the Lobby"): beside it on its left,
+// a little behind, never over the fighter, a button, a card or a safe area,
+// and moving part by part. With friends the row makes room for it. None
+// without a pet; Take along and Put away in the Shop show at once.
+const SIZES = [
+  {
+    name: "667x375",
+    width: 667,
+    height: 375,
+    phone: true,
+    pet: "pet-sproutling-classic",
+  },
+  {
+    name: "844x390",
+    width: 844,
+    height: 390,
+    phone: true,
+    pet: "pet-quillpup-dragonling",
+  },
+  {
+    name: "852x393-island",
+    width: 852,
+    height: 393,
+    phone: true,
+    pet: "pet-shellkin-nebula",
+    island: true,
+  },
+  {
+    name: "1280x720",
+    width: 1280,
+    height: 720,
+    phone: false,
+    pet: "pet-sproutling-aurora",
+  },
+];
+type Box = { l: number; t: number; r: number; b: number };
+
+const taking = (skin: string): ShopServer => {
+  const species = skin.split("-")[1];
+  return {
+    pets: {
+      pets: { [species]: { adopted: true, trialUsed: true, powerUntil: null } },
+      skins: skin.endsWith("-classic") ? [] : [skin],
+      active: species,
+      wearing: skin.endsWith("-classic") ? {} : { [species]: skin },
+    },
+  };
+};
+
+/** What the pet's canvas draws (its inked pixels), in page px; and a hash of them. */
+const petInk = (page: Page, selector = "#lobby-fighter > .lobby-pet") =>
+  page.evaluate((selector) => {
+    const c = document.querySelector<HTMLCanvasElement>(selector)!;
+    const g = c.getContext("2d")!;
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    let x0 = c.width,
+      y0 = c.height,
+      x1 = -1,
+      y1 = -1,
+      h = 0;
+    for (let y = 0; y < c.height; y++)
+      for (let x = 0; x < c.width; x++) {
+        const a = d[(y * c.width + x) * 4 + 3];
+        h = (h * 31 + a + d[(y * c.width + x) * 4]) | 0;
+        // The shadow is faint (a third opaque): only the pet counts.
+        if (a < 140) continue;
+        if (x < x0) x0 = x;
+        if (x > x1) x1 = x;
+        if (y < y0) y0 = y;
+        if (y > y1) y1 = y;
+      }
+    const r = c.getBoundingClientRect(),
+      k = r.width / c.width;
+    return {
+      l: r.left + x0 * k,
+      t: r.top + y0 * k,
+      r: r.left + (x1 + 1) * k,
+      b: r.top + (y1 + 1) * k,
+      hash: h,
+    };
+  }, selector);
+const rects = (page: Page, selector: string) =>
+  page.evaluate(
+    (s) =>
+      [...document.querySelectorAll(s)]
+        .map((e) => e.getBoundingClientRect())
+        .filter((b) => b.width && b.height)
+        .map((b) => ({ l: b.left, t: b.top, r: b.right, b: b.bottom })),
+    selector,
+  );
+const overlap = (a: Box, b: Box) =>
+  Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) *
+  Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
+
+for (const size of SIZES)
+  test(`the pet stands beside the Lobby fighter at ${size.name}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await shopServer(page, taking(size.pet));
+      const errors = await openLobby(page);
+      if (size.island) await setInsets(page, ISLAND);
+      await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
+        timeout: 30_000,
+      });
+      const pet = page.locator(".lobby-pet");
+      await expect(pet).toHaveAttribute("data-pet", size.pet);
+      await expect(pet).toHaveClass(/is-rigged/, { timeout: 20_000 });
+      await settle(page);
+      await page.waitForTimeout(600);
+      await snap(page, info, `lobby-pet-${size.name}`);
+
+      const ink = await petInk(page);
+      const fighter = (await rects(page, "#lobby-fighter"))[0];
+      const fw = fighter.r - fighter.l;
+      // A pet's size: about a third of the fighter's box (its longer side:
+      // a Shellkin is wide and low, shorter still ducked into its shell).
+      const long = Math.max(ink.b - ink.t, ink.r - ink.l);
+      expect(long).toBeGreaterThan(fw * 0.22);
+      expect(long).toBeLessThan(fw * 0.5);
+      // Close beside the fighter, on its left (owner, 5 Dec: "đứng sát sát
+      // vô tướng"), behind its edge: never into the middle of it.
+      expect(ink.r).toBeLessThan(fighter.l + fw * 0.25);
+      expect(ink.l).toBeGreaterThan(fighter.l - fw * 0.3);
+      expect(
+        await pet.evaluate((e) => getComputedStyle(e).zIndex),
+        "drawn under the fighter",
+      ).toBe("0");
+      // A little behind: its feet above the fighter's shadow, never below
+      // the fighter's box.
+      expect(ink.b).toBeLessThan(fighter.t + fw * 0.93);
+      // Clear of the rail, the cards, PLAY, the mode button, the nameplate,
+      // the top bar and the screen's edges and safe areas.
+      for (const s of [
+        ".lobby-rail",
+        ".lobby-cards .lobby-card:not([hidden])",
+        "#lobby-play",
+        "#lobby-mode",
+        ".lobby-nameplate",
+        ".lobby-invite",
+        "#account-profile",
+        ".hub-scenes",
+      ])
+        for (const r of await rects(page, s))
+          expect(overlap(ink, r), `pet over ${s}`).toBe(0);
+      const inset = size.island
+        ? ISLAND
+        : { left: 0, right: 0, top: 0, bottom: 0 };
+      expect(ink.l).toBeGreaterThanOrEqual(inset.left);
+      expect(ink.b).toBeLessThanOrEqual(size.height - inset.bottom);
+
+      // It moves: what it draws changes while it stands.
+      await expect
+        .poll(async () => (await petInk(page)).hash, { timeout: 5_000 })
+        .not.toBe(ink.hash);
+      // ...in one spot: it never wanders off (owner, 5 Dec: "đừng cho nó
+      // chạy lung tung").
+      for (let i = 0; i < 4; i++) {
+        await page.waitForTimeout(400);
+        const now = await petInk(page);
+        expect(
+          Math.abs((now.l + now.r) / 2 - (ink.l + ink.r) / 2),
+        ).toBeLessThan(fw * 0.08);
+      }
+      // Taps go to the fighter, not the pet.
+      expect(await pet.evaluate((e) => getComputedStyle(e).pointerEvents)).toBe(
+        "none",
+      );
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+for (const size of [SIZES[1], SIZES[3]])
+  test(`with friends the row makes room for the pet at ${size.name}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: size.phone,
+      hasTouch: size.phone,
+    });
+    try {
+      const page = await context.newPage();
+      await shopServer(page, taking(size.pet));
+      const errors = await openLobby(page);
+      await expect(page.locator(".lobby-pet")).toHaveClass(/is-ready/, {
+        timeout: 20_000,
+      });
+      const me = "11111111-1111-4111-8111-111111111111";
+      const friends = [
+        {
+          id: "33333333-3333-4333-8333-333333333333",
+          name: "Pal",
+          character: "tidefin",
+          pet: { species: "shellkin", skin: "pet-shellkin-classic" },
+        },
+        {
+          id: "66666666-6666-4666-8666-666666666666",
+          name: "Bo",
+          character: "voltkit",
+        },
+        {
+          id: "77777777-7777-4777-8777-777777777777",
+          name: "Kit",
+          character: "cindrake",
+          pet: { species: "quillpup", skin: "pet-quillpup-cometking" },
+        },
+      ];
+      for (const n of [1, 2, 3]) {
+        await page.evaluate(
+          ([me, members]) =>
+            (window as any).__sock.fire("party", {
+              code: "PARTY2",
+              leader: me,
+              members: [
+                { id: me, name: "tester", character: "voltkit" },
+                ...members,
+              ],
+            }),
+          [me, friends.slice(0, n)] as const,
+        );
+        await expect(page.locator("#lobby-party-bar")).toContainText(
+          `Party · ${n + 1}/4`,
+        );
+        await expect(page.locator(".lobby-party")).toHaveClass(/has-pet/);
+        await settle(page);
+        await page.waitForTimeout(700);
+        await snap(page, info, `lobby-pet-party${n + 1}-${size.name}`);
+        // Everyone's pet (yours, Pal's, Kit's; Bo has none) stands close on
+        // its own fighter's left, never over another fighter, another pet,
+        // the INVITE, the folded rail, the tabs or PLAY.
+        const owners = ["#lobby-fighter"];
+        for (const f of friends.slice(0, n))
+          if (f.pet) owners.push(`[data-pet-owner="${f.name}"]`);
+        await expect(page.locator(".lobby-pet.is-rigged")).toHaveCount(
+          owners.length,
+          { timeout: 20_000 },
+        );
+        // Tag each seat's art with its friend's name, to find their pet.
+        await page.evaluate(() => {
+          for (const fig of document.querySelectorAll<HTMLElement>(
+            ".lobby-slot-wrap:not([hidden]) .lobby-member",
+          ))
+            fig
+              .querySelector(".lobby-member-art")!
+              .setAttribute(
+                "data-pet-owner",
+                fig.querySelector("figcaption")!.textContent!.trim(),
+              );
+        });
+        const arts = await rects(
+          page,
+          "#lobby-fighter, .lobby-slot-wrap:not([hidden]) .lobby-member-art",
+        );
+        const inks: Box[] = [];
+        for (const owner of owners) {
+          const ink = await petInk(page, `${owner} .lobby-pet`);
+          const box = (await rects(page, owner))[0];
+          const w = box.r - box.l;
+          expect(ink.r, `${owner}'s pet close beside it`).toBeLessThan(
+            box.l + w * 0.25,
+          );
+          expect(ink.l).toBeGreaterThan(box.l - w * 0.3);
+          for (const r of arts) {
+            if (Math.abs(r.l - box.l) < 1) continue;
+            const rw = r.r - r.l;
+            const core = { ...r, l: r.l + rw * 0.15, r: r.r - rw * 0.15 };
+            expect(overlap(ink, core), `${owner}'s pet over a fighter`).toBe(0);
+          }
+          for (const other of inks)
+            expect(overlap(ink, other), "two pets overlap").toBe(0);
+          for (const sel of [
+            ".lobby-invite:not([hidden]) .lobby-slot",
+            ".lobby-rail",
+            ".lobby-tabs",
+            "#lobby-play",
+          ])
+            for (const r of await rects(page, sel))
+              expect(overlap(ink, r), `pet over ${sel}`).toBe(0);
+          inks.push(ink);
+        }
+      }
+      // In Pal's party Pal leads from the middle with their pet, and yours
+      // stands by your own seat.
+      await page.evaluate(
+        ([me, members]) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTY2",
+            leader: members[0].id,
+            members: [
+              { id: me, name: "tester", character: "voltkit" },
+              ...members,
+            ],
+          }),
+        [me, friends.slice(0, 1)] as const,
+      );
+      await expect(page.locator("#lobby-fighter > .lobby-pet")).toHaveAttribute(
+        "data-pet",
+        "pet-shellkin-classic",
+      );
+      await expect(
+        page.locator(".lobby-member.is-you .lobby-pet"),
+      ).toHaveAttribute("data-pet", size.pet);
+      await settle(page);
+      await page.waitForTimeout(700);
+      await snap(page, info, `lobby-pet-guest-${size.name}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
+
+test("no pet, no change; Take along and Put away show in the Lobby at once", async ({
+  browser,
+}, info) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await shopServer(page, { balance: 5000 });
+    const errors = await openLobby(page);
+    await expect(page.locator("#lobby-fighter-art")).toHaveClass(/is-ready/, {
+      timeout: 30_000,
+    });
+    await expect(page.locator(".lobby-pet")).toHaveCount(0);
+    await expect(page.locator(".lobby-party")).not.toHaveClass(/has-pet/);
+    // The Shop: Sproutling's free day takes it along.
+    await page.click('.lobby-rail [data-lobby-action="shop"]');
+    await expect(page.locator(".fit-room")).toBeVisible();
+    await page.click('[data-ui-section="pets"]');
+    await page.click('[data-pet-species="sproutling"]');
+    await page.click('.pet-plans [data-pet-try="sproutling"]');
+    await expect(page.locator("[data-pet-hide]")).toBeVisible();
+    await expect(page.locator(".lobby-pet")).toHaveAttribute(
+      "data-pet",
+      "pet-sproutling-classic",
+    );
+    // Put away: it goes.
+    await page.click("[data-pet-hide]");
+    await expect(page.locator(".lobby-pet")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".fit-room:not([data-ui-leaving])")).toHaveCount(
+      0,
+    );
+    await settle(page);
+    await snap(page, info, "lobby-pet-none-844x390");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+for (const how of ["reduced", "low"] as const)
+  test(`the pet is one still picture with ${how === "low" ? "Low graphics" : "Reduce motion"}`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      if (how === "low")
+        await page.addInitScript(() =>
+          localStorage.setItem("ea-graphics", "low"),
+        );
+      else await askReducedMotion(page, true).catch(() => {});
+      await shopServer(page, taking("pet-quillpup-classic"));
+      const errors = await openLobby(page);
+      if (how === "reduced") await askReducedMotion(page, true);
+      const pet = page.locator(".lobby-pet");
+      await expect(pet).toHaveClass(/is-ready/, { timeout: 20_000 });
+      await settle(page);
+      await page.waitForTimeout(500);
+      const a = await petInk(page);
+      await page.waitForTimeout(800);
+      const b = await petInk(page);
+      expect(b.hash, "it stands still").toBe(a.hash);
+      await expect(pet).not.toHaveClass(/is-rigged/);
+      await snap(page, info, `lobby-pet-${how}-844x390`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });
