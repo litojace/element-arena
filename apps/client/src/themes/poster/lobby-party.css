@@ -51,13 +51,13 @@
   .lobby-layer
   .lobby-party:is([data-count="2"], [data-count="3"], [data-count="4"])
   > * {
-  /* One size for all: as tall as the row under the party bar and over the
-     names, as wide as the row shares out, never past what the rig draws
+  /* One size for all: as tall as the row over the names (the party bar
+     sits under the stage, lobby-party-bar.css), as wide as the row shares out, never past what the rig draws
      sharply. */
   --member: max(
     72px,
     min(
-      calc((100cqh - var(--lobby-bar-room) - var(--tag-room)) / 0.888),
+      calc((100cqh - var(--tag-room)) / 0.888),
       calc(100cqw / var(--units)),
       400px
     )
@@ -128,7 +128,10 @@
 }
 /* A name under every fighter, yours too (the nameplate folds away), all
    on one line over the front of the podiums: 3% of the frame under the
-   shadow, which lies 6.93% above the frame's bottom. */
+   shadow, which lies 6.93% above the frame's bottom. Bare, as the INVITE's
+   word and the gear are (owner, 5 Dec: "đổi sang kiểu không ô mực"): cream
+   with the balance's 2 px ink outline and the gear's drop, no ink pill, so
+   it reads on light wood and a dark deck alike; the crown in gold. */
 :root[data-ui="poster"] .lobby-layer .lobby-fighter-tag {
   position: absolute;
   left: 50%;
@@ -139,11 +142,11 @@
   gap: 4px;
   max-width: calc(var(--member, 120px) * 0.8 + 16px);
   margin: 0;
-  padding: 2px 8px;
+  padding: 2px 4px;
   overflow: hidden;
-  background: var(--ink);
+  background: none;
   color: var(--paper);
-  font: 700 clamp(10px, calc(var(--member, 120px) * 0.075), 13px) / 1.3
+  font: 800 clamp(11px, calc(var(--member, 120px) * 0.085), 15px) / 1.3
     var(--font-body);
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -158,8 +161,19 @@
   top: calc(100% - var(--tag-room) - var(--member) * 0.0393);
   max-width: calc(var(--member) * 0.8 + 16px);
   border-radius: 0;
-  background: var(--ink);
-  font-size: clamp(10px, calc(var(--member) * 0.075), 13px);
+  font-size: clamp(11px, calc(var(--member) * 0.085), 15px);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  :is(.lobby-fighter-tag, .lobby-member figcaption) {
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
+}
+:root[data-ui="poster"] .lobby-layer .lobby-member .lobby-crown {
+  color: var(--gold);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-fighter-tag .lobby-crown {
   color: var(--gold);
@@ -209,7 +223,16 @@
   /* Just past the slab's white stripe (slab-top + 12 px). */
   left: calc(var(--slab-x) + 72px + 14px);
   right: calc(var(--lobby-gutter-r) + var(--fold-tabs) + 16px);
-  bottom: calc(var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px);
+  bottom: calc(
+    var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px +
+      var(--golden-room, 0px)
+  );
+}
+/* Golden Hour's sticker, in a party: the party ticket stands beside PLAY
+   on its row, so the sticker sits over PLAY, right-aligned, and the stage
+   gives up a band for it (the fighters a little smaller while it shows). */
+:root[data-ui="poster"] .lobby-layer.is-folded.has-golden {
+  --golden-room: 30px;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-nameplate {
   display: none;
@@ -291,7 +314,8 @@
   box-shadow: 5px 5px 0 var(--ink);
 }
 /* PLAY alone under the stage (its modes are PLAY's mode screen); its
-   width a variable, for what stands beside it on that row. */
+   width a variable, for what stands beside it on that row (the party
+   ticket ends short of it: lobby-party-bar.css). */
 :root[data-ui="poster"] .lobby-layer.is-folded {
   --fold-play-w: clamp(180px, 26vw, 240px);
 }
@@ -300,14 +324,12 @@
   align-items: stretch;
   width: var(--fold-play-w);
 }
-/* Golden Hour beside PLAY, level with it, on the floor (above it, it sat
-   on the right-hand member's name). */
+/* Golden Hour over PLAY, right-aligned, in the band the stage gives up for
+   it (--golden-room, above): beside PLAY stands the party ticket. */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-golden {
-  right: calc(100% + 12px);
-  bottom: auto;
-  top: 50%;
-  translate: 0 -50%;
-  max-width: 34vw;
+  right: 0;
+  bottom: calc(100% + 6px);
+  max-width: 44vw;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-play-button {
   height: var(--fold-play-h, 56px);

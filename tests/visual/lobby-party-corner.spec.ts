@@ -1,0 +1,271 @@
+import { expect, test, type Page } from "@playwright/test";
+import { openLobby, settle, snap } from "./helpers";
+import { ISLAND, setInsets } from "./ui-measure";
+
+// The party bar sits in the stage's bottom-left corner, along the folded
+// slab's slanted edge (owner, 5 Dec: "dời party bar xuống góc trái dưới,
+// canh theo đường xéo của panel trái"): over the fighters' heads it covered
+// the den's wall and clock. It covers no fighter, name, INVITE, PLAY, tab or
+// safe area, and stays a finger tall.
+const SIZES = [
+  { width: 667, height: 375, island: false },
+  { width: 844, height: 390, island: false },
+  { width: 852, height: 393, island: true },
+  { width: 1440, height: 900, island: false },
+];
+const ME = "11111111-1111-4111-8111-111111111111";
+const LEAD = "44444444-4444-4444-8444-444444444444";
+const OTHERS = [
+  {
+    id: "33333333-3333-4333-8333-333333333333",
+    name: "Pal",
+    character: "tidefin",
+  },
+  {
+    id: "66666666-6666-4666-8666-666666666666",
+    name: "Bo",
+    character: "lumoth",
+  },
+  {
+    id: "77777777-7777-4777-8777-777777777777",
+    name: "Rae",
+    character: "cindrake",
+  },
+];
+const CASES = [
+  { name: "lead2", count: 2, leader: true },
+  { name: "lead3", count: 3, leader: true },
+  { name: "member4", count: 4, leader: false },
+] as const;
+
+type Rect = { l: number; t: number; r: number; b: number };
+const apart = (a: Rect, b: Rect) =>
+  a.r <= b.l + 0.5 || b.r <= a.l + 0.5 || a.b <= b.t + 0.5 || b.b <= a.t + 0.5;
+
+async function party(page: Page, count: number, leader: boolean) {
+  const others = OTHERS.slice(0, count - 1);
+  const members = leader
+    ? [{ id: ME, name: "tester", character: "voltkit" }, ...others]
+    : [
+        { id: LEAD, name: "Leader", character: "tidefin" },
+        { id: ME, name: "tester", character: "voltkit" },
+        ...others.slice(0, count - 2),
+      ];
+  await page.evaluate(
+    ([members, leader]) =>
+      (window as any).__sock.fire("party", {
+        code: "PARTY9",
+        leader,
+        members,
+        // A member whose party room is open: Rejoin shows, the bar's widest.
+        ...(leader === "11111111-1111-4111-8111-111111111111"
+          ? {}
+          : { room: { code: "ROOM77", mode: "ffa" } }),
+      }),
+    [members, leader ? ME : LEAD] as const,
+  );
+  await expect(page.locator("#lobby-party-bar")).toContainText(`${count}/4`);
+}
+
+for (const size of SIZES)
+  for (const c of CASES)
+    test(`the party bar sits in the stage's bottom-left corner, clear of everyone (${c.name}, ${size.width}x${size.height}${size.island ? " island" : ""})`, async ({
+      browser,
+    }, info) => {
+      const phone = size.width < 1000;
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: phone,
+        hasTouch: phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await openLobby(page);
+        await page.evaluate(() => {
+          (window as any).__reply = () => ({
+            ok: false,
+            error: "Room not found.",
+          });
+        });
+        if (size.island) await setInsets(page, ISLAND);
+        await party(page, c.count, c.leader);
+        if (!c.leader)
+          await expect(page.locator("#lobby-rejoin")).toBeVisible();
+        await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
+        // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
+        // what a player sees: the picture leaves it out.
+        await page.evaluate(() =>
+          document.getElementById("toast")?.classList.remove("show"),
+        );
+        await settle(page);
+        const shot = `party-corner-${c.name}-${size.width}x${size.height}${size.island ? "-island" : ""}`;
+        await snap(page, info, shot);
+        if (process.env.PARTY_CORNER_SHOTS_ONLY) return;
+        const m = await page.evaluate(() => {
+          const r = (e: Element | null): Rect | null => {
+            if (!e) return null;
+            const b = e.getBoundingClientRect();
+            if (!b.width || !b.height) return null;
+            return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+          };
+          const all = (s: string) =>
+            [...document.querySelectorAll(s)]
+              .filter((e) => !(e as HTMLElement).closest("[hidden]"))
+              .map(r)
+              .filter(Boolean) as Rect[];
+          const bar = document.querySelector("#lobby-party-bar")!;
+          const buttons = [...bar.querySelectorAll("button")]
+            .filter((b) => !b.hidden)
+            .map((b) => {
+              const box = b.getBoundingClientRect();
+              const after = getComputedStyle(b, "::after");
+              const label = b.querySelector("span");
+              return {
+                // An icon-only stub (Leave beside Rejoin) has no words to
+                // match its neighbour's width.
+                iconOnly: !!label && getComputedStyle(label).display === "none",
+                h: box.height,
+                // The finger's reach: the drawn box plus its ::after's inset.
+                reach: box.height - 2 * Math.min(0, parseFloat(after.top) || 0),
+                w: box.width,
+                text: b.textContent!.trim(),
+                overflow: b.scrollWidth > b.clientWidth + 1,
+              };
+            });
+          const safe = (k: string) =>
+            parseFloat(
+              getComputedStyle(document.documentElement).getPropertyValue(
+                `--safe-${k}`,
+              ),
+            ) || 0;
+          // The slab's slanted edge (its white stripe's outer side) at y.
+          const layer = document.querySelector(".lobby-layer")!;
+          const cs = getComputedStyle(layer);
+          return {
+            vw: innerWidth,
+            vh: innerHeight,
+            safeL: safe("left"),
+            safeB: safe("bottom"),
+            bar: r(bar)!,
+            buttons,
+            fighters: all(
+              ".lobby-party > :not([hidden]) :is(.lobby-member-art, .lobby-fighter-art)",
+            ),
+            names: all(
+              ".lobby-party > :not([hidden]) :is(.lobby-member figcaption, .lobby-fighter-tag:not(:empty))",
+            ),
+            invite: r(
+              document.querySelector("#lobby-invite:not([hidden]) .lobby-slot"),
+            ),
+            play: r(document.querySelector(".lobby-play")),
+            tabs: r(document.querySelector(".lobby-tabs")),
+            rail: r(document.querySelector(".lobby-rail")),
+            slabTop: cs.getPropertyValue("--slab-top"),
+          };
+        });
+        // Bottom-left: in the lower part of the screen, the left half.
+        expect(m.bar.t).toBeGreaterThan(m.vh * 0.6);
+        expect(m.bar.l).toBeLessThan(m.vw * 0.5);
+        // Inside the screen and its safe areas.
+        expect(m.bar.l).toBeGreaterThanOrEqual(m.safeL - 0.5);
+        expect(m.bar.b).toBeLessThanOrEqual(m.vh - m.safeB + 0.5);
+        // Clear of the fighters, their names, the INVITE, PLAY, the tabs
+        // and the rail's icons.
+        for (const f of m.fighters)
+          expect(apart(m.bar, f), "a fighter").toBe(true);
+        for (const n of m.names) expect(apart(m.bar, n), "a name").toBe(true);
+        if (m.invite) expect(apart(m.bar, m.invite), "INVITE").toBe(true);
+        for (const [what, box] of [
+          ["PLAY", m.play],
+          ["the tabs", m.tabs],
+          ["the rail", m.rail],
+        ] as const)
+          if (box) expect(apart(m.bar, box), what).toBe(true);
+        // Every button reads in full, a finger tall, and the buttons beside
+        // the party's label share one width.
+        for (const b of m.buttons) {
+          expect(b.overflow, `${b.text} reads in full`).toBe(false);
+          expect(b.reach, `${b.text} is a finger tall`).toBeGreaterThanOrEqual(
+            44,
+          );
+        }
+        const actions = m.buttons.slice(1).filter((b) => !b.iconOnly);
+        for (const a of actions)
+          expect(Math.abs(a.w - actions[0].w)).toBeLessThanOrEqual(1);
+        // The bar opens the Party sheet.
+        await page.locator(".lobby-party-open").click();
+        await expect(page.locator("#party-sheet")).toBeVisible();
+        expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+// Golden Hour's sticker, in a party: the ticket stands beside PLAY on its
+// row, so the sticker sits over PLAY in a band the stage gives up for it,
+// clear of the ticket, the names, PLAY and the tabs.
+for (const size of SIZES.filter((s) => s.width < 1000))
+  test(`Golden Hour's sticker clears the party ticket and the names (${size.width}x${size.height}${size.island ? " island" : ""})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      // Friday 7:10 PM Pacific: Golden Hour is on.
+      await page.clock.setFixedTime(new Date("2026-12-05T03:10:00Z"));
+      const errors = await openLobby(page);
+      await page.evaluate(() => {
+        (window as any).__reply = () => ({
+          ok: false,
+          error: "Room not found.",
+        });
+      });
+      if (size.island) await setInsets(page, ISLAND);
+      await party(page, 4, false);
+      await expect(page.locator("#lobby-golden")).toBeVisible();
+      // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
+      // what a player sees: the picture leaves it out.
+      await page.evaluate(() =>
+        document.getElementById("toast")?.classList.remove("show"),
+      );
+      await settle(page);
+      await snap(
+        page,
+        info,
+        `party-corner-golden-${size.width}x${size.height}${size.island ? "-island" : ""}`,
+      );
+      const r = await page.evaluate(() => {
+        const box = (e: Element | null) => {
+          const b = e!.getBoundingClientRect();
+          return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+        };
+        return {
+          golden: box(document.querySelector("#lobby-golden")),
+          bar: box(document.querySelector("#lobby-party-bar")),
+          play: box(document.querySelector(".lobby-play-button")),
+          tabs: box(document.querySelector(".lobby-tabs")),
+          names: [
+            ...document.querySelectorAll(
+              ".lobby-party > :not([hidden]) :is(.lobby-member figcaption, .lobby-fighter-tag:not(:empty))",
+            ),
+          ].map(box),
+          vw: innerWidth,
+        };
+      });
+      for (const [what, b] of [
+        ["the ticket", r.bar],
+        ["PLAY", r.play],
+        ["the tabs", r.tabs],
+        ...r.names.map((n) => ["a name", n] as const),
+      ] as const)
+        expect(apart(r.golden, b), `Golden Hour over ${what}`).toBe(true);
+      expect(r.golden.r).toBeLessThanOrEqual(r.vw);
+      expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

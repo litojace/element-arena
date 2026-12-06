@@ -84,8 +84,11 @@ Stars): it is the lasting unit and rooms come and go under it.
   each named under their fighter; you are "You" (a tap on your seat opens
   Fighters). One **+ Invite** stands at the open end of the row until the
   party is full; alone, it stands beside your fighter. Anyone in the party
-  may use it. Every fighter stands in a soft light ring round its shadow
-  (owner, 5 Dec), one size for all in a row. Fighters stand apart, each
+  may use it. Every fighter stands on a two-tone shadow with crisp edges, no ring round it
+  (owner, 5 Dec), one size for all in a row; the + Invite's spot has the
+  same shadow, fainter. The party bar sits in the stage's bottom-left
+  corner on PLAY's row, and a friend who joins arrives with their
+  entrance. Fighters stand apart, each
   place 0.92 of its frame (`--place` in `lobby-party.css`), so skins and
   effects don't run into a neighbour's; the row keeps some air at its
   ends, and the fighters grow smaller before it gets crowded.
