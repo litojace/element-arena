@@ -169,6 +169,7 @@ import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
+import { loadPickRoomSheet, pickRoomSheetReady } from "./pick-room-sheet";
 import {
   roomKicker,
   roomSeatsMarkup,
@@ -1840,6 +1841,13 @@ let roomWatchTemplate: HTMLElement | undefined;
 let pickFocus: CharacterId | undefined;
 /** The skill whose words are open in the pick room (a tap on a phone). */
 let pickSkillOpen: import("./skills-window").SkillSlot | "combo" | undefined;
+/** The pick room's sheet could not load (offline): draw the room anyway. */
+let pickSheetFailed = false;
+/** Draw the pick room once its sheet is in, if a PvP room still waits. */
+function pickSheetRedraw() {
+  if (state?.phase === "lobby" && !state.raid && myId)
+    renderRoom(false);
+}
 /** The seat whose pet note is open in the pick room (a tap on its pet). */
 let pickPetOpen: string | undefined;
 let pickRoomCode = "";
@@ -2135,6 +2143,19 @@ function browseFighter(c: CharacterId) {
  * Patched in place, so a button under a finger stays put.
  */
 function renderPickRoom() {
+  // Its stylesheet loads on demand (pick-room-sheet.ts), most often long
+  // before: the room is drawn once it is there. Offline, without it, the
+  // room is still drawn (its words and buttons work, unstyled).
+  if (!pickRoomSheetReady() && !pickSheetFailed) {
+    void loadPickRoomSheet().then(
+      () => pickSheetRedraw(),
+      () => {
+        pickSheetFailed = true;
+        pickSheetRedraw();
+      },
+    );
+    return;
+  }
   const s = state!;
   if (pickRoomCode !== s.code) {
     pickRoomCode = s.code;
@@ -3657,12 +3678,17 @@ function warmPhaser(ms: number) {
   }
   phaserWarmNow = !ms;
   phaserWarm = setTimeout(() => {
-    const load = () =>
+    const load = () => {
       void loadPhaser().catch(() => {
         // Offline or a new deploy: a battle asks again when it needs it.
         phaserWarm = undefined;
         phaserWarmNow = false;
       });
+      // The pick room's sheet comes with it (pick-room-sheet.ts).
+      void loadPickRoomSheet().catch(() => {
+        // The pick room asks again when it opens.
+      });
+    };
     if (ms && typeof requestIdleCallback === "function")
       requestIdleCallback(load, { timeout: 4000 });
     else load();
