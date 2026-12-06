@@ -12,14 +12,18 @@
  * at dusk (far mountains, a tiny cabin with a lit window, a snowman in the
  * gold scarf) between plaid curtains on a brass rod, a side table with an
  * oil lantern and books under it; a peg rail with a beanie and a scarf,
- * skis and poles. Back by the wall, behind the party (owner, 4 Dec): a
- * tufted leather armchair with a knitted throw and a cushion under the
- * mittens, the cat asleep on the hearth and its ball of yarn rolled off.
- * On the floor a braided rug.
+ * crossed snowshoes on the wall past them. The party stands on a big
+ * braided rug in the middle of the floor (owner, 6 Dec), and what stands on
+ * the floor waits out past its ends, by the wall (owner, 4 and 6 Dec): at
+ * the right the side table under the peg rail and a tufted leather armchair
+ * with a knitted throw, a cushion and the cat asleep on its seat, its yarn
+ * rolled off; at the left the log basket by the fire tools and the skis
+ * under a shelf of jam jars. Over it all, dark ceiling boards and round
+ * crossbeams, the chimney climbing through them.
  * The most alive of the paid dens' start: the fire dances and its light
  * breathes on the wall and the floor, sparks rise, two layers of snow fall
  * outside, smoke rises from the far chimney, a star twinkles, steam curls off
- * the mug, the candle and the lantern waver, the mittens sway, the cat
+ * the mug, the candle and the lanterns waver, the mittens sway, the cat
  * breathes and dreams.
  */
 import {

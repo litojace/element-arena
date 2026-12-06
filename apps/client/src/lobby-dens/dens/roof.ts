@@ -4,16 +4,17 @@
  * with setbacks, cornices, tanks and antennas, a neighbour's wooden water
  * tower with its ladder and a satellite dish, and a neon billboard on its
  * scaffold (a bolt in the den's colour, a pink star and a mint heart, a
- * marquee of bulbs). On the roof: the stairwell hut with its painted door,
- * caged lamp, vent, a heart tag, sneakers and a pole for the string
- * lights, a telescope on its tripod aimed at the moon beside a crate with a
- * star chart and a thermos, a striped rug on the decking, an iron bench
- * with a cushion, a mug, a sleeping cat and a balloon tied to it, a
- * skateboard leaning on it and a pizza box, an air-con unit with stickers
- * and a lantern on top, a planter of tomatoes and basil, a watering can
- * and a big pilea in a pot. All of it stands back against the parapet,
- * behind the party, but the rug and the pilea in its far corner (owner,
- * 4 Dec).
+ * marquee of bulbs), and further right a neon cat on another; a mast with a
+ * beacon far left. On the roof: the stairwell hut with its painted door,
+ * caged lamp, vent, an air-con unit with stickers and a lantern on its
+ * roof, a heart tag, sneakers and a pole for the string lights; a pizza
+ * box on the parapet's ledge. The party stands on a big striped rug in the
+ * middle of the decking (owner, 6 Dec), and what stands on the roof waits
+ * past its ends, against the parapet (owner, 4 and 6 Dec): left of the
+ * hut a telescope on its tripod beside a crate with a star chart and a
+ * thermos, and a big pilea in a pot; at the right an iron bench with a
+ * cushion, a mug, a sleeping cat and a balloon tied to it, a skateboard
+ * leaning on it, and a planter of tomatoes and basil with a watering can.
  *
  * Very lively for its price: stars twinkle, a shooting star crosses now and
  * then, windows light up and go dark, the neon buzzes and the marquee
