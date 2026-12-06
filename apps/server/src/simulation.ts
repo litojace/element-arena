@@ -53,6 +53,7 @@ import {
   skillReady,
   basicInterval,
   maxHealth,
+  pvpHealth,
   advanceMovement,
   holdInCage,
   blankInput,
@@ -802,7 +803,8 @@ export class Arena {
     this.nextOrb =
       this.time +
       RULES.countdown +
-      RULES.orbFirst / (this.rule("orbs") ? MUTATOR_RULES.orbsRate : 1);
+      (this.mode === "raid" ? RULES.orbFirst : RULES.orbFirstPvp) /
+        (this.rule("orbs") ? MUTATOR_RULES.orbsRate : 1);
     this.phase = "countdown";
     this.deadline = this.time + RULES.countdown;
   }
@@ -1299,9 +1301,12 @@ export class Arena {
     if (source && comboName)
       source.stats.combos = (source.stats.combos ?? 0) + 1;
     if (dealt > 0) {
-      this.chargeUlt(target, dealt * RULES.ultPerDamageTaken);
+      // Charge follows the share of health dealt, so PvP's extra health
+      // doesn't bring ultimates round more often.
+      const per = 1 / pvpHealth(this.mode);
+      this.chargeUlt(target, dealt * RULES.ultPerDamageTaken * per);
       if (source && source !== target) {
-        this.chargeUlt(source, dealt * RULES.ultPerDamageDealt);
+        this.chargeUlt(source, dealt * RULES.ultPerDamageDealt * per);
         // Landed basic attacks trim the other skills' remaining cooldowns.
         if (ability?.id === CHARACTERS[source.character].basic.id)
           for (let k = 0; k < ULT_SLOT; k++)

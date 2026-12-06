@@ -2,6 +2,7 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import {
   hubMenu,
   openHub,
+  openPlayModes,
   openPlayPanel,
   settle,
   snap,
@@ -377,10 +378,10 @@ const rail = (action: string) => async (page: Page) => {
 const HUB: [string, (page: Page) => Promise<void>][] = [
   ["lobby", async () => {}],
   [
-    "mode menu",
+    "mode screen",
     async (page) => {
-      await page.click("#lobby-mode");
-      await expect(page.locator("#lobby-mode-menu")).toBeVisible();
+      await openPlayModes(page);
+      await settle(page);
     },
   ],
   ["play panel", openPlayPanel],
@@ -448,7 +449,9 @@ const HUB: [string, (page: Page) => Promise<void>][] = [
   [
     "settings",
     async (page) => {
-      await page.evaluate(() => document.getElementById("home-settings")!.click());
+      await page.evaluate(() =>
+        document.getElementById("home-settings")!.click(),
+      );
       await expect(page.locator("#dialog .settings-screen")).toBeVisible();
     },
   ],
@@ -501,7 +504,11 @@ for (const size of SIZES) {
           await open(page);
           await page.waitForTimeout(400);
           report[screen] = await problems(page, size.inset);
-          if (screen === "lobby" || screen === "fighter detail")
+          if (
+            screen === "lobby" ||
+            screen === "mode screen" ||
+            screen === "fighter detail"
+          )
             await snap(
               page,
               info,
@@ -530,20 +537,13 @@ for (const size of SIZES) {
         await expect
           .poll(async () => {
             await page.evaluate(() => (window as any).__push());
-            return page.locator(".room-screen .roster-room").count();
+            // The room picks in its pick room (screens/pick-room-view.ts).
+            return page.locator(".pr-grid").count();
           })
           .toBe(1);
+        await settle(page);
         report.room = await problems(page, size.inset);
         await snap(page, info, `phone-fit-room-${size.name}`);
-        // The room's heading keeps clear of its element chips.
-        const [title, chips] = await Promise.all([
-          page.locator(".room-screen .roster-head .ui-title").boundingBox(),
-          page
-            .locator(".room-screen .roster-elements .ui-chip")
-            .first()
-            .boundingBox(),
-        ]);
-        expect(title!.x + title!.width).toBeLessThanOrEqual(chips!.x);
 
         await page.goto("/");
         await openHub(page);
