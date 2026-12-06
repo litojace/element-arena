@@ -279,6 +279,17 @@ and check:
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props").
 
+**Line weight: drawn as usual, thinned in one place** (owner, 6 Dec: 0.8
+of the drawn weight, for everything from now on). Champions, skins and pets
+draw their lines at the usual widths (2.1 for a champion's outline, 2 for a
+pet's), and `OUTLINE_WEIGHT` in `apps/client/src/art-outline.ts` thins them
+where every picture is made (`creatureSvgRenderer`, `petLayers`). Never bake
+0.8 into a drawing, and never build a picture from `creatureLayers` without
+`outlined`. Draw a double stroke (a dark edge around a coloured fill) as two
+back-to-back `<path>`s with the same `d`, and `outlined` thins only the edge.
+`tests/unit/art-outline.test.ts` checks every picture
+([docs/art-line-weight.md](docs/art-line-weight.md)).
+
 ## Rewards: worth the player's effort
 
 Before you set or change any reward (coins, Void Shards, XP, titles,

@@ -1,4 +1,4 @@
-import { CHAMPION_LINE_MAX, OUTLINE_WEIGHT, outlined } from "./art-outline";
+import { CHAMPION_LINE_MAX, CHAMPION_OUTLINE, outlined } from "./art-outline";
 import {
   creatureProfile,
   profileViewBox,
@@ -1266,8 +1266,6 @@ function dressLayers(
       dir === "down" ? "front" : dir === "up" ? null : "profile",
     );
 }
-/** The outline every part inherits: 2.1 art units at the game's line weight. */
-const CHAMPION_OUTLINE = +(2.1 * OUTLINE_WEIGHT).toFixed(2);
 export function creatureSvg(
   id: CharacterId,
   dir: Facing = "down",

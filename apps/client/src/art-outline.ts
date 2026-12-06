@@ -4,7 +4,9 @@
  * "chọn 0.8 đi"). Every champion, skin and pet picture passes through
  * `outlined` once (creature-design.ts `creatureSvgRenderer`, pets/pet-art.ts
  * `petLayers`), so the Shop, Wardrobe, My Pets, Lobby, Plaza, pick room,
- * results and battle all draw the same lines.
+ * results and battle all draw the same lines. New art is drawn at the usual
+ * widths (2.1 for a champion's outline, 2 for a pet's) and never with 0.8
+ * baked in: docs/art-line-weight.md.
  *
  * - A line is a stroke up to `max` art units wide (the outline and the inner
  *   lines). It is drawn at `OUTLINE_WEIGHT` of its width.
@@ -18,6 +20,8 @@
 export const OUTLINE_WEIGHT = 0.8;
 /** Champion art is drawn in a 200-unit box: its outline is 2.1 units. */
 export const CHAMPION_LINE_MAX = 3;
+/** The outline every champion part inherits: 2.1 art units at the weight. */
+export const CHAMPION_OUTLINE = +(2.1 * OUTLINE_WEIGHT).toFixed(2);
 /** Pet art is drawn in a 100-unit box: its outline is 2 units. */
 export const PET_LINE_MAX = 2;
 
