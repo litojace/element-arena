@@ -42,6 +42,19 @@ for spot, words in [("square", "Main square (fountain)"), ("dock", "Fishing dock
         rows.append((label, [(f"pen {lev}", src / f"{spot}-{size}-{k}.png") for k, lev in LEVELS]))
     sheet(f"Plaza line weight: {words}", rows, f"plaza-ink-{spot}.png")
 
+# The trees: the owner's note (6 Dec) that their lines are still thick.
+TREE_LEVELS = LEVELS + [("0.5", "0.5 (thinner still)")]
+sheet(
+    "Plaza line weight: trees and bushes (leaf rims and trunks on the pen)",
+    [
+        ("Zoom, DPR 3 (round tree, cherry tree)", [(f"pen {lev}", src / f"trees-zoom-{k}.png") for k, lev in TREE_LEVELS]),
+        ("667×375", [(f"pen {lev}", src / f"trees-667-{k}.png") for k, lev in TREE_LEVELS]),
+        ("844×390", [(f"pen {lev}", src / f"trees-844-{k}.png") for k, lev in TREE_LEVELS[:3]]),
+        ("844×390, thinner still", [(f"pen {lev}", src / f"trees-844-{k}.png") for k, lev in TREE_LEVELS[3:]]),
+    ],
+    "plaza-ink-trees.png",
+)
+
 sheet(
     "Den (0.6) beside the Plaza, 667×375",
     [

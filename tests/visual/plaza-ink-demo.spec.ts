@@ -9,7 +9,7 @@ import { openLobby, openPlaza } from "./helpers";
  * lays them out.
  */
 const OUT = process.env.PLAZA_INK_OUT ?? "test-results/plaza-ink";
-const LEVELS = [1, 0.8, 0.6];
+const LEVELS = [1, 0.8, 0.6, 0.5];
 const SIZES = [
   { name: "667", width: 667, height: 375, dpr: 1 },
   { name: "844", width: 844, height: 390, dpr: 1 },
@@ -43,6 +43,17 @@ const SPOTS = [
       [-120, 30],
       [110, 40],
     ],
+  },
+  // The cherry and round trees by the track: the zoom is on the trees.
+  {
+    name: "trees",
+    x: 700,
+    y: 1360,
+    friends: [
+      [-110, 30],
+      [90, -40],
+    ],
+    focus: { x: 690, y: 1400 },
   },
 ];
 
@@ -98,7 +109,7 @@ async function stage(page: Page, spot: (typeof SPOTS)[number]) {
   // shows the same people.
   await page.evaluate(() => {
     const c = (window as any).__plazaWorld.copies.get(1);
-    for (const f of c.folk) Object.assign(f.body, { x: 120, y: 1640 });
+    for (const f of c.folk) Object.assign(f.body, { x: 2650, y: 150 });
   });
   await page.waitForTimeout(1500);
   return was;
@@ -119,7 +130,12 @@ for (const size of SIZES)
       await openPlaza(page);
       await page.evaluate(() => (window as any).__plaza.setTod(0.42));
       for (const spot of SPOTS) {
-        const at = await stage(page, spot);
+        let at = await stage(page, spot);
+        if (spot.focus)
+          at = await page.evaluate(
+            ({ x, y }) => (window as any).__plaza.worldClient(x, y),
+            spot.focus,
+          );
         const shot = `${OUT}/${spot.name}-${size.name}-${k}.png`;
         if (size.dpr === 1) await page.screenshot({ path: shot });
         else
