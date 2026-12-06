@@ -1,4 +1,5 @@
 import type { PartyState } from "../../../packages/shared/src/accounts";
+import { hostCrown } from "./host-crown";
 import { avatarImage } from "./portraits";
 import { actions, avatar, button, esc, segmented, tag } from "./ui/components";
 import { t } from "./i18n";
@@ -51,7 +52,7 @@ export function partySheetMarkup(party: Party, me: string) {
   const rows = party.members
     .map((m) => {
       const ready = readyOf(party, m.id);
-      return `<li class="ui-row${m.away ? " is-away" : ""}" data-party-member="${esc(m.id)}">${avatar(avatarImage(m.avatar ?? null), { size: 34 })}<span class="ui-row-main"><b title="${esc(m.name)}">${m.id === party.leader ? '<i class="party-crown" aria-hidden="true">♛</i>' : ""}${esc(m.id === me ? t("lobby.party.you", { name: m.name }) : m.name)}</b><small>${esc(memberStatus(party, m.id, m.away))}</small></span><span class="ui-row-acts">${readyTag(ready)}</span></li>`;
+      return `<li class="ui-row${m.away ? " is-away" : ""}" data-party-member="${esc(m.id)}">${avatar(avatarImage(m.avatar ?? null), { size: 34 })}<span class="ui-row-main"><b title="${esc(m.name)}">${m.id === party.leader ? hostCrown({ cls: "party-crown" }) : ""}${esc(m.id === me ? t("lobby.party.you", { name: m.name }) : m.name)}</b><small>${esc(memberStatus(party, m.id, m.away))}</small></span><span class="ui-row-acts">${readyTag(ready)}</span></li>`;
     })
     .join("");
   const hint = t(`lobby.party.${privacy}.hint`);

@@ -13,6 +13,7 @@
  * join or create; the server checks them and never sends one back.
  * Styles: themes/poster/rooms.css (on the mode screen's layer and head).
  */
+import { hostCrown } from "./host-crown";
 import { ROOM_PASSWORD, type Reply, type RoomListing } from "@arena/shared";
 import { t } from "./i18n";
 import { menuIcon } from "./menu-icons";
@@ -106,7 +107,7 @@ function rowMarkup(r: RoomListing) {
       ? // The column stays one set: a full room's slot says so, unpressable.
         `<button type="button" class="rooms-act is-full" disabled>${menuIcon("friends")}<span>${t("hub.rooms.state.full")}</span></button>`
       : `<button type="button" class="rooms-act" data-rooms-join="${r.code}">${menuIcon(r.locked ? "lock" : "enter")}<span>${t("hub.rooms.join")}</span></button>`;
-  return `<li class="rooms-row${r.playing || full ? " is-closed" : ""}" style="--mode:${KIND_FIELD[kind]}"><span class="rooms-mode" aria-hidden="true"><b>${kindTag(kind)}</b></span><span class="rooms-host"><b><i class="rooms-crown" aria-hidden="true">♛</i><span class="rooms-host-name">${esc(r.host)}</span></b><small>${r.locked ? `<span class="rooms-lock">${menuIcon("lock")}${t("hub.rooms.locked")}</span>` : ""}<span class="rooms-line"><b class="rooms-kind-word is-${kind}">${esc(kindName(kind))}</b> · <span class="rooms-state is-${r.playing ? "live" : full ? "full" : "open"}">${esc(state)}</span></span></small></span>${seats(r)}<span class="rooms-act-slot">${action}</span></li>`;
+  return `<li class="rooms-row${r.playing || full ? " is-closed" : ""}" style="--mode:${KIND_FIELD[kind]}"><span class="rooms-mode" aria-hidden="true"><b>${kindTag(kind)}</b></span><span class="rooms-host"><b>${hostCrown({ cls: "rooms-crown" })}<span class="rooms-host-name">${esc(r.host)}</span></b><small>${r.locked ? `<span class="rooms-lock">${menuIcon("lock")}${t("hub.rooms.locked")}</span>` : ""}<span class="rooms-line"><b class="rooms-kind-word is-${kind}">${esc(kindName(kind))}</b> · <span class="rooms-state is-${r.playing ? "live" : full ? "full" : "open"}">${esc(state)}</span></span></small></span>${seats(r)}<span class="rooms-act-slot">${action}</span></li>`;
 }
 
 /**
@@ -140,7 +141,7 @@ function createMarkup(kind: RoomKind, locked: boolean) {
 
 function passwordMarkup(r: RoomListing) {
   const kind = kindOf(r);
-  return `<form class="rooms-form" data-rooms-form="password" novalidate><p class="rooms-locked-room" style="--mode:${KIND_FIELD[kind]}"><span class="rooms-mode" aria-hidden="true"><b>${kindTag(kind)}</b></span><span class="rooms-host"><b><i class="rooms-crown" aria-hidden="true">♛</i><span class="rooms-host-name">${esc(r.host)}</span></b><small><span class="rooms-lock">${menuIcon("lock")}${t("hub.rooms.locked")}</span><span class="rooms-line"><b>${esc(kindName(kind))}</b></span></small></span>${seats(r)}</p><label class="rooms-label" for="rooms-join-password">${t("hub.rooms.askPassword")}</label><input class="rooms-password" id="rooms-join-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="${ROOM_PASSWORD.max}"><p class="rooms-error" role="alert"></p><div class="rooms-actions"><button type="button" class="rooms-back" data-rooms-back>${menuIcon("back")}<span>${t("hub.rooms.back")}</span></button><button type="submit" class="rooms-go">${menuIcon("enter")}<span>${t("hub.rooms.join")}</span></button></div></form>`;
+  return `<form class="rooms-form" data-rooms-form="password" novalidate><p class="rooms-locked-room" style="--mode:${KIND_FIELD[kind]}"><span class="rooms-mode" aria-hidden="true"><b>${kindTag(kind)}</b></span><span class="rooms-host"><b>${hostCrown({ cls: "rooms-crown" })}<span class="rooms-host-name">${esc(r.host)}</span></b><small><span class="rooms-lock">${menuIcon("lock")}${t("hub.rooms.locked")}</span><span class="rooms-line"><b>${esc(kindName(kind))}</b></span></small></span>${seats(r)}</p><label class="rooms-label" for="rooms-join-password">${t("hub.rooms.askPassword")}</label><input class="rooms-password" id="rooms-join-password" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="${ROOM_PASSWORD.max}"><p class="rooms-error" role="alert"></p><div class="rooms-actions"><button type="button" class="rooms-back" data-rooms-back>${menuIcon("back")}<span>${t("hub.rooms.back")}</span></button><button type="submit" class="rooms-go">${menuIcon("enter")}<span>${t("hub.rooms.join")}</span></button></div></form>`;
 }
 
 let current: RoomsHandle | undefined;
