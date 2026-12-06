@@ -1144,13 +1144,31 @@ test("the leader removes a member with Kick, and members may invite too", async 
       "visibility",
       "hidden",
     );
-    // ...another tap elsewhere puts it away; Kick itself asks the server.
+    // ...another tap elsewhere puts it away. Kick asks first, in red (it
+    // can't be taken back: CLAUDE.md, "Colour means something"); Cancel
+    // keeps Kai, and the red confirm asks the server.
     await page
       .locator(".lobby-backdrop")
       .click({ force: true, position: { x: 400, y: 380 } });
     await expect(kick).toBeHidden();
     await kaiSeat.locator("[data-lobby-member]").click();
     await kick.click();
+    const ask = page.locator("[data-ui-confirm]");
+    await expect(ask).toContainText("Kick Kai from the party?");
+    await ask.locator("[data-ui-cancel]").click();
+    await expect(ask).toHaveCount(0);
+    expect(
+      await page.evaluate(() =>
+        (window as any).__requests.some(
+          ([ev]: [string]) => ev === "party-kick",
+        ),
+      ),
+    ).toBe(false);
+    await kaiSeat.locator("[data-lobby-member]").click();
+    await kick.click();
+    const ok = page.locator("[data-ui-confirm] [data-ui-confirm-ok]");
+    await expect(ok).toHaveClass(/is-danger/);
+    await ok.click();
     await expect
       .poll(() =>
         page.evaluate(() =>
