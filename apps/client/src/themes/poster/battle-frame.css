@@ -28,3 +28,72 @@
     0 0 0 1.5px var(--ink),
     2px 2px 0 1.5px var(--ink);
 }
+
+/* A court on a computer fills the window (owner, 5 Dec): the court from the
+   top edge down to one row at the bottom that holds the skills and the
+   key hints, with the camera following you as on a phone (main.ts,
+   desktopFill). The badge sits over the court's top, where the camera
+   lets the court scroll below it. Raids and watching keep the framed
+   court. */
+:root[data-ui="poster"] body.battle-active.court-fill:not(.touch-mode) .topbar {
+  display: none;
+}
+:root[data-ui="poster"] body.battle-active.court-fill:not(.touch-mode) main {
+  padding: 0;
+}
+:root[data-ui="poster"]
+  body.battle-active.court-fill:not(.touch-mode)
+  #battle:not([hidden]) {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+:root[data-ui="poster"]
+  body.battle-active.court-fill:not(.touch-mode)
+  .arena-stage {
+  grid-row: 1;
+  display: block;
+  position: relative;
+  min-height: 0;
+}
+:root[data-ui="poster"]
+  body.battle-active.court-fill:not(.touch-mode)
+  .arena-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  border: 0;
+}
+:root[data-ui="poster"]
+  body.battle-active.court-fill:not(.touch-mode)
+  .ability-bar {
+  grid-row: 2;
+  position: static;
+  justify-self: center;
+  transform: none;
+  width: auto;
+  max-width: calc(100% - 24px);
+  margin: 10px 0 4px;
+}
+:root[data-ui="poster"]
+  body.battle-active.court-fill:not(.touch-mode)
+  .battle-footer {
+  grid-row: 3;
+  margin: 0;
+  padding: 0 calc(12px + var(--safe-right)) calc(6px + var(--safe-bottom))
+    calc(12px + var(--safe-left));
+}
+
+/* The badge over a desktop court: its row's ink sat a pixel lower than on
+   a phone (the name 2 px under the badge's middle), so it rises a pixel
+   more than the phone's -1.5 px, putting the name and score as close to
+   the middle as they sit on a phone (match-badge.spec.ts). */
+:root[data-ui="poster"]
+  body.court-fill:not(.touch-mode)
+  #hud.hud-badge
+  .hud-fighter {
+  top: -2px;
+}
