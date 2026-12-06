@@ -216,7 +216,12 @@ describe("which battle events sound, for whom", () => {
     expect(tick.gap).toBeGreaterThanOrEqual(0.1);
   });
   it("names each hazard's own sound and stays quiet for impacts", () => {
-    for (const id of ["hazard-vent", "hazard-pool", "hazard-wall"] as const)
+    for (const id of [
+      "hazard-vent",
+      "hazard-pool",
+      "hazard-wall",
+      "hazard-wind",
+    ] as const)
       expect(
         eventSound(event({ kind: "hazard", abilityId: id }), { me: "me" })!
           .recipe,

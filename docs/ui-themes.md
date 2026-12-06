@@ -144,6 +144,18 @@ battle canvas, which no look touches) and the frame-rate profiles
       layout, held inside the den, per frame. The numbers are in
       `docs/lobby-dens.md`.
       `tests/visual/lobby-dens.spec.ts`.
+  - **The Shop's pet, by the owner's leave (5 Dec 2026):** "trong shop pet
+    cứng đờ ... ko cử động được sinh động như ở ngoài plaza". The Pets
+    tab's stage pet moves part by part for as long as the stage shows:
+    a canvas drawn by one rAF (`screens/pet-stage-rig.ts`), not a CSS
+    animation, so the unit test's rule is untouched.
+    - **When it waits:** while the page is hidden, and once the stage is
+      gone (another tab, the Shop closed).
+    - **When it doesn't run:** with Reduce motion and on Low graphics: the
+      svg's pet stands still there, as before.
+    - **Cost while it runs:** about a dozen `drawImage` calls a frame on a
+      canvas measured once and on a resize; no layout reads per frame.
+      `tests/visual/pets.spec.ts`.
 - Fonts are self-hosted woff2 (latin and Vietnamese subsets) with their OFL
   licence files, inside the folder (`font-src 'self'` is already allowed).
 - Markup Poster added while the look underneath was still there sits in the
@@ -275,6 +287,13 @@ game was yellow):
     and counters on panels and cards, and calls to action (PLAY, Buy). An icon
     beside its word on a stage on a desktop (Entrance, Victory) is a text
     button, and stays a block.
+  - **Words lose their ink box too** (owner, 5 Dec 2026: "chỗ nào bỏ được
+    ô mực đen cho text thì cứ bỏ, miễn hợp lý"): a label, status line,
+    name or note that sits in an ink box only to be read, over a scene or
+    a stage, drops the box and keeps bare words with this recipe (cream
+    with `--bare-word-edge` on a dark scene; ink or the 2 px outline on a
+    light one). First: the Shop pet preview's power and adoption line
+    (#959). The blocks above still stay.
   - **The battle's glass is ink** (`battle-hud.css`): in a match Poster sets
     `--aero-tint-solid` to ink and `--aero-rim` to clear, so the score
     badge, its phase note, Jump, Dash, the target button, the spectate bar,
@@ -366,6 +385,31 @@ game was yellow):
     (`confirmModal`); the battle clock's `data-clock` is `ring` (amber, a
     sign before RING CLOSING) or `low` (the last 10 seconds, red).
     `tests/visual/severity.spec.ts` measures them on the real surfaces.
+- **Mode colours** (owner, 5 Dec 2026: the tiles under PLAY's modes were
+  "too randomly coloured, not fitting each mode"; one thing, one colour,
+  everywhere). Each way to play has one colour, as a token in `tokens.css`.
+  Use it wherever the mode shows (PLAY's mode cards and tiles, the rooms
+  list's badges) and never a new hex. All are light, so ink goes on them.
+  None is red (leaving), gold (the main action) or cream (chosen).
+
+  | Token             | Mode                     | Colour   | Where the game already shows it                                                                                    |
+  | ----------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
+  | `--mode-duel`     | Quick Match, 1v1 Duel    | sky blue | PLAY's Quick Match card (owner-approved, 5 Dec)                                                                    |
+  | `--mode-teams`    | 2v2 Teams                | coral    | PLAY's 2v2 card (owner-approved, 5 Dec)                                                                            |
+  | `--mode-ffa`      | Free-for-all             | pink     | none before; moved off violet, which the Spire owns                                                                |
+  | `--mode-roulette` | Roulette                 | yellow   | PLAY's Roulette card, its hazard stripes                                                                           |
+  | `--mode-bots`     | Vs AI                    | steel    | none before (the machine); its levels use the severity ramp                                                        |
+  | `--mode-practice` | Practice                 | sand     | none before (the training ground)                                                                                  |
+  | `--mode-raids`    | Raids                    | ember    | none as a mode: each raid wears its boss's colour; ember for boss fire                                             |
+  | `--mode-spire`    | The Spire                | violet   | the Lobby's Spire card (edge and kicker, since 27 Nov), which now reads this token; `--mode-spire-deep` its shadow |
+  | `--mode-room`     | A private or custom room | teal     | none before (your own space)                                                                                       |
+
+  A big card takes its mode's colour as its whole field. A row of small
+  tiles shares one ink style and carries the colour only on its icon's
+  block and a 3 px edge on top, so the row reads as a set, not a rainbow.
+  A bot's level (Easy, Normal, Hard) follows the severity ramp
+  (`--sev-ok`, `--sev-warn`, `--tx-hot`), not three new hues.
+
 - **Text colour** (owner, 28 Nov 2026: "more colour in text than plain
   cream, above all what needs the player's attention, should stand out or
   feel lively"; 29 Nov, from a demo of a light and a strong version: "the

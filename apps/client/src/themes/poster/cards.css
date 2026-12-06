@@ -152,6 +152,12 @@
   color: var(--paper);
 }
 
+/* Cancel leaves the queue: leaving is red (CLAUDE.md, "Colour means
+   something"), white words on the hot fill. */
+:root[data-ui="poster"] .quick-search .quick-actions [data-quick-cancel] {
+  background: var(--hot-fill);
+  color: #fff;
+}
 /* Quick Match's "Fight a bot" reads like the buttons beside it. */
 :root[data-ui="poster"] .quick-search .quick-actions button.primary {
   font-family: var(--font-display);

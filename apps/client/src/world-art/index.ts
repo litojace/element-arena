@@ -35,4 +35,16 @@ export const WORLD_DENSITY = 0.45;
 
 export function paintRaidWorld(c: Ctx, id: RaidWorldId, part: Part) {
   RAID_WORLDS[id].paint(c, part);
+  if (part === "all") finishPainting(c);
+}
+
+/**
+ * Wait here for a painting's canvas work to be done. A canvas on the GPU
+ * queues its drawing and returns at once; the GPU then works through tens of
+ * thousands of calls while the fight's first frames wait behind them (on CI's
+ * software renderer, seconds with no new frame: #947's courts). Reading one
+ * pixel back makes the bake finish while the arena is loading instead.
+ */
+export function finishPainting(c: Ctx) {
+  if (typeof c.getImageData === "function") c.getImageData(0, 0, 1, 1);
 }

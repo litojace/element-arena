@@ -10,7 +10,16 @@ import {
 
 // Every PvP court, each visited in one page: switching courts is part of what
 // these tests check (a court's cached strips hide when another shows).
-const COURTS = ["classic", "tide-pools", "ember-forge", "shifting-ruins"];
+const COURTS = [
+  "classic",
+  "tide-pools",
+  "ember-forge",
+  "shifting-ruins",
+  "crystal-hollow",
+  "neon-rooftop",
+  "frostbite-lake",
+  "sandstorm-canyon",
+];
 // Each court bakes its pictures on arrival, slow on CI's software renderer
 // (a phone-sized corner sweep took 78 s for four courts, 844×390 over 90 s),
 // so the time allowed grows with the courts visited.

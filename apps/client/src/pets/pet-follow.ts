@@ -20,7 +20,7 @@ import {
   type PetPower,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { PET_VIEWS, colorNumber, type PetView } from "./pet-art";
+import { PET_VIEWS, colorNumber, petShadowSpan, type PetView } from "./pet-art";
 import {
   PET_PART_SCALE,
   PET_TEXTURE as TEXTURE,
@@ -44,6 +44,7 @@ import {
   type PetTrick,
 } from "./pet-rig";
 import { PetRoam, stroll } from "./pet-roam";
+import { PET_FOLLOW_SCALE, PetGait, petLift } from "./pet-gait";
 export { preparePets } from "./pet-paint";
 import { addCanvasTexture } from "../canvas-texture";
 
@@ -52,7 +53,7 @@ import { addCanvasTexture } from "../canvas-texture";
  * about 80% of it: some 35 px, three fifths of its champion, "a bit
  * smaller" (owner, 3 Dec). 34 px read as a toy at the champion's feet.
  */
-export const PET_SIZE = 44;
+export const PET_SIZE = Math.round(44 * PET_FOLLOW_SCALE);
 /**
  * How far behind and beside its champion it stands (world px): just
  * outside the champion's ground ring, never on its feet.
@@ -182,6 +183,11 @@ export class PetFollower {
   private wonStep = 0;
   /** The way its champion faced last frame (radians). */
   private lastAngle = NaN;
+  /** Flying while its champion moves, or on the ground (pet-gait.ts). */
+  private gait: PetGait;
+  /** Where its champion stood last frame. */
+  private cx = NaN;
+  private cy = NaN;
   constructor(
     private scene: Phaser.Scene,
     skinId: string,
@@ -191,6 +197,7 @@ export class PetFollower {
     this.key = `pet-art-${this.skin.id}`;
     this.anim = new PetAnimator(this.skin, hashId(id));
     this.roam = new PetRoam(PET_BATTLE_ROAM, hashId(id) + 1);
+    this.gait = new PetGait(this.skin);
     this.load();
   }
   /** While painting (or a failed paint's pause before trying again). */
@@ -327,8 +334,17 @@ export class PetFollower {
       this.x = tx;
       this.y = ty;
       this.roam.reset();
+      this.gait.reset();
+      this.cx = f.x;
+      this.cy = f.feetY;
     }
     const sec = Math.max(0, f.delta) / 1000;
+    // Its champion on the move: a flier takes off (pet-gait.ts).
+    const cv = Number.isFinite(this.cx)
+      ? Math.hypot(f.x - this.cx, f.feetY - this.cy) / Math.max(1e-3, sec)
+      : 0;
+    this.cx = f.x;
+    this.cy = f.feetY;
     // Its side won: its victory routine at its champion's heel, one move
     // after another (with Reduce motion it stays still, as for any trick).
     const won = !!f.victory && !f.reduced;
@@ -449,17 +465,34 @@ export class PetFollower {
     // (Which view's parts: the animator's, once it has stepped, as it turns
     // round through its drawings.)
     const parts = rig ? this.parts : undefined;
-    if (m === "float") lift = 7 + Math.sin(t * 2.4) * 2.5;
-    // In parts it walks on its feet instead of bouncing along.
-    else if (moving) lift = parts ? 0 : Math.abs(Math.sin(t * 11)) * 4;
-    else if (m === "hop") lift = Math.max(0, Math.sin(t * 3.2)) ** 3 * 5;
-    else lift = (Math.sin(t * 3) + 1) * 0.8;
+    // A flier flies while its champion goes (or it catches up with them)
+    // and lands at heel; on errands of its own and in a victory it walks.
+    // A walker (Shellkin) stays on the ground (pet-gait.ts).
+    this.gait.step(
+      !won &&
+        (cv > 30 ||
+          (!roam && moving && Math.hypot(tx - this.x, ty - this.y) > 24)),
+      sec,
+      f.reduced,
+    );
+    // In parts it walks on its feet instead of bouncing along; as one
+    // picture, a bounce stands for its steps.
+    lift = f.reduced ? 0 : petLift(this.skin, moving, t, !!parts, this.gait);
     if (m === "sway") tilt = Math.sin(t * 2.2) * 0.09;
     if (m === "wiggle") {
       sx = 1 + Math.sin(t * 5) * 0.04;
       sy = 1 - Math.sin(t * 5) * 0.04;
     }
-    if (moving && m !== "float" && !parts) tilt += (dx > 0 ? 1 : -1) * 0.06;
+    if (moving && !this.gait.airborne && !parts)
+      tilt += (dx > 0 ? 1 : -1) * 0.06;
+    if (!f.reduced) {
+      // Flying across it leans into its flight; it squashes as it lands
+      // and crouches as it springs up.
+      if (view === "side") tilt += (this.flip ? 1 : -1) * 0.1 * this.gait.air;
+      const q = this.gait.squash();
+      sx *= q.sx;
+      sy *= q.sy;
+    }
     // A power: a jump and a pulse of its colour.
     const since = f.now - this.procAt;
     const proc = since >= 0 && since < 520 ? 1 - since / 520 : 0;
@@ -481,9 +514,10 @@ export class PetFollower {
       this.anim.step({
         dt: f.delta / 1000,
         t,
-        speed: this.speed,
+        speed: this.speed * (1 - this.gait.air),
         flip: this.flip,
-        airborne: m === "float" || !!proc || (!!trick && lift > 4),
+        airborne: this.gait.airborne || !!proc || (!!trick && lift > 4),
+        air: this.gait.air,
         trick: proc ? "cheer" : trick,
         trickP: proc ? 1 - proc : trickP,
         view,
@@ -506,14 +540,20 @@ export class PetFollower {
     }
     // Its shadow on the ground, smaller as it rises.
     const shade = Math.max(0.4, 1 - lift / 30);
-    f.ground
-      .fillStyle(0x081f19, 0.3 * f.alpha * shade)
-      .fillEllipse(
-        this.x,
-        this.y,
-        (this.skin.species === "shellkin" ? 34 : 26) * shade,
-        (this.skin.species === "shellkin" ? 34 : 26) * f.flat * 1.6 * shade,
-      );
+    // A Shellkin's as wide as its shell and under it in each view
+    // (pet-art.ts, SHELLKIN_SHADOW); the others' as always.
+    const span = petShadowSpan(this.skin, parts ? this.anim.view : drawn),
+      face = parts ? this.anim.face : (spun?.flip ?? this.flip) ? -1 : 1,
+      // (In the art's units, so it grows and shrinks with the pet.)
+      sw = ((span ? span.rx * 2 : 59) * PET_SIZE) / 100;
+    const sh = sw * f.flat * 1.6 * shade;
+    f.ground.fillStyle(0x081f19, 0.3 * f.alpha * shade).fillEllipse(
+      this.x + (span ? (span.cx * face * PET_SIZE) / 100 : 0),
+      // (A Shellkin's under its shell, its feet standing in it.)
+      this.y - (span ? (sh / 2) * span.up : 0),
+      sw * shade,
+      sh,
+    );
     const cy = this.y - lift - PET_SIZE * 0.4;
     if (proc && !f.reduced)
       f.fx.glow(this.x, cy, 26 + 20 * (1 - proc), this.procColor, 0.5 * proc);
@@ -553,7 +593,7 @@ export class PetFollower {
           }),
       );
     }
-    if (this.skin.trail && moving && m !== "float") {
+    if (this.skin.trail && moving && !this.gait.airborne) {
       const color = colorNumber(this.skin.glow ?? this.skin.colors.trim);
       f.fx.trail(`pet-trail-${this.id}`, 0.09, () =>
         f.fx.burst({
@@ -570,7 +610,7 @@ export class PetFollower {
           drag: 4,
         }),
       );
-    } else if (this.skin.trail && m === "float" && moving) {
+    } else if (this.skin.trail && this.gait.airborne && moving) {
       const color = colorNumber(this.skin.glow ?? this.skin.colors.trim);
       f.fx.trail(`pet-trail-${this.id}`, 0.09, () =>
         f.fx.burst({

@@ -144,7 +144,7 @@ const elVar = (c: CharacterId) =>
 export const ELEMENTS = [
   ...new Set(FIGHTERS.map((c) => CHARACTERS[c].element)),
 ];
-const rangeName = (c: CharacterId) =>
+export const rangeName = (c: CharacterId) =>
   attackRange(c) === "long"
     ? t("fighters.range.long")
     : t("fighters.range.close");

@@ -15,6 +15,18 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 <table>
 <tr>
 <td width="50%" valign="top">
+<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays: four big cards, each in its mode's colour (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids, Spire and Private room, each with its mode's colour on its icon.">
+<br><b>One tap to play</b><br>
+PLAY opens every mode at once: Quick Match, 2v2, free-for-all and Roulette, then bots, practice, raids, the Spire and private rooms.
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: the blue team's seats on the left, the red team's hidden picks as question marks on the right, Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its ultimate Leaf Storm's words opened below them, every fighter in two rows below and a 30-second pick clock on top.">
+<br><b>The pick room</b><br>
+Your side on the left, their hidden picks on the right, your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 <img src="docs/readme/roster.webp" alt="The Fighters screen: a grid of creature cards (Voltkit, Astrabun, Auralynx, Cindrake, Coilemur, Duskveil, Glacelle and more), each with its element badge, filters for the nine elements along the top, and Glacelle picked at the bottom with Details and Select.">
 <br><b>18 fighters, 9 elements</b><br>
 Two of each element, each with a basic attack, three skills and an ultimate that lights up the whole court. Tap any skill to see what it does.
@@ -22,7 +34,7 @@ Two of each element, each with a basic attack, three skills and an ultimate that
 <td width="50%" valign="top">
 <img src="docs/readme/duel.webp" alt="A one-on-one duel in Lily Marsh: Pyranda casts fire at Glacelle beside a lily pond that is about to surge, between hollow logs, with the round clock at the top and the skill buttons and joystick on the phone screen.">
 <br><b>Duels</b><br>
-Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Four courts, each with its own cover and its own trick.
+Best-of-five 1v1 against a player or a bot (Easy, Normal or Hard). Eight courts, from a bamboo dojo to a windswept canyon, each with its own cover and its own trick.
 </td>
 </tr>
 <tr>
@@ -34,7 +46,7 @@ Team up with a friend: partners who stick close hit harder. Searching alone? Bot
 <td valign="top">
 <img src="docs/readme/ffa.webp" alt="A four-player free-for-all in Sweet Kitchen: Blaze's Pyranda, Ink, Zap and Sunny between stove burners, a mixing bowl and cupcakes, the scores and round clock at the top and the warning 'Ring closing · stay inside'.">
 <br><b>Free-for-all</b><br>
-Three or four fighters, last one standing takes the round. Private rooms can add party rules like Turbo or Crown Hill.
+Three or four fighters, last one standing takes the round. Or Roulette: a random fighter for everyone each round, straight in, alone or with your party.
 </td>
 </tr>
 <tr>
@@ -65,7 +77,7 @@ Hundreds of skins in five rarities, all for coins you earn by playing. Try anyth
 <td valign="top">
 <img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a crown and a comet over its head, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
 <br><b>Pets</b><br>
-A Sproutling, Quillpup or Shellkin follows you everywhere. Its power helps against bots, raids and the Spire; against people it's just company.
+A Sproutling, Quillpup or Shellkin follows you everywhere: the first two flutter after you and land when you stop, the Shellkin plods along. Its power helps against bots, raids and the Spire; against people it's just company.
 </td>
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
@@ -87,7 +99,7 @@ English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean, each writ
 </tr>
 </table>
 
-The [player guide](docs/player-guide.md) has the details: modes, courts, party rules, controls, raids, the Plaza, the Shop and pets.
+The [player guide](docs/player-guide.md) has the details: modes, courts, match rules, controls, raids, the Plaza, the Shop and pets.
 
 ## For developers
 

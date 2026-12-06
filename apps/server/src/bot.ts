@@ -8,6 +8,8 @@ import {
   skillReady,
   COMBOS,
   hazardIn,
+  inHazard,
+  windBlowing,
   RING,
   ringRadius,
   hasMark,
@@ -56,6 +58,12 @@ export interface ExpertFlags {
   /** Plans a way out of marked blasts (mortars, creeping marks, bolts, flares). */
   dodgeMarks: boolean;
   /**
+   * On an opponent's Aftershock, where only moving hurts: creeps slower
+   * than the quake notices instead of walking out, and neither dashes nor
+   * jumps (a dash or jump there is a stun).
+   */
+  standQuakes?: boolean;
+  /**
    * At key moments, plays a few candidate actions about a second ahead on a
    * copy of the match and takes the best (bot-lookahead.ts). Expert only.
    */
@@ -65,6 +73,7 @@ export const EXPERT_FLAGS: (keyof ExpertFlags)[] = [
   "lookAway",
   "jumpSeeds",
   "dodgeMarks",
+  "standQuakes",
   "lookAhead",
 ];
 /**
@@ -481,6 +490,7 @@ export const EXPERT_PROFILE: Profile = {
     lookAway: true,
     jumpSeeds: true,
     dodgeMarks: true,
+    standQuakes: true,
     lookAhead: true,
   },
   style: EXPERT_STYLE,
@@ -1322,6 +1332,28 @@ export class BotBrain {
         else if (!escaping && !threat && !fleeWindup) input.dash = false;
       }
     }
+    // Expert: an opponent's Aftershock only hurts what moves. Creep, slower
+    // than it notices, rather than walk out, and don't dash or jump in it.
+    if (ex?.standQuakes) {
+      const quake = arena.zones.find(
+        (z) =>
+          z.ability.quake &&
+          z.until > t &&
+          arena.rivals(z.owner, me.id) &&
+          Math.hypot(z.x - me.x, z.y - me.y) < z.radius + RULES.radius + 40,
+      );
+      if (quake) {
+        const q = quake.ability;
+        const cap =
+          (q.quake!.move * 0.8) / ((q.tickInterval ?? 0.5) * character.speed);
+        const l = Math.hypot(dx, dy);
+        if (l > cap) {
+          dx = (dx / l) * cap;
+          dy = (dy / l) * cap;
+        }
+        input.jump = input.dash = false;
+      }
+    }
     // A lapse walks out of trouble but neither jumps nor dashes.
     if (lapse) input.jump = input.dash = false;
     input.dx = clamp(dx, -1, 1);
@@ -1618,8 +1650,12 @@ export class BotBrain {
       // Arena hazards: careful bots step out before a vent or surge fires.
       const clock = arena.arenaTime();
       for (const h of arena.layout().hazards)
-        if (Math.hypot(h.x - x, h.y - y) < h.radius + RULES.radius) {
+        if (inHazard(h, x, y, RULES.radius)) {
           if (h.kind === "pool") score -= 1;
+          // Ice: you can cross it, but you steer badly on it.
+          if (h.kind === "ice") score -= 0.5;
+          // A sand band blowing (or about to) throws your footing off.
+          if (h.kind === "wind" && windBlowing(h, clock)) score -= 1;
           if (clock >= 0 && hazardIn(h, clock) < h.warn + 0.3)
             score -= 6 * this.profile.dodge;
         }

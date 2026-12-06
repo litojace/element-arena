@@ -7,7 +7,7 @@ import { paintRingInlay } from "./raid-ring-pieces";
 import { engravedRing } from "./raid-emberwing-terrace";
 import { paintConstellationInlay } from "./raid-cloud-deck-pieces";
 import { paintAtriumInlay } from "./raid-prismatail-atrium";
-import { RAID_WORLDS, paintRaidWorld } from "./world-art";
+import { RAID_WORLDS, finishPainting, paintRaidWorld } from "./world-art";
 
 /**
  * The raid courts with their own world (world-art/): painted in code when a
@@ -101,4 +101,6 @@ export function paintIllustratedRaidFloor(
   c.roundRect(18, 18, W - 36, H - 36, 18);
   c.stroke();
   c.restore();
+  // Done now, while the arena loads, not during the fight's first frames.
+  finishPainting(c);
 }

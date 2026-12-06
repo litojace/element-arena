@@ -15,8 +15,6 @@
   /* A rail button's height. */
   --lobby-rail-btn: 56px;
   --lobby-cards: 272px;
-  /* The mode button (56px), the gap (8px) and PLAY (76px). */
-  --lobby-play-h: 140px;
   --lobby-glass: rgba(14, 26, 49, 0.84);
   --lobby-line: rgba(139, 174, 229, 0.25);
   position: fixed;
@@ -1124,66 +1122,13 @@
   color: var(--ui-dim) !important;
 }
 
-/* Mode and PLAY (bottom right). */
+/* PLAY (bottom right). */
 .lobby-play {
   right: var(--lobby-gutter-r);
   bottom: var(--lobby-bottom);
   display: grid;
   gap: 8px;
   width: var(--lobby-cards);
-}
-.lobby-mode {
-  display: grid;
-  grid-template-columns: 34px minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 10px;
-  height: 56px;
-  padding: 0 14px;
-  border: 1px solid var(--lobby-line);
-  border-radius: 14px;
-  background: var(--lobby-glass);
-  backdrop-filter: blur(6px);
-  text-align: left;
-}
-.lobby-mode-icon {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--ui-accent) 14%, transparent);
-  color: var(--ui-accent);
-}
-.lobby-mode-icon svg {
-  width: 20px;
-  height: 20px;
-}
-.lobby-mode-text {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-.lobby-mode-text b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font: 800 calc(18px * var(--text-scale, 1))/1 var(--font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.lobby-mode-text small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--ui-dim);
-  font-size: calc(11px * var(--text-scale, 1));
-}
-.lobby-mode-caret {
-  color: var(--ui-dim);
-  text-align: center;
-}
-.lobby-mode[aria-expanded="true"] .lobby-mode-caret {
-  transform: rotate(180deg);
 }
 .lobby-play-button {
   display: flex;
@@ -1299,85 +1244,6 @@
     0 3px 0 #b8781a,
     0 8px 18px rgba(0, 0, 0, 0.4);
 }
-/* The mode menu opens over the cards' column, exactly as wide, from 8px
-   above the mode button up to the row under the header at most
-   (--lobby-top); a longer list scrolls inside it. --lobby-play-h is the
-   mode button, the gap and PLAY. The cards step aside while it is open,
-   so they never show through the glass. */
-.lobby-mode-menu {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 8px);
-  display: grid;
-  gap: 4px;
-  box-sizing: border-box;
-  width: 100%;
-  max-height: calc(
-    100dvh - var(--lobby-top) - var(--lobby-bottom) - var(--lobby-play-h) - 8px
-  );
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 6px;
-  border: 1px solid var(--lobby-line);
-  border-radius: 16px;
-  background: rgba(14, 22, 42, 0.97);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
-}
-.lobby-mode-menu[hidden] {
-  display: none;
-}
-.lobby-layer:has(.lobby-mode-menu:not([hidden])) .lobby-cards {
-  visibility: hidden;
-}
-.lobby-mode-menu button[hidden] {
-  display: none;
-}
-.lobby-mode-menu button {
-  display: grid;
-  grid-template-columns: 22px minmax(0, 1fr);
-  align-items: center;
-  gap: 10px;
-  min-height: 46px;
-  padding: 6px 10px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: none;
-  text-align: left;
-}
-.lobby-mode-menu button svg {
-  width: 20px;
-  height: 20px;
-  color: var(--ui-accent);
-}
-.lobby-mode-menu button span {
-  display: grid;
-  gap: 2px;
-}
-.lobby-mode-menu b {
-  font: 800 calc(15px * var(--text-scale, 1))/1 var(--font-display);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-.lobby-mode-menu small {
-  color: var(--ui-dim);
-  font-size: calc(11px * var(--text-scale, 1));
-}
-.lobby-mode-menu button:hover,
-.lobby-mode-menu button:focus-visible {
-  border-color: var(--lobby-line);
-  background: rgba(255, 255, 255, 0.05);
-}
-.lobby-mode-menu [aria-checked="true"] {
-  border-color: var(--ui-accent);
-  background: color-mix(in srgb, var(--ui-accent) 10%, transparent);
-}
-.lobby-mode-more {
-  margin-top: 4px;
-  border-top: 1px solid var(--lobby-line) !important;
-  border-radius: 0 0 10px 10px !important;
-}
-
 /* Medium heights (small laptops, tablets): tighter rail, fewer cards. */
 @media (max-height: 760px) {
   .lobby-layer {
@@ -1387,12 +1253,6 @@
 /* Phones in landscape (and short windows): compact everything. */
 @media (max-height: 500px) {
   .lobby-layer {
-    /* Mode 42px, gap 6px, PLAY 50px: only here, where PLAY is 50px (below).
-       This was set from 760px down, where the block is still 140px, so
-       the mode menu's most height was 42px too much and a long list rose
-       over the header at 501-760px (found with ten modes listed, 26 Nov
-       2026). */
-    --lobby-play-h: 98px;
     /* 12px under the player card (42px from max(10px, safe area)), clear
        of a frame's star row hanging below it. */
     --lobby-top: calc(var(--hub-card-h) + 22px + var(--hub-drop, 0px));
@@ -1492,27 +1352,6 @@
   .lobby-spark {
     display: none;
   }
-  .lobby-mode {
-    grid-template-columns: 26px minmax(0, 1fr) 14px;
-    gap: 8px;
-    height: 42px;
-    padding: 0 10px;
-    border-radius: 12px;
-  }
-  .lobby-mode-icon {
-    width: 26px;
-    height: 26px;
-  }
-  .lobby-mode-icon svg {
-    width: 16px;
-    height: 16px;
-  }
-  .lobby-mode-text b {
-    font-size: calc(14px * var(--text-scale, 1));
-  }
-  .lobby-mode-text small {
-    font-size: calc(9px * var(--text-scale, 1));
-  }
   .lobby-play {
     gap: 6px;
   }
@@ -1523,10 +1362,6 @@
   }
   .lobby-play {
     --lobby-play-button-h: 50px;
-  }
-
-  .lobby-mode-menu button {
-    min-height: 38px;
   }
 }
 /* The shortest (320 px): two columns of full-size buttons. --lobby-rail is
@@ -1576,22 +1411,15 @@
     --lobby-cards: 178px;
   }
 }
-/* That 178 px column on a phone held sideways (667 px): the chosen mode's
-   hint ("1v1 · a player, or a bot") and a card's own line ("Next: Ember
-   Festival frame at tier 5") were cut to "…". They take up to two lines
-   here instead. The mode button grows from 42 to 46 px to hold two lines
-   of the 11 px floor (ui/phone-fit.css), a finger tall as well. Where that
-   would cost a card (the Spire card shown, a shorter phone), fitCards in
-   lobby-screen.ts sets .lobby-cards-tight (the cards' lines) and
-   .lobby-mode-tight (the mode's hint) and they keep one line; it gives
-   each back when it fits again once a card has stepped aside, the mode's
-   hint first.
-   Every phone held sideways, not only the narrowest: at 844 x 390 the
-   196 px column still cut the 27-letter hints ("A fair fight · best of …",
-   "Private room · best of …", "Choose a boss · 1–4 …": UI audit, 27 Nov
-   2026). */
+/* That 178 px column on a phone held sideways (667 px): a card's own line
+   ("Next: Ember Festival frame at tier 5") was cut to "…". It takes up to
+   two lines here instead. Where that would cost a card (the Spire card
+   shown, a shorter phone), fitCards in lobby-screen.ts sets
+   .lobby-cards-tight and the cards' lines keep one line; it gives them
+   back when they fit again once a card has stepped aside.
+   Every phone held sideways, not only the narrowest: the 196 px column at
+   844 x 390 cuts long lines too (UI audit, 27 Nov 2026). */
 @media (max-height: 500px) {
-  .lobby-layer:not(.lobby-mode-tight) .lobby-mode-text small,
   .lobby-layer:not(.lobby-cards-tight) .lobby-card > small {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -1601,9 +1429,6 @@
     line-height: 1.15;
     /* Two even lines, not "… at tier" over a lone "5". */
     text-wrap: balance;
-  }
-  .lobby-layer:not(.lobby-mode-tight) .lobby-mode {
-    height: 46px;
   }
 }
 :where(:root[data-motion="reduced"]) .lobby-play-button::after {
@@ -1963,7 +1788,7 @@ body.hub-active #account-coins > * {
 /* A bot match's level (lobby-screen.ts AI_LEVELS): its name in its colour,
    green, amber, red, and 1 to 3 pips after it, so the level reads without
    the colour too. The name keeps its row's case and size. */
-/* Doubled: the menu's ".lobby-mode-menu button span" makes spans grids. */
+/* Doubled, so a row's span rules (a grid) never override it. */
 .ai-level.ai-level {
   --ai: #5fd38a;
   display: inline;
@@ -1992,12 +1817,4 @@ body.hub-active #account-coins > * {
 }
 .ai-pips > i.on {
   background: var(--ai);
-}
-/* The mode box on the narrowest phones (a 178 px column): the level's name
-   in its colour says it; with the pips after it the title was cut to
-   "NORMAL…" (UI audit, 27 Nov 2026). The mode menu's rows keep them. */
-@media (max-width: 760px) and (max-height: 500px) {
-  .lobby-mode .ai-pips {
-    display: none;
-  }
 }

@@ -246,16 +246,14 @@ test("a tap on another player's picture in a room reports it, after asking", asy
   await expect
     .poll(async () => {
       await page.evaluate(() => (window as any).__push());
-      return page.locator(".room-screen .roster-room").count();
+      return page.locator(".room-screen .pick-room").count();
     })
     .toBe(1);
   // Your own seat isn't reportable; theirs is.
   await expect(
-    page.locator(".room-seats [data-me] [data-room-report-photo]"),
+    page.locator(".pick-room [data-me] [data-room-report-photo]"),
   ).toHaveCount(0);
-  const theirs = page.locator(
-    `.room-seats [data-room-report-photo="${PHOTO}"]`,
-  );
+  const theirs = page.locator(`.pick-room [data-room-report-photo="${PHOTO}"]`);
   await expect(theirs.locator("img.portrait-avatar")).toHaveAttribute(
     "src",
     new RegExp(`/api/avatar-photo/${PHOTO}$`),

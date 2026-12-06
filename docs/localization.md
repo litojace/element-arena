@@ -29,6 +29,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Server messages (errors, toasts the server words)                               | translated |
 | Updates, full screen help, invitations, sharing, Credits (`misc`)               | translated |
 | Spire (climb, floors, blessings, briefings, battle HUD line, results)           | translated |
+| PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)   | translated |
 | The age gate's statements, account deletion messages                            | English    |
 | Privacy policy, terms, store listings                                           | English    |
 

@@ -633,8 +633,14 @@ export interface PetMoveInput {
   speed: number;
   /** Faces right (the art faces left). */
   flip: boolean;
-  /** Off the ground (floating, mid-hop): its feet hang. */
+  /** Off the ground (flying, mid-hop): its feet hang. */
   airborne: boolean;
+  /**
+   * How far into flight it is (pets/pet-gait.ts), 0 on the ground to 1
+   * aloft: a flier's feet hang and its arms or ears beat as wings. Left
+   * out, `airborne` alone decides (its feet hang, nothing beats).
+   */
+  air?: number;
   /** A trick under way, and how far through it (0–1). */
   trick: PetTrick | null;
   trickP: number;
@@ -884,11 +890,12 @@ export class PetAnimator {
       fr = step(Math.PI);
     Object.assign(P.footL, { x: fl.x, y: fl.y });
     Object.assign(P.footR, { x: fr.x, y: fr.y });
-    if (i.airborne) {
+    const air = clamp(i.air ?? (i.airborne ? 1 : 0), 0, 1);
+    if (air) {
       // Feet hang and paddle a little in the air.
       const d = Math.sin(t * 5) * 0.8;
-      P.footL.y += 1.2 + d;
-      P.footR.y += 1.2 - d;
+      P.footL.y += (1.2 + d) * air;
+      P.footR.y += (1.2 - d) * air;
     }
     // Eyes: blink, look (from the side, a glance along its way).
     P.eyes.sy = 1 - blink * 0.88;
@@ -950,6 +957,28 @@ export class PetAnimator {
       P.head.y += breath * 0.35;
       P.head.r = this.gaze * -0.05;
       P.tail.r = Math.sin(t * (moving ? 8 : 3)) * 0.12 * (0.4 + w);
+    }
+
+    // ---- flying (a flier, its person on the move: pet-gait.ts) ----
+    const flying = i.air !== undefined && !trick ? air : 0;
+    if (flying) {
+      const beat = Math.sin(t * 17);
+      // Each beat lifts it a hair.
+      P.body.y -= (0.4 + beat * 0.5) * flying;
+      if (species === "sproutling") {
+        // Its leafy arms beat like wings; the sprout flutters.
+        P.armL.r += (0.75 + beat * 0.55) * flying;
+        P.armR.r -= (0.75 + beat * 0.55) * flying;
+        P.top.r += Math.sin(t * 23) * 0.12 * flying;
+      }
+      if (species === "quillpup") {
+        // Its big ears are its wings; arms tucked, tail streaming behind.
+        P.earL.r -= (0.3 + beat * 0.35) * flying;
+        P.earR.r += (0.3 + beat * 0.35) * flying;
+        P.armL.r += 0.35 * flying;
+        P.armR.r -= 0.35 * flying;
+        P.tail.r += (side ? 0.35 : 0.1) * flying;
+      }
     }
 
     // ---- its own moves ----

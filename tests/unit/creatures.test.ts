@@ -3,6 +3,7 @@ import { skillPreview } from "../../apps/client/src/skills-window";
 import { expect, it } from "vitest";
 import {
   CHARACTERS,
+  maxHealth,
   FIGHTER_IDS,
   characterSchema,
   normalizeCharacterId,
@@ -224,15 +225,15 @@ it("applies counter, barrier and grounded area counterplay on the server", () =>
     p = guard.players[0];
   guard.cast(p, CHARACTERS.auralynx.skills[2]);
   guard.damage(p, 20, "two");
-  expect(p.hp).toBe(CHARACTERS.auralynx.health - 10);
-  expect(guard.players[1].hp).toBe(CHARACTERS.voltkit.health - 4);
+  expect(p.hp).toBe(maxHealth("auralynx", "duel") - 10);
+  expect(guard.players[1].hp).toBe(maxHealth("voltkit", "duel") - 4);
   const shield = duel("mystowl"),
     m = shield.players[0];
   shield.cast(m, CHARACTERS.mystowl.skills[2]);
   shield.damage(m, 20, "two");
   // Wing Cloak lets 40% of the hit through.
-  expect(m.hp).toBe(CHARACTERS.mystowl.health - 20 * 0.4);
-  expect(shield.players[1].hp).toBe(CHARACTERS.voltkit.health);
+  expect(m.hp).toBe(maxHealth("mystowl", "duel") - 20 * 0.4);
+  expect(shield.players[1].hp).toBe(maxHealth("voltkit", "duel"));
   const field = duel("voltkit"),
     q = field.players[1];
   q.jumpUntil = field.time + 1;
