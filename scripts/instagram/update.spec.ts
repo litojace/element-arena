@@ -113,6 +113,11 @@ for (const name of SHOTS.filter(
         await page.click('[data-ui-section="pets"]');
         await expect(page.locator(".pet-grid .ui-tile")).toHaveCount(21);
         await settle(page);
+        // Pets blink: a few frames a moment apart, to pick one with eyes open.
+        for (let f = 0; f < 6; f++) {
+          await page.waitForTimeout(f ? 700 : 900);
+          writeFileSync(`${OUT}/${name}-${f}.png`, await page.screenshot());
+        }
       } else if (name === "plaza-pet") {
         await openPlaza(page);
         expect(await lookShown(page)).toBe("poster");

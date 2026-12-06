@@ -932,7 +932,7 @@ function newsSlides(id) {
       3,
       EL.nature,
       `<div class="chip">Pets</div><h1>A friend at your heels.</h1>`,
-      newsShot("pets.png"),
+      newsShot("pets-1.png"),
       pts([
         [
           Object.keys(PETS).length,
@@ -996,7 +996,7 @@ function newsSlides(id) {
         flow(
           "story",
           `<div class="chip">Update</div><h1>Pets, dens and five heritage sets.</h1>`,
-          newsShot("pets.png", 470),
+          newsShot("pets-1.png", 470),
           `<p>Swipe through our latest post for everything new. <b>Link in bio.</b></p>${PLAY}`,
           GUIDE_CSS + `h1 { font-size: 112px; }`,
         ),
@@ -1025,7 +1025,7 @@ function petSlides(id) {
       1,
       EL.nature,
       `<div class="chip">New · Pets · swipe →</div><h1>Meet the pets.</h1>`,
-      newsShot("pets.png", 460),
+      newsShot("pets-1.png", 460),
       `<p>${species
         .map((p) => p.name)
         .join(", ")
