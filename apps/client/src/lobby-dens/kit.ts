@@ -19,6 +19,19 @@ export const INK = "#0d0d0f",
   HOT = "#e0143a",
   MINT = "#57d977",
   SKY = "#a8e1f6";
+/**
+ * How far past its 1600×720 box a den is drawn: the Lobby's camera
+ * (camera.ts DEN_BOUNDS) pulls back with a party and shows this much more
+ * room, floor below and wall to the sides and above. Full-width pieces
+ * (the wall, its bands, the floor) run from X0 to X1 (WIDE), the wall up to
+ * Y0 and the floor down to Y1.
+ */
+export const X0 = -400,
+  X1 = 2000,
+  Y0 = -300,
+  Y1 = 1000;
+/** A full-width shape's x and width, X0 to X1. */
+export const WIDE = `x="${X0}" width="${X1 - X0}"`;
 /** An ink outline. */
 export const K = `stroke="${INK}"`;
 
@@ -59,9 +72,9 @@ export const moves = (cls: string, delay = 0) =>
 const DEFS = `<defs>
 <pattern id="den-ht" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.7" fill="${INK}" fill-opacity=".16"/></pattern>
 <pattern id="den-htl" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1.6" fill="#fff" fill-opacity=".22"/></pattern>
-<linearGradient id="den-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".32"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient>
-<linearGradient id="den-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity=".28"/><stop offset=".12" stop-color="${INK}" stop-opacity=".04"/><stop offset="1" stop-color="${INK}" stop-opacity=".22"/></linearGradient>
-<radialGradient id="den-vig" cx=".5" cy=".55" r=".75"><stop offset=".55" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".3"/></radialGradient>
+<linearGradient id="den-top" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="220"><stop offset="0" stop-color="${INK}" stop-opacity=".32"/><stop offset="1" stop-color="${INK}" stop-opacity="0"/></linearGradient>
+<linearGradient id="den-floor" gradientUnits="userSpaceOnUse" x1="0" y1="460" x2="0" y2="${Y1}"><stop offset="0" stop-color="${INK}" stop-opacity=".28"/><stop offset=".058" stop-color="${INK}" stop-opacity=".04"/><stop offset=".481" stop-color="${INK}" stop-opacity=".22"/><stop offset="1" stop-color="${INK}" stop-opacity=".34"/></linearGradient>
+<radialGradient id="den-vig" gradientUnits="userSpaceOnUse" cx="800" cy="253" r="1200" gradientTransform="matrix(1 0 0 .2875 0 180.3)"><stop offset=".55" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".3"/></radialGradient>
 <radialGradient id="den-glow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".75"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/></radialGradient>
 <radialGradient id="den-fire"><stop offset="0" stop-color="#ffb347" stop-opacity=".55"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
 <radialGradient id="den-tint"><stop offset="0" stop-color="${GOLD}" stop-opacity=".55"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient>
@@ -138,7 +151,7 @@ export const svg = (inner: string, c: Palette) =>
   `<svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false" style="--den-w:${c.w};--den-wd:${c.wd};--den-wh:${c.wh};--den-wo:${c.wo};--den-wo2:${c.wo2}">${DEFS}${thinInk(inner)}</svg>`;
 
 /** The ceiling's shadow and the corners. */
-export const wallShade = `<rect width="1600" height="220" fill="url(#den-top)"/><rect width="1600" height="460" fill="url(#den-vig)"/>`;
+export const wallShade = `<rect ${WIDE} y="${Y0}" height="${220 - Y0}" fill="url(#den-top)"/><rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-vig)"/>`;
 /**
  * The floor itself, flat under the party: planks, tiles, sand, a rug, a mat,
  * sunlight on it. Everything else that stands on the floor stands behind
@@ -161,7 +174,7 @@ export const placed = (
   `<g transform="translate(${n(to[0] - s * from[0])} ${n(to[1] - s * from[1])})${s === 1 ? "" : ` scale(${s})`}">${markup}</g>`;
 /** The floor's depth and the wall's foot. */
 export const floorShade = ground(
-  `<rect y="460" width="1600" height="260" fill="url(#den-floor)"/><path d="M0 460H1600" ${K} stroke-width="8"/>`,
+  `<rect ${WIDE} y="460" height="${Y1 - 460}" fill="url(#den-floor)"/><path d="M${X0} 460H${X1}" ${K} stroke-width="8"/>`,
 );
 export const shadow = (cx: number, cy: number, rx: number, ry = rx * 0.18) =>
   `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" fill="${INK}" opacity=".2"/>`;
@@ -244,9 +257,11 @@ export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
 /** Planks running away from you, in the den's wood. */
 export function woodFloor(seed: number, base = "wo") {
   const r = rng(seed);
-  let s = `<rect class="${base}" y="460" width="1600" height="260"/>`;
-  for (let i = -13; i <= 13; i++)
-    s += `<path d="M${800 + i * 66} 460 L${800 + i * 236} 720" ${K} stroke-opacity=".22" stroke-width="3"/>`;
+  let s = `<rect class="${base}" ${WIDE} y="460" height="${Y1 - 460}"/>`;
+  // Seams run from the wall straight at you, on past the old box's edge.
+  const wide = (Y1 - 460) / 260;
+  for (let i = -19; i <= 19; i++)
+    s += `<path d="M${800 + i * 66} 460 L${n(800 + i * (66 + 170 * wide))} ${Y1}" ${K} stroke-opacity=".22" stroke-width="3"/>`;
   for (let i = -12; i <= 12; i++) {
     const y = 480 + r() * 200,
       t = (y - 460) / 260,
@@ -254,9 +269,17 @@ export function woodFloor(seed: number, base = "wo") {
       x = 800 + i * w + w * 0.15;
     s += `<path d="M${n(x)} ${n(y)}h${n(w * 0.5)}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>`;
   }
-  [520, 600, 690].forEach(
+  // Shines on the planks nearer you (drawn after, so the old ones stay put).
+  for (let i = -10; i <= 10; i++) {
+    const y = 730 + r() * (Y1 - 760),
+      t = (y - 460) / 260,
+      w = 66 + 170 * t,
+      x = 800 + i * w + w * 0.15;
+    s += `<path d="M${n(x)} ${n(y)}h${n(w * 0.5)}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>`;
+  }
+  [520, 600, 690, 800, 930].forEach(
     (y) =>
-      (s += `<path d="M0 ${y}H1600" ${K} stroke-opacity=".12" stroke-width="3"/>`),
+      (s += `<path d="M${X0} ${y}H${X1}" ${K} stroke-opacity=".12" stroke-width="3"/>`),
   );
   return ground(s) + floorShade;
 }

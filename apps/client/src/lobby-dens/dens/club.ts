@@ -25,12 +25,17 @@ import {
   moves,
   n,
   pennants,
+  plant,
   shadow,
   svg,
   wallShade,
   woodFloor,
   ground,
   placed,
+  WIDE,
+  X0,
+  X1,
+  Y0,
 } from "../kit";
 
 const CAB = "#2b3566",
@@ -52,17 +57,19 @@ function wainscot() {
   let edge = "",
     lit = "",
     dark = "";
-  for (let i = 0; i < 12; i++) {
+  // Panels on past the old box's edges (i -3 and 12 to 14), for the camera.
+  for (let i = -3; i < 15; i++) {
     const x = 12 + i * 134;
     edge += `M${x} 368h112v60h-112Z`;
     lit += `M${x + 3} 425V371h106`;
     dark += `M${x + 8} 422h98V376`;
   }
-  return `<rect class="wd" y="340" width="1600" height="120"/>
-<path d="M0 384c200-6 420 8 640 0s500-6 960 2M0 404c260 6 520-6 800 0s560 6 800-2M0 420c300-4 600 6 900 0s480-4 700 2" fill="none" ${K} stroke-opacity=".12" stroke-width="2"/>
+  const grain = `M0 384c200-6 420 8 640 0s500-6 960 2M0 404c260 6 520-6 800 0s560 6 800-2M0 420c300-4 600 6 900 0s480-4 700 2`;
+  return `<rect class="wd" ${WIDE} y="340" height="120"/>
+${[0, -1600, 1600].map((dx) => `<path${dx ? ` transform="translate(${dx} 0)"` : ""} d="${grain}" fill="none" ${K} stroke-opacity=".12" stroke-width="2"/>`).join("")}
 <path d="${edge}" fill="${INK}" fill-opacity=".05" ${K} stroke-opacity=".32" stroke-width="2.5"/><path d="${lit}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="3"/><path d="${dark}" fill="none" ${K} stroke-opacity=".16" stroke-width="3"/>
-<rect class="wo2" y="434" width="1600" height="26"/><path d="M0 437H1600" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><path d="M0 434H1600" ${K} stroke-width="3"/>
-<rect class="wo" y="338" width="1600" height="16" ${K} stroke-width="4"/><path d="M0 343H1600" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M0 358H1600" ${K} stroke-opacity=".25" stroke-width="5"/>`;
+<rect class="wo2" ${WIDE} y="434" height="26"/><path d="M${X0} 437H${X1}" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><path d="M${X0} 434H${X1}" ${K} stroke-width="3"/>
+<rect class="wo" ${WIDE} y="338" height="16" ${K} stroke-width="4"/><path d="M${X0} 343H${X1}" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M${X0} 358H${X1}" ${K} stroke-opacity=".25" stroke-width="5"/>`;
 }
 
 /** A curtain hanging from the rod; `m` mirrors it to the right side. */
@@ -161,7 +168,7 @@ ${curtain(false, 0)}${curtain(true, -2.1)}
 ${[206, 224, 244, 262, 486, 504, 524, 542].map((x) => `<circle cx="${x}" cy="114" r="5" fill="none" ${K} stroke-width="2.5"/>`).join("")}
 <circle cx="186" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="562" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="183" cy="109" r="3" fill="#fff" opacity=".7"/><circle cx="559" cy="109" r="3" fill="#fff" opacity=".7"/>`;
 
-  const lampTop = `<circle cx="118" cy="212" r="130" fill="url(#den-glow)"/>`;
+  const lampTop = `<circle cx="96" cy="212" r="130" fill="url(#den-glow)"/>`;
   const lamp = `${shadow(122, 522, 44, 8)}<path d="M118 262V512" ${K} stroke-width="7" stroke-linecap="round"/><path d="M116 270V506" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
 <path d="M84 520a34 9 0 0 1 68 0Z" fill="${INK}"/><path d="M96 514h20" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M150 518C178 522 186 500 178 472S176 444 172 442" fill="none" ${K} stroke-width="3" stroke-linecap="round"/>
@@ -278,21 +285,26 @@ ${[
 
   const comic = `${shadow(214, 694, 56, 6)}<g transform="translate(214 684) rotate(-6)"><path d="M-52 -10L0 -18 52 -10 48 12 0 6-48 12Z" fill="${PAPER}" ${K} stroke-width="3.5" stroke-linejoin="round"/><path d="M0 -18V6" ${K} stroke-width="2"/><path d="M-44 -6l18-3v8l-18 3ZM-22 -10l18-3v8l-18 3ZM-42 4l36-6v4l-36 6ZM6 -13l18 3v8l-18-3ZM28 -9l18 3v8l-18-3ZM6 -1l38 6v4l-38-6Z" fill="${SKY}" ${K} stroke-width="1.2"/><path d="M-22 -10l18-3v8l-18 3Z" fill="${GOLD}"/><path d="M28 -9l18 3v8l-18-3Z" fill="#ff8fb1"/></g>`;
 
+  // Past the old box's left edge (the camera shows it with a party): a
+  // framed pennant over the beanbag's corner.
+  const frame = `<rect x="-292" y="168" width="150" height="118" fill="${INK}" opacity=".14"/><rect x="-300" y="160" width="150" height="118" rx="3" class="wo2" ${K} stroke-width="5"/><rect x="-288" y="172" width="126" height="94" fill="${SKY}" ${K} stroke-width="2.5"/><path d="M-270 190L-178 214L-270 246Z" fill="${HOT}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-262 204l40 10" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/><path d="M-284 176h118" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><circle cx="-225" cy="150" r="4" fill="${INK}"/><path d="M-225 150L-290 160M-225 150L-160 160" ${K} stroke-width="2"/>`;
+
   // The flags run from a nail right of the curtain rod to a nail left of the
   // shelf, above the clock and the board; nothing hangs in front of them.
   return svg(
     `${defs}
-<rect class="w" width="1600" height="460"/><rect width="1600" height="340" fill="url(#den-cw)"/><rect width="1600" height="340" fill="url(#den-ht)" opacity=".35"/>
-${wainscot()}${placed(socket, [0, 0], [0, -24])}
+<rect class="w" ${WIDE} y="${Y0}" height="${460 - Y0}"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-cw)"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-ht)" opacity=".35"/>
+${wainscot()}${placed(socket, [0, 0], [-22, -24])}
 ${wallShade}${lampTop}
 ${window_}
 ${pennants(578, 1302, 102, 7, 11)}<circle cx="578" cy="102" r="5" fill="${INK}"/><circle cx="1302" cy="102" r="5" fill="${INK}"/>
 ${clock(800, 226, 44)}
-${board}${shelf}
+${board}${placed(shelf, [0, 0], [146, 0])}
 ${woodFloor(7)}<path d="M150 540c8-3 14 0 18 3M640 504c6-2 10 0 12 2M1060 512c8-2 12 0 15 3M1180 668c10-3 16 0 20 4M560 690c10-3 18 0 22 4" fill="none" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 ${ground(`${rug}<path d="M300 466L604 466L770 646L380 646Z" fill="#fff6d8" opacity=".17"/>`)}${dust}
-${placed(lamp, [118, 522], [118, 498])}${board2}<path d="M1499 221h13v239h-13Z" fill="${INK}" opacity=".14"/>${placed(arcade, [1414, 620], [1430, 500], 0.72)}
-${placed(comic, [214, 694], [266, 497], 0.8)}${placed(beanbag, [364, 678], [386, 496], 0.8)}${placed(can, [492, 672], [482, 494], 0.85)}`,
+${placed(lamp, [118, 522], [96, 498])}${placed(board2, [1252, 478], [1716, 478])}${placed(`<path d="M1499 221h13v239h-13Z" fill="${INK}" opacity=".14"/>`, [0, 0], [146, 0])}${placed(arcade, [1414, 620], [1560, 500], 0.72)}
+${frame}${plant(1868, 500, 0.8, HOT, -1.3)}
+${placed(comic, [214, 694], [-176, 497], 0.8)}${placed(beanbag, [364, 678], [-24, 496], 0.8)}${placed(can, [492, 672], [-118, 494], 0.85)}`,
     {
       w: "#efe2c6",
       wd: "#b8875a",
