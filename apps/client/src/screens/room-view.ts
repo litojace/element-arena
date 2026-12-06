@@ -78,6 +78,10 @@ export interface RoomData {
   watchers: string[];
   /** The ⋯ menu (settings, invite, leave) is open. */
   menu?: boolean;
+  /** In Rooms' public list (rooms-browser.ts), and whether it is locked. */
+  listed?: { locked: boolean };
+  /** A custom room a player made: its matches don't move rank. */
+  unranked?: boolean;
 }
 
 export { firstTo, TEAM_NAMES };
@@ -324,6 +328,24 @@ export function more(d: RoomData, o: { leave?: boolean } = {}) {
     ...(d.watch || full
       ? []
       : [item("invite", "add-friend", t("hub.room.menu.invite"))]),
+    // The host of a listed room (Rooms): bots in the empty seats, once
+    // everyone is ready (2v2, Free-for-all), and Remove for each player.
+    ...(d.host && d.listed && !full && d.mode !== "duel" && d.mode !== "raid"
+      ? [item("bots", "bot", t("hub.room.bots"))]
+      : []),
+    ...(d.host && d.listed
+      ? d.seats
+          .filter((s) => !s.me)
+          .map((s) =>
+            // Red: it can't be taken back (main.ts asks first).
+            item(
+              `kick:${s.id}`,
+              "block",
+              t("hub.room.kick", { name: s.name }),
+              true,
+            ),
+          )
+      : []),
     // The pick room has its own red Leave beside the menu: one control
     // for one job (CLAUDE.md, design rule 6), so its menu leaves it out.
     ...(o.leave === false

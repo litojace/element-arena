@@ -298,7 +298,8 @@ for (const view of [
       await expect(last).toHaveAttribute("data-play", "room");
       await last.click();
       await expect(page.locator(".play-modes")).toHaveCount(0);
-      await expect(page.locator("#home-play-panel")).toBeVisible();
+      // Rooms (rooms-browser.ts) opens.
+      await expect(page.locator(".rooms-screen")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -1377,7 +1378,8 @@ test("PLAY has a drawn icon (no emoji), stands out by its shadow, and only its g
       const drawn = (s: CSSStyleDeclaration) =>
         s.content !== "none" && s.display !== "none";
       return {
-        text: play.textContent!.trim(),
+        // The word; "Choose a mode" is its second line (rooms-browser.ts).
+        text: play.querySelector(".lobby-play-label > b")!.textContent!.trim(),
         icon: !!play.querySelector("svg path"),
         sweepShown: drawn(sweep) && sweep.animationName !== "none",
         glowShown: drawn(glow) && glow.animationName !== "none",

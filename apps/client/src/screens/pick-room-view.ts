@@ -391,6 +391,11 @@ function clock(d: PickRoomData) {
 export function pickRoomMarkup(d: PickRoomData) {
   const r = d.room;
   const [mine, theirs] = sides(r, d);
-  const kicker = `${r.arcade ? `${esc(r.arcade.name)} · ` : ""}${firstTo(r.rounds)}`;
+  // Custom rooms don't move rank (owner, 5 Dec 2026): their kicker says
+  // so instead of the rounds, which the 0/N beside it already shows (both
+  // on one line was too long for a phone).
+  const kicker = r.unranked
+    ? t("hub.rooms.unranked")
+    : `${r.arcade ? `${esc(r.arcade.name)} · ` : ""}${firstTo(r.rounds)}`;
   return `<section class="pick-room" data-room-mode="${r.mode}" aria-label="${esc(t("hub.room.aria", { mode: MODE_NAMES[r.mode] }))}"><header class="pr-top"><div class="pr-mode"><span class="pr-kicker">${kicker}</span><b class="pr-mode-name">${MODE_NAMES[r.mode]}</b></div>${clock(d)}<div class="pr-top-end"><div class="pr-menu">${more(r, { leave: false })}</div>${r.host && r.mode === "teams" ? `<button type="button" class="pr-shuffle" id="shuffle" data-room-shuffle aria-label="${t("hub.room.shuffle")}" title="${t("hub.room.shuffle")}">${menuIcon("shuffle")}</button>` : ""}<button type="button" class="pr-leave" id="leave" data-pick-leave aria-label="${t("fighters.room.leave")}" title="${t("fighters.room.leave")}">${menuIcon("leave")}</button></div></header><section class="pr-side ${mine.cls} is-mine" aria-label="${esc(mine.title)}"><h3 class="pr-side-title">${esc(mine.title)}</h3><div class="pr-seats">${mine.body}</div>${petNote(d)}${r.teamUp}</section><section class="pr-center${r.random ? " is-roulette" : ""}">${r.random ? roulette(d) : `${show(d)}${grid(d)}`}</section><section class="pr-side ${theirs.cls} is-theirs" aria-label="${esc(theirs.title)}"><h3 class="pr-side-title">${esc(theirs.title)}</h3><div class="pr-seats">${theirs.body}</div>${r.random ? "" : `<p class="pr-hidden-note">${t("hub.pick.hiddenNote")}</p>`}</section></section>`;
 }
