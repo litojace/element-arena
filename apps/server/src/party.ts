@@ -2,6 +2,7 @@ import { randomInt } from "node:crypto";
 import type { RaidLoadout } from "../../../packages/shared/src/raid.js";
 import type { ChampionLook } from "../../../packages/shared/src/shop.js";
 import type { DenId } from "../../../packages/shared/src/lobby-dens.js";
+import type { PetSpecies } from "../../../packages/shared/src/pets.js";
 
 /**
  * Parties before a room (hub redesign phase 2b). Friends gather on the Lobby
@@ -34,6 +35,8 @@ export interface PartyAppearance {
   avatar?: string | null;
   /** The den they stand in (lobby-dens.ts): guests see the leader's. */
   den?: DenId;
+  /** The pet they take along (arena_my_pet): its look only; null: none. */
+  pet?: { species: PetSpecies; skin: string } | null;
 }
 export interface Party {
   /** Six characters, so an invitation looks like a room invitation. */
