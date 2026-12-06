@@ -4,6 +4,9 @@
  * in #1007). Every tree canopy's and bush's dark rim, a pine's outline and
  * a trunk's outline are drawn at this share of the width they were drawn
  * at before: the same pen as the Lobby dens (lobby-dens/kit.ts INK_LINE).
+ * The grey boulders on the grass (GFX.rock) take it too (owner, 6 Dec:
+ * "viền đá luôn"). The path cobbles and the pond's bank stones have no dark
+ * outline, only a slightly darker shaded side, so nothing changes there.
  *
  * Only these: the Plaza's other lines (the dock, lamps, benches, houses)
  * keep their widths, as thinning them made no visible difference (owner,

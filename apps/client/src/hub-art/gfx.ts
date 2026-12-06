@@ -456,7 +456,7 @@ const GFX = (() => {
         g.fillStyle = vg(g, -w * 0.5, 4, "#d9dde6", "#9aa1b2", "#6e7487");
         g.fill();
         g.strokeStyle = "#4a4f62";
-        g.lineWidth = 2;
+        g.lineWidth = rim(2);
         g.stroke();
         g.save();
         path();

@@ -124,7 +124,9 @@ open to change.
   bush's dark rim, a pine's outline and a trunk's outline are drawn at
   `TREE_LINE` (0.6) of their old widths (`apps/client/src/hub-art/tree-line.ts`,
   applied in `hub-art/gfx.ts` `canopy()`, `bush()`, `pine()` and
-  `trunk()`). The owner saw 1.0, 0.8, 0.6 and 0.5 side by side (#1007) and
+  `trunk()`), and the grey boulders on the grass (`rock()`; owner: "viền
+  đá luôn"). The path cobbles and the pond's bank stones have no dark
+  outline, only a slightly darker shaded side, so they stay. The owner saw 1.0, 0.8, 0.6 and 0.5 side by side (#1007) and
   chose 0.6: "làm cho mấy bụi cây luôn".
 - The rims are filled discs a little bigger than each leaf ball, not
   strokes: draw a new tree or bush rim as `r + rim(<old offset>)`, an

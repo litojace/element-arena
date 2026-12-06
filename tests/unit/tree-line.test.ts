@@ -108,4 +108,15 @@ describe("the Plaza's trees and bushes", () => {
     expect(strokes).toContain(rim(5));
     expect(strokes).not.toContain(5);
   });
+
+  it("draw a boulder's outline at 0.6", async () => {
+    const { GFX } = await import("../../apps/client/src/hub-art/gfx");
+    calls = [];
+    GFX.rock(404, 46);
+    const strokes = calls
+      .filter((c) => c.fn === "stroke")
+      .map((c) => c.lineWidth);
+    expect(strokes).toContain(rim(2));
+    expect(strokes).not.toContain(2);
+  });
 });
