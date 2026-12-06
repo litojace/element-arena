@@ -175,7 +175,6 @@ const lines: Lines<typeof hub> = {
   "hub.party.bar.aria": "내 파티: 멤버, 참가 권한, 준비 확인",
   "hub.party.chip.show": "파티 펼치기 ({n}/4)",
   "hub.party.chip.hide": "파티 접기",
-  "hub.party.chip.rejoin": "리더 방이 열려 있어요: 다시 들어가요",
   "hub.party.rejoin": "방 다시 들어가기",
   "hub.party.leave": "파티 나가기",
   "hub.party.size": "파티 · {n}/4",
@@ -275,6 +274,7 @@ const lines: Lines<typeof hub> = {
   "hub.drawer.bot": "AI 봇과 대전",
   "hub.drawer.practice": "솔로 연습 모드",
   "hub.drawer.inviteLogIn": "로그인하면 방 {code}에 바로 들어가요.",
+  "hub.play.picking": "모드 고르는 중",
   "hub.play.leaderStarts":
     "게임은 파티장이 시작해요. 혼자 하려면 파티를 나가 주세요.",
   "hub.play.partyRoom": "파티라면 방을 골라요: 1v1, 2v2, 개인전, 보스 레이드.",

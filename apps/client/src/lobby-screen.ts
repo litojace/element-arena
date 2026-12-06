@@ -339,6 +339,8 @@ export interface LobbyView {
   party: LobbyPartyMember[];
   /** Your party's room is open and you're not in it: Rejoin shows. */
   partyRoom?: boolean;
+  /** That room's mode, named under Rejoin room in PLAY's place. */
+  partyRoomMode?: "duel" | "teams" | "ffa" | "raid";
   /** You lead a party of two or more: "♛ You" under your fighter. */
   leading?: boolean;
   /** Party size including you (0: no party). */
@@ -620,7 +622,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
   ).join("")}</nav>
 <section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
-  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-chip" id="lobby-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="lobby-party-chip-faces"></span><span class="lobby-party-chip-count" id="lobby-party-chip-count"></span><span class="lobby-party-dot" id="lobby-party-dot" hidden></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
+  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-chip" id="lobby-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="lobby-party-chip-faces"></span><span class="lobby-party-chip-count" id="lobby-party-chip-count"></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
     <div class="lobby-slot-wrap" id="lobby-slot-0" hidden></div>
     <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle" data-preview-moves></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
@@ -647,7 +649,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
 <div class="lobby-play">
   <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
-  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b>${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button>
+  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b id="lobby-play-word">${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button><div class="lobby-play-status" id="lobby-play-status" role="status" hidden><b id="lobby-play-status-name"></b><small>${t("hub.play.picking")}</small></div>
 </div>`;
   document.body.append(layer);
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
@@ -965,16 +967,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const label = partyOpen
       ? t("hub.party.chip.hide")
       : t("hub.party.chip.show", { n: partySizeNow });
-    const rejoin = !partyOpen && rejoinNow;
-    const full = rejoin ? `${label}. ${t("hub.party.chip.rejoin")}` : label;
-    if (chip.getAttribute("aria-label") !== full) {
-      chip.setAttribute("aria-label", full);
-      chip.title = full;
+    if (chip.getAttribute("aria-label") !== label) {
+      chip.setAttribute("aria-label", label);
+      chip.title = label;
     }
-    $("lobby-party-dot").hidden = !rejoin;
   };
   let partySizeNow = 0;
-  let rejoinNow = false;
   const onPartyOutside = (event: PointerEvent) => {
     if (!partyOpen) return;
     const at = event.target as Element | null;
@@ -1468,10 +1466,32 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   return {
     update(view) {
+      // PLAY's place (owner, 6 Dec): in someone else's party it isn't
+      // yours to press. While the leader picks, a status card says so; once
+      // their room is open, PLAY is Rejoin room, the room's mode under it.
+      const play = $("lobby-play");
+      const member = !!view.host;
+      const rejoin = member && !!view.partyRoom;
+      play.hidden = member && !rejoin;
+      play.classList.toggle("is-rejoin", rejoin);
+      $("lobby-play-status").hidden = !play.hidden;
+      if (play.hidden)
+        setInner($("lobby-play-status-name"), escape(view.host!.name));
+      setInner(
+        $("lobby-play-word"),
+        rejoin ? t("hub.party.rejoin") : t("hub.play"),
+      );
+      const mode = rejoin ? (view.partyRoomMode ?? null) : null;
+      play.dataset.roomMode = mode ?? "";
+      setInner(
+        $("lobby-play-sub"),
+        mode ? t(`hub.mode.${mode}`) : t("hub.play.sub"),
+      );
       // "Choose a mode" under PLAY, unless PLAY goes straight in: a new
-      // player's coached bot match, or a member following their leader.
-      $("lobby-play-sub").hidden =
-        !!view.host || (!!view.guide?.active && !view.guide.done.bot);
+      // player's coached bot match. Rejoin's line names the room's mode.
+      $("lobby-play-sub").hidden = rejoin
+        ? !mode
+        : member || (!!view.guide?.active && !view.guide.done.bot);
       pet.set(view.pet);
       // The middle of the stage: your fighter, or your party's leader.
       const host = view.host;
@@ -1689,12 +1709,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       setInner($("lobby-party-chip-faces"), faces);
       setInner($("lobby-party-chip-count"), `${view.partySize}/4`);
       partySizeNow = view.partySize;
-      rejoinNow = !!view.partyRoom;
       syncPartyChip();
-      $("lobby-rejoin").hidden = !view.partyRoom;
-      // With Rejoin on the ticket, the party's part shows its count alone
-      // ("4/4") where the row is short (themes/poster/lobby-party-bar.css).
-      $("lobby-party-bar").classList.toggle("has-rejoin", !!view.partyRoom);
       setInner($("lobby-party-count"), `${view.partySize}/4`);
       // In place (ui/patch.ts): updates come often (friends online, the
       // economy) and the cards' pictures and progress bars stay as they are.

@@ -65,8 +65,10 @@ Stars): it is the lasting unit and rooms come and go under it.
   state (`room`). Members on the Lobby follow it at once; a member in
   another room follows between matches (lobby or results, never during a
   fight). A member who steps out of the party's room stays in the party
-  and gets **Rejoin room** on the party bar (PLAY does the same) instead of
-  being pulled back in. When the leader leaves the room, the party stays
+  and gets **Rejoin room** in PLAY's place (gold, the room's mode under it)
+  instead of being pulled back in. Before the leader opens a room, a member
+  sees a status card there instead of PLAY: "<leader> is picking a mode"
+  (owner, 6 Dec). When the leader leaves the room, the party stays
   together with no room until the leader opens the next one.
 - **A room invitation makes a party.** Joining a room through a friend's
   invitation puts you in that friend's party, so going back to the Lobby

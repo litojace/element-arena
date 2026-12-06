@@ -915,13 +915,6 @@
   font-size: 0.85em;
   opacity: 0.75;
 }
-.lobby-party-bar .lobby-rejoin {
-  background: var(--ui-accent);
-  color: #1b1405;
-}
-.lobby-party-bar .lobby-rejoin[hidden] {
-  display: none;
-}
 
 /* Cards on the right. */
 .lobby-cards {

@@ -176,7 +176,6 @@ const lines: Lines<typeof hub> = {
   "hub.party.bar.aria": "Nhóm của bạn: ai đang ở đây, ai được vào, điểm danh",
   "hub.party.chip.show": "Mở nhóm ({n}/4)",
   "hub.party.chip.hide": "Thu gọn nhóm",
-  "hub.party.chip.rejoin": "Phòng của trưởng nhóm đang mở: vào lại thôi",
   "hub.party.rejoin": "Vào lại phòng",
   "hub.party.leave": "Rời nhóm",
   "hub.party.size": "Nhóm · {n}/4",
@@ -276,6 +275,7 @@ const lines: Lines<typeof hub> = {
   "hub.drawer.practice": "Chế độ tập solo",
   "hub.drawer.inviteLogIn":
     "Đăng nhập để vào phòng {code}. Vào thẳng luôn nha.",
+  "hub.play.picking": "đang chọn chế độ",
   "hub.play.leaderStarts":
     "Trưởng nhóm sẽ bắt đầu trận. Muốn chơi một mình thì rời nhóm nha.",
   "hub.play.partyRoom":

@@ -4054,6 +4054,7 @@ function lobbyView() {
       !partyLeader() &&
       !myId &&
       (party?.members.length ?? 0) > 1,
+    partyRoomMode: party?.room?.mode,
     partySize: party?.members.length ?? 0,
     // Who is in the party, as themselves (their avatars), on its bar.
     partyFaces: (party?.members ?? []).map((m) => ({

@@ -1,12 +1,13 @@
-/* The party bar (faces, size, Rejoin room, Leave party) in the stage's
+/* The party bar (faces, size, Leave party) in the stage's
    bottom-left corner, on the row of PLAY (owner, 5 Dec: "dời party bar
    xuống góc trái dưới, canh theo đường xéo của panel trái"). Over the
    fighters' heads it covered the den's wall and clock.
 
    An ink ticket (owner, 5 Dec, "F1"): a round notch bitten out of each
    end, a perforation (cream dashes) between its parts, a hard red edge
-   under it. The party (faces and "PARTY · 2/4") is the ticket; Rejoin
-   room (gold words) and Leave party (a red stub) are its tear-off stubs.
+   under it. The party (faces and "PARTY · 2/4") is the ticket; Leave
+   party (a red stub) is its tear-off. Rejoin room is PLAY's own place for
+   a member (themes/poster/lobby.css, "PLAY's place in someone's party").
    Dark beside PLAY, so PLAY stays the one bright thing in the corner.
    As tall as PLAY and level with it. The bar shows only in a party, where
    the Lobby is folded (lobby-party.css). */
@@ -55,7 +56,7 @@
 }
 /* The ticket: faces and the party's size, cream; a tap opens the Party
    sheet. It gives way first when the row is short (the stubs keep their
-   words). The perforation after it, and after Rejoin, is a cream dash. */
+   words). The perforation after it is a cream dash. */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-open {
   flex: 0 1 auto;
   min-width: 0;
@@ -69,7 +70,7 @@
 :root[data-ui="poster"]
   .lobby-layer.is-folded
   .lobby-party-bar
-  > :is(.lobby-party-open, .lobby-rejoin) {
+  > .lobby-party-open {
   border-right: 3px dashed rgba(244, 234, 213, 0.55);
 }
 :root[data-ui="poster"]
@@ -78,19 +79,6 @@
   > button:not(.lobby-party-open) {
   flex: 0 0 auto;
   justify-content: center;
-}
-/* Two stubs side by side are one width (owner, 28 Nov: neighbours match):
-   the longest label's, Spanish "VOLVER A LA SALA" (162 px). One stub
-   alone keeps its own width. */
-:root[data-ui="poster"]
-  .lobby-layer.is-folded
-  .lobby-party-bar.has-rejoin
-  > button:not(.lobby-party-open, .lobby-party-chip) {
-  min-width: 10.8em;
-}
-:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-bar .lobby-rejoin {
-  background: none;
-  color: var(--gold);
 }
 /* Leave party, the last stub: red like every way out (owner, 5 Dec:
    --hot-fill, white icon and words; themes/poster/leave.css), with the
@@ -118,39 +106,9 @@
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-face.is-leader {
   border-color: var(--gold);
 }
-/* The party's count alone ("4/4"), for a ticket with Rejoin on it: the
-   faces already say whose party it is (the button's label names it). */
+/* The party's count alone ("3/4"), where its words don't fit (Japanese
+   on a short phone, below). */
 :root[data-ui="poster"] .lobby-layer .lobby-party-count {
-  display: none;
-}
-:root[data-ui="poster"]
-  .lobby-layer.is-folded
-  .lobby-party-bar.has-rejoin
-  #lobby-party-size {
-  display: none;
-}
-:root[data-ui="poster"]
-  .lobby-layer.is-folded
-  .lobby-party-bar.has-rejoin
-  .lobby-party-count {
-  display: inline;
-}
-/* With Rejoin on the ticket, Leave keeps its icon alone: a finger-square
-   stub, red (its label still names it). Faces, count, Rejoin and Leave
-   then fit beside PLAY on every phone, the island's insets too (371 px on
-   a 667 px phone). */
-:root[data-ui="poster"]
-  .lobby-layer.is-folded
-  .lobby-party-bar.has-rejoin
-  > button[data-lobby-action="leave-party"]:not(.lobby-party-open) {
-  min-width: 48px;
-  padding: 0;
-}
-:root[data-ui="poster"]
-  .lobby-layer.is-folded
-  .lobby-party-bar.has-rejoin
-  > [data-lobby-action="leave-party"]
-  span {
   display: none;
 }
 /* Japanese on a short phone: its Leave label is the longest (192 px), so
@@ -214,21 +172,6 @@
   > :not(.button-icon) {
   display: none;
 }
-/* Rejoin waiting while folded: a gold dot on the icon, so it isn't missed
-   (gold is what to press). */
-:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-dot {
-  position: absolute;
-  top: 8px;
-  left: 30px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: var(--gold);
-  box-shadow: 0 0 0 2px var(--ink);
-}
-:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-dot[hidden] {
-  display: none;
-}
 /* Unfolding: the parts slide out of the chip; Reduce motion snaps. */
 :root[data-ui="poster"]
   .lobby-layer.is-folded
@@ -248,8 +191,8 @@
   > * {
   animation: none;
 }
-/* Unfolded, the party's part keeps its words alone ("PARTY · 3/4 ▾", or
-   "4/4 ▾" beside Rejoin): the faces are the chip's (folded) and the
+/* Unfolded, the party's part keeps its words alone ("PARTY · 3/4 ▾"):
+   the faces are the chip's (folded) and the
    stage's, and the ticket then fits beside PLAY on a 667 px phone in every
    language. */
 :root[data-ui="poster"]

@@ -90,13 +90,12 @@ for (const size of SIZES)
         if (size.island) await setInsets(page, ISLAND);
         await party(page, c.count, c.leader);
         await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
-        // Folded first (owner, 6 Dec): the chip alone, a gold dot when
-        // Rejoin waits.
+        // Folded first (owner, 6 Dec): the chip alone. A member whose
+        // leader's room is open has Rejoin room in PLAY's place.
         await expect(page.locator("#lobby-party-chip")).toBeVisible();
         await expect(page.locator(".lobby-party-open")).toBeHidden();
-        await expect(page.locator("#lobby-party-dot")).toBeVisible({
-          visible: !c.leader,
-        });
+        if (!c.leader)
+          await expect(page.locator("#lobby-play")).toHaveClass(/is-rejoin/);
         await page.evaluate(() =>
           document.getElementById("toast")?.classList.remove("show"),
         );
@@ -111,9 +110,7 @@ for (const size of SIZES)
         // Unfolded: the whole ticket, measured below.
         await page.locator("#lobby-party-chip").click();
         await expect(page.locator(".lobby-party-open")).toBeVisible();
-        if (!c.leader)
-          await expect(page.locator("#lobby-rejoin")).toBeVisible();
-        // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
+        // The fake's "Room not found." (it keeps the room open to rejoin) isn't
         // what a player sees: the picture leaves it out.
         await page.evaluate(() =>
           document.getElementById("toast")?.classList.remove("show"),
@@ -252,7 +249,7 @@ for (const size of SIZES.filter((s) => s.width < 1000))
       await party(page, 4, false);
       await page.locator("#lobby-party-chip").click();
       await expect(page.locator("#lobby-golden")).toBeVisible();
-      // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
+      // The fake's "Room not found." (it keeps the room open to rejoin) isn't
       // what a player sees: the picture leaves it out.
       await page.evaluate(() =>
         document.getElementById("toast")?.classList.remove("show"),
@@ -332,3 +329,101 @@ test("the party chip unfolds and folds", async ({ browser }) => {
     await context.close();
   }
 });
+
+// PLAY's place in someone's party (owner, 6 Dec): while the leader picks,
+// a status card says who; once their room is open, PLAY is Rejoin room,
+// gold, its mode named under it. Every language reads in full on a small
+// phone and on a desktop.
+for (const size of [
+  { width: 667, height: 375, island: false },
+  { width: 852, height: 393, island: true },
+  { width: 1440, height: 900, island: false },
+])
+  for (const lang of ["en", "es", "vi", "zh-Hans", "ja", "ko"])
+    test(`PLAY's place for a member: picking, then Rejoin room (${lang}, ${size.width}x${size.height}${size.island ? " island" : ""})`, async ({
+      browser,
+    }, info) => {
+      const phone = size.width < 1000;
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: phone,
+        hasTouch: phone,
+      });
+      try {
+        const page = await context.newPage();
+        await page.addInitScript(
+          (l) => localStorage.setItem("ea-locale", l),
+          lang,
+        );
+        const errors = await openLobby(page);
+        await page.evaluate(() => {
+          (window as any).__reply = () => ({
+            ok: false,
+            error: "Room not found.",
+          });
+        });
+        if (size.island) await setInsets(page, ISLAND);
+        const members = [
+          { id: LEAD, name: "Leader", character: "tidefin" },
+          { id: ME, name: "tester", character: "voltkit" },
+          OTHERS[0],
+        ];
+        const fire = (room: unknown) =>
+          page.evaluate(
+            ([members, lead, room]) =>
+              (window as any).__sock.fire("party", {
+                code: "PARTY9",
+                leader: lead,
+                members,
+                ...(room ? { room } : {}),
+              }),
+            [members, LEAD, room] as const,
+          );
+        const fits = (sel: string) =>
+          page.locator(sel).evaluate((el) => {
+            const box = el.getBoundingClientRect();
+            const kids = [...el.querySelectorAll("b, small")].filter(
+              (k) => (k as HTMLElement).offsetWidth,
+            );
+            return {
+              h: box.height,
+              cut: kids
+                .filter((k) => k.scrollWidth > k.clientWidth + 1)
+                .map((k) => k.textContent),
+            };
+          });
+        await fire(null);
+        const status = page.locator("#lobby-play-status");
+        await expect(status).toBeVisible();
+        await expect(page.locator("#lobby-play")).toBeHidden();
+        await expect(status).toContainText("Leader");
+        await settle(page);
+        const s = await fits("#lobby-play-status");
+        expect(s.cut, "the status card reads in full").toEqual([]);
+        expect(s.h).toBeGreaterThanOrEqual(44);
+        await snap(
+          page,
+          info,
+          `member-picking-${lang}-${size.width}x${size.height}`,
+        );
+        await fire({ code: "ROOM77", mode: "ffa" });
+        const play = page.locator("#lobby-play");
+        await expect(play).toHaveClass(/is-rejoin/);
+        await expect(status).toBeHidden();
+        await expect(play).toHaveAttribute("data-room-mode", "ffa");
+        await page.evaluate(() =>
+          document.getElementById("toast")?.classList.remove("show"),
+        );
+        await settle(page);
+        const r = await fits("#lobby-play");
+        expect(r.cut, "Rejoin room reads in full").toEqual([]);
+        await snap(
+          page,
+          info,
+          `member-rejoin-${lang}-${size.width}x${size.height}`,
+        );
+        expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
