@@ -2076,7 +2076,7 @@ function pickPets(): Record<string, PickPet> {
 }
 /** Where each species' face sits in its art (x y width height of 100). */
 const PET_FACE: Record<string, string> = {
-  sproutling: "16 22 68 68",
+  sproutling: "16 24.5 68 68",
   quillpup: "16 14 68 68",
   shellkin: "22 40 60 60",
 };

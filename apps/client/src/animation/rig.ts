@@ -49,6 +49,7 @@ import {
   type RigAsset,
 } from "./assets";
 import { HOVERING, paletteFor, type SkinLook } from "../creature-design";
+import { rigGroundDrop } from "../ground";
 import { hexToNumber, wornArt } from "../skins/skin-art";
 import { drawColorsFx } from "../skins/colors-fx";
 import {
@@ -240,6 +241,12 @@ export class FighterRig {
   /** Height/width of the ground plane skin rings lie on. The fitting room's
    * floor is flatter than the arena's, so its preview sets its own. */
   groundFlat: number = WORLD_ART.groundY;
+  /** Rig units from the feet line down to this champion's ground (ground.ts):
+   * where its shadow and aura lie, so its floor effects (skin rings, the
+   * ultimate-ready ring, entrance and victory floors) lie there too. */
+  private get drop() {
+    return rigGroundDrop(this.character);
+  }
   /** The given layers by key, and the suffix of their look. */
   private layers = new Map<string, RigAsset>();
   private layersSuffix = "";
@@ -1287,7 +1294,7 @@ export class FighterRig {
   private drawPile(x: number, y: number) {
     const g = this.under,
       sc = this.baseX,
-      base = y + FEET * sc,
+      base = y + (FEET + this.drop) * sc,
       h = this.pile * sc,
       w = 30 * sc;
     const stones: [number, number, number, number, number][] = [
@@ -1500,7 +1507,7 @@ export class FighterRig {
         const speed = 90 + Math.random() * 150;
         this.emit({
           x: x + (Math.random() - 0.5) * 30 * sc,
-          y: y + FEET * sc,
+          y: y + (FEET + this.drop) * sc,
           vx: Math.cos(a) * speed,
           vy: Math.sin(a) * speed - 60,
           life: 0.8 + Math.random() * 0.4,
@@ -1647,6 +1654,7 @@ export class FighterRig {
           mount,
           facing: dir,
           flat: this.groundFlat,
+          drop: this.drop,
         },
         art,
         stage,
@@ -1671,19 +1679,21 @@ export class FighterRig {
         pose.look.skin,
       );
     // ---- Shop collection pieces: entrance burst and victory finale.
+    // Their floors (bursts, Rainbow's clouds) stand on the champion's ground.
+    const floor = y + this.drop * sc;
     if (state === "wave" && this.fxState !== "wave" && pose.look?.entrance)
       playCollectionEntrance(
         (p) => this.emit({ ...p, held: true }),
         pose.look.entrance,
         x,
-        y,
+        floor,
         sc,
         // The rig bursts Mountainborn's pebbles itself; add only its flourish.
         pose.look.entrance === "mountainborn",
       );
     // An entrance that draws as well (Rainbow's arch), behind the fighter.
     if (state === "wave" && pose.look?.entrance)
-      drawCollectionEntrance(this.under, pose.look.entrance, x, y, sc, t);
+      drawCollectionEntrance(this.under, pose.look.entrance, x, floor, sc, t);
     if (state === "victory" && pose.look?.victory)
       drawCollectionVictory(
         g,
@@ -1692,7 +1702,7 @@ export class FighterRig {
         (rate, d) => this.chance(rate, d),
         pose.look.victory,
         x,
-        y,
+        floor,
         sc,
         t,
         dt,
@@ -1738,13 +1748,13 @@ export class FighterRig {
       const pulse = (now / 900) % 1;
       g.lineStyle(2.5, color, 0.55 * (1 - pulse)).strokeEllipse(
         x,
-        y + FEET * sc,
+        y + (FEET + this.drop) * sc,
         (44 + pulse * 26) * sc,
         groundHeight((44 + pulse * 26) * sc),
       );
       g.lineStyle(1.5, 0xffffff, 0.35).strokeEllipse(
         x,
-        y + FEET * sc,
+        y + (FEET + this.drop) * sc,
         44 * sc,
         groundHeight(44 * sc),
       );

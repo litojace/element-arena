@@ -35,7 +35,12 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
-import { PET_VIEWS, type PetLayerName, type PetView } from "./pet-art";
+import {
+  PET_STAND_DROP,
+  PET_VIEWS,
+  type PetLayerName,
+  type PetView,
+} from "./pet-art";
 
 /* ------------------------------------------------------------- matrices */
 
@@ -321,7 +326,7 @@ const ACC_MOVES: Partial<Record<PetAccessory, AccMove>> = {
 };
 /** Where each accessory's own move turns (art units), from the front... */
 const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
-  "bee-wings": [50, 50],
+  "bee-wings": [50, 43],
   "vine-cape": [50, 42],
   "hero-cape": [50, 66],
   "flame-mane": [50, 48],
@@ -330,7 +335,7 @@ const ACC_PIVOT: Partial<Record<PetAccessory, [number, number]>> = {
 };
 /** ...and from the side (from behind: as from the front). */
 const ACC_PIVOT_SIDE: Partial<Record<PetAccessory, [number, number]>> = {
-  "bee-wings": [67, 52],
+  "bee-wings": [61, 44],
   "vine-cape": [59, 38],
   "hero-cape": [54, 65],
   "flame-mane": [58, 48],
@@ -348,7 +353,16 @@ export function boneOf(layer: PetLayerName): PetBone {
  * head or body (on the body where the head is hidden: a Shellkin's back).
  */
 export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
-  const base = SKELETONS[skin.species][view];
+  // Moved down with its drawing (pet-art.ts PET_STAND_DROP).
+  const drop = PET_STAND_DROP[skin.species];
+  const base = drop
+    ? (Object.fromEntries(
+        Object.entries(SKELETONS[skin.species][view]).map(([b, bone]) => [
+          b,
+          { ...bone!, pivot: [bone!.pivot[0], bone!.pivot[1] + drop] },
+        ]),
+      ) as Skeleton)
+    : SKELETONS[skin.species][view];
   const acc = skin.accessory;
   // A dewdrop on its leaf sways with its sprout.
   const carrier: PetBone =
@@ -369,10 +383,12 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
             number,
           ])
         : from) || base[carrier]!.pivot;
+  const accPivot: [number, number] =
+    pivot === base[carrier]!.pivot ? pivot : [pivot[0], pivot[1] + drop];
   return {
     ...base,
-    accBack: { pivot, parent: carrier },
-    accFront: { pivot, parent: carrier },
+    accBack: { pivot: accPivot, parent: carrier },
+    accFront: { pivot: accPivot, parent: carrier },
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */
@@ -404,7 +420,16 @@ const BONE_ORDER: readonly PetBone[] = [
  * on its own, a sniff at the ground round its person (pet-roam.ts).
  */
 export type PetTrick =
-  "hop" | "spin" | "dance" | "love" | "giggle" | "cheer" | "sniff";
+  | "hop"
+  | "spin"
+  | "dance"
+  | "love"
+  | "giggle"
+  | "cheer"
+  | "sniff"
+  | "curl"
+  | "shake"
+  | "tuck";
 /** How long each trick lasts (s); a dance lasts as long as its person's. */
 export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   hop: 0.9,
@@ -414,6 +439,60 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
   giggle: 1,
   cheer: 0.7,
   sniff: 2,
+  curl: 1.6,
+  shake: 0.9,
+  tuck: 1.8,
+};
+
+/**
+ * Each species' own moves (owner, 6 Dec 2026: "cho 2 con kia bộ cử
+ * động/hành động riêng luôn nha"), the same in every place it shows:
+ * - Sproutling, a flier: hovers with its leaves beating like little wings
+ *   (pet-gait.ts), a flutter of its own now and then; a tap: a hop, a cheer
+ *   or a giggle; its power: a cheer.
+ * - Quillpup, a hedgehog: scurries on quick little feet, quills ruffling;
+ *   noses about and ruffles its quills; a tap curls it into a spiky ball,
+ *   shakes it off or sets it sniffing; its power (Thorns): the spiky ball.
+ * - Shellkin, a tortoise: plods slowly, its head bobbing; pulls its head in
+ *   and peeks out, and stretches; a tap tucks it into its shell; its power
+ *   (Guard): into its shell.
+ */
+export const PET_MOVES: Record<
+  PetSpecies,
+  {
+    /** Its lengths a stride (shorter: quicker little steps). */
+    stride: number;
+    /** What it does of its own accord while it stands. */
+    idle: readonly Fidget[];
+    /** A tap on it, in turn. */
+    tap: readonly PetTrick[];
+    /** Its power going off in a match. */
+    power: PetTrick;
+    /** Now and then while it waits (the Lobby, the Shop's stage). */
+    show: readonly PetTrick[];
+  }
+> = {
+  sproutling: {
+    stride: 1.7,
+    idle: ["look", "wag", "stretch", "flutter"],
+    tap: ["hop", "cheer", "giggle"],
+    power: "cheer",
+    show: ["hop", "giggle", "love", "cheer"],
+  },
+  quillpup: {
+    stride: 1.15,
+    idle: ["look", "nose", "ruffle", "stretch"],
+    tap: ["curl", "shake", "sniff"],
+    power: "curl",
+    show: ["sniff", "curl", "shake", "giggle"],
+  },
+  shellkin: {
+    stride: 2.4,
+    idle: ["look", "peek", "stretch"],
+    tap: ["tuck", "love", "sniff"],
+    power: "tuck",
+    show: ["tuck", "sniff", "love"],
+  },
 };
 /**
  * Its sides on a turntable, an eighth of a turn each: face, three-quarters
@@ -586,18 +665,49 @@ export function trickPose(trick: PetTrick, p: number, t: number) {
       const h = Math.sin(q * Math.PI);
       return { lift: h * 18, tilt: 0, sx: 1 - h * 0.05, sy: 1 + h * 0.08 };
     }
+    case "curl": {
+      // Down into a round ball, a rock or two, and back up.
+      const c = holdIn(q);
+      return {
+        lift: 0,
+        tilt: Math.sin(t * 9) * 0.05 * c,
+        sx: 1 + c * 0.1,
+        sy: 1 - c * 0.2,
+      };
+    }
+    case "shake":
+      // A quick shake-off, side to side, dying away.
+      return {
+        lift: bump(q) * 1.5,
+        tilt: Math.sin(q * Math.PI * 10) * 0.1 * (1 - q),
+        sx: 1,
+        sy: 1,
+      };
+    case "tuck": {
+      // Down a little as it pulls in.
+      const c = holdIn(q);
+      return { lift: 0, tilt: 0, sx: 1 + c * 0.03, sy: 1 - c * 0.06 };
+    }
   }
+}
+/** 0 → 1 over its first quarter, held, → 0 over its last quarter. */
+function holdIn(q: number) {
+  return clamp(Math.min(q / 0.22, (1 - q) / 0.22), 0, 1);
 }
 
 /* ------------------------------------------------------------- animator */
 
 /** Something it does of its own accord while it stands. */
-export type Fidget = "look" | "stretch" | "wag" | "peek";
+export type Fidget =
+  "look" | "stretch" | "wag" | "peek" | "nose" | "ruffle" | "flutter";
 const FIDGET_SECONDS: Record<Fidget, number> = {
   look: 2.2,
   stretch: 1.3,
   wag: 1.4,
   peek: 1.6,
+  nose: 2,
+  ruffle: 1,
+  flutter: 1.2,
 };
 
 /** A loose part's spring: an angle that chases a target and overshoots a little. */
@@ -641,6 +751,11 @@ export interface PetMoveInput {
    * out, `airborne` alone decides (its feet hang, nothing beats).
    */
   air?: number;
+  /**
+   * A flier's pace (pets/pet-gait.ts `flight`): 0 hovering as its person
+   * stands, its leaves beating slowly, to 1 flying along, beating fast.
+   */
+  flight?: number;
   /** A trick under way, and how far through it (0–1). */
   trick: PetTrick | null;
   trickP: number;
@@ -778,8 +893,9 @@ export class PetAnimator {
     // The walk: steps as fast as it really goes; eased in and out.
     const moving = sp > 0.25;
     this.walk = ease(this.walk, moving ? 1 : 0, dt, moving ? 0.08 : 0.14);
-    // One stride (two steps) every ~1.7 of its lengths; quick little feet.
-    const rate = clamp(sp / 1.7, 0, 3.4) * Math.PI * 2;
+    // One stride (two steps) every so many of its lengths (PET_MOVES): a
+    // Quillpup's quick little feet, a Shellkin's slow plod.
+    const rate = clamp(sp / PET_MOVES[species].stride, 0, 4.5) * Math.PI * 2;
     this.phase = (this.phase + rate * dt) % (Math.PI * 2);
     const accel = (sp - this.lastSpeed) / Math.max(dt, 1e-3);
     this.lastSpeed = sp;
@@ -830,12 +946,7 @@ export class PetAnimator {
     } else if (idle) {
       this.fidgetIn -= dt;
       if (this.fidgetIn <= 0) {
-        const kinds: Fidget[] =
-          species === "shellkin"
-            ? ["look", "peek", "stretch"]
-            : species === "quillpup"
-              ? ["look", "wag", "stretch"]
-              : ["look", "wag", "stretch"];
+        const kinds = PET_MOVES[species].idle;
         this.fidget = kinds[Math.floor(this.rnd() * kinds.length)];
         this.fidgetT = 0;
       }
@@ -938,7 +1049,9 @@ export class PetAnimator {
       );
       P.earL.r = ears;
       P.earR.r = ears;
-      P.quills.r = swayBack * 0.3;
+      // Its quills ruffle as it scurries.
+      P.quills.r = swayBack * 0.3 + Math.sin(ph * 2) * 0.07 * w;
+      P.quills.sy *= 1 + Math.abs(Math.sin(ph * 2)) * 0.05 * w;
       const tail = this.flopTail.step(clamp(sp * 0.16, 0, 0.5), dt);
       P.tail.r = tail + Math.sin(t * (moving ? 13 : 9)) * 0.26 * this.wag;
     }
@@ -954,30 +1067,29 @@ export class PetAnimator {
       // little up and out from the front.
       if (side) P.head.x -= (1.2 + Math.sin(ph * 2) * 0.8) * w;
       else P.head.y -= (0.6 + Math.sin(ph * 2) * 0.5) * w;
-      P.head.y += breath * 0.35;
+      // A slow plod: its head bobs with each heavy step.
+      P.head.y += breath * 0.35 + Math.abs(Math.sin(ph)) * 0.7 * w;
       P.head.r = this.gaze * -0.05;
       P.tail.r = Math.sin(t * (moving ? 8 : 3)) * 0.12 * (0.4 + w);
     }
 
-    // ---- flying (a flier, its person on the move: pet-gait.ts) ----
+    // ---- flying (a flier, always aloft: pet-gait.ts) ----
     const flying = i.air !== undefined && !trick ? air : 0;
     if (flying) {
-      const beat = Math.sin(t * 17);
+      // Hovering, its leaves beat slowly and wide and it sways a little;
+      // flying along, fast and short, leaning into it.
+      const pace = clamp(i.flight ?? (moving ? 1 : 0), 0, 1);
+      const beat = Math.sin(t * (8 + 9 * pace));
       // Each beat lifts it a hair.
       P.body.y -= (0.4 + beat * 0.5) * flying;
+      P.body.r += Math.sin(t * 1.3) * 0.05 * (1 - pace) * flying;
       if (species === "sproutling") {
-        // Its leafy arms beat like wings; the sprout flutters.
-        P.armL.r += (0.75 + beat * 0.55) * flying;
-        P.armR.r -= (0.75 + beat * 0.55) * flying;
-        P.top.r += Math.sin(t * 23) * 0.12 * flying;
-      }
-      if (species === "quillpup") {
-        // Its big ears are its wings; arms tucked, tail streaming behind.
-        P.earL.r -= (0.3 + beat * 0.35) * flying;
-        P.earR.r += (0.3 + beat * 0.35) * flying;
-        P.armL.r += 0.35 * flying;
-        P.armR.r -= 0.35 * flying;
-        P.tail.r += (side ? 0.35 : 0.1) * flying;
+        // Its leafy arms beat like little wings; the sprout flutters.
+        const wide = 0.55 + 0.2 * pace,
+          beatBy = 0.45 + 0.1 * pace;
+        P.armL.r += (wide + beat * beatBy) * flying;
+        P.armR.r -= (wide + beat * beatBy) * flying;
+        P.top.r += Math.sin(t * (12 + 11 * pace)) * 0.12 * flying;
       }
     }
 
@@ -1012,6 +1124,30 @@ export class PetAnimator {
       } else P.head.y += b * 7;
       P.head.sy *= 1 - b * 0.15;
       P.eyes.sy *= 1 - b * 0.4;
+    }
+    if (fid === "nose") {
+      // Nose down, snuffling this way and that.
+      const b = bump(fp);
+      P.head.y += 2 * b;
+      P.head.r += Math.sin(fp * Math.PI * 4) * 0.1 * b;
+      if (side) P.head.x -= 1 * b;
+      P.eyes.sy *= 1 - 0.35 * b;
+      P.tail.r += Math.sin(t * 14) * 0.15 * b;
+    }
+    if (fid === "ruffle") {
+      // Its quills stand up and shiver, then lie down again.
+      const b = bump(fp);
+      P.quills.sy *= 1 + 0.12 * b;
+      P.quills.r += Math.sin(fp * Math.PI * 12) * 0.12 * b;
+      P.body.sx *= 1 + Math.sin(fp * Math.PI * 12) * 0.015 * b;
+    }
+    if (fid === "flutter") {
+      // A quick burst of wingbeats: up a little, the sprout dancing.
+      const b = bump(fp);
+      P.armL.r += (0.9 + Math.sin(t * 26) * 0.6) * b;
+      P.armR.r -= (0.9 + Math.sin(t * 26) * 0.6) * b;
+      P.body.y -= 3 * b;
+      P.top.r += Math.sin(t * 30) * 0.18 * b;
     }
     if (fid === "wag" && species === "sproutling") {
       // A happy shake of the sprout.
@@ -1072,6 +1208,55 @@ export class PetAnimator {
           if (side) P.head.x -= 1.2 * on;
           P.head.r += (side ? -0.12 : 0) * on + sniff * 0.03;
         }
+      }
+      if (trick === "curl") {
+        // A spiky ball: head and paws tucked in, ears flat, eyes shut,
+        // quills up all round.
+        const c = holdIn(q);
+        if (side) {
+          P.head.x += 3 * c;
+          P.head.y += 3 * c;
+        } else P.head.y += 4.5 * c;
+        P.earL.r += 0.5 * c;
+        P.earR.r -= 0.5 * c;
+        P.armL.r -= 0.6 * c;
+        P.armR.r += 0.6 * c;
+        P.footL.y -= 2 * c;
+        P.footR.y -= 2 * c;
+        P.quills.sy *= 1 + 0.3 * c;
+        P.quills.sx *= 1 + 0.14 * c;
+        P.eyes.sy *= 1 - 0.9 * c;
+        P.tail.r += 0.4 * c;
+      }
+      if (trick === "shake") {
+        // A shake-off, nose to tail, dying away.
+        const k = 1 - q,
+          sh = Math.sin(t * 38);
+        P.body.r += sh * 0.09 * k;
+        P.head.r += Math.sin(t * 38 + 0.5) * 0.08 * k;
+        P.quills.r += Math.sin(t * 38 + 1) * 0.18 * k;
+        P.earL.r += sh * 0.3 * k;
+        P.earR.r -= sh * 0.3 * k;
+        P.eyes.sy *= 1 - 0.6 * bump(q);
+      }
+      if (trick === "tuck") {
+        // Head and legs into its shell, a moment there, then a peek out.
+        const c = holdIn(q);
+        // (From the front its head sits over the shell: it ducks down and
+        // draws in, smaller, rather than out of sight.)
+        if (side) {
+          P.head.x += 9 * c;
+          P.head.y += 2 * c;
+        } else {
+          P.head.y += 8 * c;
+          P.head.sx *= 1 - 0.14 * c;
+        }
+        P.head.sy *= 1 - 0.24 * c;
+        P.eyes.sy *= 1 - 0.85 * c;
+        P.footL.y -= 2 * c;
+        P.footR.y -= 2 * c;
+        P.legBL.y -= 2 * c;
+        P.legBR.y -= 2 * c;
       }
       if (trick === "love" || trick === "giggle") {
         // Eyes shut happy; arms hug its middle, or hold its belly laughing.
