@@ -278,47 +278,46 @@ describe("particle lifetimes with Phaser's real clock", () => {
 });
 
 describe("the first additive draw happens before the fight", () => {
-  it("draws each effect picture additively in the first frames, then stops", () => {
+  it("draws a faint dot on the additive floor layer in the first frames only", () => {
     const { s, frame } = scene();
-    const images: {
-      key: string;
-      blend?: number;
-      alpha?: number;
-      gone: boolean;
-    }[] = [];
-    s.add.image = (_x: number, _y: number, key: string) => {
-      const record: (typeof images)[number] = { key, gone: false };
-      images.push(record);
-      const img: any = new Proxy(
+    // Each graphics layer records its fills since it was last cleared.
+    const layers: { blend?: number; fills: number[] }[] = [];
+    let images = 0;
+    s.add.graphics = () => {
+      const layer: (typeof layers)[number] = { fills: [] };
+      layers.push(layer);
+      const g: any = new Proxy(
         {},
         {
-          get: (_t, name) => (value: number) => {
-            if (name === "setBlendMode") record.blend = value;
-            if (name === "setAlpha") record.alpha = value;
-            if (name === "destroy") record.gone = true;
-            return img;
-          },
+          get:
+            (_t, name) =>
+            (...args: number[]) => {
+              if (name === "setBlendMode") layer.blend = args[0];
+              if (name === "clear") layer.fills.length = 0;
+              if (name === "fillStyle") layer.fills.push(args[1]);
+              return g;
+            },
         },
       );
-      return img;
+      return g;
     };
+    const image = s.add.image;
+    s.add.image = (...args: unknown[]) => (images++, image(...args));
     const fx = new Fx(s);
-    // Both pictures, additive (1), too faint to change a pixel (< 1/255).
-    expect(images.map((i) => i.key).sort()).toEqual(["fx-glow", "fx-vignette"]);
-    for (const image of images) {
-      expect(image.blend).toBe(1);
-      expect(image.alpha).toBeGreaterThan(0);
-      expect(image.alpha).toBeLessThan(1 / 255);
-    }
-    // On show for the first frames, behind the briefing…
+    const additiveFills = () =>
+      layers.filter((l) => l.blend === 1).flatMap((l) => l.fills);
     for (let i = 0; i < FX_WARM_FRAMES; i++) {
       frame(() => {}, fx);
-      expect(images.every((image) => !image.gone)).toBe(true);
+      // One dot, additive (1), too faint to change a pixel (< 1/255).
+      const fills = additiveFills();
+      expect(fills).toHaveLength(1);
+      expect(fills[0]).toBeGreaterThan(0);
+      expect(fills[0]).toBeLessThan(1 / 255);
     }
-    // …then gone, and not counted as effect work.
     frame(() => {}, fx);
-    expect(images.every((image) => image.gone)).toBe(true);
+    expect(additiveFills()).toEqual([]);
+    // No scene object of its own, and not counted as effect work.
+    expect(images).toBe(0);
     expect(fx.stats.glows).toBe(0);
-    expect(images).toHaveLength(2);
   });
 });
