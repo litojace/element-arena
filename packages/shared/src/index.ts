@@ -2606,7 +2606,10 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * the Spire never read it. Auralynx's 0.99 is the kit review's (2026-12-05,
  * docs/balance-overhaul.md, "Kit review"): its stronger Prism Shot and Facet
  * Guard put it at 61% on Hard at 1.017. Terradon's 1.02 (was 1.04) is the
- * same review's: bots now shell up against shooters only.
+ * same review's: bots now shell up against shooters only. Tidefin, Mystowl,
+ * Lumoth and Duskveil (up) and Cindrake's 0.954 (was 0.978) bring the duels
+ * back inside the bands after the kit review (docs/balance-overhaul.md,
+ * "Duels after the kit review").
  */
 export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
   terradon: 1.02,

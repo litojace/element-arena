@@ -1517,3 +1517,9 @@ All 18 champions are inside Expert's 35 - 65% and Hard's 42 - 58% on both
 seeds. The closest to an edge are Pyranda for the expert bot (40.2% and
 37.5%; 49.3% and 48.4% on Hard) and Shadopus on Hard (42.9% and 43.3%),
 which no factor here touches.
+
+**Normal** (what newer players meet; 24 games a pairing, seed 5000): the
+four move up without leaving the pack, Lumoth 45.3 → 53.9%, Duskveil
+48.3 → 53.9%, Tidefin 48.8 → 51.2%, Mystowl 44.9 → 46.6%, and Cindrake
+38.0 → 36.5%. The spread is about the same (sd 10.1 → 9.8); Normal's
+outliers are Terradon (74.8%) and Voltkit (65.9%), as before this pass.
