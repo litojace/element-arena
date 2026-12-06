@@ -8,6 +8,8 @@ import {
 } from "../../../packages/shared/src/raid";
 import { itemPicture } from "./shop-ui";
 import { tierChip } from "./tier-chip";
+import { titleColorOf } from "./title-colors";
+import { titleTag } from "./title-tag";
 import { iconLabel } from "./menu-icons";
 import { t, type MessageKey } from "./i18n";
 import { rewardGoal, rewardName } from "./raid-words";
@@ -90,6 +92,9 @@ export interface RevealItem {
   /** Where it came from: "Cragmuff · Clear 3 times", "Level 10 reward". */
   source: string;
   color?: string;
+  /** A title's English name (its tier and colour go by it; `name` is the
+   *  player's language). */
+  title?: string;
 }
 /** A raid reward as the reveal shows it: its boss and its goal. */
 export function raidRevealItem(r: RaidReward): RevealItem {
@@ -100,6 +105,7 @@ export function raidRevealItem(r: RaidReward): RevealItem {
     name: rewardName(r),
     source: `${boss ? boss.name : t("results.reveal.bossRaids")} · ${rewardGoal(r)}`,
     color: boss?.color,
+    title: r.slot === "title" ? r.name : undefined,
   };
 }
 const asReveal = (r: RaidReward | RevealItem): RevealItem =>
@@ -112,7 +118,8 @@ export function rewardCard(
   const r = asReveal(item);
   const art =
     r.slot === "title"
-      ? `<span class="reveal-title-art">${escape(r.name)}</span>`
+      ? // In its tier's look, as it will show on you (title-tag.ts).
+        `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name), { wrap: true })}</span>`
       : itemPicture(r.id, champion, `reveal-${r.id}`);
   return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${r.slot === "title" ? "" : tierChip(r.id)}<span class="reveal-art">${art}</span><b class="reveal-name">${escape(r.name)}</b><small class="reveal-source">${escape(r.source)}</small></div></div>`;
 }

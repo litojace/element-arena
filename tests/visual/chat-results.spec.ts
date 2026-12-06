@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   openHub,
-  openPlayPanel,
   pushUntilBattle,
   skipTour,
   snap,
@@ -68,7 +67,6 @@ async function botWin(page: Page) {
   });
   await openHub(page);
   await page.evaluate(() => (window as any).__room("practice"));
-  await openPlayPanel(page);
   await startPractice(page);
   await pushUntilBattle(page);
   await page.evaluate(() => {

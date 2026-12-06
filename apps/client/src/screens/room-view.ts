@@ -71,13 +71,20 @@ export interface RoomData {
   host: boolean;
   /** This week's arcade: its rules are fixed. */
   arcade?: { name: string; text: string };
+  /** Roulette: everyone gets a random fighter each round (nothing to pick). */
+  random?: boolean;
   /** The 2v2 team-up line (markup built by main.ts), or "". */
   teamUp: string;
   watchers: string[];
   /** The ⋯ menu (settings, invite, leave) is open. */
   menu?: boolean;
+  /** In Rooms' public list (rooms-browser.ts), and whether it is locked. */
+  listed?: { locked: boolean };
+  /** A custom room a player made: its matches don't move rank. */
+  unranked?: boolean;
 }
 
+export { firstTo, TEAM_NAMES };
 export const MODE_NAMES: Record<RoomMode, string> = {
   raid: t("hub.room.mode.raid"),
   duel: t("hub.mode.duel"),
@@ -186,7 +193,7 @@ function seat(s: RoomSeat) {
       : `<span class="room-avatar player-avatar"${s.pick ? "" : ` title="${esc(CHARACTERS[s.character].name)}"`}>${s.avatar}</span>`
   }<span class="room-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="ui-note">${t("hub.room.you")}</small>` : ""}</b><small class="ui-note room-seat-fighter">${esc(sub || "\u00a0")}</small></span>${s.pick ? `<span class="room-seat-side">${pickTile(s.pick, s)}${state}</span>` : state}</div>`;
 }
-function openSeat(
+export function openSeat(
   label: string,
   o: { team?: 0 | 1; watch?: boolean; first?: boolean } = {},
 ) {
@@ -306,7 +313,7 @@ function seats(d: RoomData) {
  * Settings, Invite and Leave live here. Chat is the button in the banner's
  * other corner (chat/chat.css places it).
  */
-function more(d: RoomData) {
+export function more(d: RoomData, o: { leave?: boolean } = {}) {
   const full = d.seats.length >= roomSize(d.mode).seats;
   const item = (
     id: string,
@@ -321,9 +328,38 @@ function more(d: RoomData) {
     ...(d.watch || full
       ? []
       : [item("invite", "add-friend", t("hub.room.menu.invite"))]),
-    d.watch
-      ? item("stop-watching", "stop-watching", t("settings.stopWatching"), true)
-      : item("leave", "leave", t("hub.room.menu.leave"), true),
+    // The host of a listed room (Rooms): bots in the empty seats, once
+    // everyone is ready (2v2, Free-for-all), and Remove for each player.
+    ...(d.host && d.listed && !full && d.mode !== "duel" && d.mode !== "raid"
+      ? [item("bots", "bot", t("hub.room.bots"))]
+      : []),
+    ...(d.host && d.listed
+      ? d.seats
+          .filter((s) => !s.me)
+          .map((s) =>
+            // Red: it can't be taken back (main.ts asks first).
+            item(
+              `kick:${s.id}`,
+              "block",
+              t("hub.room.kick", { name: s.name }),
+              true,
+            ),
+          )
+      : []),
+    // The pick room has its own red Leave beside the menu: one control
+    // for one job (CLAUDE.md, design rule 6), so its menu leaves it out.
+    ...(o.leave === false
+      ? []
+      : [
+          d.watch
+            ? item(
+                "stop-watching",
+                "stop-watching",
+                t("settings.stopWatching"),
+                true,
+              )
+            : item("leave", "leave", t("hub.room.menu.leave"), true),
+        ]),
   ];
   return `<button type="button" class="room-more" data-room-more aria-label="${t("hub.room.menu.aria")}" aria-haspopup="menu" aria-expanded="${!!d.menu}">${menuIcon("more")}</button>${d.menu ? `<div class="room-menu" role="menu" aria-label="${t("hub.room.menu")}">${items.join("")}</div>` : ""}`;
 }

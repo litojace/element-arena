@@ -555,9 +555,11 @@ test("back from the Lobby, your pet never blinks out", async ({ page }) => {
 // Owner, 5 Dec: "cho sproutling với quillpup bay được lúc di chuyển, xong
 // đáp xuống khi tướng ngưng đi. còn shellkin thì cho đi bộ dưới đất". A
 // flier flies after you while you walk (its shadow on the ground under it)
-// and lands when you stop, feet on its shadow; a Shellkin walks.
+// and lands when you stop, feet on its shadow; a Shellkin walks. Then, 6
+// Dec: "thôi giờ cho nó chạy ở dưới như rùa đi, vì nhím sao mà bay đc", so
+// the Quillpup walks too.
 for (const size of SIZES)
-  test(`fliers fly while you walk and land when you stop; a Shellkin walks (${size.name})`, async ({
+  test(`a Sproutling hovers, flying higher while you walk; a Quillpup and a Shellkin walk (${size.name})`, async ({
     browser,
   }, info) => {
     test.setTimeout(120_000);
@@ -578,13 +580,15 @@ for (const size of SIZES)
             ? {
                 skin: p.skin.id as string,
                 air: p.gait.air as number,
+                flight: p.gait.flight as number,
                 lift: p.lift as number,
                 rigged: !!p.rigged,
+                moving: !!p.moving,
               }
             : null;
         });
       for (const [species, skin, flies] of [
-        ["quillpup", "pet-quillpup-cometking", true],
+        ["quillpup", "pet-quillpup-cometking", false],
         ["sproutling", "pet-sproutling-sakura", true],
         ["shellkin", "pet-shellkin-captain", false],
       ] as const) {
@@ -604,19 +608,38 @@ for (const size of SIZES)
             },
           )
           .toBe(true);
-        // Standing: on the ground, feet on its shadow.
-        await expect.poll(async () => (await pet())!.lift).toBe(0);
+        // Standing: a walker on the ground, feet on its shadow; a flier
+        // hovering over it (owner, 6 Dec: "cho nó bay hẳn luôn").
+        if (flies)
+          await expect.poll(async () => (await pet())!.lift).toBeGreaterThan(3);
+        else await expect.poll(async () => (await pet())!.lift).toBe(0);
+        const standing = (await pet())!.lift;
         await snap(page, info, `plaza-pet-${species}-standing-${size.name}`);
         // Walking right.
         await layer.focus();
         await page.keyboard.down("d");
         try {
-          await page.waitForTimeout(700);
-          const going = (await pet())!;
+          // CI's slow renderer draws a few frames a second and the Plaza
+          // caps each at 0.05 s, so its clock runs behind ours: wait for
+          // the flight, not for a fixed time.
           if (flies) {
-            expect(going.air, `${species} flies`).toBeGreaterThan(0.9);
-            expect(going.lift).toBeGreaterThan(5);
+            await expect
+              .poll(async () => (await pet())!.flight, {
+                message: `${species} flies along`,
+                timeout: 10_000,
+              })
+              .toBeGreaterThan(0.9);
+            expect((await pet())!.lift).toBeGreaterThan(standing - 2);
+            // Off the ground: 6.8 px up (×0.85), bobbing ±1.7 px, so at
+            // least about 4.6 px at air 0.9 in the bob's trough.
+            expect((await pet())!.lift).toBeGreaterThan(3.5);
           } else {
+            // As long as a flier takes to get up (a dozen frames or more).
+            await expect
+              .poll(async () => (await pet())!.moving, { timeout: 10_000 })
+              .toBe(true);
+            await page.waitForTimeout(700);
+            const going = (await pet())!;
             expect(going.air, `${species} walks`).toBe(0);
             expect(going.lift).toBe(0);
           }
@@ -624,11 +647,12 @@ for (const size of SIZES)
         } finally {
           await page.keyboard.up("d");
         }
-        // Stopped: down at heel.
+        // Stopped: a walker at heel on the ground, a flier back to its
+        // hover.
         await expect
           .poll(async () => {
             const p = (await pet())!;
-            return p.air === 0 && p.lift === 0;
+            return flies ? p.flight < 0.1 && p.air === 1 : p.lift === 0;
           })
           .toBe(true);
       }

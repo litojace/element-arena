@@ -43,6 +43,8 @@ import { coinIcon, menuIcon } from "../menu-icons";
 import { itemFacts, type ItemPreview } from "../item-preview";
 import { countdownWords, itemPicture, picksCountdown } from "../shop-ui";
 import { t, translated } from "../i18n";
+import { titleColorOf } from "../title-colors";
+import { titleTag } from "../title-tag";
 import {
   arcadeName,
   milestoneWords,
@@ -235,7 +237,7 @@ function banner(tab: "season" | "levels", d: JourneyData) {
       ? `<span class="journey-row"><b class="ui-h">${esc(s.theme.name)}</b><span class="ui-num journey-tier-count">${t("progress.journey.tierCount", { tier: s.tier, tiers: s.rules.tiers })}</span></span>${bar(s.into, s.rules.tierXp, { label: t("progress.journey.tierProgress"), color: "linear-gradient(90deg, var(--season), var(--season-2))", thick: true })}<span class="journey-row"><small class="ui-note">${s.tier >= s.rules.tiers ? t("progress.journey.allTiers", { tiers: s.rules.tiers }) : t("progress.journey.toTier", { into: num(s.into), need: num(s.rules.tierXp), next: s.tier + 1 })}</small>${countdownTimer(t("progress.journey.endsIn", { time: timeTo(seasonEndsAt(s.id)) }), seasonEndsAt(s.id))}</span>`
       : (() => {
           const next = nextMilestones(p.level, 1)[0];
-          return `<span class="journey-row"><b class="ui-h">${p.level === MAX_PLAYER_LEVEL ? esc(titleName("Element Master")) : t("progress.journey.nextAdventure")}</b><span class="ui-num journey-tier-count">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : t("progress.journey.maxLevel")}</span></span>${bar(p.percent, 100, { label: t("progress.journey.playerLevelProgress", { level: p.level }), color: "var(--ui-accent)", thick: true })}<span class="journey-row"><small class="ui-note">${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneWords(next).map(esc).join(" + ") }) : t("progress.journey.allMilestones")}</small></span>`;
+          return `<span class="journey-row"><b class="ui-h">${p.level === MAX_PLAYER_LEVEL ? titleTag("Element Master", titleColorOf("Element Master"), { fit: true, still: true }) : t("progress.journey.nextAdventure")}</b><span class="ui-num journey-tier-count">${p.needed ? `${num(p.into)} / ${num(p.needed)} XP` : t("progress.journey.maxLevel")}</span></span>${bar(p.percent, 100, { label: t("progress.journey.playerLevelProgress", { level: p.level }), color: "var(--ui-accent)", thick: true })}<span class="journey-row"><small class="ui-note">${next ? t("progress.journey.nextMilestone", { level: next.level, names: milestoneWords(next).map(esc).join(" + ") }) : t("progress.journey.allMilestones")}</small></span>`;
         })();
   return `<div class="journey-banner">${levelRing}<div class="journey-banner-main">${main}</div>${spark(j)}</div>`;
 }
@@ -324,7 +326,7 @@ function levelsBody(view: JourneyView, d: JourneyData) {
     const state = `<em>${t(earned ? "progress.journey.prize.earned" : kind === "title" ? "progress.journey.prize.title" : "progress.journey.prize.reward")}</em>`;
     const at = t("progress.journey.level", { level: m.level });
     if (kind === "title")
-      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${esc(titleName(m.title!))}</b>${state}</button>`;
+      return `<button type="button" class="${cls}" data-journey-title="${m.level}" aria-haspopup="dialog"><span class="journey-prize-art">${crown}</span><small>${at}</small><b>${titleTag(m.title!, titleColorOf(m.title!), { fit: true, still: true })}</b>${state}</button>`;
     const item = rewardItem(m.item!)!;
     return `<button type="button" class="${cls}" data-journey-item="${m.item}" aria-pressed="${view.selected === m.item}" aria-haspopup="dialog"><span class="journey-prize-art">${picture(m.item!, d, `jr-${m.item}`)}</span><small>${at}</small><b>${esc(item.name)}</b>${state}</button>`;
   };

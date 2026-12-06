@@ -25,6 +25,8 @@ Each kit borrows a proven mechanic idea from another game (credited in
 - `prototype/art.js`: front-view art for all eight in the idiom of
   `apps/client/src/creature-design.ts` (200×190 canvas, palettes, layers).
   Side and back views, the rig and portraits still need to be made.
+  Draw at the usual stroke widths (a 2.1 outline): the game thins every
+  line to 0.8 in `creatureSvgRenderer` ([art-line-weight.md](../art-line-weight.md)).
 - `prototype/tuned-factors.json`: auto-tune factors from the sixteen-champion
   balance pass (health × f, basic interval ÷ √f, rounded to 5 ms):
 

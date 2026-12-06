@@ -8,6 +8,7 @@ import {
   openPlayPanel,
   hubMenu,
   createRoom,
+  skipTour,
 } from "./helpers";
 const pal = "22222222-2222-4222-8222-222222222222";
 test("raid room invites open Friends instead of displaying a room code", async ({
@@ -20,6 +21,8 @@ test("raid room invites open Friends instead of displaying a room code", async (
   });
   try {
     const page = await context.newPage();
+    // Past the Lobby tour: PLAY opens the mode screen (its Private room).
+    await skipTour(page);
     const errors = await openHub(page);
     await page.evaluate(() => {
       const w = window as any;
@@ -206,12 +209,23 @@ for (const size of [
         })
         .toBe(true);
       await expect(notice).toBeHidden();
-      // One picker: joining with Friends open on the Lobby once opened two
-      // (Friends closing drew the room again while its picker was opening).
-      await expect(page.locator(".room-screen .roster-room")).toHaveCount(1);
+      // One pick room: joining with Friends open on the Lobby once opened
+      // two pickers (Friends closing drew the room again while its picker
+      // was opening). A PvP room is the pick room (pick-room-view.ts).
+      await expect(page.locator(".room-screen")).toHaveCount(1);
+      await expect(
+        page.locator(".room-screen.is-pick > .pick-room"),
+      ).toHaveCount(1);
       await page.waitForTimeout(800);
-      await expect(page.locator(".room-screen .roster-room")).toHaveCount(1);
-      await page.locator('.room-screen [data-roster-card="cindrake"]').click();
+      await expect(page.locator(".room-screen")).toHaveCount(1);
+      await expect(
+        page.locator(".room-screen.is-pick > .pick-room"),
+      ).toHaveCount(1);
+      await expect(page.locator(".room-screen .roster-room")).toHaveCount(0);
+      await page.locator('.pick-room [data-pick-focus="cindrake"]').click();
+      await expect(page.locator(".pick-room .pr-splash-name")).toHaveText(
+        "Cindrake",
+      );
       // Delay the actual acknowledgement: never claim a selection is saved early.
       await page.evaluate(() => {
         const w = window as any,
@@ -235,40 +249,48 @@ for (const size of [
           return timed;
         };
       });
-      const lock = page.locator('.room-screen [data-roster-select="cindrake"]');
-      await lock.click();
-      await expect(lock).toHaveText("Confirming…");
-      // Ready waits while the pick is being saved.
-      await expect(page.locator("#ready")).toBeDisabled();
+      // Lock in is Ready: it locks the pick in first, then readies you.
+      await page
+        .locator('.pick-room .pr-cta[data-pick-lock="cindrake"]')
+        .click();
+      const cta = page.locator(".pick-room .pr-cta");
+      await expect(cta).toHaveText("Confirming…");
+      // Nothing else can be pressed while the pick is being saved: no
+      // Ready yet, and the fighters wait.
+      await expect(cta).toBeDisabled();
+      await expect(
+        page.locator('.pick-room [data-pick-focus="tidefin"]'),
+      ).toBeDisabled();
+      expect(
+        await page.evaluate(() =>
+          (window as any).__events.filter((e: any) => e.event === "ready"),
+        ),
+      ).toEqual([]);
       await page.evaluate(() => (window as any).__confirmPick());
-      await expect(lock).toContainText("Locked in");
-      await expect(lock).toBeDisabled();
-      await expect(page.locator("#ready")).toBeEnabled();
-      await expect(page.locator(".roster-foot-text")).toContainText(
+      // Saved: then ready. The seat says so, inside its edge.
+      await expect(page.locator(".pick-room .pr-cta.is-ready")).toBeVisible();
+      await expect(page.locator(".pick-room .pr-cta.is-ready")).toContainText(
         "Locked in",
       );
-      // The card you locked says Locked inside its edge (with the looks
-      // count beside it the tag ran past the card: "LOCKE", 25 Nov 2026).
-      // (Phones show no foot on the cards.)
-      if (size.height > 500) {
-        const lockedTag = page.locator(".roster-card .roster-locked");
-        await expect(lockedTag).toBeVisible();
-        expect(
-          await lockedTag.evaluate((tag) => {
-            const card = tag.closest(".roster-card")!.getBoundingClientRect();
-            const t = tag.getBoundingClientRect();
-            const foot = tag.parentElement!;
-            return {
-              inside: t.left >= card.left && t.right <= card.right - 4,
-              spill: foot.scrollWidth - foot.clientWidth,
-            };
-          }),
-        ).toEqual({ inside: true, spill: 0 });
-      }
-      // No drawer on phones: Ready is in sight, bottom right, beside Lock in.
-      await expect(page.locator("#ready")).toBeInViewport();
-      const ready = await box(page, "#ready");
-      expect(ready.x).toBeGreaterThan((await box(page, ".room-seats")).x);
+      await expect(page.locator(".pick-room .pr-change")).toBeVisible();
+      const myState = page.locator(".pick-room [data-me] .pr-state");
+      await expect(myState).toHaveClass(/is-ready/);
+      expect(
+        await myState.evaluate((tag) => {
+          const seat = tag.closest(".pr-seat")!.getBoundingClientRect();
+          const t = tag.getBoundingClientRect();
+          return {
+            inside: t.left >= seat.left && t.right <= seat.right,
+            spill: tag.scrollWidth - tag.clientWidth,
+          };
+        }),
+      ).toEqual({ inside: true, spill: 0 });
+      // No drawer on phones: Lock in is in sight, in the middle beside
+      // your side.
+      await expect(page.locator(".pick-room .pr-cta")).toBeInViewport();
+      const lockBox = await box(page, ".pick-room .pr-cta");
+      const mine = await box(page, ".pick-room .pr-side.is-mine");
+      expect(lockBox.x).toBeGreaterThan(mine.x + mine.width);
       await page.locator(".room-screen").evaluate(async (e) => {
         await Promise.all(
           e.getAnimations().map((a) => a.finished.catch(() => {})),
@@ -299,12 +321,12 @@ for (const size of [
         ),
       ).toEqual([{ event: "room-invite", data: { playerId: pal } }]);
       await snap(page, info, `invite-friends-${size.width}x${size.height}`);
-      // Closing Friends brings the room's picker back.
+      // Closing Friends leaves the pick room as it was: still locked in
+      // and ready.
       await page.locator(".friends-sheet [data-ui-close]").click();
       await expect(page.locator(".friends-sheet")).toHaveCount(0);
-      await expect(page.locator("#ready")).toBeVisible();
-      await page.locator("#ready").click();
-      await expect(page.locator("#ready")).toContainText("Cancel ready");
+      await expect(page.locator(".pick-room .pr-cta.is-ready")).toBeVisible();
+      await expect(page.locator(".pick-room .pr-change")).toBeVisible();
       await page.evaluate(() => {
         const w = window as any;
         w.__snap.phase = "playing";

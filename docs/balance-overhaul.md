@@ -1337,4 +1337,189 @@ inside the owner's bands (35% - 65%, 42% - 58%). That gap between the
 levels is this fix, not a kit problem, so Terradon's numbers stay. Hard
 bots (what players meet) still walk out of Aftershock, so in bot matches
 Terradon keeps beating melee bots: a bot-quality note, not a balance
-target.
+target. (Hard stands its ground too since the kit review below.)
+
+## Kit review (2026-12-05)
+
+The owner asked for a look at kits that are unreasonable or unfair, and
+then for the one-way matchups as a goal of their own: the pairs one
+champion wins 90% or more of, pulled toward 75 - 80% with small kit
+changes, every champion kept inside its bands. Measured as in the
+seventh pass (random courts, the expert with look-ahead off, then Hard),
+on `main` with the longer rounds (#979), 48 games a pair on seed 5000 and
+24 on seed 91000.
+
+**How.** A skill audit first: each champion's round robin with one skill
+switched off (`RR_SKILL_OFF=<champion>:<skill>` in
+`scripts/balance/round-robin.ts`, which sets its kind to `"none"` so no
+bot casts it; with look-ahead off nothing else does), against the same
+games with every skill. What a champion loses without a skill is what the
+skill is worth. Most skills were worth 10 - 33 points (the middle 80%); four were worth
+little or less than nothing (seed 5000, 24 games a pair, before #979, the
+two levels averaged): Shell Up (Terradon) -1.2, Crest Flare (Cindrake)
+2.1, Prism Shot (Auralynx) 5.2, Frost Breath (Glacelle) 5.8. Then the
+lopsided pairs one by one: which skill or stat makes them, with the same
+switch.
+
+**Changes.**
+
+- **Facet Guard (Auralynx).** It halved every hit, so the melee champions
+  could not get through it and Auralynx won those pairs nearly always. It
+  is a guard against shots: shots and beams still deal half and now bounce
+  35% back (was 20%); a strike up close deals 30% less
+  (`STATUS_RULES.counterStrikeReduction` 0.7, `counterReflection` 0.35).
+- **Prism Shot (Auralynx).** 28 damage at 900 px/s (was 22 at 700): it was
+  slow enough to walk round and too weak to matter when it hit.
+- **Shell Up (Terradon).** Shots and beams bounce 40% back off the shell
+  (`STATUS_RULES.shellReflection`, PvP only): the shell is Terradon's
+  answer to being kited. And bots shell up only away from a brawler
+  (in PvP; raids and the Spire play as before): rooted for 1.5 s up close,
+  Terradon deals nothing and the 45% it saves doesn't pay for that.
+- **Frost Breath (Glacelle).** Reaches 270 px (was 230).
+- **Crest Flare (Cindrake).** 4 damage a tick (was 3), and Cindrake's
+  health 150 (was 158) to pay for it.
+- **Lightning Rod (Voltkit).** 10 damage (was 8). Voltkit was the weakest
+  champion for experts in every pass; its audit showed every skill pulling
+  its weight (13 - 23 points), so the rod, already its strongest skill,
+  carries the change.
+- **Hard bots stand still on Aftershock** (`standQuakes` on
+  `BOT_PROFILES.hard`, as the expert since #960): Hard is what players meet
+  in bot matches, and fleeing the quake made Terradon beat melee bots
+  nearly always there too.
+- **Mode tables.** `DUEL_TUNING`: Auralynx 0.99 (was 1.017; at 1.017 it
+  was 61% on Hard), Terradon 1.02 (was 1.04). `FFA_TUNING`: Voltkit 0.902
+  (was 0.931), Auralynx 0.977 (was 1.04), Terradon 1.04 (was 1.012).
+  `TEAM_TUNING` and `FFA_THREE_TUNING` unchanged (below).
+
+**The skills after.** The same audit on this branch (seed 5000, 48 games a
+pair, expert / Hard): Prism Shot 18.6 / 20.5 points, Crest Flare 23.0 /
+18.3, Frost Breath 8.4 / 8.6, Shell Up 2.4 / 5.0 (with the bot change;
+-7.0 / -5.1 without it, so the bounce alone wasn't enough).
+
+**Duels** (`main` → this branch, every pair):
+
+| Pairs one champion wins | Expert, seed 5000 | Expert, seed 91000 | Expert, both | Hard, seed 5000 | Hard, seed 91000 | Hard, both |
+| ----------------------- | ----------------- | ------------------ | ------------ | --------------- | ---------------- | ---------- |
+| 90% or more             | 18 → 15           | 22 → 19            | 18 → 14      | 18 → 11         | 22 → 14          | 17 → 9     |
+| 80% or more             | 38 → 35           | 40 → 38            | 37 → 40      | 38 → 31         | 45 → 34          | 42 → 36    |
+
+On Hard, the level players meet, both counts fall on both seeds. On the
+expert, the 90% pairs fall on both seeds, but the 80% count on both seeds
+together rises by three: pairs that were at 90% or more land at 80 - 89%,
+which is what the owner asked for. Out of 90% or more on Hard (both seeds):
+Auralynx over Shadopus 99 → 82 and over Wombolder 93 → 86, Terradon over
+Astrabun 99 → 74 and over Coilemur 97 → 86, Sunbara over Voltkit 90 → 65,
+Tidefin over Cindrake 90 → 85. Still at 90% or more on both levels:
+Shadopus over Sunbara, Cindrake over Shadopus, Coilemur over Duskveil and
+over Sunbara, Sunbara over Tidefin, Mossloth over Terradon, Auralynx over
+Coilemur and over Astrabun (the first and Sunbara's below, "What didn't
+work").
+
+Each champion's rate (`main` → this branch, seed 5000 / seed 91000):
+
+| Champion | Expert                    | Hard                      |
+| -------- | ------------------------- | ------------------------- |
+| Cindrake | 61.0 / 60.3 → 62.4 / 65.2 | 56.0 / 49.5 → 55.8 / 57.4 |
+| Terradon | 40.8 / 45.8 → 53.9 / 59.3 | 52.7 / 54.2 → 53.4 / 55.4 |
+| Auralynx | 53.9 / 54.4 → 55.4 / 57.4 | 53.8 / 55.4 → 55.6 / 54.9 |
+| Glacelle | 50.2 / 53.7 → 51.7 / 51.7 | 49.0 / 50.2 → 51.3 / 53.9 |
+| Voltkit  | 41.7 / 40.2 → 46.9 / 46.8 | 48.4 / 48.0 → 53.6 / 52.7 |
+| Mystowl  | 45.7 / 46.1 → 41.9 / 42.6 | 43.5 / 47.8 → 41.4 / 47.5 |
+| Duskveil | 43.8 / 43.9 → 39.6 / 43.4 | 45.0 / 48.5 → 42.6 / 44.4 |
+| Tidefin  | 41.9 / 40.9 → 39.8 / 37.7 | 43.5 / 42.2 → 41.7 / 42.9 |
+| Lumoth   | 41.2 / 40.0 → 37.3 / 36.8 | 44.9 / 43.6 → 41.5 / 39.5 |
+
+The rest move by less than the noise (about 2.5 points on one seed).
+Cindrake's 65.2 on seed 91000 is the band's edge (63.8 on both seeds
+together); with Tidefin, Mystowl and Lumoth under 42% on Hard, it is the
+balance pass's to trim (below, "Left out").
+
+**2v2 and free-for-all** (`tune-teams.ts`, 2,000 games a mode, expert and
+Hard; the fair rate is 50%, 25% and 33.3%):
+
+| Mode            | `main`: range, RMS from fair | This branch: range, RMS |
+| --------------- | ---------------------------- | ----------------------- |
+| 2v2             | 44.9 - 59.2%, 3.6            | 42.0 - 57.6%, 3.6       |
+| Free-for-all, 4 | 19.6 - 28.4%, 2.6            | 21.6 - 29.5%, 2.6       |
+| Free-for-all, 3 | 27.4 - 38.1%, 2.6            | 29.5 - 38.6%, 2.4       |
+
+The spread is the same as `main`'s. One run's noise is about 3 points in
+the 4-player free-for-all (Astrabun and Wombolder, which no change
+touches, moved 24.8 → 29.5 and 24.5 → 29.1). The `FFA_TUNING` changes took
+Auralynx and Voltkit from 31.1% and 28.1% with the kits to 21.6% and 21.8%,
+inside `main`'s range, so they stay; the next balance pass's table can
+take them further.
+
+**Spire.** These kits play in the Spire too. Played by the play-tests' solo
+Normal Halcyra on 216 seeds, four floors moved by more than the noise, and
+their armour brings them back (clears before the kits / with them / after
+the retune): floor 18 armour 1.45 (was 1.36), 45 / 33 / 48; floor 34 2.6
+(was 2.33), 109 / 80 / 114; floor 61 4.0 (was 3.6), 116 / 103 / 121;
+floor 65 0.7 (was 0.64), 98 / 76 / 101. The Shell Up bot change is PvP
+only, so the twelve floors with a Terradon Echo are as they were (with it
+everywhere they lost 4% of their clears together, floor 36 16 to 11).
+
+**What didn't work.** Sunbara's pairs against the kiters (Tidefin,
+Voltkit, Lumoth: 83 - 100% for Sunbara) and Shadopus over Sunbara (100%)
+come from how the kits meet, not their numbers. Trims to Sunbara's heals
+and health, a knockback on Daybreak and a hop away on it all moved
+Sunbara's overall rate before they moved those pairs, so none shipped.
+Fixing them needs a new mechanic (an answer to being kited for Sunbara, or
+to Shadopus's ink for it), a design question for a later pass.
+
+**Left out.** Tidefin, Mystowl, Lumoth and Duskveil lose 1 - 3 points on
+Hard to the stronger Auralynx, Voltkit and Glacelle, and sit at about 40 -
+42% there on one seed or both; they are the balance pass's to retune on top
+of this, not the kit review's.
+
+## Duels after the kit review (2026-12-05)
+
+The kit review (above) left Tidefin, Mystowl, Lumoth and Duskveil at about
+40 - 42% on Hard and Lumoth at 37% for the expert bot, with Cindrake near
+the top of Expert's band. This pass moves only their `DUEL_TUNING` factors,
+so 2v2, free-for-all, raids and the Spire are unchanged.
+
+| Champion | `DUEL_TUNING` before | After |
+| -------- | -------------------- | ----- |
+| Tidefin  | 1 (unlisted)         | 1.04  |
+| Mystowl  | 1 (unlisted)         | 1.02  |
+| Lumoth   | 1 (unlisted)         | 1.04  |
+| Duskveil | 1 (unlisted)         | 1.03  |
+| Cindrake | 0.978                | 0.954 |
+
+**How it was measured.** Bot round robins on the real server Arena with the
+kit review in, random PvP courts (`RR_COURTS=1`), the expert bot without
+look-ahead (`EXPERT_OFF=lookAhead`) and Hard, 48 games a pairing (816 games a
+champion a level), on seeds 5000 and 91000. A first try at 3 - 4% up for
+the four and 2.5% down for Cindrake put all five inside both bands; 5 - 6.5%
+up and 4% down overshot (Mystowl 58.9% on Hard, Cindrake 41.7%), so the
+bots move a lot for a few percent. Mystowl, which gained most, then took
+2% instead of 3%, and Tidefin, which gained least, 4%.
+
+| Champion | Expert 5000  | Expert 91000 | Hard 5000    | Hard 91000   |
+| -------- | ------------ | ------------ | ------------ | ------------ |
+| Tidefin  | 39.8 → 45.5% | 40.3 → 43.8% | 41.7 → 46.4% | 43.3 → 49.0% |
+| Mystowl  | 41.9 → 48.5% | 44.5 → 47.1% | 41.4 → 52.7% | 46.0 → 49.3% |
+| Lumoth   | 37.3 → 45.3% | 37.3 → 45.2% | 41.5 → 48.4% | 40.0 → 48.0% |
+| Duskveil | 39.6 → 48.9% | 43.3 → 46.8% | 42.6 → 48.3% | 43.6 → 50.6% |
+| Cindrake | 62.4 → 56.4% | 63.7 → 54.9% | 55.8 → 50.4% | 57.7 → 49.3% |
+
+The whole roster, before → after:
+
+| Level and seed | Range before | Range after  | Spread (sd) |
+| -------------- | ------------ | ------------ | ----------- |
+| Expert, 5000   | 37.3 - 62.4% | 40.2 - 59.8% | 7.7 → 5.3   |
+| Expert, 91000  | 37.3 - 63.7% | 37.5 - 61.8% | 7.6 → 5.6   |
+| Hard, 5000     | 41.4 - 55.8% | 42.9 - 54.8% | 5.0 → 2.8   |
+| Hard, 91000    | 40.0 - 57.7% | 43.3 - 55.8% | 5.0 → 2.8   |
+
+All 18 champions are inside Expert's 35 - 65% and Hard's 42 - 58% on both
+seeds. The closest to an edge are Pyranda for the expert bot (40.2% and
+37.5%; 49.3% and 48.4% on Hard) and Shadopus on Hard (42.9% and 43.3%),
+which no factor here touches.
+
+**Normal** (what newer players meet; 24 games a pairing, seed 5000): the
+four move up without leaving the pack, Lumoth 45.3 → 53.9%, Duskveil
+48.3 → 53.9%, Tidefin 48.8 → 51.2%, Mystowl 44.9 → 46.6%, and Cindrake
+38.0 → 36.5%. The spread is about the same (sd 10.1 → 9.8); Normal's
+outliers are Terradon (74.8%) and Voltkit (65.9%), as before this pass.

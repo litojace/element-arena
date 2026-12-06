@@ -336,5 +336,19 @@ const lines: Lines<typeof progress> = {
   "progress.pets.takeInto": "Dẫn {pet} vào trận với skin này",
   "progress.pets.putAway": "Cất đi",
   "progress.pets.takeAlong": "Dẫn theo",
+  "progress.pets.mine": "Thú cưng của bạn",
+  "progress.pets.yoursAlready":
+    "{pet} là của bạn rồi! Gia hạn ở Pet của bạn nha.",
+  "progress.pets.renewGroup": "Gia hạn năng lực",
+  "progress.pets.none.title": "Chưa có pet nào",
+  "progress.pets.none.text":
+    "Nhận nuôi một bé ở Shop. Ngày đầu của bé nào cũng free nha.",
+  "progress.pets.findOne": "Tìm pet",
+  "progress.pets.morePets": "Nuôi thêm",
+  "progress.pets.morePetsSub": "Còn {n} bé ở Shop",
+  "progress.pets.moreSkins": "Còn {n} skin để sưu tầm",
+  "progress.pets.wear": "Mặc",
+  "progress.pets.wearNote": "{pet} thay skin này ngay",
+  "progress.pets.dressIn": "Của bạn rồi! Thay cho {pet} ở Pet của bạn",
 };
 export default lines;

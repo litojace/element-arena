@@ -11,9 +11,10 @@ import {
 } from "../../../packages/shared/src/journey";
 import { bountyFor, type Economy } from "../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
-import { iconLabel, menuIcon } from "./menu-icons";
+import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
 import { fighterStageArt, wornSkin } from "./fighter-selection";
 import { lowGraphics } from "./graphics-quality";
+import { reducedMotion } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
 import type { ShopPreviewHandle } from "./shop-preview";
 import { QUIP_MOVE_MS, pickQuip } from "./lobby-quips";
@@ -43,7 +44,13 @@ import {
 import { t } from "./i18n";
 import { rewardName, seasonLook } from "./cosmetic-names";
 import { elementName } from "./ui/components";
-import { placeGusts, showDen, stirDen } from "./lobby-dens";
+import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
+import {
+  lobbyPetSkin,
+  mountLobbyPet,
+  type LobbyPetHandle,
+  type LobbyPetLook,
+} from "./pets/lobby-pet";
 import type { DenId } from "../../../packages/shared/src/lobby-dens";
 
 /**
@@ -59,6 +66,7 @@ export type LobbyMode =
   | "duel"
   | "teams"
   | "ffa"
+  | "roulette"
   | "raid"
   | "bot-easy"
   | "bot-normal"
@@ -128,6 +136,12 @@ export const LOBBY_MODES: readonly {
     label: t("hub.mode.ffa"),
     hint: t("hub.mode.ffa.hint"),
     icon: "target",
+  },
+  {
+    id: "roulette",
+    label: t("hub.modes.roulette"),
+    hint: t("hub.modes.tag.random"),
+    icon: "shuffle",
   },
   {
     id: "raid",
@@ -203,7 +217,7 @@ export function partyLobbyMode(mode: LobbyMode, size: number): LobbyMode {
     return mode;
   return size === 2 ? "duel" : size === 3 ? "ffa" : "teams";
 }
-function saveLobbyMode(mode: LobbyMode) {
+export function saveLobbyMode(mode: LobbyMode) {
   try {
     localStorage.setItem(MODE_KEY, mode);
   } catch {
@@ -310,6 +324,8 @@ export interface LobbyPartyMember {
   away?: boolean;
   /** Their answer to a ready check: ready, not, or waiting (null). */
   ready?: boolean | null;
+  /** The pet they take along: it stands beside them (lobby-pet.ts). */
+  pet?: LobbyPetLook | null;
 }
 export interface LobbyView {
   character: CharacterId;
@@ -350,6 +366,11 @@ export interface LobbyView {
   rank?: RankChip | null;
   /** The den behind the party (lobby-dens.ts): the leader's in their party. */
   den?: DenId;
+  /**
+   * The pet you take along (docs/pets.md, "In the Lobby"): it stands beside
+   * your fighter. None in someone else's party (their leader stands there).
+   */
+  pet?: LobbyPetLook | null;
 }
 export interface LobbyOptions {
   onAction(action: LobbyAction): void;
@@ -388,6 +409,41 @@ export function releaseParkedLobbyRig() {
   parked = undefined;
 }
 
+/**
+ * Who stands on your stage already greeted (account id, else name). A
+ * friend who joins the party arrives with their entrance (owner, 5 Dec:
+ * "mỗi lần ai vào party nếu có hiệu ứng xuất hiện thì cũng phải hiện
+ * lên"), once: not again on every Lobby update, nor when the Lobby is
+ * built again after a match or the Plaza. Someone who leaves and joins
+ * again is greeted again.
+ */
+const greeted = new Set<string>();
+const memberKey = (m: LobbyPartyMember) => m.id ?? `name:${m.name}`;
+/**
+ * The friends a party update brings onto your stage who are owed a
+ * greeting: those wearing an entrance or a skin (a skin greets with its
+ * own flourish), as the Plaza greets who arrives (plaza-scene.ts,
+ * greetArrival). Never your own seat. Forgets who has left.
+ */
+export function arrivals(
+  members: (LobbyPartyMember | undefined)[],
+): LobbyPartyMember[] {
+  const here = new Set<string>();
+  const out: LobbyPartyMember[] = [];
+  for (const m of members) {
+    if (!m || m.you) continue;
+    const k = memberKey(m);
+    here.add(k);
+    if (greeted.has(k)) continue;
+    greeted.add(k);
+    if (m.look?.entrance || m.skin?.skin) out.push(m);
+  }
+  for (const k of greeted) if (!here.has(k)) greeted.delete(k);
+  return out;
+}
+/** How long a greeting plays: the Shop's Entrance preview's 3.5 s. */
+export const ARRIVAL_GREET_MS = 3500;
+
 const escape = (s: string) =>
   s.replace(
     /[&<>"']/g,
@@ -405,15 +461,6 @@ const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
  * element chip keep its own colour.
  */
 const POSTER_FIELD: Partial<Record<string, string>> = { voltkit: "#f3e53b" };
-
-/** A mode's name: a bot match's level in its colour, with its pips. */
-const modeLabel = (m: (typeof LOBBY_MODES)[number]) =>
-  m.ai ? t("hub.mode.vsAi", { level: aiLevelMark(m.ai) }) : m.label;
-
-function modeButton(mode: LobbyMode, introRounds?: number, partySize = 0) {
-  const m = LOBBY_MODES.find((x) => x.id === mode)!;
-  return `<span class="lobby-mode-icon">${menuIcon(m.icon)}</span><span class="lobby-mode-text"><b>${modeLabel(m)}</b><small>${modeHint(m, introRounds, partySize).replace(/ · /g, "\u00a0· ")}</small></span><span class="lobby-mode-caret" aria-hidden="true">▴</span>`;
-}
 
 const lookData = (look: RaidLoadout | undefined) =>
   encodeURIComponent(JSON.stringify(look ?? {}));
@@ -461,7 +508,7 @@ export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
     : member.kickable && member.id
       ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${t("hub.seat.options", { name: escape(member.name) })}"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="${t("hub.seat.promote.aria", { name: escape(member.name) })}"><b aria-hidden="true">♛</b>${t("hub.seat.promote")}</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="${t("hub.seat.kick.aria", { name: escape(member.name) })}">${t("hub.seat.kick")}</button></span>`
       : "";
-  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle">${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
+  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
 }
 /** A ready check's answer beside a seat's name: ✓, ✗ or … (waiting). */
 function readyMark(ready: boolean | null | undefined) {
@@ -541,10 +588,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     { passive: true },
   );
   let mode = savedLobbyMode(options.firstMatchDone);
-  let partySize = 0;
   /** Your level and short first matches, as the last update had them. */
   let level: number | undefined;
-  let introRounds: number | undefined;
   const lockedAction = (action: LobbyAction | undefined) => {
     const feature = action && ACTION_FEATURE[action];
     return feature && featureLocked(feature, level) ? feature : undefined;
@@ -553,17 +598,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const feature = m && MODE_FEATURE[m];
     return feature && featureLocked(feature, level) ? feature : undefined;
   };
-  /** Show only the modes this party can play (modeListed). */
-  const listModes = () =>
-    layer
-      .querySelectorAll<HTMLElement>("#lobby-mode-menu [data-lobby-mode]")
-      .forEach((b) => {
-        b.hidden = !modeListed(
-          b.dataset.lobbyMode as LobbyMode,
-          partySize,
-          mode,
-        );
-      });
   /** Fighter + worn skin + stage now drawn on the stage. */
   let artKey: string | undefined;
   /** The rank chip as drawn (rankChipKey). */
@@ -576,6 +610,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let closed = false;
   /** Each seat's live rig, and what it shows. */
   const seatRigs: (ShopPreviewHandle | undefined)[] = [];
+  /** Each seat's pet (pets/lobby-pet.ts), beside the friend there. */
+  const seatPets: (LobbyPetHandle | undefined)[] = [];
   const seatKeys: (string | undefined)[] = [];
   layer.innerHTML = `<div class="lobby-backdrop" aria-hidden="true"><div class="den-art" id="lobby-den"></div></div>
 <nav class="lobby-rail" aria-label="${t("hub.rail.aria")}">${RAIL.map(
@@ -583,10 +619,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
   ).join("")}</nav>
 <section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
-  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party">${iconLabel("leave", t("hub.party.leave"))}</button></div>
+  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-chip" id="lobby-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="lobby-party-chip-faces"></span><span class="lobby-party-chip-count" id="lobby-party-chip-count"></span><span class="lobby-party-dot" id="lobby-party-dot" hidden></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
     <div class="lobby-slot-wrap" id="lobby-slot-0" hidden></div>
-    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle"></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
+    <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle" data-preview-moves></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
     <div class="lobby-slot-wrap" id="lobby-slot-1" hidden></div>
     <div class="lobby-slot-wrap" id="lobby-slot-2" hidden></div>
     <div class="lobby-slot-wrap lobby-invite" id="lobby-invite">${inviteMarkup()}</div>
@@ -609,15 +645,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 </nav>
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
 <div class="lobby-play">
-  <div class="lobby-mode-menu" id="lobby-mode-menu" role="menu" aria-label="${t("hub.mode.menu")}" hidden>${LOBBY_MODES.map(
-    (m) =>
-      `<button type="button" role="menuitemradio" data-lobby-mode="${m.id}" aria-checked="${m.id === mode}">${menuIcon(m.icon)}<span><b>${modeLabel(m)}</b><small>${m.hint}</small></span></button>`,
-  ).join(
-    "",
-  )}<button type="button" role="menuitem" class="lobby-mode-more" data-lobby-action="more-play">${menuIcon("enter")}<span><b>${t("hub.mode.more")}</b><small>${t("hub.mode.more.hint")}</small></span></button></div>
   <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
-  <button type="button" class="lobby-mode" id="lobby-mode" aria-haspopup="menu" aria-expanded="false" aria-controls="lobby-mode-menu">${modeButton(mode)}</button>
-  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span>${t("hub.play")}</span></button>
+  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b>${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button>
 </div>`;
   document.body.append(layer);
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
@@ -650,6 +679,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.body.classList.add("hub-screen");
   const $ = <T extends HTMLElement>(id: string) =>
     layer.querySelector<T>(`#${id}`)!;
+  // The pet you take along, beside your fighter (pets/lobby-pet.ts).
+  const pet = mountLobbyPet($("lobby-fighter"));
   // Golden Hour (golden-hour.ts): a sticker on PLAY from a few hours before
   // it starts to its end, with the time left. Text only, a few times a
   // minute.
@@ -660,6 +691,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       left = (g.on ? g.endsAt! : g.nextAt!) - now,
       show = g.on || left <= GOLDEN_HOUR.soonHours * 3_600_000;
     goldenEl.hidden = !show;
+    // In a party the sticker takes a band of its own over PLAY (the
+    // folded row has the party ticket beside PLAY: lobby-party.css).
+    layer.classList.toggle("has-golden", show);
     goldenEl.classList.toggle("is-on", g.on);
     if (!show) return;
     const text = g.on
@@ -672,16 +706,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   showGolden();
   const goldenTimer = setInterval(showGolden, 15_000);
-  const menu = $("lobby-mode-menu"),
-    modeToggle = $<HTMLButtonElement>("lobby-mode");
-  const setMenu = (open: boolean) => {
-    menu.hidden = !open;
-    modeToggle.setAttribute("aria-expanded", String(open));
-    if (open)
-      menu
-        .querySelector<HTMLButtonElement>(`[data-lobby-mode="${mode}"]`)
-        ?.focus({ preventScroll: true });
-  };
   let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
   let armTimer: ReturnType<typeof setTimeout> | undefined;
   /** Put away a seat's Kick. */
@@ -737,6 +761,48 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         at.set(el, { x: r.left + r.width / 2, y: r.bottom, h: r.height });
     }
     return at;
+  };
+  /**
+   * Aim the den's camera at the party (lobby-dens/camera.ts): measured once
+   * when the party changes size or the window does, never per frame, and
+   * never while a battle runs or the Lobby is hidden (cameraDue: the next
+   * update aims it).
+   */
+  let cameraDue = true;
+  let cameraFrame = 0;
+  const topOf = (el: HTMLElement) => {
+    let y = 0;
+    for (
+      let e: Element | null = el;
+      e instanceof HTMLElement;
+      e = e.offsetParent
+    )
+      y += e.offsetTop;
+    return y;
+  };
+  const aimCamera = () => {
+    cameraFrame = 0;
+    const denBox = $("lobby-den");
+    // Alone the den stands as drawn: nothing to measure.
+    if (stageCount < 2) {
+      cameraDue = false;
+      aimDen(denBox, denCamera(0, 0, null, stageCount));
+      return;
+    }
+    if (document.body.classList.contains("battle-active")) return;
+    const w = denBox.offsetWidth,
+      h = denBox.offsetHeight;
+    if (!w || !h) return;
+    // The middle fighter's shadow: its centre is where the feet stand.
+    // Read through offsets, so a glide still running (a transform) counts
+    // where it ends.
+    const floor = layer.querySelector<HTMLElement>(
+      "#lobby-fighter > .lobby-floor",
+    );
+    if (!floor?.offsetHeight) return;
+    const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
+    cameraDue = false;
+    aimDen(denBox, denCamera(w, h, feet, stageCount));
   };
   /** Glide everyone from where they stood; a newcomer pops in. */
   const glide = (
@@ -829,7 +895,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       ) || 0) + 6;
     for (const e of Array.from(
       document.querySelectorAll(
-        ".hub-scenes, #account-profile, #account-coins, #home-settings, .lobby-party-bar:not([hidden])",
+        // The party bar sits under the stage (themes/poster/lobby-party-bar.css).
+        ".hub-scenes, #account-profile, #account-coins, #home-settings",
       ),
     )) {
       const r = e.getBoundingClientRect();
@@ -867,6 +934,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (now < movingUntil || options.reduced) return;
     const ms = QUIP_MOVE_MS[quip.move];
     movingUntil = now + ms;
+    // Its pet joins in: a hop, a cheer once you keep poking.
+    pet.play(taps.length >= 4 ? "cheer" : "hop");
     // The live rig plays the move; the still artwork (Low graphics, or
     // before the rig is ready) hops.
     if (rig?.play(quip.move, ms)) return;
@@ -877,6 +946,41 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     clearTimeout(hopTimer);
     hopTimer = setTimeout(() => art.classList.remove("is-hopping"), 600);
   };
+  // The party in the bottom-left corner: a chip (its icon, faces and
+  // count) that unfolds into the ticket (Party, Rejoin room, Leave party)
+  // and folds again on a second tap, a tap anywhere else or Esc (owner,
+  // 6 Dec: a tidier Lobby). Folded when it first shows.
+  let partyOpen = false;
+  const setPartyOpen = (open: boolean) => {
+    partyOpen = open;
+    const bar = $("lobby-party-bar");
+    bar.classList.toggle("is-open", open);
+    const chip = $("lobby-party-chip");
+    chip.setAttribute("aria-expanded", String(open));
+    syncPartyChip();
+  };
+  const syncPartyChip = () => {
+    const chip = $("lobby-party-chip");
+    const label = partyOpen
+      ? t("hub.party.chip.hide")
+      : t("hub.party.chip.show", { n: partySizeNow });
+    const rejoin = !partyOpen && rejoinNow;
+    const full = rejoin ? `${label}. ${t("hub.party.chip.rejoin")}` : label;
+    if (chip.getAttribute("aria-label") !== full) {
+      chip.setAttribute("aria-label", full);
+      chip.title = full;
+    }
+    $("lobby-party-dot").hidden = !rejoin;
+  };
+  let partySizeNow = 0;
+  let rejoinNow = false;
+  const onPartyOutside = (event: PointerEvent) => {
+    if (!partyOpen) return;
+    const at = event.target as Element | null;
+    if (at?.closest?.("#lobby-party-bar")) return;
+    setPartyOpen(false);
+  };
+  document.addEventListener("pointerdown", onPartyOutside, true);
   layer.addEventListener("click", (event) => {
     const target = event.target as Element;
     // A party on the stage folds the rail and the cards (CSS: is-folded). A
@@ -892,35 +996,14 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         return unfold("rail");
       if (target.closest(".lobby-rail, .lobby-cards")) unfold(null);
     }
+    // The party chip (owner, 6 Dec): a tap unfolds the party's ticket, a
+    // second tap folds it; using any part of it folds it too.
+    if (target.closest("#lobby-party-chip")) return setPartyOpen(!partyOpen);
     const action = target.closest<HTMLElement>("[data-lobby-action]")?.dataset
       .lobbyAction as LobbyAction | undefined;
+    if (action && target.closest("#lobby-party-bar")) setPartyOpen(false);
     const step =
       target.closest<HTMLElement>("[data-lobby-step]")?.dataset.lobbyStep;
-    const pick = target.closest<HTMLElement>("[data-lobby-mode]")?.dataset
-      .lobbyMode as LobbyMode | undefined;
-    if (target.closest("#lobby-mode")) return setMenu(menu.hidden);
-    // A tap anywhere else closes the menu, and so does its own "Join or
-    // watch", which opens the play drawer over it.
-    if (!target.closest("#lobby-mode-menu") || action) setMenu(false);
-    if (pick) {
-      // A mode still locked at your level stays unpicked: when it opens.
-      const locked = lockedMode(pick);
-      if (locked) {
-        setMenu(false);
-        return options.onLocked?.(locked);
-      }
-      mode = pick;
-      saveLobbyMode(mode);
-      modeToggle.innerHTML = modeButton(mode, introRounds, partySize);
-      menu
-        .querySelectorAll<HTMLElement>("[data-lobby-mode]")
-        .forEach((b) =>
-          b.setAttribute("aria-checked", String(b.dataset.lobbyMode === mode)),
-        );
-      setMenu(false);
-      modeToggle.focus({ preventScroll: true });
-      return;
-    }
     // Kick, on the leader's stage: a tap on a member's seat shows it, a
     // tap on Kick removes them; any other tap puts it away.
     const kick = target.closest<HTMLElement>("[data-lobby-kick]");
@@ -965,6 +1048,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (action) options.onAction(action);
   });
   const onKey = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && partyOpen) {
+      event.preventDefault();
+      setPartyOpen(false);
+      return;
+    }
     if (
       event.key === "Escape" &&
       layer.matches(".is-rail-open, .is-cards-open")
@@ -973,12 +1061,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       unfold(null);
       return;
     }
-    if (event.key === "Escape" && !menu.hidden) {
-      // Handled: an open hub panel (ui/hub-panel.ts) stays open.
-      event.preventDefault();
-      setMenu(false);
-      modeToggle.focus({ preventScroll: true });
-    }
   };
   layer.addEventListener("keydown", onKey);
   // A dialog, a full-screen drawer or a full hub panel covers the Lobby: its
@@ -986,29 +1068,40 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // the device, and resume when it closes. A sheet leaves the Lobby showing.
   const syncCovered = () => {
     const covered = !!document.querySelector(
-      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving])",
+      // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
+      // (play-modes.ts).
+      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen",
     );
     layer.classList.toggle("is-covered", covered);
-    // The den (lobby-dens.css) also rests under a sheet, and for a few
-    // seconds once the Lobby shows again (denSettle). Not under the den
-    // picker: that is where you look at it (owner, 5 Dec: a den chosen
-    // there stood still a while), nor once its purchase confirmation
-    // closes over it.
+    // A sheet (Missions, Friends) opens over the stage, which keeps moving
+    // under it, den included (owner, 5 Dec): the den rests only through
+    // the sheet's opening (SHEET_SETTLE_MS), and for a few seconds once a
+    // covered Lobby shows again (denSettle). Not for the den picker: that
+    // is where you look at it (owner, 5 Dec: a den chosen there stood
+    // still a while), nor once its purchase confirmation closes over it.
     const picking = !!document.querySelector(
       `#${DEN_PICKER}:not([data-ui-leaving])`,
     );
-    const panel = !!document.querySelector(
+    const top = document.querySelector(
       `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
     );
+    const panel = !!top;
     layer.classList.toggle("has-panel", panel);
-    if (denAway && !covered && !panel && !picking) denSettle();
-    denAway = covered || panel;
+    // A sheet that just opened, or took another's place (Missions to
+    // Friends): by its host, which stays the same while it redraws.
+    const sheet = panel && !covered ? top.parentElement : null;
+    if (sheet && sheet !== sheetOpen) denSettle(SHEET_SETTLE_MS);
+    sheetOpen = sheet;
+    if (denAway && !covered && !picking) denSettle();
+    denAway = covered;
     // A screen opened while the Today cards were still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
     if (cardsColumn.hasAttribute("data-ui-covered"))
       layer.classList.remove("lobby-arriving");
     rig?.suspend(covered);
+    pet.suspend(covered);
+    for (const seatPet of seatPets) seatPet?.suspend(covered);
     for (const seat of seatRigs) seat?.suspend(covered);
     // PLAY's glint rests while the Lobby is covered (glint.ts).
     if (!covered) wakeGlint();
@@ -1025,12 +1118,37 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         // Closed, or the seat changed again while the renderer loaded.
         if (closed || !figure || seatKeys[seat] !== key || seatRigs[seat])
           return;
-        seatRigs[seat] = mountShopPreview(figure, "selection");
+        seatRigs[seat] = mountShopPreview(figure, "lobby");
         seatRigs[seat]!.suspend(layer.classList.contains("is-covered"));
       })
       .catch(() => {
         // The still artwork stays when the renderer can't load.
       });
+  };
+  /**
+   * A friend's entrance as they arrive: their rig plays the greeting
+   * ("wave"), which bursts their equipped entrance and their skin's
+   * flourish (animation/rig.ts), once. Their rig loads after the seat is
+   * drawn, so this waits for it (up to 20 s: a slow phone loads three
+   * friends at once). Low graphics
+   * (still artwork, no rig) and Reduce motion (a still rig) skip it, as
+   * they keep every other Lobby effect still.
+   */
+  const greetTimers = new Set<ReturnType<typeof setTimeout>>();
+  const greetArrival = (handle: () => ShopPreviewHandle | undefined) => {
+    const started = performance.now();
+    const attempt = () => {
+      if (closed || lowGraphics() || options.reduced || reducedMotion()) return;
+      const live = handle();
+      if (live?.play("wave", ARRIVAL_GREET_MS)) return;
+      if (performance.now() - started > 20_000) return;
+      const timer = setTimeout(() => {
+        greetTimers.delete(timer);
+        attempt();
+      }, 150);
+      greetTimers.add(timer);
+    };
+    attempt();
   };
   /**
    * Your fighter appears once, already moving: while the live rig is on its
@@ -1114,7 +1232,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       parked = undefined;
       rig = kept.rig;
       stillWhy = "";
-      rig.update($("lobby-fighter"), "selection", kept.key === artKey);
+      rig.update($("lobby-fighter"), "lobby", kept.key === artKey);
       rig.suspend(layer.classList.contains("is-covered"));
       arrive();
       return;
@@ -1126,7 +1244,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       .then(({ mountShopPreview }) => {
         rigLoading = false;
         if (closed || rig || lowGraphics()) return arrived();
-        rig = mountShopPreview($("lobby-fighter"), "selection");
+        rig = mountShopPreview($("lobby-fighter"), "lobby");
         rig.suspend(layer.classList.contains("is-covered"));
       })
       .catch((error: unknown) => {
@@ -1167,9 +1285,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * urgent one steps aside: Missions (the rail's badge still counts them). Where only one card fits, a new zone keeps the Spire card
    * over the Journey or guide card; otherwise the Journey stays (the Spire
    * is still a tap away on Raids).
-   * On a narrow phone the cards' lines and the mode's hint take two lines
+   * On a narrow phone the cards' lines take two lines
    * (lobby.css); before any card steps aside they go back to one, cut
-   * with "…" (lobby-cards-tight, lobby-mode-tight): a whole line is worth
+   * with "…" (lobby-cards-tight): a whole line is worth
    * less than Missions. Once the cards that must step aside have, each
    * takes its two lines back if they fit.
    * Measured once after an update or a resize, never per frame.
@@ -1194,11 +1312,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       spireCardEl,
     ])
       card.classList.remove("is-squeezed");
-    layer.classList.remove(
-      "lobby-cards-tight",
-      "lobby-mode-tight",
-      "lobby-spire-tight",
-    );
+    layer.classList.remove("lobby-cards-tight", "lobby-spire-tight");
     // The mode button's height moves PLAY's block, so read it each time.
     const limit = () =>
       layer.querySelector(".lobby-play")!.getBoundingClientRect().top - 8;
@@ -1211,7 +1325,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         ),
       );
     const over = () => bottom() > limit();
-    if (over()) layer.classList.add("lobby-cards-tight", "lobby-mode-tight");
+    if (over()) layer.classList.add("lobby-cards-tight");
     // The Spire's card gives up its ladder and caption before any card
     // steps aside (its headline and tower still say it).
     if (over()) layer.classList.add("lobby-spire-tight");
@@ -1220,13 +1334,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       card.classList.add("is-squeezed");
     }
     // With a card aside there may be room again: for the Spire card whole,
-    // then two lines for the mode's hint (every mode's is cut on one
-    // line), then for the cards' lines.
-    for (const tight of [
-      "lobby-spire-tight",
-      "lobby-mode-tight",
-      "lobby-cards-tight",
-    ]) {
+    // then for the cards' lines.
+    for (const tight of ["lobby-spire-tight", "lobby-cards-tight"]) {
       if (!layer.classList.contains(tight)) continue;
       layer.classList.remove(tight);
       if (over()) layer.classList.add(tight);
@@ -1234,6 +1343,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   const fitSoon = () => {
     if (!fitFrame) fitFrame = requestAnimationFrame(fitCards);
+    cameraDue = true;
+    if (!cameraFrame) cameraFrame = requestAnimationFrame(aimCamera);
   };
   addEventListener("resize", fitSoon);
   // A look may show or hide cards (the Raid card) and change their heights.
@@ -1251,12 +1362,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // den, so it moves at once (owner, 5 Dec).
   let denTimer = 0;
   let denAway = false;
-  function denSettle() {
+  let sheetOpen: Element | null = null;
+  function denSettle(ms = DEN_SETTLE_MS) {
     layer.classList.add("is-settling");
     clearTimeout(denTimer);
     denTimer = window.setTimeout(
       () => layer.classList.remove("is-settling"),
-      DEN_SETTLE_MS,
+      ms,
     );
   }
   function denWake() {
@@ -1323,7 +1435,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (key === lockKey) return;
     lockKey = key;
     level = view.level;
-    introRounds = view.introRounds;
     const mark = (
       b: HTMLElement,
       feature: Feature,
@@ -1353,28 +1464,14 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           b.querySelector<HTMLElement>(".lobby-rail-icon")!,
         );
     }
-    for (const m of LOBBY_MODES) {
-      const b = menu.querySelector<HTMLElement>(`[data-lobby-mode="${m.id}"]`);
-      if (!b) continue;
-      const small = b.querySelector("small");
-      const hint = modeHint(m, introRounds, partySize);
-      if (small && small.textContent !== hint) small.textContent = hint;
-      const feature = MODE_FEATURE[m.id];
-      // Under the mode's name, where its hint was: the row keeps its height.
-      if (feature)
-        mark(
-          b,
-          feature,
-          m.label,
-          b.querySelector<HTMLElement>(":scope > span")!,
-        );
-    }
-    modeToggle.innerHTML = modeButton(mode, introRounds, partySize);
   };
   return {
     update(view) {
-      partySize = view.partySize;
-      listModes();
+      // "Choose a mode" under PLAY, unless PLAY goes straight in: a new
+      // player's coached bot match, or a member following their leader.
+      $("lobby-play-sub").hidden =
+        !!view.host || (!!view.guide?.active && !view.guide.done.bot);
+      pet.set(view.pet);
       // The middle of the stage: your fighter, or your party's leader.
       const host = view.host;
       const character = host?.character ?? view.character;
@@ -1397,7 +1494,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // the stage doesn't move on a short phone).
       // You lead: the same crown under your own fighter, "♛ You".
       const crown = host ? host.name : view.leading ? t("hub.seat.you") : "";
-      $("lobby-host-name").textContent = crown ? `♛ ${crown}` : "";
+      const hostName = crown
+        ? `<b class="lobby-crown" aria-hidden="true">♛</b>${escape(crown)}`
+        : "";
+      const hostEl = $("lobby-host-name");
+      if (hostEl.innerHTML !== hostName) hostEl.innerHTML = hostName;
       // Your rank: not under a leader's fighter, where it would read as theirs.
       const rank = host ? null : (view.rank ?? null);
       const chipKey = rankChipKey(rank);
@@ -1476,7 +1577,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         );
         art.classList.toggle("is-still", options.reduced);
         // New artwork: the rig re-attaches its canvas and poses the new look.
-        if (rig) rig.update($("lobby-fighter"), "selection");
+        if (rig) rig.update($("lobby-fighter"), "lobby");
         else mountRig();
       }
       // The party changed size: everyone glides to their new place.
@@ -1493,11 +1594,39 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         seatKeys[i] = seatKey;
         seatRigs[i]?.();
         seatRigs[i] = undefined;
-        $(`lobby-slot-${i}`).innerHTML = slotMarkup(member, i);
+        seatPets[i]?.destroy();
+        seatPets[i] = undefined;
+        const wrap = $(`lobby-slot-${i}`);
+        wrap.innerHTML = slotMarkup(member, i);
         if (member) mountSeatRig(i);
+        // Their pet beside them, as yours stands beside you.
+        const petHost = wrap.querySelector<HTMLElement>(".lobby-seat-pet");
+        if (petHost && lobbyPetSkin(member?.pet)) {
+          seatPets[i] = mountLobbyPet(petHost);
+          seatPets[i]!.set(member!.pet);
+          seatPets[i]!.suspend(layer.classList.contains("is-covered"));
+        }
+        wrap.classList.toggle("has-pet", !!seatPets[i]);
       }
+      // With friends the row makes room for each pet: a little more of it
+      // on the left of everyone who has one (themes/poster/lobby-pet.css).
+      const pets = (pet.shown ? 1 : 0) + seatPets.filter(Boolean).length;
+      const row = layer.querySelector<HTMLElement>(".lobby-party")!;
+      row.classList.toggle("has-pet", pets > 0);
+      row.style.setProperty("--pets", String(pets));
       // Graphics may have changed since (Auto settling on Low elsewhere).
       syncGraphics();
+      // Who just joined greets with their entrance: a friend in a seat, or
+      // the leader in the middle when you join their party.
+      for (const m of arrivals([host, ...view.party.slice(0, 3)])) {
+        if (m === host) greetArrival(() => rig);
+        else {
+          const seat = view.party.indexOf(m);
+          greetArrival(() =>
+            seatKeys[seat] === JSON.stringify(m) ? seatRigs[seat] : undefined,
+          );
+        }
+      }
       // One line (lineup()): you alone in the middle with the invite beside
       // you; with friends, everyone the same size, the invite at the open
       // end until the party is full. Friends can also invite from Friends.
@@ -1519,6 +1648,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         // A friend joining stirs the den.
         if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
+        // The camera dollies with the glide, measured before it starts.
+        aimCamera();
         if (before) glide(before);
       }
       // In a party the nameplate folds away: the crown and name stand under
@@ -1539,20 +1670,31 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       void showDen(denBox, view.den);
       // A den drawn while hidden learns where its pieces stand once seen.
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
+      // A camera that couldn't be measured (hidden, a battle) aims now.
+      if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
       $("lobby-party-bar").hidden = view.partySize < 2;
+      // A party that ends folds its ticket: the next one starts as a chip.
+      if (view.partySize < 2 && partyOpen) setPartyOpen(false);
       $("lobby-party-size").textContent = t("hub.party.size", {
         n: view.partySize,
       });
-      setInner(
-        $("lobby-party-faces"),
-        (view.partyFaces ?? [])
-          .map(
-            (f) =>
-              `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: escape(f.name) }) : escape(f.name)}">${avatarImage(f.avatar)}</span>`,
-          )
-          .join(""),
-      );
+      const faces = (view.partyFaces ?? [])
+        .map(
+          (f) =>
+            `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: escape(f.name) }) : escape(f.name)}">${avatarImage(f.avatar)}</span>`,
+        )
+        .join("");
+      setInner($("lobby-party-faces"), faces);
+      setInner($("lobby-party-chip-faces"), faces);
+      setInner($("lobby-party-chip-count"), `${view.partySize}/4`);
+      partySizeNow = view.partySize;
+      rejoinNow = !!view.partyRoom;
+      syncPartyChip();
       $("lobby-rejoin").hidden = !view.partyRoom;
+      // With Rejoin on the ticket, the party's part shows its count alone
+      // ("4/4") where the row is short (themes/poster/lobby-party-bar.css).
+      $("lobby-party-bar").classList.toggle("has-rejoin", !!view.partyRoom);
+      setInner($("lobby-party-count"), `${view.partySize}/4`);
       // In place (ui/patch.ts): updates come often (friends online, the
       // economy) and the cards' pictures and progress bars stay as they are.
       // A new player's guide takes the Journey card's place until it's done
@@ -1614,6 +1756,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     close(options = {}) {
       closed = true;
       clearInterval(goldenTimer);
+      for (const timer of greetTimers) clearTimeout(timer);
+      greetTimers.clear();
       arrived();
       cancelAnimationFrame(revealFrame);
       releaseParkedLobbyRig();
@@ -1630,12 +1774,15 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         parked = { rig, key: artKey };
       } else rig?.();
       rig = undefined;
+      pet.destroy();
+      for (const seatPet of seatPets.splice(0)) seatPet?.destroy();
       for (const seat of seatRigs.splice(0)) seat?.();
       clearTimeout(bubbleTimer);
       clearTimeout(hopTimer);
       clearTimeout(armTimer);
       coverWatch.disconnect();
       document.removeEventListener("pointerdown", onTapDown, true);
+      document.removeEventListener("pointerdown", onPartyOutside, true);
       clearTimeout(denTimer);
       unwatchGlint();
       unwatchSpireGlint();
@@ -1657,6 +1804,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
  * around), not between the taps of one going from screen to screen.
  */
 const DEN_SETTLE_MS = 10_000;
+/**
+ * How long the den rests as a sheet opens over it: its entrance and first
+ * fill (panel-open-budget.spec.ts counts the 1.5 s after the tap), then it
+ * moves under the sheet like the fighter.
+ */
+const SHEET_SETTLE_MS = 2_000;
 /** The den picker's sheet (lobby-den-picker.ts): the den never rests under it. */
 const DEN_PICKER = "den-picker";
 /** Time left as h:mm (whole minutes, rounded up). */

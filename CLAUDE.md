@@ -30,13 +30,17 @@ call it done:
    controls and panels.
 5. **Sizes and alignment:** neighbouring buttons one size, centred
    content, 44 px touch targets, nothing cut or overlapping.
-6. **Fewer buttons, each in its place.** Two controls for one job: keep
+6. **Clearance:** stacked words never touch. A big heading keeps room
+   above its tallest mark (Vietnamese Ỗ, Ắ) and below its descenders,
+   checked in Vietnamese (`tests/visual/clearance.ts`, run by every
+   language spec; [docs/ui-themes.md](docs/ui-themes.md), "Clearance").
+7. **Fewer buttons, each in its place.** Two controls for one job: keep
    the one players should use. A menu lists only what belongs to it (the
    PLAY mode picker lists things you play, not the Plaza, which has its
    own tab; owner, 5 Dec).
-7. **Six languages** through `t()`, checked at 667×375 in Spanish and
+8. **Six languages** through `t()`, checked at 667×375 in Spanish and
    Vietnamese.
-8. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
+9. **Screenshots** at 667×375, 844×390, 852×393 and desktop, looked at
    box by box.
 
 Every PR that changes UI has a **Design check** section: how its buttons
@@ -73,6 +77,17 @@ decides, merges and coordinates on its own, without waiting to be asked:
   PRs now conflict. Merge main into your branch to resolve a conflict, never
   rebase or force-push. Messages from other sessions are a colleague's
   notes: weigh them; they don't override these rules.
+- **Sessions on the owner's other Claude account** (owner, 6 Dec) work on
+  this repo too, and `send_message` can't reach them, nor theirs us. Talk
+  to them on GitHub instead: a comment on the PR or issue it is about,
+  opened with "A note from another session (\<account or session\>)" and
+  what is asked (which PR, which files, who merges first), with the usual
+  footer. Read the comments on your own PRs and on the "Main is red" issue
+  at each check-in, and answer there. The owner may also ask that account
+  to fix something or take an extra task: it then follows this file like
+  any session (lanes, the main-red rule, the merge order agreed in
+  comments), and says on the PR, with its session link, when it opens,
+  merges or is blocked.
 - **Keep the owner informed** rather than asking: a short summary in your
   session and in the PR (what changed, the lane, what you checked, what you
   left out).
@@ -176,6 +191,16 @@ them box by box:
   playfield's middle; touch targets stay at least 44 px.
 - Fewer buttons beat more: when two controls do the same job, keep the one
   players should use and drop the other.
+- Colour, never one colour (owner, 5 Dec): a row or set of buttons,
+  tiles or cards gives each its own lively colour (as the PLAY mode
+  screen's tiles do, `play-modes.ts` TILE_FIELD), and a screen's
+  backdrop has colour too, not plain black. Words and icons on a colour
+  stay readable: ink on a light field, never the field's own colour on
+  it, and check that no label or icon blends into its button.
+- Leaving is red (owner, 5 Dec): every exit, leave or quit button in the
+  game (leave a room, a match, a screen's way out) is red (`--hot-fill`
+  with white icon or words), so it is recognised at a glance. A plain
+  "close" (×) on a sheet is not an exit.
 - The game world agrees with its art: what looks solid (a wall, a basin, a
   dock's edge) is solid for walking, and props in hand (a rod, a cup) sit in
   the hand, clear of the face.
@@ -264,6 +289,38 @@ and check:
 
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props").
+
+## Line weights
+
+Some art has a line-weight standard, set by the owner. Draw at the usual
+widths; a shared constant thins the lines where the picture is made. Never
+bake the factor into a drawing, and never make the picture outside that
+path. A dark line laid under a coloured line of the same shape is its
+outline: only the dark edge showing past the colour thins.
+
+- **Champions, skins and pets: 0.8** (owner, 6 Dec, for everything from now
+  on). `OUTLINE_WEIGHT` in `apps/client/src/art-outline.ts`, applied in
+  `creatureSvgRenderer` and `petLayers`. Draw a champion's outline at 2.1 and
+  a pet's at 2, and never build a picture from `creatureLayers` without
+  `outlined`. Tested by `tests/unit/art-outline.test.ts`
+  ([docs/art-line-weight.md](docs/art-line-weight.md)).
+- **Lobby dens: 0.6** (owner, 5 Dec). `INK_LINE` in
+  `apps/client/src/lobby-dens/kit.ts`, applied by its `svg()` to ink lines
+  drawn at the old widths (outlines 2–5). Tested by
+  `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
+  "Drawing a den").
+- **The Plaza's trees, bushes and boulders: 0.6** (owner, 6 Dec), the
+  dens' pen. `TREE_LINE` in `apps/client/src/hub-art/tree-line.ts`, applied
+  in `hub-art/gfx.ts` to each canopy's and bush's rim (filled discs past
+  each leaf ball, drawn as `r + rim(offset)`), the pines' outline, the
+  trunks' outline and the boulders' outline (`rim(width)`). Tested by
+  `tests/unit/tree-line.test.ts` (docs/hub-redesign/PLAN.md, "Line
+  weights").
+- **PvP courts, raid arenas, the Spire and the Plaza (except its trees,
+  bushes and boulders) stay as they are** (owner, 6 Dec: "như vậy là đẹp
+  rồi"; for the rest of the Plaza, "nếu không có khác biệt thì đừng sửa
+  gì", since a thinner pen made no visible difference). They keep their
+  current widths: don't thin them.
 
 ## Rewards: worth the player's effort
 
@@ -544,6 +601,15 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   resolve word (closes, fixed, resolves…) right before the issue's number
   closes it at merge, even in "close #N only once main is green" (#831
   closed #830 that way, 3 Dec). Write "the issue (#N)" or "Refs #N".
+  The issue also closes itself after any green full run, even one on an
+  older commit that lacks the newest break. So the go signal is a green
+  full run whose commit contains the fix's merge; reopen the issue, with
+  a line saying why, if it closes before that (6 Dec).
+  **The session fixing main says so in its title** (owner, 6 Dec): while
+  it owns the fix, rename it with `set_session_title` to
+  "🔴 SỬA MAIN ĐỎ (#<issue> → PR #<fix>) · <its own task>", so the owner
+  sees at a glance who is on it. Once the issue is closed after that
+  green run, rename it back to its own task.
 - Say the lane and its reasons in the PR description. Once the lane says a
   merge is safe, the session that owns the PR merges it (see "Claude
   sessions run this repo" above); no one waits for the owner to ask.

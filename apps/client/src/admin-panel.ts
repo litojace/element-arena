@@ -31,6 +31,7 @@ import {
 import { titleKnown, titleTier } from "../../../packages/shared/src/title-tier";
 import { titleTierSchema } from "../../../packages/shared/src/accounts";
 import { focusForTyping } from "./screen-pin";
+import { titleTag } from "./title-tag";
 import {
   ACTIVITY_LABELS,
   describeActivity,
@@ -763,7 +764,7 @@ export class AdminPanel {
     const titles = `<section class="adm-block"><h4>Titles</h4><div class="admin-titles-row">${owned
       .map(
         (t) =>
-          `<span class="title-chip" style="--chip:${escape(t.color)}">${escape(t.name)}<button type="button" data-act="revoke" data-title="${t.id}" aria-label="Remove ${escape(t.name)}" title="Remove title">×</button></span>`,
+          `<span class="title-chip" style="--chip:${escape(t.color)}">${titleTag(t.name, t.color, { still: true })}<button type="button" data-act="revoke" data-title="${t.id}" aria-label="Remove ${escape(t.name)}" title="Remove title">×</button></span>`,
       )
       .join(
         "",
@@ -940,7 +941,7 @@ export class AdminPanel {
           pending === `title-delete:${t.id}`
             ? `<div class="admin-confirm adm-confirm"><p><b>Delete “${escape(t.name)}”?</b> It is removed from every player who has it. This cannot be undone.</p><div class="admin-actions"><button type="button" class="adm-btn adm-btn-danger" data-confirm data-act="title-delete-yes" data-id="${t.id}">Delete title</button><button type="button" class="adm-btn" data-act="cancel">Cancel</button></div></div>`
             : "";
-        return `<article class="adm-title${t.active ? "" : " is-off"}" data-title-row="${t.id}"><span class="adm-swatch" style="--chip:${escape(t.color)}" aria-hidden="true"></span><div class="adm-title-text"><span class="title-chip" style="--chip:${escape(t.color)}">${escape(t.name)}</span>${tierLabel(t)}<small>${escape(t.description || "No description")}</small></div><button type="button" class="adm-switch" role="switch" aria-checked="${t.active}" data-act="title-active" data-id="${t.id}" aria-label="${escape(t.name)} can be granted">${t.active ? "On" : "Off"}</button><button type="button" class="adm-icon-btn" data-act="title-edit" data-id="${t.id}" aria-label="Edit ${escape(t.name)}" title="Edit">${icon("edit")}</button><button type="button" class="adm-icon-btn adm-danger-icon" data-act="title-delete" data-id="${t.id}" aria-label="Delete ${escape(t.name)}" title="Delete">${icon("trash")}</button>${confirm}</article>`;
+        return `<article class="adm-title${t.active ? "" : " is-off"}" data-title-row="${t.id}"><span class="adm-swatch" style="--chip:${escape(t.color)}" aria-hidden="true"></span><div class="adm-title-text">${titleTag(t.name, t.color, { still: true })}${tierLabel(t)}<small>${escape(t.description || "No description")}</small></div><button type="button" class="adm-switch" role="switch" aria-checked="${t.active}" data-act="title-active" data-id="${t.id}" aria-label="${escape(t.name)} can be granted">${t.active ? "On" : "Off"}</button><button type="button" class="adm-icon-btn" data-act="title-edit" data-id="${t.id}" aria-label="Edit ${escape(t.name)}" title="Edit">${icon("edit")}</button><button type="button" class="adm-icon-btn adm-danger-icon" data-act="title-delete" data-id="${t.id}" aria-label="Delete ${escape(t.name)}" title="Delete">${icon("trash")}</button>${confirm}</article>`;
       })
       .join("");
     return `${form}<p class="adm-hint">Titles that are off stay with the players who have them but can't be granted.</p><div class="adm-list adm-titles">${

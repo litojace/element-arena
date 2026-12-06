@@ -39,15 +39,17 @@
    1.35, so the kicker and the title fit the head together and the kicker
    is no longer cut at the panel's top edge), the clip reaches past it both
    ways so the marks over and under the capitals show, and it sits a little
-   higher, so the dots under NHIỆM VỤ clear the head's cream underline
-   instead of melting into it (667 × 375). The negative margins give the
-   padding's room back. */
+   higher (0.05 em), so the dots under its capitals clear the head's cream
+   underline instead of melting into it (667 × 375) while its accents
+   (TRAVESÍA) still clear the kicker above (docs/ui-themes.md, "Clearance";
+   Vietnamese: vietnamese.css). The negative margins give the padding's
+   room back. */
 :root[data-ui="poster"]:not(:lang(en)) .ui-panel-head .ui-title {
   line-height: 1.15;
   padding-block: 0.2em 0.25em;
   margin-block: -0.2em -0.25em;
   position: relative;
-  top: -0.1em;
+  top: -0.05em;
 }
 :root[data-ui="poster"] .ui-panel-head :is(.ui-kicker, small, p) {
   color: var(--head-dim);
@@ -182,15 +184,8 @@
 :root[data-ui="poster"] .ui-panel-head .ui-icon-btn svg {
   color: var(--paper);
 }
-/* Leaving a room is red wherever it is (owner, 6 Nov; components.css):
-   on the masthead's ink block, a red icon and a red outline drawn inside
-   the block (Poster's red, 5.3:1 on ink). It was white like Close. */
-:root[data-ui="poster"] .ui-panel-head .ui-icon-btn.is-danger {
-  box-shadow: inset 0 0 0 2px var(--hot);
-}
-:root[data-ui="poster"] .ui-panel-head .ui-icon-btn.is-danger svg {
-  color: var(--hot);
-}
+/* Leaving a room from the masthead (Fighters opened from a room) is a red
+   block with a white icon, as every way out (leave.css). */
 :root[data-ui="poster"] .ui-panel-head .ui-seg {
   background: var(--head-box);
   border: 0;

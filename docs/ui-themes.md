@@ -253,11 +253,12 @@ game was yellow):
     panel), and the room's chat in a match and over a whole-screen sheet
     (a raid's briefing and results, a round's break). Beside the boss's name, its phase (or the floor's
     wave) is a square ink label with cream words, never under 11 px.
-  - **On a scene that is always light, ink:** the Lobby's stage is always
-    its element colour, and every element colour is light, where cream
-    words read at 1.0–2.4:1 (`poster-contrast.spec.ts` doesn't count the
-    outline). So the Lobby's INVITE is a bare plus and word in ink,
-    no card, no outline (5.2:1 or more); under a finger the seat's dashed
+  - **The Lobby's INVITE** is a bare plus and word drawn like the gear:
+    cream, a 2 px ink outline (the balance's, which `poster-contrast.spec.ts`
+    measures the word against) and the hard drop, no card and no ink pill
+    (owner, 5 Dec: "the word needs no ink box … try the settings button's
+    style"). The stage stands in a den now, light wood or a dark deck, where
+    plain ink vanished. Under a finger it turns gold and the seat's dashed
     outline shows (owner, 29 Nov: "do the INVITE tiles"). The top bar's
     balance is the one exception (owner, 29 Nov: option F, no pill; 4 Dec:
     "P1" and "X2"): the coin is the game's one coin ("One coin", below) with the
@@ -334,6 +335,24 @@ game was yellow):
   another file already styles goes beside that file's rules: a later file
   wins a tie. Pull request #567 merged a block written apart from #555 and
   #557, and those three had styled the same screens twice.
+- **Clearance** (owner, 6 Dec 2026: "phần chữ level của skin đang bị tên
+  skin che xíu, cho thêm clearance đi": the skin's big name covered a little
+  of the rarity line above it). Stacked words never touch: a heading's
+  letters, marks included, stay at least 1 px clear of the words or the
+  painted box right above and below it.
+  - **Why it happens:** Oswald's capitals with marks reach about 1.12 em
+    over the baseline in Vietnamese (Ắ, Ỗ; Ự's horn and Ọ's dot go below
+    it). A box that cuts its overflow gets room above its words and gives it
+    back with a negative margin (`padding-top: X; margin-top: -X`,
+    `themes/poster/vietnamese.css`), so its marks are whole but sit in the
+    space of whatever is above. Give back less than the room, or add a
+    gap, until the marks clear.
+  - **The check:** `tests/visual/clearance.ts` measures where each display
+    heading's letters really are (its baseline from the page, the glyphs'
+    height from the font) against the ink of the element just above and
+    just below (its words' letters and its painted boxes, not empty
+    padding). Every language spec runs it on each screen through
+    `expectMarksWhole` (`marks-cut.ts`), in every language.
 - **Numbers that line up:** Anton has no tabular figures (its 1 is about a
   third narrower than its other digits, with or without `tabular-nums`). So
   numbers in columns or that change in place (`.ui-num`, `.ui-price`, the
@@ -384,6 +403,42 @@ game was yellow):
     (`confirmModal`); the battle clock's `data-clock` is `ring` (amber, a
     sign before RING CLOSING) or `low` (the last 10 seconds, red).
     `tests/visual/severity.spec.ts` measures them on the real surfaces.
+  - **Leaving is one red block** (owner, 5 and 6 Dec 2026: "nút exit màu
+    đỏ cho dễ nhận diện, nhớ áp dụng toàn game"). Every button that leaves
+    something (a room, a party, a match, a raid or Spire run, a queue, a
+    pick room, watching, test mode, fishing, the account) is `--hot-fill`
+    with white icon and words, from one recipe: `themes/poster/leave.css`.
+    A new one takes the class `is-leave`; the older ones are listed there
+    by the hook their screen gives them. The pick room's Leave, the room ⋯
+    menu's Leave row and Quick Match's Cancel set the same red where they
+    live. A panel's own close (×) is not leaving and keeps its look; what
+    can't be taken back (Block, Remove, Delete) is red words, confirmed by a
+    red block. `tests/visual/leave-red.spec.ts` checks each one.
+- **Mode colours** (owner, 5 Dec 2026: the tiles under PLAY's modes were
+  "too randomly coloured, not fitting each mode"; one thing, one colour,
+  everywhere). Each way to play has one colour, as a token in `tokens.css`.
+  Use it wherever the mode shows (PLAY's mode cards and tiles, the rooms
+  list's badges) and never a new hex. All are light, so ink goes on them.
+  None is red (leaving), gold (the main action) or cream (chosen).
+
+  | Token             | Mode                     | Colour   | Where the game already shows it                                                                                    |
+  | ----------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
+  | `--mode-duel`     | Quick Match, 1v1 Duel    | sky blue | PLAY's Quick Match card (owner-approved, 5 Dec)                                                                    |
+  | `--mode-teams`    | 2v2 Teams                | coral    | PLAY's 2v2 card (owner-approved, 5 Dec)                                                                            |
+  | `--mode-ffa`      | Free-for-all             | pink     | none before; moved off violet, which the Spire owns                                                                |
+  | `--mode-roulette` | Roulette                 | yellow   | PLAY's Roulette card, its hazard stripes                                                                           |
+  | `--mode-bots`     | Vs AI                    | steel    | none before (the machine); its levels use the severity ramp                                                        |
+  | `--mode-practice` | Practice                 | sand     | none before (the training ground)                                                                                  |
+  | `--mode-raids`    | Raids                    | ember    | none as a mode: each raid wears its boss's colour; ember for boss fire                                             |
+  | `--mode-spire`    | The Spire                | violet   | the Lobby's Spire card (edge and kicker, since 27 Nov), which now reads this token; `--mode-spire-deep` its shadow |
+  | `--mode-room`     | A private or custom room | teal     | none before (your own space)                                                                                       |
+
+  A big card takes its mode's colour as its whole field. A row of small
+  tiles shares one ink style and carries the colour only on its icon's
+  block and a 3 px edge on top, so the row reads as a set, not a rainbow.
+  A bot's level (Easy, Normal, Hard) follows the severity ramp
+  (`--sev-ok`, `--sev-warn`, `--tx-hot`), not three new hues.
+
 - **Text colour** (owner, 28 Nov 2026: "more colour in text than plain
   cream, above all what needs the player's attention, should stand out or
   feel lively"; 29 Nov, from a demo of a light and a strong version: "the

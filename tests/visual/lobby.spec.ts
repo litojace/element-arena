@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, openPlayPanel, settle, snap } from "./helpers";
+import {
+  openLobby,
+  openPlayModes,
+  openPlayPanel,
+  settle,
+  snap,
+} from "./helpers";
 import { shopServer } from "./shop-server";
 
 // Hub redesign phase 2: the Lobby is the first screen after login. The UI
@@ -64,6 +70,23 @@ async function hudSizes(page: Page) {
   );
 }
 
+/** A mode screen choice's state: open, or disabled with the reason it shows. */
+async function choice(page: Page, id: string) {
+  return page.locator(`.play-modes [data-play="${id}"]`).evaluate((el) => {
+    const why =
+      el.querySelector<HTMLElement>(".pm-line") ??
+      el.querySelector<HTMLElement>(".pm-tile-text small") ??
+      el
+        .closest(".pm-bots")
+        ?.querySelector<HTMLElement>(".pm-tile-text small") ??
+      null;
+    const off = el.getAttribute("aria-disabled") === "true";
+    return off
+      ? `off: ${why && why.getClientRects().length ? why.textContent : "(no reason shown)"}`
+      : "open";
+  });
+}
+
 for (const viewport of VIEWPORTS) {
   test(`the Lobby fits without overlaps and keeps its HUD fixed at ${viewport.width}x${viewport.height}`, async ({
     browser,
@@ -108,16 +131,17 @@ for (const viewport of VIEWPORTS) {
       );
       expect(clashes).toEqual([]);
 
-      // Buttons line up: the rail is one column, PLAY stands under the mode
-      // in its column: the same middle, and its slanted corners (Poster
-      // leans PLAY 10°, which widens its box by tan 10° of half its height
-      // a side) no further out than the slant.
+      // Buttons line up: the rail is one column, PLAY stands under the
+      // cards in their column: the same middle (within 4 px: the cards are
+      // tilted stickers, which widens the column's box), and its slanted corners
+      // (Poster leans PLAY 10°, which widens its box by tan 10° of half its
+      // height a side) no further out than the slant.
       const lines = await page.evaluate(() => {
         const rail = [...document.querySelectorAll(".lobby-rail button")].map(
           (b) => b.getBoundingClientRect(),
         );
         const mode = document
-          .querySelector("#lobby-mode")!
+          .querySelector(".lobby-cards")!
           .getBoundingClientRect();
         const play = document
           .querySelector("#lobby-play")!
@@ -139,7 +163,8 @@ for (const viewport of VIEWPORTS) {
           ),
         };
       });
-      expect(lines).toEqual({
+      expect(lines.playMiddle).toBeLessThanOrEqual(4);
+      expect({ ...lines, playMiddle: 0 }).toEqual({
         railLefts: 1,
         railWidths: 1,
         playMiddle: 0,
@@ -210,15 +235,15 @@ for (const viewport of VIEWPORTS) {
   });
 }
 
-// The mode menu opens over the cards' column: as wide as it, under the
-// header (it used to run up behind the coins and the gear, and the cards
-// showed through it), and a long list scrolls inside it. 932x430 with a
-// Dynamic Island is the phone it was reported on.
+// PLAY's mode screen covers the Lobby inside the safe area, its Close a
+// finger wide, and every choice is reachable: the last one (Private room)
+// opens the play drawer. 932x430 with a Dynamic Island is the phone the
+// old mode menu's placement was reported on.
 for (const view of [
   { width: 932, height: 430, inset: { left: 59, right: 59, bottom: 21 } },
   { width: 1280, height: 720, inset: null },
 ]) {
-  test(`the mode menu stays under the header and inside its column at ${view.width}x${view.height}`, async ({
+  test(`the mode screen stays inside the safe area and reaches its last choice at ${view.width}x${view.height}`, async ({
     browser,
   }) => {
     const phone = view.width < 1000;
@@ -238,40 +263,43 @@ for (const view of [
               `${value}px`,
             );
         }, view.inset);
-      await page.click("#lobby-mode");
-      const menu = page.locator("#lobby-mode-menu");
-      await expect(menu).toBeVisible();
+      await openPlayModes(page);
+      await settle(page);
       const m = await page.evaluate(() => {
         const r = (s: string) =>
           document.querySelector(s)!.getBoundingClientRect();
-        const menu = r("#lobby-mode-menu"),
-          mode = r("#lobby-mode");
-        const header = Math.max(
-          r("#account-profile").bottom,
-          r("#account-coins > *").bottom,
-          r("#home-settings").bottom,
-          r("#hub-scenes").bottom,
-        );
+        const choices = [
+          ...document.querySelectorAll(
+            ".play-modes .pm-card, .play-modes .pm-tile",
+          ),
+        ].map((e) => e.getBoundingClientRect());
         return {
-          belowHeader: Math.round(menu.top - header),
-          left: Math.round(menu.left - mode.left),
-          right: Math.round(menu.right - mode.right),
-          gap: Math.round(mode.top - menu.bottom),
-          cards: getComputedStyle(document.querySelector(".lobby-cards")!)
-            .visibility,
+          left: Math.min(...choices.map((c) => c.left)),
+          right: Math.max(...choices.map((c) => c.right)),
+          close: r(".play-modes .pm-close"),
         };
       });
-      expect(m.belowHeader, "menu top under the header").toBeGreaterThanOrEqual(
-        4,
+      const left = view.inset?.left ?? 0,
+        right = view.width - (view.inset?.right ?? 0);
+      expect(m.left, "choices clear of the left inset").toBeGreaterThanOrEqual(
+        left,
       );
-      expect([m.left, m.right], "menu edges = the column's").toEqual([0, 0]);
-      expect(m.gap, "8px above the mode button").toBe(8);
-      expect(m.cards, "the cards step aside").toBe("hidden");
-      // The last mode is reachable (the list scrolls inside the menu).
-      await page.click('[data-lobby-mode="bot-hard"]');
-      await expect(menu).toBeHidden();
-      await expect(page.locator("#lobby-mode")).toContainText("Vs AI · Hard");
-      await expect(page.locator(".lobby-cards")).toBeVisible();
+      expect(m.right, "choices clear of the right inset").toBeLessThanOrEqual(
+        right,
+      );
+      expect(m.close.left).toBeGreaterThanOrEqual(left);
+      expect(m.close.right).toBeLessThanOrEqual(right);
+      expect(m.close.top).toBeGreaterThanOrEqual(0);
+      expect(Math.min(m.close.width, m.close.height)).toBeGreaterThanOrEqual(
+        44,
+      );
+      // The last choice is reachable (scrolled to, if the screen scrolls).
+      const last = page.locator(".play-modes .pm-tile").last();
+      await expect(last).toHaveAttribute("data-play", "room");
+      await last.click();
+      await expect(page.locator(".play-modes")).toHaveCount(0);
+      // Rooms (rooms-browser.ts) opens.
+      await expect(page.locator(".rooms-screen")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -336,7 +364,7 @@ for (const view of [
   });
 }
 
-test("the mode menu picks and remembers a mode, and the scene switch opens the Plaza", async ({
+test("the mode screen picks and remembers a mode, and the scene switch opens the Plaza", async ({
   browser,
 }, info) => {
   const context = await browser.newContext({
@@ -346,17 +374,27 @@ test("the mode menu picks and remembers a mode, and the scene switch opens the P
   });
   try {
     const page = await context.newPage();
-    const errors = await openLobby(page);
-    await page.click("#lobby-mode");
-    const menu = page.locator("#lobby-mode-menu");
-    await expect(menu).toBeVisible();
-    await snap(page, info, "lobby-mode-menu-844x390");
-    await page.click('[data-lobby-mode="bot-hard"]');
-    await expect(menu).toBeHidden();
-    await expect(page.locator("#lobby-mode")).toContainText("Vs AI · Hard");
+    let errors = await openLobby(page);
+    await openPlayModes(page);
+    await settle(page);
+    await snap(page, info, "lobby-play-modes-844x390");
+    await expect(page.locator(".play-modes .pm-last")).toHaveCount(0);
+    await page.click('.play-modes [data-play="bot-hard"]');
+    await expect(page.locator(".play-modes")).toHaveCount(0);
     expect(
       await page.evaluate(() => localStorage.getItem("arena-lobby-mode")),
     ).toBe("bot-hard");
+    // Back on the Lobby another time, the mode screen marks it.
+    errors = errors.concat(await openLobby(page));
+    await openPlayModes(page);
+    await expect(
+      page.locator('.play-modes [data-play="bot-hard"]'),
+    ).toHaveAttribute("aria-current", "true");
+    await expect(
+      page.locator(".play-modes .pm-level[aria-current]"),
+    ).toHaveCount(1);
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".play-modes")).toHaveCount(0);
 
     // The rail's Fighters opens the roster inside the Lobby (UI remodel
     // step 3).
@@ -401,7 +439,7 @@ test("the mode menu picks and remembers a mode, and the scene switch opens the P
   }
 });
 
-test("PLAY creates a private room in the chosen mode", async ({ browser }) => {
+test("Private room creates a room in the chosen mode", async ({ browser }) => {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
   });
@@ -418,13 +456,24 @@ test("PLAY creates a private room in the chosen mode", async ({ browser }) => {
         return reply(ev, data);
       };
     });
-    await page.click("#lobby-mode");
     // On your own, 2v2 and Free-for-all are searches that bots fill
-    // (tests/visual/fill-match.spec.ts); a 1v1 Duel is still a private room.
-    await expect(page.locator('[data-lobby-mode="teams"]')).toBeVisible();
-    await expect(page.locator('[data-lobby-mode="ffa"]')).toBeVisible();
-    await page.click('[data-lobby-mode="duel"]');
-    await page.click("#lobby-play");
+    // (tests/visual/fill-match.spec.ts); a 1v1 Duel is a private room, from
+    // the mode screen's Private room tile: its drawer shows the room types
+    // and Create.
+    await openPlayModes(page);
+    for (const id of ["teams", "ffa"])
+      await expect(
+        page.locator(`.play-modes .pm-card[data-play="${id}"]`),
+      ).not.toHaveAttribute("aria-disabled", "true");
+    await page.keyboard.press("Escape");
+    await openPlayPanel(page);
+    const duel = page.locator(
+      '#home-play-panel .play-start [data-mode="duel"]',
+    );
+    await expect(duel).toBeVisible();
+    await expect(page.locator("#play-create")).toBeVisible();
+    await duel.click();
+    await page.click("#play-create");
     await expect(page.locator(".lobby-layer")).toHaveCount(0);
     await expect(page.locator("body")).toHaveClass(/lobby-active/);
     const create = await page.evaluate(() =>
@@ -519,6 +568,42 @@ test("a party shows friends beside you, and a party invitation joins it", async 
       expect(Math.abs(m.b - first.b)).toBeLessThanOrEqual(1);
     }
     await snap(page, info, "lobby-party-844x390");
+    // PLAY stands alone under the stage: no mode button beside it.
+    await expect(page.locator(".lobby-play button:visible")).toHaveCount(1);
+    // PLAY's mode screen for a party of two: the Duel first, and what a
+    // party of two can't play says why.
+    await openPlayModes(page);
+    await settle(page);
+    await expect(page.locator(".play-modes .pm-card").first()).toHaveAttribute(
+      "data-play",
+      "duel",
+    );
+    await snap(page, info, "lobby-party-modes-844x390");
+    const party2: Record<string, string> = {};
+    for (const id of [
+      "duel",
+      "teams",
+      "ffa",
+      "roulette",
+      "practice",
+      "bot-easy",
+      "room",
+    ])
+      party2[id] = await choice(page, id);
+    expect(party2).toEqual({
+      duel: "open",
+      teams: "off: Needs a party of 4",
+      ffa: "off: Needs a party of 3–4",
+      roulette: "open",
+      practice: "off: Solo only · not in a party",
+      "bot-easy": "off: Solo only · not in a party",
+      room: "open",
+    });
+    await expect(page.locator('.play-modes [data-play="quick"]')).toHaveCount(
+      0,
+    );
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".play-modes")).toHaveCount(0);
     // A third player: Bo stands on your left, the INVITE moves to the right.
     await page.evaluate(
       ([me, pal]) =>
@@ -549,8 +634,8 @@ test("a party shows friends beside you, and a party invitation joins it", async 
         "lobby-slot-0",
         "lobby-invite",
       ]);
-    // The row fits between the folded rail and the tabs, over the mode and
-    // PLAY, and no fighter's frame covers the next one's middle.
+    // The row fits between the folded rail and the tabs, over PLAY, and no
+    // fighter's frame covers the next one's middle.
     await settle(page);
     const fit = await page.evaluate(() => {
       const b = (s: string) => {
@@ -577,6 +662,13 @@ test("a party shows friends beside you, and a party invitation joins it", async 
         members[i - 1].r - members[i - 1].w * 0.2,
       );
     await snap(page, info, "lobby-party-full-844x390");
+    // A party of three: Free-for-all opens, the Duel is too small.
+    await openPlayModes(page);
+    expect(await choice(page, "duel")).toBe("off: Needs a party of 2");
+    expect(await choice(page, "ffa")).toBe("open");
+    expect(await choice(page, "teams")).toBe("off: Needs a party of 4");
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".play-modes")).toHaveCount(0);
     // A tap on the folded rail opens it over the stage, words and all, and
     // opens nothing else; the scrim folds it again.
     await page.locator('.lobby-rail [data-lobby-action="shop"]').click();
@@ -618,6 +710,7 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     );
     expect(accept?.[1]).toMatchObject({ code: "PARTY9" });
     // Leaving the party asks the server.
+    await page.locator("#lobby-party-chip").click();
     const leave = page.locator('[data-lobby-action="leave-party"]');
     await expect(leave).toBeVisible();
     const hit = await leave.evaluate((el) => {
@@ -745,6 +838,7 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
       )
       .toBe(1);
     // The join failed (here): Rejoin waits on the party bar, tried on a tap.
+    await page.locator("#lobby-party-chip").click();
     await expect(page.locator("#lobby-rejoin")).toBeVisible();
     await snap(page, info, "lobby-party-member-844x390");
     await page.locator("#lobby-rejoin").click();
@@ -812,6 +906,7 @@ for (const [width, height] of [
           }),
         [me, lead] as const,
       );
+      await page.locator("#lobby-party-chip").click();
       await expect(page.locator("#lobby-rejoin")).toBeVisible();
       await settle(page);
       const box = (s: string) =>
@@ -846,9 +941,9 @@ for (const [width, height] of [
       const line = [s1, fighter, s0, s2];
       for (let i = 1; i < line.length; i++)
         expect((line[i].l + line[i].r) / 2).toBeGreaterThan(line[i - 1].r - 1);
-      // The bar covers only a frame's empty top band (11.2%).
+      // The bar sits under the row, on PLAY's row (lobby-party-bar.css).
       for (const m of line) {
-        expect(bar.b).toBeLessThanOrEqual(m.t + m.w * 0.112 + 1);
+        expect(bar.t).toBeGreaterThanOrEqual(row.b - 1);
         expect(m.l).toBeGreaterThanOrEqual(row.l - m.w * 0.1 - 1);
         expect(m.r).toBeLessThanOrEqual(row.r + m.w * 0.1 + 1);
       }
@@ -857,7 +952,7 @@ for (const [width, height] of [
         a.r <= b.l + 1 || b.r <= a.l + 1 || a.b <= b.t + 1 || b.b <= a.t + 1;
       for (const other of [tabs, play, rail])
         expect(apart(row, other)).toBe(true);
-      // Every member's name reads on its pill (WCAG AA, 4.5:1).
+      // Every member's name reads on its ink outline (WCAG AA, 4.5:1).
       const names = await page.evaluate(() => {
         // Any CSS colour (rgb(), oklch(), …) as [r, g, b, alpha 0–1], drawn on a
         // canvas: computed styles keep oklch() as oklch().
@@ -882,22 +977,34 @@ for (const [width, height] of [
         return [...document.querySelectorAll(".lobby-member figcaption")].map(
           (f) => {
             const cs = getComputedStyle(f);
-            const [a, b] = [lum(cs.color), lum(cs.backgroundColor)].sort(
-              (x, y) => y - x,
-            );
+            // A bare name (owner, 5 Dec) wears a 2 px ink outline, eight
+            // opaque ink drop-shadows: its letters' backdrop is the ink
+            // (as poster-contrast.spec reads it). With no outline, the pill.
+            const ink = (
+              cs.filter.match(/drop-shadow\((rgba?\([^)]*\)|#[0-9a-f]+)/gi) ??
+              []
+            ).filter((d) => {
+              const c = rgba(d.slice("drop-shadow(".length));
+              return c[3] === 1 && c[0] < 24 && c[1] < 24 && c[2] < 24;
+            }).length;
+            const back = ink >= 8 ? "rgb(13, 13, 15)" : cs.backgroundColor;
+            const [a, b] = [lum(cs.color), lum(back)].sort((x, y) => y - x);
             return {
               name: f.textContent!.trim(),
+              outlined: ink >= 8,
               contrast: Math.round(((a + 0.05) / (b + 0.05)) * 10) / 10,
             };
           },
         );
       });
       expect(names.length).toBe(3);
-      for (const n of names)
+      for (const n of names) {
+        expect(n.outlined, `${n.name}'s name is outlined`).toBe(true);
         expect(
           n.contrast,
-          `${n.name}'s name on its pill`,
+          `${n.name}'s name on its outline`,
         ).toBeGreaterThanOrEqual(4.5);
+      }
       if (width === 844) await snap(page, info, "lobby-party-grown-844x390");
       expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
     } finally {
@@ -1052,13 +1159,31 @@ test("the leader removes a member with Kick, and members may invite too", async 
       "visibility",
       "hidden",
     );
-    // ...another tap elsewhere puts it away; Kick itself asks the server.
+    // ...another tap elsewhere puts it away. Kick asks first, in red (it
+    // can't be taken back: CLAUDE.md, "Colour means something"); Cancel
+    // keeps Kai, and the red confirm asks the server.
     await page
       .locator(".lobby-backdrop")
       .click({ force: true, position: { x: 400, y: 380 } });
     await expect(kick).toBeHidden();
     await kaiSeat.locator("[data-lobby-member]").click();
     await kick.click();
+    const ask = page.locator("[data-ui-confirm]");
+    await expect(ask).toContainText("Kick Kai from the party?");
+    await ask.locator("[data-ui-cancel]").click();
+    await expect(ask).toHaveCount(0);
+    expect(
+      await page.evaluate(() =>
+        (window as any).__requests.some(
+          ([ev]: [string]) => ev === "party-kick",
+        ),
+      ),
+    ).toBe(false);
+    await kaiSeat.locator("[data-lobby-member]").click();
+    await kick.click();
+    const ok = page.locator("[data-ui-confirm] [data-ui-confirm-ok]");
+    await expect(ok).toHaveClass(/is-danger/);
+    await ok.click();
     await expect
       .poll(() =>
         page.evaluate(() =>
@@ -1286,7 +1411,8 @@ test("PLAY has a drawn icon (no emoji), stands out by its shadow, and only its g
       const drawn = (s: CSSStyleDeclaration) =>
         s.content !== "none" && s.display !== "none";
       return {
-        text: play.textContent!.trim(),
+        // The word; "Choose a mode" is its second line (rooms-browser.ts).
+        text: play.querySelector(".lobby-play-label > b")!.textContent!.trim(),
         icon: !!play.querySelector("svg path"),
         sweepShown: drawn(sweep) && sweep.animationName !== "none",
         glowShown: drawn(glow) && glow.animationName !== "none",
@@ -1412,64 +1538,127 @@ for (const view of [
   });
 }
 
-// A sheet on the narrowest phone leaves ~200 px beside it: the fighter
-// stands there with its name (the seats and arrows ran off the screen).
-test("a sheet on a 667x375 phone keeps the fighter on screen", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    viewport: { width: 667, height: 375 },
-    isMobile: true,
-    hasTouch: true,
-  });
-  try {
-    const page = await context.newPage();
-    const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="missions"]');
-    await expect(page.locator(".lobby-layer")).toHaveAttribute(
-      "data-ui-sheet",
-      "",
-    );
-    // Measure once the stage has glided beside the sheet (looping
-    // animations, such as the fighter's idle, never finish).
-    await page.waitForFunction(() =>
-      document
-        .getAnimations()
-        .every(
-          (a) =>
-            a.playState !== "running" ||
-            a.effect?.getTiming().iterations === Infinity,
-        ),
-    );
-    const m = await page.evaluate(() => {
-      const r = (s: string) =>
-        document.querySelector(s)!.getBoundingClientRect();
-      return {
-        nameplate: r(".lobby-nameplate"),
-        fighter: r(".lobby-fighter"),
-        play: r(".lobby-play"),
-      };
+// Missions and Friends are sheets: they open over the Lobby, whose stage
+// (your fighter, the seats, the arrows, the nameplate) stays where it is,
+// at its size, and keeps moving (owner, 5 Dec: the slide aside and shrink
+// weren't needed with the Lobby's background). PLAY and the rail
+// stay clear of the sheet; only words its edge would cut rest in place.
+// Fails if the stage moves, shrinks, is covered or pauses its fighter when
+// a sheet opens.
+for (const [width, height] of [
+  [667, 375],
+  [1440, 900],
+] as const)
+  test(`Missions and Friends open over a stage that doesn't move at ${width}x${height}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const phone = width < 1000;
+    const context = await browser.newContext({
+      viewport: { width, height },
+      isMobile: phone,
+      hasTouch: phone,
     });
-    for (const k of ["nameplate", "fighter"] as const) {
-      expect(m[k].right, `${k} on screen`).toBeLessThanOrEqual(667);
-      expect(m[k].bottom, `${k} above PLAY`).toBeLessThanOrEqual(m.play.top);
+    try {
+      const page = await context.newPage();
+      const errors = await openLobby(page);
+      const STAGE = [
+        ".lobby-stage",
+        "#lobby-fighter",
+        ".lobby-nameplate",
+        '[data-lobby-step="1"]',
+        ".lobby-play",
+      ];
+      const look = () =>
+        page.evaluate((sels) => {
+          const out: Record<string, number[] | null> = {};
+          for (const s of sels) {
+            const el = document.querySelector<HTMLElement>(s);
+            const r = el?.getBoundingClientRect();
+            // Where it is, shown or not (a sheet hides the nameplate in
+            // place; below).
+            out[s] =
+              el && r && r.width
+                ? [r.left, r.top, r.width, r.height].map(Math.round)
+                : null;
+          }
+          return out;
+        }, STAGE);
+      // Every part shows before, and the stage's place to compare with.
+      const home = await look();
+      for (const s of STAGE) expect(home[s], `${s} shows`).not.toBeNull();
+      for (const action of ["missions", "friends"]) {
+        await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
+        const sheet = page.locator(
+          ".ui-panel-host:not([data-ui-parked], [data-ui-leaving]) .ui-sheet",
+        );
+        await expect(sheet).toBeVisible();
+        // Over the whole entrance (a slide would show here), then settled.
+        for (const wait of [60, 200, 500]) {
+          await page.waitForTimeout(wait);
+          expect(await look(), `${action} after ${wait} ms`).toEqual(home);
+        }
+        await settle(page);
+        expect(await look(), `${action} settled`).toEqual(home);
+        const m = await page.evaluate(() => {
+          const r = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect().toJSON();
+          return {
+            sheet: r(
+              ".ui-panel-host:not([data-ui-parked], [data-ui-leaving]) .ui-sheet",
+            ),
+            play: r(".lobby-play"),
+            rail: r(".lobby-rail"),
+            stage: getComputedStyle(document.querySelector(".lobby-stage")!)
+              .transform,
+            covered: document.querySelectorAll(".lobby-layer [data-ui-covered]")
+              .length,
+            // The fighter's idle runs on under a sheet (only a dialog, the
+            // drawer or a full panel sets is-covered).
+            still: document
+              .querySelector(".lobby-layer")!
+              .classList.contains("is-covered"),
+          };
+        });
+        expect(m.stage).toBe("none");
+        expect(m.covered).toBe(0);
+        expect(m.still).toBe(false);
+        // Words the sheet's edge would cut rest in place: the nameplate
+        // (half of "VOLTKIT" showed on a desktop), and on phones the Today
+        // cards, which repeat the sheet (Daily missions beside Missions).
+        await expect(page.locator(".lobby-nameplate")).toBeHidden();
+        if (phone) await expect(page.locator(".lobby-cards")).toBeHidden();
+        else await expect(page.locator(".lobby-cards")).toBeVisible();
+        await expect(page.locator(".lobby-play")).toBeVisible();
+        // PLAY and the rail stay clear of the sheet.
+        for (const k of ["play"] as const)
+          expect(
+            m[k].left,
+            `${k} right of the ${action} sheet`,
+          ).toBeGreaterThanOrEqual(m.sheet.right);
+        expect(
+          m.rail.right,
+          `rail left of the ${action} sheet`,
+        ).toBeLessThanOrEqual(m.sheet.left);
+        await page.keyboard.press("Escape");
+        await expect(sheet).toHaveCount(0);
+        expect(await look(), `${action} closed`).toEqual(home);
+        await expect(page.locator(".lobby-nameplate")).toBeVisible();
+        await expect(page.locator(".lobby-cards")).toBeVisible();
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
     }
-    await expect(page.locator(".lobby-slot-wrap").first()).toBeHidden();
-    await expect(page.locator('[data-lobby-step="1"]')).toBeHidden();
-    // Closing the sheet brings the seats and arrows back.
-    await page.keyboard.press("Escape");
-    await expect(page.locator('[data-lobby-step="1"]')).toBeVisible();
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
+  });
 
-// The 178 px side column of a phone held sideways (667x375): the chosen
-// mode's hint and the cards' own lines read in full, on two lines at most,
-// for every mode ("1v1 · a player, or a …" and "Next: Ember Festival frame
-// at tie…" before). The mode button is a finger tall and holds both lines.
-test("on a 667x375 phone the chosen mode's hint and the cards' lines read in full", async ({
+// The 178 px side column of a phone held sideways (667x375): the cards'
+// own lines read in full, on two lines at most ("Next: Ember Festival
+// frame at tie…" before), and PLAY is a finger tall with its word inside.
+// PLAY's mode screen at the same size: every choice's words read in full
+// inside its box, each a finger tall (the old mode button's hint was cut:
+// "1v1 · a player, or a …").
+test("on a 667x375 phone the cards' lines and the mode screen's words read in full", async ({
   browser,
 }, info) => {
   const context = await browser.newContext({
@@ -1480,57 +1669,81 @@ test("on a 667x375 phone the chosen mode's hint and the cards' lines read in ful
   try {
     const page = await context.newPage();
     const errors = await openLobby(page);
-    const cut = () =>
-      page.evaluate(() =>
-        [
-          document.querySelector<HTMLElement>(
-            "#lobby-mode .lobby-mode-text small",
-          )!,
-          ...document.querySelectorAll<HTMLElement>(
-            ".lobby-cards > .lobby-card > small",
-          ),
-        ]
-          .filter((e) => e.offsetParent)
-          .filter(
-            (e) =>
-              e.scrollWidth > e.clientWidth + 1 ||
-              e.scrollHeight > e.clientHeight + 1,
-          )
-          .map((e) => e.textContent),
+    // Cut across, or (down = true) down too. The display font's names
+    // are checked across only: Anton stands taller than its line, which
+    // reads as "taller than the box" though nothing is cut.
+    const cutText = (sel: string, down = true) =>
+      page.evaluate(
+        ([sel, down]) =>
+          [...document.querySelectorAll<HTMLElement>(sel)]
+            .filter((e) => e.getClientRects().length)
+            .filter(
+              (e) =>
+                e.scrollWidth > e.clientWidth + 1 ||
+                (down && e.scrollHeight > e.clientHeight + 1),
+            )
+            .map((e) => e.textContent),
+        [sel, down] as const,
       );
-    const modes = await page
-      .locator("#lobby-mode-menu [data-lobby-mode]")
-      .evaluateAll((buttons) =>
-        buttons
-          .filter((b) => !(b as HTMLElement).hidden)
-          .map((b) => (b as HTMLElement).dataset.lobbyMode!),
+    expect(await cutText(".lobby-cards > .lobby-card > small")).toEqual([]);
+    const play = await page.evaluate(() => {
+      const button = document
+          .querySelector("#lobby-play")!
+          .getBoundingClientRect(),
+        text = document
+          .querySelector("#lobby-play span")!
+          .getBoundingClientRect();
+      return {
+        height: Math.round(button.height),
+        inside: text.top >= button.top && text.bottom <= button.bottom,
+      };
+    });
+    expect(play.height).toBeGreaterThanOrEqual(44);
+    expect(play.inside).toBe(true);
+
+    await openPlayModes(page);
+    await settle(page);
+    expect(
+      await cutText(".play-modes .pm-line, .play-modes .pm-tile-text small"),
+    ).toEqual([]);
+    expect(
+      await cutText(
+        ".play-modes .pm-name, .play-modes .pm-tags i, .play-modes .pm-tile-text b, .play-modes .pm-level",
+        false,
+      ),
+    ).toEqual([]);
+    const fit = await page
+      .locator(".play-modes .pm-card, .play-modes .pm-tile")
+      .evaluateAll((els) =>
+        els.map((el) => {
+          const box = el.getBoundingClientRect();
+          const words = [
+            ...el.querySelectorAll(
+              ".pm-name, .pm-line, .pm-tile-text b, .pm-tile-text small",
+            ),
+          ]
+            .filter((w) => w.getClientRects().length)
+            .map((w) => w.getBoundingClientRect());
+          return {
+            what: (el as HTMLElement).dataset.play ?? "bots",
+            height: Math.round(box.height),
+            inside: words.every(
+              (w) =>
+                w.left >= box.left - 0.5 &&
+                w.right <= box.right + 0.5 &&
+                w.top >= box.top - 0.5 &&
+                w.bottom <= box.bottom + 0.5,
+            ),
+          };
+        }),
       );
-    expect(modes.length).toBeGreaterThanOrEqual(5);
-    for (const mode of modes) {
-      await page.click("#lobby-mode");
-      await page.click(`[data-lobby-mode="${mode}"]`);
-      await expect(page.locator("#lobby-mode-menu")).toBeHidden();
-      expect(await cut(), mode).toEqual([]);
-      const fit = await page.evaluate(() => {
-        const button = document
-            .querySelector("#lobby-mode")!
-            .getBoundingClientRect(),
-          text = document
-            .querySelector("#lobby-mode .lobby-mode-text")!
-            .getBoundingClientRect();
-        return {
-          height: Math.round(button.height),
-          inside: text.top >= button.top && text.bottom <= button.bottom,
-        };
-      });
-      // A finger tall, with both lines inside it.
-      expect(fit.height, mode).toBeGreaterThanOrEqual(44);
-      expect(fit.inside, mode).toBe(true);
+    // Four cards and five tiles (no Plaza tile: it is its own tab).
+    expect(fit.length).toBe(9);
+    for (const f of fit) {
+      expect(f.height, f.what).toBeGreaterThanOrEqual(44);
+      expect(f.inside, `${f.what}'s words inside it`).toBe(true);
     }
-    await page.click("#lobby-mode");
-    await page.click('[data-lobby-mode="quick"]');
-    await expect(page.locator("#lobby-mode-menu")).toBeHidden();
-    await snap(page, info, "lobby-667x375-mode-hint");
+    await snap(page, info, "lobby-667x375-play-modes");
     expect(errors).toEqual([]);
   } finally {
     await context.close();
@@ -1539,7 +1752,7 @@ test("on a 667x375 phone the chosen mode's hint and the cards' lines read in ful
 
 // A tap on the Lobby's background, outside the open screen, closes it, as
 // the lit rail button does. A tap in the screen, a drag out of it, or a
-// tap on another control (the mode button) doesn't.
+// tap on another control (PLAY) doesn't.
 test("a tap on the Lobby's background closes the open screen", async ({
   page,
 }) => {
@@ -1577,11 +1790,11 @@ test("a tap on the Lobby's background closes the open screen", async ({
   await page.mouse.move(spot!.x, spot!.y, { steps: 4 });
   await page.mouse.up();
   await expect(sheet).toBeVisible();
-  // Other controls do their own thing, and the screen stays.
-  await page.click("#lobby-mode");
-  await expect(page.locator("#lobby-mode-menu")).toBeVisible();
-  await page.click("#lobby-mode");
-  await expect(page.locator("#lobby-mode-menu")).toBeHidden();
+  // Other controls do their own thing, and the screen stays: PLAY opens
+  // its mode screen over it, and closing that leaves the screen open.
+  await openPlayModes(page);
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".play-modes")).toHaveCount(0);
   await expect(sheet).toBeVisible();
   // The bare spot closes the screen and puts out its rail button.
   await page.mouse.click(spot!.x, spot!.y);
@@ -1664,15 +1877,16 @@ const SPIRE_VIEWPORTS: {
     height: 390,
     inset: NOTCH,
     label: "notch",
-    expect: ["journey", "spire"],
+    expect: ALL_CARDS,
   },
-  // Poster's cards are taller than the old look's: a 390 px phone has room
-  // for two (Missions stays one tap away on the rail), a 320 px one for one.
-  { width: 844, height: 390, expect: ["journey", "spire"] },
-  { width: 700, height: 390, expect: ["journey", "spire"] },
-  { width: 667, height: 375, expect: ["journey", "spire"] },
-  { width: 568, height: 320, expect: ["spire"], seen: ["journey"] },
-  { width: 844, height: 280, expect: ["spire"], seen: ["journey"] },
+  // With the mode button gone from under the cards (PLAY opens the mode
+  // screen, 5 Dec 2026), a 390 px phone has room for all three, a 320 px
+  // one for two.
+  { width: 844, height: 390, expect: ALL_CARDS },
+  { width: 700, height: 390, expect: ALL_CARDS },
+  { width: 667, height: 375, expect: ALL_CARDS },
+  { width: 568, height: 320, expect: ["journey", "spire"] },
+  { width: 844, height: 280, expect: ["journey", "spire"] },
   { width: 1280, height: 800, expect: ALL_CARDS },
   { width: 1180, height: 820, expect: ALL_CARDS },
   { width: 1024, height: 768, expect: ALL_CARDS },
@@ -2120,6 +2334,7 @@ test("the Party sheet: who can join, a ready check and its answers", async ({
       );
     // Leading: the party bar opens the sheet; you choose who can join.
     await fire(me);
+    await page.locator("#lobby-party-chip").click();
     await page.locator(".lobby-party-open").click();
     const sheet = page.locator("#party-sheet");
     await expect(sheet).toBeVisible();
@@ -2189,6 +2404,7 @@ test("the Party sheet: who can join, a ready check and its answers", async ({
       .toEqual(["party-ready", { ready: true }]);
     await expect(notice).toBeHidden();
     // A member sees who can join, but only the leader changes it.
+    await page.locator("#lobby-party-chip").click();
     await page.locator(".lobby-party-open").click();
     await expect(
       page.locator('#party-sheet [data-ui-party-privacy="closed"]'),

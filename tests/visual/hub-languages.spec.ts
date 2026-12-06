@@ -3,6 +3,7 @@ import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   createRoom,
   openHub,
+  openPlayModes,
   openPlayPanel,
   pickRoomMode,
   pushUntilBattle,
@@ -13,8 +14,8 @@ import {
 import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
-// The Lobby, its mode menu, the play drawer, Quick Match's search, a room
-// and a result in every language (apps/client/src/i18n/areas/hub/ and
+// The Lobby, PLAY's mode screen, the play drawer, Quick Match's search, the
+// pick room and a result in every language (apps/client/src/i18n/areas/hub/ and
 // match.ts, docs/localization.md): what lobby.spec, rooms.spec and
 // match-sheet.spec hold in English holds in Vietnamese, Spanish, Chinese,
 // Japanese and Korean, on the smallest phone held sideways, with the
@@ -45,6 +46,33 @@ function cut(page: Page, selectors: string) {
             (getComputedStyle(e).textOverflow === "ellipsis" ? 0 : 1),
       )
       .map((e) => `${e.className || e.tagName}: ${e.textContent?.trim()}`);
+  }, selectors);
+}
+
+/** Words with letters on two lines (a name broken inside a word). */
+function broken(page: Page, selectors: string) {
+  return page.evaluate((selectors) => {
+    const out: string[] = [];
+    for (const e of document.querySelectorAll<HTMLElement>(selectors)) {
+      if (!e.getBoundingClientRect().width) continue;
+      const walker = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+      for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+        const s = t.textContent ?? "";
+        const re = /\S+/g;
+        for (let m = re.exec(s); m; m = re.exec(s)) {
+          const range = document.createRange();
+          range.setStart(t, m.index);
+          range.setEnd(t, m.index + m[0].length);
+          const tops = new Set(
+            [...range.getClientRects()]
+              .filter((q) => q.width > 0.5)
+              .map((q) => Math.round(q.top)),
+          );
+          if (tops.size > 1) out.push(`${e.className}: "${m[0]}"`);
+        }
+      }
+    }
+    return out;
   }, selectors);
 }
 
@@ -112,7 +140,13 @@ for (const lang of LANGS)
           : { l: 0, r: 0 };
 
         // The Lobby: the rail's words, PLAY, the mode and the cards.
-        await expect(page.locator("#lobby-play")).toHaveText(m["hub.play"]);
+        await expect(
+          page.locator("#lobby-play .lobby-play-label > b"),
+        ).toHaveText(m["hub.play"]);
+        // Its second line says what it does (owner, 5 Dec 2026).
+        await expect(page.locator("#lobby-play-sub")).toHaveText(
+          m["hub.play.sub"],
+        );
         await expect(
           page.locator('.lobby-rail [data-lobby-action="fighters"] span'),
         ).toHaveText(m["hub.rail.fighters"]);
@@ -123,29 +157,27 @@ for (const lang of LANGS)
         expect(
           await cut(
             page,
-            ".lobby-rail button > span, #lobby-play > span, .lobby-mode-text > b, .lobby-card-kicker, .lobby-card b, .lobby-name-tags > *",
+            ".lobby-rail button > span, #lobby-play .lobby-play-label > *, .lobby-mode-text > b, .lobby-card-kicker, .lobby-card b, .lobby-name-tags > *",
           ),
           "Lobby words cut",
         ).toEqual([]);
-        // PLAY on one line (Korean's 플레이 broke over two and covered the
-        // mode box), the mode's hint whole in its lines.
-        expect(
-          await page.evaluate(() => {
-            const span = document.querySelector("#lobby-play > span")!;
-            const range = document.createRange();
-            range.selectNodeContents(span);
-            const tops = new Set(
-              Array.from(range.getClientRects()).map((r) => Math.round(r.top)),
-            );
-            const hint = document.querySelector<HTMLElement>(
-              "#lobby-mode .lobby-mode-text small",
-            )!;
-            return {
-              playLines: tops.size,
-              hintCut: hint.scrollHeight > hint.clientHeight + 1,
-            };
-          }),
-        ).toEqual({ playLines: 1, hintCut: false });
+        // PLAY on one line (Korean's 플레이 broke over two), and its second
+        // line on one too.
+        for (const part of ["b", "small"])
+          expect(
+            await page.evaluate((part) => {
+              const span = document.querySelector(
+                `#lobby-play .lobby-play-label > ${part}`,
+              )!;
+              const range = document.createRange();
+              range.selectNodeContents(span);
+              return new Set(
+                Array.from(range.getClientRects()).map((r) =>
+                  Math.round(r.top),
+                ),
+              ).size;
+            }, part),
+          ).toBe(1);
         expect(
           await outside(
             page,
@@ -157,29 +189,42 @@ for (const lang of LANGS)
         await snap(page, info, `hub-${lang}-lobby-${label(size)}`);
         expect(await raw(page), "raw markup").toEqual([]);
 
-        // The mode menu: every mode's name whole, the menu on screen (on a
-        // phone its list scrolls inside it, as in lobby.spec).
-        await page.click("#lobby-mode");
-        await expect(page.locator("#lobby-mode-menu")).toBeVisible();
+        // PLAY's mode screen: every card's and tile's name whole (no "…",
+        // no word broken over two lines), all of it on screen, every button
+        // a finger big (play-modes.spec.ts holds the rest in English).
+        await openPlayModes(page);
         await settle(page);
-        expect(
-          await cut(page, "#lobby-mode-menu > button > span > b"),
-          "mode names cut",
-        ).toEqual([]);
-        expect(await outside(page, "#lobby-mode-menu", edges)).toEqual([]);
-        const rows = await page.evaluate(() =>
-          Array.from(
-            document.querySelectorAll<HTMLElement>(
-              "#lobby-mode-menu > button:not([hidden])",
-            ),
-          ).map((b) => b.getBoundingClientRect().height),
+        await expect(page.locator(".play-modes .pm-name").first()).toHaveText(
+          m["hub.modes.quick"],
         );
-        for (const h of rows) expect(h).toBeGreaterThanOrEqual(43.5);
+        const names =
+          ".play-modes .pm-name, .play-modes .pm-tile-text b, .play-modes .pm-title, .play-modes .pm-tags i";
+        expect(await cut(page, names), "mode names cut").toEqual([]);
+        // (Chinese, Japanese and Korean lines break between characters.)
+        if (lang === "vi" || lang === "es")
+          expect(await broken(page, names), "mode names broken").toEqual([]);
+        expect(
+          await outside(
+            page,
+            ".play-modes .pm-sheet, .play-modes .pm-card, .play-modes .pm-tile",
+            edges,
+          ),
+        ).toEqual([]);
+        const sizes = await page.evaluate(() =>
+          Array.from(
+            document.querySelectorAll<HTMLElement>(".play-modes button"),
+          ).map((b) => {
+            const r = b.getBoundingClientRect();
+            return Math.min(r.width, r.height);
+          }),
+        );
+        for (const h of sizes) expect(h).toBeGreaterThanOrEqual(43.5);
         await expectMarksWhole(page, `hub-${lang}-modes-${label(size)}`);
         await snap(page, info, `hub-${lang}-modes-${label(size)}`);
 
-        // The play drawer (Join or watch).
+        // The play drawer (Join or watch): PLAY's Private room.
         await page.keyboard.press("Escape");
+        await expect(page.locator(".play-modes")).toHaveCount(0);
         await openPlayPanel(page);
         await settle(page);
         expect(
@@ -189,7 +234,8 @@ for (const lang of LANGS)
         await expectMarksWhole(page, `hub-${lang}-drawer-${label(size)}`);
         await snap(page, info, `hub-${lang}-drawer-${label(size)}`);
 
-        // A 2v2 room in the lobby phase: seats, states, notes and the menu.
+        // A 2v2 pick room: the sides, seats, states, the fighter on show,
+        // Lock in, the clock's words and the menu.
         await page.evaluate(() => {
           const w = window as any;
           w.__room("pvp", { mode: "teams", phase: "lobby" });
@@ -199,11 +245,11 @@ for (const lang of LANGS)
         await expect
           .poll(async () => {
             await page.evaluate(() => (window as any).__push());
-            return page.locator(".room-screen .roster-room").count();
+            return page.locator(".room-screen.is-pick > .pick-room").count();
           })
           .toBe(1);
         await expect(
-          page.locator(".room-seats .room-head h3").first(),
+          page.locator(".pick-room .pr-side-title").first(),
         ).toHaveText(m["hub.room.team.blue"]);
         await settle(page);
         expect(
@@ -212,11 +258,13 @@ for (const lang of LANGS)
         expect(
           await cut(
             page,
-            ".room-seats .room-head > *, .room-banner-name, .room-seats .ui-kicker, .room-seat-text > b, .room-seat-text > small, .room-state, .room-seats .ui-tag, .room-notes > span",
+            ".pr-mode-name, .pr-kicker, .pr-clock-text > b, .pr-side-title, .pr-seat-text > b, .pr-seat-text > small, .pr-state, .pr-splash-name, .pr-splash-role, .pick-room .ui-tag, .pr-cta span, .pick-room .room-seat.is-open b",
           ),
           "room words cut",
         ).toEqual([]);
-        expect(await outside(page, ".room-seats", edges)).toEqual([]);
+        expect(
+          await outside(page, ".pick-room > *, .pick-room .pr-cta", edges),
+        ).toEqual([]);
         await expectMarksWhole(page, `hub-${lang}-room-${label(size)}`);
         await snap(page, info, `hub-${lang}-room-${label(size)}`);
         expect(await raw(page), "raw markup").toEqual([]);
@@ -263,10 +311,13 @@ for (const lang of LANGS)
               ? { ok: true }
               : base?.(ev, data);
       });
-      await expect(page.locator("#lobby-mode")).toContainText(
-        MESSAGES[lang]["hub.mode.quick"],
-      );
+      // PLAY, then the Quick Match card.
       await page.locator("#lobby-play").tap();
+      const quick = page.locator('.play-modes [data-play="quick"]');
+      await expect(quick.locator(".pm-name")).toHaveText(
+        MESSAGES[lang]["hub.modes.quick"],
+      );
+      await quick.tap();
       const sheet = page.locator("#quick-search");
       await expect(sheet).toContainText(MESSAGES[lang]["hub.quick.searching"]);
       for (const state of ["searching", "offer"]) {

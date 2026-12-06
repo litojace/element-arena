@@ -16,7 +16,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Settings (all four tabs, Skills, Language list)                                 | translated |
 | Title screen, sign-in, guest pass, How to play, Controls, tour, Getting started | translated |
 | Connecting and loading screens (the server waking up, the startup steps)        | translated |
-| Lobby, top bar, mode menu, Play drawer, rooms, Quick Match, party               | translated |
+| Lobby, top bar, mode menu, Play drawer, rooms, Rooms list, Quick Match, party   | translated |
 | Lobby fighter lines (quips), unlocks by level, Solo test's panel                | translated |
 | Results, rewards, level-up, daily gift, match recap, coach                      | translated |
 | Roster, Shop, Wardrobe, skills window chrome, elements and rarities             | translated |
@@ -29,6 +29,7 @@ area of the game in `areas/`: `en.ts` and a file for each other language).
 | Server messages (errors, toasts the server words)                               | translated |
 | Updates, full screen help, invitations, sharing, Credits (`misc`)               | translated |
 | Spire (climb, floors, blessings, briefings, battle HUD line, results)           | translated |
+| PLAY's mode screen, the PvP pick room, Roulette (`hub.modes.*`, `hub.pick.*`)   | translated |
 | The age gate's statements, account deletion messages                            | English    |
 | Privacy policy, terms, store listings                                           | English    |
 

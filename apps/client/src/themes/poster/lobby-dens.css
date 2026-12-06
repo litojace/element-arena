@@ -46,15 +46,15 @@
 }
 
 /* Behind a dialog, the drawer or a full panel the Lobby holds still
-   (is-covered, lobby-screen.ts), its den too, and the den also rests under
-   a sheet (has-panel), from a tap off the stage and for 10 s once the
-   Lobby shows again (is-settling): its SVG pieces lay out every frame
-   they move, which tripled a screen's layouts as it opened
-   (panel-open-budget.spec.ts, lobby-screen.ts denSettle). Never under
-   the den picker, where you look at it (owner, 5 Dec). Paused, not
-   stopped: it picks up where it was. */
+   (is-covered, lobby-screen.ts), its den too. Under a sheet (Missions,
+   Friends) the den moves on like the fighter (owner, 5 Dec). It also
+   rests a moment while you are busy (is-settling): from a tap off the
+   stage, through a sheet's opening, and for 10 s once a covered Lobby
+   shows again: its SVG pieces lay out every frame they move, which
+   tripled a screen's layouts as it opened (panel-open-budget.spec.ts,
+   lobby-screen.ts denSettle). Never under the den picker, where you look
+   at it (owner, 5 Dec). Paused, not stopped: it picks up where it was. */
 :root[data-ui="poster"] .lobby-layer.is-covered .den-art .den-m,
-:root[data-ui="poster"] .lobby-layer.has-panel .den-art .den-m,
 :root[data-ui="poster"] .lobby-layer.is-settling .den-art .den-m {
   animation-play-state: paused;
 }
@@ -855,3 +855,25 @@
    shadow. Every den keeps the strip behind the bar (above y 106 of its 720
    units, where a phone's card ends) to plain wall, ceiling or sky
    (docs/lobby-dens.md, "Drawing a den"; lobby-dens.spec.ts). */
+
+/* The Lobby's camera (lobby-dens/camera.ts, docs/lobby-dens.md "The
+   camera"). Each den is drawn past its 1600×720 box, so the drawing shows
+   past its box here (the den's own box still crops it; the picker's
+   thumbnails keep the box). With friends, lobby-screen.ts sets its
+   transform: the room shrinks about the screen's bottom middle and rises
+   so the party's feet stand on the floor. The move is one transform on the
+   drawing, never its pieces, eased like the fighters' glide (a little
+   longer: the room settles after them). Reduce motion and Low graphics
+   snap, as the fighters do (.is-still, lobby-screen.ts). */
+:root[data-ui="poster"] .lobby-backdrop .den-art > svg {
+  overflow: visible;
+  transform-origin: 50% 100%;
+  transition: transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+:root[data-ui="poster"] .lobby-backdrop .den-art.is-still > svg,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .lobby-backdrop
+  .den-art
+  > svg {
+  transition: none;
+}

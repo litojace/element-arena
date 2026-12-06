@@ -29,9 +29,25 @@ export const QUICK_MATCH_OFFER_MS = 6_000;
  * take the empty seats (the client asks then; a player can ask sooner).
  */
 export const QUICK_FILL_MS = 15_000;
-/** The modes a lone player can search, with bots for the empty seats. */
-export const FILL_MODES = ["teams", "ffa"] as const;
+/** A matchmade room's pick clock (Snapshot.pickLeft), in seconds. */
+export const PICK_SECONDS = 30;
+/**
+ * The modes a lone player can search, with bots for the empty seats.
+ * Roulette is a Free-for-all where nobody picks: everyone gets a random
+ * fighter each round (the "random" rule, fighter roulette), and the match
+ * starts as soon as the group is seated, with no pick room.
+ */
+export const FILL_MODES = ["teams", "ffa", "roulette"] as const;
 export type FillMode = (typeof FILL_MODES)[number];
+/** The match a search plays: its mode, and the rules it switches on. */
+export const FILL_MATCH: Record<
+  FillMode,
+  { mode: "teams" | "ffa"; rules: readonly MutatorId[] }
+> = {
+  teams: { mode: "teams", rules: [] },
+  ffa: { mode: "ffa", rules: [] },
+  roulette: { mode: "ffa", rules: ["random"] },
+};
 export const RULES = {
   width: 1600,
   height: 900,
@@ -55,8 +71,13 @@ export const RULES = {
   roundSeconds: 180,
   /** First to three round wins (best of five) in every mode. */
   roundsToWin: 3,
-  /** Healing orbs: first spawn after the countdown, then every interval. */
+  /**
+   * Healing orbs: first spawn after the countdown, then every interval. A
+   * match against people (duel, 2v2, free-for-all) has its first orb sooner
+   * (`orbFirstPvp`), so a round's first trade can end at one; raids keep 12 s.
+   */
   orbFirst: 12,
+  orbFirstPvp: 8,
   orbInterval: 18,
   /** Share of the picker's full health an orb restores. */
   orbHeal: 0.25,
@@ -214,9 +235,15 @@ export const STATUS_RULES = {
   giantSpeed: 1.4,
   /** Mountain Wake's size: its hit radius and how big it is drawn (×). */
   giantSize: 1.5,
-  /** Damage multiplier while Facet Guard is active. */
+  /** Damage multiplier while Facet Guard is active, for shots and beams. */
   counterReduction: 0.5,
-  counterReflection: 0.2,
+  /**
+   * The same for a strike up close (a kind it doesn't refract): it guards
+   * against shots, so a brawler's hits only lose 30% (5 Dec 2026).
+   */
+  counterStrikeReduction: 0.7,
+  /** Share of a refracted shot that goes back to the shooter. */
+  counterReflection: 0.35,
   /** Damage multiplier while Wing Cloak is active. */
   shieldReduction: 0.4,
   /** Kindle: outgoing damage multiplier and basic attack interval multiplier. */
@@ -228,6 +255,11 @@ export const STATUS_RULES = {
   sleepVulnerability: 1.2,
   /** Shell Up: damage multiplier while in the shell. */
   shellReduction: 0.55,
+  /**
+   * Share of a shot or beam that bounces off Shell Up back to the shooter
+   * (5 Dec 2026): the shell is Terradon's answer to being kited.
+   */
+  shellReflection: 0.4,
   /** Sloth Time: speed multiplier inside the bubble (movement and enemy shots). */
   warpMultiplier: 0.35,
   /** Black Ice: how much grip a sliding fighter keeps (its acceleration multiplier). */
@@ -830,7 +862,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "lightning-rod",
         "Lightning Rod",
         "zone",
-        8,
+        10,
         10,
         "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralyzed. Walls cut the line.",
         // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
@@ -891,7 +923,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     description:
       "A stout magma newt with a living flame crest. Layers burns, hits hardest up close. Small but spicy.",
     color: 0xff7a4f,
-    health: 158,
+    health: 150,
     speed: 240,
     basic: basic(
       "cinder-snap",
@@ -907,7 +939,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "crest-flare",
         "Crest Flare",
         "cone",
-        3,
+        4,
         8,
         "A short cone of fire for half a second. Burns.",
         {
@@ -1081,10 +1113,10 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "prism-shot",
         "Prism Shot",
         "projectile",
-        22,
+        28,
         6,
         "Fling a crystal shard that slows.",
-        { speed: 700, radius: 20, status: "slow", statusDuration: 1 },
+        { speed: 900, radius: 20, status: "slow", statusDuration: 1 },
       ),
       ability(
         "shatter-paw",
@@ -1107,7 +1139,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "counter",
         0,
         15,
-        "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
+        "Vault toward your aim. For 1.6 seconds, shots deal half damage and 35% bounces back; hits up close deal 30% less.",
         { duration: 1.6, lunge: 240, speed: 900 },
       ),
       ability(
@@ -1312,7 +1344,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "rest",
         0,
         16,
-        "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
+        "Shell up for 1.5 seconds (you can't move): take 45% less damage, bounce 40% of shots back and heal, then burst out, shoving enemies away.",
         {
           duration: 1.5,
           heal: 7,
@@ -1702,7 +1734,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         12,
         "A freezing cone for 1 second that slows. Four breaths in a row freeze an enemy solid.",
         {
-          range: 230,
+          range: 270,
           arc: 0.7,
           duration: 1,
           tickDelay: 0.1,
@@ -2563,38 +2595,70 @@ for (const character of Object.values(CHARACTERS)) {
   }
 }
 for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
-/** Seconds between basic attacks, including Kindle. */
+/**
+ * Duel tuning, a PvP-only correction for the longer rounds (PVP_HEALTH), in
+ * the same form as TEAM_TUNING: health × f and basic-attack interval ÷ √f
+ * (rounded to 5 ms). CHARACTERS stays the primary duel number; a champion is
+ * listed here only when 30% more health moved its duels away from where they
+ * were, measured with Expert (no look-ahead) and Hard bots on random courts
+ * and tuned back to each champion's rate before the change. Factors within
+ * 1.5% of 1 are left out (docs/balance-notes.md, "Longer rounds"). Raids and
+ * the Spire never read it. Auralynx's 0.99 is the kit review's (2026-12-05,
+ * docs/balance-overhaul.md, "Kit review"): its stronger Prism Shot and Facet
+ * Guard put it at 61% on Hard at 1.017. Terradon's 1.02 (was 1.04) is the
+ * same review's: bots now shell up against shooters only. Tidefin, Mystowl,
+ * Lumoth and Duskveil (up) and Cindrake's 0.954 (was 0.978) bring the duels
+ * back inside the bands after the kit review (docs/balance-overhaul.md,
+ * "Duels after the kit review").
+ */
+export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
+  terradon: 1.02,
+  astrabun: 1.021,
+  auralynx: 0.99,
+  glacelle: 1.017,
+  mossloth: 0.982,
+  shadopus: 0.98,
+  cindrake: 0.954,
+  sunbara: 0.978,
+  coilemur: 0.968,
+  pangrove: 0.98,
+  tidefin: 1.04,
+  mystowl: 1.02,
+  lumoth: 1.04,
+  duskveil: 1.03,
+};
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
  * same form as the duel tuning, health × f and basic-attack interval ÷ √f
- * (rounded to 5 ms). Duels and raids use the champions' own numbers;
- * free-for-all has FFA_TUNING. Tuned with scripts/balance/tune-teams.ts; since
+ * (rounded to 5 ms). Raids use the champions' own numbers; duels have
+ * DUEL_TUNING and free-for-all FFA_TUNING. Tuned with scripts/balance/tune-teams.ts; since
  * the bot fixes (bots pick their own target, Normal no longer flips
  * champions) every factor is within 12% of 1. Retuned for the smarter bots
  * (2v2 focus fire, docs/smarter-bots.md).
  * Retuned again for the second round of smarter bots (2026-11-22), and on
  * random PvP courts with the expert bot and Hard averaged (2026-12-05,
- * docs/balance-overhaul.md, "Seventh pass").
+ * docs/balance-overhaul.md, "Seventh pass"). Retuned for the longer rounds
+ * (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
  */
 export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 1.054,
-  cindrake: 0.967,
-  tidefin: 1.081,
-  auralynx: 0.856,
-  lumoth: 1.048,
-  mystowl: 1.011,
-  terradon: 0.832,
-  duskveil: 1.032,
-  coilemur: 0.929,
-  pyranda: 0.987,
-  glacelle: 0.927,
-  halcyra: 1.034,
-  sunbara: 0.905,
-  astrabun: 0.969,
-  wombolder: 0.917,
-  shadopus: 1.03,
-  pangrove: 0.87,
-  mossloth: 1.042,
+  voltkit: 1.078,
+  cindrake: 0.861,
+  tidefin: 1.076,
+  auralynx: 0.864,
+  lumoth: 1.085,
+  mystowl: 1.06,
+  terradon: 0.786,
+  duskveil: 1.077,
+  coilemur: 0.884,
+  pyranda: 1.051,
+  glacelle: 0.976,
+  halcyra: 1.088,
+  sunbara: 0.948,
+  astrabun: 0.931,
+  wombolder: 0.919,
+  shadopus: 0.945,
+  pangrove: 0.893,
+  mossloth: 0.964,
 };
 /**
  * Free-for-all tuning, for mode "ffa" only, in the same form as TEAM_TUNING
@@ -2604,56 +2668,62 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * a duel repays with their higher damage but a free-for-all does not. Tuned
  * with scripts/balance/tune-teams.ts --mode ffa on four-player matches.
  * Retuned again for the second round of smarter bots (2026-11-22), and on
- * random PvP courts with the expert bot and Hard averaged (2026-12-05).
+ * random PvP courts with the expert bot and Hard averaged (2026-12-05), and
+ * for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
+ * Voltkit, Auralynx and Terradon retuned for the kit review (2026-12-05,
+ * docs/balance-overhaul.md, "Kit review").
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.97,
-  cindrake: 1.067,
-  tidefin: 0.924,
-  auralynx: 0.974,
-  lumoth: 0.947,
-  mystowl: 0.871,
-  terradon: 0.965,
-  duskveil: 0.908,
-  coilemur: 1.133,
-  pyranda: 0.844,
-  glacelle: 0.949,
-  halcyra: 0.823,
+  voltkit: 0.902,
+  cindrake: 1.021,
+  tidefin: 0.925,
+  auralynx: 0.977,
+  lumoth: 0.895,
+  mystowl: 0.853,
+  terradon: 1.04,
+  duskveil: 0.876,
+  coilemur: 1.079,
+  pyranda: 0.807,
+  glacelle: 0.968,
+  halcyra: 0.845,
   sunbara: 0.799,
-  astrabun: 1.06,
-  wombolder: 1.058,
-  shadopus: 1.045,
-  pangrove: 0.961,
-  mossloth: 0.92,
+  astrabun: 1.072,
+  wombolder: 1.084,
+  shadopus: 1.044,
+  pangrove: 1.008,
+  mossloth: 0.921,
 };
 /**
  * The same for a free-for-all that started with three players, tuned on
  * three-player matches (--mode ffa --players 3): with one enemy fewer the
  * gap between melee and ranged champions is wider than with four. Retuned
- * on random PvP courts with the expert bot and Hard averaged (2026-12-05).
+ * on random PvP courts with the expert bot and Hard averaged (2026-12-05),
+ * and for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer
+ * rounds").
  */
 export const FFA_THREE_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.881,
-  cindrake: 1.104,
-  tidefin: 0.886,
-  auralynx: 1.147,
-  lumoth: 0.866,
-  mystowl: 0.846,
-  terradon: 1.019,
-  duskveil: 0.824,
-  coilemur: 1.198,
-  pyranda: 0.825,
-  glacelle: 0.897,
-  halcyra: 0.786,
-  sunbara: 0.836,
-  astrabun: 1.185,
-  wombolder: 1.133,
-  shadopus: 1.138,
-  pangrove: 1.039,
-  mossloth: 1.008,
+  voltkit: 0.905,
+  cindrake: 1.024,
+  tidefin: 0.978,
+  auralynx: 1.07,
+  lumoth: 0.914,
+  mystowl: 0.896,
+  terradon: 1.037,
+  duskveil: 0.909,
+  coilemur: 1.073,
+  pyranda: 0.822,
+  glacelle: 0.955,
+  halcyra: 0.852,
+  sunbara: 0.88,
+  astrabun: 1.062,
+  wombolder: 1.076,
+  shadopus: 1.04,
+  pangrove: 1.013,
+  mossloth: 0.937,
 };
 /**
- * A champion's strength factor in this mode (1 outside 2v2 and free-for-all).
+ * A champion's strength factor in this mode (1 in a raid, and for champions
+ * a mode's table leaves out).
  * `players` is how many fighters the match started with; only a
  * free-for-all reads it (default: a full room).
  */
@@ -2663,12 +2733,25 @@ export function modeFactor(
   players = MODE_SIZE.ffa,
 ) {
   if (mode === "teams") return TEAM_TUNING[id] ?? 1;
+  if (mode === "duel") return DUEL_TUNING[id] ?? 1;
   if (mode !== "ffa") return 1;
   return (players < MODE_SIZE.ffa ? FFA_THREE_TUNING : FFA_TUNING)[id] ?? 1;
 }
+/**
+ * Rounds against people last longer (owner, 5 Dec 2026): every champion has
+ * this much more health in a duel, 2v2 and free-for-all. Raids and the Spire
+ * keep their health. Hard bots' duel rounds had a median of 11.5 s and over
+ * half ended before the first orb; with this, 16 s (docs/balance-notes.md,
+ * "Longer rounds").
+ */
+export const PVP_HEALTH = 1.3;
+/** The health scale of a mode: PVP_HEALTH against people, 1 in a raid. */
+export function pvpHealth(mode?: MatchMode) {
+  return mode === undefined || mode === "raid" ? 1 : PVP_HEALTH;
+}
 /** A champion's full health in this mode (and free-for-all size). */
 export function maxHealth(id: CharacterId, mode?: MatchMode, players?: number) {
-  const f = modeFactor(id, mode, players);
+  const f = modeFactor(id, mode, players) * pvpHealth(mode);
   return f === 1
     ? CHARACTERS[id].health
     : Math.round(CHARACTERS[id].health * f);
@@ -2771,7 +2854,39 @@ export const joinSchema = identitySchema.extend({
     .trim()
     .toUpperCase()
     .regex(/^[A-Z2-9]{6}$/),
+  /** A locked room's password (ROOM_PASSWORD), checked on the server only. */
+  password: z.string().max(64).optional(),
 });
+/**
+ * A listed room's password: 4 to 16 characters, no line breaks. The server
+ * keeps only a salted hash of it (room-lock.ts) and never sends it on.
+ */
+export const ROOM_PASSWORD = { min: 4, max: 16 } as const;
+export const roomPasswordSchema = z
+  .string()
+  .min(ROOM_PASSWORD.min)
+  .max(ROOM_PASSWORD.max)
+  .regex(/^[^\u0000-\u001f\u007f]+$/);
+/**
+ * One room in the public list ("rooms-list"): a room its host listed when
+ * creating it (Rooms, owner 5 Dec 2026). Never the password, never the
+ * fighters picked in it.
+ */
+export interface RoomListing {
+  code: string;
+  /** The host's display name (the account's, already through the name rules). */
+  host: string;
+  mode: "duel" | "teams" | "ffa";
+  /** A Roulette room: random fighters each round. */
+  random?: boolean;
+  /** Players seated (bots not counted) and the most the room holds. */
+  players: number;
+  size: number;
+  /** Joining asks for the room's password. */
+  locked: boolean;
+  /** The match is on: watch it (when not locked), not join it. */
+  playing: boolean;
+}
 export const resumeSchema = z
   .object({ token: z.string().regex(/^[a-f0-9]{64}$/) })
   .strict();
@@ -3272,6 +3387,17 @@ export type Phase =
   | "finished";
 export interface Snapshot {
   activityStatus?: "saving" | "saved" | "unavailable";
+  /**
+   * A matchmade PvP room in its lobby (Quick Match, a searched 2v2 or
+   * Free-for-all): seconds left on the pick clock. At zero everyone still
+   * choosing is locked in with the fighter on show and the match starts.
+   * Private rooms have no clock.
+   */
+  pickLeft?: number;
+  /** A room in the public list (Rooms): and whether it asks for a password. */
+  listing?: { locked: boolean };
+  /** A custom room a player made: its matches don't move rank. */
+  unranked?: boolean;
   activityEligible?: string[];
   arcade?: import("./arcade.js").ArcadeState;
   raid?: RaidState;
@@ -3535,6 +3661,10 @@ export interface Reply {
    * at once (you alone with bots), so there is no room to pick in.
    */
   started?: boolean;
+  /** "join" into a locked room: it needs a password (none, or a wrong one). */
+  password?: boolean;
+  /** "rooms-list": the rooms open to everyone. */
+  rooms?: RoomListing[];
 }
 export const normalize = (x: number, y: number): Vec => {
   const length = Math.hypot(x, y);

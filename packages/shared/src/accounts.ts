@@ -5,6 +5,7 @@ import { z } from "zod";
 export const avatarField = z.string().max(60).nullable().optional();
 import { nameAllowed, NAME_NOT_ALLOWED } from "./name-filter.js";
 import { DEN_IDS } from "./lobby-dens.js";
+import { PET_SPECIES_IDS } from "./pets.js";
 /**
  * The five tiers a title can have, lowest first: the Shop's rarities
  * (cosmetic-tier.ts holds their names and colours; tests/unit/title-tier
@@ -292,6 +293,11 @@ export interface MatchSummary {
     kos: number;
     combos: number;
   }[];
+  /**
+   * A custom room a player made (Rooms, or a code room outside a party):
+   * coins and XP as usual, no rating change (owner, 5 Dec 2026).
+   */
+  custom?: true;
 }
 export const matchReportSchema = z
   .object({ matchId: z.string().min(8).max(64) })
@@ -641,6 +647,18 @@ export const partyStateSchema = z
           avatar: avatarField,
           /** The den they stand in (lobby-dens.ts): guests see the leader's. */
           den: z.enum(DEN_IDS).optional(),
+          /**
+           * The pet they take along, in its skin (docs/pets.md, "In the
+           * Lobby"): it stands beside them on every member's stage. Only its
+           * look; never its power or time.
+           */
+          pet: z
+            .object({
+              species: z.enum(PET_SPECIES_IDS),
+              skin: z.string().min(1).max(60),
+            })
+            .nullable()
+            .optional(),
         }),
       )
       .min(1)

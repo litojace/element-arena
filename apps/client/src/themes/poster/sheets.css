@@ -420,6 +420,16 @@
   text-transform: uppercase;
   text-shadow: none;
 }
+/* A title won: its tier's look, as it will show on you (title-tag.ts), a
+   size up. */
+/* The card is narrow: a long title wraps (title-tag.ts, `wrap`). */
+:root[data-ui="poster"] .reveal-card[data-slot="title"] .reveal-art {
+  width: 100%;
+}
+:root[data-ui="poster"] .reveal-title-art .title-tag {
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 24px;
+}
 :root[data-ui="poster"] .reveal-source {
   color: #d6d5dc;
 }
@@ -459,16 +469,29 @@
   > .eyebrow {
   margin-bottom: 0.9em;
 }
-/* One way out of a match's results, one look: PvP's Return to lobby wore
-   the plain white of the other buttons while a bot match's Back to menu
-   and a raid's Return to menu wore the leave button's red edge (D10). */
+/* One way out of a match's results, one look (D10): PvP's Return to
+   lobby, a bot match's Back to menu and a raid's Return to menu are the
+   red block with white words every way out is (leave.css, 6 Dec). */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   .result-actions
   button#return {
-  background: var(--paper);
-  color: #d01836;
-  box-shadow: inset 0 0 0 2px #d01836;
+  background: var(--leave-fill, var(--hot-fill));
+  color: var(--leave-ink, #fff);
+  box-shadow: none;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .result-actions
+  button#return:is(:hover:not(:disabled), :focus-visible, :active) {
+  background: var(--leave-fill-press, var(--hot-fill));
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .result-actions
+  button#return
+  :is(svg, span) {
+  color: var(--leave-ink, #fff);
 }
 
 /* ── The results' last old-look pieces (audit C08, C09, C10, C41) ── */
@@ -668,4 +691,19 @@
    the ink plate's left edge, as every other plate's (C41). */
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-extra {
   padding: 8px 14px;
+}
+
+/* A title on a narrow reward tile (the Journey's level titles, a raid's
+   rewards): every title's look (title-tag.ts, `fit`), a step smaller than
+   the tile's own names, since its capitals are wider, and on two lines at
+   most, as a phone's tiles already are. */
+:root[data-ui="poster"] :is(.journey-prize, .rh-reward-text) b .title-tag {
+  font-size: 0.86em;
+}
+:root[data-ui="poster"] .journey-prize.is-title b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
 }

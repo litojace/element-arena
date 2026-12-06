@@ -519,14 +519,14 @@ test("the chip while placing, before a first match, and under a leader", async (
           [ME, leader, LEAD] as const,
         );
       await party(LEAD);
-      await expect(page.locator("#lobby-host-name")).toHaveText("♛ Leader");
+      await expect(page.locator("#lobby-host-name")).toHaveText("♛Leader");
       await expect(chip).toBeHidden();
       await snap(page, info, "rank-chip-under-leader-667x375");
       // Leading, the nameplate folds away with the party on the stage
       // (owner, 4 Dec: one row): the crown stands under your fighter, and
       // the chip comes back with the nameplate once the party ends.
       await party(ME);
-      await expect(page.locator("#lobby-host-name")).toHaveText("♛ You");
+      await expect(page.locator("#lobby-host-name")).toHaveText("♛You");
       await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛You");
       await expect(chip).toBeHidden();
       await snap(page, info, "rank-chip-leading-667x375");
@@ -538,18 +538,23 @@ test("the chip while placing, before a first match, and under a leader", async (
   }
 });
 
-test("beside an open sheet on a phone the name stands alone; the chip comes back", async ({
+test("under an open sheet the nameplate rests in place; the chip comes back", async ({
   browser,
 }) => {
+  // A sheet opens over a stage that doesn't move (owner, 5 Dec); the
+  // nameplate, chip included, hides where it stands, since the sheet's
+  // edge would cut it (ui/components.css).
   const { context, page } = await page0(browser, SIZES[0]);
   try {
     await player(page);
     const errors = await openLobby(page);
     const chip = page.locator("#lobby-rank-chip");
     await expect(chip).toBeVisible();
+    const before = await chip.boundingBox();
     await page.click('.lobby-rail [data-lobby-action="friends"]');
     await expect(page.locator(".friends-sheet")).toBeVisible();
     await expect(chip).toBeHidden();
+    expect(await chip.boundingBox()).toEqual(before);
     await page.keyboard.press("Escape");
     await expect(page.locator(".friends-sheet")).toHaveCount(0);
     await expect(chip).toBeVisible();

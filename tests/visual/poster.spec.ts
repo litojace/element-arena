@@ -4,6 +4,7 @@ import {
   hubMenu,
   inside,
   openHub,
+  openPlayModes,
   settle,
   skipTour,
   snap,
@@ -105,20 +106,19 @@ for (const size of SIZES) {
           ".lobby-name h2",
           ".lobby-card b",
           ".lobby-card-kicker",
-          ".lobby-mode-text b",
-          ".lobby-mode-text small",
+          "#lobby-play span",
           ".lobby-slot small",
           ".account-name",
         ]),
       ).toEqual([]);
-      // PLAY, the mode and every rail button are whole and a finger tall.
+      // PLAY and every rail button are whole and a finger tall.
       const screen = {
         x: size.inset?.left ?? 0,
         y: 0,
         width: size.width - (size.inset?.left ?? 0) - (size.inset?.right ?? 0),
         height: size.height - (size.inset?.bottom ?? 0),
       };
-      for (const sel of ["#lobby-play", "#lobby-mode", ".lobby-rail"]) {
+      for (const sel of ["#lobby-play", ".lobby-rail"]) {
         const b = await box(page, sel);
         expect(inside(b, screen), sel).toBe(true);
       }
@@ -138,6 +138,44 @@ for (const size of SIZES) {
         size.width - (size.inset?.right ?? 0) + 0.5,
       );
       expect(cards.y + cards.height).toBeLessThanOrEqual(play.y + 0.5);
+
+      // PLAY's mode screen: every card's and tile's words read in full,
+      // and every choice is a finger tall.
+      await openPlayModes(page);
+      await settle(page);
+      await snap(page, info, `poster-play-modes-${name}`);
+      expect(
+        await cutOff(page, [
+          ".play-modes .pm-title",
+          ".play-modes .pm-name",
+          ".play-modes .pm-tags i",
+          ".play-modes .pm-line",
+          ".play-modes .pm-tile-text b",
+          ".play-modes .pm-tile-text small",
+        ]),
+      ).toEqual([]);
+      const choices = await page
+        .locator(
+          ".play-modes .pm-card, .play-modes .pm-tile, .play-modes .pm-level",
+        )
+        .evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect();
+            return {
+              what: (el as HTMLElement).dataset.play ?? el.className,
+              w: r.width,
+              h: r.height,
+            };
+          }),
+        );
+      // Four cards, five tiles (Vs AI with its three levels, Practice,
+      // Raids, Spire, Private room: no Plaza, it is its own tab).
+      expect(choices.length).toBeGreaterThanOrEqual(12);
+      expect(
+        choices.filter((c) => Math.min(c.w, c.h) < 44).map((c) => c.what),
+      ).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(page.locator(".play-modes")).toHaveCount(0);
 
       // Each screen: an ink board whose masthead carries the element colour,
       // Close a finger wide and on screen, the chosen tab readable.
@@ -532,9 +570,13 @@ for (const size of [
           };
         });
         expect(party.size, JSON.stringify(party)).toBeGreaterThanOrEqual(44);
-        expect(party.seat.top, JSON.stringify(party)).toBeGreaterThanOrEqual(
-          party.bar.bottom,
-        );
+        // Clear of the party bar, which sits under the stage on PLAY's row.
+        expect(
+          party.seat.bottom <= party.bar.top ||
+            party.seat.right <= party.bar.left ||
+            party.seat.left >= party.bar.right,
+          JSON.stringify(party),
+        ).toBe(true);
         // Past the friend's middle, and above the mode and PLAY.
         expect(party.seat.left, JSON.stringify(party)).toBeGreaterThanOrEqual(
           (party.beside.left + party.beside.right) / 2,
@@ -614,7 +656,8 @@ test("Poster: the fighter's colour stays on the fighter's things", async ({
           accent: rgb(getComputedStyle(root).getPropertyValue("--el").trim()),
           field: css(".lobby-layer", "backgroundColor"),
           plate: css(".lobby-name h2", "color"),
-          play: css(".lobby-play-button", "color"),
+          // PLAY is the gold block, its words ink (owner, 5 Dec).
+          play: css(".lobby-play-button", "background-color"),
           lobbySwitch: css(
             '.hub-scenes > button[aria-pressed="true"]',
             "backgroundColor",

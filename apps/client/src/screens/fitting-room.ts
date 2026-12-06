@@ -30,6 +30,7 @@ import {
   fitItem,
   setNote,
   setPreview,
+  fitTitle,
   fitView,
   fittingRoomMarkup,
   ownedFor,
@@ -51,6 +52,7 @@ import {
   PET_PLAN_BY_ID,
   PET_POWERS,
   PET_SKIN_BY_ID,
+  PET_SPECIES_IDS,
   isPetSpecies,
   type PetPlanId,
   type PetSpecies,
@@ -61,6 +63,7 @@ import {
   petSkinCheck,
   petSkinOf,
   petSpeciesOf,
+  petsManageView,
 } from "./pets-view";
 import { createPetFidget } from "./pet-stage-motion";
 import { createPetStageRig } from "./pet-stage-rig";
@@ -226,6 +229,7 @@ const FOCUS_KEYS = [
   "data-pet-buy",
   "data-pet-wear",
   "data-pet-hide",
+  "data-fit-pets",
   "data-fit-cart",
   "data-fit-cart-back",
   "data-fit-uncart",
@@ -301,10 +305,7 @@ export function openFittingRoom(
     keepFrame(template, next);
     patch(root(), template, next);
     template = next;
-    root().setAttribute(
-      "aria-label",
-      view.mode === "shop" ? tr("fighters.shop") : tr("fighters.wardrobe"),
-    );
+    root().setAttribute("aria-label", fitTitle(view.mode));
     if (resetScroll) body()?.scrollTo({ top: 0 });
     // Lost, or on a control that just became disabled (the browser blurs
     // it a moment later).
@@ -576,6 +577,9 @@ export function openFittingRoom(
     if (mode === view.mode) return;
     view.mode = mode;
     view.cart = false;
+    // My Pets shows a pet you have, in a skin you own: a Shop pick of
+    // another gives way (pets-view.ts petsManageView).
+    if (mode === "pets") Object.assign(view, petsManageView(view, data()));
     if (mode !== "wardrobe") return;
     // A Shop skin of another fighter brought that fighter on: your own
     // fighter comes back with your look.
@@ -1069,6 +1073,31 @@ export function openFittingRoom(
         scroll = true;
       }
       setSlot(d.fitSlot as FitSlot);
+    } else if (d.fitPets) {
+      // The Shop's Pets tab, on a pet or skin you have: My Pets, on it.
+      const skin = PET_SKIN_BY_ID[d.fitPets];
+      if (skin) {
+        view.petSpecies = skin.species;
+        view.petSkin = skin.id;
+      } else if (isPetSpecies(d.fitPets)) {
+        view.petSpecies = d.fitPets;
+        view.petSkin = undefined;
+      }
+      setMode("pets");
+      scroll = true;
+    } else if (d.fitMore?.startsWith("pets")) {
+      // My Pets, for what you don't have: the Shop's Pets tab ("pets:<id>":
+      // on that pet's skins; else on the first pet you haven't adopted).
+      const [, species] = d.fitMore.split(":");
+      const pets = data().pets;
+      view.petSpecies =
+        species && isPetSpecies(species)
+          ? species
+          : PET_SPECIES_IDS.find((s) => !pets?.pets[s]?.adopted);
+      view.petSkin = undefined;
+      setMode("shop");
+      view.section = "pets";
+      scroll = true;
     } else if (d.fitMore) {
       view.mode = "shop";
       if (d.fitMore === "champion") {

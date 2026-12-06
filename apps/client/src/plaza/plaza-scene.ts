@@ -87,8 +87,8 @@ import {
 import {
   fountainBasin,
   fountainTiers,
-  waterOf as fountainWater,
 } from "./plaza-fountain-art";
+import { drawFountainLive } from "./plaza-fountain-water";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
 import { flowerArch, signWords } from "./plaza-props-art";
@@ -167,6 +167,7 @@ import {
   petTrickForPair,
 } from "./plaza-pets";
 import { petBadge, petLine } from "../pets/pet-badge";
+import { PET_MOVES } from "../pets/pet-rig";
 import { createFightView } from "./plaza-fight-view";
 import { plazaPath } from "./plaza-path";
 import { mapFrac, mapPinsHtml, paintPlazaMap } from "./plaza-map";
@@ -1462,6 +1463,33 @@ export function openPlaza(options) {
       .map((e) => e[1]);
     fullFx = new Set([P, ...near]);
   }
+  /**
+   * Titles over heads never pile up (owner, 22 Nov: nothing overlaps):
+   * yours shows first, then the nearest to you; a title that would cross
+   * one already shown waits (the name stays, and the player's card still
+   * shows it) until there is room. Each title's place is worked out from
+   * where its player stands now, as drawBody places it, so the first frame
+   * a crowd is drawn is already right.
+   */
+  function pickTitles(photo) {
+    const shown = [];
+    const titled = BODIES()
+      .filter((b) => b.title)
+      .map((b) => [b === P ? -1 : Math.hypot(b.x - P.x, b.y - P.y), b])
+      .sort((a, b) => a[0] - b[0]);
+    for (const [, b] of titled) {
+      const w = plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z).pw,
+        y = titleCentreY(b);
+      const r = [b.x - w / 2 - 2, y - 7, b.x + w / 2 + 2, y + 7];
+      const free = !shown.some(
+        (o) => r[0] < o[2] && o[0] < r[2] && r[1] < o[3] && o[1] < r[3],
+      );
+      b.titleShown = free;
+      if (free) shown.push(r);
+    }
+  }
+  /** Where a title's middle sits over its player (drawBody). */
+  const titleCentreY = (b) => b.y - b.z - PLAZA_SPRITE_PX * 0.92 - 6 - 16;
   /** Entrances play for who arrives while you're here, not for everyone
    *  already in the Plaza when you join (a burst for the whole crowd). */
   const enteredAt = performance.now();
@@ -2273,7 +2301,10 @@ export function openPlaza(options) {
           w.y < p.y + 10,
       );
     if (pet) {
-      pet.play(TAP_TRICKS[tapTrick++ % TAP_TRICKS.length]);
+      // Its own species' moves (pets/pet-rig.ts PET_MOVES): a Quillpup
+      // curls into a ball, a Shellkin tucks into its shell.
+      const taps = PET_MOVES[pet.skin.species].tap;
+      pet.play(taps[tapTrick++ % taps.length]);
       pet.tagT = PET_TAG_SECONDS;
       burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
       return;
@@ -2320,8 +2351,7 @@ export function openPlaza(options) {
     for (const b of list) b.petRig = !near || near.has(b);
     return list;
   }
-  /** What a tapped pet does, in turn. */
-  const TAP_TRICKS = ["hop", "spin", "cheer", "giggle"];
+  /** Taps so far: a tapped pet does its species' tap moves in turn (never a spin). */
   let tapTrick = 0;
   /** The rest of the way after `target`, and where it ends. */
   const MOVE_KEYS = [
@@ -3942,144 +3972,21 @@ export function openPlaza(options) {
   }
   /** A lamp's head above its foot (the lamp sprite, scaled). */
   const LAMP_HEAD = 78 * PLAZA_SCALE.lamp;
-  /** Coins on the fountain's bottom (round its centre, off the column). */
-  const FOUNT_COINS = Array.from({ length: 16 }, (_, k) => {
-    const a = k * 2.399,
-      r = 0.42 + ((k * 37) % 50) / 100;
-    return [Math.cos(a) * 96 * r, 2 + Math.sin(a) * 50 * r, k];
-  });
   function drawFountain(g, time) {
-    // The stonework is baked (plaza-fountain-art.ts); only the water moves.
-    // As big as bodies keep clear of (PLAZA_FOUNTAIN, PLAZA_OBSTACLES).
-    const { x, y } = FOUNT,
-      wr = fountainWater(FOUNT);
+    // The stonework is baked (plaza-fountain-art.ts); the water, the jet
+    // and the gem move round it (plaza-fountain-water.ts). As big as bodies
+    // keep clear of (PLAZA_FOUNTAIN, PLAZA_OBSTACLES).
+    const { x, y } = FOUNT;
     GFX.blit(g, fountainBasin(FOUNT), x, y);
-    g.save();
-    g.beginPath();
-    g.ellipse(x, y + wr.dy, wr.rx, wr.ry, 0, 0, 7);
-    g.clip();
-    // Coins on the bottom, a few catching the light in turn.
-    for (const [cx, cy, k] of FOUNT_COINS) {
-      const tw = low ? 0 : Math.max(0, Math.sin(time * 2.2 + k * 5.3));
-      g.fillStyle = "rgba(160,110,20,.55)";
-      g.beginPath();
-      g.ellipse(x + cx, y + cy, 4.2, 2.4, 0, 0, 7);
-      g.fill();
-      g.fillStyle = `rgba(255,${214 + tw * 30},${91 + tw * 120},${0.55 + tw * 0.45})`;
-      g.beginPath();
-      g.ellipse(x + cx - 0.5, y + cy - 0.6, 3.4, 1.9, 0, 0, 7);
-      g.fill();
-    }
-    g.strokeStyle = "rgba(255,255,255,.35)";
-    g.lineWidth = 1.6;
-    for (let i = 0; i < 9; i++) {
-      const yy = y - 50 + i * 12,
-        ph = time * 1.4 + i;
-      g.beginPath();
-      for (let xx = x - wr.rx; xx < x + wr.rx; xx += 8)
-        g.lineTo(xx, yy + Math.sin(xx * 0.05 + ph) * 2.5);
-      g.stroke();
-    }
-    for (let i = 0; i < 3; i++) {
-      const k = (time * 0.5 + i / 3) % 1;
-      g.strokeStyle = `rgba(255,255,255,${0.6 * (1 - k)})`;
-      g.lineWidth = 2;
-      g.beginPath();
-      g.ellipse(x, y - 2, 30 + k * 80, 18 + k * 50, 0, 0, 7);
-      g.stroke();
-    }
-    if (!low) {
-      // Splashes where the falling water lands, and glints of sun on the
-      // water that come and go.
-      for (let i = -6; i <= 6; i += 2) {
-        const a = Math.PI / 2 + i * 0.2,
-          k = (time * 1.6 + i * 0.37 + 10) % 1,
-          sx = x + Math.cos(a) * 96,
-          sy = y - 56 + Math.sin(a) * 28 + 54;
-        g.strokeStyle = `rgba(255,255,255,${0.55 * (1 - k)})`;
-        g.lineWidth = 1.4;
-        g.beginPath();
-        g.ellipse(sx, sy, 3 + k * 9, 1.5 + k * 4, 0, 0, 7);
-        g.stroke();
-      }
-      g.fillStyle = "#ffffff";
-      for (let i = 0; i < (night() < 0.5 ? 7 : 0); i++) {
-        const tw = Math.sin(time * 3.1 + i * 2.7);
-        if (tw < 0.6) continue;
-        const gx = x - 70 + ((i * 53) % 140),
-          gy = y - 30 + ((i * 29) % 60);
-        g.globalAlpha = (tw - 0.6) * 2.2;
-        g.fillRect(gx - 3, gy - 0.6, 6, 1.2);
-        g.fillRect(gx - 0.6, gy - 2, 1.2, 4);
-      }
-      g.globalAlpha = 1;
-    }
-    g.restore();
-    // The pillars and bowls.
-    GFX.blit(g, fountainTiers(), x, y);
-    // water curtain from middle bowl
-    g.strokeStyle = "rgba(220,250,255,.55)";
-    g.lineWidth = 3;
-    g.setLineDash([10, 8]);
-    g.lineDashOffset = -time * 60;
-    for (let i = -6; i <= 6; i++) {
-      const a = Math.PI / 2 + i * 0.2,
-        px = x + Math.cos(a) * 62,
-        py = y - 56 + Math.sin(a) * 28;
-      g.beginPath();
-      g.moveTo(px, py);
-      g.quadraticCurveTo(
-        px + Math.cos(a) * 26,
-        py + 10,
-        px + Math.cos(a) * 34,
-        py + 54,
-      );
-      g.stroke();
-    }
-    g.setLineDash([]);
-    // jet + floating crystal
-    g.fillStyle = "rgba(220,250,255,.75)";
-    g.beginPath();
-    g.ellipse(x, y - 132 - Math.sin(time * 6) * 3, 5, 22, 0, 0, 7);
-    g.fill();
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + time * 0.5,
-        k = (time * 1.3 + i * 0.37) % 1,
-        px = x + Math.cos(a) * (8 + k * 26),
-        py = y - 150 + k * k * 46 - Math.sin(k * Math.PI) * 22;
-      g.fillStyle = `rgba(235,252,255,${1 - k * 0.5})`;
-      g.beginPath();
-      g.arc(px, py, 2.4 * (1 - k * 0.4), 0, 7);
-      g.fill();
-    }
-    const cy = y - 196 + Math.sin(time * 1.6) * 6,
-      hue = (time * 40) % 360;
-    const cg = g.createRadialGradient(x, cy, 2, x, cy, 46);
-    cg.addColorStop(0, `hsla(${hue},90%,75%,.55)`);
-    cg.addColorStop(1, `hsla(${hue},90%,75%,0)`);
-    g.fillStyle = cg;
-    g.beginPath();
-    g.arc(x, cy, 46, 0, 7);
-    g.fill();
-    g.save();
-    g.translate(x, cy);
-    g.scale(Math.cos(time * 1.2), 1);
-    g.beginPath();
-    g.moveTo(0, -24);
-    g.lineTo(13, -4);
-    g.lineTo(0, 22);
-    g.lineTo(-13, -4);
-    g.closePath();
-    const gem = g.createLinearGradient(-13, -24, 13, 22);
-    gem.addColorStop(0, "#ffffff");
-    gem.addColorStop(0.4, `hsl(${hue},85%,70%)`);
-    gem.addColorStop(1, `hsl(${(hue + 60) % 360},80%,45%)`);
-    g.fillStyle = gem;
-    g.fill();
-    g.strokeStyle = "rgba(255,255,255,.8)";
-    g.lineWidth = 1.5;
-    g.stroke();
-    g.restore();
+    drawFountainLive(
+      g,
+      x,
+      y,
+      FOUNT,
+      time,
+      { low, reduced, glints: night() < 0.5 },
+      () => GFX.blit(g, fountainTiers(), x, y),
+    );
   }
   /** The screen's words, painted again only when they change. */
   const ledPic = ledWords(LED.x1 - LED.x0, LED.y1 - LED.y0);
@@ -5140,13 +5047,18 @@ export function openPlaza(options) {
       lift = PLAZA_TITLE_LIFT;
       const art = plazaTitleArt(b.title, b.titleColor, photo ? 2 : PS * Z),
         moving = !photo && !low && !reduced && fullFx.has(b);
-      drawPlazaTitle(g, art, b.x, ny - 16, time, moving);
-      // What was drawn (tests).
+      if (b.titleShown !== false)
+        drawPlazaTitle(g, art, b.x, ny - 16, time, moving);
+      // What was drawn (tests); a title waiting for room (pickTitles)
+      // keeps its tier.
       b.titleTier = art.tier;
       b.titleMoving = moving;
       b.titleY = ny - 16;
       b.titleW = art.pw;
-    } else if (b.titleTier) b.titleTier = null;
+    } else {
+      if (b.titleTier) b.titleTier = null;
+      b.titleY = null;
+    }
     if (b.emoteT > 0) {
       const a = Math.max(
         0,
@@ -6074,6 +5986,7 @@ export function openPlaza(options) {
     // A skin's ambient particles: you and the nearest few only (a crowd
     // costs a phone's GPU; plaza-cosmetics.ts).
     if (!photo) pickFullFx();
+    pickTitles(photo);
     // Everything standing, each with its footprint on the ground, drawn in
     // depth order (plaza-depth.ts): long things (hurdles, goals, the
     // gantry, the food truck) behind or in front of each walker where they

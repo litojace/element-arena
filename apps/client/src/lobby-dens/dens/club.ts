@@ -25,12 +25,17 @@ import {
   moves,
   n,
   pennants,
+  plant,
   shadow,
   svg,
   wallShade,
   woodFloor,
   ground,
   placed,
+  WIDE,
+  X0,
+  X1,
+  Y0,
 } from "../kit";
 
 const CAB = "#2b3566",
@@ -52,17 +57,19 @@ function wainscot() {
   let edge = "",
     lit = "",
     dark = "";
-  for (let i = 0; i < 12; i++) {
+  // Panels on past the old box's edges (i -3 and 12 to 14), for the camera.
+  for (let i = -3; i < 15; i++) {
     const x = 12 + i * 134;
     edge += `M${x} 368h112v60h-112Z`;
     lit += `M${x + 3} 425V371h106`;
     dark += `M${x + 8} 422h98V376`;
   }
-  return `<rect class="wd" y="340" width="1600" height="120"/>
-<path d="M0 384c200-6 420 8 640 0s500-6 960 2M0 404c260 6 520-6 800 0s560 6 800-2M0 420c300-4 600 6 900 0s480-4 700 2" fill="none" ${K} stroke-opacity=".12" stroke-width="2"/>
+  const grain = `M0 384c200-6 420 8 640 0s500-6 960 2M0 404c260 6 520-6 800 0s560 6 800-2M0 420c300-4 600 6 900 0s480-4 700 2`;
+  return `<rect class="wd" ${WIDE} y="340" height="120"/>
+${[0, -1600, 1600].map((dx) => `<path${dx ? ` transform="translate(${dx} 0)"` : ""} d="${grain}" fill="none" ${K} stroke-opacity=".12" stroke-width="2"/>`).join("")}
 <path d="${edge}" fill="${INK}" fill-opacity=".05" ${K} stroke-opacity=".32" stroke-width="2.5"/><path d="${lit}" fill="none" stroke="#fff" stroke-opacity=".32" stroke-width="3"/><path d="${dark}" fill="none" ${K} stroke-opacity=".16" stroke-width="3"/>
-<rect class="wo2" y="434" width="1600" height="26"/><path d="M0 437H1600" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><path d="M0 434H1600" ${K} stroke-width="3"/>
-<rect class="wo" y="338" width="1600" height="16" ${K} stroke-width="4"/><path d="M0 343H1600" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M0 358H1600" ${K} stroke-opacity=".25" stroke-width="5"/>`;
+<rect class="wo2" ${WIDE} y="434" height="26"/><path d="M${X0} 437H${X1}" stroke="#fff" stroke-opacity=".22" stroke-width="3"/><path d="M${X0} 434H${X1}" ${K} stroke-width="3"/>
+<rect class="wo" ${WIDE} y="338" height="16" ${K} stroke-width="4"/><path d="M${X0} 343H${X1}" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M${X0} 358H${X1}" ${K} stroke-opacity=".25" stroke-width="5"/>`;
 }
 
 /** A curtain hanging from the rod; `m` mirrors it to the right side. */
@@ -161,7 +168,7 @@ ${curtain(false, 0)}${curtain(true, -2.1)}
 ${[206, 224, 244, 262, 486, 504, 524, 542].map((x) => `<circle cx="${x}" cy="114" r="5" fill="none" ${K} stroke-width="2.5"/>`).join("")}
 <circle cx="186" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="562" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="183" cy="109" r="3" fill="#fff" opacity=".7"/><circle cx="559" cy="109" r="3" fill="#fff" opacity=".7"/>`;
 
-  const lampTop = `<circle cx="118" cy="236" r="130" fill="url(#den-glow)"/>`;
+  const lampTop = `<circle cx="40" cy="212" r="130" fill="url(#den-glow)"/>`;
   const lamp = `${shadow(122, 522, 44, 8)}<path d="M118 262V512" ${K} stroke-width="7" stroke-linecap="round"/><path d="M116 270V506" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
 <path d="M84 520a34 9 0 0 1 68 0Z" fill="${INK}"/><path d="M96 514h20" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M150 518C178 522 186 500 178 472S176 444 172 442" fill="none" ${K} stroke-width="3" stroke-linecap="round"/>
@@ -225,9 +232,12 @@ ${polaroid(
 <rect x="1318" y="178" width="236" height="16" class="wo" ${K} stroke-width="4"/><path d="M1322 182h228" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/><path d="M1360 186c30 3 60-2 100 1M1470 189c24-2 50 1 76-1" fill="none" ${K} stroke-opacity=".25" stroke-width="1.5"/>
 <path d="M1506 194l6 26 8-26" fill="none" stroke="${HOT}" stroke-width="5" stroke-linejoin="round"/><path d="M1506 194l6 26 8-26" fill="none" ${K} stroke-width="1.5" stroke-linejoin="round"/><circle cx="1512" cy="228" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="1512" cy="228" r="4" fill="none" ${K} stroke-opacity=".5" stroke-width="1.5"/>`;
 
-  // The arcade stands against the wall; its left side shows, narrowing to
-  // the floor's vanishing point, and it casts its shadow to the right.
-  const arcade = `<path d="M1492 240h18v220h-18Z" fill="${INK}" opacity=".14"/>${shadow(1414, 620, 104, 12)}
+  // The arcade stands against the wall (owner, 5 Dec: it stood out on the
+  // floor in front of the party); its left side shows, narrowing to the
+  // floor's vanishing point, and it casts its shadow to the right, on the
+  // wall from its top to the floor. Drawn with its foot at y 620, it
+  // stands back at 500 (placed, below), clear of the shelf and the medal.
+  const arcade = `${shadow(1414, 620, 104, 12)}
 <path d="M1352 232L1328 238V609L1352 620Z" fill="${CAB_D}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M1349 300l-18 4v60l18-4Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1349 372l-18 4v14l18-4Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/>
 <rect x="1352" y="232" width="140" height="388" fill="${CAB}" ${K} stroke-width="5"/><path d="M1358 238v376" stroke="#fff" stroke-opacity=".16" stroke-width="5"/><path d="M1486 238v376" ${K} stroke-opacity=".25" stroke-width="4"/>
 <circle cx="1422" cy="258" r="70" fill="url(#den-glow)" opacity=".6"/>
@@ -261,10 +271,12 @@ ${[
 <g transform="translate(1272 404) rotate(17)"><circle cx="-17" cy="-62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><circle cx="17" cy="-62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><circle cx="-17" cy="62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><circle cx="17" cy="62" r="6" fill="${PAPER}" ${K} stroke-width="2.5"/><rect x="-14" y="-66" width="28" height="8" fill="${STEEL}" ${K} stroke-width="2"/><rect x="-14" y="58" width="28" height="8" fill="${STEEL}" ${K} stroke-width="2"/>
 <rect x="-16" y="-84" width="32" height="168" rx="16" fill="${HOT}" ${K} stroke-width="4"/><path d="M-16 -18h32v14h-32ZM-16 10h32v8h-32Z" fill="${GOLD}"/><path d="M0 -50l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M-10 -70v140" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><rect x="-16" y="-84" width="32" height="168" rx="16" fill="none" ${K} stroke-width="4"/></g>`;
 
-  const rug = `<ellipse cx="800" cy="612" rx="384" ry="72" fill="${INK}" opacity=".14"/><ellipse cx="800" cy="606" rx="380" ry="70" fill="${RUST}" ${K} stroke-width="5"/>
-<ellipse cx="800" cy="606" rx="344" ry="59" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="606" rx="300" ry="50" fill="#d9a35a" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="606" rx="230" ry="37" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/>
-<ellipse cx="800" cy="606" rx="362" ry="64" fill="none" stroke="${PAPER}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="7 7"/><ellipse cx="800" cy="606" rx="265" ry="43" fill="none" stroke="${RUST}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="7 7"/><ellipse cx="800" cy="606" rx="150" ry="22" fill="none" stroke="#d9a35a" stroke-width="3"/>
-<path d="M460 574C570 552 700 544 840 544" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>`;
+  // The stage: wide enough for a party of four and their pets, alone or
+  // with friends (owner, 6 Dec: the lineup stands on the rug).
+  const rug = `<ellipse cx="800" cy="618" rx="691" ry="111" fill="${INK}" opacity=".14"/><ellipse class="den-rug" cx="800" cy="610" rx="684" ry="108" fill="${RUST}" ${K} stroke-width="5"/>
+<ellipse cx="800" cy="610" rx="619" ry="91" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="610" rx="540" ry="77" fill="#d9a35a" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="610" rx="414" ry="57" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/>
+<ellipse cx="800" cy="610" rx="652" ry="99" fill="none" stroke="${PAPER}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 9"/><ellipse cx="800" cy="610" rx="477" ry="66" fill="none" stroke="${RUST}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="10 9"/><ellipse cx="800" cy="610" rx="270" ry="34" fill="none" stroke="#d9a35a" stroke-width="3"/>
+<path d="M200 584C400 548 640 530 880 530" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>`;
 
   const beanbag = `${shadow(364, 676, 116, 13)}<path d="M258 662C238 604 278 550 338 542C402 534 454 562 464 612C472 652 444 676 362 678C300 680 266 674 258 662Z" fill="${GOLD}" ${K} stroke-width="5" stroke-linejoin="round"/>
 <path d="M430 568C456 590 470 630 452 660 436 674 400 678 362 678 420 664 448 630 430 568Z" fill="${INK}" opacity=".2"/><path d="M268 640C258 604 284 566 324 556" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="7" stroke-linecap="round"/>
@@ -275,21 +287,26 @@ ${[
 
   const comic = `${shadow(214, 694, 56, 6)}<g transform="translate(214 684) rotate(-6)"><path d="M-52 -10L0 -18 52 -10 48 12 0 6-48 12Z" fill="${PAPER}" ${K} stroke-width="3.5" stroke-linejoin="round"/><path d="M0 -18V6" ${K} stroke-width="2"/><path d="M-44 -6l18-3v8l-18 3ZM-22 -10l18-3v8l-18 3ZM-42 4l36-6v4l-36 6ZM6 -13l18 3v8l-18-3ZM28 -9l18 3v8l-18-3ZM6 -1l38 6v4l-38-6Z" fill="${SKY}" ${K} stroke-width="1.2"/><path d="M-22 -10l18-3v8l-18 3Z" fill="${GOLD}"/><path d="M28 -9l18 3v8l-18-3Z" fill="#ff8fb1"/></g>`;
 
+  // Past the old box's left edge (the camera shows it with a party): a
+  // framed pennant over the beanbag's corner.
+  const frame = `<rect x="-292" y="168" width="150" height="118" fill="${INK}" opacity=".14"/><rect x="-300" y="160" width="150" height="118" rx="3" class="wo2" ${K} stroke-width="5"/><rect x="-288" y="172" width="126" height="94" fill="${SKY}" ${K} stroke-width="2.5"/><path d="M-270 190L-178 214L-270 246Z" fill="${HOT}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-262 204l40 10" stroke="${PAPER}" stroke-width="5" stroke-linecap="round"/><path d="M-284 176h118" stroke="#fff" stroke-opacity=".5" stroke-width="3"/><circle cx="-225" cy="150" r="4" fill="${INK}"/><path d="M-225 150L-290 160M-225 150L-160 160" ${K} stroke-width="2"/>`;
+
   // The flags run from a nail right of the curtain rod to a nail left of the
   // shelf, above the clock and the board; nothing hangs in front of them.
   return svg(
     `${defs}
-<rect class="w" width="1600" height="460"/><rect width="1600" height="340" fill="url(#den-cw)"/><rect width="1600" height="340" fill="url(#den-ht)" opacity=".35"/>
-${wainscot()}${socket}
+<rect class="w" ${WIDE} y="${Y0}" height="${460 - Y0}"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-cw)"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-ht)" opacity=".35"/>
+${wainscot()}${placed(socket, [0, 0], [-78, -24])}
 ${wallShade}${lampTop}
 ${window_}
 ${pennants(578, 1302, 102, 7, 11)}<circle cx="578" cy="102" r="5" fill="${INK}"/><circle cx="1302" cy="102" r="5" fill="${INK}"/>
 ${clock(800, 226, 44)}
-${board}${shelf}
+${board}${placed(shelf, [0, 0], [196, 0])}
 ${woodFloor(7)}<path d="M150 540c8-3 14 0 18 3M640 504c6-2 10 0 12 2M1060 512c8-2 12 0 15 3M1180 668c10-3 16 0 20 4M560 690c10-3 18 0 22 4" fill="none" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 ${ground(`${rug}<path d="M300 466L604 466L770 646L380 646Z" fill="#fff6d8" opacity=".17"/>`)}${dust}
-${lamp}${board2}${arcade}
-${placed(comic, [214, 694], [266, 497], 0.8)}${placed(beanbag, [364, 678], [386, 496], 0.8)}${placed(can, [492, 672], [482, 494], 0.85)}`,
+${placed(lamp, [118, 522], [40, 498])}${placed(board2, [1252, 478], [1766, 478])}${placed(`<path d="M1499 221h13v239h-13Z" fill="${INK}" opacity=".14"/>`, [0, 0], [196, 0])}${placed(arcade, [1414, 620], [1610, 500], 0.72)}
+${frame}${plant(1900, 500, 0.8, HOT, -1.3)}
+${placed(comic, [214, 694], [-290, 497], 0.8)}${placed(beanbag, [364, 678], [-130, 496], 0.8)}${placed(can, [492, 672], [-28, 494], 0.85)}`,
     {
       w: "#efe2c6",
       wd: "#b8875a",

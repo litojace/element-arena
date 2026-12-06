@@ -2594,76 +2594,10 @@ body.battle-still .spectator {
     0 1px 3px #000,
     0 0 5px #000;
 }
+/* A fighter's title over their name: its tier's look (title-tag.ts,
+   themes/poster/plaza.css and battle-frame.css). */
 .player-title {
   display: block;
-  color: var(--title-color);
-  font: 700 calc(11px * var(--text-scale, 1))/1.5 sans-serif;
-  letter-spacing: 0.3px;
-  text-shadow: 0 0 8px var(--title-color);
-}
-.title-master {
-  animation: title-glow 2.6s ease-in-out infinite;
-}
-.title-grandmaster {
-  animation: title-glow 1.8s ease-in-out infinite;
-}
-.title-legendary {
-  background: linear-gradient(
-    110deg,
-    #c38a15 8%,
-    #ffdf75 27%,
-    #fff4b0 42%,
-    #ffcc39 55%,
-    #ffe995 72%,
-    #b97807 92%
-  );
-  background-size: 250% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  text-shadow: none;
-  animation: rank-shimmer 3.2s linear infinite;
-}
-.title-legendary::before,
-.title-legendary::after {
-  content: "✦";
-  color: #ffe995;
-  font-size: calc(9px * var(--text-scale, 1));
-  margin: 0 5px;
-  animation: title-sparkle 2s ease-in-out infinite;
-}
-.title-legendary::after {
-  animation-delay: 1s;
-}
-@keyframes rank-shimmer {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -150% 0;
-  }
-}
-@keyframes title-glow {
-  50% {
-    text-shadow:
-      0 0 13px var(--title-color),
-      0 0 4px var(--title-color);
-  }
-}
-@keyframes title-sparkle {
-  50% {
-    opacity: 0.35;
-  }
-}
-.player-title.steady,
-.player-title.steady::before,
-.player-title.steady::after {
-  animation: none;
-}
-:where(:root[data-motion="reduced"]) .player-title,
-:where(:root[data-motion="reduced"]) .player-title::before,
-:where(:root[data-motion="reduced"]) .player-title::after {
-  animation: none;
 }
 /* Alive selection artwork uses the same independent parts as the Phaser rig. */
 .selected-art .fighter-face {

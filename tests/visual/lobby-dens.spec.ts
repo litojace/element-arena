@@ -340,6 +340,9 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
           if (b.y > 106 || w > 500 || (w < 24 && h < 24) || w < 5 || h < 5)
             continue;
           if (a.x < 0 || b.x > 1600) continue;
+          // Above the box: drawn for the camera's pulled-back view
+          // (docs/lobby-dens.md, "Drawn past its box"), never in this one.
+          if (b.y <= 0) continue;
           hidden.push(
             `${e.tagName} ${Math.round(a.x)},${Math.round(a.y)} → ${Math.round(b.x)},${Math.round(b.y)}`,
           );
@@ -364,7 +367,10 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
 // items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía sau lưng").
 // Four friends fill the stage from x 300 to 1300 of the drawing, their feet
 // at about y 500 on a phone (625 on a desktop), so what stands on the floor
-// there stands with its foot at or above y 510, by the wall: behind them.
+// stands with its foot at or above y 510, by the wall: behind them. That
+// goes for the corners too (owner, 5 Dec: the Clubhouse's arcade still
+// stood in front, "t bảo m move items của background về phía vách tường
+// phía sau rồi mà sao còn cái máy chơi game đặt ở đằng trước").
 // The floor itself (planks, tiles, sand, a rug, a mat, light on it) is
 // kit.ts's ground(); a glow (a gradient with no outline) is light, not a
 // thing; a mark too thin or too small to stand (a scuff, a mote) is skipped.
@@ -405,7 +411,6 @@ test("every den keeps the floor in front of the party clear: its props stand beh
             w = b.x - a.x,
             h = b.y - a.y;
           if (b.y <= 510 || w > 1000 || h < 6 || (w < 14 && h < 14)) continue;
-          if (b.x < 300 || a.x > 1300) continue;
           found.push(
             `${e.tagName} ${Math.round(a.x)},${Math.round(a.y)} → ${Math.round(b.x)},${Math.round(b.y)}`,
           );
@@ -611,13 +616,15 @@ for (const lang of ["es", "vi"]) {
   });
 }
 
-test("the den moves while you linger and rests while you go from screen to screen", async ({
+test("the den moves while you linger and under a sheet, and rests while you go from screen to screen", async ({
   page,
 }) => {
   // Its moving SVG pieces lay out every frame (panel-open-budget.spec.ts
-  // counts layouts), so it rests from a tap off the stage, under a sheet,
-  // and for 10 s once the Lobby shows again (lobby-screen.ts denSettle).
-  test.setTimeout(60_000);
+  // counts layouts), so it rests from a tap off the stage and through a
+  // sheet's opening, then moves on under the sheet like the fighter (owner,
+  // 5 Dec). Under a full panel it rests, and for 10 s once the Lobby shows
+  // again (lobby-screen.ts denSettle).
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 844, height: 390 });
   await skipTour(page);
   const errors = await openLobby(page);
@@ -627,13 +634,29 @@ test("the den moves while you linger and rests while you go from screen to scree
   await page.click('[data-lobby-step="1"]');
   await page.waitForTimeout(300);
   expect(await running()).toBeGreaterThan(0);
-  // A sheet from the rail: it rests from the tap, and stays resting a
-  // while after the sheet closes.
+  // A sheet from the rail: it rests from the tap, through the opening…
   await page.click('.lobby-rail [data-lobby-action="missions"]');
   expect(await running()).toBe(0);
   await expect(
     page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
   ).toBeVisible();
+  expect(await running()).toBe(0);
+  // …then moves under the sheet, well before the 10 s rest,
+  await expect
+    .poll(running, { timeout: 4000, intervals: [250] })
+    .toBeGreaterThan(0);
+  // and keeps moving once the sheet closes.
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
+  await page.waitForTimeout(600);
+  expect(await running()).toBeGreaterThan(0);
+  // A full panel (Ranks) covers the den: it rests, and stays resting a
+  // while after the panel closes.
+  await page.click('.lobby-rail [data-lobby-action="ranks"]');
+  await expect(
+    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-panel"),
+  ).toBeVisible();
+  await page.waitForTimeout(2500);
   expect(await running()).toBe(0);
   await page.keyboard.press("Escape");
   await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);
@@ -762,10 +785,10 @@ test("a den you choose moves at once, even right after another screen", async ({
   const errors = await openLobby(page);
   const running = () => denMoving(page);
   await expect.poll(running).toBeGreaterThan(0);
-  // A screen just closed: the den rests…
-  await page.click('.lobby-rail [data-lobby-action="missions"]');
+  // A screen that covered it just closed: the den rests…
+  await page.click('.lobby-rail [data-lobby-action="ranks"]');
   await expect(
-    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-sheet"),
+    page.locator(".ui-panel-host:not([data-ui-parked]) .ui-panel"),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.locator(".lobby-layer")).not.toHaveClass(/has-panel/);

@@ -21,6 +21,77 @@ export const SELECTION_PREVIEW = {
   cameraY: 250,
 } as const;
 
+/** Room around the fighter on the Lobby's canvas, in the framing's pixels. */
+export interface LobbyPad {
+  x: number;
+  top: number;
+  bottom: number;
+}
+/** A friend's seat: idle stays inside the frame; the champion's own
+ * greeting (Cindrake's, Astrabun's) rises about 85 px above it. */
+const LOBBY_PAD_BASE: LobbyPad = { x: 40, top: 110, bottom: 30 };
+/**
+ * Your fighter in the middle also plays a move when tapped (a jump, a
+ * skill, its victory): measured over every champion (5 Dec 2026), the
+ * tallest victory rises 236 px above the frame (Voltkit's), the widest
+ * reach 70 past its sides and 25 below.
+ */
+const LOBBY_PAD_MOVES: LobbyPad = { x: 85, top: 265, bottom: 60 };
+/** Any entrance: most bursts reach about 100 px past the frame. */
+const LOBBY_PAD_ENTRANCE: LobbyPad = { x: 100, top: 120, bottom: 60 };
+/**
+ * Entrances that reach further, measured on the Lobby's stage (each
+ * greeting's ink, frame by frame, 5 Dec 2026) with about 15% to spare:
+ * columns of light, Rainbow's arch, Nova's burst.
+ */
+const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
+  "borealis-entrance": { x: 130, top: 300, bottom: 90 },
+  "retro-entrance": { top: 280 },
+  "rainbow-entrance": { x: 275 },
+  "bubble-entrance": { x: 130, top: 145, bottom: 110 },
+  dreamdrift: { x: 120 },
+  firefall: { x: 160, top: 290 },
+  "lightning-strike": { top: 200 },
+  "nova-entrance": { x: 260, top: 320, bottom: 160 },
+  riptide: { x: 175, top: 125 },
+  shadowstep: { x: 160, top: 260 },
+  "galaxy-entrance": { x: 130 },
+  mountainborn: { x: 120 },
+  sunburst: { x: 155, top: 250 },
+};
+/**
+ * The Lobby's stage (lobby-screen.ts): the selection framing with room
+ * around the fighter (`moves`: the one in the middle, which a tap moves), so an entrance's arch or column of light plays in
+ * full instead of being cut at the canvas's edge (owner, 5 Dec: "coi chừng
+ * tướng bị lẹm chi tiết khi chuyển động"). The room fits what the fighter
+ * wears: canvas pixels cost every frame, and a fighter without an entrance
+ * needs little. The fighter stands where it does in SELECTION_PREVIEW (the
+ * same world, the same centre across); the canvas sees `pad` more on each
+ * side, and lobby.css grows its box by the same share (the rig writes the
+ * pad on its stage: --pad-x, --pad-top, --pad-bottom), so the fighter keeps
+ * its size and place.
+ */
+export function lobbyPad(entrance?: string | null, moves = false): LobbyPad {
+  const own = moves ? LOBBY_PAD_MOVES : LOBBY_PAD_BASE;
+  if (!entrance) return own;
+  const wear = { ...LOBBY_PAD_ENTRANCE, ...LOBBY_PAD_WIDE[entrance] };
+  return {
+    x: Math.max(own.x, wear.x),
+    top: Math.max(own.top, wear.top),
+    bottom: Math.max(own.bottom, wear.bottom),
+  };
+}
+export function lobbyFraming(entrance?: string | null, moves = false) {
+  const pad = lobbyPad(entrance, moves);
+  return {
+    ...SELECTION_PREVIEW,
+    width: SELECTION_PREVIEW.width + 2 * pad.x,
+    height: SELECTION_PREVIEW.height + pad.top + pad.bottom,
+    cameraY: SELECTION_PREVIEW.cameraY + (pad.bottom - pad.top) / 2,
+    pad,
+  };
+}
+
 export function previewZoom(action: string) {
   // Room for what plays around the fighter (an ultimate's sword or sun).
   return action === "entrance" || action === "victory" || action === "ultimate"

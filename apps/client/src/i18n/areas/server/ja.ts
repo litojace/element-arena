@@ -70,6 +70,20 @@ const lines: Lines<typeof server> = {
   "server.room.notOpen": "この部屋はもう開いてないよ。",
   "server.room.openFirst": "先に部屋を開いてね。",
   "server.room.closed": "部屋が閉じたよ。",
+  "server.rooms.passwordLength": "パスワードは4〜16文字にしてね。",
+  "server.rooms.listModes": "リストに出せるのは1v1、2v2、乱戦の部屋だけだよ。",
+  "server.rooms.passwordListed":
+    "パスワードを付けられるのは公開ルームだけだよ。",
+  "server.rooms.removed": "ホストにこの部屋から外されちゃった。",
+  "server.rooms.needsPassword": "この部屋はパスワードが必要だよ。",
+  "server.rooms.wrongPassword": "パスワードが違うよ。もう一回どうぞ。",
+  "server.rooms.locked": "この部屋はロック中だよ。",
+  "server.rooms.kickLobby": "外せるのは試合の前だけだよ。",
+  "server.rooms.kickHost": "プレイヤーを外せるのはホストだけだよ。",
+  "server.rooms.kickGone": "そのプレイヤーはもう抜けたよ。",
+  "server.rooms.botsMode": "ボットで埋められるのは公開の2v2か乱戦の部屋だよ。",
+  "server.rooms.botsHost": "ボットを入れられるのはホストだけだよ。",
+  "server.rooms.botsReady": "まず部屋のみんなが準備OKにしてね。",
   "server.room.full": "この部屋は満員だよ。",
   "server.room.started": "この試合はもう始まってるよ。",
   "server.room.matchStarted": "試合はもう始まってるよ。",
@@ -99,6 +113,7 @@ const lines: Lines<typeof server> = {
   "server.room.partyMode":
     "パーティーで遊ぶなら部屋を選んでね:1v1、2v2、乱戦。",
   "server.room.arcadeMode": "今週のアーケードイベントは1v1か2v2で選んでね。",
+  "server.room.rouletteFfa": "ルーレットの部屋は乱戦だけだよ。",
   "server.room.arcadeChanged":
     "今週のアーケードイベントが変わったよ。メニューを開き直してね。",
   "server.room.practiceFighter": "キャラ変更はソロ練習中だけできるよ。",

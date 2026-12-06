@@ -225,6 +225,15 @@
   border-radius: 2px;
   text-transform: uppercase;
 }
+/* Chinese, Japanese and Korean: no tracking. It spaces Anton's capitals;
+   kana and hangul are already square, and the 0.06 em between them ran
+   ロビー and プラザ past their 60 px tab on a phone where the device's CJK
+   font is wide (a container's fallback font, 6 Dec; Hiragino and Noto fit). */
+:root[data-ui="poster"]:lang(zh) .hub-scenes > button,
+:root[data-ui="poster"]:lang(ja) .hub-scenes > button,
+:root[data-ui="poster"]:lang(ko) .hub-scenes > button {
+  letter-spacing: 0;
+}
 :root[data-ui="poster"] .hub-scenes > button[aria-pressed="true"] {
   background: var(--el);
   color: var(--ink);
@@ -302,62 +311,84 @@
   border: 0;
   box-shadow: none;
 }
-/* A soft light ring round every fighter's shadow (owner, 5 Dec: "viền sáng
-   ellipse nhẹ ở chỗ bóng mỗi nhân vật"), so each one reads as standing in
-   its own spot, on a light floor or a dark deck alike: the shadow fades
-   out, a cream band glows at the ellipse's rim, and a faint ink line
-   outside it keeps the band visible on pale wood and sand. Not under the
-   INVITE: nobody stands there yet. */
-:root[data-ui="poster"]
-  .lobby-layer
-  :is(.lobby-floor, .lobby-member .lobby-podium) {
-  background: radial-gradient(
+/* A two-tone shadow under every fighter's feet (owner, 5 Dec: the cream ring round it went, "giữ shadow bỏ
+   luôn vòng trắng"; a thin line instead was no better). The INVITE's spot
+   wears the same shadow, fainter, so the seat reads as a place waiting
+   for a friend. Anything else that stands on the stage (a pet beside its
+   fighter) takes the same shadow, --lobby-shadow, on a 5:1 ellipse under
+   its feet (owner, 5 Dec: one kind of shadow for all). */
+:root[data-ui="poster"] .lobby-layer {
+  /* Two tones with crisp edges, as Poster draws shade (owner, 5 Dec: "kiểu
+     C"): a darker core under the feet, a lighter ellipse round it. */
+  --lobby-shadow: radial-gradient(
     closest-side,
-    rgba(0, 0, 0, 0.36),
-    rgba(0, 0, 0, 0.14) 64%,
-    rgba(255, 250, 235, 0) 72%,
-    rgba(255, 250, 235, 0.7) 87%,
-    rgba(255, 250, 235, 0.25) 94%,
-    rgba(13, 13, 15, 0.12) 97%,
+    rgba(13, 13, 15, 0.5) 55%,
+    rgba(13, 13, 15, 0.22) 58%,
+    rgba(13, 13, 15, 0.22) 97%,
     transparent 100%
   );
 }
+:root[data-ui="poster"]
+  .lobby-layer
+  :is(.lobby-floor, .lobby-member .lobby-podium, .lobby-podium.is-open) {
+  background: var(--lobby-shadow);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-podium.is-open {
+  box-shadow: none;
+  opacity: 0.6;
+}
 :root[data-ui="poster"] .lobby-layer .lobby-slot {
-  /* An open seat: a bare plus and word on the stage, no card
+  /* An open seat: a bare plus and word on the stage, no card, no pill
      (docs/ui-themes.md, "Bare icons"; owner, 29 Nov: "do the INVITE
-     tiles"). The tilted card covered the fighter's big name and read as a
-     second panel. The stage stands in a den now (lobby-dens.css), light
-     wood or a dark deck: the plus is ink with a cream edge, and the word
-     sits on an ink pill in cream, as a member's name does under their
-     fighter, so both read on any floor (poster-contrast.spec: ink alone
-     fell to 3.9:1 on a tinted floor). The box stays, a 44 px target where
-     it was; under a finger the seat's dashed outline shows where the
-     friend will stand. */
+     tiles"; 5 Dec: the word needs no ink box, try the gear's style). The
+     plus and the word are drawn as the top bar's gear is: cream with an
+     ink outline and a hard drop (tokens.css, --bare-*), so they read on a
+     light den's wood and a dark deck alike (plain ink vanished on the
+     Space Deck and the night Rooftop), and turn gold under a finger. The
+     box stays, a 44 px target where it was; under a finger the seat's
+     dashed outline shows where the friend will stand. */
   border: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: var(--ink);
+  color: var(--bare-ink);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot:is(:hover, :focus-visible) {
+  color: var(--bare-hot);
   outline: 3px dashed var(--ink);
   outline-offset: -3px;
 }
+/* The plus is big: a 2 px outline and a deeper drop, the gear's at its
+   size. */
 :root[data-ui="poster"] .lobby-layer .lobby-slot span {
   color: inherit;
   text-shadow:
-    2px 0 0 var(--paper),
-    -2px 0 0 var(--paper),
-    0 2px 0 var(--paper),
-    0 -2px 0 var(--paper);
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    3px 4px 0 rgba(0, 0, 0, 0.55);
   font: 800 clamp(32px, calc(var(--seat) * 0.46), 46px) / 0.8 var(--font-body);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-slot small {
-  padding: 0 6px;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0 4px;
+  background: none;
+  color: inherit;
+  /* The balance's 2 px ink outline, then the gear's shadow: the outline is
+     the backdrop its cream is measured on (poster-contrast.spec,
+     "outlined"); the 1 px word edge left 4.48:1 on the Clubhouse's wood. */
+  text-shadow: none;
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
+    drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
   font: 400
-    calc(clamp(11px, calc(var(--seat) * 0.16), 15px) * var(--text-scale, 1)) /
+    calc(clamp(12px, calc(var(--seat) * 0.17), 16px) * var(--text-scale, 1)) /
     1.35 var(--font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -373,11 +404,7 @@
   overflow: hidden;
   max-height: clamp(0px, calc((var(--seat) * 0.8 - 51px) * 100), 1.35em);
 }
-/* A party member's name under their fighter: white on its ink pill (it
-   took the seat's ink and could not be read; yours keeps its colour). */
-:root[data-ui="poster"] .lobby-layer .lobby-member:not(.is-you) figcaption {
-  color: var(--paper);
-}
+
 :root[data-ui="poster"] .lobby-layer .lobby-name h2 {
   font: 400 calc(28px * var(--text-scale, 1)) / 1 var(--font-display);
   letter-spacing: 0.06em;
@@ -503,6 +530,12 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+/* A card's headline clears its kicker's band: an accent (SEIS AL DÍA) or a
+   Vietnamese mark (vietnamese.css) touched it (docs/ui-themes.md,
+   "Clearance"). */
+:root[data-ui="poster"] .lobby-layer .lobby-card > b {
+  margin-top: 0.1em;
+}
 :root[data-ui="poster"] .lobby-layer .lobby-card small {
   color: #333;
   font-family: var(--font-body);
@@ -595,12 +628,12 @@
 :root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card {
   grid-template-columns: minmax(0, 1fr);
   padding-left: 48px;
-  border-color: #a98bf0;
+  border-color: var(--mode-spire);
   background: var(--ink);
-  box-shadow: 6px 6px 0 #5b3fa0;
+  box-shadow: 6px 6px 0 var(--mode-spire-deep);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card:active {
-  box-shadow: 2px 2px 0 #5b3fa0;
+  box-shadow: 2px 2px 0 var(--mode-spire-deep);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-art {
   position: absolute;
@@ -615,7 +648,7 @@
   filter: drop-shadow(2px 2px 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink));
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-card-kicker {
-  background: #a98bf0;
+  background: var(--mode-spire);
   color: var(--ink);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card b {
@@ -883,70 +916,7 @@
   .lobby-spire-card::after {
   animation: none;
 }
-/* mode + play */
-:root[data-ui="poster"] .lobby-layer .lobby-mode {
-  width: calc(100% - 6px);
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: 0;
-  box-shadow: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-icon {
-  background: var(--ink);
-  border-radius: 0;
-  border: 0;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-icon svg {
-  color: var(--el);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-text b {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-/* The mode's name is one line cut at its box (lobby.css), and a line of 1
-   cut off the marks other languages set above their capitals (ĐẤU NHANH
-   read ĐAU NHANH, RÁPIDA read RAPIDA). Room above them, the line where it
-   was. English keeps its box. */
-:root[data-ui="poster"]:not(:lang(en)) .lobby-layer .lobby-mode-text b {
-  padding-top: 0.3em;
-  margin-top: -0.3em;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-text small {
-  color: #333;
-  font-family: var(--font-body);
-  font-weight: 600;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-caret {
-  color: var(--ink);
-}
-/* A bot's level on the cream mode box. The look underneath's light green,
-   amber and red are made for a dark ground: on a light box EASY read at
-   1.9:1 and its empty pips not at all (UI audit, 27 Nov 2026). These are
-   the same three hues at 5:1 on the cream; the mode menu's dark rows keep
-   the light ones. */
-:root[data-ui="poster"] .lobby-layer .lobby-mode .ai-level {
-  --ai: #137236;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-mode
-  .ai-level[data-ai-level="normal"] {
-  --ai: #a04a08;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-mode
-  .ai-level[data-ai-level="hard"] {
-  --ai: #c2182f;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode .ai-pips > i:not(.on) {
-  background: color-mix(in srgb, var(--ai) 35%, transparent);
-}
-
+/* play */
 :root[data-ui="poster"] .lobby-layer .lobby-play::before {
   display: none;
 }
@@ -966,7 +936,7 @@
   bottom: 0;
   left: 0;
   width: 16%;
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.45);
   opacity: 0;
   transform: none;
   animation: none;
@@ -991,16 +961,24 @@
   }
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-button {
-  background: var(--ink);
-  /* The Lobby's own rule sets PLAY's colour and font with !important.
-     Gold: what to press. */
-  color: var(--gold) !important;
+  /* Gold: what to press (owner, 5 Dec: PLAY gold with black words, a pair
+     with the party's ink ticket beside it, lobby-party-bar.css). An ink
+     edge and an ink drop, so it stands off a light den's wood. The Lobby's
+     own rule sets PLAY's colour and font with !important. */
+  background: var(--gold);
+  color: var(--ink) !important;
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
   font: 400 calc(44px * var(--text-scale, 1)) / 1 var(--font-display) !important;
   border: 0;
   border-radius: 0;
   transform: skewX(-10deg);
-  box-shadow: 6px 6px 0 var(--hot);
+  box-shadow: 6px 6px 0 var(--ink);
   overflow: visible;
+  /* The ▶ a little closer to the word and the letters a little tighter:
+     Spanish JUGAR ran 8 px past the button on a 667 px phone. */
+  gap: 8px;
+  letter-spacing: 0.035em;
   width: calc(100% - 14px);
   margin-left: 4px;
 }
@@ -1008,8 +986,16 @@
   transform: skewX(10deg);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-button svg {
-  fill: var(--gold);
+  fill: var(--ink);
   transform: skewX(10deg);
+}
+/* PLAY over its "choose a mode" line (rooms.css .lobby-play-label): the
+   word a size down, so both sit inside the gold button's ink edge (at
+   44 px, the word rose over its top edge), and not raised: the ink edge
+   shows where the button ends. */
+:root[data-ui="poster"] .lobby-layer .lobby-play-button .lobby-play-label b {
+  font-size: 0.7em;
+  margin-block: 0 0.2em;
 }
 :root[data-ui="poster"] #account-profile .account-name {
   font-family: var(--font-display);
@@ -1063,26 +1049,10 @@
   :root[data-ui="poster"] .lobby-layer .lobby-card small {
     letter-spacing: -0.01em;
   }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text b {
-    letter-spacing: 0.03em;
-  }
 }
-/* A phone held sideways: the mode's hint takes two lines there (lobby.css),
-   so the box gives its 3 px frame back to the words; a card's count and
-   its timer stack when they don't fit side by side. */
+/* A phone held sideways: a card's count and its timer stack when they
+   don't fit side by side. */
 @media (max-height: 500px) {
-  :root[data-ui="poster"] .lobby-layer .lobby-mode {
-    border-width: 2px;
-  }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text {
-    gap: 1px;
-  }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text b {
-    font-size: calc(13px * var(--text-scale, 1));
-  }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text small {
-    line-height: 1.1;
-  }
   :root[data-ui="poster"] .lobby-layer .lobby-card-row {
     flex-wrap: wrap;
     gap: 0 8px;
@@ -1142,17 +1112,18 @@
 }
 
 /* Golden Hour (golden-hour.ts; lobby-screen.ts showGolden): a strip over
-   the mode and PLAY from a few hours before it starts to its end. Ink and
-   gold while it waits, gold and ink while it's on, leaning like PLAY. It
-   sits in the gap over the mode button, outside the stack: in it, it
-   squeezed the mode button's hint into "…". */
+   PLAY from a few hours before it starts to its end. Ink and gold while it
+   waits, gold and ink while it's on, leaning like PLAY. It sits above
+   PLAY, outside its block. */
 :root[data-ui="poster"] .lobby-layer .lobby-golden {
   position: absolute;
   right: 6px;
   bottom: calc(100% + 6px);
   margin: 0;
   padding: 5px 10px 4px;
-  max-width: 100%;
+  /* Wider than PLAY when it must be: PLAY alone (since #956) is narrower
+     than Japanese "ゴールデンアワーまで0:52". */
+  max-width: 44vw;
   box-sizing: border-box;
   background: var(--ink);
   color: var(--gold);

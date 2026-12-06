@@ -312,8 +312,8 @@ for (const size of SIZES)
       );
       await expect(drawer).toBeHidden();
 
-      // A room (no top bar): the button in the banner's top-left corner,
-      // clear of its title and of the ⋯ menu in the other corner.
+      // A room (no top bar): the button in the pick room's top bar, on its
+      // left, clear of the mode's name and of the ⋯ menu on the right.
       await page.evaluate(() =>
         (window as any).__room("pvp", { mode: "teams", phase: "lobby" }),
       );
@@ -323,7 +323,7 @@ for (const size of SIZES)
       await expect
         .poll(async () => {
           await page.evaluate(() => (window as any).__push());
-          return page.locator(".room-screen .roster-room").count();
+          return page.locator(".room-screen .pick-room").count();
         })
         .toBe(1);
       await expect(page.locator("#chat-button")).toHaveAttribute(
@@ -333,11 +333,15 @@ for (const size of SIZES)
       await expect(page.locator(".topbar")).toBeHidden();
       const [btn, panel, more, title] = await Promise.all([
         box(page, "#chat-button"),
-        box(page, ".room-screen .room-banner"),
+        box(page, ".room-screen .pr-top"),
         box(page, ".room-screen .room-more"),
-        box(page, ".room-screen .room-banner-name"),
+        box(page, ".room-screen .pr-mode-name"),
       ]);
-      expect(inside(btn, panel)).toBe(true);
+      // In the top bar's row, level with the ⋯ on its other end.
+      const cy = (b: { y: number; height: number }) => b.y + b.height / 2;
+      expect(cy(btn)).toBeGreaterThanOrEqual(panel.y);
+      expect(cy(btn)).toBeLessThanOrEqual(panel.y + panel.height);
+      expect(Math.abs(cy(btn) - cy(more))).toBeLessThanOrEqual(4);
       expect(inside(more, panel)).toBe(true);
       expect(btn.x + btn.width).toBeLessThanOrEqual(title.x);
       expect(title.x + title.width).toBeLessThanOrEqual(more.x);
