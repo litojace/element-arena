@@ -93,6 +93,7 @@ const lines: Lines<typeof hub> = {
   "hub.pick.pet.aria": "{player}의 펫: {pet}. {state}",
   "hub.pick.pet.on": "능력 ON",
   "hub.pick.pet.company": "그냥 동행",
+  "hub.pick.pet.asleep": "자는 중",
   "hub.pick.pet.onNote":
     "상대편에 사람이 없어서 능력이 통해요. 봇도 같은 종류의 펫을 데려와요.",
   "hub.pick.pet.companyNote":

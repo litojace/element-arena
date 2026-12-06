@@ -93,6 +93,7 @@ const lines: Lines<typeof hub> = {
   "hub.pick.pet.aria": "{player}のペット：{pet}。{state}",
   "hub.pick.pet.on": "パワーON",
   "hub.pick.pet.company": "癒やし枠",
+  "hub.pick.pet.asleep": "おやすみ中",
   "hub.pick.pet.onNote":
     "相手側に人がいないから、パワーが効くよ。BOTも同じ種類のペットを連れてくるよ。",
   "hub.pick.pet.companyNote":

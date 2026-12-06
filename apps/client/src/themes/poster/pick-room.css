@@ -306,9 +306,12 @@
   width: 100%;
   height: 100%;
 }
+/* Looking, locked or ready: each a ring outside the pick, the same width,
+   so picks of one size look one size (a dashed ring inside looked smaller
+   than a locked neighbour's gold one). */
 :root[data-ui="poster"] .pr-seat.is-looking .pr-seat-art {
   outline: 2px dashed var(--paper);
-  outline-offset: -5px;
+  outline-offset: 1px;
 }
 :root[data-ui="poster"] .pr-seat.is-locked .pr-seat-art {
   box-shadow: 0 0 0 3px var(--gold);
@@ -1813,6 +1816,9 @@
      never over it. */
   :root[data-ui="poster"] .pr-seat-figure {
     position: static;
+    /* Room for its state's ring (3 px outside it: the card's padding above,
+       the 2 px gap and this below). */
+    margin-bottom: 1px;
   }
   :root[data-ui="poster"] .pr-seat .room-crown {
     position: absolute;

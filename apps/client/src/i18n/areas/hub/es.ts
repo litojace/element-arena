@@ -93,6 +93,7 @@ const lines: Lines<typeof hub> = {
   "hub.pick.pet.aria": "Mascota de {player}: {pet}. {state}",
   "hub.pick.pet.on": "Poder activo",
   "hub.pick.pet.company": "Solo compañía",
+  "hub.pick.pet.asleep": "Dormido",
   "hub.pick.pet.onNote":
     "No hay personas en el otro lado, así que su poder funciona. Los bots traen una mascota de la misma especie.",
   "hub.pick.pet.companyNote":

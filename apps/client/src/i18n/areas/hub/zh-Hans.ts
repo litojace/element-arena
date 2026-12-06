@@ -92,6 +92,7 @@ const lines: Lines<typeof hub> = {
   "hub.pick.pet.aria": "{player}的宠物：{pet}。{state}",
   "hub.pick.pet.on": "能力生效",
   "hub.pick.pet.company": "纯陪玩",
+  "hub.pick.pet.asleep": "沉睡中",
   "hub.pick.pet.onNote": "对面没有真人，所以能力生效。人机也会带一只同种宠物。",
   "hub.pick.pet.companyNote": "和玩家对战时能力会睡觉，它是来给你加油打气的。",
   "hub.pick.pet.asleepNote": "能力沉睡中。去商店 → 宠物唤醒它。",

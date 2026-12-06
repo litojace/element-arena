@@ -113,7 +113,9 @@ function petState(p: PickPet) {
     ? t("hub.pick.pet.on")
     : p.state === "company"
       ? t("hub.pick.pet.company")
-      : t("progress.pets.powerAsleep");
+      : // One short line on a card (the Shop's "Power asleep" took two
+        // in Vietnamese, and the pick gave up the room).
+        t("hub.pick.pet.asleep");
 }
 
 /**

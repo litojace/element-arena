@@ -93,6 +93,7 @@ export const hub = {
   "hub.pick.pet.aria": "{player}'s pet: {pet}. {state}",
   "hub.pick.pet.on": "Power on",
   "hub.pick.pet.company": "Just vibes",
+  "hub.pick.pet.asleep": "Power asleep",
   "hub.pick.pet.onNote":
     "No people on the other side, so its power works. Bots bring the same kind of pet.",
   "hub.pick.pet.companyNote":
