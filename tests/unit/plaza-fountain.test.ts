@@ -31,6 +31,17 @@ describe("the fountain's gem", () => {
     }
   });
 
+  it("is long and slender, as the fountain's first gem was", () => {
+    for (const spin of turns) {
+      const pts = gemFaces(spin).flatMap((f) => f.pts);
+      const xs = pts.map((p) => p[0]),
+        ys = pts.map((p) => p[1]);
+      const tall = Math.max(...ys) - Math.min(...ys),
+        wide = Math.max(...xs) - Math.min(...xs);
+      expect(tall / wide).toBeGreaterThan(1.6);
+    }
+  });
+
   it("is seen from above, as the whole Plaza is: its table on top", () => {
     for (const spin of turns) {
       const faces = gemFaces(spin);
@@ -54,8 +65,11 @@ describe("the fountain's gem", () => {
   });
 
   it("moves its highlight across the facets as it turns", () => {
+    // The side facets (the table, face 0, always faces the light).
     const brightest = (spin: number) =>
-      gemFaces(spin).reduce((a, b) => (b.shine > a.shine ? b : a)).i;
+      gemFaces(spin)
+        .filter((f) => f.i !== 0)
+        .reduce((a, b) => (b.shine > a.shine ? b : a)).i;
     expect(new Set(turns.map(brightest)).size).toBeGreaterThanOrEqual(4);
   });
 });

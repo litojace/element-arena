@@ -363,13 +363,15 @@ function jet(g, t: number, o: Opts) {
 }
 
 /*
- * The gem: a round brilliant, simplified. Points in its own space (y down,
- * z toward you): the table's ring, the girdle's ring and the culet below.
+ * The gem: a long, slender cut, the fountain's first gem's shape (a tall
+ * diamond, widest a little above its middle; owner, 6 Dec: "thon dài"),
+ * with facets. Points in its own space (y down, z toward you): a small
+ * table on top, the girdle's ring and the culet's point below.
  */
 const SIDES = 8;
-const TABLE = { r: 8.5, y: -15 },
-  GIRDLE = { r: 17, y: -5 },
-  CULET = 26;
+const TABLE = { r: 3.6, y: -29 },
+  GIRDLE = { r: 12.5, y: -6 },
+  CULET = 31;
 /** The faces as index lists into the points: table, crown, pavilion. */
 const GEM_POINTS = (() => {
   const pts = [];
@@ -498,8 +500,12 @@ function gem(g, t: number, o: Opts) {
   g.restore();
   // A star of light on the brightest facet, now and then.
   if (!o.low) {
-    const best = gemFaces(spin).reduce((a, b) => (b.shine > a.shine ? b : a));
-    if (best.shine > 0.35) {
+    // On the brightest side facet: the table always faces the light, so
+    // the star runs round the stone as it turns instead of sitting still.
+    const best = gemFaces(spin)
+      .filter((f) => f.i !== 0)
+      .reduce((a, b) => (b.shine > a.shine ? b : a));
+    if (best.shine > 0.2) {
       const cx = best.pts.reduce((s, p) => s + p[0], 0) / best.pts.length,
         cy = y + best.pts.reduce((s, p) => s + p[1], 0) / best.pts.length,
         r = 3 + best.shine * 5;
