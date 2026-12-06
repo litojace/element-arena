@@ -7,12 +7,24 @@
 Free in your browser, on a phone (best in landscape) or a computer, in open beta: we're still adding and polishing, and your progress carries over through every update. More about the game at [tussletails.com](https://tussletails.com). News and clips: [@tussletails on Instagram](https://www.instagram.com/tussletails/).
 
 <p align="center">
-  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with an Invite beside her, the Fighters, Shop, Raids, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button on the right.">
+  <img src="docs/readme/lobby.webp" width="100%" alt="The Lobby on a phone in landscape: Pyranda, a red panda, stands in a soft light ring in the Clubhouse den (pennants, a window, a cork board) with her pet, a leafy Grove Sproutling, beside her on the left and an Invite on her right, the Fighters, Shop, Raids, Missions, Ranks and Friends menu on the left, and Journey, Daily missions and a big Play button on the right.">
 </p>
 
 ## What's in the game
 
 <table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/readme/play-modes.webp" alt="PLAY's mode screen on a phone in landscape over a burst of violet and blue rays: four big cards, each in its mode's colour (Quick Match in blue, 2v2 Teams in coral, Free-for-all in pink and the new Roulette in yellow, with a big question mark over a reel of fighters), and a row of dark tiles under them for Vs AI (Easy, Normal, Hard), Practice, Raids, Spire and Private room, each with its mode's colour on its icon.">
+<br><b>One tap to play</b><br>
+PLAY opens every mode at once: Quick Match, 2v2, free-for-all and Roulette, then bots, practice, raids, the Spire and private rooms.
+</td>
+<td width="50%" valign="top">
+<img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: the blue team's seats on the left, the red team's hidden picks as question marks on the right, Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its ultimate Leaf Storm's words opened below them, every fighter in two rows below and a 30-second pick clock on top.">
+<br><b>The pick room</b><br>
+Your side on the left, their hidden picks on the right, your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
+</td>
+</tr>
 <tr>
 <td width="50%" valign="top">
 <img src="docs/readme/roster.webp" alt="The Fighters screen: a grid of creature cards (Voltkit, Astrabun, Auralynx, Cindrake, Coilemur, Duskveil, Glacelle and more), each with its element badge, filters for the nine elements along the top, and Glacelle picked at the bottom with Details and Select.">
@@ -34,7 +46,7 @@ Team up with a friend: partners who stick close hit harder. Searching alone? Bot
 <td valign="top">
 <img src="docs/readme/ffa.webp" alt="A four-player free-for-all in Sweet Kitchen: Blaze's Pyranda, Ink, Zap and Sunny between stove burners, a mixing bowl and cupcakes, the scores and round clock at the top and the warning 'Ring closing · stay inside'.">
 <br><b>Free-for-all</b><br>
-Three or four fighters, last one standing takes the round. Private rooms can add party rules like Turbo or Crown Hill.
+Three or four fighters, last one standing takes the round. Or Roulette: a random fighter for everyone each round, straight in, alone or with your party.
 </td>
 </tr>
 <tr>
@@ -65,7 +77,7 @@ Hundreds of skins in five rarities, all for coins you earn by playing. Try anyth
 <td valign="top">
 <img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a crown and a comet over its head, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
 <br><b>Pets</b><br>
-A Sproutling, Quillpup or Shellkin follows you everywhere: the first two flutter after you and land when you stop, the Shellkin plods along. Its power helps against bots, raids and the Spire; against people it's just company.
+A Sproutling, Quillpup or Shellkin follows you everywhere: the first two flutter after you and land when you stop, the Shellkin plods along, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company.
 </td>
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
@@ -75,19 +87,19 @@ A rank road that pays every month, levels 1 to 100, daily missions, titles and r
 </tr>
 <tr>
 <td valign="top">
-<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row in front of portholes onto space, with the 'Party · 4/4' bar and the Play button.">
+<img src="docs/readme/party.webp" alt="A party of four in the Lobby's Space Deck den: Juno's Astrabun, the player's Pyranda with the leader's crown, Mika's Tidefin and Bo's Glacelle in a row in front of portholes onto space, Juno's crowned Quillpup, Pyranda's Sproutling and Mika's Shellkin each standing beside them, with the 'Party · 4/4' bar and the Play button.">
 <br><b>Friends, parties and dens</b><br>
 Party up with three friends in the leader's den, chat, or watch a friend's match live. Eight dens to choose from.
 </td>
 <td valign="top">
-<img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu, the Journey and Daily missions cards and the big 対戦 (Battle) button in Japanese, with Pyranda on the stage.">
+<img src="docs/readme/languages.webp" alt="The Lobby in Japanese: the menu, the Journey and Daily missions cards and the big 対戦 (Battle) button in Japanese, with Pyranda and her Sproutling on the stage.">
 <br><b>Six languages</b><br>
 English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean, each written the way its own players talk.
 </td>
 </tr>
 </table>
 
-The [player guide](docs/player-guide.md) has the details: modes, courts, party rules, controls, raids, the Plaza, the Shop and pets.
+The [player guide](docs/player-guide.md) has the details: modes, courts, match rules, controls, raids, the Plaza, the Shop and pets.
 
 ## For developers
 

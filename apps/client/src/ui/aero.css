@@ -47,14 +47,7 @@
 :root body.hub-active :is(#account-profile, #account-admin, .home-settings),
 :root body.hub-active #account-coins > *,
 :root .hub-scenes,
-.lobby-layer
-  :is(
-    .lobby-rail,
-    .lobby-card,
-    .lobby-mode,
-    .lobby-party-bar,
-    .lobby-mode-menu
-  ),
+.lobby-layer :is(.lobby-rail, .lobby-card, .lobby-party-bar),
 .plaza-layer :is(.glass, .pz-round, .pz-act:not(.big, .pz-interact, .cd)) {
   background-color: var(--aero-tint);
   -webkit-backdrop-filter: var(--aero-blur);
@@ -64,20 +57,13 @@
 /* The warm-gold hairline (not on the coin pill). */
 :root body.hub-active :is(#account-profile, #account-admin, .home-settings),
 :root .hub-scenes,
-.lobby-layer
-  :is(
-    .lobby-rail,
-    .lobby-card,
-    .lobby-mode,
-    .lobby-party-bar,
-    .lobby-mode-menu
-  ),
+.lobby-layer :is(.lobby-rail, .lobby-card, .lobby-party-bar),
 .plaza-layer :is(.glass, .pz-round, .pz-act:not(.big, .pz-interact, .cd)) {
   border-color: var(--aero-rim);
 }
 /* Hover and keyboard focus: the rim lights up gold. */
 :root body.hub-active .home-settings:is(:hover, :focus-visible),
-.lobby-layer :is(.lobby-card, .lobby-mode):is(:hover, :focus-visible),
+.lobby-layer .lobby-card:is(:hover, :focus-visible),
 .plaza-layer
   :is(.pz-round, .pz-act:not(.big, .pz-interact, .cd)):is(
     :hover,
@@ -85,12 +71,6 @@
   ) {
   border-color: var(--aero-rim-on);
 }
-/* The open mode menu is the one thing over the scene there: a touch
-   deeper, so its rows read at a glance. */
-.lobby-layer .lobby-mode-menu {
-  background-color: var(--glass-thick);
-}
-
 /* Flat call-to-action buttons: one solid colour, no bevel or shadow; a
    press shrinks them a touch instead of sinking them. */
 .lobby-layer .lobby-play-button,

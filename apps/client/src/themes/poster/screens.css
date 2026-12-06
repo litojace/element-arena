@@ -5,57 +5,6 @@
 :root[data-ui="poster"] .ui-panel-head .ui-chip:not([aria-pressed="true"]) svg {
   color: var(--paper);
 }
-/* lobby mode menu */
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu {
-  /* As wide as the mode button under it (lobby.css: 6 px short of the
-     column, for its hard shadow), edge on edge. */
-  right: 6px;
-  width: calc(100% - 6px);
-  background: var(--ink);
-  border: 0;
-  border-radius: 0;
-  box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.35);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu button {
-  border-radius: 0;
-  background: transparent;
-  color: var(--paper);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu b {
-  font: 400 calc(15px * var(--text-scale, 1)) / 1.1 var(--font-display);
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--paper);
-}
-/* A locked mode shows its lock pill where the others have a line of small
-   text. Poster's names are taller (16.5 px), so with the old look's 16 px
-   pill the locked row stood 4 px taller than the rest: the pill is 13 px
-   here, and its "Lv 2" keeps the pill's own type, not a mode name's. */
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu .feature-lock {
-  height: 13px;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu .feature-lock b {
-  font: inherit;
-  letter-spacing: 0;
-  text-transform: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu small {
-  font-family: var(--font-body);
-  color: #b8b8c0;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu svg {
-  color: var(--el);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-menu [aria-checked="true"] {
-  background: var(--el);
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-mode-menu
-  [aria-checked="true"]
-  :is(b, small, svg) {
-  color: var(--ink);
-}
 /* dialogs (settings, invites, confirmations) */
 :root[data-ui="poster"] dialog#dialog,
 :root[data-ui="poster"] .framed-dialog,
@@ -159,11 +108,6 @@
   font-family: var(--font-display);
   font-weight: 400;
   letter-spacing: 0.07em;
-}
-:root[data-ui="poster"] button.leave-button {
-  background: transparent;
-  color: #ff6b80;
-  box-shadow: inset 0 0 0 2px rgba(255, 46, 77, 0.7);
 }
 :root[data-ui="poster"]
   button:is(.btn-primary, .primary, .btn-secondary, .secondary)
@@ -657,13 +601,6 @@
   background: var(--paper);
   color: var(--ink);
   box-shadow: none;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  button.leave-button {
-  background: var(--paper);
-  color: #d01836;
-  box-shadow: inset 0 0 0 2px #d01836;
 }
 /* The kit's primary on a sheet: its slanted block (::before, kit.css) and
    its words take the sheet's CTA colours, as the buttons above: an ink

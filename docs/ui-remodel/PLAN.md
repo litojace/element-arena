@@ -188,8 +188,9 @@ Rules for every screen:
    where you are. Switching from Missions to the Shop is one tap.
 2. **Two sizes of screen.** A _panel_ fills the space right of the rail
    (Fighters, fitting room, Raids, Journey, Ranks, Player card). A _sheet_ is
-   460 px wide (380 on phones) and leaves the Lobby fighter and PLAY visible
-   (Missions, Friends, party invite).
+   460 px wide (380 on phones), opens over the Lobby, which stays put and
+   keeps moving, and leaves PLAY visible (Missions, Friends, party invite).
+   Chosen by width: "Sheets and panels" below.
 3. **Close is always in the panel's top-right corner**, one size (44 px,
    32 px on phones), and Escape or controller Back does the same.
 4. **The main action is always bottom right**, where PLAY is. Every screen
@@ -404,15 +405,15 @@ let the visual tests (local and the `visual` CI job) finish afterwards, and
 fix any failure in a follow-up push. Say in the report which visual tests
 had passed at push time.
 
-| #   | Pull request                   | Ships                                                                                                                                                                                                                                                                                                                                                                                   | Deletes                                                                                                                                                 |
+| # | Pull request | Ships | Deletes |
 | --- | ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1   | Design foundation              | `ui/tokens.css`, `ui/components.css`, the component functions, the panel/sheet shell that keeps the HUD and rail visible, and the server's clock: every `/api` answer carries `X-Server-Time`, and one `serverNow()` feeds every hub timer. The measuring helper for the visual tests (below). Fixes the "Open Menu → Friends" toast. No screen changes look yet, apart from the shell. | The old dialog sizing and Close rules once every screen uses the shell (the rest go with their screens).                                                |
-| 2   | Fitting room (Shop + Wardrobe) | `screens/fitting-room.ts` + `.css`: stage, Shop                                                                                                                                                                                                                                                                                                                                         | Wardrobe, all four Shop tabs, six Wardrobe slots, unowned items in the Wardrobe, the purchase confirmation, Low graphics path. Existing endpoints only. | Shop, Shop preview, rarity and Missions-card rules in `style.css`; `mobile-store.css`; `wardrobe.css`; `shop-preview-layout.ts` if unused. |
-| 3   | Roster                         | `screens/roster.ts` + `.css`: grid, filters, sort, fighter detail, shared with the room's fighter picker.                                                                                                                                                                                                                                                                               | Roster and champion-selection rules in `style.css`; `champion-selection.css`; `mobile-panels.css` parts for the picker.                                 |
-| 4   | Missions and Journey           | `screens/missions.ts`, `screens/journey.ts` (+ `.css`): the sheet, the season road, weekly goals, levels; server-time timers.                                                                                                                                                                                                                                                           | Mission, streak and Adventure rules in `style.css`.                                                                                                     |
-| 5   | Raids                          | `screens/raid-hall.ts`, boss page, room, briefing and results styles.                                                                                                                                                                                                                                                                                                                   | Raid Hub, raid lobby, briefing and result rules in `style.css` (match HUD rules stay).                                                                  |
-| 6   | Ranks, Leaderboard and Friends | `screens/ranks.ts`, `screens/friends.ts` (+ `.css`); the pinned row; Friends as a sheet; Recent if approved.                                                                                                                                                                                                                                                                            | Ratings, leaderboard and friends rules in `style.css`; `friends.css`.                                                                                   |
-| 7   | Player card and profile        | `screens/profile.ts` + `.css`; titles equip on tap (the existing equip call).                                                                                                                                                                                                                                                                                                           | Profile, title picker and progress rules in `style.css`; `player-card.css` if unused.                                                                   |
+| 1 | Design foundation | `ui/tokens.css`, `ui/components.css`, the component functions, the panel/sheet shell that keeps the HUD and rail visible, and the server's clock: every `/api` answer carries `X-Server-Time`, and one `serverNow()` feeds every hub timer. The measuring helper for the visual tests (below). Fixes the "Open Menu → Friends" toast. No screen changes look yet, apart from the shell. | The old dialog sizing and Close rules once every screen uses the shell (the rest go with their screens). |
+| 2 | Fitting room (Shop + Wardrobe) | `screens/fitting-room.ts` + `.css`: stage, Shop | Wardrobe, all four Shop tabs, six Wardrobe slots, unowned items in the Wardrobe, the purchase confirmation, Low graphics path. Existing endpoints only. | Shop, Shop preview, rarity and Missions-card rules in `style.css`; `mobile-store.css`; `wardrobe.css`; `shop-preview-layout.ts` if unused. |
+| 3 | Roster | `screens/roster.ts` + `.css`: grid, filters, sort, fighter detail, shared with the room's fighter picker. | Roster and champion-selection rules in `style.css`; `champion-selection.css`; `mobile-panels.css` parts for the picker. |
+| 4 | Missions and Journey | `screens/missions.ts`, `screens/journey.ts` (+ `.css`): the sheet, the season road, weekly goals, levels; server-time timers. | Mission, streak and Adventure rules in `style.css`. |
+| 5 | Raids | `screens/raid-hall.ts`, boss page, room, briefing and results styles. | Raid Hub, raid lobby, briefing and result rules in `style.css` (match HUD rules stay). |
+| 6 | Ranks, Leaderboard and Friends | `screens/ranks.ts`, `screens/friends.ts` (+ `.css`); the pinned row; Friends as a sheet; Recent if approved. | Ratings, leaderboard and friends rules in `style.css`; `friends.css`. |
+| 7 | Player card and profile | `screens/profile.ts` + `.css`; titles equip on tap (the existing equip call). | Profile, title picker and progress rules in `style.css`; `player-card.css` if unused. |
 
 Matches are untouched in every step. Where a selector is shared with the
 match screens (buttons, rarity badges in results), the match keeps its rule
@@ -649,16 +650,26 @@ git history (removed 29 Nov 2026), under `images/step4/`.
   old per-mission "?" popups, same text). A change asks the server
   (`/api/missions/reroll`) and shows its answer or its reason; every
   change button waits while one is on its way.
-- **The Lobby beside a sheet** (step 1's note): `hub-panel.ts` marks the
-  Lobby (`data-ui-sheet`) while a sheet is open, and one block in
-  `ui/components.css` moves the stage and the emotes into the room right
-  of the sheet. On phones the side cards make way (the sheet says what
-  they say) and the stage takes the room above PLAY, so the fighter stays
-  whole, if smaller: measured 310 px wide at 1440×900 (560 without the
-  sheet), 220 px at 1280×720 (494), 134 px at 844×390 (234) and 120 px
-  on the island phone (220), its smallest size. The live rig keeps running behind a sheet (the spec compares
-  two pictures of it a few seconds apart) and PLAY stays usable. This
-  keeps `lobby.css` untouched for the Lobby work going on in parallel.
+- **Sheets and panels: a sheet opens over the Lobby** (owner, 5 Dec
+  2026). The stage (your fighter, the party seats, pets, the den) stays
+  where it is, at its size, and keeps moving under a sheet: no slide
+  aside, no shrinking. (Until then `hub-panel.ts` marked the Lobby
+  `data-ui-sheet` and the stage glided into the room right of the sheet;
+  with the Lobby's painted background the owner found that unneeded.)
+  Which screen is which goes **by width, not by name**: a screen whose
+  content fits `--sheet-w` (460 px, 380 px on phones) is a sheet
+  (`kind: "sheet"`, `.ui-sheet`) and leaves the stage mostly in view, and
+  PLAY and the rail always; one that needs more is a panel,
+  fills the room right of the rail and covers the stage (`data-ui-covered`:
+  not drawn, its animations paused). Today's sheets: Missions, Friends,
+  the den picker and Getting started. A sheet on the narrowest phone
+  (667×375) covers most of the stage, your fighter included; PLAY and
+  the rail stay clear. Only words the sheet's edge would cut rest
+  in place while it is open (`data-ui-sheet`): the fighter's nameplate
+  (half of it showed on a desktop) and, on phones, the Today cards, which
+  repeat what the sheet shows. The den rests only through a sheet's
+  opening (`SHEET_SETTLE_MS`, for `panel-open-budget.spec.ts`), then moves
+  on; dialogs and the drawer still pause the Lobby (`is-covered`).
 - **Journey is a panel** with Season · Levels · Weekly arcade as tabs in
   its head. Season: one banner (level ring, the season and its tier, XP to
   the next tier, "Ends in …", the Daily Spark), the season road scrolling

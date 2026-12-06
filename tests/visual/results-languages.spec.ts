@@ -2,7 +2,6 @@ import { expect, test, type Browser, type Page } from "@playwright/test";
 import { MESSAGES, type Locale } from "../../apps/client/src/i18n/all";
 import {
   openHub,
-  openPlayPanel,
   pushUntilBattle,
   settle,
   skipTour,
@@ -216,7 +215,6 @@ const RATING = {
 /** A rated duel just won; then the server saved it. */
 async function finishAndSave(page: Page, rating: object) {
   await page.evaluate(() => (window as any).__room("practice"));
-  await openPlayPanel(page);
   await startPractice(page);
   await pushUntilBattle(page);
   await page.evaluate((rating) => {
@@ -623,7 +621,6 @@ for (const lang of LANGS)
       );
       try {
         await page.evaluate(() => (window as any).__room("practice"));
-        await openPlayPanel(page);
         await startPractice(page);
         await page.evaluate(() => {
           const w = window as any;

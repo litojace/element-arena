@@ -384,6 +384,42 @@ game was yellow):
     (`confirmModal`); the battle clock's `data-clock` is `ring` (amber, a
     sign before RING CLOSING) or `low` (the last 10 seconds, red).
     `tests/visual/severity.spec.ts` measures them on the real surfaces.
+  - **Leaving is one red block** (owner, 5 and 6 Dec 2026: "nút exit màu
+    đỏ cho dễ nhận diện, nhớ áp dụng toàn game"). Every button that leaves
+    something (a room, a party, a match, a raid or Spire run, a queue, a
+    pick room, watching, test mode, fishing, the account) is `--hot-fill`
+    with white icon and words, from one recipe: `themes/poster/leave.css`.
+    A new one takes the class `is-leave`; the older ones are listed there
+    by the hook their screen gives them. The pick room's Leave, the room ⋯
+    menu's Leave row and Quick Match's Cancel set the same red where they
+    live. A panel's own close (×) is not leaving and keeps its look; what
+    can't be taken back (Block, Remove, Delete) is red words, confirmed by a
+    red block. `tests/visual/leave-red.spec.ts` checks each one.
+- **Mode colours** (owner, 5 Dec 2026: the tiles under PLAY's modes were
+  "too randomly coloured, not fitting each mode"; one thing, one colour,
+  everywhere). Each way to play has one colour, as a token in `tokens.css`.
+  Use it wherever the mode shows (PLAY's mode cards and tiles, the rooms
+  list's badges) and never a new hex. All are light, so ink goes on them.
+  None is red (leaving), gold (the main action) or cream (chosen).
+
+  | Token             | Mode                     | Colour   | Where the game already shows it                                                                                    |
+  | ----------------- | ------------------------ | -------- | ------------------------------------------------------------------------------------------------------------------ |
+  | `--mode-duel`     | Quick Match, 1v1 Duel    | sky blue | PLAY's Quick Match card (owner-approved, 5 Dec)                                                                    |
+  | `--mode-teams`    | 2v2 Teams                | coral    | PLAY's 2v2 card (owner-approved, 5 Dec)                                                                            |
+  | `--mode-ffa`      | Free-for-all             | pink     | none before; moved off violet, which the Spire owns                                                                |
+  | `--mode-roulette` | Roulette                 | yellow   | PLAY's Roulette card, its hazard stripes                                                                           |
+  | `--mode-bots`     | Vs AI                    | steel    | none before (the machine); its levels use the severity ramp                                                        |
+  | `--mode-practice` | Practice                 | sand     | none before (the training ground)                                                                                  |
+  | `--mode-raids`    | Raids                    | ember    | none as a mode: each raid wears its boss's colour; ember for boss fire                                             |
+  | `--mode-spire`    | The Spire                | violet   | the Lobby's Spire card (edge and kicker, since 27 Nov), which now reads this token; `--mode-spire-deep` its shadow |
+  | `--mode-room`     | A private or custom room | teal     | none before (your own space)                                                                                       |
+
+  A big card takes its mode's colour as its whole field. A row of small
+  tiles shares one ink style and carries the colour only on its icon's
+  block and a 3 px edge on top, so the row reads as a set, not a rainbow.
+  A bot's level (Easy, Normal, Hard) follows the severity ramp
+  (`--sev-ok`, `--sev-warn`, `--tx-hot`), not three new hues.
+
 - **Text colour** (owner, 28 Nov 2026: "more colour in text than plain
   cream, above all what needs the player's attention, should stand out or
   feel lively"; 29 Nov, from a demo of a light and a strong version: "the

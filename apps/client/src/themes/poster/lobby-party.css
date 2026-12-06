@@ -290,41 +290,24 @@
   transform: translate(-1px, -1px);
   box-shadow: 5px 5px 0 var(--ink);
 }
-/* The mode beside PLAY, in one row under the stage: the mode's name (two
-   lines at most) and its caret, then PLAY. */
-:root[data-ui="poster"] .lobby-layer.is-folded .lobby-play {
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
-  align-items: stretch;
-  width: clamp(260px, 44vw, 380px);
+/* PLAY alone under the stage (its modes are PLAY's mode screen); its
+   width a variable, for what stands beside it on that row. */
+:root[data-ui="poster"] .lobby-layer.is-folded {
+  --fold-play-w: clamp(180px, 26vw, 240px);
 }
-/* Golden Hour leaves the gap over the mode for the floor beside the row,
-   level with PLAY: over the mode it sat on the right-hand member's name. */
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-play {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  width: var(--fold-play-w);
+}
+/* Golden Hour beside PLAY, level with it, on the floor (above it, it sat
+   on the right-hand member's name). */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-golden {
   right: calc(100% + 12px);
   bottom: auto;
   top: 50%;
   translate: 0 -50%;
   max-width: 34vw;
-}
-:root[data-ui="poster"] .lobby-layer.is-folded .lobby-mode {
-  grid-template-columns: minmax(0, 1fr) 14px;
-  width: auto;
-  height: auto;
-  min-height: 44px;
-  padding: 0 8px 0 10px;
-}
-:root[data-ui="poster"]
-  .lobby-layer.is-folded
-  .lobby-mode
-  :is(.lobby-mode-icon, .lobby-mode-text small, .ai-level) {
-  display: none;
-}
-:root[data-ui="poster"] .lobby-layer.is-folded .lobby-mode-text b {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  white-space: normal;
-  line-height: 1.1;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-play-button {
   height: var(--fold-play-h, 56px);

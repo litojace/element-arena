@@ -420,6 +420,30 @@
   text-transform: uppercase;
   text-shadow: none;
 }
+/* A title won: its tier's look, as it will show on you (title-tag.ts), a
+   size up. */
+/* The card is narrow: a long title goes onto a second line, each line
+   painted in full (box-decoration-break), never cut to "…". */
+:root[data-ui="poster"] .reveal-card[data-slot="title"] .reveal-art {
+  width: 100%;
+}
+:root[data-ui="poster"] .reveal-title-art .title-tag {
+  display: block;
+  overflow: visible;
+  font-size: calc(16px * var(--text-scale, 1));
+  line-height: 24px;
+  text-align: center;
+  white-space: normal;
+}
+:root[data-ui="poster"] .reveal-title-art .title-tag > span {
+  overflow: visible;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:root[data-ui="poster"] .reveal-title-art .title-tag > i {
+  display: inline-block;
+  margin: 0 0.35em;
+}
 :root[data-ui="poster"] .reveal-source {
   color: #d6d5dc;
 }
@@ -668,4 +692,19 @@
    the ink plate's left edge, as every other plate's (C41). */
 :root[data-ui="poster"] #arena-overlay#arena-overlay.is-sheet .rc-extra {
   padding: 8px 14px;
+}
+
+/* A title on a narrow reward tile (the Journey's level titles, a raid's
+   rewards): every title's look (title-tag.ts, `fit`), a step smaller than
+   the tile's own names, since its capitals are wider, and on two lines at
+   most, as a phone's tiles already are. */
+:root[data-ui="poster"] :is(.journey-prize, .rh-reward-text) b .title-tag {
+  font-size: 0.86em;
+}
+:root[data-ui="poster"] .journey-prize.is-title b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  white-space: normal;
 }

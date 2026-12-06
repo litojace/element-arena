@@ -49,6 +49,10 @@ export const FILL_SEARCH: Record<FillMode, { kicker: string; label: string }> =
   {
     teams: { kicker: t("hub.mode.teams"), label: t("hub.quick.teamsSearch") },
     ffa: { kicker: t("hub.mode.ffa"), label: t("hub.quick.ffaSearch") },
+    roulette: {
+      kicker: t("hub.modes.roulette"),
+      label: t("hub.modes.roulette.search"),
+    },
   };
 export interface FillSearchOptions {
   mode: FillMode;
