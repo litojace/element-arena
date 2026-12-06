@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Base application theme. -->
+    <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/arena_background</item>
+        <item name="colorPrimaryDark">@color/arena_background</item>
+        <item name="colorAccent">@color/arena_background</item>
+        <item name="android:windowBackground">@color/arena_background</item>
+    </style>
+
+    <!-- The game's theme once it has started (BridgeActivity sets it): dark
+         behind the web view, so nothing white flashes while it loads. -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@color/arena_background</item>
+    </style>
+
+    <!-- The launch screen. Android 12 and later draw the app icon on
+         windowSplashScreenBackground; older versions show drawable/splash. -->
+    <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+        <item name="android:background">@drawable/splash</item>
+        <item name="windowSplashScreenBackground">@color/arena_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

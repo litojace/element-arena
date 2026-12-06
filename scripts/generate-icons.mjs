@@ -20,6 +20,13 @@
 // - the PWA icons in apps/client/public/icons. Android may crop the maskable
 //   one to a circle of 80% of its width, so there the [data-face] groups
 //   shrink toward the centre and the circle shows the faces, not just eyes.
+// - the Android app's launcher icons (docs/android-app.md) in
+//   apps/client/android/app/src/main/res: the adaptive icon's foreground is
+//   the maskable icon, sized so its 80% circle fills the 72 dp the launcher
+//   shows of the 108 dp layer, over the app's background colour; the legacy
+//   square and round icons (Android 7.x) are the whole icon. The splash
+//   (Android 7–11; drawable/splash.xml centres it) is the launch screen's
+//   fighters.
 //
 // Each empty <svg data-fighter="..."> in the icon is filled with that
 // fighter's portrait.svg, so the icon follows any redraw of the fighters.
@@ -199,17 +206,27 @@ const page = await browser.newPage();
 async function render(
   art,
   size,
-  { canvas = size, background = "#0b1020", format = "rgb" } = {},
+  {
+    canvas = size,
+    background = "#0b1020",
+    format = "rgb",
+    circle = false,
+  } = {},
 ) {
   const channels = { "gray-alpha": 2, rgb: 3, rgba: 4 }[format];
   const base64 = await page.evaluate(
-    async ({ art, size, canvas, background, format, channels }) => {
+    async ({ art, size, canvas, background, format, channels, circle }) => {
       const image = new Image();
       image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(art);
       await image.decode();
       const element = document.createElement("canvas");
       element.width = element.height = canvas;
       const context = element.getContext("2d");
+      if (circle) {
+        context.beginPath();
+        context.arc(canvas / 2, canvas / 2, canvas / 2, 0, Math.PI * 2);
+        context.clip();
+      }
       if (format === "rgb") {
         context.fillStyle = background;
         context.fillRect(0, 0, canvas, canvas);
@@ -237,7 +254,7 @@ async function render(
         text += String.fromCharCode(...out.subarray(i, i + 0x8000));
       return btoa(text);
     },
-    { art, size, canvas, background, format, channels },
+    { art, size, canvas, background, format, channels, circle },
   );
   return png(canvas, canvas, Buffer.from(base64, "base64"), channels);
 }
@@ -315,7 +332,36 @@ for (const [name, size] of [
   writeFileSync(pwa + name, await render(svg, size));
 writeFileSync(pwa + "arena-maskable-512.png", await render(maskable, 512));
 
+// The Android launcher icons, at each density (mdpi is 1 px per dp).
+const res = "apps/client/android/app/src/main/res/";
+const DENSITIES = { mdpi: 1, hdpi: 1.5, xhdpi: 2, xxhdpi: 3, xxxhdpi: 4 };
+/** The share of the 108 dp layer the launcher shows (72 dp). */
+const SHOWN = 72 / 108;
+for (const [density, scale] of Object.entries(DENSITIES)) {
+  const folder = `${res}mipmap-${density}/`;
+  mkdirSync(folder, { recursive: true });
+  const layer = Math.round(108 * scale);
+  writeFileSync(
+    folder + "ic_launcher_foreground.png",
+    await render(maskable, Math.round((layer * SHOWN) / 0.8), {
+      canvas: layer,
+      format: "rgba",
+    }),
+  );
+  const legacy = Math.round(48 * scale);
+  writeFileSync(folder + "ic_launcher.png", await render(svg, legacy));
+  writeFileSync(
+    folder + "ic_launcher_round.png",
+    await render(maskable, legacy, { format: "rgba", circle: true }),
+  );
+}
+mkdirSync(`${res}drawable-xxhdpi/`, { recursive: true });
+writeFileSync(
+  `${res}drawable-xxhdpi/splash_fighters.png`,
+  await render(fightersOnly, 600, { format: "rgba" }),
+);
+
 await browser.close();
 console.log(
-  `Rendered the app icon (${fighters.join(" vs ")}) and ${ALTERNATES.length} alternates, each default, dark and tinted, with their Settings thumbnails; the launch screen; and the PWA icons.`,
+  `Rendered the app icon (${fighters.join(" vs ")}) and ${ALTERNATES.length} alternates, each default, dark and tinted, with their Settings thumbnails; the launch screen; the PWA icons; and the Android launcher icons and splash.`,
 );

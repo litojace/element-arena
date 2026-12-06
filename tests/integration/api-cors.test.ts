@@ -121,7 +121,7 @@ it("stamps every API answer with the server's clock, readable from the static si
   expect(other.headers.get("Access-Control-Expose-Headers")).toBeNull();
 });
 
-it("lets the iPhone app call the API, and takes several origins separated by commas", async () => {
+it("lets the iPhone and Android apps call the API, and takes several origins separated by commas", async () => {
   const user = accounts.add(false);
   const call = (from: string) =>
     fetch(`${url}/api/account`, {
@@ -132,13 +132,24 @@ it("lets the iPhone app call the API, and takes several origins separated by com
   expect(app.headers.get("Access-Control-Allow-Origin")).toBe(
     "capacitor://localhost",
   );
-  // Another site is refused, even with a valid login.
+  const android = await call("https://localhost");
+  expect(android.status).toBe(200);
+  expect(android.headers.get("Access-Control-Allow-Origin")).toBe(
+    "https://localhost",
+  );
+  // Another site is refused, even with a valid login (a local page on
+  // another port too: the Android app is https://localhost exactly).
+  expect((await call("https://localhost:8443")).status).toBe(403);
   expect((await call("https://evil.example")).status).toBe(403);
   const { clientOrigins } = await import("../../apps/server/src/api-cors");
   expect(clientOrigins(" https://a.example/ , https://b.example ")).toEqual([
     "https://a.example",
     "https://b.example",
     "capacitor://localhost",
+    "https://localhost",
   ]);
-  expect(clientOrigins("")).toEqual(["capacitor://localhost"]);
+  expect(clientOrigins("")).toEqual([
+    "capacitor://localhost",
+    "https://localhost",
+  ]);
 });

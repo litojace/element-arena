@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The launch screen on Android 7–11 (Android 12 and later show the app
+     icon on windowSplashScreenBackground instead): the fighters from
+     scripts/generate-icons.mjs, centred on the app's background colour. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/arena_background" />
+    <item>
+        <bitmap android:gravity="center" android:src="@drawable/splash_fighters" />
+    </item>
+</layer-list>

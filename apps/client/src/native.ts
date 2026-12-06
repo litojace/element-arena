@@ -1,6 +1,7 @@
 /**
- * The iPhone app (docs/ios-app.md). The same client runs in the browser and
- * inside the Capacitor shell; this file is the only place that knows which.
+ * The iPhone app (docs/ios-app.md) and the Android app
+ * (docs/android-app.md). The same client runs in the browser and inside the
+ * Capacitor shell; this file is the only place that knows which.
  *
  * In the app:
  * - there's no service worker or "install" prompt (App Store updates
@@ -15,6 +16,12 @@
  *   vibration), and the screen never locks while the game is open
  *   (SceneDelegate.swift); edge swipes need a second swipe to leave the
  *   game (ArenaViewController).
+ *
+ * The Android app does the same, except: no Sign in with Apple (Apple's
+ * sheet is iPhone-only; email, password and guest work) and no app icon
+ * choice (appIconState answers null there); the status and navigation bars
+ * hide (MainActivity.java and SystemBars here); the screen stays on
+ * (MainActivity.java); and Back answers like Escape (android-back.ts).
  */
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
@@ -157,13 +164,35 @@ export async function setAppIcon(name: string | null) {
   await AppIcon.setIcon(name ? { name } : {});
 }
 
+/** Sign in with Apple's own sheet exists only in the iPhone app. */
+export const nativeAppleSignIn = () => nativePlatform() !== "android";
+
 /**
- * Set up the app shell: hidden status bar, haptics, and `onResume` when the
- * app comes back to the front. Does nothing in a browser.
+ * Set up the app shell: hidden status bar, haptics, `onResume` when the app
+ * comes back to the front, and on Android the Back button (`atTop`: the
+ * home screen or title with nothing open, where Back leaves the game; see
+ * android-back.ts). Does nothing in a browser.
  */
-export async function setupNativeShell(onResume: () => void) {
+export async function setupNativeShell(
+  onResume: () => void,
+  atTop: () => boolean = () => false,
+) {
   if (!isNativeApp()) return;
   document.documentElement.classList.add("native-app");
+  if (Capacitor.getPlatform() === "android") {
+    document.documentElement.classList.add("android-app");
+    const [{ App }, { SystemBars }, { answerBack }] = await Promise.all([
+      import("@capacitor/app"),
+      import("@capacitor/core"),
+      import("./android-back"),
+    ]);
+    // MainActivity hides them too; the plugin shows them as it loads.
+    await SystemBars.hide().catch(() => {});
+    // A listener here keeps Android from closing the app on Back.
+    await App.addListener("backButton", () => {
+      answerBack({ atTop, minimize: () => void App.minimizeApp() });
+    });
+  }
   const [{ StatusBar }, { App }, { Haptics, ImpactStyle }, { setNativeTap }] =
     await Promise.all([
       import("@capacitor/status-bar"),

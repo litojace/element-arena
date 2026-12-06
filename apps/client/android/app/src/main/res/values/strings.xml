@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TussleTails</string>
+    <string name="title_activity_main">TussleTails</string>
+    <string name="package_name">com.litojace.elementarena</string>
+    <string name="custom_url_scheme">com.litojace.elementarena</string>
+</resources>

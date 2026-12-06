@@ -1809,15 +1809,33 @@ watchRotation();
 watchNotchInsets();
 watchScrollRows();
 watchScreenPin();
-// The iPhone app (native.ts): iOS pauses it soon after you switch away, which
-// drops the game connection; coming back reconnects at once.
+// The iPhone and Android apps (native.ts): the phone pauses the app soon
+// after you switch away, which drops the game connection; coming back
+// reconnects at once. On Android, Back at the home screen or title with
+// nothing open sends the app to the background (android-back.ts).
 void setupNativeShell(() => {
   backgroundExit.back();
   scene?.syncInputClock();
   const token = (socket.auth as { accessToken?: string | null }).accessToken;
   // Not while still connecting (`active`): see onSession.
   if (token && !replacedAccount && !socket.active) socket.connect();
-});
+}, backAtTop);
+/** Home screen or title, no match and nothing open: Back leaves the game. */
+function backAtTop() {
+  return (
+    !state &&
+    document.body.classList.contains("home-active") &&
+    !document.querySelector(
+      "dialog[open], [data-ui-confirm], [data-share-preview], .ui-panel-host:not([data-ui-parked]), .play-modes",
+    )
+  );
+}
+// The visual harness presses Android's Back (tests/visual/android-back.spec.ts).
+if (import.meta.env.DEV)
+  (window as { __androidBack?: () => Promise<string> }).__androidBack = () =>
+    import("./android-back").then(({ answerBack }) =>
+      answerBack({ atTop: backAtTop, minimize: () => {} }),
+    );
 watchCosmeticPreviews();
 // Remember a room from an invite link (?room=ABC123) before the first render.
 if (captureInvite()) inviteHinted = false;

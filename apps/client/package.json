@@ -6,10 +6,12 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc --noEmit && vite build",
-    "build:ios": "tsc --noEmit && vite build --mode ios"
+    "build:ios": "tsc --noEmit && vite build --mode ios",
+    "build:android": "tsc --noEmit && vite build --mode android"
   },
   "dependencies": {
     "@arena/shared": "*",
+    "@capacitor/android": "8.6.2",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "8.6.2",
     "@capacitor/device": "8.0.3",

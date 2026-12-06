@@ -3,6 +3,7 @@ import { t, translated } from "./i18n";
 import { serverText } from "./i18n/server-text";
 import {
   isNativeApp,
+  nativeAppleSignIn,
   nativePlatform,
   PRIVACY_URL,
   signInWithAppleNatively,
@@ -1394,8 +1395,11 @@ export class AccountUI {
     // Apple devices show the Apple button; others keep it behind a small
     // link (packages/shared/src/apple-device.ts), for players who made their
     // account on an iPhone.
+    // Not in the Android app: Apple's sheet is the iPhone app's (native.ts).
     const appleOffered =
-      APPLE_SIGN_IN && (mode === "login" || mode === "signup");
+      APPLE_SIGN_IN &&
+      nativeAppleSignIn() &&
+      (mode === "login" || mode === "signup");
     const appleAtOnce =
       appleOffered &&
       showAppleSignInAtOnce(browserDeviceHints(nativePlatform()));

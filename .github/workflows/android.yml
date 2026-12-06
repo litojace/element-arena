@@ -1,0 +1,111 @@
+name: Android app
+# The Android app for Google Play (docs/android-app.md).
+#
+# - A pull request that changes the Android project, the Capacitor config or
+#   this file builds the app bundle once, to show the project still compiles
+#   (with placeholder addresses: that bundle is thrown away).
+# - Run workflow (Actions → Android app → Run workflow, on main) builds the
+#   release bundle (.aab) signed with the upload key from the repository's
+#   secrets, for the owner to upload in Play Console. Its version code is the
+#   run number, so every run is higher than the last, as Play requires.
+#
+# Secrets the owner adds (Settings → Secrets and variables → Actions); the
+# key itself never goes in the repository:
+#   ANDROID_UPLOAD_KEYSTORE_BASE64  the upload keystore (.jks), base64
+#   ANDROID_KEYSTORE_PASSWORD       its password
+#   ANDROID_KEY_ALIAS               the key's alias
+#   ANDROID_KEY_PASSWORD            the key's password
+#   VITE_SUPABASE_URL               the game's Supabase project URL
+#   VITE_SUPABASE_ANON_KEY          its public anon key (never service-role)
+on:
+  pull_request:
+    paths:
+      - "apps/client/android/**"
+      - "apps/client/capacitor.config.ts"
+      - "apps/client/package.json"
+      - ".github/workflows/android.yml"
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: "Version players see (raise it for each release, e.g. 1.0, 1.1)"
+        required: true
+        default: "1.0"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      RELEASE: ${{ github.event_name == 'workflow_dispatch' }}
+      VITE_SERVER_URL: https://element-arena-np34.onrender.com
+      VITE_SITE_URL: https://play.tussletails.com
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Game settings
+        env:
+          SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ "$RELEASE" = "true" ]; then
+            if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+              echo "::error::Add the VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY secrets (docs/android-app.md)."
+              exit 1
+            fi
+            echo "VITE_SUPABASE_URL=$SUPABASE_URL" >> "$GITHUB_ENV"
+            echo "VITE_SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY" >> "$GITHUB_ENV"
+          else
+            # A compile check only: this bundle is never installed.
+            echo "VITE_SUPABASE_URL=https://placeholder.supabase.co" >> "$GITHUB_ENV"
+            echo "VITE_SUPABASE_ANON_KEY=placeholder" >> "$GITHUB_ENV"
+          fi
+      - name: Upload key
+        if: env.RELEASE == 'true'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASSWORD" ]; then
+            echo "::error::Add the four ANDROID_* upload key secrets (docs/android-app.md, \"Signing\")."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          {
+            echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload.jks"
+            echo "ANDROID_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "ANDROID_KEY_ALIAS=$KEY_ALIAS"
+            echo "ANDROID_KEY_PASSWORD=$KEY_PASSWORD"
+            echo "ANDROID_VERSION_CODE=${{ github.run_number }}"
+            echo "ANDROID_VERSION_NAME=${{ inputs.version_name }}"
+          } >> "$GITHUB_ENV"
+      - run: npm run android:build
+      - name: Bundle
+        working-directory: apps/client/android
+        run: ./gradlew bundleRelease --no-daemon --stacktrace
+      - name: Check the signature
+        if: env.RELEASE == 'true'
+        run: keytool -printcert -jarfile apps/client/android/app/build/outputs/bundle/release/app-release.aab | head -n 12
+      - uses: actions/upload-artifact@v4
+        if: env.RELEASE == 'true'
+        with:
+          name: tussletails-${{ inputs.version_name }}-${{ github.run_number }}-aab
+          path: apps/client/android/app/build/outputs/bundle/release/app-release.aab
+          retention-days: 30
+          if-no-files-found: error
+      - name: Clean up the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
