@@ -709,6 +709,7 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     );
     expect(accept?.[1]).toMatchObject({ code: "PARTY9" });
     // Leaving the party asks the server.
+    await page.locator("#lobby-party-chip").click();
     const leave = page.locator('[data-lobby-action="leave-party"]');
     await expect(leave).toBeVisible();
     const hit = await leave.evaluate((el) => {
@@ -836,6 +837,7 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
       )
       .toBe(1);
     // The join failed (here): Rejoin waits on the party bar, tried on a tap.
+    await page.locator("#lobby-party-chip").click();
     await expect(page.locator("#lobby-rejoin")).toBeVisible();
     await snap(page, info, "lobby-party-member-844x390");
     await page.locator("#lobby-rejoin").click();
@@ -903,6 +905,7 @@ for (const [width, height] of [
           }),
         [me, lead] as const,
       );
+      await page.locator("#lobby-party-chip").click();
       await expect(page.locator("#lobby-rejoin")).toBeVisible();
       await settle(page);
       const box = (s: string) =>
@@ -2311,6 +2314,7 @@ test("the Party sheet: who can join, a ready check and its answers", async ({
       );
     // Leading: the party bar opens the sheet; you choose who can join.
     await fire(me);
+    await page.locator("#lobby-party-chip").click();
     await page.locator(".lobby-party-open").click();
     const sheet = page.locator("#party-sheet");
     await expect(sheet).toBeVisible();
@@ -2380,6 +2384,7 @@ test("the Party sheet: who can join, a ready check and its answers", async ({
       .toEqual(["party-ready", { ready: true }]);
     await expect(notice).toBeHidden();
     // A member sees who can join, but only the leader changes it.
+    await page.locator("#lobby-party-chip").click();
     await page.locator(".lobby-party-open").click();
     await expect(
       page.locator('#party-sheet [data-ui-party-privacy="closed"]'),
