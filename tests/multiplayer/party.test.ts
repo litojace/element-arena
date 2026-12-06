@@ -256,6 +256,57 @@ it("shows the den each member chose, read from their own account", async () => {
   expect(member(f.b, f.lead.account.id)?.den).toBe("space");
 });
 
+it("shows the pet each member takes along, read from their own account", async () => {
+  const f = await setup();
+  // Pets (docs/pets.md, "In the Lobby"): each member's pet stands beside
+  // them on every member's stage. Only its look leaves the server.
+  const pets = new Map<string, unknown>([
+    [
+      f.lead.token,
+      {
+        species: "quillpup",
+        skin: "pet-quillpup-cometking",
+        power: true,
+        until: "2099-01-01T00:00:00Z",
+      },
+    ],
+    [f.pal.token, null], // takes none along
+  ]);
+  const friends = f.accounts.provider.rpc;
+  f.accounts.provider.rpc = async (token, name, args) =>
+    name === "arena_my_pet" ? pets.get(token) : friends(token, name, args);
+  await request(f.a.s, "party-invite", {
+    playerId: f.pal.account.id,
+    character: "voltkit",
+  });
+  await settle();
+  await request(f.b.s, "party-accept", {
+    code: f.b.invites.at(-1)!.code,
+    character: "tidefin",
+  });
+  await settle();
+  const member = (who: typeof f.a, id: string) =>
+    who.parties.at(-1)!.members.find((m) => m.id === id);
+  expect(member(f.b, f.lead.account.id)?.pet).toEqual({
+    species: "quillpup",
+    skin: "pet-quillpup-cometking",
+  });
+  expect(member(f.a, f.pal.account.id)).not.toHaveProperty("pet");
+  // Pal takes a pet along (a skin that isn't its own shows its classic).
+  pets.set(f.pal.token, { species: "shellkin", skin: "pet-quillpup-dj" });
+  f.b.s.emit("party-look");
+  await settle();
+  expect(member(f.a, f.pal.account.id)?.pet).toEqual({
+    species: "shellkin",
+    skin: "pet-shellkin-classic",
+  });
+  // The leader puts theirs away: it goes.
+  pets.set(f.lead.token, null);
+  f.a.s.emit("party-look");
+  await settle();
+  expect(member(f.b, f.lead.account.id)).not.toHaveProperty("pet");
+});
+
 it("refuses strangers, forged codes, unknown fighters and players already in a room", async () => {
   const f = await setup();
   expect(

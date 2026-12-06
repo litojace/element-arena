@@ -93,7 +93,12 @@ import {
 import { askConfirm } from "./ui/hub-panel";
 import { guestWarning } from "./guest-warning";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { petStateOf, type PetState } from "../../../packages/shared/src/pets";
+import {
+  petLook,
+  petStateOf,
+  type PetSpecies,
+  type PetState,
+} from "../../../packages/shared/src/pets";
 import {
   denStateOf,
   type DenId,
@@ -634,6 +639,9 @@ export class AccountUI {
       this.ranksBoardRaw = undefined;
       this.friendsBoardRaw = undefined;
       this.fitProgress = null;
+      // Nor their pet (the Lobby's companion, the Shop's Pets tab).
+      this.pets = null;
+      this.petsProblem = "";
       this.raidProgress = null;
       this.raidFriends = null;
       this.profileData = { progress: null, raids: null, nameStatus: null };
@@ -705,10 +713,14 @@ export class AccountUI {
         // Raids, the Spire and the Shop are separate records: asked for
         // together, the profile (and the skins it wears) arrives in one
         // round trip instead of three in a row.
-        const [raids, spire, economy] = await Promise.allSettled([
+        // The pet you take along, too: it stands with your fighter in the
+        // Lobby (lobby-pet.ts). Never a cached copy: the Shop's timers
+        // count from its clock.
+        const [raids, spire, economy, pets] = await Promise.allSettled([
           this.fetchCopy("/api/raids"),
           this.fetchCopy("/api/spire"),
           this.fetchCopy("/api/economy"),
+          this.api("/api/pets"),
         ]);
         if (version !== this.generation) return;
         // Raid storage is optional until migration 007 is installed.
@@ -733,6 +745,11 @@ export class AccountUI {
         // The Shop needs migration 010.
         if (economy.status === "fulfilled")
           this.economy = economy.value as Economy;
+        // Before the pets' migration, or offline: no pet (the Shop asks again).
+        if (pets.status === "fulfilled") {
+          this.pets = petStateOf(pets.value);
+          this.petsAt = Date.now();
+        }
         if (extras.length)
           await Promise.race([
             Promise.allSettled(extras),
@@ -1772,6 +1789,16 @@ export class AccountUI {
   private fitLoading = false;
   /** Your pets for the Shop's Pets tab (docs/pets.md), and when they came. */
   private pets: PetState | null = null;
+  /**
+   * The pet that follows you, in the skin it wears (null: none, or not
+   * loaded yet). The companion is kept for good once woken, so it shows
+   * whether or not its power is awake, as in a match (arena_my_pet).
+   */
+  get companion(): { species: PetSpecies; skin: string } | null {
+    const species = this.pets?.active;
+    if (!species || !this.pets?.pets[species]?.adopted) return null;
+    return { species, skin: petLook(species, this.pets.wearing[species]).id };
+  }
   private petsAt = 0;
   private petsProblem = "";
   private fitRequest = 0;
