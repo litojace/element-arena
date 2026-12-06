@@ -50,7 +50,7 @@ const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
   "rainbow-entrance": { x: 275 },
   "bubble-entrance": { x: 130, top: 145, bottom: 110 },
   dreamdrift: { x: 120 },
-  firefall: { x: 160, top: 290 },
+  firefall: { x: 160, top: 380 },
   "lightning-strike": { top: 200 },
   "nova-entrance": { x: 260, top: 320, bottom: 160 },
   riptide: { x: 175, top: 125 },
