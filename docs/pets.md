@@ -13,7 +13,7 @@ Code:
 - Powers in the fight: `apps/server/src/simulation.ts` (`petPower`, `petAwake`, `dealPetReflects`).
 - Art: `apps/client/src/pets/pet-art.ts`.
 - In battle: `apps/client/src/pets/pet-follow.ts`, plus `petPowerText` and `ultimateCallout` in `main.ts`.
-- In the pick room: `pickPets` in `main.ts`, `petChip` in `apps/client/src/screens/pick-room-view.ts` (below, "In the pick room").
+- In the pick room: `pickPets` in `main.ts`, `petRow` in `apps/client/src/screens/pick-room-view.ts` (below, "In the pick room").
 - The Shop's Pets tab: `apps/client/src/screens/pets-view.ts`, `pet-stage-motion.ts`, `pet-stage-rig.ts` and `themes/poster/pets.css`.
 - Flying or walking, and the size of a following pet: `apps/client/src/pets/pet-gait.ts`.
 - In the Plaza: `apps/client/src/plaza/plaza-pets.ts` (drawn by `plaza-scene.ts`); the server reads the pet into the Plaza profile (`apps/server/src/plaza-appearance.ts`).
@@ -252,34 +252,40 @@ lifted every pet a pixel or two off its shadow.
 ## In the pick room (6 Dec 2026)
 
 The owner, 6 Dec: "a small icon while picking a champion, right before a
-match" that shows whether you bring a pet.
+match" that shows whether you bring a pet, then "redesign the area with
+the player's avatar, name, picked champion and pet to be roomier".
 
-- **Where:** your pet's face sits on your pick's upper corner in the PvP
-  pick room, across from your portrait on the lower one, in a ring of its
-  skin's rarity (`--r-*`). A 2v2 teammate's shows on their pick the same
-  way. Another side's never shows (their picks are hidden too).
-- **Its power, at a glance:** a green dot (`--tx-ok`) when its power works
-  in this match: powered (`pet.power`, its plan not run out) and no person
-  on the other side (`Arena.petAwake`). Empty enemy seats count as bots,
-  since the match fills them with bots, so a party of two against no one
-  yet shows the dot; it goes the moment a person takes a seat across.
-- **A tap** opens a note under your side's seats (on a short phone it
-  floats wider over the bottom-left corner): the skin's name and species,
-  its state (Power on, Just vibes, Power asleep), its power in the
-  Shop's words, and why (bots bring the same kind of pet; powers nap
-  against people; wake it in Shop → Pets). A tap on the note or the face
-  puts it away. Informational only: changing your pet stays in the Shop.
-- **No pet: nothing.** An empty slot to fill would be one more control
-  beside the champion choice, and the room's job is the champion (CLAUDE.md
-  rule 6).
+- **Where:** each player has a card in the pick room's side columns
+  (`screens/pick-room-view.ts`, "player cards" in `themes/poster/pick-room.css`).
+  On your side, a player who brings a pet has a **pet row** on their card:
+  its face (cut to the face, `PET_FACE` in `main.ts`) in a ring of its
+  skin's rarity (`--r-*`), its skin's name and its power's state. A 2v2
+  teammate's shows the same way. Another side's never shows (their picks
+  are hidden too).
+- **Its power, at a glance:** a green dot and the words "Power on" in
+  `--tx-ok` when its power works in this match: powered (`pet.power`, its
+  plan not run out) and no person on the other side (`Arena.petAwake`).
+  Empty enemy seats count as bots, since the match fills them with bots.
+  Otherwise "Just vibes" (people across) or "Power asleep" in dim words.
+- **A tap** on the row opens a note: name and species, state, its power in
+  the Shop's words, and why (bots bring the same kind of pet; powers nap
+  against people; wake it in Shop → Pets). On a phone the note floats
+  beside your column, over the stage, so every card and pet row stays in
+  sight. A tap on the note or the row puts it away. Informational only:
+  changing your pet stays in the Shop.
+- **No pet: no row.** An empty slot would be one more control beside the
+  champion choice (CLAUDE.md rule 6). When a teammate brings one and you
+  don't, your card keeps the row's room empty (nothing drawn), so the
+  column's cards and pictures line up.
 - **Data:** the room's own snapshot (`players[].pet`, read by the server at
   join with `arena_my_pet`), not the party's, so a matchmade teammate's pet
   shows too. The server reads it just after you join, so the menu's redraw
-  key carries each player's pet (`main.ts`), or it would never appear.
-- **Art:** a still `petSvg`, cut to each species' face (`PET_FACE` in
-  `main.ts`), from `pets/pet-art.ts`, imported on demand in the pick room
-  (the battle kit's chunk loads the same module), never during a fight.
-- Code: `pickPets` in `main.ts`, `petChip` and `petNote` in
+  key carries each player's pet and title (`main.ts`), or it would never
+  appear.
+- **Art:** a still `petSvg` from `pets/pet-art.ts`, imported on demand in
+  the pick room (the battle kit's chunk loads the same module), never
+  during a fight.
+- Code: `pickPets` in `main.ts`, `petRow` and `petNote` in
   `screens/pick-room-view.ts`, `.pr-pet*` in `themes/poster/pick-room.css`.
   Test: `tests/visual/pick-room-pet.spec.ts`.
 

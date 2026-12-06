@@ -41,7 +41,14 @@ import {
   skillName,
   skillText,
 } from "../skill-words";
-import { bar, elementTag, esc, type RarityName } from "../ui/components";
+import {
+  bar,
+  elementName,
+  elementTag,
+  esc,
+  type RarityName,
+} from "../ui/components";
+import { elementIcon } from "../element-icons";
 import {
   firstTo,
   MODE_NAMES,
@@ -80,6 +87,12 @@ export interface PickRoomData {
   pets?: Record<string, PickPet>;
   /** The seat whose pet note is open (a tap on its pet). */
   petOpen?: string;
+  /**
+   * Each seat's title, drawn (title-tag.ts), by seat id: the line under a
+   * player's card, what others see of them (owner, 6 Dec 2026: "add info
+   * right below each player's panel").
+   */
+  titles?: Record<string, string>;
 }
 
 /**
@@ -109,15 +122,18 @@ function petState(p: PickPet) {
       : t("progress.pets.powerAsleep");
 }
 
-/** The pet on a seat's pick, as a small face: a tap opens its note. */
-function petChip(s: RoomSeat, pet: PickPet | undefined, open: boolean) {
+/**
+ * The pet on a player's card: its face, its name and its power's state in
+ * one row (a tap opens its note). Your side's only.
+ */
+function petRow(s: RoomSeat, pet: PickPet | undefined, open: boolean) {
   if (!pet) return "";
   const label = t("hub.pick.pet.aria", {
     player: s.name,
     pet: pet.name,
     state: petState(pet),
   });
-  return `<button type="button" class="pr-pet${pet.state === "on" ? " is-on" : ""}" data-rarity="${pet.rarity}" data-pick-pet="${esc(s.id)}" aria-expanded="${open}" aria-label="${esc(label)}" title="${esc(label)}"><span class="pr-pet-face">${pet.art}</span>${pet.state === "on" ? '<i class="pr-pet-dot" aria-hidden="true"></i>' : ""}</button>`;
+  return `<button type="button" class="pr-pet${pet.state === "on" ? " is-on" : ""}" data-rarity="${pet.rarity}" data-pick-pet="${esc(s.id)}" aria-expanded="${open}" aria-label="${esc(label)}"><span class="pr-pet-ring"><span class="pr-pet-face">${pet.art}</span>${pet.state === "on" ? '<i class="pr-pet-dot" aria-hidden="true"></i>' : ""}</span><span class="pr-pet-words" aria-hidden="true"><b>${esc(pet.name)}</b><small>${esc(petState(pet))}</small></span></button>`;
 }
 
 /** The open pet's note, under its side's seats: what it does this match. */
@@ -150,7 +166,16 @@ function state(s: RoomSeat, random = false) {
 }
 
 /** A player on one of the two sides: their pick large, their name under it. */
-function seat(s: RoomSeat, random = false, pet = "") {
+function seat(
+  s: RoomSeat,
+  random = false,
+  pet = "",
+  title = "",
+  /** Another card of this side has a pet row or a title line: this one
+   * keeps their room (empty, nothing drawn), so the column's picks and
+   * rows line up. */
+  room: { pet: boolean; title: boolean } = { pet: false, title: false },
+) {
   // Roulette: nobody picks; every seat is a "?" until the match deals.
   const p = random ? { hidden: true, locked: false } : s.pick;
   const fighter =
@@ -191,14 +216,28 @@ function seat(s: RoomSeat, random = false, pet = "") {
   const el = fighter
     ? ` style="--el:var(--el-${fighter.element.toLowerCase()})"`
     : "";
-  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-art">${art}</span>${portrait}${pet}<span class="pr-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small>${state(s, random)}</span></div>`;
+  // The champion's element and reach, as the tiles and the card show them
+  // (icons: the card is narrow on a phone; their names are their labels).
+  const tokens = fighter
+    ? `<span class="pr-seat-tokens"><span class="ui-element is-icon" role="img" style="--el:var(--el-${fighter.element.toLowerCase()})" aria-label="${esc(elementName(fighter.element))}" title="${esc(elementName(fighter.element))}">${elementIcon(fighter.element)}</span>${rangeBadge(p!.character!)}</span>`
+    : "";
+  const crown = s.host
+    ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>`
+    : "";
+  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-figure"><span class="pr-seat-art">${art}</span>${portrait}${crown}</span><span class="pr-seat-text"><b>${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small><span class="pr-seat-row">${state(s, random)}${tokens}</span></span>${pet || (room.pet ? '<span class="pr-pet-space" aria-hidden="true"></span>' : "")}${title ? `<span class="pr-seat-title">${title}</span>` : room.title ? '<span class="pr-seat-title is-empty" aria-hidden="true"></span>' : ""}</div>`;
 }
 
 /** The two sides: yours first (left), then the other (right). */
 function sides(d: RoomData, pick?: PickRoomData) {
   const me = d.seats.find((s) => s.me);
   const pet = (s: RoomSeat) =>
-    petChip(s, pick?.pets?.[s.id], pick?.petOpen === s.id);
+    petRow(s, pick?.pets?.[s.id], pick?.petOpen === s.id);
+  const title = (s: RoomSeat) => pick?.titles?.[s.id] ?? "";
+  // What any card of a side shows, every card of it keeps room for.
+  const room = (list: RoomSeat[]) => ({
+    pet: list.some((m) => !!pick?.pets?.[m.id]),
+    title: list.some((m) => !!title(m)),
+  });
   if (d.mode === "teams") {
     const mine = me?.team ?? 0;
     return ([mine, mine === 0 ? 1 : 0] as const).map((side) => {
@@ -216,7 +255,10 @@ function sides(d: RoomData, pick?: PickRoomData) {
       return {
         title: TEAM_NAMES[side],
         cls: `is-team-${side}`,
-        body: members.map((m) => seat(m, false, pet(m))).join("") + open,
+        body:
+          members
+            .map((m) => seat(m, false, pet(m), title(m), room(members)))
+            .join("") + open,
       };
     });
   }
@@ -239,13 +281,16 @@ function sides(d: RoomData, pick?: PickRoomData) {
     {
       title: t("hub.pick.yourSide"),
       cls: "is-team-0",
-      body: me ? seat(me, d.random, pet(me)) : "",
+      body: me ? seat(me, d.random, pet(me), title(me)) : "",
     },
     {
       title:
         d.mode === "duel" ? t("hub.pick.opponent") : t("hub.pick.opponents"),
       cls: "is-team-1",
-      body: others.map((o) => seat(o, d.random)).join("") + open,
+      body:
+        others
+          .map((o) => seat(o, d.random, "", title(o), room(others)))
+          .join("") + open,
     },
   ];
 }

@@ -44,7 +44,7 @@ const MATE = { species: "shellkin", skin: "pet-shellkin-fortress" };
 async function enter(
   page: Page,
   size: Size,
-  mode: "teams" | "duel",
+  mode: "teams" | "duel" | "ffa",
   lang?: string,
 ) {
   await skipTour(page);
@@ -82,9 +82,16 @@ async function pets(
       w.__snap.players = w.__snap.players.filter(
         (p: any) => !drop.includes(p.id),
       );
+      // Titles as players wear them: you, a teammate and an opponent.
+      const titles: Record<string, [string, string]> = {
+        me: ["Echo Breaker", "#7fd1ff"],
+        p3: ["Voltkit Master", "#ffd65b"],
+        p2: ["Tidecaller of the Spire", "#5fb8ff"],
+      };
       for (const p of w.__snap.players) {
         if (byId[p.id]) p.pet = byId[p.id];
         else delete p.pet;
+        [p.title, p.titleColor] = titles[p.id] ?? [null, null];
       }
       w.__push();
     },
@@ -92,31 +99,40 @@ async function pets(
   );
 }
 
-/** Each pet chip's box, its tap area, and whether its face is drawn. */
+/** Each pet row: its box, its tap area, its face, and where it sits. */
 const chips = (page: Page) =>
   page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>(".pr-pet")].map((b) => {
       const r = b.getBoundingClientRect();
-      const hit = getComputedStyle(b, "::after");
+      const after = getComputedStyle(b, "::after");
+      const hitH =
+        after.content === "none" ? r.height : parseFloat(after.height);
       const seat = b.closest<HTMLElement>(".pr-seat")!;
-      const art = seat.querySelector(".pr-seat-art")!.getBoundingClientRect();
-      const face = seat.querySelector(".pr-portrait")!.getBoundingClientRect();
+      const card = seat.getBoundingClientRect();
+      const ring = b.querySelector(".pr-pet-ring")!.getBoundingClientRect();
+      const fig = seat
+        .querySelector(".pr-seat-figure")!
+        .getBoundingClientRect();
+      const words = b.querySelector<HTMLElement>(".pr-pet-words b")!;
       return {
         seat: seat.dataset.roomSeat,
         w: r.width,
         h: r.height,
-        hit: [parseFloat(hit.width), parseFloat(hit.height)],
+        hit: [r.width, Math.max(r.height, hitH)],
+        face: ring.width,
         drawn: !!b.querySelector(".pr-pet-face svg"),
         on: !!b.querySelector(".pr-pet-dot"),
-        // Its middle on the pick's upper corner, inside the window.
-        corner: {
-          x: r.left + r.width / 2 - art.right,
-          y: r.top + r.height / 2 - art.top,
-        },
-        // Never over the player's portrait (the two share the corner).
-        overPortrait:
-          Math.min(r.right, face.right) - Math.max(r.left, face.left) > 0.5 &&
-          Math.min(r.bottom, face.bottom) - Math.max(r.top, face.top) > 0.5,
+        // Its name in sight (not cut to nothing).
+        named:
+          getComputedStyle(words).display !== "none" &&
+          words.getBoundingClientRect().width > 20,
+        // Inside its card, under the pick (never over it).
+        inCard:
+          r.left >= card.left - 0.5 &&
+          r.right <= card.right + 0.5 &&
+          r.top >= card.top - 0.5 &&
+          r.bottom <= card.bottom + 0.5,
+        underPick: r.top >= fig.bottom - 0.5,
         inside:
           r.left >= 0 &&
           r.top >= 0 &&
@@ -125,6 +141,37 @@ const chips = (page: Page) =>
       };
     }),
   );
+
+/** The cards of a column: one size each, inside the window, no side scrolls. */
+const cards = (page: Page) =>
+  page.evaluate(() => {
+    const sides = [...document.querySelectorAll<HTMLElement>(".pr-side")];
+    return {
+      sizes: sides.map((side) =>
+        [...side.querySelectorAll<HTMLElement>(".pr-seat")].map((c) => {
+          const r = c.getBoundingClientRect();
+          return [Math.round(r.width), Math.round(r.height)];
+        }),
+      ),
+      figures: sides.map((side) =>
+        [...side.querySelectorAll<HTMLElement>(".pr-seat-figure")].map((f) =>
+          Math.round(f.getBoundingClientRect().height),
+        ),
+      ),
+      scrolls: sides
+        .filter((s) => s.scrollHeight > s.clientHeight + 1)
+        .map((s) => s.className),
+      cut: [
+        ...document.querySelectorAll<HTMLElement>(
+          ".pr-seat-text > b, .pr-state, .pr-pet-words b, .pr-pet-words small",
+        ),
+      ]
+        .filter((e) => e.getBoundingClientRect().width > 0)
+        .filter((e) => e.scrollWidth > e.clientWidth + 1)
+        .filter((e) => getComputedStyle(e).textOverflow !== "ellipsis")
+        .map((e) => e.textContent),
+    };
+  });
 
 for (const size of SIZES)
   test(`pets on your side in the 2v2 pick room at ${size.name}`, async ({
@@ -147,22 +194,33 @@ for (const size of SIZES)
         p2: { ...MATE, power: true },
       });
       await expect(page.locator(".pr-pet .pr-pet-face svg")).toHaveCount(2);
+      // Titles: yours, your teammate's and the opponent's who wears one.
+      await expect(page.locator(".pr-seat-title .title-tag")).toHaveCount(3);
       await settle(page);
       const got = await chips(page);
       expect(got.map((c) => c.seat).sort()).toEqual(["me", "p3"]);
       for (const c of got) {
         expect(c.drawn).toBe(true);
         expect(c.inside).toBe(true);
-        // As big as the portrait on a phone (coordinator, 6 Dec: 20-22 px).
-        expect(c.w).toBeGreaterThanOrEqual(21.5);
-        expect(c.overPortrait).toBe(false);
+        expect(c.inCard).toBe(true);
+        expect(c.underPick).toBe(true);
+        expect(c.named).toBe(true);
+        // Its face clearly visible (owner, 6 Dec: "not a tiny overlay").
+        expect(c.face).toBeGreaterThanOrEqual(27.5);
         expect(c.hit[0]).toBeGreaterThanOrEqual(43.5);
         expect(c.hit[1]).toBeGreaterThanOrEqual(43.5);
-        expect(Math.abs(c.corner.x)).toBeLessThan(c.w);
-        expect(Math.abs(c.corner.y)).toBeLessThan(c.h);
         // People on the other side: no power, no dot.
         expect(c.on).toBe(false);
       }
+      const k = await cards(page);
+      expect(k.scrolls).toEqual([]);
+      expect(k.cut).toEqual([]);
+      // The cards of a column share one size, and so do their picks.
+      for (const side of k.sizes)
+        for (const c of side) expect(c).toEqual(side[0]);
+      for (const side of k.figures)
+        for (const f of side)
+          expect(Math.abs(f - side[0])).toBeLessThanOrEqual(1);
       await expect(page.locator(".pr-pet-note")).toHaveCount(0);
       await snap(page, info, `pick-pet-teams-${size.name}`);
       expect(
@@ -278,3 +336,57 @@ for (const lang of ["es", "vi"])
       await context.close();
     }
   });
+
+// Pictures and fit for every mode, with and without pets (coordinator,
+// 6 Dec 2026): 1v1, 2v2 and Free-for-all's three opponents, at every size;
+// the cards of a column one size, nothing cut, no side scrolls.
+for (const size of SIZES)
+  for (const mode of ["duel", "teams", "ffa"] as const)
+    test(`player cards, ${mode}, with and without pets, at ${size.name}`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(120_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        const errors = await enter(page, size, mode);
+        for (const withPets of [false, true]) {
+          await pets(
+            page,
+            withPets
+              ? { me: { ...MINE, power: true }, p3: { ...MATE, power: false } }
+              : {},
+          );
+          await expect(page.locator(".pr-pet .pr-pet-face svg")).toHaveCount(
+            withPets ? (mode === "teams" ? 2 : 1) : 0,
+          );
+          await settle(page);
+          await snap(
+            page,
+            info,
+            `pick-cards-${mode}-${withPets ? "pets" : "nopets"}-${size.name}`,
+          );
+          const k = await cards(page);
+          expect(k.scrolls).toEqual([]);
+          expect(k.cut).toEqual([]);
+          for (const side of k.sizes)
+            for (const c of side) expect(c).toEqual(side[0]);
+          // The picks stay a good size (bigger than the old 36 px seats).
+          for (const side of k.figures)
+            for (const f of side) expect(f).toBeGreaterThanOrEqual(36);
+          expect(
+            await layoutProblems(page, {
+              inset: size.inset,
+              phone: size.phone,
+            }),
+          ).toEqual([]);
+        }
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });

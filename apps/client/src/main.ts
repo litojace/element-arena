@@ -168,6 +168,7 @@ import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
+import { titleTag } from "./title-tag";
 import {
   roomKicker,
   roomSeatsMarkup,
@@ -2173,6 +2174,13 @@ function renderPickRoom() {
     skillOpen: pickSkillOpen,
     pets: pickPets(),
     petOpen: pickPetOpen,
+    // The line under each player's card: their title, as others see it
+    // in the Plaza and over their fighter (still: one of many on screen).
+    titles: Object.fromEntries(
+      s.players
+        .filter((p) => p.title)
+        .map((p) => [p.id, titleTag(p.title!, p.titleColor, { still: true })]),
+    ),
     clock:
       pickClockEnd === undefined
         ? undefined
@@ -4682,9 +4690,9 @@ function renderMenu(revealSelection = false) {
   const key = `${isRoom ? `room-${state!.mode ?? "duel"}` : watchingRoom ? `watch-${watching}` : "home"}:${(state?.mutators ?? []).join(",")}|${raidChallenge}|${(state?.watchers ?? []).join(",")}:${state?.players
     .map(
       (p) =>
-        // The pet too: the server reads it after the player joins, and the
-        // pick room shows your side's (pickPets).
-        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${p.pet ? `${p.pet.skin}${p.pet.power}` : ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
+        // The pet and title too: the server reads them after the player
+        // joins, and the pick room's cards show them (pickPets, titles).
+        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${p.pet ? `${p.pet.skin}${p.pet.power}` : ""}${p.title ?? ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
           looksOf(p) ?? {},
         )
           .map((l) => `${l?.skin}${l?.stage}`)
