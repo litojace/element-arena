@@ -610,7 +610,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
 <div class="lobby-play">
   <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
-  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span>${t("hub.play")}</span></button>
+  <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span class="lobby-play-label"><b>${t("hub.play")}</b><small class="lobby-play-sub" id="lobby-play-sub">${t("hub.play.sub")}</small></span></button>
 </div>`;
   document.body.append(layer);
   // Each hub scene (Lobby, Plaza) fades in as you switch to it.
@@ -944,7 +944,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const covered = !!document.querySelector(
       // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
       // (play-modes.ts).
-      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes",
+      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes, .rooms-screen",
     );
     layer.classList.toggle("is-covered", covered);
     // A sheet (Missions, Friends) opens over the stage, which keeps moving
@@ -1314,6 +1314,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   return {
     update(view) {
+      // "Choose a mode" under PLAY, unless PLAY goes straight in: a new
+      // player's coached bot match, or a member following their leader.
+      $("lobby-play-sub").hidden =
+        !!view.host || (!!view.guide?.active && !view.guide.done.bot);
       pet.set(view.pet);
       // The middle of the stage: your fighter, or your party's leader.
       const host = view.host;
