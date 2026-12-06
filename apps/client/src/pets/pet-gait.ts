@@ -1,7 +1,8 @@
 /**
- * How a pet gets about (owner, 5 Dec 2026): Sproutling and Quillpup fly
- * while their person moves and land when they stop; Shellkin walks on the
- * ground always. On the ground its feet stand on its shadow; in the air its
+ * How a pet gets about (owner, 5 Dec 2026): Sproutling flies while its
+ * person moves and lands when they stop; Shellkin and Quillpup walk on the
+ * ground always (Quillpup flew until 6 Dec: "nhím sao mà bay đc", a
+ * hedgehog can't fly). On the ground its feet stand on its shadow; in the air its
  * shadow stays on the ground, smaller, under it. By species (PETS[...].flies),
  * never by skin: a Legendary or Mythical skin's "float" makes a flier fly a
  * little higher, and stands on the ground like any other when it lands.

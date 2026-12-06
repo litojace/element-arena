@@ -51,7 +51,9 @@ export const PETS: Record<PetSpecies, PetSpeciesInfo> = {
     name: "Quillpup",
     power: "thorns",
     blurb: "A prickly pup that bites back for you.",
-    flies: true,
+    // It flew for a day; then the owner (6 Dec): "nhím sao mà bay đc", a
+    // hedgehog can't fly. It trots along on the ground, as Shellkin does.
+    flies: false,
   },
   shellkin: {
     name: "Shellkin",

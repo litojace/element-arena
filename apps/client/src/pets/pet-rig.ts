@@ -987,14 +987,6 @@ export class PetAnimator {
         P.armR.r -= (0.75 + beat * 0.55) * flying;
         P.top.r += Math.sin(t * 23) * 0.12 * flying;
       }
-      if (species === "quillpup") {
-        // Its big ears are its wings; arms tucked, tail streaming behind.
-        P.earL.r -= (0.3 + beat * 0.35) * flying;
-        P.earR.r += (0.3 + beat * 0.35) * flying;
-        P.armL.r += 0.35 * flying;
-        P.armR.r -= 0.35 * flying;
-        P.tail.r += (side ? 0.35 : 0.1) * flying;
-      }
     }
 
     // ---- its own moves ----

@@ -158,15 +158,20 @@ lifted every pet a pixel or two off its shadow.
 
 - **By species, not by skin** (`PETS[species].flies` in
   `packages/shared/src/pets.ts`, `pet-gait.ts`):
-  - **Sproutling and Quillpup fly** while their person moves, or while they
-    catch up. They spring up with a little crouch, rise in about 0.12 s and
-    hover about 7 px up with a slow bob. Sproutling beats its leafy arms
-    and its sprout flutters; Quillpup's big ears beat like wings, arms
-    tucked and tail streaming. Flying across, they lean into it.
+  - **Sproutling flies** while its person moves, or while it catches up.
+    It springs up with a little crouch, rises in about 0.12 s and hovers
+    about 7 px up with a slow bob, beating its leafy arms, its sprout
+    fluttering. Flying across, it leans into it.
+  - **Quillpup walks** (owner, 6 Dec: "hồi bữa t bảo cho pet nhím bay, thôi
+    giờ cho nó chạy ở dưới như rùa đi, vì nhím sao mà bay đc"). It flew
+    for a day, its ears beating like wings; now it trots on the ground as
+    Shellkin does, its shadow right under its feet, in the Plaza, matches
+    and the Shop's stage (no flight act there).
   - Their person stops: after 0.3 s (so a pause mid-walk doesn't count)
     they settle in about 0.2 s and land with a small squash, feet on their
     shadow. On their own errands (pet-roam.ts) and in a victory they walk.
   - **Shellkin walks**, always: feet stepping in time, its shadow under it.
+    So does Quillpup since 6 Dec.
 - **Legendary and Mythical "float" skins:** a flier in one flies a little
   higher (about 9 px against 7). Every pet stands on the ground when it
   lands. A floating tortoise read wrong, and a hovering pet's shadow never
