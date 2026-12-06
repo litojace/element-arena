@@ -2854,7 +2854,39 @@ export const joinSchema = identitySchema.extend({
     .trim()
     .toUpperCase()
     .regex(/^[A-Z2-9]{6}$/),
+  /** A locked room's password (ROOM_PASSWORD), checked on the server only. */
+  password: z.string().max(64).optional(),
 });
+/**
+ * A listed room's password: 4 to 16 characters, no line breaks. The server
+ * keeps only a salted hash of it (room-lock.ts) and never sends it on.
+ */
+export const ROOM_PASSWORD = { min: 4, max: 16 } as const;
+export const roomPasswordSchema = z
+  .string()
+  .min(ROOM_PASSWORD.min)
+  .max(ROOM_PASSWORD.max)
+  .regex(/^[^\u0000-\u001f\u007f]+$/);
+/**
+ * One room in the public list ("rooms-list"): a room its host listed when
+ * creating it (Rooms, owner 5 Dec 2026). Never the password, never the
+ * fighters picked in it.
+ */
+export interface RoomListing {
+  code: string;
+  /** The host's display name (the account's, already through the name rules). */
+  host: string;
+  mode: "duel" | "teams" | "ffa";
+  /** A Roulette room: random fighters each round. */
+  random?: boolean;
+  /** Players seated (bots not counted) and the most the room holds. */
+  players: number;
+  size: number;
+  /** Joining asks for the room's password. */
+  locked: boolean;
+  /** The match is on: watch it (when not locked), not join it. */
+  playing: boolean;
+}
 export const resumeSchema = z
   .object({ token: z.string().regex(/^[a-f0-9]{64}$/) })
   .strict();
@@ -3362,6 +3394,10 @@ export interface Snapshot {
    * Private rooms have no clock.
    */
   pickLeft?: number;
+  /** A room in the public list (Rooms): and whether it asks for a password. */
+  listing?: { locked: boolean };
+  /** A custom room a player made: its matches don't move rank. */
+  unranked?: boolean;
   activityEligible?: string[];
   arcade?: import("./arcade.js").ArcadeState;
   raid?: RaidState;
@@ -3625,6 +3661,10 @@ export interface Reply {
    * at once (you alone with bots), so there is no room to pick in.
    */
   started?: boolean;
+  /** "join" into a locked room: it needs a password (none, or a wrong one). */
+  password?: boolean;
+  /** "rooms-list": the rooms open to everyone. */
+  rooms?: RoomListing[];
 }
 export const normalize = (x: number, y: number): Vec => {
   const length = Math.hypot(x, y);

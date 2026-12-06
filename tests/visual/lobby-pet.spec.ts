@@ -350,12 +350,13 @@ test("no pet, no change; Take along and Put away show in the Lobby at once", asy
     await page.click('[data-ui-section="pets"]');
     await page.click('[data-pet-species="sproutling"]');
     await page.click('.pet-plans [data-pet-try="sproutling"]');
-    await expect(page.locator("[data-pet-hide]")).toBeVisible();
+    await expect(page.locator(".ui-panel-foot [data-fit-pets]")).toBeVisible();
     await expect(page.locator(".lobby-pet")).toHaveAttribute(
       "data-pet",
       "pet-sproutling-classic",
     );
-    // Put away: it goes.
+    // Put away (in My Pets): it goes.
+    await page.click(".ui-panel-foot [data-fit-pets]");
     await page.click("[data-pet-hide]");
     await expect(page.locator(".lobby-pet")).toHaveCount(0);
     await page.keyboard.press("Escape");

@@ -162,6 +162,8 @@
   gap: 1px;
 }
 :root[data-ui="poster"] .pr-clock-text b {
+  /* Clear of the line under it (docs/ui-themes.md, "Clearance"). */
+  margin-bottom: 0.15em;
   font: 400 clamp(16px, 4vh, 24px) / 1.05 var(--font-display);
   letter-spacing: 0.04em;
   text-transform: uppercase;
