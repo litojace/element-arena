@@ -119,7 +119,7 @@ export function rewardCard(
   const art =
     r.slot === "title"
       ? // In its tier's look, as it will show on you (title-tag.ts).
-        `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name))}</span>`
+        `<span class="reveal-title-art">${titleTag(r.title ?? r.name, titleColorOf(r.title ?? r.name), { wrap: true })}</span>`
       : itemPicture(r.id, champion, `reveal-${r.id}`);
   return `<div class="reveal-card" data-slot="${r.slot}" style="--reveal:${r.color ?? "#ffd76a"}"><div class="reveal-face reveal-back" aria-hidden="true"><span>?</span></div><div class="reveal-face reveal-front"><span class="reveal-slot">${escape(slotLabel(r.slot))}</span>${r.slot === "title" ? "" : tierChip(r.id)}<span class="reveal-art">${art}</span><b class="reveal-name">${escape(r.name)}</b><small class="reveal-source">${escape(r.source)}</small></div></div>`;
 }
