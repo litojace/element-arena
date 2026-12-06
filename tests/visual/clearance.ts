@@ -25,6 +25,7 @@ export async function clearanceProblems(page: Page): Promise<string[]> {
 type Found = {
   problem: string;
   box: { x: number; y: number; width: number; height: number };
+  debug?: string;
 };
 
 async function clearanceFound(page: Page): Promise<Found[]> {
@@ -80,9 +81,21 @@ async function clearanceFound(page: Page): Promise<Found[]> {
         const probe = document.createElement("span");
         probe.style.cssText =
           "display:inline-block;width:0;height:0;margin:0;padding:0;border:0;vertical-align:baseline";
-        n.parentNode!.insertBefore(probe, before ? n : n.nextSibling);
+        // In a flex or grid row the text is an item of its own: a plain
+        // span around it keeps the probe on the text's line.
+        if (!/flex|grid/.test(getComputedStyle(n.parentElement!).display)) {
+          n.parentNode!.insertBefore(probe, before ? n : n.nextSibling);
+          const y = probe.getBoundingClientRect().bottom;
+          probe.remove();
+          return y;
+        }
+        const wrap = document.createElement("span");
+        n.parentNode!.insertBefore(wrap, n);
+        wrap.append(n);
+        if (before) wrap.prepend(probe);
+        else wrap.append(probe);
         const y = probe.getBoundingClientRect().bottom;
-        probe.remove();
+        wrap.replaceWith(n);
         return y;
       };
       const range = document.createRange();
@@ -143,7 +156,8 @@ async function clearanceFound(page: Page): Promise<Found[]> {
             ss.position !== "absolute" &&
             ss.position !== "fixed"
           )
-            return sib;
+            // A list that scrolls slides under its heading on purpose.
+            return /auto|scroll/.test(ss.overflowY) ? null : sib;
           sib = dir < 0 ? sib.previousElementSibling : sib.nextElementSibling;
         }
         // A row's own neighbours are its parent's only in a column.
@@ -158,9 +172,29 @@ async function clearanceFound(page: Page): Promise<Found[]> {
       }
       return null;
     };
+    // A tilted card (the Lobby's) would measure by its tilted box, taller
+    // than its words: lay tilted things flat while measuring (at once: the
+    // card eases its transform).
+    const flat: [HTMLElement, string, string][] = [];
+    for (const e of document.querySelectorAll<HTMLElement>("body *")) {
+      const t = getComputedStyle(e).transform;
+      const m = /^matrix\(([^)]*)\)/.exec(t);
+      if (
+        m &&
+        m[1]
+          .split(",")
+          .map(Number)
+          .some((v, i) => (i === 1 || i === 2) && Math.abs(v) > 1e-6)
+      ) {
+        flat.push([e, e.style.transform, e.style.transition]);
+        e.style.setProperty("transition", "none", "important");
+        e.style.setProperty("transform", "none", "important");
+      }
+    }
     const out: {
       problem: string;
       box: { x: number; y: number; width: number; height: number };
+      debug: string;
     }[] = [];
     const around = (top: number, bottom: number, l: number, r: number) => ({
       x: Math.max(0, l - 12),
@@ -168,6 +202,12 @@ async function clearanceFound(page: Page): Promise<Found[]> {
       width: r - l + 24,
       height: bottom - top + 24,
     });
+    const dbg = (el: Element, o: Element) => {
+      const a = getComputedStyle(el),
+        b = getComputedStyle(o),
+        p = getComputedStyle(el.parentElement!);
+      return `fs ${a.fontSize} lh ${a.lineHeight} mt ${a.marginTop} pt ${a.paddingTop} mb ${a.marginBottom} | other mt ${b.marginTop} mb ${b.marginBottom} | parent ${el.parentElement!.className} ${p.display} gap ${p.rowGap}`;
+    };
     for (const el of document.querySelectorAll("body *")) {
       const texts = ownText(el);
       if (!texts.length || !visible(el)) continue;
@@ -180,19 +220,21 @@ async function clearanceFound(page: Page): Promise<Found[]> {
       if (inkBottom < 0 || inkTop > innerHeight) continue;
       const left = Math.min(...inks.map((i) => i.left)),
         right = Math.max(...inks.map((i) => i.right));
-      let text = texts.map((t) => t.textContent).join("").trim();
+      let text = texts
+        .map((t) => t.textContent)
+        .join("")
+        .trim();
       if (s.textTransform === "uppercase") text = text.toUpperCase();
       const across = (r: Box) => r.right > left + 1 && r.left < right - 1;
       const above = neighbour(el, -1);
       if (above) {
-        const ink = inkRects(above).filter(
-          (r) => across(r) && r.top < inkTop,
-        );
+        const ink = inkRects(above).filter((r) => across(r) && r.top < inkTop);
         const bottom = Math.max(...ink.map((r) => r.bottom), -Infinity);
         if (bottom > inkTop - 1)
           out.push({
             problem: `"${text}" (${name(el)}) rises into ${name(above)}: ${(bottom - inkTop + 1).toFixed(1)} px short`,
             box: around(inkTop - 20, inkBottom, left, right),
+            debug: dbg(el, above),
           });
       }
       const below = neighbour(el, 1);
@@ -205,8 +247,16 @@ async function clearanceFound(page: Page): Promise<Found[]> {
           out.push({
             problem: `"${text}" (${name(el)}) hangs into ${name(below)}: ${(inkBottom + 1 - top).toFixed(1)} px short`,
             box: around(inkTop, inkBottom + 20, left, right),
+            debug: dbg(el, below),
           });
       }
+    }
+    for (const [e, transform, transition] of flat) {
+      e.style.removeProperty("transform");
+      if (transform) e.style.transform = transform;
+      void e.offsetWidth;
+      e.style.removeProperty("transition");
+      if (transition) e.style.transition = transition;
     }
     return out;
   });
@@ -223,7 +273,9 @@ export async function expectClearance(page: Page, name: string) {
         .catch(() => {});
   expect
     .soft(
-      found.map((f) => f.problem),
+      found.map((f) =>
+        process.env.CLEARANCE_DEBUG ? `${f.problem} [${f.debug}]` : f.problem,
+      ),
       `${name}: stacked words touch`,
     )
     .toEqual([]);
