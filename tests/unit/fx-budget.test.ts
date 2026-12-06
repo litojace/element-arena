@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
 const TimeStep = require("phaser/src/core/TimeStep.js");
-import { Fx } from "../../apps/client/src/fx-engine";
+import { FX_WARM_FRAMES, Fx } from "../../apps/client/src/fx-engine";
 
 /** A stand-in scene whose frame events the test can fire itself. */
 function scene(width = 1000, height = 500, zoom = 1) {
@@ -274,5 +274,51 @@ describe("particle lifetimes with Phaser's real clock", () => {
     fills = 0;
     frame(() => {}, fx, 2000, 1000 / 60);
     expect(fills).toBe(0);
+  });
+});
+
+describe("the first additive draw happens before the fight", () => {
+  it("draws each effect picture additively in the first frames, then stops", () => {
+    const { s, frame } = scene();
+    const images: {
+      key: string;
+      blend?: number;
+      alpha?: number;
+      gone: boolean;
+    }[] = [];
+    s.add.image = (_x: number, _y: number, key: string) => {
+      const record: (typeof images)[number] = { key, gone: false };
+      images.push(record);
+      const img: any = new Proxy(
+        {},
+        {
+          get: (_t, name) => (value: number) => {
+            if (name === "setBlendMode") record.blend = value;
+            if (name === "setAlpha") record.alpha = value;
+            if (name === "destroy") record.gone = true;
+            return img;
+          },
+        },
+      );
+      return img;
+    };
+    const fx = new Fx(s);
+    // Both pictures, additive (1), too faint to change a pixel (< 1/255).
+    expect(images.map((i) => i.key).sort()).toEqual(["fx-glow", "fx-vignette"]);
+    for (const image of images) {
+      expect(image.blend).toBe(1);
+      expect(image.alpha).toBeGreaterThan(0);
+      expect(image.alpha).toBeLessThan(1 / 255);
+    }
+    // On show for the first frames, behind the briefing…
+    for (let i = 0; i < FX_WARM_FRAMES; i++) {
+      frame(() => {}, fx);
+      expect(images.every((image) => !image.gone)).toBe(true);
+    }
+    // …then gone, and not counted as effect work.
+    frame(() => {}, fx);
+    expect(images.every((image) => image.gone)).toBe(true);
+    expect(fx.stats.glows).toBe(0);
+    expect(images).toHaveLength(2);
   });
 });

@@ -86,6 +86,8 @@ export interface BurstOptions {
   shareGlow?: number;
 }
 const MAX_PARTICLES = 700;
+/** Frames the warm-up dots are drawn for (Fx.prewarm). */
+export const FX_WARM_FRAMES = 3;
 const TAU = Math.PI * 2;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const hash = (n: number) => {
@@ -247,6 +249,7 @@ export class Fx {
   private flashFill?: Phaser.GameObjects.Rectangle;
   private flashing = { start: 0, until: 0, color: 0xffffff, alpha: 0 };
   private frame = 0;
+  private warm: Phaser.GameObjects.Image[] = [];
   /** Seconds between rendered frames, before Phaser smooths/clamps delta. */
   private elapsed = 0;
   private used = 0;
@@ -270,10 +273,36 @@ export class Fx {
       softDepth: 3.55,
     };
     this.current = this.top;
+    this.prewarm();
     const ev = scene.events;
     ev.on(PRE_UPDATE, this.begin, this);
     ev.on(POST_UPDATE, this.end, this);
     ev.once(SHUTDOWN, this.destroy, this);
+  }
+
+  /**
+   * Draw each effect picture once, additively, in the scene's first frames
+   * (behind the briefing and the countdown), as a dot too faint to show.
+   *
+   * Until an effect appears a fight draws with normal blending only, so the
+   * first hit was the first additive draw of the match: the graphics driver
+   * builds its drawing state for that blend then, and first hands the
+   * effect pictures to the GPU, in the middle of the fight. Measured in
+   * Chromium on a software GPU: the frame after the first basic attack
+   * waited 100 ms for it on four cores and 280–600 ms on one, once per
+   * match (#1009). Normal and additive are the only blends a fight uses.
+   */
+  private prewarm() {
+    for (const key of ["fx-glow", "fx-vignette"])
+      this.warm.push(
+        this.scene.add
+          .image(1, 1, key)
+          .setBlendMode(ADD)
+          .setDepth(-5)
+          // A pixel wide and under 1/255 of light: drawn, never seen.
+          .setDisplaySize(1, 1)
+          .setAlpha(0.003),
+      );
   }
 
   private begin(time: number) {
@@ -282,6 +311,10 @@ export class Fx {
       this.frame > 0 && Number.isFinite(gap) && gap > 0 ? gap / 1000 : 0;
     this.time = time;
     this.frame++;
+    if (this.warm.length && this.frame > FX_WARM_FRAMES) {
+      for (const dot of this.warm) dot.destroy();
+      this.warm.length = 0;
+    }
     this.used = 0;
     this.usedFloor = 0;
     this.usedSoft = 0;
@@ -432,6 +465,7 @@ export class Fx {
       ...(this.vignette ? [this.vignette] : []),
       ...(this.wash ? [this.wash] : []),
       ...(this.flashFill ? [this.flashFill] : []),
+      ...this.warm,
       ...this.glows,
       ...this.floorGlows,
       ...this.softs,
