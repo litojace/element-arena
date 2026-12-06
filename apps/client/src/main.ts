@@ -1845,7 +1845,8 @@ let pickSkillOpen: import("./skills-window").SkillSlot | "combo" | undefined;
 let pickSheetFailed = false;
 /** Draw the pick room once its sheet is in, if a PvP room still waits. */
 function pickSheetRedraw() {
-  if (state?.phase === "lobby" && !state.raid && myId) renderRoom(false);
+  if (state?.phase === "lobby" && !state.raid && myId)
+    renderRoom(false);
 }
 /** The seat whose pet note is open in the pick room (a tap on its pet). */
 let pickPetOpen: string | undefined;
