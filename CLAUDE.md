@@ -309,10 +309,18 @@ outline: only the dark edge showing past the colour thins.
   drawn at the old widths (outlines 2–5). Tested by
   `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
   "Drawing a den").
-- **PvP courts, raid arenas, the Spire and the Plaza stay as they are**
-  (owner, 6 Dec: "như vậy là đẹp rồi"; for the Plaza, "nếu không có khác
-  biệt thì đừng sửa gì", since a thinner pen made no visible difference).
-  They keep their current widths: don't thin them.
+- **The Plaza's trees, bushes and boulders: 0.6** (owner, 6 Dec), the
+  dens' pen. `TREE_LINE` in `apps/client/src/hub-art/tree-line.ts`, applied
+  in `hub-art/gfx.ts` to each canopy's and bush's rim (filled discs past
+  each leaf ball, drawn as `r + rim(offset)`), the pines' outline, the
+  trunks' outline and the boulders' outline (`rim(width)`). Tested by
+  `tests/unit/tree-line.test.ts` (docs/hub-redesign/PLAN.md, "Line
+  weights").
+- **PvP courts, raid arenas, the Spire and the Plaza (except its trees,
+  bushes and boulders) stay as they are** (owner, 6 Dec: "như vậy là đẹp
+  rồi"; for the rest of the Plaza, "nếu không có khác biệt thì đừng sửa
+  gì", since a thinner pen made no visible difference). They keep their
+  current widths: don't thin them.
 
 ## Rewards: worth the player's effort
 
