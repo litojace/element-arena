@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import { openHub, settle, snap } from "./helpers";
+import { openHub, openPlayPanel, settle, snap } from "./helpers";
 import { exposeAccount } from "./shop-server";
 import { ISLAND, setInsets } from "./ui-measure";
 
@@ -121,8 +121,7 @@ for (const size of SIZES)
       if (size.island) await setInsets(page, ISLAND);
 
       // Join or watch (#724): the two captions dim, "ABC123" fainter.
-      await page.click("#lobby-mode");
-      await page.click('#lobby-mode-menu [data-lobby-action="more-play"]');
+      await openPlayPanel(page);
       await expect(page.locator("#code")).toBeVisible();
       await settle(page);
       const join = await noBlue(page, ".room-panel", "Join or watch");

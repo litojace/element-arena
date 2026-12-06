@@ -59,6 +59,7 @@ export type LobbyMode =
   | "duel"
   | "teams"
   | "ffa"
+  | "roulette"
   | "raid"
   | "bot-easy"
   | "bot-normal"
@@ -128,6 +129,12 @@ export const LOBBY_MODES: readonly {
     label: t("hub.mode.ffa"),
     hint: t("hub.mode.ffa.hint"),
     icon: "target",
+  },
+  {
+    id: "roulette",
+    label: t("hub.modes.roulette"),
+    hint: t("hub.modes.tag.random"),
+    icon: "shuffle",
   },
   {
     id: "raid",
@@ -203,7 +210,7 @@ export function partyLobbyMode(mode: LobbyMode, size: number): LobbyMode {
     return mode;
   return size === 2 ? "duel" : size === 3 ? "ffa" : "teams";
 }
-function saveLobbyMode(mode: LobbyMode) {
+export function saveLobbyMode(mode: LobbyMode) {
   try {
     localStorage.setItem(MODE_KEY, mode);
   } catch {
@@ -406,15 +413,6 @@ const hex = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
  */
 const POSTER_FIELD: Partial<Record<string, string>> = { voltkit: "#f3e53b" };
 
-/** A mode's name: a bot match's level in its colour, with its pips. */
-const modeLabel = (m: (typeof LOBBY_MODES)[number]) =>
-  m.ai ? t("hub.mode.vsAi", { level: aiLevelMark(m.ai) }) : m.label;
-
-function modeButton(mode: LobbyMode, introRounds?: number, partySize = 0) {
-  const m = LOBBY_MODES.find((x) => x.id === mode)!;
-  return `<span class="lobby-mode-icon">${menuIcon(m.icon)}</span><span class="lobby-mode-text"><b>${modeLabel(m)}</b><small>${modeHint(m, introRounds, partySize).replace(/ · /g, "\u00a0· ")}</small></span><span class="lobby-mode-caret" aria-hidden="true">▴</span>`;
-}
-
 const lookData = (look: RaidLoadout | undefined) =>
   encodeURIComponent(JSON.stringify(look ?? {}));
 /**
@@ -541,10 +539,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     { passive: true },
   );
   let mode = savedLobbyMode(options.firstMatchDone);
-  let partySize = 0;
   /** Your level and short first matches, as the last update had them. */
   let level: number | undefined;
-  let introRounds: number | undefined;
   const lockedAction = (action: LobbyAction | undefined) => {
     const feature = action && ACTION_FEATURE[action];
     return feature && featureLocked(feature, level) ? feature : undefined;
@@ -553,17 +549,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     const feature = m && MODE_FEATURE[m];
     return feature && featureLocked(feature, level) ? feature : undefined;
   };
-  /** Show only the modes this party can play (modeListed). */
-  const listModes = () =>
-    layer
-      .querySelectorAll<HTMLElement>("#lobby-mode-menu [data-lobby-mode]")
-      .forEach((b) => {
-        b.hidden = !modeListed(
-          b.dataset.lobbyMode as LobbyMode,
-          partySize,
-          mode,
-        );
-      });
   /** Fighter + worn skin + stage now drawn on the stage. */
   let artKey: string | undefined;
   /** The rank chip as drawn (rankChipKey). */
@@ -609,14 +594,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 </nav>
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
 <div class="lobby-play">
-  <div class="lobby-mode-menu" id="lobby-mode-menu" role="menu" aria-label="${t("hub.mode.menu")}" hidden>${LOBBY_MODES.map(
-    (m) =>
-      `<button type="button" role="menuitemradio" data-lobby-mode="${m.id}" aria-checked="${m.id === mode}">${menuIcon(m.icon)}<span><b>${modeLabel(m)}</b><small>${m.hint}</small></span></button>`,
-  ).join(
-    "",
-  )}<button type="button" role="menuitem" class="lobby-mode-more" data-lobby-action="more-play">${menuIcon("enter")}<span><b>${t("hub.mode.more")}</b><small>${t("hub.mode.more.hint")}</small></span></button></div>
   <p class="lobby-golden" id="lobby-golden" role="status" title="${t("hub.golden.title")}" hidden></p>
-  <button type="button" class="lobby-mode" id="lobby-mode" aria-haspopup="menu" aria-expanded="false" aria-controls="lobby-mode-menu">${modeButton(mode)}</button>
   <button type="button" class="lobby-play-button" id="lobby-play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.93l10-6.4a1.1 1.1 0 0 0 0-1.86l-10-6.4A1.1 1.1 0 0 0 8 5.6z"/></svg><span>${t("hub.play")}</span></button>
 </div>`;
   document.body.append(layer);
@@ -672,16 +650,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   showGolden();
   const goldenTimer = setInterval(showGolden, 15_000);
-  const menu = $("lobby-mode-menu"),
-    modeToggle = $<HTMLButtonElement>("lobby-mode");
-  const setMenu = (open: boolean) => {
-    menu.hidden = !open;
-    modeToggle.setAttribute("aria-expanded", String(open));
-    if (open)
-      menu
-        .querySelector<HTMLButtonElement>(`[data-lobby-mode="${mode}"]`)
-        ?.focus({ preventScroll: true });
-  };
   let bubbleTimer: ReturnType<typeof setTimeout> | undefined;
   let armTimer: ReturnType<typeof setTimeout> | undefined;
   /** Put away a seat's Kick. */
@@ -896,31 +864,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       .lobbyAction as LobbyAction | undefined;
     const step =
       target.closest<HTMLElement>("[data-lobby-step]")?.dataset.lobbyStep;
-    const pick = target.closest<HTMLElement>("[data-lobby-mode]")?.dataset
-      .lobbyMode as LobbyMode | undefined;
-    if (target.closest("#lobby-mode")) return setMenu(menu.hidden);
-    // A tap anywhere else closes the menu, and so does its own "Join or
-    // watch", which opens the play drawer over it.
-    if (!target.closest("#lobby-mode-menu") || action) setMenu(false);
-    if (pick) {
-      // A mode still locked at your level stays unpicked: when it opens.
-      const locked = lockedMode(pick);
-      if (locked) {
-        setMenu(false);
-        return options.onLocked?.(locked);
-      }
-      mode = pick;
-      saveLobbyMode(mode);
-      modeToggle.innerHTML = modeButton(mode, introRounds, partySize);
-      menu
-        .querySelectorAll<HTMLElement>("[data-lobby-mode]")
-        .forEach((b) =>
-          b.setAttribute("aria-checked", String(b.dataset.lobbyMode === mode)),
-        );
-      setMenu(false);
-      modeToggle.focus({ preventScroll: true });
-      return;
-    }
     // Kick, on the leader's stage: a tap on a member's seat shows it, a
     // tap on Kick removes them; any other tap puts it away.
     const kick = target.closest<HTMLElement>("[data-lobby-kick]");
@@ -973,12 +916,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       unfold(null);
       return;
     }
-    if (event.key === "Escape" && !menu.hidden) {
-      // Handled: an open hub panel (ui/hub-panel.ts) stays open.
-      event.preventDefault();
-      setMenu(false);
-      modeToggle.focus({ preventScroll: true });
-    }
   };
   layer.addEventListener("keydown", onKey);
   // A dialog, a full-screen drawer or a full hub panel covers the Lobby: its
@@ -986,7 +923,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // the device, and resume when it closes. A sheet leaves the Lobby showing.
   const syncCovered = () => {
     const covered = !!document.querySelector(
-      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving])",
+      // PLAY's mode screen too: it hides the Lobby, which rests meanwhile
+      // (play-modes.ts).
+      "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes",
     );
     layer.classList.toggle("is-covered", covered);
     // The den (lobby-dens.css) also rests under a sheet, and for a few
@@ -1167,9 +1106,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
    * urgent one steps aside: Missions (the rail's badge still counts them). Where only one card fits, a new zone keeps the Spire card
    * over the Journey or guide card; otherwise the Journey stays (the Spire
    * is still a tap away on Raids).
-   * On a narrow phone the cards' lines and the mode's hint take two lines
+   * On a narrow phone the cards' lines take two lines
    * (lobby.css); before any card steps aside they go back to one, cut
-   * with "…" (lobby-cards-tight, lobby-mode-tight): a whole line is worth
+   * with "…" (lobby-cards-tight): a whole line is worth
    * less than Missions. Once the cards that must step aside have, each
    * takes its two lines back if they fit.
    * Measured once after an update or a resize, never per frame.
@@ -1194,11 +1133,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       spireCardEl,
     ])
       card.classList.remove("is-squeezed");
-    layer.classList.remove(
-      "lobby-cards-tight",
-      "lobby-mode-tight",
-      "lobby-spire-tight",
-    );
+    layer.classList.remove("lobby-cards-tight", "lobby-spire-tight");
     // The mode button's height moves PLAY's block, so read it each time.
     const limit = () =>
       layer.querySelector(".lobby-play")!.getBoundingClientRect().top - 8;
@@ -1211,7 +1146,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         ),
       );
     const over = () => bottom() > limit();
-    if (over()) layer.classList.add("lobby-cards-tight", "lobby-mode-tight");
+    if (over()) layer.classList.add("lobby-cards-tight");
     // The Spire's card gives up its ladder and caption before any card
     // steps aside (its headline and tower still say it).
     if (over()) layer.classList.add("lobby-spire-tight");
@@ -1220,13 +1155,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       card.classList.add("is-squeezed");
     }
     // With a card aside there may be room again: for the Spire card whole,
-    // then two lines for the mode's hint (every mode's is cut on one
-    // line), then for the cards' lines.
-    for (const tight of [
-      "lobby-spire-tight",
-      "lobby-mode-tight",
-      "lobby-cards-tight",
-    ]) {
+    // then for the cards' lines.
+    for (const tight of ["lobby-spire-tight", "lobby-cards-tight"]) {
       if (!layer.classList.contains(tight)) continue;
       layer.classList.remove(tight);
       if (over()) layer.classList.add(tight);
@@ -1323,7 +1253,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (key === lockKey) return;
     lockKey = key;
     level = view.level;
-    introRounds = view.introRounds;
     const mark = (
       b: HTMLElement,
       feature: Feature,
@@ -1353,28 +1282,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
           b.querySelector<HTMLElement>(".lobby-rail-icon")!,
         );
     }
-    for (const m of LOBBY_MODES) {
-      const b = menu.querySelector<HTMLElement>(`[data-lobby-mode="${m.id}"]`);
-      if (!b) continue;
-      const small = b.querySelector("small");
-      const hint = modeHint(m, introRounds, partySize);
-      if (small && small.textContent !== hint) small.textContent = hint;
-      const feature = MODE_FEATURE[m.id];
-      // Under the mode's name, where its hint was: the row keeps its height.
-      if (feature)
-        mark(
-          b,
-          feature,
-          m.label,
-          b.querySelector<HTMLElement>(":scope > span")!,
-        );
-    }
-    modeToggle.innerHTML = modeButton(mode, introRounds, partySize);
   };
   return {
     update(view) {
-      partySize = view.partySize;
-      listModes();
       // The middle of the stage: your fighter, or your party's leader.
       const host = view.host;
       const character = host?.character ?? view.character;
@@ -1397,7 +1307,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // the stage doesn't move on a short phone).
       // You lead: the same crown under your own fighter, "♛ You".
       const crown = host ? host.name : view.leading ? t("hub.seat.you") : "";
-      $("lobby-host-name").textContent = crown ? `♛ ${crown}` : "";
+      const hostName = crown
+        ? `<b class="lobby-crown" aria-hidden="true">♛</b>${escape(crown)}`
+        : "";
+      const hostEl = $("lobby-host-name");
+      if (hostEl.innerHTML !== hostName) hostEl.innerHTML = hostName;
       // Your rank: not under a leader's fighter, where it would read as theirs.
       const rank = host ? null : (view.rank ?? null);
       const chipKey = rankChipKey(rank);

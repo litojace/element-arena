@@ -595,12 +595,12 @@
 :root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card {
   grid-template-columns: minmax(0, 1fr);
   padding-left: 48px;
-  border-color: #a98bf0;
+  border-color: var(--mode-spire);
   background: var(--ink);
-  box-shadow: 6px 6px 0 #5b3fa0;
+  box-shadow: 6px 6px 0 var(--mode-spire-deep);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card:active {
-  box-shadow: 2px 2px 0 #5b3fa0;
+  box-shadow: 2px 2px 0 var(--mode-spire-deep);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-art {
   position: absolute;
@@ -615,7 +615,7 @@
   filter: drop-shadow(2px 2px 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink));
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-card-kicker {
-  background: #a98bf0;
+  background: var(--mode-spire);
   color: var(--ink);
 }
 :root[data-ui="poster"] .lobby-layer .lobby-spire-card b {
@@ -883,70 +883,7 @@
   .lobby-spire-card::after {
   animation: none;
 }
-/* mode + play */
-:root[data-ui="poster"] .lobby-layer .lobby-mode {
-  width: calc(100% - 6px);
-  background: var(--paper);
-  border: 3px solid var(--ink);
-  border-radius: 0;
-  box-shadow: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-icon {
-  background: var(--ink);
-  border-radius: 0;
-  border: 0;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-icon svg {
-  color: var(--el);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-text b {
-  color: var(--ink);
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-/* The mode's name is one line cut at its box (lobby.css), and a line of 1
-   cut off the marks other languages set above their capitals (ĐẤU NHANH
-   read ĐAU NHANH, RÁPIDA read RAPIDA). Room above them, the line where it
-   was. English keeps its box. */
-:root[data-ui="poster"]:not(:lang(en)) .lobby-layer .lobby-mode-text b {
-  padding-top: 0.3em;
-  margin-top: -0.3em;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-text small {
-  color: #333;
-  font-family: var(--font-body);
-  font-weight: 600;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode-caret {
-  color: var(--ink);
-}
-/* A bot's level on the cream mode box. The look underneath's light green,
-   amber and red are made for a dark ground: on a light box EASY read at
-   1.9:1 and its empty pips not at all (UI audit, 27 Nov 2026). These are
-   the same three hues at 5:1 on the cream; the mode menu's dark rows keep
-   the light ones. */
-:root[data-ui="poster"] .lobby-layer .lobby-mode .ai-level {
-  --ai: #137236;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-mode
-  .ai-level[data-ai-level="normal"] {
-  --ai: #a04a08;
-}
-:root[data-ui="poster"]
-  .lobby-layer
-  .lobby-mode
-  .ai-level[data-ai-level="hard"] {
-  --ai: #c2182f;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-mode .ai-pips > i:not(.on) {
-  background: color-mix(in srgb, var(--ai) 35%, transparent);
-}
-
+/* play */
 :root[data-ui="poster"] .lobby-layer .lobby-play::before {
   display: none;
 }
@@ -1063,26 +1000,10 @@
   :root[data-ui="poster"] .lobby-layer .lobby-card small {
     letter-spacing: -0.01em;
   }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text b {
-    letter-spacing: 0.03em;
-  }
 }
-/* A phone held sideways: the mode's hint takes two lines there (lobby.css),
-   so the box gives its 3 px frame back to the words; a card's count and
-   its timer stack when they don't fit side by side. */
+/* A phone held sideways: a card's count and its timer stack when they
+   don't fit side by side. */
 @media (max-height: 500px) {
-  :root[data-ui="poster"] .lobby-layer .lobby-mode {
-    border-width: 2px;
-  }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text {
-    gap: 1px;
-  }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text b {
-    font-size: calc(13px * var(--text-scale, 1));
-  }
-  :root[data-ui="poster"] .lobby-layer .lobby-mode-text small {
-    line-height: 1.1;
-  }
   :root[data-ui="poster"] .lobby-layer .lobby-card-row {
     flex-wrap: wrap;
     gap: 0 8px;
@@ -1142,10 +1063,9 @@
 }
 
 /* Golden Hour (golden-hour.ts; lobby-screen.ts showGolden): a strip over
-   the mode and PLAY from a few hours before it starts to its end. Ink and
-   gold while it waits, gold and ink while it's on, leaning like PLAY. It
-   sits in the gap over the mode button, outside the stack: in it, it
-   squeezed the mode button's hint into "…". */
+   PLAY from a few hours before it starts to its end. Ink and gold while it
+   waits, gold and ink while it's on, leaning like PLAY. It sits above
+   PLAY, outside its block. */
 :root[data-ui="poster"] .lobby-layer .lobby-golden {
   position: absolute;
   right: 6px;
