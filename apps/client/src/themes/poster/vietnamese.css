@@ -92,9 +92,15 @@
    room to stay at least 1 px clear (docs/ui-themes.md, "Clearance";
    tests/visual/clearance.ts finds a touch on every language spec's
    screens). */
-/* Under a band or a kicker: the room taken back from the margin is less. */
+/* Under a band or a kicker: the room taken back from the margin is less.
+   A footer's name under its rarity too: CI's renderer left "MẦM SƯƠNG"
+   in the Pets footer 1.0 px clear at 1440 (6 Dec). */
 :root[data-ui="poster"]:lang(vi)
-  :is(.ui-tile > .ui-tile-name, .fit-stage-info > .fit-stage-name) {
+  :is(
+    .ui-tile > .ui-tile-name,
+    .fit-stage-info > .fit-stage-name,
+    .fit-foot-text > .ui-h
+  ) {
   margin-top: -0.45em;
 }
 /* A panel's title under its kicker: it no longer sits higher (kit.css),

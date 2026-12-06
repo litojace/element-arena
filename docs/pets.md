@@ -158,43 +158,124 @@ lifted every pet a pixel or two off its shadow.
 
 - **By species, not by skin** (`PETS[species].flies` in
   `packages/shared/src/pets.ts`, `pet-gait.ts`):
-  - **Sproutling and Quillpup fly** while their person moves, or while they
-    catch up. They spring up with a little crouch, rise in about 0.12 s and
-    hover about 7 px up with a slow bob. Sproutling beats its leafy arms
-    and its sprout flutters; Quillpup's big ears beat like wings, arms
-    tucked and tail streaming. Flying across, they lean into it.
-  - Their person stops: after 0.3 s (so a pause mid-walk doesn't count)
-    they settle in about 0.2 s and land with a small squash, feet on their
-    shadow. On their own errands (pet-roam.ts) and in a victory they walk.
+  - **Sproutling flies, all the time** (owner, 6 Dec: "cho nó bay hẳn luôn
+    với cử động riêng hợp với năng lực bay"). It hovers about 5 px up
+    (`PET_FLIGHT.hoverHeight`, ×0.85) even while its person stands, with a
+    slow bob, its leafy arms beating slowly and wide like little wings and
+    a gentle sway; while they go it rises to about 7 px, beating fast and
+    leaning into it. It never lands, so it never squashes on landing. Until
+    6 Dec it flew only while its person moved and landed when they stopped.
+  - **Quillpup walks** (owner, 6 Dec: "hồi bữa t bảo cho pet nhím bay, thôi
+    giờ cho nó chạy ở dưới như rùa đi, vì nhím sao mà bay đc"). It flew
+    for a day, its ears beating like wings; now it trots on the ground as
+    Shellkin does, its shadow right under its feet, in the Plaza, matches
+    and the Shop's stage (no flight act there).
   - **Shellkin walks**, always: feet stepping in time, its shadow under it.
-- **Legendary and Mythical "float" skins:** a flier in one flies a little
-  higher (about 9 px against 7). Every pet stands on the ground when it
-  lands. A floating tortoise read wrong, and a hovering pet's shadow never
-  met its feet. Its rarity still shows in its glow, trail and shimmer.
-- **Standing**, a pet moving part by part has no lift at all: its body
-  breathes and bobs by itself and its feet stay on its shadow. As one
-  picture (Low graphics, a far crowd), a flier's "hop" skin hops now and
-  then; a walker never leaves the ground.
-- **Its shadow stays on the ground** under it, smaller and fainter as it
-  rises.
-- **With Reduce motion** no pet leaves the ground.
+- **Legendary and Mythical "float" skins:** a flier in one hovers and flies
+  a little higher (about 7 and 9 px against 5 and 7). A walker in one stands
+  on the ground: a floating tortoise read wrong. Its rarity still shows in
+  its glow, trail and shimmer.
+- **A walker standing**, moving part by part, has no lift at all: its body
+  breathes and bobs by itself and its feet stay on its shadow.
+- **Its shadow stays on the ground** under it, smaller and fainter the
+  higher it is: in the Lobby a flier's shadow is 0.4 of the pet's box, not
+  0.52, and fainter (`.lobby-pet-shadow[data-flies]`); on the Shop's stage
+  drawn as one picture, its figure floats 11 units up and its shadow is
+  three-quarters size (`.pet-flies`).
+- **With Reduce motion** a flier hovers at its fixed height, without its
+  bob; a walker stays on the ground.
+- **Everywhere:** the Lobby, the Plaza, matches and the Shop's stage. The
+  pick-room badge is a still picture.
+
+### Each species' own moves (6 Dec 2026)
+
+The owner: "cho 2 con kia bộ cử động/hành động riêng luôn nha". Each
+species has its own walk, idle moves, tap reaction and power moment
+(`PET_MOVES` in `pet-rig.ts`), the same in the Lobby, the Plaza, matches and
+the Shop's stage:
+
+| Species    | Walk                                                       | Idle                                                    | Tap                                              | Power                  |
+| ---------- | ---------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------ | ---------------------- |
+| Sproutling | flies: a slow flutter hovering, fast flying                | looks about, wags its sprout, stretches, flutters       | a hop, a cheer or a giggle                       | Mend: a cheer (a jump) |
+| Quillpup   | a scurry (a stride every 1.15 lengths), quills ruffling    | noses about, ruffles its quills, stretches              | curls into a spiky ball, shakes it off or sniffs | Thorns: the spiky ball |
+| Shellkin   | a slow plod (a stride every 2.4 lengths), its head bobbing | looks about, pulls its head in and peeks out, stretches | tucks into its shell, a happy hug or a sniff     | Guard: into its shell  |
+
+- New tricks: `curl` (head and paws in, ears flat, eyes shut, quills up
+  all round, a rock), `shake` (a shake-off, nose to tail, dying away) and
+  `tuck` (head and legs into the shell, a moment there, then a peek out).
+  New idle moves: `nose`, `ruffle` and `flutter`.
+- A tap goes through its species' tap moves in turn, never a spin: the
+  Plaza's tap, the Lobby's (a tap on your fighter: its tap move; the fourth
+  tap its power move) and a newly picked skin on the Shop's stage.
+- Its moves while it waits (the Lobby's every 10 to 16 s, the Shop's
+  stage's every 4 to 7 s) are its species' `show` list.
+- In a match its power going off plays its power move: Sproutling still
+  jumps; Quillpup curls and Shellkin tucks in place.
+- With Reduce motion a match, the Plaza and the Lobby keep their still
+  poses (no tricks), as before.
 - **Size** (owner, 5 Dec: "giảm kích cỡ pet đi theo tướng xuống 1 tí xíu để
   tiết kiệm space"; option C of four): a following pet is 85% of its old
   size (`PET_FOLLOW_SCALE`): 44 px in the Plaza (was 52) and 37 px in a match
   (was 44). Its shadow, flight and steps scale with it. The Shop's stage
   keeps its own size.
-- **Shellkin's shadow** (owner, 5 Dec: "chỉnh bóng rùa cho hợp lý với kích
-  cỡ của nó", then "bóng nó nhìn còn hơi xa chân"): as wide as its shell
-  stands and centred under it in each view (`SHELLKIN_SHADOW` in
-  `pet-art.ts`). Its shell's foot spans 12.5–87.5 of the box's 100 from
-  the front and 24.5–97.75 from the side, where the old shadow was 66 wide
-  and centred. The shadow sits under the shell, its centre 0.7 of its depth
-  above the feet, so the feet stand in it and only its rim shows past the
-  toes. Sproutling's and Quillpup's shadows keep their old size, now in the
-  art's units so they scale with the pet.
+- **Shellkin's shadow** is its shell's on the floor, the same everywhere
+  a pet stands (owner, 5 Dec: the Lobby's "B4", then "dùng chung cho
+  tiện" for the Plaza, the Shop and matches). It is a little wider than the
+  shell: 90 of the box's 100 from the front, 1.2 times the shell's foot in
+  each view (`SHELLKIN_SHADOW` in `pet-art.ts`, which shifts it back under
+  the shell from the side). It is 4 wide to 1 deep everywhere
+  (`SHELLKIN_SHADOW_ASPECT`), its own depth rather than each place's
+  ground depth: a match's ground is seen nearly from above, and a shadow
+  that deep rose behind the shell, over its top. Its feet stand inside it, and its front
+  edge reaches 5 units past them (`SHELLKIN_SHADOW_FRONT`), so the shell
+  reads as shading the floor round it. The Lobby draws the same shape in CSS
+  (`.lobby-pet-shadow[data-species="shellkin"]`). Sproutling's and
+  Quillpup's shadows keep their old size, now in the art's units so they
+  scale with the pet.
 - **Tests:** `tests/unit/pet-gait.test.ts`, and in
   `tests/visual/plaza-pets.spec.ts` "fliers fly while you walk and land
   when you stop; a Shellkin walks" at the four sizes.
+
+## Sharp, on its shadow, with its effects (6 Dec 2026)
+
+The owner's notes of 6 Dec, all four places (the Lobby, the Plaza, the
+Shop and matches):
+
+- **Sproutling stands on its shadow.** Its drawing's feet ended at 89.5,
+  2.5 units over the ground (92), so it floated over its shadow everywhere;
+  Quillpup's end at 93.25 and Shellkin's at 91.5. `PET_STAND_DROP`
+  (`pet-art.ts`) moves Sproutling's drawing down 2.5 units, and its
+  skeleton with it (`pet-rig.ts` `skeletonFor`), so its joints stay where
+  they were on it. It still flies while its person moves (above).
+- **Painted as finely as it shows** (the owner: low resolution, outlines
+  jagged). Every pet was painted at 1.6 px a unit (160 px for its box), and
+  the Lobby's and the Shop's pets were stretched over 2.6 to 7.5 device
+  pixels a unit on a 3× phone. `pet-paint.ts` now paints at 1.6, 2.4, 3.2,
+  4.8 or 6.4 px a unit (`petPaintRes`), and each place asks for what it
+  shows:
+  - the Shop's stage: its canvas at the screen's ratio (up to 3×, was 2×);
+  - the Lobby: its canvas (up to 480 px), painted again finer if it grows;
+  - the Plaza: 2.4 on a sharp screen, as fine as its fighters' pictures
+    (`spriteScale`);
+  - matches: 1.6, as before. A pet there is about 37 world px, and finer
+    textures would only cost memory.
+    A fine paint is cut a view at a time, so it never holds one huge sheet.
+- **A tap hops, never spins**: the Plaza's taps no longer include a spin,
+  and the Shop's stage no longer turns its pet to its sides.
+- **Effects everywhere.** A skin's glow (Legendary and up; a Mythical's
+  turns between its body's two colours) and particles (Epic and up) showed
+  only on the Shop's svg. `pet-fx.ts` paints them once per skin into small
+  pictures and draws them on the Lobby's and the Plaza's canvases: the glow
+  behind the pet, the particles rising round it one after another as in
+  the Shop, a little larger over a lit floor. With Reduce motion or as one
+  picture (Low graphics, a far crowd) they stand still: the glow steady,
+  each particle at its spot. Matches already draw theirs through the
+  effects engine (below). The pick-room badge is another session's work.
+- **Tests:** `tests/unit/pet-polish.test.ts`, and in
+  `tests/visual/pets.spec.ts` "every pet's feet reach the ground in every
+  view" (every skin and view between 91 and 94: it failed on Sproutling at
+  89.5 before) and "the stage's pet is painted as finely as a 3× phone shows
+  it".
 
 ## In battle
 
@@ -346,7 +427,8 @@ others open when they tap you (owner, 4 Dec 2026).
   - part by part, like a fighter (below), on top of its skin's motion (a
     bob, a hop, a float, a sway or a wiggle);
   - 44 Plaza px, about half a fighter (`PET_FOLLOW_SCALE`, above);
-  - no particles or glows;
+  - its skin's glow and particles, as in the Shop (`pet-fx.ts`; below,
+    "Effects everywhere");
   - with Reduce motion it is one still picture, and still follows. At
     Low graphics, and beyond the dozen pets nearest you, it is one
     picture with its skin's motion.
@@ -494,6 +576,18 @@ that fit it (`eyeSprout`, `eyeQuill`, `eyeShell` in `pet-bodies.ts`):
   eyes in every view with a face (a brow doesn't count).
 
 ### Accessories that fit (5 Dec 2026)
+
+- **Honeybee, redrawn** (owner, 6 Dec: "nhìn 4 góc hơi kì và đường sọc
+  đen ngang người hơi che bộ phận cơ thể"). Its four wings stuck out at its
+  four corners, and its two black stripes crossed its face, blush, mouth and
+  arms. Now (`beeWing`, `beeStripes` in `pet-art.ts`):
+  - one pair of wings set high on its back and rising behind it, on each
+    side a big teardrop wing over a small one from the same root, a vein
+    in each. They read as one shape from the front, the side and behind,
+    and flap from their root (`ACC_PIVOT`);
+  - two thin, softer stripes (its dark brown, not black) low on its belly,
+    curved to its roundness, clear of its face, blush, mouth and arms.
+  - `tests/unit/pet-polish.test.ts` checks both in every view.
 
 Some skins wore odd-looking accessories (owner, 5 Dec 2026: "nhiều skin
 pet thiết kế lạ lùng phụ kiện weird quá như con rùa captain scarf rồi
@@ -763,8 +857,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
 
 ### Playing in the Plaza
 
-- **Tap a pet** (yours or anyone's): it does a trick (a hop, a spin, a
-  cheer or a giggle, in turn), and its name shows over it for 2.4 s, with
+- **Tap a pet** (yours or anyone's): it does a trick (a hop, a cheer or a
+  giggle, in turn; never a spin round since 6 Dec: the owner liked the hop
+  and didn't need the turn), and its name shows over it for 2.4 s, with
   a little sparkle. This is only on your screen. It opens no card. The
   name is bare words in its rarity's colour behind a rarity diamond, with
   the thin dark outline the Plaza's names have; it sat in a dark pill until
@@ -826,9 +921,10 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
   ngoài plaza"): the same rig and painted parts as the Plaza
   (`pet-stage-rig.ts`), on a canvas over the stage's svg.
   - It breathes, blinks, looks about and fidgets. Every 4–7 s it does one
-    thing: turns to show a side, hops, turns to its other side, a flier
-    takes off for 1.8 s and lands, a cheer (a Shellkin sniffs instead). A
-    newly picked skin hops at once.
+    thing: a hop, a flier takes off for 1.8 s and lands, a cheer (a
+    Shellkin sniffs instead). A newly picked skin hops at once. It faces
+    you: it turned to show its sides until 6 Dec (the owner: the hop is
+    good, the turn isn't needed).
   - The svg keeps the label, glow and particles and hides its own figure
     and shadow once the parts are painted; until then, or if they fail,
     the svg's pet shows as before.
@@ -837,8 +933,9 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
     stands still, as before). One rAF, about a dozen pictures a frame; the
     canvas is measured once and on a resize.
   - `tests/visual/pets.spec.ts` ("the stage's pet moves part by part") at
-    the four sizes: its feet on the floor, what it draws changing, a side,
-    a flight up and back down, and a Shellkin that won't fly.
+    the four sizes: its feet on the floor, what it draws changing, a hop
+    that keeps facing you, a flight up and back down, and a Shellkin that
+    won't fly.
 - **The glow and particles fidget:** about every 5 s, and at once for a
   newly picked skin, they play once, then rest.
   - It is a timed class (`pet-stage-motion.ts`), as the glint on PLAY,

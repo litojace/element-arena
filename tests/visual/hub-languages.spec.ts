@@ -140,7 +140,13 @@ for (const lang of LANGS)
           : { l: 0, r: 0 };
 
         // The Lobby: the rail's words, PLAY, the mode and the cards.
-        await expect(page.locator("#lobby-play")).toHaveText(m["hub.play"]);
+        await expect(
+          page.locator("#lobby-play .lobby-play-label > b"),
+        ).toHaveText(m["hub.play"]);
+        // Its second line says what it does (owner, 5 Dec 2026).
+        await expect(page.locator("#lobby-play-sub")).toHaveText(
+          m["hub.play.sub"],
+        );
         await expect(
           page.locator('.lobby-rail [data-lobby-action="fighters"] span'),
         ).toHaveText(m["hub.rail.fighters"]);
@@ -151,21 +157,27 @@ for (const lang of LANGS)
         expect(
           await cut(
             page,
-            ".lobby-rail button > span, #lobby-play > span, .lobby-mode-text > b, .lobby-card-kicker, .lobby-card b, .lobby-name-tags > *",
+            ".lobby-rail button > span, #lobby-play .lobby-play-label > *, .lobby-mode-text > b, .lobby-card-kicker, .lobby-card b, .lobby-name-tags > *",
           ),
           "Lobby words cut",
         ).toEqual([]);
-        // PLAY on one line (Korean's 플레이 broke over two).
-        expect(
-          await page.evaluate(() => {
-            const span = document.querySelector("#lobby-play > span")!;
-            const range = document.createRange();
-            range.selectNodeContents(span);
-            return new Set(
-              Array.from(range.getClientRects()).map((r) => Math.round(r.top)),
-            ).size;
-          }),
-        ).toBe(1);
+        // PLAY on one line (Korean's 플레이 broke over two), and its second
+        // line on one too.
+        for (const part of ["b", "small"])
+          expect(
+            await page.evaluate((part) => {
+              const span = document.querySelector(
+                `#lobby-play .lobby-play-label > ${part}`,
+              )!;
+              const range = document.createRange();
+              range.selectNodeContents(span);
+              return new Set(
+                Array.from(range.getClientRects()).map((r) =>
+                  Math.round(r.top),
+                ),
+              ).size;
+            }, part),
+          ).toBe(1);
         expect(
           await outside(
             page,
