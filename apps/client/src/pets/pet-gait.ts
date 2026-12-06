@@ -1,15 +1,18 @@
 /**
- * How a pet gets about (owner, 5 Dec 2026): Sproutling flies while its
- * person moves and lands when they stop; Shellkin and Quillpup walk on the
- * ground always (Quillpup flew until 6 Dec: "nhím sao mà bay đc", a
- * hedgehog can't fly). On the ground its feet stand on its shadow; in the air its
- * shadow stays on the ground, smaller, under it. By species (PETS[...].flies),
- * never by skin: a Legendary or Mythical skin's "float" makes a flier fly a
- * little higher, and stands on the ground like any other when it lands.
+ * How a pet gets about. Sproutling is a flier, all the time (owner, 6 Dec
+ * 2026: "cho nó bay hẳn luôn với cử động riêng hợp với năng lực bay"): it
+ * hovers over the ground even while its person stands, a little higher
+ * while they go, with its own flutter (pet-rig.ts). Its shadow stays on the
+ * ground under it, smaller and fainter the higher it is. Shellkin and
+ * Quillpup walk on the ground always (Quillpup flew until 6 Dec: "nhím sao
+ * mà bay đc", a hedgehog can't fly). By species (PETS[...].flies), never by
+ * skin: a Legendary or Mythical skin's "float" makes a flier fly a little
+ * higher.
  *
- * Shared by the Plaza (plaza/plaza-pets.ts), the battle (pet-follow.ts) and
- * anything else that shows a pet following someone. With Reduce motion a
- * pet never leaves the ground.
+ * Shared by the Plaza (plaza/plaza-pets.ts), the battle (pet-follow.ts),
+ * the Lobby (lobby-pet-rig.ts), the Shop's stage (screens/pet-stage-rig.ts)
+ * and anything else that shows a pet. With Reduce motion a flier hovers at
+ * a fixed height, without its bob.
  */
 import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
 
@@ -22,106 +25,108 @@ import { PETS, type PetSkin } from "../../../../packages/shared/src/pets";
 export const PET_FOLLOW_SCALE = 0.85;
 
 export const PET_FLIGHT = {
-  /** How high a flier flies (px: the Plaza's and the battle's). */
+  /** How high a flier hovers while its person stands (px: the Plaza's and the battle's). */
+  hoverHeight: 6,
+  /** How high it flies while they go. */
   height: 8,
-  /** ...in a "float" skin (Legendary and Mythical). */
+  /** ...in a "float" skin (Legendary and Mythical): a little higher both. */
+  floatHover: 8,
   floatHeight: 11,
-  /** Its hover's bob while aloft (px). */
+  /** Its hover's bob (px). */
   hover: 2,
-  /** How fast it rises and settles (s, time constants). */
+  /** How fast it rises to its height, and settles back to its hover (s). */
   rise: 0.12,
-  fall: 0.2,
-  /** Its person stood this long (s) before it lands: a pause mid-walk doesn't. */
-  landAfter: 0.3,
-  /** The squash as it touches down, and the crouch as it springs up (s). */
-  touch: 0.24,
-  spring: 0.16,
+  fall: 0.35,
 } as const;
 
-/** It flies while its person moves (PETS[...].flies). */
+/** It flies (PETS[...].flies). */
 export const petFlies = (skin: PetSkin) => !!PETS[skin.species]?.flies;
 
 /** How high it flies, by its skin (px). */
 export const flightHeight = (skin: PetSkin) =>
   skin.motion === "float" ? PET_FLIGHT.floatHeight : PET_FLIGHT.height;
+/** How high it hovers standing, by its skin (px). */
+export const hoverHeight = (skin: PetSkin) =>
+  skin.motion === "float" ? PET_FLIGHT.floatHover : PET_FLIGHT.hoverHeight;
 
-/** A pet's flight, frame to frame: up while its person goes, down when they stop. */
+/** Art units per px of a following pet (its box is 52 px × PET_FOLLOW_SCALE). */
+export const PET_UNITS_PER_PX = 100 / (52 * PET_FOLLOW_SCALE);
+
+/**
+ * A trick's leap (a hop, a cheer) for this pet: a flier, already up,
+ * bounces in its hover a little under half as high, so it stays in its
+ * picture (the Lobby's and the Shop's canvases).
+ */
+export function trickLift(gait: PetGait | null | undefined, lift: number) {
+  return gait?.flies ? lift * 0.45 : lift;
+}
+
+/** A pet's flight, frame to frame: a flier always aloft, higher while its person goes. */
 export class PetGait {
-  /** 0 on the ground … 1 aloft. */
+  /** 0 on the ground … 1 aloft (a flier: 1 once it is up). */
   air = 0;
   readonly flies: boolean;
+  /** Its hover and its flight height (px). */
+  readonly low: number;
   readonly height: number;
-  private aloft = false;
-  private stillT = 0;
-  /** Seconds since it last touched down, and since it last sprang up. */
-  private touchT = 9;
-  private springT = 9;
+  /** 0 hovering … 1 flying along. */
+  private pace = 0;
+  private still = false;
   constructor(skin: PetSkin) {
     this.flies = petFlies(skin);
+    this.low = hoverHeight(skin) * PET_FOLLOW_SCALE;
     this.height = flightHeight(skin) * PET_FOLLOW_SCALE;
+    this.reset();
   }
   /**
-   * One frame: `going`, its person is on the move. A walker, or with Reduce
-   * motion, stays on the ground.
+   * One frame: `going`, its person is on the move. A walker stays on the
+   * ground; a flier is up, and higher while they go. With Reduce motion a
+   * flier hovers at its fixed height.
    */
   step(going: boolean, dt: number, reduced = false) {
     dt = Math.max(0, Math.min(dt, 0.25));
-    if (!this.flies || reduced) {
+    this.still = reduced;
+    if (!this.flies) {
       this.air = 0;
-      this.aloft = false;
-      this.stillT = 0;
+      this.pace = 0;
       return;
     }
-    this.stillT = going ? 0 : this.stillT + dt;
-    const aloft = going || (this.aloft && this.stillT < PET_FLIGHT.landAfter);
-    if (aloft && !this.aloft && this.air < 0.05) this.springT = 0;
-    this.aloft = aloft;
-    const before = this.air;
-    this.air +=
-      ((aloft ? 1 : 0) - this.air) *
-      (1 - Math.exp(-dt / (aloft ? PET_FLIGHT.rise : PET_FLIGHT.fall)));
-    // Down: its feet meet the ground (and it squashes a little).
-    if (!aloft && this.air < 0.04) {
-      if (before >= 0.04) this.touchT = 0;
-      this.air = 0;
+    if (reduced) {
+      this.air = 1;
+      this.pace = 0;
+      return;
     }
-    this.touchT += dt;
-    this.springT += dt;
+    this.air += (1 - this.air) * (1 - Math.exp(-dt / PET_FLIGHT.rise));
+    const goal = going ? 1 : 0;
+    this.pace +=
+      (goal - this.pace) *
+      (1 - Math.exp(-dt / (going ? PET_FLIGHT.rise : PET_FLIGHT.fall)));
   }
-  /** Off the ground, or on its way up or down. */
+  /** Off the ground. */
   get airborne() {
     return this.air > 0.25;
   }
-  /** How high it is (px) at clock `t` (s): its hover bobs only aloft. */
+  /** How far along its flight is: 0 hovering … 1 flying along. */
+  get flight() {
+    return this.pace;
+  }
+  /** How high it is (px) at clock `t` (s): its hover bobs, but with Reduce motion. */
   lift(t: number) {
     if (!this.air) return 0;
-    return (
-      this.air *
-      (this.height + Math.sin(t * 2.4) * PET_FLIGHT.hover * PET_FOLLOW_SCALE)
-    );
+    const h = this.low + (this.height - this.low) * this.pace;
+    const bob = this.still
+      ? 0
+      : Math.sin(t * 2.4) * PET_FLIGHT.hover * PET_FOLLOW_SCALE;
+    return this.air * (h + bob);
   }
-  /**
-   * Its squash this frame, from its feet: down as it touches down, a quick
-   * crouch as it springs up. (1, 1) the rest of the time.
-   */
+  /** Its squash this frame (a flier never lands): none. */
   squash() {
-    const land =
-      this.touchT < PET_FLIGHT.touch
-        ? Math.sin((this.touchT / PET_FLIGHT.touch) * Math.PI) * 0.12
-        : 0;
-    const crouch =
-      this.springT < PET_FLIGHT.spring
-        ? Math.sin((this.springT / PET_FLIGHT.spring) * Math.PI) * 0.08
-        : 0;
-    const k = land + crouch;
-    return { sx: 1 + k * 0.6, sy: 1 - k };
+    return { sx: 1, sy: 1 };
   }
-  /** Back on the ground at once (a teleport, a new round). */
+  /** As it should be at once (a teleport, a new round): a flier already up. */
   reset() {
-    this.air = 0;
-    this.aloft = false;
-    this.stillT = 0;
-    this.touchT = this.springT = 9;
+    this.air = this.flies ? 1 : 0;
+    this.pace = 0;
   }
 }
 

@@ -28,6 +28,7 @@ import {
 } from "../pets/pet-paint";
 import { petShadowSpan } from "../pets/pet-art";
 import {
+  PET_MOVES,
   PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
@@ -36,7 +37,7 @@ import {
   type PetBone,
   type PetTrick,
 } from "../pets/pet-rig";
-import { PET_FOLLOW_SCALE, PetGait } from "../pets/pet-gait";
+import { PET_FOLLOW_SCALE, PetGait, trickLift } from "../pets/pet-gait";
 
 /** On the stage's svg once the canvas draws its pet. */
 export const RIGGED_CLASS = "is-rigged";
@@ -46,7 +47,7 @@ export const RIG_CANVAS_CLASS = "pet-stage-rig";
  * Room over the pet's box for a hop or a flight (art units; the canvas
  * reaches this far above the svg: themes/poster/pets.css).
  */
-export const RIG_HEADROOM = 30;
+export const RIG_HEADROOM = 48;
 /** Art units per Plaza px (a pet's box there is 52 px): the same hop and flight. */
 const UNITS_PER_PX = 100 / (52 * PET_FOLLOW_SCALE);
 /** Seconds between its acts (a turn, a trick, a flight). */
@@ -57,18 +58,17 @@ export type StageAct =
   { kind: "trick"; trick: PetTrick } | { kind: "fly"; seconds: number };
 
 /**
- * Its acts in turn, by species: a hop, for a flier a short flight, and a
- * trick of its kind. A walker (Shellkin) never flies.
+ * Its acts in turn, its species' own (pets/pet-rig.ts PET_MOVES): a
+ * Sproutling's hop and cheer, and a quick flight up and back to its hover;
+ * a Quillpup curling into a ball and shaking it off; a Shellkin tucking
+ * into its shell. It faces you: never a turn to its side (owner, 6 Dec).
  */
 export function stageActs(skin: PetSkin, flies: boolean): StageAct[] {
-  // Never a turn to its side (owner, 6 Dec: the hop is good, the turn
-  // isn't needed): it faces you on its stage.
-  const acts: StageAct[] = [{ kind: "trick", trick: "hop" }];
-  if (flies) acts.push({ kind: "fly", seconds: 1.8 });
-  acts.push({
+  const acts: StageAct[] = PET_MOVES[skin.species].show.map((trick) => ({
     kind: "trick",
-    trick: skin.species === "shellkin" ? "sniff" : "cheer",
-  });
+    trick,
+  }));
+  if (flies) acts.splice(1, 0, { kind: "fly", seconds: 1.8 });
   return acts;
 }
 
@@ -151,7 +151,7 @@ export function createPetStageRig(env: StageEnv) {
       trickT = Math.max(0, trickT - dt);
       if (!trickT) trick = null;
     }
-    if (!flyT && !trick && !gait!.air) {
+    if (!flyT && !trick && gait!.flight < 0.05) {
       actIn -= dt;
       if (actIn <= 0) {
         act();
@@ -172,6 +172,7 @@ export function createPetStageRig(env: StageEnv) {
       flip: false,
       airborne: gait!.airborne || pose.lift > 4,
       air: gait!.air,
+      flight: gait!.flight,
       trick,
       trickP: p,
       look: null,
@@ -189,7 +190,7 @@ export function createPetStageRig(env: StageEnv) {
     const k = px / 100;
     // In art units (100 to the box, the ground at y = 92), as high as it
     // would go in the Plaza.
-    const lift = (pose.lift + gait!.lift(t)) * UNITS_PER_PX;
+    const lift = (trickLift(gait, pose.lift) + gait!.lift(t)) * UNITS_PER_PX;
     const q = gait!.squash();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, px, pxH);
@@ -235,6 +236,7 @@ export function createPetStageRig(env: StageEnv) {
         skin: skin?.id ?? null,
         running: raf !== 0,
         air: gait?.air ?? 0,
+        flight: gait?.flight ?? 0,
         /** Painted px per art unit, and the canvas's px per unit. */
         res: paintedRes,
         need: px / 100,
@@ -293,8 +295,9 @@ export function createPetStageRig(env: StageEnv) {
         paintedRes = res;
         anim!.reset(false, "front");
         svg!.classList.add(RIGGED_CLASS);
-        // A skin picked: a hop at once, so a tap shows it moving.
-        play("hop");
+        // A skin picked: its first tap move at once, so a tap shows it
+        // moving.
+        play(PET_MOVES[s.species].tap[0]!);
         raf = requestAnimationFrame(frame);
       });
     },

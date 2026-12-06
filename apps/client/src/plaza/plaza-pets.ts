@@ -52,7 +52,12 @@ import {
 } from "../pets/pet-rig";
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
 import { PetRoam, stroll } from "../pets/pet-roam";
-import { PET_FOLLOW_SCALE, PetGait, petLift } from "../pets/pet-gait";
+import {
+  PET_FOLLOW_SCALE,
+  PetGait,
+  petLift,
+  trickLift,
+} from "../pets/pet-gait";
 export { petLift } from "../pets/pet-gait";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 import { petSkinName } from "../cosmetic-names";
@@ -341,7 +346,7 @@ export class PlazaPet {
     this.lift = reduced
       ? 0
       : trick
-        ? this.pose.lift + this.gait.lift(time)
+        ? trickLift(this.gait, this.pose.lift) + this.gait.lift(time)
         : petLift(this.skin, this.moving, time, !!this.parts, this.gait);
     if (!reduced && this.parts)
       this.anim.step({
@@ -352,6 +357,7 @@ export class PlazaPet {
         flip: this.flip,
         airborne: this.gait.airborne || this.pose.lift > 4,
         air: this.gait.air,
+        flight: this.gait.flight,
         trick,
         trickP: trick ? 1 - this.trickT / this.trickLen : 0,
         look: this.lookX !== null ? 1 : this.tagT > 0 ? 0 : null,

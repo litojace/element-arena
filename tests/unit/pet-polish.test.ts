@@ -6,7 +6,7 @@ import {
   petPaintRes,
 } from "../../apps/client/src/pets/pet-paint";
 import { PET_STAND_DROP } from "../../apps/client/src/pets/pet-art";
-import { skeletonFor } from "../../apps/client/src/pets/pet-rig";
+import { PET_MOVES, skeletonFor } from "../../apps/client/src/pets/pet-rig";
 import { stageActs } from "../../apps/client/src/screens/pet-stage-rig";
 import {
   drawPetParticles,
@@ -47,11 +47,13 @@ describe("a tapped pet hops, never turns round", () => {
       for (const a of stageActs(sproutling, flies))
         expect(["trick", "fly"]).toContain(a.kind);
   });
-  it("a tap in the Plaza never spins it", () => {
+  it("a tap, anywhere, never spins it: each species' own tap moves", () => {
+    for (const species of ["sproutling", "quillpup", "shellkin"] as const) {
+      expect(PET_MOVES[species].tap.length).toBeGreaterThan(0);
+      expect(PET_MOVES[species].tap).not.toContain("spin");
+    }
     const src = readFileSync("apps/client/src/plaza/plaza-scene.ts", "utf8");
-    const line = src.match(/const TAP_TRICKS = \[[^\]]*\]/)![0];
-    expect(line).toContain('"hop"');
-    expect(line).not.toContain("spin");
+    expect(src).toContain("PET_MOVES[pet.skin.species].tap");
   });
 });
 

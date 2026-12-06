@@ -317,7 +317,8 @@ const stageRig = (page: Page) =>
         if (a > 200) low = y;
       }
     const k = c.width / 100;
-    return { feet: low / k - 30, sum };
+    // (The canvas reaches RIG_HEADROOM, 48 units, over the box.)
+    return { feet: low / k - 48, sum };
   });
 
 // Owner, 5 Dec: "trong shop pet cứng đờ, tay chân body mắt mũi bộ phận cơ
@@ -354,9 +355,10 @@ for (const size of SIZES)
         .toBe(null);
       await page.waitForTimeout(400);
       const a = (await stageRig(page))!;
-      // (Its shadow lies from 88.5 to 97.5: its feet stand on it.)
-      expect(a.feet, "feet on the floor").toBeGreaterThan(87);
-      expect(a.feet, "feet on the floor").toBeLessThan(95);
+      // A Sproutling hovers over its floor (owner, 6 Dec): its feet well
+      // above the ground (92), never far off its stage.
+      expect(a.feet, "hovering").toBeLessThan(88);
+      expect(a.feet, "hovering").toBeGreaterThan(70);
       // Alive: what it draws changes as it breathes and looks about.
       await page.waitForTimeout(700);
       expect((await stageRig(page))!.sum).not.toBe(a.sum);
@@ -380,22 +382,28 @@ for (const size of SIZES)
         (window as any).__petStage.act({ kind: "fly", seconds: 2 }),
       );
       await expect
-        .poll(() => page.evaluate(() => (window as any).__petStage.state().air))
+        .poll(() =>
+          page.evaluate(() => (window as any).__petStage.state().flight),
+        )
         .toBeGreaterThan(0.9);
+      // (Flying is only 1.7 Plaza px over its hover, less than its bob:
+      // the gait says it flies; its feet say it is still up.)
       const up = (await stageRig(page))!;
-      expect(up.feet, "aloft").toBeLessThan(a.feet - 8);
+      expect(up.feet, "aloft").toBeLessThan(88);
       await snap(page, info, `pets-rig-${size.name}-flying`);
       await expect
         .poll(
-          () => page.evaluate(() => (window as any).__petStage.state().air),
+          () => page.evaluate(() => (window as any).__petStage.state().flight),
           { timeout: 6000 },
         )
-        .toBe(0);
+        .toBeLessThan(0.05);
       await page.waitForTimeout(400);
       expect(
         Math.abs((await stageRig(page))!.feet - a.feet),
-        "landed",
-      ).toBeLessThan(1.5);
+        "back to its hover",
+        // (Its hover bobs ±1.7 Plaza px, about ±3.8 units: two looks can
+        // fall a whole bob apart.)
+      ).toBeLessThan(8.5);
 
       // A Shellkin: on the ground, even asked to fly.
       await page.click('[data-pet-species="shellkin"]');
