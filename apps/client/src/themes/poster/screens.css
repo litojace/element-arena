@@ -109,11 +109,6 @@
   font-weight: 400;
   letter-spacing: 0.07em;
 }
-:root[data-ui="poster"] button.leave-button {
-  background: transparent;
-  color: #ff6b80;
-  box-shadow: inset 0 0 0 2px rgba(255, 46, 77, 0.7);
-}
 :root[data-ui="poster"]
   button:is(.btn-primary, .primary, .btn-secondary, .secondary)
   svg {
@@ -606,13 +601,6 @@
   background: var(--paper);
   color: var(--ink);
   box-shadow: none;
-}
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-sheet
-  button.leave-button {
-  background: var(--paper);
-  color: #d01836;
-  box-shadow: inset 0 0 0 2px #d01836;
 }
 /* The kit's primary on a sheet: its slanted block (::before, kit.css) and
    its words take the sheet's CTA colours, as the buttons above: an ink

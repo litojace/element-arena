@@ -116,11 +116,7 @@
   height: 100%;
   min-height: 0;
 }
-/* Log out is leaving: red words and icon on ink, as Leave party is. */
-:root[data-ui="poster"] .st-row > #settings-logout {
-  background: var(--ink);
-  color: var(--hot);
-}
+/* Log out is leaving: the red block every way out is (leave.css). */
 
 /* Settings → Language (showLanguages in main.ts): the six languages, each
    in its own words, as Settings' buttons are (ink-3 blocks, a finger

@@ -355,7 +355,11 @@ export function cupPanel(
     loss: WEEKEND_CUP.loss,
     pair: WEEKEND_CUP.pairCap,
     min: WEEKEND_CUP.minMatches,
-    title: `<b>${esc(titleName(WEEKEND_CUP.title))}</b>`,
+    title: titleTag(
+      WEEKEND_CUP.title,
+      titleColorOf(WEEKEND_CUP.title) ?? "#ffc83d",
+      { fit: true, still: true },
+    ),
   })}</p>`;
   const last = cup?.last?.winner
     ? `<p class="ui-note rk-cup-last">${t(

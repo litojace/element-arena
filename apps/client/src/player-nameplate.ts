@@ -1,4 +1,6 @@
+import { setHudHidden, setHudMarkup } from "./hud-dom";
 import { t } from "./i18n";
+import { titleTag } from "./title-tag";
 import {
   LEGACY_RANKS,
   RANK_TIERS,
@@ -39,16 +41,6 @@ export function sortTitles<
     return ra - rb;
   });
 }
-export function titleTreatment(title: string) {
-  // The rank road's top three tiers shine as the first ladder's top ranks did.
-  return /legendary|^legend$/i.test(title)
-    ? "legendary"
-    : /grandmaster|^nova$/i.test(title)
-      ? "grandmaster"
-      : /master|^prism$/i.test(title)
-        ? "master"
-        : "glow";
-}
 export function updateNameplate(
   el: HTMLElement,
   name: string,
@@ -61,22 +53,28 @@ export function updateNameplate(
     el.innerHTML =
       '<span class="player-title"></span><strong class="player-name"></strong>';
   const badge = el.children[0] as HTMLElement;
-  // This runs for every visible fighter on every frame. Replacing even the
-  // same text recreates text nodes and invalidates layout/title animation.
-  const titleText = title ?? "";
-  if (badge.textContent !== titleText) badge.textContent = titleText;
-  if (badge.hidden !== !title) badge.hidden = !title;
-  const className = `player-title title-${titleTreatment(titleText)} ${reduced ? "steady" : ""}`;
-  if (badge.className !== className) badge.className = className;
-  const titleColor = color && /^#[0-9a-f]{6}$/i.test(color) ? color : "#ffd65b";
-  if (el.style.getPropertyValue("--title-color") !== titleColor)
-    el.style.setProperty("--title-color", titleColor);
+  // The title in its tier's look, as everywhere else (title-tag.ts), with
+  // the outline the Plaza's titles over heads have: it sits on the court.
+  // This runs for every visible fighter on every frame, so the markup is
+  // made and written only when the title, its colour or the motion choice
+  // changes (written again, its glint would start over).
+  const key = title ? `${title}|${color ?? ""}|${reduced ? 1 : 0}` : "";
+  if (shownTitles.get(badge) !== key) {
+    shownTitles.set(badge, key);
+    setHudMarkup(
+      badge,
+      title ? titleTag(title, color, { scene: true, still: reduced }) : "",
+    );
+  }
+  setHudHidden(badge, !title);
   const nameText = own
     ? (youLine ??= t("battle.nameplate.you")).replace("{name}", name)
     : name;
   if (el.children[1].textContent !== nameText)
     el.children[1].textContent = nameText;
 }
+/** The title each plate shows, by its title line. */
+const shownTitles = new WeakMap<HTMLElement, string>();
 /** A battle-only health row follows the name without rebuilding the label. */
 export function updateNameplateHealth(
   el: HTMLElement,

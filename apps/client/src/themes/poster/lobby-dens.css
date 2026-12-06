@@ -46,15 +46,15 @@
 }
 
 /* Behind a dialog, the drawer or a full panel the Lobby holds still
-   (is-covered, lobby-screen.ts), its den too, and the den also rests under
-   a sheet (has-panel), from a tap off the stage and for 10 s once the
-   Lobby shows again (is-settling): its SVG pieces lay out every frame
-   they move, which tripled a screen's layouts as it opened
-   (panel-open-budget.spec.ts, lobby-screen.ts denSettle). Never under
-   the den picker, where you look at it (owner, 5 Dec). Paused, not
-   stopped: it picks up where it was. */
+   (is-covered, lobby-screen.ts), its den too. Under a sheet (Missions,
+   Friends) the den moves on like the fighter (owner, 5 Dec). It also
+   rests a moment while you are busy (is-settling): from a tap off the
+   stage, through a sheet's opening, and for 10 s once a covered Lobby
+   shows again: its SVG pieces lay out every frame they move, which
+   tripled a screen's layouts as it opened (panel-open-budget.spec.ts,
+   lobby-screen.ts denSettle). Never under the den picker, where you look
+   at it (owner, 5 Dec). Paused, not stopped: it picks up where it was. */
 :root[data-ui="poster"] .lobby-layer.is-covered .den-art .den-m,
-:root[data-ui="poster"] .lobby-layer.has-panel .den-art .den-m,
 :root[data-ui="poster"] .lobby-layer.is-settling .den-art .den-m {
   animation-play-state: paused;
 }

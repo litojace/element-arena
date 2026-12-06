@@ -1,3 +1,4 @@
+import { petLoadoutOf } from "../../../packages/shared/src/pets.js";
 import { FighterAppearance, PortraitChoice } from "./fighter-appearance.js";
 import { ServerDiagnostics } from "./diagnostics.js";
 import { PresenceHistory } from "./presence-history.js";
@@ -1076,6 +1077,8 @@ export function createArenaServer(
             look: saved.look,
             avatar: saved.avatar ?? null,
             ...(saved.den ? { den: saved.den } : {}),
+            // The pet they take along stands beside them (docs/pets.md).
+            ...(saved.pet ? { pet: saved.pet } : {}),
             ...away,
           }
         : { ...m, ...away };
@@ -1144,11 +1147,13 @@ export function createArenaServer(
     partyAppearanceLoads.set(accountId, request);
     const read = (name: string) =>
       Promise.resolve().then(() => accounts.rpc(token, name, {}));
-    const [skins, progress, avatar, den] = await Promise.allSettled([
+    const [skins, progress, avatar, den, pet] = await Promise.allSettled([
       read("arena_my_looks"),
       read("arena_raid_progress"),
       read("arena_my_avatar"),
       read("arena_my_den"),
+      // The pet they take along (Take along / Put away refresh this).
+      read("arena_my_pet"),
     ]);
     if (partyAppearanceLoads.get(accountId) !== request) return;
     partyAppearanceLoads.delete(accountId);
@@ -1187,6 +1192,16 @@ export function createArenaServer(
             ? den.value
             : undefined
           : before?.den,
+      // Its look only, never its power or time; a failed read keeps it.
+      pet:
+        pet.status === "fulfilled"
+          ? (() => {
+              const loadout = petLoadoutOf(pet.value);
+              return loadout
+                ? { species: loadout.species, skin: loadout.skin }
+                : null;
+            })()
+          : (before?.pet ?? null),
     });
     if (party) emitParty(party);
   };

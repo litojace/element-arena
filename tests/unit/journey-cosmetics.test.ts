@@ -353,8 +353,9 @@ it("lists every Lv 55–100 reward in the Journey's Levels tab and names them on
     expect(html).toContain(
       `<small>Level ${level}</small><b>${name}</b><em>✓ Earned</em>`,
     );
-  expect(html).toContain(
-    "<small>Level 100</small><b>Element Master</b><em>✓ Earned</em>",
+  // The title in its tier's look, as everywhere (title-tag.ts).
+  expect(html).toMatch(
+    /<small>Level 100<\/small><b><span class="title-tag is-fit is-still" data-tier="\w+"[^>]*>(<i[^>]*>✦<\/i>)?<span>Element Master<\/span>/,
   );
   // One card per title and per cosmetic.
   const cards = LEVEL_MILESTONES.reduce(
