@@ -298,10 +298,10 @@ outline: only the dark edge showing past the colour thins.
   drawn at the old widths (outlines 2–5). Tested by
   `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
   "Drawing a den").
-- **PvP courts, raid arenas and the Spire stay as they are** (owner, 6 Dec:
-  "như vậy là đẹp rồi"). They keep their current widths: don't thin them.
-- **The Plaza:** its own standard is being chosen (owner, 6 Dec). Until it
-  lands here, keep the Plaza's current widths.
+- **PvP courts, raid arenas, the Spire and the Plaza stay as they are**
+  (owner, 6 Dec: "như vậy là đẹp rồi"; for the Plaza, "nếu không có khác
+  biệt thì đừng sửa gì", since a thinner pen made no visible difference).
+  They keep their current widths: don't thin them.
 
 ## Rewards: worth the player's effort
 
