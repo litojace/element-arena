@@ -540,17 +540,21 @@ export class PetFollower {
     }
     // Its shadow on the ground, smaller as it rises.
     const shade = Math.max(0.4, 1 - lift / 30);
-    // A Shellkin's as wide as its shell and under it in each view
-    // (pet-art.ts, SHELLKIN_SHADOW); the others' as always.
+    // A Shellkin's its shell's on the floor, as in the Lobby (pet-art.ts,
+    // SHELLKIN_SHADOW); the others' as always.
     const span = petShadowSpan(this.skin, parts ? this.anim.view : drawn),
       face = parts ? this.anim.face : (spun?.flip ?? this.flip) ? -1 : 1,
       // (In the art's units, so it grows and shrinks with the pet.)
       sw = ((span ? span.rx * 2 : 59) * PET_SIZE) / 100;
-    const sh = sw * f.flat * 1.6 * shade;
+    // (A Shellkin's its own depth, 4:1, not the ground's: seen from
+    // nearly above, that rose behind its shell, over its top.)
+    const sh = span
+      ? ((span.ry * 2 * PET_SIZE) / 100) * shade
+      : sw * f.flat * 1.6 * shade;
     f.ground.fillStyle(0x081f19, 0.3 * f.alpha * shade).fillEllipse(
       this.x + (span ? (span.cx * face * PET_SIZE) / 100 : 0),
-      // (A Shellkin's under its shell, its feet standing in it.)
-      this.y - (span ? (sh / 2) * span.up : 0),
+      // (A Shellkin's feet stand inside it, its front edge just past them.)
+      this.y + (span ? (span.front * PET_SIZE) / 100 - sh / 2 : 0),
       sw * shade,
       sh,
     );

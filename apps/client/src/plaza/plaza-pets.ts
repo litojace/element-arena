@@ -379,8 +379,8 @@ export class PlazaPet {
     const s = PLAZA_PET_PX,
       lift = this.lift,
       shade = Math.max(0.4, 1 - lift / 30);
-    // Its shadow: a Shellkin's as wide as its shell and under it in each
-    // view (pet-art.ts, SHELLKIN_SHADOW), the others' as always.
+    // Its shadow: a Shellkin's its shell's on the floor, as in the Lobby
+    // (pet-art.ts, SHELLKIN_SHADOW), the others' as always.
     const span = petShadowSpan(
         this.skin,
         rig ? this.anim.view : (turn?.view ?? this.view),
@@ -388,15 +388,16 @@ export class PlazaPet {
       face = rig ? this.anim.face : (turn?.flip ?? this.flip) ? -1 : 1,
       // (In the art's units, so it grows and shrinks with the pet.)
       w = (((span?.rx ?? 25) * s) / 100) * shade,
-      sx0 = span ? (span.cx * face * s) / 100 : 0;
+      sx0 = span ? (span.cx * face * s) / 100 : 0,
+      h = span ? ((span.ry * s) / 100) * shade : w * 0.36;
     g.fillStyle = `rgba(8,31,25,${0.28 * shade})`;
     g.beginPath();
-    // (A Shellkin's under its shell, its feet standing in it.)
+    // (A Shellkin's feet stand inside it, its front edge just past them.)
     g.ellipse(
       this.x + sx0,
-      this.y - (span ? w * 0.36 * span.up : 0),
+      this.y + (span ? (span.front * s) / 100 - h : 0),
       w,
-      w * 0.36,
+      h,
       0,
       0,
       7,
