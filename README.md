@@ -1,9 +1,11 @@
 # Match reports
 
-Newest report: 2026-12-05 00:46 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
+Newest report: 2026-12-06 10:26 UTC. From the game server's log (`scripts/perf/export-perf-reports.mjs` on `main`). One row per player's device per match; times are UTC. No accounts or names are kept.
 
 ## Needs attention
 
+- **2026-12-06 10:26**, voltkit against sunbara (bot, hard) (match `x4rtc9`):
+  - Wi-Fi held the phone's inputs 77.6 times a minute (up to 2 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 - **2026-12-05 00:46**, pyranda against lumoth (bot, hard) (match `zijjo4`):
   - 4 hit(s) landed while you were drawn over 24 px away (largest 74 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 100.5 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
@@ -150,13 +152,12 @@ Newest report: 2026-12-05 00:46 UTC. From the game server's log (`scripts/perf/e
   - drawing slow: 23.4 fps, 86.1% stutter at low graphics. Reproduce with tests/visual/effect-budget.spec.ts; ?perf=1 shows it live.
   - 1 hit(s) landed while you were drawn over 24 px away (largest 24 px): "I dodged but still got hit". See docs/network-performance.md, sections 9 and 11.
   - Wi-Fi held the phone's inputs 265.4 times a minute (up to 5 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
-- **2026-11-24 21:33**, sunbara against prismatail (raid boss) (match `3lc2ze`):
-  - Wi-Fi held the phone's inputs 124.4 times a minute (up to 3 ticks): the player's network. Each hold now waits rather than jumps; long ones still look like lag.
 
 ## Latest matches
 
 | Time (UTC) | Match | Mode | You | Against | Ping (slowest 5%) | Lead | Late updates | Jumps | Hits off-screen | Skill confirm | FPS | Stutter | Graphics | Device | Build |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 10:26 | `x4rtc9` | duel vs bot | voltkit | sunbara (bot, hard) | 53 ms 🟢 (58) | 142 ms | 0.0% | 42.2/min (max 170 px) | 0 | 63 ms | 58.8 | 0.2% | high (auto) | ios, 4 cores, 59 Hz | 8b3202f |
 | 2026-12-05 00:46 | `zijjo4` | duel vs bot | pyranda | lumoth (bot, hard) | 54 ms 🟢 (59) | 151 ms | 0.0% | 30.6/min (max 170 px) | ⚠️ 4 (max 74 px) | 87 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | 242003e |
 | 2026-12-04 02:58 | `v7t3fi` | duel vs bot | cindrake | halcyra (bot, hard) | 52 ms 🟢 (54) | 144 ms | 0.0% | 43.8/min (max 160 px) | 0 | 64 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
 | 2026-12-04 02:56 | `4jfvb4` | duel vs bot | cindrake | cindrake (bot, normal) | 61 ms 🟢 (135) | 151 ms | 0.2% | 41.7/min (max 90 px) | ⚠️ 9 (max 98 px) | 133 ms | 58.8 | 0.0% | high (auto) | ios, 4 cores, 59 Hz | b0a1316 |
@@ -206,12 +207,12 @@ Newest report: 2026-12-05 00:46 UTC. From the game server's log (`scripts/perf/e
 | 2026-11-24 21:38 | `bvni9n` | raid | voltkit | emberwing (raid boss) | 79 ms 🟢 (165) | 188 ms | 0.1% | 6.6/min (max 18 px), ⚠️ 5.3 unexplained | 0 | 131 ms | 58.8 | 0.2% | high (high) | ios, 4 cores, 59 Hz | e4c7bde |
 | 2026-11-24 21:36 | `jk0o5n` | raid | sunbara | prismatail (raid boss) | 78 ms 🟢 (102) | 134 ms | 0.4% | 0/min | ⚠️ 1 (max 36 px) | 150 ms | 58.8 | 0.0% | high (high) | ios, 4 cores, 59 Hz | e4c7bde |
 | 2026-11-24 21:36 | `jk0o5n` | raid | cindrake | prismatail (raid boss) | 109 ms 🟡 (161) | 235 ms | 0.6% | 1.4/min (max 16 px) | ⚠️ 1 (max 24 px) | 165 ms | 23.4 | 86.1% | low (auto) | android, 9 cores, 8 GB | e4c7bde |
-| 2026-11-24 21:33 | `3lc2ze` | raid | sunbara | prismatail (raid boss) | 69 ms 🟢 (83) | 177 ms | 0.2% | 0/min | 0 | 99 ms | 58.8 | 0.0% | high (high) | ios, 4 cores, 59 Hz | e4c7bde |
 
 ## By day
 
 | Day (UTC) | Reports | Needs attention | Ping, median | Ping, worst 10% | Lead, median | Jumps/min, median | Skill confirm, median | FPS, median | Stutter, median | Dropped connections |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | 1 | 1 | 53 ms | 53 ms | 142 ms | 42.2 | 63 ms | 58.8 | 0.2% | 0 |
 | 2026-12-05 | 1 | 1 | 54 ms | 54 ms | 151 ms | 30.6 | 87 ms | 58.8 | 0.0% | 0 |
 | 2026-12-04 | 3 | 2 | 52 ms | 61 ms | 150 ms | 41.7 | 64 ms | 58.8 | 0.0% | 0 |
 | 2026-12-02 | 1 | 1 | 211 ms | 211 ms | 288 ms | 18.6 | 222 ms | 75.2 | 1.2% | 3 client namespace disconnect |
