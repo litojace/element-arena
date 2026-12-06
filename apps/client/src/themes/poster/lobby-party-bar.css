@@ -4,7 +4,7 @@
    fighters' heads it covered the den's wall and clock.
 
    An ink ticket (owner, 5 Dec, "F1"): a round notch bitten out of each
-   end, a perforation (cream dashes) between its parts, a hard red drop
+   end, a perforation (cream dashes) between its parts, a hard red edge
    under it. The party (faces and "PARTY · 2/4") is the ticket; Rejoin
    room (gold words) and Leave party (red words) are its tear-off stubs.
    Dark beside PLAY, so PLAY stays the one bright thing in the corner.
@@ -27,7 +27,9 @@
   box-sizing: border-box;
   border: 0;
   clip-path: none;
-  box-shadow: none;
+  /* A hard red drop under it: straight down, so the notches stay clean
+     (a drop to the right showed red through the far notch, like a cut). */
+  box-shadow: 0 4px 0 var(--hot);
   color: var(--paper);
   /* The ink with a notch at each end (radius 7 px, on the middle line). */
   background:
@@ -35,8 +37,6 @@
       51% 100% no-repeat,
     radial-gradient(circle at 100% 50%, transparent 7px, var(--ink) 7.5px)
       right / 51% 100% no-repeat;
-  /* A hard red drop (the notches show through it, as a ticket's would). */
-  filter: drop-shadow(4px 4px 0 var(--hot));
 }
 /* Every part is the ticket's full height: a finger tall and more. */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-bar button {

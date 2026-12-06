@@ -92,6 +92,11 @@ for (const size of SIZES)
         if (!c.leader)
           await expect(page.locator("#lobby-rejoin")).toBeVisible();
         await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
+        // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
+        // what a player sees: the picture leaves it out.
+        await page.evaluate(() =>
+          document.getElementById("toast")?.classList.remove("show"),
+        );
         await settle(page);
         const shot = `party-corner-${c.name}-${size.width}x${size.height}${size.island ? "-island" : ""}`;
         await snap(page, info, shot);
@@ -222,6 +227,11 @@ for (const size of SIZES.filter((s) => s.width < 1000))
       if (size.island) await setInsets(page, ISLAND);
       await party(page, 4, false);
       await expect(page.locator("#lobby-golden")).toBeVisible();
+      // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
+      // what a player sees: the picture leaves it out.
+      await page.evaluate(() =>
+        document.getElementById("toast")?.classList.remove("show"),
+      );
       await settle(page);
       await snap(
         page,
