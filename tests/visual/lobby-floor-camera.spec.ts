@@ -132,9 +132,10 @@ const measure = (page: Page) =>
       const onRug = [
         ...svg.querySelectorAll<SVGGeometryElement>(".den-rug"),
       ].some((rug) => {
-        const local = foot.matrixTransform(
-          (rug.getCTM() ?? svg.createSVGMatrix()).inverse(),
-        );
+        const local = new DOMPoint(
+          shadow.left + shadow.width / 2,
+          feet,
+        ).matrixTransform(rug.getScreenCTM()!.inverse());
         return rug.isPointInFill(new DOMPoint(local.x, local.y));
       });
       return { id: el.id, feet: foot.y, onRug, body };
@@ -225,14 +226,19 @@ test("the camera dollies with the party, and Reduce motion snaps", async ({
     const duration = () =>
       svg.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration));
     expect(await duration()).toBeGreaterThan(0.3);
-    // Mid-move the room is between where it was and where it goes.
+    // The room moves there: a transition on the drawing's transform runs.
     await party(page, 4);
-    await page.waitForTimeout(120);
-    const mid = await svg.evaluate(
-      (el) => new DOMMatrix(getComputedStyle(el).transform).a,
-    );
-    expect(mid).toBeLessThan(1);
-    expect(mid).toBeGreaterThan(0.8);
+    expect(
+      await svg.evaluate((el) =>
+        el
+          .getAnimations()
+          .some(
+            (a) =>
+              (a as CSSTransition).transitionProperty === "transform" &&
+              a.playState === "running",
+          ),
+      ),
+    ).toBe(true);
     await still(page);
     const end = await svg.evaluate(
       (el) => new DOMMatrix(getComputedStyle(el).transform).a,

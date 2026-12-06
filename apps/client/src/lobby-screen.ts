@@ -44,13 +44,7 @@ import {
 import { t } from "./i18n";
 import { rewardName, seasonLook } from "./cosmetic-names";
 import { elementName } from "./ui/components";
-import {
-  aimDen,
-  denCamera,
-  placeGusts,
-  showDen,
-  stirDen,
-} from "./lobby-dens";
+import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -778,7 +772,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   let cameraFrame = 0;
   const topOf = (el: HTMLElement) => {
     let y = 0;
-    for (let e: Element | null = el; e instanceof HTMLElement; e = e.offsetParent)
+    for (
+      let e: Element | null = el;
+      e instanceof HTMLElement;
+      e = e.offsetParent
+    )
       y += e.offsetTop;
     return y;
   };

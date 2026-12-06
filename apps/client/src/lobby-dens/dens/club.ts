@@ -168,7 +168,7 @@ ${curtain(false, 0)}${curtain(true, -2.1)}
 ${[206, 224, 244, 262, 486, 504, 524, 542].map((x) => `<circle cx="${x}" cy="114" r="5" fill="none" ${K} stroke-width="2.5"/>`).join("")}
 <circle cx="186" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="562" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="183" cy="109" r="3" fill="#fff" opacity=".7"/><circle cx="559" cy="109" r="3" fill="#fff" opacity=".7"/>`;
 
-  const lampTop = `<circle cx="96" cy="212" r="130" fill="url(#den-glow)"/>`;
+  const lampTop = `<circle cx="40" cy="212" r="130" fill="url(#den-glow)"/>`;
   const lamp = `${shadow(122, 522, 44, 8)}<path d="M118 262V512" ${K} stroke-width="7" stroke-linecap="round"/><path d="M116 270V506" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
 <path d="M84 520a34 9 0 0 1 68 0Z" fill="${INK}"/><path d="M96 514h20" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M150 518C178 522 186 500 178 472S176 444 172 442" fill="none" ${K} stroke-width="3" stroke-linecap="round"/>
@@ -296,17 +296,17 @@ ${[
   return svg(
     `${defs}
 <rect class="w" ${WIDE} y="${Y0}" height="${460 - Y0}"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-cw)"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-ht)" opacity=".35"/>
-${wainscot()}${placed(socket, [0, 0], [-22, -24])}
+${wainscot()}${placed(socket, [0, 0], [-78, -24])}
 ${wallShade}${lampTop}
 ${window_}
 ${pennants(578, 1302, 102, 7, 11)}<circle cx="578" cy="102" r="5" fill="${INK}"/><circle cx="1302" cy="102" r="5" fill="${INK}"/>
 ${clock(800, 226, 44)}
-${board}${placed(shelf, [0, 0], [146, 0])}
+${board}${placed(shelf, [0, 0], [196, 0])}
 ${woodFloor(7)}<path d="M150 540c8-3 14 0 18 3M640 504c6-2 10 0 12 2M1060 512c8-2 12 0 15 3M1180 668c10-3 16 0 20 4M560 690c10-3 18 0 22 4" fill="none" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 ${ground(`${rug}<path d="M300 466L604 466L770 646L380 646Z" fill="#fff6d8" opacity=".17"/>`)}${dust}
-${placed(lamp, [118, 522], [96, 498])}${placed(board2, [1252, 478], [1716, 478])}${placed(`<path d="M1499 221h13v239h-13Z" fill="${INK}" opacity=".14"/>`, [0, 0], [146, 0])}${placed(arcade, [1414, 620], [1560, 500], 0.72)}
-${frame}${plant(1868, 500, 0.8, HOT, -1.3)}
-${placed(comic, [214, 694], [-176, 497], 0.8)}${placed(beanbag, [364, 678], [-24, 496], 0.8)}${placed(can, [492, 672], [-118, 494], 0.85)}`,
+${placed(lamp, [118, 522], [40, 498])}${placed(board2, [1252, 478], [1766, 478])}${placed(`<path d="M1499 221h13v239h-13Z" fill="${INK}" opacity=".14"/>`, [0, 0], [196, 0])}${placed(arcade, [1414, 620], [1610, 500], 0.72)}
+${frame}${plant(1900, 500, 0.8, HOT, -1.3)}
+${placed(comic, [214, 694], [-290, 497], 0.8)}${placed(beanbag, [364, 678], [-130, 496], 0.8)}${placed(can, [492, 672], [-28, 494], 0.85)}`,
     {
       w: "#efe2c6",
       wd: "#b8875a",

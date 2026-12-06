@@ -237,7 +237,7 @@ ${lockers()}${open}${stickers}${towel}
 ${board}${right}${jersey}
 ${ground(floor)}
 ${lamp(470, 0)}${lamp(1130, -1.7)}${door}
-${placed(cooler, [0, 0], [80, 0])}${placed(benchAt(1600, 1860), [0, 532], [0, 502])}${placed(cone, [150, 640], [140, 498], 0.8)}${placed(ball, [262, 674], [1900, 500], 0.8)}${placed(bag, [1440, 642], [10, 500], 0.6)}`,
+${placed(cooler, [0, 0], [80, 0])}${placed(benchAt(1600, 1860), [0, 532], [0, 496])}${placed(cone, [150, 640], [140, 498], 0.8)}${placed(ball, [262, 674], [1900, 500], 0.8)}${placed(bag, [1440, 642], [10, 500], 0.6)}`,
     {
       w: "#c4d0d8",
       wd: "#56677a",
