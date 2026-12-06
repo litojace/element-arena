@@ -960,6 +960,10 @@
   transform: skewX(-10deg);
   box-shadow: 6px 6px 0 var(--ink);
   overflow: visible;
+  /* The ▶ a little closer to the word and the letters a little tighter:
+     Spanish JUGAR ran 8 px past the button on a 667 px phone. */
+  gap: 8px;
+  letter-spacing: 0.035em;
   width: calc(100% - 14px);
   margin-left: 4px;
 }

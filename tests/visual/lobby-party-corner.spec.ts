@@ -195,3 +195,67 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+// Golden Hour's sticker, in a party: the ticket stands beside PLAY on its
+// row, so the sticker sits over PLAY in a band the stage gives up for it,
+// clear of the ticket, the names, PLAY and the tabs.
+for (const size of SIZES.filter((s) => s.width < 1000))
+  test(`Golden Hour's sticker clears the party ticket and the names (${size.width}x${size.height}${size.island ? " island" : ""})`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      // Friday 7:10 PM Pacific: Golden Hour is on.
+      await page.clock.setFixedTime(new Date("2026-12-05T03:10:00Z"));
+      const errors = await openLobby(page);
+      await page.evaluate(() => {
+        (window as any).__reply = () => ({
+          ok: false,
+          error: "Room not found.",
+        });
+      });
+      if (size.island) await setInsets(page, ISLAND);
+      await party(page, 4, false);
+      await expect(page.locator("#lobby-golden")).toBeVisible();
+      await settle(page);
+      await snap(
+        page,
+        info,
+        `party-corner-golden-${size.width}x${size.height}${size.island ? "-island" : ""}`,
+      );
+      const r = await page.evaluate(() => {
+        const box = (e: Element | null) => {
+          const b = e!.getBoundingClientRect();
+          return { l: b.left, t: b.top, r: b.right, b: b.bottom };
+        };
+        return {
+          golden: box(document.querySelector("#lobby-golden")),
+          bar: box(document.querySelector("#lobby-party-bar")),
+          play: box(document.querySelector(".lobby-play-button")),
+          tabs: box(document.querySelector(".lobby-tabs")),
+          names: [
+            ...document.querySelectorAll(
+              ".lobby-party > :not([hidden]) :is(.lobby-member figcaption, .lobby-fighter-tag:not(:empty))",
+            ),
+          ].map(box),
+          vw: innerWidth,
+        };
+      });
+      for (const [what, b] of [
+        ["the ticket", r.bar],
+        ["PLAY", r.play],
+        ["the tabs", r.tabs],
+        ...r.names.map((n) => ["a name", n] as const),
+      ] as const)
+        expect(apart(r.golden, b), `Golden Hour over ${what}`).toBe(true);
+      expect(r.golden.r).toBeLessThanOrEqual(r.vw);
+      expect(errors.filter((e) => !/Room not found/.test(e))).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

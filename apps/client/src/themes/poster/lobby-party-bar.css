@@ -11,8 +11,9 @@
    As tall as PLAY and level with it. The bar shows only in a party, where
    the Lobby is folded (lobby-party.css). */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-bar {
-  /* The stage ends 8 px over PLAY's row (lobby-party.css). */
-  top: calc(100% + 8px);
+  /* The stage ends 8 px over PLAY's row, and over Golden Hour's band
+     when it shows (lobby-party.css). */
+  top: calc(100% + 8px + var(--golden-room, 0px));
   left: 0;
   transform: none;
   height: var(--fold-play-h, 56px);

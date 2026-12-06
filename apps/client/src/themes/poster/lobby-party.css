@@ -223,7 +223,16 @@
   /* Just past the slab's white stripe (slab-top + 12 px). */
   left: calc(var(--slab-x) + 72px + 14px);
   right: calc(var(--lobby-gutter-r) + var(--fold-tabs) + 16px);
-  bottom: calc(var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px);
+  bottom: calc(
+    var(--lobby-bottom) + var(--fold-play-h, 56px) + 8px +
+      var(--golden-room, 0px)
+  );
+}
+/* Golden Hour's sticker, in a party: the party ticket stands beside PLAY
+   on its row, so the sticker sits over PLAY, right-aligned, and the stage
+   gives up a band for it (the fighters a little smaller while it shows). */
+:root[data-ui="poster"] .lobby-layer.is-folded.has-golden {
+  --golden-room: 30px;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-nameplate {
   display: none;
@@ -315,14 +324,12 @@
   align-items: stretch;
   width: var(--fold-play-w);
 }
-/* Golden Hour beside PLAY, level with it, on the floor (above it, it sat
-   on the right-hand member's name). */
+/* Golden Hour over PLAY, right-aligned, in the band the stage gives up for
+   it (--golden-room, above): beside PLAY stands the party ticket. */
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-golden {
-  right: calc(100% + 12px);
-  bottom: auto;
-  top: 50%;
-  translate: 0 -50%;
-  max-width: 34vw;
+  right: 0;
+  bottom: calc(100% + 6px);
+  max-width: 44vw;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-play-button {
   height: var(--fold-play-h, 56px);

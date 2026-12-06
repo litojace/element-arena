@@ -674,6 +674,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       left = (g.on ? g.endsAt! : g.nextAt!) - now,
       show = g.on || left <= GOLDEN_HOUR.soonHours * 3_600_000;
     goldenEl.hidden = !show;
+    // In a party the sticker takes a band of its own over PLAY (the
+    // folded row has the party ticket beside PLAY: lobby-party.css).
+    layer.classList.toggle("has-golden", show);
     goldenEl.classList.toggle("is-on", g.on);
     if (!show) return;
     const text = g.on
