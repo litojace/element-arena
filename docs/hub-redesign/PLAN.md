@@ -118,6 +118,29 @@ open to change.
   when the screen is wider or taller than its 2700 × 1700 map, and its camera
   stops at the map's edge (it used to show a 40 px strip below the map).
 
+### Line weights (owner, 6 Dec)
+
+- **Trees and bushes at 0.6, the dens' pen.** Every tree canopy's and
+  bush's dark rim, a pine's outline and a trunk's outline are drawn at
+  `TREE_LINE` (0.6) of their old widths (`apps/client/src/hub-art/tree-line.ts`,
+  applied in `hub-art/gfx.ts` `canopy()`, `bush()`, `pine()` and
+  `trunk()`), and the grey boulders on the grass (`rock()`; owner: "viền
+  đá luôn"). The path cobbles and the pond's bank stones have no dark
+  outline, only a slightly darker shaded side, so they stay. The owner saw 1.0, 0.8, 0.6 and 0.5 side by side (#1007) and
+  chose 0.6: "làm cho mấy bụi cây luôn".
+- The rims are filled discs a little bigger than each leaf ball, not
+  strokes: draw a new tree or bush rim as `r + rim(<old offset>)`, an
+  outline stroke as `rim(<old width>)`. `tests/unit/tree-line.test.ts`
+  draws the real sprites and measures them.
+- **Everything else keeps its width** (the dock, lamps, benches, houses,
+  the fountain): thinning those made no visible difference, and the
+  owner's rule is "nếu không có khác biệt thì đừng sửa gì". Leaf
+  highlights, the scallops inside a canopy and bark marks keep theirs too.
+- Only the Plaza draws these sprites (its scene and the countryside round
+  it, `plaza-surround-art.ts`); the Lobby dens are SVG with their own pen
+  (`lobby-dens/kit.ts` `INK_LINE`), and Inkpurr's raid art uses other GFX
+  pieces.
+
 ## Phases
 
 Each phase: branch from `main`, pull request into `main`. Before every push:

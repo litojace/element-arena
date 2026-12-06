@@ -19,58 +19,64 @@ const run = (g: PetGait, going: boolean, seconds: number, reduced = false) => {
     g.step(going, 1 / 60, reduced);
 };
 
-// Owner, 5 Dec: Sproutling and Quillpup fly while their champion moves and
-// land when it stops; Shellkin walks on the ground.
+// Owner, 5 Dec: Sproutling flies while its champion moves and lands when
+// it stops; Shellkin walks on the ground. Quillpup flew until 6 Dec ("nhím
+// sao mà bay đc"): it walks too.
 describe("how a pet gets about (pet-gait.ts)", () => {
   it("is decided by species, for every skin", () => {
     expect(PETS.sproutling.flies).toBe(true);
-    expect(PETS.quillpup.flies).toBe(true);
+    expect(PETS.quillpup.flies).toBe(false);
     expect(PETS.shellkin.flies).toBe(false);
     for (const s of PET_SKINS) expect(petFlies(s)).toBe(PETS[s.species].flies);
   });
 
-  it("a flier takes off as its person goes and lands when they stop", () => {
-    const g = new PetGait(skin("pet-quillpup-classic"));
-    expect(g.air).toBe(0);
+  it("a flier is always up: hovering as its person stands, higher as they go", () => {
+    // Owner, 6 Dec: "cho nó bay hẳn luôn" (Sproutling, all the time).
+    const g = new PetGait(skin("pet-sproutling-classic"));
+    expect(g.air).toBe(1);
+    // (Its skin's heights: a "float" skin's are higher.)
+    const low = g.low,
+      high = g.height,
+      bob = PET_FLIGHT.hover * PET_FOLLOW_SCALE;
+    expect(high).toBeGreaterThan(low);
+    run(g, false, 1);
+    for (const t of [0, 0.4, 1.3])
+      expect(Math.abs(g.lift(t) - low)).toBeLessThanOrEqual(bob + 1e-9);
     run(g, true, 0.6);
-    expect(g.air).toBeGreaterThan(0.95);
-    expect(g.lift(0)).toBeGreaterThan(PET_FLIGHT.height * PET_FOLLOW_SCALE - 1);
-    // A pause shorter than landAfter: still aloft.
-    run(g, false, PET_FLIGHT.landAfter * 0.5);
-    expect(g.airborne).toBe(true);
-    // Stood still: down, feet on the ground, and a squash as it touches.
-    let squashed = false;
-    for (let i = 0; i < 90; i++) {
-      g.step(false, 1 / 60);
-      if (g.squash().sy < 0.95) squashed = true;
-    }
-    expect(g.air).toBe(0);
-    expect(g.lift(1.234)).toBe(0);
-    expect(squashed).toBe(true);
+    expect(g.flight).toBeGreaterThan(0.95);
+    expect(g.lift(0)).toBeCloseTo(high, 1);
+    // Its person stops: back down to its hover, never to the ground.
+    run(g, false, 2);
+    expect(g.flight).toBeLessThan(0.05);
+    expect(g.air).toBe(1);
+    expect(g.lift(0)).toBeGreaterThan(low - 0.5);
+    // Never a landing squash: it never lands.
+    expect(g.squash()).toEqual({ sx: 1, sy: 1 });
   });
 
-  it("a walker, and anyone with Reduce motion, never leaves the ground", () => {
-    for (const id of [
-      "pet-shellkin-classic",
-      ...PET_SKINS.filter((s) => s.species === "shellkin").map((s) => s.id),
-    ]) {
-      const g = new PetGait(skin(id));
+  it("with Reduce motion a flier hovers at its fixed height, without a bob", () => {
+    const f = new PetGait(skin("pet-sproutling-classic"));
+    run(f, true, 1, true);
+    expect(f.air).toBe(1);
+    for (const t of [0, 0.3, 1.1, 2.7]) expect(f.lift(t)).toBeCloseTo(f.low, 9);
+  });
+
+  it("a walker (Shellkin, Quillpup) never leaves the ground", () => {
+    for (const s of PET_SKINS.filter((s) => !PETS[s.species].flies)) {
+      const g = new PetGait(s);
       run(g, true, 1);
       expect(g.air).toBe(0);
       for (const t of [0, 0.3, 1.1, 2.7]) {
         // Standing: on the ground, whatever its skin's motion ("float" too).
-        expect(petLift(skin(id), false, t, true, g)).toBe(0);
-        expect(petLift(skin(id), false, t, false, g)).toBe(0);
+        expect(petLift(s, false, t, true, g)).toBe(0);
+        expect(petLift(s, false, t, false, g)).toBe(0);
         // Walking part by part: its feet on the ground.
-        expect(petLift(skin(id), true, t, true, g)).toBe(0);
+        expect(petLift(s, true, t, true, g)).toBe(0);
       }
     }
-    const f = new PetGait(skin("pet-sproutling-classic"));
-    run(f, true, 1, true);
-    expect(f.air).toBe(0);
   });
 
-  it("a Legendary or Mythical ('float') flier flies higher, and stands when it lands", () => {
+  it("a Legendary or Mythical ('float') flier hovers and flies higher", () => {
     const floaty = PET_SKINS.filter(
       (s) => s.motion === "float" && PETS[s.species].flies,
     );
@@ -78,9 +84,7 @@ describe("how a pet gets about (pet-gait.ts)", () => {
     for (const s of floaty) {
       const g = new PetGait(s);
       expect(g.height).toBe(PET_FLIGHT.floatHeight * PET_FOLLOW_SCALE);
-      run(g, false, 1);
-      for (const t of [0, 0.5, 1.7])
-        expect(petLift(s, false, t, true, g)).toBe(0);
+      expect(g.low).toBe(PET_FLIGHT.floatHover * PET_FOLLOW_SCALE);
     }
   });
 });
