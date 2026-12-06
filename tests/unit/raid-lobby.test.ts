@@ -46,8 +46,10 @@ it("shows your pending fighter on your seat and your teammates' own", () => {
   const html = roomSeatsMarkup(room());
   const mine = html.split('data-room-seat="me"')[1].split("data-room-seat=")[0];
   expect(mine).toContain('aria-label="Tidefin"');
-  // The host wears the Lobby's crown, not the word.
-  expect(mine).toContain('class="room-crown" role="img" aria-label="Host"');
+  // The host wears the game's one crown (host-crown.ts), not the word.
+  expect(mine).toContain(
+    'class="host-crown room-crown" role="img" aria-label="Host"',
+  );
   expect(mine).toContain(">Tidefin<");
   expect(mine).not.toContain("· Host");
   expect(mine).toContain("(you)");

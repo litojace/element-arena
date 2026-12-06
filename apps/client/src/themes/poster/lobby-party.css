@@ -172,12 +172,6 @@
     drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))
     drop-shadow(1px 2px 0 rgba(0, 0, 0, 0.55));
 }
-:root[data-ui="poster"] .lobby-layer .lobby-member .lobby-crown {
-  color: var(--gold);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-fighter-tag .lobby-crown {
-  color: var(--gold);
-}
 
 /* ---- Folded: the rail and the cards step aside for the party. ---- */
 :root[data-ui="poster"] .lobby-layer.is-folded {

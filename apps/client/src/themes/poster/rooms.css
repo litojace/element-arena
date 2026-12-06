@@ -257,17 +257,6 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* The Lobby's crown: gold on an ink chip. */
-:root[data-ui="poster"] .rooms-crown {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  background: var(--ink);
-  color: var(--gold);
-  font: normal 14px / 1 var(--font-body);
-}
 :root[data-ui="poster"] .rooms-host small {
   display: flex;
   flex-wrap: nowrap;
