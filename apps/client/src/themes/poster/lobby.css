@@ -995,7 +995,7 @@
    shows where the button ends. */
 :root[data-ui="poster"] .lobby-layer .lobby-play-button .lobby-play-label b {
   font-size: 0.7em;
-  margin-block: 0 0.1em;
+  margin-block: 0 0.2em;
 }
 :root[data-ui="poster"] #account-profile .account-name {
   font-family: var(--font-display);
