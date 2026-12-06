@@ -168,7 +168,8 @@ import { battleMusic } from "./battle-music";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
-import { pickRoomMarkup } from "./screens/pick-room-view";
+import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
+import { loadPickRoomSheet, pickRoomSheetReady } from "./pick-room-sheet";
 import {
   roomKicker,
   roomSeatsMarkup,
@@ -283,7 +284,7 @@ import { PROFILE_COPY_KEY } from "./profile-copy";
 import { appIconCardHTML, bindAppIconCard } from "./app-icon-setting";
 import { LOCALES, locale, setLocale, t, translated, type Locale } from "./i18n";
 import { serverText } from "./i18n/server-text";
-import { arcadeName, skinName } from "./cosmetic-names";
+import { arcadeName, petSkinName, skinName } from "./cosmetic-names";
 import { abilityIcon } from "./ability-icons";
 import {
   fighterRole,
@@ -325,6 +326,7 @@ import {
   ULT_SLOT,
   PET_POWERS,
   PET_SKIN_BY_ID,
+  PETS,
   ARENAS,
   COMBOS,
   DEBUFFS,
@@ -1839,6 +1841,15 @@ let roomWatchTemplate: HTMLElement | undefined;
 let pickFocus: CharacterId | undefined;
 /** The skill whose words are open in the pick room (a tap on a phone). */
 let pickSkillOpen: import("./skills-window").SkillSlot | "combo" | undefined;
+/** The pick room's sheet could not load (offline): draw the room anyway. */
+let pickSheetFailed = false;
+/** Draw the pick room once its sheet is in, if a PvP room still waits. */
+function pickSheetRedraw() {
+  if (state?.phase === "lobby" && !state.raid && myId)
+    renderRoom(false);
+}
+/** The seat whose pet note is open in the pick room (a tap on its pet). */
+let pickPetOpen: string | undefined;
 let pickRoomCode = "";
 let pickTemplate: HTMLElement | undefined;
 let pickClockEnd: number | undefined;
@@ -2020,6 +2031,98 @@ function mateData() {
   }
   return out;
 }
+/**
+ * The pets your side brings into this PvP match (owner, 6 Dec 2026): yours,
+ * and a 2v2 teammate's, from the room's own snapshot (the server read each
+ * at join: arena_my_pet). Its power works only when no enemy is a person
+ * (Arena.petAwake, docs/pets.md): the empty seats fill with bots when the
+ * match starts, so a side whose enemies are all still empty seats keeps it.
+ * The faces' art loads here, before the match, never during it.
+ */
+function pickPets(): Record<string, PickPet> {
+  const s = state;
+  const me = s?.players.find((p) => p.id === myId);
+  if (!s || !me || s.raid) return {};
+  const out: Record<string, PickPet> = {};
+  const seated = s.players.filter((p) => isRaider(p));
+  for (const p of seated) {
+    if (p.id !== myId && (!isTeams() || p.veiled || teamOf(p) !== teamOf(me)))
+      continue;
+    const skin = p.pet ? PET_SKIN_BY_ID[p.pet.skin] : undefined;
+    if (!p.pet || !skin || skin.species !== p.pet.species) continue;
+    const powered =
+      p.pet.power && (p.pet.until === undefined || Date.now() < p.pet.until);
+    const people = seated.some((o) => o !== p && teamOf(o) !== teamOf(p));
+    const power = PETS[skin.species].power;
+    out[p.id] = {
+      art: pickPetFace(skin.id, p.id),
+      name: petSkinName(skin),
+      species: PETS[skin.species].name,
+      rarity: skin.rarity,
+      power: {
+        name: translated(
+          `progress.pets.power.${power}`,
+          PET_POWERS[power].name,
+        ),
+        text: translated(
+          `progress.pets.power.${power}.text`,
+          PET_POWERS[power].text,
+        ),
+      },
+      state: !powered ? "asleep" : people ? "company" : "on",
+    };
+  }
+  return out;
+}
+/** Where each species' face sits in its art (x y width height of 100). */
+const PET_FACE: Record<string, string> = {
+  sproutling: "16 24.5 68 68",
+  quillpup: "16 14 68 68",
+  shellkin: "22 40 60 60",
+};
+/** The pets' art (pets/pet-art.ts, shared with the battle's chunk). */
+let pickPetArt: typeof import("./pets/pet-art") | undefined;
+let pickPetArtLoading = false;
+const pickPetFaces = new Map<string, string>();
+/** A pet's face for the pick room ("" until the art has loaded). */
+function pickPetFace(skin: string, seat: string) {
+  const key = `${skin}|${seat}`;
+  const known = pickPetFaces.get(key);
+  if (known !== undefined) return known;
+  if (!pickPetArt) {
+    if (!pickPetArtLoading) {
+      pickPetArtLoading = true;
+      void import("./pets/pet-art")
+        .then((m) => {
+          pickPetArt = m;
+          if (state?.phase === "lobby") refreshRoom();
+        })
+        .catch(() => {
+          // Offline mid-update: the faces stay empty rings; the next
+          // pick room asks again.
+        })
+        .finally(() => {
+          pickPetArtLoading = false;
+        });
+    }
+    return "";
+  }
+  // Its head fills the ring: the art's square, cut to where each species'
+  // face is (measured on the Classic look; the skins share its shape).
+  const species = PET_SKIN_BY_ID[skin]?.species;
+  const face = pickPetArt
+    .petSvgById(skin, {
+      scope: `pick-${pickPetFaces.size}`,
+      shadow: false,
+      className: "pr-pet-art",
+    })
+    .replace(
+      'viewBox="0 0 100 100"',
+      `viewBox="${PET_FACE[species ?? ""] ?? "0 0 100 100"}"`,
+    );
+  pickPetFaces.set(key, face);
+  return face;
+}
 /** Tell your teammate which fighter you're looking at (a short pause first:
  * paging through cards sends only where you stop). */
 let browseTimer = 0;
@@ -2040,10 +2143,24 @@ function browseFighter(c: CharacterId) {
  * Patched in place, so a button under a finger stays put.
  */
 function renderPickRoom() {
+  // Its stylesheet loads on demand (pick-room-sheet.ts), most often long
+  // before: the room is drawn once it is there. Offline, without it, the
+  // room is still drawn (its words and buttons work, unstyled).
+  if (!pickRoomSheetReady() && !pickSheetFailed) {
+    void loadPickRoomSheet().then(
+      () => pickSheetRedraw(),
+      () => {
+        pickSheetFailed = true;
+        pickSheetRedraw();
+      },
+    );
+    return;
+  }
   const s = state!;
   if (pickRoomCode !== s.code) {
     pickRoomCode = s.code;
     pickFocus = selected;
+    pickPetOpen = undefined;
   }
   // The clock: the server says what is left with each snapshot; between
   // them it runs here, a redraw a second.
@@ -2078,6 +2195,8 @@ function renderPickRoom() {
     look: rosterData().look,
     low: lowGraphics(),
     skillOpen: pickSkillOpen,
+    pets: pickPets(),
+    petOpen: pickPetOpen,
     clock:
       pickClockEnd === undefined
         ? undefined
@@ -2099,6 +2218,14 @@ function renderPickRoom() {
       .querySelector(".pr-tile.is-focus")
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     syncPickRig(room);
+    pickCardsFit = "";
+    pickCardsResize?.disconnect();
+    pickCardsResize = new ResizeObserver(() => {
+      pickCardsFit = "";
+      fitPickCards(room!);
+    });
+    pickCardsResize.observe(room);
+    fitPickCards(room);
     return;
   }
   const next = parse(markup);
@@ -2112,6 +2239,38 @@ function renderPickRoom() {
   );
   pickTemplate = next;
   syncPickRig(room);
+  fitPickCards(room);
+}
+/**
+ * A phone's player cards share their column's height and their picks take
+ * what the words under them leave (pick-room.css). A card whose pet's
+ * name or state wraps to a second line would get a smaller pick than its
+ * neighbours: every pick of a column is held to the smallest (--pr-fig).
+ * Measured only when the cards' words change or the room resizes, never
+ * in a match (the pick room is gone by then).
+ */
+let pickCardsFit = "";
+let pickCardsResize: ResizeObserver | undefined;
+function fitPickCards(room: HTMLElement) {
+  const sides = Array.from(room.querySelectorAll<HTMLElement>(".pr-side"));
+  const key = sides
+    .map((side) => side.querySelector(".pr-seats")?.textContent ?? "")
+    .join("|");
+  if (key === pickCardsFit) return;
+  pickCardsFit = key;
+  for (const side of sides) side.style.removeProperty("--pr-fig");
+  const least = sides.map((side) =>
+    Math.min(
+      ...Array.from(
+        side.querySelectorAll<HTMLElement>(".pr-seat-figure"),
+        (f) => f.getBoundingClientRect().height,
+      ),
+    ),
+  );
+  sides.forEach((side, i) => {
+    if (Number.isFinite(least[i]))
+      side.style.setProperty("--pr-fig", `${Math.floor(least[i])}px`);
+  });
 }
 /** The pick room's own buttons: look at a fighter, Lock in, Change, Leave. */
 function onPickClick(event: MouseEvent) {
@@ -2127,6 +2286,12 @@ function onPickClick(event: MouseEvent) {
         : Number(d.pickSkill)
     ) as import("./skills-window").SkillSlot | "combo";
     pickSkillOpen = pickSkillOpen === slot ? undefined : slot;
+    return refreshRoom();
+  }
+  // A pet on your side: its note (what it does in this match) opens
+  // under the seats; a tap on it, or on the pet again, puts it away.
+  if (d.pickPet !== undefined) {
+    pickPetOpen = pickPetOpen === d.pickPet ? undefined : d.pickPet;
     return refreshRoom();
   }
   if (d.pickFocus) {
@@ -3525,12 +3690,17 @@ function warmPhaser(ms: number) {
   }
   phaserWarmNow = !ms;
   phaserWarm = setTimeout(() => {
-    const load = () =>
+    const load = () => {
       void loadPhaser().catch(() => {
         // Offline or a new deploy: a battle asks again when it needs it.
         phaserWarm = undefined;
         phaserWarmNow = false;
       });
+      // The pick room's sheet comes with it (pick-room-sheet.ts).
+      void loadPickRoomSheet().catch(() => {
+        // The pick room asks again when it opens.
+      });
+    };
     if (ms && typeof requestIdleCallback === "function")
       requestIdleCallback(load, { timeout: 4000 });
     else load();
@@ -4662,7 +4832,9 @@ function renderMenu(revealSelection = false) {
   const key = `${isRoom ? `room-${state!.mode ?? "duel"}` : watchingRoom ? `watch-${watching}` : "home"}:${(state?.mutators ?? []).join(",")}|${raidChallenge}|${(state?.watchers ?? []).join(",")}:${state?.players
     .map(
       (p) =>
-        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
+        // The pet too: the server reads it after the player joins, and the
+        // pick room's cards show it (pickPets).
+        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${p.pet ? `${p.pet.skin}${p.pet.power}` : ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
           looksOf(p) ?? {},
         )
           .map((l) => `${l?.skin}${l?.stage}`)
