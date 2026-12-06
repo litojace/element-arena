@@ -1,6 +1,14 @@
 /**
- * The Shop's Pets tab (docs/pets.md): markup and rules only, wired up in
- * fitting-room.ts like the other tabs.
+ * Pets (docs/pets.md): markup and rules only, wired up in fitting-room.ts
+ * like the other tabs. Two places share it (owner, 6 Dec: one place to buy,
+ * one place to manage):
+ *
+ * - The Shop's Pets tab gets you a pet: its free day or a first plan, and
+ *   the skins you don't own yet. A pet you have already points to My Pets.
+ * - My Pets, beside the Wardrobe, looks after the pets you have: renew a
+ *   power, dress a pet in a skin you own, take it along or put it away.
+ *
+ * In both:
  *
  * - The stage shows the pet in focus, alive (its motion, glow and
  *   particles), instead of the fighter.
@@ -94,6 +102,29 @@ export function petSkinOf(view: PetsView, d: PetsData): PetSkin {
   return picked?.species === species
     ? picked
     : PET_SKIN_BY_ID[petWorn(species, d)];
+}
+/** The pets you have adopted (a free day or a plan, even asleep now). */
+export const adoptedPets = (d: PetsData) =>
+  PET_SPECIES_IDS.filter((s) => !!d.pets?.pets[s]?.adopted);
+/**
+ * My Pets' focus: the picked pet if you have it (else the one following
+ * you, else your first), in the picked skin if you own it (else the one it
+ * wears). The Shop's focus can be a pet or a skin you don't have yet.
+ */
+export function petsManageView(view: PetsView, d: PetsData): PetsView {
+  const mine = adoptedPets(d);
+  const pick = (s?: PetSpecies | null) => (s && mine.includes(s) ? s : null);
+  const petSpecies =
+    pick(view.petSpecies) ?? pick(d.pets?.active) ?? mine[0] ?? undefined;
+  if (!petSpecies) return {};
+  const skin = view.petSkin ? PET_SKIN_BY_ID[view.petSkin] : undefined;
+  return {
+    petSpecies,
+    petSkin:
+      skin?.species === petSpecies && ownsPetSkin(skin.id, d)
+        ? skin.id
+        : undefined,
+  };
 }
 export const ownsPetSkin = (id: string, d: PetsData) => {
   const skin = PET_SKIN_BY_ID[id];
@@ -237,11 +268,24 @@ function speciesCard(species: PetSpecies, view: PetsView, d: PetsData) {
   return `<button type="button" class="pet-card" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-pressed="${selected}" data-pet-species="${species}" aria-label="${esc(t(out ? "progress.pets.card.labelOut" : "progress.pets.card.label", { pet: info.name, power, status: said }))}"><span class="pet-card-art">${petPicture(skin, `card-${species}`)}</span><b class="pet-card-name">${esc(info.name)}</b><small class="pet-card-power">${esc(power)}</small><span class="pet-card-line">${status}${out ? tag(t("progress.pets.out"), "ok") : ""}</span></button>`;
 }
 
-function powerPanel(species: PetSpecies, d: PetsData) {
+/** Where pets are shown: the Shop's Pets tab, or My Pets. */
+export type PetsPlace = "shop" | "mine";
+
+function powerPanel(species: PetSpecies, d: PetsData, place: PetsPlace) {
   const info = PETS[species];
   const power = powerName(info.power);
   const owned = d.pets?.pets[species];
   const left = petLeft(species, d);
+  const awake =
+    left > 0
+      ? `<span class="pet-power-left is-awake">${menuIcon("sparkle")}${t("progress.pets.awakeLeft", { time: esc(petTimeWords(left)) })}</span>`
+      : `<span class="pet-power-left">${owned?.adopted ? t("progress.pets.asleepPlan") : t(owned?.trialUsed ? "progress.pets.adoptAny" : "progress.pets.adoptFree", { pet: esc(info.name) })}</span>`;
+  const head = `<div class="pet-power-head"><b class="pet-power-name">${esc(power)}</b>${awake}</div><p class="pet-power-text">${esc(powerText(info.power))}</p>`;
+  // A pet you have is renewed in My Pets: the Shop says how long it has
+  // and where, never a second set of plans (the action bar's My Pets and
+  // the switch above take you there: no third button here).
+  if (place === "shop" && owned?.adopted)
+    return `<section class="pet-power is-yours" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(t("progress.pets.powerLabel", { pet: info.name }))}">${head}<p class="pet-power-mine">${t("progress.pets.yoursAlready", { pet: esc(info.name) })}</p></section>`;
   const trial = !owned?.trialUsed
     ? button(t("progress.pets.free"), {
         kind: "ok",
@@ -255,9 +299,12 @@ function powerPanel(species: PetSpecies, d: PetsData) {
         },
       })
     : "";
+  // In My Pets renewing is the panel's main action: gold.
+  const kind = place === "mine" && owned?.adopted ? "primary" : "default";
   const plans = PET_PLANS.map((p) => {
     const c = petPlanCheck(p.id, species, d);
     return button(planLabel(p.days), {
+      kind,
       after: `<small class="pet-plan-sub">${price(p.price)}</small>`,
       disabled: c.tooLong,
       attrs: {
@@ -273,11 +320,12 @@ function powerPanel(species: PetSpecies, d: PetsData) {
       },
     });
   }).join("");
-  const awake =
-    left > 0
-      ? `<span class="pet-power-left is-awake">${menuIcon("sparkle")}${t("progress.pets.awakeLeft", { time: esc(petTimeWords(left)) })}</span>`
-      : `<span class="pet-power-left">${owned?.adopted ? t("progress.pets.asleepPlan") : t(owned?.trialUsed ? "progress.pets.adoptAny" : "progress.pets.adoptFree", { pet: esc(info.name) })}</span>`;
-  return `<section class="pet-power" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(t("progress.pets.powerLabel", { pet: info.name }))}"><div class="pet-power-head"><b class="pet-power-name">${esc(power)}</b>${awake}</div><p class="pet-power-text">${esc(powerText(info.power))}</p><div class="pet-plans${trial ? " has-trial" : ""}" role="group" aria-label="${t("progress.pets.wakeGroup")}">${trial}${plans}</div><p class="ui-note pet-fair">${menuIcon("info")}${esc(translated("progress.pets.fair", `${PET_FAIR_NOTE} Your pet stays yours even when its power naps; skins are yours for good.`))}</p></section>`;
+  const group = t(
+    place === "mine" && owned?.adopted
+      ? "progress.pets.renewGroup"
+      : "progress.pets.wakeGroup",
+  );
+  return `<section class="pet-power" style="--pet-power:${PET_POWER_CSS[info.power]}" aria-label="${esc(t("progress.pets.powerLabel", { pet: info.name }))}">${head}<div class="pet-plans${trial ? " has-trial" : ""}" role="group" aria-label="${group}">${trial}${plans}</div><p class="ui-note pet-fair">${menuIcon("info")}${esc(translated("progress.pets.fair", `${PET_FAIR_NOTE} Your pet stays yours even when its power naps; skins are yours for good.`))}</p></section>`;
 }
 
 function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
@@ -304,7 +352,63 @@ function skinTile(skin: PetSkin, view: PetsView, d: PetsData) {
   });
 }
 
-export function petsBody(view: PetsView, d: PetsData) {
+/** A pet's 21 skins: the free Classic, then rarest first. */
+const skinsOf = (species: PetSpecies) =>
+  [
+    PET_SKIN_BY_ID[classicPetSkin(species)],
+    ...PET_SKINS.filter((s) => s.species === species),
+  ].sort(
+    (a, b) =>
+      (costOf(a) ? 1 : 0) - (costOf(b) ? 1 : 0) ||
+      RANK[a.rarity] - RANK[b.rarity],
+  );
+/** The tile that opens the Shop's Pets tab, as the Wardrobe's does. */
+const shopLink = (className: string, name: string, sub: string, to: string) =>
+  `<button type="button" class="${className}" data-fit-more="${to}"><span class="ui-tile-art">${menuIcon("shop")}</span><span class="ui-rarity is-none"></span><b class="ui-tile-name">${esc(name)}</b><small class="ui-tile-sub">${esc(sub)}</small><span class="ui-tile-foot is-dim">${t("fighters.wardrobe.openShop")}</span></button>`;
+
+/**
+ * My Pets: your pets side by side (and a card to adopt the others in the
+ * Shop), the picked pet's power with its renew plans, then the skins you
+ * own for it (and a tile for the rest, in the Shop).
+ */
+function mineBody(view: PetsView, d: PetsData) {
+  const mine = adoptedPets(d);
+  if (!mine.length)
+    return emptyState(
+      t("progress.pets.none.title"),
+      t("progress.pets.none.text"),
+      button(t("progress.pets.findOne"), {
+        kind: "primary",
+        icon: "shop",
+        attrs: { "data-fit-more": "pets" },
+      }),
+    );
+  const v = petsManageView(view, d);
+  const species = v.petSpecies!;
+  const others = PET_SPECIES_IDS.length - mine.length;
+  // Shaped as a pet card (art, name, a line), in the Shop's calm dashes.
+  const adoptCard = others
+    ? `<button type="button" class="pet-card pet-card-more" data-fit-more="pets"><span class="pet-card-art">${menuIcon("shop")}</span><b class="pet-card-name">${t("progress.pets.morePets")}</b><span class="pet-card-line"><span class="pet-card-status">${t("progress.pets.morePetsSub", { n: others })}</span></span></button>`
+    : "";
+  const all = skinsOf(species);
+  const owned = all.filter((s) => ownsPetSkin(s.id, d));
+  const missing = all.length - owned.length;
+  const moreTile = missing
+    ? shopLink(
+        "ui-tile fit-more",
+        t("fighters.wardrobe.more"),
+        t("progress.pets.moreSkins", { n: missing }),
+        `pets:${species}`,
+      )
+    : "";
+  return `<div class="pet-cards${adoptCard ? " has-more" : ""}" role="group" aria-label="${t("progress.pets.mine")}">${mine.map((s) => speciesCard(s, v, d)).join("")}${adoptCard}</div>${powerPanel(species, d, "mine")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have: owned.length, total: all.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${owned.map((s) => skinTile(s, v, d)).join("")}${moreTile}</div>`;
+}
+
+export function petsBody(
+  view: PetsView,
+  d: PetsData,
+  place: PetsPlace = "shop",
+) {
   if (!d.pets)
     return d.loading
       ? `<p class="ui-note" role="status">${t("progress.pets.loading")}</p>`
@@ -317,17 +421,11 @@ export function petsBody(view: PetsView, d: PetsData) {
             attrs: { "data-fit-retry": true },
           }),
         );
+  if (place === "mine") return mineBody(view, d);
   const species = petSpeciesOf(view, d);
-  const skins = [
-    PET_SKIN_BY_ID[classicPetSkin(species)],
-    ...PET_SKINS.filter((s) => s.species === species),
-  ].sort(
-    (a, b) =>
-      (costOf(a) ? 1 : 0) - (costOf(b) ? 1 : 0) ||
-      RANK[a.rarity] - RANK[b.rarity],
-  );
+  const skins = skinsOf(species);
   const have = skins.filter((s) => ownsPetSkin(s.id, d)).length;
-  return `<div class="pet-cards" role="group" aria-label="${t("progress.pets.group")}">${PET_SPECIES_IDS.map((s) => speciesCard(s, view, d)).join("")}</div>${powerPanel(species, d)}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have, total: skins.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${skins.map((s) => skinTile(s, view, d)).join("")}</div>`;
+  return `<div class="pet-cards" role="group" aria-label="${t("progress.pets.group")}">${PET_SPECIES_IDS.map((s) => speciesCard(s, view, d)).join("")}</div>${powerPanel(species, d, "shop")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have, total: skins.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${skins.map((s) => skinTile(s, view, d)).join("")}</div>`;
 }
 
 /* ---------------------------------------------------------------- foot */
@@ -337,8 +435,13 @@ const status =
 const footText = (title: string, note: string, top = "") =>
   `<span class="fit-foot-text">${top}<b class="ui-h">${esc(title)}</b><small class="ui-note">${note}</small></span>`;
 
-export function petsFoot(view: PetsView, d: PetsData) {
-  if (!d.pets)
+export function petsFoot(
+  view: PetsView,
+  d: PetsData,
+  place: PetsPlace = "shop",
+) {
+  if (place === "mine") view = petsManageView(view, d);
+  if (!d.pets || (place === "mine" && !view.petSpecies))
     return actionBar(
       `${footText(t("progress.pets.foot.title"), t("progress.pets.foot.note"))}${status}`,
       "",
@@ -384,20 +487,43 @@ export function petsFoot(view: PetsView, d: PetsData) {
       `${art}${footText(petSkinName(skin), t(owned.trialUsed ? "progress.pets.wakePlan" : "progress.pets.wakeFree", { pet: esc(info.name) }), top)}${status}`,
       "",
     );
-  const out = d.pets.active === species && petWorn(species, d) === skin.id;
+  const following = d.pets.active === species;
+  const out = following && petWorn(species, d) === skin.id;
+  const note = t(
+    out
+      ? "progress.pets.following"
+      : following
+        ? "progress.pets.wearNote"
+        : "progress.pets.takeInto",
+    { pet: esc(info.name) },
+  );
+  // The Shop gets you a skin; dressing your pet in it is My Pets' job.
+  if (place === "shop")
+    return actionBar(
+      `${art}${footText(petSkinName(skin), out ? note : t("progress.pets.dressIn", { pet: esc(info.name) }), top)}${status}`,
+      actions(
+        button(t("fighters.myPets"), {
+          icon: "paw",
+          attrs: { "data-fit-pets": skin.id },
+        }),
+      ),
+    );
   return actionBar(
-    `${art}${footText(petSkinName(skin), t(out ? "progress.pets.following" : "progress.pets.takeInto", { pet: esc(info.name) }), top)}${status}`,
+    `${art}${footText(petSkinName(skin), note, top)}${status}`,
     actions(
       out
         ? button(t("progress.pets.putAway"), {
             icon: "cancel",
             attrs: { "data-pet-hide": true },
           })
-        : button(t("progress.pets.takeAlong"), {
-            kind: "ok",
-            icon: "check",
-            attrs: { "data-pet-wear": skin.id },
-          }),
+        : button(
+            t(following ? "progress.pets.wear" : "progress.pets.takeAlong"),
+            {
+              kind: "primary",
+              icon: "check",
+              attrs: { "data-pet-wear": skin.id },
+            },
+          ),
     ),
   );
 }

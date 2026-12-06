@@ -339,5 +339,18 @@ const lines: Lines<typeof progress> = {
   "progress.pets.takeInto": "Lleva a {pet} a la batalla con este aspecto",
   "progress.pets.putAway": "Guardar",
   "progress.pets.takeAlong": "Llevar",
+  "progress.pets.mine": "Tus mascotas",
+  "progress.pets.yoursAlready": "¡{pet} ya es tuyo! Renuévalo en Mis mascotas.",
+  "progress.pets.renewGroup": "Renueva su poder",
+  "progress.pets.none.title": "Aún sin mascotas",
+  "progress.pets.none.text":
+    "Adopta una en la Tienda. El primer día de cada mascota va por la casa.",
+  "progress.pets.findOne": "Buscar mascota",
+  "progress.pets.morePets": "Adoptar más",
+  "progress.pets.morePetsSub": "{n} más en la Tienda",
+  "progress.pets.moreSkins": "{n} más por coleccionar",
+  "progress.pets.wear": "Poner",
+  "progress.pets.wearNote": "{pet} se lo pone al instante",
+  "progress.pets.dressIn": "¡Tuyo! Vístelo a {pet} en Mis mascotas",
 };
 export default lines;
