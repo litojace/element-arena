@@ -1976,11 +1976,12 @@ export class BotBrain {
           // (or safely away). It comes first: nothing else saves the round.
           // Not with a brawler in your face: rooted for 1.5 s you take 45%
           // less but deal nothing, and the shell's bounce only turns shots
-          // (5 Dec 2026, docs/balance-overhaul.md, "Kit review").
+          // (5 Dec 2026, docs/balance-overhaul.md, "Kit review"). PvP only:
+          // the Spire's and raids' Echoes keep their tuned difficulty.
           if (a.status === "shell") {
             if (
               s.hpRatio < 0.6 &&
-              s.dist > 200 &&
+              (s.dist > 200 || arena.mode === "raid") &&
               (s.threatened || s.dist > 430)
             )
               score = 100;

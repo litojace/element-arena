@@ -2589,10 +2589,11 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * 1.5% of 1 are left out (docs/balance-notes.md, "Longer rounds"). Raids and
  * the Spire never read it. Auralynx's 0.99 is the kit review's (2026-12-05,
  * docs/balance-overhaul.md, "Kit review"): its stronger Prism Shot and Facet
- * Guard put it at 61% on Hard at 1.017.
+ * Guard put it at 61% on Hard at 1.017. Terradon's 1.02 (was 1.04) is the
+ * same review's: bots now shell up against shooters only.
  */
 export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
-  terradon: 1.04,
+  terradon: 1.02,
   astrabun: 1.021,
   auralynx: 0.99,
   glacelle: 1.017,
@@ -2646,15 +2647,17 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * Retuned again for the second round of smarter bots (2026-11-22), and on
  * random PvP courts with the expert bot and Hard averaged (2026-12-05), and
  * for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
+ * Voltkit, Auralynx and Terradon retuned for the kit review (2026-12-05,
+ * docs/balance-overhaul.md, "Kit review").
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.931,
+  voltkit: 0.902,
   cindrake: 1.021,
   tidefin: 0.925,
-  auralynx: 1.04,
+  auralynx: 0.977,
   lumoth: 0.895,
   mystowl: 0.853,
-  terradon: 1.012,
+  terradon: 1.04,
   duskveil: 0.876,
   coilemur: 1.079,
   pyranda: 0.807,
