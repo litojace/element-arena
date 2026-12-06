@@ -87,12 +87,6 @@ export interface PickRoomData {
   pets?: Record<string, PickPet>;
   /** The seat whose pet note is open (a tap on its pet). */
   petOpen?: string;
-  /**
-   * Each seat's title, drawn (title-tag.ts), by seat id: the line under a
-   * player's card, what others see of them (owner, 6 Dec 2026: "add info
-   * right below each player's panel").
-   */
-  titles?: Record<string, string>;
 }
 
 /**
@@ -170,11 +164,9 @@ function seat(
   s: RoomSeat,
   random = false,
   pet = "",
-  title = "",
-  /** Another card of this side has a pet row or a title line: this one
-   * keeps their room (empty, nothing drawn), so the column's picks and
-   * rows line up. */
-  room: { pet: boolean; title: boolean } = { pet: false, title: false },
+  /** Another card of this side has a pet row: this one keeps its room
+   * (empty, nothing drawn), so the column's picks and rows line up. */
+  sideHasPet = false,
 ) {
   // Roulette: nobody picks; every seat is a "?" until the match deals.
   const p = random ? { hidden: true, locked: false } : s.pick;
@@ -224,7 +216,7 @@ function seat(
   const crown = s.host
     ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>`
     : "";
-  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-figure"><span class="pr-seat-art">${art}</span>${portrait}${crown}</span><span class="pr-seat-text"><b>${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small><span class="pr-seat-row">${state(s, random)}${tokens}</span></span>${pet || (room.pet ? '<span class="pr-pet-space" aria-hidden="true"></span>' : "")}${title ? `<span class="pr-seat-title">${title}</span>` : room.title ? '<span class="pr-seat-title is-empty" aria-hidden="true"></span>' : ""}</div>`;
+  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-figure"><span class="pr-seat-art">${art}</span>${portrait}${crown}</span><span class="pr-seat-text"><b>${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small><span class="pr-seat-row">${state(s, random)}${tokens}</span></span>${pet || (sideHasPet ? '<span class="pr-pet-space" aria-hidden="true"></span>' : "")}</div>`;
 }
 
 /** The two sides: yours first (left), then the other (right). */
@@ -232,12 +224,8 @@ function sides(d: RoomData, pick?: PickRoomData) {
   const me = d.seats.find((s) => s.me);
   const pet = (s: RoomSeat) =>
     petRow(s, pick?.pets?.[s.id], pick?.petOpen === s.id);
-  const title = (s: RoomSeat) => pick?.titles?.[s.id] ?? "";
-  // What any card of a side shows, every card of it keeps room for.
-  const room = (list: RoomSeat[]) => ({
-    pet: list.some((m) => !!pick?.pets?.[m.id]),
-    title: list.some((m) => !!title(m)),
-  });
+  // A pet row on any card of a side: every card of it keeps that room.
+  const room = (list: RoomSeat[]) => list.some((m) => !!pick?.pets?.[m.id]);
   if (d.mode === "teams") {
     const mine = me?.team ?? 0;
     return ([mine, mine === 0 ? 1 : 0] as const).map((side) => {
@@ -256,9 +244,8 @@ function sides(d: RoomData, pick?: PickRoomData) {
         title: TEAM_NAMES[side],
         cls: `is-team-${side}`,
         body:
-          members
-            .map((m) => seat(m, false, pet(m), title(m), room(members)))
-            .join("") + open,
+          members.map((m) => seat(m, false, pet(m), room(members))).join("") +
+          open,
       };
     });
   }
@@ -281,16 +268,14 @@ function sides(d: RoomData, pick?: PickRoomData) {
     {
       title: t("hub.pick.yourSide"),
       cls: "is-team-0",
-      body: me ? seat(me, d.random, pet(me), title(me)) : "",
+      body: me ? seat(me, d.random, pet(me)) : "",
     },
     {
       title:
         d.mode === "duel" ? t("hub.pick.opponent") : t("hub.pick.opponents"),
       cls: "is-team-1",
       body:
-        others
-          .map((o) => seat(o, d.random, "", title(o), room(others)))
-          .join("") + open,
+        others.map((o) => seat(o, d.random, "", room(others))).join("") + open,
     },
   ];
 }

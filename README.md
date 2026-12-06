@@ -20,9 +20,9 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 PLAY opens every mode at once: Quick Match, 2v2, free-for-all and Roulette, then bots, practice, raids, the Spire and private rooms.
 </td>
 <td width="50%" valign="top">
-<img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: on the left, a card for you and your teammate, each with their pick, state, element and reach, their pet (a Honeybee Sproutling and a Golden Fortress Shellkin, both just vibes against people) and their title; on the right the red team's hidden picks as question marks with their states; Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its ultimate Leaf Storm's words opened below them, every fighter in two rows below and a 30-second pick clock on top.">
+<img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: on the left, a card for you and your teammate, each with their pick, state, element and reach, and their pet (a Honeybee Sproutling and a Golden Fortress Shellkin, both just vibes against people); on the right the red team's hidden picks as question marks with their states; Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its ultimate Leaf Storm's words opened below them, every fighter in two rows below and a 30-second pick clock on top.">
 <br><b>The pick room</b><br>
-Player cards on each side (pick, state, pet and title; theirs hidden), your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
+Player cards on each side (pick, state and pet; theirs hidden), your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
 </td>
 </tr>
 <tr>

@@ -236,11 +236,11 @@
    player's avatar, name, picked champion and pet to be roomier"): their
    pick large with their portrait on its corner and the host's crown on the
    other, their name, their state with the champion's element and reach,
-   their pet (your side), and their title under it all. A phone stacks it
+   their pet (your side; owner, 6 Dec: no player titles here). A phone stacks it
    and the cards share the column's height (below). */
 :root[data-ui="poster"] .pr-seats {
   display: grid;
-  /* A long title never widens its card past the column. The cards of a
+  /* A long word never widens its card past the column. The cards of a
      column share one height (the tallest's). */
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: 1fr;
@@ -253,10 +253,9 @@
   grid-template-columns: var(--seat-art) minmax(0, 1fr);
   grid-template-areas:
     "fig text"
-    "pet pet"
-    "title title";
+    "pet pet";
   align-items: center;
-  /* No row gap: the pet and title rows are often empty, and a gap would
+  /* No row gap: the pet row is often empty, and a gap would
      still push the picture off the card's middle; they bring a margin. */
   gap: 0 10px;
   --seat-art: clamp(42px, 12vh, 92px);
@@ -270,8 +269,7 @@
   grid-template-columns: minmax(0, 1fr) var(--seat-art);
   grid-template-areas:
     "text fig"
-    "pet pet"
-    "title title";
+    "pet pet";
   border-left: 0;
   border-right: 5px solid var(--side);
   text-align: right;
@@ -470,38 +468,8 @@
   grid-area: pet;
   min-height: 44px;
 }
-:root[data-ui="poster"] :is(.pr-pet, .pr-pet-space, .pr-seat-title) {
+:root[data-ui="poster"] :is(.pr-pet, .pr-pet-space) {
   margin-top: 6px;
-}
-:root[data-ui="poster"] .pr-seat-title.is-empty {
-  min-height: calc(11px * var(--text-scale, 1) * 1.3);
-}
-/* The title they wear, bare (it is read, not pressed). */
-:root[data-ui="poster"] .pr-seat-title {
-  grid-area: title;
-  display: flex;
-  min-width: 0;
-}
-:root[data-ui="poster"] .pr-side.is-theirs .pr-seat-title {
-  justify-content: flex-end;
-}
-:root[data-ui="poster"] .pr-seat-title .title-tag {
-  min-width: 0;
-  /* Small print (the Plaza's 18 px line is for its card); a long title
-     wraps (title-tag.ts, `wrap`), never cut. */
-  min-height: 0;
-  font-size: calc(11px * var(--text-scale, 1));
-  line-height: 1.25;
-}
-:root[data-ui="poster"] .pr-side.is-mine .pr-seat-title .title-tag {
-  text-align: left;
-}
-:root[data-ui="poster"] .pr-side.is-theirs .pr-seat-title .title-tag {
-  justify-content: flex-end;
-  text-align: right;
-}
-:root[data-ui="poster"] .pr-seat-title .title-tag > i {
-  line-height: inherit;
 }
 
 /* The pet your side brings (owner, 6 Dec 2026): its face in a ring of its
@@ -1741,8 +1709,7 @@
   /* Too narrow for words: the state's colour is on the pick's ring, the
      pet is its face (its note says the rest). */
   :root[data-ui="poster"] .pr-seat-row,
-  :root[data-ui="poster"] .pr-pet-words,
-  :root[data-ui="poster"] .pr-seat-title {
+  :root[data-ui="poster"] .pr-pet-words {
     display: none;
   }
   :root[data-ui="poster"] .pr-pet {
@@ -1765,10 +1732,9 @@
 }
 
 /* A short phone (owner, 6 Dec 2026: the columns had empty room under two
-   small seats): each card stacks its pick, name, state, pet and title, and
+   small seats): each card stacks its pick, name, state and pet, and
    the cards share the column's height, one size each, the pick taking
-   what is left (up to 84 px). Free-for-all's three opponents fit too:
-   their cards drop the title line. */
+   what is left (up to 84 px). Free-for-all's three opponents fit too. */
 @media (max-height: 520px) {
   :root[data-ui="poster"] .pr-side {
     overflow: hidden;
@@ -1854,37 +1820,16 @@
     flex: none;
     min-height: 32px;
   }
-  :root[data-ui="poster"] :is(.pr-pet, .pr-pet-space, .pr-seat-title) {
+  :root[data-ui="poster"] :is(.pr-pet, .pr-pet-space) {
     margin-top: 0;
   }
   :root[data-ui="poster"] .pr-pet-dot {
     width: 9px;
     height: 9px;
   }
-  :root[data-ui="poster"] .pr-seat-title,
-  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-title {
-    flex: none;
-    justify-content: center;
-    max-width: 100%;
-  }
-  :root[data-ui="poster"] .pr-side.is-mine .pr-seat-title .title-tag,
-  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-title .title-tag {
-    justify-content: center;
-    text-align: center;
-    font-size: calc(10px * var(--text-scale, 1));
-  }
-  :root[data-ui="poster"] .pr-pet-words b {
-    font-size: calc(11.5px * var(--text-scale, 1));
-  }
   :root[data-ui="poster"] .pr-pet-words small {
-    font-size: calc(9.5px * var(--text-scale, 1));
+    font-size: calc(10px * var(--text-scale, 1));
     letter-spacing: 0.03em;
-  }
-  :root[data-ui="poster"]
-    .pick-room[data-room-mode="ffa"]
-    .is-theirs
-    .pr-seat-title {
-    display: none;
   }
   :root[data-ui="poster"] .pick-room .pr-seats > .room-seat.is-open {
     min-height: 0;

@@ -82,7 +82,7 @@ async function pets(
       w.__snap.players = w.__snap.players.filter(
         (p: any) => !drop.includes(p.id),
       );
-      // Titles as players wear them: you, a teammate and an opponent.
+      // Titles as players wear them (the pick room shows none).
       const titles: Record<string, [string, string]> = {
         me: ["Echo Breaker", "#7fd1ff"],
         p3: ["Voltkit Master", "#ffd65b"],
@@ -161,12 +161,12 @@ const cards = (page: Page) =>
       scrolls: sides
         .filter((s) => s.scrollHeight > s.clientHeight + 1)
         .map((s) => s.className),
-      // Cut, or ended in "…": a pet's name and state and a title read in
-      // full (coordinator, 6 Dec 2026; #990: titles never "…"). A player's
-      // name may still end in "…" (a name typed long).
+      // Cut, or ended in "…": a pet's name and state read in full
+      // (coordinator, 6 Dec 2026). A player's name may still end in "…"
+      // (a name typed long).
       cut: [
         ...document.querySelectorAll<HTMLElement>(
-          ".pr-state, .pr-pet-words b, .pr-pet-words small, .pr-seat-title .title-tag, .pr-seat-title .title-tag > span",
+          ".pr-state, .pr-pet-words b, .pr-pet-words small",
         ),
       ]
         .filter((e) => e.getBoundingClientRect().width > 0)
@@ -180,12 +180,15 @@ const cards = (page: Page) =>
       spill: [...document.querySelectorAll<HTMLElement>(".pr-seat")]
         .filter((c) => {
           const r = c.getBoundingClientRect();
-          return [...c.querySelectorAll<HTMLElement>("*")].some((e) => {
+          // The card's parts (the art inside a pick is clipped by it).
+          return [
+            ...c.querySelectorAll<HTMLElement>(
+              ":scope > .pr-seat-figure, :scope > .pr-seat-text, :scope > .pr-pet, :scope > .pr-pet-space, .pr-pet-words > *",
+            ),
+          ].some((e) => {
             const b = e.getBoundingClientRect();
             return (
-              b.width > 0 &&
-              !e.closest(".pr-portrait, .room-crown") &&
-              (b.bottom > r.bottom + 0.5 || b.top < r.top - 0.5)
+              b.width > 0 && (b.bottom > r.bottom + 0.5 || b.top < r.top - 0.5)
             );
           });
         })
@@ -214,8 +217,9 @@ for (const size of SIZES)
         p2: { ...MATE, power: true },
       });
       await expect(page.locator(".pr-pet .pr-pet-face svg")).toHaveCount(2);
-      // Titles: yours, your teammate's and the opponent's who wears one.
-      await expect(page.locator(".pr-seat-title .title-tag")).toHaveCount(3);
+      // Players wear titles, and the cards show none (owner, 6 Dec 2026:
+      // "no player titles in the pick room").
+      await expect(page.locator(".pr-seat .title-tag")).toHaveCount(0);
       await settle(page);
       const got = await chips(page);
       expect(got.map((c) => c.seat).sort()).toEqual(["me", "p3"]);
@@ -391,6 +395,7 @@ for (const { size, lang } of GALLERY)
           await expect(page.locator(".pr-pet .pr-pet-face svg")).toHaveCount(
             withPets ? (mode === "teams" ? 2 : 1) : 0,
           );
+          await expect(page.locator(".pr-seat .title-tag")).toHaveCount(0);
           await settle(page);
           await snap(
             page,
@@ -403,9 +408,12 @@ for (const { size, lang } of GALLERY)
           expect(k.spill).toEqual([]);
           for (const side of k.sizes)
             for (const c of side) expect(c).toEqual(side[0]);
-          // The picks stay readable however long the words below them.
+          // The picks stay a good size (the old seats' were 36 px); in the
+          // longest languages a pet's name and state can take two lines
+          // each, and the pick gives them the room.
           for (const side of k.figures)
-            for (const f of side) expect(f).toBeGreaterThanOrEqual(26);
+            for (const f of side)
+              expect(f).toBeGreaterThanOrEqual(lang ? 28 : 36);
           expect(
             await layoutProblems(page, {
               inset: size.inset,

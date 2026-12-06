@@ -276,12 +276,17 @@ the player's avatar, name, picked champion and pet to be roomier".
 - **No pet: no row.** An empty slot would be one more control beside the
   champion choice (CLAUDE.md rule 6). When a teammate brings one and you
   don't, your card keeps the row's room empty (nothing drawn), so the
-  column's cards and pictures line up.
+  column's cards and pictures line up. A pet's name and state wrap rather
+  than end in "…"; on a phone every pick of a column is held to the
+  smallest (`fitPickCards` in `main.ts`), so a card whose words take two
+  lines keeps the same pick as its neighbours.
+- **No player titles** (owner, 6 Dec: "ko cần danh hiệu người chơi trong
+  phòng chọn tướng đâu", no player titles in the pick room): the card
+  shows none; the room is for the champion and the pet.
 - **Data:** the room's own snapshot (`players[].pet`, read by the server at
   join with `arena_my_pet`), not the party's, so a matchmade teammate's pet
   shows too. The server reads it just after you join, so the menu's redraw
-  key carries each player's pet and title (`main.ts`), or it would never
-  appear.
+  key carries each player's pet (`main.ts`), or it would never appear.
 - **Art:** a still `petSvg` from `pets/pet-art.ts`, imported on demand in
   the pick room (the battle kit's chunk loads the same module), never
   during a fight.

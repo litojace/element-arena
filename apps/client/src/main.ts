@@ -168,7 +168,6 @@ import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
-import { titleTag } from "./title-tag";
 import {
   roomKicker,
   roomSeatsMarkup,
@@ -2174,17 +2173,6 @@ function renderPickRoom() {
     skillOpen: pickSkillOpen,
     pets: pickPets(),
     petOpen: pickPetOpen,
-    // The line under each player's card: their title, as others see it
-    // in the Plaza and over their fighter (still: one of many on screen;
-    // wrapped, never cut: #990).
-    titles: Object.fromEntries(
-      s.players
-        .filter((p) => p.title)
-        .map((p) => [
-          p.id,
-          titleTag(p.title!, p.titleColor, { still: true, wrap: true }),
-        ]),
-    ),
     clock:
       pickClockEnd === undefined
         ? undefined
@@ -2231,8 +2219,8 @@ function renderPickRoom() {
 }
 /**
  * A phone's player cards share their column's height and their picks take
- * what the words under them leave (pick-room.css). A card whose title or
- * pet's name wraps to a second line would get a smaller pick than its
+ * what the words under them leave (pick-room.css). A card whose pet's
+ * name or state wraps to a second line would get a smaller pick than its
  * neighbours: every pick of a column is held to the smallest (--pr-fig).
  * Measured only when the cards' words change or the room resizes, never
  * in a match (the pick room is gone by then).
@@ -4734,9 +4722,9 @@ function renderMenu(revealSelection = false) {
   const key = `${isRoom ? `room-${state!.mode ?? "duel"}` : watchingRoom ? `watch-${watching}` : "home"}:${(state?.mutators ?? []).join(",")}|${raidChallenge}|${(state?.watchers ?? []).join(",")}:${state?.players
     .map(
       (p) =>
-        // The pet and title too: the server reads them after the player
-        // joins, and the pick room's cards show them (pickPets, titles).
-        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${p.pet ? `${p.pet.skin}${p.pet.power}` : ""}${p.title ?? ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
+        // The pet too: the server reads it after the player joins, and the
+        // pick room's cards show it (pickPets).
+        `${p.id}${p.id === myId ? "" : p.character}${p.ready}${p.connected}${p.team ?? ""}${p.flair ?? ""}${p.pet ? `${p.pet.skin}${p.pet.power}` : ""}${raidLookList(identityOf(p).raidLook)}${JSON.stringify(identityOf(p).raidClears ?? {})}${Object.values(
           looksOf(p) ?? {},
         )
           .map((l) => `${l?.skin}${l?.stage}`)
