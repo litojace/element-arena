@@ -3,8 +3,8 @@ import { reducedMotion } from "../reduced-motion";
 
 /**
  * UI motion for the hub (the UI remodel's polish pass): screens slide in
- * from the rail and settle, their contents arrive one after another, the
- * Lobby glides aside for a sheet and back, and dialogs pop. Like the hubs of
+ * from the rail and settle, their contents arrive one after another, and
+ * dialogs pop. Like the hubs of
  * popular games: quick to start, soft to land, never in the way.
  *
  * Rules:
@@ -109,45 +109,6 @@ export function fadeIn(els: Iterable<Element>, duration: number = DUR.fade) {
       duration,
       easing: EASE_OUT,
     });
-}
-
-/**
- * Glide (FLIP): measure `anchor` in each target, make the change, then play
- * each target from where its anchor was to where it is now: moved, and
- * scaled about the anchor's new centre, so a fighter that shrinks into a
- * narrower stage glides and shrinks rather than jumping.
- */
-export function glide(
-  targets: { el: HTMLElement; anchor?: HTMLElement | null; scale?: boolean }[],
-  change: () => void,
-) {
-  if (!uiMotion()) return change();
-  const live = targets.filter((t) => t.el.isConnected);
-  const before = live.map((t) => (t.anchor ?? t.el).getBoundingClientRect());
-  change();
-  live.forEach((t, i) => {
-    const a = before[i],
-      b = (t.anchor ?? t.el).getBoundingClientRect(),
-      box = t.el.getBoundingClientRect();
-    if (!a.width || !b.width || !box.width) return;
-    const s = t.scale ? a.width / b.width : 1,
-      dx = a.left + a.width / 2 - (b.left + b.width / 2),
-      dy = a.top + a.height / 2 - (b.top + b.height / 2);
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(s - 1) < 0.01) return;
-    const ox = b.left + b.width / 2 - box.left,
-      oy = b.top + b.height / 2 - box.top;
-    animate(
-      t.el,
-      [
-        {
-          transformOrigin: `${ox}px ${oy}px`,
-          transform: `translate(${dx}px, ${dy}px) scale(${s})`,
-        },
-        { transformOrigin: `${ox}px ${oy}px`, transform: "none" },
-      ],
-      { duration: DUR.glide, easing: EASE_OUT },
-    );
-  });
 }
 
 /* -------------------------------------------------------- tab switches */

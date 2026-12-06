@@ -4,7 +4,6 @@ import { confirmModal, type ConfirmOptions } from "./components";
 import {
   enter,
   fadeIn,
-  glide,
   leave,
   markTabs,
   playTabSwitch,
@@ -135,16 +134,6 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
   let covered: HTMLElement[] = handoff;
   handoff = [];
   let closed = false;
-  // The Lobby's stage (fighter, party, nameplate) glides to its new place
-  // when a sheet opens or closes.
-  const gliders = () =>
-    [
-      {
-        el: host.querySelector<HTMLElement>(":scope > .lobby-stage")!,
-        anchor: host.querySelector<HTMLElement>("#lobby-fighter"),
-        scale: true,
-      },
-    ].filter((t) => t.el);
 
   /** The screen's markup, or (none) the parked screen taken back as is. */
   const mount = (markup?: string) => {
@@ -154,26 +143,23 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     if (!root?.classList.contains("ui-panel"))
       throw new Error("openHubPanel expects markup from panel()");
     root.dataset.graphics = lowGraphics() ? "low" : "high";
-    // A sheet leaves the Lobby usable; a panel covers it: the parts behind
+    // A sheet opens over the Lobby, whose stage stays put and keeps moving
+    // (ui/components.css .ui-sheet); a panel covers it: the parts behind
     // leave the tab order and stop drawing (nothing peeks out at the edges).
-    const sheet = root.classList.contains("ui-sheet"),
-      before = covered;
-    const apply = () => {
-      for (const el of before) uncover(el);
-      // The Lobby re-centres its stage beside a sheet (ui/components.css).
-      host.toggleAttribute("data-ui-sheet", sheet);
-      covered = sheet
-        ? []
-        : COVERED.flatMap((s) =>
-            Array.from(host.querySelectorAll<HTMLElement>(`:scope ${s}`)),
-          );
-      for (const el of covered) {
-        el.inert = true;
-        el.dataset.uiCovered = "";
-      }
-    };
-    if (host.hasAttribute("data-ui-sheet") !== sheet) glide(gliders(), apply);
-    else apply();
+    const sheet = root.classList.contains("ui-sheet");
+    // Marks the Lobby while a sheet is open: only words the sheet would cut
+    // rest (ui/components.css); nothing moves.
+    host.toggleAttribute("data-ui-sheet", sheet);
+    for (const el of covered) uncover(el);
+    covered = sheet
+      ? []
+      : COVERED.flatMap((s) =>
+          Array.from(host.querySelectorAll<HTMLElement>(`:scope ${s}`)),
+        );
+    for (const el of covered) {
+      el.inert = true;
+      el.dataset.uiCovered = "";
+    }
     // Lobby parts that come back into view (a panel gave way to a sheet)
     // are simply there, as when a screen closes (below).
     return root;
@@ -248,8 +234,7 @@ export function openHubPanel(html: string, o: HubPanelOptions = {}): HubPanel {
     else {
       const back = covered;
       for (const el of back) uncover(el);
-      if (host.hasAttribute("data-ui-sheet"))
-        glide(gliders(), () => host.removeAttribute("data-ui-sheet"));
+      host.removeAttribute("data-ui-sheet");
       // The Lobby is simply there under the screen as it leaves (it fades
       // and slides away over it). The Lobby's parts used to fade in from
       // nothing as well, so the Today cards and PLAY seemed to arrive again
