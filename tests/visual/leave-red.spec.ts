@@ -47,7 +47,12 @@ async function expectRed(page: Page, selector: string, minHeight = 40) {
     const s = getComputedStyle(node);
     const svg = node.querySelector("svg");
     return {
-      fill: s.backgroundColor,
+      // The fill, or the colours of a background drawn as a gradient (the
+      // party ticket's stub cuts its notch with one, #955).
+      fills: [
+        s.backgroundColor,
+        ...(s.backgroundImage.match(/rgba?\([^)]*\)/g) ?? []),
+      ],
       ink: s.color,
       icon: svg ? getComputedStyle(svg).color : s.color,
       words: [...node.querySelectorAll("span, small, b")]
@@ -56,7 +61,9 @@ async function expectRed(page: Page, selector: string, minHeight = 40) {
       height: node.getBoundingClientRect().height,
     };
   });
-  expect(await rgbaOf(page, look.fill), `${selector} fill`).toEqual(red);
+  const fills = [];
+  for (const f of look.fills) fills.push(await rgbaOf(page, f));
+  expect(fills, `${selector} fill`).toContainEqual(red);
   expect(await rgbaOf(page, look.ink), `${selector} words`).toEqual(white);
   expect(await rgbaOf(page, look.icon), `${selector} icon`).toEqual(white);
   for (const w of look.words)
