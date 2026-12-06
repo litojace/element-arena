@@ -1,3 +1,4 @@
+import { CHAMPION_LINE_MAX, OUTLINE_WEIGHT, outlined } from "./art-outline";
 import {
   creatureProfile,
   profileViewBox,
@@ -1265,6 +1266,8 @@ function dressLayers(
       dir === "down" ? "front" : dir === "up" ? null : "profile",
     );
 }
+/** The outline every part inherits: 2.1 art units at the game's line weight. */
+const CHAMPION_OUTLINE = +(2.1 * OUTLINE_WEIGHT).toFixed(2);
 export function creatureSvg(
   id: CharacterId,
   dir: Facing = "down",
@@ -1284,7 +1287,14 @@ export function creatureSvgRenderer(
   look?: SkinLook | null,
   flat: Flat = false,
 ) {
-  const { defs, layers } = creatureLayers(id, dir, mood, look, flat);
+  const { defs, layers: drawn } = creatureLayers(id, dir, mood, look, flat);
+  // Lines at the weight the game draws them (art-outline.ts).
+  const layers = Object.fromEntries(
+    Object.entries(drawn).map(([p, svg]) => [
+      p,
+      outlined(svg, CHAMPION_LINE_MAX),
+    ]),
+  ) as typeof drawn;
   const stroke = paletteFor(id, lookFor(id, look)).dark;
   const FACE_PARTS: CreaturePart[] = [
     "head",
@@ -1348,6 +1358,6 @@ export function creatureSvgRenderer(
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="${CHAMPION_OUTLINE}" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
   };
 }
