@@ -61,17 +61,15 @@
   border-radius: 0;
   background: var(--ink-3);
 }
-/* The panel itself is ink (the battle's glass tint is a navy), and leaving
-   the practice room is a square red-on-ink button that reads like Reset
-   arena beside it. */
+/* The panel itself is ink (the battle's glass tint is a navy). Leaving
+   the practice room is square like Reset arena beside it, and red as
+   every way out is (leave.css). */
 :root[data-ui="poster"] .practice-panel {
   --aero-tint-solid: var(--ink);
 }
 :root[data-ui="poster"] #practice-controls .pp-actions > .leave-button {
-  border: 2px solid var(--hot);
+  border: 0;
   border-radius: 0;
-  background: var(--ink);
-  color: var(--hot);
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }

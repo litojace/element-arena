@@ -241,12 +241,14 @@ for (const size of [
       });
       expect(Math.abs(fit.labels[0] - fit.labels[1])).toBeLessThanOrEqual(0.5);
       expect(fit.width + 8).toBeLessThanOrEqual(fit.chord);
-      // Leave is red, told apart from fishing's blue buttons.
+      // Leave is red, told apart from fishing's blue buttons: the one red
+      // every way out in the game is (themes/poster/leave.css).
       expect(
-        await page
-          .locator("#pz-fish-exit")
-          .evaluate((el) => getComputedStyle(el).backgroundImage),
-      ).toContain("rgb(240, 82, 90)");
+        await page.locator("#pz-fish-exit").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return [s.backgroundImage, s.backgroundColor, s.color];
+        }),
+      ).toEqual(["none", "rgb(224, 20, 58)", "rgb(255, 255, 255)"]);
       await snap(page, info, `fishing-mode-${name}`);
       await cast(page);
       await snap(page, info, `fishing-wait-${name}`);
