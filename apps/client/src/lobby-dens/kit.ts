@@ -163,7 +163,10 @@ export const ground = (markup: string) => `<g class="den-ground">${markup}</g>`;
 /**
  * A prop moved back to the wall: its markup, drawn with its foot at `from`,
  * stands with its foot at `to`, `s` times its size (a little smaller, being
- * further away). Its shadow and motion come with it.
+ * further away). Its shadow and motion come with it. One standing on the
+ * floor (its foot at 470 or lower) is a .den-prop: the Lobby's camera keeps
+ * every fighter clear of it (lobby-floor-camera.spec.ts), so it stands at
+ * x < 180 or x > 1440, past where a party of four stands.
  */
 export const placed = (
   markup: string,
@@ -171,7 +174,7 @@ export const placed = (
   to: readonly [number, number],
   s = 1,
 ) =>
-  `<g transform="translate(${n(to[0] - s * from[0])} ${n(to[1] - s * from[1])})${s === 1 ? "" : ` scale(${s})`}">${markup}</g>`;
+  `<g${to[1] >= 470 ? ' class="den-prop"' : ""} transform="translate(${n(to[0] - s * from[0])} ${n(to[1] - s * from[1])})${s === 1 ? "" : ` scale(${s})`}">${markup}</g>`;
 /** The floor's depth and the wall's foot. */
 export const floorShade = ground(
   `<rect ${WIDE} y="460" height="${Y1 - 460}" fill="url(#den-floor)"/><path d="M${X0} 460H${X1}" ${K} stroke-width="8"/>`,
