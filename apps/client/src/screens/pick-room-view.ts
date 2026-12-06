@@ -19,6 +19,7 @@
  * (data-pick-*, and the room's own data-room-* and data-team).
  * Styles: themes/poster/pick-room.css.
  */
+import { hostCrown } from "../host-crown";
 import { CHARACTERS, FIGHTER_IDS, type CharacterId } from "@arena/shared";
 import { CHAMPION_SKIN_BY_ID } from "../../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../../packages/shared/src/raid";
@@ -132,7 +133,7 @@ function seat(s: RoomSeat, random = false) {
   const el = fighter
     ? ` style="--el:var(--el-${fighter.element.toLowerCase()})"`
     : "";
-  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-art">${art}</span>${portrait}<span class="pr-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small>${state(s, random)}</span></div>`;
+  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-art">${art}</span>${portrait}<span class="pr-seat-text"><b>${s.host ? hostCrown({ label: t("hub.room.host"), cls: "room-crown" }) : ""}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small>${state(s, random)}</span></div>`;
 }
 
 /** The two sides: yours first (left), then the other (right). */

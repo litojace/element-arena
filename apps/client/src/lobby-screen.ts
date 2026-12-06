@@ -1,4 +1,5 @@
 import { rankChipKey, rankChipMarkup, type RankChip } from "./rank-chip";
+import { hostCrown } from "./host-crown";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   JOURNEY_ITEM_BY_ID,
@@ -472,7 +473,7 @@ export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
     : member.kickable && member.id
       ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${t("hub.seat.options", { name: escape(member.name) })}"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="${t("hub.seat.promote.aria", { name: escape(member.name) })}"><b aria-hidden="true">♛</b>${t("hub.seat.promote")}</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="${t("hub.seat.kick.aria", { name: escape(member.name) })}">${t("hub.seat.kick")}</button></span>`
       : "";
-  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? '<b class="lobby-crown" aria-hidden="true">♛</b>' : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
+  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? hostCrown({ cls: "lobby-crown" }) : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
 }
 /** A ready check's answer beside a seat's name: ✓, ✗ or … (waiting). */
 function readyMark(ready: boolean | null | undefined) {
@@ -1342,7 +1343,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // You lead: the same crown under your own fighter, "♛ You".
       const crown = host ? host.name : view.leading ? t("hub.seat.you") : "";
       const hostName = crown
-        ? `<b class="lobby-crown" aria-hidden="true">♛</b>${escape(crown)}`
+        ? `${hostCrown({ cls: "lobby-crown" })}${escape(crown)}`
         : "";
       const hostEl = $("lobby-host-name");
       if (hostEl.innerHTML !== hostName) hostEl.innerHTML = hostName;
@@ -1491,7 +1492,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       setInner(
         $("lobby-fighter-tag"),
         count > 1 && crown
-          ? `<b class="lobby-crown">♛</b>${escape(crown)}`
+          ? `${hostCrown({ cls: "lobby-crown" })}${escape(crown)}`
           : "",
       );
       // Low graphics: PLAY keeps its glow but stops its light sweep.
