@@ -342,6 +342,25 @@
 :root[data-ui="poster"] .title-tag.is-fit > i:last-child {
   margin: 0 0 0 0.4em;
 }
+/* In a narrow box (the reward reveal's card, a preview's plate as worn):
+   a long title goes onto a second line, centred, each line painted in full
+   (box-decoration-break), never cut to "…". The stars sit at the ends of
+   the words as anywhere else. */
+:root[data-ui="poster"] .title-tag.is-wrap {
+  display: block;
+  overflow: visible;
+  text-align: center;
+  white-space: normal;
+}
+:root[data-ui="poster"] .title-tag.is-wrap > span {
+  overflow: visible;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:root[data-ui="poster"] .title-tag.is-wrap > i {
+  display: inline-block;
+  margin: 0 0.35em;
+}
 /* Straight on a scene (a fighter's nameplate over the court): the outline
    the Plaza's titles over heads have (plaza-title-art.ts), in the same
    widths for an 11 px line: the ink every name has, and under it, from
