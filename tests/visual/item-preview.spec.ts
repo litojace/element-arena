@@ -339,3 +339,162 @@ test("with Reduce motion the preview shows one still moment", async ({
     await context.close();
   }
 });
+
+// A title as worn reads whole in every language: a long one ("Stormbreaker
+// of the Spire", "Rompetormentas de la Torre") goes onto a second line in
+// the preview's plate, never cut to "…" (owner, 5 Dec: titles match
+// everywhere; CLAUDE.md, no "…" on what matters).
+for (const lang of ["en", "es", "vi"] as const)
+  for (const size of [SIZES[0], SIZES[3]])
+    test(`every Spire title reads whole in its preview, ${lang} at ${size.name}`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(150_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        await withRecords(page);
+        await page.addInitScript((l) => {
+          localStorage.setItem("ea-locale", l);
+        }, lang);
+        const errors = await openLobby(page);
+        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        await page.click("[data-raid-spire]");
+        await page.locator('[data-ui-spire-tab="floors"]').click();
+        const cut: string[] = [];
+        for (const floor of [10, 20, 30, 40, 50, 60, 70]) {
+          const node = page.locator(`[data-spire-floor-open="${floor}"]`);
+          await node.scrollIntoViewIfNeeded();
+          await node.click();
+          // The title in the preview, as worn (the plate) or as the
+          // floor's reward (the reward row).
+          const tag = page.locator(`${PREVIEW} .title-tag`).first();
+          await expect(tag).toBeVisible();
+          await settle(page);
+          cut.push(
+            ...(await tag.evaluate((el, floor) => {
+              const plate = el
+                .closest(".ip-title-plate, .ip-reward-row, .ip-body")!
+                .getBoundingClientRect();
+              const words = el.querySelector(":scope > span") as HTMLElement;
+              const out: string[] = [];
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              for (const r of range.getClientRects())
+                if (r.left < plate.left - 0.5 || r.right > plate.right + 0.5)
+                  out.push(
+                    `floor ${floor}: outside its plate: ${words.textContent}`,
+                  );
+              if (
+                el.scrollWidth > el.clientWidth + 1 ||
+                words.scrollWidth > words.clientWidth + 1
+              )
+                out.push(`floor ${floor}: cut: ${words.textContent}`);
+              return out;
+            }, floor)),
+          );
+          if (floor === 70)
+            await snap(page, info, `item-preview-title-${lang}-${size.name}`);
+          await page.keyboard.press("Escape");
+          await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+        }
+        expect(cut).toEqual([]);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
+
+// The same for every raid title as worn (the preview's plate, its
+// narrowest place): no "…", nothing outside the plate.
+for (const lang of ["en", "es", "vi"] as const)
+  for (const size of [SIZES[0], SIZES[3]])
+    test(`every raid title reads whole as worn, ${lang} at ${size.name}`, async ({
+      browser,
+    }, info) => {
+      test.setTimeout(240_000);
+      const context = await browser.newContext({
+        viewport: { width: size.width, height: size.height },
+        isMobile: size.phone,
+        hasTouch: size.phone,
+      });
+      try {
+        const page = await context.newPage();
+        await withRecords(page);
+        await page.addInitScript((l) => {
+          localStorage.setItem("ea-locale", l);
+        }, lang);
+        const errors = await openLobby(page);
+        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        const cut: string[] = [];
+        let longest = { boss: "", id: "", width: 0 };
+        for (const boss of [
+          "grumblecrag",
+          "tidewyrm",
+          "gloomshade",
+          "somnara",
+          "prismatail",
+          "emberwing",
+          "storm-twins",
+        ]) {
+          await page.click(`[data-raid-card="${boss}"]`);
+          await page.click('[data-ui-raid-tab="rewards"]');
+          const ids = await page
+            .locator('[data-reward-kind="title"]')
+            .evaluateAll((els) =>
+              els.map((e) => (e as HTMLElement).dataset.raidReward!),
+            );
+          for (const id of ids) {
+            const card = page.locator(`[data-raid-reward="${id}"]`);
+            await card.scrollIntoViewIfNeeded();
+            await card.click();
+            const tag = page.locator(`${PREVIEW} .ip-title-plate .title-tag`);
+            await expect(tag).toBeVisible();
+            await settle(page);
+            const r = await tag.evaluate((el) => {
+              const plate = el
+                .closest(".ip-title-plate")!
+                .getBoundingClientRect();
+              const words = el.querySelector(":scope > span") as HTMLElement;
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              const outside = [...range.getClientRects()].some(
+                (r) => r.left < plate.left - 0.5 || r.right > plate.right + 0.5,
+              );
+              return {
+                text: words.textContent ?? "",
+                outside,
+                cut:
+                  el.scrollWidth > el.clientWidth + 1 ||
+                  words.scrollWidth > words.clientWidth + 1,
+                // Inline words (a wrapped title) have no scroll width:
+                // the longest is the one with the most letters.
+                width: (words.textContent ?? "").length,
+              };
+            });
+            if (r.cut || r.outside)
+              cut.push(
+                `${boss}/${id}: ${r.cut ? "cut" : "outside"}: ${r.text}`,
+              );
+            if (r.width > longest.width) longest = { boss, id, width: r.width };
+            await page.keyboard.press("Escape");
+            await expect(page.locator("[data-item-preview]")).toHaveCount(0);
+          }
+          await page.locator(".rh-room [data-raid-back]").click();
+        }
+        // The longest title, as worn, for the PR's pictures.
+        await page.click(`[data-raid-card="${longest.boss}"]`);
+        await page.click('[data-ui-raid-tab="rewards"]');
+        await page.locator(`[data-raid-reward="${longest.id}"]`).click();
+        await settle(page);
+        await snap(page, info, `item-preview-raid-title-${lang}-${size.name}`);
+        expect(cut).toEqual([]);
+        expect(errors).toEqual([]);
+      } finally {
+        await context.close();
+      }
+    });
