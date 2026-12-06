@@ -125,6 +125,16 @@ const lines: Lines<typeof hub> = {
   "hub.pick.cancel": "Hủy",
   "hub.pick.randomSeat": "Tướng ngẫu nhiên",
   "hub.pick.notReady": "Chưa sẵn sàng",
+  "hub.pick.pet.aria": "Thú cưng của {player}: {pet}. {state}",
+  "hub.pick.pet.on": "Năng lực bật",
+  "hub.pick.pet.company": "Đi chơi thôi",
+  "hub.pick.pet.asleep": "Đang ngủ",
+  "hub.pick.pet.onNote":
+    "Phe kia không có người, nên năng lực có tác dụng. Bot cũng dắt theo bé cùng loài.",
+  "hub.pick.pet.companyNote":
+    "Đấu với người thì năng lực đi ngủ. Bé ở đây để cổ vũ tinh thần thôi.",
+  "hub.pick.pet.asleepNote":
+    "Năng lực đang ngủ. Đánh thức trong Shop → Thú cưng.",
   "hub.mode.more": "Vào hoặc xem",
   "hub.mode.more.hint": "Mã phòng, tên và hơn nữa",
   "hub.play": "CHƠI",

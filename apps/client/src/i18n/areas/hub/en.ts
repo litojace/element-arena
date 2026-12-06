@@ -124,6 +124,15 @@ export const hub = {
   "hub.pick.cancel": "Cancel",
   "hub.pick.randomSeat": "Random fighter",
   "hub.pick.notReady": "Not ready",
+  "hub.pick.pet.aria": "{player}'s pet: {pet}. {state}",
+  "hub.pick.pet.on": "Power on",
+  "hub.pick.pet.company": "Just vibes",
+  "hub.pick.pet.asleep": "Power asleep",
+  "hub.pick.pet.onNote":
+    "No people on the other side, so its power works. Bots bring the same kind of pet.",
+  "hub.pick.pet.companyNote":
+    "Powers nap against people. It's here for moral support.",
+  "hub.pick.pet.asleepNote": "Its power is asleep. Wake it in Shop → Pets.",
   "hub.mode.more": "Join or watch",
   "hub.mode.more.hint": "Room code, name and more",
   "hub.play": "PLAY",

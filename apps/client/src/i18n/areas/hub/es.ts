@@ -125,6 +125,16 @@ const lines: Lines<typeof hub> = {
   "hub.pick.cancel": "Cancelar",
   "hub.pick.randomSeat": "Luchador al azar",
   "hub.pick.notReady": "No listo",
+  "hub.pick.pet.aria": "Mascota de {player}: {pet}. {state}",
+  "hub.pick.pet.on": "Poder activo",
+  "hub.pick.pet.company": "Solo compañía",
+  "hub.pick.pet.asleep": "Dormido",
+  "hub.pick.pet.onNote":
+    "No hay personas en el otro lado, así que su poder funciona. Los bots traen una mascota de la misma especie.",
+  "hub.pick.pet.companyNote":
+    "Contra personas, los poderes duermen. Está aquí para darte ánimos.",
+  "hub.pick.pet.asleepNote":
+    "Su poder duerme. Despiértalo en Tienda → Mascotas.",
   "hub.mode.more": "Unirse o ver",
   "hub.mode.more.hint": "Código de sala, nombre y más",
   "hub.play": "JUGAR",
