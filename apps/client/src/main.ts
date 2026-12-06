@@ -1028,6 +1028,14 @@ const retryControlSides = controlSidesRetry(
   measureRaidControls,
   (sides) => (raidControlSides = sides),
 );
+/**
+ * A court match on a computer, played (not watched): the court fills the
+ * window above the skill row, and the camera follows your fighter as a
+ * phone's does (owner, 5 Dec).
+ */
+function desktopFill(onCourt: boolean) {
+  return onCourt && !touch.enabled && !(!myId && !!watching);
+}
 function controlSidesNow(): ControlSides {
   return raidControlSides ?? retryControlSides(performance.now());
 }
@@ -7549,6 +7557,9 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     this.pillarRig?.setVisible(this.courtRaid);
     // The frame grows to show the stands on desktop (see .court-view in CSS).
     document.body.classList.toggle("court-view", standsOn);
+    // A court on a computer fills the window, the camera following you as
+    // on a phone (themes/poster/battle-frame.css, desktopFill below).
+    document.body.classList.toggle("court-fill", desktopFill(standsOn));
   }
   /**
    * Blocks on show each frame: the Shifting Ruins block only while it's up,
@@ -9338,6 +9349,7 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
     // Kept, not read from the window each frame (viewport-size.ts): a read
     // here made the browser restyle the page in the middle of the frame.
     const landscape = viewportLandscape();
+    const fill = desktopFill(!!this.activeCourt && !this.courtRaid);
     const raidFollow =
       !ringside &&
       !!state?.raid &&
@@ -9395,12 +9407,13 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           this.scale.height,
           // Watching fits the whole court (a phone fills the box only when
           // its camera follows your own fighter).
-          !ringside &&
+          (!ringside &&
             touch.enabled &&
             !state?.raid &&
             document.body.classList.contains("battle-active") &&
-            landscape,
-          ((touch.enabled && landscape) || !!spectated) &&
+            landscape) ||
+            fill,
+          ((touch.enabled && landscape) || fill || !!spectated) &&
             follow &&
             presented &&
             !state?.arcade &&
@@ -9416,17 +9429,20 @@ class ArenaScene extends (SceneUntilPhaser as unknown as typeof Phaser.Scene) {
           delta,
           reducedMotion,
           this.activeCourt && !this.courtRaid ? kit.STANDS : 0,
-          state?.practice ? 1.65 : 1.2,
-          !ringside &&
+          // A computer's window shows a match's field of view in practice
+          // too: 1.65 there put the fighter a quarter of the screen tall.
+          state?.practice && !fill ? 1.65 : 1.2,
+          (!ringside &&
             touch.enabled &&
             landscape &&
             this.activeCourt &&
-            !this.courtRaid
+            !this.courtRaid) ||
+            fill
             ? kit.COURT_APRON
             : 0,
           // The PvP badge covers the top of a phone's arena: the court may
           // scroll below it (badge pixels → game pixels).
-          !ringside && touch.enabled && badgeClear
+          !ringside && (touch.enabled || fill) && badgeClear
             ? badgeClear.bottom / this.scale.zoom
             : 0,
           // On a court, no further up than its painted world goes.
