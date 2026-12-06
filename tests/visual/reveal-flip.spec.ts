@@ -29,7 +29,7 @@ for (const mode of ["duel", "ffa"] as const)
     await expect
       .poll(async () => {
         await page.evaluate(() => (window as any).__push());
-        return page.locator(".room-screen .roster-room").count();
+        return page.locator(".room-screen .pick-room").count();
       })
       .toBe(1);
     // Every frame: each turning card's flip clock; and, the moment the

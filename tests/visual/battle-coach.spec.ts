@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   openHub,
-  openPlayPanel,
   pushUntilBattle,
   snap,
   startPractice,
@@ -38,7 +37,6 @@ async function newPlayer(page: Page) {
  */
 async function botMatch(page: Page, introRounds?: number) {
   await page.evaluate(() => (window as any).__room("practice"));
-  await openPlayPanel(page);
   await startPractice(page);
   await page.evaluate((intro) => {
     const w = window as any;

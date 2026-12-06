@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import {
   openHub,
-  openPlayPanel,
   pushUntilBattle,
   skipTour,
   snap,
@@ -74,7 +73,6 @@ async function finish(
   o: { won: boolean; bot?: boolean; rated?: boolean; rating?: object },
 ) {
   await page.evaluate(() => (window as any).__room("practice"));
-  await openPlayPanel(page);
   await startPractice(page);
   await pushUntilBattle(page);
   await page.evaluate((o) => {

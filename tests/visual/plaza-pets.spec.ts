@@ -580,6 +580,7 @@ for (const size of SIZES)
                 air: p.gait.air as number,
                 lift: p.lift as number,
                 rigged: !!p.rigged,
+                moving: !!p.moving,
               }
             : null;
         });
@@ -611,12 +612,26 @@ for (const size of SIZES)
         await layer.focus();
         await page.keyboard.down("d");
         try {
-          await page.waitForTimeout(700);
-          const going = (await pet())!;
+          // CI's slow renderer draws a few frames a second and the Plaza
+          // caps each at 0.05 s, so its clock runs behind ours: wait for
+          // the flight, not for a fixed time.
           if (flies) {
-            expect(going.air, `${species} flies`).toBeGreaterThan(0.9);
-            expect(going.lift).toBeGreaterThan(5);
+            await expect
+              .poll(async () => (await pet())!.air, {
+                message: `${species} flies`,
+                timeout: 10_000,
+              })
+              .toBeGreaterThan(0.9);
+            // Off the ground: 6.8 px up (×0.85), bobbing ±1.7 px, so at
+            // least about 4.6 px at air 0.9 in the bob's trough.
+            expect((await pet())!.lift).toBeGreaterThan(3.5);
           } else {
+            // As long as a flier takes to get up (a dozen frames or more).
+            await expect
+              .poll(async () => (await pet())!.moving, { timeout: 10_000 })
+              .toBe(true);
+            await page.waitForTimeout(700);
+            const going = (await pet())!;
             expect(going.air, `${species} walks`).toBe(0);
             expect(going.lift).toBe(0);
           }

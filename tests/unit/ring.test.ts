@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS, RING, RULES, ringRadius } from "@arena/shared";
+import { CHARACTERS, maxHealth, RING, RULES, ringRadius } from "@arena/shared";
 import { Arena } from "../../apps/server/src/simulation";
 const tick = (a: Arena, seconds: number) => {
   for (let i = 0; i < Math.round(seconds * RULES.tick); i++) a.tick();
@@ -50,6 +50,6 @@ describe("closing ring", () => {
     const two = a.players[1];
     Object.assign(two, { x: 1550, y: 860 });
     tick(a, 2);
-    expect(two.hp).toBe(CHARACTERS.terradon.health);
+    expect(two.hp).toBe(maxHealth("terradon", "duel"));
   });
 });

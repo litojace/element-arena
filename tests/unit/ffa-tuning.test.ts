@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   CHARACTERS,
+  DUEL_TUNING,
   FFA_THREE_TUNING,
   FFA_TUNING,
   FIGHTER_IDS,
@@ -8,6 +9,8 @@ import {
   TEAM_TUNING,
   basicInterval,
   maxHealth,
+  pvpHealth,
+  PVP_HEALTH,
   modeFactor,
   type CharacterId,
   type MatchMode,
@@ -48,14 +51,20 @@ describe("free-for-all tuning", () => {
   it("only changes champions in a free-for-all", () => {
     FFA_TUNING.cindrake = 1.44;
     const c = CHARACTERS.cindrake;
-    for (const mode of [undefined, "duel", "raid"] as const) {
+    for (const mode of [undefined, "raid"] as const) {
       expect(modeFactor("cindrake", mode)).toBe(1);
-      expect(maxHealth("cindrake", mode)).toBe(c.health);
+      expect(maxHealth("cindrake", mode)).toBe(
+        Math.round(c.health * pvpHealth(mode)),
+      );
       expect(basicInterval(c, false, mode)).toBe(c.basic.interval);
     }
+    // A duel reads its own table, never the free-for-all's.
+    expect(modeFactor("cindrake", "duel")).toBe(DUEL_TUNING.cindrake ?? 1);
     expect(modeFactor("cindrake", "teams")).toBe(TEAM_TUNING.cindrake ?? 1);
     expect(modeFactor("cindrake", "ffa")).toBe(1.44);
-    expect(maxHealth("cindrake", "ffa")).toBe(Math.round(c.health * 1.44));
+    expect(maxHealth("cindrake", "ffa")).toBe(
+      Math.round(c.health * 1.44 * PVP_HEALTH),
+    );
     // Interval ÷ √1.44 = ÷ 1.2, rounded to 5 ms.
     const ms = Math.round(((c.basic.interval ?? 0.3) * 1000) / 1.2 / 5) * 5;
     expect(basicInterval(c, false, "ffa")).toBeCloseTo(ms / 1000, 9);
@@ -80,7 +89,7 @@ describe("free-for-all tuning", () => {
     expect(modeFactor("cindrake", "ffa")).toBe(1.5);
     expect(modeFactor("cindrake", "ffa", 3)).toBe(1.25);
     // Player count means nothing outside a free-for-all.
-    expect(modeFactor("cindrake", "duel", 3)).toBe(1);
+    expect(modeFactor("cindrake", "duel", 3)).toBe(DUEL_TUNING.cindrake ?? 1);
     expect(modeFactor("cindrake", "teams", 3)).toBe(TEAM_TUNING.cindrake ?? 1);
   });
 
@@ -97,8 +106,12 @@ describe("free-for-all tuning", () => {
     const hp = (arena: Arena, id: string) =>
       arena.players.find((p) => p.id === id)!.hp;
     // Three players: the three-player table.
-    expect(hp(a, "a")).toBe(Math.round(CHARACTERS.voltkit.health * 0.7));
-    expect(hp(a, "b")).toBe(Math.round(CHARACTERS.astrabun.health * 1.45));
+    expect(hp(a, "a")).toBe(
+      Math.round(CHARACTERS.voltkit.health * 0.7 * PVP_HEALTH),
+    );
+    expect(hp(a, "b")).toBe(
+      Math.round(CHARACTERS.astrabun.health * 1.45 * PVP_HEALTH),
+    );
     const four = new Arena("f4", "ffa");
     for (const [id, c] of [
       ["a", "voltkit"],
@@ -108,8 +121,12 @@ describe("free-for-all tuning", () => {
     ] as const)
       four.add(id, id.toUpperCase(), c);
     four.start();
-    expect(hp(four, "a")).toBe(Math.round(CHARACTERS.voltkit.health * 0.8));
-    expect(hp(four, "b")).toBe(Math.round(CHARACTERS.astrabun.health * 1.3));
+    expect(hp(four, "a")).toBe(
+      Math.round(CHARACTERS.voltkit.health * 0.8 * PVP_HEALTH),
+    );
+    expect(hp(four, "b")).toBe(
+      Math.round(CHARACTERS.astrabun.health * 1.3 * PVP_HEALTH),
+    );
   });
 
   it("leaves seeded duels and 2v2 matches exactly as they were", () => {

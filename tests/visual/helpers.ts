@@ -117,21 +117,34 @@ export async function closeRaids(page: Page) {
   });
 }
 
-/** The Play panel (private rooms, bots, solo test), from the Lobby's mode menu. */
+/**
+ * PLAY's mode screen (play-modes.ts): every way to play over the Lobby.
+ * A new player's first PLAY goes to the coached bot instead; tests that
+ * start there finish the tour first (skipTour).
+ */
+export async function openPlayModes(page: Page) {
+  await page.click("#lobby-play");
+  await expect(page.locator(".play-modes")).toBeVisible();
+}
+/** PLAY, then a mode on the mode screen (a card or a tile's `data-play`). */
+export async function playMode(page: Page, mode: string) {
+  await openPlayModes(page);
+  await page.click(`.play-modes [data-play="${mode}"]`);
+  await expect(page.locator(".play-modes")).toHaveCount(0);
+}
+/** The Play panel (join or watch by code, start a private room): PLAY's
+ * Private room tile. */
 export async function openPlayPanel(page: Page) {
-  await page.click("#lobby-mode");
-  await page.click('#lobby-mode-menu [data-lobby-action="more-play"]');
+  await playMode(page, "room");
   await expect(page.locator("#join")).toBeVisible();
-  // The mode menu closes as the play drawer opens over it.
-  await expect(page.locator("#lobby-mode-menu")).toBeHidden();
 }
 
 /*
- * The play drawer shows only Join / Watch and your name; the room types,
- * bot levels and the practice room are the Lobby's mode menu. Their buttons
- * stay in the drawer, hidden, because PLAY starts matches through them
- * (lobbyPlay in main.ts). Tests that only need a match press them directly:
- * the same handlers PLAY runs.
+ * The play drawer shows your name, Join / Watch and the room types with
+ * Create; the bot levels and the practice room are PLAY's mode screen.
+ * Their buttons stay in the drawer, hidden, because PLAY starts matches
+ * through them (lobbyPlay in main.ts). Tests that only need a match press
+ * them directly: the same handlers PLAY runs.
  */
 const pressHidden = (page: Page, selector: string) =>
   page.evaluate((s) => {

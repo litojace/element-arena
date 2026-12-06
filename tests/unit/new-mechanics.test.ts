@@ -62,7 +62,7 @@ const gap = (p: Fighter, q: Fighter) => Math.hypot(q.x - p.x, q.y - p.y);
 const ticks = (a: Arena, n: number) => {
   for (let i = 0; i < n; i++) a.tick();
 };
-const full = CHARACTERS.voltkit.health;
+const full = maxHealth("voltkit", "duel");
 /** Voltkit's full health in a three-player free-for-all (FFA_TUNING applies). */
 const ffaFull = maxHealth("voltkit", "ffa", 3);
 
