@@ -4,7 +4,8 @@ import { ISLAND, layoutProblems, setInsets } from "./ui-measure";
 import { shopServer } from "./shop-server";
 
 // The Shop's Pets tab (docs/pets.md, screens/pets-view.ts): the three pets,
-// the picked pet's power plans and its 21 skins, at the review sizes. Every
+// the picked pet's power plans (a pet you have is renewed in My Pets:
+// my-pets.spec.ts) and its 21 skins, at the review sizes. Every
 // control takes a finger, nothing overlaps, and a whole flow (the free day,
 // a skin bought and taken along, put away) sends the calls the server owns.
 const SIZES = [
@@ -76,6 +77,20 @@ for (const size of SIZES)
         await layoutProblems(page, { inset, phone: size.phone }),
         "Pets, opened",
       ).toEqual([]);
+      // A pet you have is renewed in My Pets (my-pets.spec.ts): here, no
+      // second set of plans, only where they are.
+      await expect(page.locator(".pet-power-mine")).toBeVisible();
+      await expect(page.locator("[data-pet-rent]")).toHaveCount(0);
+
+      // Another pet: Sproutling's free day, then a skin bought and worn.
+      await page.click('[data-pet-species="sproutling"]');
+      await expect(page.locator(".pet-plans > .ui-btn")).toHaveCount(4);
+      await settle(page);
+      await snap(page, info, `pets-${size.name}-free-day`);
+      expect(
+        await layoutProblems(page, { inset, phone: size.phone }),
+        "Sproutling, its free day offered",
+      ).toEqual([]);
       // Every button a finger can take; plans one size.
       const sizes = await page.evaluate(() =>
         [
@@ -98,20 +113,12 @@ for (const size of SIZES)
         expect(s.clipped, `${s.name} reads in full`).toBe(false);
       }
       const plans = sizes.filter((s) => s.plan);
-      expect(plans).toHaveLength(3);
+      expect(plans).toHaveLength(4);
       expect(new Set(plans.map((p) => Math.round(p.w))).size).toBe(1);
-
-      // Another pet: Sproutling's free day, then a skin bought and worn.
-      await page.click('[data-pet-species="sproutling"]');
-      await expect(page.locator(".pet-plans > .ui-btn")).toHaveCount(4);
-      await settle(page);
-      await snap(page, info, `pets-${size.name}-free-day`);
-      expect(
-        await layoutProblems(page, { inset, phone: size.phone }),
-        "Sproutling, its free day offered",
-      ).toEqual([]);
       await page.click('.pet-plans [data-pet-try="sproutling"]');
-      await expect(page.locator(".pet-plans > .ui-btn")).toHaveCount(3);
+      // Adopted: its plans are now My Pets' (one place to renew).
+      await expect(page.locator(".pet-power-mine")).toBeVisible();
+      await expect(page.locator(".pet-plans")).toHaveCount(0);
       const skin = "pet-sproutling-grove";
       await page.click(`.pet-grid [data-pet-skin="${skin}"]`);
       await expect(page.locator(".pet-stage-show .pet-art")).toHaveAttribute(
@@ -123,7 +130,13 @@ for (const size of SIZES)
       await snap(page, info, `pets-${size.name}-skin`);
       await page.click(`[data-pet-buy="${skin}"]`);
       await page.locator("[data-ui-confirm-ok]").click();
-      await expect(page.locator("[data-pet-hide]")).toBeVisible();
+      // Bought and taken along; dressing and putting away are My Pets'.
+      await expect(
+        page.locator(".ui-panel-foot [data-fit-pets]"),
+      ).toBeVisible();
+      await expect(
+        page.locator("[data-pet-hide], [data-pet-wear]"),
+      ).toHaveCount(0);
       expect(await calls(page)).toEqual([
         ["pets", "try", { species: "sproutling" }],
         ["pets", "skin", { skin }],
@@ -132,7 +145,12 @@ for (const size of SIZES)
       await expect(
         page.locator(`.pet-grid [data-pet-skin="${skin}"] .ui-tile-foot`),
       ).toContainText("Out");
-      // Put away: no pet follows you.
+      // Put away, in My Pets: no pet follows you.
+      await page.click(".ui-panel-foot [data-fit-pets]");
+      await expect(page.locator(".fit-room")).toHaveAttribute(
+        "data-fit-mode",
+        "pets",
+      );
       await page.click("[data-pet-hide]");
       await expect(page.locator(`[data-pet-wear="${skin}"]`)).toBeVisible();
       expect((await calls(page)).at(-1)).toEqual([
@@ -146,6 +164,7 @@ for (const size of SIZES)
         "after the flow",
       ).toEqual([]);
       // Back to a fighter's tab: the fighter is on the stage again.
+      await page.click('.fit-room [data-ui-mode="shop"]');
       await page.click('[data-ui-section="skins"]');
       await expect(page.locator(".fit-stage .shop-live-stage")).toHaveCount(1);
       expect(errors).toEqual([]);
@@ -179,6 +198,8 @@ test("a pet plan asks first, and the 120-day limit greys out a plan", async ({
       },
     });
     const errors = await openPets(page);
+    // Renewed in My Pets (the Shop's Pets tab adopts).
+    await page.click('.fit-room [data-ui-mode="pets"]');
     await expect(page.locator('[data-pet-rent="month"]')).toBeDisabled();
     await expect(page.locator('[data-pet-rent="week"]')).toBeEnabled();
     await page.click('[data-pet-rent="week"]');

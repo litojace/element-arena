@@ -1814,8 +1814,11 @@
 /* The Shop's head on a tablet (an iPad held sideways, 1024-1200 px wide):
    Shop | Wardrobe, four Anton tabs and the close button do not fit one
    row, and Collections sat hidden under the close button. The tabs take a
-   44 px row of their own under Shop | Wardrobe, still on the masthead. */
-@media (max-width: 1200px) and (min-height: 501px) {
+   44 px row of their own under Shop | Wardrobe, still on the masthead.
+   With My Pets the third place (6 Dec), a desktop's row ran out too
+   ("Mascotas" 101 px past Close at 1440×900): every screen taller than a
+   phone held sideways gets the second row. */
+@media (min-height: 501px) {
   :root[data-ui="poster"] .fit-room[data-fit-mode="shop"] .fit-head {
     display: grid;
     grid-template-columns: max-content;
