@@ -657,6 +657,12 @@
 :root[data-ui="poster"] .lobby-layer .lobby-play-label b {
   font: inherit;
   line-height: 0.8;
+  /* Its line is tighter than its letters: room under them for what hangs
+     below (the feet of CHƠI's Oswald, 시작, 开打, 対戦) so they clear the
+     line under PLAY (docs/ui-themes.md, "Clearance"). The word rises by
+     what it gives below, so PLAY's two lines keep their height and the
+     second line stays inside the button. */
+  margin-block: -0.15em 0.15em;
 }
 :root[data-ui="poster"] .lobby-layer .lobby-play-sub {
   /* PLAY's own colour, whatever PLAY's look (#955 turns it gold, ink words). */
