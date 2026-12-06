@@ -1515,58 +1515,119 @@ for (const view of [
   });
 }
 
-// A sheet on the narrowest phone leaves ~200 px beside it: the fighter
-// stands there with its name (the seats and arrows ran off the screen).
-test("a sheet on a 667x375 phone keeps the fighter on screen", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    viewport: { width: 667, height: 375 },
-    isMobile: true,
-    hasTouch: true,
-  });
-  try {
-    const page = await context.newPage();
-    const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="missions"]');
-    await expect(page.locator(".lobby-layer")).toHaveAttribute(
-      "data-ui-sheet",
-      "",
-    );
-    // Measure once the stage has glided beside the sheet (looping
-    // animations, such as the fighter's idle, never finish).
-    await page.waitForFunction(() =>
-      document
-        .getAnimations()
-        .every(
-          (a) =>
-            a.playState !== "running" ||
-            a.effect?.getTiming().iterations === Infinity,
-        ),
-    );
-    const m = await page.evaluate(() => {
-      const r = (s: string) =>
-        document.querySelector(s)!.getBoundingClientRect();
-      return {
-        nameplate: r(".lobby-nameplate"),
-        fighter: r(".lobby-fighter"),
-        play: r(".lobby-play"),
-      };
+// Missions and Friends are sheets: they open over the Lobby, whose stage
+// (your fighter, the seats, the arrows, the nameplate) stays where it is,
+// at its size, and keeps moving (owner, 5 Dec: the slide aside and shrink
+// weren't needed with the Lobby's background). PLAY and the rail
+// stay clear of the sheet; only words its edge would cut rest in place.
+// Fails if the stage moves, shrinks, is covered or pauses its fighter when
+// a sheet opens.
+for (const [width, height] of [
+  [667, 375],
+  [1440, 900],
+] as const)
+  test(`Missions and Friends open over a stage that doesn't move at ${width}x${height}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const phone = width < 1000;
+    const context = await browser.newContext({
+      viewport: { width, height },
+      isMobile: phone,
+      hasTouch: phone,
     });
-    for (const k of ["nameplate", "fighter"] as const) {
-      expect(m[k].right, `${k} on screen`).toBeLessThanOrEqual(667);
-      expect(m[k].bottom, `${k} above PLAY`).toBeLessThanOrEqual(m.play.top);
+    try {
+      const page = await context.newPage();
+      const errors = await openLobby(page);
+      const STAGE = [
+        ".lobby-stage",
+        "#lobby-fighter",
+        ".lobby-nameplate",
+        '[data-lobby-step="1"]',
+        ".lobby-play",
+      ];
+      const look = () =>
+        page.evaluate((sels) => {
+          const out: Record<string, number[] | null> = {};
+          for (const s of sels) {
+            const el = document.querySelector<HTMLElement>(s);
+            const r = el?.getBoundingClientRect();
+            // Where it is, shown or not (a sheet hides the nameplate in
+            // place; below).
+            out[s] =
+              el && r && r.width
+                ? [r.left, r.top, r.width, r.height].map(Math.round)
+                : null;
+          }
+          return out;
+        }, STAGE);
+      // Every part shows before, and the stage's place to compare with.
+      const home = await look();
+      for (const s of STAGE) expect(home[s], `${s} shows`).not.toBeNull();
+      for (const action of ["missions", "friends"]) {
+        await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
+        const sheet = page.locator(
+          ".ui-panel-host:not([data-ui-parked], [data-ui-leaving]) .ui-sheet",
+        );
+        await expect(sheet).toBeVisible();
+        // Over the whole entrance (a slide would show here), then settled.
+        for (const wait of [60, 200, 500]) {
+          await page.waitForTimeout(wait);
+          expect(await look(), `${action} after ${wait} ms`).toEqual(home);
+        }
+        await settle(page);
+        expect(await look(), `${action} settled`).toEqual(home);
+        const m = await page.evaluate(() => {
+          const r = (s: string) =>
+            document.querySelector(s)!.getBoundingClientRect().toJSON();
+          return {
+            sheet: r(
+              ".ui-panel-host:not([data-ui-parked], [data-ui-leaving]) .ui-sheet",
+            ),
+            play: r(".lobby-play"),
+            rail: r(".lobby-rail"),
+            stage: getComputedStyle(document.querySelector(".lobby-stage")!)
+              .transform,
+            covered: document.querySelectorAll(".lobby-layer [data-ui-covered]")
+              .length,
+            // The fighter's idle runs on under a sheet (only a dialog, the
+            // drawer or a full panel sets is-covered).
+            still: document
+              .querySelector(".lobby-layer")!
+              .classList.contains("is-covered"),
+          };
+        });
+        expect(m.stage).toBe("none");
+        expect(m.covered).toBe(0);
+        expect(m.still).toBe(false);
+        // Words the sheet's edge would cut rest in place: the nameplate
+        // (half of "VOLTKIT" showed on a desktop), and on phones the Today
+        // cards, which repeat the sheet (Daily missions beside Missions).
+        await expect(page.locator(".lobby-nameplate")).toBeHidden();
+        if (phone) await expect(page.locator(".lobby-cards")).toBeHidden();
+        else await expect(page.locator(".lobby-cards")).toBeVisible();
+        await expect(page.locator(".lobby-play")).toBeVisible();
+        // PLAY and the rail stay clear of the sheet.
+        for (const k of ["play"] as const)
+          expect(
+            m[k].left,
+            `${k} right of the ${action} sheet`,
+          ).toBeGreaterThanOrEqual(m.sheet.right);
+        expect(
+          m.rail.right,
+          `rail left of the ${action} sheet`,
+        ).toBeLessThanOrEqual(m.sheet.left);
+        await page.keyboard.press("Escape");
+        await expect(sheet).toHaveCount(0);
+        expect(await look(), `${action} closed`).toEqual(home);
+        await expect(page.locator(".lobby-nameplate")).toBeVisible();
+        await expect(page.locator(".lobby-cards")).toBeVisible();
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
     }
-    await expect(page.locator(".lobby-slot-wrap").first()).toBeHidden();
-    await expect(page.locator('[data-lobby-step="1"]')).toBeHidden();
-    // Closing the sheet brings the seats and arrows back.
-    await page.keyboard.press("Escape");
-    await expect(page.locator('[data-lobby-step="1"]')).toBeVisible();
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
+  });
 
 // The 178 px side column of a phone held sideways (667x375): the cards'
 // own lines read in full, on two lines at most ("Next: Ember Festival
