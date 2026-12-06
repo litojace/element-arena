@@ -34,7 +34,7 @@
    - #raid-exit: a raid result sheet's Exit, the Spire's Menu;
    - #stop-watching: the room's watch panel;
    - [data-roster-leave]: Fighters opened from a room, Leave the room;
-   - the party bar's Leave party; the Plaza fishing's Leave.
+   - the Plaza fishing's Leave (the party bar's Leave party: below).
    Each rule is written twice: the result sheet paints its buttons paper
    with two ids (screens.css), and the second copy outweighs that. */
 :root[data-ui="poster"]
@@ -46,7 +46,6 @@
     #raid-exit,
     #stop-watching,
     [data-roster-leave],
-    .lobby-party-bar > [data-lobby-action="leave-party"],
     .pz-fish-exit
   ),
 :root[data-ui="poster"]
@@ -59,7 +58,6 @@
     #raid-exit,
     #stop-watching,
     [data-roster-leave],
-    .lobby-party-bar > [data-lobby-action="leave-party"],
     .pz-fish-exit
   ) {
   border-color: transparent;
@@ -76,7 +74,6 @@
     #raid-exit,
     #stop-watching,
     [data-roster-leave],
-    .lobby-party-bar > [data-lobby-action="leave-party"],
     .pz-fish-exit
   ):is(:hover:not(:disabled), :focus-visible, :active),
 :root[data-ui="poster"]
@@ -89,7 +86,6 @@
     #raid-exit,
     #stop-watching,
     [data-roster-leave],
-    .lobby-party-bar > [data-lobby-action="leave-party"],
     .pz-fish-exit
   ):is(:hover:not(:disabled), :focus-visible, :active) {
   border-color: transparent;
@@ -107,7 +103,6 @@
     #raid-exit,
     #stop-watching,
     [data-roster-leave],
-    .lobby-party-bar > [data-lobby-action="leave-party"],
     .pz-fish-exit
   )
   :is(svg, span, small, b),
@@ -121,7 +116,6 @@
     #raid-exit,
     #stop-watching,
     [data-roster-leave],
-    .lobby-party-bar > [data-lobby-action="leave-party"],
     .pz-fish-exit
   )
   :is(svg, span, small, b) {
@@ -133,4 +127,24 @@
 :root[data-ui="poster"] .plaza-layer .pz-fish-exit {
   border: 0;
   box-shadow: 4px 4px 0 #000;
+}
+
+/* The Lobby party bar's Leave party, at a class's weight, not an id's: the
+   folded bar draws it as the red stub of a ticket with a notch cut from its
+   end (#955, lobby-party-bar.css), and that more exact rule must win. */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party-bar
+  > button[data-lobby-action="leave-party"] {
+  border-color: transparent;
+  background: var(--leave-fill);
+  color: var(--leave-ink);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-party-bar
+  > button[data-lobby-action="leave-party"]
+  :is(svg, span) {
+  color: var(--leave-ink);
+  opacity: 1;
 }
