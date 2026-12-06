@@ -37,7 +37,7 @@ describe("party rules", () => {
       glass = duel(["glass"]);
     for (const a of [plain, glass])
       a.damage(a.players[1], 20, "one", CHARACTERS.voltkit.basic);
-    const lost = (a: Arena) => CHARACTERS.tidefin.health - a.players[1].hp;
+    const lost = (a: Arena) => maxHealth("tidefin", "duel") - a.players[1].hp;
     expect(lost(glass)).toBeCloseTo(lost(plain) * MUTATOR_RULES.glassDamage);
   });
   it("turbo halves skill cooldowns and speeds up the meter", () => {
@@ -56,7 +56,7 @@ describe("party rules", () => {
   });
   it("orb rain doubles orbs; calm court stays on the Bamboo Dojo", () => {
     const a = duel(["orbs"]);
-    tick(a, RULES.orbFirst / 2 + 0.2);
+    tick(a, RULES.orbFirstPvp / 2 + 0.2);
     expect(a.orbs).toHaveLength(1);
     const calm = new Arena("CALM");
     calm.rotateArenas = true;
@@ -119,7 +119,7 @@ describe("fun party rules", () => {
     for (let r = 0; r < 6; r++) {
       for (const p of a.players) {
         seen.add(p.character);
-        expect(p.hp).toBe(CHARACTERS[p.character].health);
+        expect(p.hp).toBe(maxHealth(p.character, "duel"));
       }
       a.phase = "playing";
       a.endRound(r % 2 === 0 ? 0 : null);
@@ -156,7 +156,14 @@ describe("fun party rules", () => {
       const a = duel(rules);
       const p = a.players[0];
       Object.assign(p, { x: 300, y: 450, vx: 0, vy: 0 });
-      a.submit(p, { ...p.lastInput, seq: 99, dx: 1, dy: 0, aimX: 1600, aimY: 450 });
+      a.submit(p, {
+        ...p.lastInput,
+        seq: 99,
+        dx: 1,
+        dy: 0,
+        aimX: 1600,
+        aimY: 450,
+      });
       for (let i = 0; i < 15; i++) a.tick();
       return p.x - 300;
     };
@@ -188,7 +195,8 @@ describe("element team-ups", () => {
   it("an Auralynx partner softens hits on you; a Cindrake partner sharpens yours", async () => {
     const shield = await pair("voltkit", "auralynx"),
       plain = await pair("voltkit", "voltkit");
-    for (const t of [shield, plain]) t.damage(t.players[0], 20, "b", CHARACTERS.voltkit.basic);
+    for (const t of [shield, plain])
+      t.damage(t.players[0], 20, "b", CHARACTERS.voltkit.basic);
     const lost = (t: Arena) => maxHealth("voltkit", "teams") - t.players[0].hp;
     expect(lost(shield)).toBeCloseTo(lost(plain) * 0.92, 5);
     const fire = await pair("voltkit", "cindrake");
