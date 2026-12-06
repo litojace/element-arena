@@ -1,8 +1,8 @@
 /**
  * The staged scenes for the App Store screenshots and the README's
  * pictures (scripts/readme/readme-shots.spec.ts). App Store screenshots: the real client, staged into each scene in the
- * visual harness (tests/visual) and captured at the iPhone sizes App Store
- * Connect asks for (docs/app-store-screenshots.md). Battles are the real
+ * visual harness (tests/visual) and captured at the iPhone and iPad sizes
+ * App Store Connect asks for (docs/app-store-screenshots.md). Battles are the real
  * server simulation, stepped tick by tick, so a run draws the same frames.
  *
  *   npx playwright test --config scripts/app-store/playwright.config.ts
@@ -34,15 +34,53 @@ const RAID = {
  * large display keeps Pro Max screenshots sharp rather than scaled up.
  * Both are 3x screens; insets keep the game clear of the Dynamic Island
  * and the home bar, as on the phone.
+ *
+ * The app runs on iPad too, so App Store Connect also requires the 13" iPad
+ * display. That set is the game's own iPad layout, not the phone's scaled
+ * up: the browser is an iPad in the app (iPadOS's web view says it is a Mac
+ * with five touch points, as tests/visual/ipad-app-screens.spec.ts does), at
+ * the iPad Pro 13" (M4) size, 1376 x 1032 points at 2x. Face ID iPads have
+ * no notch: only the home bar's 20 points at the bottom.
  */
-export const DEVICES = [
+export type Device = {
+  name: string;
+  viewport: { width: number; height: number };
+  scale: 2 | 3;
+  ipad?: boolean;
+  inset: { left: number; right: number; bottom: number; top: number };
+};
+export const DEVICES: readonly Device[] = [
   // iPhone 16 / 17 Pro: 874 x 402 points, 2622 x 1206 pixels.
-  { name: "iphone-medium", viewport: { width: 874, height: 402 } },
+  {
+    name: "iphone-medium",
+    viewport: { width: 874, height: 402 },
+    scale: 3,
+    inset: { left: 62, right: 62, bottom: 20, top: 0 },
+  },
   // iPhone 16 / 17 Pro Max: 956 x 440 points, 2868 x 1320 pixels.
-  { name: "iphone-large", viewport: { width: 956, height: 440 } },
-] as const;
-/** The safe-area insets `phone()` applies (the README's shots set smaller ones). */
-export const INSET = { left: 62, right: 62, bottom: 20, top: 0 };
+  {
+    name: "iphone-large",
+    viewport: { width: 956, height: 440 },
+    scale: 3,
+    inset: { left: 62, right: 62, bottom: 20, top: 0 },
+  },
+  // iPad Pro 13" (M4 and later): 1376 x 1032 points, 2752 x 2064 pixels.
+  {
+    name: "ipad-13",
+    viewport: { width: 1376, height: 1032 },
+    scale: 2,
+    ipad: true,
+    inset: { left: 0, right: 0, bottom: 20, top: 0 },
+  },
+];
+/**
+ * The safe-area insets `phone()` applies: each device's own, set before its
+ * scenes (the README's shots set smaller ones).
+ */
+export const INSET = { ...DEVICES[0].inset };
+/** iPadOS's web view, as Safari on iPad: a Mac that has touch. */
+export const IPAD_AGENT =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
 /** A time zone where it is now about midday (the Plaza lights by the clock). */
 export function middayZone() {
   let offset = (12 - new Date().getUTCHours() + 24) % 24;
