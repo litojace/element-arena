@@ -71,6 +71,12 @@ const WIDE: Partial<Record<CharacterId, number>> = {
 
 /** Art units from the standard feet line down to this champion's ground. */
 export const groundDrop = (id: CharacterId) => DROP[id] ?? 0;
+/**
+ * The same in rig units (a rig unit is two art units): what the rig and its
+ * effects add below `WORLD_ART.fighterFeet` to reach the champion's ground,
+ * where its shadow and aura lie.
+ */
+export const rigGroundDrop = (id: CharacterId) => groundDrop(id) / 2;
 /** Half the width of this champion's shadow, in art units. */
 export const footprint = (id: CharacterId) => WIDE[id] ?? FOOTPRINT;
 /** This champion's footprint against the standard one (scales its aura). */

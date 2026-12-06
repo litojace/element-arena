@@ -335,6 +335,24 @@ game was yellow):
   another file already styles goes beside that file's rules: a later file
   wins a tie. Pull request #567 merged a block written apart from #555 and
   #557, and those three had styled the same screens twice.
+- **Clearance** (owner, 6 Dec 2026: "phần chữ level của skin đang bị tên
+  skin che xíu, cho thêm clearance đi": the skin's big name covered a little
+  of the rarity line above it). Stacked words never touch: a heading's
+  letters, marks included, stay at least 1 px clear of the words or the
+  painted box right above and below it.
+  - **Why it happens:** Oswald's capitals with marks reach about 1.12 em
+    over the baseline in Vietnamese (Ắ, Ỗ; Ự's horn and Ọ's dot go below
+    it). A box that cuts its overflow gets room above its words and gives it
+    back with a negative margin (`padding-top: X; margin-top: -X`,
+    `themes/poster/vietnamese.css`), so its marks are whole but sit in the
+    space of whatever is above. Give back less than the room, or add a
+    gap, until the marks clear.
+  - **The check:** `tests/visual/clearance.ts` measures where each display
+    heading's letters really are (its baseline from the page, the glyphs'
+    height from the font) against the ink of the element just above and
+    just below (its words' letters and its painted boxes, not empty
+    padding). Every language spec runs it on each screen through
+    `expectMarksWhole` (`marks-cut.ts`), in every language.
 - **Numbers that line up:** Anton has no tabular figures (its 1 is about a
   third narrower than its other digits, with or without `tabular-nums`). So
   numbers in columns or that change in place (`.ui-num`, `.ui-price`, the

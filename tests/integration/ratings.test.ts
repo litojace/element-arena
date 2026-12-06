@@ -35,8 +35,10 @@ async function play(
   winnerTeam: number | null,
   mode = "duel",
   rounds?: (number | null)[],
+  extra: Record<string, unknown> = {},
 ) {
   const summary = {
+    ...extra,
     v: 1,
     mode,
     arena: "classic",
@@ -282,6 +284,55 @@ it("keeps rating tables and helpers private", async () => {
     "select public.arena_my_rating() as v",
   );
   expect(mine.rows[0].v.matches).toBeGreaterThan(0);
+});
+
+it("a custom room's match leaves rank where it was; a party's 2v2 still moves it", async () => {
+  // Rooms (owner, 5 Dec 2026): the game server marks a custom room's
+  // summary; the match is still recorded, the rating doesn't move.
+  const before = await Promise.all([cy, dee].map(rating));
+  const custom = await play(
+    [
+      { id: cy, team: 0 },
+      { id: dee, team: 1 },
+    ],
+    0,
+    "duel",
+    undefined,
+    { custom: true },
+  );
+  expect((await rating(cy)).rating).toBe(before[0].rating);
+  expect((await rating(dee)).rating).toBe(before[1].rating);
+  expect(custom[cy].rating?.before).toBeUndefined();
+  await db.exec("reset role");
+  expect(
+    (
+      await db.query<{ n: number }>(
+        "select count(*)::int as n from public.arena_match_players where player_id = $1",
+        [cy],
+      )
+    ).rows[0].n,
+  ).toBeGreaterThan(0);
+  // A party's 2v2 (no custom mark): ranked as before.
+  const teamsBefore = await rating(eve);
+  await play(
+    [
+      { id: cy, team: 0 },
+      { id: eve, team: 0 },
+      { id: dee, team: 1 },
+      { id: fay, team: 1 },
+    ],
+    0,
+    "teams",
+  );
+  expect((await rating(eve)).rating).toBeGreaterThan(teamsBefore.rating);
+  // Only the server's summary carries the mark, and the wrapped function
+  // stays as private as the rest.
+  await as(ana);
+  await expect(
+    db.query(
+      "select public.arena_apply_ratings_before_custom('x', '{}'::jsonb)",
+    ),
+  ).rejects.toThrow();
 });
 
 it("gives the server's friends board and recent players the database's ranks and matches", async () => {

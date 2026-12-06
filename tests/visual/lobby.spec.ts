@@ -298,7 +298,8 @@ for (const view of [
       await expect(last).toHaveAttribute("data-play", "room");
       await last.click();
       await expect(page.locator(".play-modes")).toHaveCount(0);
-      await expect(page.locator("#home-play-panel")).toBeVisible();
+      // Rooms (rooms-browser.ts) opens.
+      await expect(page.locator(".rooms-screen")).toBeVisible();
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -1158,13 +1159,31 @@ test("the leader removes a member with Kick, and members may invite too", async 
       "visibility",
       "hidden",
     );
-    // ...another tap elsewhere puts it away; Kick itself asks the server.
+    // ...another tap elsewhere puts it away. Kick asks first, in red (it
+    // can't be taken back: CLAUDE.md, "Colour means something"); Cancel
+    // keeps Kai, and the red confirm asks the server.
     await page
       .locator(".lobby-backdrop")
       .click({ force: true, position: { x: 400, y: 380 } });
     await expect(kick).toBeHidden();
     await kaiSeat.locator("[data-lobby-member]").click();
     await kick.click();
+    const ask = page.locator("[data-ui-confirm]");
+    await expect(ask).toContainText("Kick Kai from the party?");
+    await ask.locator("[data-ui-cancel]").click();
+    await expect(ask).toHaveCount(0);
+    expect(
+      await page.evaluate(() =>
+        (window as any).__requests.some(
+          ([ev]: [string]) => ev === "party-kick",
+        ),
+      ),
+    ).toBe(false);
+    await kaiSeat.locator("[data-lobby-member]").click();
+    await kick.click();
+    const ok = page.locator("[data-ui-confirm] [data-ui-confirm-ok]");
+    await expect(ok).toHaveClass(/is-danger/);
+    await ok.click();
     await expect
       .poll(() =>
         page.evaluate(() =>
@@ -1392,7 +1411,8 @@ test("PLAY has a drawn icon (no emoji), stands out by its shadow, and only its g
       const drawn = (s: CSSStyleDeclaration) =>
         s.content !== "none" && s.display !== "none";
       return {
-        text: play.textContent!.trim(),
+        // The word; "Choose a mode" is its second line (rooms-browser.ts).
+        text: play.querySelector(".lobby-play-label > b")!.textContent!.trim(),
         icon: !!play.querySelector("svg path"),
         sweepShown: drawn(sweep) && sweep.animationName !== "none",
         glowShown: drawn(glow) && glow.animationName !== "none",
