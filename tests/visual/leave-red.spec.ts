@@ -109,6 +109,10 @@ for (const s of SCREENS)
           [me, pal],
         );
         await expect(page.locator("#lobby-party-bar")).toBeVisible();
+        // Where the bar folds into a chip (#955), Leave party shows once
+        // it is open.
+        const chip = page.locator("#lobby-party-chip");
+        if (await chip.count()) await chip.click();
         // Drawn 26 px tall over the stage, it answers a 44 px finger
         // through its ::after (lobby.css).
         await expectRed(page, '[data-lobby-action="leave-party"]', 26);
