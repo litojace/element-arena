@@ -57,7 +57,15 @@ const taking = (skin: string): ShopServer => {
 const petInk = (page: Page, selector = "#lobby-fighter > .lobby-pet") =>
   page.evaluate((selector) => {
     const c = document.querySelector<HTMLCanvasElement>(selector)!;
-    const g = c.getContext("2d")!;
+    // Read a copy in memory, never the canvas itself: the first read of a
+    // canvas on the graphics card and the later ones (Chrome then keeps it
+    // in memory) round its soft edge pixels differently, so the same
+    // picture hashed apart between two reads on CI (6 Dec, #1005).
+    const copy = document.createElement("canvas");
+    copy.width = c.width;
+    copy.height = c.height;
+    const g = copy.getContext("2d", { willReadFrequently: true })!;
+    g.drawImage(c, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data;
     let x0 = c.width,
       y0 = c.height,
