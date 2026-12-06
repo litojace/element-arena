@@ -1,0 +1,688 @@
+/* Rooms (rooms-browser.ts; owner, 5 Dec 2026): the list of rooms players
+   opened for anyone, on the mode screen's layer, rays and head
+   (play-modes.css), so the two read as one place. One row a room: its
+   mode on its own field colour (the mode screen's), the host with the
+   Lobby's crown, the seats as pips, and one action the same width in
+   every row, on the row's right edge. Poster: ink blocks, hard offset
+   shadows, nothing rounded. */
+/* The mode screen's layer (play-modes.css): its rays, safe area and fade. */
+:root[data-ui="poster"] .rooms-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal, 90);
+  display: grid;
+  place-items: center;
+  padding: max(10px, var(--safe-top)) calc(var(--safe-right) + 12px)
+    max(10px, var(--safe-bottom)) calc(var(--safe-left) + 12px);
+  background:
+    radial-gradient(circle, rgba(244, 234, 213, 0.08) 1.3px, transparent 1.8px)
+      0 0 / 9px 9px,
+    radial-gradient(
+      circle at 50% 55%,
+      transparent 0 30%,
+      rgba(13, 13, 15, 0.55) 85%
+    ),
+    repeating-conic-gradient(
+      from 0deg at 50% 55%,
+      #2b1d5c 0 9deg,
+      #1a2f63 9deg 18deg
+    );
+  animation: rooms-fade 160ms ease-out both;
+}
+:root[data-ui="poster"] .rooms-screen.is-leaving {
+  animation: rooms-fade 140ms ease-in reverse both;
+}
+@keyframes rooms-fade {
+  from {
+    opacity: 0;
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"]) .rooms-screen {
+  animation: none;
+}
+:root[data-ui="poster"] .rooms-sheet {
+  width: min(100%, 860px);
+  height: min(100%, 560px);
+  /* Head, the unranked line, the body. */
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+:root[data-ui="poster"] .rooms-unranked {
+  /* Bare words on the rays (no box): custom rooms don't move rank. */
+  margin: -4px 0 0;
+  color: var(--bare-ink);
+  font: 700 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  letter-spacing: 0.02em;
+  text-shadow: var(--bare-word-edge);
+  overflow-wrap: anywhere;
+}
+:root[data-ui="poster"] .rooms-unranked[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .rooms-head-tools {
+  display: flex;
+  gap: 12px;
+}
+:root[data-ui="poster"] .rooms-refresh {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-3);
+  color: var(--paper);
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .rooms-refresh svg {
+  width: 22px;
+  height: 22px;
+}
+:root[data-ui="poster"] .rooms-refresh.is-spinning svg {
+  animation: rooms-spin 420ms ease-out;
+}
+@keyframes rooms-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+:root[data-ui="poster"] .rooms-sheet[data-view="list"] .rooms-refresh {
+  visibility: visible;
+}
+:root[data-ui="poster"] .rooms-sheet:not([data-view="list"]) .rooms-refresh {
+  visibility: hidden;
+}
+:root[data-ui="poster"] .rooms-sheet.is-busy .rooms-body {
+  opacity: 0.7;
+  pointer-events: none;
+}
+:root[data-ui="poster"] .rooms-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+/* ---- Buttons: gold to go, ink to step aside. One height, one font. ---- */
+:root[data-ui="poster"]
+  .rooms-sheet
+  :is(
+    .rooms-create,
+    .rooms-code,
+    .rooms-quick,
+    .rooms-act,
+    .rooms-back,
+    .rooms-go
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+  font: 400 calc(17px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 4px 4px 0 #000;
+  cursor: pointer;
+}
+:root[data-ui="poster"]
+  .rooms-sheet
+  :is(.rooms-create, .rooms-quick, .rooms-act, .rooms-go) {
+  background: var(--gold);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .rooms-sheet :is(.rooms-code, .rooms-back) {
+  background: var(--ink-3);
+  color: var(--paper);
+}
+:root[data-ui="poster"] .rooms-body .rooms-act.is-full {
+  background: transparent;
+  color: var(--ink);
+  box-shadow: none;
+  outline: 2px dashed rgba(13, 13, 15, 0.45);
+  outline-offset: -2px;
+  cursor: default;
+}
+:root[data-ui="poster"] .rooms-body .rooms-act.is-watch {
+  background: var(--paper);
+  color: var(--ink);
+}
+:root[data-ui="poster"] .rooms-sheet button svg {
+  flex: none;
+  color: currentColor;
+  opacity: 1;
+  width: 20px;
+  height: 20px;
+}
+:root[data-ui="poster"] .rooms-sheet button:focus-visible,
+:root[data-ui="poster"] .rooms-refresh:focus-visible {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"] .rooms-sheet button:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #000;
+}
+/* style.css brightens any button under a finger or mouse: here it keeps
+   its one gold (a hovered button gets the outline instead). */
+:root[data-ui="poster"] .rooms-sheet button:hover {
+  filter: none;
+}
+@media (hover: hover) {
+  :root[data-ui="poster"] .rooms-sheet button:hover:not(:disabled),
+  :root[data-ui="poster"] .rooms-refresh:hover {
+    outline: 3px solid var(--paper);
+    outline-offset: 2px;
+  }
+}
+
+/* ---- The list ---- */
+/* Create and Code in the head, one width (the wider word's). */
+:root[data-ui="poster"] .rooms-tools {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 12px;
+}
+:root[data-ui="poster"] .rooms-tools:empty {
+  display: none;
+}
+:root[data-ui="poster"] .rooms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  margin: 0;
+  /* Room for the rows' shadows inside the scroller. */
+  padding: 0 6px 6px 0;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root[data-ui="poster"] .rooms-row,
+:root[data-ui="poster"] .rooms-locked-room {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto 8.5em;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+  min-height: 60px;
+  margin: 0;
+  padding-right: 8px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 4px 4px 0 #000;
+}
+:root[data-ui="poster"] .rooms-locked-room {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  padding-right: 14px;
+}
+:root[data-ui="poster"] .rooms-mode {
+  align-self: stretch;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 2px;
+  padding: 4px;
+  background: var(--mode);
+  color: var(--ink);
+  border-right: 3px solid var(--ink);
+  text-align: center;
+}
+:root[data-ui="poster"] .rooms-mode b {
+  font: 400 calc(22px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.03em;
+}
+:root[data-ui="poster"] .rooms-host {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .rooms-host > b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font: 800 calc(17px * var(--text-scale, 1)) / 1.2 var(--font-body);
+}
+:root[data-ui="poster"] .rooms-host-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The Lobby's crown: gold on an ink chip. */
+:root[data-ui="poster"] .rooms-crown {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--ink);
+  color: var(--gold);
+  font: normal 14px / 1 var(--font-body);
+}
+:root[data-ui="poster"] .rooms-host small {
+  display: flex;
+  flex-wrap: nowrap;
+  min-width: 0;
+  align-items: center;
+  gap: 4px 10px;
+  font: 600 calc(12px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  color: var(--ink-2, #3a3a40);
+}
+:root[data-ui="poster"] .rooms-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Colour-coded status (owner, 5 Dec: "color coded … sống động và dễ nhận
+   biết"), through the colour standard's paper twins only (each 4.5:1 or
+   more on cream): joinable green, a match on in live red with a dot, full
+   in muted ink. */
+:root[data-ui="poster"] .rooms-state {
+  font-weight: 800;
+}
+:root[data-ui="poster"] .rooms-state.is-open {
+  color: var(--tx-ok-paper);
+}
+:root[data-ui="poster"] .rooms-state.is-live {
+  color: var(--tx-hot-paper);
+}
+:root[data-ui="poster"] .rooms-state.is-live::before {
+  content: "●";
+  margin-right: 3px;
+  font-size: 0.8em;
+}
+:root[data-ui="poster"] .rooms-state.is-full {
+  color: var(--ink);
+  font-weight: 600;
+  opacity: 0.75;
+}
+/* The mode's word stays ink: the badge beside it carries the mode's colour
+   (rule 2: the --tx and --sev tones mean states, not modes). It takes the
+   --mode-* tokens are for fields (light, ink words on them): there is no
+   twin for words on cream. */
+:root[data-ui="poster"] .rooms-line b {
+  font-weight: 800;
+}
+:root[data-ui="poster"] .rooms-lock {
+  /* Bare words (owner, 5 Dec: no ink box only to be read): the padlock and
+     LOCKED in ink on the cream row. */
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+:root[data-ui="poster"] .rooms-sheet .rooms-lock svg {
+  /* Ink, as its word (the icons' accent colour is cream on the row). */
+  color: currentColor;
+  opacity: 1;
+}
+:root[data-ui="poster"] .rooms-lock svg {
+  width: 13px;
+  height: 13px;
+}
+:root[data-ui="poster"] .rooms-seats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-ui="poster"] .rooms-pips {
+  display: flex;
+  gap: 4px;
+}
+:root[data-ui="poster"] .rooms-pips i {
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--ink);
+}
+:root[data-ui="poster"] .rooms-pips i.is-taken {
+  background: var(--ink);
+}
+:root[data-ui="poster"] .rooms-seats b {
+  min-width: 2.2em;
+  font: 400 calc(18px * var(--text-scale, 1)) / 1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+/* Every row's action the same width, on the row's right edge. */
+:root[data-ui="poster"] .rooms-act-slot {
+  display: flex;
+  justify-content: stretch;
+}
+:root[data-ui="poster"] .rooms-row .rooms-act {
+  width: 100%;
+  padding: 0 10px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+:root[data-ui="poster"] .rooms-note,
+:root[data-ui="poster"] .rooms-flash {
+  margin: 0;
+  color: var(--paper);
+  font: 700 calc(14px * var(--text-scale, 1)) / 1.3 var(--font-body);
+  text-align: center;
+}
+:root[data-ui="poster"] .rooms-flash {
+  flex: none;
+  padding: 6px 10px;
+  background: var(--hot);
+  color: var(--ink);
+}
+
+/* ---- Empty: an invitation, not a dead end ---- */
+:root[data-ui="poster"] .rooms-empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: clamp(12px, 3vh, 28px) 20px;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 #000;
+  text-align: center;
+  overflow-y: auto;
+}
+:root[data-ui="poster"] .rooms-empty-art {
+  display: grid;
+  place-items: center;
+  width: clamp(40px, 11vh, 64px);
+  height: clamp(40px, 11vh, 64px);
+  background: var(--mode-room);
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  transform: rotate(-4deg);
+}
+:root[data-ui="poster"] .rooms-empty-art svg {
+  width: 62%;
+  height: 62%;
+}
+:root[data-ui="poster"] .rooms-empty b {
+  font: 400 clamp(22px, 6vh, 32px) / 1.05 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+:root[data-ui="poster"] .rooms-empty p {
+  max-width: 30em;
+  margin: 0;
+  color: var(--ink);
+  font: 600 calc(14px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .rooms-empty-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+:root[data-ui="poster"] .rooms-empty-actions button {
+  min-width: 10.5em;
+}
+:root[data-ui="poster"] .rooms-empty-actions .rooms-quick {
+  background: var(--ink);
+  color: var(--gold);
+}
+
+/* ---- Create, and a locked room's password ---- */
+:root[data-ui="poster"] .rooms-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(10px, 2.4vh, 20px);
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 6px 6px 0 #000;
+  overflow-y: auto;
+}
+:root[data-ui="poster"] .rooms-label {
+  margin: 0;
+  color: var(--ink);
+  font: 400 calc(15px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .rooms-kinds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+:root[data-ui="poster"] .rooms-kind {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: 6px 4px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: var(--mode);
+  color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  cursor: pointer;
+}
+:root[data-ui="poster"] .rooms-kind b {
+  font: 400 calc(19px * var(--text-scale, 1)) / 1.05 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  text-align: center;
+}
+:root[data-ui="poster"] .rooms-kind small {
+  font: 700 calc(11px * var(--text-scale, 1)) / 1.15 var(--font-body);
+  text-transform: uppercase;
+  text-align: center;
+}
+/* The mode picked: lifted, with an ink frame twice as thick. */
+:root[data-ui="poster"] .rooms-kind[aria-checked="true"] {
+  outline: 4px solid var(--ink);
+  outline-offset: 2px;
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+:root[data-ui="poster"] .rooms-kind[aria-checked="false"] {
+  filter: saturate(0.55);
+}
+:root[data-ui="poster"] .rooms-lock-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  min-height: 44px;
+}
+:root[data-ui="poster"] .rooms-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .rooms-switch input {
+  appearance: none;
+  flex: none;
+  position: relative;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  cursor: pointer;
+}
+:root[data-ui="poster"] .rooms-switch input::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: var(--ink);
+  transition: transform 120ms ease-out;
+}
+:root[data-ui="poster"] .rooms-switch input:checked {
+  background: var(--gold);
+}
+:root[data-ui="poster"] .rooms-switch input:checked::after {
+  transform: translateX(20px);
+}
+:root[data-ui="poster"] .rooms-switch input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+:root[data-ui="poster"] .rooms-switch span {
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 400 calc(16px * var(--text-scale, 1)) / 1 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .rooms-switch svg {
+  width: 18px;
+  height: 18px;
+}
+/* Doubled class: over style.css's field rule (four :not()s). 16 px so an
+   iPhone doesn't zoom into it. */
+:root[data-ui="poster"] .rooms-sheet input.rooms-password.rooms-password {
+  flex: 1 1 12em;
+  width: auto;
+  min-width: 0;
+  max-width: 22em;
+  height: 44px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 700 16px / 1 var(--font-body);
+}
+:root[data-ui="poster"]
+  .rooms-sheet
+  input.rooms-password.rooms-password::placeholder {
+  color: var(--ink);
+  opacity: 0.6;
+  font-weight: 600;
+}
+:root[data-ui="poster"] .rooms-sheet input.rooms-password[hidden] {
+  display: none;
+}
+:root[data-ui="poster"]
+  .rooms-sheet
+  input.rooms-password.rooms-password:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 0;
+}
+/* The password a locked room asks for: on its own line, as wide as the
+   form allows. */
+:root[data-ui="poster"] .rooms-sheet #rooms-join-password {
+  flex: none;
+  width: min(100%, 22em);
+}
+:root[data-ui="poster"] .rooms-hint {
+  margin: 0;
+  color: var(--ink);
+  font: 600 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-body);
+}
+:root[data-ui="poster"] .rooms-error {
+  margin: 0;
+  color: var(--tx-hot-paper);
+  font: 800 calc(13px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+:root[data-ui="poster"] .rooms-error:empty {
+  display: none;
+}
+/* Back and Create (or Join) one size, on the form's right edge. */
+:root[data-ui="poster"] .rooms-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(9em, max-content));
+  justify-content: end;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 4px;
+}
+:root[data-ui="poster"] .rooms-actions button {
+  width: 100%;
+}
+
+/* ---- Phones held sideways: tighter rows, the same parts ---- */
+@media (max-height: 430px) {
+  :root[data-ui="poster"] .rooms-body {
+    gap: 8px;
+  }
+  :root[data-ui="poster"] .rooms-row {
+    grid-template-columns: 54px minmax(0, 1fr) auto 7.6em;
+    gap: 10px;
+    min-height: 52px;
+  }
+  :root[data-ui="poster"] .rooms-locked-room {
+    grid-template-columns: 54px minmax(0, 1fr) auto;
+    gap: 10px;
+    min-height: 48px;
+  }
+  :root[data-ui="poster"] .rooms-mode b {
+    font-size: calc(18px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .rooms-form {
+    gap: 6px;
+    padding: 10px 12px;
+  }
+  :root[data-ui="poster"] .rooms-kind {
+    min-height: 48px;
+  }
+  :root[data-ui="poster"] .rooms-empty p {
+    font-size: calc(13px * var(--text-scale, 1));
+  }
+}
+
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .rooms-refresh.is-spinning
+  svg,
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .rooms-switch
+  input::after {
+  animation: none;
+  transition: none;
+}
+
+/* ---- PLAY's second line: what PLAY does ---- */
+:root[data-ui="poster"] .lobby-layer .lobby-play-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-label b {
+  font: inherit;
+  line-height: 0.8;
+  /* Its line is tighter than its letters: room under them for what hangs
+     below (the feet of CHƠI's Oswald, 시작, 开打, 対戦) so they clear the
+     line under PLAY (docs/ui-themes.md, "Clearance"). The word rises by
+     what it gives below, so PLAY's two lines keep their height and the
+     second line stays inside the button. */
+  margin-block: -0.15em 0.15em;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-sub {
+  /* PLAY's own colour, whatever PLAY's look (#955 turns it gold, ink words). */
+  color: inherit;
+  font: 700 calc(10px * var(--text-scale, 1)) / 1 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-sub[hidden] {
+  display: none;
+}
