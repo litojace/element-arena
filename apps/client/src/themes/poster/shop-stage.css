@@ -221,34 +221,43 @@
   display: none;
 }
 /* My Pets, the third place (6 Dec): on a phone held sideways the Shop's row
-   (the switch, five tabs and Close) had no room for three words, and Today
-   and Skins scrolled out of sight (667×375 in Spanish). There the two
-   places you're not on show as their icons (named for touch and screen
-   readers); the place you are on keeps its word. The Wardrobe and My Pets
-   have no tabs, so all three words stay. */
-@media (max-height: 500px) and (max-width: 900px) {
+   (the switch, five tabs and Close) had no room for three words, and the
+   last tab ran under Close (667×375 to 932×430, longest in Vietnamese and
+   Japanese). There the switch shows the three places as their icons (bag,
+   hanger, paw; named for touch and screen readers), the chosen one in its
+   cream: narrower than Shop | Wardrobe was. The Wardrobe and My Pets have
+   no tabs, so their switch keeps its words. */
+@media (max-height: 500px) {
   :root[data-ui="poster"]
     .fit-room[data-fit-mode="shop"]
-    .fit-modes
-    > button[aria-pressed="false"] {
+    .fit-head
+    .ui-seg.fit-modes.is-display
+    > button {
     display: inline-grid;
     place-items: center;
-    min-width: 36px;
-    padding: 0 8px;
+    width: 28px;
+    min-width: 0;
+    padding: 0;
   }
+  /* The icon in the button's own colour: ink on the chosen cream, cream
+     on the others (an icon's default accent vanished on the cream). */
   :root[data-ui="poster"]
     .fit-room[data-fit-mode="shop"]
-    .fit-modes
-    > button[aria-pressed="false"]
+    .fit-head
+    .ui-seg.fit-modes.is-display
+    > button
     > svg {
     display: block;
-    width: 18px;
-    height: 18px;
+    width: 16px;
+    height: 16px;
+    color: inherit;
+    opacity: 1;
   }
   :root[data-ui="poster"]
     .fit-room[data-fit-mode="shop"]
-    .fit-modes
-    > button[aria-pressed="false"]
+    .fit-head
+    .ui-seg.fit-modes.is-display
+    > button
     > span {
     display: none;
   }

@@ -116,7 +116,9 @@ for (const size of SIZES)
       expect(plans).toHaveLength(4);
       expect(new Set(plans.map((p) => Math.round(p.w))).size).toBe(1);
       await page.click('.pet-plans [data-pet-try="sproutling"]');
-      await expect(page.locator(".pet-plans > .ui-btn")).toHaveCount(3);
+      // Adopted: its plans are now My Pets' (one place to renew).
+      await expect(page.locator(".pet-power-mine")).toBeVisible();
+      await expect(page.locator(".pet-plans")).toHaveCount(0);
       const skin = "pet-sproutling-grove";
       await page.click(`.pet-grid [data-pet-skin="${skin}"]`);
       await expect(page.locator(".pet-stage-show .pet-art")).toHaveAttribute(

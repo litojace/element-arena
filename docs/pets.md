@@ -877,9 +877,11 @@ split the work, one place for each job (rule 6, fewer buttons):
 - A Shop pick of a pet or skin you don't have gives way to yours
   (`petsManageView`), and the Shop's **My Pets** button opens My Pets on
   the skin it was showing.
-- Phones in the Shop: three words in the switch left no room for the
-  five tabs, so there the two places you're not on show as icons (a
-  hanger, a paw; named for touch and screen readers). The Wardrobe and My
+- Room for the switch in the Shop: on a phone held sideways it shows the
+  three places as icons (a bag, a hanger, a paw; the chosen one cream;
+  named for touch and screen readers), narrower than Shop | Wardrobe was.
+  Taller screens (tablets, desktops) put the Shop's five tabs on a row of
+  their own under the switch, as tablets already did. The Wardrobe and My
   Pets have no tabs and show all three words.
 - Same routes, same prices, no new server rule: `/api/pets/rent` and
   `/api/pets/choose`, through the Shop's own confirm.
