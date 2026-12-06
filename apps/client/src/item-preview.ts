@@ -194,7 +194,7 @@ function artMarkup(art: PreviewArt) {
       ? fighterAvatar(art.champion, "item-preview-title")
       : avatarImage(art.avatar);
     const color = art.color ?? titleColorOf(art.title);
-    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(portrait)}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || t("shop.preview.you"))}</b>${titleTag(art.title, color)}</span><small>${t("shop.preview.underName")}</small></span>`;
+    return `<span class="ip-title-art"><span class="ip-title-avatar" aria-hidden="true">${framePortrait(portrait)}</span><span class="ip-title-plate"><b class="ip-title-name">${esc(art.name || t("shop.preview.you"))}</b>${titleTag(art.title, color, { wrap: true })}</span><small>${t("shop.preview.underName")}</small></span>`;
   }
   return art.html;
 }

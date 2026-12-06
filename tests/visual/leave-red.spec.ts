@@ -34,12 +34,26 @@ async function expected(page: Page) {
       .trim(),
   );
   expect(hot).not.toBe("");
-  return { red: await rgbaOf(page, hot), white: [255, 255, 255, 255] };
+  // Pressed, hovered or focused: the recipe's darker red, read from a
+  // probe so the browser resolves its color-mix().
+  const press = await page.evaluate(() => {
+    const probe = document.createElement("i");
+    probe.style.color = "var(--leave-fill-press)";
+    document.body.append(probe);
+    const c = getComputedStyle(probe).color;
+    probe.remove();
+    return c;
+  });
+  return {
+    red: await rgbaOf(page, hot),
+    press: await rgbaOf(page, press),
+    white: [255, 255, 255, 255],
+  };
 }
 
 /** Is this leave button the red block with white icon and words? */
 async function expectRed(page: Page, selector: string, minHeight = 40) {
-  const { red, white } = await expected(page);
+  const { red, press, white } = await expected(page);
   const el = page.locator(selector).first();
   await expect(el, selector).toBeVisible();
   await settle(page);
@@ -63,7 +77,10 @@ async function expectRed(page: Page, selector: string, minHeight = 40) {
   });
   const fills = [];
   for (const f of look.fills) fills.push(await rgbaOf(page, f));
-  expect(fills, `${selector} fill`).toContainEqual(red);
+  expect(
+    fills.some((f) => [red, press].some((r) => r.join() === f.join())),
+    `${selector} fill: ${JSON.stringify(fills)}`,
+  ).toBe(true);
   expect(await rgbaOf(page, look.ink), `${selector} words`).toEqual(white);
   expect(await rgbaOf(page, look.icon), `${selector} icon`).toEqual(white);
   for (const w of look.words)
@@ -139,6 +156,36 @@ for (const s of SCREENS)
         } else await page.click("#practice-settings > summary");
         await expectRed(page, "#practice-exit");
         await snap(page, info, `practice-exit-${tag}`);
+        expect(errors).toEqual([]);
+      });
+
+      test("a result sheet's Back to menu is red", async ({ page }, info) => {
+        const errors = await openHub(page);
+        await page.evaluate(() => (window as any).__room("practice"));
+        await openPlayPanel(page);
+        await startPractice(page);
+        await pushUntilBattle(page);
+        await page.evaluate(() => {
+          const w = window as any;
+          delete w.__snap.practice;
+          Object.assign(w.__snap, {
+            phase: "finished",
+            matchId: "leave-red",
+            winner: "me",
+            vsBot: true,
+            scores: { me: 3, "target-ABC123": 0 },
+          });
+          w.__push();
+        });
+        // At rest: the sheet's own rule for it (sheets.css, D10) once
+        // outweighed the recipe, which only won while it was pressed, so
+        // the pointer moves off it first.
+        await page.mouse.move(1, 1);
+        await page.evaluate(() =>
+          (document.activeElement as HTMLElement)?.blur(),
+        );
+        await expectRed(page, "#return");
+        await snap(page, info, `result-return-${tag}`);
         expect(errors).toEqual([]);
       });
 

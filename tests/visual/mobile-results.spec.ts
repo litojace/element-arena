@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  asRgb,
   box,
   inside,
   openHub,
@@ -143,17 +144,22 @@ for (const size of [
         fill: "255,214,91",
         track: "42,42,48",
       });
-      // Back to menu leaves the room: red, like every leave button (by its
-      // hue: the old look's pink and Poster's red both are).
+      // Back to menu leaves the room: the red block with white words, like
+      // every leave button (themes/poster/leave.css). A pressed or focused
+      // one is a darker red, which comes back as color(srgb …).
+      const look = await page.locator("#return").evaluate((el) => {
+        const s = getComputedStyle(el);
+        return [s.backgroundColor, s.color];
+      });
+      const [fill, words] = look.map((c) =>
+        (asRgb(c).match(/\d+/g) ?? []).slice(0, 3).map(Number),
+      );
       expect(
-        await page.locator("#return").evaluate((el) => {
-          const cx = document.createElement("canvas").getContext("2d")!;
-          cx.fillStyle = getComputedStyle(el).color;
-          cx.fillRect(0, 0, 1, 1);
-          const [r, g, b] = cx.getImageData(0, 0, 1, 1).data;
-          return r >= 180 && r - g >= 80 && r - b >= 60;
-        }),
-        "Back to menu is red",
+        fill[0] >= 180 &&
+          fill[0] - fill[1] >= 80 &&
+          fill[0] - fill[2] >= 60 &&
+          words.every((v) => v >= 245),
+        `Back to menu is red: ${look.join(" / ")}`,
       ).toBe(true);
       await page.locator("#return").tap();
       await expect(page.locator("#lobby-play")).toBeVisible();
