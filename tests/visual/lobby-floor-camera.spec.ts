@@ -70,7 +70,7 @@ async function open(
 }
 
 /** A party of `count` in the leader's den (alone: nobody else). */
-async function party(page: Page, count: number) {
+async function party(page: Page, count: number, den = "club") {
   if (count < 2) {
     await page.evaluate(() => (window as any).__sock.fire("party", null));
     return;
@@ -82,7 +82,10 @@ async function party(page: Page, count: number) {
         leader,
         members,
       }),
-    [MEMBERS.slice(0, count), LEAD] as const,
+    [
+      MEMBERS.slice(0, count).map((m) => (m.id === LEAD ? { ...m, den } : m)),
+      LEAD,
+    ] as const,
   );
   await expect(page.locator("#lobby-party-bar")).toContainText(`${count}/4`);
 }
@@ -199,7 +202,15 @@ test("in every den a party of four stands clear of the props", async ({
   for (const den of DENS) {
     const { context, page, errors } = await open(browser, SIZES[2], den);
     try {
-      await party(page, 4);
+      await party(page, 4, den);
+      await expect
+        .poll(() =>
+          page.evaluate(
+            () =>
+              document.querySelector<HTMLElement>("#lobby-den")?.dataset.den,
+          ),
+        )
+        .toBe(den);
       await still(page);
       await snap(page, info, `floor-camera-${den}-p4-852x393-island`);
       const m = await measure(page);
