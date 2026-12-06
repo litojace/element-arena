@@ -123,11 +123,6 @@
 }
 /* Over a line of small words: room for what hangs below. */
 :root[data-ui="poster"]:lang(vi)
-  :is(
-    .gift-modal .ui-title,
-    .pr-clock-text b,
-    .journey-foot-text .ui-h,
-    .pp-title b
-  ) {
+  :is(.gift-modal .ui-title, .journey-foot-text .ui-h, .pp-title b) {
   margin-bottom: 0.15em;
 }
