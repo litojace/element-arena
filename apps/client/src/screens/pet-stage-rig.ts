@@ -206,13 +206,15 @@ export function createPetStageRig(env: StageEnv) {
     const shade = Math.max(0.4, 1 - lift / 30);
     const span = petShadowSpan(skin!, anim!.view);
     const rx = span?.rx ?? 24;
+    // As the svg's (pet-art.ts): a Shellkin's its shell's on the floor.
+    const ry = span ? rx * (4.5 / 24) * span.deep : 4.5;
     g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
     g.beginPath();
     g.ellipse(
       50 + (span ? span.cx * anim!.face : 0),
-      span ? 92 - rx * 0.19 * span.up : 93,
+      span ? 92 + span.front - ry : 93,
       rx * shade,
-      (span ? rx * 0.19 : 4.5) * shade,
+      ry * shade,
       0,
       0,
       7,

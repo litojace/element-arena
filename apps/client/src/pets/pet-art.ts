@@ -2169,51 +2169,57 @@ ${bodyDefs(c, id)}
 }
 
 /**
- * How far above its feet a Shellkin's shadow is centred, as a share of the
- * shadow's depth (owner, 5 Dec: centred on its feet, half of it lay out in
- * front of them, "hơi xa chân", not where a body standing there casts it).
- * Its shell sits over the ground behind its front feet, so the shadow lies
- * under the shell, its feet stand in it and only its rim shows past the
- * toes; the shell hides the rest.
+ * A Shellkin's shadow is its shell's on the floor, the same in every place
+ * a pet stands (owner, 5 Dec 2026: the Lobby's "B4", then "dùng chung cho
+ * tiện" for the Plaza, the Shop and matches): a little wider than the shell
+ * (90 of its 100 art units from the front, against the shell's foot of
+ * about 78), deeper for its width than the other pets' (a low, wide dome
+ * casts 4:1 where a small body casts 5:1), its feet inside it and its front
+ * edge a few units in front of them, so the shell reads as shading the
+ * floor round it. Each place keeps its own depth for the ground (the
+ * Plaza's is seen more from above than a match's); a Shellkin's is that
+ * depth times SHELLKIN_SHADOW_DEEP.
  */
-export const SHELLKIN_SHADOW_UP = 0.7;
+export const SHELLKIN_SHADOW_DEEP = 1.25;
+/** How far its shadow reaches in front of its feet (art units, past the ground at 92). */
+export const SHELLKIN_SHADOW_FRONT = 5;
 /**
- * A Shellkin's shadow in each view, in the art's units (100 to its box),
- * the art facing its own way (left): as wide as its shell stands, centred
- * under it (owner, 5 Dec 2026: "chỉnh bóng rùa cho hợp lý với kích cỡ của
- * nó"). Measured from its drawings: its shell's foot spans 12.5–87.5 from
- * the front and back, 17–89 three-quarters, and 24.5–97.75 from the side
- * (its head reaches out in front, its shell sits back), where the old
- * shadow, 66 wide and centred, was narrower than the shell and slid out
- * behind it. Each picture keeps its own depth for the shadow (the Plaza's
- * ground is seen more from above than a match's).
+ * Its centre's offset from the box's middle (the art facing its own way,
+ * left) and its half width, in each view, by its shell: the shell's foot
+ * spans 12.5–87.5 from the front and back, 17–89 three-quarters and
+ * 24.5–97.75 from the side (its head reaches out in front, its shell sits
+ * back), and the shadow is 1.2 times that, as the Lobby's.
  */
-export const SHELLKIN_SHADOW: Record<
-  PetView,
-  { cx: number; rx: number; up: number }
-> = {
-  front: { cx: 0, rx: 40, up: SHELLKIN_SHADOW_UP },
-  front3q: { cx: 3, rx: 38.5, up: SHELLKIN_SHADOW_UP },
-  side: { cx: 10, rx: 40, up: SHELLKIN_SHADOW_UP },
-  back3q: { cx: 4, rx: 38, up: SHELLKIN_SHADOW_UP },
-  back: { cx: 0, rx: 40, up: SHELLKIN_SHADOW_UP },
+export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
+  front: { cx: 0, rx: 45 },
+  front3q: { cx: 3, rx: 43.5 },
+  side: { cx: 10, rx: 45 },
+  back3q: { cx: 4, rx: 43 },
+  back: { cx: 0, rx: 45 },
 };
 /**
- * A pet's shadow in a view (art units, its centre's offset from the box's
- * middle with the art facing left, and its half width): a Shellkin's by its
- * shell (SHELLKIN_SHADOW); the others' the size each picture always gave.
+ * A pet's shadow in a view: a Shellkin's by its shell (SHELLKIN_SHADOW,
+ * with how much deeper it is and how far it reaches past its feet); null
+ * for the others, whose shadow each picture draws as always.
  */
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
-  return skin.species === "shellkin" ? SHELLKIN_SHADOW[view] : null;
+  return skin.species === "shellkin"
+    ? {
+        ...SHELLKIN_SHADOW[view],
+        deep: SHELLKIN_SHADOW_DEEP,
+        front: SHELLKIN_SHADOW_FRONT,
+      }
+    : null;
 }
 
 /** The svg's shadow under its feet (pets/pet-paint.ts parts have none). */
 function petShadowEllipse(skin: PetSkin, view: PetView) {
   const span = petShadowSpan(skin, view);
   const rx = span?.rx ?? 24;
-  // As deep for its width as the others' (24 wide, 4.5 deep).
-  const ry = span ? Math.round(rx * 0.19 * 10) / 10 : 4.5;
-  const cy = span ? Math.round((92 - ry * span.up) * 10) / 10 : 93;
+  // The others' 24 wide and 4.5 deep; a Shellkin's deeper for its width,
+  // its front edge just past its feet.
+  const ry = span ? Math.round(rx * (4.5 / 24) * span.deep * 10) / 10 : 4.5;
+  const cy = span ? Math.round((92 + span.front - ry) * 10) / 10 : 93;
   return `<ellipse class="pet-shadow" cx="${50 + (span?.cx ?? 0)}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
 }
 

@@ -25,7 +25,7 @@ import {
   petsFoot,
   petStageMarkup,
 } from "../../apps/client/src/screens/pets-view";
-import { petSvg } from "../../apps/client/src/pets/pet-art";
+import { petShadowSpan, petSvg } from "../../apps/client/src/pets/pet-art";
 
 // The pet catalogue (packages/shared/src/pets.ts, docs/pets.md): 20 skins a
 // pet across every rarity, each rarity adding what it promises, and the
@@ -230,5 +230,38 @@ describe("the Pets tab", () => {
           petsFoot({ petSpecies }, d);
         expect(html).not.toMatch(/undefined|NaN|\[object/);
       }
+  });
+});
+
+// Owner, 5 Dec: the Lobby's Shellkin shadow ("B4") everywhere, "dùng chung
+// cho tiện": 90 of 100 wide from the front, 4:1 against the others' 5:1,
+// feet inside it and its front edge just past them.
+describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
+  const shellkin = PET_SKINS.find((s) => s.species === "shellkin")!;
+  const other = PET_SKINS.find((s) => s.species !== "shellkin")!;
+  it("90 wide from the front, deeper than the others', reaching past its feet", () => {
+    const span = petShadowSpan(shellkin, "front")!;
+    expect(span.rx * 2).toBe(90);
+    expect(span.deep).toBeGreaterThan(1);
+    expect(span.front).toBeGreaterThan(0);
+    expect(petShadowSpan(other, "front")).toBeNull();
+    const svg = petSvg(shellkin, { scope: "t", shadow: true });
+    const [, cy, rx, ry] = svg
+      .match(
+        /class="pet-shadow" cx="[\d.]+" cy="([\d.]+)" rx="([\d.]+)" ry="([\d.]+)"/,
+      )!
+      .map(Number);
+    expect(rx).toBe(45);
+    // Its front edge 5 units past the ground (92), its feet inside it.
+    expect(cy + ry).toBeCloseTo(97, 0);
+    expect(cy - ry).toBeLessThan(91);
+    // Deeper for its width than the others' 24 by 4.5 (5.3:1).
+    expect(rx / ry).toBeLessThan(24 / 4.5);
+  });
+  it("as wide as its shell in every view, never narrower", () => {
+    for (const view of ["front", "front3q", "side", "back3q", "back"] as const)
+      expect(petShadowSpan(shellkin, view)!.rx, view).toBeGreaterThanOrEqual(
+        43,
+      );
   });
 });

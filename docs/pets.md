@@ -182,15 +182,19 @@ lifted every pet a pixel or two off its shadow.
   size (`PET_FOLLOW_SCALE`): 44 px in the Plaza (was 52) and 37 px in a match
   (was 44). Its shadow, flight and steps scale with it. The Shop's stage
   keeps its own size.
-- **Shellkin's shadow** (owner, 5 Dec: "chỉnh bóng rùa cho hợp lý với kích
-  cỡ của nó", then "bóng nó nhìn còn hơi xa chân"): as wide as its shell
-  stands and centred under it in each view (`SHELLKIN_SHADOW` in
-  `pet-art.ts`). Its shell's foot spans 12.5–87.5 of the box's 100 from
-  the front and 24.5–97.75 from the side, where the old shadow was 66 wide
-  and centred. The shadow sits under the shell, its centre 0.7 of its depth
-  above the feet, so the feet stand in it and only its rim shows past the
-  toes. Sproutling's and Quillpup's shadows keep their old size, now in the
-  art's units so they scale with the pet.
+- **Shellkin's shadow** is its shell's on the floor, the same everywhere
+  a pet stands (owner, 5 Dec: the Lobby's "B4", then "dùng chung cho
+  tiện" for the Plaza, the Shop and matches). It is a little wider than the
+  shell: 90 of the box's 100 from the front, 1.2 times the shell's foot in
+  each view (`SHELLKIN_SHADOW` in `pet-art.ts`, which shifts it back under
+  the shell from the side). It is deeper for its width than the other pets'
+  shadows (`SHELLKIN_SHADOW_DEEP`, 1.25 times each place's ground depth: 4:1
+  where a small body casts 5:1). Its feet stand inside it, and its front
+  edge reaches 5 units past them (`SHELLKIN_SHADOW_FRONT`), so the shell
+  reads as shading the floor round it. The Lobby draws the same shape in CSS
+  (`.lobby-pet-shadow[data-species="shellkin"]`). Sproutling's and
+  Quillpup's shadows keep their old size, now in the art's units so they
+  scale with the pet.
 - **Tests:** `tests/unit/pet-gait.test.ts`, and in
   `tests/visual/plaza-pets.spec.ts` "fliers fly while you walk and land
   when you stop; a Shellkin walks" at the four sizes.
