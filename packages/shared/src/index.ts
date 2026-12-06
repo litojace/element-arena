@@ -2615,10 +2615,14 @@ export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
   glacelle: 1.017,
   mossloth: 0.982,
   shadopus: 0.98,
-  cindrake: 0.978,
+  cindrake: 0.954,
   sunbara: 0.978,
   coilemur: 0.968,
   pangrove: 0.98,
+  tidefin: 1.04,
+  mystowl: 1.02,
+  lumoth: 1.04,
+  duskveil: 1.03,
 };
 /**
  * 2v2 tuning, for the team mode only: a strength factor per champion in the
