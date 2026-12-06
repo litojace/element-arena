@@ -229,9 +229,9 @@
    kana and hangul are already square, and the 0.06 em between them ran
    ロビー and プラザ past their 60 px tab on a phone where the device's CJK
    font is wide (a container's fallback font, 6 Dec; Hiragino and Noto fit). */
-:root[data-ui="poster"]:is(:lang(zh), :lang(ja), :lang(ko))
-  .hub-scenes
-  > button {
+:root[data-ui="poster"]:lang(zh) .hub-scenes > button,
+:root[data-ui="poster"]:lang(ja) .hub-scenes > button,
+:root[data-ui="poster"]:lang(ko) .hub-scenes > button {
   letter-spacing: 0;
 }
 :root[data-ui="poster"] .hub-scenes > button[aria-pressed="true"] {
