@@ -2587,12 +2587,14 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * were, measured with Expert (no look-ahead) and Hard bots on random courts
  * and tuned back to each champion's rate before the change. Factors within
  * 1.5% of 1 are left out (docs/balance-notes.md, "Longer rounds"). Raids and
- * the Spire never read it.
+ * the Spire never read it. Auralynx's 0.99 is the kit review's (2026-12-05,
+ * docs/balance-overhaul.md, "Kit review"): its stronger Prism Shot and Facet
+ * Guard put it at 61% on Hard at 1.017.
  */
 export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
   terradon: 1.04,
   astrabun: 1.021,
-  auralynx: 1.017,
+  auralynx: 0.99,
   glacelle: 1.017,
   mossloth: 0.982,
   shadopus: 0.98,
