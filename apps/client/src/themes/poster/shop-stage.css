@@ -216,6 +216,52 @@
     letter-spacing: 0;
   }
 }
+/* The switch's icons (Shop, Wardrobe, My Pets) wait for a phone's Shop. */
+:root[data-ui="poster"] .fit-modes > button > svg {
+  display: none;
+}
+/* My Pets, the third place (6 Dec): on a phone held sideways the Shop's row
+   (the switch, five tabs and Close) had no room for three words, and the
+   last tab ran under Close (667×375 to 932×430, longest in Vietnamese and
+   Japanese). There the switch shows the three places as their icons (bag,
+   hanger, paw; named for touch and screen readers), the chosen one in its
+   cream: narrower than Shop | Wardrobe was. The Wardrobe and My Pets have
+   no tabs, so their switch keeps its words. */
+@media (max-height: 500px) {
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="shop"]
+    .fit-head
+    .ui-seg.fit-modes.is-display
+    > button {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    min-width: 0;
+    padding: 0;
+  }
+  /* The icon in the button's own colour: ink on the chosen cream, cream
+     on the others (an icon's default accent vanished on the cream). */
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="shop"]
+    .fit-head
+    .ui-seg.fit-modes.is-display
+    > button
+    > svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+    color: inherit;
+    opacity: 1;
+  }
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="shop"]
+    .fit-head
+    .ui-seg.fit-modes.is-display
+    > button
+    > span {
+    display: none;
+  }
+}
 /* With Pets, the fifth tab (3 Dec), Mythic Hall says "Mythic" on every
    phone held sideways: all five then fit beside Shop | Wardrobe, with a
    notch's inset too (852×393). */

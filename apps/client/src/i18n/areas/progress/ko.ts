@@ -334,5 +334,17 @@ const lines: Lines<typeof progress> = {
   "progress.pets.takeInto": "이 모습으로 {pet} 데리고 전투 가기",
   "progress.pets.putAway": "넣어 두기",
   "progress.pets.takeAlong": "데려가기",
+  "progress.pets.mine": "내 펫",
+  "progress.pets.yoursAlready": "{pet}은(는) 이미 내 거! 내 펫에서 연장해요.",
+  "progress.pets.renewGroup": "능력 연장",
+  "progress.pets.none.title": "아직 펫이 없어요",
+  "progress.pets.none.text": "상점에서 입양해 봐요. 모든 펫의 첫날은 무료예요.",
+  "progress.pets.findOne": "펫 찾기",
+  "progress.pets.morePets": "더 입양하기",
+  "progress.pets.morePetsSub": "상점에 {n}마리 더",
+  "progress.pets.moreSkins": "{n}개 더 모을 수 있어요",
+  "progress.pets.wear": "입히기",
+  "progress.pets.wearNote": "{pet}이(가) 바로 갈아입어요",
+  "progress.pets.dressIn": "내 거! 내 펫에서 {pet}에게 입혀요",
 };
 export default lines;
