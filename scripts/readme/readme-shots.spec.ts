@@ -34,10 +34,21 @@ const OUT = "readme-shots";
 // A notched iPhone in landscape (iPhone 14: 47 pt each side, 21 pt home bar).
 Object.assign(INSET, { left: 47, right: 47, bottom: 21, top: 0 });
 
+/** The Lobby, with the pet the player takes along beside their fighter. */
 const lobby: Scene = {
   name: "lobby",
   caption: "",
   async capture(page) {
+    await shopServer(page, {
+      pets: {
+        pets: {
+          sproutling: { adopted: true, trialUsed: true, powerUntil: null },
+        },
+        skins: ["pet-sproutling-grove"],
+        active: "sproutling",
+        wearing: { sproutling: "pet-sproutling-grove" },
+      },
+    });
     await openLobby(page);
     await phone(page);
     await page.waitForTimeout(2500);
@@ -198,13 +209,26 @@ const ranks: Scene = {
     await page.waitForTimeout(1500);
   },
 };
-/** A party of four in the leader's den (the Space Deck), the leader in the middle. */
+/**
+ * A party of four in the leader's den (the Space Deck), the leader in the
+ * middle; three take a pet along, each beside them (docs/pets.md).
+ */
 const party: Scene = {
   name: "party",
   caption: "",
   async capture(page) {
     await page.addInitScript(() => {
       (window as any).__dens = { den: "space", owned: ["space"] };
+    });
+    await shopServer(page, {
+      pets: {
+        pets: {
+          sproutling: { adopted: true, trialUsed: true, powerUntil: null },
+        },
+        skins: ["pet-sproutling-grove"],
+        active: "sproutling",
+        wearing: { sproutling: "pet-sproutling-grove" },
+      },
     });
     await openLobby(page);
     await phone(page);
@@ -220,12 +244,14 @@ const party: Scene = {
             name: "Mika",
             avatar: "ea-avatar-003",
             character: "tidefin",
+            pet: { species: "shellkin", skin: "pet-shellkin-classic" },
           },
           {
             id: "33333333-3333-4333-8333-333333333333",
             name: "Juno",
             avatar: "ea-avatar-014",
             character: "astrabun",
+            pet: { species: "quillpup", skin: "pet-quillpup-cometking" },
           },
           {
             id: "66666666-6666-4666-8666-666666666666",
