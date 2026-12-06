@@ -111,8 +111,32 @@ for (const size of SIZES)
       const layer = page.locator(".plaza-layer");
       await layer.focus();
 
-      // Up: its back, part by part in its back view.
-      await walk(page, "w", /^back:\w+:back$/);
+      // Up: its back, part by part in its back view. The open path runs
+      // only from y 1630 to the fountain at 1000, a couple of seconds'
+      // walk: on CI's slow renderer the pet could still be trotting in
+      // from its spot beside you when you reach the fountain (#998,
+      // 6 Dec). Up to three walks up from the bottom of the path, each
+      // watched to the fountain.
+      for (let tries = 0; ; tries++) {
+        await page.evaluate(() => (window as any).__plazaPosition(1350, 1630));
+        await page.waitForTimeout(400);
+        await layer.focus();
+        await watch(page);
+        await page.keyboard.down("w");
+        await expect
+          .poll(
+            async () =>
+              (await seen(page)).some((v) => /^back:\w+:back$/.test(v)) ||
+              (await page.evaluate(() => (window as any).__plaza.P.y)) < 1012,
+            { timeout: 30_000 },
+          )
+          .toBe(true);
+        // At the fountain, its last look: a moment more for its turn.
+        await page.waitForTimeout(300);
+        if ((await seen(page)).some((v) => /^back:\w+:back$/.test(v))) break;
+        await page.keyboard.up("w");
+        if (tries === 2) await walk(page, "w", /^back:\w+:back$/);
+      }
       await snap(page, info, `pet-turn-up-${size.name}`);
       await page.keyboard.up("w");
       // Across to the right, then the left: its side, mirrored.
