@@ -183,6 +183,12 @@ export const misc = {
     "TussleTails for iPhone is in beta on TestFlight, Apple's app for testing new apps, with {places} places. Same account, same progress: install TestFlight from the App Store, then join.",
   "misc.beta.join": "Join the beta",
   "misc.beta.notNow": "Not now",
+  // The Android test's invitation (android-test.ts).
+  "misc.android.kicker": "Android test",
+  "misc.android.title": "Test it on Android",
+  "misc.android.text":
+    "TussleTails for Android is almost ready! Before it goes public, Google Play wants testers to stay in the test for 14 days. Join the tester list with your Google account, and when the test opens you'll get the link to install it.",
+  "misc.android.join": "Join the testers",
 
   // Settings → App icon, when the phone says no (app-icon-setting.ts).
   "misc.appIcon.failed": "The app icon didn't change: {reason}.",

@@ -140,6 +140,11 @@ const lines: Lines<typeof misc> = {
     "iPhone 版 TussleTails 正在 TestFlight（Apple 用来测试新应用的 App）上公测，名额 {places} 个。同一账号，同一进度：从 App Store 安装 TestFlight，然后加入。",
   "misc.beta.join": "加入测试",
   "misc.beta.notNow": "以后再说",
+  "misc.android.kicker": "Android 测试",
+  "misc.android.title": "抢先玩 Android 版",
+  "misc.android.text":
+    "Android 版 TussleTails 快好啦！正式上架前，Google Play 要求测试玩家留在测试里满 14 天。用你的 Google 账号加入测试名单，测试开启时你会收到安装链接。",
+  "misc.android.join": "加入测试",
 
   "misc.appIcon.failed": "应用图标没换成：{reason}。",
   "misc.appIcon.tryAgain": "再试一次",

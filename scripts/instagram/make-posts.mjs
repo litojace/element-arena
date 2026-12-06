@@ -1311,6 +1311,55 @@ function betaSlides(id, phone) {
   ];
 }
 
+/*
+ * Post 21, "Android test" (owner, 6 Dec: Google Play's closed test needs
+ * testers who stay 14 days): the app icon over the game held sideways, as
+ * post 18, and how to join. The tester list's link is on the website's
+ * /android/ page, from the link in bio; it goes in no picture or caption.
+ * Nature green, a colour of its own beside the iPhone post's water blue.
+ * Not in plan.json until the list exists. ANDROID=1 makes only these.
+ */
+function androidSlides(id, phone) {
+  const steps = pts(
+    [
+      [
+        1,
+        "<b>Open the link in bio</b>, then tap <b>Join the Android test</b>.",
+      ],
+      [
+        2,
+        "<b>Join the tester list</b> with the Google account on your Android phone.",
+      ],
+      [3, "<b>Get the test link</b>, then install it from Google Play."],
+      [4, "<b>Stay in for 14 days.</b> Found a bug? Tell us from the gear."],
+    ],
+    "ol",
+  );
+  const body = (size) =>
+    `<div class="halftone"></div>` +
+    flow(
+      size,
+      `<div class="chip">Android test · Google Play</div><h1>Test it on Android.</h1>`,
+      iconAndGame(
+        phone,
+        "feed",
+        HOWTO_SHOTS.cover,
+        size === "story" ? 700 : 640,
+        true,
+      ),
+      steps,
+      GUIDE_CSS +
+        PAIR_CSS +
+        (size === "story"
+          ? `h1 { font-size: 104px; } .pts li { font-size: 28px; }`
+          : `h1 { font-size: 100px; } .pts { gap: 8px; } .pts li { padding: 8px 14px; font-size: 24px; }`),
+    );
+  return [
+    [`${id}-feed.jpg`, "feed", body("feed"), EL.nature],
+    [`${id}-story.jpg`, "story", body("story"), EL.nature],
+  ];
+}
+
 const LAYOUTS = {
   art: artPost,
   shot: shotPost,
@@ -1395,6 +1444,24 @@ if (!only || process.env.BETA) {
       await shoot(page, html, [w, h], path.join(OUT, file));
     }
     console.log("iphone beta: 1 post, 1 story");
+  }
+}
+// The Android test (ANDROID=1 makes only it).
+if (!only || process.env.ANDROID) {
+  const steps = at(`${PHONE}/steps.json`);
+  if (!existsSync(steps) || !existsSync(at(HOWTO_SHOTS.cover.file)))
+    console.warn("skipped the Android test: run battles.spec.ts first");
+  else {
+    const phone = JSON.parse(readFileSync(steps, "utf8"));
+    for (const [file, size, body, el] of androidSlides(
+      "21-android-test",
+      phone,
+    )) {
+      const [w, h] = SIZES[size];
+      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
+      await shoot(page, html, [w, h], path.join(OUT, file));
+    }
+    console.log("android test: 1 post, 1 story");
   }
 }
 // What's new (NEWS=1 makes only it), once update.spec.ts has run; Pets

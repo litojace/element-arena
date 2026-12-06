@@ -152,6 +152,11 @@ const lines: Lines<typeof misc> = {
     "iPhone版TussleTailsはTestFlight（新しいアプリを試すためのAppleのアプリ）でベータ中、枠は{places}人。同じアカウント、同じ進行状況：App StoreからTestFlightを入れて参加してね。",
   "misc.beta.join": "ベータに参加",
   "misc.beta.notNow": "今はいい",
+  "misc.android.kicker": "Androidテスト",
+  "misc.android.title": "Androidで先に遊ぼう",
+  "misc.android.text":
+    "Android版TussleTailsはもうすぐ完成！一般公開の前に、Google Playではテスターに14日間テストに参加してもらう必要があるんだ。Googleアカウントでテスターリストに入ってね。テストが始まったらインストール用のリンクが届くよ。",
+  "misc.android.join": "テスターになる",
 
   "misc.appIcon.failed": "アプリアイコンが変わらなかったよ：{reason}。",
   "misc.appIcon.tryAgain": "もう一度試してね",

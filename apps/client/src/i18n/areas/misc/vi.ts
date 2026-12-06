@@ -153,6 +153,11 @@ const lines: Lines<typeof misc> = {
     "TussleTails cho iPhone đang beta trên TestFlight, app của Apple để thử app mới, với {places} suất. Cùng tài khoản, cùng tiến độ: cài TestFlight từ App Store, rồi tham gia.",
   "misc.beta.join": "Tham gia beta",
   "misc.beta.notNow": "Để sau",
+  "misc.android.kicker": "Thử bản Android",
+  "misc.android.title": "Chơi thử trên Android",
+  "misc.android.text":
+    "TussleTails cho Android sắp xong rồi! Trước khi mở cho mọi người, Google Play cần tester ở lại bản thử 14 ngày. Vào danh sách tester bằng tài khoản Google, khi bản thử mở bạn sẽ nhận link để cài.",
+  "misc.android.join": "Làm tester",
 
   "misc.appIcon.failed": "Biểu tượng app chưa đổi được: {reason}.",
   "misc.appIcon.tryAgain": "thử lại nha",

@@ -20,7 +20,11 @@ import {
   type ScreenRect,
 } from "./raid-camera";
 import { AllyBearings } from "./ally-bearings";
-import { BattleQualityGovernor, resetBattleQuality } from "./battle-quality";
+import {
+  BattleQualityGovernor,
+  isAndroid,
+  resetBattleQuality,
+} from "./battle-quality";
 import { capGameFrames, screenHz, type FrameCap } from "./frame-cap";
 /** The battle's frame cap: it also knows the screen's refresh (reports). */
 let battleFrames: FrameCap | undefined;
@@ -258,6 +262,7 @@ import {
 } from "./pwa";
 import { AppOutdated } from "./app-outdated";
 import { IPHONE_BETA, IphoneBeta } from "./iphone-beta";
+import { ANDROID_TEST, AndroidTest } from "./android-test";
 import {
   INSTAGRAM_URL,
   PRIVACY_URL,
@@ -817,6 +822,33 @@ const iphoneBeta = new IphoneBeta({
       close();
     };
     $("iphone-beta-later").onclick = close;
+  },
+});
+// The Android test on Google Play, offered once in a browser on an Android
+// phone, in the Lobby or the Plaza (android-test.ts). Off until the
+// website's /android/ page has the tester list's link.
+const androidTest = new AndroidTest({
+  android: () => isAndroid(),
+  native: isNativeApp,
+  level: () => levelNow(),
+  automated: () => navigator.webdriver === true,
+  canShow: () =>
+    document.body.classList.contains("hub-active") &&
+    !$<HTMLDialogElement>("dialog").open &&
+    !document.querySelector(".ui-panel-host:not([data-ui-parked])"),
+  show: (markup, answer) => {
+    dialog(markup);
+    answer();
+    const close = () => {
+      $<HTMLDialogElement>("dialog").close();
+      menuOpen = false;
+    };
+    // The website's short link counts the visit and holds the list's link.
+    $("android-test-join").onclick = () => {
+      window.open(ANDROID_TEST.url, "_blank", "noopener");
+      close();
+    };
+    $("android-test-later").onclick = close;
   },
 });
 let accountsUI: AccountUI;
@@ -1803,6 +1835,7 @@ socket.on("app-store", (data: unknown) => appOutdated.heardStore(data));
 $<HTMLDialogElement>("dialog").addEventListener("close", () => {
   appOutdated.sync();
   iphoneBeta.sync();
+  androidTest.sync();
 });
 wireRotateGate();
 watchRotation();
@@ -3844,6 +3877,7 @@ function syncHubScenes(hub: boolean) {
   if (!hub) return;
   appOutdated.sync();
   iphoneBeta.sync();
+  androidTest.sync();
   // Against the markup last written, not innerHTML: the browser writes the
   // den icon's SVG back differently (<path/> as <path></path>), so the
   // switch was redrawn on every sync and a tap between its pointerdown and
@@ -12096,8 +12130,10 @@ accountsUI = new AccountUI({
   onChange: () => {
     loadMastery();
     rosterScreen?.refresh();
-    // The account's level arrived: the iPhone beta may be due (from level 2).
+    // The account's level arrived: the iPhone beta or the Android test may
+    // be due (from level 2).
     iphoneBeta.sync();
+    androidTest.sync();
     // Re-render only when something the menu shows actually changed.
     const shown = JSON.stringify([
       accountsUI?.account ?? null,

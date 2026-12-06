@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <!-- The Android test's short link (owner, 6 Dec 2026): tussletails.com/android
+         counts the visit (visit.js) and holds the one link to the tester list,
+         a Google Group players join themselves. The game (android-test.ts) and
+         the home page's Mobile section only ever link here.
+
+         Until the group exists this page says the list opens soon, and the
+         game's offer and the home page's Android note stay off. Opening it:
+         put the group's link in the button below, set data-android-test to
+         "open", set ANDROID_TEST.open to true and remove "hidden" from the
+         home page's [data-android-test] note, in one change
+         (tests/unit/android-test.test.ts checks they agree). -->
+    <title>Android test · TussleTails</title>
+    <meta
+      name="description"
+      content="Test TussleTails for Android before it reaches Google Play."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0d0d0f" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="stylesheet" href="/site.css" />
+    <script src="/config.js"></script>
+    <script src="/visit.js" defer></script>
+  </head>
+  <body class="acct-page">
+    <main id="main" class="wrap go-page" data-android-test="soon">
+      <p class="eyebrow">Android test</p>
+      <h1>The tester list opens soon</h1>
+      <p>
+        TussleTails for Android is almost ready. Before it goes public, Google
+        Play wants a crew of testers to stay in the test for 14 days. The list
+        opens here in a few days, so check back soon. Till then, the whole game
+        runs right in your phone's browser.
+      </p>
+      <p class="cta">
+        <a class="btn btn-play" href="https://play.tussletails.com/"
+          >Play in your browser</a
+        >
+      </p>
+    </main>
+  </body>
+</html>

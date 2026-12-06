@@ -2348,6 +2348,37 @@ a.btn-play:focus-visible::before {
   gap: 18px;
   align-self: center;
 }
+/* Got Android?: the Android test's note under the buttons, a quieter set
+   of its own (a ruled edge, no slab), its button the ghost style of Join the
+   iPhone beta. */
+.app-android {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 18px;
+  padding-left: 14px;
+  border-left: 3px solid var(--brand);
+}
+.app-android[hidden] {
+  display: none;
+}
+.app-android h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 1.3rem;
+  line-height: 1.15;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.app-android p {
+  max-width: 34em;
+  color: var(--dim);
+}
+/* On a phone the yellow slab's slant can reach the button: an ink fill
+   keeps its white words on ink. */
+.app-android .btn-ghost {
+  --btn-bg: var(--ink);
+}
 /* A phone held sideways, playing a real match (img/shots, from the game). */
 .phone {
   margin: 0;
