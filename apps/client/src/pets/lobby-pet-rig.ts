@@ -22,15 +22,26 @@
 import type { PetSkin } from "../../../../packages/shared/src/pets";
 import { lobbyPetSkin, type LobbyPetHandle } from "./lobby-pet";
 import {
+  PET_PAINT_RES,
   paintPet,
   paintPetParts,
+  petPaintRes,
+  type PetPaintRes,
   type PetPart,
   type PetParts,
 } from "./pet-paint";
 import type { PetView } from "./pet-art";
+import { PET_UNITS_PER_PX, PetGait, petFlies, trickLift } from "./pet-gait";
+import {
+  drawPetGlow,
+  drawPetParticles,
+  paintPetFx,
+  type PetFx,
+} from "./pet-fx";
 import { reducedMotion, reducedMotionQuery } from "../reduced-motion";
 import { lowGraphics } from "../graphics-quality";
 import {
+  PET_MOVES,
   PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
@@ -55,10 +66,10 @@ const MAX_PX = 480;
  * tung, chỉ cần đứng 1 chỗ lâu lâu làm mấy hành động"): now and then, one
  * small trick where it stands. Never a walk, never a spin round.
  */
-const IDLE_TRICKS: readonly PetTrick[] = ["hop", "giggle", "love", "cheer"];
 const TRICK_EVERY = [10, 16] as const;
 
 let seed = 0;
+let taps = 0;
 
 /** Put a pet in `host` (the fighter's figure). */
 export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
@@ -69,6 +80,10 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
   let anim: PetAnimator | null = null;
   let parts: PetParts | undefined;
   let still: HTMLCanvasElement | undefined;
+  /** How it gets about: a flier hovers (pets/pet-gait.ts). */
+  let gait: PetGait | null = null;
+  /** Its skin's glow and particles, once painted (pets/pet-fx.ts). */
+  let fx: PetFx | undefined;
   let frame = 0;
   let last = 0;
   let clock = 0;
@@ -108,6 +123,9 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     );
     if (canvas.width !== px) canvas.width = canvas.height = px;
     k = px / FRAME.size;
+    // Grown past what it was painted for (a turn of the phone, a bigger
+    // window): painted again, finer; the old picture shows meanwhile.
+    if (skin && wantRes() > paintedRes) paintAt(skin, wantRes());
     draw();
   };
   const between = (r: readonly [number, number]) =>
@@ -125,12 +143,18 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       live && trick
         ? trickPose(trick, 1 - trickT / trickLen, clock)
         : { lift: 0, tilt: 0, sx: 1, sy: 1 };
-    // Standing beside its champion, every pet is on the ground, whatever
-    // its skin's motion: pets fly only on the move (pet-gait.ts, the
-    // Plaza and matches), and land when their champion stands.
-    const lift = pose.lift;
+    // Beside its champion a walker stands on the ground; a flier
+    // (Sproutling) hovers, bobbing, at a fixed height when still
+    // (pet-gait.ts).
+    gait?.step(false, 0, !live);
+    const lift =
+      trickLift(gait, pose.lift) +
+      (gait ? gait.lift(clock) * PET_UNITS_PER_PX : 0);
     // (Its shadow is the page's, under the canvas: .lobby-pet-shadow.)
     const rig = live && anim ? parts?.[anim.view] : undefined;
+    // Its skin's glow behind it (pets/pet-fx.ts), steady when still.
+    drawPetGlow(c, skin, fx, clock, !live, lift);
+    c.save();
     c.translate(50, 92 - lift);
     if (pose.tilt) c.rotate(pose.tilt);
     if (rig && anim) {
@@ -150,6 +174,9 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       // Facing straight ahead, as when it moves.
       c.drawImage(still, -50, -92, 100, 100);
     }
+    c.restore();
+    // ...and its particles round it, in front.
+    drawPetParticles(c, fx, clock, !live, lift);
   }
 
   function tick(now: number) {
@@ -163,13 +190,16 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       if (!trickT) trick = null;
     } else if ((trickIn -= dt) <= 0) {
       trickIn = between(TRICK_EVERY);
-      trick = IDLE_TRICKS[Math.floor(rnd() * IDLE_TRICKS.length)]!;
+      // Its own species' moves (pet-rig.ts PET_MOVES).
+      const show = PET_MOVES[skin.species].show;
+      trick = show[Math.floor(rnd() * show.length)]!;
       trickT = trickLen = PET_TRICK_SECONDS[trick];
     }
     // It faces straight ahead, at you, like its champion (owner, 5 Dec:
     // "pet sẽ nhìn hướng thẳng phía trước ... chứ ko phải 3/4"); its eyes
     // still look about.
     const view: PetView = "front";
+    gait?.step(false, dt);
     const lift = trick
       ? trickPose(trick, 1 - trickT / trickLen, clock).lift
       : 0;
@@ -178,7 +208,8 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
       t: clock,
       speed: 0,
       flip: false,
-      airborne: lift > 4,
+      airborne: lift > 4 || !!gait?.airborne,
+      air: gait?.air,
       trick,
       trickP: trick ? 1 - trickT / trickLen : 0,
       look: null,
@@ -207,8 +238,10 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     canvas = null;
     g = null;
     anim = null;
+    gait = null;
     parts = undefined;
     still = undefined;
+    fx = undefined;
     skin = null;
     host.classList.remove("has-pet");
   }
@@ -231,6 +264,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     trick = null;
     trickT = 0;
     anim = new PetAnimator(next, n + 101);
+    gait = new PetGait(next);
     anim.reset(false, "front");
     canvas = document.createElement("canvas");
     canvas.className = "lobby-pet";
@@ -239,6 +273,7 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     shadow = document.createElement("span");
     shadow.className = "lobby-pet-shadow";
     shadow.dataset.species = next.species;
+    if (petFlies(next)) shadow.dataset.flies = "";
     shadow.setAttribute("aria-hidden", "true");
     host.append(shadow);
     canvas.dataset.pet = next.id;
@@ -248,16 +283,38 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     host.classList.add("has-pet");
     resize = new ResizeObserver(size);
     resize.observe(canvas);
+    paintAt(next, wantRes());
+  }
+  /**
+   * How finely to paint it: as many device pixels a unit as its canvas
+   * shows (pets/pet-paint.ts petPaintRes; owner, 6 Dec: soft at 1.6 on a
+   * 3× phone).
+   */
+  function wantRes(): PetPaintRes {
+    const css = canvas?.clientWidth || 0;
+    if (!css) return PET_PAINT_RES[1];
+    const px = Math.min(MAX_PX, css * (window.devicePixelRatio || 1));
+    return petPaintRes(px / FRAME.size);
+  }
+  let paintedRes: PetPaintRes = PET_PAINT_RES[0];
+  /** Its still picture and its parts, `res` px a unit. */
+  function paintAt(next: PetSkin, res: PetPaintRes) {
+    paintedRes = res;
+    void paintPetFx(next).then((f) => {
+      if (skin !== next || !f) return;
+      fx = f;
+      draw();
+    });
     // Facing straight ahead, as it will stand.
-    void paintPet(next, "front").then((c) => {
-      if (skin !== next || !c) return;
+    void paintPet(next, "front", res).then((c) => {
+      if (skin !== next || !c || paintedRes !== res) return;
       still = c;
       canvas?.classList.add("is-ready");
       draw();
     });
     if (moving())
-      void paintPetParts(next).then((p) => {
-        if (skin !== next || !p) return;
+      void paintPetParts(next, res).then((p) => {
+        if (skin !== next || !p || paintedRes !== res) return;
         parts = p;
         canvas?.classList.add("is-ready", "is-rigged");
         run();
@@ -273,6 +330,11 @@ export function mountLobbyPetNow(host: HTMLElement): LobbyPetHandle {
     },
     play(kind) {
       if (!skin || !moving()) return;
+      // A tap's hop is its species' tap move, its cheer its power move: a
+      // Quillpup curls up, a Shellkin tucks in (pet-rig.ts PET_MOVES).
+      const own = PET_MOVES[skin.species];
+      if (kind === "hop") kind = own.tap[taps++ % own.tap.length]!;
+      else if (kind === "cheer") kind = own.power;
       trick = kind;
       trickT = trickLen = PET_TRICK_SECONDS[kind];
       trickIn = between(TRICK_EVERY);

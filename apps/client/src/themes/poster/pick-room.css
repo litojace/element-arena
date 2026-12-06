@@ -233,29 +233,48 @@
 :root[data-ui="poster"] .pr-side.is-theirs .pr-side-title {
   align-self: flex-end;
 }
+/* ------------------------------------------------------ player cards */
+/* A card per player (owner, 6 Dec 2026: "redesign the area with the
+   player's avatar, name, picked champion and pet to be roomier"): their
+   pick large with their portrait on its corner and the host's crown on the
+   other, their name, their state with the champion's element and reach,
+   their pet (your side; owner, 6 Dec: no player titles here). A phone stacks it
+   and the cards share the column's height (below). */
 :root[data-ui="poster"] .pr-seats {
   display: grid;
+  /* A long word never widens its card past the column. The cards of a
+     column share one height (the tallest's). */
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
   gap: clamp(5px, 1.2vh, 10px);
 }
 :root[data-ui="poster"] .pr-seat {
+  position: relative;
+  min-width: 0;
   display: grid;
   grid-template-columns: var(--seat-art) minmax(0, 1fr);
+  grid-template-areas:
+    "fig text"
+    "pet pet";
   align-items: center;
-  gap: 8px;
+  /* No row gap: the pet row is often empty, and a gap would
+     still push the picture off the card's middle; they bring a margin. */
+  gap: 0 10px;
   --seat-art: clamp(42px, 12vh, 92px);
-  padding: 5px;
+  --badge: clamp(22px, 5.4vh, 36px);
+  padding: 6px;
   background: var(--ink-2);
   border-left: 5px solid var(--side);
   box-shadow: 4px 4px 0 #000;
 }
 :root[data-ui="poster"] .pr-side.is-theirs .pr-seat {
   grid-template-columns: minmax(0, 1fr) var(--seat-art);
+  grid-template-areas:
+    "text fig"
+    "pet pet";
   border-left: 0;
   border-right: 5px solid var(--side);
   text-align: right;
-}
-:root[data-ui="poster"] .pr-side.is-theirs .pr-seat-art {
-  order: 2;
 }
 :root[data-ui="poster"] .pr-seat.is-me {
   background: var(--ink-3);
@@ -265,12 +284,19 @@
 :root[data-ui="poster"] .pr-seat.is-away {
   opacity: 0.55;
 }
-:root[data-ui="poster"] .pr-seat-art {
+:root[data-ui="poster"] .pr-seat-figure {
+  grid-area: fig;
   position: relative;
+  width: var(--seat-art);
+  aspect-ratio: 1;
+  container-type: size;
+}
+:root[data-ui="poster"] .pr-seat-art {
   display: grid;
   place-items: center;
-  width: var(--seat-art);
-  height: var(--seat-art);
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
   background: var(--el, var(--ink));
   border: 2px solid var(--ink);
   overflow: hidden;
@@ -280,9 +306,12 @@
   width: 100%;
   height: 100%;
 }
+/* Looking, locked or ready: each a ring outside the pick, the same width,
+   so picks of one size look one size (a dashed ring inside looked smaller
+   than a locked neighbour's gold one). */
 :root[data-ui="poster"] .pr-seat.is-looking .pr-seat-art {
   outline: 2px dashed var(--paper);
-  outline-offset: -5px;
+  outline-offset: 1px;
 }
 :root[data-ui="poster"] .pr-seat.is-locked .pr-seat-art {
   box-shadow: 0 0 0 3px var(--gold);
@@ -292,26 +321,22 @@
 }
 :root[data-ui="poster"] .pr-mystery {
   color: var(--side);
-  font: 400 calc(var(--seat-art) * 0.7) / 1 var(--font-display);
-  /* Anton's "?" sits high in its line at desktop sizes (1.5 to 2 px in
-     the 86 to 92 px seats, measured): 1.75 px down there; a phone's small
-     seat is already centred. */
-  translate: 0 clamp(0px, calc((var(--seat-art) - 60px) * 100), 1.75px);
+  font: 400 70cqh / 1 var(--font-display);
+  /* Centred by the glyph's own height, not its line's: Anton's "?" sat 1.5
+     to 2 px off in some pick sizes and not others. */
+  text-box: trim-both cap alphabetic;
+  /* Its curl's ink still sits a hair high in the side-by-side card. */
+  translate: 0 0.5px;
 }
 :root[data-ui="poster"] .pr-mystery.is-empty {
   color: rgba(244, 234, 213, 0.35);
 }
-/* The player's portrait (and frame) badged on the pick's lower corner;
-   its tap area is 44 px (a report button when it is their own photo). */
-:root[data-ui="poster"] .pr-seat {
-  position: relative;
-  --badge: clamp(22px, 5.4vh, 36px);
-}
+/* The player's portrait (and frame) on the pick's lower corner, the
+   host's crown on its upper one. */
 :root[data-ui="poster"] .pr-portrait {
   position: absolute;
-  left: calc(5px + var(--seat-art) - var(--badge) * 0.7);
-  /* Its foot level with the pick's, inside the seat. */
-  top: calc(5px + var(--seat-art) - var(--badge) + 2px);
+  right: calc(var(--badge) * -0.3);
+  bottom: -2px;
   display: block;
   width: var(--badge);
   height: var(--badge);
@@ -320,7 +345,7 @@
   border-radius: 50%;
   background: none;
   overflow: visible;
-  z-index: 1;
+  z-index: 2;
 }
 :root[data-ui="poster"] .pr-portrait > :is(svg, span, img) {
   display: block;
@@ -328,8 +353,8 @@
   height: 100%;
 }
 :root[data-ui="poster"] .pr-side.is-theirs .pr-portrait {
-  left: auto;
-  right: calc(5px + var(--seat-art) - var(--badge) * 0.7);
+  right: auto;
+  left: calc(var(--badge) * -0.3);
 }
 :root[data-ui="poster"] button.pr-portrait {
   cursor: pointer;
@@ -344,12 +369,33 @@
   outline-offset: 1px;
   border-radius: 50%;
 }
+/* The host's crown on a card (owner, 6 Dec 2026): a bare gold crown, no
+   block, never over the pick. Before the name where the card sits side by
+   side; in the card's top-left corner on a phone (below). */
+:root[data-ui="poster"] .pr-seat .room-crown {
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0 0.3em 0 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gold);
+  text-shadow: var(--bare-word-edge);
+  font-size: 1.1em;
+  line-height: 1;
+  vertical-align: 0;
+}
 :root[data-ui="poster"] .pr-seat-text {
-  /* Clear of the portrait badged on the pick's corner. */
-  padding-inline-start: calc(var(--badge, 26px) * 0.3);
+  grid-area: text;
+  /* Clear of the portrait on the pick's corner. */
+  padding-inline-start: calc(var(--badge) * 0.3);
   display: grid;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
+}
+:root[data-ui="poster"] .pr-side.is-theirs .pr-seat-text {
+  padding-inline: 0 calc(var(--badge) * 0.3);
 }
 :root[data-ui="poster"] .pr-seat-text > b {
   font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
@@ -369,11 +415,38 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The state, then the champion's element and reach as icons. */
+:root[data-ui="poster"] .pr-seat-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+:root[data-ui="poster"] .pr-side.is-theirs .pr-seat-row {
+  justify-content: flex-end;
+}
+:root[data-ui="poster"] .pr-seat-tokens {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+:root[data-ui="poster"] .pr-seat-tokens > * {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  gap: 0;
+}
+:root[data-ui="poster"] .pr-seat-tokens svg {
+  width: 12px;
+  height: 12px;
+}
 :root[data-ui="poster"] .pr-state {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  justify-self: start;
+  min-width: 0;
   /* Choosing / Not ready: bare words on the seat (owner, 5 Dec 2026: no ink
      box only to hold words); Locked and Ready keep their colour chip. */
   padding: 2px 0 1px;
@@ -383,9 +456,6 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-:root[data-ui="poster"] .pr-side.is-theirs .pr-state {
-  justify-self: end;
 }
 :root[data-ui="poster"] .pr-state svg {
   width: 11px;
@@ -402,6 +472,173 @@
   background: var(--tx-ok);
   color: var(--ink);
   text-shadow: none;
+}
+/* Room kept for a pet row another card of the side has (nothing drawn). */
+:root[data-ui="poster"] .pr-pet-space {
+  grid-area: pet;
+  min-height: 44px;
+}
+:root[data-ui="poster"] :is(.pr-pet, .pr-pet-space) {
+  margin-top: 6px;
+}
+
+/* The pet your side brings (owner, 6 Dec 2026): its face in a ring of its
+   skin's rarity, its name, and its power's state, a green dot and words in
+   --tx-ok when its power works this match. A tap opens its note. No pet:
+   no row (a slot to fill would be one more control beside the champion
+   choice). */
+:root[data-ui="poster"] .pr-pet {
+  grid-area: pet;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 3px 8px 3px 4px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .pr-pet[aria-expanded="true"] {
+  outline: 2px solid var(--paper);
+  outline-offset: -2px;
+}
+:root[data-ui="poster"] .pr-pet:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+:root[data-ui="poster"] .pr-pet-ring {
+  --pet: 34px;
+  position: relative;
+  flex: none;
+  width: var(--pet);
+  height: var(--pet);
+  box-sizing: border-box;
+  border: 2px solid var(--rr, var(--r-common));
+  border-radius: 50%;
+  background: var(--ink-2);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="common"] {
+  --rr: var(--r-common);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="rare"] {
+  --rr: var(--r-rare);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="epic"] {
+  --rr: var(--r-epic);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="legendary"] {
+  --rr: var(--r-legendary);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="mythical"] {
+  --rr: var(--r-mythical);
+}
+:root[data-ui="poster"] .pr-pet-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .pr-pet-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .pr-pet-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--tx-ok);
+}
+:root[data-ui="poster"] .pr-pet-words {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+}
+/* The pet's name and state read in full: they wrap, never cut. */
+:root[data-ui="poster"] .pr-pet-words b {
+  font: 700 calc(12px * var(--text-scale, 1)) / 1.15 var(--font-body);
+  overflow-wrap: break-word;
+}
+:root[data-ui="poster"] .pr-pet-words small {
+  color: var(--ui-dim);
+  font: 400 calc(10.5px * var(--text-scale, 1)) / 1.15 var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+:root[data-ui="poster"] .pr-pet.is-on .pr-pet-words small {
+  color: var(--tx-ok);
+}
+/* Its note, under the side's seats: name, state, what its power does. */
+:root[data-ui="poster"] .pr-pet-note {
+  display: grid;
+  gap: 3px;
+  padding: 7px 9px 8px;
+  border: 2px solid var(--paper);
+  border-radius: 0;
+  background: var(--ink-3);
+  box-shadow: 4px 4px 0 #000;
+  color: var(--paper);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  animation: pr-drop 140ms ease-out both;
+}
+:root[data-ui="poster"] .pr-pet-name {
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+}
+:root[data-ui="poster"] .pr-pet-name small {
+  margin-left: 4px;
+  color: var(--ui-dim);
+  font-weight: 400;
+  font-size: calc(11px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .pr-pet-state {
+  justify-self: start;
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.15 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .pr-pet-note.is-on .pr-pet-state {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .pr-pet-power {
+  font: 400 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+:root[data-ui="poster"] .pr-pet-note:not(.is-on) .pr-pet-power {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .pr-pet-why {
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+/* A short phone: the side is too narrow for the note's words (Spanish ran
+   past the screen's foot), and the cards fill it, so the note floats
+   beside your column, over the stage, clear of every card (its pet row
+   stays in sight to tap again); a tap on it puts it away. */
+@media (max-height: 520px) {
+  :root[data-ui="poster"] .pr-pet-note {
+    position: fixed;
+    left: calc(var(--safe-left, 0px) + 12px + var(--side-w) + 8px);
+    top: calc(var(--room-top, 8px) + 58px);
+    z-index: 7;
+    width: min(280px, 46vw);
+    max-height: calc(100% - var(--room-top, 8px) - 70px);
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
 }
 /* Open seats (room-view.ts openSeat): a dashed slot to invite or switch. */
 :root[data-ui="poster"] .pick-room .room-seat.is-open {
@@ -1051,7 +1288,6 @@
 /* Short phones in landscape: the seats lose their fighter line (the pick's
    picture says it), the role line goes, the skills shrink. */
 @media (max-height: 520px) {
-  :root[data-ui="poster"] .pr-seat-fighter,
   :root[data-ui="poster"] .pr-hidden-note,
   :root[data-ui="poster"] .pr-you,
   :root[data-ui="poster"] .pick-room .room-seat.is-open small,
@@ -1124,11 +1360,6 @@
     height: 34px;
   }
 
-  :root[data-ui="poster"] .pr-seat {
-    --seat-art: 40px;
-    gap: 6px;
-    padding: 4px;
-  }
   /* The state's colour and word say it; its icon goes for the width. */
   :root[data-ui="poster"] .pr-state svg {
     display: none;
@@ -1152,9 +1383,6 @@
   .menu-option-icon {
   color: currentColor;
   opacity: 1;
-}
-:root[data-ui="poster"] .pr-side.is-theirs .pr-seat-text {
-  padding-inline: 0 calc(var(--badge, 26px) * 0.3);
 }
 
 :root[data-ui="poster"] .pr-change > svg {
@@ -1205,10 +1433,6 @@
 /* A 667 px phone: the card a little wider still, so five 44 px skill
    icons fit its row. */
 @media (max-width: 700px) and (max-height: 520px) {
-  /* The seats' picks a little smaller, for the name beside the crown. */
-  :root[data-ui="poster"] .pr-seat {
-    --seat-art: 36px;
-  }
   /* 667 px: a 120 px stage leaves the card room for five 45 px skill
      cells. */
   :root[data-ui="poster"] .pr-show {
@@ -1321,20 +1545,6 @@
     outline: 2px solid var(--paper);
     outline-offset: -2px;
   }
-  /* The host's crown on the pick's top corner, not before the name: a
-     short phone's seat keeps the name's width for the name. */
-  :root[data-ui="poster"] .pr-seat .room-crown {
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    margin: 0;
-    font-size: calc(11px * var(--text-scale, 1));
-    z-index: 2;
-  }
-  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat .room-crown {
-    left: auto;
-    right: 1px;
-  }
 }
 
 /* A short phone: reach on the stage's foot (the card keeps one line for
@@ -1384,7 +1594,8 @@
     transform: translateY(-6px);
   }
 }
-:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-skill-detail {
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-skill-detail,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-pet-note {
   animation: none;
 }
 
@@ -1497,51 +1708,23 @@
     text-align: center;
     overflow-wrap: anywhere;
   }
+  /* The side's colour along the card's foot, so it stays centred. */
   :root[data-ui="poster"] .pr-seat,
   :root[data-ui="poster"] .pr-side.is-theirs .pr-seat {
-    --seat-art: 44px;
-    /* The side's colour along the foot, so the picture and the name sit
-       in the seat's middle (a coloured side edge pushed them off it). */
     border-left: 0;
     border-right: 0;
     border-bottom: 4px solid var(--side);
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 2px;
-    padding: 4px 2px 3px;
-    text-align: center;
+    padding-inline: 2px;
   }
-  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-art {
-    order: 0;
-  }
-  :root[data-ui="poster"] .pr-seat-text,
-  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-text {
-    width: 100%;
-    padding: 0;
-    justify-items: center;
-  }
-  :root[data-ui="poster"] .pr-seat-text > b {
-    max-width: 100%;
-    font-size: calc(11px * var(--text-scale, 1));
-  }
-  :root[data-ui="poster"] .pr-seat .pr-state {
+  /* Too narrow for words: the state's colour is on the pick's ring, the
+     pet is its face (its note says the rest). */
+  :root[data-ui="poster"] .pr-seat-row,
+  :root[data-ui="poster"] .pr-pet-words {
     display: none;
   }
-  /* The portrait on the picture's lower right, over its corner. */
-  :root[data-ui="poster"] .pr-portrait,
-  :root[data-ui="poster"] .pr-side.is-theirs .pr-portrait {
-    --badge: 20px;
-    left: calc(50% + 22px - 16px);
-    right: auto;
-    top: calc(4px + 44px - 18px);
-  }
-  :root[data-ui="poster"] .pr-seat .room-crown {
-    left: calc(50% - 22px + 1px);
-    right: auto;
-  }
-  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat .room-crown {
-    left: calc(50% - 22px + 1px);
-    right: auto;
+  :root[data-ui="poster"] .pr-pet {
+    justify-content: center;
+    padding: 2px;
   }
   /* An open seat: its + alone (its words stay its name). */
   :root[data-ui="poster"] .pick-room .room-seat.is-open {
@@ -1556,4 +1739,155 @@
   :root[data-ui="poster"] .pick-room .teamup-note {
     display: none;
   }
+}
+
+/* A short phone (owner, 6 Dec 2026: the columns had empty room under two
+   small seats): each card stacks its pick, name, state and pet, and
+   the cards share the column's height, one size each, the pick taking
+   what is left (up to 84 px). Free-for-all's three opponents fit too. */
+@media (max-height: 520px) {
+  :root[data-ui="poster"] .pr-side {
+    overflow: hidden;
+  }
+  :root[data-ui="poster"] .pr-seats {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 6px;
+  }
+  :root[data-ui="poster"] .pr-seat,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat {
+    --badge: 22px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 0;
+    /* The side's colour along the card's foot (as the narrowest phones):
+       a side edge would push the stacked card off its middle, or cost its
+       words the width to balance it. */
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 4px solid var(--side);
+    padding: 5px 4px 3px;
+    text-align: center;
+  }
+  :root[data-ui="poster"] .pr-seat-figure {
+    flex: 1 1 0;
+    width: auto;
+    height: auto;
+    min-height: 26px;
+    /* Square: no taller than the column is wide (a 66 px column on the
+       narrowest phones), with room beside it for the portrait. */
+    max-height: min(
+      84px,
+      calc(var(--side-w) - 12px - 2 * var(--badge)),
+      var(--pr-fig, 84px)
+    );
+    /* The card's top corners stay free for the crown and the portrait. */
+    max-width: calc(100% - 2 * var(--badge) - 4px);
+  }
+  :root[data-ui="poster"] .pr-seat-text,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-text {
+    flex: none;
+    width: 100%;
+    padding: 0;
+    justify-items: center;
+    gap: 2px;
+  }
+  :root[data-ui="poster"] .pr-seat-text > b {
+    max-width: 100%;
+    font-size: calc(12px * var(--text-scale, 1));
+  }
+  :root[data-ui="poster"] .pr-seat-row,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-row {
+    justify-content: center;
+    max-width: 100%;
+  }
+  :root[data-ui="poster"] .pr-seat-fighter {
+    display: none;
+  }
+  :root[data-ui="poster"] .pr-mystery {
+    translate: none;
+  }
+  /* The pick reads whole (owner, 6 Dec 2026): the crown and the player's
+     portrait sit in the card's top corners, in the room beside the pick,
+     never over it. */
+  :root[data-ui="poster"] .pr-seat-figure {
+    position: static;
+    /* Room for its state's ring (3 px outside it: the card's padding above,
+       the 2 px gap and this below). */
+    margin-bottom: 1px;
+  }
+  :root[data-ui="poster"] .pr-seat .room-crown {
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    margin: 0;
+    font-size: calc(15px * var(--text-scale, 1));
+    z-index: 2;
+  }
+  :root[data-ui="poster"] .pr-portrait,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-portrait {
+    top: 4px;
+    right: 4px;
+    bottom: auto;
+    left: auto;
+  }
+  :root[data-ui="poster"] .pr-pet {
+    flex: none;
+    align-self: stretch;
+    min-height: 32px;
+    gap: 5px;
+    padding: 2px 4px 2px 2px;
+  }
+  /* Its tap area stays 44 px, over the card's words above and below it. */
+  :root[data-ui="poster"] .pr-pet::after {
+    content: "";
+    position: absolute;
+    inset: -6px 0;
+  }
+  :root[data-ui="poster"] .pr-pet-ring {
+    --pet: 28px;
+  }
+  :root[data-ui="poster"] .pr-pet-space {
+    flex: none;
+    min-height: 32px;
+  }
+  :root[data-ui="poster"] :is(.pr-pet, .pr-pet-space) {
+    margin-top: 0;
+  }
+  :root[data-ui="poster"] .pr-pet-dot {
+    width: 9px;
+    height: 9px;
+  }
+  :root[data-ui="poster"] .pr-pet-words small {
+    font-size: calc(10px * var(--text-scale, 1));
+    letter-spacing: 0.03em;
+  }
+  :root[data-ui="poster"] .pick-room .pr-seats > .room-seat.is-open {
+    min-height: 0;
+    justify-content: center;
+  }
+}
+/* The narrowest phones: no side edge (the side's colour is on the foot),
+   so even padding. */
+@media (max-width: 600px) and (max-height: 520px) {
+  :root[data-ui="poster"] .pr-seat,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-seat {
+    padding-inline: 2px;
+  }
+}
+
+/* From vietnamese.css, which came after this sheet in theme.css: this sheet
+   now loads on its own, after Poster's (pick-room-sheet.ts), so the pick
+   room's Vietnamese rules sit here to keep coming after it. */
+:root[data-ui="poster"]:lang(vi)
+  :is(.pr-stat > small, .pr-skill-text b, .pr-skill-text small) {
+  padding-top: 0.25em;
+  margin-top: -0.25em;
+}
+:root[data-ui="poster"]:lang(vi) .pr-mode-name {
+  margin-top: 0.2em;
 }

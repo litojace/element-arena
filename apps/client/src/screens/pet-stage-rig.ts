@@ -3,9 +3,9 @@
  * (owner, 5 Dec 2026: "trong shop pet cứng đờ, tay chân body mắt mũi bộ
  * phận cơ thể ko cử động được sinh động như ở ngoài plaza"). The same rig
  * (pets/pet-rig.ts) and the same painted parts (pets/pet-paint.ts): it
- * breathes, blinks, looks about and fidgets; now and then it turns to show
- * a side, does a little trick, and a flier (Sproutling, Quillpup) takes off
- * for a moment and lands again (pets/pet-gait.ts).
+ * breathes, blinks, looks about and fidgets; now and then it does a little
+ * trick, and a flier (Sproutling, Quillpup) takes off for a moment and
+ * lands again (pets/pet-gait.ts). It faces you: never a turn to its side.
  *
  * A canvas over the stage's svg, which keeps its glow, particles and label
  * and hides its own figure and shadow once the parts are painted (until
@@ -20,9 +20,15 @@ import {
   PET_SKIN_BY_ID,
   type PetSkin,
 } from "../../../../packages/shared/src/pets";
-import { paintPetParts, type PetPart, type PetParts } from "../pets/pet-paint";
-import { petShadowSpan, type PetView } from "../pets/pet-art";
 import {
+  paintPetParts,
+  petPaintRes,
+  type PetPart,
+  type PetParts,
+} from "../pets/pet-paint";
+import { petShadowSpan } from "../pets/pet-art";
+import {
+  PET_MOVES,
   PET_TRICK_SECONDS,
   PetAnimator,
   partsInOrder,
@@ -31,7 +37,7 @@ import {
   type PetBone,
   type PetTrick,
 } from "../pets/pet-rig";
-import { PET_FOLLOW_SCALE, PetGait } from "../pets/pet-gait";
+import { PET_FOLLOW_SCALE, PetGait, trickLift } from "../pets/pet-gait";
 
 /** On the stage's svg once the canvas draws its pet. */
 export const RIGGED_CLASS = "is-rigged";
@@ -41,7 +47,7 @@ export const RIG_CANVAS_CLASS = "pet-stage-rig";
  * Room over the pet's box for a hop or a flight (art units; the canvas
  * reaches this far above the svg: themes/poster/pets.css).
  */
-export const RIG_HEADROOM = 30;
+export const RIG_HEADROOM = 48;
 /** Art units per Plaza px (a pet's box there is 52 px): the same hop and flight. */
 const UNITS_PER_PX = 100 / (52 * PET_FOLLOW_SCALE);
 /** Seconds between its acts (a turn, a trick, a flight). */
@@ -49,25 +55,20 @@ export const STAGE_ACT_EVERY: readonly [number, number] = [4, 7];
 
 /** What it does next on the stage. */
 export type StageAct =
-  | { kind: "turn"; view: PetView; flip: boolean; seconds: number }
-  | { kind: "trick"; trick: PetTrick }
-  | { kind: "fly"; seconds: number };
+  { kind: "trick"; trick: PetTrick } | { kind: "fly"; seconds: number };
 
 /**
- * Its acts in turn, by species: a look at its side, a trick, its other
- * side, and for a flier a short flight. A walker (Shellkin) never flies.
+ * Its acts in turn, its species' own (pets/pet-rig.ts PET_MOVES): a
+ * Sproutling's hop and cheer, and a quick flight up and back to its hover;
+ * a Quillpup curling into a ball and shaking it off; a Shellkin tucking
+ * into its shell. It faces you: never a turn to its side (owner, 6 Dec).
  */
 export function stageActs(skin: PetSkin, flies: boolean): StageAct[] {
-  const acts: StageAct[] = [
-    { kind: "turn", view: "side", flip: false, seconds: 2.4 },
-    { kind: "trick", trick: "hop" },
-    { kind: "turn", view: "side", flip: true, seconds: 2.4 },
-  ];
-  if (flies) acts.push({ kind: "fly", seconds: 1.8 });
-  acts.push({
+  const acts: StageAct[] = PET_MOVES[skin.species].show.map((trick) => ({
     kind: "trick",
-    trick: skin.species === "shellkin" ? "sniff" : "cheer",
-  });
+    trick,
+  }));
+  if (flies) acts.splice(1, 0, { kind: "fly", seconds: 1.8 });
   return acts;
 }
 
@@ -92,9 +93,6 @@ export function createPetStageRig(env: StageEnv) {
   let acts: StageAct[] = [];
   let actN = 0;
   let actIn = 0;
-  let view: PetView = "front";
-  let flip = false;
-  let viewT = 0;
   let flyT = 0;
   let trick: PetTrick | null = null;
   let trickT = 0;
@@ -103,6 +101,7 @@ export function createPetStageRig(env: StageEnv) {
   let px = 0;
   let pxH = 0;
   let stopped = false;
+  let paintedRes = 0;
   const mats: Partial<Record<PetBone, Mat>> = {};
   const order: PetPart[] = [];
   const sizer = new ResizeObserver(() => measure());
@@ -110,7 +109,8 @@ export function createPetStageRig(env: StageEnv) {
   function measure() {
     if (!canvas) return;
     const r = canvas.getBoundingClientRect();
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // As sharp as the screen (a 3× iPhone too: owner, 6 Dec).
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
     px = Math.max(1, Math.round(r.width * dpr));
     pxH = Math.max(1, Math.round(r.height * dpr));
     if (canvas.width !== px) canvas.width = px;
@@ -130,11 +130,7 @@ export function createPetStageRig(env: StageEnv) {
   }
   function act(a = acts[actN++ % acts.length]) {
     if (!a) return;
-    if (a.kind === "turn") {
-      view = a.view;
-      flip = a.flip;
-      viewT = a.seconds;
-    } else if (a.kind === "fly") flyT = a.seconds;
+    if (a.kind === "fly") flyT = a.seconds;
     else play(a.trick);
   }
   function frame(now: number) {
@@ -150,16 +146,12 @@ export function createPetStageRig(env: StageEnv) {
     last = now;
     const t = now / 1000;
     // Its acts: one every few seconds, none over another.
-    if (viewT > 0) {
-      viewT -= dt;
-      if (viewT <= 0) view = "front";
-    }
     flyT = Math.max(0, flyT - dt);
     if (trickT > 0) {
       trickT = Math.max(0, trickT - dt);
       if (!trickT) trick = null;
     }
-    if (viewT <= 0 && !flyT && !trick && !gait!.air) {
+    if (!flyT && !trick && gait!.flight < 0.05) {
       actIn -= dt;
       if (actIn <= 0) {
         act();
@@ -177,13 +169,14 @@ export function createPetStageRig(env: StageEnv) {
       dt,
       t,
       speed: 0,
-      flip,
+      flip: false,
       airborne: gait!.airborne || pose.lift > 4,
       air: gait!.air,
+      flight: gait!.flight,
       trick,
       trickP: p,
       look: null,
-      view,
+      view: "front",
     });
     draw(t, pose);
     raf = requestAnimationFrame(frame);
@@ -197,7 +190,7 @@ export function createPetStageRig(env: StageEnv) {
     const k = px / 100;
     // In art units (100 to the box, the ground at y = 92), as high as it
     // would go in the Plaza.
-    const lift = (pose.lift + gait!.lift(t)) * UNITS_PER_PX;
+    const lift = (trickLift(gait, pose.lift) + gait!.lift(t)) * UNITS_PER_PX;
     const q = gait!.squash();
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, px, pxH);
@@ -206,13 +199,15 @@ export function createPetStageRig(env: StageEnv) {
     const shade = Math.max(0.4, 1 - lift / 30);
     const span = petShadowSpan(skin!, anim!.view);
     const rx = span?.rx ?? 24;
+    // As the svg's (pet-art.ts): a Shellkin's its shell's on the floor.
+    const ry = span ? span.ry : 4.5;
     g.fillStyle = `rgba(10,12,28,${0.28 * shade})`;
     g.beginPath();
     g.ellipse(
       50 + (span ? span.cx * anim!.face : 0),
-      span ? 92 - rx * 0.19 * span.up : 93,
+      span ? 92 + span.front - ry : 93,
       rx * shade,
-      (span ? rx * 0.19 : 4.5) * shade,
+      ry * shade,
       0,
       0,
       7,
@@ -241,6 +236,10 @@ export function createPetStageRig(env: StageEnv) {
         skin: skin?.id ?? null,
         running: raf !== 0,
         air: gait?.air ?? 0,
+        flight: gait?.flight ?? 0,
+        /** Painted px per art unit, and the canvas's px per unit. */
+        res: paintedRes,
+        need: px / 100,
         view: anim?.view ?? null,
         trick,
       }),
@@ -277,9 +276,7 @@ export function createPetStageRig(env: StageEnv) {
       acts = stageActs(s, gait.flies);
       actN = 0;
       actIn = 1.2;
-      view = "front";
-      flip = false;
-      viewT = flyT = trickT = 0;
+      flyT = trickT = 0;
       trick = null;
       last = 0;
       canvas = document.createElement("canvas");
@@ -290,13 +287,17 @@ export function createPetStageRig(env: StageEnv) {
       measure();
       sizer.observe(canvas);
       const mine = canvas;
-      void paintPetParts(s).then((painted) => {
+      // Painted as finely as the stage shows it (pets/pet-paint.ts).
+      const res = petPaintRes(px / 100);
+      void paintPetParts(s, res).then((painted) => {
         if (!painted || canvas !== mine || stopped) return;
         parts = painted;
+        paintedRes = res;
         anim!.reset(false, "front");
         svg!.classList.add(RIGGED_CLASS);
-        // A skin picked: a hop at once, so a tap shows it moving.
-        play("hop");
+        // A skin picked: its first tap move at once, so a tap shows it
+        // moving.
+        play(PET_MOVES[s.species].tap[0]!);
         raf = requestAnimationFrame(frame);
       });
     },

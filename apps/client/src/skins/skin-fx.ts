@@ -1,4 +1,5 @@
 import { drawVanguardFx } from "./vanguard-fx";
+import { fxGroundY } from "./fx-ground";
 import { drawEpicSignature } from "./epic-signature-fx";
 import type { CreaturePart } from "../creature-design";
 import type { Facing } from "../animation/controller";
@@ -113,6 +114,12 @@ export interface FxContext {
   ambient: boolean;
   /** Height/width of the ground plane (the fighter's shadow and auras). */
   flat?: number;
+  /**
+   * Rig units from the standard feet line down to this champion's ground
+   * (ground.ts `rigGroundDrop`): Shadopus's tentacles and a few others reach
+   * below the feet line, and their shadow and aura lie that much lower.
+   */
+  drop?: number;
 }
 
 const TRAIL_SHAPE: Record<Trail, FxShape> = {
@@ -263,10 +270,11 @@ const orbit = (ctx: FxContext, i: number, n: number, speed: number, rx: number, 
   };
 };
 
-/** Skin rings lie where the shadow and auras do: centred on the feet, on the
- * same ground plane, so they stay parallel with them. */
+/** Skin rings lie where the shadow and auras do: centred on the champion's
+ * ground point (the feet line, lower by its `drop`), on the same ground
+ * plane, so they stay on and parallel with them. */
 const groundFlat = (ctx: FxContext) => ctx.flat ?? WORLD_ART.groundY;
-const groundY = (ctx: FxContext) => ctx.y + WORLD_ART.fighterFeet * ctx.sc;
+const groundY = fxGroundY;
 
 /** Split a ground ring at its side points so its far arc is occluded. */
 function groundRing(

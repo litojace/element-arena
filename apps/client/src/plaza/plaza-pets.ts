@@ -7,9 +7,9 @@
  *
  * Cheap for a crowd of forty: one picture (painted once per skin,
  * pets/pet-paint.ts) and one shadow each, depth-sorted with everyone else
- * (plaza-depth.ts). No particles or glows: a skin's rarity shows in the
- * picture, and in a match. With Reduce motion it stands still beside its
- * person; it still follows them. It keeps out of what is solid, as its
+ * (plaza-depth.ts). A skin's glow and particles show here too
+ * (pets/pet-fx.ts: a few small pictures a frame). With Reduce motion it
+ * stands still beside its person; it still follows them. It keeps out of what is solid, as its
  * person does: never in the pond or a wall. Like its person it shows its
  * face walking down, its back walking up and its side walking across
  * (plaza-view.ts), and its face again once it stands a moment.
@@ -21,6 +21,7 @@ import {
 import { TIER_COLORS } from "../../../../packages/shared/src/cosmetic-tier";
 import { plazaCollide } from "../../../../packages/shared/src/plaza";
 import {
+  PET_PAINT_RES,
   PET_TEXTURE,
   paintPet,
   paintPetParts,
@@ -28,6 +29,12 @@ import {
   type PetParts,
 } from "../pets/pet-paint";
 import { PET_VIEWS, petShadowSpan, type PetView } from "../pets/pet-art";
+import {
+  drawPetGlow,
+  drawPetParticles,
+  paintPetFx,
+  type PetFx,
+} from "../pets/pet-fx";
 import {
   stepPlazaView,
   type PlazaView,
@@ -45,7 +52,12 @@ import {
 } from "../pets/pet-rig";
 export { PET_TRICK_SECONDS, trickPose, type PetTrick } from "../pets/pet-rig";
 import { PetRoam, stroll } from "../pets/pet-roam";
-import { PET_FOLLOW_SCALE, PetGait, petLift } from "../pets/pet-gait";
+import {
+  PET_FOLLOW_SCALE,
+  PetGait,
+  petLift,
+  trickLift,
+} from "../pets/pet-gait";
 export { petLift } from "../pets/pet-gait";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 import { petSkinName } from "../cosmetic-names";
@@ -159,6 +171,8 @@ export class PlazaPet {
   /** Which way it shows itself (plaza-view.ts: as its person does). */
   view: PetView = "front";
   private heading: PlazaViewState = {};
+  /** Its skin's glow and particles (pets/pet-fx.ts), once painted. */
+  private fx?: PetFx;
   /** Its parts, to move like a fighter (pets/pet-rig.ts); once asked for. */
   private parts?: PetParts;
   private partsAsked = false;
@@ -186,6 +200,7 @@ export class PlazaPet {
       void paintPet(skin, view).then((c) => {
         if (c) this.art[view] = c;
       });
+    void paintPetFx(skin).then((fx) => (this.fx = fx));
   }
   /** Its parts are painted: it moves part by part (not with Reduce motion or at Low). */
   get rigged() {
@@ -331,7 +346,7 @@ export class PlazaPet {
     this.lift = reduced
       ? 0
       : trick
-        ? this.pose.lift + this.gait.lift(time)
+        ? trickLift(this.gait, this.pose.lift) + this.gait.lift(time)
         : petLift(this.skin, this.moving, time, !!this.parts, this.gait);
     if (!reduced && this.parts)
       this.anim.step({
@@ -342,6 +357,7 @@ export class PlazaPet {
         flip: this.flip,
         airborne: this.gait.airborne || this.pose.lift > 4,
         air: this.gait.air,
+        flight: this.gait.flight,
         trick,
         trickP: trick ? 1 - this.trickT / this.trickLen : 0,
         look: this.lookX !== null ? 1 : this.tagT > 0 ? 0 : null,
@@ -369,7 +385,14 @@ export class PlazaPet {
     if (!art || !Number.isFinite(this.x)) return;
     if (!reduced && !flat && !this.partsAsked) {
       this.partsAsked = true;
-      void paintPetParts(this.skin).then((p) => {
+      // On a sharp screen, as finely as the fighters' pictures (plaza-
+      // sprite.ts spriteScale: 2× past 1.25): about 5 px a Plaza px each.
+      void paintPetParts(
+        this.skin,
+        (typeof devicePixelRatio === "number" ? devicePixelRatio : 1) > 1.25
+          ? PET_PAINT_RES[1]
+          : PET_PAINT_RES[0],
+      ).then((p) => {
         if (!p) return;
         this.parts = p;
         this.anim.reset(this.flip, this.view);
@@ -379,8 +402,8 @@ export class PlazaPet {
     const s = PLAZA_PET_PX,
       lift = this.lift,
       shade = Math.max(0.4, 1 - lift / 30);
-    // Its shadow: a Shellkin's as wide as its shell and under it in each
-    // view (pet-art.ts, SHELLKIN_SHADOW), the others' as always.
+    // Its shadow: a Shellkin's its shell's on the floor, as in the Lobby
+    // (pet-art.ts, SHELLKIN_SHADOW), the others' as always.
     const span = petShadowSpan(
         this.skin,
         rig ? this.anim.view : (turn?.view ?? this.view),
@@ -388,15 +411,16 @@ export class PlazaPet {
       face = rig ? this.anim.face : (turn?.flip ?? this.flip) ? -1 : 1,
       // (In the art's units, so it grows and shrinks with the pet.)
       w = (((span?.rx ?? 25) * s) / 100) * shade,
-      sx0 = span ? (span.cx * face * s) / 100 : 0;
+      sx0 = span ? (span.cx * face * s) / 100 : 0,
+      h = span ? ((span.ry * s) / 100) * shade : w * 0.36;
     g.fillStyle = `rgba(8,31,25,${0.28 * shade})`;
     g.beginPath();
-    // (A Shellkin's under its shell, its feet standing in it.)
+    // (A Shellkin's feet stand inside it, its front edge just past them.)
     g.ellipse(
       this.x + sx0,
-      this.y - (span ? w * 0.36 * span.up : 0),
+      this.y + (span ? (span.front * s) / 100 - h : 0),
       w,
-      w * 0.36,
+      h,
       0,
       0,
       7,
@@ -423,6 +447,18 @@ export class PlazaPet {
       sx *= q.sx;
       sy *= q.sy;
     }
+    // Its skin's glow behind it and particles round it (pets/pet-fx.ts),
+    // standing still with Reduce motion or as one picture (Low).
+    const still = reduced || !rig,
+      fxLift = (lift * 100) / s;
+    if (this.fx) {
+      g.save();
+      g.translate(this.x, this.y);
+      g.scale(s / 100, s / 100);
+      g.translate(-50, -92);
+      drawPetGlow(g, this.skin, this.fx, time, still, fxLift);
+      g.restore();
+    }
     g.save();
     g.translate(this.x, this.y - lift);
     if (tilt) g.rotate(tilt);
@@ -448,6 +484,14 @@ export class PlazaPet {
       g.drawImage(art, 0, 0, PET_TEXTURE, PET_TEXTURE, -s / 2, -s * 0.92, s, s);
     }
     g.restore();
+    if (this.fx) {
+      g.save();
+      g.translate(this.x, this.y);
+      g.scale(s / 100, s / 100);
+      g.translate(-50, -92);
+      drawPetParticles(g, this.fx, time, still, fxLift);
+      g.restore();
+    }
     if (this.tagT > 0) this.drawTag(g, lift);
   }
   /**

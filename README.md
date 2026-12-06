@@ -20,9 +20,9 @@ Free in your browser, on a phone (best in landscape) or a computer, in open beta
 PLAY opens every mode at once: Quick Match, 2v2, free-for-all and Roulette, then bots, practice, raids and the Spire. Rooms lists the rooms players opened for anyone: see who hosts, what they play and the free seats, and hop in. Open your own, with a password if you like.
 </td>
 <td width="50%" valign="top">
-<img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: the blue team's seats on the left, the red team's hidden picks as question marks on the right, Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its ultimate Leaf Storm's words opened below them, every fighter in two rows below and a 30-second pick clock on top.">
+<img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: on the left, a card for you and your teammate, each with their pick, state, element and reach, and their pet (a Honeybee Sproutling and a Golden Fortress Shellkin, both just vibes against people); on the right the red team's hidden picks as question marks with their states; Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its ultimate Leaf Storm's words opened below them, every fighter in two rows below and a 30-second pick clock on top.">
 <br><b>The pick room</b><br>
-Your side on the left, their hidden picks on the right, your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
+Player cards on each side (pick, state and pet; theirs hidden), your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
 </td>
 </tr>
 <tr>
@@ -77,7 +77,7 @@ Hundreds of skins in five rarities, all for coins you earn by playing. Try anyth
 <td valign="top">
 <img src="docs/readme/pets.webp" alt="The Shop's Pets tab: the Quillpup in its Mythical Comet King skin, a crown and a comet over its head, on the stage with its power Thorns awake for 5 days, beside the Quillpup skins grid.">
 <br><b>Pets</b><br>
-A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, right beside the Wardrobe): the first two flutter after you and land when you stop, the Shellkin plods along, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company.
+A Sproutling, Quillpup or Shellkin follows you everywhere (adopt and buy skins in the Shop, then renew and dress it up in My Pets, right beside the Wardrobe): the Sproutling hovers on fluttering leaves, the Quillpup scurries and curls into a spiky ball when you tap it, the Shellkin plods along and tucks into its shell, and in the Lobby it hangs out next to your fighter. Its power helps against bots, raids and the Spire; against people it's just company. In the pick room it has a row on your player card, with a green dot when its power works that match.
 </td>
 <td valign="top">
 <img src="docs/readme/ranks.webp" alt="Ranks: the rank road from Sprout to Legend, each tier's rating and coin reward, the player at Flare III with 1,110 rating, and the Road, Everyone, Friends, Season and Cup tabs.">
