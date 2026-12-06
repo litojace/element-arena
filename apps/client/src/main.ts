@@ -169,7 +169,6 @@ import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
-import { loadPickRoomSheet, pickRoomSheetReady } from "./pick-room-sheet";
 import {
   roomKicker,
   roomSeatsMarkup,
@@ -216,6 +215,7 @@ import { LobbySelection, shownPick } from "./lobby-selection";
 import { setupBattleDock } from "./battle-dock";
 import type { FighterVisual } from "./animation/pipeline";
 import type { PetFollower } from "./pets/pet-follow";
+import { petSvgById } from "./pets/pet-art";
 import { rigAssets, skinSuffix } from "./animation/assets";
 import {
   addPrepaintedLayers,
@@ -1841,13 +1841,6 @@ let roomWatchTemplate: HTMLElement | undefined;
 let pickFocus: CharacterId | undefined;
 /** The skill whose words are open in the pick room (a tap on a phone). */
 let pickSkillOpen: import("./skills-window").SkillSlot | "combo" | undefined;
-/** The pick room's sheet could not load (offline): draw the room anyway. */
-let pickSheetFailed = false;
-/** Draw the pick room once its sheet is in, if a PvP room still waits. */
-function pickSheetRedraw() {
-  if (state?.phase === "lobby" && !state.raid && myId)
-    renderRoom(false);
-}
 /** The seat whose pet note is open in the pick room (a tap on its pet). */
 let pickPetOpen: string | undefined;
 let pickRoomCode = "";
@@ -2080,46 +2073,23 @@ const PET_FACE: Record<string, string> = {
   quillpup: "16 14 68 68",
   shellkin: "22 40 60 60",
 };
-/** The pets' art (pets/pet-art.ts, shared with the battle's chunk). */
-let pickPetArt: typeof import("./pets/pet-art") | undefined;
-let pickPetArtLoading = false;
 const pickPetFaces = new Map<string, string>();
-/** A pet's face for the pick room ("" until the art has loaded). */
+/** A pet's face for the pick room (the pets' art is in the startup script). */
 function pickPetFace(skin: string, seat: string) {
   const key = `${skin}|${seat}`;
   const known = pickPetFaces.get(key);
   if (known !== undefined) return known;
-  if (!pickPetArt) {
-    if (!pickPetArtLoading) {
-      pickPetArtLoading = true;
-      void import("./pets/pet-art")
-        .then((m) => {
-          pickPetArt = m;
-          if (state?.phase === "lobby") refreshRoom();
-        })
-        .catch(() => {
-          // Offline mid-update: the faces stay empty rings; the next
-          // pick room asks again.
-        })
-        .finally(() => {
-          pickPetArtLoading = false;
-        });
-    }
-    return "";
-  }
   // Its head fills the ring: the art's square, cut to where each species'
   // face is (measured on the Classic look; the skins share its shape).
   const species = PET_SKIN_BY_ID[skin]?.species;
-  const face = pickPetArt
-    .petSvgById(skin, {
-      scope: `pick-${pickPetFaces.size}`,
-      shadow: false,
-      className: "pr-pet-art",
-    })
-    .replace(
-      'viewBox="0 0 100 100"',
-      `viewBox="${PET_FACE[species ?? ""] ?? "0 0 100 100"}"`,
-    );
+  const face = petSvgById(skin, {
+    scope: `pick-${pickPetFaces.size}`,
+    shadow: false,
+    className: "pr-pet-art",
+  }).replace(
+    'viewBox="0 0 100 100"',
+    `viewBox="${PET_FACE[species ?? ""] ?? "0 0 100 100"}"`,
+  );
   pickPetFaces.set(key, face);
   return face;
 }
@@ -2143,19 +2113,6 @@ function browseFighter(c: CharacterId) {
  * Patched in place, so a button under a finger stays put.
  */
 function renderPickRoom() {
-  // Its stylesheet loads on demand (pick-room-sheet.ts), most often long
-  // before: the room is drawn once it is there. Offline, without it, the
-  // room is still drawn (its words and buttons work, unstyled).
-  if (!pickRoomSheetReady() && !pickSheetFailed) {
-    void loadPickRoomSheet().then(
-      () => pickSheetRedraw(),
-      () => {
-        pickSheetFailed = true;
-        pickSheetRedraw();
-      },
-    );
-    return;
-  }
   const s = state!;
   if (pickRoomCode !== s.code) {
     pickRoomCode = s.code;
@@ -3696,10 +3653,9 @@ function warmPhaser(ms: number) {
         phaserWarm = undefined;
         phaserWarmNow = false;
       });
-      // The pick room's sheet comes with it (pick-room-sheet.ts).
-      void loadPickRoomSheet().catch(() => {
-        // The pick room asks again when it opens.
-      });
+      // The fighter preview (the Lobby's seats, the pick room, the Shop)
+      // comes with it, so its first figure moves at once.
+      void import("./shop-preview").catch(() => undefined);
     };
     if (ms && typeof requestIdleCallback === "function")
       requestIdleCallback(load, { timeout: 4000 });

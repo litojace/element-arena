@@ -1879,15 +1879,3 @@
     padding-inline: 2px;
   }
 }
-
-/* From vietnamese.css, which came after this sheet in theme.css: this sheet
-   now loads on its own, after Poster's (pick-room-sheet.ts), so the pick
-   room's Vietnamese rules sit here to keep coming after it. */
-:root[data-ui="poster"]:lang(vi)
-  :is(.pr-stat > small, .pr-skill-text b, .pr-skill-text small) {
-  padding-top: 0.25em;
-  margin-top: -0.25em;
-}
-:root[data-ui="poster"]:lang(vi) .pr-mode-name {
-  margin-top: 0.2em;
-}
