@@ -25,57 +25,74 @@ export const CHAMPION_OUTLINE = +(2.1 * OUTLINE_WEIGHT).toFixed(2);
 /** Pet art is drawn in a 100-unit box: its outline is 2 units. */
 export const PET_LINE_MAX = 2;
 
-const TAG = /<[a-zA-Z][^>]*>/g;
-const WIDTH = /stroke-width="([0-9]*\.?[0-9]+)"/;
-const D = /\sd="([^"]+)"/;
+const SW = 'stroke-width="';
 const round = (n: number) => +n.toFixed(2);
-const widthOf = (tag: string) => {
-  const m = WIDTH.exec(tag);
-  return m ? Number(m[1]) : NaN;
+/** The path data of the tag from `start` to `end`, if it is a path. */
+const pathD = (svg: string, start: number, end: number) => {
+  if (!svg.startsWith("<path", start)) return null;
+  const at = svg.indexOf(' d="', start);
+  if (at < 0 || at > end) return null;
+  return svg.slice(at + 4, svg.indexOf('"', at + 4));
 };
-const setWidth = (tag: string, w: number) =>
-  tag.replace(WIDTH, `stroke-width="${round(w)}"`);
+/** The stroke width the tag from `start` to `end` names (0 for none). */
+const widthIn = (svg: string, start: number, end: number) => {
+  const at = svg.indexOf(SW, start);
+  if (at < 0 || at > end) return 0;
+  return Number(svg.slice(at + SW.length, svg.indexOf('"', at + SW.length)));
+};
 
+/**
+ * The art with its lines at the weight. One pass over the stroke widths it
+ * names (most of a picture names none), so making a picture stays cheap:
+ * the battle, Lobby and Shop make hundreds as they open.
+ */
 export function outlined(svg: string, max: number, k = OUTLINE_WEIGHT) {
   if (k === 1) return svg;
-  const tags = [...svg.matchAll(TAG)];
-  const out: string[] = [];
+  let pos = svg.indexOf(SW);
+  if (pos < 0) return svg;
+  let out = "";
   let at = 0;
-  for (let i = 0; i < tags.length;) {
-    // A run of paths, one straight after another, along the same line.
-    const d = tags[i][0].startsWith("<path") ? D.exec(tags[i][0])?.[1] : null;
-    let j = i + 1;
-    while (
-      d &&
-      j < tags.length &&
-      tags[j].index === tags[j - 1].index! + tags[j - 1][0].length &&
-      tags[j][0].startsWith("<path") &&
-      D.exec(tags[j][0])?.[1] === d
-    )
-      j++;
-    const run = tags.slice(i, j);
-    const widths = run.map((t) => widthOf(t[0]));
-    const inner = Math.max(...widths.slice(1).filter((w) => w > 0), 0);
-    // An edge around a fill: the inner stroke is at least half the outer
-    // (a thin highlight along a band is two lines, each judged on its own).
-    const doubled =
-      run.length > 1 && widths[0] > inner && inner >= widths[0] / 2;
-    for (const [n, t] of run.entries()) {
-      out.push(svg.slice(at, t.index));
-      const w = widths[n];
-      out.push(
-        doubled
-          ? n === 0
-            ? setWidth(t[0], inner + (w - inner) * k)
-            : t[0]
-          : w > 0 && w <= max + 1e-6
-            ? setWidth(t[0], w * k)
-            : t[0],
-      );
-      at = t.index! + t[0].length;
+  // A double stroke's fill tags (they start before this) keep their width.
+  let keepUntil = -1;
+  while (pos >= 0) {
+    const vs = pos + SW.length;
+    const ve = svg.indexOf('"', vs);
+    const w = Number(svg.slice(vs, ve));
+    let next = w;
+    if (pos > keepUntil && w > 0) {
+      const start = svg.lastIndexOf("<", pos);
+      const end = svg.indexOf(">", pos);
+      let doubled = false;
+      const d = pathD(svg, start, end);
+      // A run of paths, one straight after another, along the same line,
+      // judged from its first path.
+      const prev =
+        svg[start - 1] === ">" ? svg.lastIndexOf("<", start - 1) : -1;
+      if (d && !(prev >= 0 && pathD(svg, prev, start - 1) === d)) {
+        let e = end;
+        let inner = 0;
+        while (svg.startsWith("<path", e + 1)) {
+          const e2 = svg.indexOf(">", e + 1);
+          if (pathD(svg, e + 1, e2) !== d) break;
+          inner = Math.max(inner, widthIn(svg, e + 1, e2));
+          e = e2;
+        }
+        // An edge around a fill: the inner stroke is at least half the
+        // outer (a thin highlight along a band is two lines, each judged
+        // on its own).
+        if (e !== end && w > inner && inner > 0 && inner >= w / 2) {
+          next = inner + (w - inner) * k;
+          keepUntil = e;
+          doubled = true;
+        }
+      }
+      if (!doubled && w <= max + 1e-6) next = w * k;
     }
-    i = j;
+    if (next !== w) {
+      out += svg.slice(at, vs) + round(next);
+      at = ve;
+    }
+    pos = svg.indexOf(SW, ve);
   }
-  out.push(svg.slice(at));
-  return out.join("");
+  return out + svg.slice(at);
 }
