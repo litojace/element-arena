@@ -371,7 +371,7 @@ for (const size of SIZES) {
         })
         .toContain("lobby-active");
       // Each frame on the player's portrait in the room's seats.
-      const own = page.locator(".room-seats [data-me] .player-avatar");
+      const own = page.locator(".pick-room [data-me] .player-avatar");
       for (const frame of FRAMES) {
         await page.evaluate((frame) => {
           const a = (window as any).__account;
@@ -381,7 +381,7 @@ for (const size of SIZES) {
         const framed = own.locator(`[data-portrait-frame="${frame}"]`);
         await expect(framed).toHaveAttribute("data-tier", "mythic");
         const avatar = await own.boundingBox();
-        const row = await page.locator(".room-seats [data-me]").boundingBox();
+        const row = await page.locator(".pick-room [data-me]").boundingBox();
         expect(avatar!.height).toBeGreaterThan(20);
         expect(inside(avatar as Box, row as Box)).toBe(true);
         await snap(page, info, `level-cosmetic-match-room-${frame}-${tag}`);

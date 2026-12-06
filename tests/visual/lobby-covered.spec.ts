@@ -133,7 +133,7 @@ test("nothing in the Lobby moves under a screen or behind a dialog, and it moves
   expect(errors).toEqual([]);
 });
 
-/** How many recalculations restyled 600 elements or more while `act` ran
+/** How many recalculations restyled 500 elements or more while `act` ran
  * (Chromium's trace counts them: the same on a fast or a slow machine). */
 async function bigRestyles(
   browser: Browser,
@@ -152,7 +152,9 @@ async function bigRestyles(
   return events
     .filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X")
     .map((e) => e.args?.elementCount ?? 0)
-    .filter((n) => n >= 600);
+    // 500: the Lobby has fewer elements since PLAY's mode screen took the
+    // mode menu's place (5 Dec 2026): a Fighters open restyles 599, once.
+    .filter((n) => n >= 500);
 }
 
 test("a full screen's repeat open and its close restyle the Lobby once", async ({

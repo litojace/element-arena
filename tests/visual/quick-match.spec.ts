@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, skipTour, snap } from "./helpers";
+import { openHub, openPlayModes, playMode, skipTour, snap } from "./helpers";
 
 // Quick Match (quick-match.ts, docs/pvp-plan.md item 1): for a player past
-// the coached first match, PLAY defaults to Quick Match; the search sheet
+// the coached first match, PLAY opens the mode screen with Quick Match
+// first; the search sheet
 // fits a phone in landscape, Cancel leaves the queue, and after the wait it
 // offers a labelled bot that starts by itself.
 const SIZES = [
@@ -45,9 +46,14 @@ for (const size of SIZES)
       // the first load it slowed the startup curtain's own timers (status
       // pacing, fade) about threefold, past openHub's wait on a slow runner.
       await page.clock.install();
-      await expect(page.locator("#lobby-mode")).toContainText("Quick Match");
       await lonelyQueue(page);
-      await page.locator("#lobby-play").tap();
+      await openPlayModes(page);
+      const card = page.locator(".play-modes .pm-card").first();
+      await expect(card).toHaveAttribute("data-play", "quick");
+      await expect(card).toContainText("Quick Match");
+      await expect(card).not.toHaveAttribute("aria-disabled", "true");
+      await card.tap();
+      await expect(page.locator(".play-modes")).toHaveCount(0);
       const sheet = page.locator("#quick-search");
       await expect(sheet).toBeVisible();
       await expect(sheet).toContainText("Searching for an opponent");
@@ -90,7 +96,7 @@ test("an unanswered offer starts a Quick Match bot by itself", async ({
   // A fake clock for the queue's timers only, once the hub is up.
   await page.clock.install();
   await lonelyQueue(page);
-  await page.locator("#lobby-play").click();
+  await playMode(page, "quick");
   await expect(page.locator("#quick-search")).toBeVisible();
   await page.clock.fastForward(21_000);
   await expect(page.locator("#quick-search")).toHaveAttribute(
@@ -133,5 +139,22 @@ test("a new player's PLAY is still the coached Easy bot, not Quick Match", async
   });
   await page.setViewportSize({ width: 956, height: 440 });
   await openHub(page);
-  await expect(page.locator("#lobby-mode")).toContainText("Easy");
+  await page.evaluate(() => {
+    const w = window as any;
+    w.__emitted = [];
+    w.__emit = (ev: string, data: unknown) => w.__emitted.push({ ev, data });
+  });
+  // PLAY skips the mode screen and starts the Easy bot.
+  await page.locator("#lobby-play").click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (window as any).__emitted.find((e: any) => e.ev === "bot-match")
+            ?.data,
+      ),
+    )
+    .toMatchObject({ difficulty: "easy" });
+  await expect(page.locator(".play-modes")).toHaveCount(0);
+  await expect(page.locator("#quick-search")).toHaveCount(0);
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation";
 import { projectileContact } from "../../apps/server/src/projectile-collision";
-import { CHARACTERS, RULES, blocked } from "@arena/shared";
+import { CHARACTERS, maxHealth, RULES, blocked } from "@arena/shared";
 
 function duel(angle: number) {
   const arena = new Arena("COVER");
@@ -31,7 +31,7 @@ describe("stone cover", () => {
     expect(arena.projectiles).toHaveLength(0);
     expect(arena.events.some((e) => e.kind === "impact")).toBe(true);
     for (let i = 0; i < RULES.tick; i++) arena.tick();
-    expect(q.hp).toBe(CHARACTERS.voltkit.health);
+    expect(q.hp).toBe(maxHealth("voltkit", "duel"));
   });
 
   it("still lets shots pass a genuinely clear corner", () => {
@@ -39,7 +39,7 @@ describe("stone cover", () => {
     arena.cast(p, CHARACTERS.voltkit.basic);
     for (let i = 0; i < RULES.tick; i++) arena.tick();
     expect(q.hp).toBe(
-      CHARACTERS.voltkit.health - CHARACTERS.voltkit.basic.damage,
+      maxHealth("voltkit", "duel") - CHARACTERS.voltkit.basic.damage,
     );
   });
 
@@ -50,7 +50,7 @@ describe("stone cover", () => {
       .flatMap((c) => c.skills)
       .find((a) => a.kind === "beam")!;
     arena.cast(p, { ...beam, radius: 18, range: 400, damage: 20 });
-    expect(q.hp).toBe(CHARACTERS.voltkit.health);
+    expect(q.hp).toBe(maxHealth("voltkit", "duel"));
     const shown = arena.events.find((e) => e.kind === "beam");
     expect(shown?.tx).toBeLessThan(490);
     expect(shown?.ty).toBe(225);
@@ -68,7 +68,7 @@ describe("stone cover", () => {
     });
     arena.tick();
     expect(arena.projectiles).toHaveLength(0);
-    expect(q.hp).toBe(CHARACTERS.voltkit.health);
+    expect(q.hp).toBe(maxHealth("voltkit", "duel"));
     const impact = arena.events.find((e) => e.kind === "impact");
     expect(impact).toBeDefined();
     expect(impact!.x).toBeLessThan(490);

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { Arena } from "../../apps/server/src/simulation.js";
 import {
   CHARACTERS,
+  maxHealth,
   COMBOS,
   RULES,
   STATUS_RULES,
@@ -210,7 +211,7 @@ describe("Mountain Wake", () => {
     a.cast(me, skill("mountain-wake"));
     a.tick();
     const hp = 0 + them.hp;
-    expect(CHARACTERS.voltkit.health - hp).toBe(18);
+    expect(maxHealth("voltkit", "duel") - hp).toBe(18);
     // Back in contact at once: no second trample until a second has passed.
     place(them, 340, Y);
     ticks(a, 10);

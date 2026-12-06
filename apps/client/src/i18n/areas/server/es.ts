@@ -98,6 +98,7 @@ const lines: Lines<typeof server> = {
   "server.room.partyMode":
     "Con un grupo, elige una sala: 1v1, 2v2 o Todos contra todos.",
   "server.room.arcadeMode": "El evento arcade de esta semana es en 1v1 o 2v2.",
+  "server.room.rouletteFfa": "Las salas de ruleta son de todos contra todos.",
   "server.room.arcadeChanged":
     "El evento arcade de la semana cambió. Vuelve a abrir el menú.",
   "server.room.practiceFighter":

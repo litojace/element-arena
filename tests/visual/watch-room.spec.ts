@@ -345,11 +345,28 @@ test("a player sees a watcher's cheer, and Mute others hides it", async ({
     );
     await page.click("#battle-chat");
     await page.click("[data-battle-mute]");
-    await page.click("#battle-chat");
-    await cheer(2);
-    await expect(page.locator(".battle-chat-feed li.is-watcher")).toHaveCount(
-      1,
+    await expect(page.locator("[data-battle-mute]")).toHaveAttribute(
+      "aria-pressed",
+      "true",
     );
+    await page.click("#battle-chat");
+    // A feed line fades out after 5 s, and on CI's slow renderer the
+    // clicks above can take that long: count only lines the second
+    // cheer could add (the stub's fire() runs the handlers at once).
+    await page.evaluate(() =>
+      document
+        .querySelectorAll(".battle-chat-feed li")
+        .forEach((li) => li.setAttribute("data-before-mute", "")),
+    );
+    await cheer(2);
+    expect(
+      await page.evaluate(
+        () =>
+          document.querySelectorAll(
+            ".battle-chat-feed li.is-watcher:not([data-before-mute])",
+          ).length,
+      ),
+    ).toBe(0);
   } finally {
     await context.close();
   }
