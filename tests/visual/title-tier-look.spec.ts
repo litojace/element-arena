@@ -1,5 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby } from "./helpers";
+import {
+  createRoom,
+  openHub,
+  openLobby,
+  openPlayPanel,
+  pushUntilBattle,
+  skipTour,
+  snap,
+} from "./helpers";
 import { titleTier } from "../../packages/shared/src/title-tier";
 
 // A title wears its tier's lettering wherever a player's name and title
@@ -215,4 +223,72 @@ for (const viewport of [
       `even: ${rows.over} over the name, ${rows.under} under the bar`,
     ).toBeLessThanOrEqual(5);
     expect(errors).toEqual([]);
+  });
+
+// Over a fighter in battle (player-nameplate.ts) a title wears the same
+// tier look (title-tag.ts), with the Plaza's outline for the court; it was
+// a separate glow picked from the title's words until 5 Dec.
+for (const [mine, theirs] of [
+  [TITLES[3], TITLES[4]],
+  [TITLES[2], TITLES[1]],
+] as const)
+  test(`battle nameplates show ${titleTier(mine[0])} and ${titleTier(theirs[0])} titles in their tier's look`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(120_000);
+    const context = await browser.newContext({
+      viewport: { width: 844, height: 390 },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await skipTour(page);
+      const errors = await openHub(page);
+      await page.evaluate(() =>
+        (window as any).__room("pvp", { mode: "duel", phase: "playing" }),
+      );
+      await openPlayPanel(page);
+      await createRoom(page);
+      await pushUntilBattle(page);
+      await page.evaluate(
+        ([a, b]) => {
+          const w = window as any;
+          for (const p of w.__snap.players)
+            [p.title, p.titleColor] = p.id === "me" ? a : b;
+          w.__push();
+        },
+        [mine, theirs],
+      );
+      for (const [title, color] of [mine, theirs]) {
+        const tier = titleTier(title);
+        const el = page.locator(
+          `.battle-nameplate .player-title .title-tag[data-tier="${tier}"]`,
+        );
+        await expect(el).toHaveCount(1);
+        const look = await el.evaluate((n) => {
+          const words = n.querySelector(":scope > span")!;
+          return {
+            scene: n.classList.contains("is-scene"),
+            stars: n.querySelectorAll(":scope > i").length,
+            edge: n.querySelector(":scope > .title-edge")?.textContent,
+            words: words.textContent,
+            painted: getComputedStyle(words).backgroundImage !== "none",
+            colour: (n as HTMLElement).style.getPropertyValue("--title"),
+          };
+        });
+        expect(look).toEqual({
+          scene: true,
+          stars: tier === "legendary" || tier === "mythic" ? 2 : 0,
+          edge: title,
+          words: title,
+          painted: tier !== "common",
+          colour: color,
+        });
+      }
+      await snap(page, info, "battle-titles");
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
   });

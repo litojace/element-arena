@@ -3,6 +3,7 @@ import type {
   OnlineList,
   OnlinePlayer,
 } from "../../../packages/shared/src/accounts";
+import { titleTag } from "./title-tag";
 const escape = (text: string) =>
   text.replace(
     /[&<>"']/g,
@@ -92,9 +93,7 @@ export function renderOnline(
     .map(
       (p) =>
         `<div class="admin-row online-row" data-online="${escape(p.id)}" data-name="${escape(p.displayName)}"><div class="admin-row-head"><span class="online-dot ${p.activity}" aria-hidden="true"></span><strong>${escape(p.displayName)}</strong>${
-          p.title
-            ? `<span class="title-chip" style="--chip:${escape(p.titleColor ?? "#9fb3d1")}">${escape(p.title)}</span>`
-            : ""
+          p.title ? titleTag(p.title, p.titleColor, { still: true }) : ""
         }${p.isAdmin ? '<span class="admin-badge">Admin</span>' : ""}${p.guest ? '<span class="admin-badge guest-badge">Guest</span>' : ""}<small>${onlineFor(p.since, now)}${p.connections > 1 ? ` · ${p.connections} tabs` : ""}</small></div><div class="online-activity"><span class="online-state ${p.activity}">${ACTIVITY_LABELS[p.activity]}</span><span class="online-what">${describeActivity(p, fighterName)}</span>${
           p.isAdmin
             ? ""

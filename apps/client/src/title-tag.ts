@@ -19,6 +19,11 @@ export interface TitleTagOptions {
   fit?: boolean;
   /** Never moves (where it is always on screen, or one of many). */
   still?: boolean;
+  /** Drawn straight on a scene (a fighter's nameplate over the court): the
+   *  letters get the ink outline and the tier's ring that the Plaza's
+   *  titles over heads have (plaza-title-art.ts), so they read on any
+   *  ground. The paint, effect and stars are the same. */
+  scene?: boolean;
 }
 
 /**
@@ -28,6 +33,8 @@ export interface TitleTagOptions {
  * across its letters, Legendary gold-lit letters and twinkling stars,
  * Mythical letters whose colours drift. Styled in themes/poster/plaza.css
  * (`.title-tag`); under the look underneath it is the title in its colour.
+ * Every place a title shows draws it with this, the Plaza's canvas with the
+ * same steps (tests/unit/title-look.test.ts).
  * The tier comes from the English name; the words are the player's
  * language (titleName, i18n/areas/shop/).
  */
@@ -42,6 +49,12 @@ export function titleTag(
       tier === "legendary" || tier === "mythic"
         ? '<i aria-hidden="true">✦</i>'
         : "",
-    cls = `title-tag${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}`;
-  return `<span class="${cls}" data-tier="${tier}" style="--title:${c};color:${c}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${star}<span>${esc(titleName(title))}</span>${star}</span>`;
+    cls = `title-tag${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}${options.scene ? " is-scene" : ""}`,
+    words = esc(titleName(title));
+  // On a scene the outline is a copy of the words drawn under them (an
+  // outline on the painted letters would be painted too, to their box).
+  const edge = options.scene
+    ? `<b class="title-edge" aria-hidden="true" data-edge="${words}">${words}</b>`
+    : "";
+  return `<span class="${cls}" data-tier="${tier}" style="--title:${c};color:${c}" title="${esc(t("shop.title.tier", { tier: rarityName(tier) }))}">${star}${edge}<span>${words}</span>${star}</span>`;
 }

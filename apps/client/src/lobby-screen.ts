@@ -968,20 +968,27 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       "dialog[open], .home-drawer:not([hidden]), .ui-panel:not(.ui-sheet, [data-ui-leaving]), .play-modes",
     );
     layer.classList.toggle("is-covered", covered);
-    // The den (lobby-dens.css) also rests under a sheet, and for a few
-    // seconds once the Lobby shows again (denSettle). Not under the den
-    // picker: that is where you look at it (owner, 5 Dec: a den chosen
-    // there stood still a while), nor once its purchase confirmation
-    // closes over it.
+    // A sheet (Missions, Friends) opens over the stage, which keeps moving
+    // under it, den included (owner, 5 Dec): the den rests only through
+    // the sheet's opening (SHEET_SETTLE_MS), and for a few seconds once a
+    // covered Lobby shows again (denSettle). Not for the den picker: that
+    // is where you look at it (owner, 5 Dec: a den chosen there stood
+    // still a while), nor once its purchase confirmation closes over it.
     const picking = !!document.querySelector(
       `#${DEN_PICKER}:not([data-ui-leaving])`,
     );
-    const panel = !!document.querySelector(
+    const top = document.querySelector(
       `.ui-panel:not([data-ui-leaving], #${DEN_PICKER})`,
     );
+    const panel = !!top;
     layer.classList.toggle("has-panel", panel);
-    if (denAway && !covered && !panel && !picking) denSettle();
-    denAway = covered || panel;
+    // A sheet that just opened, or took another's place (Missions to
+    // Friends): by its host, which stays the same while it redraws.
+    const sheet = panel && !covered ? top.parentElement : null;
+    if (sheet && sheet !== sheetOpen) denSettle(SHEET_SETTLE_MS);
+    sheetOpen = sheet;
+    if (denAway && !covered && !picking) denSettle();
+    denAway = covered;
     // A screen opened while the Today cards were still coming in (a tap on
     // the rail right after a match) hides them: their entrance ends there,
     // so it doesn't play out when the screen closes.
@@ -1246,12 +1253,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   // den, so it moves at once (owner, 5 Dec).
   let denTimer = 0;
   let denAway = false;
-  function denSettle() {
+  let sheetOpen: Element | null = null;
+  function denSettle(ms = DEN_SETTLE_MS) {
     layer.classList.add("is-settling");
     clearTimeout(denTimer);
     denTimer = window.setTimeout(
       () => layer.classList.remove("is-settling"),
-      DEN_SETTLE_MS,
+      ms,
     );
   }
   function denWake() {
@@ -1653,6 +1661,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
  * around), not between the taps of one going from screen to screen.
  */
 const DEN_SETTLE_MS = 10_000;
+/**
+ * How long the den rests as a sheet opens over it: its entrance and first
+ * fill (panel-open-budget.spec.ts counts the 1.5 s after the tap), then it
+ * moves under the sheet like the fighter.
+ */
+const SHEET_SETTLE_MS = 2_000;
 /** The den picker's sheet (lobby-den-picker.ts): the den never rests under it. */
 const DEN_PICKER = "den-picker";
 /** Time left as h:mm (whole minutes, rounded up). */

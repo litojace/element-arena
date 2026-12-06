@@ -67,11 +67,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-display);
-  font-weight: 700;
   font-size: var(--fs-small);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   animation: none;
 }
 .pf-card-name {

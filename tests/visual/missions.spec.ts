@@ -3,7 +3,7 @@ import { box, openLobby, snap } from "./helpers";
 import { ISLAND, closeSpot, layoutProblems, setInsets } from "./ui-measure";
 
 // UI remodel step 4 (docs/ui-remodel/PLAN.md): Missions, the hub's first
-// sheet. The Lobby beside it stays live: the fighter keeps moving, PLAY
+// sheet. The Lobby around it stays live: the fighter keeps moving, PLAY
 // works, and the stage re-centres in the room right of the sheet. Measured
 // at the four review sizes with the shared layout rules (ui-measure.ts).
 const SIZES = [
@@ -92,7 +92,7 @@ async function changeServer(page: Page, refuse = false) {
 }
 
 for (const size of SIZES)
-  test(`the Missions sheet beside a live Lobby at ${size.name}`, async ({
+  test(`the Missions sheet over a live Lobby at ${size.name}`, async ({
     browser,
   }, info) => {
     test.setTimeout(150_000);
@@ -133,28 +133,16 @@ for (const size of SIZES)
           : { right: 11, top: 11, size: 44 },
       ]);
 
-      // The Lobby beside it: not covered, PLAY usable, the stage (and the
-      // fighter in it) right of the sheet and inside the screen.
+      // The Lobby around it: not covered, PLAY usable and clear of the
+      // sheet. The stage stays where it was under the sheet (owner, 5 Dec;
+      // lobby.spec.ts "Missions and Friends open over a stage that doesn't
+      // move").
       await expect(page.locator(".lobby-layer")).not.toHaveClass(/is-covered/);
       await expect(page.locator("#lobby-play")).toBeVisible();
       await expect(page.locator("#lobby-play")).toBeEnabled();
       const s = await box(page, ".missions-sheet");
-      const fighter = await box(page, "#lobby-fighter");
       const play = await box(page, ".lobby-play");
-      expect(fighter.x).toBeGreaterThanOrEqual(s.x + s.width);
-      expect(fighter.x + fighter.width).toBeLessThanOrEqual(
-        size.width - (inset?.right ?? 0),
-      );
-      // A fighter you can still see whole. On a desktop it was 200 px in the
-      // old look; Poster's text rail is 132 px (the old one's icons took
-      // less), so at 1280x720 the stage between the sheet and the cards is
-      // about 370 px and the fighter 178 px, whole and clear of PLAY.
-      expect(fighter.width).toBeGreaterThanOrEqual(size.phone ? 120 : 170);
-      // The fighter never stands on PLAY.
-      expect(
-        fighter.y + fighter.height <= play.y + 1 ||
-          fighter.x + fighter.width <= play.x + 1,
-      ).toBe(true);
+      expect(play.x).toBeGreaterThanOrEqual(s.x + s.width);
       expect(await layoutProblems(page, { inset, phone: size.phone })).toEqual(
         [],
       );
@@ -169,11 +157,22 @@ for (const size of SIZES)
       await page
         .locator(".missions-body")
         .evaluate((e) => e.scrollTo({ top: 0 }));
-      // The fighter keeps moving behind a sheet (the rig pauses only behind
-      // full panels): two pictures a few seconds apart differ.
+      // The fighter keeps moving under a sheet (the rig pauses only behind
+      // full panels): two pictures a few seconds apart differ. The sheet,
+      // still open, is made see-through for the pictures: on phones it
+      // stands over the fighter (owner, 5 Dec), and the rig's pause goes
+      // by what is open, not by this style.
+      const see = (on: boolean) =>
+        page.evaluate((v) => {
+          document.querySelector<HTMLElement>(
+            ".missions-sheet",
+          )!.style.visibility = v ? "hidden" : "";
+        }, on);
+      await see(true);
       const first = await page.locator(art).screenshot();
       await page.waitForTimeout(4000);
       const second = await page.locator(art).screenshot();
+      await see(false);
       expect(first.equals(second)).toBe(false);
       await snap(page, info, `missions-${size.name}`);
 
@@ -199,10 +198,6 @@ for (const size of SIZES)
       // Escape leaves; the stage goes back to where it was.
       await page.keyboard.press("Escape");
       await expect(sheet).toHaveCount(0);
-      await expect(page.locator(".lobby-layer")).not.toHaveAttribute(
-        "data-ui-sheet",
-        "",
-      );
       expect(errors).toEqual([]);
     } finally {
       await context.close();
@@ -287,13 +282,10 @@ test("Missions with reduced motion and Low graphics", async ({ browser }) => {
       "data-graphics",
       "low",
     );
-    // A still fighter beside the sheet, nothing turning.
+    // A still fighter under the sheet, nothing turning.
     await expect(page.locator("#lobby-fighter-art")).not.toHaveClass(
       /is-ready/,
     );
-    const s = await box(page, ".missions-sheet");
-    const fighter = await box(page, "#lobby-fighter");
-    expect(fighter.x).toBeGreaterThanOrEqual(s.x + s.width);
     await page.evaluate(() =>
       document
         .querySelector('[data-mission-change="1"]')!
