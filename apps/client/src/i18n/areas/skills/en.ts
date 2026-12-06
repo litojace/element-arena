@@ -99,7 +99,7 @@ export const skills = {
   "skills.text.shatter-paw": "A paw smash: big knockback and a brief stun.",
   "skills.name.facet-guard": "Facet Guard",
   "skills.text.facet-guard":
-    "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
+    "Vault toward your aim. For 1.6 seconds, shots deal half damage and 35% bounces back; hits up close deal 30% less.",
   "skills.name.crystal-cage": "Crystal Cage",
   "skills.text.crystal-cage":
     "A ring of crystal rises around you for 2.5 seconds: nothing crosses it. Enemies inside take damage and are drawn in.",
@@ -160,7 +160,7 @@ export const skills = {
     "Shoot along your aim in your shell, bouncing off up to 2 walls and knocking enemies aside.",
   "skills.name.shell-up": "Shell Up",
   "skills.text.shell-up":
-    "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
+    "Shell up for 1.5 seconds (you can't move): take 45% less damage, bounce 40% of shots back and heal, then burst out, shoving enemies away.",
   "skills.name.aftershock": "Aftershock",
   "skills.text.aftershock":
     "The ground around you shakes for 3 seconds: enemies who move are hit and slowed; a dash or jump stuns them.",

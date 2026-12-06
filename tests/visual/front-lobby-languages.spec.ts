@@ -344,6 +344,7 @@ for (const lang of LANGS)
             }),
           ACCOUNT,
         );
+        await page.locator("#lobby-party-chip").click();
         await page.locator(".lobby-party-open").click();
         const party = page.locator("#party-sheet");
         await expect(party).toBeVisible();

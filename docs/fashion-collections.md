@@ -23,6 +23,12 @@ Six collections add 108 champion skins: three Rare and three Epic for each of th
 | Grand Prix | Epic / 3,500 | A driver per champion in its team's racing suit (a stripe, a checkered shoulder band) with a number board whose digits light up, and its own headwear (open-face helmet with the visor up, aviator goggles, a team cap, a pit-wall headset); the champion keeps its own colours; a tyre-smoke dash trail |
 | Starlight Idol | Epic / 3,500 | A stage act per champion (rock frontman, disco dancer, crystal soprano, DJ...) in sequins and rhinestones; brooches, marquee bulbs, a mirror ball and stage lights glow, a pink and gold star dash trail |
 
+## Line weight
+
+Skins are drawn at the usual stroke widths. The game draws every line at
+0.8 of its width in one place (`OUTLINE_WEIGHT`), so never bake the thinner
+weight into a skin: [art-line-weight.md](art-line-weight.md).
+
 ## Color stories
 
 Each collection recolors the champion through `fashion-art.ts` (`TINTS`): the

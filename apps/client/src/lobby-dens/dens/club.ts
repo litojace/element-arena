@@ -161,7 +161,7 @@ ${curtain(false, 0)}${curtain(true, -2.1)}
 ${[206, 224, 244, 262, 486, 504, 524, 542].map((x) => `<circle cx="${x}" cy="114" r="5" fill="none" ${K} stroke-width="2.5"/>`).join("")}
 <circle cx="186" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="562" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="183" cy="109" r="3" fill="#fff" opacity=".7"/><circle cx="559" cy="109" r="3" fill="#fff" opacity=".7"/>`;
 
-  const lampTop = `<circle cx="118" cy="236" r="130" fill="url(#den-glow)"/>`;
+  const lampTop = `<circle cx="118" cy="212" r="130" fill="url(#den-glow)"/>`;
   const lamp = `${shadow(122, 522, 44, 8)}<path d="M118 262V512" ${K} stroke-width="7" stroke-linecap="round"/><path d="M116 270V506" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
 <path d="M84 520a34 9 0 0 1 68 0Z" fill="${INK}"/><path d="M96 514h20" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M150 518C178 522 186 500 178 472S176 444 172 442" fill="none" ${K} stroke-width="3" stroke-linecap="round"/>
@@ -225,9 +225,12 @@ ${polaroid(
 <rect x="1318" y="178" width="236" height="16" class="wo" ${K} stroke-width="4"/><path d="M1322 182h228" stroke="#fff" stroke-opacity=".35" stroke-width="2.5"/><path d="M1360 186c30 3 60-2 100 1M1470 189c24-2 50 1 76-1" fill="none" ${K} stroke-opacity=".25" stroke-width="1.5"/>
 <path d="M1506 194l6 26 8-26" fill="none" stroke="${HOT}" stroke-width="5" stroke-linejoin="round"/><path d="M1506 194l6 26 8-26" fill="none" ${K} stroke-width="1.5" stroke-linejoin="round"/><circle cx="1512" cy="228" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="1512" cy="228" r="4" fill="none" ${K} stroke-opacity=".5" stroke-width="1.5"/>`;
 
-  // The arcade stands against the wall; its left side shows, narrowing to
-  // the floor's vanishing point, and it casts its shadow to the right.
-  const arcade = `<path d="M1492 240h18v220h-18Z" fill="${INK}" opacity=".14"/>${shadow(1414, 620, 104, 12)}
+  // The arcade stands against the wall (owner, 5 Dec: it stood out on the
+  // floor in front of the party); its left side shows, narrowing to the
+  // floor's vanishing point, and it casts its shadow to the right, on the
+  // wall from its top to the floor. Drawn with its foot at y 620, it
+  // stands back at 500 (placed, below), clear of the shelf and the medal.
+  const arcade = `${shadow(1414, 620, 104, 12)}
 <path d="M1352 232L1328 238V609L1352 620Z" fill="${CAB_D}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="M1349 300l-18 4v60l18-4Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1349 372l-18 4v14l18-4Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/>
 <rect x="1352" y="232" width="140" height="388" fill="${CAB}" ${K} stroke-width="5"/><path d="M1358 238v376" stroke="#fff" stroke-opacity=".16" stroke-width="5"/><path d="M1486 238v376" ${K} stroke-opacity=".25" stroke-width="4"/>
 <circle cx="1422" cy="258" r="70" fill="url(#den-glow)" opacity=".6"/>
@@ -280,7 +283,7 @@ ${[
   return svg(
     `${defs}
 <rect class="w" width="1600" height="460"/><rect width="1600" height="340" fill="url(#den-cw)"/><rect width="1600" height="340" fill="url(#den-ht)" opacity=".35"/>
-${wainscot()}${socket}
+${wainscot()}${placed(socket, [0, 0], [0, -24])}
 ${wallShade}${lampTop}
 ${window_}
 ${pennants(578, 1302, 102, 7, 11)}<circle cx="578" cy="102" r="5" fill="${INK}"/><circle cx="1302" cy="102" r="5" fill="${INK}"/>
@@ -288,7 +291,7 @@ ${clock(800, 226, 44)}
 ${board}${shelf}
 ${woodFloor(7)}<path d="M150 540c8-3 14 0 18 3M640 504c6-2 10 0 12 2M1060 512c8-2 12 0 15 3M1180 668c10-3 16 0 20 4M560 690c10-3 18 0 22 4" fill="none" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 ${ground(`${rug}<path d="M300 466L604 466L770 646L380 646Z" fill="#fff6d8" opacity=".17"/>`)}${dust}
-${lamp}${board2}${arcade}
+${placed(lamp, [118, 522], [118, 498])}${board2}<path d="M1499 221h13v239h-13Z" fill="${INK}" opacity=".14"/>${placed(arcade, [1414, 620], [1430, 500], 0.72)}
 ${placed(comic, [214, 694], [266, 497], 0.8)}${placed(beanbag, [364, 678], [386, 496], 0.8)}${placed(can, [492, 672], [482, 494], 0.85)}`,
     {
       w: "#efe2c6",

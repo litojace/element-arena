@@ -28,6 +28,7 @@ import type { AnimationPose, AnimationState } from "./animation/controller";
 import type { SkinLook } from "./creature-design";
 import {
   SELECTION_PREVIEW,
+  lobbyFraming,
   SHOP_PREVIEW,
   previewZoom,
   shopPreviewCamera,
@@ -38,7 +39,8 @@ import {
   stageSideZoom,
 } from "./shop-preview-layout";
 
-export type PreviewPlacement = "shop" | "selection";
+/** "lobby": the selection framing with room around the fighter (LOBBY_PREVIEW). */
+export type PreviewPlacement = "shop" | "selection" | "lobby";
 export interface ShopPreviewHandle {
   (): void;
   /**
@@ -70,6 +72,25 @@ export interface ShopPreviewHandle {
   };
 }
 
+type Framing = {
+  width: number;
+  height: number;
+  x: number;
+  y: number;
+  scale: number;
+  cameraY: number;
+};
+/** The Lobby's framing fits the entrance the fighter wears (lobbyFraming). */
+const framingFor = (
+  placement: PreviewPlacement,
+  entrance?: string | null,
+): Framing =>
+  placement === "lobby"
+    ? lobbyFraming(entrance)
+    : placement === "selection"
+      ? SELECTION_PREVIEW
+      : SHOP_PREVIEW;
+
 /** Shared idle rig for Shop and Home. Keep decoded textures when browsing. */
 /** The most canvas pixels a preview draws: 1600 × 2500, a big 2× stage. */
 const PIXEL_BUDGET = 4_000_000;
@@ -78,8 +99,10 @@ export function mountShopPreview(
   initialPanel: HTMLElement,
   placement: PreviewPlacement = "shop",
 ): ShopPreviewHandle {
-  let selection = placement === "selection";
-  let framing = selection ? SELECTION_PREVIEW : SHOP_PREVIEW;
+  let selection = placement !== "shop";
+  let framing: Framing = framingFor(placement);
+  /** The Lobby canvas's edges in the rig's world (rig.fadeBounds). */
+  let lobbyBounds: FighterRig["fadeBounds"];
   let suspended = false;
   let panel: HTMLElement;
   let host: HTMLElement;
@@ -366,7 +389,7 @@ export function mountShopPreview(
     // rig): only the canvas moves. The rig, its pose and its clock carry on,
     // with no rebuild before the new panel's first frame.
     const nextHost = next.querySelector<HTMLElement>(
-      nextPlacement === "selection" ? ".fighter-rig-stage" : ".shop-live-stage",
+      nextPlacement !== "shop" ? ".fighter-rig-stage" : ".shop-live-stage",
     );
     if (
       keepPose &&
@@ -379,7 +402,14 @@ export function mountShopPreview(
       panel = next;
       observer.disconnect();
       sizeObserver.disconnect();
+      const pad = ["--pad-x", "--pad-top", "--pad-bottom"].map((k) =>
+        host.style.getPropertyValue(k),
+      );
       host = nextHost;
+      // The same look: the same room around the fighter on the new stage.
+      ["--pad-x", "--pad-top", "--pad-bottom"].forEach((k, i) => {
+        if (pad[i]) host.style.setProperty(k, pad[i]);
+      });
       observer.observe(host);
       sizeObserver.observe(host);
       visible = true;
@@ -415,8 +445,8 @@ export function mountShopPreview(
     const previousChampion = champion,
       previousAction = action;
     placement = nextPlacement;
-    selection = placement === "selection";
-    framing = selection ? SELECTION_PREVIEW : SHOP_PREVIEW;
+    selection = placement !== "shop";
+    framing = framingFor(placement);
     revision++;
     cancelSelection();
     panel = next;
@@ -444,6 +474,26 @@ export function mountShopPreview(
           ? { [piece.slot]: id }
           : {};
     action = host.dataset.previewAction!;
+    // The Lobby's canvas makes room for this look's entrance; its box grows
+    // to match (lobby.css reads the pad). The size observer, observing the
+    // new host, resizes the canvas.
+    lobbyBounds = undefined;
+    if (placement === "lobby") {
+      const lobby = lobbyFraming(
+        look.entrance,
+        host.dataset.previewMoves !== undefined,
+      );
+      framing = lobby;
+      lobbyBounds = {
+        x0: lobby.x - lobby.width / 2,
+        x1: lobby.x + lobby.width / 2,
+        y0: lobby.cameraY - lobby.height / 2,
+        y1: lobby.cameraY + lobby.height / 2,
+      };
+      host.style.setProperty("--pad-x", String(lobby.pad.x));
+      host.style.setProperty("--pad-top", String(lobby.pad.top));
+      host.style.setProperty("--pad-bottom", String(lobby.pad.bottom));
+    }
     originalLabel = host.getAttribute("aria-label")!;
     compare = panel.querySelector<HTMLButtonElement>("[data-preview-compare]");
     original = false;
@@ -740,6 +790,8 @@ export function mountShopPreview(
         );
       // Skin rings (Mythical Awakening) lie on the same floor as the aura.
       rig.groundFlat = flat;
+      // The Lobby's canvas edges: particles fade out before them.
+      rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
       rig.render(pose, x, y, clock, 1, paused && motion.matches);
       if (!drawn) {

@@ -290,6 +290,38 @@ and check:
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props").
 
+## Line weights
+
+Some art has a line-weight standard, set by the owner. Draw at the usual
+widths; a shared constant thins the lines where the picture is made. Never
+bake the factor into a drawing, and never make the picture outside that
+path. A dark line laid under a coloured line of the same shape is its
+outline: only the dark edge showing past the colour thins.
+
+- **Champions, skins and pets: 0.8** (owner, 6 Dec, for everything from now
+  on). `OUTLINE_WEIGHT` in `apps/client/src/art-outline.ts`, applied in
+  `creatureSvgRenderer` and `petLayers`. Draw a champion's outline at 2.1 and
+  a pet's at 2, and never build a picture from `creatureLayers` without
+  `outlined`. Tested by `tests/unit/art-outline.test.ts`
+  ([docs/art-line-weight.md](docs/art-line-weight.md)).
+- **Lobby dens: 0.6** (owner, 5 Dec). `INK_LINE` in
+  `apps/client/src/lobby-dens/kit.ts`, applied by its `svg()` to ink lines
+  drawn at the old widths (outlines 2–5). Tested by
+  `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
+  "Drawing a den").
+- **The Plaza's trees, bushes and boulders: 0.6** (owner, 6 Dec), the
+  dens' pen. `TREE_LINE` in `apps/client/src/hub-art/tree-line.ts`, applied
+  in `hub-art/gfx.ts` to each canopy's and bush's rim (filled discs past
+  each leaf ball, drawn as `r + rim(offset)`), the pines' outline, the
+  trunks' outline and the boulders' outline (`rim(width)`). Tested by
+  `tests/unit/tree-line.test.ts` (docs/hub-redesign/PLAN.md, "Line
+  weights").
+- **PvP courts, raid arenas, the Spire and the Plaza (except its trees,
+  bushes and boulders) stay as they are** (owner, 6 Dec: "như vậy là đẹp
+  rồi"; for the rest of the Plaza, "nếu không có khác biệt thì đừng sửa
+  gì", since a thinner pen made no visible difference). They keep their
+  current widths: don't thin them.
+
 ## Rewards: worth the player's effort
 
 Before you set or change any reward (coins, Void Shards, XP, titles,

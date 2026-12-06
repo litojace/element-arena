@@ -81,7 +81,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.shatter-paw": "앞발 강타! 크게 넉백시키고 잠깐 기절시켜요.",
   "skills.name.facet-guard": "패싯 가드",
   "skills.text.facet-guard":
-    "조준 방향으로 뛰어들어요. 1.6초 동안 받는 피해가 절반이 되고 투사체의 20%를 튕겨 내요.",
+    "조준 방향으로 뛰어들어요. 1.6초 동안 투사체 피해는 절반이 되고 35%를 튕겨 내요. 근접 공격 피해는 30% 줄어요.",
   "skills.name.crystal-cage": "수정 감옥",
   "skills.text.crystal-cage":
     "2.5초 동안 주변에 수정 고리가 솟아요. 아무것도 넘지 못해요. 안에 있는 적은 피해를 입고 끌려와요.",
@@ -141,7 +141,7 @@ const lines: Lines<typeof skills> = {
     "등껍질 속에서 조준 방향으로 날아가 벽에 최대 2번 튕기며 적을 옆으로 쳐내요.",
   "skills.name.shell-up": "등껍질 숨기",
   "skills.text.shell-up":
-    "1.5초 동안 등껍질에 숨어요(움직일 수 없음). 받는 피해가 45% 줄고 회복한 뒤, 튀어나오며 적을 밀쳐요.",
+    "1.5초 동안 등껍질에 숨어요(움직일 수 없음). 받는 피해가 45% 줄고 투사체의 40%를 튕겨 내며 회복한 뒤, 튀어나오며 적을 밀쳐요.",
   "skills.name.aftershock": "여진",
   "skills.text.aftershock":
     "3초 동안 주변 땅이 흔들려요. 움직이는 적은 피해를 입고 둔화돼요. 대시나 점프를 하면 기절해요.",

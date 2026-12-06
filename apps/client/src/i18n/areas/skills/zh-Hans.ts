@@ -77,7 +77,7 @@ const lines: Lines<typeof skills> = {
   "skills.text.shatter-paw": "一记重爪拍击：大幅击退并短暂眩晕。",
   "skills.name.facet-guard": "棱面守护",
   "skills.text.facet-guard":
-    "朝瞄准方向跃进。1.6 秒内受到的伤害减半，并反弹 20% 的飞行攻击。",
+    "朝瞄准方向跃进。1.6 秒内飞行攻击伤害减半并反弹 35%，近身攻击伤害减少 30%。",
   "skills.name.crystal-cage": "水晶牢笼",
   "skills.text.crystal-cage":
     "一圈水晶在你周围升起 2.5 秒：任何东西都无法穿过。圈内敌人会受到伤害并被拉向中心。",
@@ -133,7 +133,7 @@ const lines: Lines<typeof skills> = {
     "缩进壳里沿瞄准方向射出，最多在 2 面墙上反弹，把敌人撞开。",
   "skills.name.shell-up": "缩壳",
   "skills.text.shell-up":
-    "缩进壳里 1.5 秒（无法移动）：受到的伤害减少 45% 并回复生命，然后破壳而出推开敌人。",
+    "缩进壳里 1.5 秒（无法移动）：受到的伤害减少 45%，反弹 40% 的飞行攻击并回复生命，然后破壳而出推开敌人。",
   "skills.name.aftershock": "余震",
   "skills.text.aftershock":
     "你周围的地面震动 3 秒：移动的敌人会受伤并减速；冲刺或跳跃的会被眩晕。",
