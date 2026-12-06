@@ -422,27 +422,13 @@
 }
 /* A title won: its tier's look, as it will show on you (title-tag.ts), a
    size up. */
-/* The card is narrow: a long title goes onto a second line, each line
-   painted in full (box-decoration-break), never cut to "…". */
+/* The card is narrow: a long title wraps (title-tag.ts, `wrap`). */
 :root[data-ui="poster"] .reveal-card[data-slot="title"] .reveal-art {
   width: 100%;
 }
 :root[data-ui="poster"] .reveal-title-art .title-tag {
-  display: block;
-  overflow: visible;
   font-size: calc(16px * var(--text-scale, 1));
   line-height: 24px;
-  text-align: center;
-  white-space: normal;
-}
-:root[data-ui="poster"] .reveal-title-art .title-tag > span {
-  overflow: visible;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-:root[data-ui="poster"] .reveal-title-art .title-tag > i {
-  display: inline-block;
-  margin: 0 0.35em;
 }
 :root[data-ui="poster"] .reveal-source {
   color: #d6d5dc;
@@ -483,16 +469,29 @@
   > .eyebrow {
   margin-bottom: 0.9em;
 }
-/* One way out of a match's results, one look: PvP's Return to lobby wore
-   the plain white of the other buttons while a bot match's Back to menu
-   and a raid's Return to menu wore the leave button's red edge (D10). */
+/* One way out of a match's results, one look (D10): PvP's Return to
+   lobby, a bot match's Back to menu and a raid's Return to menu are the
+   red block with white words every way out is (leave.css, 6 Dec). */
 :root[data-ui="poster"]
   #arena-overlay#arena-overlay.is-sheet
   .result-actions
   button#return {
-  background: var(--paper);
-  color: #d01836;
-  box-shadow: inset 0 0 0 2px #d01836;
+  background: var(--leave-fill, var(--hot-fill));
+  color: var(--leave-ink, #fff);
+  box-shadow: none;
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .result-actions
+  button#return:is(:hover:not(:disabled), :focus-visible, :active) {
+  background: var(--leave-fill-press, var(--hot-fill));
+}
+:root[data-ui="poster"]
+  #arena-overlay#arena-overlay.is-sheet
+  .result-actions
+  button#return
+  :is(svg, span) {
+  color: var(--leave-ink, #fff);
 }
 
 /* ── The results' last old-look pieces (audit C08, C09, C10, C41) ── */
