@@ -1471,3 +1471,49 @@ to Shadopus's ink for it), a design question for a later pass.
 Hard to the stronger Auralynx, Voltkit and Glacelle, and sit at about 40 -
 42% there on one seed or both; they are the balance pass's to retune on top
 of this, not the kit review's.
+
+## Duels after the kit review (2026-12-05)
+
+The kit review (above) left Tidefin, Mystowl, Lumoth and Duskveil at about
+40 - 42% on Hard and Lumoth at 37% for the expert bot, with Cindrake near
+the top of Expert's band. This pass moves only their `DUEL_TUNING` factors,
+so 2v2, free-for-all, raids and the Spire are unchanged.
+
+| Champion | `DUEL_TUNING` before | After |
+| -------- | -------------------- | ----- |
+| Tidefin  | 1 (unlisted)         | 1.04  |
+| Mystowl  | 1 (unlisted)         | 1.02  |
+| Lumoth   | 1 (unlisted)         | 1.04  |
+| Duskveil | 1 (unlisted)         | 1.03  |
+| Cindrake | 0.978                | 0.954 |
+
+**How it was measured.** Bot round robins on the real server Arena with the
+kit review in, random PvP courts (`RR_COURTS=1`), the expert bot without
+look-ahead (`EXPERT_OFF=lookAhead`) and Hard, 48 games a pairing (816 games a
+champion a level), on seeds 5000 and 91000. A first try at 3 - 4% up for
+the four and 2.5% down for Cindrake put all five inside both bands; 5 - 6.5%
+up and 4% down overshot (Mystowl 58.9% on Hard, Cindrake 41.7%), so the
+bots move a lot for a few percent. Mystowl, which gained most, then took
+2% instead of 3%, and Tidefin, which gained least, 4%.
+
+| Champion | Expert 5000  | Expert 91000 | Hard 5000    | Hard 91000   |
+| -------- | ------------ | ------------ | ------------ | ------------ |
+| Tidefin  | 39.8 → 45.5% | 40.3 → 43.8% | 41.7 → 46.4% | 43.3 → 49.0% |
+| Mystowl  | 41.9 → 48.5% | 44.5 → 47.1% | 41.4 → 52.7% | 46.0 → 49.3% |
+| Lumoth   | 37.3 → 45.3% | 37.3 → 45.2% | 41.5 → 48.4% | 40.0 → 48.0% |
+| Duskveil | 39.6 → 48.9% | 43.3 → 46.8% | 42.6 → 48.3% | 43.6 → 50.6% |
+| Cindrake | 62.4 → 56.4% | 63.7 → 54.9% | 55.8 → 50.4% | 57.7 → 49.3% |
+
+The whole roster, before → after:
+
+| Level and seed | Range before | Range after  | Spread (sd) |
+| -------------- | ------------ | ------------ | ----------- |
+| Expert, 5000   | 37.3 - 62.4% | 40.2 - 59.8% | 7.7 → 5.3   |
+| Expert, 91000  | 37.3 - 63.7% | 37.5 - 61.8% | 7.6 → 5.6   |
+| Hard, 5000     | 41.4 - 55.8% | 42.9 - 54.8% | 5.0 → 2.8   |
+| Hard, 91000    | 40.0 - 57.7% | 43.3 - 55.8% | 5.0 → 2.8   |
+
+All 18 champions are inside Expert's 35 - 65% and Hard's 42 - 58% on both
+seeds. The closest to an edge are Pyranda for the expert bot (40.2% and
+37.5%; 49.3% and 48.4% on Hard) and Shadopus on Hard (42.9% and 43.3%),
+which no factor here touches.
