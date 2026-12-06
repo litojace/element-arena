@@ -321,6 +321,20 @@ for (const lang of ["es", "vi", "zh-Hans", "ja", "ko"] as Locale[])
           ),
       );
       expect(cut, "words cut").toEqual([]);
+      // A pet's power reads on one line (no word broken in a narrow card).
+      const lines = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLElement>(".pet-card-power")].map(
+          (e) => [
+            e.textContent,
+            Math.round(
+              e.getBoundingClientRect().height /
+                parseFloat(getComputedStyle(e).lineHeight || "14"),
+            ),
+          ],
+        ),
+      );
+      for (const [name, n] of lines)
+        expect(n, `${name} on one line`).toBeLessThanOrEqual(1);
       expect(errors).toEqual([]);
     } finally {
       await context.close();

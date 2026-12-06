@@ -401,7 +401,7 @@ function mineBody(view: PetsView, d: PetsData) {
         `pets:${species}`,
       )
     : "";
-  return `<div class="pet-cards" role="group" aria-label="${t("progress.pets.mine")}">${mine.map((s) => speciesCard(s, v, d)).join("")}${adoptCard}</div>${powerPanel(species, d, "mine")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have: owned.length, total: all.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${owned.map((s) => skinTile(s, v, d)).join("")}${moreTile}</div>`;
+  return `<div class="pet-cards${adoptCard ? " has-more" : ""}" role="group" aria-label="${t("progress.pets.mine")}">${mine.map((s) => speciesCard(s, v, d)).join("")}${adoptCard}</div>${powerPanel(species, d, "mine")}<h3 class="pet-skins-head"><span>${t("progress.pets.skins", { pet: esc(PETS[species].name) })}</span><small class="ui-note">${t("progress.pets.ownedCount", { have: owned.length, total: all.length })}</small></h3><div class="ui-grid fit-grid pet-grid" style="--cols:4">${owned.map((s) => skinTile(s, v, d)).join("")}${moreTile}</div>`;
 }
 
 export function petsBody(
