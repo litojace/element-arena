@@ -1834,6 +1834,18 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
       look: { entrance: "galaxy-entrance", victory: "galaxy-victory" },
     });
     Object.assign(w.__plazaWorld.bodyOf("nova"), { x: me.x + 110, y: me.y });
+    // The most particles Nova has had in the air, counted every frame from
+    // the moment it joins: the burst lasts about a second, and the looks
+    // below come 100 ms to a second apart, after another wait.
+    w.__novaMost = 0;
+    const count = () => {
+      const b: any = [...w.__plaza.others.values()].find(
+        (x: any) => x.name === "Nova",
+      );
+      w.__novaMost = Math.max(w.__novaMost, b?.sfx?.particles.length ?? 0);
+      requestAnimationFrame(count);
+    };
+    requestAnimationFrame(count);
   });
   const nova = () =>
     page.evaluate(() => {
@@ -1851,6 +1863,40 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
           }
         : null;
     });
+  /** Why nothing shows, for a failure's message: Nova as the Plaza has it,
+   *  who stands nearer (effects go to you and the nearest five), whether an
+   *  Orb Shower is on (every quarter hour on the real clock) and whether
+   *  the Plaza is drawing at all. Both tries of 6 Dec's full run failed
+   *  here with "Received: 0" and no more (#1019). */
+  const why = () =>
+    page.evaluate(() => {
+      const w = window as any,
+        P = w.__plaza.P;
+      const b: any = [...w.__plaza.others.values()].find(
+        (x: any) => x.name === "Nova",
+      );
+      const far = (o: any) => Math.round(Math.hypot(o.x - P.x, o.y - P.y));
+      return JSON.stringify({
+        nova: b
+          ? {
+              greeted: !!b.greeted,
+              sprite: !!b.img?.sprite,
+              greetWaiting: !!b.sfx?.greet,
+              particles: b.sfx?.particles.length ?? null,
+              most: w.__novaMost,
+              fullFx: w.__plaza.fullFx().has(b),
+              far: far(b),
+              sinceArrivedMs: Math.round(performance.now() - (b.arrived ?? 0)),
+            }
+          : null,
+        othersFar: [...w.__plaza.others.values()]
+          .map(far)
+          .sort((a: number, c: number) => a - c),
+        shower: document.querySelector("#pz-event")?.className,
+        clock: new Date().toISOString(),
+        health: w.__plaza.health(),
+      });
+    });
   await expect
     .poll(async () => (await nova())?.greeted, { timeout: 15_000 })
     .toBe(true);
@@ -1858,10 +1904,25 @@ test("the Plaza plays skins' effects, entrances and victories", async ({
     entrance: "galaxy-entrance",
     victory: "galaxy-victory",
   });
-  // Its entrance burst (and the skin's landing) is in the air.
+  // Its entrance burst (and the skin's landing) is in the air, or was a
+  // moment ago.
   await expect
-    .poll(async () => (await nova())?.particles ?? 0, { timeout: 10_000 })
-    .toBeGreaterThan(0);
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const w = window as any;
+          const b: any = [...w.__plaza.others.values()].find(
+            (x: any) => x.name === "Nova",
+          );
+          return Math.max(w.__novaMost, b?.sfx?.particles.length ?? 0);
+        }),
+      { timeout: 10_000 },
+    )
+    .toBeGreaterThan(0)
+    .catch(async (e: Error) => {
+      e.message += `\n${await why()}`;
+      throw e;
+    });
   await snap(page, info, "plaza-skin-entrance-844x390");
   // A dance plays the victory finale.
   await page.waitForTimeout(1500);
