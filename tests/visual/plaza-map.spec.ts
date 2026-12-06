@@ -419,7 +419,12 @@ async function settled(
     stillFor = 0,
     still = false;
   const trail: string[] = [];
-  for (let i = 0; i < 280 && !still; i++) {
+  // 70 s by the clock (280 looks 250 ms apart, as it was meant): on a
+  // slowed page each look also waits for the page to answer, so 280 looks
+  // took minutes and the test's own timeout ended it without a word
+  // (#1019). Now a walk that never stands still fails with its trail.
+  const started = Date.now();
+  for (let i = 0; Date.now() - started < 70_000 && !still; i++) {
     await page.waitForTimeout(250);
     const b = await server();
     const frame = await page.evaluate(() => (window as any).__walkFrame ?? 0);
@@ -439,7 +444,11 @@ async function settled(
 test("on a slow device a Go walk stops where it was going", async ({
   page,
 }) => {
-  test.setTimeout(150_000);
+  // Two walks, each up to 30 s to start and 70 s to stand still, after the
+  // frame-rate readings. It ran 54 s to 2.5 min on CI's runners in the
+  // week to 6 Dec, and three runs in seventeen reached the old 150 s on
+  // commits where nothing about the walk had changed (#1019).
+  test.setTimeout(300_000);
   const errors = await openPlaza(page);
   // Slowed to about 10 frames a second, whatever the machine: 4x here (60
   // fps), less on a CI runner that already draws the Plaza slowly. A fixed
