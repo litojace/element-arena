@@ -1,6 +1,7 @@
 import { WORLD_ART } from "../../../packages/shared/src/world-art";
 import { ARENAS, RULES, type CourtLayout } from "@arena/shared";
 import { COURT_ART } from "./courts";
+import { withBgInk } from "./bg-ink";
 
 /**
  * The duel courts' plumbing (Bamboo Dojo, Lily Marsh, Sweet Kitchen, Toy Box:
@@ -379,7 +380,7 @@ function grade(c: Ctx, warm: number, vignette: number) {
 
 /** Paint a court's floor as laid out: everything but its blocks (see paintCourtBlock). */
 export function paintCourtFloor(c: Ctx, id: CourtId, layout: CourtLayout) {
-  COURT_ART[id].floor(c, layout);
+  withBgInk(c, () => COURT_ART[id].floor(c, layout));
 }
 
 /** How much room a block's picture has around its footprint (for chips and the gem's glow). */
@@ -408,7 +409,7 @@ export function paintCourtBlock(
 ) {
   c.save();
   c.translate(-(foot.x - BLOCK_PAD), -(foot.y - BLOCK_PAD));
-  COURT_ART[id].block(c, foot, index, shifting);
+  withBgInk(c, () => COURT_ART[id].block(c, foot, index, shifting));
   c.restore();
 }
 
@@ -422,7 +423,7 @@ export const STANDS = 96;
  * here, so it's free to be crowds, sea or walls.
  */
 export function paintCourtStands(c: Ctx, id: CourtId) {
-  COURT_ART[id].stands(c);
+  withBgInk(c, () => COURT_ART[id].stands(c));
 }
 
 /**
@@ -481,7 +482,7 @@ export const SURROUND_STRIPS = [
  * apron and the world beyond the stands are drawn over it.
  */
 export function paintCourtSurround(c: Ctx, id: CourtId) {
-  COURT_ART[id].surround(c);
+  withBgInk(c, () => COURT_ART[id].surround(c));
 }
 /**
  * The far side of each court above its stands, a W×COURT_BEYOND picture
@@ -489,7 +490,7 @@ export function paintCourtSurround(c: Ctx, id: CourtId) {
  * and under the badge, so it's baked once at 1× and kept soft.
  */
 export function paintCourtBeyond(c: Ctx, id: CourtId) {
-  COURT_ART[id].beyond(c);
+  withBgInk(c, () => COURT_ART[id].beyond(c));
 }
 
 /**
@@ -520,5 +521,5 @@ export const paintKit = {
 export type Light = [number, number, number, number, string];
 
 export function paintCourtApron(c: Ctx, id: CourtId) {
-  COURT_ART[id].apron(c);
+  withBgInk(c, () => COURT_ART[id].apron(c));
 }

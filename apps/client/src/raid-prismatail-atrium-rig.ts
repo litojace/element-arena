@@ -13,6 +13,7 @@
  * - the light layer over the raiders (still under skill effects and the HUD):
  *   sunbeams, chimes, sparks, flares and the Blinded marker.
  */
+import { withBgInk } from "./bg-ink";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import { addCanvasTexture } from "./canvas-texture";
@@ -65,7 +66,7 @@ function atlas(scene: Phaser.Scene) {
   canvas.width = packed.width;
   canvas.height = Math.max(1, packed.height);
   const ctx = canvas.getContext("2d");
-  if (ctx) paintAtrium(ctx, packed.spots, Q);
+  if (ctx) withBgInk(ctx, () => paintAtrium(ctx, packed.spots, Q));
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, ATRIUM_ATLAS, canvas);
   for (const s of packed.spots)

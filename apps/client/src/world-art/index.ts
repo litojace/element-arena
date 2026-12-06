@@ -4,6 +4,7 @@
  * boss floors paint the same courts, under their summit grade.
  */
 import type { Ctx, Part, WorldPainter } from "./kit";
+import { withBgInk } from "../bg-ink";
 import { coliseum } from "./coliseum";
 import { lagoon } from "./lagoon";
 import { lanternYard } from "./lantern-yard";
@@ -34,7 +35,7 @@ export type RaidWorldId = keyof typeof RAID_WORLDS;
 export const WORLD_DENSITY = 0.45;
 
 export function paintRaidWorld(c: Ctx, id: RaidWorldId, part: Part) {
-  RAID_WORLDS[id].paint(c, part);
+  withBgInk(c, () => RAID_WORLDS[id].paint(c, part));
   if (part === "all") finishPainting(c);
 }
 

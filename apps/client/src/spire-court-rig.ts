@@ -16,6 +16,7 @@
  *    through the effects engine.
  * Floor 10 keeps its raid's court; only the sky (the darkest) shows round it.
  */
+import { withBgInk } from "./bg-ink";
 import type Phaser from "phaser";
 import {
   SPIRE_FLOORS,
@@ -69,7 +70,7 @@ export function prepareSpireCourt(scene: Phaser.Scene, v: SpireCourtView) {
     const ctx = canvas.getContext("2d");
     if (ctx) {
       ctx.setTransform(k, 0, 0, k, -S.x * k, -S.y * k);
-      paintSpireSky(ctx, spireZoneTheme(v.zone), v.floor);
+      withBgInk(ctx, () => paintSpireSky(ctx, spireZoneTheme(v.zone), v.floor));
     }
     const texture = addCanvasTexture(scene.textures, sky, canvas);
     // Four bands round the court (each reaches 4 px under it: no seams).
@@ -97,7 +98,7 @@ export function prepareSpireCourt(scene: Phaser.Scene, v: SpireCourtView) {
     canvas.width = packed.width;
     canvas.height = packed.height;
     const ctx = canvas.getContext("2d");
-    if (ctx) paintSpireAtlas(ctx, packed.spots, k);
+    if (ctx) withBgInk(ctx, () => paintSpireAtlas(ctx, packed.spots, k));
     // A plain image source (canvas-texture.ts): no pixel read-back.
     const texture = addCanvasTexture(scene.textures, key, canvas);
     for (const s of packed.spots)
@@ -339,7 +340,9 @@ export const spireFloorId = (v: SpireCourtView) => `spire-z${v.zone}`;
 export const isSpireFloorId = (id: string) => /^spire-z\d+$/.test(id);
 /** Paint a Spire floor texture (1600 × 900 world px, context pre-scaled). */
 export function paintSpireFloorId(ctx: CanvasRenderingContext2D, id: string) {
-  paintSpireFloor(ctx, spireZoneTheme(Number(id.slice(7)) || 1));
+  withBgInk(ctx, () =>
+    paintSpireFloor(ctx, spireZoneTheme(Number(id.slice(7)) || 1)),
+  );
 }
 /** The boss floor's court: its raid's picture, with the summit grade. */
 export const SPIRE_SUMMIT_FLOOR = "spire-summit";

@@ -9,6 +9,7 @@
  * and goes away with it. Images are drawn in the order they are placed this
  * frame; the stage's own lines draw over them.
  */
+import { withBgInk } from "./bg-ink";
 import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
 
@@ -99,7 +100,7 @@ export function pieceAtlas(
   canvas.width = packed.width;
   canvas.height = packed.height;
   const ctx = canvas.getContext("2d");
-  if (ctx) paintSpots(ctx, packed.spots);
+  if (ctx) withBgInk(ctx, () => paintSpots(ctx, packed.spots));
   if (scene.textures.exists(key)) scene.textures.remove(key);
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, key, canvas);

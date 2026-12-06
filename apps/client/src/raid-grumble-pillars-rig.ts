@@ -13,6 +13,7 @@
  * rubble lie on the floor. Low draws no crystal light, no glint and half the
  * dust and stones; reduced motion swaps instantly, with no flicker or glint.
  */
+import { withBgInk } from "./bg-ink";
 import type Phaser from "phaser";
 import { addCanvasTexture } from "./canvas-texture";
 import {
@@ -48,7 +49,7 @@ function atlas(scene: Phaser.Scene) {
   canvas.width = packed.width;
   canvas.height = Math.max(1, packed.height);
   const ctx = canvas.getContext("2d");
-  if (ctx) paintPillars(ctx, packed.spots, PILLAR_K);
+  if (ctx) withBgInk(ctx, () => paintPillars(ctx, packed.spots, PILLAR_K));
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, PILLAR_ATLAS, canvas);
   for (const s of packed.spots)

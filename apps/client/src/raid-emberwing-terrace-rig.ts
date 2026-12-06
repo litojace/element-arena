@@ -13,6 +13,7 @@
  * glow on the burning ground; reduced motion holds every flame, glow and
  * the feather still (no flicker or bobbing) and skips the grounding flash.
  */
+import { withBgInk } from "./bg-ink";
 import type Phaser from "phaser";
 import type { Snapshot } from "@arena/shared";
 import { EMBERWING as E } from "../../../packages/shared/src/raid";
@@ -57,7 +58,7 @@ function atlas(scene: Phaser.Scene) {
   canvas.width = packed.width;
   canvas.height = Math.max(1, packed.height);
   const ctx = canvas.getContext("2d");
-  if (ctx) paintTerrace(ctx, packed.spots, TERRACE_Q);
+  if (ctx) withBgInk(ctx, () => paintTerrace(ctx, packed.spots, TERRACE_Q));
   // A plain image source (canvas-texture.ts): no pixel read-back.
   const texture = addCanvasTexture(scene.textures, TERRACE_ATLAS, canvas);
   for (const s of packed.spots)

@@ -11,6 +11,7 @@
  * line; the typed entry point is plaza-screen.ts.
  */
 import { BATTLE_GROUND_FLAT } from "../ground";
+import { fullInk, withBgInk } from "../bg-ink";
 import { CHAT_EMOTES } from "../../../../packages/shared/src/chat";
 import { photoIdOf } from "../../../../packages/shared/src/avatars";
 import { avatarSrc } from "../portraits";
@@ -463,6 +464,9 @@ export function openPlaza(options) {
   bg.height = GH;
   function paintBg() {
     const g = bg.getContext("2d");
+    withBgInk(g, () => paintBgOn(g));
+  }
+  function paintBgOn(g) {
     g.setTransform(1, 0, 0, 1, GM, GM);
     seed = 11;
     // grass: soft gradient, painterly dabs, tufts, clover, little flowers,
@@ -3257,7 +3261,7 @@ export function openPlaza(options) {
     g.translate(w / 2, h / 2);
     g.scale(z, z);
     g.translate(-P.x, -(P.y - 50));
-    drawWorld(g, T, true);
+    withBgInk(g, () => drawWorld(g, T, true));
     const people = [...others.values()]
       .filter(
         (n) => !n.bot && Math.abs(n.x - P.x) < 300 && Math.abs(n.y - P.y) < 200,
@@ -4592,7 +4596,7 @@ export function openPlaza(options) {
       c.height = Math.ceil((y1 - y0) * k);
       const cg = c.getContext("2d");
       cg.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
-      paintHurdle(cg, seg);
+      withBgInk(cg, () => paintHurdle(cg, seg));
       pic = { c, x0, y0, w: x1 - x0, h: y1 - y0 };
       hurdlePics.set(i, pic);
     }
@@ -6461,11 +6465,18 @@ export function openPlaza(options) {
       ),
       ...liveDrawables(g, time, vx0, vx1),
       ...BODIES().map((b) =>
-        spot(b.x, b.y, 12, 84, () => drawBody(g, b, time, photo), {
-          z: b.z || 0,
-          sw: 44,
-          name: b === P ? "me" : "body",
-        }),
+        spot(
+          b.x,
+          b.y,
+          12,
+          84,
+          () => fullInk(g, () => drawBody(g, b, time, photo)),
+          {
+            z: b.z || 0,
+            sw: 44,
+            name: b === P ? "me" : "body",
+          },
+        ),
       ),
       // Pets stand on the ground beside their people, sorted with them.
       ...petsNear().map((b) =>
@@ -6474,7 +6485,8 @@ export function openPlaza(options) {
           b.pet.y,
           8,
           50,
-          () => b.pet.draw(g, time, reduced, low || !b.petRig),
+          () =>
+            fullInk(g, () => b.pet.draw(g, time, reduced, low || !b.petRig)),
           {
             sw: 24,
             name: b === P ? "my-pet" : "their-pet",
@@ -7049,7 +7061,7 @@ export function openPlaza(options) {
     ctx.translate(NW / 2, NH / 2);
     ctx.scale(Z, Z);
     ctx.translate(-cam.x, -cam.y);
-    drawWorld(ctx, T);
+    withBgInk(ctx, () => drawWorld(ctx, T));
     ctx.restore();
     const vg = ctx.createRadialGradient(
       NW / 2,
