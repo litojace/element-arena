@@ -432,12 +432,88 @@ for (const size of [
   });
 }
 
+/**
+ * The dock walk's record, for a failure on CI only (#1019, 6 Dec): it reached
+ * the dock's end and 800 ms later the server's copy stood 20-60 px back
+ * toward the bank, which no machine here reproduces. Each stick the server
+ * took (its stamp, where it was placed, the lead), each rewind (the body
+ * before and after), and every 100 ms both copies of you and how far the
+ * browser's step clock trails the real one. Printed only when it fails.
+ */
+async function recordDockWalk(page: Page) {
+  await page.evaluate(() => {
+    const w = window as any,
+      world = w.__plazaWorld,
+      log: unknown[] = (w.__dockWalk = []),
+      r = (n: number) => Math.round(n * 10) / 10,
+      me = () => world.visitors.get("local"),
+      t0 = Date.now();
+    // The lead is a clock offset: printed as its change since the first stick.
+    let lead0: number | null = null;
+    const keep = (e: unknown) => {
+      log.push(e);
+      if (log.length > 400) log.shift();
+    };
+    const input = world.input.bind(world);
+    world.input = (key: string, dx: unknown, dy: unknown, timing: any) => {
+      const ok = input(key, dx, dy, timing),
+        v = me(),
+        q = v?.queue.at(-1);
+      keep({
+        k: "stick",
+        ms: Date.now() - t0,
+        // dx, dy: the stick; t: the browser's step clock; at: when the
+        // server plays it; lead: its change since the walk began.
+        dx,
+        dy,
+        t: timing?.t,
+        at: q ? r(q.at - t0) : null,
+        movedTo: world.movedTo === null ? null : r(world.movedTo - t0),
+        lead: v?.lead == null ? null : r(v.lead - (lead0 ??= v.lead)),
+      });
+      return ok;
+    };
+    const rewind = world.rewind.bind(world);
+    world.rewind = (v: any, m: any) => {
+      const before = { x: r(v.body.x), y: r(v.body.y) };
+      const ok = rewind(v, m);
+      keep({
+        k: "rewind",
+        ms: Date.now() - t0,
+        at: r(m.at - t0),
+        movedTo: r(world.movedTo - t0),
+        stick: [m.x, m.y],
+        before,
+        after: { x: r(v.body.x), y: r(v.body.y) },
+      });
+      return ok;
+    };
+    setInterval(() => {
+      const b = world.bodyOf("local"),
+        P = w.__plaza?.P;
+      keep({
+        k: "pos",
+        ms: Date.now() - t0,
+        server: { x: r(b.x), y: r(b.y) },
+        browser: P ? { x: r(P.x), y: r(P.y) } : null,
+      });
+    }, 100);
+  });
+}
+const dockWalkLog = (page: Page) =>
+  page.evaluate(() =>
+    ((window as any).__dockWalk ?? [])
+      .map((e: unknown) => JSON.stringify(e))
+      .join("\n"),
+  );
+
 test("Fish walks you out onto the dock, facing the water, and the line goes out near the pond's middle", async ({
   page,
 }, info) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await openPlaza(page);
   await toPond(page, errors);
+  await recordDockWalk(page);
   // Pressed from the bank, a little way from the dock.
   await enter(page);
   const local = () =>
@@ -475,7 +551,10 @@ test("Fish walks you out onto the dock, facing the water, and the line goes out 
   // And it stays there (you're not walking on past it).
   await page.waitForTimeout(800);
   const after = await local();
-  expect(onDockEnd(after), `server at ${JSON.stringify(after)}`).toBe(true);
+  expect(
+    onDockEnd(after),
+    `server at ${JSON.stringify(after)}\n${await dockWalkLog(page)}`,
+  ).toBe(true);
   // Still fishing, and the cast works from the dock.
   await expect(page.locator("#pz-fishhud")).toBeVisible();
   await cast(page);
