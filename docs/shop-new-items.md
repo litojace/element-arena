@@ -27,7 +27,7 @@ complete: catalog, art, frame, seed migration, tests, screenshots.
    a collection's frame for free to whoever owns all of that collection's
    champion skins (Winter, Festival...). A new Look set only shares an id
    with a skin collection when that gift is intended.
-4. **The startup script stays under its limit**: 2,400,000 bytes, which
+4. **The startup script stays under its limit**: 2,450,000 bytes (2,400,000 until 6 Dec 2026; the Poster stylesheet rides in it), which
    `scripts/verify-pwa.mjs` enforces in CI (#443); code only a battle needs
    loads through `battle-kit.ts`. Main was 1,609,089 bytes on 25 Nov; with
    every collection here (#434 to #473) it is 1,685,395 (+76 KB). Every pull

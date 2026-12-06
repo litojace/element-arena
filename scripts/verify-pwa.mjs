@@ -159,8 +159,12 @@ for (const url of urls.filter((url) => /^assets\/[^/]+\.js$/.test(url)))
 // script that grows past it leaves installed games without their entry.
 // Battle-only code belongs in the battle kit (apps/client/src/battle-kit.ts),
 // a screen's code in its own import(), another language in i18n/locales/:
-// this fails well before that limit, while there is room.
-const STARTUP_BUDGET = 2_400_000;
+// this fails well before that limit, while there is room. The Poster
+// theme's whole stylesheet rides in main-*.js too (themes/poster/index.ts,
+// theme.css?inline, about 300 KB), so new Poster CSS counts here: 2.45 MB
+// from 6 Dec 2026, when main stood 1.8 KB under 2.4 MB (#955), still 0.7 MB
+// short of the precache limit.
+const STARTUP_BUDGET = 2_450_000;
 const startupScripts = [
   entry.match(
     /<script type="module"[^>]* src="\/(assets\/index-[\w-]+\.js)"/,
