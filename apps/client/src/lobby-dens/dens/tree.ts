@@ -335,7 +335,7 @@ ${[
     .join("");
 
   return svg(
-    `${ceiling}${wall}${wallShade}${ivy}${windowArt}${drawing}${shelf}${lights}${ground(floor + rug)}${trunk}${ladder}${placed(cushion, [360, 716], [440, 497], 0.8)}${placed(crate, [1214, 694], [1020, 497], 0.8)}${plant(1520, 700, 0.8, "#c97a3d", -1.1)}${motes}`,
+    `${ceiling}${wall}${wallShade}${ivy}${windowArt}${drawing}${shelf}${lights}${ground(floor + rug)}${trunk}${ladder}${placed(cushion, [360, 716], [440, 497], 0.8)}${placed(crate, [1214, 694], [1020, 497], 0.8)}${plant(1548, 500, 0.66, "#c97a3d", -1.1)}${motes}`,
     {
       w: "#e2cfa2",
       wd: "#8a6a3c",

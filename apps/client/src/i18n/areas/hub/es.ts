@@ -175,6 +175,9 @@ const lines: Lines<typeof hub> = {
   "hub.ready.waiting": "esperando respuesta",
   "hub.party.bar.aria":
     "Tu grupo: quién está, quién puede unirse, ronda de listos",
+  "hub.party.chip.show": "Ver tu grupo ({n}/4)",
+  "hub.party.chip.hide": "Recoger tu grupo",
+  "hub.party.chip.rejoin": "La sala de tu líder está abierta: vuelve ya",
   "hub.party.rejoin": "Volver a la sala",
   "hub.party.leave": "Salir del grupo",
   "hub.party.size": "Grupo · {n}/4",

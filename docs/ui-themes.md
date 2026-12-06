@@ -253,11 +253,12 @@ game was yellow):
     panel), and the room's chat in a match and over a whole-screen sheet
     (a raid's briefing and results, a round's break). Beside the boss's name, its phase (or the floor's
     wave) is a square ink label with cream words, never under 11 px.
-  - **On a scene that is always light, ink:** the Lobby's stage is always
-    its element colour, and every element colour is light, where cream
-    words read at 1.0–2.4:1 (`poster-contrast.spec.ts` doesn't count the
-    outline). So the Lobby's INVITE is a bare plus and word in ink,
-    no card, no outline (5.2:1 or more); under a finger the seat's dashed
+  - **The Lobby's INVITE** is a bare plus and word drawn like the gear:
+    cream, a 2 px ink outline (the balance's, which `poster-contrast.spec.ts`
+    measures the word against) and the hard drop, no card and no ink pill
+    (owner, 5 Dec: "the word needs no ink box … try the settings button's
+    style"). The stage stands in a den now, light wood or a dark deck, where
+    plain ink vanished. Under a finger it turns gold and the seat's dashed
     outline shows (owner, 29 Nov: "do the INVITE tiles"). The top bar's
     balance is the one exception (owner, 29 Nov: option F, no pill; 4 Dec:
     "P1" and "X2"): the coin is the game's one coin ("One coin", below) with the

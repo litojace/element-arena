@@ -254,8 +254,8 @@ ${[322, 350]
 <path d="M92 330c0-12 4-16 14-16h84c10 0 14 4 14 16Z" fill="${PAPER}" ${K} stroke-width="3"/><path d="M98 322h100" ${K} stroke-opacity=".25" stroke-width="2"/><path d="M136 314h14v16h-14Z" fill="${GOLD}" ${K} stroke-width="2.5"/><path d="M138 330l-6 26M148 330l6 22" ${K} stroke-width="7" stroke-linecap="round"/><path d="M138 330l-6 26M148 330l6 22" stroke="${GOLD}" stroke-width="3.5" stroke-linecap="round"/>
 <g transform="translate(228 330)"><path d="M-16 0c-6-8-6-22 0-30 8-10 24-10 32 0 6 8 6 22 0 30Z" fill="${HOT}" ${K} stroke-width="3"/><path d="M-9 -24c0-6 4-8 9-8s9 2 9 8-4 10-9 10-9-4-9-10Z" fill="${PAPER}" ${K} stroke-width="2"/><circle cx="-4" cy="-24" r="2.4" fill="${INK}"/><circle cx="4" cy="-24" r="2.4" fill="none" ${K} stroke-width="1.5"/><path d="M-12 -8c6 4 18 4 24 0" fill="none" stroke="${GOLD}" stroke-width="3" stroke-linecap="round"/><path d="M-12 -18c-2 6-2 10 0 14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" stroke-linecap="round"/></g>
 ${[
-  [124, 500, -8],
-  [168, 506, 6],
+  [124, 490, -8],
+  [168, 496, 6],
 ]
   .map(
     ([x, y, a]) =>

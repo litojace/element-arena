@@ -241,6 +241,13 @@ export class FighterRig {
   /** Height/width of the ground plane skin rings lie on. The fitting room's
    * floor is flatter than the arena's, so its preview sets its own. */
   groundFlat: number = WORLD_ART.groundY;
+  /**
+   * The edges of the canvas this rig draws on, in its world (the Lobby's
+   * stage, shop-preview.ts): particles fade out as they near them instead
+   * of being sliced at the edge (owner, 5 Dec: "lẹm"). Unset in a match,
+   * where the court has room.
+   */
+  fadeBounds?: { x0: number; y0: number; x1: number; y1: number };
   /** Rig units from the feet line down to this champion's ground (ground.ts):
    * where its shadow and aura lie, so its floor effects (skin rings, the
    * ultimate-ready ring, entrance and victory floors) lie there too. */
@@ -1712,8 +1719,27 @@ export class FighterRig {
     // ---- Update and draw particles.
     for (const p of this.particles) stepParticle(p, dt);
     this.particles = this.particles.filter((p) => p.age < p.life);
-    for (const p of this.particles)
-      drawAnyParticle(p.behind ? this.under : g, p, 1 - p.age / p.life);
+    const bounds = this.fadeBounds;
+    for (const p of this.particles) {
+      let fade = 1 - p.age / p.life;
+      if (bounds) {
+        // Room for the particle itself (grown, and its halo), then 28 units
+        // to fade over.
+        // Effects' particles carry FxParticle's shaping (skins/skin-fx.ts).
+        const fx = p as Particle & { grow?: number; glow?: boolean };
+        const reach = p.size * Math.max(1, fx.grow ?? 1) * (fx.glow ? 3 : 1.5);
+        const room =
+          Math.min(
+            p.x - bounds.x0,
+            bounds.x1 - p.x,
+            p.y - bounds.y0,
+            bounds.y1 - p.y,
+          ) - reach;
+        fade *= Math.max(0, Math.min(1, room / 28));
+        if (fade <= 0) continue;
+      }
+      drawAnyParticle(p.behind ? this.under : g, p, fade);
+    }
     // ---- Duskveil's wisps orbit; dizzy stars circle a fainted head.
     if (this.character === "duskveil" && state !== "defeat")
       for (let i = 0; i < 2; i++) {
