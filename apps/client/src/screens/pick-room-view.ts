@@ -73,6 +73,65 @@ export interface PickRoomData {
   low: boolean;
   /** The skill whose words are open (a phone shows them on a tap). */
   skillOpen?: SkillSlot | "combo";
+  /**
+   * The pets your side brings, by seat id (yours, and a 2v2 teammate's):
+   * none for a seat without one. Never another side's.
+   */
+  pets?: Record<string, PickPet>;
+  /** The seat whose pet note is open (a tap on its pet). */
+  petOpen?: string;
+}
+
+/**
+ * A pet on your side (owner, 6 Dec 2026: "a small icon while picking a
+ * champion, right before a match"). Its power works only when no enemy
+ * is a person (docs/pets.md): `on` here, `company` against people,
+ * `asleep` without a plan.
+ */
+export interface PickPet {
+  /** Its face, in the skin it wears (pet-art.ts; "" while that loads). */
+  art: string;
+  /** The skin's name (the species' own for its Classic look). */
+  name: string;
+  species: string;
+  /** Its rarity, for the ring (a `--r-*` token). */
+  rarity: RarityName;
+  power: { name: string; text: string };
+  state: "on" | "company" | "asleep";
+}
+
+/** A pet's state in words (the dot says "on" alone). */
+function petState(p: PickPet) {
+  return p.state === "on"
+    ? t("hub.pick.pet.on")
+    : p.state === "company"
+      ? t("hub.pick.pet.company")
+      : t("progress.pets.powerAsleep");
+}
+
+/** The pet on a seat's pick, as a small face: a tap opens its note. */
+function petChip(s: RoomSeat, pet: PickPet | undefined, open: boolean) {
+  if (!pet) return "";
+  const label = t("hub.pick.pet.aria", {
+    player: s.name,
+    pet: pet.name,
+    state: petState(pet),
+  });
+  return `<button type="button" class="pr-pet${pet.state === "on" ? " is-on" : ""}" data-rarity="${pet.rarity}" data-pick-pet="${esc(s.id)}" aria-expanded="${open}" aria-label="${esc(label)}" title="${esc(label)}"><span class="pr-pet-face">${pet.art}</span>${pet.state === "on" ? '<i class="pr-pet-dot" aria-hidden="true"></i>' : ""}</button>`;
+}
+
+/** The open pet's note, under its side's seats: what it does this match. */
+function petNote(d: PickRoomData) {
+  const id = d.petOpen;
+  const pet = id ? d.pets?.[id] : undefined;
+  if (!id || !pet) return "";
+  const why =
+    pet.state === "on"
+      ? t("hub.pick.pet.onNote")
+      : pet.state === "company"
+        ? t("hub.pick.pet.companyNote")
+        : t("hub.pick.pet.asleepNote");
+  return `<button type="button" class="pr-pet-note is-${pet.state}" data-pick-pet="${esc(id)}" aria-live="polite"><b class="pr-pet-name">${esc(pet.name)}${pet.name === pet.species ? "" : ` <small>${esc(pet.species)}</small>`}</b><span class="pr-pet-state">${esc(petState(pet))}</span><span class="pr-pet-power"><b>${esc(pet.power.name)}</b> ${esc(pet.power.text)}</span><small class="pr-pet-why">${esc(why)}</small></button>`;
 }
 
 const PADLOCK =
@@ -91,7 +150,7 @@ function state(s: RoomSeat, random = false) {
 }
 
 /** A player on one of the two sides: their pick large, their name under it. */
-function seat(s: RoomSeat, random = false) {
+function seat(s: RoomSeat, random = false, pet = "") {
   // Roulette: nobody picks; every seat is a "?" until the match deals.
   const p = random ? { hidden: true, locked: false } : s.pick;
   const fighter =
@@ -132,12 +191,14 @@ function seat(s: RoomSeat, random = false) {
   const el = fighter
     ? ` style="--el:var(--el-${fighter.element.toLowerCase()})"`
     : "";
-  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-art">${art}</span>${portrait}<span class="pr-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small>${state(s, random)}</span></div>`;
+  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-art">${art}</span>${portrait}${pet}<span class="pr-seat-text"><b>${s.host ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>` : ""}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small>${state(s, random)}</span></div>`;
 }
 
 /** The two sides: yours first (left), then the other (right). */
-function sides(d: RoomData) {
+function sides(d: RoomData, pick?: PickRoomData) {
   const me = d.seats.find((s) => s.me);
+  const pet = (s: RoomSeat) =>
+    petChip(s, pick?.pets?.[s.id], pick?.petOpen === s.id);
   if (d.mode === "teams") {
     const mine = me?.team ?? 0;
     return ([mine, mine === 0 ? 1 : 0] as const).map((side) => {
@@ -155,7 +216,7 @@ function sides(d: RoomData) {
       return {
         title: TEAM_NAMES[side],
         cls: `is-team-${side}`,
-        body: members.map((m) => seat(m)).join("") + open,
+        body: members.map((m) => seat(m, false, pet(m))).join("") + open,
       };
     });
   }
@@ -178,7 +239,7 @@ function sides(d: RoomData) {
     {
       title: t("hub.pick.yourSide"),
       cls: "is-team-0",
-      body: me ? seat(me, d.random) : "",
+      body: me ? seat(me, d.random, pet(me)) : "",
     },
     {
       title:
@@ -297,7 +358,7 @@ function clock(d: PickRoomData) {
 
 export function pickRoomMarkup(d: PickRoomData) {
   const r = d.room;
-  const [mine, theirs] = sides(r);
+  const [mine, theirs] = sides(r, d);
   const kicker = `${r.arcade ? `${esc(r.arcade.name)} · ` : ""}${firstTo(r.rounds)}`;
-  return `<section class="pick-room" data-room-mode="${r.mode}" aria-label="${esc(t("hub.room.aria", { mode: MODE_NAMES[r.mode] }))}"><header class="pr-top"><div class="pr-mode"><span class="pr-kicker">${kicker}</span><b class="pr-mode-name">${MODE_NAMES[r.mode]}</b></div>${clock(d)}<div class="pr-top-end"><div class="pr-menu">${more(r, { leave: false })}</div>${r.host && r.mode === "teams" ? `<button type="button" class="pr-shuffle" id="shuffle" data-room-shuffle aria-label="${t("hub.room.shuffle")}" title="${t("hub.room.shuffle")}">${menuIcon("shuffle")}</button>` : ""}<button type="button" class="pr-leave" id="leave" data-pick-leave aria-label="${t("fighters.room.leave")}" title="${t("fighters.room.leave")}">${menuIcon("leave")}</button></div></header><section class="pr-side ${mine.cls} is-mine" aria-label="${esc(mine.title)}"><h3 class="pr-side-title">${esc(mine.title)}</h3><div class="pr-seats">${mine.body}</div>${r.teamUp}</section><section class="pr-center${r.random ? " is-roulette" : ""}">${r.random ? roulette(d) : `${show(d)}${grid(d)}`}</section><section class="pr-side ${theirs.cls} is-theirs" aria-label="${esc(theirs.title)}"><h3 class="pr-side-title">${esc(theirs.title)}</h3><div class="pr-seats">${theirs.body}</div>${r.random ? "" : `<p class="pr-hidden-note">${t("hub.pick.hiddenNote")}</p>`}</section></section>`;
+  return `<section class="pick-room" data-room-mode="${r.mode}" aria-label="${esc(t("hub.room.aria", { mode: MODE_NAMES[r.mode] }))}"><header class="pr-top"><div class="pr-mode"><span class="pr-kicker">${kicker}</span><b class="pr-mode-name">${MODE_NAMES[r.mode]}</b></div>${clock(d)}<div class="pr-top-end"><div class="pr-menu">${more(r, { leave: false })}</div>${r.host && r.mode === "teams" ? `<button type="button" class="pr-shuffle" id="shuffle" data-room-shuffle aria-label="${t("hub.room.shuffle")}" title="${t("hub.room.shuffle")}">${menuIcon("shuffle")}</button>` : ""}<button type="button" class="pr-leave" id="leave" data-pick-leave aria-label="${t("fighters.room.leave")}" title="${t("fighters.room.leave")}">${menuIcon("leave")}</button></div></header><section class="pr-side ${mine.cls} is-mine" aria-label="${esc(mine.title)}"><h3 class="pr-side-title">${esc(mine.title)}</h3><div class="pr-seats">${mine.body}</div>${petNote(d)}${r.teamUp}</section><section class="pr-center${r.random ? " is-roulette" : ""}">${r.random ? roulette(d) : `${show(d)}${grid(d)}`}</section><section class="pr-side ${theirs.cls} is-theirs" aria-label="${esc(theirs.title)}"><h3 class="pr-side-title">${esc(theirs.title)}</h3><div class="pr-seats">${theirs.body}</div>${r.random ? "" : `<p class="pr-hidden-note">${t("hub.pick.hiddenNote")}</p>`}</section></section>`;
 }

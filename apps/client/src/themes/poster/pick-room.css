@@ -401,6 +401,139 @@
   color: var(--ink);
   text-shadow: none;
 }
+/* The pet your side brings (owner, 6 Dec 2026): its face on the pick's
+   upper corner, across from the player's portrait on the lower one, in a
+   ring of its skin's rarity; a green dot (--tx-ok) when its power works in
+   this match. No pet: nothing (a slot to fill would be one more control
+   beside the champion choice). Its tap area is 44 px; a teammate's
+   portrait, a report button, stays over it where the two meet. */
+:root[data-ui="poster"] .pr-pet {
+  --pet: calc(var(--badge) * 0.92);
+  position: absolute;
+  left: calc(5px + var(--seat-art) - var(--pet) * 0.7);
+  top: 2px;
+  display: block;
+  width: var(--pet);
+  height: var(--pet);
+  padding: 0;
+  border: 2px solid var(--rr, var(--r-common));
+  border-radius: 50%;
+  background: var(--ink-2);
+  box-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+  z-index: 1;
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="common"] {
+  --rr: var(--r-common);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="rare"] {
+  --rr: var(--r-rare);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="epic"] {
+  --rr: var(--r-epic);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="legendary"] {
+  --rr: var(--r-legendary);
+}
+:root[data-ui="poster"] .pr-pet[data-rarity="mythical"] {
+  --rr: var(--r-mythical);
+}
+:root[data-ui="poster"] .pr-pet::after {
+  content: "";
+  position: absolute;
+  inset: calc((var(--pet) - 44px) / 2 - 2px);
+}
+:root[data-ui="poster"] .pr-pet-face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .pr-pet-face svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .pr-pet-dot {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: max(8px, calc(var(--pet) * 0.32));
+  height: max(8px, calc(var(--pet) * 0.32));
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--tx-ok);
+}
+:root[data-ui="poster"] .pr-pet[aria-expanded="true"] {
+  outline: 2px solid var(--paper);
+  outline-offset: 1px;
+}
+:root[data-ui="poster"] .pr-pet:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+:root[data-ui="poster"] .pr-seat .pr-portrait {
+  z-index: 2;
+}
+/* Its note, under the side's seats: name, state, what its power does. */
+:root[data-ui="poster"] .pr-pet-note {
+  display: grid;
+  gap: 3px;
+  padding: 7px 9px 8px;
+  border: 2px solid var(--paper);
+  border-radius: 0;
+  background: var(--ink-3);
+  box-shadow: 4px 4px 0 #000;
+  color: var(--paper);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  animation: pr-drop 140ms ease-out both;
+}
+:root[data-ui="poster"] .pr-pet-name {
+  font: 700 calc(13px * var(--text-scale, 1)) / 1.2 var(--font-body);
+}
+:root[data-ui="poster"] .pr-pet-name small {
+  margin-left: 4px;
+  color: var(--ui-dim);
+  font-weight: 400;
+  font-size: calc(11px * var(--text-scale, 1));
+}
+:root[data-ui="poster"] .pr-pet-state {
+  justify-self: start;
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.15 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .pr-pet-note.is-on .pr-pet-state {
+  color: var(--tx-ok);
+}
+:root[data-ui="poster"] .pr-pet-power {
+  font: 400 calc(12px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+:root[data-ui="poster"] .pr-pet-note:not(.is-on) .pr-pet-power {
+  color: var(--ui-dim);
+}
+:root[data-ui="poster"] .pr-pet-why {
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+/* A short phone: the side is too narrow for the note's words (Spanish ran
+   past the screen's foot), so it floats wider over the bottom-left corner,
+   from the side's edge; a tap puts it away. */
+@media (max-height: 520px) {
+  :root[data-ui="poster"] .pr-pet-note {
+    position: fixed;
+    left: calc(var(--safe-left, 0px) + 12px);
+    bottom: max(8px, var(--safe-bottom, 0px));
+    z-index: 7;
+    width: min(300px, 50vw);
+    max-height: calc(100% - 140px);
+    overflow-y: auto;
+  }
+}
 /* Open seats (room-view.ts openSeat): a dashed slot to invite or switch. */
 :root[data-ui="poster"] .pick-room .room-seat.is-open {
   display: flex;
@@ -1382,7 +1515,8 @@
     transform: translateY(-6px);
   }
 }
-:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-skill-detail {
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-skill-detail,
+:root[data-ui="poster"]:where([data-motion="reduced"]) .pr-pet-note {
   animation: none;
 }
 
@@ -1536,6 +1670,11 @@
   :root[data-ui="poster"] .pr-seat .room-crown {
     left: calc(50% - 22px + 1px);
     right: auto;
+  }
+  :root[data-ui="poster"] .pr-pet {
+    --pet: 18px;
+    left: calc(50% + 22px - 14px);
+    top: 1px;
   }
   :root[data-ui="poster"] .pr-side.is-theirs .pr-seat .room-crown {
     left: calc(50% - 22px + 1px);

@@ -90,6 +90,15 @@ const lines: Lines<typeof hub> = {
   "hub.pick.cancel": "キャンセル",
   "hub.pick.randomSeat": "ランダムキャラ",
   "hub.pick.notReady": "準備中",
+  "hub.pick.pet.aria": "{player}のペット：{pet}。{state}",
+  "hub.pick.pet.on": "パワーON",
+  "hub.pick.pet.company": "癒やし枠",
+  "hub.pick.pet.onNote":
+    "相手側に人がいないから、パワーが効くよ。BOTも同じ種類のペットを連れてくるよ。",
+  "hub.pick.pet.companyNote":
+    "対人戦ではパワーはおやすみ。応援係として来てるよ。",
+  "hub.pick.pet.asleepNote":
+    "パワーはおやすみ中。ショップ → ペットで起こしてね。",
   "hub.mode.more": "参加・観戦",
   "hub.mode.more.hint": "部屋コード、名前など",
   "hub.play": "対戦",

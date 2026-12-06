@@ -90,6 +90,14 @@ const lines: Lines<typeof hub> = {
   "hub.pick.cancel": "취소",
   "hub.pick.randomSeat": "랜덤 캐릭터",
   "hub.pick.notReady": "준비 안 됨",
+  "hub.pick.pet.aria": "{player}의 펫: {pet}. {state}",
+  "hub.pick.pet.on": "능력 ON",
+  "hub.pick.pet.company": "그냥 동행",
+  "hub.pick.pet.onNote":
+    "상대편에 사람이 없어서 능력이 통해요. 봇도 같은 종류의 펫을 데려와요.",
+  "hub.pick.pet.companyNote":
+    "사람과 싸울 땐 능력이 쉬어요. 응원하러 온 거예요.",
+  "hub.pick.pet.asleepNote": "능력이 자는 중이에요. 상점 → 펫에서 깨워 주세요.",
   "hub.mode.more": "참가 또는 관전",
   "hub.mode.more.hint": "방 코드, 이름 등",
   "hub.play": "시작",
