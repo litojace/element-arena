@@ -82,24 +82,29 @@
   }
 }
 
-/* The host's crown (a room's host, a party's leader), everywhere it shows:
-   a gold block with an ink crown and a hard shadow, so who leads reads at
-   a glance (owner, 5 Dec 2026: "icon trưởng phòng màu nổi bật"). */
-:root[data-ui="poster"] :is(.room-crown, .lobby-crown, .party-crown),
+/* The host's crown (a room's host, a party's leader), everywhere it shows
+   (host-crown.ts): a bare gold crown with Poster's word edge, no block
+   behind it, so it reads on a card, a panel or the stage and covers
+   nothing (owner, 6 Dec 2026: "icon chủ phòng ... áp dụng toàn game lun
+   nha kể cả lobby"; before, 5 Dec, a gold block). Gold is who leads. */
+:root[data-ui="poster"] .host-crown,
+:root[data-ui="poster"]
+  :is(.room-crown, .lobby-crown, .party-crown, .rooms-crown),
 :root[data-ui="poster"] .lobby-layer .lobby-fighter-tag .lobby-crown {
-  display: inline-grid;
-  place-items: center;
-  width: 1.4em;
-  height: 1.4em;
-  margin-right: 0.35em;
+  display: inline;
+  flex: none;
+  width: auto;
+  height: auto;
+  margin: 0 0.3em 0 0;
   padding: 0;
   border-radius: 0;
-  background: var(--gold);
-  color: var(--ink);
-  box-shadow: 2px 2px 0 #000;
+  background: none;
+  color: var(--gold);
+  box-shadow: none;
   font-style: normal;
   font-weight: 400;
+  font-size: 1.1em;
   line-height: 1;
-  vertical-align: -0.25em;
-  text-shadow: none;
+  vertical-align: 0;
+  text-shadow: var(--bare-word-edge);
 }
