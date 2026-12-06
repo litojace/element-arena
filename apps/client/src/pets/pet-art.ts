@@ -1545,15 +1545,30 @@ function accessoryIn(
  * The skin's particles in the Shop (CSS moves them: pets.css). Each is a
  * small shape around the pet; the battle draws its own (pet-follow.ts).
  */
+/** Where a skin's particles show round it (art units), in turn. */
+export const PET_PARTICLE_SPOTS: readonly (readonly [number, number])[] = [
+  [18, 40],
+  [82, 34],
+  [24, 70],
+  [78, 64],
+  [50, 18],
+];
+/** How many particles a skin with an effect shows. */
+export const petParticleCount = (skin: PetSkin) =>
+  skin.effect ? (skin.rarity === "epic" ? 4 : 5) : 0;
+/**
+ * One particle's picture alone, centred on (0, 0) within ±6 units (pets/
+ * pet-fx.ts paints it for the canvases), or none for a skin without one.
+ */
+export function petParticleSvg(skin: PetSkin, i: number) {
+  if (!skin.effect) return "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 -6 12 12">${particleShape(skin.effect, skin.colors, i)}</svg>`;
+}
 function particle(effect: PetEffect, c: PetColors, i: number) {
-  const spots = [
-    [18, 40],
-    [82, 34],
-    [24, 70],
-    [78, 64],
-    [50, 18],
-  ];
-  const [x, y] = spots[i % spots.length];
+  const [x, y] = PET_PARTICLE_SPOTS[i % PET_PARTICLE_SPOTS.length];
+  return `<g class="pet-particle" style="--i:${i}" transform="translate(${x} ${y})"><g>${particleShape(effect, c, i)}</g></g>`;
+}
+function particleShape(effect: PetEffect, c: PetColors, i: number) {
   const tone = i % 2 ? c.trim : light(c.accent, 0.3);
   const shape = (() => {
     switch (effect) {
@@ -1577,7 +1592,7 @@ function particle(effect: PetEffect, c: PetColors, i: number) {
         return `<path d="M-1 2 V-4 L3 -5 V0" stroke="${tone}" stroke-width="1.4" fill="none"/><circle cx="-2.4" cy="2.2" r="1.8" fill="${tone}"/>`;
     }
   })();
-  return `<g class="pet-particle" style="--i:${i}" transform="translate(${x} ${y})"><g>${shape}</g></g>`;
+  return shape ?? "";
 }
 
 /* ---------------------------------------------------------------- the svg */
@@ -2165,8 +2180,31 @@ export function petLayers(
 ${bodyDefs(c, id)}
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
-  return { defs, layers };
+  // Its feet on the ground (y 92), whatever its drawing's own feet say.
+  const drop = PET_STAND_DROP[skin.species];
+  return {
+    defs,
+    layers: drop
+      ? layers.map(
+          ([name, svg]) =>
+            [name, `<g transform="translate(0 ${drop})">${svg}</g>`] as const,
+        )
+      : layers,
+  };
 }
+
+/**
+ * How far each species' drawing is moved down to stand on the ground (art
+ * units; the ground at y 92). Sproutling's drawn feet end at 89.5, so it
+ * stood 2.5 units over its shadow everywhere, a gap the owner saw (6 Dec);
+ * Quillpup's end at 93.25 and Shellkin's at 91.5, on it. Its skeleton
+ * moves with it (pet-rig.ts skeletonFor).
+ */
+export const PET_STAND_DROP: Record<PetSpecies, number> = {
+  sproutling: 2.5,
+  quillpup: 0,
+  shellkin: 0,
+};
 
 /**
  * A Shellkin's shadow is its shell's on the floor, the same shape in every
@@ -2236,7 +2274,7 @@ export function petSvg(skin: PetSkin, o: PetSvgOptions) {
   const fx =
     o.fx && skin.effect
       ? `<g class="pet-particles" aria-hidden="true">${Array.from(
-          { length: skin.rarity === "epic" ? 4 : 5 },
+          { length: petParticleCount(skin) },
           (_, i) => particle(skin.effect!, c, i),
         ).join("")}</g>`
       : "";

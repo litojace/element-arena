@@ -302,8 +302,9 @@ const stageRig = (page: Page) =>
 // Owner, 5 Dec: "trong shop pet cứng đờ, tay chân body mắt mũi bộ phận cơ
 // thể ko cử động được sinh động như ở ngoài plaza". The stage's pet moves
 // part by part as in the Plaza (screens/pet-stage-rig.ts): it breathes and
-// blinks standing on its floor, turns to show a side, and a flier takes off
-// and lands; a Shellkin stays on the ground.
+// blinks standing on its floor, hops facing you (never a turn to its side,
+// owner, 6 Dec), and a flier takes off and lands; a Shellkin stays on the
+// ground.
 for (const size of SIZES)
   test(`the stage's pet moves part by part, like the Plaza's (${size.name})`, async ({
     browser,
@@ -340,22 +341,19 @@ for (const size of SIZES)
       expect((await stageRig(page))!.sum).not.toBe(a.sum);
       await settle(page);
       await snap(page, info, `pets-rig-${size.name}-standing`);
-      // Its side.
+      // A hop: it faces you all through it, never a turn to its side
+      // (owner, 6 Dec).
       await page.evaluate(() =>
-        (window as any).__petStage.act({
-          kind: "turn",
-          view: "side",
-          flip: false,
-          seconds: 3,
-        }),
+        (window as any).__petStage.act({ kind: "trick", trick: "hop" }),
       );
-      await expect
-        .poll(() =>
-          page.evaluate(() => (window as any).__petStage.state().view),
-        )
-        .toBe("side");
-      await page.waitForTimeout(300);
-      await snap(page, info, `pets-rig-${size.name}-side`);
+      const views = new Set<string>();
+      for (let i = 0; i < 10; i++) {
+        views.add(
+          await page.evaluate(() => (window as any).__petStage.state().view),
+        );
+        await page.waitForTimeout(120);
+      }
+      expect([...views]).toEqual(["front"]);
       // A flight: up off its floor, wings beating, then down again.
       await page.evaluate(() =>
         (window as any).__petStage.act({ kind: "fly", seconds: 2 }),
@@ -401,3 +399,53 @@ for (const size of SIZES)
       await context.close();
     }
   });
+
+// Owner, 6 Dec: Sproutling stood over its shadow, a gap under its feet in
+// the Lobby, the Plaza, the Shop and matches. Every skin's feet, in every
+// view, now reach the ground at y 92 (pets/pet-art.ts PET_STAND_DROP): all
+// of them draw from the same art, so this holds wherever a pet shows.
+test("every pet's feet reach the ground in every view", async ({ page }) => {
+  test.setTimeout(120_000);
+  await openLobby(page);
+  const out: string[] = await page.evaluate(async () => {
+    const { petFeet } = await import("/pet-feet.ts");
+    return petFeet();
+  });
+  expect(out.length).toBeGreaterThan(50);
+  for (const row of out) {
+    const feetY = Number(row.split(" ")[2]);
+    expect(feetY, row).toBeGreaterThanOrEqual(91);
+    expect(feetY, row).toBeLessThanOrEqual(94);
+  }
+});
+
+// Owner, 6 Dec: pets read soft, their outlines jagged, on a phone. The
+// stage paints its pet as finely as it shows on the screen: on a 3×
+// phone, at least as many pixels a unit as its canvas has.
+test("the stage's pet is painted as finely as a 3× phone shows it", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    deviceScaleFactor: 3,
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await shopServer(page, { pets: { skins: [], active: null } });
+    await openPets(page);
+    await page.click('[data-pet-species="sproutling"]');
+    await expect(page.locator(".pet-stage-show .pet-art")).toHaveClass(
+      /is-rigged/,
+    );
+    const s = await page.evaluate(() => (window as any).__petStage.state());
+    expect(s.need, "the canvas's px a unit").toBeGreaterThan(3);
+    expect(s.res, "painted px a unit").toBeGreaterThanOrEqual(
+      Math.min(6.4, s.need - 0.05),
+    );
+  } finally {
+    await context.close();
+  }
+});

@@ -22,7 +22,6 @@ import {
 } from "../../../../packages/shared/src/pets";
 import { PET_VIEWS, colorNumber, petShadowSpan, type PetView } from "./pet-art";
 import {
-  PET_PART_SCALE,
   PET_TEXTURE as TEXTURE,
   paintPetParts,
   paintPetViews,
@@ -671,11 +670,13 @@ export class PetFollower {
     let i = 0;
     for (const part of partsInOrder(parts, this.anim, this.order)) {
       const bone = mats[part.layer];
+      // (Art units per texture px: whatever it was painted at.)
+      const u = part.w / part.image.width;
       const m = mul(bone ? mul(base, bone) : base, [
-        1 / PET_PART_SCALE,
+        u,
         0,
         0,
-        1 / PET_PART_SCALE,
+        u,
         part.x,
         part.y,
       ]);

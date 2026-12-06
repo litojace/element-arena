@@ -35,7 +35,12 @@ import type {
   PetSkin,
   PetSpecies,
 } from "../../../../packages/shared/src/pets";
-import { PET_VIEWS, type PetLayerName, type PetView } from "./pet-art";
+import {
+  PET_STAND_DROP,
+  PET_VIEWS,
+  type PetLayerName,
+  type PetView,
+} from "./pet-art";
 
 /* ------------------------------------------------------------- matrices */
 
@@ -348,7 +353,16 @@ export function boneOf(layer: PetLayerName): PetBone {
  * head or body (on the body where the head is hidden: a Shellkin's back).
  */
 export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
-  const base = SKELETONS[skin.species][view];
+  // Moved down with its drawing (pet-art.ts PET_STAND_DROP).
+  const drop = PET_STAND_DROP[skin.species];
+  const base = drop
+    ? (Object.fromEntries(
+        Object.entries(SKELETONS[skin.species][view]).map(([b, bone]) => [
+          b,
+          { ...bone!, pivot: [bone!.pivot[0], bone!.pivot[1] + drop] },
+        ]),
+      ) as Skeleton)
+    : SKELETONS[skin.species][view];
   const acc = skin.accessory;
   // A dewdrop on its leaf sways with its sprout.
   const carrier: PetBone =
@@ -369,10 +383,12 @@ export function skeletonFor(skin: PetSkin, view: PetView = "front"): Skeleton {
             number,
           ])
         : from) || base[carrier]!.pivot;
+  const accPivot: [number, number] =
+    pivot === base[carrier]!.pivot ? pivot : [pivot[0], pivot[1] + drop];
   return {
     ...base,
-    accBack: { pivot, parent: carrier },
-    accFront: { pivot, parent: carrier },
+    accBack: { pivot: accPivot, parent: carrier },
+    accFront: { pivot: accPivot, parent: carrier },
   };
 }
 /** Parents before children: the order to work out each bone's matrix. */

@@ -2347,8 +2347,11 @@ export function openPlaza(options) {
     for (const b of list) b.petRig = !near || near.has(b);
     return list;
   }
-  /** What a tapped pet does, in turn. */
-  const TAP_TRICKS = ["hop", "spin", "cheer", "giggle"];
+  /**
+   * What a tapped pet does, in turn: never a spin round (owner, 6 Dec:
+   * the hop is good, the turn isn't needed).
+   */
+  const TAP_TRICKS = ["hop", "cheer", "giggle"];
   let tapTrick = 0;
   /** The rest of the way after `target`, and where it ends. */
   const MOVE_KEYS = [
