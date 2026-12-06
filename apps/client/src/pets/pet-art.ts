@@ -9,6 +9,7 @@
  * species and sit on its own anchors (the head's top, the neck, the back
  * or the shell).
  */
+import { thinStrokes } from "../outline-demo";
 import {
   PET_SKIN_BY_ID,
   type PetAccessory,
@@ -2165,7 +2166,12 @@ export function petLayers(
 ${bodyDefs(c, id)}
 <radialGradient id="${id("glow")}"><stop offset="0" stop-color="${skin.glow ?? c.trim}" stop-opacity=".75"/><stop offset="1" stop-color="${skin.glow ?? c.trim}" stop-opacity="0"/></radialGradient>
 </defs>`;
-  return { defs, layers };
+  return {
+    defs,
+    layers: layers.map(
+      ([k, svg]) => [k, thinStrokes(svg, 2)] as (typeof layers)[number],
+    ),
+  };
 }
 
 /**

@@ -1,3 +1,4 @@
+import { thinStrokes } from "./outline-demo";
 import {
   creatureProfile,
   profileViewBox,
@@ -1348,6 +1349,9 @@ export function creatureSvgRenderer(
           .filter((p) => !omit.includes(p))
           .map(group)
           .join("")}</g>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`;
+    return thinStrokes(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${viewBox}">${defs}<g stroke="${stroke}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">${content}</g></svg>`,
+      3,
+    );
   };
 }
