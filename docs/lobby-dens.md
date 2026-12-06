@@ -108,7 +108,7 @@ earned in the game, not real money.
   with a piece or two of its own. `woodFloor`, `floorShade` and
   `wallShade` already are. Inside 0–1600 × 0–720 a den looks as before,
   and the picker's thumbnails still show only that box. Check a den with
-  `npx tsx scripts/den-render.mts <folder> <den>`: the whole drawing with
+  `PW_CHROMIUM=<chrome> npx tsx scripts/den-render.mts <folder> <den>`: the whole drawing with
   its guides, and the camera's views.
 - **Nothing stands on the floor in front of the party** (owner, 4 Dec:
   "hạn chế đặt items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía

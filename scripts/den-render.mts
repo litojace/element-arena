@@ -5,7 +5,7 @@
 import { chromium } from "playwright";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-const root = "/home/user/element-arena";
+const root = new URL("..", import.meta.url).pathname.replace(/\/$/, "");
 const out = process.argv[2];
 const dens = (
   process.argv[3] ?? "club,locker,tree,dojo,beach,cabin,roof,space"
@@ -24,9 +24,9 @@ const VIEWS = [
   { name: "667-p4", w: 667, h: 375, feet: 238, count: 4 },
   { name: "1440-p4", w: 1440, h: 900, feet: 760, count: 4 },
 ];
-const browser = await chromium.launch({
-  executablePath: "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
-});
+const browser = await chromium.launch(
+  process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {},
+);
 const page = await browser.newPage({ viewport: { width: 1200, height: 650 } });
 for (const den of dens) {
   const mod = await import(
