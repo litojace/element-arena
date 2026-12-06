@@ -7,9 +7,9 @@
  *
  * Cheap for a crowd of forty: one picture (painted once per skin,
  * pets/pet-paint.ts) and one shadow each, depth-sorted with everyone else
- * (plaza-depth.ts). No particles or glows: a skin's rarity shows in the
- * picture, and in a match. With Reduce motion it stands still beside its
- * person; it still follows them. It keeps out of what is solid, as its
+ * (plaza-depth.ts). A skin's glow and particles show here too
+ * (pets/pet-fx.ts: a few small pictures a frame). With Reduce motion it
+ * stands still beside its person; it still follows them. It keeps out of what is solid, as its
  * person does: never in the pond or a wall. Like its person it shows its
  * face walking down, its back walking up and its side walking across
  * (plaza-view.ts), and its face again once it stands a moment.
@@ -21,6 +21,7 @@ import {
 import { TIER_COLORS } from "../../../../packages/shared/src/cosmetic-tier";
 import { plazaCollide } from "../../../../packages/shared/src/plaza";
 import {
+  PET_PAINT_RES,
   PET_TEXTURE,
   paintPet,
   paintPetParts,
@@ -28,6 +29,12 @@ import {
   type PetParts,
 } from "../pets/pet-paint";
 import { PET_VIEWS, petShadowSpan, type PetView } from "../pets/pet-art";
+import {
+  drawPetGlow,
+  drawPetParticles,
+  paintPetFx,
+  type PetFx,
+} from "../pets/pet-fx";
 import {
   stepPlazaView,
   type PlazaView,
@@ -159,6 +166,8 @@ export class PlazaPet {
   /** Which way it shows itself (plaza-view.ts: as its person does). */
   view: PetView = "front";
   private heading: PlazaViewState = {};
+  /** Its skin's glow and particles (pets/pet-fx.ts), once painted. */
+  private fx?: PetFx;
   /** Its parts, to move like a fighter (pets/pet-rig.ts); once asked for. */
   private parts?: PetParts;
   private partsAsked = false;
@@ -186,6 +195,7 @@ export class PlazaPet {
       void paintPet(skin, view).then((c) => {
         if (c) this.art[view] = c;
       });
+    void paintPetFx(skin).then((fx) => (this.fx = fx));
   }
   /** Its parts are painted: it moves part by part (not with Reduce motion or at Low). */
   get rigged() {
@@ -369,7 +379,14 @@ export class PlazaPet {
     if (!art || !Number.isFinite(this.x)) return;
     if (!reduced && !flat && !this.partsAsked) {
       this.partsAsked = true;
-      void paintPetParts(this.skin).then((p) => {
+      // On a sharp screen, as finely as the fighters' pictures (plaza-
+      // sprite.ts spriteScale: 2× past 1.25): about 5 px a Plaza px each.
+      void paintPetParts(
+        this.skin,
+        (typeof devicePixelRatio === "number" ? devicePixelRatio : 1) > 1.25
+          ? PET_PAINT_RES[1]
+          : PET_PAINT_RES[0],
+      ).then((p) => {
         if (!p) return;
         this.parts = p;
         this.anim.reset(this.flip, this.view);
@@ -424,6 +441,18 @@ export class PlazaPet {
       sx *= q.sx;
       sy *= q.sy;
     }
+    // Its skin's glow behind it and particles round it (pets/pet-fx.ts),
+    // standing still with Reduce motion or as one picture (Low).
+    const still = reduced || !rig,
+      fxLift = (lift * 100) / s;
+    if (this.fx) {
+      g.save();
+      g.translate(this.x, this.y);
+      g.scale(s / 100, s / 100);
+      g.translate(-50, -92);
+      drawPetGlow(g, this.skin, this.fx, time, still, fxLift);
+      g.restore();
+    }
     g.save();
     g.translate(this.x, this.y - lift);
     if (tilt) g.rotate(tilt);
@@ -449,6 +478,14 @@ export class PlazaPet {
       g.drawImage(art, 0, 0, PET_TEXTURE, PET_TEXTURE, -s / 2, -s * 0.92, s, s);
     }
     g.restore();
+    if (this.fx) {
+      g.save();
+      g.translate(this.x, this.y);
+      g.scale(s / 100, s / 100);
+      g.translate(-50, -92);
+      drawPetParticles(g, this.fx, time, still, fxLift);
+      g.restore();
+    }
     if (this.tagT > 0) this.drawTag(g, lift);
   }
   /**

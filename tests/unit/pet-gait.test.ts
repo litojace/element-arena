@@ -19,18 +19,19 @@ const run = (g: PetGait, going: boolean, seconds: number, reduced = false) => {
     g.step(going, 1 / 60, reduced);
 };
 
-// Owner, 5 Dec: Sproutling and Quillpup fly while their champion moves and
-// land when it stops; Shellkin walks on the ground.
+// Owner, 5 Dec: Sproutling flies while its champion moves and lands when
+// it stops; Shellkin walks on the ground. Quillpup flew until 6 Dec ("nhím
+// sao mà bay đc"): it walks too.
 describe("how a pet gets about (pet-gait.ts)", () => {
   it("is decided by species, for every skin", () => {
     expect(PETS.sproutling.flies).toBe(true);
-    expect(PETS.quillpup.flies).toBe(true);
+    expect(PETS.quillpup.flies).toBe(false);
     expect(PETS.shellkin.flies).toBe(false);
     for (const s of PET_SKINS) expect(petFlies(s)).toBe(PETS[s.species].flies);
   });
 
   it("a flier takes off as its person goes and lands when they stop", () => {
-    const g = new PetGait(skin("pet-quillpup-classic"));
+    const g = new PetGait(skin("pet-sproutling-classic"));
     expect(g.air).toBe(0);
     run(g, true, 0.6);
     expect(g.air).toBeGreaterThan(0.95);

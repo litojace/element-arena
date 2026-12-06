@@ -555,9 +555,11 @@ test("back from the Lobby, your pet never blinks out", async ({ page }) => {
 // Owner, 5 Dec: "cho sproutling với quillpup bay được lúc di chuyển, xong
 // đáp xuống khi tướng ngưng đi. còn shellkin thì cho đi bộ dưới đất". A
 // flier flies after you while you walk (its shadow on the ground under it)
-// and lands when you stop, feet on its shadow; a Shellkin walks.
+// and lands when you stop, feet on its shadow; a Shellkin walks. Then, 6
+// Dec: "thôi giờ cho nó chạy ở dưới như rùa đi, vì nhím sao mà bay đc", so
+// the Quillpup walks too.
 for (const size of SIZES)
-  test(`fliers fly while you walk and land when you stop; a Shellkin walks (${size.name})`, async ({
+  test(`a Sproutling flies while you walk and lands when you stop; a Quillpup and a Shellkin walk (${size.name})`, async ({
     browser,
   }, info) => {
     test.setTimeout(120_000);
@@ -585,7 +587,7 @@ for (const size of SIZES)
             : null;
         });
       for (const [species, skin, flies] of [
-        ["quillpup", "pet-quillpup-cometking", true],
+        ["quillpup", "pet-quillpup-cometking", false],
         ["sproutling", "pet-sproutling-sakura", true],
         ["shellkin", "pet-shellkin-captain", false],
       ] as const) {
