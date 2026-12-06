@@ -155,10 +155,8 @@ for (const size of SIZES)
             "aria-label",
             "Leave the room",
           );
-          // Leaving is red (owner, 6 Nov): the icon and its outline (a
-          // border, or in Poster a ring drawn inside the masthead's ink
-          // block). Red by its hue: the old look's pink and Poster's red
-          // both are; white or the element colour are not.
+          // Leaving is red (owner, 6 Nov; one red block since 6 Dec,
+          // themes/poster/leave.css): a red fill with a white icon.
           expect(
             await picker.locator("#leave").evaluate((el) => {
               const rgb = (c: string) => {
@@ -171,18 +169,13 @@ for (const size of SIZES)
                 const [r, g, b] = rgb(c);
                 return r >= 200 && r - g >= 80 && r - b >= 60;
               };
-              const cs = getComputedStyle(el);
-              const outline =
-                parseFloat(cs.borderTopWidth) > 0
-                  ? cs.borderTopColor
-                  : (cs.boxShadow.match(/(rgba?|oklch|color)\([^)]*\)/)?.[0] ??
-                    "transparent");
+              const white = (c: string) => rgb(c).every((v) => v >= 245);
               return {
-                icon: red(getComputedStyle(el.querySelector("svg")!).color),
-                outline: red(outline),
+                fill: red(getComputedStyle(el).backgroundColor),
+                icon: white(getComputedStyle(el.querySelector("svg")!).color),
               };
             }),
-          ).toEqual({ icon: true, outline: true });
+          ).toEqual({ fill: true, icon: true });
         } else {
           // The pick room: your side, the middle, their side, side by side
           // and in sight; the old seats column and roster are gone.

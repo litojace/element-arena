@@ -24,6 +24,9 @@ export interface TitleTagOptions {
    *  titles over heads have (plaza-title-art.ts), so they read on any
    *  ground. The paint, effect and stars are the same. */
   scene?: boolean;
+  /** In a narrow box (a reward card, a preview's plate): a long title goes
+   *  onto a second line, each line painted in full, never cut to "…". */
+  wrap?: boolean;
 }
 
 /**
@@ -49,7 +52,7 @@ export function titleTag(
       tier === "legendary" || tier === "mythic"
         ? '<i aria-hidden="true">✦</i>'
         : "",
-    cls = `title-tag${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}${options.scene ? " is-scene" : ""}`,
+    cls = `title-tag${options.fit ? " is-fit" : ""}${options.still ? " is-still" : ""}${options.scene ? " is-scene" : ""}${options.wrap ? " is-wrap" : ""}`,
     words = esc(titleName(title));
   // On a scene the outline is a copy of the words drawn under them (an
   // outline on the painted letters would be painted too, to their box).
