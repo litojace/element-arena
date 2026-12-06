@@ -133,9 +133,11 @@ export async function playMode(page: Page, mode: string) {
   await expect(page.locator(".play-modes")).toHaveCount(0);
 }
 /** The Play panel (join or watch by code, start a private room): PLAY's
- * Private room tile. */
+ * Rooms tile, then Code (rooms-browser.ts). */
 export async function openPlayPanel(page: Page) {
   await playMode(page, "room");
+  await page.click(".rooms-screen [data-rooms-code]");
+  await expect(page.locator(".rooms-screen")).toHaveCount(0);
   await expect(page.locator("#join")).toBeVisible();
 }
 

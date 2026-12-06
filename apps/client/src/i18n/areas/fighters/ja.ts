@@ -151,7 +151,7 @@ const lines: Lines<typeof fighters> = {
 
   "fighters.shop": "ショップ",
   "fighters.wardrobe": "着替え",
-  "fighters.mode.label": "ショップか着替え",
+  "fighters.mode.label": "ショップ、着替え、マイペット",
   "fighters.sections": "ショップのコーナー",
   "fighters.section.today": "今日",
   "fighters.section.mythic": "神話の間",
@@ -218,6 +218,8 @@ const lines: Lines<typeof fighters> = {
     "ステージ{stage} · 次まで{wins}/{need}勝とレイド1回クリア。",
 
   "fighters.wardrobe.hint": "持ち物 · 試着してから装備",
+  "fighters.myPets": "マイペット",
+  "fighters.myPets.hint": "あなたのペット · 延長、着せ替え、連れて行く",
   "fighters.new": "NEW",
   "fighters.notForSale": "非売品",
   "fighters.deal.off": "今日だけ20%オフ",

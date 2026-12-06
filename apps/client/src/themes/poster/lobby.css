@@ -521,6 +521,12 @@
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
+/* A card's headline clears its kicker's band: an accent (SEIS AL DÍA) or a
+   Vietnamese mark (vietnamese.css) touched it (docs/ui-themes.md,
+   "Clearance"). */
+:root[data-ui="poster"] .lobby-layer .lobby-card > b {
+  margin-top: 0.1em;
+}
 :root[data-ui="poster"] .lobby-layer .lobby-card small {
   color: #333;
   font-family: var(--font-body);
