@@ -14,9 +14,9 @@
  *   unrelated beats, so it never repeats visibly, with a crown of arcs
  *   falling back into the bowl, beads of water running down them, spray and
  *   a soft mist;
- * - the gem: a cut stone (a table, eight crown facets and eight pavilion
- *   facets) turned in 3D and lit from the top left like everything on the
- *   Plaza, so its faces brighten and darken as it turns and a highlight
+ * - the gem: a cut stone (a table, crown facets and pavilion facets),
+ *   seen from above as the whole Plaza is, turned in 3D, lit from the top
+ *   left and cycling through the rainbow, so its faces brighten and darken as it turns and a highlight
  *   runs across them. It never shows an edge, as a card would.
  *
  * Graphics Low keeps the water flowing (fewer streams, no beads, spray,
@@ -408,8 +408,14 @@ const HALF = (() => {
     l = Math.hypot(...v);
   return v.map((x) => x / l);
 })();
-/** How far the gem leans toward you, so its table shows. */
-const TILT = 0.34;
+/**
+ * How far the gem's top leans toward you: the Plaza is seen from above, at
+ * about the angle the basin shows (its ellipse is 0.63 as tall as wide, so
+ * about 39°), so the table shows as an ellipse on top, the crown slopes
+ * away from it and the pavilion's point foreshortens below (owner, 6 Dec:
+ * the first cut looked seen from below).
+ */
+export const TILT = -0.62;
 
 /**
  * The faces the viewer sees at turn `spin`, back to front: each with its
@@ -453,9 +459,9 @@ export function gemFaces(spin: number) {
   return out.sort((a, b) => a.z - b.z);
 }
 
-/** The gem's colour: the Orb Shower's violet, drifting a little. */
+/** The gem's colour: the rainbow, turning slowly (owner, 6 Dec). */
 const gemHue = (t: number, reduced: boolean) =>
-  reduced ? 276 : 276 + 16 * Math.sin(t * 0.33);
+  reduced ? 276 : (t * 40) % 360;
 
 function gem(g, t: number, o: Opts) {
   const y = GEM_Y + (o.reduced ? 0 : Math.sin(t * 1.6) * 5),

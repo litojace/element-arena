@@ -31,6 +31,28 @@ describe("the fountain's gem", () => {
     }
   });
 
+  it("is seen from above, as the whole Plaza is: its table on top", () => {
+    for (const spin of turns) {
+      const faces = gemFaces(spin);
+      // The table (face 0) always shows, as a flattened ellipse.
+      const table = faces.find((f) => f.i === 0);
+      expect(table, `the table at turn ${spin}`).toBeDefined();
+      const xs = table!.pts.map((p) => p[0]),
+        ys = table!.pts.map((p) => p[1]);
+      const ratio =
+        (Math.max(...ys) - Math.min(...ys)) /
+        (Math.max(...xs) - Math.min(...xs));
+      expect(ratio).toBeGreaterThan(0.4);
+      expect(ratio).toBeLessThan(0.8);
+      // and sits above the rest of the stone.
+      const top = Math.max(...ys);
+      const below = faces
+        .filter((f) => f.i !== 0)
+        .flatMap((f) => f.pts.map((p) => p[1]));
+      expect(Math.max(...below)).toBeGreaterThan(top);
+    }
+  });
+
   it("moves its highlight across the facets as it turns", () => {
     const brightest = (spin: number) =>
       gemFaces(spin).reduce((a, b) => (b.shine > a.shine ? b : a)).i;
@@ -51,6 +73,11 @@ describe("the fountain's water", () => {
     // No exact repeat of the opening second within the minute.
     const first = h.slice(0, 10).join();
     for (let s = 1; s < 590; s++)
-      expect(h.slice(s, s + 10).map(String).join()).not.toBe(first);
+      expect(
+        h
+          .slice(s, s + 10)
+          .map(String)
+          .join(),
+      ).not.toBe(first);
   });
 });
