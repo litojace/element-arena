@@ -408,10 +408,13 @@
    beside the champion choice). Its tap area is 44 px; a teammate's
    portrait, a report button, stays over it where the two meet. */
 :root[data-ui="poster"] .pr-pet {
-  --pet: calc(var(--badge) * 0.92);
+  /* As big as the portrait on a phone (22 px), and right above it where
+     the pick is short (a 36 px pick at 667x375), so the two never cover
+     each other; on the pick's top corner where there is room. */
+  --pet: max(22px, calc(var(--badge) * 0.92));
   position: absolute;
   left: calc(5px + var(--seat-art) - var(--pet) * 0.7);
-  top: 2px;
+  top: min(2px, calc(5px + var(--seat-art) - var(--badge) + 2px - var(--pet)));
   display: block;
   width: var(--pet);
   height: var(--pet);

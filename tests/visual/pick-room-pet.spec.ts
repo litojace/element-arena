@@ -100,6 +100,7 @@ const chips = (page: Page) =>
       const hit = getComputedStyle(b, "::after");
       const seat = b.closest<HTMLElement>(".pr-seat")!;
       const art = seat.querySelector(".pr-seat-art")!.getBoundingClientRect();
+      const face = seat.querySelector(".pr-portrait")!.getBoundingClientRect();
       return {
         seat: seat.dataset.roomSeat,
         w: r.width,
@@ -112,6 +113,10 @@ const chips = (page: Page) =>
           x: r.left + r.width / 2 - art.right,
           y: r.top + r.height / 2 - art.top,
         },
+        // Never over the player's portrait (the two share the corner).
+        overPortrait:
+          Math.min(r.right, face.right) - Math.max(r.left, face.left) > 0.5 &&
+          Math.min(r.bottom, face.bottom) - Math.max(r.top, face.top) > 0.5,
         inside:
           r.left >= 0 &&
           r.top >= 0 &&
@@ -148,7 +153,9 @@ for (const size of SIZES)
       for (const c of got) {
         expect(c.drawn).toBe(true);
         expect(c.inside).toBe(true);
-        expect(c.w).toBeGreaterThanOrEqual(17);
+        // As big as the portrait on a phone (coordinator, 6 Dec: 20-22 px).
+        expect(c.w).toBeGreaterThanOrEqual(21.5);
+        expect(c.overPortrait).toBe(false);
         expect(c.hit[0]).toBeGreaterThanOrEqual(43.5);
         expect(c.hit[1]).toBeGreaterThanOrEqual(43.5);
         expect(Math.abs(c.corner.x)).toBeLessThan(c.w);
