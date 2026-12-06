@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   CHARACTERS,
+  maxHealth,
   ORB_SPOTS,
   RULES,
   packSnapshot,
@@ -22,9 +23,9 @@ function duel() {
   return a;
 }
 describe("healing orbs", () => {
-  it("first appears after the countdown plus orbFirst, then every interval", () => {
+  it("first appears after the countdown plus orbFirstPvp, then every interval", () => {
     const a = duel();
-    tick(a, RULES.orbFirst - 0.5);
+    tick(a, RULES.orbFirstPvp - 0.5);
     expect(a.orbs).toHaveLength(0);
     tick(a, 0.6);
     expect(a.orbs).toHaveLength(1);
@@ -32,7 +33,7 @@ describe("healing orbs", () => {
   });
   it("alternates spots in a duel and fills both in 2v2", () => {
     const a = duel();
-    tick(a, RULES.orbFirst + 0.1);
+    tick(a, RULES.orbFirstPvp + 0.1);
     const first = { x: a.orbs[0].x, y: a.orbs[0].y };
     tick(a, RULES.orbInterval);
     expect(a.orbs).toHaveLength(2);
@@ -42,15 +43,15 @@ describe("healing orbs", () => {
     ["a", "b", "c", "d"].forEach((id) => t.add(id, id));
     t.start();
     for (const p of t.players) t.acknowledgeInstructions(p.id);
-    tick(t, RULES.countdown + RULES.orbFirst + 0.2);
+    tick(t, RULES.countdown + RULES.orbFirstPvp + 0.2);
     expect(t.orbs).toHaveLength(ORB_SPOTS.length);
   });
   it("heals the closest hurt fighter by a share of full health, capped", () => {
     const a = duel();
-    tick(a, RULES.orbFirst + 0.1);
+    tick(a, RULES.orbFirstPvp + 0.1);
     const orb = a.orbs[0];
     const [one, two] = a.players;
-    const full = CHARACTERS.voltkit.health;
+    const full = maxHealth("voltkit", "duel");
     Object.assign(one, { x: orb.x, y: orb.y, hp: 40 });
     Object.assign(two, { x: orb.x + 30, y: orb.y, hp: 10 });
     a.tick();
@@ -61,7 +62,7 @@ describe("healing orbs", () => {
     expect(heal.owner).toBe("one");
     // Never above full health.
     const b = duel();
-    tick(b, RULES.orbFirst + 0.1);
+    tick(b, RULES.orbFirstPvp + 0.1);
     Object.assign(b.players[0], {
       x: b.orbs[0].x,
       y: b.orbs[0].y,
@@ -72,10 +73,10 @@ describe("healing orbs", () => {
   });
   it("shows whole HP for the first orb when topping up fractional health", () => {
     const a = duel();
-    tick(a, RULES.orbFirst + 0.1);
+    tick(a, RULES.orbFirstPvp + 0.1);
     const orb = a.orbs[0],
       one = a.players[0];
-    const full = CHARACTERS[one.character].health;
+    const full = maxHealth(one.character, "duel");
     Object.assign(one, { x: orb.x, y: orb.y, hp: full - 12.8 });
     const before = one.stats.healed ?? 0;
     a.stepOrbs();
@@ -90,7 +91,7 @@ describe("healing orbs", () => {
   });
   it("is left alone by a fighter at full health", () => {
     const a = duel();
-    tick(a, RULES.orbFirst + 0.1);
+    tick(a, RULES.orbFirstPvp + 0.1);
     const orb = a.orbs[0];
     Object.assign(a.players[0], { x: orb.x, y: orb.y });
     Object.assign(a.players[1], { x: 1500, y: 450 });
@@ -99,7 +100,7 @@ describe("healing orbs", () => {
   });
   it("clears at a new round and never appears in practice", () => {
     const a = duel();
-    tick(a, RULES.orbFirst + 0.1);
+    tick(a, RULES.orbFirstPvp + 0.1);
     expect(a.orbs.length).toBeGreaterThan(0);
     a.resetRound();
     expect(a.orbs).toHaveLength(0);
@@ -108,14 +109,14 @@ describe("healing orbs", () => {
     p.add("h", "H");
     p.add("t", "T");
     p.resetPractice();
-    tick(p, RULES.orbFirst + RULES.orbInterval + 1);
+    tick(p, RULES.orbFirstPvp + RULES.orbInterval + 1);
     expect(p.orbs).toHaveLength(0);
   });
 });
 describe("energy orbs", () => {
   it("every other orb charges the ultimate instead of healing", () => {
     const a = duel();
-    tick(a, RULES.orbFirst + 0.1);
+    tick(a, RULES.orbFirstPvp + 0.1);
     expect(a.orbs[0].kind).toBe("heal");
     tick(a, RULES.orbInterval);
     const energy = a.orbs[1];
@@ -130,7 +131,7 @@ describe("energy orbs", () => {
     a.tick();
     expect(a.orbs.some((o) => o.id === energy.id)).toBe(false);
     expect(one.ult).toBeCloseTo(10 + RULES.orbEnergy, 0);
-    expect(one.hp).toBe(CHARACTERS.voltkit.health);
+    expect(one.hp).toBe(maxHealth("voltkit", "duel"));
     const event = a.events.find(
       (e) => e.kind === "heal" && e.abilityId === "energy-orb",
     )!;
