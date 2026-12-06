@@ -100,6 +100,16 @@ earned in the game, not real money.
   own outline and shadow, so they read on a light wall and a night sky
   alike. `lobby-dens.spec.ts` lists small pieces above the line; look at
   a new den at 667×375, 844×390 and 915×412 before calling it done.
+- **Drawn past its box** (owner, 6 Dec: with a party the fighters stood on
+  the props). The Lobby's camera pulls back with a party ("The camera",
+  below), so every den is drawn from x −400 to 2000 and from y −300 to 1000
+  (`X0`, `X1`, `Y0`, `Y1` and `WIDE` in `kit.ts`): the wall, its bands and
+  the ceiling up to `Y0`, the floor and its seams down to `Y1`, each side
+  with a piece or two of its own. `woodFloor`, `floorShade` and
+  `wallShade` already are. Inside 0–1600 × 0–720 a den looks as before,
+  and the picker's thumbnails still show only that box. Check a den with
+  `PW_CHROMIUM=<chrome> npx tsx scripts/den-render.mts <folder> <den>`: the whole drawing with
+  its guides, and the camera's views.
 - **Nothing stands on the floor in front of the party** (owner, 4 Dec:
   "hạn chế đặt items ở đằng trước chỗ tướng sẽ đứng … đặt items ở đằng phía
   sau lưng hay hơn"). Four friends fill the stage from x 300 to 1300, their
@@ -112,7 +122,12 @@ earned in the game, not real money.
   corners too: an arcade or a pot in the far corner stands by the wall
   like the rest (owner, 5 Dec: the Clubhouse's arcade still stood out on
   the floor). `lobby-dens.spec.ts` holds every den to this, across the
-  whole drawing.
+  whole drawing. Since the camera (6 Dec), a party of four stands from x
+  180 to 1440 of the pulled-back den, with their feet at y 600, so what
+  stands on the floor (`placed()` with its foot at 470 or lower marks it
+  `.den-prop`) stands wholly left of 180 or right of 1440, the right side
+  first: the left lies under the menu. `lobby-floor-camera.spec.ts` checks
+  that no fighter covers one.
 - **Nothing hangs behind something it should hang in front of** (owner,
   4 Dec: the Clubhouse's flags ran behind its curtains). Look at each den
   alone at full size (1600 wide, the stage hidden) and check that a
@@ -181,6 +196,35 @@ earned in the game, not real money.
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
 
+## The camera
+
+With friends on the stage the fighters shrink to share it, and the room
+used to stay as it was behind them, so their feet came up to the wall's
+foot: Pal stood on the beanbag and Bo on the wainscot (owner, 6 Dec). Now
+the camera dollies back (`lobby-dens/camera.ts`):
+
+- **Alone** the den is drawn as before (xMidYMax slice).
+- **With friends** the drawing shrinks about the screen's bottom middle,
+  to 0.92, 0.85 and 0.8 for two, three and four, and rises so the
+  fighters' feet stand at y 600, on the rug, 140 in front of the wall and
+  100 in front of what stands at it. The room shrinks less than the
+  fighters (about 0.74 on a phone), so the far wall moves less than the
+  near party, as with a real camera. It never pulls back past what the den
+  draws: where the floor or a side would run out, it zooms out less.
+- **The move** is one CSS transform on the drawing (`lobby-dens.css`), 620
+  ms on the glide's ease-out, while the fighters glide to their places
+  (420 ms): the room settles just after them. Reduce motion and Low
+  graphics snap, as the glide does. Pets and the entrance stand in the
+  fighters' places, so on the same floor.
+- **What it costs:** `lobby-screen.ts` measures the middle fighter's shadow
+  once when the party changes size or the window does (`aimCamera`,
+  through offsets, so a glide still running doesn't count), never per
+  frame, never in a battle or while the Lobby is hidden. Nothing in the
+  drawing restyles: only its own transform changes.
+- `tests/unit/den-camera.test.ts` holds the numbers (feet on the floor,
+  never past the drawing); `tests/visual/lobby-floor-camera.spec.ts` the
+  Lobby at four sizes with one to four friends, and every den with four.
+
 ## What the motion costs
 
 Measured 4 Dec 2026 in headless Chrome at 844×390, 4× CPU slowdown, 10 s in
@@ -223,6 +267,8 @@ much as a full den.
 - `tests/unit/den-ink.test.ts`: the thin pen in every den, outlines kept.
 - `tests/multiplayer/party.test.ts`: the den each member chose reaches the
   party.
+- `tests/unit/den-camera.test.ts`, `tests/visual/lobby-floor-camera.spec.ts`:
+  the camera (above).
 - `tests/visual/top-bar-toggles.spec.ts`: a second tap on the den icon,
   the coins or the player card closes its screen.
 - `tests/visual/lobby-dens.spec.ts`: the den behind the stage and the icon

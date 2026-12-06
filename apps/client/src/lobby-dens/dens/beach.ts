@@ -33,6 +33,11 @@ import {
   shadow,
   svg,
   wallShade,
+  WIDE,
+  X0,
+  X1,
+  Y0,
+  Y1,
 } from "../kit";
 
 const STRAW = "#dcb466",
@@ -64,29 +69,39 @@ function bambooWall() {
     seam = "",
     node = "",
     nodeHi = "";
-  for (let y = 0; y < 460; y += 30) {
-    if ((y / 30) % 2) alt += `M0 ${y}h1600v30H0Z`;
-    low += `M0 ${y + 20}h1600v10H0Z`;
-    hi += `M0 ${y + 7}H1600`;
-    seam += `M0 ${y + 30}H1600`;
-    for (let x = r() * 160; x < 1600; x += 140 + r() * 130) {
+  const knots = (r: () => number, y: number, from: number, to: number) => {
+    for (let x = from + r() * 160; x < to; x += 140 + r() * 130) {
       const xx = n(x);
       node += `M${xx} ${y + 2}q4 13 0 26`;
       nodeHi += `M${n(xx + 5)} ${y + 6}v15`;
     }
+  };
+  // The poles run on past the old box's sides (X0 to X1) for the camera;
+  // their nodes there come from their own run, so the ones inside stay.
+  const r2 = rng(51);
+  for (let y = 0; y < 460; y += 30) {
+    if ((y / 30) % 2) alt += `M${X0} ${y}h${X1 - X0}v30H${X0}Z`;
+    low += `M${X0} ${y + 20}h${X1 - X0}v10H${X0}Z`;
+    hi += `M${X0} ${y + 7}H${X1}`;
+    seam += `M${X0} ${y + 30}H${X1}`;
+    knots(r, y, 0, 1600);
   }
-  return `<rect width="1600" height="460" class="wo"/><path d="${alt}" class="wo2" opacity=".32"/><path d="${low}" fill="${INK}" opacity=".11"/><path d="${hi}" stroke="#fff" stroke-opacity=".26" stroke-width="3"/><path d="${node}" fill="none" ${K} stroke-opacity=".5" stroke-width="3"/><path d="${nodeHi}" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><path d="${seam}" ${K} stroke-opacity=".55" stroke-width="2.5"/>`;
+  for (let y = 0; y < 460; y += 30) {
+    knots(r2, y, X0 - 60, -40);
+    knots(r2, y, 1640, X1);
+  }
+  return `<rect ${WIDE} height="460" class="wo"/><path d="${alt}" class="wo2" opacity=".32"/><path d="${low}" fill="${INK}" opacity=".11"/><path d="${hi}" stroke="#fff" stroke-opacity=".26" stroke-width="3"/><path d="${node}" fill="none" ${K} stroke-opacity=".5" stroke-width="3"/><path d="${nodeHi}" stroke="#fff" stroke-opacity=".3" stroke-width="2"/><path d="${seam}" ${K} stroke-opacity=".55" stroke-width="2.5"/>`;
 }
 
 /** A horizontal bamboo pole with nodes and rope lashings. */
 function pole(y: number, h: number, lashAt: number[]) {
   let nodes = "",
     lash = "";
-  for (let x = 90; x < 1600; x += 210)
+  for (let x = 90 - 3 * 210; x < X1; x += 210)
     nodes += `M${x} ${y + 2}q5 ${h / 2 - 2} 0 ${h - 4}`;
   for (const x of lashAt)
     lash += `M${x - 10} ${y - 2}l14 ${h + 4}M${x - 2} ${y - 2}l14 ${h + 4}M${x + 6} ${y - 2}l14 ${h + 4}`;
-  return `<rect x="-20" y="${y}" width="1640" height="${h}" rx="${h / 2}" class="wo" ${K} stroke-width="4"/><path d="M0 ${y + h * 0.66}h1600v${n(h * 0.3)}H0Z" fill="${INK}" opacity=".16"/><path d="M0 ${n(y + h * 0.28)}H1600" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><path d="${nodes}" fill="none" ${K} stroke-opacity=".5" stroke-width="3"/><path d="${lash}" ${K} stroke-width="7"/><path d="${lash}" stroke="${ROPE}" stroke-width="3.5"/>`;
+  return `<rect x="${X0 - 20}" y="${y}" width="${X1 - X0 + 40}" height="${h}" rx="${h / 2}" class="wo" ${K} stroke-width="4"/><path d="M${X0} ${y + h * 0.66}h${X1 - X0}v${n(h * 0.3)}H${X0}Z" fill="${INK}" opacity=".16"/><path d="M${X0} ${n(y + h * 0.28)}H${X1}" stroke="#fff" stroke-opacity=".4" stroke-width="3"/><path d="${nodes}" fill="none" ${K} stroke-opacity=".5" stroke-width="3"/><path d="${lash}" ${K} stroke-width="7"/><path d="${lash}" stroke="${ROPE}" stroke-width="3.5"/>`;
 }
 
 /** The view out of the window: 356 × 206, the horizon at 110. */
@@ -274,40 +289,44 @@ function board(
 function floor() {
   let ripples = "",
     lit = "";
-  [498, 532, 574, 622, 676].forEach((y, i) => {
+  // Ripples on past the old box (out to X0 and X1, down to Y1).
+  const on = " 280 0".repeat(10);
+  [498, 532, 574, 622, 676, 736, 802, 874, 952].forEach((y, i) => {
     const off = (i % 2) * 140;
-    ripples += `M${-40 - off} ${y}q140-12 280 0t280 0 280 0 280 0 280 0 280 0 280 0`;
-    lit += `M${-40 - off} ${y + 5}q140-12 280 0t280 0 280 0 280 0 280 0 280 0 280 0`;
+    ripples += `M${-600 - off} ${y}q140-12 280 0t280 0${on}`;
+    lit += `M${-600 - off} ${y + 5}q140-12 280 0t280 0${on}`;
   });
-  // The mat, its edges running to the floor's vanishing point (800, 360).
-  const hw = (y: number) => 1.6 * (y - 360),
-    y0 = 500,
-    y1 = 626;
+  // The mat the party stands on (owner, 6 Dec), its edges running to a
+  // vanishing point at (800, 74): grown from the old one to y 505 to 697,
+  // x 116 to 1484 at y 600, its back edge clear of the props at the wall.
+  const hw = (y: number) => 1.3 * (y - 74),
+    y0 = 505,
+    y1 = 697;
   const P = (f: number, y: number) => `${n(800 + f * hw(y))} ${y}`;
   let weave = "",
     tassels = "";
-  for (let i = -9; i <= 9; i++) {
-    const f = i / 10.5;
+  for (let i = -15; i <= 15; i++) {
+    const f = i / 17;
     weave += `M${P(f, y0 + 14)}L${P(f, y1 - 14)}`;
   }
-  for (let k = 1; k < 9; k++) {
-    const y = n(y0 + 14 + (y1 - y0 - 28) * Math.pow(k / 9, 1.15));
+  for (let k = 1; k < 12; k++) {
+    const y = n(y0 + 14 + (y1 - y0 - 28) * Math.pow(k / 12, 1.15));
     weave += `M${P(-0.88, y)}L${P(0.88, y)}`;
   }
-  for (let i = -26; i <= 26; i++) {
-    const x = n(800 + (i / 27) * hw(y1));
-    tassels += `M${x} ${y1 + 8}l${n(i * 0.12)} 12`;
+  for (let i = -44; i <= 44; i++) {
+    const x = n(800 + (i / 45) * hw(y1));
+    tassels += `M${x} ${y1 + 8}l${n(i * 0.08)} 12`;
   }
   const mat = `<path d="M${P(-1, y0)}L${P(1, y0)}L${P(1, y1 + 8)}L${P(-1, y1 + 8)}Z" fill="${INK}" opacity=".12" transform="translate(6 4)"/>
 <path d="${tassels}" stroke="${STRAW_D}" stroke-width="3" stroke-linecap="round"/>
 <path d="M${P(-1, y1)}L${P(1, y1)}L${P(1, y1 + 8)}L${P(-1, y1 + 8)}Z" fill="${STRAW_D}" ${K} stroke-width="3"/>
-<path d="M${P(-1, y0)}L${P(1, y0)}L${P(1, y1)}L${P(-1, y1)}Z" fill="${STRAW}" ${K} stroke-width="4" stroke-linejoin="round"/>
+<path class="den-rug" d="M${P(-1, y0)}L${P(1, y0)}L${P(1, y1)}L${P(-1, y1)}Z" fill="${STRAW}" ${K} stroke-width="4" stroke-linejoin="round"/>
 <path d="M${P(-0.94, y0 + 6)}L${P(0.94, y0 + 6)}L${P(0.94, y1 - 6)}L${P(-0.94, y1 - 6)}ZM${P(-0.88, y0 + 14)}L${P(-0.88, y1 - 14)}L${P(0.88, y1 - 14)}L${P(0.88, y0 + 14)}Z" class="wd" fill-rule="evenodd" ${K} stroke-width="2.5"/>
 <path d="M${P(-0.91, y0 + 10)}L${P(0.91, y0 + 10)}L${P(0.91, y1 - 10)}L${P(-0.91, y1 - 10)}Z" fill="none" stroke="${PAPER}" stroke-width="2" stroke-dasharray="8 6"/>
 <path d="${weave}" ${K} stroke-opacity=".2" stroke-width="2"/>`;
-  return `<rect y="460" width="1600" height="260" fill="${SAND}"/><rect y="460" width="1600" height="260" class="w" opacity=".12"/><rect y="460" width="1600" height="260" fill="url(#den-sand)"/>
+  return `<rect ${WIDE} y="460" height="${Y1 - 460}" fill="${SAND}"/><rect ${WIDE} y="460" height="${Y1 - 460}" class="w" opacity=".12"/><rect ${WIDE} y="460" height="${Y1 - 460}" fill="url(#den-sand)"/>
 <path d="${ripples}" fill="none" stroke="${SAND_D}" stroke-opacity=".6" stroke-width="3"/><path d="${lit}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>
-${floorShade}<path d="M0 470q60-8 120 0t120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0 120 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5"/>
+${floorShade}<path d="M-480 470q60-8 120 0t120 0${" 120 0".repeat(19)}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="5"/>
 ${mat}`;
 }
 
@@ -334,8 +353,8 @@ function rightFloor() {
   const cooler = `<g transform="translate(1486 640)">${shadow(0, 50, 104, 14)}<rect x="-84" y="-48" width="168" height="96" rx="8" fill="${SKY}" ${K} stroke-width="5"/><path d="M-80 -6h160" ${K} stroke-opacity=".3" stroke-width="2.5"/><path d="M40 -44h40v88h-40Z" fill="${INK}" opacity=".12"/><path d="M-72 -34v66" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/><rect x="-90" y="-70" width="180" height="26" rx="6" fill="#fff" ${K} stroke-width="5"/><path d="M-80 -62h150" stroke="${SKY}" stroke-width="3" stroke-linecap="round"/><path d="M-46 -70v-16h92v16" fill="none" ${K} stroke-width="6" stroke-linejoin="round"/><circle cx="-56" cy="18" r="9" fill="${PAPER}" ${K} stroke-width="3"/><path d="M8 4l10 8-10 8-10-8Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/>
 <g transform="translate(-6 -70)"><path d="M-22 0c-4-26 8-38 22-38s26 12 22 38Z" fill="#7a4a24" ${K} stroke-width="3.5"/><ellipse cx="0" cy="-30" rx="15" ry="5" fill="#fff" ${K} stroke-width="2.5"/><path d="M-14 -16q4-10 10-14" fill="none" ${K} stroke-opacity=".35" stroke-width="2"/><path d="M4 -32l14-38" stroke="${HOT}" stroke-width="5" stroke-linecap="round"/><path d="M4 -32l14-38" fill="none" ${K} stroke-width="1.5"/><path d="M-12 -32l-6-22" ${K} stroke-width="2"/><path d="M-36 -52q18-20 36 0Z" fill="${GOLD}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M-18 -64v12" ${K} stroke-width="1.5"/></g></g>`;
   return (
-    placed(ball, [1298, 710], [1228, 497], 0.8) +
-    placed(cooler, [1486, 690], [1548, 497], 0.7)
+    placed(ball, [1298, 710], [1920, 497], 0.8) +
+    placed(cooler, [1486, 690], [1800, 497], 0.7)
   );
 }
 
@@ -343,12 +362,33 @@ export default function beach() {
   const defs = `<defs><pattern id="den-weave" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="${STRAW}"/><path d="M0 4h12M0 8h12M12 16h12M12 20h12M16 0v12M20 0v12M4 12v12M8 12v12" stroke="${STRAW_D}" stroke-opacity=".6" stroke-width="1.6"/><path d="M0 12h24M12 0v24" ${K} stroke-opacity=".22" stroke-width="1.5"/></pattern><pattern id="den-sand" width="46" height="34" patternUnits="userSpaceOnUse"><circle cx="6" cy="8" r="2" fill="${SAND_D}" fill-opacity=".7"/><circle cx="28" cy="22" r="1.6" fill="${SAND_D}" fill-opacity=".7"/><circle cx="38" cy="5" r="2.2" fill="#fff" fill-opacity=".5"/><circle cx="16" cy="28" r="1.4" fill="#fff" fill-opacity=".45"/></pattern></defs>`;
   let thatch = "";
   for (let x = -10; x < 1610; x += 11) thatch += `M${x} 0l${(x % 3) - 1} 44`;
+  // The thatch on up to Y0 and out to the sides, for the camera.
+  for (let x = -10 - 37 * 11; x < X1 + 10; x += 11)
+    for (let y = x < -10 || x >= 1610 ? 0 : -44; y > Y0 - 44; y -= 44)
+      thatch += `M${x} ${y}l${(x % 3) - 1} 44`;
+  // Past the old box's edges (the camera shows them with a party): a
+  // garland of shells between two nails on the left, a paddle and a
+  // snorkel mask on pegs on the right.
+  let shells = "";
+  for (let i = 0; i < 6; i++) {
+    const t = (i + 0.5) / 6;
+    shells += shell(
+      n(-270 + 220 * t),
+      n(122 + 80 * t * (1 - t)),
+      [PINK, PAPER, GOLD][i % 3],
+      0.6,
+    );
+  }
+  const garland = `<path d="M-270 120Q-160 160 -50 120" fill="none" ${K} stroke-width="5"/><path d="M-270 120Q-160 160 -50 120" fill="none" stroke="${ROPE}" stroke-width="2.5"/>${shells}<circle cx="-270" cy="120" r="4.5" fill="${INK}"/><circle cx="-50" cy="120" r="4.5" fill="${INK}"/>`;
+  const paddle = `<circle cx="1958" cy="138" r="5" fill="${INK}"/><g transform="rotate(10 1958 138)"><path d="M1958 138v14" ${K} stroke-width="3"/><path d="M1952 152h12v170h-12Z" fill="${BARK}" ${K} stroke-width="3.5"/><path d="M1956 158v158" stroke="#fff" stroke-opacity=".3" stroke-width="2.5"/><path d="M1958 314c-24 4-28 30-24 60 2 18 12 26 24 26s22-8 24-26c4-30 0-56-24-60Z" fill="${GOLD}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M1946 334c-4 14-4 32 0 46" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round"/><path d="M1958 330v58" ${K} stroke-opacity=".25" stroke-width="3"/></g>
+<circle cx="1880" cy="196" r="5" fill="${INK}"/><path d="M1880 196L1854 232M1880 196L1906 232" ${K} stroke-width="3"/><rect x="1846" y="228" width="68" height="40" rx="18" fill="${HOT}" ${K} stroke-width="4"/><rect x="1854" y="235" width="52" height="26" rx="11" fill="${SKY}" ${K} stroke-width="3"/><path d="M1862 240l10-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M1914 238c12 0 14 12 14 40v40" fill="none" ${K} stroke-width="9" stroke-linecap="round"/><path d="M1914 238c12 0 14 12 14 40v40" fill="none" stroke="${GOLD}" stroke-width="5" stroke-linecap="round"/>`;
+
   return svg(
     `${defs}
-${bambooWall()}<rect width="1600" height="460" class="w" opacity=".24"/>
-<rect width="1600" height="48" fill="${STRAW_D}"/><path d="${thatch}" stroke="${STRAW}" stroke-width="3" stroke-opacity=".7"/><path d="M0 48H1600" ${K} stroke-width="3"/>
+${bambooWall()}<rect ${WIDE} height="460" class="w" opacity=".24"/>
+<rect ${WIDE} y="${Y0}" height="${48 - Y0}" fill="${STRAW_D}"/><path d="${thatch}" stroke="${STRAW}" stroke-width="3" stroke-opacity=".7"/><path d="M${X0} 48H${X1}" ${K} stroke-width="3"/>
 ${wallShade}${pole(42, 30, [])}
-<rect y="416" width="1600" height="44" fill="url(#den-weave)"/><rect y="416" width="1600" height="8" fill="${INK}" opacity=".2"/>
+<rect ${WIDE} y="416" height="44" fill="url(#den-weave)"/><rect ${WIDE} y="416" height="8" fill="${INK}" opacity=".2"/>
 ${pole(402, 16, [120, 560, 1040, 1480])}
 ${net()}
 ${windowArt()}
@@ -360,9 +400,9 @@ ${windowArt()}
 <g transform="translate(46 -38)">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-9" rx="7" ry="10" transform="rotate(${a})" fill="${PINK}" ${K} stroke-width="2"/>`).join("")}<circle r="4.5" fill="${GOLD}" ${K} stroke-width="2"/></g></g>
 ${chimes()}${ukulele()}${lifeRing()}
 ${ground(floor())}
-${tiki()}${board(1372, 470, -8, 360, 106, PAPER, `<path d="M0 6V-330" stroke="${HOT}" stroke-width="16"/><path d="M-8 6V-326M8 6V-326" ${K} stroke-width="2"/><path d="M-30 -60h60M-33 -70h66" stroke="${SKY}" stroke-width="4"/>`)}
-${board(1466, 476, -15, 330, 100, GOLD, `<path d="M-30 -70h60v12h-60ZM-32 -94h64v6h-64Z" fill="#fff"/><path d="M-30 -70h60M-30 -58h60M-32 -94h64M-32 -88h64" ${K} stroke-width="2"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-205" rx="8" ry="13" transform="rotate(${a} 0 -192)" fill="#fff" ${K} stroke-width="2.5"/>`).join("")}<circle cx="0" cy="-192" r="7" fill="${HOT}" ${K} stroke-width="2.5"/>`)}
-${placed(sandcastle(), [260, 700], [400, 497], 0.7)}${placed(hermit(), [372, 578], [606, 499], 0.85)}${rightFloor()}`,
+${placed(tiki(), [0, 0], [-552, 0])}${garland}${paddle}${board(1572, 470, -8, 360, 106, PAPER, `<path d="M0 6V-330" stroke="${HOT}" stroke-width="16"/><path d="M-8 6V-326M8 6V-326" ${K} stroke-width="2"/><path d="M-30 -60h60M-33 -70h66" stroke="${SKY}" stroke-width="4"/>`)}
+${board(1666, 476, -15, 330, 100, GOLD, `<path d="M-30 -70h60v12h-60ZM-32 -94h64v6h-64Z" fill="#fff"/><path d="M-30 -70h60M-30 -58h60M-32 -94h64M-32 -88h64" ${K} stroke-width="2"/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-205" rx="8" ry="13" transform="rotate(${a} 0 -192)" fill="#fff" ${K} stroke-width="2.5"/>`).join("")}<circle cx="0" cy="-192" r="7" fill="${HOT}" ${K} stroke-width="2.5"/>`)}
+${placed(sandcastle(), [260, 700], [20, 497], 0.7)}${placed(hermit(), [372, 578], [-200, 499], 0.85)}${rightFloor()}`,
     {
       w: "#f2dfb4",
       wd: "#4aa0b8",
