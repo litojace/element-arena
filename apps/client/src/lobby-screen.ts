@@ -44,7 +44,7 @@ import {
 import { t } from "./i18n";
 import { rewardName, seasonLook } from "./cosmetic-names";
 import { elementName } from "./ui/components";
-import { placeGusts, showDen, stirDen } from "./lobby-dens";
+import { aimDen, denCamera, placeGusts, showDen, stirDen } from "./lobby-dens";
 import {
   lobbyPetSkin,
   mountLobbyPet,
@@ -762,6 +762,48 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     }
     return at;
   };
+  /**
+   * Aim the den's camera at the party (lobby-dens/camera.ts): measured once
+   * when the party changes size or the window does, never per frame, and
+   * never while a battle runs or the Lobby is hidden (cameraDue: the next
+   * update aims it).
+   */
+  let cameraDue = true;
+  let cameraFrame = 0;
+  const topOf = (el: HTMLElement) => {
+    let y = 0;
+    for (
+      let e: Element | null = el;
+      e instanceof HTMLElement;
+      e = e.offsetParent
+    )
+      y += e.offsetTop;
+    return y;
+  };
+  const aimCamera = () => {
+    cameraFrame = 0;
+    const denBox = $("lobby-den");
+    // Alone the den stands as drawn: nothing to measure.
+    if (stageCount < 2) {
+      cameraDue = false;
+      aimDen(denBox, denCamera(0, 0, null, stageCount));
+      return;
+    }
+    if (document.body.classList.contains("battle-active")) return;
+    const w = denBox.offsetWidth,
+      h = denBox.offsetHeight;
+    if (!w || !h) return;
+    // The middle fighter's shadow: its centre is where the feet stand.
+    // Read through offsets, so a glide still running (a transform) counts
+    // where it ends.
+    const floor = layer.querySelector<HTMLElement>(
+      "#lobby-fighter > .lobby-floor",
+    );
+    if (!floor?.offsetHeight) return;
+    const feet = topOf(floor) + floor.offsetHeight / 2 - topOf(denBox);
+    cameraDue = false;
+    aimDen(denBox, denCamera(w, h, feet, stageCount));
+  };
   /** Glide everyone from where they stood; a newcomer pops in. */
   const glide = (
     before: Map<HTMLElement, { x: number; y: number; h: number }>,
@@ -1301,6 +1343,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   };
   const fitSoon = () => {
     if (!fitFrame) fitFrame = requestAnimationFrame(fitCards);
+    cameraDue = true;
+    if (!cameraFrame) cameraFrame = requestAnimationFrame(aimCamera);
   };
   addEventListener("resize", fitSoon);
   // A look may show or hide cards (the Raid card) and change their heights.
@@ -1604,6 +1648,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         // A friend joining stirs the den.
         if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
+        // The camera dollies with the glide, measured before it starts.
+        aimCamera();
         if (before) glide(before);
       }
       // In a party the nameplate folds away: the crown and name stand under
@@ -1624,6 +1670,8 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       void showDen(denBox, view.den);
       // A den drawn while hidden learns where its pieces stand once seen.
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
+      // A camera that couldn't be measured (hidden, a battle) aims now.
+      if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
       $("lobby-party-bar").hidden = view.partySize < 2;
       // A party that ends folds its ticket: the next one starts as a chip.
       if (view.partySize < 2 && partyOpen) setPartyOpen(false);

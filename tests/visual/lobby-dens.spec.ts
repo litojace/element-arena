@@ -340,6 +340,9 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
           if (b.y > 106 || w > 500 || (w < 24 && h < 24) || w < 5 || h < 5)
             continue;
           if (a.x < 0 || b.x > 1600) continue;
+          // Above the box: drawn for the camera's pulled-back view
+          // (docs/lobby-dens.md, "Drawn past its box"), never in this one.
+          if (b.y <= 0) continue;
           hidden.push(
             `${e.tagName} ${Math.round(a.x)},${Math.round(a.y)} → ${Math.round(b.x)},${Math.round(b.y)}`,
           );
