@@ -1,6 +1,7 @@
 // @ts-nocheck
 import { t } from "../i18n";
 import { makeAnimals } from "./gfx-animals";
+import { rim } from "./tree-line";
 /*
  * Procedural art for the hub (the Plaza and its countryside): buildings, trees
  * and props drawn on 2x canvases; the animals are in gfx-animals.ts.
@@ -175,7 +176,7 @@ const GFX = (() => {
         L.forEach(([x, y, r]) => {
           g.fillStyle = dk(P.d, 0.35);
           g.beginPath();
-          g.arc(x, y, r + 2.6, 0, 7);
+          g.arc(x, y, r + rim(2.6), 0, 7);
           g.fill();
         });
         L.forEach(([x, y, r]) => {
@@ -265,7 +266,7 @@ const GFX = (() => {
         g.fillStyle = hg(g, -10, 10, lt(c, 0.15), d);
         g.fill();
         g.strokeStyle = dk(d, 0.35);
-        g.lineWidth = 1.6;
+        g.lineWidth = rim(1.6);
         g.stroke();
         if (birch) {
           g.fillStyle = "#4a4038";
@@ -315,7 +316,7 @@ const GFX = (() => {
             g.closePath();
           };
           path();
-          g.lineWidth = 5;
+          g.lineWidth = rim(5);
           g.strokeStyle = "#173f2a";
           g.stroke();
           path();
@@ -386,7 +387,7 @@ const GFX = (() => {
         L.forEach(([x, y, r]) => {
           g.fillStyle = dk(P.d, 0.35);
           g.beginPath();
-          g.arc(x, y, r + 2.2, 0, 7);
+          g.arc(x, y, r + rim(2.2), 0, 7);
           g.fill();
         });
         L.forEach(([x, y, r]) => ball(g, x, y, r, P.c, 0.3));
