@@ -463,6 +463,9 @@ export const BOT_PROFILES: Record<BotDifficulty, Profile> = {
     dodge: 0.8,
     think: 0.08,
     rest: 0,
+    // Stands its ground on an opponent's Aftershock, as players should (owner,
+    // 5 Dec 2026: Hard walked out of it and lost every melee duel to Terradon).
+    expert: { ...RAID_BOT_PROFILES.hard.expert!, standQuakes: true },
   },
 };
 /**
@@ -1971,8 +1974,17 @@ export class BotBrain {
         case "rest":
           // Shell Up protects, so it is for when you're hurt and under fire
           // (or safely away). It comes first: nothing else saves the round.
+          // Not with a brawler in your face: rooted for 1.5 s you take 45%
+          // less but deal nothing, and the shell's bounce only turns shots
+          // (5 Dec 2026, docs/balance-overhaul.md, "Kit review"). PvP only:
+          // the Spire's and raids' Echoes keep their tuned difficulty.
           if (a.status === "shell") {
-            if (s.hpRatio < 0.6 && (s.threatened || s.dist > 430)) score = 100;
+            if (
+              s.hpRatio < 0.6 &&
+              (s.dist > 200 || arena.mode === "raid") &&
+              (s.threatened || s.dist > 430)
+            )
+              score = 100;
           } else if (s.hpRatio < 0.45 && s.dist > 430 && !s.threatened)
             score = 30;
           break;

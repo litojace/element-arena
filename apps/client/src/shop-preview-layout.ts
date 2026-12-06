@@ -45,7 +45,7 @@ const LOBBY_PAD_ENTRANCE: LobbyPad = { x: 100, top: 120, bottom: 60 };
  * columns of light, Rainbow's arch, Nova's burst.
  */
 const LOBBY_PAD_WIDE: Record<string, Partial<LobbyPad>> = {
-  "borealis-entrance": { x: 110, top: 300 },
+  "borealis-entrance": { x: 130, top: 300, bottom: 90 },
   "retro-entrance": { top: 280 },
   "rainbow-entrance": { x: 275 },
   "bubble-entrance": { x: 130, top: 145, bottom: 110 },

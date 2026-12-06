@@ -9,6 +9,7 @@
  * species and sit on its own anchors (the head's top, the neck, the back
  * or the shell).
  */
+import { outlined, PET_LINE_MAX } from "../art-outline";
 import {
   PETS,
   PET_SKIN_BY_ID,
@@ -2205,12 +2206,14 @@ ${bodyDefs(c, id)}
   const drop = PET_STAND_DROP[skin.species];
   return {
     defs,
-    layers: drop
-      ? layers.map(
-          ([name, svg]) =>
-            [name, `<g transform="translate(0 ${drop})">${svg}</g>`] as const,
-        )
-      : layers,
+    layers: layers.map(([name, svg]) => {
+      // Lines at the weight the game draws them (art-outline.ts).
+      const lined = outlined(svg, PET_LINE_MAX);
+      return [
+        name,
+        drop ? `<g transform="translate(0 ${drop})">${lined}</g>` : lined,
+      ] as (typeof layers)[number];
+    }),
   };
 }
 

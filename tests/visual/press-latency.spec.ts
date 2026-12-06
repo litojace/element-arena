@@ -21,6 +21,36 @@ import { openHub, openPlayPanel, createRoom, pushUntilBattle } from "./helpers";
  */
 const TAPS = 12;
 
+/**
+ * The fight is on show: its scene is made and has drawn a second of frames
+ * with none over 100 ms. `phase: "playing"` opens the room with no briefing
+ * or countdown, which is where a real match loads its arena: the controls
+ * show at once, and the scene is made a second or two later, with the
+ * court to paint and every picture to hand to the GPU in its first frames.
+ * pushUntilBattle's 1.2 s was usually enough for that; when it was not
+ * (#1009), the taps began in the scene's fifth frame and the test timed the
+ * arena loading: 1.3 s before the first tap's handler ran. A player gets
+ * the controls after that load (the briefing's "I'm ready" waits for it),
+ * so the taps wait for it too. Nothing is touched or cast while waiting.
+ */
+async function battleDrawn(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((done) => {
+        const load = (window as any).__battleLoad as () => { create: number };
+        let last = performance.now(),
+          calmSince = last;
+        const tick = (now: number) => {
+          if (!load().create || now - last > 100) calmSince = now;
+          last = now;
+          if (now - calmSince >= 1000) done();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+  );
+}
+
 async function duel(page: Page) {
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
@@ -30,7 +60,7 @@ async function duel(page: Page) {
       response,
       body: body.replace(
         "const netMeter = new NetMeter();",
-        "const netMeter = new NetMeter();window.__inputMeter=netMeter;",
+        "const netMeter = new NetMeter();window.__inputMeter=netMeter;window.__battleLoad=()=>battleLoadMarks;",
       ),
     });
   });
@@ -44,6 +74,7 @@ async function duel(page: Page) {
   await expect(
     page.locator('#mobile-controls [data-action="attack"]'),
   ).toBeVisible();
+  await battleDrawn(page);
   return errors;
 }
 
@@ -63,10 +94,74 @@ async function targets(page: Page) {
   );
 }
 
+/**
+ * Where the time went while the taps were played, for the log: every frame
+ * the page took over 250 ms to draw, with what ran in it (the browser's
+ * long-animation-frame entries: scripts by function, style and layout) and
+ * what was touched just before. A stall the meter reports is then named in
+ * the run's output, not only timed (#1009: the arena still loading).
+ */
+async function watchFrames(page: Page) {
+  await page.evaluate(() => {
+    const trace = { touches: [] as unknown[], frames: [] as unknown[] };
+    (window as any).__pressTrace = trace;
+    const at = () => Math.round(performance.now());
+    window.addEventListener(
+      "pointerdown",
+      (event) => {
+        const on = event.target as Element | null;
+        const action = on?.closest?.("[data-action]");
+        trace.touches.push({
+          at: at(),
+          on: action?.getAttribute("data-action") ?? on?.id ?? "",
+        });
+      },
+      { capture: true, passive: true },
+    );
+    let last = performance.now();
+    const tick = (now: number) => {
+      if (now - last > 250)
+        trace.frames.push({
+          gap: Math.round(now - last),
+          from: Math.round(last),
+        });
+      last = now;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as any[]) {
+          if (entry.duration < 250) continue;
+          trace.frames.push({
+            longFrame: Math.round(entry.duration),
+            from: Math.round(entry.startTime),
+            render: Math.round(entry.renderStart - entry.startTime),
+            style: Math.round(
+              entry.startTime + entry.duration - entry.styleAndLayoutStart,
+            ),
+            scripts: (entry.scripts ?? [])
+              .filter((s: any) => s.duration >= 20)
+              .map((s: any) => ({
+                ms: Math.round(s.duration),
+                forced: Math.round(s.forcedStyleAndLayoutDuration),
+                invoker: s.invoker,
+                at: `${s.sourceURL.split("/").pop()?.split("?")[0]}:${s.sourceFunctionName}`,
+              })),
+          });
+        }
+      }).observe({ type: "long-animation-frame" });
+    } catch {
+      // A browser without long-animation-frame: the gaps alone.
+    }
+  });
+}
+
 async function play(page: Page, cdp: CDPSession, stale: boolean) {
   const vp = page.viewportSize()!;
   const stick = { x: vp.width * 0.18, y: vp.height * 0.7, id: 1 };
   const buttons = await targets(page);
+  await watchFrames(page);
   await page.evaluate(() => {
     (window as any).__inputMeter.reset();
   });
@@ -129,6 +224,9 @@ for (const mode of ["real", "stale"] as const)
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
       const meter = await play(page, cdp, mode === "stale");
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      const trace = await page.evaluate(() => (window as any).__pressTrace);
+      if (trace.frames.length)
+        console.log(`PRESS_LATENCY_FRAMES ${mode} ${JSON.stringify(trace)}`);
       console.log(
         `PRESS_LATENCY ${mode} ${JSON.stringify({
           pressSamples: meter.pressSamples,

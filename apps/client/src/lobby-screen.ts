@@ -11,7 +11,7 @@ import {
 } from "../../../packages/shared/src/journey";
 import { bountyFor, type Economy } from "../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
-import { iconLabel, menuIcon } from "./menu-icons";
+import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
 import { fighterStageArt, wornSkin } from "./fighter-selection";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotion } from "./reduced-motion";
@@ -619,7 +619,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       `<button type="button" data-lobby-action="${id}" title="${label}" aria-label="${label}"><i class="lobby-rail-icon">${menuIcon(icon)}<i class="lobby-badge" data-badge-for="${id}" hidden></i></i><span>${label}</span></button>`,
   ).join("")}</nav>
 <section class="lobby-stage" aria-label="${t("hub.stage.aria")}">
-  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
+  <div class="lobby-party-bar" id="lobby-party-bar" hidden><button type="button" class="lobby-party-chip" id="lobby-party-chip" aria-expanded="false">${buttonIcon("friends")}<span class="lobby-party-faces" id="lobby-party-chip-faces"></span><span class="lobby-party-chip-count" id="lobby-party-chip-count"></span><span class="lobby-party-dot" id="lobby-party-dot" hidden></span></button><button type="button" class="lobby-party-open" data-lobby-action="party" aria-label="${t("hub.party.bar.aria")}"><span class="lobby-party-faces" id="lobby-party-faces"></span><span id="lobby-party-size"></span><span class="lobby-party-count" id="lobby-party-count" aria-hidden="true"></span><span class="lobby-party-more" aria-hidden="true">▾</span></button><button type="button" class="lobby-rejoin" id="lobby-rejoin" data-lobby-action="party-room" hidden>${iconLabel("enter", t("hub.party.rejoin"))}</button><button type="button" data-lobby-action="leave-party" aria-label="${t("hub.party.leave")}" title="${t("hub.party.leave")}">${iconLabel("leave", t("hub.party.leave"))}</button></div>
   <div class="lobby-party">
     <div class="lobby-slot-wrap" id="lobby-slot-0" hidden></div>
     <figure class="lobby-fighter" id="lobby-fighter"><div class="lobby-fighter-art fighter-rig-stage" id="lobby-fighter-art" data-preview-look="%7B%7D" data-preview-action="idle" data-preview-moves></div><span class="lobby-floor" aria-hidden="true"></span><figcaption class="lobby-fighter-tag" id="lobby-fighter-tag" aria-hidden="true"></figcaption><button type="button" class="lobby-fighter-tap" id="lobby-fighter-tap" aria-label="${t("hub.stage.poke")}" title="${t("hub.stage.poke")}"></button><output class="lobby-emote-bubble" id="lobby-emote-bubble" hidden></output></figure>
@@ -946,6 +946,41 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     clearTimeout(hopTimer);
     hopTimer = setTimeout(() => art.classList.remove("is-hopping"), 600);
   };
+  // The party in the bottom-left corner: a chip (its icon, faces and
+  // count) that unfolds into the ticket (Party, Rejoin room, Leave party)
+  // and folds again on a second tap, a tap anywhere else or Esc (owner,
+  // 6 Dec: a tidier Lobby). Folded when it first shows.
+  let partyOpen = false;
+  const setPartyOpen = (open: boolean) => {
+    partyOpen = open;
+    const bar = $("lobby-party-bar");
+    bar.classList.toggle("is-open", open);
+    const chip = $("lobby-party-chip");
+    chip.setAttribute("aria-expanded", String(open));
+    syncPartyChip();
+  };
+  const syncPartyChip = () => {
+    const chip = $("lobby-party-chip");
+    const label = partyOpen
+      ? t("hub.party.chip.hide")
+      : t("hub.party.chip.show", { n: partySizeNow });
+    const rejoin = !partyOpen && rejoinNow;
+    const full = rejoin ? `${label}. ${t("hub.party.chip.rejoin")}` : label;
+    if (chip.getAttribute("aria-label") !== full) {
+      chip.setAttribute("aria-label", full);
+      chip.title = full;
+    }
+    $("lobby-party-dot").hidden = !rejoin;
+  };
+  let partySizeNow = 0;
+  let rejoinNow = false;
+  const onPartyOutside = (event: PointerEvent) => {
+    if (!partyOpen) return;
+    const at = event.target as Element | null;
+    if (at?.closest?.("#lobby-party-bar")) return;
+    setPartyOpen(false);
+  };
+  document.addEventListener("pointerdown", onPartyOutside, true);
   layer.addEventListener("click", (event) => {
     const target = event.target as Element;
     // A party on the stage folds the rail and the cards (CSS: is-folded). A
@@ -961,8 +996,12 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         return unfold("rail");
       if (target.closest(".lobby-rail, .lobby-cards")) unfold(null);
     }
+    // The party chip (owner, 6 Dec): a tap unfolds the party's ticket, a
+    // second tap folds it; using any part of it folds it too.
+    if (target.closest("#lobby-party-chip")) return setPartyOpen(!partyOpen);
     const action = target.closest<HTMLElement>("[data-lobby-action]")?.dataset
       .lobbyAction as LobbyAction | undefined;
+    if (action && target.closest("#lobby-party-bar")) setPartyOpen(false);
     const step =
       target.closest<HTMLElement>("[data-lobby-step]")?.dataset.lobbyStep;
     // Kick, on the leader's stage: a tap on a member's seat shows it, a
@@ -1009,6 +1048,11 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (action) options.onAction(action);
   });
   const onKey = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && partyOpen) {
+      event.preventDefault();
+      setPartyOpen(false);
+      return;
+    }
     if (
       event.key === "Escape" &&
       layer.matches(".is-rail-open, .is-cards-open")
@@ -1629,18 +1673,23 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // A camera that couldn't be measured (hidden, a battle) aims now.
       if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
       $("lobby-party-bar").hidden = view.partySize < 2;
+      // A party that ends folds its ticket: the next one starts as a chip.
+      if (view.partySize < 2 && partyOpen) setPartyOpen(false);
       $("lobby-party-size").textContent = t("hub.party.size", {
         n: view.partySize,
       });
-      setInner(
-        $("lobby-party-faces"),
-        (view.partyFaces ?? [])
-          .map(
-            (f) =>
-              `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: escape(f.name) }) : escape(f.name)}">${avatarImage(f.avatar)}</span>`,
-          )
-          .join(""),
-      );
+      const faces = (view.partyFaces ?? [])
+        .map(
+          (f) =>
+            `<span class="lobby-party-face${f.leader ? " is-leader" : ""}" title="${f.leader ? t("hub.party.faceLeader", { name: escape(f.name) }) : escape(f.name)}">${avatarImage(f.avatar)}</span>`,
+        )
+        .join("");
+      setInner($("lobby-party-faces"), faces);
+      setInner($("lobby-party-chip-faces"), faces);
+      setInner($("lobby-party-chip-count"), `${view.partySize}/4`);
+      partySizeNow = view.partySize;
+      rejoinNow = !!view.partyRoom;
+      syncPartyChip();
       $("lobby-rejoin").hidden = !view.partyRoom;
       // With Rejoin on the ticket, the party's part shows its count alone
       // ("4/4") where the row is short (themes/poster/lobby-party-bar.css).
@@ -1733,6 +1782,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       clearTimeout(armTimer);
       coverWatch.disconnect();
       document.removeEventListener("pointerdown", onTapDown, true);
+      document.removeEventListener("pointerdown", onPartyOutside, true);
       clearTimeout(denTimer);
       unwatchGlint();
       unwatchSpireGlint();

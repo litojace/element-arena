@@ -89,9 +89,30 @@ for (const size of SIZES)
         });
         if (size.island) await setInsets(page, ISLAND);
         await party(page, c.count, c.leader);
+        await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
+        // Folded first (owner, 6 Dec): the chip alone, a gold dot when
+        // Rejoin waits.
+        await expect(page.locator("#lobby-party-chip")).toBeVisible();
+        await expect(page.locator(".lobby-party-open")).toBeHidden();
+        await expect(page.locator("#lobby-party-dot")).toBeVisible({
+          visible: !c.leader,
+        });
+        await page.evaluate(() =>
+          document.getElementById("toast")?.classList.remove("show"),
+        );
+        await settle(page);
+        await snap(
+          page,
+          info,
+          `party-chip-${c.name}-${size.width}x${size.height}${size.island ? "-island" : ""}`,
+        );
+        const chip = await page.locator("#lobby-party-chip").boundingBox();
+        expect(chip!.height).toBeGreaterThanOrEqual(44);
+        // Unfolded: the whole ticket, measured below.
+        await page.locator("#lobby-party-chip").click();
+        await expect(page.locator(".lobby-party-open")).toBeVisible();
         if (!c.leader)
           await expect(page.locator("#lobby-rejoin")).toBeVisible();
-        await expect(page.locator(".lobby-layer")).toHaveClass(/is-folded/);
         // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
         // what a player sees: the picture leaves it out.
         await page.evaluate(() =>
@@ -121,9 +142,12 @@ for (const size of SIZES)
               const after = getComputedStyle(b, "::after");
               const label = b.querySelector("span");
               return {
-                // An icon-only stub (Leave beside Rejoin) has no words to
-                // match its neighbour's width.
-                iconOnly: !!label && getComputedStyle(label).display === "none",
+                // An icon-only stub (Leave beside Rejoin) and the chip
+                // (the ticket's head) have no words to match a neighbour's.
+                iconOnly:
+                  b.classList.contains("lobby-party-chip") ||
+                  (!!label && getComputedStyle(label).display === "none"),
+                head: b.matches(".lobby-party-chip, .lobby-party-open"),
                 h: box.height,
                 // The finger's reach: the drawn box plus its ::after's inset.
                 reach: box.height - 2 * Math.min(0, parseFloat(after.top) || 0),
@@ -189,7 +213,7 @@ for (const size of SIZES)
             44,
           );
         }
-        const actions = m.buttons.slice(1).filter((b) => !b.iconOnly);
+        const actions = m.buttons.filter((b) => !b.head && !b.iconOnly);
         for (const a of actions)
           expect(Math.abs(a.w - actions[0].w)).toBeLessThanOrEqual(1);
         // The bar opens the Party sheet.
@@ -226,6 +250,7 @@ for (const size of SIZES.filter((s) => s.width < 1000))
       });
       if (size.island) await setInsets(page, ISLAND);
       await party(page, 4, false);
+      await page.locator("#lobby-party-chip").click();
       await expect(page.locator("#lobby-golden")).toBeVisible();
       // The fake's "Room not found." (it keeps Rejoin on the ticket) isn't
       // what a player sees: the picture leaves it out.
@@ -269,3 +294,41 @@ for (const size of SIZES.filter((s) => s.width < 1000))
       await context.close();
     }
   });
+
+// The chip unfolds on a tap and folds on a second one, a tap elsewhere,
+// Esc, or using the ticket (owner, 6 Dec).
+test("the party chip unfolds and folds", async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 667, height: 375 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    const errors = await openLobby(page);
+    await party(page, 3, true);
+    const chip = page.locator("#lobby-party-chip");
+    const open = page.locator(".lobby-party-open");
+    await expect(chip).toHaveAttribute("aria-expanded", "false");
+    await expect(chip).toHaveAttribute("aria-label", "Show your party (3/4)");
+    await chip.click();
+    await expect(open).toBeVisible();
+    await expect(chip).toHaveAttribute("aria-expanded", "true");
+    await chip.click();
+    await expect(open).toBeHidden();
+    await chip.click();
+    await page.mouse.click(330, 120);
+    await expect(open).toBeHidden();
+    await chip.click();
+    await page.keyboard.press("Escape");
+    await expect(open).toBeHidden();
+    // The Party sheet from the ticket folds it as it opens.
+    await chip.click();
+    await open.click();
+    await expect(page.locator("#party-sheet")).toBeVisible();
+    await expect(chip).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

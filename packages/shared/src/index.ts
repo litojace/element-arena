@@ -235,9 +235,15 @@ export const STATUS_RULES = {
   giantSpeed: 1.4,
   /** Mountain Wake's size: its hit radius and how big it is drawn (×). */
   giantSize: 1.5,
-  /** Damage multiplier while Facet Guard is active. */
+  /** Damage multiplier while Facet Guard is active, for shots and beams. */
   counterReduction: 0.5,
-  counterReflection: 0.2,
+  /**
+   * The same for a strike up close (a kind it doesn't refract): it guards
+   * against shots, so a brawler's hits only lose 30% (5 Dec 2026).
+   */
+  counterStrikeReduction: 0.7,
+  /** Share of a refracted shot that goes back to the shooter. */
+  counterReflection: 0.35,
   /** Damage multiplier while Wing Cloak is active. */
   shieldReduction: 0.4,
   /** Kindle: outgoing damage multiplier and basic attack interval multiplier. */
@@ -249,6 +255,11 @@ export const STATUS_RULES = {
   sleepVulnerability: 1.2,
   /** Shell Up: damage multiplier while in the shell. */
   shellReduction: 0.55,
+  /**
+   * Share of a shot or beam that bounces off Shell Up back to the shooter
+   * (5 Dec 2026): the shell is Terradon's answer to being kited.
+   */
+  shellReflection: 0.4,
   /** Sloth Time: speed multiplier inside the bubble (movement and enemy shots). */
   warpMultiplier: 0.35,
   /** Black Ice: how much grip a sliding fighter keeps (its acceleration multiplier). */
@@ -851,7 +862,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "lightning-rod",
         "Lightning Rod",
         "zone",
-        8,
+        10,
         10,
         "Plant a rod at your aim for 3 seconds: enemies crossing the line from you to it are hit and paralyzed. Walls cut the line.",
         // In place of Ball Lightning (1 Dec 2026): a slow orb whose 3-damage
@@ -912,7 +923,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
     description:
       "A stout magma newt with a living flame crest. Layers burns, hits hardest up close. Small but spicy.",
     color: 0xff7a4f,
-    health: 158,
+    health: 150,
     speed: 240,
     basic: basic(
       "cinder-snap",
@@ -928,7 +939,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "crest-flare",
         "Crest Flare",
         "cone",
-        3,
+        4,
         8,
         "A short cone of fire for half a second. Burns.",
         {
@@ -1102,10 +1113,10 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "prism-shot",
         "Prism Shot",
         "projectile",
-        22,
+        28,
         6,
         "Fling a crystal shard that slows.",
-        { speed: 700, radius: 20, status: "slow", statusDuration: 1 },
+        { speed: 900, radius: 20, status: "slow", statusDuration: 1 },
       ),
       ability(
         "shatter-paw",
@@ -1128,7 +1139,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "counter",
         0,
         15,
-        "Vault toward your aim. For 1.6 seconds, take half damage and reflect 20% of shots back.",
+        "Vault toward your aim. For 1.6 seconds, shots deal half damage and 35% bounces back; hits up close deal 30% less.",
         { duration: 1.6, lunge: 240, speed: 900 },
       ),
       ability(
@@ -1333,7 +1344,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         "rest",
         0,
         16,
-        "Shell up for 1.5 seconds (you can't move): take 45% less damage and heal, then burst out, shoving enemies away.",
+        "Shell up for 1.5 seconds (you can't move): take 45% less damage, bounce 40% of shots back and heal, then burst out, shoving enemies away.",
         {
           duration: 1.5,
           heal: 7,
@@ -1723,7 +1734,7 @@ export const CHARACTERS: Record<CharacterId, Character> = {
         12,
         "A freezing cone for 1 second that slows. Four breaths in a row freeze an enemy solid.",
         {
-          range: 230,
+          range: 270,
           arc: 0.7,
           duration: 1,
           tickDelay: 0.1,
@@ -2592,12 +2603,15 @@ for (const combo of Object.values(COMBOS)) combo.text = inMeters(combo.text);
  * were, measured with Expert (no look-ahead) and Hard bots on random courts
  * and tuned back to each champion's rate before the change. Factors within
  * 1.5% of 1 are left out (docs/balance-notes.md, "Longer rounds"). Raids and
- * the Spire never read it.
+ * the Spire never read it. Auralynx's 0.99 is the kit review's (2026-12-05,
+ * docs/balance-overhaul.md, "Kit review"): its stronger Prism Shot and Facet
+ * Guard put it at 61% on Hard at 1.017. Terradon's 1.02 (was 1.04) is the
+ * same review's: bots now shell up against shooters only.
  */
 export const DUEL_TUNING: Partial<Record<CharacterId, number>> = {
-  terradon: 1.04,
+  terradon: 1.02,
   astrabun: 1.021,
-  auralynx: 1.017,
+  auralynx: 0.99,
   glacelle: 1.017,
   mossloth: 0.982,
   shadopus: 0.98,
@@ -2649,15 +2663,17 @@ export const TEAM_TUNING: Partial<Record<CharacterId, number>> = {
  * Retuned again for the second round of smarter bots (2026-11-22), and on
  * random PvP courts with the expert bot and Hard averaged (2026-12-05), and
  * for the longer rounds (PVP_HEALTH, docs/balance-notes.md, "Longer rounds").
+ * Voltkit, Auralynx and Terradon retuned for the kit review (2026-12-05,
+ * docs/balance-overhaul.md, "Kit review").
  */
 export const FFA_TUNING: Partial<Record<CharacterId, number>> = {
-  voltkit: 0.931,
+  voltkit: 0.902,
   cindrake: 1.021,
   tidefin: 0.925,
-  auralynx: 1.04,
+  auralynx: 0.977,
   lumoth: 0.895,
   mystowl: 0.853,
-  terradon: 1.012,
+  terradon: 1.04,
   duskveil: 0.876,
   coilemur: 1.079,
   pyranda: 0.807,

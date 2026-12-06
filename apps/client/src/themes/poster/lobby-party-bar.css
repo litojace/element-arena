@@ -85,7 +85,7 @@
 :root[data-ui="poster"]
   .lobby-layer.is-folded
   .lobby-party-bar.has-rejoin
-  > button:not(.lobby-party-open) {
+  > button:not(.lobby-party-open, .lobby-party-chip) {
   min-width: 10.8em;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-bar .lobby-rejoin {
@@ -102,7 +102,7 @@
   background: radial-gradient(
     circle at 100% 50%,
     transparent 7px,
-    var(--hot-fill) 7.5px
+    var(--leave-fill, var(--hot-fill)) 7.5px
   );
   color: #fff;
 }
@@ -168,4 +168,94 @@
     .lobby-party-count {
     display: inline;
   }
+}
+
+/* Folded (owner, 6 Dec: "a party icon in the left corner; a tap expands
+   the party, so the Lobby is tidier"): the ticket is a chip, the party
+   icon, the faces and the count. A tap unfolds the rest (lobby-screen.ts
+   setPartyOpen); the chip then keeps its icon alone, the ticket's head. */
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-party-bar:not(.is-open)
+  > :not(.lobby-party-chip) {
+  display: none;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-chip {
+  position: relative;
+  flex: 0 0 auto;
+  gap: 12px;
+  padding: 0 16px 0 18px;
+  color: var(--paper);
+  font-size: calc(16px * var(--text-scale, 1));
+  letter-spacing: 0.04em;
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-chip .button-icon {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-party-chip:is(:hover, :focus-visible) {
+  color: var(--gold);
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-party-bar.is-open
+  > .lobby-party-chip {
+  min-width: 52px;
+  padding: 0 12px 0 16px;
+  border-right: 3px dashed rgba(244, 234, 213, 0.55);
+}
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-party-bar.is-open
+  > .lobby-party-chip
+  > :not(.button-icon) {
+  display: none;
+}
+/* Rejoin waiting while folded: a gold dot on the icon, so it isn't missed
+   (gold is what to press). */
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-dot {
+  position: absolute;
+  top: 8px;
+  left: 30px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-dot[hidden] {
+  display: none;
+}
+/* Unfolding: the parts slide out of the chip; Reduce motion snaps. */
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-party-bar.is-open
+  > :not(.lobby-party-chip) {
+  animation: lobby-party-unfold 180ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes lobby-party-unfold {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+}
+:root[data-ui="poster"]:where([data-motion="reduced"])
+  .lobby-layer.is-folded
+  .lobby-party-bar.is-open
+  > * {
+  animation: none;
+}
+/* Unfolded, the party's part keeps its words alone ("PARTY · 3/4 ▾", or
+   "4/4 ▾" beside Rejoin): the faces are the chip's (folded) and the
+   stage's, and the ticket then fits beside PLAY on a 667 px phone in every
+   language. */
+:root[data-ui="poster"]
+  .lobby-layer.is-folded
+  .lobby-party-bar.is-open
+  .lobby-party-open
+  .lobby-party-faces {
+  display: none;
 }

@@ -1529,7 +1529,7 @@ export const SPIRE_TUNING: Record<
   15: { difficulty: "normal", power: 0.55, armour: 0.58, limit: 240 },
   16: { difficulty: "normal", power: 0.48, armour: 1.29, limit: 180 },
   17: { difficulty: "normal", power: 0.49, armour: 1.5, limit: 180 },
-  18: { difficulty: "normal", power: 0.5, armour: 1.36, limit: 180 },
+  18: { difficulty: "normal", power: 0.5, armour: 1.45, limit: 180 },
   19: { difficulty: "normal", power: 0.52, armour: 1.85, limit: 180 },
   20: { difficulty: "hard", power: 1, armour: 1, limit: 600 },
   // Zone 3: a climb starts at 21 with no blessings, against Shadow Echoes
@@ -1564,7 +1564,7 @@ export const SPIRE_TUNING: Record<
   31: { difficulty: "normal", power: 0.56, armour: 1.5, limit: 180 },
   32: { difficulty: "normal", power: 0.57, armour: 1.49, limit: 180 },
   33: { difficulty: "normal", power: 0.58, armour: 2.19, limit: 180 },
-  34: { difficulty: "normal", power: 0.59, armour: 2.33, limit: 180 },
+  34: { difficulty: "normal", power: 0.59, armour: 2.6, limit: 180 },
   35: { difficulty: "normal", power: 0.62, armour: 0.57, limit: 240 },
   36: { difficulty: "normal", power: 0.6, armour: 0.99, limit: 180 },
   37: { difficulty: "normal", power: 0.61, armour: 1.84, limit: 180 },
@@ -1629,11 +1629,11 @@ export const SPIRE_TUNING: Record<
   // floor 61 is cleared about two times in three (69%), then 67, 62, 57,
   // 55 (the elite), 52, 46, 41 and 38% on floor 69. (Floor 62 sits on a
   // cliff: 2.7 clears 60%, 3.0 74%.)
-  61: { difficulty: "normal", power: 0.66, armour: 3.6, limit: 180 },
+  61: { difficulty: "normal", power: 0.66, armour: 4, limit: 180 },
   62: { difficulty: "normal", power: 0.67, armour: 3.5, limit: 180 },
   63: { difficulty: "normal", power: 0.68, armour: 3.2, limit: 180 },
   64: { difficulty: "normal", power: 0.69, armour: 4.8, limit: 180 },
-  65: { difficulty: "normal", power: 0.7, armour: 0.64, limit: 240 },
+  65: { difficulty: "normal", power: 0.7, armour: 0.7, limit: 240 },
   66: { difficulty: "normal", power: 0.7, armour: 3.0, limit: 180 },
   67: { difficulty: "normal", power: 0.71, armour: 2.7, limit: 180 },
   68: { difficulty: "normal", power: 0.72, armour: 2.95, limit: 180 },

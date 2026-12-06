@@ -70,6 +70,7 @@ describe("expert bot", () => {
       lookAway: true,
       jumpSeeds: true,
       dodgeMarks: true,
+      standQuakes: true,
     });
     expect(BOT_PROFILES.normal.expert).toEqual({
       lookAway: true,
@@ -255,10 +256,40 @@ describe("expert bot", () => {
       expect(input.dash).toBe(false);
       expect(input.jump).toBe(false);
     }
-    // Hard (what players meet) still walks out at full speed.
-    expect(step(think(a, "hard"))).toBeGreaterThan(quake.quake!.move);
+    // Hard stands its ground too (owner, 5 Dec 2026); Normal walks out.
+    expect(step(think(a, "hard"))).toBeLessThan(quake.quake!.move);
+    expect(step(think(a, "normal"))).toBeGreaterThan(quake.quake!.move);
     // Off the shaking ground, the expert moves as it likes.
     a.zones = [];
     expect(step(think(a, "expert"))).toBeGreaterThan(quake.quake!.move);
+  });
+
+  it("shells up against shooters, not with a brawler in its face", () => {
+    // Rooted in Shell Up, Terradon deals nothing for 1.5 s: up close that
+    // costs more than the 45% it saves, while its bounce turns shots
+    // (docs/balance-overhaul.md, "Kit review").
+    const slot = CHARACTERS.terradon.skills.findIndex(
+      (s) => s.id === "shell-up",
+    );
+    const casts = (foe: CharacterId, gap: number) => {
+      let n = 0;
+      for (const seed of [1, 2, 3, 4, 5, 6]) {
+        for (const level of ["hard", "expert"] as const) {
+          const { a, me, foe: f } = duel("terradon", foe, 700, 700 + gap);
+          busy(me, a.time);
+          me.cooldowns[slot] = 0;
+          me.hp = CHARACTERS.terradon.health * 0.4;
+          const brain = new BotBrain("A", level, seed);
+          for (let i = 0; i < 20; i++) {
+            if (brain.think(a, me).skill === slot) n++;
+            a.time += 0.05;
+            Object.assign(f, { x: 700 + gap, y: 840 });
+          }
+        }
+      }
+      return n;
+    };
+    expect(casts("shadopus", 90)).toBe(0);
+    expect(casts("voltkit", 600)).toBeGreaterThan(0);
   });
 });

@@ -283,7 +283,8 @@ describe("what it wears", () => {
       expect(quills.indexOf(" A 11 11 "), view).toBeGreaterThan(-1);
       // Drawn before its quills, so they cover its edge.
       expect(quills.indexOf(" A 11 11 "), view).toBeLessThan(
-        quills.indexOf('stroke-width="1.6" stroke-linejoin="round"'),
+        // The quills' 1.6 line, at the game's 0.8 line weight (art-outline.ts).
+        quills.indexOf('stroke-width="1.28" stroke-linejoin="round"'),
       );
       expect(part("pet-quillpup-dragonling", view, "quills")).not.toContain(
         " A 11 11 ",
