@@ -1,6 +1,7 @@
 import type Phaser from "phaser";
 import type { CharacterId } from "@arena/shared";
 import type { FxContext, FxShape } from "./skin-fx";
+import { fxGroundY } from "./fx-ground";
 import { WORLD_ART } from "../../../../packages/shared/src/world-art";
 import { groundHalfRing } from "./ground-arc";
 import { auraTurn } from "./aura-turn";
@@ -3422,7 +3423,7 @@ export function drawEpicSignature(ctx: FxContext, skin: string) {
   const sig = EPIC_SIGNATURES[skin];
   if (!sig || ctx.defeated) return;
   const { sc } = ctx;
-  const ground = ctx.y + WORLD_ART.fighterFeet * sc;
+  const ground = fxGroundY(ctx);
   const pirate = isPirate(skin),
     vn = isViet(skin),
     us = isStars(skin),
