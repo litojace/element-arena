@@ -1,7 +1,7 @@
 # App Store screenshots
 
-Six landscape screenshots of the real game, at the iPhone sizes App Store
-Connect asks for, each framed under a short caption. They are rendered by a
+Six landscape screenshots of the real game, at the iPhone and iPad sizes
+App Store Connect asks for, each framed under a short caption. They are rendered by a
 script, so they can be made again whenever the game changes:
 
 ```bash
@@ -14,12 +14,20 @@ The files land in `app-store-screenshots/` (not committed):
 | ---------------- | ------------------------------------------------------------------ | ---------------- |
 | `iphone-medium/` | iPhone with Dynamic Island, medium display (iPhone 16 / 17 Pro)    | 2622 × 1206      |
 | `iphone-large/`  | iPhone with Dynamic Island, large display (iPhone 16 / 17 Pro Max) | 2868 × 1320      |
+| `ipad-13/`       | iPad 13" display (iPad Pro 13" M4 / M5, iPad Air 13")              | 2752 × 2064      |
 | `raw/`           | The captures before framing (also valid uploads)                   | as above         |
 
-App Store Connect **requires** the medium display set, and accepts 1 to 10
-screenshots per size in PNG or JPEG, without alpha channels. The large set
-is optional: upload it too, so Pro Max owners see screenshots made at their
-phone's size. Upload the files in their numbered order: the first is the
+App Store Connect **requires** the iPhone medium display set and, since the
+app runs on iPad, the **iPad 13" display** set. It accepts 1 to 10
+screenshots per size in PNG or JPEG, without alpha channels. The iPhone
+large set is optional: upload it too, so Pro Max owners see screenshots
+made at their phone's size. The smaller iPads (12.9", 11", and older) use
+the 13" set scaled down when they have none of their own. The 13" slot also
+accepts the old 12.9" size, 2732 × 2048, but the script makes 2752 × 2064,
+the size of today's 13" iPads (checked 6 Dec 2026).
+
+`DEVICES=ipad-13` (or `iphone-medium`, `iphone-large`, comma separated)
+renders only those sizes. Upload the files in their numbered order: the first is the
 one people see first, in search results and on the product page. Sizes and
 rules: [Screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications).
 
@@ -45,6 +53,12 @@ stepped one tick at a time with scripted inputs, so a run draws the same
 frames. The browser emulates each iPhone: its size in points at 3x, touch,
 and the safe-area insets around the Dynamic Island. Each capture is then
 framed under its caption in the game's Barlow Condensed.
+
+The iPad set is the game's own iPad layout, not the phone's shots scaled
+up: the browser is the iPad app's web view (iPadOS says it is a Mac with
+touch, as in `tests/visual/ipad-app-screens.spec.ts`) at the iPad Pro 13"
+size, 1376 × 1032 points at 2x, with only the home bar's inset (an iPad
+has no notch). See [the iOS app, iPad](ios-app.md#ipad).
 
 To change a shot, edit its scene in `SCENES` in `scripts/app-store/scenes.ts` (its caption sits beside it). The README's pictures use the same scenes (`scripts/readme/`, [development](development.md#readme-pictures)).
 `SCENES=duel,ffa` renders only those; `RAID_BOSS` and `RAID_ATTACK` try

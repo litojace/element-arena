@@ -1,6 +1,6 @@
 /**
  * App Store screenshots: the scenes in scenes.ts, captured at the iPhone
- * sizes App Store Connect asks for (docs/app-store-screenshots.md).
+ * and iPad sizes App Store Connect asks for (docs/app-store-screenshots.md).
  *
  *   npx playwright test --config scripts/app-store/playwright.config.ts
  *
@@ -10,7 +10,14 @@
  */
 import { test } from "@playwright/test";
 import { mkdirSync, readFileSync } from "node:fs";
-import { DEVICES, SCENES, middayZone, player } from "./scenes";
+import {
+  DEVICES,
+  INSET,
+  IPAD_AGENT,
+  SCENES,
+  middayZone,
+  player,
+} from "./scenes";
 
 export const OUT = "app-store-screenshots";
 
@@ -61,18 +68,30 @@ function frame(
 }
 
 const only = process.env.SCENES?.split(",");
-for (const device of DEVICES)
+const devices = process.env.DEVICES?.split(",");
+for (const device of DEVICES.filter(
+  (d) => !devices || devices.includes(d.name),
+))
   for (const scene of SCENES.filter((s) => !only || only.includes(s.name)))
     test(`${device.name} ${scene.name}`, async ({ browser }) => {
+      Object.assign(INSET, device.inset);
       const context = await browser.newContext({
         viewport: device.viewport,
-        deviceScaleFactor: 3,
-        isMobile: true,
+        deviceScaleFactor: device.scale,
+        // An iPad's web view is a desktop browser with touch (ipad-app-screens.spec.ts).
+        isMobile: !device.ipad,
         hasTouch: true,
+        ...(device.ipad ? { userAgent: IPAD_AGENT } : {}),
         timezoneId: middayZone(),
       });
       try {
         const page = await context.newPage();
+        if (device.ipad)
+          await page.addInitScript(() =>
+            Object.defineProperty(Navigator.prototype, "maxTouchPoints", {
+              get: () => 5,
+            }),
+          );
         await player(page);
         await scene.capture(page);
         const file = `${SCENES.indexOf(scene) + 1}-${scene.name}.png`;
@@ -82,8 +101,8 @@ for (const device of DEVICES)
         });
         // The framed upload, at the capture's own pixel size.
         const [width, height] = [
-          device.viewport.width * 3,
-          device.viewport.height * 3,
+          device.viewport.width * device.scale,
+          device.viewport.height * device.scale,
         ];
         const framing = await browser.newContext({
           viewport: { width, height },
