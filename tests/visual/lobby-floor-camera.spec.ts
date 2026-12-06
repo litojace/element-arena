@@ -127,11 +127,17 @@ const measure = (page: Page) =>
         t: frame.top,
         b: feet,
       };
-      return {
-        id: el.id,
-        feet: at(shadow.left + shadow.width / 2, feet).y,
-        body,
-      };
+      const foot = at(shadow.left + shadow.width / 2, feet);
+      // On the den's rug (owner, 6 Dec: the lineup stands on the rug).
+      const onRug = [
+        ...svg.querySelectorAll<SVGGeometryElement>(".den-rug"),
+      ].some((rug) => {
+        const local = foot.matrixTransform(
+          (rug.getCTM() ?? svg.createSVGMatrix()).inverse(),
+        );
+        return rug.isPointInFill(new DOMPoint(local.x, local.y));
+      });
+      return { id: el.id, feet: foot.y, onRug, body };
     });
     const props = [...svg.querySelectorAll(".den-prop")].map((p) => {
       const r = p.getBoundingClientRect();
@@ -161,6 +167,8 @@ for (const size of SIZES)
         // Alone the den stands as drawn; with friends the camera pulls back.
         if (count === 1) expect(m.transform).toBe("none");
         else expect(m.transform).toMatch(/^matrix\(0\.[89]/);
+        for (const f of m.fighters)
+          expect(f.onRug, `${f.id} off the rug at ${count}`).toBe(true);
         if (count < 2) continue;
         for (const f of m.fighters) {
           // On the floor: in front of the wall (460) and of every prop's
@@ -197,6 +205,7 @@ test("in every den a party of four stands clear of the props", async ({
       expect(m.props.length, `${den}: no props drawn`).toBeGreaterThan(0);
       for (const f of m.fighters) {
         expect(f.feet, `${den}: ${f.id}`).toBeGreaterThan(560);
+        expect(f.onRug, `${den}: ${f.id} off the rug`).toBe(true);
         for (const p of m.props)
           expect(overlaps(f.body, p), `${den}: ${f.id} on a prop`).toBe(false);
       }
