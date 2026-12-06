@@ -29,6 +29,15 @@
     2px 2px 0 1.5px var(--ink);
 }
 
+/* A fighter's title over their name (player-nameplate.ts): every title's
+   look (title-tag.ts, plaza.css), outlined for the court, at the plate's
+   size. */
+:root[data-ui="poster"] .battle-nameplate .player-title .title-tag {
+  min-height: 0;
+  font-size: calc(11px * var(--text-scale, 1));
+  line-height: 1.5;
+}
+
 /* A court on a computer fills the window (owner, 5 Dec): the court from the
    top edge down to one row at the bottom that holds the skills and the
    key hints, with the camera following you as on a phone (main.ts,

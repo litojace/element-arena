@@ -1003,9 +1003,6 @@ dialog.framed-dialog .adm-tabs > .admin-tab {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.adm .adm-title-text .title-chip {
-  padding: 3px 10px;
-}
 .adm .adm-switch {
   min-width: 52px;
   min-height: 32px;
