@@ -177,7 +177,7 @@ export function setClocks(root: ParentNode = document, now = new Date()) {
   const at = handAngles(now);
   const hands = root.querySelectorAll<SVGGElement>(".den-hand");
   for (const hand of Array.from(hands)) {
-    if (hand.closest(".is-covered, .has-panel, .is-settling")) continue;
+    if (hand.closest(".is-covered, .is-settling")) continue;
     const turn = at[hand.dataset.hand as "h" | "m" | "s"];
     if (turn === undefined) continue;
     hand.setAttribute(

@@ -50,7 +50,7 @@ const fighter = (page: Page) =>
     return { x: b.left + b.width / 2, w: b.width };
   });
 
-test("a sheet slides in, its contents arrive, and the Lobby glides aside and back", async ({
+test("a sheet slides in over the Lobby, its contents arrive, and the stage stays put", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -75,16 +75,16 @@ test("a sheet slides in, its contents arrive, and the Lobby glides aside and bac
       panel: finite(panel),
       stage: finite(stage),
       items: Array.from(items).filter((el) => finite(el) > 0).length,
-      // The layout already changed: the stage moved, only its picture glides.
-      covered: document
-        .querySelector(".lobby-layer")!
-        .hasAttribute("data-ui-sheet"),
+      // A sheet opens over the stage: nothing behind it is hidden.
+      covered: document.querySelectorAll(".lobby-layer [data-ui-covered]")
+        .length,
     };
   });
   expect(opened.sheet).toBe(true);
   expect(opened.panel).toBeGreaterThan(0);
-  expect(opened.stage).toBeGreaterThan(0);
-  expect(opened.covered).toBe(true);
+  // The stage doesn't glide aside (owner, 5 Dec): no one-off motion on it.
+  expect(opened.stage).toBe(0);
+  expect(opened.covered).toBe(0);
   // Its contents arrive one after another, whenever they come (Missions
   // shows "Loading" first): the most items moving at once in the first second.
   const arriving = await page.evaluate(
@@ -111,19 +111,19 @@ test("a sheet slides in, its contents arrive, and the Lobby glides aside and bac
       }),
   );
   expect(Math.max(arriving, opened.items)).toBeGreaterThan(2);
-  // Settled: the fighter stands right of the sheet, smaller, with nothing left
-  // over (no transform stays on the stage).
+  // Settled: the fighter stands where it stood, at its size, with nothing
+  // left over (no transform on the stage).
   await finishAll(page);
-  const aside = await fighter(page);
-  expect(aside.x).toBeGreaterThan(home.x + 50);
-  expect(aside.w).toBeLessThan(home.w);
+  const under = await fighter(page);
+  expect(Math.abs(under.x - home.x)).toBeLessThan(2);
+  expect(Math.abs(under.w - home.w)).toBeLessThan(2);
   expect(
     await page.evaluate(
       () => getComputedStyle(document.querySelector(".lobby-stage")!).transform,
     ),
   ).toBe("none");
   // Close: out of reach at once, gone from the page soon after, and the
-  // fighter glides home.
+  // fighter still where it was.
   await page.evaluate(() =>
     document.querySelector<HTMLElement>(".ui-panel [data-ui-close]")!.click(),
   );
@@ -134,7 +134,7 @@ test("a sheet slides in, its contents arrive, and the Lobby glides aside and bac
           .pointerEvents,
     ),
   ).toBe("none");
-  expect((await running(page, ".lobby-stage")).length).toBeGreaterThan(0);
+  expect(await running(page, ".lobby-stage")).toEqual([]);
   await expect(page.locator(".ui-panel")).toHaveCount(0, { timeout: 2000 });
   await finishAll(page);
   const back = await fighter(page);
