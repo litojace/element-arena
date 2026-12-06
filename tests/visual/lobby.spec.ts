@@ -790,6 +790,21 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
     // middle with the crown under them, you on the right, then the INVITE
     // (a member may invite too). The nameplate and its arrows fold away.
     await expect(page.locator("#lobby-fighter-tag")).toHaveText("♛Leader");
+    // The leader's crown is the bare gold one from host-crown.ts (badges.css),
+    // with no block behind it, whatever the Lobby's own sheets say.
+    const crownLook = await page
+      .locator("#lobby-fighter-tag .host-crown")
+      .evaluate((el) => {
+        const probe = document.createElement("i");
+        probe.style.color = "var(--gold)";
+        el.parentElement!.append(probe);
+        const gold = getComputedStyle(probe).color;
+        probe.remove();
+        const cs = getComputedStyle(el);
+        return { gold, color: cs.color, bg: cs.backgroundColor };
+      });
+    expect(crownLook.color).toBe(crownLook.gold);
+    expect(crownLook.bg).toBe("rgba(0, 0, 0, 0)");
     await expect(page.locator(".lobby-nameplate")).toBeHidden();
     const mine = page.locator("#lobby-slot-0 .lobby-member");
     await expect(mine).toHaveClass(/is-you/);
