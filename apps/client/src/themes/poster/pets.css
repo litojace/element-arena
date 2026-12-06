@@ -196,6 +196,23 @@
   width: 12px;
   height: 12px;
 }
+/* My Pets' "Adopt more": a pet card in the Shop's dashed edge (as the
+   Wardrobe's "More in the Shop" tile), no power colour: it is a way to the
+   Shop, not a pet. */
+:root[data-ui="poster"] .pet-card.pet-card-more {
+  border: 2px dashed var(--ink-3);
+  background: transparent;
+}
+:root[data-ui="poster"] .pet-card-more .pet-card-art {
+  color: var(--gold);
+}
+:root[data-ui="poster"] .pet-card-more .pet-card-art > svg {
+  width: 26px;
+  height: 26px;
+}
+:root[data-ui="poster"] .pet-card-more .pet-card-status {
+  white-space: normal;
+}
 /* A narrow catalogue (a phone held sideways: three cards of 100-130 px): the
    picture and the power share the top line and the name has the card's
    whole width, so SPROUTLING reads as one word. */
@@ -216,6 +233,10 @@
   :root[data-ui="poster"] .pet-card-name {
     font-size: 14px;
     letter-spacing: 0.02em;
+  }
+  /* A long status ("Năng lực đang ngủ") takes a second line, whole. */
+  :root[data-ui="poster"] .pet-card-status {
+    white-space: normal;
   }
 }
 
@@ -264,6 +285,14 @@
   color: var(--paper);
   font-size: 13px;
   line-height: 1.35;
+}
+/* The Shop, on a pet you have: where its plans are, in words (one place
+   to renew; the action bar's My Pets goes there). */
+:root[data-ui="poster"] .pet-power-mine {
+  margin: 2px 0 0;
+  color: var(--paper);
+  font-size: 13px;
+  font-weight: 700;
 }
 /* The plans: one size, in one row; each its length over its price. */
 :root[data-ui="poster"] .pet-plans {

@@ -24,6 +24,7 @@ import {
   petsBody,
   petsFoot,
   petStageMarkup,
+  petsManageView,
 } from "../../apps/client/src/screens/pets-view";
 import { petSvg } from "../../apps/client/src/pets/pet-art";
 
@@ -195,18 +196,27 @@ describe("the Pets tab", () => {
     expect(petPlanCheck("week", "quillpup", d).tooLong).toBe(false);
     expect(petPlanCheck("week", "quillpup", d).after).toBe(100);
     expect(petPlanCheck("month", "shellkin", d).short).toBe(1100);
-    expect(petsBody({}, d)).toMatch(
+    expect(petsBody({}, d, "mine")).toMatch(
       /data-pet-rent="month"[^>]*disabled|disabled[^>]*data-pet-rent="month"/,
     );
   });
   it("offers each action once, where it belongs", () => {
     const d = data();
-    // Wearing it: Put away.
-    expect(petsFoot({}, d)).toContain("data-pet-hide");
-    // Owned, not worn: Take along.
-    expect(petsFoot({ petSkin: "pet-quillpup-classic" }, d)).toContain(
-      'data-pet-wear="pet-quillpup-classic"',
-    );
+    // My Pets, wearing it: Put away.
+    expect(petsFoot({}, d, "mine")).toContain("data-pet-hide");
+    // Owned, not worn, the pet out: Wear (gold).
+    const wear = petsFoot({ petSkin: "pet-quillpup-classic" }, d, "mine");
+    expect(wear).toContain('data-pet-wear="pet-quillpup-classic"');
+    expect(wear).toContain("is-primary");
+    // The Shop, on what you have: only the way to My Pets (one place to
+    // manage), no second Wear, Put away or plans.
+    for (const petSkin of ["pet-quillpup-dj", "pet-quillpup-classic"]) {
+      const shop = petsFoot({ petSkin }, d);
+      expect(shop).toContain(`data-fit-pets="${petSkin}"`);
+      expect(shop).not.toMatch(/data-pet-(hide|wear)/);
+    }
+    expect(petsBody({}, d)).not.toContain("data-pet-rent");
+    expect(petsBody({}, d, "mine")).toContain("data-pet-rent");
     // Not owned: Buy, and Earn coins when short.
     const foot = petsFoot({ petSkin: "pet-quillpup-cometking" }, d);
     expect(foot).toContain('data-pet-buy="pet-quillpup-cometking"');
@@ -215,6 +225,36 @@ describe("the Pets tab", () => {
     const sprout = { petSpecies: "sproutling" as const };
     expect(petsBody(sprout, d).match(/data-pet-try/g)).toHaveLength(1);
     expect(petsFoot(sprout, d)).not.toContain("data-pet-try");
+  });
+  it("My Pets shows what you have, and the Shop for the rest", () => {
+    const d = data();
+    // A Shop pick of a pet or skin you don't have gives way.
+    expect(petsManageView({ petSpecies: "sproutling" }, d)).toEqual({
+      petSpecies: "quillpup",
+      petSkin: undefined,
+    });
+    expect(
+      petsManageView(
+        { petSpecies: "quillpup", petSkin: "pet-quillpup-cometking" },
+        d,
+      ),
+    ).toEqual({ petSpecies: "quillpup", petSkin: undefined });
+    const body = petsBody({}, d, "mine");
+    // One pet card, and one to adopt the two others in the Shop.
+    expect(body.match(/data-pet-species=/g)).toHaveLength(1);
+    expect(body).toContain(
+      'class="pet-card pet-card-more" data-fit-more="pets"',
+    );
+    // Owned skins only (Classic and DJ), then the Shop's tile for 19 more.
+    expect(body.match(/data-ui-item="pet-/g)).toHaveLength(2);
+    expect(body).toContain('data-fit-more="pets:quillpup"');
+    expect(body).not.toContain("data-pet-buy");
+    // No pet yet: one gold way to the Shop, and no action bar buttons.
+    const none = data(
+      state({ pets: {}, active: null, wearing: {}, skins: [] }),
+    );
+    expect(petsBody({}, none, "mine")).toContain('data-fit-more="pets"');
+    expect(petsFoot({}, none, "mine")).toContain("data-idle");
   });
   it("draws every state without holes", () => {
     for (const d of [
@@ -227,7 +267,9 @@ describe("the Pets tab", () => {
         const html =
           petStageMarkup({ petSpecies }, d) +
           petsBody({ petSpecies }, d) +
-          petsFoot({ petSpecies }, d);
+          petsFoot({ petSpecies }, d) +
+          petsBody({ petSpecies }, d, "mine") +
+          petsFoot({ petSpecies }, d, "mine");
         expect(html).not.toMatch(/undefined|NaN|\[object/);
       }
   });

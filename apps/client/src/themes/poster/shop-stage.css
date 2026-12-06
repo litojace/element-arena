@@ -216,6 +216,43 @@
     letter-spacing: 0;
   }
 }
+/* The switch's icons (Shop, Wardrobe, My Pets) wait for a phone's Shop. */
+:root[data-ui="poster"] .fit-modes > button > svg {
+  display: none;
+}
+/* My Pets, the third place (6 Dec): on a phone held sideways the Shop's row
+   (the switch, five tabs and Close) had no room for three words, and Today
+   and Skins scrolled out of sight (667×375 in Spanish). There the two
+   places you're not on show as their icons (named for touch and screen
+   readers); the place you are on keeps its word. The Wardrobe and My Pets
+   have no tabs, so all three words stay. */
+@media (max-height: 500px) and (max-width: 900px) {
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="shop"]
+    .fit-modes
+    > button[aria-pressed="false"] {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    padding: 0 8px;
+  }
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="shop"]
+    .fit-modes
+    > button[aria-pressed="false"]
+    > svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+  }
+  :root[data-ui="poster"]
+    .fit-room[data-fit-mode="shop"]
+    .fit-modes
+    > button[aria-pressed="false"]
+    > span {
+    display: none;
+  }
+}
 /* With Pets, the fifth tab (3 Dec), Mythic Hall says "Mythic" on every
    phone held sideways: all five then fit beside Shop | Wardrobe, with a
    notch's inset too (852×393). */
