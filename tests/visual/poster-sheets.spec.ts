@@ -188,13 +188,28 @@ test("Poster: PvP results, a win and a loss, read", async ({ browser }) => {
       );
       await page.waitForTimeout(500);
       await check(page, win, win ? "PvP win" : "PvP loss");
-      // The way out wears the leave button's red edge, as a bot match's
-      // and a raid's do (audit D10).
+      // The way out is the red block with white words, as a bot match's
+      // and a raid's are (audit D10; every way out since 6 Dec, leave.css).
+      // Red by its hue, read through a canvas: pressed or focused it is the
+      // recipe's darker red, which comes back as oklab().
       expect(
         await page
           .locator("#arena-overlay .result-actions #return")
-          .evaluate((b) => getComputedStyle(b).boxShadow),
-      ).toContain("rgb(208, 24, 54)");
+          .evaluate((b) => {
+            const rgb = (c: string) => {
+              const cx = document.createElement("canvas").getContext("2d")!;
+              cx.fillStyle = c;
+              cx.fillRect(0, 0, 1, 1);
+              return [...cx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+            };
+            const s = getComputedStyle(b);
+            const [r, g, bl] = rgb(s.backgroundColor);
+            return {
+              fill: r >= 180 && r - g >= 80 && r - bl >= 60,
+              words: rgb(s.color).every((v) => v >= 245),
+            };
+          }),
+      ).toEqual({ fill: true, words: true });
     }
     expect(errors).toEqual([]);
   } finally {
