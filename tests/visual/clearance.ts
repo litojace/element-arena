@@ -19,6 +19,15 @@ import { expect, type Page } from "@playwright/test";
  * must stay at least 1 px clear of both. Returns one line per touch.
  */
 export async function clearanceProblems(page: Page): Promise<string[]> {
+  return (await clearanceFound(page)).map((f) => f.problem);
+}
+
+type Found = {
+  problem: string;
+  box: { x: number; y: number; width: number; height: number };
+};
+
+async function clearanceFound(page: Page): Promise<Found[]> {
   return page.evaluate(() => {
     const root = getComputedStyle(document.documentElement);
     const display = root
@@ -149,7 +158,16 @@ export async function clearanceProblems(page: Page): Promise<string[]> {
       }
       return null;
     };
-    const out: string[] = [];
+    const out: {
+      problem: string;
+      box: { x: number; y: number; width: number; height: number };
+    }[] = [];
+    const around = (top: number, bottom: number, l: number, r: number) => ({
+      x: Math.max(0, l - 12),
+      y: Math.max(0, top - 12),
+      width: r - l + 24,
+      height: bottom - top + 24,
+    });
     for (const el of document.querySelectorAll("body *")) {
       const texts = ownText(el);
       if (!texts.length || !visible(el)) continue;
@@ -172,9 +190,10 @@ export async function clearanceProblems(page: Page): Promise<string[]> {
         );
         const bottom = Math.max(...ink.map((r) => r.bottom), -Infinity);
         if (bottom > inkTop - 1)
-          out.push(
-            `"${text}" (${name(el)}) rises into ${name(above)}: ${(bottom - inkTop + 1).toFixed(1)} px short`,
-          );
+          out.push({
+            problem: `"${text}" (${name(el)}) rises into ${name(above)}: ${(bottom - inkTop + 1).toFixed(1)} px short`,
+            box: around(inkTop - 20, inkBottom, left, right),
+          });
       }
       const below = neighbour(el, 1);
       if (below) {
@@ -183,17 +202,29 @@ export async function clearanceProblems(page: Page): Promise<string[]> {
         );
         const top = Math.min(...ink.map((r) => r.top), Infinity);
         if (top < inkBottom + 1)
-          out.push(
-            `"${text}" (${name(el)}) hangs into ${name(below)}: ${(inkBottom + 1 - top).toFixed(1)} px short`,
-          );
+          out.push({
+            problem: `"${text}" (${name(el)}) hangs into ${name(below)}: ${(inkBottom + 1 - top).toFixed(1)} px short`,
+            box: around(inkTop, inkBottom + 20, left, right),
+          });
       }
     }
     return out;
   });
 }
 
+/** CLEARANCE_SHOTS=<folder> saves a close-up of each touch to look at. */
 export async function expectClearance(page: Page, name: string) {
+  const found = await clearanceFound(page);
+  const dir = process.env.CLEARANCE_SHOTS;
+  if (dir)
+    for (const [i, f] of found.entries())
+      await page
+        .screenshot({ path: `${dir}/${name}-${i}.png`, clip: f.box })
+        .catch(() => {});
   expect
-    .soft(await clearanceProblems(page), `${name}: stacked words touch`)
+    .soft(
+      found.map((f) => f.problem),
+      `${name}: stacked words touch`,
+    )
     .toEqual([]);
 }
