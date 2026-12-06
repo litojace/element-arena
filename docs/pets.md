@@ -187,9 +187,10 @@ lifted every pet a pixel or two off its shadow.
   tiện" for the Plaza, the Shop and matches). It is a little wider than the
   shell: 90 of the box's 100 from the front, 1.2 times the shell's foot in
   each view (`SHELLKIN_SHADOW` in `pet-art.ts`, which shifts it back under
-  the shell from the side). It is deeper for its width than the other pets'
-  shadows (`SHELLKIN_SHADOW_DEEP`, 1.25 times each place's ground depth: 4:1
-  where a small body casts 5:1). Its feet stand inside it, and its front
+  the shell from the side). It is 4 wide to 1 deep everywhere
+  (`SHELLKIN_SHADOW_ASPECT`), its own depth rather than each place's
+  ground depth: a match's ground is seen nearly from above, and a shadow
+  that deep rose behind the shell, over its top. Its feet stand inside it, and its front
   edge reaches 5 units past them (`SHELLKIN_SHADOW_FRONT`), so the shell
   reads as shading the floor round it. The Lobby draws the same shape in CSS
   (`.lobby-pet-shadow[data-species="shellkin"]`). Sproutling's and

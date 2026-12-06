@@ -389,7 +389,7 @@ export class PlazaPet {
       // (In the art's units, so it grows and shrinks with the pet.)
       w = (((span?.rx ?? 25) * s) / 100) * shade,
       sx0 = span ? (span.cx * face * s) / 100 : 0,
-      h = w * 0.36 * (span?.deep ?? 1);
+      h = span ? ((span.ry * s) / 100) * shade : w * 0.36;
     g.fillStyle = `rgba(8,31,25,${0.28 * shade})`;
     g.beginPath();
     // (A Shellkin's feet stand inside it, its front edge just past them.)

@@ -2169,18 +2169,17 @@ ${bodyDefs(c, id)}
 }
 
 /**
- * A Shellkin's shadow is its shell's on the floor, the same in every place
- * a pet stands (owner, 5 Dec 2026: the Lobby's "B4", then "dùng chung cho
- * tiện" for the Plaza, the Shop and matches): a little wider than the shell
- * (90 of its 100 art units from the front, against the shell's foot of
- * about 78), deeper for its width than the other pets' (a low, wide dome
- * casts 4:1 where a small body casts 5:1), its feet inside it and its front
- * edge a few units in front of them, so the shell reads as shading the
- * floor round it. Each place keeps its own depth for the ground (the
- * Plaza's is seen more from above than a match's); a Shellkin's is that
- * depth times SHELLKIN_SHADOW_DEEP.
+ * A Shellkin's shadow is its shell's on the floor, the same shape in every
+ * place a pet stands (owner, 5 Dec 2026: the Lobby's "B4", then "dùng chung
+ * cho tiện" for the Plaza, the Shop and matches): a little wider than the
+ * shell (90 of its 100 art units from the front, against the shell's foot of
+ * about 78), 4 wide to 1 deep as a low, wide dome casts, its feet inside it
+ * and its front edge a few units in front of them, so the shell reads as
+ * shading the floor round it. Its own depth, not each place's ground depth:
+ * a match's ground is seen nearly from above, and a shadow that deep rose
+ * behind the shell, over its top.
  */
-export const SHELLKIN_SHADOW_DEEP = 1.25;
+export const SHELLKIN_SHADOW_ASPECT = 4;
 /** How far its shadow reaches in front of its feet (art units, past the ground at 92). */
 export const SHELLKIN_SHADOW_FRONT = 5;
 /**
@@ -2199,14 +2198,15 @@ export const SHELLKIN_SHADOW: Record<PetView, { cx: number; rx: number }> = {
 };
 /**
  * A pet's shadow in a view: a Shellkin's by its shell (SHELLKIN_SHADOW,
- * with how much deeper it is and how far it reaches past its feet); null
+ * its half depth and how far it reaches past its feet); null
  * for the others, whose shadow each picture draws as always.
  */
 export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
   return skin.species === "shellkin"
     ? {
         ...SHELLKIN_SHADOW[view],
-        deep: SHELLKIN_SHADOW_DEEP,
+        /** Its half depth (art units). */
+        ry: (SHELLKIN_SHADOW[view].rx * 2) / SHELLKIN_SHADOW_ASPECT / 2,
         front: SHELLKIN_SHADOW_FRONT,
       }
     : null;
@@ -2216,9 +2216,9 @@ export function petShadowSpan(skin: PetSkin, view: PetView = "front") {
 function petShadowEllipse(skin: PetSkin, view: PetView) {
   const span = petShadowSpan(skin, view);
   const rx = span?.rx ?? 24;
-  // The others' 24 wide and 4.5 deep; a Shellkin's deeper for its width,
-  // its front edge just past its feet.
-  const ry = span ? Math.round(rx * (4.5 / 24) * span.deep * 10) / 10 : 4.5;
+  // The others' 24 wide and 4.5 deep; a Shellkin's 4:1, its front edge
+  // just past its feet.
+  const ry = span ? span.ry : 4.5;
   const cy = span ? Math.round((92 + span.front - ry) * 10) / 10 : 93;
   return `<ellipse class="pet-shadow" cx="${50 + (span?.cx ?? 0)}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#0a0c1c" opacity=".28"/>`;
 }

@@ -546,7 +546,11 @@ export class PetFollower {
       face = parts ? this.anim.face : (spun?.flip ?? this.flip) ? -1 : 1,
       // (In the art's units, so it grows and shrinks with the pet.)
       sw = ((span ? span.rx * 2 : 59) * PET_SIZE) / 100;
-    const sh = sw * f.flat * 1.6 * shade * (span?.deep ?? 1);
+    // (A Shellkin's its own depth, 4:1, not the ground's: seen from
+    // nearly above, that rose behind its shell, over its top.)
+    const sh = span
+      ? ((span.ry * 2 * PET_SIZE) / 100) * shade
+      : sw * f.flat * 1.6 * shade;
     f.ground.fillStyle(0x081f19, 0.3 * f.alpha * shade).fillEllipse(
       this.x + (span ? (span.cx * face * PET_SIZE) / 100 : 0),
       // (A Shellkin's feet stand inside it, its front edge just past them.)

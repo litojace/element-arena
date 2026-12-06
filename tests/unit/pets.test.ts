@@ -242,7 +242,7 @@ describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
   it("90 wide from the front, deeper than the others', reaching past its feet", () => {
     const span = petShadowSpan(shellkin, "front")!;
     expect(span.rx * 2).toBe(90);
-    expect(span.deep).toBeGreaterThan(1);
+    expect(span.rx / span.ry).toBe(4);
     expect(span.front).toBeGreaterThan(0);
     expect(petShadowSpan(other, "front")).toBeNull();
     const svg = petSvg(shellkin, { scope: "t", shadow: true });
@@ -255,8 +255,8 @@ describe("a Shellkin's shadow is the Lobby's B4 everywhere", () => {
     // Its front edge 5 units past the ground (92), its feet inside it.
     expect(cy + ry).toBeCloseTo(97, 0);
     expect(cy - ry).toBeLessThan(91);
-    // Deeper for its width than the others' 24 by 4.5 (5.3:1).
-    expect(rx / ry).toBeLessThan(24 / 4.5);
+    // 4 wide to 1 deep, as the Lobby's.
+    expect(rx / ry).toBeCloseTo(4, 1);
   });
   it("as wide as its shell in every view, never narrower", () => {
     for (const view of ["front", "front3q", "side", "back3q", "back"] as const)
