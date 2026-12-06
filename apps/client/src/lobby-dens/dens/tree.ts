@@ -34,6 +34,11 @@ import {
   shadow,
   svg,
   wallShade,
+  WIDE,
+  X0,
+  X1,
+  Y0,
+  Y1,
 } from "../kit";
 
 const LEAF = ["#4f9c4b", "#5fae5a", "#7cc46a", "#8fd27a"];
@@ -66,6 +71,7 @@ export default function tree() {
     knots = "",
     cores = "";
   const nails: number[][] = [];
+  const planks = (r: () => number, edges: number[]) => {
   for (let i = 0; i < edges.length - 1; i++) {
     const a = edges[i],
       b = edges[i + 1],
@@ -87,7 +93,20 @@ export default function tree() {
       knots += `M${n(kx - 11)} ${n(ky)}a11 17 0 1 0 22 0a11 17 0 1 0 -22 0`;
     }
   }
-  const wall = `<rect class="wo" y="110" width="1600" height="330"/><rect class="w" y="110" width="1600" height="330" opacity=".22"/>
+  };
+  planks(r, edges);
+  // More planks past the old box's edges (the camera shows them with a
+  // party), from their own run so the planks inside stay as they were.
+  const r2 = rng(31);
+  const run = (from: number, to: number) => {
+    const e = [from];
+    while (e[e.length - 1] < to)
+      e.push(Math.min(to, e[e.length - 1] + 58 + Math.round(r2() * 24)));
+    return e;
+  };
+  planks(r2, run(X0, 0));
+  planks(r2, run(1600, X1));
+  const wall = `<rect class="wo" ${WIDE} y="110" height="330"/><rect class="w" ${WIDE} y="110" height="330" opacity=".22"/>
 <path d="${dark}" fill="${INK}" opacity=".1"/><path d="${light}" fill="#fff" opacity=".08"/>
 <path d="${grain}" fill="none" ${K} stroke-opacity=".14" stroke-width="2"/><path d="${knots}" fill="none" ${K} stroke-opacity=".28" stroke-width="2.5"/><path d="${cores}" fill="${INK}" opacity=".32"/>
 <path d="${hi}" stroke="#fff" stroke-opacity=".13" stroke-width="3"/><path d="${seams}" ${K} stroke-opacity=".5" stroke-width="3"/><path d="${dots(nails, 2.6)}" fill="${INK}" opacity=".5"/>`;
@@ -97,14 +116,20 @@ export default function tree() {
   let boards = "";
   for (let i = -12; i <= 12; i++)
     boards += `M${800 + i * 70} 92L${800 + i * 76} 0`;
+  // The same boards on up to Y0, and more of them to the sides.
+  const up = -Y0 / 92;
+  for (let i = -18; i <= 18; i++) {
+    if (Math.abs(i) > 12) boards += `M${800 + i * 70} 92L${800 + i * 76} 0`;
+    boards += `M${800 + i * 76} 0L${n(800 + i * (76 + 6 * up))} ${Y0}`;
+  }
   /** A twig or vine: an ink line with a colour inside. */
   const stem = (d: string, c: string) =>
     `<path d="${d}" fill="none" ${K} stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${c}" stroke-width="4" stroke-linecap="round"/>`;
   const leafAt = ([x, y, s, c]: number[]) => leaf(x - 32 * s, y, s, LEAF[c]);
-  const ceiling = `<rect class="wo2" width="1600" height="110"/><rect width="1600" height="92" fill="${INK}" opacity=".3"/><path d="${boards}" ${K} stroke-opacity=".4" stroke-width="3"/>
-<rect y="92" width="1600" height="26" class="wo2" ${K} stroke-width="5"/><path d="M0 98H1600" stroke="#fff" stroke-opacity=".2" stroke-width="3"/><path d="M0 108c200 3 400-3 600 0s400 3 600 0 300-2 400 0" fill="none" ${K} stroke-opacity=".25" stroke-width="2"/>
-<rect y="118" width="1600" height="12" fill="${INK}" opacity=".16"/><path d="${dots(
-    [60, 460, 860, 1260].map((x) => [x, 105]),
+  const ceiling = `<rect class="wo2" ${WIDE} y="${Y0}" height="${110 - Y0}"/><rect ${WIDE} y="${Y0}" height="${92 - Y0}" fill="${INK}" opacity=".3"/><path d="${boards}" ${K} stroke-opacity=".4" stroke-width="3"/>
+<rect ${WIDE} y="92" height="26" class="wo2" ${K} stroke-width="5"/><path d="M${X0} 98H${X1}" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>${[0, -1600, 1600].map((dx) => `<path${dx ? ` transform="translate(${dx} 0)"` : ""} d="M0 108c200 3 400-3 600 0s400 3 600 0 300-2 400 0" fill="none" ${K} stroke-opacity=".25" stroke-width="2"/>`).join("")}
+<rect ${WIDE} y="118" height="12" fill="${INK}" opacity=".16"/><path d="${dots(
+    [-340, 60, 460, 860, 1260, 1660].map((x) => [x, 105]),
     5,
   )}" fill="#c9a46a" ${K} stroke-width="2"/>`;
 
@@ -201,7 +226,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     plates = "";
   for (let i = 0; i < 6; i++) {
     const x = 1366 + i * 22 + r() * 8;
-    fiss += `M${n(x)} 0c${n(-6 + r() * 12)} 90 ${n(6 - r() * 12)} 170 ${n(-3 + r() * 6)} 250s${n(4 - r() * 8)} 140 ${n(-2 + r() * 4)} 205`;
+    fiss += `M${n(x)} ${Y0}V0c${n(-6 + r() * 12)} 90 ${n(6 - r() * 12)} 170 ${n(-3 + r() * 6)} 250s${n(4 - r() * 8)} 140 ${n(-2 + r() * 4)} 205`;
   }
   for (let i = 0; i < 14; i++) {
     const x = 1364 + r() * 120,
@@ -210,12 +235,12 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     plates += `M${n(x)} ${n(y)}h${n(8 + r() * 10)}`;
   }
   const trunkD =
-    "M1352 0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0Z";
+    `M1352 ${Y0}V0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z`;
   const trunk = `${shadow(1428, 484, 160, 14)}<path d="${trunkD}" fill="${BARK}" ${K} stroke-width="6" stroke-linejoin="round"/>
-<path d="M1468 0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0Z" fill="${INK}" opacity=".22"/><path d="M1368 0C1364 120 1372 300 1366 430" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/>
+<path d="M1468 ${Y0}V0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z" fill="${INK}" opacity=".22"/><path d="M1368 ${Y0}V0C1364 120 1372 300 1366 430" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/>
 <path d="${fiss}" fill="none" ${K} stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/><path d="${plates}" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>
 <path d="M1386 476C1392 462 1398 450 1400 436M1456 480C1468 468 1476 452 1478 436" fill="none" ${K} stroke-opacity=".4" stroke-width="3" stroke-linecap="round"/><path d="M1350 456c-14 14-36 24-66 30M1416 478c-2 8-8 14-16 20" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3" stroke-linecap="round"/><path d="M1344 462c-6-14 8-24 20-16 6-8 20-4 20 6 4 10-4 14-14 14h-22c-2 0-4-2-4-4ZM1478 420c-2-12 10-18 18-12 4 8 2 18-6 20-6 2-12-2-12-8ZM1520 478c2-8 12-10 18-4 6-2 12 4 8 10Z" fill="#6fae5a" ${K} stroke-width="2.5"/>
-<g transform="translate(1290 494)"><path d="M-3 0v-14h6V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-14 -12c0-10 6-15 14-15s14 5 14 15Z" fill="${HOT}" ${K} stroke-width="2.5"/><circle cx="-4" cy="-19" r="2.4" fill="${PAPER}"/></g><g transform="translate(1312 498)"><path d="M-2 0v-10h5V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-10 -8c0-8 4-11 10-11s10 3 10 11Z" fill="#e8b27a" ${K} stroke-width="2.5"/></g>
+<g transform="translate(1546 484)"><path d="M-3 0v-14h6V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-14 -12c0-10 6-15 14-15s14 5 14 15Z" fill="${HOT}" ${K} stroke-width="2.5"/><circle cx="-4" cy="-19" r="2.4" fill="${PAPER}"/></g><g transform="translate(1566 488)"><path d="M-2 0v-10h5V0Z" fill="${PAPER}" ${K} stroke-width="2"/><path d="M-10 -8c0-8 4-11 10-11s10 3 10 11Z" fill="#e8b27a" ${K} stroke-width="2.5"/></g>
 <path d="M1394 398c-6-10 6-18 12-8 6-10 18-2 12 8l-12 12Z" fill="none" stroke="#c9945f" stroke-width="4" stroke-linejoin="round"/><path d="M1394 398c-6-10 6-18 12-8 6-10 18-2 12 8l-12 12Z" fill="none" ${K} stroke-opacity=".5" stroke-width="1.5" stroke-linejoin="round"/>
 <ellipse cx="1426" cy="300" rx="36" ry="46" fill="#6b4528" ${K} stroke-width="4"/><ellipse cx="1426" cy="302" rx="27" ry="37" fill="#24160d"/>
 <clipPath id="den-th"><ellipse cx="1426" cy="302" rx="27" ry="37"/></clipPath><g clip-path="url(#den-th)"><path d="M1400 340c-2-30 8-48 26-48s28 18 26 48Z" fill="#a7845f" ${K} stroke-width="3"/><path d="M1404 296l4-12 8 8M1448 296l-4-12-8 8" fill="#a7845f" ${K} stroke-width="2.5" stroke-linejoin="round"/>
@@ -246,6 +271,9 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
   const fnails: number[][] = [];
   for (let i = -14; i <= 14; i++)
     fseams += `M${n(X(i, 460))} 460L${n(X(i, 720))} 720`;
+  // The boards on down to Y1 and out to the sides (the camera's view).
+  for (let i = -20; i <= 20; i++)
+    fseams += `M${n(X(i, Math.abs(i) > 14 ? 460 : 720))} ${Math.abs(i) > 14 ? 460 : 720}L${n(X(i, Y1))} ${Y1}`;
   for (let i = -14; i < 14; i++) {
     for (let k = 0; k < 2; k++) {
       const y = 474 + r() * 236,
@@ -262,6 +290,25 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     const y = 480 + r() * 190;
     fgrain += `M${n(X(i + 0.35, y))} ${n(y)}L${n(X(i + 0.35, y + 34))} ${n(y + 34)}M${n(X(i + 0.65, y + 50))} ${n(y + 50)}L${n(X(i + 0.65, y + 70))} ${n(y + 70)}`;
   }
+  const r3 = rng(37);
+  for (let i = -20; i < 20; i++) {
+    for (let k = 0; k < 3; k++) {
+      const y = 474 + r3() * (Y1 - 490),
+        xa = X(i, y),
+        xb = X(i + 1, y);
+      // Only where the old run drew none.
+      if (y < 720 && i >= -14 && i < 14 && xb >= 0 && xa <= 1600) continue;
+      if (xb < X0 || xa > X1) continue;
+      joints += `M${n(xa)} ${n(y)}H${n(xb)}`;
+      const s = 1.6 + ((y - 460) / 260) * 1.6;
+      fnails.push(
+        [xa + (xb - xa) * 0.25, y + 3 + s],
+        [xa + (xb - xa) * 0.75, y + 3 + s],
+      );
+    }
+    const y = 720 + r3() * (Y1 - 790);
+    fgrain += `M${n(X(i + 0.35, y))} ${n(y)}L${n(X(i + 0.35, y + 34))} ${n(y + 34)}M${n(X(i + 0.65, y + 50))} ${n(y + 50)}L${n(X(i + 0.65, y + 70))} ${n(y + 70)}`;
+  }
   const rings: [number, number, string][] = [
     [300, 64, GOLD],
     [262, 55, PAPER],
@@ -271,19 +318,26 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     [88, 18, "#e58b5a"],
     [42, 9, GOLD],
   ];
-  const rug = `<ellipse cx="806" cy="598" rx="304" ry="68" fill="${INK}" opacity=".2"/>${rings
+  // The braided rug the party stands on (owner, 6 Dec): grown from the
+  // old one round its middle, so it covers x 120 to 1480 at y 600 and
+  // y 505 to 695 at x 800, its back edge clear of the props at the wall.
+  const SX = 680 / 300,
+    SY = 95 / 64;
+  const rug = `<ellipse cx="806" cy="610" rx="${n(304 * SX)}" ry="${n(68 * SY)}" fill="${INK}" opacity=".2"/>${rings
     .map(
       ([rx, ry, c], i) =>
-        `<ellipse cx="800" cy="590" rx="${rx}" ry="${ry}" fill="${c}" ${K} stroke-width="${i ? 2 : 5}"${i ? ` stroke-opacity=".35"` : ""}/><ellipse cx="800" cy="590" rx="${rx - 10}" ry="${n(ry - 2.2)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="7 9"/>`,
+        `<ellipse${i ? "" : ` class="den-rug"`} cx="800" cy="600" rx="${n(rx * SX)}" ry="${n(ry * SY)}" fill="${c}" ${K} stroke-width="${i ? 2 : 5}"${i ? ` stroke-opacity=".35"` : ""}/><ellipse cx="800" cy="600" rx="${n(rx * SX - 12)}" ry="${n(ry * SY - 3)}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-dasharray="7 9"/>`,
     )
     .join(
       "",
-    )}<path d="M520 600c40 30 160 52 280 52s240-22 280-52" fill="none" ${K} stroke-opacity=".2" stroke-width="10"/>`;
-  const floor = `<rect class="wo2" y="460" width="1600" height="260"/><rect y="460" width="1600" height="260" fill="#fff" opacity=".07"/>
+    )}<path d="M${n(800 - 280 * SX)} ${n(600 + 10 * SY)}C${n(800 - 240 * SX)} ${n(600 + 40 * SY)} ${n(800 - 120 * SX)} ${n(600 + 62 * SY)} 800 ${n(600 + 62 * SY)}S${n(800 + 240 * SX)} ${n(600 + 40 * SY)} ${n(800 + 280 * SX)} ${n(600 + 10 * SY)}" fill="none" ${K} stroke-opacity=".2" stroke-width="10"/>`;
+  // The window's light falls across the rug.
+  const sun = `<ellipse cx="470" cy="532" rx="112" ry="24" fill="#ffd98a" opacity=".2"/><path d="M470 510V554M362 532H578" stroke="#74472a" stroke-opacity=".35" stroke-width="7"/>`;
+  const floor = `<rect class="wo2" ${WIDE} y="460" height="${Y1 - 460}"/><rect ${WIDE} y="460" height="${Y1 - 460}" fill="#fff" opacity=".07"/>
 <path d="${fgrain}" stroke="#fff" stroke-opacity=".13" stroke-width="3" stroke-linecap="round"/><path d="${fseams}" ${K} stroke-opacity=".38" stroke-width="3"/><path d="${joints}" ${K} stroke-opacity=".38" stroke-width="2.5"/><path d="${dots(fnails, 2.2)}" fill="${INK}" opacity=".42"/>
 <path d="M260 548a10 6 0 1 0 20 0a10 6 0 1 0 -20 0M1080 650a14 7 0 1 0 28 0a14 7 0 1 0 -28 0" fill="none" ${K} stroke-opacity=".3" stroke-width="2.5"/>
-<ellipse cx="470" cy="532" rx="112" ry="24" fill="#ffd98a" opacity=".2"/><path d="M470 510V554M362 532H578" stroke="#74472a" stroke-opacity=".35" stroke-width="7"/>${floorShade}
-<rect y="436" width="1600" height="24" class="wo2" ${K} stroke-width="4"/><path d="M0 441H1600" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>`;
+${floorShade}
+<rect ${WIDE} y="436" height="24" class="wo2" ${K} stroke-width="4"/><path d="M${X0} 441H${X1}" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>`;
 
   // A cushion with a book on it and a paper plane, a crate of apples: drawn
   // here at the front, put back by the wall (placed) behind the party; the
@@ -334,8 +388,24 @@ ${[
     )
     .join("");
 
+  // Past the old box's edges (the camera shows them with a party): a
+  // treasure map pinned to the left wall, and a pot of trailing ivy hung
+  // from the beam on the right.
+  const map = `<g transform="rotate(-4 -230 240)"><path d="M-312 186L-148 180L-142 300L-306 308Z" fill="${INK}" opacity=".16" transform="translate(6 7)"/><path d="M-312 186L-148 180L-142 300L-306 308Z" fill="${PAPER}" ${K} stroke-width="3.5" stroke-linejoin="round"/><path d="M-296 214c18-12 36-8 46 4s30 10 40-4M-290 268c20 4 40-10 56-4" fill="none" stroke="#5fae5a" stroke-width="5" stroke-linecap="round"/><path d="M-200 262c16-6 26 4 34 0" fill="none" stroke="#5aa9e6" stroke-width="6" stroke-linecap="round"/><path d="M-284 290C-262 270-236 286-220 262S-186 226-176 214" fill="none" stroke="${HOT}" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/><path d="M-184 204l14 14M-170 204l-14 14" stroke="${HOT}" stroke-width="5" stroke-linecap="round"/><circle cx="-282" cy="292" r="6" fill="${GOLD}" ${K} stroke-width="2"/><circle cx="-308" cy="190" r="5" fill="${HOT}" ${K} stroke-width="2"/><circle cx="-152" cy="186" r="5" fill="${HOT}" ${K} stroke-width="2"/></g>`;
+  const pot = `<path d="M1800 118V196" ${K} stroke-width="3"/><path d="M1800 196L1770 222M1800 196L1830 222" ${K} stroke-width="2.5"/><path d="M1764 222h72l-10 44h-52Z" fill="#c97a3d" ${K} stroke-width="4" stroke-linejoin="round"/><rect x="1758" y="216" width="84" height="12" fill="#c97a3d" ${K} stroke-width="4"/><path d="M1776 234l4 26" stroke="#fff" stroke-opacity=".35" stroke-width="4"/>
+<g ${moves("den-sway-slow", -2.2)}>${stem("M1776 226c-10 40 6 80-6 120", "#4f9c4b")}${stem("M1822 226c12 30 0 60 10 92", "#4f9c4b")}${[
+    [1776, 262, 0.55, 2],
+    [1764, 300, 0.5, 1],
+    [1774, 340, 0.5, 3],
+    [1828, 254, 0.5, 1],
+    [1832, 300, 0.55, 2],
+    [1800, 216, 0.6, 3],
+  ]
+    .map(leafAt)
+    .join("")}</g>`;
+
   return svg(
-    `${ceiling}${wall}${wallShade}${ivy}${windowArt}${drawing}${shelf}${lights}${ground(floor + rug)}${trunk}${ladder}${placed(cushion, [360, 716], [440, 497], 0.8)}${placed(crate, [1214, 694], [1020, 497], 0.8)}${plant(1548, 500, 0.66, "#c97a3d", -1.1)}${motes}`,
+    `${ceiling}${wall}${wallShade}${ivy}${map}${pot}${windowArt}${drawing}${shelf}${lights}${ground(floor + rug + sun)}${trunk}${ladder}${placed(cushion, [360, 716], [-20, 497], 0.8)}${placed(crate, [1214, 694], [1672, 497], 0.8)}${plant(1820, 500, 0.66, "#c97a3d", -1.1)}${motes}`,
     {
       w: "#e2cfa2",
       wd: "#8a6a3c",

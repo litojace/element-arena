@@ -39,6 +39,10 @@ import {
   woodFloor,
   ground,
   placed,
+  WIDE,
+  X0,
+  X1,
+  Y0,
 } from "../kit";
 
 const CHINK = "#e8d8b8",
@@ -64,10 +68,10 @@ function logWall() {
     rings = "";
   for (let row = 0; row < 10; row++) {
     const y = 34 + row * 43;
-    logs += `<rect x="-40" y="${y + 2}" width="1680" height="40" rx="20" class="wo" ${K} stroke-width="3.5"/>`;
-    if (row % 2) tone += `M0 ${y + 4}h1600v36H0Z`;
-    lit += `M0 ${y + 7}h1600v6H0Z`;
-    dark += `M0 ${y + 30}h1600v10H0Z`;
+    logs += `<rect x="${X0 - 40}" y="${y + 2}" width="${X1 - X0 + 80}" height="40" rx="20" class="wo" ${K} stroke-width="3.5"/>`;
+    if (row % 2) tone += `M${X0} ${y + 4}H${X1}v36H${X0}Z`;
+    lit += `M${X0} ${y + 7}H${X1}v6H${X0}Z`;
+    dark += `M${X0} ${y + 30}H${X1}v10H${X0}Z`;
     for (let x = r() * 120; x < 1600; x += 120 + r() * 170) {
       const L = 40 + r() * 70,
         yy = n(y + 16 + r() * 12);
@@ -80,17 +84,44 @@ function logWall() {
       knots += `M${x - 9} ${yy}a9 6 0 1 0 18 0a9 6 0 1 0 -18 0Z`;
       knotIn += `M${x - 3} ${yy}a3 2 0 1 0 6 0a3 2 0 1 0 -6 0Z`;
     }
-    for (const x of [4, 1596]) {
+    // The cut log ends mark the room's corners, out past the old box
+    // (the camera shows the wall running on with a party).
+    for (const x of [X0 + 4, X1 - 4]) {
       ends += `M${x - 21} ${y + 22}a21 20 0 1 0 42 0a21 20 0 1 0 -42 0Z`;
       rings += `M${x - 11} ${y + 22}a11 10 0 1 0 22 0a11 10 0 1 0-22 0Z`;
     }
   }
-  return `<rect width="1600" height="460" fill="${CHINK}"/><path d="M0 40H1600" ${K} stroke-opacity=".2" stroke-width="2"/>${logs}
+  // The grain and knots repeat a box to each side, so the wall's pattern
+  // inside the old box stays as it was.
+  const thrice = (attrs: string, d: string) =>
+    [0, -1600, 1600]
+      .map(
+        (dx) =>
+          `<path${dx ? ` transform="translate(${dx} 0)"` : ""} d="${d}" ${attrs}/>`,
+      )
+      .join("");
+  return `<rect ${WIDE} y="0" height="460" fill="${CHINK}"/><path d="M${X0} 40H${X1}" ${K} stroke-opacity=".2" stroke-width="2"/>${logs}
 <path d="${tone}" class="wo2" opacity=".22"/><path d="${lit}" fill="#fff" opacity=".2"/><path d="${dark}" fill="${INK}" opacity=".16"/>
-<path d="${grain}" fill="none" ${K} stroke-opacity=".28" stroke-width="2" stroke-linecap="round"/>
-<path d="${knots}" class="wo2" ${K} stroke-width="2"/><path d="${knotIn}" fill="${INK}" opacity=".5"/>
+${thrice(`fill="none" ${K} stroke-opacity=".28" stroke-width="2" stroke-linecap="round"`, grain)}
+${thrice(`class="wo2" ${K} stroke-width="2"`, knots)}${thrice(`fill="${INK}" opacity=".5"`, knotIn)}
 <path d="${ends}" fill="${CUT}" ${K} stroke-width="3.5"/><path d="${rings}" fill="none" ${K} stroke-opacity=".4" stroke-width="2"/>
-<rect width="1600" height="36" class="wo2" ${K} stroke-width="4"/><path d="M0 9H1600" stroke="#fff" stroke-opacity=".14" stroke-width="3"/><path d="M60 22q300-6 600 0t600 0 340 0" fill="none" ${K} stroke-opacity=".3" stroke-width="2"/><rect y="36" width="1600" height="12" fill="${INK}" opacity=".16"/>`;
+${ceiling()}
+<rect ${WIDE} y="0" height="36" class="wo2" ${K} stroke-width="4"/><path d="M${X0} 9H${X1}" stroke="#fff" stroke-opacity=".14" stroke-width="3"/>${thrice(`fill="none" ${K} stroke-opacity=".3" stroke-width="2"`, "M60 22q300-6 600 0t600 0 340 0")}<rect ${WIDE} y="36" height="12" fill="${INK}" opacity=".16"/>`;
+}
+
+/**
+ * The ceiling over the top beam, seen when the camera pulls back: dark
+ * boards running at you (the floor's seams, mirrored) under two round
+ * crossbeams.
+ */
+function ceiling() {
+  const wide = -Y0 / 260;
+  let seams = "";
+  for (let i = -19; i <= 19; i++)
+    seams += `M${800 + i * 66} 0L${n(800 + i * (66 + 170 * wide))} ${Y0}`;
+  const beam = (y: number, h: number) =>
+    `<rect x="${X0 - 40}" y="${y}" width="${X1 - X0 + 80}" height="${h}" rx="${h / 2}" class="wo" ${K} stroke-width="3.5"/><path d="M${X0} ${y + 6}H${X1}" stroke="#fff" stroke-opacity=".2" stroke-width="5"/><path d="M${X0} ${y + h - 7}H${X1}" ${K} stroke-opacity=".2" stroke-width="7"/>`;
+  return `<rect class="wo2" ${WIDE} y="${Y0}" height="${-Y0}"/><rect ${WIDE} y="${Y0}" height="${-Y0}" fill="${INK}" opacity=".22"/><path d="${seams}" ${K} stroke-opacity=".35" stroke-width="3"/>${beam(-128, 44)}${beam(-268, 52)}`;
 }
 
 /** Fieldstones in rows, mortar between, each lit on its upper edge. */
@@ -183,6 +214,7 @@ ${stocking(222, HOT, 1)}${stocking(498, GOLD, -1)}
   const wreathArt = `<circle cx="360" cy="100" r="4" fill="${INK}"/><path d="M360 100l-8 16M360 100l8 16" stroke="${HOT}" stroke-width="4"/><circle cx="366" cy="150" r="40" fill="${INK}" opacity=".18"/><circle cx="360" cy="144" r="30" fill="none" ${K} stroke-width="26"/><circle cx="360" cy="144" r="30" fill="none" stroke="${PINE}" stroke-width="20"/><circle cx="360" cy="144" r="36" fill="none" stroke="${PINE_L}" stroke-width="6" stroke-dasharray="7 9"/><circle cx="360" cy="144" r="25" fill="none" stroke="${PINE_L}" stroke-width="5" stroke-dasharray="6 8" stroke-dashoffset="4"/><circle cx="360" cy="144" r="30" fill="none" ${K} stroke-opacity=".35" stroke-width="2" stroke-dasharray="3 9"/><circle cx="338" cy="164" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="384" cy="160" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="378" cy="170" r="4" fill="${HOT}" ${K} stroke-width="1.5"/><circle cx="346" cy="120" r="4" fill="${GOLD}" ${K} stroke-width="1.5"/><path d="M360 116l-16-8v18ZM360 116l16-8v18Z" fill="${HOT}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M356 118l-6 22 6-4 4 6 0-24ZM364 118l6 22-6-4-4 6 0-24Z" fill="${HOT}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="360" cy="116" r="5" fill="${HOT}" ${K} stroke-width="2.5"/>`;
   return `<circle ${moves("den-glow")} cx="360" cy="400" r="320" fill="url(#den-fire)"/>
 <rect x="222" y="36" width="276" height="160" fill="${INK}" opacity=".16" transform="translate(14 0)"/>
+<rect x="236" y="${Y0}" width="276" height="${-Y0}" fill="${INK}" opacity=".16"/>${masonry(214, 506, Y0, 0, 13)}
 ${masonry(214, 506, 36, 196, 3)}${masonry(168, 552, 226, 460, 5, true)}
 ${fire}${mantel}${wreathArt}`;
 }
@@ -267,17 +299,25 @@ function sideTable() {
 <g transform="translate(1426 440)"><path d="M-14 0h28l-4-8h-20Z" fill="${INK}"/><path d="M-12 -8h24v-34h-24Z" fill="#fff6d8" opacity=".85"/><g ${moves("den-flicker", -0.6)}><path d="M0 -14c-6-8 0-16 0-20 6 6 6 14 0 20Z" fill="${GOLD}" ${K} stroke-width="1.5"/></g><path d="M-12 -8h24v-34h-24ZM-6 -8v-34M6 -8v-34" fill="none" ${K} stroke-width="3"/><path d="M-16 -42h32l-6-10h-20Z" fill="${INK}"/><path d="M-6 -52q6-14 12 0" fill="none" ${K} stroke-width="3"/><path d="M-9 -38v24" stroke="#fff" stroke-width="2.5" opacity=".7"/></g>`;
 }
 
-function pegsAndSkis() {
+function pegs() {
   return `<rect x="1426" y="178" width="96" height="14" rx="3" class="wo2" ${K} stroke-width="3.5"/><path d="M1430 182h88" stroke="#fff" stroke-opacity=".25" stroke-width="2.5"/><circle cx="1452" cy="185" r="5" class="wo" ${K} stroke-width="2.5"/><circle cx="1496" cy="185" r="5" class="wo" ${K} stroke-width="2.5"/>
 <path d="M1480 186q-4 70 4 150h24q-8-80-2-150Z" fill="${HOT}" ${K} stroke-width="3.5" stroke-linejoin="round"/><path d="M1481 210h26M1482 232h25M1484 300h26M1485 318h26" stroke="${CREAM}" stroke-width="7"/><path d="M1484 336v14M1491 336v16M1498 336v14M1505 336v15" ${K} stroke-width="2.5" stroke-linecap="round"/><path d="M1486 180q10-8 20 0l-4 12h-12Z" fill="${HOT}" ${K} stroke-width="3" stroke-linejoin="round"/>
-<g transform="translate(1452 196)"><path d="M-24 22c0-20 10-32 24-32s24 12 24 32Z" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M-12 -6v24M0 -9v28M12 -6v24" ${K} stroke-opacity=".25" stroke-width="2"/><rect x="-27" y="16" width="54" height="14" rx="5" fill="${CREAM}" ${K} stroke-width="3"/><circle cx="0" cy="-14" r="9" fill="${CREAM}" ${K} stroke-width="3"/><path d="M-14 0q4-8 10-10" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/></g>
-${shadow(1560, 470, 44, 7)}<path d="M1534 470l14-330M1574 470l-2-330" stroke="${HOT}" stroke-width="14" stroke-linecap="round"/><path d="M1534 470l14-330M1574 470l-2-330" ${K} stroke-width="2"/><path d="M1541 150q4-24 16-12M1566 150q6-24 16-10" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M1531 380h22M1561 380h22" ${K} stroke-width="7" stroke-linecap="round"/><path d="M1520 470l12-300M1590 470l-6-300" ${K} stroke-width="4"/><circle cx="1521" cy="452" r="7" fill="none" ${K} stroke-width="3"/>`;
+<g transform="translate(1452 196)"><path d="M-24 22c0-20 10-32 24-32s24 12 24 32Z" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M-12 -6v24M0 -9v28M12 -6v24" ${K} stroke-opacity=".25" stroke-width="2"/><rect x="-27" y="16" width="54" height="14" rx="5" fill="${CREAM}" ${K} stroke-width="3"/><circle cx="0" cy="-14" r="9" fill="${CREAM}" ${K} stroke-width="3"/><path d="M-14 0q4-8 10-10" fill="none" stroke="#fff" stroke-width="3" opacity=".5" stroke-linecap="round"/></g>`;
+}
+
+/** Skis and poles leaning on the wall, drawn with their foot at y 470. */
+function skis() {
+  return `${shadow(1560, 470, 44, 7)}<path d="M1534 470l14-330M1574 470l-2-330" stroke="${HOT}" stroke-width="14" stroke-linecap="round"/><path d="M1534 470l14-330M1574 470l-2-330" ${K} stroke-width="2"/><path d="M1541 150q4-24 16-12M1566 150q6-24 16-10" fill="none" ${K} stroke-width="5" stroke-linecap="round"/><path d="M1531 380h22M1561 380h22" ${K} stroke-width="7" stroke-linecap="round"/><path d="M1520 470l12-300M1590 470l-6-300" ${K} stroke-width="4"/><circle cx="1521" cy="452" r="7" fill="none" ${K} stroke-width="3"/>`;
 }
 
 function hearthAndFloorProps() {
   const hearth = `<path d="M156 452H564L540 466H82Z" fill="#b6ac9f" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M164 456H556" stroke="#fff" stroke-opacity=".35" stroke-width="3"/><path d="M82 466H540V488H82Z" fill="#958b80" ${K} stroke-width="4"/><path d="M150 466v22M230 466v22M314 466v22M396 466v22M470 466v22" ${K} stroke-opacity=".5" stroke-width="2.5"/><rect x="82" y="482" width="458" height="6" fill="${INK}" opacity=".2"/>`;
   const tools = `${shadow(64, 488, 30, 6)}<path d="M64 486v-150" ${K} stroke-width="5"/><path d="M48 488h32" ${K} stroke-width="6" stroke-linecap="round"/><circle cx="64" cy="332" r="7" fill="none" ${K} stroke-width="3"/><path d="M52 342v110M64 342v116M76 342v108" ${K} stroke-width="3.5"/><path d="M46 452h12l2 22h-16Z" fill="#7a4a2c" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M58 458h12l-2 20h-8Z" fill="${INK}"/><path d="M72 448q8 6 4 16l-6-4" fill="none" ${K} stroke-width="3"/>`;
-  // A braided oval rug: rings of colour, each one plaited.
+  // A braided oval rug the party stands on, in the middle of the floor
+  // (owner, 6 Dec): rings of colour, each one plaited. Its back edge at
+  // y 505, clear of what stands at the wall; its front at 695.
+  const sx = 680 / 210,
+    sy = 95 / 48;
   const rings = [
     [210, 48, HOT],
     [184, 41, CREAM],
@@ -286,31 +326,62 @@ function hearthAndFloorProps() {
     [104, 22, CREAM],
     [76, 16, MINT],
   ] as const;
-  const rug = `<ellipse cx="404" cy="574" rx="214" ry="50" fill="${INK}" opacity=".2"/>${rings.map(([rx, ry, c]) => `<ellipse cx="400" cy="566" rx="${rx}" ry="${ry}" fill="${c}" ${K} stroke-width="${rx === 210 ? 4 : 2}"/><ellipse cx="400" cy="566" rx="${rx - 13}" ry="${n(ry - 3.4)}" fill="none" ${K} stroke-opacity=".28" stroke-width="2" stroke-dasharray="5 6"/>`).join("")}`;
+  const rug = `<ellipse cx="806" cy="608" rx="684" ry="95" fill="${INK}" opacity=".2"/>${rings.map(([rx, ry, c]) => `<ellipse${rx === 210 ? ` class="den-rug"` : ""} cx="800" cy="600" rx="${n(rx * sx)}" ry="${n(ry * sy)}" fill="${c}" ${K} stroke-width="${rx === 210 ? 4 : 2}"/><ellipse cx="800" cy="600" rx="${n((rx - 13) * sx)}" ry="${n((ry - 3.4) * sy)}" fill="none" ${K} stroke-opacity=".28" stroke-width="2" stroke-dasharray="5 6"/>`).join("")}`;
   const cat = `<g transform="translate(410 556)">${shadow(0, 18, 76, 10)}<g ${moves("den-breathe")}><path d="M-60 12c0-32 32-48 64-44 34 4 56 22 56 44Z" fill="#f2a65a" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M-6 -30q4 12-2 22M14 -30q2 12-4 22M32 -24q0 10-6 18" fill="none" stroke="#c86f2c" stroke-width="5" stroke-linecap="round"/><path d="M58 8c22-2 30 8 18 16-10 6-40 6-58 2" fill="#f2a65a" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M70 10q6 4 2 10" fill="none" stroke="#c86f2c" stroke-width="4" stroke-linecap="round"/><path d="M-64 12c-6-14-4-26 4-32l-2-17 14 10q8-3 16 0l14-10-2 17c8 6 10 18 4 32Z" fill="#f2a65a" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M-58 -24l5 4-5 2ZM-22 -24l-5 4 5 2Z" fill="#ffb3a8"/><path d="M-52 0q4 4 8 0M-36 0q4 4 8 0" fill="none" ${K} stroke-width="2.5" stroke-linecap="round"/><path d="M-42 6l2 2 2-2" fill="#ff8fa0" ${K} stroke-width="1.5"/><path d="M-58 7h-12M-58 10l-11 4M-22 7h12M-22 10l11 4" ${K} stroke-opacity=".5" stroke-width="1.5"/><path d="M-50 -14q10-8 22-2" fill="none" stroke="#fff" stroke-width="3" opacity=".45" stroke-linecap="round"/><path d="M-20 12c4-8 14-8 18 0" fill="#fff3e2" ${K} stroke-width="2.5"/></g><path ${moves("den-zz")} d="M-10 -60h12l-12 12h12" fill="none" ${K} stroke-width="3" stroke-linejoin="round"/></g>`;
-  const yarn = `<path d="M470 566q60 30 104 40" fill="none" stroke="${GOLD}" stroke-width="3"/><g transform="translate(590 612)">${shadow(0, 16, 22, 4)}<circle r="18" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M-14 -8q14 6 26-6M-16 2q16 8 32-8M-10 12q12-2 24-14M-4 -16q-8 14-4 32" fill="none" ${K} stroke-opacity=".4" stroke-width="2"/><path d="M-8 -10a10 10 0 0 1 8-4" fill="none" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/></g>`;
   let weave = "";
   for (let x = 72; x < 210; x += 14) weave += `M${x} 618v52`;
   const basket = `<g>${shadow(140, 676, 84, 10)}<g transform="translate(112 600) rotate(-8)"><rect x="-14" y="-10" width="80" height="24" rx="11" fill="#7a4a2c" ${K} stroke-width="3"/><ellipse cx="66" cy="2" rx="9" ry="12" fill="${CUT}" ${K} stroke-width="3"/><ellipse cx="66" cy="2" rx="3.5" ry="5" fill="none" ${K} stroke-opacity=".5" stroke-width="1.5"/></g><g transform="translate(150 596) rotate(14)"><rect x="-10" y="-10" width="72" height="22" rx="10" fill="#8a5a34" ${K} stroke-width="3"/><ellipse cx="62" cy="1" rx="8" ry="11" fill="${CUT}" ${K} stroke-width="3"/><path d="M0 -2h40" ${K} stroke-opacity=".4" stroke-width="2"/></g>
 <path d="M60 612h164l-14 62H74Z" fill="#c9924f" ${K} stroke-width="4" stroke-linejoin="round"/><path d="${weave}" ${K} stroke-opacity=".3" stroke-width="2"/><path d="M64 630h156M67 646h150M70 662h144" stroke="#a87436" stroke-width="5"/><path d="M64 630h156M67 646h150M70 662h144" ${K} stroke-opacity=".25" stroke-width="1.5"/><rect x="54" y="606" width="176" height="14" rx="6" fill="#d9a35e" ${K} stroke-width="4"/><path d="M196 620l-10 54" stroke="${INK}" stroke-opacity=".14" stroke-width="20"/></g>`;
-  // The cat asleep at the warm end of the hearth (clear of the fire), its
-  // yarn rolled off onto the floor, and the log basket by the hearth:
-  // behind the party (owner, 4 Dec).
-  return `${hearth}${tools}${ground(`<ellipse ${moves("den-glow", -0.6)} cx="380" cy="540" rx="260" ry="50" fill="#ffb347" opacity=".26"/>${rug}`)}${placed(basket, [140, 676], [150, 496], 0.75)}${placed(cat + yarn, [590, 628], [648, 498], 0.75)}`;
+  // Out past the party's ends (owner, 6 Dec: a prop where the fighters
+  // stand looked stood on): the log basket left of the fire tools; the cat
+  // goes to the armchair, at the right, and its yarn to the floor by it.
+  return {
+    back: `${hearth}${tools}${ground(`${rug}<ellipse ${moves("den-glow", -0.6)} cx="380" cy="540" rx="260" ry="50" fill="#ffb347" opacity=".26"/>`)}${placed(basket, [140, 676], [-34, 496], 0.75)}`,
+    cat,
+    yarn: `<g transform="translate(590 612)">${shadow(0, 16, 22, 4)}<circle r="18" fill="${GOLD}" ${K} stroke-width="3.5"/><path d="M-14 -8q14 6 26-6M-16 2q16 8 32-8M-10 12q12-2 24-14M-4 -16q-8 14-4 32" fill="none" ${K} stroke-opacity=".4" stroke-width="2"/><path d="M-8 -10a10 10 0 0 1 8-4" fill="none" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/></g>`,
+  };
+}
+
+/**
+ * Past the old box's right edge, over the armchair: a pair of snowshoes
+ * hung crossed on a peg. Seen when the camera pulls back with a party.
+ */
+function snowshoes() {
+  const shoe = (rot: number) => {
+    let lace = "";
+    for (let y = -62; y <= 62; y += 14) lace += `M-26 ${y}H26`;
+    for (let x = -18; x <= 18; x += 12) lace += `M${x} -74V74`;
+    return `<g transform="rotate(${rot})"><clipPath id="den-shoe${rot < 0 ? "l" : "r"}"><ellipse rx="27" ry="78"/></clipPath><ellipse rx="27" ry="78" fill="${INK}" opacity=".16" transform="translate(6 6)"/><ellipse rx="27" ry="78" fill="#3a2a22" opacity=".5"/><path d="${lace}" clip-path="url(#den-shoe${rot < 0 ? "l" : "r"})" stroke="${CREAM}" stroke-opacity=".75" stroke-width="2"/><ellipse rx="33" ry="84" fill="none" ${K} stroke-width="11"/><ellipse rx="33" ry="84" fill="none" stroke="var(--den-wo)" stroke-width="7"/><path d="M-22 -56a33 84 0 0 1 14-24" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/><path d="M-30 8h60" ${K} stroke-width="5"/><rect x="-14" y="-6" width="28" height="22" rx="4" fill="${HOT}" ${K} stroke-width="3"/><path d="M-30 8h60" stroke="${CUT}" stroke-width="2"/></g>`;
+  };
+  return `<g transform="translate(1690 212) scale(.85)">${shoe(-16)}${shoe(16)}<path d="M0 -112v30" ${K} stroke-width="3"/><circle cx="0" cy="-114" r="7" class="wo2" ${K} stroke-width="3"/><path d="M-12 -90l12 8 12-8" fill="none" stroke="${HOT}" stroke-width="5" stroke-linecap="round"/><path d="M-12 -90l12 8 12-8" fill="none" ${K} stroke-width="1.5"/></g>`;
+}
+
+/**
+ * Past the old box's left edge: a small shelf of jam jars and a tin
+ * lantern, over the skis.
+ */
+function jarShelf() {
+  const jar = (x: number, h: number, c: string) =>
+    `<g transform="translate(${x} 214)"><rect x="-14" y="${-h}" width="28" height="${h}" rx="5" fill="${c}" ${K} stroke-width="3"/><rect x="-16" y="${-h - 8}" width="32" height="10" rx="2" fill="${CREAM}" ${K} stroke-width="2.5"/><path d="M-16 ${-h - 4}h32" stroke="${HOT}" stroke-width="2"/><path d="M-8 ${-h + 6}v${h - 14}" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/></g>`;
+  return `<rect x="-352" y="220" width="164" height="10" fill="${INK}" opacity=".16"/><path d="M-336 228l20 22h8v-22M-212 228l-20 22h-8v-22" class="wo2" ${K} stroke-width="3" stroke-linejoin="round"/><rect x="-356" y="214" width="164" height="14" rx="3" class="wo" ${K} stroke-width="4"/><path d="M-352 219h156" stroke="#fff" stroke-opacity=".35" stroke-width="3"/>
+${jar(-330, 34, HOT)}${jar(-296, 26, GOLD)}${jar(-264, 40, "#a13a5a")}
+<circle ${moves("den-glow", -0.9)} cx="-218" cy="186" r="44" fill="url(#den-fire)"/><g transform="translate(-218 214)"><path d="M-12 0h24l-3-6h-18Z" fill="${INK}"/><path d="M-10 -6h20v-28h-20Z" fill="#fff6d8" opacity=".85"/><g ${moves("den-flicker", -1.4)}><path d="M0 -12c-5-7 0-13 0-17 5 5 5 11 0 17Z" fill="${GOLD}" ${K} stroke-width="1.5"/></g><path d="M-10 -6h20v-28h-20ZM0 -6v-28" fill="none" ${K} stroke-width="2.5"/><path d="M-13 -34h26l-5-8h-16Z" fill="${INK}"/><path d="M-5 -42q5-11 10 0" fill="none" ${K} stroke-width="2.5"/></g>`;
 }
 
 export default function cabin() {
   const defs = `<defs><pattern id="den-plaid" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${HOT}"/><path d="M0 7h28M7 0v28" stroke="#9e0c2a" stroke-width="7" stroke-opacity=".7"/><path d="M0 20h28M20 0v28" stroke="${CREAM}" stroke-width="1.6" stroke-opacity=".8"/><path d="M0 7h28M7 0v28" stroke="${INK}" stroke-width="1" stroke-opacity=".35"/></pattern></defs>`;
+  const floor = hearthAndFloorProps();
   return svg(
     `${defs}
-${logWall()}<rect width="1600" height="460" class="w" opacity=".18"/>${wallShade}
+${logWall()}<rect ${WIDE} y="${Y0}" height="${460 - Y0}" class="w" opacity=".18"/>${wallShade}
 ${fireplace()}
 ${mittens()}
 ${windowArt()}${curtains()}
-${pegsAndSkis()}
+${pegs()}
+${snowshoes()}${jarShelf()}
 ${woodFloor(23, "wo2")}
-${hearthAndFloorProps()}
-${placed(armchair(), [1230, 608], [930, 495], 0.85)}${placed(sideTable(), [1404, 534], [1090, 497], 0.9)}`,
+${floor.back}${placed(skis(), [1560, 470], [-130, 470])}
+${placed(sideTable(), [1404, 534], [1490, 497], 0.9)}${placed(armchair(), [1230, 608], [1652, 495], 0.85)}${placed(floor.cat, [410, 568], [1648, 428], 0.5)}${placed(floor.yarn, [590, 628], [1782, 494], 0.7)}`,
     {
       w: "#e9cfa6",
       wd: "#7a4a2c",
