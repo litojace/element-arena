@@ -364,17 +364,22 @@
   outline-offset: 1px;
   border-radius: 50%;
 }
+/* The host's crown on a card (owner, 6 Dec 2026): a bare gold crown, no
+   block, never over the pick. Before the name where the card sits side by
+   side; in the card's top-left corner on a phone (below). */
 :root[data-ui="poster"] .pr-seat .room-crown {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  margin: 0;
-  font-size: calc(11px * var(--text-scale, 1));
-  z-index: 2;
-}
-:root[data-ui="poster"] .pr-side.is-theirs .pr-seat .room-crown {
-  left: auto;
-  right: 2px;
+  display: inline;
+  width: auto;
+  height: auto;
+  margin: 0 0.3em 0 0;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--gold);
+  text-shadow: var(--bare-word-edge);
+  font-size: 1.1em;
+  line-height: 1;
+  vertical-align: 0;
 }
 :root[data-ui="poster"] .pr-seat-text {
   grid-area: text;
@@ -1772,10 +1777,11 @@
        narrowest phones), with room beside it for the portrait. */
     max-height: min(
       84px,
-      calc(var(--side-w) - 8px - var(--badge)),
+      calc(var(--side-w) - 12px - 2 * var(--badge)),
       var(--pr-fig, 84px)
     );
-    max-width: calc(100% - var(--badge));
+    /* The card's top corners stay free for the crown and the portrait. */
+    max-width: calc(100% - 2 * var(--badge) - 4px);
   }
   :root[data-ui="poster"] .pr-seat-text,
   :root[data-ui="poster"] .pr-side.is-theirs .pr-seat-text {
@@ -1799,6 +1805,27 @@
   }
   :root[data-ui="poster"] .pr-mystery {
     translate: none;
+  }
+  /* The pick reads whole (owner, 6 Dec 2026): the crown and the player's
+     portrait sit in the card's top corners, in the room beside the pick,
+     never over it. */
+  :root[data-ui="poster"] .pr-seat-figure {
+    position: static;
+  }
+  :root[data-ui="poster"] .pr-seat .room-crown {
+    position: absolute;
+    top: 4px;
+    left: 5px;
+    margin: 0;
+    font-size: calc(15px * var(--text-scale, 1));
+    z-index: 2;
+  }
+  :root[data-ui="poster"] .pr-portrait,
+  :root[data-ui="poster"] .pr-side.is-theirs .pr-portrait {
+    top: 4px;
+    right: 4px;
+    bottom: auto;
+    left: auto;
   }
   :root[data-ui="poster"] .pr-pet {
     flex: none;

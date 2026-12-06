@@ -176,6 +176,27 @@ const cards = (page: Page) =>
             e.scrollHeight > e.clientHeight + 1,
         )
         .map((e) => e.textContent),
+      // The crown and the portrait never over the pick (owner, 6 Dec 2026:
+      // the pick reads whole); the crown is bare (no block behind it).
+      covered: [...document.querySelectorAll<HTMLElement>(".pr-seat")]
+        .filter((c) => {
+          const art = c.querySelector(".pr-seat-art")!.getBoundingClientRect();
+          return [
+            ...c.querySelectorAll<HTMLElement>(".room-crown, .pr-portrait"),
+          ].some((e) => {
+            const b = e.getBoundingClientRect();
+            return (
+              Math.min(b.right, art.right) - Math.max(b.left, art.left) > 1 &&
+              Math.min(b.bottom, art.bottom) - Math.max(b.top, art.top) > 1
+            );
+          });
+        })
+        .map((c) => c.dataset.roomSeat),
+      crownBlock: [
+        ...document.querySelectorAll<HTMLElement>(".pr-seat .room-crown"),
+      ]
+        .map((e) => getComputedStyle(e).backgroundColor)
+        .filter((bg) => bg !== "rgba(0, 0, 0, 0)" && bg !== "transparent"),
       // Nothing spills out of its card.
       spill: [...document.querySelectorAll<HTMLElement>(".pr-seat")]
         .filter((c) => {
@@ -406,6 +427,9 @@ for (const { size, lang } of GALLERY)
           expect(k.scrolls).toEqual([]);
           expect(k.cut).toEqual([]);
           expect(k.spill).toEqual([]);
+          expect(k.crownBlock).toEqual([]);
+          // A phone's card has its crown and portrait beside the pick.
+          if (size.phone) expect(k.covered).toEqual([]);
           for (const side of k.sizes)
             for (const c of side) expect(c).toEqual(side[0]);
           // The picks stay a good size (the old seats' were 36 px); in the

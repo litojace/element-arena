@@ -216,7 +216,7 @@ function seat(
   const crown = s.host
     ? `<i class="room-crown" role="img" aria-label="${t("hub.room.host")}" title="${t("hub.room.host")}">♛</i>`
     : "";
-  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-figure"><span class="pr-seat-art">${art}</span>${portrait}${crown}</span><span class="pr-seat-text"><b>${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small><span class="pr-seat-row">${state(s, random)}${tokens}</span></span>${pet || (sideHasPet ? '<span class="pr-pet-space" aria-hidden="true"></span>' : "")}</div>`;
+  return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-figure"><span class="pr-seat-art">${art}</span>${portrait}</span><span class="pr-seat-text"><b>${crown}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small><span class="pr-seat-row">${state(s, random)}${tokens}</span></span>${pet || (sideHasPet ? '<span class="pr-pet-space" aria-hidden="true"></span>' : "")}</div>`;
 }
 
 /** The two sides: yours first (left), then the other (right). */

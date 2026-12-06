@@ -280,6 +280,12 @@ the player's avatar, name, picked champion and pet to be roomier".
   than end in "…"; on a phone every pick of a column is held to the
   smallest (`fitPickCards` in `main.ts`), so a card whose words take two
   lines keeps the same pick as its neighbours.
+- **Host and portrait off the pick** (owner, 6 Dec: "cái huy hiệu trưởng
+  phòng thiết kế nó thành 1 icon ko có ô bao bọc và nằm ở góc trái trên
+  cùng ô panel"): the host's crown is a bare gold icon (no block), before
+  the name on a side-by-side card and in the card's top-left corner on a
+  phone, where the player's portrait sits in the top-right one; the pick
+  in between reads whole.
 - **No player titles** (owner, 6 Dec: "ko cần danh hiệu người chơi trong
   phòng chọn tướng đâu", no player titles in the pick room): the card
   shows none; the room is for the champion and the pet.
