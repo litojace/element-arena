@@ -17,23 +17,44 @@ import {
   type PetView,
 } from "./pet-art";
 
-/** Canvas size (px): sharp at the closest zoom on a 3× phone. */
+/** Canvas size (px) of the usual paint: a match's and the Plaza's pets. */
 export const PET_TEXTURE = 160;
+/**
+ * How finely a pet can be painted (px per art unit; its box is 100). A
+ * place asks for the one its pet shows at on the screen (petPaintRes): a
+ * picture painted at 1.6 and stretched over 2.6 to 7.5 device pixels a unit
+ * (the Lobby's and the Shop's pets on a 3× phone) read soft, its outline
+ * jagged (owner, 6 Dec). Finer costs memory, so a match keeps the usual.
+ */
+export const PET_PAINT_RES = [1.6, 2.4, 3.2, 4.8, 6.4] as const;
+export type PetPaintRes = (typeof PET_PAINT_RES)[number];
+/** The finest paint needed to show `pxPerUnit` device px a unit (the finest there is, past it). */
+export function petPaintRes(pxPerUnit: number): PetPaintRes {
+  return (
+    PET_PAINT_RES.find((r) => r >= pxPerUnit - 0.05) ??
+    PET_PAINT_RES[PET_PAINT_RES.length - 1]
+  );
+}
 
 const painting = new Map<string, Promise<HTMLCanvasElement | undefined>>();
-/** Paint a skin's art in a view once (a failed paint may try again later). */
-export function paintPet(skin: PetSkin, view: PetView = "front") {
-  const key = `${skin.id}:${view}`;
+/**
+ * Paint a skin's art in a view once (a failed paint may try again later),
+ * `res` px a unit.
+ */
+export function paintPet(
+  skin: PetSkin,
+  view: PetView = "front",
+  res: PetPaintRes = PET_PAINT_RES[0],
+) {
+  const key = `${skin.id}:${view}@${res}`;
+  const size = Math.round(100 * res);
   let job = painting.get(key);
   if (!job) {
     job = (async () => {
       const svg = petSvg(skin, {
         scope: `tex-${skin.id}-${view}`,
         view,
-      }).replace(
-        "<svg ",
-        `<svg width="${PET_TEXTURE}" height="${PET_TEXTURE}" `,
-      );
+      }).replace("<svg ", `<svg width="${size}" height="${size}" `);
       const url = URL.createObjectURL(
         new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
       );
@@ -42,10 +63,10 @@ export function paintPet(skin: PetSkin, view: PetView = "front") {
         image.src = url;
         await image.decode();
         const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = PET_TEXTURE;
+        canvas.width = canvas.height = size;
         const ctx = canvas.getContext("2d");
         if (!ctx) return undefined;
-        ctx.drawImage(image, 0, 0, PET_TEXTURE, PET_TEXTURE);
+        ctx.drawImage(image, 0, 0, size, size);
         return canvas;
       } catch {
         return undefined;
@@ -95,123 +116,134 @@ export interface PetPart {
   w: number;
   h: number;
 }
-/** Painted texture px per art unit. */
+/** Texture px per art unit of the usual paint (a match's pets). */
 export const PET_PART_SCALE = PET_TEXTURE / 100;
 /** A skin's parts in each view, back to front. */
 export type PetParts = Record<PetView, PetPart[]>;
 const COLS = 6;
 const parting = new Map<string, Promise<PetParts | undefined>>();
 /**
- * Paint a skin's parts (pet-art.ts, `petLayers`) in every view once, for
- * moving them (pet-rig.ts): one picture with every part in its own cell,
- * decoded once, then each cell cut to what it draws. Back to front, as the
- * art stacks them.
+ * Paint a skin's parts (pet-art.ts, `petLayers`) in every view once, `res`
+ * px a unit, for moving them (pet-rig.ts): each view one picture with every
+ * part in its own cell, decoded once, then each cell cut to what it draws.
+ * Back to front, as the art stacks them. A view at a time, so a fine paint
+ * (the Shop's) never holds one huge sheet.
  */
-export function paintPetParts(skin: PetSkin) {
-  let job = parting.get(skin.id);
+export function paintPetParts(
+  skin: PetSkin,
+  res: PetPaintRes = PET_PAINT_RES[0],
+) {
+  const key = `${skin.id}@${res}`;
+  let job = parting.get(key);
   if (!job) {
     job = (async () => {
-      const views = PET_VIEWS.map((view) => ({
-        view,
-        ...petLayers(skin, `rig-${skin.id}`, view),
-      }));
-      // (Each view's gradients are the same: one set serves them all.)
-      const defs = views[0].defs;
-      const layers = views.flatMap(({ view, layers }) =>
-        layers.map(([layer, svg]) => [view, layer, svg] as const),
-      );
-      const rows = Math.ceil(layers.length / COLS);
-      const cells = layers
-        .map(
-          ([, , svg], i) =>
-            `<g transform="translate(${(i % COLS) * 100} ${Math.floor(i / COLS) * 100})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
-        )
-        .join("");
-      const w = COLS * PET_TEXTURE,
-        h = rows * PET_TEXTURE;
-      const svg =
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${COLS * 100} ${rows * 100}">` +
-        defs +
-        `<defs><clipPath id="pet-rig-cell"><rect width="100" height="100"/></clipPath></defs>` +
-        cells +
-        `</svg>`;
-      const url = URL.createObjectURL(
-        new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
-      );
-      try {
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        const sheet = document.createElement("canvas");
-        sheet.width = w;
-        sheet.height = h;
-        // The same kind of canvas as the whole picture's (paintPet): its
-        // edges are drawn exactly as the picture's are, so the parts put
-        // together are the picture (no jump between them).
-        const ctx = sheet.getContext("2d");
-        if (!ctx) return undefined;
-        ctx.drawImage(image, 0, 0, w, h);
-        // Where each part draws is read from a copy in memory, once.
-        // Where canvases draw on the graphics card, reading one back stalls
-        // the frame (plaza-sprite.ts: seconds of the Plaza's frames), and
-        // this read every cell of a skin as a pet first came into view: the
-        // likely cause of CI runners' Plaza tests losing time (4 Dec). The
-        // copy's edges can fall a pixel apart from the card's, so each box
-        // keeps a pixel more.
-        const probe = document.createElement("canvas");
-        probe.width = w;
-        probe.height = h;
-        const pg = probe.getContext("2d", { willReadFrequently: true });
-        if (!pg) return undefined;
-        pg.drawImage(image, 0, 0, w, h);
-        const data = pg.getImageData(0, 0, w, h).data;
-        probe.width = probe.height = 0;
-        const parts = Object.fromEntries(
-          PET_VIEWS.map((v) => [v, [] as PetPart[]]),
-        ) as PetParts;
-        layers.forEach(([view, layer], i) => {
-          const cx = (i % COLS) * PET_TEXTURE,
-            cy = Math.floor(i / COLS) * PET_TEXTURE;
-          const box = trim(data, w, cx, cy, PET_TEXTURE);
-          if (!box) return;
-          const image = document.createElement("canvas");
-          image.width = box.w;
-          image.height = box.h;
-          image
-            .getContext("2d")
-            ?.drawImage(
-              sheet,
-              cx + box.x,
-              cy + box.y,
-              box.w,
-              box.h,
-              0,
-              0,
-              box.w,
-              box.h,
-            );
-          parts[view].push({
-            layer,
-            image,
-            x: box.x / PET_PART_SCALE,
-            y: box.y / PET_PART_SCALE,
-            w: box.w / PET_PART_SCALE,
-            h: box.h / PET_PART_SCALE,
-          });
-        });
-        return parts;
-      } catch {
-        return undefined;
-      } finally {
-        URL.revokeObjectURL(url);
-      }
+      const parts = Object.fromEntries(
+        PET_VIEWS.map((v) => [v, [] as PetPart[]]),
+      ) as PetParts;
+      for (const view of PET_VIEWS)
+        if (!(await paintView(skin, view, res, parts[view]))) return undefined;
+      return parts;
     })();
-    parting.set(skin.id, job);
+    parting.set(key, job);
     void job.then((p) => {
-      if (!p) parting.delete(skin.id);
+      if (!p) parting.delete(key);
     });
   }
   return job;
+}
+/** One view's parts into `out`; false if it failed to paint. */
+async function paintView(
+  skin: PetSkin,
+  view: PetView,
+  res: PetPaintRes,
+  out: PetPart[],
+) {
+  const { defs, layers } = petLayers(skin, `rig-${skin.id}-${view}`, view);
+  const cell = Math.round(100 * res);
+  const cols = Math.min(COLS, layers.length),
+    rows = Math.ceil(layers.length / cols);
+  const cells = layers
+    .map(
+      ([, svg], i) =>
+        `<g transform="translate(${(i % cols) * 100} ${Math.floor(i / cols) * 100})"><g clip-path="url(#pet-rig-cell)">${svg}</g></g>`,
+    )
+    .join("");
+  const w = cols * cell,
+    h = rows * cell;
+  const svg =
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${cols * 100} ${rows * 100}">` +
+    defs +
+    `<defs><clipPath id="pet-rig-cell"><rect width="100" height="100"/></clipPath></defs>` +
+    cells +
+    `</svg>`;
+  const url = URL.createObjectURL(
+    new Blob([svg], { type: "image/svg+xml;charset=utf-8" }),
+  );
+  try {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const sheet = document.createElement("canvas");
+    sheet.width = w;
+    sheet.height = h;
+    // The same kind of canvas as the whole picture's (paintPet): its
+    // edges are drawn exactly as the picture's are, so the parts put
+    // together are the picture (no jump between them).
+    const ctx = sheet.getContext("2d");
+    if (!ctx) return false;
+    ctx.drawImage(image, 0, 0, w, h);
+    // Where each part draws is read from a copy in memory, once.
+    // Where canvases draw on the graphics card, reading one back stalls
+    // the frame (plaza-sprite.ts: seconds of the Plaza's frames), and
+    // this read every cell of a skin as a pet first came into view: the
+    // likely cause of CI runners' Plaza tests losing time (4 Dec). The
+    // copy's edges can fall a pixel apart from the card's, so each box
+    // keeps a pixel more.
+    const probe = document.createElement("canvas");
+    probe.width = w;
+    probe.height = h;
+    const pg = probe.getContext("2d", { willReadFrequently: true });
+    if (!pg) return false;
+    pg.drawImage(image, 0, 0, w, h);
+    const data = pg.getImageData(0, 0, w, h).data;
+    probe.width = probe.height = 0;
+    layers.forEach(([layer], i) => {
+      const cx = (i % cols) * cell,
+        cy = Math.floor(i / cols) * cell;
+      const box = trim(data, w, cx, cy, cell);
+      if (!box) return;
+      const part = document.createElement("canvas");
+      part.width = box.w;
+      part.height = box.h;
+      part
+        .getContext("2d")
+        ?.drawImage(
+          sheet,
+          cx + box.x,
+          cy + box.y,
+          box.w,
+          box.h,
+          0,
+          0,
+          box.w,
+          box.h,
+        );
+      out.push({
+        layer,
+        image: part,
+        x: box.x / res,
+        y: box.y / res,
+        w: box.w / res,
+        h: box.h / res,
+      });
+    });
+    sheet.width = sheet.height = 0;
+    return true;
+  } catch {
+    return false;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 /**
  * What a cell draws: the box round its pixels and a pixel more each side
