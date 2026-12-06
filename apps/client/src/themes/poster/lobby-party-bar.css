@@ -6,7 +6,7 @@
    An ink ticket (owner, 5 Dec, "F1"): a round notch bitten out of each
    end, a perforation (cream dashes) between its parts, a hard red edge
    under it. The party (faces and "PARTY · 2/4") is the ticket; Rejoin
-   room (gold words) and Leave party (red words) are its tear-off stubs.
+   room (gold words) and Leave party (a red stub) are its tear-off stubs.
    Dark beside PLAY, so PLAY stays the one bright thing in the corner.
    As tall as PLAY and level with it. The bar shows only in a party, where
    the Lobby is folded (lobby-party.css). */
@@ -92,11 +92,19 @@
   background: none;
   color: var(--gold);
 }
+/* Leave party, the last stub: red like every way out (owner, 5 Dec:
+   --hot-fill, white icon and words; themes/poster/leave.css), with the
+   ticket's notch still bitten out of its end. */
 :root[data-ui="poster"]
   .lobby-layer.is-folded
   .lobby-party-bar
-  > [data-lobby-action="leave-party"] {
-  color: var(--hot);
+  > button[data-lobby-action="leave-party"]:not(.lobby-party-open) {
+  background: radial-gradient(
+    circle at 100% 50%,
+    transparent 7px,
+    var(--hot-fill) 7.5px
+  );
+  color: #fff;
 }
 :root[data-ui="poster"] .lobby-layer.is-folded .lobby-party-face {
   width: 28px;
