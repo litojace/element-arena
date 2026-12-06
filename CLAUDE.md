@@ -86,7 +86,8 @@ decides, merges and coordinates on its own, without waiting to be asked:
   at each check-in, and answer there. The owner may also ask that account
   to fix something or take an extra task: it then follows this file like
   any session (lanes, the main-red rule, the merge order agreed in
-  comments), and says on the PR when it opens and merges.
+  comments), and says on the PR, with its session link, when it opens,
+  merges or is blocked.
 - **Keep the owner informed** rather than asking: a short summary in your
   session and in the PR (what changed, the lane, what you checked, what you
   left out).
