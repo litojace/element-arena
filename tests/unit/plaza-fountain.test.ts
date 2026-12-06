@@ -3,6 +3,7 @@ import {
   fountainTime,
   gemFaces,
   jetHeight,
+  upperFace,
 } from "../../apps/client/src/plaza/plaza-fountain-water";
 
 /*
@@ -42,34 +43,48 @@ describe("the fountain's gem", () => {
     }
   });
 
-  it("is seen from above, as the whole Plaza is: its table on top", () => {
+  it("is pointed at both ends", () => {
     for (const spin of turns) {
       const faces = gemFaces(spin);
-      // The table (face 0) always shows, as a flattened ellipse.
-      const table = faces.find((f) => f.i === 0);
-      expect(table, `the table at turn ${spin}`).toBeDefined();
-      const xs = table!.pts.map((p) => p[0]),
-        ys = table!.pts.map((p) => p[1]);
-      const ratio =
-        (Math.max(...ys) - Math.min(...ys)) /
-        (Math.max(...xs) - Math.min(...xs));
-      expect(ratio).toBeGreaterThan(0.4);
-      expect(ratio).toBeLessThan(0.8);
-      // and sits above the rest of the stone.
-      const top = Math.max(...ys);
-      const below = faces
-        .filter((f) => f.i !== 0)
-        .flatMap((f) => f.pts.map((p) => p[1]));
-      expect(Math.max(...below)).toBeGreaterThan(top);
+      const pts = faces.flatMap((f) => f.pts);
+      const top = Math.min(...pts.map((p) => p[1])),
+        bottom = Math.max(...pts.map((p) => p[1]));
+      // Each tip is one point, shared by several facets meeting there.
+      for (const y of [top, bottom]) {
+        const tip = pts.filter((p) => Math.abs(p[1] - y) < 1e-6);
+        expect(new Set(tip.map((p) => p.join())).size).toBe(1);
+        const near = pts.filter((p) => Math.abs(p[1] - y) < 4);
+        expect(new Set(near.map((p) => p.join())).size).toBe(1);
+        expect(tip.length).toBeGreaterThanOrEqual(2);
+      }
+    }
+  });
+
+  it("is seen from above, as the whole Plaza is", () => {
+    // Its upper facets face you more than its lower ones, so they cover
+    // more of the screen, at every turn.
+    const area = (pts: number[][]) =>
+      Math.abs(
+        pts.reduce((s, p, k) => {
+          const q = pts[(k + 1) % pts.length];
+          return s + p[0] * q[1] - q[0] * p[1];
+        }, 0),
+      ) / 2;
+    for (const spin of turns) {
+      const faces = gemFaces(spin);
+      const upper = faces
+          .filter((f) => upperFace(f.i))
+          .reduce((s, f) => s + area(f.pts), 0),
+        lower = faces
+          .filter((f) => !upperFace(f.i))
+          .reduce((s, f) => s + area(f.pts), 0);
+      expect(upper / lower, `turn ${spin}`).toBeGreaterThan(1);
     }
   });
 
   it("moves its highlight across the facets as it turns", () => {
-    // The side facets (the table, face 0, always faces the light).
     const brightest = (spin: number) =>
-      gemFaces(spin)
-        .filter((f) => f.i !== 0)
-        .reduce((a, b) => (b.shine > a.shine ? b : a)).i;
+      gemFaces(spin).reduce((a, b) => (b.shine > a.shine ? b : a)).i;
     expect(new Set(turns.map(brightest)).size).toBeGreaterThanOrEqual(4);
   });
 });

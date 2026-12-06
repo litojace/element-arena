@@ -14,7 +14,7 @@
  *   unrelated beats, so it never repeats visibly, with a crown of arcs
  *   falling back into the bowl, beads of water running down them, spray and
  *   a soft mist;
- * - the gem: a cut stone (a table, crown facets and pavilion facets),
+ * - the gem: a slender double point cut in facets,
  *   seen from above as the whole Plaza is, turned in 3D, lit from the top
  *   left and cycling through the rainbow, so its faces brighten and darken as it turns and a highlight
  *   runs across them. It never shows an edge, as a card would.
@@ -363,42 +363,34 @@ function jet(g, t: number, o: Opts) {
 }
 
 /*
- * The gem: a long, slender cut, the fountain's first gem's shape (a tall
- * diamond, widest a little above its middle; owner, 6 Dec: "thon dài"),
- * with facets. Points in its own space (y down, z toward you): a small
- * table on top, the girdle's ring and the culet's point below.
+ * The gem: the fountain's first gem's shape, a long, slender double point
+ * (owner, 6 Dec: "thon dài", "nhọn 2 đầu"), cut in facets: a point on top,
+ * the girdle's ring a little above the middle and a point below, about 1.8
+ * times as tall as wide. Points in its own space (y down, z toward you).
  */
-const SIDES = 8;
-const TABLE = { r: 3.6, y: -29 },
-  GIRDLE = { r: 12.5, y: -6 },
-  CULET = 31;
-/** The faces as index lists into the points: table, crown, pavilion. */
+const SIDES = 10;
+const TOP = -28,
+  GIRDLE = { r: 10.5, y: -4 },
+  BOTTOM = 30;
+/** The girdle's ring, then the top point and the bottom point. */
 const GEM_POINTS = (() => {
   const pts = [];
   for (let i = 0; i < SIDES; i++) {
     const a = (i / SIDES) * Math.PI * 2;
-    pts.push([Math.cos(a) * TABLE.r, TABLE.y, Math.sin(a) * TABLE.r]);
-  }
-  for (let i = 0; i < SIDES; i++) {
-    const a = ((i + 0.5) / SIDES) * Math.PI * 2;
     pts.push([Math.cos(a) * GIRDLE.r, GIRDLE.y, Math.sin(a) * GIRDLE.r]);
   }
-  pts.push([0, CULET, 0]);
+  pts.push([0, TOP, 0], [0, BOTTOM, 0]);
   return pts;
 })();
+/** The faces as index lists into the points: the upper ones, then the lower. */
 const GEM_FACES = (() => {
-  const f = [Array.from({ length: SIDES }, (_, i) => i)];
-  for (let i = 0; i < SIDES; i++) {
-    const n = (i + 1) % SIDES;
-    // Crown: a kite from two table points down to the girdle point between.
-    f.push([i, n, SIDES + i]);
-    // and the girdle's own triangle up to the table point.
-    f.push([n, SIDES + n, SIDES + i]);
-    // Pavilion: girdle edge down to the culet.
-    f.push([SIDES + i, SIDES + n, SIDES * 2]);
-  }
+  const f = [];
+  for (let i = 0; i < SIDES; i++) f.push([i, (i + 1) % SIDES, SIDES]);
+  for (let i = 0; i < SIDES; i++) f.push([i, (i + 1) % SIDES, SIDES + 1]);
   return f;
 })();
+/** Whether face `i` is one of the upper ones (toward the top point). */
+export const upperFace = (i: number) => i < SIDES;
 /** Light from the top left and a little in front, as on the whole Plaza. */
 const LIGHT = (() => {
   const v = [-0.5, -0.72, 0.48],
@@ -413,9 +405,9 @@ const HALF = (() => {
 /**
  * How far the gem's top leans toward you: the Plaza is seen from above, at
  * about the angle the basin shows (its ellipse is 0.63 as tall as wide, so
- * about 39°), so the table shows as an ellipse on top, the crown slopes
- * away from it and the pavilion's point foreshortens below (owner, 6 Dec:
- * the first cut looked seen from below).
+ * about 39°), so more of its upper facets show than its lower ones and
+ * the girdle reads as a ring seen from above (owner, 6 Dec: the first cut
+ * looked seen from below).
  */
 export const TILT = -0.62;
 
@@ -486,8 +478,10 @@ function gem(g, t: number, o: Opts) {
     f.pts.forEach(([px, py], k) => (k ? g.lineTo(px, py) : g.moveTo(px, py)));
     g.closePath();
     // Each facet a shade of its own, as light bounces inside a cut stone.
-    const own = (hash(f.i + 3) - 0.5) * 12;
-    g.fillStyle = `hsl(${hue},${82 - f.lit * 22}%,${28 + f.lit * 50 + own}%)`;
+    const own = (hash(f.i + 3) - 0.5) * 8;
+    // The shade side stays a clean, bright hue (never olive or brown); the
+    // lit side goes paler, so the facets still read.
+    g.fillStyle = `hsl(${hue},${92 - f.lit * 12}%,${50 + f.lit * 32 + own}%)`;
     g.fill();
     if (f.shine > 0.04) {
       g.fillStyle = `rgba(255,255,255,${Math.min(0.85, f.shine * 0.9)})`;
@@ -500,11 +494,8 @@ function gem(g, t: number, o: Opts) {
   g.restore();
   // A star of light on the brightest facet, now and then.
   if (!o.low) {
-    // On the brightest side facet: the table always faces the light, so
-    // the star runs round the stone as it turns instead of sitting still.
-    const best = gemFaces(spin)
-      .filter((f) => f.i !== 0)
-      .reduce((a, b) => (b.shine > a.shine ? b : a));
+    // On the brightest facet: it runs round the stone as it turns.
+    const best = gemFaces(spin).reduce((a, b) => (b.shine > a.shine ? b : a));
     if (best.shine > 0.2) {
       const cx = best.pts.reduce((s, p) => s + p[0], 0) / best.pts.length,
         cy = y + best.pts.reduce((s, p) => s + p[1], 0) / best.pts.length,
