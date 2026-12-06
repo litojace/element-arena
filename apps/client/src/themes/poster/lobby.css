@@ -980,6 +980,14 @@
   fill: var(--ink);
   transform: skewX(10deg);
 }
+/* PLAY over its "choose a mode" line (rooms.css .lobby-play-label): the
+   word a size down, so both sit inside the gold button's ink edge (at
+   44 px, the word rose over its top edge), and not raised: the ink edge
+   shows where the button ends. */
+:root[data-ui="poster"] .lobby-layer .lobby-play-button .lobby-play-label b {
+  font-size: 0.7em;
+  margin-block: 0 0.1em;
+}
 :root[data-ui="poster"] #account-profile .account-name {
   font-family: var(--font-display);
   font-weight: 400;
