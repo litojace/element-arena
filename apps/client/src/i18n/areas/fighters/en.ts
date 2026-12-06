@@ -156,7 +156,7 @@ export const fighters = {
 
   "fighters.shop": "Shop",
   "fighters.wardrobe": "Wardrobe",
-  "fighters.mode.label": "Shop or Wardrobe",
+  "fighters.mode.label": "Shop, Wardrobe or My Pets",
   "fighters.sections": "Shop sections",
   "fighters.section.today": "Today",
   "fighters.section.mythic": "Mythic Hall",
@@ -224,6 +224,8 @@ export const fighters = {
     "Stage {stage} · {wins}/{need} wins and a raid clear for the next stage.",
 
   "fighters.wardrobe.hint": "Your items · try them on, then Equip",
+  "fighters.myPets": "My Pets",
+  "fighters.myPets.hint": "Your pets · renew, dress up, take along",
   "fighters.new": "New",
   "fighters.notForSale": "Not for sale",
   "fighters.deal.off": "20% off today",
