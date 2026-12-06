@@ -118,7 +118,6 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 | 17 What's new (carousel and story)                                   | the Lobby in a den, Ranks → Cup, the Pets tab, a heritage figure from each set, the duel's ultimate | `update.spec.ts`, `heritage.spec.ts`, then `POSTS=0 NEWS=1 make-posts.mjs`               |
 | 19 Pets (carousel and story)                                         | the Shop's Pets tab (prices blurred), your pet following you in the Plaza                           | `update.spec.ts` (frame `plaza-pet-1`), then `POSTS=0 PETS=1 make-posts.mjs`             |
 | 20 Heritage sets (carousel and story)                                | one figure per Legendary heritage set in the fitting room, at its victory's peak                    | `heritage.spec.ts` (frames in `HERITAGE_SETS`), then `POSTS=0 HERITAGE=1 make-posts.mjs` |
-| 18 iPhone beta (post and story)                                      | the app icon over the duel                                                                          | `battles.spec.ts`, then `POSTS=0 BETA=1 make-posts.mjs`                                  |
 | 8 Skins (Reel)                                                       | the Shop's fitting room in Poster, the Mythical skins                                               | `skins.spec.ts`, `make-reel.py`                                                          |
 | 10 Found a bug?                                                      | Settings in Poster: the gear, the Help tab and Report a problem                                     | `report.spec.ts`, then `make-posts.mjs`                                                  |
 | 12 Plaza, 13 Friends                                                 | the Plaza (made-up players placed by world coordinates), the Friends sheet (made-up friends)        | `screens.spec.ts`, then pick the frame again by eye                                      |
@@ -229,9 +228,10 @@ every day for two weeks:
 
 Each post's story goes up at 11:40 AM PT the next day. Post 11 (Play it
 like an app) is dropped for good (owner, 4 Dec): the iPhone beta on
-TestFlight (post 18) replaces it. Its code (`HOWTO=1`, `phone-howto.py`,
-`scripts/instagram/phone/`) is left only because post 18 and How to play
-reuse its battle frames.
+TestFlight (post 18) replaces it. Its pictures, its scrubbed iPhone
+crops (`scripts/instagram/phone/`), `phone-howto.py` and the `HOWTO=1` and
+`BETA=1` makers were removed on 6 Dec, after post 18 and its story went out
+(outdated: the old name on the icon).
 
 **The 4 Dec update** (owner via the coordinator, 4 Dec: "update the posts
 so they reflect the game's changes and promote the new features"): post 17
