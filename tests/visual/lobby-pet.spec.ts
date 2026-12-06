@@ -85,6 +85,7 @@ const petInk = (page: Page, selector = "#lobby-fighter > .lobby-pet") =>
       hash: h,
       // The canvas's pixels and CSS size, to tell a repaint from a resize.
       size: `${c.width}x${c.height} at ${r.width.toFixed(1)}px`,
+      png: c.toDataURL(),
     };
   }, selector);
 const rects = (page: Page, selector: string) =>
@@ -400,7 +401,11 @@ for (const how of ["reduced", "low"] as const)
       const a = await petInk(page);
       await page.waitForTimeout(800);
       const b = await petInk(page);
-      expect(b.hash, `it stands still (${a.size} → ${b.size})`).toBe(a.hash);
+      // On a miss, both pictures as PNGs, to see what changed between them.
+      expect(
+        b.hash,
+        `it stands still (${a.size} → ${b.size})${b.hash === a.hash ? "" : `\nfirst: ${a.png}\nthen: ${b.png}`}`,
+      ).toBe(a.hash);
       await expect(pet).not.toHaveClass(/is-rigged/);
       await snap(page, info, `lobby-pet-${how}-844x390`);
       expect(errors).toEqual([]);
