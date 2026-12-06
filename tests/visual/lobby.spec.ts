@@ -821,8 +821,14 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
     // Tapping your seat opens Fighters, to change your fighter.
     const tap = page.locator("#lobby-slot-0 .lobby-member-tap");
     await expect(tap).toHaveAttribute("data-lobby-action", "fighters");
-    // No room yet: no Rejoin. The leader opens one you stepped out of...
-    await expect(page.locator("#lobby-rejoin")).toBeHidden();
+    // No room yet: PLAY isn't yours to press. A status card in its place
+    // says the leader is picking (owner, 6 Dec)...
+    await expect(page.locator("#lobby-play")).toBeHidden();
+    await expect(page.locator("#lobby-play-status")).toBeVisible();
+    await expect(page.locator("#lobby-play-status")).toContainText(
+      "is picking a mode",
+    );
+    // ...then the leader opens a room you stepped out of...
     await page.evaluate(() => {
       (window as any).__requests = [];
     });
@@ -837,11 +843,16 @@ test("in a friend's party the leader stands in the middle, you beside them, and 
         ),
       )
       .toBe(1);
-    // The join failed (here): Rejoin waits on the party bar, tried on a tap.
-    await page.locator("#lobby-party-chip").click();
-    await expect(page.locator("#lobby-rejoin")).toBeVisible();
+    // The join failed (here): PLAY's place is Rejoin room, gold, the room's
+    // mode under it; tried on a tap.
+    const rejoin = page.locator("#lobby-play");
+    await expect(rejoin).toBeVisible();
+    await expect(rejoin).toHaveClass(/is-rejoin/);
+    await expect(rejoin).toContainText("Rejoin room");
+    await expect(rejoin).toContainText("2v2 Teams");
+    await expect(page.locator("#lobby-play-status")).toBeHidden();
     await snap(page, info, "lobby-party-member-844x390");
-    await page.locator("#lobby-rejoin").click();
+    await rejoin.click();
     await expect
       .poll(() =>
         page.evaluate(
@@ -907,7 +918,7 @@ for (const [width, height] of [
         [me, lead] as const,
       );
       await page.locator("#lobby-party-chip").click();
-      await expect(page.locator("#lobby-rejoin")).toBeVisible();
+      await expect(page.locator("#lobby-play")).toHaveClass(/is-rejoin/);
       await settle(page);
       const box = (s: string) =>
         page.locator(s).evaluate((e) => {

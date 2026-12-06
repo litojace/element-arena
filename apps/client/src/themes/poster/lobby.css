@@ -997,6 +997,92 @@
   font-size: 0.7em;
   margin-block: 0 0.2em;
 }
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[hidden] {
+  display: none;
+}
+/* PLAY's place in someone's party (owner, 6 Dec): it isn't the member's to
+   press. While the leader picks, an ink status card in PLAY's shape says
+   who and what (words cream, the leader's name big); once the leader's room
+   is open, PLAY comes back gold as Rejoin room, the room's mode under it
+   and on its leading edge in the mode's own colour (--mode-*, as on the
+   PLAY mode screen and the rooms list). */
+:root[data-ui="poster"] .lobby-layer .lobby-play-status {
+  box-sizing: border-box;
+  width: calc(100% - 14px);
+  height: var(--fold-play-h, 56px);
+  margin-left: 4px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 14px 0 16px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: skewX(-10deg);
+  box-shadow: 6px 6px 0 rgba(13, 13, 15, 0.45);
+  overflow: hidden;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status[hidden] {
+  display: none;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status > * {
+  transform: skewX(10deg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status b {
+  font: 400 calc(24px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-status small {
+  font: 700 calc(10px * var(--text-scale, 1)) / 1.2 var(--font-body);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: rgba(244, 234, 213, 0.8);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button.is-rejoin {
+  --play-mode: var(--gold);
+  box-shadow:
+    inset 12px 0 0 var(--play-mode),
+    6px 6px 0 var(--ink);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[data-room-mode="duel"] {
+  --play-mode: var(--mode-duel);
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-play-button[data-room-mode="teams"] {
+  --play-mode: var(--mode-teams);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[data-room-mode="ffa"] {
+  --play-mode: var(--mode-ffa);
+}
+:root[data-ui="poster"] .lobby-layer .lobby-play-button[data-room-mode="raid"] {
+  --play-mode: var(--mode-raids);
+}
+/* Rejoin room is longer than PLAY: a size down, on one line. */
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-play-button.is-rejoin
+  .lobby-play-label
+  b {
+  font-size: 0.52em;
+  white-space: nowrap;
+  text-transform: uppercase;
+}
+/* Its ▶ gives way to the words (the mode's edge marks it), and the mode
+   under it sits a little tighter. */
+:root[data-ui="poster"] .lobby-layer .lobby-play-button.is-rejoin svg {
+  display: none;
+}
+:root[data-ui="poster"]
+  .lobby-layer
+  .lobby-play-button.is-rejoin
+  .lobby-play-sub {
+  letter-spacing: 0.06em;
+}
 :root[data-ui="poster"] #account-profile .account-name {
   font-family: var(--font-display);
   font-weight: 400;

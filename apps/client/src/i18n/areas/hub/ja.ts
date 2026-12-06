@@ -176,7 +176,6 @@ const lines: Lines<typeof hub> = {
   "hub.party.bar.aria": "パーティー:メンバー、参加設定、準備確認",
   "hub.party.chip.show": "パーティーを開く（{n}/4）",
   "hub.party.chip.hide": "パーティーをたたむ",
-  "hub.party.chip.rejoin": "リーダーの部屋が開いてるよ:戻ろう",
   "hub.party.rejoin": "部屋に戻る",
   "hub.party.leave": "パーティーを抜ける",
   "hub.party.size": "パーティー · {n}/4",
@@ -273,6 +272,7 @@ const lines: Lines<typeof hub> = {
   "hub.drawer.bot": "AIボットと対戦",
   "hub.drawer.practice": "ソロ練習モード",
   "hub.drawer.inviteLogIn": "ログインすると部屋{code}にそのまま入れるよ。",
+  "hub.play.picking": "モード選び中",
   "hub.play.leaderStarts":
     "ゲームを始めるのはリーダーだよ。ひとりで遊ぶならパーティーを抜けてね。",
   "hub.play.partyRoom":

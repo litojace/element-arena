@@ -174,7 +174,6 @@ export const hub = {
   "hub.party.bar.aria": "Your party: who's in it, who can join, ready check",
   "hub.party.chip.show": "Show your party ({n}/4)",
   "hub.party.chip.hide": "Tuck your party away",
-  "hub.party.chip.rejoin": "Your leader's room is open: hop back in",
   "hub.party.rejoin": "Rejoin room",
   "hub.party.leave": "Leave party",
   "hub.party.size": "Party · {n}/4",
@@ -274,6 +273,7 @@ export const hub = {
   "hub.drawer.practice": "Solo test mode",
   "hub.drawer.inviteLogIn":
     "Log in to join room {code}. You'll go straight in.",
+  "hub.play.picking": "is picking a mode",
   "hub.play.leaderStarts":
     "Your party leader starts the game. Leave the party to play on your own.",
   "hub.play.partyRoom":

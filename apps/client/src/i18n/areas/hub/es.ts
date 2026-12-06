@@ -177,7 +177,6 @@ const lines: Lines<typeof hub> = {
     "Tu grupo: quién está, quién puede unirse, ronda de listos",
   "hub.party.chip.show": "Ver tu grupo ({n}/4)",
   "hub.party.chip.hide": "Recoger tu grupo",
-  "hub.party.chip.rejoin": "La sala de tu líder está abierta: vuelve ya",
   "hub.party.rejoin": "Volver a la sala",
   "hub.party.leave": "Salir del grupo",
   "hub.party.size": "Grupo · {n}/4",
@@ -278,6 +277,7 @@ const lines: Lines<typeof hub> = {
   "hub.drawer.practice": "Modo práctica solo",
   "hub.drawer.inviteLogIn":
     "Inicia sesión para unirte a la sala {code}. Entrarás directo.",
+  "hub.play.picking": "está eligiendo modo",
   "hub.play.leaderStarts":
     "Tu líder inicia la partida. Sal del grupo para jugar solito.",
   "hub.play.partyRoom":
