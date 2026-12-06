@@ -72,27 +72,27 @@ export default function tree() {
     cores = "";
   const nails: number[][] = [];
   const planks = (r: () => number, edges: number[]) => {
-  for (let i = 0; i < edges.length - 1; i++) {
-    const a = edges[i],
-      b = edges[i + 1],
-      w = b - a,
-      tone = r();
-    if (tone < 0.3) dark += `M${a} 118h${w}v318h${-w}Z`;
-    else if (tone > 0.72) light += `M${a} 118h${w}v318h${-w}Z`;
-    seams += `M${a} 118V436`;
-    hi += `M${a + 5} 124V430`;
-    for (const f of [0.3, 0.7]) {
-      const wob = 3 + r() * 5;
-      grain += `M${n(a + w * f)} 118c${n(wob)} 60 ${n(-wob)} 120 0 160s${n(wob)} 100 0 158`;
+    for (let i = 0; i < edges.length - 1; i++) {
+      const a = edges[i],
+        b = edges[i + 1],
+        w = b - a,
+        tone = r();
+      if (tone < 0.3) dark += `M${a} 118h${w}v318h${-w}Z`;
+      else if (tone > 0.72) light += `M${a} 118h${w}v318h${-w}Z`;
+      seams += `M${a} 118V436`;
+      hi += `M${a + 5} 124V430`;
+      for (const f of [0.3, 0.7]) {
+        const wob = 3 + r() * 5;
+        grain += `M${n(a + w * f)} 118c${n(wob)} 60 ${n(-wob)} 120 0 160s${n(wob)} 100 0 158`;
+      }
+      nails.push([a + 9, 130], [b - 9, 130], [a + 9, 424], [b - 9, 424]);
+      if (r() > 0.5) {
+        const kx = a + w * (0.35 + r() * 0.3),
+          ky = 170 + r() * 220;
+        cores += `M${n(kx - 5)} ${n(ky)}a5 8 0 1 0 10 0a5 8 0 1 0 -10 0`;
+        knots += `M${n(kx - 11)} ${n(ky)}a11 17 0 1 0 22 0a11 17 0 1 0 -22 0`;
+      }
     }
-    nails.push([a + 9, 130], [b - 9, 130], [a + 9, 424], [b - 9, 424]);
-    if (r() > 0.5) {
-      const kx = a + w * (0.35 + r() * 0.3),
-        ky = 170 + r() * 220;
-      cores += `M${n(kx - 5)} ${n(ky)}a5 8 0 1 0 10 0a5 8 0 1 0 -10 0`;
-      knots += `M${n(kx - 11)} ${n(ky)}a11 17 0 1 0 22 0a11 17 0 1 0 -22 0`;
-    }
-  }
   };
   planks(r, edges);
   // More planks past the old box's edges (the camera shows them with a
@@ -234,8 +234,7 @@ ${view}<path d="M${cx} ${cy - 106}V${cy + 106}M${cx - 106} ${cy}H${cx + 106}" ${
     if (Math.abs(x - 1424) < 44 && Math.abs(y - 300) < 56) continue;
     plates += `M${n(x)} ${n(y)}h${n(8 + r() * 10)}`;
   }
-  const trunkD =
-    `M1352 ${Y0}V0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z`;
+  const trunkD = `M1352 ${Y0}V0C1346 120 1356 300 1348 420C1344 450 1318 474 1262 490C1300 500 1346 496 1380 478C1390 486 1386 494 1378 500C1410 504 1440 498 1452 482C1460 478 1468 476 1476 476C1504 490 1540 494 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z`;
   const trunk = `${shadow(1428, 484, 160, 14)}<path d="${trunkD}" fill="${BARK}" ${K} stroke-width="6" stroke-linejoin="round"/>
 <path d="M1468 ${Y0}V0C1474 120 1466 300 1472 420C1476 452 1500 474 1530 486C1550 490 1570 490 1584 488C1532 476 1504 456 1502 420C1494 300 1504 120 1498 0V${Y0}Z" fill="${INK}" opacity=".22"/><path d="M1368 ${Y0}V0C1364 120 1372 300 1366 430" fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="12"/>
 <path d="${fiss}" fill="none" ${K} stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/><path d="${plates}" ${K} stroke-opacity=".3" stroke-width="2.5" stroke-linecap="round"/>

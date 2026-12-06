@@ -174,7 +174,8 @@ ${[1370, 1420, 1470].map((x) => `<path d="M${x} 210v12q0 8 8 8" fill="none" ${K}
   for (let i = -20; i <= 20; i++)
     grout += `M${800 + i * 212} 720L${n(800 + i * (62 + 150 * far))} ${Y1}`;
   for (let i = 15; i <= 20; i++)
-    for (const k of [-i, i]) grout += `M${800 + k * 62} 460L${800 + k * 212} 720`;
+    for (const k of [-i, i])
+      grout += `M${800 + k * 62} 460L${800 + k * 212} 720`;
   for (let row = 1; row < 8; row++) {
     const y = 460 + row * row * 6 + row * 26;
     if (y < Y1) grout += `M${X0} ${y}H${X1}`;
