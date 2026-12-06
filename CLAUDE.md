@@ -279,16 +279,29 @@ and check:
 Details: `docs/fashion-collections.md` ("The Legendary finish",
 "Legendary headwear and props").
 
-**Line weight: drawn as usual, thinned in one place** (owner, 6 Dec: 0.8
-of the drawn weight, for everything from now on). Champions, skins and pets
-draw their lines at the usual widths (2.1 for a champion's outline, 2 for a
-pet's), and `OUTLINE_WEIGHT` in `apps/client/src/art-outline.ts` thins them
-where every picture is made (`creatureSvgRenderer`, `petLayers`). Never bake
-0.8 into a drawing, and never build a picture from `creatureLayers` without
-`outlined`. Draw a double stroke (a dark edge around a coloured fill) as two
-back-to-back `<path>`s with the same `d`, and `outlined` thins only the edge.
-`tests/unit/art-outline.test.ts` checks every picture
-([docs/art-line-weight.md](docs/art-line-weight.md)).
+## Line weights
+
+Some art has a line-weight standard, set by the owner. Draw at the usual
+widths; a shared constant thins the lines where the picture is made. Never
+bake the factor into a drawing, and never make the picture outside that
+path. A dark line laid under a coloured line of the same shape is its
+outline: only the dark edge showing past the colour thins.
+
+- **Champions, skins and pets: 0.8** (owner, 6 Dec, for everything from now
+  on). `OUTLINE_WEIGHT` in `apps/client/src/art-outline.ts`, applied in
+  `creatureSvgRenderer` and `petLayers`. Draw a champion's outline at 2.1 and
+  a pet's at 2, and never build a picture from `creatureLayers` without
+  `outlined`. Tested by `tests/unit/art-outline.test.ts`
+  ([docs/art-line-weight.md](docs/art-line-weight.md)).
+- **Lobby dens: 0.6** (owner, 5 Dec). `INK_LINE` in
+  `apps/client/src/lobby-dens/kit.ts`, applied by its `svg()` to ink lines
+  drawn at the old widths (outlines 2–5). Tested by
+  `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
+  "Drawing a den").
+- **PvP courts, raid arenas and the Spire stay as they are** (owner, 6 Dec:
+  "như vậy là đẹp rồi"). They keep their current widths: don't thin them.
+- **The Plaza:** its own standard is being chosen (owner, 6 Dec). Until it
+  lands here, keep the Plaza's current widths.
 
 ## Rewards: worth the player's effort
 
