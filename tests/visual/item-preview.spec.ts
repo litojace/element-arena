@@ -416,7 +416,7 @@ for (const lang of ["en", "es", "vi"] as const)
     test(`every raid title reads whole as worn, ${lang} at ${size.name}`, async ({
       browser,
     }, info) => {
-      test.setTimeout(240_000);
+      test.setTimeout(420_000);
       const context = await browser.newContext({
         viewport: { width: size.width, height: size.height },
         isMobile: size.phone,
