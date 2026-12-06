@@ -86,6 +86,8 @@ export interface BurstOptions {
   shareGlow?: number;
 }
 const MAX_PARTICLES = 700;
+/** Frames the warm-up dot is drawn in (Fx.prewarm). */
+export const FX_WARM_FRAMES = 3;
 const TAU = Math.PI * 2;
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
 const hash = (n: number) => {
@@ -276,6 +278,24 @@ export class Fx {
     ev.once(SHUTDOWN, this.destroy, this);
   }
 
+  /**
+   * One additive dot, too faint to show, in each of the scene's first
+   * frames (behind the briefing and the countdown).
+   *
+   * Until an effect appears a fight draws with normal blending only, so the
+   * first hit was the first additive draw of the match: the graphics driver
+   * builds its drawing state for that blend then, in the middle of the
+   * fight. Measured in Chromium on a software GPU: the frame after the
+   * first basic attack waited 100 ms for it on four cores and 280–600 ms on
+   * one, once per match (#1009). Normal and additive are the only blends a
+   * fight uses. Drawn into the floor's own additive layer: no scene object
+   * comes or goes (specs count them).
+   */
+  private prewarm() {
+    // A pixel wide and under 1/255 of light: drawn, never seen.
+    this.floor.fillStyle(0xffffff, 0.003).fillRect(1, 1, 1, 1);
+  }
+
   private begin(time: number) {
     const gap = time - this.time;
     this.elapsed =
@@ -289,6 +309,7 @@ export class Fx {
     this.decorArea = 0;
     this.decor.length = 0;
     this.floor.clear();
+    if (this.frame <= FX_WARM_FRAMES) this.prewarm();
     this.floorSolid.clear();
     this.current = this.top;
     for (const band of [this.top, ...this.bands.values()]) {

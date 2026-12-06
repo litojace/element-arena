@@ -2,7 +2,7 @@ import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
 const require = createRequire(import.meta.url);
 const TimeStep = require("phaser/src/core/TimeStep.js");
-import { Fx } from "../../apps/client/src/fx-engine";
+import { FX_WARM_FRAMES, Fx } from "../../apps/client/src/fx-engine";
 
 /** A stand-in scene whose frame events the test can fire itself. */
 function scene(width = 1000, height = 500, zoom = 1) {
@@ -274,5 +274,50 @@ describe("particle lifetimes with Phaser's real clock", () => {
     fills = 0;
     frame(() => {}, fx, 2000, 1000 / 60);
     expect(fills).toBe(0);
+  });
+});
+
+describe("the first additive draw happens before the fight", () => {
+  it("draws a faint dot on the additive floor layer in the first frames only", () => {
+    const { s, frame } = scene();
+    // Each graphics layer records its fills since it was last cleared.
+    const layers: { blend?: number; fills: number[] }[] = [];
+    let images = 0;
+    s.add.graphics = () => {
+      const layer: (typeof layers)[number] = { fills: [] };
+      layers.push(layer);
+      const g: any = new Proxy(
+        {},
+        {
+          get:
+            (_t, name) =>
+            (...args: number[]) => {
+              if (name === "setBlendMode") layer.blend = args[0];
+              if (name === "clear") layer.fills.length = 0;
+              if (name === "fillStyle") layer.fills.push(args[1]);
+              return g;
+            },
+        },
+      );
+      return g;
+    };
+    const image = s.add.image;
+    s.add.image = (...args: unknown[]) => (images++, image(...args));
+    const fx = new Fx(s);
+    const additiveFills = () =>
+      layers.filter((l) => l.blend === 1).flatMap((l) => l.fills);
+    for (let i = 0; i < FX_WARM_FRAMES; i++) {
+      frame(() => {}, fx);
+      // One dot, additive (1), too faint to change a pixel (< 1/255).
+      const fills = additiveFills();
+      expect(fills).toHaveLength(1);
+      expect(fills[0]).toBeGreaterThan(0);
+      expect(fills[0]).toBeLessThan(1 / 255);
+    }
+    frame(() => {}, fx);
+    expect(additiveFills()).toEqual([]);
+    // No scene object of its own, and not counted as effect work.
+    expect(images).toBe(0);
+    expect(fx.stats.glows).toBe(0);
   });
 });
