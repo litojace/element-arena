@@ -102,7 +102,7 @@
   background: radial-gradient(
     circle at 100% 50%,
     transparent 7px,
-    var(--hot-fill) 7.5px
+    var(--leave-fill, var(--hot-fill)) 7.5px
   );
   color: #fff;
 }
