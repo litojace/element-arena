@@ -67,14 +67,6 @@ async function enter(
       return page.locator(".room-screen.is-pick > section.pick-room").count();
     })
     .toBe(1);
-  // Its stylesheet loads on demand (pick-room-sheet.ts) and is on the page,
-  // right after Poster's, whenever the room is (never drawn unstyled).
-  expect(
-    await page.evaluate(
-      () =>
-        document.getElementById("ui-theme-css")?.nextElementSibling?.id ?? null,
-    ),
-  ).toBe("ui-pick-room-css");
   return errors;
 }
 

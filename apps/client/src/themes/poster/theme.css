@@ -52,5 +52,5 @@
 @import "./pets.css";
 @import "./play-modes.css";
 @import "./rooms.css";
-/* pick-room.css loads with the pick room (pick-room-sheet.ts). */
+@import "./pick-room.css";
 @import "./vietnamese.css";

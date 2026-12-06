@@ -90,14 +90,21 @@ function legacyAuthPages(): Plugin {
 /**
  * The scripts the game page loads to start: its entry and everything that
  * entry imports statically (Phaser, the libraries). Recorded while bundling
- * so the service worker precaches exactly these, and the Lobby panels that
- * load on first use (PRECACHED_PANELS); scripts loaded later (the Plaza,
- * the shop preview) are cached when first used.
+ * so the service worker precaches exactly these, and the scripts that load
+ * after the start but that every player meets (PRECACHED_LATER); the rest
+ * (another language, the Admin panel) are cached when first used.
  */
 const startupScripts = new Set<string>();
-/** Panels split out of the startup bundle, precached all the same. */
-const PRECACHED_PANELS =
-  /\/src\/screens\/(raid-hall|fitting-room|journey)\.ts$/;
+/**
+ * Scripts outside the startup bundle, precached all the same: the Lobby
+ * panels (loaded behind the loading screen, accounts.ts), the Plaza (warmed
+ * a few seconds into the hub, hub-worlds.ts) and the fighter preview (with
+ * Phaser, main.ts warmPhaser), and the share picture's preview and QR code
+ * (its stylesheet must come after the shared UI's, so it stays its own
+ * file). Installed, each opens at once, offline too.
+ */
+const PRECACHED_LATER =
+  /\/src\/(screens\/(raid-hall|fitting-room|journey)|plaza\/plaza-screen|shop-preview|share-preview|share-qr)\.ts$/;
 function startupScriptList(): Plugin {
   return {
     name: "startup-script-list",
@@ -119,7 +126,7 @@ function startupScriptList(): Plugin {
       // well, without the game parsing them at startup.
       const lazyPanels = chunks.filter(
         (chunk) =>
-          PRECACHED_PANELS.test(chunk.facadeModuleId ?? "") ||
+          PRECACHED_LATER.test(chunk.facadeModuleId ?? "") ||
           // Phaser and the battle kit load after the first screen
           // (phaser-runtime.ts), but every battle needs them, offline too.
           chunk.name === "phaser" ||
@@ -180,7 +187,7 @@ function fighterFileNeeded(url: string) {
  * to start (startup scripts, styles, fonts, icons, the offline page), the
  * artwork above, and the public files that keep their names
  * (backgrounds, fonts), which need its revision checks to stay current.
- * Hashed scripts loaded later (the Plaza, the shop preview), the startup
+ * Hashed scripts loaded later (another language, the Admin panel), the startup
  * paintings and the other raid art (splash pictures, thumbnails, portraits,
  * illustrated arenas) are cached by the service worker when first used
  * instead (sw.ts).
@@ -263,7 +270,12 @@ export default defineConfig({
           "assets/fighters/**/*.{svg,png,webp,json}",
         ],
         globIgnores: ["assets/fighters/**/portrait-showcase-v1.webp"],
-        maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+        // The largest file the service worker installs. A file over it is
+        // silently left out, and an installed game would lose it (the
+        // startup script most of all): scripts/verify-pwa.mjs fails a build
+        // whose startup scripts come within 2 MB of it. Raise it rather than
+        // split code (owner, 6 Dec: the startup size is not a constraint).
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // Only a name with Vite's content hash needs no revision. The
         // plugin's default is everything under assets/, which also holds
         // the public files that keep their names (backgrounds,

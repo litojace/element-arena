@@ -457,6 +457,20 @@ Other notes:
 - Run Prettier only on the files you changed (`npx prettier --write <files>`),
   never on the whole repo.
 
+## Startup size is not a constraint
+
+The game is light and its first load is fast (owner, 6 Dec: "game vẫn còn
+rất nhẹ ... Cứ thả ga đi game còn nhẹ mà"): a longer first load is fine as
+long as everything is ready after it and little loads in the background. So
+load what a player needs up front, not on demand: a screen's code and
+styles, pets, anything that would flash in. Keep on demand only another
+language (`i18n/locales/`), the battle kit with Phaser (warmed right after
+start), big art, admin-only code and the share preview (its stylesheet
+must load after the shared UI). `STARTUP_BUDGET` in
+`scripts/verify-pwa.mjs` only guards the service worker's file cap
+(`maximumFileSizeToCacheInBytes` in `apps/client/vite.config.ts`): when it
+fails, raise the two together rather than split code out.
+
 ## Keeping battles smooth on older phones
 
 Older Android phones lag when skills go off: effects add drawing work their

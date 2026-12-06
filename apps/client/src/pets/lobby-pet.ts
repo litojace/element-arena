@@ -1,12 +1,13 @@
 /**
  * The pet that stands beside a fighter in the Lobby (docs/pets.md, "In the
- * Lobby"): yours, and each party member's. This half is small and in the
- * startup script; the drawing (lobby-pet-rig.ts, with the pets' art) loads
- * the first time a pet shows, so a player without one never downloads it
- * and the startup script stays within its budget (scripts/verify-pwa.mjs).
+ * Lobby"): yours, and each party member's. Its drawing (lobby-pet-rig.ts,
+ * with the pets' art) is in the startup script, so a pet stands in the
+ * Lobby from its first frame, never popping in after it (owner, 6 Dec:
+ * load up front rather than on demand).
  */
 import { PET_SKIN_BY_ID } from "../../../../packages/shared/src/pets";
 import type { PetTrick } from "./pet-rig";
+import { mountLobbyPetNow } from "./lobby-pet-rig";
 
 export interface LobbyPetLook {
   species: string;
@@ -32,11 +33,9 @@ export function lobbyPetSkin(pet: LobbyPetLook | null | undefined) {
   return skin && skin.species === pet?.species ? skin : null;
 }
 
-let drawing: Promise<typeof import("./lobby-pet-rig")> | undefined;
-
 /**
- * Put a pet in `host` (a fighter's figure, or a seat's pet host). Calls
- * made while the drawing loads are kept and played once it is there.
+ * Put a pet in `host` (a fighter's figure, or a seat's pet host). Its
+ * canvas is made the first time a pet is asked for.
  */
 export function mountLobbyPet(host: HTMLElement): LobbyPetHandle {
   let inner: LobbyPetHandle | undefined;
@@ -45,18 +44,9 @@ export function mountLobbyPet(host: HTMLElement): LobbyPetHandle {
   let dead = false;
   const load = () => {
     if (inner || dead) return;
-    drawing ??= import("./lobby-pet-rig");
-    void drawing
-      .then(({ mountLobbyPetNow }) => {
-        if (inner || dead) return;
-        inner = mountLobbyPetNow(host);
-        inner.suspend(covered);
-        inner.set(wish);
-      })
-      .catch(() => {
-        // Offline mid-update: no pet this time; the next Lobby tries again.
-        drawing = undefined;
-      });
+    inner = mountLobbyPetNow(host);
+    inner.suspend(covered);
+    inner.set(wish);
   };
   return {
     set(pet) {

@@ -2,8 +2,7 @@
  * Each clock hand's turn from 12 o'clock (degrees) at a time: the dens'
  * clocks (kit.ts clock()) and the Lobby's ticking (index.ts setClocks).
  * Its own module, so the startup script imports this and not the whole
- * drawing kit, which only the dens' own scripts load (verify-pwa.mjs,
- * STARTUP_BUDGET).
+ * drawing kit, which only the dens' own scripts load.
  */
 export function handAngles(now: Date) {
   const s = now.getSeconds(),
