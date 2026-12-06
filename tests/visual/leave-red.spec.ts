@@ -109,6 +109,8 @@ for (const s of SCREENS)
           [me, pal],
         );
         await expect(page.locator("#lobby-party-bar")).toBeVisible();
+        // Folded into its chip at first (owner, 6 Dec): a tap unfolds it.
+        await page.locator("#lobby-party-chip").click();
         // Drawn 26 px tall over the stage, it answers a 44 px finger
         // through its ::after (lobby.css).
         await expectRed(page, '[data-lobby-action="leave-party"]', 26);
