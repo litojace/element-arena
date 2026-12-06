@@ -39,6 +39,11 @@ import {
   rng,
   shadow,
   svg,
+  WIDE,
+  X0,
+  X1,
+  Y0,
+  Y1,
 } from "../kit";
 
 const BOLT = "M110 18 70 74h34l-14 46 50-64h-34l14-38Z";
@@ -83,6 +88,31 @@ export default function roof() {
   ]
     .map(([x, y, s, d]) => sparkle(x, y, s, d))
     .join("");
+  // More sky past the old box (the camera shows it with a party): its own
+  // run of stars, none inside the box, so the old sky stays as it was.
+  {
+    const q = rng(57);
+    for (let i = 0; i < 150; i++) {
+      const x = X0 + q() * (X1 - X0),
+        y = Y0 + q() * (290 - Y0),
+        rr = 0.9 + q() * 2.2,
+        op = 0.35 + q() * 0.65;
+      if (x > 0 && x < 1600 && y > 0) continue;
+      const star = `cx="${n(x)}" cy="${n(y)}" r="${n(rr)}" fill="#fff" opacity="${n(op)}"`;
+      stars +=
+        i % 5 === 0
+          ? `<circle ${moves("den-twinkle", -i * 0.31)} ${star}/>`
+          : `<circle ${star}/>`;
+    }
+    stars += [
+      [-220, 120, 9, -0.6],
+      [1830, 90, 10, -1.9],
+      [300, -120, 9, -2.6],
+      [1250, -200, 8, -0.2],
+    ]
+      .map(([x, y, s, d]) => sparkle(x, y, s, d))
+      .join("");
+  }
 
   const MX = 1385,
     MY = 170;
@@ -111,7 +141,28 @@ export default function roof() {
       else far += `H${n(x)}V${n(h)}H${n(x + w)}`;
       x += w;
     }
+    // On past the old box's right edge, with its own run.
+    const q2 = rng(22);
+    while (x < X1 + 10) {
+      const w = 30 + q2() * 70,
+        h = 250 + q2() * 80;
+      far += `H${n(x)}V${n(h)}H${n(x + w)}`;
+      x += w;
+    }
     far += "V460Z";
+  }
+  // And left of it, ending where the old one starts (x -10).
+  let farL = `M${X0 - 10} 460V300`;
+  {
+    const q = rng(23);
+    let x = X0 - 10;
+    while (x < -10) {
+      const w = Math.min(30 + q() * 70, -10 - x),
+        h = 250 + q() * 80;
+      farL += `H${n(x)}V${n(h)}H${n(x + w)}`;
+      x += w;
+    }
+    farL += "V310V460Z";
   }
 
   // --- Towers: snapped to the window pattern's 22×26 grid, so every
@@ -140,10 +191,18 @@ export default function roof() {
   let city = "",
     rims = "";
   {
-    const q = rng(9);
+    const q0 = rng(9),
+      q1 = rng(41);
     let x = -44,
-      b = 0;
-    while (x < 1640) {
+      b = 0,
+      q = q0,
+      kOld = -1;
+    // The old box's towers, then on to the right with their own run.
+    while (x < X1 + 20) {
+      if (x >= 1640 && q === q0) {
+        q = q1;
+        kOld = k;
+      }
       const cols = 3 + Math.floor(q() * 4),
         w = cols * 22,
         top = 26 * (6 + Math.floor(q() * 6)),
@@ -170,6 +229,29 @@ export default function roof() {
       city += s;
       x += w + (q() < 0.35 ? 22 : 0);
     }
+    // Left of the old box: plain towers from X0 to the first one (x -44).
+    const q2 = rng(43);
+    x = X0 - 30;
+    while (x < -44 - 66) {
+      const cols = Math.min(
+          3 + Math.floor(q2() * 4),
+          Math.floor((-44 - x) / 22),
+        ),
+        w = cols * 22,
+        top = 26 * (6 + Math.floor(q2() * 6)),
+        kind = b++ % 5;
+      let s = `<rect x="${x}" y="${top}" width="${w}" height="${470 - top}" fill="${TOWER}" ${K} stroke-width="3"/><rect x="${x}" y="${top}" width="${w}" height="${460 - top}" fill="url(#den-rw)"/><rect x="${x + 1.5}" y="${top + 1.5}" width="9" height="${460 - top}" fill="${INK}" opacity=".22"/>`;
+      if (kind === 0 || kind === 3)
+        s += `<rect x="${x - 4}" y="${top - 8}" width="${w + 8}" height="10" fill="#3b3972" ${K} stroke-width="3"/>`;
+      if (kind === 4)
+        s += `${L(`M${x + 16} ${top}v-30M${x + 10} ${top - 20}h12`, INK, 3)}`;
+      rims += `M${x + w - 3} ${top + 4}V400`;
+      s += lights(x, top, cols, 0.17, q2);
+      city = s + city;
+      x += w + (q2() < 0.35 ? 22 : 0);
+    }
+    // The neighbours' blinking windows count on from the old towers'.
+    k = kOld;
   }
 
   // --- Neighbours just past our parapet: a water tower and a billboard.
@@ -219,15 +301,27 @@ ${P("M1000 166H1260V298H1000Z", "#1c1b2e", 5)}${P("M1014 180H1246V284H1014Z", "#
 <g ${moves("den-blink")} fill="${GOLD}" ${K} stroke-width="1.5">${marquee[0]}</g><g ${moves("den-blink", -0.8)} fill="${WARM}" ${K} stroke-width="1.5">${marquee[1]}</g>
 ${P("M986 298H1274V308H986Z", "#4a4766", 4)}${L("M992 286H1268M998 286V298M1062 286V298M1130 286V298M1198 286V298M1262 286V298", INK, 2.5)}`;
 
+  // --- Past the old box's right edge (the camera shows it with a party):
+  // another neighbour's roof with a neon cat on its scaffold.
+  const CAT =
+    "M1806 282V236L1814 204 1834 226H1858L1878 204 1886 236V282Q1846 300 1806 282Z";
+  const catSign = `${nb(1724, 338, 242, 47)}
+${L("M1790 300V340M1904 300V340", INK, 9)}${L("M1790 300V340M1904 300V340", "#55526f", 4)}${L("M1796 306 1898 334M1796 334 1898 306", INK, 2.5)}
+${P("M1762 182H1932V300H1762Z", "#1c1b2e", 5)}<rect x="1774" y="194" width="146" height="94" fill="url(#den-ht)"/>${L("M1766 186H1928", "#fff", 2.5, 0.18)}
+<g ${moves("den-neon", -1.3)}>${neon(CAT, "#9fe8ff", 5)}${neon("M1826 254q6-6 12 0M1854 254q6-6 12 0", "#9fe8ff", 4)}${neon("M1840 268l6 5 6-5", "#ff5fa2", 4)}</g>
+${P("M1748 300H1946V310H1748Z", "#4a4766", 4)}`;
+  // And past the left edge, a mast with a beacon on a far roof.
+  const mast = `<g transform="translate(-250 330)">${L("M0 0V-170M-20 -60h40M-14 -100h28M-8 -136h16", INK, 4)}${L("M-20 0 0 -170 20 0", INK, 2.5, 0.6)}<circle ${moves("den-beacon", -1.7)} cx="0" cy="-174" r="14" fill="${HOT}" opacity=".5"/><circle cx="0" cy="-174" r="6" fill="${HOT}" ${K} stroke-width="2"/></g>`;
+
   // --- Our parapet: railing, coping, bricks.
   let posts = "";
-  for (let x = 28; x < 1600; x += 54) posts += `M${x} 358V398`;
-  const rail = `${L(posts, INK, 8)}${L(posts, "#4a4868", 3.5)}${L("M0 378H1600", INK, 4)}${P("M-10 349H1610V359H-10Z", "#55537a", 4)}${L("M0 352H1600", "#fff", 2, 0.25)}`;
+  for (let x = 28 - 54 * 7; x < X1; x += 54) posts += `M${x} 358V398`;
+  const rail = `${L(posts, INK, 8)}${L(posts, "#4a4868", 3.5)}${L(`M${X0} 378H${X1}`, INK, 4)}${P(`M${X0 - 10} 349H${X1 + 10}V359H${X0 - 10}Z`, "#55537a", 4)}${L(`M${X0} 352H${X1}`, "#fff", 2, 0.25)}`;
   let joints = "";
-  for (let x = 44; x < 1600; x += 88) joints += `M${x} 398v12`;
-  const parapet = `<rect y="410" width="1600" height="52" fill="#5b4561"/><rect y="410" width="1600" height="52" fill="url(#den-brick)"/><rect y="410" width="1600" height="52" fill="url(#den-ht)" opacity=".5"/>
-${[120, 390, 610, 880, 1150, 1330].map((x, i) => `<rect x="${x + (i % 2) * 11}" y="${421 + (i % 2) * 11}" width="20" height="9" fill="${i % 3 ? "#7a5b74" : "#4a3650"}"/>`).join("")}
-<rect y="396" width="1600" height="14" fill="#8a86a8" ${K} stroke-width="4"/><rect y="410" width="1600" height="6" fill="${INK}" opacity=".3"/>${L(joints, INK, 2, 0.5)}${L("M0 400H1600", "#fff", 2.5, 0.35)}`;
+  for (let x = 44 - 88 * 5; x < X1; x += 88) joints += `M${x} 398v12`;
+  const parapet = `<rect ${WIDE} y="410" height="52" fill="#5b4561"/><rect ${WIDE} y="410" height="52" fill="url(#den-brick)"/><rect ${WIDE} y="410" height="52" fill="url(#den-ht)" opacity=".5"/>
+${[120, 390, 610, 880, 1150, 1330, -290, -40, 1720, 1910].map((x, i) => `<rect x="${x + (i % 2) * 11}" y="${421 + (i % 2) * 11}" width="20" height="9" fill="${i % 3 ? "#7a5b74" : "#4a3650"}"/>`).join("")}
+<rect ${WIDE} y="396" height="14" fill="#8a86a8" ${K} stroke-width="4"/><rect ${WIDE} y="410" height="6" fill="${INK}" opacity=".3"/>${L(joints, INK, 2, 0.5)}${L(`M${X0} 400H${X1}`, "#fff", 2.5, 0.35)}`;
 
   // --- Decking (planks converge to x 800), a striped rug, light pools.
   const VP = 367;
@@ -235,8 +329,9 @@ ${[120, 390, 610, 880, 1150, 1330].map((x, i) => `<rect x="${x + (i % 2) * 11}" 
   let seams = "",
     ends = "",
     grain = "";
-  for (let i = -17; i <= 17; i++)
-    seams += `M${n(px(i, 460))} 460L${n(px(i, 720))} 720`;
+  // Seams run from the parapet straight at you, on past the old box.
+  for (let i = -24; i <= 24; i++)
+    seams += `M${n(px(i, 460))} 460L${n(px(i, Y1))} ${Y1}`;
   for (let i = -17; i < 17; i++)
     for (let j = 0; j < 2; j++) {
       const y = 470 + r() * 240;
@@ -248,19 +343,43 @@ ${[120, 390, 610, 880, 1150, 1330].map((x, i) => `<rect x="${x + (i % 2) * 11}" 
         grain += `M${n(a)} ${n(y2)}L${n(b2)} ${n(y2 + 26)}`;
       }
     }
+  // Plank ends and grain on the planks past the old box, with their own run.
+  {
+    const q = rng(61);
+    for (let i = -24; i < 24; i++) {
+      const old = i >= -17 && i < 17;
+      for (let j = 0; j < (old ? 2 : 4); j++) {
+        const y = old ? 730 + q() * (Y1 - 750) : 470 + q() * (Y1 - 490);
+        ends += `M${n(px(i, y))} ${n(y)}L${n(px(i + 1, y))} ${n(y)}`;
+        if (q() < 0.5) {
+          const y2 = y + 20,
+            a = px(i + 0.3, y2),
+            b2 = px(i + 0.7, y2 + 26);
+          grain += `M${n(a)} ${n(y2)}L${n(b2)} ${n(y2 + 26)}`;
+        }
+      }
+    }
+  }
+  // The striped rug the party stands on (owner, 6 Dec): from y 505 (clear
+  // of what stands at the parapet) to 695, x 150..1450 at y 600. Its
+  // stripes keep their old places along its depth (Y maps old to new).
   const rugX = (t: number, y: number) => {
     const f = (y - VP) / (460 - VP);
-    return 800 + t * f * 104;
+    return 800 + t * f * 262;
   };
-  const rugBand = (y0: number, y1: number) =>
-    `M${n(rugX(-1, y0))} ${y0}L${n(rugX(1, y0))} ${y0}L${n(rugX(1, y1))} ${y1}L${n(rugX(-1, y1))} ${y1}Z`;
+  const Y = (y: number) => n(505 + ((y - 548) * 190) / 128);
+  const rugBand = (a: number, b: number) => {
+    const y0 = Y(a),
+      y1 = Y(b);
+    return `M${n(rugX(-1, y0))} ${y0}L${n(rugX(1, y0))} ${y0}L${n(rugX(1, y1))} ${y1}L${n(rugX(-1, y1))} ${y1}Z`;
+  };
   let fringe = "";
-  for (let t = -1; t <= 1.001; t += 0.1) {
-    fringe += `M${n(rugX(t, 548))} 548l0-7M${n(rugX(t, 676))} 676l0 8`;
+  for (let t = -1; t <= 1.001; t += 0.05) {
+    fringe += `M${n(rugX(t, Y(548)))} ${Y(548)}l0-7M${n(rugX(t, Y(676)))} ${Y(676)}l0 9`;
   }
-  const floor = `<rect class="wo" y="460" width="1600" height="260"/><rect y="460" width="1600" height="260" fill="#1d1a3a" opacity=".38"/>${L(seams, INK, 3, 0.45)}${L(ends, INK, 2.5, 0.35)}${L(grain, "#fff", 2, 0.1)}
+  const floor = `<rect class="wo" ${WIDE} y="460" height="${Y1 - 460}"/><rect ${WIDE} y="460" height="${Y1 - 460}" fill="#1d1a3a" opacity=".38"/>${L(seams, INK, 3, 0.45)}${L(ends, INK, 2.5, 0.35)}${L(grain, "#fff", 2, 0.1)}
 <ellipse ${moves("den-glow", -1)} cx="800" cy="590" rx="620" ry="90" fill="url(#den-tint)" opacity=".3"/>
-<path d="${rugBand(548, 676)}" fill="${PAPER}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="${rugBand(598, 626)}" fill="${GOLD}"/><path d="${rugBand(566, 572)}${rugBand(652, 658)}" fill="${HOT}"/><path d="${rugBand(592, 595)}${rugBand(629, 632)}" fill="${INK}" opacity=".7"/><path d="${rugBand(548, 676)}" fill="url(#den-ht)"/><path d="${rugBand(548, 676)}" fill="#1d1a3a" opacity=".16"/>${L(fringe, PAPER, 2.5, 0.8)}${F(`M${n(rugX(0.62, 548))} 548L${n(rugX(1, 548))} 548L${n(rugX(1, 676))} 676L${n(rugX(0.62, 676))} 676Z`, INK, 0.1)}
+<path class="den-rug" d="${rugBand(548, 676)}" fill="${PAPER}" ${K} stroke-width="5" stroke-linejoin="round"/><path d="${rugBand(598, 626)}" fill="${GOLD}"/><path d="${rugBand(566, 572)}${rugBand(652, 658)}" fill="${HOT}"/><path d="${rugBand(592, 595)}${rugBand(629, 632)}" fill="${INK}" opacity=".7"/><path d="${rugBand(548, 676)}" fill="url(#den-ht)"/><path d="${rugBand(548, 676)}" fill="#1d1a3a" opacity=".16"/>${L(fringe, PAPER, 2.5, 0.8)}${F(`M${n(rugX(0.62, Y(548)))} ${Y(548)}L${n(rugX(1, Y(548)))} ${Y(548)}L${n(rugX(1, Y(676)))} ${Y(676)}L${n(rugX(0.62, Y(676)))} ${Y(676)}Z`, INK, 0.1)}
 ${floorShade}`;
 
   // --- The stairwell hut, its lamp and the light pole on its roof.
@@ -375,20 +494,20 @@ ${P("M-58 -98H58L46 0H-46Z", "#c8643c", 5)}${P("M-64 -110H64V-92H-64Z", "#d97a4e
 <g transform="translate(1340 640) rotate(-14)">${P("M0 0L34 -10 30 6Z", GOLD, 3)}${L("M33 -10l-1 16", "#c98f52", 5)}<circle cx="14" cy="-1" r="3" fill="${HOT}"/></g>`;
   const shoe = (x: number, y: number) =>
     `<g transform="translate(${x} ${y})">${P("M0 0V-12c0-4 4-6 8-6 4 6 14 8 22 10 6 2 8 6 8 8Z", "#f6f2ea", 3)}${P("M-1 0H39V4H-1Z", GOLD, 2.5)}${L("M10 -12l6 4M13 -15l6 4", INK, 1.5, 0.6)}</g>`;
-  const extras = `${placed(pizza, [1262, 652], [930, 497], 0.78)}${shoe(26, 498)}${shoe(40, 510)}
+  const extras = `${shoe(26, 498)}${shoe(40, 510)}
 ${L("M40 418c-10-10-12-18-6-22 4-3 8-1 10 3 2-4 6-6 10-3 6 4 4 12-14 22ZM34 420v12M48 418v18", "#ff5fa2", 4)}`;
   return svg(
-    `<defs><pattern id="den-rw" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="10" height="13" fill="#141331"/><rect x="6" y="6" width="10" height="3" fill="#fff" fill-opacity=".08"/></pattern><pattern id="den-brick" width="44" height="22" y="410" patternUnits="userSpaceOnUse"><path d="M0 .5H44M0 11.5H44M11 0V11M33 11V22" fill="none" stroke="${INK}" stroke-opacity=".38" stroke-width="2.5"/><path d="M1 2.5H10M23 13.5H32" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></pattern><pattern id="den-rdot" width="17" height="19" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="3" height="4" fill="${GOLD}" fill-opacity=".35"/><rect x="11" y="13" width="3" height="4" fill="${GOLD}" fill-opacity=".18"/></pattern><linearGradient id="den-rhz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6fa3" stop-opacity="0"/><stop offset="1" stop-color="#ff9b73" stop-opacity=".42"/></linearGradient><linearGradient id="den-rsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient></defs>
-<rect width="1600" height="460" fill="url(#den-night)"/><rect y="190" width="1600" height="240" fill="url(#den-rhz)"/>${stars}${shoot}
+    `<defs><pattern id="den-rw" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="10" height="13" fill="#141331"/><rect x="6" y="6" width="10" height="3" fill="#fff" fill-opacity=".08"/></pattern><pattern id="den-brick" width="44" height="22" y="410" patternUnits="userSpaceOnUse"><path d="M0 .5H44M0 11.5H44M11 0V11M33 11V22" fill="none" stroke="${INK}" stroke-opacity=".38" stroke-width="2.5"/><path d="M1 2.5H10M23 13.5H32" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></pattern><pattern id="den-rdot" width="17" height="19" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="3" height="4" fill="${GOLD}" fill-opacity=".35"/><rect x="11" y="13" width="3" height="4" fill="${GOLD}" fill-opacity=".18"/></pattern><linearGradient id="den-rnight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="460"><stop offset="0" stop-color="#14152e"/><stop offset=".7" stop-color="#2c2453"/><stop offset="1" stop-color="#4a3470"/></linearGradient><linearGradient id="den-rhz" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="430"><stop offset="0" stop-color="#ff6fa3" stop-opacity="0"/><stop offset="1" stop-color="#ff9b73" stop-opacity=".42"/></linearGradient><linearGradient id="den-rsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient></defs>
+<rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-rnight)"/><rect ${WIDE} y="190" height="240" fill="url(#den-rhz)"/>${stars}${shoot}
 ${moon}${clouds}${plane}
-<path d="${far}" fill="#3a3072"/><path d="${far}" fill="url(#den-rdot)"/>
+<path d="${far}${farL}" fill="#3a3072"/><path d="${far}${farL}" fill="url(#den-rdot)"/>
 <circle cx="800" cy="430" r="420" fill="url(#den-tint)" opacity=".35"/>
-${city}${L(rims, "#fff", 3, 0.12)}${tower}${billboard}
+${city}${L(rims, "#fff", 3, 0.12)}${tower}${billboard}${catSign}${mast}
 <g transform="translate(1548 330)">${L("M0 0V-150M-18 -70h36M-12 -108h24", INK, 4)}<circle ${moves("den-beacon", -0.9)} cx="0" cy="-154" r="14" fill="${HOT}" opacity=".5"/><circle cx="0" cy="-154" r="6" fill="${HOT}" ${K} stroke-width="2"/></g>
-${rail}${parapet}${ground(floor)}
-${hut}${placed(telescope, [420, 556], [430, 497], 0.92)}${pole}${placed(bench + skate, [1180, 578], [1180, 497], 0.9)}${ac}${crateT}${extras}
+${rail}${parapet}${placed(pizza, [1262, 652], [700, 396], 0.78)}${ground(floor)}
+${hut}${placed(ac + crateT, [1494, 490], [156, 222], 0.58)}${placed(telescope, [420, 556], [-110, 497], 0.92)}${pole}${placed(bench + skate, [1180, 578], [1616, 497], 0.9)}${extras}
 ${bulbs(226, 1336, 104, 22, 15, [GOLD, "#ff9d8a", PAPER, "#9fe8ff"], true)}
-${placed(planter, [170, 724], [660, 497], 0.68)}${monstera}`,
+${placed(planter, [170, 724], [1830, 497], 0.68)}${placed(monstera, [1520, 500], [-320, 500])}`,
     {
       w: "#2a2f4a",
       wd: "#171a2c",
