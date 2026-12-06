@@ -96,6 +96,48 @@ function outside(page: Page, selectors: string, inset = { l: 0, r: 0 }) {
   );
 }
 
+/** The room between PLAY's words (their ink, read off the screen) and the
+ *  button's 3 px ink edge, over and under them (owner, 6 Dec: "Nút play bị
+ *  sát mép trên quá": the word sat 1 px under the edge on a phone). */
+async function playRoom(page: Page) {
+  const btn = (await page.locator("#lobby-play").boundingBox())!;
+  const png = await page.screenshot({ clip: btn });
+  return page.evaluate(async (b64) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + b64;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, c.width, c.height).data;
+    const k =
+      c.width /
+      document.querySelector("#lobby-play")!.getBoundingClientRect().width;
+    const b = document.querySelector("#lobby-play")!.getBoundingClientRect();
+    const l = document
+      .querySelector("#lobby-play .lobby-play-label")!
+      .getBoundingClientRect();
+    const x0 = Math.round((l.left - b.left) * k);
+    const x1 = Math.round((l.right - b.left) * k);
+    const rows: number[] = [];
+    // Inside the ink edge (3 px) and a pixel of its antialiasing.
+    for (let y = Math.round(4 * k); y < c.height - Math.round(4 * k); y++)
+      for (let x = x0; x < x1; x++) {
+        const i = (y * c.width + x) * 4;
+        if (d[i] + d[i + 1] + d[i + 2] < 200) {
+          rows.push(y);
+          break;
+        }
+      }
+    return {
+      over: rows[0] / k - 3,
+      under: b.height - 3 - (rows[rows.length - 1] + 1) / k,
+    };
+  }, png.toString("base64"));
+}
+
 /** Markup that printed a line's code instead of the line ("${t(…)}" in a
  *  plain string), or an unknown key coming back as itself. */
 function raw(page: Page) {
@@ -185,6 +227,18 @@ for (const lang of LANGS)
             edges,
           ),
         ).toEqual([]);
+        // PLAY's two lines in the middle of the button: room over and under
+        // them, about even.
+        const room = await playRoom(page);
+        expect(room.over, "room over PLAY's word").toBeGreaterThanOrEqual(4);
+        expect(
+          room.under,
+          "room under PLAY's second line",
+        ).toBeGreaterThanOrEqual(4);
+        expect(
+          Math.abs(room.over - room.under),
+          "PLAY's words centred",
+        ).toBeLessThanOrEqual(4);
         await expectMarksWhole(page, `hub-${lang}-lobby-${label(size)}`);
         await snap(page, info, `hub-${lang}-lobby-${label(size)}`);
         expect(await raw(page), "raw markup").toEqual([]);

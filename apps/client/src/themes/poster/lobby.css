@@ -997,6 +997,29 @@
   font-size: 0.7em;
   margin-block: 0 0.2em;
 }
+/* On a phone held sideways PLAY was 50 px tall around a 44 px word and its
+   second line: the word met the ink edge with 1 px to spare (owner, 6 Dec:
+   "Nút play bị sát mép trên quá"). A little taller and its word a little
+   smaller, so both lines sit in the middle with even room over and under
+   them. In a party PLAY keeps the row's height (lobby-party.css). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-play-button {
+    height: 58px;
+    /* Anton's capitals stand above their line box: 2 px over the label
+       puts the ink, not the box, in the middle. */
+    padding-top: 2px;
+    font-size: calc(40px * var(--text-scale, 1)) !important;
+  }
+}
+/* The shortest screens (320 px and under) have no 8 px to spare: the cards
+   over PLAY would lose one. PLAY keeps its 50 px there, and its word
+   shrinks to fit instead. */
+@media (max-height: 340px) {
+  :root[data-ui="poster"] .lobby-layer:not(.is-folded) .lobby-play-button {
+    height: 50px;
+    font-size: calc(32px * var(--text-scale, 1)) !important;
+  }
+}
 :root[data-ui="poster"] .lobby-layer .lobby-play-button[hidden] {
   display: none;
 }
