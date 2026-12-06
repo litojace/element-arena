@@ -11,7 +11,7 @@ import {
   isDenId,
   type DenId,
 } from "../../../../packages/shared/src/lobby-dens";
-import { handAngles } from "./kit";
+import { handAngles } from "./hand-angles";
 import { cameraTransform, STILL_CAMERA, type DenCamera } from "./camera";
 
 export { denCamera, type DenCamera } from "./camera";

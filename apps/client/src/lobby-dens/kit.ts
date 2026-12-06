@@ -13,6 +13,9 @@
  * Low graphics and the picker's thumbnails. No words in any den: it stands
  * behind the player's own UI in every language.
  */
+import { handAngles } from "./hand-angles";
+
+export { handAngles };
 export const INK = "#0d0d0f",
   PAPER = "#f4ead5",
   GOLD = "#ffd65b",
@@ -241,13 +244,6 @@ export function clock(x: number, y: number, r: number, now = new Date()) {
     hand = (h: "h" | "m" | "s", body: string) =>
       `<g class="den-hand${h === "s" ? " den-sec" : ""}" data-hand="${h}" data-c="${x} ${y}" transform="rotate(${n(at[h])} ${x} ${y})">${body}</g>`;
   return `${shadow(x + 6, y + 8, r, r)}<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="${PAPER}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.88)}" fill="url(#den-ht)" opacity=".5"/>${ticks}${hand("h", `<path d="M${x} ${n(y + r * 0.12)}V${n(y - r * 0.44)}" ${K} stroke-width="${n(Math.max(4, r * 0.13))}" stroke-linecap="round"/>`)}${hand("m", `<path d="M${x} ${n(y + r * 0.14)}V${n(y - r * 0.66)}" ${K} stroke-width="${n(Math.max(3, r * 0.08))}" stroke-linecap="round"/>`)}${hand("s", `<path d="M${x} ${n(y + r * 0.2)}V${n(y - r * 0.72)}" stroke="${HOT}" stroke-width="2" stroke-linecap="round"/>`)}<circle cx="${x}" cy="${y}" r="${n(Math.max(3, r * 0.09))}" fill="${HOT}" ${K} stroke-width="1.5"/><path d="M${n(x - r * 0.62)} ${n(y - r * 0.5)} A ${n(r * 0.8)} ${n(r * 0.8)} 0 0 1 ${n(x - r * 0.1)} ${n(y - r * 0.8)}" fill="none" stroke="#fff" stroke-width="${n(Math.max(2, r * 0.08))}" opacity=".7" stroke-linecap="round"/>`;
-}
-/** Each hand's turn from 12 o'clock (degrees) at a time. */
-export function handAngles(now: Date) {
-  const s = now.getSeconds(),
-    m = now.getMinutes() + s / 60,
-    h = (now.getHours() % 12) + m / 60;
-  return { h: h * 30, m: m * 6, s: s * 6 };
 }
 /** A potted plant; its leaves sway a little. */
 export function plant(x: number, y: number, scale = 1, pot = HOT, delay = 0) {
