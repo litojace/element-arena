@@ -155,10 +155,8 @@ for (const size of SIZES)
             "aria-label",
             "Leave the room",
           );
-          // Leaving is red (owner, 6 Nov; 5 Dec): the one red block
-          // (--hot-fill) with a white icon, Poster's leave recipe
-          // (themes/poster/leave.css, #987). Red by its hue, white by all
-          // three channels high.
+          // Leaving is red (owner, 6 Nov; one red block since 6 Dec,
+          // themes/poster/leave.css): a red fill with a white icon.
           expect(
             await picker.locator("#leave").evaluate((el) => {
               const rgb = (c: string) => {
@@ -169,12 +167,11 @@ for (const size of SIZES)
               };
               const red = (c: string) => {
                 const [r, g, b] = rgb(c);
-                return r >= 180 && r - g >= 80 && r - b >= 60;
+                return r >= 200 && r - g >= 80 && r - b >= 60;
               };
-              const white = (c: string) => rgb(c).every((v) => v >= 235);
-              const cs = getComputedStyle(el);
+              const white = (c: string) => rgb(c).every((v) => v >= 245);
               return {
-                fill: red(cs.backgroundColor),
+                fill: red(getComputedStyle(el).backgroundColor),
                 icon: white(getComputedStyle(el.querySelector("svg")!).color),
               };
             }),
