@@ -1506,7 +1506,7 @@ for (const view of [
 // Missions and Friends are sheets: they open over the Lobby, whose stage
 // (your fighter, the seats, the arrows, the nameplate) stays where it is,
 // at its size, and keeps moving (owner, 5 Dec: the slide aside and shrink
-// weren't needed with the Lobby's background). PLAY, the mode and the rail
+// weren't needed with the Lobby's background). PLAY and the rail
 // stay clear of the sheet; only words its edge would cut rest in place.
 // Fails if the stage moves, shrinks, is covered or pauses its fighter when
 // a sheet opens.
@@ -1533,7 +1533,6 @@ for (const [width, height] of [
         ".lobby-nameplate",
         '[data-lobby-step="1"]',
         ".lobby-play",
-        "#lobby-mode",
       ];
       const look = () =>
         page.evaluate((sels) => {
@@ -1574,7 +1573,6 @@ for (const [width, height] of [
               ".ui-panel-host:not([data-ui-parked], [data-ui-leaving]) .ui-sheet",
             ),
             play: r(".lobby-play"),
-            mode: r("#lobby-mode"),
             rail: r(".lobby-rail"),
             stage: getComputedStyle(document.querySelector(".lobby-stage")!)
               .transform,
@@ -1597,8 +1595,8 @@ for (const [width, height] of [
         if (phone) await expect(page.locator(".lobby-cards")).toBeHidden();
         else await expect(page.locator(".lobby-cards")).toBeVisible();
         await expect(page.locator(".lobby-play")).toBeVisible();
-        // PLAY, the mode and the rail stay clear of the sheet.
-        for (const k of ["play", "mode"] as const)
+        // PLAY and the rail stay clear of the sheet.
+        for (const k of ["play"] as const)
           expect(
             m[k].left,
             `${k} right of the ${action} sheet`,

@@ -659,12 +659,12 @@ git history (removed 29 Nov 2026), under `images/step4/`.
   Which screen is which goes **by width, not by name**: a screen whose
   content fits `--sheet-w` (460 px, 380 px on phones) is a sheet
   (`kind: "sheet"`, `.ui-sheet`) and leaves the stage mostly in view, and
-  PLAY, the mode and the rail always; one that needs more is a panel,
+  PLAY and the rail always; one that needs more is a panel,
   fills the room right of the rail and covers the stage (`data-ui-covered`:
   not drawn, its animations paused). Today's sheets: Missions, Friends,
   the den picker and Getting started. A sheet on the narrowest phone
-  (667×375) covers most of the stage, your fighter included; PLAY, the
-  mode and the rail stay clear. Only words the sheet's edge would cut rest
+  (667×375) covers most of the stage, your fighter included; PLAY and
+  the rail stay clear. Only words the sheet's edge would cut rest
   in place while it is open (`data-ui-sheet`): the fighter's nameplate
   (half of it showed on a desktop) and, on phones, the Today cards, which
   repeat what the sheet shows. The den rests only through a sheet's
