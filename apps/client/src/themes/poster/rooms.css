@@ -669,6 +669,12 @@
   font: inherit;
   line-height: 0.8;
 }
+:root[data-ui="poster"]:lang(vi) .lobby-layer .lobby-play-label {
+  /* Vietnamese PLAY is Oswald, whose letters sit lower in the tight 0.8
+     line than Anton's: CHƠI hung 0.9 px into the line below at a 2 px gap
+     (clearance.ts, #999). The extra room keeps it clear on CI's renderer. */
+  gap: 5px;
+}
 :root[data-ui="poster"] .lobby-layer .lobby-play-sub {
   /* PLAY's own colour, whatever PLAY's look (#955 turns it gold, ink words). */
   color: inherit;
