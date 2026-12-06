@@ -2175,11 +2175,15 @@ function renderPickRoom() {
     pets: pickPets(),
     petOpen: pickPetOpen,
     // The line under each player's card: their title, as others see it
-    // in the Plaza and over their fighter (still: one of many on screen).
+    // in the Plaza and over their fighter (still: one of many on screen;
+    // wrapped, never cut: #990).
     titles: Object.fromEntries(
       s.players
         .filter((p) => p.title)
-        .map((p) => [p.id, titleTag(p.title!, p.titleColor, { still: true })]),
+        .map((p) => [
+          p.id,
+          titleTag(p.title!, p.titleColor, { still: true, wrap: true }),
+        ]),
     ),
     clock:
       pickClockEnd === undefined
@@ -2202,6 +2206,14 @@ function renderPickRoom() {
       .querySelector(".pr-tile.is-focus")
       ?.scrollIntoView({ block: "nearest", inline: "nearest" });
     syncPickRig(room);
+    pickCardsFit = "";
+    pickCardsResize?.disconnect();
+    pickCardsResize = new ResizeObserver(() => {
+      pickCardsFit = "";
+      fitPickCards(room!);
+    });
+    pickCardsResize.observe(room);
+    fitPickCards(room);
     return;
   }
   const next = parse(markup);
@@ -2215,6 +2227,38 @@ function renderPickRoom() {
   );
   pickTemplate = next;
   syncPickRig(room);
+  fitPickCards(room);
+}
+/**
+ * A phone's player cards share their column's height and their picks take
+ * what the words under them leave (pick-room.css). A card whose title or
+ * pet's name wraps to a second line would get a smaller pick than its
+ * neighbours: every pick of a column is held to the smallest (--pr-fig).
+ * Measured only when the cards' words change or the room resizes, never
+ * in a match (the pick room is gone by then).
+ */
+let pickCardsFit = "";
+let pickCardsResize: ResizeObserver | undefined;
+function fitPickCards(room: HTMLElement) {
+  const sides = Array.from(room.querySelectorAll<HTMLElement>(".pr-side"));
+  const key = sides
+    .map((side) => side.querySelector(".pr-seats")?.textContent ?? "")
+    .join("|");
+  if (key === pickCardsFit) return;
+  pickCardsFit = key;
+  for (const side of sides) side.style.removeProperty("--pr-fig");
+  const least = sides.map((side) =>
+    Math.min(
+      ...Array.from(
+        side.querySelectorAll<HTMLElement>(".pr-seat-figure"),
+        (f) => f.getBoundingClientRect().height,
+      ),
+    ),
+  );
+  sides.forEach((side, i) => {
+    if (Number.isFinite(least[i]))
+      side.style.setProperty("--pr-fig", `${Math.floor(least[i])}px`);
+  });
 }
 /** The pick room's own buttons: look at a fighter, Lock in, Change, Leave. */
 function onPickClick(event: MouseEvent) {
