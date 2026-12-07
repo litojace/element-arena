@@ -398,8 +398,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "Còn lại",
   "fighters.confirm.setSkins": "Giảm 20% cho skin bạn chưa có.",
   "fighters.confirm.setPieces": "Giảm 20% cho món bạn chưa có.",
-  "fighters.confirm.wear": "Mặc luôn",
-  "fighters.confirm.wearLook": "Mặc luôn bộ này",
+  "fighters.confirm.wear": "Trang bị luôn",
+  "fighters.confirm.wearLook": "Trang bị bộ này luôn",
   "fighters.confirm.testing": "Đang test: mua không tốn xu.",
 
   "fighters.toast.failed": "Hổng được rồi. Thử lại nha.",
