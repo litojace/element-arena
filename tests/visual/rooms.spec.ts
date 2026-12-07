@@ -74,10 +74,8 @@ async function enterRoom(page: Page, kind: "raid" | "duel" | "teams" | "ffa") {
     await pickRoomMode(page, kind);
     await createRoom(page);
   }
-  const shown =
-    kind === "raid"
-      ? ".room-screen .roster-room"
-      : ".room-screen.is-pick > .pick-room";
+  // Every room picks in the pick room (raids too since 7 Dec 2026).
+  const shown = ".room-screen.is-pick > .pick-room";
   await expect
     .poll(async () => {
       await page.evaluate(() => (window as any).__push());
@@ -131,52 +129,34 @@ for (const size of SIZES)
         await expect(page.locator(".lobby-rail")).toHaveCount(0);
         await expect(page.locator(".lobby-room-drawer")).toHaveCount(0);
         if (kind === "raid") {
-          const seats = page.locator(".room-seats");
-          const picker = page.locator(".room-screen .roster-room");
-          // The seats and the picker side by side, both in sight, never
-          // overlapping.
-          await expect(seats).toBeVisible();
-          const s = await box(page, ".room-seats");
-          const p = await box(page, ".room-screen .roster-room");
-          expect(s.x + s.width).toBeLessThanOrEqual(p.x);
-          for (const b of [s, p]) expect(inside(b, safe)).toBe(true);
-          await expect(seats.locator(".room-banner-name")).toHaveText(
-            "Cragmuff",
+          // The pick room (owner, 7 Dec 2026): your party on the left, the
+          // middle, the boss on the right, side by side and in sight; the
+          // old seats column and roster are gone.
+          await expect(page.locator(".room-seats")).toHaveCount(0);
+          await expect(page.locator(".room-screen .roster-room")).toHaveCount(
+            0,
           );
-          await expect(seats.locator(".room-seat")).toHaveCount(4);
-          await expect(seats.locator("[data-room-invite]")).toHaveCount(2);
-          await expect(picker.locator(".ui-kicker")).toContainText(
-            "Raid room · Cragmuff",
+          const room = page.locator(".pick-room.is-raid");
+          const mine = await box(page, ".pr-side.is-mine");
+          const mid = await box(page, ".pr-center");
+          const foe = await box(page, ".pr-side.is-foe");
+          expect(mine.x + mine.width).toBeLessThanOrEqual(mid.x + 0.5);
+          expect(mid.x + mid.width).toBeLessThanOrEqual(foe.x + 0.5);
+          for (const b of [mine, mid, foe, await box(page, ".pr-top")])
+            expect(inside(b, safe)).toBe(true);
+          await expect(room.locator(".pr-foe-name")).toHaveText("Cragmuff");
+          await expect(room.locator(".pr-mode-name")).toHaveText("Cragmuff");
+          // Everyone on one side: you and Kai, then one Invite row.
+          await expect(room.locator(".pr-side.is-mine .pr-seat")).toHaveCount(
+            2,
           );
-          // Details · Lock in · Ready, bottom right; the corner leaves.
-          const acts = picker.locator(".ui-panel-foot .ui-actions > .ui-btn");
-          await expect(acts).toHaveCount(3);
-          await expect(acts.last()).toHaveAttribute("id", "ready");
-          await expect(picker.locator(".ui-close")).toHaveAttribute(
+          await expect(room.locator("[data-room-invite]")).toHaveCount(1);
+          await expect(room.locator(".pr-cta")).toHaveCount(1);
+          await expect(room.locator("#leave")).toHaveAttribute(
             "aria-label",
             "Leave the room",
           );
-          // Leaving is red (owner, 6 Nov; one red block since 6 Dec,
-          // themes/poster/leave.css): a red fill with a white icon.
-          expect(
-            await picker.locator("#leave").evaluate((el) => {
-              const rgb = (c: string) => {
-                const cx = document.createElement("canvas").getContext("2d")!;
-                cx.fillStyle = c;
-                cx.fillRect(0, 0, 1, 1);
-                return [...cx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
-              };
-              const red = (c: string) => {
-                const [r, g, b] = rgb(c);
-                return r >= 200 && r - g >= 80 && r - b >= 60;
-              };
-              const white = (c: string) => rgb(c).every((v) => v >= 245);
-              return {
-                fill: red(getComputedStyle(el).backgroundColor),
-                icon: white(getComputedStyle(el.querySelector("svg")!).color),
-              };
-            }),
-          ).toEqual({ fill: true, icon: true });
+          expect(await isRed(page, "#leave", "icon")).toBe(true);
         } else {
           // The pick room: your side, the middle, their side, side by side
           // and in sight; the old seats column and roster are gone.
@@ -223,19 +203,11 @@ for (const size of SIZES)
         }
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(500);
-        if (kind === "raid")
-          expect(await closeSpot(page)).toEqual([
-            size.phone
-              ? { right: 7, top: 7, size: 32 }
-              : { right: 11, top: 11, size: 44 },
-          ]);
         expect(
           await layoutProblems(page, { inset, phone: size.phone }),
         ).toEqual([]);
         // Labels centred on their buttons (measured on the pixels).
-        for (const sel of kind === "raid"
-          ? ["#ready", "[data-roster-details]"]
-          : [".pr-cta", "#leave"]) {
+        for (const sel of [".pr-cta", "#leave"]) {
           const ink = await inkOffset(page, page.locator(sel).first());
           expect(
             Math.abs(ink.dx),
@@ -334,28 +306,16 @@ for (const kind of ["duel", "teams", "ffa", "raid"] as const)
     // A few snapshots, as the server sends them while you settle in.
     for (let i = 0; i < 3; i++)
       await page.evaluate(() => (window as any).__push());
-    if (kind === "raid") {
-      const picker = page.locator(".room-screen .roster-room");
-      await expect(
-        picker.locator('[data-roster-card="pangrove"]'),
-      ).toHaveAttribute("aria-pressed", "true");
-      await expect(
-        page.locator(".room-seats [data-me] .room-seat-fighter"),
-      ).toContainText("Pangrove");
-      await page.click("#ready");
-      await expect(page.locator("#ready")).toContainText("Cancel ready");
-    } else {
-      const room = page.locator(".pick-room");
-      await expect(
-        room.locator('.pr-tile[data-pick-focus="pangrove"]'),
-      ).toHaveAttribute("aria-pressed", "true");
-      await expect(room.locator(".pr-splash-name")).toHaveText("Pangrove");
-      await expect(page.locator(`${mySeat} .pr-seat-fighter`)).toContainText(
-        "Pangrove",
-      );
-      await room.locator('.pr-cta[data-pick-lock="pangrove"]').click();
-      await expect(page.locator(`${mySeat} .pr-state`)).toContainText("Ready");
-    }
+    const room = page.locator(".pick-room");
+    await expect(
+      room.locator('.pr-tile[data-pick-focus="pangrove"]'),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(room.locator(".pr-splash-name")).toHaveText("Pangrove");
+    await expect(page.locator(`${mySeat} .pr-seat-fighter`)).toContainText(
+      "Pangrove",
+    );
+    await room.locator('.pr-cta[data-pick-lock="pangrove"]').click();
+    await expect(page.locator(`${mySeat} .pr-state`)).toContainText("Ready");
     const me = await page.evaluate(
       () =>
         (window as any).__snap.players.find((p: any) => p.id === "me")
@@ -399,15 +359,9 @@ test("rooms with reduced motion and Low graphics", async ({ browser }) => {
       "data-graphics",
       "low",
     );
-    await expect(page.locator(".room-screen .roster-room")).toHaveAttribute(
-      "data-graphics",
-      "low",
-    );
-    expect(
-      await page
-        .locator(".room-seats")
-        .evaluate((el) => getComputedStyle(el).backdropFilter),
-    ).toBe("none");
+    await expect(page.locator(".pick-room.is-raid")).toBeVisible();
+    // Low graphics: the still fighter, no live rig.
+    await expect(page.locator(".pick-room .pr-rig")).toHaveClass(/is-still/);
     expect(errors).toEqual([]);
   } finally {
     await context.close();
