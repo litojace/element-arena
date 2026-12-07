@@ -398,6 +398,15 @@ main, every Plaza place was taken again (`plaza.spec.ts` "plaza place",
 `place-pitch-02` (GOAL! on the board): the old frame now bunched three
 players' names into one knot.
 
+### Round 10, part 3: Pets and Dens (7 Dec)
+
+After #1039 (every champion stands on one line in the Lobby and the Shop),
+the Shop's Pets and Dens tabs were taken again (`extras.spec.ts`,
+`make-scenes.py extras`): the dens are the redrawn rooms at the dens' 0.6
+pen, the pets their current art. The Sproutling's halo and the comet over
+Quillpup's crown now sit higher, so their crops moved up (`cy` 0.335 and
+0.38) to keep the whole pet in.
+
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
 - **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and

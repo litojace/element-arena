@@ -107,9 +107,11 @@ def plaza():
 # each den, cut 3:2. name: (file, centre x, centre y, share of the width).
 EXTRAS = ROOT / "site-clips/extras"
 PETS = {
-    # The pet alone: clear of the stage's power badge and its name.
-    "sproutling": ("pet-pet-sproutling-worldseed", 0.50, 0.42, 1.0),
-    "quillpup": ("pet-pet-quillpup-cometking", 0.50, 0.42, 1.0),
+    # The pet alone: clear of the stage's power badge and its name, and
+    # its whole height in (7 Dec: the Sproutling's halo and the comet
+    # over Quillpup's crown sit higher than they did).
+    "sproutling": ("pet-pet-sproutling-worldseed", 0.50, 0.335, 1.0),
+    "quillpup": ("pet-pet-quillpup-cometking", 0.50, 0.38, 1.0),
     "shellkin": ("pet-pet-shellkin-leviathan", 0.50, 0.42, 1.0),
 }
 # The den right of the Lobby's rail edge and under its top bar's strip.
