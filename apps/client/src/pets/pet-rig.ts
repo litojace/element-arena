@@ -502,7 +502,7 @@ export const PET_MOVES: Record<
     tap: ["tuck", "love", "sniff"],
     power: "tuck",
     show: ["tuck", "sniff", "love"],
-    // Shy, then sweet: a heart.
+    // Shy, then sweet: a happy little bounce, its eyes shut in a smile.
     greet: "love",
   },
 };

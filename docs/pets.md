@@ -221,7 +221,7 @@ the Shop's stage:
   "ko cần show tất cả hành động của pet ở trong shop/pet của bạn đâu, chỉ
   cần 1 hành động chào của riêng từng pet lúc bấm chọn là đc rồi"): picked,
   it plays its species' `greet` once (Sproutling a cheer, a leap with its
-  leaves up; Quillpup a bouncy hop; Shellkin a heart), then only breathes,
+  leaves up; Quillpup a bouncy hop; Shellkin a happy bounce, eyes shut in a smile), then only breathes,
   blinks and looks about. A tap on the stage, or on its tile again, says
   hello again.
 - In a match its power going off plays its power move: Sproutling still
