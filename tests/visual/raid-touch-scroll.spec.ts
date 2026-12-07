@@ -132,7 +132,12 @@ async function swipe(page: Page, sel: string, axis: "x" | "y" = "y") {
     );
     const after = await at();
     if (i === 0) first = after - before;
-    if (after - before < 4) stuck.push(`${hit} @${x},${y}`);
+    // Stuck: it moved less than 4 px, or less than what was left to scroll
+    // (3 px from the end, a swipe can only move 3: CI's fonts left a list
+    // 261 of 264 px down after its first swipe, and the next spot read as
+    // stuck though it scrolled to the end).
+    if (after - before < Math.min(4, box.overflow - before))
+      stuck.push(`${hit} @${x},${y}`);
   }
   const end = await at();
   await probe.evaluate((n) => n.removeAttribute("data-swipe-probe"));
