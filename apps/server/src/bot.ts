@@ -40,6 +40,16 @@ import { EXPERT_STYLE } from "./expert-style.js";
 export const BOT_DIFFICULTIES = ["easy", "normal", "hard"] as const;
 export type BotDifficulty = (typeof BOT_DIFFICULTIES)[number];
 /**
+ * Every bot that fills a seat plays at Hard (owner, 7 Dec 2026): Quick
+ * Match's 1v1 stand-in, the seats a 2v2 or Free-for-all search leaves, the
+ * empty seats of a listed or a Roulette room, and the bot that plays a
+ * disconnected raider's champion. The server decides, so a level an older
+ * client sends for these is ignored. Only a bot match the player starts
+ * from the menu (AI mode) plays the level they chose; the Spire keeps its
+ * own stand-ins (SpireArena.standInLevel).
+ */
+export const FILL_BOT_LEVEL: BotDifficulty = "hard";
+/**
  * The levels a BotBrain can play at: the player-facing difficulties plus
  * "expert", which only the balance scripts use (scripts/balance). Players
  * can never pick it: rooms take a BotDifficulty (BOT_DIFFICULTIES, checked
