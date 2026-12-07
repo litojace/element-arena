@@ -632,9 +632,11 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   right). It takes the 🔴 title, says on the issue that it owns the fix,
   and talks with the sessions whose PRs are suspects: they answer its
   questions and measure on request, but don't open competing fixes.
-  When this account is near its usage limit (a session's
-  `rate_limit_info` reads `allowed_warning` or worse), ask the owner's
-  other account to take it instead, in a comment on the issue.
+  Judge the cost before you start (owner, 7 Dec): if the fix would
+  likely bring this account near its usage limit, or a session's
+  `rate_limit_info` already reads `allowed_warning` or worse, start no
+  session and no PR: ask the owner's other account to take it straight
+  away, in a comment on the issue, so no tokens go on a half-done fix.
 - Say the lane and its reasons in the PR description. Once the lane says a
   merge is safe, the session that owns the PR merges it (see "Claude
   sessions run this repo" above); no one waits for the owner to ask.
