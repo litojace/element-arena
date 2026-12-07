@@ -447,7 +447,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
 /**
  * Each species' own moves (owner, 6 Dec 2026: "cho 2 con kia bộ cử
  * động/hành động riêng luôn nha"), the same in every place it shows:
- * - Sproutling, a flier: hovers with its leaves beating like little wings
+ * - Sproutling, a flier: hovers, its sprout's leaves beating like little wings
  *   (pet-gait.ts), a flutter of its own now and then; a tap: a hop, a cheer
  *   or a giggle; its power: a cheer.
  * - Quillpup, a hedgehog: scurries on quick little feet, quills ruffling;
@@ -1084,12 +1084,15 @@ export class PetAnimator {
       P.body.y -= (0.4 + beat * 0.5) * flying;
       P.body.r += Math.sin(t * 1.3) * 0.05 * (1 - pace) * flying;
       if (species === "sproutling") {
-        // Its leafy arms beat like little wings; the sprout flutters.
-        const wide = 0.55 + 0.2 * pace,
-          beatBy = 0.45 + 0.1 * pace;
-        P.armL.r += (wide + beat * beatBy) * flying;
-        P.armR.r -= (wide + beat * beatBy) * flying;
-        P.top.r += Math.sin(t * (12 + 11 * pace)) * 0.12 * flying;
+        // Its sprout's two leaves are its wings: they open and close fast,
+        // a flicker side to side. Its arms stay tucked at its sides, a
+        // little drawn in: flapped, they read as arms waving (owner, 7 Dec:
+        // "lộ 2 cánh tay lúc đập tay lên xuống").
+        P.top.sx *= 1 + beat * (0.16 + 0.06 * pace) * flying;
+        P.top.sy *= 1 - beat * 0.05 * flying;
+        P.top.r += Math.sin(t * (12 + 11 * pace)) * 0.06 * flying;
+        P.armL.r -= 0.12 * flying;
+        P.armR.r += 0.12 * flying;
       }
     }
 
@@ -1142,12 +1145,11 @@ export class PetAnimator {
       P.body.sx *= 1 + Math.sin(fp * Math.PI * 12) * 0.015 * b;
     }
     if (fid === "flutter") {
-      // A quick burst of wingbeats: up a little, the sprout dancing.
+      // A quick burst of its sprout-wings: up a little, its leaves a blur.
       const b = bump(fp);
-      P.armL.r += (0.9 + Math.sin(t * 26) * 0.6) * b;
-      P.armR.r -= (0.9 + Math.sin(t * 26) * 0.6) * b;
+      P.top.sx *= 1 + Math.sin(t * 30) * 0.22 * b;
+      P.top.r += Math.sin(t * 30) * 0.1 * b;
       P.body.y -= 3 * b;
-      P.top.r += Math.sin(t * 30) * 0.18 * b;
     }
     if (fid === "wag" && species === "sproutling") {
       // A happy shake of the sprout.
