@@ -1652,8 +1652,14 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
       const partyShown = view.partySize > 1 || !!view.partyListed;
       // A party of one open to everyone has the party's bar, so the Lobby
-      // folds as for any party: the bar's corner is the folded slab's.
-      if (layer.classList.contains("is-folded") !== partyShown) {
+      // folds as for any party: the bar's corner is the folded slab's. Two
+      // or more fold with the stage (above), whose glide and camera wait for
+      // the friends' seats: turning it here as well re-aimed the camera in
+      // the middle of a friend's entrance and cut it at its canvas's edge.
+      if (
+        view.partySize < 2 &&
+        layer.classList.contains("is-folded") !== partyShown
+      ) {
         layer.classList.toggle("is-folded", partyShown);
         if (!partyShown) unfold(null);
         aimCamera();
