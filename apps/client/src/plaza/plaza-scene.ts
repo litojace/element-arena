@@ -2676,7 +2676,8 @@ export function openPlaza(options) {
     b.emoteT = PLAZA.emoteSeconds;
     // An emote with a move plays on the fighter's parts (plaza-rig.ts),
     // painted the first time this look emotes.
-    if (EMOTE_MOVES[e]) b.rig = plazaRig(b.character, b.skin, b.colour);
+    if (EMOTE_MOVES[e])
+      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
     // Their pet joins in (plaza-pets.ts): a hop for a wave, hearts for a
     // heart, a giggle, a dance as long as theirs, a cheer for the rest.
     b.pet?.play(petTrickFor(e), e === "💃" ? PLAZA.emoteSeconds : undefined);
@@ -2694,7 +2695,8 @@ export function openPlaza(options) {
     b.pairKind = pair.id;
     b.pairT = PLAZA_PAIR.playSeconds;
     b.partner = null;
-    if (EMOTE_MOVES[pair.id]) b.rig = plazaRig(b.character, b.skin, b.colour);
+    if (EMOTE_MOVES[pair.id])
+      b.rig = plazaRig(b.character, b.skin, b.colour, "down", true);
     b.emote = pair.icon;
     b.emoteT = PLAZA_PAIR.playSeconds;
     b.dance = pair.id === "dance" ? PLAZA_PAIR.playSeconds : 0;
@@ -7203,7 +7205,7 @@ export function openPlaza(options) {
   // Your own fighter's parts, painted when the page is idle, so your first
   // emote already moves its limbs (plaza-rig.ts).
   plazaRigsRunning(true);
-  P.rig = plazaRig(P.character, P.skin, P.colour);
+  P.rig = plazaRig(P.character, P.skin, P.colour, "down", true);
   // ... and the side and back it walks in (plaza-gait.ts).
   plazaRig(P.character, P.skin, P.colour, "left");
   plazaRig(P.character, P.skin, P.colour, "up");
@@ -7285,7 +7287,7 @@ export function openPlaza(options) {
       P.victory = victory ?? null;
       P.fx = [];
       P.img = imageFor(character, skin ?? null, colour ?? null);
-      P.rig = plazaRig(character, skin ?? null, colour ?? null);
+      P.rig = plazaRig(character, skin ?? null, colour ?? null, "down", true);
       for (const view of ["left", "up"])
         plazaRig(character, skin ?? null, colour ?? null, view);
       // Arriving, or changing fighter or outfit: your entrance plays.

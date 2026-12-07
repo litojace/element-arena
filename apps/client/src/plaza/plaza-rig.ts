@@ -114,6 +114,8 @@ export interface PlazaRig {
   mirrorArms: boolean;
   /** Bitmaps to free when dropped. */
   dropped?: boolean;
+  /** An emote waits on it: its parts are painted first. */
+  urgent?: boolean;
 }
 
 const rigs = new Map<string, PlazaRig>();
@@ -131,6 +133,14 @@ function free(r: PlazaRig) {
 /** Painting work, a step at a time (a step may wait for an image). */
 type Step = () => void | Promise<unknown>;
 const steps: Step[] = [];
+/** Steps for a rig an emote waits on, painted before the rest. */
+const urgent: Step[] = [];
+const owner = new WeakMap<Step, PlazaRig>();
+/** Queue a rig's painting step: ahead of the rest when an emote needs it. */
+function queue(rig: PlazaRig, step: Step) {
+  owner.set(step, rig);
+  (rig.urgent ? urgent : steps).push(step);
+}
 let busy = false;
 let stopped = false;
 
@@ -146,14 +156,14 @@ const whenIdle = (fn: (d?: Deadline) => void) =>
  * are ready in about a second either way.
  */
 function next() {
-  if (busy || stopped || !steps.length) return;
+  if (busy || stopped || !(steps.length || urgent.length)) return;
   busy = true;
   whenIdle((d) => {
     const start = performance.now(),
       budget = d && !d.didTimeout ? Math.max(3, d.timeRemaining() - 1) : 5;
     (async () => {
-      while (steps.length && !stopped) {
-        const r = steps.shift()!();
+      while ((urgent.length || steps.length) && !stopped) {
+        const r = (urgent.shift() ?? steps.shift())!();
         if (r) await r;
         if (performance.now() - start > budget) break;
       }
@@ -235,6 +245,8 @@ export function plazaRig(
   look: SkinLook | null,
   colour: string | null,
   view: PlazaView = "down",
+  /** An emote waits on it (or you'll emote soon): paint it first. */
+  soon = false,
 ): PlazaRig {
   const id = (
     Object.hasOwn(CHARACTERS, character) ? character : "voltkit"
@@ -245,6 +257,13 @@ export function plazaRig(
     // Most recently asked last.
     rigs.delete(key);
     rigs.set(key, known);
+    if (soon && !known.urgent && !known.ready) {
+      known.urgent = true;
+      // Its steps still waiting move ahead, in their order.
+      for (let i = 0; i < steps.length;)
+        if (owner.get(steps[i]) === known) urgent.push(...steps.splice(i, 1));
+        else i++;
+    }
     return known;
   }
   const prop = UPRIGHT_PROP_ARM[id];
@@ -262,6 +281,7 @@ export function plazaRig(
       sideSwing: prop.sideSwing ?? prop.swing,
     },
     mirrorArms: view === "up" && REAR_ARMS_MIRRORED.has(id),
+    urgent: soon,
   };
   rigs.set(key, rig);
   while (rigs.size > KEEP) {
@@ -286,7 +306,7 @@ export function plazaRig(
     w: number;
     h: number;
   }[] = [];
-  steps.push(() => {
+  queue(rig, () => {
     if (rig.dropped) return;
     const have = new Set(partsFor(id));
     const render = new Map<Mood, ReturnType<typeof creatureSvgRenderer>>();
@@ -345,7 +365,7 @@ export function plazaRig(
       j.im = load(svgUrl(j.svg));
       // (A part that fails to load paints nothing: the rest still go.)
       j.im.catch(() => {});
-      steps.push(async () => {
+      queue(rig, async () => {
         if (rig.dropped) return;
         let im: HTMLImageElement | null = null;
         try {
@@ -356,7 +376,7 @@ export function plazaRig(
         j.put(im ? paintPart(im, j.w, j.h, k) : null);
       });
     }
-    steps.push(async () => {
+    queue(rig, async () => {
       if (rig.dropped) return;
       // Parts that paint nothing (no tail, no wings) are left out.
       const painted = rig.parts.filter((p) => p.image);
@@ -447,7 +467,7 @@ export function plazaRig(
 export function plazaRigsRunning(on: boolean) {
   stopped = !on;
   if (on) return next();
-  steps.length = 0;
+  steps.length = urgent.length = 0;
   for (const r of rigs.values()) free(r);
   rigs.clear();
 }
