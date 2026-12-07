@@ -194,6 +194,13 @@ the Lobby, and PLAY follows it ([play-modes.md](play-modes.md)).
   A party start keeps its "I'm ready" step, so nobody is dragged in
   unready.
 
+- **A party of two (or three) plays 2v2** (phase 2): the leader's 2v2 room
+  is made with `fill: true`, the party stays on one side, and once everyone
+  is ready Hard bots take the other seats. A bot match: unranked, paid as one.
+- **A party open to everyone** (phase 2): the leader lists it in Rooms with
+  its plan; anyone joins it, in the Lobby, and plays when the leader presses
+  PLAY ([rooms.md](rooms.md), "Parties open to everyone").
+
 ## PvP frame-time and jitter changes
 
 The 4-player profile identified repeated curve triangulation and redundant HUD

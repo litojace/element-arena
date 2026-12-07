@@ -300,9 +300,32 @@ for (const size of SIZES)
           return c;
         }),
       );
+      // Find players beside it, one size with Invite friends (rule 5), in
+      // Rooms' own colour (rule 3: it leads into Rooms).
+      const find = page.locator(".play-modes [data-play-find]");
+      await expect(find).toBeVisible();
+      const [a, b] = [await invite.boundingBox(), await find.boundingBox()];
+      expect(Math.round(a!.width)).toBe(Math.round(b!.width));
+      expect(Math.round(a!.height)).toBe(Math.round(b!.height));
+      expect(Math.round(a!.y)).toBe(Math.round(b!.y));
       await snap(page, info, `play-modes-party-alone-${size.name}`);
       await invite.click();
       await expect(page.locator(".party-invite")).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test("alone, Find players opens Rooms on Your party", async ({ page }) => {
+      const errors = await setUp(page, size);
+      await openPlayModes(page);
+      await page.click('.play-modes [data-play-tab="party"]');
+      await page.click(".play-modes [data-play-find]");
+      await expect(page.locator(".play-modes")).toHaveCount(0);
+      await expect(
+        page.locator('.rooms-screen [data-rooms-what="party"]'),
+      ).toHaveAttribute("aria-checked", "true");
+      await expect(page.locator(".rooms-screen [data-rooms-plan]")).toHaveCount(
+        6,
+      );
       expect(errors).toEqual([]);
     });
 

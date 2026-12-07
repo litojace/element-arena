@@ -108,34 +108,37 @@ async function setUp(
     );
   const errors = await openHub(page);
   if (size.inset) await setInsets(page, size.inset);
-  await page.evaluate((rooms) => {
-    const w = window as any;
-    w.__emitted = [];
-    w.__emit = (ev: string, data: unknown) => w.__emitted.push({ ev, data });
-    const base = w.__reply;
-    w.__rooms = rooms;
-    w.__parties = PARTIES;
-    w.__reply = (ev: string, data: any) => {
-      if (ev === "rooms-list")
-        return {
-          ok: true,
-          rooms: w.__rooms,
-          parties: w.__rooms.length ? w.__parties : [],
-        };
-      if (ev === "party-join" || ev === "party-list") return { ok: true };
-      if (ev === "join" && data?.code === "BBBB33")
-        return data.password === "tea4two"
-          ? base?.(ev, data)
-          : {
-              ok: false,
-              error: data.password
-                ? "Wrong password. Try again."
-                : "This room needs a password.",
-              password: true,
-            };
-      return base?.(ev, data);
-    };
-  }, rooms);
+  await page.evaluate(
+    ([rooms, parties]) => {
+      const w = window as any;
+      w.__emitted = [];
+      w.__emit = (ev: string, data: unknown) => w.__emitted.push({ ev, data });
+      const base = w.__reply;
+      w.__rooms = rooms;
+      w.__parties = parties;
+      w.__reply = (ev: string, data: any) => {
+        if (ev === "rooms-list")
+          return {
+            ok: true,
+            rooms: w.__rooms,
+            parties: w.__rooms.length ? w.__parties : [],
+          };
+        if (ev === "party-join" || ev === "party-list") return { ok: true };
+        if (ev === "join" && data?.code === "BBBB33")
+          return data.password === "tea4two"
+            ? base?.(ev, data)
+            : {
+                ok: false,
+                error: data.password
+                  ? "Wrong password. Try again."
+                  : "This room needs a password.",
+                password: true,
+              };
+        return base?.(ev, data);
+      };
+    },
+    [rooms, PARTIES] as const,
+  );
   return errors;
 }
 const sent = (page: Page, ev: string) =>
