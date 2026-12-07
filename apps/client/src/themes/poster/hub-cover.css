@@ -45,7 +45,9 @@
   background: var(--ink);
   color: var(--paper);
   box-shadow: 0 6px 0 rgba(13, 13, 15, 0.18);
-  animation: hub-cover-hop 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+  /* Not endless (only the title's turn and the den loop are: ui-theme
+   * test): 14 hops, 12.6 s, outlast the longest cover (HUB_COVER_MAX_MS). */
+  animation: hub-cover-hop 0.9s cubic-bezier(0.3, 0, 0.4, 1) 14;
 }
 :root[data-ui="poster"] .hub-cover-mark svg {
   width: 32px;

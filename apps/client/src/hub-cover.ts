@@ -20,7 +20,8 @@ import { uiMotion } from "./ui/motion";
 
 export type CoverTo = "plaza" | "lobby";
 
-/** However long a scene takes, the cover never stays longer than this. */
+/** However long a scene takes, the cover never stays longer than this (its
+ *  mark hops 14 times, 12.6 s: hub-cover.css, never endless). */
 export const HUB_COVER_MAX_MS = 12_000;
 /** The cover's own fade out (hub-cover.css). */
 const LEAVE_MS = 220;
