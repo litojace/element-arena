@@ -84,10 +84,7 @@ import {
   PLAZA_GIFT,
   plazaThanksCoins,
 } from "../../../../packages/shared/src/plaza";
-import {
-  fountainBasin,
-  fountainTiers,
-} from "./plaza-fountain-art";
+import { fountainBasin, fountainTiers } from "./plaza-fountain-art";
 import { drawFountainLive } from "./plaza-fountain-water";
 import { ledGlass, ledRig, ledShade, ledWords } from "./plaza-stage-art";
 import { lilyPad, pondWater } from "./plaza-pond-art";
@@ -3498,6 +3495,10 @@ export function openPlaza(options) {
   });
 
   /* ---------- your movement ---------- */
+  /** The walk's last stretch, as time at full speed (ms): its stop is
+   *  stamped ahead (`arrive`), well inside what the server holds an input
+   *  for (PLAZA_INPUT.holdMs, 400) with room for a network's jitter. */
+  const ARRIVE_MS = 250;
   /** How long the last frame really took (s, up to 5): the next is likely
    *  as long, and the stick you send now is played that long, by the
    *  server too (it plays real time; your step is capped at 1 s). */
@@ -3510,7 +3511,26 @@ export function openPlaza(options) {
     x: 0,
     y: 0,
   };
+  /**
+   * The walk's arrival, stamped ahead (#1026): within ARRIVE_MS of the end
+   * of a walk, the stick goes out at full speed with a stop stamped for the
+   * moment you reach the end, and you stop at that moment, as the server
+   * does. A stick sized to arrive within the last frame was held for the
+   * whole next one, by the browser and the server alike, so after a long
+   * frame (CI's renderer, a slow phone) both walked past the end and back:
+   * the dock walk swung 20-60 px off the dock's end. Until that moment no
+   * other stick goes out; what you press meanwhile is sent stamped for it
+   * (`next`), so the server plays it when you do.
+   */
+  let arrive: {
+    at: number;
+    target: unknown;
+    next: { x: number; y: number };
+  } | null = null;
+  /** This frame's walk is on its last stretch (set by inputDir). */
+  let approach: { d: number } | null = null;
   function inputDir() {
+    approach = null;
     let x = 0,
       y = 0;
     if (keys.has("a") || keys.has("arrowleft")) x--;
@@ -3520,6 +3540,22 @@ export function openPlaza(options) {
     if (Number.isFinite(joy.x) && Number.isFinite(joy.y)) {
       x += joy.x;
       y += joy.y;
+    }
+    if (arrive) {
+      // Pressed while the arrival is due: played from that moment.
+      const m = Math.hypot(x, y),
+        nx = Math.round((m > 1 ? x / m : x) * 100) / 100,
+        ny = Math.round((m > 1 ? y / m : y) * 100) / 100;
+      if (nx !== arrive.next.x || ny !== arrive.next.y) {
+        arrive.next = { x: nx, y: ny };
+        socket.emit("plaza-input", {
+          dx: nx,
+          dy: ny,
+          s: predict.send(arrive.at),
+          t: arrive.at,
+        });
+      }
+      return { ...sent };
     }
     if (!target) route = [];
     // A walk that ended away from where it was going (walkGoal): again,
@@ -3558,6 +3594,21 @@ export function openPlaza(options) {
       const dx = target.x - P.x,
         dy = target.y - P.y,
         d = Math.hypot(dx, dy);
+      // The last stretch: full speed, and a stop stamped for the moment you
+      // get there (`arrive`, sent with the stick in the frame loop).
+      const speed = PLAZA.speed * (P.boost > 0 ? PLAZA.boba.speed : 1);
+      if (
+        !route.length &&
+        d >= 0.5 &&
+        d <= (speed * ARRIVE_MS) / 1000 &&
+        P.stuckT <= 0.12 &&
+        P.dash <= 0
+      ) {
+        approach = { d };
+        x = dx / d;
+        y = dy / d;
+        break;
+      }
       // Walked past the end of the way: since last frame you went toward
       // it, and now it is behind you. On a slow device one long frame can
       // carry you past it (the stick is held for the whole frame), and
@@ -3612,6 +3663,7 @@ export function openPlaza(options) {
    *  the same sticks at the same moments, walks you the same way. */
   let sent = { x: 0, y: 0 },
     sentAt = 0;
+  /** Returns whether `dir` is the stick in effect (sent now or before). */
   function sendInput(dir, now) {
     const x = Math.round(dir.x * 100) / 100,
       y = Math.round(dir.y * 100) / 100,
@@ -3620,7 +3672,18 @@ export function openPlaza(options) {
       socket.emit("plaza-input", { dx: x, dy: y, ...stamp() });
       sent = { x, y };
       sentAt = now;
+      return true;
     }
+    return !changed;
+  }
+  /** Schedule the walk's stop for when its last stretch ends (`arrive`). */
+  function scheduleArrival() {
+    const m = Math.hypot(sent.x, sent.y);
+    if (!approach || !target || m < 0.5) return;
+    const speed = PLAZA.speed * (P.boost > 0 ? PLAZA.boba.speed : 1) * m,
+      at = Math.round(stepClock + (approach.d / speed) * 1000);
+    arrive = { at, target, next: { x: 0, y: 0 } };
+    socket.emit("plaza-input", { dx: 0, dy: 0, s: predict.send(at), t: at });
   }
 
   /** Set markup only when it changed, and then only the part that did
@@ -6671,16 +6734,34 @@ export function openPlaza(options) {
       // A long frame (under 20 fps): the time that passed beyond one step
       // was walked, on the server, with the stick it already had.
       const catchUp = Math.max(0, moveDt - 0.05);
-      run(catchUp);
+      // Up to the walk's stamped arrival, then stopped (or what was pressed
+      // meanwhile), as the server plays it (`arrive`).
+      const runTo = (span) => {
+        if (!arrive || arrive.at >= stepClock + span * 1000) return run(span);
+        const pre = Math.max(0, (arrive.at - stepClock) / 1000);
+        run(pre);
+        sent = arrive.next;
+        if (target === arrive.target) {
+          target = null;
+          route = [];
+          routeEnd = null;
+          walkGoal = walkEnd;
+        }
+        arrive = null;
+        run(span - pre);
+      };
+      runTo(catchUp);
       let dir = inputDir();
       if (covered()) {
         keys.clear();
         target = null;
         dir = { x: 0, y: 0 };
       }
-      sendInput(dir, now);
+      // While an arrival is due, nothing else goes out (inputDir sends what
+      // you press, stamped for that moment).
+      if (!arrive && sendInput(dir, now)) scheduleArrival();
       // The frame's own step with the stick as sent now.
-      run(moveDt - catchUp);
+      runTo(moveDt - catchUp);
       if (ev2.bounced !== undefined)
         FX.push({
           ring: 1,
