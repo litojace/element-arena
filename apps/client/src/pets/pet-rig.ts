@@ -447,7 +447,7 @@ export const PET_TRICK_SECONDS: Record<PetTrick, number> = {
 /**
  * Each species' own moves (owner, 6 Dec 2026: "cho 2 con kia bộ cử
  * động/hành động riêng luôn nha"), the same in every place it shows:
- * - Sproutling, a flier: hovers, its leafy arms raised as wings and beating
+ * - Sproutling, a flier: hovers with its leaves beating like little wings
  *   (pet-gait.ts), a flutter of its own now and then; a tap: a hop, a cheer
  *   or a giggle; its power: a cheer.
  * - Quillpup, a hedgehog: scurries on quick little feet, quills ruffling;
@@ -792,9 +792,9 @@ export class PetAnimator {
   face = 1;
   /**
    * Its arms are wings this frame (a flying Sproutling): drawn behind the
-   * body from the front however high they rise, so only what passes its
-   * outline shows, as wings from its back (owner, 7 Dec: "giấu phía sau
-   * body đi").
+   * body from the front however high they beat, so no arm shows in front
+   * of it (owner, 7 Dec: "góc nhìn thẳng vẫn bị lỗi lộ hai tay kìa, giấu
+   * phía sau body đi").
    */
   wings = false;
   private phase = 0;
@@ -1092,31 +1092,13 @@ export class PetAnimator {
       P.body.y -= (0.4 + beat * 0.5) * flying;
       P.body.r += Math.sin(t * 1.3) * 0.05 * (1 - pace) * flying;
       if (species === "sproutling") {
-        // Its leafy arms become its wings at its sides (owner, 7 Dec: "t vẫn
-        // muốn sprout đập cánh bay"), a little larger, beating between
-        // straight out and up, never below its shoulders, where they read
-        // as arms waving ("lộ 2 cánh tay lúc đập tay lên xuống"). Its
-        // sprout sways a little with each beat.
-        const up = (1.95 + beat * (0.4 + 0.06 * pace)) * flying;
-        if (side) {
-          // From the side both wings rise from its back, up and behind,
-          // the near one over its outline rather than across its belly.
-          P.armL.r -= up;
-          P.armR.r -= up;
-          P.armL.x += 11 * flying;
-          P.armR.x += 3 * flying;
-          P.armL.y -= 3 * flying;
-          P.armR.y -= 3 * flying;
-        } else {
-          P.armL.r += up;
-          P.armR.r -= up;
-        }
-        const grow = 1 + 0.3 * flying;
-        P.armL.sx *= grow;
-        P.armL.sy *= grow;
-        P.armR.sx *= grow;
-        P.armR.sy *= grow;
-        P.top.r += Math.sin(t * (12 + 11 * pace)) * 0.06 * flying;
+        // Its leafy arms beat like little wings; the sprout flutters. From
+        // the front they stay behind its body (partsInOrder, `wings`).
+        const wide = 0.55 + 0.2 * pace,
+          beatBy = 0.45 + 0.1 * pace;
+        P.armL.r += (wide + beat * beatBy) * flying;
+        P.armR.r -= (wide + beat * beatBy) * flying;
+        P.top.r += Math.sin(t * (12 + 11 * pace)) * 0.12 * flying;
       }
     }
 
@@ -1169,13 +1151,12 @@ export class PetAnimator {
       P.body.sx *= 1 + Math.sin(fp * Math.PI * 12) * 0.015 * b;
     }
     if (fid === "flutter") {
-      // A quick burst of wingbeats (its raised leaf-wings, when it flies):
-      // up a little, the sprout dancing.
+      // A quick burst of wingbeats: up a little, the sprout dancing.
       const b = bump(fp);
-      P.armL.r += Math.sin(t * 26) * 0.35 * b;
-      P.armR.r -= Math.sin(t * 26) * 0.35 * b;
+      P.armL.r += (0.9 + Math.sin(t * 26) * 0.6) * b;
+      P.armR.r -= (0.9 + Math.sin(t * 26) * 0.6) * b;
       P.body.y -= 3 * b;
-      P.top.r += Math.sin(t * 30) * 0.12 * b;
+      P.top.r += Math.sin(t * 30) * 0.18 * b;
     }
     if (fid === "wag" && species === "sproutling") {
       // A happy shake of the sprout.

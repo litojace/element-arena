@@ -882,28 +882,25 @@ describe("a spin turns round like a fighter, not a card", () => {
   });
 });
 
-// Owner, 7 Dec: "lộ 2 cánh tay lúc đập tay lên xuống". A flying Sproutling
-// beats the leaves of its sprout, never its arms: they stay tucked at its
-// sides, hovering or flying along, in every view.
-describe("a flying Sproutling beats its leaf wings at its sides", () => {
+// Owner, 7 Dec: "lộ 2 cánh tay lúc đập tay lên xuống", then, of raised
+// side wings, "dơ hai tay lên bay cao quá rồi, làm như lúc ban đầu". A flying
+// Sproutling beats its leafy arms as at first (6 Dec), and from the front
+// they stay behind its body.
+describe("a flying Sproutling beats its leafy arms as little wings", () => {
   for (const view of ["front", "side", "back"] as const)
-    it(`its wings stay raised and beat, never hanging like arms (${view})`, () => {
+    it(`they beat out from its sides, never raised high (${view})`, () => {
       const a = new PetAnimator(skin("pet-sproutling-classic"), 1);
       let lo = 9,
         hi = 0;
       for (const flight of [0, 1])
         for (let f = 0; f < 90; f++) {
           frame(a, f / 60, { airborne: true, air: 1, flight, view });
-          // How far each wing is raised from hanging, whichever way it turns.
           for (const r of [a.pose.armL.r, a.pose.armR.r]) {
             lo = Math.min(lo, Math.abs(r));
             hi = Math.max(hi, Math.abs(r));
           }
         }
-      // (6 Dec: they swung from hanging up to about a radian, like arms.
-      // Owner, 7 Dec: "t vẫn muốn sprout đập cánh bay".)
-      expect(lo, "never below level with its shoulders").toBeGreaterThan(1.35);
-      expect(hi, "never folded flat over its face").toBeLessThan(2.6);
+      expect(hi, "never raised above its shoulders").toBeLessThan(1.45);
       expect(hi - lo, "they beat").toBeGreaterThan(0.6);
     });
 
