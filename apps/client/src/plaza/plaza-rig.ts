@@ -297,10 +297,14 @@ export function plazaRig(
   // Painting: (1) the parts' drawings, and their images start loading;
   // (2) each part rasterized and trimmed, as its image is ready; (3) the
   // pictures handed to the GPU, and the rig is ready.
+  // Each part's loaded drawing (and the eyes' for each mood), until the
+  // head's pictures are painted from them.
+  const drawings = new Map<RigPart, HTMLImageElement>(),
+    eyeDrawings = new Map<Mood, HTMLImageElement>();
   const jobs: {
     svg: string;
     im?: Promise<HTMLImageElement>;
-    put: (d: Painted) => void;
+    put: (d: Painted, im: HTMLImageElement | null) => void;
     w: number;
     h: number;
   }[] = [];
@@ -335,8 +339,9 @@ export function plazaRig(
         jy: by + l.originY * bh,
       };
       rig.parts.push(p);
-      const put = (d: Painted) => {
+      const put = (d: Painted, im: HTMLImageElement | null) => {
         p.done = true;
+        if (im) drawings.set(p, im);
         if (d)
           Object.assign(p, {
             image: d.image,
@@ -352,9 +357,10 @@ export function plazaRig(
             svg: svgOf("eyes", mood, l.box),
             w: bw,
             h: bh,
-            put: (d) => {
+            put: (d, im) => {
               if (d) rig.eyes.set(mood, d);
-              if (mood === "normal") put(d);
+              if (im) eyeDrawings.set(mood, im);
+              if (mood === "normal") put(d, im);
             },
           });
       else jobs.push({ svg: svgOf(part, "normal", l.box), w: bw, h: bh, put });
@@ -371,7 +377,7 @@ export function plazaRig(
         } catch {
           /* Left out. */
         }
-        j.put(im ? paintPart(im, j.w, j.h, k) : null);
+        j.put(im ? paintPart(im, j.w, j.h, k) : null, im);
       });
     }
     queue(rig, async () => {
@@ -409,9 +415,20 @@ export function plazaRig(
           c.width = Math.ceil(uw * k);
           c.height = Math.ceil(uh * k);
           const g = c.getContext("2d")!;
+          // Drawn from each part's own drawing, not its painted picture:
+          // painting a painted picture again at a fraction of a pixel
+          // softens its edges (more so on CI's renderer), and the sprite
+          // is one painting.
           for (const p of run) {
-            const [x, y, w, h, im] = rect(p, p === eyesPart ? eyes : undefined);
-            g.drawImage(im, (x - ux) * k, (y - uy) * k, w * k, h * k);
+            const im = p === eyesPart ? eyeDrawings.get(mood) : drawings.get(p);
+            if (im)
+              g.drawImage(
+                im,
+                (p.bx - ux) * k,
+                (p.by - uy) * k,
+                p.bw * k,
+                p.bh * k,
+              );
           }
           faces.set(mood, await handOver(c));
         }
@@ -449,6 +466,8 @@ export function plazaRig(
       for (const e of rig.eyes.values())
         (e.image as HTMLCanvasElement).width = 0;
       rig.eyes.clear();
+      drawings.clear();
+      eyeDrawings.clear();
       rig.parts = out.filter((p) => p.image);
       rig.ready = !rig.dropped;
       if (rig.dropped) free(rig);

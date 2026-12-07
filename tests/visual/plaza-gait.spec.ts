@@ -14,8 +14,9 @@ const PHONE = { width: 844, height: 390 };
  *  many). */
 const REST_LIMIT = 0.04;
 /** Side on and from behind more parts overlap (the far arm and leg, both
- *  ears behind the head), so more of their edges meet: measured up to 0.041
- *  (Astrabun from behind, 7 Dec), every part in place by eye. */
+ *  ears behind the head), so more of their edges meet: measured up to 0.033
+ *  locally (Astrabun from behind, 7 Dec), more on CI's renderer, every part
+ *  in place by eye. */
 const TURNED_LIMIT = 0.05;
 const VIEWS = ["down", "left", "up"] as const;
 const CHAMPIONS = [
