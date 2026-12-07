@@ -1172,3 +1172,12 @@
   inline-size: fit-content;
   grid-auto-columns: minmax(var(--act-w), 1fr);
 }
+
+/* A party open to everyone (party-sheet.ts, docs/rooms.md): what Rooms
+   lists it with, bare words in the joinable green. The leader's Hide from
+   Rooms is in the buttons' row, one size with Invite. */
+:root[data-ui="poster"] .party-sheet .party-listed {
+  margin: 0 0 10px;
+  color: var(--tx-ok);
+  font-weight: 700;
+}

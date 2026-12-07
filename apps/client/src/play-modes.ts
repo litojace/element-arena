@@ -44,6 +44,8 @@ export interface PlayModesOptions {
   onPick(choice: PlayChoice, tab: PlayTab): void;
   /** Alone on Party: the invite list. */
   onInvite(): void;
+  /** Alone on Party: open your party to everyone (Rooms, Your party). */
+  onFindPlayers(): void;
   /** In a party on Solo: leave it (the caller asks first). */
   onLeaveParty(): void;
   onClose?(): void;
@@ -261,7 +263,7 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
       "invite",
       t("hub.modes.alone.title"),
       t("hub.modes.alone.line"),
-      `<button type="button" class="pm-note-act is-invite" data-play-invite>${menuIcon("add-friend")}<span>${esc(t("hub.modes.invite"))}</span></button>`,
+      `<span class="pm-note-acts"><button type="button" class="pm-note-act is-invite" data-play-invite>${menuIcon("add-friend")}<span>${esc(t("hub.modes.invite"))}</span></button><button type="button" class="pm-note-act is-find" data-play-find>${menuIcon("friends")}<span>${esc(t("hub.modes.findPlayers"))}</span></button></span>`,
     )}${more([room])}`;
   return `${cards()}${more([
     raid(t("hub.modes.raid.line")),
@@ -313,6 +315,10 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
     const switchTo = target.closest<HTMLElement>("[data-play-tab]");
     if (switchTo) return showTab(switchTo.dataset.playTab as PlayTab);
     if (target.closest("[data-play-invite]")) return o.onInvite();
+    if (target.closest("[data-play-find]")) {
+      close(true);
+      return o.onFindPlayers();
+    }
     if (target.closest("[data-play-leave]")) return o.onLeaveParty();
     const pick = target.closest<HTMLElement>("[data-play]");
     if (!pick) return;

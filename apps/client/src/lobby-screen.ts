@@ -227,8 +227,8 @@ export function saveLobbyMode(mode: LobbyMode) {
 
 /**
  * Whether the mode menu lists a mode for this party (docs/pvp-plan.md,
- * item 5). Rooms nobody can fill are left out: 2v2 needs a party of four,
- * Free-for-all three; Quick Match is for one player. The mode PLAY has now
+ * item 5). Rooms nobody can fill are left out: Free-for-all needs three;
+ * Quick Match is for one player. The mode PLAY has now
  * always shows, so nobody loses a choice they made.
  */
 export function modeListed(
@@ -239,8 +239,9 @@ export function modeListed(
   if (mode === current) return true;
   const size = Math.max(1, partySize);
   // Alone, 2v2 and Free-for-all are searches bots fill (docs/pvp-plan.md,
-  // "Bots fill in"); a party needs its own full room.
-  if (mode === "teams") return size < 2 || size >= 4;
+  // "Bots fill in"). A party of two or more plays 2v2 in its own room, bots
+  // on the other side (6 Dec 2026); Free-for-all needs three.
+  if (mode === "teams") return true;
   if (mode === "ffa") return size < 2 || size >= 3;
   if (mode === "quick") return size < 2;
   return true;
@@ -343,6 +344,11 @@ export interface LobbyView {
   leading?: boolean;
   /** Party size including you (0: no party). */
   partySize: number;
+  /**
+   * The party is open to everyone in Rooms (docs/rooms.md): its bar shows
+   * even while you are alone in it, and says so.
+   */
+  partyListed?: boolean;
   /** The party's members as themselves (avatars), for its bar. */
   partyFaces?: { name: string; avatar: string | null; leader: boolean }[];
   economy?: Economy;
@@ -1613,9 +1619,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         }
         layer.querySelector<HTMLElement>(".lobby-party")!.dataset.count =
           String(count);
-        // The rail and the cards fold while friends share the stage.
-        layer.classList.toggle("is-folded", count > 1);
-        if (count < 2) unfold(null);
+        // The rail and the cards fold while friends share the stage (and
+        // while your party waits in Rooms: below).
+        layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
+        if (count < 2 && !view.partyListed) unfold(null);
         // A friend joining stirs the den.
         if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
@@ -1643,12 +1650,28 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
       // A camera that couldn't be measured (hidden, a battle) aims now.
       if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
-      $("lobby-party-bar").hidden = view.partySize < 2;
+      const partyShown = view.partySize > 1 || !!view.partyListed;
+      // A party of one open to everyone has the party's bar, so the Lobby
+      // folds as for any party: the bar's corner is the folded slab's. Two
+      // or more fold with the stage (above), whose glide and camera wait for
+      // the friends' seats: turning it here as well re-aimed the camera in
+      // the middle of a friend's entrance and cut it at its canvas's edge.
+      if (
+        view.partySize < 2 &&
+        layer.classList.contains("is-folded") !== partyShown
+      ) {
+        layer.classList.toggle("is-folded", partyShown);
+        if (!partyShown) unfold(null);
+        aimCamera();
+      }
+      $("lobby-party-bar").hidden = !partyShown;
+      $("lobby-party-bar").classList.toggle("is-listed", !!view.partyListed);
       // A party that ends folds its ticket: the next one starts as a chip.
-      if (view.partySize < 2 && partyOpen) setPartyOpen(false);
-      $("lobby-party-size").textContent = t("hub.party.size", {
-        n: view.partySize,
-      });
+      if (!partyShown && partyOpen) setPartyOpen(false);
+      const sizeLine = t("hub.party.size", { n: view.partySize });
+      $("lobby-party-size").textContent = view.partyListed
+        ? `${sizeLine} · ${t("hub.party.listed")}`
+        : sizeLine;
       const faces = (view.partyFaces ?? [])
         .map(
           (f) =>

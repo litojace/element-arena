@@ -83,6 +83,8 @@ export interface RoomData {
   listed?: { locked: boolean };
   /** A custom room a player made: its matches don't move rank. */
   unranked?: boolean;
+  /** A party's own 2v2: bots take the other side once everyone is ready. */
+  botsFill?: boolean;
 }
 
 export { firstTo, TEAM_NAMES };

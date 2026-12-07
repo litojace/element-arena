@@ -205,6 +205,11 @@ export const server = {
   "server.party.friendIn": "Your friend is already in your party.",
   "server.party.checkOn": "A ready check is already on.",
   "server.party.checkOver": "The ready check is over.",
+  "server.party.choosePlan": "Choose what you'll play.",
+  "server.party.tooBig": "Your party is too big for that.",
+  "server.party.notOpen": "This party isn't open any more.",
+  "server.party.removed": "The leader removed you from this party.",
+  "server.party.botsFill": "Bots fill a party's own 2v2 room.",
 
   // Notifications.
   "server.push.off": "Notifications aren't available right now.",

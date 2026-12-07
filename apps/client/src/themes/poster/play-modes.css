@@ -173,6 +173,18 @@
   background: var(--gold);
   color: var(--ink);
 }
+/* Alone on Party: Invite friends and Find players, one size side by side.
+   Find players leads into Rooms, so it wears Rooms' colour (--mode-room). */
+:root[data-ui="poster"] .pm-note-acts {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 14px;
+}
+:root[data-ui="poster"] .pm-note-act.is-find {
+  background: var(--mode-room);
+  color: var(--ink);
+}
 :root[data-ui="poster"] .pm-note-act.is-leave {
   background: var(--hot-fill);
   color: #fff;

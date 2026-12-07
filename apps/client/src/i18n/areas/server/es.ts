@@ -198,6 +198,12 @@ const lines: Lines<typeof server> = {
   "server.party.friendIn": "Tu amigo ya está en tu grupo.",
   "server.party.checkOn": "Ya hay una ronda de listos en marcha.",
   "server.party.checkOver": "La ronda de listos ya terminó.",
+  "server.party.choosePlan": "Elige qué van a jugar.",
+  "server.party.tooBig": "Tu grupo es demasiado grande para eso.",
+  "server.party.notOpen": "Este grupo ya no está abierto.",
+  "server.party.removed": "El líder te sacó de este grupo.",
+  "server.party.botsFill":
+    "Los bots solo rellenan la sala 2v2 de tu propio grupo.",
 
   "server.push.off": "Las notificaciones no están disponibles ahora.",
   "server.push.browser": "Este navegador no puede recibir notificaciones.",

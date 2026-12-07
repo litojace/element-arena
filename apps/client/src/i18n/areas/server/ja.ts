@@ -191,6 +191,12 @@ const lines: Lines<typeof server> = {
   "server.party.friendIn": "フレンドはもうパーティーにいるよ。",
   "server.party.checkOn": "準備確認はもう始まってるよ。",
   "server.party.checkOver": "準備確認はもう終わったよ。",
+  "server.party.choosePlan": "何を遊ぶか選んでね。",
+  "server.party.tooBig": "そのモードにはパーティーの人数が多すぎるよ。",
+  "server.party.notOpen": "このパーティーはもう公開されてないよ。",
+  "server.party.removed": "リーダーにこのパーティーから外されちゃった。",
+  "server.party.botsFill":
+    "ボットが埋めるのはパーティー自身の2v2ルームだけだよ。",
 
   "server.push.off": "今は通知を使えないよ。",
   "server.push.browser": "このブラウザは通知を受け取れないよ。",

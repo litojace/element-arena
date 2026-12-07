@@ -20,6 +20,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "仅限邀请",
   "lobby.party.closed.hint": "只有你邀请的好友能加入。",
   "lobby.party.leaderChooses": "由队长决定。",
+  "lobby.party.listed": "已在房间列表对所有人公开：{plan}。",
+  "lobby.party.unlist": "从列表撤下",
   "lobby.party.who": "谁能加入",
   "lobby.party.leader": "队长",
   "lobby.party.member": "队员",

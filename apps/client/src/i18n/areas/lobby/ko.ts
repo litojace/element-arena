@@ -21,6 +21,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "초대만",
   "lobby.party.closed.hint": "초대한 친구만 들어올 수 있어요.",
   "lobby.party.leaderChooses": "파티장이 정해요.",
+  "lobby.party.listed": "방 목록에 모두에게 공개 중: {plan}.",
+  "lobby.party.unlist": "목록에서 내리기",
   "lobby.party.who": "참가 가능",
   "lobby.party.leader": "파티장",
   "lobby.party.member": "파티원",

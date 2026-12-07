@@ -601,7 +601,7 @@ test("a party shows friends beside you, and a party invitation joins it", async 
       party2[id] = await choice(page, id);
     expect(party2).toEqual({
       duel: "open",
-      teams: "off: Needs a party of 4",
+      teams: "open",
       ffa: "off: Needs a party of 3–4",
       roulette: "open",
       raid: "open",
@@ -679,7 +679,7 @@ test("a party shows friends beside you, and a party invitation joins it", async 
     await openPlayModes(page);
     expect(await choice(page, "duel")).toBe("off: Needs a party of 2");
     expect(await choice(page, "ffa")).toBe("open");
-    expect(await choice(page, "teams")).toBe("off: Needs a party of 4");
+    expect(await choice(page, "teams")).toBe("open");
     await page.keyboard.press("Escape");
     await expect(page.locator(".play-modes")).toHaveCount(0);
     // A tap on the folded rail opens it over the stage, words and all, and
