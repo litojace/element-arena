@@ -8,7 +8,8 @@ import { t } from "./i18n";
 import { raidPortraitImage } from "./raid-splash-art";
 import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";
 import { bossSignature, raidPerk } from "./raid-words";
-import { SPIRE_COLOR, spireTowerArt } from "./spire-art";
+import { SPIRE_COLOR } from "./spire-art";
+import spirePoster from "./art/spire/tower-portrait.webp";
 import { spireZoneName } from "./spire-words";
 import { elementTag, esc } from "./ui/components";
 import type { RaidPick } from "./screens/pick-room-view";
@@ -34,7 +35,9 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
           : t("hub.room.kicker.spire"),
       name: t("spire.name"),
       color: SPIRE_COLOR,
-      art: spireTowerArt(0, "pick-spire"),
+      // The Spire's painting, as its card in the Raids hall shows it
+      // (owner, 7 Dec 2026: the painted art, not the drawn tower).
+      art: `<img src="${spirePoster}" alt="" width="900" height="1350" decoding="async" />`,
       tags: elementTag(z.element),
       line: t("hub.room.spire.line", { zone, name: spireZoneName(z) }),
       // The Spire's floors are echoes of every kit: no one trick wins.
