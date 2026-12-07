@@ -1621,9 +1621,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         }
         layer.querySelector<HTMLElement>(".lobby-party")!.dataset.count =
           String(count);
-        // The rail and the cards fold while friends share the stage.
-        layer.classList.toggle("is-folded", count > 1);
-        if (count < 2) unfold(null);
+        // The rail and the cards fold while friends share the stage (and
+        // while your party waits in Rooms: below).
+        layer.classList.toggle("is-folded", count > 1 || !!view.partyListed);
+        if (count < 2 && !view.partyListed) unfold(null);
         // A friend joining stirs the den.
         if (stageCount && count > stageCount) stirDen($("lobby-den"));
         stageCount = count;
@@ -1652,6 +1653,13 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       // A camera that couldn't be measured (hidden, a battle) aims now.
       if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
       const partyShown = view.partySize > 1 || !!view.partyListed;
+      // A party of one open to everyone has the party's bar, so the Lobby
+      // folds as for any party: the bar's corner is the folded slab's.
+      if (layer.classList.contains("is-folded") !== partyShown) {
+        layer.classList.toggle("is-folded", partyShown);
+        if (!partyShown) unfold(null);
+        aimCamera();
+      }
       $("lobby-party-bar").hidden = !partyShown;
       $("lobby-party-bar").classList.toggle("is-listed", !!view.partyListed);
       // A party that ends folds its ticket: the next one starts as a chip.

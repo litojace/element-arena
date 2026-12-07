@@ -70,11 +70,11 @@ export function partySheetMarkup(party: Party, me: string) {
     t("lobby.party.who"),
     "party-privacy",
   );
-  // Open to everyone (docs/rooms.md): what it is listed with, and for the
-  // leader the way out of Rooms (a party of one then ends).
+  // Open to everyone (docs/rooms.md): what it is listed with; the leader's
+  // Hide from Rooms is with the buttons (a party of one then ends).
   const plan = party.listing?.plan;
   const listed = plan
-    ? `<p class="party-listed"><span>${esc(t("lobby.party.listed", { plan: planWord(plan) }))}</span>${leading ? button(t("lobby.party.unlist"), { size: "s", icon: "cancel", attrs: { "data-party-sheet": "unlist" } }) : ""}</p>`
+    ? `<p class="party-listed">${esc(t("lobby.party.listed", { plan: planWord(plan) }))}</p>`
     : "";
   // Leave party stays on the party bar beside this sheet (one control per job).
   const buttons = actions(
@@ -83,6 +83,15 @@ export function partySheetMarkup(party: Party, me: string) {
       disabled: party.members.length >= 4,
       attrs: { "data-party-sheet": "invite" },
     }),
+    // One set with Invite (one size): the leader's way out of Rooms.
+    ...(leading && plan
+      ? [
+          button(t("lobby.party.unlist"), {
+            icon: "cancel",
+            attrs: { "data-party-sheet": "unlist" },
+          }),
+        ]
+      : []),
     ...(leading && party.members.length > 1
       ? [
           button(

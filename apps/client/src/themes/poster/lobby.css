@@ -1174,18 +1174,10 @@
 }
 
 /* A party open to everyone (party-sheet.ts, docs/rooms.md): what Rooms
-   lists it with, bare words in the joinable green, and the leader's Hide
-   from Rooms on the same line's right edge. */
+   lists it with, bare words in the joinable green. The leader's Hide from
+   Rooms is in the buttons' row, one size with Invite. */
 :root[data-ui="poster"] .party-sheet .party-listed {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px 12px;
   margin: 0 0 10px;
   color: var(--tx-ok);
   font-weight: 700;
-}
-:root[data-ui="poster"] .party-sheet .party-listed > .ui-btn {
-  min-height: 44px;
 }
