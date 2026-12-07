@@ -435,5 +435,19 @@ const lines: Lines<typeof hub> = {
   "hub.den.name.cabin": "눈 덮인 오두막",
   "hub.den.name.roof": "옥상",
   "hub.den.name.space": "우주 갑판",
+  "hub.modes.tabs": "솔로 또는 파티로 플레이",
+  "hub.modes.tab.solo": "솔로",
+  "hub.modes.tab.party": "파티",
+  "hub.modes.inParty.title": "{n}인 파티에 있어요",
+  "hub.modes.inParty.line":
+    "솔로 모드는 혼자 하는 모드예요. 파티를 나가면 플레이할 수 있고, 친구들은 그대로 함께해요.",
+  "hub.modes.raid.solo": "혼자서 보스에 도전",
+  "hub.modes.spire.party": "함께 올라가요",
+  "hub.modes.alone.title": "먼저 파티를 꾸려요",
+  "hub.modes.alone.line":
+    "친구를 초대해서 1대1, 2v2, 개인전, 룰렛, 레이드, Spire를 함께 즐겨요.",
+  "hub.modes.invite": "친구 초대",
+  "hub.modes.leaveAsk.title": "파티를 나갈까요?",
+  "hub.modes.leaveAsk.line": "솔로로 플레이해요. 친구들은 파티에 남아요.",
 };
 export default lines;

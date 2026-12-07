@@ -63,7 +63,7 @@ export const lobby = {
   "lobby.ui.screenActions": "Screen actions",
   "lobby.unlock.raids.name": "Boss Raids",
   "lobby.unlock.raids.text":
-    "Take on a boss solo or with friends. Each boss drops a reward to wear.",
+    "Take on a boss solo or with friends. Each boss drops a reward to wear. Find them under PLAY.",
   "lobby.unlock.raids.locked": "Boss Raids open at Lv {level}",
   "lobby.unlock.missions.name": "Daily Missions",
   "lobby.unlock.missions.text": "Six small goals a day. Each one pays coins.",

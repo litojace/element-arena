@@ -9,6 +9,7 @@ import {
   settle,
   snap,
   createRoom,
+  openRaidHall,
 } from "./helpers";
 import { layoutProblems, setInsets, ISLAND, type Insets } from "./ui-measure";
 import { decodePng } from "./png";
@@ -73,7 +74,7 @@ for (const size of SIZES)
       await withRecords(page, CLEARED, CLIMB);
       const errors = await openHub(page);
       if (size.inset) await setInsets(page, size.inset);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       // The last tile of the boss list, with your climb on it.
       const tiles = room.locator(".rh-grid > *");
@@ -338,7 +339,7 @@ test("the Spire is locked until a Cragmuff clear", async ({
       { ...CLIMB, highestFloor: 0, claimed: [], clears: {} },
     );
     const errors = await openHub(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const card = page.locator(".rh-room [data-raid-spire]");
     await expect(card).toHaveClass(/is-locked/);
     await expect(card.locator(".ui-tag").first()).toHaveText(
@@ -679,7 +680,7 @@ test("the next Spire milestone is revealed on mobile without moving the page", a
     });
     await openHub(page);
     await setInsets(page, ISLAND);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const card = page.locator("[data-raid-spire]");
     await card.scrollIntoViewIfNeeded();
     await card.click();
@@ -746,7 +747,7 @@ for (const size of ZONE2_SIZES)
       const page = await context.newPage();
       await withRecords(page, CLEARED_BOTH, CLIMB_ZONE2);
       const errors = await openHub(page);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await room.locator("[data-raid-spire]").click();
       await expect(room).toHaveAttribute("data-raid-mode", "spire");
@@ -970,7 +971,7 @@ for (const size of ZONE3_SIZES)
       const page = await context.newPage();
       await withRecords(page, CLEARED_ALL, CLIMB_ZONE3);
       const errors = await openHub(page);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await room.locator("[data-raid-spire]").click();
       await expect(room).toHaveAttribute("data-raid-mode", "spire");
@@ -1207,7 +1208,7 @@ for (const size of ZONE4_SIZES)
       const page = await context.newPage();
       await withRecords(page, CLEARED_DREAM, CLIMB_ZONE4);
       const errors = await openHub(page);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await room.locator("[data-raid-spire]").click();
       await expect(room).toHaveAttribute("data-raid-mode", "spire");
@@ -1448,7 +1449,7 @@ for (const size of ZONE5_SIZES)
       const page = await context.newPage();
       await withRecords(page, CLEARED_LIGHT, CLIMB_ZONE5);
       const errors = await openHub(page);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await room.locator("[data-raid-spire]").click();
       await expect(room).toHaveAttribute("data-raid-mode", "spire");
@@ -1716,7 +1717,7 @@ for (const size of ZONE5_SIZES)
       const page = await context.newPage();
       await withRecords(page, CLEARED_FIRE, CLIMB_ZONE6);
       const errors = await openHub(page);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await room.locator("[data-raid-spire]").click();
       await expect(room).toHaveAttribute("data-raid-mode", "spire");
@@ -1995,7 +1996,7 @@ for (const size of ZONE5_SIZES)
       await hookGame(page);
       await withRecords(page, CLEARED_STORM, CLIMB_ZONE7);
       const errors = await openHub(page);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await room.locator("[data-raid-spire]").click();
       await expect(room).toHaveAttribute("data-raid-mode", "spire");

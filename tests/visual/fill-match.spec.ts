@@ -165,7 +165,8 @@ for (const size of SIZES) {
       await expect(sheet).toContainText("Starting your match");
       const asked = await sent(page, "quick-fill");
       expect(asked).toHaveLength(1);
-      expect(["easy", "normal", "hard"]).toContain(asked[0].data.difficulty);
+      // No level: fill bots are Hard and the server decides (FILL_BOT_LEVEL).
+      expect(asked[0].data).toEqual({});
       await page.clock.fastForward(5_000);
       expect(await sent(page, "quick-fill")).toHaveLength(1);
       await snap(page, info, `fill-starting-${name}`);

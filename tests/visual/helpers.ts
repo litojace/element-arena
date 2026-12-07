@@ -126,11 +126,29 @@ export async function openPlayModes(page: Page) {
   await page.click("#lobby-play");
   await expect(page.locator(".play-modes")).toBeVisible();
 }
-/** PLAY, then a mode on the mode screen (a card or a tile's `data-play`). */
+/**
+ * PLAY, then a mode on the mode screen (a card or a tile's `data-play`).
+ * The screen opens on Solo alone (Party in a party); a mode only the other
+ * tab lists (Rooms: Party) is found there, as a player would.
+ */
 export async function playMode(page: Page, mode: string) {
   await openPlayModes(page);
-  await page.click(`.play-modes [data-play="${mode}"]`);
+  const pick = page.locator(`.play-modes [data-play="${mode}"]`);
+  if (!(await pick.count()))
+    await page.click('.play-modes [data-play-tab][aria-pressed="false"]');
+  await pick.click();
   await expect(page.locator(".play-modes")).toHaveCount(0);
+}
+/** Raids (the boss list): PLAY, then its Raids tile (no Raids on the rail). */
+export async function openRaidHall(page: Page) {
+  await playMode(page, "raid");
+  // The tap's pointer would rest on a boss card that opens under it: a
+  // card lifting on hover can slip out from under it and back for ever
+  // (a finger lifts; a mouse stays). Move it off, to the corner.
+  await page.mouse.move(1, 1);
+  await expect(
+    page.locator(".rh-hall, [data-raid-mode]").first(),
+  ).toBeVisible();
 }
 /** The Play panel (join or watch by code, start a private room): PLAY's
  * Rooms tile, then Code (rooms-browser.ts). */
@@ -170,6 +188,8 @@ export const pickRoomMode = (page: Page, mode: string) =>
 export async function hubMenu(page: Page, action: string) {
   if (action === "wardrobe") return openWardrobe(page);
   if (action === "journey") return page.click("#lobby-journey-card");
+  // Raids open from PLAY's tile (no Raids on the rail since 6 Dec 2026).
+  if (action === "raids") return openRaidHall(page);
   await page.click(`.lobby-rail [data-lobby-action="${action}"]`);
 }
 

@@ -178,10 +178,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "新手指引 · 已完成 {count}/{total}",
   "welcome.tour.play.title": "点「开打」开始战斗",
   "welcome.tour.play.text":
-    "「开打」上方的栏选择玩什么：快速匹配、人机、私人房间、首领团本或练习。",
+    "「开打」里有全部模式，单人或组队：快速匹配、人机、房间、首领团本、Spire 和练习。",
   "welcome.tour.rail.title": "其他都在这里",
   "welcome.tour.rail.text":
-    "英雄（全部技能组和皮肤）、商店、团本、每日任务、段位和好友。锁会随等级提升解开。",
+    "英雄（全部技能组和皮肤）、商店、每日任务、段位和好友。锁会随等级提升解开。",
   "welcome.tour.cards.title": "今日目标",
   "welcome.tour.cards.text":
     "你的下一步（新手指引，之后是赛季旅程）和今日任务。点卡片就能打开。",

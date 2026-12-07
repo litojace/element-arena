@@ -2,7 +2,8 @@ import type {
   RaidAttack,
   RaidBossId,
 } from "../../../../packages/shared/src/raid";
-import { openHubPanel, type HubPanel } from "../ui/hub-panel";
+import { askConfirm, openHubPanel, type HubPanel } from "../ui/hub-panel";
+import { raidSoloConfirm, spireSoloConfirm } from "./solo-start";
 import { parse, patch } from "../ui/patch";
 import { enter, markTabs, playTabSwitch, whenSettled } from "../ui/motion";
 import {
@@ -17,7 +18,6 @@ import {
   type RaidView,
 } from "./raid-hall-view";
 import "./raid-hall.css";
-import { serverText } from "../i18n/server-text";
 import { t as line } from "../i18n";
 import "./spire.css";
 import { spireStartState, type SpireTab } from "./spire-model";
@@ -28,16 +28,14 @@ import { openItemPreview, type ItemPreviewHandle } from "../item-preview";
  * Raids' behaviour (UI remodel step 5). Markup comes from raid-hall-view.ts.
  * It opens inside the Lobby as a panel (openHubPanel): the boss list, and a
  * boss's page with its art on the stage. Start raid goes through the game's
- * own room calls (hooks.start); Invite asks the server to invite
- * a friend to your Lobby party, and the page shows its answer.
+ * own room calls (hooks.start); solo asks first, with the boss's tips
+ * (solo-start.ts). Friends are invited from PLAY's Party tab, not here.
  */
 export interface RaidHooks {
   data(): RaidData;
   start(boss: RaidBossId, o: { solo?: boolean; returnTab: RaidTab }): void;
   /** Start a Spire climb (a raid room the party follows you into). */
   startSpire?(o: { solo?: boolean; returnTab: SpireTab; zone: number }): void;
-  /** Invite a friend to your Lobby party; resolves with the server's answer. */
-  invite(id: string): Promise<{ ok: boolean; error?: string }>;
   /** Friends (to invite from somewhere else), the Wardrobe (to wear rewards). */
   friends(): void;
   wardrobe(): void;
@@ -66,8 +64,6 @@ const FOCUS_KEYS = [
   "data-ui-raid-tab",
   "data-ui-raid-play",
   "data-raid-attack",
-  "data-raid-invite",
-  "data-raid-open-seat",
   "data-raid-back",
   "data-raid-start",
 ];
@@ -108,6 +104,8 @@ export function openRaids(
     boss?: RaidBossId;
     tab?: RaidTab;
     spire?: SpireTab;
+    /** Solo or Party to start with: the PLAY tab it was opened from. */
+    play?: RaidView["play"];
     /** Back from a fight: already in place, no slide in. */
     instant?: boolean;
   } = {},
@@ -116,6 +114,7 @@ export function openRaids(
     mode: o.spire ? "spire" : o.boss ? "boss" : "hall",
     tab: o.tab ?? "party",
     spireTab: o.spire,
+    play: o.play ?? "solo",
   });
   let template: HTMLElement;
   let panel: HubPanel;
@@ -241,10 +240,13 @@ export function openRaids(
     card?.scrollIntoView({ block: "nearest" });
     card?.focus({ preventScroll: true });
   };
-  const start = (solo: boolean) => {
+  /** Start: solo asks once, with the tips (solo-start.ts); a party goes. */
+  const start = async (solo: boolean) => {
     if (view.mode === "spire") {
       const s = spireStartState(view, hooks.data());
       if (!s.ok || !hooks.startSpire) return;
+      if (solo && !(await askConfirm(spireSoloConfirm(s.from)))) return;
+      if (closed) return;
       panel.close();
       hooks.startSpire({
         solo,
@@ -255,26 +257,11 @@ export function openRaids(
     }
     const s = startState(view, hooks.data());
     if (!s.ok) return;
+    if (solo && !(await askConfirm(raidSoloConfirm(view.boss)))) return;
+    if (closed) return;
     panel.close();
     hooks.start(view.boss, { solo, returnTab: view.tab });
   };
-  async function invite(id: string) {
-    view.invited = [...view.invited, id];
-    view.status = "";
-    render();
-    const reply = await hooks
-      .invite(id)
-      .catch(() => ({ ok: false, error: line("raid.party.inviteFailed") }));
-    if (closed) return;
-    if (!reply.ok) {
-      view.invited = view.invited.filter((f) => f !== id);
-      view.status = reply.error
-        ? serverText(reply.error)
-        : line("raid.party.inviteFailed");
-    }
-    render();
-  }
-
   const onClick = (event: MouseEvent) => {
     const t = (event.target as Element).closest<HTMLButtonElement>("button");
     if (!t || !root().contains(t) || t.disabled) return;
@@ -348,16 +335,8 @@ export function openRaids(
     } else if (d.raidAttack) {
       view.attack = d.raidAttack as RaidAttack;
       render();
-    } else if (d.raidStart) start(d.raidStart === "solo");
-    else if (d.raidInvite) void invite(d.raidInvite);
-    else if (d.raidOpenSeat !== undefined) {
-      // An open seat: to the invite list (or Friends, with nobody online).
-      const first = q<HTMLButtonElement>(
-        "[data-raid-invite]:not([disabled]), [data-raid-friends]",
-      );
-      first?.scrollIntoView({ block: "nearest" });
-      first?.focus();
-    } else if (d.raidFriends !== undefined) {
+    } else if (d.raidStart) void start(d.raidStart === "solo");
+    else if (d.raidFriends !== undefined) {
       panel.close();
       hooks.friends();
     } else if (d.raidWardrobe !== undefined) {

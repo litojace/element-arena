@@ -10,12 +10,20 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 
 `apps/client/src/play-modes.ts`, `themes/poster/play-modes.css`.
 
-**Layout.** A tap on PLAY covers the Lobby:
+**Layout.** A tap on PLAY covers the Lobby. A **Solo | Party** switch sits at the top, built like the Lobby's LOBBY | PLAZA (an ink block slanted with the Lobby's buttons, the chosen tab cream). It opens on **Party** when you are in a party and on **Solo** when you are alone; there is no "solo or party?" question first (owner, 6 Dec 2026, the order big games use: the party lives in the Lobby and PLAY follows it). Switching tabs changes the list in place.
 
-- Four big cards: Quick Match, 2v2, Free-for-all and Roulette. Each has its own field colour, the game's fighters drawn on it and short tags. In a party, Quick Match becomes 1v1 Duel.
-- A row of tiles under them: Vs AI (with its three level buttons), Practice, Raids, the Spire and Rooms. The Rooms tile opens the list of rooms players opened for anyone ([rooms.md](rooms.md)); its Code button opens the play drawer, which has Join / Watch by code and the unlisted private room with Create. The tiles share one ink style, with each mode's colour (tokens.css `--mode-*`, docs/ui-themes.md "Mode colours") on its icon and a thin top edge.
+- **Solo:** four big cards (Quick Match, 2v2 and Free-for-all with bots filling empty seats, Roulette), then a row of tiles: Vs AI (with its three level buttons, a tap starts at once), Practice, Raids and the Spire.
+- **Party, in a party:** 1v1 Duel, 2v2, Free-for-all and Roulette as cards, then Raids, the Spire and Rooms. A card the party's size can't play says so in its line ("Needs a party of 4") and shakes when tapped; nothing else is greyed.
+- **Party, alone:** a panel in the cards' place, "Squad up first", with a gold **Invite friends** (the party invite list); the Rooms tile stays under it, to join someone else's room.
+- **Solo, in a party:** one line, "You're in a party of N", and a red **Leave party** that asks first (`confirmModal({ danger: true })`); then the Solo list. Not a wall of "Solo only" tiles.
+- Each card has its own field colour, the game's fighters drawn on it and short tags. The tiles share one ink style, with each mode's colour (tokens.css `--mode-*`, docs/ui-themes.md "Mode colours") on its icon and a thin top edge. The Spire's tile says **New** while a Spire zone is new to you (spire-nudge.ts; opening the Spire's page puts it out).
+- The Rooms tile opens the list of rooms players opened for anyone ([rooms.md](rooms.md)); its Code button opens the play drawer, which has Join / Watch by code and the unlisted private room with Create.
 - The Plaza is not on it (owner, 5 Dec 2026: "why is Plaza a mode?"): it is a place to hang out, reached by the hub's Plaza tab.
-- A choice that can't be played now stays on the screen and says why ("Opens at Lv 2", "Needs a party of 4", "Solo only · not in a party").
+- A choice that can't be played now stays on the screen and says why ("Opens at Lv 2", "Needs a party of 4").
+
+**Raids and the Spire start here** (6 Dec 2026). The Lobby lost its Raids rail button and its Spire card: PLAY's Raids and Spire tiles are the way in. The page they open starts its Solo | With party switch on the PLAY tab you came from. Getting started's raid step and How to play's "Open Raids" / "Open the Spire" still open them directly.
+
+**Taps.** A bot match: PLAY → Easy (2). A solo raid: PLAY → Raids → the boss → Start raid → Start in the confirm (5). The Spire: PLAY → Spire → Climb → Start (4).
 
 **What it replaced.** The old mode button and its dropdown beside PLAY are gone, because two controls did one job.
 
@@ -68,7 +76,7 @@ A free-for-all with the existing `random` rule ("Fighter roulette"). Building on
 - Bots fill the empty seats after `QUICK_FILL_MS`, as for 2v2 and free-for-all.
 - It starts as soon as the group is seated, with no pick room.
 
-**With a party.** `create {mode: "ffa", random: true}` makes a private room with the rule. Once everyone in it is ready, bots (Normal) take the empty seats, and it counts as a bot match from then on.
+**With a party.** `create {mode: "ffa", random: true}` makes a private room with the rule. Once everyone in it is ready, bots (Hard) take the empty seats, and it counts as a bot match from then on.
 
 **Why one Roulette card.** Duel and 2v2 have no random variant. Every extra queue splits today's few players, and nobody would find a match.
 

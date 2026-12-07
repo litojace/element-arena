@@ -102,7 +102,15 @@ export function spireCard(d: SpireData) {
 
 /* ------------------------------------------------------------- tabs */
 
-function seats(d: SpireData) {
+/**
+ * Solo or Party, as the footer's switch says (it opens on the PLAY tab you
+ * came from): who climbs and the rules that differ, true to the server
+ * (spire-ui.ts briefings). Friends are invited from PLAY's Party tab or
+ * the Lobby, not here (owner, 6 Dec 2026).
+ */
+function playHow(play: "solo" | "party", d: SpireData) {
+  if (play === "solo")
+    return `<section class="rh-how is-solo" data-raid-how="solo"><span class="ui-kicker">${t("spire.solo")}</span><b class="rh-how-title">${t("spire.how.solo.title")}</b><ul class="rh-how-rules"><li>${t("spire.brief.reviveFloor")}</li><li class="is-warning">${t("spire.confirm.ascendant")}</li><li>${t("spire.brief.defeatEnds")}</li></ul></section>`;
   const me = d.party.find((s) => s.me) ?? {
     id: "me",
     name: d.me.name,
@@ -114,15 +122,13 @@ function seats(d: SpireData) {
     { ...me, character: d.me.character },
     ...d.party.filter((s) => !s.me),
   ].slice(0, SPIRE_SEATS);
-  const open = SPIRE_SEATS - list.length;
-  return `<div class="rh-seats" role="group" aria-label="${t("spire.seats.label")}">${list
+  const seats = `<div class="rh-seats" role="group" aria-label="${t("spire.seats.label")}">${list
     .map(
-      (s, i) =>
+      (s) =>
         `<div class="rh-seat${s.me ? " is-me" : ""}">${chip(s.character, 52)}<b>${esc(s.name)}</b><small class="ui-note">${t(s.me ? "spire.seats.you" : s.leader ? "spire.seats.leader" : "spire.seats.inParty")}</small></div>`,
     )
-    .join(
-      "",
-    )}${Array.from({ length: open }, () => `<div class="rh-seat is-open"><span class="rh-plus" aria-hidden="true">+</span><b>${t("spire.seats.open")}</b><small class="ui-note">${t("spire.seats.invite")}</small></div>`).join("")}</div>`;
+    .join("")}</div>`;
+  return `<section class="rh-how is-party" data-raid-how="party"><span class="ui-kicker">${t("spire.start.withParty")}</span><b class="rh-how-title">${t("spire.how.party.title", { n: list.length, seats: SPIRE_SEATS })}</b>${seats}<ul class="rh-how-rules"><li>${t("raid.playHow.party.leader")}</li><li>${t("spire.brief.reviveAlly")}</li><li>${t("spire.how.party.elite")}</li></ul></section>`;
 }
 /**
  * A floor's large preview (item-preview.ts), opened by a tap on a floor of
@@ -345,6 +351,7 @@ function floorRoute(model: SpireModel) {
     .join("")}</div></div>`;
 }
 function climbTab(model: SpireModel, d: SpireData) {
+  const play = model.start.play;
   const { checkpoint, attempts, complete, total } = model;
   const steps = (
     [
@@ -363,7 +370,7 @@ function climbTab(model: SpireModel, d: SpireData) {
     { n: attempts, checkpoint },
   );
   // Every floor of the Spire cleared, its summit too: the whole Spire is yours.
-  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${floorPreview(model)}<p class="ui-note sp-start-note">${note}</p>${seats(d)}${how}`;
+  return `${complete ? `<p class="sp-conquered" role="status"><b>${t("spire.climb.yours")}</b> ${t("spire.climb.yoursText", { zones: model.groups.length, floors: total })}</p>` : ""}${zonePicker(model)}${floorRoute(model)}${floorPreview(model)}<p class="ui-note sp-start-note">${note}</p>${playHow(play, d)}${how}`;
 }
 function floorsTab(model: SpireModel) {
   return `<p class="ui-note">${t("spire.floors.note")}</p>${model.groups

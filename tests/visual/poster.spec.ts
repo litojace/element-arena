@@ -128,7 +128,8 @@ for (const size of SIZES) {
           return { w: r.width, h: r.height };
         }),
       );
-      expect(rail).toHaveLength(6);
+      // Five: Raids opens from PLAY since 6 Dec 2026.
+      expect(rail).toHaveLength(5);
       for (const r of rail)
         expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(44);
       // The cards don't run under the notice above the stage.
@@ -168,9 +169,10 @@ for (const size of SIZES) {
             };
           }),
         );
-      // Four cards, five tiles (Vs AI with its three levels, Practice,
-      // Raids, Spire, Private room: no Plaza, it is its own tab).
-      expect(choices.length).toBeGreaterThanOrEqual(12);
+      // Solo: four cards, four tiles (Vs AI with its three levels,
+      // Practice, Raids, Spire: no Plaza, it is its own tab; Rooms is on
+      // the Party tab).
+      expect(choices.length).toBeGreaterThanOrEqual(11);
       expect(
         choices.filter((c) => Math.min(c.w, c.h) < 44).map((c) => c.what),
       ).toEqual([]);
@@ -413,12 +415,11 @@ for (const size of [
             };
           }),
         );
-      expect(rail).toHaveLength(6);
-      // Shop, Raids, Missions and Ranks open by level; Fighters and Friends
-      // never lock.
+      expect(rail).toHaveLength(5);
+      // Shop, Missions and Ranks open by level; Fighters and Friends never
+      // lock. (Raids open from PLAY since 6 Dec 2026.)
       expect(rail.filter((b) => b.pill).map((b) => b.action)).toEqual([
         "shop",
-        "raids",
         "missions",
         "ranks",
       ]);

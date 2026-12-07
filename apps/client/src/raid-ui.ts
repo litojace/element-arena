@@ -176,7 +176,27 @@ export function renderRaidUI(
   // A Spire climb: its own briefing, blessing cards and results.
   const spire = r.spire ? spireOverlay(state, me, arena) : undefined;
   const kicker = spire?.kicker ?? t("raid.brief.kicker");
-  if (spire) ({ title, body, actions } = spire);
+  if (state.phase === "briefing" && arena?.auto) {
+    // A solo start, its tips already read in the start's confirm: only the
+    // arena loading, then straight into the fight.
+    title = spire
+      ? spire.title
+      : t("raid.brief.name", {
+          trait: traitName(r.trait),
+          boss: raidBossTitle(r),
+        });
+    body = `<p class="rc-solo-start">${escape(t("raid.brief.soloStart"))}</p>`;
+    actions = uiActions(
+      uiButton(
+        arena.loading
+          ? t("raid.brief.loading", {
+              percent: Math.round(arena.progress * 100),
+            })
+          : t("raid.brief.starting"),
+        { kind: "primary", disabled: true, attrs: { id: "raid-solo-start" } },
+      ),
+    );
+  } else if (spire) ({ title, body, actions } = spire);
   else if (state.phase === "briefing") {
     title = t("raid.brief.name", {
       trait: traitName(r.trait),

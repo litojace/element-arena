@@ -9,7 +9,6 @@ import {
 } from "../../packages/shared/src/raid";
 import {
   bossTricks,
-  canInvite,
   hallBosses,
   shownAttack,
   raidMarkup,
@@ -195,7 +194,7 @@ describe("a boss page", () => {
       }
     }
   });
-  it("seats you and your party, with open seats to fill", () => {
+  it("seats you and your party, with no invite seats (friends are invited from PLAY)", () => {
     const alone = raidSeats(data());
     expect(alone).toHaveLength(1);
     expect(alone[0].me).toBe(true);
@@ -223,38 +222,32 @@ describe("a boss page", () => {
     expect(seats.map((s) => s.name)).toEqual(["tester", "Kai"]);
     expect(seats[0].character).toBe("voltkit");
     const html = raidMarkup(raidView("grumblecrag", { mode: "boss" }), party);
-    expect(count(html, /data-raid-open-seat=/g)).toBe(2);
+    expect(count(html, /data-raid-open-seat=/g)).toBe(0);
+    // In a party the page says Party: the seats and the party's rules.
+    expect(html).toContain('data-raid-how="party"');
+    expect(html).toContain("2 of 4 raiders");
   });
-  it("invites online friends who are free, not ones in a match or already here", () => {
+  it("Solo or Party follows the switch, with the rules that differ and no invite list", () => {
     const d = data({
-      party: [
-        {
-          id: "f3",
-          name: "Rae",
-          character: "tidefin",
-          leader: true,
-          me: false,
-        },
-      ],
+      friends: [friend({}), friend({ id: "f2", name: "Mina" })],
     });
-    expect(canInvite(friend({}), d)).toBe(true);
-    expect(canInvite(friend({ activity: "match" }), d)).toBe(false);
-    expect(canInvite(friend({ online: false }), d)).toBe(false);
-    expect(canInvite(friend({ id: "f3" }), d)).toBe(false);
-    const html = raidMarkup(
-      raidView("grumblecrag", { mode: "boss", invited: ["f2"] }),
-      data({
-        friends: [
-          friend({}),
-          friend({ id: "f2", name: "Mina" }),
-          friend({ id: "f4", name: "Juniper", online: false }),
-        ],
-      }),
+    const solo = raidMarkup(raidView("grumblecrag", { mode: "boss" }), d);
+    expect(solo).toContain('data-raid-how="solo"');
+    expect(solo).toContain("One self-revive if you&#39;re knocked out.");
+    expect(solo).not.toContain("data-raid-invite");
+    expect(solo).not.toContain("Mina");
+    const party = raidMarkup(
+      raidView("grumblecrag", { mode: "boss", play: "party" }),
+      d,
     );
-    expect(html).toContain('aria-label="Invite Kai"');
-    expect(html).toContain('aria-label="Invited Mina"');
-    // Offline friends aren't offered.
-    expect(html).not.toContain("Juniper");
+    expect(party).toContain('data-raid-how="party"');
+    expect(party).toContain("stand close to revive them");
+    // A ★★★ boss alone: no self-revive, said as a warning.
+    const hard = raidMarkup(
+      raidView("prismatail", { mode: "boss" }),
+      data({ progress: { ...data().progress!, clears: 1 } as never }),
+    );
+    expect(hard).toContain('class="is-warning"');
   });
   it("says why a raid can't start, and what Solo and With party do", () => {
     const v = raidView("tidewyrm", { mode: "boss" });

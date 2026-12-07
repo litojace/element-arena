@@ -140,7 +140,7 @@ import {
   unlockOf,
   type Feature,
 } from "./feature-unlocks";
-import { openPlayModes } from "./play-modes";
+import { openPlayModes, playModesOpen, type PlayTab } from "./play-modes";
 import { openRooms, type RoomKind as ListedKind } from "./rooms-browser";
 // The Plaza loads when first wanted (hub-worlds.ts).
 import { worldLoader, type World } from "./hub-worlds";
@@ -448,8 +448,6 @@ import {
   LOSS_STREAK_HINT,
   easierBot,
   recordBotOutcome,
-  recordBotResult,
-  suggestedBotLevel,
   type BotLevelId,
 } from "./bot-ladder";
 import { createCoach } from "./battle-coach";
@@ -4067,7 +4065,6 @@ function lobbyView() {
     giftWaiting: giftState()?.claimed === false,
     friendRequests: lobbyFriends.requests,
     guide: guide.view(),
-    spire: lobbySpire(),
     level: levelNow(),
     introRounds: introRounds(matchesFinished),
     rank: rankChip(myRating, featureLocked("ranks", levelNow())),
@@ -4313,7 +4310,7 @@ function giftNote() {
     ? t("hub.gift.tomorrow", { gift: giftLabel(tomorrowGift(s)) })
     : t("hub.gift.waiting", { gift: giftLabel(giftOn(s.day, s)) });
 }
-/** The Lobby's Spire card, and the Raids dot while it's new (spire-nudge.ts). */
+/** The Spire's news (spire-nudge.ts): a New mark on PLAY's Spire tile. */
 function lobbySpire() {
   const account = accountsUI?.account?.id;
   if (!account) return null;
@@ -4489,7 +4486,8 @@ async function quickMatch() {
       quickSearch = undefined;
       const room = await request(
         "bot-match",
-        { name, character, difficulty: suggestedBotLevel(), quick: true },
+        // The server plays Quick Match's stand-in at Hard (FILL_BOT_LEVEL).
+        { name, character, difficulty: "hard", quick: true },
         true,
       );
       // Paired with a player at the same moment: that room wins.
@@ -4540,11 +4538,8 @@ async function fillMatch(mode: FillMode) {
       void request("quick-leave", {}, true);
     },
     onFill: async () => {
-      const filled = await request(
-        "quick-fill",
-        { difficulty: suggestedBotLevel() },
-        true,
-      );
+      // Fill bots are Hard; the server decides (FILL_BOT_LEVEL).
+      const filled = await request("quick-fill", {}, true);
       // A full group formed at the same moment: its room is on the way.
       if (!filled.ok && quickSearch?.open) {
         socket.off("quick-found");
@@ -4558,11 +4553,12 @@ async function fillMatch(mode: FillMode) {
 }
 /**
  * PLAY (owner, 5 Dec 2026): the mode screen over the Lobby, every way to
- * play at once (play-modes.ts). A new player's first PLAY still goes
- * straight to the coached Easy bot, and a party member who isn't the
- * leader follows the party's room, as before.
+ * play at once (play-modes.ts), under a Solo | Party switch (6 Dec 2026,
+ * docs/play-modes.md). A new player's first PLAY still goes straight to the
+ * coached Easy bot, and a party member who isn't the leader follows the
+ * party's room, as before. Raids and the Spire open from here only.
  */
-function playModes(fallback: LobbyMode) {
+function playModes(fallback: LobbyMode, tab?: PlayTab) {
   const g = guide.view();
   if (g.active && !g.done.bot) return void lobbyPlay(fallback);
   const size = party?.members.length ?? 0;
@@ -4575,17 +4571,15 @@ function playModes(fallback: LobbyMode) {
   openPlayModes({
     fighter: selected,
     partySize: size,
+    tab,
     last: chosenLobbyMode() ?? undefined,
-    blocked: (choice) => {
+    spireNew: !featureLocked("raids", level) && !!lobbySpire()?.fresh,
+    blocked: (choice, tab) => {
       if (choice === "raid" || choice === "spire") return lockedAt("raids");
-      if (size < 2 || choice === "room") return undefined;
-      if (
-        choice === "quick" ||
-        choice === "practice" ||
-        choice.startsWith("bot-")
-      )
-        return t("hub.modes.blocked.solo");
-      if (choice === "duel" && size > 2)
+      // Solo lists only what you play alone; the party's cards say the
+      // size they need, in their line.
+      if (tab === "solo" || size < 2 || choice === "room") return undefined;
+      if (choice === "duel" && size !== 2)
         return t("hub.modes.blocked.party", { n: 2 });
       if (choice === "teams" && size !== 4)
         return t("hub.modes.blocked.party", { n: 4 });
@@ -4593,13 +4587,40 @@ function playModes(fallback: LobbyMode) {
         return t("hub.modes.blocked.party", { n: "3–4" });
       return undefined;
     },
-    onPick: (choice) => {
-      if (choice === "spire") return lobbyAction("spire");
+    onPick: (choice, tab) => {
       if (choice === "room") return showRooms();
+      if (choice === "spire")
+        return void accountsUI.showRaids(undefined, undefined, "climb", tab);
       saveLobbyMode(choice);
+      if (choice === "raid") {
+        if (tellLocked("raids")) return;
+        return void accountsUI.showRaids(undefined, undefined, undefined, tab);
+      }
       void lobbyPlay(choice);
     },
+    onInvite: () => void showPartyInvite(),
+    onLeaveParty: () => void leavePartyToPlaySolo(),
   });
+}
+/**
+ * PLAY's Solo tab in a party: leave it (red, asked first: your friends
+ * stay together without you), then the Solo list.
+ */
+async function leavePartyToPlaySolo() {
+  const sure = await askConfirm({
+    kicker: t("hub.party.kicker"),
+    title: t("hub.modes.leaveAsk.title"),
+    lines: [],
+    extra: `<p class="ui-note">${escape(t("hub.modes.leaveAsk.line"))}</p>`,
+    confirm: t("hub.party.leave"),
+    confirmIcon: "leave",
+    danger: true,
+  });
+  if (!sure) return;
+  const reply = await request("party-leave");
+  if (!reply.ok) return;
+  playModesOpen()?.close();
+  playModes("quick", "solo");
 }
 /** The next room PLAY creates is a Roulette room (a party's Roulette). */
 let createRandom = false;
@@ -4691,8 +4712,20 @@ async function startRaid(
     tab: options.returnTab ?? "party",
   };
   await request("select", selected);
-  if (options.solo) await request("ready");
+  if (options.solo) {
+    // Solo was confirmed with the boss's tips (raid-hall.ts): its briefing
+    // goes by on its own once the arena is loaded.
+    soloBriefing = reply.code!;
+    await request("ready");
+  }
 }
+/**
+ * A solo start, confirmed with its tips on the Raids page, by room code:
+ * that room's first briefing needs no "I'm ready" (owner, 6 Dec 2026:
+ * straight into the fight). Party starts keep theirs, so nobody is
+ * dragged in unready.
+ */
+let soloBriefing = "";
 /**
  * Rasterize ahead the fighters the next battle will load (fighter-prepaint.ts):
  * everyone in the room, or your own pick in the menus. A battle that is on
@@ -4749,7 +4782,10 @@ async function startSpire(options: {
     spire: options.returnTab ?? "climb",
   };
   await request("select", selected);
-  if (options.solo) await request("ready");
+  if (options.solo) {
+    soloBriefing = reply.code!;
+    await request("ready");
+  }
 }
 function renderMenu(revealSelection = false) {
   coach.stop();
@@ -5067,6 +5103,7 @@ async function leave(returnToHub = true) {
       returnToRaidHub.boss,
       returnToRaidHub.tab,
       returnToRaidHub.spire,
+      undefined,
       true,
     );
 }
@@ -5638,8 +5675,23 @@ function renderBattle() {
       },
       accountsUI.economy?.journey,
       // The briefing's I'm ready waits for the arena, as the Reveal does.
-      { loading: arenaLoading(state), progress: arenaProgress(state) },
+      {
+        loading: arenaLoading(state),
+        progress: arenaProgress(state),
+        auto: soloBriefing === state.code,
+      },
     );
+    // A confirmed solo start: ready on its own once the arena is in.
+    if (
+      soloBriefing &&
+      soloBriefing === state.code &&
+      state.phase === "briefing" &&
+      !arenaLoading(state)
+    ) {
+      soloBriefing = "";
+      if (!state.instructionsReady.includes(myId))
+        void request("instructions-ready");
+    } else if (soloBriefing && soloBriefing !== state.code) soloBriefing = "";
     const raidHud = document.getElementById("raid-hud");
     if (raidHud && raidHud !== measuredRaidHud) {
       if (measuredRaidHud) battleHudSize.unobserve(measuredRaidHud);
@@ -5981,7 +6033,6 @@ function renderBattle() {
       if (state.vsBot) {
         guide.mark("bot");
         const matchKey = state.matchId ?? `${state.code}:${state.time}`;
-        recordBotResult(matchKey, state.vsBot, won);
         const decided = isTeams()
           ? state.winnerTeam !== null && state.winnerTeam !== undefined
           : !!state.winner;
@@ -7473,7 +7524,9 @@ function helpGo(to: HelpGo) {
   if (to === "plaza") return setHubScene("plaza");
   if (to === "practice") return void lobbyPlay("practice");
   if (hubScene !== "lobby") setHubScene("lobby");
-  // The modes: PLAY's mode screen (play-modes.ts).
+  // The modes: PLAY's mode screen (play-modes.ts). Raids and the Spire
+  // open straight (their cards say "Open Raids"), though the Lobby's only
+  // way to them is PLAY's tiles now (6 Dec 2026).
   if (to === "play") return requestAnimationFrame(() => playModes("quick"));
   if (to === "controls") return showControls();
   lobbyAction(to);

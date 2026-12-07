@@ -1,18 +1,33 @@
 import { expect, test } from "@playwright/test";
-import { openHub, openPlayPanel, openPlaza, pushUntilBattle, snap, startPractice } from "./helpers";
-
+import {
+  openHub,
+  openPlayPanel,
+  openPlaza,
+  pushUntilBattle,
+  snap,
+  startPractice,
+} from "./helpers";
 
 // Settings → Graphics (Auto / High / Low) and Auto's own switch.
 const canvas = (page: import("@playwright/test").Page) =>
   page.evaluate(() => {
-    const c = document.querySelector(".plaza-layer #pz-cv") as HTMLCanvasElement;
+    const c = document.querySelector(
+      ".plaza-layer #pz-cv",
+    ) as HTMLCanvasElement;
     return { width: c.width, css: c.clientWidth };
   });
 
-test("Auto switches a slow device to Low and remembers it", async ({ browser }) => {
+test("Auto switches a slow device to Low and remembers it", async ({
+  browser,
+}) => {
   test.setTimeout(150_000);
   // This machine draws on the CPU at a few frames a second: a slow device.
-  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3,
+  });
   try {
     const page = await context.newPage();
     await page.addInitScript(() => ((window as any).__graphicsAuto = true));
@@ -39,7 +54,9 @@ test("Auto switches a slow device to Low and remembers it", async ({ browser }) 
     // back to 1.5x (where the Plaza is drawn sharper), then Low. On CI's
     // renderer the two together ran past 30 s.
     try {
-      await expect(host).toHaveAttribute("data-graphics", "low", { timeout: 60_000 });
+      await expect(host).toHaveAttribute("data-graphics", "low", {
+        timeout: 60_000,
+      });
     } catch (e) {
       console.log(
         "AUTO_DIAG",
@@ -58,7 +75,9 @@ test("Auto switches a slow device to Low and remembers it", async ({ browser }) 
             ].filter((sel) => document.querySelector(sel)),
             hidden: document.hidden,
             canvas: (() => {
-              const c = document.querySelector(".plaza-layer #pz-cv") as HTMLCanvasElement;
+              const c = document.querySelector(
+                ".plaza-layer #pz-cv",
+              ) as HTMLCanvasElement;
               return [c.width, c.height, c.clientWidth, c.clientHeight];
             })(),
           })),
@@ -67,47 +86,99 @@ test("Auto switches a slow device to Low and remembers it", async ({ browser }) 
       throw e;
     }
     await page.evaluate(() => ((window as any).__busy = false));
-    expect(await page.evaluate(() => localStorage.getItem("ea-graphics-auto"))).toBe("low");
+    expect(
+      await page.evaluate(() => localStorage.getItem("ea-graphics-auto")),
+    ).toBe("low");
     // It says where and how slow (Settings, the frame-rate read-out).
-    expect(await page.evaluate(() => localStorage.getItem("ea-graphics-auto-why"))).toMatch(/^Plaza ran at \d+ fps$/);
+    expect(
+      await page.evaluate(() => localStorage.getItem("ea-graphics-auto-why")),
+    ).toMatch(/^Plaza ran at \d+ fps$/);
     // The canvas drops to 1× (one pixel per CSS pixel).
-    await expect.poll(async () => { const c = await canvas(page); return c.width / c.css; }).toBeCloseTo(1, 1);
+    await expect
+      .poll(async () => {
+        const c = await canvas(page);
+        return c.width / c.css;
+      })
+      .toBeCloseTo(1, 1);
     // Next visit starts Low straight away.
     await page.reload();
     await page.waitForFunction(() => !!(window as any).__sock);
-    await expect.poll(async () => { await page.evaluate(() => (window as any).__sock.fire("connect")); return page.locator("#lobby-play").isVisible(); }, { timeout: 30_000 }).toBe(true);
+    await expect
+      .poll(
+        async () => {
+          await page.evaluate(() => (window as any).__sock.fire("connect"));
+          return page.locator("#lobby-play").isVisible();
+        },
+        { timeout: 30_000 },
+      )
+      .toBe(true);
     await page.click('#hub-scenes [data-hub-scene="plaza"]');
-    await expect(page.locator(".plaza-layer")).toHaveAttribute("data-graphics", "low");
-    await page.evaluate(() => document.getElementById("home-settings")!.click());
-    await expect(page.locator(".prefs-graphics-note")).toContainText(/Auto picked Low .*the Plaza ran at \d+ fps/);
+    await expect(page.locator(".plaza-layer")).toHaveAttribute(
+      "data-graphics",
+      "low",
+    );
+    await page.evaluate(() =>
+      document.getElementById("home-settings")!.click(),
+    );
+    await expect(page.locator(".prefs-graphics-note")).toContainText(
+      /Auto picked Low .*the Plaza ran at \d+ fps/,
+    );
     expect(errors).toEqual([]);
   } finally {
     await context.close();
   }
 });
 
-test("Settings picks the Plaza's graphics; the Plaza reloads at once", async ({ page }, info) => {
+test("Settings picks the Plaza's graphics; the Plaza reloads at once", async ({
+  page,
+}, info) => {
   await page.setViewportSize({ width: 1024, height: 700 });
   const errors = await openPlaza(page);
-  await expect(page.locator(".plaza-layer")).toHaveAttribute("data-graphics", "high");
+  await expect(page.locator(".plaza-layer")).toHaveAttribute(
+    "data-graphics",
+    "high",
+  );
   await page.evaluate(() => document.getElementById("home-settings")!.click());
   const choice = page.locator(".prefs-choice");
   await expect(choice).toBeVisible();
-  await expect(choice.locator('[data-graphics="high"]')).toHaveAttribute("aria-checked", "true");
+  await expect(choice.locator('[data-graphics="high"]')).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
   await choice.locator('[data-graphics="low"]').click();
-  await expect(choice.locator('[data-graphics="low"]')).toHaveAttribute("aria-checked", "true");
+  await expect(choice.locator('[data-graphics="low"]')).toHaveAttribute(
+    "aria-checked",
+    "true",
+  );
   await expect(page.locator(".prefs-graphics-note")).toContainText("30 fps");
   await snap(page, info, "settings-graphics-low");
-  await expect(page.locator(".plaza-layer")).toHaveAttribute("data-graphics", "low", { timeout: 30_000 });
-  expect(await page.evaluate(() => localStorage.getItem("ea-graphics"))).toBe("low");
+  await expect(page.locator(".plaza-layer")).toHaveAttribute(
+    "data-graphics",
+    "low",
+    { timeout: 30_000 },
+  );
+  expect(await page.evaluate(() => localStorage.getItem("ea-graphics"))).toBe(
+    "low",
+  );
   await choice.locator('[data-graphics="high"]').click();
-  await expect(page.locator(".plaza-layer")).toHaveAttribute("data-graphics", "high", { timeout: 30_000 });
+  await expect(page.locator(".plaza-layer")).toHaveAttribute(
+    "data-graphics",
+    "high",
+    { timeout: 30_000 },
+  );
   expect(errors).toEqual([]);
 });
 
-test("Low draws an Android battle at 1.25×, High at 2×, switching mid-battle", async ({ browser }, info) => {
+test("Low draws an Android battle at 1.25×, High at 2×, switching mid-battle", async ({
+  browser,
+}, info) => {
   // An Android phone (no iPhone user agent) with a 3× screen.
-  const context = await browser.newContext({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3,
+  });
   try {
     const page = await context.newPage();
     const errors = await openHub(page);
@@ -119,7 +190,11 @@ test("Low draws an Android battle at 1.25×, High at 2×, switching mid-battle",
       page.evaluate(() => {
         const c = document.querySelector("#game canvas") as HTMLCanvasElement;
         const box = document.getElementById("game")!;
-        return { density: c.width / c.clientWidth, css: c.clientWidth, frame: box.clientWidth };
+        return {
+          density: c.width / c.clientWidth,
+          css: c.clientWidth,
+          frame: box.clientWidth,
+        };
       });
     const density = async () => (await battle()).density;
     // High (the harness's default): the screen's density, capped at 2.

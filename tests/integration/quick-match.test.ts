@@ -96,12 +96,14 @@ it("a lone player who takes the sparring bot gets a labelled bot, logged as a qu
   const room = await emit(a, "bot-match", {
     name: "A",
     character: "voltkit",
+    // An older client's level: Quick Match's stand-in is Hard all the same.
     difficulty: "easy",
     quick: true,
   });
   expect(room.ok).toBe(true);
   const arena = server.rooms.get(room.code!)!;
   expect(arena.bots.size).toBe(1);
+  expect([...arena.bots.values()][0].difficulty).toBe("hard");
   expect(arena.players.find((p) => arena.bots.has(p.id))!.name).toMatch(
     /\(Bot\)$/,
   );
@@ -117,7 +119,7 @@ it("a lone player who takes the sparring bot gets a labelled bot, logged as a qu
     mode: "duel",
     humans: 1,
     bots: 1,
-    botLevel: "easy",
+    botLevel: "hard",
     quick: "bot",
   });
   expect(JSON.stringify(lines[0].details)).not.toContain("Player");
@@ -152,4 +154,16 @@ it("a player already in a room can't search", async () => {
   expect((await emit(a, "create", { name: "A" })).ok).toBe(true);
   const r = await emit(a, "quick-join", { name: "A", character: "voltkit" });
   expect(r.ok).toBe(false);
+});
+
+it("a bot match from the menu (AI mode) keeps the level the player chose", async () => {
+  const a = await connect();
+  const room = await emit(a, "bot-match", {
+    name: "A",
+    character: "voltkit",
+    difficulty: "easy",
+  });
+  expect(room.ok).toBe(true);
+  const arena = server.rooms.get(room.code!)!;
+  expect([...arena.bots.values()][0].difficulty).toBe("easy");
 });

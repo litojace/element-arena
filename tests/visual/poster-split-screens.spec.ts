@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, settle, snap } from "./helpers";
+import { openLobby, settle, snap, openRaidHall } from "./helpers";
 import { shopServer } from "./shop-server";
 
 // Poster's split screens, a fighter's details and a raid boss's page
@@ -124,7 +124,7 @@ for (const size of SIZES)
       await page.keyboard.press("Escape");
 
       // A raid boss's rewards.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.click('[data-raid-card="grumblecrag"]');
       await page.click('[data-ui-raid-tab="rewards"]');
       await expect(page.locator(".rh-reward").first()).toBeVisible();

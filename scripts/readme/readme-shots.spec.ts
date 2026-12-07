@@ -55,6 +55,24 @@ const lobby: Scene = {
   },
 };
 /**
+ * PLAY's mode screen (play-modes.ts), on its Solo tab: what a player alone
+ * sees after a tap on PLAY (Solo | Party switch, four cards, the row of
+ * tiles under them).
+ */
+const playModes: Scene = {
+  name: "play-modes",
+  caption: "",
+  async capture(page) {
+    await openLobby(page);
+    await phone(page);
+    await page.click("#lobby-play");
+    await expect(page.locator(".play-modes")).toBeVisible();
+    await settle(page);
+    // The Roulette reel stops and the cards finish popping in.
+    await page.waitForTimeout(2800);
+  },
+};
+/**
  * The Plaza at midday, with players' titles over their names: the player's
  * own (the one the Lobby's corner shows) and two neighbours' in higher
  * tiers (title-tier.ts), and the pets that follow the player and Juno. The App Store's Plaza scene is left as it is.
@@ -280,6 +298,7 @@ const languages: Scene = {
 /** The scenes the README shows, in its order. */
 const README = [
   "lobby",
+  "play-modes",
   "roster",
   "duel",
   "teams",
@@ -295,6 +314,7 @@ const README = [
 ];
 const scenes = [
   lobby,
+  playModes,
   ...SCENES.filter((s) => s.name !== "plaza"),
   plaza,
   spire,

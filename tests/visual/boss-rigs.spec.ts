@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub, pushUntilBattle, snap, openPlayPanel, createRoom } from "./helpers";
+import {
+  openHub,
+  pushUntilBattle,
+  snap,
+  openPlayPanel,
+  createRoom,
+} from "./helpers";
 
 // Every raid boss is vector art: a rig per boss (boss-vector-*-rig.ts), drawn
 // from one atlas of pieces per phase. These checks run all seven together in
@@ -50,7 +56,9 @@ const vector = (page: Page, id: Rig = "grumblecrag") =>
     // hold thin lines (Graphics), which have no texture
     for (const o of root.list.flatMap((c: any) => c.list ?? []))
       if (o.visible && o.type === "Image")
-        parts[o.name.replace(/^(vector-part-|cragmuff-|snoozaku-|prismell-)/, "")] = {
+        parts[
+          o.name.replace(/^(vector-part-|cragmuff-|snoozaku-|prismell-)/, "")
+        ] = {
           x: o.x,
           y: o.y,
           rotation: o.rotation,
