@@ -448,8 +448,6 @@ import {
   LOSS_STREAK_HINT,
   easierBot,
   recordBotOutcome,
-  recordBotResult,
-  suggestedBotLevel,
   type BotLevelId,
 } from "./bot-ladder";
 import { createCoach } from "./battle-coach";
@@ -4489,7 +4487,8 @@ async function quickMatch() {
       quickSearch = undefined;
       const room = await request(
         "bot-match",
-        { name, character, difficulty: suggestedBotLevel(), quick: true },
+        // The server plays Quick Match's stand-in at Hard (FILL_BOT_LEVEL).
+        { name, character, difficulty: "hard", quick: true },
         true,
       );
       // Paired with a player at the same moment: that room wins.
@@ -4540,11 +4539,8 @@ async function fillMatch(mode: FillMode) {
       void request("quick-leave", {}, true);
     },
     onFill: async () => {
-      const filled = await request(
-        "quick-fill",
-        { difficulty: suggestedBotLevel() },
-        true,
-      );
+      // Fill bots are Hard; the server decides (FILL_BOT_LEVEL).
+      const filled = await request("quick-fill", {}, true);
       // A full group formed at the same moment: its room is on the way.
       if (!filled.ok && quickSearch?.open) {
         socket.off("quick-found");
@@ -5981,7 +5977,6 @@ function renderBattle() {
       if (state.vsBot) {
         guide.mark("bot");
         const matchKey = state.matchId ?? `${state.code}:${state.time}`;
-        recordBotResult(matchKey, state.vsBot, won);
         const decided = isTeams()
           ? state.winnerTeam !== null && state.winnerTeam !== undefined
           : !!state.winner;

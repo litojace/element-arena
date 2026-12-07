@@ -175,6 +175,13 @@ Effort: S ≈ 1–2 days, M ≈ 3–5 days, L ≈ 1–2 weeks, for one session p
 
 ### 4. Make bot play a ladder that rewards and adapts (S–M)
 
+> **Since 7 Dec 2026 (owner):** the adaptive level is gone. Every bot that
+> fills a seat (Quick Match's 1v1 stand-in, a 2v2 or Free-for-all search,
+> a listed or Roulette room) is Hard, set by the server (`FILL_BOT_LEVEL` in
+> `apps/server/src/server.ts`). Only Vs AI plays the level the player picks.
+> Three losses in a row against bots still suggest Solo test or an easier
+> bot in Vs AI (`bot-ladder.ts`, `match.coach.*`).
+
 - **Problem.** 78% of play sits in bot matches that pay 0 coins and stay
   at one fixed level (problem 3).
 - **Change.**

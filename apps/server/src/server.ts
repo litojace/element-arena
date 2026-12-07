@@ -163,8 +163,9 @@ const quickSchema = identitySchema
   })
   .strict();
 /** "Start now": bots take the seats nobody else is searching for. */
+// Older clients still send a difficulty; fill bots are FILL_BOT_LEVEL.
 const quickFillSchema = z
-  .object({ difficulty: z.enum(BOT_DIFFICULTIES) })
+  .object({ difficulty: z.enum(BOT_DIFFICULTIES).optional() })
   .strict();
 const createSchema = identitySchema
   .extend({
@@ -221,6 +222,14 @@ const INTRO_CHECK_MS = 1500;
 /** Six-character room codes: no 0/O or 1/I, so a code read aloud works. */
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOT_COLORS = { easy: "#65d38a", normal: "#7ff3ff", hard: "#ff697f" };
+/**
+ * Every bot that fills a seat plays at Hard (owner, 7 Dec 2026): Quick
+ * Match's 1v1 stand-in, the seats a 2v2 or Free-for-all search leaves, and
+ * the empty seats of a listed or a Roulette room. The server decides, so a
+ * level an older client sends for these is ignored. Only a bot match the
+ * player starts from the menu (AI mode) plays the level they chose.
+ */
+const FILL_BOT_LEVEL: BotDifficulty = "hard";
 import {
   createAccountProvider,
   authorize,
@@ -3379,7 +3388,7 @@ export function createArenaServer(
     );
     /**
      * The host of a listed 2v2 or Free-for-all room, everyone in it ready:
-     * bots (Normal) take the empty seats and the match starts. A bot match
+     * bots (Hard) take the empty seats and the match starts. A bot match
      * from then on, as when a search fills with bots.
      */
     socket.on("room-bots", (_data: unknown, cb: unknown) =>
@@ -3392,7 +3401,7 @@ export function createArenaServer(
         if (!a.players.every((p) => p.ready && p.connected))
           return fail(cb, "Everyone in the room must be ready first.");
         if (updating(cb)) return;
-        fillLevels.set(a, "normal");
+        fillLevels.set(a, FILL_BOT_LEVEL);
         seatBots(a);
         if (a.bots.size) quickRooms.set(a, "bot");
         if (canStart(a)) startArena(a);
@@ -3642,7 +3651,10 @@ export function createArenaServer(
       }
       attach(a, result.data.name, cb, false);
       a.players[0].character = result.data.character;
-      const difficulty: BotDifficulty = result.data.difficulty,
+      // Quick Match's stand-in is a fill bot; AI mode plays the level chosen.
+      const difficulty: BotDifficulty = result.data.quick
+          ? FILL_BOT_LEVEL
+          : result.data.difficulty,
         botId = `bot-${code}`,
         character = FIGHTER_IDS[randomInt(FIGHTER_IDS.length)];
       const bot = a.add(
@@ -3716,7 +3728,7 @@ export function createArenaServer(
         });
         reply(cb, { ok: true, queued: true, online: onlineCount() - 1 });
         // After the reply, so "queued" reaches this socket before its room.
-        if (group) openFilledRoom(fill, group, "normal");
+        if (group) openFilledRoom(fill, group, FILL_BOT_LEVEL);
         return;
       }
       // Joins this socket to a room Quick Match made, as if it had created
@@ -3782,7 +3794,7 @@ export function createArenaServer(
         return fail(cb, "The arena is busy. Please try again later.");
       const group = fillQueues[mode].fill(socket.id);
       reply(cb, { ok: true });
-      openFilledRoom(mode, group, result.data.difficulty);
+      openFilledRoom(mode, group, FILL_BOT_LEVEL);
     });
     // Each of these asks the accounts service again, so they get a small
     // allowance of their own (a few menu taps), not the 90 a second of
@@ -3997,14 +4009,14 @@ export function createArenaServer(
           if (a.bots.size) quickRooms.set(a, "bot");
         }
         // A Roulette room with friends: once everyone in it is ready, bots
-        // take the empty seats (Normal), and it is a bot match from then on.
+        // take the empty seats (Hard), and it is a bot match from then on.
         if (
           a.rule("random") &&
           !fillLevels.has(a) &&
           a.players.length < MODE_SIZE[a.mode] &&
           a.players.every((o) => o.ready && o.connected)
         ) {
-          fillLevels.set(a, "normal");
+          fillLevels.set(a, FILL_BOT_LEVEL);
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }
