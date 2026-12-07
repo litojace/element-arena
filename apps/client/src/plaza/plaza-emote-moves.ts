@@ -38,10 +38,6 @@ export const EMOTE_JOINTS = [
   "body",
   "tail",
   "wings",
-  // The ears (both, from the front; each, side on) about their roots, on
-  // the head: they bounce and sway as a fighter walks and breathes
-  // (plaza-gait.ts). No emote turns them yet.
-  "ears",
 ] as const;
 export type EmoteJoint = (typeof EMOTE_JOINTS)[number];
 
@@ -70,7 +66,6 @@ export interface EmoteKey {
   body?: number;
   tail?: number;
   wings?: number;
-  ears?: number;
 }
 type Channel = Exclude<keyof EmoteKey, "t">;
 const CHANNELS: Channel[] = [

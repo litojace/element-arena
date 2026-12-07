@@ -51,8 +51,6 @@ const FACE: readonly CreaturePart[] = [
   "flame",
   "hat",
 ];
-/** Of those, the ones that also turn on their own roots (`ears`). */
-const EARS: readonly CreaturePart[] = ["ears", "earFar"];
 /** Front-view drawing order: the sprite's own (creature-design.ts). */
 const ORDER: readonly CreaturePart[] = [
   "tail",
@@ -389,8 +387,8 @@ export function plazaRig(
       // What the head carries and never moves apart from it (the eyes, a
       // crest, a hat) is painted together with it, one picture for each
       // face (mood): each run of them in the drawing order is one picture,
-      // so the order (and so the sprite) stays as it was. The ears turn on
-      // their own roots, so they stay pieces, carried by the head.
+      // so the order (and so the sprite) stays as it was. (The ears too:
+      // they sway with the head, and one picture is one draw.)
       const merge = async (run: RigPart[]): Promise<RigPart> => {
         const withEyes = run.includes(eyesPart!);
         const all = [
@@ -439,15 +437,11 @@ export function plazaRig(
         run = [];
       };
       for (const p of painted) {
-        if (head && FACE.includes(p.part) && !EARS.includes(p.part)) {
+        if (head && FACE.includes(p.part)) {
           run.push(p);
           continue;
         }
         await flush();
-        if (head && EARS.includes(p.part)) {
-          p.hx = head.jx;
-          p.hy = head.jy;
-        }
         p.image = await handOver(p.image as HTMLCanvasElement);
         out.push(p);
       }
@@ -520,13 +514,9 @@ export function drawPlazaRig(
     if (p.hx !== undefined) {
       // The head and all it carries: where the squashed body puts the neck
       // (sunk a little, never lifted), turned, never squashed
-      // (keepHeadRigid). An ear then turns on its own root.
+      // (keepHeadRigid).
       g.translate(tx(p.hx) * pose.sx, (ty(p.hy!) + pose.sink * R) * pose.sy);
       if (pose.head) g.rotate(pose.head);
-      if (p.part !== "head") {
-        g.translate((p.jx - p.hx) * A, (p.jy - p.hy!) * Ay);
-        if (pose.ears) g.rotate(pose.ears);
-      }
     } else {
       g.scale(pose.sx, pose.sy);
       const lift =

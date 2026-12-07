@@ -79,7 +79,7 @@ describe("Plaza gait (plaza-gait.ts)", () => {
           6,
         );
         const still = gaitPose({ ...base, time, walk: 0, view, calm: true });
-        expect(still.armL + still.tail + still.ears + still.head).toBe(0);
+        expect(still.armL + still.tail + still.head).toBe(0);
       }
     }
   });
@@ -96,7 +96,7 @@ describe("Plaza gait (plaza-gait.ts)", () => {
             "legL",
             "legR",
             "tail",
-            "ears",
+            "head",
           ] as const)
             expect(Math.abs(p[c] - prev[c]), `${view} ${c}`).toBeLessThan(0.25);
         prev = p;

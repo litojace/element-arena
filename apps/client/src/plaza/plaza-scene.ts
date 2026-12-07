@@ -5291,7 +5291,8 @@ export function openPlaza(options) {
   function gaitMove(b, time, rot, sq) {
     if (rot || sq || !gaitSet.has(b)) return null;
     const view = b.view ?? "down",
-      rig = plazaRig(b.character, b.skin, b.colour, view);
+      // (Yours first: others' parts wait their turn.)
+      rig = plazaRig(b.character, b.skin, b.colour, view, b === P);
     if (!rig.ready) return null;
     b.gaitPose = gaitPose(
       {
@@ -7225,8 +7226,8 @@ export function openPlaza(options) {
   plazaRigsRunning(true);
   P.rig = plazaRig(P.character, P.skin, P.colour, "down", true);
   // ... and the side and back it walks in (plaza-gait.ts).
-  plazaRig(P.character, P.skin, P.colour, "left");
-  plazaRig(P.character, P.skin, P.colour, "up");
+  plazaRig(P.character, P.skin, P.colour, "left", true);
+  plazaRig(P.character, P.skin, P.colour, "up", true);
   options
     .loadProgress()
     .then(setProgress)
@@ -7308,7 +7309,7 @@ export function openPlaza(options) {
       P.img = imageFor(character, skin ?? null, colour ?? null);
       P.rig = plazaRig(character, skin ?? null, colour ?? null, "down", true);
       for (const view of ["left", "up"])
-        plazaRig(character, skin ?? null, colour ?? null, view);
+        plazaRig(character, skin ?? null, colour ?? null, view, true);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
     },

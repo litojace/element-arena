@@ -11,13 +11,13 @@
  *   with the opposite leg. Side on, the legs and arms swing from hip and
  *   shoulder and the fighter leans a little into its way; from the front
  *   and back, the feet lift in turn and the weight shifts over the
- *   standing foot. The tail swishes once a stride, the ears bounce a beat
- *   behind, the wings flutter.
+ *   standing foot. The tail swishes once a stride, the head (and
+ *   the ears it carries) nods with the steps, the wings flutter.
  * - Floating champions (HOVERING) never step: they glide, feet tucked,
  *   wings beating, as in battle. Heavy ones (a shell, a boulder) take
  *   shorter strides.
  * - Standing: a breath (the body a touch taller, then back), a slow head
- *   tilt, the tail and ears swaying, the wings breathing.
+ *   tilt (the ears with it), the tail swaying, the wings breathing.
  * - A paw that holds a prop (UPRIGHT_PROP_ARM) swings half as far, and
  *   always inside its prop's range, so a mallet or a blade never comes
  *   near the face or cuts into the body.
@@ -94,8 +94,6 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
         out.tilt = -0.04 * w;
       }
       out.head = Math.sin(2 * a) * 0.02 * w;
-      // Swept back a little by the walk, bouncing a beat behind the step.
-      out.ears = (0.06 + Math.sin(2 * a - 0.8) * 0.05) * w;
       out.wings = step * 0.05 * w;
       out.flap += Math.abs(step) * 0.05 * w;
     } else {
@@ -112,7 +110,6 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
       out.armL = -step * 0.28 * stride * w;
       out.armR = -step * 0.28 * stride * w;
       out.head = -step * 0.03 * w;
-      out.ears = Math.sin(2 * a - 0.8) * 0.06 * w;
       out.flap += Math.abs(step) * 0.06 * w;
     }
     // The tail swishes once a stride, behind the step.
@@ -127,7 +124,6 @@ export function gaitPose(o: GaitInput, out: EmotePose = restPose()): EmotePose {
       out.armL += breath * 0.04 * still;
       out.armR -= breath * 0.04 * still;
       out.tail += Math.sin(o.time * 2.9 + o.phase) * 0.12 * still;
-      out.ears += Math.sin(o.time * 4 + o.phase * 2) * 0.04 * still;
       out.flap +=
         Math.sin(o.time * 2.8 + o.phase) * (floats ? 0.08 : 0.03) * still;
     }
