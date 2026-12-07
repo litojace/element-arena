@@ -2404,8 +2404,17 @@ for (const size of [
         // the old 0.5 sat inside the run-to-run spread and failed about
         // every other run (#1019). The floor moved by what the pen took
         // (0.02), no more: it still fails if the court comes any closer to
-        // gold. Glacelle reads 0.62-0.65 and keeps its floor.
-        expect(pale.glacelle).toBeGreaterThan(0.6);
+        // gold.
+        // Glacelle's floor follows her feet: on 7 Dec every champion was
+        // stood in the middle of its shadow (#1032, ground.ts), which
+        // moved her 12.5 units against her shadow and ring (Sunbara 2).
+        // Those are part of what is measured, and her body now covers
+        // more of them. Same court, same day, the commit before and the
+        // merge: 0.633-0.649 before, 0.587-0.614 after (ten readings; CI
+        // 0.595 and 0.599, #1050), so the old 0.6 sat inside the spread
+        // and failed every other run. The floor moved by what her feet
+        // took (0.04), no more.
+        expect(pale.glacelle).toBeGreaterThan(0.56);
         expect(pale.sunbara).toBeGreaterThan(0.48);
         expect(cover.cool).toBeGreaterThan(0.04);
         expect(cover.bands).toBeGreaterThanOrEqual(4);
