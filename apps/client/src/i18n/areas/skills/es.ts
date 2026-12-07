@@ -140,7 +140,7 @@ const lines: Lines<typeof skills> = {
   "skills.name.shell-ricochet": "Caparazón Rebote",
   "skills.text.shell-ricochet":
     "Sal disparado en tu caparazón hacia donde apuntas, rebotando en hasta 2 paredes y apartando enemigos.",
-  "skills.name.shell-up": "A la Concha",
+  "skills.name.shell-up": "Al Caparazón",
   "skills.text.shell-up":
     "Métete en tu caparazón por 1.5 segundos (no te mueves): recibes 45% menos daño, devuelves el 40% de los disparos y te curas, luego sales de golpe empujando enemigos.",
   "skills.name.aftershock": "Réplica",
@@ -508,7 +508,7 @@ const lines: Lines<typeof skills> = {
     "Caparazón Rebote rueda 19 m en vez de 15 m.",
   "skills.rite.terradon-thick-moss": "Musgo Grueso",
   "skills.rite.terradon-thick-moss.text":
-    "A la Concha recupera 27 de vida en vez de 21.",
+    "Al Caparazón recupera 27 de vida en vez de 21.",
   "skills.rite.terradon-wide-quake": "Sismo Amplio",
   "skills.rite.terradon-wide-quake.text": "Réplica llega 20% más lejos.",
   "skills.rite.terradon-heavy-swipe": "Barrido Pesado",

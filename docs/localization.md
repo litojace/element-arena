@@ -108,7 +108,9 @@ auto-phrase`), Korean at spaces (`keep-all`), as their readers expect
   `themes/poster/vietnamese.css` under `:lang(vi)`). The language specs run
   `expectMarksWhole` (`tests/visual/marks-cut.ts`) on each Vietnamese
   screen: it finds a cut mark by its pixels, which `scrollHeight` never
-  sees.
+  sees. Ink on the edge of a neighbour's letters doesn't count: CI's
+  Chromium can draw a heading's letter one pixel aside while the box under
+  it is lifted (`tests/visual/marks-cut.spec.ts` checks the check).
 - **Room**: Spanish and Vietnamese run about a third longer than English,
   Japanese katakana words long too. Settings' buttons are one width (9.25em):
   a label must fit it. Look at every language at 667×375 before merging

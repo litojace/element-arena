@@ -2317,9 +2317,17 @@ export function openPlaza(options) {
       burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
       return;
     }
-    const who = [...others.values()].find(
-      (b) => Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
-    );
+    // Of those standing close together, the one the tap is nearest (the
+    // middle of their body): it used to be whoever came to the Plaza
+    // first, so a townsperson strolling by took a tap on the player next
+    // to them.
+    const near = (b) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
+    const who = [...others.values()]
+      .filter(
+        (b) =>
+          Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
+      )
+      .sort((a, b) => near(a) - near(b))[0];
     if (who) {
       // A finger's tap opens the card under it, and the browser's click
       // for that tap comes after: it pressed whatever button of the card
