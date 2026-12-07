@@ -1,6 +1,7 @@
 import type { CharacterId } from "@arena/shared";
 import {
   ANIMATED_CRESTS,
+  SPINNING_WINGS,
   creatureSvgRenderer,
   creatureParts,
   proportioned,
@@ -22,13 +23,16 @@ export type Part = CreaturePart;
 export const parts = creatureParts;
 /**
  * The parts a champion's rig draws: the hat layer only exists for the
- * champions whose crest animates on its own (ANIMATED_CRESTS), so the rest
+ * champions whose crest animates on its own (ANIMATED_CRESTS), the back
+ * piece layer only for those whose wings spin (SPINNING_WINGS), so the rest
  * load no extra textures.
  */
 export const partsFor = (id: CharacterId): Part[] =>
-  ANIMATED_CRESTS.has(id)
-    ? creatureParts
-    : creatureParts.filter((p) => p !== "hat");
+  creatureParts.filter(
+    (p) =>
+      (p !== "hat" || ANIMATED_CRESTS.has(id)) &&
+      (p !== "backpiece" || SPINNING_WINGS.has(id)),
+  );
 export interface RigAsset {
   key: string;
   url: string;
@@ -64,6 +68,9 @@ export function moodKey(id: CharacterId, dir: Facing, mood: Mood, suffix = "") {
 const definitions: Record<Part, { bounds: number[]; pivot: number[] }> = {
   tail: { bounds: [0, 40, 200, 140], pivot: [130, 137] },
   wings: { bounds: [0, 30, 200, 145], pivot: [100, 115] },
+  // A skin's back piece over a spinning ring: the wings' box, and the body's
+  // joint, since it moves with the body (it never spins).
+  backpiece: { bounds: [0, 30, 200, 145], pivot: [100, 130] },
   legL: { bounds: [50, 135, 90, 45], pivot: [78, 151] },
   legR: { bounds: [60, 135, 90, 45], pivot: [122, 151] },
   body: { bounds: [44, 103, 112, 76], pivot: [100, 130] },
@@ -88,6 +95,7 @@ const COSTUME_BOUNDS: Partial<Record<Part, number[]>> = {
   body: [0, 0, 200, 190],
   scarf: [0, -20, 200, 210],
   wings: [0, -60, 200, 250],
+  backpiece: [0, -60, 200, 250],
   flame: [0, -14, 200, 204],
   hat: [0, -14, 200, 204],
   armR: [0, 50, 200, 140],

@@ -55,6 +55,7 @@ const FACE: readonly CreaturePart[] = [
 const ORDER: readonly CreaturePart[] = [
   "tail",
   "wings",
+  "backpiece",
   "legL",
   "legR",
   "body",
@@ -574,7 +575,13 @@ export function drawPlazaRig(
       const lift =
         p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
       g.translate(tx(p.jx), ty(p.jy) - lift * R);
-      let turn = p.part === "scarf" ? 0 : (pose[p.part as EmoteJoint] ?? 0);
+      // A back piece (creature-design SPINNING_WINGS) turns with the body,
+      // on the body's joint.
+      let turn =
+        p.part === "scarf"
+          ? 0
+          : (pose[(p.part === "backpiece" ? "body" : p.part) as EmoteJoint] ??
+            0);
       if (rig.mirrorArms && (p.part === "armL" || p.part === "armR"))
         turn = -turn;
       if (turn) g.rotate(turn);

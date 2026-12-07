@@ -1104,6 +1104,15 @@ export class FighterRig {
       );
       if (image.texture.key !== texture) image.setTexture(texture);
     }
+    // A skin's back piece on a champion whose wings spin (Auralynx's aura
+    // ring: creature-design SPINNING_WINGS) is worn on the body: it moves,
+    // leans and breathes with the torso, on the torso's joint, and never
+    // turns with the ring. (Side and rear views get the lean below.)
+    this.images
+      .get("backpiece")
+      ?.setPosition(body.x, body.y)
+      .setScale(body.scaleX, body.scaleY)
+      .setRotation(dir === "down" ? body.rotation : 0);
     // Seen from behind, a champion whose near paw holds something has its
     // arms mirrored (REAR_ARMS_MIRRORED): mirror their poses too, so a swing
     // or a held prop moves the same way it does from the front.
