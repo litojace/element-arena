@@ -458,4 +458,10 @@ export const hub = {
   "hub.modes.leaveAsk.title": "Leave your party?",
   "hub.modes.leaveAsk.line":
     "You'll play solo. Your friends stay in the party without you.",
+  "hub.pick.yourParty": "Your party",
+  "hub.pick.foe": "You face",
+  "hub.pick.goodPicks": "Good picks here",
+  "hub.pick.trick": "Trick vs {foe}",
+  "hub.pick.trickAria": "{name}: {skill} has a trick here",
+  "hub.pick.openSeats": "{n} open · invite a friend",
 };

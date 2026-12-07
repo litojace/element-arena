@@ -36,7 +36,13 @@ The owner asked for these on 5 Dec 2026 (in Vietnamese) and approved them after 
 
 ## The pick room
 
-`screens/pick-room-view.ts`, `themes/poster/pick-room.css`, and `renderPickRoom` in `main.ts`. It is used for PvP rooms only. Raid and Spire rooms keep the seats column and the roster picker.
+`screens/pick-room-view.ts`, `themes/poster/pick-room.css`, and `renderPickRoom` in `main.ts`. Every room picks here: PvP rooms, and since 7 Dec 2026 raid and Spire rooms too (watching a room keeps the older seats view).
+
+**Raids and the Spire** (owner, 7 Dec 2026: "in a party everyone is a teammate, there are no two sides"):
+
+- Your whole party on the left ("Your party"), you first, every pick on show (nothing is hidden, nothing is taken: a raid party may bring the same fighter twice). The open seats are one Invite row under the cards, so the players' cards keep their size on a phone. The raid's rules sit under it (a solo self-revive or none, standing near allies revives, raids don't move PvP rating; the Spire: a self-revive a floor, cleared floors are saved).
+- The other side's place ("You face") holds the boss in its own colour (rule 3: a boss's colour, the Spire's violet), with its element, stars and how to win, then "Good picks here": the fighters with a trick against it (`RAID_BOSS_PERKS`), each a button that puts that fighter on show. The Spire's floors are echoes of every kit, so it lists none.
+- In the middle, the fighters with a trick wear a star in the boss's colour on their tile, and the fighter on show says its trick under its role. Lock in is Ready, as in PvP. `raid-pick.ts` builds the boss's side.
 
 **Layout.** The pattern is the one team games share, but the art is our own:
 
