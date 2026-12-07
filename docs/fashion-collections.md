@@ -799,6 +799,25 @@ Only these three champions load a hat texture (`partsFor` in
 `animation/assets.ts`). Hip pieces never go on a head layer: the Cinder
 Buccaneer's lantern rides the torso on the scarf layer.
 
+## Back pieces over a spinning ring
+
+Auralynx's `wings` layer is not wings: it is its aura ring, which the
+battle rig, the Lobby, the Shop preview and its equipped portraits spin
+(`auraRingAngle` in `animation/rig.ts`, `fighter-aura-ring` in
+`style.css`). A skin's back pieces drawn on `wings` spun with it: the
+Spectral Warden's cape and Stage III sword fan, the Prism Mech's pack
+(owner, 7 Dec). For these champions (`SPINNING_WINGS` in
+`creature-design.ts`) a skin's pieces on `wings` go on a `backpiece`
+layer instead (`skinPieceLayer`): behind the body and legs in front and
+in profile, on the back under the ring from behind, moving, leaning and
+breathing with the torso on its joint and never turning. Draw back pieces
+on `wings` as for every champion; the move is automatic. A skin's pattern
+on `wings` still paints the ring itself. Only these champions load a
+back piece texture (`partsFor`). `tests/unit/spinning-wings.test.ts` and
+`tests/visual/auralynx-backpiece.spec.ts` check it; a champion whose own
+`wings` layer starts spinning joins `SPINNING_WINGS` (the unit test
+fails until it does).
+
 ## Body colours
 
 Every Legendary and modern Epic collection (Nova Vanguard, Sky Pirates,

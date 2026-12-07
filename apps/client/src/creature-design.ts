@@ -50,7 +50,13 @@ export type CreaturePart =
    * yuzu): it rides the head rigidly instead, so a hat or band never
    * flickers, sways or rocks with the crest (see ANIMATED_CRESTS).
    */
-  | "hat";
+  | "hat"
+  /**
+   * A skin's back piece (a cape, a pack, a fan of swords) on a champion whose
+   * own "wings" layer spins (SPINNING_WINGS): it sits behind the body without
+   * turning, so only the champion's ring goes round.
+   */
+  | "backpiece";
 /**
  * Champions whose head-top piece animates on its own in the rig. A skin's
  * pieces on that layer go on the "hat" layer instead, which follows the head
@@ -61,9 +67,31 @@ export const ANIMATED_CRESTS = new Set<CharacterId>([
   "terradon",
   "sunbara",
 ]);
+/**
+ * Champions whose "wings" layer is not wings but a ring the rig and the
+ * portraits spin (Auralynx's aura ring: animation/rig.ts, style.css
+ * fighter-aura-ring). A skin's pieces on that layer go on the "backpiece"
+ * layer instead, behind the body and still, so a cape or a pack never turns
+ * with the ring.
+ */
+export const SPINNING_WINGS = new Set<CharacterId>(["auralynx"]);
+/** The layer a skin's piece drawn for `own` goes on, for this champion. */
+export function skinPieceLayer(
+  id: CharacterId,
+  own: CreaturePart,
+  svg = "",
+): CreaturePart {
+  // Headwear rides the head, not an animated crest; a piece that is the
+  // crest itself (a flame a design redraws) is marked data-crest.
+  if (own === "flame" && ANIMATED_CRESTS.has(id) && !svg.includes("data-crest"))
+    return "hat";
+  if (own === "wings" && SPINNING_WINGS.has(id)) return "backpiece";
+  return own;
+}
 export const creatureParts: CreaturePart[] = [
   "tail",
   "wings",
+  "backpiece",
   "legL",
   "legR",
   "body",
@@ -88,6 +116,7 @@ const FACE = { s: 1.17, cx: 100, cy: 118 },
 export const PROPORTIONS: Record<CreaturePart, typeof FACE> = {
   tail: FRAME,
   wings: FRAME,
+  backpiece: FRAME,
   legL: FRAME,
   legR: FRAME,
   body: FRAME,
@@ -524,6 +553,7 @@ export function creatureLayers(
   const layers: Record<CreaturePart, string> = {
     tail: "",
     wings: "",
+    backpiece: "",
     legL: paw(80, 160),
     legR: paw(120, 160),
     body: `${e(100, 138, 30, 28)}${e(100, 143, 18, 19, pearl)}${highlight(80, 124, 18)}`,
@@ -1241,14 +1271,9 @@ function dressLayers(
   ];
   for (const a of extras)
     for (const [own, svg] of accessorySvg(a, id, dir, p)) {
-      // Headwear rides the head, not an animated crest; a piece that is the
-      // crest itself (a flame a design redraws) is marked data-crest.
-      const part =
-        own === "flame" &&
-        ANIMATED_CRESTS.has(id) &&
-        !svg.includes("data-crest")
-          ? "hat"
-          : own;
+      // Headwear rides the head, not an animated crest; a back piece never
+      // spins with a ring (skinPieceLayer).
+      const part = skinPieceLayer(id, own, svg);
       // A piece marked UNDER (a pack, hanging sleeves) goes behind the part.
       const under = svg.startsWith(UNDER);
       const g = `<g class="skin-accessory skin-${a}">${under ? svg.slice(UNDER.length) : svg}</g>`;
@@ -1256,7 +1281,7 @@ function dressLayers(
     }
   if (art.mythic)
     for (const [own, svg] of awakeningSvg(art.mythic, stage, id, dir, p)) {
-      const part = own === "flame" && ANIMATED_CRESTS.has(id) ? "hat" : own;
+      const part = skinPieceLayer(id, own, own === "flame" ? "" : svg);
       layers[part] += `<g class="skin-awakening">${svg}</g>`;
     }
   for (const [part, keep] of kept) layers[part] += keep;
@@ -1313,7 +1338,7 @@ export function creatureSvgRenderer(
     [...order].reverse().findIndex((p) => FACE_PARTS.includes(p));
   const lowerParts: CreaturePart[] =
     dir === "down"
-      ? ["tail", "wings", "legL", "legR", "body", "armL", "armR"]
+      ? ["tail", "wings", "backpiece", "legL", "legR", "body", "armL", "armR"]
       : order.slice(0, firstFace).filter((p) => p !== "scarf");
   const faceParts: CreaturePart[] | null =
     dir === "down" ? null : order.slice(firstFace, lastFace + 1);

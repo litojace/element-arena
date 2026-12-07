@@ -43,6 +43,7 @@ const FACE: readonly CreaturePart[] = ["head", "ears", "eyes", "flame", "hat"];
 const ORDER: readonly CreaturePart[] = [
   "tail",
   "wings",
+  "backpiece",
   "legL",
   "legR",
   "body",
@@ -457,7 +458,12 @@ export function drawPlazaRig(
       const lift =
         p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
       g.translate(tx(p.jx), ty(p.jy) - lift * R);
-      const turn = p.part === "scarf" ? 0 : pose[p.part as EmoteJoint];
+      // A back piece (creature-design SPINNING_WINGS) turns with the body,
+      // on the body's joint.
+      const turn =
+        p.part === "scarf"
+          ? 0
+          : pose[(p.part === "backpiece" ? "body" : p.part) as EmoteJoint];
       if (turn) g.rotate(turn);
       if (p.part === "wings" && pose.flap) g.scale(1 + pose.flap, 1);
     }

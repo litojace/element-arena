@@ -79,6 +79,9 @@ export function profilePartOrder(
     return [
       "tail",
       ...(id === "mystowl" ? [] : (["wings"] as CreaturePart[])),
+      // A skin's back piece on a spinning ring (SPINNING_WINGS): behind the
+      // body, in front of the ring.
+      "backpiece",
       "armL",
       "legL",
       "legR",
@@ -98,6 +101,7 @@ export function profilePartOrder(
       ...lower,
       "tail",
       ...face.filter((p) => p !== "flame"),
+      "backpiece",
       "wings",
       "flame",
       "hat",
@@ -105,7 +109,9 @@ export function profilePartOrder(
     ];
   // From behind, the tail is the nearest part: it grows from the lower back
   // over the body, the wings and, where it curls up beside it, the head.
-  return [...lower, "wings", ...face, "hat", "scarf", "tail"];
+  // A back piece on a spinning ring (SPINNING_WINGS) is worn on the back,
+  // nearer than the ring floating behind it: it goes under the ring.
+  return [...lower, "backpiece", "wings", ...face, "hat", "scarf", "tail"];
 }
 interface ProfileDrawing {
   palette: Palette;
@@ -331,6 +337,7 @@ export function creatureProfile(
   const profiles: Record<CreaturePart, string> = {
     tail: "",
     wings: "",
+    backpiece: "",
     legL: leg(back ? 82 : 89, 11),
     legR: leg(back ? 118 : 112, 13),
     body: `${e(100, 121, 20, 17)}${e(back ? 100 : 102, back ? 139 : 141, back ? 29 : 27, back ? 29 : 27)}${back ? "" : e(94, 144, 16, 20, pearl)}${shine(back ? 81 : 88, 127, 14)}`,
