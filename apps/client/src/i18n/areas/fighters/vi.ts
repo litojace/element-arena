@@ -202,7 +202,7 @@ const lines: Lines<typeof fighters> = {
   "fighters.play.ultimateTitle": "Tuyệt chiêu (Giai đoạn III)",
   "fighters.yourLook": "Đồ của bạn",
   "fighters.yourLook.title": "Về bộ đồ bạn đang mặc",
-  "fighters.state.equipped": "Đang mặc",
+  "fighters.state.equipped": "Đã trang bị",
   "fighters.state.yoursTrying": "Của bạn · đang thử",
   "fighters.state.trying": "Đang thử",
   "fighters.compare": "Giữ để so",
