@@ -162,11 +162,18 @@ lifted every pet a pixel or two off its shadow.
   - **Sproutling flies, all the time** (owner, 6 Dec: "cho nó bay hẳn luôn
     với cử động riêng hợp với năng lực bay"). It hovers about 5 px up
     (`PET_FLIGHT.hoverHeight`, ×0.85) even while its person stands, with a
-    slow bob, the two leaves of its sprout opening and closing like little
-    wings and a gentle sway; while they go it rises to about 7 px, its
-    leaves beating fast, leaning into it. Its arms stay tucked at its sides:
-    on 6 Dec they beat as its wings, and up and down they read as arms
-    waving (owner, 7 Dec: "lộ 2 cánh tay lúc đập tay lên xuống"). It never lands, so it never squashes on landing. Until
+    slow bob, its two leafy arms raised as wings at its sides, beating
+    slowly between straight out and up, and a gentle sway; while they go it
+    rises to about 7 px, its wings beating fast, leaning into it. From the
+    side both wings rise from its back, the near one over its outline; from
+    the front they stay behind its body however high they rise, so only
+    the leaf past its outline shows (owner, 7 Dec: "giấu phía sau body
+    đi"; `PetAnimator.wings`, `partsInOrder`). The
+    wings never drop below its shoulders: on 6 Dec they swung down from
+    hanging and read as arms waving (owner, 7 Dec: "lộ 2 cánh tay lúc đập
+    tay lên xuống"), and #1029 then tucked the arms and beat the sprout's
+    leaves instead, but the owner wanted wings at its sides ("t vẫn muốn
+    sprout đập cánh bay"). It never lands, so it never squashes on landing. Until
     6 Dec it flew only while its person moved and landed when they stopped.
   - **Quillpup walks** (owner, 6 Dec: "hồi bữa t bảo cho pet nhím bay, thôi
     giờ cho nó chạy ở dưới như rùa đi, vì nhím sao mà bay đc"). It flew
