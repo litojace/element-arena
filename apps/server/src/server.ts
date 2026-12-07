@@ -140,6 +140,7 @@ import {
   BotBrain,
   BOT_DIFFICULTIES,
   BOT_LABELS,
+  FILL_BOT_LEVEL,
   type BotDifficulty,
 } from "./bot.js";
 import { APP_STORE_URL, appStoreLookup } from "./app-store.js";
@@ -230,14 +231,6 @@ const INTRO_CHECK_MS = 1500;
 /** Six-character room codes: no 0/O or 1/I, so a code read aloud works. */
 const ROOM_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const BOT_COLORS = { easy: "#65d38a", normal: "#7ff3ff", hard: "#ff697f" };
-/**
- * Every bot that fills a seat plays at Hard (owner, 7 Dec 2026): Quick
- * Match's 1v1 stand-in, the seats a 2v2 or Free-for-all search leaves, and
- * the empty seats of a listed or a Roulette room. The server decides, so a
- * level an older client sends for these is ignored. Only a bot match the
- * player starts from the menu (AI mode) plays the level they chose.
- */
-const FILL_BOT_LEVEL: BotDifficulty = "hard";
 import {
   createAccountProvider,
   authorize,

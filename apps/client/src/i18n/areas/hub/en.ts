@@ -393,6 +393,9 @@ export const hub = {
   "hub.world.plaza": "Plaza",
   "hub.world.failed":
     "Couldn't load the {name}. Check your connection, then reload.",
+  "hub.cover.plaza": "Off to the Plaza…",
+  "hub.cover.lobby": "Back to your den…",
+  "hub.cover.aria": "Loading",
   "hub.world.loading": "Loading the {name}…",
   "hub.world.reload": "Reload",
   "hub.scenes.aria": "Scene",

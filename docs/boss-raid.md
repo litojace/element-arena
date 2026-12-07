@@ -155,7 +155,7 @@ The other bosses' tricks are listed in their sections above and in [raid-roster-
 
 - **Team signals:** *Stack on me*, *Revive me* and *Bait here*, from the buttons on the left of the arena or the **Z**, **X** and **C** keys (when those keys aren't bound to anything). A marker appears over your head for a few seconds and teammates see it in the callout line. One signal per second.
 - **What downed you:** the downed banner names the attack that downed you and how to avoid it. A lost run's result screen gives the tip for the attack that downed the team most.
-- **Stand-ins:** if a raider disconnects mid-run while at least one other player is still connected, an AI plays their champion (dodging telegraphs, stacking for meteors, reviving allies) until they reconnect, instead of pausing everyone. A solo raid still pauses. If they don't return in time, their seat is dropped as before.
+- **Stand-ins:** if a raider disconnects mid-run while at least one other player is still connected, an AI plays their champion at Hard (`FILL_BOT_LEVEL`, since 7 Dec 2026; it was Normal, and the Spire keeps Normal) (dodging telegraphs, stacking for meteors, reviving allies) until they reconnect, instead of pausing everyone. A solo raid still pauses. If they don't return in time, their seat is dropped as before.
 
 ## Rewards and records
 
