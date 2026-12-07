@@ -381,9 +381,13 @@ Every claim was checked against main, not against the page's last round:
 - **Pictures retaken on main**, after the champions' and pets' lines went
   to 0.8 (6 Dec), 30% more health in PvP (#979: eight health segments, not
   six) and the feet in the middle of their shadow: the four modes, the
-  seven raid fights (`scenes.spec.ts`, `make-scenes.py`, same frames and
-  crops), and the Mobile phone's raid, Plaza and 2v2 (from the README's
-  pictures of 6 Dec).
+  seven raid fights (`scenes.spec.ts`, `make-scenes.py`), and the Mobile
+  phone's raid, Plaza and 2v2 (from the README's pictures of 6 Dec). The
+  modes keep their frames and crops. The raid courts were redesigned, so the
+  old frames missed the boss's attack (Inkpurr had walked out of the
+  picture): Cragmuff (its red ring), Inkpurr (face up, ink hands rising from
+  the marked tiles) and Lumiwick (bursting into flame) were picked again
+  from a sheet of frames; Tidelotl's and Inkpurr's alt text follow.
 
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 

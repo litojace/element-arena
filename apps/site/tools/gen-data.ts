@@ -129,12 +129,12 @@ const RAID_ART: Record<
   tidewyrm: {
     side: "left",
     face: 50,
-    alt: "Tidelotl leaps out of the water with a wave as the climbers scatter",
+    alt: "Tidelotl leaps from the pool in the middle of the court as its cone of water sweeps toward the climbers",
   },
   gloomshade: {
     side: "right",
     face: 50,
-    alt: "Inkpurr splits into three ink copies among the climbers",
+    alt: "Inkpurr looms over the climbers as ink hands rise from the red-marked tiles",
   },
   somnara: {
     side: "left",
