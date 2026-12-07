@@ -101,14 +101,15 @@ function track() {
       // A fighter look's Plaza sprite, baked once the first time that look
       // is seen (plaza-sprite.ts), counted to wait for the baking to end.
       if (at.includes("plaza-sprite")) w.__sprites = (w.__sprites ?? 0) + 1;
-      // A Plaza fighter's emote rig (plaza-rig.ts) is the same kind of
-      // cache: painted part by part in quiet moments the first time that
-      // look plays an emote on a visit, kept (at most 24), freed when the
-      // Plaza closes. So a townsperson waving hello as you come back paints
-      // one, whenever their walk brings them near: on CI 14 to 28 canvases
-      // in the 2.5 s window, locally 5 to 48, on main as on this branch
-      // (4 Dec 2026). Not frame-after-frame pictures; they still count as
-      // held, so the rounds below still catch a pile.
+      // A Plaza fighter's rig (plaza-rig.ts: you and the nearest few walk,
+      // breathe and emote on it) is the same kind of cache: painted part by
+      // part in quiet moments the first time a look shows in a view, kept
+      // (at most 40) across visits. A look met for the first time as you
+      // come back paints one, whenever their walk brings them near. Not
+      // frame-after-frame pictures; they still count as held, so the
+      // rounds below still catch a pile. Counted (__rigs) to show a Plaza
+      // seen before repaints none of yours.
+      if (at.includes("plaza-rig")) w.__rigs = (w.__rigs ?? 0) + 1;
       if (!at.includes("fighter-prepaint") && !at.includes("plaza-rig")) {
         made++;
         from.push(at.replace(/\s+/g, " ").trim());
@@ -239,6 +240,8 @@ test("switching Lobby and Plaza many times piles nothing up", async ({
   // The Lobby's own loops: the most any window saw.
   const beforeLoops = await loops(page, "most");
   // Standing on the Plaza (seen before) makes no pictures frame after frame.
+  const rigs = () => page.evaluate(() => (window as any).__rigs ?? 0);
+  const rigsBefore = await rigs();
   await go(page, "plaza");
   // Each townsfolk look is baked into a sprite (two canvases, full and
   // flat) once, the first time it is seen: 13 looks over this test. On a
@@ -261,6 +264,13 @@ test("switching Lobby and Plaza many times piles nothing up", async ({
     )
     .toBe(0);
   const plaza = await held(page, 2500);
+  // Your own fighter's rig (three views) was painted on the first visits
+  // and kept: coming back paints at most the odd townsperson met for the
+  // first time near you, never all of yours again (each look and view is
+  // 15 to 40 canvases).
+  const rigsPainted = (await rigs()) - rigsBefore;
+  if (process.env.LEAK_MEASURE)
+    console.log(`PLAZA made ${plaza.made} rigsPainted ${rigsPainted}`);
   await go(page, "lobby");
   for (let i = 0; i < 8; i++) await round();
   await page.waitForTimeout(GROUND_RELEASE_MS);
@@ -274,6 +284,7 @@ test("switching Lobby and Plaza many times piles nothing up", async ({
       plaza,
       after,
       loops: { before: beforeLoops.reads, after: afterLoops.reads },
+      rigsPainted,
     }),
   });
   expect(
