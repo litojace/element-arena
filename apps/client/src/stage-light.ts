@@ -1,3 +1,5 @@
+import { STAGE_FLOOR_Y } from "./ground";
+
 /**
  * The preview windows' spotlight (owner's choice, option C, 6 Nov 2026;
  * docs/ui-remodel/spotlight/options.html): no beam, a glow in the fighter's
@@ -14,7 +16,7 @@
 
 /** Where the fighters' feet are in the art's source units (their contact
  * shadow's centre: creature-design draws it at y ≈ 171–177). */
-const FEET = { x: 100, y: 172 } as const;
+const FEET = { x: 100, y: STAGE_FLOOR_Y } as const;
 
 /**
  * A Legendary's halo (the fitting room's stage, fitting-room.css "the stage

@@ -12,9 +12,11 @@ import { loadRigTextures, setRigTextureScale } from "./animation/rig-textures";
 import { SKINS } from "./animation/cosmetics";
 import { DRAWN_ENTRANCES, drawCollectionAura } from "./skins/collection-fx";
 import { auraScale as auraSizeFor } from "./aura-size";
-import { menuShadow } from "./fighter-art";
+import { liftedViewBox, menuShadow, stageLift } from "./fighter-art";
 import {
   MENU_GROUND_FLAT,
+  LOBBY_FLOOR_Y,
+  STAGE_FLOOR_Y,
   groundDrop,
   menuFootprint,
   menuFootprintScale,
@@ -107,6 +109,16 @@ export function mountShopPreview(
   let panel: HTMLElement;
   let host: HTMLElement;
   let champion: CharacterId;
+  /** How far the fighter is raised onto its stage's floor line (art
+   * units): the Lobby's shadows, or the stage light's rings elsewhere
+   * (ground.ts). Its floor and aura stay on that line. */
+  const raise = () =>
+    champion
+      ? stageLift(
+          champion,
+          placement === "lobby" ? LOBBY_FLOOR_Y : STAGE_FLOOR_Y,
+        )
+      : 0;
   let id: string;
   let worn: SkinLook | null;
   let piece: { slot: string } | undefined;
@@ -255,17 +267,22 @@ export function mountShopPreview(
     }
     // The still fighter and the stage light (stage-light.ts) follow the
     // camera's frame, so the light's disc stays under the rig's feet.
-    if (!selection)
-      for (const part of [
-        ":scope > .stage-light",
-        ".shop-preview-fallback > svg",
-      ])
-        host
-          .querySelector(part)
-          ?.setAttribute(
-            "viewBox",
-            previewViewBox(action, viewportHeight, topBand, sideZoom()),
-          );
+    // The still fighter is raised onto the light's floor as the rig is
+    // (fighter-art.ts stageLift); the light stays.
+    if (!selection) {
+      const frame = previewViewBox(
+        action,
+        viewportHeight,
+        topBand,
+        sideZoom(),
+      );
+      host
+        .querySelector(":scope > .stage-light")
+        ?.setAttribute("viewBox", frame);
+      host
+        .querySelector(".shop-preview-fallback > svg")
+        ?.setAttribute("viewBox", liftedViewBox(frame, raise()));
+    }
     scene.paintFloor();
     dirty = true;
     syncLoop();
@@ -694,11 +711,14 @@ export function mountShopPreview(
       // an art unit at half the framing's scale.
       const art = framing.scale / 2,
         width = 2 * menuFootprint(champion) * art;
+      // The rig stands raised onto the stage's floor line (stageLift), so
+      // its ground lies there too: the standard feet line, moved only by
+      // how far that line lies from it.
       this.floor
         .fillStyle(0x040d20, 0.4)
         .fillEllipse(
           framing.x,
-          feet + groundDrop(champion) * art,
+          feet + (groundDrop(champion) - raise()) * art,
           width,
           width * MENU_GROUND_FLAT,
         );
@@ -766,12 +786,12 @@ export function mountShopPreview(
         // the size is the game's one aura size (aura-size.ts), against this
         // fighter's shadow.
         auraX = (shadow.cx + 20) * 2;
-        auraY = (shadow.cy + 40) * 2;
+        auraY = (shadow.cy - raise() + 40) * 2;
         auraScale = auraSizeFor(2) * menuFootprintScale(champion);
         lift = 0;
       } else {
         // The Shop's stage: the same ground point and footprint.
-        auraY += (groundDrop(champion) * framing.scale) / 2;
+        auraY += ((groundDrop(champion) - raise()) * framing.scale) / 2;
         auraScale *= menuFootprintScale(champion);
       }
       this.aura.setScale(auraScale);
@@ -793,7 +813,17 @@ export function mountShopPreview(
       // The Lobby's canvas edges: particles fade out before them.
       rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
-      rig.render(pose, x, y, clock, 1, paused && motion.matches);
+      // Raised or lowered onto the stage's floor line (fighter-art.ts
+      // stageLift), as its still art is: the rig draws an art unit at half
+      // the framing's scale.
+      rig.render(
+        pose,
+        x,
+        y - (raise() * framing.scale) / 2,
+        clock,
+        1,
+        paused && motion.matches,
+      );
       if (!drawn) {
         drawn = true;
         const selected = revision;
