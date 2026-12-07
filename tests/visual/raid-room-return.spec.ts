@@ -100,6 +100,7 @@ for (const viewport of [
       await prepareRaid(page);
       await page.click('[data-ui-raid-play="solo"]');
       await page.click('[data-raid-start="solo"]');
+      await page.click("[data-ui-confirm-ok]");
       await pushUntilBattle(page);
       await page.click("#battle-menu");
       await page.evaluate(() => {

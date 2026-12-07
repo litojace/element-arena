@@ -13,7 +13,9 @@ const showAll = (page: Page) =>
     const m = b("missions");
     Object.assign(m, { hidden: false, textContent: "" });
     m.classList.add("is-dot");
-    const r = b("raids");
+    // News (violet ✦): no badge carries it on the Lobby today (the Spire's
+    // moved to PLAY's tile, 6 Dec 2026); Ranks' slot shows the style.
+    const r = b("ranks");
     Object.assign(r, { hidden: false, textContent: "" });
     r.classList.add("is-new");
     const c = document.querySelector<HTMLElement>(".chat-unread")!;
@@ -76,7 +78,7 @@ for (const size of [
       expect(s.image, selector).toBe("none"); // no gloss
       expect(s.shadow, selector).toContain("1.5px"); // the ink edge
     }
-    const news = await look(page, '[data-badge-for="raids"]');
+    const news = await look(page, '[data-badge-for="ranks"]');
     expect(news.radius).toBe("0px");
     expect(news.bg).not.toEqual(hot);
     expect(news.image).toBe("none"); // no glow gradient

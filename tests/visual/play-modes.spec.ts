@@ -280,7 +280,9 @@ for (const size of SIZES)
       await expect(page.locator(".play-modes .pm-card")).toHaveCount(0);
       const invite = page.locator(".play-modes [data-play-invite]");
       await expect(invite).toBeVisible();
-      await expect(page.locator('.play-modes [data-play="room"]')).toBeVisible();
+      await expect(
+        page.locator('.play-modes [data-play="room"]'),
+      ).toBeVisible();
       await settle(page);
       const m = await measure(page);
       expect(m.tiles.map((t) => t.id)).toEqual(["room"]);

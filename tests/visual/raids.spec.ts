@@ -250,15 +250,21 @@ for (const size of SIZES)
       await expect(room.locator("[data-raid-card]")).toHaveCount(3);
       await room.locator('[data-ui-raid-filter="all"]').click();
 
-      // A boss page: the art on the stage, four seats, friends to invite.
+      // A boss page: the art on the stage, then Solo's rules (it opened
+      // from PLAY's Solo tab); no invite list (6 Dec 2026: friends are
+      // invited from PLAY's Party tab).
       await room.locator('[data-raid-card="grumblecrag"]').click();
       await expect(room).toHaveAttribute("data-raid-mode", "boss");
       await expect(room.locator(".rh-stage-name")).toHaveText("Cragmuff");
-      await expect(room.locator(".rh-seat")).toHaveCount(4);
-      await expect(room.locator(".rh-seat.is-open")).toHaveCount(3);
-      await expect(room.locator('[aria-label="Invite Kai"]')).toBeEnabled();
-      await expect(room.locator('[aria-label="Invite Mina"]')).toBeDisabled();
-      await expect(room.locator(".rh-friend")).toHaveCount(3);
+      await expect(room.locator('[data-raid-how="solo"]')).toBeVisible();
+      await expect(room.locator(".rh-friend, [data-raid-invite]")).toHaveCount(
+        0,
+      );
+      // With party: who plays and the party's rules, in the same place.
+      await room.locator('[data-ui-raid-play="party"]').click();
+      await expect(room.locator('[data-raid-how="party"]')).toBeVisible();
+      await expect(room.locator(".rh-seat")).toHaveCount(1);
+      await room.locator('[data-ui-raid-play="solo"]').click();
       // Every fighter with a trick against Grumblecrag.
       await expect(room.locator(".rh-pick")).toHaveCount(
         Object.keys(raidPerksOf("grumblecrag")).length,
@@ -443,38 +449,22 @@ for (const size of SIZES)
     }
   });
 
-test("Start raid and Invite go to the game's own calls", async ({ page }) => {
+test("Start raid goes to the game's own calls, solo after its confirm", async ({
+  page,
+}, info) => {
   await withRaids(page);
   const errors = await openLobby(page);
   await page.evaluate(() => {
     const w = window as any;
     w.__events = [];
-    const watched = ["party-invite", "create", "select", "ready"];
+    const watched = ["create", "select", "ready"];
     w.__emit = (ev: string) => watched.includes(ev) && w.__events.push(ev);
-    w.__reply = (ev: string, data: any) =>
-      ev !== "party-invite"
-        ? { ok: false, error: "Offline harness" }
-        : data.playerId === "f1"
-          ? { ok: true }
-          : { ok: false, error: "Rae can't join a party right now." };
+    w.__reply = () => ({ ok: false, error: "Offline harness" });
   });
   const events = () => page.evaluate(() => (window as any).__events);
   await openRaidHall(page);
   const room = page.locator(".rh-room");
   await room.locator('[data-raid-card="grumblecrag"]').click();
-  // Invite: the button says Invited once the server agrees; a refusal is
-  // shown with its reason and the button comes back.
-  await room.locator('[aria-label="Invite Kai"]').click();
-  await expect(room.locator('[aria-label="Invited Kai"]')).toBeDisabled();
-  await room.locator('[aria-label="Invite Rae"]').click();
-  await expect(room.locator(".rh-status")).toHaveText(
-    "Rae can't join a party right now.",
-  );
-  await expect(room.locator('[aria-label="Invite Rae"]')).toBeEnabled();
-  expect(await events()).toEqual(["party-invite", "party-invite"]);
-  // An open seat leads to the invite list.
-  await room.locator("[data-raid-open-seat]").first().click();
-  await expect(room.locator('[aria-label="Invite Rae"]')).toBeFocused();
   // The Party tab's attack strip opens the Attacks tab on that attack.
   await room.locator('[data-ui-raid-tab="party"]').click();
   const strip = room.locator("[data-raid-attack-go]").nth(2);
@@ -496,7 +486,21 @@ test("Start raid and Invite go to the game's own calls", async ({ page }) => {
     (window as any).__room("raid", { boss: "grumblecrag" });
     (window as any).__events = [];
   });
+  // Solo asks once, with the boss's tips and the revive rule; Cancel
+  // starts nothing.
   await room.locator('[data-raid-start="solo"]').click();
+  const ask = page.locator("[data-ui-confirm]");
+  await expect(ask).toBeVisible();
+  await expect(ask.locator('[data-solo-start="raid"] li')).toHaveCount(3);
+  await expect(ask.locator(".solo-start-rule")).toContainText("self-revive");
+  await expect(ask.locator(".ui-btn.is-primary")).toHaveText("Start");
+  await snap(page, info, "raid-solo-confirm-1280x720");
+  await ask.locator("[data-ui-cancel]").click();
+  await expect(ask).toHaveCount(0);
+  await expect(room).toBeVisible();
+  expect(await events()).toEqual([]);
+  await room.locator('[data-raid-start="solo"]').click();
+  await page.locator("[data-ui-confirm-ok]").click();
   await expect(room).toHaveCount(0);
   await expect
     .poll(async () => (await events()).slice(0, 3))
@@ -523,14 +527,13 @@ test("a party's leader raids with it; a member waits for the leader", async ({
       [ME, PAL, leader],
     );
   await party(ME);
-  // A party folds the rail: the first tap opens it over the stage, the
-  // second opens Raids.
-  await openRaidHall(page);
-  await expect(page.locator(".lobby-layer")).toHaveClass(/is-rail-open/);
+  // In a party PLAY opens on Party; its Raids tile opens the page on
+  // Party: the party's seats and rules, Solo off.
   await openRaidHall(page);
   const room = page.locator(".rh-room");
   await room.locator('[data-raid-card="grumblecrag"]').click();
-  await expect(room.locator(".rh-seat:not(.is-open)")).toHaveCount(2);
+  await expect(room.locator('[data-raid-how="party"]')).toBeVisible();
+  await expect(room.locator(".rh-seat")).toHaveCount(2);
   await expect(room.locator(".rh-seat").nth(1)).toContainText("Pal");
   await expect(room.locator('[data-ui-raid-play="solo"]')).toBeDisabled();
   await expect(room.locator('[data-raid-start="party"]')).toBeEnabled();

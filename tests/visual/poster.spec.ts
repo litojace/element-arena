@@ -413,12 +413,11 @@ for (const size of [
             };
           }),
         );
-      expect(rail).toHaveLength(6);
-      // Shop, Raids, Missions and Ranks open by level; Fighters and Friends
-      // never lock.
+      expect(rail).toHaveLength(5);
+      // Shop, Missions and Ranks open by level; Fighters and Friends never
+      // lock. (Raids open from PLAY since 6 Dec 2026.)
       expect(rail.filter((b) => b.pill).map((b) => b.action)).toEqual([
         "shop",
-        "raids",
         "missions",
         "ranks",
       ]);

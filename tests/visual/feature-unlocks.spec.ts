@@ -96,7 +96,6 @@ for (const size of SIZES) {
       // The side systems wear the padlock with their level; playing,
       // fighters and friends never do.
       for (const [action, level] of [
-        ["raids", 2],
         ["missions", 3],
         ["shop", 5],
         ["ranks", 6],
@@ -181,9 +180,9 @@ for (const size of SIZES) {
       await snap(page, info, `locks-lobby-${name}`);
 
       // A tap on a locked button says when it opens, and opens nothing.
-      await rail("raids").click();
+      await rail("missions").click();
       await expect(page.locator("#toast")).toContainText(
-        "Boss Raids open at Lv 2",
+        "Daily Missions open at Lv 3",
       );
       await expect(page.locator(".ui-panel")).toHaveCount(0);
       await snap(page, info, `locks-toast-${name}`);
@@ -290,8 +289,10 @@ for (const size of SIZES) {
         await expect(
           page.locator(`.play-modes .pm-card[data-play="${id}"]`),
         ).not.toHaveAttribute("aria-disabled", "true");
-      for (const id of ["practice", "room"])
-        await expect(tile(id)).not.toHaveAttribute("aria-disabled", "true");
+      await expect(tile("practice")).not.toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
       await expect(page.locator(".play-modes .pm-bots")).not.toHaveAttribute(
         "aria-disabled",
         "true",

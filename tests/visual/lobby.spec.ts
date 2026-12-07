@@ -295,6 +295,13 @@ for (const view of [
         44,
       );
       // The last choice is reachable (scrolled to, if the screen scrolls).
+      // Rooms is on the Party tab (6 Dec 2026): Solo's last tile is the
+      // Spire.
+      await expect(page.locator(".play-modes .pm-tile").last()).toHaveAttribute(
+        "data-play",
+        "spire",
+      );
+      await page.click('.play-modes [data-play-tab="party"]');
       const last = page.locator(".play-modes .pm-tile").last();
       await expect(last).toHaveAttribute("data-play", "room");
       await last.click();
@@ -309,15 +316,16 @@ for (const view of [
 }
 
 // The rail keeps 12px under the player card (its frame's star row hangs
-// below the card) and runs down to PLAY's bottom line: six buttons, each a
-// finger (44 pt) tall, on the shortest phone too.
+// below the card) and runs down to PLAY's bottom line: five buttons (Raids
+// moved to PLAY on 6 Dec 2026), each a finger (44 pt) tall, on the
+// shortest phone too.
 for (const view of [
   { width: 932, height: 430, inset: { left: 59, right: 59, bottom: 21 } },
   { width: 852, height: 393, inset: { left: 59, right: 59, bottom: 21 } },
   { width: 667, height: 375, inset: null },
   { width: 1024, height: 768, inset: null },
 ]) {
-  test(`the rail's six buttons are a finger tall at ${view.width}x${view.height}`, async ({
+  test(`the rail's five buttons are a finger tall at ${view.width}x${view.height}`, async ({
     browser,
   }) => {
     const touch = view.width < 1100;
@@ -355,7 +363,7 @@ for (const view of [
       const heights = await page
         .locator(".lobby-rail button")
         .evaluateAll((bs) => bs.map((b) => b.getBoundingClientRect().height));
-      expect(heights).toHaveLength(6);
+      expect(heights).toHaveLength(5);
       for (const h of heights)
         expect(h, "a rail button's height").toBeGreaterThanOrEqual(44);
       expect(errors).toEqual([]);
@@ -586,8 +594,8 @@ test("a party shows friends beside you, and a party invitation joins it", async 
       "teams",
       "ffa",
       "roulette",
-      "practice",
-      "bot-easy",
+      "raid",
+      "spire",
       "room",
     ])
       party2[id] = await choice(page, id);
@@ -596,10 +604,14 @@ test("a party shows friends beside you, and a party invitation joins it", async 
       teams: "off: Needs a party of 4",
       ffa: "off: Needs a party of 3–4",
       roulette: "open",
-      practice: "off: Solo only · not in a party",
-      "bot-easy": "off: Solo only · not in a party",
+      raid: "open",
+      spire: "open",
       room: "open",
     });
+    // No "Solo only" tiles on Party: the solo ones live on the Solo tab.
+    await expect(
+      page.locator('.play-modes [data-play="practice"]'),
+    ).toHaveCount(0);
     await expect(page.locator('.play-modes [data-play="quick"]')).toHaveCount(
       0,
     );
@@ -1764,8 +1776,9 @@ test("on a 667x375 phone the cards' lines and the mode screen's words read in fu
           };
         }),
       );
-    // Four cards and five tiles (no Plaza tile: it is its own tab).
-    expect(fit.length).toBe(9);
+    // Solo: four cards and four tiles (no Plaza tile: it is its own tab;
+    // Rooms is on the Party tab).
+    expect(fit.length).toBe(8);
     for (const f of fit) {
       expect(f.height, f.what).toBeGreaterThanOrEqual(44);
       expect(f.inside, `${f.what}'s words inside it`).toBe(true);

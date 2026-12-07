@@ -32,6 +32,8 @@ test("the hub comes back after leaving a raid and closing Raids", async ({
     (window as any).__room("raid", { boss: "prismatail" }),
   );
   await page.click('[data-raid-start="solo"]');
+  // Solo asks once, with the tips (screens/solo-start.ts).
+  await page.click("[data-ui-confirm-ok]");
   await pushUntilBattle(page);
   await page.click("#battle-menu");
   await page.click("#exit-room");
