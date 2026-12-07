@@ -198,6 +198,13 @@ const createSchema = identitySchema
      * seats once everyone in it is ready.
      */
     random: z.literal(true).optional(),
+    /**
+     * A party's own 2v2 with fewer than four (owner, 6 Dec 2026: a party of
+     * two can play 2v2): the party on one side, and once everyone in it is
+     * ready, bots (Hard) take the other side's seats. A bot match from then
+     * on, as a Roulette room with friends is.
+     */
+    fill: z.literal(true).optional(),
   })
   .strict();
 const teamSchema = z
@@ -803,6 +810,11 @@ export function createArenaServer(
    * the party, not listed) stays ranked, as do matchmade rooms.
    */
   const customRooms = new WeakSet<Arena>();
+  /** A party's own 2v2 that bots complete once everyone is ready ("fill"). */
+  const teamFills = new WeakSet<Arena>();
+  /** In a party's own 2v2 with bots to come: the side with room, ours first. */
+  const fillSide = (arena: Arena, p: Fighter): 0 | 1 =>
+    arena.players.filter((o) => o !== p && o.team === 0).length < 2 ? 0 : 1;
   /** Password tries per account: five a minute, whichever room. */
   const passwordTries = new WindowLimits(5, 60_000);
   /**
@@ -827,6 +839,9 @@ export function createArenaServer(
         botId,
         `${names[i % Math.max(1, names.length)] ?? "Pip"} (Bot)`,
       );
+      // A party's own 2v2: the bots take the seats left on the sides, the
+      // party's side first (fillSide), so friends stay together.
+      if (teamFills.has(arena)) bot.team = fillSide(arena, bot);
       // One of each fighter a team (pick-rules.ts), and not the fighter a
       // player on its side has on show.
       const mates = arena.players.filter(
@@ -2574,6 +2589,11 @@ export function createArenaServer(
       const id = randomBytes(12).toString("hex"),
         token = randomBytes(32).toString("hex");
       arena.add(id, name);
+      // A party's own 2v2 with bots to come: the party on one side.
+      if (teamFills.has(arena)) {
+        const joined = arena.players.at(-1)!;
+        joined.team = fillSide(arena, joined);
+      }
       const profile = account()!;
       Object.assign(arena.players.at(-1)!, {
         name: profile.displayName,
@@ -3206,6 +3226,16 @@ export function createArenaServer(
         (result.data.mode !== "ffa" || result.data.arcade)
       )
         return fail(cb, "Roulette rooms are Free-for-all.");
+      // Bots complete only a party's own 2v2: its leader's, unlisted.
+      const leads = parties.of(account()!.id)?.leader === account()!.id;
+      if (
+        result.data.fill &&
+        (result.data.mode !== "teams" ||
+          result.data.arcade ||
+          listed ||
+          !leads)
+      )
+        return fail(cb, "Bots fill a party's own 2v2 room.");
       const arena =
         result.data.mode === "raid"
           ? result.data.spire !== undefined
@@ -3221,6 +3251,7 @@ export function createArenaServer(
             : new Arena(code, result.data.mode ?? "duel");
       enableCourts(arena);
       if (result.data.random) arena.mutators.add("random");
+      if (result.data.fill) teamFills.add(arena);
       if (listed) listings.set(arena, { lock, removed: new Set() });
       const party = parties.of(account()!.id);
       const partyRoom =
@@ -4008,10 +4039,11 @@ export function createArenaServer(
           seatBots(a);
           if (a.bots.size) quickRooms.set(a, "bot");
         }
-        // A Roulette room with friends: once everyone in it is ready, bots
+        // A Roulette room with friends, or a party's own 2v2 with fewer than
+        // four ("fill"): once everyone in it is ready, bots
         // take the empty seats (Hard), and it is a bot match from then on.
         if (
-          a.rule("random") &&
+          (a.rule("random") || teamFills.has(a)) &&
           !fillLevels.has(a) &&
           a.players.length < MODE_SIZE[a.mode] &&
           a.players.every((o) => o.ready && o.connected)
