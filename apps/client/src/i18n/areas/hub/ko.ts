@@ -449,5 +449,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.invite": "친구 초대",
   "hub.modes.leaveAsk.title": "파티를 나갈까요?",
   "hub.modes.leaveAsk.line": "솔로로 플레이해요. 친구들은 파티에 남아요.",
+  "hub.pick.botSeat": "봇",
+  "hub.pick.botSeatLine": "모두 준비되면 들어와요",
 };
 export default lines;

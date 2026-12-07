@@ -3398,6 +3398,11 @@ export interface Snapshot {
   listing?: { locked: boolean };
   /** A custom room a player made: its matches don't move rank. */
   unranked?: boolean;
+  /**
+   * A party's own 2v2 with fewer than four: bots take the other side's
+   * seats once everyone in it is ready (a bot match from then on).
+   */
+  botsFill?: boolean;
   activityEligible?: string[];
   arcade?: import("./arcade.js").ArcadeState;
   raid?: RaidState;

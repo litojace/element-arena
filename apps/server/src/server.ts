@@ -2096,6 +2096,8 @@ export function createArenaServer(
     const listing = listings.get(arena);
     if (listing) snapshot.listing = { locked: !!listing.lock };
     if (customRooms.has(arena)) snapshot.unranked = true;
+    if (teamFills.has(arena) && arena.phase === "lobby")
+      snapshot.botsFill = true;
     const pickEnd = pickClocks.get(arena);
     if (pickEnd !== undefined && arena.phase === "lobby")
       snapshot.pickLeft =
@@ -3230,10 +3232,7 @@ export function createArenaServer(
       const leads = parties.of(account()!.id)?.leader === account()!.id;
       if (
         result.data.fill &&
-        (result.data.mode !== "teams" ||
-          result.data.arcade ||
-          listed ||
-          !leads)
+        (result.data.mode !== "teams" || result.data.arcade || listed || !leads)
       )
         return fail(cb, "Bots fill a party's own 2v2 room.");
       const arena =

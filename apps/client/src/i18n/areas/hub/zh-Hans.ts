@@ -426,5 +426,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.invite": "邀请好友",
   "hub.modes.leaveAsk.title": "退出队伍？",
   "hub.modes.leaveAsk.line": "你将单人游玩，好友们会留在队伍里。",
+  "hub.pick.botSeat": "人机",
+  "hub.pick.botSeatLine": "全员准备后加入",
 };
 export default lines;

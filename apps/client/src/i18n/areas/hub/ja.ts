@@ -446,5 +446,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.leaveAsk.title": "パーティーを抜ける？",
   "hub.modes.leaveAsk.line":
     "ソロで遊ぶことになるよ。フレンドはパーティーに残るよ。",
+  "hub.pick.botSeat": "Bot",
+  "hub.pick.botSeatLine": "全員準備OKで参加",
 };
 export default lines;

@@ -455,4 +455,6 @@ export const hub = {
   "hub.modes.leaveAsk.title": "Leave your party?",
   "hub.modes.leaveAsk.line":
     "You'll play solo. Your friends stay in the party without you.",
+  "hub.pick.botSeat": "Bot",
+  "hub.pick.botSeatLine": "Joins when you're all ready",
 };

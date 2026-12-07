@@ -460,5 +460,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.leaveAsk.title": "¿Salir del grupo?",
   "hub.modes.leaveAsk.line":
     "Jugarás solo. Tus amigos siguen en el grupo sin ti.",
+  "hub.pick.botSeat": "Bot",
+  "hub.pick.botSeatLine": "Entra cuando estéis listos",
 };
 export default lines;

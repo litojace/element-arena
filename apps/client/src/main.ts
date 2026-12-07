@@ -1981,6 +1981,7 @@ function roomData(watch: boolean): RoomData {
     menu: roomMenuOpen,
     listed: s.listing,
     unranked: !!s.unranked,
+    botsFill: !!s.botsFill,
   };
 }
 /**

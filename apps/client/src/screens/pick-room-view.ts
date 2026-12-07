@@ -222,6 +222,10 @@ function seat(
   return `<div class="${cls}" data-room-seat="${esc(s.id)}"${s.me ? " data-me" : ""}${el}><span class="pr-seat-figure"><span class="pr-seat-art">${art}</span>${portrait}</span><span class="pr-seat-text"><b>${crown}${esc(s.name)}${s.me ? ` <small class="pr-you">${t("hub.pick.you")}</small>` : ""}</b><small class="pr-seat-fighter">${esc(sub)}</small><span class="pr-seat-row">${state(s, random)}${tokens}</span></span>${pet || (sideHasPet ? '<span class="pr-pet-space" aria-hidden="true"></span>' : "")}</div>`;
 }
 
+/** A seat a bot takes once everyone is ready (a party's own 2v2). */
+const botSeat = () =>
+  `<div class="room-seat is-open is-bot"><span class="room-plus" aria-hidden="true">${menuIcon("bot")}</span><span class="room-seat-text"><b>${t("hub.pick.botSeat")}</b><small class="ui-note">${t("hub.pick.botSeatLine")}</small></span></div>`;
+
 /** The two sides: yours first (left), then the other (right). */
 function sides(d: RoomData, pick?: PickRoomData) {
   const me = d.seats.find((s) => s.me);
@@ -236,12 +240,16 @@ function sides(d: RoomData, pick?: PickRoomData) {
       const open = Array.from(
         { length: Math.max(0, 2 - members.length) },
         (_, k) =>
-          !d.watch && me && me.team !== side && k === 0
-            ? openSeat(t("hub.room.seat.switch"), { team: side })
-            : openSeat(t("hub.room.seat.waiting"), {
-                watch: d.watch,
-                first: k === 0 && side === mine,
-              }),
+          // A party's own 2v2: a bot sits here once everyone is ready, so
+          // nobody switches over and the friends stay together.
+          d.botsFill && side !== mine
+            ? botSeat()
+            : !d.watch && me && me.team !== side && k === 0
+              ? openSeat(t("hub.room.seat.switch"), { team: side })
+              : openSeat(t("hub.room.seat.waiting"), {
+                  watch: d.watch,
+                  first: k === 0 && side === mine,
+                }),
       ).join("");
       return {
         title: TEAM_NAMES[side],

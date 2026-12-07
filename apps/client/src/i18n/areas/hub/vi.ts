@@ -450,5 +450,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.invite": "Mời bạn bè",
   "hub.modes.leaveAsk.title": "Rời tổ đội?",
   "hub.modes.leaveAsk.line": "Bạn sẽ chơi solo. Bạn bè vẫn ở lại tổ đội.",
+  "hub.pick.botSeat": "Bot",
+  "hub.pick.botSeatLine": "Vào khi cả đội sẵn sàng",
 };
 export default lines;

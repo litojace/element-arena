@@ -1879,3 +1879,15 @@
     padding-inline: 2px;
   }
 }
+
+/* A party's own 2v2 (fewer than four): the other side's seats say a bot
+   comes once everyone is ready. Words to read, not a button. */
+:root[data-ui="poster"] .pick-room .room-seat.is-open.is-bot {
+  cursor: default;
+  border-style: dotted;
+}
+:root[data-ui="poster"] .pick-room .room-seat.is-bot .room-plus svg {
+  width: 20px;
+  height: 20px;
+  color: var(--paper);
+}
