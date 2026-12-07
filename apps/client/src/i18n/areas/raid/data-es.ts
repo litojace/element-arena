@@ -309,10 +309,10 @@ const lines: Lines<typeof raidData> = {
   "raid.info.somnara.signature": "Pisa las runas que solo ve el Soñador",
   "raid.info.somnara.blurb":
     "Un baku gordito y dormilón con gorro de estrellas que merienda sueños. Un jugador ve su sueño; el equipo debe pisar las runas en orden para despertarlo.",
-  "raid.info.prismatail.epithet": "El caracol de concha prisma",
+  "raid.info.prismatail.epithet": "El caracol de caparazón prisma",
   "raid.info.prismatail.signature": "Lleva el rayo de sol a su corazón",
   "raid.info.prismatail.blurb":
-    "Un caracol presumido y brillante con concha en espiral de cristal prisma que parte la luz en arcoíris. Su corazón brilla en la espiral tras un escudo: pasad el rayo de sol de jugador en jugador hasta el corazón para romper el escudo.",
+    "Un caracol presumido y brillante con caparazón en espiral de cristal prisma que parte la luz en arcoíris. Su corazón brilla en la espiral tras un escudo: pasad el rayo de sol de jugador en jugador hasta el corazón para romper el escudo.",
   "raid.info.emberwing.epithet": "Baja el cielo",
   "raid.info.emberwing.signature": "Enciende tres braseros a la vez",
   "raid.info.emberwing.blurb":

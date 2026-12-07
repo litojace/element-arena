@@ -892,14 +892,14 @@ const lines: Lines<typeof shop> = {
   "shop.look.winter-victory.text": "Una bola de nieve se agita a tu alrededor",
   "shop.look.seaside-colours": "Colores Playa",
   "shop.look.seaside-colours.text": "Arena tibia de sol y coral",
-  "shop.look.seaside-aura": "Aura de Conchas",
+  "shop.look.seaside-aura": "Aura de Caracolas",
   "shop.look.seaside-aura.text":
-    "Conchas y estrellas de mar giran en un aro de espuma",
+    "Caracolas y estrellas de mar giran en un aro de espuma",
   "shop.look.seaside-entrance": "Entrada Castillo de Arena",
   "shop.look.seaside-entrance.text": "Sal de un castillo de arena",
-  "shop.look.seaside-frame": "Marco de Conchas",
+  "shop.look.seaside-frame": "Marco de Caracolas",
   "shop.look.seaside-frame.text":
-    "Un borde de cuerda con conchas y una estrella de mar",
+    "Un borde de cuerda con caracolas y una estrella de mar",
   "shop.look.seaside-victory": "Final Atardecer",
   "shop.look.seaside-victory.text":
     "El sol se pone sobre las olas detrás de ti",
