@@ -15,7 +15,9 @@ import { expectClearance } from "./clearance";
  * is again (a strip that changes on its own, something moving such as the
  * Lobby fighter's canvas, is skipped). Ink in
  * the 7 px strip above a box that shows once lifted and goes once its
- * words clear is what the cut took. Five screenshots a screen, however
+ * words clear is what the cut took, unless it is on the edge of ink that
+ * was there all along (a neighbour's letter, drawn a pixel aside). Five
+ * screenshots a screen, however
  * many boxes (CI's renderer is slow). Returns "box: words" for each cut,
  * and the pictures it judged.
  */
@@ -140,11 +142,16 @@ export async function marksCut(
       );
       // Pixels apart by more than a quarter of the scale in some channel
       // (smoothing alone moves a pixel by less).
-      const apart = (p: Uint8ClampedArray, q: Uint8ClampedArray, i: number) =>
+      const apart = (
+        p: Uint8ClampedArray,
+        q: Uint8ClampedArray,
+        i: number,
+        j = i,
+      ) =>
         Math.max(
-          Math.abs(p[i] - q[i]),
-          Math.abs(p[i + 1] - q[i + 1]),
-          Math.abs(p[i + 2] - q[i + 2]),
+          Math.abs(p[i] - q[j]),
+          Math.abs(p[i + 1] - q[j + 1]),
+          Math.abs(p[i + 2] - q[j + 2]),
         ) > 64;
       const k = cut.scale;
       const found: string[] = [];
@@ -174,6 +181,26 @@ export async function marksCut(
           }
         return false;
       };
+      // On the edge of ink that is there with the cut on: a pixel whose
+      // neighbour, one screen pixel away, is another colour. The strip is
+      // outside the box, so with the cut on none of the box's own words
+      // are in it: that ink is a neighbour's. CI's Chromium can draw one
+      // letter of a neighbour one screen pixel aside once the box below it
+      // is lifted (the Á of the missions card's heading, over its note:
+      // #1050), which changes only pixels on that letter's edge. A mark
+      // the cut took shows over what was flat.
+      const onEdge = (x: number, y: number) => {
+        const i = (y * cut.w + x) * 4;
+        for (let dy = -1; dy <= 1; dy++)
+          for (let dx = -1; dx <= 1; dx++) {
+            const [nx, ny] = [x + dx, y + dy];
+            if (nx < 0 || ny < 0 || nx >= cut.w) continue;
+            const j = (ny * cut.w + nx) * 4;
+            if (j >= cut.data.length) continue;
+            if (apart(cut.data, cut.data.subarray(j, j + 4), i, 0)) return true;
+          }
+        return false;
+      };
       for (const [own, s] of strips.entries()) {
         let moving = false;
         let ink = 0;
@@ -195,10 +222,12 @@ export async function marksCut(
             // along, don't count, nor their edges: CI's Chromium smooths a
             // lifted box's letters a little differently, so the edge of
             // the name over the Lobby mode's hint moved into its strip.
+            // Nor the edge of any ink there with the cut on (onEdge).
             if (
               apart(cut.data, inked.data, i) &&
               !apart(cut.data, cleared.data, i) &&
-              !nearOthersInk(x, y, own)
+              !nearOthersInk(x, y, own) &&
+              !onEdge(x, y)
             )
               ink++;
           }

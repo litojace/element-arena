@@ -2306,9 +2306,17 @@ export function openPlaza(options) {
       burst(pet.x, pet.y, 46, "✦", low ? 2 : 5, "#ffe27a", 0.5);
       return;
     }
-    const who = [...others.values()].find(
-      (b) => Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
-    );
+    // Of those standing close together, the one the tap is nearest (the
+    // middle of their body): it used to be whoever came to the Plaza
+    // first, so a townsperson strolling by took a tap on the player next
+    // to them.
+    const near = (b) => Math.hypot(b.x - w.x, b.y - b.z - 36 - w.y);
+    const who = [...others.values()]
+      .filter(
+        (b) =>
+          Math.abs(b.x - w.x) < 40 && w.y > b.y - b.z - 84 && w.y < b.y + 12,
+      )
+      .sort((a, b) => near(a) - near(b))[0];
     if (who) {
       // A finger's tap opens the card under it, and the browser's click
       // for that tap comes after: it pressed whatever button of the card
@@ -6642,9 +6650,27 @@ export function openPlaza(options) {
   setPerfSource("plaza", () =>
     running ? sceneLines("plaza", drawn, cv, probe) : undefined,
   );
+  /**
+   * Waiting for the Plaza to be whole on screen (the hub's cover between
+   * the Lobby and the Plaza, hub-cover.ts): called once a frame has been
+   * drawn since it opened or came back, with the ground painted and your
+   * own fighter's picture in it.
+   */
+  let readyWaiters: (() => void)[] = [];
+  let drawnAtShow = 0;
   function step(now) {
     raf = requestAnimationFrame(step);
     reach("called");
+    if (
+      readyWaiters.length &&
+      ready &&
+      reached.drawn[0] > drawnAtShow &&
+      P.img?.sprite
+    ) {
+      const waiting = readyWaiters;
+      readyWaiters = [];
+      for (const w of waiting) w();
+    }
     if (low ? now - lastDraw < 30 : !cap.draw(now)) return;
     lastDraw = now;
     reach("drawn");
@@ -7188,6 +7214,7 @@ export function openPlaza(options) {
     show() {
       if (!away) return;
       away = false;
+      drawnAtShow = reached.drawn[0];
       idleRelease?.();
       idleRelease = undefined;
       if (!bg.width) {
@@ -7276,6 +7303,14 @@ export function openPlaza(options) {
       layer.remove();
       document.dispatchEvent(new Event(HUB_BUSY_EVENT));
       syncHubGraphics();
+    },
+    /** `cb` once the Plaza is whole on screen (see readyWaiters). */
+    whenWhole(cb: () => void) {
+      readyWaiters.push(cb);
+    },
+    /** Whether coming back draws it at once (its ground still painted). */
+    keptPainted() {
+      return bg.width > 0;
     },
     _dbg: {
       /** What the LED wall shows, and the play of the day it has (tests). */

@@ -584,6 +584,7 @@ for (const size of SIZES)
                 lift: p.lift as number,
                 rigged: !!p.rigged,
                 moving: !!p.moving,
+                trick: (p.trick ?? null) as string | null,
               }
             : null;
         });
@@ -613,7 +614,22 @@ for (const size of SIZES)
         if (flies)
           await expect.poll(async () => (await pet())!.lift).toBeGreaterThan(3);
         else await expect.poll(async () => (await pet())!.lift).toBe(0);
-        const standing = (await pet())!.lift;
+        // Its height standing, taken between its tricks: a pet does one of
+        // its own now and then, and a trick lifts it over its hover (8.0
+        // and 7.7 px on CI against a hover of 6.8 at most, so the flight
+        // after it, 5.3 px and right, read as lower: #1050).
+        let standing = NaN;
+        await expect
+          .poll(
+            async () => {
+              const now = (await pet())!;
+              if (now.trick) return false;
+              standing = now.lift;
+              return true;
+            },
+            { message: `${species} between tricks`, timeout: 20_000 },
+          )
+          .toBe(true);
         await snap(page, info, `plaza-pet-${species}-standing-${size.name}`);
         // Walking right.
         await layer.focus();

@@ -96,7 +96,7 @@ What changed after this run:
   can be hidden, and Settings → Help → _Getting started_ brings it back. Steps the
   server knows (a Cragmuff clear, something worn) come from the account;
   the others are remembered per account in the browser.
-- The reward reveal offers **Wear it now** for an appearance reward.
+- The reward reveal offers **Equip now** for an appearance reward.
 - **The first match's coach** (`apps/client/src/battle-coach.ts`): while
   Getting started still has its bot match to do, that match shows one line
   at a time above the skill buttons (on a phone, under the scoreboard):

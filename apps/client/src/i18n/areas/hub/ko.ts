@@ -377,6 +377,9 @@ const lines: Lines<typeof hub> = {
   "hub.world.plaza": "광장",
   "hub.world.failed":
     "{name}을(를) 불러오지 못했어요. 연결을 확인하고 새로고침해 주세요.",
+  "hub.cover.plaza": "광장으로 출발~",
+  "hub.cover.lobby": "아지트로 복귀 중…",
+  "hub.cover.aria": "불러오는 중",
   "hub.world.loading": "{name} 불러오는 중…",
   "hub.world.reload": "새로고침",
   "hub.scenes.aria": "장면",

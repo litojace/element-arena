@@ -59,7 +59,7 @@ import {
   isRaider,
 } from "../../../packages/shared/src/raid.js";
 import type { SpireRun } from "./spire.js";
-import { BotBrain } from "./bot.js";
+import { BotBrain, FILL_BOT_LEVEL, type BotDifficulty } from "./bot.js";
 import { inVolleyCone } from "../../../packages/shared/src/raid-volley.js";
 import {
   RAID_CLUSTER_ATTACKS,
@@ -2079,12 +2079,18 @@ export class RaidArena extends Arena {
     });
     return true;
   }
+  /**
+   * The level of the bot that plays a disconnected raider: Hard, as every
+   * fill bot (FILL_BOT_LEVEL, owner 7 Dec 2026; it was Normal). The Spire
+   * keeps Normal (SpireArena), which its floors and play-tests are tuned on.
+   */
+  standInLevel: BotDifficulty = FILL_BOT_LEVEL;
   /** An AI plays a disconnected raider's champion until they return. */
-  standIn(id: string) {
+  standIn(id: string, level: BotDifficulty = this.standInLevel) {
     const p = this.heroes().find((q) => q.id === id);
     if (!p || this.bots.has(id)) return false;
     this.clearBufferedSkills(id);
-    this.bots.set(id, new BotBrain(id, "normal", (this.raid.seed % 9973) + 1));
+    this.bots.set(id, new BotBrain(id, level, (this.raid.seed % 9973) + 1));
     this.raid.standIns = [...(this.raid.standIns ?? []), id];
     return true;
   }
