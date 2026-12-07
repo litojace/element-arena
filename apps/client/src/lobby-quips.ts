@@ -50,6 +50,8 @@ export const QUIP_MOVE_MS: Record<QuipMove, number> = {
  * as wide as two (quipWidth).
  */
 export const QUIP_MAX_LENGTH = 44;
+/** How many lines each champion has of its own (owner, 7 Dec: 16). */
+export const QUIPS_PER_CHAMPION = 16;
 
 /** A line's width against QUIP_MAX_LENGTH: past ASCII, CJK counts two. */
 export function quipWidth(text: string, wide: boolean): number {
