@@ -417,6 +417,15 @@ packs, and the champions' 0.8 lines (`skins.spec.ts`,
 The container restarted once mid-run; the ten loops already finished
 (Voltkit's and Coilemur's, which #1049 doesn't touch) were kept.
 
+### Round 10, part 5: 2v2 with your party (7 Dec)
+
+After #1047: the 2v2 tab says a party of 2 or 3 plays with bots filling
+the empty seats (docs/play-modes.md, "Party, in a party": Hard bots, a bot
+match) and that a party can be opened in Rooms for anyone to join
+(docs/rooms.md, "Parties open to everyone"). The private room code it used
+to name is still there, one tap behind Rooms; the line names what a player
+reaches for first now.
+
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
 - **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and
