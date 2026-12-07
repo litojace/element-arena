@@ -392,16 +392,22 @@
   transform: translateX(-50%);
   pointer-events: none;
 }
-/* Centred on the fighter's shadow (93.07% down its box), 5:1 like it. */
+/* Centred on the standard fighter's ground (93.07% down its box), 5:1
+   like its shadow, then moved to where this fighter's own feet stand
+   (--ground-shift, a share of the box: fighter-selection.ts groundShift).
+   Moved with `translate`, so the den's camera, which reads the floor's
+   place, keeps one line for every fighter. */
 .lobby-floor {
   top: calc(93.07% - 7.8%);
   width: 78%;
   height: 15.6%;
+  translate: 0 calc(var(--ground-shift, 0) / 0.156 * 100%);
 }
 .lobby-podium {
   bottom: calc(var(--floor) - var(--seat) * 0.09);
   width: calc(var(--seat) * 0.9);
   height: calc(var(--seat) * 0.18);
+  translate: 0 calc(var(--ground-shift, 0) * var(--seat));
 }
 .lobby-podium.is-open {
   --element: #9fb3e6;
