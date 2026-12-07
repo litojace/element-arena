@@ -659,8 +659,13 @@
   flex: none;
   width: 32px;
   height: 32px;
-  background: var(--ink-3);
-  font: 400 22px / 1 var(--font-display);
+  background-color: var(--ink-3);
+}
+/* The drawn plus (room.css), sized for this 32 px circle. */
+:root[data-ui="poster"] .pick-room .room-seat.is-open .room-plus:empty {
+  background-size:
+    12px 2px,
+    2px 12px;
 }
 :root[data-ui="poster"] .pick-room .room-seat.is-open .room-seat-text {
   display: grid;

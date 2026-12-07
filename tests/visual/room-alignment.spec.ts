@@ -384,3 +384,110 @@ for (const size of SIZES)
         await context.close();
       }
     });
+
+// An open seat's plus sits on its dashed circle's middle (owner, 7 Dec: a
+// typed "+" sat about 2 px low in Anton). Its ink and the circle's, each
+// from the seat drawn with and without it, at 2x to see half a pixel.
+for (const size of [SIZES[2], SIZES[1]])
+  test(`an open seat's plus sits in its circle's middle at ${size.name}`, async ({
+    browser,
+  }) => {
+    test.setTimeout(90_000);
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: !!size.phone,
+      hasTouch: !!size.phone,
+      deviceScaleFactor: 2,
+    });
+    try {
+      const page = await context.newPage();
+      const errors = await openHub(page);
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__room("pvp", { mode: "teams", phase: "lobby" });
+        w.__snap.players = w.__snap.players.slice(0, 1);
+      });
+      await openPlayPanel(page);
+      await pickRoomMode(page, "teams");
+      await createRoom(page);
+      await expect
+        .poll(async () => {
+          await page.evaluate(() => (window as any).__push());
+          return page.locator(".pick-room .room-seat.is-open").count();
+        })
+        .toBeGreaterThan(0);
+      await page.evaluate(() => document.fonts.ready);
+      await settle(page);
+      const seat = page.locator(".pick-room .room-seat.is-open").first();
+      const plus = seat.locator(".room-plus");
+      const shot = async () => (await seat.screenshot()).toString("base64");
+      const all = await shot();
+      await plus.evaluate(
+        (e) => ((e as HTMLElement).style.color = "transparent"),
+      );
+      const ring = await shot();
+      await plus.evaluate(
+        (e) => ((e as HTMLElement).style.borderColor = "transparent"),
+      );
+      const bare = await shot();
+      const off = await page.evaluate(
+        async (shots) => {
+          const read = async (src: string) => {
+            const img = new Image();
+            img.src = `data:image/png;base64,${src}`;
+            await img.decode();
+            const c = document.createElement("canvas");
+            c.width = img.width;
+            c.height = img.height;
+            const x = c.getContext("2d")!;
+            x.drawImage(img, 0, 0);
+            return x.getImageData(0, 0, c.width, c.height);
+          };
+          const [A, B, C] = await Promise.all(shots.map(read));
+          /** The middle of what differs between two pictures. */
+          const middle = (P: ImageData, Q: ImageData) => {
+            let l = 1e9,
+              r = -1,
+              t = 1e9,
+              b = -1;
+            for (let y = 0; y < P.height; y++)
+              for (let x = 0; x < P.width; x++) {
+                const i = (y * P.width + x) * 4;
+                const d =
+                  Math.abs(P.data[i] - Q.data[i]) +
+                  Math.abs(P.data[i + 1] - Q.data[i + 1]) +
+                  Math.abs(P.data[i + 2] - Q.data[i + 2]);
+                if (d > 40) {
+                  l = Math.min(l, x);
+                  r = Math.max(r, x);
+                  t = Math.min(t, y);
+                  b = Math.max(b, y);
+                }
+              }
+            return { x: (l + r + 1) / 2, y: (t + b + 1) / 2, w: r - l + 1 };
+          };
+          const p = middle(A, B),
+            c = middle(B, C);
+          // Device pixels to CSS pixels.
+          return {
+            dx: (p.x - c.x) / 2,
+            dy: (p.y - c.y) / 2,
+            w: p.w,
+            ring: c.w,
+          };
+        },
+        [all, ring, bare],
+      );
+      expect(off.w, "the plus is drawn").toBeGreaterThan(8);
+      expect(off.ring, "the circle is drawn").toBeGreaterThan(off.w);
+      expect(Math.abs(off.dx), `plus ${off.dx},${off.dy}`).toBeLessThanOrEqual(
+        0.5,
+      );
+      expect(Math.abs(off.dy), `plus ${off.dx},${off.dy}`).toBeLessThanOrEqual(
+        0.5,
+      );
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

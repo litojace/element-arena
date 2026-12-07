@@ -72,6 +72,20 @@ const DROP: Partial<Record<CharacterId, number>> = {
   sunbara: 2,
   pangrove: 2,
 };
+/**
+ * The menus' stages keep their floor still: one line for every champion,
+ * and the champion is raised or lowered onto it (fighter-art.ts
+ * stageLift), never the floor moved under it (owner, 6 Dec: "lấy bóng của
+ * MỜI làm chuẩn"; the Shop's rings with Voltkit as the measure).
+ * - STAGE_FLOOR_Y: the stage light's lit disc and rings (stage-light.ts),
+ *   on the Fighters page, the pick room and the Shop.
+ * - LOBBY_FLOOR_Y: the Lobby's shadows (.lobby-floor, each seat's podium,
+ *   the INVITE's spot), 93.07% down the fighter's 200 by 202 art box
+ *   (lobby.css).
+ * Art units, in the fighter's own frame.
+ */
+export const STAGE_FLOOR_Y = 172;
+export const LOBBY_FLOOR_Y = 0.9307 * 202 - 12;
 /** Wider bodies: half the width of what touches the ground (art units). */
 const WIDE: Partial<Record<CharacterId, number>> = {
   wombolder: 38,

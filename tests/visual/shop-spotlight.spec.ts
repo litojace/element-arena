@@ -76,9 +76,25 @@ for (const size of [
             cy = disc ? disc.y + disc.height / 2 : -1;
           return {
             shown: !!svg && getComputedStyle(svg).display !== "none",
-            follows:
-              !!svg &&
-              svg.getAttribute("viewBox") === still?.getAttribute("viewBox"),
+            // In the still fighter's frame, which is raised onto the
+            // light's floor (y 172) by how far its ground lies from it
+            // (fighter-art.ts stageLift): the same frame, moved by that.
+            follows: (() => {
+              const box = (e: Element | null | undefined) =>
+                (e?.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
+              const [a, b] = [box(svg), box(still)];
+              const ground = Number(
+                still?.querySelector(".fighter-shadow")?.getAttribute("cy"),
+              );
+              return (
+                !!svg &&
+                a.length === 4 &&
+                a[0] === b[0] &&
+                a[2] === b[2] &&
+                a[3] === b[3] &&
+                Math.abs(b[1] - a[1] - (ground - 172)) < 0.01
+              );
+            })(),
             // Centred across the stage, in its lower half.
             underFeet:
               Math.abs(cx - (box.x + box.width / 2)) < box.width * 0.1 &&
