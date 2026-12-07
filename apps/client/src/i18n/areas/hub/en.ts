@@ -40,7 +40,7 @@ export const hub = {
   "hub.modes.duel.line": "Your party of two, face to face",
   "hub.modes.teams": "2v2 Teams",
   "hub.modes.teams.line": "Team up · bots fill empty seats",
-  "hub.modes.teams.party": "Your party of four, two a side",
+  "hub.modes.teams.party": "Your party on one side · bots fill the rest",
   "hub.modes.ffa": "Free-for-all",
   "hub.modes.ffa.line": "Everyone vs everyone · bots fill in",
   "hub.modes.ffa.party": "Your party of 3–4, everyone for themselves",

@@ -56,8 +56,9 @@ describe("PLAY's mode", () => {
     expect(modeListed("teams", 1, "quick")).toBe(true);
     expect(modeListed("ffa", 0, "quick")).toBe(true);
     // A party needs its own full room.
-    expect(modeListed("teams", 2, "duel")).toBe(false);
-    expect(modeListed("teams", 3, "duel")).toBe(false);
+    // A party of two or three plays 2v2, bots on the other side (6 Dec 2026).
+    expect(modeListed("teams", 2, "duel")).toBe(true);
+    expect(modeListed("teams", 3, "duel")).toBe(true);
     expect(modeListed("ffa", 2, "duel")).toBe(false);
     expect(modeListed("ffa", 3, "duel")).toBe(true);
     expect(modeListed("teams", 4, "duel")).toBe(true);

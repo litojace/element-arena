@@ -335,13 +335,20 @@ for (const size of SIZES)
       await expect(partyTab.locator(".pm-tab-count")).toHaveText("2");
       const duel = page.locator('.play-modes .pm-card[data-play="duel"]');
       const teams = page.locator('.play-modes .pm-card[data-play="teams"]');
+      const ffa = page.locator('.play-modes .pm-card[data-play="ffa"]');
       await expect(page.locator('.play-modes [data-play="quick"]')).toHaveCount(
         0,
       );
       await expect(duel).toBeVisible();
       await expect(duel).not.toHaveAttribute("aria-disabled", "true");
-      await expect(teams).toHaveAttribute("aria-disabled", "true");
-      await expect(teams.locator(".pm-line")).toHaveText("Needs a party of 4");
+      // 2v2 is open to a party of two (bots on the other side, 6 Dec 2026);
+      // Free-for-all needs three.
+      await expect(teams).not.toHaveAttribute("aria-disabled", "true");
+      await expect(teams.locator(".pm-line")).toHaveText(
+        "Your party on one side · bots fill the rest",
+      );
+      await expect(ffa).toHaveAttribute("aria-disabled", "true");
+      await expect(ffa.locator(".pm-line")).toHaveText("Needs a party of 3–4");
       // No "Solo only" tiles: the Party list has none.
       await expect(
         page.locator('.play-modes [data-play="practice"]'),
@@ -358,8 +365,8 @@ for (const size of SIZES)
       // A tap on a mode that waits says why where it stands, and starts
       // nothing.
       // (aria-disabled: Playwright won't tap it unless forced; a finger can.)
-      await teams.click({ force: true });
-      await expect(teams).toHaveClass(/is-nope/);
+      await ffa.click({ force: true });
+      await expect(ffa).toHaveClass(/is-nope/);
       await expect(page.locator(".play-modes")).toBeVisible();
       expect(await sent(page, "create")).toEqual([]);
       await snap(page, info, `play-modes-party2-${size.name}`);

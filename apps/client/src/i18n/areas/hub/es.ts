@@ -40,7 +40,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.duel.line": "Tu grupo de dos, cara a cara",
   "hub.modes.teams": "Equipos 2v2",
   "hub.modes.teams.line": "En equipo · bots en los huecos",
-  "hub.modes.teams.party": "Tu grupo de cuatro, dos por lado",
+  "hub.modes.teams.party": "Tu grupo en un lado · bots llenan el resto",
   "hub.modes.ffa": "Todos contra todos",
   "hub.modes.ffa.line": "Todos contra todos · con bots",
   "hub.modes.ffa.party": "Tu grupo de 3–4, cada quien a lo suyo",

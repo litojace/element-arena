@@ -40,7 +40,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.duel.line": "你的两人小队，正面硬刚",
   "hub.modes.teams": "2v2 组队",
   "hub.modes.teams.line": "组队开黑 · 空位由人机补上",
-  "hub.modes.teams.party": "你的四人小队，两两对战",
+  "hub.modes.teams.party": "队伍同一边 · 人机补满空位",
   "hub.modes.ffa": "大乱斗",
   "hub.modes.ffa.line": "人人皆是对手 · 人机补位",
   "hub.modes.ffa.party": "你的 3–4 人小队，各自为战",

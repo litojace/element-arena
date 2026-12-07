@@ -4581,8 +4581,6 @@ function playModes(fallback: LobbyMode, tab?: PlayTab) {
       if (tab === "solo" || size < 2 || choice === "room") return undefined;
       if (choice === "duel" && size !== 2)
         return t("hub.modes.blocked.party", { n: 2 });
-      if (choice === "teams" && size !== 4)
-        return t("hub.modes.blocked.party", { n: 4 });
       if (choice === "ffa" && size < 3)
         return t("hub.modes.blocked.party", { n: "3–4" });
       return undefined;
@@ -4624,6 +4622,8 @@ async function leavePartyToPlaySolo() {
 }
 /** The next room PLAY creates is a Roulette room (a party's Roulette). */
 let createRandom = false;
+/** The next room PLAY creates is a party's 2v2 bots complete (fewer than four). */
+let createFill = false;
 /** PLAY: the remembered mode, through the same controls as the Play panel. */
 async function lobbyPlay(chosen: LobbyMode) {
   audio.unlock();
@@ -4669,6 +4669,9 @@ async function lobbyPlay(chosen: LobbyMode) {
   document
     .querySelector<HTMLButtonElement>(`#menu [data-mode="${mode}"]`)
     ?.click();
+  // A party of two or three in 2v2: its side together, bots on the other
+  // once everyone is ready (6 Dec 2026).
+  createFill = mode === "teams" && size > 1 && size < 4;
   document.getElementById("play-create")?.click();
 }
 /** The Lobby's ‹ › arrows: the previous or next fighter on the roster. */
@@ -4931,6 +4934,8 @@ function renderMenu(revealSelection = false) {
               mode: roomMode,
               // Roulette with friends: a Free-for-all room, random fighters.
               ...(createRandom && roomMode === "ffa" ? { random: true } : {}),
+              // A party of two or three in 2v2: bots take the seats left.
+              ...(createFill && roomMode === "teams" ? { fill: true } : {}),
             }
           : {
               name,
@@ -4939,6 +4944,7 @@ function renderMenu(revealSelection = false) {
       );
       (button as HTMLButtonElement).disabled = false;
       createRandom = false;
+      createFill = false;
       identity(reply);
       if (reply.ok) await request("browse", selected);
     };

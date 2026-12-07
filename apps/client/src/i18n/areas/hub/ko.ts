@@ -40,7 +40,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.duel.line": "2인 파티끼리 정면 승부",
   "hub.modes.teams": "2v2 팀전",
   "hub.modes.teams.line": "팀 플레이 · 빈자리는 AI",
-  "hub.modes.teams.party": "4인 파티, 2대2로 나눠서",
+  "hub.modes.teams.party": "파티는 한 팀 · 빈자리는 봇",
   "hub.modes.ffa": "개인전",
   "hub.modes.ffa.line": "모두가 적 · 빈자리는 AI",
   "hub.modes.ffa.party": "3–4인 파티, 각자도생",

@@ -226,8 +226,8 @@ export function saveLobbyMode(mode: LobbyMode) {
 
 /**
  * Whether the mode menu lists a mode for this party (docs/pvp-plan.md,
- * item 5). Rooms nobody can fill are left out: 2v2 needs a party of four,
- * Free-for-all three; Quick Match is for one player. The mode PLAY has now
+ * item 5). Rooms nobody can fill are left out: Free-for-all needs three;
+ * Quick Match is for one player. The mode PLAY has now
  * always shows, so nobody loses a choice they made.
  */
 export function modeListed(
@@ -238,8 +238,9 @@ export function modeListed(
   if (mode === current) return true;
   const size = Math.max(1, partySize);
   // Alone, 2v2 and Free-for-all are searches bots fill (docs/pvp-plan.md,
-  // "Bots fill in"); a party needs its own full room.
-  if (mode === "teams") return size < 2 || size >= 4;
+  // "Bots fill in"). A party of two or more plays 2v2 in its own room, bots
+  // on the other side (6 Dec 2026); Free-for-all needs three.
+  if (mode === "teams") return true;
   if (mode === "ffa") return size < 2 || size >= 3;
   if (mode === "quick") return size < 2;
   return true;

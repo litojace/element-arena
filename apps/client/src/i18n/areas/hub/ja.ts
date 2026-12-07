@@ -40,7 +40,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.duel.line": "2人パーティで真っ向勝負",
   "hub.modes.teams": "2v2 チーム",
   "hub.modes.teams.line": "チームで勝負 · 空きはAI",
-  "hub.modes.teams.party": "4人パーティで2対2",
+  "hub.modes.teams.party": "パーティーは同じチーム・空きはBot",
   "hub.modes.ffa": "乱戦",
   "hub.modes.ffa.line": "全員が敵 · 空きはAI",
   "hub.modes.ffa.party": "3〜4人パーティでバトルロイヤル",

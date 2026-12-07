@@ -40,7 +40,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.duel.line": "Party hai người, đối đầu tay đôi",
   "hub.modes.teams": "Đội 2v2",
   "hub.modes.teams.line": "Lập đội · bot lấp chỗ trống",
-  "hub.modes.teams.party": "Party bốn người, chia hai phe",
+  "hub.modes.teams.party": "Tổ đội chung một phe · bot lấp chỗ còn lại",
   "hub.modes.ffa": "Hỗn chiến",
   "hub.modes.ffa.line": "Ai cũng là đối thủ · bot lấp chỗ",
   "hub.modes.ffa.party": "Party 3–4 người, mạnh ai nấy đánh",
