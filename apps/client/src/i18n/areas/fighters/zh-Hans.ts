@@ -389,8 +389,8 @@ const lines: Lines<typeof fighters> = {
   "fighters.confirm.after": "购买后",
   "fighters.confirm.setSkins": "未拥有的皮肤打8折。",
   "fighters.confirm.setPieces": "未拥有的部件打8折。",
-  "fighters.confirm.wear": "马上穿上",
-  "fighters.confirm.wearLook": "马上换上这套",
+  "fighters.confirm.wear": "立即装备",
+  "fighters.confirm.wearLook": "立即装备这套",
   "fighters.confirm.testing": "测试中：购买不花金币。",
 
   "fighters.toast.failed": "没成功，再试一次吧。",

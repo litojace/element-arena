@@ -162,7 +162,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.bot.hint": "和简单人机打一场短局。移动、闪避、放技能。",
   "welcome.guide.raid.title": "击败 Cragmuff",
   "welcome.guide.raid.hint": "你的第一个首领。单刷也行：有一次自我复活。",
-  "welcome.guide.wear.title": "穿上第一份奖励",
+  "welcome.guide.wear.title": "装备第一份奖励",
   "welcome.guide.wear.hint": "Cragmuff 会送你一个登场动画。去衣橱穿上吧。",
   "welcome.guide.lead": "花几分钟看看游戏里都有啥。顺序随意，想跳就跳。",
   "welcome.guide.leadDone": "搞定啦：新手需要的都试过了。玩得开心！",

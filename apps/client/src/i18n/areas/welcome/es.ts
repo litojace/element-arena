@@ -182,7 +182,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "Derrota a Cragmuff",
   "welcome.guide.raid.hint":
     "Tu primer jefe. Solito está bien: tienes un auto-revivir.",
-  "welcome.guide.wear.title": "Ponte tu primer premio",
+  "welcome.guide.wear.title": "Equipa tu primer premio",
   "welcome.guide.wear.hint":
     "Cragmuff te da una entrada. Póntela en el Clóset.",
   "welcome.guide.lead":

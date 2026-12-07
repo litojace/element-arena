@@ -651,7 +651,7 @@ export function openFittingRoom(
       confirm: p.shards ? tr("fighters.unlock") : tr("fighters.buy"),
       confirmAfter: p.shards ? shardPrice(p.shards.need) : price(p.price),
     });
-    // The confirmation is on the page now; note the "Wear it now" box.
+    // The confirmation is on the page now; note the "Equip it now" box.
     const box = document.querySelector<HTMLInputElement>(
       "[data-ui-confirm] [data-fit-wear]",
     );

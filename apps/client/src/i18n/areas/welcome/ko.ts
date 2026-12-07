@@ -175,7 +175,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "Cragmuff 물리치기",
   "welcome.guide.raid.hint":
     "첫 보스예요. 솔로도 괜찮아요: 자가 부활이 한 번 있어요.",
-  "welcome.guide.wear.title": "첫 보상 착용하기",
+  "welcome.guide.wear.title": "첫 보상 장착하기",
   "welcome.guide.wear.hint": "Cragmuff가 등장 연출을 줘요. 옷장에서 착용해요.",
   "welcome.guide.lead":
     "몇 분이면 게임을 쭉 둘러볼 수 있어요. 순서는 자유, 건너뛰어도 돼요.",
