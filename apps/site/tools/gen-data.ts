@@ -533,11 +533,11 @@ ${denPicks}
 // The "New" strip under the hero's buttons: what changed lately, each a
 // link to where the page shows it. Only what is merged on main.
 const newItems = [
+  ["#play", "Squad up"],
+  ["#ffa", "Roulette"],
   ["#pets", "Pets"],
-  ["#dens", "Dens"],
   ["#heritage", "Heritage sets"],
   ["#cup", "Weekend Cup"],
-  ["#play", "Ultimates"],
   [null, "6 languages"],
 ] as const;
 const newList = newItems
