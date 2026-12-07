@@ -667,8 +667,10 @@
   min-width: 0;
 }
 :root[data-ui="poster"] .pick-room .room-seat.is-open b {
-  /* 1.35: room above the capitals for Vietnamese marks (MỜI). */
-  font: 400 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-display);
+  /* Room above the capitals for Vietnamese marks (MỜI): 1.35 was 2 px
+     short on CI's renderer, so a taller line and a little padding. */
+  padding-top: 2px;
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.55 var(--font-display);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
