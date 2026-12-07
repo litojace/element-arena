@@ -116,6 +116,7 @@
   top: calc(93.07% - 7.6%);
   width: 76%;
   height: 15.2%;
+  translate: 0 calc(var(--ground-shift, 0) / 0.152 * 100%);
 }
 :root[data-ui="poster"]
   .lobby-layer

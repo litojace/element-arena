@@ -49,16 +49,28 @@ export const FOOTPRINT = 32;
 
 /**
  * How far below the standard feet line a champion's art reaches (art
- * units), measured from the rendered rig at rest (28 Nov 2026). Its ground
- * point is that much lower, so tentacle tips and talons stand on the shadow
- * and aura, not through them.
+ * units): its ground point is that much lower, so the lowest point of its
+ * feet (tentacle tips, talons; a floater's lowest tip at rest, which it
+ * hovers above when it moves) stands in the middle of its shadow, not
+ * through it. Measured from the live rig at rest on the
+ * Lobby's stage for every champion (7 Dec 2026, owner: "phải chắc chắn
+ * rằng chân của tướng đứng ngay giữa phần shadow đậm"), and held there by
+ * tests/visual/feet-on-shadow.spec.ts, which prints the value to set for a
+ * new champion. No limit: a champion reaches as low as its art does (owner,
+ * 6 Dec: "mở rộng clearance ra không được có limit gì cả"); it may also be
+ * negative, for feet that end above the line.
  */
 const DROP: Partial<Record<CharacterId, number>> = {
-  shadopus: 12,
-  halcyra: 6,
+  shadopus: 14.5,
+  glacelle: 12.5,
+  halcyra: 7,
   mossloth: 4,
+  wombolder: 4,
   terradon: 3,
-  wombolder: 2,
+  duskveil: 2.5,
+  mystowl: 2.5,
+  sunbara: 2,
+  pangrove: 2,
 };
 /** Wider bodies: half the width of what touches the ground (art units). */
 const WIDE: Partial<Record<CharacterId, number>> = {
