@@ -426,5 +426,11 @@ const lines: Lines<typeof hub> = {
   "hub.modes.invite": "邀请好友",
   "hub.modes.leaveAsk.title": "退出队伍？",
   "hub.modes.leaveAsk.line": "你将单人游玩，好友们会留在队伍里。",
+  "hub.pick.yourParty": "你的队伍",
+  "hub.pick.foe": "对手",
+  "hub.pick.goodPicks": "这里的好选择",
+  "hub.pick.trick": "对付{foe}的妙招",
+  "hub.pick.trickAria": "{name}：{skill} 在这里有妙招",
+  "hub.pick.openSeats": "空位 {n} · 邀请好友",
 };
 export default lines;

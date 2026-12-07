@@ -446,5 +446,11 @@ const lines: Lines<typeof hub> = {
   "hub.modes.leaveAsk.title": "パーティーを抜ける？",
   "hub.modes.leaveAsk.line":
     "ソロで遊ぶことになるよ。フレンドはパーティーに残るよ。",
+  "hub.pick.yourParty": "あなたのパーティー",
+  "hub.pick.foe": "相手",
+  "hub.pick.goodPicks": "ここで強いキャラ",
+  "hub.pick.trick": "{foe}への切り札",
+  "hub.pick.trickAria": "{name}：{skill}がここで活躍",
+  "hub.pick.openSeats": "空き{n} · 招待しよう",
 };
 export default lines;

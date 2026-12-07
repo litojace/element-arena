@@ -667,7 +667,8 @@
   min-width: 0;
 }
 :root[data-ui="poster"] .pick-room .room-seat.is-open b {
-  font: 400 calc(13px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  /* 1.35: room above the capitals for Vietnamese marks (MỜI). */
+  font: 400 calc(13px * var(--text-scale, 1)) / 1.35 var(--font-display);
   letter-spacing: 0.05em;
   text-transform: uppercase;
 }
@@ -1878,4 +1879,161 @@
   :root[data-ui="poster"] .pr-side.is-theirs .pr-seat {
     padding-inline: 2px;
   }
+}
+
+/* ------------------------------------------------- raids and the Spire */
+/* The same pick room (owner, 7 Dec 2026): your whole party on the left,
+   in the blue side's colour, and the boss in the other side's place, in
+   its own colour (a boss's, or the Spire's violet: rule 3) instead of the
+   red team's. Everyone here is a teammate: no hidden picks, nothing
+   taken. */
+:root[data-ui="poster"] .pr-side.is-foe {
+  --side: var(--foe);
+}
+:root[data-ui="poster"] .pr-foe {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  flex: 1 1 auto;
+  border: 3px solid var(--foe);
+  background: var(--ink-2);
+  box-shadow: 5px 5px 0 #000;
+  overflow: hidden;
+}
+:root[data-ui="poster"] .pr-foe-art {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--foe) 30%, var(--ink));
+}
+:root[data-ui="poster"] .pr-foe-art :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+/* The words under the picture: ink, as a card's are (an ink box here is
+   the card itself, not a box behind words). */
+:root[data-ui="poster"] .pr-foe-text {
+  display: grid;
+  gap: 3px;
+  padding: 6px 9px 8px;
+  border-top: 3px solid var(--foe);
+}
+:root[data-ui="poster"] .pr-foe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+:root[data-ui="poster"] .pr-foe-tags .room-stars {
+  color: var(--gold);
+  font-size: calc(12px * var(--text-scale, 1));
+  letter-spacing: 0.05em;
+}
+:root[data-ui="poster"] .pr-foe-tags .room-stars i {
+  color: var(--ui-faint);
+  font-style: normal;
+}
+:root[data-ui="poster"] .pr-foe-name {
+  color: var(--paper);
+  font: 400 clamp(17px, 4.4vh, 26px) / 1.1 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+:root[data-ui="poster"] .pr-foe-line {
+  color: var(--ui-dim);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+/* The fighters with a trick here: a row of faces, each a finger big. */
+:root[data-ui="poster"] .pr-foe-picks {
+  display: grid;
+  gap: 4px;
+  flex: none;
+}
+:root[data-ui="poster"] .pr-foe-kicker {
+  color: var(--paper);
+  font: 400 calc(11px * var(--text-scale, 1)) / 1.1 var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .pr-foe-row {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+:root[data-ui="poster"] .pr-foe-pick {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background: var(--el);
+  box-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+}
+:root[data-ui="poster"] .pr-foe-pick :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+:root[data-ui="poster"] .pr-foe-pick.is-focus {
+  outline: 3px solid var(--paper);
+  outline-offset: -3px;
+}
+:root[data-ui="poster"] .pr-foe-pick:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+:root[data-ui="poster"] .pr-foe-pick:disabled {
+  cursor: default;
+}
+/* A fighter with a trick: a star in the boss's colour on its tile's
+   corner, ink-edged so it reads on every element's field. */
+:root[data-ui="poster"] .pr-tile-trick {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  display: grid;
+  width: 15px;
+  height: 15px;
+  color: var(--foe);
+  filter: drop-shadow(1px 0 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink))
+    drop-shadow(0 1px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink));
+  pointer-events: none;
+}
+:root[data-ui="poster"] .pr-tile-trick svg {
+  width: 100%;
+  height: 100%;
+}
+/* Its trick, beside the fighter on show. */
+:root[data-ui="poster"] .pr-trick {
+  display: flex;
+  gap: 5px;
+  align-items: flex-start;
+  margin-top: 3px;
+  color: var(--paper);
+  font: 400 calc(11.5px * var(--text-scale, 1)) / 1.3 var(--font-body);
+}
+:root[data-ui="poster"] .pr-trick .pr-star {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  color: var(--foe);
+}
+/* The raid's rules under your party, bare: words to read. */
+:root[data-ui="poster"] .pr-raid-notes {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding-left: 14px;
+  color: var(--bare-ink);
+  font: 400 calc(10.5px * var(--text-scale, 1)) / 1.3 var(--font-body);
 }

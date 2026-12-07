@@ -89,6 +89,11 @@ function spire(o: RoomOptions) {
   });
   a.start();
   crypto.getRandomValues = random;
+  // The pick room before the climb (owner, 7 Dec 2026).
+  if (o.phase === "lobby") {
+    a.phase = "lobby";
+    return a;
+  }
   const stage = o.stage ?? "playing";
   if (stage === "briefing") return a;
   for (const p of a.heroes()) a.acknowledgeInstructions(p.id);
@@ -228,7 +233,8 @@ function room(kind: "practice" | "raid" | "pvp" | "spire", o: RoomOptions) {
     a.add("p2", "Kai", "cindrake");
     a.configure(1);
     a.start();
-    a.phase = "playing";
+    // "lobby": the pick room before the raid (owner, 7 Dec 2026).
+    a.phase = o.phase ?? "playing";
     for (const i of o.broken ?? [])
       if (a.raid.pillars[i]) a.raid.pillars[i].broken = true;
     if (o.pos) {

@@ -169,6 +169,7 @@ import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
 import { pickRoomMarkup, type PickPet } from "./screens/pick-room-view";
+import { raidPick } from "./raid-pick";
 import {
   roomKicker,
   roomSeatsMarkup,
@@ -2025,6 +2026,19 @@ function mateData() {
   return out;
 }
 /**
+ * A raid: what each teammate is playing, on its tile. Never "taken": a raid
+ * party may bring the same fighter twice (the server's pickTakenBy is 2v2's
+ * rule only).
+ */
+function raidMates() {
+  if (!state?.raid || state.phase !== "lobby") return undefined;
+  const out: NonNullable<ReturnType<typeof mateData>> = {};
+  for (const p of state.players)
+    if (p.id !== myId && isRaider(p))
+      out[p.character] = { name: p.name, locked: false };
+  return out;
+}
+/**
  * The pets your side brings into this PvP match (owner, 6 Dec 2026): yours,
  * and a 2v2 teammate's, from the room's own snapshot (the server read each
  * at join: arena_my_pet). Its power works only when no enemy is a person
@@ -2138,8 +2152,30 @@ function renderPickRoom() {
       refreshRoom();
     }, 1000);
   const me = s.players.find((p) => p.id === myId);
+  const room0 = roomData(false);
+  // A raid or the Spire: the same pick room, your whole party on one side
+  // and the boss on the other (owner, 7 Dec 2026). Every raider's pick is
+  // on show, as their seat's picture, ready when they are.
+  const raiders = s.raid ? s.players.filter(isRaider) : [];
+  if (s.raid)
+    room0.seats = room0.seats.map((seat, i) => {
+      const p = raiders.find((q) => q.id === seat.id);
+      if (!p) return seat;
+      const character = p.id === myId ? selected : p.character;
+      const who = identityOf(p, character);
+      return {
+        ...seat,
+        avatar: identityPortrait(who),
+        pick: {
+          locked: p.ready,
+          character,
+          art: portraitAvatar(who, `room-seat-${i}-pick`),
+        },
+      };
+    });
   const markup = pickRoomMarkup({
-    room: roomData(false),
+    room: room0,
+    raid: s.raid ? raidPick(s, raiders.length) : undefined,
     focus: myLocked() ? selected : (pickFocus ?? selected),
     looks: rosterData().looks,
     me: {
@@ -2147,7 +2183,7 @@ function renderPickRoom() {
       locked: myLocked(),
       saving: !!savingRoomPick,
     },
-    mates: mateData() ?? {},
+    mates: (s.raid ? raidMates() : mateData()) ?? {},
     keys: rosterData().keys,
     look: rosterData().look,
     low: lowGraphics(),
@@ -2275,7 +2311,7 @@ function onPickClick(event: MouseEvent) {
 function renderRoom(watch: boolean) {
   // A match follows: have the battle renderer ready (phaser-runtime.ts).
   warmPhaser(0);
-  if (!watch && !state?.raid) return renderPickRoom();
+  if (!watch) return renderPickRoom();
   const menu = $("menu");
   const d = roomData(watch);
   const seats = roomSeatsMarkup(d);

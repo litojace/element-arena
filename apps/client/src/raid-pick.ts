@@ -1,0 +1,75 @@
+import type { CharacterId, Snapshot } from "@arena/shared";
+import { RAID_BOSSES, raidPerksOf } from "../../../packages/shared/src/raid";
+import {
+  SPIRE_ZONES,
+  spireZoneStart,
+} from "../../../packages/shared/src/spire";
+import { t } from "./i18n";
+import { raidPortraitImage } from "./raid-splash-art";
+import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";
+import { bossSignature, raidPerk } from "./raid-words";
+import { SPIRE_COLOR, spireTowerArt } from "./spire-art";
+import { spireZoneName } from "./spire-words";
+import { elementTag, esc } from "./ui/components";
+import type { RaidPick } from "./screens/pick-room-view";
+
+/**
+ * What a raid or Spire room's pick room shows in the other side's place
+ * (screens/pick-room-view.ts, owner 7 Dec 2026): the boss with how to win
+ * and the fighters with a trick against it, or the Spire's zone and floor;
+ * and the rules that matter here, the room's old notes (room-view.ts).
+ */
+export function raidPick(s: Snapshot, raiders: number): RaidPick {
+  const r = s.raid!;
+  if (r.spire) {
+    const zone = r.spire.zone ?? 1;
+    const z = SPIRE_ZONES[zone] ?? SPIRE_ZONES[1];
+    return {
+      kicker:
+        zone > 1
+          ? t("hub.room.kicker.spireZone", {
+              zone,
+              floor: spireZoneStart(zone),
+            })
+          : t("hub.room.kicker.spire"),
+      name: t("spire.name"),
+      color: SPIRE_COLOR,
+      art: spireTowerArt(0, "pick-spire"),
+      tags: elementTag(z.element),
+      line: t("hub.room.spire.line", { zone, name: spireZoneName(z) }),
+      // The Spire's floors are echoes of every kit: no one trick wins.
+      tricks: {},
+      notes: [
+        ...(r.spire.problem ? [r.spire.problem] : []),
+        raiders === 1
+          ? t("hub.room.note.spireSolo")
+          : t("hub.room.note.revive"),
+        t("hub.room.note.spireSaved"),
+      ],
+    };
+  }
+  const b = RAID_BOSSES[r.boss];
+  const tricks: RaidPick["tricks"] = {};
+  for (const c of Object.keys(raidPerksOf(r.boss)) as CharacterId[]) {
+    const perk = raidPerk(r.boss, c);
+    if (perk) tricks[c] = perk;
+  }
+  const stars = `<span class="room-stars" role="img" aria-label="${esc(t("hub.room.stars", { stars: b.stars }))}">${"★".repeat(b.stars)}<i aria-hidden="true">${"★".repeat(3 - b.stars)}</i></span>`;
+  return {
+    kicker: t("hub.room.mode.raid"),
+    name: b.name,
+    color: b.color,
+    art: raidPortraitImage(r.boss),
+    tags: `${elementTag(b.element)}${stars}`,
+    line: bossSignature(r.boss),
+    tricks,
+    notes: [
+      raiders === 1
+        ? soloRevives(r.boss, r.variant)
+          ? t("hub.room.note.raidSolo")
+          : SOLO_NO_REVIVE
+        : t("hub.room.note.revive"),
+      t("hub.room.note.rating"),
+    ],
+  };
+}
