@@ -162,18 +162,16 @@ lifted every pet a pixel or two off its shadow.
   - **Sproutling flies, all the time** (owner, 6 Dec: "cho nó bay hẳn luôn
     với cử động riêng hợp với năng lực bay"). It hovers about 5 px up
     (`PET_FLIGHT.hoverHeight`, ×0.85) even while its person stands, with a
-    slow bob, its two leafy arms raised as wings at its sides, beating
-    slowly between straight out and up, and a gentle sway; while they go it
-    rises to about 7 px, its wings beating fast, leaning into it. From the
-    side both wings rise from its back, the near one over its outline; from
-    the front they stay behind its body however high they rise, so only
-    the leaf past its outline shows (owner, 7 Dec: "giấu phía sau body
-    đi"; `PetAnimator.wings`, `partsInOrder`). The
-    wings never drop below its shoulders: on 6 Dec they swung down from
-    hanging and read as arms waving (owner, 7 Dec: "lộ 2 cánh tay lúc đập
-    tay lên xuống"), and #1029 then tucked the arms and beat the sprout's
-    leaves instead, but the owner wanted wings at its sides ("t vẫn muốn
-    sprout đập cánh bay"). It never lands, so it never squashes on landing. Until
+    slow bob, its leafy arms beating slowly and wide like little wings and
+    a gentle sway; while they go it rises to about 7 px, beating fast and
+    leaning into it. From the front and from behind its arms stay behind its
+    body whatever it does (standing, walking, flying, a cheer or a hop), so
+    only the leaf past its outline shows (owner, 7 Dec: "góc nhìn thẳng vẫn
+    bị lỗi lộ hai tay kìa, giấu phía sau body đi", then "mọi hành động của
+    sprout thì nên giữ 2 tay phía sau body của nó nha, góc nhìn trước và
+    sau"; `partsInOrder`). Raised side wings (#1030) looked like both arms held
+    up high ("dơ hai tay lên bay cao quá rồi, làm như lúc ban đầu"), so the
+    beat is the first one again. It never lands, so it never squashes on landing. Until
     6 Dec it flew only while its person moved and landed when they stopped.
   - **Quillpup walks** (owner, 6 Dec: "hồi bữa t bảo cho pet nhím bay, thôi
     giờ cho nó chạy ở dưới như rùa đi, vì nhím sao mà bay đc"). It flew
@@ -550,7 +548,9 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
   - a dance swings them in turn and taps the feet;
   - a giggle and a heart shut the eyes happily.
   - A raised arm comes in front of the body (`partsInOrder`); behind it,
-    it would vanish.
+    it would vanish. Not a Sproutling's: its leafy arms always stay behind
+    its round body, front and back (owner, 7 Dec), and the leaf past its
+    outline still shows.
 - **At rest the parts are the picture:** `tests/visual/pet-rig.spec.ts`
   puts every skin's parts together and compares them with its painted
   picture (under 1% of pixels may differ, at the parts' edges). It also

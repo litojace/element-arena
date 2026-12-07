@@ -1,14 +1,11 @@
 import { CHARACTERS, type CharacterId } from "@arena/shared";
 import {
   AVATAR_VIEWBOX,
-  HOVERING,
   creatureSvg,
   groundEllipse,
-  proportioned,
   type Flat,
   type SkinLook,
 } from "./creature-design";
-import { MENU_GROUND_FLAT } from "./ground";
 import type { Facing } from "./animation/controller";
 
 /**
@@ -19,24 +16,16 @@ import type { Facing } from "./animation/controller";
 export function menuShadow(id: CharacterId) {
   return groundEllipse(id);
 }
+/**
+ * The large stage art's soft contact shadow: the champion's ground ellipse
+ * (menuShadow) in a soft dark fade, and nothing else. Its centre is where
+ * the feet stand (ground.ts). There used to be a small dark spot under each
+ * paw too, placed for a standard pair of feet; on Terradon, Halcyra and
+ * Shadopus they showed as two dots beside the shadow (owner, 6 Dec: "bỏ
+ * đi chỉ cần vòng bóng đen ở giữa là đủ").
+ */
 export function withSoftGround(svg: string, id: CharacterId) {
-  // The old floor at y=177 predates the chibi limb proportions. Anchor the
-  // contact shade to the authored paws, using the same transform as the rig.
-  // Hovering fighters keep a diffuse floor beneath their airborne idle.
-  const hovering = HOVERING.includes(id);
-  const pawY = id === "terradon" ? 172 : id === "cindrake" ? 172 : 171;
-  const pawX = id === "terradon" ? 65 : id === "cindrake" ? 78 : 80;
-  const [left, feet] = proportioned("legL", pawX, pawY);
-  const shadow = menuShadow(id),
-    ground = shadow.cy;
-  const contact = hovering
-    ? ""
-    : [left, 200 - left]
-        .map(
-          (x) =>
-            `<ellipse cx="${x}" cy="${feet}" rx="9" ry="${9 * MENU_GROUND_FLAT}" fill="url(#home-contact)"/>`,
-        )
-        .join("");
+  const shadow = menuShadow(id);
   return svg
     .replace(
       "</defs>",
@@ -44,7 +33,7 @@ export function withSoftGround(svg: string, id: CharacterId) {
     )
     .replace(
       /<ellipse class="fighter-shadow"[^>]*\/>/,
-      `<g class="home-contact-shadow" stroke="none"><ellipse class="fighter-shadow" cx="${shadow.cx}" cy="${ground}" rx="${shadow.rx}" ry="${shadow.ry}" fill="url(#home-contact)"/>${contact}</g>`,
+      `<g class="home-contact-shadow" stroke="none"><ellipse class="fighter-shadow" cx="${shadow.cx}" cy="${shadow.cy}" rx="${shadow.rx}" ry="${shadow.ry}" fill="url(#home-contact)"/></g>`,
     );
 }
 /**
