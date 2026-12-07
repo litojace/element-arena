@@ -265,6 +265,8 @@ it("the host fills the empty seats with bots once everyone is ready", async () =
   const arena = server.rooms.get(room.code!)!;
   expect(arena.players).toHaveLength(4);
   expect(arena.bots.size).toBe(2);
+  // Fill bots are Hard (owner, 7 Dec 2026).
+  for (const b of arena.bots.values()) expect(b.difficulty).toBe("hard");
   expect(arena.phase).not.toBe("lobby");
 });
 

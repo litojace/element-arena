@@ -73,6 +73,7 @@ it("alone in 2v2: a bot teammate, two bot opponents, and the match starts at onc
   });
   expect(server.rooms.size).toBe(0);
   const room = found(a);
+  // An older client's level is ignored: fill bots are Hard (owner, 7 Dec).
   expect((await emit(a, "quick-fill", { difficulty: "easy" })).ok).toBe(true);
   const reply = await room;
   expect(reply).toMatchObject({ ok: true, started: true });
@@ -90,7 +91,7 @@ it("alone in 2v2: a bot teammate, two bot opponents, and the match starts at onc
   const bots = arena.players.filter((p) => arena.bots.has(p.id));
   for (const b of bots) {
     expect(b.name).toMatch(/\(Bot\)$/);
-    expect(b.title).toBe("AI · Easy");
+    expect(b.title).toBe("AI · Hard");
   }
   expect(new Set(bots.map((b) => b.name)).size).toBe(3);
   // One of each fighter a team.
@@ -276,7 +277,7 @@ it("a match with bots is told to the database as a bot match: no rating, the bot
   expect(receipts[0].players[0]).toMatchObject({
     won: true,
     vsPeople: false,
-    botLevel: "normal",
+    botLevel: "hard",
     quick: "bot",
     mode: "teams",
     intro: null,
@@ -318,8 +319,19 @@ for (const mode of ["teams", "ffa"] as const)
     const me = arena.players.find((p) => !arena.bots.has(p.id))!;
     expect(receipts[0].players[0]).toMatchObject({
       mode,
-      botLevel: "normal",
+      botLevel: "hard",
       rounds: arena.scores[me.id],
     });
     expect(Number.isInteger(receipts[0].players[0].rounds)).toBe(true);
   }, 120_000);
+
+it("a new client's fill asks for no level, and its bots are Hard", async () => {
+  const a = await connect();
+  await search(a, "ffa", "voltkit");
+  const room = found(a);
+  expect((await emit(a, "quick-fill", {})).ok).toBe(true);
+  const arena = server.rooms.get((await room).code!)!;
+  const bots = [...arena.bots.values()];
+  expect(bots.length).toBeGreaterThan(0);
+  for (const b of bots) expect(b.difficulty).toBe("hard");
+});

@@ -68,7 +68,7 @@ A free-for-all with the existing `random` rule ("Fighter roulette"). Building on
 - Bots fill the empty seats after `QUICK_FILL_MS`, as for 2v2 and free-for-all.
 - It starts as soon as the group is seated, with no pick room.
 
-**With a party.** `create {mode: "ffa", random: true}` makes a private room with the rule. Once everyone in it is ready, bots (Normal) take the empty seats, and it counts as a bot match from then on.
+**With a party.** `create {mode: "ffa", random: true}` makes a private room with the rule. Once everyone in it is ready, bots (Hard) take the empty seats, and it counts as a bot match from then on.
 
 **Why one Roulette card.** Duel and 2v2 have no random variant. Every extra queue splits today's few players, and nobody would find a match.
 
