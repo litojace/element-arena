@@ -1896,6 +1896,9 @@
   grid-template-rows: minmax(0, 1fr) auto;
   min-height: 0;
   flex: 1 1 auto;
+  /* A desktop's tall column: the picture about square, wide enough for a
+     whole boss (a taller strip showed a sliver of it across the ground). */
+  max-height: calc(var(--side-w) * 1.1 + 7.5em);
   border: 3px solid var(--foe);
   background: var(--ink-2);
   box-shadow: 5px 5px 0 #000;
@@ -1907,7 +1910,37 @@
   overflow: hidden;
   background: color-mix(in srgb, var(--foe) 30%, var(--ink));
 }
-:root[data-ui="poster"] .pr-foe-art :is(img, svg) {
+/* A boss's whole painting (1536 x 1024), framed on its whole body
+   (boss-frames.ts: --cx/--cy its middle, --fx/--fy its face) as the Raids
+   hall's boss page frames it: the body in the middle, the face kept well
+   inside (20-80% across), the painting only a little larger than the
+   frame, and what it loses taken from the ground at the foot first
+   (owner, 7 Dec 2026: "the face in the middle, but keep their bodies too,
+   less ground"). Clamped so the painting always covers the frame. */
+:root[data-ui="poster"] .pr-foe-art.is-framed {
+  container-type: size;
+  --zoom: 1.1;
+}
+:root[data-ui="poster"] .pr-foe-art.is-framed .pr-foe-paint {
+  --h: max(calc(100cqh * var(--zoom)), calc(100cqw / 1.5 * var(--zoom)));
+  --w: calc(var(--h) * 1.5);
+  position: absolute;
+  max-width: none;
+  width: var(--w);
+  height: var(--h);
+  left: clamp(
+    max(calc(100cqw - var(--w)), calc(20cqw - var(--fx) * var(--w))),
+    calc(50cqw - var(--cx) * var(--w)),
+    min(0px, calc(80cqw - var(--fx) * var(--w)))
+  );
+  top: clamp(
+    calc(100cqh - var(--h)),
+    max(calc(44cqh - var(--cy) * var(--h)), calc(14cqh - var(--fy) * var(--h))),
+    0px
+  );
+  object-fit: fill;
+}
+:root[data-ui="poster"] .pr-foe-art:not(.is-framed) :is(img, svg) {
   display: block;
   width: 100%;
   height: 100%;
@@ -2099,5 +2132,14 @@
     text-overflow: clip;
     overflow-wrap: anywhere;
     line-height: 1.15;
+  }
+}
+
+/* A desktop's column has the height: every good pick in sight, wrapped
+   onto a second row rather than scrolled. */
+@media (min-height: 521px) {
+  :root[data-ui="poster"] .pr-foe-row {
+    flex-wrap: wrap;
+    overflow: visible;
   }
 }

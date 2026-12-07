@@ -5,7 +5,8 @@ import {
   spireZoneStart,
 } from "../../../packages/shared/src/spire";
 import { t } from "./i18n";
-import { raidPortraitImage } from "./raid-splash-art";
+import { RAID_SPLASH } from "./raid-splash-art";
+import { BOSS_FRAMES } from "./boss-frames";
 import { SOLO_NO_REVIVE, soloRevives } from "./raid-solo";
 import { bossSignature, raidPerk } from "./raid-words";
 import { SPIRE_COLOR } from "./spire-art";
@@ -62,7 +63,11 @@ export function raidPick(s: Snapshot, raiders: number): RaidPick {
     kicker: t("hub.room.mode.raid"),
     name: b.name,
     color: b.color,
-    art: raidPortraitImage(r.boss),
+    // The whole painting (the card portraits carry blurred bands), framed
+    // on the boss's body with its face inside (boss-frames.ts): pick-room.css
+    // cuts the ground first (owner, 7 Dec 2026).
+    art: `<img class="pr-foe-paint" src="${RAID_SPLASH[r.boss].hero}" alt="" width="1536" height="1024" decoding="async">`,
+    frame: `--cx:${BOSS_FRAMES[r.boss].body[0]};--cy:${BOSS_FRAMES[r.boss].body[1]};--fx:${BOSS_FRAMES[r.boss].face[0]};--fy:${BOSS_FRAMES[r.boss].face[1]}`,
     tags: `${elementTag(b.element)}${stars}`,
     line: bossSignature(r.boss),
     tricks,

@@ -57,6 +57,7 @@ import {
 import { cosmeticTier } from "../../../../packages/shared/src/cosmetic-tier";
 import type { SpireProgress } from "../../../../packages/shared/src/spire";
 import { spireCard, spireMarkup, type SpireTab } from "./spire-view";
+import { BOSS_FRAMES } from "../boss-frames";
 import { t } from "../i18n";
 import { titleColorOf } from "../title-colors";
 import { titleTag } from "../title-tag";
@@ -365,23 +366,7 @@ function rewardTotal(p: RaidProgress) {
 
 /* -------------------------------------------------------- boss page */
 
-/**
- * Focal points in the wide paintings. Every boss page frames `body`
- * with minimal zoom; `face` keeps the face safely inside the frame.
- * Storm Twins uses the midpoint between the two faces to keep the pair.
- */
-export const BOSS_FRAMES: Record<
-  RaidBossId,
-  { body: [number, number]; face: [number, number]; zoom: number }
-> = {
-  grumblecrag: { body: [0.47, 0.45], face: [0.54, 0.38125], zoom: 1.04 },
-  tidewyrm: { body: [0.62, 0.48], face: [0.65, 0.418594], zoom: 1.04 },
-  gloomshade: { body: [0.54, 0.44], face: [0.62, 0.3625], zoom: 1.04 },
-  somnara: { body: [0.57, 0.4], face: [0.64, 0.3975], zoom: 1.07 },
-  prismatail: { body: [0.475, 0.44], face: [0.675, 0.462969], zoom: 1.04 },
-  emberwing: { body: [0.42, 0.39], face: [0.508, 0.3775], zoom: 1.04 },
-  "storm-twins": { body: [0.487, 0.43], face: [0.552, 0.456875], zoom: 1.04 },
-};
+export { BOSS_FRAMES } from "../boss-frames";
 /**
  * The stage: the boss's painting framed vertically on the boss (a poster),
  * its name and how to win over the foot of it. The face stays safely inside the frame.

@@ -110,6 +110,8 @@ export interface RaidPick {
   color: string;
   /** Its picture (markup). */
   art: string;
+  /** Where its body and face are in a wide painting (--cx/--cy, --fx/--fy). */
+  frame?: string;
   /** Its element and stars, as tags (markup). */
   tags: string;
   /** How to win, in a line. */
@@ -355,7 +357,7 @@ function foe(d: PickRoomData) {
       return `<button type="button" class="pr-foe-pick${c === d.focus ? " is-focus" : ""}" data-pick-focus="${c}" aria-label="${esc(t("hub.pick.trickAria", { name: f.name, skill: r.tricks[c]!.skill }))}" style="--el:var(--el-${f.element.toLowerCase()})"${d.me.ready || d.me.saving ? " disabled" : ""}>${fighterPortrait(c)}</button>`;
     })
     .join("");
-  return `<div class="pr-foe" style="--foe:${r.color}"><span class="pr-foe-art">${r.art}</span><span class="pr-foe-text"><span class="pr-foe-tags">${r.tags}</span><b class="pr-foe-name">${esc(r.name)}</b><small class="pr-foe-line">${esc(r.line)}</small></span></div>${picks ? `<div class="pr-foe-picks"><small class="pr-foe-kicker">${t("hub.pick.goodPicks")}</small><div class="pr-foe-row">${picks}</div></div>` : ""}`;
+  return `<div class="pr-foe" style="--foe:${r.color}"><span class="pr-foe-art${r.frame ? " is-framed" : ""}"${r.frame ? ` style="${r.frame}"` : ""}>${r.art}</span><span class="pr-foe-text"><span class="pr-foe-tags">${r.tags}</span><b class="pr-foe-name">${esc(r.name)}</b><small class="pr-foe-line">${esc(r.line)}</small></span></div>${picks ? `<div class="pr-foe-picks"><small class="pr-foe-kicker">${t("hub.pick.goodPicks")}</small><div class="pr-foe-row">${picks}</div></div>` : ""}`;
 }
 
 /**
