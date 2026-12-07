@@ -274,7 +274,8 @@ Post 16, How to play (owner, 1 Dec: controls, how to use skills, basic
 tactics, where health and energy come from in each mode), goes out at
 lunchtime on 2 Dec, beside the evening's raid post, so the players launch
 week brings find it early. Every number on it is the game's (RULES,
-ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, the arenas' tips).
+ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, the arenas' tips); the orb
+times are read from RULES, since a match's first orb moved to 8 s (#979).
 
 Added 1 Dec (owner: "the game has a few new updates"): 14 and 15 spotlight
 the champions the 30 Nov update changed (Terradon reworked, #787; Sunbara

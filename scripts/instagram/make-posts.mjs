@@ -36,7 +36,7 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { CHARACTERS } from "../../packages/shared/src/index";
+import { CHARACTERS, RULES } from "../../packages/shared/src/index";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
 import { DENS } from "../../packages/shared/src/lobby-dens";
 import { PETS, PET_POWERS } from "../../packages/shared/src/pets";
@@ -716,7 +716,7 @@ function guideSlides(id) {
         ],
         [
           "18s",
-          "<b>12 s</b> into a round comes the first, then one every <b>18 s</b>, always at the top or bottom of the court's middle.",
+          `<b>${RULES.orbFirstPvp}&nbsp;s</b> into a round comes the first (${RULES.orbFirst}&nbsp;s in raids), then one every <b>${RULES.orbInterval}&nbsp;s</b>, always at the top or bottom of the court's middle.`,
         ],
         [
           "1v1",
@@ -786,7 +786,7 @@ function guideSlides(id) {
           ],
           [
             4,
-            "<b>Be at an orb spot when it's due:</b> 12 s into the round, then every 18 s.",
+            `<b>Be at an orb spot when it's due:</b> ${RULES.orbFirstPvp}&nbsp;s into the round, then every ${RULES.orbInterval}&nbsp;s.`,
           ],
           [
             5,
