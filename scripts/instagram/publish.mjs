@@ -19,7 +19,13 @@
 //   line is already on the account, or a story already up since its time,
 //   is skipped;
 // - a post, carousel or Reel more than 48 hours late, or a story more than
-//   20 hours late, is left for the owner, never posted out of its moment.
+//   20 hours late, is left for the owner, never posted out of its moment;
+// - a repost (`repostOf`: the same post again with new pictures, owner,
+//   6 Dec) waits until its original is gone from the account (the owner
+//   archives it in the app: the API can't archive), so the grid never
+//   shows both; it counts as up only once posted at or after its own time,
+//   and it may go up to 7 days late. The original (`replacedBy`) is never
+//   posted again.
 // It needs only Node 18+ (fetch), no packages.
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -36,6 +42,9 @@ const LATE = {
   reel: 48 * HOUR,
   story: 20 * HOUR,
 };
+const REPOST_LATE = 7 * 24 * HOUR;
+/** A repost is up once its first line was posted at or after its time (less an hour). */
+const SINCE = 60 * 60_000;
 
 async function graph(method, route, params = {}) {
   const query = new URLSearchParams(params);
@@ -73,6 +82,13 @@ async function onInstagram() {
   return {
     captions: new Set(media.data.map((m) => firstLine(m.caption))),
     media: media.data,
+    /** Whether a post with this first line went up after `since` (or before it, with `before`). */
+    posted: (line, since, before = false) =>
+      media.data.some(
+        (m) =>
+          firstLine(m.caption) === line &&
+          Date.parse(m.timestamp) >= since !== before,
+      ),
     stories: stories.data.map((s) => Date.parse(s.timestamp)),
   };
 }
@@ -151,9 +167,17 @@ async function due(dry) {
   const slotDone = new Map();
   for (const item of PLAN.posts) {
     const at = Date.parse(item.at);
-    if (at > now) continue;
-    if (item.kind !== "story" && ig.captions.has(firstLine(item.caption)))
-      continue;
+    if (at > now || item.replacedBy) continue;
+    const line = firstLine(item.caption);
+    if (item.repostOf) {
+      if (ig.posted(line, at - SINCE)) continue;
+      if (ig.posted(line, at - SINCE, true)) {
+        report.push(
+          `waiting: ${item.id} reposts ${item.repostOf}, still on the account: archive it in the app first`,
+        );
+        continue;
+      }
+    } else if (item.kind !== "story" && ig.captions.has(line)) continue;
     if (item.kind === "story") {
       const done = slotDone.get(at) ?? storiesUp(at).length;
       if (done > 0) {
@@ -162,7 +186,7 @@ async function due(dry) {
       }
       slotDone.set(at, 0);
     }
-    if (now - at > LATE[item.kind]) {
+    if (now - at > (item.repostOf ? REPOST_LATE : LATE[item.kind])) {
       // Said for a week, so the owner hears of it, then dropped.
       if (now - at < 7 * 24 * HOUR)
         report.push(`LATE, not posted: ${item.id} (was due ${pt(at)} PT)`);
@@ -182,6 +206,10 @@ async function due(dry) {
   console.log(report.length ? report.join("\n") : "nothing due");
 }
 
+/** When an original's repost is due. */
+const repostAt = (item) =>
+  Date.parse(PLAN.posts.find((p) => p.id === item.replacedBy).at);
+
 async function list() {
   const ig = await onInstagram();
   const now = Date.now();
@@ -191,10 +219,21 @@ async function list() {
       `${PLAN.paused ? "PAUSED" : "running"}`,
   );
   for (const item of PLAN.posts) {
-    const done =
-      item.kind !== "story" && ig.captions.has(firstLine(item.caption));
+    const line = firstLine(item.caption);
+    const at = Date.parse(item.at);
+    const state = item.replacedBy
+      ? `replaced by ${item.replacedBy}${ig.posted(line, repostAt(item) - SINCE, true) ? ", still on Instagram: archive it" : ""}`
+      : item.repostOf
+        ? ig.posted(line, at - SINCE)
+          ? "on Instagram"
+          : ig.posted(line, at - SINCE, true)
+            ? "waits for the original to be archived"
+            : ""
+        : item.kind !== "story" && ig.captions.has(line)
+          ? "on Instagram"
+          : "";
     console.log(
-      `${pt(Date.parse(item.at)).padEnd(24)} ${item.kind.padEnd(8)} ${item.id.padEnd(24)} ${done ? "on Instagram" : ""}`,
+      `${pt(at).padEnd(24)} ${item.kind.padEnd(8)} ${item.id.padEnd(24)} ${state}`,
     );
   }
 }

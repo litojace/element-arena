@@ -59,10 +59,27 @@ describe("instagram plan", () => {
       expect(p.caption, p.id).toContain("#TussleTails");
       // Only the game's own name: no other game, company or their tags.
       expect(p.caption, p.id).not.toMatch(/pok[eé]mon|nintendo/i);
-      // publish.mjs knows a post is up by its first line: each is unique.
+      // publish.mjs knows a post is up by its first line: each is unique,
+      // but for an archived original (replacedBy) and its repost.
+      if (p.replacedBy) continue;
       const first = p.caption.split("\n")[0].trim();
       expect(firstLines.has(first), p.id).toBe(false);
       firstLines.add(first);
+    }
+  });
+
+  it("pairs each repost with its archived original", () => {
+    const byId = new Map(plan.posts.map((p: any) => [p.id, p]));
+    const first = (p: any) => p.caption.split("\n")[0].trim();
+    for (const p of plan.posts) {
+      if (p.repostOf) {
+        const original: any = byId.get(p.repostOf);
+        expect(original?.replacedBy, p.id).toBe(p.id);
+        expect(first(p), p.id).toBe(first(original));
+        expect(Date.parse(p.at), p.id).toBeGreaterThan(Date.parse(original.at));
+      }
+      if (p.replacedBy)
+        expect((byId.get(p.replacedBy) as any)?.repostOf, p.id).toBe(p.id);
     }
   });
 

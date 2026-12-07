@@ -583,6 +583,9 @@ function reportPost(post, size) {
 const HOWTO_SHOTS = {
   done: screen("ffa/018.png"),
 };
+/** The iPhone beta's: the duel's lightning field going off between both
+ * fighters. */
+const BETA_SHOT = screen("duels/026.png");
 
 /*
  * Post 16, "How to play" (owner, 1 Dec: controls, how to use skills, basic
@@ -1121,6 +1124,61 @@ function heritageSlides(id) {
   ];
 }
 
+/*
+ * Post 18, "iPhone beta" (owner, 2 Dec: the TestFlight link works, 100
+ * places): the game's own icon and name over the game held sideways, and
+ * how to join. The link itself goes in no picture or caption (the API can't
+ * link): the website's Mobile section has the "Join the iPhone beta"
+ * button, from the link in bio. Brought back on 6 Dec for its repost with
+ * new pictures (docs/instagram.md, "Reposting with new pictures"). BETA=1
+ * makes only these.
+ */
+function iconAndGame(shot, w) {
+  return `<div class="pair" style="width:${w}px"><div class="icon-shot"><img src="${ICON}"><span>TussleTails</span></div><div class="land" style="width:${w}px"><img src="${url(shot.file)}"></div></div>`;
+}
+const PAIR_CSS = `
+.pair { position: relative; display: grid; justify-items: center; gap: 14px; }
+.icon-shot { position: relative; z-index: 2; width: 170px; padding: 14px 14px 10px; background: var(--ink); border-radius: 26px; box-shadow: 8px 8px 0 rgba(0,0,0,.35); transform: rotate(-4deg); }
+.icon-shot img { width: 100%; display: block; border-radius: 30px; }
+.icon-shot span { display: block; margin-top: 8px; text-align: center; font: 500 21px/1.2 Archivo; color: #fff; }
+.land { aspect-ratio: 2868 / 1320; border: 14px solid var(--ink); border-radius: 44px; overflow: hidden; box-shadow: 16px 16px 0 rgba(0,0,0,.35); transform: rotate(-1.5deg); background: var(--ink); }
+.land img { width: 100%; height: 100%; display: block; }
+`;
+function betaSlides(id) {
+  const steps = pts(
+    [
+      [
+        1,
+        "<b>Install TestFlight</b>, Apple's free app for beta tests, from the App Store.",
+      ],
+      [2, "<b>Open the link in bio</b>, then tap <b>Join the iPhone beta</b>."],
+      [3, "<b>Accept, then Install.</b> Play it as an app, held sideways."],
+      [
+        4,
+        "<b>Found a bug?</b> Take a screenshot and send it to us from TestFlight.",
+      ],
+    ],
+    "ol",
+  );
+  const body = (size) =>
+    `<div class="halftone"></div>` +
+    flow(
+      size,
+      `<div class="chip">iPhone beta · 100 places</div><h1>Test the iPhone app.</h1>`,
+      iconAndGame(BETA_SHOT, size === "story" ? 700 : 640),
+      steps,
+      GUIDE_CSS +
+        PAIR_CSS +
+        (size === "story"
+          ? `h1 { font-size: 104px; } .pts li { font-size: 28px; }`
+          : `h1 { font-size: 100px; } .pts { gap: 8px; } .pts li { padding: 8px 14px; font-size: 24px; }`),
+    );
+  return [
+    [`${id}-feed.jpg`, "feed", body("feed"), EL.water],
+    [`${id}-story.jpg`, "story", body("story"), EL.water],
+  ];
+}
+
 const LAYOUTS = {
   art: artPost,
   shot: shotPost,
@@ -1174,6 +1232,19 @@ if (!only || process.env.GUIDE) {
       await shoot(page, html, [w, h], path.join(OUT, file));
     }
     console.log("how to play: 8 slides, 1 story");
+  }
+}
+// The iPhone beta (BETA=1 makes only it), once battles.spec.ts has run.
+if (!only || process.env.BETA) {
+  if (!existsSync(at(BETA_SHOT.file)))
+    console.warn("skipped the iPhone beta: run battles.spec.ts first");
+  else {
+    for (const [file, size, body, el] of betaSlides("18-iphone-beta")) {
+      const [w, h] = SIZES[size];
+      const html = `<style>${BASE} :root { --w: ${w}px; --h: ${h}px; }</style><div class="page" style="--el:${el}">${body}</div>`;
+      await shoot(page, html, [w, h], path.join(OUT, file));
+    }
+    console.log("iphone beta: 1 post, 1 story");
   }
 }
 // What's new (NEWS=1 makes only it), once update.spec.ts has run; Pets

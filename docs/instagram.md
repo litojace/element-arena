@@ -248,6 +248,22 @@ title Weekend Champion is on main already). Never coin or shard amounts.
 The first plan (30 Nov to 16 Dec, as Element Arena) went out until 2 Dec
 and is archived on the account.
 
+**Reposting with new pictures** (owner, 6 Dec: the six posts then live
+showed the old PLAY button and art from before the thinner outlines;
+"archive them all and post them again with new pictures"). A posted
+picture can't be edited, and the API can't archive (it can delete since
+Dec 2025, but a deletion can't be undone and the owner asked to archive),
+so the owner archives the old copies by hand in the app. In plan.json the
+original keeps its entry with `replacedBy` (never posted again) and its
+repost is a new item with `repostOf`, the same caption (outdated lines cut)
+and the retaken pictures under the same file names. `publish.mjs` holds a
+repost while its original still shows on the account (archived posts drop
+out of the API's media list), so the grid never shows both, then posts it
+at the next run, up to 7 days late. Likes and comments stay on the archived
+copies. The 6 Dec reposts: Mon 7 Dec 5:30 PM PT welcome, duels and How to
+play; Tue 8 Dec 5:30 PM PT iPhone beta, roster and What's new (its story
+moved to 5:35 PM that day, after it).
+
 Post 17, What's new (owner, 2 Dec: "there are new features"): the 1 Dec
 update (#811 Plaza gift boxes, #813 Void Shards, Golden Hour, win-streak
 bounties and mastery rewards, #809 friendlier townsfolk), at lunchtime on
