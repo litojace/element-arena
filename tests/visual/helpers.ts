@@ -142,6 +142,10 @@ export async function playMode(page: Page, mode: string) {
 /** Raids (the boss list): PLAY, then its Raids tile (no Raids on the rail). */
 export async function openRaidHall(page: Page) {
   await playMode(page, "raid");
+  // The tap's pointer would rest on a boss card that opens under it: a
+  // card lifting on hover can slip out from under it and back for ever
+  // (a finger lifts; a mouse stays). Move it off, to the corner.
+  await page.mouse.move(1, 1);
   await expect(
     page.locator(".rh-hall, [data-raid-mode]").first(),
   ).toBeVisible();
