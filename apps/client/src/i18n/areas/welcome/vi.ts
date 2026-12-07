@@ -177,7 +177,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.raid.title": "Hạ Cragmuff",
   "welcome.guide.raid.hint":
     "Boss đầu tiên của bạn. Đi solo cũng được: có một lần tự hồi sinh.",
-  "welcome.guide.wear.title": "Mặc phần thưởng đầu tiên",
+  "welcome.guide.wear.title": "Trang bị phần thưởng đầu tiên",
   "welcome.guide.wear.hint":
     "Cragmuff tặng bạn một màn xuất hiện. Mặc vào ở Tủ đồ nha.",
   "welcome.guide.lead":
