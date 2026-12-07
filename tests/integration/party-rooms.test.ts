@@ -115,12 +115,18 @@ async function partyOfTwo() {
 
 it("a party of two plays 2v2: both on one side, bots take the other once both are ready", async () => {
   const { leader, friend } = await partyOfTwo();
+  const states: any[] = [];
+  leader.on("state", (st: any) => states.push(st));
   const room = await emit(leader, "create", {
     name: "L",
     mode: "teams",
     fill: true,
   });
   expect(room.ok).toBe(true);
+  // The pick room says so: bots to come, and no rank moves.
+  await expect
+    .poll(() => states.at(-1))
+    .toMatchObject({ botsFill: true, unranked: true });
   const arena = server.rooms.get(room.code!)!;
   expect((await emit(friend, "join", { name: "F", code: room.code })).ok).toBe(
     true,

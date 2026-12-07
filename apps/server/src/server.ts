@@ -2092,7 +2092,10 @@ export function createArenaServer(
     snapshot.watchers = watchersOf(arena.code);
     const listing = listings.get(arena);
     if (listing) snapshot.listing = { locked: !!listing.lock };
-    if (customRooms.has(arena)) snapshot.unranked = true;
+    // A custom room, or a party's 2v2 that bots complete (a bot match:
+    // no rank moves, as for any match with a bot in it).
+    if (customRooms.has(arena) || teamFills.has(arena))
+      snapshot.unranked = true;
     if (teamFills.has(arena) && arena.phase === "lobby")
       snapshot.botsFill = true;
     const pickEnd = pickClocks.get(arena);
