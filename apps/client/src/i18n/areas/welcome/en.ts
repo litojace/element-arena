@@ -204,7 +204,7 @@ export const welcome = {
   "welcome.guide.raid.title": "Defeat Cragmuff",
   "welcome.guide.raid.hint":
     "Your first boss! Solo is fine: you get a self-revive.",
-  "welcome.guide.wear.title": "Wear your first reward",
+  "welcome.guide.wear.title": "Equip your first reward",
   "welcome.guide.wear.hint":
     "Cragmuff gives you an entrance. Put it on in the Wardrobe.",
   "welcome.guide.lead":
