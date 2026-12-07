@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { EX, RULES } from "../../packages/shared/src/index";
 
 // The Instagram plan (docs/instagram.md, "Running the account"):
 // scripts/instagram/publish.mjs posts each item from apps/site/social/,
@@ -80,6 +81,28 @@ describe("instagram plan", () => {
       }
       if (p.replacedBy)
         expect((byId.get(p.replacedBy) as any)?.repostOf, p.id).toBe(p.id);
+    }
+  });
+
+  it("states How to play's numbers as the game has them now", () => {
+    // Owner, 6 Dec: always the latest information (a match's first orb
+    // moved from 12 s to 8 s in #979 and the caption still said 12).
+    const pct = (n: number) => `${Math.round(n * 100)}%`;
+    for (const p of plan.posts.filter(
+      (p: any) =>
+        p.id.startsWith("16-how-to-play") && p.caption && !p.replacedBy,
+    )) {
+      const c: string = p.caption;
+      expect(c, p.id).toContain(`${RULES.orbFirstPvp} s into a round`);
+      expect(c, p.id).toContain(`${RULES.orbFirst} s in raids`);
+      expect(c, p.id).toContain(`every ${RULES.orbInterval} s`);
+      expect(c, p.id).toContain(`green heals ${pct(RULES.orbHeal)}`);
+      expect(c, p.id).toContain(`gold fills ${RULES.orbEnergy}%`);
+      expect(c, p.id).toContain(`${RULES.roundSeconds / 60} minutes each`);
+      expect(c, p.id).toContain(`first to ${RULES.roundsToWin} wins`);
+      expect(c, p.id).toContain(
+        `${pct(EX.damage - 1)} harder, ${pct(EX.radius - 1)} wider`,
+      );
     }
   });
 

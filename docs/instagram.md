@@ -109,6 +109,17 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 `apps/site/social/` were last made at the commit that last changed them
 (`git log -1 -- apps/site/social/<file>`).
 
+**Always the latest information** (owner, 6 Dec: "từ giờ về sau nhớ dùng
+thông tin mới nhất"). Every number and name a picture or caption states
+(orb times, percentages, rounds, the ring, arena and champion names, counts)
+is checked against main as it is now (`packages/shared`, `apps/server`),
+never copied from an older picture, caption or this page. Where the game has
+the number, `make-posts.mjs` reads it from there (the How to play orb times
+come from `RULES`), and `tests/unit/instagram-plan.test.ts` checks the How
+to play caption's numbers against the rules. The 6 Dec retake had said the
+first orb comes at 12 s after #979 made it 8 s, and named three arenas by
+their old names.
+
 | Post                                                                 | Shows of the game                                                                                   | Retake with                                                                              |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | 2 Duels, 5 Teams, 7 Free-for-all, 9 Spire, 11's cover and last slide | a real battle, whole screen: court, fighters, effects, HUD and touch controls                       | `battles.spec.ts`, then pick the frame again by eye                                      |

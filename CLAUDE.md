@@ -322,6 +322,17 @@ outline: only the dark edge showing past the colour thins.
   gì", since a thinner pen made no visible difference). They keep their
   current widths: don't thin them.
 
+## What goes out uses the latest information
+
+Anything published about the game (Instagram, the website, the README,
+store listings, patch notes) states the game as it is on main now (owner,
+6 Dec: "từ giờ về sau nhớ dùng thông tin mới nhất"). Before it goes out,
+check every number and name in its words and pictures against the current
+code (`packages/shared` RULES, arenas, champions, `apps/server`), never
+against an older post, picture or doc, and read numbers from the code where
+a generator can. Instagram details: docs/instagram.md, "Keeping the
+pictures current".
+
 ## Rewards: worth the player's effort
 
 Before you set or change any reward (coins, Void Shards, XP, titles,
