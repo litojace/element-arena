@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type TestInfo } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
 import {
@@ -507,13 +507,51 @@ const dockWalkLog = (page: Page) =>
       .join("\n"),
   );
 
-test("Fish walks you out onto the dock, facing the water, and the line goes out near the pond's middle", async ({
-  page,
-}, info) => {
+/**
+ * Fish from the bank: you walk out to the dock's end, on your screen and on
+ * the server, and stay there. With `longFrames`, the frame after each of the
+ * walk's sticks near the end lasts 1.2 s, as on CI's renderer (#1026): the
+ * stick was held through it by the browser and the server alike, so both
+ * walked past the end, and the next stick, sized for a short frame, walked
+ * them back off the dock (main: 4 of 6 runs). The walk now stamps its stop
+ * ahead, for the moment it arrives (plaza-scene.ts, `arrive`).
+ */
+async function dockWalk(page: Page, info: TestInfo, longFrames: boolean) {
   await page.setViewportSize({ width: 1280, height: 800 });
   const errors = await openPlaza(page);
   await toPond(page, errors);
   await recordDockWalk(page);
+  if (longFrames)
+    await page.evaluate(({ x, y }) => {
+      const w = window as any,
+        raf = window.requestAnimationFrame.bind(window),
+        emit = w.__emit;
+      let hold = false,
+        left = 3;
+      w.__emit = (ev: string, data: any) => {
+        const b = w.__plaza?.P;
+        if (
+          ev === "plaza-input" &&
+          (data.dx || data.dy) &&
+          b &&
+          left > 0 &&
+          Math.hypot(b.x - x, b.y - y) < 70
+        ) {
+          hold = true;
+          left--;
+        }
+        return emit(ev, data);
+      };
+      w.requestAnimationFrame = (cb: FrameRequestCallback) =>
+        raf(() => {
+          if (hold) {
+            hold = false;
+            const until = performance.now() + 1200;
+            while (performance.now() < until);
+          }
+          cb(performance.now());
+        });
+    }, PLAZA_DOCK.stand);
   // Pressed from the bank, a little way from the dock.
   await enter(page);
   const local = () =>
@@ -558,9 +596,17 @@ test("Fish walks you out onto the dock, facing the water, and the line goes out 
   // Still fishing, and the cast works from the dock.
   await expect(page.locator("#pz-fishhud")).toBeVisible();
   await cast(page);
-  await snap(page, info, "fishing-on-the-dock");
+  if (!longFrames) await snap(page, info, "fishing-on-the-dock");
   expect(errors).toEqual([]);
-});
+}
+
+test("Fish walks you out onto the dock, facing the water, and the line goes out near the pond's middle", async ({
+  page,
+}, info) => dockWalk(page, info, false));
+
+test("the dock walk stops at the dock's end through a long frame as it arrives", async ({
+  page,
+}, info) => dockWalk(page, info, true));
 
 test("on a keyboard: E enters and casts, a tap before the bite loses the fish, Esc leaves, and a line left out comes in", async ({
   page,
