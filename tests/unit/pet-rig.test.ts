@@ -19,6 +19,8 @@ import {
   skeletonFor,
   type Mat,
   type PetMoveInput,
+  type PetTrick,
+  type Fidget,
 } from "../../apps/client/src/pets/pet-rig";
 
 // Pets move part by part, like fighters (pets/pet-rig.ts; owner, 4 Dec),
@@ -514,7 +516,9 @@ describe("alive as it stands", () => {
 });
 
 describe("tricks and turns", () => {
-  it("a cheer raises a Sproutling's arms in front of its body", () => {
+  it("a cheer raises a Sproutling's arms, still behind its body", () => {
+    // (Owner, 7 Dec: "mọi hành động của sprout thì nên giữ 2 tay phía sau
+    // body của nó nha"; until then a cheer brought them in front.)
     const s = skin("pet-sproutling-classic");
     const a = new PetAnimator(s, 1);
     for (let f = 0; f < 20; f++)
@@ -522,11 +526,7 @@ describe("tricks and turns", () => {
     expect(a.pose.armL.r).toBeGreaterThan(1.5);
     expect(a.pose.armR.r).toBeLessThan(-1.5);
     const parts = petLayers(s, "t").layers.map(([layer]) => ({ layer }));
-    const order = partsInOrder(parts, a).map((p) => p.layer);
-    expect(order.indexOf("armL")).toBeGreaterThan(order.indexOf("body"));
-    // At rest the art's own order.
-    const still = new PetAnimator(s, 1);
-    expect(partsInOrder(parts, still).map((p) => p.layer)).toEqual(
+    expect(partsInOrder(parts, a).map((p) => p.layer)).toEqual(
       parts.map((p) => p.layer),
     );
   });
@@ -882,44 +882,82 @@ describe("a spin turns round like a fighter, not a card", () => {
   });
 });
 
-// Owner, 7 Dec: "lộ 2 cánh tay lúc đập tay lên xuống". A flying Sproutling
-// beats the leaves of its sprout, never its arms: they stay tucked at its
-// sides, hovering or flying along, in every view.
-describe("a flying Sproutling beats its leaf wings at its sides", () => {
+// Owner, 7 Dec: "lộ 2 cánh tay lúc đập tay lên xuống", then, of raised
+// side wings, "dơ hai tay lên bay cao quá rồi, làm như lúc ban đầu". A flying
+// Sproutling beats its leafy arms as at first (6 Dec), and from the front
+// they stay behind its body.
+describe("a flying Sproutling beats its leafy arms as little wings", () => {
   for (const view of ["front", "side", "back"] as const)
-    it(`its wings stay raised and beat, never hanging like arms (${view})`, () => {
+    it(`they beat out from its sides, never raised high (${view})`, () => {
       const a = new PetAnimator(skin("pet-sproutling-classic"), 1);
       let lo = 9,
         hi = 0;
       for (const flight of [0, 1])
         for (let f = 0; f < 90; f++) {
           frame(a, f / 60, { airborne: true, air: 1, flight, view });
-          // How far each wing is raised from hanging, whichever way it turns.
           for (const r of [a.pose.armL.r, a.pose.armR.r]) {
             lo = Math.min(lo, Math.abs(r));
             hi = Math.max(hi, Math.abs(r));
           }
         }
-      // (6 Dec: they swung from hanging up to about a radian, like arms.
-      // Owner, 7 Dec: "t vẫn muốn sprout đập cánh bay".)
-      expect(lo, "never below level with its shoulders").toBeGreaterThan(1.35);
-      expect(hi, "never folded flat over its face").toBeLessThan(2.6);
+      expect(hi, "never raised above its shoulders").toBeLessThan(1.45);
       expect(hi - lo, "they beat").toBeGreaterThan(0.6);
     });
 
-  it("from the front its wings stay behind its body", () => {
-    // (Owner, 7 Dec: "góc nhìn thẳng vẫn bị lỗi lộ hai tay kìa, giấu phía
-    // sau body đi": raised, they came in front like a cheer's arms.)
+  it("whatever it does, from the front and behind its arms stay behind its body", () => {
+    // (Owner, 7 Dec: "mọi hành động của sprout thì nên giữ 2 tay phía sau
+    // body của nó nha, góc nhìn trước và sau".)
     const s = skin("pet-sproutling-classic");
-    const parts = petLayers(s, "t").layers.map(([layer]) => ({ layer }));
-    const a = new PetAnimator(s, 1);
-    for (const flight of [0, 1])
-      for (let f = 0; f < 90; f++) {
-        frame(a, f / 60, { airborne: true, air: 1, flight });
-        const order = partsInOrder(parts, a).map((p) => p.layer);
-        const body = order.indexOf("body");
-        expect(order.indexOf("armL"), "armL").toBeLessThan(body);
-        expect(order.indexOf("armR"), "armR").toBeLessThan(body);
+    const tricks = Object.keys(PET_TRICK_SECONDS) as PetTrick[];
+    const fidgets: Fidget[] = [
+      "look",
+      "stretch",
+      "wag",
+      "peek",
+      "nose",
+      "ruffle",
+      "flutter",
+    ];
+    type Act = { name: string; o: Partial<PetMoveInput>; fidget?: Fidget };
+    const acts: Act[] = [
+      { name: "stand", o: {} },
+      { name: "walk", o: { speed: 1 } },
+      { name: "hover", o: { airborne: true, air: 1, flight: 0 } },
+      { name: "fly", o: { airborne: true, air: 1, flight: 1, speed: 1 } },
+      ...tricks.map((trick) => ({ name: trick, o: { trick } })),
+      ...fidgets.map((fidget) => ({
+        name: fidget,
+        o: { airborne: true, air: 1, flight: 0 },
+        fidget,
+      })),
+    ];
+    for (const view of ["front", "back"] as const) {
+      const parts = petLayers(s, "t", view).layers.map(([layer]) => ({
+        layer,
+      }));
+      for (const act of acts) {
+        const a = new PetAnimator(s, 1);
+        a.reset(false, view);
+        if (act.fidget) a.fidgetNow(act.fidget);
+        for (let f = 0; f < 120; f++) {
+          frame(a, f / 60, {
+            ...act.o,
+            trickP: act.o.trick ? f / 120 : 0,
+            view,
+          });
+          if (a.view !== view) continue;
+          const order = partsInOrder(parts, a).map((p) => p.layer);
+          const body = order.indexOf("body");
+          expect(
+            order.indexOf("armL"),
+            `${view} ${act.name} armL`,
+          ).toBeLessThan(body);
+          expect(
+            order.indexOf("armR"),
+            `${view} ${act.name} armR`,
+          ).toBeLessThan(body);
+        }
       }
+    }
   });
 });
