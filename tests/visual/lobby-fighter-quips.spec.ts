@@ -477,6 +477,35 @@ for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
         { s: bubble, lines: pools.map((q) => words[q.key]) },
       );
       expect(tooLong).toEqual([]);
+      // A line at the bubble's full size (two lines at its widest), set in
+      // that bubble and photographed.
+      await page.evaluate(
+        ({ s, lines }) => {
+          const b = document.querySelector<HTMLElement>(s)!;
+          let widest = { line: "", area: 0 };
+          for (const line of lines) {
+            b.textContent = line;
+            const area = b.offsetWidth * b.offsetHeight;
+            if (area > widest.area) widest = { line, area };
+          }
+          b.textContent = widest.line;
+          b.dataset.held = "1";
+          const hold = new MutationObserver(() => {
+            if (b.dataset.held) b.hidden = false;
+          });
+          hold.observe(b, { attributes: true, attributeFilter: ["hidden"] });
+        },
+        { s: bubble, lines: pools.map((q) => words[q.key]) },
+      );
+      await settle(page);
+      const widest = await bubbleFits(page);
+      expect(widest.lines).toBeLessThanOrEqual(2);
+      await snap(page, info, `lobby-quip-widest-${lang}`);
+      await page.evaluate((s) => {
+        const b = document.querySelector<HTMLElement>(s)!;
+        delete b.dataset.held;
+        b.hidden = true;
+      }, bubble);
       await expect(page.locator(bubble)).toBeHidden({ timeout: 15_000 });
       // The longest line a pinned draw reaches (the first ten of a
       // champion's own: under 2/3 of the fifteen left), said by the game.
