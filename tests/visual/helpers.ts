@@ -98,6 +98,9 @@ export async function openPlaza(page: Page, { giftHint = false } = {}) {
   await expect
     .poll(() => page.evaluate(() => (window as any).__plazaWorld.size))
     .toBe(1);
+  // The loading cover (hub-cover.ts) holds taps until the Plaza is whole:
+  // wait for it to go, or a tap lands on the cover, not the scene.
+  await expect(page.locator("#hub-cover")).toBeHidden({ timeout: 30_000 });
   // Midday, whatever the clock says (night lighting is slow on a CPU renderer).
   await page.evaluate(() => (window as any).__plaza.setTod(0.42));
   return errors;
