@@ -7,7 +7,7 @@ import {
 } from "../../apps/client/src/pets/pet-paint";
 import { PET_STAND_DROP, petSvg } from "../../apps/client/src/pets/pet-art";
 import { PET_MOVES, skeletonFor } from "../../apps/client/src/pets/pet-rig";
-import { stageActs } from "../../apps/client/src/screens/pet-stage-rig";
+import { stageGreeting } from "../../apps/client/src/screens/pet-stage-rig";
 import {
   drawPetParticles,
   type PetFx,
@@ -42,10 +42,19 @@ describe("Sproutling stands on its shadow", () => {
 });
 
 describe("a tapped pet hops, never turns round", () => {
-  it("the Shop's stage never turns it to its side", () => {
-    for (const flies of [true, false])
-      for (const a of stageActs(sproutling, flies))
-        expect(["trick", "fly"]).toContain(a.kind);
+  it("the stage's hello is each species' own, never a turn", () => {
+    // (Owner, 7 Dec: "chỉ cần 1 hành động chào của riêng từng pet lúc bấm
+    // chọn là đc rồi".)
+    expect(stageGreeting(sproutling)).toBe("cheer");
+    expect(stageGreeting(quillpup)).toBe("hop");
+    for (const species of ["sproutling", "quillpup", "shellkin"] as const)
+      expect(PET_MOVES[species].greet).not.toBe("spin");
+    const src = readFileSync(
+      "apps/client/src/screens/pet-stage-rig.ts",
+      "utf8",
+    );
+    // Nothing plays of itself on the stage: no round of acts.
+    expect(src).not.toMatch(/\.show\b/);
   });
   it("a tap, anywhere, never spins it: each species' own tap moves", () => {
     for (const species of ["sproutling", "quillpup", "shellkin"] as const) {

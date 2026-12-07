@@ -25,7 +25,7 @@ The owner asked for it on 5 Dec 2026 ("tạo phòng và xem được game đang 
 - `rooms-list` returns the listed rooms waiting for players, and matches in progress that can be watched, up to 50: joinable rooms first, fullest first. It leaves out rooms with someone you blocked or who blocked you, and rooms whose host removed you. Each row carries the host's display name (the account's, which already passed the name rules), the mode, the seat count and whether it is locked. It never carries a password or a pick.
 - `join` into a locked room needs the password, unless the host invited you or your party's leader is in the room. With no password, or a wrong one, the reply has `password: true`, so the client asks.
 - `room-kick` (host only, before the match): removes a player, who can't come back into that room or see it in the list.
-- `room-bots` (host only, 2v2 and Free-for-all, everyone ready): Normal bots take the empty seats and the match starts. From then on it is a bot match, as when a search fills with bots, so it pays what a bot match pays.
+- `room-bots` (host only, 2v2 and Free-for-all, everyone ready): Hard bots take the empty seats and the match starts. From then on it is a bot match, as when a search fills with bots, so it pays what a bot match pays.
 - **The host** is the room's first player, as before. When they leave, the next player becomes host. When the last one leaves, the room closes and drops off the list.
 - **Room sizes** are the modes' own: 1v1 holds 2, 2v2 holds 4, Free-for-all holds 4 and starts at 3.
 

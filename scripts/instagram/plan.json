@@ -8,7 +8,7 @@
   "approval": {
     "sentAt": "2026-12-03T10:30:00Z",
     "approvedAt": "2026-12-03T10:30:00Z",
-    "note": "Owner, 3 Dec 2026: the game is now TussleTails; they renamed the account to @tussletails, archived every earlier post and asked for the plan to start again from scratch, timed sensibly. The full say given on 27 Nov (no paid ads) approves it. Updated 4 Dec (owner via the coordinator: show the game's changes and promote the new features; full say of 27 Nov): post 17 What's new now covers the 4 Dec update (Weekend Cup, pets, dens, five heritage sets, ultimates), new posts 20 Heritage sets (Tue 8 Dec) and 19 Pets (Thu 10 Dec) on free or freed evenings, and 12 The Plaza moved to Fri 18 Dec so its picture can be retaken with pets. No coin amounts, no dates beyond the plan's own. Updated 6 Dec, 7:30 PM PT (owner via the lead session: the six live posts showed the old PLAY button and older art; archive them all and repost them with new pictures): the six originals are marked replacedBy, and their reposts (repostOf) go out Mon 7 Dec 5:30 PM (welcome, duels, how to play) and Tue 8 Dec 5:30 PM (iPhone beta, roster, what's new), each only once the owner has archived its original in the app. What's new drops 'Tonight is the first Cup's last night'; its story moves to Tue 8 Dec 5:35 PM, after the repost."
+    "note": "Owner, 3 Dec 2026: the game is now TussleTails; they renamed the account to @tussletails, archived every earlier post and asked for the plan to start again from scratch, timed sensibly. The full say given on 27 Nov (no paid ads) approves it. Updated 4 Dec (owner via the coordinator: show the game's changes and promote the new features; full say of 27 Nov): post 17 What's new now covers the 4 Dec update (Weekend Cup, pets, dens, five heritage sets, ultimates), new posts 20 Heritage sets (Tue 8 Dec) and 19 Pets (Thu 10 Dec) on free or freed evenings, and 12 The Plaza moved to Fri 18 Dec so its picture can be retaken with pets. No coin amounts, no dates beyond the plan's own. Updated 6 Dec, 7:30 PM PT (owner via the lead session: the six live posts showed the old PLAY button and older art; archive them all and repost them with new pictures): the six originals are marked replacedBy, and their reposts (repostOf) go out Mon 7 Dec 5:30 PM (welcome, duels, how to play) and Tue 8 Dec 5:30 PM (iPhone beta, roster, what's new), each only once the owner has archived its original in the app. What's new drops 'Tonight is the first Cup's last night'; its story moves to Tue 8 Dec 5:35 PM, after the repost. Updated 6 Dec, 9:35 PM PT (owner via the lead session): the owner archived welcome, duels, How to play and What's new, and keeps the roster and iPhone beta posts as they are, so their reposts are cancelled."
   },
   "paused": false,
   "posts": [
@@ -50,8 +50,7 @@
       "at": "2026-12-05T09:40:00-08:00",
       "kind": "feed",
       "image": "18-iphone-beta-feed.jpg",
-      "caption": "Test the iPhone app 📱 100 places\n\nTussleTails for iPhone is in beta on TestFlight, Apple's free app for testing new apps. Play it as an app, held sideways, and help us find what to fix before it reaches the App Store.\n\nHow to join:\n1. Install TestFlight from the App Store\n2. Open the link in bio and tap Join the iPhone beta\n3. Accept, then Install\n\nFound a bug? Take a screenshot and send it to us from TestFlight, or tell us in the comments. Your account and progress are the same as on the web.\n\nAndroid is on its way. Until then, the open beta is free in your browser on any phone, tablet or computer.\n\n#TussleTails #iphone #betatest #indiegame #mobilegame",
-      "replacedBy": "18-iphone-beta-repost"
+      "caption": "Test the iPhone app 📱 100 places\n\nTussleTails for iPhone is in beta on TestFlight, Apple's free app for testing new apps. Play it as an app, held sideways, and help us find what to fix before it reaches the App Store.\n\nHow to join:\n1. Install TestFlight from the App Store\n2. Open the link in bio and tap Join the iPhone beta\n3. Accept, then Install\n\nFound a bug? Take a screenshot and send it to us from TestFlight, or tell us in the comments. Your account and progress are the same as on the web.\n\nAndroid is on its way. Until then, the open beta is free in your browser on any phone, tablet or computer.\n\n#TussleTails #iphone #betatest #indiegame #mobilegame"
     },
     {
       "id": "01-welcome-story",
@@ -76,8 +75,7 @@
       "at": "2026-12-05T17:40:00-08:00",
       "kind": "feed",
       "image": "03-roster-feed.jpg",
-      "caption": "18 creatures. 9 elements. 🔥💧⚡🌿\n\nFire, Water, Electric, Nature, Earth, Light, Shadow, Psychic and Aura, two champions each, every one with its own kit. More are on the way for the iPhone and Android apps.\n\nWho are you picking first? Tell us in the comments 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
-      "replacedBy": "03-roster-repost"
+      "caption": "18 creatures. 9 elements. 🔥💧⚡🌿\n\nFire, Water, Electric, Nature, Earth, Light, Shadow, Psychic and Aura, two champions each, every one with its own kit. More are on the way for the iPhone and Android apps.\n\nWho are you picking first? Tell us in the comments 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp"
     },
     {
       "id": "18-iphone-beta-story",
@@ -151,22 +149,6 @@
       "at": "2026-12-08T11:40:00-08:00",
       "kind": "story",
       "image": "04-raid-lumiwick-story.jpg"
-    },
-    {
-      "id": "18-iphone-beta-repost",
-      "at": "2026-12-08T17:30:00-08:00",
-      "kind": "feed",
-      "image": "18-iphone-beta-feed.jpg",
-      "caption": "Test the iPhone app 📱 100 places\n\nTussleTails for iPhone is in beta on TestFlight, Apple's free app for testing new apps. Play it as an app, held sideways, and help us find what to fix before it reaches the App Store.\n\nHow to join:\n1. Install TestFlight from the App Store\n2. Open the link in bio and tap Join the iPhone beta\n3. Accept, then Install\n\nFound a bug? Take a screenshot and send it to us from TestFlight, or tell us in the comments. Your account and progress are the same as on the web.\n\nAndroid is on its way. Until then, the open beta is free in your browser on any phone, tablet or computer.\n\n#TussleTails #iphone #betatest #indiegame #mobilegame",
-      "repostOf": "18-iphone-beta"
-    },
-    {
-      "id": "03-roster-repost",
-      "at": "2026-12-08T17:30:00-08:00",
-      "kind": "feed",
-      "image": "03-roster-feed.jpg",
-      "caption": "18 creatures. 9 elements. 🔥💧⚡🌿\n\nFire, Water, Electric, Nature, Earth, Light, Shadow, Psychic and Aura, two champions each, every one with its own kit. More are on the way for the iPhone and Android apps.\n\nWho are you picking first? Tell us in the comments 👇\n\n#TussleTails #indiegame #mobilegame #characterdesign #pvp",
-      "repostOf": "03-roster"
     },
     {
       "id": "17-whats-new-repost",
