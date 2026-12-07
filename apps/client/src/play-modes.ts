@@ -202,7 +202,7 @@ function tabsMarkup(tab: PlayTab, partySize: number) {
 }
 /** A wide panel in the cards' place: one line, one button. */
 const note = (kind: string, title: string, line: string, action: string) =>
-  `<section class="pm-note is-${kind}"><b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
+  `<section class="pm-note" data-note="${kind}"><b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
 
 /** What one tab lists: the cards, then the row under them. */
 export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
