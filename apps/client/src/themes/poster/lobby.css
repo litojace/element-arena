@@ -311,21 +311,21 @@
   border: 0;
   box-shadow: none;
 }
-/* A two-tone shadow under every fighter's feet (owner, 5 Dec: the cream ring round it went, "giữ shadow bỏ
+/* A shadow under every fighter's feet (owner, 5 Dec: the cream ring round it went, "giữ shadow bỏ
    luôn vòng trắng"; a thin line instead was no better). The INVITE's spot
    wears the same shadow, fainter, so the seat reads as a place waiting
    for a friend. Anything else that stands on the stage (a pet beside its
    fighter) takes the same shadow, --lobby-shadow, on a 5:1 ellipse under
    its feet (owner, 5 Dec: one kind of shadow for all). */
 :root[data-ui="poster"] .lobby-layer {
-  /* Two tones with crisp edges, as Poster draws shade (owner, 5 Dec: "kiểu
-     C"): a darker core under the feet, a lighter ellipse round it. */
+  /* The darker core under the feet, crisp-edged as Poster draws shade
+     (owner, 5 Dec: "kiểu C"). The lighter ellipse that ringed it went
+     (owner, 7 Dec: "bỏ lõi to ở ngoài luôn"): one shadow, in the middle,
+     where the feet stand (fighter-selection.ts groundShift). */
   --lobby-shadow: radial-gradient(
     closest-side,
     rgba(13, 13, 15, 0.5) 55%,
-    rgba(13, 13, 15, 0.22) 58%,
-    rgba(13, 13, 15, 0.22) 97%,
-    transparent 100%
+    transparent 57%
   );
 }
 :root[data-ui="poster"]

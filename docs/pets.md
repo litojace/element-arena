@@ -214,9 +214,16 @@ the Shop's stage:
   New idle moves: `nose`, `ruffle` and `flutter`.
 - A tap goes through its species' tap moves in turn, never a spin: the
   Plaza's tap, the Lobby's (a tap on your fighter: its tap move; the fourth
-  tap its power move) and a newly picked skin on the Shop's stage.
-- Its moves while it waits (the Lobby's every 10 to 16 s, the Shop's
-  stage's every 4 to 7 s) are its species' `show` list.
+  tap its power move).
+- Its moves while it waits (the Lobby's every 10 to 16 s) are its species'
+  `show` list.
+- **On the Shop's and Pets tab's stage it only says hello** (owner, 7 Dec:
+  "ko cần show tất cả hành động của pet ở trong shop/pet của bạn đâu, chỉ
+  cần 1 hành động chào của riêng từng pet lúc bấm chọn là đc rồi"): picked,
+  it plays its species' `greet` once (Sproutling a cheer, a leap with its
+  leaves up; Quillpup a bouncy hop; Shellkin a happy bounce, eyes shut in a smile), then only breathes,
+  blinks and looks about. A tap on the stage, or on its tile again, says
+  hello again.
 - In a match its power going off plays its power move: Sproutling still
   jumps; Quillpup curls and Shellkin tucks in place.
 - With Reduce motion a match, the Plaza and the Lobby keep their still
@@ -981,11 +988,11 @@ where it goes; the Plaza (`plaza-pets.ts`) and the battle
   đờ, tay chân body mắt mũi bộ phận cơ thể ko cử động được sinh động như ở
   ngoài plaza"): the same rig and painted parts as the Plaza
   (`pet-stage-rig.ts`), on a canvas over the stage's svg.
-  - It breathes, blinks, looks about and fidgets. Every 4–7 s it does one
-    thing: a hop, a flier takes off for 1.8 s and lands, a cheer (a
-    Shellkin sniffs instead). A newly picked skin hops at once. It faces
-    you: it turned to show its sides until 6 Dec (the owner: the hop is
-    good, the turn isn't needed).
+  - It breathes, blinks, looks about and fidgets. Picked, it says hello
+    once (its species' `greet`), and again on a tap; until 7 Dec it did
+    one act every 4–7 s (a hop, a flight, a cheer). It faces you: it
+    turned to show its sides until 6 Dec (the owner: the hop is good, the
+    turn isn't needed).
   - The svg keeps the label, glow and particles and hides its own figure
     and shadow once the parts are painted; until then, or if they fail,
     the svg's pet shows as before.

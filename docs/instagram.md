@@ -272,8 +272,9 @@ repost while its original still shows on the account (archived posts drop
 out of the API's media list), so the grid never shows both, then posts it
 at the next run, up to 7 days late. Likes and comments stay on the archived
 copies. The 6 Dec reposts: Mon 7 Dec 5:30 PM PT welcome, duels and How to
-play; Tue 8 Dec 5:30 PM PT iPhone beta, roster and What's new (its story
-moved to 5:35 PM that day, after it).
+play; Tue 8 Dec 5:30 PM PT What's new (its story moved to 5:35 PM that day,
+after it). The owner kept the roster and iPhone beta posts (6 Dec, 9:35 PM
+PT: "important"), so theirs were cancelled.
 
 Post 17, What's new (owner, 2 Dec: "there are new features"): the 1 Dec
 update (#811 Plaza gift boxes, #813 Void Shards, Golden Hour, win-streak

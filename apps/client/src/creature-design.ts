@@ -957,7 +957,9 @@ export function creatureLayers(
   }
   if (id === "shadopus") {
     // Midnight octopus: a tall mantle with glowing spots, a bandit ink mask
-    // over glowing eyes, curling tentacle arms and legs with suckers, ink drips.
+    // over glowing eyes, curling tentacle arms and legs with suckers. (Two
+    // ink drips on the floor beside it read as dots beside its shadow, and
+    // went: owner, 6 Dec, only the shadow in the middle.)
     layers.head = `${path("M58 96Q54 48 100 40Q146 48 142 96Q138 120 100 122Q62 120 58 96Z", face)}${e(84, 58, 4, 3, p.glow, ' opacity=".8" stroke="none"')}${e(118, 52, 3, 2.5, p.glow, ' opacity=".8" stroke="none"')}${e(128, 70, 2.5, 2, p.glow, ' opacity=".7" stroke="none"')}${highlight(70, 66, 22)}${path("M60 88Q100 76 140 88L140 102Q100 92 60 102Z", p.accent)}${path("M60 92L50 86L54 96Z", p.accent)}${stroke("M91 108Q99 115 108 106.5", p.light, 2)}${stroke("M108 106.5l2 -1.6", p.light, 1.6)}`;
     layers.eyes = inkEye(82) + inkEye(118);
     layers.body = `${e(100, 136, 26, 22)}${highlight(82, 124, 14)}`;
@@ -970,7 +972,7 @@ export function creatureLayers(
       tentacle(110, 150, 130, 176, 128, 160) +
       tentacle(104, 154, 108, 182, 100, 170);
     const curl = "M118 140Q160 150 168 116Q172 96 156 92";
-    layers.tail = `${line(curl, p.dark, 15)}${line(curl, body, 11.5)}<circle cx="156" cy="92" r="5.6" fill="${body}"/>${e(160, 170, 7, 4, p.accent, ' opacity=".7" stroke="none"')}${e(40, 172, 5, 3, p.accent, ' opacity=".6" stroke="none"')}`;
+    layers.tail = `${line(curl, p.dark, 15)}${line(curl, body, 11.5)}<circle cx="156" cy="92" r="5.6" fill="${body}"/>`;
   }
   if (id === "pangrove") {
     // Pangolin: a coat of living leaf scales (cap, back mantle and a long

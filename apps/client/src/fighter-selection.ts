@@ -5,7 +5,12 @@
  */
 import { fighterPack } from "./animation/pack-config";
 import { CHARACTERS, type CharacterId } from "@arena/shared";
-import { fighterArt, scopeIds, withSoftGround } from "./fighter-art";
+import {
+  fighterArt,
+  menuShadow,
+  scopeIds,
+  withSoftGround,
+} from "./fighter-art";
 import { CREATURE_VIEWBOX } from "./creature-design";
 import { colourPreview } from "./colour-preview";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
@@ -51,6 +56,17 @@ function art(
  * framing (SELECTION_PREVIEW) draws in exactly this frame.
  */
 export const RIG_FRAME = "-20 -40 240 250";
+/**
+ * The Lobby's floor shadows (lobby.css: `.lobby-floor` and each seat's
+ * `.lobby-podium`, 93.07% down the fighter's 200 by 202 art box) are drawn
+ * round art y 176. This is how far a fighter's own ground (its shadow's
+ * centre, ground.ts) lies from there, as a share of the box's height, for
+ * the stage's `--ground-shift`: the shadow then lies where its feet stand,
+ * however low its art reaches (owner, 6 Dec: Shadopus stood below it).
+ */
+export const LOBBY_FLOOR_Y = 0.9307 * 202 - 12;
+export const groundShift = (id: CharacterId) =>
+  Number(((menuShadow(id).cy - LOBBY_FLOOR_Y) / 202).toFixed(4));
 /** The large fighter art with its worn skin and Colors, for a stage (the
  * Lobby's, the roster's). Each stage needs its own `scope` for its ids.
  * `skin` and `look`: another player's (a party member's); null for none. */
