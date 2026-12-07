@@ -165,7 +165,10 @@ lifted every pet a pixel or two off its shadow.
     slow bob, its two leafy arms raised as wings at its sides, beating
     slowly between straight out and up, and a gentle sway; while they go it
     rises to about 7 px, its wings beating fast, leaning into it. From the
-    side both wings rise from its back, the near one over its outline. The
+    side both wings rise from its back, the near one over its outline; from
+    the front they stay behind its body however high they rise, so only
+    the leaf past its outline shows (owner, 7 Dec: "giấu phía sau body
+    đi"; `PetAnimator.wings`, `partsInOrder`). The
     wings never drop below its shoulders: on 6 Dec they swung down from
     hanging and read as arms waving (owner, 7 Dec: "lộ 2 cánh tay lúc đập
     tay lên xuống"), and #1029 then tucked the arms and beat the sprout's

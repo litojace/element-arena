@@ -790,6 +790,13 @@ export class PetAnimator {
   readonly pose: Record<PetBone, Joint>;
   /** Which way its drawing faces: -1 right, 1 left (the art's own way). */
   face = 1;
+  /**
+   * Its arms are wings this frame (a flying Sproutling): drawn behind the
+   * body from the front however high they rise, so only what passes its
+   * outline shows, as wings from its back (owner, 7 Dec: "giấu phía sau
+   * body đi").
+   */
+  wings = false;
   private phase = 0;
   private walk = 0;
   private blinkIn: number;
@@ -1075,6 +1082,7 @@ export class PetAnimator {
 
     // ---- flying (a flier, always aloft: pet-gait.ts) ----
     const flying = i.air !== undefined && !trick ? air : 0;
+    this.wings = species === "sproutling" && flying > 0;
     if (flying) {
       // Hovering, its leaves beat slowly and wide and it sways a little;
       // flying along, fast and short, leaning into it.
@@ -1387,8 +1395,9 @@ const RAISED = 0.9;
 /**
  * The parts back to front, this frame: as the art stacks them, except that
  * seen from the front a raised arm (a cheer, a wave) comes in front of the
- * body; behind it, it would vanish. (From behind or the side, the art's
- * own order is right: the far arm stays beyond the body.) Fills `out` (no
+ * body; behind it, it would vanish. Wings (a flying Sproutling) stay
+ * behind it. (From behind or the side, the art's own order is right: the
+ * far arm stays beyond the body.) Fills `out` (no
  * garbage each frame).
  */
 export function partsInOrder<T extends { layer: PetLayerName }>(
@@ -1397,7 +1406,7 @@ export function partsInOrder<T extends { layer: PetLayerName }>(
   out: T[] = [],
 ): T[] {
   out.length = 0;
-  const front = anim.view === "front";
+  const front = anim.view === "front" && !anim.wings;
   const up = (l: PetLayerName) =>
     front &&
     (l === "armL" || l === "armR") &&

@@ -906,4 +906,20 @@ describe("a flying Sproutling beats its leaf wings at its sides", () => {
       expect(hi, "never folded flat over its face").toBeLessThan(2.6);
       expect(hi - lo, "they beat").toBeGreaterThan(0.6);
     });
+
+  it("from the front its wings stay behind its body", () => {
+    // (Owner, 7 Dec: "góc nhìn thẳng vẫn bị lỗi lộ hai tay kìa, giấu phía
+    // sau body đi": raised, they came in front like a cheer's arms.)
+    const s = skin("pet-sproutling-classic");
+    const parts = petLayers(s, "t").layers.map(([layer]) => ({ layer }));
+    const a = new PetAnimator(s, 1);
+    for (const flight of [0, 1])
+      for (let f = 0; f < 90; f++) {
+        frame(a, f / 60, { airborne: true, air: 1, flight });
+        const order = partsInOrder(parts, a).map((p) => p.layer);
+        const body = order.indexOf("body");
+        expect(order.indexOf("armL"), "armL").toBeLessThan(body);
+        expect(order.indexOf("armR"), "armR").toBeLessThan(body);
+      }
+  });
 });
