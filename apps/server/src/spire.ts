@@ -100,7 +100,7 @@ import {
   spireEchoSpawnCandidate,
   spireRaiderSpawn,
 } from "../../../packages/shared/src/spire-court.js";
-import { BotBrain } from "./bot.js";
+import { BotBrain, type BotDifficulty } from "./bot.js";
 import { RaidArena, raidJitter } from "./raid.js";
 import { AscendantCragmuffRules } from "./raid-ascendant-cragmuff.js";
 import { AscendantTidelotlRules } from "./raid-ascendant-tidelotl.js";
@@ -152,6 +152,11 @@ type RaidClass = new (...args: any[]) => RaidArena;
 export function SpireRules<B extends RaidClass>(Base: B) {
   return class SpireRules extends Base {
     declare spire: SpireRun;
+    /**
+     * A disconnected climber's stand-in stays Normal: the floors' armour and
+     * the play-tests are tuned on Normal stand-ins (raids use FILL_BOT_LEVEL).
+     */
+    override standInLevel: BotDifficulty = "normal";
     private echoSerial = 0;
     /** The floor's waves (a big party has one more). */
     private waveList: SpireEcho[][] = [];
