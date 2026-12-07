@@ -407,6 +407,16 @@ pen, the pets their current art. The Sproutling's halo and the comet over
 Quillpup's crown now sit higher, so their crops moved up (`cy` 0.335 and
 0.38) to keep the whole pet in.
 
+### Round 10, part 4: the skins' loops (7 Dec)
+
+All 96 loops (the Classic look and featured skins of all 18 champions, the
+heritage figures and the spotlight's extras) recorded again on main at
+b6ef289, with #1039's one-line stage, #1049's still Auralynx capes and
+packs, and the champions' 0.8 lines (`skins.spec.ts`,
+`make-skin-clips.py`): 24.1 MB in all, every poster looked at on a sheet.
+The container restarted once mid-run; the ten loops already finished
+(Voltkit's and Coilemur's, which #1049 doesn't touch) were kept.
+
 ### Round 10, part 5: 2v2 with your party (7 Dec)
 
 After #1047: the 2v2 tab says a party of 2 or 3 plays with bots filling
