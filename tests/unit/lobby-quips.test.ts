@@ -7,6 +7,7 @@ import {
   POKED_QUIPS,
   QUIP_MAX_LENGTH,
   QUIP_MOVE_MS,
+  QUIPS_PER_CHAMPION,
   pickQuip,
   quipWidth,
 } from "../../apps/client/src/lobby-quips";
@@ -18,9 +19,31 @@ const all = [
 ];
 
 describe("Lobby fighter lines", () => {
-  it("every champion has its own lines", () => {
-    for (const id of FIGHTER_IDS)
-      expect(CHAMPION_QUIPS[id]?.length ?? 0, id).toBeGreaterThanOrEqual(6);
+  it("every champion has 16 lines of its own, in every language", () => {
+    expect(QUIPS_PER_CHAMPION).toBe(16);
+    for (const id of FIGHTER_IDS) {
+      const own = CHAMPION_QUIPS[id] ?? [];
+      expect(own.length, id).toBe(QUIPS_PER_CHAMPION);
+      for (const quip of own)
+        expect(quip.key.startsWith(`quips.${id}.`), quip.key).toBe(true);
+      for (const { id: lang } of LOCALES)
+        for (const quip of own)
+          expect(
+            MESSAGES[lang][quip.key]?.trim(),
+            `${lang} ${quip.key}`,
+          ).toBeTruthy();
+    }
+  });
+  it("each champion's lines show off its skills: all four and its basic", () => {
+    for (const id of FIGHTER_IDS) {
+      const moves = new Set(CHAMPION_QUIPS[id].map((q) => q.move));
+      for (const move of ["basic", "skill0", "skill1", "skill2", "skill3"])
+        expect(moves.has(move as never), `${id} ${move}`).toBe(true);
+    }
+  });
+  it("the shared lines and the poked answers are a full set", () => {
+    expect(COMMON_QUIPS.length).toBeGreaterThanOrEqual(30);
+    expect(POKED_QUIPS.length).toBeGreaterThanOrEqual(12);
   });
   it("every line is short, plain English and has a move", () => {
     for (const quip of all) {

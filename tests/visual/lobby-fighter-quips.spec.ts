@@ -1,7 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { openLobby, settle, snap } from "./helpers";
 import { ISLAND, setInsets } from "./ui-measure";
-import { CHAMPION_QUIPS } from "../../apps/client/src/lobby-quips";
+import {
+  CHAMPION_QUIPS,
+  COMMON_QUIPS,
+  POKED_QUIPS,
+} from "../../apps/client/src/lobby-quips";
+import { MESSAGES } from "../../apps/client/src/i18n/all";
 
 // Tap your fighter in the Lobby (lobby-quips.ts): it moves and says a
 // random line in a bubble over its head.
@@ -193,8 +198,8 @@ for (const size of [
         await page.waitForTimeout(800);
       }
       expect(seen.size).toBeGreaterThanOrEqual(2);
-      // One of the longest lines (44 characters, the most a line may have),
-      // placed by the game: a pinned Math.random picks Voltkit's fifth.
+      // One of Voltkit's longest lines (up to 44 characters, the most a line
+      // may have), placed by the game: a pinned Math.random picks it.
       await expect(page.locator(art)).toHaveAttribute(
         "data-preview-champion",
         "voltkit",
@@ -203,9 +208,12 @@ for (const size of [
       // it: under 2/3 (the own pool), and on that line's place among the
       // lines left once the one just said is set aside. One value for every
       // draw, so other code drawing in the same click can't shift it.
-      const target = CHAMPION_QUIPS.voltkit.find(
-        (q) => q.key === "quips.voltkit.lightningRod",
-      )!.text;
+      // The longest of its first ten (a pinned draw reaches those: under
+      // 2/3 of the fifteen left).
+      const target = CHAMPION_QUIPS.voltkit
+        .slice(0, 10)
+        .map((q) => q.text)
+        .reduce((a, b) => (b.length > a.length ? b : a));
       const sayPinned = async (line: string) => {
         const said = (await page.locator(bubble).textContent()) ?? "";
         const left = CHAMPION_QUIPS.voltkit
@@ -345,12 +353,17 @@ test("the bubble sits above each fighter's head, under the top bar", async ({
         fig.x + fig.width * 0.3,
         fig.x + fig.width * 0.7,
       );
-      // Cindrake says the line that once slipped under the top bar (#584):
-      // 250.4 px wide, its left edge 0.2 px into the profile's column, which
-      // whole-pixel widths missed. Math.random pinned for the tap's click:
-      // under 2/3 (its own lines), on that line's place among them.
+      // Cindrake says its Magma Leap line, where a line once slipped under
+      // the top bar (#584: 250.4 px wide, its left edge 0.2 px into the
+      // profile's column, which whole-pixel widths missed). Math.random
+      // pinned for the tap's click: under 2/3 (its own lines), on that
+      // line's place among them.
       const line =
-        champion === "cindrake" ? "Magma bomb incoming! Duck!" : undefined;
+        champion === "cindrake"
+          ? CHAMPION_QUIPS.cindrake.find(
+              (q) => q.key === "quips.cindrake.magmaBomb",
+            )!.text
+          : undefined;
       if (line) {
         const said = await page.locator(bubble).textContent();
         const left = CHAMPION_QUIPS.cindrake
@@ -410,3 +423,146 @@ test("the bubble sits above each fighter's head, under the top bar", async ({
     await context.close();
   }
 });
+
+// Every line in every language fits the bubble in two lines on a small
+// phone (owner, 7 Dec: 16 lines a champion, in six languages). Each line is
+// set in the bubble the game opened and measured; then the longest line
+// the game can be pinned to say is said by it, through the tap, and
+// photographed (Spanish and Vietnamese run longest).
+for (const lang of ["es", "vi", "en", "zh-Hans", "ja", "ko"] as const)
+  test(`every line fits the bubble in ${lang} at 667x375`, async ({
+    browser,
+  }, info) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: 667, height: 375 },
+      isMobile: true,
+      hasTouch: true,
+      deviceScaleFactor: 2,
+    });
+    try {
+      const page = await context.newPage();
+      await page.addInitScript(
+        (l) => localStorage.setItem("ea-locale", l),
+        lang,
+      );
+      const errors = await openLobby(page);
+      await expect(page.locator(art)).toHaveClass(/is-ready/, {
+        timeout: 30_000,
+      });
+      const words = MESSAGES[lang];
+      const pools = [
+        ...COMMON_QUIPS,
+        ...POKED_QUIPS,
+        ...Object.values(CHAMPION_QUIPS).flat(),
+      ];
+      await page.locator(tap).tap();
+      await expect(page.locator(bubble)).toBeVisible();
+      // The game never says this one twice in a row: the pin below skips it.
+      const said = (await page.locator(bubble).textContent()) ?? "";
+      const tooLong = await page.evaluate(
+        ({ s, lines }) => {
+          const b = document.querySelector<HTMLElement>(s)!;
+          const st = getComputedStyle(b);
+          const lineHeight = parseFloat(st.lineHeight);
+          const pad = parseFloat(st.paddingTop) + parseFloat(st.paddingBottom);
+          const out: string[] = [];
+          for (const line of lines) {
+            b.textContent = line;
+            const n = Math.round((b.offsetHeight - pad) / lineHeight);
+            if (n > 2) out.push(`${n} lines: ${line}`);
+          }
+          return out;
+        },
+        { s: bubble, lines: pools.map((q) => words[q.key]) },
+      );
+      expect(tooLong).toEqual([]);
+      // A line at the bubble's full size (two lines at its widest), set in
+      // that bubble and photographed.
+      await page.evaluate(
+        ({ s, lines }) => {
+          const b = document.querySelector<HTMLElement>(s)!;
+          let widest = { line: "", area: 0 };
+          for (const line of lines) {
+            b.textContent = line;
+            const area = b.offsetWidth * b.offsetHeight;
+            if (area > widest.area) widest = { line, area };
+          }
+          b.textContent = widest.line;
+          b.dataset.held = "1";
+          const hold = new MutationObserver(() => {
+            if (b.dataset.held) b.hidden = false;
+          });
+          hold.observe(b, { attributes: true, attributeFilter: ["hidden"] });
+        },
+        { s: bubble, lines: pools.map((q) => words[q.key]) },
+      );
+      await settle(page);
+      const widest = await bubbleFits(page);
+      expect(widest.lines).toBeLessThanOrEqual(2);
+      await snap(page, info, `lobby-quip-widest-${lang}`);
+      await page.evaluate((s) => {
+        const b = document.querySelector<HTMLElement>(s)!;
+        delete b.dataset.held;
+        b.hidden = true;
+      }, bubble);
+      await expect(page.locator(bubble)).toBeHidden({ timeout: 15_000 });
+      // The longest line a pinned draw reaches (the first ten of a
+      // champion's own: under 2/3 of the fifteen left), said by the game.
+      let pick = { id: "", key: "", text: "" };
+      for (const [id, own] of Object.entries(CHAMPION_QUIPS))
+        for (const q of own.slice(0, 10))
+          if (words[q.key].length > pick.text.length && words[q.key] !== said)
+            pick = { id, key: q.key, text: words[q.key] };
+      for (let i = 0; i < 20; i++) {
+        if (
+          (await page.locator(art).getAttribute("data-preview-champion")) ===
+          pick.id
+        )
+          break;
+        await page.click('[data-lobby-step="1"]');
+        await page.waitForTimeout(300);
+      }
+      await expect(page.locator(art)).toHaveAttribute(
+        "data-preview-champion",
+        pick.id,
+      );
+      await expect(page.locator(art)).toHaveClass(/is-ready/, {
+        timeout: 30_000,
+      });
+      const own = CHAMPION_QUIPS[pick.id as keyof typeof CHAMPION_QUIPS];
+      const left = own.filter((q) => words[q.key] !== said).map((q) => q.key);
+      const pinned = (left.indexOf(pick.key as never) + 0.5) / left.length;
+      expect(pinned).toBeLessThan(2 / 3);
+      await page.evaluate(
+        ({ s, pinned }) => {
+          document.querySelector(s)!.addEventListener(
+            "click",
+            () => {
+              const random = Math.random;
+              Math.random = () => pinned;
+              setTimeout(() => (Math.random = random));
+            },
+            { capture: true, once: true },
+          );
+        },
+        { s: tap, pinned },
+      );
+      await page.locator(tap).tap();
+      await expect(page.locator(bubble)).toHaveText(pick.text);
+      await page.evaluate((s) => {
+        const b = document.querySelector<HTMLElement>(s)!;
+        const hold = new MutationObserver(() => (b.hidden = false));
+        hold.observe(b, { attributes: true, attributeFilter: ["hidden"] });
+      }, bubble);
+      await settle(page);
+      const fit = await bubbleFits(page);
+      expect(fit.inside, pick.text + JSON.stringify(fit)).toBe(true);
+      expect(fit.hits, pick.text).toEqual([]);
+      expect(fit.lines, pick.text).toBeLessThanOrEqual(2);
+      await snap(page, info, `lobby-quip-longest-${lang}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

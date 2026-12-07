@@ -1,8 +1,8 @@
 /**
- * The hub's optional world (the Plaza) loads on demand: it is a
- * large scene the game doesn't need to start, so its code is a separate file
- * fetched the first time it is wanted (or a while after the hub opened, see
- * `warm`), then kept for the rest of the session. Loading never opens
+ * The hub's optional world (the Plaza): its code now comes with the game's
+ * own (IMPORTERS), so wanting it never waits for a download. The loader
+ * below once fetched it as a separate file the first time it was wanted
+ * (or a while after the hub opened, see `warm`) and still runs the same way. Loading never opens
  * anything by itself: the caller decides again, once the code is here,
  * whether the world is still wanted (the player may have gone elsewhere,
  * logged out or joined a match).
@@ -12,15 +12,19 @@
  * a world whose code failed to load stays failed until the page reloads,
  * which is also what a deploy needs (the new version's files).
  */
-import type * as PlazaModule from "./plaza/plaza-screen";
+import * as PlazaModule from "./plaza/plaza-screen";
 
 export type World = "plaza";
 export interface WorldModules {
   plaza: typeof PlazaModule;
 }
 type Importers = { [W in World]: () => Promise<WorldModules[W]> };
+// The Plaza's code comes with the game's own (owner, 6 Dec: the startup
+// size is no constraint; load up front what a player needs, so nothing
+// waits for a download when you switch to it). The loader stays, so the
+// hub's code is the same whichever way a world arrives.
 const IMPORTERS: Importers = {
-  plaza: () => import("./plaza/plaza-screen"),
+  plaza: () => Promise.resolve(PlazaModule),
 };
 /** How long the hub is open before the other worlds' code is fetched. */
 export const WARM_DELAY_MS = 5_000;

@@ -373,6 +373,9 @@ const lines: Lines<typeof hub> = {
   "hub.world.plaza": "プラザ",
   "hub.world.failed":
     "{name}を読み込めなかったよ。通信を確認して再読み込みしてね。",
+  "hub.cover.plaza": "プラザへお出かけ中…",
+  "hub.cover.lobby": "アジトに帰り中…",
+  "hub.cover.aria": "読み込み中",
   "hub.world.loading": "{name}を読み込み中…",
   "hub.world.reload": "再読み込み",
   "hub.scenes.aria": "シーン",

@@ -153,6 +153,13 @@ import {
 } from "./hub-scene";
 import { plazaOutfitKey } from "./plaza/plaza-outfit";
 import {
+  afterPaint,
+  hubCoverAbort,
+  hubCoverDone,
+  hubCoverUp,
+  showHubCover,
+} from "./hub-cover";
+import {
   bossClears,
   pacificDate,
   isRaider,
@@ -3721,6 +3728,13 @@ function renderWorldWait() {
     return;
   }
   const failed = worlds.failed(world);
+  // Loading under the Lobby–Plaza cover: the cover says so (hub-cover.ts).
+  // A failure takes the cover down for this card's Reload.
+  if (failed) hubCoverAbort();
+  else if (hubCoverUp()) {
+    card?.remove();
+    return;
+  }
   const key = `${world}:${failed ? "failed" : "loading"}`;
   if (!card) {
     card = document.createElement("div");
@@ -3766,6 +3780,8 @@ function hubOpen() {
 function syncHub() {
   syncUiEffects();
   const hub = hubOpen();
+  // Out of the hub (a match, logged out): no cover over what comes next.
+  if (!hub) hubCoverAbort();
   // The Plaza this device was last on, at a level it isn't open at yet.
   if (hub && hubScene === "plaza" && featureLocked("plaza", levelNow())) {
     hubScene = "lobby";
@@ -3874,6 +3890,7 @@ function syncPlaza(want: boolean, hub = want) {
   const look = plazaOutfitKey(selected, skin, accountsUI.raidLook);
   if (plaza) {
     plaza.show();
+    coverUntilWhole(plaza);
     if (look !== plazaLook)
       plaza.look(
         selected,
@@ -3886,7 +3903,10 @@ function syncPlaza(want: boolean, hub = want) {
     plazaLook = look;
     return;
   }
-  if (plazaRetry) return;
+  if (plazaRetry) {
+    hubCoverAbort();
+    return;
+  }
   const code = worldCode("plaza");
   if (!code) return;
   plazaLook = look;
@@ -3987,6 +4007,15 @@ function syncPlaza(want: boolean, hub = want) {
       );
     },
   });
+  coverUntilWhole(plaza);
+}
+/** The Lobby–Plaza cover comes down once the Plaza is whole on screen. */
+function coverUntilWhole(screen: PlazaScreen) {
+  if (!hubCoverUp()) return;
+  screen.whenWhole(() => {
+    if (plaza === screen && hubScene === "plaza")
+      hubCoverDone(document.querySelector(".plaza-layer"));
+  });
 }
 async function showRaidBestiary() {
   await accountsUI.showRaids(state?.raid?.boss);
@@ -4029,7 +4058,22 @@ function setHubScene(scene: HubScene) {
   hubScene = scene;
   saveHubScene(scene);
   homeNavigation.close();
-  syncHub();
+  // The cover between the scenes (hub-cover.ts): up, and painted, before
+  // the scene's work starts (the Plaza's first paint freezes the page), and
+  // down once the scene is whole on screen. A Plaza kept painted behind the
+  // Lobby comes back at once, uncovered.
+  if (scene === "plaza" && plaza?.keptPainted()) {
+    syncHub();
+    return;
+  }
+  showHubCover(scene);
+  void afterPaint().then(() => {
+    if (hubScene !== scene) return;
+    syncHub();
+    // The Lobby is built by now: down once its fade has played. (The
+    // Plaza's cover waits for the Plaza itself: syncPlaza.)
+    if (scene === "lobby") hubCoverDone(document.querySelector(".lobby-layer"));
+  });
 }
 async function refreshLobbyFriends() {
   try {
