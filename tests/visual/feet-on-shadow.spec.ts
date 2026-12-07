@@ -106,9 +106,12 @@ function judge(
   problems: string[],
   id: string,
   off: number,
+  unit = 1,
 ) {
   seen.set(id, off);
-  if (Math.abs(off) > SLACK)
+  // A small phone's seat draws an art unit in under a pixel: allow two
+  // pixels as well.
+  if (Math.abs(off) > Math.max(SLACK, 2 / unit))
     problems.push(
       `${where} ${id}: lowest point ${off.toFixed(1)} units ${off > 0 ? "below" : "above"} the floor line; set groundDrop to about ${(groundDrop(id as never) + off).toFixed(1)} in ground.ts`,
     );
@@ -378,6 +381,7 @@ for (const [w, h] of [
             g,
             `room-${w}-${g.id}`,
           ),
+          unit,
         );
       }
       console.log(

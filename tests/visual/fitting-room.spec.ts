@@ -66,30 +66,38 @@ for (const size of SIZES)
       // The stage light (owner's option C) is there from the first frame,
       // the same layer under the still fighter and the live rig, and in the
       // still fighter's frame, so its disc sits under the feet.
-      const light = await page.evaluate(() => {
-        const host = document.querySelector(".fit-stage .shop-live-stage")!;
-        const svg = host.querySelector(":scope > .stage-light");
-        const still = host.querySelector(".shop-preview-fallback > svg");
-        // The still fighter is raised onto the light's floor line (y 172,
-        // ground.ts STAGE_FLOOR_Y) by how far its own ground lies from it
-        // (fighter-art.ts stageLift): the same frame, moved by that much.
-        const box = (e: Element | null | undefined) =>
-          (e?.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
-        const [a, b] = [box(svg), box(still)];
-        const ground = Number(
-          still?.querySelector(".fighter-shadow")?.getAttribute("cy"),
-        );
-        return {
-          shown: !!svg && getComputedStyle(svg).display !== "none",
-          same:
-            a.length === 4 &&
-            a[0] === b[0] &&
-            a[2] === b[2] &&
-            a[3] === b[3] &&
-            Math.abs(b[1] - a[1] - (ground - 172)) < 0.01,
-        };
-      });
-      expect(light).toEqual({ shown: true, same: true });
+      const light = () =>
+        page.evaluate(() => {
+          const host = document.querySelector(".fit-stage .shop-live-stage")!;
+          const svg = host.querySelector(":scope > .stage-light");
+          const still = host.querySelector(".shop-preview-fallback > svg");
+          // The still fighter is raised onto the light's floor line (y 172,
+          // ground.ts STAGE_FLOOR_Y) by how far its own ground lies from it
+          // (fighter-art.ts stageLift): the same frame, moved by that much.
+          const box = (e: Element | null | undefined) =>
+            (e?.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
+          const [a, b] = [box(svg), box(still)];
+          const ground = Number(
+            still?.querySelector(".fighter-shadow")?.getAttribute("cy"),
+          );
+          return {
+            shown: !!svg && getComputedStyle(svg).display !== "none",
+            same:
+              a.length === 4 &&
+              a[0] === b[0] &&
+              a[2] === b[2] &&
+              a[3] === b[3] &&
+              Math.abs(b[1] - a[1] - (ground - 172)) < 0.01,
+            frames: `${a.join(" ")} | ${b.join(" ")} | ${ground}`,
+          };
+        });
+      // Polled: the stage resizes once it is laid out, and both follow.
+      await expect
+        .poll(async () => {
+          const l = await light();
+          return { shown: l.shown, same: l.same || l.frames };
+        })
+        .toEqual({ shown: true, same: true });
       // Inside the Lobby: the HUD and the rail stay; the rail marks the Shop.
       await expect(page.locator("#account-coins")).toBeVisible();
       await expect(
