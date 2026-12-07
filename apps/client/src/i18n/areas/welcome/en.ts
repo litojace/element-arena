@@ -225,10 +225,10 @@ export const welcome = {
   // The Lobby tour.
   "welcome.tour.play.title": "Press PLAY to fight",
   "welcome.tour.play.text":
-    "The bar above PLAY picks what you play: Quick Match, a bot, a private room, a boss raid or practice.",
+    "PLAY opens every mode, Solo or with your Party: Quick Match, bots, rooms, boss raids, the Spire and practice.",
   "welcome.tour.rail.title": "Everything else is here",
   "welcome.tour.rail.text":
-    "Fighters (every kit and skin), Shop, Raids, daily Missions, Ranks and Friends. A padlock opens as you level up.",
+    "Fighters (every kit and skin), Shop, daily Missions, Ranks and Friends. A padlock opens as you level up.",
   "welcome.tour.cards.title": "Your goals for today",
   "welcome.tour.cards.text":
     "Your next step (Getting started, later the season Journey) and today's missions. Tap a card to open it.",

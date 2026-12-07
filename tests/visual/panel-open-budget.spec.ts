@@ -96,6 +96,14 @@ interface Panel {
   /** What else it shows from the server (comes with the news itself). */
   shows?: string[];
 }
+/** PLAY, then one of its tiles: the mode screen opens in the same tap. */
+const playTile = (page: Page, tile: string) =>
+  page.evaluate((t) => {
+    document.getElementById("lobby-play")!.click();
+    document
+      .querySelector<HTMLElement>(`.play-modes [data-play="${t}"]`)!
+      .click();
+  }, tile);
 const rail = (action: string) => (page: Page) =>
   page.evaluate(
     (a) =>
@@ -117,15 +125,13 @@ const PANELS: Panel[] = [
   },
   {
     name: "raids",
-    open: rail("raids"),
+    // PLAY's Raids tile (no Raids on the rail since 6 Dec 2026).
+    open: (page) => playTile(page, "raid"),
     asks: ["/api/raids", "/api/friends", "/api/spire"],
   },
   {
     name: "spire",
-    open: (page) =>
-      page.evaluate(() =>
-        document.querySelector<HTMLElement>("#lobby-spire-card")!.click(),
-      ),
+    open: (page) => playTile(page, "spire"),
     asks: ["/api/raids", "/api/spire"],
   },
   // (The economy itself comes fresh with the news that it changed.)

@@ -193,10 +193,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "시작 가이드 · {count}/{total} 완료",
   "welcome.tour.play.title": "시작을 눌러 싸워요",
   "welcome.tour.play.text":
-    "시작 위의 바에서 플레이할 걸 골라요: 빠른 매치, 봇, 비공개 방, 보스 레이드, 연습.",
+    "시작에서 모든 모드를 열어요. 솔로든 파티든: 빠른 매치, 봇, 방, 보스 레이드, Spire, 연습.",
   "welcome.tour.rail.title": "나머지는 전부 여기",
   "welcome.tour.rail.text":
-    "캐릭터(모든 스킬 구성과 스킨), 상점, 레이드, 일일 미션, 랭크, 친구. 자물쇠는 레벨이 오르면 열려요.",
+    "캐릭터(모든 스킬 구성과 스킨), 상점, 일일 미션, 랭크, 친구. 자물쇠는 레벨이 오르면 열려요.",
   "welcome.tour.cards.title": "오늘의 목표",
   "welcome.tour.cards.text":
     "다음 단계(시작 가이드, 나중엔 시즌 여정)와 오늘의 미션. 카드를 탭하면 열려요.",

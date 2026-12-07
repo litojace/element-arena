@@ -445,5 +445,20 @@ const lines: Lines<typeof hub> = {
   "hub.den.name.cabin": "Cabaña nevada",
   "hub.den.name.roof": "Azotea",
   "hub.den.name.space": "Cubierta espacial",
+  "hub.modes.tabs": "Juega solo o con tu grupo",
+  "hub.modes.tab.solo": "Solo",
+  "hub.modes.tab.party": "Grupo",
+  "hub.modes.inParty.title": "Estás en un grupo de {n}",
+  "hub.modes.inParty.line":
+    "Los modos solo son para una persona. Sal del grupo para jugarlos; tus amigos siguen juntos.",
+  "hub.modes.raid.solo": "Tú solo contra un jefe",
+  "hub.modes.spire.party": "Súbela en equipo",
+  "hub.modes.alone.title": "Primero arma tu grupo",
+  "hub.modes.alone.line":
+    "Invita a tus amigos para duelos, 2v2, Todos contra todos, Ruleta, raids y la Spire, juntos.",
+  "hub.modes.invite": "Invitar amigos",
+  "hub.modes.leaveAsk.title": "¿Salir del grupo?",
+  "hub.modes.leaveAsk.line":
+    "Jugarás solo. Tus amigos siguen en el grupo sin ti.",
 };
 export default lines;

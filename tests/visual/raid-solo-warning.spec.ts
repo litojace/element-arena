@@ -6,6 +6,7 @@ import {
   pushUntilBattle,
   snap,
   createRoom,
+  openRaidHall,
 } from "./helpers";
 
 // Solo raiders get one self-revive, except against ★★★ bosses (raid-solo.ts):
@@ -31,7 +32,7 @@ test("the boss list warns that solo ★★★ has no revive", async ({
     w.__friends = { code: "a1b2c3d4", friends: [], incoming: [], outgoing: [] };
   }, RAIDS);
   const errors = await openLobby(page);
-  await page.click('.lobby-rail [data-lobby-action="raids"]');
+  await openRaidHall(page);
   const room = page.locator(".rh-room");
   const note = room.locator(".rh-foot-note");
   // ★ Grumblecrag: the usual self-revive.

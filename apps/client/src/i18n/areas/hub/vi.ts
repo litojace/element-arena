@@ -436,5 +436,19 @@ const lines: Lines<typeof hub> = {
   "hub.den.name.cabin": "Cabin tuyết",
   "hub.den.name.roof": "Sân thượng",
   "hub.den.name.space": "Boong vũ trụ",
+  "hub.modes.tabs": "Chơi solo hay cùng tổ đội",
+  "hub.modes.tab.solo": "Solo",
+  "hub.modes.tab.party": "Tổ đội",
+  "hub.modes.inParty.title": "Bạn đang trong tổ đội {n} người",
+  "hub.modes.inParty.line":
+    "Chế độ solo là để chơi một mình. Rời tổ đội để chơi nhé, bạn bè vẫn ở lại cùng nhau.",
+  "hub.modes.raid.solo": "Một mình đấu boss",
+  "hub.modes.spire.party": "Cùng nhau leo tháp",
+  "hub.modes.alone.title": "Lập tổ đội trước đã",
+  "hub.modes.alone.line":
+    "Mời bạn bè để cùng đấu tay đôi, 2v2, Hỗn chiến, Quay tướng, raid và Spire.",
+  "hub.modes.invite": "Mời bạn bè",
+  "hub.modes.leaveAsk.title": "Rời tổ đội?",
+  "hub.modes.leaveAsk.line": "Bạn sẽ chơi solo. Bạn bè vẫn ở lại tổ đội.",
 };
 export default lines;

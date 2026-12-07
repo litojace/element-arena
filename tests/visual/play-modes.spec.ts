@@ -4,12 +4,14 @@ import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 import { expectMarksWhole } from "./marks-cut";
 
 // PLAY's mode screen (apps/client/src/play-modes.ts, owner 5 Dec 2026):
-// PLAY covers the Lobby with every way to play. Four big PvP cards
-// (Quick Match, 2v2, Free-for-all, Roulette) and a row of six tiles (Vs AI
-// with its three levels, Practice, Raids, Spire, Plaza, Private room), all
-// in sight inside the safe area at a small phone held sideways, with the
-// Dynamic Island, and on a desktop: nothing overlapping, every button a
-// finger wide and tall, every name whole.
+// PLAY covers the Lobby with every way to play, under a Solo | Party switch
+// (6 Dec 2026). Solo: four big PvP cards (Quick Match, 2v2, Free-for-all,
+// Roulette) and a row of tiles (Vs AI with its three levels, Practice,
+// Raids, Spire). Party: Duel, 2v2, Free-for-all, Roulette, then Raids,
+// Spire and Rooms; alone there, Invite friends. All in sight inside the
+// safe area at a small phone held sideways, with the Dynamic Island, and on
+// a desktop: nothing overlapping, every button a finger wide and tall,
+// every name whole.
 type Size = {
   name: string;
   width: number;
@@ -31,7 +33,8 @@ const SIZES: Size[] = [
 ];
 
 const CARDS = ["quick", "teams", "ffa", "roulette"];
-const TILES = ["bot-easy", "practice", "raid", "spire", "room"];
+const TILES = ["bot-easy", "practice", "raid", "spire"];
+const PARTY_TILES = ["raid", "spire", "room"];
 
 /** Everything on the mode screen, measured. */
 function measure(page: Page) {
@@ -90,6 +93,10 @@ function measure(page: Page) {
         box: R(t),
       })),
       head: R(layer.querySelector(".pm-heading")!),
+      tabs: R(layer.querySelector(".pm-tabs")!),
+      note: layer.querySelector(".pm-note")
+        ? R(layer.querySelector(".pm-note")!)
+        : undefined,
       close: R(layer.querySelector(".pm-close")!),
       // Buttons on show (Vs AI's levels give way to its reason in a party).
       buttons: [...layer.querySelectorAll<HTMLElement>("button")]
@@ -100,7 +107,7 @@ function measure(page: Page) {
         })),
       cut: [
         ...layer.querySelectorAll<HTMLElement>(
-          ".pm-name, .pm-tile-text b, .pm-title, .pm-tags i",
+          ".pm-name, .pm-tile-text b, .pm-title, .pm-tags i, .pm-tabs > button, .pm-note-title, .pm-note-act span",
         ),
       ]
         .filter((e) => e.getBoundingClientRect().width > 0)
@@ -136,7 +143,9 @@ function problems(
     `${b.x.toFixed(0)},${b.y.toFixed(0)} ${b.w.toFixed(0)}×${b.h.toFixed(0)}`;
   const all: [string, B][] = [
     ["heading", m.head],
+    ["tabs", m.tabs],
     ["close", m.close],
+    ...(m.note ? [["note", m.note] as [string, B]] : []),
     ...m.cards.map((c) => [`card ${c.id}`, c.box] as [string, B]),
     ...m.tiles.map((t) => [`tile ${t.id}`, t.box] as [string, B]),
   ];
@@ -258,7 +267,44 @@ for (const size of SIZES)
       expect(errors).toEqual([]);
     });
 
-    test("a party of two: Duel, and why the others wait", async ({
+    test("alone, the Party tab asks you to invite friends", async ({
+      page,
+    }, info) => {
+      const errors = await setUp(page, size);
+      await openPlayModes(page);
+      const solo = page.locator('.play-modes [data-play-tab="solo"]');
+      const partyTab = page.locator('.play-modes [data-play-tab="party"]');
+      await expect(solo).toHaveAttribute("aria-pressed", "true");
+      await partyTab.click();
+      await expect(partyTab).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".play-modes .pm-card")).toHaveCount(0);
+      const invite = page.locator(".play-modes [data-play-invite]");
+      await expect(invite).toBeVisible();
+      await expect(page.locator('.play-modes [data-play="room"]')).toBeVisible();
+      await settle(page);
+      const m = await measure(page);
+      expect(m.tiles.map((t) => t.id)).toEqual(["room"]);
+      expect(problems(m, size)).toEqual([]);
+      // Gold: the thing to press (rule 2).
+      expect(
+        await invite.evaluate((b) => getComputedStyle(b).backgroundColor),
+      ).toBe(
+        await page.evaluate(() => {
+          const probe = document.createElement("i");
+          probe.style.color = "var(--gold)";
+          document.body.append(probe);
+          const c = getComputedStyle(probe).color;
+          probe.remove();
+          return c;
+        }),
+      );
+      await snap(page, info, `play-modes-party-alone-${size.name}`);
+      await invite.click();
+      await expect(page.locator(".party-invite")).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+
+    test("a party of two: Duel, why the others wait, and Solo says leave first", async ({
       page,
     }, info) => {
       const errors = await setUp(page, size);
@@ -281,11 +327,12 @@ for (const size of SIZES)
       );
       await openPlayModes(page);
       await settle(page);
+      // In a party it opens on Party, its size on the tab.
+      const partyTab = page.locator('.play-modes [data-play-tab="party"]');
+      await expect(partyTab).toHaveAttribute("aria-pressed", "true");
+      await expect(partyTab.locator(".pm-tab-count")).toHaveText("2");
       const duel = page.locator('.play-modes .pm-card[data-play="duel"]');
       const teams = page.locator('.play-modes .pm-card[data-play="teams"]');
-      const practice = page.locator(
-        '.play-modes .pm-tile[data-play="practice"]',
-      );
       await expect(page.locator('.play-modes [data-play="quick"]')).toHaveCount(
         0,
       );
@@ -293,9 +340,10 @@ for (const size of SIZES)
       await expect(duel).not.toHaveAttribute("aria-disabled", "true");
       await expect(teams).toHaveAttribute("aria-disabled", "true");
       await expect(teams.locator(".pm-line")).toHaveText("Needs a party of 4");
-      await expect(practice).toHaveAttribute("aria-disabled", "true");
-      await expect(practice.locator("small")).toBeVisible();
-      await expect(practice.locator("small")).toContainText("Solo only");
+      // No "Solo only" tiles: the Party list has none.
+      await expect(
+        page.locator('.play-modes [data-play="practice"]'),
+      ).toHaveCount(0);
       const m = await measure(page);
       expect(m.cards.map((c) => c.id)).toEqual([
         "duel",
@@ -303,6 +351,7 @@ for (const size of SIZES)
         "ffa",
         "roulette",
       ]);
+      expect(m.tiles.map((t) => t.id)).toEqual(PARTY_TILES);
       expect(problems(m, size)).toEqual([]);
       // A tap on a mode that waits says why where it stands, and starts
       // nothing.
@@ -312,6 +361,24 @@ for (const size of SIZES)
       await expect(page.locator(".play-modes")).toBeVisible();
       expect(await sent(page, "create")).toEqual([]);
       await snap(page, info, `play-modes-party2-${size.name}`);
+      // Solo in a party: one line and a red Leave, asked first.
+      await page.click('.play-modes [data-play-tab="solo"]');
+      await expect(page.locator(".play-modes .pm-card")).toHaveCount(0);
+      const leave = page.locator(".play-modes [data-play-leave]");
+      await expect(leave).toBeVisible();
+      await settle(page);
+      expect(problems(await measure(page), size)).toEqual([]);
+      await snap(page, info, `play-modes-party2-solo-${size.name}`);
+      await leave.click();
+      const ask = page.locator("[data-ui-confirm]");
+      await expect(ask).toBeVisible();
+      await expect(ask.locator(".ui-btn.is-danger")).toBeVisible();
+      await ask.locator("[data-ui-cancel]").click();
+      await expect(ask).toHaveCount(0);
+      expect(await sent(page, "party-leave")).toEqual([]);
+      await leave.click();
+      await page.locator("[data-ui-confirm-ok]").click();
+      await expect.poll(() => sent(page, "party-leave")).toHaveLength(1);
       expect(errors).toEqual([]);
     });
   });

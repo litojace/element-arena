@@ -8,6 +8,7 @@ import {
   pickRoomMode,
   createRoom,
   skipTour,
+  openRaidHall,
 } from "./helpers";
 import {
   ISLAND,
@@ -63,7 +64,7 @@ async function enterRoom(page: Page, kind: "raid" | "duel" | "teams" | "ffa") {
       });
   }, kind);
   if (kind === "raid") {
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     await page.click('[data-raid-card="grumblecrag"]');
     await page.click('[data-ui-raid-play="party"]');
     await page.click('[data-raid-start="party"]');

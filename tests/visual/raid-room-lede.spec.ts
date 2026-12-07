@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openHub, settle, skipTour } from "./helpers";
+import { openHub, settle, skipTour, openRaidHall } from "./helpers";
 
 // A raid boss's line (its blurb, up to 225 letters) sat on the boss page's
 // masthead beside All bosses, cut to one line with "…" on a desktop. It is
@@ -30,7 +30,7 @@ for (const size of [
       const page = await context.newPage();
       await skipTour(page);
       const errors = await openHub(page);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       for (const boss of BOSSES) {
         await page.click(`[data-raid-card="${boss}"]`);
         const lede = page.locator(".rh-room .rh-body > .rh-lede");

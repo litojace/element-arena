@@ -174,7 +174,7 @@ for (const size of SIZES)
       expect(
         await page.evaluate(() => {
           const b = document.querySelector<HTMLElement>(
-            '.lobby-rail [data-lobby-action="raids"]',
+            '.lobby-rail [data-lobby-action="friends"]',
           )!;
           const r = b.getBoundingClientRect();
           const hit = document.elementFromPoint(

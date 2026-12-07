@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { askReducedMotion, openHub } from "./helpers";
+import { askReducedMotion, openHub, openRaidHall } from "./helpers";
 
 // Tab switches in hub screens (ui/motion.ts, playTabSwitch, wired once in
 // ui/hub-panel.ts for every screen): like big games' menus, the head and the
@@ -59,7 +59,7 @@ test("a tab switch glides the underline and slides the new tab in; the head, tab
   try {
     const page = await context.newPage();
     const errors = await openHub(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const room = page.locator(".ui-panel.rh-room:not([data-ui-leaving])");
     await room.locator('[data-raid-card="storm-twins"]').click();
     await expect(room.locator('[data-ui-raid-tab="party"]')).toHaveAttribute(
@@ -152,7 +152,7 @@ test("the Spire's Floors tab stays light: portraits are pictures, not inline art
   try {
     const page = await context.newPage();
     const errors = await openHub(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const room = page.locator(".ui-panel.rh-room:not([data-ui-leaving])");
     await room.locator("[data-raid-spire]").click();
     await room.locator('[data-ui-spire-tab="floors"]').click();

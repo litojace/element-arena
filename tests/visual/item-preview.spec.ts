@@ -1,5 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
-import { askReducedMotion, openLobby, settle, snap } from "./helpers";
+import {
+  askReducedMotion,
+  openLobby,
+  settle,
+  snap,
+  openRaidHall,
+} from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
 // The large preview a tapped reward opens (item-preview.ts; owner, 2 Dec
@@ -191,7 +197,7 @@ for (const size of SIZES)
       await page.locator(".journey-room .ui-close").click();
 
       // A Raid Hall reward.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.click('[data-raid-card="grumblecrag"]');
       await page.click('[data-ui-raid-tab="rewards"]');
       await page.click('[data-raid-reward="cragstone"]');
@@ -270,7 +276,7 @@ for (const size of SIZES)
       await page.keyboard.press("Escape");
 
       // The Spire's Floors tab: a row opens that floor.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.click("[data-raid-spire]");
       await page.locator('[data-ui-spire-tab="floors"]').click();
       await page.locator('[data-spire-floor-open="2"]').click();
@@ -362,7 +368,7 @@ for (const lang of ["en", "es", "vi"] as const)
           localStorage.setItem("ea-locale", l);
         }, lang);
         const errors = await openLobby(page);
-        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        await openRaidHall(page);
         await page.click("[data-raid-spire]");
         await page.locator('[data-ui-spire-tab="floors"]').click();
         const cut: string[] = [];
@@ -429,7 +435,7 @@ for (const lang of ["en", "es", "vi"] as const)
           localStorage.setItem("ea-locale", l);
         }, lang);
         const errors = await openLobby(page);
-        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        await openRaidHall(page);
         const cut: string[] = [];
         let longest = { boss: "", id: "", width: 0 };
         for (const boss of [

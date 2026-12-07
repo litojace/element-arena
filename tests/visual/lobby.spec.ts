@@ -5,6 +5,7 @@ import {
   openPlayPanel,
   settle,
   snap,
+  openRaidHall,
 } from "./helpers";
 import { shopServer } from "./shop-server";
 
@@ -1832,12 +1833,11 @@ test("a tap on the Lobby's background closes the open screen", async ({
   expect(errors).toEqual([]);
 });
 
-// The Spire card (spire-nudge.ts): once the Spire is open it stays in the
-// cards' column, above Missions (a shortcut past the Raid Hub's carousel),
-// on violet glass. While something is new (here: the Spire just opened by a
-// Cragmuff clear) it glows and Raids gets a dot; opening the Spire's page
-// puts the news out, not the card. It fits with nothing overlapping at every
-// size, iPhones with their safe areas first.
+// The Spire's news (spire-nudge.ts): since 6 Dec 2026 the Lobby has no
+// Spire card and no Raids on the rail; raids and the Spire open from PLAY.
+// While something is new (here: the Spire just opened by a Cragmuff clear)
+// PLAY's Spire tile says New; opening the Spire's page puts the news out,
+// on this device and after a reload.
 const SPIRE_OPEN = {
   raids: {
     clears: 1,
@@ -1866,167 +1866,7 @@ async function withSpire(page: Page, records: unknown = SPIRE_OPEN) {
     w.__spire = (r as any).spire;
   }, records);
 }
-/** Seen on this device already (spire-nudge.ts), so the card has no news. */
-async function spireSeen(page: Page) {
-  await page.addInitScript(() => {
-    const real = Storage.prototype.getItem;
-    Storage.prototype.getItem = function (key: string) {
-      if (key.startsWith("arena-spire-seen:")) return '["s0-z1"]';
-      return real.call(this, key);
-    };
-  });
-}
-// No Friends card (owner, 4 Dec): the rail has Friends.
-const ALL_CARDS = ["journey", "spire", "missions"];
-type Inset = { left: number; right: number; bottom: number };
-const ISLAND: Inset = { left: 59, right: 59, bottom: 21 };
-const NOTCH: Inset = { left: 47, right: 47, bottom: 21 };
-const SPIRE_VIEWPORTS: {
-  width: number;
-  height: number;
-  inset?: Inset;
-  label?: string;
-  expect: string[];
-  /** Without news, where only one card fits. */
-  seen?: string[];
-}[] = [
-  // iPhone Pro Max (Dynamic Island), iPhone 14 (notch), iPhone SE.
-  {
-    width: 932,
-    height: 430,
-    inset: ISLAND,
-    label: "island",
-    expect: ["journey", "spire", "missions"],
-  },
-  {
-    width: 844,
-    height: 390,
-    inset: NOTCH,
-    label: "notch",
-    expect: ALL_CARDS,
-  },
-  // With the mode button gone from under the cards (PLAY opens the mode
-  // screen, 5 Dec 2026), a 390 px phone has room for all three, a 320 px
-  // one for two.
-  { width: 844, height: 390, expect: ALL_CARDS },
-  { width: 700, height: 390, expect: ALL_CARDS },
-  { width: 667, height: 375, expect: ALL_CARDS },
-  { width: 568, height: 320, expect: ["journey", "spire"] },
-  { width: 844, height: 280, expect: ["journey", "spire"] },
-  { width: 1280, height: 800, expect: ALL_CARDS },
-  { width: 1180, height: 820, expect: ALL_CARDS },
-  { width: 1024, height: 768, expect: ALL_CARDS },
-];
-for (const viewport of SPIRE_VIEWPORTS)
-  for (const fresh of [true, false]) {
-    const size = `${viewport.width}x${viewport.height}${viewport.label ? `-${viewport.label}` : ""}`;
-    test(`the Spire card (${fresh ? "new" : "seen"}) sits above Missions without overlaps at ${size}`, async ({
-      browser,
-    }, info) => {
-      const phone = viewport.width < 1000;
-      const context = await browser.newContext({
-        viewport: { width: viewport.width, height: viewport.height },
-        isMobile: phone,
-        hasTouch: phone,
-      });
-      try {
-        const page = await context.newPage();
-        await withSpire(page);
-        if (!fresh) await spireSeen(page);
-        const errors = await openLobby(page);
-        if (viewport.inset) {
-          await page.evaluate((inset) => {
-            for (const [key, value] of Object.entries(inset))
-              document.documentElement.style.setProperty(
-                `--safe-${key}`,
-                `${value}px`,
-              );
-            // The column is fitted after a resize (a rotation sets the insets).
-            dispatchEvent(new Event("resize"));
-          }, viewport.inset);
-        }
-        const card = page.locator("#lobby-spire-card");
-        const badge = page.locator('.lobby-rail [data-badge-for="raids"]');
-        await expect(card).toBeAttached();
-        await expect(card).not.toHaveAttribute("hidden");
-        if (fresh) {
-          await expect(card).toContainText("The Spire is open");
-          await expect(card).toContainText("Floor 5 → new title");
-          await expect(card).toHaveClass(/is-new/);
-          await expect(badge).toBeVisible();
-        } else {
-          await expect(card).toContainText("Start your climb");
-          await expect(card).toContainText("Floor 5 → new title");
-          await expect(card).not.toHaveClass(/is-new/);
-          await expect(badge).toBeHidden();
-        }
-        // A solid card like the others (Poster has no glass): nothing of
-        // the stage shows through its words.
-        expect(
-          await card.evaluate((c) => {
-            // Any CSS colour (rgb(), oklch(), …) as [r, g, b, alpha 0–1], drawn on a
-            // canvas: computed styles keep oklch() as oklch().
-            const rgba = (c: string) => {
-              const cx = document.createElement("canvas").getContext("2d")!;
-              cx.fillStyle = c;
-              cx.fillRect(0, 0, 1, 1);
-              const d = cx.getImageData(0, 0, 1, 1).data;
-              return [d[0], d[1], d[2], d[3] / 255];
-            };
-            return rgba(getComputedStyle(c).backgroundColor)[3];
-          }),
-          "the Spire card is opaque",
-        ).toBe(1);
-        await page.waitForTimeout(100);
-        await snap(page, info, `lobby-spire-${fresh ? "new" : "seen"}-${size}`);
-        const shown = await page.evaluate(() =>
-          [
-            ...document.querySelectorAll<HTMLElement>(
-              ".lobby-cards > .lobby-card",
-            ),
-          ]
-            .filter((c) => c.getBoundingClientRect().height > 0)
-            .map((c) => c.id.replace(/^lobby-|-card$/g, "")),
-        );
-        expect(shown).toEqual(
-          fresh ? viewport.expect : (viewport.seen ?? viewport.expect),
-        );
-        if (shown.includes("spire")) {
-          const box = (await card.boundingBox())!;
-          // A finger tall, inside the safe area on the right.
-          expect(box.height).toBeGreaterThanOrEqual(44);
-          expect(box.x + box.width).toBeLessThanOrEqual(
-            viewport.width - (viewport.inset?.right ?? 0) + 1,
-          );
-        }
-        const all = await boxes(page);
-        for (const b of all) {
-          expect(b.x, `${b.name} left edge`).toBeGreaterThanOrEqual(-1);
-          expect(b.y, `${b.name} top edge`).toBeGreaterThanOrEqual(-1);
-          expect(b.x + b.w, `${b.name} right edge`).toBeLessThanOrEqual(
-            viewport.width + 1,
-          );
-          expect(b.y + b.h, `${b.name} bottom edge`).toBeLessThanOrEqual(
-            viewport.height + 1,
-          );
-        }
-        const clashes = all.flatMap((a, i) =>
-          all
-            .slice(i + 1)
-            .filter((b) => overlap(a, b))
-            .map((b) => `${a.name} × ${b.name}`),
-        );
-        expect(clashes).toEqual([]);
-        expect(errors).toEqual([]);
-      } finally {
-        await context.close();
-      }
-    });
-  }
-
-// A tap opens the Spire's page; that puts out the news (the glow and the
-// dot on Raids) for good, and the card stays as the shortcut.
-test("the Spire card opens the Spire's page and stays as a shortcut once seen", async ({
+test("the Lobby has no Spire card nor Raids on the rail; PLAY's Spire tile carries the news until the Spire opens", async ({
   browser,
 }, info) => {
   const context = await browser.newContext({
@@ -2036,35 +1876,28 @@ test("the Spire card opens the Spire's page and stays as a shortcut once seen", 
   });
   try {
     const page = await context.newPage();
-    await withSpire(page, {
-      raids: SPIRE_OPEN.raids,
-      spire: {
-        ...SPIRE_OPEN.spire,
-        highestFloor: 10,
-        checkpoint: 11,
-        claimed: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-      },
-    });
+    await withSpire(page);
     const errors = await openLobby(page);
-    const card = page.locator("#lobby-spire-card");
-    const badge = page.locator('.lobby-rail [data-badge-for="raids"]');
-    await expect(card).toContainText("Zone 2 is open");
-    await expect(card).toContainText("Floor 20 → new title");
-    await expect(card).toHaveClass(/is-new/);
-    await expect(badge).toBeVisible();
-    await snap(page, info, "lobby-spire-zone2-badge-844x390");
-    await card.click();
+    await expect(page.locator("#lobby-spire-card")).toHaveCount(0);
+    await expect(
+      page.locator('.lobby-rail [data-lobby-action="raids"]'),
+    ).toHaveCount(0);
+    await expect(page.locator(".lobby-rail > button")).toHaveCount(5);
+    await openPlayModes(page);
+    const tile = page.locator('.play-modes [data-play="spire"]');
+    await expect(tile.locator(".pm-new")).toBeVisible();
+    await snap(page, info, "play-spire-new-844x390");
+    await tile.click();
     const room = page.locator(".rh-room");
     await expect(room).toHaveAttribute("data-raid-mode", "spire");
-    await expect(badge).toBeHidden();
+    // The Spire opened from PLAY's Solo tab: its page starts on Solo.
+    await expect(room.locator('[data-raid-how="solo"]')).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(room).toHaveCount(0);
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("Floor 20 → title");
-    await expect(card).toContainText("10 floors to go · best 10");
-    await expect(card).not.toHaveClass(/is-new/);
-    await expect(badge).toBeHidden();
-    // Seen is kept with the account: a reload brings the card, not the news.
+    await openPlayModes(page);
+    await expect(tile.locator(".pm-new")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    // Seen is kept with the account: a reload doesn't bring the news back.
     await page.reload();
     await page.waitForFunction(() => !!(window as any).__sock);
     await expect
@@ -2073,138 +1906,14 @@ test("the Spire card opens the Spire's page and stays as a shortcut once seen", 
         return page.locator("#lobby-fighter-name").textContent();
       })
       .not.toBe("");
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("Floor 20 → title");
-    await expect(card).not.toHaveClass(/is-new/);
-    await expect(badge).toBeHidden();
-    // And it still goes straight to the Spire.
-    await card.click();
-    await expect(room).toHaveAttribute("data-raid-mode", "spire");
+    await openPlayModes(page);
+    await expect(tile).toBeVisible();
+    await expect(tile.locator(".pm-new")).toHaveCount(0);
     expect(errors).toEqual([]);
   } finally {
     await context.close();
   }
 });
-
-test("the Spire card stays away before the Spire opens, shows progress while a zone is being climbed, and the Raids page puts out its news too", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 800 },
-  });
-  try {
-    const page = await context.newPage();
-    // No Cragmuff clear: the Spire is locked.
-    await withSpire(page, {
-      raids: { ...SPIRE_OPEN.raids, clears: 0, bosses: {} },
-      spire: { ...SPIRE_OPEN.spire, clears: {} },
-    });
-    const errors = await openLobby(page);
-    const card = page.locator("#lobby-spire-card");
-    const badge = page.locator('.lobby-rail [data-badge-for="raids"]');
-    await expect(page.locator(".lobby-missions-card")).toBeVisible();
-    await expect(card).toBeHidden();
-    await expect(badge).toBeHidden();
-    // Zone 1 under way (floor 3 cleared): the card, without news.
-    await page.evaluate((r) => {
-      const w = window as any;
-      w.__raids = r.raids;
-      w.__spire = { ...r.spire, highestFloor: 3, claimed: [1, 2, 3] };
-      // As the server says after a climb or a raid: records changed.
-      w.__sock.fire("economy-changed");
-    }, SPIRE_OPEN);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
-    const room = page.locator(".rh-room");
-    await expect(room).toHaveAttribute("data-raid-mode", "hall");
-    await expect(room.locator("[data-raid-spire]")).toContainText("3");
-    await page.keyboard.press("Escape");
-    // Gone before it opens again: on CI's slow renderer the closing panel
-    // (data-ui-leaving) can still be there, and `room` would match two.
-    await expect(room).toHaveCount(0);
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("Floor 5 → title");
-    await expect(card).not.toHaveClass(/is-new/);
-    await expect(badge).toBeHidden();
-    // Now the Spire opens for this player (a fresh climb): news, and
-    // opening the Spire from the Raid Hub's tile puts it out as well.
-    await page.evaluate((r) => {
-      const w = window as any;
-      w.__spire = r.spire;
-      w.__sock.fire("economy-changed");
-    }, SPIRE_OPEN);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
-    await expect(room).toHaveAttribute("data-raid-mode", "hall");
-    // (The open Raid Hub covers the cards' column; the rail shows.)
-    await expect(badge).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(room).toHaveCount(0);
-    await expect(card).toHaveClass(/is-new/);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
-    await expect(room).toHaveAttribute("data-raid-mode", "hall");
-    await expect(badge).toBeVisible();
-    await room.locator("[data-raid-spire]").click();
-    await expect(room).toHaveAttribute("data-raid-mode", "spire");
-    await expect(badge).toBeHidden();
-    await page.keyboard.press("Escape");
-    await expect(room).toHaveCount(0);
-    await expect(card).toBeVisible();
-    await expect(card).not.toHaveClass(/is-new/);
-    expect(errors).toEqual([]);
-  } finally {
-    await context.close();
-  }
-});
-
-// The whole Spire conquered (floor 70, its summit): the card says so, and
-// still goes straight to the Spire (zone 7 climbs again from floor 61).
-for (const viewport of [
-  { width: 844, height: 390 },
-  { width: 667, height: 375 },
-])
-  test(`the Spire card celebrates the conquered Spire at ${viewport.width}x${viewport.height}`, async ({
-    browser,
-  }, info) => {
-    const context = await browser.newContext({
-      viewport,
-      isMobile: true,
-      hasTouch: true,
-    });
-    try {
-      const page = await context.newPage();
-      await withSpire(page, {
-        raids: SPIRE_OPEN.raids,
-        spire: {
-          ...SPIRE_OPEN.spire,
-          highestFloor: 70,
-          checkpoint: 61,
-          claimed: Array.from({ length: 70 }, (_, i) => i + 1),
-          clears: { grumblecrag: 1, "storm-twins": 1 },
-        },
-      });
-      const errors = await openLobby(page);
-      const card = page.locator("#lobby-spire-card");
-      await expect(card).toContainText("The Spire is yours");
-      await expect(card).toContainText("Climb from floor 61");
-      await expect(card).not.toHaveClass(/is-new/);
-      await page.waitForTimeout(100);
-      await snap(
-        page,
-        info,
-        `lobby-spire-conquered-${viewport.width}x${viewport.height}`,
-      );
-      await card.click();
-      await expect(page.locator(".rh-room")).toHaveAttribute(
-        "data-raid-mode",
-        "spire",
-      );
-      await expect(page.locator(".rh-room .sp-conquered")).toContainText(
-        "The Spire is yours!",
-      );
-      expect(errors).toEqual([]);
-    } finally {
-      await context.close();
-    }
-  });
 
 test("your fighter wears its skin as soon as the Lobby opens after signing in", async ({
   page,

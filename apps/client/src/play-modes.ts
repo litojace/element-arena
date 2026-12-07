@@ -1,10 +1,16 @@
 /**
  * PLAY's mode screen (owner, 5 Dec 2026): a tap on PLAY covers the Lobby
  * with every way to play, big and easy to tap, on a burst of colour rays.
- * The four PvP modes are the big cards; bots, practice, raids, the Spire,
- * the Plaza and a private room are the row under them. A tap on a mode
- * starts it: Quick Match, 2v2 and Free-for-all go on to the pick room,
- * Roulette goes straight into the match with a random fighter.
+ * The four PvP modes are the big cards; bots, practice, raids, the Spire
+ * and the rooms are the row under them. A tap on a mode starts it: Quick
+ * Match, 2v2 and Free-for-all go on to the pick room, Roulette goes
+ * straight into the match with a random fighter.
+ *
+ * Solo | Party (owner, 6 Dec 2026, docs/play-modes.md): a switch at the
+ * top, built like the Lobby's LOBBY | PLAZA, lists what you play alone or
+ * with your party. It opens on Party when you are in one, Solo otherwise;
+ * no question first. Alone on Party: invite friends. In a party on Solo:
+ * one line and a red Leave, not a wall of greyed tiles.
  *
  * Markup and its few events only: main.ts says what each choice does
  * (lobbyPlay). Styles: themes/poster/play-modes.css.
@@ -19,19 +25,32 @@ import { AI_LEVELS, aiLevelMark, type LobbyMode } from "./lobby-screen";
 
 /** What a tap on the mode screen asks for. */
 export type PlayChoice = LobbyMode | "spire" | "room";
+/** The switch at the top: what you play alone, or with your party. */
+export type PlayTab = "solo" | "party";
 
 export interface PlayModesOptions {
   /** Your fighter, on the cards that show you. */
   fighter: CharacterId;
   /** Players in your party (0 or 1: alone). */
   partySize: number;
+  /** The tab it opens on (default: Party in a party, Solo alone). */
+  tab?: PlayTab;
   /** The mode you played last: its card says so. */
   last?: LobbyMode;
+  /** A Spire zone you haven't opened yet (spire-nudge.ts): New on its tile. */
+  spireNew?: boolean;
   /** Why a choice can't be picked now ("Lv 5"…), or undefined. */
-  blocked(choice: PlayChoice): string | undefined;
-  onPick(choice: PlayChoice): void;
+  blocked(choice: PlayChoice, tab: PlayTab): string | undefined;
+  onPick(choice: PlayChoice, tab: PlayTab): void;
+  /** Alone on Party: the invite list. */
+  onInvite(): void;
+  /** In a party on Solo: leave it (the caller asks first). */
+  onLeaveParty(): void;
   onClose?(): void;
 }
+/** The tab PLAY opens on: your party's when you are in one. */
+export const defaultPlayTab = (partySize: number): PlayTab =>
+  partySize > 1 ? "party" : "solo";
 export interface PlayModesHandle {
   close(): void;
   readonly open: boolean;
@@ -48,8 +67,8 @@ interface BigCard {
 }
 
 /** The PvP cards, alone or in a party (a party plays rooms, not searches). */
-function bigCards(partySize: number): BigCard[] {
-  const party = partySize > 1;
+function bigCards(tab: PlayTab): BigCard[] {
+  const party = tab === "party";
   return [
     party
       ? {
@@ -128,8 +147,8 @@ function art(id: LobbyMode, you: CharacterId) {
   return `<span class="pm-art is-roulette"><span class="pm-reel" aria-hidden="true">${reel}${reel}</span><b class="pm-dice" aria-hidden="true">?</b></span>`;
 }
 
-function bigCard(c: BigCard, o: PlayModesOptions) {
-  const why = o.blocked(c.id);
+function bigCard(c: BigCard, o: PlayModesOptions, tab: PlayTab) {
+  const why = o.blocked(c.id, tab);
   const last = o.last === c.id;
   return `<button type="button" class="pm-card is-${c.id}" data-play="${c.id}" style="--pm:${c.field}"${why ? ' aria-disabled="true"' : ""} aria-describedby="pm-line-${c.id}">${art(c.id, o.fighter)}<span class="pm-card-text">${c.isNew ? `<i class="pm-new">${t("hub.modes.new")}</i>` : ""}${last ? `<i class="pm-last">${t("hub.modes.last")}</i>` : ""}<b class="pm-name">${esc(c.name)}</b><span class="pm-tags">${c.tags.map((x) => `<i>${esc(x)}</i>`).join("")}</span><small class="pm-line" id="pm-line-${c.id}">${esc(why ?? c.line)}</small></span></button>`;
 }
@@ -143,6 +162,7 @@ function bigCard(c: BigCard, o: PlayModesOptions) {
  */
 const TILE_FIELD: Partial<Record<PlayChoice, string>> = {
   "bot-easy": "var(--mode-bots)",
+  // Raids keep the Raid Hub's red (tokens.css): one colour per mode.
   practice: "var(--mode-practice)",
   raid: "var(--mode-raids)",
   spire: "var(--mode-spire)",
@@ -154,43 +174,104 @@ function tile(
   name: string,
   line: string,
   o: PlayModesOptions,
+  tab: PlayTab,
 ) {
-  const why = o.blocked(id);
-  return `<button type="button" class="pm-tile" data-play="${id}" style="--tile:${TILE_FIELD[id]}"${why ? ' aria-disabled="true"' : ""}><span class="pm-tile-icon">${menuIcon(icon)}</span><span class="pm-tile-text"><b>${esc(name)}</b><small>${esc(why ?? line)}</small></span></button>`;
+  const why = o.blocked(id, tab);
+  const fresh = id === "spire" && o.spireNew && !why;
+  return `<button type="button" class="pm-tile" data-play="${id}" style="--tile:${TILE_FIELD[id]}"${why ? ' aria-disabled="true"' : ""}>${fresh ? `<i class="pm-new">${t("hub.modes.new")}</i>` : ""}<span class="pm-tile-icon">${menuIcon(icon)}</span><span class="pm-tile-text"><b>${esc(name)}</b><small>${esc(why ?? line)}</small></span></button>`;
 }
 /** Vs AI: one tile, its three levels as three buttons. */
 function botsTile(o: PlayModesOptions) {
-  const why = o.blocked("bot-easy");
+  const why = o.blocked("bot-easy", "solo");
   return `<div class="pm-tile pm-bots" style="--tile:${TILE_FIELD["bot-easy"]}" role="group" aria-label="${esc(t("hub.modes.bots"))}"${why ? ' aria-disabled="true"' : ""}><span class="pm-tile-icon">${menuIcon("bot")}</span><span class="pm-tile-text"><b>${t("hub.modes.bots")}</b>${why ? `<small>${esc(why)}</small>` : ""}</span><span class="pm-levels">${AI_LEVELS.map(
     (l) =>
       `<button type="button" class="pm-level" data-play="bot-${l.id}" aria-label="${esc(t("hub.mode.vsAi", { level: l.name }))}"${why ? ' aria-disabled="true"' : ""}${o.last === `bot-${l.id}` ? ' aria-current="true"' : ""}>${aiLevelMark(l.id)}</button>`,
   ).join("")}</span></div>`;
 }
 
-export function playModesMarkup(o: PlayModesOptions) {
-  const cards = bigCards(o.partySize)
-    .map((c) => bigCard(c, o))
-    .join("");
-  const more = [
-    botsTile(o),
-    tile(
-      "practice",
-      "target",
-      t("hub.modes.practice"),
-      t("hub.modes.practice.line"),
-      o,
-    ),
-    tile("raid", "bestiary", t("hub.modes.raid"), t("hub.modes.raid.line"), o),
-    tile(
-      "spire",
-      "leaderboard",
-      t("hub.modes.spire"),
-      t("hub.modes.spire.line"),
-      o,
-    ),
-    tile("room", "enter", t("hub.modes.room"), t("hub.modes.room.line"), o),
-  ].join("");
-  return `<div class="pm-sheet"><header class="pm-head"><div class="pm-heading"><span class="pm-kicker">${t("hub.play")}</span><h2 class="pm-title" id="pm-title">${t("hub.modes.title")}</h2></div><button type="button" class="pm-close" data-play-close aria-label="${t("hub.modes.close")}">${menuIcon("cancel")}</button></header><div class="pm-body"><section class="pm-cards" aria-label="${esc(t("hub.modes.pvp"))}">${cards}</section><section class="pm-more" aria-label="${esc(t("hub.modes.more"))}">${more}</section></div></div>`;
+/** The Solo | Party switch, built as the Lobby's LOBBY | PLAZA is. */
+function tabsMarkup(tab: PlayTab, partySize: number) {
+  return `<div class="pm-tabs" role="group" aria-label="${esc(t("hub.modes.tabs"))}">${(
+    ["solo", "party"] as const
+  )
+    .map(
+      (id) =>
+        `<button type="button" data-play-tab="${id}" aria-pressed="${id === tab}">${esc(t(`hub.modes.tab.${id}`))}${id === "party" && partySize > 1 ? `<i class="pm-tab-count">${partySize}</i>` : ""}</button>`,
+    )
+    .join("")}</div>`;
+}
+/** A wide panel in the cards' place: one line, one button. */
+const note = (kind: string, title: string, line: string, action: string) =>
+  `<section class="pm-note is-${kind}"><b class="pm-note-title">${esc(title)}</b><p class="pm-note-line">${esc(line)}</p>${action}</section>`;
+
+/** What one tab lists: the cards, then the row under them. */
+export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
+  const party = o.partySize > 1;
+  const raid = (line: string) =>
+    tile("raid", "bestiary", t("hub.modes.raid"), line, o, tab);
+  const spire = (line: string) =>
+    tile("spire", "leaderboard", t("hub.modes.spire"), line, o, tab);
+  const room = tile(
+    "room",
+    "enter",
+    t("hub.modes.room"),
+    t("hub.modes.room.line"),
+    o,
+    tab,
+  );
+  const cards = () =>
+    `<section class="pm-cards" aria-label="${esc(t("hub.modes.pvp"))}">${bigCards(
+      tab,
+    )
+      .map((c) => bigCard(c, o, tab))
+      .join("")}</section>`;
+  // The row: Vs AI first takes the width its three levels need.
+  const more = (tiles: string[], bots = false) =>
+    `<section class="pm-more${bots ? " has-bots" : ""}${tiles.length === 1 ? " is-single" : ""}" aria-label="${esc(t("hub.modes.more"))}" style="--tiles:${tiles.length - Number(bots)}">${tiles.join("")}</section>`;
+  if (tab === "solo") {
+    // In a party: leave it first (red: leaving), not a row of "Solo only".
+    if (party)
+      return note(
+        "leave",
+        t("hub.modes.inParty.title", { n: o.partySize }),
+        t("hub.modes.inParty.line"),
+        `<button type="button" class="pm-note-act is-leave" data-play-leave>${menuIcon("leave")}<span>${esc(t("hub.party.leave"))}</span></button>`,
+      );
+    return `${cards()}${more(
+      [
+        botsTile(o),
+        tile(
+          "practice",
+          "target",
+          t("hub.modes.practice"),
+          t("hub.modes.practice.line"),
+          o,
+          tab,
+        ),
+        raid(t("hub.modes.raid.solo")),
+        spire(t("hub.modes.spire.line")),
+      ],
+      true,
+    )}`;
+  }
+  // Party, alone: invite friends (gold: the thing to press); others' rooms
+  // still open to you.
+  if (!party)
+    return `${note(
+      "invite",
+      t("hub.modes.alone.title"),
+      t("hub.modes.alone.line"),
+      `<button type="button" class="pm-note-act is-invite" data-play-invite>${menuIcon("add-friend")}<span>${esc(t("hub.modes.invite"))}</span></button>`,
+    )}${more([room])}`;
+  return `${cards()}${more([
+    raid(t("hub.modes.raid.line")),
+    spire(t("hub.modes.spire.party")),
+    room,
+  ])}`;
+}
+
+export function playModesMarkup(o: PlayModesOptions, tab: PlayTab) {
+  return `<div class="pm-sheet"><header class="pm-head"><div class="pm-heading"><span class="pm-kicker">${t("hub.play")}</span><h2 class="pm-title" id="pm-title">${t("hub.modes.title")}</h2></div>${tabsMarkup(tab, o.partySize)}<button type="button" class="pm-close" data-play-close aria-label="${t("hub.modes.close")}">${menuIcon("cancel")}</button></header><div class="pm-body" data-play-body="${tab}">${playModesBody(o, tab)}</div></div>`;
 }
 
 let current: PlayModesHandle | undefined;
@@ -204,7 +285,8 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
   layer.setAttribute("role", "dialog");
   layer.setAttribute("aria-modal", "true");
   layer.setAttribute("aria-labelledby", "pm-title");
-  layer.innerHTML = playModesMarkup(o);
+  let tab = o.tab ?? defaultPlayTab(o.partySize);
+  layer.innerHTML = playModesMarkup(o, tab);
   let open = true;
   const close = (picked = false) => {
     if (!open) return;
@@ -228,10 +310,14 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
   layer.addEventListener("click", (e) => {
     const target = e.target as Element;
     if (target === layer || target.closest("[data-play-close]")) return close();
+    const switchTo = target.closest<HTMLElement>("[data-play-tab]");
+    if (switchTo) return showTab(switchTo.dataset.playTab as PlayTab);
+    if (target.closest("[data-play-invite]")) return o.onInvite();
+    if (target.closest("[data-play-leave]")) return o.onLeaveParty();
     const pick = target.closest<HTMLElement>("[data-play]");
     if (!pick) return;
     const choice = pick.dataset.play as PlayChoice;
-    const why = o.blocked(choice);
+    const why = o.blocked(choice, tab);
     // A choice that can't be played now says why where it stands.
     if (why) {
       pick.classList.remove("is-nope");
@@ -240,12 +326,25 @@ export function openPlayModes(o: PlayModesOptions): PlayModesHandle {
       return;
     }
     close(true);
-    o.onPick(choice);
+    o.onPick(choice, tab);
   });
+  /** The other tab: its list in place, the switch pressed on it. */
+  const showTab = (next: PlayTab) => {
+    if (next === tab) return;
+    tab = next;
+    layer.querySelectorAll<HTMLElement>("[data-play-tab]").forEach((b) => {
+      b.setAttribute("aria-pressed", String(b.dataset.playTab === tab));
+    });
+    const body = layer.querySelector<HTMLElement>(".pm-body")!;
+    body.dataset.playBody = tab;
+    body.innerHTML = playModesBody(o, tab);
+  };
   document.addEventListener("keydown", onKey, true);
   document.body.append(layer);
   layer
-    .querySelector<HTMLElement>(".pm-card:not([aria-disabled])")
+    .querySelector<HTMLElement>(
+      ".pm-card:not([aria-disabled]), .pm-note-act, [data-play-tab][aria-pressed='true']",
+    )
     ?.focus({ preventScroll: true });
   const handle: PlayModesHandle = {
     close: () => close(),

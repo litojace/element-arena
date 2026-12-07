@@ -58,7 +58,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "Thao tác màn hình",
   "lobby.unlock.raids.name": "Raid Boss",
   "lobby.unlock.raids.text":
-    "Đánh boss một mình hoặc với bạn bè. Mỗi boss tặng một món để diện.",
+    "Đánh boss một mình hoặc với bạn bè. Mỗi boss tặng một món để diện. Vào từ nút CHƠI nhé.",
   "lobby.unlock.raids.locked": "Raid Boss mở ở cấp {level}",
   "lobby.unlock.missions.name": "Nhiệm vụ ngày",
   "lobby.unlock.missions.text":

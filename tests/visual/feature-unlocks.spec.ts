@@ -352,10 +352,8 @@ for (const size of SIZES) {
         await sheet.evaluate((el) => el.scrollWidth - el.clientWidth),
       ).toBeLessThanOrEqual(1);
       await snap(page, info, `unlock-sheet-${name}`);
-      // Raids are open now; the next one still wears its padlock.
-      await expect(
-        page.locator('.lobby-rail [data-lobby-action="raids"]'),
-      ).not.toHaveClass(/is-locked/);
+      // Raids are open now (PLAY's tile: no Raids on the rail since 6 Dec
+      // 2026); the next one still wears its padlock.
       await expect(
         page.locator('.lobby-rail [data-lobby-action="missions"]'),
       ).toHaveClass(/is-locked/);

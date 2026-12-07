@@ -620,122 +620,6 @@
 :root[data-ui="poster"] .lobby-layer .lobby-missions-card.is-complete small {
   color: var(--ink);
 }
-/* The Spire's card stands apart (owner, 27 Nov 2026: it should catch the
-   eye): ink among the cream cards, gold words, a Spire-violet edge and
-   hard shadow, and the tower larger, breaking out of the frame as a
-   cut-out. Under the headline, the floors to the next title as a small
-   ladder (cleared ones filled, the title's floor gold). */
-:root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card {
-  grid-template-columns: minmax(0, 1fr);
-  padding-left: 48px;
-  border-color: var(--mode-spire);
-  background: var(--ink);
-  box-shadow: 6px 6px 0 var(--mode-spire-deep);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-card.lobby-spire-card:active {
-  box-shadow: 2px 2px 0 var(--mode-spire-deep);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-art {
-  position: absolute;
-  left: -9px;
-  bottom: -3px;
-  width: 52px;
-  height: calc(100% + 13px);
-  background: none;
-  pointer-events: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-art svg {
-  filter: drop-shadow(2px 2px 0 var(--ink)) drop-shadow(-1px 0 0 var(--ink));
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-card-kicker {
-  background: var(--mode-spire);
-  color: var(--ink);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card b {
-  color: var(--gold);
-  /* The headline clips its overflow (ellipsis): room above the capitals for
-     stacked accents (Vietnamese Ầ, Ế), at the same height. */
-  padding-top: 0.2em;
-  margin-top: -0.2em;
-}
-/* Its caption shows at every size here (the look underneath drops it on
-   short phones), a little larger than the other cards' small print. */
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card .lobby-spire-text small {
-  display: block;
-  color: var(--paper);
-  font-size: calc(11px * var(--text-scale, 1));
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder {
-  display: flex;
-  align-items: flex-end;
-  gap: 3px;
-  height: 13px;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder i {
-  flex: 1;
-  min-width: 0;
-  height: calc(4px + 9px * var(--n) / var(--steps, 1));
-  box-sizing: border-box;
-  border: 2px solid var(--paper);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder i.is-done {
-  background: var(--paper);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-ladder i.is-goal {
-  height: 13px;
-  border-color: var(--gold);
-  background: var(--gold);
-}
-/* Where the whole card would cost another card its place (a large phone
-   that fits three), fitCards sets .lobby-spire-tight: the headline and the
-   tower stay, the ladder and the caption step aside. */
-:root[data-ui="poster"]
-  .lobby-layer.lobby-spire-tight
-  .lobby-spire-card
-  :is(.lobby-spire-ladder, .lobby-spire-text small) {
-  display: none;
-}
-/* News (a zone new to climb): a red NEW tag in the sticker's place, and a
-   glint across the card about every 5 s while it is news (glint.ts, as
-   PLAY's: one sweep, then rest). Still on an ordinary day. */
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card::before {
-  display: none;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card.is-new::before {
-  display: block;
-  content: "NEW";
-  top: -10px;
-  right: -8px;
-  width: auto;
-  height: auto;
-  padding: 3px 7px 2px;
-  background: var(--hot-fill);
-  color: #fff;
-  font: 400 13px/1 var(--font-display);
-  letter-spacing: 0.08em;
-  transform: rotate(7deg);
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-      105deg,
-      transparent 0 42%,
-      rgba(255, 255, 255, 0.5) 42% 56%,
-      transparent 56%
-    )
-    100% 0 / 300% 100% no-repeat;
-}
-:root[data-ui="poster"] .lobby-layer .lobby-spire-card.is-glinting::after {
-  animation: poster-card-glint 0.7s linear 1;
-}
-@keyframes poster-card-glint {
-  100% {
-    background-position: 0% 0;
-  }
-}
 /* Bars: an ink trough with a gold fill. */
 :root[data-ui="poster"] .lobby-layer .lobby-card progress {
   height: 9px;
@@ -907,13 +791,7 @@
   :is(.lobby-card, .lobby-card progress, .lobby-card .guide-dots),
 :root[data-ui="poster"][data-ui-effects="light"]
   .lobby-layer
-  .lobby-card::before,
-:root[data-ui="poster"]:where([data-motion="reduced"])
-  .lobby-layer
-  .lobby-spire-card::after,
-:root[data-ui="poster"][data-ui-effects="light"]
-  .lobby-layer
-  .lobby-spire-card::after {
+  .lobby-card::before {
   animation: none;
 }
 /* play */

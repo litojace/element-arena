@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openLobby, settle, snap } from "./helpers";
+import { openLobby, settle, snap, openRaidHall } from "./helpers";
 import { shopServer } from "./shop-server";
 
 // Poster on a desktop (audit A22, A23, C36, 27 Nov 2026):
@@ -110,7 +110,7 @@ for (const size of SIZES)
 
       // A raid boss: its line reads whole under the tabs (it was cut with
       // "…" on the masthead: tests/visual/raid-room-lede.spec.ts).
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.click('[data-raid-card="grumblecrag"]');
       await expect(page.locator(".rh-body .rh-lede")).toBeVisible();
       await expect(page.locator(".rh-head .rh-hint")).toHaveCount(0);

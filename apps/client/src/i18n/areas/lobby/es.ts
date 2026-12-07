@@ -60,7 +60,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "Acciones de pantalla",
   "lobby.unlock.raids.name": "Raids de jefe",
   "lobby.unlock.raids.text":
-    "Pelea contra un jefe solo o con amigos. Cada jefe da un premio para lucir.",
+    "Pelea contra un jefe solo o con amigos. Cada jefe da un premio para lucir. Están en JUGAR.",
   "lobby.unlock.raids.locked": "Raids de jefe desde Nv {level}",
   "lobby.unlock.missions.name": "Misiones diarias",
   "lobby.unlock.missions.text":

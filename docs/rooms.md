@@ -4,7 +4,7 @@ The owner asked for it on 5 Dec 2026 ("tạo phòng và xem được game đang 
 
 ## Where players find it
 
-- **PLAY → Rooms.** The tile that said "Private room" on PLAY's mode screen now opens Rooms. Rooms' **Code** button still opens the play drawer, for joining or watching by code and for the unlisted private room. One tile does both jobs, so the mode screen gets no extra button.
+- **PLAY → Rooms.** The tile that said "Private room" on PLAY's mode screen now opens Rooms. Rooms' **Code** button still opens the play drawer, for joining or watching by code and for the unlisted private room. One tile does both jobs, so the mode screen gets no extra button. Since 6 Dec 2026 the Rooms tile sits on PLAY's **Party** tab (alone or in a party), not on Solo: rooms are how you play with others ([play-modes.md](play-modes.md)).
 - **No second button on the Lobby** (owner, 5 Dec): a ROOMS button under INVITE was tried and dropped, because PLAY → Rooms already does the job in one more tap, and two buttons for one job is one too many. INVITE stays alone beside your fighter, for inviting a friend.
 - **PLAY's second line.** PLAY now reads "PLAY / CHOOSE A MODE", because a tap opens the mode screen and doesn't start a match. The line hides when PLAY goes straight in: a new player's coached bot match, or a party member following their leader.
 
@@ -63,7 +63,7 @@ The owner decided on 5 Dec 2026 that **custom rooms are unranked**. A custom roo
 | Reconnect after a drop, a server update | Unchanged: the room keeps its listing while it lives, and Create and Join refuse during an update as before. |
 | Watching | Rooms offers Watch on a match in progress unless it is locked. Watching a locked room needs an invite or your party inside. |
 | Bots | The host can fill a listed 2v2 or Free-for-all room with bots once everyone is ready. It is a bot match from then on. |
-| The Plaza, raids and the Spire | Not part of Rooms: the Plaza is one shared space, and raid and Spire rooms are made from the Raids screen. |
+| The Plaza, raids and the Spire | Not part of Rooms: the Plaza is one shared space, and raid and Spire rooms are made from the Raids screen, which opens from PLAY's Raids and Spire tiles (6 Dec 2026). |
 
 ## Left for later
 

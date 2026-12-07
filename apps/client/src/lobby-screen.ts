@@ -31,8 +31,6 @@ import { setInner } from "./ui/patch";
 import { avatarImage } from "./portraits";
 import { openHubPanelNow } from "./ui/hub-panel";
 import { guideCard, type GuideView } from "./getting-started";
-import { spireLobbyIcon } from "./spire-art";
-import type { SpireLobbyCard } from "./spire-nudge";
 import { setPerfSource } from "./perf-hud";
 import { setUiElementColour, UI_THEME_EVENT } from "./ui-theme";
 import {
@@ -276,7 +274,6 @@ const CARD_ENTRANCE = new Set([
 const RAIL: [LobbyAction, string, Parameters<typeof menuIcon>[0]][] = [
   ["fighters", t("hub.rail.fighters"), "user"],
   ["shop", t("hub.rail.shop"), "shop"],
-  ["raids", t("hub.rail.raids"), "bestiary"],
   ["missions", t("hub.rail.missions"), "missions"],
   ["ranks", t("hub.rail.ranks"), "leaderboard"],
   ["friends", t("hub.rail.friends"), "friends"],
@@ -356,8 +353,6 @@ export interface LobbyView {
   friendRequests: number;
   /** Getting started, for a new player: in the Journey card's place. */
   guide?: GuideView;
-  /** The Spire's card once it is open, and a dot on Raids while it's new (spire-nudge.ts). */
-  spire?: SpireLobbyCard | null;
   /**
    * Your level, for the features that open by level (feature-unlocks.ts);
    * undefined while the account loads: nothing shows locked meanwhile.
@@ -538,23 +533,6 @@ export function journeyCard(j: Journey | undefined) {
     spark = sparkLeft(j);
   return `<span class="lobby-card-kicker">${t("hub.journey")}<span class="lobby-kicker-more"> · ${escape(theme.name)}</span></span><span class="lobby-card-row"><b>${t("hub.journey.tier", { tier, tiers: rules.tiers })}</b><small>${t("hub.journey.level", { level: playerLevel(j.xp).level })}</small></span><progress max="${rules.tierXp}" value="${into}" aria-label="${t("hub.journey.progress")}"></progress><small>${item ? t("hub.journey.next", { tier: next!, item: escape(JOURNEY_ITEM_BY_ID[item] ? rewardName(JOURNEY_ITEM_BY_ID[item]) : t("hub.journey.reward")) }) : t("hub.journey.allEarned")}</small>${j.spark ? `<small class="lobby-spark${spark ? "" : " is-spent"}">${spark ? t("hub.journey.spark", { xp: spark }) : t("hub.journey.sparkSpent")}</small>` : ""}`;
 }
-/** The Spire card's words (its tower art stays as it is). */
-export function spireCard(
-  n: Pick<SpireLobbyCard, "title" | "note" | "ladder">,
-) {
-  // The floors to the next title as a small ladder: cleared ones filled,
-  // the title's floor marked. The words beside it say the same.
-  const ladder = n.ladder
-    ? `<span class="lobby-spire-ladder" aria-hidden="true" style="--steps:${Math.max(1, n.ladder.to - n.ladder.from)}">${Array.from(
-        { length: n.ladder.to - n.ladder.from + 1 },
-        (_, i) => {
-          const floor = n.ladder!.from + i;
-          return `<i class="${floor === n.ladder!.to ? "is-goal" : floor <= n.ladder!.cleared ? "is-done" : ""}" style="--n:${i}"></i>`;
-        },
-      ).join("")}</span>`
-    : "";
-  return `<span class="lobby-card-kicker">${t("spire.name")}</span><b>${escape(n.title)}</b>${ladder}<small>${escape(n.note)}</small>`;
-}
 /** Every mission of today done (Poster turns the card gold: the day's work
  * is over; rewards were paid as each was done, missions-view.ts). */
 export const missionsComplete = (e: Economy | undefined, level?: number) =>
@@ -638,12 +616,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
 </section>
 <aside class="lobby-cards" aria-label="${t("hub.cards.aria")}">
   <button type="button" class="lobby-card" data-lobby-action="journey" id="lobby-journey-card"></button>
-  <button type="button" class="lobby-card lobby-spire-card" data-lobby-action="spire" id="lobby-spire-card" hidden><span class="lobby-spire-art" aria-hidden="true">${spireLobbyIcon()}</span><span class="lobby-spire-text" id="lobby-spire-text"></span></button>
   <button type="button" class="lobby-card lobby-missions-card" data-lobby-action="missions" id="lobby-missions-card"></button>
 </aside>
 <nav class="lobby-tabs" id="lobby-tabs" aria-label="${t("hub.cards.aria")}">
   <button type="button" class="is-journey" data-lobby-unfold="cards" aria-label="${t("hub.journey")}">${menuIcon("star")}</button>
-  <button type="button" class="is-spire" data-lobby-unfold="cards" id="lobby-spire-tab" aria-label="${t("spire.name")}" hidden><span class="lobby-tab-spire" aria-hidden="true">${spireLobbyIcon()}</span></button>
   <button type="button" class="is-missions" data-lobby-unfold="cards" aria-label="${t("hub.rail.missions")}">${menuIcon("target")}</button>
 </nav>
 <button type="button" class="lobby-fold-scrim" id="lobby-fold-scrim" aria-label="${t("hub.fold.close")}" tabindex="-1"></button>
@@ -666,7 +642,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
     if (closed) return;
     if (typeof cardsColumn.getAnimations !== "function")
       return layer.classList.remove("lobby-arriving");
-    // Still to finish (a card shown meanwhile, the Spire's, has its own).
+    // Still to finish (a card shown meanwhile has its own).
     const playing = cardsColumn
       .getAnimations({ subtree: true })
       .filter(
@@ -1280,10 +1256,9 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   document.addEventListener("ea-graphics-change", syncGraphics);
   /**
    * The cards' column ends 8px above the mode button. Where the cards don't
-   * all fit (short phones, a safe area, the Spire card shown), the least
-   * urgent one steps aside: Missions (the rail's badge still counts them). Where only one card fits, a new zone keeps the Spire card
-   * over the Journey or guide card; otherwise the Journey stays (the Spire
-   * is still a tap away on Raids).
+   * all fit (short phones, a safe area), the least urgent one steps
+   * aside: Missions (the rail's badge still counts them). (The Spire's
+   * card left the Lobby on 6 Dec 2026: it opens from PLAY.)
    * On a narrow phone the cards' lines take two lines
    * (lobby.css); before any card steps aside they go back to one, cut
    * with "…" (lobby-cards-tight): a whole line is worth
@@ -1295,23 +1270,10 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const fitCards = () => {
     fitFrame = 0;
     if (closed) return;
-    const spireCardEl = $("lobby-spire-card");
-    const spireShown = !spireCardEl.hidden;
-    const order = [
-      $("lobby-missions-card"),
-      ...(spireShown
-        ? spireCardEl.classList.contains("is-new")
-          ? [$("lobby-journey-card")]
-          : [spireCardEl]
-        : []),
-    ];
-    for (const card of [
-      $("lobby-missions-card"),
-      $("lobby-journey-card"),
-      spireCardEl,
-    ])
+    const order = [$("lobby-missions-card")];
+    for (const card of [$("lobby-missions-card"), $("lobby-journey-card")])
       card.classList.remove("is-squeezed");
-    layer.classList.remove("lobby-cards-tight", "lobby-spire-tight");
+    layer.classList.remove("lobby-cards-tight");
     // The mode button's height moves PLAY's block, so read it each time.
     const limit = () =>
       layer.querySelector(".lobby-play")!.getBoundingClientRect().top - 8;
@@ -1325,19 +1287,14 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       );
     const over = () => bottom() > limit();
     if (over()) layer.classList.add("lobby-cards-tight");
-    // The Spire's card gives up its ladder and caption before any card
-    // steps aside (its headline and tower still say it).
-    if (over()) layer.classList.add("lobby-spire-tight");
     for (const card of order) {
       if (!over()) break;
       card.classList.add("is-squeezed");
     }
-    // With a card aside there may be room again: for the Spire card whole,
-    // then for the cards' lines.
-    for (const tight of ["lobby-spire-tight", "lobby-cards-tight"]) {
-      if (!layer.classList.contains(tight)) continue;
-      layer.classList.remove(tight);
-      if (over()) layer.classList.add(tight);
+    // With a card aside there may be room again for the cards' lines.
+    if (layer.classList.contains("lobby-cards-tight")) {
+      layer.classList.remove("lobby-cards-tight");
+      if (over()) layer.classList.add("lobby-cards-tight");
     }
   };
   const fitSoon = () => {
@@ -1397,16 +1354,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
   const unwatchGlint = watchGlint(
     $("lobby-play"),
     () => !layer.classList.contains("is-covered"),
-  );
-  // The Spire's card glints too, only while it carries news.
-  const spireNews = $("lobby-spire-card");
-  const unwatchSpireGlint = watchGlint(
-    spireNews,
-    () =>
-      spireNews.classList.contains("is-new") &&
-      !spireNews.hidden &&
-      !spireNews.classList.contains("is-squeezed") &&
-      !layer.classList.contains("is-covered"),
   );
   // The frame-rate read-out (perf-hud.ts): your fighter's frames, our own
   // drawing time (median and slowest) and its canvas, while the Lobby shows.
@@ -1753,21 +1700,7 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         ((!missions.length || !left) && !view.giftWaiting) ||
         featureLocked("missions", view.level);
       missionBadge.classList.add("is-dot");
-      // The Spire, once open: its card above Missions (a shortcut past the
-      // Raid Hub), glowing with a dot on Raids while something is new.
-      const spire = view.spire ?? null;
-      const spireCardEl = $("lobby-spire-card");
-      spireCardEl.hidden = !spire;
-      $("lobby-spire-tab").hidden = !spire;
-      spireCardEl.classList.toggle("is-new", !!spire?.fresh);
-      layer.classList.toggle("has-spire", !!spire);
-      if (spire) setInner($("lobby-spire-text"), spireCard(spire));
       fitSoon();
-      const raidBadge = layer.querySelector<HTMLElement>(
-        '[data-badge-for="raids"]',
-      )!;
-      raidBadge.hidden = !spire?.fresh || featureLocked("raids", view.level);
-      raidBadge.classList.add("is-new");
     },
     close(options = {}) {
       closed = true;
@@ -1801,7 +1734,6 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       document.removeEventListener("pointerdown", onPartyOutside, true);
       clearTimeout(denTimer);
       unwatchGlint();
-      unwatchSpireGlint();
       setPerfSource("lobby", undefined);
       document.removeEventListener("ea-graphics-change", syncGraphics);
       document.removeEventListener(UI_THEME_EVENT, fitSoon);

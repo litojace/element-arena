@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { box, inside, openLobby, snap } from "./helpers";
+import { box, inside, openLobby, snap, openRaidHall } from "./helpers";
 import { bossFraming } from "./raid-frames";
 import { clippedFrames } from "./ui-checks";
 import { RAID_REWARDS, raidPerksOf } from "../../packages/shared/src/raid";
@@ -153,12 +153,9 @@ for (const size of SIZES)
       const errors = await openLobby(page);
       const inset = size.island ? ISLAND : undefined;
       if (inset) await setInsets(page, inset);
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const room = page.locator(".rh-room");
       await expect(room).toHaveAttribute("data-raid-mode", "hall");
-      await expect(
-        page.locator('.lobby-rail [data-lobby-action="raids"]'),
-      ).toHaveAttribute("aria-current", "page");
       // Seven bosses, without an extra practice card; the records came from the server.
       await expect(room.locator("[data-raid-card]")).toHaveCount(7);
       await expect(room.locator("[data-raid-practice-card]")).toHaveCount(0);
@@ -462,7 +459,7 @@ test("Start raid and Invite go to the game's own calls", async ({ page }) => {
           : { ok: false, error: "Rae can't join a party right now." };
   });
   const events = () => page.evaluate(() => (window as any).__events);
-  await page.click('.lobby-rail [data-lobby-action="raids"]');
+  await openRaidHall(page);
   const room = page.locator(".rh-room");
   await room.locator('[data-raid-card="grumblecrag"]').click();
   // Invite: the button says Invited once the server agrees; a refusal is
@@ -528,9 +525,9 @@ test("a party's leader raids with it; a member waits for the leader", async ({
   await party(ME);
   // A party folds the rail: the first tap opens it over the stage, the
   // second opens Raids.
-  await page.click('.lobby-rail [data-lobby-action="raids"]');
+  await openRaidHall(page);
   await expect(page.locator(".lobby-layer")).toHaveClass(/is-rail-open/);
-  await page.click('.lobby-rail [data-lobby-action="raids"]');
+  await openRaidHall(page);
   const room = page.locator(".rh-room");
   await room.locator('[data-raid-card="grumblecrag"]').click();
   await expect(room.locator(".rh-seat:not(.is-open)")).toHaveCount(2);
@@ -559,7 +556,7 @@ test("Raids by keyboard, with reduced motion and Low graphics", async ({
     await page.addInitScript(() => localStorage.setItem("ea-graphics", "low"));
     await withRaids(page);
     const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const room = page.locator(".rh-room");
     await expect(room).toHaveAttribute("data-graphics", "low");
     // Focus starts on the first card; arrows move across the grid.
@@ -609,7 +606,7 @@ test("phones the size of an iPhone SE keep the boss page's actions in reach", as
     const page = await context.newPage();
     await withRaids(page);
     const errors = await openLobby(page);
-    await page.click('.lobby-rail [data-lobby-action="raids"]');
+    await openRaidHall(page);
     const room = page.locator(".rh-room");
     await room.locator('[data-raid-card="grumblecrag"]').click();
     const main = await box(page, ".rh-room .ui-split-main");
@@ -678,7 +675,7 @@ for (const size of [SIZES[1], SIZES[4]])
         await withRaids(page, raids);
         const errors = await openLobby(page);
         if (size.island) await setInsets(page, ISLAND);
-        await page.click('.lobby-rail [data-lobby-action="raids"]');
+        await openRaidHall(page);
         const room = page.locator(".rh-room");
         await expect(room.locator("[data-raid-card]")).toHaveCount(7);
         const bosses = await room

@@ -149,12 +149,14 @@ async function bigRestyles(
     ph: string;
     args?: { elementCount?: number };
   }[];
-  return events
-    .filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X")
-    .map((e) => e.args?.elementCount ?? 0)
-    // 500: the Lobby has fewer elements since PLAY's mode screen took the
-    // mode menu's place (5 Dec 2026): a Fighters open restyles 599, once.
-    .filter((n) => n >= 500);
+  return (
+    events
+      .filter((e) => e.name === "UpdateLayoutTree" && e.ph === "X")
+      .map((e) => e.args?.elementCount ?? 0)
+      // 500: the Lobby has fewer elements since PLAY's mode screen took the
+      // mode menu's place (5 Dec 2026): a Fighters open restyles 599, once.
+      .filter((n) => n >= 500)
+  );
 }
 
 test("a full screen's repeat open and its close restyle the Lobby once", async ({

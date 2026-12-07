@@ -413,5 +413,18 @@ const lines: Lines<typeof hub> = {
   "hub.den.name.cabin": "雪山小屋",
   "hub.den.name.roof": "天台",
   "hub.den.name.space": "太空甲板",
+  "hub.modes.tabs": "单人玩还是和队伍一起玩",
+  "hub.modes.tab.solo": "单人",
+  "hub.modes.tab.party": "组队",
+  "hub.modes.inParty.title": "你在 {n} 人队伍里",
+  "hub.modes.inParty.line":
+    "单人模式只能一个人玩。退出队伍就能玩，好友们还会留在队伍里。",
+  "hub.modes.raid.solo": "一个人挑战首领",
+  "hub.modes.spire.party": "一起往上爬",
+  "hub.modes.alone.title": "先组个队吧",
+  "hub.modes.alone.line": "邀请好友一起玩单挑、2v2、混战、轮盘、团本和 Spire。",
+  "hub.modes.invite": "邀请好友",
+  "hub.modes.leaveAsk.title": "退出队伍？",
+  "hub.modes.leaveAsk.line": "你将单人游玩，好友们会留在队伍里。",
 };
 export default lines;

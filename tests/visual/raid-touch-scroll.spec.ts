@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { openHub } from "./helpers";
+import { openHub, openRaidHall } from "./helpers";
 import { setInsets, ISLAND } from "./ui-measure";
 
 // Every raid window that holds more than fits must scroll under a finger
@@ -239,7 +239,7 @@ for (const size of SIZES)
       expect(cal.first, "the swipe itself").toBeGreaterThan(10);
       await page.evaluate(() => document.getElementById("probe-box")!.remove());
       // The boss list.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await expect(page.locator(".rh-grid")).toBeVisible();
       await page.waitForTimeout(600);
       results.hall = await swipe(page, ".rh-grid > *", size.phone ? "x" : "y");
