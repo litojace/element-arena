@@ -113,7 +113,8 @@ test("an unanswered offer starts a Quick Match bot by itself", async ({
             ?.data,
       ),
     )
-    .toMatchObject({ quick: true, difficulty: "easy" });
+    // Quick Match's stand-in is Hard (FILL_BOT_LEVEL; the server decides).
+    .toMatchObject({ quick: true, difficulty: "hard" });
   expect(errors).toEqual([]);
 });
 
