@@ -627,6 +627,23 @@ export const partyAcceptSchema = z
     character: z.string().min(1).max(20),
   })
   .strict();
+/** What a party open to everyone plans to play (Rooms shows it). */
+export const PARTY_PLANS = [
+  "duel",
+  "teams",
+  "ffa",
+  "roulette",
+  "raid",
+  "spire",
+] as const;
+export type PartyPlan = (typeof PARTY_PLANS)[number];
+/** Open your party to everyone ("party-list"). */
+export const partyListSchema = z
+  .object({
+    plan: z.enum(PARTY_PLANS),
+    character: z.string().max(40).optional(),
+  })
+  .strict();
 export const partyStateSchema = z
   .object({
     code: z.string().regex(/^[A-Z0-9]{6}$/),
@@ -680,6 +697,11 @@ export const partyStateSchema = z
       .optional(),
     /** Who can join: friends at once, friends who ask, or invitations only. */
     privacy: z.enum(["open", "ask", "closed"]).optional(),
+    /** Open to everyone: listed in Rooms with what the party plans to play. */
+    listing: z
+      .object({ plan: z.enum(PARTY_PLANS) })
+      .nullable()
+      .optional(),
     /** A ready check: until when, each member's answer, and whether it ended. */
     check: z
       .object({

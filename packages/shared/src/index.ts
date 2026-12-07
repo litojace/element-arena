@@ -2887,6 +2887,18 @@ export interface RoomListing {
   /** The match is on: watch it (when not locked), not join it. */
   playing: boolean;
 }
+/**
+ * A party its leader opened to everyone ("rooms-list", owner 6 Dec 2026):
+ * join it and you stand with them in the Lobby; the leader starts.
+ */
+export interface PartyListing {
+  code: string;
+  /** The leader's display name. */
+  host: string;
+  plan: "duel" | "teams" | "ffa" | "roulette" | "raid" | "spire";
+  players: number;
+  size: number;
+}
 export const resumeSchema = z
   .object({ token: z.string().regex(/^[a-f0-9]{64}$/) })
   .strict();
@@ -3670,6 +3682,8 @@ export interface Reply {
   password?: boolean;
   /** "rooms-list": the rooms open to everyone. */
   rooms?: RoomListing[];
+  /** "rooms-list": the parties open to everyone. */
+  parties?: PartyListing[];
 }
 export const normalize = (x: number, y: number): Vec => {
   const length = Math.hypot(x, y);

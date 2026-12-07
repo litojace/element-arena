@@ -53,6 +53,7 @@ import {
   joinSchema,
   roomPasswordSchema,
   type RoomListing,
+  type PartyListing,
   resumeSchema,
   RULES,
   CHARACTERS,
@@ -106,6 +107,7 @@ import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
 import {
   PARTY_AWAY_MS,
   PARTY_PRIVACY,
+  PARTY_SIZE,
   Parties,
   READY_CHECK_MS,
   READY_CHECK_SHOWN_MS,
@@ -251,6 +253,7 @@ import {
   roomInviteRequestSchema,
   partyInviteRequestSchema,
   partyAcceptSchema,
+  partyListSchema,
   MASTERY_TIERS,
   progressSchema,
   type Account,
@@ -1134,6 +1137,7 @@ export function createArenaServer(
     room: party.room ?? null,
     invites: parties.pending(party.code, Date.now()),
     privacy: party.privacy ?? "ask",
+    listing: party.listing ? { plan: party.listing.plan } : null,
     ...(party.check
       ? {
           check: {
@@ -2969,6 +2973,74 @@ export function createArenaServer(
       emitParty(result.party);
       reply(cb, { ok: true });
     });
+    /**
+     * Open your party to everyone (owner, 6 Dec 2026): Rooms lists it with
+     * what you plan to play, and anyone may join. Alone, a party of one is
+     * made for it. Only the leader may; the joins are checked below.
+     */
+    socket.on("party-list", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const parsed = partyListSchema.safeParse(data);
+      if (!parsed.success) return fail(cb, "Choose what you'll play.");
+      const character = parsed.data.character;
+      const result = parties.list(
+        memberOf(
+          character && knownCharacter(character) ? character : "voltkit",
+        ),
+        parsed.data.plan,
+      );
+      if (!result.ok) return fail(cb, result.error);
+      emitParty(result.party);
+      if (result.created)
+        void loadPartyAppearance(account()!.id, socket.data.accessToken);
+      reply(cb, { ok: true });
+    });
+    socket.on("party-unlist", (_data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const result = parties.unlist(account()!.id);
+      if (!result.ok) return fail(cb, result.error);
+      if (result.disbanded) emitParty(result.disbanded, true);
+      else emitParty(result.party);
+      reply(cb, { ok: true });
+    });
+    /**
+     * Join a party open to everyone (Rooms). The server decides who may:
+     * it must still be listed, have a seat, and not hold anyone you
+     * blocked or who blocked you, nor have removed you; and you can't be
+     * in a room.
+     */
+    socket.on("party-join", (data: unknown, cb: unknown) => {
+      if (!requirePlayer(cb)) return;
+      if (!allowed(10)) return fail(cb, "Too many requests.");
+      const parsed = partyAcceptSchema.safeParse(data);
+      if (!parsed.success || !knownCharacter(parsed.data.character))
+        return fail(cb, "This party isn't open any more.");
+      if (getSession(socket.id) || inRoom(account()!.id))
+        return fail(cb, "Leave your current room before joining a party.");
+      const me = account()!.id;
+      const party = parties.listed().find((p) => p.code === parsed.data.code);
+      // Someone you blocked, or who blocked you: as if it weren't there.
+      if (
+        !party ||
+        party.members.some(
+          (m) =>
+            m.id !== me && (chat.blocks(m.id, me) || chat.blocks(me, m.id)),
+        )
+      )
+        return fail(cb, "This party isn't open any more.");
+      const result = parties.joinListed(
+        memberOf(parsed.data.character),
+        parsed.data.code,
+      );
+      if (!result.ok) return fail(cb, result.error);
+      if (result.disbanded) emitParty(result.disbanded, true);
+      else if (result.left) emitParty(result.left);
+      emitParty(result.party);
+      void loadPartyAppearance(me, socket.data.accessToken);
+      reply(cb, { ok: true });
+    });
     // A ready check: the leader asks, each member answers Ready / Not ready.
     socket.on("party-ready-check", (_data: unknown, cb: unknown) => {
       if (!requirePlayer(cb)) return;
@@ -3387,7 +3459,37 @@ export function createArenaServer(
           b.players - a.players ||
           a.host.localeCompare(b.host),
       );
-      reply(cb, { ok: true, rooms: list.slice(0, 50) });
+      // Parties open to everyone, with a seat, not in a room right now,
+      // never with someone you blocked or who blocked you, nor one whose
+      // leader removed you; never your own.
+      const open: PartyListing[] = [];
+      for (const party of parties.listed()) {
+        if (party.room || party.members.length >= PARTY_SIZE) continue;
+        if (party.listing!.removed.has(me)) continue;
+        if (party.members.some((m) => m.id === me)) continue;
+        if (
+          party.members.some(
+            (m) => chat.blocks(m.id, me) || chat.blocks(me, m.id),
+          )
+        )
+          continue;
+        const lead = party.members.find((m) => m.id === party.leader);
+        open.push({
+          code: party.code,
+          host: lead?.name ?? party.members[0].name,
+          plan: party.listing!.plan,
+          players: party.members.length,
+          size: PARTY_SIZE,
+        });
+      }
+      open.sort(
+        (a, b) => b.players - a.players || a.host.localeCompare(b.host),
+      );
+      reply(cb, {
+        ok: true,
+        rooms: list.slice(0, 50),
+        parties: open.slice(0, 50),
+      });
     });
     /** The host of a listed room removes a player from it (lobby only). */
     socket.on("room-kick", (data: unknown, cb: unknown) =>

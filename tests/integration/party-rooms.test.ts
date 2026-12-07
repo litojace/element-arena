@@ -160,3 +160,166 @@ it("bots fill only a party leader's own unlisted 2v2", async () => {
     await emit(friend, "create", { name: "F", mode: "teams", fill: true }),
   ).toMatchObject({ ok: false });
 });
+
+/** The parties open to everyone this player sees in Rooms. */
+const openParties = async (socket: Socket) => {
+  const reply = await emit(socket, "rooms-list");
+  expect(reply.ok).toBe(true);
+  return reply.parties!;
+};
+/** Wait for this player's next party state. */
+const partyOf = (socket: Socket) =>
+  new Promise<any>((r) => socket.once("party", r));
+
+it("a player alone opens a party to everyone: Rooms lists it, anyone joins at once", async () => {
+  const leader = await connect(),
+    stranger = await connect();
+  const made = partyOf(leader);
+  expect(
+    (await emit(leader, "party-list", { plan: "teams", character: "voltkit" }))
+      .ok,
+  ).toBe(true);
+  const party = await made;
+  // A party of one, open, with its plan.
+  expect(party.members).toHaveLength(1);
+  expect(party.listing).toEqual({ plan: "teams" });
+  expect(party.privacy).toBe("open");
+  expect(await openParties(stranger)).toEqual([
+    {
+      code: party.code,
+      host: leader.account.displayName,
+      plan: "teams",
+      players: 1,
+      size: 4,
+    },
+  ]);
+  // Never your own in your list.
+  expect(await openParties(leader)).toEqual([]);
+  const both = Promise.all([partyOf(leader), partyOf(stranger)]);
+  expect(
+    (
+      await emit(stranger, "party-join", {
+        code: party.code,
+        character: "tidefin",
+      })
+    ).ok,
+  ).toBe(true);
+  const [seen] = await both;
+  expect(seen.members.map((m: any) => m.id)).toEqual([
+    leader.account.id,
+    stranger.account.id,
+  ]);
+  expect(seen.leader).toBe(leader.account.id);
+});
+
+it("only the leader lists or unlists; alone, unlisting ends the party", async () => {
+  const { leader, friend } = await partyOfTwo();
+  expect(
+    await emit(friend, "party-list", { plan: "duel", character: "voltkit" }),
+  ).toMatchObject({ ok: false });
+  expect(
+    await emit(leader, "party-list", { plan: "nope", character: "voltkit" }),
+  ).toMatchObject({ ok: false });
+  expect(
+    (await emit(leader, "party-list", { plan: "raid", character: "voltkit" }))
+      .ok,
+  ).toBe(true);
+  expect(await emit(friend, "party-unlist")).toMatchObject({ ok: false });
+  const solo = await connect();
+  await emit(solo, "party-list", { plan: "ffa", character: "voltkit" });
+  const ended = partyOf(solo);
+  expect((await emit(solo, "party-unlist")).ok).toBe(true);
+  expect(await ended).toBeNull();
+  const viewer = await connect();
+  expect((await openParties(viewer)).map((p: any) => p.plan)).toEqual(["raid"]);
+});
+
+it("the server decides who joins: a removed player, a full party, a player in a room", async () => {
+  const leader = await connect();
+  const listed = partyOf(leader);
+  await emit(leader, "party-list", { plan: "ffa", character: "voltkit" });
+  const { code } = await listed;
+  const a = await connect();
+  expect((await emit(a, "party-join", { code, character: "tidefin" })).ok).toBe(
+    true,
+  );
+  // The leader removes them: they can't come back, nor see it.
+  expect(
+    (await emit(leader, "party-kick", { playerId: a.account.id })).ok,
+  ).toBe(true);
+  expect(
+    await emit(a, "party-join", { code, character: "tidefin" }),
+  ).toMatchObject({
+    ok: false,
+    error: "The leader removed you from this party.",
+  });
+  expect(await openParties(a)).toEqual([]);
+  // The leader stays, alone and still listed.
+  const viewer = await connect();
+  expect((await openParties(viewer))[0]).toMatchObject({ code, players: 1 });
+  // In a room: leave it first.
+  const busy = await connect();
+  expect((await emit(busy, "create", { name: "B", mode: "duel" })).ok).toBe(
+    true,
+  );
+  expect(
+    await emit(busy, "party-join", { code, character: "tidefin" }),
+  ).toMatchObject({ ok: false });
+  // Full: three join, a fifth can't, and it leaves the list.
+  for (let i = 0; i < 3; i++) {
+    const p = await connect();
+    expect(
+      (await emit(p, "party-join", { code, character: "cindrake" })).ok,
+    ).toBe(true);
+  }
+  const late = await connect();
+  expect(
+    await emit(late, "party-join", { code, character: "tidefin" }),
+  ).toMatchObject({ ok: false, error: "That party is full." });
+  expect(await openParties(late)).toEqual([]);
+});
+
+it("a party with someone you blocked, or who blocked you, is neither listed nor joinable", async () => {
+  const blocked: Record<string, string[]> = {};
+  accounts.provider.rpc = async (token, fn) => {
+    if (fn !== "arena_blocked_players") throw new Error("no rpc");
+    const who = accounts.users.get(token)!;
+    return (blocked[who.id] ?? []).map((id) => ({ id }));
+  };
+  const leader = await connect();
+  const listed = partyOf(leader);
+  await emit(leader, "party-list", { plan: "duel", character: "voltkit" });
+  const { code } = await listed;
+  const next = accounts.add(false);
+  blocked[next.account.id] = [leader.account.id];
+  const guest = io(url, {
+    auth: { accessToken: next.token },
+    transports: ["websocket"],
+    reconnection: false,
+  });
+  clients.push(guest);
+  await new Promise<void>((r) => guest.once("connect", () => r()));
+  await new Promise((r) => setTimeout(r, 100));
+  expect(await openParties(guest)).toEqual([]);
+  expect(
+    await emit(guest, "party-join", { code, character: "tidefin" }),
+  ).toMatchObject({ ok: false, error: "This party isn't open any more." });
+});
+
+it("a party playing in its room leaves the list until it is back", async () => {
+  const leader = await connect();
+  const listed = partyOf(leader);
+  await emit(leader, "party-list", { plan: "teams", character: "voltkit" });
+  await listed;
+  const a = await connect();
+  const viewer = await connect();
+  const { code } = (await openParties(a))[0];
+  expect((await emit(a, "party-join", { code, character: "tidefin" })).ok).toBe(
+    true,
+  );
+  expect(
+    (await emit(leader, "create", { name: "L", mode: "teams", fill: true })).ok,
+  ).toBe(true);
+  expect((await emit(leader, "party-room")).ok).toBe(true);
+  expect(await openParties(viewer)).toEqual([]);
+});
