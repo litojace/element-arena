@@ -881,3 +881,30 @@ describe("a spin turns round like a fighter, not a card", () => {
     }
   });
 });
+
+// Owner, 7 Dec: "lộ 2 cánh tay lúc đập tay lên xuống". A flying Sproutling
+// beats the leaves of its sprout, never its arms: they stay tucked at its
+// sides, hovering or flying along, in every view.
+describe("a flying Sproutling's wings are its sprout's leaves", () => {
+  for (const view of ["front", "side", "back"] as const)
+    it(`its arms stay tucked while its leaves beat (${view})`, () => {
+      const a = new PetAnimator(skin("pet-sproutling-classic"), 1);
+      let armMax = 0,
+        sxMin = 9,
+        sxMax = 0;
+      for (const flight of [0, 1])
+        for (let f = 0; f < 90; f++) {
+          frame(a, f / 60, { airborne: true, air: 1, flight, view });
+          armMax = Math.max(
+            armMax,
+            Math.abs(a.pose.armL.r),
+            Math.abs(a.pose.armR.r),
+          );
+          sxMin = Math.min(sxMin, a.pose.top.sx);
+          sxMax = Math.max(sxMax, a.pose.top.sx);
+        }
+      // (6 Dec: up to about a radian, up and down.)
+      expect(armMax, "arms tucked").toBeLessThan(0.35);
+      expect(sxMax - sxMin, "leaves beat").toBeGreaterThan(0.2);
+    });
+});
