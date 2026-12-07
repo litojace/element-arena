@@ -198,7 +198,7 @@ export function openSeat(
   label: string,
   o: { team?: 0 | 1; watch?: boolean; first?: boolean } = {},
 ) {
-  const inner = `<span class="room-plus" aria-hidden="true">+</span><span class="room-seat-text"><b>${o.team !== undefined ? JOIN_TEAM[o.team] : t("hub.seat.invite")}</b><small class="ui-note">${esc(label)}</small></span>`;
+  const inner = `<span class="room-plus" aria-hidden="true"></span><span class="room-seat-text"><b>${o.team !== undefined ? JOIN_TEAM[o.team] : t("hub.seat.invite")}</b><small class="ui-note">${esc(label)}</small></span>`;
   if (o.watch) return `<div class="room-seat is-open">${inner}</div>`;
   return o.team !== undefined
     ? `<button type="button" class="room-seat is-open" data-team="${o.team}" aria-label="${JOIN_TEAM_ARIA[o.team]}">${inner}</button>`

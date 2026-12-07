@@ -144,11 +144,12 @@ def extras():
 RAIDS = {
     # The boss fighting back, cut close (owner, 4 Dec: "where the boss shows
     # clearly, using a big skill"; the B pictures, picked from a sheet):
-    # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack.
-    "grumblecrag": ("boss-grumblecrag", 67, 0.60, 0.50, 0.40),
+    # scene "boss-<id>" (BOSS_SKILL_SCENES), a frame of its attack. Frames
+    # picked again on 7 Dec's main (the redesigned courts move the moment).
+    "grumblecrag": ("boss-grumblecrag", 56, 0.60, 0.50, 0.40),
     "tidewyrm": ("boss-tidewyrm", 59, 0.49, 0.47, 0.40),
-    "gloomshade": ("boss-gloomshade", 80, 0.50, 0.58, 0.40),
-    "emberwing": ("boss-emberwing", 56, 0.66, 0.42, 0.40),
+    "gloomshade": ("boss-gloomshade", 59, 0.60, 0.50, 0.40),
+    "emberwing": ("boss-emberwing", 35, 0.66, 0.42, 0.40),
     "storm-twins": ("boss-storm-twins", 55, 0.57, 0.56, 0.40),
     # Snoozaku's and Prismell's own attacks are quiet from above: their
     # pictures stay the 4 climbers' ultimates going off (RAID_SCENES).
