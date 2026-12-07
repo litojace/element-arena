@@ -346,13 +346,20 @@ for (const size of SIZES)
       await expect(page.locator(".pet-stage-show .pet-art")).toHaveClass(
         /is-rigged/,
       );
-      // Its acts held, past its hop on being picked: standing on its floor.
-      await page.evaluate(() => (window as any).__petStage.hold(60));
-      await expect
-        .poll(() =>
-          page.evaluate(() => (window as any).__petStage.state().trick),
-        )
-        .toBe(null);
+      // Picked, it says hello once, its species' own (owner, 7 Dec: "chỉ
+      // cần 1 hành động chào của riêng từng pet lúc bấm chọn là đc rồi")...
+      const stage = () =>
+        page.evaluate(() => (window as any).__petStage.state());
+      expect((await stage()).greets).toBe(1);
+      await expect.poll(async () => (await stage()).trick).toBe(null);
+      // ...and then nothing more plays of itself: it hovers, breathing.
+      for (let i = 0; i < 8; i++) {
+        await page.waitForTimeout(1000);
+        const st = await stage();
+        expect(st.trick, "no act of its own").toBe(null);
+        expect(st.flight, "no flight of its own").toBeLessThan(0.05);
+      }
+      expect((await stage()).greets).toBe(1);
       await page.waitForTimeout(400);
       const a = (await stageRig(page))!;
       // A Sproutling hovers over its floor (owner, 6 Dec): its feet well
@@ -364,6 +371,21 @@ for (const size of SIZES)
       expect((await stageRig(page))!.sum).not.toBe(a.sum);
       await settle(page);
       await snap(page, info, `pets-rig-${size.name}-standing`);
+      // A tap on it: hello again.
+      const petBox = (await page
+        .locator(".pet-stage-show .pet-stage-pet")
+        .boundingBox())!;
+      await page.mouse.click(
+        petBox.x + petBox.width / 2,
+        petBox.y + petBox.height / 2,
+      );
+      await expect.poll(async () => (await stage()).greets).toBe(2);
+      expect((await stage()).trick).toBe("cheer");
+      await expect.poll(async () => (await stage()).trick).toBe(null);
+      // ...or on its tile again.
+      await page.click('.pet-grid [data-pet-skin="pet-sproutling-sakura"]');
+      await expect.poll(async () => (await stage()).greets).toBe(3);
+      await expect.poll(async () => (await stage()).trick).toBe(null);
       // A hop: it faces you all through it, never a turn to its side
       // (owner, 6 Dec).
       await page.evaluate(() =>
@@ -414,7 +436,6 @@ for (const size of SIZES)
         .toMatch(/^pet-shellkin/);
       await page.evaluate(() => {
         const s = (window as any).__petStage;
-        s.hold(60);
         s.act({ kind: "fly", seconds: 2 });
       });
       await page.waitForTimeout(1500);
