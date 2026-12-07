@@ -790,13 +790,6 @@ export class PetAnimator {
   readonly pose: Record<PetBone, Joint>;
   /** Which way its drawing faces: -1 right, 1 left (the art's own way). */
   face = 1;
-  /**
-   * Its arms are wings this frame (a flying Sproutling): drawn behind the
-   * body from the front however high they beat, so no arm shows in front
-   * of it (owner, 7 Dec: "góc nhìn thẳng vẫn bị lỗi lộ hai tay kìa, giấu
-   * phía sau body đi").
-   */
-  wings = false;
   private phase = 0;
   private walk = 0;
   private blinkIn: number;
@@ -1082,7 +1075,6 @@ export class PetAnimator {
 
     // ---- flying (a flier, always aloft: pet-gait.ts) ----
     const flying = i.air !== undefined && !trick ? air : 0;
-    this.wings = species === "sproutling" && flying > 0;
     if (flying) {
       // Hovering, its leaves beat slowly and wide and it sways a little;
       // flying along, fast and short, leaning into it.
@@ -1092,8 +1084,7 @@ export class PetAnimator {
       P.body.y -= (0.4 + beat * 0.5) * flying;
       P.body.r += Math.sin(t * 1.3) * 0.05 * (1 - pace) * flying;
       if (species === "sproutling") {
-        // Its leafy arms beat like little wings; the sprout flutters. From
-        // the front they stay behind its body (partsInOrder, `wings`).
+        // Its leafy arms beat like little wings; the sprout flutters.
         const wide = 0.55 + 0.2 * pace,
           beatBy = 0.45 + 0.1 * pace;
         P.armL.r += (wide + beat * beatBy) * flying;
@@ -1376,10 +1367,12 @@ const RAISED = 0.9;
 /**
  * The parts back to front, this frame: as the art stacks them, except that
  * seen from the front a raised arm (a cheer, a wave) comes in front of the
- * body; behind it, it would vanish. Wings (a flying Sproutling) stay
- * behind it. (From behind or the side, the art's own order is right: the
- * far arm stays beyond the body.) Fills `out` (no
- * garbage each frame).
+ * body; behind it, it would vanish. Not a Sproutling's: its leafy arms
+ * always stay behind its round body, whatever it does, so only the leaf
+ * past its outline shows (owner, 7 Dec: "mọi hành động của sprout thì nên
+ * giữ 2 tay phía sau body của nó nha, góc nhìn trước và sau"). (From behind
+ * or the side, the art's own order is right: the far arm stays beyond the
+ * body.) Fills `out` (no garbage each frame).
  */
 export function partsInOrder<T extends { layer: PetLayerName }>(
   parts: readonly T[],
@@ -1387,7 +1380,7 @@ export function partsInOrder<T extends { layer: PetLayerName }>(
   out: T[] = [],
 ): T[] {
   out.length = 0;
-  const front = anim.view === "front" && !anim.wings;
+  const front = anim.view === "front" && anim.skin.species !== "sproutling";
   const up = (l: PetLayerName) =>
     front &&
     (l === "armL" || l === "armR") &&

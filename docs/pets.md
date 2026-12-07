@@ -164,10 +164,12 @@ lifted every pet a pixel or two off its shadow.
     (`PET_FLIGHT.hoverHeight`, ×0.85) even while its person stands, with a
     slow bob, its leafy arms beating slowly and wide like little wings and
     a gentle sway; while they go it rises to about 7 px, beating fast and
-    leaning into it. From the front its arms stay behind its body while it
-    flies, so no arm shows in front of it (owner, 7 Dec: "góc nhìn thẳng
-    vẫn bị lỗi lộ hai tay kìa, giấu phía sau body đi"; `PetAnimator.wings`,
-    `partsInOrder`). Raised side wings (#1030) looked like both arms held
+    leaning into it. From the front and from behind its arms stay behind its
+    body whatever it does (standing, walking, flying, a cheer or a hop), so
+    only the leaf past its outline shows (owner, 7 Dec: "góc nhìn thẳng vẫn
+    bị lỗi lộ hai tay kìa, giấu phía sau body đi", then "mọi hành động của
+    sprout thì nên giữ 2 tay phía sau body của nó nha, góc nhìn trước và
+    sau"; `partsInOrder`). Raised side wings (#1030) looked like both arms held
     up high ("dơ hai tay lên bay cao quá rồi, làm như lúc ban đầu"), so the
     beat is the first one again. It never lands, so it never squashes on landing. Until
     6 Dec it flew only while its person moved and landed when they stopped.
@@ -546,7 +548,9 @@ to what it draws), and turns on its own joint (`pet-rig.ts`).
   - a dance swings them in turn and taps the feet;
   - a giggle and a heart shut the eyes happily.
   - A raised arm comes in front of the body (`partsInOrder`); behind it,
-    it would vanish.
+    it would vanish. Not a Sproutling's: its leafy arms always stay behind
+    its round body, front and back (owner, 7 Dec), and the leaf past its
+    outline still shows.
 - **At rest the parts are the picture:** `tests/visual/pet-rig.spec.ts`
   puts every skin's parts together and compares them with its painted
   picture (under 1% of pixels may differ, at the parts' edges). It also
