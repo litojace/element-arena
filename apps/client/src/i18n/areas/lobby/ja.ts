@@ -21,6 +21,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "招待のみ",
   "lobby.party.closed.hint": "招待したフレンドだけ参加できる。",
   "lobby.party.leaderChooses": "決めるのはリーダー。",
+  "lobby.party.listed": "ルームで誰でも参加OK：{plan}。",
+  "lobby.party.unlist": "ルームから外す",
   "lobby.party.who": "参加できる人",
   "lobby.party.leader": "リーダー",
   "lobby.party.member": "メンバー",

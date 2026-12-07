@@ -3,6 +3,11 @@ import type { RaidLoadout } from "../../../packages/shared/src/raid.js";
 import type { ChampionLook } from "../../../packages/shared/src/shop.js";
 import type { DenId } from "../../../packages/shared/src/lobby-dens.js";
 import type { PetSpecies } from "../../../packages/shared/src/pets.js";
+import {
+  PARTY_PLANS,
+  partyPlanSeats,
+  type PartyPlan,
+} from "../../../packages/shared/src/accounts.js";
 
 /**
  * Parties before a room (hub redesign phase 2b). Friends gather on the Lobby
@@ -63,17 +68,6 @@ export interface Party {
    */
   listing?: { plan: PartyPlan; removed: Set<string> };
 }
-/** What a listed party plans to play (Rooms shows it). */
-export type PartyPlan =
-  "duel" | "teams" | "ffa" | "roulette" | "raid" | "spire";
-export const PARTY_PLANS: readonly PartyPlan[] = [
-  "duel",
-  "teams",
-  "ffa",
-  "roulette",
-  "raid",
-  "spire",
-];
 export type PartyRoomMode = "duel" | "teams" | "ffa" | "raid";
 export type PartyPrivacy = "open" | "ask" | "closed";
 export const PARTY_PRIVACY: readonly PartyPrivacy[] = ["open", "ask", "closed"];
@@ -338,6 +332,8 @@ export class Parties {
       this.byAccount.set(leader.id, party.code);
       created = true;
     }
+    if (party.members.length > partyPlanSeats(plan))
+      return { ok: false, error: "Your party is too big for that." };
     party.listing = { plan, removed: party.listing?.removed ?? new Set() };
     party.privacy = "open";
     return { ok: true, party, created };
@@ -376,7 +372,7 @@ export class Parties {
       return { ok: true, party };
     if (party.listing.removed.has(member.id))
       return { ok: false, error: "The leader removed you from this party." };
-    if (party.members.length >= PARTY_SIZE)
+    if (party.members.length >= partyPlanSeats(party.listing.plan))
       return { ok: false, error: "That party is full." };
     const previous = this.leave(member.id);
     party.members.push({ ...member });
@@ -528,6 +524,9 @@ export class Parties {
     if (!PARTY_PRIVACY.includes(privacy))
       return { ok: false, error: "Choose who can join." };
     party.privacy = privacy;
+    // Open to everyone means open: asking first or invite only takes the
+    // party out of Rooms.
+    if (privacy !== "open") delete party.listing;
     return { ok: true, party };
   }
   /** Who can join this player's party (none: not in a party). */

@@ -178,6 +178,11 @@ const lines: Lines<typeof server> = {
   "server.party.friendIn": "Bạn của bạn đã ở trong tổ đội rồi.",
   "server.party.checkOn": "Đang điểm danh rồi nè.",
   "server.party.checkOver": "Điểm danh kết thúc rồi.",
+  "server.party.choosePlan": "Chọn chơi gì đã nào.",
+  "server.party.tooBig": "Tổ đội bạn đông quá cho chế độ đó.",
+  "server.party.notOpen": "Tổ đội này không còn mở nữa.",
+  "server.party.removed": "Trưởng nhóm đã mời bạn ra khỏi tổ đội này.",
+  "server.party.botsFill": "Bot chỉ lấp chỗ trong phòng 2v2 của chính tổ đội.",
 
   "server.push.off": "Thông báo tạm thời chưa dùng được.",
   "server.push.browser": "Trình duyệt này không nhận được thông báo.",

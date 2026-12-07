@@ -343,6 +343,11 @@ export interface LobbyView {
   leading?: boolean;
   /** Party size including you (0: no party). */
   partySize: number;
+  /**
+   * The party is open to everyone in Rooms (docs/rooms.md): its bar shows
+   * even while you are alone in it, and says so.
+   */
+  partyListed?: boolean;
   /** The party's members as themselves (avatars), for its bar. */
   partyFaces?: { name: string; avatar: string | null; leader: boolean }[];
   economy?: Economy;
@@ -1646,12 +1651,15 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
       if (denBox.dataset.gusts !== denBox.dataset.den) placeGusts(denBox);
       // A camera that couldn't be measured (hidden, a battle) aims now.
       if (cameraDue && !layer.classList.contains("is-covered")) aimCamera();
-      $("lobby-party-bar").hidden = view.partySize < 2;
+      const partyShown = view.partySize > 1 || !!view.partyListed;
+      $("lobby-party-bar").hidden = !partyShown;
+      $("lobby-party-bar").classList.toggle("is-listed", !!view.partyListed);
       // A party that ends folds its ticket: the next one starts as a chip.
-      if (view.partySize < 2 && partyOpen) setPartyOpen(false);
-      $("lobby-party-size").textContent = t("hub.party.size", {
-        n: view.partySize,
-      });
+      if (!partyShown && partyOpen) setPartyOpen(false);
+      const sizeLine = t("hub.party.size", { n: view.partySize });
+      $("lobby-party-size").textContent = view.partyListed
+        ? `${sizeLine} · ${t("hub.party.listed")}`
+        : sizeLine;
       const faces = (view.partyFaces ?? [])
         .map(
           (f) =>

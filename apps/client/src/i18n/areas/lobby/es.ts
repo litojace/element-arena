@@ -22,6 +22,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "Solo invitación",
   "lobby.party.closed.hint": "Solo entran los amigos que invites.",
   "lobby.party.leaderChooses": "Decide el líder.",
+  "lobby.party.listed": "Abierto a todos en Salas: {plan}.",
+  "lobby.party.unlist": "Quitar de Salas",
   "lobby.party.who": "Quién puede unirse",
   "lobby.party.leader": "Líder",
   "lobby.party.member": "Miembro",

@@ -323,3 +323,36 @@ it("a party playing in its room leaves the list until it is back", async () => {
   expect((await emit(leader, "party-room")).ok).toBe(true);
   expect(await openParties(viewer)).toEqual([]);
 });
+
+it("a duel party has two seats; asking first or invite only takes it out of Rooms", async () => {
+  const { leader, friend } = await partyOfTwo();
+  const viewer = await connect();
+  // Two already: a duel party is full, so it isn't listed.
+  expect(
+    (await emit(leader, "party-list", { plan: "duel", character: "voltkit" }))
+      .ok,
+  ).toBe(true);
+  expect(await openParties(viewer)).toEqual([]);
+  const third = await connect();
+  const { code } = await new Promise<any>((r) => {
+    leader.once("party", r);
+    void emit(leader, "party-list", { plan: "teams", character: "voltkit" });
+  });
+  expect((await openParties(viewer))[0]).toMatchObject({ code, size: 4 });
+  expect(
+    (await emit(third, "party-join", { code, character: "cindrake" })).ok,
+  ).toBe(true);
+  // Three can't plan a duel.
+  expect(
+    await emit(leader, "party-list", { plan: "duel", character: "voltkit" }),
+  ).toMatchObject({ ok: false });
+  // Invite only: off the list, and no one joins from it.
+  expect((await emit(leader, "party-privacy", { privacy: "closed" })).ok).toBe(
+    true,
+  );
+  expect(await openParties(viewer)).toEqual([]);
+  expect(
+    await emit(viewer, "party-join", { code, character: "tidefin" }),
+  ).toMatchObject({ ok: false, error: "This party isn't open any more." });
+  void friend;
+});

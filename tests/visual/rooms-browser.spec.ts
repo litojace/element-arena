@@ -88,6 +88,12 @@ const ROOMS = [
   },
 ];
 
+// Parties open to everyone (6 Dec 2026, docs/rooms.md): listed first.
+const PARTIES = [
+  { code: "PPPP22", host: "Lumi Fan", plan: "teams", players: 2, size: 4 },
+  { code: "QQQQ33", host: "Snoozy", plan: "raid", players: 1, size: 4 },
+];
+
 async function setUp(
   page: Page,
   size: Size,
@@ -108,8 +114,15 @@ async function setUp(
     w.__emit = (ev: string, data: unknown) => w.__emitted.push({ ev, data });
     const base = w.__reply;
     w.__rooms = rooms;
+    w.__parties = PARTIES;
     w.__reply = (ev: string, data: any) => {
-      if (ev === "rooms-list") return { ok: true, rooms: w.__rooms };
+      if (ev === "rooms-list")
+        return {
+          ok: true,
+          rooms: w.__rooms,
+          parties: w.__rooms.length ? w.__parties : [],
+        };
+      if (ev === "party-join" || ev === "party-list") return { ok: true };
       if (ev === "join" && data?.code === "BBBB33")
         return data.password === "tea4two"
           ? base?.(ev, data)
@@ -290,13 +303,18 @@ for (const size of SIZES)
     }, info) => {
       const errors = await setUp(page, size, ROOMS);
       await openFromTile(page);
-      await expect(page.locator(".rooms-row")).toHaveCount(ROOMS.length);
+      await expect(page.locator(".rooms-row")).toHaveCount(
+        ROOMS.length + PARTIES.length,
+      );
+      // Parties first, each in its plan's colour, Join in gold.
+      await expect(page.locator(".rooms-row").first()).toHaveClass(/is-party/);
+      await expect(page.locator(".rooms-row.is-party")).toHaveCount(2);
       // Custom rooms don't move rank: the head says so.
       await expect(page.locator(".rooms-unranked")).toHaveText(
         "Custom rooms are unranked: coins and XP as usual.",
       );
       // A full room and a match without a lock: no Join; Watch for the match.
-      await expect(page.locator(".rooms-act")).toHaveCount(6);
+      await expect(page.locator(".rooms-act")).toHaveCount(8);
       await expect(page.locator(".rooms-act.is-full")).toBeDisabled();
       // The lock is drawn, in ink.
       expect(
@@ -319,6 +337,49 @@ for (const size of SIZES)
         .poll(() => sent(page, "join"))
         .toEqual([expect.objectContaining({ code: "AAAA22" })]);
       expect((await sent(page, "join"))[0]).not.toHaveProperty("password");
+      expect(errors).toEqual([]);
+    });
+
+    test("a party's Join puts you in that party, in the Lobby", async ({
+      page,
+    }) => {
+      const errors = await setUp(page, size, ROOMS);
+      await openFromTile(page);
+      await page.click('[data-rooms-party="QQQQ33"]');
+      await expect(page.locator(".rooms-screen")).toHaveCount(0);
+      expect(await sent(page, "party-join")).toEqual([
+        { code: "QQQQ33", character: expect.any(String) },
+      ]);
+      expect(await sent(page, "join")).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+
+    test("Create opens your party first: a plan, then Open party", async ({
+      page,
+    }, info) => {
+      const errors = await setUp(page, size, ROOMS);
+      await openFromTile(page);
+      await page.click(".rooms-tools [data-rooms-create]");
+      await expect(page.locator('[data-rooms-what="party"]')).toHaveAttribute(
+        "aria-checked",
+        "true",
+      );
+      // The four PvP modes, a raid and the Spire, each in its own colour.
+      await expect(page.locator("[data-rooms-plan]")).toHaveCount(6);
+      await expect(page.locator(".rooms-switch")).toHaveCount(0);
+      await settle(page);
+      await snap(page, info, `rooms-create-party-${size.name}`);
+      expect(problems(await measure(page))).toEqual([]);
+      expect(
+        await layoutProblems(page, { inset: size.inset, phone: size.phone }),
+      ).toEqual([]);
+      await page.click('[data-rooms-plan="spire"]');
+      await page.click(".rooms-go");
+      await expect(page.locator(".rooms-screen")).toHaveCount(0);
+      expect(await sent(page, "party-list")).toEqual([
+        { plan: "spire", character: expect.any(String) },
+      ]);
+      expect(await sent(page, "create")).toEqual([]);
       expect(errors).toEqual([]);
     });
 
@@ -361,6 +422,7 @@ for (const size of SIZES)
       const errors = await setUp(page, size, ROOMS);
       await openFromTile(page);
       await page.click(".rooms-tools [data-rooms-create]");
+      await page.click('[data-rooms-what="room"]');
       await expect(page.locator(".rooms-kind")).toHaveCount(4);
       await settle(page);
       await snap(page, info, `rooms-create-${size.name}`);
@@ -422,6 +484,12 @@ for (const lang of ["es", "vi", "zh-Hans", "ja", "ko"])
           [],
         );
         await page.click(".rooms-tools [data-rooms-create]");
+        await settle(page);
+        await snap(page, info, `rooms-create-party-${lang}-${size.name}`);
+        expect(problems(await measure(page))).toEqual([]);
+        expect(await layoutProblems(page, { phone: true })).toEqual([]);
+        if (lang === "vi") await expectMarksWhole(page, ".rooms-screen");
+        await page.click('[data-rooms-what="room"]');
         await page.click(".rooms-switch");
         await settle(page);
         await snap(page, info, `rooms-create-${lang}-${size.name}`);
@@ -469,6 +537,7 @@ for (const size of [SIZES[0], SIZES[3]])
       });
       await openFromTile(page);
       await page.click(".rooms-empty [data-rooms-create]");
+      await page.click('[data-rooms-what="room"]');
       await page.click('[data-rooms-kind="ffa"]');
       await page.click(".rooms-go");
       await expect(page.locator(".rooms-screen")).toHaveCount(0);

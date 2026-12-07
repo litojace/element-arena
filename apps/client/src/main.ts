@@ -2943,13 +2943,38 @@ async function kickFromRoom(playerId: string) {
  * Rooms (rooms-browser.ts, owner 5 Dec 2026): the rooms players opened for
  * anyone, from PLAY's Rooms tile.
  */
-function showRooms() {
+function showRooms(start?: "party") {
   if (!accountsUI.ensurePlayer()) return;
   openRooms({
+    start,
     list: async () => {
       if (!connected) return undefined;
       const reply = await request("rooms-list", {}, true);
-      return reply.ok ? (reply.rooms ?? []) : undefined;
+      return reply.ok
+        ? { rooms: reply.rooms ?? [], parties: reply.parties ?? [] }
+        : undefined;
+    },
+    // Your party, open to everyone (docs/rooms.md): alone or its leader.
+    party: () => ({
+      canList: !party || partyLeader(),
+      plan: party?.listing?.plan,
+      size: party?.members.length ?? 0,
+    }),
+    listParty: async (plan) => {
+      const reply = await request("party-list", { plan, character: selected });
+      if (reply.ok) {
+        partyCharacterSent = selected;
+        toast(t("hub.rooms.partyListed"), "ok");
+      }
+      return reply;
+    },
+    joinParty: async (code) => {
+      const reply = await request("party-join", { code, character: selected });
+      if (reply.ok) {
+        partyCharacterSent = selected;
+        setHubScene("lobby");
+      }
+      return reply;
     },
     join: (code, password) =>
       enterRoom(
@@ -3199,7 +3224,7 @@ function syncPartyInviteDialog() {
  */
 function showPartySheet() {
   const me = accountsUI.account?.id;
-  if (!party || party.members.length < 2 || !me) return;
+  if (!party || (party.members.length < 2 && !party.listing) || !me) return;
   partySheetShown = partySheetMarkup(party, me);
   dialog(partySheetShown);
   wirePartySheet();
@@ -3215,7 +3240,7 @@ function syncPartySheet() {
   )
     return;
   const me = accountsUI.account?.id;
-  if (!party || party.members.length < 2 || !me) {
+  if (!party || (party.members.length < 2 && !party.listing) || !me) {
     $<HTMLDialogElement>("dialog").close();
     return;
   }
@@ -3243,7 +3268,14 @@ function wirePartySheet() {
     }
     const act = pressed.dataset.partySheet;
     if (act === "invite") void showPartyInvite();
-    else if (act === "ready-check") {
+    else if (act === "unlist") {
+      pressed.disabled = true;
+      const reply = await request("party-unlist");
+      if (!reply.ok) {
+        toast(reply.error ?? t("hub.toast.tryAgain"), "error");
+        pressed.disabled = false;
+      }
+    } else if (act === "ready-check") {
       pressed.disabled = true;
       const reply = await request("party-ready-check");
       if (!reply.ok) {
@@ -4055,6 +4087,7 @@ function lobbyView() {
       (party?.members.length ?? 0) > 1,
     partyRoomMode: party?.room?.mode,
     partySize: party?.members.length ?? 0,
+    partyListed: !!party?.listing,
     // Who is in the party, as themselves (their avatars), on its bar.
     partyFaces: (party?.members ?? []).map((m) => ({
       name: m.name,
@@ -4598,6 +4631,7 @@ function playModes(fallback: LobbyMode, tab?: PlayTab) {
       void lobbyPlay(choice);
     },
     onInvite: () => void showPartyInvite(),
+    onFindPlayers: () => showRooms("party"),
     onLeaveParty: () => void leavePartyToPlaySolo(),
   });
 }

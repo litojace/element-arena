@@ -107,7 +107,6 @@ import { goldenHour } from "../../../packages/shared/src/golden-hour.js";
 import {
   PARTY_AWAY_MS,
   PARTY_PRIVACY,
-  PARTY_SIZE,
   Parties,
   READY_CHECK_MS,
   READY_CHECK_SHOWN_MS,
@@ -254,6 +253,7 @@ import {
   partyInviteRequestSchema,
   partyAcceptSchema,
   partyListSchema,
+  partyPlanSeats,
   MASTERY_TIERS,
   progressSchema,
   type Account,
@@ -3464,7 +3464,8 @@ export function createArenaServer(
       // leader removed you; never your own.
       const open: PartyListing[] = [];
       for (const party of parties.listed()) {
-        if (party.room || party.members.length >= PARTY_SIZE) continue;
+        const seats = partyPlanSeats(party.listing!.plan);
+        if (party.room || party.members.length >= seats) continue;
         if (party.listing!.removed.has(me)) continue;
         if (party.members.some((m) => m.id === me)) continue;
         if (
@@ -3479,7 +3480,7 @@ export function createArenaServer(
           host: lead?.name ?? party.members[0].name,
           plan: party.listing!.plan,
           players: party.members.length,
-          size: PARTY_SIZE,
+          size: seats,
         });
       }
       open.sort(

@@ -20,6 +20,8 @@ const lines: Lines<typeof lobby> = {
   "lobby.party.closed": "Chỉ mời",
   "lobby.party.closed.hint": "Chỉ bạn bè được mời mới vào được.",
   "lobby.party.leaderChooses": "Trưởng nhóm quyết định.",
+  "lobby.party.listed": "Đang mở cho mọi người ở Phòng: {plan}.",
+  "lobby.party.unlist": "Ẩn khỏi Phòng",
   "lobby.party.who": "Ai được vào",
   "lobby.party.leader": "Trưởng nhóm",
   "lobby.party.member": "Thành viên",

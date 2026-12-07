@@ -637,6 +637,8 @@ export const PARTY_PLANS = [
   "spire",
 ] as const;
 export type PartyPlan = (typeof PARTY_PLANS)[number];
+/** Seats a listed party offers for its plan: a duel is two, the rest four. */
+export const partyPlanSeats = (plan: PartyPlan) => (plan === "duel" ? 2 : 4);
 /** Open your party to everyone ("party-list"). */
 export const partyListSchema = z
   .object({

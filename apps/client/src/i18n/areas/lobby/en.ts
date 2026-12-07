@@ -25,6 +25,8 @@ export const lobby = {
   "lobby.party.closed": "Invite only",
   "lobby.party.closed.hint": "Only friends you invite can join.",
   "lobby.party.leaderChooses": "The leader chooses.",
+  "lobby.party.listed": "Open to everyone in Rooms: {plan}.",
+  "lobby.party.unlist": "Hide from Rooms",
   "lobby.party.who": "Who can join",
   "lobby.party.leader": "Leader",
   "lobby.party.member": "Member",
