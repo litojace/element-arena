@@ -443,5 +443,11 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.polarity.hint":
     "每人被标记 + 或 −：放电前站到相反符号的人旁边（单人就踩相反的踏板）",
   "spire.mechanic.polarity.cue": "极性——找相反符号！",
+  "spire.how.solo.title": "一个人，一层一层爬",
+  "spire.how.party.title": "{n}/{seats} 名攀登者",
+  "spire.how.party.elite": "只有全员都打过精英层，队伍才能从它之后开始。",
+  "spire.confirm.kicker": "单人攀登",
+  "spire.confirm.ascendant":
+    "对战升格首领时无法自我复活：被击倒一次就结束攀登。",
 };
 export default lines;

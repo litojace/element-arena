@@ -3,7 +3,7 @@ import type { Lines } from "../../define";
 import type { raidUi } from "./ui-en";
 
 const lines: Lines<typeof raidUi> = {
-  "raid.tab.party": "队伍",
+  "raid.tab.party": "概览",
   "raid.tab.attacks": "招式",
   "raid.tab.rewards": "奖励",
   "raid.tab.guide": "攻略",
@@ -655,5 +655,18 @@ const lines: Lines<typeof raidUi> = {
   "raid.score.damage": "伤害",
   "raid.score.damageTitle": "造成的伤害",
   "raid.score.revives": "复活",
+  "raid.playHow.solo.title": "一个人挑战{boss}",
+  "raid.playHow.solo.health": "首领血量按单人调整。",
+  "raid.playHow.solo.revive": "被击倒时可自我复活一次。",
+  "raid.playHow.solo.pause": "断线时这一局会等你。",
+  "raid.playHow.party.title": "{n}/{seats} 名队员",
+  "raid.playHow.party.leader": "队长开局，大家跟进并准备。",
+  "raid.playHow.party.revive": "倒地的队友会爬行，站在旁边就能复活他们。",
+  "raid.playHow.party.health": "每多一名队员，首领血量就更多。",
+  "raid.brief.soloStart": "单人挑战。提示看过了，竞技场加载中，冲！",
+  "raid.brief.starting": "即将开始…",
+  "raid.confirm.kicker": "单人团本",
+  "raid.confirm.title": "单挑{boss}？",
+  "raid.confirm.start": "开始",
 };
 export default lines;

@@ -201,10 +201,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "Primeros pasos · {count} de {total} hechos",
   "welcome.tour.play.title": "Presiona JUGAR para pelear",
   "welcome.tour.play.text":
-    "La barra sobre JUGAR elige qué juegas: Partida rápida, un bot, una sala privada, un raid de jefe o práctica.",
+    "JUGAR abre todos los modos, Solo o con tu Grupo: Partida rápida, bots, salas, raids de jefe, la Spire y práctica.",
   "welcome.tour.rail.title": "Todo lo demás está aquí",
   "welcome.tour.rail.text":
-    "Luchadores (cada kit y skin), Tienda, Raids, Misiones diarias, Rangos y Amigos. Los candados se abren al subir de nivel.",
+    "Luchadores (cada kit y skin), Tienda, Misiones diarias, Rangos y Amigos. Los candados se abren al subir de nivel.",
   "welcome.tour.cards.title": "Tus metas de hoy",
   "welcome.tour.cards.text":
     "Tu siguiente paso (Primeros pasos, luego la Travesía de la temporada) y las misiones de hoy. Toca una tarjeta para abrirla.",

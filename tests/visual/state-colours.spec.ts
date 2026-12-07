@@ -61,12 +61,12 @@ test("new is one violet, a highlight is not news, a friend who is here has a gre
   expect(ratio(words, news)).toBeGreaterThanOrEqual(4.5);
   // The Lobby rail's news square is the same violet.
   await page.evaluate(() => {
-    const r = document.querySelector<HTMLElement>('[data-badge-for="raids"]')!;
+    const r = document.querySelector<HTMLElement>('[data-badge-for="ranks"]')!;
     r.hidden = false;
     r.classList.add("is-new");
   });
   expect(
-    await rgb(page, '[data-badge-for="raids"]', "background-color"),
+    await rgb(page, '[data-badge-for="ranks"]', "background-color"),
   ).toEqual(news);
   // "You" is a highlight, not news, and its words read on it (cards.css's
   // plain-tag ink block once covered it: ink on ink on the pinned Ranks row).

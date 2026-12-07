@@ -85,3 +85,84 @@
 :root[data-ui="poster"] .sp-milestone.is-next[aria-pressed="true"] .sp-node {
   color: var(--ink);
 }
+
+/* Solo or Party on a boss's or the Spire's page (owner, 6 Dec 2026): who
+   plays and the rules that differ, in place of the invite list. Words are
+   read, not pressed: no ink box, one edge in the page's colour (a boss's,
+   or the Spire's violet). A rule that warns (no self-revive) is the
+   danger's red edge, the briefing's solo warning's look. */
+:root[data-ui="poster"] .rh-how {
+  display: grid;
+  gap: 6px;
+  padding: 2px 0 2px 12px;
+  border-left: 4px solid var(--boss, var(--mode-raids));
+}
+:root[data-ui="poster"] .rh-how > .ui-kicker {
+  justify-self: start;
+}
+:root[data-ui="poster"] .rh-how-title {
+  color: var(--paper);
+  font: 400 calc(20px * var(--text-scale, 1)) / 1.2 var(--font-display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+:root[data-ui="poster"] .rh-how-rules {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+:root[data-ui="poster"] .rh-how-rules .is-warning {
+  color: var(--tx-hot);
+  font-weight: 700;
+}
+:root[data-ui="poster"] .rh-how .rh-seats {
+  margin: 4px 0 2px;
+}
+
+/* The solo start's confirm (screens/solo-start.ts): the briefing's tips in
+   a list that scrolls on a short phone, then the revive rule. */
+:root[data-ui="poster"] .solo-start {
+  display: grid;
+  gap: 6px;
+  max-height: min(42vh, 300px);
+  margin-top: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: var(--paper);
+  font-size: var(--fs-small);
+  line-height: 1.35;
+}
+:root[data-ui="poster"] .solo-start :is(p, ol, ul) {
+  margin: 0;
+}
+:root[data-ui="poster"] .solo-start-steps {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+}
+:root[data-ui="poster"] .solo-start-rule {
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border-left: 6px solid var(--ui-dim);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--fs-small);
+}
+:root[data-ui="poster"] .solo-start-rule.is-warning {
+  border-left-color: var(--hot-fill);
+  font-weight: 700;
+}
+/* A confirm with no ledger lines (the solo start, leaving a party). */
+:root[data-ui="poster"] .ui-ledger:empty {
+  display: none;
+}
+/* The solo start's briefing: only the arena loading (raid-ui.ts). */
+:root[data-ui="poster"] .rc-solo-start {
+  margin: 0;
+  color: var(--paper);
+  text-align: center;
+}

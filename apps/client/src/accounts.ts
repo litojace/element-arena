@@ -1625,6 +1625,8 @@ export class AccountUI {
     boss?: RaidBossId,
     tab?: RaidTab,
     spire?: SpireTab,
+    /** The PLAY tab it came from: the page's Solo | Party starts there. */
+    play?: "solo" | "party",
     instant = false,
   ) {
     if (!this.ensurePlayer()) return;
@@ -1636,6 +1638,7 @@ export class AccountUI {
     const { openRaids } = this.raidHall ?? (await this.loadRaids());
     if (this.account?.id !== accountId) return;
     if (this.raidScreen?.isOpen) {
+      if (play) this.raidScreen.view.play = play;
       if (spire) this.raidScreen.showSpire(spire);
       else this.raidScreen.show(boss, tab);
     } else {
@@ -1669,18 +1672,12 @@ export class AccountUI {
           },
           start: (id, options) => this.hooks.startRaid?.(id, options),
           startSpire: (options) => this.hooks.startSpire?.(options),
-          invite: (id) =>
-            this.hooks.inviteToParty?.(id) ??
-            Promise.resolve({
-              ok: false,
-              error: t("welcome.party.unavailable"),
-            }),
           friends: () => void this.showFriends(),
           wardrobe: () => void this.showWardrobe(),
           onSpire: () => this.noteSpireSeen(),
           onClose: () => (this.raidScreen = undefined),
         },
-        { boss, tab, spire, instant },
+        { boss, tab, spire, play, instant },
       );
     }
     const screen = this.raidScreen;

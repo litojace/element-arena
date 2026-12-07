@@ -7,6 +7,7 @@ import {
   settle,
   snap,
   createRoom,
+  openRaidHall,
 } from "./helpers";
 import { ISLAND, layoutProblems, setInsets, type Insets } from "./ui-measure";
 
@@ -287,7 +288,7 @@ for (const s of SIZES)
       await setInsets(page, s.inset);
       const phone = s.height < 500;
       // The hub tile and the page's three tabs.
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       const tile = page.locator(".rh-room [data-raid-spire]");
       await tile.scrollIntoViewIfNeeded();
       await settle(page);
@@ -462,7 +463,7 @@ for (const s of SIZES)
       const errors = await openHub(page);
       await setInsets(page, s.inset);
       const phone = s.height < 500;
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       // The zone picker: every zone (zones 3 to 6 locked), finger-sized,
       // inside the safe area.
@@ -601,7 +602,7 @@ for (const s of SIZES)
       const errors = await openHub(page);
       await setInsets(page, s.inset);
       const phone = s.height < 500;
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       // The zone picker: every zone, zone 3 picked, inside the safe area.
       const picker = page.locator(".rh-room .sp-zone-picker");
@@ -738,7 +739,7 @@ for (const s of SIZES)
       const errors = await openHub(page);
       await setInsets(page, s.inset);
       const phone = s.height < 500;
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       // The zone picker: every zone, zone 4 picked, inside the safe area.
       const picker = page.locator(".rh-room .sp-zone-picker");
@@ -891,7 +892,7 @@ for (const s of ZONE5_SIZES)
       const errors = await openHub(page);
       await setInsets(page, s.inset);
       const phone = s.height < 500;
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       // The zone picker: all seven zones in one row, zone 5 picked, named once.
       const picker = page.locator(".rh-room .sp-zone-picker");
@@ -956,7 +957,7 @@ for (const s of ZONE5_SIZES)
         .locator(".rh-room [data-ui-close]")
         .click()
         .catch(() => {});
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       // The floors tab: zone 5's heading and rows.
       await page.locator('[data-ui-spire-tab="floors"]').click();
@@ -1084,7 +1085,7 @@ for (const s of ZONE5_SIZES)
       const errors = await openHub(page);
       await setInsets(page, s.inset);
       const phone = s.height < 500;
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       // The zone picker: all seven zones in one row, zone 6 picked, named once.
       const picker = page.locator(".rh-room .sp-zone-picker");
@@ -1235,7 +1236,7 @@ for (const s of ZONE5_SIZES)
       const errors = await openHub(page);
       await setInsets(page, s.inset);
       const phone = s.height < 500;
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       // The zone picker: all seven zones in one row, zone 7 picked, named once.
       const picker = page.locator(".rh-room .sp-zone-picker");
@@ -1396,7 +1397,7 @@ for (const s of ZONE5_SIZES)
       const errors = await openHub(page);
       await setInsets(page, s.inset);
       const phone = s.height < 500;
-      await page.click('.lobby-rail [data-lobby-action="raids"]');
+      await openRaidHall(page);
       await page.locator(".rh-room [data-raid-spire]").click();
       await expect(page.locator(".rh-room .sp-conquered")).toContainText(
         "The Spire is yours!",

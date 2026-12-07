@@ -431,5 +431,20 @@ const lines: Lines<typeof hub> = {
   "hub.den.name.cabin": "雪のログハウス",
   "hub.den.name.roof": "屋上",
   "hub.den.name.space": "宇宙デッキ",
+  "hub.modes.tabs": "ソロかパーティーで遊ぶ",
+  "hub.modes.tab.solo": "ソロ",
+  "hub.modes.tab.party": "パーティー",
+  "hub.modes.inParty.title": "{n}人パーティーに参加中",
+  "hub.modes.inParty.line":
+    "ソロモードはひとり用。遊ぶならパーティーを抜けよう。フレンドはそのまま一緒だよ。",
+  "hub.modes.raid.solo": "ひとりでボスに挑む",
+  "hub.modes.spire.party": "みんなで登ろう",
+  "hub.modes.alone.title": "まずはパーティーを組もう",
+  "hub.modes.alone.line":
+    "フレンドを招待して、決闘・2v2・乱戦・ルーレット・レイド・Spireを一緒に遊ぼう。",
+  "hub.modes.invite": "フレンドを招待",
+  "hub.modes.leaveAsk.title": "パーティーを抜ける？",
+  "hub.modes.leaveAsk.line":
+    "ソロで遊ぶことになるよ。フレンドはパーティーに残るよ。",
 };
 export default lines;

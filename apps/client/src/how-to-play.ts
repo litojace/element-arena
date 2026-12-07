@@ -191,7 +191,7 @@ export const HELP_TOPICS: HelpTopic[] = [
       },
       {
         title: t("welcome.help.spire.title"),
-        icon: "star",
+        icon: "spire",
         text: t("welcome.help.spire.text"),
         go: { to: "spire", label: t("welcome.help.go.spire") },
       },

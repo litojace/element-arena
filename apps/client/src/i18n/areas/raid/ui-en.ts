@@ -9,7 +9,7 @@
  */
 export const raidUi = {
   // The Raid Hall: tabs, filters, cards.
-  "raid.tab.party": "Party",
+  "raid.tab.party": "Overview",
   "raid.tab.attacks": "Attacks",
   "raid.tab.rewards": "Rewards",
   "raid.tab.guide": "Guide",
@@ -756,4 +756,19 @@ export const raidUi = {
   "raid.score.damage": "Damage",
   "raid.score.damageTitle": "Damage dealt",
   "raid.score.revives": "Revives",
+  "raid.playHow.solo.title": "Just you vs {boss}",
+  "raid.playHow.solo.health": "Boss health is tuned for one raider.",
+  "raid.playHow.solo.revive": "One self-revive if you're knocked out.",
+  "raid.playHow.solo.pause": "Lose connection and the run waits for you.",
+  "raid.playHow.party.title": "{n} of {seats} raiders",
+  "raid.playHow.party.leader":
+    "The leader starts; everyone follows and readies up.",
+  "raid.playHow.party.revive":
+    "Knocked-out raiders crawl; stand close to revive them.",
+  "raid.playHow.party.health": "Boss health grows with each raider.",
+  "raid.brief.soloStart": "Solo run. Tips read, arena loading, here we go.",
+  "raid.brief.starting": "Starting…",
+  "raid.confirm.kicker": "Solo raid",
+  "raid.confirm.title": "Take on {boss} solo?",
+  "raid.confirm.start": "Start",
 };

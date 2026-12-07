@@ -452,5 +452,12 @@ const lines: Lines<typeof spire> = {
   "spire.mechanic.polarity.hint":
     "全員に + か − の印：放電前に逆の印の仲間のそばへ（ソロなら逆のパッドへ）",
   "spire.mechanic.polarity.cue": "極性 — 逆の印を探して！",
+  "spire.how.solo.title": "ひとりで、一階ずつ",
+  "spire.how.party.title": "{n}/{seats}人で登る",
+  "spire.how.party.elite":
+    "全員がエリートを倒していれば、その先から始められるよ。",
+  "spire.confirm.kicker": "ソロで登る",
+  "spire.confirm.ascendant":
+    "覚醒ボス戦は自己復活なし。一度倒れたら登頂は終わり。",
 };
 export default lines;

@@ -196,10 +196,10 @@ const lines: Lines<typeof welcome> = {
   "welcome.guide.progressToast": "はじめてガイド · {count}/{total} 完了",
   "welcome.tour.play.title": "「対戦」でバトル開始",
   "welcome.tour.play.text":
-    "「対戦」の上のバーで遊ぶものを選ぶよ：クイック対戦、Bot、プライベート部屋、ボスレイド、練習。",
+    "「対戦」から全モードへ。ソロでもパーティーでも：クイック対戦、Bot、部屋、ボスレイド、Spire、練習。",
   "welcome.tour.rail.title": "ほかは全部ここ",
   "welcome.tour.rail.text":
-    "キャラ（全スキルとスキン）、ショップ、レイド、デイリーミッション、ランク、フレンド。鍵はレベルアップで開くよ。",
+    "キャラ（全スキルとスキン）、ショップ、デイリーミッション、ランク、フレンド。鍵はレベルアップで開くよ。",
   "welcome.tour.cards.title": "今日の目標",
   "welcome.tour.cards.text":
     "次のステップ（はじめてガイド、そのあとシーズンの旅路）と今日のミッション。カードをタップで開くよ。",

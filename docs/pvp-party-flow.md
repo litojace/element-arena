@@ -75,7 +75,7 @@ Stars): it is the lasting unit and rooms come and go under it.
   keeps you together. Joining by a code alone does not.
 - **Invite buttons tell the truth.** The party state lists its open
   invitations, and the client remembers room invitations for their 90 s;
-  every Invite button (Friends, Invite a friend, Raids, the Plaza) says
+  every Invite button (Friends, Invite a friend, the Plaza) says
   **Invited** until the friend answers or it lapses, and **In party** /
   **In your room** once they are with you. A Decline (party or room)
   reaches the sender, whose button can then be used again.
@@ -96,7 +96,7 @@ Stars): it is the lasting unit and rooms come and go under it.
   ends, and the fighters grow smaller before it gets crowded.
 - **The menus fold aside for the party.** With friends on the stage the
   rail folds to its icons, its ink slab with it to a narrow strip that
-  hugs them (owner, 5 Dec), the cards to square tabs (Journey, the Spire,
+  hugs them (owner, 5 Dec), the cards to square tabs (Journey,
   Missions), the nameplate goes (each name
   stands under its fighter) and the mode sits beside PLAY. A tap on the
   folded rail or a tab opens the whole panel over the stage at once, with
@@ -166,6 +166,33 @@ No database migration: parties stay in the server's memory. Tests:
 `tests/multiplayer/party.test.ts` (drop and return, the party's room,
 room invitation → party, Decline) and `tests/visual/lobby.spec.ts`
 (member's stage, Rejoin, Invited / In party).
+
+## PLAY follows the party (6 Dec 2026)
+
+The owner approved reordering the way from the Lobby into a match the
+way big team games do it (Brawl Stars, Pokémon Unite): the party lives in
+the Lobby, and PLAY follows it ([play-modes.md](play-modes.md)).
+
+- **PLAY has a Solo | Party switch** and opens on Party while you are in a
+  party, Solo while you are alone. No question first.
+- **Party lists what a party plays:** Duel, 2v2, Free-for-all, Roulette,
+  Raids, the Spire and Rooms. A size a mode can't take says so on its card
+  ("Needs a party of 4"). Alone on Party: a gold **Invite friends** opens the
+  invite list, so building a party starts from PLAY too.
+- **Solo in a party** shows one line and a red **Leave party**, asked first
+  (your friends stay together). No greyed "Solo only" tiles.
+- **Raids and the Spire invite nobody any more.** Their pages lost the
+  friends list and the "+ Invite" seats: a short Solo or Party panel says
+  who plays and the rules that differ (a solo self-revive, none at ★★★ or
+  against an Ascendant; in a party the leader starts and everyone follows,
+  and a fallen raider is revived by standing close). Friends are invited
+  from PLAY's Party tab or the Lobby's + Invite.
+- **A solo start asks once, with the tips.** Start raid or Climb solo opens
+  one confirm holding the boss's (or the Spire's) briefing tips and the
+  revive rule; Start goes straight into the fight: that run's briefing only
+  shows the arena loading and readies itself (`soloBriefing` in `main.ts`).
+  A party start keeps its "I'm ready" step, so nobody is dragged in
+  unready.
 
 ## PvP frame-time and jitter changes
 

@@ -59,6 +59,10 @@ const paths = {
   create:
     '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
   bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M9 4h6M2 13v3M22 13v3"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
+  // The Spire: a stepped tower and the way up (owner, 7 Dec 2026: an icon
+  // about climbing a tower, not Ranks' trophy).
+  spire:
+    '<path d="M2 21h15"/><path d="M4 21v-5h11v5"/><path d="M6 16v-5h7v5"/><path d="M8 11V7h3v4"/><path d="m8 7 1.5-4L11 7"/><path d="M8.5 21v-2a1 1 0 0 1 2 0v2"/><path d="M20 18V6M17 9l3-3 3 3"/>',
   target:
     '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
   again: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',

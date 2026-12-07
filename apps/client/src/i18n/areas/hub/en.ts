@@ -35,7 +35,7 @@ export const hub = {
   "hub.modes.new": "New",
   "hub.modes.last": "Last played",
   "hub.modes.quick": "Quick Match",
-  "hub.modes.quick.line": "Meet a player, or a bot after 20 s",
+  "hub.modes.quick.line": "Meet a player, or a bot after 20\u00a0s",
   "hub.modes.duel": "1v1 Duel",
   "hub.modes.duel.line": "Your party of two, face to face",
   "hub.modes.teams": "2v2 Teams",
@@ -440,4 +440,19 @@ export const hub = {
   "hub.den.name.cabin": "Snow Cabin",
   "hub.den.name.roof": "Rooftop",
   "hub.den.name.space": "Space Deck",
+  "hub.modes.tabs": "Play solo or with your party",
+  "hub.modes.tab.solo": "Solo",
+  "hub.modes.tab.party": "Party",
+  "hub.modes.inParty.title": "You're in a party of {n}",
+  "hub.modes.inParty.line":
+    "Solo modes are a one-player thing. Leave the party to play them; your friends stay together.",
+  "hub.modes.raid.solo": "Just you vs a boss",
+  "hub.modes.spire.party": "Climb it together",
+  "hub.modes.alone.title": "Squad up first",
+  "hub.modes.alone.line":
+    "Invite friends for duels, 2v2, Free-for-all, Roulette, raids and the Spire, together.",
+  "hub.modes.invite": "Invite friends",
+  "hub.modes.leaveAsk.title": "Leave your party?",
+  "hub.modes.leaveAsk.line":
+    "You'll play solo. Your friends stay in the party without you.",
 };

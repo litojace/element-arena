@@ -59,7 +59,7 @@ const lines: Lines<typeof lobby> = {
   "lobby.ui.screenActions": "화면 동작",
   "lobby.unlock.raids.name": "보스 레이드",
   "lobby.unlock.raids.text":
-    "혼자 또는 친구와 보스를 잡아요. 보스마다 착용할 보상을 줘요.",
+    "혼자 또는 친구와 보스를 잡아요. 보스마다 착용할 보상을 줘요. 시작에서 찾을 수 있어요.",
   "lobby.unlock.raids.locked": "보스 레이드는 Lv {level}에 열림",
   "lobby.unlock.missions.name": "일일 미션",
   "lobby.unlock.missions.text":
