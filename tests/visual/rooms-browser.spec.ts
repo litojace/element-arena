@@ -134,7 +134,9 @@ const sent = (page: Page, ev: string) =>
     ev,
   );
 async function openFromTile(page: Page) {
+  // Rooms is on PLAY's Party tab (6 Dec 2026), alone or in a party.
   await openPlayModes(page);
+  await page.click('.play-modes [data-play-tab="party"]');
   await page.click('.play-modes [data-play="room"]');
   await expect(page.locator(".rooms-screen")).toBeVisible();
   await settle(page);
