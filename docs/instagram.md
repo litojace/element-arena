@@ -109,6 +109,17 @@ shows, retake it, look at it, and ship it before its time. The pictures in
 `apps/site/social/` were last made at the commit that last changed them
 (`git log -1 -- apps/site/social/<file>`).
 
+**Always the latest information** (owner, 6 Dec: "từ giờ về sau nhớ dùng
+thông tin mới nhất"). Every number and name a picture or caption states
+(orb times, percentages, rounds, the ring, arena and champion names, counts)
+is checked against main as it is now (`packages/shared`, `apps/server`),
+never copied from an older picture, caption or this page. Where the game has
+the number, `make-posts.mjs` reads it from there (the How to play orb times
+come from `RULES`), and `tests/unit/instagram-plan.test.ts` checks the How
+to play caption's numbers against the rules. The 6 Dec retake had said the
+first orb comes at 12 s after #979 made it 8 s, and named three arenas by
+their old names.
+
 | Post                                                                 | Shows of the game                                                                                   | Retake with                                                                              |
 | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | 2 Duels, 5 Teams, 7 Free-for-all, 9 Spire, 11's cover and last slide | a real battle, whole screen: court, fighters, effects, HUD and touch controls                       | `battles.spec.ts`, then pick the frame again by eye                                      |
@@ -248,6 +259,22 @@ title Weekend Champion is on main already). Never coin or shard amounts.
 The first plan (30 Nov to 16 Dec, as Element Arena) went out until 2 Dec
 and is archived on the account.
 
+**Reposting with new pictures** (owner, 6 Dec: the six posts then live
+showed the old PLAY button and art from before the thinner outlines;
+"archive them all and post them again with new pictures"). A posted
+picture can't be edited, and the API can't archive (it can delete since
+Dec 2025, but a deletion can't be undone and the owner asked to archive),
+so the owner archives the old copies by hand in the app. In plan.json the
+original keeps its entry with `replacedBy` (never posted again) and its
+repost is a new item with `repostOf`, the same caption (outdated lines cut)
+and the retaken pictures under the same file names. `publish.mjs` holds a
+repost while its original still shows on the account (archived posts drop
+out of the API's media list), so the grid never shows both, then posts it
+at the next run, up to 7 days late. Likes and comments stay on the archived
+copies. The 6 Dec reposts: Mon 7 Dec 5:30 PM PT welcome, duels and How to
+play; Tue 8 Dec 5:30 PM PT iPhone beta, roster and What's new (its story
+moved to 5:35 PM that day, after it).
+
 Post 17, What's new (owner, 2 Dec: "there are new features"): the 1 Dec
 update (#811 Plaza gift boxes, #813 Void Shards, Golden Hour, win-streak
 bounties and mastery rewards, #809 friendlier townsfolk), at lunchtime on
@@ -258,7 +285,8 @@ Post 16, How to play (owner, 1 Dec: controls, how to use skills, basic
 tactics, where health and energy come from in each mode), goes out at
 lunchtime on 2 Dec, beside the evening's raid post, so the players launch
 week brings find it early. Every number on it is the game's (RULES,
-ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, the arenas' tips).
+ORB_SPOTS, RING, EX, TEAMUP, ELEMENT_GIFTS, the arenas' tips); the orb
+times are read from RULES, since a match's first orb moved to 8 s (#979).
 
 Added 1 Dec (owner: "the game has a few new updates"): 14 and 15 spotlight
 the champions the 30 Nov update changed (Terradon reworked, #787; Sunbara
