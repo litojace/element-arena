@@ -98,18 +98,24 @@ for (const name of ["controls", "orbs", "ring"] as const)
         writeFileSync(`${OUT}/controls.json`, JSON.stringify(boxes, null, 1));
       } else if (name === "orbs") {
         // Fighters to the sides, so both spots in the court's middle show.
+        // A computer's camera follows the player too since 5 Dec (it sees
+        // 1333 x 750 of the court, as a phone does): the player stands by
+        // the middle, so both spots stay in view.
         const teams = scene("teams");
         await open(page, {
           ...teams,
           arena: "classic",
           fighters: [
-            ["Blaze", "voltkit", 520, 560],
+            ["Blaze", "voltkit", 680, 450],
             ["Moss", "cindrake", 560, 340],
             ["Frost", "tidefin", 1080, 560],
             ["Hoot", "glacelle", 1040, 340],
           ],
         });
-        await page.addStyleTag({ content: CLEAN });
+        // The harness's made-up ping is no reading to show.
+        await page.addStyleTag({
+          content: `${CLEAN} .ping-badge { display: none !important; }`,
+        });
         // The next wave now (the first one heals), as the clock would bring.
         await page.evaluate(() => {
           const a = (window as any).__shot.a;

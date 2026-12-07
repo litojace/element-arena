@@ -708,7 +708,7 @@ function guideSlides(id) {
       4,
       EL.nature,
       `<div class="chip">3 · Orbs</div><h1>Health and energy.</h1>`,
-      `<div class="land court" style="height:min(100%, 520px)"><img src="${url(`${GUIDE}/orbs.png`)}"><span class="tag" style="left:50%;top:13%">Orb spot</span><span class="tag" style="left:50%;top:87%">Orb spot</span></div>`,
+      `<div class="land court" style="height:min(100%, 520px)"><img src="${url(`${GUIDE}/orbs.png`)}"><span class="tag" style="left:71%;top:15%">Orb spot</span><span class="tag" style="left:71%;top:85%">Orb spot</span></div>`,
       pts([
         [
           "+",
@@ -727,7 +727,7 @@ function guideSlides(id) {
           "Full health? You walk through a green one, and it waits for whoever needs it.",
         ],
       ]),
-      `.court { aspect-ratio: 16 / 9; } .court img { width: 116%; height: auto; margin: -6.5% 0 0 -8%; } .tag { position: absolute; transform: translate(-50%, -50%); background: var(--ink); color: #7dffb0; font: 400 26px/1 Anton; text-transform: uppercase; padding: 6px 12px; } .pts li > i { font-size: 24px; }`,
+      `.court { aspect-ratio: 16 / 9; } .court img { width: 100%; height: 100%; } .tag { position: absolute; transform: translate(-50%, -50%); background: var(--ink); color: #7dffb0; font: 400 26px/1 Anton; text-transform: uppercase; padding: 6px 12px; } .pts li > i { font-size: 24px; }`,
     ),
     slide(
       5,
@@ -782,7 +782,7 @@ function guideSlides(id) {
           [2, "<b>Save your dash</b> for the big hits, not for walking."],
           [
             3,
-            "<b>Jump</b> attacks on the ground, and Ember Forge's vents (they glow first).",
+            "<b>Jump</b> attacks on the ground, and Sweet Kitchen's burners (they glow first).",
           ],
           [
             4,
@@ -790,7 +790,7 @@ function guideSlides(id) {
           ],
           [
             5,
-            "<b>Use cover and know the arena:</b> stone blocks stop shots, Tide Pools surges every 7 s, Shifting Ruins' centre block sinks and rises.",
+            "<b>Use cover and know the arena:</b> cover stops shots, Lily Marsh's ponds surge every 7 s, Toy Box's middle box sinks and rises.",
           ],
         ],
         "ol",
