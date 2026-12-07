@@ -237,8 +237,21 @@ button.room-seat.is-open:focus-visible {
   border: 2px dashed var(--ui-line-2);
   display: grid;
   place-items: center;
-  font-size: calc(20px * var(--text-scale, 1));
   color: var(--ui-dim);
+}
+/* An open seat's plus is drawn, two bars on the circle's exact middle: a
+   typed "+" sat on its font's line, about 2 px low in Anton (owner, 7 Dec).
+   Whole pixels both ways keep the bars sharp. A seat with an icon inside
+   (not empty) keeps its icon. */
+.room-plus:empty {
+  background-image:
+    linear-gradient(currentColor, currentColor),
+    linear-gradient(currentColor, currentColor);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size:
+    14px 2px,
+    2px 14px;
 }
 .room-seat-text {
   display: grid;
@@ -350,6 +363,11 @@ button.room-seat.is-open:focus-visible {
     width: 30px;
     height: 30px;
     font-size: calc(15px * var(--text-scale, 1));
+  }
+  .room-plus:empty {
+    background-size:
+      10px 2px,
+      2px 10px;
   }
   .room-seat-text b {
     font-size: calc(12px * var(--text-scale, 1));
