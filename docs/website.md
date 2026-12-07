@@ -390,6 +390,14 @@ Every claim was checked against main, not against the page's last round:
   the marked tiles) and Lumiwick (bursting into flame) were picked again
   from a sheet of frames; Tidelotl's and Inkpurr's alt text follow.
 
+### Round 10, part 2: the Plaza (7 Dec)
+
+Once #1048 (Plaza champions walk and breathe on their own parts) was on
+main, every Plaza place was taken again (`plaza.spec.ts` "plaza place",
+"plaza fishing"; `make-scenes.py`, same crops). The pitch's frame moved to
+`place-pitch-02` (GOAL! on the board): the old frame now bunched three
+players' names into one knot.
+
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
 - **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and

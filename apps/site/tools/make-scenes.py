@@ -44,7 +44,7 @@ PLACES = {
     "runway": ("place-runway-01", 0.50, 0.42, 0.72),
     "photo": ("place-photo-01", 0.50, 0.50, 0.70),
     "cafe": ("place-cafe-01", 0.56, 0.42, 0.62),
-    "pitch": ("place-pitch-01", 0.50, 0.50, 0.72),
+    "pitch": ("place-pitch-02", 0.50, 0.50, 0.72),
     "track": ("place-track-00", 0.50, 0.55, 0.72),
     "leader": ("place-leader-01", 0.40, 0.46, 0.66),
     "pond": ("bite-clean", 0.40, 0.50, 0.78),
