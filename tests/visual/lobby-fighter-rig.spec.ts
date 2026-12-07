@@ -77,6 +77,9 @@ for (const size of SIZES)
             Number((host as HTMLElement).style.getPropertyValue(k) || 0),
           ),
           frame: svg.getAttribute("viewBox"),
+          ground: Number(
+            svg.querySelector(".fighter-shadow")!.getAttribute("cy"),
+          ),
         };
       }, art);
       // Room around the fighter for its moves (lobbyPad's `moves`).
@@ -92,7 +95,12 @@ for (const size of SIZES)
       boxes.canvas.forEach((v, i) =>
         expect(Math.abs(v - (want as number[])[i])).toBeLessThanOrEqual(1),
       );
-      expect(boxes.frame).toBe("-20 -40 240 250");
+      // The rig's frame (-20 -40 240 250), raised onto the Lobby's floor
+      // line (93.07% down the 202-unit box: ground.ts LOBBY_FLOOR_Y) by how
+      // far this fighter's ground lies from it (fighter-art.ts stageLift).
+      const [fx, fy, fw, fh] = boxes.frame!.split(" ").map(Number);
+      expect([fx, fw, fh]).toEqual([-20, 240, 250]);
+      expect(fy + 40).toBeCloseTo(boxes.ground - (0.9307 * 202 - 12), 2);
       // The still fighter steps aside once the rig is drawn (no double fighter).
       expect(
         await page.evaluate(
@@ -115,13 +123,6 @@ for (const size of SIZES)
         const css = getComputedStyle(row);
         return {
           gap: parseFloat(css.columnGap),
-          // Where this fighter's own feet stand (fighter-selection.ts
-          // groundShift; checked against its shadow by feet-on-shadow.spec).
-          shift: Number(
-            getComputedStyle(
-              document.getElementById("lobby-fighter")!,
-            ).getPropertyValue("--ground-shift"),
-          ),
           podiums: [".lobby-floor", "#lobby-invite .lobby-podium"].map((s) => {
             const b = document.querySelector(s)!.getBoundingClientRect();
             return b.top + b.height / 2;
@@ -165,17 +166,12 @@ for (const size of SIZES)
       expect(Math.abs(mid(fighter) - mid(plate))).toBeLessThanOrEqual(1);
       expect(fit.invite.l).toBeGreaterThanOrEqual(fighter.r - 0.5);
       expect(fit.seats).toEqual(["none", "none", "none"]);
-      // One floor line; each shadow lies where its own fighter's feet stand
-      // on it (groundShift: Shadopus's tentacles reach lower). The INVITE's
-      // empty spot lies on the line itself.
+      // One floor: every podium is centred on the fighter's shadow line, the
+      // same for every champion (each is raised onto it: fighter-art.ts
+      // stageLift; owner, 6 Dec: the INVITE's shadow is the measure).
       const floor = fighter.t + 0.9307 * side;
-      const shifts = [fit.shift, 0];
-      fit.podiums.forEach((y, i) =>
-        expect(
-          Math.abs(y - (floor + shifts[i] * side)),
-          "podium on the floor",
-        ).toBeLessThan(1.5),
-      );
+      for (const y of fit.podiums)
+        expect(Math.abs(y - floor), "podium on the floor").toBeLessThan(1.5);
       expect(overlaps(fit.invite, fighter)).toBe(false);
       expect(overlaps(fit.invite, party)).toBe(true);
       expect(fit.invite.r).toBeLessThanOrEqual(party.r + 0.5);
@@ -321,23 +317,8 @@ test("friends stand in their saved skin and look, live, on the same floor", asyn
       const b = document.querySelector(s)!.getBoundingClientRect();
       return b.top + b.height / 2;
     };
-    const arts = [
-      "#lobby-fighter-art",
-      "#lobby-slot-0 .lobby-member-art",
-      "#lobby-slot-1 .lobby-member-art",
-    ].map((s) => {
-      const a = document.querySelector<HTMLElement>(s)!;
-      return {
-        champion: a.dataset.previewChampion!,
-        side: a.getBoundingClientRect().height,
-        shift: Number(
-          getComputedStyle(a.parentElement!).getPropertyValue("--ground-shift"),
-        ),
-      };
-    });
     return {
       floor: f.top + 0.9307 * f.height,
-      arts,
       podiums: [
         ".lobby-floor",
         "#lobby-slot-0 .lobby-podium",
@@ -345,13 +326,8 @@ test("friends stand in their saved skin and look, live, on the same floor", asyn
       ].map(mid),
     };
   });
-  // Each shadow lies where its own fighter's feet stand (groundShift).
-  lines.podiums.forEach((y, i) => {
-    const { champion, side, shift } = lines.arts[i];
-    expect(Math.abs(y - (lines.floor + shift * side)), champion).toBeLessThan(
-      1.5,
-    );
-  });
+  for (const y of lines.podiums)
+    expect(Math.abs(y - lines.floor)).toBeLessThan(1.5);
   await snap(page, info, "lobby-party-rigs-1440x900");
   // A screen over the Lobby puts every rig to sleep. (A party folds the
   // rail: the first tap opens it, the second the Shop.)

@@ -3,11 +3,15 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { FIGHTER_IDS } from "../../packages/shared/src/index";
 import { creatureSvg } from "../../apps/client/src/creature-design";
-import { menuShadow, withSoftGround } from "../../apps/client/src/fighter-art";
 import {
-  LOBBY_FLOOR_Y,
+  liftedViewBox,
+  menuShadow,
+  stageLift,
+  withSoftGround,
+} from "../../apps/client/src/fighter-art";
+import {
   RIG_FRAME,
-  groundShift,
+  fighterStageArt,
 } from "../../apps/client/src/fighter-selection";
 import {
   BATTLE_GROUND_FLAT,
@@ -16,6 +20,8 @@ import {
   MENU_GROUND_WIDE,
   footprint,
   footprintScale,
+  LOBBY_FLOOR_Y,
+  STAGE_FLOOR_Y,
   groundDrop,
   menuFootprint,
   menuFootprintScale,
@@ -94,12 +100,23 @@ describe("the ground a champion stands on", () => {
     const src = read("ground.ts");
     expect(src).not.toMatch(/Math\.(min|max)\(|clamp/);
   });
-  it("lays the Lobby's floor where each champion's shadow is", () => {
+  it("keeps each stage's floor still and raises the champion onto it", () => {
+    // owner, 6 Dec: "lấy bóng của MỜI làm chuẩn"; the Shop's rings with
+    // Voltkit the measure. The art moves by stageLift, the floor never.
+    expect(LOBBY_FLOOR_Y).toBeCloseTo(0.9307 * 202 - 12, 6);
     for (const id of FIGHTER_IDS)
-      expect(LOBBY_FLOOR_Y + groundShift(id) * 202).toBeCloseTo(
-        menuShadow(id).cy,
-        1,
-      );
+      for (const line of [LOBBY_FLOOR_Y, STAGE_FLOOR_Y]) {
+        const lift = stageLift(id, line);
+        expect(menuShadow(id).cy - lift, id).toBeCloseTo(line, 2);
+        const art = fighterStageArt(id, "t", null, {}, line);
+        const box = art.match(/viewBox="([^"]+)"/)![1];
+        expect(box, id).toBe(liftedViewBox(RIG_FRAME, lift));
+      }
+    // The stage light's rings lie on the stage's floor line.
+    expect(read("stage-light.ts")).toContain("y: STAGE_FLOOR_Y");
+    // The Lobby's floor is the same for every fighter: no per-fighter shift.
+    for (const css of ["lobby.css", "themes/poster/lobby-party.css"])
+      expect(read(css)).not.toContain("--ground-shift");
   });
   it("is one shadow under the feet on the stage art: no spots beside it", () => {
     for (const id of FIGHTER_IDS) {

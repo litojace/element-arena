@@ -70,7 +70,14 @@ import {
   TIER_NAMES,
   cosmeticTier,
 } from "../../../../packages/shared/src/cosmetic-tier";
-import { fighterAvatar, fighterPortrait, scopeIds } from "../fighter-art";
+import {
+  fighterAvatar,
+  fighterPortrait,
+  liftedViewBox,
+  scopeIds,
+  stageLift,
+} from "../fighter-art";
+import { STAGE_FLOOR_Y } from "../ground";
 import { creatureSvg, type SkinLook } from "../creature-design";
 import { colourPreview, hasColourPalette } from "../colour-preview";
 import { previewViewBox } from "../shop-preview-layout";
@@ -697,7 +704,12 @@ function stillFighter(
         champion,
         "down",
         undefined,
-        previewViewBox(action),
+        // Raised onto the stage light's floor, as the live rig is
+        // (fighter-art.ts stageLift): the feet on the rings' centre.
+        liftedViewBox(
+          previewViewBox(action),
+          stageLift(champion, STAGE_FLOOR_Y),
+        ),
         "normal",
         skin,
       ).replace("<svg ", '<svg aria-hidden="true" '),

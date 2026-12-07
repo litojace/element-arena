@@ -17,6 +17,20 @@ export function menuShadow(id: CharacterId) {
   return groundEllipse(id);
 }
 /**
+ * How far (art units) to raise a champion on a stage whose floor lies at
+ * art y `line` (ground.ts STAGE_FLOOR_Y, LOBBY_FLOOR_Y), so its ground
+ * point, where its feet stand and its shadow's centre, lands on that line.
+ * Negative lowers it. The stage's floor stays where it is.
+ */
+export const stageLift = (id: CharacterId, line: number) =>
+  Number((menuShadow(id).cy - line).toFixed(3));
+/** A viewBox raised by `lift` art units: the art in it moves up, the box
+ * and everything else drawn in the box's place stay. */
+export function liftedViewBox(viewBox: string, lift: number) {
+  const [x, y, w, h] = viewBox.split(/[\s,]+/).map(Number);
+  return `${x} ${Number((y + lift).toFixed(3))} ${w} ${h}`;
+}
+/**
  * The large stage art's soft contact shadow: the champion's ground ellipse
  * (menuShadow) in a soft dark fade, and nothing else. Its centre is where
  * the feet stand (ground.ts). There used to be a small dark spot under each
