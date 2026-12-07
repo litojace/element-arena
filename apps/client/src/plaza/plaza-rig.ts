@@ -153,8 +153,32 @@ const whenIdle = (fn: (d?: Deadline) => void) =>
  * all: then a quarter second's wait buys one short slice, so a look's parts
  * are ready in about a second either way.
  */
+/**
+ * What the Plaza paints first (plazaRigsWait). Until the scene is whole
+ * (its ground and your sprite: `scene`), no rig paints. After that, yours
+ * and those an emote waits on go ahead, while the nearest few's walking
+ * rigs also wait for the side and back views still to paint (`views`). A
+ * rig only adds motion to a picture already there; those pictures are the
+ * scene, and on a slow phone (or CI) the two fought for the same quiet
+ * moments: the views and the townsfolk's sprites landed seconds late.
+ */
+let waitScene: () => boolean = () => false,
+  waitViews: () => boolean = () => false;
+let waitTimer: ReturnType<typeof setTimeout> | undefined;
+export function plazaRigsWait(scene: () => boolean, views: () => boolean) {
+  waitScene = scene;
+  waitViews = views;
+}
+const waiting = () => waitScene() || (!urgent.length && waitViews());
 function next() {
   if (busy || stopped || !(steps.length || urgent.length)) return;
+  if (waiting()) {
+    waitTimer ??= setTimeout(() => {
+      waitTimer = undefined;
+      next();
+    }, 120);
+    return;
+  }
   busy = true;
   whenIdle((d) => {
     const start = performance.now(),
@@ -163,7 +187,7 @@ function next() {
       while ((urgent.length || steps.length) && !stopped) {
         const r = (urgent.shift() ?? steps.shift())!();
         if (r) await r;
-        if (performance.now() - start > budget) break;
+        if (performance.now() - start > budget || waiting()) break;
       }
     })()
       .catch(() => {})
@@ -476,13 +500,22 @@ export function plazaRig(
   next();
   return rig;
 }
-/** The Plaza opened (true) or closed: closing stops painting and frees all. */
+/** The Plaza opened (true) or closed: closing stops painting (see below). */
 export function plazaRigsRunning(on: boolean) {
   stopped = !on;
   if (on) return next();
+  // Painting stops; what was half painted is let go. Rigs already painted
+  // are kept (at most KEEP, the least recently asked going first), as the
+  // looks' sprites are: coming back to the Plaza paints none of them
+  // again. Repainting yours (three views) and the nearest few's on every
+  // visit took the quiet moments the townsfolk's sprites and the animals
+  // bake in, so on a slow phone (and CI) those landed seconds later.
   steps.length = urgent.length = 0;
-  for (const r of rigs.values()) free(r);
-  rigs.clear();
+  for (const [key, r] of rigs)
+    if (!r.ready) {
+      free(r);
+      rigs.delete(key);
+    }
 }
 
 /**

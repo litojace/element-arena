@@ -124,7 +124,12 @@ import {
   pictureName,
 } from "./plaza-album";
 import { bakeSprite, bakeView } from "./plaza-sprite";
-import { drawPlazaRig, plazaRig, plazaRigsRunning } from "./plaza-rig";
+import {
+  drawPlazaRig,
+  plazaRig,
+  plazaRigsRunning,
+  plazaRigsWait,
+} from "./plaza-rig";
 import {
   EMOTE_MOVES,
   PAIR_STEP,
@@ -7231,6 +7236,13 @@ export function openPlaza(options) {
   screen.focus({ preventScroll: true });
   // Your own fighter's parts, painted when the page is idle, so your first
   // emote already moves its limbs (plaza-rig.ts).
+  // ... once the scene's own pictures are painted: the ground and your
+  // sprite, and for others' rigs every side or back view waiting its turn
+  // (plaza-rig.ts).
+  plazaRigsWait(
+    () => running && (!ready || !P.img?.sprite),
+    () => running && (viewBusy || viewQueue.length > 0),
+  );
   plazaRigsRunning(true);
   P.rig = plazaRig(P.character, P.skin, P.colour, "down", true);
   // ... and the side and back it walks in (plaza-gait.ts).
