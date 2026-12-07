@@ -35,7 +35,7 @@ const lines: Lines<typeof hub> = {
   "hub.modes.new": "Nuevo",
   "hub.modes.last": "Lo último",
   "hub.modes.quick": "Partida rápida",
-  "hub.modes.quick.line": "Un jugador, o un bot tras 20 s",
+  "hub.modes.quick.line": "Un jugador, o un bot tras 20\u00a0s",
   "hub.modes.duel": "Duelo 1v1",
   "hub.modes.duel.line": "Tu grupo de dos, cara a cara",
   "hub.modes.teams": "Equipos 2v2",
