@@ -467,5 +467,11 @@ const lines: Lines<typeof hub> = {
   "hub.modes.leaveAsk.line": "솔로로 플레이해요. 친구들은 파티에 남아요.",
   "hub.pick.botSeat": "봇",
   "hub.pick.botSeatLine": "모두 준비되면 들어와요",
+  "hub.pick.yourParty": "내 파티",
+  "hub.pick.foe": "상대",
+  "hub.pick.goodPicks": "여기서 좋은 캐릭터",
+  "hub.pick.trick": "{foe} 공략 비법",
+  "hub.pick.trickAria": "{name}: {skill}가 여기서 활약해요",
+  "hub.pick.openSeats": "빈자리 {n} · 친구 초대",
 };
 export default lines;

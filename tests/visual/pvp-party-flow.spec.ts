@@ -42,13 +42,14 @@ test("raid room invites open Friends instead of displaying a room code", async (
       .toBe(true);
     // The room (UI remodel step 5): no drawer on phones, the open seats
     // invite friends.
-    await expect(page.locator(".room-seats")).toBeVisible();
+    // (The raid pick room since 7 Dec 2026: one Invite under the party.)
+    await expect(page.locator(".pick-room.is-raid")).toBeVisible();
     await expect(page.locator(".lobby-room-drawer")).toHaveCount(0);
     await expect(page.locator("#copy, #invite, #raid-copy-code")).toHaveCount(
       0,
     );
     await expect(page.locator("#invite-friends")).toHaveCount(1);
-    await expect(page.locator(".room-seats")).not.toContainText(
+    await expect(page.locator(".pick-room")).not.toContainText(
       "Invite your party",
     );
     await snap(page, info, "raid-friends-invite-844x390");

@@ -13,7 +13,8 @@ import {
 import { bountyFor, type Economy } from "../../../packages/shared/src/shop";
 import type { RaidLoadout } from "../../../packages/shared/src/raid";
 import { buttonIcon, iconLabel, menuIcon } from "./menu-icons";
-import { fighterStageArt, groundShift, wornSkin } from "./fighter-selection";
+import { fighterStageArt, wornSkin } from "./fighter-selection";
+import { LOBBY_FLOOR_Y } from "./ground";
 import { lowGraphics } from "./graphics-quality";
 import { reducedMotion } from "./reduced-motion";
 import { wakeGlint, watchGlint } from "./glint";
@@ -512,7 +513,7 @@ export function slotMarkup(member: LobbyPartyMember | undefined, seat = 0) {
     : member.kickable && member.id
       ? `<button type="button" class="lobby-member-tap" data-lobby-member="${escape(member.id)}" aria-expanded="false" aria-label="${t("hub.seat.options", { name: escape(member.name) })}"></button><span class="lobby-seat-acts">${member.away ? "" : `<button type="button" class="lobby-promote" data-lobby-promote="${escape(member.id)}" aria-label="${t("hub.seat.promote.aria", { name: escape(member.name) })}"><b aria-hidden="true">♛</b>${t("hub.seat.promote")}</button>`}<button type="button" class="lobby-kick" data-lobby-kick="${escape(member.id)}" aria-label="${t("hub.seat.kick.aria", { name: escape(member.name) })}">${t("hub.seat.kick")}</button></span>`
       : "";
-  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)};--ground-shift:${groundShift(member.character)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {})}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? hostCrown({ cls: "lobby-crown" }) : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
+  return `<figure class="lobby-member${member.you ? " is-you" : ""}${member.away ? " is-away" : ""}" style="--element:${hex(CHARACTERS[member.character].color)}" aria-label="${label}"><div class="lobby-member-art fighter-rig-stage" data-preview-champion="${member.character}" data-preview-item="${escape(skin?.skin ?? "")}" data-preview-stage="${skin?.stage ?? 1}" data-preview-look="${lookData(member.look)}" data-preview-action="idle"><span class="lobby-seat-pet" aria-hidden="true"></span>${fighterStageArt(member.character, `lobby-seat-${seat}`, skin, member.look ?? {}, LOBBY_FLOOR_Y)}</div><span class="lobby-podium" aria-hidden="true"></span>${tap}<figcaption>${member.leader ? hostCrown({ cls: "lobby-crown" }) : ""}${member.you ? t("hub.seat.you") : escape(member.name)}${member.away ? `<small class="lobby-away">· ${t("hub.seat.reconnecting")}</small>` : ""}${readyMark(member.ready)}</figcaption></figure>`;
 }
 /** A ready check's answer beside a seat's name: ✓, ✗ or … (waiting). */
 function readyMark(ready: boolean | null | undefined) {
@@ -1524,22 +1525,19 @@ export function openLobby(options: LobbyOptions): LobbyHandle {
         const fighter = CHARACTERS[character];
         const art = $("lobby-fighter-art");
         $("lobby-fighter").style.setProperty("--element", hex(fighter.color));
-        // Its shadow lies where its feet stand (lobby.css .lobby-floor).
-        $("lobby-fighter").style.setProperty(
-          "--ground-shift",
-          String(groundShift(character)),
-        );
         // The look underneath draws with it on every screen; Poster on
         // the fighter's own things (ui-theme.ts).
         setUiElementColour(
           hex(fighter.color),
           POSTER_FIELD[character] ?? hex(fighter.color),
         );
+        // On the Lobby's floor line, where every shadow lies (ground.ts).
         art.innerHTML = fighterStageArt(
           character,
           "lobby",
           host ? skin : undefined,
           centreLook ?? {},
+          LOBBY_FLOOR_Y,
         );
         art.dataset.previewChampion = character;
         art.dataset.previewItem = skin?.skin ?? "";

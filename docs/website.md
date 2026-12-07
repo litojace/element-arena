@@ -358,6 +358,55 @@ are written by `gen-data.ts` between the `raids` and `bosses` markers, so
 the names, stars, reward counts (as the boss cards count them), signature
 tricks and blurbs come from the game.
 
+## Round 10: the game as of 7 Dec (owner, 7 Dec: "cập nhật instagram với website nha")
+
+The owner, about 1:50 AM PT through the LEAD: the game's UI is in good
+shape, so bring the website (and Instagram, another session) up to date.
+Every claim was checked against main, not against the page's last round:
+
+- **House rules were gone.** Free-for-all said "House rules like Turbo,
+  Giants and Orb Rush keep it chaotic", but private rooms lost their rule
+  picker ("removed (unused)", `MUTATORS` in `packages/shared/src/index.ts`)
+  and no path sets those three any more: searched rooms set only Roulette's
+  `random` (`FILL_MATCH`), and the arcade weeks set crown, quick and orbs.
+  The line now says what is there: Roulette, a random fighter every round
+  (docs/play-modes.md, "Roulette").
+- **PLAY's Solo | Party** (#1038): Ways to play's header says everything
+  starts from PLAY, Solo with bots stepping in, Party with your crew.
+- **Lobby lines** (#1045): the roster says champions talk back when poked
+  in the Lobby (no count, so the page never goes stale on it).
+- **The New strip** is today's news: Squad up (to Ways to play), Roulette
+  (to Free-for-all), Pets, Heritage sets, Weekend Cup. Dens, Ultimates and
+  6 languages (3 and 4 Dec) left it, so it stays two rows on a phone held
+  upright; Dens keep their Shop tab, and the languages are no longer news.
+- **Pictures retaken on main**, after the champions' and pets' lines went
+  to 0.8 (6 Dec), 30% more health in PvP (#979: eight health segments, not
+  six) and the feet in the middle of their shadow: the four modes, the
+  seven raid fights (`scenes.spec.ts`, `make-scenes.py`), and the Mobile
+  phone's raid, Plaza and 2v2 (from the README's pictures of 6 Dec). The
+  modes keep their frames and crops. The raid courts were redesigned, so the
+  old frames missed the boss's attack (Inkpurr had walked out of the
+  picture): Cragmuff (its red ring), Inkpurr (face up, ink hands rising from
+  the marked tiles) and Lumiwick (bursting into flame) were picked again
+  from a sheet of frames; Tidelotl's and Inkpurr's alt text follow.
+
+### Round 10, part 2: the Plaza (7 Dec)
+
+Once #1048 (Plaza champions walk and breathe on their own parts) was on
+main, every Plaza place was taken again (`plaza.spec.ts` "plaza place",
+"plaza fishing"; `make-scenes.py`, same crops). The pitch's frame moved to
+`place-pitch-02` (GOAL! on the board): the old frame now bunched three
+players' names into one knot.
+
+### Round 10, part 3: Pets and Dens (7 Dec)
+
+After #1039 (every champion stands on one line in the Lobby and the Shop),
+the Shop's Pets and Dens tabs were taken again (`extras.spec.ts`,
+`make-scenes.py extras`): the dens are the redrawn rooms at the dens' 0.6
+pen, the pets their current art. The Sproutling's halo and the comet over
+Quillpup's crown now sit higher, so their crops moved up (`cy` 0.335 and
+0.38) to keep the whole pet in.
+
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
 - **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and
@@ -785,6 +834,8 @@ and Google Play badges linking to the listings (Apple and Google allow their
 badges only for a live listing), and add the app links to the hero.
 
 ## Progress (keep current)
+
+Round 10 (owner, 7 Dec): see "Round 10" above.
 
 Round 9 (owner, 4 Dec, evening): see "Round 9" above.
 

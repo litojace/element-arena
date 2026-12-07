@@ -22,7 +22,7 @@ PLAY opens every mode at once, Solo or with your Party. Solo: Quick Match, 2v2 a
 <td width="50%" valign="top">
 <img src="docs/readme/pick-room.webp" alt="The 2v2 pick room: on the left, a card for you and your teammate, each with their pick, state, element and reach, and their pet (a Honeybee Sproutling and a Golden Fortress Shellkin, both just vibes against people); on the right the red team's hidden picks as question marks with their states; Pangrove in the middle on a lit stage with Lock in under it, its card beside it with Nature and Close range, three stat bars, five skill icons and its ultimate Leaf Storm's words opened below them, every fighter in two rows below and a 30-second pick clock on top.">
 <br><b>The pick room</b><br>
-Player cards on each side (pick, state and pet; theirs hidden), your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds.
+Player cards on each side (pick, state and pet; theirs hidden), your fighter big in the middle with its stats, skills and combo, and one Lock in. Searched matches give everyone 30 seconds. Raids and the Spire pick here too: your whole party on one side, the boss across from you, and a star on every fighter with a trick against it.
 </td>
 </tr>
 <tr>

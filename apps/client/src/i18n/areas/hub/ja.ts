@@ -464,5 +464,11 @@ const lines: Lines<typeof hub> = {
     "ソロで遊ぶことになるよ。フレンドはパーティーに残るよ。",
   "hub.pick.botSeat": "Bot",
   "hub.pick.botSeatLine": "全員準備OKで参加",
+  "hub.pick.yourParty": "あなたのパーティー",
+  "hub.pick.foe": "相手",
+  "hub.pick.goodPicks": "ここで強いキャラ",
+  "hub.pick.trick": "{foe}への切り札",
+  "hub.pick.trickAria": "{name}：{skill}がここで活躍",
+  "hub.pick.openSeats": "空き{n} · 招待しよう",
 };
 export default lines;

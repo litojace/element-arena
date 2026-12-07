@@ -468,5 +468,11 @@ const lines: Lines<typeof hub> = {
   "hub.modes.leaveAsk.line": "Bạn sẽ chơi solo. Bạn bè vẫn ở lại tổ đội.",
   "hub.pick.botSeat": "Bot",
   "hub.pick.botSeatLine": "Vào khi cả đội sẵn sàng",
+  "hub.pick.yourParty": "Tổ đội của bạn",
+  "hub.pick.foe": "Đối đầu",
+  "hub.pick.goodPicks": "Tướng hợp trận này",
+  "hub.pick.trick": "Mẹo đấu {foe}",
+  "hub.pick.trickAria": "{name}: {skill} có mẹo ở trận này",
+  "hub.pick.openSeats": "Còn {n} chỗ · mời bạn",
 };
 export default lines;

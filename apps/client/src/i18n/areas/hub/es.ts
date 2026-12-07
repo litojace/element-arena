@@ -478,5 +478,11 @@ const lines: Lines<typeof hub> = {
     "Jugarás solo. Tus amigos siguen en el grupo sin ti.",
   "hub.pick.botSeat": "Bot",
   "hub.pick.botSeatLine": "Entra cuando estéis listos",
+  "hub.pick.yourParty": "Tu grupo",
+  "hub.pick.foe": "Te enfrentas a",
+  "hub.pick.goodPicks": "Buenas opciones aquí",
+  "hub.pick.trick": "Truco contra {foe}",
+  "hub.pick.trickAria": "{name}: {skill} tiene un truco aquí",
+  "hub.pick.openSeats": "{n} libres · invita",
 };
 export default lines;

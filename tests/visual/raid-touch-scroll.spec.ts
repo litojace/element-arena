@@ -262,7 +262,7 @@ for (const size of SIZES)
         results[`boss-${tab}`] = await swipe(page, ".rh-body > :not(.rh-lede)");
         cuts[`boss-${tab}`] = await clipped(page, ".rh-room");
       }
-      // The raid room: the seats and the picker.
+      // The raid room: the pick room.
       await page.evaluate(() => {
         const w = window as any;
         w.__snap.phase = "lobby";
@@ -274,16 +274,13 @@ for (const size of SIZES)
       await expect
         .poll(async () => {
           await page.evaluate(() => (window as any).__push());
-          return page.locator(".room-screen .roster-room").count();
+          return page.locator(".room-screen .pick-room.is-raid").count();
         })
         .toBe(1);
       await page.waitForTimeout(600);
-      results["room-seats"] = await swipe(page, ".room-seats-body > *");
+      // The raid pick room (7 Dec 2026): nothing in it scrolls up and down
+      // but the fighter's words; nothing of it is cut.
       cuts.room = await clipped(page, ".room-screen");
-      results["room-picker"] = await swipe(
-        page,
-        ".roster-room [data-roster-card]",
-      );
       // The briefing and the results, as a touch battle shows them.
       await page.evaluate(() => {
         const w = window as any;
@@ -354,17 +351,15 @@ for (const size of SIZES)
         w.__snap.phase = "lobby";
         w.__push();
       });
-      await expect(page.locator(".room-screen .roster-room")).toHaveCount(1);
+      await expect(page.locator(".room-screen .pick-room.is-raid")).toHaveCount(
+        1,
+      );
       await page.waitForTimeout(600);
       expect(
         await page.evaluate(() =>
           document.documentElement.classList.contains("zoom-locked"),
         ),
       ).toBe(false);
-      results["room-after"] = await swipe(
-        page,
-        ".roster-room [data-roster-card]",
-      );
       // Leaving a raid room goes back to its boss page; its boss list
       // button goes on to the hall.
       await page.click("#leave");
