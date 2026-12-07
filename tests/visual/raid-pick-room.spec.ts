@@ -199,3 +199,75 @@ for (const lang of ["es", "vi"] as const)
       await context.close();
     }
   });
+
+// A full party of four on a phone (owner, 7 Dec 2026: "show me the pick
+// room with four in the party"): each card is a row, the pick as tall as
+// the card (never the 25 px four stacked cards left it), a long name on
+// two lines rather than "…", nothing overlapping.
+for (const size of SIZES.filter((s) => s.phone))
+  test(`a full raid party of four at ${size.name}`, async ({
+    browser,
+  }, info) => {
+    const context = await browser.newContext({
+      viewport: { width: size.width, height: size.height },
+      isMobile: true,
+      hasTouch: true,
+    });
+    try {
+      const page = await context.newPage();
+      await skipTour(page);
+      const errors = await openHub(page);
+      if (size.inset) await setInsets(page, size.inset);
+      await enterRaidRoom(page);
+      await page.evaluate(() => {
+        const w = window as any,
+          s = w.__snap;
+        const kai = s.players.find((p: any) => p.id === "p2");
+        kai.ready = true;
+        s.players.push(
+          {
+            ...kai,
+            id: "p3",
+            name: "Mira",
+            character: "tidefin",
+            ready: false,
+          },
+          {
+            ...kai,
+            id: "p4",
+            name: "Bao Long",
+            character: "terradon",
+            ready: false,
+          },
+        );
+        w.__push();
+      });
+      const side = page.locator(".pr-side.is-mine.is-crowded");
+      await expect(side.locator(".pr-seat")).toHaveCount(4);
+      await expect(side.locator(".room-seat.is-open")).toHaveCount(0);
+      await settle(page);
+      const cards = await side.locator(".pr-seat").evaluateAll((els) =>
+        els.map((el) => {
+          const fig = el
+            .querySelector(".pr-seat-figure")!
+            .getBoundingClientRect();
+          const name = el.querySelector<HTMLElement>(".pr-seat-text > b")!;
+          return {
+            fig: Math.round(Math.min(fig.width, fig.height)),
+            cut: name.scrollWidth > name.clientWidth + 1,
+          };
+        }),
+      );
+      for (const c of cards) {
+        expect(c.fig, "a pick's size").toBeGreaterThanOrEqual(44);
+        expect(c.cut, "a name ends in …").toBe(false);
+      }
+      expect(
+        await layoutProblems(page, { inset: size.inset, phone: true }),
+      ).toEqual([]);
+      await snap(page, info, `raid-pick-room-four-${size.name}`);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

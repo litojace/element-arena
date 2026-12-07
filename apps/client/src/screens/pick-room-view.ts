@@ -276,7 +276,8 @@ function sides(d: RoomData, pick?: PickRoomData) {
     return [
       {
         title: t("hub.pick.yourParty"),
-        cls: "is-team-0 is-party",
+        // Three or four: a phone lays each card out as a row (pick-room.css).
+        cls: `is-team-0 is-party${ordered.length >= 3 ? " is-crowded" : ""}`,
         body: ordered.map((m) => seat(m)).join(""),
         after: open,
       },
