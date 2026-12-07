@@ -50,9 +50,11 @@ const box = async (page: Page, selector: string) =>
   (await page.locator(selector).first().boundingBox())!;
 
 /** The button beside the card, the switch clear of both. */
-/** Switch hub scene (a script click: a scene opening can keep the page busy). */
-const scene = (page: Page, name: string) =>
-  page.evaluate(
+/** Switch hub scene (a script click: a scene opening can keep the page busy),
+ *  then wait out the loading cover (hub-cover.ts), which sits over the chat
+ *  button until the scene is whole. */
+async function scene(page: Page, name: string) {
+  await page.evaluate(
     (n) =>
       document
         .querySelector<HTMLButtonElement>(
@@ -61,6 +63,8 @@ const scene = (page: Page, name: string) =>
         .click(),
     name,
   );
+  await expect(page.locator("#hub-cover")).toBeHidden({ timeout: 30_000 });
+}
 async function checkButton(page: Page, card: string) {
   await expect(page.locator("#chat-button")).toBeVisible();
   await expect
