@@ -125,7 +125,13 @@ import {
 } from "./plaza-album";
 import { bakeSprite, bakeView } from "./plaza-sprite";
 import { drawPlazaRig, plazaRig, plazaRigsRunning } from "./plaza-rig";
-import { EMOTE_MOVES, PAIR_STEP, emotePose } from "./plaza-emote-moves";
+import {
+  EMOTE_MOVES,
+  PAIR_STEP,
+  emotePose,
+  restPose,
+} from "./plaza-emote-moves";
+import { gaitPose } from "./plaza-gait";
 import { stepPlazaView } from "./plaza-view";
 import {
   PLAY_OF_DAY,
@@ -1452,6 +1458,10 @@ export function openPlaza(options) {
   /** Who draws a skin's ambient particles this frame (pickFullFx). */
   const FULL_FX_NEAREST = 5;
   let fullFx = new Set();
+  /** Who walks and breathes on their rig this frame (gaitMove): you and
+   *  the nearest five, on Low the nearest two; the rest bob as sprites. */
+  const GAIT_NEAREST_LOW = 2;
+  let gaitSet = new Set();
   function pickFullFx() {
     const near = [...others.values()]
       .map((b) => [Math.hypot(b.x - P.x, b.y - P.y), b])
@@ -1459,6 +1469,7 @@ export function openPlaza(options) {
       .slice(0, FULL_FX_NEAREST)
       .map((e) => e[1]);
     fullFx = new Set([P, ...near]);
+    gaitSet = low ? new Set([P, ...near.slice(0, GAIT_NEAREST_LOW)]) : fullFx;
   }
   /**
    * Titles over heads never pile up (owner, 22 Nov: nothing overlaps):
@@ -5060,6 +5071,8 @@ export function openPlaza(options) {
     b.rigged = !!move;
     const { bob, rot, sq } = bodyPose(b, time);
     b.bob = bob;
+    const gait = move ? null : gaitMove(b, time, rot, sq);
+    b.gait = !!gait;
     // What they wear shows here as everywhere: the Aura's ring, the Colors'
     // motif, a skin's own effects, entrances and victories behind, their
     // near half in front (plaza-cosmetics.ts).
@@ -5084,7 +5097,18 @@ export function openPlaza(options) {
         PLAZA_SPRITE_TOP,
         b.face,
       );
-    } else drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
+    } else if (gait)
+      drawPlazaRig(
+        g,
+        gait.rig,
+        gait.pose,
+        b.x,
+        b.y - b.z - bob,
+        s,
+        PLAZA_SPRITE_TOP,
+        b.face,
+      );
+    else drawSprite(g, sp, b.x, b.y - b.z - bob, s, b.face, rot, sq);
     drawWornFront(g, b, worn);
     // Bots (the pitch bots and the townsfolk) wear a quieter, italic name
     // tag, so nobody mistakes them for players.
@@ -5255,6 +5279,32 @@ export function openPlaza(options) {
     }
     b.rigStep = step; // (tests)
     return { pose: b.pose, step };
+  }
+  /**
+   * A body walking or standing on its rig this frame (plaza-gait.ts), or
+   * null to draw its sprite: only you and the nearest few (gaitSet), only
+   * once that view's parts are painted, and never while the sprite itself
+   * sways or squashes (a dance, a stun, a hug without a move).
+   */
+  function gaitMove(b, time, rot, sq) {
+    if (rot || sq || !gaitSet.has(b)) return null;
+    const view = b.view ?? "down",
+      rig = plazaRig(b.character, b.skin, b.colour, view);
+    if (!rig.ready) return null;
+    b.gaitPose = gaitPose(
+      {
+        time,
+        phase: b.breathPh,
+        walk: b.wWalk,
+        ground: b.wGround,
+        view,
+        id: rig.id,
+        calm: reduced,
+        prop: rig.prop,
+      },
+      b.gaitPose ?? restPose(),
+    );
+    return { rig, pose: b.gaitPose };
   }
   // The front art carries its tail, lantern or staff on its right side, so
   // as drawn it reads as walking left: mirror it to walk right (it was
@@ -7154,6 +7204,9 @@ export function openPlaza(options) {
   // emote already moves its limbs (plaza-rig.ts).
   plazaRigsRunning(true);
   P.rig = plazaRig(P.character, P.skin, P.colour);
+  // ... and the side and back it walks in (plaza-gait.ts).
+  plazaRig(P.character, P.skin, P.colour, "left");
+  plazaRig(P.character, P.skin, P.colour, "up");
   options
     .loadProgress()
     .then(setProgress)
@@ -7233,6 +7286,8 @@ export function openPlaza(options) {
       P.fx = [];
       P.img = imageFor(character, skin ?? null, colour ?? null);
       P.rig = plazaRig(character, skin ?? null, colour ?? null);
+      for (const view of ["left", "up"])
+        plazaRig(character, skin ?? null, colour ?? null, view);
       // Arriving, or changing fighter or outfit: your entrance plays.
       greetWearer(P);
     },
@@ -7357,17 +7412,19 @@ export function openPlaza(options) {
        * moves whole blocks. Resolves the picture, the blocks that differ
        * and the blocks either paints.
        */
-      rigVsSprite(b, k = 3, age = 0) {
-        // A body, or a fighter by id (its own look).
+      rigVsSprite(b, k = 3, age = 0, view = "down", skin = null) {
+        // A body, or a fighter by id (its own look, or `skin`), in `view`.
         if (typeof b === "string")
           b = {
             face: 1,
-            img: imageFor(b, null, null),
-            rig: plazaRig(b, null, null),
-            view: "down",
+            img: imageFor(b, skin, null),
+            rig: plazaRig(b, skin, null, view),
+            view,
           };
         const sp = spriteOf(b),
           s = PLAZA_SPRITE_PX;
+        // (A side or back view: its own sprite, once painted.)
+        if (b.view !== "down" && !b.img.views.get(b.view)?.sprite) return null;
         if (!sp || !b.rig?.ready) return null;
         const w = s * k,
           h = Math.round(s * 1.1) * k,
@@ -7456,6 +7513,63 @@ export function openPlaza(options) {
         );
         return c.toDataURL();
       },
+      /**
+       * Tests and the owner's review: frames of a fighter walking (`walk`
+       * 1) or standing (0) in `view`, at `times` seconds, drawn `k` times
+       * the Plaza's size, facing right when `face` > 0. Null until that
+       * view's parts are painted (ask again).
+       */
+      gaitStrip(
+        character,
+        view,
+        times,
+        { walk = 1, k = 3, calm = false, skin = null, face = 1 } = {},
+      ) {
+        const rig = plazaRig(character, skin, null, view),
+          s = PLAZA_SPRITE_PX;
+        if (!rig.ready) return null;
+        const cw = s * 1.3,
+          ch = s * 1.25,
+          c = document.createElement("canvas");
+        c.width = cw * k * times.length;
+        c.height = ch * k;
+        const g = c.getContext("2d");
+        g.fillStyle = "#e9dfc9";
+        g.fillRect(0, 0, c.width, c.height);
+        g.scale(k, k);
+        times.forEach((time, i) => {
+          const pose = gaitPose({
+            time,
+            phase: 0,
+            walk,
+            ground: 1,
+            view,
+            id: rig.id,
+            calm,
+            prop: rig.prop,
+          });
+          // The walk's bob, as bodyPose gives it.
+          const bob = calm
+            ? 0
+            : walk
+              ? Math.abs(Math.sin(time * 12)) * 4 * walk
+              : Math.sin(time * 2.4) * 1.2;
+          drawPlazaRig(
+            g,
+            rig,
+            pose,
+            cw * i + cw / 2,
+            ch - 8 - bob,
+            s,
+            PLAZA_SPRITE_TOP,
+            face,
+          );
+        });
+        return c.toDataURL();
+      },
+      /** Tests: whether body `b` walks or breathes on its rig this frame. */
+      gaited: (b) => !!b.gait,
+      gaitSet: () => gaitSet,
       /**
        * Tests: what drawing body `b` costs, ms per fighter, as its sprite
        * and on its rig mid-emote (`n` of each into a Plaza-sized canvas).

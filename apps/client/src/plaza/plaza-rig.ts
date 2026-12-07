@@ -1,19 +1,22 @@
 /**
- * A Plaza fighter drawn from its parts while it emotes, so the emote can
- * move its arms, legs, head and tail (plaza-emote-moves.ts) instead of
- * squashing one picture.
+ * A Plaza fighter drawn from its parts, so it can move its arms, legs,
+ * head, ears and tail: while it emotes (plaza-emote-moves.ts), and while it
+ * walks or stands and breathes (plaza-gait.ts), instead of one picture that
+ * only bobs.
  *
  * The parts are the battle rig's own crops (animation/assets.ts,
- * `partLayout`: the same boxes and joints the Shop's Victory and Entrance
- * moves turn), cut from the same drawing the Plaza's sprite is painted
- * from: front view (flat where this browser can't draw masks), the Skin
+ * `partLayout`: the same boxes and joints the battle and the Shop's moves
+ * turn), in each of the Plaza's three views (front, side, back: the same
+ * drawings the Plaza's sprites are painted from, flat where this browser
+ * can't draw masks), in the battle's drawing order for that view, the Skin
  * slot's palette applied the same way.
- * At rest the parts put together are the sprite (tests/unit/plaza-rig.test.ts
- * and tests/visual/plaza-emote-moves.spec.ts compare them).
+ * At rest the parts put together are the sprite
+ * (tests/visual/plaza-emote-moves.spec.ts and plaza-gait.spec.ts compare
+ * them in every view).
  *
- * Cheap on purpose: the parts are painted once per look, one part per idle
- * moment, only for a look someone emotes in (and your own, ahead of time),
- * and only drawn while an emote plays; everyone else is still one picture.
+ * Cheap on purpose: the parts are painted once per look and view, a part
+ * per idle moment, only for you and the few nearest (and your own looks
+ * ahead of time); everyone else is still one picture.
  * Phaser isn't used: the Plaza is a plain 2D canvas.
  */
 import type { CharacterId } from "@arena/shared";
@@ -27,6 +30,7 @@ import {
   type SkinLook,
 } from "../creature-design";
 import { colourPreview } from "../colour-preview";
+import { profilePartOrder, REAR_ARMS_MIRRORED } from "../creature-profile";
 import { wornArt } from "../skins/skin-art";
 import { UPRIGHT_PROP_ARM } from "../animation/rig";
 import {
@@ -36,9 +40,19 @@ import {
 } from "./plaza-emote-moves";
 import { PLAZA_SPRITE_TALL } from "./plaza-cosmetics";
 import { handOver, load, spriteScale, spritesFlatOnly } from "./plaza-sprite";
+import type { PlazaView } from "./plaza-view";
 
 /** The parts the head carries (they turn and sink with it, never squash). */
-const FACE: readonly CreaturePart[] = ["head", "ears", "eyes", "flame", "hat"];
+const FACE: readonly CreaturePart[] = [
+  "head",
+  "earFar",
+  "ears",
+  "eyes",
+  "flame",
+  "hat",
+];
+/** Of those, the ones that also turn on their own roots (`ears`). */
+const EARS: readonly CreaturePart[] = ["ears", "earFar"];
 /** Front-view drawing order: the sprite's own (creature-design.ts). */
 const ORDER: readonly CreaturePart[] = [
   "tail",
@@ -74,27 +88,46 @@ interface RigPart {
   bh: number;
   jx: number;
   jy: number;
+  /** A part the head carries: the head's joint (art units), which it
+   *  turns and sinks about. */
+  hx?: number;
+  hy?: number;
+  /** The head's pictures painted together, one per mood (the eyes). */
+  faces?: Map<Mood, CanvasImageSource>;
 }
 export interface PlazaRig {
   id: CharacterId;
+  /** The view its parts are cut from. */
+  view: PlazaView;
   /** Every part painted: the rig can be drawn. */
   ready: boolean;
   parts: RigPart[];
   /** The eyes for each baked mood (EMOTE_MOODS), while painting. */
   eyes: Map<Mood, NonNullable<Painted>>;
-  /** The head with all it carries, for each mood (once painted). */
-  heads: Map<Mood, CanvasImageSource>;
   /** The art's own ground shadow (the sprite has it). */
   shadow: { cx: number; cy: number; rx: number; ry: number };
-  /** The prop paw's range, for a champion that holds one. */
-  prop?: { front: number; swing: number };
+  /** The prop paw's range, for a champion that holds one: from the front
+   *  or back (`front` ± `swing`) and side on (`side` ± `sideSwing`). */
+  prop?: { front: number; swing: number; side: number; sideSwing: number };
+  /** Seen from behind with its arms drawn mirrored (REAR_ARMS_MIRRORED):
+   *  their turns mirror too, as the battle rig's do. */
+  mirrorArms: boolean;
   /** Bitmaps to free when dropped. */
   dropped?: boolean;
 }
 
 const rigs = new Map<string, PlazaRig>();
-/** Keep at most this many looks' parts (the least recently asked go). */
-const KEEP = 24;
+/** Keep at most this many looks' and views' parts (the least recently
+ *  asked go): you and the five nearest in three views, and emoters. */
+const KEEP = 40;
+/** Every bitmap a rig holds, to free. */
+function free(r: PlazaRig) {
+  r.dropped = true;
+  for (const p of r.parts) {
+    (p.image as ImageBitmap | null)?.close?.();
+    for (const f of p.faces?.values() ?? []) (f as ImageBitmap).close?.();
+  }
+}
 /** Painting work, a step at a time (a step may wait for an image). */
 type Step = () => void | Promise<unknown>;
 const steps: Step[] = [];
@@ -194,18 +227,19 @@ function recolour(svg: string, part: CreaturePart, colour: string) {
 }
 
 /**
- * The rig for a look, painting it (in idle moments) if it isn't yet.
- * Until `ready`, draw the sprite.
+ * The rig for a look in a view, painting it (in idle moments) if it isn't
+ * yet. Until `ready`, draw the sprite.
  */
 export function plazaRig(
   character: string,
   look: SkinLook | null,
   colour: string | null,
+  view: PlazaView = "down",
 ): PlazaRig {
   const id = (
     Object.hasOwn(CHARACTERS, character) ? character : "voltkit"
   ) as CharacterId;
-  const key = `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${colour ?? ""}`;
+  const key = `${id}:${look?.skin ?? ""}:${look?.stage ?? 1}:${colour ?? ""}:${view}`;
   const known = rigs.get(key);
   if (known) {
     // Most recently asked last.
@@ -216,21 +250,27 @@ export function plazaRig(
   const prop = UPRIGHT_PROP_ARM[id];
   const rig: PlazaRig = {
     id,
+    view,
     ready: false,
     parts: [],
     eyes: new Map(),
-    heads: new Map(),
     shadow: groundEllipse(id),
-    prop: prop && { front: prop.front, swing: prop.swing },
+    prop: prop && {
+      front: prop.front,
+      swing: prop.swing,
+      side: prop.side,
+      sideSwing: prop.sideSwing ?? prop.swing,
+    },
+    mirrorArms: view === "up" && REAR_ARMS_MIRRORED.has(id),
   };
   rigs.set(key, rig);
   while (rigs.size > KEEP) {
     const [oldKey, old] = rigs.entries().next().value!;
     rigs.delete(oldKey);
-    old.dropped = true;
-    for (const p of old.parts) (p.image as ImageBitmap | null)?.close?.();
-    for (const h of old.heads.values()) (h as ImageBitmap).close?.();
+    free(old);
   }
+  // Only the front shows a face's moods (emotes play facing you).
+  const moods: readonly Mood[] = view === "down" ? EMOTE_MOODS : ["normal"];
   const flat = spritesFlatOnly();
   const tinted = !!colour && !wornArt(id, look);
   const k = spriteScale(
@@ -253,16 +293,13 @@ export function plazaRig(
     const svgOf = (part: CreaturePart, mood: Mood, box: number[]) => {
       let r = render.get(mood);
       if (!r)
-        render.set(
-          mood,
-          (r = creatureSvgRenderer(id, "down", mood, look, flat)),
-        );
+        render.set(mood, (r = creatureSvgRenderer(id, view, mood, look, flat)));
       const svg = r(part, box.join(" "));
       return tinted && part !== "eyes" ? recolour(svg, part, colour!) : svg;
     };
-    for (const part of ORDER) {
+    for (const part of view === "down" ? ORDER : profilePartOrder(view, id)) {
       if (!have.has(part)) continue;
-      const l = partLayout(id, part, "down", look);
+      const l = partLayout(id, part, view, look);
       const [bx, by, bw, bh] = l.box;
       const p: RigPart = {
         part,
@@ -292,7 +329,7 @@ export function plazaRig(
           });
       };
       if (part === "eyes")
-        for (const mood of EMOTE_MOODS)
+        for (const mood of moods)
           jobs.push({
             svg: svgOf("eyes", mood, l.box),
             w: bw,
@@ -323,65 +360,84 @@ export function plazaRig(
       if (rig.dropped) return;
       // Parts that paint nothing (no tail, no wings) are left out.
       const painted = rig.parts.filter((p) => p.image);
-      // The head and all it carries (ears, eyes, crest, hat) never move
-      // apart in an emote: one picture for each face (mood), so a fighter
-      // is nine pictures, not thirteen, to draw.
-      const face = painted.filter((p) => FACE.includes(p.part)),
-        head = face.find((p) => p.part === "head"),
-        eyesPart = face.find((p) => p.part === "eyes");
+      const head = painted.find((p) => p.part === "head"),
+        eyesPart = painted.find((p) => p.part === "eyes");
       const rect = (p: RigPart, d?: NonNullable<Painted>) =>
         d
           ? ([p.bx + d.x, p.by + d.y, d.w, d.h, d.image] as const)
           : ([p.bx + p.ix, p.by + p.iy, p.iw, p.ih, p.image!] as const);
-      const parts = painted.filter((p) => !FACE.includes(p.part));
-      if (head) {
+      // What the head carries and never moves apart from it (the eyes, a
+      // crest, a hat) is painted together with it, one picture for each
+      // face (mood): each run of them in the drawing order is one picture,
+      // so the order (and so the sprite) stays as it was. The ears turn on
+      // their own roots, so they stay pieces, carried by the head.
+      const merge = async (run: RigPart[]): Promise<RigPart> => {
+        const withEyes = run.includes(eyesPart!);
         const all = [
-          ...face.filter((p) => p !== eyesPart).map((p) => rect(p)),
-          ...(eyesPart
-            ? [...rig.eyes.values()].map((d) => rect(eyesPart, d))
+          ...run.filter((p) => p !== eyesPart).map((p) => rect(p)),
+          ...(withEyes
+            ? [...rig.eyes.values()].map((d) => rect(eyesPart!, d))
             : []),
         ];
         const ux = Math.min(...all.map((r) => r[0])),
           uy = Math.min(...all.map((r) => r[1])),
           uw = Math.max(...all.map((r) => r[0] + r[2])) - ux,
           uh = Math.max(...all.map((r) => r[1] + r[3])) - uy;
-        for (const mood of EMOTE_MOODS) {
+        const faces = new Map<Mood, CanvasImageSource>();
+        for (const mood of withEyes ? moods : (["normal"] as const)) {
           const eyes = rig.eyes.get(mood);
-          if (eyesPart && !eyes) continue;
+          if (withEyes && !eyes) continue;
           const c = document.createElement("canvas");
           c.width = Math.ceil(uw * k);
           c.height = Math.ceil(uh * k);
           const g = c.getContext("2d")!;
-          for (const p of face) {
+          for (const p of run) {
             const [x, y, w, h, im] = rect(p, p === eyesPart ? eyes : undefined);
             g.drawImage(im, (x - ux) * k, (y - uy) * k, w * k, h * k);
           }
-          rig.heads.set(mood, await handOver(c));
+          faces.set(mood, await handOver(c));
         }
-        for (const p of face) (p.image as HTMLCanvasElement).width = 0;
-        for (const e of rig.eyes.values())
-          (e.image as HTMLCanvasElement).width = 0;
-        rig.eyes.clear();
-        parts.splice(parts.findIndex((p) => p.part === "scarf") >>> 0, 0, {
-          ...head,
-          image: rig.heads.get("normal") ?? null,
+        for (const p of run) (p.image as HTMLCanvasElement).width = 0;
+        return {
+          ...head!,
+          image: faces.get("normal") ?? null,
+          faces,
           bx: 0,
           by: 0,
           ix: ux,
           iy: uy,
           iw: uw,
           ih: uh,
-        });
+          hx: head!.jx,
+          hy: head!.jy,
+        };
+      };
+      const out: RigPart[] = [];
+      let run: RigPart[] = [];
+      const flush = async () => {
+        if (run.length) out.push(await merge(run));
+        run = [];
+      };
+      for (const p of painted) {
+        if (head && FACE.includes(p.part) && !EARS.includes(p.part)) {
+          run.push(p);
+          continue;
+        }
+        await flush();
+        if (head && EARS.includes(p.part)) {
+          p.hx = head.jx;
+          p.hy = head.jy;
+        }
+        p.image = await handOver(p.image as HTMLCanvasElement);
+        out.push(p);
       }
-      await Promise.all(
-        parts
-          .filter((p) => p.part !== "head")
-          .map(async (p) => {
-            p.image = await handOver(p.image as HTMLCanvasElement);
-          }),
-      );
-      rig.parts = parts.filter((p) => p.image);
+      await flush();
+      for (const e of rig.eyes.values())
+        (e.image as HTMLCanvasElement).width = 0;
+      rig.eyes.clear();
+      rig.parts = out.filter((p) => p.image);
       rig.ready = !rig.dropped;
+      if (rig.dropped) free(rig);
     });
   });
   next();
@@ -392,11 +448,7 @@ export function plazaRigsRunning(on: boolean) {
   stopped = !on;
   if (on) return next();
   steps.length = 0;
-  for (const r of rigs.values()) {
-    r.dropped = true;
-    for (const p of r.parts) (p.image as ImageBitmap | null)?.close?.();
-    for (const h of r.heads.values()) (h as ImageBitmap).close?.();
-  }
+  for (const r of rigs.values()) free(r);
   rigs.clear();
 }
 
@@ -442,22 +494,27 @@ export function drawPlazaRig(
     g.translate(0, -mid);
   }
   for (const p of rig.parts) {
-    const im =
-      p.part === "head" ? (rig.heads.get(pose.mood) ?? p.image) : p.image;
+    const im = p.faces ? (p.faces.get(pose.mood) ?? p.image) : p.image;
     if (!im) continue;
     g.save();
-    if (p.part === "head") {
+    if (p.hx !== undefined) {
       // The head and all it carries: where the squashed body puts the neck
       // (sunk a little, never lifted), turned, never squashed
-      // (keepHeadRigid).
-      g.translate(tx(p.jx) * pose.sx, (ty(p.jy) + pose.sink * R) * pose.sy);
+      // (keepHeadRigid). An ear then turns on its own root.
+      g.translate(tx(p.hx) * pose.sx, (ty(p.hy!) + pose.sink * R) * pose.sy);
       if (pose.head) g.rotate(pose.head);
+      if (p.part !== "head") {
+        g.translate((p.jx - p.hx) * A, (p.jy - p.hy!) * Ay);
+        if (pose.ears) g.rotate(pose.ears);
+      }
     } else {
       g.scale(pose.sx, pose.sy);
       const lift =
         p.part === "legL" ? pose.liftL : p.part === "legR" ? pose.liftR : 0;
       g.translate(tx(p.jx), ty(p.jy) - lift * R);
-      const turn = p.part === "scarf" ? 0 : pose[p.part as EmoteJoint];
+      let turn = p.part === "scarf" ? 0 : (pose[p.part as EmoteJoint] ?? 0);
+      if (rig.mirrorArms && (p.part === "armL" || p.part === "armR"))
+        turn = -turn;
       if (turn) g.rotate(turn);
       if (p.part === "wings" && pose.flap) g.scale(1 + pose.flap, 1);
     }
