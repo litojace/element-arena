@@ -128,7 +128,8 @@ for (const size of SIZES) {
           return { w: r.width, h: r.height };
         }),
       );
-      expect(rail).toHaveLength(6);
+      // Five: Raids opens from PLAY since 6 Dec 2026.
+      expect(rail).toHaveLength(5);
       for (const r of rail)
         expect(Math.min(r.w, r.h)).toBeGreaterThanOrEqual(44);
       // The cards don't run under the notice above the stage.

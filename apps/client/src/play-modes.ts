@@ -210,7 +210,7 @@ export function playModesBody(o: PlayModesOptions, tab: PlayTab) {
   const raid = (line: string) =>
     tile("raid", "bestiary", t("hub.modes.raid"), line, o, tab);
   const spire = (line: string) =>
-    tile("spire", "leaderboard", t("hub.modes.spire"), line, o, tab);
+    tile("spire", "spire", t("hub.modes.spire"), line, o, tab);
   const room = tile(
     "room",
     "enter",
