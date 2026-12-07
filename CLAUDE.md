@@ -624,6 +624,17 @@ specs)`): wait for it to be green too, since CI's renderer is far slower
   "🔴 SỬA MAIN ĐỎ (#<issue> → PR #<fix>) · <its own task>", so the owner
   sees at a glance who is on it. Once the issue is closed after that
   green run, rename it back to its own task.
+  **A fresh session fixes main** (owner, 7 Dec): when the issue opens,
+  the coordinator (or the first session that sees it, if none) starts a
+  new session for it with `create_session`, model `fable`, effort
+  `medium`, whose one task is to find the cause and fix it at the root
+  (a test loosened or rerun only when the record shows the game is
+  right). It takes the 🔴 title, says on the issue that it owns the fix,
+  and talks with the sessions whose PRs are suspects: they answer its
+  questions and measure on request, but don't open competing fixes.
+  When this account is near its usage limit (a session's
+  `rate_limit_info` reads `allowed_warning` or worse), ask the owner's
+  other account to take it instead, in a comment on the issue.
 - Say the lane and its reasons in the PR description. Once the lane says a
   merge is safe, the session that owns the PR merges it (see "Claude
   sessions run this repo" above); no one waits for the owner to ask.
