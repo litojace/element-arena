@@ -468,8 +468,14 @@ export const PET_MOVES: Record<
     tap: readonly PetTrick[];
     /** Its power going off in a match. */
     power: PetTrick;
-    /** Now and then while it waits (the Lobby, the Shop's stage). */
+    /** Now and then while it waits (the Lobby). */
     show: readonly PetTrick[];
+    /**
+     * Its hello, once, when it is picked on the Shop's or the Pets tab's
+     * stage, and again on a tap there (owner, 7 Dec: "chỉ cần 1 hành động
+     * chào của riêng từng pet lúc bấm chọn là đc rồi").
+     */
+    greet: PetTrick;
   }
 > = {
   sproutling: {
@@ -478,6 +484,8 @@ export const PET_MOVES: Record<
     tap: ["hop", "cheer", "giggle"],
     power: "cheer",
     show: ["hop", "giggle", "love", "cheer"],
+    // A bright little leap, leaves up: hi!
+    greet: "cheer",
   },
   quillpup: {
     stride: 1.15,
@@ -485,6 +493,8 @@ export const PET_MOVES: Record<
     tap: ["curl", "shake", "sniff"],
     power: "curl",
     show: ["sniff", "curl", "shake", "giggle"],
+    // A bouncy little hop, quills up: hi!
+    greet: "hop",
   },
   shellkin: {
     stride: 2.4,
@@ -492,6 +502,8 @@ export const PET_MOVES: Record<
     tap: ["tuck", "love", "sniff"],
     power: "tuck",
     show: ["tuck", "sniff", "love"],
+    // Shy, then sweet: a heart.
+    greet: "love",
   },
 };
 /**

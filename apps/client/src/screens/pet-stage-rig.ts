@@ -3,9 +3,12 @@
  * (owner, 5 Dec 2026: "trong shop pet cứng đờ, tay chân body mắt mũi bộ
  * phận cơ thể ko cử động được sinh động như ở ngoài plaza"). The same rig
  * (pets/pet-rig.ts) and the same painted parts (pets/pet-paint.ts): it
- * breathes, blinks, looks about and fidgets; now and then it does a little
- * trick, and a flier (Sproutling, Quillpup) takes off for a moment and
- * lands again (pets/pet-gait.ts). It faces you: never a turn to its side.
+ * breathes, blinks, looks about and fidgets, a flier (Sproutling) hovering
+ * (pets/pet-gait.ts). Picked, it says hello once, its species' own greeting
+ * (PET_MOVES greet), and again on a tap; nothing else plays of itself
+ * (owner, 7 Dec: "ko cần show tất cả hành động của pet ở trong shop/pet
+ * của bạn đâu, chỉ cần 1 hành động chào của riêng từng pet lúc bấm chọn là
+ * đc rồi"). It faces you: never a turn to its side.
  *
  * A canvas over the stage's svg, which keeps its glow, particles and label
  * and hides its own figure and shadow once the parts are painted (until
@@ -50,26 +53,13 @@ export const RIG_CANVAS_CLASS = "pet-stage-rig";
 export const RIG_HEADROOM = 48;
 /** Art units per Plaza px (a pet's box there is 52 px): the same hop and flight. */
 const UNITS_PER_PX = 100 / (52 * PET_FOLLOW_SCALE);
-/** Seconds between its acts (a turn, a trick, a flight). */
-export const STAGE_ACT_EVERY: readonly [number, number] = [4, 7];
-
-/** What it does next on the stage. */
+/** What visual tests can have it do on the stage. */
 export type StageAct =
   { kind: "trick"; trick: PetTrick } | { kind: "fly"; seconds: number };
 
-/**
- * Its acts in turn, its species' own (pets/pet-rig.ts PET_MOVES): a
- * Sproutling's hop and cheer, and a quick flight up and back to its hover;
- * a Quillpup curling into a ball and shaking it off; a Shellkin tucking
- * into its shell. It faces you: never a turn to its side (owner, 6 Dec).
- */
-export function stageActs(skin: PetSkin, flies: boolean): StageAct[] {
-  const acts: StageAct[] = PET_MOVES[skin.species].show.map((trick) => ({
-    kind: "trick",
-    trick,
-  }));
-  if (flies) acts.splice(1, 0, { kind: "fly", seconds: 1.8 });
-  return acts;
+/** Its hello on the stage: its species' own (pets/pet-rig.ts PET_MOVES). */
+export function stageGreeting(skin: PetSkin): PetTrick {
+  return PET_MOVES[skin.species].greet;
 }
 
 interface StageEnv {
@@ -90,10 +80,9 @@ export function createPetStageRig(env: StageEnv) {
   let parts: PetParts | null = null;
   let anim: PetAnimator | null = null;
   let gait: PetGait | null = null;
-  let acts: StageAct[] = [];
-  let actN = 0;
-  let actIn = 0;
   let flyT = 0;
+  /** Hellos so far for this skin (tests). */
+  let greets = 0;
   let trick: PetTrick | null = null;
   let trickT = 0;
   let raf = 0;
@@ -128,11 +117,32 @@ export function createPetStageRig(env: StageEnv) {
     trick = t;
     trickT = PET_TRICK_SECONDS[t];
   }
-  function act(a = acts[actN++ % acts.length]) {
-    if (!a) return;
+  function act(a: StageAct) {
     if (a.kind === "fly") flyT = a.seconds;
     else play(a.trick);
   }
+  /** Its hello: once when picked, again on a tap, never over another. */
+  function greet() {
+    if (!skin || !parts || trick || flyT) return;
+    greets++;
+    play(stageGreeting(skin));
+  }
+  /**
+   * A tap on its stage, or on its own tile again: hello again. (The stage's
+   * pet itself lets taps through to the stage: themes/poster/pets.css.)
+   */
+  function onTap(e: Event) {
+    const el = e.target instanceof Element ? e.target : null;
+    if (!el || !svg || !skin) return;
+    const tile = el.closest("[data-pet-skin]");
+    const again =
+      tile && !svg.contains(tile)
+        ? tile.getAttribute("data-pet-skin") === skin.id
+        : !el.closest("button, a, input, select") &&
+          el.closest(".pet-stage") === svg.closest(".pet-stage");
+    if (again) greet();
+  }
+  document.addEventListener("click", onTap);
   function frame(now: number) {
     raf = 0;
     if (stopped || !svg?.isConnected || !anim || !parts || !g || !canvas)
@@ -145,20 +155,11 @@ export function createPetStageRig(env: StageEnv) {
     const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
     last = now;
     const t = now / 1000;
-    // Its acts: one every few seconds, none over another.
+    // Its hello plays out; then it only breathes and looks about.
     flyT = Math.max(0, flyT - dt);
     if (trickT > 0) {
       trickT = Math.max(0, trickT - dt);
       if (!trickT) trick = null;
-    }
-    if (!flyT && !trick && gait!.flight < 0.05) {
-      actIn -= dt;
-      if (actIn <= 0) {
-        act();
-        actIn =
-          STAGE_ACT_EVERY[0] +
-          Math.random() * (STAGE_ACT_EVERY[1] - STAGE_ACT_EVERY[0]);
-      }
     }
     gait!.step(flyT > 0, dt);
     const p = trick ? 1 - trickT / PET_TRICK_SECONDS[trick] : 0;
@@ -242,9 +243,10 @@ export function createPetStageRig(env: StageEnv) {
         need: px / 100,
         view: anim?.view ?? null,
         trick,
+        greets,
       }),
-      /** Its acts wait this long (s) before the next. */
-      hold: (seconds: number) => (actIn = seconds),
+      /** Tapped: hello again. */
+      greet: () => greet(),
     };
   return {
     /** After each render: a new skin on the stage gets its own rig. */
@@ -273,9 +275,7 @@ export function createPetStageRig(env: StageEnv) {
       skin = s;
       anim = new PetAnimator(s, ++seed);
       gait = new PetGait(s);
-      acts = stageActs(s, gait.flies);
-      actN = 0;
-      actIn = 1.2;
+      greets = 0;
       flyT = trickT = 0;
       trick = null;
       last = 0;
@@ -295,9 +295,8 @@ export function createPetStageRig(env: StageEnv) {
         paintedRes = res;
         anim!.reset(false, "front");
         svg!.classList.add(RIGGED_CLASS);
-        // A skin picked: its first tap move at once, so a tap shows it
-        // moving.
-        play(PET_MOVES[s.species].tap[0]!);
+        // A skin picked: its hello at once.
+        greet();
         raf = requestAnimationFrame(frame);
       });
     },
@@ -307,6 +306,7 @@ export function createPetStageRig(env: StageEnv) {
     },
     stop() {
       stopped = true;
+      document.removeEventListener("click", onTap);
       teardown();
     },
   };
