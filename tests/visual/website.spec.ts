@@ -357,8 +357,9 @@ test.describe("website", () => {
       expect(screens).toBeLessThanOrEqual(most);
     });
 
-  // Each "New" link opens its tab and brings it into view: pets, dens and
-  // the heritage sets in the Shop, the Weekend Cup in Ways to play.
+  // Each "New" link opens its tab and brings it into view: pets and the
+  // heritage sets in the Shop, Roulette's Free-for-all and the Weekend Cup
+  // in Ways to play.
   for (const [w, h] of [
     [390, 844],
     [844, 390],
@@ -369,7 +370,7 @@ test.describe("website", () => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.setViewportSize({ width: w, height: h });
       await openSite(page);
-      for (const id of ["pets", "dens", "heritage", "cup"]) {
+      for (const id of ["ffa", "pets", "heritage", "cup"]) {
         await page.locator(`.new-list a[href="#${id}"]`).click();
         const panel = page.locator(`#${id}`);
         await expect(panel).toBeVisible();
