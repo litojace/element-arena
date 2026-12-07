@@ -77,6 +77,9 @@ for (const size of SIZES)
             Number((host as HTMLElement).style.getPropertyValue(k) || 0),
           ),
           frame: svg.getAttribute("viewBox"),
+          ground: Number(
+            svg.querySelector(".fighter-shadow")!.getAttribute("cy"),
+          ),
         };
       }, art);
       // Room around the fighter for its moves (lobbyPad's `moves`).
@@ -92,7 +95,12 @@ for (const size of SIZES)
       boxes.canvas.forEach((v, i) =>
         expect(Math.abs(v - (want as number[])[i])).toBeLessThanOrEqual(1),
       );
-      expect(boxes.frame).toBe("-20 -40 240 250");
+      // The rig's frame (-20 -40 240 250), raised onto the Lobby's floor
+      // line (93.07% down the 202-unit box: ground.ts LOBBY_FLOOR_Y) by how
+      // far this fighter's ground lies from it (fighter-art.ts stageLift).
+      const [fx, fy, fw, fh] = boxes.frame!.split(" ").map(Number);
+      expect([fx, fw, fh]).toEqual([-20, 240, 250]);
+      expect(fy + 40).toBeCloseTo(boxes.ground - (0.9307 * 202 - 12), 2);
       // The still fighter steps aside once the rig is drawn (no double fighter).
       expect(
         await page.evaluate(

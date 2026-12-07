@@ -80,10 +80,12 @@ async function feetOffset(
 ) {
   // From 40 units above the line to 20 below: the feet, not the head.
   const top = Math.round(line - 40 * unit);
+  const vw = page.viewportSize()!.width;
+  const x = Math.max(0, Math.round(box.x));
   const clip = {
-    x: Math.round(box.x),
+    x,
     y: top,
-    width: Math.round(box.w),
+    width: Math.min(vw, Math.round(box.x + box.w)) - x,
     height: Math.round(60 * unit),
   };
   const tag = await page.addStyleTag({ content: alone(canvas) });
@@ -267,3 +269,125 @@ test("on the Shop's stage every champion's feet stand on the rings' centre", asy
     await context.close();
   }
 });
+
+/** A full room, tall and flying friends in it (owner, 7 Dec: in a room of
+ * four, Bo sank below the others' line). */
+const ME = "11111111-1111-4111-8111-111111111111";
+const ROOM = [
+  {
+    id: "22222222-2222-4222-8222-222222222222",
+    name: "Juno",
+    character: "halcyra",
+  },
+  {
+    id: "33333333-3333-4333-8333-333333333333",
+    name: "Mika",
+    character: "glacelle",
+  },
+  {
+    id: "44444444-4444-4444-8444-444444444444",
+    name: "Bo",
+    character: "shadopus",
+  },
+];
+for (const [w, h] of [
+  [1440, 900],
+  [667, 375],
+] as const)
+  test(`in a room of four at ${w}x${h} every seat's shadow lies on one line, every champion's feet on its own`, async ({
+    browser,
+  }) => {
+    test.setTimeout(180_000);
+    const context = await browser.newContext({
+      viewport: { width: w, height: h },
+      isMobile: w < 1000,
+      hasTouch: w < 1000,
+    });
+    try {
+      const page = await context.newPage();
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await openLobby(page);
+      await page.evaluate(
+        ([me, friends]) =>
+          (window as any).__sock.fire("party", {
+            code: "PARTY4",
+            leader: me,
+            members: [
+              { id: me, name: "tester", character: "wombolder" },
+              ...friends,
+            ],
+          }),
+        [ME, ROOM] as const,
+      );
+      const seats = [
+        {
+          art: "#lobby-fighter-art",
+          floor: "#lobby-fighter > .lobby-floor",
+        },
+        ...ROOM.map((_, i) => ({
+          art: `#lobby-slot-${i} .lobby-member-art`,
+          floor: `#lobby-slot-${i} .lobby-podium`,
+        })),
+      ];
+      for (const s of seats)
+        await expect(page.locator(s.art)).toHaveClass(/is-ready/, {
+          timeout: 40_000,
+        });
+      await page.waitForTimeout(800);
+      const lines: number[] = [];
+      const problems: string[] = [];
+      const seen = new Map<string, number>();
+      for (const s of seats) {
+        const g = await page.evaluate(
+          ([art, floor]) => {
+            const f = document.querySelector(floor)!.getBoundingClientRect();
+            const a = document.querySelector<HTMLElement>(art)!;
+            const shadow = a
+              .querySelector(".fighter-shadow")!
+              .getBoundingClientRect();
+            const box = a.getBoundingClientRect();
+            return {
+              id: a.dataset.previewChampion!,
+              floorY: f.y + f.height / 2,
+              shadowY: shadow.y + shadow.height / 2,
+              shadowRx: shadow.width / 2,
+              x: box.x - box.width * 0.1,
+              w: box.width * 1.2,
+            };
+          },
+          [s.art, s.floor] as const,
+        );
+        lines.push(g.floorY);
+        expect
+          .soft(
+            Math.abs(g.floorY - g.shadowY),
+            `${g.id}: its shadow on its seat's`,
+          )
+          .toBeLessThan(1.5);
+        const unit = g.shadowRx / footprint(g.id as never);
+        judge(
+          `Room ${w}`,
+          seen,
+          problems,
+          g.id,
+          await feetOffset(
+            page,
+            `${s.art} > canvas`,
+            g.floorY,
+            unit,
+            g,
+            `room-${w}-${g.id}`,
+          ),
+        );
+      }
+      console.log(
+        [...seen].map(([id, v]) => `room${w} ${id} ${v.toFixed(2)}`).join("\n"),
+      );
+      expect(new Set(seen.keys()).size).toBe(4);
+      // Every seat's shadow on one line (the names and pets stand on it too).
+      expect(Math.max(...lines) - Math.min(...lines)).toBeLessThanOrEqual(1);
+      expect(problems).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  });

@@ -70,9 +70,23 @@ for (const size of SIZES)
         const host = document.querySelector(".fit-stage .shop-live-stage")!;
         const svg = host.querySelector(":scope > .stage-light");
         const still = host.querySelector(".shop-preview-fallback > svg");
+        // The still fighter is raised onto the light's floor line (y 172,
+        // ground.ts STAGE_FLOOR_Y) by how far its own ground lies from it
+        // (fighter-art.ts stageLift): the same frame, moved by that much.
+        const box = (e: Element | null | undefined) =>
+          (e?.getAttribute("viewBox") ?? "").split(/[\s,]+/).map(Number);
+        const [a, b] = [box(svg), box(still)];
+        const ground = Number(
+          still?.querySelector(".fighter-shadow")?.getAttribute("cy"),
+        );
         return {
           shown: !!svg && getComputedStyle(svg).display !== "none",
-          same: svg?.getAttribute("viewBox") === still?.getAttribute("viewBox"),
+          same:
+            a.length === 4 &&
+            a[0] === b[0] &&
+            a[2] === b[2] &&
+            a[3] === b[3] &&
+            Math.abs(b[1] - a[1] - (ground - 172)) < 0.01,
         };
       });
       expect(light).toEqual({ shown: true, same: true });

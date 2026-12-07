@@ -270,12 +270,7 @@ export function mountShopPreview(
     // The still fighter is raised onto the light's floor as the rig is
     // (fighter-art.ts stageLift); the light stays.
     if (!selection) {
-      const frame = previewViewBox(
-        action,
-        viewportHeight,
-        topBand,
-        sideZoom(),
-      );
+      const frame = previewViewBox(action, viewportHeight, topBand, sideZoom());
       host
         .querySelector(":scope > .stage-light")
         ?.setAttribute("viewBox", frame);
@@ -753,7 +748,11 @@ export function mountShopPreview(
         rig.trigger("skill3", clock, 1300);
         ultimateCast = { rig, cycle };
       }
-      const { x, y } = framing;
+      // Raised or lowered onto the stage's floor line (fighter-art.ts
+      // stageLift), as its still art is: the rig draws an art unit at half
+      // the framing's scale.
+      const { x } = framing,
+        y = framing.y - (raise() * framing.scale) / 2;
       const pose: AnimationPose = {
         hp: 100,
         speed: 0,
@@ -791,7 +790,7 @@ export function mountShopPreview(
         lift = 0;
       } else {
         // The Shop's stage: the same ground point and footprint.
-        auraY += ((groundDrop(champion) - raise()) * framing.scale) / 2;
+        auraY += (groundDrop(champion) * framing.scale) / 2;
         auraScale *= menuFootprintScale(champion);
       }
       this.aura.setScale(auraScale);
@@ -813,17 +812,7 @@ export function mountShopPreview(
       // The Lobby's canvas edges: particles fade out before them.
       rig.fadeBounds = lobbyBounds;
       rig.root.setScale(framing.scale);
-      // Raised or lowered onto the stage's floor line (fighter-art.ts
-      // stageLift), as its still art is: the rig draws an art unit at half
-      // the framing's scale.
-      rig.render(
-        pose,
-        x,
-        y - (raise() * framing.scale) / 2,
-        clock,
-        1,
-        paused && motion.matches,
-      );
+      rig.render(pose, x, y, clock, 1, paused && motion.matches);
       if (!drawn) {
         drawn = true;
         const selected = revision;
