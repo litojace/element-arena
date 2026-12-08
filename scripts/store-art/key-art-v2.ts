@@ -6,16 +6,79 @@
  * middle, each acting out its move with its own limbs; two more champions fight
  * further back, out of focus.
  */
-import type { CharacterId } from "../../packages/shared/src/index";
+import type { ArenaId, CharacterId } from "../../packages/shared/src/index";
 import { ARENAS, CHARACTERS } from "../../packages/shared/src/index";
 import { creatureSvg, type Mood } from "../../apps/client/src/creature-design";
 import { token } from "../app-store/compose";
 import { posedSvg, type Pose } from "./pose";
 import type { Format } from "./creative-assets";
 
-/** The court under the fight, by its id in packages/shared. */
-export const COURT = "tide-pools" as const;
-export const COURT_NAME = ARENAS[COURT].name; // "Lily Marsh"
+/**
+ * One option for the key art: the court (an ArenaId), the duel in front
+ * (left casts a stream, right throws a wave, each in its element's colour)
+ * and the two fighting further back. v2 is the first; v3 to v5 are more
+ * options for the owner to compare (header and search only).
+ */
+export type Scene = {
+  court: ArenaId;
+  left: CharacterId;
+  right: CharacterId;
+  back: [CharacterId, CharacterId];
+  /** Changes to the shared lunge for a champion with a prop (a hammer). */
+  leftPose?: Pose;
+  rightPose?: Pose;
+  /** World y of the heroes' line, when the default lands on a block. */
+  line?: number;
+};
+export const SCENES: Record<string, Scene> = {
+  v2: {
+    court: "tide-pools",
+    left: "cindrake",
+    right: "tidefin",
+    back: ["pangrove", "duskveil"],
+  },
+  v3: {
+    court: "neon-rooftop",
+    left: "voltkit",
+    right: "shadopus",
+    back: ["coilemur", "astrabun"],
+  },
+  // Astrabun winds its hammer up behind its head as it casts.
+  v4: {
+    court: "classic",
+    left: "astrabun",
+    right: "pangrove",
+    back: ["halcyra", "glacelle"],
+    leftPose: { armR: 20 },
+    line: 560,
+  },
+  v5: {
+    court: "sandstorm-canyon",
+    left: "terradon",
+    right: "auralynx",
+    back: ["pyranda", "mossloth"],
+  },
+};
+export let COURT: ArenaId = "tide-pools";
+let FIRE: CharacterId = "cindrake";
+let WATER: CharacterId = "tidefin";
+let BACK: [CharacterId, CharacterId] = ["pangrove", "duskveil"];
+let LEFT_EXTRA: Pose = {};
+let LINE: number | undefined;
+let RIGHT_EXTRA: Pose = {};
+/** Pick the option the next artV2 / courtView call draws. */
+export function useScene(name: string) {
+  const s = SCENES[name];
+  if (!s) throw new Error(`no scene ${name}`);
+  COURT = s.court;
+  FIRE = s.left;
+  WATER = s.right;
+  BACK = s.back;
+  LEFT_EXTRA = s.leftPose ?? {};
+  RIGHT_EXTRA = s.rightPose ?? {};
+  LINE = s.line;
+  return s;
+}
 
 const INK = token("ink");
 const PAPER = token("paper");
@@ -23,8 +86,6 @@ const GOLD = token("gold");
 const EL = (e: string) => token(`el-${e.toLowerCase()}`);
 const el = (id: CharacterId) => EL(CHARACTERS[id].element);
 
-const FIRE: CharacterId = "cindrake";
-const WATER: CharacterId = "tidefin";
 /**
  * The moves, acted out with the rig's own joints (pose.ts): Cindrake lunges
  * in breathing fire, claws thrust forward, tail up; Tidefin swings its
@@ -49,8 +110,6 @@ const WATER_POSE: Pose = {
 };
 /** The two further back, casting at each other. */
 const BACK_POSE: Pose = { armL: 70, armR: 60, legL: 20, legR: -20, tail: -20 };
-/** Further back, out of focus. */
-const BACK: [CharacterId, CharacterId] = ["pangrove", "duskveil"];
 
 const n = (v: number) => v.toFixed(1);
 let scope = 0;
@@ -119,7 +178,7 @@ export function courtView(f: Format) {
     cx: s.x + s.w / 2,
     u: env("CV_U", narrow ? 640 : 800),
     y: s.y + S,
-    v: env("CV_V", narrow ? 560 : 770),
+    v: env("CV_V", LINE ?? (narrow ? 560 : 770)),
     scale: (env("CV_S", 3.2) * s.w) / 1600,
     fore: env("CV_F", 1.1),
   };
@@ -370,7 +429,7 @@ export function artV2(f: Format, court: string, guides = false) {
     fighter(FIRE, fire.x - big * 0.12, fire.y, big, {
       facing: "left",
       flip: true,
-      pose: FIRE_POSE,
+      pose: { ...FIRE_POSE, ...LEFT_EXTRA },
       rot: 10,
       blur: S * 0.012,
       opacity: 0.35,
@@ -379,7 +438,7 @@ export function artV2(f: Format, court: string, guides = false) {
     }),
     fighter(WATER, water.x + big * 0.12, water.y, big, {
       facing: "left",
-      pose: WATER_POSE,
+      pose: { ...WATER_POSE, ...RIGHT_EXTRA },
       rot: -10,
       blur: S * 0.012,
       opacity: 0.35,
@@ -394,14 +453,14 @@ export function artV2(f: Format, court: string, guides = false) {
       facing: "left",
       flip: true,
       mood: "focus",
-      pose: FIRE_POSE,
+      pose: { ...FIRE_POSE, ...LEFT_EXTRA },
       rot: 10,
       z: 6,
     }),
     fighter(WATER, water.x, water.y, big, {
       facing: "left",
       mood: "focus",
-      pose: WATER_POSE,
+      pose: { ...WATER_POSE, ...RIGHT_EXTRA },
       rot: -10,
       z: 6,
     }),

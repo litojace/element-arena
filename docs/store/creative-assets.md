@@ -61,6 +61,24 @@ Upload one version; the other is deleted from the repo once the owner picks.
   middle; the owner asked why it was there, so it is out: the duel reads
   clearer.)
 
+### More options: v3 to v5 (header and search only)
+
+The owner asked for more options, in the header and search sizes only
+(`<name>-v3.png` to `-v5.png`). They use the same renderer as v2, with
+another court and pair from `SCENES` in `scripts/store-art/key-art-v2.ts`:
+
+| Option | Court            | Duel                                    | Behind             |
+| ------ | ---------------- | --------------------------------------- | ------------------ |
+| v2     | Lily Marsh       | Cindrake (Fire) vs Tidefin (Water)      | Pangrove, Duskveil |
+| v3     | Neon Rooftop     | Voltkit (Electric) vs Shadopus (Shadow) | Coilemur, Astrabun |
+| v4     | Bamboo Dojo      | Astrabun (Psychic) vs Pangrove (Nature) | Halcyra, Glacelle  |
+| v5     | Sandstorm Canyon | Terradon (Earth) vs Auralynx (Aura)     | Pyranda, Mossloth  |
+
+The sky runs from the left hero's element colour to the right one's, and
+each cast takes its element's colour. Most champions' arms are small in
+profile, so their action is mostly the lean, the stride and the tail;
+Astrabun also winds its hammer up behind its head.
+
 ## What is in the picture (v1)
 
 Drawn from the game's own art, in vectors, so it is sharp at 5K:
@@ -87,6 +105,7 @@ element from `CHARACTERS`.
 ```bash
 npx tsx scripts/store-art/creative-assets.ts            # v2, all three, into docs/store/creative-assets/
 ART=v1 npx tsx scripts/store-art/creative-assets.ts     # v1
+ART=v3,v4,v5 npx tsx scripts/store-art/creative-assets.ts  # the other options (header and search)
 npx tsx scripts/store-art/creative-assets.ts header     # one
 GUIDES=1 OUT_DIR=/tmp/ca npx tsx scripts/store-art/creative-assets.ts   # with Apple's safe area drawn on
 ```

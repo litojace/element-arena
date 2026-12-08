@@ -16,7 +16,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium, type Browser } from "playwright";
-import { artV2, COURT, courtView } from "./key-art-v2";
+import { artV2, COURT, courtView, useScene } from "./key-art-v2";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { burst, champ, token, type Ctx } from "../app-store/compose";
@@ -387,7 +387,7 @@ async function paintCourt(browser: Browser, scale: number, view: object) {
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   const url = await page.evaluate(
     ([id, k, v]) => (window as any).paintCourtView(id, k, v) as string,
-    [COURT, scale, view] as const,
+    [COURT as string, scale, view] as const,
   );
   await page.close();
   return url;
@@ -403,23 +403,31 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
   });
-  for (const f of FORMATS) {
-    if (only.length && !only.includes(f.name)) continue;
-    const page = await browser.newPage({
-      viewport: { width: f.width, height: f.height },
-      deviceScaleFactor: 1,
-    });
-    const court = v1 ? "" : await paintCourt(browser, 2, courtView(f));
-    await page.setContent(v1 ? art(f, guides) : artV2(f, court, guides));
-    await page.waitForLoadState("load");
-    await page.evaluate(() =>
-      Promise.all([...document.images].map((i) => i.decode().catch(() => {}))),
-    );
-    const shot = await page.screenshot({ type: "png" });
-    const file = `${out}/${f.name}-${f.width}x${f.height}${v1 ? "" : "-v2"}${guides ? "-guides" : ""}.png`;
-    writeFileSync(file, toRgbPng(shot));
-    console.log(file);
-    await page.close();
+  // ART=v3,v4 draws those options (v3 to v5: header and search only).
+  const arts = v1 ? ["v1"] : (process.env.ART ?? "v2").split(",");
+  for (const a of arts) {
+    if (!v1) useScene(a);
+    for (const f of FORMATS) {
+      if (only.length && !only.includes(f.name)) continue;
+      if (a !== "v1" && a !== "v2" && f.name === "universal") continue;
+      const page = await browser.newPage({
+        viewport: { width: f.width, height: f.height },
+        deviceScaleFactor: 1,
+      });
+      const court = v1 ? "" : await paintCourt(browser, 2, courtView(f));
+      await page.setContent(v1 ? art(f, guides) : artV2(f, court, guides));
+      await page.waitForLoadState("load");
+      await page.evaluate(() =>
+        Promise.all(
+          [...document.images].map((i) => i.decode().catch(() => {})),
+        ),
+      );
+      const shot = await page.screenshot({ type: "png" });
+      const file = `${out}/${f.name}-${f.width}x${f.height}${v1 ? "" : `-${a}`}${guides ? "-guides" : ""}.png`;
+      writeFileSync(file, toRgbPng(shot));
+      console.log(file);
+      await page.close();
+    }
   }
   await browser.close();
 }
