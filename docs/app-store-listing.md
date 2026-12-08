@@ -354,7 +354,7 @@ token first (ios-app.md, "Account deletion and Apple"), as Apple asks
 ## 11. Checklist before Submit
 
 - [ ] Build uploaded from Xcode and processed in TestFlight (ios-app.md).
-- [ ] Screenshots: iPhone 6.9"/6.3" sets and the iPad 13" set (`pr-shots/app-store/` or the script).
+- [ ] Screenshots: the iPhone medium set (2622 × 1206, required) and the iPad 13" set (2752 × 2064, required), from the script ([app-store-screenshots.md](app-store-screenshots.md)). The iPhone large set is optional.
 - [ ] Name, subtitle, promotional text, description, keywords, What's New, URLs (above).
 - [ ] Category, copyright, content rights, age rating, Made for Kids: No.
 - [ ] App Privacy answered as in section 5, and the privacy policy updated (**OWNER**).

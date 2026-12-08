@@ -350,7 +350,7 @@ export const SHOTS: Shot[] = [
       return [
         `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%);z-index:1">`,
         // The danger zone on the arena floor, under the boss.
-        `<div style="position:absolute;left:${px((c.ipad ? 0.48 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.46 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
+        `<div style="position:absolute;left:${px((c.ipad ? 0.63 : 0.6) * c.width)};top:${px(0.7 * c.height)};width:${px((c.ipad ? 0.35 : 0.34) * c.width)};height:${px(0.24 * c.height)};border-radius:50%;background:repeating-linear-gradient(135deg, ${token("hot")}bb 0 ${px(1.4 * c.u)}, ${token("hot")}55 ${px(1.4 * c.u)} ${px(2.8 * c.u)});border:${px(0.7 * c.u)} solid ${token("hot")};box-shadow:0 0 ${px(4 * c.u)} ${token("hot")};z-index:2"></div>`,
         sticker(c, "Danger zone", {
           x: c.ipad ? 0.71 : 0.77,
           y: 0.69,
@@ -367,7 +367,7 @@ export const SHOTS: Shot[] = [
           ] as const
         ).map(([id, x, y], i) =>
           champ(c, id, {
-            x: c.ipad ? 0.5 + (x - 0.6) * 1.3 : x,
+            x: c.ipad ? 0.67 + (x - 0.64) : x,
             y,
             h: 15,
             facing: "down",
@@ -377,12 +377,12 @@ export const SHOTS: Shot[] = [
           }),
         ),
         screen(c, { x: 0.035, y: sy, w, tilt: -2.5 }),
-        logo(c, { x: 0.025, y: 0.01, h: 24 }),
+        logo(c, { x: 0.025, y: 0.01, h: c.ipad ? 16 : 24 }),
         headline(c, {
           text: "Squad up.\nBoss down.",
           kicker: "Co-op raids · 1–4 players",
           x: c.ipad ? 0.04 : 0.215,
-          y: c.ipad ? 0.21 : 0.06,
+          y: c.ipad ? 0.19 : 0.06,
           size: c.ipad ? 8 : 9.5,
         }),
         sticker(c, "7 giant bosses", {
@@ -401,9 +401,9 @@ export const SHOTS: Shot[] = [
     zoom: { z: 1.15, fx: 0.47, fy: 0.42 },
     color: "mode-duel",
     compose: (c) => {
-      const w = c.ipad ? 0.62 : 0.5;
+      const w = c.ipad ? 0.52 : 0.5;
       const x = (1 - w) / 2;
-      const y = c.ipad ? 0.26 : 0.17;
+      const y = c.ipad ? 0.2 : 0.17;
       const seam = `polygon(58% 0, 52% 38%, 57% 40%, 46% 100%, 100% 100%, 100% 0)`;
       return [
         `<div style="position:absolute;inset:0;background:linear-gradient(135deg, ${token("el-fire")}, color-mix(in srgb, ${token("el-fire")} 60%, ${INK}));-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 12%);z-index:1"></div>`,
@@ -430,12 +430,12 @@ export const SHOTS: Shot[] = [
           rot: -6,
           glow: token("el-water"),
         }),
-        `<div style="position:absolute;left:${px(0.5 * c.width)};top:${px((c.ipad ? 0.17 : 0.06) * c.height)};transform:translateX(-50%) rotate(-6deg);font:400 ${px(12 * c.u)}/1 Anton, sans-serif;color:${GOLD};-webkit-text-stroke:${px(1 * c.u)} ${INK};paint-order:stroke fill;text-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};z-index:9">VS</div>`,
+        `<div style="position:absolute;left:${px(0.5 * c.width)};top:${px((c.ipad ? 0.05 : 0.06) * c.height)};transform:translateX(-50%) rotate(-6deg);font:400 ${px(12 * c.u)}/1 Anton, sans-serif;color:${GOLD};-webkit-text-stroke:${px(1 * c.u)} ${INK};paint-order:stroke fill;text-shadow:${px(0.7 * c.u)} ${px(0.8 * c.u)} 0 ${INK};z-index:9">VS</div>`,
         headline(c, {
           text: "1v1 me, bestie",
           kicker: "Real-time duels",
           x: 0.5,
-          y: c.ipad ? 0.8 : 0.74,
+          y: c.ipad ? 0.76 : 0.74,
           align: "center",
           size: c.ipad ? 8.5 : 10.5,
           rot: -2,
@@ -592,12 +592,12 @@ export const SHOTS: Shot[] = [
     zoom: { z: 1.15, fx: 0.56, fy: 0.42 },
     color: "mode-ffa",
     compose: (c) => {
-      const w = c.ipad ? 0.58 : 0.48;
+      const w = c.ipad ? 0.5 : 0.48;
       const x = (1 - w) / 2;
-      const y = c.ipad ? 0.33 : 0.3;
+      const y = c.ipad ? 0.3 : 0.33;
       const cy = y + (w * 0.5 * c.width) / c.width;
       // The burst's place: FFA_BURST=A..E renders the options the owner
-      // picks from (A, the owner's pick: centred behind the screen, its points clear of the headline; B: wide behind the
+      // picks from (A, the owner's pick: centred on the screen, its points showing evenly above and below; B: wide behind the
       // whole screen; C: off to the right, by Sunbara; D: behind the
       // headline, with an ink core under its words; E: none).
       const pick = process.env.FFA_BURST ?? "A";
@@ -651,7 +651,11 @@ export const SHOTS: Shot[] = [
                 })
               : pick === "E"
                 ? []
-                : pair({ x: 0.5, y: cy, r: c.ipad ? 35 : 39 });
+                : pair({
+                    x: 0.5,
+                    y: cy + (c.ipad ? 0.035 : 0),
+                    r: c.ipad ? 38 : 40,
+                  });
       return [
         ...bursts,
         screen(c, { x, y, w, tilt: 1.5 }),
@@ -700,8 +704,8 @@ export const SHOTS: Shot[] = [
           size: c.ipad ? 7.5 : 9.5,
         }),
         sticker(c, "4 players", {
-          x: c.ipad ? 0.24 : 0.28,
-          y: c.ipad ? 0.3 : 0.29,
+          x: c.ipad ? 0.33 : 0.28,
+          y: c.ipad ? 0.27 : 0.29,
           rot: -10,
         }),
       ].join("");
@@ -834,7 +838,7 @@ export const SHOTS: Shot[] = [
         ["pyranda-harvest-moon", "Mythical", "r-mythic"],
       ];
       const w = c.ipad ? 0.46 : 0.4;
-      const step = c.ipad ? 0.12 : 0.135;
+      const step = c.ipad ? 0.14 : 0.135;
       const x0 = c.ipad ? 0.09 : 0.1;
       return [
         screen(c, { x: 1 - w - 0.035, y: c.ipad ? 0.12 : 0.1, w, tilt: 3 }),
