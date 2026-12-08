@@ -59,6 +59,7 @@ const parameter = () => ({
   linearRampToValueAtTime: vi.fn(),
   exponentialRampToValueAtTime: vi.fn(),
   cancelScheduledValues: vi.fn(),
+  setValueCurveAtTime: vi.fn(),
 });
 const node = () => ({
   gain: parameter(),
@@ -95,7 +96,12 @@ class FakeContext {
     contexts.push(this);
   }
   resume = vi.fn(async () => {});
-  createGain = node;
+  gains: ReturnType<typeof node>[] = [];
+  createGain = () => {
+    const n = node();
+    this.gains.push(n);
+    return n;
+  };
   createOscillator = () => {
     const n = node();
     this.oscillators.push(n);
@@ -288,5 +294,30 @@ describe("playing the recordings", () => {
     expect(playing(ctx)).toEqual(["lobby", "pvp"]);
     vi.advanceTimersByTime(1850);
     expect(lobby.stop).toHaveBeenCalled();
+  });
+  it("eases each background in over 2 s, and a result in at once", async () => {
+    const { audio, net, ctx } = manager();
+    const eased = () =>
+      ctx.gains.flatMap((g) => g.gain.setValueCurveAtTime.mock.calls);
+    expect(eased()).toHaveLength(0);
+    await net.finish("lobby");
+    // The Lobby at the first start: from silence to full, slowly at first.
+    expect(eased()).toHaveLength(1);
+    const [curve, at, seconds] = eased()[0] as [Float32Array, number, number];
+    expect([at, seconds]).toEqual([0, 2]);
+    expect(curve[0]).toBe(0);
+    expect(curve.at(-1)).toBeCloseTo(1);
+    expect(curve[8]).toBeLessThan(0.25);
+    audio.prepare(["victory"]);
+    await net.finish("victory");
+    audio.setTheme("victory");
+    expect(eased()).toHaveLength(1);
+    const quick = ctx.gains.flatMap(
+      (g) => g.gain.linearRampToValueAtTime.mock.calls,
+    );
+    expect(quick).toEqual([[1, ctx.currentTime + 0.12]]);
+    // Back to the Lobby after the result: eased in again.
+    audio.setTheme("lobby");
+    expect(eased()).toHaveLength(2);
   });
 });

@@ -35,6 +35,13 @@ const MIX = 1;
  * stands in (a decode under way usually lands within it).
  */
 const RECORDING_GRACE = 800;
+/** A background theme's fade-in, in seconds (owner, 8 Dec: "fade in nhẹ nhàng"). */
+const FADE_IN = 2;
+/** Its shape: slow at first, smooth into full (sin², 0 to 1). */
+const EASE_IN = Float32Array.from(
+  { length: 33 },
+  (_, i) => Math.sin(((i / 32) * Math.PI) / 2) ** 2,
+);
 /** The effects bus: a recipe peaking near 1 plays at this times the volume. */
 const SFX_GAIN = 0.52;
 /**
@@ -192,11 +199,19 @@ export class AudioManager {
       previousRecording = this.recording;
     this.scoreBus = ctx.createGain();
     const t = ctx.currentTime;
-    this.scoreBus.gain.setValueAtTime(0, t);
-    this.scoreBus.gain.linearRampToValueAtTime(
-      1,
-      t + (isResultTheme(theme) ? 0.12 : 1.1),
-    );
+    const rise = this.scoreBus.gain;
+    // A background eases in (owner, 8 Dec): at the first start (which
+    // waits for the first tap's unlock, as the clock does), into a match
+    // and back to the Lobby. This ramp is also the crossfade's way in.
+    if (isResultTheme(theme)) {
+      rise.setValueAtTime(0, t);
+      rise.linearRampToValueAtTime(1, t + 0.12);
+    } else if (rise.setValueCurveAtTime)
+      rise.setValueCurveAtTime(EASE_IN, t, FADE_IN);
+    else {
+      rise.setValueAtTime(0, t);
+      rise.linearRampToValueAtTime(1, t + FADE_IN);
+    }
     this.scoreBus.connect(this.musicBus!);
     this.synth = this.recording = undefined;
     if (buffer) this.recording = this.playRecording(theme, buffer, t);
