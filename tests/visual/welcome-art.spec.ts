@@ -71,25 +71,18 @@ test("the illustrated grips stay on the panel through resizes and form changes",
           voltkit: read("voltkit"),
           terradon: read("terradon"),
           reaction: read("reaction"),
-          // The wordmark's letters: each text run's own box (the
-          // heading's and its lines' boxes are wider than their words).
           heading: (() => {
-            const h = document.querySelector(".gate-intro #gate-title");
-            if (!h) return null;
-            const rects: DOMRect[] = [];
-            const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-            for (let n = walk.nextNode(); n; n = walk.nextNode()) {
-              if (!n.textContent?.trim()) continue;
-              const range = document.createRange();
-              range.selectNodeContents(n);
-              rects.push(...range.getClientRects());
-            }
-            if (!rects.length) return null;
+            // The wordmark picture (wordmark.ts) in the heading: its box is
+            // the logo's, with a few units of room round the ink.
+            const r = document
+              .querySelector(".gate-intro #gate-title > img.wordmark")
+              ?.getBoundingClientRect();
+            if (!r || !r.width) return null;
             return {
-              left: Math.min(...rects.map((r) => r.left)),
-              right: Math.max(...rects.map((r) => r.right)),
-              top: Math.min(...rects.map((r) => r.top)),
-              bottom: Math.max(...rects.map((r) => r.bottom)),
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
             };
           })(),
           menu: document
@@ -102,6 +95,8 @@ test("the illustrated grips stay on the panel through resizes and form changes",
       // These contact lines are measured on the source illustrations:
       // Voltkit's grip and the ground beneath Terradon and the reacting pair.
       const { card, stage, voltkit, terradon, reaction } = placement;
+      // Never a silent pass: the checks below need the wordmark measured.
+      expect(placement.heading, "the wordmark is measured").not.toBeNull();
       expect(stage).toEqual(card);
       expect(
         Math.abs(voltkit.x + voltkit.width * 0.835 - card.left),
