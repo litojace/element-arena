@@ -99,9 +99,13 @@ function approved(now) {
   return now >= Date.parse(a.sentAt) + 24 * HOUR;
 }
 
-/** Waits for Meta to fetch and process a container's media (a video takes a while). */
-async function ready(id, label) {
-  for (let i = 0; i < 60; i++) {
+/**
+ * Waits for Meta to fetch and process a container's media. A video takes a
+ * while: a Reel of a whole match (2 to 3 minutes, up to 80 MB) gets 20
+ * minutes, since giving up would leave it to the next run, hours later.
+ */
+async function ready(id, label, minutes = 5) {
+  for (let i = 0; i < minutes * 12; i++) {
     const { status_code, status } = await graph("GET", id, {
       fields: "status_code,status",
     });
@@ -110,7 +114,9 @@ async function ready(id, label) {
       throw new Error(`${label}: container ${status_code}: ${status}`);
     await new Promise((r) => setTimeout(r, 5000));
   }
-  throw new Error(`${label}: container still processing after 5 minutes`);
+  throw new Error(
+    `${label}: container still processing after ${minutes} minutes`,
+  );
 }
 
 /** The container for one item: its media fetched by Meta from mediaBase. */
@@ -146,7 +152,7 @@ async function container(item) {
         ? { media_type: "STORIES", image_url: base + item.image }
         : { image_url: base + item.image, caption: item.caption };
   const { id } = await graph("POST", `${IG}/media`, params);
-  return ready(id, item.id);
+  return ready(id, item.id, item.kind === "reel" ? 20 : 5);
 }
 
 async function due(dry) {

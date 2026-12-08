@@ -8,7 +8,7 @@
   "approval": {
     "sentAt": "2026-12-03T10:30:00Z",
     "approvedAt": "2026-12-03T10:30:00Z",
-    "note": "Owner, 3 Dec 2026: the game is now TussleTails; they renamed the account to @tussletails, archived every earlier post and asked for the plan to start again from scratch, timed sensibly. The full say given on 27 Nov (no paid ads) approves it. Updated 4 Dec (owner via the coordinator: show the game's changes and promote the new features; full say of 27 Nov): post 17 What's new now covers the 4 Dec update (Weekend Cup, pets, dens, five heritage sets, ultimates), new posts 20 Heritage sets (Tue 8 Dec) and 19 Pets (Thu 10 Dec) on free or freed evenings, and 12 The Plaza moved to Fri 18 Dec so its picture can be retaken with pets. No coin amounts, no dates beyond the plan's own. Updated 6 Dec, 7:30 PM PT (owner via the lead session: the six live posts showed the old PLAY button and older art; archive them all and repost them with new pictures): the six originals are marked replacedBy, and their reposts (repostOf) go out Mon 7 Dec 5:30 PM (welcome, duels, how to play) and Tue 8 Dec 5:30 PM (iPhone beta, roster, what's new), each only once the owner has archived its original in the app. What's new drops 'Tonight is the first Cup's last night'; its story moves to Tue 8 Dec 5:35 PM, after the repost. Updated 6 Dec, 9:35 PM PT (owner via the lead session): the owner archived welcome, duels, How to play and What's new, and keeps the roster and iPhone beta posts as they are, so their reposts are cancelled."
+    "note": "Owner, 3 Dec 2026: the game is now TussleTails; they renamed the account to @tussletails, archived every earlier post and asked for the plan to start again from scratch, timed sensibly. The full say given on 27 Nov (no paid ads) approves it. Updated 4 Dec (owner via the coordinator: show the game's changes and promote the new features; full say of 27 Nov): post 17 What's new now covers the 4 Dec update (Weekend Cup, pets, dens, five heritage sets, ultimates), new posts 20 Heritage sets (Tue 8 Dec) and 19 Pets (Thu 10 Dec) on free or freed evenings, and 12 The Plaza moved to Fri 18 Dec so its picture can be retaken with pets. No coin amounts, no dates beyond the plan's own. Updated 6 Dec, 7:30 PM PT (owner via the lead session: the six live posts showed the old PLAY button and older art; archive them all and repost them with new pictures): the six originals are marked replacedBy, and their reposts (repostOf) go out Mon 7 Dec 5:30 PM (welcome, duels, how to play) and Tue 8 Dec 5:30 PM (iPhone beta, roster, what's new), each only once the owner has archived its original in the app. What's new drops 'Tonight is the first Cup's last night'; its story moves to Tue 8 Dec 5:35 PM, after the repost. Updated 6 Dec, 9:35 PM PT (owner via the lead session): the owner archived welcome, duels, How to play and What's new, and keeps the roster and iPhone beta posts as they are, so their reposts are cancelled. Updated 8 Dec, 12 PM PT (owner via the lead session: 'ok làm theo đề xuất đi, đăng đi'): three full-match PvP Reels filmed in the phone view go out at 5:40 PM PT, the 2v2 on Wed 9 Dec in place of the 05-teams still, the free-for-all on Sun 13 Dec in place of the 07-free-for-all still, and the duel on Mon 21 Dec. The two stills are cancelled (not moved: they show the same modes as the Reels that replace them); their next-day stories stay, and the duel Reel gets the duels story on Tue 22 Dec."
   },
   "paused": false,
   "posts": [
@@ -192,11 +192,12 @@
       "image": "20-heritage-story.jpg"
     },
     {
-      "id": "05-teams",
+      "id": "21-teams-reel",
       "at": "2026-12-09T17:40:00-08:00",
-      "kind": "feed",
-      "image": "05-teams-feed.jpg",
-      "caption": "Better with a friend. 🤝\n\nTeam up in 2v2, stack your skills and wipe the other side. Just you and a friend? Party up and play 2v2 anyway: bots take the empty seats. Tag the friend you'd queue with.\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #multiplayer"
+      "kind": "reel",
+      "video": "21-teams-reel.mp4",
+      "cover": "21-teams-reel-cover.jpg",
+      "caption": "2v2, every second of it. 🤝\n\nCindrake and Shadopus vs Auralynx and Voltkit in the Sweet Kitchen. It's 2–2 going into the last round, the stove burners flaring under everyone's feet. Who takes it? Watch to the end.\n\nStick close to your partner: teammates side by side hit harder.\n\nFree in your browser on phone, tablet or computer. Link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #multiplayer"
     },
     {
       "id": "05-teams-story",
@@ -248,11 +249,12 @@
       "image": "13-friends-story.jpg"
     },
     {
-      "id": "07-free-for-all",
+      "id": "22-ffa-reel",
       "at": "2026-12-13T17:40:00-08:00",
-      "kind": "feed",
-      "image": "07-free-for-all-feed.jpg",
-      "caption": "Four fighters. One winner. 🏆\n\nEveryone against everyone in the Sweet Kitchen. Watch your back.\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #battlegame"
+      "kind": "reel",
+      "video": "22-ffa-reel.mp4",
+      "cover": "22-ffa-reel-cover.jpg",
+      "caption": "Four fighters. One frozen lake. No teammates. 🧊\n\nShadopus, Wombolder, Terradon and Pangrove, everyone against everyone on Frostbite Lake. The ice is slippery, so turn early, and the first to win 3 rounds takes it all. The full match, no cuts.\n\nWho are you betting on? 👇\n\nFree in your browser, link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #battlegame"
     },
     {
       "id": "07-free-for-all-story",
@@ -338,6 +340,20 @@
       "at": "2026-12-20T11:40:00-08:00",
       "kind": "story",
       "image": "09-spire-story.jpg"
+    },
+    {
+      "id": "23-duel-reel",
+      "at": "2026-12-21T17:40:00-08:00",
+      "kind": "reel",
+      "video": "23-duel-reel.mp4",
+      "cover": "23-duel-reel-cover.jpg",
+      "caption": "Terradon vs Voltkit. Best of five, no cuts. ⚡\n\nEarth against Electric on Lily Marsh, where the lily ponds slow you down and splash everyone out. It's 2–2 going into the last round. Who's your pick?\n\nFree in your browser on phone, tablet or computer. Link in bio.\n\n#TussleTails #pvp #indiegame #mobilegame #gamedev"
+    },
+    {
+      "id": "23-duel-reel-story",
+      "at": "2026-12-22T11:40:00-08:00",
+      "kind": "story",
+      "image": "02-duels-story.jpg"
     }
   ]
 }
