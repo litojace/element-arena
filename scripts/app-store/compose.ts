@@ -10,7 +10,7 @@
  * sizes are in u, a hundredth of its height, so one layout serves every
  * iPhone size. The iPad (4:3) adjusts a few through `ipad`.
  */
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { CHARACTERS, FIGHTER_IDS } from "../../packages/shared/src/index";
 import type { CharacterId } from "../../packages/shared/src/index";
 import {
@@ -49,10 +49,7 @@ const BARLOW = b64(
 const splash = (id: string) =>
   `data:image/webp;base64,${b64(`apps/client/src/art/raid-splash/${id}-lower.webp`)}`;
 
-/**
- * The logo's spot (shot 1). A new TUSSLETAILS wordmark may land: put its
- * SVG at scripts/app-store/wordmark.svg and it replaces the lettering.
- */
+/** The logo (shot 1): swap this file to change it everywhere. */
 const WORDMARK = "scripts/app-store/wordmark.svg";
 
 /** What one shot's layout gets. */
@@ -283,11 +280,13 @@ function token2(
   return `<svg viewBox="0 0 100 100" style="position:absolute;left:${px(o.x * c.width - s / 2)};top:${px(o.y * c.height - s / 2)};width:${px(s)};height:${px(s)};transform:rotate(${o.rot ?? 0}deg);overflow:visible;filter:drop-shadow(${px(0.6 * c.u)} ${px(0.7 * c.u)} 0 ${INK});z-index:10"><path d="${path}" fill="${o.fill}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></svg>`;
 }
 
+/**
+ * The TUSSLETAILS wordmark (owner, 8 Dec), drawn inline so it uses the
+ * page's Anton and Barlow; h in u.
+ */
 function logo(c: Ctx, o: { x: number; y: number; h: number }) {
   const h = o.h * c.u;
-  if (existsSync(WORDMARK))
-    return `<img src="data:image/svg+xml;base64,${b64(WORDMARK)}" style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};height:${px(h)};z-index:11">`;
-  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};font:400 ${px(h)}/1 Anton, sans-serif;letter-spacing:.03em;color:${GOLD};-webkit-text-stroke:${px(h * 0.12)} ${INK};paint-order:stroke fill;text-shadow:${px(h * 0.07)} ${px(h * 0.08)} 0 ${INK};z-index:11">TUSSLETAILS</div>`;
+  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};height:${px(h)};width:${px((h * 640) / 380)};z-index:11">${readFileSync(WORDMARK, "utf8").replace("<svg ", '<svg width="100%" height="100%" ')}</div>`;
 }
 
 /* ---------- the panorama ---------- */
@@ -356,8 +355,8 @@ export const SHOTS: Shot[] = [
     scene: "raid",
     color: "mode-raids",
     compose: (c) => {
-      const w = c.ipad ? 0.58 : 0.5;
-      const sy = c.ipad ? 0.46 : 0.45;
+      const w = c.ipad ? 0.56 : 0.44;
+      const sy = c.ipad ? 0.5 : 0.52;
       return [
         `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%);z-index:1">`,
         // The danger zone on the arena floor, under the boss.
@@ -392,17 +391,17 @@ export const SHOTS: Shot[] = [
           y: sy + 0.08,
           d: c.ipad ? 20 : 24,
         }),
-        logo(c, { x: 0.04, y: 0.05, h: 5.5 }),
+        logo(c, { x: 0.025, y: 0.01, h: 24 }),
         headline(c, {
           text: "Squad up.\nBoss down.",
           kicker: "Co-op raids · 1–4 players",
-          x: 0.04,
-          y: 0.13,
-          size: c.ipad ? 9 : 10.5,
+          x: c.ipad ? 0.04 : 0.215,
+          y: c.ipad ? 0.21 : 0.06,
+          size: c.ipad ? 8 : 9.5,
         }),
         sticker(c, "7 giant bosses", {
-          x: c.ipad ? 0.52 : 0.47,
-          y: 0.3,
+          x: c.ipad ? 0.62 : 0.52,
+          y: c.ipad ? 0.44 : 0.42,
           rot: 7,
           kind: "paper",
         }),

@@ -83,10 +83,10 @@ pictures players upload. The Kids category would forbid all of that.
 
 ## 3. Version page (1.0)
 
-### Promotional text (147 / 170)
+### Promotional text (155 / 170)
 
 ```promo
-Squad up against giant raid bosses, 1v1 your bestie in real-time duels, or brawl in 2v2 and free-for-all. 18 cute fighters, 9 elements, zero chill.
+Squad up against giant raid bosses, 1v1 your bestie in real-time duels, or battle it out in 2v2 and free-for-all. 18 cute fighters, 9 elements, zero chill.
 ```
 
 ### Description (2,251 / 4,000)
@@ -145,10 +145,10 @@ bought with money (privacy policy, "What we collect"). Recheck them before a
 later version's text goes out (CLAUDE.md, "What goes out uses the latest
 information").
 
-### Keywords (95 / 100 bytes)
+### Keywords (94 / 100 bytes)
 
 ```keywords
-brawl,arena,multiplayer,duel,2v2,boss,fighter,cute,animal,pets,skins,friends,party,action,spire
+arena,multiplayer,duel,2v2,boss,fighter,cute,animal,pets,skins,friends,party,action,spire,team
 ```
 
 Apple already indexes the name and subtitle, so their words (TussleTails,
