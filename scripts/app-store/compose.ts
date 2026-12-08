@@ -651,7 +651,7 @@ export const SHOTS: Shot[] = [
                 })
               : pick === "E"
                 ? []
-                : pair({ x: 0.5, y: cy, r: c.ipad ? 32 : 36 });
+                : pair({ x: 0.5, y: cy, r: c.ipad ? 35 : 39 });
       return [
         ...bursts,
         screen(c, { x, y, w, tilt: 1.5 }),
