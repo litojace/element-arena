@@ -19,29 +19,13 @@ describe("the recordings", () => {
         `${theme}.m4a`,
       );
       expect(existsSync(file), theme).toBe(true);
-      // About 1-2 MB a background at 128 kbps (owner, 8 Dec).
-      expect(statSync(file).size, theme).toBeLessThan(2.2e6);
+      // A three-minute song at 128 kbps is about 3 MB.
+      expect(statSync(file).size, theme).toBeLessThan(3.2e6);
     }
-    for (const theme of BACKGROUNDS) {
-      const loop = MUSIC_TRACKS[theme].loop!;
-      // Padding before the loop absorbs an AAC decoder's priming samples.
-      expect(loop.start, theme).toBeGreaterThanOrEqual(0.2);
-      // A minute and a half to two minutes (owner, 8 Dec).
-      expect(loop.end - loop.start, theme).toBeGreaterThan(85);
-      expect(loop.end - loop.start, theme).toBeLessThan(125);
-    }
-    for (const theme of RESULTS)
-      expect(MUSIC_TRACKS[theme].loop).toBe(undefined);
-  });
-  it("loops on whole bars of each track's tempo", () => {
-    const bars = (theme: (typeof BACKGROUNDS)[number], bpm: number) => {
-      const loop = MUSIC_TRACKS[theme].loop!;
-      return ((loop.end - loop.start) * bpm) / 60 / 4;
-    };
-    expect(bars("lobby", 120)).toBeCloseTo(60, 1);
-    expect(bars("pvp", 140)).toBeCloseTo(68, 1);
-    expect(bars("raid", 140)).toBeCloseTo(52, 1);
-    expect(bars("spire", 150)).toBeCloseTo(56, 1);
+    // The whole songs loop, soft intro to ending (owner, 8 Dec).
+    for (const theme of BACKGROUNDS)
+      expect(MUSIC_TRACKS[theme].loop).toBe(true);
+    for (const theme of RESULTS) expect(MUSIC_TRACKS[theme].loop).toBe(false);
   });
   it("fetches a match's battle track and endings from its room", () => {
     const room = (raid?: object) => ({ raid }) as unknown as Snapshot;
@@ -59,7 +43,6 @@ const parameter = () => ({
   linearRampToValueAtTime: vi.fn(),
   exponentialRampToValueAtTime: vi.fn(),
   cancelScheduledValues: vi.fn(),
-  setValueCurveAtTime: vi.fn(),
 });
 const node = () => ({
   gain: parameter(),
@@ -187,17 +170,17 @@ const playing = (ctx: FakeContext) =>
   ctx.sources.filter((s) => s.buffer?.theme).map((s) => s.buffer!.theme);
 
 describe("playing the recordings", () => {
-  it("downloads the Lobby's recording at startup and loops it with no gap", async () => {
+  it("downloads the Lobby's recording at startup and loops the whole song", async () => {
     const { net, ctx } = manager();
     expect(net.fetched("lobby")).toBe(1);
     await net.finish("lobby");
     expect(playing(ctx)).toEqual(["lobby"]);
     const source = ctx.sources.find((s) => s.buffer?.theme)!;
-    const loop = MUSIC_TRACKS.lobby.loop!;
     expect(source.loop).toBe(true);
-    expect(source.loopStart).toBe(loop.start);
-    expect(source.loopEnd).toBe(loop.end);
-    expect(source.start).toHaveBeenCalledWith(0, loop.start);
+    // From the top, the buffer's whole length.
+    expect(source.loopStart).toBe(undefined);
+    expect(source.loopEnd).toBe(undefined);
+    expect(source.start).toHaveBeenCalledWith(0);
     // The recording arrived within its moment: the synth never started.
     run(ctx, 1000);
     expect(ctx.oscillators).toHaveLength(0);
@@ -220,8 +203,8 @@ describe("playing the recordings", () => {
     await net.finish("victory");
     audio.setTheme("victory");
     const victory = ctx.sources.find((s) => s.buffer?.theme === "victory")!;
-    expect(victory.loop).not.toBe(true);
-    expect(victory.start).toHaveBeenCalledWith(ctx.currentTime, 0);
+    expect(victory.loop).toBe(false);
+    expect(victory.start).toHaveBeenCalledWith(ctx.currentTime);
     audio.setTheme("defeat");
     run(ctx, 1000);
     const jingle = ctx.oscillators.length;
@@ -295,29 +278,49 @@ describe("playing the recordings", () => {
     vi.advanceTimersByTime(1850);
     expect(lobby.stop).toHaveBeenCalled();
   });
-  it("eases each background in over 2 s, and a result in at once", async () => {
+  it("starts a recorded background at full level, fades out the last theme, and brings a result in at once", async () => {
     const { audio, net, ctx } = manager();
-    const eased = () =>
-      ctx.gains.flatMap((g) => g.gain.setValueCurveAtTime.mock.calls);
-    expect(eased()).toHaveLength(0);
+    const ramps = () =>
+      ctx.gains.flatMap((g) => g.gain.linearRampToValueAtTime.mock.calls);
     await net.finish("lobby");
-    // The Lobby at the first start: from silence to full, slowly at first.
-    expect(eased()).toHaveLength(1);
-    const [curve, at, seconds] = eased()[0] as [Float32Array, number, number];
-    expect([at, seconds]).toEqual([0, 2]);
-    expect(curve[0]).toBe(0);
-    expect(curve.at(-1)).toBeCloseTo(1);
-    expect(curve[8]).toBeLessThan(0.25);
+    // The song's own soft intro brings it in (owner, 8 Dec): no fade-in.
+    expect(ramps()).toEqual([]);
+    expect(
+      ctx.gains.some((g) =>
+        g.gain.setValueAtTime.mock.calls.some(([v]) => v === 1),
+      ),
+    ).toBe(true);
     audio.prepare(["victory"]);
     await net.finish("victory");
+    const lobbyBus = ctx.gains.find((g) =>
+      g.gain.setValueAtTime.mock.calls.some(([v]) => v === 1),
+    )!;
     audio.setTheme("victory");
-    expect(eased()).toHaveLength(1);
-    const quick = ctx.gains.flatMap(
-      (g) => g.gain.linearRampToValueAtTime.mock.calls,
+    expect(ramps()).toEqual([[1, ctx.currentTime + 0.12]]);
+    // What is left fades out rather than cutting.
+    expect(lobbyBus.gain.setTargetAtTime).toHaveBeenCalledWith(
+      0,
+      ctx.currentTime,
+      0.08,
     );
-    expect(quick).toEqual([[1, ctx.currentTime + 0.12]]);
-    // Back to the Lobby after the result: eased in again.
+    // Back to the Lobby after the result: at full level again.
     audio.setTheme("lobby");
-    expect(eased()).toHaveLength(2);
+    expect(ramps()).toHaveLength(1);
+  });
+  it("decodes at 32 kHz where the browser can, to keep memory down", async () => {
+    const rates: number[] = [];
+    vi.stubGlobal(
+      "OfflineAudioContext",
+      class extends FakeContext {
+        constructor(_channels: number, _length: number, rate: number) {
+          super();
+          rates.push(rate);
+        }
+      },
+    );
+    const { net, ctx } = manager();
+    await net.finish("lobby");
+    expect(rates).toEqual([32000]);
+    expect(playing(ctx)).toEqual(["lobby"]);
   });
 });

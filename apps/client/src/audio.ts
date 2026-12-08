@@ -35,13 +35,7 @@ const MIX = 1;
  * stands in (a decode under way usually lands within it).
  */
 const RECORDING_GRACE = 800;
-/** A background theme's fade-in, in seconds (owner, 8 Dec: "fade in nhẹ nhàng"). */
-const FADE_IN = 2;
-/** Its shape: slow at first, smooth into full (sin², 0 to 1). */
-const EASE_IN = Float32Array.from(
-  { length: 33 },
-  (_, i) => Math.sin(((i / 32) * Math.PI) / 2) ** 2,
-);
+
 /** The effects bus: a recipe peaking near 1 plays at this times the volume. */
 const SFX_GAIN = 0.52;
 /**
@@ -200,17 +194,13 @@ export class AudioManager {
     this.scoreBus = ctx.createGain();
     const t = ctx.currentTime;
     const rise = this.scoreBus.gain;
-    // A background eases in (owner, 8 Dec): at the first start (which
-    // waits for the first tap's unlock, as the clock does), into a match
-    // and back to the Lobby. This ramp is also the crossfade's way in.
-    if (isResultTheme(theme)) {
-      rise.setValueAtTime(0, t);
-      rise.linearRampToValueAtTime(1, t + 0.12);
-    } else if (rise.setValueCurveAtTime)
-      rise.setValueCurveAtTime(EASE_IN, t, FADE_IN);
+    // A recorded background starts at its soft intro, at full level: the
+    // song brings itself in (owner, 8 Dec). A result comes in at once; a
+    // synthesized background, which starts on its beat, fades in.
+    if (buffer && !isResultTheme(theme)) rise.setValueAtTime(1, t);
     else {
       rise.setValueAtTime(0, t);
-      rise.linearRampToValueAtTime(1, t + FADE_IN);
+      rise.linearRampToValueAtTime(1, t + (isResultTheme(theme) ? 0.12 : 1.1));
     }
     this.scoreBus.connect(this.musicBus!);
     this.synth = this.recording = undefined;
@@ -249,7 +239,7 @@ export class AudioManager {
         this.play(theme, buffer);
     });
   }
-  /** Backgrounds loop with no gap (the buffer's own loop); results play once. */
+  /** Backgrounds loop the whole song (the buffer's own loop); results play once. */
   private playRecording(theme: MusicTheme, buffer: AudioBuffer, t: number) {
     const ctx = this.context!,
       track = MUSIC_TRACKS[theme];
@@ -257,14 +247,11 @@ export class AudioManager {
       level = ctx.createGain();
     source.buffer = buffer;
     level.gain.value = track.gain;
-    if (track.loop) {
-      source.loop = true;
-      source.loopStart = track.loop.start;
-      source.loopEnd = track.loop.end;
-    }
+    // The whole song, then again from the top.
+    source.loop = track.loop;
     source.connect(level).connect(this.scoreBus!);
     source.onended = () => level.disconnect();
-    source.start(t, track.loop?.start ?? 0);
+    source.start(t);
     return source;
   }
   private noise?: AudioBuffer;
