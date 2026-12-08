@@ -160,10 +160,15 @@ result's table. `CONTROLS=1` films the controls too.
    frame (a few minutes), heard as the same seat (`PLAYER`, `followSeat` by
    default as the recording). Same `INTRO`, `BEAT`,
    `HOLD`; `TAIL` carries the music (the victory) on under the end
-   card. Then the timeline for the cut, and the rites' icons:
+   card. `BG_DB=-3` sets the background music 3 dB under the game's level
+   against the effects (owner, 8 Dec: a Reel's music a little lower; the
+   victory tune keeps its level), the level the Reels use. A long Reel
+   (the 2:47 duel) takes `LIMIT=0.5` on `reel.py`, its AAC peaking over
+   −1 dBFS at the default ceiling. Then the timeline for the cut, and the
+   rites' icons:
 
    ```bash
-   PW_CHROMIUM=... ROUND=pvp-video/teams.json OUT=pvp-video/teams INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 \
+   PW_CHROMIUM=... ROUND=pvp-video/teams.json OUT=pvp-video/teams INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 BG_DB=-3 \
      npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
    npx tsx scripts/pvp-video/frames.ts pvp-video/teams.json pvp-video/teams/frames.json 2.5 1.2 4
    PW_CHROMIUM=... FRAMES=pvp-video/teams/frames.json OUT=pvp-video/teams/rite-icons \
