@@ -12,8 +12,11 @@
  * clock passes their time, so the client draws them as it would online.
  *
  * VIEW=wide: the whole court as a desktop shows it, no HUD (the website,
- * and the master for close-ups). VIEW=phone: a phone held sideways with the
- * HUD, joystick and skill buttons, following "me".
+ * and the master for close-ups). VIEW=phone: an iPhone held sideways (its
+ * safe areas, the touch layout and its follow camera) as a player sees a
+ * match, the master for Reels: the HUD a viewer reads (names and health over
+ * the fighters, the score and the clock, the match's cards) without the
+ * controls a player's thumbs are on (FILM, below). CONTROLS=1 keeps them.
  * FPS (default 60), SCALE (device pixel ratio, default 2), FROM/TO (seconds
  * of the dump to record, default all), STILLS=1 to save a PNG every second,
  * INTRO, BEAT and HOLD (seconds: timeline.ts), SEAT, OVERLAY, FULLPAGE,
@@ -31,7 +34,7 @@ import {
 } from "../../tests/visual/helpers";
 import { setInsets } from "../../tests/visual/ui-measure";
 import { CLEAN } from "../site-clips/scenes";
-import { promoTimeline } from "./timeline";
+import { asSeat, promoTimeline, swapIds, followSeat } from "./timeline";
 
 const ROUND = resolve(process.env.ROUND ?? "pvp-video/round.json");
 const OUT = resolve(process.env.OUT ?? "pvp-video");
@@ -41,36 +44,38 @@ const SCALE = Number(process.env.SCALE) || 2;
 const phone = VIEW === "phone";
 /** The names over the fighters, by seat (gamer tags, as players have). */
 const NAMES = (process.env.NAMES ?? "Mochi,Kairo,Pip,Nova").split(",");
-/** Wide: the court only, without the ping and the menu button over it. */
+/**
+ * Wide: the court only, without the ping and the menu button over it, nor
+ * the Reveal's keyboard keys and READY bar (controls, as FILM's below).
+ */
 const WIDE = `${
   // OVERLAY=1: keep the match's own cards (versus, countdown, rites, result).
   process.env.OVERLAY ? CLEAN.replace("#arena-overlay,", "") : CLEAN
-} .ping-badge, #battle-menu { display: none !important; }`;
+} .ping-badge, #battle-menu, .brief-keys, .rv-foot { display: none !important; }`;
 
 /**
- * Swaps two player ids everywhere in a snapshot (keys and values alike), so
- * the client ("me") plays as another seat.
+ * The phone view's film stylesheet, injected by this recorder only (the
+ * game is unchanged): the controls a player's thumbs and taps are on, which
+ * a viewer has no use for. The touch controls (joystick, skill and ultimate
+ * buttons, dash, jump, aim), the settings button and the ping, the
+ * Reveal's READY button and its loading bar, the spectator's switcher when
+ * "me" is knocked out, the result screen's buttons and coaching, the chat
+ * button, toasts.
+ * What a viewer reads stays: the fighters' names and health, the score, the
+ * clock and round, the match's cards (versus, countdown, the round taken
+ * with its rite cards, VICTORY) and the result's table.
  */
-function swapIds(value: unknown, a: string, b: string): unknown {
-  if (value === a) return b;
-  if (value === b) return a;
-  if (Array.isArray(value)) return value.map((v) => swapIds(v, a, b));
-  if (value && typeof value === "object")
-    return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [
-        k === a ? b : k === b ? a : k,
-        swapIds(v, a, b),
-      ]),
-    );
-  return value;
-}
+const FILM = `
+  #mobile-controls, #abilities, #battle-menu, .ping-badge, #toast,
+  #spectate, .rv-foot, .result-actions, .result-coach, .result-chat,
+  .mobile-howto, .brief-keys, #chat-button, #battle-chat { display: none !important; }
+`;
 /** An iPhone Pro Max held sideways (points) and its safe areas. */
 const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
 
 test("pvp round", async ({ browser }) => {
   test.setTimeout(4 * 3600_000);
   const dump = JSON.parse(readFileSync(ROUND, "utf8"));
-  const seats = ["me", "p2", "p3", "p4"];
   // PLAYER=<seat 0-3>: the phone view plays as that fighter. The wide view
   // plays as nobody: "me" is a fifth player standing far off the court, so
   // all four fighters look as anyone else's do (no "YOU", no own-colour
@@ -78,7 +83,7 @@ test("pvp round", async ({ browser }) => {
   // knocked-out "me" would make it follow a survivor, zoomed in).
   // A free-for-all round (dump.round) or a whole duel (dump.match).
   const meta = dump.round ?? dump.match;
-  const player = Number(process.env.PLAYER ?? meta.winner ?? 0);
+  const player = Number(process.env.PLAYER ?? followSeat(dump));
   // SEAT=<0-3>: the wide view plays as that fighter instead of as nobody
   // (its rite cards between rounds, its own result at the end).
   const seat = process.env.SEAT;
@@ -99,10 +104,7 @@ test("pvp round", async ({ browser }) => {
         name: NAMES[i],
       })),
     };
-    if (phone || seat) {
-      const as = phone ? player : Number(seat);
-      return as ? swapIds(raw, "me", seats[as]) : raw;
-    }
+    if (phone || seat) return asSeat(raw, phone ? player : Number(seat));
     const s = swapIds(raw, "me", "p1") as any;
     s.players.push({
       ...s.players[0],
@@ -148,22 +150,47 @@ test("pvp round", async ({ browser }) => {
   // would otherwise draw "me" as it predicts from this browser's input (no
   // keys held, the aim on a mouse that never moves), so it would stand
   // facing that still pointer, its back to the fight, between snapshots.
-  if (phone || seat) {
-    const marker = "if (!state || !local) return;";
-    await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
-      const response = await route.fetch();
-      const body = await response.text();
-      expect(body.split(marker).length, "sendInput's guard in main.ts").toBe(2);
-      await route.fulfill({
-        response,
-        body: body.replace(
-          marker,
-          "if (!state || !local || window.__promoSeat) return;",
-        ),
-      });
+  // Two recorder-only changes to main.ts as it is served (the game is
+  // unchanged), switched on by flags set below.
+  // - Playing a seat (__promoSeat): its fighter is the server's, as recorded.
+  //   The client would otherwise draw "me" as it predicts from this
+  //   browser's input (no keys held, the aim on a mouse that never moves),
+  //   so it would stand facing that still pointer, its back to the fight,
+  //   between snapshots.
+  // - Wide (__promoWhole): the whole court, always. A desktop follows its
+  //   player on a court (desktopFill) and whoever it watches once "me" is
+  //   knocked out; the wide master keeps the court whole for the Reel's
+  //   virtual camera to frame. The phone keeps the game's own follow camera
+  //   (in a 2v2 it follows the living team-mate after a knockout).
+  const marker = "if (!state || !local) return;";
+  const watch = "const spectated = state && pvpSpectator.target(state, myId);";
+  const fill = "const fill = desktopFill(";
+  // The game, for the camera's view each frame (below).
+  const game =
+    "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
+  await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    expect(body.split(marker).length, "sendInput's guard in main.ts").toBe(2);
+    expect(body.split(watch).length, "the camera's watched fighter").toBe(2);
+    expect(body.split(fill).length, "the desktop's court camera").toBe(2);
+    expect(body.split(game).length, "the game's start").toBe(2);
+    await route.fulfill({
+      response,
+      body: body
+        .replace(marker, "if (!state || !local || window.__promoSeat) return;")
+        .replace(
+          watch,
+          "const spectated = state && !window.__promoWhole ? pvpSpectator.target(state, myId) : undefined;",
+        )
+        .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
+        .replace(game, `window.__edgeGame = gameInstance; ${game}`),
     });
+  });
+  if (phone || seat)
     await page.addInitScript(() => ((window as any).__promoSeat = true));
-  }
+  if (!phone)
+    await page.addInitScript(() => ((window as any).__promoWhole = true));
   await page.clock.install();
   await openHub(page);
   if (phone) await setInsets(page, PRO_MAX);
@@ -175,7 +202,11 @@ test("pvp round", async ({ browser }) => {
   await createRoom(page);
   await pushUntilBattle(page);
   await page.addStyleTag({
-    content: phone ? "#toast { display: none !important; }" : WIDE,
+    content: phone
+      ? process.env.CONTROLS
+        ? "#toast { display: none !important; }"
+        : FILM
+      : WIDE,
   });
   await page.evaluate((snaps) => {
     (window as any).__promo = snaps;
@@ -280,24 +311,33 @@ test("pvp round", async ({ browser }) => {
     return;
   }
   const name = `${VIEW}-${FPS}fps`;
+  // CAMERA_ONLY=1: play it through again without a picture, writing only the
+  // game camera's view each frame (name-camera.json), for a master recorded
+  // before the camera was written down. The same timeline draws the same.
+  const cameraOnly = !!process.env.CAMERA_ONLY;
   // What a cut needs to place the court in the video (direct.py, reel.py):
   // the court's canvas in CSS pixels, the scale, the frame's first second.
-  writeFileSync(
-    join(OUT, `${name}.json`),
-    JSON.stringify({
-      canvas,
-      clip: clip ?? null,
-      viewport: page.viewportSize(),
-      scale: SCALE,
-      fps: FPS,
-      from,
-      intro,
-    }),
-  );
+  if (!cameraOnly)
+    writeFileSync(
+      join(OUT, `${name}.json`),
+      JSON.stringify({
+        canvas,
+        clip: clip ?? null,
+        viewport: page.viewportSize(),
+        scale: SCALE,
+        fps: FPS,
+        from,
+        intro,
+        view: VIEW,
+        // The seat filmed as "me", and the phone's safe areas (CSS px).
+        player: phone ? player : seat === undefined ? null : Number(seat),
+        insets: phone ? PRO_MAX : null,
+      }),
+    );
   const stills = join(OUT, `${name}-stills`);
   if (process.env.STILLS) mkdirSync(stills, { recursive: true });
   const ffmpeg = spawn(
-    "ffmpeg",
+    cameraOnly ? "true" : "ffmpeg",
     [
       "-y",
       "-loglevel",
@@ -324,6 +364,10 @@ test("pvp round", async ({ browser }) => {
   );
   const done = new Promise((r) => ffmpeg.on("exit", r));
   let pushed = -1;
+  // The game camera's view each frame, in world units (x, y, width,
+  // height): reel.py's crop inside the phone's screen follows the fight
+  // with it (where each fighter is on the screen).
+  const views: number[][] = [];
   const frames = Math.round((to - from) * FPS);
   const started = Date.now();
   for (let f = 0; f < frames; f++) {
@@ -333,10 +377,17 @@ test("pvp round", async ({ browser }) => {
       pushed = i;
     }
     await page.clock.runFor(1000 / FPS);
-    await page.evaluate(
-      (ms) => (window as any).__stepAnimations(ms),
-      1000 / FPS,
+    views.push(
+      await page.evaluate((ms) => {
+        const w = window as any;
+        w.__stepAnimations(ms);
+        const v = w.__edgeGame?.scene.getScene("arena")?.cameras.main.worldView;
+        return v
+          ? [v.x, v.y, v.width, v.height].map((n: number) => +n.toFixed(1))
+          : [];
+      }, 1000 / FPS),
     );
+    if (cameraOnly) continue;
     const png = await page.screenshot({ animations: "allow", clip });
     if (!ffmpeg.stdin.write(png))
       await new Promise((r) => ffmpeg.stdin.once("drain", r));
@@ -352,5 +403,6 @@ test("pvp round", async ({ browser }) => {
   }
   ffmpeg.stdin.end();
   await done;
+  writeFileSync(join(OUT, `${name}-camera.json`), JSON.stringify(views));
   await context.close();
 });

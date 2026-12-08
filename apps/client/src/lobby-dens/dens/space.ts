@@ -47,6 +47,9 @@ import {
   X1,
   Y0,
   Y1,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 /** A path with an ink outline. */
@@ -73,6 +76,16 @@ const HULL = "#2c2d42",
   STEEL = "#8a8ca8",
   DARK = "#1b1c2c",
   GLASS = "#0b0b1e";
+
+/** The portholes' space and planets, painted (paint/space.ts). */
+export const PORTS = {
+  p1: [420, 262, 96],
+  p2: [1180, 262, 96],
+  p3: [1830, 262, 62],
+} as const;
+export const SKIES: PaintRect = { x: 396, y: 238, w: 148, h: 148 };
+export const WORLD: PaintRect = { x: 394, y: 236, w: 152, h: 152 };
+export const RINGED: PaintRect = { x: 1130, y: 212, w: 112, h: 112 };
 
 export default function space() {
   const r = rng(17);
@@ -174,17 +187,17 @@ ${P("M1030 300h50v26h-50Z", "url(#den-haz)", 3)}`;
     ]);
     const R = rad + 26;
     return `<circle cx="${cx + 8}" cy="${cy + 10}" r="${R}" fill="${INK}" opacity=".25"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="#4a4c66" ${K} stroke-width="5"/>${L(`M${n(cx - R * 0.8)} ${n(cy - R * 0.45)}A${R - 6} ${R - 6} 0 0 1 ${n(cx + R * 0.3)} ${n(cy - R * 0.88)}`, "#fff", 4, 0.3)}${L(`M${n(cx + R * 0.86)} ${n(cy + R * 0.3)}A${R - 6} ${R - 6} 0 0 1 ${n(cx - R * 0.2)} ${n(cy + R * 0.9)}`, INK, 6, 0.35)}<path d="${dots(bolts, 4.5)}" fill="${STEEL}" ${K} stroke-width="2"/>
-<circle cx="${cx}" cy="${cy}" r="${rad + 6}" fill="#2a2b40" ${K} stroke-width="3"/><clipPath id="den-${id}"><circle cx="${cx}" cy="${cy}" r="${rad}"/></clipPath><g clip-path="url(#den-${id})"><rect x="${cx - rad}" y="${cy - rad}" width="${rad * 2}" height="${rad * 2}" fill="${GLASS}"/><circle cx="${cx - rad * 0.3}" cy="${cy - rad * 0.4}" r="${rad * 0.9}" fill="url(#den-neb)"/><g class="den-m den-stream" style="--x:${rad * 2}px;--t:24s"><g><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(${-rad * 2} 0)"><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>${inner}</g>
+<circle cx="${cx}" cy="${cy}" r="${rad + 6}" fill="#2a2b40" ${K} stroke-width="3"/><clipPath id="den-${id}"><circle cx="${cx}" cy="${cy}" r="${rad}"/></clipPath><g clip-path="url(#den-${id})"><rect x="${cx - rad}" y="${cy - rad}" width="${rad * 2}" height="${rad * 2}" fill="${GLASS}"/>${paintSlot(`space-${id}`, { x: cx - rad, y: cy - rad, w: rad * 2, h: rad * 2 })}${fallback(`space-${id}`, `<circle cx="${cx - rad * 0.3}" cy="${cy - rad * 0.4}" r="${rad * 0.9}" fill="url(#den-neb)"/>`)}<g class="den-m den-stream" style="--x:${rad * 2}px;--t:24s"><g><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(${-rad * 2} 0)"><path d="${field}" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g></g>${inner}</g>
 <circle cx="${cx}" cy="${cy}" r="${rad}" fill="none" ${K} stroke-width="6"/><circle cx="${cx}" cy="${cy}" r="${rad - 5}" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".12"/>${L(`M${n(cx - rad * 0.72)} ${n(cy - rad * 0.36)}a${n(rad * 0.85)} ${n(rad * 0.85)} 0 0 1 ${n(rad * 0.5)} ${n(-rad * 0.45)}`, "#fff", 7, 0.32)}${L(`M${n(cx - rad * 0.5)} ${n(cy - rad * 0.08)}l${n(rad * 0.3)} ${n(-rad * 0.3)}`, "#fff", 4, 0.2)}`;
   };
   // The ocean world, low in the left porthole, its clouds turning.
   const WX = 470,
     WY = 312;
-  const world = `<circle cx="${WX}" cy="${WY}" r="74" fill="#3a9fd8" ${K} stroke-width="4"/><clipPath id="den-world"><circle cx="${WX}" cy="${WY}" r="72"/></clipPath><g clip-path="url(#den-world)">${P(`M${WX - 60} ${WY - 30}c20-14 40-6 46 8s30 10 34 26-20 28-44 20-40-8-46-24 0-20 10-30Z`, "#5fae5a", 3)}${P(`M${WX + 20} ${WY - 60}c20 0 40 12 36 26s-20 10-30 4-24-24-6-30Z`, "#7cc46a", 3)}<g class="den-m den-stream" style="--x:-148px;--t:16s">${[0, 148].map((dx) => L(`M${WX - 70 + dx} ${WY - 22}q30-20 60 0t40 10q30-12 60 4M${WX - 50 + dx} ${WY + 18}q24-14 50 0t50 0`, "#f2fbff", 10, 0.8)).join("")}</g>${F(`M${WX - 74} ${WY}a74 74 0 0 0 148 0c-20 50-128 50-148 0Z`, INK, 0.22)}${F(`M${WX - 70} ${WY - 30}a74 74 0 0 1 60-44c-30 14-50 30-60 44Z`, "#fff", 0.3)}</g><circle cx="${WX}" cy="${WY}" r="80" fill="none" stroke="${SKY}" stroke-width="5" stroke-opacity=".35"/>`;
+  const world = `<circle cx="${WX}" cy="${WY}" r="74" fill="#3a9fd8" ${K} stroke-width="4"/><clipPath id="den-world"><circle cx="${WX}" cy="${WY}" r="72"/></clipPath><g clip-path="url(#den-world)">${paintSlot("world", WORLD)}${fallback("world", `${P(`M${WX - 60} ${WY - 30}c20-14 40-6 46 8s30 10 34 26-20 28-44 20-40-8-46-24 0-20 10-30Z`, "#5fae5a", 3)}${P(`M${WX + 20} ${WY - 60}c20 0 40 12 36 26s-20 10-30 4-24-24-6-30Z`, "#7cc46a", 3)}`)}<g class="den-m den-stream" style="--x:-148px;--t:16s">${fallback("skies", [0, 148].map((dx) => L(`M${WX - 70 + dx} ${WY - 22}q30-20 60 0t40 10q30-12 60 4M${WX - 50 + dx} ${WY + 18}q24-14 50 0t50 0`, "#f2fbff", 10, 0.8)).join(""))}${paintSlot("skies", SKIES)}<g transform="translate(148 0)">${paintSlot("skies", SKIES)}</g></g>${F(`M${WX - 74} ${WY}a74 74 0 0 0 148 0c-20 50-128 50-148 0Z`, INK, 0.22)}${F(`M${WX - 70} ${WY - 30}a74 74 0 0 1 60-44c-30 14-50 30-60 44Z`, "#fff", 0.3)}</g><circle cx="${WX}" cy="${WY}" r="80" fill="none" stroke="${SKY}" stroke-width="5" stroke-opacity=".35"/>`;
   const comet = `<g class="den-m den-comet"><path d="M0 0l-90 30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M0 0l-50 24" stroke="${GOLD}" stroke-width="9" stroke-linecap="round" opacity=".5"/><circle r="6" fill="#fff"/></g>`;
   const ringed = (cx: number, cy: number) =>
     `<path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 1 221.2 -55.2" fill="none" ${K} stroke-width="12"/><path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 1 221.2 -55.2" fill="none" stroke="${PAPER}" stroke-width="7"/>
-<circle cx="${cx}" cy="${cy}" r="56" fill="${GOLD}" ${K} stroke-width="4"/><clipPath id="den-ring"><circle cx="${cx}" cy="${cy}" r="54"/></clipPath><g clip-path="url(#den-ring)">${L(`M${cx - 60} ${cy - 22}q60 14 120 0M${cx - 60} ${cy + 8}q60 16 120 0M${cx - 60} ${cy + 30}q60 12 120 0`, INK, 6, 0.18)}${F(`M${cx - 10} ${cy - 60}a56 56 0 0 1 66 70c-10 40-60 60-90 46 50-10 70-70 24-116Z`, INK, 0.28)}</g>${L(`M${cx - 38} ${cy - 30}a44 44 0 0 1 24-14`, "#fff", 5, 0.6)}
+<circle cx="${cx}" cy="${cy}" r="56" fill="${GOLD}" ${K} stroke-width="4"/><clipPath id="den-ring"><circle cx="${cx}" cy="${cy}" r="54"/></clipPath><g clip-path="url(#den-ring)">${paintSlot("ringed", { x: cx - 56, y: cy - 56, w: 112, h: 112 })}${fallback("ringed", `${L(`M${cx - 60} ${cy - 22}q60 14 120 0M${cx - 60} ${cy + 8}q60 16 120 0M${cx - 60} ${cy + 30}q60 12 120 0`, INK, 6, 0.18)}${F(`M${cx - 10} ${cy - 60}a56 56 0 0 1 66 70c-10 40-60 60-90 46 50-10 70-70 24-116Z`, INK, 0.28)}`)}</g>${L(`M${cx - 38} ${cy - 30}a44 44 0 0 1 24-14`, "#fff", 5, 0.6)}
 <path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 0 221.2 -55.2" fill="none" ${K} stroke-width="12"/><path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 0 221.2 -55.2" fill="none" stroke="${PAPER}" stroke-width="7"/><path d="M${n(cx - 100.9)} ${n(cy + 25.2)}a104 19 -14 0 0 201.8 -50.4" fill="none" stroke="${GOLD}" stroke-width="2" stroke-opacity=".7"/>
 <g class="den-m den-orbit"><circle cx="${cx - 58}" cy="${cy - 58}" r="12" fill="#c3bdb2" ${K} stroke-width="3"/><circle cx="${cx - 62}" cy="${cy - 61}" r="3" fill="${INK}" opacity=".2"/><circle cx="${cx}" cy="${cy}" r="112" fill="none"/></g>`;
 
