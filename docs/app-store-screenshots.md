@@ -53,7 +53,7 @@ read from the tokens, never retyped).
 | 2   | A diagonal VS split, Cindrake (fire) against Glacelle (ice), a gold lightning seam                         | 1V1 ME, BESTIE           | `mode-duel`  |
 | 3   | All 18 champions fanned as a hand of cards, every face and name showing                                    | 18 FIGHTERS. 9 ELEMENTS. | `el-psychic` |
 | 4   | The blue duo (Halcyra, Voltkit) and the red duo (Pangrove, Mystowl) back to back                           | BRING YOUR DUO           | `mode-teams` |
-| 5   | Four champions charging in from the corners; a starburst centred behind the screen                         | EVERYONE VS. EVERYONE    | `mode-ffa`   |
+| 5   | Four champions charging in from the corners; the closing ring round the screen                             | EVERYONE VS. EVERYONE    | `mode-ffa`   |
 | 6   | A tower climbing floors 1 to 70 under a gold medal, Astrabun leaping up it                                 | CLIMB 70 FLOORS          | `mode-spire` |
 | 7   | The Plaza edge to edge, chat bubbles, hearts and stars flying out                                          | THE PLAZA IS THE VIBE    | `el-nature`  |
 | 8   | Pyranda in four skins (Rare, Epic, Legendary, Mythical) on spotlights                                      | FITS FOR DAYS            | `el-fire`    |

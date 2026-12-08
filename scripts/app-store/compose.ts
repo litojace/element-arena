@@ -338,8 +338,8 @@ function panorama(c: Ctx, colors: string[]) {
 /* ---------- the shots ---------- */
 
 /**
- * Alternatives to the free-for-all's starburst (FFA_FX=A..E, for the owner
- * to pick): A four element streaks from the corners' champions meeting
+ * What sits behind the free-for-all's screen (FFA_FX=A..E; the owner
+ * picked B, 8 Dec): A four element streaks from the corners' champions meeting
  * behind the screen; B the shrinking ring round the frame; C cracks and a
  * shockwave from its centre; D sparks and stars flying out; E a big X of
  * four colour bands. All centred on the frame, drawn behind it.
@@ -393,17 +393,18 @@ function ffaBackdrop(
   }
   if (kind === "B") {
     // The ring that closes in on everyone, round the frame.
+    // Tight above and below (the headline sits over it), wider at the sides.
     const rx = fw / 2 + 9 * u;
-    const ry = fh / 2 + 9 * u;
+    const ry = fh / 2 + 4.5 * u;
     return svg(
       `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx + 3 * u)}" ry="${f(ry + 3 * u)}" fill="none" stroke="${GOLD}" stroke-width="${f(5 * u)}" opacity=".35"/>` +
         `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${INK}" stroke-width="${f(2.2 * u)}"/>` +
         `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${GOLD}" stroke-width="${f(1.2 * u)}"/>` +
-        `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx + 5 * u)}" ry="${f(ry + 5 * u)}" fill="none" stroke="${PAPER}" stroke-width="${f(0.7 * u)}" stroke-dasharray="${f(3 * u)} ${f(2.5 * u)}"/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx + 3.5 * u)}" ry="${f(ry + 3 * u)}" fill="none" stroke="${PAPER}" stroke-width="${f(0.7 * u)}" stroke-dasharray="${f(3 * u)} ${f(2.5 * u)}"/>` +
         Array.from({ length: 8 }, (_, i) => {
           const a = (Math.PI * 2 * i) / 8 + Math.PI / 8;
-          const x = cx + Math.cos(a) * (rx + 9 * u);
-          const y = cy + Math.sin(a) * (ry + 9 * u);
+          const x = cx + Math.cos(a) * (rx + 7 * u);
+          const y = cy + Math.sin(a) * (ry + 6 * u);
           const deg = (a * 180) / Math.PI + 90;
           return `<polygon points="0,${f(2.2 * u)} ${f(-2 * u)},${f(-1.2 * u)} ${f(2 * u)},${f(-1.2 * u)}" transform="translate(${f(x)} ${f(y)}) rotate(${f(deg + 180)})" fill="${GOLD}" stroke="${INK}" stroke-width="${f(0.4 * u)}"/>`;
         }).join(""),
@@ -727,77 +728,15 @@ export const SHOTS: Shot[] = [
       const w = c.ipad ? 0.5 : 0.48;
       const x = (1 - w) / 2;
       const y = c.ipad ? 0.3 : 0.33;
-      const cy = y + (w * 0.5 * c.width) / c.width;
-      // The device frame's measured centre and half sizes (screen(): the
-      // capture's aspect inside a 1.5u bezel), so option A's points stick
-      // out the same length past every side (owner, 8 Dec).
+      // The device frame's measured centre and size (screen(): the
+      // capture's aspect inside a 1.5u bezel): the ring is centred on it.
       const bezel = 1.5 * c.u;
       const frameW = w * c.width;
       const frameH = ((frameW - 2 * bezel) * c.height) / c.width + 2 * bezel;
       const frameCy = (y * c.height + frameH / 2) / c.height;
-      const reach = (c.ipad ? 11 : 12) * c.u;
-      const ry = frameH / 2 + reach;
-      const rx = frameW / 2 + reach;
-      // The burst's place: FFA_BURST=A..E renders the options the owner
-      // picks from (A, the owner's pick: centred on the device frame, its points the same length past every side; B: wide behind the
-      // whole screen; C: off to the right, by Sunbara; D: behind the
-      // headline, with an ink core under its words; E: none).
-      const pick = process.env.FFA_BURST ?? "A";
-      const pair = (o: {
-        x: number;
-        y: number;
-        r: number;
-        sx?: number;
-        core?: string;
-      }) => [
-        burst(c, {
-          x: o.x,
-          y: o.y,
-          r: o.r,
-          sx: o.sx,
-          fill: GOLD,
-          points: 18,
-          z: 2,
-        }),
-        burst(c, {
-          x: o.x,
-          y: o.y,
-          r: o.r * 0.78,
-          sx: o.sx,
-          fill: o.core ?? PAPER,
-          points: 18,
-          z: 2,
-        }),
-      ];
-      const bursts =
-        pick === "B"
-          ? pair({
-              x: 0.5,
-              y: cy + 0.02,
-              r: c.ipad ? 36 : 38,
-              sx: c.ipad ? 1.45 : 2.2,
-            })
-          : pick === "C"
-            ? pair({
-                x: c.ipad ? 0.76 : 0.75,
-                y: cy + 0.08,
-                r: c.ipad ? 30 : 34,
-              })
-            : pick === "D"
-              ? pair({
-                  x: 0.5,
-                  y: c.ipad ? 0.12 : 0.115,
-                  r: c.ipad ? 14 : 17,
-                  sx: c.ipad ? 3.3 : 3.1,
-                  core: INK,
-                })
-              : pick === "E"
-                ? []
-                : pair({ x: 0.5, y: frameCy, r: ry / c.u, sx: rx / ry });
       return [
-        ...(process.env.FFA_FX
-          ? [ffaBackdrop(c, process.env.FFA_FX, frameCy, frameW, frameH)]
-          : bursts),
+        // The owner's pick (8 Dec): B, the closing ring round the frame.
+        ffaBackdrop(c, process.env.FFA_FX ?? "B", frameCy, frameW, frameH),
         screen(c, { x, y, w, tilt: 1.5 }),
         champ(c, "coilemur", {
           x: c.ipad ? 0.12 : 0.13,
@@ -844,8 +783,8 @@ export const SHOTS: Shot[] = [
           size: c.ipad ? 7.5 : 9.5,
         }),
         sticker(c, "4 players", {
-          x: c.ipad ? 0.24 : 0.235,
-          y: c.ipad ? 0.215 : 0.29,
+          x: c.ipad ? 0.8 : 0.235,
+          y: c.ipad ? 0.225 : 0.29,
           rot: -10,
         }),
       ].join("");
