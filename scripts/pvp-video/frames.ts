@@ -7,7 +7,11 @@
  *   npx tsx scripts/pvp-video/frames.ts <dump.json> <out.json> INTRO BEAT HOLD
  */
 import { readFileSync, writeFileSync } from "node:fs";
-import { CHARACTERS, RITES } from "../../packages/shared/src/index.ts";
+import {
+  CHARACTERS,
+  FIGHTER_IDS,
+  RITES,
+} from "../../packages/shared/src/index.ts";
 import { riteShort } from "./rite-short.ts";
 import { promoTimeline } from "./timeline.ts";
 
@@ -24,6 +28,8 @@ const frames = timeline.map((s) => ({
   beat: !!s.beat,
   round: s.round as number,
   scores: s.scores as Record<string, number>,
+  // Round wins by side (team in a duel or 2v2, seat in a free-for-all).
+  sides: (s.teamScores ?? []) as number[],
   players: s.players.map((p: any) => ({
     id: p.id,
     x: Math.round(p.x),
@@ -37,8 +43,9 @@ const frames = timeline.map((s) => ({
     .filter((e) => !seen.has(e.id) && seen.add(e.id))
     .map((e) => ({ kind: e.kind, x: e.x, y: e.y })),
 }));
-const players = dump.snaps[0].players.map((p: any) => ({
+const players = dump.snaps[0].players.map((p: any, i: number) => ({
   id: p.id,
+  side: p.team ?? i,
   character: p.character,
   fighter: CHARACTERS[p.character as keyof typeof CHARACTERS].name,
   color: `#${CHARACTERS[p.character as keyof typeof CHARACTERS].color
@@ -49,8 +56,17 @@ writeFileSync(
   out,
   JSON.stringify({
     tick: dump.tick,
+    mode: dump.snaps[0].mode ?? "ffa",
+    // A part of a match (dump.ts ROUNDS): it ends on a break, not a winner.
+    partial: !!dump.partial,
     players,
     winner: dump.snaps.at(-1).winner,
+    winnerSide: dump.snaps.at(-1).winnerTeam ?? null,
+    // The end card's numbers, from the game as it is now.
+    roster: {
+      fighters: FIGHTER_IDS.length,
+      elements: new Set(FIGHTER_IDS.map((id) => CHARACTERS[id].element)).size,
+    },
     // Each rite taken in the match, as its card says it.
     rites: Object.fromEntries(
       RITES.filter((r) =>
