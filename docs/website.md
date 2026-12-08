@@ -426,6 +426,17 @@ match) and that a party can be opened in Rooms for anyone to join
 to name is still there, one tap behind Rooms; the line names what a player
 reaches for first now.
 
+### Round 10, part 6: the Mobile phone's duel (owner, 8 Dec)
+
+The owner asked for the last picture too ("Chạy lại cho t đi"), then "chụp
+những cảnh xài skill sống động hoành tráng ấy": the Mobile phone's first
+picture is now a duel with both ultimates going off at once, Halcyra's
+Skyline Lance beam through Coilemur's Electromagnet lightning, HUD and touch
+controls in view. It is Instagram's whole-screen capture of the duels scene
+(`scripts/instagram/battles.spec.ts`, `SCENE=duels`, the iPhone Pro Max
+held sideways), frame 14 picked by eye from its 37; `make-images.py` reads
+it as `PHONE_DUEL` (the App Store's calmer duel when it is missing).
+
 ## Round 9: skill icons, standing thumbnails, fuller Shop tabs (owner, 4 Dec)
 
 - **Skill icons.** The champion panel's move tabs (Basic, 1, 2, 3, Ult) and

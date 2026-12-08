@@ -52,6 +52,12 @@ BOSSES = ["grumblecrag", "tidewyrm", "gloomshade", "somnara", "prismatail", "emb
 # Real gameplay captures (docs/app-store-screenshots.md): the Mobile
 # section's phone shows the duel first.
 SCREENS = ["2-duel"]
+# Its picture is a duel with both ultimates going off at once (owner, 8 Dec:
+# "chụp những cảnh xài skill sống động hoành tráng"): Instagram's whole-screen
+# capture of the duels scene (scripts/instagram/battles.spec.ts, SCENE=duels),
+# frame 14, Skyline Lance's beam through Electromagnet's lightning. Without
+# it, the App Store's calmer duel.
+PHONE_DUEL = ROOT / "instagram-clips/battles/duels/014.png"
 # Then, in turn, a raid, the Plaza and a 2v2, from the README's pictures
 # (docs/readme, the same phone held sideways; scripts/readme retakes them).
 README = ROOT / "docs/readme"
@@ -100,10 +106,11 @@ def main():
     for d in sorted((PUBLIC / "assets/fighters").iterdir()):
         shutil.copyfile(d / "portrait.svg", creatures / f"{d.name}.svg")
 
-    if SHOTS.is_dir():
+    if SHOTS.is_dir() or PHONE_DUEL.exists():
         (OUT / "shots").mkdir(parents=True, exist_ok=True)
         for name in SCREENS:
-            im = Image.open(SHOTS / f"{name}.png").convert("RGB")
+            src = PHONE_DUEL if name == "2-duel" and PHONE_DUEL.exists() else SHOTS / f"{name}.png"
+            im = Image.open(src).convert("RGB")
             for w in (720, 1280):
                 fit_width(im, w).save(OUT / f"shots/{name}-{w}.webp", "WEBP", quality=74, method=6)
     else:
