@@ -396,7 +396,7 @@ async function paintCourt(browser: Browser, scale: number, view: object) {
 async function main() {
   const only = process.argv.slice(2);
   const guides = !!process.env.GUIDES;
-  // ART=v1 draws the first version (no court); the default is v2.
+  // ART=v1 draws the first version (no court); the default is v4, the owner's pick.
   const v1 = process.env.ART === "v1";
   const out = process.env.OUT_DIR ?? OUT;
   mkdirSync(out, { recursive: true });
@@ -404,7 +404,7 @@ async function main() {
     executablePath: process.env.PW_CHROMIUM || undefined,
   });
   // ART=v3,v4 draws those options (v3 to v5: header and search only).
-  const arts = v1 ? ["v1"] : (process.env.ART ?? "v2").split(",");
+  const arts = v1 ? ["v1"] : (process.env.ART ?? "v4").split(",");
   for (const a of arts) {
     if (!v1) useScene(a);
     for (const f of FORMATS) {

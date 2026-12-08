@@ -5,15 +5,17 @@ Key art for the App Store's product page **header** and **search results**
 without them the App Store shows the screenshots
 ([app-store-screenshots.md](../app-store-screenshots.md)) as before.
 
-| File                                                               | Where it goes                                                        |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------- |
-| [universal-5244x2950.png](creative-assets/universal-5244x2950.png) | Header, with "Use header asset in search results" ticked: both slots |
-| [header-3840x1646.png](creative-assets/header-3840x1646.png)       | Header only (21:9)                                                   |
-| [search-3840x2560.png](creative-assets/search-3840x2560.png)       | Search results only (3:2)                                            |
+The owner picked **v4** (8 Dec): Astrabun vs Pangrove on Bamboo Dojo, in
+the header and search sizes. The other options are not kept as files; the
+generator still draws each of them (below).
 
-Use either the universal file alone, or the header and search files
-together. The dedicated pair give the three heroes more room in each slot
-(the universal file's safe area is the smallest of the three).
+| File                                                               | Where it goes        |
+| ------------------------------------------------------------------ | -------------------- |
+| [header-3840x1646-v4.png](creative-assets/header-3840x1646-v4.png) | Header (21:9)        |
+| [search-3840x2560-v4.png](creative-assets/search-3840x2560-v4.png) | Search results (3:2) |
+
+There is no universal file for v4, so the two slots each get their own
+file, and "Use header asset in search results" stays unticked.
 
 ## Apple's specifications (read 8 Dec 2026)
 
@@ -42,10 +44,7 @@ from the best-practices page. Check the art in App Store Connect's
 **Preview** before submitting: it shows each placement on iPhone and iPad
 in both orientations.
 
-## Two versions (owner to pick)
-
-Each slot has two files: v1 (`<name>.png`) and v2 (`<name>-v2.png`).
-Upload one version; the other is deleted from the repo once the owner picks.
+## The options the owner looked at
 
 - **v1:** Poster backdrop, nine champions in element rings, flat comet shots.
 - **v2 (default):** a clear duel on the real Lily Marsh court
@@ -61,10 +60,10 @@ Upload one version; the other is deleted from the repo once the owner picks.
   middle; the owner asked why it was there, so it is out: the duel reads
   clearer.)
 
-### More options: v3 to v5 (header and search only)
+### v3 to v5 (header and search only)
 
 The owner asked for more options, in the header and search sizes only
-(`<name>-v3.png` to `-v5.png`). They use the same renderer as v2, with
+(`ART=v3,v4,v5`). They use the same renderer as v2, with
 another court and pair from `SCENES` in `scripts/store-art/key-art-v2.ts`:
 
 | Option | Court            | Duel                                    | Behind             |
@@ -77,7 +76,9 @@ another court and pair from `SCENES` in `scripts/store-art/key-art-v2.ts`:
 The sky runs from the left hero's element colour to the right one's, and
 each cast takes its element's colour. Most champions' arms are small in
 profile, so their action is mostly the lean, the stride and the tail;
-Astrabun also winds its hammer up behind its head.
+Astrabun also winds its hammer up behind its head. In v4, Pangrove thrusts
+both arms forward to cast (the owner saw the first v4 with its arm lying
+across its face: the lunge's raised arm was made for Tidefin's fin-blade).
 
 ## What is in the picture (v1)
 
@@ -103,9 +104,10 @@ element from `CHARACTERS`.
 ## Making them again
 
 ```bash
-npx tsx scripts/store-art/creative-assets.ts            # v2, all three, into docs/store/creative-assets/
+npx tsx scripts/store-art/creative-assets.ts            # v4, the pick (header and search)
+ART=v2 npx tsx scripts/store-art/creative-assets.ts     # v2, all three sizes
 ART=v1 npx tsx scripts/store-art/creative-assets.ts     # v1
-ART=v3,v4,v5 npx tsx scripts/store-art/creative-assets.ts  # the other options (header and search)
+ART=v3,v5 npx tsx scripts/store-art/creative-assets.ts  # the other options
 npx tsx scripts/store-art/creative-assets.ts header     # one
 GUIDES=1 OUT_DIR=/tmp/ca npx tsx scripts/store-art/creative-assets.ts   # with Apple's safe area drawn on
 ```
@@ -118,12 +120,10 @@ In a cloud container, add
 App Store Connect → Apps → TussleTails: Live Battles → the iOS version in the sidebar →
 **Product Page Information** → the **Header and Search Results** tab:
 
-1. **Header**: drag the file in (or **Browse Assets**), **Save**.
-   - Universal: upload `universal-5244x2950.png` and tick **Use header
-     asset in search results**.
-   - Dedicated: upload `header-3840x1646.png` here, then
-     `search-3840x2560.png` under **Search Results**.
-2. **Preview** to see it on iPhone and iPad, then submit with the version.
+1. **Header**: drag `header-3840x1646-v4.png` in (or **Browse Assets**),
+   **Save**. Leave **Use header asset in search results** unticked.
+2. **Search Results**: drag `search-3840x2560-v4.png` in, **Save**.
+3. **Preview** to see it on iPhone and iPad, then submit with the version.
 
 Or upload them first to **Asset Library** (+ → **Upload Creative Assets**);
 once approved there, they can be put in either slot without another

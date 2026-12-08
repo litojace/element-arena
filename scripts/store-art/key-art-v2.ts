@@ -50,6 +50,9 @@ export const SCENES: Record<string, Scene> = {
     right: "pangrove",
     back: ["halcyra", "glacelle"],
     leftPose: { armR: 20 },
+    // Pangrove thrusts both arms forward to cast; the lunge's raised arm
+    // (made for Tidefin's fin-blade) would lie across its face.
+    rightPose: { armR: 75, armL: 60 },
     line: 560,
   },
   v5: {
