@@ -56,6 +56,9 @@ const FRESH: Record<string, () => unknown> = {
  * random numbers (so the real match's are untouched), no bots and nothing
  * shared with the original.
  */
+/** Balance measurement knobs (scripts/balance); 0 = as shipped. */
+export const LOOK_TUNING = { shotReaction: 0 };
+
 export function cloneArena(arena: Arena, seed: number): Arena {
   const copy = Object.create(Object.getPrototypeOf(arena)) as Record<
     string,
@@ -130,6 +133,15 @@ function playOut(
   const copy = cloneArena(arena, seed);
   // What it hasn't had time to notice yet isn't in its picture of the match.
   copy.zones = copy.zones.filter((z) => !unseen(z));
+  // Measurement only (LOOK_TUNING.shotReaction > 0): rivals' shots younger
+  // than a player's reaction aren't in its picture either.
+  if (LOOK_TUNING.shotReaction > 0)
+    copy.projectiles = copy.projectiles.filter(
+      (s) =>
+        s.owner === meId ||
+        (s.ability.range - s.remaining) / Math.max(1, s.ability.speed) >=
+          LOOK_TUNING.shotReaction,
+    );
   const me = copy.players.find((p) => p.id === meId)!,
     enemy = copy.players.find((p) => p.id === enemyId)!;
   const myMax = maxHealth(me.character, copy.mode, copy.players.length),
