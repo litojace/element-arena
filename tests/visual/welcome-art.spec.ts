@@ -71,14 +71,26 @@ test("the illustrated grips stay on the panel through resizes and form changes",
           voltkit: read("voltkit"),
           terradon: read("terradon"),
           reaction: read("reaction"),
-          // The wordmark's letters (a range: the heading's box is wider
-          // than its words).
+          // The wordmark's letters: each text run's own box (the
+          // heading's and its lines' boxes are wider than their words).
           heading: (() => {
             const h = document.querySelector(".gate-intro #gate-title");
             if (!h) return null;
-            const range = document.createRange();
-            range.selectNodeContents(h);
-            return range.getBoundingClientRect().toJSON();
+            const rects: DOMRect[] = [];
+            const walk = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
+            for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+              if (!n.textContent?.trim()) continue;
+              const range = document.createRange();
+              range.selectNodeContents(n);
+              rects.push(...range.getClientRects());
+            }
+            if (!rects.length) return null;
+            return {
+              left: Math.min(...rects.map((r) => r.left)),
+              right: Math.max(...rects.map((r) => r.right)),
+              top: Math.min(...rects.map((r) => r.top)),
+              bottom: Math.max(...rects.map((r) => r.bottom)),
+            };
           })(),
           menu: document
             .querySelector(".quick-menu-trigger")!
