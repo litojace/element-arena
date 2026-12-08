@@ -144,6 +144,15 @@
   animation-timing-function: ease-in-out;
   animation-direction: alternate;
 }
+:root[data-ui="poster"] .den-art .den-crawl {
+  /* The Beach Hut's crabs (dens/beach.ts): short scuttles with rests
+     between, slower than den-scuttle (owner, 8 Dec: "con cua bò từ từ thôi
+     nhanh quá"): 64 px each way in 16 s, 16 px a step over 2.4 s. */
+  animation-name: den-crawl;
+  animation-duration: 16s;
+  animation-timing-function: linear;
+  animation-direction: alternate;
+}
 :root[data-ui="poster"] .den-art .den-flicker {
   transform-origin: 50% 100%;
   animation-name: den-flicker;
@@ -458,6 +467,31 @@
 @keyframes den-door {
   to {
     transform: scaleX(0.8);
+  }
+}
+@keyframes den-crawl {
+  0%,
+  10% {
+    transform: translateX(0);
+    animation-timing-function: ease-in-out;
+  }
+  25%,
+  35% {
+    transform: translateX(16px);
+    animation-timing-function: ease-in-out;
+  }
+  50%,
+  60% {
+    transform: translateX(32px);
+    animation-timing-function: ease-in-out;
+  }
+  75%,
+  85% {
+    transform: translateX(48px);
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: translateX(64px);
   }
 }
 @keyframes den-scuttle {

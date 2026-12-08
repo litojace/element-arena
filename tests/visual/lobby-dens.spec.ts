@@ -811,7 +811,7 @@ test("a den you choose moves at once, even right after another screen", async ({
   expect(errors).toEqual([]);
 });
 
-test("the Beach Hut's palm keeps its trunk still and rustles only its crown", async ({
+test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its gulls perch", async ({
   browser,
 }, info) => {
   // The owner (8 Dec): "rung rinh tán cây nhẹ thôi chứ đừng đung đưa nguyên
@@ -832,6 +832,21 @@ test("the Beach Hut's palm keeps its trunk still and rustles only its crown", as
       await trunk.evaluate((el) => !!el.closest(".den-m")),
       "the trunk moves",
     ).toBe(false);
+    // The gulls perch on the islet, still (owner, 8 Dec: "đậu ngay ngắn"),
+    // and the crabs crawl slowly, in short steps (den-crawl, 16 s a way).
+    const gulls = page.locator('#lobby-den [data-paint="gulls"]');
+    await expect(gulls).toHaveAttribute("href", /./);
+    expect(
+      await gulls.evaluate((el) => !!el.closest(".den-m")),
+      "the gulls move",
+    ).toBe(false);
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll("#lobby-den .den-crawl")].map(
+          (el) => getComputedStyle(el).animationDuration,
+        ),
+      ),
+    ).toEqual(["16s", "16s"]);
     // Each frame: the crown's animation set to a moment, the rest paused.
     const frame = (ms: number) =>
       page.evaluate((ms) => {
