@@ -78,8 +78,9 @@ The first command records, in Poster:
   frame by frame on the page's own clock
   (about 6 minutes): standing, then each one's Entrance, Victory and
   Ultimate with their effects as the game draws them;
-- `music.spec.ts` renders the game's own hub music (the tune the Shop plays)
-  through the game's synth into `instagram-clips/music.wav`; `report.spec.ts`
+- `music.spec.ts` renders the game's Lobby music (the recording the Shop
+  plays, from its loudest stretch, at its level in the game) into
+  `instagram-clips/music.wav`; `report.spec.ts`
   captures the Menu for post 10.
 
 `make-reel.py`
@@ -191,7 +192,7 @@ hashtags; five works under either rule.
 
 **Post 8**: Post `08-skins-reel.mp4` as a **Reel**, with `08-skins-reel-cover.jpg` as
 its cover: the three skins' Entrance, Victory and Ultimate with their full
-effects, to the game's own hub music. The API can't add Instagram's music
+effects, to the game's Lobby music. The API can't add Instagram's music
 library, so the Reel carries its own sound; posted by hand, a track from
 the library may replace it (a Business account gets its commercially
 licensed part). `08-skins-feed.jpg` (the three at their
