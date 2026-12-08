@@ -43,6 +43,10 @@
       type="font/woff2"
       crossorigin
     />
+    <!-- The wordmark (wordmark.ts): the boot screen's and the curtain's,
+         then the title screen's, so neither appears late. -->
+    <link rel="preload" href="/assets/wordmark-small.svg" as="image" />
+    <link rel="preload" href="/assets/wordmark.svg" as="image" />
     <style id="arena-boot-style">
       html {
         background: #0b1020;
@@ -143,12 +147,12 @@
           -0.035em -0.035em 0 #0d0d0f,
           0.1em 0.1em 0 #0d0d0f;
       }
-      #app-boot h1 span {
+      /* The wordmark (wordmark.ts), a little taller than the two lines of words
+         were (its letters fill less of its box), as the curtain's. */
+      #app-boot h1 .wordmark {
         display: block;
-        letter-spacing: 0.03em;
-      }
-      #app-boot h1 span:last-child {
-        color: #ffd65b;
+        width: calc(2.6em * 545 / 358);
+        height: 2.6em;
       }
       #app-boot .boot-loading {
         grid-row: 3;
@@ -551,7 +555,13 @@
             />
           </svg>
           <h1 aria-label="TussleTails">
-            <span>Tussle</span><span>Tails</span>
+            <img
+              class="wordmark"
+              src="/assets/wordmark-small.svg"
+              alt=""
+              width="545"
+              height="358"
+            />
           </h1>
           <i class="beta-tag">Beta</i>
         </header>

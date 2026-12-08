@@ -1,6 +1,7 @@
 import { ServerStartup, type StartupStatus } from "./server-startup";
 import "./server-connection.css";
 import { betaTag } from "./open-beta";
+import { wordmark } from "./wordmark";
 import { t } from "./i18n";
 import type { CharacterId } from "@arena/shared";
 import type { SkinLook } from "./creature-design";
@@ -226,7 +227,7 @@ function renderStatus() {
     panel.setAttribute("aria-label", t("front.curtain.aria"));
     // The bar carries the runner; the status line follows it (under the
     // bar over a painting, server-connection.css).
-    panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand">${crest}<h1 aria-label="TussleTails"><span aria-hidden="true">TUSSLE</span><span aria-hidden="true">TAILS</span></h1>${betaTag()}</header><div class="server-startup-loading"><h2>${t("front.curtain.title")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("front.curtain.bar")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-runner" aria-hidden="true"></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("front.curtain.retry")}</button></div></div>`;
+    panel.innerHTML = `<img class="server-startup-painting" alt="" decoding="async" draggable="false" hidden><div class="server-startup-card"><header class="server-startup-brand">${crest}<h1>${wordmark({ small: true })}</h1>${betaTag()}</header><div class="server-startup-loading"><h2>${t("front.curtain.title")}</h2><div class="server-startup-progress" role="progressbar" aria-label="${t("front.curtain.bar")}" aria-valuemin="0" aria-valuemax="100"><i></i><span class="server-startup-runner" aria-hidden="true"></span></div><p role="status" aria-live="polite"><b class="server-startup-percent" aria-hidden="true"></b></p><button type="button" hidden>${t("front.curtain.retry")}</button></div></div>`;
     runnerAt = 0;
     drawRunner();
     panel.querySelector("button")!.onclick = () => retry?.();

@@ -1,5 +1,7 @@
 # TussleTails
 
+<p align="center"><img src="apps/site/img/wordmark-ribbon.svg" width="360" alt="The TussleTails wordmark: TUSSLE in cream and gold over TAILS in orange and red, thick ink outlines, two yellow stars and a white CREATURE BATTLES ribbon underneath."></p>
+
 **Real-time creature battles with friends: duel, team up, climb the Spire and take down giant raid bosses together.**
 
 ### [▶ Play now at play.tussletails.com](https://play.tussletails.com)

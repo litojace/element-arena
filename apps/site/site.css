@@ -509,10 +509,19 @@ body::before {
 .hero-in {
   padding-top: 8px;
 }
-.hero .eyebrow {
-  background: var(--ink);
-  color: var(--brand);
-  box-shadow: 3px 3px 0 var(--hot);
+/* The wordmark with its "CREATURE BATTLES" ribbon (marketing art, owner's
+   pick, 8 Dec 2026; scripts/wordmark/build.py), where the eyebrow was. Its
+   picture has room round the letters, so it steps left by that much (61 of
+   640) to line its ink up with the words under it. */
+.hero-logo {
+  width: clamp(200px, 52vw, 280px);
+  margin: -6px 0 -4px;
+}
+.hero-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-left: -9.5%;
 }
 .hero h1 {
   font-size: clamp(2.5rem, 10.5vw, 4.6rem);
@@ -720,7 +729,7 @@ body::before {
   .hero-in {
     padding-top: 36px;
   }
-  .hero-in > .eyebrow {
+  .hero-in > :is(.eyebrow, .hero-logo) {
     display: none;
   }
   .sticker {
