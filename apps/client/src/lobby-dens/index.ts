@@ -53,9 +53,15 @@ async function paintOf(id: DenId): Promise<Record<string, string>> {
 }
 /** The baked pictures' URLs put in their slots (kit.ts paintSlot). */
 const withPaint = (art: string, urls: Record<string, string>) =>
-  art.replace(/data-paint="([\w-]+)"/g, (slot, name: string) =>
-    urls[name] ? `${slot} href="${urls[name]}"` : slot,
-  );
+  art
+    .replace(/data-paint="([\w-]+)"/g, (slot, name: string) =>
+      urls[name] ? `${slot} href="${urls[name]}"` : slot,
+    )
+    // The ink drawing a picture replaces (kit.ts fallback), once it's there.
+    .replace(
+      /<g data-fallback="([\w-]+)">[\s\S]*?<\/g><!--\/fallback:\1-->/g,
+      (whole, name: string) => (urls[name] ? "" : whole),
+    );
 
 const BAKE =
   /<g data-bake="([\w-]+)" data-dense="([\d.]+)">([\s\S]*?)<\/g><!--\/bake:\1-->/g;
@@ -110,14 +116,17 @@ export function denArt(id: DenId): Promise<string> {
         flat.set(id, ink);
         // Painted by hand (its own painter, bake() marks: Clubhouse), or
         // found and painted on its own (paint-kit autoPaint).
-        if (painters[`./paint/${id}.ts`] || ink.includes("data-bake="))
-          return withBakes(withPaint(ink, urls));
+        // Its own pictures first (a painter's: a window's view), then its
+        // props: marked by hand with bake() (Clubhouse), or found and
+        // painted on their own (paint-kit autoPaint).
+        const painted = withPaint(ink, urls);
+        if (ink.includes("data-bake=")) return withBakes(painted);
         await breathe();
         try {
           const kit = await import("./paint-kit");
-          return await kit.autoPaint(ink, id, OUTDOOR.has(id));
+          return await kit.autoPaint(painted, id, OUTDOOR.has(id));
         } catch {
-          return ink;
+          return painted;
         }
       })
       .then(

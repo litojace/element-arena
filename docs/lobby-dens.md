@@ -215,6 +215,17 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   on the wall (mottle, the room's falloff, each piece's shadow; none on the
   Rooftop's open sky) and one on the floor (mottle, the wall's foot in
   shade, each standing piece's cast shadow).
+- **Every window's view, painted** (owner, 8 Dec: like the Clubhouse's):
+  `paint/<den>.ts` paints what each den looks out on with the shared
+  brushes in `lobby-dens/scenery.ts` (sky, sun or moon, cotton clouds,
+  ridges paling with distance, pines, leafy trees): the Treehouse's hills,
+  the Dojo's garden and far peak, the Beach Hut's sea under a low sun, the
+  Snow Cabin's wood at dusk, the Space Deck's nebulae and its two planets,
+  the Rooftop's night sky (the Locker Room has no window). The view's old
+  ink scenery is wrapped in `fallback(name, …)` (`kit.ts`), shown until
+  the picture is baked and then taken out; what moves in a view (the
+  boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
+  it, and drifting clouds are painted cotton inside their moving groups.
 - **The start waits for one den:** `preloadDens(den)` loads every den's
   drawing (small) and paints the one the Lobby opens in behind the
   loading screen; the others paint one after another afterwards, never

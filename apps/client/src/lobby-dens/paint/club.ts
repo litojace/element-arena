@@ -9,6 +9,7 @@
  * Quiet behind the stage: the paper and the planks vary by a few percent
  * where the party stands, and the light is warm, never a spot on a fighter.
  */
+import { cumulus } from "../scenery";
 import {
   CLOUD_RECT,
   FLOOR_RECT,
@@ -306,27 +307,6 @@ function light(c: Ctx) {
     0.34,
     16,
   );
-}
-
-// Cumulus: many soft puffs over a flat, shaded base, lit from the sun
-// (upper right); each puff a soft blob, so the cloud has no hard rims.
-function cumulus(c: Ctx, cx: number, cy: number, sz: number, seed: number) {
-  const r = rng(seed);
-  const puffs: [number, number, number][] = [];
-  for (let i = 0; i < 26; i++) {
-    const t = r() * 2 - 1;
-    const top = Math.cos((t * Math.PI) / 2);
-    puffs.push([
-      cx + t * sz * 1.5,
-      cy - r() * top * sz * 0.9,
-      sz * (0.25 + top * 0.3 + r() * 0.15),
-    ]);
-  }
-  blob(c, cx, cy + sz * 0.05, sz * 1.6, sz * 0.32, hex("#b4c4d8"), 0.7);
-  for (const [px, py, pr] of puffs)
-    blob(c, px, py, pr * 1.25, pr * 1.15, hex("#dfe7f1"), 0.85);
-  for (const [px, py, pr] of puffs)
-    blob(c, px + pr * 0.25, py - pr * 0.3, pr, pr * 0.9, [255, 255, 255], 0.9);
 }
 
 /** The cloud drifting across the window, painted like the others (cotton). */

@@ -34,6 +34,9 @@ import {
   X1,
   Y0,
   Y1,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 const BLOSSOM = "#ffb7c9";
@@ -63,6 +66,9 @@ function shoji(x: number, w: number) {
 <rect x="${x}" y="396" width="${w}" height="40" class="wo" ${K} stroke-width="3"/><path d="M${x + 8} 404h${w - 16}v24h${-(w - 16)}Z" fill="none" ${K} stroke-opacity=".3" stroke-width="2"/>
 <rect x="${x + 4}" y="196" width="${w - 8}" height="236" fill="none" stroke="var(--den-wo)" stroke-width="8"/><rect x="${x}" y="192" width="${w}" height="244" fill="none" ${K} stroke-width="3"/>`;
 }
+
+/** The garden through the open panel, painted (paint/dojo.ts). */
+export const DOJO_VIEW: PaintRect = { x: 1180, y: 192, w: 106, h: 244 };
 
 export default function dojo() {
   const r = rng(41);
@@ -137,18 +143,21 @@ export default function dojo() {
 
   // The garden through the open panel.
   const garden = `<clipPath id="den-gd"><rect x="1180" y="192" width="106" height="244"/></clipPath><g clip-path="url(#den-gd)">
-<rect x="1180" y="192" width="106" height="244" fill="url(#den-sky)"/><path d="M1172 324C1196 304 1220 276 1236 262C1252 276 1276 304 1300 324Z" fill="#a9c0dc" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1224 273C1230 268 1233 265 1236 262C1239 265 1243 268 1248 273L1243 279L1238 273L1231 280Z" fill="#fff" ${K} stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1180" y="192" width="106" height="244" fill="url(#den-sky)"/>${paintSlot("view", DOJO_VIEW)}${fallback(
+    "view",
+    `<path d="M1172 324C1196 304 1220 276 1236 262C1252 276 1276 304 1300 324Z" fill="#a9c0dc" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M1224 273C1230 268 1233 265 1236 262C1239 265 1243 268 1248 273L1243 279L1238 273L1231 280Z" fill="#fff" ${K} stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M1180 330c30-10 70-12 106-4V436H1180Z" fill="#7cc46a" ${K} stroke-width="3"/><path d="M1180 350h106M1180 366h106" stroke="#d8c48a" stroke-width="10"/><path d="M1180 350h106M1180 366h106" ${K} stroke-opacity=".3" stroke-width="2"/><path d="M1180 344V376M1196 344V376M1212 344V376M1228 344V376M1244 344V376M1260 344V376M1276 344V376" ${K} stroke-opacity=".35" stroke-width="2"/>
 <path d="M1270 436c4-60-2-120 6-180" fill="none" ${K} stroke-width="14"/><path d="M1270 436c4-60-2-120 6-180" fill="none" stroke="#6b4a2e" stroke-width="9"/>
 <path d="M1230 236c-8-26 20-40 36-24 10-20 44-16 46 8 22 6 18 40-6 40-10 14-40 16-50 2-20 6-36-12-26-26Z" fill="${BLOSSOM}" ${K} stroke-width="3"/><path d="M1246 230c10-8 22-10 34-6" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/><path d="${dots(
-    [
-      [1252, 248],
-      [1278, 240],
-      [1294, 256],
-      [1240, 226],
-    ],
-    3,
-  )}" fill="#e07a98"/>
+      [
+        [1252, 248],
+        [1278, 240],
+        [1294, 256],
+        [1240, 226],
+      ],
+      3,
+    )}" fill="#e07a98"/>`,
+  )}
 <g transform="translate(1216 400)">${shadow(0, 2, 30, 5)}<path d="M-8 0V-30H8V0Z" fill="#a9a9a0" ${K} stroke-width="3"/><path d="M-20 -30h40l-4 -8h-32Z" fill="#a9a9a0" ${K} stroke-width="3"/><rect x="-12" y="-58" width="24" height="20" fill="#bdbdb2" ${K} stroke-width="3"/><path d="M-6 -52h12v10h-12Z" fill="${GOLD}" opacity=".8"/><path d="M-26 -58l26-16 26 16Z" fill="#a9a9a0" ${K} stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-78" r="4" fill="#a9a9a0" ${K} stroke-width="2"/>
 <g ${moves("den-bob", -0.8)}><path d="M6 -82c0-10 8-14 15-12 7 2 8 9 6 13-2 4-8 6-15 6-4 0-6-3-6-7Z" fill="#7a5a3a" ${K} stroke-width="2.5"/><path d="M10 -78c3 3 9 4 14 0" fill="${PAPER}"/><circle cx="12" cy="-86" r="1.8" fill="${INK}"/><path d="M6 -86l-5 2 5 2" fill="${GOLD}" ${K} stroke-width="1.5"/></g></g>
 <path d="M1180 408H1286V436H1180Z" class="wo" ${K} stroke-width="3"/><path d="M1180 416h106M1180 426h106" ${K} stroke-opacity=".3" stroke-width="2"/></g>

@@ -55,6 +55,13 @@ export const WALL_RECT: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 460 - Y0 };
  */
 export const bake = (name: string, markup: string, dense = 1.25) =>
   `<g data-bake="${name}" data-dense="${dense}">${markup}</g><!--/bake:${name}-->`;
+/**
+ * What a den draws in ink where a painted picture `name` goes (a window's
+ * old scenery): shown until that picture is baked, then taken out
+ * (index.ts withPaint), so the page never draws both.
+ */
+export const fallback = (name: string, markup: string) =>
+  `<g data-fallback="${name}">${markup}</g><!--/fallback:${name}-->`;
 /** The drifting cloud in the Clubhouse window, painted (paint/club.ts). */
 export const CLOUD_RECT: PaintRect = { x: 270, y: 142, w: 92, h: 44 };
 /** The Clubhouse window's glass, for its painted view (paint/club.ts). */
