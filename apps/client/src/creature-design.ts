@@ -13,6 +13,7 @@ import {
   type Palette as CreaturePalette,
 } from "./creature-palette";
 import { pyrandaMarks } from "./champion-markings";
+import { pyrandaSweat } from "./skins/pyranda-sweat";
 import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
@@ -1149,15 +1150,12 @@ export function creatureLayers(
   }
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
-  // Pyranda's nervous sweat drop, on its temple below the right ear. It goes
-  // in the ears' layer so it draws over them: in the head's layer the ear
-  // covered all but its tip (owner, 8 Dec).
+  // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
+  // its left temple below the ear. It goes in the ears' layer so it draws
+  // over them: in the head's layer the ear covered all but its tip (owner,
+  // 8 Dec).
   if (dir === "down" && id === "pyranda")
-    layers.ears += `${path(
-      "M142 71Q149.5 80.5 146 87Q141 90.5 137.5 86Q136.5 79.5 142 71Z",
-      "#bfeaff",
-      ` stroke="${p.dark}" stroke-width="1.4"`,
-    )}${line("M140.2 79.5Q139.6 82.5 140.8 84.6", "#ffffff", 1.6, 0.9)}`;
+    layers.ears += pyrandaSweat(142, 82, p, look?.skin);
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,
@@ -1166,6 +1164,7 @@ export function creatureLayers(
       eye,
       expression: moodEye,
       solid: art?.solid,
+      skin: look?.skin,
     });
     Object.assign(layers, painted.layers);
     defs += painted.defs;

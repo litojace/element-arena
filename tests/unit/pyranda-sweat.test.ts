@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
+import { creatureLayers } from "../../apps/client/src/creature-design";
+import { PYRANDA_SWEAT_SKINS } from "../../apps/client/src/skins/pyranda-sweat";
+import { pyrandaMarks } from "../../apps/client/src/champion-markings";
+import { creaturePalette } from "../../apps/client/src/creature-palette";
+
+// Owner, 8 Dec: the sweat drop was hidden by the ear, the side view needed
+// one too, and each skin turns it into something of its own, finished by
+// its rarity.
+const SKINS = CHAMPION_SKINS.filter((s) => s.champion === "pyranda");
+const look = (skin: string) => ({ skin }) as never;
+const DROP_FILL = 'fill="#bfeaff"';
+
+describe("Pyranda's sweat drop", () => {
+  it("draws over the ears in front, so the ear never covers it", () => {
+    const { layers } = creatureLayers("pyranda", "down");
+    expect(layers.ears).toContain(DROP_FILL);
+    expect(layers.head).not.toContain(DROP_FILL);
+  });
+
+  it("shows on its left temple: in the left view, not the right", () => {
+    expect(creatureLayers("pyranda", "left").layers.head).toContain(DROP_FILL);
+    const right = creatureLayers("pyranda", "right").layers;
+    expect(Object.values(right).join("")).not.toContain(DROP_FILL);
+    const back = creatureLayers("pyranda", "up").layers;
+    expect(Object.values(back).join("")).not.toContain(DROP_FILL);
+  });
+
+  it("gives every Pyranda skin its own glyph", () => {
+    expect([...PYRANDA_SWEAT_SKINS].sort()).toEqual(
+      SKINS.map((s) => s.id).sort(),
+    );
+    for (const s of SKINS) {
+      const front = creatureLayers("pyranda", "down", "normal", look(s.id));
+      expect(front.layers.ears, s.id).not.toContain(DROP_FILL);
+    }
+  });
+
+  it("finishes the glyph by rarity: a halo from Epic, a sparkle from Legendary", () => {
+    const halo = 'opacity=".28"';
+    const ears = (skin: string) =>
+      creatureLayers("pyranda", "down", "normal", look(skin)).layers.ears;
+    for (const s of SKINS) {
+      const has = ears(s.id).includes(halo);
+      expect(has, s.id).toBe(
+        s.rarity === "epic" ||
+          s.rarity === "legendary" ||
+          s.rarity === "mythical",
+      );
+    }
+  });
+});
+
+describe("Pyranda's limbs", () => {
+  it("are never filled with the outline's colour", () => {
+    const own = creaturePalette.pyranda;
+    expect(pyrandaMarks(own).limb).not.toBe(own.dark);
+    const { layers } = creatureLayers("pyranda", "down");
+    expect(layers.legL).not.toContain(`fill="${own.dark}"`);
+  });
+});
