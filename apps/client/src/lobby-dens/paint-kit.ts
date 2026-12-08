@@ -244,7 +244,17 @@ let lastBreath = 0;
  * screen keeps moving), but not between every small piece: on a busy page
  * each breath waits for a frame. A bake goes on only in idle moments.
  */
+let mayBake: () => boolean = () => true;
+/**
+ * When baking may go on (index.ts: only while the Lobby shows, never under
+ * a battle, the Plaza or a screen): a bake waits, between its pieces, until
+ * it may. A slow phone pays for a den only while someone can see it.
+ */
+export function setBakeGate(gate: () => boolean) {
+  mayBake = gate;
+}
 const tick = async () => {
+  while (!mayBake()) await new Promise((r) => setTimeout(r, 500));
   if (performance.now() - lastBreath < 25) return;
   // Wait for an idle moment where the browser has them: taps, animations
   // and a screen opening go first (on a slow phone a den bakes for seconds).

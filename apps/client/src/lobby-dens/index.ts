@@ -30,10 +30,19 @@ const drawn = new Map<DenId, string>();
 const flat = new Map<DenId, string>();
 /** Dens under the open sky: no shadows cast on it (paint-kit autoPaint). */
 const OUTDOOR = new Set<DenId>(["roof"]);
-/** Never bake while a battle runs: wait for it to end. */
+/**
+ * Whether a den may bake now: only while the Lobby shows, never under a
+ * battle, the Plaza or a screen over the Lobby (attribute and class checks,
+ * no layout read). On CI's slow renderer a bake under the Plaza held its
+ * page long enough to break its clock (plaza-shower-banner.spec.ts).
+ */
+const mayBake = () =>
+  !document.body.classList.contains("battle-active") &&
+  !document.querySelector('[data-scene="plaza"]') &&
+  !document.querySelector(".lobby-layer.is-covered");
+/** Wait until a den may bake. */
 async function breathe() {
-  while (document.body.classList.contains("battle-active"))
-    await new Promise((r) => setTimeout(r, 1000));
+  while (!mayBake()) await new Promise((r) => setTimeout(r, 500));
 }
 const loading = new Map<DenId, Promise<string>>();
 
@@ -46,6 +55,7 @@ async function paintOf(id: DenId): Promise<Record<string, string>> {
   const painter = painters[`./paint/${id}.ts`];
   if (!painter) return {};
   try {
+    (await import("./paint-kit")).setBakeGate(mayBake);
     return await bakePaint(id, (await painter()).default);
   } catch {
     return {};
@@ -124,6 +134,7 @@ export function denArt(id: DenId): Promise<string> {
         await breathe();
         try {
           const kit = await import("./paint-kit");
+          kit.setBakeGate(mayBake);
           return await kit.autoPaint(painted, id, OUTDOOR.has(id));
         } catch {
           return painted;
