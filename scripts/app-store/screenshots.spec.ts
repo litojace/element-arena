@@ -31,6 +31,58 @@ import {
 
 export const OUT = "app-store-screenshots";
 
+/**
+ * Each battle at its best moment (owner, 8 Dec: "the best moment of a
+ * match, not a quiet one"): the ultimates that go off in the last ticks
+ * before the capture ([player, tick]), the cast swapped so the set shows
+ * more champions (scene's fighter -> this one), and the raid squad on spots
+ * clear of the boss so no name sits on it. Read by scenes.ts in the page.
+ */
+const MOMENTS: Record<string, Record<string, unknown>> = {
+  raid: {
+    // Offsets from the boss: the player (the camera follows them), Frost,
+    // Moss and Hoot.
+    __spots: [
+      [-300, 170],
+      [40, 230],
+      [-380, -110],
+      [360, -130],
+    ],
+    __ults: [
+      [0, 4],
+      [1, 7],
+      [2, 10],
+      [3, 13],
+      [4, 13],
+    ],
+    __cast: { pyranda: "wombolder", glacelle: "tidefin", pangrove: "lumoth" },
+  },
+  duel: {
+    __ults: [
+      [1, 1],
+      [0, 5],
+    ],
+    __cast: { pyranda: "cindrake" },
+  },
+  teams: {
+    __ults: [
+      [2, 2],
+      [1, 4],
+      [3, 6],
+      [0, 8],
+    ],
+    __cast: { pyranda: "voltkit", glacelle: "halcyra" },
+  },
+  ffa: {
+    __ults: [
+      [1, 2],
+      [2, 4],
+      [3, 6],
+      [0, 8],
+    ],
+  },
+};
+
 /** Every scene the set uses, by name. */
 const BY_NAME: Record<string, Scene> = Object.fromEntries(
   [...SCENES, spire, shop, pets].map((s) => [s.name, s]),
@@ -56,6 +108,10 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
         }),
       );
     await player(page);
+    await page.addInitScript(
+      (moment) => Object.assign(window, moment),
+      MOMENTS[scene.name] ?? {},
+    );
     await scene.capture(page);
     // The store build has no beta mark: neither may its screenshots.
     await page.addStyleTag({

@@ -342,8 +342,8 @@ function panorama(c: Ctx, colors: string[]) {
 
 /* ---------- the shots ---------- */
 
-const RAID_FX = { cx: 0.56, cy: 0.62, r: 0.085 };
-const DUEL_FX = { cx: 0.67, cy: 0.43, r: 0.085 };
+const RAID_FX = { cx: 0.5, cy: 0.52, r: 0.1 };
+const DUEL_FX = { cx: 0.47, cy: 0.45, r: 0.11 };
 const TEAMS_FX = { cx: 0.5, cy: 0.33, r: 0.11 };
 const FFA_FX = { cx: 0.68, cy: 0.64, r: 0.09 };
 const SPIRE_FX = { cx: 0.58, cy: 0.49, r: 0.09 };
@@ -370,9 +370,9 @@ export const SHOTS: Shot[] = [
         }),
         ...(
           [
-            ["pyranda", 0.64, 0.93],
-            ["glacelle", 0.71, 0.97],
-            ["pangrove", 0.82, 0.97],
+            ["wombolder", 0.64, 0.93],
+            ["tidefin", 0.71, 0.97],
+            ["lumoth", 0.82, 0.97],
             ["mystowl", 0.89, 0.93],
           ] as const
         ).map(([id, x, y], i) =>
@@ -380,7 +380,8 @@ export const SHOTS: Shot[] = [
             x: c.ipad ? 0.5 + (x - 0.6) * 1.3 : x,
             y,
             h: 15,
-            facing: "up",
+            facing: "down",
+            mood: i % 2 ? "focus" : "happy",
             rot: i % 2 ? 4 : -4,
             jump: i === 1 ? 3 : 0,
           }),
@@ -425,7 +426,7 @@ export const SHOTS: Shot[] = [
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
         screen(c, { x, y, w }),
         popout(c, DUEL_FX, { x: x + w * 0.98, y: y + 0.12, d: 22 }),
-        champ(c, "pyranda", {
+        champ(c, "cindrake", {
           x: c.ipad ? 0.13 : 0.14,
           y: 0.98,
           h: c.ipad ? 40 : 58,
@@ -463,62 +464,69 @@ export const SHOTS: Shot[] = [
     },
   },
   {
-    // All 18 champions fanned like a hand of cards, each in its element's
-    // colour; the real Fighters screen beside them, unframed.
+    // All 18 champions as a crowd in three rows, every face showing, each
+    // in its own pose on its element's colour; the real Fighters screen
+    // beside them, unframed.
     scene: "roster",
     color: "el-psychic",
     compose: (c) => {
       const ids = FIGHTER_IDS as readonly CharacterId[];
-      const n = ids.length;
-      const pivotX = (c.ipad ? 0.3 : 0.26) * c.width;
-      const pivotY = 1.42 * c.height;
-      const cardH = (c.ipad ? 30 : 36) * c.u;
-      const cardW = cardH * 0.66;
-      const radius = 1.0 * c.height;
-      const spread = c.ipad ? 52 : 56;
-      const cards = ids
-        .map((id, i) => {
-          const a = -spread / 2 + (spread * i) / (n - 1);
-          const ch = (
-            CHARACTERS as Record<string, { name: string; element: string }>
-          )[id];
-          const el = token(`el-${ch.element.toLowerCase()}`);
-          const svg = creatureSvg(
-            id,
-            i % 3 === 1 ? "left" : "down",
-            undefined,
-            undefined,
-            i % 4 === 2 ? "focus" : "happy",
-          )
-            .replace(/id="/g, `id="r${i}-`)
-            .replace(/url\(#/g, `url(#r${i}-`)
-            .replace(/href="#/g, `href="#r${i}-`);
-          return `<div style="position:absolute;left:${px(pivotX - cardW / 2)};top:${px(pivotY - radius - cardH)};width:${px(cardW)};height:${px(cardH)};transform-origin:50% ${px(radius + cardH)};transform:rotate(${a}deg);background:linear-gradient(170deg, ${el}, color-mix(in srgb, ${el} 70%, ${INK}));border:${px(0.6 * c.u)} solid ${INK};border-radius:${px(1.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(1 * c.u)} 0 ${INK}aa;z-index:${4 + i}"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:-4%;top:8%;width:70%;${i % 3 === 1 && i % 2 ? "transform:scaleX(-1);" : ""}"><div style="position:absolute;left:7%;bottom:5%;writing-mode:vertical-rl;transform:rotate(180deg);font:400 ${px(cardH * 0.1)}/1 Anton, sans-serif;color:${INK};text-transform:uppercase">${ch.name}</div></div>`;
-        })
+      const left = 0.02;
+      const span = c.ipad ? 0.6 : 0.5;
+      // Back row first (drawn under the rows in front), smaller and higher.
+      const rows = [
+        { y: c.ipad ? 0.62 : 0.56, h: c.ipad ? 15 : 21, from: 0 },
+        { y: c.ipad ? 0.8 : 0.76, h: c.ipad ? 17 : 23, from: 6 },
+        { y: 1.0, h: c.ipad ? 19 : 25, from: 12 },
+      ];
+      const crowd = rows
+        .map((row, r) =>
+          ids
+            .slice(row.from, row.from + 6)
+            .map((id, k) => {
+              const n = r * 6 + k;
+              const ch = (CHARACTERS as Record<string, { element: string }>)[
+                id
+              ];
+              const x = left + span * ((k + 0.5 + (r % 2 ? 0.35 : 0)) / 6.35);
+              return champ(c, id, {
+                x,
+                y: row.y,
+                h: row.h,
+                facing: n % 3 === 1 ? "left" : "down",
+                flip: n % 3 === 1 && k < 3,
+                mood: n % 4 === 2 ? "focus" : "happy",
+                rot: [-6, 4, -2, 7, -5, 3][k],
+                jump: n % 5 === 3 ? 2.5 : 0,
+                glow: token(`el-${ch.element.toLowerCase()}`),
+                z: 4 + r,
+              });
+            })
+            .join(""),
+        )
         .join("");
-      const w = c.ipad ? 0.48 : 0.42;
+      const w = c.ipad ? 0.4 : 0.42;
       return [
         screen(c, {
           x: 1 - w - 0.03,
-          y: c.ipad ? 0.38 : 0.36,
+          y: c.ipad ? 0.4 : 0.36,
           w,
           tilt: 3,
           bare: true,
         }),
-        cards,
+        crowd,
         headline(c, {
           text: "18 fighters.\n9 elements.",
           kicker: "Find your main",
-          x: 0.965,
-          y: c.ipad ? 0.06 : 0.05,
-          align: "right",
+          x: c.ipad ? 0.04 : 0.04,
+          y: c.ipad ? 0.05 : 0.05,
           size: c.ipad ? 8 : 9.5,
-          rot: 2,
+          rot: -2,
         }),
         sticker(c, "All free to play", {
-          x: c.ipad ? 0.6 : 0.6,
-          y: c.ipad ? 0.93 : 0.92,
-          rot: -5,
+          x: c.ipad ? 0.8 : 0.79,
+          y: c.ipad ? 0.3 : 0.25,
+          rot: 6,
           kind: "gold",
         }),
       ].join("");
@@ -544,7 +552,7 @@ export const SHOTS: Shot[] = [
           d: c.ipad ? 20 : 24,
         }),
         disc(c.ipad ? 0.17 : 0.13, blue),
-        champ(c, "glacelle", {
+        champ(c, "halcyra", {
           x: c.ipad ? 0.11 : 0.085,
           y: 0.9,
           h: c.ipad ? 26 : 38,
@@ -552,7 +560,7 @@ export const SHOTS: Shot[] = [
           mood: "focus",
           z: 5,
         }),
-        champ(c, "pyranda", {
+        champ(c, "voltkit", {
           x: c.ipad ? 0.23 : 0.175,
           y: 0.92,
           h: c.ipad ? 28 : 42,
@@ -694,7 +702,7 @@ export const SHOTS: Shot[] = [
       const tx = c.ipad ? 0.17 : 0.16;
       const bottomW = (c.ipad ? 0.28 : 0.22) * c.width;
       const topW = bottomW * 0.42;
-      const tTop = 0.2 * c.height;
+      const tTop = 0.26 * c.height;
       const tH = c.height - tTop;
       const floors = [1, 10, 20, 30, 40, 50, 60, 70];
       const band = (i: number) => {
@@ -714,13 +722,13 @@ export const SHOTS: Shot[] = [
         // The top floor: a gold medal with 70 on it.
         burst(c, {
           x: tx,
-          y: tTop / c.height - 0.07,
-          r: 13,
+          y: tTop / c.height - 0.12,
+          r: 11,
           fill: GOLD,
           points: 12,
           z: 4,
         }),
-        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.07 * c.height)};transform:translate(-50%,-52%);font:400 ${px(9 * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">70</div>`,
+        `<div style="position:absolute;left:${px(tx * c.width)};top:${px(tTop - 0.12 * c.height)};transform:translate(-50%,-52%);font:400 ${px(7.5 * c.u)}/1 Anton, sans-serif;color:${INK};z-index:5">70</div>`,
         champ(c, "astrabun", {
           x: tx + (c.ipad ? 0.07 : 0.05),
           y: 0.62,
@@ -774,8 +782,8 @@ export const SHOTS: Shot[] = [
           tail: "right",
         }),
         bubble(c, "meet @ the fountain", {
-          x: 0.7,
-          y: 0.5,
+          x: 0.29,
+          y: 0.36,
           rot: -3,
           tail: "right",
         }),
@@ -866,14 +874,14 @@ export const SHOTS: Shot[] = [
         // Behind the screen: only their tops show over its edge.
         pet(c, "pet-sproutling-grove", {
           x: x + 0.07,
-          y: y + 0.08,
+          y: y + 0.025,
           h: c.ipad ? 18 : 22,
           rot: -10,
           z: 2,
         }),
         pet(c, "pet-shellkin-captain", {
           x: x + w - 0.08,
-          y: y + 0.07,
+          y: y + 0.02,
           h: c.ipad ? 18 : 22,
           rot: 8,
           z: 2,

@@ -133,7 +133,18 @@ async function play(page: Page, ticks: number) {
     for (let t = 0; t < ticks; t++) {
       w.__shot.tick++;
       for (const [i, p] of a.players.entries()) {
-        const input = inputs(p, i, w.__shot.tick);
+        let input = inputs(p, i, w.__shot.tick);
+        // The App Store set's big moment: ultimates at the ticks it asks for.
+        if (
+          input &&
+          w.__shot.final &&
+          (w.__ults ?? []).some(
+            ([j, t]: number[]) => j === i && t === w.__shot.tick,
+          )
+        ) {
+          p.ult = 100;
+          input = { ...input, skill: 3 };
+        }
         if (input) a.submit(p, { ...m.blankInput(), seq: p.ack + 1, ...input });
       }
       w.__shot.keep?.();
@@ -167,12 +178,14 @@ export const SCENES: Scene[] = [
       await page.evaluate(async (boss) => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a: any = m.createRaidArena("RAID42", boss);
         a.serial = (w.__arena?.serial ?? 0) + 5000;
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Frost", "glacelle");
-        a.add("p3", "Moss", "pangrove");
-        a.add("p4", "Hoot", "mystowl");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Frost", pick("glacelle"));
+        a.add("p3", "Moss", pick("pangrove"));
+        a.add("p4", "Hoot", pick("mystowl"));
         a.configure(1);
         a.start();
         a.phase = "playing";
@@ -189,15 +202,31 @@ export const SCENES: Scene[] = [
           [1040, 330],
         ];
         for (const [i, h] of heroes.entries()) [h.x, h.y] = spots[i];
+        // The App Store set: spots round the boss (offsets from it), clear
+        // of it, so no name sits on it; keep() holds them there.
+        if (w.__spots) {
+          const b = a.boss();
+          for (const [i, h] of heroes.entries())
+            [h.x, h.y] = [b.x + w.__spots[i][0], b.y + w.__spots[i][1]];
+        }
         const full = heroes.map((h: any) => h.hp);
         w.__arena = a;
         w.__shot = {
           a,
           m,
           tick: 0,
+          pin: null as number[] | null,
           keep() {
             for (const [i, h] of heroes.entries())
               h.hp = Math.max(h.hp, full[i] * (0.55 + 0.1 * i));
+            // The App Store set: the boss holds its spot, clear of the squad.
+            if (w.__spots) {
+              const b = a.boss();
+              this.pin ??= [b.x, b.y];
+              [b.x, b.y] = this.pin;
+              for (const [i, h] of heroes.entries())
+                [h.x, h.y] = [b.x + w.__spots[i][0], b.y + w.__spots[i][1]];
+            }
           },
           inputs(p: any, i: number, tick: number) {
             const boss = a.boss();
@@ -215,6 +244,7 @@ export const SCENES: Scene[] = [
       await page.evaluate((attack) => {
         const w = window as any;
         w.__shot.tick = 0;
+        w.__shot.final = true;
         w.__shot.a.startAttack(attack, w.__shot.a.heroes()[0]);
       }, RAID.attack);
       await play(page, RAID.ticks);
@@ -231,12 +261,14 @@ export const SCENES: Scene[] = [
       await page.evaluate(async () => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a = new m.Arena("PVP123", "duel");
         // Carry on the event numbering, or the client skips the casts.
         a.serial = (w.__arena?.serial ?? 0) + 5000;
         a.arenaId = "tide-pools";
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Frost", "glacelle");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Frost", pick("glacelle"));
         a.start();
         a.phase = "playing";
         const [me, foe] = a.players;
@@ -273,7 +305,11 @@ export const SCENES: Scene[] = [
         };
       });
       await play(page, 90); // the fighters' art settles
-      await page.evaluate(() => ((window as any).__shot.tick = 0));
+      await page.evaluate(() => {
+        const shot = (window as any).__shot;
+        shot.tick = 0;
+        shot.final = true;
+      });
       await play(page, 9);
     },
   },
@@ -307,13 +343,15 @@ export const SCENES: Scene[] = [
       await page.evaluate(async () => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a = new m.Arena("PVP123", "teams");
         a.serial = (w.__arena?.serial ?? 0) + 5000;
         a.arenaId = "shifting-ruins";
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Moss", "pangrove");
-        a.add("p3", "Frost", "glacelle");
-        a.add("p4", "Hoot", "mystowl");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Moss", pick("pangrove"));
+        a.add("p3", "Frost", pick("glacelle"));
+        a.add("p4", "Hoot", pick("mystowl"));
         a.start();
         a.phase = "playing";
         const ps = a.players;
@@ -347,7 +385,11 @@ export const SCENES: Scene[] = [
         };
       });
       await play(page, 90);
-      await page.evaluate(() => ((window as any).__shot.tick = 0));
+      await page.evaluate(() => {
+        const shot = (window as any).__shot;
+        shot.tick = 0;
+        shot.final = true;
+      });
       await play(page, 12);
     },
   },
@@ -362,13 +404,15 @@ export const SCENES: Scene[] = [
       await page.evaluate(async () => {
         const w = window as any;
         const m = await import("/rooms.ts");
+        // The App Store set can swap the cast (screenshots.spec.ts).
+        const pick = (id: string): string => (w.__cast ?? {})[id] ?? id;
         const a = new m.Arena("PVP123", "ffa");
         a.serial = (w.__arena?.serial ?? 0) + 5000;
         a.arenaId = "ember-forge";
-        a.add("me", "Blaze", "pyranda");
-        a.add("p2", "Zap", "coilemur");
-        a.add("p3", "Ink", "shadopus");
-        a.add("p4", "Sunny", "sunbara");
+        a.add("me", "Blaze", pick("pyranda"));
+        a.add("p2", "Zap", pick("coilemur"));
+        a.add("p3", "Ink", pick("shadopus"));
+        a.add("p4", "Sunny", pick("sunbara"));
         a.start();
         a.phase = "playing";
         const ps = a.players;
@@ -400,7 +444,11 @@ export const SCENES: Scene[] = [
         };
       });
       await play(page, 90);
-      await page.evaluate(() => ((window as any).__shot.tick = 0));
+      await page.evaluate(() => {
+        const shot = (window as any).__shot;
+        shot.tick = 0;
+        shot.final = true;
+      });
       await play(page, 12);
     },
   },
