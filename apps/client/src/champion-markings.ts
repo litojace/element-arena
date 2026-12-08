@@ -27,7 +27,9 @@ export function pyrandaMarks(p: Palette) {
   return {
     mark: own ? "#8a2a14" : mixHex(p.mid, p.dark, 0.55),
     belly: own ? "#5a2216" : mixHex(p.mid, p.dark, 0.8),
-    // Pyranda's own dark is "#4a1a12", so the palette gives the same colour.
-    limb: p.dark,
+    // Dark russet legs and arms, kept clear of the outline: the outline is
+    // the palette's dark, and limbs filled with that same colour lost their
+    // edge (owner, 8 Dec). Still well darker than the fur.
+    limb: mixHex(p.mid, p.dark, 0.6),
   };
 }

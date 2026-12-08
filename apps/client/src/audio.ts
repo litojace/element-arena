@@ -7,6 +7,7 @@ import {
   type MusicTheme,
 } from "./music-score";
 import { ProSynth } from "./pro-synth";
+import { MUSIC_TRACKS, MusicLibrary } from "./music-files";
 import { CourtAmbience } from "./court-ambience";
 import type { CourtId } from "./arena-courts";
 import type { GameEvent } from "@arena/shared";
@@ -20,14 +21,21 @@ import {
   type SoundView,
 } from "./battle-sounds";
 export { hz as noteHz } from "./pro-synth";
-// A synthesized soundtrack (pro-score.ts) and combat effects
-// (sfx-recipes.ts): no audio files.
+// The soundtrack's recordings (music-files.ts), with the synthesized tunes
+// (pro-score.ts) standing in until one is ready, and synthesized combat
+// effects (sfx-recipes.ts).
 /**
  * The music bus: the slider's level times this. It was 0.5 with a 12%
  * default, which put the music near -53 dB, too quiet on a phone even at
  * full slider (owner, 26 Nov 2026). A limiter now keeps a full slider clean.
  */
 const MIX = 1;
+/**
+ * How long a theme waits for its recording before the synthesized tune
+ * stands in (a decode under way usually lands within it).
+ */
+const RECORDING_GRACE = 800;
+
 /** The effects bus: a recipe peaking near 1 plays at this times the volume. */
 const SFX_GAIN = 0.52;
 /**
@@ -63,11 +71,17 @@ export class AudioManager {
   private musicBus?: GainNode;
   private scoreBus?: GainNode;
   private synth?: ProSynth;
+  /** The theme's recording, while it plays. */
+  private recording?: AudioBufferSourceNode;
+  /** The recordings, fetched and decoded as they are about to play. */
+  tracks = new MusicLibrary();
   private themeSynth(theme: MusicTheme, bus: GainNode) {
     return new ProSynth(this.context!, bus, this.noise!, MUSIC_BPM[theme]);
   }
   private theme: MusicTheme = "lobby";
-  private phase = 1;
+  /** Counts theme starts, so a late recording knows if it is still wanted. */
+  private generation = 0;
+  private waiting?: ReturnType<typeof setTimeout>;
   private autoStarted = false;
   private startupListeners?: AbortController;
   private ambience?: CourtAmbience;
@@ -92,7 +106,19 @@ export class AudioManager {
     document.addEventListener("visibilitychange", foreground, { signal });
     window.addEventListener("pageshow", foreground, { signal });
     window.addEventListener("focus", foreground, { signal });
+    // The Lobby's recording downloads at once; the rest when about to play.
+    if (this.music > 0) void this.tracks.fetch(this.theme).catch(() => {});
     this.unlock();
+  }
+  /**
+   * Fetch and decode recordings a scene is about to play (a match's from
+   * its room), so none loads in the fight.
+   */
+  prepare(themes: readonly MusicTheme[]) {
+    if (this.music <= 0) return;
+    for (const theme of themes)
+      if (this.context) void this.tracks.load(this.context, theme);
+      else void this.tracks.fetch(theme).catch(() => {});
   }
   /** Court ambience sits under the effects volume, quieter than the hits. */
   private ambienceLevel() {
@@ -123,32 +149,110 @@ export class AudioManager {
       0.08,
     );
   }
-  setTheme(theme: MusicTheme, phase = 1) {
-    this.phase = phase;
+  setTheme(theme: MusicTheme) {
     if (this.theme === theme) return;
     this.theme = theme;
-    this.step = 0;
-    if (!this.context || !this.musicBus) return;
+    this.begin();
+  }
+  /**
+   * Start the current theme: its recording when decoded, else a moment's
+   * wait for one on its way, else the synthesized tune, which a background
+   * recording replaces when it arrives. Results that miss their moment keep
+   * the synthesized jingle.
+   */
+  private begin() {
+    const ctx = this.context;
+    if (!ctx || !this.musicBus) return;
+    clearTimeout(this.waiting);
+    this.waiting = undefined;
+    const theme = this.theme,
+      generation = ++this.generation;
+    const ready = this.tracks.ready(theme);
+    if (ready || this.music <= 0 || !this.tracks.on)
+      return this.play(theme, ready);
+    let waited = false;
+    this.waiting = setTimeout(() => {
+      this.waiting = undefined;
+      waited = true;
+      if (generation === this.generation) this.play(theme);
+    }, RECORDING_GRACE);
+    void this.tracks.load(ctx, theme).then((buffer) => {
+      if (!buffer || generation !== this.generation) return;
+      if (!waited) {
+        clearTimeout(this.waiting);
+        this.waiting = undefined;
+      } else if (isResultTheme(theme) || !this.synth) return;
+      this.play(theme, buffer);
+    });
+  }
+  /** Crossfade to the theme on a fresh bus, from its recording or the synth. */
+  private play(theme: MusicTheme, buffer?: AudioBuffer) {
+    const ctx = this.context!;
     const previous = this.scoreBus,
-      previousSynth = this.synth;
-    this.scoreBus = this.context.createGain();
-    const t = this.context.currentTime;
-    this.scoreBus.gain.setValueAtTime(0, t);
-    this.scoreBus.gain.linearRampToValueAtTime(
-      1,
-      t + (isResultTheme(theme) ? 0.12 : 1.1),
-    );
-    this.scoreBus.connect(this.musicBus);
-    this.synth = this.themeSynth(theme, this.scoreBus);
+      previousSynth = this.synth,
+      previousRecording = this.recording;
+    this.scoreBus = ctx.createGain();
+    const t = ctx.currentTime;
+    const rise = this.scoreBus.gain;
+    // A recorded background starts at its soft intro, at full level: the
+    // song brings itself in (owner, 8 Dec). A result comes in at once; a
+    // synthesized background, which starts on its beat, fades in.
+    if (buffer && !isResultTheme(theme)) rise.setValueAtTime(1, t);
+    else {
+      rise.setValueAtTime(0, t);
+      rise.linearRampToValueAtTime(1, t + (isResultTheme(theme) ? 0.12 : 1.1));
+    }
+    this.scoreBus.connect(this.musicBus!);
+    this.synth = this.recording = undefined;
+    if (buffer) this.recording = this.playRecording(theme, buffer, t);
+    else {
+      this.synth = this.themeSynth(theme, this.scoreBus);
+      this.step = 0;
+      this.nextTime = t + 0.04;
+    }
     if (previous) {
       previous.gain.cancelScheduledValues(t);
       previous.gain.setTargetAtTime(0, t, isResultTheme(theme) ? 0.08 : 0.25);
       setTimeout(() => {
         previousSynth?.disconnect();
+        try {
+          previousRecording?.stop();
+        } catch {
+          /* Already stopped. */
+        }
+        previousRecording?.disconnect();
         previous.disconnect();
       }, 1800);
     }
-    this.nextTime = t + 0.04;
+  }
+  /**
+   * Music turned up from off finds the synth standing in: the theme's
+   * recording replaces it once decoded.
+   */
+  private upgrade() {
+    const ctx = this.context;
+    if (!ctx || !this.synth || isResultTheme(this.theme)) return;
+    const theme = this.theme,
+      generation = this.generation;
+    void this.tracks.load(ctx, theme).then((buffer) => {
+      if (buffer && generation === this.generation && this.synth)
+        this.play(theme, buffer);
+    });
+  }
+  /** Backgrounds loop the whole song (the buffer's own loop); results play once. */
+  private playRecording(theme: MusicTheme, buffer: AudioBuffer, t: number) {
+    const ctx = this.context!,
+      track = MUSIC_TRACKS[theme];
+    const source = ctx.createBufferSource(),
+      level = ctx.createGain();
+    source.buffer = buffer;
+    level.gain.value = track.gain;
+    // The whole song, then again from the top.
+    source.loop = track.loop;
+    source.connect(level).connect(this.scoreBus!);
+    source.onended = () => level.disconnect();
+    source.start(t);
+    return source;
   }
   private noise?: AudioBuffer;
   private step = 0;
@@ -172,8 +276,6 @@ export class AudioManager {
       this.musicBus.connect(
         limiter(this.context, -14) ?? this.context.destination,
       );
-      this.scoreBus = this.context.createGain();
-      this.scoreBus.connect(this.musicBus);
       const length = Math.floor(this.context.sampleRate);
       this.noise = this.context.createBuffer(
         1,
@@ -182,7 +284,7 @@ export class AudioManager {
       );
       const data = this.noise.getChannelData(0);
       for (let i = 0; i < length; i++) data[i] = Math.random() * 2 - 1;
-      this.synth = this.themeSynth(this.theme, this.scoreBus);
+      this.begin();
     }
     this.updateMusicGain();
     if (this.wantAmbience && this.ambience?.id !== this.wantAmbience)
@@ -193,7 +295,7 @@ export class AudioManager {
   }
   private schedule() {
     const ctx = this.context;
-    if (!ctx || ctx.state !== "running" || !this.musicBus) return;
+    if (!ctx || ctx.state !== "running" || !this.synth) return;
     if (document.hidden || this.music <= 0) {
       this.nextTime = ctx.currentTime + 0.05;
       return;
@@ -213,8 +315,7 @@ export class AudioManager {
     }
   }
   private playStep(step: number, t: number) {
-    for (const note of scoreStep(this.theme, step, this.phase))
-      this.synth?.play(note, t);
+    for (const note of scoreStep(this.theme, step)) this.synth?.play(note, t);
   }
   /** Sound effects: one bus on the effects volume, with a limiter. */
   private sfxBus?: GainNode;
@@ -368,8 +469,10 @@ export class AudioManager {
   set(kind: "music" | "effects", value: number) {
     this[kind] = value;
     localStorage.setItem(`arena-${kind}`, String(value));
-    if (kind === "music") this.updateMusicGain();
-    else {
+    if (kind === "music") {
+      this.updateMusicGain();
+      if (value > 0) this.upgrade();
+    } else {
       this.ambience?.setLevel(this.ambienceLevel());
       if (this.sfxBus && this.context)
         this.sfxBus.gain.setTargetAtTime(

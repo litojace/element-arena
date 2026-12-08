@@ -3,6 +3,7 @@ import type { CharacterId } from "@arena/shared";
 import type { CreaturePart, Mood } from "./creature-design";
 import type { Palette } from "./skins/skin-art";
 import { pyrandaMarks } from "./champion-markings";
+import { pyrandaSweat } from "./skins/pyranda-sweat";
 export type ArticulatedFacing = "left" | "right" | "up";
 export const PROFILE_HEAD_WIDTH = 1.08;
 export const PROFILE_FACE_PARTS: CreaturePart[] = [
@@ -126,6 +127,8 @@ interface ProfileDrawing {
   ) => string;
   /** The skin draws a see-through champion solid (SkinArt.solid). */
   solid?: boolean;
+  /** The skin worn, if any (for a skin's own detail, like Pyranda's sweat). */
+  skin?: string;
 }
 
 /**
@@ -1235,7 +1238,20 @@ export function creatureProfile(
     profiles.armL = tint(profiles.armL, dark);
     profiles.armR = tint(profiles.armR, dark);
     if (back) {
-      profiles.ears = ear(68, -8) + ear(132, 8);
+      // From behind, the ears' bases go in and down under the head, so the
+      // head's outline crosses them, as in front (owner, 8 Dec: they sat
+      // beside the head with a flat bottom, floating).
+      const backEar = (outer: string, inner: string) =>
+        path(outer, p.accent) + path(inner, marks.mark, ' stroke="none"');
+      profiles.ears =
+        backEar(
+          "M66 90L65 72Q56 44 60 30Q84 44 83 72L79 92Z",
+          "M71 80Q63 52 62 40Q77 50 78 68L76 84Z",
+        ) +
+        backEar(
+          "M134 90L135 72Q144 44 140 30Q116 44 117 72L121 92Z",
+          "M129 80Q137 52 138 40Q123 50 122 68L124 84Z",
+        );
       profiles.head = e(100, 88, 40, 33, face) + shine(76, 71, 22);
       profiles.tail = tail(false);
       profiles.body =
@@ -1270,6 +1286,12 @@ export function creatureProfile(
         shine(76, 66, 20) +
         cheek(94, 109);
       profiles.eyes = eyes(80, "#ffb84d", 9.2, 11);
+      // The nervous sweat drop of the front view (or its skin's glyph), on
+      // the same temple: its left, so only the left view shows it, as with
+      // every one-sided piece (leftNear). From the side the ears sit under
+      // the head, so the head's layer keeps it over them (the eyes' layer
+      // would hide it with every blink). Owner, 8 Dec.
+      if (leftNear) profiles.head += pyrandaSweat(110, 84, p, drawing.skin);
       profiles.tail = tail(false);
       profiles.body =
         e(100, 121, 20, 17) +

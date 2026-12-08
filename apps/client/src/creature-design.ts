@@ -13,6 +13,7 @@ import {
   type Palette as CreaturePalette,
 } from "./creature-palette";
 import { pyrandaMarks } from "./champion-markings";
+import { pyrandaSweat } from "./skins/pyranda-sweat";
 import type { CharacterId } from "@arena/shared";
 import { MENU_GROUND_FLAT, groundDrop, menuFootprint } from "./ground";
 import type { Facing } from "./animation/controller";
@@ -528,7 +529,8 @@ export function creatureLayers(
             2,
           )
         : id === "pyranda"
-          ? // Shy: a flush with little lines, and a nervous sweat drop.
+          ? // Shy: a flush with little lines (its sweat drop is drawn over
+            // the ears, below).
             soft(
               `${e(69, 108, 8, 4.5, blushColor)}${e(131, 108, 8, 4.5, blushColor)}`,
             ) +
@@ -537,11 +539,6 @@ export function creatureLayers(
               "#ff6f6f",
               1.6,
               0.8,
-            ) +
-            path(
-              "M140 66Q146 74 143 79Q138 82 135.5 77.5Q135 72 140 66Z",
-              "#bfeaff",
-              ` stroke="${p.dark}" stroke-width="1.2"`,
             )
           : id === "lumoth"
             ? soft(
@@ -836,11 +833,20 @@ export function creatureLayers(
     // Red panda, the "fire fox": white-rimmed ears, white brow spots, tear
     // marks, dark legs and belly, a fluffy tail with a flame tip, and a
     // bandolier of glowing chestnuts it lobs as mortars.
+    // The ears tuck behind the head (owner, 8 Dec: drawn over it, their
+    // closed bottom sat on the head like a sticker). Their base runs down
+    // under the head, and they are clipped to outside the head's outline,
+    // so the head's line crosses them. A clip rather than a draw order, so
+    // the picture, the Plaza rig and the battle rig all agree.
+    const earClip = `${prefix}-ear-clip`;
     const ear = (dir: number) => {
       const x = (v: number) => 100 + dir * v;
-      return `${path(`M${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72Z`, p.accent)}${path(`M${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68Z`, marks.mark, ' stroke="none"')}`;
+      return `${path(`M${x(19)} 84L${x(20)} 68Q${x(22)} 36 ${x(42)} 32Q${x(56)} 44 ${x(44)} 72L${x(40)} 86Z`, p.accent)}${path(`M${x(25)} 80L${x(26)} 66Q${x(28)} 44 ${x(41)} 41Q${x(49)} 50 ${x(41)} 68L${x(38)} 80Z`, marks.mark, ' stroke="none"')}`;
     };
-    layers.ears = ear(-1) + ear(1);
+    // Outside the head's ellipse and its outline (half the outline's width).
+    // (In the drawing's defs, which every part's picture carries.)
+    defs += `<defs><clipPath id="${earClip}"><path clip-rule="evenodd" d="M0 -20H200V200H0ZM58.1 88A41.9 33.9 0 1 0 141.9 88A41.9 33.9 0 1 0 58.1 88Z"/></clipPath></defs>`;
+    layers.ears = `<g clip-path="url(#${earClip})">${ear(-1)}${ear(1)}</g>`;
     const shyMouth = stroke(
       "M93.5 111Q96 108.5 98.5 111Q101 113.5 103.5 111Q105.5 109 107 110.5",
     );
@@ -1153,6 +1159,12 @@ export function creatureLayers(
   }
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
+  // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
+  // its left temple below the ear. It goes in the ears' layer so it draws
+  // over them: in the head's layer the ear covered all but its tip (owner,
+  // 8 Dec).
+  if (dir === "down" && id === "pyranda")
+    layers.ears += pyrandaSweat(142, 82, p, look?.skin);
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,
@@ -1161,6 +1173,7 @@ export function creatureLayers(
       eye,
       expression: moodEye,
       solid: art?.solid,
+      skin: look?.skin,
     });
     Object.assign(layers, painted.layers);
     defs += painted.defs;
