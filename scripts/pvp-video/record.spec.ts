@@ -227,7 +227,7 @@ test("pvp round", async ({ browser }) => {
         .replace(marker, "if (!state || !local || window.__promoSeat) return;")
         .replace(
           watch,
-          "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? (window.__promoWatch === "*" ? undefined : state.players.find((p) => p.id === window.__promoWatch)) : pvpSpectator.target(state, myId)) : undefined;",
+          "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? (window.__promoWatch === '*' ? undefined : state.players.find((p) => p.id === window.__promoWatch)) : pvpSpectator.target(state, myId)) : undefined;",
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
         .replace(count, 't("hub.mode.ffa")')
