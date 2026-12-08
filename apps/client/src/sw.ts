@@ -42,6 +42,15 @@ const OPTIONAL = [
     type: "image/",
     max: 4,
   },
+  // The Lobby dens' painted pictures (lobby-dens/painted/, up to about 50
+  // a den): a cache of their own, big enough for every den, so a den never
+  // pushes the raid art out, nor the raid art a den.
+  {
+    cache: "arena-dens-v1",
+    test: /^\/assets\/den-[^/]+\.webp$/,
+    type: "image/",
+    max: 320,
+  },
   {
     cache: "arena-art-v1",
     test: /^\/assets\/[^/]+\.webp$/,
@@ -100,7 +109,7 @@ self.addEventListener("activate", (event) => {
           names
             .filter(
               (name) =>
-                /^arena-(chunks|art|startup-art|music)-/.test(name) &&
+                /^arena-(chunks|art|startup-art|dens|music)-/.test(name) &&
                 !current.has(name),
             )
             .map((name) => caches.delete(name)),
