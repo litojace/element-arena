@@ -73,8 +73,13 @@ if (process.argv[2] === "--report") {
     console.log(
       "  skill                 casts/g  landed  hits/cast dmg/cast  dmg/g",
     );
-    for (const a of [ch.basic, ...ch.skills]) {
-      const n = u[a.id] ?? blank();
+    // Plus ids the kit doesn't list (a turret's shots: haunted-lantern-shot).
+    const rows = [ch.basic, ...ch.skills].map((a) => [a.id, a.name]);
+    for (const k of Object.keys(u))
+      if (!rows.some(([id]) => id === k)) rows.push([k, k]);
+    for (const [aid, name] of rows) {
+      const n = u[aid] ?? blank();
+      const a = { name };
       console.log(
         `  ${a.name.padEnd(20)} ${(n.casts / g).toFixed(1).padStart(7)}  ${pct(n.landed / Math.max(1, n.casts))}  ${(n.hits / Math.max(1, n.casts)).toFixed(2).padStart(9)} ${(n.damage / Math.max(1, n.casts)).toFixed(1).padStart(8)} ${(n.damage / g).toFixed(0).padStart(6)}`,
       );
@@ -92,6 +97,17 @@ for (const flag of process.env.EXPERT_OFF?.split(",").filter(Boolean) ?? []) {
     throw new Error(`unknown expert flag ${flag}`);
   BALANCE_PROFILES.expert.expert![flag as (typeof EXPERT_FLAGS)[number]] =
     false;
+}
+// KIT_OVERRIDE (JSON): try kit changes without editing the rules, e.g.
+// {"pyranda.chestnut-mortar":{"tickDelay":0.45}} ("<champion>.<ability id>").
+for (const [key, change] of Object.entries(
+  JSON.parse(process.env.KIT_OVERRIDE ?? "{}") as Record<string, object>,
+)) {
+  const [c, aid] = key.split(".");
+  const ch = CHARACTERS[c as CharacterId];
+  const a = [ch.basic, ...ch.skills].find((x) => x.id === aid);
+  if (!a) throw new Error(`no ability ${key}`);
+  Object.assign(a, change);
 }
 const o: Out = { usage: {}, games: {} };
 const count = (p: Fighter, id: string) =>
