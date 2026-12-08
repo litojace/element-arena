@@ -13,133 +13,80 @@ import {
 } from "../../../../packages/shared/src/lobby-dens";
 import { handAngles } from "./hand-angles";
 import { cameraTransform, STILL_CAMERA, type DenCamera } from "./camera";
-import type { DenPaint } from "./paint-kit";
-
-/** Bake a den's pictures (paint-kit.ts, loaded with the first painted den). */
-const bakePaint = async (id: DenId, paint: DenPaint) =>
-  (await import("./paint-kit")).bakePaint(id, paint);
 
 export { denCamera, type DenCamera } from "./camera";
 
 type Draw = () => string;
 const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
-/** Painted dens' painters (paint-kit.ts, docs/lobby-dens.md "Painted layers"). */
-const painters = import.meta.glob<{ default: DenPaint }>("./paint/*.ts");
+/**
+ * Each den painted (docs/lobby-dens.md, "Painted when the game is built"):
+ * its markup with its pictures' addresses, made by `scripts/den-paint/` and
+ * kept in `painted/`. The game only downloads them: painting a den in the
+ * page took seconds of every start (8 Dec).
+ */
+const painted = import.meta.glob<{ default: string }>("./painted/*.ts");
 const drawn = new Map<DenId, string>();
-/** Each den's ink drawing, before it is painted: shown while it bakes. */
+/** Each den's ink drawing: shown until its painted one has loaded. */
 const flat = new Map<DenId, string>();
-/** Dens under the open sky: no shadows cast on it (paint-kit autoPaint). */
-const OUTDOOR = new Set<DenId>(["roof"]);
-/** Never bake while a battle runs: wait for it to end. */
-async function breathe() {
-  while (document.body.classList.contains("battle-active"))
-    await new Promise((r) => setTimeout(r, 1000));
-}
 const loading = new Map<DenId, Promise<string>>();
 
-/**
- * A painted den's pictures, baked once: their URLs by slot name. A den
- * without a painter, or a page that can't bake, gets none, and shows its
- * flat colours.
- */
-async function paintOf(id: DenId): Promise<Record<string, string>> {
-  const painter = painters[`./paint/${id}.ts`];
-  if (!painter) return {};
-  try {
-    return await bakePaint(id, (await painter()).default);
-  } catch {
-    return {};
-  }
-}
-/** The baked pictures' URLs put in their slots (kit.ts paintSlot). */
-const withPaint = (art: string, urls: Record<string, string>) =>
-  art
-    .replace(/data-paint="([\w-]+)"/g, (slot, name: string) =>
-      urls[name] ? `${slot} href="${urls[name]}"` : slot,
-    )
-    // The ink drawing a picture replaces (kit.ts fallback), once it's there.
-    .replace(
-      /<g data-fallback="([\w-]+)">[\s\S]*?<\/g><!--\/fallback:\1-->/g,
-      (whole, name: string) => (urls[name] ? "" : whole),
-    );
-
-const BAKE =
-  /<g data-bake="([\w-]+)" data-dense="([\d.]+)">([\s\S]*?)<\/g><!--\/bake:\1-->/g;
-/**
- * The den's ink-drawn props repainted (kit.ts bake, paint-kit.ts
- * bakeMarkups): each one's markup swapped for its picture. Without a
- * canvas, or for a prop that didn't bake, the ink drawing stays.
- */
-async function withBakes(art: string): Promise<string> {
-  const jobs = [...art.matchAll(BAKE)]
-    .filter((m) => !m[3].includes("den-m"))
-    .map((m) => ({ name: m[1], dense: Number(m[2]), markup: m[3] }));
-  if (!jobs.length) return art;
-  try {
-    const kit = await import("./paint-kit");
-    // The drawing's own gradients and patterns, and its palette's colours
-    // (in the Lobby they come from lobby-dens.css).
-    const defs = (art.match(/<defs>[\s\S]*?<\/defs>/g) ?? []).join("");
-    const vars = Object.fromEntries(
-      [
-        ...(art.match(/style="(--den-[^"]*)"/)?.[1] ?? "").matchAll(
-          /--den-(\w+):([^;]+)/g,
-        ),
-      ].map((m) => [m[1], m[2]]),
-    );
-    const style = `<style>${["w", "wd", "wh", "wo", "wo2"].map((k) => `.${k}{fill:${vars[k] ?? "#888"}}`).join("")}</style>`;
-    const baked = await kit.bakeMarkups(jobs, style + defs);
-    return art.replace(BAKE, (whole, name: string, dense: string) => {
-      const b = baked[name];
-      return b
-        ? `<g data-bake="${name}" data-dense="${dense}"><image href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="none"/></g><!--/bake:${name}-->`
-        : whole;
-    });
-  } catch {
-    return art;
-  }
+/** A den's ink drawing (its own small script), loaded once. */
+async function inkOf(id: DenId): Promise<string> {
+  const kept = flat.get(id);
+  if (kept) return kept;
+  const loader = loaders[`./dens/${id}.ts`];
+  if (!loader) throw new Error(`No den ${id}`);
+  const ink = (await loader()).default();
+  flat.set(id, ink);
+  return ink;
 }
 
-/** A den's drawing, loaded once, then kept. */
+/** Every picture a drawing shows, by its address (small ones are inline). */
+const picturesOf = (art: string) => [
+  ...new Set(
+    [...art.matchAll(/<image[^>]* href="([^"]+)"/g)]
+      .map((m) => m[1])
+      .filter((url) => !url.startsWith("data:")),
+  ),
+];
+/**
+ * A den's painted drawing with every picture downloaded and decoded, so it
+ * shows whole at once, never piece by piece. Fails if one picture does
+ * (offline, a den never visited): the den then keeps its ink drawing.
+ */
+async function paintedOf(id: DenId): Promise<string> {
+  const load = painted[`./painted/${id}.ts`];
+  if (!load) throw new Error(`No painted den ${id}`);
+  const art = (await load()).default;
+  await Promise.all(
+    picturesOf(art).map((url) => {
+      const picture = new Image();
+      picture.decoding = "async";
+      picture.src = url;
+      return picture.decode();
+    }),
+  );
+  return art;
+}
+
+/**
+ * A den's drawing, loaded once, then kept: painted, or in ink where its
+ * pictures can't load (asked for again the next time the den is wanted).
+ */
 export function denArt(id: DenId): Promise<string> {
   const kept = drawn.get(id);
   if (kept) return Promise.resolve(kept);
   let load = loading.get(id);
   if (!load) {
-    const loader = loaders[`./dens/${id}.ts`];
-    load = Promise.all([
-      loader ? loader() : Promise.reject(new Error(`No den ${id}`)),
-      paintOf(id),
-    ])
-      .then(async ([m, urls]) => {
-        const ink = m.default();
-        flat.set(id, ink);
-        // Painted by hand (its own painter, bake() marks: Clubhouse), or
-        // found and painted on its own (paint-kit autoPaint).
-        // Its own pictures first (a painter's: a window's view), then its
-        // props: marked by hand with bake() (Clubhouse), or found and
-        // painted on their own (paint-kit autoPaint).
-        const painted = withPaint(ink, urls);
-        if (ink.includes("data-bake=")) return withBakes(painted);
-        await breathe();
-        try {
-          const kit = await import("./paint-kit");
-          return await kit.autoPaint(painted, id, OUTDOOR.has(id));
-        } catch {
-          return painted;
-        }
-      })
+    load = paintedOf(id)
       .then(
         (art) => {
           drawn.set(id, art);
-          loading.delete(id);
           return art;
         },
-        (error) => {
-          loading.delete(id);
-          throw error;
-        },
-      );
+        () => inkOf(id),
+      )
+      .finally(() => loading.delete(id));
     loading.set(id, load);
   }
   return load;
@@ -153,28 +100,17 @@ export function denArt(id: DenId): Promise<string> {
  * Never fails: a den that didn't load loads when it shows.
  */
 export async function preloadDens(first?: DenId): Promise<unknown> {
-  // The hidden page where dens are measured, put in while the loading
-  // screen is up (paint-kit measuringRoom).
-  void import("./paint-kit").then((kit) => kit.measuringRoom());
   // Every drawing's code at once (small), so any den can show in ink.
-  await Promise.allSettled(
-    DEN_IDS.map((id) =>
-      loaders[`./dens/${id}.ts`]?.().then((m) => {
-        if (!flat.has(id)) flat.set(id, m.default());
-      }),
-    ),
-  );
-  // The den the Lobby opens in, painted behind the loading screen. The
-  // others paint when they are wanted (shown, or the picker opens), never
-  // behind the player's back: each bake lays a whole den out, which a
-  // screen opening at the same moment would pay for (lobby-covered.spec.ts).
-  const done = denArt(first ?? DEFAULT_DEN).catch(() => "");
-  return done;
+  await Promise.allSettled(DEN_IDS.map(inkOf));
+  // The den the Lobby opens in, with its pictures, behind the loading
+  // screen. The others download theirs when they are wanted (shown, or the
+  // picker opens): a few hundred KB each, kept by the service worker.
+  return denArt(first ?? DEFAULT_DEN).catch(() => "");
 }
 
 /**
- * A den's picture for a thumbnail: painted once it is, its ink drawing
- * until then (the picker never waits on a bake).
+ * A den's picture for a thumbnail: painted once its pictures have loaded,
+ * its ink drawing until then (the picker never waits on a download).
  */
 export async function denPreview(id: DenId): Promise<string> {
   return drawn.get(id) ?? flat.get(id) ?? denArt(id);
@@ -205,30 +141,50 @@ export async function showDen(
   const id: DenId = isDenId(wanted) ? wanted : DEFAULT_DEN;
   if (box.dataset.den === id && box.firstElementChild) return true;
   box.dataset.denWanted = id;
-  let art: string;
-  const painting = denArt(id);
-  const ink = drawn.has(id) ? undefined : flat.get(id);
-  if (ink) {
-    // Its ink drawing now, its painted one the moment it is ready.
-    put(box, id, ink);
-    void painting.then(
-      (painted) => {
-        if (box.dataset.denWanted === id && box.isConnected)
-          put(box, id, painted);
-      },
-      () => {},
-    );
-    return true;
-  }
-  try {
-    art = await painting;
-  } catch {
-    if (id === DEFAULT_DEN) return false;
-    return showDen(box, DEFAULT_DEN);
+  // Painted already: show that. Otherwise its ink drawing at once (its own
+  // small script, never waiting on pictures), then the painted one the
+  // moment its pictures are in.
+  let art = drawn.get(id);
+  const painted = art ? undefined : denArt(id);
+  if (!art) {
+    try {
+      art = await inkOf(id);
+    } catch {
+      if (id === DEFAULT_DEN) return false;
+      return showDen(box, DEFAULT_DEN);
+    }
   }
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
-  put(box, id, art);
+  const ink = art;
+  put(box, id, ink);
+  void painted?.then(
+    (art) => {
+      // (The ink again where its pictures didn't load: leave it be.)
+      if (art !== ink && box.dataset.denWanted === id && box.isConnected)
+        paintIn(box, id, art);
+    },
+    () => {},
+  );
   return true;
+}
+
+/**
+ * The painted drawing in place of the ink one: the same <svg> element kept
+ * (its camera transform, a glide still running), only what is inside it
+ * changes, so nothing jumps and nothing holding the drawing loses it
+ * (#1085).
+ */
+function paintIn(box: HTMLElement, id: DenId, art: string) {
+  const svg = box.querySelector<SVGSVGElement>(":scope > svg");
+  if (!svg || box.dataset.den !== id) return put(box, id, art);
+  const tpl = document.createElement("template");
+  tpl.innerHTML = ownIds(art);
+  const fresh = tpl.content.querySelector("svg");
+  if (!fresh) return;
+  svg.replaceChildren(...Array.from(fresh.childNodes));
+  delete box.dataset.gusts;
+  placeGusts(box);
+  setClocks(box);
 }
 
 /** Put a den's drawing in its box, where the camera already stands. */
