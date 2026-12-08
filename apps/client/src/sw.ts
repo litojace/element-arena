@@ -17,8 +17,9 @@ clientsClaim();
 
 /**
  * Optional content, cached the first time it is used: scripts loaded later
- * (the Plaza, the shop preview) and the raid art that is not
- * precached (splash pictures, thumbnails, portraits, illustrated arenas).
+ * (the Plaza, the shop preview), the raid art that is not
+ * precached (splash pictures, thumbnails, portraits, illustrated arenas)
+ * and the music's recordings.
  * Their file names carry a content hash, so a cached copy never goes stale;
  * keeping the scripts also lets a page opened before a deploy still load its
  * own version's worlds afterwards. Each cache keeps its newest entries.
@@ -46,6 +47,14 @@ const OPTIONAL = [
     test: /^\/assets\/[^/]+\.webp$/,
     type: "image/",
     max: 48,
+  },
+  // The soundtrack's recordings (music-files.ts): seven, fetched as each
+  // is about to play, kept for the next start and offline.
+  {
+    cache: "arena-music-v1",
+    test: /^\/assets\/[^/]+\.m4a$/,
+    type: "audio/",
+    max: 8,
   },
 ] as const;
 async function trim(name: string, max: number) {
@@ -91,7 +100,7 @@ self.addEventListener("activate", (event) => {
           names
             .filter(
               (name) =>
-                /^arena-(chunks|art|startup-art)-/.test(name) &&
+                /^arena-(chunks|art|startup-art|music)-/.test(name) &&
                 !current.has(name),
             )
             .map((name) => caches.delete(name)),
