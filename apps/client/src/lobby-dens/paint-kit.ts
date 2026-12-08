@@ -4,11 +4,12 @@
  * upper left, soft light and cast shadows), baked once into pictures that
  * sit inside the den's SVG under its ink-drawn props and its moving pieces.
  *
- * A den that has a painter (`lobby-dens/paint/<id>.ts`) marks where each
- * picture goes with `paintSlot()` (kit.ts); index.ts bakes the pictures when
- * the den loads (behind the loading screen, with every den), and fills the
- * slots with their URLs. Without a canvas the slots stay empty and the den
- * shows its flat colours, as before.
+ * Painted when the pictures are made, never in the game (owner's Lobby was
+ * slow to start, 8 Dec: every start paid seconds of painting): `paint-build.ts`
+ * runs this in a browser page for `scripts/den-paint/`, which saves each
+ * den's pictures and markup into `lobby-dens/painted/`. The game loads those
+ * (index.ts). A den with a painter (`lobby-dens/paint/<id>.ts`) marks where
+ * each picture goes with `paintSlot()` (kit.ts).
  */
 import { blob, shadowLayer, texture } from "../courts/kit";
 import {
@@ -55,21 +56,12 @@ export type DenLayer = PaintRect & {
 export type DenPaint = Record<string, DenLayer>;
 
 /**
- * Device pixels per drawing unit the pictures are baked at: what the
- * screen's long side needs in landscape (the den covers the stage with
- * xMidYMax slice), from 0.5 to 1. Phones reach 1 (844×390 at 3× needs 1.6);
- * the cap keeps the three pictures near 4 million pixels on any device,
- * since every edge that has to be sharp (ink, props) stays drawn in the SVG.
+ * Device pixels per drawing unit the pictures are painted at: 1, what a
+ * phone needs (844×390 at 3× asks for 1.6; every edge that has to be sharp
+ * stays drawn in the SVG). One size for every device, since the pictures
+ * are made once and shipped (docs/lobby-dens.md).
  */
-export function paintScale() {
-  const dpr = Math.min(3, window.devicePixelRatio || 1);
-  const sw = screen.width || innerWidth,
-    sh = screen.height || innerHeight;
-  const long = Math.max(sw, sh),
-    short = Math.min(sw, sh);
-  const need = Math.max(long / 1600, short / 720) * dpr;
-  return Math.min(1, Math.max(0.5, Math.ceil(need * 4) / 4));
-}
+export const paintScale = () => 1;
 
 /** A data URL as a short blob URL (the drawing's markup stays small). */
 function blobUrl(data: string) {
@@ -97,7 +89,7 @@ export function measuringRoom(): Document {
   document.body.appendChild(frame);
   room = frame.contentDocument!;
   room.open();
-  room.write("<!doctype html><html><body style=\"margin:0\"></body></html>");
+  room.write('<!doctype html><html><body style="margin:0"></body></html>');
   room.close();
   return room;
 }

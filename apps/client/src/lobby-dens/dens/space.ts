@@ -87,6 +87,17 @@ export const SKIES: PaintRect = { x: 396, y: 238, w: 148, h: 148 };
 export const WORLD: PaintRect = { x: 394, y: 236, w: 152, h: 152 };
 export const RINGED: PaintRect = { x: 1130, y: 212, w: 112, h: 112 };
 
+/**
+ * The console's graph: a sine wave, 60 px a wave, 7 px either side of the
+ * screen's middle, 360 px long so the 232 px screen is always full. It
+ * scrolls 120 px a loop, two whole waves, so the loop has no seam (owner,
+ * 8 Dec: the old zigzag rose 3 px a loop and jumped back).
+ */
+const GRAPH = `M${Array.from(
+  { length: 181 },
+  (_, i) => `${i * 2} ${n(15 - 7 * Math.sin((i * 2 * Math.PI) / 30))}`,
+).join("L")}`;
+
 export default function space() {
   const r = rng(17);
 
@@ -224,7 +235,7 @@ ${P("M210 296H238V346H210Z", DARK, 3)}<rect x="214" y="300" width="20" height="1
   const console = `${shadow(420, 476, 190, 10)}
 ${P("M244 330H300V474H244Z", "#3e4058", 5)}${F("M286 334H298V472H286Z", INK, 0.2)}<circle cx="272" cy="364" r="22" fill="#062a24" ${K} stroke-width="3.5"/><circle cx="272" cy="364" r="13" fill="none" stroke="${MINT}" stroke-width="1.5" stroke-opacity=".5"/>${L("M250 364h44M272 342v44", MINT, 1.2, 0.4)}<g class="den-m den-spin"><path d="M272 364L272 344A20 20 0 0 1 288 352Z" fill="${MINT}" opacity=".55"/><path d="M272 364V343" stroke="${MINT}" stroke-width="2.5"/></g><circle cx="280" cy="354" r="2.5" fill="${HOT}"/>
 ${L("M254 400h36M254 412h36M254 424h36", INK, 3, 0.5)}${P("M256 444h32v18h-32Z", METAL, 2.5)}
-${P("M300 384H556V474H300Z", "#3e4058", 5)}${P("M312 392H544V422H312Z", "#062a24", 3.5)}<svg x="312" y="392" width="232" height="30" overflow="hidden"><g class="den-m den-stream" style="--x:-120px;--t:6s"><path d="M0 22l20-12 20 8 20-14 20 10 20-4 20 9 20-12 20 8 20-14 20 10 20-4 20 9 20-12 20 8 20-14 20 10 20-4 20 9" fill="none" stroke="${GOLD}" stroke-width="3.5"/></g></svg>${L("M318 400h220M318 414h220", MINT, 1, 0.25)}
+${P("M300 384H556V474H300Z", "#3e4058", 5)}${P("M312 392H544V422H312Z", "#062a24", 3.5)}<svg x="312" y="392" width="232" height="30" overflow="hidden"><g class="den-m den-stream" style="--x:-120px;--t:6s"><path d="${GRAPH}" fill="none" stroke="${GOLD}" stroke-width="3.5" stroke-linejoin="round"/></g></svg>${L("M318 400h220M318 414h220", MINT, 1, 0.25)}
 ${P("M292 430H564L556 422H300Z", "#4a4c66", 3)}${P("M292 430H564V474H292Z", "#3a3c55", 4)}${F("M292 448H564V474H292Z", INK, 0.15)}
 ${btn(
   [

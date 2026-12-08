@@ -7,8 +7,10 @@
  * palm islet, the crab, the gulls and the shore stay drawn over it.
  */
 import {
+  BEACH_BOAT,
   BEACH_CLOUD,
   BEACH_CRAB,
+  BEACH_CROWN,
   BEACH_FOAM,
   BEACH_GULLS,
   BEACH_ISLE,
@@ -21,7 +23,6 @@ import {
   blob,
   cumulus,
   fbm,
-  gull,
   hex,
   loopNoise,
   sky,
@@ -164,7 +165,7 @@ function isle(c: Ctx) {
   c.stroke();
 }
 
-/** A coconut palm: a ringed, curving trunk; fronds of fine leaflets. */
+/** A coconut palm's ringed, curving trunk; it stands still. */
 function palm(c: Ctx) {
   const trunk = (t: number): [number, number] => [
     18 * t * t * (3 - 2 * t),
@@ -190,6 +191,10 @@ function palm(c: Ctx) {
     c.fillStyle = "rgba(60,40,22,.35)";
     c.fillRect(x1 - wd * 0.9, y1, wd * 1.8, 0.9);
   }
+}
+
+/** The palm's crown: fronds of fine leaflets and coconuts, which rustle. */
+function crown(c: Ctx) {
   const top: [number, number] = [18, -68];
   const frond = (ang: number, len: number, droop: number, dark: boolean) => {
     const pts: [number, number][] = [];
@@ -253,6 +258,218 @@ function palm(c: Ctx) {
     c.fill();
     blob(c, cx - 1.2, cy - 1.2, 1.6, 1.4, [200, 150, 100], 0.7);
   }
+}
+
+/**
+ * A gull standing on the sand, its feet at (x, y), facing left (f = 1) or
+ * right (f = -1): white head and breast, grey back, dark wing tips, a yellow
+ * bill with its red spot, pink-orange legs.
+ */
+function perchedGull(c: Ctx, x: number, y: number, f: number) {
+  c.save();
+  c.translate(x, y);
+  c.scale(f, 1);
+  blob(c, 0.5, 0.4, 5, 1.1, hex("#8a6a3a"), 0.35);
+  c.strokeStyle = "#e08a5a";
+  c.lineWidth = 0.9;
+  c.lineCap = "round";
+  for (const lx of [-1, 1.8]) {
+    c.beginPath();
+    c.moveTo(lx, -3.4);
+    c.lineTo(lx, 0);
+    c.lineTo(lx - 1.2, 0.2);
+    c.stroke();
+  }
+  // Body: a white breast, the tail up behind.
+  c.beginPath();
+  c.moveTo(-5.5, -6.5);
+  c.bezierCurveTo(-6, -2.5, -1, -2.2, 3, -3);
+  c.lineTo(8, -5.6);
+  c.lineTo(7.6, -6.6);
+  c.bezierCurveTo(3, -8.8, -3, -9.2, -5.5, -6.5);
+  c.closePath();
+  const b = c.createLinearGradient(0, -9, 0, -2.5);
+  b.addColorStop(0, "#ffffff");
+  b.addColorStop(1, "#d9dee8");
+  c.fillStyle = b;
+  c.fill();
+  // The folded wing: grey, black tips with a white dot.
+  c.beginPath();
+  c.moveTo(-3.6, -7.4);
+  c.bezierCurveTo(0, -8.6, 4, -7.6, 8.4, -6);
+  c.bezierCurveTo(5, -4.4, 0, -4.4, -3, -5.6);
+  c.closePath();
+  const w = c.createLinearGradient(-3, -8, 6, -5);
+  w.addColorStop(0, "#a9b4c6");
+  w.addColorStop(1, "#7f8ba0");
+  c.fillStyle = w;
+  c.fill();
+  c.beginPath();
+  c.moveTo(5.4, -6.9);
+  c.lineTo(9, -5.9);
+  c.lineTo(5.6, -5.2);
+  c.closePath();
+  c.fillStyle = "#2a2f3a";
+  c.fill();
+  blob(c, 7.2, -6, 0.6, 0.5, [255, 255, 255], 0.9);
+  // Head and neck.
+  c.beginPath();
+  c.arc(-5, -10.2, 2.9, 0, Math.PI * 2);
+  c.fillStyle = "#ffffff";
+  c.fill();
+  c.beginPath();
+  c.moveTo(-7.4, -9.6);
+  c.lineTo(-7.2, -6.4);
+  c.lineTo(-3.4, -6.8);
+  c.lineTo(-3, -9.4);
+  c.closePath();
+  c.fill();
+  blob(c, -4.4, -9, 2, 1.4, hex("#c9d0dc"), 0.35);
+  // Bill and eye.
+  c.beginPath();
+  c.moveTo(-7.6, -10.6);
+  c.lineTo(-11.2, -10.1);
+  c.lineTo(-10.6, -9.4);
+  c.lineTo(-7.6, -9.4);
+  c.closePath();
+  c.fillStyle = "#f2c12e";
+  c.fill();
+  blob(c, -10, -9.7, 0.45, 0.4, hex("#d83a2a"), 0.9);
+  c.beginPath();
+  c.arc(-5.9, -10.8, 0.55, 0, Math.PI * 2);
+  c.fillStyle = "#1a1a1f";
+  c.fill();
+  c.restore();
+}
+
+/**
+ * A small wooden sailboat far out: a curved planked hull, a mast with a red
+ * pennant, a cream mainsail and jib lit from the sun's side (right) with
+ * soft folds and a gold band, its reflection and a little wake behind.
+ */
+function boat(c: Ctx) {
+  // Reflection and wake first, on the water.
+  c.save();
+  c.globalAlpha = 0.28;
+  c.fillStyle = "#6b4a2c";
+  for (let i = 0; i < 4; i++) {
+    const yy = 114 + i * 1.8;
+    c.fillRect(-82 + i * 1.5 + (i % 2) * 1.2, yy, 36 - i * 4, 1);
+  }
+  c.fillStyle = "#fff8e8";
+  for (let i = 0; i < 3; i++)
+    c.fillRect(-60 + (i % 2) * 1.5, 116 + i * 2.2, 12 - i * 3, 0.9);
+  c.restore();
+  c.strokeStyle = "rgba(255,255,255,.75)";
+  c.lineWidth = 0.9;
+  c.lineCap = "round";
+  for (const [x0, y0, len] of [
+    [-88, 111.6, 14],
+    [-92, 113.2, 18],
+    [-86, 114.6, 10],
+  ] as const) {
+    c.beginPath();
+    c.moveTo(x0, y0);
+    c.quadraticCurveTo(x0 - len / 2, y0 + 0.8, x0 - len, y0 + 0.2);
+    c.stroke();
+  }
+  // Hull: a curved, planked wooden hull.
+  c.beginPath();
+  c.moveTo(-87, 103);
+  c.lineTo(-39, 103);
+  c.bezierCurveTo(-41, 109, -46, 112.5, -52, 113);
+  c.lineTo(-76, 113);
+  c.bezierCurveTo(-82, 112, -86, 108, -87, 103);
+  c.closePath();
+  const h = c.createLinearGradient(0, 103, 0, 113);
+  h.addColorStop(0, "#c0824a");
+  h.addColorStop(0.5, "#9a5f32");
+  h.addColorStop(1, "#6a3f22");
+  c.fillStyle = h;
+  c.fill();
+  c.save();
+  c.clip();
+  c.strokeStyle = "rgba(60,32,14,.55)";
+  c.lineWidth = 0.6;
+  for (const py of [106, 108.6, 111]) {
+    c.beginPath();
+    c.moveTo(-88, py);
+    c.quadraticCurveTo(-63, py + 1.2, -38, py - 0.6);
+    c.stroke();
+  }
+  blob(c, -48, 106, 8, 3, hex("#f6c890"), 0.35);
+  c.restore();
+  c.fillStyle = "#e9d2a8";
+  c.fillRect(-88, 102, 50, 1.6);
+  c.fillStyle = "rgba(60,32,14,.6)";
+  c.fillRect(-88, 103.4, 50, 0.5);
+  // Mast and pennant.
+  c.fillStyle = "#5a3a20";
+  c.fillRect(-64.8, 66, 1.6, 37);
+  c.beginPath();
+  c.moveTo(-63.4, 66.2);
+  c.quadraticCurveTo(-58, 67.2, -54.5, 68.4);
+  c.quadraticCurveTo(-58, 69, -63.4, 70.4);
+  c.closePath();
+  c.fillStyle = "#e0453a";
+  c.fill();
+  // Mainsail (right of the mast) and jib (left), lit from the right.
+  const sail = (
+    pts: [number, number][],
+    lit: [number, number],
+    dark: [number, number],
+  ) => {
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1]);
+    c.quadraticCurveTo(pts[1][0], pts[1][1], pts[2][0], pts[2][1]);
+    for (const [px, py] of pts.slice(3)) c.lineTo(px, py);
+    c.closePath();
+    const g = c.createLinearGradient(dark[0], dark[1], lit[0], lit[1]);
+    g.addColorStop(0, "#e6dcc6");
+    g.addColorStop(1, "#fffaf0");
+    c.fillStyle = g;
+    c.fill();
+    return g;
+  };
+  sail(
+    [
+      [-62.6, 70],
+      [-50, 84],
+      [-38.5, 100.6],
+      [-62.6, 100.6],
+    ],
+    [-40, 98],
+    [-62, 80],
+  );
+  c.save();
+  c.clip();
+  c.fillStyle = "#f2c12e";
+  c.fillRect(-63, 91, 26, 3.2);
+  c.strokeStyle = "rgba(150,130,100,.35)";
+  c.lineWidth = 0.7;
+  for (const k of [0.35, 0.65]) {
+    c.beginPath();
+    c.moveTo(-62.6, 72 + k * 26);
+    c.quadraticCurveTo(-52, 84 + k * 10, -42, 99);
+    c.stroke();
+  }
+  c.restore();
+  sail(
+    [
+      [-66, 73],
+      [-74, 88],
+      [-82, 100.6],
+      [-66, 100.6],
+    ],
+    [-66, 90],
+    [-80, 98],
+  );
+  c.strokeStyle = "rgba(60,40,20,.5)";
+  c.lineWidth = 0.5;
+  c.beginPath();
+  c.moveTo(-64, 66.5);
+  c.lineTo(-86, 103);
+  c.stroke();
 }
 
 /** A little crab: a round shell lit on top, two claws, stalked eyes. */
@@ -346,15 +563,17 @@ const BEACH: DenPaint = {
   foam: { ...BEACH_FOAM, dense: 2, paint: foam },
   isle: { ...BEACH_ISLE, dense: 2, paint: isle },
   palm: { ...BEACH_PALM, dense: 2, paint: palm },
+  crown: { ...BEACH_CROWN, dense: 2, paint: crown },
   crab: { ...BEACH_CRAB, dense: 3, paint: crab },
   gulls: {
     ...BEACH_GULLS,
-    dense: 3,
+    dense: 4,
     paint: (c) => {
-      gull(c, -34, 40, 0.5, 0.08);
-      gull(c, -10, 27, 0.4, -0.06);
+      perchedGull(c, 116, 100.8, 1);
+      perchedGull(c, 134, 105.4, -1);
     },
   },
+  boat: { ...BEACH_BOAT, dense: 3, paint: boat },
   shore: { ...BEACH_SHORE, dense: 2, paint: shore },
   cloud: {
     ...BEACH_CLOUD,
