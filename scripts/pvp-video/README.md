@@ -5,10 +5,23 @@ client like a tournament broadcast: for Instagram and the website. The fight is 
 server's own simulation and the balance-only Expert bot); the work is in
 choosing which round to film and where to point the camera.
 
-**Reels are filmed in the phone view** (owner, 8 Dec): nearly every player
-is on a phone, so a Reel shows a match as a phone held sideways shows it,
-without the joystick and skill buttons. See "Match Reels" below; the wide
-view stays for the website's clip and close-up cuts.
+**Which view for which Reel** (owner, 8 Dec): nearly every player is on a
+phone, so a Reel shows the match as a phone held sideways shows it, without
+the joystick and skill buttons, where the game's own camera frames the fight:
+
+- **1v1**: the phone view (`VIEW=phone`), the game's follow camera on the
+  filmed fighter.
+- **2v2**: the phone view, following the fighter of the winning team with
+  the most highlights (`followSeat`, `timeline.ts`: damage dealt,
+  knockouts, ultimates, combos, healing from the game's match stats); when
+  it is knocked out the game itself follows its living team-mate. The wide
+  master with the virtual camera works for a 2v2 too, if the follow view
+  loses too much of the action elsewhere.
+- **Free-for-all**: the wide master of the whole court
+  (`VIEW=wide FULLPAGE=1 OVERLAY=1`) and the virtual director camera
+  (`camera.py`), as before: four fights at once do not fit one follow camera.
+
+See "Match Reels" below.
 
 1. **Casting** (`cast.ts`): many matches played with no drawing, every round
    scored for how good it is to watch (a close last duel, a comeback, the
@@ -44,7 +57,10 @@ view stays for the website's clip and close-up cuts.
 
    - `VIEW=wide`: the whole court with no HUD, as a spectator (the client
      plays a fifth, unseen player, so no fighter is "YOU"). The website's
-     clip and the master for the cut.
+     clip and the master for the cut. The recorder keeps the court whole:
+     a desktop now follows its player on a court (`desktopFill`) and zooms
+     on whoever it watches after a knockout, so it switches both off in
+     the served `main.ts` (`__promoWhole`; the game is unchanged).
    - `VIEW=phone`: an iPhone Pro Max held sideways (956 × 440, its safe
      areas, the touch layout and its follow camera) as the winner
      (`PLAYER=<seat>` for another), with the HUD a viewer reads and without
@@ -77,11 +93,14 @@ view stays for the website's clip and close-up cuts.
 ## Match Reels (vertical, 30 fps): duel, 2v2, free-for-all
 
 A whole match (or its first rounds) for Instagram Reels, filmed in the
-phone view: from the versus card through the rite picks between rounds to
+phone view (a 1v1 or 2v2) or the wide one (a free-for-all, or a 2v2 to fall
+back on): from the versus card through the rite picks between rounds to
 the result and an end card, with the game's own sound. The recording plays
-as the winner (in a 2v2 the team-mate the game names; for a part of a
-match, whoever took its last round), so the game's own cards show: the
-Reveal, the countdown, "… TAKES THE ROUND" with the rites, VICTORY.
+as `followSeat`: on the winning side (for a part of a match, the side with
+the most rounds in it), the fighter with the most highlights, so the
+game's own cards show: the Reveal, the countdown, "… TAKES THE ROUND" with
+the rites, VICTORY. `PLAYER=<seat>` (phone) or `SEAT=<seat>` (wide) films
+another.
 
 The phone view hides, in the recording only (a stylesheet the recorder
 injects, `FILM` in `record.spec.ts`; the game is unchanged), what a
@@ -189,12 +208,17 @@ result's table. `CONTROLS=1` films the controls too.
    `audio.wav`). Instagram's own buttons cover the bottom ~320 px and the
    right edge: keep words between y 200 and 1600.
 
-### From the wide view (the duel Reel before 8 Dec)
+### From the wide view (a free-for-all; a 2v2 to fall back on)
 
-The same steps over a wide master still work: record with `VIEW=wide
-SEAT=0 OVERLAY=1 FULLPAGE=1` (and `SEAT=0` for the sound), and `reel.py`
-cuts a square window that follows the fight with the virtual camera of
-`direct.py` (`camera.py`) at about the master's own pixels, holds still from
-a knockout to the round's card, and shows the game's cards whole (`DRY=1`
-prints the camera's motion). `reel.py` uses the phone master when the
-folder has one (`phone-30fps.json`), else the wide one.
+Record with `VIEW=wide OVERLAY=1 FULLPAGE=1` and `SEAT=<seat>` (the
+`followSeat` the sound defaults to; pass the same `SEAT` to
+`audio.spec.ts`), about 2 s a frame at `SCALE=2`. `reel.py` then cuts a
+square window that follows the fight with the virtual camera of `direct.py`
+(`camera.py`) at about the master's own pixels, holds still from a knockout
+to the round's card, and shows the game's cards whole (four fighters' Reveal
+letterboxed; the rites picked over the window's foot; the rites so far two
+fighters to a line). With four fighters the busiest fight can move across
+the court; where keeping its fighters in frame would cut there in one
+frame, the camera eases over instead (`Camera.unjump`, about half a
+second). `DRY=1` prints the camera's motion. `reel.py` uses the phone master
+when the folder has one (`phone-30fps.json`), else the wide one.
