@@ -29,7 +29,9 @@ describe("the dens' painted pictures", () => {
   it.each(DEN_IDS)("%s has its markup and every picture it names", (id) => {
     const module = readFileSync(`${PAINTED_DIR}${id}.ts`, "utf8");
     const named = new Set(
-      [...module.matchAll(/\{\{(\d+)\}\}/g)].map((m) => `${m[1]}.webp`),
+      [...module.matchAll(/\{\{(\d+)\}\}/g)].map(
+        (m) => `den-${id}-${m[1]}.webp`,
+      ),
     );
     expect(named.size).toBeGreaterThan(5);
     expect([...named].sort()).toEqual(readdirSync(PAINTED_DIR + id).sort());

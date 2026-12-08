@@ -89,7 +89,7 @@ export function measuringRoom(): Document {
   document.body.appendChild(frame);
   room = frame.contentDocument!;
   room.open();
-  room.write("<!doctype html><html><body style=\"margin:0\"></body></html>");
+  room.write('<!doctype html><html><body style="margin:0"></body></html>');
   room.close();
   return room;
 }

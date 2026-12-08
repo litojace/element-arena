@@ -1,10 +1,12 @@
 // Paint every den and save it (playwright.config.ts here says how to run
 // it). The painting itself is the client's own code (lobby-dens/
 // paint-build.ts), run in the visual harness's page; this saves what it
-// made: each picture as WebP in painted/<den>/, and the den's markup in
+// made: each picture as WebP in painted/<den>/ (named den-<den>-NN.webp: the
+// service worker keeps the dens' pictures by that name, sw.ts), and the den's markup in
 // painted/<den>.ts with the pictures' addresses filled in by Vite.
 import { test, expect } from "@playwright/test";
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { format } from "prettier";
 import { DEN_IDS } from "../../packages/shared/src/lobby-dens";
 import { DENS_DIR, PAINTED_DIR, inputsHash } from "./inputs.mjs";
 
@@ -17,7 +19,7 @@ const wanted = process.env.DENS
 const moduleOf = (id: string, markup: string) =>
   `// Made by scripts/den-paint (docs/lobby-dens.md, "Painted when the game is
 // built"). Don't edit: change the den's drawing or painter and run it again.
-const pictures = import.meta.glob<string>("./${id}/*.webp", {
+const pictures = import.meta.glob<string>("./${id}/den-${id}-*.webp", {
   eager: true,
   query: "?url",
   import: "default",
@@ -26,7 +28,7 @@ const markup: string =
   ${JSON.stringify(markup)};
 export default markup.replace(
   /\\{\\{(\\d+)\\}\\}/g,
-  (_, n: string) => pictures[\`./${id}/\${n}.webp\`],
+  (_, n: string) => pictures[\`./${id}/den-${id}-\${n}.webp\`],
 );
 `;
 
@@ -48,7 +50,9 @@ for (const id of wanted)
         const numberOf = new Map<string, number>();
         let markup = art;
         for (const url of urls) {
-          const bitmap = await createImageBitmap(await (await fetch(url)).blob());
+          const bitmap = await createImageBitmap(
+            await (await fetch(url)).blob(),
+          );
           const canvas = document.createElement("canvas");
           canvas.width = bitmap.width;
           canvas.height = bitmap.height;
@@ -72,17 +76,22 @@ for (const id of wanted)
     expect(made.pictures.length, `${id}: nothing painted`).toBeGreaterThan(5);
     expect(made.markup).not.toContain("blob:");
     // Every prop marked to be painted was (a failed one stays in ink).
-    expect(made.markup).not.toMatch(/<g data-bake="[\w-]+" data-dense="[\d.]+">(?!<image )/);
+    expect(made.markup).not.toMatch(
+      /<g data-bake="[\w-]+" data-dense="[\d.]+">(?!<image )/,
+    );
     expect(made.markup).not.toContain("data-fallback=");
     rmSync(PAINTED_DIR + id, { recursive: true, force: true });
     mkdirSync(PAINTED_DIR + id, { recursive: true });
     made.pictures.forEach((bytes, n) =>
       writeFileSync(
-        `${PAINTED_DIR}${id}/${String(n).padStart(2, "0")}.webp`,
+        `${PAINTED_DIR}${id}/den-${id}-${String(n).padStart(2, "0")}.webp`,
         Buffer.from(bytes, "base64"),
       ),
     );
-    writeFileSync(`${PAINTED_DIR}${id}.ts`, moduleOf(id, made.markup));
+    writeFileSync(
+      `${PAINTED_DIR}${id}.ts`,
+      await format(moduleOf(id, made.markup), { parser: "typescript" }),
+    );
   });
 
 test("the pictures' inputs are noted", () => {

@@ -141,31 +141,50 @@ export async function showDen(
   const id: DenId = isDenId(wanted) ? wanted : DEFAULT_DEN;
   if (box.dataset.den === id && box.firstElementChild) return true;
   box.dataset.denWanted = id;
-  let art: string;
-  const painting = denArt(id);
-  const ink = drawn.has(id) ? undefined : flat.get(id);
-  if (ink) {
-    // Its ink drawing now, its painted one the moment it is ready.
-    put(box, id, ink);
-    void painting.then(
-      (painted) => {
-        // (The ink again where its pictures didn't load: leave it be.)
-        if (painted !== ink && box.dataset.denWanted === id && box.isConnected)
-          put(box, id, painted);
-      },
-      () => {},
-    );
-    return true;
-  }
-  try {
-    art = await painting;
-  } catch {
-    if (id === DEFAULT_DEN) return false;
-    return showDen(box, DEFAULT_DEN);
+  // Painted already: show that. Otherwise its ink drawing at once (its own
+  // small script, never waiting on pictures), then the painted one the
+  // moment its pictures are in.
+  let art = drawn.get(id);
+  const painted = art ? undefined : denArt(id);
+  if (!art) {
+    try {
+      art = await inkOf(id);
+    } catch {
+      if (id === DEFAULT_DEN) return false;
+      return showDen(box, DEFAULT_DEN);
+    }
   }
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
-  put(box, id, art);
+  const ink = art;
+  put(box, id, ink);
+  void painted?.then(
+    (art) => {
+      // (The ink again where its pictures didn't load: leave it be.)
+      if (art !== ink && box.dataset.denWanted === id && box.isConnected)
+        paintIn(box, id, art);
+    },
+    () => {},
+  );
   return true;
+}
+
+/**
+ * The painted drawing in place of the ink one: the same <svg> element kept
+ * (its camera transform, a glide still running), only what is inside it
+ * changes, so nothing jumps and nothing holding the drawing loses it
+ * (#1085).
+ */
+function paintIn(box: HTMLElement, id: DenId, art: string) {
+  const svg = box.querySelector<SVGSVGElement>(":scope > svg");
+  if (!svg || box.dataset.den !== id) return put(box, id, art);
+  const tpl = document.createElement("template");
+  tpl.innerHTML = ownIds(art);
+  const fresh = tpl.content.querySelector("svg");
+  if (!fresh) return;
+  svg.replaceChildren(...Array.from(fresh.childNodes));
+  delete box.dataset.gusts;
+  placeGusts(box);
+  setClocks(box);
 }
 
 /** Put a den's drawing in its box, where the camera already stands. */
