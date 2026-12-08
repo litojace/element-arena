@@ -5,19 +5,19 @@ free-for-all, cut for a phone held upright, in the game's Instagram look
 
     python3 scripts/pvp-video/reel.py pvp-video/duel pvp-video/reel/duel-reel.mp4
 
-The folder holds what the steps before made: the master (record.spec.ts:
-phone-30fps.mp4 and .json, VIEW=phone, the way to film Reels; or
-wide-30fps.*, VIEW=wide FULLPAGE), frames.json (frames.ts) and audio.wav
-(audio.spec.ts). The Reel is 1080 x 1920 at the recording's 30 fps: the
-TUSSLETAILS badge, the score by side and a line for the moment over a
-window on the game, then an end card. The sound is the game's own,
+The folder holds what the steps before made: the phone master
+(record.spec.ts VIEW=phone: phone-30fps.mp4, .json and -camera.json),
+frames.json (frames.ts) and audio.wav (audio.spec.ts). Reels are filmed in
+the phone view only (owner, 8 Dec); a wide master is refused (it is for the
+website's clip, direct.py). The Reel is 1080 x 1920 at the recording's
+30 fps: the TUSSLETAILS badge, the score by side and a line for the moment
+over a window on the game, then an end card. The sound is the game's own,
 levelled to -14 LUFS as social video plays.
 
-From the phone master the window is the phone's screen held sideways, as a
-player sees the match (its own follow camera, the HUD without the touch
-controls), cut to the safe areas. From the wide master it is a square that
-follows the fight with the virtual camera (camera.py) and shows the game's
-cards whole.
+The window is the phone's screen held sideways, as a player sees the match
+(the game's own follow camera, the HUD without the touch controls), cut
+tighter around the fight in play and whole across the safe areas for the
+match's cards.
 """
 import importlib.util
 import json
@@ -31,7 +31,7 @@ from PIL import Image, ImageDraw
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from camera import Camera, motion  # noqa: E402
+from camera import motion  # noqa: E402
 
 # The Instagram look's pieces (fonts, halftone, plates, the badge).
 spec = importlib.util.spec_from_file_location("make_reel", HERE.parent / "instagram/make-reel.py")
@@ -49,8 +49,13 @@ folder, out = Path(sys.argv[1]), Path(sys.argv[2])
 NAMES = os.environ.get("NAMES", "Mochi,Kairo,Pip,Nova").split(",")
 END_SECONDS = 3.5
 
-PHONE = (folder / "phone-30fps.json").exists()
-MASTER = "phone-30fps" if PHONE else "wide-30fps"
+# Reels are filmed in the phone view only (owner, 8 Dec: "ko còn quay bằng
+# desktop nữa"): a wide master is for the website's clip (direct.py).
+MASTER = "phone-30fps"
+if not (folder / f"{MASTER}.json").exists():
+    sys.exit(f"{folder}: no phone master ({MASTER}.json). Reels are filmed in the phone "
+             "view only (owner, 8 Dec): record.spec.ts with VIEW=phone. A wide master "
+             "is for the website's clip (direct.py), not a Reel.")
 meta = json.loads((folder / f"{MASTER}.json").read_text())
 data = json.loads((folder / "frames.json").read_text())
 frames, tick, players = data["frames"], data["tick"], data["players"]
@@ -63,108 +68,32 @@ master = folder / f"{MASTER}.mp4"
 S = meta["scale"]
 cv = meta["canvas"]  # the court's canvas, CSS pixels
 
-if PHONE:
-    # The phone's screen inside its safe areas (the controls are hidden;
-    # the score sits top centre), as wide as the Reel's frame allows.
-    ins, vp = meta["insets"], meta["viewport"]
-    SCREEN = (ins["left"] * S, 0, (vp["width"] - ins["right"]) * S, vp["height"] * S)
-    WIN_W = 1000
-    # The game camera's view each frame (record.spec.ts writes it): with it
-    # the window is a tighter crop of the screen that follows the fight
-    # (owner, 8 Dec: the fighters bigger). Without it, the screen whole.
-    views_file = folder / f"{MASTER}-camera.json"
-    VIEWS = json.loads(views_file.read_text()) if views_file.exists() else None
-    if os.environ.get("WHOLE"):
-        VIEWS = None
-    # TIGHT: the crop's width in CSS pixels while play is on (600 of the
-    # screen's 832 inside its safe areas: the fighters 1.4 times as big).
-    TIGHT = float(os.environ.get("TIGHT", 600)) if VIEWS else (SCREEN[2] - SCREEN[0]) / S
-    WIN_H = round(WIN_W * vp["height"] / TIGHT) // 2 * 2
-    # The window's height sets where the rest sits: the screen whole sits
-    # lower so the Reel stays balanced (words between y 200 and 1600).
-    DY = 70 if not VIEWS else 0
-    WIN_X, WIN_Y = 40, 560 + DY
-else:
-    DY = 0
-    # A square under the score, clear of Instagram's own buttons along the
-    # bottom and the right edge.
-    WIN_W = WIN_H = 972
-    WIN_X, WIN_Y = 54, 560
-WIN = WIN_W
-
-# World (the 1600 x 900 court, its back wall above) to master pixels: the
-# desktop camera fits the court's width, at the canvas's foot.
-ZOOM = cv["width"] / 1600
-
-
-def to_px(x, y):
-    return ((cv["x"] + x * ZOOM) * S,
-            (cv["y"] + cv["height"] - (900 - y) * ZOOM) * S)
-
-
-def css_box(x0, y0, x1, y1):
-    return (x0 * S, y0 * S, x1 * S, y1 * S)
-
-
-def square(cx, cy, side):
-    return css_box(cx - side / 2, cy - side / 2, cx + side / 2, cy + side / 2)
-
-
-# The game's cards, where the 1600 x 900 page lays them out: the versus
-# card and the countdown in the middle, the round's result with its four
-# rite cards across (1000 wide), the match's result under its heading.
-CENTRE = square(794, 455, 640)
-# Four cards (a 2v2, a free-for-all) are wider: whole, on the card's dark.
-REVEAL4 = css_box(220, 0, 1380, 640)
-BREAK = css_box(290, 0, 1310, 900)
-RESULT = css_box(440, 0, 1160, 720)
+# The phone's screen inside its safe areas (the controls are hidden; the
+# score sits top centre), as wide as the Reel's frame allows.
+ins, vp = meta["insets"], meta["viewport"]
+SCREEN = (ins["left"] * S, 0, (vp["width"] - ins["right"]) * S, vp["height"] * S)
+WIN_W = 1000
+# The game camera's view each frame (record.spec.ts writes it): with it
+# the window is a tighter crop of the screen that follows the fight
+# (owner, 8 Dec: the fighters bigger). Without it, the screen whole.
+views_file = folder / f"{MASTER}-camera.json"
+VIEWS = json.loads(views_file.read_text()) if views_file.exists() else None
+if os.environ.get("WHOLE"):
+    VIEWS = None
+# TIGHT: the crop's width in CSS pixels while play is on (600 of the
+# screen's 832 inside its safe areas: the fighters 1.4 times as big).
+TIGHT = float(os.environ.get("TIGHT", 600)) if VIEWS else (SCREEN[2] - SCREEN[0]) / S
+WIN_H = round(WIN_W * vp["height"] / TIGHT) // 2 * 2
+# The window's height sets where the rest sits: the screen whole sits
+# lower so the Reel stays balanced (words between y 200 and 1600).
+DY = 70 if not VIEWS else 0
+WIN_X, WIN_Y = 40, 560 + DY
 
 # The seat filmed as "me" (record.spec.ts swaps it in) and the sides.
 me_id = SEATS[meta.get("player") or 0]
 side = {p["id"]: p.get("side", i) for i, p in enumerate(players)}
 SIDES = sorted(set(side.values()), key=lambda s: s != side[me_id])  # mine first
 members = {s: [p["id"] for p in players if side[p["id"]] == s] for s in SIDES}
-
-
-def alive_me(fr):
-    me = next(p for p in fr["players"] if p["id"] == me_id)
-    return me["hp"] > 0 and not me["out"]
-
-
-def following(f):
-    fr = frames[f]
-    return fr["phase"] == "playing" and not fr["beat"] and alive_me(fr)
-
-
-first_play = next(i for i, fr in enumerate(frames) if fr["phase"] == "playing")
-if not PHONE:
-    # The camera: the fighters, the court's canvas as its bounds.
-    camera = Camera(frames, tick, FPS, len(frames), to_px,
-                    css_box(cv["x"], cv["y"], cv["x"] + cv["width"], cv["y"] + cv["height"]),
-                    1.0, WIN * 1.03, before=first_play, margin=160, ult_margin=220)
-
-
-def rest(f):
-    """Where the camera waits while it does not follow: the middle, under
-    the cards and countdowns. None while it follows the fight, and during
-    the beat after a knockout, which path_with_hold() holds still."""
-    if frames[f]["phase"] == "playing":
-        return None
-    # As wide as it goes, over the court's middle: where a round starts, so
-    # the countdown shows it and the camera has no edge to bump against.
-    x0, y0, x1, y1 = camera.bounds
-    return camera.clamp((x0 + x1) / 2, (y0 + y1) / 2, x1 - x0)
-
-
-def path_with_hold():
-    """The camera's path, held still from the knockout until the round's
-    card: the blow stays where it landed, and when the player is the one
-    knocked out, the camera does not wander after the survivor."""
-    path = camera.path(rest)
-    for f in range(1, len(frames)):
-        if frames[f]["phase"] == "playing" and not following(f):
-            path[f] = path[f - 1]
-    return path
 
 
 def phone_crops():
@@ -205,16 +134,12 @@ def phone_crops():
     return out
 
 
-# The phone needs no virtual camera: the game's own follows the player;
-# with the game camera's views its crop follows the fight within it.
-path = phone_crops() if PHONE else path_with_hold()
+# No virtual camera: the game's own follows the player; with the game
+# camera's views the crop follows the fight within it.
+path = phone_crops()
 if os.environ.get("DRY"):
-    if PHONE:
-        play = [(cx * S, 0, w * S) for cx, w in path]
-        print("\n".join(m for m in motion(play) if not m.startswith("y")))
-        sys.exit()
-    play = [path[f] for f in range(len(frames)) if following(f)]
-    print("\n".join(motion(play)))
+    play = [(cx * S, 0, w * S) for cx, w in path]
+    print("\n".join(m for m in motion(play) if not m.startswith("y")))
     sys.exit()
 
 
@@ -520,43 +445,19 @@ def end_card():
 
 
 # The game in the window ----------------------------------------------------------
-def letterbox(img, box):
-    """A part wider than tall, whole in the square window, on the card's
-    own dark above and below."""
-    x0, y0, x1, y1 = box
-    h = round(WIN * (y1 - y0) / (x1 - x0))
-    part = img.resize((WIN, h), Image.LANCZOS, box=box)
-    edge = part.crop((0, 0, WIN, 6)).resize((1, 1), Image.BOX).getpixel((0, 0))
-    tile = Image.new("RGB", (WIN, WIN), edge)
-    tile.paste(part, (0, (WIN - h) // 2))
-    return tile
-
-
 def view(img, f):
     """What of the recording the window shows at frame f, and how."""
-    fr = frames[f]
-    if PHONE:
-        # The phone's screen as a player sees it, its cards and all: the
-        # crop that follows the fight, letterboxed when wider than the window.
-        cx, w = path[f]
-        box = ((cx - w / 2) * S, 0, (cx + w / 2) * S, vp["height"] * S)
-        h = min(WIN_H, round(WIN_W * vp["height"] / w))
-        part = img.resize((WIN_W, h), Image.LANCZOS, box=box)
-        if h == WIN_H:
-            return part
-        tile = Image.new("RGB", (WIN_W, WIN_H), INK)
-        tile.paste(part, (0, (WIN_H - h) // 2))
-        return tile
-    if fr["phase"] == "briefing":
-        if len(players) > 2:
-            return letterbox(img, REVEAL4)
-        return img.resize((WIN, WIN), Image.LANCZOS, box=CENTRE)
-    if fr["phase"] == "finished":
-        return img.resize((WIN, WIN), Image.LANCZOS, box=RESULT)
-    if fr["phase"] == "intermission":
-        return letterbox(img, BREAK)
-    cx, cy, w = path[f]
-    return img.resize((WIN, WIN), Image.LANCZOS, box=(cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2))
+    # The phone's screen as a player sees it, its cards and all: the crop
+    # that follows the fight, letterboxed when wider than the window.
+    cx, w = path[f]
+    box = ((cx - w / 2) * S, 0, (cx + w / 2) * S, vp["height"] * S)
+    h = min(WIN_H, round(WIN_W * vp["height"] / w))
+    part = img.resize((WIN_W, h), Image.LANCZOS, box=box)
+    if h == WIN_H:
+        return part
+    tile = Image.new("RGB", (WIN_W, WIN_H), INK)
+    tile.paste(part, (0, (WIN_H - h) // 2))
+    return tile
 
 
 # The rites each side took in a break: the game shows them small on its
@@ -607,9 +508,8 @@ def rite_banner(picks):
     """The break's rites: whose, its name in the game's gold (a major one
     marked) and what it does. Two picks (a duel) say it in full over the
     window's foot; four (a 2v2, a free-for-all) take a line each, with what
-    the rite changes in a few characters. On the phone master it goes under
-    the window, over the rites so far (the phone's own break card is in the
-    window); on the wide one over the window's foot."""
+    the rite changes in a few characters. It goes under the window, over
+    the rites so far (the phone's own break card is in the window)."""
     rows = sorted(picks, key=lambda x: (x[0] != me_id, side[x[0]] != mine, SEATS.index(x[0])))
     full = len(rows) <= 2
     fnt_text = look.archivo(27, 600)
@@ -650,10 +550,9 @@ def compose(img, f, base, tops):
     since = f - first_frame_of[sc]
     pop = max(0.0, 1 - since / 8) if since < 8 and any(sc) else 0.0
     picks = rite_picks(f)
-    # Under the phone's short window, in place of the rites so far; over
-    # the foot of the wide master's square one.
+    # Under the window, in place of the rites so far.
     # On the phone's short window, always: it would cover the game's card.
-    under = bool(picks) and PHONE
+    under = bool(picks)
     key = (sc, line(f), round(pop, 2), sum(1 for c in first_frame_of.values() if c <= f),
            tuple(held_rites(f)), under)
     if key not in tops:

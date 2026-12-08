@@ -233,7 +233,18 @@ test("pvp round", async ({ browser }) => {
         ),
       ),
     );
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  // Paused a moment ahead of the page's clock. Since the Lobby's dens paint
+  // on their own (8 Dec), the clock's own time can run ahead of the page's
+  // Date.now by more than a second ("Cannot fast-forward to the past"):
+  // each try asks for a later moment.
+  for (let tries = 0, ahead = 1000; ; tries++, ahead *= 3) {
+    try {
+      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + ahead);
+      break;
+    } catch (e) {
+      if (tries >= 5 || !String(e).includes("past")) throw e;
+    }
+  }
   await page.evaluate(() => {
     const w = window as any;
     w.__animClock = 0;
