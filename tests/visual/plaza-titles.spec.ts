@@ -2,7 +2,10 @@ import { fileURLToPath } from "node:url";
 import { expect, test, type Page } from "@playwright/test";
 import { openPlaza, snap } from "./helpers";
 import { MY_TITLE, TITLE_CROWD, titleCrowd } from "./plaza-title-crowd";
-import { titleTier } from "../../packages/shared/src/title-tier";
+import {
+  TITLE_TIER_ROWS,
+  titleTier,
+} from "../../packages/shared/src/title-tier";
 
 // A player's title shows over their name in the Plaza, in a look that
 // grows with its tier (plaza-title-art.ts, title-tier.ts).
@@ -227,10 +230,11 @@ test("lettering only, no plate; only Epic and up move, and only when allowed", a
         const still = paint(0, false);
         let painted = 0;
         for (let i = 3; i < still.length; i += 4) if (still[i] > 200) painted++;
-        // The lowest line of the title's own box (13 px tall, in a 4 px
-        // margin; drawn at 2x): capitals stop short of it, a plate fills it.
+        // The lowest line of the title's own box (13 px tall, in an 8 px
+        // margin above and below, room for Vietnamese marks; drawn at 2x):
+        // capitals stop short of it, a plate fills it.
         const W = Math.ceil(art.w * 2),
-          row = (4 + 13) * 2 - 1;
+          row = (8 + 13) * 2 - 1;
         let edge = 0;
         for (let x = 0; x < W; x++)
           if (still[(row * W + x) * 4 + 3] > 60) edge++;
@@ -300,3 +304,103 @@ test("Low graphics shows titles, and nothing moves", async ({ page }) => {
   );
   expect(errors).toEqual([]);
 });
+
+/**
+ * Every title's painting holds all its ink, with room to spare, in all six
+ * languages: Vietnamese marks over the capitals (Ề, Ỗ) once touched the
+ * top. And the stars at the ends of a Legendary or Mythical title are
+ * whole: each point gets the same round cap of outline, so a star is as
+ * tall as it is wide and centred on its own middle (the first point came
+ * out flat, and the owner saw both stars cut at their corners, 8 Dec).
+ */
+for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
+  test(`title paintings hold their ink and whole stars in ${lang}`, async ({
+    page,
+  }) => {
+    await page.addInitScript(
+      (id) => localStorage.setItem("ea-locale", id),
+      lang,
+    );
+    const errors = await openPlaza(page);
+    const rows = await page.evaluate(
+      async ([path, titles]) => {
+        const { plazaTitleArt } = await import(
+          /* @vite-ignore */ `/@fs${path}`
+        );
+        await document.fonts.ready;
+        const out = [];
+        for (const res of [1.5, 2, 3, 4])
+          for (const title of titles) {
+            const art = plazaTitleArt(title, "#ffd65b", res);
+            const c = art.still as HTMLCanvasElement;
+            const d = c
+              .getContext("2d")!
+              .getImageData(0, 0, c.width, c.height).data;
+            const ink = (x0: number, x1: number) => {
+              let l = 1e9,
+                r = -1,
+                t = 1e9,
+                b = -1;
+              for (let y = 0; y < c.height; y++)
+                for (let x = x0; x < x1; x++)
+                  if (d[(y * c.width + x) * 4 + 3] > 40) {
+                    l = Math.min(l, x);
+                    r = Math.max(r, x);
+                    t = Math.min(t, y);
+                    b = Math.max(b, y);
+                  }
+              return { l, r, t, b };
+            };
+            const all = ink(0, c.width);
+            // The left star: the painting's first 14 world px (its outline
+            // margin and its star's room).
+            const s = ink(0, Math.floor(14 * art.res));
+            out.push({
+              title,
+              res,
+              tier: art.tier as string,
+              // Clear room round the ink, in world px.
+              room:
+                Math.min(
+                  all.l,
+                  all.t,
+                  c.width - 1 - all.r,
+                  c.height - 1 - all.b,
+                ) / art.res,
+              star: {
+                w: (s.r + 1 - s.l) / art.res,
+                h: (s.b + 1 - s.t) / art.res,
+                // Its middle against the painting's middle line.
+                dy: (s.t + s.b + 1) / 2 / art.res - art.h / 2,
+              },
+            });
+          }
+        return out;
+      },
+      [ART, TITLE_TIER_ROWS.map((r) => r.name)] as const,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    // At least one clear pixel of the painting on every side (CI's Japanese
+    // font stands a little taller: one clear pixel at 1.5x is 0.67 world px).
+    const cramped = rows
+      .filter((r) => r.room * r.res < 1)
+      .map((r) => `${r.title} @${r.res}: ${r.room.toFixed(2)}`);
+    expect(cramped).toEqual([]);
+    const starred = rows.filter(
+      (r) => r.tier === "legendary" || r.tier === "mythic",
+    );
+    expect(starred.length).toBeGreaterThan(0);
+    const cut = starred
+      .filter(
+        (r) =>
+          // A pixel of rounding either way at each end.
+          Math.abs(r.star.h - r.star.w) > 1 / r.res + 0.01 ||
+          Math.abs(r.star.dy - 0.5) > 0.5 / r.res + 0.01,
+      )
+      .map(
+        (r) =>
+          `${r.title} @${r.res}: ${r.star.w.toFixed(2)}×${r.star.h.toFixed(2)}, ${r.star.dy.toFixed(2)}`,
+      );
+    expect(cut).toEqual([]);
+    expect(errors).toEqual([]);
+  });
