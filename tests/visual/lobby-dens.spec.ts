@@ -994,3 +994,57 @@ test("the dojo's petals land on the floor, rest, fade, and never cross the champ
     }
   }
 });
+
+test("every den's birds perch still", async ({ browser }) => {
+  // The owner (8 Dec): "cho đứng yên luôn hết". The Beach Hut's gulls,
+  // the Dojo's bird on the stone lantern, the Tree House's bluebird and
+  // its sleeping owl (and the owl's dream bubbles) never move.
+  test.setTimeout(90_000);
+  for (const [den, birds] of [
+    ["beach", ['[data-paint="gulls"]']],
+    ["dojo", ['[data-paint="bird"]']],
+    ["tree", ['[data-paint="bird"]']],
+  ] as const) {
+    const { context, page, errors } = await openAt(browser, SIZES[1], {
+      den,
+      owned: [den],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe(den);
+      for (const sel of birds) {
+        const bird = page.locator(`#lobby-den ${sel}`).first();
+        await expect(bird).toHaveCount(1);
+        expect(
+          await bird.evaluate((el) => !!el.closest(".den-m")),
+          `${den} ${sel} moves`,
+        ).toBe(false);
+      }
+      if (den === "tree") {
+        // The owl in its knot hole (dens/tree.ts, about 1400..1484 by
+        // 230..340): nothing that moves is drawn over it, its dream bubbles
+        // included.
+        await expect(page.locator("#lobby-den .den-zz")).toHaveCount(0);
+        const overOwl = await page.evaluate(
+          () =>
+            [
+              ...document.querySelectorAll<SVGGraphicsElement>(
+                "#lobby-den .den-m",
+              ),
+            ]
+              .map((el) => el.getBBox())
+              .filter(
+                (b) =>
+                  b.x < 1484 &&
+                  b.x + b.width > 1400 &&
+                  b.y < 340 &&
+                  b.y + b.height > 230,
+              ).length,
+        );
+        expect(overOwl).toBe(0);
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
