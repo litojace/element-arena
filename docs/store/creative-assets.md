@@ -96,7 +96,7 @@ In a cloud container, add
 
 ## Uploading (the owner)
 
-App Store Connect → Apps → TussleTails → the iOS version in the sidebar →
+App Store Connect → Apps → TussleTails: Live Battles → the iOS version in the sidebar →
 **Product Page Information** → the **Header and Search Results** tab:
 
 1. **Header**: drag the file in (or **Browse Assets**), **Save**.
