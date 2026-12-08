@@ -6730,7 +6730,7 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
   netMeter.snapshot(receivedAt, state.phase === "playing" && !document.hidden);
   const me = state.players.find((p) => p.id === myId);
   if (!me) {
-    timeline.snapshot(0, receivedAt);
+    timeline.snapshot(0, receivedAt, state.time);
     if (!spectator) return;
     for (const event of state.events)
       if (event.id > eventId) {
@@ -6779,7 +6779,11 @@ followSnapshots(socket, (snapshot: WireSnapshot) => {
   owedSteps = me.held ?? 0;
   if (state.phase === "playing" && !document.hidden) netMeter.held(owedSteps);
   const steps = serverSteps(pending, owedSteps);
-  timeline.snapshot(Math.max(0, pending.length - owedSteps), receivedAt);
+  timeline.snapshot(
+    Math.max(0, pending.length - owedSteps),
+    receivedAt,
+    state.time,
+  );
   local = structuredClone(me);
   prepareBattlePrediction();
   carryCurrent(local, state.time);
