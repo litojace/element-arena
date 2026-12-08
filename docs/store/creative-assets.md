@@ -42,7 +42,20 @@ from the best-practices page. Check the art in App Store Connect's
 **Preview** before submitting: it shows each placement on iPhone and iPad
 in both orientations.
 
-## What is in the picture
+## Two versions (owner to pick)
+
+Each slot has two files: v1 (`<name>.png`) and v2 (`<name>-v2.png`).
+Upload one version; the other is deleted from the repo once the owner picks.
+
+- **v1:** Poster backdrop, nine champions in element rings, flat comet shots.
+- **v2 (default):** fewer, bigger fighters mid-attack on the real Lily
+  Marsh court (`ARENAS["tide-pools"]`), painted by the game's own court art
+  (`apps/client/src/courts`, via `scripts/store-art/court-entry.ts`) and laid
+  back in perspective. Cindrake's fire stream and Tidefin's wave crash in a
+  flash; Voltkit leaps in with lightning; Pangrove and Duskveil fight out of
+  focus behind. Speed lines and a smear on the two lunging heroes.
+
+## What is in the picture (v1)
 
 Drawn from the game's own art, in vectors, so it is sharp at 5K:
 champions from `creatureSvg` (through `scripts/app-store/compose.ts`, the
@@ -66,7 +79,8 @@ element from `CHARACTERS`.
 ## Making them again
 
 ```bash
-npx tsx scripts/store-art/creative-assets.ts            # all three into docs/store/creative-assets/
+npx tsx scripts/store-art/creative-assets.ts            # v2, all three, into docs/store/creative-assets/
+ART=v1 npx tsx scripts/store-art/creative-assets.ts     # v1
 npx tsx scripts/store-art/creative-assets.ts header     # one
 GUIDES=1 OUT_DIR=/tmp/ca npx tsx scripts/store-art/creative-assets.ts   # with Apple's safe area drawn on
 ```
