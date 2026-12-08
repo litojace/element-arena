@@ -56,7 +56,7 @@ A recorded background starts at full level at its first note: its own soft intro
 The audio starts as soon as the browser lets it: `audio.start()` makes and resumes the audio context at launch, and again on the first tap, key or return to the page.
 
 - **On the web** (Safari, Chrome, the installed web app on an iPhone), browsers keep page audio off until the player first touches the page, so the music starts on that first tap. A page can't change that. Chrome on Android lets an installed web app (added to the home screen) play without one.
-- **In the iOS app**, Capacitor builds its web view with `mediaTypesRequiringUserActionForPlayback = []` (Capacitor 8, `CAPBridgeViewController.swift`), which lifts that rule. So the same launch-time start can play the Lobby at once, with no tap, on an iPhone. WebKit has had reports of a web view's audio context still starting suspended on some iOS versions; the first tap still starts it there.
+- **In the iOS app** the Lobby plays at launch with no tap (owner, on an iPhone with the TestFlight build, 8 Dec). Capacitor 8.6.2 builds its web view with `mediaTypesRequiringUserActionForPlayback = []` (`CAPBridgeViewController.swift`, line 125), which lifts the rule, and nothing in `capacitor.config.ts` or `apps/client/ios` sets it back. WebKit has had reports of a web view's audio context still starting suspended on some iOS versions; the first tap still starts it there.
 - On an iPhone, WebKit plays Web Audio as "ambient" sound: the silent switch mutes it, and it mixes with the player's own music app instead of stopping it.
 
 ### Loading and memory
