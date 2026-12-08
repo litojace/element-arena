@@ -120,6 +120,10 @@ test("pvp round", async ({ browser }) => {
     if ((phone && !spectate) || seat)
       return asSeat(raw, phone ? player : Number(seat));
     const s = swapIds(raw, "me", "p1") as any;
+    // The Reveal and the result list every player: a spectator stays off
+    // them (it would show as a fifth card and a fifth, empty row).
+    if (spectate && (s.phase === "briefing" || s.phase === "finished"))
+      return s;
     s.players.push({
       ...s.players[0],
       id: "me",
@@ -141,7 +145,15 @@ test("pvp round", async ({ browser }) => {
   // result), its camera on the fights (watchPlan, timeline.ts) rather than
   // on one fighter (owner, 8 Dec: the camera missed the others' fights, and
   // the filmed fighter always won).
-  const watchIds = spectate ? watchPlan(snaps as any[], tick) : null;
+  // WHOLE_COURT=1 with it: no camera at all, the whole court always, as the
+  // phone shows it in a countdown (owner, 8 Dec: a camera can still cut both
+  // sides of a fight out).
+  const wholeCourt = spectate && !!process.env.WHOLE_COURT;
+  const watchIds = !spectate
+    ? null
+    : wholeCourt
+      ? snaps.map(() => "*")
+      : watchPlan(snaps as any[], tick);
   const from = Number(process.env.FROM) || 0;
   const to = Number(process.env.TO) || snaps.length / tick;
   const context = await browser.newContext({
@@ -215,7 +227,7 @@ test("pvp round", async ({ browser }) => {
         .replace(marker, "if (!state || !local || window.__promoSeat) return;")
         .replace(
           watch,
-          "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? state.players.find((p) => p.id === window.__promoWatch) : pvpSpectator.target(state, myId)) : undefined;",
+          "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? (window.__promoWatch === "*" ? undefined : state.players.find((p) => p.id === window.__promoWatch)) : pvpSpectator.target(state, myId)) : undefined;",
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
         .replace(count, 't("hub.mode.ffa")')
