@@ -528,7 +528,8 @@ export function creatureLayers(
             2,
           )
         : id === "pyranda"
-          ? // Shy: a flush with little lines, and a nervous sweat drop.
+          ? // Shy: a flush with little lines (its sweat drop is drawn over
+            // the ears, below).
             soft(
               `${e(69, 108, 8, 4.5, blushColor)}${e(131, 108, 8, 4.5, blushColor)}`,
             ) +
@@ -537,11 +538,6 @@ export function creatureLayers(
               "#ff6f6f",
               1.6,
               0.8,
-            ) +
-            path(
-              "M140 66Q146 74 143 79Q138 82 135.5 77.5Q135 72 140 66Z",
-              "#bfeaff",
-              ` stroke="${p.dark}" stroke-width="1.2"`,
             )
           : id === "lumoth"
             ? soft(
@@ -1153,6 +1149,15 @@ export function creatureLayers(
   }
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
+  // Pyranda's nervous sweat drop, on its temple below the right ear. It goes
+  // in the ears' layer so it draws over them: in the head's layer the ear
+  // covered all but its tip (owner, 8 Dec).
+  if (dir === "down" && id === "pyranda")
+    layers.ears += `${path(
+      "M142 71Q149.5 80.5 146 87Q141 90.5 137.5 86Q136.5 79.5 142 71Z",
+      "#bfeaff",
+      ` stroke="${p.dark}" stroke-width="1.4"`,
+    )}${line("M140.2 79.5Q139.6 82.5 140.8 84.6", "#ffffff", 1.6, 0.9)}`;
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,
