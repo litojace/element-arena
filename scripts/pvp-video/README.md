@@ -207,6 +207,14 @@ result's table. `CONTROLS=1` films the controls too.
    python3 scripts/pvp-video/reel.py pvp-video/teams pvp-video/reel/teams-reel.mp4
    ```
 
+   `MUSIC_FILES=<folder>` renders the recorded soundtrack instead of the
+   synthesized one: the folder holds `pvp.m4a`, `victory.m4a` (and
+   `defeat`, `draw`) and the `music-files.ts` whose `MUSIC_TRACKS` gives each
+   its level, e.g. taken from a branch before the soundtrack reaches main
+   (`git show <commit>:apps/client/src/music/pvp.m4a > pvp-video/music/pvp.m4a`).
+   The background loops from its top; part way (`FROM`) it starts that far
+   into the song.
+
    A short Reel of the deciding round: record it with `FROM=<seconds>` (the
    master then starts there; `reel.py` still reads the whole match for the
    score, the round marks and the rites), render its sound with the same

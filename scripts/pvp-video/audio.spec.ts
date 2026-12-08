@@ -71,11 +71,28 @@ test("duel audio", async ({ page }) => {
     events: s.events.filter((e: any) => e.id > heard),
   }));
   const arena: string = snaps[0].arena;
+  // MUSIC_FILES=<folder>: the recordings (<theme>.m4a) and their levels,
+  // read from that folder's music-files.ts (MUSIC_TRACKS), e.g. taken from
+  // a branch before the soundtrack reaches main.
+  const musicDir = process.env.MUSIC_FILES && resolve(process.env.MUSIC_FILES);
+  const music: Record<string, { url: string; gain: number }> | null = musicDir
+    ? Object.fromEntries(
+        [
+          ...readFileSync(join(musicDir, "music-files.ts"), "utf8").matchAll(
+            /^\s*(\w+): \{ url: \w+, loop: \w+, gain: ([\d.]+) \}/gm,
+          ),
+        ].map(([, theme, gain]) => [
+          theme,
+          { url: `/@fs${join(musicDir, `${theme}.m4a`)}`, gain: Number(gain) },
+        ]),
+      )
+    : null;
+  if (musicDir) expect(music?.pvp, "the pvp track in MUSIC_FILES").toBeTruthy();
   const tail = Number(process.env.TAIL) || 0;
 
   await page.goto("/");
   const wav: string = await page.evaluate(
-    async ({ root, timeline, tick, arena, tail }) => {
+    async ({ root, timeline, tick, arena, tail, music, songFrom }) => {
       const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
       const { ProSynth } = await import(src("pro-synth.ts"));
       const {
@@ -138,7 +155,7 @@ test("duel audio", async ({ page }) => {
       const won = timeline.findIndex((s: any) => s.phase === "finished");
       if (won >= 0)
         themes.push([won / tick, timeline[won].won ? "victory" : "defeat"]);
-      themes.forEach(([from, theme], k) => {
+      for (const [k, [from, theme]] of themes.entries()) {
         const until = themes[k + 1]?.[0] ?? seconds;
         const bus = ctx.createGain();
         const result = isResultTheme(theme);
@@ -150,6 +167,24 @@ test("duel audio", async ({ page }) => {
         if (until < seconds)
           bus.gain.setTargetAtTime(0, until, result ? 0.08 : 0.25);
         bus.connect(musicBus);
+        // MUSIC_FILES: the recorded soundtrack (owner, 8 Dec), each track at
+        // its level in the game (MUSIC_TRACKS), a background looping from
+        // its top, as audio.ts plays them; else the synthesized tune.
+        const track = music?.[theme];
+        if (track) {
+          const data = await (await fetch(track.url)).arrayBuffer();
+          const source = ctx.createBufferSource();
+          source.buffer = await ctx.decodeAudioData(data);
+          source.loop = !result;
+          const level = ctx.createGain();
+          level.gain.value = track.gain;
+          source.connect(level).connect(bus);
+          // The match's music began at its start: part way (FROM), the
+          // song is that far in.
+          const into = k ? 0 : songFrom % source.buffer.duration;
+          source.start(from, into);
+          continue;
+        }
         const synth = new ProSynth(ctx, bus, noise, MUSIC_BPM[theme]);
         const limit = result ? RESULT_MUSIC_STEPS[theme] : undefined;
         let step = 0;
@@ -162,7 +197,7 @@ test("duel audio", async ({ page }) => {
           for (const note of scoreStep(theme, step, 1)) synth.play(note, t);
           step = limit === undefined ? (step + 1) % MUSIC_LOOP_STEPS : step + 1;
         }
-      });
+      }
 
       // Effects, with audio.ts's repeat gaps and voice limits.
       const last = new Map<string, number>();
@@ -240,7 +275,7 @@ test("duel audio", async ({ page }) => {
         bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       return btoa(bin);
     },
-    { root: ROOT, timeline, tick, arena, tail },
+    { root: ROOT, timeline, tick, arena, tail, music, songFrom: from },
   );
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "audio.wav"), Buffer.from(wav, "base64"));
