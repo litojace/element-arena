@@ -9,6 +9,7 @@
  * Quiet behind the stage: the paper and the planks vary by a few percent
  * where the party stands, and the light is warm, never a spot on a fighter.
  */
+import { cumulus } from "../scenery";
 import {
   CLOUD_RECT,
   FLOOR_RECT,
@@ -155,44 +156,58 @@ async function wall(c: Ctx) {
   );
 }
 
-/** Oak planks running from the wall straight at you (as dens/kit woodFloor). */
-function plankColour(x: number, y: number): [number, number, number] {
-  const t = (y - 460) / 260,
-    w = 66 + 170 * t;
-  const u = (x - 800) / w,
-    id = Math.floor(u),
-    fr = u - id;
-  // Depth along the planks: equal steps further away look shorter.
-  const along = 900 / (y - 359);
-  const off = hash01(id, 7);
-  const row = Math.floor(along + off),
-    rowFr = along + off - row;
-  const tone = hash01(id, row) - 0.5;
-  // Grain: long wavy lines along each plank, and a soft figure.
-  const g = fbm(fr * 3 + id * 3.7, along * 1.2 + row * 2, 31, 2);
-  const line = Math.sin((fr * (6 + w / 30) + g * 1.3) * Math.PI * 2);
-  const figure = valueNoise(fr * 2 + id * 5, along * 0.6, 32) - 0.5;
-  let col =
-    tone > 0 ? mix(OAK, OAK_L, tone * 0.7) : mix(OAK, OAK_D, -tone * 0.6);
-  col = shade(col, figure * 0.16 - Math.max(0, line - 0.55) * 0.2);
-  // A knot now and then.
-  if (hash01(id * 13, row * 5) > 0.93) {
-    const kx = 0.3 + hash01(id, row * 3) * 0.4,
-      ky = 0.3 + hash01(row, id) * 0.4;
-    const d = Math.hypot((fr - kx) * w * 0.12, (rowFr - ky) * 3.2);
-    if (d < 1) col = shade(col, -0.3 * (1 - d));
-  }
-  // Seams between planks and the joints where boards meet, shaded.
-  const px = Math.min(fr, 1 - fr) * w;
-  const py = (Math.min(rowFr, 1 - rowFr) * ((y - 359) * (y - 359))) / 900;
-  if (px < 2.4) col = shade(col, -0.42 * (1 - px / 2.4));
-  else if (fr < 0.5 && px < 6) col = shade(col, 0.06);
-  if (py < 1.6) col = shade(col, -0.32 * (1 - py / 1.6));
-  return col;
-}
+/** How much of a texel `cell` wide a line `half` either side of 0 covers. */
+const cover = (d: number, half: number, cell: number) =>
+  Math.max(0, Math.min(1, (half + cell / 2 - d) / cell));
+/**
+ * Oak planks running from the wall straight at you (as dens/kit woodFloor),
+ * for texels `cell` wide: seams and joints are shaded by how much of the
+ * texel they cover, so far off, where they are thinner than a texel, they
+ * stay smooth lines rather than steps (owner, 8 Dec: "răng cưa").
+ */
+const planks =
+  (cell: number) =>
+  (x: number, y: number): [number, number, number] => {
+    const t = (y - 460) / 260,
+      w = 66 + 170 * t;
+    const u = (x - 800) / w,
+      id = Math.floor(u),
+      fr = u - id;
+    // Depth along the planks: equal steps further away look shorter.
+    const along = 900 / (y - 359);
+    const off = hash01(id, 7);
+    const row = Math.floor(along + off),
+      rowFr = along + off - row;
+    const tone = hash01(id, row) - 0.5;
+    // Grain: long wavy lines along each plank, and a soft figure.
+    const g = fbm(fr * 3 + id * 3.7, along * 1.2 + row * 2, 31, 2);
+    const line = Math.sin((fr * (6 + w / 30) + g * 1.3) * Math.PI * 2);
+    const figure = valueNoise(fr * 2 + id * 5, along * 0.6, 32) - 0.5;
+    let col =
+      tone > 0 ? mix(OAK, OAK_L, tone * 0.7) : mix(OAK, OAK_D, -tone * 0.6);
+    col = shade(col, figure * 0.16 - Math.max(0, line - 0.55) * 0.2);
+    // A knot now and then.
+    if (hash01(id * 13, row * 5) > 0.93) {
+      const kx = 0.3 + hash01(id, row * 3) * 0.4,
+        ky = 0.3 + hash01(row, id) * 0.4;
+      const d = Math.hypot((fr - kx) * w * 0.12, (rowFr - ky) * 3.2);
+      if (d < 1) col = shade(col, -0.3 * (1 - d));
+    }
+    // Seams between planks and the joints where boards meet, shaded.
+    const px = Math.min(fr, 1 - fr) * w;
+    const py = (Math.min(rowFr, 1 - rowFr) * ((y - 359) * (y - 359))) / 900;
+    const seam = cover(px, 1.1, cell),
+      joint = cover(py, 0.7, cell);
+    if (seam > 0) col = shade(col, -0.42 * seam);
+    else if (fr < 0.5 && px < 6) col = shade(col, 0.06);
+    if (joint > 0) col = shade(col, -0.32 * joint);
+    return col;
+  };
 
 async function floor(c: Ctx) {
-  await textureStrips(c, X0, 460, WIDTH, Y1 - 460, 2.5, plankColour);
+  // Finer texels at the back, where the planks are narrow and far.
+  await textureStrips(c, X0, 460, WIDTH, 180, 1, planks(1));
+  await textureStrips(c, X0, 640, WIDTH, Y1 - 640, 2.5, planks(2.5));
   // The floor's shine falls off away from the window, and darker toward you.
   band(c, X0, 460, WIDTH, Y1 - 460, 500, 0, X1, 0, [
     [0, "rgba(40,20,8,0)"],
@@ -292,27 +307,6 @@ function light(c: Ctx) {
     0.34,
     16,
   );
-}
-
-// Cumulus: many soft puffs over a flat, shaded base, lit from the sun
-// (upper right); each puff a soft blob, so the cloud has no hard rims.
-function cumulus(c: Ctx, cx: number, cy: number, sz: number, seed: number) {
-  const r = rng(seed);
-  const puffs: [number, number, number][] = [];
-  for (let i = 0; i < 26; i++) {
-    const t = r() * 2 - 1;
-    const top = Math.cos((t * Math.PI) / 2);
-    puffs.push([
-      cx + t * sz * 1.5,
-      cy - r() * top * sz * 0.9,
-      sz * (0.25 + top * 0.3 + r() * 0.15),
-    ]);
-  }
-  blob(c, cx, cy + sz * 0.05, sz * 1.6, sz * 0.32, hex("#b4c4d8"), 0.7);
-  for (const [px, py, pr] of puffs)
-    blob(c, px, py, pr * 1.25, pr * 1.15, hex("#dfe7f1"), 0.85);
-  for (const [px, py, pr] of puffs)
-    blob(c, px + pr * 0.25, py - pr * 0.3, pr, pr * 0.9, [255, 255, 255], 0.9);
 }
 
 /** The cloud drifting across the window, painted like the others (cotton). */

@@ -172,12 +172,16 @@ test("pvp round", async ({ browser }) => {
   const marker = "if (!state || !local) return;";
   const watch = "const spectated = state && pvpSpectator.target(state, myId);";
   const fill = "const fill = desktopFill(";
+  // The game, for the camera's view each frame (below).
+  const game =
+    "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
   await page.route(/\/apps\/client\/src\/main\.ts(?:\?|$)/, async (route) => {
     const response = await route.fetch();
     const body = await response.text();
     expect(body.split(marker).length, "sendInput's guard in main.ts").toBe(2);
     expect(body.split(watch).length, "the camera's watched fighter").toBe(2);
     expect(body.split(fill).length, "the desktop's court camera").toBe(2);
+    expect(body.split(game).length, "the game's start").toBe(2);
     await route.fulfill({
       response,
       body: body
@@ -186,7 +190,8 @@ test("pvp round", async ({ browser }) => {
           watch,
           "const spectated = state && !window.__promoWhole ? pvpSpectator.target(state, myId) : undefined;",
         )
-        .replace(fill, "const fill = !window.__promoWhole && desktopFill("),
+        .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
+        .replace(game, `window.__edgeGame = gameInstance; ${game}`),
     });
   });
   if (phone || seat)
@@ -313,28 +318,33 @@ test("pvp round", async ({ browser }) => {
     return;
   }
   const name = `${VIEW}-${FPS}fps`;
+  // CAMERA_ONLY=1: play it through again without a picture, writing only the
+  // game camera's view each frame (name-camera.json), for a master recorded
+  // before the camera was written down. The same timeline draws the same.
+  const cameraOnly = !!process.env.CAMERA_ONLY;
   // What a cut needs to place the court in the video (direct.py, reel.py):
   // the court's canvas in CSS pixels, the scale, the frame's first second.
-  writeFileSync(
-    join(OUT, `${name}.json`),
-    JSON.stringify({
-      canvas,
-      clip: clip ?? null,
-      viewport: page.viewportSize(),
-      scale: SCALE,
-      fps: FPS,
-      from,
-      intro,
-      view: VIEW,
-      // The seat filmed as "me", and the phone's safe areas (CSS px).
-      player: phone ? player : seat === undefined ? null : Number(seat),
-      insets: phone ? PRO_MAX : null,
-    }),
-  );
+  if (!cameraOnly)
+    writeFileSync(
+      join(OUT, `${name}.json`),
+      JSON.stringify({
+        canvas,
+        clip: clip ?? null,
+        viewport: page.viewportSize(),
+        scale: SCALE,
+        fps: FPS,
+        from,
+        intro,
+        view: VIEW,
+        // The seat filmed as "me", and the phone's safe areas (CSS px).
+        player: phone ? player : seat === undefined ? null : Number(seat),
+        insets: phone ? PRO_MAX : null,
+      }),
+    );
   const stills = join(OUT, `${name}-stills`);
   if (process.env.STILLS) mkdirSync(stills, { recursive: true });
   const ffmpeg = spawn(
-    "ffmpeg",
+    cameraOnly ? "true" : "ffmpeg",
     [
       "-y",
       "-loglevel",
@@ -361,6 +371,10 @@ test("pvp round", async ({ browser }) => {
   );
   const done = new Promise((r) => ffmpeg.on("exit", r));
   let pushed = -1;
+  // The game camera's view each frame, in world units (x, y, width,
+  // height): reel.py's crop inside the phone's screen follows the fight
+  // with it (where each fighter is on the screen).
+  const views: number[][] = [];
   const frames = Math.round((to - from) * FPS);
   const started = Date.now();
   for (let f = 0; f < frames; f++) {
@@ -370,10 +384,17 @@ test("pvp round", async ({ browser }) => {
       pushed = i;
     }
     await page.clock.runFor(1000 / FPS);
-    await page.evaluate(
-      (ms) => (window as any).__stepAnimations(ms),
-      1000 / FPS,
+    views.push(
+      await page.evaluate((ms) => {
+        const w = window as any;
+        w.__stepAnimations(ms);
+        const v = w.__edgeGame?.scene.getScene("arena")?.cameras.main.worldView;
+        return v
+          ? [v.x, v.y, v.width, v.height].map((n: number) => +n.toFixed(1))
+          : [];
+      }, 1000 / FPS),
     );
+    if (cameraOnly) continue;
     const png = await page.screenshot({ animations: "allow", clip });
     if (!ffmpeg.stdin.write(png))
       await new Promise((r) => ffmpeg.stdin.once("drain", r));
@@ -389,5 +410,6 @@ test("pvp round", async ({ browser }) => {
   }
   ffmpeg.stdin.end();
   await done;
+  writeFileSync(join(OUT, `${name}-camera.json`), JSON.stringify(views));
   await context.close();
 });
