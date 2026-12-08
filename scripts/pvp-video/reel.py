@@ -608,7 +608,10 @@ def levelled(audio, seconds):
              f"afade=t=out:st={seconds - 2:.2f}:d=2")
     # 4x oversampled so the limiter sees the peaks between samples, with
     # room under -1.5 for what the AAC encoder adds.
-    limit = "aresample=192000,alimiter=limit=0.708:attack=1:release=60:level=disabled,aresample=48000"
+    # LIMIT: the limiter's ceiling (0.708, -3 dBFS); a long Reel whose AAC
+    # encode still peaks over -1 dBFS takes a lower one.
+    ceiling = float(os.environ.get("LIMIT", 0.708))
+    limit = f"aresample=192000,alimiter=limit={ceiling}:attack=1:release=60:level=disabled,aresample=48000"
 
     def loudness(gain):
         log = subprocess.run(
