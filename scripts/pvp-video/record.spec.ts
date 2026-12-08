@@ -34,7 +34,13 @@ import {
 } from "../../tests/visual/helpers";
 import { setInsets } from "../../tests/visual/ui-measure";
 import { CLEAN } from "../site-clips/scenes";
-import { asSeat, promoTimeline, swapIds, followSeat } from "./timeline";
+import {
+  asSeat,
+  promoTimeline,
+  swapIds,
+  followSeat,
+  watchPlan,
+} from "./timeline";
 
 const ROUND = resolve(process.env.ROUND ?? "pvp-video/round.json");
 const OUT = resolve(process.env.OUT ?? "pvp-video");
@@ -89,6 +95,7 @@ test("pvp round", async ({ browser }) => {
   // SEAT=<0-3>: the wide view plays as that fighter instead of as nobody
   // (its rite cards between rounds, its own result at the end).
   const seat = process.env.SEAT;
+  const spectate = phone && !!process.env.SPECTATE;
   const tick: number = dump.tick;
   // INTRO, BEAT and HOLD seconds (timeline.ts), the same for audio.spec.ts.
   const intro = Number(process.env.INTRO) || 0;
@@ -110,21 +117,31 @@ test("pvp round", async ({ browser }) => {
         name: NAMES[i],
       })),
     };
-    if (phone || seat) return asSeat(raw, phone ? player : Number(seat));
+    if ((phone && !spectate) || seat)
+      return asSeat(raw, phone ? player : Number(seat));
     const s = swapIds(raw, "me", "p1") as any;
     s.players.push({
       ...s.players[0],
       id: "me",
       name: "",
-      // Standing, whatever the fighter copied for its shape is doing.
-      hp: 100,
-      out: false,
+      // Standing, whatever the fighter copied for its shape is doing. A
+      // spectator (SPECTATE=1) is knocked out instead, so the phone's own
+      // camera follows the fighter it watches.
+      hp: spectate ? 0 : 100,
+      out: spectate,
       statuses: [],
+      stats: {},
+      rites: [],
       x: -4000,
       y: -4000,
     });
     return s;
   });
+  // SPECTATE=1: the phone view as nobody (no "YOU", no fighter's own
+  // result), its camera on the fights (watchPlan, timeline.ts) rather than
+  // on one fighter (owner, 8 Dec: the camera missed the others' fights, and
+  // the filmed fighter always won).
+  const watchIds = spectate ? watchPlan(snaps as any[], tick) : null;
   const from = Number(process.env.FROM) || 0;
   const to = Number(process.env.TO) || snaps.length / tick;
   const context = await browser.newContext({
@@ -198,7 +215,7 @@ test("pvp round", async ({ browser }) => {
         .replace(marker, "if (!state || !local || window.__promoSeat) return;")
         .replace(
           watch,
-          "const spectated = state && !window.__promoWhole ? pvpSpectator.target(state, myId) : undefined;",
+          "const spectated = state && !window.__promoWhole ? (window.__promoWatch ? state.players.find((p) => p.id === window.__promoWatch) : pvpSpectator.target(state, myId)) : undefined;",
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
         .replace(count, 't("hub.mode.ffa")')
@@ -228,7 +245,10 @@ test("pvp round", async ({ browser }) => {
   });
   // In chunks: one message of a long free-for-all's snapshots (66 MB for
   // 138 s) closes the page.
-  await page.evaluate(() => ((window as any).__promo = []));
+  await page.evaluate((plan) => {
+    (window as any).__promo = [];
+    (window as any).__watch = plan;
+  }, watchIds);
   for (let i = 0; i < snaps.length; i += 500)
     await page.evaluate((part) => {
       (window as any).__promo.push(...part);
@@ -237,6 +257,7 @@ test("pvp round", async ({ browser }) => {
     page.evaluate((i) => {
       const w = window as any;
       w.__snap = w.__promo[Math.min(i, w.__promo.length - 1)];
+      if (w.__watch) w.__promoWatch = w.__watch[Math.min(i, w.__watch.length - 1)];
       w.__push();
     }, i);
   // The fighters' art loads (real time, not recorded).
