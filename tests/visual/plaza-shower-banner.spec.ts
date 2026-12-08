@@ -266,6 +266,12 @@ for (const reduce of [false, true])
     page,
   }) => {
     if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
+    // A phone's Plaza, not the default desktop one: this steps about a
+    // hundred Plaza frames by the clock, and CI's CPU renderer draws a
+    // 1440×900 Plaza so slowly that the test took 57 to 78 s of its 90 s
+    // on green runs and ran out on a slower runner (8 Dec, #1080's full
+    // run). Which animations play doesn't depend on the screen's size.
+    await page.setViewportSize({ width: 844, height: 390 });
     await page.clock.install({ time: BEFORE });
     const errors = await openPlaza(page);
     await page.clock.runFor(1000);
