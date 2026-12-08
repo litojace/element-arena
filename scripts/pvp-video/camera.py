@@ -142,11 +142,23 @@ class Camera:
         w = max(w, min(px1 - px0, wmax), min((py1 - py0) * self.aspect, wmax))
         w = min(w, wmax)
         h = w / self.aspect
-        # Too big to fit: centre on them (where the two limits meet, so the
-        # crop does not jump when they come to fit).
-        cx = min(max(cx, px1 - w / 2), px0 + w / 2) if px1 - px0 <= w else (px0 + px1) / 2
-        cy = min(max(cy, py1 - h / 2), py0 + h / 2) if py1 - py0 <= h else (py0 + py1) / 2
+        # Too big to fit (four fighters apart in a square crop): no crop
+        # keeps them all, so the eased path leads, drawn towards their middle
+        # the less they overflow (all the way where they just fit, where the
+        # two limits meet), so the crop never jumps as fighters come and go.
+        cx = self.lean(cx, px0, px1, w)
+        cy = self.lean(cy, py0, py1, h)
         return self.clamp(cx, cy, w)
+
+    @staticmethod
+    def lean(c, lo, hi, size):
+        """c kept so lo..hi is inside a crop of `size` around it; when the
+        span is wider than the crop, towards its middle by how little it
+        overflows (all the way at no overflow, none past half the crop)."""
+        if hi - lo <= size:
+            return min(max(c, hi - size / 2), lo + size / 2)
+        k = max(0.0, 1 - (hi - lo - size) / (0.5 * size))
+        return k * (lo + hi) / 2 + (1 - k) * c
 
     # The path ------------------------------------------------------------------
     def path(self, rest=None):
@@ -201,8 +213,37 @@ class Camera:
 
         eased = list(zip(*(spread([c[j] for c in corr]) for j in range(3))))
         cam = [tuple(a + b for a, b in zip(cam[f], eased[f])) for f in range(frames)]
-        return [self.keep(*cam[f], self.aims[f][0]) if following[f] else self.clamp(*cam[f])
+        out = [self.keep(*cam[f], self.aims[f][0]) if following[f] else self.clamp(*cam[f])
                 for f in range(frames)]
+        return self.unjump(out, following)
+
+    def unjump(self, path, following, limit=120, omega=6.0, settle=2.0):
+        """With four fighters, the busiest fight can move to another across
+        the court, and keeping its fighters in frame would cut there in one
+        frame. Where the path leaps between two followed frames (more than
+        `limit` master pixels), it is eased from the frame before: a
+        critically damped spring that hands back to the path once it is
+        within `settle` pixels of it (about half a second). A duel never
+        leaps, so its path stays as it was."""
+        path = [tuple(p) for p in path]
+        dt, f, n = 1 / self.fps, 1, len(path)
+        while f < n:
+            leap = (following[f] and following[f - 1] and
+                    max(abs(a - b) for a, b in zip(path[f], path[f - 1])) > limit)
+            if not leap:
+                f += 1
+                continue
+            c, vel = list(path[f - 1]), [0.0, 0.0, 0.0]
+            while f < n:
+                for j in range(3):
+                    a = omega * omega * (path[f][j] - c[j]) - 2 * omega * vel[j]
+                    vel[j] += a * dt
+                    c[j] += vel[j] * dt
+                if max(abs(a - b) for a, b in zip(c, path[f])) < settle and max(map(abs, vel)) * dt < settle:
+                    break
+                path[f] = self.clamp(*c)
+                f += 1
+        return path
 
 
 def motion(path):

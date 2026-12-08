@@ -104,6 +104,8 @@ def square(cx, cy, side):
 # card and the countdown in the middle, the round's result with its four
 # rite cards across (1000 wide), the match's result under its heading.
 CENTRE = square(794, 455, 640)
+# Four cards (a 2v2, a free-for-all) are wider: whole, on the card's dark.
+REVEAL4 = css_box(220, 0, 1380, 640)
 BREAK = css_box(290, 0, 1310, 900)
 RESULT = css_box(440, 0, 1160, 720)
 
@@ -392,17 +394,21 @@ def rites_row(img, f):
     def slot(rid):
         return ICON + 8 + d.textlength(short(rid)[1], font=label) + 20
 
-    # The k-th rites of both fighters share a column when the columns fit
-    # the window's width; otherwise each row flows on its own.
+    # Four fighters: two to a line (the four would run off the Reel), each
+    # flowing in its half. Two: the k-th rites of both share a column when
+    # the columns fit the window's width; otherwise each row flows on its own.
+    pairs = len(held) > 2
     columns = [max((slot(r[k]) for _, r in held if k < len(r)), default=0)
                for k in range(max(len(r) for _, r in held))]
-    for pid, rites in held:
+    half = WIN_W // 2
+
+    def fighter_row(pid, rites, left, right, y):
         pad = (round(14 + (widest - widths[pid]) / 2), 4)
         _, t, _, b = d.textbbox((0, 0), name[pid], font=fnt)
-        x, _ = look.plate(img, WIN_X, y + (ICON - (b - t + 8)) // 2, name[pid], fnt,
+        x, _ = look.plate(img, left, y + (ICON - (b - t + 8)) // 2, name[pid], fnt,
                           colour[pid], INK, pad=pad)
         start = x = x + 16
-        aligned = start + sum(columns) <= right
+        aligned = not pairs and start + sum(columns) <= right
         for k, rid in enumerate(rites):
             rite, text = short(rid)
             w = columns[k] if aligned else slot(rid)
@@ -415,7 +421,15 @@ def rites_row(img, f):
             ink = HOT if rite["tier"] == "major" else WHITE
             d.text((x + ICON + 8 - l, y + (ICON - (b - t)) / 2 - t), text, font=label, fill=ink)
             x += w
-        y += ICON + 12
+        return y + ICON + 12
+
+    if pairs:
+        for k in range(0, len(held), 2):
+            y = max(fighter_row(pid, rites, WIN_X + j * half, WIN_X + (j + 1) * half - 12, y)
+                    for j, (pid, rites) in enumerate(held[k:k + 2]))
+    else:
+        for pid, rites in held:
+            y = fighter_row(pid, rites, WIN_X, right, y)
 
 
 first_frame_of = {}
@@ -455,6 +469,18 @@ def end_card():
 
 
 # The game in the window ----------------------------------------------------------
+def letterbox(img, box):
+    """A part wider than tall, whole in the square window, on the card's
+    own dark above and below."""
+    x0, y0, x1, y1 = box
+    h = round(WIN * (y1 - y0) / (x1 - x0))
+    part = img.resize((WIN, h), Image.LANCZOS, box=box)
+    edge = part.crop((0, 0, WIN, 6)).resize((1, 1), Image.BOX).getpixel((0, 0))
+    tile = Image.new("RGB", (WIN, WIN), edge)
+    tile.paste(part, (0, (WIN - h) // 2))
+    return tile
+
+
 def view(img, f):
     """What of the recording the window shows at frame f, and how."""
     fr = frames[f]
@@ -462,18 +488,13 @@ def view(img, f):
         # The phone's screen as a player sees it, its cards and all.
         return img.resize((WIN_W, WIN_H), Image.LANCZOS, box=SCREEN)
     if fr["phase"] == "briefing":
+        if len(players) > 2:
+            return letterbox(img, REVEAL4)
         return img.resize((WIN, WIN), Image.LANCZOS, box=CENTRE)
     if fr["phase"] == "finished":
         return img.resize((WIN, WIN), Image.LANCZOS, box=RESULT)
     if fr["phase"] == "intermission":
-        # Wider than tall: whole, on the card's own dark above and below.
-        x0, y0, x1, y1 = BREAK
-        h = round(WIN * (y1 - y0) / (x1 - x0))
-        part = img.resize((WIN, h), Image.LANCZOS, box=BREAK)
-        edge = part.crop((0, 0, WIN, 6)).resize((1, 1), Image.BOX).getpixel((0, 0))
-        tile = Image.new("RGB", (WIN, WIN), edge)
-        tile.paste(part, (0, (WIN - h) // 2))
-        return tile
+        return letterbox(img, BREAK)
     cx, cy, w = path[f]
     return img.resize((WIN, WIN), Image.LANCZOS, box=(cx - w / 2, cy - w / 2, cx + w / 2, cy + w / 2))
 
@@ -528,7 +549,7 @@ def rite_banner(picks):
     window's foot; four (a 2v2, a free-for-all) take a line each, with what
     the rite changes in a few characters. On the phone master it goes under
     the window, over the rites so far (the phone's own break card is in the
-    window)."""
+    window); on the wide one over the window's foot."""
     rows = sorted(picks, key=lambda x: (x[0] != me_id, side[x[0]] != mine, SEATS.index(x[0])))
     full = len(rows) <= 2
     fnt_text = look.archivo(27, 600)
@@ -569,10 +590,10 @@ def compose(img, f, base, tops):
     since = f - first_frame_of[sc]
     pop = max(0.0, 1 - since / 8) if since < 8 and any(sc) else 0.0
     picks = rite_picks(f)
-    # Under the window (the phone, or four picks), in place of the rites
-    # so far.
+    # Under the phone's short window, in place of the rites so far; over
+    # the foot of the wide master's square one.
     # On the phone's short window, always: it would cover the game's card.
-    under = bool(picks) and (PHONE or len(picks) > 2)
+    under = bool(picks) and PHONE
     key = (sc, line(f), round(pop, 2), sum(1 for c in first_frame_of.values() if c <= f),
            tuple(held_rites(f)), under)
     if key not in tops:

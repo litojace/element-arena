@@ -15,8 +15,8 @@
  *     npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
  *
  * INTRO, BEAT and HOLD as given to record.spec.ts, so the two line up;
- * PLAYER the seat a phone recording plays as (by default, as it does, the
- * winner's) or SEAT the wide one's, so the effects sit where that player
+ * PLAYER the seat a phone recording plays as (by default, as it does,
+ * followSeat's) or SEAT the wide one's, so the effects sit where that player
  * hears them and the end plays its victory or defeat tune. TAIL
  * (seconds, default 0) goes on after the video, for the music to carry on
  * under an end card (the victory tune runs about 7.7 s). Writes
@@ -26,7 +26,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { asSeat, promoTimeline, winnerSeat } from "./timeline";
+import { asSeat, promoTimeline, followSeat } from "./timeline";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROUND = resolve(process.env.ROUND ?? "pvp-video/duel.json");
@@ -38,7 +38,7 @@ test("duel audio", async ({ page }) => {
   const tick: number = dump.tick;
   const snaps: any[] = dump.snaps;
   const seat = Number(
-    process.env.PLAYER ?? process.env.SEAT ?? winnerSeat(dump),
+    process.env.PLAYER ?? process.env.SEAT ?? followSeat(dump),
   );
   // The recording's snapshots, one per frame at 30 fps (timeline.ts).
   const timeline = promoTimeline(dump, {
