@@ -227,11 +227,13 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
   it, and drifting clouds are painted cotton inside their moving groups.
 - **The start waits for one den:** `preloadDens(den)` loads every den's
-  drawing (small) and paints the one the Lobby opens in behind the
-  loading screen; the others paint one after another afterwards, never
-  while a battle runs. A den shown before its turn shows in ink and
-  becomes painted the moment it is ready; the picker's tiles do the same
-  (`denPreview`).
+  drawing (small) and paints the one the Lobby opens in behind the loading
+  screen. The others paint when they are wanted, never behind the player's
+  back: a den shown before it is painted shows in ink and becomes painted
+  the moment it is ready, and the picker's tiles show ink, then paint
+  (`denPreview`). A bake lays a whole den out in a hidden frame
+  (`measuringRoom`), which a screen opening at the same moment would pay
+  for (`lobby-covered.spec.ts`).
 
 - **What is painted:** a den's still surfaces, with the courts' brush
   (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast

@@ -164,18 +164,11 @@ export async function preloadDens(first?: DenId): Promise<unknown> {
       }),
     ),
   );
-  // The den the Lobby opens in, painted behind the loading screen; the
-  // others paint one by one after it, while the player looks around
-  // (owner, 8 Dec: all eight painted; the start waits for one).
-  const lead = first ?? DEFAULT_DEN;
-  const done = denArt(lead).catch(() => "");
-  void done.then(async () => {
-    for (const id of DEN_IDS) {
-      if (id === lead) continue;
-      await breathe();
-      await denArt(id).catch(() => "");
-    }
-  });
+  // The den the Lobby opens in, painted behind the loading screen. The
+  // others paint when they are wanted (shown, or the picker opens), never
+  // behind the player's back: each bake lays a whole den out, which a
+  // screen opening at the same moment would pay for (lobby-covered.spec.ts).
+  const done = denArt(first ?? DEFAULT_DEN).catch(() => "");
   return done;
 }
 
