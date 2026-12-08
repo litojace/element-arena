@@ -1362,6 +1362,116 @@ dash into the wind, outside the cone, a staggered boss, a Gale down its
 lane, a brazier's shelter): within 0.01 px for ten ticks, and over 100 px
 apart with the prediction left out.
 
+### 23. The Plaza's rubber band (8 Dec 2026)
+
+The owner reported that walking the Plaza with the joystick sometimes pulls
+you back. The Plaza predicts your own walker (the shared `plazaStep`), sends
+each stick, jump and dash numbered and stamped on the browser's own clock,
+and the server plays them at their moments and answers with the newest one
+it applied and for how long (`ack`), so its position is compared with where
+the browser had you at that moment (`plaza-predict.ts`). Laps of the dash
+track were clean (`plaza-correction-sim.ts`). A player doesn't run laps:
+`scripts/perf/plaza-roam-sim.ts` walks the way one does (a stick that
+wanders, walks and rests, a dash now and then) with the real `PlazaWorld`,
+a modelled link and a modelled phone (long frames, the scene asleep behind
+the Shop), the browser's side following `plaza-scene.ts`'s frame loop step
+for step. It found five faults in the browser's prediction. None was in the
+server.
+
+1. **The stop you stand on was forgotten after three seconds.** The browser
+   forgot when it had sent a number after `keepMs`. Stand that long and walk
+   off: the snapshots still on their way answer with the old stop (the
+   server hasn't your new stick yet), nothing lines up with it, and the
+   fallback compared the server's position with where you were _now_,
+   already walking. Every start after a rest drew you back a network trip's
+   walk, then on again. In the browser at 120 ms each way (the visual spec
+   below), such a walk's slowest quarter second went at 0.29-0.46 of walking
+   speed and its fastest at 1.5-1.7. Now a number is remembered until the
+   server has answered with a later one.
+2. **The clock inputs are stamped on stopped while the scene slept.** It
+   counted steps run, and none run behind the Shop, Settings, the polaroid,
+   or past one second of a long frame. The next stick then looked that late
+   to the server, which played it, and every input until you next stood
+   still, up to its 0.4 s rewind in the past: its copy of you ran up to
+   96 px ahead, the correction drew you after it, and when you let go you
+   were drawn back to where it had stopped (30-46 px in the browser at 20 ms
+   each way). `plaza-step-clock.ts` keeps real time: the time no step
+   covered goes on the clock as well.
+3. **Snapshots that came during a long frame were compared too early.** A
+   phone's dropped frames queue the snapshots up, and they are handled
+   before the frame that walks you through that time. With no path to
+   compare them with, they were compared with where you stood before the
+   frame: the server looked a whole hitch ahead, you were drawn on, the
+   frame then walked you through the hitch as well, and the next snapshots
+   drew you back. A snapshot of a moment the browser hasn't stepped to now
+   waits until it has (`PlazaPrediction.caughtUp`). The path is also
+   remembered step by step, with a dash ending on a step's edge, so a slow
+   phone's long steps no longer read a dash as a straight line (5-12 px off
+   at 20 fps).
+4. **A diagonal ran 0.4-0.7% faster than the server's copy.** The stick goes
+   out rounded to hundredths, and the browser walked with it as sent while
+   the server reads a stick's length up to 1 (`plazaStick`): (0.71, 0.71) is
+   1.004 long. Two seconds of it is 2 px, four is the 4 px at which the
+   correction draws you back. The browser now walks with the stick as the
+   server reads it.
+5. **A hidden tab never sent its stop** (computers: a phone closes its
+   connection when it leaves). No frame runs in a hidden page, so the stick
+   stayed down on the server, which walked you on into a wall. The stop now
+   goes out with the page's `visibilitychange`.
+
+Measured with `plaza-roam-sim.ts`, 180 s each, eight seeds a row: frames a
+minute in which the correction moved you over 2 px, and the largest pull
+against your walk or while you stood (px, the median seed and the worst).
+"Before" is `main` at caabcca with `BEFORE=1` (the frame loop as it was);
+links are one-way latency ± jitter.
+
+| On open ground (`OPEN=1`) | Link   | Frames pulled a minute | Largest pull back, median (worst) |
+| ------------------------- | ------ | ---------------------- | --------------------------------- |
+| Walks, rests of 0.3-5 s   | 20±10  | 18.6 → **0**           | 35 (36) → **0**                   |
+|                           | 50±20  | 90.6 → **0**           | 104 (110) → **0**                 |
+|                           | 120±60 | 263.7 → **0**          | 232 (274) → **0**                 |
+| Asleep 3 s every 10 s     | 20±10  | 92.7 → **0**           | 108 (146) → **0**                 |
+|                           | 50±20  | 24.6 → **0**           | 68 (96) → **0**                   |
+|                           | 120±60 | 14.5 → **0**           | 50 (98) → **0**                   |
+| A 150 ms hitch every 3 s  | 20±10  | 1.8 → **0**            | 20 (21) → **0**                   |
+|                           | 50±20  | 1.7 → **0**            | 20 (34) → **0**                   |
+|                           | 120±60 | 2.0 → **0**            | 18 (29) → **0**                   |
+| A 600 ms hitch every 7 s  | 20±10  | 56.5 → **0**           | 172 (178) → **0**                 |
+|                           | 50±20  | 61.9 → **0**           | 124 (177) → **0**                 |
+|                           | 120±60 | 48.8 → **0**           | 97 (120) → **0**                  |
+| 20 frames a second        | 20±10  | 11.2 → **0**           | 8 (10) → **0**                    |
+|                           | 50±20  | 18.2 → **0**           | 11 (12) → **0**                   |
+|                           | 120±60 | 12.8 → **0**           | 13 (15) → **0**                   |
+
+The browser and the server now end a walk within 2 px of each other in
+every row (3.5-4.5 px before; 29 px in one).
+
+**What is left: running into things.** Roaming the whole Plaza, trees,
+benches, lamps and walls included, the same change takes the frames pulled
+from 19.5 / 75.6 / 198.5 a minute to 5.2 / 15.9 / 15.5 (the three links),
+but the largest pulls stay (107-530 px in the worst seed, and once the two
+copies of you at rest 127 px apart). They come from one cause, measured
+but not changed here: the browser steps you every frame (16 ms) and the
+server every 50 ms, and a slide round a tree or a dash past a lamp post
+comes out differently at the two step sizes (a dash is 34 px a server step:
+it can pass a post the browser slides round). The fix is to step both on
+one shared time grid; it is the next change.
+
+Not changed: a packet held longer than the server's rewind (0.4 s) still
+moves you (56-90 px in the sim at 120±80 ms with 3% of packets held 0.5 s);
+one held 0.3 s does not. A frame over a second still walks you one second
+of it (the server walked all of it: you are drawn on, not back).
+
+Tests: `tests/unit/plaza-predict.test.ts` (a walk after a long rest is
+compared with where you stood; a snapshot ahead of the browser waits, and
+every one has its turn), `tests/unit/plaza-step-clock.test.ts`,
+`tests/unit/plaza-roam-sim.test.ts` (the table's open-ground rows hold at
+zero on three links; the old clock is kept as a control and still shows its
+fault) and `tests/visual/plaza-rubber-band.spec.ts` in the real scene
+(a steady walk after a 3.6 s rest at 120 ms each way; a walk after the
+scene slept behind Settings ends where you stop; leaving the tab stops your
+walker). Each of the three visual tests fails with its fix taken out.
+
 ## Historical results (0.5 CPU / 512 MB, 15 snapshots a second)
 
 All measurements were taken on one Linux container (Intel Xeon 2.8 GHz). The
