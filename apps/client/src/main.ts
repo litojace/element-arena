@@ -215,7 +215,6 @@ import {
   type TourHandle,
 } from "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
-import { OPEN_BETA } from "./open-beta";
 import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
 import type { RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
@@ -7164,8 +7163,8 @@ const syncDialogPrefs = () => syncPrefOutputs($<HTMLDialogElement>("dialog"));
  * - Help: How to play, Controls, Getting started (in the hub) and Report a
  *   problem.
  * - Account (in the hub, signed in): your player card and Log out.
- * - About: the server while it isn't connected, the version, the open beta
- *   (web builds only), Credits and the privacy policy.
+ * - About: the server while it isn't connected, the version, Instagram,
+ *   Credits and the privacy policy.
  *
  * Leaving a room or a match stays in the footer, whatever the tab.
  */
@@ -7242,7 +7241,7 @@ function settingsMarkup(reduced: boolean) {
   const you = account
     ? `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.account")}">${settingsAction("settings-profile", escape(account.displayName), account.guest ? t("settings.profile.guestNote") : t("settings.profile.note"), "user", t("settings.profile.button"))}${settingsAction("settings-logout", t("settings.logout"), account.guest ? t("settings.logout.guestNote") : t("settings.logout.note"), "leave", t("settings.logout"))}</section>`
     : "";
-  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${OPEN_BETA ? settingsAction("settings-beta", t("settings.beta"), t("settings.beta.note"), "help", t("settings.beta.button")) : ""}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
+  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
   const panes: Record<SettingsTab, string> = {
     game,
     help,
@@ -7432,7 +7431,6 @@ function showSettings() {
     $<HTMLDialogElement>("dialog").close();
     document.getElementById("account-logout")?.click();
   });
-  on("settings-beta", () => window.open(SUPPORT_URL, "_blank", "noopener"));
   on("settings-instagram", () =>
     window.open(INSTAGRAM_URL, "_blank", "noopener"),
   );

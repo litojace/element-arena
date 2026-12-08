@@ -8,11 +8,13 @@ Rules for everything posted (owner, 27 Nov): only the game's name, TussleTails (
 and the game's own art and characters. Never compare the game with another
 game or company, and never use their names or hashtags.
 
-**The open beta** (owner, 27 Nov): the web game is an open beta, a first
-taste before the App Store and Google Play apps, which will bring more
-champions, skins and features. So the posts:
+**Free in the browser, apps later** (owner, 27 Nov; the game left open
+beta on 8 Dec 2026, `docs/open-beta.md`): the web game is a first taste
+before the App Store and Google Play apps, which will bring more champions,
+skins and features. So the posts:
 
-- say "open beta", and that it's free in the browser now;
+- say it's free in the browser now (no longer "open beta": posts made
+  before 8 Dec said so, and stay as they went out);
 - say the iPhone and Android apps come later, with more, but never give a
   date or promise a particular champion, skin or feature. Since 2 Dec the
   iPhone app is in beta on TestFlight (owner: the public link works, 100
@@ -28,8 +30,8 @@ champions, skins and features. So the posts:
   anyone the beta's 100 places can't take, the game's own steps are under
   the gear (`apps/client/src/fullscreen-help.ts`).
 
-The game itself marks the web version BETA beside its name, never the store
-apps (#645; `docs/open-beta.md`).
+The game marked the web version BETA beside its name until 8 Dec 2026; the
+mark is gone (`docs/open-beta.md`).
 
 **Handoff (28 Nov):** [instagram-handoff.md](instagram-handoff.md) has where things stand and how to carry on from a new Claude account.
 
@@ -339,8 +341,7 @@ The owner is busy and handed the posting to Claude sessions: "có chứ"
 - **"Dừng" (stop)** from the owner stops all posting and replies at once.
 
 Comments, checked three times a day: thank people, answer the usual
-questions (where to play: the link in bio; free: yes, in the browser, an
-open beta; the phone apps: later, with more champions, skins and features;
+questions (where to play: the link in bio; free: yes, in the browser; the phone apps: later, with more champions, skins and features;
 on iPhone: the TestFlight beta, from the link in bio; on Android: Chrome's
 ⋮ menu, then Install app; fullscreen otherwise: the gear's own steps), and
 hide spam, scams and abuse. Never promise a date, a prize or a feature.

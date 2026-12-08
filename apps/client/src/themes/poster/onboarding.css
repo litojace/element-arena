@@ -428,8 +428,8 @@
 }
 @media (max-height: 700px) and (orientation: landscape) {
   /* Signing up on a phone held sideways, the form stands taller, so 22% of
-     it reached up past the heading into the BETA tag (667 x 375: Voltkit's
-     ear on its corner). Lower on the wall, the art keeps clear of the tag
+     it reached up past the heading (667 x 375: Voltkit's ear by the
+     wordmark). Lower on the wall, the art keeps clear of the heading
      (accounts.ts sets the mode on the stage). */
   :root[data-ui="poster"]
     .gate-account-stage[data-auth-mode="signup"]

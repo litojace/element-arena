@@ -443,7 +443,7 @@ def end_card():
     roster = data.get("roster", {"fighters": 18, "elements": 9})
     kind = "duels" if MODE == "duel" else "battles"
     for text in (f"Real-time creature {kind}: {roster['fighters']} fighters, {roster['elements']} elements.",
-                 "Free in your browser, in open beta."):
+                 "Free in your browser, no download."):
         d.text((84, y), text, font=look.archivo(38, 600), fill="#d8d8de")
         y += 54
     _, bottom = look.plate(img, 84, y + 60, "PLAY FREE · LINK IN BIO", look.anton(58), GOLD, INK,
