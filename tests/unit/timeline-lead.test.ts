@@ -189,15 +189,19 @@ describe("LocalTimeline", () => {
   });
 
   it("eases onto a new snapshot's estimate instead of jumping", () => {
+    // What is drawn is the snapshot's own time plus the lead: that moment
+    // must run on with the clock when a snapshot changes the estimate.
     const t = new LocalTimeline();
-    t.snapshot(1, 0);
+    const T = 100;
+    t.snapshot(1, 0, T);
     t.lead(0);
     for (let now = 16; now <= 64; now += 16) t.lead(now);
-    const before = t.lead(66);
-    // Two more inputs went out since, and the next snapshot answered two:
-    // two wait, one tick (1/30 s) less than the clock had run on to.
-    t.snapshot(2, 66);
-    const after = t.lead(82);
+    const before = T + t.lead(66);
+    // Two ticks later on the server; two more inputs went out since and the
+    // snapshot answered one: two wait, one tick more than before.
+    const T2 = T + 2 / RULES.tick;
+    t.snapshot(2, 66, T2);
+    const after = T2 + t.lead(82);
     expect(Math.abs(after - before - 0.016)).toBeLessThan(0.02);
     // ...and closes the gap (1/30 s here) within a couple of settle times.
     let now = 82;
@@ -210,16 +214,112 @@ describe("LocalTimeline", () => {
   it("estimates the newest snapshot's lead without the easing (hit gaps)", () => {
     const t = new LocalTimeline();
     expect(t.estimate(0)).toBe(0);
-    t.snapshot(5, 0);
+    const T = 50;
+    t.snapshot(5, 0, T);
     for (let now = 0; now <= 64; now += 16) t.lead(now);
-    // The next snapshot: five unanswered again. The eased lead still holds
-    // the 64 ms the clock ran on; the estimate is the snapshot's own.
-    t.snapshot(5, 66);
+    // The next snapshot, two ticks later: five unanswered again. The
+    // estimate is the snapshot's own, and the drawn lead is on it (it used
+    // to hold the 64 ms the clock had run on, for good: see below).
+    t.snapshot(5, 66, T + 2 / RULES.tick);
     expect(t.estimate(66)).toBeCloseTo(5 / RULES.tick, 9);
-    expect(t.lead(66) - t.estimate(66)).toBeGreaterThan(0.05);
+    expect(Math.abs(t.lead(66) - t.estimate(66))).toBeLessThan(0.005);
     expect(t.estimate(82)).toBeCloseTo(5 / RULES.tick + 0.016, 9);
-    t.snapshot(20, 100);
+    t.snapshot(20, 100, T + 3 / RULES.tick);
     expect(t.estimate(100)).toBe(LEAD.max);
+  });
+
+  /**
+   * A steady stream: a snapshot every tick with `pending` unanswered, drawn
+   * at `fps`. Returns the drawn lead and the snapshots' own, averaged (ms),
+   * and the largest step in the moment drawn beyond the frame's own time.
+   */
+  function stream(
+    fps: number,
+    pending: (i: number) => number,
+    { jitter = 0, time = true } = {},
+  ) {
+    const t = new LocalTimeline();
+    const every = 1000 / RULES.snapshot,
+      frame = 1000 / fps;
+    let seed = 5;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let sent = 0,
+      arrives = 0,
+      serverTime = 10,
+      drawn = 0,
+      own = 0,
+      frames = 0,
+      step = 0,
+      last: { now: number; moment: number } | undefined;
+    for (let now = 0; now < 12_000; now += frame) {
+      while (arrives <= now) {
+        serverTime = 10 + sent / RULES.snapshot;
+        t.snapshot(pending(sent), arrives, time ? serverTime : undefined);
+        sent++;
+        arrives = sent * every + (random() - 0.5) * 2 * jitter;
+      }
+      const lead = t.lead(now),
+        moment = serverTime + lead;
+      if (now > 2000) {
+        drawn += lead * 1000;
+        own += t.estimate(now) * 1000;
+        frames++;
+        if (last)
+          step = Math.max(
+            step,
+            Math.abs((moment - last.moment) * 1000 - (now - last.now)),
+          );
+      }
+      last = { now, moment };
+    }
+    return { drawn: drawn / frames, own: own / frames, step };
+  }
+
+  it("draws your timeline where the snapshots put it, not a tenth of a second on", () => {
+    // Until 8 Dec 2026 the drawn lead never took back what the server's
+    // clock moved at each snapshot: it sat 84-96 ms past the estimate at
+    // every frame rate, and shots, wind-ups and zone timers with it.
+    for (const fps of [30, 59, 60, 90, 120])
+      for (const pending of [1, 2, 3, 5]) {
+        const r = stream(fps, () => pending);
+        expect(
+          Math.abs(r.drawn - r.own),
+          `${fps} fps, ${pending}`,
+        ).toBeLessThan(2);
+        // The moment drawn runs on with the clock: no steps at 30 a second.
+        expect(r.step, `${fps} fps, ${pending}`).toBeLessThan(1);
+      }
+  });
+
+  it("stays on the estimate when snapshots come unevenly", () => {
+    const r = stream(60, () => 2, { jitter: 12 });
+    expect(Math.abs(r.drawn - r.own)).toBeLessThan(4);
+  });
+
+  it("eases, a little at a time, when the unanswered inputs flicker", () => {
+    // Two or three waiting, as the input clock's phase against the server's
+    // ticks decides: the moment drawn moves by a few ms a frame, not 33.
+    const r = stream(60, (i) => 2 + (Math.floor(i / 7) % 2));
+    expect(Math.abs(r.drawn - r.own)).toBeLessThan(3);
+    expect(r.step).toBeLessThan(6);
+  });
+
+  it("takes the snapshots' arrival for the server's clock when no time is given", () => {
+    const r = stream(60, () => 2, { time: false });
+    expect(Math.abs(r.drawn - r.own)).toBeLessThan(2);
+  });
+
+  it("starts afresh on a new round or after a stalled stream", () => {
+    const t = new LocalTimeline();
+    t.snapshot(6, 0, 40);
+    for (let now = 0; now <= 200; now += 16) t.lead(now);
+    expect(t.lead(208)).toBeGreaterThan(0.25);
+    // The next round: the server's clock starts again.
+    t.snapshot(2, 216, 0.1);
+    expect(t.lead(216)).toBeCloseTo(2 / RULES.tick, 9);
+    // A second without snapshots, then one: from its own estimate.
+    t.snapshot(2, 1400, 1.3);
+    expect(t.lead(1400)).toBeCloseTo(2 / RULES.tick, 9);
   });
 
   it("never runs further ahead than its cap (a stall, not latency)", () => {

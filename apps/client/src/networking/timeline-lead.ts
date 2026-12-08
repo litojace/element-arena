@@ -16,8 +16,21 @@ import { projectileContact } from "../../../../packages/shared/src/projectile-co
  *
  * `LocalTimeline` says how far past the last snapshot your fighter is drawn,
  * so shots and timers can be drawn on that same timeline: what you see
- * dodge is what the server checks. It moves smoothly between snapshots (no
- * 15 Hz steps) and eases, rather than jumps, when a snapshot changes it.
+ * dodge is what the server checks. What is drawn is the snapshot's own time
+ * plus the lead: that moment runs on with the clock between snapshots (no
+ * steps at the snapshot rate), and eases, rather than jumps, when the
+ * number of unanswered inputs changes.
+ *
+ * Each new snapshot moves the timeline on by what the server's clock did
+ * since the last one. Until 8 Dec 2026 it did not: the drawn lead kept the
+ * time it had run on since the last snapshot (33 ms) and only eased it off
+ * over `settle`, thirty times a second, so it never caught up and sat about
+ * 90 ms too far ahead for good. Opponents' shots, wind-up rings and zone
+ * timers were drawn that far past your own fighter (80 px for a spark dart
+ * at 860 px/s): a shot looked past you while the server still had it coming,
+ * and a ring closed a tenth of a second before its blast. The match reports
+ * showed it as a `lead` of 143-176 ms where the round trip and the server's
+ * tick explain 55-85 (docs/network-performance.md, section 24).
  */
 export const LEAD = {
   /** Never draw further ahead than this (s): beyond it a stall, not latency. */
@@ -26,6 +39,9 @@ export const LEAD = {
   settle: 0.1,
   /** An opponent's new shot grows into its lead over this long (s). */
   easeIn: 0.2,
+  /** A snapshot this far from the last (s), or before it, starts afresh: a
+   * new round, a stream that stalled. */
+  resync: 0.5,
 };
 
 export class LocalTimeline {
@@ -33,8 +49,26 @@ export class LocalTimeline {
   private receivedAt = -Infinity;
   private shown = 0;
   private lastNow = -Infinity;
-  /** A snapshot arrived with `pending` of your inputs still unanswered. */
-  snapshot(pending: number, receivedAt: number) {
+  /** The newest snapshot's own time (the server's clock, s), when given. */
+  private time: number | undefined;
+  /**
+   * A snapshot arrived with `pending` of your inputs still unanswered.
+   * `time` is the snapshot's own time (the server's clock, s). The moment
+   * drawn is that time plus the lead, so the lead gives back what the
+   * server's clock moved on since the last snapshot: the moment drawn runs
+   * on without a step. (Without `time`, the clock is taken to have moved as
+   * long as the snapshot took to come.)
+   */
+  snapshot(pending: number, receivedAt: number, time?: number) {
+    const moved =
+      time !== undefined && this.time !== undefined
+        ? time - this.time
+        : (receivedAt - this.receivedAt) / 1000;
+    if (moved >= 0 && moved <= LEAD.resync)
+      this.shown = Math.max(0, this.shown - moved);
+    // A new round or a stalled stream: from this snapshot's own estimate.
+    else this.lastNow = -Infinity;
+    this.time = time;
     this.base = Math.max(0, pending) / RULES.tick;
     this.receivedAt = receivedAt;
   }
@@ -45,10 +79,9 @@ export class LocalTimeline {
   }
   /**
    * The lead as the newest snapshot says it is, not eased: its unanswered
-   * inputs plus its age. `lead` is smoothed for drawing, so the moment a
-   * snapshot lands it still carries the previous one's age (up to one
-   * snapshot interval, 67 ms, too far). Measuring against a past frame
-   * (a hit on you, battle-perf hitsFar) needs this one.
+   * inputs plus its age. `lead` is smoothed for drawing (it eases over
+   * `settle` when the unanswered inputs change). Measuring against a past
+   * frame (a hit on you, battle-perf hitsFar) uses this one.
    */
   estimate(now: number) {
     if (!Number.isFinite(this.receivedAt)) return 0;
@@ -65,7 +98,8 @@ export class LocalTimeline {
       this.shown = target;
     else {
       const dt = (now - this.lastNow) / 1000;
-      // Time runs on, and the estimate eases onto the newest snapshot's.
+      // Time runs on (a new snapshot takes back what the server's clock
+      // moved: `snapshot`), and the rest eases onto the newest estimate.
       this.shown = Math.min(LEAD.max, this.shown + dt);
       this.shown += (target - this.shown) * (1 - Math.exp(-dt / LEAD.settle));
     }
@@ -77,6 +111,7 @@ export class LocalTimeline {
     this.receivedAt = -Infinity;
     this.shown = 0;
     this.lastNow = -Infinity;
+    this.time = undefined;
   }
 }
 
