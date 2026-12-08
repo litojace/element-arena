@@ -69,6 +69,8 @@ const IRON = "#2d2b3f",
 
 /** The night sky behind the skyline, painted (paint/roof.ts). */
 export const ROOF_SKY: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 430 - Y0 };
+/** A cotton cloud, moonlit, that drifts across (paint/roof.ts). */
+export const ROOF_CLOUD: PaintRect = { x: -6, y: -30, w: 170, h: 72 };
 
 export default function roof() {
   const r = rng(5);
@@ -129,10 +131,15 @@ export default function roof() {
 
   const CLOUD =
     "M6 34H150a16 16 0 0 0-6-30 24 24 0 0 0-40-12 30 30 0 0 0-54 4 18 18 0 0 0-30 16 14 14 0 0 0-14 22Z";
-  const cloud = (x: number, y: number, s: number) =>
-    `<g transform="translate(${x} ${y}) scale(${s})"><path d="${CLOUD}" fill="#3d3570" ${K} stroke-width="3"/>${L("M60 -2a26 26 0 0 1 38-6M112 0a20 20 0 0 1 26 4", "#fff", 3, 0.22)}${F("M10 34H148c4-6 4-10 2-14-40 10-100 10-140 0-4 4-4 10-2 14Z", INK, 0.18)}</g>`;
-  const clouds = `<g class="den-m den-cross" style="--t:70s;--x:2100px">${cloud(-300, 120, 1.1)}${cloud(-980, 76, 0.8)}</g>`;
-  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 196)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${moves("den-blink")} cx="56" cy="5" r="3" fill="${HOT}"/><circle ${moves("den-blink", -0.8)} cx="-3" cy="-5" r="2.5" fill="${MINT}"/></g></g>`;
+  // Cotton clouds, moonlit grey-white, drifting slowly across and off the
+  // far edge (owner, 8 Dec: "đám mây kiểu bông gòn trắng (hơi tối xíu) ...
+  // bay nhẹ nhàng từ từ"): 2700 px in 180 s, each on its own delay.
+  const cloud = (x: number, y: number, s: number, d: number) =>
+    `<g class="den-m den-cross" style="--t:180s;--x:2700px;--d:${d}s"><g transform="translate(${x} ${y}) scale(${s})">${fallback("cloud", `<path d="${CLOUD}" fill="#9a9abd" ${K} stroke-width="3"/>${L("M60 -2a26 26 0 0 1 38-6M112 0a20 20 0 0 1 26 4", "#fff", 3, 0.6)}${F("M10 34H148c4-6 4-10 2-14-40 10-100 10-140 0-4 4-4 10-2 14Z", "#5d5a8e", 0.35)}`)}${paintSlot("cloud", ROOF_CLOUD)}</g></g>`;
+  const clouds = `${cloud(-620, 120, 1.1, 0)}${cloud(-620, 58, 0.8, -62)}${cloud(-620, 178, 0.9, -124)}`;
+  // The plane crosses clear sky, above the string lights and the moon
+  // (owner, 8 Dec: "máy bay thì bay cao xíu").
+  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${moves("den-blink")} cx="56" cy="5" r="3" fill="${HOT}"/><circle ${moves("den-blink", -0.8)} cx="-3" cy="-5" r="2.5" fill="${MINT}"/></g></g>`;
   const shoot = `<g class="den-m den-shoot"><path d="M0 0l-160 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><path d="M0 0l-70 22" stroke="${GOLD}" stroke-width="7" stroke-linecap="round" opacity=".5"/><circle r="5" fill="#fff"/></g>`;
 
   // --- The far skyline: one silhouette, its lights a dot pattern.

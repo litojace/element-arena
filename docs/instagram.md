@@ -299,6 +299,13 @@ most people, and make more like it: the next champion spotlights, the other
 six raid bosses (their art is in `apps/client/src/art/raid-splash/`), and
 the first short Reels from the battle captures.
 
+**Match Reels are filmed in the phone view only** (owner, 8 Dec: "ko còn
+quay bằng desktop nữa"): a duel, a 2v2 or a free-for-all is recorded as a
+phone held sideways shows it, the game's own follow camera, without the
+joystick and skill buttons, cut tight round the fight
+(`scripts/pvp-video/README.md`, "Match Reels"). No desktop or wide
+recording goes into a Reel.
+
 ### Scheduling, free
 
 - **Meta Business Suite** (business.facebook.com, or its app): Create post →
