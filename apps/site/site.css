@@ -630,8 +630,21 @@ body::before {
     left: max(20px, env(safe-area-inset-left, 0px));
     right: auto;
   }
+  /* The wordmark stands at the right of the "Free to play" row, not on a
+     row of its own, so Play and what's new stay on the first screen. */
   .hero-in {
-    padding-top: 52px;
+    position: relative;
+    padding-top: 112px;
+  }
+  .hero-logo {
+    position: absolute;
+    top: 2px;
+    right: max(20px, env(safe-area-inset-right, 0px));
+    width: 160px;
+    margin: 0;
+  }
+  .hero-logo img {
+    margin-left: 0;
   }
 }
 /* A narrow phone: the two buttons side by side, one size. */
