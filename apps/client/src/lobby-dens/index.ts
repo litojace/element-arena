@@ -13,13 +13,92 @@ import {
 } from "../../../../packages/shared/src/lobby-dens";
 import { handAngles } from "./hand-angles";
 import { cameraTransform, STILL_CAMERA, type DenCamera } from "./camera";
+import type { DenPaint } from "./paint-kit";
+
+/** Bake a den's pictures (paint-kit.ts, loaded with the first painted den). */
+const bakePaint = async (id: DenId, paint: DenPaint) =>
+  (await import("./paint-kit")).bakePaint(id, paint);
 
 export { denCamera, type DenCamera } from "./camera";
 
 type Draw = () => string;
 const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
+/** Painted dens' painters (paint-kit.ts, docs/lobby-dens.md "Painted layers"). */
+const painters = import.meta.glob<{ default: DenPaint }>("./paint/*.ts");
 const drawn = new Map<DenId, string>();
+/** Each den's ink drawing, before it is painted: shown while it bakes. */
+const flat = new Map<DenId, string>();
+/** Dens under the open sky: no shadows cast on it (paint-kit autoPaint). */
+const OUTDOOR = new Set<DenId>(["roof"]);
+/** Never bake while a battle runs: wait for it to end. */
+async function breathe() {
+  while (document.body.classList.contains("battle-active"))
+    await new Promise((r) => setTimeout(r, 1000));
+}
 const loading = new Map<DenId, Promise<string>>();
+
+/**
+ * A painted den's pictures, baked once: their URLs by slot name. A den
+ * without a painter, or a page that can't bake, gets none, and shows its
+ * flat colours.
+ */
+async function paintOf(id: DenId): Promise<Record<string, string>> {
+  const painter = painters[`./paint/${id}.ts`];
+  if (!painter) return {};
+  try {
+    return await bakePaint(id, (await painter()).default);
+  } catch {
+    return {};
+  }
+}
+/** The baked pictures' URLs put in their slots (kit.ts paintSlot). */
+const withPaint = (art: string, urls: Record<string, string>) =>
+  art
+    .replace(/data-paint="([\w-]+)"/g, (slot, name: string) =>
+      urls[name] ? `${slot} href="${urls[name]}"` : slot,
+    )
+    // The ink drawing a picture replaces (kit.ts fallback), once it's there.
+    .replace(
+      /<g data-fallback="([\w-]+)">[\s\S]*?<\/g><!--\/fallback:\1-->/g,
+      (whole, name: string) => (urls[name] ? "" : whole),
+    );
+
+const BAKE =
+  /<g data-bake="([\w-]+)" data-dense="([\d.]+)">([\s\S]*?)<\/g><!--\/bake:\1-->/g;
+/**
+ * The den's ink-drawn props repainted (kit.ts bake, paint-kit.ts
+ * bakeMarkups): each one's markup swapped for its picture. Without a
+ * canvas, or for a prop that didn't bake, the ink drawing stays.
+ */
+async function withBakes(art: string): Promise<string> {
+  const jobs = [...art.matchAll(BAKE)]
+    .filter((m) => !m[3].includes("den-m"))
+    .map((m) => ({ name: m[1], dense: Number(m[2]), markup: m[3] }));
+  if (!jobs.length) return art;
+  try {
+    const kit = await import("./paint-kit");
+    // The drawing's own gradients and patterns, and its palette's colours
+    // (in the Lobby they come from lobby-dens.css).
+    const defs = (art.match(/<defs>[\s\S]*?<\/defs>/g) ?? []).join("");
+    const vars = Object.fromEntries(
+      [
+        ...(art.match(/style="(--den-[^"]*)"/)?.[1] ?? "").matchAll(
+          /--den-(\w+):([^;]+)/g,
+        ),
+      ].map((m) => [m[1], m[2]]),
+    );
+    const style = `<style>${["w", "wd", "wh", "wo", "wo2"].map((k) => `.${k}{fill:${vars[k] ?? "#888"}}`).join("")}</style>`;
+    const baked = await kit.bakeMarkups(jobs, style + defs);
+    return art.replace(BAKE, (whole, name: string, dense: string) => {
+      const b = baked[name];
+      return b
+        ? `<g data-bake="${name}" data-dense="${dense}"><image href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="none"/></g><!--/bake:${name}-->`
+        : whole;
+    });
+  } catch {
+    return art;
+  }
+}
 
 /** A den's drawing, loaded once, then kept. */
 export function denArt(id: DenId): Promise<string> {
@@ -28,18 +107,39 @@ export function denArt(id: DenId): Promise<string> {
   let load = loading.get(id);
   if (!load) {
     const loader = loaders[`./dens/${id}.ts`];
-    load = (loader ? loader() : Promise.reject(new Error(`No den ${id}`))).then(
-      (m) => {
-        const art = m.default();
-        drawn.set(id, art);
-        loading.delete(id);
-        return art;
-      },
-      (error) => {
-        loading.delete(id);
-        throw error;
-      },
-    );
+    load = Promise.all([
+      loader ? loader() : Promise.reject(new Error(`No den ${id}`)),
+      paintOf(id),
+    ])
+      .then(async ([m, urls]) => {
+        const ink = m.default();
+        flat.set(id, ink);
+        // Painted by hand (its own painter, bake() marks: Clubhouse), or
+        // found and painted on its own (paint-kit autoPaint).
+        // Its own pictures first (a painter's: a window's view), then its
+        // props: marked by hand with bake() (Clubhouse), or found and
+        // painted on their own (paint-kit autoPaint).
+        const painted = withPaint(ink, urls);
+        if (ink.includes("data-bake=")) return withBakes(painted);
+        await breathe();
+        try {
+          const kit = await import("./paint-kit");
+          return await kit.autoPaint(painted, id, OUTDOOR.has(id));
+        } catch {
+          return painted;
+        }
+      })
+      .then(
+        (art) => {
+          drawn.set(id, art);
+          loading.delete(id);
+          return art;
+        },
+        (error) => {
+          loading.delete(id);
+          throw error;
+        },
+      );
     loading.set(id, load);
   }
   return load;
@@ -52,8 +152,32 @@ export function denArt(id: DenId): Promise<string> {
  * không sao"). Eight small scripts, about 190 KB before compression.
  * Never fails: a den that didn't load loads when it shows.
  */
-export function preloadDens(): Promise<unknown> {
-  return Promise.allSettled(DEN_IDS.map((id) => denArt(id)));
+export async function preloadDens(first?: DenId): Promise<unknown> {
+  // The hidden page where dens are measured, put in while the loading
+  // screen is up (paint-kit measuringRoom).
+  void import("./paint-kit").then((kit) => kit.measuringRoom());
+  // Every drawing's code at once (small), so any den can show in ink.
+  await Promise.allSettled(
+    DEN_IDS.map((id) =>
+      loaders[`./dens/${id}.ts`]?.().then((m) => {
+        if (!flat.has(id)) flat.set(id, m.default());
+      }),
+    ),
+  );
+  // The den the Lobby opens in, painted behind the loading screen. The
+  // others paint when they are wanted (shown, or the picker opens), never
+  // behind the player's back: each bake lays a whole den out, which a
+  // screen opening at the same moment would pay for (lobby-covered.spec.ts).
+  const done = denArt(first ?? DEFAULT_DEN).catch(() => "");
+  return done;
+}
+
+/**
+ * A den's picture for a thumbnail: painted once it is, its ink drawing
+ * until then (the picker never waits on a bake).
+ */
+export async function denPreview(id: DenId): Promise<string> {
+  return drawn.get(id) ?? flat.get(id) ?? denArt(id);
 }
 
 let drawings = 0;
@@ -82,13 +206,33 @@ export async function showDen(
   if (box.dataset.den === id && box.firstElementChild) return true;
   box.dataset.denWanted = id;
   let art: string;
+  const painting = denArt(id);
+  const ink = drawn.has(id) ? undefined : flat.get(id);
+  if (ink) {
+    // Its ink drawing now, its painted one the moment it is ready.
+    put(box, id, ink);
+    void painting.then(
+      (painted) => {
+        if (box.dataset.denWanted === id && box.isConnected)
+          put(box, id, painted);
+      },
+      () => {},
+    );
+    return true;
+  }
   try {
-    art = await denArt(id);
+    art = await painting;
   } catch {
     if (id === DEFAULT_DEN) return false;
     return showDen(box, DEFAULT_DEN);
   }
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
+  put(box, id, art);
+  return true;
+}
+
+/** Put a den's drawing in its box, where the camera already stands. */
+function put(box: HTMLElement, id: DenId, art: string) {
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
   // A new drawing stands where the camera already is, without a move.
@@ -97,7 +241,6 @@ export async function showDen(
   placeGusts(box);
   setClocks(box);
   keepClocks();
-  return true;
 }
 
 const cameras = new WeakMap<HTMLElement, DenCamera>();

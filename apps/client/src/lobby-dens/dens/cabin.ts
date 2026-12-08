@@ -47,6 +47,9 @@ import {
   X0,
   X1,
   Y0,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 const CHINK = "#e8d8b8",
@@ -249,13 +252,16 @@ function windowArt() {
   for (let i = 0; i < 18; i++) small += `M${n(r() * 232)} ${n(r() * 200)}h.1`;
   big = `<path d="${big}" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`;
   small = `<path d="${small}" stroke="#fff" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/>`;
-  const view = `<rect width="232" height="200" fill="url(#den-snow)"/>
-<path d="M30 30h2M70 18h2M120 40h2M210 24h2M96 64h2" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/><path ${moves("den-twinkle", -1)} d="M150 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#fff"/>
-<circle cx="186" cy="48" r="34" fill="#fff" opacity=".18"/><circle cx="186" cy="48" r="18" fill="${PAPER}" ${K} stroke-width="3"/><circle cx="180" cy="44" r="4" fill="${INK}" opacity=".1"/><circle cx="192" cy="54" r="3" fill="${INK}" opacity=".1"/>
+  const view = `<rect width="232" height="200" fill="url(#den-snow)"/>${paintSlot("view", CABIN_VIEW)}
+${fallback("view", `<path d="M30 30h2M70 18h2M120 40h2M210 24h2M96 64h2" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>`)}<path ${moves("den-twinkle", -1)} d="M150 22l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z" fill="#fff"/>
+${fallback(
+  "view",
+  `<circle cx="186" cy="48" r="34" fill="#fff" opacity=".18"/><circle cx="186" cy="48" r="18" fill="${PAPER}" ${K} stroke-width="3"/><circle cx="180" cy="44" r="4" fill="${INK}" opacity=".1"/><circle cx="192" cy="54" r="3" fill="${INK}" opacity=".1"/>
 <path d="M0 122L36 82l22 22 40-48 36 40 26-24 30 30 42-14V200H0Z" fill="#c4d4ee" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M36 82l-10 12 10-2 6 6 6-6ZM98 56l-14 18 12-4 6 6 8-6ZM160 74l-8 9 8 0 6 4Z" fill="#fff"/>
 <path d="M0 150Q70 118 140 136T232 128V200H0Z" fill="#f4f8ff" ${K} stroke-width="3"/><path d="M20 146q50-20 100-12" fill="none" stroke="#a9c6e8" stroke-width="3" stroke-linecap="round"/>
 <g transform="translate(168 132)"><rect x="-12" y="-12" width="24" height="14" class="wo" ${K} stroke-width="2"/><rect x="-4" y="-8" width="8" height="7" fill="${GOLD}" ${K} stroke-width="1.5"/><path d="M-16 -12l16-12 16 12Z" fill="#fff" ${K} stroke-width="2" stroke-linejoin="round"/><rect x="6" y="-24" width="5" height="9" fill="#7a4a2c" ${K} stroke-width="1.5"/><circle ${moves("den-smoke")} cx="9" cy="-30" r="4" fill="#fff" opacity=".8"/></g>
-${pine(40, 168, 0.95)}${pine(214, 166, 0.75)}${pine(100, 170, 0.55)}
+${pine(40, 168, 0.95)}${pine(214, 166, 0.75)}${pine(100, 170, 0.55)}`,
+)}
 <g transform="translate(140 176)"><circle cy="0" r="14" fill="#fff" ${K} stroke-width="2.5"/><circle cy="-20" r="10" fill="#fff" ${K} stroke-width="2.5"/><path d="M-9 -12h18v5h-18Z" fill="${GOLD}" ${K} stroke-width="1.5"/><path d="M4 -10l3 12h-5Z" fill="${GOLD}" ${K} stroke-width="1.5"/><circle cx="-3" cy="-22" r="1.6" fill="${INK}"/><circle cx="3" cy="-22" r="1.6" fill="${INK}"/><path d="M0 -19l7 2-7 1Z" fill="#ff8a3a"/><path d="M-13 -2l-12-8M13 -2l12-8" ${K} stroke-width="2"/><circle cy="-2" r="1.6" fill="${INK}"/><circle cy="5" r="1.6" fill="${INK}"/></g>
 <path d="M0 186q60-12 120-2t112-6V200H0Z" fill="#fff" ${K} stroke-width="3"/>
 ${falling(small, 200, 15)}${falling(big, 200, 9)}`;
@@ -371,6 +377,9 @@ function jarShelf() {
 ${jar(-330, 34, HOT)}${jar(-296, 26, GOLD)}${jar(-264, 40, "#a13a5a")}
 <circle ${moves("den-glow", -0.9)} cx="-218" cy="186" r="44" fill="url(#den-fire)"/><g transform="translate(-218 214)"><path d="M-12 0h24l-3-6h-18Z" fill="${INK}"/><path d="M-10 -6h20v-28h-20Z" fill="#fff6d8" opacity=".85"/><g ${moves("den-flicker", -1.4)}><path d="M0 -12c-5-7 0-13 0-17 5 5 5 11 0 17Z" fill="${GOLD}" ${K} stroke-width="1.5"/></g><path d="M-10 -6h20v-28h-20ZM0 -6v-28" fill="none" ${K} stroke-width="2.5"/><path d="M-13 -34h26l-5-8h-16Z" fill="${INK}"/><path d="M-5 -42q5-11 10 0" fill="none" ${K} stroke-width="2.5"/></g>`;
 }
+
+/** The snowy wood through the window, painted (paint/cabin.ts). */
+export const CABIN_VIEW: PaintRect = { x: 0, y: 0, w: 232, h: 200 };
 
 export default function cabin() {
   const defs = `<defs><pattern id="den-plaid" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="${HOT}"/><path d="M0 7h28M7 0v28" stroke="#9e0c2a" stroke-width="7" stroke-opacity=".7"/><path d="M0 20h28M20 0v28" stroke="${CREAM}" stroke-width="1.6" stroke-opacity=".8"/><path d="M0 7h28M7 0v28" stroke="${INK}" stroke-width="1" stroke-opacity=".35"/></pattern></defs>`;

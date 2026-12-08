@@ -45,6 +45,9 @@ import {
   X1,
   Y0,
   Y1,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 const BOLT = "M110 18 70 74h34l-14 46 50-64h-34l14-38Z";
@@ -63,6 +66,9 @@ const IRON = "#2d2b3f",
   TOWER = "#2b2a58",
   NEAR = "#25234b",
   WARM = "#ffe3a0";
+
+/** The night sky behind the skyline, painted (paint/roof.ts). */
+export const ROOF_SKY: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 430 - Y0 };
 
 export default function roof() {
   const r = rng(5);
@@ -499,7 +505,7 @@ ${P("M-58 -98H58L46 0H-46Z", "#c8643c", 5)}${P("M-64 -110H64V-92H-64Z", "#d97a4e
 ${L("M40 418c-10-10-12-18-6-22 4-3 8-1 10 3 2-4 6-6 10-3 6 4 4 12-14 22ZM34 420v12M48 418v18", "#ff5fa2", 4)}`;
   return svg(
     `<defs><pattern id="den-rw" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="10" height="13" fill="#141331"/><rect x="6" y="6" width="10" height="3" fill="#fff" fill-opacity=".08"/></pattern><pattern id="den-brick" width="44" height="22" y="410" patternUnits="userSpaceOnUse"><path d="M0 .5H44M0 11.5H44M11 0V11M33 11V22" fill="none" stroke="${INK}" stroke-opacity=".38" stroke-width="2.5"/><path d="M1 2.5H10M23 13.5H32" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></pattern><pattern id="den-rdot" width="17" height="19" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="3" height="4" fill="${GOLD}" fill-opacity=".35"/><rect x="11" y="13" width="3" height="4" fill="${GOLD}" fill-opacity=".18"/></pattern><linearGradient id="den-rnight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="460"><stop offset="0" stop-color="#14152e"/><stop offset=".7" stop-color="#2c2453"/><stop offset="1" stop-color="#4a3470"/></linearGradient><linearGradient id="den-rhz" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="430"><stop offset="0" stop-color="#ff6fa3" stop-opacity="0"/><stop offset="1" stop-color="#ff9b73" stop-opacity=".42"/></linearGradient><linearGradient id="den-rsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient></defs>
-<rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-rnight)"/><rect ${WIDE} y="190" height="240" fill="url(#den-rhz)"/>${stars}${shoot}
+<rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-rnight)"/>${fallback("sky", `<rect ${WIDE} y="190" height="240" fill="url(#den-rhz)"/>`)}${paintSlot("sky", ROOF_SKY)}${stars}${shoot}
 ${moon}${clouds}${plane}
 <path d="${far}${farL}" fill="#3a3072"/><path d="${far}${farL}" fill="url(#den-rdot)"/>
 <circle cx="800" cy="430" r="420" fill="url(#den-tint)" opacity=".35"/>

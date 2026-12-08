@@ -196,6 +196,104 @@ earned in the game, not real money.
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
 
+## Painted layers
+
+The owner asked (8 Dec 2026) for the Lobby to be painted like the new PvP
+courts. Clubhouse was the pilot, painted by hand (below); the owner
+approved it and asked for the rest at once ("quá đẹp luôn, triển khai liền
+cho những DEN còn lại"), so the other seven are painted on their own.
+
+- **Every other den, painted on its own** (`autoPaint` in `paint-kit.ts`,
+  called by `index.ts` for a den with no painter and no `bake()` marks):
+  the drawing is laid out once in a hidden box; its still pieces are
+  found and repainted like Clubhouse's props, neighbours together as one
+  picture (no bigger than 760 × 440), the insides of a swaying group
+  painted within it so it still sways. Whatever the Lobby moves or reads
+  by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
+  too big (a whole wall, a floor) or too small (stars, a lit window) stay
+  drawn too, their ink thinned to the same warm line. Then a soft picture
+  on the wall (mottle, the room's falloff, each piece's shadow; none on the
+  Rooftop's open sky) and one on the floor (mottle, the wall's foot in
+  shade, each standing piece's cast shadow).
+- **Every window's view, painted** (owner, 8 Dec: like the Clubhouse's):
+  `paint/<den>.ts` paints what each den looks out on with the shared
+  brushes in `lobby-dens/scenery.ts` (sky, sun or moon, cotton clouds,
+  ridges paling with distance, pines, leafy trees): the Treehouse's hills,
+  the Dojo's garden and far peak, the Beach Hut's sea under a low sun, the
+  Snow Cabin's wood at dusk, the Space Deck's nebulae and its two planets,
+  the Rooftop's night sky (the Locker Room has no window). The view's old
+  ink scenery is wrapped in `fallback(name, …)` (`kit.ts`), shown until
+  the picture is baked and then taken out; what moves in a view (the
+  boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
+  it, and drifting clouds are painted cotton inside their moving groups.
+- **The start waits for one den:** `preloadDens(den)` loads every den's
+  drawing (small) and paints the one the Lobby opens in behind the loading
+  screen. The others paint when they are wanted, never behind the player's
+  back: a den shown before it is painted shows in ink and becomes painted
+  the moment it is ready, and the picker's tiles show ink, then paint
+  (`denPreview`). A bake lays a whole den out in a hidden frame
+  (`measuringRoom`), which a screen opening at the same moment would pay
+  for (`lobby-covered.spec.ts`).
+
+- **What is painted:** a den's still surfaces, with the courts' brush
+  (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast
+  shadows down and to the right, the light from the upper left). Clubhouse
+  paints five pictures (`lobby-dens/paint/club.ts`): `oak`, the wainscot's
+  grain; `wall`, the paper's mottle and the wall's light and shade (the
+  window's spill, the lamp's glow, each prop's soft shadow, the rail's
+  shade); `floor`, oak planks with grain, knots, seams and joints;
+  `light`, over the rug and under the props (the sun through the
+  window's four panes, the lamp's pool, the rug's soft edge, each standing
+  prop's cast shadow); and `view`, the landscape through the window
+  (owner, 8 Dec: more detailed and real), baked at twice the density.
+- **Painted props** (owner, 8 Dec: the props still looked drawn with a
+  thick, stiff pen; paint everything): every still prop is wrapped in
+  `bake(name, markup)` (`kit.ts`). At load `index.ts` measures each one in
+  a hidden drawing (one layout for all, never in a battle) and
+  `bakeMarkups` (`paint-kit.ts`) repaints it into a picture: the same
+  shapes, their ink thinned to a warm brown hairline, a soft shade inside
+  the edges facing away from the light and a soft light inside those facing
+  it, a gentle fall of light across it and a faint grain. Clubhouse bakes
+  32: the window frame, sill, cactus and mug; each curtain; the rod; the
+  cord and each flag; the clock's face; the cork board and its notes; the
+  shelf; the arcade; the lamp; the skateboard; the frame; the plant's pot
+  and leaves; the beanbag, comic and can; the socket; the wainscot; the
+  rug. The ink markup stays where no canvas can bake it.
+- **What still moves:** a swaying curtain, flag or leaf is its picture
+  inside its moving group, so it sways as before; the clock's hands, the
+  arcade's blinking screen and coin slot, the dust and the drifting cloud
+  (painted like the window's clouds) stay over the pictures. Never put a
+  moving piece inside `bake()`: it would freeze (`index.ts` skips one that
+  holds a `.den-m`). The rug keeps an empty `.den-rug` ellipse for the
+  camera's tests.
+- **Quiet behind the stage:** the paper and planks vary by a few percent
+  where the party stands, and the light is warm and wide, never a spot on
+  a fighter.
+- **How it is put in:** the den's markup marks each picture's place with
+  `paintSlot(name, rect)` (`kit.ts`; `WALL_RECT` and `FLOOR_RECT` cover the
+  whole drawing the camera can show, `X0`–`X1`, `Y0`–`Y1`). `index.ts`
+  loads the den's painter (`paint/<id>.ts`) with its drawing, bakes the
+  pictures (`bakePaint` in `paint-kit.ts`) and fills each slot with its
+  blob URL before the drawing first shows. A page without a canvas keeps
+  the empty slots and the den's flat colours.
+- **Baked once, at the screen's density:** `paintScale()` reads what the
+  screen's long side needs (0.5 to 1 device px per drawing unit; phones
+  reach 1). Soft layers (`soft`) bake at half that, a small close-up one
+  (`dense`) at more. Clubhouse's pictures come to about 2.6 million
+  pixels, the props under 2.3 million more (at 1.25 times the den's
+  density; the wainscot and the rug at 0.75). They are encoded with `toDataURL` (a few ms each; `toBlob`'s
+  callback waits behind the page's frames) and painted in strips with a
+  breath between (`textureStrips`), behind the loading screen like every
+  den. Measured 8 Dec in the cloud container's headless Chrome with
+  software drawing, layers and props: about 2 s unthrottled and 9 s at 4×
+  CPU slowdown (the layers alone were 1.5 s and 6 s), longest task 140 ms.
+  The page breathes once 25 ms of baking has gone by, not between every
+  piece: each breath waits for a frame, slow in that container.
+- **In a battle it costs nothing:** the pictures are static images inside
+  the den, which leaves the page during a match; no CSS rule was added.
+- `scripts/den-render.mts` renders a den's markup without its pictures
+  (it has no browser page to bake them in).
+
 ## The camera
 
 With friends on the stage the fighters shrink to share it, and the room
