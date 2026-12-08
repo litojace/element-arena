@@ -31,6 +31,14 @@ export { hz as noteHz } from "./pro-synth";
  */
 const MIX = 1;
 /**
+ * The Music slider's level as heard: its square, so the low end is really
+ * quiet (owner, 8 Dec: "mức âm lượng để nhỏ mà khá to"). 0 is silent and
+ * 100% full, as before; 50% is a quarter (-12 dB), 30% -21 dB, 10% -40 dB.
+ */
+export const musicLevel = (slider: number) => slider * slider;
+/** A player who never moved the Music slider: 50%, a quarter's level. */
+export const MUSIC_DEFAULT = 0.5;
+/**
  * How long a theme waits for its recording before the synthesized tune
  * stands in (a decode under way usually lands within it).
  */
@@ -65,7 +73,7 @@ export class AudioManager {
   private lastRaidSound = new Map<string, number>();
   context?: AudioContext;
   /** Defaults for a player who never moved the sliders (Settings, Sound). */
-  music = Number(localStorage.getItem("arena-music") ?? 0.35);
+  music = Number(localStorage.getItem("arena-music") ?? MUSIC_DEFAULT);
   effects = Number(localStorage.getItem("arena-effects") ?? 0.6);
   timer?: ReturnType<typeof setInterval>;
   private musicBus?: GainNode;
@@ -144,7 +152,7 @@ export class AudioManager {
     this.ambience?.setLevel(this.ambienceLevel());
     if (!this.context || !this.musicBus) return;
     this.musicBus.gain.setTargetAtTime(
-      document.hidden ? 0 : this.music * MIX,
+      document.hidden ? 0 : musicLevel(this.music) * MIX,
       this.context.currentTime,
       0.08,
     );
@@ -272,7 +280,7 @@ export class AudioManager {
         });
     if (!this.musicBus) {
       this.musicBus = this.context.createGain();
-      this.musicBus.gain.value = this.music * MIX;
+      this.musicBus.gain.value = musicLevel(this.music) * MIX;
       this.musicBus.connect(
         limiter(this.context, -14) ?? this.context.destination,
       );

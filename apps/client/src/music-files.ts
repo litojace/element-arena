@@ -27,13 +27,13 @@ export interface MusicTrack {
  * Results: victory 7.5 s, defeat 9.6 s, draw 5.4 s.
  */
 export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
-  lobby: { url: lobbyUrl, loop: true, gain: 0.427 },
-  pvp: { url: pvpUrl, loop: true, gain: 0.457 },
-  raid: { url: raidUrl, loop: true, gain: 0.478 },
-  spire: { url: spireUrl, loop: true, gain: 0.447 },
-  victory: { url: victoryUrl, loop: false, gain: 0.442 },
-  defeat: { url: defeatUrl, loop: false, gain: 0.313 },
-  draw: { url: drawUrl, loop: false, gain: 0.432 },
+  lobby: { url: lobbyUrl, loop: true, gain: 0.339 },
+  pvp: { url: pvpUrl, loop: true, gain: 0.363 },
+  raid: { url: raidUrl, loop: true, gain: 0.38 },
+  spire: { url: spireUrl, loop: true, gain: 0.355 },
+  victory: { url: victoryUrl, loop: false, gain: 0.351 },
+  defeat: { url: defeatUrl, loop: false, gain: 0.249 },
+  draw: { url: drawUrl, loop: false, gain: 0.343 },
 };
 
 /** Downloads a recording; null turns the recordings off (the synth plays). */
