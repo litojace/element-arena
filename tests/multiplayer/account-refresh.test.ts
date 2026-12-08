@@ -112,8 +112,19 @@ it("checks each connection at its own moment in the 30 seconds, every one of the
     for (const token of checks.slice(before))
       seenAt.set(token, [...(seenAt.get(token) ?? []), s]);
   }
-  // Never the whole server in one second (24 before).
-  expect(Math.max(...perSecond)).toBeLessThanOrEqual(players / 4);
+  // Never the whole server in one second (24 before). A connection's moment
+  // comes from its id, which is random, so the 24 land in the 30 seconds
+  // like balls in boxes: most runs put 3 in the fullest second, and 7 or
+  // more in about 1 run in 3,500. That was the old limit (players / 4), and
+  // a full run on main lost to it (8 Dec). More than half the server in one
+  // second is a chance of about 1 in 300 billion: only a broken spread gets
+  // there.
+  expect(Math.max(...perSecond)).toBeLessThanOrEqual(players / 2);
+  // And the checks are spread out: 24 random moments fill 17 of the 30
+  // seconds on average, and fewer than 8 about once in a billion runs.
+  expect(perSecond.slice(0, 46).filter(Boolean).length).toBeGreaterThanOrEqual(
+    players / 3,
+  );
   // Nobody is left out, and each is checked every 30 seconds.
   for (const token of tokens) {
     const at = seenAt.get(token) ?? [];
