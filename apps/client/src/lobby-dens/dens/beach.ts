@@ -157,7 +157,10 @@ ${fallback("isle", `<path d="M20 116c22-28 96-30 132 0Z" fill="#f0d79a" ${K} str
 ${palm}${crab}
 ${fallback(
   "gulls",
-  `${[[116, 98.6, 1], [134, 105, -1]]
+  `${[
+    [116, 98.6, 1],
+    [134, 105, -1],
+  ]
     .map(
       ([x, y, f]) =>
         `<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-1 0v-3M2 0v-3" stroke="#e08a3a" stroke-width="1.4" stroke-linecap="round"/><path d="M-6 -6c0-4 4-6 8-5l4 2c2 1 2 4 0 5-3 2-9 2-12-2Z" fill="#fff" ${K} stroke-width="1.5" stroke-linejoin="round"/><path d="M-6 -7q5-3 10 0l-3 3h-6Z" fill="#9aa6b8"/><circle cx="-5" cy="-10" r="3" fill="#fff" ${K} stroke-width="1.5"/><path d="M-8 -10.5h-3.5l3 1.5Z" fill="${GOLD}"/><circle cx="-5.6" cy="-10.6" r=".8" fill="${INK}"/></g>`,

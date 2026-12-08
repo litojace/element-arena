@@ -326,7 +326,7 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
           // passes through the strip; what hangs there stays.
           if (
             e.closest(
-              ".den-fall, .den-petal, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
+              ".den-fall, .den-sakura, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
             )
           )
             continue;
@@ -396,7 +396,7 @@ test("every den keeps the floor in front of the party clear: its props stand beh
           if (e.closest("defs, clipPath, pattern, .den-ground")) continue;
           if (
             e.closest(
-              ".den-fall, .den-petal, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
+              ".den-fall, .den-sakura, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
             )
           )
             continue;
@@ -905,5 +905,92 @@ test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its
     expect(errors).toEqual([]);
   } finally {
     await context.close();
+  }
+});
+
+test("the dojo's petals land on the floor, rest, fade, and never cross the champion", async ({
+  browser,
+}) => {
+  // The owner (8 Dec): petals fell past the floor and over the champion.
+  // Each now stops on the floor by the wall (y 470 to 565 in the drawing),
+  // lies still there, fades, and falls again; none crosses the fighter.
+  test.setTimeout(90_000);
+  for (const size of [SIZES[0], SIZES[2]]) {
+    const { context, page, errors } = await openAt(browser, size, {
+      den: "dojo",
+      owned: ["dojo"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe("dojo");
+      await expect(
+        page.locator('#lobby-den .den-sakura [data-paint="petal"]').first(),
+      ).toHaveAttribute("href", /./);
+      let flying = 0,
+        landed = 0;
+      for (let ms = 0; ms < 14_000; ms += 350) {
+        const seen = await page.evaluate((ms) => {
+          for (const a of document.getAnimations()) {
+            a.pause();
+            a.currentTime = ms;
+          }
+          const svg = document.querySelector(
+            "#lobby-den > svg",
+          ) as SVGSVGElement;
+          const toDrawing = svg.getScreenCTM()!.inverse();
+          const clipTop = new DOMPoint(0, 140).matrixTransform(
+            svg.getScreenCTM()!,
+          ).y;
+          const fighter = document
+            .querySelector<HTMLElement>(".lobby-party > .lobby-fighter")!
+            .getBoundingClientRect();
+          const feet = document
+            .querySelector(".lobby-party > .lobby-fighter .lobby-floor")!
+            .getBoundingClientRect();
+          const body = {
+            l: fighter.left + fighter.width * 0.12,
+            r: fighter.right - fighter.width * 0.12,
+            t: fighter.top,
+            b: feet.top + feet.height / 2,
+          };
+          return [...document.querySelectorAll(".den-sakura")].flatMap((g) => {
+            const anim = g
+              .getAnimations()
+              .find(
+                (a) => (a as CSSAnimation).animationName === "den-sakura-fall",
+              )!;
+            const t = anim.effect!.getComputedTiming().progress ?? 0;
+            const r = g.querySelector("image")!.getBoundingClientRect();
+            if (
+              r.bottom < clipTop ||
+              Number(getComputedStyle(g).opacity) < 0.05
+            )
+              return [];
+            const mid = new DOMPoint(
+              r.left + r.width / 2,
+              r.top + r.height / 2,
+            ).matrixTransform(toDrawing);
+            const hits =
+              r.right > body.l &&
+              r.left < body.r &&
+              r.bottom > body.t &&
+              r.top < body.b;
+            return [{ t, y: mid.y, hits }];
+          });
+        }, ms);
+        for (const p of seen) {
+          expect(p.hits, JSON.stringify({ ms, ...p })).toBe(false);
+          // Never below the floor by the wall; lying on it once landed.
+          expect(p.y, JSON.stringify({ ms, ...p })).toBeLessThan(568);
+          if (p.t >= 0.5) expect(p.y).toBeGreaterThan(468);
+          if (p.t >= 0.5) landed++;
+          else flying++;
+        }
+      }
+      expect(flying).toBeGreaterThan(20);
+      expect(landed).toBeGreaterThan(20);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
   }
 });

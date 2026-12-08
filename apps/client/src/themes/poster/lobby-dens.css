@@ -225,10 +225,20 @@
   animation-duration: var(--t, 9s);
   animation-timing-function: linear;
 }
-:root[data-ui="poster"] .den-art .den-petal {
-  animation-name: den-petal;
-  animation-duration: 13.8s;
+:root[data-ui="poster"] .den-art :is(.den-sakura, .den-sakura-turn) {
+  /* The dojo's petals (dens/dojo.ts): each falls in the first half of
+     its loop (--t, 12 to 14 s), lands, lies still ~38% (about 5 s), fades
+     and waits hidden above the lintel to fall again (owner, 8 Dec). The
+     fall and the flutter share the loop, so a landed petal never moves. */
+  animation-duration: var(--t, 13s);
   animation-timing-function: linear;
+}
+:root[data-ui="poster"] .den-art .den-sakura {
+  animation-name: den-sakura-fall;
+}
+:root[data-ui="poster"] .den-art .den-sakura-turn {
+  animation-name: den-sakura-turn;
+  animation-timing-function: ease-in-out;
 }
 :root[data-ui="poster"] .den-art .den-cross {
   animation-name: den-slide;
@@ -665,12 +675,51 @@
     transform: translateY(var(--fall));
   }
 }
-@keyframes den-petal {
-  from {
-    transform: translate(0, 0) rotate(0deg);
+@keyframes den-sakura-fall {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
   }
-  to {
-    transform: translate(var(--x, -100px), 820px) rotate(260deg);
+  50%,
+  88% {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 1;
+  }
+  95%,
+  100% {
+    transform: translate(var(--fx), var(--fy));
+    opacity: 0;
+  }
+}
+/* Sway side to side, turn, and flip through the edge (scaleX through 0)
+   while falling; flat on the floor (squashed in depth) from 50%. */
+@keyframes den-sakura-turn {
+  0% {
+    transform: translateX(0) scale(1, 1) rotate(0deg) scaleX(1);
+  }
+  9% {
+    transform: translateX(calc(var(--sw) * 16px)) scale(1, 1) rotate(50deg)
+      scaleX(0.15);
+  }
+  18% {
+    transform: translateX(calc(var(--sw) * -12px)) scale(1, 1) rotate(110deg)
+      scaleX(-0.9);
+  }
+  27% {
+    transform: translateX(calc(var(--sw) * 14px)) scale(1, 1) rotate(160deg)
+      scaleX(-0.2);
+  }
+  36% {
+    transform: translateX(calc(var(--sw) * -9px)) scale(1, 1) rotate(220deg)
+      scaleX(0.9);
+  }
+  44% {
+    transform: translateX(calc(var(--sw) * 5px)) scale(1, 0.8)
+      rotate(calc(var(--ra) * 0.8)) scaleX(0.5);
+  }
+  50%,
+  100% {
+    transform: translateX(0) scale(1, 0.55) rotate(var(--ra)) scaleX(1);
   }
 }
 @keyframes den-slide {

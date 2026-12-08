@@ -43,8 +43,19 @@ const BLOSSOM = "#ffb7c9";
 const PAPER_LIT = "#fbf3df";
 const blossom = (x: number, y: number, s = 1) =>
   `<g transform="translate(${n(x)} ${n(y)}) scale(${s})">${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-8" rx="6" ry="9" fill="${BLOSSOM}" ${K} stroke-width="2" transform="rotate(${a})"/>`).join("")}<circle r="3.5" fill="${GOLD}" ${K} stroke-width="1.5"/></g>`;
-const petal = (x: number, y: number, a: number) =>
-  `<ellipse cx="${n(x)}" cy="${n(y)}" rx="7" ry="10" fill="${BLOSSOM}" ${K} stroke-width="2" transform="rotate(${n(a)} ${n(x)} ${n(y)})"/>`;
+/**
+ * A cherry petal (owner, 8 Dec: one petal, like a real one, everywhere in
+ * the dojo): an oval with the notch at its tip, near white at its base to
+ * the blossom's pink, a fine deeper edge, no ink outline. Drawn about its
+ * middle, painted (paint/dojo.ts), pale or pink.
+ */
+const PETAL = "M0 9C-6.5 5-7.5-3.5-3.2-8.6L0-6 3.2-8.6C7.5-3.5 6.5 5 0 9Z";
+export const DOJO_PETAL: PaintRect = { x: -9, y: -10, w: 18, h: 20 };
+const petalArt = (pale: boolean) =>
+  `${fallback(pale ? "petal-pale" : "petal", `<path d="${PETAL}" fill="${pale ? "#fde3ea" : "#f6b8cb"}" stroke="#e98fae" stroke-width=".8"/><path d="M0 7.5V-3" stroke="#e98fae" stroke-opacity=".5" stroke-width=".7"/>`)}${paintSlot(pale ? "petal-pale" : "petal", DOJO_PETAL)}`;
+/** A petal lying on the floor: flat, so seen foreshortened. */
+const petal = (x: number, y: number, a: number, s = 2, pale = false) =>
+  `<g transform="translate(${n(x)} ${n(y)}) scale(${s} ${n(s * 0.55)}) rotate(${n(a)})">${petalArt(pale)}</g>`;
 /** Many small dots as one path (studs, nail heads). */
 const dots = (pts: number[][], r: number) =>
   pts
@@ -72,8 +83,6 @@ export const DOJO_BIRD: PaintRect = { x: -4, y: -100, w: 36, h: 30 };
 export const DOJO_VIEW: PaintRect = { x: 1180, y: 192, w: 106, h: 244 };
 
 export default function dojo() {
-  const r = rng(41);
-
   // Ceiling boards, the transom's carved waves, the shoji rail.
   let boards = "";
   for (let i = -12; i <= 12; i++)
@@ -334,25 +343,45 @@ ${[
 <path d="M1406 452l-6 16M1474 452l6 16" ${K} stroke-width="6" stroke-linecap="round"/><rect x="1406" y="346" width="68" height="104" fill="#fff4d6" ${K} stroke-width="4"/><path d="M1406 380h68M1406 414h68M1440 346v104" stroke="var(--den-wo)" stroke-width="3"/><path d="M1406 380h68M1406 414h68M1440 346v104" ${K} stroke-opacity=".35" stroke-width="1.2"/>
 <path d="M1458 350h12v96h-12Z" fill="${INK}" opacity=".1"/><rect x="1400" y="338" width="80" height="10" class="wo2" ${K} stroke-width="3"/><rect x="1400" y="448" width="80" height="10" class="wo2" ${K} stroke-width="3"/><path d="M1420 338v-18h40v18" fill="none" ${K} stroke-width="4"/><path d="M1420 338v-18h40v18" fill="none" stroke="var(--den-wo)" stroke-width="1.5"/>`;
 
-  // Petals drifting in from the garden, each on its own loop. They start
-  // above the stage and show from under the lintel down: with a party the
-  // camera shows the ceiling, where a waiting (or still) petal would hang.
+  // Petals fall from under the lintel, fluttering (sway, a slow turn, the
+  // flip of a petal showing its edge), land on the floor by the wall, lie
+  // there about 5 s, fade, and fall again (owner, 8 Dec: "vừa chạm đất, nằm
+  // đó khoảng 5s xong tự biến mất"). Each lands at y 478 to 556, behind
+  // where the fighters stand (their feet at 600: camera.ts), and in two
+  // bands either side of the champion's middle, so none crosses them.
+  // Waiting above the lintel they are clipped away; under Reduce motion
+  // they wait there, and only the petals on the floor show.
   let petals = "";
-  for (let i = 0; i < 12; i++)
-    petals += `<g class="den-m den-petal" style="--d:${n(-i * 1.15)}s;--x:${n(-60 - r() * 120)}px">${petal(200 + r() * 1300, -20 - r() * 60, r() * 180)}</g>`;
+  {
+    const q = rng(31);
+    for (let i = 0; i < 10; i++) {
+      // Spread over each band, no two on one spot.
+      const land =
+        (i % 2 === 0
+          ? [250, 430, 190, 370, 310][i / 2]
+          : [1160, 1400, 1080, 1320, 1240][(i - 1) / 2]) +
+        (q() - 0.5) * 30;
+      const fx = -(30 + q() * 60),
+        y0 = 112,
+        fy = 478 + q() * 78 - y0,
+        t = 12 + q() * 2,
+        s = 1.7 + q() * 0.8;
+      petals += `<g class="den-m den-sakura" style="--t:${n(t)}s;--d:${n(-i * 1.33)}s;--fx:${n(fx)}px;--fy:${n(fy)}px"><g transform="translate(${n(land - fx)} ${y0})"><g class="den-m den-sakura-turn" style="--t:${n(t)}s;--d:${n(-i * 1.33)}s;--sw:${n(0.6 + q() * 0.8)};--ra:${n(q() * 360)}deg"><g transform="scale(${n(s)})">${petalArt(i % 3 === 0)}</g></g></g></g>`;
+    }
+  }
 
   return svg(
     `${top}<rect class="wo2" ${WIDE} y="194" height="266"/>${screens}${glow}${shadows}${garden}${alcove}${scroll}${vase}${[-300, 0, 300, 560, 1300, 1600, 1900].map(pillar).join("")}${post}${lintel}${wallShade}
 <path d="M${X0 - 4} 436H575V460H${X0 - 4}ZM1025 436H${X1 + 4}V460H1025Z" class="wo" ${K} stroke-width="4"/><path d="M${X0} 441H571M1029 441H${X1}" stroke="#fff" stroke-opacity=".25" stroke-width="3"/>
 ${lantern(430, 0)}${lantern(1170, -1.6)}${lantern(-160, -0.8)}${lantern(1750, -2.3)}${chime}${ground(
       `${floor}${[
-        [640, 604, 30],
-        [992, 648, 120],
-        [724, 694, 70],
-        [1210, 566, 160],
-        [470, 560, 10],
+        [300, 612, 30, 2.1],
+        [462, 548, 120, 1.8],
+        [1210, 566, 160, 1.9],
+        [1132, 646, 70, 2.3],
+        [1384, 598, 10, 1.9],
       ]
-        .map(([x, y, a]) => petal(x, y, a))
+        .map(([x, y, a, sz], i) => petal(x, y, a, sz, i % 2 === 1))
         .join("")}`,
     )}${placed(tansu, [0, 0], [-86, 0])}${placed(andon, [0, 0], [54, 0])}${placed(rack, [0, 0], [-600, 0])}${placed(bonsai, [0, 0], [512, 0])}${placed(tea, [306, 700], [1900, 497], 0.72)}${placed(taiko, [1470, 704], [1760, 497], 0.62)}<clipPath id="den-pc"><rect ${WIDE} y="140" height="${Y1 - 140}"/></clipPath><g clip-path="url(#den-pc)">${petals}</g>`,
     {
