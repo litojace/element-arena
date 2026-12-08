@@ -592,8 +592,18 @@ export const SHOTS: Shot[] = [
       const x = (1 - w) / 2;
       const y = c.ipad ? 0.3 : 0.33;
       const cy = y + (w * 0.5 * c.width) / c.width;
+      // The device frame's measured centre and half sizes (screen(): the
+      // capture's aspect inside a 1.5u bezel), so option A's points stick
+      // out the same length past every side (owner, 8 Dec).
+      const bezel = 1.5 * c.u;
+      const frameW = w * c.width;
+      const frameH = ((frameW - 2 * bezel) * c.height) / c.width + 2 * bezel;
+      const frameCy = (y * c.height + frameH / 2) / c.height;
+      const reach = (c.ipad ? 11 : 12) * c.u;
+      const ry = frameH / 2 + reach;
+      const rx = frameW / 2 + reach;
       // The burst's place: FFA_BURST=A..E renders the options the owner
-      // picks from (A, the owner's pick: centred on the screen, its points showing evenly above and below; B: wide behind the
+      // picks from (A, the owner's pick: centred on the device frame, its points the same length past every side; B: wide behind the
       // whole screen; C: off to the right, by Sunbara; D: behind the
       // headline, with an ink core under its words; E: none).
       const pick = process.env.FFA_BURST ?? "A";
@@ -647,11 +657,7 @@ export const SHOTS: Shot[] = [
                 })
               : pick === "E"
                 ? []
-                : pair({
-                    x: 0.5,
-                    y: cy + (c.ipad ? 0.035 : 0),
-                    r: c.ipad ? 38 : 40,
-                  });
+                : pair({ x: 0.5, y: frameCy, r: ry / c.u, sx: rx / ry });
       return [
         ...bursts,
         screen(c, { x, y, w, tilt: 1.5 }),
@@ -700,8 +706,8 @@ export const SHOTS: Shot[] = [
           size: c.ipad ? 7.5 : 9.5,
         }),
         sticker(c, "4 players", {
-          x: c.ipad ? 0.33 : 0.28,
-          y: c.ipad ? 0.27 : 0.29,
+          x: c.ipad ? 0.24 : 0.235,
+          y: c.ipad ? 0.215 : 0.29,
           rot: -10,
         }),
       ].join("");
