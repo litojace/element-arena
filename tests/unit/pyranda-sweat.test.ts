@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { CHAMPION_SKINS } from "../../packages/shared/src/shop";
-import { creatureLayers } from "../../apps/client/src/creature-design";
+import {
+  creatureLayers,
+  creatureSvg,
+} from "../../apps/client/src/creature-design";
 import { PYRANDA_SWEAT_SKINS } from "../../apps/client/src/skins/pyranda-sweat";
 import { pyrandaMarks } from "../../apps/client/src/champion-markings";
 import { creaturePalette } from "../../apps/client/src/creature-palette";
@@ -35,6 +38,29 @@ describe("Pyranda's sweat drop", () => {
       const front = creatureLayers("pyranda", "down", "normal", look(s.id));
       expect(front.layers.ears, s.id).not.toContain(DROP_FILL);
     }
+  });
+
+  it("draws every skin's picture as valid SVG (no attribute twice on a tag)", () => {
+    // A repeated attribute makes the browser refuse the whole picture
+    // ("The source image cannot be decoded").
+    const tag = /<[a-zA-Z]+((?:\s+[a-zA-Z:-]+="[^"]*")*)\s*\/?>/g;
+    for (const s of [null, ...SKINS.map((x) => x.id)])
+      for (const dir of ["down", "left", "right", "up"] as const) {
+        const svg = creatureSvg(
+          "pyranda",
+          dir,
+          undefined,
+          undefined,
+          "normal",
+          s ? look(s) : null,
+        );
+        for (const m of svg.matchAll(tag)) {
+          const names = [...m[1].matchAll(/([a-zA-Z:-]+)="/g)].map((x) => x[1]);
+          expect(new Set(names).size, `${s} ${dir}: ${m[0].slice(0, 80)}`).toBe(
+            names.length,
+          );
+        }
+      }
   });
 
   it("finishes the glyph by rarity: a halo from Epic, a sparkle from Legendary", () => {
