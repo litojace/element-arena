@@ -236,6 +236,22 @@ test("pvp round", async ({ browser }) => {
     await page.clock.runFor(1000 / tick);
   }
   await page.waitForTimeout(2000);
+  // The court's art loads on its own time: on a cold server the first
+  // seconds of a free-for-all were filmed on the harness's own court
+  // (8 Dec). Wait (real time) until the match's court is the one shown.
+  const court = (snaps[0] as any).arena as string;
+  const shown = () =>
+    page.evaluate(
+      () =>
+        (window as any).__edgeGame?.scene.getScene("arena")?.activeCourt ??
+        null,
+    );
+  for (let waited = 0; (await shown()) !== court && waited < 40; waited++) {
+    await push(Math.round(from * tick));
+    await page.clock.runFor(1000 / tick);
+    await page.waitForTimeout(500);
+  }
+  console.log(`court ${court}: shown ${await shown()}`);
   if (process.env.PROBE)
     console.log(
       "plates",
@@ -405,7 +421,10 @@ test("pvp round", async ({ browser }) => {
       await page.evaluate((ms) => {
         const w = window as any;
         w.__stepAnimations(ms);
-        const v = w.__edgeGame?.scene.getScene("arena")?.cameras.main.worldView;
+        const scene = w.__edgeGame?.scene.getScene("arena");
+        const v = scene?.cameras.main.worldView;
+        w.__courts = w.__courts ?? [];
+        w.__courts.push(scene?.activeCourt ?? null);
         return v
           ? [v.x, v.y, v.width, v.height].map((n: number) => +n.toFixed(1))
           : [];
@@ -428,5 +447,14 @@ test("pvp round", async ({ browser }) => {
   ffmpeg.stdin.end();
   await done;
   writeFileSync(join(OUT, `${name}-camera.json`), JSON.stringify(views));
+  // Every frame on the match's court, or say which were not.
+  const courts: (string | null)[] = await page.evaluate(
+    () => (window as any).__courts,
+  );
+  const wrong = courts.flatMap((c, f) => (c !== court ? [f] : []));
+  if (wrong.length)
+    console.log(
+      `WRONG COURT in ${wrong.length} frames, ${wrong[0]}–${wrong[wrong.length - 1]} (shown ${courts[wrong[0]]}, the match's ${court})`,
+    );
   await context.close();
 });
