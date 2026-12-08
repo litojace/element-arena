@@ -810,3 +810,85 @@ test("a den you choose moves at once, even right after another screen", async ({
   expect(await running()).toBeGreaterThan(0);
   expect(errors).toEqual([]);
 });
+
+test("the Beach Hut's palm keeps its trunk still and rustles only its crown", async ({
+  browser,
+}, info) => {
+  // The owner (8 Dec): "rung rinh tán cây nhẹ thôi chứ đừng đung đưa nguyên
+  // cái thân cây". The trunk (data-paint="palm") stands in no moving group;
+  // the crown turns a little about the trunk's top, so it never leaves it.
+  test.setTimeout(60_000);
+  const { context, page, errors } = await openAt(browser, SIZES[2], {
+    den: "beach",
+    owned: ["beach"],
+  });
+  try {
+    await expect.poll(() => shownDen(page)).toBe("beach");
+    const trunk = page.locator('#lobby-den [data-paint="palm"]');
+    const crown = page.locator('#lobby-den [data-paint="crown"]');
+    await expect(trunk).toHaveAttribute("href", /./);
+    await expect(crown).toHaveAttribute("href", /./);
+    expect(
+      await trunk.evaluate((el) => !!el.closest(".den-m")),
+      "the trunk moves",
+    ).toBe(false);
+    // Each frame: the crown's animation set to a moment, the rest paused.
+    const frame = (ms: number) =>
+      page.evaluate((ms) => {
+        const img = document.querySelector('#lobby-den [data-paint="crown"]')!;
+        const group = img.closest(".den-m")!;
+        for (const a of document.getAnimations()) {
+          a.pause();
+          if ((a.effect as KeyframeEffect).target === group) a.currentTime = ms;
+        }
+        const name = getComputedStyle(group).animationName;
+        // Where the trunk's top (18, -68 in the palm's own units) is on
+        // screen, and where the crown's group has put that same point.
+        const palm = group.parentElement as unknown as SVGGraphicsElement;
+        const at = (m: DOMMatrix) => new DOMPoint(18, -68).matrixTransform(m);
+        const top = at(palm.getScreenCTM()!);
+        const held = at((group as SVGGraphicsElement).getScreenCTM()!);
+        const t = (
+          document.querySelector(
+            '#lobby-den [data-paint="palm"]',
+          ) as SVGGraphicsElement
+        ).getBoundingClientRect();
+        return {
+          name,
+          drift: Math.hypot(top.x - held.x, top.y - held.y),
+          angle:
+            (Math.atan2(
+              (group as SVGGraphicsElement).getCTM()!.b,
+              (group as SVGGraphicsElement).getCTM()!.a,
+            ) *
+              180) /
+            Math.PI,
+          trunk: { x: t.x, y: t.y, width: t.width, height: t.height },
+        };
+      }, ms);
+    const trunks: string[] = [];
+    const crowns: Buffer[] = [];
+    const angles: number[] = [];
+    for (const ms of [0, 1200, 2600, 4100]) {
+      const f = await frame(ms);
+      expect(f.name).toBe("den-flutter");
+      // The crown stays on the trunk's top, to a fraction of a pixel.
+      expect(f.drift, JSON.stringify(f)).toBeLessThan(0.5);
+      angles.push(f.angle);
+      trunks.push(JSON.stringify(f.trunk));
+      const c = await crown.boundingBox();
+      crowns.push(await page.screenshot({ clip: c! }));
+      await snap(page, info, `lobby-den-beach-palm-${ms}`);
+    }
+    // …the trunk stays exactly where it was while the crown moves…
+    expect(new Set(trunks).size).toBe(1);
+    expect(crowns.slice(1).some((c) => !c.equals(crowns[0]))).toBe(true);
+    // …and the crown moves gently: under 2 degrees either way.
+    const spread = Math.max(...angles) - Math.min(...angles);
+    expect(spread).toBeGreaterThan(0.5);
+    expect(Math.max(...angles.map(Math.abs))).toBeLessThan(2);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});

@@ -9,6 +9,7 @@
 import {
   BEACH_CLOUD,
   BEACH_CRAB,
+  BEACH_CROWN,
   BEACH_FOAM,
   BEACH_GULLS,
   BEACH_ISLE,
@@ -164,7 +165,7 @@ function isle(c: Ctx) {
   c.stroke();
 }
 
-/** A coconut palm: a ringed, curving trunk; fronds of fine leaflets. */
+/** A coconut palm's ringed, curving trunk; it stands still. */
 function palm(c: Ctx) {
   const trunk = (t: number): [number, number] => [
     18 * t * t * (3 - 2 * t),
@@ -190,6 +191,10 @@ function palm(c: Ctx) {
     c.fillStyle = "rgba(60,40,22,.35)";
     c.fillRect(x1 - wd * 0.9, y1, wd * 1.8, 0.9);
   }
+}
+
+/** The palm's crown: fronds of fine leaflets and coconuts, which rustle. */
+function crown(c: Ctx) {
   const top: [number, number] = [18, -68];
   const frond = (ang: number, len: number, droop: number, dark: boolean) => {
     const pts: [number, number][] = [];
@@ -346,6 +351,7 @@ const BEACH: DenPaint = {
   foam: { ...BEACH_FOAM, dense: 2, paint: foam },
   isle: { ...BEACH_ISLE, dense: 2, paint: isle },
   palm: { ...BEACH_PALM, dense: 2, paint: palm },
+  crown: { ...BEACH_CROWN, dense: 2, paint: crown },
   crab: { ...BEACH_CRAB, dense: 3, paint: crab },
   gulls: {
     ...BEACH_GULLS,

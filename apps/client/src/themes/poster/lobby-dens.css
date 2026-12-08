@@ -80,6 +80,15 @@
   animation-duration: calc(7s * var(--s, 1));
   animation-timing-function: ease-in-out;
 }
+:root[data-ui="poster"] .den-art .den-rustle {
+  /* A palm's crown (dens/beach.ts): its leaves stir about the trunk's top,
+     slow and small, and the trunk stays put (owner, 8 Dec: "rung rinh tán
+     cây nhẹ thôi chứ đừng đung đưa nguyên cái thân cây"). No gusts. */
+  --amp: 1.8deg;
+  animation-name: den-flutter;
+  animation-duration: calc(6.4s * var(--s, 1));
+  animation-timing-function: ease-in-out;
+}
 :root[data-ui="poster"] .den-art .den-from-foot {
   transform-origin: 50% 100%;
 }
