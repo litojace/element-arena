@@ -7049,6 +7049,15 @@ function leaveButton() {
   }
   return `<button id="exit-room" class="secondary btn-secondary leave-button is-costly"><span>${buttonIcon("leave")}${t("settings.leave.match")}</span><small>${t("settings.leave.matchCost")}</small></button>`;
 }
+/**
+ * Settings → Graphics's own three buttons. Only these: the Lobby, the
+ * Plaza, a room and each hub screen carry data-graphics too (their level,
+ * for their CSS), and a bare [data-graphics] gave them this click once
+ * Settings had opened. Every tap on the Lobby then chose a graphics level
+ * (Auto, or Low), and the pet was drawn afresh, a blink per tap (owner,
+ * 8 Dec: "pet bị chớp chớp theo tap").
+ */
+const GRAPHICS_CHOICE = '.prefs-choice > [role="radio"][data-graphics]';
 /** Settings → Graphics: Auto, High or Low for the Plaza (graphics-quality.ts). */
 function graphicsRow() {
   const setting = graphicsSetting();
@@ -7096,7 +7105,7 @@ function bindGraphicsCard() {
       syncPerfHud();
     };
   for (const b of Array.from(
-    document.querySelectorAll<HTMLButtonElement>("[data-graphics]"),
+    document.querySelectorAll<HTMLButtonElement>(GRAPHICS_CHOICE),
   ))
     b.onclick = () => {
       const value = b.dataset.graphics as GraphicsSetting;
@@ -7107,7 +7116,7 @@ function bindGraphicsCard() {
       // Picking Auto again measures battles afresh too.
       if (value === "auto") battleQuality.reset(resetBattleQuality);
       for (const other of Array.from(
-        document.querySelectorAll<HTMLButtonElement>("[data-graphics]"),
+        document.querySelectorAll<HTMLButtonElement>(GRAPHICS_CHOICE),
       ))
         other.setAttribute("aria-checked", String(other === b));
       const note = document.querySelector(".prefs-graphics-note");
