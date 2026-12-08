@@ -235,6 +235,8 @@ export function burst(
     points?: number;
     z?: number;
     opacity?: number;
+    /** Stretch across (a wide burst). */
+    sx?: number;
   },
 ) {
   const n = o.points ?? 14;
@@ -244,7 +246,8 @@ export function burst(
     return `${(50 + 50 * rr * Math.cos(a)).toFixed(1)},${(50 + 50 * rr * Math.sin(a)).toFixed(1)}`;
   }).join(" ");
   const r = o.r * c.u;
-  return `<svg viewBox="-4 -4 108 108" style="position:absolute;left:${px(o.x * c.width - r)};top:${px(o.y * c.height - r)};width:${px(2 * r)};height:${px(2 * r)};overflow:visible;opacity:${o.opacity ?? 1};z-index:${o.z ?? 2}"><polygon points="${pts}" fill="${o.fill}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  const rx = r * (o.sx ?? 1);
+  return `<svg viewBox="-4 -4 108 108" preserveAspectRatio="none" style="position:absolute;left:${px(o.x * c.width - rx)};top:${px(o.y * c.height - r)};width:${px(2 * rx)};height:${px(2 * r)};overflow:visible;opacity:${o.opacity ?? 1};z-index:${o.z ?? 2}"><polygon points="${pts}" fill="${o.fill}" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
 }
 
 /** A speech bubble (the Plaza's chat). */
@@ -593,23 +596,64 @@ export const SHOTS: Shot[] = [
       const x = (1 - w) / 2;
       const y = c.ipad ? 0.33 : 0.3;
       const cy = y + (w * 0.5 * c.width) / c.width;
-      return [
+      // The burst's place: FFA_BURST=A..E renders the options the owner
+      // picks from (A: small and low behind the screen; B: wide behind the
+      // whole screen; C: off to the right, by Sunbara; D: behind the
+      // headline, with an ink core under its words; E: none).
+      const pick = process.env.FFA_BURST ?? "A";
+      const pair = (o: {
+        x: number;
+        y: number;
+        r: number;
+        sx?: number;
+        core?: string;
+      }) => [
         burst(c, {
-          x: 0.5,
-          y: cy + 0.06,
-          r: c.ipad ? 38 : 42,
+          x: o.x,
+          y: o.y,
+          r: o.r,
+          sx: o.sx,
           fill: GOLD,
           points: 18,
           z: 2,
         }),
         burst(c, {
-          x: 0.5,
-          y: cy + 0.06,
-          r: c.ipad ? 30 : 33,
-          fill: PAPER,
+          x: o.x,
+          y: o.y,
+          r: o.r * 0.78,
+          sx: o.sx,
+          fill: o.core ?? PAPER,
           points: 18,
           z: 2,
         }),
+      ];
+      const bursts =
+        pick === "B"
+          ? pair({
+              x: 0.5,
+              y: cy + 0.02,
+              r: c.ipad ? 36 : 38,
+              sx: c.ipad ? 1.45 : 2.2,
+            })
+          : pick === "C"
+            ? pair({
+                x: c.ipad ? 0.76 : 0.75,
+                y: cy + 0.08,
+                r: c.ipad ? 30 : 34,
+              })
+            : pick === "D"
+              ? pair({
+                  x: 0.5,
+                  y: c.ipad ? 0.12 : 0.115,
+                  r: c.ipad ? 14 : 17,
+                  sx: c.ipad ? 3.3 : 3.1,
+                  core: INK,
+                })
+              : pick === "E"
+                ? []
+                : pair({ x: 0.5, y: cy + 0.06, r: c.ipad ? 38 : 42 });
+      return [
+        ...bursts,
         screen(c, { x, y, w, tilt: 1.5 }),
         champ(c, "coilemur", {
           x: c.ipad ? 0.12 : 0.13,
