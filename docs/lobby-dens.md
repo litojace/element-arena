@@ -196,6 +196,55 @@ earned in the game, not real money.
 - Each drawing's ids are made unique where it is shown (`ownIds()`), as
   the Lobby and the sheet's thumbnails show the same den at once.
 
+## Painted layers
+
+The owner asked (8 Dec 2026) for the Lobby to be painted like the new PvP
+courts. Clubhouse is the pilot; the other dens follow once the owner
+approves it.
+
+- **What is painted:** a den's still surfaces, with the courts' brush
+  (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast
+  shadows down and to the right, the light from the upper left). Clubhouse
+  paints five pictures (`lobby-dens/paint/club.ts`): `oak`, the wainscot's
+  grain; `wall`, the paper's mottle and the wall's light and shade (the
+  window's spill, the lamp's glow, each prop's soft shadow, the rail's
+  shade); `floor`, oak planks with grain, knots, seams and joints;
+  `light`, over the rug and under the props (the sun through the
+  window's four panes, the lamp's pool, the rug's soft edge, each standing
+  prop's cast shadow); and `view`, the landscape through the window
+  (owner, 8 Dec: more detailed and real), baked at twice the density.
+- **What stays drawn:** every prop, its ink outline and the rug stay in the
+  SVG, so the den still matches the fighters' ink, and every edge that
+  must be sharp stays sharp at any size. The moving pieces (flags, the
+  cloud, dust, the clock, the arcade's screen) stay as they were, over the
+  pictures. Props get their shading as SVG gradients (the arcade, the
+  beanbag).
+- **Quiet behind the stage:** the paper and planks vary by a few percent
+  where the party stands, and the light is warm and wide, never a spot on
+  a fighter.
+- **How it is put in:** the den's markup marks each picture's place with
+  `paintSlot(name, rect)` (`kit.ts`; `WALL_RECT` and `FLOOR_RECT` cover the
+  whole drawing the camera can show, `X0`–`X1`, `Y0`–`Y1`). `index.ts`
+  loads the den's painter (`paint/<id>.ts`) with its drawing, bakes the
+  pictures (`bakePaint` in `paint-kit.ts`) and fills each slot with its
+  blob URL before the drawing first shows. A page without a canvas keeps
+  the empty slots and the den's flat colours.
+- **Baked once, at the screen's density:** `paintScale()` reads what the
+  screen's long side needs (0.5 to 1 device px per drawing unit; phones
+  reach 1). Soft layers (`soft`) bake at half that, a small close-up one
+  (`dense`) at more. Clubhouse's pictures come to about 2.6 million
+  pixels. They are encoded with `toDataURL` (a few ms each; `toBlob`'s
+  callback waits behind the page's frames) and painted in strips with a
+  breath between (`textureStrips`), behind the loading screen like every
+  den. Measured 8 Dec in the cloud container's headless Chrome with
+  software drawing: 0.4 s for every picture but the floor and 1.5 s with
+  it, longest task 165 ms at 4× CPU slowdown. Most of that is the page's
+  slow frames between strips; the painting itself is about 0.3 s.
+- **In a battle it costs nothing:** the pictures are static images inside
+  the den, which leaves the page during a match; no CSS rule was added.
+- `scripts/den-render.mts` renders a den's markup without its pictures
+  (it has no browser page to bake them in).
+
 ## The camera
 
 With friends on the stage the fighters shrink to share it, and the room

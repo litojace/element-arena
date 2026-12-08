@@ -13,13 +13,40 @@ import {
 } from "../../../../packages/shared/src/lobby-dens";
 import { handAngles } from "./hand-angles";
 import { cameraTransform, STILL_CAMERA, type DenCamera } from "./camera";
+import type { DenPaint } from "./paint-kit";
+
+/** Bake a den's pictures (paint-kit.ts, loaded with the first painted den). */
+const bakePaint = async (id: DenId, paint: DenPaint) =>
+  (await import("./paint-kit")).bakePaint(id, paint);
 
 export { denCamera, type DenCamera } from "./camera";
 
 type Draw = () => string;
 const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
+/** Painted dens' painters (paint-kit.ts, docs/lobby-dens.md "Painted layers"). */
+const painters = import.meta.glob<{ default: DenPaint }>("./paint/*.ts");
 const drawn = new Map<DenId, string>();
 const loading = new Map<DenId, Promise<string>>();
+
+/**
+ * A painted den's pictures, baked once: their URLs by slot name. A den
+ * without a painter, or a page that can't bake, gets none, and shows its
+ * flat colours.
+ */
+async function paintOf(id: DenId): Promise<Record<string, string>> {
+  const painter = painters[`./paint/${id}.ts`];
+  if (!painter) return {};
+  try {
+    return await bakePaint(id, (await painter()).default);
+  } catch {
+    return {};
+  }
+}
+/** The baked pictures' URLs put in their slots (kit.ts paintSlot). */
+const withPaint = (art: string, urls: Record<string, string>) =>
+  art.replace(/data-paint="([\w-]+)"/g, (slot, name: string) =>
+    urls[name] ? `${slot} href="${urls[name]}"` : slot,
+  );
 
 /** A den's drawing, loaded once, then kept. */
 export function denArt(id: DenId): Promise<string> {
@@ -28,9 +55,12 @@ export function denArt(id: DenId): Promise<string> {
   let load = loading.get(id);
   if (!load) {
     const loader = loaders[`./dens/${id}.ts`];
-    load = (loader ? loader() : Promise.reject(new Error(`No den ${id}`))).then(
-      (m) => {
-        const art = m.default();
+    load = Promise.all([
+      loader ? loader() : Promise.reject(new Error(`No den ${id}`)),
+      paintOf(id),
+    ]).then(
+      ([m, urls]) => {
+        const art = withPaint(m.default(), urls);
         drawn.set(id, art);
         loading.delete(id);
         return art;

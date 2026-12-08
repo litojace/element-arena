@@ -38,6 +38,24 @@ export const WIDE = `x="${X0}" width="${X1 - X0}"`;
 /** An ink outline. */
 export const K = `stroke="${INK}"`;
 
+/**
+ * A painted picture's place in the drawing (paint-kit.ts, docs/lobby-dens.md
+ * "Painted layers"). The wall runs from the ceiling to its foot at 460, the
+ * floor from there down, each the whole width the camera can show.
+ */
+export type PaintRect = { x: number; y: number; w: number; h: number };
+export const WALL_RECT: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 460 - Y0 };
+/** The Clubhouse window's glass, for its painted view (paint/club.ts). */
+export const VIEW_RECT: PaintRect = { x: 238, y: 144, w: 272, h: 178 };
+export const FLOOR_RECT: PaintRect = { x: X0, y: 460, w: X1 - X0, h: Y1 - 460 };
+/**
+ * Where a den's painted picture `name` goes, between the pieces drawn
+ * before and after it. Empty (draws nothing) until index.ts fills in the
+ * baked picture's URL; without a canvas the den keeps its flat colours.
+ */
+export const paintSlot = (name: string, r: PaintRect) =>
+  `<image class="den-paint" data-paint="${name}" x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" preserveAspectRatio="none"/>`;
+
 /** A repeatable pseudo-random run (mulberry32), so windows and stars stay put. */
 export function rng(seed: number) {
   let a = seed >>> 0;
