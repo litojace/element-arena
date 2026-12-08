@@ -1472,6 +1472,7 @@ fault) and `tests/visual/plaza-rubber-band.spec.ts` in the real scene
 (a steady walk after a 3.6 s rest at 120 ms each way; a walk after the
 scene slept behind Settings ends where you stop; leaving the tab stops your
 walker). Each of the three visual tests fails with its fix taken out.
+
 ### 24. Your timeline was drawn a tenth of a second too far on (8 Dec 2026)
 
 Section 9 put shots, wind-up rings and zone timers on your own timeline:
