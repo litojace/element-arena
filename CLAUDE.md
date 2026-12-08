@@ -308,7 +308,14 @@ outline: only the dark edge showing past the colour thins.
   `apps/client/src/lobby-dens/kit.ts`, applied by its `svg()` to ink lines
   drawn at the old widths (outlines 2–5). Tested by
   `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
-  "Drawing a den").
+  "Drawing a den"). The dens are painted by a script and shipped as
+  pictures, never painted in the game (painting at every start made the
+  Lobby slow and turned main red, 8 Dec): after changing a den's drawing,
+  its painter or `lobby-dens/kit.ts`, `paint-kit.ts` or `scenery.ts`, run
+  `npx playwright test --config scripts/den-paint/playwright.config.ts`
+  and commit `lobby-dens/painted/` in the same PR
+  (`tests/unit/den-painted.test.ts`; docs/lobby-dens.md, "Painted when
+  the game is built").
 - **The Plaza's trees, bushes and boulders: 0.6** (owner, 6 Dec), the
   dens' pen. `TREE_LINE` in `apps/client/src/hub-art/tree-line.ts`, applied
   in `hub-art/gfx.ts` to each canopy's and bush's rim (filled discs past

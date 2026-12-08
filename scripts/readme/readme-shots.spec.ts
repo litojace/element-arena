@@ -11,22 +11,18 @@
  */
 import { expect, test, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-import {
-  createRoom,
-  openLobby,
-  openPlaza,
-  openPlayPanel,
-  pushUntilBattle,
-  settle,
-} from "../../tests/visual/helpers";
+import { openLobby, openPlaza, settle } from "../../tests/visual/helpers";
 import { shopServer } from "../../tests/visual/shop-server";
 import { decodePng } from "../../tests/visual/png";
 import {
   INSET,
   SCENES,
   middayZone,
+  pets,
   phone,
   player,
+  shop,
+  spire,
   type Scene,
 } from "../app-store/scenes";
 
@@ -134,85 +130,6 @@ const plaza: Scene = {
       .poll(() => page.evaluate(() => (window as any).__plaza.P.titleTier))
       .toBe("rare");
     await page.waitForTimeout(2500);
-  },
-};
-/**
- * The Spire: floor 50, the Ascendant Prismell at the top of zone 5 (the Sun
- * Atrium), a real Spire room run on the page (harness/rooms.ts), a few
- * seconds into the fight with a teammate.
- */
-const spire: Scene = {
-  name: "spire",
-  caption: "",
-  async capture(page) {
-    await openLobby(page);
-    await phone(page);
-    await page.evaluate(
-      (floor) =>
-        (window as any).__room("spire", { stage: "playing", floor, seats: 2 }),
-      Number(process.env.SPIRE_FLOOR ?? 50),
-    );
-    await openPlayPanel(page);
-    await createRoom(page);
-    await pushUntilBattle(page);
-    await page.evaluate(() => {
-      const w = window as any;
-      // The player in every shot (the harness's climber is "tester").
-      w.__spireArena.players.find((p: any) => p.id === "me").name = "Blaze";
-    });
-    for (let i = 0; i < 4; i++)
-      await page.evaluate(() => (window as any).__spireStep(0.4));
-    await page.waitForTimeout(800);
-  },
-};
-/** The Shop: Pyranda's Legendary Cinder Medic on the stage, in a gold halo. */
-const shop: Scene = {
-  name: "shop",
-  caption: "",
-  async capture(page) {
-    await shopServer(page, { balance: 6240, cost: 500 });
-    await openLobby(page);
-    await phone(page);
-    await page.click('.lobby-rail [data-lobby-action="shop"]');
-    await expect(page.locator(".fit-room")).toBeVisible();
-    await page.click('[data-ui-section="skins"]');
-    await page.click('.fit-room [data-ui-item="pyranda-nova-vanguard"]');
-    await expect(page.locator(".fit-stage .shop-live-stage")).toHaveClass(
-      /is-ready/,
-    );
-    await settle(page);
-    await page.waitForTimeout(1500);
-  },
-};
-/** The Shop's Pets tab: the crowned Quillpup on the stage, its power awake. */
-const pets: Scene = {
-  name: "pets",
-  caption: "",
-  async capture(page) {
-    await shopServer(page, {
-      balance: 6240,
-      pets: {
-        pets: {
-          quillpup: {
-            adopted: true,
-            trialUsed: true,
-            powerUntil: new Date(Date.now() + 6 * 86_400_000).toISOString(),
-          },
-        },
-        skins: ["pet-quillpup-cometking"],
-        active: "quillpup",
-        wearing: { quillpup: "pet-quillpup-cometking" },
-      },
-    });
-    await openLobby(page);
-    await phone(page);
-    await page.click('.lobby-rail [data-lobby-action="shop"]');
-    await expect(page.locator(".fit-room")).toBeVisible();
-    await page.click('[data-ui-section="pets"]');
-    await page.click('[data-pet-species="quillpup"]');
-    await page.click('.pet-grid [data-pet-skin="pet-quillpup-cometking"]');
-    await settle(page);
-    await page.waitForTimeout(1500);
   },
 };
 /** Ranks: the rank road, each tier's rating and coins, the player on it. */

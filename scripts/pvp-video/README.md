@@ -1,9 +1,23 @@
 # PvP promo video
 
-A free-for-all of four Expert bots, filmed in the real client like a
-tournament broadcast: for Instagram and the website. The fight is real (the
+Expert bots in a duel, a 2v2 or a free-for-all of four, filmed in the real
+client like a tournament broadcast: for Instagram and the website. The fight is real (the
 server's own simulation and the balance-only Expert bot); the work is in
 choosing which round to film and where to point the camera.
+
+**Reels are filmed in the phone view only, in every mode** (owner, 8 Dec:
+"ko còn quay bằng desktop nữa"): nearly every player is on a phone, so a
+Reel shows the match as a phone held sideways shows it, through the game's
+own follow camera, without the joystick and skill buttons, cut tighter
+round the fight. `reel.py` refuses a wide master. The recording follows
+`followSeat` (`timeline.ts`): on the winning side, the fighter with the
+most highlights (damage dealt, knockouts, ultimates, combos, healing from
+the game's match stats); in a duel or a free-for-all that is the winner;
+in a 2v2, when it is knocked out, the game itself follows its living
+team-mate. See "Match Reels" below.
+
+The wide view (whole court, a desktop window) and the virtual director
+camera (`direct.py`, `camera.py`) stay for the website's clip only:
 
 1. **Casting** (`cast.ts`): many matches played with no drawing, every round
    scored for how good it is to watch (a close last duel, a comeback, the
@@ -39,9 +53,14 @@ choosing which round to film and where to point the camera.
 
    - `VIEW=wide`: the whole court with no HUD, as a spectator (the client
      plays a fifth, unseen player, so no fighter is "YOU"). The website's
-     clip and the master for the cut.
-   - `VIEW=phone`: an iPhone held sideways with the HUD and touch controls,
-     as the round's winner (`PLAYER=<seat>` for another).
+     clip and the master for the cut. The recorder keeps the court whole:
+     a desktop now follows its player on a court (`desktopFill`) and zooms
+     on whoever it watches after a knockout, so it switches both off in
+     the served `main.ts` (`__promoWhole`; the game is unchanged).
+   - `VIEW=phone`: an iPhone Pro Max held sideways (956 × 440, its safe
+     areas, the touch layout and its follow camera) as the winner
+     (`PLAYER=<seat>` for another), with the HUD a viewer reads and without
+     the controls (below). The master for Reels.
    - `FPS` (60), `SCALE` (2; 3 for sharper close-ups), `FROM`/`TO` (seconds),
      `NAMES` (the four gamer tags), `STILLS=1` (a PNG each second),
      `HOLD` (seconds after the last knockout, 1.5: the server's last
@@ -60,49 +79,72 @@ choosing which round to film and where to point the camera.
    python3 scripts/pvp-video/direct.py pvp-video/round.json pvp-video/wide-60fps.mp4 pvp-video/cut-16x9.mp4
    ```
 
-   `SIZE=1080x1920` for a vertical cut, `CLOSE` for the tightest framing,
+   `SIZE=1080x1920` for a vertical cut (the website's; not a Reel, which
+   is filmed in the phone view), `CLOSE` for the tightest framing,
    `DRY=1` to print how the camera moves (its largest step and change of
    step per frame, in master pixels) without making the video. The camera
    widens before a fight spreads (the widest framing of the next 0.75 s),
    keeps the fighters it follows and their names in frame, and stays on a
    knocked-out fighter for 1.2 s.
 
-## The duel Reel (vertical, 30 fps)
+## Match Reels (vertical, 30 fps): duel, 2v2, free-for-all
 
-A whole 1v1 duel for Instagram Reels, from the versus card through the rite
-picks between rounds to the result and an end card, with the game's own
-sound. The player's seat is Mochi (seat `me`), so the game's own cards
-show: the reveal, the countdown, "… TAKES THE ROUND" with the rite cards,
-VICTORY.
+A whole match (or its first rounds) for Instagram Reels, filmed in the
+phone view (a duel, a 2v2 or a free-for-all): from the versus card through the rite picks between rounds to
+the result and an end card, with the game's own sound. The recording plays
+as `followSeat`: on the winning side (for a part of a match, the side with
+the most rounds in it), the fighter with the most highlights, so the
+game's own cards show: the Reveal, the countdown, "… TAKES THE ROUND" with
+the rites, VICTORY. `PLAYER=<seat>` films another.
 
-1. **Casting** (`cast-duel.ts`): best-of-five duels scored as a whole: close
-   rounds, comebacks, the lead changing, ultimates, a 3–2 and above all a
-   reverse sweep (0–2 to 3–2), 45–90 seconds. Between rounds the player's
-   seat picks its rite 3.5 s after the round ends (`RITE_DELAY`, `match.ts`),
-   as its bot would, so the rite cards are on screen long enough to read.
+The phone view hides, in the recording only (a stylesheet the recorder
+injects, `FILM` in `record.spec.ts`; the game is unchanged), what a
+player's thumbs are on: the joystick, the attack, skill, ultimate, dash,
+jump and aim buttons, the settings button and the ping, the Reveal's READY
+bar, the spectator's switcher, the result's buttons and coaching, the
+chat button and toasts. It keeps what a viewer reads: the fighters' names
+and health, the score, the clock and the round, the match's cards and the
+result's table. `CONTROLS=1` films the controls too.
+
+1. **Casting** (`cast-match.ts`): whole matches scored for how good they are
+   to watch, by side (a fighter in a duel or a free-for-all, a team in a
+   2v2): a close score line (3–2, above all a reverse sweep from 0–2), and
+   in each round a close finish, a comeback, the lead changing hands,
+   ultimates (together, with four), orbs taken, dodges, rounds of 14–30 s,
+   no quiet stretch; a 2v2 also for a clutch (a team that wins a fighter
+   down, best one against two), a free-for-all for a last duel with both
+   low. `CAST_MODE` is `duel` (default), `teams` (2v2: seats 1 and 3 are
+   Blue, 2 and 4 Red) or `ffa`. Between rounds the player's seat picks its
+   rite 3.5 s after the round ends (`RITE_DELAY`, `match.ts`), as its bot
+   would, so the rite cards are on screen long enough to read.
 
    ```bash
-   for k in 21 22 23 24; do CAST_SEED=$k npx tsx scripts/pvp-video/cast-duel.ts 100 pvp-video/duel-$k.json & done; wait
-   python3 -c "import json,glob; r=[x for f in glob.glob('pvp-video/duel-2?.json') for x in json.load(open(f))]; r.sort(key=lambda m:-m['score']); json.dump(r,open('pvp-video/duel-all.json','w'))"
-   npx tsx scripts/pvp-video/dump.ts pvp-video/duel-all.json 0 pvp-video/duel.json
+   for k in 21 22 23 24; do CAST_MODE=teams CAST_SEED=$k npx tsx scripts/pvp-video/cast-match.ts 50 pvp-video/teams-$k.json & done; wait
+   python3 -c "import json,glob; r=[x for f in glob.glob('pvp-video/teams-2?.json') for x in json.load(open(f))]; r.sort(key=lambda m:-m['score']); json.dump(r,open('pvp-video/teams-all.json','w'))"
+   npx tsx scripts/pvp-video/dump.ts pvp-video/teams-all.json 0 pvp-video/teams.json
    ```
 
-2. **Record** the whole match as the player, the game's cards kept, on the
-   whole page (the Reel crops it):
+   A duel takes about 7 s a match to cast; a 2v2 or a free-for-all longer
+   (four fighters, longer matches).
+   `ROUNDS=n` on the dump keeps the first n rounds and the break after the
+   last (its result and rite cards), for a short Reel. Casts from before
+   (`mode: "duel"`, by `cast-duel.ts`) dump the same.
+
+2. **Record** the match in the phone view:
 
    ```bash
    PW_CHROMIUM=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
-     ROUND=pvp-video/duel.json OUT=pvp-video/duel VIEW=wide SEAT=0 OVERLAY=1 \
-     FULLPAGE=1 INTRO=2.5 BEAT=1.2 HOLD=4 FPS=30 SCALE=2 STILLS=1 \
+     ROUND=pvp-video/teams.json OUT=pvp-video/teams VIEW=phone \
+     INTRO=2.5 BEAT=1.2 HOLD=4 FPS=30 SCALE=2 STILLS=1 \
      npx playwright test --config scripts/pvp-video/playwright.config.ts record.spec.ts --trace off
    ```
 
-   `SEAT` plays as that seat instead of an unseen fifth player, `OVERLAY=1`
-   keeps the match's cards, `INTRO` shows the versus card first, and `BEAT`
-   shows a knockout as play for that long before the round's card covers it
-   (in the game the card comes up at once, over the blow). `timeline.ts`
-   builds that timeline, shared with the sound so the two line up. About
-   an hour at `SCALE=2`.
+   About 0.55 s a frame at `SCALE=2` (16 s per second of video). `INTRO`
+   shows the versus card first, and `BEAT` shows a knockout as play for
+   that long before the round's card covers it (in the game the card comes
+   up at once, over the blow). `timeline.ts` builds that timeline, shared
+   with the sound so the two line up, and plays the snapshots as the
+   filmed seat (`asSeat`).
 
    The harness's Vite server reloads the page when a source file changes,
    which ends the recording ("Execution context was destroyed"). So change
@@ -115,43 +157,74 @@ VICTORY.
 
 3. **Sound** (`audio.spec.ts`): the game's own music, court ambience and
    effects, played by the game's code into an OfflineAudioContext frame for
-   frame (about four minutes). Same `INTRO`, `BEAT`, `HOLD`; `TAIL` carries
-   the music (the victory tune) on under the end card:
+   frame (a few minutes), heard as the same seat (`PLAYER`, `followSeat` by
+   default as the recording). Same `INTRO`, `BEAT`,
+   `HOLD`; `TAIL` carries the music (the victory tune) on under the end
+   card. Then the timeline for the cut, and the rites' icons:
 
    ```bash
-   PW_CHROMIUM=... ROUND=pvp-video/duel.json OUT=pvp-video/duel INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 \
+   PW_CHROMIUM=... ROUND=pvp-video/teams.json OUT=pvp-video/teams INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 \
      npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
-   npx tsx scripts/pvp-video/frames.ts pvp-video/duel.json pvp-video/duel/frames.json 2.5 1.2 4
+   npx tsx scripts/pvp-video/frames.ts pvp-video/teams.json pvp-video/teams/frames.json 2.5 1.2 4
+   PW_CHROMIUM=... FRAMES=pvp-video/teams/frames.json OUT=pvp-video/teams/rite-icons \
+     npx playwright test --config scripts/pvp-video/playwright.config.ts rite-icons.spec.ts
    ```
 
 4. **Reel** (`reel.py`): 1080 × 1920 in the Instagram look
-   (`scripts/instagram/make-reel.py`): the badge, the score with each name
-   in its fighter's colour, a line for the moment ("DOWN 0–2. IT'S OVER…
-   RIGHT?"), a square window on the game, five round marks, then the end
-   card. In each break a "RITES PICKED" banner over the window's foot names
-   the rite each fighter took and what it does; under the round marks,
-   "RITES SO FAR" shows every rite each fighter holds, all match long, as
-   the game's rite cards draw it (the icon of the skill it changes, a badge
-   for the kind of change) and what it changes in a few characters
-   (`rite-short.ts`: "5s › 6.5s", "+20%", a major one in hot pink), so a
-   viewer always knows what each one carries. The icons come from the game
-   itself (`rite-icons.spec.ts`), before the Reel:
+   (`scripts/instagram/make-reel.py`): the badge, the score by side (a duel's
+   two names in their fighters' colours, a 2v2's two teams in the game's
+   Blue and Red, a free-for-all's four fighters with their wins), under it
+   the fighters with the filmed side marked YOU, a line for the moment
+   ("DOWN 0–2. IT'S OVER… RIGHT?"; the versus card's on the mode's own
+   colour), the window on the game, a mark for each round (five, or nine
+   for a free-for-all's first to three), then the end card (its fighter
+   and element counts from `frames.ts`, read from the game's code).
+
+   From the phone master the window is a crop of the phone's screen, 1000
+   wide, as a player sees the match through the game's own camera, cut
+   tighter so the fighters are bigger (owner, 8 Dec): 600 of the screen's 832
+   CSS pixels inside its safe areas while play is on (`TIGHT=<px>`), moved
+   gently (a damped spring) to keep the fighters the game camera shows near
+   the one it follows, the score and clock at the top always inside; the
+   safe area's whole width, letterboxed, for the Reveal, the round's result
+   with its rites and the result. It reads where each fighter is on the
+   screen from the game camera's view, which the recorder writes each frame
+   (`phone-30fps-camera.json`; for a master recorded before, `CAMERA_ONLY=1`
+   plays it through again without a picture, in a couple of minutes, and
+   writes just that). Without it, or with `WHOLE=1`, the window is the
+   screen whole. `DRY=1` prints how the crop moves. In each break a "RITES PICKED" banner names the rite
+   each fighter took: in a duel, with what it does, over the window's foot;
+   with four fighters, a line each with what it changes in a few
+   characters, under the window. Under the round marks, "RITES SO FAR"
+   shows every rite each fighter holds, all match long, as the game's rite
+   cards draw it (the icon of the skill it changes, a badge for the kind of
+   change) and what it changes in a few characters (`rite-short.ts`:
+   "5s › 6.5s", "+20%", a major one in hot pink). The sound is raised to
+   −14 LUFS, peaks held under −1.5 dBTP by an oversampled limiter (measured,
+   not loudnorm's one-pass guess).
 
    ```bash
-   PW_CHROMIUM=... FRAMES=pvp-video/duel/frames.json OUT=pvp-video/duel/rite-icons \
-     npx playwright test --config scripts/pvp-video/playwright.config.ts rite-icons.spec.ts
-   ``` The window follows the fight with the same virtual camera as
-   `direct.py` (`camera.py`) at about the master's own pixels (sharp), holds
-   still from a knockout to the round's card, and shows the game's cards
-   whole. The sound is raised to −14 LUFS, peaks held under −1.5 dBTP by an
-   oversampled limiter (measured, not loudnorm's one-pass guess).
-
-   ```bash
-   python3 scripts/pvp-video/reel.py pvp-video/duel pvp-video/reel/duel-reel.mp4
+   python3 scripts/pvp-video/reel.py pvp-video/teams pvp-video/reel/teams-reel.mp4
    ```
 
-   `DRY=1` prints the camera's motion, `PREVIEW=1,6,20` makes PNGs at those
-   seconds from the stills (and the end card) to check the layout,
-   `NAMES=a,b` the two gamer tags, `MUX=1` puts the sound on again and
-   keeps the picture (after a new `audio.wav`). Instagram's own buttons cover the bottom
-   ~320 px and the right edge: keep words between y 200 and 1600.
+   `MUSIC_FILES=<folder>` renders the recorded soundtrack instead of the
+   synthesized one: the folder holds `pvp.m4a`, `victory.m4a` (and
+   `defeat`, `draw`) and the `music-files.ts` whose `MUSIC_TRACKS` gives each
+   its level, e.g. taken from a branch before the soundtrack reaches main
+   (`git show <commit>:apps/client/src/music/pvp.m4a > pvp-video/music/pvp.m4a`).
+   The background loops from its top; part way (`FROM`) it starts that far
+   into the song.
+
+   A short Reel of the deciding round: record it with `FROM=<seconds>` (the
+   master then starts there; `reel.py` still reads the whole match for the
+   score, the round marks and the rites), render its sound with the same
+   `FROM` (`audio.spec.ts` writes `audio.json` so `reel.py` lines them up),
+   and `START=<seconds>` on `reel.py` starts the Reel that much later, so
+   it opens on a blow, not a countdown. The first Reel (8 Dec): the final
+   round of a 3–2 Terradon v Voltkit duel, `FROM=141.4 START=1.2`, 21.7 s.
+
+   `PREVIEW=1,6,20` makes PNGs at those seconds from the stills (and the end
+   card) to check the layout, `NAMES=a,b,c,d` the gamer tags by seat,
+   `MUX=1` puts the sound on again and keeps the picture (after a new
+   `audio.wav`). Instagram's own buttons cover the bottom ~320 px and the
+   right edge: keep words between y 200 and 1600.
