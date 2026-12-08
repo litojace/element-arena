@@ -206,7 +206,7 @@ const lines: Lines<typeof welcome> = {
   "welcome.help.basics.lead": "元素英雄之间的实时对战。核心玩法都在这里。",
   "welcome.help.win.title": "赢下对战",
   "welcome.help.win.text":
-    "一场对战是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。每局最长 {minutes} 分钟。",
+    "单挑和 2v2 是 {bestOf} 局制：先赢 {rounds} 局的一方获胜。大乱斗是先赢 {rounds} 局者胜，打几局都行。每局最长 {minutes} 分钟。",
   "welcome.help.play.title": "点「开打」",
   "welcome.help.play.text":
     "「开打」会开始上方栏里的模式。快速匹配会帮你找其他玩家，没人时会提供练习人机。",

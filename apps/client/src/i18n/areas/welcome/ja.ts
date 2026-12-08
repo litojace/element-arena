@@ -225,7 +225,7 @@ const lines: Lines<typeof welcome> = {
     "属性キャラたちのリアルタイムバトル。まずはここから。",
   "welcome.help.win.title": "試合に勝つ",
   "welcome.help.win.text":
-    "試合は{bestOf}本勝負：先に{rounds}ラウンド取った方の勝ち。1ラウンドは最大{minutes}分。",
+    "1v1と2v2は{bestOf}本勝負：先に{rounds}ラウンド取った方の勝ち。乱戦は先に{rounds}勝した人の勝ち、何ラウンドかかってもOK。1ラウンドは最大{minutes}分。",
   "welcome.help.play.title": "「対戦」を押す",
   "welcome.help.play.text":
     "「対戦」で上のバーのモードが始まるよ。クイック対戦はほかのプレイヤーを探して、誰もいなければ練習Botを用意するよ。",

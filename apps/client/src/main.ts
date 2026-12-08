@@ -51,6 +51,7 @@ import {
   setHudHidden,
   sweepPercent,
 } from "./hud-dom";
+import { roundLabel } from "./round-label";
 import { viewportHeight, viewportLandscape } from "./viewport-size";
 import { RoomInvites } from "./room-invites";
 import { AnnouncementBanner } from "./announcements";
@@ -5599,7 +5600,11 @@ function renderBattle() {
     $("round-label"),
     state.practice
       ? HUD.practice
-      : `R${state.round} · BO${roundsNeeded(state.mutators, state.introRounds) * 2 - 1}`,
+      : roundLabel(
+          state.mode,
+          state.round,
+          roundsNeeded(state.mutators, state.introRounds),
+        ),
   );
   setHudText(
     $("network"),
