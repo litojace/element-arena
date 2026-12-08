@@ -71,15 +71,15 @@ test("the illustrated grips stay on the panel through resizes and form changes",
           voltkit: read("voltkit"),
           terradon: read("terradon"),
           reaction: read("reaction"),
-          betaRight:
-            document
-              .querySelector(".gate-intro .beta-tag")
-              ?.getBoundingClientRect().right ?? 0,
-          beta:
-            document
-              .querySelector(".gate-intro .beta-tag")
-              ?.getBoundingClientRect()
-              .toJSON() ?? null,
+          // The wordmark's letters (a range: the heading's box is wider
+          // than its words).
+          heading: (() => {
+            const h = document.querySelector(".gate-intro #gate-title");
+            if (!h) return null;
+            const range = document.createRange();
+            range.selectNodeContents(h);
+            return range.getBoundingClientRect().toJSON();
+          })(),
           menu: document
             .querySelector(".quick-menu-trigger")!
             .getBoundingClientRect()
@@ -107,7 +107,8 @@ test("the illustrated grips stay on the panel through resizes and form changes",
       if (width > height) {
         // The shared floor stays near the safe bottom of the screen.
         expect(height - card.bottom).toBeLessThanOrEqual(48);
-        expect(placement.betaRight).toBeLessThanOrEqual(card.left);
+        if (placement.heading)
+          expect(placement.heading.right).toBeLessThanOrEqual(card.left);
         const menu = placement.menu;
         expect(
           menu.right <= terradon.x ||
@@ -116,19 +117,19 @@ test("the illustrated grips stay on the panel through resizes and form changes",
             menu.top >= terradon.bottom,
         ).toBe(true);
       }
-      // Voltkit's flight art keeps clear of the BETA tag above it: signing
-      // up, the taller form had lifted its ear onto the tag's corner at
+      // Voltkit's flight art keeps clear of the wordmark above it: signing
+      // up, the taller form had lifted its ear up past the heading at
       // 667 × 375 (themes/poster/onboarding.css).
-      const tag = placement.beta;
+      const tag = placement.heading;
       if (tag)
         expect(
           voltkit.y >= tag.bottom ||
             voltkit.x >= tag.right ||
             voltkit.x + voltkit.width <= tag.left ||
             voltkit.bottom <= tag.top,
-          `${width}×${height}, ${mode}: Voltkit clear of BETA`,
+          `${width}×${height}, ${mode}: Voltkit clear of the wordmark`,
         ).toBe(true);
-      // With the Dynamic Island the fighters, the tag and MENU keep out of
+      // With the Dynamic Island the fighters, the wordmark and MENU keep out of
       // its insets at the sides.
       if (width === 852) {
         for (const [what, box] of [
@@ -141,7 +142,7 @@ test("the illustrated grips stay on the panel through resizes and form changes",
             "the pair",
             { left: reaction.x, right: reaction.x + reaction.width },
           ],
-          ["BETA", tag ?? { left: ISLAND.left, right: ISLAND.left }],
+          ["the wordmark", tag ?? { left: ISLAND.left, right: ISLAND.left }],
           ["MENU", placement.menu],
         ] as const) {
           expect(box.left, `${what} left of the island`).toBeGreaterThanOrEqual(

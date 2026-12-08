@@ -1408,7 +1408,7 @@ export class AccountUI {
     if (host) {
       host.innerHTML = html;
       // The welcome screen's art follows the form's height (themes/poster/
-      // onboarding.css: Voltkit stays clear of the BETA tag above it).
+      // onboarding.css: Voltkit stays clear of the heading above it).
       host.parentElement?.setAttribute("data-auth-mode", mode);
     } else this.hooks.openDialog(html);
     document

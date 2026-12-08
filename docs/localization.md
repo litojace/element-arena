@@ -211,7 +211,7 @@ What English lines must stay word for word (owner, 4 Dec 2026):
 Xưng "bạn", nói về đội ngũ là "tụi mình". Thân thiện, lầy nhẹ, dễ thương:
 _nè, nha, luôn, xíu, hổng, chill, xịn, full topping, cực cháy_. Nút ngắn:
 Mở, Thêm, Đăng xuất. Từ game giữ nguyên khi người chơi Việt quen dùng:
-Game, raid, Open beta, fps. Không viết tắt kiểu chat (k, dc, ko) trong
+Game, raid, fps. Không viết tắt kiểu chat (k, dc, ko) trong
 giao diện.
 
 ### Español (es)

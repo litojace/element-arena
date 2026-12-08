@@ -320,7 +320,7 @@ def end_card():
         y += 170
     y = 1260
     for text in ("Real-time creature duels: 18 fighters, 9 elements.",
-                 "Free in your browser, in open beta."):
+                 "Free in your browser, no download."):
         d.text((84, y), text, font=look.archivo(38, 600), fill="#d8d8de")
         y += 54
     _, bottom = look.plate(img, 84, y + 60, "PLAY FREE · LINK IN BIO", look.anton(58), GOLD, INK,

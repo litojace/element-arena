@@ -91,8 +91,10 @@ These are settled; don't reopen them without the owner.
   `eventToHandlerP95` reads ~32 ms (was ~0.7 s), within Android's range: the
   wait was WebKit's stale stamps, not the game. Numbers in
   `docs/network-performance.md`, section 19.
-- **Before App Store submission:** remove or reword the Support "Open beta"
-  section (`docs/open-beta.md`).
+- **Open beta ended (8 Dec 2026):** the BETA mark, the Settings row, the
+  website sticker and Support's "Open beta" section are gone
+  (`docs/open-beta.md`). The iPhone TestFlight beta stays until the App
+  Store listing is live.
 
 ## Lessons from 28 Nov
 
