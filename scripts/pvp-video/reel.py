@@ -69,10 +69,20 @@ if PHONE:
     ins, vp = meta["insets"], meta["viewport"]
     SCREEN = (ins["left"] * S, 0, (vp["width"] - ins["right"]) * S, vp["height"] * S)
     WIN_W = 1000
-    WIN_H = round(WIN_W * (SCREEN[3] - SCREEN[1]) / (SCREEN[2] - SCREEN[0])) // 2 * 2
-    # Shorter than the square: everything sits lower, so the Reel stays
-    # balanced (words between y 200 and 1600, clear of Instagram's own).
-    DY = 70
+    # The game camera's view each frame (record.spec.ts writes it): with it
+    # the window is a tighter crop of the screen that follows the fight
+    # (owner, 8 Dec: the fighters bigger). Without it, the screen whole.
+    views_file = folder / f"{MASTER}-camera.json"
+    VIEWS = json.loads(views_file.read_text()) if views_file.exists() else None
+    if os.environ.get("WHOLE"):
+        VIEWS = None
+    # TIGHT: the crop's width in CSS pixels while play is on (600 of the
+    # screen's 832 inside its safe areas: the fighters 1.4 times as big).
+    TIGHT = float(os.environ.get("TIGHT", 600)) if VIEWS else (SCREEN[2] - SCREEN[0]) / S
+    WIN_H = round(WIN_W * vp["height"] / TIGHT) // 2 * 2
+    # The window's height sets where the rest sits: the screen whole sits
+    # lower so the Reel stays balanced (words between y 200 and 1600).
+    DY = 70 if not VIEWS else 0
     WIN_X, WIN_Y = 40, 560 + DY
 else:
     DY = 0
@@ -157,11 +167,52 @@ def path_with_hold():
     return path
 
 
-# The phone needs none: the game's own camera follows the player.
-path = None if PHONE else path_with_hold()
+def phone_crops():
+    """The crop of the phone's screen each frame (centre x and width, CSS
+    pixels), eased: TIGHT wide around the fight in play (the fighters the
+    game camera shows near the one it follows), and the safe area's whole
+    width for the cards (the Reveal, the round's result with its rites,
+    the result), letterboxed in the window. The score at the screen's top
+    centre stays inside it always."""
+    x0, x1 = ins["left"], vp["width"] - ins["right"]
+    full = x1 - x0
+    mid = vp["width"] / 2
+    hud = (mid - 112, mid + 112)  # the score and clock, about 210 wide
+    want = []
+    for f, fr in enumerate(frames):
+        wide = fr["phase"] in ("briefing", "intermission", "finished") and not fr["beat"]
+        v = VIEWS[min(f, len(VIEWS) - 1)] if VIEWS else []
+        if wide or len(v) < 4:
+            want.append((mid, full))
+            continue
+        vx, _, vw, _ = v
+        to_screen = lambda wx: cv["x"] + (wx - vx) / vw * cv["width"]
+        follow = mid  # the game camera's own target sits about mid-screen
+        xs = [to_screen(p["x"]) for p in fr["players"] if p["hp"] > 0 and not p["out"]]
+        near = [x for x in xs if abs(x - follow) < TIGHT / 2 + 120] + [follow]
+        want.append(((min(near) + max(near)) / 2, TIGHT))
+    # Eased (a critically damped spring), then kept inside the safe area
+    # with the score inside.
+    out, c, vel, dt, omega = [], list(want[0]), [0.0, 0.0], 1 / FPS, 4.0
+    for target in want:
+        for j in range(2):
+            a = omega * omega * (target[j] - c[j]) - 2 * omega * vel[j]
+            vel[j] += a * dt
+            c[j] += vel[j] * dt
+        w = min(max(c[1], TIGHT), full)
+        cx = min(max(c[0], x0 + w / 2, hud[1] - w / 2), x1 - w / 2, hud[0] + w / 2)
+        out.append((cx, w))
+    return out
+
+
+# The phone needs no virtual camera: the game's own follows the player;
+# with the game camera's views its crop follows the fight within it.
+path = phone_crops() if PHONE else path_with_hold()
 if os.environ.get("DRY"):
     if PHONE:
-        sys.exit("DRY: the phone master has no virtual camera (the game's own follows)")
+        play = [(cx * S, 0, w * S) for cx, w in path]
+        print("\n".join(m for m in motion(play) if not m.startswith("y")))
+        sys.exit()
     play = [path[f] for f in range(len(frames)) if following(f)]
     print("\n".join(motion(play)))
     sys.exit()
@@ -485,8 +536,17 @@ def view(img, f):
     """What of the recording the window shows at frame f, and how."""
     fr = frames[f]
     if PHONE:
-        # The phone's screen as a player sees it, its cards and all.
-        return img.resize((WIN_W, WIN_H), Image.LANCZOS, box=SCREEN)
+        # The phone's screen as a player sees it, its cards and all: the
+        # crop that follows the fight, letterboxed when wider than the window.
+        cx, w = path[f]
+        box = ((cx - w / 2) * S, 0, (cx + w / 2) * S, vp["height"] * S)
+        h = min(WIN_H, round(WIN_W * vp["height"] / w))
+        part = img.resize((WIN_W, h), Image.LANCZOS, box=box)
+        if h == WIN_H:
+            return part
+        tile = Image.new("RGB", (WIN_W, WIN_H), INK)
+        tile.paste(part, (0, (WIN_H - h) // 2))
+        return tile
     if fr["phase"] == "briefing":
         if len(players) > 2:
             return letterbox(img, REVEAL4)

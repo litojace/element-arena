@@ -185,9 +185,19 @@ result's table. `CONTROLS=1` films the controls too.
    for a free-for-all's first to three), then the end card (its fighter
    and element counts from `frames.ts`, read from the game's code).
 
-   From the phone master the window is the phone's screen inside its safe
-   areas, 1000 wide, as a player sees the match (the game's own camera;
-   no virtual one). In each break a "RITES PICKED" banner names the rite
+   From the phone master the window is a crop of the phone's screen, 1000
+   wide, as a player sees the match through the game's own camera, cut
+   tighter so the fighters are bigger (owner, 8 Dec): 600 of the screen's 832
+   CSS pixels inside its safe areas while play is on (`TIGHT=<px>`), moved
+   gently (a damped spring) to keep the fighters the game camera shows near
+   the one it follows, the score and clock at the top always inside; the
+   safe area's whole width, letterboxed, for the Reveal, the round's result
+   with its rites and the result. It reads where each fighter is on the
+   screen from the game camera's view, which the recorder writes each frame
+   (`phone-30fps-camera.json`; for a master recorded before, `CAMERA_ONLY=1`
+   plays it through again without a picture, in a couple of minutes, and
+   writes just that). Without it, or with `WHOLE=1`, the window is the
+   screen whole. `DRY=1` prints how the crop moves. In each break a "RITES PICKED" banner names the rite
    each fighter took: in a duel, with what it does, over the window's foot;
    with four fighters, a line each with what it changes in a few
    characters, under the window. Under the round marks, "RITES SO FAR"
