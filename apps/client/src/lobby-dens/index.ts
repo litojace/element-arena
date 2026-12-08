@@ -26,6 +26,15 @@ const loaders = import.meta.glob<{ default: Draw }>("./dens/*.ts");
 /** Painted dens' painters (paint-kit.ts, docs/lobby-dens.md "Painted layers"). */
 const painters = import.meta.glob<{ default: DenPaint }>("./paint/*.ts");
 const drawn = new Map<DenId, string>();
+/** Each den's ink drawing, before it is painted: shown while it bakes. */
+const flat = new Map<DenId, string>();
+/** Dens under the open sky: no shadows cast on it (paint-kit autoPaint). */
+const OUTDOOR = new Set<DenId>(["roof"]);
+/** Never bake while a battle runs: wait for it to end. */
+async function breathe() {
+  while (document.body.classList.contains("battle-active"))
+    await new Promise((r) => setTimeout(r, 1000));
+}
 const loading = new Map<DenId, Promise<string>>();
 
 /**
@@ -96,7 +105,21 @@ export function denArt(id: DenId): Promise<string> {
       loader ? loader() : Promise.reject(new Error(`No den ${id}`)),
       paintOf(id),
     ])
-      .then(([m, urls]) => withBakes(withPaint(m.default(), urls)))
+      .then(async ([m, urls]) => {
+        const ink = m.default();
+        flat.set(id, ink);
+        // Painted by hand (its own painter, bake() marks: Clubhouse), or
+        // found and painted on its own (paint-kit autoPaint).
+        if (painters[`./paint/${id}.ts`] || ink.includes("data-bake="))
+          return withBakes(withPaint(ink, urls));
+        await breathe();
+        try {
+          const kit = await import("./paint-kit");
+          return await kit.autoPaint(ink, id, OUTDOOR.has(id));
+        } catch {
+          return ink;
+        }
+      })
       .then(
         (art) => {
           drawn.set(id, art);
@@ -120,8 +143,36 @@ export function denArt(id: DenId): Promise<string> {
  * không sao"). Eight small scripts, about 190 KB before compression.
  * Never fails: a den that didn't load loads when it shows.
  */
-export function preloadDens(): Promise<unknown> {
-  return Promise.allSettled(DEN_IDS.map((id) => denArt(id)));
+export async function preloadDens(first?: DenId): Promise<unknown> {
+  // Every drawing's code at once (small), so any den can show in ink.
+  await Promise.allSettled(
+    DEN_IDS.map((id) =>
+      loaders[`./dens/${id}.ts`]?.().then((m) => {
+        if (!flat.has(id)) flat.set(id, m.default());
+      }),
+    ),
+  );
+  // The den the Lobby opens in, painted behind the loading screen; the
+  // others paint one by one after it, while the player looks around
+  // (owner, 8 Dec: all eight painted; the start waits for one).
+  const lead = first ?? DEFAULT_DEN;
+  const done = denArt(lead).catch(() => "");
+  void done.then(async () => {
+    for (const id of DEN_IDS) {
+      if (id === lead) continue;
+      await breathe();
+      await denArt(id).catch(() => "");
+    }
+  });
+  return done;
+}
+
+/**
+ * A den's picture for a thumbnail: painted once it is, its ink drawing
+ * until then (the picker never waits on a bake).
+ */
+export async function denPreview(id: DenId): Promise<string> {
+  return drawn.get(id) ?? flat.get(id) ?? denArt(id);
 }
 
 let drawings = 0;
@@ -150,13 +201,33 @@ export async function showDen(
   if (box.dataset.den === id && box.firstElementChild) return true;
   box.dataset.denWanted = id;
   let art: string;
+  const painting = denArt(id);
+  const ink = drawn.has(id) ? undefined : flat.get(id);
+  if (ink) {
+    // Its ink drawing now, its painted one the moment it is ready.
+    put(box, id, ink);
+    void painting.then(
+      (painted) => {
+        if (box.dataset.denWanted === id && box.isConnected)
+          put(box, id, painted);
+      },
+      () => {},
+    );
+    return true;
+  }
   try {
-    art = await denArt(id);
+    art = await painting;
   } catch {
     if (id === DEFAULT_DEN) return false;
     return showDen(box, DEFAULT_DEN);
   }
   if (box.dataset.denWanted !== id || !box.isConnected) return false;
+  put(box, id, art);
+  return true;
+}
+
+/** Put a den's drawing in its box, where the camera already stands. */
+function put(box: HTMLElement, id: DenId, art: string) {
   box.innerHTML = ownIds(art);
   box.dataset.den = id;
   // A new drawing stands where the camera already is, without a move.
@@ -165,7 +236,6 @@ export async function showDen(
   placeGusts(box);
   setClocks(box);
   keepClocks();
-  return true;
 }
 
 const cameras = new WeakMap<HTMLElement, DenCamera>();

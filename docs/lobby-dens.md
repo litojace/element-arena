@@ -199,8 +199,28 @@ earned in the game, not real money.
 ## Painted layers
 
 The owner asked (8 Dec 2026) for the Lobby to be painted like the new PvP
-courts. Clubhouse is the pilot; the other dens follow once the owner
-approves it.
+courts. Clubhouse was the pilot, painted by hand (below); the owner
+approved it and asked for the rest at once ("quá đẹp luôn, triển khai liền
+cho những DEN còn lại"), so the other seven are painted on their own.
+
+- **Every other den, painted on its own** (`autoPaint` in `paint-kit.ts`,
+  called by `index.ts` for a den with no painter and no `bake()` marks):
+  the drawing is laid out once in a hidden box; its still pieces are
+  found and repainted like Clubhouse's props, neighbours together as one
+  picture (no bigger than 760 × 440), the insides of a swaying group
+  painted within it so it still sways. Whatever the Lobby moves or reads
+  by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
+  too big (a whole wall, a floor) or too small (stars, a lit window) stay
+  drawn too, their ink thinned to the same warm line. Then a soft picture
+  on the wall (mottle, the room's falloff, each piece's shadow; none on the
+  Rooftop's open sky) and one on the floor (mottle, the wall's foot in
+  shade, each standing piece's cast shadow).
+- **The start waits for one den:** `preloadDens(den)` loads every den's
+  drawing (small) and paints the one the Lobby opens in behind the
+  loading screen; the others paint one after another afterwards, never
+  while a battle runs. A den shown before its turn shows in ink and
+  becomes painted the moment it is ready; the picker's tiles do the same
+  (`denPreview`).
 
 - **What is painted:** a den's still surfaces, with the courts' brush
   (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast
