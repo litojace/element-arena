@@ -256,7 +256,7 @@ export const welcome = {
     "Real-time battles between elemental fighters. Here's the whole idea.",
   "welcome.help.win.title": "Win the match",
   "welcome.help.win.text":
-    "A match is best of {bestOf}: the first side to win {rounds} rounds takes it. A round lasts up to {minutes} minutes.",
+    "A duel or 2v2 is best of {bestOf}: the first side to win {rounds} rounds takes it. Free-for-all is first to {rounds} round wins, however many rounds that takes. A round lasts up to {minutes} minutes.",
   "welcome.help.play.title": "Press PLAY",
   "welcome.help.play.text":
     "PLAY starts the mode in the bar above it. Quick Match finds another player, or offers a practice bot if nobody is around.",

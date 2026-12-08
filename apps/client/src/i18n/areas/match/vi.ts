@@ -112,6 +112,7 @@ const lines: Lines<typeof match> = {
   "match.hud.exArmed": "EX SẴN",
   "match.hud.practice": "TẬP TỰ DO",
   "match.hud.overtime": "HIỆP PHỤ",
+  "match.hud.firstTo": "CHẠM {n}",
   "match.hud.ring": "VÒNG ĐANG THU · Ở TRONG NHA",
   "match.hud.live": "ĐANG ĐẤU · {arena}",
   "match.hud.raid": "Raid",

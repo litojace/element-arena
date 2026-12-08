@@ -110,6 +110,7 @@ const lines: Lines<typeof match> = {
   "match.hud.exArmed": "EX準備",
   "match.hud.practice": "フリー練習",
   "match.hud.overtime": "延長戦",
+  "match.hud.firstTo": "先に{n}勝",
   "match.hud.ring": "リング縮小中 · 内側にいて",
   "match.hud.live": "ライブ · {arena}",
   "match.hud.raid": "レイド",
