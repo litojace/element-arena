@@ -80,6 +80,28 @@ function blobUrl(data: string) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return URL.createObjectURL(new Blob([bytes], { type }));
 }
+let room: Document | undefined;
+/**
+ * A hidden page of its own where props are laid out to be measured: one
+ * frame put in once, at the loading screen. Measuring in the game's own
+ * page would add a box to its body, and the page's body :has() rules make
+ * every such change restyle the whole Lobby (lobby-covered.spec.ts).
+ */
+export function measuringRoom(): Document {
+  if (room?.body) return room;
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.style.cssText =
+    "position:fixed;left:-99999px;top:0;width:1600px;height:720px;border:0;visibility:hidden;pointer-events:none";
+  document.body.appendChild(frame);
+  room = frame.contentDocument!;
+  room.open();
+  room.write("<!doctype html><html><body style=\"margin:0\"></body></html>");
+  room.close();
+  return room;
+}
+
 /** One prop to repaint: its markup and the density to paint it at. */
 export type BakeJob = { name: string; markup: string; dense: number };
 export type Baked = { url: string; x: number; y: number; w: number; h: number };
@@ -98,12 +120,13 @@ export async function bakeMarkups(
   scale = paintScale(),
 ): Promise<Record<string, Baked>> {
   const NS = "http://www.w3.org/2000/svg";
-  const probe = document.createElementNS(NS, "svg");
+  const doc = measuringRoom();
+  const probe = doc.createElementNS(NS, "svg");
   probe.setAttribute("aria-hidden", "true");
   probe.style.cssText =
     "position:fixed;left:-9999px;top:0;width:10px;height:10px;visibility:hidden;pointer-events:none";
   probe.innerHTML = defs + jobs.map((j) => `<g>${j.markup}</g>`).join("");
-  document.body.appendChild(probe);
+  doc.body.appendChild(probe);
   const boxes = Array.from(probe.children)
     .filter((e) => e.tagName.toLowerCase() === "g")
     .map((g) => (g as SVGGElement).getBBox());
@@ -346,3 +369,279 @@ export const shade = (col: RGB, k: number): RGB =>
   k >= 0
     ? mix(col, [255, 246, 226], clamp01(k))
     : mix(col, [30, 16, 8], clamp01(-k));
+
+// ───────────────────────── every den, painted ─────────────────────────
+
+/** Classes a still piece may carry (its palette, or what the Lobby reads). */
+const STILL_CLASS = /^(w|wd|wh|wo|wo2|den-prop|den-ground)$/;
+const SKIP =
+  /^(defs|style|image|pattern|clippath|mask|filter|lineargradient|radialgradient|title|desc|metadata)$/;
+/** Whether the Lobby moves, turns or reads this element by its class. */
+const isLive = (e: Element) =>
+  e.hasAttribute("data-bake") ||
+  (e.getAttribute("class") ?? "")
+    .split(/\s+/)
+    .some((k) => k && !STILL_CLASS.test(k));
+const holdsLive = (e: Element) =>
+  isLive(e) ||
+  Array.from(e.querySelectorAll("[class], [data-bake]")).some(isLive);
+/** The biggest piece repainted as one picture (a wall or floor stays drawn). */
+const MAX_W = 760,
+  MAX_H = 440;
+
+type Run = { parent: Element; nodes: Element[]; box: DOMRect; top: Element };
+
+/**
+ * Any den, painted (owner, 8 Dec: "triển khai liền cho những DEN còn lại"):
+ * its still pieces found in the drawing and repainted (bakeMarkups), runs
+ * of neighbours as one picture each, a swaying piece's contents inside its
+ * moving group; then a soft light-and-shade picture on the wall and on the
+ * floor (mottle, the room's falloff, each piece's soft shadow). Whatever
+ * the Lobby moves or reads by its class stays drawn. Dens with their own
+ * painter (Clubhouse) don't come here.
+ */
+export async function autoPaint(art: string, key: string, outdoor = false) {
+  const NS = "http://www.w3.org/2000/svg";
+  const doc = measuringRoom();
+  const host = doc.createElement("div");
+  host.style.cssText =
+    "position:fixed;left:-99999px;top:0;width:1600px;height:720px;visibility:hidden;pointer-events:none;contain:strict";
+  host.innerHTML = art;
+  const svg = host.querySelector("svg")!;
+  svg.setAttribute("width", "1600");
+  svg.setAttribute("height", "720");
+  svg.setAttribute("preserveAspectRatio", "none");
+  doc.body.appendChild(host);
+  try {
+    const rootInv = svg.getScreenCTM()!.inverse();
+    const ctm = (e: Element) => (e as SVGGraphicsElement).getScreenCTM()!;
+    /** A box in `from`'s space, seen in `to`'s (the root when no `to`). */
+    const mapBox = (b: DOMRect, from: Element, to?: Element) => {
+      const m = (to ? ctm(to).inverse() : rootInv).multiply(ctm(from));
+      const pts = [
+        new DOMPoint(b.x, b.y),
+        new DOMPoint(b.x + b.width, b.y),
+        new DOMPoint(b.x, b.y + b.height),
+        new DOMPoint(b.x + b.width, b.y + b.height),
+      ].map((p) => p.matrixTransform(m));
+      const xs = pts.map((p) => p.x),
+        ys = pts.map((p) => p.y);
+      return new DOMRect(
+        Math.min(...xs),
+        Math.min(...ys),
+        Math.max(...xs) - Math.min(...xs),
+        Math.max(...ys) - Math.min(...ys),
+      );
+    };
+    const runs: Run[] = [];
+    const union = (a: DOMRect, b: DOMRect) => {
+      const x = Math.min(a.x, b.x),
+        y = Math.min(a.y, b.y);
+      return new DOMRect(
+        x,
+        y,
+        Math.max(a.right, b.right) - x,
+        Math.max(a.bottom, b.bottom) - y,
+      );
+    };
+    const walk = (parent: Element, top: Element | null) => {
+      let run: Run | null = null;
+      const close = () => {
+        if (run) runs.push(run);
+        run = null;
+      };
+      for (const e of Array.from(parent.children)) {
+        const tag = e.tagName.toLowerCase();
+        const t = top ?? e;
+        if (SKIP.test(tag)) {
+          close();
+          continue;
+        }
+        // A piece the Lobby finds by its class (what stands on the floor,
+        // the floor itself) keeps its group: its insides are painted.
+        if (
+          tag === "g" &&
+          (e.classList.contains("den-prop") ||
+            e.classList.contains("den-ground"))
+        ) {
+          close();
+          walk(e, t);
+          continue;
+        }
+        if (holdsLive(e)) {
+          close();
+          // A moving group of still pieces (a flag, a leaf): its insides
+          // painted, the group still moving. Others: look inside.
+          if (tag === "g") walk(e, t);
+          continue;
+        }
+        let b: DOMRect;
+        try {
+          // In the parent's space: a run's picture sits in its parent.
+          b = mapBox((e as SVGGraphicsElement).getBBox(), e, parent);
+        } catch {
+          close();
+          continue;
+        }
+        if (b.width > MAX_W || b.height > MAX_H) {
+          close();
+          if (tag === "g") walk(e, t);
+          continue;
+        }
+        // Dots, stars, a lit window: too small for their ink to weigh.
+        if (b.width * b.height < 400 && !run) {
+          close();
+          continue;
+        }
+        const grown: DOMRect | null = run ? union((run as Run).box, b) : b;
+        if (run && (grown!.width > MAX_W || grown!.height > MAX_H)) close();
+        if (!run) run = { parent, nodes: [], box: b, top: t };
+        (run as Run).nodes.push(e);
+        (run as Run).box = run === null ? b : union((run as Run).box, b);
+      }
+      close();
+    };
+    walk(svg, null);
+
+    // Each run's shape on the page (for its shadow), then its picture.
+    const shapes = runs.map((r) => mapBox(r.box, r.parent));
+    const defs = Array.from(svg.querySelectorAll(":scope > defs"))
+      .map((d) => d.outerHTML)
+      .join("");
+    const vars = svg.getAttribute("style") ?? "";
+    const colour = (k: string) =>
+      vars.match(new RegExp(`--den-${k}:([^;]+)`))?.[1] ?? "#888";
+    const style = `<style>${["w", "wd", "wh", "wo", "wo2"].map((k) => `.${k}{fill:${colour(k)}}`).join("")}</style>`;
+    const ser = new XMLSerializer();
+    const jobs = runs.map((r, i) => ({
+      name: `${key}-${i}`,
+      dense: 1.25,
+      markup: r.nodes
+        .map((n) => ser.serializeToString(n).replace(/ xmlns="[^"]*"/g, ""))
+        .join(""),
+    }));
+    const baked = await bakeMarkups(jobs, style + defs);
+    runs.forEach((r, i) => {
+      const b = baked[`${key}-${i}`];
+      if (!b) return;
+      const img = doc.createElementNS(NS, "image");
+      img.setAttribute("href", b.url);
+      img.setAttribute("x", String(b.x));
+      img.setAttribute("y", String(b.y));
+      img.setAttribute("width", String(b.w));
+      img.setAttribute("height", String(b.h));
+      img.setAttribute("preserveAspectRatio", "none");
+      r.parent.insertBefore(img, r.nodes[0]);
+      r.nodes.forEach((n) => n.remove());
+    });
+
+    // What stays drawn (a whole wall, a floor's seams, a rug's edge) gets
+    // the same thin warm line as the painted pieces; what moves keeps its.
+    svg.querySelectorAll('[stroke="#0d0d0f"]').forEach((e) => {
+      let live = false;
+      for (let a: Element | null = e; a && a !== svg; a = a.parentElement)
+        if (isLive(a)) live = true;
+      if (live) return;
+      e.setAttribute("stroke", "#4a2e1c");
+      const w = Number(e.getAttribute("stroke-width") ?? 1);
+      e.setAttribute("stroke-width", String(Math.round(w * 55) / 100));
+    });
+
+    // The light and shade on the wall and the floor.
+    const onWall = shapes.filter((s) => s.bottom < 470 && s.width < 600);
+    const onFloor = shapes.filter(
+      (s) => s.bottom >= 470 && s.y < 520 && s.width < 600,
+    );
+    const urls = await bakePaint(key + "-light", {
+      wall: {
+        x: -400,
+        y: -300,
+        w: 2400,
+        h: 760,
+        soft: true,
+        paint: async (c) => {
+          await textureStrips(c, -400, -300, 2400, 760, 6, (x, y) => {
+            const v = fbm(x / 120, y / 120, 91, 2) - 0.5;
+            return v > 0 ? [255, 248, 232, v * 34] : [50, 30, 18, -v * 38];
+          });
+          band(c, -400, -300, 2400, 760, 300, 0, 2000, 0, [
+            [0, "rgba(40,24,12,.1)"],
+            [0.3, "rgba(40,24,12,0)"],
+            [0.7, "rgba(40,24,12,0)"],
+            [1, "rgba(40,24,12,.12)"],
+          ]);
+          if (!outdoor)
+            softShade(
+              c,
+              (s) =>
+                onWall.forEach((r) =>
+                  s.fillRect(r.x + 12, r.y + 14, r.width, r.height),
+                ),
+              0.26,
+              20,
+            );
+        },
+      },
+      floor: {
+        x: -400,
+        y: 460,
+        w: 2400,
+        h: 540,
+        soft: true,
+        paint: async (c) => {
+          await textureStrips(c, -400, 460, 2400, 540, 6, (x, y) => {
+            const v = fbm(x / 90, y / 50, 92, 2) - 0.5;
+            return v > 0 ? [255, 246, 228, v * 30] : [40, 22, 10, -v * 36];
+          });
+          band(c, -400, 460, 2400, 60, 0, 460, 0, 520, [
+            [0, "rgba(30,16,8,.3)"],
+            [1, "rgba(30,16,8,0)"],
+          ]);
+          softShade(
+            c,
+            (s) =>
+              onFloor.forEach((r) =>
+                quad(s, [
+                  [r.x, r.bottom - 6],
+                  [r.right, r.bottom - 6],
+                  [r.right + r.height * 0.3, r.bottom + 10],
+                  [r.x + r.height * 0.2, r.bottom + 12],
+                ]),
+              ),
+            0.32,
+            16,
+          );
+        },
+      },
+    });
+    const layer = (name: string, y: number, h: number) => {
+      const img = doc.createElementNS(NS, "image");
+      if (urls[name]) img.setAttribute("href", urls[name]);
+      img.setAttribute("class", "den-paint");
+      img.setAttribute("x", "-400");
+      img.setAttribute("y", String(y));
+      img.setAttribute("width", "2400");
+      img.setAttribute("height", String(h));
+      img.setAttribute("preserveAspectRatio", "none");
+      return img;
+    };
+    // The wall's picture under the first painted piece; the floor's after
+    // the floor itself (what lies flat on it), under what stands on it.
+    const kids = Array.from(svg.children);
+    const firstTop = runs.length
+      ? kids.find((k) => k === runs[0].top || k.contains(runs[0].top))
+      : undefined;
+    if (firstTop) svg.insertBefore(layer("wall", -300, 760), firstTop);
+    const grounds = kids.filter((k) => k.classList.contains("den-ground"));
+    const lastGround = grounds[grounds.length - 1];
+    if (lastGround)
+      svg.insertBefore(layer("floor", 460, 540), lastGround.nextSibling);
+
+    svg.removeAttribute("width");
+    svg.removeAttribute("height");
+    svg.setAttribute("preserveAspectRatio", "xMidYMax slice");
+    return svg.outerHTML;
+  } finally {
+    host.remove();
+  }
+}

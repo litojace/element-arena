@@ -199,8 +199,41 @@ earned in the game, not real money.
 ## Painted layers
 
 The owner asked (8 Dec 2026) for the Lobby to be painted like the new PvP
-courts. Clubhouse is the pilot; the other dens follow once the owner
-approves it.
+courts. Clubhouse was the pilot, painted by hand (below); the owner
+approved it and asked for the rest at once ("quá đẹp luôn, triển khai liền
+cho những DEN còn lại"), so the other seven are painted on their own.
+
+- **Every other den, painted on its own** (`autoPaint` in `paint-kit.ts`,
+  called by `index.ts` for a den with no painter and no `bake()` marks):
+  the drawing is laid out once in a hidden box; its still pieces are
+  found and repainted like Clubhouse's props, neighbours together as one
+  picture (no bigger than 760 × 440), the insides of a swaying group
+  painted within it so it still sways. Whatever the Lobby moves or reads
+  by its class (`.den-m`, a clock hand, `.den-rug` …) stays drawn; pieces
+  too big (a whole wall, a floor) or too small (stars, a lit window) stay
+  drawn too, their ink thinned to the same warm line. Then a soft picture
+  on the wall (mottle, the room's falloff, each piece's shadow; none on the
+  Rooftop's open sky) and one on the floor (mottle, the wall's foot in
+  shade, each standing piece's cast shadow).
+- **Every window's view, painted** (owner, 8 Dec: like the Clubhouse's):
+  `paint/<den>.ts` paints what each den looks out on with the shared
+  brushes in `lobby-dens/scenery.ts` (sky, sun or moon, cotton clouds,
+  ridges paling with distance, pines, leafy trees): the Treehouse's hills,
+  the Dojo's garden and far peak, the Beach Hut's sea under a low sun, the
+  Snow Cabin's wood at dusk, the Space Deck's nebulae and its two planets,
+  the Rooftop's night sky (the Locker Room has no window). The view's old
+  ink scenery is wrapped in `fallback(name, …)` (`kit.ts`), shown until
+  the picture is baked and then taken out; what moves in a view (the
+  boat, the waves, the bird, the snow, a planet's clouds) stays drawn over
+  it, and drifting clouds are painted cotton inside their moving groups.
+- **The start waits for one den:** `preloadDens(den)` loads every den's
+  drawing (small) and paints the one the Lobby opens in behind the loading
+  screen. The others paint when they are wanted, never behind the player's
+  back: a den shown before it is painted shows in ink and becomes painted
+  the moment it is ready, and the picker's tiles show ink, then paint
+  (`denPreview`). A bake lays a whole den out in a hidden frame
+  (`measuringRoom`), which a screen opening at the same moment would pay
+  for (`lobby-covered.spec.ts`).
 
 - **What is painted:** a den's still surfaces, with the courts' brush
   (`courts/kit.ts` and `world-art/kit.ts`: noise texture, soft light, cast

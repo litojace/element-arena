@@ -15,7 +15,7 @@ import {
 } from "../../../packages/shared/src/lobby-dens";
 import { esc, panel, price } from "./ui/components";
 import { askConfirm, openHubPanel, type HubPanel } from "./ui/hub-panel";
-import { denArt, ownIds } from "./lobby-dens";
+import { denArt, denPreview, ownIds } from "./lobby-dens";
 import { menuIcon } from "./menu-icons";
 import { t } from "./i18n";
 
@@ -69,10 +69,17 @@ function paintThumbs(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>("[data-den-thumb]").forEach((box) => {
     if (box.firstElementChild) return;
     const id = box.dataset.denThumb as DenId;
-    void denArt(id).then(
+    void denPreview(id).then(
       (art) => {
         if (box.isConnected && !box.firstElementChild)
           box.innerHTML = ownIds(art);
+      },
+      () => {},
+    );
+    // Its painted picture once it's baked (dens paint when wanted).
+    void denArt(id).then(
+      (art) => {
+        if (box.isConnected) box.innerHTML = ownIds(art);
       },
       () => {},
     );
