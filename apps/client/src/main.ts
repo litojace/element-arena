@@ -171,7 +171,7 @@ import { stormTarget } from "./storm-twins-controls";
 import { raidTargets } from "./raid-targets";
 import { prismatailAim } from "./prismatail-controls";
 import { dreamRuneKey } from "./somnara-controls";
-import { battleMusic } from "./battle-music";
+import { battleMusic, matchMusic } from "./battle-music";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
@@ -4920,6 +4920,8 @@ function renderMenu(revealSelection = false) {
   const p = state?.players.find((p) => p.id === myId);
   const isRoom = !!p;
   const watchingRoom = !isRoom && !!watching && state?.code === watching;
+  // A room's match music downloads while it fills, not in the fight.
+  if (state && (isRoom || watchingRoom)) audio.prepare(matchMusic(state));
   // Everyone plays from the shared hub, so the game needs an account.
   // No hub without an account or a connection: the welcome screen instead.
   // Nor before the whole profile is in (skins, saved fighter, avatar): the
@@ -5438,7 +5440,7 @@ function renderBattle() {
   if (!state?.practice) document.body.classList.remove("practice-active");
   syncHubInBattle();
   if (state) {
-    audio.setTheme(battleMusic(state, myId), state.raid?.phase ?? 1);
+    audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
   }
   if (!document.body.classList.contains("battle-active")) {

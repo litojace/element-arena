@@ -1,6 +1,6 @@
 # Music
 
-The soundtrack is modern retro: each scene's original tune, played by chip-like voices with the mix a shipped game's soundtrack has, and synthesized as it plays. There are no audio files, so nothing downloads and the music starts with the first tap. The owner chose the retro set on 26 Nov 2026 (replacing the recorded orchestra), then the produced hub and PvP themes the same day after a side-by-side listen; the raid, the Spire and the results followed in the same style, which retired the plain chip voices.
+The soundtrack is recorded (owner, 8 Dec 2026): seven tracks the owner made with Gemini, one per scene, cut to loop and levelled here ("The recordings" below). The synthesized tunes this page describes after that stay in the game as the stand-in: they play while a recording downloads or decodes, where one fails, and where a browser can't decode them, so the game is never silent. Before that the soundtrack was modern retro: each scene's original tune, played by chip-like voices with the mix a shipped game's soundtrack has, and synthesized as it plays. The owner chose the retro set on 26 Nov 2026 (replacing the recorded orchestra), then the produced hub and PvP themes the same day after a side-by-side listen; the raid, the Spire and the results followed in the same style, which retired the plain chip voices.
 
 | Scene     | Tune                 | Arrangement                                                                                                                                                                                                                                      | Tempo   | Loop |
 | --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---- |
@@ -11,7 +11,53 @@ The soundtrack is modern retro: each scene's original tune, played by chip-like 
 
 Victory, defeat and draw keep their tunes (`adventure-score.ts`): a fanfare with drums, a crash and a tom fill; a falling farewell with no drums; two short phrases and a bell. The Lobby's tune plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026; the Plaza's own Fountain Square was retired). Spire floors play Skyward Steps (`battle-music.ts`).
 
-## How it is made
+## The recordings
+
+| Theme   | Plays                                                     | File                | Length                                           | Level in the mix |
+| ------- | --------------------------------------------------------- | ------------------- | ------------------------------------------------ | ---------------- |
+| lobby   | The Lobby, the Plaza and every menu                       | `music/lobby.m4a`   | 178.8 s, the whole song, looped                  | 0.427 (−7.4 dB)  |
+| pvp     | Every PvP match: duels, 2v2, free-for-all, bots, practice | `music/pvp.m4a`     | 178.7 s, the whole song, looped                  | 0.457 (−6.8 dB)  |
+| raid    | All seven raid bosses, the whole fight                    | `music/raid.m4a`    | 176.2 s, the whole song, looped                  | 0.478 (−6.4 dB)  |
+| spire   | Spire floors                                              | `music/spire.m4a`   | 179.6 s, the whole song, looped                  | 0.447 (−7.0 dB)  |
+| victory | A win, once                                               | `music/victory.m4a` | 7.5 s: from the full band's downbeat, 1.5 s fade | 0.442 (−7.1 dB)  |
+| defeat  | A loss, once                                              | `music/defeat.m4a`  | 9.6 s: the slow opening, 2.6 s fade              | 0.313 (−10.1 dB) |
+| draw    | A draw, and the end of a match you watch, once            | `music/draw.m4a`    | 5.4 s: the opening, 1.0 s fade                   | 0.432 (−7.3 dB)  |
+
+The files live in `apps/client/src/music/` and are listed in `music-files.ts`. Spectators get the draw at a match's end, as before (`battle-music.ts`). The raid plays one track for the whole fight: the synthesized raid's extra layers by boss phase are gone (owner, 8 Dec).
+
+### How they were cut
+
+The owner's Gemini files are three-minute songs with a soft intro and an ending (MP3, 192 kbps, about −12 LUFS, peaks just over 0 dBFS). The backgrounds play whole (owner, 8 Dec: Gemini's intros already bring them in softly): only the digital silence at each end is trimmed (under −60 dBFS: 0.05 to 0.1 s at the start, 0.1 to 2.5 s at the end), with a 5 ms ramp at each end so the jump from the ending back to the intro has no click. They loop as a whole (`AudioBufferSourceNode.loop` over the buffer). The results were cut where the owner asked (8 Dec): the victory from its celebratory climax, the defeat's slow opening, the draw's opening, each with a short fade.
+
+All seven are AAC in .m4a at 128 kbps, 44.1 kHz stereo (iPhone and Android play them; about 3 MB a background, 0.1 to 0.16 MB a result). Loudness, measured with ffmpeg's EBU R128 meter: the backgrounds −16.1 LUFS (true peak −1.4 to −3.5 dBTP; the Lobby through a limiter, as its AAC overshot), the results −15.0 to −15.2 LUFS (true peak −1.5 to −4.3 dBTP; the draw through a limiter).
+
+### Level in the game
+
+A recording is much denser than a synthesized tune: at the same LUFS it sits 7 to 10 dB louder through a phone's speaker range. So each carries a gain (`MUSIC_TRACKS`), set by rendering both offline in Chromium through the music bus at the default slider (35%) and its limiter, and measuring through a phone speaker's range (300 Hz to 9 kHz): the backgrounds −31.5 dB over the whole song, as loud as the synthesized Lobby, and the results a little louder, about −30 dB. Against the effects ("Volume" below), the music stays where it was: under every skill.
+
+| Theme   | Recording, phone range (dB) | Loudest 50 ms (dB) | Synthesized tune, same method (dB) |
+| ------- | --------------------------- | ------------------ | ---------------------------------- |
+| Lobby   | −31.5                       | −23.4              | −31.0 (loudest 50 ms −24.0)        |
+| PvP     | −31.5                       | −25.2              | −32.5 (−24.7)                      |
+| Raid    | −31.5                       | −24.3              | −33.4 (−26.1)                      |
+| Spire   | −31.5                       | −24.2              | −33.1 (−25.9)                      |
+| Victory | −29.9                       | −25.2              | −31.6 (−26.9)                      |
+| Defeat  | −30.0                       | −24.5              | −33.9 (−29.1)                      |
+| Draw    | −29.8                       | −22.2              | −33.1 (−26.4)                      |
+
+Recordings measured over the whole file, the synthesized backgrounds over a minute from 15 s in. A skill's loudest 50 ms at the default sliders is −21 dB and an ultimate's −16 ("Volume"): the music's loudest moments stay under both.
+
+### Starting and stopping
+
+A recorded background starts at full level at its first note: its own soft intro brings it in (owner, 8 Dec), at the first start (once the first tap unlocks the audio on an iPhone), as a match starts and back in the Lobby after a result. The theme being left fades out (a time constant of 0.25 s, 0.08 s into a result), so nothing cuts off. A result comes in within 0.12 s. The synthesized stand-in fades in over 1.1 s, as it did.
+
+### Loading and memory
+
+Only the Lobby's recording downloads at start (before the first tap; it decodes once the audio can start). A match's battle track and its three endings download and decode from its room (`audio.prepare`, `matchMusic`), so nothing loads in the fight. A theme whose recording isn't ready waits up to 0.8 s for it, then the synthesized tune plays, and a background's recording replaces it when it arrives (a result keeps its synthesized jingle). With the music slider at 0 nothing downloads. The service worker keeps the files once played (`arena-music-v1`), not in the install; their names carry a content hash.
+
+The recordings decode at 32 kHz (`DECODE_RATE`, through an `OfflineAudioContext`; a buffer plays in any context): the AAC files carry nothing above about 17 kHz, and what is between 16 and 17 kHz sits about 48 dB under the loudest band. A three-minute song then takes about 46 MB instead of 69 MB at a phone's 48 kHz. The Lobby's, the results' (about 6 MB together) and one battle track's are kept: about 98 MB at most, against 100 MB for the earlier two-minute loops at 48 kHz. Where a browser can't make a 32 kHz context, it decodes at its own rate.
+
+## How the synthesized tunes are made
 
 - **The tunes** (`adventure-score.ts`): 32 bars of melody and chords per scene, played in the form statement, answer, quieter bridge, celebratory chorus, varied answer and homecoming (48 bars); and the results' jingles.
 - **The arrangements** (`pro-score.ts`): each scene's role above, a harmony line of chord tones a third to a sixth under the tune in the big sections (`below()`), a counter-line answering in the tune's rests, grooves that change by section (and in the raid and the Spire by phase), tom fills closing each section, a crash opening the big ones and a riser through the bridge's last bar.
