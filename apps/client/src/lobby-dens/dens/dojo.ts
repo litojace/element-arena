@@ -68,6 +68,7 @@ function shoji(x: number, w: number) {
 }
 
 /** The garden through the open panel, painted (paint/dojo.ts). */
+export const DOJO_BIRD: PaintRect = { x: -4, y: -100, w: 36, h: 30 };
 export const DOJO_VIEW: PaintRect = { x: 1180, y: 192, w: 106, h: 244 };
 
 export default function dojo() {
@@ -159,7 +160,7 @@ export default function dojo() {
     )}" fill="#e07a98"/>`,
   )}
 <g transform="translate(1216 400)">${shadow(0, 2, 30, 5)}<path d="M-8 0V-30H8V0Z" fill="#a9a9a0" ${K} stroke-width="3"/><path d="M-20 -30h40l-4 -8h-32Z" fill="#a9a9a0" ${K} stroke-width="3"/><rect x="-12" y="-58" width="24" height="20" fill="#bdbdb2" ${K} stroke-width="3"/><path d="M-6 -52h12v10h-12Z" fill="${GOLD}" opacity=".8"/><path d="M-26 -58l26-16 26 16Z" fill="#a9a9a0" ${K} stroke-width="3" stroke-linejoin="round"/><circle cx="0" cy="-78" r="4" fill="#a9a9a0" ${K} stroke-width="2"/>
-<g ${moves("den-bob", -0.8)}><path d="M6 -82c0-10 8-14 15-12 7 2 8 9 6 13-2 4-8 6-15 6-4 0-6-3-6-7Z" fill="#7a5a3a" ${K} stroke-width="2.5"/><path d="M10 -78c3 3 9 4 14 0" fill="${PAPER}"/><circle cx="12" cy="-86" r="1.8" fill="${INK}"/><path d="M6 -86l-5 2 5 2" fill="${GOLD}" ${K} stroke-width="1.5"/></g></g>
+<g ${moves("den-bob", -0.8)}>${fallback("bird", `<path d="M6 -82c0-10 8-14 15-12 7 2 8 9 6 13-2 4-8 6-15 6-4 0-6-3-6-7Z" fill="#7a5a3a" ${K} stroke-width="2.5"/><path d="M10 -78c3 3 9 4 14 0" fill="${PAPER}"/><circle cx="12" cy="-86" r="1.8" fill="${INK}"/><path d="M6 -86l-5 2 5 2" fill="${GOLD}" ${K} stroke-width="1.5"/>`)}${paintSlot("bird", DOJO_BIRD)}</g></g>
 <path d="M1180 408H1286V436H1180Z" class="wo" ${K} stroke-width="3"/><path d="M1180 416h106M1180 426h106" ${K} stroke-opacity=".3" stroke-width="2"/></g>
 <rect x="1180" y="192" width="106" height="244" fill="none" ${K} stroke-width="3"/>`;
 

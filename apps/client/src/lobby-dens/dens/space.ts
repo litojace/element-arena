@@ -83,6 +83,7 @@ export const PORTS = {
   p2: [1180, 262, 96],
   p3: [1830, 262, 62],
 } as const;
+export const SKIES: PaintRect = { x: 396, y: 238, w: 148, h: 148 };
 export const WORLD: PaintRect = { x: 394, y: 236, w: 152, h: 152 };
 export const RINGED: PaintRect = { x: 1130, y: 212, w: 112, h: 112 };
 
@@ -192,7 +193,7 @@ ${P("M1030 300h50v26h-50Z", "url(#den-haz)", 3)}`;
   // The ocean world, low in the left porthole, its clouds turning.
   const WX = 470,
     WY = 312;
-  const world = `<circle cx="${WX}" cy="${WY}" r="74" fill="#3a9fd8" ${K} stroke-width="4"/><clipPath id="den-world"><circle cx="${WX}" cy="${WY}" r="72"/></clipPath><g clip-path="url(#den-world)">${paintSlot("world", WORLD)}${fallback("world", `${P(`M${WX - 60} ${WY - 30}c20-14 40-6 46 8s30 10 34 26-20 28-44 20-40-8-46-24 0-20 10-30Z`, "#5fae5a", 3)}${P(`M${WX + 20} ${WY - 60}c20 0 40 12 36 26s-20 10-30 4-24-24-6-30Z`, "#7cc46a", 3)}`)}<g class="den-m den-stream" style="--x:-148px;--t:16s">${[0, 148].map((dx) => L(`M${WX - 70 + dx} ${WY - 22}q30-20 60 0t40 10q30-12 60 4M${WX - 50 + dx} ${WY + 18}q24-14 50 0t50 0`, "#f2fbff", 10, 0.8)).join("")}</g>${F(`M${WX - 74} ${WY}a74 74 0 0 0 148 0c-20 50-128 50-148 0Z`, INK, 0.22)}${F(`M${WX - 70} ${WY - 30}a74 74 0 0 1 60-44c-30 14-50 30-60 44Z`, "#fff", 0.3)}</g><circle cx="${WX}" cy="${WY}" r="80" fill="none" stroke="${SKY}" stroke-width="5" stroke-opacity=".35"/>`;
+  const world = `<circle cx="${WX}" cy="${WY}" r="74" fill="#3a9fd8" ${K} stroke-width="4"/><clipPath id="den-world"><circle cx="${WX}" cy="${WY}" r="72"/></clipPath><g clip-path="url(#den-world)">${paintSlot("world", WORLD)}${fallback("world", `${P(`M${WX - 60} ${WY - 30}c20-14 40-6 46 8s30 10 34 26-20 28-44 20-40-8-46-24 0-20 10-30Z`, "#5fae5a", 3)}${P(`M${WX + 20} ${WY - 60}c20 0 40 12 36 26s-20 10-30 4-24-24-6-30Z`, "#7cc46a", 3)}`)}<g class="den-m den-stream" style="--x:-148px;--t:16s">${fallback("skies", [0, 148].map((dx) => L(`M${WX - 70 + dx} ${WY - 22}q30-20 60 0t40 10q30-12 60 4M${WX - 50 + dx} ${WY + 18}q24-14 50 0t50 0`, "#f2fbff", 10, 0.8)).join(""))}${paintSlot("skies", SKIES)}<g transform="translate(148 0)">${paintSlot("skies", SKIES)}</g></g>${F(`M${WX - 74} ${WY}a74 74 0 0 0 148 0c-20 50-128 50-148 0Z`, INK, 0.22)}${F(`M${WX - 70} ${WY - 30}a74 74 0 0 1 60-44c-30 14-50 30-60 44Z`, "#fff", 0.3)}</g><circle cx="${WX}" cy="${WY}" r="80" fill="none" stroke="${SKY}" stroke-width="5" stroke-opacity=".35"/>`;
   const comet = `<g class="den-m den-comet"><path d="M0 0l-90 30" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/><path d="M0 0l-50 24" stroke="${GOLD}" stroke-width="9" stroke-linecap="round" opacity=".5"/><circle r="6" fill="#fff"/></g>`;
   const ringed = (cx: number, cy: number) =>
     `<path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 1 221.2 -55.2" fill="none" ${K} stroke-width="12"/><path d="M${n(cx - 110.6)} ${n(cy + 27.6)}a114 24 -14 0 1 221.2 -55.2" fill="none" stroke="${PAPER}" stroke-width="7"/>

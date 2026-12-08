@@ -80,6 +80,28 @@ function blobUrl(data: string) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return URL.createObjectURL(new Blob([bytes], { type }));
 }
+let room: Document | undefined;
+/**
+ * A hidden page of its own where props are laid out to be measured: one
+ * frame put in once, at the loading screen. Measuring in the game's own
+ * page would add a box to its body, and the page's body :has() rules make
+ * every such change restyle the whole Lobby (lobby-covered.spec.ts).
+ */
+export function measuringRoom(): Document {
+  if (room?.body) return room;
+  const frame = document.createElement("iframe");
+  frame.setAttribute("aria-hidden", "true");
+  frame.tabIndex = -1;
+  frame.style.cssText =
+    "position:fixed;left:-99999px;top:0;width:1600px;height:720px;border:0;visibility:hidden;pointer-events:none";
+  document.body.appendChild(frame);
+  room = frame.contentDocument!;
+  room.open();
+  room.write("<!doctype html><html><body style=\"margin:0\"></body></html>");
+  room.close();
+  return room;
+}
+
 /** One prop to repaint: its markup and the density to paint it at. */
 export type BakeJob = { name: string; markup: string; dense: number };
 export type Baked = { url: string; x: number; y: number; w: number; h: number };
@@ -98,12 +120,13 @@ export async function bakeMarkups(
   scale = paintScale(),
 ): Promise<Record<string, Baked>> {
   const NS = "http://www.w3.org/2000/svg";
-  const probe = document.createElementNS(NS, "svg");
+  const doc = measuringRoom();
+  const probe = doc.createElementNS(NS, "svg");
   probe.setAttribute("aria-hidden", "true");
   probe.style.cssText =
     "position:fixed;left:-9999px;top:0;width:10px;height:10px;visibility:hidden;pointer-events:none";
   probe.innerHTML = defs + jobs.map((j) => `<g>${j.markup}</g>`).join("");
-  document.body.appendChild(probe);
+  doc.body.appendChild(probe);
   const boxes = Array.from(probe.children)
     .filter((e) => e.tagName.toLowerCase() === "g")
     .map((g) => (g as SVGGElement).getBBox());
@@ -379,7 +402,8 @@ type Run = { parent: Element; nodes: Element[]; box: DOMRect; top: Element };
  */
 export async function autoPaint(art: string, key: string, outdoor = false) {
   const NS = "http://www.w3.org/2000/svg";
-  const host = document.createElement("div");
+  const doc = measuringRoom();
+  const host = doc.createElement("div");
   host.style.cssText =
     "position:fixed;left:-99999px;top:0;width:1600px;height:720px;visibility:hidden;pointer-events:none;contain:strict";
   host.innerHTML = art;
@@ -387,7 +411,7 @@ export async function autoPaint(art: string, key: string, outdoor = false) {
   svg.setAttribute("width", "1600");
   svg.setAttribute("height", "720");
   svg.setAttribute("preserveAspectRatio", "none");
-  document.body.appendChild(host);
+  doc.body.appendChild(host);
   try {
     const rootInv = svg.getScreenCTM()!.inverse();
     const ctm = (e: Element) => (e as SVGGraphicsElement).getScreenCTM()!;
@@ -500,7 +524,7 @@ export async function autoPaint(art: string, key: string, outdoor = false) {
     runs.forEach((r, i) => {
       const b = baked[`${key}-${i}`];
       if (!b) return;
-      const img = document.createElementNS(NS, "image");
+      const img = doc.createElementNS(NS, "image");
       img.setAttribute("href", b.url);
       img.setAttribute("x", String(b.x));
       img.setAttribute("y", String(b.y));
@@ -591,7 +615,7 @@ export async function autoPaint(art: string, key: string, outdoor = false) {
       },
     });
     const layer = (name: string, y: number, h: number) => {
-      const img = document.createElementNS(NS, "image");
+      const img = doc.createElementNS(NS, "image");
       if (urls[name]) img.setAttribute("href", urls[name]);
       img.setAttribute("class", "den-paint");
       img.setAttribute("x", "-400");

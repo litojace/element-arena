@@ -153,6 +153,9 @@ export function denArt(id: DenId): Promise<string> {
  * Never fails: a den that didn't load loads when it shows.
  */
 export async function preloadDens(first?: DenId): Promise<unknown> {
+  // The hidden page where dens are measured, put in while the loading
+  // screen is up (paint-kit measuringRoom).
+  void import("./paint-kit").then((kit) => kit.measuringRoom());
   // Every drawing's code at once (small), so any den can show in ink.
   await Promise.allSettled(
     DEN_IDS.map((id) =>

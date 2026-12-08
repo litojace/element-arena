@@ -58,6 +58,7 @@ const dots = (pts: number[][], r: number) =>
 
 /** The round window's view and its drifting cloud, painted (paint/tree.ts). */
 export const TREE_VIEW: PaintRect = { x: 324, y: 194, w: 212, h: 212 };
+export const TREE_BIRD: PaintRect = { x: 450, y: 280, w: 66, h: 52 };
 export const TREE_CLOUD: PaintRect = { x: 404, y: 196, w: 100, h: 52 };
 
 export default function tree() {
@@ -163,7 +164,7 @@ ${fallback(
 )}
 <path d="M540 330c-30 4-56 14-84 34" fill="none" ${K} stroke-width="12" stroke-linecap="round"/><path d="M540 330c-30 4-56 14-84 34" fill="none" stroke="#7a5233" stroke-width="7" stroke-linecap="round"/>
 ${leaf(500, 354, 0.55, LEAF[2])}${leaf(458, 376, 0.5, LEAF[1])}${leaf(514, 326, 0.45, LEAF[3])}
-<g ${moves("den-bob", -0.6)}><g transform="translate(12 24)"><path d="M466 308c0-14 10-22 22-20 12 2 16 12 14 20-2 8-12 12-24 12-8 0-12-4-12-12Z" fill="#5aa9e6" ${K} stroke-width="3"/><path d="M472 312c4 6 16 8 24 2" fill="${PAPER}" ${K} stroke-width="2"/><path d="M466 304l-8 3 8 3" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="474" cy="300" r="2.6" fill="${INK}"/><path d="M496 302c6-2 12 0 14 4" fill="none" ${K} stroke-width="2.5"/><path d="M482 320v6M490 320v6" ${K} stroke-width="2"/></g></g>
+<g ${moves("den-bob", -0.6)}><g transform="translate(12 24)">${fallback("bird", `<path d="M466 308c0-14 10-22 22-20 12 2 16 12 14 20-2 8-12 12-24 12-8 0-12-4-12-12Z" fill="#5aa9e6" ${K} stroke-width="3"/><path d="M472 312c4 6 16 8 24 2" fill="${PAPER}" ${K} stroke-width="2"/><path d="M466 304l-8 3 8 3" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><circle cx="474" cy="300" r="2.6" fill="${INK}"/><path d="M496 302c6-2 12 0 14 4" fill="none" ${K} stroke-width="2.5"/><path d="M482 320v6M490 320v6" ${K} stroke-width="2"/>`)}${paintSlot("bird", TREE_BIRD)}</g></g>
 <path d="M352 230l40-34M368 262l70-60" stroke="#fff" stroke-opacity=".38" stroke-width="8" stroke-linecap="round"/></g>`;
   const bolts = Array.from({ length: 8 }, (_, i) => [
     cx + Math.cos((i / 8) * 6.283 + 0.39) * 117,

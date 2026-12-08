@@ -7,9 +7,18 @@
  * ringed giant's banded body. Its clouds, its rings, the moon, the comet
  * and the streaming stars stay drawn and moving over them.
  */
-import { PORTS, RINGED, WORLD } from "../dens/space";
+import { PORTS, RINGED, SKIES, WORLD } from "../dens/space";
 import type { DenPaint, DenLayer } from "../paint-kit";
-import { blob, fbm, hex, inCircle, rng, texture, type Ctx } from "../scenery";
+import {
+  blob,
+  fbm,
+  hex,
+  inCircle,
+  rng,
+  texture,
+  type Ctx,
+  loopNoise,
+} from "../scenery";
 
 const NEBULA: Record<string, [string, string]> = {
   p1: ["#ff6fb1", "#6a5cff"],
@@ -96,7 +105,7 @@ function world(c: Ctx) {
     cy = WORLD.y + 76,
     r = 73;
   inCircle(c, cx, cy, r, () => {
-    texture(c, cx - r, cy - r, r * 2, r * 2, 1, (x, y) => {
+    texture(c, cx - r, cy - r, r * 2, r * 2, 0.5, (x, y) => {
       // On the sphere: noise in its own space, squashed toward the rim.
       const dx = (x - cx) / r,
         dy = (y - cy) / r;
@@ -148,11 +157,33 @@ function ringed(c: Ctx) {
   });
 }
 
+/**
+ * The ocean world's clouds: soft wisps in two belts, repeating every 148
+ * so the strip loops as it turns (dens/space.ts), shaded like the sphere.
+ */
+function skies(c: Ctx) {
+  const cx = WORLD.x + 76,
+    cy = WORLD.y + 76;
+  texture(c, SKIES.x, SKIES.y, SKIES.w, SKIES.h, 1, (x, y) => {
+    const belt =
+      Math.exp(-(((y - (cy - 22)) / 14) ** 2)) +
+      Math.exp(-(((y - (cy + 18)) / 11) ** 2)) * 0.8 +
+      Math.exp(-(((y - (cy - 52)) / 8) ** 2)) * 0.5;
+    const n = loopNoise(x, y / 6, 148, 2.2, 91, 4);
+    const a = Math.max(0, n - 0.5) * 3 * belt;
+    // Darker toward the night side (lower right).
+    const dark = Math.max(0, (x - cx + (y - cy)) / 140);
+    const v = Math.round(250 - dark * 120);
+    return [v, v + 2, Math.min(255, v + 6), Math.min(235, a * 255)];
+  });
+}
+
 const SPACE: DenPaint = {
   "space-p1": deepSpace("p1"),
   "space-p2": deepSpace("p2"),
   "space-p3": deepSpace("p3"),
   world: { ...WORLD, dense: 2, paint: world },
   ringed: { ...RINGED, dense: 2, paint: ringed },
+  skies: { ...SKIES, dense: 2, paint: skies },
 };
 export default SPACE;

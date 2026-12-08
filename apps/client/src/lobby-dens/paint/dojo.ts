@@ -6,9 +6,19 @@
  * gravel and a low bamboo fence. The stone lantern, its bird, the veranda
  * and the drifting petals stay drawn over it.
  */
-import { DOJO_VIEW } from "../dens/dojo";
+import { DOJO_BIRD, DOJO_VIEW } from "../dens/dojo";
 import type { DenPaint } from "../paint-kit";
-import { blob, fbm, hex, ridge, rng, sky, texture, type Ctx } from "../scenery";
+import {
+  blob,
+  fbm,
+  hex,
+  ridge,
+  rng,
+  sky,
+  texture,
+  type Ctx,
+  perched,
+} from "../scenery";
 
 function view(c: Ctx) {
   const { x, y, w } = DOJO_VIEW;
@@ -125,5 +135,10 @@ function view(c: Ctx) {
 
 const DOJO: DenPaint = {
   view: { ...DOJO_VIEW, dense: 2, paint: view },
+  bird: {
+    ...DOJO_BIRD,
+    dense: 3,
+    paint: (c) => perched(c, 14, -80, 0.65, "#7a5a3a", "#eadcc4", "#e0a030"),
+  },
 };
 export default DOJO;

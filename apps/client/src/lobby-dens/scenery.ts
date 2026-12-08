@@ -238,3 +238,141 @@ export function inCircle(
   draw();
   c.restore();
 }
+
+/**
+ * Noise that repeats every `period` along x (for a strip that loops as it
+ * slides: foam, a planet's clouds), varying freely along y.
+ */
+export function loopNoise(
+  x: number,
+  y: number,
+  period: number,
+  ring: number,
+  seed: number,
+  octaves = 4,
+) {
+  const a = (x / period) * Math.PI * 2;
+  return fbm(
+    Math.cos(a) * ring + y * 0.37,
+    Math.sin(a) * ring + y * 0.61,
+    seed,
+    octaves,
+  );
+}
+
+/**
+ * A slender bird seen from the side, sitting: a tapered body, a small head,
+ * a fine beak, a long tail, lit on its upper side. Faces left; `s` scales.
+ */
+export function perched(
+  c: Ctx,
+  x: number,
+  y: number,
+  s: number,
+  back: string,
+  belly: string,
+  beak: string,
+) {
+  c.save();
+  c.translate(x, y);
+  c.scale(s, s);
+  // Tail, then body, then head.
+  c.beginPath();
+  c.moveTo(10, -2);
+  c.quadraticCurveTo(20, 0, 27, 5);
+  c.lineTo(25, 7);
+  c.quadraticCurveTo(18, 4, 9, 3);
+  c.closePath();
+  c.fillStyle = back;
+  c.fill();
+  c.beginPath();
+  c.moveTo(-8, -4);
+  c.bezierCurveTo(-6, -11, 6, -11, 12, -3);
+  c.bezierCurveTo(10, 4, 0, 7, -6, 3);
+  c.closePath();
+  c.fillStyle = belly;
+  c.fill();
+  c.beginPath();
+  c.moveTo(-8, -4);
+  c.bezierCurveTo(-5, -11, 7, -11, 12, -3);
+  c.bezierCurveTo(6, -4, -2, -4, -8, -4);
+  c.closePath();
+  c.fillStyle = back;
+  c.fill();
+  // The wing, a darker sweep over the back.
+  c.beginPath();
+  c.moveTo(-2, -6);
+  c.quadraticCurveTo(8, -8, 16, -1);
+  c.quadraticCurveTo(7, -2, -1, -2);
+  c.closePath();
+  c.fillStyle = "rgba(20,30,50,.28)";
+  c.fill();
+  c.beginPath();
+  c.arc(-9, -8, 4.2, 0, Math.PI * 2);
+  c.fillStyle = back;
+  c.fill();
+  c.beginPath();
+  c.moveTo(-13, -8.5);
+  c.lineTo(-17.5, -7.5);
+  c.lineTo(-13, -6.6);
+  c.closePath();
+  c.fillStyle = beak;
+  c.fill();
+  c.beginPath();
+  c.arc(-10.2, -8.8, 0.9, 0, Math.PI * 2);
+  c.fillStyle = "#1a1a1f";
+  c.fill();
+  c.fillStyle = "rgba(255,255,255,.35)";
+  c.beginPath();
+  c.ellipse(-3, -8, 5, 1.4, -0.2, 0, Math.PI * 2);
+  c.fill();
+  // Fine legs.
+  c.strokeStyle = "#5a4a3a";
+  c.lineWidth = 0.8;
+  c.beginPath();
+  c.moveTo(0, 4);
+  c.lineTo(-1, 9);
+  c.moveTo(3, 4);
+  c.lineTo(3, 9);
+  c.stroke();
+  c.restore();
+}
+
+/** A gull gliding: long tapered wings in a shallow M, a white body. */
+export function gull(c: Ctx, x: number, y: number, s: number, tilt = 0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(tilt);
+  c.scale(s, s);
+  const wing = (dir: number) => {
+    c.beginPath();
+    c.moveTo(0, 0);
+    c.quadraticCurveTo(dir * 6, -6, dir * 13, -4);
+    c.quadraticCurveTo(dir * 18, -3, dir * 24, 1);
+    c.quadraticCurveTo(dir * 17, -1, dir * 12, 0);
+    c.quadraticCurveTo(dir * 6, 1, 0, 2);
+    c.closePath();
+    c.fillStyle = "#f4f6fa";
+    c.fill();
+    c.beginPath();
+    c.moveTo(dir * 18, -2.6);
+    c.quadraticCurveTo(dir * 21, -2, dir * 24, 1);
+    c.quadraticCurveTo(dir * 20, -0.5, dir * 17, -1);
+    c.closePath();
+    c.fillStyle = "#3a4250";
+    c.fill();
+    c.beginPath();
+    c.moveTo(dir * 2, 1.4);
+    c.quadraticCurveTo(dir * 8, 0.6, dir * 14, -0.6);
+    c.strokeStyle = "rgba(120,135,160,.6)";
+    c.lineWidth = 0.7;
+    c.stroke();
+  };
+  wing(-1);
+  wing(1);
+  c.beginPath();
+  c.ellipse(0, 1, 2.2, 3.2, 0, 0, Math.PI * 2);
+  c.fillStyle = "#ffffff";
+  c.fill();
+  c.restore();
+}
