@@ -149,12 +149,13 @@ function walkRight(page: Page, ms: number) {
   );
 }
 /**
- * A walk a starved runner drew too little of to judge: a frame of the walk
- * came over half a second late (the walk then has no stretches to measure,
- * and past a second the browser itself walks you less than the time that
- * passed), or it hardly moved. Another walk is measured in its place.
+ * A walk a starved runner drew too little of to judge: a frame of it came
+ * a second late (past a second the browser itself walks you less than the
+ * time that passed), or it hardly moved. Another walk is measured in its
+ * place. (CI's runner draws the first frame of every walk 0.65-0.8 s late:
+ * the browser walks you through all of that, and the pace reads 1.)
  */
-const starved = (w: Walk) => w.longest > 500 || w.walked < 120;
+const starved = (w: Walk) => w.longest > 950 || w.walked < 120;
 /** A steady walk that ends where the server ends it. */
 function steady(w: Walk, all: string) {
   expect(w.walked, all).toBeGreaterThan(120);
