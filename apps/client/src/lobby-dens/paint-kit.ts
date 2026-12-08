@@ -433,6 +433,17 @@ export async function autoPaint(art: string, key: string, outdoor = false) {
           close();
           continue;
         }
+        // A piece the Lobby finds by its class (what stands on the floor,
+        // the floor itself) keeps its group: its insides are painted.
+        if (
+          tag === "g" &&
+          (e.classList.contains("den-prop") ||
+            e.classList.contains("den-ground"))
+        ) {
+          close();
+          walk(e, t);
+          continue;
+        }
         if (holdsLive(e)) {
           close();
           // A moving group of still pieces (a flag, a leaf): its insides
