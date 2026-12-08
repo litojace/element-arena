@@ -6,7 +6,7 @@
  * gravel and a low bamboo fence. The stone lantern, its bird, the veranda
  * and the drifting petals stay drawn over it.
  */
-import { DOJO_BIRD, DOJO_VIEW } from "../dens/dojo";
+import { DOJO_BIRD, DOJO_PETAL, DOJO_VIEW } from "../dens/dojo";
 import type { DenPaint } from "../paint-kit";
 import {
   blob,
@@ -133,6 +133,47 @@ function view(c: Ctx) {
   blob(c, 1262, 404, 30, 4, hex("#3d5a30"), 0.35);
 }
 
+/**
+ * A cherry petal (dens/dojo.ts PETAL): the notched oval, near white at its
+ * base to pink at its tip, a soft deeper edge and a faint vein, lit from
+ * the upper left. The pale one is the blossom's lightest pink.
+ */
+function petal(pale: boolean) {
+  return (c: Ctx) => {
+    const shape = () => {
+      c.beginPath();
+      c.moveTo(0, 9);
+      c.bezierCurveTo(-6.5, 5, -7.5, -3.5, -3.2, -8.6);
+      c.lineTo(0, -6);
+      c.lineTo(3.2, -8.6);
+      c.bezierCurveTo(7.5, -3.5, 6.5, 5, 0, 9);
+      c.closePath();
+    };
+    shape();
+    const g = c.createLinearGradient(0, 9, 0, -8.6);
+    g.addColorStop(0, pale ? "#fffafb" : "#fff1f5");
+    g.addColorStop(0.55, pale ? "#fde3ea" : "#f8c7d6");
+    g.addColorStop(1, pale ? "#f8c7d6" : "#f2a9c0");
+    c.fillStyle = g;
+    c.fill();
+    c.save();
+    c.clip();
+    blob(c, -2.6, -1.5, 3.2, 4.6, [255, 255, 255], 0.45);
+    blob(c, 4, 3, 3, 5, hex("#e98fae"), 0.25);
+    c.restore();
+    c.strokeStyle = "rgba(233,143,174,.55)";
+    c.lineWidth = 0.6;
+    c.beginPath();
+    c.moveTo(0, 7.6);
+    c.quadraticCurveTo(-0.4, 2, 0, -4);
+    c.stroke();
+    shape();
+    c.strokeStyle = "rgba(233,143,174,.8)";
+    c.lineWidth = 0.55;
+    c.stroke();
+  };
+}
+
 const DOJO: DenPaint = {
   view: { ...DOJO_VIEW, dense: 2, paint: view },
   bird: {
@@ -140,5 +181,7 @@ const DOJO: DenPaint = {
     dense: 3,
     paint: (c) => perched(c, 14, -80, 0.65, "#7a5a3a", "#eadcc4", "#e0a030"),
   },
+  petal: { ...DOJO_PETAL, dense: 8, paint: petal(false) },
+  "petal-pale": { ...DOJO_PETAL, dense: 8, paint: petal(true) },
 };
 export default DOJO;
