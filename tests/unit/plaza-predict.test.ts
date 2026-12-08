@@ -374,6 +374,205 @@ describe("snapshots that miss a slow input", () => {
   });
 });
 
+describe("walking off after standing a while", () => {
+  /** Stand for `rest` ms on a stop, then walk right at 240 px/s; returns
+   * what the first snapshot after the start says (the server hasn't the new
+   * stick yet: it still answers with the stop). */
+  function start(rest: number) {
+    const p = new PlazaPrediction();
+    const stop = p.send(0);
+    for (let t = 0; t <= rest; t += 16) p.record(t, 500, 500);
+    p.send(rest);
+    // 120 ms into the walk (a network trip on a phone).
+    let x = 500;
+    for (let t = rest + 16; t <= rest + 120; t += 16) {
+      x += 240 * 0.016;
+      p.record(t, x, 500);
+    }
+    // The server, a moment before your stick reaches it: still on the stop.
+    const r = p.server({ x: 500, y: 500 }, [stop, rest - 30], { x, y: 500 });
+    return { r, back: p.ease(1), walked: x - 500 };
+  }
+
+  it("doesn't draw you back to where you stood (the rubber band)", () => {
+    // Stood for 10 s: the stop was sent long before `keepMs`.
+    expect(10_000).toBeGreaterThan(PLAZA_PREDICT.keepMs);
+    const { r, back, walked } = start(10_000);
+    expect(walked).toBeGreaterThan(25);
+    // Compared with where you were then (standing), not where you are now.
+    expect(r.err).toBeLessThan(1);
+    expect(back).toEqual({ x: 0, y: 0 });
+  });
+
+  it("is the same after a short rest and after a long one", () => {
+    const short = start(1000),
+      long = start(60_000);
+    expect(long.r.err).toBeCloseTo(short.r.err, 6);
+    expect(long.back).toEqual(short.back);
+  });
+
+  it("forgets the numbers the server has gone past, and no others", () => {
+    const p = new PlazaPrediction();
+    const numbers: number[] = [];
+    for (let t = 0; t < 20_000; t += 50) {
+      numbers.push(p.send(t));
+      p.record(t, t / 10, 0);
+      // The server answers a few inputs behind.
+      if (numbers.length > 4)
+        p.server({ x: 0, y: 0 }, [numbers.at(-4)!, 0], { x: 0, y: 0 });
+    }
+    // Twenty seconds of sticks: a handful are remembered, not 400.
+    const kept = (p as unknown as { sentAt: Map<number, number> }).sentAt;
+    expect(kept.size).toBeLessThanOrEqual(5);
+    expect(kept.has(numbers.at(-4)!)).toBe(true);
+    expect(kept.has(numbers.at(-1)!)).toBe(true);
+  });
+
+  it("keeps a bounded list when the server never answers", () => {
+    const p = new PlazaPrediction();
+    for (let t = 0; t < 200_000; t += 50) {
+      p.send(t);
+      p.record(t, 0, 0);
+    }
+    const kept = (p as unknown as { sentAt: Map<number, number> }).sentAt;
+    expect(kept.size).toBeLessThanOrEqual(PLAZA_PREDICT.remember);
+  });
+});
+
+describe("a snapshot of a moment the browser hasn't stepped to", () => {
+  /** Walking right at 240 px/s from x = 0, stick sent at t = 0. */
+  const walkTo = (p: PlazaPrediction, from: number, to: number) => {
+    for (let t = from; t <= to; t += 16) p.record(t, (t * 240) / 1000, 0);
+  };
+
+  it("waits for the frame that walks you there (a long frame's snapshots)", () => {
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    walkTo(p, 0, 992);
+    const me = { x: (992 * 240) / 1000, y: 0 };
+    // A 600 ms frame is about to run: the snapshots that came meanwhile
+    // show you up to 500 ms past the last step, where the server has you.
+    const r = p.server({ x: (1500 * 240) / 1000, y: 0 }, [s, 1500], me);
+    expect(r.stale).toBe(true);
+    // Nothing is owed: it used to read as 120 px ahead and draw you on.
+    expect(p.ease(1)).toEqual({ x: 0, y: 0 });
+    expect(p.caughtUp(me)).toBeUndefined();
+    // The frame's steps reach that moment: now it is compared, and agrees.
+    walkTo(p, 1008, 1600);
+    const late = p.caughtUp({ x: (1600 * 240) / 1000, y: 0 });
+    expect(late?.stale).toBeUndefined();
+    expect(late!.err).toBeLessThan(1);
+    expect(p.ease(1)).toEqual({ x: 0, y: 0 });
+    // Once judged, it is gone.
+    expect(p.caughtUp(me)).toBeUndefined();
+  });
+
+  it("still corrects you when the server really has you elsewhere", () => {
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    walkTo(p, 0, 992);
+    // The server stopped you 30 px short at that moment (a bump).
+    const srv = { x: (1200 * 240) / 1000 - 30, y: 0 };
+    expect(p.server(srv, [s, 1200], { x: 238, y: 0 }).stale).toBe(true);
+    walkTo(p, 1008, 1300);
+    const late = p.caughtUp({ x: 312, y: 0 });
+    expect(late!.err).toBeCloseTo(30, 0);
+    expect(p.ease(1).x).toBeCloseTo(-30 * (1 - Math.exp(-10)), 1);
+  });
+
+  it("judges the newest one it has reached, and keeps the later ones", () => {
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    walkTo(p, 0, 992);
+    const at = (ms: number, off = 0) => ({ x: (ms * 240) / 1000 + off, y: 0 });
+    // Three came during one long frame; the second is 20 px off.
+    for (const [ms, off] of [
+      [1100, 0],
+      [1300, 20],
+      [1500, 0],
+    ])
+      expect(p.server(at(ms, off), [s, ms], at(992)).stale).toBe(true);
+    // Stepped past the first two: the second is the one that counts.
+    walkTo(p, 1008, 1360);
+    expect(p.caughtUp(at(1360))!.err).toBeCloseTo(20, 0);
+    // The third is still to come, and comes.
+    expect(p.caughtUp(at(1360))).toBeUndefined();
+    walkTo(p, 1376, 1504);
+    expect(p.caughtUp(at(1504))!.err).toBeLessThan(1);
+    expect(p.caughtUp(at(1504))).toBeUndefined();
+  });
+
+  it("is still judged when every snapshot shows a moment ahead of you", () => {
+    // After a slow packet the server plays at its moment, its snapshots can
+    // run ahead of the browser's clock for a whole walk: each must have its
+    // turn, not be dropped for the next one.
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    const at = (ms: number) => ({ x: (ms * 240) / 1000, y: 0 });
+    let judged = 0;
+    for (let t = 0; t <= 3000; t += 16) {
+      p.record(t, at(t).x, 0);
+      // One every 100 ms, each 250 ms ahead of the browser's last step.
+      if (t % 96 === 0) p.server(at(t + 250), [s, t + 250], at(t));
+      const r = p.caughtUp(at(t));
+      if (r) {
+        judged++;
+        expect(r.err).toBeLessThan(1);
+      }
+    }
+    expect(judged).toBeGreaterThan(20);
+  });
+
+  it("a newer snapshot takes the place of the ones waiting", () => {
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    walkTo(p, 0, 992);
+    p.server({ x: 999, y: 0 }, [s, 1200], { x: 238, y: 0 });
+    // One the browser can compare at once: the waiting one is dropped.
+    const r = p.server({ x: (900 * 240) / 1000, y: 0 }, [s, 900], {
+      x: 238,
+      y: 0,
+    });
+    expect(r.stale).toBeUndefined();
+    expect(r.err).toBeLessThan(1);
+    walkTo(p, 1008, 1300);
+    expect(p.caughtUp({ x: 312, y: 0 })).toBeUndefined();
+  });
+});
+
+describe("a snapshot from a clock that has parted from the browser's", () => {
+  it("is judged at once after the frame's steps, not kept waiting for good", () => {
+    // A page whose clock was moved on eleven minutes (a test does this; a
+    // device that slept could): the server answers with a moment the
+    // browser's clock will not reach. You were moved meanwhile (a teleport):
+    // the snapshot must still take you there.
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    for (let t = 0; t <= 1000; t += 16) p.record(t, 500, 500);
+    const me = { x: 500, y: 500 };
+    expect(p.server({ x: 1745, y: 520 }, [s, 660_000], me).stale).toBe(true);
+    // The frame steps (to the present): still eleven minutes ahead.
+    p.record(1016, 500, 500);
+    const r = p.caughtUp(me);
+    expect(r?.snap).toBe(true);
+    expect(r).toMatchObject({ x: 1745, y: 520 });
+    expect(p.caughtUp(me)).toBeUndefined();
+  });
+
+  it("but one within the server's rewind of the browser still waits", () => {
+    const p = new PlazaPrediction();
+    const s = p.send(0);
+    for (let t = 0; t <= 1000; t += 16) p.record(t, (t * 240) / 1000, 0);
+    const me = { x: 240, y: 0 };
+    // 350 ms ahead (a slow packet the server played at its moment).
+    p.server({ x: (1350 * 240) / 1000, y: 0 }, [s, 1350], me);
+    p.record(1016, (1016 * 240) / 1000, 0);
+    expect(p.caughtUp(me)).toBeUndefined();
+    for (let t = 1032; t <= 1360; t += 16) p.record(t, (t * 240) / 1000, 0);
+    expect(p.caughtUp(me)!.err).toBeLessThan(1);
+  });
+});
+
 describe("your walker against the server over a bumpy connection", () => {
   /**
    * Laps of the dash track, dashing every second and jumping now and then,
