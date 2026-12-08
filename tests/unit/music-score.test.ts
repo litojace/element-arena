@@ -25,20 +25,6 @@ it("provides distinct complete original scores with valid pitches and envelopes"
       expect(scores[i], `${themes[i]} vs ${themes[j]}`).not.toEqual(scores[j]);
   expect(noteHz("A4")).toBe(440);
 });
-it("intensifies the final raid and Spire phases with additional percussion", () => {
-  for (const theme of ["raid", "spire"] as MusicTheme[]) {
-    const count = (phase: number) =>
-      Array.from({ length: 16 }, (_, s) => scoreStep(theme, s, phase))
-        .flat()
-        .filter((n) =>
-          ["pro-kick", "pro-snare", "pro-hat", "pro-ohat"].includes(
-            n.instrument,
-          ),
-        ).length;
-    expect(count(3), theme).toBeGreaterThan(count(2));
-    expect(count(2), theme).toBeGreaterThan(count(1));
-  }
-});
 
 it("plays a longer arrangement with a quieter breakdown and a return to the groove", () => {
   for (const theme of ["lobby", "pvp", "raid", "spire"] as MusicTheme[]) {

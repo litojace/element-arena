@@ -2,12 +2,12 @@
 
 The soundtrack is recorded (owner, 8 Dec 2026): seven tracks the owner made with Gemini, one per scene, cut to loop and levelled here ("The recordings" below). The synthesized tunes this page describes after that stay in the game as the stand-in: they play while a recording downloads or decodes, where one fails, and where a browser can't decode them, so the game is never silent. Before that the soundtrack was modern retro: each scene's original tune, played by chip-like voices with the mix a shipped game's soundtrack has, and synthesized as it plays. The owner chose the retro set on 26 Nov 2026 (replacing the recorded orchestra), then the produced hub and PvP themes the same day after a side-by-side listen; the raid, the Spire and the results followed in the same style, which retired the plain chip voices.
 
-| Scene     | Tune                 | Arrangement                                                                                                                                                                                                                                      | Tempo   | Loop |
-| --------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------- | ---- |
-| Hub       | Pocket Parade        | A friendly town theme with a wide lead and glides, a counter-line, pad, plucked arpeggios through the delay, a syncopated bass that ducks under the kick, a gentle intro and a riser into the chorus                                             | 112 BPM | 1:43 |
-| PvP       | Hopscotch Heroes     | A fight with a driving ducked bass, four-on-the-floor in the chorus, a harmony line, arpeggio shimmer and tom fills                                                                                                                              | 148 BPM | 1:18 |
-| Boss raid | Big Friendly Trouble | A boss that gets fiercer as it weakens: phase 1 is bass and kick, 2 adds the snare, an alarm of plucked sixteenths and a chord stab, 3 a four-on-the-floor kick, sixteenth hats, a harmony line, a bell an octave up and a riser every four bars | 132 BPM | 1:27 |
-| Spire     | Skyward Steps        | A climb: plucked eighths rising up the chord and over the top through the delay, a bell in the bridge, drums and a shaker that grow with the phase                                                                                               | 132 BPM | 1:27 |
+| Scene     | Tune                 | Arrangement                                                                                                                                                                                          | Tempo   | Loop |
+| --------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---- |
+| Hub       | Pocket Parade        | A friendly town theme with a wide lead and glides, a counter-line, pad, plucked arpeggios through the delay, a syncopated bass that ducks under the kick, a gentle intro and a riser into the chorus | 112 BPM | 1:43 |
+| PvP       | Hopscotch Heroes     | A fight with a driving ducked bass, four-on-the-floor in the chorus, a harmony line, arpeggio shimmer and tom fills                                                                                  | 148 BPM | 1:18 |
+| Boss raid | Big Friendly Trouble | A boss fight: bass and kick, hats, a bell through the bridge (its growing phases went with the recordings, 8 Dec)                                                                                    | 132 BPM | 1:27 |
+| Spire     | Skyward Steps        | A climb: plucked eighths rising up the chord and over the top through the delay, a bell in the bridge, kick, snare and hats                                                                          | 132 BPM | 1:27 |
 
 Victory, defeat and draw keep their tunes (`adventure-score.ts`): a fanfare with drums, a crash and a tom fill; a falling farewell with no drums; two short phrases and a bell. The Lobby's tune plays across the hub, the Plaza included, so going between them doesn't restart it (owner, 26 Nov 2026; the Plaza's own Fountain Square was retired). Spire floors play Skyward Steps (`battle-music.ts`).
 
@@ -60,7 +60,7 @@ The recordings decode at 32 kHz (`DECODE_RATE`, through an `OfflineAudioContext`
 ## How the synthesized tunes are made
 
 - **The tunes** (`adventure-score.ts`): 32 bars of melody and chords per scene, played in the form statement, answer, quieter bridge, celebratory chorus, varied answer and homecoming (48 bars); and the results' jingles.
-- **The arrangements** (`pro-score.ts`): each scene's role above, a harmony line of chord tones a third to a sixth under the tune in the big sections (`below()`), a counter-line answering in the tune's rests, grooves that change by section (and in the raid and the Spire by phase), tom fills closing each section, a crash opening the big ones and a riser through the bridge's last bar.
+- **The arrangements** (`pro-score.ts`): each scene's role above, a harmony line of chord tones a third to a sixth under the tune in the big sections (`below()`), a counter-line answering in the tune's rests, grooves that change by section, tom fills closing each section, a crash opening the big ones and a riser through the bridge's last bar.
 - **The voices** (`pro-synth.ts`): leads of two pulse waves a few cents apart and spread left and right, with a filter envelope, delayed vibrato and glides into long notes; a pad of three detuned saws; plucked pulses for arpeggios; a bass of a sub sine and a filtered pulse (bite a phone can play); an FM bell; a synthesized kit (kick, snare, hats, shaker, toms, crash) and a noise riser.
 - **The mix**: a plate-like reverb (a 2.2 s impulse made once per audio context), a dotted-eighth ping-pong delay, the pads and bass ducking under each kick (sidechain), and a bus with a low cut, a presence lift at 3 kHz, air above 8 kHz and gentle glue compression. Where a browser lacks a compressor, a convolver or custom waves, that part is left out, not the music (pulse voices fall back to squares).
 
@@ -70,23 +70,21 @@ The volume, mute, background-page handling and theme crossfades are as before (`
 
 Each theme carries a trim (`PRO_GAIN`), set by rendering it offline in Chromium through the game's music bus and limiter at the default slider and measuring it through a phone speaker's range (300 Hz to 9 kHz). The backgrounds are measured over a minute once the limiter has settled, the results over the whole jingle. Each sits within about 1 dB of the chip version it replaced, so no scene got noticeably louder or quieter on a phone:
 
-| Theme          | Phone range (dB) | Chip it replaced (dB) | Peak (dBFS) |
-| -------------- | ---------------- | --------------------- | ----------- |
-| Hub            | −33.2            | −34.3                 | −3.8        |
-| PvP            | −34.2            | −33.8                 | −4.5        |
-| Raid, phase 1  | −35.2            | −35.1                 | −5.5        |
-| Raid, phase 3  | −33.9            | −34.4                 | −4.0        |
-| Spire, phase 1 | −34.6            | −35.2                 | −6.5        |
-| Spire, phase 3 | −34.4            | not measured          | −4.3        |
-| Victory        | −33.7            | −34.3                 | −13.3       |
-| Defeat         | −37.3            | −37.2                 | −17.4       |
-| Draw           | −37.0            | −36.9                 | −15.7       |
+| Theme   | Phone range (dB) | Chip it replaced (dB) | Peak (dBFS) |
+| ------- | ---------------- | --------------------- | ----------- |
+| Hub     | −33.2            | −34.3                 | −3.8        |
+| PvP     | −34.2            | −33.8                 | −4.5        |
+| Raid    | −35.2            | −35.1                 | −5.5        |
+| Spire   | −34.6            | −35.2                 | −6.5        |
+| Victory | −33.7            | −34.3                 | −13.3       |
+| Defeat  | −37.3            | −37.2                 | −17.4       |
+| Draw    | −37.0            | −36.9                 | −15.7       |
 
 Against the chip versions the stereo width is up 6 to 11 dB (side against mid), and the energy from 2 to 6 kHz is up from 3–7% to 8–18% in the backgrounds and the victory; the defeat and the draw stay soft (about 2%). How loud it all plays is set in `audio.ts`; see "Volume" below.
 
 ### Keeping it light on older phones
 
-The music shares the phone with the battle. Each note is a handful of Web Audio nodes, released when it ends; the reverb, delay and bus are made once per theme. Counted over each loop: the hub creates about 130 nodes a second, PvP 180 (its busiest bar 290), the raid's phases 1, 2 and 3 about 105, 180 and 240 (busiest bar 270) and the Spire 130 to 180. The raid's third phase moves its plucks from sixteenths to eighths, where the hats already carry the sixteenths, so the busiest phase stays within what the PvP chorus already asks.
+The music shares the phone with the battle. Each note is a handful of Web Audio nodes, released when it ends; the reverb, delay and bus are made once per theme. Counted over each loop: the hub creates about 130 nodes a second, PvP 180 (its busiest bar 290), the raid about 105 and the Spire about 130. (Before 8 Dec the raid and the Spire grew by phase, to 240 and 180.)
 
 ## Volume
 

@@ -10,9 +10,9 @@ import { ProSynth } from "../../apps/client/src/pro-synth";
 import { noteHz } from "../../apps/client/src/audio";
 
 const SCENES: BackgroundTheme[] = ["lobby", "pvp", "raid", "spire"];
-const loop = (theme: BackgroundTheme, phase = 1) =>
+const loop = (theme: BackgroundTheme) =>
   Array.from({ length: MUSIC_LOOP_STEPS }, (_, s) =>
-    scoreStep(theme, s, phase),
+    scoreStep(theme, s),
   ).flat();
 /** The notes of one 16-step bar of a theme's loop. */
 const bar = (theme: BackgroundTheme, b: number) =>
@@ -23,13 +23,9 @@ const ending = (theme: "victory" | "defeat" | "draw") =>
   ).flat();
 
 describe("the produced soundtrack", () => {
-  it("plays only the produced voices, with real pitches, in every scene and phase", () => {
+  it("plays only the produced voices, with real pitches, in every scene", () => {
     const scores = [
       ...SCENES.map((t) => loop(t)),
-      loop("raid", 2),
-      loop("raid", 3),
-      loop("spire", 2),
-      loop("spire", 3),
       ...(["victory", "defeat", "draw"] as const).map(ending),
     ];
     for (const notes of scores) {
@@ -58,7 +54,7 @@ describe("the produced soundtrack", () => {
       expect(has("pro-tom").length).toBeGreaterThan(0);
       expect(has("pro-crash").length).toBeGreaterThan(0);
       // The kick and the pad and bass it ducks are all there.
-      // (The raid's plucked arpeggios come in with its second phase.)
+      // (The raid has no plucked arpeggios.)
       for (const i of ["pro-kick", "pro-pad", "pro-bass", "pro-pluck"])
         if (theme !== "raid" || i !== "pro-pluck")
           expect(has(i).length, `${theme} ${i}`).toBeGreaterThan(0);
@@ -87,21 +83,6 @@ describe("each scene's role", () => {
         n.instrument,
       ),
     ).length;
-  it("grows the raid and the Spire with the fight's phase", () => {
-    for (const theme of ["raid", "spire"] as const) {
-      const [one, two, three] = [1, 2, 3].map((p) => loop(theme, p));
-      expect(drums(two), theme).toBeGreaterThan(drums(one));
-      expect(drums(three), theme).toBeGreaterThan(drums(two));
-      expect(three.length, theme).toBeGreaterThan(one.length);
-    }
-    // The boss's first phase has no snare yet; the third has a four-on-the-floor kick.
-    const kicks = (p: number) =>
-      loop("raid", p).filter((n) => n.instrument === "pro-kick").length;
-    expect(
-      loop("raid", 1).filter((n) => n.instrument === "pro-snare").length,
-    ).toBe(0);
-    expect(kicks(3)).toBeGreaterThan(2 * kicks(1));
-  });
   it("gives every scene its own arrangement and a fight a busier kit than the hub", () => {
     const sigs = SCENES.map((t) => JSON.stringify(loop(t).slice(0, 300)));
     expect(new Set(sigs).size).toBe(SCENES.length);

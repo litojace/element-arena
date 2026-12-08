@@ -62,11 +62,7 @@ export const MUSIC_BPM: Record<MusicTheme, number> = {
 export const MUSIC_LOOP_STEPS = ADVENTURE_LOOP_STEPS;
 
 /** Each scene's notes for one sixteenth-note step of its loop. */
-export function scoreStep(
-  theme: MusicTheme,
-  step: number,
-  phase = 1,
-): ScoreNote[] {
+export function scoreStep(theme: MusicTheme, step: number): ScoreNote[] {
   if (isResultTheme(theme)) return proResultStep(theme, step, MUSIC_BPM[theme]);
-  return proStep(theme, step, MUSIC_BPM[theme], phase);
+  return proStep(theme, step, MUSIC_BPM[theme]);
 }
