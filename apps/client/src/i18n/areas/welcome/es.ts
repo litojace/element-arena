@@ -230,7 +230,7 @@ const lines: Lines<typeof welcome> = {
     "Batallas en tiempo real entre luchadores elementales. Esta es toda la idea.",
   "welcome.help.win.title": "Gana la partida",
   "welcome.help.win.text":
-    "Una partida es al mejor de {bestOf}: el primer lado en ganar {rounds} rondas se la lleva. Una ronda dura hasta {minutes} minutos.",
+    "Un duelo o un 2v2 es al mejor de {bestOf}: el primer lado en ganar {rounds} rondas se la lleva. En el todos contra todos gana quien llegue primero a {rounds} rondas, cueste las rondas que cueste. Una ronda dura hasta {minutes} minutos.",
   "welcome.help.play.title": "Presiona JUGAR",
   "welcome.help.play.text":
     "JUGAR inicia el modo de la barra de arriba. Partida rápida busca a otro jugador, o te ofrece un bot de práctica si no hay nadie.",

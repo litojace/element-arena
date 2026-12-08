@@ -225,7 +225,7 @@ const lines: Lines<typeof welcome> = {
     "Đấu thời gian thực giữa các tướng nguyên tố. Toàn bộ ý tưởng đây nè.",
   "welcome.help.win.title": "Thắng trận",
   "welcome.help.win.text":
-    "Mỗi trận đánh BO{bestOf}: bên nào thắng {rounds} hiệp trước là thắng. Một hiệp dài tối đa {minutes} phút.",
+    "Solo hay 2v2 đánh BO{bestOf}: bên nào thắng {rounds} hiệp trước là thắng. Hỗn chiến thì ai chạm {rounds} hiệp thắng trước là thắng, đánh bao nhiêu hiệp cũng được. Một hiệp dài tối đa {minutes} phút.",
   "welcome.help.play.title": "Bấm CHƠI",
   "welcome.help.play.text":
     "CHƠI mở chế độ trên thanh phía trên nó. Đấu nhanh tìm người chơi khác, hoặc mời bạn đấu bot tập nếu chưa có ai.",

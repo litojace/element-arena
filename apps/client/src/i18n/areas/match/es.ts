@@ -115,6 +115,7 @@ const lines: Lines<typeof match> = {
   "match.hud.exArmed": "EX LISTO",
   "match.hud.practice": "PRÁCTICA LIBRE",
   "match.hud.overtime": "TIEMPO EXTRA",
+  "match.hud.firstTo": "PRIMERO A {n}",
   "match.hud.ring": "EL ANILLO SE CIERRA · QUÉDATE DENTRO",
   "match.hud.live": "EN VIVO · {arena}",
   "match.hud.raid": "Raid",

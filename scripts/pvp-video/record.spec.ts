@@ -226,9 +226,13 @@ test("pvp round", async ({ browser }) => {
         : FILM
       : WIDE,
   });
-  await page.evaluate((snaps) => {
-    (window as any).__promo = snaps;
-  }, snaps);
+  // In chunks: one message of a long free-for-all's snapshots (66 MB for
+  // 138 s) closes the page.
+  await page.evaluate(() => ((window as any).__promo = []));
+  for (let i = 0; i < snaps.length; i += 500)
+    await page.evaluate((part) => {
+      (window as any).__promo.push(...part);
+    }, snaps.slice(i, i + 500));
   const push = (i: number) =>
     page.evaluate((i) => {
       const w = window as any;

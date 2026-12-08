@@ -113,6 +113,7 @@ export const match = {
   "match.hud.exArmed": "EX ARMED",
   "match.hud.practice": "FREE PRACTICE",
   "match.hud.overtime": "OVERTIME",
+  "match.hud.firstTo": "FIRST TO {n}",
   "match.hud.ring": "RING CLOSING · STAY INSIDE",
   "match.hud.live": "LIVE · {arena}",
   "match.hud.raid": "Raid",

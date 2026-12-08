@@ -228,34 +228,28 @@ every day for two weeks:
 | Sun 6 Dec, 5:40 PM  | 17. What's new (the Cup's last night) |
 | Mon 7 Dec, 5:40 PM  | 4. Raid boss: Lumiwick                |
 | Tue 8 Dec, 5:40 PM  | 20. Heritage sets                     |
-| Wed 9 Dec, 5:40 PM  | 21. 2v2 match (Reel)                  |
+| Wed 9 Dec, 5:40 PM  | 5. 2v2 teams                          |
 | Thu 10 Dec, 5:40 PM | 19. Pets                              |
 | Fri 11 Dec, 5:40 PM | 14. Terradon                          |
 | Sat 12 Dec, 5:40 PM | 13. Bring your friends                |
-| Sun 13 Dec, 5:40 PM | 22. Free-for-all match (Reel)         |
+| Sun 13 Dec, 5:40 PM | 7. Free-for-all                       |
 | Mon 14 Dec, 5:40 PM | 15. Sunbara                           |
 | Tue 15 Dec, 5:40 PM | 10. Found a bug? Tell us              |
 | Wed 16 Dec, 5:40 PM | 6. Pyranda                            |
 | Thu 17 Dec, 5:40 PM | 8. The Shop (Reel)                    |
 | Fri 18 Dec, 5:40 PM | 12. The Plaza                         |
 | Sat 19 Dec, 5:40 PM | 9. The Spire                          |
-| Mon 21 Dec, 5:40 PM | 23. Duel match (Reel)                 |
 
-**Whole matches as Reels** (owner via the lead session, 8 Dec, 12 PM PT:
-"ok làm theo đề xuất đi, đăng đi"): three PvP matches filmed start to
-finish in the phone view (`scripts/pvp-video/`, its README), each a Reel
-with its cover (`21-teams-reel`, `22-ffa-reel`, `23-duel-reel`, `.mp4` and
-`-cover.jpg`, 1080 × 1920, 30 fps, H.264 High, AAC 48 kHz stereo, the moov
-atom first; 1:47, 2:15 and 2:47, 47 to 77 MB). The 2v2 (Cindrake and
-Shadopus vs Auralynx and Voltkit, Sweet Kitchen) and the free-for-all
-(Shadopus, Wombolder, Terradon, Pangrove, Frostbite Lake) take the evenings
-of the 05-teams and 07-free-for-all stills, which are cancelled rather
-than moved, since they show the same modes; their stories still go up the
-next day. The duel (Terradon vs Voltkit, Lily Marsh) follows the plan on
-Mon 21 Dec, with the duels story the next day. Their captions name the
-champions and the court only: never the names over the fighters, and
-nothing that says who played them. `publish.mjs` waits up to 20 minutes
-for Meta to process a Reel.
+**Whole matches as Reels, postponed** (8 Dec). Three PvP matches filmed
+start to finish in the phone view (`scripts/pvp-video/`) were scheduled
+for Wed 9, Sun 13 and Mon 21 Dec (#1101), then held back (the owner, 8 Dec,
+about 2:30 PM PT: "ok làm theo (a), hoãn cả 3 Reel"): the camera followed
+one fighter and missed the others' fights, and the filmed fighter, marked
+YOU, always won. They come back refilmed as a spectator (no YOU, the camera
+on the fights), once the owner approves them; the 05-teams and
+07-free-for-all stills keep their evenings meanwhile. Meta took the
+first cut's files as they were (1:47 to 2:47, 47 to 77 MB, `publish.mjs
+check`), and `publish.mjs` waits up to 20 minutes for a Reel.
 
 Each post's story goes up at 11:40 AM PT the next day. Post 11 (Play it
 like an app) is dropped for good (owner, 4 Dec): the iPhone beta on

@@ -20,6 +20,17 @@
   ) {
   border-radius: 0;
 }
+/* The middle column under the scene switch (the Orb Shower's pill or the
+   time to the next one, its headline, a lap's time) stands on the switch's
+   own axis (--hub-scenes-x, scene-switch-place.ts), not the HUD's middle.
+   The HUD sits inside the safe areas, and on an iPhone in landscape those
+   are uneven (notch-insets.ts: 59 px by the Dynamic Island, 32 on the other
+   side), so the HUD's middle stood 13-15 px off the switch's, towards the
+   corner away from the island (owner, 8 Dec: "Mưa Ngọc sau 5:38" right of
+   SẢNH | PLAZA). */
+:root[data-ui="poster"] .plaza-layer :is(.pz-event, .pz-timer, .pz-banner) {
+  left: calc(var(--hub-scenes-x, 50vw) - var(--safe-left, 0px));
+}
 /* The time to the next Orb Shower ("Orb Shower in 9:22") stands bare on
    the scene, its ink box gone (owner, 5 Dec: "bỏ ô mực đen luôn"): a
    status line, not a control. Its words cream with the bare words' ink
