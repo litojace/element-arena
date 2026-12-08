@@ -15,6 +15,7 @@
 import { test } from "@playwright/test";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { SHOTS, page } from "./compose";
+import { decodePng } from "../../tests/visual/png";
 import {
   DEVICES,
   INSET,
@@ -22,6 +23,7 @@ import {
   SCENES,
   middayZone,
   pets,
+  play,
   player,
   shop,
   spire,
@@ -81,7 +83,40 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
       [0, 8],
     ],
   },
+  spire: { __spireUlts: true },
 };
+/**
+ * Then the peak: the battle runs on a few frames at a time and the frame
+ * with the most bright, saturated pixels (the ultimates' flash and glow)
+ * is kept, unless PICK names one (the frames go to raw/<device>/burst/ to
+ * look at; PICK=raid:3,duel:5).
+ */
+const BURST = 8;
+const PICK: Record<string, number> = {
+  // The Spire's sunset backdrop outscores its first ultimate: keep the
+  // frame with the Sunfire Pillar's name over its caster.
+  spire: 1,
+  ...Object.fromEntries(
+    (process.env.PICK ?? "")
+      .split(",")
+      .filter(Boolean)
+      .map((p) => [p.split(":")[0], Number(p.split(":")[1])]),
+  ),
+};
+/** How much of a frame is effects: bright and saturated, or near white. */
+function fxScore(png: Buffer) {
+  const { width, height, data } = decodePng(png);
+  let n = 0;
+  for (let y = 0; y < height; y += 4)
+    for (let x = 0; x < width; x += 4) {
+      const k = (y * width + x) * 4;
+      const [r, g, b] = [data[k], data[k + 1], data[k + 2]];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      if ((max > 200 && max - min > 110) || min > 235) n++;
+    }
+  return n;
+}
 
 /** Every scene the set uses, by name. */
 const BY_NAME: Record<string, Scene> = Object.fromEntries(
@@ -117,7 +152,22 @@ async function captureScene(browser: any, device: Device, scene: Scene) {
     await page.addStyleTag({
       content: ".beta-tag { display: none !important; }",
     });
-    return (await page.screenshot()) as Buffer;
+    if (!(scene.name in MOMENTS)) return (await page.screenshot()) as Buffer;
+    const frames: Buffer[] = [(await page.screenshot()) as Buffer];
+    for (let k = 1; k < BURST; k++) {
+      if (scene.name === "spire")
+        await page.evaluate(() => (window as any).__spireStep(0.07));
+      else await play(page, 2);
+      await page.waitForTimeout(60);
+      frames.push((await page.screenshot()) as Buffer);
+    }
+    const dir = `${OUT}/raw/${device.name}/burst`;
+    mkdirSync(dir, { recursive: true });
+    frames.forEach((f, k) => writeFileSync(`${dir}/${scene.name}-${k}.png`, f));
+    const scores = frames.map(fxScore);
+    const kept = PICK[scene.name] ?? scores.indexOf(Math.max(...scores));
+    console.log(`${scene.name}: fx ${scores.join(" ")}, kept ${kept}`);
+    return frames[kept];
   } finally {
     await context.close();
   }

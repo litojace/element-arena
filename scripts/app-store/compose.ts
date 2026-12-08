@@ -63,12 +63,15 @@ export type Ctx = {
   /** Which shot of the strip, and how many. */
   index: number;
   count: number;
+  /** The real screen zoomed z times round (fx, fy), fractions of it. */
+  zoom?: { z: number; fx: number; fy: number };
 };
 export type Shot = {
   /** The scene that captures the real screen (scenes.ts). */
   scene: string;
   /** The panorama's colour under this shot: a token name. */
   color: string;
+  zoom?: { z: number; fx: number; fy: number };
   compose: (c: Ctx) => string;
 };
 
@@ -167,23 +170,12 @@ export function screen(
   const w = o.w * c.width;
   const h = (w * c.height) / c.width;
   const border = o.bare ? 0 : 0.75 * c.u;
-  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};width:${px(w)};height:${px(h)};transform:rotate(${o.tilt ?? 0}deg);border:${px(border)} solid ${INK};border-radius:${px(2.2 * c.u)};box-shadow:${px(1.4 * c.u)} ${px(1.6 * c.u)} 0 ${INK}cc;overflow:hidden;background:${INK};z-index:${o.z ?? 3}"><img src="${c.shot}" style="display:block;width:100%;height:100%"></div>`;
-}
-
-/**
- * A real skill effect breaking out of the screen: a circle of the capture
- * around (cx, cy) (fractions of the capture, r of its width), drawn bigger
- * at (x, y) (its centre, fractions of the canvas), d in u across.
- */
-export function popout(
-  c: Ctx,
-  at: { cx: number; cy: number; r: number },
-  o: { x: number; y: number; d: number; z?: number },
-) {
-  const d = o.d * c.u;
-  const fullW = d / (2 * at.r);
-  const fullH = (fullW * c.height) / c.width;
-  return `<div style="position:absolute;left:${px(o.x * c.width - d / 2)};top:${px(o.y * c.height - d / 2)};width:${px(d)};height:${px(d)};border-radius:50%;background:url(${c.shot}) ${px(-(at.cx * fullW - d / 2))} ${px(-(at.cy * fullH - d / 2))} / ${px(fullW)} ${px(fullH)} no-repeat;border:${px(0.8 * c.u)} solid ${INK};box-shadow:0 0 0 ${px(0.7 * c.u)} ${PAPER}, 0 0 0 ${px(1.4 * c.u)} ${INK}, ${px(1.2 * c.u)} ${px(1.4 * c.u)} 0 ${px(1.4 * c.u)} ${INK}99;z-index:${o.z ?? 7}"></div>`;
+  // Tighter on the action: the capture zoomed round its focus, clamped so
+  // it still fills the frame (the HUD stays, only its outer edge goes).
+  const { z, fx, fy } = c.zoom ?? { z: 1, fx: 0.5, fy: 0.5 };
+  const off = (f: number) =>
+    Math.min(0, Math.max(-(z - 1) * 100, 50 - f * z * 100));
+  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};width:${px(w)};height:${px(h)};transform:rotate(${o.tilt ?? 0}deg);border:${px(border)} solid ${INK};border-radius:${px(2.2 * c.u)};box-shadow:${px(1.4 * c.u)} ${px(1.6 * c.u)} 0 ${INK}cc;overflow:hidden;background:${INK};z-index:${o.z ?? 3}"><img src="${c.shot}" style="position:absolute;display:block;width:${z * 100}%;height:${z * 100}%;left:${off(fx)}%;top:${off(fy)}%"></div>`;
 }
 
 /** The headline and the kicker over it. */
@@ -342,17 +334,12 @@ function panorama(c: Ctx, colors: string[]) {
 
 /* ---------- the shots ---------- */
 
-const RAID_FX = { cx: 0.5, cy: 0.52, r: 0.1 };
-const DUEL_FX = { cx: 0.47, cy: 0.45, r: 0.11 };
-const TEAMS_FX = { cx: 0.5, cy: 0.33, r: 0.11 };
-const FFA_FX = { cx: 0.68, cy: 0.64, r: 0.09 };
-const SPIRE_FX = { cx: 0.58, cy: 0.49, r: 0.09 };
-
 export const SHOTS: Shot[] = [
   {
     // The hook: Lumiwick's painting filling half the frame, its fire
     // ring's danger zone, four tiny players facing it from behind.
     scene: "raid",
+    zoom: { z: 1.15, fx: 0.5, fy: 0.42 },
     color: "mode-raids",
     compose: (c) => {
       const w = c.ipad ? 0.56 : 0.44;
@@ -387,11 +374,6 @@ export const SHOTS: Shot[] = [
           }),
         ),
         screen(c, { x: 0.035, y: sy, w, tilt: -2.5 }),
-        popout(c, RAID_FX, {
-          x: 0.035 + w * 0.95,
-          y: sy + 0.08,
-          d: c.ipad ? 20 : 24,
-        }),
         logo(c, { x: 0.025, y: 0.01, h: 24 }),
         headline(c, {
           text: "Squad up.\nBoss down.",
@@ -413,6 +395,7 @@ export const SHOTS: Shot[] = [
     // A diagonal VS split, fire on red against ice on blue, the real duel
     // in the middle and a lightning seam between them.
     scene: "duel",
+    zoom: { z: 1.15, fx: 0.47, fy: 0.42 },
     color: "mode-duel",
     compose: (c) => {
       const w = c.ipad ? 0.62 : 0.5;
@@ -425,7 +408,6 @@ export const SHOTS: Shot[] = [
         // The lightning seam.
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
         screen(c, { x, y, w }),
-        popout(c, DUEL_FX, { x: x + w * 0.98, y: y + 0.12, d: 22 }),
         champ(c, "cindrake", {
           x: c.ipad ? 0.13 : 0.14,
           y: 0.98,
@@ -464,69 +446,65 @@ export const SHOTS: Shot[] = [
     },
   },
   {
-    // All 18 champions as a crowd in three rows, every face showing, each
-    // in its own pose on its element's colour; the real Fighters screen
-    // beside them, unframed.
+    // All 18 champions fanned like a hand of cards across the bottom, a
+    // wide flat arc so each card's face and name sit in the part the next
+    // card leaves showing (its left side); the real Fighters screen above.
     scene: "roster",
     color: "el-psychic",
     compose: (c) => {
       const ids = FIGHTER_IDS as readonly CharacterId[];
-      const left = 0.02;
-      const span = c.ipad ? 0.6 : 0.5;
-      // Back row first (drawn under the rows in front), smaller and higher.
-      const rows = [
-        { y: c.ipad ? 0.62 : 0.56, h: c.ipad ? 15 : 21, from: 0 },
-        { y: c.ipad ? 0.8 : 0.76, h: c.ipad ? 17 : 23, from: 6 },
-        { y: 1.0, h: c.ipad ? 19 : 25, from: 12 },
-      ];
-      const crowd = rows
-        .map((row, r) =>
-          ids
-            .slice(row.from, row.from + 6)
-            .map((id, k) => {
-              const n = r * 6 + k;
-              const ch = (CHARACTERS as Record<string, { element: string }>)[
-                id
-              ];
-              const x = left + span * ((k + 0.5 + (r % 2 ? 0.35 : 0)) / 6.35);
-              return champ(c, id, {
-                x,
-                y: row.y,
-                h: row.h,
-                facing: n % 3 === 1 ? "left" : "down",
-                flip: n % 3 === 1 && k < 3,
-                mood: n % 4 === 2 ? "focus" : "happy",
-                rot: [-6, 4, -2, 7, -5, 3][k],
-                jump: n % 5 === 3 ? 2.5 : 0,
-                glow: token(`el-${ch.element.toLowerCase()}`),
-                z: 4 + r,
-              });
-            })
-            .join(""),
-        )
+      const n = ids.length;
+      const cardH = (c.ipad ? 30 : 40) * c.u;
+      const cardW = cardH * 0.56;
+      // The arc: its span across the canvas, its radius, its top's height.
+      const span = (c.ipad ? 0.86 : 0.87) * c.width;
+      const radius = (c.ipad ? 2.2 : 3) * c.height;
+      const total =
+        2 * Math.asin(span / 2 / (radius + cardH)) * (180 / Math.PI);
+      const top = (c.ipad ? 0.56 : 0.5) * c.height;
+      const pivotY = top + cardH + radius;
+      const cards = ids
+        .map((id, i) => {
+          const a = -total / 2 + (total * i) / (n - 1);
+          const ch = (
+            CHARACTERS as Record<string, { name: string; element: string }>
+          )[id];
+          const el = token(`el-${ch.element.toLowerCase()}`);
+          const svg = creatureSvg(
+            id,
+            "down",
+            undefined,
+            undefined,
+            i % 4 === 2 ? "focus" : "happy",
+          )
+            .replace(/id="/g, `id="r${i}-`)
+            .replace(/url\(#/g, `url(#r${i}-`)
+            .replace(/href="#/g, `href="#r${i}-`);
+          return `<div style="position:absolute;left:${px(c.width / 2 - cardW / 2)};top:${px(pivotY - radius - cardH)};width:${px(cardW)};height:${px(cardH)};transform-origin:50% ${px(radius + cardH)};transform:rotate(${a}deg);background:linear-gradient(170deg, ${el}, color-mix(in srgb, ${el} 70%, ${INK}));border:${px(0.6 * c.u)} solid ${INK};border-radius:${px(1.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(1 * c.u)} 0 ${INK}aa;overflow:hidden;z-index:${4 + i}"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:-16%;top:2%;width:96%"><div style="position:absolute;left:6%;top:52%;writing-mode:vertical-rl;transform:rotate(180deg);font:400 ${px(cardH * 0.085)}/1 Anton, sans-serif;color:${INK};text-transform:uppercase;letter-spacing:.02em">${ch.name}</div></div>`;
+        })
         .join("");
-      const w = c.ipad ? 0.4 : 0.42;
+      const w = c.ipad ? 0.56 : 0.46;
       return [
         screen(c, {
-          x: 1 - w - 0.03,
-          y: c.ipad ? 0.4 : 0.36,
+          x: c.ipad ? 0.4 : 0.5,
+          y: c.ipad ? 0.06 : 0.05,
           w,
-          tilt: 3,
+          tilt: 2,
           bare: true,
         }),
-        crowd,
+        cards,
         headline(c, {
           text: "18 fighters.\n9 elements.",
           kicker: "Find your main",
-          x: c.ipad ? 0.04 : 0.04,
-          y: c.ipad ? 0.05 : 0.05,
+          x: 0.04,
+          y: c.ipad ? 0.06 : 0.07,
           size: c.ipad ? 8 : 9.5,
           rot: -2,
         }),
         sticker(c, "All free to play", {
-          x: c.ipad ? 0.8 : 0.79,
-          y: c.ipad ? 0.3 : 0.25,
-          rot: 6,
+          x: c.ipad ? 0.18 : 0.15,
+          y: c.ipad ? 0.45 : 0.5,
+          rot: -6,
           kind: "gold",
         }),
       ].join("");
@@ -535,6 +513,7 @@ export const SHOTS: Shot[] = [
   {
     // Two duos back to back: the blue team against the red one.
     scene: "teams",
+    zoom: { z: 1.12, fx: 0.5, fy: 0.42 },
     color: "mode-teams",
     compose: (c) => {
       const w = c.ipad ? 0.62 : 0.52;
@@ -546,11 +525,6 @@ export const SHOTS: Shot[] = [
       const red = token("tx-hot");
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
-        popout(c, TEAMS_FX, {
-          x: x + w * 0.04,
-          y: y + 0.04,
-          d: c.ipad ? 20 : 24,
-        }),
         disc(c.ipad ? 0.17 : 0.13, blue),
         champ(c, "halcyra", {
           x: c.ipad ? 0.11 : 0.085,
@@ -612,6 +586,7 @@ export const SHOTS: Shot[] = [
   {
     // Four champions charging in from the corners into a skill burst.
     scene: "ffa",
+    zoom: { z: 1.15, fx: 0.6, fy: 0.42 },
     color: "mode-ffa",
     compose: (c) => {
       const w = c.ipad ? 0.58 : 0.48;
@@ -636,11 +611,6 @@ export const SHOTS: Shot[] = [
           z: 2,
         }),
         screen(c, { x, y, w, tilt: 1.5 }),
-        popout(c, FFA_FX, {
-          x: 0.5,
-          y: Math.min(0.9, y + w * 0.98),
-          d: c.ipad ? 18 : 20,
-        }),
         champ(c, "coilemur", {
           x: c.ipad ? 0.12 : 0.13,
           y: 0.5,
@@ -697,6 +667,7 @@ export const SHOTS: Shot[] = [
     // A tower in perspective, floors 1 to 70, a champion climbing it and
     // the Ascendant waiting at the top; the real Spire fight beside it.
     scene: "spire",
+    zoom: { z: 1.12, fx: 0.55, fy: 0.42 },
     color: "mode-spire",
     compose: (c) => {
       const tx = c.ipad ? 0.17 : 0.16;
@@ -742,11 +713,6 @@ export const SHOTS: Shot[] = [
         }),
         screen(c, { x: sx, y: sy, w, tilt: 2 }),
         // The boss, big: the real Prismell from the fight, popped out.
-        popout(c, SPIRE_FX, {
-          x: sx + 0.02,
-          y: sy + 0.04,
-          d: c.ipad ? 22 : 27,
-        }),
         headline(c, {
           text: "Climb 70 floors",
           kicker: "The Spire · up to 4 players",
@@ -939,5 +905,5 @@ export function page(c: Ctx) {
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
     body { position: relative; }
     img { display: block; }
-  </style>${panorama(c, colors)}${SHOTS[c.index].compose(c)}`;
+  </style>${panorama(c, colors)}${SHOTS[c.index].compose({ ...c, zoom: SHOTS[c.index].zoom })}`;
 }

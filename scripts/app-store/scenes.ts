@@ -126,7 +126,7 @@ async function startMatch(
   await createRoom(page);
   await pushUntilBattle(page);
 }
-async function play(page: Page, ticks: number) {
+export async function play(page: Page, ticks: number) {
   await page.evaluate(async (ticks) => {
     const w = window as any;
     const { a, m, inputs } = w.__shot;
@@ -494,6 +494,25 @@ export const spire: Scene = {
     });
     for (let i = 0; i < 4; i++)
       await page.evaluate(() => (window as any).__spireStep(0.4));
+    // The App Store set: every climber's ultimate at the boss.
+    await page.evaluate(async () => {
+      const w = window as any;
+      if (!w.__spireUlts) return;
+      const m = await import("/rooms.ts");
+      const a = w.__spireArena;
+      const boss = a.players.find((p: any) => p.raidBoss);
+      for (const p of a.heroes()) {
+        p.ult = 100;
+        a.submit(p, {
+          ...m.blankInput(),
+          seq: p.ack + 1,
+          aimX: boss?.x ?? p.x,
+          aimY: boss?.y ?? p.y,
+          skill: 3,
+        });
+      }
+      w.__spireStep(0.1);
+    });
     await page.waitForTimeout(800);
   },
 };
