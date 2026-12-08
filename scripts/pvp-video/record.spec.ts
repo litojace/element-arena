@@ -414,8 +414,18 @@ test("pvp round", async ({ browser }) => {
         intro,
         view: VIEW,
         // The seat filmed as "me", and the phone's safe areas (CSS px).
-        player: phone ? player : seat === undefined ? null : Number(seat),
+        player: spectate
+          ? null
+          : phone
+            ? player
+            : seat === undefined
+              ? null
+              : Number(seat),
         insets: phone ? PRO_MAX : null,
+        // A spectator's master (no "YOU"), and one of the whole court with
+        // no camera, which reel.py cuts its own windows from.
+        spectate,
+        whole: wholeCourt,
       }),
     );
   const stills = join(OUT, `${name}-stills`);

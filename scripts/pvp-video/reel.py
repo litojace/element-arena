@@ -96,11 +96,24 @@ WIN_H = round(WIN_W * vp["height"] / TIGHT) // 2 * 2
 # lower so the Reel stays balanced (words between y 200 and 1600).
 DY = 70 if not VIEWS else 0
 WIN_X, WIN_Y = 40, 560 + DY
+# A spectator's master (record.spec.ts SPECTATE=1): nobody is "YOU", the
+# words say what happens, not whose side it is. A whole-court one
+# (WHOLE_COURT=1) has no camera: the Reel cuts its own windows from it,
+# one on the fight or two side by side when the fighters split into two
+# fights far apart (owner, 8 Dec: "show cả hai giao tranh song song, ...
+# còn 2 tướng đánh nhau thì chuyển về 1 khung").
+SPECTATE = bool(meta.get("spectate"))
+WHOLE_MASTER = bool(meta.get("whole")) and bool(VIEWS)
+if WHOLE_MASTER:
+    PANE_H, PANE_GAP = 500, 12
+    WIN_H = 2 * PANE_H + PANE_GAP
+    DY = 0
+    WIN_X, WIN_Y = 40, 548
 
 # The seat filmed as "me" (record.spec.ts swaps it in) and the sides.
 me_id = SEATS[meta.get("player") or 0]
 side = {p["id"]: p.get("side", i) for i, p in enumerate(players)}
-SIDES = sorted(set(side.values()), key=lambda s: s != side[me_id])  # mine first
+SIDES = sorted(set(side.values()), key=lambda s: (not SPECTATE and s != side[me_id], s))  # mine first
 members = {s: [p["id"] for p in players if side[p["id"]] == s] for s in SIDES}
 
 
@@ -159,8 +172,8 @@ colour = {p["id"]: TEAM_COLOUR[side[p["id"]]] if MODE == "teams" else p["color"]
           for p in players}
 side_colour = {s: colour[members[s][0]] for s in SIDES}
 side_name = {s: " & ".join(name[i] for i in members[s]) for s in SIDES}
-mine = side[me_id]
-others = [s for s in SIDES if s != mine]
+mine = None if SPECTATE else side[me_id]
+others = [s for s in SIDES if s != mine] if not SPECTATE else SIDES[1:]
 
 
 def scores_at(fr):
@@ -176,6 +189,10 @@ for fr in frames:
     if not history or history[-1] != sc:
         history.append(sc)
 down_two = any(sc[0] == 0 and max(sc[1:]) == 2 for sc in history)
+if SPECTATE:
+    # Nobody's side is first: the comeback is the winner's, from 0–2.
+    _w = history[-1].index(max(history[-1]))
+    down_two = MODE != "ffa" and any(h[_w] == 0 and max(h) == 2 for h in history)
 
 
 def shown_scores(f):
@@ -191,9 +208,69 @@ INTRO_LINE = {"duel": "1V1 DUEL · FIRST TO 3", "teams": "2V2 TEAMS · FIRST TO 
               "ffa": "FREE-FOR-ALL · FIRST TO 3"}[MODE]
 
 
+def took_round(f):
+    """The side that took the round just ended at frame f (its card)."""
+    sc = shown_scores(f)
+    prev = [h for h in history if sum(h) == sum(sc) - 1]
+    if not prev:
+        return None
+    return next((SIDES[k] for k in range(len(SIDES)) if sc[k] > prev[-1][k]), None)
+
+
+def verb(s, one, many):
+    """A side's verb: MOCHI TAKES, MOCHI & PIP TAKE."""
+    return one if len(members[s]) == 1 else many
+
+
+def neutral_line(f):
+    """A spectator's line for the moment: what happens, with no side as
+    "YOU", and its plate's colour."""
+    fr = frames[f]
+    sc = shown_scores(f)
+    lead = SIDES[sc.index(max(sc))]
+    if fr["phase"] == "briefing":
+        return INTRO_LINE, MODE_COLOUR[MODE]
+    if fr["phase"] == "finished":
+        # A reverse sweep: the winner was down 0–2 once.
+        k = SIDES.index(lead)
+        swept = MODE != "ffa" and any(h[k] == 0 and max(h) == 2 for h in history)
+        how = "THE REVERSE SWEEP." if swept else "–".join(map(str, sorted(sc, reverse=True))) + "."
+        return f"{side_name[lead]} {verb(lead, 'WINS', 'WIN')}! {how}", HOT
+    if fr["phase"] == "intermission":
+        took = took_round(f) or lead
+        who = side_name[took]
+        if MODE == "ffa":
+            return f"{who} {verb(took, 'OUTLASTS', 'OUTLAST')} ALL THREE", HOT
+        a, b = sorted(sc, reverse=True)
+        k = SIDES.index(took)
+        if sum(sc) == 1:
+            return f"{who} {verb(took, 'DRAWS', 'DRAW')} FIRST BLOOD", HOT
+        if a == b == 2:
+            return "ALL SQUARE. ONE ROUND LEFT.", HOT
+        if a == b:
+            return "ALL SQUARE.", HOT
+        if sc[k] == 1 and max(sc) == 2:
+            return "WAIT. HOLD UP.", HOT
+        return f"{who} {verb(took, 'TAKES', 'TAKE')} THE ROUND", HOT
+    on = [SIDES[k] for k in range(len(sc)) if sc[k] == FIRST_TO - 1]
+    if MODE == "ffa":
+        if len(on) == 1:
+            return f"MATCH POINT: {side_name[on[0]]}", HOT
+        if on:
+            return f"MATCH POINT x{len(on)}: " + " · ".join(side_name[s_] for s_ in on), HOT
+        return f"ROUND {fr['round']} · LAST ONE STANDING", HOT
+    if len(on) == 2:
+        return "FINAL ROUND", HOT
+    if on:
+        return f"MATCH POINT: {side_name[on[0]]}", HOT
+    return f"ROUND {fr['round']}", HOT
+
+
 def line(f):
     """A line for the moment, from the filmed player's side (the game's
     "YOU"), and its plate's colour."""
+    if SPECTATE:
+        return neutral_line(f)
     fr = frames[f]
     sc = shown_scores(f)
     a, b = sc[0], max(sc[1:])
@@ -275,6 +352,10 @@ def scoreboard(img, sc, pop):
                                    side_colour[s], INK, pad=(18, 8),
                                    shadow=((8, 8), HOT if s == mine else (0, 0, 0, 120)))
             x += 14
+        if SPECTATE:
+            all_ = " · ".join(fighter[members[s][0]] for s in SIDES)
+            look.chip(img, x0 + 8, bottom + 16, all_, look.archivo(24), INK, WHITE)
+            return
         cx, _ = look.chip(img, x0 + 8, bottom + 16, f"YOU: {fighter[me_id]}", look.archivo(24), HOT, WHITE)
         rest_ = " · ".join(fighter[members[s][0]] for s in others)
         look.chip(img, cx + 8, bottom + 16, f"VS {rest_}", look.archivo(24), INK, WHITE)
@@ -293,8 +374,9 @@ def scoreboard(img, sc, pop):
     ours = " + ".join(fighter[i] for i in members[SIDES[0]])
     theirs = " + ".join(fighter[i] for i in members[SIDES[1]])
     cx, _ = look.chip(img, 92, bottom + 16, ours, look.archivo(24), WHITE, INK)
-    cx, _ = look.chip(img, cx + 8, bottom + 16, "YOUR TEAM" if MODE == "teams" else "YOU",
-                      look.archivo(24), HOT, WHITE)
+    if not SPECTATE:
+        cx, _ = look.chip(img, cx + 8, bottom + 16, "YOUR TEAM" if MODE == "teams" else "YOU",
+                          look.archivo(24), HOT, WHITE)
     look.chip(img, cx + 8, bottom + 16, f"VS {theirs}", look.archivo(24), INK, WHITE)
 
 
@@ -473,6 +555,8 @@ def end_card():
 # The game in the window ----------------------------------------------------------
 def view(img, f):
     """What of the recording the window shows at frame f, and how."""
+    if WHOLE_MASTER:
+        return view_whole(img, f)
     # The phone's screen as a player sees it, its cards and all: the crop
     # that follows the fight, letterboxed when wider than the window.
     cx, w = path[f]
@@ -483,6 +567,208 @@ def view(img, f):
         return part
     tile = Image.new("RGB", (WIN_W, WIN_H), INK)
     tile.paste(part, (0, (WIN_H - h) // 2))
+    return tile
+
+
+# The whole court's windows (a WHOLE_MASTER) ------------------------------------
+# The court as the master shows it: the game camera's one view, fixed.
+if WHOLE_MASTER:
+    VX, VY, VW, VH = VIEWS[0]
+    # The phone's score bar covers the court's top: windows stay below it.
+    TOP = VY + 40 * VH / cv["height"]
+
+
+def to_px(wx, wy):
+    """A court point, in the master's pixels."""
+    return ((cv["x"] + (wx - VX) / VW * cv["width"]) * S,
+            (cv["y"] + (wy - VY) / VH * cv["height"]) * S)
+
+
+SINGLE = WIN_W / WIN_H if WHOLE_MASTER else 1.0  # a single window's shape
+PANE = WIN_W / PANE_H if WHOLE_MASTER else 2.0  # each of two windows'
+MARGIN_X, MARGIN_UP, MARGIN_DOWN = 150, 170, 110  # round a fight, court px
+SINGLE_MAX = 820  # wider than this, one window would show them too small
+MIN_W = 520  # never closer than this (the master's pixels run out)
+
+
+def fit(points, shape):
+    """The window (centre x, centre y, width, height, court px) round these
+    fighters, of the given shape where the court allows: never past the
+    court's edges, and wider than the shape (letterboxed) rather than
+    cutting a fighter out."""
+    xs, ys = [p[0] for p in points], [p[1] for p in points]
+    x0, x1 = min(xs) - MARGIN_X, max(xs) + MARGIN_X
+    y0, y1 = min(ys) - MARGIN_UP, max(ys) + MARGIN_DOWN
+    w = max(x1 - x0, (y1 - y0) * shape, MIN_W)
+    h = w / shape
+    max_h = VY + VH - TOP
+    if h > max_h:
+        h = max_h
+    w = min(w, VW)
+    cx = min(max((x0 + x1) / 2, VX + w / 2), VX + VW - w / 2)
+    cy = min(max((y0 + y1) / 2, TOP + h / 2), VY + VH - h / 2)
+    return [cx, cy, w, h]
+
+
+GAIN = 1.35  # two windows when their fighters show this much bigger
+
+
+def zoom(rect, w, h):
+    """How big the court shows in a w x h window on this rect."""
+    return min(w / rect[2], h / rect[3])
+
+
+def spread(group):
+    xs, ys = [p[0] for p in group], [p[1] for p in group]
+    return max(max(xs) - min(xs), (max(ys) - min(ys)) * SINGLE)
+
+
+def halves(ids):
+    """The fighters split in two groups, the closest pairing first."""
+    ids = list(ids)
+    if len(ids) == 2:  # two far apart, a window each until they meet
+        return [([ids[0]], [ids[1]])]
+    if len(ids) == 4:
+        a = ids[0]
+        options = [([a, b], [c for c in ids[1:] if c != b]) for b in ids[1:]]
+    else:  # three
+        options = [([x for x in ids if x != lone], [lone]) for lone in ids]
+    return options
+
+
+def plan_whole():
+    """What the window shows each frame: ("screen",) for the cards,
+    ("one", rect) on the whole fight, or ("two", top, bottom) on two fights
+    far apart; rects eased (a critically damped spring) and the layout held
+    a moment before it changes, so the windows don't flicker."""
+    plan, layout, held, want_for = [], None, 0, 0
+    groups = None
+    fell = {}  # fighter -> the frame it fell, kept in frame a moment after
+    rects, vel = [], []
+    omega, dt = 3.5, 1 / FPS
+    for f, fr in enumerate(frames):
+        play = fr["phase"] == "playing"
+        if not play:
+            plan.append(("screen",))
+            layout, rects = None, []
+            fell.clear()
+            continue
+        at = {p["id"]: (p["x"], p["y"]) for p in fr["players"]}
+        standing = [p["id"] for p in fr["players"] if p["hp"] > 0 and not p["out"]]
+        for p in fr["players"]:
+            if p["id"] not in standing:
+                fell.setdefault(p["id"], f)
+        shown = standing + [i for i, g in fell.items() if f - g < 40 and i not in standing]
+        if not shown:
+            shown = list(at)
+        # The layout wanted: two windows when one would have to stand too far
+        # back for everyone standing.
+        want = "one"
+        best = None
+        if len(standing) >= 2:
+            # Two windows only where they show the fighters clearly bigger
+            # than one window round everyone would (a fight in each half of
+            # the court, not a pair at its top and bottom).
+            one = zoom(fit([at[i] for i in standing], SINGLE), WIN_W, WIN_H)
+            options = halves(standing)
+            score = lambda o: min(zoom(fit([at[i] for i in g], PANE), WIN_W, PANE_H) for g in o)
+            best = max(options, key=score)
+            if groups and sorted(map(sorted, groups)) in [sorted(map(sorted, o)) for o in options] and \
+                    score(groups) >= score(best) * 0.8:
+                best = groups  # keep the same pairs while they still hold
+            if score(best) >= GAIN * one:
+                want = "two"
+            else:
+                best = None
+        want_for = want_for + 1 if want != layout else 0
+        if layout is None or (want != layout and (
+                (want_for >= 18 and held >= 45) or (want == "one" and len(standing) <= 2 and want_for >= 8))):
+            layout, held = want, 0
+            rects = []
+        held += 1
+        if layout == "two":
+            if best is None:
+                options = halves(standing) if len(standing) >= 2 else [(standing, standing)]
+                best = min(options, key=lambda o: max(spread([at[i] for i in g]) for g in o))
+            # The same group stays in the same window: the top keeps most
+            # of its fighters, else the higher group goes on top.
+            a, b = list(best[0]), list(best[1])
+            if groups and layout == "two":
+                if len(set(b) & set(groups[0])) > len(set(a) & set(groups[0])):
+                    a, b = b, a
+            elif sum(at[i][1] for i in b) / len(b) < sum(at[i][1] for i in a) / len(a):
+                a, b = b, a
+            groups = (a, b)
+            keep = lambda g: [at[i] for i in g] + [at[i] for i in shown if i not in standing and
+                                                   min(abs(at[i][0] - at[j][0]) + abs(at[i][1] - at[j][1]) for j in g) < 300]
+            targets = [fit(keep(a), PANE), fit(keep(b), PANE)]
+        else:
+            groups = None
+            targets = [fit([at[i] for i in shown], SINGLE)]
+        if len(rects) != len(targets):
+            rects = [list(t) for t in targets]
+            vel = [[0.0] * 4 for _ in targets]
+        for r, v, t in zip(rects, vel, targets):
+            for j in range(4):
+                acc = omega * omega * (t[j] - r[j]) - 2 * omega * v[j]
+                v[j] += acc * dt
+                r[j] += v[j] * dt
+        plan.append(("two", *[tuple(r) for r in rects]) if layout == "two" else ("one", tuple(rects[0])))
+    return plan
+
+
+plan = plan_whole() if WHOLE_MASTER else None
+
+
+def pane(img, rect, w, h):
+    """A window of w x h on this court rect, letterboxed where the rect is
+    wider than the window's shape."""
+    cx, cy, rw, rh = rect
+    x0, y0 = to_px(cx - rw / 2, cy - rh / 2)
+    x1, y1 = to_px(cx + rw / 2, cy + rh / 2)
+    shape = rw / rh
+    if shape <= w / h + 1e-3:
+        return img.resize((w, h), Image.LANCZOS, box=(x0, y0, x1, y1))
+    ph = round(w / shape)
+    tile = Image.new("RGB", (w, h), INK)
+    tile.paste(img.resize((w, ph), Image.LANCZOS, box=(x0, y0, x1, y1)), (0, (h - ph) // 2))
+    return tile
+
+
+FADE = 8  # frames a change of layout crossfades over
+_fade = {"kind": None, "last": None, "from": None, "at": 0}
+
+
+def view_whole(img, f):
+    """The window at frame f from a whole-court master, crossfading for a
+    moment when the layout changes (the cards, one window, two)."""
+    tile = layout_tile(img, f)
+    kind = plan[min(f, len(plan) - 1)][0]
+    if _fade["kind"] is not None and kind != _fade["kind"]:
+        _fade["from"], _fade["at"] = _fade["last"], f
+    _fade["kind"] = kind
+    out = tile
+    if _fade["from"] is not None and f - _fade["at"] < FADE:
+        out = Image.blend(_fade["from"], tile, (f - _fade["at"] + 1) / FADE)
+    _fade["last"] = out
+    return out
+
+
+def layout_tile(img, f):
+    """The window at frame f from a whole-court master: the phone's screen
+    for the cards, else one window or two."""
+    step = plan[min(f, len(plan) - 1)]
+    if step[0] == "screen":
+        box = (ins["left"] * S, 0, (vp["width"] - ins["right"]) * S, vp["height"] * S)
+        h = round(WIN_W * (box[3] - box[1]) / (box[2] - box[0]))
+        tile = Image.new("RGB", (WIN_W, WIN_H), INK)
+        tile.paste(img.resize((WIN_W, h), Image.LANCZOS, box=box), (0, (WIN_H - h) // 2))
+        return tile
+    if step[0] == "one":
+        return pane(img, step[1], WIN_W, WIN_H)
+    tile = Image.new("RGB", (WIN_W, WIN_H), WHITE)
+    tile.paste(pane(img, step[1], WIN_W, PANE_H), (0, 0))
+    tile.paste(pane(img, step[2], WIN_W, PANE_H), (0, PANE_H + PANE_GAP))
     return tile
 
 
@@ -588,7 +874,7 @@ def compose(img, f, base, tops):
         look.plate(top, 84, 452 + DY, text, look.anton(48), fill, INK if fill != HOT else WHITE,
                    pad=(22, 8), shadow=((8, 8), (0, 0, 0, 120)))
         rounds_row(top, f)
-        if not under:
+        if not under and not WHOLE_MASTER:  # no room under two windows
             rites_row(top, f)
         tops[key] = top
     frame = tops[key].copy()
@@ -598,7 +884,7 @@ def compose(img, f, base, tops):
         if k not in banners:
             banners[k] = rite_banner(picks)
         band = banners[k]
-        at = WIN_Y + WIN_H + 84 if under else WIN_Y + WIN_H - band.height
+        at = WIN_Y + WIN_H + 84 if under and not WHOLE_MASTER else WIN_Y + WIN_H - band.height
         frame.paste(band, (WIN_X, at), band)
     return frame
 
