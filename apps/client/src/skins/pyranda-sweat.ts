@@ -26,8 +26,10 @@ const SHINE = ink("M-1.8 -2.5Q-2.4 0.5 -1.2 2.6", "#ffffff", 1.6, 0.9);
 /** The drop itself: Pyranda's own, and the shape a few skins recolour. */
 const DROP = "M0 -11Q7.5 -1.5 4 5Q-1 8.5 -4.5 4Q-5.5 -2.5 0 -11Z";
 const drop = (fill: string) => (p: Palette) => shape(DROP, fill, p) + SHINE;
-const STAR4 = (r: number) =>
-  `M0 ${-r}Q${r * 0.16} ${-r * 0.16} ${r} 0Q${r * 0.16} ${r * 0.16} 0 ${r}Q${-r * 0.16} ${r * 0.16} ${-r} 0Q${-r * 0.16} ${-r * 0.16} 0 ${-r}Z`;
+const STAR4 = (r: number) => {
+  const k = +(r * 0.16).toFixed(2);
+  return `M0 ${-r}Q${k} ${-k} ${r} 0Q${k} ${k} 0 ${r}Q${-k} ${k} ${-r} 0Q${-k} ${-k} 0 ${-r}Z`;
+};
 const at = (x: number, y: number, svg: string) =>
   `<g transform="translate(${x} ${y})">${svg}</g>`;
 
@@ -130,7 +132,11 @@ const GLYPHS: Record<string, Glyph> = {
   "pyranda-sky-pirates": (p) =>
     dot(0, -1, 6.5, "#ffcc3a", DARK(p)) +
     dot(0, -1, 4.3, "none", ' stroke="#c98a16" stroke-width="1.1"') +
-    at(0, -1, shape(STAR4(2.6), "#fff3b0", p, ' stroke-width="0.8"')),
+    at(
+      0,
+      -1,
+      `<path d="${STAR4(2.6)}" fill="#fff3b0" stroke="${p.dark}" stroke-width="0.8"/>`,
+    ),
   // Hạt Dẻ Phố Cổ: a lotus petal.
   "pyranda-hon-viet": (p) =>
     shape("M0 -11Q6 -4 5 3Q3 8 0 8Q-3 8 -5 3Q-6 -4 0 -11Z", "#ffb6cf", p) +
