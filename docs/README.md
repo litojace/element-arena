@@ -104,6 +104,7 @@ past work.
 - [Desktop arena space](desktop-arena-layout.md): the court on a desktop screen.
 - [The iOS app](ios-app.md): the iPhone and iPad version.
 - [App Store screenshots](app-store-screenshots.md): rendering the store screenshots.
+- [Steam, later](steam-later.md): the PC and Steam Deck plan, on hold until after the mobile launch.
 
 ## Performance
 
