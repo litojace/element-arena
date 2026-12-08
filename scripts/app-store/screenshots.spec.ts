@@ -196,16 +196,16 @@ function layout(capture: Buffer, look: Look, width: number, height: number) {
   const paper = token("paper");
   const gold = token("gold");
   // The screen's share of the canvas, and where it sits.
-  const shotW = Math.round(width * (ipad ? 0.8 : 0.71));
+  const shotW = Math.round(width * (ipad ? 0.69 : 0.71));
   const shotH = Math.round((shotW * height) / width);
-  const shotTop = Math.round(height * (ipad ? 0.29 : 0.26));
-  const shift = ipad ? 0.035 : 0.075;
+  const shotTop = Math.round(height * (ipad ? 0.255 : 0.26));
+  const shift = ipad ? 0.06 : 0.075;
   const shotLeft = Math.round(
     (width - shotW) / 2 + width * (look.side === "left" ? shift : -shift),
   );
   const tilt = look.side === "left" ? -2 : 2;
   // The champion: tall, its feet below the canvas's edge, over the screen's edge.
-  const champH = Math.round(height * (ipad ? 0.5 : 0.7));
+  const champH = Math.round(height * (ipad ? 0.44 : 0.7));
   // On the right it stands further out: the game's skill buttons are there.
   const champX = Math.round(
     width * (ipad ? 0 : look.side === "right" ? -0.02 : 0.015),
@@ -213,9 +213,7 @@ function layout(capture: Buffer, look: Look, width: number, height: number) {
   // Happy: the champion cheers the player on (its plain face can look worried).
   const art = Buffer.from(
     creatureSvg(look.champion, look.facing, undefined, undefined, "happy"),
-  ).toString(
-    "base64",
-  );
+  ).toString("base64");
   const rayAt = look.side === "left" ? "22% 78%" : "78% 78%";
   return `<!doctype html><meta charset="utf-8"><style>
     @font-face { font-family: Anton; src: url(data:font/woff2;base64,${ANTON}) format("woff2"); }
