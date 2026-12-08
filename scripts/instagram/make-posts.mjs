@@ -124,7 +124,7 @@ const POSTS = [
       52,
       50,
     ),
-    eyebrow: "Open beta · free in your browser",
+    eyebrow: "Free in your browser",
     title: "Pick an element. Outplay your friends.",
     line: "18 original creatures, 9 elements. The iPhone and Android apps come later.",
   },
@@ -259,7 +259,7 @@ const POSTS = [
     // report.spec.ts captures the game's Menu and its report form.
     art: { file: "instagram-clips/report/menu.png" },
     boxes: "instagram-clips/report/boxes.json",
-    eyebrow: "Open beta",
+    eyebrow: "Help us fix it",
     title: "Found a bug? Tell us.",
     line: "In the game: tap the gear, then Help, then Report (with a free account). Or tell us in the comments. Every report gets read.",
   },
@@ -542,7 +542,7 @@ figcaption small { font: 800 ${small ? 15 : 17}px/1 Archivo; text-transform: upp
 }
 
 /**
- * The open beta's "found a bug?" post: the game's Menu as one clipping,
+ * The "found a bug?" post: the game's Menu as one clipping,
  * with rings on the three things to tap (1 the gear, 2 Settings' Help tab,
  * 3 Report a problem),
  * placed from where report.spec.ts found them (boxes.json). The coin count
@@ -802,7 +802,7 @@ function guideSlides(id) {
       EL.electric,
       `<div class="chip">Your turn</div><h1>Now go win one.</h1>`,
       `<div class="land" style="height:min(100%, 430px)"><img src="${url(HOWTO_SHOTS.done.file)}"></div>`,
-      `<p>Open beta, free in your browser on phone, tablet or computer. Questions? Ask in the comments.</p>${PLAY}`,
+      `<p>Free in your browser on phone, tablet or computer. Questions? Ask in the comments.</p>${PLAY}`,
     ),
     [`${id}-story.jpg`, "story", cover("story"), EL.electric],
   ];
@@ -989,7 +989,7 @@ function newsSlides(id) {
       EL.water,
       `<div class="chip">Ultimates</div><h1>Every ultimate gets its moment.</h1>`,
       `<div class="land" style="height:min(100%, 430px)"><img src="${url(`${BATTLES}/duels/004.png`)}"></div>`,
-      `<p>A punch, a flash, and its name over the caster. Open beta, free in your browser.</p>${PLAY}`,
+      `<p>A punch, a flash, and its name over the caster. Free in your browser.</p>${PLAY}`,
       `h1 { font-size: 104px; }`,
     ),
     [

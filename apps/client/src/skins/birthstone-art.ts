@@ -4,7 +4,8 @@ import type { Palette, SkinArt } from "./skin-art";
 /**
  * Birthstone (Common): a gemstone's colours for every champion. A Common
  * is a palette and nothing else (tests/unit/skin-art.test.ts). `dark` and
- * `accent` stay deep: champions draw outlines, masks and markings with them.
+ * `accent` stay deep: champions draw outlines, masks and markings with them
+ * (except Pyranda, whose accent is its pale markings).
  */
 const GEMS: Record<CharacterId, Palette> = {
   // Amethyst: violet crystal, a pink light inside.
@@ -25,8 +26,10 @@ const GEMS: Record<CharacterId, Palette> = {
   duskveil: { light: "#f2c8d0", mid: "#9a1f3f", dark: "#3a0a18", glow: "#ff6a8a", accent: "#5a0f24" },
   // Peridot: yellow-green.
   coilemur: { light: "#f4ffd0", mid: "#a8d82f", dark: "#3f5a0a", glow: "#e0ff7a", accent: "#6a8a0f" },
-  // Aquamarine: pale sea blue.
-  pyranda: { light: "#e6fbff", mid: "#5fd0e0", dark: "#1a5a6a", glow: "#b8f6ff", accent: "#2a8a9a" },
+  // Aquamarine: pale sea blue. Pyranda's accent is its pale markings (the
+  // ear rims, muzzle and brow spots, cream on its own), so it stays pale:
+  // a deep accent sank the ears into one teal (owner, 8 Dec).
+  pyranda: { light: "#e6fbff", mid: "#5fd0e0", dark: "#1a5a6a", glow: "#b8f6ff", accent: "#effdff" },
   // Opal: milky peach with a play of green and violet.
   glacelle: { light: "#fffaf0", mid: "#ffd9c2", dark: "#8a5a6a", glow: "#b8fff0", accent: "#c9a3ff" },
   // Tourmaline: hot pink.

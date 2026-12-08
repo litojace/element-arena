@@ -71,15 +71,20 @@ test("the illustrated grips stay on the panel through resizes and form changes",
           voltkit: read("voltkit"),
           terradon: read("terradon"),
           reaction: read("reaction"),
-          betaRight:
-            document
-              .querySelector(".gate-intro .beta-tag")
-              ?.getBoundingClientRect().right ?? 0,
-          beta:
-            document
-              .querySelector(".gate-intro .beta-tag")
-              ?.getBoundingClientRect()
-              .toJSON() ?? null,
+          heading: (() => {
+            // The wordmark picture (wordmark.ts) in the heading: its box is
+            // the logo's, with a few units of room round the ink.
+            const r = document
+              .querySelector(".gate-intro #gate-title > img.wordmark")
+              ?.getBoundingClientRect();
+            if (!r || !r.width) return null;
+            return {
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              bottom: r.bottom,
+            };
+          })(),
           menu: document
             .querySelector(".quick-menu-trigger")!
             .getBoundingClientRect()
@@ -90,6 +95,8 @@ test("the illustrated grips stay on the panel through resizes and form changes",
       // These contact lines are measured on the source illustrations:
       // Voltkit's grip and the ground beneath Terradon and the reacting pair.
       const { card, stage, voltkit, terradon, reaction } = placement;
+      // Never a silent pass: the checks below need the wordmark measured.
+      expect(placement.heading, "the wordmark is measured").not.toBeNull();
       expect(stage).toEqual(card);
       expect(
         Math.abs(voltkit.x + voltkit.width * 0.835 - card.left),
@@ -107,7 +114,8 @@ test("the illustrated grips stay on the panel through resizes and form changes",
       if (width > height) {
         // The shared floor stays near the safe bottom of the screen.
         expect(height - card.bottom).toBeLessThanOrEqual(48);
-        expect(placement.betaRight).toBeLessThanOrEqual(card.left);
+        if (placement.heading)
+          expect(placement.heading.right).toBeLessThanOrEqual(card.left);
         const menu = placement.menu;
         expect(
           menu.right <= terradon.x ||
@@ -116,19 +124,19 @@ test("the illustrated grips stay on the panel through resizes and form changes",
             menu.top >= terradon.bottom,
         ).toBe(true);
       }
-      // Voltkit's flight art keeps clear of the BETA tag above it: signing
-      // up, the taller form had lifted its ear onto the tag's corner at
+      // Voltkit's flight art keeps clear of the wordmark above it: signing
+      // up, the taller form had lifted its ear up past the heading at
       // 667 × 375 (themes/poster/onboarding.css).
-      const tag = placement.beta;
+      const tag = placement.heading;
       if (tag)
         expect(
           voltkit.y >= tag.bottom ||
             voltkit.x >= tag.right ||
             voltkit.x + voltkit.width <= tag.left ||
             voltkit.bottom <= tag.top,
-          `${width}×${height}, ${mode}: Voltkit clear of BETA`,
+          `${width}×${height}, ${mode}: Voltkit clear of the wordmark`,
         ).toBe(true);
-      // With the Dynamic Island the fighters, the tag and MENU keep out of
+      // With the Dynamic Island the fighters, the wordmark and MENU keep out of
       // its insets at the sides.
       if (width === 852) {
         for (const [what, box] of [
@@ -141,7 +149,7 @@ test("the illustrated grips stay on the panel through resizes and form changes",
             "the pair",
             { left: reaction.x, right: reaction.x + reaction.width },
           ],
-          ["BETA", tag ?? { left: ISLAND.left, right: ISLAND.left }],
+          ["the wordmark", tag ?? { left: ISLAND.left, right: ISLAND.left }],
           ["MENU", placement.menu],
         ] as const) {
           expect(box.left, `${what} left of the island`).toBeGreaterThanOrEqual(

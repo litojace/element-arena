@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { CHARACTERS } from "@arena/shared";
-import { AudioManager } from "../../apps/client/src/audio";
+import {
+  AudioManager,
+  MUSIC_DEFAULT,
+  musicLevel,
+} from "../../apps/client/src/audio";
 
 /** A Web Audio stand-in that counts what each sound started. */
 const parameter = () => ({
@@ -155,9 +159,10 @@ it("ticks each second of the countdown once, then calls the fight", () => {
 
 it("starts at the louder defaults for a player who never moved the sliders", () => {
   const audio = new AudioManager();
-  // 35% music and 60% effects for a player who never moved the sliders
-  // (they were 12% and 30%, too quiet on a phone).
-  expect(audio.music).toBe(0.35);
+  // 50% music (its square, a quarter's level; 8 Dec) and 60% effects for
+  // a player who never moved the sliders (they were 12% and 30%, too
+  // quiet on a phone; then 35% music, played straight, too loud).
+  expect(audio.music).toBe(0.5);
   expect(audio.effects).toBe(0.6);
 });
 
@@ -171,4 +176,16 @@ it("plays raid boss cues through the effects bus, so its limiter guards them", (
   // The cue's last nodes connect to the effects bus, not the speakers.
   expect(connectedTo.includes(bus)).toBe(true);
   expect(connectedTo).not.toContain(audio.context!.destination);
+});
+
+it("plays the Music slider as its square, so its low end is really quiet", () => {
+  // 0 and 100% mean what they did; 50% is a quarter, 10% a hundredth.
+  expect(musicLevel(0)).toBe(0);
+  expect(musicLevel(1)).toBe(1);
+  expect(musicLevel(0.5)).toBeCloseTo(0.25);
+  expect(20 * Math.log10(musicLevel(0.3))).toBeLessThan(-20);
+  expect(20 * Math.log10(musicLevel(MUSIC_DEFAULT) / 0.35)).toBeCloseTo(
+    -2.9,
+    1,
+  );
 });

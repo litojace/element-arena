@@ -165,30 +165,49 @@
   background: var(--el);
 }
 
-/* ── rite cards between rounds (PvP) ── */
-:root[data-ui="poster"] .overlay-card .rite-card {
+/* ── rite cards between rounds (PvP) ──
+   The raid rites' tiles (below): ink, the colour of the rite's kind of
+   change (--effect, RITE_EFFECTS: damage, lasts longer, reach and speed…)
+   along the foot and rising faintly from it, the name in that colour, a
+   square icon block. A major rite carries the fighter's colour (--el) round
+   its edge and on its tier word, as before (owner, 8 Dec: the cards were
+   still the old look). */
+:root[data-ui="poster"] #arena-overlay .rite-card {
   border: 0;
-  border-left: 4px solid var(--ink-3);
   border-radius: 0;
-  background: var(--ink);
+  background:
+    linear-gradient(
+        color-mix(in srgb, var(--effect, var(--ink-3)) 85%, transparent),
+        color-mix(in srgb, var(--effect, var(--ink-3)) 85%, transparent)
+      )
+      bottom / 100% 4px no-repeat,
+    linear-gradient(
+      to top,
+      color-mix(in srgb, var(--effect, var(--ink-3)) 16%, transparent),
+      transparent 60%
+    ),
+    var(--ink);
   box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
   color: var(--paper);
+  text-shadow: none;
 }
-:root[data-ui="poster"] .overlay-card .rite-card.major {
-  border-left-color: var(--el);
-  background: var(--ink);
-}
-:root[data-ui="poster"] .overlay-card .rite-card:is(:hover, :focus-visible) {
-  background: var(--ink-1);
+:root[data-ui="poster"] #arena-overlay .rite-card.major {
   box-shadow:
     inset 0 0 0 2px var(--el),
     5px 5px 0 rgba(0, 0, 0, 0.4);
 }
-:root[data-ui="poster"]
-  #arena-overlay#arena-overlay.is-break
-  .round-break
-  .rite-card {
-  box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.4);
+:root[data-ui="poster"] #arena-overlay .rite-card:is(:hover, :focus-visible) {
+  background-color: var(--ink-1);
+  box-shadow:
+    inset 0 0 0 2px var(--effect, var(--paper)),
+    5px 5px 0 rgba(0, 0, 0, 0.4);
+}
+:root[data-ui="poster"] #arena-overlay .rite-card .rite-tier {
+  color: var(--ui-dim);
+  font-weight: 800;
+}
+:root[data-ui="poster"] #arena-overlay .rite-card.major .rite-tier {
+  color: var(--el);
 }
 :root[data-ui="poster"] .rite-card b {
   font-family: var(--font-display);
@@ -196,16 +215,59 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-:root[data-ui="poster"] .rite-card small {
-  color: var(--ui-dim);
-}
-:root[data-ui="poster"] .rite-card :is(kbd, .rite-icon) {
-  border-radius: 0;
-}
-/* The rite's name a size up, as the block's poster cards have it. */
+/* The rite's name a size up, in its kind's colour, as the raid tiles. */
 :root[data-ui="poster"] #arena-overlay .rite-card > b {
-  font-size: calc(17px * var(--text-scale, 1));
+  color: var(--effect, var(--paper));
+  font-size: calc(19px * var(--text-scale, 1));
   line-height: 1;
+}
+/* A phone held sideways: four cards across, so the name a size down (a
+   Vietnamese or Spanish name of three words stays on two lines). */
+@media (max-height: 500px) {
+  :root[data-ui="poster"] #arena-overlay .rite-card > b {
+    font-size: calc(15px * var(--text-scale, 1));
+  }
+}
+:root[data-ui="poster"] #arena-overlay .rite-card small {
+  color: var(--paper);
+  opacity: 0.82;
+}
+:root[data-ui="poster"] #arena-overlay .rite-card kbd {
+  border: 0;
+  border-radius: 0;
+  background: var(--ink-3);
+  color: var(--paper);
+  box-shadow: none;
+}
+/* The icon: a square ink block edged in the kind's colour, no glow; its
+   badge a square too. */
+:root[data-ui="poster"] #arena-overlay .rite-icon {
+  border: 2px solid var(--effect);
+  border-radius: 0;
+  background: var(--ink-1);
+  box-shadow: none;
+}
+:root[data-ui="poster"] #arena-overlay .rite-icon.major {
+  border-color: var(--el);
+}
+:root[data-ui="poster"] #arena-overlay .rite-badge {
+  border-radius: 0;
+  background: var(--ink);
+}
+/* The rites already held: square ink chips, the kind's colour on the
+   left edge (not the old navy pills). */
+:root[data-ui="poster"] #arena-overlay .rite-chip {
+  border: 0;
+  border-left: 3px solid var(--effect, var(--ink-3));
+  border-radius: 0;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+:root[data-ui="poster"] #arena-overlay .rite-chip.major {
+  box-shadow:
+    inset 0 0 0 1px var(--el),
+    3px 3px 0 rgba(0, 0, 0, 0.35);
 }
 
 /* ── raid rites and Spire blessings: ink tiles, the rite's colour along

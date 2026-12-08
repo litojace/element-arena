@@ -1,9 +1,9 @@
 /**
- * The skins Reel's sound (docs/instagram.md): the game's own music, the hub
- * theme the Shop plays (docs/music.md), rendered by the game's own synth
- * (pro-synth.ts, music-score.ts) into an OfflineAudioContext, so it is the
- * tune players hear, not a recording of a speaker. Instagram's API can't add
- * its library's music to a Reel, so the Reel carries this.
+ * The skins Reel's sound (docs/instagram.md): the game's music, the Lobby's
+ * recording the Shop plays (docs/music.md, music-files.ts), at its level in
+ * the game and through the game's music bus, rendered into an
+ * OfflineAudioContext. Instagram's API can't add its library's music to a
+ * Reel, so the Reel carries this.
  *
  *   npx playwright test --config scripts/instagram/playwright.config.ts music.spec.ts
  *
@@ -19,16 +19,18 @@ const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
-/** The hub's tune, from its celebratory chorus (bar 24 of 48), as long as the Reel. */
-const MUSIC = { theme: "lobby", bar: 24, seconds: 28 };
+/**
+ * The Lobby's song from where its full band comes back in after the quiet
+ * bar (64.0 s; its loudest stretch), as long as the Reel.
+ */
+const MUSIC = { theme: "lobby", from: 64, seconds: 28 };
 
 test("skins reel music", async ({ page }) => {
   await page.goto("/");
   const wav: string = await page.evaluate(
-    async ({ root, theme, bar, seconds }) => {
+    async ({ root, theme, from, seconds }) => {
       const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
-      const { ProSynth } = await import(src("pro-synth.ts"));
-      const { scoreStep, MUSIC_BPM } = await import(src("music-score.ts"));
+      const { MUSIC_TRACKS } = await import(src("music-files.ts"));
       const rate = 48000;
       const ctx = new OfflineAudioContext(2, rate * seconds, rate);
       // The game's music bus (audio.ts): a gain into a -14 dB limiter.
@@ -41,15 +43,16 @@ test("skins reel music", async ({ page }) => {
       limiter.connect(ctx.destination);
       const bus = ctx.createGain();
       bus.connect(limiter);
-      const noise = ctx.createBuffer(1, rate, rate);
-      const data = noise.getChannelData(0);
-      for (let i = 0; i < rate; i++) data[i] = Math.random() * 2 - 1;
-      const bpm = MUSIC_BPM[theme];
-      const synth = new ProSynth(ctx, bus, noise, bpm);
-      // Every sixteenth step from the chosen bar, as audio.ts schedules them.
-      let step = bar * 16;
-      for (let t = 0.05; t < seconds - 0.1; t += 60 / bpm / 4)
-        for (const note of scoreStep(theme, step++, 1)) synth.play(note, t);
+      const track = MUSIC_TRACKS[theme as keyof typeof MUSIC_TRACKS];
+      const source = ctx.createBufferSource();
+      source.buffer = await ctx.decodeAudioData(
+        await (await fetch(track.url)).arrayBuffer(),
+      );
+      // At its level in the game (audio.ts plays it the same way).
+      const level = ctx.createGain();
+      level.gain.value = track.gain;
+      source.connect(level).connect(bus);
+      source.start(0, from);
       const buffer = await ctx.startRendering();
       // 16-bit PCM WAV.
       const frames = buffer.length,

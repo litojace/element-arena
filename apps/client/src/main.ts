@@ -171,7 +171,7 @@ import { stormTarget } from "./storm-twins-controls";
 import { raidTargets } from "./raid-targets";
 import { prismatailAim } from "./prismatail-controls";
 import { dreamRuneKey } from "./somnara-controls";
-import { battleMusic } from "./battle-music";
+import { battleMusic, matchMusic } from "./battle-music";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
@@ -215,7 +215,6 @@ import {
   type TourHandle,
 } from "./hub-tour";
 import { buttonIcon, iconLabel, menuIcon, type IconName } from "./menu-icons";
-import { OPEN_BETA } from "./open-beta";
 import type { RaidBossId, RaidSlot } from "../../../packages/shared/src/raid";
 import type { RaidTab } from "./screens/raid-hall-view";
 import type { SpireTab } from "./screens/spire-view";
@@ -1636,7 +1635,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .filter(Boolean)
       .map(
         (r) =>
-          `<span class="rite-chip ${r.tier}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
+          `<span class="rite-chip ${r.tier}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
       )
       .join("");
   const offer = me.riteOffer;
@@ -1646,7 +1645,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .map((id) => RITE_BY_ID[id])
       .map(
         (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
+          `<button class="rite-card ${r.tier}" data-rite="${r.id}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
       )
       .join("");
     return {
@@ -4920,6 +4919,8 @@ function renderMenu(revealSelection = false) {
   const p = state?.players.find((p) => p.id === myId);
   const isRoom = !!p;
   const watchingRoom = !isRoom && !!watching && state?.code === watching;
+  // A room's match music downloads while it fills, not in the fight.
+  if (state && (isRoom || watchingRoom)) audio.prepare(matchMusic(state));
   // Everyone plays from the shared hub, so the game needs an account.
   // No hub without an account or a connection: the welcome screen instead.
   // Nor before the whole profile is in (skins, saved fighter, avatar): the
@@ -5438,7 +5439,7 @@ function renderBattle() {
   if (!state?.practice) document.body.classList.remove("practice-active");
   syncHubInBattle();
   if (state) {
-    audio.setTheme(battleMusic(state, myId), state.raid?.phase ?? 1);
+    audio.setTheme(battleMusic(state, myId));
     audio.countdown(state.phase, state.remaining);
   }
   if (!document.body.classList.contains("battle-active")) {
@@ -7162,8 +7163,8 @@ const syncDialogPrefs = () => syncPrefOutputs($<HTMLDialogElement>("dialog"));
  * - Help: How to play, Controls, Getting started (in the hub) and Report a
  *   problem.
  * - Account (in the hub, signed in): your player card and Log out.
- * - About: the server while it isn't connected, the version, the open beta
- *   (web builds only), Credits and the privacy policy.
+ * - About: the server while it isn't connected, the version, Instagram,
+ *   Credits and the privacy policy.
  *
  * Leaving a room or a match stays in the footer, whatever the tab.
  */
@@ -7240,7 +7241,7 @@ function settingsMarkup(reduced: boolean) {
   const you = account
     ? `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.account")}">${settingsAction("settings-profile", escape(account.displayName), account.guest ? t("settings.profile.guestNote") : t("settings.profile.note"), "user", t("settings.profile.button"))}${settingsAction("settings-logout", t("settings.logout"), account.guest ? t("settings.logout.guestNote") : t("settings.logout.note"), "leave", t("settings.logout"))}</section>`
     : "";
-  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${OPEN_BETA ? settingsAction("settings-beta", t("settings.beta"), t("settings.beta.note"), "help", t("settings.beta.button")) : ""}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
+  const about = `<section class="prefs-card st-card st-list" aria-label="${t("settings.tab.about")}">${serverRow()}${settingsFact("settings-version", t("settings.version"), BUILD_ID ? escape(BUILD_ID) : t("settings.version.dev"))}${settingsAction("settings-instagram", "Instagram", t("settings.instagram.note"), { html: INSTAGRAM_ICON }, t("common.open"))}${settingsAction("settings-credits", t("settings.credits"), t("settings.credits.note"), "star", t("common.open"))}${settingsAction("settings-privacy", t("settings.privacy"), t("settings.privacy.note"), "help", t("common.open"))}</section>`;
   const panes: Record<SettingsTab, string> = {
     game,
     help,
@@ -7430,7 +7431,6 @@ function showSettings() {
     $<HTMLDialogElement>("dialog").close();
     document.getElementById("account-logout")?.click();
   });
-  on("settings-beta", () => window.open(SUPPORT_URL, "_blank", "noopener"));
   on("settings-instagram", () =>
     window.open(INSTAGRAM_URL, "_blank", "noopener"),
   );

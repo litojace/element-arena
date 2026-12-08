@@ -1,0 +1,141 @@
+import lobbyUrl from "./music/lobby.m4a";
+import pvpUrl from "./music/pvp.m4a";
+import raidUrl from "./music/raid.m4a";
+import spireUrl from "./music/spire.m4a";
+import victoryUrl from "./music/victory.m4a";
+import defeatUrl from "./music/defeat.m4a";
+import drawUrl from "./music/draw.m4a";
+import { isResultTheme, type MusicTheme } from "./music-score";
+
+/**
+ * The recorded soundtrack (owner, 8 Dec 2026): one file per theme, played
+ * through Web Audio (audio.ts). docs/music.md, "The recordings", has how
+ * each was cut and levelled.
+ */
+export interface MusicTrack {
+  url: string;
+  /**
+   * A background plays its whole song, soft intro to ending, then again
+   * from the top (owner, 8 Dec); a result plays once.
+   */
+  loop: boolean;
+  /** The file's level in the mix, against the synthesized tune it replaces. */
+  gain: number;
+}
+/**
+ * Backgrounds: lobby 178.8 s, pvp 178.7 s, raid 176.2 s, spire 179.6 s.
+ * Results: victory 7.5 s, defeat 9.6 s, draw 5.4 s.
+ */
+export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
+  lobby: { url: lobbyUrl, loop: true, gain: 0.339 },
+  pvp: { url: pvpUrl, loop: true, gain: 0.363 },
+  raid: { url: raidUrl, loop: true, gain: 0.38 },
+  spire: { url: spireUrl, loop: true, gain: 0.355 },
+  victory: { url: victoryUrl, loop: false, gain: 0.351 },
+  defeat: { url: defeatUrl, loop: false, gain: 0.249 },
+  draw: { url: drawUrl, loop: false, gain: 0.343 },
+};
+
+/** Downloads a recording; null turns the recordings off (the synth plays). */
+export type MusicFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
+const fetchBytes: MusicFetcher = async (url) => {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Music ${response.status}`);
+  return response.arrayBuffer();
+};
+
+/**
+ * The recordings, fetched and decoded when they are about to play. They
+ * decode at 32 kHz (DECODE_RATE), where a three-minute song takes about
+ * 46 MB, and only the Lobby's, the results' (small) and one other
+ * background's are kept: the battle's last track is dropped when another
+ * one loads. A failed download leaves the
+ * theme to the synthesized tune and is tried again next time; a browser
+ * that can't decode one gets the synthesized tunes from then on.
+ */
+export class MusicLibrary {
+  private bytes = new Map<MusicTheme, Promise<ArrayBuffer>>();
+  private decoding = new Map<MusicTheme, Promise<AudioBuffer | undefined>>();
+  private buffers = new Map<MusicTheme, AudioBuffer>();
+  /** Set when the browser can't decode the recordings. */
+  private undecodable = false;
+  constructor(private fetcher: MusicFetcher = fetchBytes) {}
+  /** Whether recordings can play here (else the synth plays at once). */
+  get on() {
+    return !!this.fetcher && !this.undecodable;
+  }
+  /** The decoded recording, if it is ready now. */
+  ready(theme: MusicTheme) {
+    return this.buffers.get(theme);
+  }
+  /** Download a recording ahead (no audio context needed yet). */
+  fetch(theme: MusicTheme) {
+    let bytes = this.bytes.get(theme);
+    if (!bytes) {
+      if (!this.fetcher) return Promise.reject(new Error("Recordings off"));
+      bytes = this.fetcher(MUSIC_TRACKS[theme].url);
+      this.bytes.set(theme, bytes);
+      // A failed download is tried again the next time it is asked for.
+      bytes.catch(() => this.bytes.delete(theme));
+    }
+    return bytes;
+  }
+  /** Fetch and decode a recording; undefined when it can't be had. */
+  load(context: BaseAudioContext, theme: MusicTheme) {
+    const ready = this.buffers.get(theme);
+    if (ready) return Promise.resolve(ready);
+    if (!this.on) return Promise.resolve(undefined);
+    let decoding = this.decoding.get(theme);
+    if (decoding) return decoding;
+    decoding = this.fetch(theme)
+      .then((data) => {
+        // Decoding detaches the bytes: a later load fetches them again
+        // (from the browser's cache).
+        this.bytes.delete(theme);
+        return decode(decoder(context), data).catch((error) => {
+          this.undecodable = true;
+          throw error;
+        });
+      })
+      .then((buffer) => {
+        this.keep(theme, buffer);
+        return buffer;
+      })
+      .catch(() => undefined)
+      .finally(() => this.decoding.delete(theme));
+    this.decoding.set(theme, decoding);
+    return decoding;
+  }
+  private keep(theme: MusicTheme, buffer: AudioBuffer) {
+    if (theme !== "lobby" && !isResultTheme(theme))
+      for (const other of [...this.buffers.keys()])
+        if (other !== "lobby" && !isResultTheme(other))
+          this.buffers.delete(other);
+    this.buffers.set(theme, buffer);
+  }
+}
+/**
+ * The files are AAC, which cuts what is above about 17 kHz, and what sits
+ * between 16 and 17 kHz is about 48 dB under the loudest band: decoded at
+ * 32 kHz (up to 16 kHz), a song takes two thirds of the memory it would at
+ * the phone's 48 kHz, and sounds the same. A buffer plays in any context.
+ */
+export const DECODE_RATE = 32000;
+function decoder(context: BaseAudioContext): BaseAudioContext {
+  try {
+    if (typeof OfflineAudioContext === "function")
+      return new OfflineAudioContext(2, 1, DECODE_RATE);
+  } catch {
+    /* A browser without that rate decodes at its own. */
+  }
+  return context;
+}
+/** Older Safari decodes only through the callbacks; newer browsers do both. */
+function decode(context: BaseAudioContext, data: ArrayBuffer) {
+  return new Promise<AudioBuffer>((resolve, reject) => {
+    if (typeof context.decodeAudioData !== "function")
+      return reject(new Error("No decoder"));
+    const promise = context.decodeAudioData(data, resolve, reject);
+    promise?.catch?.(reject);
+  });
+}

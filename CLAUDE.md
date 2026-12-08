@@ -91,6 +91,14 @@ decides, merges and coordinates on its own, without waiting to be asked:
 - **Keep the owner informed** rather than asking: a short summary in your
   session and in the PR (what changed, the lane, what you checked, what you
   left out).
+- **Check before you report** (owner, 8 Dec: "Từ giờ ko được nhầm, phải
+  kiểm tra kỹ trước khi báo cáo với t"). Before you tell the owner a
+  number, name, status or conclusion, check it at its source: the PR, run
+  or issue on GitHub, the code on main, the real data, file or picture.
+  A report from another session is a colleague's note: check it before
+  you pass it on. Label every value with what it belongs to (each score
+  with its champion, each run with its PR or commit). What you could not
+  check, say "not checked", never state it as fact.
 - **When the owner must answer, say where** (owner, 27 Nov: they can't tell
   which session is asking). Ask in your own session, and also tell the
   session that started yours, or the coordinator, with your session's link
@@ -101,6 +109,21 @@ decides, merges and coordinates on its own, without waiting to be asked:
   outside the game: real-money prices and in-app purchases, store listings
   and legal text, deleting or exposing player data, secrets and accounts,
   and production settings outside this repo.
+- **Model and effort for a new session** (owner, 8 Dec). By default a
+  session you start with `create_session` runs model `opus`, effort
+  `medium`. Fixing main red runs model `fable`, effort `medium` (already
+  approved: "A fresh session fixes main", below). Never raise the model or
+  effort of a session on your own (owner: "đừng tự ý tăng effort khi chưa
+  có t dặn trước"): propose it to the owner, with the reason, and wait for
+  their yes. Signs it is time to propose: a check finds a session's report
+  wrong, a fix failed twice, or the work touches something that can't be
+  taken back. What to propose:
+  - model `fable` for a bug whose root cause a session on the default
+    model has already tried and failed to find;
+  - effort `high` for a security fix, a migration that touches player
+    data, a large change across several systems (the game server's match
+    handling, the economy and rewards), or a session that keeps getting
+    the same thing wrong or analyses shallowly.
 - **Fix security holes without asking** (owner, 4 Dec): a hole in the
   game's own code or database (a function players can call that only the
   server should, a check the client can skip) is fixed like any bug, in
@@ -308,7 +331,14 @@ outline: only the dark edge showing past the colour thins.
   `apps/client/src/lobby-dens/kit.ts`, applied by its `svg()` to ink lines
   drawn at the old widths (outlines 2–5). Tested by
   `tests/unit/den-ink.test.ts` ([docs/lobby-dens.md](docs/lobby-dens.md),
-  "Drawing a den").
+  "Drawing a den"). The dens are painted by a script and shipped as
+  pictures, never painted in the game (painting at every start made the
+  Lobby slow and turned main red, 8 Dec): after changing a den's drawing,
+  its painter or `lobby-dens/kit.ts`, `paint-kit.ts` or `scenery.ts`, run
+  `npx playwright test --config scripts/den-paint/playwright.config.ts`
+  and commit `lobby-dens/painted/` in the same PR
+  (`tests/unit/den-painted.test.ts`; docs/lobby-dens.md, "Painted when
+  the game is built").
 - **The Plaza's trees, bushes and boulders: 0.6** (owner, 6 Dec), the
   dens' pen. `TREE_LINE` in `apps/client/src/hub-art/tree-line.ts`, applied
   in `hub-art/gfx.ts` to each canopy's and bush's rim (filled discs past

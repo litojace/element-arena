@@ -93,10 +93,6 @@ const lines: Lines<typeof settings> = {
   "settings.server.note": "El juego sigue intentando solito.",
   "settings.version": "Versión",
   "settings.version.dev": "Versión de desarrollo",
-  "settings.beta": "Beta abierta",
-  "settings.beta.note":
-    "El juego sigue creciendo y las cosas pueden cambiar. Dinos qué te parece.",
-  "settings.beta.button": "Soporte",
   "settings.instagram.note":
     "@tussletails: noticias, nuevos luchadores y clips épicos.",
   "settings.credits": "Créditos",

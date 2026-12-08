@@ -300,8 +300,9 @@
   width: auto;
   /* Two lines' height, but never past the ink slab's slanted edge (it
      runs from 40% of the screen at the top to 30% at the bottom, less the
-     brand's left inset). */
-  height: min(2.1em, (30vw - var(--safe-left, 0px) - 36px) / 1.52);
+     brand's left inset), and so clear of Voltkit on the sign-in screen
+     at 852 x 393 (welcome-art.spec.ts). */
+  height: min(2.1em, (30vw - var(--safe-left, 0px) - 44px) / 1.52);
 }
 :root[data-ui="poster"] .welcome-gate.is-title .title-prompt {
   color: var(--ink);
@@ -442,8 +443,8 @@
 }
 @media (max-height: 700px) and (orientation: landscape) {
   /* Signing up on a phone held sideways, the form stands taller, so 22% of
-     it reached up past the heading into the BETA tag (667 x 375: Voltkit's
-     ear on its corner). Lower on the wall, the art keeps clear of the tag
+     it reached up past the heading (667 x 375: Voltkit's ear by the
+     wordmark). Lower on the wall, the art keeps clear of the heading
      (accounts.ts sets the mode on the stage). */
   :root[data-ui="poster"]
     .gate-account-stage[data-auth-mode="signup"]

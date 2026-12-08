@@ -326,7 +326,7 @@ test("every den keeps the strip behind the top bar plain, and runs up under it",
           // passes through the strip; what hangs there stays.
           if (
             e.closest(
-              ".den-fall, .den-petal, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
+              ".den-fall, .den-sakura, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
             )
           )
             continue;
@@ -396,7 +396,7 @@ test("every den keeps the floor in front of the party clear: its props stand beh
           if (e.closest("defs, clipPath, pattern, .den-ground")) continue;
           if (
             e.closest(
-              ".den-fall, .den-petal, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
+              ".den-fall, .den-sakura, .den-comet, .den-shoot, .den-cross, .den-drift, .den-stream",
             )
           )
             continue;
@@ -809,4 +809,242 @@ test("a den you choose moves at once, even right after another screen", async ({
   await page.waitForTimeout(600);
   expect(await running()).toBeGreaterThan(0);
   expect(errors).toEqual([]);
+});
+
+test("the Beach Hut's palm keeps its trunk still and rustles only its crown; its gulls perch", async ({
+  browser,
+}, info) => {
+  // The owner (8 Dec): "rung rinh tán cây nhẹ thôi chứ đừng đung đưa nguyên
+  // cái thân cây". The trunk (data-paint="palm") stands in no moving group;
+  // the crown turns a little about the trunk's top, so it never leaves it.
+  test.setTimeout(60_000);
+  const { context, page, errors } = await openAt(browser, SIZES[2], {
+    den: "beach",
+    owned: ["beach"],
+  });
+  try {
+    await expect.poll(() => shownDen(page)).toBe("beach");
+    const trunk = page.locator('#lobby-den [data-paint="palm"]');
+    const crown = page.locator('#lobby-den [data-paint="crown"]');
+    await expect(trunk).toHaveAttribute("href", /./);
+    await expect(crown).toHaveAttribute("href", /./);
+    expect(
+      await trunk.evaluate((el) => !!el.closest(".den-m")),
+      "the trunk moves",
+    ).toBe(false);
+    // The gulls perch on the islet, still (owner, 8 Dec: "đậu ngay ngắn"),
+    // and the crabs crawl slowly, in short steps (den-crawl, 16 s a way).
+    const gulls = page.locator('#lobby-den [data-paint="gulls"]');
+    await expect(gulls).toHaveAttribute("href", /./);
+    expect(
+      await gulls.evaluate((el) => !!el.closest(".den-m")),
+      "the gulls move",
+    ).toBe(false);
+    expect(
+      await page.evaluate(() =>
+        [...document.querySelectorAll("#lobby-den .den-crawl")].map(
+          (el) => getComputedStyle(el).animationDuration,
+        ),
+      ),
+    ).toEqual(["16s", "16s"]);
+    // Each frame: the crown's animation set to a moment, the rest paused.
+    const frame = (ms: number) =>
+      page.evaluate((ms) => {
+        const img = document.querySelector('#lobby-den [data-paint="crown"]')!;
+        const group = img.closest(".den-m")!;
+        for (const a of document.getAnimations()) {
+          a.pause();
+          if ((a.effect as KeyframeEffect).target === group) a.currentTime = ms;
+        }
+        const name = getComputedStyle(group).animationName;
+        // Where the trunk's top (18, -68 in the palm's own units) is on
+        // screen, and where the crown's group has put that same point.
+        const palm = group.parentElement as unknown as SVGGraphicsElement;
+        const at = (m: DOMMatrix) => new DOMPoint(18, -68).matrixTransform(m);
+        const top = at(palm.getScreenCTM()!);
+        const held = at((group as SVGGraphicsElement).getScreenCTM()!);
+        const t = (
+          document.querySelector(
+            '#lobby-den [data-paint="palm"]',
+          ) as SVGGraphicsElement
+        ).getBoundingClientRect();
+        return {
+          name,
+          drift: Math.hypot(top.x - held.x, top.y - held.y),
+          angle:
+            (Math.atan2(
+              (group as SVGGraphicsElement).getCTM()!.b,
+              (group as SVGGraphicsElement).getCTM()!.a,
+            ) *
+              180) /
+            Math.PI,
+          trunk: { x: t.x, y: t.y, width: t.width, height: t.height },
+        };
+      }, ms);
+    const trunks: string[] = [];
+    const crowns: Buffer[] = [];
+    const angles: number[] = [];
+    for (const ms of [0, 1200, 2600, 4100]) {
+      const f = await frame(ms);
+      expect(f.name).toBe("den-flutter");
+      // The crown stays on the trunk's top, to a fraction of a pixel.
+      expect(f.drift, JSON.stringify(f)).toBeLessThan(0.5);
+      angles.push(f.angle);
+      trunks.push(JSON.stringify(f.trunk));
+      const c = await crown.boundingBox();
+      crowns.push(await page.screenshot({ clip: c! }));
+      await snap(page, info, `lobby-den-beach-palm-${ms}`);
+    }
+    // …the trunk stays exactly where it was while the crown moves…
+    expect(new Set(trunks).size).toBe(1);
+    expect(crowns.slice(1).some((c) => !c.equals(crowns[0]))).toBe(true);
+    // …and the crown moves gently: under 2 degrees either way.
+    const spread = Math.max(...angles) - Math.min(...angles);
+    expect(spread).toBeGreaterThan(0.5);
+    expect(Math.max(...angles.map(Math.abs))).toBeLessThan(2);
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
+
+test("the dojo's petals land on the floor, rest, fade, and never cross the champion", async ({
+  browser,
+}) => {
+  // The owner (8 Dec): petals fell past the floor and over the champion.
+  // Each now stops on the floor by the wall (y 470 to 565 in the drawing),
+  // lies still there, fades, and falls again; none crosses the fighter.
+  test.setTimeout(90_000);
+  for (const size of [SIZES[0], SIZES[2]]) {
+    const { context, page, errors } = await openAt(browser, size, {
+      den: "dojo",
+      owned: ["dojo"],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe("dojo");
+      await expect(
+        page.locator('#lobby-den .den-sakura [data-paint="petal"]').first(),
+      ).toHaveAttribute("href", /./);
+      let flying = 0,
+        landed = 0;
+      for (let ms = 0; ms < 14_000; ms += 350) {
+        const seen = await page.evaluate((ms) => {
+          for (const a of document.getAnimations()) {
+            a.pause();
+            a.currentTime = ms;
+          }
+          const svg = document.querySelector(
+            "#lobby-den > svg",
+          ) as SVGSVGElement;
+          const toDrawing = svg.getScreenCTM()!.inverse();
+          const clipTop = new DOMPoint(0, 140).matrixTransform(
+            svg.getScreenCTM()!,
+          ).y;
+          const fighter = document
+            .querySelector<HTMLElement>(".lobby-party > .lobby-fighter")!
+            .getBoundingClientRect();
+          const feet = document
+            .querySelector(".lobby-party > .lobby-fighter .lobby-floor")!
+            .getBoundingClientRect();
+          const body = {
+            l: fighter.left + fighter.width * 0.12,
+            r: fighter.right - fighter.width * 0.12,
+            t: fighter.top,
+            b: feet.top + feet.height / 2,
+          };
+          return [...document.querySelectorAll(".den-sakura")].flatMap((g) => {
+            const anim = g
+              .getAnimations()
+              .find(
+                (a) => (a as CSSAnimation).animationName === "den-sakura-fall",
+              )!;
+            const t = anim.effect!.getComputedTiming().progress ?? 0;
+            const r = g.querySelector("image")!.getBoundingClientRect();
+            if (
+              r.bottom < clipTop ||
+              Number(getComputedStyle(g).opacity) < 0.05
+            )
+              return [];
+            const mid = new DOMPoint(
+              r.left + r.width / 2,
+              r.top + r.height / 2,
+            ).matrixTransform(toDrawing);
+            const hits =
+              r.right > body.l &&
+              r.left < body.r &&
+              r.bottom > body.t &&
+              r.top < body.b;
+            return [{ t, y: mid.y, hits }];
+          });
+        }, ms);
+        for (const p of seen) {
+          expect(p.hits, JSON.stringify({ ms, ...p })).toBe(false);
+          // Never below the floor by the wall; lying on it once landed.
+          expect(p.y, JSON.stringify({ ms, ...p })).toBeLessThan(568);
+          if (p.t >= 0.5) expect(p.y).toBeGreaterThan(468);
+          if (p.t >= 0.5) landed++;
+          else flying++;
+        }
+      }
+      expect(flying).toBeGreaterThan(20);
+      expect(landed).toBeGreaterThan(20);
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
+});
+
+test("every den's birds perch still", async ({ browser }) => {
+  // The owner (8 Dec): "cho đứng yên luôn hết". The Beach Hut's gulls,
+  // the Dojo's bird on the stone lantern, the Tree House's bluebird and
+  // its sleeping owl (and the owl's dream bubbles) never move.
+  test.setTimeout(90_000);
+  for (const [den, birds] of [
+    ["beach", ['[data-paint="gulls"]']],
+    ["dojo", ['[data-paint="bird"]']],
+    ["tree", ['[data-paint="bird"]']],
+  ] as const) {
+    const { context, page, errors } = await openAt(browser, SIZES[1], {
+      den,
+      owned: [den],
+    });
+    try {
+      await expect.poll(() => shownDen(page)).toBe(den);
+      for (const sel of birds) {
+        const bird = page.locator(`#lobby-den ${sel}`).first();
+        await expect(bird).toHaveCount(1);
+        expect(
+          await bird.evaluate((el) => !!el.closest(".den-m")),
+          `${den} ${sel} moves`,
+        ).toBe(false);
+      }
+      if (den === "tree") {
+        // The owl in its knot hole (dens/tree.ts, about 1400..1484 by
+        // 230..340): nothing that moves is drawn over it, its dream bubbles
+        // included.
+        await expect(page.locator("#lobby-den .den-zz")).toHaveCount(0);
+        const overOwl = await page.evaluate(
+          () =>
+            [
+              ...document.querySelectorAll<SVGGraphicsElement>(
+                "#lobby-den .den-m",
+              ),
+            ]
+              .map((el) => el.getBBox())
+              .filter(
+                (b) =>
+                  b.x < 1484 &&
+                  b.x + b.width > 1400 &&
+                  b.y < 340 &&
+                  b.y + b.height > 230,
+              ).length,
+        );
+        expect(overOwl).toBe(0);
+      }
+      expect(errors).toEqual([]);
+    } finally {
+      await context.close();
+    }
+  }
 });

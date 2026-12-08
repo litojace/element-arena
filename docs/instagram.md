@@ -8,11 +8,13 @@ Rules for everything posted (owner, 27 Nov): only the game's name, TussleTails (
 and the game's own art and characters. Never compare the game with another
 game or company, and never use their names or hashtags.
 
-**The open beta** (owner, 27 Nov): the web game is an open beta, a first
-taste before the App Store and Google Play apps, which will bring more
-champions, skins and features. So the posts:
+**Free in the browser, apps later** (owner, 27 Nov; the game left open
+beta on 8 Dec 2026, `docs/open-beta.md`): the web game is a first taste
+before the App Store and Google Play apps, which will bring more champions,
+skins and features. So the posts:
 
-- say "open beta", and that it's free in the browser now;
+- say it's free in the browser now (no longer "open beta": posts made
+  before 8 Dec said so, and stay as they went out);
 - say the iPhone and Android apps come later, with more, but never give a
   date or promise a particular champion, skin or feature. Since 2 Dec the
   iPhone app is in beta on TestFlight (owner: the public link works, 100
@@ -28,8 +30,8 @@ champions, skins and features. So the posts:
   anyone the beta's 100 places can't take, the game's own steps are under
   the gear (`apps/client/src/fullscreen-help.ts`).
 
-The game itself marks the web version BETA beside its name, never the store
-apps (#645; `docs/open-beta.md`).
+The game marked the web version BETA beside its name until 8 Dec 2026; the
+mark is gone (`docs/open-beta.md`).
 
 **Handoff (28 Nov):** [instagram-handoff.md](instagram-handoff.md) has where things stand and how to carry on from a new Claude account.
 
@@ -78,8 +80,9 @@ The first command records, in Poster:
   frame by frame on the page's own clock
   (about 6 minutes): standing, then each one's Entrance, Victory and
   Ultimate with their effects as the game draws them;
-- `music.spec.ts` renders the game's own hub music (the tune the Shop plays)
-  through the game's synth into `instagram-clips/music.wav`; `report.spec.ts`
+- `music.spec.ts` renders the game's Lobby music (the recording the Shop
+  plays, from its loudest stretch, at its level in the game) into
+  `instagram-clips/music.wav`; `report.spec.ts`
   captures the Menu for post 10.
 
 `make-reel.py`
@@ -191,7 +194,7 @@ hashtags; five works under either rule.
 
 **Post 8**: Post `08-skins-reel.mp4` as a **Reel**, with `08-skins-reel-cover.jpg` as
 its cover: the three skins' Entrance, Victory and Ultimate with their full
-effects, to the game's own hub music. The API can't add Instagram's music
+effects, to the game's Lobby music. The API can't add Instagram's music
 library, so the Reel carries its own sound; posted by hand, a track from
 the library may replace it (a Business account gets its commercially
 licensed part). `08-skins-feed.jpg` (the three at their
@@ -299,6 +302,13 @@ most people, and make more like it: the next champion spotlights, the other
 six raid bosses (their art is in `apps/client/src/art/raid-splash/`), and
 the first short Reels from the battle captures.
 
+**Match Reels are filmed in the phone view only** (owner, 8 Dec: "ko còn
+quay bằng desktop nữa"): a duel, a 2v2 or a free-for-all is recorded as a
+phone held sideways shows it, the game's own follow camera, without the
+joystick and skill buttons, cut tight round the fight
+(`scripts/pvp-video/README.md`, "Match Reels"). No desktop or wide
+recording goes into a Reel.
+
 ### Scheduling, free
 
 - **Meta Business Suite** (business.facebook.com, or its app): Create post →
@@ -331,8 +341,7 @@ The owner is busy and handed the posting to Claude sessions: "có chứ"
 - **"Dừng" (stop)** from the owner stops all posting and replies at once.
 
 Comments, checked three times a day: thank people, answer the usual
-questions (where to play: the link in bio; free: yes, in the browser, an
-open beta; the phone apps: later, with more champions, skins and features;
+questions (where to play: the link in bio; free: yes, in the browser; the phone apps: later, with more champions, skins and features;
 on iPhone: the TestFlight beta, from the link in bio; on Android: Chrome's
 ⋮ menu, then Install app; fullscreen otherwise: the gear's own steps), and
 hide spam, scams and abuse. Never promise a date, a prize or a feature.

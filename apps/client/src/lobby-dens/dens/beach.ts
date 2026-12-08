@@ -38,6 +38,9 @@ import {
   X1,
   Y0,
   Y1,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 const STRAW = "#dcb466",
@@ -58,7 +61,21 @@ const shell = (x: number, y: number, c: string, s = 1) =>
   `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0c-15 0-21 15-15 27h30c6-12 0-27-15-27Z" fill="${c}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M0 3v21M-8 7l4 17M8 7l-4 17" ${K} stroke-opacity=".55" stroke-width="2"/><path d="M-9 6q-3 6-2 12" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/></g>`;
 
 const cloud = (x: number, y: number, s: number) =>
-  `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 30h100a24 24 0 0 0-30-30 30 30 0 0 0-56 6A20 20 0 0 0 0 30Z" fill="#fff" ${K} stroke-width="3"/><path d="M14 26h66" stroke="${SKY}" stroke-width="4" stroke-linecap="round"/></g>`;
+  `<g transform="translate(${x} ${y}) scale(${s})">${fallback("cloud", `<path d="M0 30h100a24 24 0 0 0-30-30 30 30 0 0 0-56 6A20 20 0 0 0 0 30Z" fill="#fff" ${K} stroke-width="3"/><path d="M14 26h66" stroke="${SKY}" stroke-width="4" stroke-linecap="round"/>`)}${paintSlot("cloud", BEACH_CLOUD)}</g>`;
+/** The sea view through the window and its clouds, painted (paint/beach.ts). */
+export const BEACH_VIEW: PaintRect = { x: 0, y: 0, w: 356, h: 206 };
+export const BEACH_FOAM: PaintRect = { x: -10, y: 114, w: 530, h: 70 };
+export const BEACH_ISLE: PaintRect = { x: 8, y: 84, w: 158, h: 42 };
+/** The palm's trunk, still, and its crown, which rustles about the trunk's top (18, -68). */
+export const BEACH_PALM: PaintRect = { x: -10, y: -74, w: 38, h: 80 };
+export const BEACH_CROWN: PaintRect = { x: -52, y: -104, w: 140, h: 112 };
+export const BEACH_CRAB: PaintRect = { x: -20, y: -16, w: 40, h: 26 };
+/** Two gulls perched on the islet's sand, still (owner, 8 Dec). */
+export const BEACH_GULLS: PaintRect = { x: 100, y: 84, w: 52, h: 26 };
+/** The sailboat, painted, crossing with its reflection and wake. */
+export const BEACH_BOAT: PaintRect = { x: -112, y: 60, w: 80, h: 62 };
+export const BEACH_SHORE: PaintRect = { x: 0, y: 170, w: 356, h: 36 };
+export const BEACH_CLOUD: PaintRect = { x: -10, y: -14, w: 120, h: 50 };
 
 /** Horizontal bamboo poles: nodes, a lit top and a shaded belly on each. */
 function bambooWall() {
@@ -115,22 +132,42 @@ function view() {
     for (let x = -30 + off; x < 356 + 140; x += 140)
       waves += `M${x} ${y}q${w / 2} ${-a / 2} ${w} 0t${w} 0`;
   });
-  const palm = `<g transform="translate(86 100)"><g ${moves("den-sway den-from-foot", -0.8)}>${cord("M0 0c2-24 8-50 18-68", BARK, 5)}<path d="M2 -12h7M5 -30h8M10 -48h7" ${K} stroke-opacity=".5" stroke-width="2"/>${cord("M18 -68q-28-14-58 6M18 -68q-24 4-40 32M18 -68q30-16 60 2M18 -68q26 6 38 32M18 -68q-6-22-28-28M18 -68q12-20 36-20", LEAF, 7)}<path d="M18 -68q-28-14-58 6M18 -68q30-16 60 2" fill="none" stroke="${LEAF_L}" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="-62" r="6" fill="#7a4a24" ${K} stroke-width="2.5"/><circle cx="24" cy="-60" r="6" fill="#7a4a24" ${K} stroke-width="2.5"/></g></g>`;
-  const crab = `<g class="den-m den-scuttle"><g transform="translate(44 110)"><path d="M-9 -2l-6-8M9 -2l6-8M-7 3l-7 4M7 3l7 4" ${K} stroke-width="2"/><ellipse rx="9" ry="6" fill="${HOT}" ${K} stroke-width="2"/><circle cx="-3" cy="-8" r="2" fill="${INK}"/><circle cx="3" cy="-8" r="2" fill="${INK}"/></g></g>`;
-  const boat = `<g class="den-m den-cross" style="--t:40s;--x:520px;--d:-14s"><path d="M-84 104h40l-6 9h-28Z" fill="${PAPER}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M-64 104V70" ${K} stroke-width="2.5"/><path d="M-62 72v30h22Z" fill="#fff" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M-62 90h12v12h-12Z" fill="${GOLD}"/><path d="M-62 72v30h22Z" fill="none" ${K} stroke-width="2.5" stroke-linejoin="round"/></g>`;
-  return `<rect width="356" height="206" fill="url(#den-sky)"/>
-<circle ${moves("den-glow")} cx="262" cy="70" r="56" fill="${GOLD}" opacity=".35"/><circle cx="262" cy="70" r="28" fill="${GOLD}" ${K} stroke-width="3"/><path d="M246 58a20 20 0 0 1 14-8" fill="none" stroke="#fff" stroke-width="3" opacity=".8" stroke-linecap="round"/>
+  // The trunk stands still; only the crown rustles, gently, about the
+  // trunk's top (owner, 8 Dec: "rung rinh tán cây nhẹ thôi"). The crown's
+  // pieces turn about their box's middle (.den-m), so an unpainted square
+  // centred on that point sets the box.
+  const crown = `<g ${moves("den-rustle", -0.8)}><rect x="-72" y="-158" width="180" height="180" fill="none"/>${fallback("crown", `${cord("M18 -68q-28-14-58 6M18 -68q-24 4-40 32M18 -68q30-16 60 2M18 -68q26 6 38 32M18 -68q-6-22-28-28M18 -68q12-20 36-20", LEAF, 7)}<path d="M18 -68q-28-14-58 6M18 -68q30-16 60 2" fill="none" stroke="${LEAF_L}" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="-62" r="6" fill="#7a4a24" ${K} stroke-width="2.5"/><circle cx="24" cy="-60" r="6" fill="#7a4a24" ${K} stroke-width="2.5"/>`)}${paintSlot("crown", BEACH_CROWN)}</g>`;
+  const palm = `<g transform="translate(86 100)">${fallback("palm", `${cord("M0 0c2-24 8-50 18-68", BARK, 5)}<path d="M2 -12h7M5 -30h8M10 -48h7" ${K} stroke-opacity=".5" stroke-width="2"/>`)}${paintSlot("palm", BEACH_PALM)}${crown}</g>`;
+  const crab = `<g class="den-m den-crawl"><g transform="translate(44 110)">${fallback("crab", `<path d="M-9 -2l-6-8M9 -2l6-8M-7 3l-7 4M7 3l7 4" ${K} stroke-width="2"/><ellipse rx="9" ry="6" fill="${HOT}" ${K} stroke-width="2"/><circle cx="-3" cy="-8" r="2" fill="${INK}"/><circle cx="3" cy="-8" r="2" fill="${INK}"/>`)}${paintSlot("crab", BEACH_CRAB)}</g></g>`;
+  // The sailboat crosses slowly (owner, 8 Dec: painted like the scene).
+  const boat = `<g class="den-m den-cross" style="--t:52s;--x:540px;--d:-14s">${fallback("boat", `<path d="M-64 104V68" ${K} stroke-width="2.5"/><path d="M-62 71v31h24Z" fill="${PAPER}" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M-66 74v28h-14Z" fill="${PAPER}" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M-63 68l9 3-9 3Z" fill="${HOT}"/><path d="M-86 103h46q-2 8-10 10h-27q-7-3-9-10Z" fill="#a8683a" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M-84 107h42" stroke="#7a4a24" stroke-width="1.5"/>`)}${paintSlot("boat", BEACH_BOAT)}</g>`;
+  return `<rect width="356" height="206" fill="url(#den-sky)"/>${paintSlot("view", BEACH_VIEW)}
+${fallback("view", `<circle ${moves("den-glow")} cx="262" cy="70" r="56" fill="${GOLD}" opacity=".35"/><circle cx="262" cy="70" r="28" fill="${GOLD}" ${K} stroke-width="3"/><path d="M246 58a20 20 0 0 1 14-8" fill="none" stroke="#fff" stroke-width="3" opacity=".8" stroke-linecap="round"/>`)}
 <g class="den-m den-cross" style="--t:52s;--x:540px">${cloud(-150, 24, 0.7)}${cloud(-400, 46, 0.5)}</g>
 <g class="den-m den-cross" style="--t:72s;--x:560px;--d:-38s">${cloud(-130, 10, 0.5)}</g>
-<path d="M190 111c12-12 28-20 44-14 10-10 26-12 38-2 12-4 26 2 36 16Z" fill="#86c3d2" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M214 102l10-6 8 6M258 98l8-4 8 4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
+${fallback(
+  "view",
+  `<path d="M190 111c12-12 28-20 44-14 10-10 26-12 38-2 12-4 26 2 36 16Z" fill="#86c3d2" ${K} stroke-width="2.5" stroke-linejoin="round"/><path d="M214 102l10-6 8 6M258 98l8-4 8 4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/>
 <rect y="110" width="356" height="96" fill="url(#den-sea)"/><path d="M0 110H356" ${K} stroke-width="3"/>
-<path d="M244 120h36M250 130h24M238 142h46M252 155h18" stroke="#fff" stroke-width="3" opacity=".65" stroke-linecap="round"/>
+<path d="M244 120h36M250 130h24M238 142h46M252 155h18" stroke="#fff" stroke-width="3" opacity=".65" stroke-linecap="round"/>`,
+)}
 ${boat}
-<g class="den-m den-wave" style="--x:-140px"><path d="${waves}" fill="none" stroke="#fff" stroke-width="3" opacity=".75" stroke-linecap="round"/></g>
-<path d="M20 116c22-28 96-30 132 0Z" fill="#f0d79a" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M110 104q16 4 30 10" stroke="${SAND_D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 118q72 10 148 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+<g class="den-m den-wave" style="--x:-140px">${fallback("foam", `<path d="${waves}" fill="none" stroke="#fff" stroke-width="3" opacity=".75" stroke-linecap="round"/>`)}${paintSlot("foam", BEACH_FOAM)}</g>
+${fallback("isle", `<path d="M20 116c22-28 96-30 132 0Z" fill="#f0d79a" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M110 104q16 4 30 10" stroke="${SAND_D}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M12 118q72 10 148 0" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`)}${paintSlot("isle", BEACH_ISLE)}
 ${palm}${crab}
-<g class="den-m den-cross" style="--t:26s;--x:520px;--d:-8s"><g class="den-m den-bob"><path d="M-46 42q6-7 12 0q6-7 12 0M-16 28q5-6 10 0q5-6 10 0" fill="none" ${K} stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>
-<path d="M0 186q40-9 92-3t96-2 92-4 76 4V206H0Z" fill="${SAND}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M0 182q40-8 92-3t96-2 92-4 76 4" fill="none" stroke="#fff" stroke-width="3.5" opacity=".85"/><path d="M60 196l6-4 6 4M210 194l5 3M300 198h8" ${K} stroke-opacity=".35" stroke-width="2" fill="none"/>`;
+${fallback(
+  "gulls",
+  `${[
+    [116, 98.6, 1],
+    [134, 105, -1],
+  ]
+    .map(
+      ([x, y, f]) =>
+        `<g transform="translate(${x} ${y}) scale(${f} 1)"><path d="M-1 0v-3M2 0v-3" stroke="#e08a3a" stroke-width="1.4" stroke-linecap="round"/><path d="M-6 -6c0-4 4-6 8-5l4 2c2 1 2 4 0 5-3 2-9 2-12-2Z" fill="#fff" ${K} stroke-width="1.5" stroke-linejoin="round"/><path d="M-6 -7q5-3 10 0l-3 3h-6Z" fill="#9aa6b8"/><circle cx="-5" cy="-10" r="3" fill="#fff" ${K} stroke-width="1.5"/><path d="M-8 -10.5h-3.5l3 1.5Z" fill="${GOLD}"/><circle cx="-5.6" cy="-10.6" r=".8" fill="${INK}"/></g>`,
+    )
+    .join("")}`,
+)}${paintSlot("gulls", BEACH_GULLS)}
+${fallback("shore", `<path d="M0 186q40-9 92-3t96-2 92-4 76 4V206H0Z" fill="${SAND}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M0 182q40-8 92-3t96-2 92-4 76 4" fill="none" stroke="#fff" stroke-width="3.5" opacity=".85"/><path d="M60 196l6-4 6 4M210 194l5 3M300 198h8" ${K} stroke-opacity=".35" stroke-width="2" fill="none"/>`)}${paintSlot("shore", BEACH_SHORE)}`;
 }
 
 function windowArt() {
@@ -345,7 +382,7 @@ function sandcastle() {
 }
 
 function hermit() {
-  return `<g class="den-m den-scuttle" style="--d:-2.4s"><g transform="translate(372 568)">${shadow(2, 10, 22, 4)}<path d="M-14 6l-6 6M-6 8l-3 7M6 8l3 7" ${K} stroke-width="2.5" stroke-linecap="round"/><path d="M14 2l10-12M18 4l10-8" ${K} stroke-width="2"/><circle cx="24" cy="-11" r="2.6" fill="${INK}"/><circle cx="28" cy="-4" r="2.6" fill="${INK}"/><path d="M10 6q14 2 14-8" fill="${HOT}" ${K} stroke-width="2.5"/><path d="M-18 8c-6-20 6-34 20-32 14 2 18 18 10 28-6 8-18 6-18-2 0-6 8-8 10-3" fill="${PINK}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-12 -10q6-8 14-6" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/></g></g>`;
+  return `<g class="den-m den-crawl" style="--d:-7s"><g transform="translate(372 568)">${shadow(2, 10, 22, 4)}<path d="M-14 6l-6 6M-6 8l-3 7M6 8l3 7" ${K} stroke-width="2.5" stroke-linecap="round"/><path d="M14 2l10-12M18 4l10-8" ${K} stroke-width="2"/><circle cx="24" cy="-11" r="2.6" fill="${INK}"/><circle cx="28" cy="-4" r="2.6" fill="${INK}"/><path d="M10 6q14 2 14-8" fill="${HOT}" ${K} stroke-width="2.5"/><path d="M-18 8c-6-20 6-34 20-32 14 2 18 18 10 28-6 8-18 6-18-2 0-6 8-8 10-3" fill="${PINK}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M-12 -10q6-8 14-6" fill="none" stroke="#fff" stroke-width="2.5" opacity=".6" stroke-linecap="round"/></g></g>`;
 }
 
 function rightFloor() {

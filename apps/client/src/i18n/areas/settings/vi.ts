@@ -91,10 +91,6 @@ const lines: Lines<typeof settings> = {
   "settings.server.note": "Game đang tự kết nối lại, chờ xíu nha.",
   "settings.version": "Phiên bản",
   "settings.version.dev": "Bản phát triển",
-  "settings.beta": "Open beta",
-  "settings.beta.note":
-    "Game vẫn đang lớn, mọi thứ còn có thể đổi. Góp ý cho tụi mình nha.",
-  "settings.beta.button": "Hỗ trợ",
   "settings.instagram.note":
     "@tussletails: tin mới, tướng mới và clip cực cháy.",
   "settings.credits": "Ghi công",
