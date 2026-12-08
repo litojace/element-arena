@@ -52,7 +52,7 @@ Upload one version; the other is deleted from the repo once the owner picks.
   (`ARENAS["tide-pools"]`), painted by the game's own court art
   (`apps/client/src/courts`, with its stands, apron and surrounding marsh,
   via `scripts/store-art/court-entry.ts`) and laid back in perspective row
-  by row, so the ground reaches every corner. Cindrake breathes fire and
+  by row, so the ground runs the full width below the horizon (no board edges). Cindrake breathes fire and
   Tidefin throws a wave; the two crash in a flash between them. Each acts its
   move with its own limbs (`scripts/store-art/pose.ts` turns the arms, legs,
   tail and head round the joints the match rig uses). Pangrove and Duskveil
