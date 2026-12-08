@@ -24,14 +24,14 @@ import {
   clock,
   moves,
   n,
-  pennants,
   plant,
   shadow,
   svg,
   wallShade,
-  floorShade,
   ground,
   paintSlot,
+  bake,
+  CLOUD_RECT,
   FLOOR_RECT,
   WALL_RECT,
   VIEW_RECT,
@@ -106,39 +106,98 @@ function curtain(m: boolean, delay: number) {
     [202, 190],
     [200, 116],
   ])}Z`;
-  return `<g ${moves("den-sway-slow", delay)}><path d="${body}" fill="${HOT}" ${K} stroke-width="4" stroke-linejoin="round"/>
+  return `<g ${moves("den-sway-slow", delay)}>${bake(
+    m ? "curtain-r" : "curtain-l",
+    `<path d="${body}" fill="${HOT}" ${K} stroke-width="4" stroke-linejoin="round"/>
 <path d="M${p([[256, 118]])}C${p([
-    [258, 200],
-    [266, 280],
-    [284, 352],
-  ])}L${p([[300, 350]])}C${p([
-    [276, 270],
-    [267, 190],
-    [270, 116],
-  ])}Z" fill="${INK}" fill-opacity="${m ? 0.12 : 0.2}"/>
+      [258, 200],
+      [266, 280],
+      [284, 352],
+    ])}L${p([[300, 350]])}C${p([
+      [276, 270],
+      [267, 190],
+      [270, 116],
+    ])}Z" fill="${INK}" fill-opacity="${m ? 0.12 : 0.2}"/>
 <path d="M${p([[212, 120]])}C${p([
-    [212, 200],
-    [210, 280],
-    [206, 348],
-  ])}" fill="none" stroke="#fff" stroke-opacity="${m ? 0.22 : 0.35}" stroke-width="6" stroke-linecap="round"/>
+      [212, 200],
+      [210, 280],
+      [206, 348],
+    ])}" fill="none" stroke="#fff" stroke-opacity="${m ? 0.22 : 0.35}" stroke-width="6" stroke-linecap="round"/>
 <path d="M${p([[226, 118]])}C${p([
-    [226, 200],
-    [226, 280],
-    [230, 352],
-  ])}M${p([[244, 118]])}C${p([
-    [246, 200],
-    [250, 280],
-    [258, 354],
-  ])}" fill="none" ${K} stroke-opacity=".38" stroke-width="2.5"/>
+      [226, 200],
+      [226, 280],
+      [230, 352],
+    ])}M${p([[244, 118]])}C${p([
+      [246, 200],
+      [250, 280],
+      [258, 354],
+    ])}" fill="none" ${K} stroke-opacity=".38" stroke-width="2.5"/>
 <path d="M${p([[197, 338]])}Q${p([
-    [248, 344],
-    [296, 337],
-  ])}" fill="none" stroke="${GOLD}" stroke-width="5"/></g>`;
+      [248, 344],
+      [296, 337],
+    ])}" fill="none" stroke="${GOLD}" stroke-width="5"/>`,
+  )}</g>`;
 }
 
 /** A snapshot pinned to the board, its picture drawn in a 50×44 box. */
 const polaroid = (x: number, y: number, a: number, pic: string, pin: string) =>
   `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="4" y="5" width="60" height="70" fill="${INK}" opacity=".22"/><rect width="60" height="70" fill="${PAPER}" ${K} stroke-width="3"/><g transform="translate(5 5)">${pic}</g><rect x="5" y="5" width="50" height="44" fill="none" ${K} stroke-width="2"/><path d="M8 58h28" ${K} stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/><circle cx="30" cy="2" r="6" fill="${pin}" ${K} stroke-width="2"/><circle cx="28" cy="0" r="2" fill="#fff" opacity=".8"/></g>`;
+
+/**
+ * A still prop repainted in the painted look (kit.ts bake); its shadow on
+ * the floor stays drawn under it, soft, not part of the picture.
+ */
+function prop(name: string, markup: string, dense?: number) {
+  const foot = markup.match(/^<ellipse [^>]*opacity="\.2"\/>/)?.[0] ?? "";
+  return foot + bake(name, markup.slice(foot.length), dense);
+}
+
+/**
+ * The string of flags (kit.ts pennants), each flag repainted and swinging
+ * on its own, the cord and its nails repainted too.
+ */
+function bunting(
+  x0: number,
+  x1: number,
+  y: number,
+  sag: number,
+  count: number,
+) {
+  const cols = [PAPER, HOT, INK, GOLD, SKY];
+  let s = bake(
+    "bunting",
+    `<path d="M${x0} ${y} Q ${(x0 + x1) / 2} ${y + sag * 2} ${x1} ${y}" fill="none" ${K} stroke-width="3"/><circle cx="${x0}" cy="${y}" r="5" fill="${INK}"/><circle cx="${x1}" cy="${y}" r="5" fill="${INK}"/>`,
+  );
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count,
+      x = n(x0 + (x1 - x0) * t),
+      yy = n(y + 4 * sag * t * (1 - t));
+    s += `<g ${moves("den-sway", -i * 0.37)}>${bake(`flag-${i}`, `<path d="M${x - 22} ${yy - 2} L${x + 22} ${yy + 2} L${x} ${yy + 46} Z" fill="${cols[i % 5]}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M${x - 8} ${yy + 4} L${x + 2} ${yy + 6} L${x - 3} ${yy + 22} Z" fill="#fff" opacity=".35"/>`)}</g>`;
+  }
+  return s;
+}
+
+/** The wall clock (kit.ts clock): its face repainted, its hands still turning. */
+function wallClock(x: number, y: number, r: number) {
+  const art = clock(x, y, r);
+  const first = art.indexOf('<g class="den-hand');
+  return prop("clock", art.slice(0, first)) + art.slice(first);
+}
+
+/** A potted plant (kit.ts plant): pot and swaying leaves repainted apart. */
+function pottedPlant(
+  x: number,
+  y: number,
+  scale: number,
+  pot: string,
+  delay: number,
+) {
+  const art = plant(x, y, scale, pot, delay);
+  const a = art.indexOf('<g class="den-m'),
+    b = art.indexOf("</g>", a) + 4;
+  const open = art.slice(a, art.indexOf(">", a) + 1);
+  return `${art.slice(0, a)}${open}${bake("plant-leaves", art.slice(a + open.length, b - 4))}</g>${bake("plant-pot", art.slice(b, -4))}</g>`;
+}
 
 export default function club() {
   let dust = "";
@@ -162,20 +221,26 @@ export default function club() {
 <path d="M238 290Q330 262 420 284T510 278V322H238Z" fill="#6fbf62" ${K} stroke-width="3"/>
 <path d="M410 286v-14M434 282v-14M458 278v-14M482 276v-14M404 278h86" ${K} stroke-width="2.5" stroke-linecap="round"/>
 ${paintSlot("view", VIEW_RECT)}
-<g ${moves("den-drift")}><g opacity=".85"><circle cx="296" cy="168" r="8" fill="#e4ecf4"/><circle cx="308" cy="163" r="10" fill="#fff"/><circle cx="321" cy="167" r="7" fill="#fff"/><circle cx="331" cy="170" r="5" fill="#f3f7fb"/><rect x="290" y="168" width="46" height="5" rx="2.5" fill="#e8eef5"/></g></g>
+<g ${moves("den-drift")}>${paintSlot("cloud", CLOUD_RECT)}</g>
 <path d="M330 160l5 4 5-4M346 168l4 3 4-3" fill="none" stroke="#3b4656" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M248 152l40 40M248 172l20 20M384 152l34 34" stroke="#fff" stroke-width="5" opacity=".5" stroke-linecap="round"/>
-<rect x="369" y="144" width="10" height="178" fill="${PAPER}" ${K} stroke-width="3"/><rect x="238" y="228" width="272" height="10" fill="${PAPER}" ${K} stroke-width="3"/>
+${bake(
+  "window",
+  `<rect x="369" y="144" width="10" height="178" fill="${PAPER}" ${K} stroke-width="3"/><rect x="238" y="228" width="272" height="10" fill="${PAPER}" ${K} stroke-width="3"/>
 <path d="M222 128h304v208h-304ZM238 144v178h272v-178Z" fill="${PAPER}" fill-rule="evenodd" ${K} stroke-width="5" stroke-linejoin="round"/>
 <path d="M238 144h272l-8 6h-256v166l-8 6Z" fill="${INK}" opacity=".14"/><path d="M227 133h294" stroke="#fff" stroke-width="3" opacity=".8"/>
 <rect x="208" y="322" width="332" height="16" rx="3" fill="${PAPER}" ${K} stroke-width="4"/><path d="M214 327h320" stroke="#fff" stroke-width="3"/>
 <path d="M318 322l-4-22h28l-4 22Z" fill="#d9774a" ${K} stroke-width="3" stroke-linejoin="round"/><rect x="312" y="296" width="32" height="7" rx="2" fill="#d9774a" ${K} stroke-width="3"/>
 <path d="M322 296v-26a6 6 0 0 1 12 0v26Z" fill="${MINT}" ${K} stroke-width="3"/><path d="M334 284h6v-10a4 4 0 0 1 8 0v8a6 6 0 0 1-6 6h-8M322 288h-4a5 5 0 0 1-5-5v-6a4 4 0 0 1 8 0v4" fill="${MINT}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M326 274v18" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/><circle cx="328" cy="266" r="3.5" fill="#ff8fb1" ${K} stroke-width="1.5"/>
-<path d="M418 322v-22h22v22Z" fill="${SKY}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M440 304h4a5 5 0 0 1 0 10h-4" fill="none" ${K} stroke-width="3"/><path d="M422 310h14" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M424 306l3 3 6-6" fill="none" ${K} stroke-width="1.8"/>
+<path d="M418 322v-22h22v22Z" fill="${SKY}" ${K} stroke-width="3" stroke-linejoin="round"/><path d="M440 304h4a5 5 0 0 1 0 10h-4" fill="none" ${K} stroke-width="3"/><path d="M422 310h14" stroke="#fff" stroke-width="3" opacity=".7"/><path d="M424 306l3 3 6-6" fill="none" ${K} stroke-width="1.8"/>`,
+)}
 ${curtain(false, 0)}${curtain(true, -2.1)}
-<path d="M190 112H558" ${K} stroke-width="7" stroke-linecap="round"/><path d="M194 110H554" stroke="${GOLD}" stroke-width="2.5"/>
+${bake(
+  "rod",
+  `<path d="M190 112H558" ${K} stroke-width="7" stroke-linecap="round"/><path d="M194 110H554" stroke="${GOLD}" stroke-width="2.5"/>
 ${[206, 224, 244, 262, 486, 504, 524, 542].map((x) => `<circle cx="${x}" cy="114" r="5" fill="none" ${K} stroke-width="2.5"/>`).join("")}
-<circle cx="186" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="562" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="183" cy="109" r="3" fill="#fff" opacity=".7"/><circle cx="559" cy="109" r="3" fill="#fff" opacity=".7"/>`;
+<circle cx="186" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="562" cy="112" r="9" fill="${GOLD}" ${K} stroke-width="3"/><circle cx="183" cy="109" r="3" fill="#fff" opacity=".7"/><circle cx="559" cy="109" r="3" fill="#fff" opacity=".7"/>`,
+)}`;
 
   const lamp = `${shadow(122, 522, 44, 8)}<path d="M118 262V512" ${K} stroke-width="7" stroke-linecap="round"/><path d="M116 270V506" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
 <path d="M84 520a34 9 0 0 1 68 0Z" fill="${INK}"/><path d="M96 514h20" stroke="#fff" stroke-opacity=".35" stroke-width="2.5" stroke-linecap="round"/>
@@ -199,13 +264,15 @@ ${[
       `<circle cx="${x}" cy="${y}" r="2.6" fill="${STEEL}" ${K} stroke-width="1.2"/>`,
   )
   .join("")}
-${polaroid(
-  1064,
-  190,
-  -6,
-  `<rect width="50" height="44" fill="${SKY}"/><circle cx="38" cy="12" r="6" fill="${GOLD}" ${K} stroke-width="1.5"/><path d="M0 32l14-14 10 10 8-6 18 14v8H0Z" fill="#6fbf62" ${K} stroke-width="1.5" stroke-linejoin="round"/>`,
-  HOT,
-)}
+`;
+
+  const notes = `${polaroid(
+    1064,
+    190,
+    -6,
+    `<rect width="50" height="44" fill="${SKY}"/><circle cx="38" cy="12" r="6" fill="${GOLD}" ${K} stroke-width="1.5"/><path d="M0 32l14-14 10 10 8-6 18 14v8H0Z" fill="#6fbf62" ${K} stroke-width="1.5" stroke-linejoin="round"/>`,
+    HOT,
+  )}
 ${polaroid(
   1136,
   184,
@@ -251,7 +318,7 @@ ${polaroid(
 <path d="M1384 246l-8 14h6l-4 12 12-16h-6l4-10Z" fill="${HOT}" ${K} stroke-width="1.8" stroke-linejoin="round"/><path d="M1422 247l2.6 5.4 6 .8-4.4 4.2 1 6-5.2-2.8-5.2 2.8 1-6-4.4-4.2 6-.8Z" fill="${GOLD}" ${K} stroke-width="2" stroke-linejoin="round"/><path d="M1462 246l-8 14h6l-4 12 12-16h-6l4-10Z" fill="${HOT}" ${K} stroke-width="1.8" stroke-linejoin="round"/><circle cx="1400" cy="259" r="2.5" fill="#fff"/><circle cx="1444" cy="259" r="2.5" fill="#fff"/><path d="M1364 244h116" stroke="#fff" stroke-opacity=".6" stroke-width="2.5"/>
 <path d="M1386 286h72" ${K} stroke-width="3" stroke-dasharray="4 4"/>
 <path d="M1362 294h120l-6 92h-108Z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="1374" y="302" width="96" height="74" rx="6" fill="#16213a"/><rect x="1374" y="302" width="96" height="74" rx="6" fill="url(#den-csl)"/>
-<g ${moves("den-blink")}><path d="M1406 322h4v4h4v-4h12v4h4v-4h4v8h4v12h-4v4h-4v-4h-20v4h-4v-4h-4v-12h4Z" fill="${GOLD}"/></g><rect x="1412" y="332" width="4" height="4" fill="#16213a"/><rect x="1428" y="332" width="4" height="4" fill="#16213a"/>
+
 <path d="M1384 364h76" stroke="${MINT}" stroke-width="3" stroke-dasharray="6 6"/><circle cx="1386" cy="312" r="2" fill="#fff" opacity=".7"/><circle cx="1458" cy="316" r="1.6" fill="#fff" opacity=".6"/><circle cx="1396" cy="350" r="1.6" fill="#fff" opacity=".5"/>
 <path d="M1380 306l22 0-18 22Z" fill="#fff" opacity=".12"/>
 <path d="M1342 388H1502L1494 424H1350Z" fill="${PAPER}" ${K} stroke-width="4" stroke-linejoin="round"/><path d="M1348 392h148" stroke="#fff" stroke-width="2.5"/><path d="M1350 418h144" ${K} stroke-opacity=".2" stroke-width="4"/>
@@ -267,10 +334,13 @@ ${[
   )
   .join("")}
 <rect x="1392" y="456" width="60" height="72" rx="4" fill="${STEEL}" ${K} stroke-width="3.5"/><path d="M1396 460h52" stroke="#fff" stroke-width="2.5" opacity=".7"/>
-<rect x="1400" y="466" width="44" height="18" rx="3" fill="${GOLD}" ${K} stroke-width="2.5" ${moves("den-blink", -0.8)}/><path d="M1413 469v12M1431 469v12" ${K} stroke-width="3" stroke-linecap="round"/>
+
 <path d="M1400 496h44M1400 504h44" ${K} stroke-opacity=".3" stroke-width="2"/><rect x="1426" y="510" width="18" height="12" rx="2" fill="${INK}" fill-opacity=".75"/>
 <path d="M1370 548h104M1370 558h104M1370 568h104" ${K} stroke-opacity=".35" stroke-width="2.5"/>
 <rect x="1352" y="594" width="140" height="26" fill="${INK}"/><path d="M1360 600h124" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>`;
+
+  // What blinks on the arcade, over its picture.
+  const arcadeBlink = `<g ${moves("den-blink")}><path d="M1406 322h4v4h4v-4h12v4h4v-4h4v8h4v12h-4v4h-4v-4h-20v4h-4v-4h-4v-12h4Z" fill="${GOLD}"/></g><rect x="1412" y="332" width="4" height="4" fill="#16213a"/><rect x="1428" y="332" width="4" height="4" fill="#16213a"/><rect x="1400" y="466" width="44" height="18" rx="3" fill="${GOLD}" ${K} stroke-width="2.5" ${moves("den-blink", -0.8)}/><path d="M1413 469v12M1431 469v12" ${K} stroke-width="3" stroke-linecap="round"/>`;
 
   // Leaning on the rail, wheels on the floor.
   const board2 = `${shadow(1252, 478, 30, 5)}
@@ -279,7 +349,8 @@ ${[
 
   // The stage: wide enough for a party of four and their pets, alone or
   // with friends (owner, 6 Dec: the lineup stands on the rug).
-  const rug = `<ellipse cx="800" cy="618" rx="691" ry="111" fill="${INK}" opacity=".14"/><ellipse class="den-rug" cx="800" cy="610" rx="684" ry="108" fill="${RUST}" ${K} stroke-width="5"/>
+  const rugShadow = `<ellipse cx="800" cy="618" rx="691" ry="111" fill="${INK}" opacity=".14"/>`;
+  const rug = `<ellipse cx="800" cy="610" rx="684" ry="108" fill="${RUST}" ${K} stroke-width="5"/>
 <ellipse cx="800" cy="610" rx="619" ry="91" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="610" rx="540" ry="77" fill="#d9a35a" ${K} stroke-opacity=".3" stroke-width="2"/><ellipse cx="800" cy="610" rx="414" ry="57" fill="${SAND}" ${K} stroke-opacity=".3" stroke-width="2"/>
 <ellipse cx="800" cy="610" rx="652" ry="99" fill="none" stroke="${PAPER}" stroke-opacity=".7" stroke-width="2" stroke-dasharray="10 9"/><ellipse cx="800" cy="610" rx="477" ry="66" fill="none" stroke="${RUST}" stroke-opacity=".45" stroke-width="2" stroke-dasharray="10 9"/><ellipse cx="800" cy="610" rx="270" ry="34" fill="none" stroke="#d9a35a" stroke-width="3"/>
 <path d="M200 584C400 548 640 530 880 530" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="5" stroke-linecap="round"/>`;
@@ -302,17 +373,17 @@ ${[
   return svg(
     `${defs}
 <rect class="w" ${WIDE} y="${Y0}" height="${460 - Y0}"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-cw)"/><rect ${WIDE} y="${Y0}" height="${340 - Y0}" fill="url(#den-ht)" opacity=".35"/>
-${wainscot()}${paintSlot("oak", { ...WALL_RECT, y: 338, h: 122 })}${paintSlot("wall", WALL_RECT)}${placed(socket, [0, 0], [-78, -24])}
+${bake("wainscot", wainscot(), 0.75)}${paintSlot("oak", { ...WALL_RECT, y: 338, h: 122 })}${paintSlot("wall", WALL_RECT)}${placed(bake("socket", socket), [0, 0], [-78, -24])}
 ${wallShade}
 ${window_}
-${pennants(578, 1302, 102, 7, 11)}<circle cx="578" cy="102" r="5" fill="${INK}"/><circle cx="1302" cy="102" r="5" fill="${INK}"/>
-${clock(800, 226, 44)}
-${board}${placed(shelf, [0, 0], [196, 0])}
-${ground(`<rect class="wo" ${WIDE} y="460" height="${Y1 - 460}"/>${paintSlot("floor", FLOOR_RECT)}`)}${floorShade}
-${ground(`${rug}${paintSlot("light", FLOOR_RECT)}`)}${dust}
-${placed(lamp, [118, 522], [40, 498])}${placed(board2, [1252, 478], [1766, 478])}${placed(arcade, [1414, 620], [1610, 500], 0.72)}
-${frame}${plant(1900, 500, 0.8, HOT, -1.3)}
-${placed(comic, [214, 694], [-290, 497], 0.8)}${placed(beanbag, [364, 678], [-130, 496], 0.8)}${placed(can, [492, 672], [-28, 494], 0.85)}`,
+${bunting(578, 1302, 102, 7, 11)}
+${wallClock(800, 226, 44)}
+${bake("board", board)}${bake("notes", notes)}${placed(bake("shelf", shelf), [0, 0], [196, 0])}
+${ground(`<rect class="wo" ${WIDE} y="460" height="${Y1 - 460}"/>${paintSlot("floor", FLOOR_RECT)}<rect ${WIDE} y="460" height="${Y1 - 460}" fill="url(#den-floor)"/><path d="M${X0} 460H${X1}" stroke="#3a2416" stroke-opacity=".5" stroke-width="3"/>`)}
+${ground(`${rugShadow}<ellipse class="den-rug" cx="800" cy="610" rx="684" ry="108" fill="none"/>${bake("rug", rug, 0.75)}${paintSlot("light", FLOOR_RECT)}`)}${dust}
+${placed(prop("lamp", lamp), [118, 522], [40, 498])}${placed(prop("skateboard", board2), [1252, 478], [1766, 478])}${placed(prop("arcade", arcade) + arcadeBlink, [1414, 620], [1610, 500], 0.72)}
+${bake("frame", frame)}${pottedPlant(1900, 500, 0.8, HOT, -1.3)}
+${placed(prop("comic", comic), [214, 694], [-290, 497], 0.8)}${placed(prop("beanbag", beanbag), [364, 678], [-130, 496], 0.8)}${placed(prop("can", can), [492, 672], [-28, 494], 0.85)}`,
     {
       w: "#efe2c6",
       wd: "#b8875a",

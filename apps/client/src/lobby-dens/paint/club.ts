@@ -9,7 +9,16 @@
  * Quiet behind the stage: the paper and the planks vary by a few percent
  * where the party stands, and the light is warm, never a spot on a fighter.
  */
-import { FLOOR_RECT, VIEW_RECT, WALL_RECT, X0, X1, Y0, Y1 } from "../kit";
+import {
+  CLOUD_RECT,
+  FLOOR_RECT,
+  VIEW_RECT,
+  WALL_RECT,
+  X0,
+  X1,
+  Y0,
+  Y1,
+} from "../kit";
 import {
   band,
   blob,
@@ -285,6 +294,32 @@ function light(c: Ctx) {
   );
 }
 
+// Cumulus: many soft puffs over a flat, shaded base, lit from the sun
+// (upper right); each puff a soft blob, so the cloud has no hard rims.
+function cumulus(c: Ctx, cx: number, cy: number, sz: number, seed: number) {
+  const r = rng(seed);
+  const puffs: [number, number, number][] = [];
+  for (let i = 0; i < 26; i++) {
+    const t = r() * 2 - 1;
+    const top = Math.cos((t * Math.PI) / 2);
+    puffs.push([
+      cx + t * sz * 1.5,
+      cy - r() * top * sz * 0.9,
+      sz * (0.25 + top * 0.3 + r() * 0.15),
+    ]);
+  }
+  blob(c, cx, cy + sz * 0.05, sz * 1.6, sz * 0.32, hex("#b4c4d8"), 0.7);
+  for (const [px, py, pr] of puffs)
+    blob(c, px, py, pr * 1.25, pr * 1.15, hex("#dfe7f1"), 0.85);
+  for (const [px, py, pr] of puffs)
+    blob(c, px + pr * 0.25, py - pr * 0.3, pr, pr * 0.9, [255, 255, 255], 0.9);
+}
+
+/** The cloud drifting across the window, painted like the others (cotton). */
+function cloud(c: Ctx) {
+  cumulus(c, 316, 172, 13, 13);
+}
+
 /**
  * The view through the window (owner, 8 Dec: more detailed and real): a
  * summer afternoon. Sky from deep blue to a hazy horizon, the sun with its
@@ -324,36 +359,8 @@ function view(c: Ctx) {
   ])
     blob(c, cx, cy, l, 3, [255, 255, 255], 0.8);
   c.restore();
-  // Cumulus: many soft puffs over a flat, shaded base, lit from the sun
-  // (upper right); each puff a soft blob, so the cloud has no hard rims.
-  const cumulus = (cx: number, cy: number, sz: number, seed: number) => {
-    const r = rng(seed);
-    const puffs: [number, number, number][] = [];
-    for (let i = 0; i < 26; i++) {
-      const t = r() * 2 - 1;
-      const top = Math.cos((t * Math.PI) / 2);
-      puffs.push([
-        cx + t * sz * 1.5,
-        cy - r() * top * sz * 0.9,
-        sz * (0.25 + top * 0.3 + r() * 0.15),
-      ]);
-    }
-    blob(c, cx, cy + sz * 0.05, sz * 1.6, sz * 0.32, hex("#b4c4d8"), 0.7);
-    for (const [px, py, pr] of puffs)
-      blob(c, px, py, pr * 1.25, pr * 1.15, hex("#dfe7f1"), 0.85);
-    for (const [px, py, pr] of puffs)
-      blob(
-        c,
-        px + pr * 0.25,
-        py - pr * 0.3,
-        pr,
-        pr * 0.9,
-        [255, 255, 255],
-        0.9,
-      );
-  };
-  cumulus(408, 216, 17, 5);
-  cumulus(384, 182, 7, 9);
+  cumulus(c, 408, 216, 17, 5);
+  cumulus(c, 384, 182, 7, 9);
 
   // A ridge: its top line from noise, filled down to the bottom.
   const ridge = (
@@ -567,5 +574,6 @@ const CLUB: DenPaint = {
   floor: { ...FLOOR_RECT, opaque: true, paint: floor },
   light: { ...FLOOR_RECT, soft: true, paint: light },
   view: { ...VIEW_RECT, dense: 2, paint: view },
+  cloud: { ...CLOUD_RECT, dense: 2, paint: cloud },
 };
 export default CLUB;

@@ -80,7 +80,152 @@ function blobUrl(data: string) {
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
   return URL.createObjectURL(new Blob([bytes], { type }));
 }
-const tick = () => new Promise((r) => setTimeout(r));
+/** One prop to repaint: its markup and the density to paint it at. */
+export type BakeJob = { name: string; markup: string; dense: number };
+export type Baked = { url: string; x: number; y: number; w: number; h: number };
+
+/**
+ * Repaint ink-drawn props (kit.ts bake()) in the painted look: the same
+ * shapes, their ink lines thinned to a warm brown hairline, then lit like
+ * the courts (light from the upper left): a soft shade inside the edges
+ * that face away, a soft light inside those that face it, and a faint
+ * grain. Each prop is measured in a hidden drawing first (one layout for
+ * all of them, at load, never in a battle), so its picture covers it.
+ */
+export async function bakeMarkups(
+  jobs: readonly BakeJob[],
+  defs: string,
+  scale = paintScale(),
+): Promise<Record<string, Baked>> {
+  const NS = "http://www.w3.org/2000/svg";
+  const probe = document.createElementNS(NS, "svg");
+  probe.setAttribute("aria-hidden", "true");
+  probe.style.cssText =
+    "position:fixed;left:-9999px;top:0;width:10px;height:10px;visibility:hidden;pointer-events:none";
+  probe.innerHTML = defs + jobs.map((j) => `<g>${j.markup}</g>`).join("");
+  document.body.appendChild(probe);
+  const boxes = Array.from(probe.children)
+    .filter((e) => e.tagName.toLowerCase() === "g")
+    .map((g) => (g as SVGGElement).getBBox());
+  probe.remove();
+  const out: Record<string, Baked> = {};
+  for (let i = 0; i < jobs.length; i++) {
+    const job = jobs[i],
+      box = boxes[i];
+    if (!box || box.width < 1 || box.height < 1) continue;
+    const pad = 3;
+    const r = {
+      x: Math.floor(box.x - pad),
+      y: Math.floor(box.y - pad),
+      w: Math.ceil(box.width + pad * 2),
+      h: Math.ceil(box.height + pad * 2),
+    };
+    const d = scale * job.dense;
+    const W = Math.ceil(r.w * d),
+      H = Math.ceil(r.h * d);
+    const markup = job.markup
+      .replace(/stroke="#0d0d0f"/g, 'stroke="#4a2e1c"')
+      .replace(/fill="#0d0d0f"/g, 'fill="#2e1e14"')
+      .replace(
+        /stroke-width="([\d.]+)"/g,
+        (_, v: string) => `stroke-width="${Math.round(Number(v) * 55) / 100}"`,
+      );
+    const src = URL.createObjectURL(
+      new Blob(
+        [
+          `<svg xmlns="${NS}" viewBox="${r.x} ${r.y} ${r.w} ${r.h}" width="${W}" height="${H}" preserveAspectRatio="none">${defs}${markup}</svg>`,
+        ],
+        { type: "image/svg+xml" },
+      ),
+    );
+    try {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const cv = document.createElement("canvas");
+      cv.width = W;
+      cv.height = H;
+      const c = cv.getContext("2d");
+      if (!c) continue;
+      c.drawImage(img, 0, 0, W, H);
+      volume(c, W, H, d);
+      out[job.name] = { url: blobUrl(cv.toDataURL("image/png")), ...r };
+      cv.width = cv.height = 0;
+    } catch {
+      // This prop stays drawn in ink.
+    } finally {
+      URL.revokeObjectURL(src);
+    }
+    await tick();
+  }
+  return out;
+}
+
+let grain: HTMLCanvasElement | undefined;
+/** A small tile of soft speckle, for the painted props' grain. */
+function grainTile() {
+  if (grain) return grain;
+  grain = document.createElement("canvas");
+  grain.width = grain.height = 96;
+  const g = grain.getContext("2d")!;
+  const img = g.createImageData(96, 96);
+  for (let i = 0; i < 96 * 96; i++) {
+    const v = valueNoise((i % 96) / 1.6, Math.floor(i / 96) / 1.6, 5);
+    const k = i * 4;
+    img.data[k] = img.data[k + 1] = img.data[k + 2] = v > 0.5 ? 255 : 30;
+    img.data[k + 3] = Math.abs(v - 0.5) * 2 * 255;
+  }
+  g.putImageData(img, 0, 0);
+  return grain;
+}
+/** Light and shade inside a painted prop's edges, and its grain. */
+function volume(c: Ctx, W: number, H: number, d: number) {
+  const inv = document.createElement("canvas");
+  inv.width = W;
+  inv.height = H;
+  const g = inv.getContext("2d")!;
+  g.fillRect(0, 0, W, H);
+  g.globalCompositeOperation = "destination-out";
+  g.drawImage(c.canvas, 0, 0);
+  c.save();
+  c.globalCompositeOperation = "source-atop";
+  // Shade inside the edges facing away from the light (lower right)...
+  c.shadowColor = "rgba(46,22,8,.5)";
+  c.shadowBlur = 6 * d;
+  c.shadowOffsetX = -2.5 * d;
+  c.shadowOffsetY = -3.5 * d;
+  c.drawImage(inv, 0, 0);
+  // ...and light inside those facing it (upper left).
+  c.shadowColor = "rgba(255,248,230,.5)";
+  c.shadowBlur = 5 * d;
+  c.shadowOffsetX = 2 * d;
+  c.shadowOffsetY = 2.5 * d;
+  c.drawImage(inv, 0, 0);
+  c.shadowColor = "transparent";
+  // A gentle fall of light across the whole prop.
+  const fall = c.createLinearGradient(0, 0, W, H);
+  fall.addColorStop(0, "rgba(255,246,226,.1)");
+  fall.addColorStop(1, "rgba(40,20,8,.12)");
+  c.fillStyle = fall;
+  c.fillRect(0, 0, W, H);
+  c.globalAlpha = 0.035;
+  c.fillStyle = c.createPattern(grainTile(), "repeat")!;
+  c.fillRect(0, 0, W, H);
+  c.restore();
+  inv.width = inv.height = 0;
+}
+
+let lastBreath = 0;
+/**
+ * Let the page breathe once about 25 ms of baking has gone by (the loading
+ * screen keeps moving), but not between every small piece: on a busy page
+ * each breath waits for a frame.
+ */
+const tick = async () => {
+  if (performance.now() - lastBreath < 25) return;
+  await new Promise((r) => setTimeout(r));
+  lastBreath = performance.now();
+};
 const baked = new Map<string, Promise<Record<string, string>>>();
 /**
  * Bake a den's pictures at `scale` (once per den and scale) into blob URLs,

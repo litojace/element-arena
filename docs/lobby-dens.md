@@ -213,12 +213,26 @@ approves it.
   window's four panes, the lamp's pool, the rug's soft edge, each standing
   prop's cast shadow); and `view`, the landscape through the window
   (owner, 8 Dec: more detailed and real), baked at twice the density.
-- **What stays drawn:** every prop, its ink outline and the rug stay in the
-  SVG, so the den still matches the fighters' ink, and every edge that
-  must be sharp stays sharp at any size. The moving pieces (flags, the
-  cloud, dust, the clock, the arcade's screen) stay as they were, over the
-  pictures. Props get their shading as SVG gradients (the arcade, the
-  beanbag).
+- **Painted props** (owner, 8 Dec: the props still looked drawn with a
+  thick, stiff pen; paint everything): every still prop is wrapped in
+  `bake(name, markup)` (`kit.ts`). At load `index.ts` measures each one in
+  a hidden drawing (one layout for all, never in a battle) and
+  `bakeMarkups` (`paint-kit.ts`) repaints it into a picture: the same
+  shapes, their ink thinned to a warm brown hairline, a soft shade inside
+  the edges facing away from the light and a soft light inside those facing
+  it, a gentle fall of light across it and a faint grain. Clubhouse bakes
+  32: the window frame, sill, cactus and mug; each curtain; the rod; the
+  cord and each flag; the clock's face; the cork board and its notes; the
+  shelf; the arcade; the lamp; the skateboard; the frame; the plant's pot
+  and leaves; the beanbag, comic and can; the socket; the wainscot; the
+  rug. The ink markup stays where no canvas can bake it.
+- **What still moves:** a swaying curtain, flag or leaf is its picture
+  inside its moving group, so it sways as before; the clock's hands, the
+  arcade's blinking screen and coin slot, the dust and the drifting cloud
+  (painted like the window's clouds) stay over the pictures. Never put a
+  moving piece inside `bake()`: it would freeze (`index.ts` skips one that
+  holds a `.den-m`). The rug keeps an empty `.den-rug` ellipse for the
+  camera's tests.
 - **Quiet behind the stage:** the paper and planks vary by a few percent
   where the party stands, and the light is warm and wide, never a spot on
   a fighter.
@@ -233,13 +247,15 @@ approves it.
   screen's long side needs (0.5 to 1 device px per drawing unit; phones
   reach 1). Soft layers (`soft`) bake at half that, a small close-up one
   (`dense`) at more. Clubhouse's pictures come to about 2.6 million
-  pixels. They are encoded with `toDataURL` (a few ms each; `toBlob`'s
+  pixels, the props under 2.3 million more (at 1.25 times the den's
+  density; the wainscot and the rug at 0.75). They are encoded with `toDataURL` (a few ms each; `toBlob`'s
   callback waits behind the page's frames) and painted in strips with a
   breath between (`textureStrips`), behind the loading screen like every
   den. Measured 8 Dec in the cloud container's headless Chrome with
-  software drawing: 0.4 s for every picture but the floor and 1.5 s with
-  it, longest task 165 ms at 4× CPU slowdown. Most of that is the page's
-  slow frames between strips; the painting itself is about 0.3 s.
+  software drawing, layers and props: about 2 s unthrottled and 9 s at 4×
+  CPU slowdown (the layers alone were 1.5 s and 6 s), longest task 140 ms.
+  The page breathes once 25 ms of baking has gone by, not between every
+  piece: each breath waits for a frame, slow in that container.
 - **In a battle it costs nothing:** the pictures are static images inside
   the den, which leaves the page during a match; no CSS rule was added.
 - `scripts/den-render.mts` renders a den's markup without its pictures

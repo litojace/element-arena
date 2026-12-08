@@ -48,6 +48,43 @@ const withPaint = (art: string, urls: Record<string, string>) =>
     urls[name] ? `${slot} href="${urls[name]}"` : slot,
   );
 
+const BAKE =
+  /<g data-bake="([\w-]+)" data-dense="([\d.]+)">([\s\S]*?)<\/g><!--\/bake:\1-->/g;
+/**
+ * The den's ink-drawn props repainted (kit.ts bake, paint-kit.ts
+ * bakeMarkups): each one's markup swapped for its picture. Without a
+ * canvas, or for a prop that didn't bake, the ink drawing stays.
+ */
+async function withBakes(art: string): Promise<string> {
+  const jobs = [...art.matchAll(BAKE)]
+    .filter((m) => !m[3].includes("den-m"))
+    .map((m) => ({ name: m[1], dense: Number(m[2]), markup: m[3] }));
+  if (!jobs.length) return art;
+  try {
+    const kit = await import("./paint-kit");
+    // The drawing's own gradients and patterns, and its palette's colours
+    // (in the Lobby they come from lobby-dens.css).
+    const defs = (art.match(/<defs>[\s\S]*?<\/defs>/g) ?? []).join("");
+    const vars = Object.fromEntries(
+      [
+        ...(art.match(/style="(--den-[^"]*)"/)?.[1] ?? "").matchAll(
+          /--den-(\w+):([^;]+)/g,
+        ),
+      ].map((m) => [m[1], m[2]]),
+    );
+    const style = `<style>${["w", "wd", "wh", "wo", "wo2"].map((k) => `.${k}{fill:${vars[k] ?? "#888"}}`).join("")}</style>`;
+    const baked = await kit.bakeMarkups(jobs, style + defs);
+    return art.replace(BAKE, (whole, name: string, dense: string) => {
+      const b = baked[name];
+      return b
+        ? `<g data-bake="${name}" data-dense="${dense}"><image href="${b.url}" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" preserveAspectRatio="none"/></g><!--/bake:${name}-->`
+        : whole;
+    });
+  } catch {
+    return art;
+  }
+}
+
 /** A den's drawing, loaded once, then kept. */
 export function denArt(id: DenId): Promise<string> {
   const kept = drawn.get(id);
@@ -58,18 +95,19 @@ export function denArt(id: DenId): Promise<string> {
     load = Promise.all([
       loader ? loader() : Promise.reject(new Error(`No den ${id}`)),
       paintOf(id),
-    ]).then(
-      ([m, urls]) => {
-        const art = withPaint(m.default(), urls);
-        drawn.set(id, art);
-        loading.delete(id);
-        return art;
-      },
-      (error) => {
-        loading.delete(id);
-        throw error;
-      },
-    );
+    ])
+      .then(([m, urls]) => withBakes(withPaint(m.default(), urls)))
+      .then(
+        (art) => {
+          drawn.set(id, art);
+          loading.delete(id);
+          return art;
+        },
+        (error) => {
+          loading.delete(id);
+          throw error;
+        },
+      );
     loading.set(id, load);
   }
   return load;

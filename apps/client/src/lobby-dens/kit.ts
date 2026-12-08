@@ -45,6 +45,18 @@ export const K = `stroke="${INK}"`;
  */
 export type PaintRect = { x: number; y: number; w: number; h: number };
 export const WALL_RECT: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 460 - Y0 };
+/**
+ * A still prop drawn in ink, to be repainted (paint-kit.ts bakeMarkups,
+ * docs/lobby-dens.md "Painted props"): index.ts measures it, paints it
+ * into a picture with a thin warm line and soft light and shade, and puts
+ * the picture where the markup was. The markup stays as it is where no
+ * canvas can bake it. Never a moving piece (.den-m) inside: it would
+ * freeze. `dense` is its density, times the den's.
+ */
+export const bake = (name: string, markup: string, dense = 1.25) =>
+  `<g data-bake="${name}" data-dense="${dense}">${markup}</g><!--/bake:${name}-->`;
+/** The drifting cloud in the Clubhouse window, painted (paint/club.ts). */
+export const CLOUD_RECT: PaintRect = { x: 270, y: 142, w: 92, h: 44 };
 /** The Clubhouse window's glass, for its painted view (paint/club.ts). */
 export const VIEW_RECT: PaintRect = { x: 238, y: 144, w: 272, h: 178 };
 export const FLOOR_RECT: PaintRect = { x: X0, y: 460, w: X1 - X0, h: Y1 - 460 };
