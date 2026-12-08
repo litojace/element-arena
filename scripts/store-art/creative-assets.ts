@@ -16,7 +16,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { deflateSync } from "node:zlib";
 import { build } from "esbuild";
 import { chromium, type Browser } from "playwright";
-import { artV2, COURT } from "./key-art-v2";
+import { artV2, COURT, courtView } from "./key-art-v2";
 import type { CharacterId } from "../../packages/shared/src/index";
 import { CHARACTERS } from "../../packages/shared/src/index";
 import { burst, champ, token, type Ctx } from "../app-store/compose";
@@ -374,7 +374,7 @@ export function toRgbPng(shot: Buffer) {
 }
 
 /** Paints the court (court-entry.ts, the game's court art) in a page. */
-async function paintCourt(browser: Browser, scale: number) {
+async function paintCourt(browser: Browser, scale: number, view: object) {
   const bundle = await build({
     entryPoints: ["scripts/store-art/court-entry.ts"],
     bundle: true,
@@ -386,8 +386,8 @@ async function paintCourt(browser: Browser, scale: number) {
   await page.setContent("<body></body>");
   await page.addScriptTag({ content: bundle.outputFiles[0].text });
   const url = await page.evaluate(
-    ([id, k]) => (window as any).paintCourt(id, k) as string,
-    [COURT, scale] as const,
+    ([id, k, v]) => (window as any).paintCourtView(id, k, v) as string,
+    [COURT, scale, view] as const,
   );
   await page.close();
   return url;
@@ -403,13 +403,13 @@ async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
   });
-  const court = v1 ? "" : await paintCourt(browser, 4);
   for (const f of FORMATS) {
     if (only.length && !only.includes(f.name)) continue;
     const page = await browser.newPage({
       viewport: { width: f.width, height: f.height },
       deviceScaleFactor: 1,
     });
+    const court = v1 ? "" : await paintCourt(browser, 2, courtView(f));
     await page.setContent(v1 ? art(f, guides) : artV2(f, court, guides));
     await page.waitForLoadState("load");
     await page.evaluate(() =>

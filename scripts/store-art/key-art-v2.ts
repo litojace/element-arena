@@ -3,13 +3,14 @@
  * bigger fighters mid-attack on a real court. Lily Marsh (the tide-pools
  * court), painted by the game's own court art and laid back in
  * perspective; Cindrake's fire and Tidefin's water wave crash in the
- * middle while Voltkit leaps in with lightning; two more champions fight
+ * middle, each acting out its move with its own limbs; two more champions fight
  * further back, out of focus.
  */
 import type { CharacterId } from "../../packages/shared/src/index";
 import { ARENAS, CHARACTERS } from "../../packages/shared/src/index";
 import { creatureSvg, type Mood } from "../../apps/client/src/creature-design";
 import { token } from "../app-store/compose";
+import { posedSvg, type Pose } from "./pose";
 import type { Format } from "./creative-assets";
 
 /** The court under the fight, by its id in packages/shared. */
@@ -24,7 +25,30 @@ const el = (id: CharacterId) => EL(CHARACTERS[id].element);
 
 const FIRE: CharacterId = "cindrake";
 const WATER: CharacterId = "tidefin";
-const BOLT: CharacterId = "voltkit";
+/**
+ * The moves, acted out with the rig's own joints (pose.ts): Cindrake lunges
+ * in breathing fire, claws thrust forward, tail up; Tidefin swings its
+ * fin-blade arm forward to throw the wave, stepping into it.
+ */
+const FIRE_POSE: Pose = {
+  armL: 115,
+  armR: 45,
+  legL: { r: 30, dx: -9 },
+  legR: { r: -34, dx: 9 },
+  tail: -35,
+  wings: -12,
+  head: { r: -5, dx: -3 },
+};
+const WATER_POSE: Pose = {
+  armR: 135,
+  armL: 35,
+  legL: { r: 30, dx: -9 },
+  legR: { r: -34, dx: 9 },
+  tail: -30,
+  head: { r: -5, dx: -3 },
+};
+/** The two further back, casting at each other. */
+const BACK_POSE: Pose = { armL: 70, armR: 60, legL: 20, legR: -20, tail: -20 };
 /** Further back, out of focus. */
 const BACK: [CharacterId, CharacterId] = ["pangrove", "duskveil"];
 
@@ -41,6 +65,7 @@ function fighter(
     facing?: "down" | "left" | "up";
     flip?: boolean;
     mood?: Mood;
+    pose?: Pose;
     rot?: number;
     blur?: number;
     opacity?: number;
@@ -48,13 +73,7 @@ function fighter(
     outline?: number;
   },
 ) {
-  const svg = creatureSvg(
-    id,
-    o.facing ?? "down",
-    undefined,
-    undefined,
-    o.mood ?? "focus",
-  )
+  const svg = posedSvg(id, o.facing ?? "down", o.mood ?? "focus", o.pose ?? {})
     .replace(/id="/g, `id="v${++scope}-`)
     .replace(/url\(#/g, `url(#v${scope}-`)
     .replace(/href="#/g, `href="#v${scope}-`);
@@ -82,6 +101,30 @@ function rng(seed: number) {
   };
 }
 
+/**
+ * How the court is seen in each picture (court-entry.ts's View): the
+ * heroes' line is world y 800, just in front of the near frog statue (so it
+ * stands behind the flash), with the court's middle under the clash.
+ */
+export function courtView(f: Format) {
+  const s = f.safe;
+  const S = s.h;
+  const narrow = s.w / S < 1.8;
+  const env = (k: string, d: number) =>
+    process.env[k] ? Number(process.env[k]) : d;
+  return {
+    width: f.width,
+    height: f.height,
+    horizon: s.y + S * env("CV_H", -0.05),
+    cx: s.x + s.w / 2,
+    u: env("CV_U", narrow ? 640 : 800),
+    y: s.y + S,
+    v: env("CV_V", narrow ? 560 : 770),
+    scale: (env("CV_S", 3.2) * s.w) / 1600,
+    fore: env("CV_F", 1.1),
+  };
+}
+
 export function artV2(f: Format, court: string, guides = false) {
   const W = f.width;
   const H = f.height;
@@ -94,16 +137,11 @@ export function artV2(f: Format, court: string, guides = false) {
   const r = rng(7);
 
   // Where things stand, from the safe area.
-  const big = S * (narrow ? 0.8 : 0.98);
-  const fire = { x: cx - s.w * (narrow ? 0.37 : 0.31), y: s.y + S * 1.04 };
-  const water = { x: cx + s.w * (narrow ? 0.37 : 0.31), y: s.y + S * 1.0 };
+  const big = S * (narrow ? 0.92 : 0.98);
+  const fire = { x: cx - s.w * (narrow ? 0.4 : 0.31), y: s.y + S * 1.04 };
+  const water = { x: cx + s.w * (narrow ? 0.4 : 0.31), y: s.y + S * 1.0 };
   const clash = { x: cx + S * 0.01, y: s.y + S * 0.6 };
-  const volt = {
-    x: cx,
-    y: s.y + S * (narrow ? 0.4 : 0.38),
-    h: S * (narrow ? 0.46 : 0.44),
-  };
-  const horizon = s.y + S * 0.12; // the court's far edge
+  const horizon = courtView(f).horizon; // the court's far edge
 
   // The sky over the marsh at golden hour: Fire's orange to Water's blue,
   // with Poster's rays out of the clash and its halftone.
@@ -118,16 +156,11 @@ export function artV2(f: Format, court: string, guides = false) {
       linear-gradient(100deg, ${el(FIRE)} 0%, color-mix(in srgb, ${el(FIRE)} 60%, ${GOLD}) 36%, ${GOLD} 50%, color-mix(in srgb, ${el(WATER)} 70%, ${PAPER}) 64%, ${el(WATER)} 100%)"></div>
     <svg width="${W}" height="${H}" style="position:absolute;inset:0;z-index:0">${rays}</svg>`);
 
-  // The court, laid back: Lily Marsh from the game, tilted away so the far
-  // side shrinks into the haze. Its middle (between the two ponds) sits
-  // under the clash.
-  const courtW = Math.max(W * 1.75, S * 5);
-  const courtH = (courtW * 900) / 1600;
-  const tilt = 44;
-  parts.push(`<div style="position:absolute;inset:0;z-index:1;perspective:${n(S * 2.4)}px;perspective-origin:${n(cx)}px ${n(horizon - S * 0.6)}px;overflow:hidden;
-      -webkit-mask-image:linear-gradient(180deg, transparent ${n(horizon - S * 0.08)}px, #000 ${n(horizon + S * 0.12)}px)">
-    <img src="${court}" style="position:absolute;left:${n(cx - courtW * 0.5)}px;top:${n(H + S * (narrow ? 1.3 : 0.25) - courtH)}px;width:${n(courtW)}px;height:${n(courtH)}px;transform:rotateX(${tilt}deg);transform-origin:50% 100%">
-  </div>
+  // The court: Lily Marsh from the game, already laid back in perspective
+  // by court-entry.ts (courtView below), fading into the haze at the
+  // horizon.
+  parts.push(`<img src="${court}" style="position:absolute;inset:0;width:${W}px;height:${H}px;z-index:1;
+      -webkit-mask-image:linear-gradient(180deg, transparent ${n(horizon - S * 0.02)}px, #000 ${n(horizon + S * 0.16)}px)">
   <div style="position:absolute;inset:0;z-index:1;background:
       linear-gradient(180deg, ${GOLD}55 ${n(horizon)}px, transparent ${n(horizon + S * 0.45)}px),
       radial-gradient(ellipse 70% 60% at ${n((cx / W) * 100)}% ${n(((s.y + S * 0.6) / H) * 100)}%, transparent 45%, ${INK}88 100%)"></div>`);
@@ -144,6 +177,7 @@ export function artV2(f: Format, court: string, guides = false) {
       fighter(id, x, backY, backH, {
         facing: "left",
         flip: !i,
+        pose: BACK_POSE,
         rot: toward * 6,
         blur: S * 0.006,
         opacity: 0.92,
@@ -164,11 +198,10 @@ export function artV2(f: Format, court: string, guides = false) {
     ring(water.x, water.y, big * 0.78, el(WATER), 3),
     shadow(fire.x, fire.y, big * 0.62, 3),
     shadow(water.x, water.y, big * 0.62, 3),
-    shadow(volt.x, s.y + S * 0.98, volt.h * 0.5, 3, 0.35),
   );
 
-  // The casts (z 5, between the heroes' backs and Voltkit), in the game's
-  // glow: Cindrake's fire burst, Tidefin's wave, Voltkit's lightning, and the
+  // The casts (z 5, behind the heroes), in the game's glow: Cindrake's fire
+  // burst, Tidefin's wave, and the
   // flash where they meet.
   const fx: string[] = [];
   const defs: string[] = [
@@ -297,55 +330,6 @@ export function artV2(f: Format, court: string, guides = false) {
     drops,
   );
 
-  // Lightning: two big jagged bolts from Voltkit's paws into the clash,
-  // with smaller forks.
-  const zig = (
-    x1: number,
-    y1: number,
-    x2: number,
-    y2: number,
-    amp: number,
-    steps: number,
-  ) => {
-    const pts = [`${n(x1)},${n(y1)}`];
-    for (let i = 1; i < steps; i++) {
-      const t = i / steps;
-      pts.push(
-        `${n(x1 + (x2 - x1) * t + (i % 2 ? 1 : -1) * amp * (0.6 + r() * 0.4))},${n(y1 + (y2 - y1) * t)}`,
-      );
-    }
-    pts.push(`${n(x2)},${n(y2)}`);
-    return pts.join(" ");
-  };
-  const paws = volt.y - volt.h * 0.35;
-  const boltsAt: [number, number, number, number, number][] = [
-    [volt.x - volt.h * 0.3, paws, clash.x - S * 0.06, clash.y - S * 0.05, 1.5],
-    [volt.x + volt.h * 0.3, paws, clash.x + S * 0.06, clash.y - S * 0.05, 1.5],
-    [
-      volt.x - volt.h * 0.3,
-      paws - volt.h * 0.2,
-      volt.x - S * 0.42,
-      paws - S * 0.2,
-      0.55,
-    ],
-    [
-      volt.x + volt.h * 0.3,
-      paws - volt.h * 0.2,
-      volt.x + S * 0.42,
-      paws - S * 0.18,
-      0.55,
-    ],
-  ];
-  for (const [x1, y1, x2, y2, w] of boltsAt) {
-    const pts = zig(x1, y1, x2, y2, S * 0.035 * (w + 0.5), 5);
-    fx.push(
-      `<polyline points="${pts}" fill="none" stroke="${el(BOLT)}" stroke-width="${n(S * 0.05 * w)}" stroke-linejoin="miter" filter="url(#glow)"/>`,
-      `<polyline points="${pts}" fill="none" stroke="${INK}" stroke-width="${n(S * 0.03 * w)}" stroke-linejoin="miter"/>`,
-      `<polyline points="${pts}" fill="none" stroke="${el(BOLT)}" stroke-width="${n(S * 0.021 * w)}" stroke-linejoin="miter"/>`,
-      `<polyline points="${pts}" fill="none" stroke="#fff" stroke-width="${n(S * 0.007 * w)}" stroke-linejoin="miter"/>`,
-    );
-  }
-
   // The flash where fire and water meet: steam, a white star and sparks.
   const star = Array.from({ length: 24 }, (_, i) => {
     const a = (i / 24) * 2 * Math.PI;
@@ -386,6 +370,7 @@ export function artV2(f: Format, court: string, guides = false) {
     fighter(FIRE, fire.x - big * 0.12, fire.y, big, {
       facing: "left",
       flip: true,
+      pose: FIRE_POSE,
       rot: 10,
       blur: S * 0.012,
       opacity: 0.35,
@@ -394,6 +379,7 @@ export function artV2(f: Format, court: string, guides = false) {
     }),
     fighter(WATER, water.x + big * 0.12, water.y, big, {
       facing: "left",
+      pose: WATER_POSE,
       rot: -10,
       blur: S * 0.012,
       opacity: 0.35,
@@ -408,22 +394,16 @@ export function artV2(f: Format, court: string, guides = false) {
       facing: "left",
       flip: true,
       mood: "focus",
+      pose: FIRE_POSE,
       rot: 10,
       z: 6,
     }),
     fighter(WATER, water.x, water.y, big, {
       facing: "left",
       mood: "focus",
+      pose: WATER_POSE,
       rot: -10,
       z: 6,
-    }),
-    // Voltkit in mid-leap, behind the flash's front.
-    `<div style="position:absolute;left:${n(volt.x - volt.h * 0.55)}px;top:${n(volt.y - volt.h * 1.05)}px;width:${n(volt.h * 1.1)}px;height:${n(volt.h * 1.1)}px;border-radius:50%;background:radial-gradient(circle, ${el(BOLT)}cc 0%, ${el(BOLT)}55 35%, transparent 68%);z-index:4"></div>`,
-    fighter(BOLT, volt.x, volt.y, volt.h, {
-      facing: "down",
-      mood: "focus",
-      rot: -4,
-      z: 7,
     }),
   );
 

@@ -48,12 +48,18 @@ Each slot has two files: v1 (`<name>.png`) and v2 (`<name>-v2.png`).
 Upload one version; the other is deleted from the repo once the owner picks.
 
 - **v1:** Poster backdrop, nine champions in element rings, flat comet shots.
-- **v2 (default):** fewer, bigger fighters mid-attack on the real Lily
-  Marsh court (`ARENAS["tide-pools"]`), painted by the game's own court art
-  (`apps/client/src/courts`, via `scripts/store-art/court-entry.ts`) and laid
-  back in perspective. Cindrake's fire stream and Tidefin's wave crash in a
-  flash; Voltkit leaps in with lightning; Pangrove and Duskveil fight out of
-  focus behind. Speed lines and a smear on the two lunging heroes.
+- **v2 (default):** a clear duel on the real Lily Marsh court
+  (`ARENAS["tide-pools"]`), painted by the game's own court art
+  (`apps/client/src/courts`, with its stands, apron and surrounding marsh,
+  via `scripts/store-art/court-entry.ts`) and laid back in perspective row
+  by row, so the ground reaches every corner. Cindrake breathes fire and
+  Tidefin throws a wave; the two crash in a flash between them. Each acts its
+  move with its own limbs (`scripts/store-art/pose.ts` turns the arms, legs,
+  tail and head round the joints the match rig uses). Pangrove and Duskveil
+  fight out of focus behind. Speed lines and a smear on the two lunging
+  heroes. (An earlier v2 had Voltkit leaping in with lightning over the
+  middle; the owner asked why it was there, so it is out: the duel reads
+  clearer.)
 
 ## What is in the picture (v1)
 
