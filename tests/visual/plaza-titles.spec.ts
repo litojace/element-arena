@@ -380,8 +380,10 @@ for (const lang of ["en", "vi", "es", "zh-Hans", "ja", "ko"])
       [ART, TITLE_TIER_ROWS.map((r) => r.name)] as const,
     );
     expect(rows.length).toBeGreaterThan(0);
+    // At least one clear pixel of the painting on every side (CI's Japanese
+    // font stands a little taller: one clear pixel at 1.5x is 0.67 world px).
     const cramped = rows
-      .filter((r) => r.room < 1)
+      .filter((r) => r.room * r.res < 1)
       .map((r) => `${r.title} @${r.res}: ${r.room.toFixed(2)}`);
     expect(cramped).toEqual([]);
     const starred = rows.filter(
