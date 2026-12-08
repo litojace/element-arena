@@ -45,6 +45,9 @@ import {
   X1,
   Y0,
   Y1,
+  paintSlot,
+  fallback,
+  type PaintRect,
 } from "../kit";
 
 const BOLT = "M110 18 70 74h34l-14 46 50-64h-34l14-38Z";
@@ -63,6 +66,11 @@ const IRON = "#2d2b3f",
   TOWER = "#2b2a58",
   NEAR = "#25234b",
   WARM = "#ffe3a0";
+
+/** The night sky behind the skyline, painted (paint/roof.ts). */
+export const ROOF_SKY: PaintRect = { x: X0, y: Y0, w: X1 - X0, h: 430 - Y0 };
+/** A cotton cloud, moonlit, that drifts across (paint/roof.ts). */
+export const ROOF_CLOUD: PaintRect = { x: -6, y: -30, w: 170, h: 72 };
 
 export default function roof() {
   const r = rng(5);
@@ -123,10 +131,15 @@ export default function roof() {
 
   const CLOUD =
     "M6 34H150a16 16 0 0 0-6-30 24 24 0 0 0-40-12 30 30 0 0 0-54 4 18 18 0 0 0-30 16 14 14 0 0 0-14 22Z";
-  const cloud = (x: number, y: number, s: number) =>
-    `<g transform="translate(${x} ${y}) scale(${s})"><path d="${CLOUD}" fill="#3d3570" ${K} stroke-width="3"/>${L("M60 -2a26 26 0 0 1 38-6M112 0a20 20 0 0 1 26 4", "#fff", 3, 0.22)}${F("M10 34H148c4-6 4-10 2-14-40 10-100 10-140 0-4 4-4 10-2 14Z", INK, 0.18)}</g>`;
-  const clouds = `<g class="den-m den-cross" style="--t:70s;--x:2100px">${cloud(-300, 120, 1.1)}${cloud(-980, 76, 0.8)}</g>`;
-  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 196)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${moves("den-blink")} cx="56" cy="5" r="3" fill="${HOT}"/><circle ${moves("den-blink", -0.8)} cx="-3" cy="-5" r="2.5" fill="${MINT}"/></g></g>`;
+  // Cotton clouds, moonlit grey-white, drifting slowly across and off the
+  // far edge (owner, 8 Dec: "đám mây kiểu bông gòn trắng (hơi tối xíu) ...
+  // bay nhẹ nhàng từ từ"): 2700 px in 180 s, each on its own delay.
+  const cloud = (x: number, y: number, s: number, d: number) =>
+    `<g class="den-m den-cross" style="--t:180s;--x:2700px;--d:${d}s"><g transform="translate(${x} ${y}) scale(${s})">${fallback("cloud", `<path d="${CLOUD}" fill="#9a9abd" ${K} stroke-width="3"/>${L("M60 -2a26 26 0 0 1 38-6M112 0a20 20 0 0 1 26 4", "#fff", 3, 0.6)}${F("M10 34H148c4-6 4-10 2-14-40 10-100 10-140 0-4 4-4 10-2 14Z", "#5d5a8e", 0.35)}`)}${paintSlot("cloud", ROOF_CLOUD)}</g></g>`;
+  const clouds = `${cloud(-620, 120, 1.1, 0)}${cloud(-620, 58, 0.8, -62)}${cloud(-620, 178, 0.9, -124)}`;
+  // The plane crosses clear sky, above the string lights and the moon
+  // (owner, 8 Dec: "máy bay thì bay cao xíu").
+  const plane = `<g class="den-m den-cross" style="--t:38s;--x:2000px;--d:-12s"><g transform="translate(-130 84)">${P("M0 0h44c8 0 12 3 12 5s-4 5-12 5H6L-4-6h6Z", "#c9c9de", 2)}${P("M18 2l-8 14h7l14-14M20 2 14-6h5l8 8", "#a9a9c6", 2)}<path d="M26 3h3M32 3h3M38 3h3" stroke="${INK}" stroke-width="2"/><circle ${moves("den-blink")} cx="56" cy="5" r="3" fill="${HOT}"/><circle ${moves("den-blink", -0.8)} cx="-3" cy="-5" r="2.5" fill="${MINT}"/></g></g>`;
   const shoot = `<g class="den-m den-shoot"><path d="M0 0l-160 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><path d="M0 0l-70 22" stroke="${GOLD}" stroke-width="7" stroke-linecap="round" opacity=".5"/><circle r="5" fill="#fff"/></g>`;
 
   // --- The far skyline: one silhouette, its lights a dot pattern.
@@ -499,7 +512,7 @@ ${P("M-58 -98H58L46 0H-46Z", "#c8643c", 5)}${P("M-64 -110H64V-92H-64Z", "#d97a4e
 ${L("M40 418c-10-10-12-18-6-22 4-3 8-1 10 3 2-4 6-6 10-3 6 4 4 12-14 22ZM34 420v12M48 418v18", "#ff5fa2", 4)}`;
   return svg(
     `<defs><pattern id="den-rw" width="22" height="26" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="10" height="13" fill="#141331"/><rect x="6" y="6" width="10" height="3" fill="#fff" fill-opacity=".08"/></pattern><pattern id="den-brick" width="44" height="22" y="410" patternUnits="userSpaceOnUse"><path d="M0 .5H44M0 11.5H44M11 0V11M33 11V22" fill="none" stroke="${INK}" stroke-opacity=".38" stroke-width="2.5"/><path d="M1 2.5H10M23 13.5H32" stroke="#fff" stroke-opacity=".12" stroke-width="2"/></pattern><pattern id="den-rdot" width="17" height="19" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="3" height="4" fill="${GOLD}" fill-opacity=".35"/><rect x="11" y="13" width="3" height="4" fill="${GOLD}" fill-opacity=".18"/></pattern><linearGradient id="den-rnight" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="460"><stop offset="0" stop-color="#14152e"/><stop offset=".7" stop-color="#2c2453"/><stop offset="1" stop-color="#4a3470"/></linearGradient><linearGradient id="den-rhz" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="430"><stop offset="0" stop-color="#ff6fa3" stop-opacity="0"/><stop offset="1" stop-color="#ff9b73" stop-opacity=".42"/></linearGradient><linearGradient id="den-rsp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".45"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></linearGradient></defs>
-<rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-rnight)"/><rect ${WIDE} y="190" height="240" fill="url(#den-rhz)"/>${stars}${shoot}
+<rect ${WIDE} y="${Y0}" height="${460 - Y0}" fill="url(#den-rnight)"/>${fallback("sky", `<rect ${WIDE} y="190" height="240" fill="url(#den-rhz)"/>`)}${paintSlot("sky", ROOF_SKY)}${stars}${shoot}
 ${moon}${clouds}${plane}
 <path d="${far}${farL}" fill="#3a3072"/><path d="${far}${farL}" fill="url(#den-rdot)"/>
 <circle cx="800" cy="430" r="420" fill="url(#den-tint)" opacity=".35"/>

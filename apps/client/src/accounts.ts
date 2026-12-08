@@ -868,7 +868,7 @@ export class AccountUI {
       this.loadRanks("friends", accountId),
       // Every den's drawing: the Lobby stands in one, and a den chosen in
       // the picker shows and moves at once.
-      preloadDens(),
+      preloadDens(this.dens?.den),
       // Every font, so no screen draws its words in a stand-in first.
       warmFonts(),
       // The screens whose code loads on demand.

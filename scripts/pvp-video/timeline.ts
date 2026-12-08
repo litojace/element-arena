@@ -42,16 +42,46 @@ export function asSeat<T>(snap: T, seat: number): T {
 }
 
 /**
- * The seat a phone recording plays as by default: the match's winner (in a
- * 2v2 the team-mate the game names for the win), or for a part of a match
- * (ROUNDS) or a free-for-all round, whoever took the last round, so the
- * game's own cards show VICTORY or the round taken.
+ * A seat's highlights over the dump, from the game's own match stats:
+ * damage dealt, knockouts, ultimates, combos and healing.
  */
-export function winnerSeat(dump: { snaps: Snap[]; round?: Snap }): number {
+export function highlights(stats: Snap = {}): number {
+  return (
+    (stats.dealt ?? 0) / 50 +
+    4 * (stats.kos ?? 0) +
+    3 * (stats.ults ?? 0) +
+    (stats.combos ?? 0) +
+    (stats.healed ?? 0) / 100
+  );
+}
+
+/**
+ * The seat a recording follows by default (owner, 8 Dec): on the winning
+ * side, the fighter with the most highlights (in a duel or a free-for-all,
+ * the winner; in a 2v2, the better of the two, and when it is knocked out
+ * the game itself follows its living team-mate). For a part of a match
+ * (dump.ts ROUNDS) the side with the most rounds so far, the last round's
+ * on a tie; for a free-for-all round from cast.ts, its winner.
+ */
+export function followSeat(dump: { snaps: Snap[]; round?: Snap }): number {
   const last = dump.snaps[dump.snaps.length - 1];
-  const id = last.winner ?? last.roundWinner;
-  const seat = SEATS.indexOf(id);
-  return seat >= 0 ? seat : (dump.round?.winner ?? 0);
+  const sides: number[] = last.teamScores ?? [];
+  const best = Math.max(...sides);
+  const side =
+    last.winnerTeam ??
+    (sides.filter((n) => n === best).length === 1
+      ? sides.indexOf(best)
+      : last.roundWinnerTeam);
+  const team = last.players
+    .map((p: Snap, seat: number) => ({ p, seat }))
+    .filter(
+      ({ p }: Snap) => side !== undefined && side !== null && p.team === side,
+    );
+  if (!team.length) return dump.round?.winner ?? 0;
+  team.sort(
+    (a: Snap, b: Snap) => highlights(b.p.stats) - highlights(a.p.stats),
+  );
+  return SEATS.indexOf(team[0].p.id);
 }
 
 export function promoTimeline(

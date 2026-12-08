@@ -1,0 +1,373 @@
+# App Store Connect: everything to fill in
+
+The listing for the first App Store release of TussleTails (iPhone and
+iPad), ready to paste, with each field's length beside it. Written 8 Dec
+2026 from the code on `main` and Apple's pages as they read that day.
+Store listing text stays in English (CLAUDE.md, "Six languages").
+
+Points marked **OWNER:** need the owner's own decision or data. Nothing
+here holds a password or a real person's contact details: those are
+placeholders the owner fills in App Store Connect, never in this repo.
+
+Screenshots: [app-store-screenshots.md](app-store-screenshots.md). Build,
+TestFlight and Sign in with Apple setup: [ios-app.md](ios-app.md).
+
+Character counts are checked by `node scripts/app-store/listing-lengths.mjs`,
+which reads the fenced fields below.
+
+## 1. Apple's limits (checked 8 Dec 2026)
+
+| Field            | Limit                                     |
+| ---------------- | ----------------------------------------- |
+| App name         | 2 to 30 characters                        |
+| Subtitle         | 30 characters                             |
+| Promotional text | 170 characters (can change any time)      |
+| Description      | 4,000 characters                          |
+| Keywords         | 100 bytes, each keyword over 2 characters |
+| What's New       | 4,000 characters                          |
+| URLs, copyright  | no length limit stated                    |
+
+The name, subtitle, description, keywords and screenshots change only with
+a new version once the app is out; promotional text changes any time.
+
+Sources: [Platform version information](https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information),
+[App information](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information).
+
+## 2. App information
+
+### Name (25 / 30)
+
+```name
+TussleTails: Live Battles
+```
+
+The owner's pick (8 Dec). Bundle display name on the Home Screen stays
+`TussleTails` (Info.plist).
+
+### Subtitle (27 / 30)
+
+```subtitle
+Real-time PvP & co-op raids
+```
+
+### Category
+
+- **Primary: Games**, subcategories **Action** and **Casual**.
+- **Secondary: Entertainment** (optional; Games subcategories already cover it).
+
+### Content rights
+
+"Does your app contain, show, or access third-party content?" **No.** The
+fighters, courts, bosses, art and music are the game's own. The fonts
+(Anton, Barlow Condensed, Archivo, DM Sans) are under the SIL Open Font
+License, which allows this; their licences ship in
+`apps/client/public/assets/fonts/`. **OWNER:** confirm no art or sound
+came from a third party under another licence.
+
+### Copyright
+
+```copyright
+2026 <OWNER: your legal name or company>
+```
+
+Apple shows it as "© 2026 …". **OWNER:** the name the app is published
+under (the same as the developer account).
+
+### Made for Kids
+
+**No.** The game asks for a birth month and year before anyone makes an
+account and refuses under-13s (`apps/client/src/age-gate.ts`); the privacy
+policy says it isn't for children under 13; it has chat between players and
+pictures players upload. The Kids category would forbid all of that.
+
+## 3. Version page (1.0)
+
+### Promotional text (155 / 170)
+
+```promo
+Squad up against giant raid bosses, 1v1 your bestie in real-time duels, or battle it out in 2v2 and free-for-all. 18 cute fighters, 9 elements, zero chill.
+```
+
+### Description (2,251 / 4,000)
+
+```description
+Cute fighters. Real-time chaos. Your squad.
+
+TussleTails is a fast, real-time battle arena where adorable creatures throw down. Jump into a 1v1, team up for 2v2, survive a four-way free-for-all, or take your friends on giant raid bosses. Matches take a few minutes, and every one feels different.
+
+PICK YOUR MAIN
+- 18 fighters across 9 elements: fire, water, electric, nature, earth, light, shadow, psychic and aura
+- Each has a basic attack, three skills and an ultimate that lights up the whole court
+- Tap any skill to see what it does before you play
+
+PLAY YOUR WAY
+- Duels: best-of-five 1v1 against a player or a bot (Easy, Normal or Hard)
+- 2v2 teams: partners who stick close hit harder. Searching alone? Bots fill the seats
+- Free-for-all: three or four fighters, last one standing takes the round
+- Roulette: a random fighter for everyone, every round
+- Eight courts, from a bamboo dojo to a windswept canyon, each with its own trick
+
+RAID BOSSES AND THE SPIRE
+- 1 to 4 players against seven giant bosses, each in its own hand-painted arena
+- Read the warnings, dodge the big hits, win cosmetics
+- Climb the Spire: 70 floors, seven zones, elites halfway up and an Ascendant boss at the top
+
+HANG OUT
+- The Plaza: bounce pads, a ball pitch, a dash track, a photo spot, emotes, gift boxes and daily quests
+- Friends, parties of four, chat, and watching a friend's match live
+- Your party hangs out in the leader's den: eight dens to choose from
+
+DRESS TO IMPRESS
+- Hundreds of skins in five rarities, all for coins you earn by playing
+- Try anything on for free before you buy it with coins
+- Pets that follow you everywhere: a Sproutling, a Quillpup or a Shellkin
+
+LEVEL UP
+- A rank road that pays out every month, levels 1 to 100, daily missions, titles and rivals
+- Golden Hour every weekend doubles match pay
+
+Built for phones in landscape, with touch controls made for thumbs, and a layout of its own on iPad. Play as a guest straight away, or sign in with Apple or email to keep your progress across devices and on the web at play.tussletails.com.
+
+No ads. No trackers. Every coin is earned in the game.
+
+Six languages: English, Vietnamese, Spanish, Simplified Chinese, Japanese and Korean.
+
+Questions or feedback: tussletails.com/support
+```
+
+Every number checked against `main` on 8 Dec 2026: 18 `FIGHTER_IDS` and
+their 9 elements (`packages/shared/src/index.ts`), best of five
+(`RULES.roundsToWin` 3), seven raid bosses (`raid-roster.ts`), 70
+`SPIRE_FLOORS` (`spire.ts`), eight courts, eight dens, levels 1 to 100 and
+Golden Hour as the README's "What's in the game" states them, coins never
+bought with money (privacy policy, "What we collect"). Recheck them before a
+later version's text goes out (CLAUDE.md, "What goes out uses the latest
+information").
+
+### Keywords (98 / 100 bytes)
+
+```keywords
+arena,multiplayer,duel,2v2,boss,fighter,cute,animal,pets,skins,friends,party,action,spire,creature
+```
+
+Apple already indexes the name and subtitle, so their words (TussleTails,
+live, battles, real-time, PvP, co-op, raids) are not repeated. "creature"
+left the name on 8 Dec, so it took the place of "team" (2v2 covers it). No
+spaces after commas, no other games' names (Guideline 2.3.7).
+
+### What's New, first release (179 / 4,000)
+
+```whatsnew
+Welcome to TussleTails! Duels, 2v2, free-for-all, Roulette, seven raid bosses, the 70-floor Spire, the Plaza, pets and hundreds of skins, all in your pocket. See you on the court.
+```
+
+### URLs
+
+| Field              | URL                                | Checked 8 Dec 2026 |
+| ------------------ | ---------------------------------- | ------------------ |
+| Support URL        | `https://tussletails.com/support/` | 200                |
+| Marketing URL      | `https://tussletails.com/`         | 200                |
+| Privacy Policy URL | `https://tussletails.com/privacy/` | 200                |
+
+The game's own copies, `https://play.tussletails.com/support.html` and
+`https://play.tussletails.com/privacy.html`, also answer 200 and say the
+same; ios-app.md named those earlier. Either works; the website's are the
+public face.
+
+## 4. Age rating
+
+Apple's questionnaire (the version with 4+, 9+, 13+, 16+ and 18+), answered
+from what the game has:
+
+| Question                                    | Answer       | Why                                                                                                                                                                                                        |
+| ------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parental Controls                           | No           | None in the app                                                                                                                                                                                            |
+| Age Assurance                               | No           | Apple defines it as confirming age (its Declared Age Range API, age estimation, an ID check). The game's gate is a self-declared birth month and year (`age-gate.ts`), so No. It doesn't change the rating |
+| Unrestricted Web Access                     | No           | No browser in the app; email links open Safari                                                                                                                                                             |
+| User-Generated Content                      | Yes          | Player names, player pictures, chat                                                                                                                                                                        |
+| Messaging and Chat                          | Yes          | Party, room, Plaza nearby chat, and friends' messages                                                                                                                                                      |
+| Advertising                                 | No           | No ads                                                                                                                                                                                                     |
+| Shared Location                             | No           |                                                                                                                                                                                                            |
+| Social Media                                | No           | No feed or public posts                                                                                                                                                                                    |
+| Cartoon or Fantasy Violence                 | **Frequent** | Every match is cartoon creatures fighting (no blood, knockouts only): 13+                                                                                                                                  |
+| Realistic Violence                          | None         |                                                                                                                                                                                                            |
+| Guns or Other Weapons                       | None         | Fantasy skills; a few skins hold toy-like props. **OWNER:** Infrequent if you count them (9+, no change)                                                                                                   |
+| Profanity or Crude Humor                    | None         | Game text has none; chat is filtered                                                                                                                                                                       |
+| Horror/Fear Themes                          | None         | Cute bosses, no horror                                                                                                                                                                                     |
+| Mature or Suggestive Themes                 | None         |                                                                                                                                                                                                            |
+| Sexual Content or Nudity                    | None         |                                                                                                                                                                                                            |
+| Alcohol, Tobacco, or Drug Use or References | None         |                                                                                                                                                                                                            |
+| Medical or Treatment Information            | None         | The "medic" skins are costumes                                                                                                                                                                             |
+| Health or Wellness Topics                   | No           |                                                                                                                                                                                                            |
+| Simulated Gambling                          | None         | No casino games                                                                                                                                                                                            |
+| Gambling (real money)                       | No           |                                                                                                                                                                                                            |
+| Contests                                    | None         | The Weekend Cup gives in-game rewards only. **OWNER:** answer Infrequent if you see it as a contest (still 4+)                                                                                             |
+| Loot Boxes                                  | No           | No paid random items; Shop items are shown and chosen                                                                                                                                                      |
+| Dating and Relationships                    | No           |                                                                                                                                                                                                            |
+
+Apple lists Cartoon or Fantasy Violence at Infrequent 9+ and Frequent 13+
+([age ratings](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions));
+Messaging and Chat and User-Generated Content start at 4+. Guideline 1.2
+asks a game with user content for filtering, reporting with timely
+answers, blocking and published contact details: the game has all four
+(server filter, report on messages and pictures, block and mute,
+`privacy@tussletails.com` on the support page).
+
+**Result: 13+.** **OWNER:** confirm the answers in App Store Connect; it
+shows the rating it computes, and you can choose a higher one there.
+
+## 4b. App Compliance (General → App Compliance)
+
+Apple moved regulatory declarations to this page on 16 Nov 2026.
+
+- **EU Digital Services Act: "This is not a trader account."** The
+  owner's choice (8 Dec): a free game with nothing sold. A trader shows
+  an address, phone and email on the EU store. Revisit if real-money
+  items arrive.
+- **China mainland** (ICP, game licence, AI-generated content, Security
+  Assessment): not needed, because China mainland is left out of
+  availability (section 9). Games there need a Chinese game licence.
+
+## 5. App Privacy (the "nutrition label")
+
+From the code and the privacy policy (`apps/client/public/privacy.html`).
+No ads, no outside analytics or crash SDK (the client's dependencies are
+Capacitor, Supabase, Phaser, Socket.IO and a QR code library), no tracking.
+
+**Do you or your third-party partners collect data from this app? Yes.**
+
+| Data type (Apple's name)            | What it is in TussleTails                                                                                      | Linked to the user | Purpose           |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------ | ----------------- |
+| Contact Info → Email Address        | Accounts by email, and the address (or Hide My Email relay) Sign in with Apple shares                          | Yes                | App Functionality |
+| Contact Info → Name                 | The name Sign in with Apple may share (privacy policy, "Your account")                                         | Yes                | App Functionality |
+| User Content → Photos or Videos     | A player's own avatar picture (256 px, shown to everyone, reportable; `avatar-photo.ts`, docs/hidden-picks.md) | Yes                | App Functionality |
+| User Content → Gameplay Content     | Match results, rating, raid and Spire results, progress, coins and items                                       | Yes                | App Functionality |
+| User Content → Other User Content   | Player name, messages between friends (last 200 a pair), reports a player sends                                | Yes                | App Functionality |
+| User Content → Customer Support     | Reports and their message, screen, device type and screen size                                                 | Yes                | App Functionality |
+| Identifiers → User ID               | The account ID (and the friend code made from it)                                                              | Yes                | App Functionality |
+| Diagnostics → Performance Data      | Frame rates (`arena-perf`, without the account) and battle load times (`arena-load`, with it)                  | Yes                | App Functionality |
+| Diagnostics → Other Diagnostic Data | Connection drop logs with the account ID; the phone model and iOS version in match reports (`native.ts`)       | Yes                | App Functionality |
+
+Not collected: Health, Financial Info, Location, Sensitive Info, Contacts,
+Browsing or Search History, Purchases (there are none), Usage Data for
+analytics, Crash Data, Device ID (no IDFA, no IDFV), audio, phone number,
+physical address.
+
+**Used for tracking? No** for every type. The app never asks for App
+Tracking Transparency (no `NSUserTrackingUsageDescription`, no ad SDK).
+
+- The privacy policy names the avatar pictures players upload and the
+  phone model and iOS version in match reports since 8 Dec 2026 (the
+  owner approved the wording).
+- **OWNER:** Apple counts data "collected" when it is kept longer than
+  needed to answer a request. The game server uses IP addresses only for a
+  moment, but the hosting providers keep request logs with them. Apple's
+  guidance leaves standard server logs out unless you use them for other
+  purposes; answer "not collected" for location unless you use those logs.
+- Chat in a party, a room or nearby in the Plaza isn't stored (only in
+  memory while the chat is open), so it isn't listed; a reported message is
+  kept with its report (Customer Support above).
+
+## 6. App Review information
+
+| Field            | Value                                                |
+| ---------------- | ---------------------------------------------------- |
+| First name       | **OWNER:** yours                                     |
+| Last name        | **OWNER:** yours                                     |
+| Phone            | **OWNER:** yours (Apple calls only about the review) |
+| Email            | **OWNER:** yours (or `privacy@tussletails.com`)      |
+| Sign-in required | Yes, with a demo account (below)                     |
+| User name        | **OWNER:** the demo account's email                  |
+| Password         | **OWNER:** the demo account's password               |
+
+**Demo account: give one.** Guests play every mode, but friends, typed
+chat, the player picture and keeping progress need an account, and the
+reviewer must be able to reach every feature without making one (Guideline
+2.1). **OWNER:** make a normal email account for Apple (not your own), play
+a few matches on it so it has progress, add a friend so the Friends tab and
+messages show something, and type its email and password only in App Store
+Connect. Never put them in this repo.
+
+### Notes for the reviewer (1,457 / 4,000)
+
+```notes
+TussleTails is a real-time online battle game for iPhone and iPad, played in landscape only.
+
+How to try it quickly:
+1. Open the app and confirm a birth month and year (13 or older).
+2. Tap "Play as a guest", or Log in with the demo account above, or Sign in with Apple.
+3. In the Lobby, tap PLAY. "Vs AI" (Easy, Normal or Hard) plays a full match alone against a bot, with no other players needed. Quick Match, 2v2 and Free-for-all fill empty seats with bots if nobody else is searching.
+4. Move with the left joystick; aim and cast with the skill buttons on the right.
+
+Also in the app: Raids and the Spire (co-op against bosses, playable alone), the Plaza (a shared hangout), the Shop (skins and pets bought only with coins earned in the game), Friends and chat.
+
+Accounts: guests play without any personal data. An account (email and password, or Sign in with Apple) keeps progress across devices and the web version. Account deletion is in Settings > Player card > Delete account and removes the account and its data at once.
+
+Safety: chat text is filtered on the server, links and contact details are refused, guests and strangers get quick chat only. Every message and player picture can be reported, and players can block and mute. Reports reach the developer, who acts on them.
+
+There are no in-app purchases, ads or tracking. All items are earned with in-game coins.
+
+The game needs an internet connection: it talks to our game server for matches.
+```
+
+**OWNER:** check the path to account deletion reads as in the build you
+submit (Settings, Player card, Delete account), and that guest play is on
+in production (Supabase anonymous sign-ins: when it is off the game says
+"Guest play isn't on yet"). The game server on Render must
+be awake and healthy while Apple reviews (ios-app.md).
+
+### Attachment
+
+Optional. A short screen recording of a match helps if a reviewer asks;
+`scripts/site-clips/` can make one.
+
+## 7. Export compliance
+
+`ITSAppUsesNonExemptEncryption` is `false` in
+`apps/client/ios/App/App/Info.plist`: the app uses only the encryption
+built into iOS (HTTPS and secure WebSockets to our servers). App Store
+Connect then asks no export questions for each build. If it asks anyway:
+"Does your app use encryption?" **Yes**, "exempt: only standard encryption
+from Apple's operating system" (no documentation needed). Uploading to the
+French store needs nothing more for this case.
+
+## 8. Advertising identifier and tracking
+
+No IDFA: no ad or analytics SDK, no `AppTrackingTransparency` prompt, no
+`NSUserTrackingUsageDescription`. On the version page, "Does this app use
+the Advertising Identifier (IDFA)?" **No.**
+
+## 9. In-app purchases and pricing
+
+- **Price: Free** (tier 0), every territory except **China mainland**
+  (games there need a Chinese game licence).
+- **No in-app purchases** in this build. Coins and Void Shards are earned
+  in the game, never sold (privacy policy; `apps/server/src/app-store.ts`
+  only asks Apple which version is on sale, for the update notice). Selling
+  coins was researched and put off ([iap-research.md](iap-research.md)).
+- **OWNER:** real-money items are your decision. If you add them later,
+  they need the Paid Apps Agreement, tax and banking forms, products in App
+  Store Connect, and a new app version (Guideline 3.1.1; iap-research.md
+  has the plan).
+
+## 10. Sign in with Apple (Guideline 4.8)
+
+The app offers **email and password, guest play, and Sign in with Apple**
+(native sheet, `AppleSignIn.swift`, `accounts.ts`). It has no Google,
+Facebook or other third-party sign-in, so 4.8 is met: Sign in with Apple
+is there, as the guideline asks of an app with third-party login, and it
+needs nothing else. If a third-party login (Google, Discord) is ever added,
+Sign in with Apple must stay. Account deletion in the app revokes the Apple
+token first (ios-app.md, "Account deletion and Apple"), as Apple asks
+(Guideline 5.1.1(v)).
+
+## 11. Checklist before Submit
+
+- [ ] Build uploaded from Xcode and processed in TestFlight (ios-app.md).
+- [ ] Screenshots: the iPhone medium set (2622 × 1206, required) and the iPad 13" set (2752 × 2064, required), from the script ([app-store-screenshots.md](app-store-screenshots.md)). The iPhone large set is optional.
+- [ ] Name, subtitle, promotional text, description, keywords, What's New, URLs (above).
+- [ ] Category, copyright, content rights, age rating, Made for Kids: No.
+- [ ] App Privacy answered as in section 5 (the privacy policy names pictures and phone model since 8 Dec).
+- [ ] App Review contact, demo account and notes (**OWNER** for contact and account).
+- [ ] Price Free, every territory but China mainland, no IAP; App Compliance: not a trader.
+- [ ] Game server awake; then Add for Review and Submit.

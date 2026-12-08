@@ -5,10 +5,19 @@ client like a tournament broadcast: for Instagram and the website. The fight is 
 server's own simulation and the balance-only Expert bot); the work is in
 choosing which round to film and where to point the camera.
 
-**Reels are filmed in the phone view** (owner, 8 Dec): nearly every player
-is on a phone, so a Reel shows a match as a phone held sideways shows it,
-without the joystick and skill buttons. See "Match Reels" below; the wide
-view stays for the website's clip and close-up cuts.
+**Reels are filmed in the phone view only, in every mode** (owner, 8 Dec:
+"ko còn quay bằng desktop nữa"): nearly every player is on a phone, so a
+Reel shows the match as a phone held sideways shows it, through the game's
+own follow camera, without the joystick and skill buttons, cut tighter
+round the fight. `reel.py` refuses a wide master. The recording follows
+`followSeat` (`timeline.ts`): on the winning side, the fighter with the
+most highlights (damage dealt, knockouts, ultimates, combos, healing from
+the game's match stats); in a duel or a free-for-all that is the winner;
+in a 2v2, when it is knocked out, the game itself follows its living
+team-mate. See "Match Reels" below.
+
+The wide view (whole court, a desktop window) and the virtual director
+camera (`direct.py`, `camera.py`) stay for the website's clip only:
 
 1. **Casting** (`cast.ts`): many matches played with no drawing, every round
    scored for how good it is to watch (a close last duel, a comeback, the
@@ -44,7 +53,10 @@ view stays for the website's clip and close-up cuts.
 
    - `VIEW=wide`: the whole court with no HUD, as a spectator (the client
      plays a fifth, unseen player, so no fighter is "YOU"). The website's
-     clip and the master for the cut.
+     clip and the master for the cut. The recorder keeps the court whole:
+     a desktop now follows its player on a court (`desktopFill`) and zooms
+     on whoever it watches after a knockout, so it switches both off in
+     the served `main.ts` (`__promoWhole`; the game is unchanged).
    - `VIEW=phone`: an iPhone Pro Max held sideways (956 × 440, its safe
      areas, the touch layout and its follow camera) as the winner
      (`PLAYER=<seat>` for another), with the HUD a viewer reads and without
@@ -67,7 +79,8 @@ view stays for the website's clip and close-up cuts.
    python3 scripts/pvp-video/direct.py pvp-video/round.json pvp-video/wide-60fps.mp4 pvp-video/cut-16x9.mp4
    ```
 
-   `SIZE=1080x1920` for a vertical cut, `CLOSE` for the tightest framing,
+   `SIZE=1080x1920` for a vertical cut (the website's; not a Reel, which
+   is filmed in the phone view), `CLOSE` for the tightest framing,
    `DRY=1` to print how the camera moves (its largest step and change of
    step per frame, in master pixels) without making the video. The camera
    widens before a fight spreads (the widest framing of the next 0.75 s),
@@ -77,11 +90,12 @@ view stays for the website's clip and close-up cuts.
 ## Match Reels (vertical, 30 fps): duel, 2v2, free-for-all
 
 A whole match (or its first rounds) for Instagram Reels, filmed in the
-phone view: from the versus card through the rite picks between rounds to
+phone view (a duel, a 2v2 or a free-for-all): from the versus card through the rite picks between rounds to
 the result and an end card, with the game's own sound. The recording plays
-as the winner (in a 2v2 the team-mate the game names; for a part of a
-match, whoever took its last round), so the game's own cards show: the
-Reveal, the countdown, "… TAKES THE ROUND" with the rites, VICTORY.
+as `followSeat`: on the winning side (for a part of a match, the side with
+the most rounds in it), the fighter with the most highlights, so the
+game's own cards show: the Reveal, the countdown, "… TAKES THE ROUND" with
+the rites, VICTORY. `PLAYER=<seat>` films another.
 
 The phone view hides, in the recording only (a stylesheet the recorder
 injects, `FILM` in `record.spec.ts`; the game is unchanged), what a
@@ -143,8 +157,8 @@ result's table. `CONTROLS=1` films the controls too.
 
 3. **Sound** (`audio.spec.ts`): the game's own music, court ambience and
    effects, played by the game's code into an OfflineAudioContext frame for
-   frame (a few minutes), heard as the same seat (`PLAYER`, the winner by
-   default as the recording; `SEAT` for a wide one). Same `INTRO`, `BEAT`,
+   frame (a few minutes), heard as the same seat (`PLAYER`, `followSeat` by
+   default as the recording). Same `INTRO`, `BEAT`,
    `HOLD`; `TAIL` carries the music (the victory tune) on under the end
    card. Then the timeline for the cut, and the rites' icons:
 
@@ -166,9 +180,19 @@ result's table. `CONTROLS=1` films the controls too.
    for a free-for-all's first to three), then the end card (its fighter
    and element counts from `frames.ts`, read from the game's code).
 
-   From the phone master the window is the phone's screen inside its safe
-   areas, 1000 wide, as a player sees the match (the game's own camera;
-   no virtual one). In each break a "RITES PICKED" banner names the rite
+   From the phone master the window is a crop of the phone's screen, 1000
+   wide, as a player sees the match through the game's own camera, cut
+   tighter so the fighters are bigger (owner, 8 Dec): 600 of the screen's 832
+   CSS pixels inside its safe areas while play is on (`TIGHT=<px>`), moved
+   gently (a damped spring) to keep the fighters the game camera shows near
+   the one it follows, the score and clock at the top always inside; the
+   safe area's whole width, letterboxed, for the Reveal, the round's result
+   with its rites and the result. It reads where each fighter is on the
+   screen from the game camera's view, which the recorder writes each frame
+   (`phone-30fps-camera.json`; for a master recorded before, `CAMERA_ONLY=1`
+   plays it through again without a picture, in a couple of minutes, and
+   writes just that). Without it, or with `WHOLE=1`, the window is the
+   screen whole. `DRY=1` prints how the crop moves. In each break a "RITES PICKED" banner names the rite
    each fighter took: in a duel, with what it does, over the window's foot;
    with four fighters, a line each with what it changes in a few
    characters, under the window. Under the round marks, "RITES SO FAR"
@@ -183,18 +207,24 @@ result's table. `CONTROLS=1` films the controls too.
    python3 scripts/pvp-video/reel.py pvp-video/teams pvp-video/reel/teams-reel.mp4
    ```
 
+   `MUSIC_FILES=<folder>` renders the recorded soundtrack instead of the
+   synthesized one: the folder holds `pvp.m4a`, `victory.m4a` (and
+   `defeat`, `draw`) and the `music-files.ts` whose `MUSIC_TRACKS` gives each
+   its level, e.g. taken from a branch before the soundtrack reaches main
+   (`git show <commit>:apps/client/src/music/pvp.m4a > pvp-video/music/pvp.m4a`).
+   The background loops from its top; part way (`FROM`) it starts that far
+   into the song.
+
+   A short Reel of the deciding round: record it with `FROM=<seconds>` (the
+   master then starts there; `reel.py` still reads the whole match for the
+   score, the round marks and the rites), render its sound with the same
+   `FROM` (`audio.spec.ts` writes `audio.json` so `reel.py` lines them up),
+   and `START=<seconds>` on `reel.py` starts the Reel that much later, so
+   it opens on a blow, not a countdown. The first Reel (8 Dec): the final
+   round of a 3–2 Terradon v Voltkit duel, `FROM=141.4 START=1.2`, 21.7 s.
+
    `PREVIEW=1,6,20` makes PNGs at those seconds from the stills (and the end
    card) to check the layout, `NAMES=a,b,c,d` the gamer tags by seat,
    `MUX=1` puts the sound on again and keeps the picture (after a new
    `audio.wav`). Instagram's own buttons cover the bottom ~320 px and the
    right edge: keep words between y 200 and 1600.
-
-### From the wide view (the duel Reel before 8 Dec)
-
-The same steps over a wide master still work: record with `VIEW=wide
-SEAT=0 OVERLAY=1 FULLPAGE=1` (and `SEAT=0` for the sound), and `reel.py`
-cuts a square window that follows the fight with the virtual camera of
-`direct.py` (`camera.py`) at about the master's own pixels, holds still from
-a knockout to the round's card, and shows the game's cards whole (`DRY=1`
-prints the camera's motion). `reel.py` uses the phone master when the
-folder has one (`phone-30fps.json`), else the wide one.
