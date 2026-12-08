@@ -1238,7 +1238,20 @@ export function creatureProfile(
     profiles.armL = tint(profiles.armL, dark);
     profiles.armR = tint(profiles.armR, dark);
     if (back) {
-      profiles.ears = ear(68, -8) + ear(132, 8);
+      // From behind, the ears' bases go in and down under the head, so the
+      // head's outline crosses them, as in front (owner, 8 Dec: they sat
+      // beside the head with a flat bottom, floating).
+      const backEar = (outer: string, inner: string) =>
+        path(outer, p.accent) + path(inner, marks.mark, ' stroke="none"');
+      profiles.ears =
+        backEar(
+          "M66 90L65 72Q56 44 60 30Q84 44 83 72L79 92Z",
+          "M71 80Q63 52 62 40Q77 50 78 68L76 84Z",
+        ) +
+        backEar(
+          "M134 90L135 72Q144 44 140 30Q116 44 117 72L121 92Z",
+          "M129 80Q137 52 138 40Q123 50 122 68L124 84Z",
+        );
       profiles.head = e(100, 88, 40, 33, face) + shine(76, 71, 22);
       profiles.tail = tail(false);
       profiles.body =
