@@ -1736,14 +1736,29 @@ export class FighterRig {
         // to fade over.
         // Effects' particles carry FxParticle's shaping (skins/skin-fx.ts).
         const fx = p as Particle & { grow?: number; glow?: boolean };
-        const reach = p.size * Math.max(1, fx.grow ?? 1) * (fx.glow ? 3 : 1.5);
-        const room =
-          Math.min(
-            p.x - bounds.x0,
-            bounds.x1 - p.x,
-            p.y - bounds.y0,
-            bounds.y1 - p.y,
-          ) - reach;
+        // A ring, a shockwave and a puff grow with age, far past their
+        // size (drawFxParticle, skins/skin-fx.ts): Nova's widest ring is
+        // 72 px when it starts and over 470 px near its end, a few pixels
+        // from its canvas's bottom edge while still visible. So their room
+        // is measured from the rim they have reached, a shockwave's flat
+        // one across and down apart.
+        let reachX: number, reachY: number;
+        if (p.shape === "ring") reachX = reachY = p.size * (1 + p.age * 6) + 2;
+        else if (p.shape === "shock") {
+          reachX = p.size * (1 + p.age * 9) * 1.05 + 3;
+          reachY = p.size * (1 + p.age * 9) * 0.4 + 3;
+        } else {
+          reachX = reachY =
+            p.size *
+            Math.max(1, fx.grow ?? 1) *
+            Math.max(fx.glow ? 3 : 1.5, p.shape === "puff" ? 1 + p.age * 2 : 0);
+        }
+        const room = Math.min(
+          p.x - bounds.x0 - reachX,
+          bounds.x1 - p.x - reachX,
+          p.y - bounds.y0 - reachY,
+          bounds.y1 - p.y - reachY,
+        );
         fade *= Math.max(0, Math.min(1, room / 28));
         if (fade <= 0) continue;
       }
