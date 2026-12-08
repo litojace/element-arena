@@ -29,6 +29,7 @@ from fontTools.ttLib import TTFont
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FONTS = ROOT / "apps/client/public/assets/fonts"
 INK = "#1b1420"
+CREAM = "#fff3d6"
 
 
 class Face:
@@ -85,8 +86,10 @@ STARS = [
 ]
 
 
-def wordmark(*, ribbon: bool, outline: float = 22, extrude: int = 8, view: str) -> str:
-    defs, uses = [], []
+def wordmark(
+    *, ribbon: bool, view: str, outline: float = 22, extrude: int = 8, edge: float = 0
+) -> str:
+    defs = []
     for key, text, size, y, stops in LINES:
         d, _ = ANTON.path(text, size, 320, y, 2)
         defs.append(f'<path id="{key}" d="{d}"/>')
@@ -98,6 +101,20 @@ def wordmark(*, ribbon: bool, outline: float = 22, extrude: int = 8, view: str) 
         )
     step = 16 / extrude
     body = []
+    # On dark grounds (owner, 8 Dec, option B): a cream edge just outside the
+    # ink outline, round both lines and the whole extrude, so the sticker
+    # keeps its shape where its ink meets a dark screen. Drawn first.
+    if edge:
+        body.append(
+            f'<g fill="{CREAM}" stroke="{CREAM}" stroke-width="{outline + 2 * edge:g}" '
+            'stroke-linejoin="round">'
+            + "".join(
+                f'<use href="#{key}" y="{step * i:g}"/>'
+                for i in range(extrude, -1, -1)
+                for key, *_ in LINES
+            )
+            + "</g>"
+        )
     # The stacked extrude: copies of both lines, ink, stepping down.
     body.append(
         f'<g fill="{INK}" stroke="{INK}" stroke-width="{outline:g}" stroke-linejoin="round">'
@@ -143,14 +160,17 @@ def wordmark(*, ribbon: bool, outline: float = 22, extrude: int = 8, view: str) 
     )
 
 
-# The game's logo has no ribbon: its box is the ink's (measured in Chromium:
-# x 61-598, y 10-360) with 4 units to spare, so layouts centre what shows. The
-# marketing one keeps the design's 640 wide, 400 tall so the turned ribbon's low end shows.
-GAME_VIEW = "57 6 545 358"
+# The game's logo has no ribbon and is shown on dark screens, so it has the
+# cream edge (4 units a side; 2.5 in the small one, the outline's share). Its
+# box is what it draws (measured in Chromium) with a few units to spare, so
+# layouts centre what shows (the same 545:358 shape as before the edge, which
+# wordmark.ts and the boot screen size by). The marketing one, for light grounds, has no edge
+# and keeps the design's 640 wide, 400 tall so the turned ribbon's low end shows.
+GAME_VIEW = "54 3.5 552 362.6"
 OUT = {
-    "apps/client/public/assets/wordmark.svg": wordmark(ribbon=False, view=GAME_VIEW),
+    "apps/client/public/assets/wordmark.svg": wordmark(ribbon=False, view=GAME_VIEW, edge=4),
     "apps/client/public/assets/wordmark-small.svg": wordmark(
-        ribbon=False, outline=14, extrude=4, view=GAME_VIEW
+        ribbon=False, outline=14, extrude=4, edge=2.5, view=GAME_VIEW
     ),
     "apps/site/img/wordmark-ribbon.svg": wordmark(ribbon=True, view="0 0 640 400"),
 }

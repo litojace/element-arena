@@ -20,7 +20,7 @@ and run it again (`pip install fonttools brotli uharfbuzz`, then
 | `apps/client/public/assets/wordmark-small.svg` | The game at small sizes (under about 160 px wide): a 14-unit outline, a shallower extrude. The boot screen and the loading curtain |
 | `apps/site/img/wordmark-ribbon.svg`            | Marketing art: with the white "CREATURE BATTLES" ribbon. The website's hero and the README                                         |
 
-The game's logo never has the ribbon. The ribbon says "Creature Battles",
+The game's two files have a thin cream (#fff3d6) edge just outside the ink outline, round both lines and the extrude (4 units a side; 2.5 in the small one), so the sticker keeps its shape on dark screens (owner, 8 Dec, option B). The website's ribbon version, for light grounds, has none. The game's logo never has the ribbon. The ribbon says "Creature Battles",
 never "Brawls" (owner, 8 Dec).
 
 ## Where it shows
