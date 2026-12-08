@@ -76,7 +76,7 @@ function paintThumbs(root: HTMLElement) {
       },
       () => {},
     );
-    // Its painted picture once it's baked (dens paint when wanted).
+    // Its painted picture once its pictures have loaded (index.ts denArt).
     void denArt(id).then(
       (art) => {
         if (box.isConnected) box.innerHTML = ownIds(art);
