@@ -337,6 +337,142 @@ function panorama(c: Ctx, colors: string[]) {
 
 /* ---------- the shots ---------- */
 
+/**
+ * Alternatives to the free-for-all's starburst (FFA_FX=A..E, for the owner
+ * to pick): A four element streaks from the corners' champions meeting
+ * behind the screen; B the shrinking ring round the frame; C cracks and a
+ * shockwave from its centre; D sparks and stars flying out; E a big X of
+ * four colour bands. All centred on the frame, drawn behind it.
+ */
+function ffaBackdrop(
+  c: Ctx,
+  kind: string,
+  cyF: number,
+  fw: number,
+  fh: number,
+) {
+  const W = c.width;
+  const H = c.height;
+  const u = c.u;
+  const cx = W / 2;
+  const cy = cyF * H;
+  // The four corners' champions: Coilemur, Sunbara, Pyranda, Shadopus.
+  const corners: [number, number, string][] = [
+    [0.13 * W, 0.42 * H, token("el-electric")],
+    [0.87 * W, 0.42 * H, token("el-light")],
+    [0.16 * W, 0.86 * H, token("el-fire")],
+    [0.84 * W, 0.86 * H, token("el-shadow")],
+  ];
+  const svg = (body: string) =>
+    `<svg width="${W}" height="${H}" style="position:absolute;inset:0;overflow:visible;z-index:2">${body}</svg>`;
+  const f = (n: number) => n.toFixed(1);
+  if (kind === "A") {
+    // A tapered streak from each champion to the centre.
+    return svg(
+      corners
+        .map(([x, y, col]) => {
+          const dx = cx - x;
+          const dy = cy - y;
+          const len = Math.hypot(dx, dy);
+          const nx = -dy / len;
+          const ny = dx / len;
+          const wide = 16 * u;
+          const pts = [
+            [x + nx * 3 * u, y + ny * 3 * u],
+            [cx + nx * wide, cy + ny * wide],
+            [cx - nx * wide, cy - ny * wide],
+            [x - nx * 3 * u, y - ny * 3 * u],
+          ]
+            .map(([a, b]) => `${f(a)},${f(b)}`)
+            .join(" ");
+          return `<polygon points="${pts}" fill="${col}" stroke="${INK}" stroke-width="${f(0.5 * u)}" stroke-linejoin="round"/>`;
+        })
+        .join("") +
+        `<circle cx="${cx}" cy="${cy}" r="${f(fh * 0.5 + 6 * u)}" fill="${PAPER}" opacity=".55"/>`,
+    );
+  }
+  if (kind === "B") {
+    // The ring that closes in on everyone, round the frame.
+    const rx = fw / 2 + 9 * u;
+    const ry = fh / 2 + 9 * u;
+    return svg(
+      `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx + 3 * u)}" ry="${f(ry + 3 * u)}" fill="none" stroke="${GOLD}" stroke-width="${f(5 * u)}" opacity=".35"/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${INK}" stroke-width="${f(2.2 * u)}"/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${GOLD}" stroke-width="${f(1.2 * u)}"/>` +
+        `<ellipse cx="${cx}" cy="${cy}" rx="${f(rx + 5 * u)}" ry="${f(ry + 5 * u)}" fill="none" stroke="${PAPER}" stroke-width="${f(0.7 * u)}" stroke-dasharray="${f(3 * u)} ${f(2.5 * u)}"/>` +
+        Array.from({ length: 8 }, (_, i) => {
+          const a = (Math.PI * 2 * i) / 8 + Math.PI / 8;
+          const x = cx + Math.cos(a) * (rx + 9 * u);
+          const y = cy + Math.sin(a) * (ry + 9 * u);
+          const deg = (a * 180) / Math.PI + 90;
+          return `<polygon points="0,${f(2.2 * u)} ${f(-2 * u)},${f(-1.2 * u)} ${f(2 * u)},${f(-1.2 * u)}" transform="translate(${f(x)} ${f(y)}) rotate(${f(deg + 180)})" fill="${GOLD}" stroke="${INK}" stroke-width="${f(0.4 * u)}"/>`;
+        }).join(""),
+    );
+  }
+  if (kind === "C") {
+    // Cracks running out from the centre, with a soft glow.
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const cracks = Array.from({ length: 14 }, (_, i) => {
+      const a = (Math.PI * 2 * i) / 14 + rnd() * 0.2;
+      const pts: string[] = [];
+      for (let k = 0; k <= 6; k++) {
+        const r = (k / 6) * Math.max(fw, fh) * 0.75;
+        const wob = (rnd() - 0.5) * 0.25;
+        pts.push(
+          `${f(cx + Math.cos(a + wob) * r * (fw / Math.max(fw, fh)) * 1.1)},${f(cy + Math.sin(a + wob) * r * (fh / Math.max(fw, fh)) * 1.5)}`,
+        );
+      }
+      return `<polyline points="${pts.join(" ")}" fill="none" stroke="${INK}" stroke-width="${f(1.4 * u)}" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${pts.join(" ")}" fill="none" stroke="${PAPER}" stroke-width="${f(0.5 * u)}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    }).join("");
+    // Kept below the headline: no crack runs through its words.
+    return svg(
+      `<defs><clipPath id="ffa-below"><rect x="0" y="${f(0.21 * H)}" width="${W}" height="${H}"/></clipPath><radialGradient id="ffa-glow"><stop offset="0" stop-color="${PAPER}" stop-opacity=".9"/><stop offset=".55" stop-color="${GOLD}" stop-opacity=".45"/><stop offset="1" stop-color="${GOLD}" stop-opacity="0"/></radialGradient></defs><ellipse cx="${cx}" cy="${cy}" rx="${f(fw * 0.7)}" ry="${f(fh * 0.75)}" fill="url(#ffa-glow)"/>` +
+        `<g clip-path="url(#ffa-below)">${cracks}</g>`,
+    );
+  }
+  if (kind === "D") {
+    // Sparks, stars and diamonds flying out, in the four elements' colours.
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const star =
+      "M50 4 L62 36 L96 38 L69 59 L79 93 L50 73 L21 93 L31 59 L4 38 L38 36Z";
+    const diamond = "M50 2 L80 50 L50 98 L20 50Z";
+    const bits = Array.from({ length: 46 }, (_, i) => {
+      const a = rnd() * Math.PI * 2;
+      const t = 1.05 + rnd() * 0.45;
+      const x = cx + Math.cos(a) * (fw / 2) * t;
+      const y = cy + Math.sin(a) * (fh / 2) * t;
+      const s = (2 + rnd() * 3.6) * u;
+      const col = corners[i % 4][2];
+      return `<path d="${i % 3 ? diamond : star}" transform="translate(${f(x - s / 2)} ${f(y - s / 2)}) scale(${f(s / 100)}) rotate(${f(rnd() * 60 - 30)} 50 50)" fill="${i % 5 === 0 ? PAPER : col}" stroke="${INK}" stroke-width="${f((0.35 * u * 100) / s)}" stroke-linejoin="round"/>`;
+    }).join("");
+    return svg(
+      `<ellipse cx="${cx}" cy="${cy}" rx="${f(fw * 0.62)}" ry="${f(fh * 0.66)}" fill="${PAPER}" opacity=".28"/>` +
+        bits,
+    );
+  }
+  // E: a big X of four colour bands, one per corner's champion.
+  const reach = Math.hypot(W, H);
+  return svg(
+    corners
+      .map(([x, y, col]) => {
+        const a = Math.atan2(y - cy, x - cx);
+        const half = 0.2;
+        const p1 = [
+          cx + Math.cos(a - half) * reach,
+          cy + Math.sin(a - half) * reach,
+        ];
+        const p2 = [
+          cx + Math.cos(a + half) * reach,
+          cy + Math.sin(a + half) * reach,
+        ];
+        return `<polygon points="${f(cx)},${f(cy)} ${f(p1[0])},${f(p1[1])} ${f(p2[0])},${f(p2[1])}" fill="${col}" stroke="${INK}" stroke-width="${f(0.6 * u)}" stroke-linejoin="round" opacity=".92"/>`;
+      })
+      .join(""),
+  );
+}
+
 export const SHOTS: Shot[] = [
   {
     // The hook: Lumiwick's painting filling half the frame, its fire
@@ -659,7 +795,9 @@ export const SHOTS: Shot[] = [
                 ? []
                 : pair({ x: 0.5, y: frameCy, r: ry / c.u, sx: rx / ry });
       return [
-        ...bursts,
+        ...(process.env.FFA_FX
+          ? [ffaBackdrop(c, process.env.FFA_FX, frameCy, frameW, frameH)]
+          : bursts),
         screen(c, { x, y, w, tilt: 1.5 }),
         champ(c, "coilemur", {
           x: c.ipad ? 0.12 : 0.13,
