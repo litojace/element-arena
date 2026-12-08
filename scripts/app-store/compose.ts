@@ -597,7 +597,7 @@ export const SHOTS: Shot[] = [
       const y = c.ipad ? 0.33 : 0.3;
       const cy = y + (w * 0.5 * c.width) / c.width;
       // The burst's place: FFA_BURST=A..E renders the options the owner
-      // picks from (A: small and low behind the screen; B: wide behind the
+      // picks from (A, the owner's pick: centred behind the screen, its points clear of the headline; B: wide behind the
       // whole screen; C: off to the right, by Sunbara; D: behind the
       // headline, with an ink core under its words; E: none).
       const pick = process.env.FFA_BURST ?? "A";
@@ -651,7 +651,7 @@ export const SHOTS: Shot[] = [
                 })
               : pick === "E"
                 ? []
-                : pair({ x: 0.5, y: cy + 0.06, r: c.ipad ? 38 : 42 });
+                : pair({ x: 0.5, y: cy, r: c.ipad ? 32 : 36 });
       return [
         ...bursts,
         screen(c, { x, y, w, tilt: 1.5 }),
