@@ -538,12 +538,22 @@ test("back from the Lobby, your pet never blinks out", async ({ page }) => {
     await page.evaluate(() => ((window as any).__petFrames = []));
     await page.click('#hub-scenes [data-hub-scene="plaza"]');
     await expect(page.locator(".plaza-layer")).toBeVisible();
-    // Past the database's answer.
+    // Past the database's answer, and until enough frames were drawn to
+    // judge by. How many 1.8 s holds depends on the machine, not on the
+    // game: CI's CPU renderer drew 14 to 26 on one runner and 8 or 9 in two
+    // shards (8 Dec, #1091: the same with a painted den, an ink den, no pet
+    // or no visit to the Lobby at all), so a count taken at 1.8 s sat on
+    // the old floor of 10. Wait for the frames instead.
     await page.waitForTimeout(1800);
+    await expect
+      .poll(() => page.evaluate(() => (window as any).__petFrames.length), {
+        message: "frames drawn",
+        timeout: 30_000,
+      })
+      .toBeGreaterThan(10);
     const frames: boolean[] = await page.evaluate(
       () => (window as any).__petFrames,
     );
-    expect(frames.length, "frames drawn").toBeGreaterThan(10);
     expect(
       frames.filter(Boolean).length,
       `frames without your pet (${forget ? "server forgot" : "server remembers"})`,
