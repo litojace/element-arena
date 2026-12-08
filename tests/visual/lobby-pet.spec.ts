@@ -421,3 +421,86 @@ for (const how of ["reduced", "low"] as const)
       await context.close();
     }
   });
+
+// Taps on the Lobby after Settings has been open (owner, 8 Dec: "pet bị
+// chớp chớp theo tap"). Settings gave its Graphics click to everything
+// carrying data-graphics, the Lobby's layer too: each tap then chose a
+// graphics level (Auto, overriding High) and drew the pet afresh, fading in.
+// The pet stays the same canvas, and the setting stays the player's.
+test("taps on the Lobby after Settings never redraw the pet or change Graphics", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const context = await browser.newContext({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      try {
+        if (!sessionStorage.getItem("graphics-set")) {
+          localStorage.setItem("ea-graphics", "high");
+          sessionStorage.setItem("graphics-set", "1");
+        }
+      } catch {
+        /* No storage. */
+      }
+    });
+    await shopServer(page, taking("pet-quillpup-dragonling"));
+    const errors = await openLobby(page);
+    const pet = page.locator("#lobby-fighter > .lobby-pet");
+    await expect(pet).toHaveClass(/is-rigged/, { timeout: 20_000 });
+    await settle(page);
+    await pet.evaluate((c) => ((window as any).__pet = c));
+
+    await page.locator("#home-settings").tap();
+    await expect(page.locator("dialog[open]")).toBeVisible();
+    await expect(
+      page.locator('.prefs-choice [data-graphics="high"]'),
+    ).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("dialog[open]")).toHaveCount(0);
+    await settle(page);
+
+    // Empty background: the top middle, and right of the fighter.
+    for (const [x, y] of [
+      [420, 60],
+      [560, 150],
+      [420, 60],
+    ]) {
+      await page.touchscreen.tap(x, y);
+      await page.waitForTimeout(150);
+    }
+    expect(
+      await page.evaluate(
+        () =>
+          document.querySelector("#lobby-fighter > .lobby-pet") ===
+          (window as any).__pet,
+      ),
+      "the same pet canvas, never drawn afresh",
+    ).toBe(true);
+    await expect(pet).toHaveCSS("opacity", "1");
+    expect(
+      await page.evaluate(() => localStorage.getItem("ea-graphics")),
+      "Graphics stays High",
+    ).toBe("high");
+
+    // Settings' own Graphics buttons still choose.
+    await page.locator("#home-settings").tap();
+    await page.locator('.prefs-choice [data-graphics="low"]').tap();
+    expect(await page.evaluate(() => localStorage.getItem("ea-graphics"))).toBe(
+      "low",
+    );
+    await expect(
+      page.locator('.prefs-choice [data-graphics="low"]'),
+    ).toHaveAttribute("aria-checked", "true");
+    await expect(
+      page.locator('.prefs-choice [data-graphics="high"]'),
+    ).toHaveAttribute("aria-checked", "false");
+    expect(errors).toEqual([]);
+  } finally {
+    await context.close();
+  }
+});
