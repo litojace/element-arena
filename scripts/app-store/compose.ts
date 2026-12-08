@@ -790,10 +790,11 @@ export const SHOTS: Shot[] = [
         token2(c, "heart", { x: 0.34, y: 0.18, s: 8, rot: -12, fill: pink }),
         token2(c, "heart", { x: 0.95, y: 0.36, s: 10, rot: 14, fill: pink }),
         token2(c, "heart", { x: 0.57, y: 0.06, s: 6, rot: 8, fill: pink }),
-        token2(c, "star", { x: 0.03, y: 0.62, s: 9, rot: -10, fill: GOLD }),
+        token2(c, "star", { x: 0.03, y: 0.47, s: 9, rot: -10, fill: GOLD }),
         token2(c, "star", { x: 0.48, y: 0.3, s: 6, rot: 12, fill: GOLD }),
+        // On the path at the bottom, clear of every HUD button.
         champ(c, "sunbara", {
-          x: 0.88,
+          x: 0.56,
           y: 0.99,
           h: c.ipad ? 24 : 34,
           mood: "happy",
@@ -803,9 +804,9 @@ export const SHOTS: Shot[] = [
         headline(c, {
           text: "The Plaza\nis the vibe",
           kicker: "Hang out · play · make friends",
-          x: 0.04,
-          y: c.ipad ? 0.66 : 0.55,
-          size: c.ipad ? 8 : 9.5,
+          x: 0.03,
+          y: c.ipad ? 0.72 : 0.655,
+          size: c.ipad ? 8 : 10.5,
           rot: -3,
         }),
       ].join("");
