@@ -207,6 +207,14 @@ result's table. `CONTROLS=1` films the controls too.
    python3 scripts/pvp-video/reel.py pvp-video/teams pvp-video/reel/teams-reel.mp4
    ```
 
+   A short Reel of the deciding round: record it with `FROM=<seconds>` (the
+   master then starts there; `reel.py` still reads the whole match for the
+   score, the round marks and the rites), render its sound with the same
+   `FROM` (`audio.spec.ts` writes `audio.json` so `reel.py` lines them up),
+   and `START=<seconds>` on `reel.py` starts the Reel that much later, so
+   it opens on a blow, not a countdown. The first Reel (8 Dec): the final
+   round of a 3–2 Terradon v Voltkit duel, `FROM=141.4 START=1.2`, 21.7 s.
+
    `PREVIEW=1,6,20` makes PNGs at those seconds from the stills (and the end
    card) to check the layout, `NAMES=a,b,c,d` the gamer tags by seat,
    `MUX=1` puts the sound on again and keeps the picture (after a new

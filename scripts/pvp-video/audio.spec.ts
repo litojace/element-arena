@@ -20,7 +20,7 @@
  * hears them and the end plays its victory or defeat tune. TAIL
  * (seconds, default 0) goes on after the video, for the music to carry on
  * under an end card (the victory tune runs about 7.7 s). Writes
- * OUT/audio.wav (48 kHz stereo, 16-bit).
+ * OUT/audio.wav (48 kHz stereo, 16-bit) and OUT/audio.json (its FROM).
  */
 import { expect, test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -33,7 +33,7 @@ const ROUND = resolve(process.env.ROUND ?? "pvp-video/duel.json");
 const OUT = resolve(process.env.OUT ?? "pvp-video/duel");
 
 test("duel audio", async ({ page }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(1_800_000);
   const dump = JSON.parse(readFileSync(ROUND, "utf8"));
   const tick: number = dump.tick;
   const snaps: any[] = dump.snaps;
@@ -41,7 +41,7 @@ test("duel audio", async ({ page }) => {
     process.env.PLAYER ?? process.env.SEAT ?? followSeat(dump),
   );
   // The recording's snapshots, one per frame at 30 fps (timeline.ts).
-  const timeline = promoTimeline(dump, {
+  const whole = promoTimeline(dump, {
     intro: Number(process.env.INTRO) || 0,
     beat: Number(process.env.BEAT) || 0,
     hold: Number(process.env.HOLD) || 1.5,
@@ -57,6 +57,19 @@ test("duel audio", async ({ page }) => {
       events: s.events,
     };
   });
+  // FROM=<seconds>: the sound of a recording made FROM part way only (the
+  // whole match's would take long to render, and the Reel starts there);
+  // events already heard before it are not played again. reel.py reads
+  // audio.json to line the two up.
+  const from = Number(process.env.FROM) || 0;
+  const cut = Math.round(from * tick);
+  let heard = 0;
+  for (const s of whole.slice(0, cut))
+    for (const e of s.events as any[]) heard = Math.max(heard, e.id);
+  const timeline = whole.slice(cut).map((s: any) => ({
+    ...s,
+    events: s.events.filter((e: any) => e.id > heard),
+  }));
   const arena: string = snaps[0].arena;
   const tail = Number(process.env.TAIL) || 0;
 
@@ -231,5 +244,6 @@ test("duel audio", async ({ page }) => {
   );
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "audio.wav"), Buffer.from(wav, "base64"));
+  writeFileSync(join(OUT, "audio.json"), JSON.stringify({ from }));
   expect(wav.length).toBeGreaterThan(1_000_000);
 });

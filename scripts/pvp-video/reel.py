@@ -66,6 +66,14 @@ FPS = meta["fps"]
 assert FPS == tick, "one snapshot a frame"
 master = folder / f"{MASTER}.mp4"
 S = meta["scale"]
+# A master recorded FROM part way (record.spec.ts FROM, e.g. only the final
+# round): its first frame is this frame of the match. The score, the round
+# marks and the rites still read the whole match; the Reel starts here, its
+# sound trimmed to match.
+OFFSET = round((meta.get("from") or 0) * FPS)
+# START=<seconds>: the Reel starts that much later into the master (e.g.
+# past the countdown's last number, straight into the fight).
+SKIP = round(float(os.environ.get("START", 0)) * FPS)
 cv = meta["canvas"]  # the court's canvas, CSS pixels
 
 # The phone's screen inside its safe areas (the controls are hidden; the
@@ -110,7 +118,7 @@ def phone_crops():
     want = []
     for f, fr in enumerate(frames):
         wide = fr["phase"] in ("briefing", "intermission", "finished") and not fr["beat"]
-        v = VIEWS[min(f, len(VIEWS) - 1)] if VIEWS else []
+        v = VIEWS[min(max(f - OFFSET, 0), len(VIEWS) - 1)] if VIEWS else []
         if wide or len(v) < 4:
             want.append((mid, full))
             continue
@@ -583,7 +591,7 @@ def preview(seconds):
     base, tops = background(), {}
     for t in seconds:
         img = Image.open(folder / f"{MASTER}-stills" / f"{t:03d}.png").convert("RGB")
-        compose(img, t * FPS, base, tops).save(out.with_name(f"{out.stem}-{t:03d}.png"))
+        compose(img, OFFSET + t * FPS, base, tops).save(out.with_name(f"{out.stem}-{t:03d}.png"))
     end_card().save(out.with_name(f"{out.stem}-end.png"))
 
 
@@ -593,7 +601,11 @@ def levelled(audio, seconds):
     held under -1.5 dBTP by a limiter. Measured first: loudnorm in one pass
     guesses as it goes and misses both, and in two it falls back to that
     when the peaks would go over."""
-    chain = f"apad,atrim=0:{seconds:.3f},afade=t=out:st={seconds - 2:.2f}:d=2"
+    # The sound may start part way too (audio.spec.ts FROM): trim the rest.
+    sound = folder / "audio.json"
+    start = (OFFSET + SKIP) / FPS - (json.loads(sound.read_text())["from"] if sound.exists() else 0)
+    chain = (f"atrim=start={start:.3f},asetpts=PTS-STARTPTS,apad,atrim=0:{seconds:.3f},"
+             f"afade=t=out:st={seconds - 2:.2f}:d=2")
     # 4x oversampled so the limiter sees the peaks between samples, with
     # room under -1.5 for what the AAC encoder adds.
     limit = "aresample=192000,alimiter=limit=0.708:attack=1:release=60:level=disabled,aresample=48000"
@@ -616,7 +628,7 @@ def levelled(audio, seconds):
 
 def remux():
     """MUX=1: the Reel's sound again, its picture kept."""
-    seconds = (len(frames) + round(END_SECONDS * FPS)) / FPS
+    seconds = (len(frames) - OFFSET - SKIP + round(END_SECONDS * FPS)) / FPS
     tmp = out.with_name(out.stem + "-sound.mp4")
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-i", str(out), "-i", str(folder / "audio.wav"),
@@ -634,7 +646,7 @@ def main():
     MW, MH = int(probe[0]), int(probe[1])
     out.parent.mkdir(parents=True, exist_ok=True)
     base = background()
-    total = len(frames) + round(END_SECONDS * FPS)
+    total = len(frames) - OFFSET - SKIP + round(END_SECONDS * FPS)
     seconds = total / FPS
     audio = folder / "audio.wav"
     enc = subprocess.Popen(
@@ -653,12 +665,14 @@ def main():
     last = None
     # The cover: the last round's blow, as play (the beat), or the middle.
     beats = [f for f in range(len(frames)) if frames[f]["beat"]]
-    cover_at = (beats[-1] - 2 if beats else len(frames) // 2)
+    cover_at = (beats[-1] - 2 if beats else (OFFSET + len(frames)) // 2)
     pops = {}
-    for f in range(len(frames)):
+    for f in range(OFFSET, len(frames)):
         raw = dec.stdout.read(size)
         if len(raw) < size:
             break
+        if f < OFFSET + SKIP:
+            continue
         frame = compose(Image.frombytes("RGB", (MW, MH), raw), f, base, tops)
         if f == cover_at:
             frame.save(out.with_name(out.stem + "-cover.jpg"), quality=92)
