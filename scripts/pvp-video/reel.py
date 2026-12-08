@@ -219,8 +219,12 @@ def line(f):
             (1, 1): "ALL SQUARE.", (2, 2): "ALL SQUARE. ONE ROUND LEFT.",
         }.get((a, b), f"{a}–{b}"), HOT
     if MODE == "ffa":
-        if max(sc) == FIRST_TO - 1:
-            return f"MATCH POINT: {side_name[lead]}", HOT
+        on = [SIDES[k] for k in range(len(sc)) if sc[k] == FIRST_TO - 1]
+        if len(on) == 1:
+            return f"MATCH POINT: {side_name[on[0]]}", HOT
+        if on:
+            # Several a round from the win: name them all, not the first.
+            return f"MATCH POINT x{len(on)}: " + " · ".join(side_name[s_] for s_ in on), HOT
         return f"ROUND {fr['round']} · LAST ONE STANDING", HOT
     if a == 2 and b == 2:
         return "FINAL ROUND", HOT
@@ -408,9 +412,23 @@ def rites_row(img, f):
         return y + ICON + 12
 
     if pairs:
-        for k in range(0, len(held), 2):
-            y = max(fighter_row(pid, rites, WIN_X + j * half, WIN_X + (j + 1) * half - 12, y)
-                    for j, (pid, rites) in enumerate(held[k:k + 2]))
+        # Four fighters: a line each, the rites' icons only (what each
+        # changes is in the break's banner), so a long match's rites stay
+        # on the Reel (owner, 8 Dec: checked frame by frame).
+        small = 64
+        for pid, rites in held:
+            pad = (round(14 + (widest - widths[pid]) / 2), 4)
+            _, t, _, b = d.textbbox((0, 0), name[pid], font=fnt)
+            x, _ = look.plate(img, WIN_X, y + (small - (b - t + 8)) // 2, name[pid], fnt,
+                              colour[pid], INK, pad=pad)
+            x += 16
+            for rid in rites:
+                icon = rite_icon(rid)
+                if icon is not None:
+                    icon = icon.resize((small, small), Image.LANCZOS)
+                    img.paste(icon, (int(x), y), icon)
+                x += small + 8
+            y += small + 10
     else:
         for pid, rites in held:
             y = fighter_row(pid, rites, WIN_X, right, y)

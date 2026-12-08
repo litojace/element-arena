@@ -178,6 +178,9 @@ test("pvp round", async ({ browser }) => {
   const marker = "if (!state || !local) return;";
   const watch = "const spectated = state && pvpSpectator.target(state, myId);";
   const fill = "const fill = desktopFill(";
+  // A free-for-all's label counts its fighters ("Free-for-all · 4
+  // players"); a Reel says the mode only (owner, 8 Dec: "ẩn 4 players").
+  const count = 't("match.mode.ffaPlayers", { n: state.players.length })';
   // The game, for the camera's view each frame (below).
   const game =
     "gameInstance.events.once(Phaser.Core.Events.POST_RENDER, syncBattleLoop);";
@@ -187,6 +190,7 @@ test("pvp round", async ({ browser }) => {
     expect(body.split(marker).length, "sendInput's guard in main.ts").toBe(2);
     expect(body.split(watch).length, "the camera's watched fighter").toBe(2);
     expect(body.split(fill).length, "the desktop's court camera").toBe(2);
+    expect(body.split(count).length, "the free-for-all's label").toBe(2);
     expect(body.split(game).length, "the game's start").toBe(2);
     await route.fulfill({
       response,
@@ -197,6 +201,7 @@ test("pvp round", async ({ browser }) => {
           "const spectated = state && !window.__promoWhole ? pvpSpectator.target(state, myId) : undefined;",
         )
         .replace(fill, "const fill = !window.__promoWhole && desktopFill(")
+        .replace(count, 't("hub.mode.ffa")')
         .replace(game, `window.__edgeGame = gameInstance; ${game}`),
     });
   });
