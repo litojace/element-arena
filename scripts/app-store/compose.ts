@@ -63,15 +63,12 @@ export type Ctx = {
   /** Which shot of the strip, and how many. */
   index: number;
   count: number;
-  /** The real screen zoomed z times round (fx, fy), fractions of it. */
-  zoom?: { z: number; fx: number; fy: number };
 };
 export type Shot = {
   /** The scene that captures the real screen (scenes.ts). */
   scene: string;
   /** The panorama's colour under this shot: a token name. */
   color: string;
-  zoom?: { z: number; fx: number; fy: number };
   compose: (c: Ctx) => string;
 };
 
@@ -167,15 +164,18 @@ export function screen(
     z?: number;
   },
 ) {
+  // A device: an ink body with a bezel round the screen. The screen keeps
+  // the capture's own aspect, whole (owner, 8 Dec: the game fits the frame
+  // perfectly), and its corners round only as much as the bezel leaves, so
+  // no corner control (skill buttons, joystick, settings) is clipped.
+  const bezel = o.bare ? 0 : 1.5 * c.u;
   const w = o.w * c.width;
-  const h = (w * c.height) / c.width;
-  const border = o.bare ? 0 : 0.75 * c.u;
-  // Tighter on the action: the capture zoomed round its focus, clamped so
-  // it still fills the frame (the HUD stays, only its outer edge goes).
-  const { z, fx, fy } = c.zoom ?? { z: 1, fx: 0.5, fy: 0.5 };
-  const off = (f: number) =>
-    Math.min(0, Math.max(-(z - 1) * 100, 50 - f * z * 100));
-  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};width:${px(w)};height:${px(h)};transform:rotate(${o.tilt ?? 0}deg);border:${px(border)} solid ${INK};border-radius:${px(2.2 * c.u)};box-shadow:${px(1.4 * c.u)} ${px(1.6 * c.u)} 0 ${INK}cc;overflow:hidden;background:${INK};z-index:${o.z ?? 3}"><img src="${c.shot}" style="position:absolute;display:block;width:${z * 100}%;height:${z * 100}%;left:${off(fx)}%;top:${off(fy)}%"></div>`;
+  const innerW = w - 2 * bezel;
+  const innerH = (innerW * c.height) / c.width;
+  const h = innerH + 2 * bezel;
+  const outer = o.bare ? 0.8 * c.u : 2.4 * c.u;
+  const inner = o.bare ? outer : Math.max(0.4 * c.u, outer - bezel);
+  return `<div style="position:absolute;left:${px(o.x * c.width)};top:${px(o.y * c.height)};width:${px(w)};height:${px(h)};transform:rotate(${o.tilt ?? 0}deg);border-radius:${px(outer)};box-shadow:${px(1.4 * c.u)} ${px(1.6 * c.u)} 0 ${INK}cc;background:${INK};z-index:${o.z ?? 3}"><div style="position:absolute;left:${px(bezel)};top:${px(bezel)};width:${px(innerW)};height:${px(innerH)};border-radius:${px(inner)};overflow:hidden"><img src="${c.shot}" style="display:block;width:100%;height:100%"></div></div>`;
 }
 
 /** The headline and the kicker over it. */
@@ -342,7 +342,6 @@ export const SHOTS: Shot[] = [
     // The hook: Lumiwick's painting filling half the frame, its fire
     // ring's danger zone, four tiny players facing it from behind.
     scene: "raid",
-    zoom: { z: 1.15, fx: 0.5, fy: 0.42 },
     color: "mode-raids",
     compose: (c) => {
       const w = c.ipad ? 0.48 : 0.44;
@@ -398,7 +397,6 @@ export const SHOTS: Shot[] = [
     // A diagonal VS split, fire on red against ice on blue, the real duel
     // in the middle and a lightning seam between them.
     scene: "duel",
-    zoom: { z: 1.15, fx: 0.47, fy: 0.42 },
     color: "mode-duel",
     compose: (c) => {
       const w = c.ipad ? 0.52 : 0.5;
@@ -412,9 +410,9 @@ export const SHOTS: Shot[] = [
         `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;z-index:2"><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${INK}" stroke-width="1.6" vector-effect="non-scaling-stroke" style="stroke-width:${px(3.4 * c.u)}"/><polyline points="58,0 52,38 57,40 46,100" fill="none" stroke="${GOLD}" vector-effect="non-scaling-stroke" style="stroke-width:${px(1.6 * c.u)}"/></svg>`,
         screen(c, { x, y, w }),
         champ(c, "cindrake", {
-          x: c.ipad ? 0.13 : 0.14,
+          x: c.ipad ? 0.11 : 0.115,
           y: 0.98,
-          h: c.ipad ? 40 : 58,
+          h: c.ipad ? 34 : 54,
           facing: "left",
           flip: true,
           mood: "focus",
@@ -422,9 +420,9 @@ export const SHOTS: Shot[] = [
           glow: token("el-fire"),
         }),
         champ(c, "glacelle", {
-          x: c.ipad ? 0.87 : 0.86,
+          x: c.ipad ? 0.89 : 0.885,
           y: 0.98,
-          h: c.ipad ? 40 : 58,
+          h: c.ipad ? 34 : 54,
           facing: "left",
           mood: "focus",
           rot: -6,
@@ -516,10 +514,9 @@ export const SHOTS: Shot[] = [
   {
     // Two duos back to back: the blue team against the red one.
     scene: "teams",
-    zoom: { z: 1.12, fx: 0.5, fy: 0.42 },
     color: "mode-teams",
     compose: (c) => {
-      const w = c.ipad ? 0.62 : 0.52;
+      const w = c.ipad ? 0.54 : 0.5;
       const x = (1 - w) / 2;
       const y = c.ipad ? 0.3 : 0.27;
       const disc = (cx: number, col: string) =>
@@ -528,37 +525,37 @@ export const SHOTS: Shot[] = [
       const red = token("tx-hot");
       return [
         screen(c, { x, y, w, tilt: -1.5 }),
-        disc(c.ipad ? 0.17 : 0.13, blue),
+        disc(c.ipad ? 0.12 : 0.11, blue),
         champ(c, "halcyra", {
-          x: c.ipad ? 0.11 : 0.085,
+          x: c.ipad ? 0.065 : 0.065,
           y: 0.9,
-          h: c.ipad ? 26 : 38,
+          h: c.ipad ? 22 : 36,
           facing: "left",
           mood: "focus",
           z: 5,
         }),
         champ(c, "voltkit", {
-          x: c.ipad ? 0.23 : 0.175,
+          x: c.ipad ? 0.17 : 0.15,
           y: 0.92,
-          h: c.ipad ? 28 : 42,
+          h: c.ipad ? 24 : 40,
           facing: "left",
           flip: true,
           mood: "focus",
           z: 6,
         }),
-        disc(c.ipad ? 0.83 : 0.87, red),
+        disc(c.ipad ? 0.88 : 0.89, red),
         champ(c, "pangrove", {
-          x: c.ipad ? 0.77 : 0.825,
+          x: c.ipad ? 0.83 : 0.85,
           y: 0.92,
-          h: c.ipad ? 28 : 42,
+          h: c.ipad ? 24 : 40,
           facing: "left",
           mood: "focus",
           z: 6,
         }),
         champ(c, "mystowl", {
-          x: c.ipad ? 0.89 : 0.915,
+          x: c.ipad ? 0.935 : 0.935,
           y: 0.9,
-          h: c.ipad ? 26 : 38,
+          h: c.ipad ? 22 : 36,
           facing: "left",
           flip: true,
           mood: "focus",
@@ -589,7 +586,6 @@ export const SHOTS: Shot[] = [
   {
     // Four champions charging in from the corners into a skill burst.
     scene: "ffa",
-    zoom: { z: 1.15, fx: 0.56, fy: 0.42 },
     color: "mode-ffa",
     compose: (c) => {
       const w = c.ipad ? 0.5 : 0.48;
@@ -715,7 +711,6 @@ export const SHOTS: Shot[] = [
     // A tower in perspective, floors 1 to 70, a champion climbing it and
     // the Ascendant waiting at the top; the real Spire fight beside it.
     scene: "spire",
-    zoom: { z: 1.12, fx: 0.55, fy: 0.42 },
     color: "mode-spire",
     compose: (c) => {
       const tx = c.ipad ? 0.17 : 0.16;
@@ -953,5 +948,5 @@ export function page(c: Ctx) {
     html, body { margin: 0; width: ${c.width}px; height: ${c.height}px; overflow: hidden; background: ${INK}; }
     body { position: relative; }
     img { display: block; }
-  </style>${panorama(c, colors)}${SHOTS[c.index].compose({ ...c, zoom: SHOTS[c.index].zoom })}`;
+  </style>${panorama(c, colors)}${SHOTS[c.index].compose(c)}`;
 }

@@ -63,8 +63,7 @@ The fights (1, 2, 4, 5, 6) are captured at their peak: ultimates go off in
 the last ticks (`MOMENTS` in `screenshots.spec.ts`), the battle runs on in
 an 8-frame burst (saved to `raw/<device>/burst/`), and the frame with the
 most effects is kept unless `PICK` names one (`PICK=raid:3`); the picks
-made by eye are in the script. The real screen is zoomed about 1.12–1.15x
-on the action, its top bars kept whole. No character's face is covered or
+made by eye are in the script. Every real screen is shown whole, at its own aspect, inside a device frame whose bezel keeps the rounded corners off the HUD (owner, 8 Dec). No character's face is covered or
 turned away, and no word sits on busy art.
 
 Every number is checked against the code (18 `FIGHTER_IDS`, 70
