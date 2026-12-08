@@ -1385,16 +1385,16 @@ server.
    fallback compared the server's position with where you were _now_,
    already walking. Every start after a rest drew you back a network trip's
    walk, then on again. In the browser at 120 ms each way (the visual spec
-   below), a walk began at 0.08-0.37 of walking speed at its slowest and
-   1.6-2.1 at its fastest. Now a number is remembered until the server has
-   answered with a later one.
+   below), such a walk's slowest quarter second went at 0.29-0.46 of walking
+   speed and its fastest at 1.5-1.7. Now a number is remembered until the
+   server has answered with a later one.
 2. **The clock inputs are stamped on stopped while the scene slept.** It
    counted steps run, and none run behind the Shop, Settings, the polaroid,
    or past one second of a long frame. The next stick then looked that late
    to the server, which played it, and every input until you next stood
    still, up to its 0.4 s rewind in the past: its copy of you ran up to
    96 px ahead, the correction drew you after it, and when you let go you
-   were drawn back to where it had stopped (46 px in the browser at 20 ms
+   were drawn back to where it had stopped (30-46 px in the browser at 20 ms
    each way). `plaza-step-clock.ts` keeps real time: the time no step
    covered goes on the clock as well.
 3. **Snapshots that came during a long frame were compared too early.** A
