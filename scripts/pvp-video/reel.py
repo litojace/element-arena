@@ -670,7 +670,8 @@ def main():
     total = len(frames) - OFFSET - SKIP + round(END_SECONDS * FPS)
     seconds = total / FPS
     audio = folder / "audio.wav"
-    enc = subprocess.Popen(
+    cover_only = bool(os.environ.get("COVER_ONLY"))
+    enc = None if cover_only else subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
          "-s", f"{W}x{H}", "-framerate", str(FPS), "-i", "-",
          *(["-i", str(audio), "-af", levelled(audio, seconds),
@@ -684,9 +685,21 @@ def main():
     size = MW * MH * 3
     tops = {}
     last = None
-    # The cover: the last round's blow, as play (the beat), or the middle.
-    beats = [f for f in range(len(frames)) if frames[f]["beat"]]
-    cover_at = (beats[-1] - 2 if beats else (OFFSET + len(frames)) // 2)
+    # The cover: half a second before the last round's deciding blow (the
+    # first frame of its beat), so the Reel's score and the game's HUD in it
+    # agree and the winner isn't given away; or the middle. COVER=<seconds>
+    # on the master's timeline picks another moment; COVER_ONLY=1 makes just
+    # the cover, without the video.
+    beats = {f for f in range(len(frames)) if frames[f]["beat"]}
+    if "COVER" in os.environ:
+        cover_at = round(float(os.environ["COVER"]) * FPS)
+    elif beats:
+        cover_at = max(beats)
+        while cover_at - 1 in beats:
+            cover_at -= 1
+        cover_at = max(OFFSET + SKIP, cover_at - FPS // 2)
+    else:
+        cover_at = (OFFSET + len(frames)) // 2
     pops = {}
     for f in range(OFFSET, len(frames)):
         raw = dec.stdout.read(size)
@@ -697,6 +710,12 @@ def main():
         frame = compose(Image.frombytes("RGB", (MW, MH), raw), f, base, tops)
         if f == cover_at:
             frame.save(out.with_name(out.stem + "-cover.jpg"), quality=92)
+            if cover_only:
+                dec.terminate()
+                print(f"{out.stem}-cover.jpg: frame {f}")
+                return
+        if cover_only:
+            continue
         enc.stdin.write(frame.tobytes())
         last = frame
         if f % 300 == 0:

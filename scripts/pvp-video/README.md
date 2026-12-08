@@ -225,6 +225,13 @@ result's table. `CONTROLS=1` films the controls too.
    it opens on a blow, not a countdown. The first Reel (8 Dec): the final
    round of a 3–2 Terradon v Voltkit duel, `FROM=141.4 START=1.2`, 21.7 s.
 
+   The cover (`<reel>-cover.jpg`) is the moment half a second before the
+   last round's deciding blow, so the Reel's score and the game's HUD in it
+   agree (2–2, both on match point) and the winner isn't given away (the
+   frame after the blow already showed the HUD's 3). `COVER=<seconds>` on
+   the master's timeline picks another moment; `COVER_ONLY=1` makes just the
+   cover, without the video, in a few minutes.
+
    `PREVIEW=1,6,20` makes PNGs at those seconds from the stills (and the end
    card) to check the layout, `NAMES=a,b,c,d` the gamer tags by seat,
    `MUX=1` puts the sound on again and keeps the picture (after a new
