@@ -59,7 +59,8 @@ const WIDE = `${
  * a viewer has no use for. The touch controls (joystick, skill and ultimate
  * buttons, dash, jump, aim), the settings button and the ping, the
  * Reveal's READY button and its loading bar, the spectator's switcher when
- * "me" is knocked out, the result screen's buttons and coaching, the chat
+ * "me" is knocked out, the result screen's buttons, coaching and rematch
+ * note ("0/2 ready for a rematch": nobody is waiting), the chat
  * button, toasts.
  * What a viewer reads stays: the fighters' names and health, the score, the
  * clock and round, the match's cards (versus, countdown, the round taken
@@ -68,7 +69,8 @@ const WIDE = `${
 const FILM = `
   #mobile-controls, #abilities, #battle-menu, .ping-badge, #toast,
   #spectate, .rv-foot, .result-actions, .result-coach, .result-chat,
-  .mobile-howto, .brief-keys, #chat-button, #battle-chat { display: none !important; }
+  .mobile-howto, .brief-keys, #chat-button, #battle-chat,
+  #arena-overlay .sheet-note { display: none !important; }
 `;
 /** An iPhone Pro Max held sideways (points) and its safe areas. */
 const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
@@ -99,6 +101,10 @@ test("pvp round", async ({ browser }) => {
     // Names by fighter, before any seat changes hands.
     const raw = {
       ...source,
+      // The match's cards say "1V1 VS BOT" for a match against bots; a
+      // Reel shows the mode only, "1V1 DUEL" (owner, 8 Dec), and nothing on
+      // it says the fighters are people. BOT_LABEL=1 keeps the game's label.
+      vsBot: process.env.BOT_LABEL ? source.vsBot : null,
       players: source.players.map((p: any, i: number) => ({
         ...p,
         name: NAMES[i],
@@ -233,7 +239,18 @@ test("pvp round", async ({ browser }) => {
         ),
       ),
     );
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  // Paused a moment ahead of the page's clock. Since the Lobby's dens paint
+  // on their own (8 Dec), the clock's own time can run ahead of the page's
+  // Date.now by more than a second ("Cannot fast-forward to the past"):
+  // each try asks for a later moment.
+  for (let tries = 0, ahead = 1000; ; tries++, ahead *= 3) {
+    try {
+      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + ahead);
+      break;
+    } catch (e) {
+      if (tries >= 5 || !String(e).includes("past")) throw e;
+    }
+  }
   await page.evaluate(() => {
     const w = window as any;
     w.__animClock = 0;
