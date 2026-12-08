@@ -9,14 +9,17 @@
  * against the casting (the same knockouts at the same seconds): a match that
  * does not play the same twice stops here.
  *
- * A duel from cast-duel.ts is saved whole, from the first countdown to the
- * winner, and checked the same way (each round's end and winner).
+ * A match from cast-match.ts (a duel, a 2v2 or a free-for-all) is saved
+ * whole, from the first countdown to the winner, and checked the same way
+ * (each round's end and winning side). ROUNDS=n keeps only its first n
+ * rounds and the break after the last of them (its result and rite cards),
+ * for a short Reel.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { RULES, packSnapshot } from "../../packages/shared/src/index.ts";
 import type { RoundScore } from "./cast.ts";
-import type { MatchScore } from "./cast-duel.ts";
-import { promoArena, promoTick } from "./match.ts";
+import type { MatchScore } from "./cast-match.ts";
+import { promoArena, promoTick, roundSide } from "./match.ts";
 
 const [file, rankArg, outArg] = process.argv.slice(2);
 const rounds: (RoundScore | MatchScore)[] = JSON.parse(
@@ -27,35 +30,52 @@ const pick = rounds[+(rankArg ?? 0)];
 const out = outArg ?? "pvp-video/round.json";
 
 if ("kind" in pick && pick.kind === "match") {
-  // A whole duel: every tick from the first countdown to the last blow.
+  // A whole match: every tick from the first countdown to the last blow.
   const m = pick;
-  const arena = promoArena(m.seed, m.match, m.picks, m.arena as never, "duel");
+  const mode = m.mode ?? "duel";
+  const keep = Number(process.env.ROUNDS) || Infinity;
+  const arena = promoArena(
+    m.seed,
+    m.match,
+    m.picks,
+    m.arena as never,
+    mode,
+    true,
+  );
   const snaps: unknown[] = [];
   const ends: [number, number | null][] = [];
   let phase = arena.phase as string;
   let t = 0;
   for (; t < m.endTick + 1 && arena.phase !== "finished"; t++) {
     promoTick(arena);
-    if (phase === "playing" && arena.phase !== "playing") {
-      const alive = arena.players
-        .map((p, i) => (!p.out && p.hp > 0 ? i : -1))
-        .filter((i) => i >= 0);
-      ends.push([t, alive.length === 1 ? alive[0] : null]);
-    }
+    if (phase === "playing" && arena.phase !== "playing")
+      ends.push([t, roundSide(arena)]);
+    // ROUNDS=n: stop when the break after round n is over.
+    if (ends.length >= keep && arena.phase === "countdown") break;
     phase = arena.phase;
     snaps.push(JSON.parse(JSON.stringify(packSnapshot(arena.snapshot()))));
   }
-  const cast = m.rounds.map((r) => [r.endTick, r.winner]);
-  if (JSON.stringify(cast) !== JSON.stringify(ends) || t !== m.endTick) {
+  const cast = m.rounds.map((r) => [r.endTick, r.winner]).slice(0, keep);
+  const whole = keep >= m.rounds.length;
+  if (
+    JSON.stringify(cast) !== JSON.stringify(ends) ||
+    (whole && t !== m.endTick)
+  ) {
     console.error("The replay is not the cast match:", { cast, replay: ends });
     process.exit(1);
   }
   writeFileSync(
     out,
-    JSON.stringify({ match: m, before: 0, tick: RULES.tick, snaps }),
+    JSON.stringify({
+      match: { ...m, mode, rounds: m.rounds.slice(0, keep) },
+      partial: !whole,
+      before: 0,
+      tick: RULES.tick,
+      snaps,
+    }),
   );
   console.log(
-    `${m.arena} ${m.picks.join(" v ")} ${m.line}: ${snaps.length} snapshots, replay matches the casting -> ${out}`,
+    `${mode} ${m.arena} ${m.picks.join(" v ")} ${m.line}${whole ? "" : ` (first ${keep} rounds)`}: ${snaps.length} snapshots, replay matches the casting -> ${out}`,
   );
   process.exit(0);
 }
