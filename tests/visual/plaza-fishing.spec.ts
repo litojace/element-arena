@@ -508,8 +508,8 @@ const dockWalkLog = (page: Page) =>
   );
 
 /**
- * Fish from the bank: you walk out to the dock's end, on your screen and on
- * the server, and stay there. With `longFrames`, the frame after each of the
+ * Fish from the bank: you walk out onto the dock, to its middle and not
+ * past its end, on your screen and on the server, and stay there. With `longFrames`, the frame after each of the
  * walk's sticks near the end lasts 1.2 s, as on CI's renderer (#1026): the
  * stick was held through it by the browser and the server alike, so both
  * walked past the end, and the next stick, sized for a short frame, walked
@@ -563,7 +563,7 @@ async function dockWalk(page: Page, info: TestInfo, longFrames: boolean) {
     W = PLAZA_DOCK.walk,
     P = PLAZA_POND;
   // The server (the harness's real PlazaWorld) walks you out too: onto the
-  // dock's planks, at its outer end, over the water. Not to the pixel: on a
+  // dock's planks, at its middle or past it, over the water. Not to the pixel: on a
   // runner drawing a frame or two a second, one long frame carries you past
   // the stand to the planks' far corner (main, 22 Nov: 18.7 px from the
   // stand, at x1/y1). The harness's server ticks in the page, behind those
@@ -583,7 +583,7 @@ async function dockWalk(page: Page, info: TestInfo, longFrames: boolean) {
     // on the server, and how the frames went.
     const health = await page.evaluate(() => (window as any).__plaza.health());
     throw new Error(
-      `never at the dock's end: server ${JSON.stringify(await local())}, ${JSON.stringify(health)}\n${(e as Error).message}`,
+      `never out on the dock: server ${JSON.stringify(await local())}, ${JSON.stringify(health)}\n${(e as Error).message}`,
     );
   }
   // And it stays there (you're not walking on past it).
@@ -604,7 +604,7 @@ test("Fish walks you out onto the dock, facing the water, and the line goes out 
   page,
 }, info) => dockWalk(page, info, false));
 
-test("the dock walk stops at the dock's end through a long frame as it arrives", async ({
+test("the dock walk stops on the dock through a long frame as it arrives", async ({
   page,
 }, info) => dockWalk(page, info, true));
 
@@ -798,3 +798,133 @@ test("at a frame every 0.5 s the fight keeps to real time", async ({
   await page.evaluate(() => ((window as any).__slowFrames = false));
   expect(errors).toEqual([]);
 });
+
+/**
+ * Where the angler stands while fishing, as drawn: your gold ring (and the
+ * champion over it, drawn centred on the same point) a little past the
+ * middle of the dock's planks toward the water, on their middle line, not
+ * off at its end (owner, 8 Dec: the champion stood well right of the dock's
+ * middle; "đứng rìa cầu ok nhưng mà cho nó lên giữa xíu", then "cho ra mép
+ * cầu 1 xíu nữa"). Measured on the canvas: the ring's gold pixels over the
+ * deck, against the deck's own middle on screen.
+ */
+for (const size of [
+  { width: 667, height: 375, inset: null },
+  { width: 844, height: 390, inset: null },
+  { width: 852, height: 393, inset: ISLAND },
+  { width: 1280, height: 800, inset: null },
+]) {
+  const name = `${size.width}x${size.height}${size.inset ? "-island" : ""}`;
+  test(`fishing (${name}): you stand a little past the middle of the dock`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(size);
+    if (size.inset) await setInsets(page, size.inset);
+    const errors = await openPlaza(page);
+    await toPond(page, errors);
+    await enter(page);
+    const S = PLAZA_DOCK.stand;
+    // Out on the dock, and the camera settled on fishing's frame.
+    const me = () =>
+      page.evaluate(() => {
+        const p = (window as any).__plaza.P;
+        return { x: p.x, y: p.y };
+      });
+    // Stopped on the dock (the walk's stop lands within a few px of the
+    // stand, as the server's copy of the walk has it: dockWalk above).
+    let was = { x: 0, y: 0 };
+    await expect
+      .poll(
+        async () => {
+          const p = await me(),
+            still = Math.hypot(p.x - was.x, p.y - was.y) < 0.05;
+          was = p;
+          return (still && Math.hypot(p.x - S.x, p.y - S.y) < 4) || p;
+        },
+        { intervals: [300], timeout: 20_000 },
+      )
+      .toBe(true);
+    let last = "";
+    await expect
+      .poll(
+        async () => {
+          const v = JSON.stringify(
+            await page.evaluate(() => {
+              const v = (window as any).__plaza.fishingMode.view;
+              return [v.x0, v.y0, v.x1, v.y1].map((n: number) => n.toFixed(1));
+            }),
+          );
+          const still = v === last;
+          last = v;
+          return still;
+        },
+        { intervals: [300], timeout: 15_000 },
+      )
+      .toBe(true);
+    const D = PLAZA_DOCK;
+    const at = await page.evaluate(
+      ({ x0, x1, y0, y1 }) => {
+        const w = window as any,
+          v = w.__plaza.fishingMode.view,
+          cv = document.getElementById("pz-cv") as HTMLCanvasElement,
+          sx = cv.width / (v.x1 - v.x0),
+          sy = cv.height / (v.y1 - v.y0),
+          // The deck, and a little round it (a ring off the middle may
+          // reach past its end).
+          px0 = Math.max(0, Math.floor((x0 - 12 - v.x0) * sx)),
+          px1 = Math.min(cv.width, Math.ceil((x1 + 12 - v.x0) * sx)),
+          py0 = Math.max(0, Math.floor((y0 - 4 - v.y0) * sy)),
+          py1 = Math.min(cv.height, Math.ceil((y1 + 12 - v.y0) * sy)),
+          img = cv
+            .getContext("2d")!
+            .getImageData(px0, py0, px1 - px0, py1 - py0);
+        let l = Infinity,
+          r = -Infinity,
+          b = -Infinity,
+          n = 0;
+        for (let y = 0; y < img.height; y++)
+          for (let x = 0; x < img.width; x++) {
+            const i = (y * img.width + x) * 4,
+              [R, G, B] = [img.data[i], img.data[i + 1], img.data[i + 2]];
+            // The ring's gold (#ffd65b), never the planks' browns.
+            if (R > 235 && G > 185 && G < 235 && B < 140) {
+              l = Math.min(l, x);
+              r = Math.max(r, x);
+              b = Math.max(b, y);
+              n++;
+            }
+          }
+        const toX = (px: number) => (px + px0) / sx + v.x0,
+          toY = (py: number) => (py + py0) / sy + v.y0;
+        return {
+          n,
+          ring: { x: (toX(l) + toX(r + 1)) / 2, bottom: toY(b + 1) },
+          me: { x: w.__plaza.P.x, y: w.__plaza.P.y },
+        };
+      },
+      { x0: D.x0, x1: D.x1, y0: D.y0, y1: D.y1 },
+    );
+    await snap(page, info, `fishing-dock-stand-${name}`);
+    expect(at.n, "the ring shows on the dock").toBeGreaterThan(20);
+    const mid = { x: (D.x0 + D.x1) / 2, y: (D.y0 + D.y1) / 2 },
+      ringY = at.ring.bottom - 11 - 1.25;
+    // Drawn where the feet are, whoever the champion (drawBody centres the
+    // ring, the shadow and the art on them)...
+    expect(Math.abs(at.ring.x - at.me.x), JSON.stringify(at)).toBeLessThan(1.5);
+    expect(Math.abs(ringY - at.me.y), JSON.stringify(at)).toBeLessThan(1.5);
+    // ... and those a little past the deck's middle toward the water (the
+    // stand is 9 px past it), give or take where the walk stopped: never
+    // back at 19 px, where it stood before, nor at the very middle. On the
+    // deck's middle line (it was 10 px toward the near edge). The ring is 29 by 11 round the feet (plaza-scene.ts drawBody),
+    // drawn 2.5 px thick: its middle, across and from its lowest edge.
+    const past = at.ring.x - mid.x,
+      why = `ring drawn at x ${at.ring.x.toFixed(1)}, the dock's middle ${mid.x} (${JSON.stringify(at)})`;
+    expect(past, why).toBeGreaterThan(3);
+    expect(past, why).toBeLessThan(15);
+    expect(
+      Math.abs(ringY - mid.y),
+      `ring drawn with its middle at y ${ringY.toFixed(1)}, the deck's middle ${mid.y} (${JSON.stringify(at)})`,
+    ).toBeLessThan(5);
+    expect(errors).toEqual([]);
+  });
+}

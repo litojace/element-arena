@@ -2909,8 +2909,9 @@ export function openPlaza(options) {
     hideCard();
     showQuests(false);
     fishing.enter();
-    // Out to the end of the dock (PLAZA_DOCK), as the camera comes in, so
-    // you fish from its planks rather than from wherever you pressed Fish.
+    // Out onto the dock, a little past its middle (PLAZA_DOCK.stand), as
+    // the camera comes in, so you fish from its planks rather than from wherever you
+    // pressed Fish.
     const S = PLAZA_DOCK.stand;
     if (Math.hypot(P.x - S.x, P.y - S.y) > 6) walkTo({ x: S.x, y: S.y });
     toDock = true;
@@ -7026,7 +7027,7 @@ export function openPlaza(options) {
       // capped dt, a fight under 20 fps ran slow and a long one timed out.
       fishing.update(moveDt);
       if (toDock && (!fishing.active || !target)) {
-        // At the dock's end: face the water, where the line goes.
+        // On the dock: face the water, where the line goes.
         if (fishing.active) P.face = PLAZA_FISHING.bobber.x >= P.x ? 1 : -1;
         toDock = false;
       }

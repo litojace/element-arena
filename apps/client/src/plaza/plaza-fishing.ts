@@ -780,7 +780,7 @@ function fishImage(f: PlazaFish) {
 /**
  * The fishing dock (PLAZA_DOCK): planks across its length from the bank's
  * stones out over the water, a darker edge facing the viewer and posts
- * into the water under it. Fish walks you out to its end.
+ * into the water under it. Fish walks you out a little past its middle.
  */
 function drawDock(g: CanvasRenderingContext2D) {
   const { x0, x1, y0, y1 } = PLAZA_DOCK,
