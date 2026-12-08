@@ -24,7 +24,7 @@ export interface MusicTrack {
 }
 /**
  * Backgrounds: lobby 178.8 s, pvp 178.7 s, raid 176.2 s, spire 179.6 s.
- * Results: victory 8.0 s, defeat 9.6 s, draw 5.4 s.
+ * Results: victory 7.5 s, defeat 9.6 s, draw 5.4 s.
  */
 export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
   lobby: { url: lobbyUrl, loop: true, gain: 0.427 },
