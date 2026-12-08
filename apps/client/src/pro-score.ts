@@ -16,9 +16,10 @@ import type { Instrument, ResultTheme, ScoreNote } from "./music-score";
  * Every scene's tune arranged as a shipped game's soundtrack would be
  * (played by pro-synth.ts): a lead with glides, a counter-line answering in
  * the tune's rests, a pad, plucked arpeggios through the delay, a bass that
- * ducks under the kick, grooves that change by section (and, in the raid
- * and the Spire, by phase), fills into each new section and a riser before
- * the chorus.
+ * ducks under the kick, grooves that change by section, fills into each
+ * new section and a riser before the chorus. The game plays recordings
+ * (music-files.ts); these stand in until one is ready, one arrangement a
+ * scene (the raid's and the Spire's no longer grow by phase; owner, 8 Dec).
  */
 export type ProTheme = "lobby" | "pvp" | "raid" | "spire";
 /** Each theme's level against the others, measured offline (docs/music.md). */
@@ -54,7 +55,6 @@ export function proStep(
   theme: ProTheme,
   step: number,
   bpm: number,
-  phase = 1,
 ): ScoreNote[] {
   const beat = 60 / bpm,
     gain = PRO_GAIN[theme];
@@ -308,19 +308,16 @@ export function proStep(
     }
     if (lastOfSection && !bridge && !intro) fill();
   } else if (theme === "raid") {
-    // A boss that gets fiercer as it weakens: each phase adds a layer.
-    if (bridge && phase < 3) lead("pro-bell", 0.15, 0, -0.1);
+    // A boss fight: bass and kick, a bell through the bridge.
+    if (bridge) lead("pro-bell", 0.15, 0, -0.1);
     else
       lead(
         full ? "pro-lead" : "pro-lead2",
         0.11,
         0,
         -0.05,
-        climax || phase >= 3
-          ? { instrument: "pro-lead2", volume: 0.045 }
-          : undefined,
+        climax ? { instrument: "pro-lead2", volume: 0.045 } : undefined,
       );
-    if (phase >= 3 && full) lead("pro-bell", 0.05, 1, 0.25);
     if (full && bar % 2 === 1 && s === 14)
       add("pro-bell", shift(chord[2], 1), 0.6, 0.06, 0.35);
     if (s === 0)
@@ -335,25 +332,8 @@ export function proStep(
             -0.4 + i * 0.4,
           ),
         );
-    // An alarm of plucked sixteenths in phase 2. In phase 3 the hats carry
-    // the sixteenths and the plucks move to eighths, which keeps the busiest
-    // phase within what the PvP chorus already asks of a phone.
-    if (phase === 2 && !bridge)
-      add("pro-pluck", arpNotes[s % 8], 0.25, 0.03, s % 4 < 2 ? -0.35 : 0.35);
-    if (phase >= 3 && s % 2 === 0)
-      add(
-        "pro-pluck",
-        arpNotes[(s / 2) % 8],
-        0.4,
-        0.034,
-        s % 4 === 0 ? -0.35 : 0.35,
-      );
-    if (phase >= 2 && s === 2)
-      add("pro-arp", chord[0], 0.5, 0.03, 0.2, {
-        notes: chord.slice(0, 3).map((n) => shift(n, 1)),
-      });
-    // The bass digs in from the start; the bridge holds unless the fight is at its fiercest.
-    if (bridge && phase < 3) {
+    // The bass digs in from the start; the bridge holds.
+    if (bridge) {
       if (s === 0 || s === 8) add("pro-bass", root, 1.8, 0.12);
     } else if (s % 2 === 0)
       add(
@@ -362,20 +342,13 @@ export function proStep(
         0.42,
         0.1,
       );
-    if (phase >= 2 && (s === 13 || s === 15)) add("pro-bass", top, 0.2, 0.07);
-    if (!bridge || phase >= 3) {
-      if (phase >= 3 ? s % 4 === 0 : s === 0 || s === 8) kick(0.46);
-      if (phase >= 2 && (s === 4 || s === 12)) snare(0.24);
-      if (phase >= 3) hat(s % 4 === 2 ? 0.05 : 0.025);
-      else if (s % 2 === 0) hat(s % 4 === 2 ? 0.045 : 0.025);
-      if (phase >= 3 && (s === 6 || s === 14))
-        add("pro-ohat", undefined, 0.3, 0.04, 0.3);
+    if (!bridge) {
+      if (s === 0 || s === 8) kick(0.46);
+      if (s % 2 === 0) hat(s % 4 === 2 ? 0.045 : 0.025);
     } else if (s % 4 === 2) hat(0.03);
-    if (lastOfSection && (!bridge || phase >= 3)) fill();
-    if (phase >= 3 && bar % 4 === 3 && !lastOfSection && s === 8)
-      add("pro-riser", undefined, 2, 0.05);
+    if (lastOfSection && !bridge) fill();
   } else {
-    // The Spire: a climb, the arpeggios rising, the drums growing with the fight.
+    // The Spire: a climb, the arpeggios rising.
     const strings = section === 0 || section === 5;
     if (bridge) lead("pro-bell", 0.15, 0, -0.1);
     else
@@ -401,7 +374,7 @@ export function proStep(
           ),
         );
     // A rising ostinato in eighths: up the chord and over the top.
-    if ((!bridge || phase >= 3) && s % 2 === 0) {
+    if (!bridge && s % 2 === 0) {
       const climb = [
         chord[0],
         chord[1],
@@ -420,7 +393,7 @@ export function proStep(
         s % 4 === 0 ? -0.3 : 0.3,
       );
     }
-    if (bridge && phase < 3) {
+    if (bridge) {
       if (s === 0) add("pro-bass", root, 3.8, 0.12);
     } else {
       const line: Record<number, [string, number]> = {
@@ -431,14 +404,12 @@ export function proStep(
       };
       if (line[s]) add("pro-bass", line[s][0], line[s][1], 0.12);
     }
-    if (!bridge || phase >= 2) {
-      if (phase >= 3 ? s % 4 === 0 : s === 0 || s === 8) kick(0.44);
-      if (s === 12 || (phase >= 2 && s === 4)) snare(0.22);
+    if (!bridge) {
+      if (s === 0 || s === 8) kick(0.44);
+      if (s === 12) snare(0.22);
       if (s % 2 === 0) hat(s % 4 === 2 ? 0.045 : 0.025);
-      if (phase >= 2 && s % 2 === 1)
-        add("pro-shaker", undefined, 0.1, 0.028, -0.3);
     }
-    if (lastOfSection && (!bridge || phase >= 2)) fill();
+    if (lastOfSection && !bridge) fill();
   }
   return out;
 }

@@ -155,11 +155,11 @@ result's table. `CONTROLS=1` films the controls too.
    effects at once; to mend a broken master, record from a break before the
    gap and splice where the two agree frame for frame.
 
-3. **Sound** (`audio.spec.ts`): the game's own music, court ambience and
+3. **Sound** (`audio.spec.ts`): the game's music (its recordings), court ambience and
    effects, played by the game's code into an OfflineAudioContext frame for
    frame (a few minutes), heard as the same seat (`PLAYER`, `followSeat` by
    default as the recording). Same `INTRO`, `BEAT`,
-   `HOLD`; `TAIL` carries the music (the victory tune) on under the end
+   `HOLD`; `TAIL` carries the music (the victory) on under the end
    card. Then the timeline for the cut, and the rites' icons:
 
    ```bash
@@ -207,13 +207,10 @@ result's table. `CONTROLS=1` films the controls too.
    python3 scripts/pvp-video/reel.py pvp-video/teams pvp-video/reel/teams-reel.mp4
    ```
 
-   `MUSIC_FILES=<folder>` renders the recorded soundtrack instead of the
-   synthesized one: the folder holds `pvp.m4a`, `victory.m4a` (and
-   `defeat`, `draw`) and the `music-files.ts` whose `MUSIC_TRACKS` gives each
-   its level, e.g. taken from a branch before the soundtrack reaches main
-   (`git show <commit>:apps/client/src/music/pvp.m4a > pvp-video/music/pvp.m4a`).
-   The background loops from its top; part way (`FROM`) it starts that far
-   into the song.
+   The music is the game's recordings (`apps/client/src/music/`, at their
+   levels in `MUSIC_TRACKS`, `music-files.ts`), as the game plays them;
+   `SYNTH=1` renders the synthesized stand-in instead. The background loops
+   from its top; part way (`FROM`) it starts that far into the song.
 
    A short Reel of the deciding round: record it with `FROM=<seconds>` (the
    master then starts there; `reel.py` still reads the whole match for the

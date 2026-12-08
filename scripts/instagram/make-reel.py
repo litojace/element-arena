@@ -13,7 +13,7 @@ halftone, ink plates, a white clipping
 with a hard shadow, Anton and Archivo), adds an end card, and writes:
 
 - instagram/08-skins-reel.mp4: 1080 x 1920, 30 fps, H.264 (Instagram's
-  Reel format), with the game's own hub music (music.spec.ts renders it to
+  Reel format), with the game's Lobby music (music.spec.ts renders it to
   instagram-clips/music.wav; without it the Reel is silent).
 - instagram/08-skins-reel-cover.jpg: the Reel's cover (the Ultimate's peak).
 - instagram-clips/<skin>/still.jpg: each skin at its Ultimate's peak, the

@@ -4,7 +4,9 @@
  * modules it plays through) into an OfflineAudioContext, in step with the
  * recording, not captured from a speaker:
  *
- * - the battle music (pvp), then the victory tune when the match is won;
+ * - the battle music (pvp), then the victory tune when the match is won:
+ *   the game's recordings (music-files.ts) at their levels in the game
+ *   (SYNTH=1 for the synthesized stand-in);
  * - the court's ambience (a duel court has its own: forge, sea, crowd);
  * - every event's sound at the frame it arrives (battle-sounds.ts decides
  *   which, how loud and where, as for the player in seat "me"), with the
@@ -19,7 +21,7 @@
  * followSeat's) or SEAT the wide one's, so the effects sit where that player
  * hears them and the end plays its victory or defeat tune. TAIL
  * (seconds, default 0) goes on after the video, for the music to carry on
- * under an end card (the victory tune runs about 7.7 s). Writes
+ * under an end card (the victory runs 7.5 s). Writes
  * OUT/audio.wav (48 kHz stereo, 16-bit) and OUT/audio.json (its FROM).
  */
 import { expect, test } from "@playwright/test";
@@ -71,29 +73,17 @@ test("duel audio", async ({ page }) => {
     events: s.events.filter((e: any) => e.id > heard),
   }));
   const arena: string = snaps[0].arena;
-  // MUSIC_FILES=<folder>: the recordings (<theme>.m4a) and their levels,
-  // read from that folder's music-files.ts (MUSIC_TRACKS), e.g. taken from
-  // a branch before the soundtrack reaches main.
-  const musicDir = process.env.MUSIC_FILES && resolve(process.env.MUSIC_FILES);
-  const music: Record<string, { url: string; gain: number }> | null = musicDir
-    ? Object.fromEntries(
-        [
-          ...readFileSync(join(musicDir, "music-files.ts"), "utf8").matchAll(
-            /^\s*(\w+): \{ url: \w+, loop: \w+, gain: ([\d.]+) \}/gm,
-          ),
-        ].map(([, theme, gain]) => [
-          theme,
-          { url: `/@fs${join(musicDir, `${theme}.m4a`)}`, gain: Number(gain) },
-        ]),
-      )
-    : null;
-  if (musicDir) expect(music?.pvp, "the pvp track in MUSIC_FILES").toBeTruthy();
+  // The game's recordings (music-files.ts), at their levels in the game;
+  // SYNTH=1 renders the synthesized stand-in instead.
+  const synthOnly = process.env.SYNTH === "1";
   const tail = Number(process.env.TAIL) || 0;
 
   await page.goto("/");
   const wav: string = await page.evaluate(
-    async ({ root, timeline, tick, arena, tail, music, songFrom }) => {
+    async ({ root, timeline, tick, arena, tail, synthOnly, songFrom }) => {
       const src = (f: string) => `/@fs${root}/apps/client/src/${f}`;
+      const { MUSIC_TRACKS } = await import(src("music-files.ts"));
+      const music = synthOnly ? null : MUSIC_TRACKS;
       const { ProSynth } = await import(src("pro-synth.ts"));
       const {
         scoreStep,
@@ -159,23 +149,28 @@ test("duel audio", async ({ page }) => {
         const until = themes[k + 1]?.[0] ?? seconds;
         const bus = ctx.createGain();
         const result = isResultTheme(theme);
-        bus.gain.setValueAtTime(0, from);
-        bus.gain.linearRampToValueAtTime(
-          1,
-          from + (k ? (result ? 0.12 : 1.1) : 0.05),
-        );
+        const track = music?.[theme];
+        // As audio.ts: a recorded background starts at full level (its own
+        // intro brings it in); a result in 0.12 s; the synth in 1.1 s.
+        if (track && !result) bus.gain.setValueAtTime(1, from);
+        else {
+          bus.gain.setValueAtTime(0, from);
+          bus.gain.linearRampToValueAtTime(
+            1,
+            from + (k ? (result ? 0.12 : 1.1) : 0.05),
+          );
+        }
         if (until < seconds)
           bus.gain.setTargetAtTime(0, until, result ? 0.08 : 0.25);
         bus.connect(musicBus);
-        // MUSIC_FILES: the recorded soundtrack (owner, 8 Dec), each track at
-        // its level in the game (MUSIC_TRACKS), a background looping from
-        // its top, as audio.ts plays them; else the synthesized tune.
-        const track = music?.[theme];
+        // The recorded soundtrack (owner, 8 Dec), each track at its level
+        // in the game, a background looping from its top, as audio.ts
+        // plays them; with SYNTH=1, the synthesized tune.
         if (track) {
           const data = await (await fetch(track.url)).arrayBuffer();
           const source = ctx.createBufferSource();
           source.buffer = await ctx.decodeAudioData(data);
-          source.loop = !result;
+          source.loop = track.loop;
           const level = ctx.createGain();
           level.gain.value = track.gain;
           source.connect(level).connect(bus);
@@ -194,7 +189,7 @@ test("duel audio", async ({ page }) => {
           t += 60 / MUSIC_BPM[theme] / 4
         ) {
           if (limit !== undefined && step >= limit) break;
-          for (const note of scoreStep(theme, step, 1)) synth.play(note, t);
+          for (const note of scoreStep(theme, step)) synth.play(note, t);
           step = limit === undefined ? (step + 1) % MUSIC_LOOP_STEPS : step + 1;
         }
       }
@@ -275,7 +270,7 @@ test("duel audio", async ({ page }) => {
         bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       return btoa(bin);
     },
-    { root: ROOT, timeline, tick, arena, tail, music, songFrom: from },
+    { root: ROOT, timeline, tick, arena, tail, synthOnly, songFrom: from },
   );
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "audio.wav"), Buffer.from(wav, "base64"));
