@@ -93,9 +93,13 @@ const MOMENTS: Record<string, Record<string, unknown>> = {
  */
 const BURST = 8;
 const PICK: Record<string, number> = {
-  // The Spire's sunset backdrop outscores its first ultimate: keep the
-  // frame with the Sunfire Pillar's name over its caster.
+  // Picked by eye from the bursts. The Spire's sunset backdrop outscores
+  // its first ultimate: keep the frame with the Sunfire Pillar's name.
   spire: 1,
+  // The brightest 2v2 frame is a white flash; keep Skyline Lance's, with
+  // its bolts in colour. FFA: Chestnut Storm's, its burst mid-screen.
+  teams: 5,
+  ffa: 4,
   ...Object.fromEntries(
     (process.env.PICK ?? "")
       .split(",")

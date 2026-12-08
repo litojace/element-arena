@@ -586,7 +586,7 @@ export const SHOTS: Shot[] = [
   {
     // Four champions charging in from the corners into a skill burst.
     scene: "ffa",
-    zoom: { z: 1.15, fx: 0.6, fy: 0.42 },
+    zoom: { z: 1.15, fx: 0.56, fy: 0.42 },
     color: "mode-ffa",
     compose: (c) => {
       const w = c.ipad ? 0.58 : 0.48;
@@ -596,16 +596,16 @@ export const SHOTS: Shot[] = [
       return [
         burst(c, {
           x: 0.5,
-          y: cy,
-          r: c.ipad ? 52 : 60,
+          y: cy + 0.06,
+          r: c.ipad ? 38 : 42,
           fill: GOLD,
           points: 18,
           z: 2,
         }),
         burst(c, {
           x: 0.5,
-          y: cy,
-          r: c.ipad ? 40 : 46,
+          y: cy + 0.06,
+          r: c.ipad ? 30 : 33,
           fill: PAPER,
           points: 18,
           z: 2,
