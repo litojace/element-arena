@@ -35,15 +35,14 @@ Sources: [Platform version information](https://developer.apple.com/help/app-sto
 
 ## 2. App information
 
-### Name (29 / 30)
+### Name (25 / 30)
 
 ```name
-TussleTails: Creature Battles
+TussleTails: Live Battles
 ```
 
-Bundle display name on the Home Screen stays `TussleTails`
-(Info.plist). **OWNER:** or plain `TussleTails` (11) if you prefer the
-name alone; the words after the colon help search.
+The owner's pick (8 Dec). Bundle display name on the Home Screen stays
+`TussleTails` (Info.plist).
 
 ### Subtitle (27 / 30)
 
@@ -147,14 +146,15 @@ bought with money (privacy policy, "What we collect"). Recheck them before a
 later version's text goes out (CLAUDE.md, "What goes out uses the latest
 information").
 
-### Keywords (94 / 100 bytes)
+### Keywords (98 / 100 bytes)
 
 ```keywords
-arena,multiplayer,duel,2v2,boss,fighter,cute,animal,pets,skins,friends,party,action,spire,team
+arena,multiplayer,duel,2v2,boss,fighter,cute,animal,pets,skins,friends,party,action,spire,creature
 ```
 
 Apple already indexes the name and subtitle, so their words (TussleTails,
-creature, battles, real-time, PvP, co-op, raids) are not repeated. No
+live, battles, real-time, PvP, co-op, raids) are not repeated. "creature"
+left the name on 8 Dec, so it took the place of "team" (2v2 covers it). No
 spaces after commas, no other games' names (Guideline 2.3.7).
 
 ### What's New, first release (179 / 4,000)
@@ -181,31 +181,31 @@ public face.
 Apple's questionnaire (the version with 4+, 9+, 13+, 16+ and 18+), answered
 from what the game has:
 
-| Question                                    | Answer       | Why                                                                                                                                                                                  |
-| ------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Parental Controls                           | No           | None in the app                                                                                                                                                                      |
-| Age Assurance                               | Yes          | Birth month and year asked before an account; under-13s refused (`age-gate.ts`). **OWNER:** Apple may mean a verified check; answer No if it does, self-declared gates may not count |
-| Unrestricted Web Access                     | No           | No browser in the app; email links open Safari                                                                                                                                       |
-| User-Generated Content                      | Yes          | Player names, player pictures, chat                                                                                                                                                  |
-| Messaging and Chat                          | Yes          | Party, room, Plaza nearby chat, and friends' messages                                                                                                                                |
-| Advertising                                 | No           | No ads                                                                                                                                                                               |
-| Shared Location                             | No           |                                                                                                                                                                                      |
-| Social Media                                | No           | No feed or public posts                                                                                                                                                              |
-| Cartoon or Fantasy Violence                 | **Frequent** | Every match is cartoon creatures fighting (no blood, knockouts only): 13+                                                                                                            |
-| Realistic Violence                          | None         |                                                                                                                                                                                      |
-| Guns or Other Weapons                       | None         | Fantasy skills; a few skins hold toy-like props. **OWNER:** Infrequent if you count them (9+, no change)                                                                             |
-| Profanity or Crude Humor                    | None         | Game text has none; chat is filtered                                                                                                                                                 |
-| Horror/Fear Themes                          | None         | Cute bosses, no horror                                                                                                                                                               |
-| Mature or Suggestive Themes                 | None         |                                                                                                                                                                                      |
-| Sexual Content or Nudity                    | None         |                                                                                                                                                                                      |
-| Alcohol, Tobacco, or Drug Use or References | None         |                                                                                                                                                                                      |
-| Medical or Treatment Information            | None         | The "medic" skins are costumes                                                                                                                                                       |
-| Health or Wellness Topics                   | No           |                                                                                                                                                                                      |
-| Simulated Gambling                          | None         | No casino games                                                                                                                                                                      |
-| Gambling (real money)                       | No           |                                                                                                                                                                                      |
-| Contests                                    | None         | The Weekend Cup gives in-game rewards only. **OWNER:** answer Infrequent if you see it as a contest (still 4+)                                                                       |
-| Loot Boxes                                  | No           | No paid random items; Shop items are shown and chosen                                                                                                                                |
-| Dating and Relationships                    | No           |                                                                                                                                                                                      |
+| Question                                    | Answer       | Why                                                                                                                                                                                                        |
+| ------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parental Controls                           | No           | None in the app                                                                                                                                                                                            |
+| Age Assurance                               | No           | Apple defines it as confirming age (its Declared Age Range API, age estimation, an ID check). The game's gate is a self-declared birth month and year (`age-gate.ts`), so No. It doesn't change the rating |
+| Unrestricted Web Access                     | No           | No browser in the app; email links open Safari                                                                                                                                                             |
+| User-Generated Content                      | Yes          | Player names, player pictures, chat                                                                                                                                                                        |
+| Messaging and Chat                          | Yes          | Party, room, Plaza nearby chat, and friends' messages                                                                                                                                                      |
+| Advertising                                 | No           | No ads                                                                                                                                                                                                     |
+| Shared Location                             | No           |                                                                                                                                                                                                            |
+| Social Media                                | No           | No feed or public posts                                                                                                                                                                                    |
+| Cartoon or Fantasy Violence                 | **Frequent** | Every match is cartoon creatures fighting (no blood, knockouts only): 13+                                                                                                                                  |
+| Realistic Violence                          | None         |                                                                                                                                                                                                            |
+| Guns or Other Weapons                       | None         | Fantasy skills; a few skins hold toy-like props. **OWNER:** Infrequent if you count them (9+, no change)                                                                                                   |
+| Profanity or Crude Humor                    | None         | Game text has none; chat is filtered                                                                                                                                                                       |
+| Horror/Fear Themes                          | None         | Cute bosses, no horror                                                                                                                                                                                     |
+| Mature or Suggestive Themes                 | None         |                                                                                                                                                                                                            |
+| Sexual Content or Nudity                    | None         |                                                                                                                                                                                                            |
+| Alcohol, Tobacco, or Drug Use or References | None         |                                                                                                                                                                                                            |
+| Medical or Treatment Information            | None         | The "medic" skins are costumes                                                                                                                                                                             |
+| Health or Wellness Topics                   | No           |                                                                                                                                                                                                            |
+| Simulated Gambling                          | None         | No casino games                                                                                                                                                                                            |
+| Gambling (real money)                       | No           |                                                                                                                                                                                                            |
+| Contests                                    | None         | The Weekend Cup gives in-game rewards only. **OWNER:** answer Infrequent if you see it as a contest (still 4+)                                                                                             |
+| Loot Boxes                                  | No           | No paid random items; Shop items are shown and chosen                                                                                                                                                      |
+| Dating and Relationships                    | No           |                                                                                                                                                                                                            |
 
 Apple lists Cartoon or Fantasy Violence at Infrequent 9+ and Frequent 13+
 ([age ratings](https://developer.apple.com/help/app-store-connect/reference/app-information/age-ratings-values-and-definitions));
@@ -217,6 +217,18 @@ answers, blocking and published contact details: the game has all four
 
 **Result: 13+.** **OWNER:** confirm the answers in App Store Connect; it
 shows the rating it computes, and you can choose a higher one there.
+
+## 4b. App Compliance (General → App Compliance)
+
+Apple moved regulatory declarations to this page on 16 Nov 2026.
+
+- **EU Digital Services Act: "This is not a trader account."** The
+  owner's choice (8 Dec): a free game with nothing sold. A trader shows
+  an address, phone and email on the EU store. Revisit if real-money
+  items arrive.
+- **China mainland** (ICP, game licence, AI-generated content, Security
+  Assessment): not needed, because China mainland is left out of
+  availability (section 9). Games there need a Chinese game licence.
 
 ## 5. App Privacy (the "nutrition label")
 
@@ -246,11 +258,9 @@ physical address.
 **Used for tracking? No** for every type. The app never asks for App
 Tracking Transparency (no `NSUserTrackingUsageDescription`, no ad SDK).
 
-- **OWNER:** the privacy policy doesn't mention the avatar pictures players
-  upload, nor the phone model and iOS version in match reports. Both are
-  collected today. The policy is legal text, so the wording is yours: add
-  them before submitting, since Apple compares the label, the policy and
-  the app.
+- The privacy policy names the avatar pictures players upload and the
+  phone model and iOS version in match reports since 8 Dec 2026 (the
+  owner approved the wording).
 - **OWNER:** Apple counts data "collected" when it is kept longer than
   needed to answer a request. The game server uses IP addresses only for a
   moment, but the hosting providers keep request logs with them. Apple's
@@ -331,8 +341,8 @@ the Advertising Identifier (IDFA)?" **No.**
 
 ## 9. In-app purchases and pricing
 
-- **Price: Free** (tier 0), all territories. **OWNER:** which countries;
-  all is the default.
+- **Price: Free** (tier 0), every territory except **China mainland**
+  (games there need a Chinese game licence).
 - **No in-app purchases** in this build. Coins and Void Shards are earned
   in the game, never sold (privacy policy; `apps/server/src/app-store.ts`
   only asks Apple which version is on sale, for the update notice). Selling
@@ -359,7 +369,7 @@ token first (ios-app.md, "Account deletion and Apple"), as Apple asks
 - [ ] Screenshots: the iPhone medium set (2622 × 1206, required) and the iPad 13" set (2752 × 2064, required), from the script ([app-store-screenshots.md](app-store-screenshots.md)). The iPhone large set is optional.
 - [ ] Name, subtitle, promotional text, description, keywords, What's New, URLs (above).
 - [ ] Category, copyright, content rights, age rating, Made for Kids: No.
-- [ ] App Privacy answered as in section 5, and the privacy policy updated (**OWNER**).
+- [ ] App Privacy answered as in section 5 (the privacy policy names pictures and phone model since 8 Dec).
 - [ ] App Review contact, demo account and notes (**OWNER** for contact and account).
-- [ ] Price Free, availability, no IAP.
+- [ ] Price Free, every territory but China mainland, no IAP; App Compliance: not a trader.
 - [ ] Game server awake; then Add for Review and Submit.
