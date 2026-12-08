@@ -230,8 +230,11 @@ cho những DEN còn lại"), so the other seven are painted on their own.
   drawing (small) and paints the one the Lobby opens in behind the loading
   screen. The others paint when they are wanted, never behind the player's
   back: a den shown before it is painted shows in ink and becomes painted
-  the moment it is ready, and the picker's tiles show ink, then paint
-  (`denPreview`). A bake lays a whole den out in a hidden frame
+  the moment it is ready (`showDen` never waits on a bake: the curtain
+  waits only so long, LOBBY_WAIT_MS, and a slow phone bakes for seconds),
+  and the picker's tiles show a den painted once it has been, in ink
+  before (`denPreview`). Baking goes on only in idle moments
+  (`requestIdleCallback`), so taps, animations and screens go first. A bake lays a whole den out in a hidden frame
   (`measuringRoom`), which a screen opening at the same moment would pay
   for (`lobby-covered.spec.ts`).
 

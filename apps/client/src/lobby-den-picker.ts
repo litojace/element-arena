@@ -76,13 +76,6 @@ function paintThumbs(root: HTMLElement) {
       },
       () => {},
     );
-    // Its painted picture once it's baked (dens paint when wanted).
-    void denArt(id).then(
-      (art) => {
-        if (box.isConnected) box.innerHTML = ownIds(art);
-      },
-      () => {},
-    );
   });
 }
 

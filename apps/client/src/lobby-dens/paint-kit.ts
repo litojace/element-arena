@@ -97,7 +97,7 @@ export function measuringRoom(): Document {
   document.body.appendChild(frame);
   room = frame.contentDocument!;
   room.open();
-  room.write("<!doctype html><html><body style=\"margin:0\"></body></html>");
+  room.write('<!doctype html><html><body style="margin:0"></body></html>');
   room.close();
   return room;
 }
@@ -242,11 +242,20 @@ let lastBreath = 0;
 /**
  * Let the page breathe once about 25 ms of baking has gone by (the loading
  * screen keeps moving), but not between every small piece: on a busy page
- * each breath waits for a frame.
+ * each breath waits for a frame. A bake goes on only in idle moments.
  */
 const tick = async () => {
   if (performance.now() - lastBreath < 25) return;
-  await new Promise((r) => setTimeout(r));
+  // Wait for an idle moment where the browser has them: taps, animations
+  // and a screen opening go first (on a slow phone a den bakes for seconds).
+  const idle = (
+    window as {
+      requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number;
+    }
+  ).requestIdleCallback;
+  await new Promise<void>((r) =>
+    idle ? idle(() => r(), { timeout: 400 }) : setTimeout(r),
+  );
   lastBreath = performance.now();
 };
 const baked = new Map<string, Promise<Record<string, string>>>();
