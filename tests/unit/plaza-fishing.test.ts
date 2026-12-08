@@ -212,7 +212,7 @@ describe("the fishing dock", () => {
   const P = PLAZA_POND,
     inPond = (x: number, y: number) =>
       ((x - P.x) / P.rx) ** 2 + ((y - P.y) / P.ry) ** 2 < 1;
-  it("is where Fish takes you: on its planks, out over the water, in reach of the spot", () => {
+  it("is where Fish takes you: a little past the middle of its planks, out over the water, in reach of the spot", () => {
     const S = PLAZA_DOCK.stand,
       D = PLAZA_DOCK;
     expect(inPond(S.x, S.y)).toBe(true);
@@ -221,6 +221,12 @@ describe("the fishing dock", () => {
     expect(S.x).toBeLessThan(D.x1);
     expect(S.y).toBeGreaterThan(D.y0);
     expect(S.y).toBeLessThan(D.y1);
+    // A little past the middle of its deck toward the water, on its middle
+    // line (owner, 8 Dec); the visual spec checks it as drawn.
+    const mid = (D.x0 + D.x1) / 2;
+    expect(S.x - mid).toBeGreaterThanOrEqual(5);
+    expect(S.x - mid).toBeLessThanOrEqual(12);
+    expect(S.y).toBe((D.y0 + D.y1) / 2);
     expect(plazaSpotAt(S.x, S.y)?.id).toBe("fish");
     // From the bank onto the dock is clear walking (the click path too).
     const walker = { x: SPOT.x, y: S.y };

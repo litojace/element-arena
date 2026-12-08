@@ -185,7 +185,11 @@ export const PLAZA_POND = { x: 2210, y: 1450, rx: 220, ry: 118 } as const;
 /**
  * The fishing dock: planks from the pond's west bank out over the water
  * (drawn by plaza-fishing.ts). Feet may stand on it (`walk`, plazaCollide),
- * and Fish walks you to `stand`, near its end, facing the water.
+ * and Fish walks you to `stand`, facing the water: a little past the middle
+ * of its deck toward the water (owner, 8 Dec: "đứng rìa cầu ok nhưng mà cho
+ * nó lên giữa xíu", then "cho ra mép cầu 1 xíu nữa"), on the deck's middle
+ * line. It was 19 px past the middle and 10 px toward the near edge, and
+ * read as standing off to one side.
  */
 export const PLAZA_DOCK = {
   x0: 1966,
@@ -193,7 +197,7 @@ export const PLAZA_DOCK = {
   y0: 1398,
   y1: 1436,
   walk: { x1: 2056, y0: 1408, y1: 1432 },
-  stand: { x: 2038, y: 1427 },
+  stand: { x: 2028, y: 1417 },
 } as const;
 export const PLAZA_GATE = { x: 1350, y: 1600 } as const;
 export const PLAZA_PADS: readonly (readonly [number, number])[] = [

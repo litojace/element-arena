@@ -316,8 +316,11 @@ outline: only the dark edge showing past the colour thins.
   trunks' outline and the boulders' outline (`rim(width)`). Tested by
   `tests/unit/tree-line.test.ts` (docs/hub-redesign/PLAN.md, "Line
   weights").
+- **The Plaza's ducks: 0.6** (owner, 8 Dec: "nét to quá"), the same pen:
+  `rim()` from `hub-art/tree-line.ts` on every outline in the ducks' art
+  (`hub-art/gfx-animals.ts`). Tested by `tests/unit/duck-line.test.ts`.
 - **PvP courts, raid arenas, the Spire and the Plaza (except its trees,
-  bushes and boulders) stay as they are** (owner, 6 Dec: "như vậy là đẹp
+  bushes, boulders and ducks) stay as they are** (owner, 6 Dec: "như vậy là đẹp
   rồi"; for the rest of the Plaza, "nếu không có khác biệt thì đừng sửa
   gì", since a thinner pen made no visible difference). They keep their
   current widths: don't thin them.
