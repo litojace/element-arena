@@ -120,10 +120,6 @@ test("pvp round", async ({ browser }) => {
     if ((phone && !spectate) || seat)
       return asSeat(raw, phone ? player : Number(seat));
     const s = swapIds(raw, "me", "p1") as any;
-    // The Reveal and the result list every player: a spectator stays off
-    // them (it would show as a fifth card and a fifth, empty row).
-    if (spectate && (s.phase === "briefing" || s.phase === "finished"))
-      return s;
     s.players.push({
       ...s.players[0],
       id: "me",
@@ -248,6 +244,12 @@ test("pvp round", async ({ browser }) => {
   await openPlayPanel(page);
   await createRoom(page);
   await pushUntilBattle(page);
+  // The Reveal and the result list every player, the spectator too (a
+  // snapshot without "me" is not drawn): its card and rows stay hidden.
+  if (spectate)
+    await page.addStyleTag({
+      content: ".rv-card.me, tr.me, li.me { display: none !important; }",
+    });
   await page.addStyleTag({
     content: phone
       ? process.env.CONTROLS
