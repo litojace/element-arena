@@ -12,8 +12,11 @@
  * clock passes their time, so the client draws them as it would online.
  *
  * VIEW=wide: the whole court as a desktop shows it, no HUD (the website,
- * and the master for close-ups). VIEW=phone: a phone held sideways with the
- * HUD, joystick and skill buttons, following "me".
+ * and the master for close-ups). VIEW=phone: an iPhone held sideways (its
+ * safe areas, the touch layout and its follow camera) as a player sees a
+ * match, the master for Reels: the HUD a viewer reads (names and health over
+ * the fighters, the score and the clock, the match's cards) without the
+ * controls a player's thumbs are on (FILM, below). CONTROLS=1 keeps them.
  * FPS (default 60), SCALE (device pixel ratio, default 2), FROM/TO (seconds
  * of the dump to record, default all), STILLS=1 to save a PNG every second,
  * INTRO, BEAT and HOLD (seconds: timeline.ts), SEAT, OVERLAY, FULLPAGE,
@@ -31,7 +34,7 @@ import {
 } from "../../tests/visual/helpers";
 import { setInsets } from "../../tests/visual/ui-measure";
 import { CLEAN } from "../site-clips/scenes";
-import { promoTimeline } from "./timeline";
+import { asSeat, promoTimeline, swapIds, winnerSeat } from "./timeline";
 
 const ROUND = resolve(process.env.ROUND ?? "pvp-video/round.json");
 const OUT = resolve(process.env.OUT ?? "pvp-video");
@@ -48,29 +51,28 @@ const WIDE = `${
 } .ping-badge, #battle-menu { display: none !important; }`;
 
 /**
- * Swaps two player ids everywhere in a snapshot (keys and values alike), so
- * the client ("me") plays as another seat.
+ * The phone view's film stylesheet, injected by this recorder only (the
+ * game is unchanged): the controls a player's thumbs and taps are on, which
+ * a viewer has no use for. The touch controls (joystick, skill and ultimate
+ * buttons, dash, jump, aim), the settings button and the ping, the
+ * Reveal's READY button and its loading bar, the spectator's switcher when
+ * "me" is knocked out, the result screen's buttons and coaching, the chat
+ * button, toasts.
+ * What a viewer reads stays: the fighters' names and health, the score, the
+ * clock and round, the match's cards (versus, countdown, the round taken
+ * with its rite cards, VICTORY) and the result's table.
  */
-function swapIds(value: unknown, a: string, b: string): unknown {
-  if (value === a) return b;
-  if (value === b) return a;
-  if (Array.isArray(value)) return value.map((v) => swapIds(v, a, b));
-  if (value && typeof value === "object")
-    return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [
-        k === a ? b : k === b ? a : k,
-        swapIds(v, a, b),
-      ]),
-    );
-  return value;
-}
+const FILM = `
+  #mobile-controls, #abilities, #battle-menu, .ping-badge, #toast,
+  #spectate, .rv-foot, .result-actions, .result-coach, .result-chat,
+  .mobile-howto, #chat-button, #battle-chat { display: none !important; }
+`;
 /** An iPhone Pro Max held sideways (points) and its safe areas. */
 const PRO_MAX = { left: 62, right: 62, bottom: 21, top: 0 };
 
 test("pvp round", async ({ browser }) => {
   test.setTimeout(4 * 3600_000);
   const dump = JSON.parse(readFileSync(ROUND, "utf8"));
-  const seats = ["me", "p2", "p3", "p4"];
   // PLAYER=<seat 0-3>: the phone view plays as that fighter. The wide view
   // plays as nobody: "me" is a fifth player standing far off the court, so
   // all four fighters look as anyone else's do (no "YOU", no own-colour
@@ -78,7 +80,7 @@ test("pvp round", async ({ browser }) => {
   // knocked-out "me" would make it follow a survivor, zoomed in).
   // A free-for-all round (dump.round) or a whole duel (dump.match).
   const meta = dump.round ?? dump.match;
-  const player = Number(process.env.PLAYER ?? meta.winner ?? 0);
+  const player = Number(process.env.PLAYER ?? winnerSeat(dump));
   // SEAT=<0-3>: the wide view plays as that fighter instead of as nobody
   // (its rite cards between rounds, its own result at the end).
   const seat = process.env.SEAT;
@@ -99,10 +101,7 @@ test("pvp round", async ({ browser }) => {
         name: NAMES[i],
       })),
     };
-    if (phone || seat) {
-      const as = phone ? player : Number(seat);
-      return as ? swapIds(raw, "me", seats[as]) : raw;
-    }
+    if (phone || seat) return asSeat(raw, phone ? player : Number(seat));
     const s = swapIds(raw, "me", "p1") as any;
     s.players.push({
       ...s.players[0],
@@ -175,7 +174,11 @@ test("pvp round", async ({ browser }) => {
   await createRoom(page);
   await pushUntilBattle(page);
   await page.addStyleTag({
-    content: phone ? "#toast { display: none !important; }" : WIDE,
+    content: phone
+      ? process.env.CONTROLS
+        ? "#toast { display: none !important; }"
+        : FILM
+      : WIDE,
   });
   await page.evaluate((snaps) => {
     (window as any).__promo = snaps;
@@ -292,6 +295,10 @@ test("pvp round", async ({ browser }) => {
       fps: FPS,
       from,
       intro,
+      view: VIEW,
+      // The seat filmed as "me", and the phone's safe areas (CSS px).
+      player: phone ? player : seat === undefined ? null : Number(seat),
+      insets: phone ? PRO_MAX : null,
     }),
   );
   const stills = join(OUT, `${name}-stills`);
