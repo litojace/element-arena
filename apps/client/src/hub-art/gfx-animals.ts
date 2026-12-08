@@ -1,3 +1,4 @@
+import { rim } from "./tree-line";
 /**
  * The Plaza's animals (owner, 5 Dec 2026: "thêm nhiều chi tiết và chuyên
  * nghiệp hơn"): the corgi and the other dogs, the cat on the bench, the
@@ -1247,7 +1248,7 @@ export function makeAnimals(K: AnimalKit) {
    * green head with its sheen, and a glossy eye over a bill with its nail.
    */
   function duckArt(drake: boolean) {
-    return memo(`duck2:${drake}`, () =>
+    return memo(`duck3:${drake}`, () =>
       bake(58, 40, 24, 31, (g) => {
         const C = drake ? DUCK.drake : DUCK.hen,
           line = ink(C.back);
@@ -1259,15 +1260,15 @@ export function makeAnimals(K: AnimalKit) {
           g.lineTo(-21.6, -5);
           g.lineTo(-15, -3);
           g.closePath();
-          fillLine(g, "#f2f0ea", line, 1.1);
+          fillLine(g, "#f2f0ea", line, rim(1.1));
           g.beginPath();
           g.moveTo(-17, -10);
           g.quadraticCurveTo(-21, -12.6, -21, -9.6);
           g.lineTo(-15, -5);
           g.closePath();
-          fillLine(g, "#1c1a24", "#0e0c14", 1);
+          fillLine(g, "#1c1a24", "#0e0c14", rim(1));
           g.strokeStyle = "#1c1a24";
-          g.lineWidth = 1.3;
+          g.lineWidth = rim(1.3);
           g.beginPath();
           g.arc(-19.4, -14.6, 1.9, Math.PI * 0.35, Math.PI * 1.9);
           g.stroke();
@@ -1278,10 +1279,50 @@ export function makeAnimals(K: AnimalKit) {
           g.lineTo(-20.6, -5.4);
           g.lineTo(-15, -3.6);
           g.closePath();
-          fillLine(g, C.back, line, 1.1);
+          fillLine(g, C.back, line, rim(1.1));
         }
+        // The neck and head, one shape (owner, 8 Dec: the neck looked cut
+        // off): both outlines first, then both fills over them, so no line
+        // crosses where the neck meets the head. The neck runs on down
+        // behind the body, which hides where it joins.
+        const neck = () => {
+          g.beginPath();
+          g.moveTo(5.6, -6);
+          g.lineTo(6.4, -12);
+          g.quadraticCurveTo(8.8, -15.4, 8, -20);
+          g.lineTo(15.4, -19.4);
+          // Its front meets the breast inside the body's edge.
+          g.quadraticCurveTo(12.6, -15, 13.6, -10.6);
+          g.lineTo(12, -6);
+          g.closePath();
+        };
+        const head = () => {
+          g.beginPath();
+          g.moveTo(6.4, -20);
+          g.bezierCurveTo(6, -25.6, 10, -28, 13.4, -27.6);
+          g.bezierCurveTo(17, -27.2, 18.6, -24.6, 18.4, -22.4);
+          g.lineTo(18, -18.8);
+          g.bezierCurveTo(15, -16.4, 8.4, -16.4, 6.4, -20);
+          g.closePath();
+        };
+        g.strokeStyle = drake ? ink(C.head) : line;
+        g.lineWidth = 2 * rim(1.2);
+        neck();
+        g.stroke();
+        head();
+        g.stroke();
+        neck();
+        g.fillStyle = topLit(g, C.head, -20, -10);
+        g.fill();
+        const hgr = g.createRadialGradient(10.6, -25, 0.6, 12.4, -22, 7.6);
+        hgr.addColorStop(0, lt(C.head, drake ? 0.5 : 0.3));
+        hgr.addColorStop(0.55, C.head);
+        hgr.addColorStop(1, drake ? C.sheen : dk(C.head, 0.12));
+        head();
+        g.fillStyle = hgr;
+        g.fill();
         duckHull(g);
-        fillLine(g, topLit(g, C.body, -14, 4), line, 1.3);
+        fillLine(g, topLit(g, C.body, -14, 4), line, rim(1.3));
         g.save();
         duckHull(g);
         g.clip();
@@ -1336,7 +1377,7 @@ export function makeAnimals(K: AnimalKit) {
           g.bezierCurveTo(12, -13, 15.4, -8, 14, -2.6);
           g.bezierCurveTo(12.6, 0.6, 8, -1, 6.6, -4);
           g.closePath();
-          fillLine(g, topLit(g, C.breast, -13, 0), line, 1.1);
+          fillLine(g, topLit(g, C.breast, -13, 0), line, rim(1.1));
           g.strokeStyle = "rgba(255,190,150,.35)";
           g.lineWidth = 0.5;
           for (const [bx, by] of [
@@ -1356,7 +1397,7 @@ export function makeAnimals(K: AnimalKit) {
         g.bezierCurveTo(0, -13.6, -9, -13.2, -15.6, -9.4);
         g.bezierCurveTo(-10, -6.2, -1, -5.6, 5, -7.4);
         g.closePath();
-        fillLine(g, topLit(g, C.back, -13, -6), line, 1.1);
+        fillLine(g, topLit(g, C.back, -13, -6), line, rim(1.1));
         g.strokeStyle = rgba(lt(C.back, 0.55), 0.7);
         g.lineWidth = 0.6;
         g.beginPath();
@@ -1384,45 +1425,18 @@ export function makeAnimals(K: AnimalKit) {
         sp.addColorStop(1, "#3a8ae8");
         g.fillStyle = sp;
         g.fill();
-        // Neck and head.
-        g.beginPath();
-        g.moveTo(6.4, -12);
-        g.quadraticCurveTo(8.8, -15.4, 8, -20);
-        g.lineTo(15.4, -19.4);
-        g.quadraticCurveTo(12.8, -15, 14.8, -10);
-        g.closePath();
-        fillLine(
-          g,
-          topLit(g, C.head, -20, -10),
-          drake ? ink(C.head) : line,
-          1.1,
-        );
         if (drake) {
+          // The white collar round the neck, just above the breast.
           g.beginPath();
-          g.moveTo(6.8, -12.6);
-          g.quadraticCurveTo(10.6, -10.6, 14.6, -11.8);
+          g.moveTo(7, -13.6);
+          g.quadraticCurveTo(10.6, -11.8, 14.4, -12.8);
           g.strokeStyle = ink(C.head);
-          g.lineWidth = 2.8;
+          g.lineWidth = 1.6 + 2 * rim(0.6);
           g.stroke();
           g.strokeStyle = "#fff";
           g.lineWidth = 1.6;
           g.stroke();
         }
-        const head = () => {
-          g.beginPath();
-          g.moveTo(6.4, -20);
-          g.bezierCurveTo(6, -25.6, 10, -28, 13.4, -27.6);
-          g.bezierCurveTo(17, -27.2, 18.6, -24.6, 18.4, -22.4);
-          g.lineTo(18, -18.8);
-          g.bezierCurveTo(15, -16.4, 8.4, -16.4, 6.4, -20);
-          g.closePath();
-        };
-        head();
-        const hgr = g.createRadialGradient(10.6, -25, 0.6, 12.4, -22, 7.6);
-        hgr.addColorStop(0, lt(C.head, drake ? 0.5 : 0.3));
-        hgr.addColorStop(0.55, C.head);
-        hgr.addColorStop(1, drake ? C.sheen : dk(C.head, 0.12));
-        fillLine(g, hgr, drake ? ink(C.head) : line, 1.2);
         if (drake) {
           g.save();
           head();
@@ -1462,13 +1476,13 @@ export function makeAnimals(K: AnimalKit) {
         g.quadraticCurveTo(22, -20.6, 23.6, -20.6);
         g.quadraticCurveTo(20, -18.8, 17, -19.4);
         g.closePath();
-        fillLine(g, dk(C.bill, 0.25), ink(C.bill), 0.8);
+        fillLine(g, dk(C.bill, 0.25), ink(C.bill), rim(0.8));
         g.beginPath();
         g.moveTo(17.2, -23.6);
         g.quadraticCurveTo(25, -23.4, 24.2, -20.6);
         g.quadraticCurveTo(20, -20, 17.2, -21);
         g.closePath();
-        fillLine(g, topLit(g, C.bill, -24, -20), ink(C.bill), 0.9);
+        fillLine(g, topLit(g, C.bill, -24, -20), ink(C.bill), rim(0.9));
         if (!drake) {
           g.fillStyle = "rgba(60,30,10,.4)";
           ell(g, 19.6, -22.2, 1.4, 0.6);
@@ -1489,7 +1503,7 @@ export function makeAnimals(K: AnimalKit) {
    * under the water. Its feet paddle live.
    */
   function duckDabble(drake: boolean) {
-    return memo(`duck-dab2:${drake}`, () =>
+    return memo(`duck-dab3:${drake}`, () =>
       bake(40, 30, 22, 26, (g) => {
         const C = drake ? DUCK.drake : DUCK.hen,
           line = ink(C.back);
@@ -1503,16 +1517,16 @@ export function makeAnimals(K: AnimalKit) {
         g.lineTo(-16.6, -3.2);
         g.lineTo(-10, -1);
         g.closePath();
-        fillLine(g, drake ? "#f2f0ea" : C.back, line, 1.1);
+        fillLine(g, drake ? "#f2f0ea" : C.back, line, rim(1.1));
         if (drake) {
           g.beginPath();
           g.moveTo(-12, -8.4);
           g.quadraticCurveTo(-16, -10, -16, -7);
           g.lineTo(-10, -2.6);
           g.closePath();
-          fillLine(g, "#1c1a24", "#0e0c14", 1);
+          fillLine(g, "#1c1a24", "#0e0c14", rim(1));
           g.strokeStyle = "#1c1a24";
-          g.lineWidth = 1.3;
+          g.lineWidth = rim(1.3);
           g.beginPath();
           g.arc(-14.6, -12.4, 1.8, Math.PI * 0.35, Math.PI * 1.9);
           g.stroke();
@@ -1527,7 +1541,7 @@ export function makeAnimals(K: AnimalKit) {
           g.closePath();
         };
         rump();
-        fillLine(g, topLit(g, C.body, -12, 6), line, 1.3);
+        fillLine(g, topLit(g, C.body, -12, 6), line, rim(1.3));
         g.save();
         rump();
         g.clip();
@@ -1568,7 +1582,7 @@ export function makeAnimals(K: AnimalKit) {
         g.bezierCurveTo(4, -9, -4, -9, -9, -4.6);
         g.bezierCurveTo(-3, -2.4, 4, -2, 10, -3);
         g.closePath();
-        fillLine(g, topLit(g, C.back, -9, -2), line, 1);
+        fillLine(g, topLit(g, C.back, -9, -2), line, rim(1));
         g.fillStyle = "#3a6ae0";
         ell(g, 4, -4.4, 3.6, 0.9, -0.05);
         g.fill();
@@ -1591,7 +1605,7 @@ export function makeAnimals(K: AnimalKit) {
     g.moveTo(0, 0);
     g.lineTo(0, -3.4);
     g.strokeStyle = "#a8501a";
-    g.lineWidth = 1.8;
+    g.lineWidth = 1 + rim(0.8);
     g.stroke();
     g.strokeStyle = "#ff9a3a";
     g.lineWidth = 1;
@@ -1601,7 +1615,7 @@ export function makeAnimals(K: AnimalKit) {
     g.lineTo(-2.6, -7);
     g.quadraticCurveTo(0, -6.2, 2.6, -7);
     g.closePath();
-    fillLine(g, "#ff9a3a", "#a8501a", 0.8);
+    fillLine(g, "#ff9a3a", "#a8501a", rim(0.8));
     g.restore();
   }
   function duck(
