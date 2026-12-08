@@ -19,7 +19,7 @@
  * controls a player's thumbs are on (FILM, below). CONTROLS=1 keeps them.
  * FPS (default 60), SCALE (device pixel ratio, default 2), FROM/TO (seconds
  * of the dump to record, default all), STILLS=1 to save a PNG every second,
- * INTRO, BEAT and HOLD (seconds: timeline.ts), SEAT, OVERLAY, FULLPAGE,
+ * INTRO, BEAT and HOLD (seconds: timeline.ts), PROMO_LANG, SEAT, OVERLAY, FULLPAGE,
  * VIEWPORT and SHOTS (below).
  */
 import { expect, test } from "@playwright/test";
@@ -152,6 +152,13 @@ test("pvp round", async ({ browser }) => {
       localStorage.setItem("ea-graphics", "high");
     } catch {}
   });
+  // PROMO_LANG=vi (es, zh-Hans, ja, ko): the game's words in that language.
+  if (process.env.PROMO_LANG)
+    await page.addInitScript((lang) => {
+      try {
+        localStorage.setItem("ea-locale", lang);
+      } catch {}
+    }, process.env.PROMO_LANG);
   // Playing a seat: its fighter is the server's, as recorded. The client
   // would otherwise draw "me" as it predicts from this browser's input (no
   // keys held, the aim on a mouse that never moves), so it would stand

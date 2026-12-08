@@ -1636,7 +1636,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .filter(Boolean)
       .map(
         (r) =>
-          `<span class="rite-chip ${r.tier}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
+          `<span class="rite-chip ${r.tier}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}" title="${escape(riteText(r))}">${riteIcon(r, "chip")}${escape(riteName(r))}</span>`,
       )
       .join("");
   const offer = me.riteOffer;
@@ -1646,7 +1646,7 @@ function riteMarkup(me: Fighter, _seconds: number) {
       .map((id) => RITE_BY_ID[id])
       .map(
         (r, i) =>
-          `<button class="rite-card ${r.tier}" data-rite="${r.id}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
+          `<button class="rite-card ${r.tier}" data-rite="${r.id}" style="--effect:${RITE_EFFECTS[riteEffect(r)].color}"><kbd>${touch.enabled ? i + 1 : escape(keyText(SKILL_ACTIONS[i]))}</kbd><span class="rite-head">${riteIcon(r)}<span class="rite-tier">${r.tier === "major" ? t("match.rite.major") : t("match.rite")}<em style="color:${RITE_EFFECTS[riteEffect(r)].color}">${escape(riteEffectLabel(riteEffect(r)))}</em></span></span><b>${escape(riteName(r))}</b><small>${escape(riteText(r))}</small></button>`,
       )
       .join("");
     return {
