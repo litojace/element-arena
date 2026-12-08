@@ -345,8 +345,8 @@ export const SHOTS: Shot[] = [
     zoom: { z: 1.15, fx: 0.5, fy: 0.42 },
     color: "mode-raids",
     compose: (c) => {
-      const w = c.ipad ? 0.56 : 0.44;
-      const sy = c.ipad ? 0.5 : 0.52;
+      const w = c.ipad ? 0.48 : 0.44;
+      const sy = c.ipad ? 0.47 : 0.52;
       return [
         `<img src="${splash("emberwing")}" style="position:absolute;right:0;top:0;height:100%;width:${px((c.ipad ? 0.75 : 0.62) * c.width)};object-fit:cover;object-position:52% 30%;-webkit-mask-image:linear-gradient(90deg, transparent 0, #000 22%);z-index:1">`,
         // The danger zone on the arena floor, under the boss.
@@ -386,8 +386,8 @@ export const SHOTS: Shot[] = [
           size: c.ipad ? 8 : 9.5,
         }),
         sticker(c, "7 giant bosses", {
-          x: c.ipad ? 0.62 : 0.52,
-          y: c.ipad ? 0.44 : 0.42,
+          x: c.ipad ? 0.83 : 0.52,
+          y: c.ipad ? 0.53 : 0.42,
           rot: 7,
           kind: "paper",
         }),
@@ -486,11 +486,11 @@ export const SHOTS: Shot[] = [
           return `<div style="position:absolute;left:${px(c.width / 2 - cardW / 2)};top:${px(pivotY - radius - cardH)};width:${px(cardW)};height:${px(cardH)};transform-origin:50% ${px(radius + cardH)};transform:rotate(${a}deg);background:linear-gradient(170deg, ${el}, color-mix(in srgb, ${el} 70%, ${INK}));border:${px(0.6 * c.u)} solid ${INK};border-radius:${px(1.6 * c.u)};box-shadow:${px(0.8 * c.u)} ${px(1 * c.u)} 0 ${INK}aa;overflow:hidden;z-index:${4 + i}"><img src="data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}" style="position:absolute;left:-16%;top:2%;width:96%"><div style="position:absolute;left:6%;top:52%;writing-mode:vertical-rl;transform:rotate(180deg);font:400 ${px(cardH * 0.085)}/1 Anton, sans-serif;color:${INK};text-transform:uppercase;letter-spacing:.02em">${ch.name}</div></div>`;
         })
         .join("");
-      const w = c.ipad ? 0.56 : 0.46;
+      const w = c.ipad ? 0.49 : 0.44;
       return [
         screen(c, {
-          x: c.ipad ? 0.4 : 0.5,
-          y: c.ipad ? 0.06 : 0.05,
+          x: c.ipad ? 0.45 : 0.505,
+          y: c.ipad ? 0.08 : 0.075,
           w,
           tilt: 2,
           bare: true,
@@ -733,8 +733,8 @@ export const SHOTS: Shot[] = [
         const cx = tx * c.width;
         return `<polygon points="${cx - wAt(y0) / 2},${y0} ${cx + wAt(y0) / 2},${y0} ${cx + wAt(y1) / 2},${y1} ${cx - wAt(y1) / 2},${y1}" fill="${i % 2 ? token("mode-spire") : token("mode-spire-deep")}" stroke="${INK}" stroke-width="${0.5 * c.u}"/><text x="${cx}" y="${(y0 + y1) / 2 + (y0 - y1) * 0.22}" text-anchor="middle" font-family="Anton" font-size="${Math.max(2.6 * c.u, (y0 - y1) * 0.62)}" fill="${PAPER}" stroke="${INK}" stroke-width="${0.35 * c.u}" paint-order="stroke">${floors[i]}</text>`;
       };
-      const w = c.ipad ? 0.6 : 0.57;
-      const sx = 1 - w - 0.035;
+      const w = c.ipad ? 0.55 : 0.55;
+      const sx = 1 - w - 0.055;
       const sy = c.ipad ? 0.34 : 0.3;
       return [
         `<svg width="${c.width}" height="${c.height}" style="position:absolute;inset:0;z-index:2">${floors.map((_, i) => band(i)).join("")}</svg>`,
@@ -837,7 +837,7 @@ export const SHOTS: Shot[] = [
         ["pyranda-nova-vanguard", "Legendary", "r-legendary"],
         ["pyranda-harvest-moon", "Mythical", "r-mythic"],
       ];
-      const w = c.ipad ? 0.46 : 0.4;
+      const w = c.ipad ? 0.43 : 0.4;
       const step = c.ipad ? 0.14 : 0.135;
       const x0 = c.ipad ? 0.09 : 0.1;
       return [
@@ -881,7 +881,7 @@ export const SHOTS: Shot[] = [
     scene: "pets",
     color: "el-aura",
     compose: (c) => {
-      const w = c.ipad ? 0.64 : 0.56;
+      const w = c.ipad ? 0.6 : 0.56;
       const x = (1 - w) / 2;
       const y = c.ipad ? 0.33 : 0.31;
       const h = w * c.height;
