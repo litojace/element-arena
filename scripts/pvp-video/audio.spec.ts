@@ -14,7 +14,10 @@
  *   ROUND=pvp-video/duel.json OUT=pvp-video/duel INTRO=2.5 BEAT=1.2 HOLD=4 TAIL=3.5 \
  *     npx playwright test --config scripts/pvp-video/playwright.config.ts audio.spec.ts
  *
- * INTRO, BEAT and HOLD as given to record.spec.ts, so the two line up. TAIL
+ * INTRO, BEAT and HOLD as given to record.spec.ts, so the two line up;
+ * PLAYER the seat a phone recording plays as (by default, as it does, the
+ * winner's) or SEAT the wide one's, so the effects sit where that player
+ * hears them and the end plays its victory or defeat tune. TAIL
  * (seconds, default 0) goes on after the video, for the music to carry on
  * under an end card (the victory tune runs about 7.7 s). Writes
  * OUT/audio.wav (48 kHz stereo, 16-bit).
@@ -23,7 +26,7 @@ import { expect, test } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { promoTimeline } from "./timeline";
+import { asSeat, promoTimeline, winnerSeat } from "./timeline";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const ROUND = resolve(process.env.ROUND ?? "pvp-video/duel.json");
@@ -34,17 +37,22 @@ test("duel audio", async ({ page }) => {
   const dump = JSON.parse(readFileSync(ROUND, "utf8"));
   const tick: number = dump.tick;
   const snaps: any[] = dump.snaps;
+  const seat = Number(
+    process.env.PLAYER ?? process.env.SEAT ?? winnerSeat(dump),
+  );
   // The recording's snapshots, one per frame at 30 fps (timeline.ts).
   const timeline = promoTimeline(dump, {
     intro: Number(process.env.INTRO) || 0,
     beat: Number(process.env.BEAT) || 0,
     hold: Number(process.env.HOLD) || 1.5,
-  }).map((s) => {
+  }).map((raw) => {
+    const s = asSeat(raw, seat);
     const me = s.players.find((p: any) => p.id === "me");
     return {
       phase: s.phase,
       remaining: s.remaining,
-      winner: s.winner,
+      // Won by the player's side (a 2v2's team-mate counts).
+      won: s.winnerTeam !== null && s.winnerTeam === me.team,
       me: { x: me.x, y: me.y, ult: me.ult ?? 0 },
       events: s.events,
     };
@@ -116,10 +124,7 @@ test("duel audio", async ({ page }) => {
       const themes: [number, string][] = [[0, "pvp"]];
       const won = timeline.findIndex((s: any) => s.phase === "finished");
       if (won >= 0)
-        themes.push([
-          won / tick,
-          timeline[won].winner === "me" ? "victory" : "defeat",
-        ]);
+        themes.push([won / tick, timeline[won].won ? "victory" : "defeat"]);
       themes.forEach(([from, theme], k) => {
         const until = themes[k + 1]?.[0] ?? seconds;
         const bus = ctx.createGain();

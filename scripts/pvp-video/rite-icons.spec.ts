@@ -1,7 +1,7 @@
 /**
  * The rite icons the game's rite cards show (rite-icons.ts: the icon of the
  * skill a rite changes, with a corner badge for the kind of change), one
- * pair of PNGs each, for the duel Reel's "RITES SO FAR" row (reel.py).
+ * pair of PNGs each, for a Reel's "RITES SO FAR" row (reel.py).
  *
  *   FRAMES=pvp-video/duel/frames.json OUT=pvp-video/duel/rite-icons \
  *     npx playwright test --config scripts/pvp-video/playwright.config.ts rite-icons.spec.ts
