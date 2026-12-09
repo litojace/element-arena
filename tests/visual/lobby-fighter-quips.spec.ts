@@ -22,11 +22,23 @@ export async function fighterInkTop(page: Page, x0?: number, x1?: number) {
         "#lobby-fighter-art",
       )!.style.visibility = v;
     }, v);
+  // The den behind the stage moves on its own (its pennants sway): between
+  // the two pictures a 1 px pennant edge moved and read as the top of the
+  // head, 13-40 px above it, once the fighter stood centred under the
+  // Clubhouse's bunting (PR #1124, CI only, where the two shots lie further
+  // apart). Out of both pictures, only the fighter differs.
+  const den = (v: string) =>
+    page.evaluate((v) => {
+      document.querySelector<HTMLElement>(".lobby-backdrop")!.style.visibility =
+        v;
+    }, v);
   const box = (await fig.boundingBox())!;
+  await den("hidden");
   const shown = await page.screenshot({ clip: box, animations: "disabled" });
   await hide("hidden");
   const bare = await page.screenshot({ clip: box, animations: "disabled" });
   await hide("");
+  await den("");
   return page.evaluate(
     async ({ a, b, top, left, x0, x1 }) => {
       const read = async (src: string) => {
