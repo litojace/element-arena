@@ -173,7 +173,6 @@ import { raidTargets } from "./raid-targets";
 import { prismatailAim } from "./prismatail-controls";
 import { dreamRuneKey } from "./somnara-controls";
 import { battleMusic, matchMusic } from "./battle-music";
-import { WARM_ORDER } from "./music-files";
 import { closeOnOutsideTap, setDialogContent } from "./dialog";
 import { updateMenuShell } from "./menu-shell";
 import { parse, patch } from "./ui/patch";
@@ -12085,10 +12084,10 @@ function arenaLoading(s: Snapshot) {
  */
 function matchWarm(s: Snapshot) {
   if (!scene) return true;
-  // The match's songs, and every other one still decoding from launch
-  // (audio.ts warm): none may decode in the fight.
-  const music = [...new Set([...matchMusic(s), ...WARM_ORDER])];
-  const tuned = audio.prepared(music);
+  // The match's songs decoded, and none still decoding (one from launch,
+  // audio.ts warm): no decode in the fight.
+  const music = matchMusic(s);
+  const tuned = audio.prepared(music) && audio.idle;
   // (Asked again each time is one request: a load on its way is shared,
   // and one that failed counts as prepared until the next room.)
   if (!tuned) audio.prepare(music);

@@ -111,9 +111,10 @@ export class AudioManager {
     this.warm();
   }
   /**
-   * Every recording, from launch: the Lobby's first, then the rest one at
-   * a time in the background, and kept, so no scene waits for its song
-   * (owner, 9 Dec). Without an audio context yet, they download.
+   * From launch: the Lobby's song first, then a duel's and the endings,
+   * one at a time in the background (owner, 9 Dec: the music ready at
+   * once). A raid's or the Spire's decodes behind its loading screen.
+   * Without an audio context yet, they download.
    */
   private warm() {
     if (this.music <= 0) return;
@@ -151,6 +152,10 @@ export class AudioManager {
   prepared(themes: readonly MusicTheme[]) {
     if (this.music <= 0 || !this.context) return true;
     return themes.every((theme) => this.tracks.settled(theme));
+  }
+  /** No song is downloading or decoding (a match starts only then). */
+  get idle() {
+    return this.music <= 0 || !this.context || !this.tracks.busy;
   }
   /** Court ambience sits under the effects volume, quieter than the hits. */
   private ambienceLevel() {

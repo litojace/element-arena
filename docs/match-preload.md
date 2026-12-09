@@ -49,7 +49,7 @@ The last three were added on 8 Dec 2026:
 - **Music.** A match's four recordings (its background and the three
   endings) were asked for from the room in the Lobby and decoded whenever
   they arrived; a room entered straight into its briefing never asked. The
-  loading screen now asks too, and waits for them (and, since 9 Dec, for every song still decoding from launch): 8 seconds at most once
+  loading screen now asks too, and waits for them (and, since 9 Dec, until no song is downloading or decoding): 8 seconds at most once
   everything else is ready (the songs decode one at a time; a slow
   connection's song must not hold a match: the music is quiet until the
   recording comes). Not waited for with the music off, or after a failed

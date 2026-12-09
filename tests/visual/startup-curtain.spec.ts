@@ -193,7 +193,8 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
     )) as boolean[];
     expect(seen.length).toBeGreaterThan(0);
     expect(seen.every(Boolean)).toBe(true);
-    // The rest decode after it, in the background.
+    // A duel's song and the endings decode after it, in the background;
+    // the raid's and the Spire's wait for their rooms.
     await expect
       .poll(
         () =>
@@ -202,7 +203,12 @@ test("the Lobby opens to its song: the curtain waits for its decode", async ({
           ),
         { timeout: 30_000 },
       )
-      .toBe(7);
+      .toBe(5);
+    expect(
+      (
+        (await page.evaluate(() => (window as any).__arenaMusic())) as string[]
+      ).sort(),
+    ).toEqual(["defeat", "draw", "lobby", "pvp", "victory"]);
     expect(errors).toEqual([]);
   } finally {
     await context.close();

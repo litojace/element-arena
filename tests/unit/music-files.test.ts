@@ -345,18 +345,35 @@ describe("playing the recordings", () => {
     expect(most).toBe(1);
     expect(audio.prepared(matchMusic({} as Snapshot))).toBe(true);
   });
-  it("keeps every song decoded", async () => {
+  it("keeps the Lobby's, the endings and one battle track decoded", async () => {
     const { net, ctx } = manager();
     const library = new MusicLibrary(net.fetcher);
-    for (const theme of ["lobby", "pvp", "raid"] as const) {
+    for (const theme of ["lobby", "victory", "pvp", "raid"] as const) {
       const loading = library.load(ctx as unknown as BaseAudioContext, theme);
       await net.finish(theme);
       await loading;
     }
-    for (const theme of ["lobby", "pvp", "raid"] as const)
-      expect(library.ready(theme), theme).toBeTruthy();
+    expect(library.ready("lobby")).toBeTruthy();
+    expect(library.ready("victory")).toBeTruthy();
+    expect(library.ready("pvp")).toBe(undefined);
+    expect(library.ready("raid")).toBeTruthy();
   });
-  it("decodes every song from launch, the Lobby's first, then the rest one at a time", async () => {
+  it("keeps the battle track asked for last, even when an earlier one decodes after it", async () => {
+    const { net, ctx } = manager();
+    const library = new MusicLibrary(net.fetcher);
+    const c = ctx as unknown as BaseAudioContext;
+    // The launch asks for a duel's; then a raid room asks for the raid's.
+    const pvp = library.load(c, "pvp");
+    const raid = library.load(c, "raid");
+    await net.finish("raid");
+    await raid;
+    await net.finish("pvp");
+    await pvp;
+    expect(library.ready("raid")).toBeTruthy();
+    expect(library.ready("pvp")).toBe(undefined);
+    expect(library.settled("raid")).toBe(true);
+  });
+  it("decodes the Lobby's song at launch, then a duel's and the endings, one at a time", async () => {
     const { audio, net, ctx } = manager();
     const order: string[] = [];
     const decode = ctx.decodeAudioData;
@@ -366,17 +383,29 @@ describe("playing the recordings", () => {
     };
     // Only the Lobby's is asked for until it is decoded.
     expect(net.fetched("lobby")).toBe(1);
-    expect(net.fetched("spire")).toBe(0);
+    expect(net.fetched("pvp")).toBe(0);
     await net.finish("lobby");
     expect(playing(ctx)).toEqual(["lobby"]);
     for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
+    // The raid's and the Spire's wait for their rooms.
+    expect(net.fetched("raid")).toBe(0);
+    expect(net.fetched("spire")).toBe(0);
+    expect(audio.idle).toBe(false);
     for (const theme of WARM_ORDER.slice(1)) await net.finish(theme);
     expect(order).toEqual([...WARM_ORDER]);
     expect(audio.decoded().sort()).toEqual([...WARM_ORDER].sort());
-    // A match then waits for nothing, and nothing is fetched again.
+    expect(audio.idle).toBe(true);
+    // A duel then waits for nothing, and nothing is fetched again.
     expect(audio.prepared(matchMusic({} as Snapshot))).toBe(true);
     audio.prepare(matchMusic({} as Snapshot));
     for (const theme of WARM_ORDER) expect(net.fetched(theme), theme).toBe(1);
+    // A raid room decodes its song, which takes the duel's place.
+    const raid = matchMusic({ raid: {} } as unknown as Snapshot);
+    expect(audio.prepared(raid)).toBe(false);
+    audio.prepare(raid);
+    await net.finish("raid");
+    expect(audio.prepared(raid) && audio.idle).toBe(true);
+    expect(audio.decoded()).not.toContain("pvp");
   });
   it("retires the last theme's recording after the crossfade", async () => {
     const { audio, net, ctx } = manager();

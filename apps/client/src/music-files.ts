@@ -45,9 +45,10 @@ export const MUSIC_TRACKS: Record<MusicTheme, MusicTrack> = {
 };
 
 /**
- * The order the recordings decode in at launch: the Lobby's first (it
- * plays under the title screen and the Lobby), then a duel's music, the
- * results, the raid and the Spire.
+ * What decodes at launch, in order: the Lobby's first (it plays under the
+ * title screen and the Lobby), then a duel's music (PLAY goes to a duel
+ * most often) and the three endings. A raid or the Spire decodes its own
+ * behind its loading screen.
  */
 export const WARM_ORDER: readonly MusicTheme[] = [
   "lobby",
@@ -55,9 +56,11 @@ export const WARM_ORDER: readonly MusicTheme[] = [
   "victory",
   "defeat",
   "draw",
-  "raid",
-  "spire",
 ];
+/** pvp, raid or spire: one of them is kept decoded at a time. */
+function isBattleTheme(theme: MusicTheme) {
+  return theme !== "lobby" && !isResultTheme(theme);
+}
 /** Downloads a recording; null turns the recordings off (no music). */
 export type MusicFetcher = ((url: string) => Promise<ArrayBuffer>) | null;
 const fetchBytes: MusicFetcher = async (url) => {
@@ -67,10 +70,13 @@ const fetchBytes: MusicFetcher = async (url) => {
 };
 
 /**
- * The recordings, fetched and decoded at launch, the Lobby's first, and
- * kept (audio.ts warm; owner, 9 Dec: the new music ready at once). They
- * decode at 32 kHz (DECODE_RATE): all seven take 188 MB, measured
- * (docs/music.md, "Loading and memory").
+ * The recordings, decoded ahead (audio.ts warm, prepare; owner, 9 Dec: the
+ * new music ready at once) at 32 kHz (DECODE_RATE). Kept: the Lobby's and
+ * the three endings always (about 52 MB), and one battle track (pvp, raid
+ * or spire, about 46 MB): the one asked for last. A battle track asked for
+ * earlier that finishes decoding later is not kept, and keeping one drops
+ * the last. All seven would take 188 MB, measured: too much for an older
+ * iPhone (docs/music.md, "Loading and memory").
  *
  * One song decodes at a time: iOS's WebKit has failed and crashed decoding
  * several at once (WebKit bug 227636), and a room asks for four. A decode
@@ -85,6 +91,8 @@ export class MusicLibrary {
   private buffers = new Map<MusicTheme, AudioBuffer>();
   /** Recordings whose last load failed (tried again next time). */
   private failed = new Set<MusicTheme>();
+  /** The battle track asked for last: the one kept. */
+  private battle?: MusicTheme;
   /** The decodes, one after another (the downloads run side by side). */
   private queue: Promise<unknown> = Promise.resolve();
   constructor(private fetcher: MusicFetcher = fetchBytes) {}
@@ -110,6 +118,13 @@ export class MusicLibrary {
   }
   /** Fetch and decode a recording; undefined when it can't be had now. */
   load(context: BaseAudioContext, theme: MusicTheme) {
+    if (isBattleTheme(theme) && this.battle !== theme) {
+      // The last battle track goes now, before the new one decodes, so the
+      // two are never held together (the peak stays at about 98 MB).
+      this.battle = theme;
+      for (const other of [...this.buffers.keys()])
+        if (isBattleTheme(other)) this.buffers.delete(other);
+    }
     const ready = this.buffers.get(theme);
     if (ready) return Promise.resolve(ready);
     if (!this.on) return Promise.resolve(undefined);
@@ -146,12 +161,22 @@ export class MusicLibrary {
   settled(theme: MusicTheme) {
     return this.buffers.has(theme) || !this.on || this.failed.has(theme);
   }
+  /** A download or decode is under way. */
+  get busy() {
+    return this.decoding.size > 0;
+  }
   /** The themes whose recordings are decoded. */
   decoded() {
     return [...this.buffers.keys()];
   }
   private keep(theme: MusicTheme, buffer: AudioBuffer) {
     this.failed.delete(theme);
+    if (isBattleTheme(theme)) {
+      // Another battle track was asked for since: this one isn't kept.
+      if (theme !== this.battle) return;
+      for (const other of [...this.buffers.keys()])
+        if (isBattleTheme(other)) this.buffers.delete(other);
+    }
     this.buffers.set(theme, buffer);
   }
 }
