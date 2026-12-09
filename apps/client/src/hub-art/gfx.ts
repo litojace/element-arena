@@ -2,7 +2,7 @@
 import { t } from "../i18n";
 import { makeAnimals } from "./gfx-animals";
 import { rim } from "./tree-line";
-import { canvasBody } from "../canvas-fonts";
+import { canvasBody, canvasDisplay } from "../canvas-fonts";
 /*
  * Procedural art for the hub (the Plaza and its countryside): buildings, trees
  * and props drawn on 2x canvases; the animals are in gfx-animals.ts.
@@ -881,12 +881,12 @@ const GFX = (() => {
         g.textAlign = "center";
         g.textBaseline = "middle";
         g.fillStyle = "#ff9bd2";
-        g.font = "800 12px 'Barlow Condensed', sans-serif";
+        g.font = `400 12px ${canvasDisplay()}`;
         g.fillText("VOLT BOBA", 0, -82);
         // The board's words in the player's language (i18n/areas/plaza/),
         // held to the chalk border (it is baked once).
         g.fillStyle = "#fffbe6";
-        g.font = "800 19px 'Barlow Condensed', sans-serif";
+        g.font = `400 19px ${canvasDisplay()}`;
         g.fillText(t("plaza.boba.free"), 0, -67, 48);
         g.fillStyle = "#8fe0ff";
         g.font = `700 10px ${canvasBody()}`;
@@ -1598,7 +1598,7 @@ const GFX = (() => {
             g.fillStyle = sign.bg || "#2a1f4c";
             g.fill();
             g.fillStyle = sign.fg || "#fff4d6";
-            g.font = "800 17px 'Barlow Condensed', sans-serif";
+            g.font = `400 17px ${canvasDisplay()}`;
             g.textAlign = "center";
             g.fillText(sign.t, 0, top + 22.5);
           }
@@ -1826,7 +1826,7 @@ const GFX = (() => {
         g.fillStyle = "#2a1f4c";
         g.fill();
         g.fillStyle = "#ffd84a";
-        g.font = "800 16px 'Barlow Condensed', sans-serif";
+        g.font = `400 16px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.fillText("VOLT BOBA", 0, -160);
         g.save();
@@ -1931,7 +1931,7 @@ const GFX = (() => {
         g.stroke();
         g.setLineDash([]);
         g.fillStyle = "#ffd65b";
-        g.font = "800 8px 'Barlow Condensed', sans-serif";
+        g.font = `400 8px ${canvasDisplay()}`;
         g.textAlign = "center";
         g.fillText(t("plaza.boba.menu"), 0, -44, 26);
         g.font = `700 7px ${canvasBody()}`;

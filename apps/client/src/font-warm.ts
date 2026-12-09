@@ -2,8 +2,7 @@
  * Every downloaded font the game draws with, loaded behind the loading
  * screen (warmLobby in accounts.ts; owner, 5 Dec: the game is light, load
  * what a tap would wait for). A face downloads only when text first asks
- * for it, so a screen in a weight the Lobby doesn't use (the Plaza's Barlow
- * Condensed) drew its words in a fallback font for a moment,
+ * for it, so a screen in a weight the Lobby doesn't use (the Plaza's signs) drew its words in a fallback font for a moment,
  * then swapped them (font-display: swap). About 240 KB for all of them;
  * the service worker installs the files (vite.config.ts), so after the
  * first start this only reads them from the phone.
@@ -16,9 +15,6 @@
 const FACES = [
   '400 1em "Anton"',
   '400 1em "Archivo"', // one variable file for every weight
-  '600 1em "Barlow Condensed"',
-  '700 1em "Barlow Condensed"',
-  '800 1em "Barlow Condensed"',
 ];
 
 export function warmFonts(): Promise<unknown> {

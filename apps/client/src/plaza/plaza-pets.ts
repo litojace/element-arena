@@ -61,6 +61,7 @@ import {
 export { petLift } from "../pets/pet-gait";
 import { PLAZA_SPRITE_PX } from "./plaza-cosmetics";
 import { petSkinName } from "../cosmetic-names";
+import { canvasDisplay } from "../canvas-fonts";
 
 /**
  * The pet's box in Plaza px (the art's 100 units). The drawn pet fills
@@ -507,7 +508,7 @@ export class PlazaPet {
       y = this.y - lift - PLAZA_PET_PX * 0.92 - 10;
     g.save();
     g.globalAlpha = a;
-    g.font = "800 15px 'Barlow Condensed', sans-serif";
+    g.font = `400 15px ${canvasDisplay()}`;
     const text = this.label.toUpperCase(),
       tw = g.measureText(text).width,
       d = 4,
