@@ -1162,11 +1162,12 @@ export function creatureLayers(
   if (dir === "down" && id !== "duskveil" && id !== "shadopus")
     layers.head += blush;
   // Pyranda's nervous sweat drop (or its skin's glyph: pyranda-sweat.ts), on
-  // its left temple below the ear. In the head's layer, over the ears that
-  // tuck behind it (owner, 8 Dec: not covered by the ear), and it stays on
-  // the temple while the ears sway (owner, 9 Dec).
+  // its left temple below the ear. It goes in the ears' layer, over the head
+  // and the ears that tuck behind it (owner, 8 Dec: the ear covered it). Not
+  // in the head's: it pokes past the head's edge, and headwear is fitted to
+  // that layer's outline (head-shape.ts).
   if (dir === "down" && id === "pyranda")
-    layers.head += pyrandaSweat(142, 82, p, look?.skin);
+    layers.ears += pyrandaSweat(142, 82, p, look?.skin);
   if (dir === "left" || dir === "right" || dir === "up") {
     const painted = creatureProfile(id, dir, {
       palette: p,

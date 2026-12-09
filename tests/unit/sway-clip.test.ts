@@ -40,7 +40,9 @@ describe("parts that sway on their own", () => {
 
   it("put Pyranda's front ears behind its head", () => {
     const { layers } = creatureLayers("pyranda", "down");
-    expect(layers.earFar).toContain("<path");
-    expect(layers.ears).not.toContain("<path");
+    // Its left ear's outline starts at the base, inside the head.
+    const ear = 'd="M92 86L80 68';
+    expect(layers.earFar).toContain(ear);
+    expect(layers.ears).not.toContain(ear);
   });
 });
